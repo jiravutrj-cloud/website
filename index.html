@@ -69,6 +69,19 @@
       line-height: 1.15;
     }
 
+    /* ลิงก์เชื่อมโยงสำหรับข้อความ welcome */
+    .hero-link {
+      color: inherit;
+      text-decoration: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .hero-link:hover {
+      opacity: 0.8;
+      transform: translateY(-2px);
+    }
+
     /* ข้อความรอง: ORGAN TRANSPLANTATION */
     .hero-subtitle {
       margin-top: 6px;
@@ -95,7 +108,9 @@
 <body>
   <!-- ส่วนเนื้อหาหลักตรงกลางหน้าเว็บ -->
   <main class="hero-content">
-    <h1 class="hero-title">welcome</h1>
+    <h1 class="hero-title">
+      <a href="https://info.coerj.com/" class="hero-link">welcome</a>
+    </h1>
     <p class="hero-subtitle">ORGAN TRANSPLANTATION</p>
   </main>
 </body>
