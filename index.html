@@ -506,37 +506,40 @@
           <div class="h-4" aria-hidden="true"></div>
         </section>
 
-        <!-- 2. BOTTOM-LEFT BOX: WEBSITE ORGAN TRANSPLANTATION (info.coerj.com) -->
-        <a
-          href="https://info.coerj.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="bento-tile info-portal-card bento-enter bento-delay-1 group flex-1 min-h-[240px] sm:min-h-[270px] p-6 sm:p-8 flex flex-col justify-between no-underline"
+        <!-- 2. BOTTOM-LEFT BOX: AUTO-LOOP VIMEO VIDEO + ENTER WEBSITE CTA (info.coerj.com) -->
+        <div
+          class="bento-tile info-portal-card bento-enter bento-delay-1 group relative flex-1 min-h-[240px] sm:min-h-[270px] overflow-hidden"
         >
-          <div
-            class="absolute -right-12 -bottom-12 w-60 h-60 rounded-full pointer-events-none opacity-40 transition-transform duration-700 group-hover:scale-125"
-            style="background: radial-gradient(circle, rgba(56,189,248,0.48) 0%, rgba(16,185,129,0.20) 50%, transparent 72%);"
-            aria-hidden="true"
-          ></div>
-
-          <div class="relative z-10 space-y-2.5 my-auto py-2">
-            <h2 class="font-display font-extrabold text-2xl sm:text-[26px] leading-tight m-0" style="color: var(--info-text);">
-              Website Organ Transplantation
-            </h2>
-            <p class="font-display font-medium text-sm sm:text-base tracking-wide m-0" style="color: var(--info-sub);">
-              Rajavithi Hospital
-            </p>
+          <!-- วิดีโอ Vimeo เล่นอัตโนมัติ วนลูป ปิดเสียง เต็มกรอบการ์ดซ้ายล่าง -->
+          <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+            <iframe
+              src="https://player.vimeo.com/video/1250528833?badge=0&autopause=0&autoplay=1&loop=1&muted=1&background=1&app_id=58479"
+              title="Organ Transplantation Showcase Video"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+              style="position:absolute;top:50%;left:50%;width:177.78%;height:177.78%;min-width:100%;min-height:100%;transform:translate(-50%,-50%);border:0;"
+            ></iframe>
           </div>
 
-          <div class="relative z-10 flex items-center justify-end pt-4 border-t border-sky-200/15">
-            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-400 font-display font-bold text-xs sm:text-sm transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white group-hover:translate-x-1">
-              <span>เข้าสู่เว็บไซต์</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-              </svg>
-            </span>
-          </div>
-        </a>
+          <!-- แผ่นเชื่อมลิงก์ทั้งการ์ดไปยัง https://info.coerj.com/ -->
+          <a
+            href="https://info.coerj.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="เข้าสู่เว็บไซต์ https://info.coerj.com/"
+            class="absolute inset-0 z-10 flex flex-col justify-end p-5 sm:p-7 no-underline"
+            style="background: linear-gradient(180deg, rgba(2, 6, 23, 0.06) 0%, rgba(2, 6, 23, 0.22) 55%, rgba(2, 6, 23, 0.72) 100%);"
+          >
+            <div class="flex items-center justify-end">
+              <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-950/65 hover:bg-sky-500 border border-sky-200/45 text-white font-display font-bold text-xs sm:text-sm backdrop-blur-md shadow-lg transition-all duration-300 group-hover:translate-x-1">
+                <span>เข้าสู่เว็บไซต์</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        </div>
       </div>
 
       <!-- RIGHT COLUMN: RJCLOUD.ORGAN 2.0 FULL ANIMATED SANCTUARY (ZERO AI AUDIO) -->
