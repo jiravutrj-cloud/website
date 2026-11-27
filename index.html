@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>welcome | ORGAN TRANSPLANTATION</title>
+
+  <!-- โหลดฟอนต์ Inter เพื่อความคมชัดใกล้เคียงกับต้นฉบับ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* รีเซ็ตค่า Margin และ Padding เริ่มต้นของเบราว์เซอร์ */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ตั้งค่าพื้นหลังไล่เฉดสีจากดำด้านบนลงสู่ฟ้าอ่อนด้านล่างเต็มหน้าจอ */
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(
+        180deg,
+        #000000 0%,
+        #01060e 14%,
+        #082147 34%,
+        #1a5bb8 56%,
+        #4192ed 80%,
+        #cbe7fc 100%
+      );
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* กล่องจัดวางข้อความกึ่งกลางหน้าจอ */
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease-out both;
+    }
+
+    /* ข้อความหลัก: welcome */
+    .hero-title {
+      color: #ffffff;
+      font-size: clamp(2.25rem, 4.5vw, 3.1rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+    }
+
+    /* ข้อความรอง: ORGAN TRANSPLANTATION */
+    .hero-subtitle {
+      margin-top: 6px;
+      color: rgba(235, 243, 255, 0.72);
+      font-size: clamp(0.75rem, 1.3vw, 0.875rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    /* เอฟเฟกต์แสดงผลแบบนุ่มนวลเมื่อเปิดหน้าเว็บ */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ส่วนเนื้อหาหลักตรงกลางหน้าเว็บ -->
+  <main class="hero-content">
+    <h1 class="hero-title">welcome</h1>
+    <p class="hero-subtitle">ORGAN TRANSPLANTATION</p>
+  </main>
+</body>
+</html>
