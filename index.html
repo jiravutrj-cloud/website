@@ -1,12 +1,11 @@
-```html
 <!DOCTYPE html>
 <html lang="th" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#02050e" />
-  <meta name="description" content="Organ Transplantation Center of Rajavithi Hospital — Gateway Portal to info.coerj.com and rjcloud.organ 2.0" />
-  <title>Organ Transplantation Center — Rajavithi Hospital Portal</title>
+  <meta name="theme-color" content="#1c222b" />
+  <meta name="description" content="Organ Transplantation Center of Rajavithi Hospital — Gateway Portal to info.coerj.com and organ cloud 2.0" />
+  <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,27 +36,35 @@
 
   <style>
     /* ========================================================================
-     * 1. ADAPTIVE BENTO SHELL TOKENS (DARK OBSIDIAN / LIGHT CRYSTAL)
+     * 1. ADAPTIVE NEUMORPHIC BENTO SHELL TOKENS (OBSIDIAN DARK / SOFT DAYLIGHT)
      * ======================================================================== */
     :root,
     html[data-theme="dark"] {
-      --shell-bg: #02050e;
-      --shell-grid: rgba(148, 197, 255, 0.04);
-      --shell-text: #f8fafc;
-      --shell-muted: #94a3b8;
-      --card-border: rgba(186, 230, 253, 0.16);
+      --shell-bg: #1c222b;
+      --neu-light: #2d3746;
+      --neu-dark: #0e1218;
+      --shell-text: #f4f7fb;
+      --shell-muted: #9eb0c7;
+      --shell-teal: #5eead4;
+      --card-border: rgba(255, 255, 255, 0.10);
       --card-border-hover: rgba(253, 164, 175, 0.52);
-      --card-shadow: 0 28px 64px -22px rgba(0, 3, 16, 0.92);
+      --card-shadow: 12px 12px 28px #0c1016, -10px -10px 24px #2a3342;
+      --btn-shadow-raised: 5px 5px 12px #0e1218, -5px -5px 12px #2d3746;
+      --btn-shadow-pressed: inset 5px 5px 10px #0a0d12, inset -4px -4px 9px #313c4d;
     }
 
     html[data-theme="light"] {
-      --shell-bg: #e9f2fb;
-      --shell-grid: rgba(15, 58, 125, 0.045);
-      --shell-text: #0f172a;
-      --shell-muted: #475569;
-      --card-border: rgba(148, 184, 222, 0.42);
-      --card-border-hover: rgba(244, 63, 94, 0.42);
-      --card-shadow: 0 24px 54px -20px rgba(15, 48, 105, 0.22);
+      --shell-bg: #e6ebf0;
+      --neu-light: #ffffff;
+      --neu-dark: #c5ced9;
+      --shell-text: #1f2b38;
+      --shell-muted: #47586b;
+      --shell-teal: #247870;
+      --card-border: rgba(255, 255, 255, 0.76);
+      --card-border-hover: rgba(36, 120, 112, 0.45);
+      --card-shadow: 12px 12px 26px #c1cbd6, -12px -12px 26px #ffffff;
+      --btn-shadow-raised: 5px 5px 11px #c5ced9, -5px -5px 11px #ffffff;
+      --btn-shadow-pressed: inset 5px 5px 10px #b7c2ce, inset -4px -4px 9px #ffffff;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -73,18 +80,31 @@
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    /* Ambient Shell Backdrop */
+    /* Clean Matte Neumorphic Shell */
     .shell-bg-grid {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        linear-gradient(to right, var(--shell-grid) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--shell-grid) 1px, transparent 1px);
-      background-size: 46px 46px;
-      mask-image: radial-gradient(ellipse at center, black 46%, transparent 96%);
-      -webkit-mask-image: radial-gradient(ellipse at center, black 46%, transparent 96%);
+      display: none;
+    }
+
+    /* Neumorphic Tactile Theme Toggle Button */
+    .neu-theme-btn {
+      background: var(--shell-bg);
+      color: var(--shell-text);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--btn-shadow-raised);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, color 0.2s ease;
+    }
+    .neu-theme-btn:hover {
+      transform: translateY(-1.5px);
+      color: var(--shell-teal);
+    }
+    .neu-theme-btn:active,
+    .neu-theme-btn.is-tapping {
+      transform: translateY(1.5px) scale(0.97);
+      box-shadow: var(--btn-shadow-pressed);
+      color: var(--shell-teal);
     }
 
     /* Common Bento Tile Mechanics (Uniform Clean Borders on All 3 Cards) */
@@ -423,7 +443,7 @@
         id="themeToggleBtn"
         type="button"
         aria-label="สลับโหมดมืดหรือสว่าง"
-        class="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 border border-sky-200/20 bg-white/5 hover:bg-white/10 backdrop-blur-md transition cursor-pointer shrink-0"
+        class="neu-theme-btn px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 shrink-0"
       >
         <span id="themeIcon" aria-hidden="true">☀️</span>
         <span id="themeLabel" class="hidden sm:inline">โหมดสว่าง</span>
@@ -546,7 +566,7 @@
               <div class="flex items-center gap-3 sm:border-l sm:border-sky-200/25 sm:pl-5">
                 <span class="beta-glow-num font-display text-[28px] sm:text-[32px] leading-none select-none">2.0</span>
                 <div class="text-left leading-tight">
-                  <span class="font-display font-semibold text-[13px] text-white block drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">rjcloud.organ</span>
+                  <span class="font-display font-semibold text-[13px] text-white block drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">organ cloud</span>
                   <span class="font-display font-light text-[10.5px] text-sky-100/85 tracking-wide block">Cloud AI Hub</span>
                 </div>
               </div>
@@ -583,8 +603,8 @@
     </main>
 
     <!-- Minimal Footer -->
-    <footer class="text-center text-[11px] px-2 pb-1 opacity-70" style="color: var(--shell-muted);">
-      © 2027 Organ Transplantation Center of Rajavithi Hospital • All Rights Reserved
+    <footer class="text-center text-[11px] px-2 pb-1 opacity-80" style="color: var(--shell-muted);">
+      © 2027 Organ Transplantation Center of Rajavithi Hospital • organ cloud 2.0 • All Rights Reserved
     </footer>
   </div>
 
@@ -606,6 +626,8 @@
       function applyTheme(mode) {
         const m = mode === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', m);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', m === 'dark' ? '#1c222b' : '#e6ebf0');
         try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
         if (themeIcon) themeIcon.textContent = m === 'dark' ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = m === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
@@ -617,6 +639,14 @@
       } catch (_) {}
 
       if (themeBtn) {
+        themeBtn.addEventListener('pointerdown', function () {
+          themeBtn.classList.add('is-tapping');
+          const release = function () {
+            setTimeout(function () { themeBtn.classList.remove('is-tapping'); }, 110);
+          };
+          window.addEventListener('pointerup', release, { once: true });
+          window.addEventListener('pointercancel', release, { once: true });
+        });
         themeBtn.addEventListener('click', function () {
           const cur = document.documentElement.getAttribute('data-theme') || 'dark';
           applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -1945,4 +1975,3 @@
   </script>
 </body>
 </html>
-```
