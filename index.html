@@ -1,117 +1,1789 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>welcome | ORGAN TRANSPLANTATION</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#02050e" />
+  <meta name="description" content="Organ Transplantation Center of Rajavithi Hospital — Gateway Portal to info.coerj.com and rjcloud.organ 2.0" />
+  <title>Organ Transplantation Center — Rajavithi Hospital Portal</title>
 
-  <!-- โหลดฟอนต์ Inter เพื่อความคมชัดใกล้เคียงกับต้นฉบับ -->
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Apple-inspired Thai & Latin Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'Anuphan', 'Prompt', 'sans-serif'],
+              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Anuphan', 'Sarabun', 'sans-serif'],
+              mono: ['SF Mono', 'ui-monospace', 'JetBrains Mono', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
   <style>
-    /* รีเซ็ตค่า Margin และ Padding เริ่มต้นของเบราว์เซอร์ */
-    *,
-    *::before,
-    *::after {
+    /* ========================================================================
+     * 1. ADAPTIVE BENTO SHELL TOKENS (DARK OBSIDIAN / LIGHT CRYSTAL)
+     * ======================================================================== */
+    :root,
+    html[data-theme="dark"] {
+      --shell-bg: #02050e;
+      --shell-grid: rgba(148, 197, 255, 0.04);
+      --shell-text: #f8fafc;
+      --shell-muted: #94a3b8;
+      --card-border: rgba(186, 230, 253, 0.16);
+      --card-border-hover: rgba(253, 164, 175, 0.52);
+      --card-shadow: 0 28px 64px -22px rgba(0, 3, 16, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --info-bg: linear-gradient(155deg, rgba(13, 25, 52, 0.88) 0%, rgba(6, 13, 30, 0.96) 100%);
+      --info-text: #f8fafc;
+      --info-sub: #cbd5e1;
+    }
+
+    html[data-theme="light"] {
+      --shell-bg: #e9f2fb;
+      --shell-grid: rgba(15, 58, 125, 0.045);
+      --shell-text: #0f172a;
+      --shell-muted: #475569;
+      --card-border: rgba(255, 255, 255, 0.92);
+      --card-border-hover: rgba(244, 63, 94, 0.42);
+      --card-shadow: 0 24px 54px -20px rgba(15, 48, 105, 0.22), 0 0 0 1px rgba(148, 184, 222, 0.32);
+      --info-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 246, 255, 0.92) 100%);
+      --info-text: #0f172a;
+      --info-sub: #334155;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
+      min-height: 100%;
+      background-color: var(--shell-bg);
+      color: var(--shell-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Anuphan", "Sarabun", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    /* ตั้งค่าพื้นหลังไล่เฉดสีจากดำด้านบนลงสู่ฟ้าอ่อนด้านล่างเต็มหน้าจอ */
-    html,
-    body {
-      width: 100%;
-      height: 100%;
+    /* Ambient Shell Backdrop */
+    .shell-bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, var(--shell-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--shell-grid) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(ellipse at center, black 46%, transparent 96%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 46%, transparent 96%);
     }
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-        Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(
-        180deg,
-        #000000 0%,
-        #01060e 14%,
-        #082147 34%,
-        #1a5bb8 56%,
-        #4192ed 80%,
-        #cbe7fc 100%
-      );
-      padding: 24px;
+    /* Common Bento Tile Mechanics */
+    .bento-tile {
+      position: relative;
+      border-radius: 30px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
       overflow: hidden;
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s ease,
+        box-shadow 0.34s ease;
     }
-
-    /* กล่องจัดวางข้อความกึ่งกลางหน้าจอ */
-    .hero-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      animation: fadeIn 0.8s ease-out both;
-    }
-
-    /* ข้อความหลัก: welcome */
-    .hero-title {
-      color: #ffffff;
-      font-size: clamp(2.25rem, 4.5vw, 3.1rem);
-      font-weight: 400;
-      letter-spacing: -0.015em;
-      line-height: 1.15;
-    }
-
-    /* ลิงก์เชื่อมโยงสำหรับข้อความ welcome */
-    .hero-link {
-      color: inherit;
-      text-decoration: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      display: inline-block;
-    }
-
-    .hero-link:hover {
-      opacity: 0.8;
+    .bento-tile:hover {
+      border-color: var(--card-border-hover);
       transform: translateY(-2px);
     }
 
-    /* ข้อความรอง: ORGAN TRANSPLANTATION */
-    .hero-subtitle {
-      margin-top: 6px;
-      color: rgba(235, 243, 255, 0.72);
-      font-size: clamp(0.75rem, 1.3vw, 0.875rem);
+    /* ========================================================================
+     * 2. TOP-LEFT TILE: WELCOME (SCREENSHOT 1 GRADIENT + SUBTLE BREATHING AURA)
+     * ======================================================================== */
+    .welcome-sky-card {
+      background: linear-gradient(
+        180deg,
+        #000105 0%,
+        #020a1c 22%,
+        #092456 44%,
+        #1956b0 66%,
+        #3583e8 83%,
+        #8fc5fc 95%,
+        #c8e5ff 100%
+      );
+    }
+    .welcome-glow-orb {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 45%),
+        rgba(186, 230, 253, 0.24) 0%,
+        rgba(56, 189, 248, 0.08) 38%,
+        rgba(0, 0, 0, 0) 68%
+      );
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .welcome-horizon-shimmer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 90% 42% at 50% 102%, rgba(224, 242, 254, 0.42) 0%, rgba(56, 189, 248, 0.08) 54%, transparent 78%);
+      animation: welcomeBreath 7.5s ease-in-out infinite;
+    }
+    .welcome-word {
       font-weight: 400;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+      letter-spacing: -0.025em;
+      text-shadow: 0 8px 32px rgba(2, 12, 42, 0.45);
+      animation: welcomeFloat 6.8s ease-in-out infinite;
     }
 
-    /* เอฟเฟกต์แสดงผลแบบนุ่มนวลเมื่อเปิดหน้าเว็บ */
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
+    /* ========================================================================
+     * 3. BOTTOM-LEFT TILE: WEBSITE ORGAN TRANSPLANTATION (info.coerj.com)
+     * ======================================================================== */
+    .info-portal-card {
+      background: var(--info-bg);
+      color: var(--info-text);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+    }
+    .info-portal-card::after {
+      content: "";
+      position: absolute;
+      top: -30%;
+      left: -60%;
+      width: 45%;
+      height: 160%;
+      background: linear-gradient(108deg, transparent 0%, rgba(186, 230, 253, 0.08) 50%, transparent 100%);
+      transform: skewX(-22deg);
+      pointer-events: none;
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .info-portal-card:hover::after {
+      left: 125%;
+    }
+
+    /* ========================================================================
+     * 4. RIGHT TILE: RJCLOUD.ORGAN 2.0 FULL XIANXIA PEACH BLOSSOM SANCTUARY
+     * ======================================================================== */
+    .peach-sanctuary-card {
+      background: linear-gradient(
+        180deg,
+        #01030a 0%,
+        #030816 17%,
+        #06142d 38%,
+        #0b244a 58%,
+        #103363 75%,
+        #081d3d 87%,
+        #030b1c 100%
+      );
+      isolation: isolate;
+      contain: layout paint;
+    }
+
+    /* Aurora Curtains (ม่านแสงออโรราเหนือต้นดอกท้อ) */
+    .aurora-curtain-primary {
+      background:
+        radial-gradient(ellipse 52% 80% at 24% 48%, rgba(45, 212, 191, 0.20) 0%, rgba(56, 189, 248, 0.10) 50%, rgba(0, 0, 0, 0) 78%),
+        radial-gradient(ellipse 52% 74% at 76% 44%, rgba(249, 168, 212, 0.17) 0%, rgba(168, 85, 247, 0.10) 52%, rgba(0, 0, 0, 0) 80%);
+      will-change: transform, opacity;
+      animation: auroraCurtainWave 18s ease-in-out infinite;
+    }
+    .aurora-curtain-secondary {
+      background:
+        radial-gradient(ellipse 54% 70% at 50% 36%, rgba(254, 240, 178, 0.16) 0%, rgba(94, 234, 212, 0.10) 46%, rgba(0, 0, 0, 0) 76%),
+        radial-gradient(ellipse 40% 66% at 84% 55%, rgba(244, 114, 182, 0.12) 0%, rgba(0, 0, 0, 0) 72%);
+      will-change: transform, opacity;
+      animation: auroraCurtainAlt 22s ease-in-out infinite;
+    }
+
+    /* Shooting Stars (ดาวตก) */
+    .shooting-star {
+      position: absolute;
+      width: var(--len, 145px);
+      height: 1.5px;
+      border-radius: 9999px;
+      opacity: 0;
+      background: linear-gradient(90deg, rgba(255, 252, 235, 0.85) 0%, var(--trail-col, rgba(254, 240, 178, 0.48)) 32%, rgba(249, 168, 212, 0.14) 68%, rgba(255, 255, 255, 0) 100%);
+      animation: meteorStreak var(--m-dur, 8.6s) cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+      animation-delay: var(--m-del, 0s);
+      will-change: transform, opacity;
+    }
+    .shooting-star::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      transform: translateY(-50%);
+      border-radius: 9999px;
+      background: rgba(255, 254, 244, 0.95);
+      box-shadow: 0 0 10px 3px rgba(254, 240, 178, 0.6);
+    }
+
+    /* Stepped Liquid Glass Chamber matching Reference Screenshot */
+    .liquid-chamber-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      aspect-ratio: 760 / 214;
+      container-type: inline-size;
+    }
+    .liquid-chamber-backdrop {
+      position: absolute;
+      inset: 0;
+      clip-path: url(#portalLiquidGlassClip);
+      -webkit-clip-path: url(#portalLiquidGlassClip);
+      background: radial-gradient(
+        circle at var(--gx, 34%) var(--gy, 26%),
+        rgba(255, 250, 245, 0.18) 0%,
+        rgba(191, 219, 254, 0.10) 44%,
+        rgba(12, 39, 94, 0.42) 80%,
+        rgba(7, 22, 58, 0.34) 100%
+      );
+      backdrop-filter: blur(10px) saturate(150%) brightness(1.06);
+      -webkit-backdrop-filter: blur(10px) saturate(150%) brightness(1.06);
+      transition: background 0.25s ease;
+    }
+    .liquid-chamber-mobile {
+      background: linear-gradient(155deg, rgba(13, 41, 98, 0.72) 0%, rgba(8, 28, 72, 0.76) 55%, rgba(16, 46, 108, 0.80) 100%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      border: 1px solid rgba(254, 243, 235, 0.34);
+      box-shadow: 0 20px 44px -14px rgba(0, 8, 30, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.34);
+    }
+
+    /* White Pill CTA with Peach Blossom Ambient Glow */
+    .btn-peach-ambient {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: #ffffff;
+      color: #1a162b !important;
+      font-weight: 700;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(251, 182, 206, 0.94);
+      box-shadow:
+        0 0 0 3px rgba(253, 164, 175, 0.24),
+        0 10px 28px -4px rgba(249, 168, 212, 0.72),
+        0 0 24px rgba(253, 164, 175, 0.48),
+        inset 0 1px 0 #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .btn-peach-ambient:hover {
+      transform: translateY(-1.5px) scale(1.03);
+      border-color: #fb7185;
+      box-shadow:
+        0 0 0 5px rgba(253, 164, 175, 0.34),
+        0 14px 36px -4px rgba(244, 114, 182, 0.82),
+        0 0 32px rgba(253, 164, 175, 0.62),
+        inset 0 1px 0 #ffffff;
+    }
+    .btn-peach-ambient::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: 0;
+      width: 45%;
+      height: 140%;
+      background: linear-gradient(105deg, transparent 0%, rgba(254, 205, 211, 0.62) 50%, transparent 100%);
+      pointer-events: none;
+      animation: sheenSweep 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* Typography matching Reference Screenshot (ขนาด สี น้ำหนักฟอนต์ ไม่มีเส้นใต้ และค้างไว้ถาวร) */
+    .hero-eyebrow-pill {
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(254, 240, 215, 0.34);
+      box-shadow: 0 4px 16px rgba(0, 14, 44, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      text-shadow: 0 1px 8px rgba(0, 12, 42, 0.6);
+    }
+    .sig-line1 {
+      display: inline-block;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-decoration: none;
+      text-shadow:
+        0 2px 14px rgba(0, 8, 32, 0.92),
+        0 1px 4px rgba(0, 10, 38, 0.84),
+        0 0 26px rgba(253, 224, 200, 0.24);
+      animation: sigWrite1 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+    .sig-line2 {
+      display: inline-block;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-decoration: none;
+      padding-top: 0.04em;
+      padding-bottom: 0.04em;
+      background: linear-gradient(95deg, #ffffff 0%, #fffbeb 42%, #fde68a 74%, #fbcfe8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 14px rgba(0, 10, 40, 0.88)) drop-shadow(0 0 22px rgba(253, 224, 71, 0.36));
+      animation: sigWrite2 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both;
+    }
+    .beta-num-glow {
+      font-weight: 300;
+      color: #fffce0;
+      letter-spacing: 0.015em;
+      text-shadow:
+        0 0 10px rgba(254, 249, 195, 0.84),
+        0 0 24px rgba(253, 224, 71, 0.42),
+        0 0 42px rgba(250, 204, 21, 0.22);
+    }
+
+    /* Animated Liquid Water-Text SVG (RAJAVITHI HOSPITAL) */
+    .water-title-wrap {
+      width: min(92%, 560px);
+      filter: drop-shadow(0 2px 12px rgba(56, 189, 248, 0.26));
+    }
+    .water-wave-primary { will-change: transform; animation: waterFlowLeft380 10.5s linear infinite; }
+    .water-wave-secondary { will-change: transform; animation: waterFlowRight260 14.5s linear infinite; }
+    .water-wave-sub { will-change: transform; animation: waterFlowLeft240 9.2s linear infinite; }
+    .water-caustic-band { will-change: transform, opacity; animation: waterCausticGlide 11s ease-in-out infinite; }
+    .water-reflect-layer {
+      transform-box: fill-box;
+      transform-origin: center top;
+      will-change: transform, opacity;
+      animation: waterReflectSway 7.2s ease-in-out infinite;
+    }
+
+    /* Entrance & Motion Keyframes */
+    .bento-enter { animation: bentoRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .bento-delay-1 { animation-delay: 0.08s; }
+    .bento-delay-2 { animation-delay: 0.16s; }
+
+    @keyframes bentoRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes welcomeBreath {
+      0%, 100% { opacity: 0.65; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.08); }
+    }
+    @keyframes welcomeFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes auroraCurtainWave {
+      0%, 100% { transform: translate3d(-3%, 0, 0) scaleY(1); opacity: 0.42; }
+      45% { transform: translate3d(3%, -2%, 0) scaleY(1.06); opacity: 0.68; }
+    }
+    @keyframes auroraCurtainAlt {
+      0%, 100% { transform: translate3d(3%, 0, 0) scaleY(1.02); opacity: 0.34; }
+      50% { transform: translate3d(-4%, -2%, 0) scaleY(0.94); opacity: 0.56; }
+    }
+    @keyframes meteorStreak {
+      0% { opacity: 0; transform: rotate(var(--ang, -32deg)) translateX(130px) scaleX(0.35); }
+      5% { opacity: 0.85; }
+      18% { opacity: 0.68; transform: rotate(var(--ang, -32deg)) translateX(-380px) scaleX(1.08); }
+      28%, 100% { opacity: 0; transform: rotate(var(--ang, -32deg)) translateX(-640px) scaleX(0.55); }
+    }
+    @keyframes sheenSweep {
+      0%, 66% { transform: translate3d(-160%, 0, 0) skewX(-22deg); opacity: 0; }
+      74% { opacity: 0.92; }
+      94% { transform: translate3d(260%, 0, 0) skewX(-22deg); opacity: 0.72; }
+      100% { transform: translate3d(270%, 0, 0) skewX(-22deg); opacity: 0; }
+    }
+    @keyframes sigWrite1 {
+      0% { clip-path: polygon(0% 0%, 0% 0%, -10% 100%, -10% 100%); opacity: 0.15; transform: translateY(3px); }
+      100% { clip-path: polygon(0% 0%, 108% 0%, 100% 100%, 0% 100%); opacity: 1; transform: translateY(0); }
+    }
+    @keyframes sigWrite2 {
+      0% { clip-path: polygon(0% 0%, 0% 0%, -10% 100%, -10% 100%); opacity: 0; transform: translateY(4px) scale(0.985); }
+      100% { clip-path: polygon(0% 0%, 110% 0%, 100% 100%, 0% 100%); opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes waterFlowLeft380 { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-380px, 0, 0); } }
+    @keyframes waterFlowRight260 { 0% { transform: translate3d(-260px, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }
+    @keyframes waterFlowLeft240 { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-240px, 0, 0); } }
+    @keyframes waterCausticGlide {
+      0%, 100% { transform: translate3d(-240px, 0, 0); opacity: 0.28; }
+      50% { transform: translate3d(240px, 0, 0); opacity: 0.65; }
+    }
+    @keyframes waterReflectSway {
+      0%, 100% { transform: translate3d(-3px, 0, 0) scaleY(-0.46) skewX(-3deg); opacity: 0.28; }
+      50% { transform: translate3d(3px, 0.8px, 0) scaleY(-0.50) skewX(3deg); opacity: 0.38; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sig-line1, .sig-line2, .btn-peach-ambient::after, .bento-enter,
+      .aurora-curtain-primary, .aurora-curtain-secondary, .shooting-star,
+      .welcome-horizon-shimmer, .welcome-word,
+      .water-wave-primary, .water-wave-secondary, .water-wave-sub,
+      .water-caustic-band, .water-reflect-layer {
+        animation: none !important;
+        clip-path: none !important;
+        opacity: 1 !important;
       }
     }
   </style>
 </head>
 <body>
-  <!-- ส่วนเนื้อหาหลักตรงกลางหน้าเว็บ -->
-  <main class="hero-content">
-    <h1 class="hero-title">
-      <a href="https://info.coerj.com/" class="hero-link">welcome</a>
-    </h1>
-    <p class="hero-subtitle">ORGAN TRANSPLANTATION</p>
-  </main>
+  <div class="shell-bg-grid" aria-hidden="true"></div>
+
+  <!-- Shared SVG ClipPath for Stepped Liquid Glass Chamber -->
+  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <clipPath id="portalLiquidGlassClip" clipPathUnits="objectBoundingBox">
+        <path d="M 0.0368,0.0192 L 0.7079,0.0192 Q 0.7395,0.0192 0.7395,0.1346 L 0.7395,0.2692 Q 0.7395,0.3846 0.7711,0.3846 L 0.9632,0.3846 Q 0.9947,0.3846 0.9947,0.5000 L 0.9947,0.8654 Q 0.9947,0.9808 0.9632,0.9808 L 0.2763,0.9808 Q 0.2447,0.9808 0.2447,0.8654 L 0.2447,0.6635 Q 0.2447,0.5481 0.2132,0.5481 L 0.0368,0.5481 Q 0.0053,0.5481 0.0053,0.4327 L 0.0053,0.1346 Q 0.0053,0.0192 0.0368,0.0192 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- Main Adaptive Bento Grid Container -->
+  <div class="relative z-10 min-h-[100svh] w-full max-w-[1440px] mx-auto p-3.5 sm:p-5 lg:p-6 flex flex-col justify-between gap-4">
+
+    <!-- Minimal Top Bar -->
+    <header class="flex items-center justify-between gap-3 px-1">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] shrink-0"></span>
+        <span class="font-display font-semibold text-xs sm:text-sm tracking-wide truncate opacity-90">
+          Center of Excellence in Organ Transplantation • Rajavithi Hospital
+        </span>
+      </div>
+      <button
+        id="themeToggleBtn"
+        type="button"
+        aria-label="สลับโหมดมืดหรือสว่าง"
+        class="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 border border-sky-200/20 bg-white/5 hover:bg-white/10 backdrop-blur-md transition cursor-pointer shrink-0"
+      >
+        <span id="themeIcon" aria-hidden="true">☀️</span>
+        <span id="themeLabel" class="hidden sm:inline">โหมดสว่าง</span>
+      </button>
+    </header>
+
+    <!-- ======================================================================
+         BENTO GRID: LEFT (2 STACKED BOXES) + RIGHT (RJCLOUD.ORGAN 2.0 FULL FX)
+         ====================================================================== -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+
+      <!-- LEFT COLUMN: 2 BENTO BOXES -->
+      <div class="lg:col-span-5 flex flex-col gap-4 lg:gap-5">
+
+        <!-- 1. TOP-LEFT BOX: WELCOME -->
+        <section
+          id="welcomeCard"
+          class="bento-tile welcome-sky-card bento-enter flex-1 min-h-[250px] sm:min-h-[290px] p-7 sm:p-9 flex flex-col justify-between text-white select-none"
+        >
+          <div class="welcome-horizon-shimmer" aria-hidden="true"></div>
+          <div class="welcome-glow-orb" aria-hidden="true"></div>
+          <canvas id="welcomeMoteCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[1]" aria-hidden="true"></canvas>
+
+          <div class="relative z-10 flex items-center justify-end gap-2">
+            <span id="liveClock" class="font-mono text-[11px] text-sky-100/80"></span>
+          </div>
+
+          <div class="relative z-10 my-auto py-8 text-center">
+            <h1 class="welcome-word font-display text-5xl sm:text-6xl xl:text-[64px] leading-none text-white m-0">
+              welcome
+            </h1>
+            <p class="mt-3 font-display font-medium text-[11px] sm:text-xs tracking-[0.28em] uppercase text-sky-100/90">
+              ORGAN TRANSPLANTATION
+            </p>
+          </div>
+
+          <div class="h-4" aria-hidden="true"></div>
+        </section>
+
+        <!-- 2. BOTTOM-LEFT BOX: WEBSITE ORGAN TRANSPLANTATION (info.coerj.com) -->
+        <a
+          href="https://info.coerj.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bento-tile info-portal-card bento-enter bento-delay-1 group flex-1 min-h-[240px] sm:min-h-[270px] p-6 sm:p-8 flex flex-col justify-between no-underline"
+        >
+          <div
+            class="absolute -right-12 -bottom-12 w-60 h-60 rounded-full pointer-events-none opacity-40 transition-transform duration-700 group-hover:scale-125"
+            style="background: radial-gradient(circle, rgba(56,189,248,0.48) 0%, rgba(16,185,129,0.20) 50%, transparent 72%);"
+            aria-hidden="true"
+          ></div>
+
+          <div class="relative z-10 space-y-2.5 my-auto py-2">
+            <h2 class="font-display font-extrabold text-2xl sm:text-[26px] leading-tight m-0" style="color: var(--info-text);">
+              Website Organ Transplantation
+            </h2>
+            <p class="font-display font-medium text-sm sm:text-base tracking-wide m-0" style="color: var(--info-sub);">
+              Rajavithi Hospital
+            </p>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-end pt-4 border-t border-sky-200/15">
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-400 font-display font-bold text-xs sm:text-sm transition-all duration-300 group-hover:bg-sky-500 group-hover:text-white group-hover:translate-x-1">
+              <span>เข้าสู่เว็บไซต์</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <!-- RIGHT COLUMN: RJCLOUD.ORGAN 2.0 FULL ANIMATED SANCTUARY (ZERO AI AUDIO) -->
+      <section
+        id="peachBentoCard"
+        class="bento-tile peach-sanctuary-card bento-enter bento-delay-2 lg:col-span-7 min-h-[560px] sm:min-h-[620px] lg:min-h-full flex flex-col justify-end text-white select-none"
+      >
+        <!-- CSS Aurora Curtains + Shooting Stars Layer (z-1) -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden z-[1]" aria-hidden="true">
+          <div class="aurora-curtain-primary absolute -top-[4%] -left-[12%] w-[124%] h-[62%]"></div>
+          <div class="aurora-curtain-secondary absolute top-[8%] -left-[8%] w-[116%] h-[54%]"></div>
+          <span class="shooting-star top-[9%] left-[76%]" style="--len: 155px; --ang: -31deg; --m-dur: 7.4s; --m-del: 0.4s; --trail-col: rgba(254,240,178,0.68);"></span>
+          <span class="shooting-star top-[22%] left-[92%]" style="--len: 170px; --ang: -34deg; --m-dur: 9.2s; --m-del: 2.3s; --trail-col: rgba(251,207,232,0.62);"></span>
+          <span class="shooting-star top-[6%] left-[48%]" style="--len: 130px; --ang: -28deg; --m-dur: 10.6s; --m-del: 5.1s; --trail-col: rgba(167,243,208,0.58);"></span>
+          <span class="shooting-star top-[15%] left-[64%]" style="--len: 140px; --ang: -30deg; --m-dur: 11.8s; --m-del: 7.6s; --trail-col: rgba(186,230,253,0.60);"></span>
+        </div>
+
+        <!-- Full-Card 60FPS Canvas 2D: 3D Moon + 18 Sky Lanterns + 3 Spirit Cranes + 4-Layer AI Mountains + Qi Streams + 12-Branch Peach Tree + Valley Mist + Wind Gust Petals + Lake Ripples -->
+        <canvas id="peachPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[2]" aria-hidden="true"></canvas>
+
+        <!-- Soft Cinematic Vignette (z-4) -->
+        <div
+          class="absolute inset-0 pointer-events-none z-[4]"
+          style="background: radial-gradient(ellipse 80% 68% at 50% 42%, transparent 44%, rgba(1, 3, 12, 0.52) 100%);"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Lower Overlay: Stepped Liquid Glass Chamber + Animated Water-Text RAJAVITHI HOSPITAL (z-10) -->
+        <div class="relative z-[10] px-4 sm:px-7 pb-4 sm:pb-6 pt-36 sm:pt-48 flex flex-col items-center justify-end gap-2.5">
+
+          <!-- Desktop / Tablet Stepped Liquid Glass Chamber -->
+          <div id="portalGlassChamber" class="hidden sm:block liquid-chamber-wrap" style="--gx: 34%; --gy: 26%;">
+            <div class="liquid-chamber-backdrop"></div>
+            <svg viewBox="0 0 760 214" class="absolute inset-0 w-full h-full pointer-events-none" fill="none" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="portalGlassRim" x1="4" y1="4" x2="756" y2="210" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="rgba(255,250,245,0.72)" />
+                  <stop offset="30%" stop-color="rgba(254,240,198,0.48)" />
+                  <stop offset="60%" stop-color="rgba(255,255,255,0.34)" />
+                  <stop offset="100%" stop-color="rgba(251,207,232,0.52)" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 28 4 L 538 4 Q 562 4 562 28 L 562 56 Q 562 80 586 80 L 732 80 Q 756 80 756 104 L 756 186 Q 756 210 732 210 L 210 210 Q 186 210 186 186 L 186 142 Q 186 118 162 118 L 28 118 Q 4 118 4 94 L 4 28 Q 4 4 28 4 Z"
+                stroke="url(#portalGlassRim)"
+                stroke-width="1.5"
+              />
+            </svg>
+
+            <div class="relative z-10 w-full h-full">
+              <!-- Top-Left Headline -->
+              <div id="portalTextFitBox" class="absolute top-[7%] left-[3%] w-[68.5%] flex flex-col items-start gap-[1.1cqw]">
+                <span class="hero-eyebrow-pill inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[clamp(10px,1.55cqw,12px)] font-medium text-amber-50/95 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
+                  e-Learning Organ Donation Training
+                </span>
+                <h2
+                  id="portalFitLine1"
+                  class="sig-line1 font-display whitespace-nowrap m-0"
+                  style="font-size: clamp(15px, 3.45cqw, 28px); line-height: 1.22;"
+                >
+                  ยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะ
+                </h2>
+              </div>
+
+              <!-- Center-Bottom Highlight + CTA -->
+              <div id="portalCenterCta" class="absolute top-[41%] bottom-[6%] left-[25.5%] right-[27.5%] flex flex-col items-center justify-between text-center">
+                <p
+                  id="portalFitLine2"
+                  class="sig-line2 font-display whitespace-nowrap m-0"
+                  style="font-size: clamp(18px, 4.15cqw, 33px); line-height: 1.14;"
+                >
+                  สู่มาตรฐานปี 2027
+                </p>
+                <a
+                  href="https://learn.coerj.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-peach-ambient px-[5.4cqw] py-1.5 text-[clamp(13px,2.1cqw,16px)] font-display min-h-[38px]"
+                >
+                  เข้าสู่ระบบ
+                </a>
+              </div>
+
+              <!-- Right Badge -->
+              <div class="absolute top-[41%] bottom-[6%] right-[1.8%] w-[24.2%] border-l border-white/20 pl-2 flex flex-col items-center justify-center text-center">
+                <span class="beta-num-glow font-display text-[clamp(24px,4.9cqw,38px)] leading-[0.88] select-none">2.0</span>
+                <span class="font-display font-semibold text-[clamp(11px,1.95cqw,14.5px)] text-white tracking-wide mt-1 drop-shadow">rjcloud.organ</span>
+                <span class="font-display font-light text-[clamp(10px,1.55cqw,12px)] text-sky-100/85 tracking-wide">Cloud AI Hub</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Compact Liquid Glass Card -->
+          <div class="sm:hidden w-full max-w-[356px] liquid-chamber-mobile rounded-[1.75rem] px-4 py-4 text-center space-y-2.5">
+            <span class="hero-eyebrow-pill inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-medium text-amber-50/95">
+              <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
+              e-Learning Organ Donation Training
+            </span>
+            <h2 class="sig-line1 font-display text-[15.5px] leading-snug m-0">
+              ยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะ
+            </h2>
+            <p class="sig-line2 font-display text-[22px] leading-tight m-0">
+              สู่มาตรฐานปี 2027
+            </p>
+            <div class="pt-1">
+              <a
+                href="https://learn.coerj.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-peach-ambient w-full max-w-[225px] py-2.5 px-6 text-sm font-display"
+              >
+                เข้าสู่ระบบ
+              </a>
+            </div>
+            <div class="pt-2 border-t border-white/20 flex items-center justify-center gap-3">
+              <span class="beta-num-glow font-display text-[28px] leading-none">2.0</span>
+              <div class="text-left leading-tight">
+                <span class="font-display font-semibold text-[13px] text-white block">rjcloud.organ</span>
+                <span class="font-display font-light text-[11px] text-sky-100/85 block">Cloud AI Hub</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Liquid Water-Text SVG: RAJAVITHI HOSPITAL / COE ORGAN TRANSPLANTATION CLOUD -->
+          <div class="water-title-wrap pt-0.5" aria-label="RAJAVITHI HOSPITAL — COE ORGAN TRANSPLANTATION CLOUD">
+            <svg viewBox="0 0 760 108" class="w-full h-auto overflow-visible block" role="img" aria-label="RAJAVITHI HOSPITAL COE ORGAN TRANSPLANTATION CLOUD">
+              <defs>
+                <linearGradient id="pWaterBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fdff" stop-opacity="0.96" />
+                  <stop offset="38%" stop-color="#c8eeff" stop-opacity="0.88" />
+                  <stop offset="72%" stop-color="#7dd3fc" stop-opacity="0.82" />
+                  <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.92" />
+                </linearGradient>
+                <linearGradient id="pWaterWave1" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#e0f7ff" stop-opacity="0.84" />
+                  <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.60" />
+                  <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.40" />
+                </linearGradient>
+                <linearGradient id="pWaterWave2" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.64" />
+                  <stop offset="55%" stop-color="#a7f3d0" stop-opacity="0.40" />
+                  <stop offset="100%" stop-color="#67e8f9" stop-opacity="0.20" />
+                </linearGradient>
+                <linearGradient id="pWaterCaustic" x1="0%" y1="0%" x2="100%" y2="18%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+                  <stop offset="35%" stop-color="#e0f2fe" stop-opacity="0.24" />
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="0.74" />
+                  <stop offset="65%" stop-color="#a7f3d0" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="pWaterRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.90" />
+                  <stop offset="50%" stop-color="#bae6fd" stop-opacity="0.48" />
+                  <stop offset="100%" stop-color="#67e8f9" stop-opacity="0.72" />
+                </linearGradient>
+                <linearGradient id="pWaterReflectFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
+                  <stop offset="58%" stop-color="#7dd3fc" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+                <filter id="pWaterReflectBlur" x="-6%" y="-20%" width="112%" height="145%">
+                  <feGaussianBlur stdDeviation="1.35" />
+                </filter>
+                <mask id="pWaterTextMask" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="108">
+                  <text x="380" y="45" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Anuphan', 'Prompt', sans-serif" font-weight="700" font-size="45" letter-spacing="3.4">RAJAVITHI HOSPITAL</text>
+                  <text x="380" y="71" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Anuphan', 'Prompt', sans-serif" font-weight="600" font-size="16" letter-spacing="4.6">COE ORGAN TRANSPLANTATION CLOUD</text>
+                </mask>
+                <mask id="pWaterReflectMask" maskUnits="userSpaceOnUse" x="0" y="73" width="760" height="35">
+                  <rect x="0" y="73" width="760" height="35" fill="url(#pWaterReflectFade)" />
+                </mask>
+              </defs>
+
+              <g mask="url(#pWaterTextMask)">
+                <rect x="0" y="0" width="760" height="82" fill="url(#pWaterBodyGrad)" />
+                <path class="water-wave-primary" fill="url(#pWaterWave1)" d="M 0 31 Q 95 21 190 31 T 380 31 T 570 31 T 760 31 T 950 31 T 1140 31 T 1330 31 T 1520 31 L 1520 88 L 0 88 Z" />
+                <path class="water-wave-secondary" fill="url(#pWaterWave2)" d="M 0 38 Q 65 30 130 38 T 260 38 T 390 38 T 520 38 T 650 38 T 780 38 T 910 38 T 1040 38 L 1040 88 L 0 88 Z" />
+                <path class="water-wave-sub" fill="rgba(224, 249, 255, 0.58)" d="M 0 65 Q 60 60 120 65 T 240 65 T 360 65 T 480 65 T 600 65 T 720 65 T 840 65 T 960 65 T 1080 65 L 1080 88 L 0 88 Z" />
+                <rect class="water-caustic-band" x="120" y="0" width="520" height="82" fill="url(#pWaterCaustic)" />
+              </g>
+              <g fill="none" stroke="url(#pWaterRim)" stroke-width="0.85" opacity="0.72">
+                <text x="380" y="45" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Anuphan', 'Prompt', sans-serif" font-weight="700" font-size="45" letter-spacing="3.4">RAJAVITHI HOSPITAL</text>
+                <text x="380" y="71" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Anuphan', 'Prompt', sans-serif" font-weight="600" font-size="16" letter-spacing="4.6">COE ORGAN TRANSPLANTATION CLOUD</text>
+              </g>
+              <g mask="url(#pWaterReflectMask)">
+                <g class="water-reflect-layer" filter="url(#pWaterReflectBlur)">
+                  <text x="380" y="77" text-anchor="middle" fill="#bae6fd" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Anuphan', 'Prompt', sans-serif" font-weight="600" font-size="16" letter-spacing="4.6">COE ORGAN TRANSPLANTATION CLOUD</text>
+                  <text x="380" y="100" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Anuphan', 'Prompt', sans-serif" font-weight="700" font-size="44" letter-spacing="3.4" opacity="0.55">RAJAVITHI HOSPITAL</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="text-center text-[11px] px-2 pb-1 opacity-70" style="color: var(--shell-muted);">
+      © 2027 Organ Transplantation Center of Rajavithi Hospital • All Rights Reserved
+    </footer>
+  </div>
+
+  <!-- Full Grand Animation Engine (Zero AI Audio • 60FPS Canvas 2D) -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // 1. THEME TOGGLE, LIVE THAILAND CLOCK & INTERACTIVE GLASS SPECULAR
+      // ======================================================================
+      const THEME_KEY = 'coerj_portal_theme';
+      const themeBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(mode) {
+        const m = mode === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', m);
+        try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
+        if (themeIcon) themeIcon.textContent = m === 'dark' ? '☀️' : '🌙';
+        if (themeLabel) themeLabel.textContent = m === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
+      }
+
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'light' || saved === 'dark') applyTheme(saved);
+      } catch (_) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      const clockEl = document.getElementById('liveClock');
+      function updateClock() {
+        if (!clockEl) return;
+        try {
+          clockEl.textContent = new Date().toLocaleTimeString('th-TH', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }) + ' TH';
+        } catch (_) {}
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // Welcome Card Interactive Glow + Ethereal Rising Light Motes
+      const welcomeCard = document.getElementById('welcomeCard');
+      const welcomeCanvas = document.getElementById('welcomeMoteCanvas');
+      if (welcomeCard) {
+        welcomeCard.addEventListener('mousemove', function (e) {
+          const rect = welcomeCard.getBoundingClientRect();
+          welcomeCard.style.setProperty('--mx', (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+          welcomeCard.style.setProperty('--my', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+        });
+      }
+
+      // Stepped Glass Chamber Interactive Specular Highlight
+      const glassChamber = document.getElementById('portalGlassChamber');
+      if (glassChamber) {
+        glassChamber.addEventListener('mousemove', function (e) {
+          const rect = glassChamber.getBoundingClientRect();
+          glassChamber.style.setProperty('--gx', (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+          glassChamber.style.setProperty('--gy', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+        });
+      }
+
+      // Subtle Floating Stardust inside Welcome Card
+      if (welcomeCard && welcomeCanvas) {
+        const wCtx = welcomeCanvas.getContext('2d');
+        if (wCtx) {
+          let wW = 400, wH = 280;
+          const wMotes = Array.from({ length: 24 }, function () {
+            return {
+              x: Math.random(),
+              y: Math.random(),
+              vy: 0.015 + Math.random() * 0.025,
+              r: 0.8 + Math.random() * 1.6,
+              ph: Math.random() * Math.PI * 2
+            };
+          });
+          const syncWelcomeCanvas = function () {
+            const r = welcomeCard.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            wW = r.width; wH = r.height;
+            welcomeCanvas.width = Math.round(wW * dpr);
+            welcomeCanvas.height = Math.round(wH * dpr);
+            wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          syncWelcomeCanvas();
+          if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncWelcomeCanvas).observe(welcomeCard);
+          let wLast = performance.now();
+          const renderWelcomeMotes = function (now) {
+            requestAnimationFrame(renderWelcomeMotes);
+            if (document.hidden || wW <= 0) return;
+            const dt = Math.min(0.05, (now - wLast) / 1000); wLast = now;
+            const t = now * 0.001;
+            wCtx.clearRect(0, 0, wW, wH);
+            for (let i = 0; i < wMotes.length; i++) {
+              const m = wMotes[i];
+              m.y -= m.vy * dt;
+              if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+              const alpha = (0.14 + 0.34 * (0.5 + 0.5 * Math.sin(t * 1.8 + m.ph))) * Math.sin(Math.max(0, Math.min(1, m.y)) * Math.PI);
+              wCtx.fillStyle = 'rgba(224, 242, 254, ' + alpha.toFixed(3) + ')';
+              wCtx.beginPath();
+              wCtx.arc(m.x * wW + Math.sin(t + m.ph) * 6, m.y * wH, m.r, 0, Math.PI * 2);
+              wCtx.fill();
+            }
+          };
+          requestAnimationFrame(renderWelcomeMotes);
+        }
+      }
+
+      // ======================================================================
+      // 2. GRAND 60FPS PEACH BLOSSOM SANCTUARY ENGINE (ALL ANIMATIONS, NO AUDIO)
+      //    • 384px Procedural 3D Warm Harvest Moon + Lunar Maria + Tycho Rays
+      //    • 18 Sky Lanterns (3 Depth Layers) floating up to the moon & sky
+      //    • 3 Luminous Spirit Cranes with wing animation & stardust trails
+      //    • 4-Layer Mountain Ranges alternating with AI Hologram Wireframe
+      //    • Ultra-Smooth Spiritual Qi Streams flowing from peaks -> roots -> 12 branches
+      //    • Cool Drifting Valley Mist + Fireflies + Wind Gust Petal Flurries
+      //    • Mirror Lake Reflection + Expanding Ripples when petals hit water
+      // ======================================================================
+      const stage = document.getElementById('peachBentoCard');
+      const canvas = document.getElementById('peachPortalCanvas');
+      if (!stage || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let W = 800, H = 640;
+
+      // Helper: Cubic Bezier Point Evaluation
+      function cubicPt(p0, p1, p2, p3, u) {
+        const inv = 1 - u;
+        const a = inv * inv * inv;
+        const b = 3 * inv * inv * u;
+        const c = 3 * inv * u * u;
+        const d = u * u * u;
+        return {
+          x: a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
+          y: a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]
+        };
+      }
+
+      // 2.1 Pre-render Realistic 3D Warm Harvest Moon (384x384 Offscreen Sprite)
+      const moonSprite = document.createElement('canvas');
+      moonSprite.width = 384;
+      moonSprite.height = 384;
+      (function buildWarmHarvestMoon384() {
+        const mc = moonSprite.getContext('2d');
+        const cx = 192, cy = 192, r = 166;
+
+        // Warm golden-ivory 3D sunlit sphere
+        const sph = mc.createRadialGradient(cx - 46, cy - 48, 16, cx, cy, r);
+        sph.addColorStop(0, '#fffdf2');
+        sph.addColorStop(0.32, '#f9ebbf');
+        sph.addColorStop(0.68, '#dec387');
+        sph.addColorStop(0.90, '#ad905e');
+        sph.addColorStop(1, '#6f5838');
+        mc.fillStyle = sph;
+        mc.beginPath();
+        mc.arc(cx, cy, r, 0, Math.PI * 2);
+        mc.fill();
+
+        mc.save();
+        mc.beginPath();
+        mc.arc(cx, cy, r, 0, Math.PI * 2);
+        mc.clip();
+
+        // Lunar Maria (ทะเลจันทรา)
+        const maria = [
+          { x: 138, y: 146, rx: 56, ry: 40, a: -0.35, o: 0.17 },
+          { x: 222, y: 170, rx: 48, ry: 36, a: 0.42, o: 0.15 },
+          { x: 176, y: 226, rx: 62, ry: 28, a: 0.12, o: 0.13 },
+          { x: 244, y: 122, rx: 34, ry: 26, a: -0.22, o: 0.14 },
+          { x: 118, y: 214, rx: 32, ry: 24, a: 0.55, o: 0.12 },
+          { x: 196, y: 112, rx: 42, ry: 22, a: -0.1, o: 0.11 }
+        ];
+        maria.forEach(function (m) {
+          mc.save();
+          mc.translate(m.x, m.y);
+          mc.rotate(m.a);
+          const mg = mc.createRadialGradient(0, 0, 4, 0, 0, m.rx);
+          mg.addColorStop(0, 'rgba(84, 64, 38, ' + m.o + ')');
+          mg.addColorStop(0.65, 'rgba(98, 76, 46, ' + (m.o * 0.55) + ')');
+          mg.addColorStop(1, 'rgba(84, 64, 38, 0)');
+          mc.fillStyle = mg;
+          mc.beginPath();
+          mc.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI * 2);
+          mc.fill();
+          mc.restore();
+        });
+
+        // Subtle Impact Craters (หลุมอุกกาบาต)
+        const craters = [
+          { x: 152, y: 184, r: 12 }, { x: 236, y: 210, r: 15 }, { x: 194, y: 152, r: 9 },
+          { x: 124, y: 128, r: 10 }, { x: 260, y: 162, r: 11 }, { x: 168, y: 256, r: 14 },
+          { x: 216, y: 274, r: 16 }, { x: 138, y: 242, r: 8 }
+        ];
+        craters.forEach(function (cr) {
+          mc.strokeStyle = 'rgba(255, 250, 230, 0.22)';
+          mc.lineWidth = 1.6;
+          mc.beginPath();
+          mc.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
+          mc.stroke();
+          mc.fillStyle = 'rgba(78, 60, 36, 0.14)';
+          mc.beginPath();
+          mc.arc(cr.x + 1.5, cr.y + 1.5, cr.r * 0.78, 0, Math.PI * 2);
+          mc.fill();
+        });
+
+        // Tycho Bright Crater & Ejecta Rays (รัศมี Tycho)
+        const tx = 226, ty = 264;
+        for (let ray = 0; ray < 9; ray++) {
+          const ang = -Math.PI * 0.95 + ray * 0.34;
+          const len = 48 + (ray % 3) * 28;
+          const rg = mc.createLinearGradient(tx, ty, tx + Math.cos(ang) * len, ty + Math.sin(ang) * len);
+          rg.addColorStop(0, 'rgba(255, 252, 236, 0.34)');
+          rg.addColorStop(1, 'rgba(255, 252, 236, 0)');
+          mc.strokeStyle = rg;
+          mc.lineWidth = 2.2;
+          mc.beginPath();
+          mc.moveTo(tx, ty);
+          mc.lineTo(tx + Math.cos(ang) * len, ty + Math.sin(ang) * len);
+          mc.stroke();
+        }
+        const tychoGlow = mc.createRadialGradient(tx, ty, 2, tx, ty, 28);
+        tychoGlow.addColorStop(0, 'rgba(255, 253, 240, 0.55)');
+        tychoGlow.addColorStop(1, 'rgba(255, 253, 240, 0)');
+        mc.fillStyle = tychoGlow;
+        mc.beginPath();
+        mc.arc(tx, ty, 28, 0, Math.PI * 2);
+        mc.fill();
+
+        // 3D Spherical Limb Darkening & Warm Rim
+        const limb = mc.createRadialGradient(cx - 14, cy - 16, r * 0.58, cx, cy, r);
+        limb.addColorStop(0, 'rgba(0,0,0,0)');
+        limb.addColorStop(0.84, 'rgba(28, 18, 8, 0.18)');
+        limb.addColorStop(1, 'rgba(14, 10, 6, 0.48)');
+        mc.fillStyle = limb;
+        mc.fillRect(0, 0, 384, 384);
+        mc.restore();
+      })();
+
+      // 2.2 Pre-render Radiant 5-Petal Peach Blossom Sprite (2 variants: Soft Pink & Bright White-Pink)
+      function createBlossomSprite(innerCol, midCol, outerCol) {
+        const c = document.createElement('canvas');
+        c.width = 72; c.height = 72;
+        const bc = c.getContext('2d');
+        const cx = 36, cy = 36;
+        const halo = bc.createRadialGradient(cx, cy, 4, cx, cy, 34);
+        halo.addColorStop(0, 'rgba(251, 207, 232, 0.68)');
+        halo.addColorStop(0.55, 'rgba(244, 114, 182, 0.22)');
+        halo.addColorStop(1, 'rgba(244, 114, 182, 0)');
+        bc.fillStyle = halo;
+        bc.beginPath(); bc.arc(cx, cy, 34, 0, Math.PI * 2); bc.fill();
+
+        for (let i = 0; i < 5; i++) {
+          const ang = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          bc.save();
+          bc.translate(cx + Math.cos(ang) * 10.5, cy + Math.sin(ang) * 10.5);
+          bc.rotate(ang);
+          const pg = bc.createRadialGradient(-2, 0, 1, 0, 0, 11);
+          pg.addColorStop(0, innerCol);
+          pg.addColorStop(0.55, midCol);
+          pg.addColorStop(1, outerCol);
+          bc.fillStyle = pg;
+          bc.beginPath();
+          bc.ellipse(0, 0, 10.2, 6.8, 0, 0, Math.PI * 2);
+          bc.fill();
+          bc.restore();
+        }
+        bc.fillStyle = '#fde68a';
+        bc.beginPath(); bc.arc(cx, cy, 3.8, 0, Math.PI * 2); bc.fill();
+        return c;
+      }
+      const blossomSpriteA = createBlossomSprite('#ffffff', '#fce7f3', '#f472b6');
+      const blossomSpriteB = createBlossomSprite('#fffdf7', '#fbcfe8', '#fb7185');
+
+      // 2.3 Procedural Scene Entities
+      const stars = Array.from({ length: 72 }, function () {
+        return {
+          x: Math.random(),
+          y: Math.random() * 0.56,
+          r: 0.6 + Math.random() * 1.45,
+          tw: 1.4 + Math.random() * 3.4,
+          ph: Math.random() * Math.PI * 2
+        };
+      });
+
+      // 18 Sky Lanterns across 3 Depth Layers (far=0, mid=1, near=2) rising all the way to the top sky
+      const lanterns = Array.from({ length: 18 }, function (_, idx) {
+        const layer = idx % 3;
+        return {
+          layer: layer,
+          x: 0.05 + ((idx * 0.053 + Math.random() * 0.04) % 0.90),
+          y: 0.02 + Math.random() * 0.78,
+          vy: (layer === 0 ? 0.008 : layer === 1 ? 0.012 : 0.017) + Math.random() * 0.004,
+          sz: layer === 0 ? 5.2 : layer === 1 ? 8.2 : 11.4,
+          swayAmp: 5 + layer * 4,
+          ph: Math.random() * Math.PI * 2
+        };
+      });
+
+      // 3 Luminous Spirit Cranes (นกกระเรียนแสง 3 ตัว)
+      const cranes = [
+        { speed: 0.024, baseY: 0.13, scale: 1.05, ph: 0.0, offset: 0.06, dir: 1 },
+        { speed: 0.019, baseY: 0.19, scale: 0.82, ph: 2.1, offset: 0.42, dir: 1 },
+        { speed: 0.021, baseY: 0.10, scale: 0.72, ph: 4.3, offset: 0.78, dir: -1 }
+      ];
+
+      // 12 Graceful Branches (6 Left, 5 Right, 1 Crown Center)
+      const branches12 = [
+        { cx: -0.14, cy: 0.01, ex: -0.31, ey: 0.02, w: 5.8 },
+        { cx: -0.16, cy: -0.05, ex: -0.33, ey: -0.07, w: 5.4 },
+        { cx: -0.14, cy: -0.11, ex: -0.27, ey: -0.16, w: 4.8 },
+        { cx: -0.10, cy: -0.16, ex: -0.20, ey: -0.23, w: 4.2 },
+        { cx: -0.05, cy: -0.19, ex: -0.11, ey: -0.27, w: 3.6 },
+        { cx: -0.22, cy: -0.02, ex: -0.24, ey: 0.06, w: 3.0 },
+        { cx: 0.14, cy: 0.01, ex: 0.31, ey: 0.02, w: 5.8 },
+        { cx: 0.16, cy: -0.05, ex: 0.33, ey: -0.07, w: 5.4 },
+        { cx: 0.14, cy: -0.11, ex: 0.27, ey: -0.16, w: 4.8 },
+        { cx: 0.10, cy: -0.16, ex: 0.20, ey: -0.23, w: 4.2 },
+        { cx: 0.05, cy: -0.19, ex: 0.11, ey: -0.27, w: 3.6 },
+        { cx: 0.00, cy: -0.18, ex: 0.00, ey: -0.29, w: 4.2 }
+      ];
+
+      // Dense Lush 185-Cluster Peach Blossom Canopy + Living Jade Leaves
+      const blossoms = [];
+      (function seedLushCanopy() {
+        for (let i = 0; i < 185; i++) {
+          const angle = Math.PI * (0.02 + Math.random() * 0.96);
+          const radScale = 0.16 + Math.pow(Math.random(), 0.58) * 0.84;
+          const dx = Math.cos(angle) * radScale * 0.35;
+          const dy = -Math.sin(angle) * radScale * 0.26 + (Math.random() - 0.5) * 0.06;
+          blossoms.push({
+            dx: dx,
+            dy: dy,
+            size: 16 + Math.random() * 21,
+            rot: Math.random() * Math.PI * 2,
+            swayPh: Math.random() * Math.PI * 2,
+            variant: i % 2,
+            layer: Math.random(),
+            distFromCenter: Math.hypot(dx, dy)
+          });
+        }
+        blossoms.sort(function (a, b) { return a.layer - b.layer; });
+      })();
+
+      const jadeLeaves = Array.from({ length: 22 }, function (_, i) {
+        const ang = Math.PI * (0.06 + (i / 21) * 0.88);
+        const rad = 0.22 + (i % 3) * 0.06;
+        return {
+          dx: Math.cos(ang) * rad,
+          dy: -Math.sin(ang) * rad * 0.78,
+          rot: (i % 2 === 0 ? 1 : -1) * (0.3 + Math.random() * 0.7),
+          ph: i * 0.65
+        };
+      });
+
+      // Cool Drifting Valley Mist Clouds
+      const mistClouds = Array.from({ length: 7 }, function (_, i) {
+        return {
+          x: i / 6,
+          y: 0.66 + (i % 3) * 0.055,
+          rx: 0.22 + (i % 3) * 0.07,
+          ry: 0.045 + (i % 2) * 0.022,
+          vx: (i % 2 === 0 ? 1 : -1) * (0.008 + (i % 3) * 0.003),
+          op: 0.10 + (i % 3) * 0.03
+        };
+      });
+
+      // Falling Petals + Lake Impact Ripples + Golden Fireflies
+      const fallingPetals = Array.from({ length: 48 }, function () {
+        return {
+          x: Math.random(),
+          y: 0.14 + Math.random() * 0.68,
+          vx: 0.018 + Math.random() * 0.032,
+          vy: 0.026 + Math.random() * 0.044,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 2.8,
+          sz: 3.0 + Math.random() * 3.6,
+          ph: Math.random() * Math.PI * 2
+        };
+      });
+
+      const lakeRipples = [];
+      function spawnLakeRipple(nx, ny) {
+        if (lakeRipples.length > 16) lakeRipples.shift();
+        lakeRipples.push({ x: nx, y: ny, r: 2, maxR: 26 + Math.random() * 24, life: 1 });
+      }
+
+      const fireflies = Array.from({ length: 28 }, function () {
+        return {
+          x: 0.08 + Math.random() * 0.84,
+          y: 0.25 + Math.random() * 0.56,
+          vx: (Math.random() - 0.5) * 0.018,
+          vy: (Math.random() - 0.5) * 0.014,
+          r: 1.2 + Math.random() * 1.8,
+          ph: Math.random() * Math.PI * 2,
+          warm: Math.random() > 0.35
+        };
+      });
+
+      // Ultra-Smooth Spiritual Qi Streams flowing slowly from Mountain Peaks -> Valley -> Tree Roots (24-30s cycle)
+      const qiStreams = [
+        {
+          period: 26, offset: 0.0, colHead: '#fffbeb', colMid: 'rgba(253, 224, 71, 0.72)', colTail: 'rgba(251, 207, 232, 0)',
+          p0: [0.13, 0.41], p1: [0.22, 0.58], p2: [0.36, 0.74], p3: [0.495, 0.74]
+        },
+        {
+          period: 28, offset: 0.36, colHead: '#ffffff', colMid: 'rgba(125, 211, 252, 0.70)', colTail: 'rgba(110, 231, 183, 0)',
+          p0: [0.87, 0.36], p1: [0.76, 0.56], p2: [0.64, 0.74], p3: [0.505, 0.74]
+        },
+        {
+          period: 24, offset: 0.68, colHead: '#fff1f2', colMid: 'rgba(249, 168, 212, 0.74)', colTail: 'rgba(253, 224, 71, 0)',
+          p0: [0.05, 0.49], p1: [0.18, 0.66], p2: [0.35, 0.77], p3: [0.49, 0.75]
+        },
+        {
+          period: 30, offset: 0.18, colHead: '#ecfdf5', colMid: 'rgba(110, 231, 183, 0.68)', colTail: 'rgba(56, 189, 248, 0)',
+          p0: [0.96, 0.45], p1: [0.82, 0.64], p2: [0.65, 0.76], p3: [0.51, 0.75]
+        }
+      ];
+
+      // Auto-Fit Typography inside Liquid Glass Chamber
+      function fitChamberTypography() {
+        const fitBox = document.getElementById('portalTextFitBox');
+        const line1 = document.getElementById('portalFitLine1');
+        const line2 = document.getElementById('portalFitLine2');
+        const centerCta = document.getElementById('portalCenterCta');
+
+        const fitSingleLine = function (el, targetW, minPx, maxPx) {
+          if (!el || targetW <= 0) return;
+          const cur = parseFloat(window.getComputedStyle(el).fontSize) || 20;
+          const mw = el.scrollWidth;
+          if (!mw) return;
+          const next = Math.max(minPx, Math.min(maxPx, (targetW / mw) * cur));
+          if (Math.abs(next - cur) > 0.35) el.style.fontSize = next.toFixed(2) + 'px';
+        };
+
+        if (fitBox && line1 && fitBox.clientWidth > 0) {
+          const boxW = fitBox.clientWidth * 0.97;
+          fitSingleLine(line1, boxW, 13, 30);
+          if (line2) {
+            const cW = centerCta && centerCta.clientWidth ? centerCta.clientWidth * 0.88 : boxW * 0.52;
+            fitSingleLine(line2, Math.min(boxW * 0.54, cW), 16, 34);
+          }
+        }
+      }
+
+      function resize() {
+        const r = stage.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = r.width;
+        H = r.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fitChamberTypography();
+      }
+      resize();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitChamberTypography).catch(function () {});
+      }
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(stage);
+      window.addEventListener('resize', resize);
+
+      // Draw Mountain Layer (Supports Solid Atmospheric Mountain & AI Hologram Wireframe Mode)
+      function drawMountainLayer(peaks, baseY, t, opts) {
+        const pts = peaks.map(function (p) { return { x: p[0] * W, y: p[1] * H }; });
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, baseY);
+        for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[pts.length - 1].x, baseY);
+        ctx.closePath();
+
+        const mGrad = ctx.createLinearGradient(0, baseY - H * 0.42, 0, baseY);
+        mGrad.addColorStop(0, opts.topCol);
+        mGrad.addColorStop(0.65, opts.midCol);
+        mGrad.addColorStop(1, opts.botCol);
+        ctx.fillStyle = mGrad;
+        ctx.fill();
+
+        if (opts.hologram) {
+          ctx.save();
+          ctx.clip();
+          const pulse = 0.11 + 0.06 * Math.sin(t * 1.1 + opts.phase);
+          ctx.strokeStyle = 'rgba(103, 232, 249, ' + pulse.toFixed(3) + ')';
+          ctx.lineWidth = 0.85;
+
+          const stepX = Math.max(20, W * 0.032);
+          for (let gx = pts[0].x; gx <= pts[pts.length - 1].x; gx += stepX) {
+            ctx.beginPath();
+            ctx.moveTo(gx, baseY - H * 0.48);
+            ctx.lineTo(gx, baseY);
+            ctx.stroke();
+          }
+          const stepY = Math.max(16, H * 0.035);
+          for (let gy = baseY; gy >= baseY - H * 0.48; gy -= stepY) {
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, gy);
+            ctx.lineTo(pts[pts.length - 1].x, gy);
+            ctx.stroke();
+          }
+
+          // Subtle AI Vertical Scan Pulse across wireframe mountain
+          const scanX = ((t * 0.07 + opts.phase * 0.2) % 1.2 - 0.1) * W;
+          const scanG = ctx.createLinearGradient(scanX - 45, 0, scanX + 45, 0);
+          scanG.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          scanG.addColorStop(0.5, 'rgba(125, 211, 252, 0.14)');
+          scanG.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = scanG;
+          ctx.fillRect(scanX - 45, baseY - H * 0.48, 90, H * 0.48);
+          ctx.restore();
+        }
+
+        if (opts.ridgeCol) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.strokeStyle = opts.ridgeCol;
+          ctx.lineWidth = opts.ridgeW || 1.3;
+          if (opts.hologram) {
+            ctx.shadowColor = 'rgba(56, 189, 248, 0.78)';
+            ctx.shadowBlur = 10;
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Draw Realistic Glowing Sky Lantern
+      function drawSkyLantern(x, y, sz, alpha, flicker) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Outer Warm Harvest Glow
+        const glow = ctx.createRadialGradient(0, 0, sz * 0.15, 0, 0, sz * 3.1);
+        glow.addColorStop(0, 'rgba(255, 246, 196, ' + (0.68 * alpha * flicker).toFixed(3) + ')');
+        glow.addColorStop(0.38, 'rgba(251, 191, 36, ' + (0.30 * alpha * flicker).toFixed(3) + ')');
+        glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 3.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lantern Paper Dome Body
+        const bodyW = sz * 0.64;
+        const bodyH = sz * 0.88;
+        const lg = ctx.createLinearGradient(0, -bodyH, 0, bodyH * 0.5);
+        lg.addColorStop(0, 'rgba(251, 146, 60, ' + (0.72 * alpha).toFixed(3) + ')');
+        lg.addColorStop(0.55, 'rgba(253, 224, 71, ' + (0.88 * alpha).toFixed(3) + ')');
+        lg.addColorStop(1, 'rgba(255, 253, 232, ' + (0.96 * alpha).toFixed(3) + ')');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.moveTo(-bodyW * 0.65, bodyH * 0.42);
+        ctx.quadraticCurveTo(-bodyW, -bodyH * 0.15, -bodyW * 0.58, -bodyH * 0.62);
+        ctx.quadraticCurveTo(0, -bodyH * 0.88, bodyW * 0.58, -bodyH * 0.62);
+        ctx.quadraticCurveTo(bodyW, -bodyH * 0.15, bodyW * 0.65, bodyH * 0.42);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner Flame Spark
+        ctx.fillStyle = 'rgba(255, 255, 245, ' + (0.95 * alpha).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(0, bodyH * 0.22, sz * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw Luminous Spirit Crane with Animated Wingbeats & Stardust Wake
+      function drawSpiritCrane(cx, cy, scale, flap, dir) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(dir * scale, scale);
+
+        // Luminous Stardust Wake Trail
+        const wake = ctx.createLinearGradient(-46, 0, 6, 0);
+        wake.addColorStop(0, 'rgba(186, 230, 253, 0)');
+        wake.addColorStop(0.55, 'rgba(224, 242, 254, 0.24)');
+        wake.addColorStop(1, 'rgba(255, 253, 235, 0.52)');
+        ctx.strokeStyle = wake;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-46, 2);
+        ctx.quadraticCurveTo(-20, -2, 0, 0);
+        ctx.stroke();
+
+        // Soft Aura
+        ctx.shadowColor = 'rgba(186, 230, 253, 0.85)';
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = 'rgba(248, 250, 255, 0.92)';
+        ctx.fillStyle = 'rgba(248, 250, 255, 0.92)';
+        ctx.lineCap = 'round';
+
+        // Slender Body & Neck
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-12, 2);
+        ctx.quadraticCurveTo(0, -1, 13, -2.5);
+        ctx.stroke();
+
+        // Far Wing
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -1);
+        ctx.quadraticCurveTo(-5, -10 - flap * 7, -14, -6 - flap * 10);
+        ctx.stroke();
+
+        // Near Wing
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.quadraticCurveTo(-2, -9 + flap * 9, -11, -3 + flap * 13);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Main 60FPS Render Loop
+      let lastNow = performance.now();
+      function render(now) {
+        requestAnimationFrame(render);
+        if (document.hidden || W <= 0 || H <= 0) return;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+        lastNow = now;
+        const t = now * 0.001;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Periodic Wind Gust Wave (ระลอกสายลมพัดทุก ~10 วินาที)
+        const windGust = Math.pow(Math.max(0, Math.sin(t * 0.62)), 4);
+
+        // 1. Twinkling Night Stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const a = 0.18 + 0.68 * (0.5 + 0.5 * Math.sin(t * s.tw + s.ph));
+          ctx.fillStyle = 'rgba(255, 250, 240, ' + a.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Warm Harvest Moon 3D + Concentric Golden Halo Rings (Top-Left)
+        const moonX = W * 0.24;
+        const moonY = H * 0.125;
+        const moonR = Math.min(W, H) * 0.118;
+
+        const moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.35, moonX, moonY, moonR * 2.8);
+        moonGlow.addColorStop(0, 'rgba(254, 240, 186, 0.38)');
+        moonGlow.addColorStop(0.45, 'rgba(253, 211, 130, 0.13)');
+        moonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        [1.30, 1.62, 1.98].forEach(function (mult, idx) {
+          const ringAlpha = (idx === 0 ? 0.18 : idx === 1 ? 0.10 : 0.05) + 0.03 * Math.sin(t * 0.9 + idx);
+          ctx.strokeStyle = 'rgba(254, 240, 198, ' + ringAlpha.toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, moonR * mult, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        ctx.drawImage(moonSprite, moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
+
+        // 3. Far & Mid Sky Lanterns (floating up past the moon to the top sky)
+        for (let i = 0; i < lanterns.length; i++) {
+          const lt = lanterns[i];
+          lt.y -= lt.vy * dt;
+          if (lt.y < -0.06) {
+            lt.y = 0.80 + Math.random() * 0.06;
+            lt.x = 0.06 + Math.random() * 0.88;
+          }
+          if (lt.layer < 2) {
+            const lx = lt.x * W + Math.sin(t * 0.7 + lt.ph) * lt.swayAmp;
+            const ly = lt.y * H;
+            const fadeEdge = Math.min(1, Math.max(0, (lt.y + 0.04) * 5)) * Math.min(1, Math.max(0, (0.84 - lt.y) * 6));
+            const flicker = 0.88 + 0.12 * Math.sin(t * 6.5 + lt.ph);
+            drawSkyLantern(lx, ly, lt.sz, (lt.layer === 0 ? 0.58 : 0.82) * fadeEdge, flicker);
+          }
+        }
+
+        // 4. 3 Luminous Spirit Cranes Gliding across Moonlit Sky
+        for (let c = 0; c < cranes.length; c++) {
+          const cr = cranes[c];
+          const prog = (t * cr.speed + cr.offset) % 1.24 - 0.12;
+          const cx = (cr.dir > 0 ? prog : 1 - prog) * W;
+          const cy = cr.baseY * H + Math.sin(t * 1.3 + cr.ph) * 10;
+          const flap = Math.sin(t * 4.8 + cr.ph);
+          drawSpiritCrane(cx, cy, cr.scale, flap, cr.dir);
+        }
+
+        // 5. 4-Layer Mountain Ranges Alternating with AI Hologram Wireframes
+        const waterY = H * 0.825;
+
+        // Layer 1: Distant Atmospheric Mountain Silhouette
+        drawMountainLayer(
+          [[-0.02, 0.56], [0.12, 0.42], [0.26, 0.50], [0.42, 0.58], [0.60, 0.54], [0.76, 0.40], [0.92, 0.46], [1.03, 0.52]],
+          waterY, t,
+          { topCol: 'rgba(16, 46, 98, 0.34)', midCol: 'rgba(9, 28, 66, 0.46)', botCol: 'rgba(5, 16, 40, 0.62)', hologram: false, phase: 0 }
+        );
+
+        // Layer 2: Mid-Far AI Hologram Wireframe Ridges
+        drawMountainLayer(
+          [[-0.02, 0.62], [0.09, 0.46], [0.19, 0.49], [0.32, 0.57], [0.45, 0.66], [0.62, 0.62], [0.74, 0.47], [0.87, 0.36], [1.03, 0.49]],
+          waterY, t,
+          { topCol: 'rgba(24, 76, 148, 0.28)', midCol: 'rgba(11, 40, 88, 0.42)', botCol: 'rgba(5, 18, 44, 0.68)', hologram: true, ridgeCol: 'rgba(125, 211, 252, 0.52)', ridgeW: 1.35, phase: 0.4 }
+        );
+
+        // Layer 3: Mid-Near Left & Right Framing AI Hologram Mountains
+        drawMountainLayer(
+          [[-0.02, 0.64], [0.05, 0.49], [0.13, 0.41], [0.22, 0.51], [0.31, 0.58], [0.43, 0.72]],
+          waterY, t,
+          { topCol: 'rgba(30, 88, 168, 0.34)', midCol: 'rgba(11, 42, 92, 0.50)', botCol: 'rgba(5, 20, 48, 0.76)', hologram: true, ridgeCol: 'rgba(125, 211, 252, 0.62)', ridgeW: 1.45, phase: 1.4 }
+        );
+        drawMountainLayer(
+          [[0.57, 0.72], [0.69, 0.53], [0.78, 0.46], [0.88, 0.39], [0.96, 0.47], [1.03, 0.56]],
+          waterY, t,
+          { topCol: 'rgba(30, 88, 168, 0.34)', midCol: 'rgba(11, 42, 92, 0.50)', botCol: 'rgba(5, 20, 48, 0.76)', hologram: true, ridgeCol: 'rgba(125, 211, 252, 0.62)', ridgeW: 1.45, phase: 2.8 }
+        );
+
+        // Layer 4: Foreground Soft Dark Foothills
+        drawMountainLayer(
+          [[-0.02, 0.74], [0.10, 0.65], [0.24, 0.72], [0.36, 0.79]],
+          waterY, t,
+          { topCol: 'rgba(7, 24, 56, 0.62)', midCol: 'rgba(4, 15, 38, 0.78)', botCol: 'rgba(3, 10, 26, 0.90)', hologram: false, phase: 0 }
+        );
+        drawMountainLayer(
+          [[0.64, 0.79], [0.78, 0.69], [0.92, 0.63], [1.03, 0.71]],
+          waterY, t,
+          { topCol: 'rgba(7, 24, 56, 0.62)', midCol: 'rgba(4, 15, 38, 0.78)', botCol: 'rgba(3, 10, 26, 0.90)', hologram: false, phase: 0 }
+        );
+
+        // 6. Ultra-Smooth Spiritual Qi Energy Streams (ไหลเอื่อยจากยอดเขา -> หุบเขา -> โคนต้นดอกท้อ)
+        let rootEnergyPulse = 0;
+        for (let q = 0; q < qiStreams.length; q++) {
+          const qs = qiStreams[q];
+          const prog = ((t / qs.period) + qs.offset) % 1;
+          if (prog > 0.76) rootEnergyPulse = Math.max(rootEnergyPulse, Math.sin(((prog - 0.76) / 0.24) * Math.PI));
+
+          // Soft Luminous Trail
+          const segs = 16;
+          const tailSpan = 0.22;
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let s = 0; s < segs; s++) {
+            const u0 = Math.max(0, prog - (s / segs) * tailSpan);
+            const u1 = Math.max(0, prog - ((s + 1) / segs) * tailSpan);
+            if (u0 <= 0.001) break;
+            const pt0 = cubicPt(qs.p0, qs.p1, qs.p2, qs.p3, u0);
+            const pt1 = cubicPt(qs.p0, qs.p1, qs.p2, qs.p3, u1);
+            const frac = 1 - s / segs;
+            const fade = Math.sin(prog * Math.PI) * frac;
+            ctx.strokeStyle = qs.colMid.replace(/[\d.]+\)$/, (0.72 * fade).toFixed(3) + ')');
+            ctx.lineWidth = 1.2 + frac * 3.2;
+            ctx.beginPath();
+            ctx.moveTo(pt0.x * W, pt0.y * H);
+            ctx.lineTo(pt1.x * W, pt1.y * H);
+            ctx.stroke();
+          }
+
+          // Glowing Qi Comet Head
+          const head = cubicPt(qs.p0, qs.p1, qs.p2, qs.p3, prog);
+          const headFade = Math.sin(prog * Math.PI);
+          const hg = ctx.createRadialGradient(head.x * W, head.y * H, 0.5, head.x * W, head.y * H, 14);
+          hg.addColorStop(0, 'rgba(255, 253, 240, ' + (0.95 * headFade).toFixed(3) + ')');
+          hg.addColorStop(0.45, qs.colMid.replace(/[\d.]+\)$/, (0.48 * headFade).toFixed(3) + ')'));
+          hg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(head.x * W, head.y * H, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 7. Cool Valley Mist Drifting Softly across Foothills
+        for (let m = 0; m < mistClouds.length; m++) {
+          const mc = mistClouds[m];
+          mc.x += mc.vx * dt;
+          if (mc.x > 1.25) mc.x = -0.25;
+          if (mc.x < -0.25) mc.x = 1.25;
+          const mx = mc.x * W;
+          const my = mc.y * H;
+          const radX = mc.rx * W;
+          const radY = mc.ry * H;
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.scale(1, radY / radX);
+          const mg = ctx.createRadialGradient(0, 0, radX * 0.1, 0, 0, radX);
+          mg.addColorStop(0, 'rgba(186, 230, 253, ' + mc.op.toFixed(3) + ')');
+          mg.addColorStop(0.6, 'rgba(147, 197, 253, ' + (mc.op * 0.42).toFixed(3) + ')');
+          mg.addColorStop(1, 'rgba(147, 197, 253, 0)');
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(0, 0, radX, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 8. Lush 12-Branch Peach Blossom Tree + Ascending Qi Blossom Awakening
+        const treeCx = W * 0.50;
+        const treeBaseY = H * 0.775;
+        const crownCy = H * 0.44;
+        const trunkScale = Math.min(W, H) / 620;
+        const awakenWave = 0.5 + 0.5 * Math.sin(t * 0.85) + rootEnergyPulse * 0.45;
+
+        // Warm Pink-Golden Aura behind Tree Crown
+        const crownAura = ctx.createRadialGradient(treeCx, crownCy - H * 0.06, 14, treeCx, crownCy - H * 0.03, W * (0.37 + awakenWave * 0.02));
+        crownAura.addColorStop(0, 'rgba(249, 168, 212, ' + (0.32 + awakenWave * 0.08).toFixed(3) + ')');
+        crownAura.addColorStop(0.55, 'rgba(244, 114, 182, 0.12)');
+        crownAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = crownAura;
+        ctx.beginPath();
+        ctx.arc(treeCx, crownCy - H * 0.03, W * 0.39, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Trunk + Spiritual Qi Ascending Pulse
+        ctx.save();
+        ctx.lineCap = 'round';
+        const trunkGrad = ctx.createLinearGradient(treeCx, treeBaseY, treeCx, crownCy - H * 0.12);
+        trunkGrad.addColorStop(0, '#271536');
+        trunkGrad.addColorStop(0.52, '#552e5c');
+        trunkGrad.addColorStop(1, '#94527e');
+
+        ctx.strokeStyle = trunkGrad;
+        ctx.lineWidth = Math.max(7, 13.5 * trunkScale);
+        ctx.beginPath();
+        ctx.moveTo(treeCx - W * 0.095, treeBaseY);
+        ctx.bezierCurveTo(treeCx - W * 0.042, treeBaseY - H * 0.075, treeCx - W * 0.015, crownCy + H * 0.08, treeCx - W * 0.01, crownCy - H * 0.04);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(treeCx + W * 0.095, treeBaseY);
+        ctx.bezierCurveTo(treeCx + W * 0.042, treeBaseY - H * 0.075, treeCx + W * 0.015, crownCy + H * 0.08, treeCx + W * 0.01, crownCy - H * 0.04);
+        ctx.stroke();
+
+        // Glowing Ascending Qi Vein on Trunk
+        const qiUpY = treeBaseY - ((t * 0.12) % 1) * (treeBaseY - (crownCy - H * 0.04));
+        const barkRimGrad = ctx.createLinearGradient(treeCx, treeBaseY, treeCx, crownCy - H * 0.04);
+        barkRimGrad.addColorStop(0, 'rgba(249, 168, 212, 0.32)');
+        barkRimGrad.addColorStop(0.5, 'rgba(253, 224, 71, ' + (0.55 + rootEnergyPulse * 0.35).toFixed(2) + ')');
+        barkRimGrad.addColorStop(1, 'rgba(251, 207, 232, 0.72)');
+        ctx.strokeStyle = barkRimGrad;
+        ctx.lineWidth = Math.max(1.6, 2.5 * trunkScale);
+        ctx.beginPath();
+        ctx.moveTo(treeCx - W * 0.085, treeBaseY - 4);
+        ctx.bezierCurveTo(treeCx - W * 0.038, treeBaseY - H * 0.072, treeCx - W * 0.012, crownCy + H * 0.08, treeCx - W * 0.008, crownCy - H * 0.04);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(treeCx + W * 0.085, treeBaseY - 4);
+        ctx.bezierCurveTo(treeCx + W * 0.038, treeBaseY - H * 0.072, treeCx + W * 0.012, crownCy + H * 0.08, treeCx + W * 0.008, crownCy - H * 0.04);
+        ctx.stroke();
+
+        // Rising Energy Orb inside Trunk
+        const orbG = ctx.createRadialGradient(treeCx, qiUpY, 1, treeCx, qiUpY, 20);
+        orbG.addColorStop(0, 'rgba(255, 252, 230, 0.75)');
+        orbG.addColorStop(0.5, 'rgba(253, 224, 71, 0.32)');
+        orbG.addColorStop(1, 'rgba(251, 207, 232, 0)');
+        ctx.fillStyle = orbG;
+        ctx.beginPath();
+        ctx.arc(treeCx, qiUpY, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 12 Spreading Branches
+        for (let b = 0; b < branches12.length; b++) {
+          const br = branches12[b];
+          ctx.strokeStyle = '#7e436f';
+          ctx.lineWidth = Math.max(2.4, br.w * trunkScale);
+          ctx.beginPath();
+          ctx.moveTo(treeCx, crownCy + H * 0.045);
+          ctx.quadraticCurveTo(treeCx + br.cx * W, crownCy + br.cy * H, treeCx + br.ex * W, crownCy + br.ey * H);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Living Jade Leaves Fluttering
+        for (let l = 0; l < jadeLeaves.length; l++) {
+          const lf = jadeLeaves[l];
+          const lx = treeCx + lf.dx * W + Math.sin(t * 1.6 + lf.ph) * (2.5 + windGust * 4);
+          const ly = crownCy + lf.dy * H + Math.cos(t * 1.4 + lf.ph) * 2;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(lf.rot + Math.sin(t * 2.2 + lf.ph) * 0.16);
+          ctx.fillStyle = l % 2 === 0 ? 'rgba(94, 234, 212, 0.72)' : 'rgba(110, 231, 183, 0.70)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 7.5, 3.0, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Dense Radiant 5-Petal Blossoms Canopy
+        const crownRadiusScale = Math.min(1.16, Math.max(0.68, W / 730));
+        const rippleWaveDist = (t * 0.16) % 0.45;
+        for (let i = 0; i < blossoms.length; i++) {
+          const bl = blossoms[i];
+          const swayX = Math.sin(t * 1.25 + bl.swayPh) * (2.4 + windGust * 5.2);
+          const swayY = Math.cos(t * 1.0 + bl.swayPh) * 1.8;
+          const bx = treeCx + bl.dx * W + swayX;
+          const by = crownCy + bl.dy * H + swayY;
+          const qiGlowBoost = Math.abs(bl.distFromCenter - rippleWaveDist) < 0.055 ? 1.12 : 1.0;
+          const sz = bl.size * crownRadiusScale * qiGlowBoost;
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(bl.rot + Math.sin(t * 0.7 + bl.swayPh) * (0.08 + windGust * 0.14));
+          ctx.drawImage(bl.variant === 0 ? blossomSpriteA : blossomSpriteB, -sz / 2, -sz / 2, sz, sz);
+          ctx.restore();
+        }
+
+        // 9. Delicate Wind Gust Ribbons (ระลอกสายลม)
+        if (windGust > 0.08) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(252, 231, 243, ' + (0.20 * windGust).toFixed(3) + ')';
+          ctx.lineWidth = 1.4;
+          for (let g = 0; g < 3; g++) {
+            const wy = H * (0.28 + g * 0.14);
+            const shift = ((t * 0.45 + g * 0.3) % 1) * W * 1.2 - W * 0.2;
+            ctx.beginPath();
+            ctx.moveTo(shift, wy);
+            ctx.bezierCurveTo(shift + W * 0.12, wy - 18, shift + W * 0.24, wy + 18, shift + W * 0.36, wy - 6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 10. Foreground Near Sky Lanterns (Layer 2)
+        for (let i = 0; i < lanterns.length; i++) {
+          const lt = lanterns[i];
+          if (lt.layer === 2) {
+            const lx = lt.x * W + Math.sin(t * 0.7 + lt.ph) * lt.swayAmp;
+            const ly = lt.y * H;
+            const fadeEdge = Math.min(1, Math.max(0, (lt.y + 0.04) * 5)) * Math.min(1, Math.max(0, (0.84 - lt.y) * 6));
+            const flicker = 0.90 + 0.10 * Math.sin(t * 7.2 + lt.ph);
+            drawSkyLantern(lx, ly, lt.sz, 0.96 * fadeEdge, flicker);
+          }
+        }
+
+        // 11. Mirror Lake Surface + Reflections + Expanding Petal Ripples
+        const lakeGrad = ctx.createLinearGradient(0, waterY, 0, H);
+        lakeGrad.addColorStop(0, 'rgba(7, 25, 58, 0.76)');
+        lakeGrad.addColorStop(0.5, 'rgba(4, 15, 36, 0.88)');
+        lakeGrad.addColorStop(1, 'rgba(2, 6, 16, 0.97)');
+        ctx.fillStyle = lakeGrad;
+        ctx.fillRect(0, waterY, W, H - waterY);
+
+        // Warm Moon & Pink Blossom Reflections on Water
+        const moonRefG = ctx.createRadialGradient(moonX, waterY + 26, 2, moonX, waterY + 34, moonR * 1.6);
+        moonRefG.addColorStop(0, 'rgba(254, 240, 186, 0.22)');
+        moonRefG.addColorStop(1, 'rgba(254, 240, 186, 0)');
+        ctx.fillStyle = moonRefG;
+        ctx.fillRect(moonX - moonR * 1.6, waterY, moonR * 3.2, H - waterY);
+
+        const pinkRefG = ctx.createRadialGradient(treeCx, waterY + 22, 4, treeCx, waterY + 30, W * 0.26);
+        pinkRefG.addColorStop(0, 'rgba(249, 168, 212, 0.20)');
+        pinkRefG.addColorStop(1, 'rgba(249, 168, 212, 0)');
+        ctx.fillStyle = pinkRefG;
+        ctx.fillRect(treeCx - W * 0.26, waterY, W * 0.52, H - waterY);
+
+        // Horizontal Mirror Lake Shimmer Lines
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.16)';
+        ctx.lineWidth = 1;
+        for (let r = 0; r < 10; r++) {
+          const ry = waterY + 6 + r * ((H - waterY) / 10.5);
+          const rw = W * (0.26 + 0.18 * Math.sin(t * 0.9 + r * 1.2));
+          const rx = W * 0.5 + Math.cos(t * 0.65 + r * 1.5) * 38 - rw / 2;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + rw, ry);
+          ctx.stroke();
+        }
+
+        // Expanding Water Ripples (วงคลื่นผิวน้ำ)
+        for (let rp = lakeRipples.length - 1; rp >= 0; rp--) {
+          const rip = lakeRipples[rp];
+          rip.r += 24 * dt;
+          rip.life -= 0.72 * dt;
+          if (rip.life <= 0) {
+            lakeRipples.splice(rp, 1);
+            continue;
+          }
+          ctx.strokeStyle = 'rgba(224, 242, 254, ' + (0.38 * rip.life).toFixed(3) + ')';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(rip.x * W, rip.y * H, rip.r, rip.r * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 12. Falling Peach Petals (accelerated by Wind Gusts -> spawn Lake Ripples on impact!)
+        for (let i = 0; i < fallingPetals.length; i++) {
+          const p = fallingPetals[i];
+          p.x += (p.vx * (1 + windGust * 2.4) + Math.sin(t * 1.6 + p.ph) * 0.015) * dt;
+          p.y += (p.vy * (1 + windGust * 0.45)) * dt;
+          p.rot += p.vr * (1 + windGust) * dt;
+
+          if (p.y >= 0.835 && p.x > 0.04 && p.x < 0.96) {
+            if (Math.random() < 0.42) spawnLakeRipple(p.x, 0.835 + Math.random() * 0.08);
+            p.x = 0.15 + Math.random() * 0.68;
+            p.y = 0.16 + Math.random() * 0.28;
+          } else if (p.x > 1.06) {
+            p.x = 0.12 + Math.random() * 0.55;
+            p.y = 0.16 + Math.random() * 0.34;
+          }
+
+          ctx.save();
+          ctx.translate(p.x * W, p.y * H);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 250, 252, 0.92)' : 'rgba(251, 207, 232, 0.86)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.sz, p.sz * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 13. Floating Golden & Jade Spirit Fireflies (หิ่งห้อยแสง)
+        for (let f = 0; f < fireflies.length; f++) {
+          const ff = fireflies[f];
+          ff.x += (ff.vx + Math.sin(t * 0.9 + ff.ph) * 0.008) * dt;
+          ff.y += (ff.vy + Math.cos(t * 0.8 + ff.ph) * 0.008) * dt;
+          if (ff.x < 0.04) ff.x = 0.96;
+          if (ff.x > 0.96) ff.x = 0.04;
+          if (ff.y < 0.18) ff.y = 0.78;
+          if (ff.y > 0.80) ff.y = 0.20;
+          const pulse = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.8 + ff.ph));
+          const fx = ff.x * W, fy = ff.y * H;
+          const fg = ctx.createRadialGradient(fx, fy, 0.4, fx, fy, ff.r * 4.5);
+          fg.addColorStop(0, ff.warm ? 'rgba(254, 240, 178, ' + pulse.toFixed(3) + ')' : 'rgba(110, 231, 183, ' + pulse.toFixed(3) + ')');
+          fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(fx, fy, ff.r * 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
 </body>
 </html>
