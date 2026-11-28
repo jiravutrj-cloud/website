@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#e6ebf0" />
   <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — ศูนย์ข้อมูลสถิติ 24 ชม. สภากาชาดไทย, แสดงความจำนงบริจาคอวัยวะ–ดวงตา, ทีม MDT และผลการดำเนินงาน ภายใต้ระบบนิเวศ organ cloud 2.0" />
   <meta property="og:title" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — organ cloud 2.0" />
-  <meta property="og:description" content="หนึ่งการให้ที่ยิ่งใหญ่ ผลิบานต่อลมหายใจได้ถึง 8 ชีวิต • Dashboard สถิติ 24 ชม., แสดงความจำนงบริจาคอวัยวะและดวงตา, ทีม MDT และผลการดำเนินงาน" />
+  <meta property="og:description" content="Dashboard สถิติ 24 ชม., 1 ผู้บริจาค = 8 ชีวิตใหม่, ไขข้อข้องใจ, ทีม MDT และผลการดำเนินงาน ภายใต้ระบบนิเวศ organ cloud 2.0" />
   <meta property="og:type" content="website" />
   <title>ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี — organ cloud 2.0</title>
 
@@ -53,49 +53,225 @@
 
   <style>
     /* ========================================================================
-     * 3. ZONE 1: CINEMATIC VIDEO HERO
+     * 1. ORGAN CLOUD 2.0 — UNIFIED NEUMORPHIC SOFT UI DESIGN TOKENS (100%)
+     *    Default: Soft Daylight (#e6ebf0) | Optional Toggle: Obsidian Dark (#1c222b)
      * ======================================================================== */
-    .cinema-hero {
-      position: relative;
-      min-height: 76svh;
-      width: 100%;
+    :root,
+    html[data-theme="light"] {
+      --neu-bg: #e6ebf0;
+      --neu-header-bg: rgba(230, 235, 240, 0.94);
+      --neu-light: #ffffff;
+      --neu-dark: #c5ced9;
+      --neu-border: rgba(255, 255, 255, 0.78);
+      --neu-border-soft: rgba(255, 255, 255, 0.54);
+      --neu-text: #1b2735;
+      --neu-text-sub: #44566a;
+      --neu-text-muted: #62758a;
+      --neu-teal: #247870;
+      --neu-teal-strong: #1a9184;
+      --neu-teal-soft: rgba(36, 120, 112, 0.24);
+      --neu-rose: #d9486b;
+      --neu-rose-soft: rgba(217, 72, 107, 0.24);
+      --neu-amber: #b45309;
+      --neu-sky: #0369a1;
+      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -12px -12px 26px var(--neu-light);
+      --shadow-raised: 7px 7px 15px var(--neu-dark), -7px -7px 15px var(--neu-light);
+      --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
+      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light);
+      --shadow-pressed-deep: inset 8px 8px 15px #b7c2ce, inset -7px -7px 14px #ffffff;
+      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
+    }
+
+    html[data-theme="dark"] {
+      --neu-bg: #1c222b;
+      --neu-header-bg: rgba(28, 34, 43, 0.94);
+      --neu-light: #2d3746;
+      --neu-dark: #0e1218;
+      --neu-border: rgba(255, 255, 255, 0.085);
+      --neu-border-soft: rgba(255, 255, 255, 0.055);
+      --neu-text: #f4f7fb;
+      --neu-text-sub: #c9d6e6;
+      --neu-text-muted: #9eb0c7;
+      --neu-teal: #5eead4;
+      --neu-teal-strong: #2dd4bf;
+      --neu-teal-soft: rgba(94, 234, 212, 0.26);
+      --neu-rose: #fda4af;
+      --neu-rose-soft: rgba(253, 164, 175, 0.28);
+      --neu-amber: #fde68a;
+      --neu-sky: #7dd3fc;
+      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -10px -10px 22px var(--neu-light);
+      --shadow-raised: 7px 7px 15px var(--neu-dark), -6px -6px 14px var(--neu-light);
+      --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
+      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
+      --shadow-pressed-deep: inset 8px 8px 16px #090c10, inset -6px -6px 13px #313c4d;
+      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--neu-bg);
+      color: var(--neu-text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Sarabun', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .touch-target { min-height: 44px; touch-action: manipulation; }
+
+    /* ========================================================================
+     * 2. NEUMORPHIC SOFT UI SURFACES & TACTILE PRESS STATES (NO FADE ANIMATIONS)
+     * ======================================================================== */
+    .neu-nav {
+      background: var(--neu-header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--neu-border);
+      box-shadow: var(--shadow-raised);
+    }
+
+    .neu-card {
+      background: var(--neu-bg);
+      border-radius: 30px;
+      border: 1px solid var(--neu-border);
+      box-shadow: var(--shadow-raised-lg);
+    }
+
+    .neu-inset {
+      background: var(--neu-bg);
+      border-radius: 22px;
+      border: 1px solid var(--neu-border-soft);
+      box-shadow: var(--shadow-pressed);
+    }
+
+    .neu-btn {
+      background: var(--neu-bg);
+      color: var(--neu-text);
+      border-radius: 9999px;
+      border: 1px solid var(--neu-border);
+      box-shadow: var(--shadow-raised);
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .neu-btn:hover:not(:disabled) { transform: translateY(-1.5px); color: var(--neu-teal); }
+    .neu-btn:active:not(:disabled),
+    .neu-btn.is-tapping:not(:disabled),
+    .neu-btn.is-pressed {
+      transform: translateY(1.5px) scale(0.976);
+      box-shadow: var(--shadow-pressed-deep);
+      border-color: var(--neu-teal-soft);
+      color: var(--neu-teal);
+    }
+
+    .neu-btn-teal {
+      background: linear-gradient(145deg, #258077 0%, #1b615a 100%);
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9999px;
+      box-shadow: 6px 6px 14px var(--neu-dark), -5px -5px 14px var(--neu-light);
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .neu-btn-teal:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.06); }
+    .neu-btn-teal:active:not(:disabled),
+    .neu-btn-teal.is-tapping:not(:disabled) {
+      transform: translateY(1.5px) scale(0.974);
+      background: linear-gradient(145deg, #1a5c56 0%, #22756d 100%);
+      box-shadow: inset 5px 5px 11px rgba(8, 34, 31, 0.72), inset -4px -4px 9px rgba(94, 234, 212, 0.24);
+    }
+
+    .neu-btn-rose {
+      background: linear-gradient(145deg, #e05275 0%, #b83354 100%);
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 9999px;
+      box-shadow: 6px 6px 14px var(--neu-dark), -5px -5px 14px var(--neu-light);
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .neu-btn-rose:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.06); }
+    .neu-btn-rose:active:not(:disabled),
+    .neu-btn-rose.is-tapping:not(:disabled) {
+      transform: translateY(1.5px) scale(0.974);
+      box-shadow: inset 5px 5px 11px rgba(72, 12, 28, 0.7), inset -4px -4px 9px rgba(253, 164, 175, 0.26);
+    }
+
+    .neu-tile-btn {
+      background: var(--neu-bg);
+      border-radius: 22px;
+      border: 1px solid var(--neu-border);
+      box-shadow: var(--shadow-raised-sm);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .neu-tile-btn:hover { transform: translateY(-1.5px); border-color: var(--neu-teal-soft); }
+    .neu-tile-btn:active,
+    .neu-tile-btn.is-tapping,
+    .neu-tile-btn.is-active {
+      transform: translateY(1.5px) scale(0.982);
+      box-shadow: var(--shadow-pressed-deep);
+      border-color: var(--neu-teal-soft);
+    }
+    .neu-tile-btn.is-active-rose {
+      transform: translateY(1.5px) scale(0.982);
+      box-shadow: var(--shadow-pressed-deep);
+      border-color: var(--neu-rose-soft);
+    }
+
+    .neu-icon-well {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--neu-bg);
+      box-shadow: var(--shadow-pressed-sm);
+      color: var(--neu-teal);
+      flex-shrink: 0;
+    }
+
+    .neu-progress-track {
+      height: 11px;
+      border-radius: 9999px;
+      background: var(--neu-bg);
+      box-shadow: var(--shadow-pressed-sm);
       overflow: hidden;
-      isolation: isolate;
-      background:
-        radial-gradient(ellipse 75% 55% at 50% 25%, rgba(25, 76, 148, 0.55) 0%, transparent 65%),
-        radial-gradient(ellipse 55% 45% at 80% 75%, rgba(244, 114, 182, 0.16) 0%, transparent 68%),
-        linear-gradient(180deg, #030816 0%, #091833 52%, #131c28 100%);
+      padding: 2px;
     }
-    .vimeo-bg-frame {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      border: 0;
-      pointer-events: none;
-      opacity: 0.72;
-      z-index: 1;
+    .neu-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #258077 0%, #5eead4 65%, #fda4af 100%);
     }
-    .hero-scrim {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 80% 62% at 50% 42%, rgba(4, 11, 26, 0.28) 0%, rgba(4, 10, 22, 0.76) 75%, rgba(2, 6, 16, 0.90) 100%),
-        linear-gradient(180deg, rgba(3, 8, 20, 0.65) 0%, rgba(3, 8, 20, 0.18) 38%, rgba(28, 34, 43, 0.85) 92%, var(--neu-bg) 100%);
-    }
-    html[data-theme="light"] .hero-scrim {
-      background:
-        radial-gradient(ellipse 80% 62% at 50% 42%, rgba(4, 11, 26, 0.26) 0%, rgba(4, 10, 22, 0.72) 74%, rgba(2, 6, 16, 0.86) 100%),
-        linear-gradient(180deg, rgba(3, 8, 20, 0.62) 0%, rgba(3, 8, 20, 0.18) 42%, rgba(12, 24, 44, 0.68) 84%, rgba(230, 235, 240, 0.96) 97%, var(--neu-bg) 100%);
-    }
-    .hero-glass-pill {
-      background: rgba(8, 18, 38, 0.66);
-      border: 1px solid rgba(186, 230, 253, 0.30);
-      backdrop-filter: blur(16px) saturate(155%);
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
-      box-shadow: 0 14px 36px -12px rgba(0, 4, 16, 0.72);
+    .neu-progress-fill-rose {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #be3455 0%, #f472b6 58%, #fde68a 100%);
     }
 
     /* Segmented Pill Styling (Used inside QR Modal) */
@@ -119,64 +295,20 @@
       background: transparent;
       color: var(--neu-text-muted);
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
     }
     .mode-switch-item.is-active-public {
       background: linear-gradient(145deg, #e05275 0%, #b83354 100%);
       color: #ffffff !important;
-      box-shadow: 0 4px 14px rgba(217, 72, 107, 0.42);
+      box-shadow: 0 4px 14px rgba(217, 72, 107, 0.36);
     }
     .mode-switch-item.is-active-clinical {
       background: linear-gradient(145deg, #258077 0%, #1b615a 100%);
       color: #ffffff !important;
-      box-shadow: 0 4px 14px rgba(36, 120, 112, 0.42);
+      box-shadow: 0 4px 14px rgba(36, 120, 112, 0.36);
     }
 
-    /* ========================================================================
-     * 4. STYLE 02 HEARTBEAT HALO CTA (SIGNATURE OF ORGAN CLOUD 2.0)
-     * ======================================================================== */
-    .btn-heartbeat-halo {
-      position: relative;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      min-height: 48px;
-      padding: 0.62rem 2.0rem;
-      border-radius: 9999px;
-      background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
-      border: 1.5px solid rgba(251, 182, 206, 0.96);
-      color: #181429 !important;
-      font-family: 'Prompt', 'Anuphan', -apple-system, sans-serif;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-      user-select: none;
-      text-decoration: none;
-      outline: none;
-      transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: rjHeartLubDub 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    .btn-heartbeat-halo::before,
-    .btn-heartbeat-halo::after {
-      content: "";
-      position: absolute;
-      inset: -2px;
-      border-radius: 9999px;
-      border: 1.5px solid rgba(249, 168, 212, 0.85);
-      pointer-events: none;
-      z-index: -1;
-    }
-    .btn-heartbeat-halo::before { animation: rjSonarRing1 2.6s ease-out infinite; }
-    .btn-heartbeat-halo::after  { animation: rjSonarRing2 2.6s ease-out infinite; }
-    .btn-heartbeat-halo:hover { border-color: #fb7185; transform: translateY(-2px) scale(1.03); }
-    .btn-heartbeat-halo:active { transform: scale(0.96) !important; }
-
-    /* ========================================================================
-     * 5. MYTH VS FACT CARDS, BRIDGE BANNER, SCROLL-SPY & TRANSITION VEIL
-     * ======================================================================== */
+    /* Myth vs. Fact Cards (Instant Crisp Toggle — Zero Fade) */
     .myth-card {
       position: relative;
       cursor: pointer;
@@ -184,36 +316,22 @@
       background: var(--neu-bg);
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
-    .myth-card:hover { transform: translateY(-3px); border-color: var(--neu-teal-soft); }
+    .myth-card:hover { transform: translateY(-2px); border-color: var(--neu-teal-soft); }
     .myth-card.is-open {
       box-shadow: var(--shadow-pressed-deep);
       border-color: var(--neu-teal-soft);
     }
     .myth-answer {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, margin-top 0.32s ease;
-    }
-    .myth-card.is-open .myth-answer {
-      grid-template-rows: 1fr;
-      opacity: 1;
+      display: none;
       margin-top: 14px;
     }
-    .myth-answer-inner { overflow: hidden; }
-
-    .peach-bridge-banner {
-      position: relative;
-      overflow: hidden;
-      border-radius: 34px;
-      background: linear-gradient(155deg, #040917 0%, #0d2247 48%, #163663 78%, #071226 100%);
-      border: 1px solid rgba(253, 186, 210, 0.34);
-      box-shadow: 0 28px 64px -20px rgba(2, 6, 20, 0.85);
-      isolation: isolate;
+    .myth-card.is-open .myth-answer {
+      display: block;
     }
 
+    /* Navigation Scroll-Spy Pill */
     .nav-link-pill {
       padding: 7px 12px;
       border-radius: 9999px;
@@ -222,7 +340,6 @@
       color: var(--neu-text-sub);
       text-decoration: none;
       white-space: nowrap;
-      transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
     .nav-link-pill:hover { color: var(--neu-teal); }
     .nav-link-pill.is-current {
@@ -231,102 +348,20 @@
       box-shadow: var(--shadow-pressed-sm);
     }
 
-    /* Ultra-Smooth Page Entrance & Exit Transition Veil (Unified organ cloud 2.0 Motion) */
-    .site-transition-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 220;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 24px;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      background:
-        radial-gradient(ellipse 72% 58% at 50% 44%, rgba(36, 120, 112, 0.12) 0%, rgba(217, 72, 107, 0.07) 38%, rgba(230, 235, 240, 0.98) 78%),
-        var(--neu-bg);
-      backdrop-filter: blur(26px) saturate(140%);
-      -webkit-backdrop-filter: blur(26px) saturate(140%);
-      transition: opacity 0.66s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.66s ease;
-    }
-    html[data-theme="dark"] .site-transition-veil {
-      background:
-        radial-gradient(ellipse 72% 58% at 50% 44%, rgba(94, 234, 212, 0.14) 0%, rgba(253, 164, 175, 0.08) 38%, rgba(28, 34, 43, 0.98) 78%),
-        var(--neu-bg);
-    }
-    .site-transition-veil.is-active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-    .site-transition-core {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      transform: translate3d(0, 12px, 0) scale(0.95);
-      opacity: 0;
-      transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.06s, opacity 0.52s ease 0.06s;
-    }
-    .site-transition-veil.is-active .site-transition-core {
-      transform: translate3d(0, 0, 0) scale(1);
-      opacity: 1;
-    }
-    .site-transition-orb {
-      width: 52px;
-      height: 52px;
-      border-radius: 9999px;
-      border: 2.5px solid rgba(36, 120, 112, 0.18);
-      border-top-color: #247870;
-      border-right-color: #d9486b;
-      box-shadow: 0 0 24px rgba(36, 120, 112, 0.22);
-      animation: spinSoft 0.88s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
-    }
-    html[data-theme="dark"] .site-transition-orb {
-      border-color: rgba(94, 234, 212, 0.22);
-      border-top-color: #5eead4;
-      border-right-color: #fda4af;
-      box-shadow: 0 0 26px rgba(94, 234, 212, 0.25);
-    }
-    body.is-page-entering > *:not(#siteTransitionVeil) {
-      animation: pageSilkyEnter 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    @keyframes pageSilkyEnter {
-      0% { opacity: 0; transform: translate3d(0, 10px, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-
-    @keyframes rjHeartLubDub {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px rgba(253, 164, 175, 0.24), 0 8px 26px -4px rgba(244, 114, 182, 0.65); }
-      12% { transform: scale(1.035); box-shadow: 0 0 0 6px rgba(253, 164, 175, 0.44), 0 12px 36px -2px rgba(244, 114, 182, 0.92); }
-      22% { transform: scale(1.006); box-shadow: 0 0 0 3px rgba(253, 164, 175, 0.26), 0 9px 26px -4px rgba(244, 114, 182, 0.68); }
-      32% { transform: scale(1.024); box-shadow: 0 0 0 5px rgba(251, 113, 133, 0.40), 0 12px 32px -3px rgba(244, 114, 182, 0.86); }
-      50% { transform: scale(1); box-shadow: 0 0 0 3px rgba(253, 164, 175, 0.24), 0 8px 26px -4px rgba(244, 114, 182, 0.65); }
-    }
-    @keyframes rjSonarRing1 { 0%, 10% { transform: scale(1); opacity: 0; } 14% { opacity: 0.88; } 62%, 100% { transform: scale(1.22, 1.58); opacity: 0; } }
-    @keyframes rjSonarRing2 { 0%, 30% { transform: scale(1); opacity: 0; } 34% { opacity: 0.68; } 82%, 100% { transform: scale(1.30, 1.74); opacity: 0; } }
-    @keyframes organPulse { 0%, 100% { transform: scale(1); opacity: 0.88; } 50% { transform: scale(1.06); opacity: 1; } }
-    .organ-glow-pulse { animation: organPulse 3.2s ease-in-out infinite; }
+    /* Refresh Icon Spinner */
     @keyframes spinSoft { to { transform: rotate(360deg); } }
     .is-spinning { animation: spinSoft 0.85s linear infinite; display: inline-block; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .btn-heartbeat-halo, .btn-heartbeat-halo::before, .btn-heartbeat-halo::after, .organ-glow-pulse { animation: none !important; }
-    }
   </style>
 </head>
 <body>
 
   <!-- ========================================================================
-       STICKY FLOATING NEUMORPHIC NAVIGATION BAR (PROJECT: website • organ cloud 2.0)
+       STICKY FLOATING NEUMORPHIC NAVIGATION BAR (100% NEUMORPHIC SOFT UI)
        ======================================================================== -->
   <div class="fixed top-3 left-0 right-0 z-40 px-3 sm:px-5 pointer-events-none">
     <nav class="neu-nav pointer-events-auto max-w-6xl mx-auto rounded-full px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- Brand Identity -->
-      <a href="#hero" class="flex items-center gap-2.5 min-w-0 no-underline">
+      <a href="#odc-dashboard" class="flex items-center gap-2.5 min-w-0 no-underline">
         <span class="w-9 h-9 rounded-full flex items-center justify-center font-display font-extrabold text-xs shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-rose);">
           🌸
         </span>
@@ -367,147 +402,31 @@
   </div>
 
   <!-- ========================================================================
-       ZONE 1: CINEMATIC VIDEO HERO
+       MAIN UNIFIED NEUMORPHIC SOFT UI CONTENT SHELL (NO VIDEO HERO, NO FADE)
        ======================================================================== -->
-  <section id="hero" class="cinema-hero flex flex-col justify-between text-white">
-    <!-- Autoplaying Looping Vimeo Background -->
-    <iframe
-      id="heroVimeoFrame"
-      class="vimeo-bg-frame"
-      src="https://player.vimeo.com/video/1250528833?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1"
-      title="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี"
-      allow="autoplay; fullscreen; picture-in-picture"
-    ></iframe>
-
-    <div class="hero-scrim" aria-hidden="true"></div>
-    <canvas id="heroPetalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[3]" aria-hidden="true"></canvas>
-
-    <!-- Main Hero Content -->
-    <div class="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-12 sm:pb-16 flex-1 flex flex-col justify-center gap-8">
-      <div class="max-w-3xl space-y-4">
-        <div class="hero-glass-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium text-sky-100">
-          <span class="w-2 h-2 rounded-full bg-pink-300 shadow-[0_0_10px_#f9a8d4] animate-pulse"></span>
-          <span>ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</span>
-        </div>
-
-        <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[52px] leading-[1.16] tracking-tight m-0 drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]">
-          หนึ่งการให้ที่ยิ่งใหญ่
-          <span class="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-white via-teal-200 to-pink-200">
-            ผลิบานต่อลมหายใจได้ถึง 8 ชีวิต
-          </span>
-        </h1>
-
-        <!-- Primary Hero Actions (Audience-Filtered Smoothly) -->
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a
-            href="https://eyeorgandonate.redcross.or.th/"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-audience-only="public"
-            class="btn-heartbeat-halo audience-fade-item touch-target"
-          >
-            <span>🌸 แสดงความจำนงบริจาคอวัยวะและดวงตา ↗</span>
-          </a>
-          <a
-            href="https://learn.coerj.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-audience-only="clinical"
-            class="btn-heartbeat-halo audience-fade-item is-hidden-track touch-target"
-          >
-            <span>🩺 เข้าสู่ระบบ e-Learning organ cloud 2.0 →</span>
-          </a>
-          <a
-            href="#odc-dashboard"
-            class="hero-glass-pill touch-target px-5 py-3 rounded-full font-display font-bold text-xs sm:text-sm text-teal-200 hover:border-teal-300/70 transition no-underline inline-flex items-center gap-2"
-          >
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span>ดู Dashboard สถิติ 24 ชม. (สภากาชาดไทย)</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- 3D Spatial Depth Audience Cards (Start Equal -> Click One, The Other Recedes in 3D) -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between text-[11px] font-mono text-sky-200/90 px-1">
-          <span>✦ แตะเลือกกลุ่มผู้รับสารเพื่อกรองเฉพาะข้อมูลที่ตรงกับท่านอย่างรวดเร็ว</span>
-          <span id="heroModeBadge" class="text-sky-100 font-bold">เลือกมุมมอง: ประชาชน หรือ บุคลากรทางการแพทย์</span>
-        </div>
-
-        <div id="audienceStageGrid" class="audience-stage-grid grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          <!-- Card A: Public & Families -->
-          <button
-            id="audPublicBtn"
-            type="button"
-            aria-pressed="false"
-            class="audience-card is-neutral-public text-left p-5 sm:p-6 flex items-start gap-4 text-white"
-          >
-            <span class="w-12 h-12 rounded-2xl bg-pink-400/20 border border-pink-300/45 flex items-center justify-center text-2xl shrink-0">🌸</span>
-            <div class="space-y-1.5 flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-[10.5px] font-bold text-pink-200 uppercase">FOR PUBLIC &amp; FAMILIES</span>
-                <span id="pubCardStateTag" class="px-2.5 py-0.5 rounded-full bg-pink-400/20 border border-pink-300/45 text-[10.5px] font-bold text-pink-100">
-                  แตะเพื่อเลือก →
-                </span>
-              </div>
-              <h2 class="font-display font-bold text-base sm:text-lg m-0">สำหรับประชาชน &amp; ผู้แสดงความจำนง</h2>
-              <p class="text-xs text-sky-100/90 leading-relaxed m-0">
-                รวมเฉพาะข้อมูลที่ประชาชนเข้าใจง่าย: Dashboard สถิติ 24 ชม., 1 ผู้ให้ = 8 ชีวิต, ไขข้อข้องใจ, ผลการดำเนินงาน และลิงก์แสดงความจำนงบริจาคอวัยวะ–ดวงตา
-              </p>
-            </div>
-          </button>
-
-          <!-- Card B: Healthcare Professionals & MDT -->
-          <button
-            id="audClinicalBtn"
-            type="button"
-        <!-- Primary Hero Actions -->
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
-          <a
-            href="https://eyeorgandonate.redcross.or.th/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-heartbeat-halo touch-target"
-          >
-            <span>🌸 แสดงความจำนงบริจาคอวัยวะและดวงตา ↗</span>
-          </a>
-          <a
-            href="#odc-dashboard"
-            class="hero-glass-pill touch-target px-5 py-3 rounded-full font-display font-bold text-xs sm:text-sm text-teal-200 hover:border-teal-300/70 transition no-underline inline-flex items-center gap-2"
-          >
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span>ดู Dashboard สถิติ 24 ชม. (สภากาชาดไทย)</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       MAIN UNIFIED CONTENT SHELL
-       ======================================================================== -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16 sm:space-y-20">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-12 sm:pb-16 space-y-16 sm:space-y-20">
 
     <!-- ======================================================================
-         SHARED ZONE A: LIVE 24-HOUR NATIONAL DASHBOARD (organdonate.redcross.or.th)
+         ZONE 1: LIVE 24-HOUR NATIONAL DASHBOARD (organdonate.redcross.or.th)
          ====================================================================== -->
     <section id="odc-dashboard" class="space-y-6 scroll-mt-24">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--neu-bg)] shadow-[var(--shadow-pressed-sm)] border border-[var(--neu-teal-soft)] font-mono text-[10.5px] font-bold text-[var(--neu-teal)]">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span>LIVE 24H NATIONAL DASHBOARD</span>
             </span>
             <span id="odcSyncBadge" class="font-mono text-[10.5px] text-[var(--neu-text-muted)]">
               ซิงค์อัตโนมัติทุก 24 ชั่วโมง
             </span>
           </div>
-          <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--neu-text)] m-0">
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--neu-text)] m-0">
             สถานการณ์การบริจาคและปลูกถ่ายอวัยวะระดับประเทศ
-          </h2>
+          </h1>
           <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] max-w-2xl m-0">
-            ข้อมูลอัปเดตอัตโนมัติทุก 24 ชั่วโมง อ้างอิงจาก <a href="https://organdonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="text-[var(--neu-teal)] font-bold underline">ศูนย์รับบริจาคอวัยวะสภากาชาดไทย (organdonate.redcross.or.th)</a>
+            ข้อมูลอัปเดตอัตโนมัติทุก 24 ชั่วโมง อ้างอิงจาก
+            <a href="https://organdonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="text-[var(--neu-teal)] font-bold underline">ศูนย์รับบริจาคอวัยวะสภากาชาดไทย (organdonate.redcross.or.th)</a>
           </p>
         </div>
 
@@ -573,7 +492,7 @@
         </div>
       </div>
 
-      <!-- Visual Waiting-List Breakdown & Audience-Specific Action Card -->
+      <!-- Visual Waiting-List Breakdown & Donor Intention Action Card -->
       <div class="neu-card p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
         <div class="lg:col-span-8 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -617,27 +536,6 @@
           </div>
         </div>
 
-        <!-- Public Action Box (Fades out completely in Clinical Mode) -->
-        <div data-audience-only="public" class="audience-fade-item lg:col-span-4 neu-inset p-4 sm:p-5 space-y-3 text-center">
-          <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)] uppercase block">
-            BE THE HOPE FOR 8,100 LIVES
-          </span>
-          <p class="font-display font-bold text-sm text-[var(--neu-text)] leading-snug m-0">
-            ทุกการแสดงความจำนง คือความหวังของผู้รอคอยกว่า 8,100 ชีวิต
-          </p>
-          <a
-            href="https://eyeorgandonate.redcross.or.th/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="neu-btn-rose touch-target w-full py-3 font-display font-extrabold text-xs sm:text-sm"
-          >
-            <span>แสดงความจำนงบริจาคอวัยวะ–ดวงตา ↗</span>
-          </a>
-          <p id="odcNextRefreshText" class="font-mono text-[10px] text-[var(--neu-text-muted)] m-0">
-            อัปเดตครั้งถัดไปภายใน 24 ชม.
-          </p>
-        </div>
-        <!-- Donor Intention Action Box -->
         <div class="lg:col-span-4 neu-inset p-4 sm:p-5 space-y-3 text-center">
           <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)] uppercase block">
             BE THE HOPE FOR 8,100 LIVES
@@ -661,344 +559,339 @@
     </section>
 
     <!-- ======================================================================
-         PUBLIC INFORMATION SECTIONS
+         ZONE 2: INTERACTIVE "1 ผู้บริจาค = 8 ชีวิตใหม่"
          ====================================================================== -->
-    <div id="publicTrack" class="space-y-16 sm:space-y-20">
+    <section id="impact" class="space-y-7 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="font-mono text-[11px] font-bold text-[var(--neu-rose)] uppercase tracking-wider">
+            THE POWER OF GIVING
+          </span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--neu-text)] m-0">
+            1 ผู้บริจาค ต่อชีวิตใหม่ได้สูงสุด <span class="text-[var(--neu-rose)]">8 ชีวิต</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] max-w-2xl m-0">
+            แตะเลือกอวัยวะและดวงตาแต่ละชนิดด้านล่าง เพื่อทำความเข้าใจว่าการบริจาคของท่านช่วยต่อลมหายใจและคืนแสงสว่างให้ผู้อื่นได้อย่างไรค่ะ
+          </p>
+        </div>
+      </div>
 
-      <!-- PUBLIC ZONE 1: INTERACTIVE "1 ผู้บริจาค = 8 ชีวิตใหม่" -->
-      <section id="impact" class="space-y-7 scroll-mt-24">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div class="space-y-1.5">
-            <span class="font-mono text-[11px] font-bold text-[var(--neu-rose)] uppercase tracking-wider">
-              FOR PUBLIC • THE POWER OF GIVING
-            </span>
-            <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--neu-text)] m-0">
-              1 ผู้บริจาค ต่อชีวิตใหม่ได้สูงสุด <span class="text-[var(--neu-rose)]">8 ชีวิต</span>
-            </h2>
-            <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] max-w-2xl m-0">
-              แตะเลือกอวัยวะและดวงตาแต่ละชนิดด้านล่าง เพื่อทำความเข้าใจว่าการบริจาคของท่านช่วยต่อลมหายใจและคืนแสงสว่างให้ผู้อื่นได้อย่างไรค่ะ
-            </p>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 neu-card p-5 sm:p-7 space-y-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display font-extrabold text-base sm:text-lg text-[var(--neu-text)] m-0">
+              เลือกอวัยวะและดวงตาที่สามารถบริจาคได้
+            </h3>
+            <span class="font-mono text-[10.5px] font-bold text-[var(--neu-teal)]">INTERACTIVE MAP</span>
+          </div>
+
+          <div id="organSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="neu-inset p-4 text-xs text-[var(--neu-text-sub)] leading-relaxed">
+            💡 <b>รู้หรือไม่:</b> ประชาชนอายุ <b>18 ปีขึ้นไป</b> สามารถแสดงความจำนงบริจาคอวัยวะและดวงตาออนไลน์ได้ที่
+            <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="text-[var(--neu-rose)] font-bold underline">eyeorgandonate.redcross.or.th</a>
+            และควรบอกกล่าวเจตนารมณ์ให้ครอบครัวรับทราบไว้เสมอค่ะ
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div class="lg:col-span-7 neu-card p-5 sm:p-7 space-y-5 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-display font-extrabold text-base sm:text-lg text-[var(--neu-text)] m-0">
-                เลือกอวัยวะและดวงตาที่สามารถบริจาคได้
-              </h3>
-              <span class="font-mono text-[10.5px] font-bold text-[var(--neu-teal)]">INTERACTIVE MAP</span>
-            </div>
-
-            <div id="organSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <!-- Populated by JS -->
-            </div>
-
-            <div class="neu-inset p-4 text-xs text-[var(--neu-text-sub)] leading-relaxed">
-              💡 <b>รู้หรือไม่:</b> ประชาชนอายุ <b>18 ปีขึ้นไป</b> สามารถแสดงความจำนงบริจาคอวัยวะและดวงตาออนไลน์ได้ที่
-              <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="text-[var(--neu-rose)] font-bold underline">eyeorgandonate.redcross.or.th</a>
-              และควรบอกกล่าวเจตนารมณ์ให้ครอบครัวรับทราบไว้เสมอค่ะ
-            </div>
-          </div>
-
-          <div class="lg:col-span-5 neu-card p-5 sm:p-7 flex flex-col justify-between gap-5">
-            <div class="space-y-4">
-              <div class="flex items-start justify-between gap-3">
-                <div class="space-y-1">
-                  <span id="organTagEn" class="font-mono text-[10.5px] font-bold text-[var(--neu-rose)] uppercase block">HEART TRANSPLANTATION</span>
-                  <h3 id="organTitleTH" class="font-display font-extrabold text-2xl text-[var(--neu-text)] m-0">หัวใจ (Heart)</h3>
-                </div>
-                <div id="organVisualBadge" class="neu-icon-well w-14 h-14 text-2xl organ-glow-pulse">❤️</div>
+        <div class="lg:col-span-5 neu-card p-5 sm:p-7 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <span id="organTagEn" class="font-mono text-[10.5px] font-bold text-[var(--neu-rose)] uppercase block">HEART TRANSPLANTATION</span>
+                <h3 id="organTitleTH" class="font-display font-extrabold text-2xl text-[var(--neu-text)] m-0">หัวใจ (Heart)</h3>
               </div>
+              <div id="organVisualBadge" class="neu-icon-well w-14 h-14 text-2xl">❤️</div>
+            </div>
 
-              <p id="organDescTH" class="text-xs sm:text-sm text-[var(--neu-text-sub)] leading-relaxed m-0">
-                ต่อชีวิตให้ผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายที่รอคอยโอกาสกลับมาใช้ชีวิตกับครอบครัวอีกครั้ง
-              </p>
+            <p id="organDescTH" class="text-xs sm:text-sm text-[var(--neu-text-sub)] leading-relaxed m-0">
+              ต่อชีวิตให้ผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายที่รอคอยโอกาสกลับมาใช้ชีวิตกับครอบครัวอีกครั้ง
+            </p>
 
-              <div class="neu-inset p-4 space-y-3">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-bold text-[var(--neu-text-sub)]">ระยะเวลาทองในการปลูกถ่าย</span>
-                  <span id="organGoldenText" class="font-mono font-extrabold text-[var(--neu-teal)]">≤ 4 ชั่วโมง</span>
+            <div class="neu-inset p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-[var(--neu-text-sub)]">ระยะเวลาทองในการปลูกถ่าย</span>
+                <span id="organGoldenText" class="font-mono font-extrabold text-[var(--neu-teal)]">≤ 4 ชั่วโมง</span>
+              </div>
+              <div class="neu-progress-track">
+                <div id="organGoldenBar" class="neu-progress-fill" style="width: 24%;"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+                <div class="rounded-xl p-2.5 border border-[var(--neu-border-soft)]">
+                  <span class="font-mono text-[9.5px] text-[var(--neu-text-muted)] block">ช่วยชีวิตได้</span>
+                  <span id="organLivesText" class="font-display font-extrabold text-sm text-[var(--neu-rose)]">1 ชีวิต</span>
                 </div>
-                <div class="neu-progress-track">
-                  <div id="organGoldenBar" class="neu-progress-fill" style="width: 24%;"></div>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
-                  <div class="rounded-xl p-2.5 border border-[var(--neu-border-soft)]">
-                    <span class="font-mono text-[9.5px] text-[var(--neu-text-muted)] block">ช่วยชีวิตได้</span>
-                    <span id="organLivesText" class="font-display font-extrabold text-sm text-[var(--neu-rose)]">1 ชีวิต</span>
-                  </div>
-                  <div class="rounded-xl p-2.5 border border-[var(--neu-border-soft)]">
-                    <span class="font-mono text-[9.5px] text-[var(--neu-text-muted)] block">มาตรฐานการดูแล</span>
-                    <span id="organTempText" class="font-mono font-bold text-xs text-[var(--neu-sky)]">2–4 °C ปลอดเชื้อ</span>
-                  </div>
+                <div class="rounded-xl p-2.5 border border-[var(--neu-border-soft)]">
+                  <span class="font-mono text-[9.5px] text-[var(--neu-text-muted)] block">มาตรฐานการดูแล</span>
+                  <span id="organTempText" class="font-mono font-bold text-xs text-[var(--neu-sky)]">2–4 °C ปลอดเชื้อ</span>
                 </div>
               </div>
             </div>
-
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--neu-border-soft)] text-xs">
-              <span id="organClinicalNote" class="text-[var(--neu-text-muted)]">ประสานงานจัดเก็บและส่งต่ออย่างสมเกียรติ</span>
-              <a
-                href="https://eyeorgandonate.redcross.or.th/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="neu-btn px-4 py-2 text-xs font-bold text-[var(--neu-rose)] shrink-0"
-              >
-                แสดงความจำนง ↗
-              </a>
-            </div>
           </div>
-        </div>
-      </section>
 
-      <!-- PUBLIC ZONE 2: MYTH VS. FACT INTERACTIVE CARDS -->
-      <section id="myths" class="space-y-7 scroll-mt-24">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div class="space-y-1.5">
-            <span class="font-mono text-[11px] font-bold text-[var(--neu-rose)] uppercase tracking-wider">
-              FOR PUBLIC • EVIDENCE-BASED CLARITY (MYTH VS. FACT)
-            </span>
-            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[var(--neu-text)] m-0">
-              ไขข้อข้องใจเรื่องการบริจาคอวัยวะด้วยความจริงทางการแพทย์
-            </h2>
-            <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] m-0">
-              แตะที่การ์ดแต่ละใบเพื่อเปิดคำอธิบายอย่างอ่อนโยนและถูกต้องตามมาตรฐานแพทยสภาและสภากาชาดไทยค่ะ
-            </p>
-          </div>
-          <button id="toggleAllMythsBtn" type="button" class="neu-btn px-4 py-2.5 text-xs font-display font-bold shrink-0 self-start sm:self-auto">
-            เปิดอ่านครบทุกข้อ
-          </button>
-        </div>
-
-        <div id="mythsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          <!-- Populated by JS -->
-        </div>
-      </section>
-
-      <!-- PUBLIC ZONE 3: DIRECT DONOR INTENTION BANNER (eyeorgandonate.redcross.or.th) -->
-      <section class="peach-bridge-banner p-7 sm:p-10 text-white">
-        <canvas id="publicPetalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[1]" aria-hidden="true"></canvas>
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-3 max-w-2xl">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-pink-200/35 text-[11px] font-mono font-bold text-pink-200">
-              🌸 THAI RED CROSS • ONLINE DONOR REGISTRATION
-            </span>
-            <h2 class="font-display font-extrabold text-2xl sm:text-3xl leading-snug m-0">
-              สร้างกุศลครั้งยิ่งใหญ่ แสดงความจำนงบริจาคอวัยวะและดวงตาออนไลน์
-            </h2>
-            <p class="text-xs sm:text-sm text-sky-100/85 leading-relaxed m-0">
-              ลงทะเบียนสะดวก รวดเร็ว และปลอดภัยผ่านระบบทางการของสภากาชาดไทย พร้อมรับบัตรประจำตัวผู้แสดงความจำนงดิจิทัลได้ทันทีค่ะ
-            </p>
-          </div>
-          <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--neu-border-soft)] text-xs">
+            <span id="organClinicalNote" class="text-[var(--neu-text-muted)]">ประสานงานจัดเก็บและส่งต่ออย่างสมเกียรติ</span>
             <a
               href="https://eyeorgandonate.redcross.or.th/"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-heartbeat-halo touch-target"
+              class="neu-btn px-4 py-2 text-xs font-bold text-[var(--neu-rose)] shrink-0"
             >
-              <span>แสดงความจำนงบริจาคอวัยวะ ↗</span>
+              แสดงความจำนง ↗
             </a>
-            <button
-              id="publicQrOpenBtn"
-              type="button"
-              class="hero-glass-pill touch-target px-5 py-3 rounded-full font-display font-bold text-xs sm:text-sm text-pink-200 hover:border-pink-300/70 transition cursor-pointer"
-            >
-              📱 เปิด QR Code แชร์ให้ครอบครัว
-            </button>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <!-- ======================================================================
-         CLINICAL & MDT SECTIONS
+         ZONE 3: MYTH VS. FACT INTERACTIVE CARDS
          ====================================================================== -->
-    <div id="clinicalTrack" class="space-y-16 sm:space-y-20">
-
-      <!-- CLINICAL ZONE 1: Multidisciplinary Team : MDT -->
-      <section id="mdt-hub" class="space-y-7 scroll-mt-24">
+    <section id="myths" class="space-y-7 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="space-y-1.5">
-          <span class="font-mono text-[11px] font-bold text-[var(--neu-teal)] uppercase tracking-wider">
-            FOR CLINICIANS • RAJAVITHI COE CLINICAL NETWORK
+          <span class="font-mono text-[11px] font-bold text-[var(--neu-rose)] uppercase tracking-wider">
+            EVIDENCE-BASED CLARITY • MYTH VS. FACT
           </span>
-          <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--neu-text)] m-0">
-            Multidisciplinary Team : <span class="text-[var(--neu-teal)]">MDT</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[var(--neu-text)] m-0">
+            ไขข้อข้องใจเรื่องการบริจาคอวัยวะด้วยความจริงทางการแพทย์
           </h2>
-          <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] max-w-3xl m-0">
-            การผสานพลังของทีมสหวิชาชีพ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมเครื่องมือคัดกรอง Potential Donor หน้างาน ICU และช่องทางประสานงานส่งต่อ 24 ชั่วโมงค่ะ
+          <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] m-0">
+            แตะที่การ์ดแต่ละใบเพื่อเปิดคำอธิบายอย่างอ่อนโยนและถูกต้องตามมาตรฐานแพทยสภาและสภากาชาดไทยค่ะ
           </p>
         </div>
+        <button id="toggleAllMythsBtn" type="button" class="neu-btn px-4 py-2.5 text-xs font-display font-bold shrink-0 self-start sm:self-auto">
+          เปิดอ่านครบทุกข้อ
+        </button>
+      </div>
 
-        <!-- MDT 4 Core Specialist Pillars -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="neu-card p-5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="neu-icon-well text-xl">🩺</span>
-              <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)]">MDT 01</span>
+      <div id="mythsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ZONE 4: ONLINE DONOR REGISTRATION CALLOUT (100% NEUMORPHIC SOFT UI)
+         ====================================================================== -->
+    <section class="neu-card p-6 sm:p-9">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--neu-bg)] shadow-[var(--shadow-pressed-sm)] border border-[var(--neu-rose-soft)] text-[11px] font-mono font-bold text-[var(--neu-rose)]">
+            🌸 THAI RED CROSS • ONLINE DONOR REGISTRATION
+          </span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[var(--neu-text)] leading-snug m-0">
+            สร้างกุศลครั้งยิ่งใหญ่ แสดงความจำนงบริจาคอวัยวะและดวงตาออนไลน์
+          </h2>
+          <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] leading-relaxed m-0">
+            ลงทะเบียนสะดวก รวดเร็ว และปลอดภัยผ่านระบบทางการของสภากาชาดไทย พร้อมรับบัตรประจำตัวผู้แสดงความจำนงดิจิทัลได้ทันทีค่ะ
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+          <a
+            href="https://eyeorgandonate.redcross.or.th/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="neu-btn-rose touch-target px-6 py-3.5 font-display font-extrabold text-xs sm:text-sm"
+          >
+            <span>🌸 แสดงความจำนงบริจาคอวัยวะ ↗</span>
+          </a>
+          <button
+            id="publicQrOpenBtn"
+            type="button"
+            class="neu-btn touch-target px-5 py-3 font-display font-bold text-xs sm:text-sm text-[var(--neu-teal)]"
+          >
+            📱 เปิด QR Code แชร์ให้ครอบครัว
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ZONE 5: Multidisciplinary Team : MDT
+         ====================================================================== -->
+    <section id="mdt-hub" class="space-y-7 scroll-mt-24">
+      <div class="space-y-1.5">
+        <span class="font-mono text-[11px] font-bold text-[var(--neu-teal)] uppercase tracking-wider">
+          RAJAVITHI COE CLINICAL NETWORK
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--neu-text)] m-0">
+          Multidisciplinary Team : <span class="text-[var(--neu-teal)]">MDT</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] max-w-3xl m-0">
+          การผสานพลังของทีมสหวิชาชีพ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมเครื่องมือคัดกรอง Potential Donor หน้างาน ICU และช่องทางประสานงานส่งต่อ 24 ชั่วโมงค่ะ
+        </p>
+      </div>
+
+      <!-- MDT 4 Core Specialist Pillars -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="neu-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="neu-icon-well text-xl">🩺</span>
+            <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)]">MDT 01</span>
+          </div>
+          <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">ศัลยแพทย์ปลูกถ่ายและวิสัญญี</h3>
+          <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">ทีมผ่าตัดจัดเก็บอวัยวะ (Retrieval) และผ่าตัดปลูกถ่ายไตด้วยมาตรฐานสากล ดูแลความเรียบร้อยของร่างอย่างสมเกียรติ</p>
+        </div>
+
+        <div class="neu-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="neu-icon-well text-xl">🧠</span>
+            <span class="font-mono text-[10px] font-bold text-[var(--neu-sky)]">MDT 02</span>
+          </div>
+          <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">แพทย์วิกฤต &amp; อายุรแพทย์โรคไต</h3>
+          <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">ตรวจวินิจฉัยภาวะสมองตายตามเกณฑ์แพทยสภา ดูแล Donor Management ใน ICU และปรับยากดภูมิคุ้มกันหลังปลูกถ่าย</p>
+        </div>
+
+        <div class="neu-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="neu-icon-well text-xl">🌸</span>
+            <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)]">MDT 03</span>
+          </div>
+          <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">พยาบาลผู้ประสานงาน (TC)</h3>
+          <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">สื่อสารเคียงข้างครอบครัวด้วยหลัก SPIKES &amp; Decoupling ประสานเครือข่ายเขตสุขภาพและศูนย์ ODC สภากาชาดไทย 24 ชม.</p>
+        </div>
+
+        <div class="neu-card p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="neu-icon-well text-xl">🔬</span>
+            <span class="font-mono text-[10px] font-bold text-[var(--neu-amber)]">MDT 04</span>
+          </div>
+          <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">เภสัชกร &amp; ห้องปฏิบัติการ HLA</h3>
+          <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">ตรวจความเข้ากันได้ของเนื้อเยื่อ (HLA Typing / Crossmatch) บริหาร Cold Chain 2–4°C และติดตามความปลอดภัยด้านยา</p>
+        </div>
+      </div>
+
+      <!-- Interactive 4-Point ICU Screening Checklist + 24/7 MDT Contact Hub -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 neu-card p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)] uppercase block">MDT CLINICAL SCREENING TOOL</span>
+              <h3 class="font-display font-extrabold text-lg text-[var(--neu-text)] m-0">แบบคัดกรอง Potential Donor หน้างาน ICU</h3>
             </div>
-            <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">ศัลยแพทย์ปลูกถ่ายและวิสัญญี</h3>
-            <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">ทีมผ่าตัดจัดเก็บอวัยวะ (Retrieval) และผ่าตัดปลูกถ่ายไตด้วยมาตรฐานสากล ดูแลความเรียบร้อยของร่างอย่างสมเกียรติ</p>
+            <span id="checklistScoreBadge" class="px-3.5 py-1.5 rounded-full font-mono text-xs font-extrabold bg-[var(--neu-bg)] shadow-[var(--shadow-pressed-sm)] text-[var(--neu-teal)]">
+              0 / 4 ข้อ
+            </span>
           </div>
 
-          <div class="neu-card p-5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="neu-icon-well text-xl">🧠</span>
-              <span class="font-mono text-[10px] font-bold text-[var(--neu-sky)]">MDT 02</span>
-            </div>
-            <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">แพทย์วิกฤต &amp; อายุรแพทย์โรคไต</h3>
-            <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">ตรวจวินิจฉัยภาวะสมองตายตามเกณฑ์แพทยสภา ดูแล Donor Management ใน ICU และปรับยากดภูมิคุ้มกันหลังปลูกถ่าย</p>
+          <div id="icuChecklistWrap" class="space-y-3">
+            <!-- Populated by JS -->
           </div>
 
-          <div class="neu-card p-5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="neu-icon-well text-xl">🌸</span>
-              <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)]">MDT 03</span>
-            </div>
-            <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">พยาบาลผู้ประสานงาน (TC)</h3>
-            <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">สื่อสารเคียงข้างครอบครัวด้วยหลัก SPIKES &amp; Decoupling ประสานเครือข่ายเขตสุขภาพและศูนย์ ODC สภากาชาดไทย 24 ชม.</p>
-          </div>
-
-          <div class="neu-card p-5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="neu-icon-well text-xl">🔬</span>
-              <span class="font-mono text-[10px] font-bold text-[var(--neu-amber)]">MDT 04</span>
-            </div>
-            <h3 class="font-display font-bold text-sm sm:text-base text-[var(--neu-text)] m-0">เภสัชกร &amp; ห้องปฏิบัติการ HLA</h3>
-            <p class="text-xs text-[var(--neu-text-sub)] leading-relaxed m-0">ตรวจความเข้ากันได้ของเนื้อเยื่อ (HLA Typing / Crossmatch) บริหาร Cold Chain 2–4°C และติดตามความปลอดภัยด้านยา</p>
+          <div class="neu-inset p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
+            <span id="icuAdviceTitle" class="font-display font-extrabold text-[var(--neu-sky)] block">
+              ○ เลือกอาการแสดงทางคลินิกด้านบนเพื่อดูแนวทางดูแลร่วมกับทีม MDT
+            </span>
+            <p id="icuAdviceBody" class="text-[var(--neu-text-sub)] leading-relaxed m-0">
+              หากพบผู้ป่วยบาดเจ็บทางศีรษะรุนแรง (Severe TBI) หรือโรคหลอดเลือดสมองแตกที่มีคะแนน GCS ลดลงเหลือ 3 สามารถติดต่อปรึกษาทีม MDT ได้ตั้งแต่ระยะเริ่มต้นโดยไม่ต้องรอผลวินิจฉัยครบค่ะ
+            </p>
           </div>
         </div>
 
-        <!-- Interactive 4-Point ICU Screening Checklist + 24/7 MDT Contact Hub -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div class="lg:col-span-7 neu-card p-5 sm:p-7 space-y-5">
-            <div class="flex items-center justify-between gap-2">
+        <div class="lg:col-span-5 neu-card p-5 sm:p-7 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="neu-icon-well text-xl">🚑</div>
               <div>
-                <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)] uppercase block">MDT CLINICAL SCREENING TOOL</span>
-                <h3 class="font-display font-extrabold text-lg text-[var(--neu-text)] m-0">แบบคัดกรอง Potential Donor หน้างาน ICU</h3>
+                <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)] uppercase block">24/7 MDT ON-CALL COORDINATOR</span>
+                <h3 class="font-display font-extrabold text-lg text-[var(--neu-text)] m-0">ช่องทางประสานงานทีม MDT รพ.ราชวิถี</h3>
               </div>
-              <span id="checklistScoreBadge" class="px-3.5 py-1.5 rounded-full font-mono text-xs font-extrabold bg-[var(--neu-bg)] shadow-[var(--shadow-pressed-sm)] text-[var(--neu-teal)]">
-                0 / 4 ข้อ
-              </span>
             </div>
 
-            <div id="icuChecklistWrap" class="space-y-3">
-              <!-- Populated by JS -->
-            </div>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="neu-inset p-4 space-y-1">
+                <span class="font-mono text-[10px] text-[var(--neu-text-muted)] block">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี</span>
+                <p class="font-mono font-extrabold text-base sm:text-lg text-[var(--neu-teal)] m-0">02-206-2900 (ต่อศูนย์ปลูกถ่ายฯ)</p>
+                <p class="text-[11px] text-[var(--neu-text-sub)] m-0">เปิดสายรับปรึกษาและประสานทีมผ่าตัดจัดเก็บอวัยวะตลอด 24 ชั่วโมง</p>
+              </div>
 
-            <div class="neu-inset p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
-              <span id="icuAdviceTitle" class="font-display font-extrabold text-[var(--neu-sky)] block">
-                ○ เลือกอาการแสดงทางคลินิกด้านบนเพื่อดูแนวทางดูแลร่วมกับทีม MDT
-              </span>
-              <p id="icuAdviceBody" class="text-[var(--neu-text-sub)] leading-relaxed m-0">
-                หากพบผู้ป่วยบาดเจ็บทางศีรษะรุนแรง (Severe TBI) หรือโรคหลอดเลือดสมองแตกที่มีคะแนน GCS ลดลงเหลือ 3 สามารถติดต่อปรึกษาทีม MDT ได้ตั้งแต่ระยะเริ่มต้นโดยไม่ต้องรอผลวินิจฉัยครบค่ะ
-              </p>
+              <div class="neu-inset p-4 space-y-1">
+                <span class="font-mono text-[10px] text-[var(--neu-text-muted)] block">ศูนย์รับบริจาคอวัยวะสภากาชาดไทย (ODC)</span>
+                <p class="font-mono font-extrabold text-base sm:text-lg text-[var(--neu-rose)] m-0">สายด่วน 1666</p>
+                <p class="text-[11px] text-[var(--neu-text-sub)] m-0">แจ้งเคส Potential Donor และตรวจสอบทะเบียนแสดงความจำนงระดับประเทศ</p>
+              </div>
             </div>
           </div>
 
-          <div class="lg:col-span-5 neu-card p-5 sm:p-7 flex flex-col justify-between gap-5">
-            <div class="space-y-4">
-              <div class="flex items-center gap-3">
-                <div class="neu-icon-well text-xl">🚑</div>
-                <div>
-                  <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)] uppercase block">24/7 MDT ON-CALL COORDINATOR</span>
-                  <h3 class="font-display font-extrabold text-lg text-[var(--neu-text)] m-0">ช่องทางประสานงานทีม MDT รพ.ราชวิถี</h3>
-                </div>
-              </div>
+          <div class="space-y-2.5 pt-2">
+            <button id="copyReferralBtn" type="button" class="neu-btn-teal touch-target w-full py-3.5 font-display font-extrabold text-xs sm:text-sm">
+              <span>📋 คัดลอกสรุปเคสจาก Checklist ส่งทีม MDT</span>
+            </button>
+            <a href="https://learn.coerj.com/aiskilllab.html" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target w-full py-3 font-display font-bold text-xs sm:text-sm text-[var(--neu-rose)]">
+              <span>🌸 ฝึกสื่อสารกับญาติ 10 สเต็ป (AI Skill Lab) →</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-              <div class="space-y-3 text-xs sm:text-sm">
-                <div class="neu-inset p-4 space-y-1">
-                  <span class="font-mono text-[10px] text-[var(--neu-text-muted)] block">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี</span>
-                  <p class="font-mono font-extrabold text-base sm:text-lg text-[var(--neu-teal)] m-0">02-206-2900 (ต่อศูนย์ปลูกถ่ายฯ)</p>
-                  <p class="text-[11px] text-[var(--neu-text-sub)] m-0">เปิดสายรับปรึกษาและประสานทีมผ่าตัดจัดเก็บอวัยวะตลอด 24 ชั่วโมง</p>
-                </div>
-
-                <div class="neu-inset p-4 space-y-1">
-                  <span class="font-mono text-[10px] text-[var(--neu-text-muted)] block">ศูนย์รับบริจาคอวัยวะสภากาชาดไทย (ODC)</span>
-                  <p class="font-mono font-extrabold text-base sm:text-lg text-[var(--neu-rose)] m-0">สายด่วน 1666</p>
-                  <p class="text-[11px] text-[var(--neu-text-sub)] m-0">แจ้งเคส Potential Donor และตรวจสอบทะเบียนแสดงความจำนงระดับประเทศ</p>
-                </div>
-              </div>
+    <!-- ======================================================================
+         ZONE 6: BRIDGE TO e-Learning organ cloud 2.0 (100% NEUMORPHIC SOFT UI)
+         ====================================================================== -->
+    <section id="academy-bridge" class="scroll-mt-24">
+      <div class="neu-card p-6 sm:p-9 lg:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--neu-bg)] shadow-[var(--shadow-pressed-sm)] border border-[var(--neu-teal-soft)] text-[11px] font-mono font-bold text-[var(--neu-teal)]">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>CLINICAL ACADEMY ECOSYSTEM • ORGAN CLOUD 2.0</span>
             </div>
 
-            <div class="space-y-2.5 pt-2">
-              <button id="copyReferralBtn" type="button" class="neu-btn-teal touch-target w-full py-3.5 font-display font-extrabold text-xs sm:text-sm">
-                <span>📋 คัดลอกสรุปเคสจาก Checklist ส่งทีม MDT</span>
-              </button>
-              <a href="https://learn.coerj.com/aiskilllab.html" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target w-full py-3 font-display font-bold text-xs sm:text-sm text-[var(--neu-rose)]">
-                <span>🌸 ฝึกสื่อสารกับญาติ 10 สเต็ป (AI Skill Lab) →</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-[var(--neu-text)] leading-snug m-0">
+              ระบบฝึกอบรมบุคลากรทางการแพทย์ครบวงจร
+              <span class="block text-[var(--neu-teal)] mt-1">
+                ยกระดับทักษะสู่มาตรฐานปี 2027
+              </span>
+            </h2>
+
+            <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] leading-relaxed max-w-2xl m-0">
+              เข้าสู่แพลตฟอร์ม <b>organ cloud 2.0</b> พร้อม <b>AI สรุปบทเรียน 1 นาทีเสียงสตูดิโอ 24kHz</b>,
+              ห้องฝึกเจรจา <b>AI Skill Lab ต้นดอกท้อผลิบาน 10 สเต็ป</b>, ระบบเก็บหน่วยคะแนน <b>CNEU</b> และประกาศนียบัตรดิจิทัลพร้อม QR Code
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="neu-btn-teal touch-target px-6 py-3.5 font-display font-extrabold text-xs sm:text-sm">
+                <span>เข้าสู่ระบบเรียน organ cloud 2.0 →</span>
+              </a>
+              <a href="https://learn.coerj.com/onsite.html" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-5 py-3 font-display font-bold text-xs sm:text-sm">
+                ลงทะเบียนอบรม Onsite
+              </a>
+              <a href="https://learn.coerj.com/verify.html" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-5 py-3 font-display font-bold text-xs sm:text-sm text-[var(--neu-teal)]">
+                ตรวจใบประกาศฯ QR
               </a>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- CLINICAL ZONE 2: GRAND BRIDGE BANNER TO organ cloud 2.0 (learn.coerj.com) -->
-      <section id="academy-bridge" class="scroll-mt-24">
-        <div class="peach-bridge-banner p-7 sm:p-10 lg:p-12 text-white">
-          <canvas id="bridgeCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[1]" aria-hidden="true"></canvas>
-
-          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-8 space-y-4">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-pink-200/35 text-[11px] font-mono font-bold text-pink-200">
-                <span class="w-2 h-2 rounded-full bg-pink-300 shadow-[0_0_10px_#f9a8d4]"></span>
-                <span>CLINICAL ACADEMY ECOSYSTEM • ORGAN CLOUD 2.0</span>
+          <div class="lg:col-span-4">
+            <div class="neu-inset p-5 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)] uppercase">ECOSYSTEM LINKS</span>
+                <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)]">2027 READY</span>
               </div>
-
-              <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl leading-snug m-0">
-                ระบบฝึกอบรมบุคลากรทางการแพทย์ครบวงจร
-                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-white via-amber-200 to-pink-200 mt-1">
-                  ยกระดับทักษะสู่มาตรฐานปี 2027
-                </span>
-              </h2>
-
-              <p class="text-xs sm:text-sm text-sky-100/85 leading-relaxed max-w-2xl m-0">
-                เข้าสู่แพลตฟอร์ม <b>organ cloud 2.0</b> พร้อม <b>AI สรุปบทเรียน 1 นาทีเสียงสตูดิโอ 24kHz</b>,
-                ห้องฝึกเจรจา <b>AI Skill Lab ต้นดอกท้อผลิบาน 10 สเต็ป</b>, ระบบเก็บหน่วยคะแนน <b>CNEU</b> และประกาศนียบัตรดิจิทัลพร้อม QR Code
-              </p>
-
-              <div class="flex flex-wrap items-center gap-3.5 pt-2">
-                <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="btn-heartbeat-halo touch-target">
-                  <span>เข้าสู่ระบบเรียน organ cloud 2.0 →</span>
+              <div class="space-y-2.5">
+                <a href="./index.html" class="neu-tile-btn flex items-center justify-between p-3 text-[var(--neu-text)] no-underline">
+                  <span><b>coerj.com</b> • ประตูพอร์ทัลกลาง</span>
+                  <span class="text-[var(--neu-sky)] font-bold">←</span>
                 </a>
-                <a href="https://learn.coerj.com/onsite.html" target="_blank" rel="noopener noreferrer" class="hero-glass-pill touch-target px-5 py-3 rounded-full font-display font-bold text-xs sm:text-sm text-sky-100 hover:border-pink-300/65 transition no-underline">
-                  ลงทะเบียนอบรม Onsite
+                <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="neu-tile-btn flex items-center justify-between p-3 text-[var(--neu-text)] no-underline">
+                  <span><b>learn.coerj.com</b> • e-Learning 2.0</span>
+                  <span class="text-[var(--neu-rose)] font-bold">↗</span>
                 </a>
-                <a href="https://learn.coerj.com/verify.html" target="_blank" rel="noopener noreferrer" class="hero-glass-pill touch-target px-5 py-3 rounded-full font-display font-bold text-xs sm:text-sm text-teal-200 hover:border-teal-300/65 transition no-underline">
-                  ตรวจใบประกาศฯ QR
+                <a href="https://learn.coerj.com/executive.html" target="_blank" rel="noopener noreferrer" class="neu-tile-btn flex items-center justify-between p-3 text-[var(--neu-text)] no-underline">
+                  <span><b>Executive</b> • Dashboard 13 เขต</span>
+                  <span class="text-[var(--neu-teal)] font-bold">↗</span>
                 </a>
-              </div>
-            </div>
-
-            <div class="lg:col-span-4">
-              <div class="rounded-3xl p-5 bg-slate-950/55 border border-sky-200/20 backdrop-blur-xl space-y-3 text-xs">
-                <div class="flex items-center justify-between">
-                  <span class="font-mono text-[10px] font-bold text-teal-300 uppercase">ECOSYSTEM LINKS</span>
-                  <span class="font-mono text-[10px] text-pink-200">2027 READY</span>
-                </div>
-                <div class="space-y-2">
-                  <a href="./index.html" class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white no-underline transition">
-                    <span><b>coerj.com</b> • ประตูพอร์ทัลกลาง</span>
-                    <span class="text-sky-300">←</span>
-                  </a>
-                  <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white no-underline transition">
-                    <span><b>learn.coerj.com</b> • e-Learning 2.0</span>
-                    <span class="text-pink-300">↗</span>
-                  </a>
-                  <a href="https://learn.coerj.com/executive.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white no-underline transition">
-                    <span><b>Executive</b> • Dashboard 13 เขต</span>
-                    <span class="text-teal-300">↗</span>
-                  </a>
-                </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <!-- ======================================================================
-         SHARED ZONE B: ผลการดำเนินงาน อวัยวะและดวงตา (RAJAVITHI COE PERFORMANCE)
+         ZONE 7: ผลการดำเนินงาน อวัยวะและดวงตา (RAJAVITHI COE PERFORMANCE)
          ====================================================================== -->
     <section id="performance" class="space-y-7 scroll-mt-24">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -1057,7 +950,7 @@
   <!-- ========================================================================
        PERFORMANCE DETAIL MODAL
        ======================================================================== -->
-  <div id="perfModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-5">
+  <div id="perfModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-5">
     <div class="neu-card w-full max-w-lg p-6 sm:p-7 space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -1078,7 +971,7 @@
   <!-- ========================================================================
        DONOR INTENTION & SHARE QR MODAL (eyeorgandonate.redcross.or.th / website)
        ======================================================================== -->
-  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-5">
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-5">
     <div class="neu-card w-full max-w-md p-6 sm:p-7 space-y-4 text-center">
       <div class="flex items-center justify-between">
         <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)] uppercase">DONOR INTENTION &amp; SHARE QR</span>
@@ -1106,28 +999,13 @@
     </div>
   </div>
 
-  <!-- Non-Intrusive Toast Notification -->
+  <!-- Non-Intrusive Toast Notification (Zero Fade) -->
   <div
     id="toastEl"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-xs sm:text-sm font-display font-bold border border-[var(--neu-teal-soft)] opacity-0 translate-y-4 pointer-events-none transition-all duration-300"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full text-xs sm:text-sm font-display font-bold border border-[var(--neu-teal-soft)]"
     style="background: var(--neu-bg); color: var(--neu-text); box-shadow: var(--shadow-raised);"
   >
     แจ้งเตือน
-  </div>
-
-  <!-- Ultra-Smooth Page Transition Veil (organ cloud 2.0 Unified Motion) -->
-  <div id="siteTransitionVeil" class="site-transition-veil is-active" aria-live="polite" aria-hidden="false">
-    <div class="site-transition-core text-center">
-      <div class="site-transition-orb" aria-hidden="true"></div>
-      <div class="space-y-1">
-        <span class="font-mono text-[10.5px] font-bold tracking-[0.22em] uppercase block" style="color: var(--neu-teal);">
-          ORGAN CLOUD 2.0
-        </span>
-        <p id="siteTransitionText" class="font-display font-bold text-sm sm:text-base m-0" style="color: var(--neu-text);">
-          ยินดีต้อนรับสู่ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ...
-        </p>
-      </div>
-    </div>
   </div>
 
   <!-- ========================================================================
@@ -1145,7 +1023,7 @@
       const ODC_SOURCE_URL = 'https://organdonate.redcross.or.th/';
       const DONATE_INTENTION_URL = 'https://eyeorgandonate.redcross.or.th/';
       const ODC_CACHE_KEY = 'coerj_website_odc_24h_v2';
-      const ODC_TTL_MS = 24 * 60 * 60 * 1000; // Auto-sync every 24 hours
+      const ODC_TTL_MS = 24 * 60 * 60 * 1000;
 
       const ODC_DEFAULT_SNAPSHOT = {
         pledged: 148218,
@@ -1337,7 +1215,7 @@
       ];
 
       // ======================================================================
-      // 2. THEME SWITCHER (SOFT DAYLIGHT DEFAULT), TOAST & SAFE CLIPBOARD HELPER
+      // 2. THEME SWITCHER (SOFT DAYLIGHT DEFAULT), TOAST & SAFE CLIPBOARD
       // ======================================================================
       const THEME_KEY = 'rjcloud_theme_v2';
       const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -1349,12 +1227,10 @@
       function showToast(msg) {
         if (!toastEl) return;
         toastEl.textContent = msg;
-        toastEl.classList.remove('opacity-0', 'translate-y-4');
-        toastEl.classList.add('opacity-100', 'translate-y-0');
+        toastEl.classList.remove('hidden');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
-          toastEl.classList.add('opacity-0', 'translate-y-4');
-          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('hidden');
         }, 2800);
       }
 
@@ -1426,28 +1302,18 @@
       const refreshOdcBtn = document.getElementById('refreshOdcBtn');
       const refreshOdcIcon = document.getElementById('refreshOdcIcon');
 
-      function animateNumberTo(el, target) {
+      function setFormattedNumber(el, target) {
         if (!el) return;
-        const startVal = Number(String(el.textContent || '0').replace(/[^0-9]/g, '')) || 0;
-        const endVal = Number(target) || 0;
-        const startTs = performance.now();
-        const dur = 950;
-        function step(now) {
-          const p = Math.min(1, (now - startTs) / dur);
-          const eased = 1 - Math.pow(1 - p, 3);
-          const cur = Math.round(startVal + (endVal - startVal) * eased);
-          el.textContent = cur.toLocaleString('th-TH');
-          if (p < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
+        const val = Number(target) || 0;
+        el.textContent = val.toLocaleString('th-TH');
       }
 
       function renderOdcDashboard(stats) {
         const s = stats || ODC_DEFAULT_SNAPSHOT;
-        animateNumberTo(kpiPledged, s.pledged);
-        animateNumberTo(kpiDonated, s.donated);
-        animateNumberTo(kpiTransplanted, s.transplanted);
-        animateNumberTo(kpiWaiting, s.waiting);
+        setFormattedNumber(kpiPledged, s.pledged);
+        setFormattedNumber(kpiDonated, s.donated);
+        setFormattedNumber(kpiTransplanted, s.transplanted);
+        setFormattedNumber(kpiWaiting, s.waiting);
 
         if (odcDataDateLabel) odcDataDateLabel.textContent = s.asOfText || ODC_DEFAULT_SNAPSHOT.asOfText;
 
@@ -1462,8 +1328,9 @@
           odcSyncBadge.textContent =
             (s.sourceMode === 'live_redcross' ? '✓ ซิงค์สดจากสภากาชาดไทยแล้ว: ' : '✓ ซิงค์ข้อมูลล่าสุด: ') + fmtTime(syncDate);
         }
-        const nextLabel = 'อัปเดตอัตโนมัติรอบถัดไป: ' + fmtTime(nextDate);
-        if (odcNextRefreshText) odcNextRefreshText.textContent = nextLabel;
+        if (odcNextRefreshText) {
+          odcNextRefreshText.textContent = 'อัปเดตอัตโนมัติรอบถัดไป: ' + fmtTime(nextDate);
+        }
       }
 
       function parseRedCrossHtmlNumbers(htmlText) {
@@ -1555,25 +1422,8 @@
       setInterval(function () { syncOdcStats24h(false); }, 60 * 60 * 1000);
 
       // ======================================================================
-      // 4. VIMEO FULL-BLEED SIZER & SCROLL-SPY NAVIGATION
+      // 4. SCROLL-SPY NAVIGATION
       // ======================================================================
-      const heroSection = document.getElementById('hero');
-      const heroVimeoFrame = document.getElementById('heroVimeoFrame');
-
-      function sizeHeroVimeo() {
-        if (!heroSection || !heroVimeoFrame) return;
-        const rect = heroSection.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        const ratio = 16 / 9;
-        let w, h;
-        if (rect.width / rect.height > ratio) { w = rect.width + 12; h = w / ratio; }
-        else { h = rect.height + 12; w = h * ratio; }
-        heroVimeoFrame.style.width = Math.ceil(w) + 'px';
-        heroVimeoFrame.style.height = Math.ceil(h) + 'px';
-      }
-      sizeHeroVimeo();
-      window.addEventListener('resize', sizeHeroVimeo);
-
       function updateScrollSpy() {
         const navLinks = document.querySelectorAll('#navLinksWrap a[data-spy]');
         if (!navLinks.length) return;
@@ -1597,7 +1447,7 @@
       window.addEventListener('scroll', updateScrollSpy, { passive: true });
 
       // ======================================================================
-      // 5. PUBLIC TRACK: INTERACTIVE ORGAN EXPLORER (1 DONOR = 8 LIVES)
+      // 5. INTERACTIVE ORGAN EXPLORER (1 DONOR = 8 LIVES)
       // ======================================================================
       let activeOrganId = 'heart';
       const organSelectorGrid = document.getElementById('organSelectorGrid');
@@ -1647,7 +1497,7 @@
       renderOrgans();
 
       // ======================================================================
-      // 6. PUBLIC TRACK: MYTH VS. FACT CARDS
+      // 6. MYTH VS. FACT CARDS
       // ======================================================================
       const mythsGrid = document.getElementById('mythsGrid');
       const toggleAllMythsBtn = document.getElementById('toggleAllMythsBtn');
@@ -1667,11 +1517,9 @@
             '    <span class="neu-icon-well w-9 h-9 text-xs font-mono font-extrabold shrink-0">' + (isOpen ? '−' : '+') + '</span>' +
             '  </div>' +
             '  <div class="myth-answer">' +
-            '    <div class="myth-answer-inner">' +
-            '      <div class="pt-3 border-t border-[var(--neu-border-soft)] space-y-1.5">' +
-            '        <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)] uppercase block">✓ ความจริงทางการแพทย์ (CLINICAL FACT)</span>' +
-            '        <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] leading-relaxed m-0">' + item.fact + '</p>' +
-            '      </div>' +
+            '    <div class="pt-3 border-t border-[var(--neu-border-soft)] space-y-1.5">' +
+            '      <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)] uppercase block">✓ ความจริงทางการแพทย์ (CLINICAL FACT)</span>' +
+            '      <p class="text-xs sm:text-sm text-[var(--neu-text-sub)] leading-relaxed m-0">' + item.fact + '</p>' +
             '    </div>' +
             '  </div>' +
             '</article>'
@@ -1698,7 +1546,7 @@
       renderMyths();
 
       // ======================================================================
-      // 7. CLINICAL TRACK: MDT ICU SCREENING CHECKLIST & REFERRAL COPY
+      // 7. MDT ICU SCREENING CHECKLIST & REFERRAL COPY
       // ======================================================================
       const checkedIcu = new Set();
       const icuChecklistWrap = document.getElementById('icuChecklistWrap');
@@ -1761,7 +1609,7 @@
       });
 
       // ======================================================================
-      // 8. SHARED ZONE B: ผลการดำเนินงาน อวัยวะและดวงตา (FILTER + MODAL)
+      // 8. ผลการดำเนินงาน อวัยวะและดวงตา (FILTER + MODAL)
       // ======================================================================
       let activePerfTab = 'all';
       const performanceGrid = document.getElementById('performanceGrid');
@@ -1898,136 +1746,6 @@
       document.getElementById('copyQrLinkBtn').addEventListener('click', function () {
         copyTextSafe(currentQrUrl);
         showToast('✓ คัดลอกลิงก์ ' + currentQrUrl + ' เรียบร้อยแล้วค่ะ');
-      });
-
-      // ======================================================================
-      // 10. AMBIENT PEACH BLOSSOM PETAL DRIFT (60FPS GPU CANVAS)
-      // ======================================================================
-      function mountPetalDrift(canvasId, count) {
-        const cv = document.getElementById(canvasId);
-        if (!cv || !cv.parentElement) return;
-        const ctx = cv.getContext('2d');
-        if (!ctx) return;
-
-        let W = 0, H = 0;
-        function resize() {
-          const r = cv.parentElement.getBoundingClientRect();
-          if (r.width <= 0 || r.height <= 0) return;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          W = r.width; H = r.height;
-          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        resize();
-        if (typeof ResizeObserver !== 'undefined') {
-          try { new ResizeObserver(resize).observe(cv.parentElement); } catch (_) {}
-        }
-        window.addEventListener('resize', resize);
-
-        const petals = Array.from({ length: count }, function () {
-          return {
-            x: Math.random(), y: Math.random(),
-            vx: -(0.008 + Math.random() * 0.015), vy: 0.008 + Math.random() * 0.014,
-            rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 1.4,
-            flip: Math.random() * Math.PI * 2, flipSpd: 1.8 + Math.random() * 2.2,
-            sz: 2.5 + Math.random() * 2.6, ph: Math.random() * Math.PI * 2
-          };
-        });
-
-        let lastTs = performance.now();
-        function tick(now) {
-          requestAnimationFrame(tick);
-          if (document.hidden || W <= 0 || H <= 0) return;
-          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
-          lastTs = now;
-          const t = now * 0.001;
-          ctx.clearRect(0, 0, W, H);
-          for (let i = 0; i < petals.length; i++) {
-            const p = petals[i];
-            p.x += (p.vx + Math.sin(t * 0.8 + p.ph) * 0.004) * dt;
-            p.y += p.vy * dt;
-            p.rot += p.vr * dt;
-            p.flip += p.flipSpd * dt;
-            if (p.x < -0.05 || p.y > 1.06) { p.x = 0.25 + Math.random() * 0.85; p.y = -0.05; }
-            ctx.save();
-            ctx.translate(p.x * W, p.y * H);
-            ctx.rotate(p.rot);
-            ctx.scale(1, 0.3 + 0.7 * Math.abs(Math.cos(p.flip)));
-            const g = ctx.createLinearGradient(-p.sz, 0, p.sz, 0);
-            g.addColorStop(0, 'rgba(255,255,255,0.85)');
-            g.addColorStop(0.55, 'rgba(253,210,232,0.78)');
-            g.addColorStop(1, 'rgba(244,114,182,0.58)');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.ellipse(0, 0, p.sz, p.sz * 0.56, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          }
-        }
-        requestAnimationFrame(tick);
-      }
-
-      window.addEventListener('load', function () {
-        mountPetalDrift('heroPetalCanvas', 24);
-        mountPetalDrift('publicPetalCanvas', 16);
-        mountPetalDrift('bridgeCanvas', 16);
-        updateScrollSpy();
-      });
-
-      // ======================================================================
-      // 11. ULTRA-SMOOTH PAGE ENTRANCE & CROSS-LINK TRANSITION CONTROLLER
-      // ======================================================================
-      const siteTransitionVeil = document.getElementById('siteTransitionVeil');
-      const siteTransitionText = document.getElementById('siteTransitionText');
-      let siteNavTimer = null;
-      let isSiteNavigating = false;
-
-      function hideTransitionVeil() {
-        clearTimeout(siteNavTimer);
-        isSiteNavigating = false;
-        if (!siteTransitionVeil) return;
-        siteTransitionVeil.classList.remove('is-active');
-        siteTransitionVeil.setAttribute('aria-hidden', 'true');
-      }
-
-      document.body.classList.add('is-page-entering');
-      requestAnimationFrame(function () {
-        setTimeout(hideTransitionVeil, 240);
-      });
-      window.addEventListener('pageshow', hideTransitionVeil);
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && isSiteNavigating) {
-          setTimeout(hideTransitionVeil, 220);
-        }
-      });
-
-      document.addEventListener('click', function (e) {
-        const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-        if (!link || isSiteNavigating) return;
-        const href = link.getAttribute('href') || '';
-        if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-
-        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reducedMotion || !siteTransitionVeil) return;
-
-        e.preventDefault();
-        isSiteNavigating = true;
-        const openBlank = link.getAttribute('target') === '_blank';
-        const label = (link.textContent || '').replace(/\s+/g, ' ').trim();
-        if (siteTransitionText) {
-          siteTransitionText.textContent = label ? 'กำลังเปิด ' + label.replace(/[↗→←]/g, '').trim() + '...' : 'กำลังเข้าสู่หน้าถัดไปอย่างนุ่มนวล...';
-        }
-        siteTransitionVeil.classList.add('is-active');
-        siteTransitionVeil.setAttribute('aria-hidden', 'false');
-
-        clearTimeout(siteNavTimer);
-        siteNavTimer = setTimeout(function () {
-          if (openBlank) {
-            window.open(href, '_blank', 'noopener,noreferrer');
-            setTimeout(hideTransitionVeil, 380);
-          } else {
-            window.location.href = href;
-          }
-        }, 560);
       });
 
       window.COERJ_WEBSITE = {
