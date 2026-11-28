@@ -1418,13 +1418,13 @@
           id: 'p1',
           voiceName: 'Sulafat',
           style: 'พูดภาษาไทยสลับอังกฤษด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม มั่นใจ คมชัดระดับสตูดิโอ ทันสมัยและเป็นมิตรเหมือนพิธีกรต้อนรับระดับสากล',
-          text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ โรงพยาบาลราชวิถีค่ะ'
+          text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
         },
         {
           id: 'p2',
           voiceName: 'Sulafat',
           style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สดใส นุ่มนวล ชัดถ้อยชัดคำ คมชัดระดับสตูดิโอ และชวนเชิญอย่างน่าประทับใจ',
-          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข้อมูล ข่าวสาร และการประชาสัมพันธ์ และการเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ'
+          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ การดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข้อมูล การประชาสัมพันธ์ และการเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ'
         }
       ];
 
@@ -1908,7 +1908,7 @@
         gwVoiceLoading = true;
         updatePortalAudioUi('กำลังเตรียมเสียง AI สตูดิโอ...');
 
-        let nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v1');
+        let nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v2');
 
         for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
           if (gwVoiceSessionId !== sid) return;
@@ -1919,7 +1919,7 @@
           if (gwVoiceSessionId !== sid) return;
 
           if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
-            nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 1], 'coerj_portal_v1');
+            nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 1], 'coerj_portal_v2');
           } else {
             nextBlobPromise = null;
           }
