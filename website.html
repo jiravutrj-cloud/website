@@ -53,238 +53,11 @@
 
   <style>
     /* ========================================================================
-     * PROJECT: website (www.coerj.com/website.html) — PRODUCTION STYLESHEET
-     * 1. ORGAN CLOUD 2.0 DESIGN TOKENS — SOFT DAYLIGHT DEFAULT & OBSIDIAN DARK
-     * ======================================================================== */
-    :root,
-    html[data-theme="light"] {
-      --neu-bg: #e6ebf0;
-      --neu-header-bg: rgba(230, 235, 240, 0.92);
-      --neu-light: #ffffff;
-      --neu-dark: #c5ced9;
-      --neu-border: rgba(255, 255, 255, 0.78);
-      --neu-border-soft: rgba(255, 255, 255, 0.52);
-      --neu-text: #1b2735;
-      --neu-text-sub: #44566a;
-      --neu-text-muted: #62758a;
-      --neu-teal: #247870;
-      --neu-teal-strong: #1a9184;
-      --neu-teal-soft: rgba(36, 120, 112, 0.22);
-      --neu-rose: #d9486b;
-      --neu-rose-soft: rgba(217, 72, 107, 0.22);
-      --neu-amber: #b45309;
-      --neu-sky: #0369a1;
-      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -12px -12px 26px var(--neu-light);
-      --shadow-raised: 7px 7px 15px var(--neu-dark), -7px -7px 15px var(--neu-light);
-      --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
-      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light);
-      --shadow-pressed-deep: inset 8px 8px 15px #b7c2ce, inset -7px -7px 14px #ffffff;
-      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
-    }
-
-    html[data-theme="dark"] {
-      --neu-bg: #1c222b;
-      --neu-header-bg: rgba(28, 34, 43, 0.90);
-      --neu-light: #2d3746;
-      --neu-dark: #0e1218;
-      --neu-border: rgba(255, 255, 255, 0.085);
-      --neu-border-soft: rgba(255, 255, 255, 0.055);
-      --neu-text: #f4f7fb;
-      --neu-text-sub: #c9d6e6;
-      --neu-text-muted: #9eb0c7;
-      --neu-teal: #5eead4;
-      --neu-teal-strong: #2dd4bf;
-      --neu-teal-soft: rgba(94, 234, 212, 0.25);
-      --neu-rose: #fda4af;
-      --neu-rose-soft: rgba(253, 164, 175, 0.28);
-      --neu-amber: #fde68a;
-      --neu-sky: #7dd3fc;
-      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -10px -10px 22px var(--neu-light);
-      --shadow-raised: 7px 7px 15px var(--neu-dark), -6px -6px 14px var(--neu-light);
-      --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
-      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
-      --shadow-pressed-deep: inset 8px 8px 16px #090c10, inset -6px -6px 13px #313c4d;
-      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--neu-bg);
-      color: var(--neu-text);
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Sarabun', 'Inter', sans-serif;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-      transition: background-color 0.35s ease, color 0.35s ease;
-    }
-
-    .touch-target { min-height: 44px; touch-action: manipulation; }
-
-    /* ========================================================================
-     * 2. NEUMORPHIC SURFACES & DEEP TACTILE SINKING PRESS MECHANICS
-     * ======================================================================== */
-    .neu-nav {
-      background: var(--neu-header-bg);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised);
-    }
-
-    .neu-card {
-      background: var(--neu-bg);
-      border-radius: 30px;
-      border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised-lg);
-      transition: background-color 0.35s ease, box-shadow 0.28s ease, border-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .neu-inset {
-      background: var(--neu-bg);
-      border-radius: 22px;
-      border: 1px solid var(--neu-border-soft);
-      box-shadow: var(--shadow-pressed);
-      transition: background-color 0.35s ease, box-shadow 0.25s ease;
-    }
-
-    .neu-btn {
-      background: var(--neu-bg);
-      color: var(--neu-text);
-      border-radius: 9999px;
-      border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised);
-      cursor: pointer;
-      user-select: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      text-decoration: none;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-    .neu-btn:hover:not(:disabled) { transform: translateY(-1.5px); color: var(--neu-teal); }
-    .neu-btn:active:not(:disabled),
-    .neu-btn.is-tapping:not(:disabled),
-    .neu-btn.is-pressed {
-      transform: translateY(1.5px) scale(0.976);
-      box-shadow: var(--shadow-pressed-deep);
-      border-color: var(--neu-teal-soft);
-      color: var(--neu-teal);
-    }
-
-    .neu-btn-teal {
-      background: linear-gradient(145deg, #258077 0%, #1b615a 100%);
-      color: #ffffff !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 9999px;
-      box-shadow: 6px 6px 14px var(--neu-dark), -5px -5px 14px var(--neu-light);
-      cursor: pointer;
-      user-select: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      text-decoration: none;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
-    }
-    .neu-btn-teal:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.07); }
-    .neu-btn-teal:active:not(:disabled),
-    .neu-btn-teal.is-tapping:not(:disabled) {
-      transform: translateY(1.5px) scale(0.974);
-      background: linear-gradient(145deg, #1a5c56 0%, #22756d 100%);
-      box-shadow: inset 5px 5px 11px rgba(8, 34, 31, 0.72), inset -4px -4px 9px rgba(94, 234, 212, 0.24);
-    }
-
-    .neu-btn-rose {
-      background: linear-gradient(145deg, #e05275 0%, #b83354 100%);
-      color: #ffffff !important;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      border-radius: 9999px;
-      box-shadow: 6px 6px 14px var(--neu-dark), -5px -5px 14px var(--neu-light);
-      cursor: pointer;
-      user-select: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      text-decoration: none;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
-    }
-    .neu-btn-rose:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.07); }
-    .neu-btn-rose:active:not(:disabled),
-    .neu-btn-rose.is-tapping:not(:disabled) {
-      transform: translateY(1.5px) scale(0.974);
-      box-shadow: inset 5px 5px 11px rgba(72, 12, 28, 0.7), inset -4px -4px 9px rgba(253, 164, 175, 0.26);
-    }
-
-    .neu-tile-btn {
-      background: var(--neu-bg);
-      border-radius: 22px;
-      border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised-sm);
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-    .neu-tile-btn:hover { transform: translateY(-2px); border-color: var(--neu-teal-soft); }
-    .neu-tile-btn:active,
-    .neu-tile-btn.is-tapping,
-    .neu-tile-btn.is-active {
-      transform: translateY(1.5px) scale(0.982);
-      box-shadow: var(--shadow-pressed-deep);
-      border-color: var(--neu-teal-soft);
-    }
-    .neu-tile-btn.is-active-rose {
-      transform: translateY(1.5px) scale(0.982);
-      box-shadow: var(--shadow-pressed-deep);
-      border-color: var(--neu-rose-soft);
-    }
-
-    .neu-icon-well {
-      width: 46px;
-      height: 46px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--neu-bg);
-      box-shadow: var(--shadow-pressed-sm);
-      color: var(--neu-teal);
-      flex-shrink: 0;
-    }
-
-    .neu-progress-track {
-      height: 11px;
-      border-radius: 9999px;
-      background: var(--neu-bg);
-      box-shadow: var(--shadow-pressed-sm);
-      overflow: hidden;
-      padding: 2px;
-    }
-    .neu-progress-fill {
-      height: 100%;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, #258077 0%, #5eead4 65%, #fda4af 100%);
-      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .neu-progress-fill-rose {
-      height: 100%;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, #be3455 0%, #f472b6 58%, #fde68a 100%);
-      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* ========================================================================
-     * 3. ZONE 1: CINEMATIC HERO + RETINA-SHARP 3D RECEDING AUDIENCE SWITCHER
+     * 3. ZONE 1: CINEMATIC VIDEO HERO
      * ======================================================================== */
     .cinema-hero {
       position: relative;
-      min-height: 92svh;
+      min-height: 76svh;
       width: 100%;
       overflow: hidden;
       isolation: isolate;
@@ -325,93 +98,6 @@
       box-shadow: 0 14px 36px -12px rgba(0, 4, 16, 0.72);
     }
 
-    /* 3D Perspective Stage for Public vs Clinical Cards (Retina-Sharp Text, Zero Blur) */
-    .audience-stage-grid {
-      perspective: 1450px;
-      transform-style: preserve-3d;
-    }
-    .audience-card {
-      position: relative;
-      background: rgba(10, 20, 40, 0.80);
-      border: 1.5px solid rgba(186, 230, 253, 0.28);
-      backdrop-filter: blur(20px) saturate(155%);
-      -webkit-backdrop-filter: blur(20px) saturate(155%);
-      border-radius: 28px;
-      cursor: pointer;
-      transform-origin: center center;
-      backface-visibility: hidden;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-      transition:
-        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 0.48s ease,
-        background 0.48s ease,
-        box-shadow 0.78s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    /* Initial Equal State: Both cards stand side-by-side inviting selection */
-    .audience-card.is-neutral-public {
-      z-index: 12;
-      transform: translate3d(0, 0, 0) scale(1);
-      opacity: 1;
-      background: rgba(20, 18, 38, 0.84);
-      border-color: rgba(253, 164, 175, 0.52);
-      box-shadow: 0 22px 54px -18px rgba(0, 6, 20, 0.65);
-    }
-    .audience-card.is-neutral-clinical {
-      z-index: 12;
-      transform: translate3d(0, 0, 0) scale(1);
-      opacity: 1;
-      background: rgba(10, 24, 42, 0.84);
-      border-color: rgba(94, 234, 212, 0.52);
-      box-shadow: 0 22px 54px -18px rgba(0, 6, 20, 0.65);
-    }
-    .audience-card.is-neutral-public:hover {
-      transform: translate3d(0, -4px, 0) scale(1);
-      border-color: rgba(253, 164, 175, 0.92);
-      box-shadow: 0 28px 68px -18px rgba(244, 114, 182, 0.42);
-    }
-    .audience-card.is-neutral-clinical:hover {
-      transform: translate3d(0, -4px, 0) scale(1);
-      border-color: rgba(94, 234, 212, 0.92);
-      box-shadow: 0 28px 68px -18px rgba(45, 212, 191, 0.42);
-    }
-
-    /* Active Spotlight States (Selected card stays crisp forward, unselected recedes in 3D) */
-    .audience-card.is-spotlight-public {
-      z-index: 20;
-      transform: translate3d(0, -5px, 0) scale(1);
-      opacity: 1;
-      background: rgba(24, 18, 42, 0.92);
-      border-color: rgba(253, 164, 175, 0.95);
-      box-shadow:
-        0 28px 72px -18px rgba(244, 114, 182, 0.50),
-        0 0 0 1.5px rgba(253, 186, 210, 0.58);
-    }
-    .audience-card.is-spotlight-clinical {
-      z-index: 20;
-      transform: translate3d(0, -5px, 0) scale(1);
-      opacity: 1;
-      background: rgba(10, 28, 44, 0.92);
-      border-color: rgba(94, 234, 212, 0.95);
-      box-shadow:
-        0 28px 72px -18px rgba(45, 212, 191, 0.48),
-        0 0 0 1.5px rgba(153, 246, 228, 0.58);
-    }
-    .audience-card.is-receded {
-      z-index: 5;
-      transform: translate3d(0, 10px, -110px) scale(0.935);
-      opacity: 0.62;
-      background: rgba(8, 16, 32, 0.76);
-      border-color: rgba(186, 230, 253, 0.16);
-      box-shadow: 0 10px 28px -12px rgba(0, 4, 16, 0.55);
-    }
-    .audience-card.is-receded:hover {
-      transform: translate3d(0, 2px, -28px) scale(0.982);
-      opacity: 0.94;
-      border-color: rgba(186, 230, 253, 0.55);
-    }
-
     /* Segmented Pill Styling (Used inside QR Modal) */
     .mode-switch-shell {
       display: inline-flex;
@@ -445,32 +131,6 @@
       background: linear-gradient(145deg, #258077 0%, #1b615a 100%);
       color: #ffffff !important;
       box-shadow: 0 4px 14px rgba(36, 120, 112, 0.42);
-    }
-
-    /* Ultra-Smooth Audience Fade Out / Fade In Transition (Applied to ALL Audience-Specific Cards & Sections) */
-    .audience-fade-item {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-      will-change: opacity, transform;
-      transition:
-        opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .audience-fade-item.is-fading-out {
-      opacity: 0;
-      transform: translate3d(0, 10px, 0) scale(0.99);
-      pointer-events: none;
-      transition:
-        opacity 0.30s cubic-bezier(0.4, 0, 0.2, 1),
-        transform 0.30s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .audience-fade-item.is-fade-prepare {
-      opacity: 0;
-      transform: translate3d(0, 16px, 0) scale(0.99);
-      transition: none !important;
-    }
-    .audience-fade-item.is-hidden-track {
-      display: none !important;
     }
 
     /* ========================================================================
@@ -655,7 +315,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       .btn-heartbeat-halo, .btn-heartbeat-halo::before, .btn-heartbeat-halo::after, .organ-glow-pulse { animation: none !important; }
-      .audience-card, .audience-fade-item { transition: opacity 0.25s ease, border-color 0.25s ease !important; }
     }
   </style>
 </head>
@@ -681,19 +340,19 @@
         </div>
       </a>
 
-      <!-- Dynamic Scroll-Spy Navigation Links (Strict Audience Isolation) -->
+      <!-- Dynamic Scroll-Spy Navigation Links -->
       <div class="hidden lg:flex items-center gap-1" id="navLinksWrap">
         <a href="#odc-dashboard" data-spy="odc-dashboard" class="nav-link-pill is-current">สถิติ 24 ชม.</a>
-        <a href="#impact" data-spy="impact" class="nav-link-pill audience-fade-item" data-audience-only="public">1 ให้ = 8 ชีวิต</a>
-        <a href="#myths" data-spy="myths" class="nav-link-pill audience-fade-item" data-audience-only="public">ไขข้อข้องใจ</a>
-        <a href="#mdt-hub" data-spy="mdt-hub" class="nav-link-pill audience-fade-item" data-audience-only="clinical">MDT</a>
-        <a href="#academy-bridge" data-spy="academy-bridge" class="nav-link-pill audience-fade-item" data-audience-only="clinical">e-Learning 2.0</a>
+        <a href="#impact" data-spy="impact" class="nav-link-pill">1 ให้ = 8 ชีวิต</a>
+        <a href="#myths" data-spy="myths" class="nav-link-pill">ไขข้อข้องใจ</a>
+        <a href="#mdt-hub" data-spy="mdt-hub" class="nav-link-pill">MDT</a>
+        <a href="#academy-bridge" data-spy="academy-bridge" class="nav-link-pill">e-Learning 2.0</a>
         <a href="#performance" data-spy="performance" class="nav-link-pill">ผลการดำเนินงาน</a>
       </div>
 
       <!-- Right Controls -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="openQrModalBtn" type="button" data-audience-only="public" class="neu-btn audience-fade-item px-3 py-2 text-xs font-display font-bold hidden sm:inline-flex" title="QR แสดงความจำนง & แชร์">
+        <button id="openQrModalBtn" type="button" class="neu-btn px-3 py-2 text-xs font-display font-bold hidden sm:inline-flex" title="QR แสดงความจำนง & แชร์">
           <span>QR บริจาค</span>
         </button>
         <button id="themeToggleBtn" type="button" aria-label="สลับโหมดมืดหรือสว่าง" class="neu-btn px-3 py-2 text-xs font-display font-bold">
@@ -708,7 +367,7 @@
   </div>
 
   <!-- ========================================================================
-       ZONE 1: CINEMATIC VIDEO HERO + DUAL AUDIENCE CARDS (EQUAL START -> 3D RECEDE)
+       ZONE 1: CINEMATIC VIDEO HERO
        ======================================================================== -->
   <section id="hero" class="cinema-hero flex flex-col justify-between text-white">
     <!-- Autoplaying Looping Vimeo Background -->
@@ -802,30 +461,30 @@
           <button
             id="audClinicalBtn"
             type="button"
-            aria-pressed="false"
-            class="audience-card is-neutral-clinical text-left p-5 sm:p-6 flex items-start gap-4 text-white"
+        <!-- Primary Hero Actions -->
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <a
+            href="https://eyeorgandonate.redcross.or.th/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-heartbeat-halo touch-target"
           >
-            <span class="w-12 h-12 rounded-2xl bg-teal-400/20 border border-teal-300/45 flex items-center justify-center text-2xl shrink-0">🩺</span>
-            <div class="space-y-1.5 flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-[10.5px] font-bold text-teal-200 uppercase">FOR CLINICIANS &amp; MDT NETWORK</span>
-                <span id="clinCardStateTag" class="px-2.5 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/45 text-[10.5px] font-bold text-teal-100">
-                  แตะเพื่อเลือก →
-                </span>
-              </div>
-              <h2 class="font-display font-bold text-base sm:text-lg m-0">สำหรับบุคลากรทางการแพทย์ &amp; เครือข่าย</h2>
-              <p class="text-xs text-sky-100/90 leading-relaxed m-0">
-                รวมเฉพาะเครื่องมือทางคลินิก: Multidisciplinary Team (MDT), เช็กลิสต์คัดกรอง ICU 4 ข้อ, ผลการดำเนินงาน และสะพานเชื่อมเข้าเรียน e-Learning (organ cloud 2.0)
-              </p>
-            </div>
-          </button>
+            <span>🌸 แสดงความจำนงบริจาคอวัยวะและดวงตา ↗</span>
+          </a>
+          <a
+            href="#odc-dashboard"
+            class="hero-glass-pill touch-target px-5 py-3 rounded-full font-display font-bold text-xs sm:text-sm text-teal-200 hover:border-teal-300/70 transition no-underline inline-flex items-center gap-2"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>ดู Dashboard สถิติ 24 ชม. (สภากาชาดไทย)</span>
+          </a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       MAIN UNIFIED CONTENT SHELL (STRICT AUDIENCE ISOLATION + ULTRA-SMOOTH FADE)
+       MAIN UNIFIED CONTENT SHELL
        ======================================================================== -->
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16 sm:space-y-20">
 
@@ -978,22 +637,23 @@
             อัปเดตครั้งถัดไปภายใน 24 ชม.
           </p>
         </div>
-
-        <!-- Clinical Action Box (Fades in cleanly ONLY in Clinical Mode) -->
-        <div data-audience-only="clinical" class="audience-fade-item is-hidden-track lg:col-span-4 neu-inset p-4 sm:p-5 space-y-3 text-center">
-          <span class="font-mono text-[10px] font-bold text-[var(--neu-teal)] uppercase block">
-            MDT CLINICAL FAST-TRACK
+        <!-- Donor Intention Action Box -->
+        <div class="lg:col-span-4 neu-inset p-4 sm:p-5 space-y-3 text-center">
+          <span class="font-mono text-[10px] font-bold text-[var(--neu-rose)] uppercase block">
+            BE THE HOPE FOR 8,100 LIVES
           </span>
           <p class="font-display font-bold text-sm text-[var(--neu-text)] leading-snug m-0">
-            ประสานงาน Potential Donor 24 ชม. และฝึกทักษะสื่อสาร 10 สเต็ป
+            ทุกการแสดงความจำนง คือความหวังของผู้รอคอยกว่า 8,100 ชีวิต
           </p>
           <a
-            href="#mdt-hub"
-            class="neu-btn-teal touch-target w-full py-3 font-display font-extrabold text-xs sm:text-sm"
+            href="https://eyeorgandonate.redcross.or.th/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="neu-btn-rose touch-target w-full py-3 font-display font-extrabold text-xs sm:text-sm"
           >
-            <span>ไปที่ทีม MDT &amp; เช็กลิสต์ ICU ↓</span>
+            <span>แสดงความจำนงบริจาคอวัยวะ–ดวงตา ↗</span>
           </a>
-          <p id="odcNextRefreshTextClin" class="font-mono text-[10px] text-[var(--neu-text-muted)] m-0">
+          <p id="odcNextRefreshText" class="font-mono text-[10px] text-[var(--neu-text-muted)] m-0">
             อัปเดตครั้งถัดไปภายใน 24 ชม.
           </p>
         </div>
@@ -1001,10 +661,9 @@
     </section>
 
     <!-- ======================================================================
-         PUBLIC TRACK (แสดงเฉพาะเมื่อเริ่มต้น หรือเลือก "สำหรับประชาชน")
-         จะ Fade หายไปทั้งหมดเมื่อเลือก "สำหรับบุคลากรทางการแพทย์"
+         PUBLIC INFORMATION SECTIONS
          ====================================================================== -->
-    <div id="publicTrack" data-audience-only="public" class="audience-fade-item space-y-16 sm:space-y-20">
+    <div id="publicTrack" class="space-y-16 sm:space-y-20">
 
       <!-- PUBLIC ZONE 1: INTERACTIVE "1 ผู้บริจาค = 8 ชีวิตใหม่" -->
       <section id="impact" class="space-y-7 scroll-mt-24">
@@ -1153,10 +812,9 @@
     </div>
 
     <!-- ======================================================================
-         CLINICAL TRACK (แสดงเฉพาะเมื่อเริ่มต้น หรือเลือก "สำหรับบุคลากรทางการแพทย์")
-         จะ Fade หายไปทั้งหมดเมื่อเลือก "สำหรับประชาชน"
+         CLINICAL & MDT SECTIONS
          ====================================================================== -->
-    <div id="clinicalTrack" data-audience-only="clinical" class="audience-fade-item space-y-16 sm:space-y-20">
+    <div id="clinicalTrack" class="space-y-16 sm:space-y-20">
 
       <!-- CLINICAL ZONE 1: Multidisciplinary Team : MDT -->
       <section id="mdt-hub" class="space-y-7 scroll-mt-24">
@@ -1369,16 +1027,16 @@
       </div>
     </section>
 
-    <!-- Footer with Audience-Aware Ecosystem Links -->
+    <!-- Footer with Ecosystem Links -->
     <footer class="text-center pt-7 pb-8 border-t border-[var(--neu-border-soft)] space-y-3 text-xs text-[var(--neu-text-muted)]">
       <div class="flex flex-wrap items-center justify-center gap-2">
         <a href="./index.html" class="neu-btn px-4 py-2 text-[11px] font-display font-bold">
           ← ประตูพอร์ทัลกลาง (coerj.com)
         </a>
-        <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" data-audience-only="public" class="neu-btn audience-fade-item px-4 py-2 text-[11px] font-display font-bold text-[var(--neu-rose)]">
+        <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="neu-btn px-4 py-2 text-[11px] font-display font-bold text-[var(--neu-rose)]">
           🌸 แสดงความจำนงบริจาคอวัยวะ–ดวงตา ↗
         </a>
-        <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" data-audience-only="clinical" class="neu-btn audience-fade-item px-4 py-2 text-[11px] font-display font-bold text-[var(--neu-teal)]">
+        <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="neu-btn px-4 py-2 text-[11px] font-display font-bold text-[var(--neu-teal)]">
           🩺 ระบบ e-Learning (learn.coerj.com) ↗
         </a>
         <a href="https://info.coerj.com/transplantation" target="_blank" rel="noopener noreferrer" class="neu-btn px-4 py-2 text-[11px] font-display font-bold">
@@ -1765,7 +1423,6 @@
       const odcSyncBadge = document.getElementById('odcSyncBadge');
       const odcDataDateLabel = document.getElementById('odcDataDateLabel');
       const odcNextRefreshText = document.getElementById('odcNextRefreshText');
-      const odcNextRefreshTextClin = document.getElementById('odcNextRefreshTextClin');
       const refreshOdcBtn = document.getElementById('refreshOdcBtn');
       const refreshOdcIcon = document.getElementById('refreshOdcIcon');
 
@@ -1807,7 +1464,6 @@
         }
         const nextLabel = 'อัปเดตอัตโนมัติรอบถัดไป: ' + fmtTime(nextDate);
         if (odcNextRefreshText) odcNextRefreshText.textContent = nextLabel;
-        if (odcNextRefreshTextClin) odcNextRefreshTextClin.textContent = nextLabel;
       }
 
       function parseRedCrossHtmlNumbers(htmlText) {
@@ -1899,10 +1555,7 @@
       setInterval(function () { syncOdcStats24h(false); }, 60 * 60 * 1000);
 
       // ======================================================================
-      // 4. VIMEO FULL-BLEED SIZER, STRICT AUDIENCE ISOLATION & 3D RECEDE ENGINE
-      //    - Initial ('all'): Both Audience Cards shown equally side-by-side
-      //    - Click Public: Clinical card recedes in 3D + ALL clinical headings/cards fade out
-      //    - Click Clinical: Public card recedes in 3D + ALL public headings/cards fade out
+      // 4. VIMEO FULL-BLEED SIZER & SCROLL-SPY NAVIGATION
       // ======================================================================
       const heroSection = document.getElementById('hero');
       const heroVimeoFrame = document.getElementById('heroVimeoFrame');
@@ -1921,19 +1574,6 @@
       sizeHeroVimeo();
       window.addEventListener('resize', sizeHeroVimeo);
 
-      const audPublicBtn = document.getElementById('audPublicBtn');
-      const audClinicalBtn = document.getElementById('audClinicalBtn');
-      const pubCardStateTag = document.getElementById('pubCardStateTag');
-      const clinCardStateTag = document.getElementById('clinCardStateTag');
-      const heroModeBadge = document.getElementById('heroModeBadge');
-      const navPrimaryCta = document.getElementById('navPrimaryCta');
-      const navPrimaryCtaLabel = document.getElementById('navPrimaryCtaLabel');
-
-      // Start in neutral 'all' state so BOTH cards are shown equally at first
-      let currentAudience = 'all';
-      let scrollTimer = null;
-      let fadeSwapTimer = null;
-
       function updateScrollSpy() {
         const navLinks = document.querySelectorAll('#navLinksWrap a[data-spy]');
         if (!navLinks.length) return;
@@ -1941,7 +1581,6 @@
         let activeId = 'odc-dashboard';
 
         navLinks.forEach(function (link) {
-          if (link.classList.contains('is-hidden-track')) return;
           const secId = link.getAttribute('data-spy');
           const secEl = secId ? document.getElementById(secId) : null;
           if (secEl && secEl.offsetParent !== null && secEl.offsetTop <= scrollPos) {
@@ -1954,160 +1593,7 @@
         });
       }
 
-      function applyAudienceVisibilityFade(nextMode, immediate) {
-        clearTimeout(fadeSwapTimer);
-        const allTagged = Array.prototype.slice.call(document.querySelectorAll('[data-audience-only]'));
-        const toHide = [];
-        const toShow = [];
-
-        allTagged.forEach(function (el) {
-          const owner = el.getAttribute('data-audience-only');
-          const shouldShow = nextMode === 'all' ? owner !== 'clinical' || el.id === 'clinicalTrack' || el.closest('#navLinksWrap') || el.closest('footer') : owner === nextMode;
-          if (shouldShow) toShow.push(el);
-          else toHide.push(el);
-        });
-
-        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (immediate || reducedMotion) {
-          toHide.forEach(function (el) {
-            el.classList.remove('is-fading-out', 'is-fade-prepare');
-            el.classList.add('is-hidden-track');
-          });
-          toShow.forEach(function (el) {
-            el.classList.remove('is-hidden-track', 'is-fading-out', 'is-fade-prepare');
-          });
-          updateScrollSpy();
-          return;
-        }
-
-        // Step 1: Smoothly fade out all cards/headings belonging to the opposite audience
-        const visibleToHide = toHide.filter(function (el) { return !el.classList.contains('is-hidden-track'); });
-        visibleToHide.forEach(function (el) {
-          el.classList.remove('is-fade-prepare');
-          el.classList.add('is-fading-out');
-        });
-
-        // Step 2: Collapse hidden audience cleanly and fade in the selected audience smoothly
-        fadeSwapTimer = setTimeout(function () {
-          toHide.forEach(function (el) {
-            el.classList.add('is-hidden-track');
-            el.classList.remove('is-fading-out', 'is-fade-prepare');
-          });
-
-          const newlyShown = toShow.filter(function (el) { return el.classList.contains('is-hidden-track'); });
-          newlyShown.forEach(function (el) {
-            el.classList.add('is-fade-prepare');
-            el.classList.remove('is-hidden-track', 'is-fading-out');
-          });
-
-          // Force layout flush so newly revealed cards glide-fade from opacity 0 -> 1
-          if (newlyShown.length > 0) void newlyShown[0].offsetWidth;
-          requestAnimationFrame(function () {
-            newlyShown.forEach(function (el) {
-              el.classList.remove('is-fade-prepare');
-            });
-            updateScrollSpy();
-          });
-        }, visibleToHide.length > 0 ? 300 : 16);
-      }
-
-      function setAudienceMode(mode, shouldScroll, immediate) {
-        const nextMode = mode === 'clinical' ? 'clinical' : (mode === 'public' ? 'public' : 'all');
-        const modeChanged = nextMode !== currentAudience;
-        currentAudience = nextMode;
-
-        // Reset card classes cleanly
-        audPublicBtn.classList.remove('is-neutral-public', 'is-spotlight-public', 'is-receded');
-        audClinicalBtn.classList.remove('is-neutral-clinical', 'is-spotlight-clinical', 'is-receded');
-
-        if (nextMode === 'all') {
-          audPublicBtn.classList.add('is-neutral-public');
-          audPublicBtn.setAttribute('aria-pressed', 'false');
-          audClinicalBtn.classList.add('is-neutral-clinical');
-          audClinicalBtn.setAttribute('aria-pressed', 'false');
-
-          pubCardStateTag.textContent = 'แตะเพื่อเลือก →';
-          pubCardStateTag.className = 'px-2.5 py-0.5 rounded-full bg-pink-400/20 border border-pink-300/45 text-[10.5px] font-bold text-pink-100';
-          clinCardStateTag.textContent = 'แตะเพื่อเลือก →';
-          clinCardStateTag.className = 'px-2.5 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/45 text-[10.5px] font-bold text-teal-100';
-
-          heroModeBadge.textContent = 'เลือกมุมมอง: ประชาชน หรือ บุคลากรทางการแพทย์';
-          heroModeBadge.className = 'text-sky-100 font-bold';
-
-          navPrimaryCta.href = DONATE_INTENTION_URL;
-          navPrimaryCta.className = 'neu-btn-rose px-3.5 sm:px-4 py-2 text-xs font-display font-bold';
-          navPrimaryCtaLabel.textContent = 'แสดงความจำนง ↗';
-        } else if (nextMode === 'public') {
-          audPublicBtn.classList.add('is-spotlight-public');
-          audPublicBtn.setAttribute('aria-pressed', 'true');
-          audClinicalBtn.classList.add('is-receded');
-          audClinicalBtn.setAttribute('aria-pressed', 'false');
-
-          pubCardStateTag.textContent = '● กำลังแสดงข้อมูลประชาชน';
-          pubCardStateTag.className = 'px-2.5 py-0.5 rounded-full bg-pink-400/25 border border-pink-300/55 text-[10.5px] font-bold text-pink-100';
-          clinCardStateTag.textContent = 'แตะเพื่อสลับเป็นบุคลากร →';
-          clinCardStateTag.className = 'px-2.5 py-0.5 rounded-full bg-white/10 border border-white/25 text-[10.5px] font-bold text-sky-100';
-
-          heroModeBadge.textContent = 'ACTIVE: ข้อมูลสำหรับประชาชนเท่านั้น';
-          heroModeBadge.className = 'text-pink-200 font-bold';
-
-          navPrimaryCta.href = DONATE_INTENTION_URL;
-          navPrimaryCta.className = 'neu-btn-rose px-3.5 sm:px-4 py-2 text-xs font-display font-bold';
-          navPrimaryCtaLabel.textContent = 'แสดงความจำนง ↗';
-        } else {
-          audClinicalBtn.classList.add('is-spotlight-clinical');
-          audClinicalBtn.setAttribute('aria-pressed', 'true');
-          audPublicBtn.classList.add('is-receded');
-          audPublicBtn.setAttribute('aria-pressed', 'false');
-
-          clinCardStateTag.textContent = '● กำลังแสดงข้อมูลบุคลากร';
-          clinCardStateTag.className = 'px-2.5 py-0.5 rounded-full bg-teal-400/25 border border-teal-300/55 text-[10.5px] font-bold text-teal-100';
-          pubCardStateTag.textContent = 'แตะเพื่อสลับเป็นประชาชน →';
-          pubCardStateTag.className = 'px-2.5 py-0.5 rounded-full bg-white/10 border border-white/25 text-[10.5px] font-bold text-sky-100';
-
-          heroModeBadge.textContent = 'ACTIVE: ข้อมูลสำหรับบุคลากรทางการแพทย์เท่านั้น';
-          heroModeBadge.className = 'text-teal-200 font-bold';
-
-          navPrimaryCta.href = 'https://learn.coerj.com/';
-          navPrimaryCta.className = 'neu-btn-teal px-3.5 sm:px-4 py-2 text-xs font-display font-bold';
-          navPrimaryCtaLabel.textContent = 'e-Learning 2.0 →';
-        }
-
-        if (modeChanged || immediate) {
-          applyAudienceVisibilityFade(nextMode, Boolean(immediate));
-        }
-
-        if (!immediate && modeChanged && nextMode !== 'all') {
-          showToast(
-            nextMode === 'clinical'
-              ? '🩺 แสดงเฉพาะข้อมูลสำหรับบุคลากรทางการแพทย์ (ซ่อนเนื้อหาประชาชนแล้ว)'
-              : '🌸 แสดงเฉพาะข้อมูลสำหรับประชาชน (ซ่อนเนื้อหาบุคลากรการแพทย์แล้ว)'
-          );
-        }
-
-        clearTimeout(scrollTimer);
-        if (shouldScroll && nextMode !== 'all') {
-          scrollTimer = setTimeout(function () {
-            const targetId = nextMode === 'clinical' ? 'mdt-hub' : 'impact';
-            const el = document.getElementById(targetId);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 420);
-        }
-      }
-
-      // Initialize: check optional ?mode=public or ?mode=clinical, otherwise show BOTH cards equally
-      (function initInitialAudienceState() {
-        let initialMode = 'all';
-        try {
-          const qs = new URLSearchParams(window.location.search);
-          const qm = qs.get('mode');
-          if (qm === 'public' || qm === 'clinical') initialMode = qm;
-        } catch (_) {}
-        setAudienceMode(initialMode, false, true);
-      })();
-
-      audPublicBtn.addEventListener('click', function () { setAudienceMode('public', true, false); });
-      audClinicalBtn.addEventListener('click', function () { setAudienceMode('clinical', true, false); });
+      updateScrollSpy();
       window.addEventListener('scroll', updateScrollSpy, { passive: true });
 
       // ======================================================================
@@ -2546,7 +2032,6 @@
 
       window.COERJ_WEBSITE = {
         project: WEBSITE_PROJECT_ID,
-        setAudienceMode: setAudienceMode,
         refreshOdcStats: function () { return syncOdcStats24h(true); }
       };
     })();
