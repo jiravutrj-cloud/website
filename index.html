@@ -471,6 +471,154 @@
         opacity: 1 !important;
       }
     }
+
+    /* ========================================================================
+     * 6. WEBSITE WELCOME GATEWAY OVERLAY & 3D ULTRA-SMOOTH CHOICE ANIMATIONS
+     * ======================================================================== */
+    .gateway-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(ellipse 80% 65% at 50% 42%, rgba(14, 30, 58, 0.72) 0%, rgba(5, 10, 22, 0.88) 100%);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html[data-theme="light"] .gateway-backdrop {
+      background: radial-gradient(ellipse 80% 65% at 50% 42%, rgba(230, 235, 240, 0.78) 0%, rgba(197, 206, 217, 0.88) 100%);
+    }
+    .gateway-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gateway-panel {
+      width: 100%;
+      max-width: 780px;
+      border-radius: 34px;
+      background: var(--shell-bg);
+      color: var(--shell-text);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      transform: translate3d(0, 28px, 0) scale(0.95);
+      opacity: 0;
+      transition:
+        transform 0.68s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.35s ease;
+      max-height: 92svh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .gateway-panel::-webkit-scrollbar {
+      display: none;
+    }
+    .gateway-backdrop.is-open .gateway-panel {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .gateway-choice-stage {
+      perspective: 1400px;
+      transform-style: preserve-3d;
+    }
+
+    .gateway-choice-card {
+      position: relative;
+      border-radius: 26px;
+      background: var(--shell-bg);
+      border: 1.5px solid var(--card-border);
+      box-shadow: var(--btn-shadow-raised);
+      cursor: pointer;
+      user-select: none;
+      text-align: left;
+      transform-origin: center center;
+      backface-visibility: hidden;
+      will-change: transform, opacity, filter, box-shadow;
+      transition:
+        transform 0.82s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.45s ease,
+        box-shadow 0.82s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .gateway-choice-card:hover {
+      transform: translateY(-4px) scale(1.012);
+      border-color: var(--card-border-hover);
+    }
+    .gateway-choice-card:active {
+      transform: translateY(1px) scale(0.985);
+      box-shadow: var(--btn-shadow-pressed);
+    }
+
+    /* Ultra-Smooth 3D Depth Selection inside Welcome Card */
+    .gateway-choice-stage.is-choosing .gateway-choice-card.choice-recede {
+      transform: translate3d(0, 14px, -140px) scale(0.885) !important;
+      opacity: 0.26 !important;
+      filter: blur(4.8px) saturate(0.6) brightness(0.75) !important;
+      pointer-events: none;
+    }
+    .gateway-choice-stage.is-choosing .gateway-choice-card.choice-spotlight-beta {
+      z-index: 20;
+      transform: translate3d(0, -6px, 48px) scale(1.032) !important;
+      opacity: 1 !important;
+      border-color: rgba(253, 164, 175, 0.92) !important;
+      box-shadow:
+        0 32px 72px -18px rgba(244, 114, 182, 0.48),
+        0 0 0 1.5px rgba(94, 234, 212, 0.45) !important;
+    }
+    .gateway-choice-stage.is-choosing .gateway-choice-card.choice-spotlight-legacy {
+      z-index: 20;
+      transform: translate3d(0, -6px, 48px) scale(1.032) !important;
+      opacity: 1 !important;
+      border-color: rgba(125, 211, 252, 0.90) !important;
+      box-shadow:
+        0 32px 72px -18px rgba(14, 165, 233, 0.45),
+        0 0 0 1.5px rgba(186, 230, 253, 0.5) !important;
+    }
+
+    .gateway-inset-well {
+      background: var(--shell-bg);
+      border-radius: 22px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--btn-shadow-pressed);
+    }
+
+    .ai-wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+      height: 26px;
+    }
+    .ai-wave-bars span {
+      width: 3.2px;
+      height: 28%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #5eead4 0%, #fda4af 100%);
+      transition: height 0.2s ease, opacity 0.2s ease;
+    }
+    .ai-wave-bars.is-live span {
+      animation: gwWaveDance var(--dur, 0.78s) ease-in-out var(--del, 0s) infinite alternate;
+    }
+    @keyframes gwWaveDance {
+      0%   { height: var(--minH, 20%); opacity: 0.65; }
+      100% { height: var(--maxH, 96%); opacity: 1; }
+    }
+
+    .beta-stage-reveal {
+      animation: betaStagePop 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes betaStagePop {
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -529,13 +677,11 @@
           <div class="relative z-10 h-4" aria-hidden="true"></div>
         </section>
 
-        <!-- CARD 2 (BOTTOM-LEFT): AUTOPLAY LOOPING VIMEO VIDEO -> info.coerj.com -->
+        <!-- CARD 2 (BOTTOM-LEFT): AUTOPLAY LOOPING VIMEO VIDEO -> WEBSITE GATEWAY -->
         <a
           id="videoPortalCard"
-          href="https://info.coerj.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="เข้าสู่เว็บไซต์ Organ Transplantation (https://info.coerj.com/)"
+          href="./website.html"
+          aria-label="เข้าสู่เว็บไซต์ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี"
           class="bento-tile video-portal-card bento-enter bento-delay-1 group flex-1 min-h-[245px] sm:min-h-[275px] flex flex-col justify-end p-5 sm:p-6 no-underline"
         >
           <!-- Seamless Autoplay Loop Muted Vimeo Background Video -->
@@ -655,6 +801,170 @@
     <footer class="text-center text-[11px] px-2 pb-1 opacity-80" style="color: var(--shell-muted);">
       © 2027 Organ Transplantation Center of Rajavithi Hospital • organ cloud 2.0 • All Rights Reserved
     </footer>
+  </div>
+
+  <!-- ========================================================================
+       WEBSITE WELCOME GATEWAY CARD (BETA organ cloud 2.0 vs CLASSIC WEBSITE)
+       + STUDIO 24kHz AI WELCOME NARRATION & ROYALTY-FREE CINEMATIC MUSIC
+       ======================================================================== -->
+  <div id="websiteGatewayOverlay" class="gateway-backdrop" role="dialog" aria-modal="true" aria-labelledby="gatewayTitle">
+    <div class="gateway-panel p-5 sm:p-8 space-y-6">
+      <!-- Top Row: Brand Identity & Close Button -->
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10.5px] font-mono font-bold tracking-wider uppercase gateway-inset-well" style="color: var(--shell-teal);">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+            <span>WELCOME • INFO PORTAL GATEWAY</span>
+          </span>
+          <h2 id="gatewayTitle" class="font-display font-extrabold text-xl sm:text-2xl leading-snug m-0 pt-1">
+            ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ
+          </h2>
+          <p class="text-xs sm:text-sm m-0" style="color: var(--shell-muted);">
+            โรงพยาบาลราชวิถี • เลือกเวอร์ชันเว็บไซต์ที่ต้องการเข้าชมด้านล่างค่ะ
+          </p>
+        </div>
+        <button
+          id="closeGatewayBtn"
+          type="button"
+          aria-label="ปิดหน้าต่างและกลับหน้าพอร์ทัล"
+          class="neu-theme-btn w-10 h-10 rounded-full inline-flex items-center justify-center text-sm font-bold shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- STEP 1: 3D CHOICE CARDS (BETA organ cloud 2.0 vs CLASSIC PORTAL) -->
+      <div id="gatewayChoiceStage" class="gateway-choice-stage grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Option 1: BETA website organ cloud 2.0 (info-portal) -->
+        <button id="choiceBetaBtn" type="button" class="gateway-choice-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-400/45 text-pink-300 font-mono text-[10.5px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-pink-300 animate-ping"></span>
+                <span>BETA • NEW 2027</span>
+              </span>
+              <span class="text-xl" aria-hidden="true">🌸</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug m-0">
+                BETA website <span style="color: var(--shell-teal);">organ cloud 2.0</span>
+              </h3>
+              <p class="text-xs leading-relaxed m-0" style="color: var(--shell-muted);">
+                เว็บไซต์โฉมใหม่ (info-portal) พร้อม Dashboard สถิติ 24 ชม. สภากาชาดไทย, มุมมองประชาชน/MDT แยกชัดเจน และ<b>เสียง AI ต้อนรับพร้อมประวัติ รพ.ราชวิถี</b>
+              </p>
+            </div>
+          </div>
+          <div class="pt-2 flex items-center justify-between gap-2">
+            <span class="font-mono text-[10.5px] opacity-75">www.coerj.com/website.html</span>
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-display font-bold text-white" style="background: linear-gradient(145deg, #258077 0%, #1b615a 100%); box-shadow: 0 6px 18px -4px rgba(36, 120, 112, 0.65);">
+              <span>เข้าสู่ BETA 2.0 + เสียง AI →</span>
+            </span>
+          </div>
+        </button>
+
+        <!-- Option 2: Classic Website (https://info.coerj.com/transplantation) -->
+        <button id="choiceLegacyBtn" type="button" class="gateway-choice-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono text-[10.5px] font-bold">
+                <span>CLASSIC WEBSITE</span>
+              </span>
+              <span class="text-xl" aria-hidden="true">🌐</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug m-0">
+                เว็บไซต์เดิม (Classic Portal)
+              </h3>
+              <p class="text-xs leading-relaxed m-0" style="color: var(--shell-muted);">
+                เข้าชมหน้าเว็บไซต์เดิมของศูนย์ปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมข้อมูลและเอกสารอ้างอิงเดิมครบถ้วน
+              </p>
+            </div>
+          </div>
+          <div class="pt-2 flex items-center justify-between gap-2">
+            <span class="font-mono text-[10.5px] opacity-75 truncate">info.coerj.com/transplantation</span>
+            <span class="neu-theme-btn px-4 py-2 rounded-full text-xs font-display font-bold shrink-0">
+              เข้าเว็บเก่า ↗
+            </span>
+          </div>
+        </button>
+      </div>
+
+      <!-- STEP 2: BETA ORGAN CLOUD 2.0 AI AUDIO WELCOME STAGE -->
+      <div id="betaAudioStage" class="hidden beta-stage-reveal space-y-5">
+        <div class="gateway-inset-well p-5 sm:p-6 space-y-4">
+          <!-- Status + Animated Soundwave Equalizer -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="aiWaveBars" class="ai-wave-bars is-live" aria-hidden="true">
+                <span style="--minH:22%;--maxH:74%;--dur:0.62s;--del:0.00s;"></span>
+                <span style="--minH:16%;--maxH:95%;--dur:0.74s;--del:0.08s;"></span>
+                <span style="--minH:28%;--maxH:68%;--dur:0.56s;--del:0.16s;"></span>
+                <span style="--minH:20%;--maxH:100%;--dur:0.82s;--del:0.24s;"></span>
+                <span style="--minH:26%;--maxH:82%;--dur:0.68s;--del:0.12s;"></span>
+                <span style="--minH:18%;--maxH:90%;--dur:0.76s;--del:0.20s;"></span>
+                <span style="--minH:30%;--maxH:72%;--dur:0.60s;--del:0.28s;"></span>
+                <span style="--minH:22%;--maxH:94%;--dur:0.78s;--del:0.06s;"></span>
+              </div>
+              <div>
+                <span id="aiVoiceStatusTag" class="font-mono text-[10.5px] font-bold uppercase block" style="color: var(--shell-teal);">
+                  ⏳ กำลังเตรียมเสียง AI สตูดิโอ 24kHz...
+                </span>
+                <span class="font-display font-bold text-sm sm:text-base block">
+                  BETA website organ cloud 2.0 • รพ.ราชวิถี
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="toggleBetaVoiceBtn" type="button" class="neu-theme-btn px-3.5 py-2 rounded-full text-xs font-display font-bold">
+                ❚❚ หยุดเสียง AI
+              </button>
+              <button id="toggleBetaMusicBtn" type="button" class="neu-theme-btn px-3.5 py-2 rounded-full text-xs font-display font-bold">
+                ♪ เพลง: เปิด
+              </button>
+            </div>
+          </div>
+
+          <!-- Historical Milestone Highlight Pill -->
+          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-pink-500/12 border border-pink-400/35 text-[11px] font-display font-bold text-pink-200">
+            <span>🏆 ความภาคภูมิใจ พ.ศ. 2532:</span>
+            <span class="font-normal opacity-95">โรงพยาบาลแห่งแรกของประเทศไทยที่ผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน &amp; ผ่าตัดเปลี่ยนปอดข้างเดียวสำเร็จ</span>
+          </div>
+
+          <!-- Live Synchronized Narration Transcript -->
+          <div id="aiCaptionBox" class="space-y-2.5 text-xs sm:text-sm leading-relaxed">
+            <p data-seg-idx="0" class="m-0 transition-opacity duration-500">
+              <b>ขอต้อนรับเข้าสู่เว็บไซต์ organ cloud 2.0</b> — นับตั้งแต่กระทรวงสาธารณสุข ได้บรรจุ Service Plan สาขาปลูกถ่ายอวัยวะ เข้าในแผนงานของกระทรวงสาธารณสุข และมีการรณรงค์การบริจาคอวัยวะร่วมกับสภากาชาดไทย
+            </p>
+            <p data-seg-idx="1" class="m-0 opacity-50 transition-opacity duration-500">
+              และส่วนหนึ่งของตัวชี้วัด คือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตาย ทำให้ได้รับอวัยวะ โดยเฉพาะไตจากผู้บริจาคสมองตายมากขึ้น และทำให้การผ่าตัดปลูกถ่ายอวัยวะแก่ผู้ป่วยอวัยวะวายมีปริมาณเพิ่มขึ้น
+            </p>
+            <p data-seg-idx="2" class="m-0 opacity-50 transition-opacity duration-500">
+              โดยโรงพยาบาลราชวิถี เป็นโรงพยาบาลแห่งแรกของประเทศไทย ที่ได้ทำการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน ในปี พ.ศ. 2532 และยังได้ทำการผ่าตัดเปลี่ยนปอดข้างเดียว เป็นรายแรกของประเทศไทยในปีเดียวกัน
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-[10.5px] font-mono" style="color: var(--shell-muted);">
+            <span id="aiStepProgressText">ช่วงที่ 1 / 3 • Studio 24kHz AI Voice</span>
+            <span>Royalty-Free Music • Cinematic Inspiring Strings &amp; Piano (CC BY 3.0)</span>
+          </div>
+        </div>
+
+        <!-- Action Row: Enter BETA Website Immediately or Back -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1 px-1 overflow-hidden py-2">
+          <button id="backToChoicesBtn" type="button" class="neu-theme-btn w-full sm:w-auto px-5 py-3 rounded-full text-xs font-display font-bold">
+            ← กลับไปเลือกเวอร์ชันเว็บไซต์
+          </button>
+          <a
+            id="enterBetaPortalNowBtn"
+            href="./website.html"
+            class="btn-heartbeat-halo w-full sm:w-auto text-sm px-6"
+          >
+            <span>เข้าสู่ BETA website organ cloud 2.0 →</span>
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================================
@@ -803,13 +1113,687 @@
 
       if (videoPortalCardEl) {
         videoPortalCardEl.addEventListener('click', function (e) {
-          triggerSpatialTransition(e, videoPortalCardEl.href, videoPortalCardEl, 'card-spotlight-video');
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+          e.preventDefault();
+          openWebsiteGateway();
         });
       }
 
       if (enterSystemBtn && moonlitBentoCardEl) {
         enterSystemBtn.addEventListener('click', function (e) {
           triggerSpatialTransition(e, enterSystemBtn.href, moonlitBentoCardEl, 'card-spotlight-peach');
+        });
+      }
+
+      // ======================================================================
+      // 1.6 WEBSITE WELCOME GATEWAY + 3D CHOICE ANIMATION + 24kHz AI VOICE & MUSIC
+      // ======================================================================
+      const BETA_INFO_PORTAL_URL = './website.html';
+      const LEGACY_INFO_PORTAL_URL = 'https://info.coerj.com/transplantation';
+      const GAS_TTS_ENDPOINT =
+        'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
+      const GW_AUDIO_DB_NAME = 'coerj_gw_welcome_voice_v1';
+      const GW_AUDIO_STORE = 'clips';
+      const SILENT_UNLOCK_WAV =
+        'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+      const BETA_WELCOME_SEGMENTS = [
+        {
+          id: 'gw1',
+          voiceName: 'Sulafat',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม มั่นใจ คมชัดระดับสตูดิโอ แบบพิธีกรงานเปิดตัวเทคโนโลยีทางการแพทย์ระดับสากล',
+          text: 'ขอต้อนรับเข้าสู่เว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ ค่ะ นับตั้งแต่กระทรวงสาธารณสุข ได้บรรจุ เซอร์วิสแพลน สาขาปลูกถ่ายอวัยวะ เข้าในแผนงานของกระทรวงสาธารณสุข และมีการรณรงค์การบริจาคอวัยวะร่วมกับสภากาชาดไทย'
+        },
+        {
+          id: 'gw2',
+          voiceName: 'Sulafat',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงนุ่มนวล ลื่นไหล อบอุ่น คมชัดระดับสตูดิโอ และน่าเชื่อถือระดับวิชาการแพทย์สากล',
+          text: 'และส่วนหนึ่งของตัวชี้วัด คือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตาย ทำให้ได้รับอวัยวะ โดยเฉพาะไตจากผู้บริจาคสมองตายมากขึ้น และทำให้การผ่าตัดปลูกถ่ายอวัยวะแก่ผู้ป่วยอวัยวะวายมีปริมาณเพิ่มขึ้น'
+        },
+        {
+          id: 'gw3',
+          voiceName: 'Sulafat',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงภาคภูมิใจ อบอุ่น สง่างาม คมชัดระดับสตูดิโอ และประทับใจ',
+          text: 'โดยโรงพยาบาลราชวิถี เป็นโรงพยาบาลแห่งแรกของประเทศไทย ที่ได้ทำการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน ในปีพุทธศักราช สองพันห้าร้อยสามสิบสอง และยังได้ทำการผ่าตัดเปลี่ยนปอดข้างเดียว เป็นรายแรกของประเทศไทยในปีเดียวกันค่ะ'
+        }
+      ];
+
+      const websiteGatewayOverlay = document.getElementById('websiteGatewayOverlay');
+      const closeGatewayBtn = document.getElementById('closeGatewayBtn');
+      const gatewayChoiceStage = document.getElementById('gatewayChoiceStage');
+      const choiceBetaBtn = document.getElementById('choiceBetaBtn');
+      const choiceLegacyBtn = document.getElementById('choiceLegacyBtn');
+      const betaAudioStage = document.getElementById('betaAudioStage');
+      const aiWaveBars = document.getElementById('aiWaveBars');
+      const aiVoiceStatusTag = document.getElementById('aiVoiceStatusTag');
+      const aiStepProgressText = document.getElementById('aiStepProgressText');
+      const toggleBetaVoiceBtn = document.getElementById('toggleBetaVoiceBtn');
+      const toggleBetaMusicBtn = document.getElementById('toggleBetaMusicBtn');
+      const backToChoicesBtn = document.getElementById('backToChoicesBtn');
+      const enterBetaPortalNowBtn = document.getElementById('enterBetaPortalNowBtn');
+      const aiCaptionBox = document.getElementById('aiCaptionBox');
+
+      let gwChoiceTimer = null;
+      let gwAutoNavTimer = null;
+      let gwVoiceSessionId = 0;
+      let gwVoicePlaying = false;
+      let gwVoiceLoading = false;
+      let gwMusicEnabled = false;
+      let gwAudioCtx = null;
+      let gwMusicGain = null;
+      let gwVoiceGain = null;
+      let gwMusicChordTimer = null;
+      let gwMusicNodes = [];
+      let gwActiveVoiceSource = null;
+      let gwAudioEl = null;
+      let gwBlobUrl = null;
+      let gwIdbPromise = null;
+      const gwPrefetchCache = {};
+
+      function openGwVoiceDb() {
+        if (gwIdbPromise) return gwIdbPromise;
+        gwIdbPromise = new Promise(function (resolve) {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          try {
+            const req = indexedDB.open(GW_AUDIO_DB_NAME, 1);
+            req.onupgradeneeded = function () {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(GW_AUDIO_STORE)) {
+                db.createObjectStore(GW_AUDIO_STORE);
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { resolve(null); };
+          } catch (_) {
+            resolve(null);
+          }
+        });
+        return gwIdbPromise;
+      }
+
+      async function getGwCachedBlob(key) {
+        const db = await openGwVoiceDb();
+        if (!db) return null;
+        return new Promise(function (resolve) {
+          try {
+            const tx = db.transaction(GW_AUDIO_STORE, 'readonly');
+            const req = tx.objectStore(GW_AUDIO_STORE).get(key);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function setGwCachedBlob(key, blob) {
+        if (!blob || blob.size <= 44) return;
+        const db = await openGwVoiceDb();
+        if (!db) return;
+        return new Promise(function (resolve) {
+          try {
+            const tx = db.transaction(GW_AUDIO_STORE, 'readwrite');
+            tx.objectStore(GW_AUDIO_STORE).put(blob, key);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { resolve(); };
+          } catch (_) {
+            resolve();
+          }
+        });
+      }
+
+      function gwBase64ToWavBlob(base64Audio, sampleRate) {
+        try {
+          const rate = sampleRate || 24000;
+          let cleanB64 = String(base64Audio || '')
+            .replace(/^data:audio\/[^;]+;base64,/, '')
+            .replace(/\s+/g, '')
+            .replace(/-/g, '+')
+            .replace(/_/g, '/');
+          while (cleanB64.length % 4 !== 0) cleanB64 += '=';
+          const bin = window.atob(cleanB64);
+          const raw = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+          if (raw.length > 44 && raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46) {
+            return new Blob([raw], { type: 'audio/wav' });
+          }
+          const pcmLen = raw.length;
+          const buf = new ArrayBuffer(44 + pcmLen);
+          const v = new DataView(buf);
+          const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+          ws(0, 'RIFF'); v.setUint32(4, 36 + pcmLen, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+          v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+          v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, pcmLen, true);
+          new Uint8Array(buf, 44).set(raw);
+          return new Blob([buf], { type: 'audio/wav' });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function unlockGwAudioGesture() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!gwAudioCtx) {
+              gwAudioCtx = new AC();
+              gwVoiceGain = gwAudioCtx.createGain();
+              gwVoiceGain.gain.setValueAtTime(1.0, gwAudioCtx.currentTime);
+              gwVoiceGain.connect(gwAudioCtx.destination);
+            }
+            if (gwAudioCtx.state === 'suspended') {
+              gwAudioCtx.resume().catch(function () {});
+            }
+            const silentBuf = gwAudioCtx.createBuffer(1, 1, 22050);
+            const silentSrc = gwAudioCtx.createBufferSource();
+            silentSrc.buffer = silentBuf;
+            silentSrc.connect(gwAudioCtx.destination);
+            silentSrc.start(0);
+          }
+        } catch (_) {}
+
+        try {
+          if (!gwAudioEl) {
+            gwAudioEl = new Audio();
+            gwAudioEl.playsInline = true;
+            gwAudioEl.setAttribute('playsinline', '');
+          }
+          gwAudioEl.muted = true;
+          gwAudioEl.src = SILENT_UNLOCK_WAV;
+          const p = gwAudioEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              try { gwAudioEl.pause(); gwAudioEl.muted = false; } catch (_) {}
+            }).catch(function () {});
+          }
+        } catch (_) {}
+      }
+
+      // Royalty-Free Procedural Cinematic Inspiring Strings & Piano Engine (Zero external audio URLs)
+      function startGwMusic() {
+        try {
+          unlockGwAudioGesture();
+          if (!gwAudioCtx) return;
+          gwMusicEnabled = true;
+          if (gwAudioCtx.state === 'suspended') {
+            gwAudioCtx.resume().catch(function () {});
+          }
+
+          if (!gwMusicGain) {
+            gwMusicGain = gwAudioCtx.createGain();
+            gwMusicGain.gain.setValueAtTime(0.0001, gwAudioCtx.currentTime);
+            gwMusicGain.connect(gwAudioCtx.destination);
+          }
+
+          if (gwMusicChordTimer) {
+            clearInterval(gwMusicChordTimer);
+            gwMusicChordTimer = null;
+          }
+
+          // Uplifting Cinematic Progression: Cmaj9 -> Am9 -> Fmaj7 -> G6
+          const progression = [
+            { pad: [130.81, 196.00, 246.94, 293.66], arp: [523.25, 659.25, 783.99, 987.77] },
+            { pad: [110.00, 164.81, 246.94, 261.63], arp: [440.00, 523.25, 659.25, 783.99] },
+            { pad: [174.61, 220.00, 261.63, 329.63], arp: [523.25, 659.25, 698.46, 880.00] },
+            { pad: [196.00, 246.94, 293.66, 329.63], arp: [587.33, 659.25, 783.99, 987.77] }
+          ];
+          let barIdx = 0;
+
+          const playBar = function () {
+            if (!gwMusicEnabled || !gwAudioCtx || !gwMusicGain) return;
+            const now = gwAudioCtx.currentTime;
+            const chord = progression[barIdx % progression.length];
+            barIdx += 1;
+
+            // Warm lowpass strings pad
+            const lpf = gwAudioCtx.createBiquadFilter();
+            lpf.type = 'lowpass';
+            lpf.frequency.setValueAtTime(920, now);
+            lpf.connect(gwMusicGain);
+
+            chord.pad.forEach(function (freq, idx) {
+              const osc = gwAudioCtx.createOscillator();
+              const g = gwAudioCtx.createGain();
+              osc.type = idx === 0 ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              osc.detune.setValueAtTime((idx - 1.5) * 4, now);
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(idx === 0 ? 0.19 : 0.11, now + 0.95);
+              g.gain.linearRampToValueAtTime(0.0001, now + 4.35);
+              osc.connect(g);
+              g.connect(lpf);
+              osc.start(now);
+              osc.stop(now + 4.45);
+              gwMusicNodes.push(osc);
+            });
+
+            // Soft crystalline piano arpeggio accents
+            chord.arp.forEach(function (freq, step) {
+              const t0 = now + 0.35 + step * 0.85;
+              const osc = gwAudioCtx.createOscillator();
+              const g = gwAudioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, t0);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(0.065, t0 + 0.04);
+              g.gain.exponentialRampToValueAtTime(0.0008, t0 + 1.45);
+              osc.connect(g);
+              g.connect(gwMusicGain);
+              osc.start(t0);
+              osc.stop(t0 + 1.5);
+              gwMusicNodes.push(osc);
+            });
+
+            if (gwMusicNodes.length > 48) {
+              gwMusicNodes = gwMusicNodes.slice(-24);
+            }
+          };
+
+          duckGwMusic(gwVoicePlaying);
+          playBar();
+          gwMusicChordTimer = setInterval(playBar, 3900);
+          updateBetaAudioUi();
+        } catch (_) {}
+      }
+
+      function duckGwMusic(isDucked) {
+        if (!gwAudioCtx || !gwMusicGain) return;
+        try {
+          const now = gwAudioCtx.currentTime;
+          const target = !gwMusicEnabled ? 0.0001 : (isDucked ? 0.042 : 0.135);
+          gwMusicGain.gain.cancelScheduledValues(now);
+          gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
+          gwMusicGain.gain.linearRampToValueAtTime(target, now + 0.65);
+        } catch (_) {}
+      }
+
+      function stopGwMusic() {
+        gwMusicEnabled = false;
+        if (gwMusicChordTimer) {
+          clearInterval(gwMusicChordTimer);
+          gwMusicChordTimer = null;
+        }
+        try {
+          if (gwAudioCtx && gwMusicGain) {
+            const now = gwAudioCtx.currentTime;
+            gwMusicGain.gain.cancelScheduledValues(now);
+            gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
+            gwMusicGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+          }
+        } catch (_) {}
+        gwMusicNodes.forEach(function (n) {
+          try { n.stop(); } catch (_) {}
+        });
+        gwMusicNodes = [];
+        updateBetaAudioUi();
+      }
+
+      function highlightCaptionSegment(activeIdx) {
+        if (!aiCaptionBox) return;
+        const paras = aiCaptionBox.querySelectorAll('[data-seg-idx]');
+        paras.forEach(function (p) {
+          const idx = Number(p.getAttribute('data-seg-idx'));
+          if (activeIdx < 0) {
+            p.classList.remove('opacity-50');
+            p.classList.add('opacity-100');
+          } else if (idx === activeIdx) {
+            p.classList.remove('opacity-50');
+            p.classList.add('opacity-100');
+          } else {
+            p.classList.remove('opacity-100');
+            p.classList.add('opacity-50');
+          }
+        });
+      }
+
+      function updateBetaAudioUi(customStatus, customStep) {
+        if (aiWaveBars) {
+          aiWaveBars.classList.toggle('is-live', gwVoicePlaying && !gwVoiceLoading);
+        }
+        if (aiVoiceStatusTag && customStatus) {
+          aiVoiceStatusTag.textContent = customStatus;
+        }
+        if (aiStepProgressText && customStep) {
+          aiStepProgressText.textContent = customStep;
+        }
+        if (toggleBetaVoiceBtn) {
+          toggleBetaVoiceBtn.textContent = gwVoicePlaying ? '❚❚ หยุดเสียง AI' : '▶ เล่นเสียง AI ใหม่';
+        }
+        if (toggleBetaMusicBtn) {
+          toggleBetaMusicBtn.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
+        }
+      }
+
+      async function fetchGwVoiceBlob(idx) {
+        const seg = BETA_WELCOME_SEGMENTS[idx];
+        if (!seg) return null;
+        if (gwPrefetchCache[idx] instanceof Blob && gwPrefetchCache[idx].size > 44) {
+          return gwPrefetchCache[idx];
+        }
+        const cacheKey = 'coerj_gw_v1_' + seg.id + '_' + seg.voiceName;
+        const hit = await getGwCachedBlob(cacheKey);
+        if (hit instanceof Blob && hit.size > 44) {
+          gwPrefetchCache[idx] = hit;
+          return hit;
+        }
+        if (!navigator.onLine) return null;
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const ctrl = new AbortController();
+          const tm = setTimeout(function () { ctrl.abort(); }, 35000);
+          try {
+            const res = await fetch(GAS_TTS_ENDPOINT, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'callGeminiTTS',
+                text: seg.text,
+                voiceName: seg.voiceName,
+                languageCode: 'th-TH',
+                style: seg.style
+              }),
+              signal: ctrl.signal
+            });
+            clearTimeout(tm);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const rawText = await res.text();
+            const data = JSON.parse(rawText || '{}');
+            const b64 =
+              (data.inlineData && data.inlineData.data) ||
+              data.audioBase64 ||
+              data.audio ||
+              data.audioContent ||
+              data.pcmBase64 ||
+              data.wavBase64 ||
+              (data.data && (data.data.audioBase64 || data.data.audio));
+            if (b64) {
+              const mimeStr = String((data.inlineData && data.inlineData.mimeType) || data.mimeType || '');
+              const rateMatch = mimeStr.match(/rate=(\d+)/i);
+              const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              const blob = gwBase64ToWavBlob(b64, rate || 24000);
+              if (blob && blob.size > 44) {
+                gwPrefetchCache[idx] = blob;
+                setGwCachedBlob(cacheKey, blob).catch(function () {});
+                return blob;
+              }
+            }
+          } catch (_) {
+            clearTimeout(tm);
+          }
+          if (attempt === 0) {
+            await new Promise(function (r) { setTimeout(r, 750); });
+          }
+        }
+        return null;
+      }
+
+      async function playGwWavBlob(blob, sid) {
+        if (gwAudioCtx && gwVoiceGain && typeof blob.arrayBuffer === 'function') {
+          try {
+            if (gwAudioCtx.state === 'suspended') await gwAudioCtx.resume();
+            const arrBuf = await blob.arrayBuffer();
+            if (gwVoiceSessionId !== sid) return false;
+            const decoded = await gwAudioCtx.decodeAudioData(arrBuf.slice(0));
+            if (gwVoiceSessionId !== sid) return false;
+            return await new Promise(function (resolve) {
+              const src = gwAudioCtx.createBufferSource();
+              src.buffer = decoded;
+              src.connect(gwVoiceGain);
+              gwActiveVoiceSource = src;
+              src.onended = function () {
+                if (gwActiveVoiceSource === src) gwActiveVoiceSource = null;
+                resolve(true);
+              };
+              src.start(0);
+            });
+          } catch (_) {}
+        }
+
+        if (!gwAudioEl) {
+          gwAudioEl = new Audio();
+          gwAudioEl.playsInline = true;
+          gwAudioEl.setAttribute('playsinline', '');
+        }
+        if (gwBlobUrl) {
+          try { URL.revokeObjectURL(gwBlobUrl); } catch (_) {}
+        }
+        gwBlobUrl = URL.createObjectURL(blob);
+        return await new Promise(function (resolve) {
+          gwAudioEl.muted = false;
+          gwAudioEl.src = gwBlobUrl;
+          gwAudioEl.onended = function () { resolve(true); };
+          gwAudioEl.onerror = function () { resolve(false); };
+          try { gwAudioEl.load(); } catch (_) {}
+          const p = gwAudioEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () { resolve(false); });
+          }
+        });
+      }
+
+      function stopGwVoice() {
+        gwVoiceSessionId += 1;
+        gwVoicePlaying = false;
+        gwVoiceLoading = false;
+        clearTimeout(gwAutoNavTimer);
+        if (gwActiveVoiceSource) {
+          try {
+            gwActiveVoiceSource.onended = null;
+            gwActiveVoiceSource.stop();
+            gwActiveVoiceSource.disconnect();
+          } catch (_) {}
+          gwActiveVoiceSource = null;
+        }
+        if (gwAudioEl) {
+          try {
+            gwAudioEl.onended = null;
+            gwAudioEl.onerror = null;
+            gwAudioEl.pause();
+          } catch (_) {}
+        }
+        if (gwBlobUrl) {
+          try { URL.revokeObjectURL(gwBlobUrl); } catch (_) {}
+          gwBlobUrl = null;
+        }
+        duckGwMusic(false);
+        updateBetaAudioUi();
+      }
+
+      async function startBetaAiNarration() {
+        unlockGwAudioGesture();
+        stopGwVoice();
+        const sid = ++gwVoiceSessionId;
+        gwVoicePlaying = true;
+        gwVoiceLoading = true;
+        highlightCaptionSegment(0);
+        updateBetaAudioUi('⏳ กำลังเตรียมเสียง AI สตูดิโอ 24kHz (1/3)...', 'ช่วงที่ 1 / 3 • Studio 24kHz AI Voice');
+
+        let nextBlobPromise = fetchGwVoiceBlob(0);
+        let anyPlayed = false;
+
+        for (let i = 0; i < BETA_WELCOME_SEGMENTS.length; i++) {
+          if (gwVoiceSessionId !== sid) return;
+          const stepNum = i + 1;
+          gwVoiceLoading = true;
+          highlightCaptionSegment(i);
+          updateBetaAudioUi('⏳ กำลังเตรียมเสียง AI (' + stepNum + '/3)...', 'ช่วงที่ ' + stepNum + ' / 3 • Studio 24kHz AI Voice');
+
+          const blob = await nextBlobPromise;
+          if (gwVoiceSessionId !== sid) return;
+
+          if (i + 1 < BETA_WELCOME_SEGMENTS.length) {
+            nextBlobPromise = fetchGwVoiceBlob(i + 1);
+          } else {
+            nextBlobPromise = null;
+          }
+
+          if (!blob || blob.size <= 44) continue;
+
+          gwVoiceLoading = false;
+          duckGwMusic(true);
+          updateBetaAudioUi('🔊 พิธีกร AI กำลังกล่าวต้อนรับ (' + stepNum + '/3)', 'กำลังบรรยายช่วงที่ ' + stepNum + ' / 3 • Auto-Ducking Active');
+
+          const ok = await playGwWavBlob(blob, sid);
+          if (ok) anyPlayed = true;
+          if (gwVoiceSessionId !== sid) return;
+          if (i + 1 < BETA_WELCOME_SEGMENTS.length) {
+            await new Promise(function (r) { setTimeout(r, 220); });
+          }
+        }
+
+        if (gwVoiceSessionId === sid) {
+          gwVoicePlaying = false;
+          gwVoiceLoading = false;
+          highlightCaptionSegment(-1);
+          duckGwMusic(false);
+          if (anyPlayed) {
+            updateBetaAudioUi('✓ กล่าวต้อนรับเสร็จสมบูรณ์ — กำลังพาเข้าสู่ BETA organ cloud 2.0...', 'ยินดีต้อนรับสู่เว็บไซต์ organ cloud 2.0 โรงพยาบาลราชวิถีค่ะ');
+            gwAutoNavTimer = setTimeout(function () {
+              window.location.href = BETA_INFO_PORTAL_URL;
+            }, 1400);
+          } else {
+            updateBetaAudioUi('♪ พร้อมเข้าสู่ BETA website organ cloud 2.0', 'แตะปุ่มด้านล่างเพื่อเข้าชมเว็บไซต์ใหม่ได้ทันทีค่ะ');
+          }
+        }
+      }
+
+      function resetGatewayChoiceStage() {
+        clearTimeout(gwChoiceTimer);
+        clearTimeout(gwAutoNavTimer);
+        if (gatewayChoiceStage) {
+          gatewayChoiceStage.classList.remove('hidden', 'is-choosing');
+        }
+        if (choiceBetaBtn) {
+          choiceBetaBtn.classList.remove('choice-spotlight-beta', 'choice-recede');
+        }
+        if (choiceLegacyBtn) {
+          choiceLegacyBtn.classList.remove('choice-spotlight-legacy', 'choice-recede');
+        }
+        if (betaAudioStage) {
+          betaAudioStage.classList.add('hidden');
+        }
+      }
+
+      function openWebsiteGateway() {
+        if (!websiteGatewayOverlay) {
+          window.location.href = BETA_INFO_PORTAL_URL;
+          return;
+        }
+        resetGatewayChoiceStage();
+        if (bentoGrid && videoPortalCardEl) {
+          bentoGrid.classList.add('is-focusing');
+          allBentoTiles.forEach(function (tile) {
+            if (tile === videoPortalCardEl) {
+              tile.classList.add('card-spotlight', 'card-spotlight-video');
+              tile.classList.remove('card-recede');
+            } else {
+              tile.classList.add('card-recede');
+              tile.classList.remove('card-spotlight', 'card-spotlight-video', 'card-spotlight-peach');
+            }
+          });
+        }
+        websiteGatewayOverlay.classList.add('is-open');
+      }
+
+      function closeWebsiteGateway() {
+        stopGwVoice();
+        stopGwMusic();
+        resetGatewayChoiceStage();
+        if (websiteGatewayOverlay) {
+          websiteGatewayOverlay.classList.remove('is-open');
+        }
+        resetSpatialFocus();
+      }
+
+      if (closeGatewayBtn) {
+        closeGatewayBtn.addEventListener('click', closeWebsiteGateway);
+      }
+
+      if (websiteGatewayOverlay) {
+        websiteGatewayOverlay.addEventListener('click', function (e) {
+          if (e.target === websiteGatewayOverlay) closeWebsiteGateway();
+        });
+      }
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && websiteGatewayOverlay && websiteGatewayOverlay.classList.contains('is-open')) {
+          closeWebsiteGateway();
+        }
+      });
+
+      if (choiceBetaBtn) {
+        choiceBetaBtn.addEventListener('click', function () {
+          unlockGwAudioGesture();
+          if (gatewayChoiceStage) gatewayChoiceStage.classList.add('is-choosing');
+          choiceBetaBtn.classList.add('choice-spotlight-beta');
+          choiceBetaBtn.classList.remove('choice-recede');
+          if (choiceLegacyBtn) {
+            choiceLegacyBtn.classList.add('choice-recede');
+            choiceLegacyBtn.classList.remove('choice-spotlight-legacy');
+          }
+
+          clearTimeout(gwChoiceTimer);
+          const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          gwChoiceTimer = setTimeout(function () {
+            if (gatewayChoiceStage) gatewayChoiceStage.classList.add('hidden');
+            if (betaAudioStage) betaAudioStage.classList.remove('hidden');
+            startGwMusic();
+            startBetaAiNarration();
+          }, reducedMotion ? 160 : 720);
+        });
+      }
+
+      if (choiceLegacyBtn) {
+        choiceLegacyBtn.addEventListener('click', function () {
+          if (gatewayChoiceStage) gatewayChoiceStage.classList.add('is-choosing');
+          choiceLegacyBtn.classList.add('choice-spotlight-legacy');
+          choiceLegacyBtn.classList.remove('choice-recede');
+          if (choiceBetaBtn) {
+            choiceBetaBtn.classList.add('choice-recede');
+            choiceBetaBtn.classList.remove('choice-spotlight-beta');
+          }
+
+          clearTimeout(gwChoiceTimer);
+          const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          gwChoiceTimer = setTimeout(function () {
+            window.location.href = LEGACY_INFO_PORTAL_URL;
+          }, reducedMotion ? 160 : 840);
+        });
+      }
+
+      if (backToChoicesBtn) {
+        backToChoicesBtn.addEventListener('click', function () {
+          stopGwVoice();
+          stopGwMusic();
+          resetGatewayChoiceStage();
+        });
+      }
+
+      if (toggleBetaVoiceBtn) {
+        toggleBetaVoiceBtn.addEventListener('click', function () {
+          if (gwVoicePlaying) {
+            stopGwVoice();
+            updateBetaAudioUi('❚❚ หยุดเสียง AI ชั่วคราว', 'กดปุ่มเพื่อฟังเสียงต้อนรับอีกครั้ง หรือเข้าสู่เว็บไซต์ได้เลยค่ะ');
+          } else {
+            startBetaAiNarration();
+          }
+        });
+      }
+
+      if (toggleBetaMusicBtn) {
+        toggleBetaMusicBtn.addEventListener('click', function () {
+          if (gwMusicEnabled) stopGwMusic();
+          else startGwMusic();
+        });
+      }
+
+      if (enterBetaPortalNowBtn) {
+        enterBetaPortalNowBtn.addEventListener('click', function () {
+          clearTimeout(gwAutoNavTimer);
+          stopGwVoice();
+          stopGwMusic();
         });
       }
 
