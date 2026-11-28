@@ -619,37 +619,278 @@
       0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
+
+    /* ========================================================================
+     * 7. INITIAL WELCOME INTRO CARD & 3D RECEDING FLIP GLIDE TO BENTO SLOT
+     * ======================================================================== */
+    .portal-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(ellipse 80% 70% at 50% 44%, rgba(12, 22, 42, 0.72) 0%, rgba(8, 12, 20, 0.90) 100%);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      perspective: 1600px;
+      transform-style: preserve-3d;
+      transition:
+        background 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+        backdrop-filter 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+        -webkit-backdrop-filter 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.55s ease;
+    }
+    html[data-theme="light"] .portal-intro-overlay {
+      background: radial-gradient(ellipse 80% 70% at 50% 44%, rgba(230, 235, 240, 0.78) 0%, rgba(197, 206, 217, 0.90) 100%);
+    }
+    .portal-intro-overlay.is-docking {
+      background: rgba(8, 12, 20, 0);
+      backdrop-filter: blur(0px) saturate(100%);
+      -webkit-backdrop-filter: blur(0px) saturate(100%);
+      pointer-events: none;
+    }
+    .portal-intro-overlay.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .portal-intro-card {
+      position: relative;
+      width: min(92vw, 520px);
+      aspect-ratio: 1 / 1.04;
+      max-height: 82svh;
+      border-radius: 34px;
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      box-shadow:
+        0 38px 90px -22px rgba(0, 6, 24, 0.92),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+      transform-origin: center center;
+      backface-visibility: hidden;
+      will-change: transform, border-radius, box-shadow, opacity;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.42s ease,
+        border-color 0.32s ease;
+    }
+    .portal-intro-card:hover:not(.is-gliding) {
+      transform: translate3d(0, -4px, 24px) scale(1.015);
+      border-color: rgba(186, 230, 253, 0.56);
+      box-shadow:
+        0 46px 105px -20px rgba(14, 165, 233, 0.45),
+        0 0 0 1.5px rgba(224, 242, 254, 0.36) inset;
+    }
+    .portal-intro-card:active:not(.is-gliding) {
+      transform: translate3d(0, 2px, -24px) scale(0.98);
+    }
+    .portal-intro-card.is-gliding {
+      pointer-events: none;
+      transition:
+        transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.28s ease;
+    }
+
+    .intro-tap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      background: rgba(2, 10, 28, 0.42);
+      border: 1px solid rgba(224, 242, 254, 0.38);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f0f9ff;
+      font-family: 'Prompt', 'Anuphan', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 26px -8px rgba(0, 8, 28, 0.65);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      animation: introHintPulse 2.6s ease-in-out infinite;
+    }
+    .portal-intro-card.is-gliding .intro-tap-pill {
+      opacity: 0;
+      transform: translateY(8px) scale(0.92);
+    }
+    @keyframes introHintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(186, 230, 253, 0.36), 0 10px 24px -8px rgba(0, 8, 28, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(186, 230, 253, 0), 0 12px 28px -6px rgba(14, 165, 233, 0.55); }
+    }
+
+    /* Background Bento Grid gently recedes while Intro Welcome Card is upfront */
+    .bento-stage-grid.is-intro-waiting .bento-tile {
+      transform: translate3d(0, 14px, -140px) scale(0.91);
+      opacity: 0.34;
+      filter: blur(4px) saturate(0.75);
+      transition:
+        transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 1.0s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 1.0s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bento-stage-grid.is-intro-waiting #welcomeCard {
+      opacity: 0 !important;
+    }
+    .bento-stage-grid.is-intro-revealing .bento-tile {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      filter: blur(0px) saturate(1);
+      transition:
+        transform 1.12s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.96s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.96s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bento-stage-grid.is-intro-revealing #welcomeCard.is-awaiting-dock {
+      opacity: 0 !important;
+      transition: none !important;
+    }
+
+    /* Compact Live AI Equalizer Pill inside the docked Welcome Card & Header */
+    .portal-audio-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .portal-audio-bar.is-visible {
+      display: inline-flex;
+    }
+    .welcome-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(2, 10, 28, 0.44);
+      border: 1px solid rgba(186, 230, 253, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #e0f2fe;
+      font-family: 'Anuphan', 'Prompt', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .welcome-live-pill.is-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .mini-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+    .mini-eq span {
+      width: 2.2px;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde68a, #5eead4, #fda4af);
+      animation: miniEqBounce 0.72s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+    .mini-eq span:nth-child(2) { animation-delay: 0.16s; }
+    .mini-eq span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes miniEqBounce {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
   </style>
 </head>
 <body>
   <div class="shell-bg-grid" aria-hidden="true"></div>
 
+  <!-- ========================================================================
+       INITIAL WELCOME INTRO OVERLAY (IMAGE 1 -> RECEDES & GLIDES INTO IMAGE 2)
+       ======================================================================== -->
+  <div id="portalIntroOverlay" class="portal-intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome Center of Excellence in Organ Transplantation">
+    <div
+      id="portalIntroCard"
+      role="button"
+      tabindex="0"
+      aria-label="แตะเพื่อเปิดพอร์ทัลพร้อมเสียง AI ต้อนรับ"
+      class="portal-intro-card welcome-sky-card p-7 sm:p-10 flex flex-col justify-between text-white"
+    >
+      <div class="welcome-glow-orb" aria-hidden="true"></div>
+
+      <div class="relative z-10 flex items-center justify-end">
+        <span id="introLiveClock" class="font-mono text-xs sm:text-[13px] text-sky-100/85"></span>
+      </div>
+
+      <div class="relative z-10 my-auto py-8 text-center">
+        <div class="welcome-word font-display text-6xl sm:text-[72px] leading-none text-white m-0">
+          welcome
+        </div>
+        <p class="mt-3.5 font-display font-medium text-xs sm:text-[13.5px] tracking-[0.28em] uppercase text-sky-100/92">
+          ORGAN TRANSPLANTATION
+        </p>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-center pb-1">
+        <span class="intro-tap-pill">
+          <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+          <span>แตะเพื่อเข้าสู่ศูนย์ปลูกถ่ายอวัยวะ • เสียง AI ต้อนรับ</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Adaptive 3-Card Bento Grid Container -->
   <div class="relative z-10 min-h-[100svh] w-full max-w-[1440px] mx-auto p-3.5 sm:p-5 lg:p-6 flex flex-col justify-between gap-4">
 
-    <!-- Subtle Top Bar: Hospital Identity & Theme Switcher -->
-    <header class="flex items-center justify-between gap-3 px-1">
+    <!-- Subtle Top Bar: Hospital Identity, Portal AI Audio Controls & Theme Switcher -->
+    <header class="flex items-center justify-between gap-2 sm:gap-3 px-1">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] shrink-0"></span>
         <span class="font-display font-semibold text-xs sm:text-sm tracking-wide truncate opacity-90">
           Center of Excellence in Organ Transplantation • Rajavithi Hospital
         </span>
       </div>
-      <button
-        id="themeToggleBtn"
-        type="button"
-        aria-label="สลับโหมดมืดหรือสว่าง"
-        class="neu-theme-btn px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 shrink-0"
-      >
-        <span id="themeIcon" aria-hidden="true">☀️</span>
-        <span id="themeLabel" class="hidden sm:inline">โหมดสว่าง</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="portalAudioBar" class="portal-audio-bar">
+          <button
+            id="portalVoiceBtn"
+            type="button"
+            class="neu-theme-btn px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-display font-semibold inline-flex items-center gap-1.5"
+            title="เล่น/หยุดเสียง AI แนะนำพอร์ทัล"
+          >
+            <span id="portalVoiceLabel">▶ เสียง AI</span>
+          </button>
+          <button
+            id="portalMusicBtn"
+            type="button"
+            class="neu-theme-btn px-3 py-2 rounded-full text-[11px] sm:text-xs font-display font-semibold inline-flex items-center gap-1"
+            title="เปิด/ปิดเพลงประกอบไม่มีลิขสิทธิ์"
+          >
+            <span id="portalMusicLabel">♪ เพลง</span>
+          </button>
+        </div>
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="สลับโหมดมืดหรือสว่าง"
+          class="neu-theme-btn px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 shrink-0"
+        >
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+          <span id="themeLabel" class="hidden sm:inline">โหมดสว่าง</span>
+        </button>
+      </div>
     </header>
 
     <!-- ======================================================================
          3-CARD BENTO GRID: LEFT (WELCOME + VIMEO VIDEO) | RIGHT (MOONLIT CLIFF)
          ====================================================================== -->
-    <main id="bentoGrid" class="bento-stage-grid flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+    <main id="bentoGrid" class="bento-stage-grid is-intro-waiting flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
 
       <!-- LEFT COLUMN: 2 STACKED BENTO CARDS (Col 5 on Desktop) -->
       <div class="bento-left-col lg:col-span-5 flex flex-col gap-4 lg:gap-5">
@@ -657,7 +898,8 @@
         <!-- CARD 1 (TOP-LEFT): WELCOME -->
         <section
           id="welcomeCard"
-          class="bento-tile welcome-sky-card bento-enter flex-1 min-h-[250px] sm:min-h-[285px] p-7 sm:p-9 flex flex-col justify-between text-white select-none"
+          class="bento-tile welcome-sky-card flex-1 min-h-[250px] sm:min-h-[285px] p-7 sm:p-9 flex flex-col justify-between text-white select-none cursor-pointer"
+          title="แตะเพื่อฟังเสียง AI แนะนำพอร์ทัลอีกครั้ง"
         >
           <div class="welcome-glow-orb" aria-hidden="true"></div>
 
@@ -674,7 +916,12 @@
             </p>
           </div>
 
-          <div class="relative z-10 h-4" aria-hidden="true"></div>
+          <div class="relative z-10 flex items-center justify-center min-h-[26px]">
+            <span id="welcomeLivePill" class="welcome-live-pill">
+              <span class="mini-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span id="welcomeLiveText">AI กำลังแนะนำพอร์ทัล...</span>
+            </span>
+          </div>
         </section>
 
         <!-- CARD 2 (BOTTOM-LEFT): AUTOPLAY LOOPING VIMEO VIDEO -> WEBSITE GATEWAY -->
@@ -972,73 +1219,39 @@
        ======================================================================== -->
   <script>
     (function () {
-      'use strict';
-
-      // ======================================================================
-      // 1. THEME TOGGLE, LIVE THAILAND CLOCK & WELCOME CARD GLOW
-      // ======================================================================
-      const THEME_KEY = 'coerj_portal_theme';
-      const themeBtn = document.getElementById('themeToggleBtn');
-      const themeIcon = document.getElementById('themeIcon');
-      const themeLabel = document.getElementById('themeLabel');
-
-      function applyTheme(mode) {
-        const m = mode === 'light' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', m);
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', m === 'dark' ? '#1c222b' : '#e6ebf0');
-        try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
-        if (themeIcon) themeIcon.textContent = m === 'dark' ? '☀️' : '🌙';
-        if (themeLabel) themeLabel.textContent = m === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
-      }
-
-      try {
-        const saved = localStorage.getItem(THEME_KEY);
-        if (saved === 'light' || saved === 'dark') applyTheme(saved);
-      } catch (_) {}
-
-      if (themeBtn) {
-        themeBtn.addEventListener('pointerdown', function () {
-          themeBtn.classList.add('is-tapping');
-          const release = function () {
-            setTimeout(function () { themeBtn.classList.remove('is-tapping'); }, 110);
-          };
-          window.addEventListener('pointerup', release, { once: true });
-          window.addEventListener('pointercancel', release, { once: true });
-        });
-        themeBtn.addEventListener('click', function () {
-          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-          applyTheme(cur === 'dark' ? 'light' : 'dark');
-        });
-      }
-
-      // Live Bangkok Clock
+      // Live Bangkok Clock (Synced on both Intro Card & Docked Bento Welcome Card)
       const clockEl = document.getElementById('liveClock');
+      const introClockEl = document.getElementById('introLiveClock');
       function updateClock() {
-        if (!clockEl) return;
         try {
           const now = new Date();
-          clockEl.textContent = now.toLocaleTimeString('th-TH', {
+          const formatted = now.toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
             hour12: false
           }) + ' TH';
+          if (clockEl) clockEl.textContent = formatted;
+          if (introClockEl) introClockEl.textContent = formatted;
         } catch (_) {}
       }
       updateClock();
       setInterval(updateClock, 15000);
 
-      // Welcome Card Interactive Cursor Glow
+      // Welcome Card Interactive Cursor Glow (on both Intro & Docked Welcome Cards)
       const welcomeCard = document.getElementById('welcomeCard');
-      if (welcomeCard) {
-        welcomeCard.addEventListener('mousemove', function (e) {
-          const rect = welcomeCard.getBoundingClientRect();
+      const portalIntroOverlay = document.getElementById('portalIntroOverlay');
+      const portalIntroCard = document.getElementById('portalIntroCard');
+      [welcomeCard, portalIntroCard].forEach(function (cardTarget) {
+        if (!cardTarget) return;
+        cardTarget.addEventListener('mousemove', function (e) {
+          const rect = cardTarget.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
           const x = ((e.clientX - rect.left) / rect.width) * 100;
           const y = ((e.clientY - rect.top) / rect.height) * 100;
-          welcomeCard.style.setProperty('--mx', x.toFixed(1) + '%');
-          welcomeCard.style.setProperty('--my', y.toFixed(1) + '%');
+          cardTarget.style.setProperty('--mx', x.toFixed(1) + '%');
+          cardTarget.style.setProperty('--my', y.toFixed(1) + '%');
         });
-      }
+      });
 
       // ======================================================================
       // 1.5 ULTRA-SMOOTH SLOW 3D SPATIAL DEPTH FOCUS TRANSITION BEFORE NAVIGATE
@@ -1078,6 +1291,10 @@
         event.preventDefault();
         if (isFocusing || !bentoGrid || !spotlightCard) return;
         isFocusing = true;
+
+        // Silence Portal Intro AI Audio before navigating to destination
+        stopGwVoice();
+        stopGwMusic();
 
         // Apply 3D depth classes on next frame for guaranteed butter-smooth 60/120fps start
         requestAnimationFrame(function () {
@@ -1126,17 +1343,35 @@
       }
 
       // ======================================================================
-      // 1.6 WEBSITE WELCOME GATEWAY + 3D CHOICE ANIMATION + 24kHz AI VOICE & MUSIC
+      // 1.6 SHARED 24kHz AI STUDIO VOICE + ROYALTY-FREE CINEMATIC MUSIC ENGINE
+      //     (Powers both Portal Welcome Intro & BETA Website Gateway cleanly)
       // ======================================================================
       const BETA_INFO_PORTAL_URL = './website.html';
       const LEGACY_INFO_PORTAL_URL = 'https://info.coerj.com/transplantation';
       const GAS_TTS_ENDPOINT =
         'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
-      const GW_AUDIO_DB_NAME = 'coerj_gw_welcome_voice_v1';
+      const GW_AUDIO_DB_NAME = 'coerj_gw_welcome_voice_v2';
       const GW_AUDIO_STORE = 'clips';
       const SILENT_UNLOCK_WAV =
         'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+      // Script A: Portal Welcome Card (Center of Excellence -> Website & e-Learning organ cloud 2.0)
+      const PORTAL_INTRO_SEGMENTS = [
+        {
+          id: 'pi1',
+          voiceName: 'Sulafat',
+          style: 'พูดภาษาไทยสลับอังกฤษด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม ต้อนรับอย่างเป็นทางการ คมชัดระดับสตูดิโอ และทันสมัยแบบงานเปิดตัวเทคโนโลยีทางการแพทย์ระดับสากล',
+          text: 'เวลคัม ทู เซ็นเตอร์ ออฟ เอ็กซ์เซลเลนซ์ อิน ออร์แกน ทรานส์แพลนเทชัน ราชวิถี ฮอสปิทอล ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ โรงพยาบาลราชวิถี ค่ะ'
+        },
+        {
+          id: 'pi2',
+          voiceName: 'Sulafat',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงนุ่มนวล ชัดถ้อยชัดคำ อบอุ่น คมชัดระดับสตูดิโอ เชิญชวนและสร้างแรงบันดาลใจ',
+          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข้อมูล ข่าวสาร และการประชาสัมพันธ์ และการเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ด ได้เลยค่ะ'
+        }
+      ];
+
+      // Script B: BETA Website organ cloud 2.0 Historical Welcome (พ.ศ. 2532)
       const BETA_WELCOME_SEGMENTS = [
         {
           id: 'gw1',
@@ -1173,11 +1408,21 @@
       const enterBetaPortalNowBtn = document.getElementById('enterBetaPortalNowBtn');
       const aiCaptionBox = document.getElementById('aiCaptionBox');
 
+      // Portal Intro Audio Controls
+      const portalAudioBar = document.getElementById('portalAudioBar');
+      const portalVoiceBtn = document.getElementById('portalVoiceBtn');
+      const portalVoiceLabel = document.getElementById('portalVoiceLabel');
+      const portalMusicBtn = document.getElementById('portalMusicBtn');
+      const portalMusicLabel = document.getElementById('portalMusicLabel');
+      const welcomeLivePill = document.getElementById('welcomeLivePill');
+      const welcomeLiveText = document.getElementById('welcomeLiveText');
+
       let gwChoiceTimer = null;
       let gwAutoNavTimer = null;
       let gwVoiceSessionId = 0;
       let gwVoicePlaying = false;
       let gwVoiceLoading = false;
+      let gwActiveTrack = ''; // 'portal' | 'beta' | ''
       let gwMusicEnabled = false;
       let gwAudioCtx = null;
       let gwMusicGain = null;
@@ -1188,6 +1433,8 @@
       let gwAudioEl = null;
       let gwBlobUrl = null;
       let gwIdbPromise = null;
+      let introDismissed = false;
+      let introDocking = false;
       const gwPrefetchCache = {};
 
       function openGwVoiceDb() {
@@ -1449,7 +1696,7 @@
 
       function updateBetaAudioUi(customStatus, customStep) {
         if (aiWaveBars) {
-          aiWaveBars.classList.toggle('is-live', gwVoicePlaying && !gwVoiceLoading);
+          aiWaveBars.classList.toggle('is-live', gwVoicePlaying && !gwVoiceLoading && gwActiveTrack === 'beta');
         }
         if (aiVoiceStatusTag && customStatus) {
           aiVoiceStatusTag.textContent = customStatus;
@@ -1458,23 +1705,41 @@
           aiStepProgressText.textContent = customStep;
         }
         if (toggleBetaVoiceBtn) {
-          toggleBetaVoiceBtn.textContent = gwVoicePlaying ? '❚❚ หยุดเสียง AI' : '▶ เล่นเสียง AI ใหม่';
+          toggleBetaVoiceBtn.textContent = (gwVoicePlaying && gwActiveTrack === 'beta') ? '❚❚ หยุดเสียง AI' : '▶ เล่นเสียง AI ใหม่';
         }
         if (toggleBetaMusicBtn) {
           toggleBetaMusicBtn.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
         }
+        updatePortalAudioUi();
       }
 
-      async function fetchGwVoiceBlob(idx) {
-        const seg = BETA_WELCOME_SEGMENTS[idx];
-        if (!seg) return null;
-        if (gwPrefetchCache[idx] instanceof Blob && gwPrefetchCache[idx].size > 44) {
-          return gwPrefetchCache[idx];
+      function updatePortalAudioUi(customLabel) {
+        const isPortalActive = gwVoicePlaying && gwActiveTrack === 'portal';
+        if (portalVoiceLabel) {
+          if (isPortalActive && gwVoiceLoading) portalVoiceLabel.textContent = '⏳ เตรียมเสียง AI...';
+          else if (isPortalActive) portalVoiceLabel.textContent = '❚❚ หยุดเสียง AI';
+          else portalVoiceLabel.textContent = '▶ เสียง AI ต้อนรับ';
         }
-        const cacheKey = 'coerj_gw_v1_' + seg.id + '_' + seg.voiceName;
+        if (portalMusicLabel) {
+          portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
+        }
+        if (welcomeLivePill) {
+          welcomeLivePill.classList.toggle('is-active', isPortalActive);
+        }
+        if (welcomeLiveText && customLabel) {
+          welcomeLiveText.textContent = customLabel;
+        }
+      }
+
+      async function fetchStudioSegmentBlob(seg, cachePrefix) {
+        if (!seg) return null;
+        const cacheKey = cachePrefix + '_' + seg.id + '_' + seg.voiceName;
+        if (gwPrefetchCache[cacheKey] instanceof Blob && gwPrefetchCache[cacheKey].size > 44) {
+          return gwPrefetchCache[cacheKey];
+        }
         const hit = await getGwCachedBlob(cacheKey);
         if (hit instanceof Blob && hit.size > 44) {
-          gwPrefetchCache[idx] = hit;
+          gwPrefetchCache[cacheKey] = hit;
           return hit;
         }
         if (!navigator.onLine) return null;
@@ -1514,7 +1779,7 @@
               const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
               const blob = gwBase64ToWavBlob(b64, rate || 24000);
               if (blob && blob.size > 44) {
-                gwPrefetchCache[idx] = blob;
+                gwPrefetchCache[cacheKey] = blob;
                 setGwCachedBlob(cacheKey, blob).catch(function () {});
                 return blob;
               }
@@ -1577,6 +1842,7 @@
         gwVoiceSessionId += 1;
         gwVoicePlaying = false;
         gwVoiceLoading = false;
+        gwActiveTrack = '';
         clearTimeout(gwAutoNavTimer);
         if (gwActiveVoiceSource) {
           try {
@@ -1601,16 +1867,181 @@
         updateBetaAudioUi();
       }
 
+      // Portal Welcome AI Narration (Triggered automatically when clicking Welcome Card)
+      async function startPortalWelcomeNarration() {
+        unlockGwAudioGesture();
+        stopGwVoice();
+        const sid = ++gwVoiceSessionId;
+        gwActiveTrack = 'portal';
+        gwVoicePlaying = true;
+        gwVoiceLoading = true;
+        updatePortalAudioUi('กำลังเตรียมเสียง AI ต้อนรับ...');
+
+        let nextBlobPromise = fetchStudioSegmentBlob(PORTAL_INTRO_SEGMENTS[0], 'coerj_pi_v1');
+
+        for (let i = 0; i < PORTAL_INTRO_SEGMENTS.length; i++) {
+          if (gwVoiceSessionId !== sid) return;
+          gwVoiceLoading = true;
+          updatePortalAudioUi('กำลังเตรียมเสียง AI (' + (i + 1) + '/' + PORTAL_INTRO_SEGMENTS.length + ')...');
+
+          const blob = await nextBlobPromise;
+          if (gwVoiceSessionId !== sid) return;
+
+          if (i + 1 < PORTAL_INTRO_SEGMENTS.length) {
+            nextBlobPromise = fetchStudioSegmentBlob(PORTAL_INTRO_SEGMENTS[i + 1], 'coerj_pi_v1');
+          } else {
+            nextBlobPromise = null;
+          }
+
+          if (!blob || blob.size <= 44) continue;
+
+          gwVoiceLoading = false;
+          duckGwMusic(true);
+          updatePortalAudioUi(
+            i === 0
+              ? 'AI กำลังกล่าวต้อนรับสู่ศูนย์ปลูกถ่ายฯ รพ.ราชวิถี...'
+              : 'AI กำลังแนะนำเว็บไซต์ & organ cloud 2.0...'
+          );
+
+          await playGwWavBlob(blob, sid);
+          if (gwVoiceSessionId !== sid) return;
+          if (i + 1 < PORTAL_INTRO_SEGMENTS.length) {
+            await new Promise(function (r) { setTimeout(r, 220); });
+          }
+        }
+
+        if (gwVoiceSessionId === sid) {
+          gwVoicePlaying = false;
+          gwVoiceLoading = false;
+          gwActiveTrack = '';
+          duckGwMusic(false);
+          updatePortalAudioUi('พร้อมเข้าสู่เว็บไซต์ หรือ organ cloud 2.0');
+        }
+      }
+
+      // Ultra-Smooth 3D Receding FLIP Glide: Center Welcome Card (Image 1) -> Top-Left Bento Slot (Image 2)
+      function dismissPortalIntroAndSpeak() {
+        if (introDismissed || introDocking) return;
+        introDocking = true;
+
+        // 1. Unlock audio synchronously inside click/tap & launch music + AI voice immediately
+        unlockGwAudioGesture();
+        startGwMusic();
+        startPortalWelcomeNarration();
+
+        if (!portalIntroOverlay || !portalIntroCard || !welcomeCard || !bentoGrid) {
+          introDismissed = true;
+          if (portalAudioBar) portalAudioBar.classList.add('is-visible');
+          return;
+        }
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+          bentoGrid.classList.remove('is-intro-waiting');
+          portalIntroOverlay.classList.add('is-done');
+          introDismissed = true;
+          introDocking = false;
+          if (portalAudioBar) portalAudioBar.classList.add('is-visible');
+          return;
+        }
+
+        // 2. Measure exact start (center splash) and exact final Bento slot (top-left #welcomeCard)
+        const fromRect = portalIntroCard.getBoundingClientRect();
+        welcomeCard.classList.add('is-awaiting-dock');
+        bentoGrid.classList.remove('is-intro-waiting');
+        const toRect = welcomeCard.getBoundingClientRect();
+
+        // Re-apply waiting state briefly, then smoothly reveal the 2 surrounding Bento cards
+        bentoGrid.classList.add('is-intro-waiting');
+        void bentoGrid.offsetWidth; // Force layout sync
+
+        const dx = (toRect.left + toRect.width * 0.5) - (fromRect.left + fromRect.width * 0.5);
+        const dy = (toRect.top + toRect.height * 0.5) - (fromRect.top + fromRect.height * 0.5);
+        const sx = Math.max(0.25, toRect.width / Math.max(1, fromRect.width));
+        const sy = Math.max(0.25, toRect.height / Math.max(1, fromRect.height));
+
+        requestAnimationFrame(function () {
+          portalIntroOverlay.classList.add('is-docking');
+          bentoGrid.classList.remove('is-intro-waiting');
+          bentoGrid.classList.add('is-intro-revealing');
+          portalIntroCard.classList.add('is-gliding');
+
+          // Recede backward in 3D space while gliding cleanly into the exact top-left Bento tile
+          portalIntroCard.style.transform =
+            'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, -110px) scale(' + sx.toFixed(4) + ', ' + sy.toFixed(4) + ')';
+          portalIntroCard.style.borderRadius = '30px';
+          portalIntroCard.style.boxShadow = 'var(--card-shadow)';
+        });
+
+        setTimeout(function () {
+          welcomeCard.classList.remove('is-awaiting-dock');
+          portalIntroCard.style.opacity = '0';
+          setTimeout(function () {
+            portalIntroOverlay.classList.add('is-done');
+            bentoGrid.classList.remove('is-intro-revealing');
+            introDismissed = true;
+            introDocking = false;
+            if (portalAudioBar) portalAudioBar.classList.add('is-visible');
+            updatePortalAudioUi();
+            // Refit video cover & cliff headline cleanly after layout settles
+            sizeVimeoCover();
+            fitCliffTypography();
+          }, 220);
+        }, 1080);
+      }
+
+      if (portalIntroCard) {
+        portalIntroCard.addEventListener('click', dismissPortalIntroAndSpeak);
+        portalIntroCard.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            dismissPortalIntroAndSpeak();
+          }
+        });
+      }
+
+      // Clicking the docked top-left Welcome Card replays or pauses the Portal AI Welcome
+      if (welcomeCard) {
+        welcomeCard.addEventListener('click', function () {
+          if (!introDismissed) return;
+          if (gwVoicePlaying && gwActiveTrack === 'portal') {
+            stopGwVoice();
+          } else {
+            if (!gwMusicEnabled) startGwMusic();
+            startPortalWelcomeNarration();
+          }
+        });
+      }
+
+      if (portalVoiceBtn) {
+        portalVoiceBtn.addEventListener('click', function () {
+          if (gwVoicePlaying && gwActiveTrack === 'portal') {
+            stopGwVoice();
+          } else {
+            if (!gwMusicEnabled) startGwMusic();
+            startPortalWelcomeNarration();
+          }
+        });
+      }
+
+      if (portalMusicBtn) {
+        portalMusicBtn.addEventListener('click', function () {
+          if (gwMusicEnabled) stopGwMusic();
+          else startGwMusic();
+        });
+      }
+
       async function startBetaAiNarration() {
         unlockGwAudioGesture();
         stopGwVoice();
         const sid = ++gwVoiceSessionId;
+        gwActiveTrack = 'beta';
         gwVoicePlaying = true;
         gwVoiceLoading = true;
         highlightCaptionSegment(0);
         updateBetaAudioUi('⏳ กำลังเตรียมเสียง AI สตูดิโอ 24kHz (1/3)...', 'ช่วงที่ 1 / 3 • Studio 24kHz AI Voice');
 
-        let nextBlobPromise = fetchGwVoiceBlob(0);
+        let nextBlobPromise = fetchStudioSegmentBlob(BETA_WELCOME_SEGMENTS[0], 'coerj_gw_v1');
         let anyPlayed = false;
 
         for (let i = 0; i < BETA_WELCOME_SEGMENTS.length; i++) {
@@ -1624,7 +2055,7 @@
           if (gwVoiceSessionId !== sid) return;
 
           if (i + 1 < BETA_WELCOME_SEGMENTS.length) {
-            nextBlobPromise = fetchGwVoiceBlob(i + 1);
+            nextBlobPromise = fetchStudioSegmentBlob(BETA_WELCOME_SEGMENTS[i + 1], 'coerj_gw_v1');
           } else {
             nextBlobPromise = null;
           }
@@ -1646,6 +2077,7 @@
         if (gwVoiceSessionId === sid) {
           gwVoicePlaying = false;
           gwVoiceLoading = false;
+          gwActiveTrack = '';
           highlightCaptionSegment(-1);
           duckGwMusic(false);
           if (anyPlayed) {
@@ -1680,6 +2112,10 @@
         if (!websiteGatewayOverlay) {
           window.location.href = BETA_INFO_PORTAL_URL;
           return;
+        }
+        // Stop Portal Intro AI speech cleanly so it never overlaps Gateway AI speech
+        if (gwActiveTrack === 'portal') {
+          stopGwVoice();
         }
         resetGatewayChoiceStage();
         if (bentoGrid && videoPortalCardEl) {
