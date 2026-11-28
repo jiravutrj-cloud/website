@@ -620,6 +620,27 @@
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
+    /* Compact Heartbeat CTA inside Gateway Modal (Balanced Size, Never Clips Edges) */
+    .btn-beta-compact {
+      min-width: 0;
+      min-height: 40px;
+      padding: 0.48rem 1.35rem;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+    }
+    .btn-beta-compact::before { animation: sonarRingCompact1 2.6s ease-out infinite; }
+    .btn-beta-compact::after  { animation: sonarRingCompact2 2.6s ease-out infinite; }
+    @keyframes sonarRingCompact1 {
+      0%, 10% { transform: scale(1); opacity: 0; }
+      14% { opacity: 0.78; }
+      62%, 100% { transform: scale(1.08, 1.30); opacity: 0; }
+    }
+    @keyframes sonarRingCompact2 {
+      0%, 30% { transform: scale(1); opacity: 0; }
+      34% { opacity: 0.56; }
+      82%, 100% { transform: scale(1.13, 1.40); opacity: 0; }
+    }
+
     /* ========================================================================
      * 7. INITIAL WELCOME INTRO CARD & TRUE UNIFORM 3D FLIP GLIDE TO BENTO SLOT
      * ======================================================================== */
@@ -1185,14 +1206,14 @@
         </div>
 
         <!-- Action Row: Enter BETA Website Immediately or Back -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1 px-1 overflow-hidden py-2">
-          <button id="backToChoicesBtn" type="button" class="neu-theme-btn w-full sm:w-auto px-5 py-3 rounded-full text-xs font-display font-bold">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 pb-3 px-2 sm:px-3">
+          <button id="backToChoicesBtn" type="button" class="neu-theme-btn w-full sm:w-auto px-4 py-2.5 rounded-full text-xs font-display font-bold shrink-0">
             ← กลับไปเลือกเวอร์ชันเว็บไซต์
           </button>
           <a
             id="enterBetaPortalNowBtn"
             href="./website.html"
-            class="btn-heartbeat-halo w-full sm:w-auto text-sm px-6"
+            class="btn-heartbeat-halo btn-beta-compact w-full sm:w-auto shrink-0"
           >
             <span>เข้าสู่ BETA website organ cloud 2.0 →</span>
           </a>
@@ -2553,12 +2574,34 @@
       // ----------------------------------------------------------------------
       // C. VOLUMETRIC MIST & CINEMATIC STORM CLOUD PAIRS + FRACTAL LIGHTNING
       // ----------------------------------------------------------------------
+      function applySoftEllipticalFeather(targetCanvas) {
+        const tc = targetCanvas.getContext('2d');
+        if (!tc) return;
+        const cw = targetCanvas.width;
+        const ch = targetCanvas.height;
+        tc.save();
+        tc.globalCompositeOperation = 'destination-in';
+        tc.translate(cw * 0.5, ch * 0.5);
+        tc.scale(1, ch / Math.max(1, cw));
+        const rMax = cw * 0.49;
+        const mask = tc.createRadialGradient(0, 0, rMax * 0.46, 0, 0, rMax);
+        mask.addColorStop(0, 'rgba(0,0,0,1)');
+        mask.addColorStop(0.72, 'rgba(0,0,0,0.88)');
+        mask.addColorStop(0.90, 'rgba(0,0,0,0.28)');
+        mask.addColorStop(1, 'rgba(0,0,0,0)');
+        tc.fillStyle = mask;
+        tc.beginPath();
+        tc.arc(0, 0, rMax, 0, Math.PI * 2);
+        tc.fill();
+        tc.restore();
+      }
+
       function createColdMistSprite(seed, variant) {
         const c = document.createElement('canvas');
         const isPlume = variant === 'plume';
         const isWisp = variant === 'wisp';
-        c.width = isPlume ? 200 : isWisp ? 520 : 480;
-        c.height = isPlume ? 360 : isWisp ? 220 : 290;
+        c.width = isPlume ? 240 : isWisp ? 600 : 560;
+        c.height = isPlume ? 400 : isWisp ? 260 : 340;
         const mc = c.getContext('2d');
         const rng = createRng(seed);
         const puffs = isPlume ? 24 : isWisp ? 32 : 40;
@@ -2567,15 +2610,15 @@
           const dome = Math.sin(u * Math.PI);
           let px, py, rx, ry;
           if (isPlume) {
-            px = c.width * 0.5 + (rng() - 0.5) * (36 + u * 56);
-            py = 36 + u * (c.height - 80) + (rng() - 0.5) * 18;
-            rx = 26 + u * 28 + rng() * 18;
-            ry = 34 + rng() * 30;
+            px = c.width * 0.5 + (rng() - 0.5) * (32 + u * 44);
+            py = 56 + u * (c.height - 112) + (rng() - 0.5) * 16;
+            rx = 24 + u * 24 + rng() * 14;
+            ry = 32 + rng() * 24;
           } else {
-            px = 78 + u * (c.width - 156) + (rng() - 0.5) * (isWisp ? 40 : 66);
-            py = c.height * 0.54 - dome * (isWisp ? 12 : 20) + (rng() - 0.5) * (isWisp ? 32 : 74);
-            rx = (isWisp ? 54 : 68) + rng() * (isWisp ? 60 : 82) * (0.62 + dome * 0.48);
-            ry = (isWisp ? 22 : 36) + rng() * (isWisp ? 24 : 46) * (0.62 + dome * 0.48);
+            px = 128 + u * (c.width - 256) + (rng() - 0.5) * (isWisp ? 34 : 52);
+            py = c.height * 0.52 - dome * (isWisp ? 10 : 18) + (rng() - 0.5) * (isWisp ? 28 : 58);
+            rx = (isWisp ? 48 : 60) + rng() * (isWisp ? 50 : 66) * (0.62 + dome * 0.44);
+            ry = (isWisp ? 20 : 32) + rng() * (isWisp ? 22 : 38) * (0.62 + dome * 0.44);
           }
           const roll = rng();
           const rgb = roll < 0.36 ? '234, 246, 255' : roll < 0.72 ? '182, 220, 248' : '132, 184, 226';
@@ -2589,6 +2632,7 @@
           mc.fillStyle = g; mc.beginPath(); mc.arc(0, 0, rx, 0, Math.PI * 2); mc.fill();
           mc.restore();
         }
+        applySoftEllipticalFeather(c);
         return c;
       }
 
@@ -2599,8 +2643,8 @@
       function buildCinematicCloudPair(seed, shape) {
         const isCirrus = shape === 'cirrus';
         const isAnvil = shape === 'anvil';
-        const cw = isCirrus ? 600 : isAnvil ? 660 : 540;
-        const ch = isCirrus ? 175 : isAnvil ? 320 : 270;
+        const cw = isCirrus ? 720 : isAnvil ? 780 : 660;
+        const ch = isCirrus ? 230 : isAnvil ? 400 : 340;
         const baseCanvas = document.createElement('canvas');
         baseCanvas.width = cw; baseCanvas.height = ch;
         const bc = baseCanvas.getContext('2d');
@@ -2616,28 +2660,28 @@
           const dome = Math.sin(u * Math.PI);
           let px, py, rx, ry;
           if (isCirrus) {
-            px = 68 + u * (cw - 136) + (rng() - 0.5) * 38;
-            py = ch * 0.52 + (rng() - 0.5) * 32;
-            rx = 56 + rng() * 68 * (0.55 + dome * 0.5);
-            ry = 14 + rng() * 18;
+            px = 140 + u * (cw - 280) + (rng() - 0.5) * 32;
+            py = ch * 0.50 + (rng() - 0.5) * 28;
+            rx = 50 + rng() * 58 * (0.55 + dome * 0.45);
+            ry = 14 + rng() * 16;
           } else if (isAnvil) {
             const inTop = i > count * 0.42;
-            px = cw * (0.5 + (u - 0.5) * (inTop ? 0.72 : 0.88)) + (rng() - 0.5) * 68;
-            py = inTop ? ch * (0.52 - dome * 0.28) + (rng() - 0.5) * 42 : ch * 0.67 + (rng() - 0.5) * 26;
-            rx = (inTop ? 44 : 66) + rng() * (inTop ? 56 : 70) * (0.65 + dome * 0.45);
-            ry = (inTop ? 36 : 28) + rng() * (inTop ? 42 : 28) * (0.65 + dome * 0.45);
+            px = cw * (0.5 + (u - 0.5) * (inTop ? 0.54 : 0.64)) + (rng() - 0.5) * 48;
+            py = inTop ? ch * (0.48 - dome * 0.20) + (rng() - 0.5) * 34 : ch * 0.59 + (rng() - 0.5) * 24;
+            rx = (inTop ? 40 : 56) + rng() * (inTop ? 46 : 56) * (0.62 + dome * 0.42);
+            ry = (inTop ? 32 : 26) + rng() * (inTop ? 34 : 24) * (0.62 + dome * 0.42);
           } else {
-            px = 82 + u * (cw - 164) + (rng() - 0.5) * 58;
-            py = ch * 0.58 - dome * 40 + (rng() - 0.5) * 46;
-            rx = 50 + rng() * 60 * (0.62 + dome * 0.48);
-            ry = 30 + rng() * 36 * (0.62 + dome * 0.48);
+            px = 136 + u * (cw - 272) + (rng() - 0.5) * 46;
+            py = ch * 0.54 - dome * 32 + (rng() - 0.5) * 38;
+            rx = 46 + rng() * 52 * (0.60 + dome * 0.44);
+            ry = 28 + rng() * 32 * (0.60 + dome * 0.44);
           }
           puffs.push({ px: px, py: py, rx: rx, ry: ry, rand: rng() });
         }
 
         for (let i = 0; i < puffs.length; i++) {
           const p = puffs[i];
-          bc.save(); bc.translate(p.px, p.py + (isCirrus ? 0 : 10)); bc.scale(1, p.ry / Math.max(1, p.rx));
+          bc.save(); bc.translate(p.px, p.py + (isCirrus ? 0 : 8)); bc.scale(1, p.ry / Math.max(1, p.rx));
           const g = bc.createRadialGradient(0, p.rx * 0.12, p.rx * 0.05, 0, 0, p.rx);
           if (isCirrus) {
             g.addColorStop(0, 'rgba(148, 196, 238, 0.14)');
@@ -2681,6 +2725,9 @@
           lc.fillStyle = g; lc.beginPath(); lc.arc(0, 0, r, 0, Math.PI * 2); lc.fill();
           lc.restore();
         }
+        // Guarantee 100% seamless feathered cloud boundaries (zero hard edge clipping!)
+        applySoftEllipticalFeather(baseCanvas);
+        applySoftEllipticalFeather(litCanvas);
         return { base: baseCanvas, lit: litCanvas };
       }
 
