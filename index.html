@@ -812,6 +812,76 @@
       0%, 100% { transform: scaleY(0.28); }
       50% { transform: scaleY(1); }
     }
+
+    /* ========================================================================
+     * 8. ULTRA-SMOOTH PAGE TRANSITION VEIL (ORGAN CLOUD 2.0 UNIFIED MOTION)
+     * ======================================================================== */
+    .gateway-panel.is-exiting {
+      transform: translate3d(0, -14px, 0) scale(1.032) !important;
+      opacity: 0 !important;
+      filter: blur(14px) !important;
+      transition:
+        transform 0.64s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.56s ease !important;
+    }
+
+    .portal-exit-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      background:
+        radial-gradient(ellipse 72% 58% at 50% 44%, rgba(94, 234, 212, 0.14) 0%, rgba(253, 164, 175, 0.08) 38%, rgba(28, 34, 43, 0.98) 78%),
+        var(--shell-bg);
+      backdrop-filter: blur(26px) saturate(140%);
+      -webkit-backdrop-filter: blur(26px) saturate(140%);
+      transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.68s ease;
+    }
+    html[data-theme="light"] .portal-exit-veil {
+      background:
+        radial-gradient(ellipse 72% 58% at 50% 44%, rgba(36, 120, 112, 0.12) 0%, rgba(217, 72, 107, 0.07) 38%, rgba(230, 235, 240, 0.98) 78%),
+        var(--shell-bg);
+    }
+    .portal-exit-veil.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .portal-exit-core {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transform: translate3d(0, 14px, 0) scale(0.94);
+      opacity: 0;
+      transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s, opacity 0.56s ease 0.08s;
+    }
+    .portal-exit-veil.is-active .portal-exit-core {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+    .portal-exit-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(94, 234, 212, 0.22);
+      border-top-color: #5eead4;
+      border-right-color: #fda4af;
+      box-shadow: 0 0 28px rgba(94, 234, 212, 0.28);
+      animation: portalVeilSpin 0.9s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
+    }
+    @keyframes portalVeilSpin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
@@ -1222,6 +1292,21 @@
     </div>
   </div>
 
+  <!-- Ultra-Smooth Page Transition Veil -->
+  <div id="portalExitVeil" class="portal-exit-veil" aria-live="polite" aria-hidden="true">
+    <div class="portal-exit-core text-center">
+      <div class="portal-exit-orb" aria-hidden="true"></div>
+      <div class="space-y-1">
+        <span class="font-mono text-[10.5px] font-bold tracking-[0.22em] uppercase block" style="color: var(--shell-teal);">
+          ORGAN CLOUD 2.0
+        </span>
+        <p id="portalExitText" class="font-display font-bold text-sm sm:text-base m-0" style="color: var(--shell-text);">
+          กำลังเข้าสู่หน้าถัดไปอย่างนุ่มนวล...
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- ========================================================================
        SCRIPTS: THEME SWITCH, LIVE CLOCK, VIMEO COVER & ULTRA-SMOOTH MOONLIT ENGINE
        ======================================================================== -->
@@ -1353,6 +1438,9 @@
       const welcomeLiveText = document.getElementById('welcomeLiveText');
 
       const websiteGatewayOverlay = document.getElementById('websiteGatewayOverlay');
+      const gatewayPanelEl = websiteGatewayOverlay ? websiteGatewayOverlay.querySelector('.gateway-panel') : null;
+      const portalExitVeil = document.getElementById('portalExitVeil');
+      const portalExitText = document.getElementById('portalExitText');
       const gatewayChoiceStage = document.getElementById('gatewayChoiceStage');
       const choiceBetaBtn = document.getElementById('choiceBetaBtn');
       const choiceLegacyBtn = document.getElementById('choiceLegacyBtn');
@@ -1371,14 +1459,11 @@
       let introDismissed = false;
       let introDocking = false;
       let isFocusing = false;
+      let isNavigatingAway = false;
       let focusNavTimer = null;
       let gwChoiceTimer = null;
       let gwAutoNavTimer = null;
-
-      let gwVoicePlaying = false;
-      let gwVoiceLoading = false;
-      let gwActiveTrack = ''; // 'portal' | 'beta' | ''
-      let gwVoiceSessionId = 0;
+      let exitNavTimer = null;
       let gwMusicEnabled = false;
       let gwAudioCtx = null;
       let gwVoiceGain = null;
@@ -1839,6 +1924,57 @@
         });
       }
 
+      function resetExitVeil() {
+        clearTimeout(exitNavTimer);
+        isNavigatingAway = false;
+        if (gatewayPanelEl) gatewayPanelEl.classList.remove('is-exiting');
+        if (portalExitVeil) {
+          portalExitVeil.classList.remove('is-active');
+          portalExitVeil.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      function navigateUltraSmooth(targetUrl, statusMessage, openInNewTab) {
+        if (!targetUrl || isNavigatingAway) return;
+        isNavigatingAway = true;
+        clearTimeout(gwAutoNavTimer);
+        clearTimeout(gwChoiceTimer);
+        clearTimeout(exitNavTimer);
+        stopGwVoice();
+        stopGwMusic();
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (portalExitText && statusMessage) {
+          portalExitText.textContent = statusMessage;
+        }
+
+        if (!reducedMotion && portalExitVeil) {
+          if (gatewayPanelEl) gatewayPanelEl.classList.add('is-exiting');
+          portalExitVeil.classList.add('is-active');
+          portalExitVeil.setAttribute('aria-hidden', 'false');
+
+          exitNavTimer = setTimeout(function () {
+            if (openInNewTab) {
+              window.open(targetUrl, '_blank', 'noopener,noreferrer');
+              setTimeout(function () {
+                resetExitVeil();
+                resetSpatialFocus();
+              }, 420);
+            } else {
+              window.location.href = targetUrl;
+            }
+          }, 720);
+        } else {
+          if (openInNewTab) {
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            resetExitVeil();
+            resetSpatialFocus();
+          } else {
+            window.location.href = targetUrl;
+          }
+        }
+      }
+
       if (videoPortalCardEl) {
         videoPortalCardEl.addEventListener('click', function (e) {
           e.preventDefault();
@@ -1849,7 +1985,7 @@
       if (enterSystemBtn) {
         enterSystemBtn.addEventListener('click', function (e) {
           e.preventDefault();
-          if (isFocusing) return;
+          if (isFocusing || isNavigatingAway) return;
           isFocusing = true;
           stopGwVoice();
           stopGwMusic();
@@ -1869,12 +2005,10 @@
               }
             });
             focusNavTimer = setTimeout(function () {
-              window.open(targetHref, '_blank', 'noopener,noreferrer');
-              setTimeout(resetSpatialFocus, 350);
-            }, 950);
+              navigateUltraSmooth(targetHref, 'กำลังเข้าสู่ระบบ e-Learning organ cloud 2.0...', true);
+            }, 620);
           } else {
-            window.open(targetHref, '_blank', 'noopener,noreferrer');
-            resetSpatialFocus();
+            navigateUltraSmooth(targetHref, 'กำลังเข้าสู่ระบบ e-Learning organ cloud 2.0...', true);
           }
         });
       }
@@ -2097,8 +2231,8 @@
           if (anyPlayed) {
             updateBetaAudioUi('✓ กล่าวต้อนรับเสร็จสมบูรณ์ — กำลังพาเข้าสู่ BETA organ cloud 2.0...', 'ยินดีต้อนรับสู่เว็บไซต์ organ cloud 2.0 โรงพยาบาลราชวิถีค่ะ');
             gwAutoNavTimer = setTimeout(function () {
-              window.location.href = BETA_INFO_PORTAL_URL;
-            }, 1400);
+              navigateUltraSmooth(BETA_INFO_PORTAL_URL, 'กำลังเปิด BETA website organ cloud 2.0...', false);
+            }, 900);
           } else {
             updateBetaAudioUi('♪ พร้อมเข้าสู่ BETA website organ cloud 2.0', 'แตะปุ่มด้านล่างเพื่อเข้าชมเว็บไซต์ใหม่ได้ทันทีค่ะ');
           }
@@ -2208,8 +2342,8 @@
           clearTimeout(gwChoiceTimer);
           const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           gwChoiceTimer = setTimeout(function () {
-            window.location.href = LEGACY_INFO_PORTAL_URL;
-          }, reducedMotion ? 160 : 840);
+            navigateUltraSmooth(LEGACY_INFO_PORTAL_URL, 'กำลังเปิดเว็บไซต์เดิม (Classic Portal)...', false);
+          }, reducedMotion ? 160 : 580);
         });
       }
 
@@ -2240,18 +2374,23 @@
       }
 
       if (enterBetaPortalNowBtn) {
-        enterBetaPortalNowBtn.addEventListener('click', function () {
-          clearTimeout(gwAutoNavTimer);
-          stopGwVoice();
-          stopGwMusic();
+        enterBetaPortalNowBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          navigateUltraSmooth(BETA_INFO_PORTAL_URL, 'กำลังเปิด BETA website organ cloud 2.0...', false);
         });
       }
 
       // Restore cleanly when returning via browser Back button or switching tabs
-      window.addEventListener('pageshow', resetSpatialFocus);
+      window.addEventListener('pageshow', function () {
+        resetExitVeil();
+        resetSpatialFocus();
+      });
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && isFocusing) {
-          setTimeout(resetSpatialFocus, 250);
+        if (!document.hidden && (isFocusing || isNavigatingAway)) {
+          setTimeout(function () {
+            resetExitVeil();
+            resetSpatialFocus();
+          }, 250);
         }
       });
 
