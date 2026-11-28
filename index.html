@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1c222b" />
+  <meta name="theme-color" content="#e6ebf0" />
   <meta name="description" content="Organ Transplantation Center of Rajavithi Hospital — Gateway Portal to info.coerj.com and organ cloud 2.0" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
@@ -36,23 +36,9 @@
 
   <style>
     /* ========================================================================
-     * 1. ADAPTIVE NEUMORPHIC BENTO SHELL TOKENS (OBSIDIAN DARK / SOFT DAYLIGHT)
+     * 1. ADAPTIVE NEUMORPHIC BENTO SHELL TOKENS (SOFT DAYLIGHT DEFAULT / OBSIDIAN DARK)
      * ======================================================================== */
     :root,
-    html[data-theme="dark"] {
-      --shell-bg: #1c222b;
-      --neu-light: #2d3746;
-      --neu-dark: #0e1218;
-      --shell-text: #f4f7fb;
-      --shell-muted: #9eb0c7;
-      --shell-teal: #5eead4;
-      --card-border: rgba(255, 255, 255, 0.10);
-      --card-border-hover: rgba(253, 164, 175, 0.52);
-      --card-shadow: 12px 12px 28px #0c1016, -10px -10px 24px #2a3342;
-      --btn-shadow-raised: 5px 5px 12px #0e1218, -5px -5px 12px #2d3746;
-      --btn-shadow-pressed: inset 5px 5px 10px #0a0d12, inset -4px -4px 9px #313c4d;
-    }
-
     html[data-theme="light"] {
       --shell-bg: #e6ebf0;
       --neu-light: #ffffff;
@@ -65,6 +51,20 @@
       --card-shadow: 12px 12px 26px #c1cbd6, -12px -12px 26px #ffffff;
       --btn-shadow-raised: 5px 5px 11px #c5ced9, -5px -5px 11px #ffffff;
       --btn-shadow-pressed: inset 5px 5px 10px #b7c2ce, inset -4px -4px 9px #ffffff;
+    }
+
+    html[data-theme="dark"] {
+      --shell-bg: #1c222b;
+      --neu-light: #2d3746;
+      --neu-dark: #0e1218;
+      --shell-text: #f4f7fb;
+      --shell-muted: #9eb0c7;
+      --shell-teal: #5eead4;
+      --card-border: rgba(255, 255, 255, 0.10);
+      --card-border-hover: rgba(253, 164, 175, 0.52);
+      --card-shadow: 12px 12px 28px #0c1016, -10px -10px 24px #2a3342;
+      --btn-shadow-raised: 5px 5px 12px #0e1218, -5px -5px 12px #2d3746;
+      --btn-shadow-pressed: inset 5px 5px 10px #0a0d12, inset -4px -4px 9px #313c4d;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -879,6 +879,26 @@
       box-shadow: 0 0 28px rgba(94, 234, 212, 0.28);
       animation: portalVeilSpin 0.9s cubic-bezier(0.45, 0.15, 0.55, 0.85) infinite;
     }
+    html[data-theme="light"] .portal-exit-orb {
+      border-color: rgba(36, 120, 112, 0.18);
+      border-top-color: #247870;
+      border-right-color: #d9486b;
+      box-shadow: 0 0 24px rgba(36, 120, 112, 0.22);
+    }
+
+    /* High-Contrast Daylight Polish inside Gateway Modal */
+    html[data-theme="light"] .gateway-panel .text-pink-300 { color: #be185d; }
+    html[data-theme="light"] .gateway-panel .text-pink-200 { color: #9d174d; }
+    html[data-theme="light"] .gateway-panel .text-sky-300  { color: #0369a1; }
+    html[data-theme="light"] .gateway-panel .border-white\/10 { border-color: rgba(31, 43, 56, 0.12); }
+
+    body.is-portal-entering > .relative {
+      animation: portalSilkyEnter 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes portalSilkyEnter {
+      0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
     @keyframes portalVeilSpin {
       to { transform: rotate(360deg); }
     }
@@ -956,11 +976,11 @@
         <button
           id="themeToggleBtn"
           type="button"
-          aria-label="สลับโหมดมืดหรือสว่าง"
+          aria-label="สลับโหมดสว่างหรือมืด"
           class="neu-theme-btn px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 shrink-0"
         >
-          <span id="themeIcon" aria-hidden="true">☀️</span>
-          <span id="themeLabel" class="hidden sm:inline">โหมดสว่าง</span>
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">โหมดมืด</span>
         </button>
       </div>
     </header>
@@ -1312,33 +1332,40 @@
        ======================================================================== -->
   <script>
     (function () {
-      // Adaptive Dark / Light Theme Switcher
-      const THEME_STORAGE_KEY = 'rjcloud_theme';
+      // Adaptive Light (Default Standard) / Dark Theme Switcher
+      const THEME_STORAGE_KEY = 'rjcloud_theme_v2';
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
       const themeLabel = document.getElementById('themeLabel');
 
-      function applyPortalTheme(mode) {
-        const nextMode = mode === 'light' ? 'light' : 'dark';
+      function applyPortalTheme(mode, persist) {
+        const nextMode = mode === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', nextMode);
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', nextMode === 'dark' ? '#1c222b' : '#e6ebf0');
-        try { localStorage.setItem(THEME_STORAGE_KEY, nextMode); } catch (_) {}
+        if (persist) {
+          try {
+            localStorage.setItem(THEME_STORAGE_KEY, nextMode);
+            localStorage.setItem('rjcloud_theme', nextMode);
+          } catch (_) {}
+        }
         if (themeIcon) themeIcon.textContent = nextMode === 'dark' ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = nextMode === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
       }
       try {
         const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-        applyPortalTheme(savedTheme === 'light' ? 'light' : 'dark');
+        applyPortalTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
       } catch (_) {
-        applyPortalTheme('dark');
+        applyPortalTheme('light', false);
       }
       if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', function () {
-          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-          applyPortalTheme(cur === 'dark' ? 'light' : 'dark');
+          const cur = document.documentElement.getAttribute('data-theme') || 'light';
+          applyPortalTheme(cur === 'dark' ? 'light' : 'dark', true);
         });
       }
+
+      document.body.classList.add('is-portal-entering');
 
       // Live Bangkok Clock (Synced on both Intro Card & Docked Bento Welcome Card)
       const clockEl = document.getElementById('liveClock');
@@ -1465,6 +1492,10 @@
       let gwAutoNavTimer = null;
       let exitNavTimer = null;
       let gwMusicEnabled = false;
+      let gwVoicePlaying = false;
+      let gwVoiceLoading = false;
+      let gwVoiceSessionId = 0;
+      let gwActiveTrack = '';
       let gwAudioCtx = null;
       let gwVoiceGain = null;
       let gwMusicGain = null;
