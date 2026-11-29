@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -7,7 +8,7 @@
   <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning organ cloud 2.0" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
-  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลดโมดูลเอนจินต้นดอกท้ออรุณรุ่ง ./hero-peach-engine.js?v=202743 บนโดเมนจริง -->
+  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลดโมดูลเอนจินต้นดอกท้ออรุณรุ่ง ./hero-peach-engine.js?v=202744 บนโดเมนจริง -->
   <script>
     (function () {
       try {
@@ -144,10 +145,7 @@
     .neu-pill-btn:active { transform: scale(0.96); box-shadow: var(--btn-shadow-pressed); }
 
     /* ========================================================================
-     * 6. ULTRA-SMOOTH COMPOSITOR-ONLY CENTERED WELCOME -> LEFT/RIGHT BENTO SPLIT
-     *    - Welcome intro card matches exact dimensions of Peach Tree card, centered
-     *    - On tap: Website card glides in from LEFT, Peach Tree glides in from RIGHT
-     *    - Animates ONLY transform & opacity -> Locked 60/120fps on all devices
+     * 2. ULTRA-SMOOTH 120fps COMPOSITOR-ONLY WELCOME -> LEFT/RIGHT BENTO SPLIT
      * ======================================================================== */
     .portal-intro-overlay {
       position: fixed;
@@ -164,7 +162,7 @@
       background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(238, 242, 247, 0.98) 0%, rgba(226, 232, 240, 0.99) 100%);
       opacity: 1;
       will-change: opacity;
-      transition: opacity 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-theme="dark"] .portal-intro-backdrop {
       background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(22, 30, 46, 0.97) 0%, rgba(12, 17, 27, 0.99) 100%);
@@ -185,7 +183,7 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
-      contain: layout paint;
+      contain: strict;
       transform-origin: center center;
       backface-visibility: hidden;
       will-change: transform, opacity;
@@ -193,16 +191,20 @@
     }
     .portal-intro-card.is-ready {
       opacity: 1;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.26s ease;
     }
     html[data-theme="dark"] .portal-intro-card {
       box-shadow: 0 38px 92px -22px rgba(4, 8, 24, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
     }
+    .portal-intro-card.is-gliding,
+    .portal-intro-card.is-gliding * {
+      animation-play-state: paused !important;
+    }
     .portal-intro-card.is-gliding {
       pointer-events: none;
       transition:
-        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.50s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
     }
     .portal-intro-card.is-fading-out {
       opacity: 0;
@@ -239,7 +241,7 @@
       font-weight: 600;
       letter-spacing: 0.015em;
       box-shadow: 0 10px 24px -6px rgba(0, 6, 22, 0.62);
-      transition: opacity 0.24s ease, transform 0.24s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
       animation: introHintPulse 2.6s ease-in-out infinite;
     }
     .portal-intro-card:hover:not(.is-gliding) .intro-tap-pill {
@@ -257,24 +259,23 @@
       50% { box-shadow: 0 0 0 7px rgba(253, 230, 138, 0), 0 12px 28px -6px rgba(244, 114, 182, 0.46); }
     }
 
-    /* Hide 3-card Bento cleanly behind Welcome stage, then part LEFT (Website) & RIGHT (Peach Tree) ultra-smoothly */
     .bento-stage-grid.is-intro-waiting #welcomeCard {
       opacity: 0;
-      transform: translate3d(28px, 14px, 0) scale(1.035);
+      transform: translate3d(0, 0, 0) scale(1);
       pointer-events: none;
-      will-change: transform, opacity;
+      will-change: opacity;
       transition: none;
     }
     .bento-stage-grid.is-intro-waiting #videoPortalCard {
       opacity: 0;
-      transform: translate3d(-48px, 16px, 0) scale(0.955);
+      transform: translate3d(-40px, 12px, 0) scale(0.965);
       pointer-events: none;
       will-change: transform, opacity;
       transition: none;
     }
     .bento-stage-grid.is-intro-waiting #moonlitBentoCard {
       opacity: 0;
-      transform: translate3d(52px, 0, 0) scale(0.96);
+      transform: translate3d(44px, 0, 0) scale(0.965);
       pointer-events: none;
       will-change: transform, opacity;
       transition: none;
@@ -283,24 +284,23 @@
     .bento-stage-grid.is-intro-revealing #welcomeCard {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
-      transition:
-        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.14s,
-        opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
     }
     .bento-stage-grid.is-intro-revealing #videoPortalCard {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
       transition:
-        transform 0.84s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
-        opacity 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
+        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
+        opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
     }
     .bento-stage-grid.is-intro-revealing #moonlitBentoCard {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
       transition:
-        transform 0.84s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
-        opacity 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+        opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
     }
+
     .bento-tile {
       position: relative;
       border-radius: 30px;
@@ -333,7 +333,7 @@
     }
 
     /* ========================================================================
-     * 3. STYLE 04 ULTIMATE ROYAL DAWN — GPU-OPTIMIZED WELCOME CARD (ZERO STUTTER)
+     * 3. STYLE 04 ULTIMATE ROYAL DAWN — GPU-OPTIMIZED WELCOME CARD
      * ======================================================================== */
     .welcome-sky-card {
       position: relative;
@@ -380,7 +380,6 @@
       pointer-events: none;
       z-index: 14;
     }
-    /* GPU-Light Radial Cones (No expensive live CSS filter: blur repaint during motion!) */
     .welcome-keynote-beam {
       position: absolute;
       top: -18%;
@@ -480,10 +479,10 @@
       pointer-events: none;
       z-index: 32;
       will-change: transform, opacity;
-      animation: welcomeRippleBoom 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: welcomeRippleBoom 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes welcomeRippleBoom {
-      to { transform: translate(-50%, -50%) scale(16); opacity: 0; }
+      to { transform: translate(-50%, -50%) scale(14); opacity: 0; }
     }
 
     /* ========================================================================
@@ -628,8 +627,7 @@
     @keyframes waterDrift { from { transform: translateX(0); } to { transform: translateX(-380px); } }
 
     /* ========================================================================
-     * 7. WEBSITE ORGAN CLOUD 2.0 DIRECT PRELUDE MODAL & SEAMLESS NAV VEIL
-     *    (ZERO LEGACY SITE — 100% ORGAN CLOUD 2.0 CONTINUOUS EXPERIENCE)
+     * 6. WEBSITE ORGAN CLOUD 2.0 DIRECT PRELUDE MODAL & SEAMLESS NAV VEIL
      * ======================================================================== */
     .gateway-backdrop {
       position: fixed;
@@ -693,10 +691,7 @@
       pointer-events: none;
       z-index: 2;
     }
-    .gateway-backdrop.is-open .gateway-panel {
-      transform: translate3d(0, 0, 0) scale(1);
-      opacity: 1;
-    }
+    .gateway-backdrop.is-open .gateway-panel { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
     .gateway-backdrop.is-launching .gateway-panel {
       transform: translate3d(0, -10px, 0) scale(1.03);
       opacity: 0;
@@ -731,7 +726,6 @@
       transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Ultra-Smooth Cross-Page Dawn Dissolve Curtain */
     .seamless-nav-veil {
       position: fixed;
       inset: 0;
@@ -751,11 +745,7 @@
     html[data-theme="light"] .seamless-nav-veil {
       background: radial-gradient(ellipse 85% 75% at 50% 45%, #f4f7fb 0%, #e6ebf0 100%);
     }
-    .seamless-nav-veil.is-active {
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: auto;
-    }
+    .seamless-nav-veil.is-active { opacity: 1; transform: scale(1); pointer-events: auto; }
 
     .ai-wave-bars { display: inline-flex; align-items: center; gap: 3.5px; height: 24px; }
     .ai-wave-bars span { width: 3px; height: 28%; border-radius: 9999px; background: linear-gradient(180deg, #5eead4 0%, #fda4af 100%); }
@@ -829,7 +819,7 @@
         <span id="introLiveClock" class="font-mono text-[11px] sm:text-xs text-amber-100/85"></span>
       </div>
 
-      <!-- Center Grand Royal Dawn Hero Composition (Sized Majestically to Match Peach Card) -->
+      <!-- Center Grand Royal Dawn Hero Composition -->
       <div class="relative z-20 my-auto py-4 flex flex-col items-center text-center gap-3 sm:gap-4">
         <div class="peach-emblem-wrap">
           <div class="peach-emblem-aura"></div>
@@ -903,11 +893,11 @@
   </div>
 
   <!-- ========================================================================
-       MAIN PORTAL WRAPPER: HEADER (ALWAYS ACCESSIBLE z-100) + 3-CARD BENTO GRID + FOOTER
+       MAIN PORTAL WRAPPER: HEADER (z-100) + 3-CARD BENTO GRID + FOOTER
        ======================================================================== -->
   <div class="relative min-h-[100svh] max-w-[1380px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
 
-    <!-- Top Portal Bar (z-[100] so Light/Dark toggle works cleanly on Welcome Screen too!) -->
+    <!-- Top Portal Bar (z-[100] so Light/Dark toggle & audio controls stay interactive) -->
     <header id="portalTopHeader" class="relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0" style="background: var(--shell-bg); box-shadow: var(--btn-shadow-pressed); border: 1px solid var(--card-border);">🌸</span>
@@ -1078,7 +1068,7 @@
         </a>
       </div>
 
-      <!-- RIGHT COLUMN (7 cols): CARD 3 DAWN PEACH SANCTUARY (MODULAR ENGINE + 3D PETALS) -->
+      <!-- RIGHT COLUMN (7 cols): CARD 3 DAWN PEACH SANCTUARY -->
       <section
         id="moonlitBentoCard"
         class="bento-tile moonlit-cliff-card lg:col-span-7 min-h-[560px] sm:min-h-[620px] lg:min-h-full flex flex-col justify-end text-white select-none"
@@ -1122,7 +1112,6 @@
               </div>
             </div>
 
-            <!-- Liquid Watermark -->
             <div class="w-full max-w-[380px] sm:max-w-[430px] pt-1.5 select-none" aria-label="RAJAVITHI HOSPITAL — COE ORGAN TRANSPLANTATION CLOUD">
               <svg viewBox="0 0 760 88" class="w-full h-auto overflow-visible block" role="img" aria-label="RAJAVITHI HOSPITAL COE ORGAN TRANSPLANTATION CLOUD">
                 <defs>
@@ -1242,7 +1231,7 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL SCRIPT: 120fps WELCOME GLIDE + STUDIO 24kHz AI + DAWN SYMPHONY + PEACH ENGINE
+       PORTAL SCRIPT: 120fps WELCOME GLIDE + WEBAUDIO 24kHz STUDIO AI VOICE + SYMPHONY
        ======================================================================== -->
   <script>
     (function () {
@@ -1291,8 +1280,7 @@
       setInterval(updateClock, 15000);
 
       // ======================================================================
-      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (INTRO <-> BENTO)
-      //    - Runs ONLY ONE canvas loop at a time so GPU stays locked at 60/120fps
+      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (ZERO GLIDE CONTENTION)
       // ======================================================================
       const portalIntroOverlay = document.getElementById('portalIntroOverlay');
       const portalIntroCard = document.getElementById('portalIntroCard');
@@ -1302,11 +1290,11 @@
 
       function createRoyalDawnCanvasController(cardEl, canvasEl) {
         if (!cardEl || !canvasEl) {
-          return { resize: function () {}, start: function () {}, stop: function () {} };
+          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {} };
         }
         const ctx = canvasEl.getContext('2d');
         if (!ctx) {
-          return { resize: function () {}, start: function () {}, stop: function () {} };
+          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {} };
         }
 
         let W = 540, H = 480;
@@ -1314,7 +1302,7 @@
         let rafId = null;
         let lastTs = performance.now();
 
-        const petals = Array.from({ length: 18 }, function (_, i) {
+        const petals = Array.from({ length: 16 }, function (_, i) {
           return {
             x: Math.random(),
             y: Math.random(),
@@ -1328,7 +1316,7 @@
           };
         });
 
-        const dust = Array.from({ length: 34 }, function () {
+        const dust = Array.from({ length: 30 }, function () {
           return {
             x: Math.random(),
             y: Math.random(),
@@ -1339,12 +1327,17 @@
         });
 
         function resize() {
-          const r = cardEl.getBoundingClientRect();
-          W = Math.max(240, Math.round(cardEl.offsetWidth || r.width || 480));
-          H = Math.max(240, Math.round(cardEl.offsetHeight || r.height || 360));
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-          canvasEl.width = Math.round(W * dpr);
-          canvasEl.height = Math.round(H * dpr);
+          const w = Math.max(240, Math.round(cardEl.offsetWidth || 480));
+          const h = Math.max(240, Math.round(cardEl.offsetHeight || 360));
+          W = w;
+          H = h;
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const nw = Math.round(W * dpr);
+          const nh = Math.round(H * dpr);
+          if (canvasEl.width !== nw || canvasEl.height !== nh) {
+            canvasEl.width = nw;
+            canvasEl.height = nh;
+          }
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
@@ -1365,17 +1358,11 @@
           ctx.restore();
         }
 
-        function frame(now) {
-          if (!running) return;
-          rafId = requestAnimationFrame(frame);
-          if (document.hidden || W <= 0 || H <= 0) return;
-
-          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
-          lastTs = now;
+        function drawFrame(now, dt) {
+          if (W <= 0 || H <= 0) return;
           const t = now * 0.001;
           ctx.clearRect(0, 0, W, H);
 
-          // 1. Flowing Dawn Aurora Ribbons
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           [
@@ -1399,7 +1386,6 @@
           });
           ctx.restore();
 
-          // 2. Orbiting 8 Golden Life-Sparks (1 Life -> 8 Lives)
           const cx = W * 0.50, cy = H * 0.47;
           const rx = Math.min(W * 0.36, 185), ry = Math.min(H * 0.31, 108);
           ctx.save();
@@ -1426,7 +1412,6 @@
             ctx.fill();
           }
 
-          // 3. Champagne Stardust
           for (let i = 0; i < dust.length; i++) {
             const s = dust[i];
             s.y += s.vy * dt;
@@ -1439,7 +1424,6 @@
           }
           ctx.restore();
 
-          // 4. Slow Drifting Peach Petals
           for (let i = 0; i < petals.length; i++) {
             const p = petals[i];
             p.x += (p.vx + Math.sin(t * 0.8 + p.ph) * 0.008) * dt;
@@ -1454,8 +1438,21 @@
           }
         }
 
+        function frame(now) {
+          if (!running) return;
+          rafId = requestAnimationFrame(frame);
+          if (document.hidden || W <= 0 || H <= 0) return;
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
+          lastTs = now;
+          drawFrame(now, dt);
+        }
+
         return {
           resize: resize,
+          renderOnce: function () {
+            resize();
+            drawFrame(performance.now(), 0.016);
+          },
           start: function () {
             if (running) return;
             running = true;
@@ -1483,10 +1480,9 @@
         ring.style.left = rx + 'px';
         ring.style.top = ry + 'px';
         cardEl.appendChild(ring);
-        setTimeout(function () { ring.remove(); }, 760);
+        setTimeout(function () { ring.remove(); }, 700);
       }
 
-      // Gentle Pointer Specular Sheen on Welcome Cards
       [portalIntroCard, welcomeCard].forEach(function (el) {
         if (!el) return;
         el.addEventListener('pointermove', function (e) {
@@ -1499,12 +1495,16 @@
       });
 
       // ======================================================================
-      // 3. GRAND CINEMATIC DAWN SYMPHONY + STUDIO 24kHz AI VOICE (THAI + EN)
-      //    - Strictly Zero Browser SpeechSynthesis (Studio Sulafat 24kHz Only)
-      //    - IndexedDB Cache (coerj_portal_v3 / coerj_gw_v2) + 2-Step Prefetch
+      // 3. GRAND CINEMATIC DAWN SYMPHONY + WEBAUDIO STUDIO 24kHz AI VOICE ENGINE
+      //    - Plays Studio 24kHz Sulafat directly via unlocked AudioContext
+      //      (100% immune to Safari/iOS/Mobile post-fetch autoplay blocks!)
+      //    - Sequential Lookahead Prefetch (1 clip at a time -> Zero 429 burst!)
+      //    - Timeout-protected IndexedDB + Memory Cache (Zero Sandbox hang!)
+      //    - Strictly Studio 24kHz AI Voice Only (Zero window.speechSynthesis)
       // ======================================================================
       const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       const WEBSITE_ORGAN_CLOUD_URL = './website.html';
+      const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
       const PORTAL_WELCOME_SEGMENTS = [
         {
@@ -1588,15 +1588,77 @@
       const seamlessVeilTitle = document.getElementById('seamlessVeilTitle');
       const seamlessSandboxNotice = document.getElementById('seamlessSandboxNotice');
       const seamlessBackPortalBtn = document.getElementById('seamlessBackPortalBtn');
-      let gwSharedAudio = null, gwActiveUrl = null;
-      let gwVoiceSessionId = 0, gwVoicePlaying = false, gwVoiceLoading = false, gwActiveTrack = '';
+
+      // Explicit Audio Engine State Declarations
+      let gwAudioCtx = null;
+      let gwMasterComp = null;
+      let gwMasterGain = null;
+      let gwVoiceGain = null;
+      let gwFilter = null;
+      let gwReverb = null;
+      let gwReverbWet = null;
+      let gwMusicTimer = null;
+      let gwMusicEnabled = false;
+      let gwMusicDucked = false;
+      let gwBarIdx = 0;
+
+      let gwSharedAudio = null;
+      let gwAudioUnlocked = false;
+      let gwActiveUrl = null;
+      let gwActiveVoiceSource = null;
+      let gwVoiceSessionId = 0;
+      let gwVoicePlaying = false;
+      let gwVoiceLoading = false;
+      let gwActiveTrack = '';
+
+      // Fast In-Memory Cache (never hangs in Sandboxed iframes)
+      const gwMemClipCache = new Map();
+
+      function ensureGwSymphonyGraph() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!gwAudioCtx) gwAudioCtx = new AC();
+        if (!gwMasterComp) {
+          gwMasterComp = gwAudioCtx.createDynamicsCompressor();
+          gwMasterComp.threshold.value = -16;
+          gwMasterComp.knee.value = 18;
+          gwMasterComp.ratio.value = 3.2;
+          gwMasterComp.attack.value = 0.015;
+          gwMasterComp.release.value = 0.25;
+          gwMasterComp.connect(gwAudioCtx.destination);
+        }
+        if (!gwMasterGain) {
+          gwFilter = gwAudioCtx.createBiquadFilter();
+          gwFilter.type = 'lowpass';
+          gwFilter.frequency.value = 3800;
+          gwMasterGain = gwAudioCtx.createGain();
+          gwMasterGain.gain.value = 0.0001;
+          gwFilter.connect(gwMasterGain);
+          gwMasterGain.connect(gwMasterComp);
+        }
+        if (!gwVoiceGain) {
+          // Dedicated crystal-clear vocal bus bypassing music lowpass & hall reverb
+          gwVoiceGain = gwAudioCtx.createGain();
+          gwVoiceGain.gain.value = 1.28;
+          gwVoiceGain.connect(gwMasterComp);
+        }
+        if (gwAudioCtx.state === 'suspended') {
+          try { gwAudioCtx.resume(); } catch (_) {}
+        }
+        return gwAudioCtx;
+      }
 
       function unlockGwAudioGesture() {
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            if (!gwAudioCtx) gwAudioCtx = new AC();
-            if (gwAudioCtx.state === 'suspended') gwAudioCtx.resume();
+          const ctx = ensureGwSymphonyGraph();
+          if (ctx) {
+            if (ctx.state === 'suspended') ctx.resume();
+            // Play 1-sample silent buffer synchronously to permanently unlock iOS/Safari WebAudio
+            const silentBuf = ctx.createBuffer(1, 1, 22050);
+            const silentSrc = ctx.createBufferSource();
+            silentSrc.buffer = silentBuf;
+            silentSrc.connect(ctx.destination);
+            silentSrc.start(0);
           }
         } catch (_) {}
         try {
@@ -1605,47 +1667,37 @@
             gwSharedAudio.playsInline = true;
             gwSharedAudio.preload = 'auto';
           }
+          if (!gwAudioUnlocked) {
+            gwAudioUnlocked = true;
+            gwSharedAudio.src = SILENT_UNLOCK_WAV;
+            const p = gwSharedAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          }
         } catch (_) {}
       }
 
-      function ensureGwSymphonyGraph() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!gwAudioCtx) gwAudioCtx = new AC();
-        if (!gwMasterGain) {
-          const comp = gwAudioCtx.createDynamicsCompressor();
-          comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3.2; comp.attack.value = 0.015; comp.release.value = 0.25;
-          gwFilter = gwAudioCtx.createBiquadFilter();
-          gwFilter.type = 'lowpass';
-          gwFilter.frequency.value = 3800;
-          gwMasterGain = gwAudioCtx.createGain();
-          gwMasterGain.gain.value = 0.0001;
-
+      function attachDeferredHallReverb() {
+        if (!gwAudioCtx || !gwFilter || !gwMasterGain || gwReverb) return;
+        try {
           const sr = gwAudioCtx.sampleRate;
-          const len = Math.floor(sr * 1.6);
+          const len = Math.floor(sr * 1.25);
           const ir = gwAudioCtx.createBuffer(2, len, sr);
           for (let ch = 0; ch < 2; ch++) {
             const d = ir.getChannelData(ch);
             for (let i = 0; i < len; i++) {
-              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.42;
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5) * 0.42;
             }
           }
           gwReverb = gwAudioCtx.createConvolver();
           gwReverb.buffer = ir;
-          const wet = gwAudioCtx.createGain();
-          wet.gain.value = 0.38;
+          gwReverbWet = gwAudioCtx.createGain();
+          gwReverbWet.gain.setValueAtTime(0.0001, gwAudioCtx.currentTime);
+          gwReverbWet.gain.linearRampToValueAtTime(0.38, gwAudioCtx.currentTime + 0.65);
 
-          gwFilter.connect(gwMasterGain);
           gwFilter.connect(gwReverb);
-          gwReverb.connect(wet);
-          wet.connect(gwMasterGain);
-          gwMasterGain.connect(comp);
-          comp.connect(gwAudioCtx.destination);
-        }
-        if (gwAudioCtx.state === 'suspended') {
-          try { gwAudioCtx.resume(); } catch (_) {}
-        }
-        return gwAudioCtx;
+          gwReverb.connect(gwReverbWet);
+          gwReverbWet.connect(gwMasterGain);
+        } catch (_) {}
       }
 
       function playGwTone(freq, startT, dur, type, vol, detuneCents) {
@@ -1700,13 +1752,13 @@
         gwMusicDucked = Boolean(isSpeaking);
         if (!gwAudioCtx || !gwMasterGain || !gwMusicEnabled) return;
         const now = gwAudioCtx.currentTime;
-        const targetVol = gwMusicDucked ? 0.16 : 0.44;
-        const targetHz = gwMusicDucked ? 1450 : 3800;
+        const targetVol = gwMusicDucked ? 0.15 : 0.44;
+        const targetHz = gwMusicDucked ? 1350 : 3800;
         gwMasterGain.gain.cancelScheduledValues(now);
-        gwMasterGain.gain.setTargetAtTime(targetVol, now, 0.28);
+        gwMasterGain.gain.setTargetAtTime(targetVol, now, 0.26);
         if (gwFilter) {
           gwFilter.frequency.cancelScheduledValues(now);
-          gwFilter.frequency.setTargetAtTime(targetHz, now, 0.28);
+          gwFilter.frequency.setTargetAtTime(targetHz, now, 0.26);
         }
       }
 
@@ -1720,12 +1772,11 @@
         gwMusicEnabled = true;
         updateMusicButtonsUi();
         const now = ctx.currentTime;
-        // Opening Bloom Crystal Chime
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
           playGwTone(f, now + 0.02 + i * 0.085, 2.2, 'triangle', 0.085 - i * 0.01, (i - 2) * 3);
         });
         gwMasterGain.gain.cancelScheduledValues(now);
-        gwMasterGain.gain.setTargetAtTime(gwMusicDucked ? 0.16 : 0.44, now, 0.35);
+        gwMasterGain.gain.setTargetAtTime(gwMusicDucked ? 0.15 : 0.44, now, 0.35);
         scheduleGwSymphonyBar();
         clearInterval(gwMusicTimer);
         gwMusicTimer = setInterval(scheduleGwSymphonyBar, 3780);
@@ -1743,53 +1794,103 @@
         updateMusicButtonsUi();
       }
 
-      // IndexedDB Audio Cache for Instant Replay (Separate namespaces per script version)
+      // Timeout-Protected IndexedDB Cache (Zero hang in Sandbox / opaque origins!)
+      function canUsePersistentIdb() {
+        try {
+          return Boolean(window.__COERJ_IS_REAL_HOST && window.indexedDB && window.location.origin && window.location.origin !== 'null');
+        } catch (_) {
+          return false;
+        }
+      }
+
       function openGwAudioDb() {
         return new Promise(function (resolve) {
-          if (!window.indexedDB) { resolve(null); return; }
+          if (!canUsePersistentIdb()) { resolve(null); return; }
+          let settled = false;
+          const finish = function (val) { if (!settled) { settled = true; resolve(val); } };
+          const tm = setTimeout(function () { finish(null); }, 400);
           try {
             const req = indexedDB.open('coerj_studio_audio_db', 1);
             req.onupgradeneeded = function (ev) {
               const db = ev.target.result;
               if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
             };
-            req.onsuccess = function () { resolve(req.result); };
-            req.onerror = function () { resolve(null); };
-          } catch (_) { resolve(null); }
+            req.onsuccess = function () { clearTimeout(tm); finish(req.result); };
+            req.onerror = function () { clearTimeout(tm); finish(null); };
+            req.onblocked = function () { clearTimeout(tm); finish(null); };
+          } catch (_) {
+            clearTimeout(tm);
+            finish(null);
+          }
         });
       }
 
       async function idbGetAudioBlob(cacheKey) {
+        if (gwMemClipCache.has(cacheKey)) return gwMemClipCache.get(cacheKey);
         const db = await openGwAudioDb();
         if (!db) return null;
         return new Promise(function (resolve) {
+          let settled = false;
+          const finish = function (val) { if (!settled) { settled = true; resolve(val); } };
+          const tm = setTimeout(function () { finish(null); }, 350);
           try {
             const tx = db.transaction('clips', 'readonly');
             const req = tx.objectStore('clips').get(cacheKey);
-            req.onsuccess = function () { resolve(req.result instanceof Blob ? req.result : null); };
-            req.onerror = function () { resolve(null); };
-          } catch (_) { resolve(null); }
+            req.onsuccess = function () {
+              clearTimeout(tm);
+              const res = req.result instanceof Blob ? req.result : null;
+              if (res && res.size > 44) gwMemClipCache.set(cacheKey, res);
+              finish(res);
+            };
+            req.onerror = function () { clearTimeout(tm); finish(null); };
+          } catch (_) {
+            clearTimeout(tm);
+            finish(null);
+          }
         });
       }
 
       async function idbPutAudioBlob(cacheKey, blob) {
+        if (!(blob instanceof Blob) || blob.size <= 44) return;
+        gwMemClipCache.set(cacheKey, blob);
         const db = await openGwAudioDb();
-        if (!db || !(blob instanceof Blob)) return;
+        if (!db) return;
         try {
           const tx = db.transaction('clips', 'readwrite');
           tx.objectStore('clips').put(blob, cacheKey);
         } catch (_) {}
       }
 
-      function pcm16ToWavBlob(b64, sampleRate) {
+      function decodeBase64Bytes(b64) {
+        let clean = String(b64 || '').replace(/^data:audio\/[^;]+;base64,/, '').replace(/\s+/g, '');
+        while (clean.length % 4 !== 0) clean += '=';
+        const bin = window.atob(clean);
+        const raw = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+        return raw;
+      }
+
+      function pcm16ToWavBlob(b64, sampleRate, mimeType) {
         try {
-          let clean = String(b64 || '').replace(/^data:audio\/[^;]+;base64,/, '').replace(/\s+/g, '');
-          while (clean.length % 4 !== 0) clean += '=';
-          const bin = window.atob(clean);
-          const raw = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
-          if (raw.length > 44 && raw[0] === 0x52 && raw[1] === 0x49) return new Blob([raw], { type: 'audio/wav' });
-          const sr = sampleRate || 24000;
+          const raw = decodeBase64Bytes(b64);
+          if (raw.length <= 44) return null;
+          // Already RIFF WAV
+          if (raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46) {
+            return new Blob([raw], { type: 'audio/wav' });
+          }
+          // Already MP3 (ID3 or MPEG sync) or OGG
+          if ((raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) || (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0)) {
+            return new Blob([raw], { type: 'audio/mpeg' });
+          }
+          if (raw[0] === 0x4F && raw[1] === 0x67 && raw[2] === 0x67 && raw[3] === 0x53) {
+            return new Blob([raw], { type: 'audio/ogg' });
+          }
+          // Raw signed 16-bit LE PCM -> wrap in standard WAV header
+          let sr = sampleRate || 24000;
+          if (mimeType) {
+            const m = String(mimeType).match(/rate=(\d+)/i);
+            if (m && Number(m[1]) >= 8000) sr = Number(m[1]);
+          }
           const buf = new ArrayBuffer(44 + raw.length);
           const v = new DataView(buf);
           const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -1804,37 +1905,177 @@
         }
       }
 
-      async function fetchStudioSegmentBlob(seg, nsPrefix) {
-        if (!seg || !seg.text) return null;
-        const cacheKey = (nsPrefix || 'coerj_portal_v3') + '_' + seg.key;
-        const cached = await idbGetAudioBlob(cacheKey);
-        if (cached && cached.size > 44) return cached;
+      // Extract audio base64 from ANY Apps Script / Gemini TTS response shape
+      function extractTtsAudioPayload(data) {
+        if (!data || typeof data !== 'object') return { b64: '', mime: '' };
+        const candPart = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0];
+        const candInline = candPart && candPart.inlineData;
+        const b64 =
+          data.audioBase64 ||
+          data.audio ||
+          data.audioContent ||
+          data.pcmBase64 ||
+          data.wavBase64 ||
+          data.base64 ||
+          (data.inlineData && data.inlineData.data) ||
+          (candInline && candInline.data) ||
+          (data.result && (data.result.audioBase64 || data.result.audio || data.result.data)) ||
+          (typeof data.data === 'string' && data.data.length > 200 ? data.data : '');
+        const mime =
+          data.mimeType ||
+          (data.inlineData && data.inlineData.mimeType) ||
+          (candInline && candInline.mimeType) ||
+          '';
+        return { b64: String(b64 || ''), mime: String(mime || '') };
+      }
+
+      async function requestTtsFromAppsScript(payload) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
         try {
           const res = await fetch(APPS_SCRIPT_URL, {
             method: 'POST',
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'callGeminiTTS',
-              text: seg.text,
-              style: seg.style || '',
-              voiceName: seg.voiceName || 'Sulafat'
-            })
+            body: JSON.stringify(payload),
+            signal: ctrl ? ctrl.signal : undefined
           });
+          if (tm) clearTimeout(tm);
           if (!res.ok) return null;
-          const data = JSON.parse((await res.text()) || '{}');
-          const b64 = data.audioBase64 || data.audio || data.audioContent || (data.inlineData && data.inlineData.data);
-          if (!b64) return null;
-          const blob = pcm16ToWavBlob(b64, 24000);
-          if (blob && blob.size > 44) {
-            idbPutAudioBlob(cacheKey, blob);
-            return blob;
-          }
-        } catch (_) {}
+          const rawTxt = await res.text();
+          if (!rawTxt) return null;
+          let data = null;
+          try { data = JSON.parse(rawTxt); } catch (_) { return null; }
+          const extracted = extractTtsAudioPayload(data);
+          if (!extracted.b64) return null;
+          return pcm16ToWavBlob(extracted.b64, 24000, extracted.mime);
+        } catch (_) {
+          if (tm) clearTimeout(tm);
+          return null;
+        }
+      }
+
+      async function fetchStudioSegmentBlob(seg, nsPrefix) {
+        if (!seg || !seg.text) return null;
+        const cacheKey = (nsPrefix || 'coerj_portal_v3') + '_' + seg.key;
+        const cached = await idbGetAudioBlob(cacheKey);
+        if (cached && cached.size > 44) return cached;
+
+        // Attempt 1: Full studio payload with voice style
+        let blob = await requestTtsFromAppsScript({
+          action: 'callGeminiTTS',
+          text: seg.text,
+          style: seg.style || '',
+          voiceName: seg.voiceName || 'Sulafat'
+        });
+
+        // Attempt 2 (Automatic retry after 750ms without optional style field if rate-limited or rejected)
+        if (!blob || blob.size <= 44) {
+          await new Promise(function (r) { setTimeout(r, 750); });
+          blob = await requestTtsFromAppsScript({
+            action: 'callGeminiTTS',
+            text: seg.text,
+            voiceName: seg.voiceName || 'Sulafat'
+          });
+        }
+
+        if (blob && blob.size > 44) {
+          idbPutAudioBlob(cacheKey, blob);
+          return blob;
+        }
         return null;
       }
 
-      function playGwWavBlob(blob, sid) {
+      // Direct PCM16 WAV -> WebAudio AudioBuffer Parser (100% reliable on iOS/Safari/Chrome even at 24kHz)
+      function parsePcmWavToAudioBuffer(ctx, arrayBuf) {
+        try {
+          if (!ctx || !arrayBuf || arrayBuf.byteLength <= 44) return null;
+          const v = new DataView(arrayBuf);
+          if (v.getUint32(0, false) !== 0x52494646 || v.getUint32(8, false) !== 0x57415645) return null;
+          let offset = 12;
+          let numChannels = 1;
+          let sampleRate = 24000;
+          let bitsPerSample = 16;
+          let audioFormat = 1;
+          let dataOffset = -1;
+          let dataSize = 0;
+
+          while (offset + 8 <= arrayBuf.byteLength) {
+            const chunkId = v.getUint32(offset, false);
+            const chunkSize = v.getUint32(offset + 4, true);
+            if (chunkId === 0x666D7420) { // 'fmt '
+              audioFormat = v.getUint16(offset + 8, true);
+              numChannels = Math.max(1, v.getUint16(offset + 10, true));
+              sampleRate = Math.max(8000, v.getUint32(offset + 12, true));
+              bitsPerSample = v.getUint16(offset + 22, true);
+            } else if (chunkId === 0x64617461) { // 'data'
+              dataOffset = offset + 8;
+              dataSize = Math.min(chunkSize, arrayBuf.byteLength - dataOffset);
+              break;
+            }
+            offset += 8 + chunkSize + (chunkSize % 2);
+          }
+
+          if (audioFormat !== 1 || bitsPerSample !== 16 || dataOffset < 0 || dataSize < 4) return null;
+          const bytesPerFrame = numChannels * 2;
+          const frameCount = Math.floor(dataSize / bytesPerFrame);
+          if (frameCount <= 0) return null;
+
+          const audioBuf = ctx.createBuffer(numChannels, frameCount, sampleRate);
+          for (let ch = 0; ch < numChannels; ch++) {
+            const out = audioBuf.getChannelData(ch);
+            for (let i = 0; i < frameCount; i++) {
+              const sample = v.getInt16(dataOffset + i * bytesPerFrame + ch * 2, true);
+              out[i] = sample < 0 ? sample / 32768 : sample / 32767;
+            }
+          }
+          return audioBuf;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function playGwWavViaWebAudio(blob, sid) {
+        const ctx = ensureGwSymphonyGraph();
+        if (!ctx || !gwVoiceGain) return false;
+        try {
+          if (ctx.state === 'suspended') await ctx.resume();
+          const arrayBuf = await blob.arrayBuffer();
+          if (gwVoiceSessionId !== sid) return false;
+
+          let audioBuf = parsePcmWavToAudioBuffer(ctx, arrayBuf);
+          if (!audioBuf) {
+            audioBuf = await new Promise(function (resolve) {
+              try {
+                const p = ctx.decodeAudioData(arrayBuf.slice(0), function (decoded) { resolve(decoded); }, function () { resolve(null); });
+                if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
+              } catch (_) { resolve(null); }
+            });
+          }
+          if (!audioBuf || gwVoiceSessionId !== sid) return false;
+
+          return await new Promise(function (resolve) {
+            try {
+              const src = ctx.createBufferSource();
+              src.buffer = audioBuf;
+              src.connect(gwVoiceGain);
+              gwActiveVoiceSource = src;
+              src.onended = function () {
+                if (gwActiveVoiceSource === src) gwActiveVoiceSource = null;
+                try { src.disconnect(); } catch (_) {}
+                resolve(true);
+              };
+              src.start(0);
+            } catch (_) {
+              resolve(false);
+            }
+          });
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function playGwWavViaHtmlAudio(blob, sid) {
         return new Promise(function (resolve) {
           if (gwVoiceSessionId !== sid || !blob || blob.size <= 44) { resolve(false); return; }
           try {
@@ -1861,6 +2102,15 @@
         });
       }
 
+      async function playGwWavBlob(blob, sid) {
+        if (gwVoiceSessionId !== sid || !blob || blob.size <= 44) return false;
+        // Primary: Unlocked WebAudio BufferSource (Immune to iOS/Safari/Sandbox autoplay blocks!)
+        const okWebAudio = await playGwWavViaWebAudio(blob, sid);
+        if (okWebAudio || gwVoiceSessionId !== sid) return okWebAudio;
+        // Fallback: HTMLAudioElement
+        return await playGwWavViaHtmlAudio(blob, sid);
+      }
+
       function updatePortalVoiceUi(pillText, isActive) {
         if (portalVoiceLabel) {
           portalVoiceLabel.textContent = (gwActiveTrack === 'portal' && (gwVoicePlaying || gwVoiceLoading)) ? '❚❚ หยุดเสียง AI' : '▶ เสียง AI';
@@ -1885,6 +2135,14 @@
         gwVoicePlaying = false;
         gwVoiceLoading = false;
         gwActiveTrack = '';
+        if (gwActiveVoiceSource) {
+          try {
+            gwActiveVoiceSource.onended = null;
+            gwActiveVoiceSource.stop();
+            gwActiveVoiceSource.disconnect();
+          } catch (_) {}
+          gwActiveVoiceSource = null;
+        }
         if (gwSharedAudio) {
           try { gwSharedAudio.pause(); gwSharedAudio.currentTime = 0; } catch (_) {}
         }
@@ -1903,9 +2161,9 @@
         gwActiveTrack = 'portal';
         gwVoicePlaying = true;
         gwVoiceLoading = true;
-        updatePortalVoiceUi('กำลังเตรียมเสียง AI ต้อนรับ (ไทย / EN)...', true);
+        updatePortalVoiceUi('กำลังเชื่อมต่อเสียง AI ต้อนรับ (ไทย / EN)...', true);
 
-        // 2-Step Lookahead Prefetch for gapless continuation across all 5 segments
+        // Sequential Single-Clip Lookahead Prefetch (NEVER fires 3 concurrent TTS requests -> zero 429!)
         const prefetchQueue = {};
         const requestSeg = function (idx) {
           if (idx >= PORTAL_WELCOME_SEGMENTS.length) return null;
@@ -1915,20 +2173,20 @@
           return prefetchQueue[idx];
         };
 
-        requestSeg(0);
-        requestSeg(1);
+        let playedAny = false;
 
         for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
           if (gwVoiceSessionId !== sid) return;
           const seg = PORTAL_WELCOME_SEGMENTS[i];
-          requestSeg(i + 1);
-          requestSeg(i + 2);
           gwVoiceLoading = true;
           updatePortalVoiceUi('กำลังเตรียมเสียง AI (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')...', true);
 
           const blob = await requestSeg(i);
           if (gwVoiceSessionId !== sid) return;
           if (!blob || blob.size <= 44) continue;
+
+          // Only prefetch the NEXT single clip AFTER current clip is ready & starts playing!
+          if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) requestSeg(i + 1);
 
           gwVoiceLoading = false;
           duckGwMusic(true);
@@ -1939,8 +2197,9 @@
             true
           );
 
-          await playGwWavBlob(blob, sid);
+          const ok = await playGwWavBlob(blob, sid);
           if (gwVoiceSessionId !== sid) return;
+          if (ok) playedAny = true;
           if (seg.gapAfterMs > 0) {
             await new Promise(function (r) { setTimeout(r, seg.gapAfterMs); });
           }
@@ -1951,13 +2210,16 @@
           gwVoiceLoading = false;
           gwActiveTrack = '';
           duckGwMusic(false);
-          updatePortalVoiceUi('แตะการ์ดเพื่อฟังเสียงต้อนรับอีกครั้ง', false);
+          if (playedAny) {
+            updatePortalVoiceUi('แตะการ์ดเพื่อฟังเสียงต้อนรับอีกครั้ง', false);
+          } else {
+            updatePortalVoiceUi('เซิร์ฟเวอร์เสียง AI ไม่ตอบสนอง • แตะการ์ดเพื่อลองใหม่', true);
+          }
         }
       }
 
       // ======================================================================
-      // 4. 120fps CENTERED GRAND WELCOME (MATCHING PEACH CARD SIZE) ->
-      //    ULTRA-SMOOTH LEFT (WEBSITE) & RIGHT (PEACH TREE) BENTO SPLIT
+      // 4. 120fps ZERO-STUTTER CENTERED WELCOME -> LEFT/RIGHT BENTO SPLIT
       // ======================================================================
       const portalTopHeader = document.getElementById('portalTopHeader');
       const bentoGrid = document.getElementById('bentoGrid');
@@ -1967,13 +2229,19 @@
       let introDismissed = false;
       let introBaseLeft = 0, introBaseTop = 0, introW = 540, introH = 600;
 
+      function resetSpatialFocus() {
+        if (bentoGrid) bentoGrid.classList.remove('is-focusing');
+        allBentoTiles.forEach(function (t) {
+          t.classList.remove('card-spotlight', 'card-spotlight-video', 'card-spotlight-peach', 'card-recede');
+        });
+      }
+
       function positionIntroCardExact() {
         if (!portalIntroCard || !moonlitBentoCardEl || introDismissed) return;
         const vw = window.innerWidth || 1280;
         const vh = window.innerHeight || 720;
         const headerBottom = portalTopHeader ? Math.ceil(portalTopHeader.getBoundingClientRect().bottom) : 64;
 
-        // Measure unscaled exact dimensions of the Peach Tree Card (#moonlitBentoCard)
         const peachW = moonlitBentoCardEl.offsetWidth || Math.round(moonlitBentoCardEl.getBoundingClientRect().width) || 620;
         const peachH = moonlitBentoCardEl.offsetHeight || Math.round(moonlitBentoCardEl.getBoundingClientRect().height) || 620;
 
@@ -1998,54 +2266,48 @@
         if (introDismissed) return;
         introDismissed = true;
 
-        // 1. Minimal <0.5ms gesture unlock + golden ripple bloom on click frame
+        introFxCtrl.stop();
         unlockGwAudioGesture();
+        startGwMusic();
         spawnWelcomeRipple(portalIntroCard, ev);
 
-        // 2. Glide grand centered Welcome Card smoothly toward Top-Left #welcomeCard (uniform scale -> ZERO squash!)
         const targetRect = welcomeCard ? welcomeCard.getBoundingClientRect() : null;
+        const dx = targetRect && targetRect.width > 40
+          ? (targetRect.left + targetRect.width * 0.5) - (introBaseLeft + introW * 0.5)
+          : 0;
+        const dy = targetRect && targetRect.height > 40
+          ? (targetRect.top + targetRect.height * 0.5) - (introBaseTop + introH * 0.5)
+          : 0;
+        const uniformScale = targetRect && targetRect.width > 40
+          ? Math.max(0.56, Math.min(0.92, Math.min(targetRect.width / Math.max(1, introW), targetRect.height / Math.max(1, introH))))
+          : 0.72;
+
         if (portalIntroOverlay) portalIntroOverlay.classList.add('is-docking');
+        if (portalIntroCard) portalIntroCard.classList.add('is-gliding');
+        if (portalAudioBar) portalAudioBar.classList.add('is-visible');
 
-        if (portalIntroCard && targetRect && targetRect.width > 40) {
-          const introCenterX = introBaseLeft + introW * 0.5;
-          const introCenterY = introBaseTop + introH * 0.5;
-          // Compensate waiting translate3d(28px, 14px, 0) for pixel-exact target center
-          const targetCenterX = (targetRect.left + targetRect.width * 0.5) - 28;
-          const targetCenterY = (targetRect.top + targetRect.height * 0.5) - 14;
-          const dx = targetCenterX - introCenterX;
-          const dy = targetCenterY - introCenterY;
-          const targetUnscaledW = welcomeCard.offsetWidth || targetRect.width;
-          const uniformScale = Math.max(0.58, Math.min(0.88, targetUnscaledW / Math.max(1, introW)));
-
-          portalIntroCard.classList.add('is-gliding');
-          requestAnimationFrame(function () {
-            portalIntroCard.style.transform = 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0px) scale(' + uniformScale.toFixed(4) + ')';
-            portalIntroCard.classList.add('is-fading-out');
-          });
-        }
-
-        // 3. Simultaneously reveal 3-card Bento stage: Website glides in from LEFT, Peach Tree from RIGHT!
-        dockFxCtrl.start();
         requestAnimationFrame(function () {
+          if (portalIntroCard) {
+            portalIntroCard.style.transform =
+              'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0px) scale(' + uniformScale.toFixed(4) + ')';
+            portalIntroCard.classList.add('is-fading-out');
+          }
           if (bentoGrid) {
             bentoGrid.classList.remove('is-intro-waiting');
             bentoGrid.classList.add('is-intro-revealing');
           }
-          if (portalAudioBar) portalAudioBar.classList.add('is-visible');
         });
 
-        // 4. Defer audio synthesis & Studio 24kHz TTS fetch by 140ms so first glide frames lock at 60/120fps!
         setTimeout(function () {
-          startGwMusic();
           startPortalWelcomeNarration();
-        }, 140);
+        }, 120);
 
-        // 5. Clean up intro overlay once choreography completes
         setTimeout(function () {
-          introFxCtrl.stop();
+          attachDeferredHallReverb();
+          dockFxCtrl.start();
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           if (bentoGrid) bentoGrid.classList.remove('is-intro-revealing');
-        }, 920);
+        }, 760);
       }
 
       if (portalIntroCard) {
@@ -2058,7 +2320,10 @@
         welcomeCard.addEventListener('click', function (ev) {
           spawnWelcomeRipple(welcomeCard, ev);
           unlockGwAudioGesture();
-          if (!gwMusicEnabled) startGwMusic();
+          if (!gwMusicEnabled) {
+            startGwMusic();
+            attachDeferredHallReverb();
+          }
           startPortalWelcomeNarration();
         });
       }
@@ -2071,13 +2336,12 @@
       if (portalMusicBtn) {
         portalMusicBtn.addEventListener('click', function () {
           if (gwMusicEnabled) stopGwMusic();
-          else startGwMusic();
+          else { unlockGwAudioGesture(); startGwMusic(); attachDeferredHallReverb(); }
         });
       }
 
       // ======================================================================
       // 5. WEBSITE ORGAN CLOUD 2.0 DIRECT PRELUDE & SEAMLESS TRANSITION
-      //    (ZERO LEGACY SITE — DIRECT ULTRA-SMOOTH HANDOFF TO website.html)
       // ======================================================================
       let gwAutoNavTimer = null;
 
@@ -2095,6 +2359,68 @@
           el.classList.toggle('opacity-45', !isCurrent);
           el.classList.toggle('font-semibold', activeIdx >= 0 && idx === activeIdx);
         });
+      }
+
+      async function startBetaAiNarration() {
+        stopGwVoice();
+        clearTimeout(gwAutoNavTimer);
+        const sid = ++gwVoiceSessionId;
+        gwActiveTrack = 'beta';
+        gwVoicePlaying = true;
+        gwVoiceLoading = true;
+        highlightCaptionSegment(0);
+        updateBetaAudioUi('กำลังเตรียมเสียง AI สตูดิโอ 24kHz...', 'ช่วงที่ 1 / 3 • Studio 24kHz AI Voice');
+
+        const prefetch = {};
+        const reqSeg = function (idx) {
+          if (idx >= BETA_WELCOME_SEGMENTS.length) return null;
+          if (!prefetch[idx]) prefetch[idx] = fetchStudioSegmentBlob(BETA_WELCOME_SEGMENTS[idx], 'coerj_gw_v2');
+          return prefetch[idx];
+        };
+
+        let playedAny = false;
+
+        for (let i = 0; i < BETA_WELCOME_SEGMENTS.length; i++) {
+          if (gwVoiceSessionId !== sid) return;
+          gwVoiceLoading = true;
+          highlightCaptionSegment(i);
+          updateBetaAudioUi('⏳ กำลังเตรียมเสียง AI (' + (i + 1) + '/3)...', 'ช่วงที่ ' + (i + 1) + ' / 3 • Studio 24kHz AI Voice');
+
+          const blob = await reqSeg(i);
+          if (gwVoiceSessionId !== sid) return;
+          if (!blob || blob.size <= 44) continue;
+
+          if (i + 1 < BETA_WELCOME_SEGMENTS.length) reqSeg(i + 1);
+
+          gwVoiceLoading = false;
+          duckGwMusic(true);
+          updateBetaAudioUi('🔊 กำลังบรรยายแนะนำ website organ cloud 2.0', 'ช่วงที่ ' + (i + 1) + ' / 3 • Studio 24kHz AI Voice');
+
+          const ok = await playGwWavBlob(blob, sid);
+          if (gwVoiceSessionId !== sid) return;
+          if (ok) playedAny = true;
+          if (i < BETA_WELCOME_SEGMENTS.length - 1) {
+            await new Promise(function (r) { setTimeout(r, 160); });
+          }
+        }
+
+        if (gwVoiceSessionId === sid) {
+          gwVoicePlaying = false;
+          gwVoiceLoading = false;
+          gwActiveTrack = '';
+          duckGwMusic(false);
+          highlightCaptionSegment(-1);
+          if (playedAny) {
+            updateBetaAudioUi('✓ บรรยายเสร็จสิ้น — กำลังพาเข้าสู่เว็บไซต์...', 'พร้อมเข้าสู่ website organ cloud 2.0');
+            gwAutoNavTimer = setTimeout(function () {
+              if (websiteGatewayOverlay && websiteGatewayOverlay.classList.contains('is-open')) {
+                navigateUltraSmoothToWebsite();
+              }
+            }, 1400);
+          } else {
+            updateBetaAudioUi('⚠️ เซิร์ฟเวอร์เสียง AI ไม่ตอบสนองชั่วคราว', 'กดปุ่มฟังอีกครั้ง หรือกดเข้าสู่เว็บไซต์ได้เลยค่ะ');
+          }
+        }
       }
 
       function navigateUltraSmoothToWebsite() {
@@ -2156,6 +2482,7 @@
         websiteGatewayOverlay.classList.add('is-open');
         setTimeout(function () {
           startGwMusic();
+          attachDeferredHallReverb();
           startBetaAiNarration();
         }, 90);
       }
@@ -2174,15 +2501,16 @@
       window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && websiteGatewayOverlay && websiteGatewayOverlay.classList.contains('is-open')) closeWebsitePrelude(); });
       if (toggleBetaVoiceBtn) {
         toggleBetaVoiceBtn.addEventListener('click', function () {
-          if (gwActiveTrack === 'beta' && gwVoicePlaying) {
+          if (gwActiveTrack === 'beta' && (gwVoicePlaying || gwVoiceLoading)) {
             stopGwVoice();
             updateBetaAudioUi('❚❚ หยุดเสียง AI ชั่วคราว', 'กดปุ่มเพื่อฟังอีกครั้ง หรือเข้าสู่เว็บไซต์ได้เลยค่ะ');
           } else {
+            unlockGwAudioGesture();
             startBetaAiNarration();
           }
         });
       }
-      if (toggleBetaMusicBtn) toggleBetaMusicBtn.addEventListener('click', function () { if (gwMusicEnabled) stopGwMusic(); else startGwMusic(); });
+      if (toggleBetaMusicBtn) toggleBetaMusicBtn.addEventListener('click', function () { if (gwMusicEnabled) stopGwMusic(); else { unlockGwAudioGesture(); startGwMusic(); attachDeferredHallReverb(); } });
       if (enterBetaPortalNowBtn) enterBetaPortalNowBtn.addEventListener('click', function (e) { e.preventDefault(); navigateUltraSmoothToWebsite(); });
 
       // ======================================================================
@@ -2201,13 +2529,8 @@
           const ch = Math.max(1, r.height);
           const ratio = 16 / 9;
           let fw, fh;
-          if (cw / ch > ratio) {
-            fw = cw * 1.06;
-            fh = fw / ratio;
-          } else {
-            fh = ch * 1.06;
-            fw = fh * ratio;
-          }
+          if (cw / ch > ratio) { fw = cw * 1.06; fh = fw / ratio; }
+          else { fh = ch * 1.06; fw = fh * ratio; }
           vimeoCoverFrame.style.width = Math.ceil(fw) + 'px';
           vimeoCoverFrame.style.height = Math.ceil(fh) + 'px';
         } catch (_) {}
@@ -2219,13 +2542,11 @@
           const maxW = Math.max(220, cliffTextZone.clientWidth - 8);
           fitCliffHeadline.style.fontSize = '';
           fitCliffYear.style.fontSize = '';
-
           const baseMain = parseFloat(window.getComputedStyle(fitCliffHeadline).fontSize) || 21;
           const mainW = fitCliffHeadline.scrollWidth;
           if (mainW > maxW && mainW > 0) {
             fitCliffHeadline.style.fontSize = Math.max(13, Math.floor(baseMain * (maxW / mainW) * 10) / 10) + 'px';
           }
-
           const baseYear = parseFloat(window.getComputedStyle(fitCliffYear).fontSize) || 28;
           const yearW = fitCliffYear.scrollWidth;
           if (yearW > maxW && yearW > 0) {
@@ -2243,7 +2564,6 @@
         const pCanvas = document.getElementById('portalPetals3dCanvas');
         if (!stage || !bgCanvas) return;
 
-        // 7A. Mount Modular WebGPU/WebGL2 Engine on Real Host (Fresh Canvas Swap + Dawn 2D Safety)
         let mountedExternal = false;
         let fallbackRunning = false;
         let canvasLockedBy2D = false;
@@ -2286,9 +2606,9 @@
           fallbackRunning = true;
           let bloom = 0.16, cycleT = 0, lastTs = performance.now();
           const resize = function () {
-            const r = stage.getBoundingClientRect();
-            const w = Math.max(280, Math.round(r.width)), h = Math.max(420, Math.round(r.height));
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+            const w = Math.max(280, Math.round(stage.offsetWidth || 640));
+            const h = Math.max(420, Math.round(stage.offsetHeight || 620));
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
             bgCanvas.width = Math.round(w * dpr); bgCanvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           };
@@ -2311,7 +2631,7 @@
             const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
             lastTs = now;
             const t = now * 0.001;
-            const W = stage.clientWidth || 640, H = stage.clientHeight || 620;
+            const W = stage.offsetWidth || 640, H = stage.offsetHeight || 620;
 
             bloom = Math.min(1, bloom + dt * 0.028);
             cycleT = (cycleT + dt) % 31.5;
@@ -2386,7 +2706,6 @@
           }
         }
 
-        // 7B. Foreground 78 Slow-Motion 3D Fly-Out-of-Screen Peach Petals
         if (!pCanvas || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         const pCtx = pCanvas.getContext('2d');
         if (!pCtx) return;
@@ -2433,9 +2752,9 @@
         const petals = Array.from({ length: TOTAL }, function (_, i) { return spawnP({}, i, true); });
         let PW = 640, PH = 620;
         function resizeP() {
-          const r = stage.getBoundingClientRect();
-          PW = Math.max(280, Math.round(r.width)); PH = Math.max(400, Math.round(r.height));
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+          PW = Math.max(280, Math.round(stage.offsetWidth || 640));
+          PH = Math.max(400, Math.round(stage.offsetHeight || 620));
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
           pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
@@ -2446,7 +2765,7 @@
 
         function renderPetals(now) {
           requestAnimationFrame(renderPetals);
-          if (document.hidden || PW <= 0 || PH <= 0) return;
+          if (document.hidden || !introDismissed || PW <= 0 || PH <= 0) return;
           const rDt = Math.min(0.05, Math.max(0.001, (now - lastT) * 0.001));
           lastT = now; sDt += (rDt - sDt) * 0.16;
           const dt = sDt, t = now * 0.001;
@@ -2482,7 +2801,6 @@
       // ======================================================================
       // 8. ZERO-FLASH IMMEDIATE POSITIONING + CLEAN BOOTSTRAP
       // ======================================================================
-      // Position the centered Welcome card IMMEDIATELY before first paint -> ZERO horizontal-bar snap!
       positionIntroCardExact();
       requestAnimationFrame(function () {
         if (!introDismissed) {
@@ -2497,6 +2815,7 @@
         portalBooted = true;
         fitVimeoCover();
         fitHeadlineText();
+        dockFxCtrl.renderOnce();
         if (!introDismissed) {
           positionIntroCardExact();
           introFxCtrl.start();
@@ -2506,8 +2825,12 @@
         window.addEventListener('resize', function () {
           fitVimeoCover();
           fitHeadlineText();
-          if (!introDismissed) positionIntroCardExact();
-          else dockFxCtrl.resize();
+          if (!introDismissed) {
+            positionIntroCardExact();
+            dockFxCtrl.renderOnce();
+          } else {
+            dockFxCtrl.resize();
+          }
         });
       }
 
@@ -2520,3 +2843,4 @@
   </script>
 </body>
 </html>
+```
