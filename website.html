@@ -36,7 +36,7 @@
 
         if (isRealHost) {
           const s = document.createElement('script');
-          s.src = './hero-peach-engine.js?v=202743';
+          s.src = './hero-peach-engine.js?v=202744';
           s.async = false;
           s.onerror = function () { window.__COERJ_WEB_ENGINE_FAILED = true; };
           document.head.appendChild(s);
@@ -1355,12 +1355,20 @@
               localStorage.setItem('rjcloud_theme_v2', cur);
               localStorage.setItem('rjcloud_portal_theme_v2', cur);
             } catch (_) {}
+
+            if (!window.__COERJ_WEB_REAL_HOST) {
+              showToast('โหมดพรีวิว: บนเว็บจริง coerj.com ปุ่มนี้จะละลายฉากกลับหน้าพอร์ทัล 3 การ์ดทันทีค่ะ');
+              return;
+            }
+
             if (veil) {
               veil.classList.remove('is-cleared');
               veil.classList.add('is-leaving');
-              setTimeout(function () { window.location.href = './index.html?theme=' + encodeURIComponent(cur); }, 360);
+              setTimeout(function () {
+                try { window.location.href = './index.html?theme=' + encodeURIComponent(cur); } catch (_) {}
+              }, 360);
             } else {
-              window.location.href = './index.html?theme=' + encodeURIComponent(cur);
+              try { window.location.href = './index.html?theme=' + encodeURIComponent(cur); } catch (_) {}
             }
           });
         });
