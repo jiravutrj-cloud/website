@@ -1,21 +1,28 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#141923" />
+  <meta name="theme-color" content="#e6ebf0" />
   <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning organ cloud 2.0" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
-  <!-- 1. ซิงค์โหมดมืด/สว่างทันที + โหลดโมดูลเอนจินต้นดอกท้ออรุณรุ่ง ./hero-peach-engine.js?v=202743 บนโดเมนจริง -->
+  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลดโมดูลเอนจินต้นดอกท้ออรุณรุ่ง ./hero-peach-engine.js?v=202743 บนโดเมนจริง -->
   <script>
     (function () {
       try {
-        const saved = localStorage.getItem('rjcloud_portal_theme_v2') || localStorage.getItem('rjcloud_theme_v2');
-        const mode = saved === 'light' ? 'light' : 'dark';
+        const params = new URLSearchParams(window.location.search);
+        const paramTheme = params.get('theme');
+        const saved = paramTheme || localStorage.getItem('rjcloud_theme_v3');
+        const mode = saved === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'light' ? '#e6ebf0' : '#141923');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#141923' : '#e6ebf0');
+        if (paramTheme === 'light' || paramTheme === 'dark') {
+          localStorage.setItem('rjcloud_theme_v3', mode);
+          localStorage.setItem('rjcloud_theme_v2', mode);
+          localStorage.setItem('rjcloud_portal_theme_v2', mode);
+        }
       } catch (_) {}
 
       try {
@@ -66,28 +73,32 @@
 
   <style>
     /* ========================================================================
-     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS (DARK & LIGHT NEUMORPHIC SOFT UI)
+     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS (STANDARD LIGHT & DARK NEUMORPHIC)
      * ======================================================================== */
-    :root, html[data-theme="dark"] {
-      --shell-bg: #141923;
-      --shell-text: #f4f7fb;
-      --shell-muted: #9eb0c7;
-      --card-border: rgba(255, 255, 255, 0.11);
-      --card-border-hover: rgba(253, 230, 138, 0.45);
-      --card-shadow: 0 26px 64px -22px rgba(2, 6, 18, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-      --btn-shadow-raised: 6px 6px 14px #0a0e16, -5px -5px 12px #202838;
-      --btn-shadow-pressed: inset 4px 4px 10px #0a0e16, inset -4px -4px 10px #202838;
-    }
-
-    html[data-theme="light"] {
+    :root, html[data-theme="light"] {
       --shell-bg: #e6ebf0;
       --shell-text: #1b2735;
       --shell-muted: #5a6d82;
+      --accent-teal: #247870;
+      --accent-rose: #d9486b;
       --card-border: rgba(255, 255, 255, 0.86);
       --card-border-hover: rgba(36, 120, 112, 0.45);
       --card-shadow: 14px 14px 30px #c3ccd8, -12px -12px 26px #ffffff;
       --btn-shadow-raised: 6px 6px 14px #c5ced9, -6px -6px 14px #ffffff;
       --btn-shadow-pressed: inset 4px 4px 9px #c5ced9, inset -4px -4px 9px #ffffff;
+    }
+
+    html[data-theme="dark"] {
+      --shell-bg: #141923;
+      --shell-text: #f4f7fb;
+      --shell-muted: #9eb0c7;
+      --accent-teal: #5eead4;
+      --accent-rose: #fda4af;
+      --card-border: rgba(255, 255, 255, 0.11);
+      --card-border-hover: rgba(253, 230, 138, 0.45);
+      --card-shadow: 0 26px 64px -22px rgba(2, 6, 18, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      --btn-shadow-raised: 6px 6px 14px #0a0e16, -5px -5px 12px #202838;
+      --btn-shadow-pressed: inset 4px 4px 10px #0a0e16, inset -4px -4px 10px #202838;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -133,10 +144,136 @@
     .neu-pill-btn:active { transform: scale(0.96); box-shadow: var(--btn-shadow-pressed); }
 
     /* ========================================================================
-     * 2. BENTO 3-CARD STAGE & GPU COMPOSITOR FOCUS TRANSITIONS
+     * 6. ULTRA-SMOOTH COMPOSITOR-ONLY CENTERED WELCOME -> LEFT/RIGHT BENTO SPLIT
+     *    - Welcome intro card matches exact dimensions of Peach Tree card, centered
+     *    - On tap: Website card glides in from LEFT, Peach Tree glides in from RIGHT
+     *    - Animates ONLY transform & opacity -> Locked 60/120fps on all devices
      * ======================================================================== */
-    .bento-stage-grid {
-      perspective: 1600px;
+    .portal-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: auto;
+    }
+    .portal-intro-overlay.is-docking { pointer-events: none; }
+    .portal-intro-overlay.is-done { display: none !important; pointer-events: none !important; }
+
+    .portal-intro-backdrop {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(238, 242, 247, 0.98) 0%, rgba(226, 232, 240, 0.99) 100%);
+      opacity: 1;
+      will-change: opacity;
+      transition: opacity 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="dark"] .portal-intro-backdrop {
+      background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(22, 30, 46, 0.97) 0%, rgba(12, 17, 27, 0.99) 100%);
+    }
+    .portal-intro-overlay.is-docking .portal-intro-backdrop { opacity: 0; }
+
+    .portal-intro-card {
+      position: fixed;
+      margin: 0;
+      border-radius: 30px;
+      box-shadow: 0 38px 92px -24px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+      contain: layout paint;
+      transform-origin: center center;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      opacity: 1;
+    }
+    html[data-theme="dark"] .portal-intro-card {
+      box-shadow: 0 38px 92px -22px rgba(4, 8, 24, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    }
+    .portal-intro-card.is-gliding {
+      pointer-events: none;
+      transition:
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.50s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .portal-intro-card.is-fading-out {
+      opacity: 0;
+    }
+
+    .intro-tap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: rgba(8, 15, 34, 0.52);
+      border: 1px solid rgba(255, 244, 224, 0.42);
+      color: #ffffff;
+      font-family: 'Prompt', 'Anuphan', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      box-shadow: 0 10px 24px -6px rgba(0, 6, 22, 0.62);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      animation: introHintPulse 2.6s ease-in-out infinite;
+    }
+    .portal-intro-card:hover:not(.is-gliding) .intro-tap-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(253, 230, 138, 0.85);
+      transform: translateY(-1px);
+    }
+    .portal-intro-card.is-gliding .intro-tap-pill {
+      opacity: 0;
+      transform: translateY(6px);
+      animation: none;
+    }
+    @keyframes introHintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.36), 0 10px 24px -6px rgba(0, 6, 22, 0.62); }
+      50% { box-shadow: 0 0 0 7px rgba(253, 230, 138, 0), 0 12px 28px -6px rgba(244, 114, 182, 0.46); }
+    }
+
+    /* Hide 3-card Bento cleanly behind Welcome stage, then part LEFT (Website) & RIGHT (Peach Tree) ultra-smoothly */
+    .bento-stage-grid.is-intro-waiting #welcomeCard {
+      opacity: 0;
+      transform: translate3d(28px, 14px, 0) scale(1.035);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: none;
+    }
+    .bento-stage-grid.is-intro-waiting #videoPortalCard {
+      opacity: 0;
+      transform: translate3d(-48px, 16px, 0) scale(0.955);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: none;
+    }
+    .bento-stage-grid.is-intro-waiting #moonlitBentoCard {
+      opacity: 0;
+      transform: translate3d(52px, 0, 0) scale(0.96);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: none;
+    }
+
+    .bento-stage-grid.is-intro-revealing #welcomeCard {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.14s,
+        opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+    }
+    .bento-stage-grid.is-intro-revealing #videoPortalCard {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.84s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
+        opacity 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
+    }
+    .bento-stage-grid.is-intro-revealing #moonlitBentoCard {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.84s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+        opacity 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
     }
     .bento-tile {
       position: relative;
@@ -465,112 +602,6 @@
     @keyframes waterDrift { from { transform: translateX(0); } to { transform: translateX(-380px); } }
 
     /* ========================================================================
-     * 6. ULTRA-SMOOTH COMPOSITOR-ONLY WELCOME INTRO -> BENTO DOCKING
-     *    - Exact pixel-matched width/height -> ZERO aspect distortion
-     *    - Animates ONLY transform & opacity -> Locked 60/120fps on all devices
-     * ======================================================================== */
-    .portal-intro-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 95;
-      pointer-events: auto;
-    }
-    .portal-intro-overlay.is-docking { pointer-events: none; }
-    .portal-intro-overlay.is-done { display: none !important; pointer-events: none !important; }
-
-    .portal-intro-backdrop {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 80% 70% at 50% 44%, rgba(12, 22, 42, 0.86) 0%, rgba(7, 11, 20, 0.96) 100%);
-      opacity: 1;
-      will-change: opacity;
-      transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    html[data-theme="light"] .portal-intro-backdrop {
-      background: radial-gradient(ellipse 80% 70% at 50% 44%, rgba(230, 235, 240, 0.90) 0%, rgba(197, 206, 217, 0.96) 100%);
-    }
-    .portal-intro-overlay.is-docking .portal-intro-backdrop { opacity: 0; }
-
-    .portal-intro-card {
-      position: fixed;
-      margin: 0;
-      border-radius: 30px;
-      box-shadow: 0 38px 90px -22px rgba(4, 8, 24, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      overflow: hidden;
-      contain: layout paint;
-      transform-origin: center center;
-      backface-visibility: hidden;
-      will-change: transform, opacity;
-      opacity: 1;
-    }
-    .portal-intro-card.is-gliding {
-      pointer-events: none;
-      transition:
-        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.22s ease;
-    }
-    .portal-intro-card.is-fading-out {
-      opacity: 0;
-    }
-
-    .intro-tap-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 18px;
-      border-radius: 9999px;
-      background: rgba(8, 15, 34, 0.52);
-      border: 1px solid rgba(255, 244, 224, 0.42);
-      color: #ffffff;
-      font-family: 'Prompt', 'Anuphan', sans-serif;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.015em;
-      box-shadow: 0 10px 24px -6px rgba(0, 6, 22, 0.62);
-      transition: opacity 0.24s ease, transform 0.24s ease;
-      animation: introHintPulse 2.6s ease-in-out infinite;
-    }
-    .portal-intro-card:hover:not(.is-gliding) .intro-tap-pill {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(253, 230, 138, 0.85);
-      transform: translateY(-1px);
-    }
-    .portal-intro-card.is-gliding .intro-tap-pill {
-      opacity: 0;
-      transform: translateY(6px);
-      animation: none;
-    }
-    @keyframes introHintPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.36), 0 10px 24px -6px rgba(0, 6, 22, 0.62); }
-      50% { box-shadow: 0 0 0 7px rgba(253, 230, 138, 0), 0 12px 28px -6px rgba(244, 114, 182, 0.46); }
-    }
-
-    /* Keep docked welcomeCard invisible without layout thrash until seamless handoff */
-    .bento-stage-grid.is-intro-waiting #welcomeCard,
-    .bento-stage-grid.is-intro-revealing #welcomeCard.is-awaiting-dock {
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-      transition: none !important;
-    }
-    .bento-stage-grid.is-intro-waiting #videoPortalCard,
-    .bento-stage-grid.is-intro-waiting #moonlitBentoCard {
-      transform: translate3d(0, 18px, 0) scale(0.965);
-      opacity: 0.28;
-      will-change: transform, opacity;
-      transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .bento-stage-grid.is-intro-revealing #videoPortalCard,
-    .bento-stage-grid.is-intro-revealing #moonlitBentoCard {
-      transform: translate3d(0, 0, 0) scale(1);
-      opacity: 1;
-      transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* ========================================================================
      * 7. WEBSITE ORGAN CLOUD 2.0 DIRECT PRELUDE MODAL & SEAMLESS NAV VEIL
      *    (ZERO LEGACY SITE — 100% ORGAN CLOUD 2.0 CONTINUOUS EXPERIENCE)
      * ======================================================================== */
@@ -744,7 +775,7 @@
   <div class="shell-bg-grid" aria-hidden="true"></div>
 
   <!-- ========================================================================
-       INITIAL WELCOME INTRO OVERLAY (STYLE 04 ULTIMATE ROYAL DAWN -> 120fps GPU GLIDE)
+       INITIAL WELCOME INTRO OVERLAY (EXACT SIZE OF PEACH CARD • CENTERED STAGE)
        ======================================================================== -->
   <div id="portalIntroOverlay" class="portal-intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome Center of Excellence in Organ Transplantation">
     <div class="portal-intro-backdrop" aria-hidden="true"></div>
@@ -753,7 +784,7 @@
       role="button"
       tabindex="0"
       aria-label="แตะเพื่อเปิดพอร์ทัลพร้อมเสียง AI ต้อนรับ"
-      class="portal-intro-card welcome-sky-card p-6 sm:p-7 flex flex-col justify-between text-white"
+      class="portal-intro-card welcome-sky-card p-7 sm:p-10 flex flex-col justify-between text-white"
     >
       <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
       <div class="absolute inset-0 pointer-events-none z-[5] overflow-hidden" aria-hidden="true">
@@ -765,18 +796,18 @@
 
       <!-- Top Bar -->
       <div class="relative z-20 flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[9.5px] sm:text-[10px] font-mono tracking-wider text-amber-100/95">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-mono tracking-wider text-amber-100/95">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
           <span>RAJAVITHI HOSPITAL • COE</span>
         </span>
-        <span id="introLiveClock" class="font-mono text-[10.5px] text-amber-100/85"></span>
+        <span id="introLiveClock" class="font-mono text-[11px] sm:text-xs text-amber-100/85"></span>
       </div>
 
-      <!-- Center Royal Dawn Hero Composition (Pixel-Matched to #welcomeCard for Zero-Snap Handoff) -->
-      <div class="relative z-20 my-auto py-2 flex flex-col items-center text-center gap-2">
+      <!-- Center Grand Royal Dawn Hero Composition (Sized Majestically to Match Peach Card) -->
+      <div class="relative z-20 my-auto py-4 flex flex-col items-center text-center gap-3 sm:gap-4">
         <div class="peach-emblem-wrap">
           <div class="peach-emblem-aura"></div>
-          <svg width="48" height="48" viewBox="0 0 80 80" fill="none" aria-hidden="true" class="relative z-10 drop-shadow-[0_4px_14px_rgba(251,182,206,0.62)]">
+          <svg width="64" height="64" viewBox="0 0 80 80" fill="none" aria-hidden="true" class="relative z-10 drop-shadow-[0_6px_18px_rgba(251,182,206,0.68)]">
             <defs>
               <radialGradient id="petalCrystalIntro" cx="50%" cy="30%" r="72%">
                 <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
@@ -789,7 +820,7 @@
                 <stop offset="100%" stop-color="#f59e0b" />
               </radialGradient>
             </defs>
-            <circle cx="40" cy="40" r="35" stroke="rgba(253,230,138,0.40)" stroke-width="0.9" stroke-dasharray="3 4" />
+            <circle cx="40" cy="40" r="35" stroke="rgba(253,230,138,0.42)" stroke-width="0.9" stroke-dasharray="3 4" />
             <g transform="translate(40,40)">
               <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(0)" />
               <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(72)" />
@@ -802,10 +833,10 @@
           </svg>
         </div>
 
-        <div class="welcome-word font-display text-5xl sm:text-[58px] leading-none m-0">welcome</div>
+        <div class="welcome-word font-display text-6xl sm:text-7xl md:text-[78px] leading-none m-0">welcome</div>
 
-        <div class="w-full max-w-[240px] flex items-center justify-center -my-1">
-          <svg viewBox="0 0 260 28" class="w-full h-5 overflow-visible" fill="none" aria-hidden="true">
+        <div class="w-full max-w-[300px] flex items-center justify-center -my-1">
+          <svg viewBox="0 0 260 28" class="w-full h-6 overflow-visible" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="ecgGradIntro" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
@@ -820,23 +851,23 @@
           </svg>
         </div>
 
-        <div class="space-y-0.5">
-          <p class="font-display font-medium text-[9.5px] sm:text-[11px] tracking-[0.22em] uppercase text-amber-100/95 m-0">
+        <div class="space-y-1.5">
+          <p class="font-display font-medium text-[11px] sm:text-xs tracking-[0.26em] uppercase text-amber-100/95 m-0">
             CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
           </p>
-          <p class="font-sans text-[11.5px] sm:text-xs text-white/85 m-0">
+          <p class="font-sans text-xs sm:text-sm text-white/90 m-0">
             ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
           </p>
         </div>
 
-        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-amber-200/30 text-[10px] font-display text-amber-100/95">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 border border-amber-200/35 text-[11px] sm:text-xs font-display text-amber-100/95">
           <span>✦</span>
           <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
         </div>
       </div>
 
       <!-- Bottom Tap Pill -->
-      <div class="relative z-20 flex items-center justify-center min-h-[36px]">
+      <div class="relative z-20 flex items-center justify-center min-h-[44px]">
         <span class="intro-tap-pill">
           <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
           <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ (ไทย / EN)</span>
@@ -846,17 +877,17 @@
   </div>
 
   <!-- ========================================================================
-       MAIN PORTAL WRAPPER: HEADER + 3-CARD BENTO GRID + FOOTER
+       MAIN PORTAL WRAPPER: HEADER (ALWAYS ACCESSIBLE z-100) + 3-CARD BENTO GRID + FOOTER
        ======================================================================== -->
   <div class="relative z-10 min-h-[100svh] max-w-[1380px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
 
-    <!-- Top Portal Bar -->
-    <header class="flex flex-wrap items-center justify-between gap-2.5 px-1">
+    <!-- Top Portal Bar (z-[100] so Light/Dark toggle works cleanly on Welcome Screen too!) -->
+    <header id="portalTopHeader" class="relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0" style="background: var(--shell-bg); box-shadow: var(--btn-shadow-pressed); border: 1px solid var(--card-border);">🌸</span>
         <div class="leading-tight min-w-0">
           <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block truncate">
-            organ <span class="text-teal-400">cloud</span> <span class="font-mono text-[10.5px] text-rose-400">2.0</span>
+            organ <span style="color: var(--accent-teal);">cloud</span> <span class="font-mono text-[10.5px]" style="color: var(--accent-rose);">2.0</span>
           </span>
           <span class="font-mono text-[10px] tracking-wider uppercase block truncate" style="color: var(--shell-muted);">
             RAJAVITHI HOSPITAL • GATEWAY PORTAL
@@ -875,8 +906,8 @@
         </div>
 
         <button id="themeToggleBtn" type="button" class="neu-pill-btn px-3.5 py-1.5 text-[11.5px] font-display font-bold" aria-label="สลับโหมดสว่างหรือมืด">
-          <span id="themeIcon">☀️</span>
-          <span id="themeLabel" class="hidden sm:inline">โหมดสว่าง</span>
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel" class="hidden sm:inline">โหมดมืด</span>
         </button>
       </div>
     </header>
@@ -890,7 +921,7 @@
         <!-- CARD 1 (TOP-LEFT): WELCOME — STYLE 04 ULTIMATE ROYAL DAWN -->
         <section
           id="welcomeCard"
-          class="bento-tile welcome-sky-card is-awaiting-dock flex-1 min-h-[330px] sm:min-h-[360px] p-6 sm:p-7 flex flex-col justify-between text-white select-none cursor-pointer"
+          class="bento-tile welcome-sky-card flex-1 min-h-[330px] sm:min-h-[360px] p-6 sm:p-7 flex flex-col justify-between text-white select-none cursor-pointer"
           title="แตะเพื่อฟังเสียง AI แนะนำพอร์ทัลอีกครั้ง"
         >
           <canvas id="welcomeFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
@@ -1192,23 +1223,24 @@
       const introLiveClock = document.getElementById('introLiveClock');
 
       function applyPortalTheme(mode, persist) {
-        const next = mode === 'light' ? 'light' : 'dark';
+        const next = mode === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', next === 'light' ? '#e6ebf0' : '#141923');
+        if (meta) meta.setAttribute('content', next === 'dark' ? '#141923' : '#e6ebf0');
         if (themeIcon) themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = next === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
         if (persist) {
           try {
+            localStorage.setItem('rjcloud_theme_v3', next);
             localStorage.setItem('rjcloud_portal_theme_v2', next);
             localStorage.setItem('rjcloud_theme_v2', next);
           } catch (_) {}
         }
       }
-      applyPortalTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
+      applyPortalTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
       if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', function () {
-          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+          const cur = document.documentElement.getAttribute('data-theme') || 'light';
           applyPortalTheme(cur === 'dark' ? 'light' : 'dark', true);
         });
       }
@@ -1224,37 +1256,57 @@
       setInterval(updateClock, 15000);
 
       // ======================================================================
-      // 2. STYLE 04 ULTIMATE ROYAL DAWN — SINGLE-ACTIVE CANVAS FX CONTROLLER
-      //    (Only ONE Welcome canvas animates at a time -> ZERO double GPU paint!)
+      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (INTRO <-> BENTO)
+      //    - Runs ONLY ONE canvas loop at a time so GPU stays locked at 60/120fps
       // ======================================================================
-      const welcomeCard = document.getElementById('welcomeCard');
       const portalIntroOverlay = document.getElementById('portalIntroOverlay');
       const portalIntroCard = document.getElementById('portalIntroCard');
+      const welcomeCard = document.getElementById('welcomeCard');
       const introFxCanvas = document.getElementById('introFxCanvas');
       const welcomeFxCanvas = document.getElementById('welcomeFxCanvas');
 
       function createRoyalDawnCanvasController(cardEl, canvasEl) {
-        if (!cardEl || !canvasEl) return { start: function () {}, stop: function () {}, resize: function () {} };
+        if (!cardEl || !canvasEl) {
+          return { resize: function () {}, start: function () {}, stop: function () {} };
+        }
         const ctx = canvasEl.getContext('2d');
-        if (!ctx) return { start: function () {}, stop: function () {}, resize: function () {} };
+        if (!ctx) {
+          return { resize: function () {}, start: function () {}, stop: function () {} };
+        }
 
-        let W = 480, H = 340, running = false, rafId = null, lastTs = performance.now();
+        let W = 540, H = 480;
+        let running = false;
+        let rafId = null;
+        let lastTs = performance.now();
+
         const petals = Array.from({ length: 18 }, function (_, i) {
           return {
-            x: Math.random(), y: Math.random(),
-            vx: 0.016 + Math.random() * 0.022, vy: 0.010 + Math.random() * 0.018,
-            size: 5 + Math.random() * 7.5, rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.78, ph: Math.random() * Math.PI * 2, tint: i % 3
+            x: Math.random(),
+            y: Math.random(),
+            vx: 0.014 + Math.random() * 0.022,
+            vy: 0.010 + Math.random() * 0.018,
+            size: 5.5 + Math.random() * 7.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.78,
+            ph: Math.random() * Math.PI * 2,
+            tint: i % 3
           };
         });
+
         const dust = Array.from({ length: 34 }, function () {
-          return { x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.4, vy: -(0.006 + Math.random() * 0.012), ph: Math.random() * Math.PI * 2 };
+          return {
+            x: Math.random(),
+            y: Math.random(),
+            r: 0.65 + Math.random() * 1.4,
+            vy: -(0.006 + Math.random() * 0.013),
+            ph: Math.random() * Math.PI * 2
+          };
         });
 
         function resize() {
           const r = cardEl.getBoundingClientRect();
-          W = Math.max(220, Math.round(r.width));
-          H = Math.max(200, Math.round(r.height));
+          W = Math.max(240, Math.round(cardEl.offsetWidth || r.width || 480));
+          H = Math.max(240, Math.round(cardEl.offsetHeight || r.height || 360));
           const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
           canvasEl.width = Math.round(W * dpr);
           canvasEl.height = Math.round(H * dpr);
@@ -1412,445 +1464,40 @@
       });
 
       // ======================================================================
-      // 3. GRAND CINEMATIC DAWN SYMPHONY + STUDIO 24kHz AI VOICE ENGINE
-      //    - Strictly Studio 24kHz Sulafat (Zero browser speechSynthesis!)
-      //    - Deferred Reverb Initialization so Intro Glide Frame 0 is 120fps!
+      // 4. 120fps CENTERED GRAND WELCOME (MATCHING PEACH CARD SIZE) ->
+      //    ULTRA-SMOOTH LEFT (WEBSITE) & RIGHT (PEACH TREE) BENTO SPLIT
       // ======================================================================
-      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
-      const WEBSITE_ORGAN_CLOUD_URL = './website.html';
-      const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-
-      // Complete 5-Part Bilingual Portal Welcome Script (TH + EN, Zero Truncation)
-      const PORTAL_WELCOME_SEGMENTS = [
-        {
-          id: 'p1',
-          style: 'พูดภาษาอังกฤษสลับไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม มั่นใจ คมชัดระดับสตูดิโอ ทันสมัยและเป็นมิตรเหมือนพิธีกรต้อนรับระดับสากล',
-          text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
-        },
-        {
-          id: 'p2a_th',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น นุ่มนวล ชัดถ้อยชัดคำ คมชัดระดับสตูดิโอ เป็นมิตรและสง่างาม',
-          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข่าวสารประชาสัมพันธ์ และในปี 2027 พร้อมเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ'
-        },
-        {
-          id: 'p2b_th',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ซาบซึ้ง นุ่มนวล เปี่ยมด้วยเมตตาแห่งการให้ชีวิต พูดจบประโยคอย่างสง่างามและชัดเจนทุกคำ',
-          text: 'การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต การบริจาคอวัยวะ จึงเป็นกุศลใหญ่ครั้งสุดท้าย ที่คนคนนึงจะทำได้ ในวันที่เราจากโลกนี้ไปแล้ว เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจให้ผู้รับได้ถึงแปดชีวิต ขอบคุณค่ะ'
-        },
-        {
-          id: 'p3a_en',
-          lang: 'en-US',
-          style: 'Speak in warm, graceful, studio-clear international English with gentle poise, like a prestigious medical center host',
-          text: 'You may explore our website for organ donation and transplantation services, news, and announcements. In 2027, we are launching the Organ Cloud 2.0 e-Learning system to elevate organ donation and transplantation to the 2027 standard.'
-        },
-        {
-          id: 'p3b_en',
-          lang: 'en-US',
-          style: 'Speak in warm, heartfelt, deeply compassionate, studio-clear international English with gentle poise and gratitude',
-          text: 'The greatest gift of all is the gift of life. Organ donation is the final great act of kindness a person can make after leaving this world, because one donor’s life can give the gift of breath to up to eight lives. Thank you.'
-        }
-      ];
-
-      // Website organ cloud 2.0 Prelude Narration (3 Segments)
-      const BETA_WELCOME_SEGMENTS = [
-        {
-          id: 'gw1',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สุขุม สง่างาม และเปี่ยมด้วยความหวังแบบพิธีกรทางการแพทย์ระดับประเทศ',
-          text: 'ขอต้อนรับเข้าสู่เว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ ค่ะ นับตั้งแต่กระทรวงสาธารณสุขได้บรรจุ Service Plan สาขาการรับบริจาคและปลูกถ่ายอวัยวะ และรณรงค์ร่วมกับสภากาชาดไทยอย่างต่อเนื่อง'
-        },
-        {
-          id: 'gw2',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ซาบซึ้ง ชัดถ้อยชัดคำ และเปี่ยมด้วยเมตตา',
-          text: 'ตัวชี้วัดที่สำคัญที่สุด คือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตาย ที่ช่วยต่อลมหายใจให้ผู้ป่วยภาวะอวัยวะวายระยะสุดท้าย ได้รับการผ่าตัดปลูกถ่ายอวัยวะและกลับมามีชีวิตใหม่อีกครั้ง'
-        },
-        {
-          id: 'gw3',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่ภาคภูมิใจ อบอุ่น และสง่างามระดับสตูดิโอ',
-          text: 'ด้วยเกียรติประวัติอันยาวนาน โรงพยาบาลราชวิถีเป็นโรงพยาบาลแห่งแรกของประเทศไทย ที่ผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงเปลี่ยนปอดข้างเดียวสำเร็จในปีพุทธศักราช 2532 ยินดีต้อนรับสู่เว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ ค่ะ'
-        }
-      ];
-
-      // IndexedDB Audio Cache
-      const IDB_NAME = 'coerj_studio_audio_cache_v2';
-      const IDB_STORE = 'wav_clips';
-      let idbPromise = null;
-      function openAudioDb() {
-        if (idbPromise) return idbPromise;
-        idbPromise = new Promise(function (resolve) {
-          if (!('indexedDB' in window)) { resolve(null); return; }
-          try {
-            const req = indexedDB.open(IDB_NAME, 1);
-            req.onupgradeneeded = function () {
-              const db = req.result;
-              if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-            };
-            req.onsuccess = function () { resolve(req.result); };
-            req.onerror = function () { resolve(null); };
-          } catch (_) { resolve(null); }
-        });
-        return idbPromise;
-      }
-      async function readCachedClip(key) {
-        const db = await openAudioDb();
-        if (!db) return null;
-        return new Promise(function (resolve) {
-          try {
-            const tx = db.transaction(IDB_STORE, 'readonly');
-            const r = tx.objectStore(IDB_STORE).get(key);
-            r.onsuccess = function () { resolve(r.result instanceof Blob ? r.result : null); };
-            r.onerror = function () { resolve(null); };
-          } catch (_) { resolve(null); }
-        });
-      }
-      async function writeCachedClip(key, blob) {
-        const db = await openAudioDb();
-        if (!db || !(blob instanceof Blob)) return;
-        try {
-          const tx = db.transaction(IDB_STORE, 'readwrite');
-          tx.objectStore(IDB_STORE).put(blob, key);
-        } catch (_) {}
-      }
-
-      function pcm16ToWavBlob(b64, sampleRate) {
-        try {
-          let clean = String(b64 || '').replace(/^data:audio\/[^;]+;base64,/, '').replace(/\s+/g, '');
-          while (clean.length % 4 !== 0) clean += '=';
-          const bin = window.atob(clean);
-          const raw = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
-          if (raw.length > 44 && raw[0] === 0x52 && raw[1] === 0x49) return new Blob([raw], { type: 'audio/wav' });
-          const sr = sampleRate || 24000;
-          const buf = new ArrayBuffer(44 + raw.length);
-          const v = new DataView(buf);
-          const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-          ws(0, 'RIFF'); v.setUint32(4, 36 + raw.length, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-          v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
-          v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, raw.length, true);
-          new Uint8Array(buf, 44).set(raw);
-          return new Blob([buf], { type: 'audio/wav' });
-        } catch (_) { return null; }
-      }
-
-      async function fetchStudioSegmentBlob(seg, versionTag) {
-        const cacheKey = versionTag + '_' + seg.id;
-        const cached = await readCachedClip(cacheKey);
-        if (cached && cached.size > 128) return cached;
-        try {
-          const res = await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'callGeminiTTS',
-              text: seg.text,
-              style: seg.style || '',
-              voiceName: 'Sulafat'
-            })
-          });
-          if (!res.ok) return null;
-          const data = JSON.parse((await res.text()) || '{}');
-          const b64 = data.audioBase64 || data.audio || data.audioContent || (data.inlineData && data.inlineData.data);
-          if (!b64) return null;
-          const blob = pcm16ToWavBlob(b64, 24000);
-          if (blob && blob.size > 128) writeCachedClip(cacheKey, blob);
-          return blob;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      // Grand Cinematic Dawn Symphony Engine (5-Layer WebAudio + Lightweight Hall Reverb + Compressor)
-      let gwAudioCtx = null, gwMasterGain = null, gwMusicFilter = null, gwReverbNode = null;
-      let gwMusicTimer = null, gwMusicEnabled = false, gwBarIdx = 0;
-      let sharedVoiceAudio = null, sharedVoiceUrl = null;
-      let gwVoiceSessionId = 0, gwVoicePlaying = false, gwVoiceLoading = false, gwActiveTrack = '';
-
-      function ensureSymphonyGraph() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!gwAudioCtx) {
-          gwAudioCtx = new AC();
-          const comp = gwAudioCtx.createDynamicsCompressor();
-          comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3.2; comp.attack.value = 0.015; comp.release.value = 0.25;
-          gwMusicFilter = gwAudioCtx.createBiquadFilter();
-          gwMusicFilter.type = 'lowpass';
-          gwMusicFilter.frequency.value = 3600;
-          gwMasterGain = gwAudioCtx.createGain();
-          gwMasterGain.gain.value = 0.0001;
-
-          // Lightweight 1.6s stereo hall reverb (fast creation, rich concert depth)
-          const sr = gwAudioCtx.sampleRate;
-          const len = Math.floor(sr * 1.6);
-          const ir = gwAudioCtx.createBuffer(2, len, sr);
-          for (let ch = 0; ch < 2; ch++) {
-            const d = ir.getChannelData(ch);
-            for (let i = 0; i < len; i++) {
-              const env = Math.pow(1 - i / len, 2.6);
-              d[i] = (Math.random() * 2 - 1) * env * 0.42;
-            }
-          }
-          gwReverbNode = gwAudioCtx.createConvolver();
-          gwReverbNode.buffer = ir;
-          const wetGain = gwAudioCtx.createGain();
-          wetGain.gain.value = 0.36;
-
-          gwMusicFilter.connect(gwMasterGain);
-          gwMusicFilter.connect(gwReverbNode);
-          gwReverbNode.connect(wetGain);
-          wetGain.connect(gwMasterGain);
-          gwMasterGain.connect(comp);
-          comp.connect(gwAudioCtx.destination);
-        }
-        if (gwAudioCtx.state === 'suspended') {
-          try { gwAudioCtx.resume(); } catch (_) {}
-        }
-        return gwAudioCtx;
-      }
-
-      function unlockGwAudioGesture() {
-        if (!sharedVoiceAudio) {
-          sharedVoiceAudio = new Audio();
-          sharedVoiceAudio.playsInline = true;
-          sharedVoiceAudio.preload = 'auto';
-        }
-        try {
-          sharedVoiceAudio.src = SILENT_UNLOCK_WAV;
-          const p = sharedVoiceAudio.play();
-          if (p && typeof p.then === 'function') p.then(function () { sharedVoiceAudio.pause(); }).catch(function () {});
-        } catch (_) {}
-      }
-
-      function playSynthTone(freq, startT, dur, type, vol, detuneCents) {
-        if (!gwAudioCtx || !gwMusicFilter) return;
-        const osc = gwAudioCtx.createOscillator();
-        const g = gwAudioCtx.createGain();
-        osc.type = type || 'sine';
-        osc.frequency.setValueAtTime(freq, startT);
-        if (detuneCents) osc.detune.setValueAtTime(detuneCents, startT);
-        g.gain.setValueAtTime(0.0001, startT);
-        g.gain.linearRampToValueAtTime(vol, startT + Math.min(0.32, dur * 0.25));
-        g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
-        osc.connect(g);
-        g.connect(gwMusicFilter);
-        osc.start(startT);
-        osc.stop(startT + dur + 0.05);
-      }
-
-      function playOpeningBloomChime() {
-        const ctx = ensureSymphonyGraph();
-        if (!ctx) return;
-        const now = ctx.currentTime + 0.02;
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
-          playSynthTone(f, now + i * 0.085, 2.2, 'triangle', 0.085 - i * 0.01, (i - 2) * 3);
-        });
-      }
-
-      const SYMPHONY_BARS = [
-        { bass: 174.61, pad: [261.63, 329.63, 392.00, 440.00], arp: [523.25, 659.25, 783.99, 659.25], mel: [880.00, 783.99] },
-        { bass: 130.81, pad: [261.63, 329.63, 392.00, 493.88], arp: [523.25, 587.33, 659.25, 783.99], mel: [659.25, 783.99] },
-        { bass: 146.83, pad: [220.00, 261.63, 329.63, 392.00], arp: [440.00, 523.25, 659.25, 587.33], mel: [659.25, 587.33] },
-        { bass: 196.00, pad: [246.94, 293.66, 392.00, 440.00], arp: [493.88, 587.33, 783.99, 659.25], mel: [587.33, 523.25] }
-      ];
-
-      function scheduleSymphonyBar() {
-        if (!gwMusicEnabled || !gwAudioCtx) return;
-        const bar = SYMPHONY_BARS[gwBarIdx % SYMPHONY_BARS.length];
-        gwBarIdx += 1;
-        const t0 = gwAudioCtx.currentTime + 0.04;
-        const barDur = 3.8;
-        // 1. Warm Cello Bass
-        playSynthTone(bar.bass, t0, barDur, 'triangle', 0.14, 0);
-        playSynthTone(bar.bass * 0.5, t0, barDur, 'sine', 0.11, 0);
-        // 2. Stereo Orchestral Strings Pad
-        bar.pad.forEach(function (f, idx) {
-          playSynthTone(f, t0, barDur, 'sawtooth', 0.022, idx % 2 === 0 ? -6 : 6);
-          playSynthTone(f, t0, barDur, 'sine', 0.042, idx % 2 === 0 ? 4 : -4);
-        });
-        // 3. Piano-Harp Arpeggio
-        bar.arp.forEach(function (f, i) {
-          playSynthTone(f, t0 + i * (barDur / 4), 1.45, 'triangle', 0.052, 0);
-        });
-        // 4. Dawn Melody Line
-        bar.mel.forEach(function (f, i) {
-          playSynthTone(f, t0 + i * (barDur / 2) + 0.25, 1.9, 'sine', 0.056, 2);
-        });
-      }
-
-      function duckGwMusic(isSpeaking) {
-        if (!gwAudioCtx || !gwMasterGain || !gwMusicFilter || !gwMusicEnabled) return;
-        const now = gwAudioCtx.currentTime;
-        const targetGain = isSpeaking ? 0.16 : 0.44;
-        const targetFreq = isSpeaking ? 1750 : 3800;
-        gwMasterGain.gain.cancelScheduledValues(now);
-        gwMasterGain.gain.setTargetAtTime(targetGain, now, 0.28);
-        gwMusicFilter.frequency.cancelScheduledValues(now);
-        gwMusicFilter.frequency.setTargetAtTime(targetFreq, now, 0.28);
-      }
-
-      const portalAudioBar = document.getElementById('portalAudioBar');
-      const portalVoiceBtn = document.getElementById('portalVoiceBtn');
-      const portalVoiceLabel = document.getElementById('portalVoiceLabel');
-      const portalMusicBtn = document.getElementById('portalMusicBtn');
-      const portalMusicLabel = document.getElementById('portalMusicLabel');
-      const welcomeLivePill = document.getElementById('welcomeLivePill');
-      const welcomeLiveText = document.getElementById('welcomeLiveText');
-
-      const websiteGatewayOverlay = document.getElementById('websiteGatewayOverlay');
-      const closeGatewayBtn = document.getElementById('closeGatewayBtn');
-      const cancelPreludeBtn = document.getElementById('cancelPreludeBtn');
-      const toggleBetaVoiceBtn = document.getElementById('toggleBetaVoiceBtn');
-      const toggleBetaMusicBtn = document.getElementById('toggleBetaMusicBtn');
-      const enterBetaPortalNowBtn = document.getElementById('enterBetaPortalNowBtn');
-      const aiWaveBars = document.getElementById('aiWaveBars');
-      const aiVoiceStatusTag = document.getElementById('aiVoiceStatusTag');
-      const aiStepProgressText = document.getElementById('aiStepProgressText');
-      const aiCaptionBox = document.getElementById('aiCaptionBox');
-      const gwProgressFill = document.getElementById('gwProgressFill');
-      const seamlessNavVeil = document.getElementById('seamlessNavVeil');
-
-      function updateMusicButtonsUi() {
-        if (portalMusicLabel) portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
-        if (toggleBetaMusicBtn) toggleBetaMusicBtn.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
-      }
-
-      function startGwMusic() {
-        const ctx = ensureSymphonyGraph();
-        if (!ctx) return;
-        if (gwMusicEnabled) { duckGwMusic(gwVoicePlaying && !gwVoiceLoading); return; }
-        gwMusicEnabled = true;
-        updateMusicButtonsUi();
-        playOpeningBloomChime();
-        duckGwMusic(gwVoicePlaying && !gwVoiceLoading);
-        scheduleSymphonyBar();
-        clearInterval(gwMusicTimer);
-        gwMusicTimer = setInterval(scheduleSymphonyBar, 3780);
-      }
-
-      function stopGwMusic() {
-        gwMusicEnabled = false;
-        clearInterval(gwMusicTimer);
-        gwMusicTimer = null;
-        if (gwAudioCtx && gwMasterGain) {
-          const now = gwAudioCtx.currentTime;
-          gwMasterGain.gain.cancelScheduledValues(now);
-          gwMasterGain.gain.setTargetAtTime(0.0001, now, 0.18);
-        }
-        updateMusicButtonsUi();
-      }
-
-      function updatePortalVoiceUi(statusText) {
-        const active = gwActiveTrack === 'portal' && (gwVoicePlaying || gwVoiceLoading);
-        if (portalVoiceLabel) portalVoiceLabel.textContent = active ? '❚❚ หยุดเสียง AI' : '▶ ฟัง AI ต้อนรับ';
-        if (welcomeLivePill) welcomeLivePill.classList.toggle('is-active', active);
-        if (welcomeLiveText && statusText) welcomeLiveText.textContent = statusText;
-      }
-
-      function updateBetaAudioUi(statusText, subText) {
-        if (aiVoiceStatusTag && statusText) aiVoiceStatusTag.textContent = statusText;
-        if (aiStepProgressText && subText) aiStepProgressText.textContent = subText;
-        if (aiWaveBars) aiWaveBars.classList.toggle('is-live', gwActiveTrack === 'beta' && gwVoicePlaying && !gwVoiceLoading);
-        if (toggleBetaVoiceBtn) toggleBetaVoiceBtn.textContent = (gwActiveTrack === 'beta' && gwVoicePlaying) ? '❚❚ หยุดเสียง AI' : '▶ เล่นเสียง AI';
-      }
-
-      function stopGwVoice() {
-        gwVoiceSessionId += 1;
-        gwVoicePlaying = false;
-        gwVoiceLoading = false;
-        gwActiveTrack = '';
-        if (sharedVoiceAudio) {
-          try { sharedVoiceAudio.pause(); sharedVoiceAudio.currentTime = 0; } catch (_) {}
-        }
-        if (sharedVoiceUrl) {
-          try { URL.revokeObjectURL(sharedVoiceUrl); } catch (_) {}
-          sharedVoiceUrl = null;
-        }
-        duckGwMusic(false);
-        updatePortalVoiceUi('');
-        updateBetaAudioUi('❚❚ หยุดเสียง AI ชั่วคราว', 'กดปุ่มเพื่อฟังอีกครั้ง หรือเข้าสู่เว็บไซต์ได้เลยค่ะ');
-      }
-
-      function playGwWavBlob(blob, sid) {
-        return new Promise(function (resolve) {
-          if (!blob || gwVoiceSessionId !== sid) { resolve(false); return; }
-          if (!sharedVoiceAudio) { sharedVoiceAudio = new Audio(); sharedVoiceAudio.playsInline = true; }
-          if (sharedVoiceUrl) { try { URL.revokeObjectURL(sharedVoiceUrl); } catch (_) {} }
-          sharedVoiceUrl = URL.createObjectURL(blob);
-          sharedVoiceAudio.src = sharedVoiceUrl;
-          const finish = function (ok) {
-            sharedVoiceAudio.onended = null;
-            sharedVoiceAudio.onerror = null;
-            resolve(ok);
-          };
-          sharedVoiceAudio.onended = function () { finish(true); };
-          sharedVoiceAudio.onerror = function () { finish(false); };
-          const p = sharedVoiceAudio.play();
-          if (p && typeof p.catch === 'function') p.catch(function () { finish(false); });
-        });
-      }
-
-      async function startPortalWelcomeNarration() {
-        stopGwVoice();
-        const sid = ++gwVoiceSessionId;
-        gwActiveTrack = 'portal'; gwVoicePlaying = true; gwVoiceLoading = true;
-        updatePortalVoiceUi('กำลังเตรียมเสียง AI สตูดิโอ 24kHz...');
-
-        let look1 = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v3');
-        let look2 = PORTAL_WELCOME_SEGMENTS[1] ? fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[1], 'coerj_portal_v3') : null;
-
-        for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
-          if (gwVoiceSessionId !== sid) return;
-          const seg = PORTAL_WELCOME_SEGMENTS[i];
-          gwVoiceLoading = true;
-          updatePortalVoiceUi(seg.lang === 'en-US' ? 'กำลังเตรียมเสียงภาษาอังกฤษ...' : 'กำลังเตรียมเสียง AI (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')...');
-          const blob = await look1;
-          if (gwVoiceSessionId !== sid) return;
-          look1 = look2;
-          look2 = (i + 2 < PORTAL_WELCOME_SEGMENTS.length) ? fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 2], 'coerj_portal_v3') : null;
-          if (!blob || blob.size <= 44) continue;
-          gwVoiceLoading = false;
-          duckGwMusic(true);
-          updatePortalVoiceUi(seg.lang === 'en-US' ? 'AI กำลังต้อนรับ (English)' : 'AI กำลังต้อนรับ (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')');
-          await playGwWavBlob(blob, sid);
-          if (gwVoiceSessionId !== sid) return;
-          if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) await new Promise(function (r) { setTimeout(r, 85); });
-        }
-        if (gwVoiceSessionId === sid) {
-          gwVoicePlaying = false; gwVoiceLoading = false; gwActiveTrack = '';
-          duckGwMusic(false);
-          updatePortalVoiceUi('');
-        }
-      }
-
-      // ======================================================================
-      // 4. 120fps PIXEL-EXACT COMPOSITOR-ONLY INTRO -> BENTO HANDOFF (ZERO STUTTER!)
-      // ======================================================================
+      const portalTopHeader = document.getElementById('portalTopHeader');
       const bentoGrid = document.getElementById('bentoGrid');
       const videoPortalCardEl = document.getElementById('videoPortalCard');
       const moonlitBentoCardEl = document.getElementById('moonlitBentoCard');
       const allBentoTiles = [welcomeCard, videoPortalCardEl, moonlitBentoCardEl].filter(Boolean);
       let introDismissed = false;
-      let introBaseLeft = 0, introBaseTop = 0;
+      let introBaseLeft = 0, introBaseTop = 0, introW = 540, introH = 600;
 
       function positionIntroCardExact() {
-        if (!portalIntroCard || !welcomeCard || introDismissed) return;
+        if (!portalIntroCard || !moonlitBentoCardEl || introDismissed) return;
         const vw = window.innerWidth || 1280;
         const vh = window.innerHeight || 720;
-        const targetRect = welcomeCard.getBoundingClientRect();
+        const headerBottom = portalTopHeader ? Math.ceil(portalTopHeader.getBoundingClientRect().bottom) : 64;
 
-        // Match #welcomeCard's exact layout width/height so gliding to scale(1) has ZERO reflow or aspect distortion!
-        const w = Math.min(Math.round(vw * 0.92), Math.max(300, Math.round(targetRect.width || 480)));
-        const h = Math.min(Math.round(vh * 0.80), Math.max(320, Math.round(targetRect.height || 360)));
-        introBaseLeft = Math.round((vw - w) * 0.5);
-        introBaseTop = Math.round((vh - h) * 0.5);
+        // Measure unscaled exact dimensions of the Peach Tree Card (#moonlitBentoCard)
+        const peachW = moonlitBentoCardEl.offsetWidth || Math.round(moonlitBentoCardEl.getBoundingClientRect().width) || 620;
+        const peachH = moonlitBentoCardEl.offsetHeight || Math.round(moonlitBentoCardEl.getBoundingClientRect().height) || 620;
 
-        const introScale = vw >= 1024 ? Math.min(1.16, (vw * 0.48) / w) : Math.min(1.04, (vw * 0.94) / w);
+        const availW = Math.max(280, Math.round(vw - 28));
+        const availH = Math.max(360, Math.round(vh - headerBottom - 28));
+        introW = Math.min(availW, Math.max(300, Math.round(peachW)));
+        introH = Math.min(availH, Math.max(440, Math.round(peachH)));
 
-        portalIntroCard.style.width = w + 'px';
-        portalIntroCard.style.height = h + 'px';
+        introBaseLeft = Math.round((vw - introW) * 0.5);
+        introBaseTop = Math.round(headerBottom + Math.max(12, (vh - headerBottom - introH) * 0.5));
+
+        portalIntroCard.style.width = introW + 'px';
+        portalIntroCard.style.height = introH + 'px';
         portalIntroCard.style.left = introBaseLeft + 'px';
         portalIntroCard.style.top = introBaseTop + 'px';
-        portalIntroCard.style.transform = 'translate3d(0px, 0px, 0px) scale(' + introScale.toFixed(4) + ')';
+        portalIntroCard.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
         introFxCtrl.resize();
       }
 
@@ -1858,46 +1505,54 @@
         if (introDismissed) return;
         introDismissed = true;
 
-        // 1. Minimal <0.5ms gesture unlock ONLY on click frame
+        // 1. Minimal <0.5ms gesture unlock + golden ripple bloom on click frame
         unlockGwAudioGesture();
         spawnWelcomeRipple(portalIntroCard, ev);
 
-        // 2. Measure exact destination coordinates & trigger pure GPU translate3d + scale(1)
+        // 2. Glide grand centered Welcome Card smoothly toward Top-Left #welcomeCard (uniform scale -> ZERO squash!)
         const targetRect = welcomeCard ? welcomeCard.getBoundingClientRect() : null;
         if (portalIntroOverlay) portalIntroOverlay.classList.add('is-docking');
-        if (bentoGrid) {
-          bentoGrid.classList.remove('is-intro-waiting');
-          bentoGrid.classList.add('is-intro-revealing');
-        }
 
         if (portalIntroCard && targetRect && targetRect.width > 40) {
-          const dx = targetRect.left - introBaseLeft;
-          const dy = targetRect.top - introBaseTop;
+          const introCenterX = introBaseLeft + introW * 0.5;
+          const introCenterY = introBaseTop + introH * 0.5;
+          // Compensate waiting translate3d(28px, 14px, 0) for pixel-exact target center
+          const targetCenterX = (targetRect.left + targetRect.width * 0.5) - 28;
+          const targetCenterY = (targetRect.top + targetRect.height * 0.5) - 14;
+          const dx = targetCenterX - introCenterX;
+          const dy = targetCenterY - introCenterY;
+          const targetUnscaledW = welcomeCard.offsetWidth || targetRect.width;
+          const uniformScale = Math.max(0.58, Math.min(0.88, targetUnscaledW / Math.max(1, introW)));
+
           portalIntroCard.classList.add('is-gliding');
           requestAnimationFrame(function () {
-            portalIntroCard.style.transform = 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0px) scale(1)';
+            portalIntroCard.style.transform = 'translate3d(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px, 0px) scale(' + uniformScale.toFixed(4) + ')';
+            portalIntroCard.classList.add('is-fading-out');
           });
         }
 
-        // 3. Defer audio graph synthesis & TTS fetch by 140ms so first 10 glide frames run at locked 60/120fps!
+        // 3. Simultaneously reveal 3-card Bento stage: Website glides in from LEFT, Peach Tree from RIGHT!
+        dockFxCtrl.start();
+        requestAnimationFrame(function () {
+          if (bentoGrid) {
+            bentoGrid.classList.remove('is-intro-waiting');
+            bentoGrid.classList.add('is-intro-revealing');
+          }
+          if (portalAudioBar) portalAudioBar.classList.add('is-visible');
+        });
+
+        // 4. Defer audio synthesis & Studio 24kHz TTS fetch by 140ms so first glide frames lock at 60/120fps!
         setTimeout(function () {
           startGwMusic();
           startPortalWelcomeNarration();
         }, 140);
 
-        // 4. Seamless Pixel-Exact Cross-Dissolve Handoff (Zero Snap / Zero Flash)
-        setTimeout(function () {
-          dockFxCtrl.start();
-          if (welcomeCard) welcomeCard.classList.remove('is-awaiting-dock');
-          if (portalIntroCard) portalIntroCard.classList.add('is-fading-out');
-          if (portalAudioBar) portalAudioBar.classList.add('is-visible');
-        }, 760);
-
+        // 5. Clean up intro overlay once choreography completes
         setTimeout(function () {
           introFxCtrl.stop();
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           if (bentoGrid) bentoGrid.classList.remove('is-intro-revealing');
-        }, 980);
+        }, 920);
       }
 
       if (portalIntroCard) {
@@ -1947,8 +1602,9 @@
       function navigateUltraSmoothToWebsite() {
         clearTimeout(gwAutoNavTimer);
         stopGwVoice();
-        const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+        const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
         try {
+          localStorage.setItem('rjcloud_theme_v3', curTheme);
           localStorage.setItem('rjcloud_portal_theme_v2', curTheme);
           localStorage.setItem('rjcloud_theme_v2', curTheme);
           sessionStorage.setItem('coerj_seamless_entry', 'portal');
