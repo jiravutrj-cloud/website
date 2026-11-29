@@ -1375,24 +1375,35 @@
       const BETA_INFO_PORTAL_URL = './website.html';
       const LEGACY_INFO_PORTAL_URL = 'https://info.coerj.com/transplantation';
       const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      const GW_AUDIO_DB_NAME = 'coerj_portal_voice_cache_v2';
+      const GW_AUDIO_DB_NAME = 'coerj_portal_voice_cache_v3';
       const GW_AUDIO_STORE = 'clips';
 
+      // Split into balanced TTS-safe segments so Gemini 24kHz TTS never truncates mid-paragraph
       const PORTAL_WELCOME_SEGMENTS = [
         {
-          id: 'p1', voiceName: 'Sulafat', languageCode: 'th-TH',
+          id: 'p1', voiceName: 'Sulafat', languageCode: 'th-TH', pauseAfterMs: 220,
           style: 'พูดภาษาอังกฤษสลับไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม มั่นใจ คมชัดระดับสตูดิโอ',
           text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
         },
         {
-          id: 'p2', voiceName: 'Sulafat', languageCode: 'th-TH',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น นุ่มนวล เปี่ยมด้วยความเมตตาและแรงบันดาลใจ คมชัดระดับสตูดิโอ',
-          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข่าวสารประชาสัมพันธ์ และในปี 2027 พร้อมเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต การบริจาคอวัยวะ จึงเป็นกุศลใหญ่ครั้งสุดท้าย ที่คนคนนึงจะทำได้ ในวันที่เราจากโลกนี้ไปแล้ว เพราะ 1 ชีวิตของผู้ให้ สามารถต่อลมหายใจให้ผู้รับได้ถึง 8 ชีวิต ขอบคุณค่ะ'
+          id: 'p2a_th', voiceName: 'Sulafat', languageCode: 'th-TH', pauseAfterMs: 80,
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น นุ่มนวล ชัดถ้อยชัดคำ คมชัดระดับสตูดิโอ',
+          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข่าวสารประชาสัมพันธ์ และในปี 2027 พร้อมเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ'
         },
         {
-          id: 'p3_en', voiceName: 'Sulafat', languageCode: 'en-US',
-          style: 'Speak in warm, graceful, studio-clear international English with heartfelt compassion and poise.',
-          text: 'You may choose to visit our website for organ donation and transplantation operations, news, and public relations. And in 2027, we are launching the Organ Cloud 2.0 e-learning platform, elevating organ donation and transplantation to the 2027 standard. The greatest gift of all is the gift of life. Organ donation is the final great act of merit a person can give upon leaving this world, because one donor can give the breath of life to up to eight recipients. Thank you.'
+          id: 'p2b_th', voiceName: 'Sulafat', languageCode: 'th-TH', pauseAfterMs: 280,
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ซาบซึ้ง เปี่ยมด้วยความเมตตาและแรงบันดาลใจ คมชัดระดับสตูดิโอ',
+          text: 'การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต การบริจาคอวัยวะ จึงเป็นกุศลใหญ่ครั้งสุดท้าย ที่คนคนนึงจะทำได้ ในวันที่เราจากโลกนี้ไปแล้ว เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจให้ผู้รับได้ถึงแปดชีวิต ขอบคุณค่ะ'
+        },
+        {
+          id: 'p3a_en', voiceName: 'Sulafat', languageCode: 'en-US', pauseAfterMs: 80,
+          style: 'Speak in warm, graceful, studio-clear international English with calm poise.',
+          text: 'You may choose to visit our website for organ donation and transplantation operations, news, and public relations. And in 2027, we are launching the Organ Cloud 2.0 e-learning platform, elevating organ donation and transplantation to the 2027 standard.'
+        },
+        {
+          id: 'p3b_en', voiceName: 'Sulafat', languageCode: 'en-US', pauseAfterMs: 200,
+          style: 'Speak in heartfelt, compassionate, studio-clear international English.',
+          text: 'The greatest gift of all is the gift of life. Organ donation is the final great act of merit a person can give upon leaving this world, because one donor life can give the breath of life to up to eight recipients. Thank you.'
         }
       ];
 
@@ -1779,33 +1790,6 @@
         } catch (_) {}
       }
 
-      function stopGwMusic() {
-        gwMusicEnabled = false;
-        if (gwMusicTimer) { clearInterval(gwMusicTimer); gwMusicTimer = null; }
-        try {
-          if (gwAudioCtx && gwMusicGain) {
-            const now = gwAudioCtx.currentTime;
-            gwMusicGain.gain.cancelScheduledValues(now);
-            gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
-            gwMusicGain.gain.linearRampToValueAtTime(0.0001, now + 0.45);
-          }
-        } catch (_) {}
-        gwMusicNodes.forEach(function (n) { try { n.stop(); } catch (_) {} });
-        gwMusicNodes = [];
-        updatePortalAudioUi();
-        if (toggleBetaMusicBtn) toggleBetaMusicBtn.textContent = '♪ เพลง: ปิด';
-      }
-
-      function duckGwMusic(isDucking) {
-        if (!gwMusicEnabled || !gwAudioCtx || !gwMusicGain) return;
-        try {
-          const now = gwAudioCtx.currentTime;
-          gwMusicGain.gain.cancelScheduledValues(now);
-          gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
-          gwMusicGain.gain.linearRampToValueAtTime(isDucking ? 0.054 : 0.118, now + 0.65);
-        } catch (_) {}
-      }
-
       async function fetchStudioSegmentBlob(seg, cachePrefix) {
         if (!seg) return null;
         const cacheKey = (cachePrefix || 'coerj_v2') + '_' + seg.id + '_' + seg.voiceName;
@@ -1882,7 +1866,12 @@
         const sid = ++gwVoiceSessionId;
         gwActiveTrack = 'portal'; gwVoicePlaying = true; gwVoiceLoading = true;
         updatePortalAudioUi('กำลังเตรียมเสียง AI สตูดิโอ...');
-        let nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v2');
+        // Prefetch sequentially ahead so consecutive clips stitch seamlessly without dead air
+        const blobPromises = PORTAL_WELCOME_SEGMENTS.map(function () { return null; });
+        blobPromises[0] = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v3');
+        if (PORTAL_WELCOME_SEGMENTS.length > 1) {
+          blobPromises[1] = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[1], 'coerj_portal_v3');
+        }
 
         for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
           if (gwVoiceSessionId !== sid) return;
@@ -1890,15 +1879,23 @@
           const langTag = seg.languageCode === 'en-US' ? ' • EN' : '';
           gwVoiceLoading = true;
           updatePortalAudioUi('กำลังเตรียมเสียง AI (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + langTag + ')...');
-          const blob = await nextBlobPromise;
+          if (!blobPromises[i]) blobPromises[i] = fetchStudioSegmentBlob(seg, 'coerj_portal_v3');
+          const blob = await blobPromises[i];
           if (gwVoiceSessionId !== sid) return;
-          nextBlobPromise = (i + 1 < PORTAL_WELCOME_SEGMENTS.length) ? fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 1], 'coerj_portal_v2') : null;
+          if (i + 1 < PORTAL_WELCOME_SEGMENTS.length && !blobPromises[i + 1]) {
+            blobPromises[i + 1] = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 1], 'coerj_portal_v3');
+          }
+          if (i + 2 < PORTAL_WELCOME_SEGMENTS.length && !blobPromises[i + 2]) {
+            blobPromises[i + 2] = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 2], 'coerj_portal_v3');
+          }
           if (!blob || blob.size <= 44) continue;
           gwVoiceLoading = false; duckGwMusic(true);
           updatePortalAudioUi('AI กำลังกล่าวต้อนรับ (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + langTag + ')');
           await playGwWavBlob(blob, sid);
           if (gwVoiceSessionId !== sid) return;
-          if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) await new Promise(function (r) { setTimeout(r, 260); });
+          if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
+            await new Promise(function (r) { setTimeout(r, seg.pauseAfterMs || 120); });
+          }
         }
         if (gwVoiceSessionId === sid) {
           gwVoicePlaying = false; gwVoiceLoading = false; gwActiveTrack = '';
