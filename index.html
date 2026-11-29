@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="th" data-theme="dark">
 <head>
@@ -37,173 +36,156 @@
 
   <style>
     /* ========================================================================
-     * 1. ADAPTIVE NEUMORPHIC BENTO SHELL TOKENS (OBSIDIAN DARK / SOFT DAYLIGHT)
-     * ======================================================================== */
-    :root,
-    html[data-theme="dark"] {
-      --shell-bg: #1c222b;
-      --neu-light: #2d3746;
-      --neu-dark: #0e1218;
-      --shell-text: #f4f7fb;
-      --shell-muted: #9eb0c7;
-      --shell-teal: #5eead4;
-      --card-border: rgba(255, 255, 255, 0.10);
-      --card-border-hover: rgba(253, 164, 175, 0.52);
-      --card-shadow: 12px 12px 28px #0c1016, -10px -10px 24px #2a3342;
-      --btn-shadow-raised: 5px 5px 12px #0e1218, -5px -5px 12px #2d3746;
-      --btn-shadow-pressed: inset 5px 5px 10px #0a0d12, inset -4px -4px 9px #313c4d;
-    }
-
-    html[data-theme="light"] {
-      --shell-bg: #e6ebf0;
-      --neu-light: #ffffff;
-      --neu-dark: #c5ced9;
-      --shell-text: #1f2b38;
-      --shell-muted: #47586b;
-      --shell-teal: #247870;
-      --card-border: rgba(255, 255, 255, 0.76);
-      --card-border-hover: rgba(36, 120, 112, 0.45);
-      --card-shadow: 12px 12px 26px #c1cbd6, -12px -12px 26px #ffffff;
-      --btn-shadow-raised: 5px 5px 11px #c5ced9, -5px -5px 11px #ffffff;
-      --btn-shadow-pressed: inset 5px 5px 10px #b7c2ce, inset -4px -4px 9px #ffffff;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--shell-bg);
-      color: var(--shell-text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Anuphan", "Sarabun", sans-serif;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-      transition: background-color 0.35s ease, color 0.35s ease;
-    }
-
-    /* Clean Matte Neumorphic Shell */
-    .shell-bg-grid {
-      display: none;
-    }
-
-    /* Neumorphic Tactile Theme Toggle Button */
-    .neu-theme-btn {
-      background: var(--shell-bg);
-      color: var(--shell-text);
-      border: 1px solid var(--card-border);
-      box-shadow: var(--btn-shadow-raised);
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, color 0.2s ease;
-    }
-    .neu-theme-btn:hover {
-      transform: translateY(-1.5px);
-      color: var(--shell-teal);
-    }
-    .neu-theme-btn:active,
-    .neu-theme-btn.is-tapping {
-      transform: translateY(1.5px) scale(0.97);
-      box-shadow: var(--btn-shadow-pressed);
-      color: var(--shell-teal);
-    }
-
-    /* Common Bento Tile Mechanics (Uniform Clean Borders on All 3 Cards) */
-    .bento-stage-grid {
-      perspective: 1450px;
-      transform-style: preserve-3d;
-    }
-    .bento-left-col {
-      transform-style: preserve-3d;
-    }
-
-    .bento-tile {
-      position: relative;
-      border-radius: 30px;
-      border: 1px solid var(--card-border);
-      box-shadow: var(--card-shadow);
-      overflow: hidden;
-      transform-origin: center center;
-      backface-visibility: hidden;
-      will-change: transform, opacity, filter;
-      transition:
-        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.36s ease,
-        box-shadow 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .bento-tile:hover {
-      border-color: var(--card-border-hover);
-      transform: translateY(-2px);
-    }
-
-    /* Ultra-Smooth 3D Spatial Depth Focus Transition (0.90s Silky Quintic Glide for 1.0s Nav) */
-    .bento-stage-grid.is-focusing .bento-tile {
-      animation: none !important;
-      transition:
-        transform 0.90s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.82s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.82s cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 0.60s ease,
-        box-shadow 0.90s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .bento-stage-grid.is-focusing .bento-tile.card-recede {
-      transform: translate3d(0, 12px, -150px) scale(0.895) !important;
-      opacity: 0.28 !important;
-      filter: blur(5.5px) saturate(0.62) brightness(0.70) !important;
-      pointer-events: none;
-    }
-    .bento-stage-grid.is-focusing .bento-tile.card-spotlight {
-      z-index: 30;
-      transform: translate3d(0, -6px, 56px) scale(1.032) !important;
-      opacity: 1 !important;
-      filter: brightness(1.06) !important;
-    }
-    .bento-stage-grid.is-focusing .bento-tile.card-spotlight-video {
-      border-color: rgba(125, 211, 252, 0.88) !important;
-      box-shadow:
-        0 40px 95px -18px rgba(14, 165, 233, 0.56),
-        0 0 0 1.5px rgba(186, 230, 253, 0.55) !important;
-    }
-    .bento-stage-grid.is-focusing .bento-tile.card-spotlight-peach {
-      border-color: rgba(251, 182, 206, 0.92) !important;
-      box-shadow:
-        0 40px 98px -18px rgba(244, 114, 182, 0.60),
-        0 0 0 1.5px rgba(253, 186, 210, 0.60) !important;
-    }
-
-    /* ========================================================================
-     * 2. TOP-LEFT TILE: WELCOME (FAITHFUL GRADIENT, CLEAN BORDER, NO TOP LINE)
+     * 2. TOP-LEFT TILE: WELCOME — STYLE 04 ULTIMATE ROYAL DAWN (HYBRID)
+     *    Aurora Dawn + Crystalline Peach Emblem + 8 Life Sparks + Heartbeat + Keynote Beams
      * ======================================================================== */
     .welcome-sky-card {
+      position: relative;
+      isolation: isolate;
       background: linear-gradient(
-        180deg,
-        #000105 0%,
-        #020a1c 22%,
-        #092456 44%,
-        #1956b0 66%,
-        #3583e8 83%,
-        #8fc5fc 95%,
-        #c8e5ff 100%
+        162deg,
+        #081229 0%,
+        #16284d 32%,
+        #3f2f58 60%,
+        #8f506c 82%,
+        #e6b39d 100%
       );
+    }
+    /* Iridescent Crystal Specular Rim */
+    .welcome-sky-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(253, 186, 210, 0.48) 28%,
+        rgba(253, 230, 138, 0.56) 54%,
+        rgba(125, 211, 252, 0.42) 82%,
+        rgba(255, 255, 255, 0.34) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 25;
     }
     .welcome-glow-orb {
       position: absolute;
-      inset: 14% 6% 6% 6%;
-      border-radius: 26px;
+      inset: 0;
+      border-radius: inherit;
       background: radial-gradient(
-        circle at var(--mx, 50%) var(--my, 52%),
-        rgba(186, 230, 253, 0.20) 0%,
-        rgba(56, 189, 248, 0.05) 36%,
-        rgba(0, 0, 0, 0) 68%
+        circle 260px at var(--mx, 50%) var(--my, 38%),
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(253, 230, 138, 0.09) 38%,
+        rgba(0, 0, 0, 0) 72%
       );
+      mix-blend-mode: screen;
       pointer-events: none;
+      z-index: 14;
+    }
+    .welcome-keynote-beam {
+      position: absolute;
+      top: -26%;
+      width: 56%;
+      height: 155%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.38;
+      filter: blur(22px);
+      transform-origin: top center;
+    }
+    .welcome-beam-left {
+      left: 4%;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.52) 0%, rgba(253, 230, 138, 0.16) 45%, transparent 86%);
+      animation: welcomeBeamL 8.5s ease-in-out infinite alternate;
+    }
+    .welcome-beam-right {
+      right: 4%;
+      background: linear-gradient(180deg, rgba(253, 224, 150, 0.46) 0%, rgba(249, 168, 212, 0.14) 48%, transparent 86%);
+      animation: welcomeBeamR 9.5s ease-in-out infinite alternate;
+    }
+    @keyframes welcomeBeamL {
+      0% { transform: rotate(-18deg) scaleX(0.92); opacity: 0.26; }
+      100% { transform: rotate(10deg) scaleX(1.12); opacity: 0.46; }
+    }
+    @keyframes welcomeBeamR {
+      0% { transform: rotate(16deg) scaleX(1.08); opacity: 0.42; }
+      100% { transform: rotate(-12deg) scaleX(0.90); opacity: 0.24; }
     }
     .welcome-word {
+      position: relative;
+      display: inline-block;
       font-weight: 400;
       letter-spacing: -0.025em;
-      text-shadow: 0 8px 32px rgba(2, 12, 42, 0.45);
+      line-height: 0.98;
+      background-image: linear-gradient(100deg, #ffffff 0%, #fffbeb 26%, #fde68a 48%, #fbcfe8 70%, #ffffff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 8px 24px rgba(8, 12, 32, 0.65));
+      animation: welcomeWordShimmer 5.6s linear infinite;
+    }
+    @keyframes welcomeWordShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+    .peach-emblem-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: emblemFloat 4.8s ease-in-out infinite;
+    }
+    .peach-emblem-aura {
+      position: absolute;
+      inset: -12px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(251, 182, 206, 0.48) 0%, rgba(253, 230, 138, 0.22) 45%, transparent 72%);
+      animation: auraLubDub 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes emblemFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes auraLubDub {
+      0%, 100% { transform: scale(0.96); opacity: 0.72; }
+      14% { transform: scale(1.20); opacity: 1; }
+      26% { transform: scale(1.02); opacity: 0.82; }
+      38% { transform: scale(1.14); opacity: 0.95; }
+      56% { transform: scale(0.96); opacity: 0.72; }
+    }
+    .ecg-stroke {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      animation: ecgTrace 3.0s cubic-bezier(0.38, 0, 0.22, 1) infinite;
+    }
+    @keyframes ecgTrace {
+      0%   { stroke-dashoffset: 260; opacity: 0.2; }
+      15%  { opacity: 1; }
+      65%  { stroke-dashoffset: 0; opacity: 1; }
+      88%  { stroke-dashoffset: -120; opacity: 0.35; }
+      100% { stroke-dashoffset: -260; opacity: 0; }
+    }
+    .tap-ripple-ring {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2px solid rgba(253, 230, 138, 0.85);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.45), transparent 70%);
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0.95;
+      pointer-events: none;
+      z-index: 30;
+      animation: welcomeRippleBoom 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes welcomeRippleBoom {
+      to { transform: translate(-50%, -50%) scale(24); opacity: 0; }
     }
 
     /* ========================================================================
@@ -452,7 +434,8 @@
     @media (prefers-reduced-motion: reduce) {
       .btn-heartbeat-halo, .btn-heartbeat-halo::before, .btn-heartbeat-halo::after,
       .sig-reveal-1, .sig-reveal-2, .mist-veil-back, .mist-veil-chill,
-      .water-wave-anim, .bento-enter {
+      .water-wave-anim, .bento-enter, .welcome-word, .peach-emblem-wrap,
+      .peach-emblem-aura, .ecg-stroke, .welcome-beam-left, .welcome-beam-right {
         animation: none !important;
         clip-path: none !important;
         opacity: 1 !important;
@@ -668,10 +651,10 @@
       position: fixed;
       margin: 0;
       border-radius: 30px;
-      border: 1px solid rgba(186, 230, 253, 0.26);
+      border: 1px solid rgba(253, 230, 138, 0.30);
       box-shadow:
-        0 42px 96px -20px rgba(0, 6, 24, 0.88),
-        0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+        0 42px 96px -20px rgba(4, 8, 24, 0.88),
+        0 0 0 1px rgba(255, 255, 255, 0.10) inset;
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
@@ -682,10 +665,10 @@
       transition: border-color 0.28s ease, box-shadow 0.95s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .portal-intro-card:hover:not(.is-gliding) {
-      border-color: rgba(186, 230, 253, 0.62);
+      border-color: rgba(253, 230, 138, 0.68);
       box-shadow:
-        0 48px 108px -18px rgba(14, 165, 233, 0.42),
-        0 0 0 1.5px rgba(224, 242, 254, 0.34) inset;
+        0 48px 108px -18px rgba(244, 114, 182, 0.40),
+        0 0 0 1.5px rgba(253, 230, 138, 0.34) inset;
     }
     .portal-intro-card.is-gliding {
       pointer-events: none;
@@ -697,16 +680,18 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 14px;
+      padding: 6px 15px;
       border-radius: 9999px;
-      background: rgba(2, 10, 28, 0.42);
-      border: 1px solid rgba(224, 242, 254, 0.36);
-      color: #f0f9ff;
+      background: rgba(8, 15, 34, 0.48);
+      border: 1px solid rgba(255, 244, 224, 0.42);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      color: #ffffff;
       font-family: 'Prompt', 'Anuphan', sans-serif;
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.015em;
-      box-shadow: 0 8px 22px -6px rgba(0, 8, 28, 0.62);
+      box-shadow: 0 8px 24px -6px rgba(0, 6, 22, 0.65);
       transition: opacity 0.28s ease, transform 0.28s ease;
       animation: introHintPulse 2.6s ease-in-out infinite;
     }
@@ -716,8 +701,8 @@
       animation: none;
     }
     @keyframes introHintPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(186, 230, 253, 0.36), 0 8px 22px -6px rgba(0, 8, 28, 0.62); }
-      50% { box-shadow: 0 0 0 7px rgba(186, 230, 253, 0), 0 10px 26px -6px rgba(14, 165, 233, 0.52); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.38), 0 8px 24px -6px rgba(0, 6, 22, 0.65); }
+      50% { box-shadow: 0 0 0 7px rgba(253, 230, 138, 0), 0 10px 28px -6px rgba(244, 114, 182, 0.48); }
     }
 
     /* Keep #welcomeCard at its EXACT resting layout (zero transform!) while hidden,
@@ -760,13 +745,13 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 9999px;
-      background: rgba(2, 10, 28, 0.44);
-      border: 1px solid rgba(186, 230, 253, 0.34);
+      background: rgba(8, 15, 34, 0.46);
+      border: 1px solid rgba(255, 244, 224, 0.36);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      color: #e0f2fe;
+      color: #fffbeb;
       font-family: 'Anuphan', 'Prompt', sans-serif;
       font-size: 11px;
       font-weight: 600;
@@ -805,7 +790,7 @@
   <div class="shell-bg-grid" aria-hidden="true"></div>
 
   <!-- ========================================================================
-       INITIAL WELCOME INTRO OVERLAY (IMAGE 1 -> RECEDES & GLIDES INTO IMAGE 2)
+       INITIAL WELCOME INTRO OVERLAY (STYLE 04 ULTIMATE ROYAL DAWN -> GLIDES INTO BENTO)
        ======================================================================== -->
   <div id="portalIntroOverlay" class="portal-intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome Center of Excellence in Organ Transplantation">
     <div class="portal-intro-backdrop" aria-hidden="true"></div>
@@ -814,104 +799,213 @@
       role="button"
       tabindex="0"
       aria-label="แตะเพื่อเปิดพอร์ทัลพร้อมเสียง AI ต้อนรับ"
-      class="portal-intro-card welcome-sky-card p-7 sm:p-9 flex flex-col justify-between text-white"
+      class="portal-intro-card welcome-sky-card p-5 sm:p-6 flex flex-col justify-between text-white"
     >
+      <!-- Live Royal Dawn Aurora, 8 Golden Life-Sparks & Floating Peach Petals Canvas -->
+      <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
+
+      <!-- Keynote Volumetric Spotlights -->
+      <div class="absolute inset-0 pointer-events-none z-[5] overflow-hidden" aria-hidden="true">
+        <div class="welcome-keynote-beam welcome-beam-left"></div>
+        <div class="welcome-keynote-beam welcome-beam-right"></div>
+      </div>
+
+      <!-- Subtle Contrast Vignette -->
+      <div
+        class="absolute inset-0 pointer-events-none z-[6]"
+        style="background: radial-gradient(ellipse 88% 78% at 50% 48%, transparent 36%, rgba(4, 9, 22, 0.42) 100%);"
+        aria-hidden="true"
+      ></div>
       <div class="welcome-glow-orb" aria-hidden="true"></div>
 
-      <div class="relative z-10 flex items-center justify-end">
-        <span id="introLiveClock" class="font-mono text-[11px] text-sky-100/80"></span>
+      <!-- Top Row -->
+      <div class="relative z-20 flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-[9.5px] sm:text-[10px] font-mono tracking-wider text-amber-100/95">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+          <span>RAJAVITHI HOSPITAL • COE</span>
+        </span>
+        <span id="introLiveClock" class="font-mono text-[10.5px] text-amber-100/85"></span>
       </div>
 
-      <div class="relative z-10 my-auto py-8 text-center">
-        <div class="welcome-word font-display text-5xl sm:text-6xl xl:text-[64px] leading-none text-white m-0">
+      <!-- Center Royal Dawn Hero Composition -->
+      <div class="relative z-20 my-auto py-1.5 sm:py-2 flex flex-col items-center text-center gap-1.5">
+        <!-- Crystalline Peach Blossom Emblem -->
+        <div class="peach-emblem-wrap">
+          <div class="peach-emblem-aura"></div>
+          <svg width="42" height="42" viewBox="0 0 80 80" fill="none" aria-hidden="true" class="relative z-10 drop-shadow-[0_4px_14px_rgba(251,182,206,0.65)]">
+            <defs>
+              <radialGradient id="petalCrystalIntro" cx="50%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+                <stop offset="45%" stop-color="#fbcfe8" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#f472b6" stop-opacity="0.72" />
+              </radialGradient>
+              <radialGradient id="coreGoldIntro" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fffbeb" />
+                <stop offset="60%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#f59e0b" />
+              </radialGradient>
+            </defs>
+            <circle cx="40" cy="40" r="35" stroke="rgba(253,230,138,0.40)" stroke-width="0.9" stroke-dasharray="3 4" />
+            <g transform="translate(40,40)">
+              <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(0)" />
+              <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(72)" />
+              <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(144)" />
+              <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(216)" />
+              <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(288)" />
+              <circle cx="0" cy="0" r="6.2" fill="url(#coreGoldIntro)" />
+              <circle cx="0" cy="0" r="2.6" fill="#ffffff" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="welcome-word font-display text-4xl sm:text-5xl xl:text-[54px] leading-none m-0">
           welcome
         </div>
-        <p class="mt-3 font-display font-medium text-[11px] sm:text-xs tracking-[0.28em] uppercase text-sky-100/90">
-          ORGAN TRANSPLANTATION
-        </p>
+
+        <!-- Animated Living Golden Heartbeat Pulse Line -->
+        <div class="w-full max-w-[220px] flex items-center justify-center -my-1">
+          <svg viewBox="0 0 260 28" class="w-full h-5 overflow-visible" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ecgGradIntro" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
+                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.85" />
+                <stop offset="50%" stop-color="#fffbeb" stop-opacity="1" />
+                <stop offset="72%" stop-color="#fda4af" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradIntro)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="space-y-0.5">
+          <p class="font-display font-medium text-[9.5px] sm:text-[10.5px] tracking-[0.22em] uppercase text-amber-100/95 m-0">
+            CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
+          </p>
+          <p class="font-sans text-[11px] sm:text-xs text-white/85 m-0">
+            ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
+          </p>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-amber-200/30 text-[10px] font-display text-amber-100/95">
+          <span>✦</span>
+          <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
+        </div>
       </div>
 
-      <div class="relative z-10 flex items-center justify-center min-h-[26px]">
+      <!-- Bottom Interactive Pill -->
+      <div class="relative z-20 flex items-center justify-center min-h-[30px]">
         <span class="intro-tap-pill">
           <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
-          <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ</span>
+          <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ (ไทย / EN)</span>
         </span>
       </div>
     </div>
   </div>
 
   <!-- Main Adaptive 3-Card Bento Grid Container -->
-  <div class="relative z-10 min-h-[100svh] w-full max-w-[1440px] mx-auto p-3.5 sm:p-5 lg:p-6 flex flex-col justify-between gap-4">
-
-    <!-- Subtle Top Bar: Hospital Identity, Portal AI Audio Controls & Theme Switcher -->
-    <header class="flex items-center justify-between gap-2 sm:gap-3 px-1">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] shrink-0"></span>
-        <span class="font-display font-semibold text-xs sm:text-sm tracking-wide truncate opacity-90">
-          Center of Excellence in Organ Transplantation • Rajavithi Hospital
-        </span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="portalAudioBar" class="portal-audio-bar">
-          <button
-            id="portalVoiceBtn"
-            type="button"
-            class="neu-theme-btn px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-display font-semibold inline-flex items-center gap-1.5"
-            title="เล่น/หยุดเสียง AI แนะนำพอร์ทัล"
-          >
-            <span id="portalVoiceLabel">▶ เสียง AI</span>
-          </button>
-          <button
-            id="portalMusicBtn"
-            type="button"
-            class="neu-theme-btn px-3 py-2 rounded-full text-[11px] sm:text-xs font-display font-semibold inline-flex items-center gap-1"
-            title="เปิด/ปิดเพลงประกอบไม่มีลิขสิทธิ์"
-          >
-            <span id="portalMusicLabel">♪ เพลง</span>
-          </button>
-        </div>
-        <button
-          id="themeToggleBtn"
-          type="button"
-          aria-label="สลับโหมดมืดหรือสว่าง"
-          class="neu-theme-btn px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-2 shrink-0"
-        >
-          <span id="themeIcon" aria-hidden="true">☀️</span>
-          <span id="themeLabel" class="hidden sm:inline">โหมดสว่าง</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- ======================================================================
-         3-CARD BENTO GRID: LEFT (WELCOME + VIMEO VIDEO) | RIGHT (MOONLIT CLIFF)
-         ====================================================================== -->
-    <main id="bentoGrid" class="bento-stage-grid is-intro-waiting flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
-
-      <!-- LEFT COLUMN: 2 STACKED BENTO CARDS (Col 5 on Desktop) -->
-      <div class="bento-left-col lg:col-span-5 flex flex-col gap-4 lg:gap-5">
-
-        <!-- CARD 1 (TOP-LEFT): WELCOME -->
+        <!-- CARD 1 (TOP-LEFT): WELCOME — STYLE 04 ULTIMATE ROYAL DAWN (MATCHES INTRO 100%) -->
         <section
           id="welcomeCard"
-          class="bento-tile welcome-sky-card flex-1 min-h-[250px] sm:min-h-[285px] p-7 sm:p-9 flex flex-col justify-between text-white select-none cursor-pointer"
+          class="bento-tile welcome-sky-card flex-1 min-h-[295px] sm:min-h-[320px] p-5 sm:p-6 flex flex-col justify-between text-white select-none cursor-pointer"
           title="แตะเพื่อฟังเสียง AI แนะนำพอร์ทัลอีกครั้ง"
         >
+          <!-- Live Royal Dawn Aurora, 8 Golden Life-Sparks & Floating Peach Petals Canvas -->
+          <canvas id="welcomeFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
+
+          <!-- Keynote Volumetric Spotlights -->
+          <div class="absolute inset-0 pointer-events-none z-[5] overflow-hidden" aria-hidden="true">
+            <div class="welcome-keynote-beam welcome-beam-left"></div>
+            <div class="welcome-keynote-beam welcome-beam-right"></div>
+          </div>
+
+          <!-- Subtle Contrast Vignette -->
+          <div
+            class="absolute inset-0 pointer-events-none z-[6]"
+            style="background: radial-gradient(ellipse 88% 78% at 50% 48%, transparent 36%, rgba(4, 9, 22, 0.42) 100%);"
+            aria-hidden="true"
+          ></div>
           <div class="welcome-glow-orb" aria-hidden="true"></div>
 
-          <div class="relative z-10 flex items-center justify-end">
-            <span id="liveClock" class="font-mono text-[11px] text-sky-100/80"></span>
+          <!-- Top Row -->
+          <div class="relative z-20 flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-[9.5px] sm:text-[10px] font-mono tracking-wider text-amber-100/95">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+              <span>RAJAVITHI HOSPITAL • COE</span>
+            </span>
+            <span id="liveClock" class="font-mono text-[10.5px] text-amber-100/85"></span>
           </div>
 
-          <div class="relative z-10 my-auto py-8 text-center">
-            <h1 class="welcome-word font-display text-5xl sm:text-6xl xl:text-[64px] leading-none text-white m-0">
+          <!-- Center Royal Dawn Hero Composition -->
+          <div class="relative z-20 my-auto py-1.5 sm:py-2 flex flex-col items-center text-center gap-1.5">
+            <!-- Crystalline Peach Blossom Emblem -->
+            <div class="peach-emblem-wrap">
+              <div class="peach-emblem-aura"></div>
+              <svg width="42" height="42" viewBox="0 0 80 80" fill="none" aria-hidden="true" class="relative z-10 drop-shadow-[0_4px_14px_rgba(251,182,206,0.65)]">
+                <defs>
+                  <radialGradient id="petalCrystalDock" cx="50%" cy="30%" r="72%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+                    <stop offset="45%" stop-color="#fbcfe8" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="#f472b6" stop-opacity="0.72" />
+                  </radialGradient>
+                  <radialGradient id="coreGoldDock" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fffbeb" />
+                    <stop offset="60%" stop-color="#fde047" />
+                    <stop offset="100%" stop-color="#f59e0b" />
+                  </radialGradient>
+                </defs>
+                <circle cx="40" cy="40" r="35" stroke="rgba(253,230,138,0.40)" stroke-width="0.9" stroke-dasharray="3 4" />
+                <g transform="translate(40,40)">
+                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(0)" />
+                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(72)" />
+                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(144)" />
+                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(216)" />
+                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(288)" />
+                  <circle cx="0" cy="0" r="6.2" fill="url(#coreGoldDock)" />
+                  <circle cx="0" cy="0" r="2.6" fill="#ffffff" />
+                </g>
+              </svg>
+            </div>
+
+            <h1 class="welcome-word font-display text-4xl sm:text-5xl xl:text-[54px] leading-none m-0">
               welcome
             </h1>
-            <p class="mt-3 font-display font-medium text-[11px] sm:text-xs tracking-[0.28em] uppercase text-sky-100/90">
-              ORGAN TRANSPLANTATION
-            </p>
+
+            <!-- Animated Living Golden Heartbeat Pulse Line -->
+            <div class="w-full max-w-[220px] flex items-center justify-center -my-1">
+              <svg viewBox="0 0 260 28" class="w-full h-5 overflow-visible" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ecgGradDock" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
+                    <stop offset="28%" stop-color="#5eead4" stop-opacity="0.85" />
+                    <stop offset="50%" stop-color="#fffbeb" stop-opacity="1" />
+                    <stop offset="72%" stop-color="#fda4af" stop-opacity="0.9" />
+                    <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradDock)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <div class="space-y-0.5">
+              <p class="font-display font-medium text-[9.5px] sm:text-[10.5px] tracking-[0.22em] uppercase text-amber-100/95 m-0">
+                CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
+              </p>
+              <p class="font-sans text-[11px] sm:text-xs text-white/85 m-0">
+                ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
+              </p>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-amber-200/30 text-[10px] font-display text-amber-100/95">
+              <span>✦</span>
+              <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
+            </div>
           </div>
 
-          <div class="relative z-10 flex items-center justify-center min-h-[26px]">
+          <!-- Bottom Live AI Status Pill -->
+          <div class="relative z-20 flex items-center justify-center min-h-[30px]">
             <span id="welcomeLivePill" class="welcome-live-pill">
               <span class="mini-eq" aria-hidden="true"><span></span><span></span><span></span></span>
               <span id="welcomeLiveText">AI กำลังแนะนำพอร์ทัล...</span>
@@ -1046,227 +1140,27 @@
   </div>
 
   <!-- ========================================================================
-       WEBSITE WELCOME GATEWAY CARD (BETA organ cloud 2.0 vs CLASSIC WEBSITE)
-       + STUDIO 24kHz AI WELCOME NARRATION & ROYALTY-FREE CINEMATIC MUSIC
-       ======================================================================== -->
-  <div id="websiteGatewayOverlay" class="gateway-backdrop" role="dialog" aria-modal="true" aria-labelledby="gatewayTitle">
-    <div class="gateway-panel p-5 sm:p-8 space-y-6">
-      <!-- Top Row: Brand Identity & Close Button -->
-      <div class="flex items-start justify-between gap-3">
-        <div class="space-y-1">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10.5px] font-mono font-bold tracking-wider uppercase gateway-inset-well" style="color: var(--shell-teal);">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
-            <span>WELCOME • INFO PORTAL GATEWAY</span>
-          </span>
-          <h2 id="gatewayTitle" class="font-display font-extrabold text-xl sm:text-2xl leading-snug m-0 pt-1">
-            ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ
-          </h2>
-          <p class="text-xs sm:text-sm m-0" style="color: var(--shell-muted);">
-            โรงพยาบาลราชวิถี • เลือกเวอร์ชันเว็บไซต์ที่ต้องการเข้าชมด้านล่างค่ะ
-          </p>
-        </div>
-        <button
-          id="closeGatewayBtn"
-          type="button"
-          aria-label="ปิดหน้าต่างและกลับหน้าพอร์ทัล"
-          class="neu-theme-btn w-10 h-10 rounded-full inline-flex items-center justify-center text-sm font-bold shrink-0"
-        >
-          ✕
-        </button>
-      </div>
-
-      <!-- STEP 1: 3D CHOICE CARDS (BETA organ cloud 2.0 vs CLASSIC PORTAL) -->
-      <div id="gatewayChoiceStage" class="gateway-choice-stage grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-        <!-- Option 1: BETA website organ cloud 2.0 (info-portal) -->
-        <button id="choiceBetaBtn" type="button" class="gateway-choice-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-400/45 text-pink-300 font-mono text-[10.5px] font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-pink-300 animate-ping"></span>
-                <span>BETA • NEW 2027</span>
-              </span>
-              <span class="text-xl" aria-hidden="true">🌸</span>
-            </div>
-            <div class="space-y-1.5">
-              <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug m-0">
-                BETA website <span style="color: var(--shell-teal);">organ cloud 2.0</span>
-              </h3>
-              <p class="text-xs leading-relaxed m-0" style="color: var(--shell-muted);">
-                เว็บไซต์โฉมใหม่ (info-portal) พร้อม Dashboard สถิติ 24 ชม. สภากาชาดไทย, มุมมองประชาชน/MDT แยกชัดเจน และ<b>เสียง AI ต้อนรับพร้อมประวัติ รพ.ราชวิถี</b>
-              </p>
-            </div>
-          </div>
-          <div class="pt-2 flex items-center justify-between gap-2">
-            <span class="font-mono text-[10.5px] opacity-75">www.coerj.com/website.html</span>
-            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-display font-bold text-white" style="background: linear-gradient(145deg, #258077 0%, #1b615a 100%); box-shadow: 0 6px 18px -4px rgba(36, 120, 112, 0.65);">
-              <span>เข้าสู่ BETA 2.0 + เสียง AI →</span>
-            </span>
-          </div>
-        </button>
-
-        <!-- Option 2: Classic Website (https://info.coerj.com/transplantation) -->
-        <button id="choiceLegacyBtn" type="button" class="gateway-choice-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono text-[10.5px] font-bold">
-                <span>CLASSIC WEBSITE</span>
-              </span>
-              <span class="text-xl" aria-hidden="true">🌐</span>
-            </div>
-            <div class="space-y-1.5">
-              <h3 class="font-display font-extrabold text-lg sm:text-xl leading-snug m-0">
-                เว็บไซต์เดิม (Classic Portal)
-              </h3>
-              <p class="text-xs leading-relaxed m-0" style="color: var(--shell-muted);">
-                เข้าชมหน้าเว็บไซต์เดิมของศูนย์ปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมข้อมูลและเอกสารอ้างอิงเดิมครบถ้วน
-              </p>
-            </div>
-          </div>
-          <div class="pt-2 flex items-center justify-between gap-2">
-            <span class="font-mono text-[10.5px] opacity-75 truncate">info.coerj.com/transplantation</span>
-            <span class="neu-theme-btn px-4 py-2 rounded-full text-xs font-display font-bold shrink-0">
-              เข้าเว็บเก่า ↗
-            </span>
-          </div>
-        </button>
-      </div>
-
-      <!-- STEP 2: BETA ORGAN CLOUD 2.0 AI AUDIO WELCOME STAGE -->
-      <div id="betaAudioStage" class="hidden beta-stage-reveal space-y-5">
-        <div class="gateway-inset-well p-5 sm:p-6 space-y-4">
-          <!-- Status + Animated Soundwave Equalizer -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div id="aiWaveBars" class="ai-wave-bars is-live" aria-hidden="true">
-                <span style="--minH:22%;--maxH:74%;--dur:0.62s;--del:0.00s;"></span>
-                <span style="--minH:16%;--maxH:95%;--dur:0.74s;--del:0.08s;"></span>
-                <span style="--minH:28%;--maxH:68%;--dur:0.56s;--del:0.16s;"></span>
-                <span style="--minH:20%;--maxH:100%;--dur:0.82s;--del:0.24s;"></span>
-                <span style="--minH:26%;--maxH:82%;--dur:0.68s;--del:0.12s;"></span>
-                <span style="--minH:18%;--maxH:90%;--dur:0.76s;--del:0.20s;"></span>
-                <span style="--minH:30%;--maxH:72%;--dur:0.60s;--del:0.28s;"></span>
-                <span style="--minH:22%;--maxH:94%;--dur:0.78s;--del:0.06s;"></span>
-              </div>
-              <div>
-                <span id="aiVoiceStatusTag" class="font-mono text-[10.5px] font-bold uppercase block" style="color: var(--shell-teal);">
-                  ⏳ กำลังเตรียมเสียง AI สตูดิโอ 24kHz...
-                </span>
-                <span class="font-display font-bold text-sm sm:text-base block">
-                  BETA website organ cloud 2.0 • รพ.ราชวิถี
-                </span>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button id="toggleBetaVoiceBtn" type="button" class="neu-theme-btn px-3.5 py-2 rounded-full text-xs font-display font-bold">
-                ❚❚ หยุดเสียง AI
-              </button>
-              <button id="toggleBetaMusicBtn" type="button" class="neu-theme-btn px-3.5 py-2 rounded-full text-xs font-display font-bold">
-                ♪ เพลง: เปิด
-              </button>
-            </div>
-          </div>
-
-          <!-- Historical Milestone Highlight Pill -->
-          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-pink-500/12 border border-pink-400/35 text-[11px] font-display font-bold text-pink-200">
-            <span>🏆 ความภาคภูมิใจ พ.ศ. 2532:</span>
-            <span class="font-normal opacity-95">โรงพยาบาลแห่งแรกของประเทศไทยที่ผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน &amp; ผ่าตัดเปลี่ยนปอดข้างเดียวสำเร็จ</span>
-          </div>
-
-          <!-- Live Synchronized Narration Transcript -->
-          <div id="aiCaptionBox" class="space-y-2.5 text-xs sm:text-sm leading-relaxed">
-            <p data-seg-idx="0" class="m-0 transition-opacity duration-500">
-              <b>ขอต้อนรับเข้าสู่เว็บไซต์ organ cloud 2.0</b> — นับตั้งแต่กระทรวงสาธารณสุข ได้บรรจุ Service Plan สาขาปลูกถ่ายอวัยวะ เข้าในแผนงานของกระทรวงสาธารณสุข และมีการรณรงค์การบริจาคอวัยวะร่วมกับสภากาชาดไทย
-            </p>
-            <p data-seg-idx="1" class="m-0 opacity-50 transition-opacity duration-500">
-              และส่วนหนึ่งของตัวชี้วัด คือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตาย ทำให้ได้รับอวัยวะ โดยเฉพาะไตจากผู้บริจาคสมองตายมากขึ้น และทำให้การผ่าตัดปลูกถ่ายอวัยวะแก่ผู้ป่วยอวัยวะวายมีปริมาณเพิ่มขึ้น
-            </p>
-            <p data-seg-idx="2" class="m-0 opacity-50 transition-opacity duration-500">
-              โดยโรงพยาบาลราชวิถี เป็นโรงพยาบาลแห่งแรกของประเทศไทย ที่ได้ทำการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน ในปี พ.ศ. 2532 และยังได้ทำการผ่าตัดเปลี่ยนปอดข้างเดียว เป็นรายแรกของประเทศไทยในปีเดียวกัน
-            </p>
-          </div>
-
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-[10.5px] font-mono" style="color: var(--shell-muted);">
-            <span id="aiStepProgressText">ช่วงที่ 1 / 3 • Studio 24kHz AI Voice</span>
-            <span>Royalty-Free Music • Cinematic Inspiring Strings &amp; Piano (CC BY 3.0)</span>
-          </div>
-        </div>
-
-        <!-- Action Row: Enter BETA Website Immediately or Back -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 pb-3 px-2 sm:px-3">
-          <button id="backToChoicesBtn" type="button" class="neu-theme-btn w-full sm:w-auto px-4 py-2.5 rounded-full text-xs font-display font-bold shrink-0">
-            ← กลับไปเลือกเวอร์ชันเว็บไซต์
-          </button>
-          <a
-            id="enterBetaPortalNowBtn"
-            href="./website.html"
-            class="btn-heartbeat-halo btn-beta-compact w-full sm:w-auto shrink-0"
-          >
-            <span>เข้าสู่ BETA website organ cloud 2.0 →</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       SCRIPTS: THEME SWITCH, LIVE CLOCK, VIMEO COVER & ULTRA-SMOOTH MOONLIT ENGINE
-       ======================================================================== -->
-  <script>
-    (function () {
-      // Adaptive Dark / Light Theme Switcher
-      const THEME_STORAGE_KEY = 'rjcloud_theme';
-      const themeToggleBtn = document.getElementById('themeToggleBtn');
-      const themeIcon = document.getElementById('themeIcon');
-      const themeLabel = document.getElementById('themeLabel');
-
-      function applyPortalTheme(mode) {
-        const nextMode = mode === 'light' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', nextMode);
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', nextMode === 'dark' ? '#1c222b' : '#e6ebf0');
-        try { localStorage.setItem(THEME_STORAGE_KEY, nextMode); } catch (_) {}
-        if (themeIcon) themeIcon.textContent = nextMode === 'dark' ? '☀️' : '🌙';
-        if (themeLabel) themeLabel.textContent = nextMode === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
-      }
-      try {
-        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-        applyPortalTheme(savedTheme === 'light' ? 'light' : 'dark');
-      } catch (_) {
-        applyPortalTheme('dark');
-      }
-      if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', function () {
-          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-          applyPortalTheme(cur === 'dark' ? 'light' : 'dark');
-        });
-      }
-
-      // Live Bangkok Clock (Synced on both Intro Card & Docked Bento Welcome Card)
-      const clockEl = document.getElementById('liveClock');
-      const introClockEl = document.getElementById('introLiveClock');
-      function updateClock() {
-        try {
-          const now = new Date();
-          const formatted = now.toLocaleTimeString('th-TH', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          }) + ' TH';
-          if (clockEl) clockEl.textContent = formatted;
-          if (introClockEl) introClockEl.textContent = formatted;
-        } catch (_) {}
-      }
-      updateClock();
-      setInterval(updateClock, 15000);
-
-      // Welcome Card Interactive Cursor Glow (on both Intro & Docked Welcome Cards)
+      // Welcome Card Interactive Specular Sheen, Tap Ripple & Royal Dawn Canvas FX Engine
       const welcomeCard = document.getElementById('welcomeCard');
       const portalIntroOverlay = document.getElementById('portalIntroOverlay');
       const portalIntroCard = document.getElementById('portalIntroCard');
+
+      function spawnWelcomeRipple(cardEl, ev) {
+        if (!cardEl) return;
+        const r = cardEl.getBoundingClientRect();
+        const rx = ev && typeof ev.clientX === 'number' ? (ev.clientX - r.left) : r.width * 0.5;
+        const ry = ev && typeof ev.clientY === 'number' ? (ev.clientY - r.top) : r.height * 0.5;
+        const ring = document.createElement('span');
+        ring.className = 'tap-ripple-ring';
+        ring.style.left = rx + 'px';
+        ring.style.top = ry + 'px';
+        cardEl.appendChild(ring);
+        setTimeout(function () { ring.remove(); }, 900);
+      }
+
       [welcomeCard, portalIntroCard].forEach(function (cardTarget) {
         if (!cardTarget) return;
-        cardTarget.addEventListener('mousemove', function (e) {
+        cardTarget.addEventListener('pointermove', function (e) {
           const rect = cardTarget.getBoundingClientRect();
           if (rect.width <= 0 || rect.height <= 0) return;
           const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -1274,7 +1168,207 @@
           cardTarget.style.setProperty('--mx', x.toFixed(1) + '%');
           cardTarget.style.setProperty('--my', y.toFixed(1) + '%');
         });
+        cardTarget.addEventListener('click', function (e) {
+          spawnWelcomeRipple(cardTarget, e);
+        });
       });
+
+      // Live Ultimate Royal Dawn FX Engine (Shared seamlessly between Intro Card & Docked Bento Welcome Card)
+      (function startWelcomeRoyalDawnFx() {
+        const introFxCanvas = document.getElementById('introFxCanvas');
+        const dockFxCanvas = document.getElementById('welcomeFxCanvas');
+        if (!introFxCanvas && !dockFxCanvas) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const targets = [
+          { el: introFxCanvas, host: portalIntroCard, ctx: introFxCanvas ? introFxCanvas.getContext('2d') : null, w: 480, h: 310 },
+          { el: dockFxCanvas, host: welcomeCard, ctx: dockFxCanvas ? dockFxCanvas.getContext('2d') : null, w: 480, h: 310 }
+        ];
+
+        function syncFxSizes() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          targets.forEach(function (tg) {
+            if (!tg.el || !tg.host || !tg.ctx) return;
+            const r = tg.host.getBoundingClientRect();
+            const nw = Math.max(240, Math.round(r.width || tg.host.clientWidth || 460));
+            const nh = Math.max(220, Math.round(r.height || tg.host.clientHeight || 300));
+            if (tg.w !== nw || tg.h !== nh || tg.el.width !== Math.round(nw * dpr)) {
+              tg.w = nw;
+              tg.h = nh;
+              tg.el.width = Math.round(nw * dpr);
+              tg.el.height = Math.round(nh * dpr);
+              tg.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+          });
+        }
+        syncFxSizes();
+        window.addEventListener('resize', syncFxSizes);
+        if (typeof ResizeObserver !== 'undefined') {
+          targets.forEach(function (tg) {
+            if (tg.host) { try { new ResizeObserver(syncFxSizes).observe(tg.host); } catch (_) {} }
+          });
+        }
+
+        const petals = Array.from({ length: 22 }, function (_, i) {
+          return {
+            x: Math.random(),
+            y: Math.random(),
+            vx: 0.016 + Math.random() * 0.024,
+            vy: 0.011 + Math.random() * 0.018,
+            size: 4.5 + Math.random() * 7.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.80,
+            ph: Math.random() * Math.PI * 2,
+            tint: i % 3
+          };
+        });
+
+        const stardust = Array.from({ length: 42 }, function () {
+          return {
+            x: Math.random(),
+            y: Math.random(),
+            r: 0.6 + Math.random() * 1.4,
+            vy: -(0.006 + Math.random() * 0.013),
+            ph: Math.random() * Math.PI * 2
+          };
+        });
+
+        function drawHeartPetal(c, x, y, sz, rot, flip, tint, alpha) {
+          c.save();
+          c.translate(x, y);
+          c.rotate(rot);
+          c.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(flip)));
+          c.globalAlpha = alpha;
+          const g = c.createRadialGradient(-sz * 0.2, 0, 1, 0, 0, sz);
+          if (tint === 0) {
+            g.addColorStop(0, '#fbcfe8'); g.addColorStop(0.65, '#fff5f7'); g.addColorStop(1, 'rgba(255,255,255,0.75)');
+          } else if (tint === 1) {
+            g.addColorStop(0, '#f472b6'); g.addColorStop(0.6, '#fde8f3'); g.addColorStop(1, 'rgba(255,246,249,0.72)');
+          } else {
+            g.addColorStop(0, '#fde68a'); g.addColorStop(0.55, '#ffe4e6'); g.addColorStop(1, 'rgba(255,251,235,0.70)');
+          }
+          c.fillStyle = g;
+          c.beginPath();
+          c.moveTo(-sz * 0.72, 0);
+          c.bezierCurveTo(-sz * 0.42, -sz * 0.60, sz * 0.40, -sz * 0.64, sz * 0.75, -sz * 0.14);
+          c.quadraticCurveTo(sz * 0.55, 0, sz * 0.75, sz * 0.14);
+          c.bezierCurveTo(sz * 0.40, sz * 0.64, -sz * 0.42, sz * 0.60, -sz * 0.72, 0);
+          c.closePath();
+          c.fill();
+          c.restore();
+        }
+
+        function paintRoyalDawnCanvas(tg, t) {
+          const c = tg.ctx, W = tg.w, H = tg.h;
+          if (!c || W <= 0 || H <= 0) return;
+          c.clearRect(0, 0, W, H);
+
+          // 1. Flowing Dawn Aurora Ribbons
+          c.save();
+          c.globalCompositeOperation = 'screen';
+          const ribbons = [
+            { yBase: H * 0.28, amp: 24, freq: 0.0055, spd: 0.45, colorA: 'rgba(253, 186, 210, 0.22)', colorB: 'rgba(253, 230, 138, 0.06)' },
+            { yBase: H * 0.56, amp: 28, freq: 0.0042, spd: -0.35, colorA: 'rgba(94, 234, 212, 0.14)',  colorB: 'rgba(186, 230, 253, 0.04)' },
+            { yBase: H * 0.78, amp: 20, freq: 0.0060, spd: 0.52, colorA: 'rgba(253, 224, 150, 0.19)', colorB: 'rgba(244, 114, 182, 0.04)' }
+          ];
+          ribbons.forEach(function (rb, idx) {
+            const grad = c.createLinearGradient(0, rb.yBase - 55, 0, rb.yBase + 75);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(0.42, rb.colorA);
+            grad.addColorStop(0.75, rb.colorB);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            c.fillStyle = grad;
+            c.beginPath();
+            c.moveTo(0, H);
+            for (let x = 0; x <= W; x += 24) {
+              const y = rb.yBase + Math.sin(x * rb.freq + t * rb.spd + idx * 2.1) * rb.amp
+                                 + Math.cos(x * rb.freq * 1.6 - t * rb.spd * 0.7) * (rb.amp * 0.45);
+              c.lineTo(x, y);
+            }
+            c.lineTo(W, H);
+            c.closePath();
+            c.fill();
+          });
+          c.restore();
+
+          // 2. Orbiting 8 Golden Life-Sparks ("1 Life -> 8 Lives")
+          const cx = W * 0.50, cy = H * 0.48;
+          const rx = Math.min(W * 0.37, 175), ry = Math.min(H * 0.33, 102);
+          c.save();
+          c.strokeStyle = 'rgba(253, 230, 138, 0.14)';
+          c.lineWidth = 1;
+          c.beginPath();
+          c.ellipse(cx, cy, rx, ry, -0.08, 0, Math.PI * 2);
+          c.stroke();
+          c.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 8; i++) {
+            const ang = t * 0.28 + (i * Math.PI * 2) / 8;
+            const ox = cx + Math.cos(ang) * rx;
+            const oy = cy + Math.sin(ang) * ry;
+            const pulse = 0.55 + 0.45 * Math.sin(t * 2.2 + i * 1.1);
+            const rad = 3.2 + pulse * 4.0;
+            const g = c.createRadialGradient(ox, oy, 0.5, ox, oy, rad * 2.5);
+            g.addColorStop(0, 'rgba(255, 252, 235, 0.95)');
+            g.addColorStop(0.35, i % 2 === 0 ? 'rgba(253, 230, 138, 0.55)' : 'rgba(251, 182, 206, 0.55)');
+            g.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            c.fillStyle = g;
+            c.beginPath();
+            c.arc(ox, oy, rad * 2.5, 0, Math.PI * 2);
+            c.fill();
+          }
+
+          // 3. Champagne Stardust
+          for (let i = 0; i < stardust.length; i++) {
+            const s = stardust[i];
+            const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.1 + s.ph));
+            c.fillStyle = 'rgba(255, 248, 235, ' + (tw * 0.42).toFixed(3) + ')';
+            c.beginPath();
+            c.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+            c.fill();
+          }
+          c.restore();
+
+          // 4. Slow-Motion Translucent Heart-Notched Peach Petals
+          for (let i = 0; i < petals.length; i++) {
+            const p = petals[i];
+            const edgeFade = Math.sin(Math.min(1, Math.max(0, p.x)) * Math.PI) * Math.sin(Math.min(1, Math.max(0, p.y)) * Math.PI);
+            drawHeartPetal(c, p.x * W, p.y * H, p.size, p.rot, t * 1.35 + p.ph, p.tint, Math.min(1, edgeFade * 1.6) * 0.66);
+          }
+        }
+
+        let lastTs = performance.now();
+        function loopRoyalDawn(now) {
+          requestAnimationFrame(loopRoyalDawn);
+          if (document.hidden) return;
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
+          lastTs = now;
+          const t = now * 0.001;
+
+          for (let i = 0; i < stardust.length; i++) {
+            stardust[i].y += stardust[i].vy * dt;
+            if (stardust[i].y < -0.04) { stardust[i].y = 1.04; stardust[i].x = Math.random(); }
+          }
+          for (let i = 0; i < petals.length; i++) {
+            const p = petals[i];
+            p.x += (p.vx + Math.sin(t * 0.8 + p.ph) * 0.008) * dt;
+            p.y += (p.vy + Math.cos(t * 0.7 + p.ph) * 0.006) * dt;
+            p.rot += p.vRot * dt;
+            if (p.x > 1.08 || p.y > 1.08) {
+              if (Math.random() < 0.6) { p.x = -0.06; p.y = Math.random() * 0.85; }
+              else { p.x = Math.random() * 0.85; p.y = -0.06; }
+            }
+          }
+
+          // Render only to active visible canvas(es) for locked 60/120fps performance
+          if (portalIntroOverlay && !portalIntroOverlay.classList.contains('is-done')) {
+            paintRoyalDawnCanvas(targets[0], t);
+          }
+          if (portalIntroOverlay && (portalIntroOverlay.classList.contains('is-done') || portalIntroOverlay.classList.contains('is-docking'))) {
+            paintRoyalDawnCanvas(targets[1], t);
+          }
+        }
+        requestAnimationFrame(loopRoyalDawn);
+      })();
 
       // ======================================================================
       // 1. PORTAL STATE, DOM REFS, ROYALTY-FREE MUSIC & STUDIO 24kHz AI VOICE
@@ -1292,14 +1386,23 @@
         {
           id: 'p1',
           voiceName: 'Sulafat',
+          languageCode: 'th-TH',
           style: 'พูดภาษาไทยสลับอังกฤษด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม มั่นใจ คมชัดระดับสตูดิโอ ทันสมัยและเป็นมิตรเหมือนพิธีกรต้อนรับระดับสากล',
-          text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ โรงพยาบาลราชวิถีค่ะ'
+          text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
         },
         {
           id: 'p2',
           voiceName: 'Sulafat',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สดใส นุ่มนวล ชัดถ้อยชัดคำ คมชัดระดับสตูดิโอ และชวนเชิญอย่างน่าประทับใจ',
-          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข้อมูล ข่าวสาร และการประชาสัมพันธ์ และการเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ'
+          languageCode: 'th-TH',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สดใส นุ่มนวล เปี่ยมด้วยความเมตตาและแรงบันดาลใจ ชัดถ้อยชัดคำ คมชัดระดับสตูดิโอ',
+          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข่าวสารประชาสัมพันธ์ และในปี 2027 พร้อมเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต การบริจาคอวัยวะ จึงเป็นกุศลใหญ่ครั้งสุดท้าย ที่คนคนนึงจะทำได้ ในวันที่เราจากโลกนี้ไปแล้ว เพราะ 1 ชีวิตของผู้ให้ สามารถต่อลมหายใจให้ผู้รับได้ถึง 8 ชีวิต ขอบคุณค่ะ'
+        },
+        {
+          id: 'p3_en',
+          voiceName: 'Sulafat',
+          languageCode: 'en-US',
+          style: 'Speak in warm, graceful, studio-clear international English with heartfelt compassion and inspiring poise, smoothly continuing the welcome message.',
+          text: 'You may choose to visit our website for organ donation and transplantation operations, news, and public relations. And in 2027, we are launching the Organ Cloud 2.0 e-learning platform, elevating organ donation and transplantation to the 2027 standard. The greatest gift of all is the gift of life. Organ donation is the final great act of merit a person can give upon leaving this world, because one donor can give the breath of life to up to eight recipients. Thank you.'
         }
       ];
 
@@ -1517,7 +1620,7 @@
           }
 
           const now = gwAudioCtx.currentTime;
-          const targetVol = gwVoicePlaying ? 0.032 : 0.082;
+          const targetVol = gwVoicePlaying ? 0.056 : 0.118;
           gwMusicGain.gain.cancelScheduledValues(now);
           gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
           gwMusicGain.gain.linearRampToValueAtTime(targetVol, now + 1.1);
@@ -1593,7 +1696,7 @@
         if (!gwMusicEnabled || !gwAudioCtx || !gwMusicGain) return;
         try {
           const now = gwAudioCtx.currentTime;
-          const target = isDucking ? 0.030 : 0.082;
+          const target = isDucking ? 0.054 : 0.118;
           gwMusicGain.gain.cancelScheduledValues(now);
           gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
           gwMusicGain.gain.linearRampToValueAtTime(target, now + 0.65);
@@ -1619,7 +1722,7 @@
                 action: 'callGeminiTTS',
                 text: seg.text,
                 voiceName: seg.voiceName || 'Sulafat',
-                languageCode: 'th-TH',
+                languageCode: seg.languageCode || 'th-TH',
                 style: seg.style || ''
               }),
               signal: ctrl.signal
@@ -1779,18 +1882,20 @@
         gwVoiceLoading = true;
         updatePortalAudioUi('กำลังเตรียมเสียง AI สตูดิโอ...');
 
-        let nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v1');
+        let nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v2');
 
         for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
           if (gwVoiceSessionId !== sid) return;
+          const seg = PORTAL_WELCOME_SEGMENTS[i];
+          const langTag = seg.languageCode === 'en-US' ? ' • EN' : '';
           gwVoiceLoading = true;
-          updatePortalAudioUi('กำลังเตรียมเสียง AI (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')...');
+          updatePortalAudioUi('กำลังเตรียมเสียง AI (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + langTag + ')...');
 
           const blob = await nextBlobPromise;
           if (gwVoiceSessionId !== sid) return;
 
           if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
-            nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 1], 'coerj_portal_v1');
+            nextBlobPromise = fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i + 1], 'coerj_portal_v2');
           } else {
             nextBlobPromise = null;
           }
@@ -1799,12 +1904,12 @@
 
           gwVoiceLoading = false;
           duckGwMusic(true);
-          updatePortalAudioUi('AI กำลังกล่าวต้อนรับ (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')');
+          updatePortalAudioUi('AI กำลังกล่าวต้อนรับ (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + langTag + ')');
 
           await playGwWavBlob(blob, sid);
           if (gwVoiceSessionId !== sid) return;
           if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
-            await new Promise(function (r) { setTimeout(r, 220); });
+            await new Promise(function (r) { setTimeout(r, 280); });
           }
         }
 
@@ -3858,4 +3963,3 @@
   </script>
 </body>
 </html>
-```
