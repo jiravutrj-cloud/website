@@ -1446,6 +1446,7 @@
       let isFocusing = false, focusNavTimer = null, gwChoiceTimer = null, gwAutoNavTimer = null;
       let gwVoicePlaying = false, gwVoiceLoading = false, gwActiveTrack = '', gwVoiceSessionId = 0;
       let gwMusicEnabled = false, gwAudioCtx = null, gwVoiceGain = null, gwMusicGain = null;
+      let gwMusicFilter = null, gwMusicComp = null, gwMusicReverb = null, gwMusicDry = null, gwMusicWet = null;
       let gwMusicTimer = null, gwMusicNodes = [], gwVoiceSource = null, gwHtmlAudio = null, gwBlobUrl = null;
       let gwDbPromise = null;
       const gwMemBlobs = {};
@@ -1550,53 +1551,231 @@
         if (welcomeLiveText && customStatus) welcomeLiveText.textContent = customStatus;
       }
 
+      // Build Stereo Concert Hall Impulse Response for Lush Cinematic Reverb
+      function buildConcertHallIR(ctx, durationSec, decay) {
+        const rate = ctx.sampleRate || 44100;
+        const length = Math.floor(rate * durationSec);
+        const impulse = ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, decay);
+            data[i] = (Math.random() * 2 - 1) * env * 0.62;
+          }
+        }
+        return impulse;
+      }
+
+      function ensureGrandMusicBus() {
+        if (!gwAudioCtx || gwMusicGain) return;
+        gwMusicGain = gwAudioCtx.createGain();
+        gwMusicGain.gain.setValueAtTime(0.0001, gwAudioCtx.currentTime);
+
+        gwMusicFilter = gwAudioCtx.createBiquadFilter();
+        gwMusicFilter.type = 'lowpass';
+        gwMusicFilter.frequency.setValueAtTime(6800, gwAudioCtx.currentTime);
+        gwMusicFilter.Q.setValueAtTime(0.6, gwAudioCtx.currentTime);
+
+        gwMusicComp = gwAudioCtx.createDynamicsCompressor();
+        gwMusicComp.threshold.setValueAtTime(-16, gwAudioCtx.currentTime);
+        gwMusicComp.knee.setValueAtTime(18, gwAudioCtx.currentTime);
+        gwMusicComp.ratio.setValueAtTime(3.2, gwAudioCtx.currentTime);
+        gwMusicComp.attack.setValueAtTime(0.012, gwAudioCtx.currentTime);
+        gwMusicComp.release.setValueAtTime(0.24, gwAudioCtx.currentTime);
+
+        gwMusicDry = gwAudioCtx.createGain();
+        gwMusicDry.gain.setValueAtTime(0.76, gwAudioCtx.currentTime);
+
+        gwMusicWet = gwAudioCtx.createGain();
+        gwMusicWet.gain.setValueAtTime(0.46, gwAudioCtx.currentTime);
+
+        gwMusicReverb = gwAudioCtx.createConvolver();
+        gwMusicReverb.buffer = buildConcertHallIR(gwAudioCtx, 2.6, 2.35);
+
+        gwMusicGain.connect(gwMusicFilter);
+        gwMusicFilter.connect(gwMusicDry);
+        gwMusicFilter.connect(gwMusicReverb);
+        gwMusicReverb.connect(gwMusicWet);
+        gwMusicDry.connect(gwMusicComp);
+        gwMusicWet.connect(gwMusicComp);
+        gwMusicComp.connect(gwAudioCtx.destination);
+      }
+
+      function playGrandOpeningBloom() {
+        if (!gwAudioCtx || !gwMusicGain) return;
+        const t0 = gwAudioCtx.currentTime + 0.02;
+        const shimmerNotes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+        shimmerNotes.forEach(function (freq, i) {
+          const osc = gwAudioCtx.createOscillator();
+          const g = gwAudioCtx.createGain();
+          const d = i * 0.085;
+          osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, t0 + d);
+          g.gain.setValueAtTime(0.0001, t0 + d);
+          g.gain.linearRampToValueAtTime(0.14 / (1 + i * 0.12), t0 + d + 0.045);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 2.8);
+          osc.connect(g);
+          g.connect(gwMusicGain);
+          osc.start(t0 + d);
+          osc.stop(t0 + d + 2.9);
+          gwMusicNodes.push(osc);
+        });
+      }
+
       function startGwMusic() {
         unlockGwAudioGesture();
         gwMusicEnabled = true;
+        try { sessionStorage.setItem('coerj_music_pref', 'on'); } catch (_) {}
         updatePortalAudioUi();
         if (toggleBetaMusicBtn) toggleBetaMusicBtn.textContent = '♪ เพลง: เปิด';
         if (!gwAudioCtx) return;
         try {
           if (gwAudioCtx.state === 'suspended') gwAudioCtx.resume().catch(function () {});
-          if (!gwMusicGain) {
-            gwMusicGain = gwAudioCtx.createGain();
-            gwMusicGain.gain.setValueAtTime(0.0001, gwAudioCtx.currentTime);
-            gwMusicGain.connect(gwAudioCtx.destination);
+          ensureGrandMusicBus();
+
+          const now = gwAudioCtx.currentTime;
+          const targetVol = gwVoicePlaying ? 0.16 : 0.44;
+          const targetCut = gwVoicePlaying ? 1850 : 7200;
+          gwMusicGain.gain.cancelScheduledValues(now);
+          gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
+          gwMusicGain.gain.linearRampToValueAtTime(targetVol, now + 0.9);
+          if (gwMusicFilter) {
+            gwMusicFilter.frequency.cancelScheduledValues(now);
+            gwMusicFilter.frequency.setValueAtTime(gwMusicFilter.frequency.value, now);
+            gwMusicFilter.frequency.linearRampToValueAtTime(targetCut, now + 0.8);
           }
+          if (gwMusicTimer) return;
+
+          playGrandOpeningBloom();
+
+          // 8-Bar Grand Cinematic Dawn Symphony Progression (F Major Uplifting)
+          const bars = [
+            { bass: 87.31,  pad: [174.61, 220.00, 261.63, 329.63], arp: [261.63, 329.63, 349.23, 440.00, 523.25, 440.00, 349.23, 329.63], mel: [[0.0, 523.25, 1.5], [1.6, 587.33, 0.8], [2.4, 659.25, 1.4]] },
+            { bass: 82.41,  pad: [164.81, 196.00, 261.63, 329.63], arp: [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63], mel: [[0.0, 783.99, 1.8], [2.0, 659.25, 1.8]] },
+            { bass: 73.42,  pad: [146.83, 220.00, 261.63, 349.23], arp: [220.00, 261.63, 349.23, 440.00, 523.25, 440.00, 349.23, 261.63], mel: [[0.0, 659.25, 1.4], [1.6, 587.33, 0.9], [2.6, 523.25, 1.3]] },
+            { bass: 116.54, pad: [174.61, 233.08, 293.66, 349.23], arp: [233.08, 293.66, 349.23, 440.00, 587.33, 440.00, 349.23, 293.66], mel: [[0.0, 587.33, 2.2], [2.4, 523.25, 1.4]] },
+            { bass: 98.00,  pad: [196.00, 233.08, 293.66, 349.23], arp: [233.08, 293.66, 349.23, 466.16, 587.33, 466.16, 349.23, 293.66], mel: [[0.0, 440.00, 1.2], [1.4, 523.25, 1.0], [2.5, 587.33, 1.4]] },
+            { bass: 110.00, pad: [174.61, 220.00, 261.63, 349.23], arp: [220.00, 261.63, 349.23, 440.00, 523.25, 440.00, 349.23, 261.63], mel: [[0.0, 659.25, 1.6], [1.8, 783.99, 2.0]] },
+            { bass: 116.54, pad: [174.61, 233.08, 293.66, 440.00], arp: [233.08, 293.66, 349.23, 440.00, 587.33, 659.25, 587.33, 440.00], mel: [[0.0, 880.00, 1.8], [2.0, 783.99, 1.8]] },
+            { bass: 130.81, pad: [196.00, 261.63, 329.63, 392.00], arp: [261.63, 329.63, 392.00, 523.25, 587.33, 523.25, 392.00, 329.63], mel: [[0.0, 698.46, 1.6], [1.8, 659.25, 2.0]] }
+          ];
+          let barIdx = 0;
+
+          const playBar = function () {
+            if (!gwMusicEnabled || !gwAudioCtx || !gwMusicGain) return;
+            const t0 = gwAudioCtx.currentTime + 0.03;
+            const bar = bars[barIdx++ % bars.length];
+
+            // 1. Deep Warm Cello / Sub-Bass Foundation
+            [1, 2].forEach(function (harm, hi) {
+              const osc = gwAudioCtx.createOscillator(), flt = gwAudioCtx.createBiquadFilter(), g = gwAudioCtx.createGain();
+              osc.type = hi === 0 ? 'triangle' : 'sawtooth';
+              osc.frequency.setValueAtTime(bar.bass * harm, t0);
+              flt.type = 'lowpass';
+              flt.frequency.setValueAtTime(hi === 0 ? 280 : 420, t0);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(hi === 0 ? 0.30 : 0.075, t0 + 0.55);
+              g.gain.setValueAtTime(hi === 0 ? 0.28 : 0.065, t0 + 3.2);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.35);
+              osc.connect(flt); flt.connect(g); g.connect(gwMusicGain);
+              osc.start(t0); osc.stop(t0 + 4.45);
+              gwMusicNodes.push(osc);
+            });
+
+            // 2. Lush Wide Orchestral String Ensemble Pad (Dual Detuned Voices)
+            bar.pad.forEach(function (freq) {
+              [-6.5, 6.5].forEach(function (det) {
+                const osc = gwAudioCtx.createOscillator(), flt = gwAudioCtx.createBiquadFilter(), g = gwAudioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, t0);
+                osc.detune.setValueAtTime(det, t0);
+                flt.type = 'lowpass';
+                flt.frequency.setValueAtTime(720, t0);
+                flt.frequency.linearRampToValueAtTime(1680, t0 + 2.0);
+                flt.frequency.linearRampToValueAtTime(840, t0 + 4.1);
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.linearRampToValueAtTime(0.052, t0 + 1.15);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.45);
+                osc.connect(flt); flt.connect(g); g.connect(gwMusicGain);
+                osc.start(t0); osc.stop(t0 + 4.55);
+                gwMusicNodes.push(osc);
+              });
+            });
+
+            // 3. Concert Piano & Harp Flowing Arpeggios
+            bar.arp.forEach(function (freq, ai) {
+              const d = ai * 0.48;
+              const osc = gwAudioCtx.createOscillator(), flt = gwAudioCtx.createBiquadFilter(), g = gwAudioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, t0 + d);
+              flt.type = 'lowpass';
+              flt.frequency.setValueAtTime(2600, t0 + d);
+              flt.frequency.exponentialRampToValueAtTime(680, t0 + d + 1.6);
+              g.gain.setValueAtTime(0.0001, t0 + d);
+              g.gain.linearRampToValueAtTime(0.095, t0 + d + 0.024);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 1.85);
+              osc.connect(flt); flt.connect(g); g.connect(gwMusicGain);
+              osc.start(t0 + d); osc.stop(t0 + d + 1.95);
+              gwMusicNodes.push(osc);
+            });
+
+            // 4. Soaring Crystalline Dawn Melody (Celesta + Warm Flute Overtone)
+            bar.mel.forEach(function (m) {
+              const d = m[0], freq = m[1], dur = m[2];
+              const osc = gwAudioCtx.createOscillator(), ov = gwAudioCtx.createOscillator(), g = gwAudioCtx.createGain(), ovG = gwAudioCtx.createGain();
+              osc.type = 'sine'; ov.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, t0 + d);
+              ov.frequency.setValueAtTime(freq * 2, t0 + d);
+              g.gain.setValueAtTime(0.0001, t0 + d);
+              g.gain.linearRampToValueAtTime(0.115, t0 + d + 0.055);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + dur + 0.65);
+              ovG.gain.setValueAtTime(0.0001, t0 + d);
+              ovG.gain.linearRampToValueAtTime(0.028, t0 + d + 0.03);
+              ovG.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.55);
+              osc.connect(g); g.connect(gwMusicGain);
+              ov.connect(ovG); ovG.connect(gwMusicGain);
+              osc.start(t0 + d); osc.stop(t0 + d + dur + 0.75);
+              ov.start(t0 + d); ov.stop(t0 + d + 0.65);
+              gwMusicNodes.push(osc, ov);
+            });
+
+            if (gwMusicNodes.length > 90) gwMusicNodes.splice(0, 40);
+          };
+          playBar();
+          gwMusicTimer = setInterval(playBar, 3840);
+        } catch (_) {}
+      }
+
+      function stopGwMusic() {
+        gwMusicEnabled = false;
+        try { sessionStorage.setItem('coerj_music_pref', 'off'); } catch (_) {}
+        if (gwMusicTimer) { clearInterval(gwMusicTimer); gwMusicTimer = null; }
+        try {
+          if (gwAudioCtx && gwMusicGain) {
+            const now = gwAudioCtx.currentTime;
+            gwMusicGain.gain.cancelScheduledValues(now);
+            gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
+            gwMusicGain.gain.linearRampToValueAtTime(0.0001, now + 0.45);
+          }
+        } catch (_) {}
+        gwMusicNodes.forEach(function (n) { try { n.stop(); } catch (_) {} });
+        gwMusicNodes = [];
+        updatePortalAudioUi();
+        if (toggleBetaMusicBtn) toggleBetaMusicBtn.textContent = '♪ เพลง: ปิด';
+      }
+
+      function duckGwMusic(isDucking) {
+        if (!gwMusicEnabled || !gwAudioCtx || !gwMusicGain) return;
+        try {
           const now = gwAudioCtx.currentTime;
           gwMusicGain.gain.cancelScheduledValues(now);
           gwMusicGain.gain.setValueAtTime(Math.max(0.0001, gwMusicGain.gain.value), now);
-          gwMusicGain.gain.linearRampToValueAtTime(gwVoicePlaying ? 0.056 : 0.118, now + 1.1);
-          if (gwMusicTimer) return;
-          const chords = [
-            [174.61, 261.63, 329.63, 440.00, 523.25],
-            [130.81, 196.00, 261.63, 329.63, 493.88],
-            [146.83, 220.00, 261.63, 349.23, 440.00],
-            [196.00, 246.94, 293.66, 392.00, 440.00]
-          ];
-          let chordIdx = 0;
-          const playBar = function () {
-            if (!gwMusicEnabled || !gwAudioCtx || !gwMusicGain) return;
-            const t0 = gwAudioCtx.currentTime;
-            const notes = chords[chordIdx++ % chords.length];
-            notes.forEach(function (freq, idx) {
-              const osc = gwAudioCtx.createOscillator(), flt = gwAudioCtx.createBiquadFilter(), g = gwAudioCtx.createGain();
-              osc.type = idx === 0 ? 'triangle' : (idx < 3 ? 'sine' : 'triangle');
-              osc.frequency.setValueAtTime(freq, t0);
-              osc.detune.setValueAtTime((idx - 2) * 2.4, t0);
-              flt.type = 'lowpass'; flt.frequency.setValueAtTime(idx >= 3 ? 1100 : 720, t0);
-              const d = idx >= 3 ? (idx - 2) * 0.42 : 0;
-              g.gain.setValueAtTime(0.0001, t0 + d);
-              g.gain.linearRampToValueAtTime(idx === 0 ? 0.24 : (idx < 3 ? 0.14 : 0.085), t0 + d + 0.85);
-              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 4.4);
-              osc.connect(flt); flt.connect(g); g.connect(gwMusicGain);
-              osc.start(t0 + d); osc.stop(t0 + 4.5);
-              gwMusicNodes.push(osc);
-            });
-            if (gwMusicNodes.length > 40) gwMusicNodes.splice(0, 15);
-          };
-          playBar();
-          gwMusicTimer = setInterval(playBar, 4000);
+          gwMusicGain.gain.linearRampToValueAtTime(isDucking ? 0.16 : 0.44, now + 0.55);
+          if (gwMusicFilter) {
+            gwMusicFilter.frequency.cancelScheduledValues(now);
+            gwMusicFilter.frequency.setValueAtTime(gwMusicFilter.frequency.value, now);
+            gwMusicFilter.frequency.linearRampToValueAtTime(isDucking ? 1850 : 7200, now + 0.55);
+          }
         } catch (_) {}
       }
 
