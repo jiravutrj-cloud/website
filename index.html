@@ -1228,8 +1228,17 @@
 
   <!-- Ultra-Smooth Cross-Page Dawn Dissolve Curtain -->
   <div id="seamlessNavVeil" class="seamless-nav-veil" aria-hidden="true">
-    <span class="text-2xl">🌸</span>
-    <span class="font-display font-bold text-sm tracking-wide">กำลังเข้าสู่ website organ cloud 2.0...</span>
+    <span class="text-3xl">🌸</span>
+    <span id="seamlessVeilTitle" class="font-display font-bold text-sm sm:text-base tracking-wide">กำลังเข้าสู่ website organ cloud 2.0...</span>
+    <div id="seamlessSandboxNotice" class="hidden max-w-md mx-4 mt-2 p-5 rounded-3xl text-center space-y-3" style="background: var(--shell-bg); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); color: var(--shell-text);">
+      <span class="inline-block px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="color: var(--accent-teal); box-shadow: var(--btn-shadow-pressed);">PREVIEW SANDBOX MODE • COERJ.COM</span>
+      <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--shell-muted);">
+        บนโดเมนจริง (<b>coerj.com</b>) ระบบจะละลายฉากเข้าสู่ไฟล์ <b>website.html</b> อัตโนมัติทันทีค่ะ — ในหน้าพรีวิวนี้พี่สามารถเปิดไฟล์ <b>website/index.html</b> เพื่อชมหน้าเว็บไซต์ หรือกดปุ่มด้านล่างเพื่อกลับหน้าพอร์ทัล 3 การ์ดได้เลยค่ะ
+      </p>
+      <button id="seamlessBackPortalBtn" type="button" class="neu-pill-btn px-5 py-2.5 text-xs font-display font-bold">
+        ← กลับหน้าพอร์ทัล 3 การ์ด
+      </button>
+    </div>
   </div>
 
   <!-- ========================================================================
@@ -1576,9 +1585,9 @@
       const toggleBetaMusicBtn = document.getElementById('toggleBetaMusicBtn');
       const enterBetaPortalNowBtn = document.getElementById('enterBetaPortalNowBtn');
       const seamlessNavVeil = document.getElementById('seamlessNavVeil');
-
-      let gwAudioCtx = null, gwMasterGain = null, gwFilter = null, gwReverb = null;
-      let gwMusicTimer = null, gwMusicEnabled = false, gwMusicDucked = false, gwBarIdx = 0;
+      const seamlessVeilTitle = document.getElementById('seamlessVeilTitle');
+      const seamlessSandboxNotice = document.getElementById('seamlessSandboxNotice');
+      const seamlessBackPortalBtn = document.getElementById('seamlessBackPortalBtn');
       let gwSharedAudio = null, gwActiveUrl = null;
       let gwVoiceSessionId = 0, gwVoicePlaying = false, gwVoiceLoading = false, gwActiveTrack = '';
 
@@ -2101,59 +2110,32 @@
 
         stopGwVoice();
         if (websiteGatewayOverlay) websiteGatewayOverlay.classList.add('is-launching');
+        if (seamlessSandboxNotice) seamlessSandboxNotice.classList.add('hidden');
+        if (seamlessVeilTitle) seamlessVeilTitle.textContent = 'กำลังเข้าสู่ website organ cloud 2.0...';
         if (seamlessNavVeil) seamlessNavVeil.classList.add('is-active');
 
         const targetUrl = WEBSITE_ORGAN_CLOUD_URL + '?from=portal&theme=' + encodeURIComponent(curTheme);
         setTimeout(function () {
-          window.location.href = targetUrl;
-        }, 400);
-      }
-
-      async function startBetaAiNarration() {
-        clearTimeout(gwAutoNavTimer);
-        stopGwVoice();
-        const sid = ++gwVoiceSessionId;
-        gwActiveTrack = 'beta';
-        gwVoicePlaying = true;
-        gwVoiceLoading = true;
-
-        let nextBlobPromise = fetchStudioSegmentBlob(BETA_WELCOME_SEGMENTS[0], 'coerj_gw_v2');
-        let anyPlayed = false;
-
-        for (let i = 0; i < BETA_WELCOME_SEGMENTS.length; i++) {
-          if (gwVoiceSessionId !== sid) return;
-          gwVoiceLoading = true;
-          highlightCaptionSegment(i);
-          updateBetaAudioUi('⏳ กำลังเตรียมเสียง AI (' + (i + 1) + '/3)...', 'ช่วงที่ ' + (i + 1) + ' / 3 • Studio 24kHz AI Voice');
-          const blob = await nextBlobPromise;
-          if (gwVoiceSessionId !== sid) return;
-          nextBlobPromise = (i + 1 < BETA_WELCOME_SEGMENTS.length) ? fetchStudioSegmentBlob(BETA_WELCOME_SEGMENTS[i + 1], 'coerj_gw_v2') : null;
-          if (!blob || blob.size <= 44) continue;
-          gwVoiceLoading = false;
-          duckGwMusic(true);
-          updateBetaAudioUi('🔊 พิธีกร AI กำลังกล่าวต้อนรับ (' + (i + 1) + '/3)', 'กำลังบรรยายช่วงที่ ' + (i + 1) + ' / 3 • Auto-Ducking Active');
-          if (await playGwWavBlob(blob, sid)) anyPlayed = true;
-          if (gwVoiceSessionId !== sid) return;
-          if (i + 1 < BETA_WELCOME_SEGMENTS.length) await new Promise(function (r) { setTimeout(r, 200); });
-        }
-
-        if (gwVoiceSessionId === sid) {
-          gwVoicePlaying = false; gwVoiceLoading = false; gwActiveTrack = '';
-          highlightCaptionSegment(-1);
-          duckGwMusic(false);
-          if (anyPlayed) {
-            updateBetaAudioUi('✓ กล่าวต้อนรับเสร็จสมบูรณ์ — กำลังพาเข้าสู่ website organ cloud 2.0...', 'ยินดีต้อนรับสู่เว็บไซต์ organ cloud 2.0 โรงพยาบาลราชวิถีค่ะ');
-            gwAutoNavTimer = setTimeout(navigateUltraSmoothToWebsite, 1150);
+          if (window.__COERJ_IS_REAL_HOST) {
+            try {
+              window.location.href = targetUrl;
+            } catch (_) {
+              if (seamlessVeilTitle) seamlessVeilTitle.textContent = 'พร้อมเข้าสู่ website organ cloud 2.0';
+              if (seamlessSandboxNotice) seamlessSandboxNotice.classList.remove('hidden');
+            }
           } else {
-            updateBetaAudioUi('♪ พร้อมเข้าสู่เว็บไซต์ organ cloud 2.0', 'แตะปุ่มด้านล่างเพื่อเข้าชมเว็บไซต์ได้ทันทีค่ะ');
+            if (seamlessVeilTitle) seamlessVeilTitle.textContent = 'พร้อมเชื่อมต่อสู่ website organ cloud 2.0';
+            if (seamlessSandboxNotice) seamlessSandboxNotice.classList.remove('hidden');
           }
-        }
+        }, 420);
       }
 
-      function resetSpatialFocus() {
-        if (bentoGrid) bentoGrid.classList.remove('is-focusing');
-        allBentoTiles.forEach(function (t) {
-          t.classList.remove('card-recede', 'card-spotlight', 'card-spotlight-video', 'card-spotlight-peach');
+      if (seamlessBackPortalBtn) {
+        seamlessBackPortalBtn.addEventListener('click', function () {
+          if (seamlessNavVeil) seamlessNavVeil.classList.remove('is-active');
+          if (seamlessSandboxNotice) seamlessSandboxNotice.classList.add('hidden');
+          if (websiteGatewayOverlay) websiteGatewayOverlay.classList.remove('is-open', 'is-launching');
+          resetSpatialFocus();
         });
       }
 
