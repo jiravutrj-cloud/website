@@ -1492,6 +1492,74 @@
         } catch (_) { return null; }
       }
 
+      function extractWebTtsPayload(data) {
+        if (!data || typeof data !== 'object') return { b64: '', sampleRate: 24000 };
+        const direct = data.audioBase64 || data.audio || data.audioContent || data.base64 || data.data;
+        if (typeof direct === 'string' && direct.length > 64) {
+          return { b64: direct, sampleRate: 24000 };
+        }
+        const inline =
+          data.inlineData ||
+          (data.candidates &&
+            data.candidates[0] &&
+            data.candidates[0].content &&
+            data.candidates[0].content.parts &&
+            data.candidates[0].content.parts[0] &&
+            data.candidates[0].content.parts[0].inlineData);
+        if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
+          let sr = 24000;
+          const m = String(inline.mimeType || '').match(/rate=(\d+)/i);
+          if (m && m[1]) sr = parseInt(m[1], 10) || 24000;
+          return { b64: inline.data, sampleRate: sr };
+        }
+        return { b64: '', sampleRate: 24000 };
+      }
+
+      async function requestWebGeminiDirect(seg) {
+        const apiKey = '';
+        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + apiKey;
+        const promptText = seg.style ? (seg.style + ': ' + seg.text) : seg.text;
+        const payload = {
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: seg.voiceName || 'Sulafat' }
+              }
+            }
+          },
+          model: 'gemini-2.5-flash-preview-tts'
+        };
+        const delays = [0, 1000, 2200];
+        for (let i = 0; i < delays.length; i++) {
+          if (delays[i] > 0) await new Promise(function (r) { setTimeout(r, delays[i]); });
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 22000) : null;
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (tm) clearTimeout(tm);
+            if (!res.ok) {
+              if (res.status === 400 || res.status === 401 || res.status === 403) break;
+              continue;
+            }
+            const data = await res.json();
+            const extracted = extractWebTtsPayload(data);
+            if (!extracted.b64) continue;
+            const blob = webBase64ToWavBlob(extracted.b64, extracted.sampleRate);
+            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) return blob;
+          } catch (_) {
+            if (tm) clearTimeout(tm);
+          }
+        }
+        return null;
+      }
+
       async function tryFetchWebEdgeAudio(seg) {
         if (!window.__COERJ_WEB_REAL_HOST || !seg || !seg.edgeFile || webEdgeMissCount >= 2) return null;
         const exts = ['.mp3', '.wav'];
@@ -1527,10 +1595,17 @@
             const cached = await webIdbGet(key);
             if (cached) return cached;
 
+            if (!window.__COERJ_WEB_REAL_HOST) {
+              const directBlob = await requestWebGeminiDirect(seg);
+              if (directBlob && directBlob.size >= MIN_VALID_AUDIO_BYTES) {
+                webIdbPut(key, directBlob);
+                return directBlob;
+              }
+            }
+
             const attempts = [
               { d: 0, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
-              { d: 900, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } },
-              { d: 1900, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
+              { d: 1000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
             ];
             for (let a = 0; a < attempts.length; a++) {
               if (attempts[a].d > 0) await new Promise(function (r) { setTimeout(r, attempts[a].d); });
@@ -1546,15 +1621,23 @@
                 if (tm) clearTimeout(tm);
                 if (!res.ok) continue;
                 const data = JSON.parse((await res.text()) || '{}');
-                const b64 = data.audioBase64 || data.audio || data.audioContent || (data.inlineData && data.inlineData.data) || '';
-                if (b64.length > 64) {
-                  const blob = webBase64ToWavBlob(b64, 24000);
+                const extracted = extractWebTtsPayload(data);
+                if (extracted.b64) {
+                  const blob = webBase64ToWavBlob(extracted.b64, extracted.sampleRate);
                   if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
                     webIdbPut(key, blob);
                     return blob;
                   }
                 }
               } catch (_) { if (tm) clearTimeout(tm); }
+            }
+
+            if (window.__COERJ_WEB_REAL_HOST) {
+              const fallbackDirect = await requestWebGeminiDirect(seg);
+              if (fallbackDirect && fallbackDirect.size >= MIN_VALID_AUDIO_BYTES) {
+                webIdbPut(key, fallbackDirect);
+                return fallbackDirect;
+              }
             }
             return null;
           } finally {
@@ -1593,7 +1676,14 @@
               }
             }
           }
-          if (!buf) buf = await ctx.decodeAudioData(ab.slice(0));
+          if (!buf) {
+            buf = await new Promise(function (resolve) {
+              try {
+                const p = ctx.decodeAudioData(ab.slice(0), function (decoded) { resolve(decoded); }, function () { resolve(null); });
+                if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
+              } catch (_) { resolve(null); }
+            });
+          }
           if (!buf || buf.duration < 0.25) return null;
 
           // Auto silence trim with 10ms click-free fade
