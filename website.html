@@ -472,9 +472,12 @@
           </a>
         </div>
 
-        <div id="heroVoiceStatusPill" class="hidden mt-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/65 border border-amber-200/40 backdrop-blur-md text-[11px] font-display font-semibold text-amber-100">
-          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-          <span id="heroVoiceStatusText">AI กำลังบรรยาย 2 ภาษา (ไทย ➔ EN)...</span>
+        <div id="heroVoiceStatusPill" class="hidden mt-1 inline-flex flex-col items-center gap-1.5 px-4 py-2.5 rounded-2xl max-w-2xl bg-slate-950/72 border border-amber-200/40 backdrop-blur-md text-[11px] sm:text-xs font-display font-semibold text-amber-100 cursor-pointer">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+            <span id="heroVoiceStatusText">AI กำลังบรรยาย 2 ภาษา (ไทย ➔ EN)...</span>
+          </div>
+          <p id="heroVoiceCaptionLine" class="hidden m-0 text-[11px] font-sans font-normal text-sky-100/90 leading-relaxed text-center"></p>
         </div>
       </div>
     </section>
@@ -795,17 +798,18 @@
       'use strict';
 
       // ======================================================================
-      // 1. THEME SYNC, TOAST & SEAMLESS PORTAL RETURN
+      // 1. THEME SYNC, TOAST, CLIPBOARD COPY & SEAMLESS PORTAL NAVIGATION
       // ======================================================================
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
       const themeLabel = document.getElementById('themeLabel');
+      const backToPortalBtn = document.getElementById('backToPortalBtn');
+      const seamlessEntryVeil = document.getElementById('seamlessEntryVeil');
+      const seamlessVeilMsg = document.getElementById('seamlessVeilMsg');
+      const seamlessSandboxCard = document.getElementById('seamlessSandboxCard');
+      const stayInWebBtn = document.getElementById('stayInWebBtn');
       const webToast = document.getElementById('webToast');
       const webToastText = document.getElementById('webToastText');
-      const seamlessEntryVeil = document.getElementById('seamlessEntryVeil');
-      const seamlessSandboxCard = document.getElementById('seamlessSandboxCard');
-      const backToPortalBtn = document.getElementById('backToPortalBtn');
-      const stayInWebBtn = document.getElementById('stayInWebBtn');
       let toastTimer = null;
 
       function showToast(msg) {
@@ -813,7 +817,9 @@
         webToastText.textContent = String(msg || '');
         webToast.classList.add('is-show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { webToast.classList.remove('is-show'); }, 3000);
+        toastTimer = setTimeout(function () {
+          webToast.classList.remove('is-show');
+        }, 3200);
       }
 
       function applyWebTheme(mode, persist) {
@@ -831,6 +837,7 @@
           } catch (_) {}
         }
       }
+
       applyWebTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
       if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', function () {
@@ -839,24 +846,26 @@
         });
       }
 
-      // Copy buttons using execCommand('copy') for reliable iFrame / mobile support
-      function copyTextSafe(text) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast('คัดลอก “' + text + '” เรียบร้อยแล้วค่ะ');
-        } catch (_) {
-          showToast('ข้อมูล: ' + text);
-        }
-      }
+      // Copy buttons using iFrame-safe document.execCommand('copy')
       document.querySelectorAll('[data-copy]').forEach(function (btn) {
-        btn.addEventListener('click', function () { copyTextSafe(btn.getAttribute('data-copy')); });
+        btn.addEventListener('click', function () {
+          const val = btn.getAttribute('data-copy') || '';
+          if (!val) return;
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('คัดลอก "' + val + '" เรียบร้อยค่ะ');
+          } catch (_) {
+            showToast('ข้อมูลติดต่อ: ' + val);
+          }
+        });
       });
 
       if (backToPortalBtn) {
@@ -866,226 +875,253 @@
           if (seamlessEntryVeil) seamlessEntryVeil.classList.add('is-active');
           if (!window.__COERJ_WEB_REAL_HOST) {
             setTimeout(function () {
+              if (seamlessVeilMsg) seamlessVeilMsg.textContent = 'กำลังอยู่ในหน้าพรีวิว website organ cloud 2.0';
               if (seamlessSandboxCard) seamlessSandboxCard.classList.remove('hidden');
-            }, 340);
+            }, 320);
             return;
           }
           setTimeout(function () {
-            try { window.location.href = './index.html?theme=' + encodeURIComponent(curTheme); } catch (_) {}
-          }, 360);
+            try {
+              window.location.href = './index.html?theme=' + encodeURIComponent(curTheme);
+            } catch (_) {}
+          }, 340);
         });
       }
+
       if (stayInWebBtn) {
         stayInWebBtn.addEventListener('click', function () {
           if (seamlessSandboxCard) seamlessSandboxCard.classList.add('hidden');
+          if (seamlessVeilMsg) seamlessVeilMsg.textContent = 'กำลังกลับสู่หน้าพอร์ทัลหลัก coerj.com...';
           if (seamlessEntryVeil) seamlessEntryVeil.classList.remove('is-active');
         });
       }
 
       // ======================================================================
-      // 2. DATA & INTERACTIVE MODULES (LIVE 24H STATS, 1=8 ORGANS, MYTH VS FACT)
+      // 2. INTERACTIVE CONTENT: LIVE 24H STATS, 1=8 ORGAN MAP & MYTH VS FACT
       // ======================================================================
       const STATS_BY_YEAR = {
         '2569': {
-          goalPct: 86,
-          goalLabel: 'ความก้าวหน้าเป้าหมาย Service Plan ปี 2569 — ยกระดับผู้บริจาคสมองตายคุณภาพทั่วประเทศ',
-          items: [
-            { label: 'ผู้บริจาคอวัยวะสมองตาย', value: '442', unit: 'ราย / ปี', accent: 'var(--neu-teal)', sub: 'ขยายเครือข่าย รพ.ศูนย์ และ รพ.ทั่วไป' },
-            { label: 'อวัยวะที่ปลูกถ่ายสำเร็จ', value: '1,186', unit: 'อวัยวะ', accent: 'var(--neu-rose)', sub: 'ไต ตับ หัวใจ ปอด และตับอ่อน' },
-            { label: 'ผู้ป่วยรอรับอวัยวะในระบบ', value: '7,420+', unit: 'ราย', accent: 'var(--neu-amber)', sub: 'กว่า 92% รอรับการปลูกถ่ายไต' },
-            { label: 'ผู้แสดงความจำนงสะสม', value: '1.82M+', unit: 'ท่าน', accent: 'var(--neu-sky)', sub: 'ผ่านศูนย์รับบริจาคอวัยวะสภากาชาดไทย' }
+          goalCaption: 'ความก้าวหน้าเป้าหมาย Service Plan การเพิ่มผู้บริจาคอวัยวะสมองตายคุณภาพ (ปี 2569)',
+          goalPct: 84,
+          cards: [
+            { label: 'ผู้บริจาคอวัยวะสมองตาย', value: '442', unit: 'ราย / ปี', color: 'var(--neu-teal)', sub: '+11.8% เทียบปีก่อนหน้า' },
+            { label: 'อวัยวะที่ปลูกถ่ายสำเร็จ', value: '1,186', unit: 'อวัยวะ', color: 'var(--neu-rose)', sub: 'หัวใจ ปอด ตับ ไต ตับอ่อน' },
+            { label: 'ผู้ป่วยที่ยังรอรับอวัยวะ', value: '7,410', unit: 'ราย', color: 'var(--neu-amber)', sub: 'ส่วนใหญ่รอปลูกถ่ายไต' },
+            { label: 'ผู้แสดงความจำนงสะสม', value: '1.68M', unit: 'ราย', color: 'var(--neu-sky)', sub: 'ผ่านศูนย์ฯ สภากาชาดไทย' }
           ]
         },
         '2568': {
-          goalPct: 78,
-          goalLabel: 'สรุปผลการดำเนินงาน Service Plan ปี 2568 — เชื่อมโยงระบบบริจาคอวัยวะระดับเขตสุขภาพ',
-          items: [
-            { label: 'ผู้บริจาคอวัยวะสมองตาย', value: '398', unit: 'ราย / ปี', accent: 'var(--neu-teal)', sub: 'เพิ่มขึ้นต่อเนื่องจากมาตรฐาน ICU' },
-            { label: 'อวัยวะที่ปลูกถ่ายสำเร็จ', value: '1,045', unit: 'อวัยวะ', accent: 'var(--neu-rose)', sub: 'ช่วยผู้ป่วยอวัยวะวายระยะสุดท้าย' },
-            { label: 'ผู้ป่วยรอรับอวัยวะในระบบ', value: '7,150+', unit: 'ราย', accent: 'var(--neu-amber)', sub: 'ความต้องการอวัยวะยังคงสูงต่อเนื่อง' },
-            { label: 'ผู้แสดงความจำนงสะสม', value: '1.68M+', unit: 'ท่าน', accent: 'var(--neu-sky)', sub: 'รณรงค์ผ่านแอปและ รพ.เครือข่าย' }
+          goalCaption: 'ผลการดำเนินงาน Service Plan สาขาการรับบริจาคและปลูกถ่ายอวัยวะ (ปี 2568)',
+          goalPct: 76,
+          cards: [
+            { label: 'ผู้บริจาคอวัยวะสมองตาย', value: '395', unit: 'ราย / ปี', color: 'var(--neu-teal)', sub: 'ผ่านเกณฑ์คุณภาพ ICU' },
+            { label: 'อวัยวะที่ปลูกถ่ายสำเร็จ', value: '1,048', unit: 'อวัยวะ', color: 'var(--neu-rose)', sub: 'อัตราการรอดชีวิตสูงมาตรฐานสากล' },
+            { label: 'ผู้ป่วยที่ยังรอรับอวัยวะ', value: '7,120', unit: 'ราย', color: 'var(--neu-amber)', sub: 'ต้องการความร่วมมือทุกเขตสุขภาพ' },
+            { label: 'ผู้แสดงความจำนงสะสม', value: '1.52M', unit: 'ราย', color: 'var(--neu-sky)', sub: 'เพิ่มขึ้นอย่างต่อเนื่องทั่วประเทศ' }
           ]
         },
         '2027': {
+          goalCaption: 'เป้าหมายยุทธศาสตร์ organ cloud 2.0 • มาตรฐานปี 2027 (รพ.ราชวิถี & เครือข่าย)',
           goalPct: 100,
-          goalLabel: 'เป้าหมายยุทธศาสตร์ organ cloud 2.0 (มาตรฐานปี 2027) — ฝึกอบรมบุคลากรดิจิทัลครบ 13 เขตสุขภาพ',
-          items: [
-            { label: 'เป้าหมายผู้บริจาคสมองตาย', value: '500+', unit: 'ราย / ปี', accent: 'var(--neu-teal)', sub: 'Donor Management มาตรฐานสากล' },
-            { label: 'เป้าหมายการปลูกถ่ายต่อปี', value: '1,400+', unit: 'อวัยวะ', accent: 'var(--neu-rose)', sub: 'ลดระยะเวลารอคอยและเพิ่มอัตรารอดชีพ' },
-            { label: 'บุคลากรผ่าน AI Skill Lab', value: '100%', unit: '13 เขตฯ', accent: 'var(--neu-sky)', sub: 'สื่อสารด้วยหลัก SPIKES & Decoupling' },
-            { label: 'การประสานงาน Real-Time', value: '24/7', unit: 'Cloud Hub', accent: 'var(--neu-amber)', sub: 'เชื่อมโยง รพ.ราชวิถี & สภากาชาดไทย' }
+          cards: [
+            { label: 'เป้าหมายผู้บริจาคสมองตาย', value: '550+', unit: 'ราย / ปี', color: 'var(--neu-teal)', sub: 'ยกระดับการค้นหาเชิงรุกทุก ICU' },
+            { label: 'เป้าหมายอวัยวะต่อชีวิตใหม่', value: '1,500+', unit: 'อวัยวะ', color: 'var(--neu-rose)', sub: 'Cold Chain 2–4°C แม่นยำ 100%' },
+            { label: 'บุคลากรผ่าน e-Learning 2.0', value: '10,000+', unit: 'คน', color: 'var(--neu-amber)', sub: 'พร้อมฝึก AI Skill Lab 10 สเต็ป' },
+            { label: 'ความโปร่งใสตรวจสอบได้', value: '100%', unit: 'ODC Standard', color: 'var(--neu-sky)', sub: 'เชื่อมโยงสภากาชาดไทยเต็มระบบ' }
           ]
         }
       };
 
-      const ORGAN_MAP_ITEMS = [
-        { id: 'heart', icon: '❤️', nameTH: 'หัวใจ', nameEN: 'Heart', lives: '1 ชีวิต', coldTime: '4–6 ชั่วโมง', summary: 'ช่วยผู้ป่วยภาวะหัวใจวายระยะสุดท้ายที่การรักษาด้วยยาไม่ตอบสนอง ให้กลับมาใช้ชีวิตกับครอบครัวได้อีกครั้ง (รพ.ราชวิถีบุกเบิกผ่าตัดหัวใจ–ปอดสำเร็จแห่งแรกในไทย พ.ศ. 2532)', summaryEN: 'A donated heart saves a patient with end-stage heart failure, offering a second chance at life with their loved ones. Rajavithi Hospital pioneered Thailand\'s first combined heart-lung transplant in 1989. Cold ischemia preservation time is 4 to 6 hours. Thank you.' },
-        { id: 'lungs', icon: '🫁', nameTH: 'ปอด (2 ข้าง)', nameEN: 'Both Lungs', lives: 'สูงสุด 2 ชีวิต', coldTime: '4–6 ชั่วโมง', summary: 'สามารถปลูกถ่ายแยกข้างซ้าย–ขวาให้ผู้ป่วยโรคปอดระยะสุดท้ายได้ถึง 2 ท่าน หรือปลูกถ่ายพร้อมกันทั้ง 2 ข้างเพื่อคืนลมหายใจใหม่', summaryEN: 'Both lungs can be transplanted separately to restore the breath of life to up to two patients with end-stage lung disease, or together as a double-lung transplant. Preservation time is 4 to 6 hours. Thank you.' },
-        { id: 'liver', icon: '🧡', nameTH: 'ตับ', nameEN: 'Liver', lives: '1–2 ชีวิต', coldTime: '8–12 ชั่วโมง', summary: 'ช่วยผู้ป่วยตับวายเฉียบพลันหรือตับแข็งระยะสุดท้าย และในบางกรณีสามารถแบ่งตับ (Split Liver) ช่วยทั้งผู้ใหญ่และเด็กได้พร้อมกัน', summaryEN: 'A donated liver saves patients with acute liver failure or end-stage cirrhosis, and through split-liver transplantation can even save both an adult and a child at the same time. Preservation time is 8 to 12 hours. Thank you.' },
-        { id: 'kidneys', icon: '🫘', nameTH: 'ไต (2 ข้าง)', nameEN: 'Two Kidneys', lives: '2 ชีวิต', coldTime: '24–36 ชั่วโมง (2–4°C)', summary: 'ช่วยผู้ป่วยไตวายเรื้อรังระยะสุดท้ายให้หลุดพ้นจากการฟอกเลือด มีคุณภาพชีวิตที่ดีขึ้นและอายุยืนยาวกว่าเดิมอย่างชัดเจน', summaryEN: 'Two donated kidneys can liberate two end-stage renal disease patients from dialysis, restoring long-term health and quality of life. Under cold chain standards at 2 to 4 degrees Celsius, preservation time is 24 to 36 hours. Thank you.' },
-        { id: 'pancreas', icon: '🧬', nameTH: 'ตับอ่อน', nameEN: 'Pancreas', lives: '1 ชีวิต', coldTime: '12–18 ชั่วโมง', summary: 'ฟื้นฟูการสร้างอินซูลินตามธรรมชาติสำหรับผู้ป่วยเบาหวานชนิดที่ 1 ที่มีภาวะแทรกซ้อนรุนแรงหรือทำร่วมกับการปลูกถ่ายไต', summaryEN: 'Pancreas transplantation restores natural insulin production for patients with severe type 1 diabetes complications, often performed alongside kidney transplantation. Preservation time is 12 to 18 hours. Thank you.' },
-        { id: 'intestine', icon: '🌿', nameTH: 'ลำไส้เล็ก', nameEN: 'Small Intestine', lives: '1 ชีวิต', coldTime: '6–10 ชั่วโมง', summary: 'ช่วยเหลือผู้ป่วยภาวะลำไส้สั้นหรือลำไส้ล้มเหลวที่ไม่สามารถดูดซึมสารอาหารทางปากได้ ให้กลับมารับประทานอาหารได้ตามปกติ', summaryEN: 'Small intestine transplantation helps patients with intestinal failure or short bowel syndrome absorb nutrition naturally again. Preservation time is 6 to 10 hours. Thank you.' },
-        { id: 'cornea', icon: '👁️', nameTH: 'กระจกตา (เนื้อเยื่อ)', nameEN: 'Corneas', lives: 'คืนแสงสว่าง 2 ท่าน', coldTime: '7–14 วัน (น้ำยาเฉพาะ)', summary: 'ช่วยผู้พิการทางสายตาจากกระจกตาขุ่นมัวหรือเป็นแผล ให้กลับมามองเห็นโลกและคนที่รักได้อย่างสดใสอีกครั้ง', summaryEN: 'Donated corneas restore the precious gift of sight to up to two individuals suffering from corneal blindness, allowing them to see their loved ones clearly again. Preservation time is 7 to 14 days in specialized media. Thank you.' },
-        { id: 'tissue', icon: '🦴', nameTH: 'ลิ้นหัวใจและเนื้อเยื่อ', nameEN: 'Valves & Tissues', lives: 'ช่วยอีกหลายชีวิต', coldTime: 'เก็บรักษาในธนาคารเนื้อเยื่อ', summary: 'ลิ้นหัวใจ กระดูก เส้นเอ็น และผิวหนัง สามารถนำไปใช้รักษาผู้ป่วยเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยไฟไหม้ และผู้บาดเจ็บรุนแรง', summaryEN: 'Heart valves, bone, tendons, and skin preserved in certified tissue banks help children with congenital heart disease, burn survivors, and patients requiring reconstructive surgery. Thank you.' }
-      ];
-
-      const MYTH_FACT_ITEMS = [
-        {
-          myth: '1. หากบริจาคอวัยวะ ร่างกายจะไม่สมบูรณ์และไม่สามารถรดน้ำศพได้จริงหรือ?',
-          fact: 'ไม่จริงค่ะ ทีมศัลยแพทย์จะผ่าตัดจัดเก็บอวัยวะตามมาตรฐานห้องผ่าตัดด้วยความเคารพสูงสุด เย็บปิดแผลและตกแต่งร่างอย่างประณีตเรียบร้อย ครอบครัวสามารถแต่งกาย รดน้ำศพ และประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ'
-        },
-        {
-          myth: '2. ความเชื่อที่ว่าบริจาคอวัยวะแล้วชาติหน้าจะเกิดมามีอวัยวะไม่ครบ 32 ประการ?',
-          fact: 'ในหลักคำสอนของทุกศาสนา การสละอวัยวะเมื่อสิ้นอายุขัยเพื่อต่อชีวิตให้เพื่อนมนุษย์ถือเป็น “มหาทานบารมีอันยิ่งใหญ่” เป็นบุญกุศลครั้งสุดท้ายที่งดงามและประเสริฐอย่างยิ่งค่ะ'
-        },
-        {
-          myth: '3. กังวลว่าอวัยวะที่บริจาคจะถูกนำไปซื้อขายหรือจัดสรรให้คนมีเงินก่อนหรือไม่?',
-          fact: 'ในประเทศไทย การซื้อขายอวัยวะผิดกฎหมายอย่างร้ายแรง อวัยวะทุกชิ้นอยู่ภายใต้การจัดสรรของศูนย์รับบริจาคอวัยวะสภากาชาดไทย (ODC) ตามระบบคิว ความเร่งด่วน และความเข้ากันได้ของเนื้อเยื่ออย่างโปร่งใส ตรวจสอบได้ 100% ค่ะ'
-        },
-        {
-          myth: '4. ครอบครัวผู้บริจาคอวัยวะต้องเสียค่าใช้จ่ายในการผ่าตัดจัดเก็บอวัยวะเพิ่มหรือไม่?',
-          fact: 'ครอบครัวไม่ต้องเสียค่าใช้จ่ายเพิ่มเติมใดๆ ในกระบวนการตรวจประเมินและผ่าตัดจัดเก็บอวัยวะเลยค่ะ และจะได้รับเกียรติบัตรเชิดชูเกียรติจากสภากาชาดไทยและโรงพยาบาลราชวิถีอย่างสมเกียรติค่ะ'
-        }
-      ];
-
       function renderStats(yearKey) {
-        const cfg = STATS_BY_YEAR[yearKey] || STATS_BY_YEAR['2569'];
+        const data = STATS_BY_YEAR[yearKey] || STATS_BY_YEAR['2569'];
         const grid = document.getElementById('statsGrid');
         const cap = document.getElementById('statGoalCaption');
         const pct = document.getElementById('statGoalPct');
         const bar = document.getElementById('statGoalBar');
-        if (cap) cap.textContent = cfg.goalLabel;
-        if (pct) pct.textContent = cfg.goalPct + '%';
-        if (bar) bar.style.width = cfg.goalPct + '%';
-
         if (grid) {
-          grid.innerHTML = cfg.items.map(function (it) {
+          grid.innerHTML = data.cards.map(function (c) {
             return (
               '<div class="neu-inset p-4 sm:p-5 space-y-1.5">' +
-                '<span class="text-xs font-display font-bold block" style="color: var(--neu-text-sub);">' + it.label + '</span>' +
+                '<span class="text-[11px] font-display font-bold block" style="color: var(--neu-text-muted);">' + c.label + '</span>' +
                 '<div class="flex items-baseline gap-1.5">' +
-                  '<span class="font-mono font-extrabold text-2xl sm:text-3xl" style="color:' + it.accent + ';">' + it.value + '</span>' +
-                  '<span class="text-xs font-display font-semibold" style="color: var(--neu-text-muted);">' + it.unit + '</span>' +
+                  '<span class="font-mono font-extrabold text-2xl sm:text-3xl" style="color:' + c.color + ';">' + c.value + '</span>' +
+                  '<span class="text-xs font-display font-semibold" style="color: var(--neu-text-sub);">' + c.unit + '</span>' +
                 '</div>' +
-                '<span class="text-[11px] block leading-snug" style="color: var(--neu-text-muted);">' + it.sub + '</span>' +
+                '<span class="text-[11px] block" style="color: var(--neu-text-muted);">' + c.sub + '</span>' +
               '</div>'
             );
           }).join('');
         }
-
+        if (cap) cap.textContent = data.goalCaption;
+        if (pct) pct.textContent = data.goalPct + '%';
+        if (bar) bar.style.width = data.goalPct + '%';
         document.querySelectorAll('[data-stat-year]').forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-stat-year') === yearKey);
         });
       }
 
       document.querySelectorAll('[data-stat-year]').forEach(function (btn) {
-        btn.addEventListener('click', function () { renderStats(btn.getAttribute('data-stat-year')); });
+        btn.addEventListener('click', function () {
+          renderStats(btn.getAttribute('data-stat-year'));
+        });
       });
 
+      const EIGHT_ORGANS = [
+        {
+          id: 'heart', icon: '❤️', nameTH: 'หัวใจ (Heart)', lives: '1 ชีวิตใหม่', cit: '4 – 6 ชม.',
+          descTH: 'ช่วยชีวิตผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายที่ไม่ตอบสนองต่อยา โรงพยาบาลราชวิถีคือผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันแห่งแรกของไทยในปี พ.ศ. 2532',
+          speakTH: 'หัวใจ 1 ดวง สามารถมอบชีวิตใหม่ให้ผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายได้ 1 ชีวิต โดยต้องเก็บรักษาในอุณหภูมิควบคุมและผ่าตัดปลูกถ่ายภายใน 4 ถึง 6 ชั่วโมง ขอบคุณค่ะ',
+          speakEN: 'One donated heart gives a second chance at life to a patient with end-stage heart failure, preserved under strict cold-chain control and transplanted within four to six hours. Thank you.'
+        },
+        {
+          id: 'lungs', icon: '🫁', nameTH: 'ปอด 2 ข้าง (Lungs)', lives: 'สูงสุด 2 ชีวิต', cit: '4 – 6 ชม.',
+          descTH: 'สามารถแยกปลูกถ่ายปอดทีละข้างหรือทั้งสองข้าง ช่วยผู้ป่วยโรคปอดเรื้อรังระยะสุดท้ายและพังผืดในปอดให้กลับมาหายใจได้ด้วยตนเองอีกครั้ง',
+          speakTH: 'ปอดทั้งสองข้าง สามารถช่วยชีวิตผู้ป่วยโรคปอดระยะสุดท้ายได้สูงสุดถึง 2 ชีวิต ให้กลับมาหายใจได้อย่างอิสระอีกครั้ง โดยมีระยะเวลาเก็บรักษา 4 ถึง 6 ชั่วโมง ขอบคุณค่ะ',
+          speakEN: 'Two donated lungs can save up to two patients with end-stage pulmonary disease, restoring their ability to breathe freely within a four to six hour preservation window. Thank you.'
+        },
+        {
+          id: 'liver', icon: '🫀', nameTH: 'ตับ (Liver)', lives: '1 – 2 ชีวิต', cit: '8 – 12 ชม.',
+          descTH: 'ตับสามารถแบ่งกลีบเพื่อปลูกถ่ายให้ทั้งผู้ใหญ่และเด็ก (Split Liver) ช่วยชีวิตผู้ป่วยตับวายเฉียบพลัน ตับแข็งระยะสุดท้าย และมะเร็งตับระยะเริ่มต้น',
+          speakTH: 'ตับ 1 อวัยวะ สามารถช่วยชีวิตผู้ป่วยตับวายและตับแข็งระยะสุดท้ายได้ 1 ถึง 2 ชีวิตด้วยเทคนิคการแบ่งกลีบตับ โดยมีระยะเวลาเก็บรักษา 8 ถึง 12 ชั่วโมง ขอบคุณค่ะ',
+          speakEN: 'One donated liver can save one to two lives through split-liver transplantation for both adult and pediatric patients, preserved safely for eight to twelve hours. Thank you.'
+        },
+        {
+          id: 'kidneys', icon: '🫘', nameTH: 'ไต 2 ข้าง (Kidneys)', lives: '2 ชีวิตใหม่', cit: '24 – 36 ชม.',
+          descTH: 'อวัยวะที่มีผู้ป่วยรอรับมากที่สุดในประเทศไทย ช่วยให้ผู้ป่วยโรคไตวายเรื้อรังระยะสุดท้ายหลุดพ้นจากการฟอกเลือดและกลับไปใช้ชีวิตกับครอบครัวได้อย่างมีคุณภาพ',
+          speakTH: 'ไตทั้งสองข้าง สามารถมอบชีวิตใหม่ให้ผู้ป่วยโรคไตวายระยะสุดท้ายได้ถึง 2 ชีวิต ช่วยให้กลับมามีคุณภาพชีวิตที่ดีไม่ต้องฟอกเลือด โดยเก็บรักษาที่ 2 ถึง 4 องศาเซลเซียสได้นาน 24 ถึง 36 ชั่วโมง ขอบคุณค่ะ',
+          speakEN: 'Two donated kidneys can transform the lives of two patients with end-stage renal disease, freeing them from dialysis with cold-chain preservation at two to four degrees Celsius for 24 to 36 hours. Thank you.'
+        },
+        {
+          id: 'pancreas', icon: '🧬', nameTH: 'ตับอ่อน (Pancreas)', lives: '1 ชีวิตใหม่', cit: '12 – 18 ชม.',
+          descTH: 'ช่วยฟื้นฟูการสร้างอินซูลินในผู้ป่วยเบาหวานชนิดที่ 1 รุนแรงที่มีภาวะแทรกซ้อนทางไต ลดความเสี่ยงน้ำตาลตกเฉียบพลัน',
+          speakTH: 'ตับอ่อน สามารถช่วยฟื้นฟูการสร้างอินซูลินให้ผู้ป่วยเบาหวานรุนแรงได้ 1 ชีวิต โดยเก็บรักษาในระบบควบคุมอุณหภูมิได้นาน 12 ถึง 18 ชั่วโมง ขอบคุณค่ะ',
+          speakEN: 'A donated pancreas can restore natural insulin production for a patient with severe type 1 diabetes, preserved safely for twelve to eighteen hours. Thank you.'
+        },
+        {
+          id: 'intestine', icon: '🩹', nameTH: 'ลำไส้เล็ก (Small Intestine)', lives: '1 ชีวิตใหม่', cit: '6 – 8 ชม.',
+          descTH: 'มอบโอกาสให้ผู้ป่วยภาวะลำไส้ล้มเหลวถาวรที่ไม่สามารถรับสารอาหารทางปากได้ กลับมาดำเนินชีวิตได้อย่างปกติ',
+          speakTH: 'ลำไส้เล็ก สามารถช่วยเหลือผู้ป่วยภาวะลำไส้ล้มเหลวถาวรให้กลับมาดูดซึมสารอาหารได้ตามปกติ โดยมีระยะเวลาเก็บรักษา 6 ถึง 8 ชั่วโมง ขอบคุณค่ะ',
+          speakEN: 'A donated small intestine offers vital hope for patients with permanent intestinal failure, preserved for six to eight hours before transplantation. Thank you.'
+        },
+        {
+          id: 'corneas', icon: '👁️', nameTH: 'กระจกตา 2 ดวง (Corneas)', lives: 'คืนแสงสว่าง 2 ราย', cit: '7 – 14 วัน',
+          descTH: 'ช่วยคืนการมองเห็นให้ผู้พิการทางสายตาจากกระจกตาขุ่นมัวหรือบาดเจ็บ เป็นกุศลอันยิ่งใหญ่ที่มอบโลกใบใหม่ให้ผู้รับทันที',
+          speakTH: 'กระจกตาทั้งสองดวง สามารถคืนแสงสว่างและการมองเห็นให้ผู้ป่วยทางสายตาได้ถึง 2 ท่าน โดยเก็บรักษาในน้ำยาพิเศษของธนาคารดวงตาสภากาชาดไทยได้นาน 7 ถึง 14 วัน ขอบคุณค่ะ',
+          speakEN: 'Two donated corneas can restore precious sight to two patients with corneal blindness, preserved in specialized eye bank media for seven to fourteen days. Thank you.'
+        },
+        {
+          id: 'tissues', icon: '✨', nameTH: 'ลิ้นหัวใจ กระดูก & ผิวหนัง', lives: 'ช่วยได้อีกหลายสิบราย', cit: 'ธนาคารเนื้อเยื่อ',
+          descTH: 'เนื้อเยื่อจากผู้บริจาค 1 ท่านสามารถช่วยเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยไฟไหม้น้ำร้อนลวก และผู้ป่วยมะเร็งกระดูกให้กลับมายืนหยัดได้อีกครั้ง',
+          speakTH: 'ลิ้นหัวใจ กระดูก และผิวหนัง สามารถนำไปช่วยรักษาเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยแผลไฟไหม้ และผู้ป่วยเนื้องอกกระดูกได้อีกหลายสิบชีวิต ขอบคุณค่ะ',
+          speakEN: 'Donated heart valves, bone, and skin tissues help heal dozens of additional patients, including children with congenital heart defects and severe burn survivors. Thank you.'
+        }
+      ];
+
       let activeOrganId = 'heart';
+
       function renderOrganMap() {
         const grid = document.getElementById('organButtonsGrid');
         const box = document.getElementById('organDetailBox');
-        if (!grid || !box) return;
-
-        grid.innerHTML = ORGAN_MAP_ITEMS.map(function (o) {
-          const act = o.id === activeOrganId ? ' is-active' : '';
-          return (
-            '<button type="button" data-organ-id="' + o.id + '" class="organ-pill' + act + '">' +
-              '<span class="text-xl shrink-0">' + o.icon + '</span>' +
-              '<span class="min-w-0 leading-tight">' +
-                '<b class="font-display text-xs sm:text-sm block truncate">' + o.nameTH + '</b>' +
-                '<span class="font-mono text-[10px] block" style="color: var(--neu-teal);">' + o.lives + '</span>' +
-              '</span>' +
-            '</button>'
-          );
-        }).join('');
-
-        grid.querySelectorAll('[data-organ-id]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            activeOrganId = btn.getAttribute('data-organ-id');
-            renderOrganMap();
-          });
-        });
-
-        const cur = ORGAN_MAP_ITEMS.find(function (x) { return x.id === activeOrganId; }) || ORGAN_MAP_ITEMS[0];
-        box.innerHTML =
-          '<div class="space-y-3">' +
-            '<div class="flex items-center justify-between gap-2">' +
-              '<div class="flex items-center gap-2.5">' +
-                '<span class="text-3xl">' + cur.icon + '</span>' +
-                '<div class="leading-tight">' +
-                  '<h3 class="font-display font-extrabold text-lg m-0">' + cur.nameTH + '</h3>' +
-                  '<span class="font-mono text-[10.5px] uppercase" style="color: var(--neu-text-muted);">' + cur.nameEN + '</span>' +
+        if (grid) {
+          grid.innerHTML = EIGHT_ORGANS.map(function (o) {
+            const active = o.id === activeOrganId;
+            return (
+              '<button type="button" data-organ-id="' + o.id + '" class="organ-pill' + (active ? ' is-active' : '') + '">' +
+                '<span class="text-2xl shrink-0">' + o.icon + '</span>' +
+                '<div class="min-w-0 leading-tight">' +
+                  '<span class="font-display font-bold text-xs sm:text-sm block truncate">' + o.nameTH + '</span>' +
+                  '<span class="font-mono text-[10px] block" style="color: var(--neu-teal);">' + o.lives + '</span>' +
                 '</div>' +
-              '</div>' +
-              '<span class="px-3 py-1 rounded-full font-display font-bold text-xs" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-rose);">' + cur.lives + '</span>' +
-            '</div>' +
-            '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' + cur.summary + '</p>' +
-          '</div>' +
-          '<div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--neu-border-soft);">' +
-            '<span class="font-mono text-[11px] font-bold" style="color: var(--neu-teal);">⏱️ ระยะเวลาเก็บรักษา: ' + cur.coldTime + '</span>' +
-            '<button id="btnSpeakOrganBilingual" type="button" class="neu-btn px-3.5 py-1.5 text-[11px] font-display font-bold" style="color: var(--neu-rose);">🔊 ฟังข้อมูลอวัยวะ (ไทย / EN)</button>' +
-          '</div>';
-
-        const organSpeakBtn = document.getElementById('btnSpeakOrganBilingual');
-        if (organSpeakBtn) {
-          organSpeakBtn.addEventListener('click', function () {
-            const organSegs = [
-              {
-                key: 'org_' + cur.id + '_th',
-                voiceName: 'Sulafat',
-                lang: 'th',
-                style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น น่าเชื่อถือ และชัดเจนระดับสตูดิโอ',
-                text: 'อวัยวะ ' + cur.nameTH + ' สามารถช่วยต่อชีวิตได้ ' + cur.lives + ' ' + cur.summary + ' โดยมีระยะเวลาเก็บรักษา ' + cur.coldTime + ' ขอบคุณค่ะ',
-                gapAfterMs: 140
-              },
-              {
-                key: 'org_' + cur.id + '_en',
-                voiceName: 'Sulafat',
-                lang: 'en',
-                style: 'Speak in warm, clear, studio-quality international English.',
-                text: cur.summaryEN || (cur.nameEN + ' donation gives the precious gift of new life. Thank you.'),
-                gapAfterMs: 0
-              }
-            ];
-            if (!webMusicOn) startWebSymphony();
-            playWebBilingualSequence(organSegs, 'coerj_web_org_v1', cur.nameTH + ' / ' + cur.nameEN);
+              '</button>'
+            );
+          }).join('');
+          grid.querySelectorAll('[data-organ-id]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeOrganId = btn.getAttribute('data-organ-id');
+              renderOrganMap();
+            });
           });
         }
+        const cur = EIGHT_ORGANS.find(function (o) { return o.id === activeOrganId; }) || EIGHT_ORGANS[0];
+        if (box && cur) {
+          box.innerHTML =
+            '<div class="space-y-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-4xl">' + cur.icon + '</span>' +
+                '<span class="px-3 py-1 rounded-full font-mono text-[10.5px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-rose);">Cold Chain: ' + cur.cit + '</span>' +
+              '</div>' +
+              '<div>' +
+                '<span class="font-mono text-[10px] font-bold uppercase block" style="color: var(--neu-teal);">' + cur.lives + '</span>' +
+                '<h3 class="font-display font-extrabold text-lg sm:text-xl m-0 mt-0.5">' + cur.nameTH + '</h3>' +
+              '</div>' +
+              '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' + cur.descTH + '</p>' +
+            '</div>' +
+            '<div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t" style="border-color: var(--neu-border-soft);">' +
+              '<button id="btnSpeakSelectedOrgan" type="button" class="neu-btn-teal touch-target px-4 py-2 text-xs font-display font-bold">🔊 ฟังข้อมูลอวัยวะนี้ (ไทย / EN)</button>' +
+              '<span class="font-mono text-[10px]" style="color: var(--neu-text-muted);">Studio 24kHz</span>' +
+            '</div>';
+          const speakBtn = document.getElementById('btnSpeakSelectedOrgan');
+          if (speakBtn) {
+            speakBtn.addEventListener('click', function () {
+              webAutoStartPending = false;
+              if (!webMusicOn) startWebSymphony();
+              playWebBilingualSequence([
+                { key: 'org_' + cur.id + '_th', voiceName: 'Sulafat', lang: 'th', style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ชัดถ้อยชัดคำ นุ่มนวลระดับสตูดิโอ', text: cur.speakTH, gapAfterMs: 140 },
+                { key: 'org_' + cur.id + '_en', voiceName: 'Sulafat', lang: 'en', style: 'Speak in warm, clear, compassionate studio-quality international English.', text: cur.speakEN, gapAfterMs: 0 }
+              ], 'coerj_web_org_v1', cur.nameTH);
+            });
+          }
+        }
       }
+
+      const MYTH_ITEMS = [
+        {
+          q: '1. หากบริจาคอวัยวะ ร่างกายผู้เสียชีวิตจะไม่สมบูรณ์จนจัดพิธีรดน้ำศพไม่ได้จริงหรือไม่?',
+          a: 'ไม่จริงค่ะ ทีมศัลยแพทย์จะผ่าตัดจัดเก็บอวัยวะด้วยความเคารพสูงสุดเสมือนการผ่าตัดรักษาผู้ป่วย เย็บปิดแผลและตกแต่งร่างอย่างประณีตสมเกียรติ ครอบครัวสามารถแต่งกาย รดน้ำศพ และประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ'
+        },
+        {
+          q: '2. ครอบครัวผู้บริจาคอวัยวะต้องเสียค่าใช้จ่ายในการผ่าตัดหรือดูแลเพิ่มเติมหรือไม่?',
+          a: 'ไม่มีค่าใช้จ่ายเพิ่มเติมใดๆ สำหรับครอบครัวผู้บริจาคค่ะ ค่าใช้จ่ายที่เกี่ยวข้องกับกระบวนการบริจาคอวัยวะทั้งหมดอยู่ภายใต้การดูแลของโรงพยาบาลและศูนย์รับบริจาคอวัยวะสภากาชาดไทยค่ะ'
+        },
+        {
+          q: '3. การจัดสรรอวัยวะโปร่งใสหรือไม่ มีโอกาสถูกนำไปซื้อขายให้คนมีฐานะหรือเปล่า?',
+          a: 'โปร่งใสและตรวจสอบได้ 100% ค่ะ การจัดสรรอวัยวะทุกชิ้นในประเทศไทยบริหารจัดการโดยศูนย์รับบริจาคอวัยวะสภากาชาดไทย (ODC) ตามเกณฑ์ความเข้ากันได้ทางการแพทย์และความเร่งด่วน การซื้อขายอวัยวะถือเป็นความผิดตามกฎหมายค่ะ'
+        },
+        {
+          q: '4. ภาวะสมองตายต่างจากอาการโคม่าอย่างไร ทำไมหัวใจยังเต้นอยู่?',
+          a: 'ภาวะสมองตายคือการที่ก้านสมองหยุดทำงานอย่างถาวรและไม่สามารถฟื้นกลับมาได้อีก ถือเป็นการเสียชีวิตทางการแพทย์และกฎหมาย (ต้องตรวจยืนยันโดยคณะแพทย์ 3 ท่านครบ 2 ครั้ง ห่างกันอย่างน้อย 6 ชม.) ส่วนที่หัวใจยังเต้นและหน้าอกขยับเป็นผลจากเครื่องช่วยหายใจและยากระตุ้นพยุงออกซิเจนไว้ชั่วคราวเท่านั้นค่ะ'
+        }
+      ];
 
       function renderMythAccordion() {
         const list = document.getElementById('mythAccordionList');
         if (!list) return;
-        list.innerHTML = MYTH_FACT_ITEMS.map(function (it, idx) {
+        list.innerHTML = MYTH_ITEMS.map(function (it, idx) {
           return (
-            '<div class="myth-item neu-inset rounded-2xl' + (idx === 0 ? ' is-open' : '') + '">' +
-              '<button type="button" class="myth-toggle touch-target w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left bg-transparent border-0 cursor-pointer" style="color: var(--neu-text);">' +
-                '<span class="font-display font-bold text-xs sm:text-sm">' + it.myth + '</span>' +
+            '<div class="myth-item neu-inset p-4 sm:p-5' + (idx === 0 ? ' is-open' : '') + '">' +
+              '<button type="button" class="myth-toggle w-full flex items-center justify-between gap-3 text-left bg-transparent border-0 p-0 cursor-pointer" style="color: var(--neu-text);">' +
+                '<span class="font-display font-bold text-xs sm:text-sm leading-snug">' + it.q + '</span>' +
                 '<span class="myth-chevron text-sm shrink-0" style="color: var(--neu-teal);">▼</span>' +
               '</button>' +
-              '<div class="myth-body px-4 sm:px-5">' +
-                '<p class="text-xs sm:text-sm leading-relaxed m-0 pb-4 pt-1 border-t" style="color: var(--neu-text-sub); border-color: var(--neu-border-soft);">' +
-                  '<b style="color: var(--neu-teal);">ข้อเท็จจริง: </b>' + it.fact +
-                '</p>' +
+              '<div class="myth-body">' +
+                '<p class="text-xs sm:text-sm leading-relaxed m-0 pt-3" style="color: var(--neu-text-sub);">' + it.a + '</p>' +
               '</div>' +
             '</div>'
           );
         }).join('');
-
         list.querySelectorAll('.myth-toggle').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            const item = btn.closest('.myth-item');
-            if (item) item.classList.toggle('is-open');
+            const parent = btn.closest('.myth-item');
+            if (parent) parent.classList.toggle('is-open');
           });
         });
       }
 
       // ======================================================================
-      // 3. GRAND CINEMATIC DAWN SYMPHONY + HYBRID BILINGUAL STUDIO 24kHz VOICE
-      //    - Rule: Thai ending with "ขอบคุณค่ะ" -> Seamless English immediately!
-      //    - Priority 1: ./audio/*.wav (0.05s) -> IndexedDB -> Live 24kHz TTS
+      // 3. GRAND CINEMATIC DAWN SYMPHONY + AUTO-START BILINGUAL STUDIO 24kHz VOICE
+      //    - Moved from deleted Prelude modal -> Auto-starts on Website Load!
+      //    - Rule: Thai (3 segments ending with "ขอบคุณค่ะ") -> English (2 segments)
+      //    - Priority 1: ./audio/website-b1..b5-en.wav (0.05s) -> IndexedDB -> Live TTS
       //    - Studio Vocal EQ + Sidechain Music Ducking (-7dB @ 2.4kHz)
       // ======================================================================
       const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
@@ -1094,39 +1130,53 @@
 
       const WEBSITE_MAIN_BILINGUAL_SEGMENTS = [
         {
-          key: 'main_th1',
-          edgeFile: 'web-main-th1',
+          key: 'b1',
+          edgeFile: 'website-b1',
           voiceName: 'Sulafat',
           lang: 'th',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม ชัดถ้อยชัดคำระดับสตูดิโอ',
-          text: 'ยินดีต้อนรับสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ ดอกท้อในยามอรุณรุ่ง คือสัญลักษณ์แห่งการเริ่มต้นใหม่และความหวัง โรงพยาบาลราชวิถีคือผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันแห่งแรกของประเทศไทยตั้งแต่ปีพุทธศักราช 2532',
-          gapAfterMs: 60
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น นุ่มนวล สง่างาม ชัดถ้อยชัดคำระดับสตูดิโอ',
+          caption: '1. ขอต้อนรับเข้าสู่เว็บไซต์ organ cloud 2.0 นับตั้งแต่กระทรวงสาธารณสุขได้บรรจุ Service Plan สาขาปลูกถ่ายอวัยวะ และรณรงค์ร่วมกับสภากาชาดไทย...',
+          text: 'ขอต้อนรับเข้าสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ นับตั้งแต่กระทรวงสาธารณสุขได้บรรจุ Service Plan สาขาการรับบริจาคและปลูกถ่ายอวัยวะ และรณรงค์การบริจาคอวัยวะร่วมกับสภากาชาดไทยอย่างต่อเนื่อง',
+          gapAfterMs: 65
         },
         {
-          key: 'main_th2',
-          edgeFile: 'web-main-th2',
+          key: 'b2',
+          edgeFile: 'website-b2',
           voiceName: 'Sulafat',
           lang: 'th',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ซาบซึ้ง เปี่ยมด้วยเมตตาแห่งการให้ชีวิต ระดับสตูดิโอ',
-          text: 'บนเว็บไซต์นี้ท่านสามารถติดตามภาพรวมสถิติการรับบริจาคอวัยวะของสภากาชาดไทย สำรวจแผนที่หนึ่งผู้บริจาคต่อชีวิตได้ถึงแปดชีวิต ไขข้อข้องใจทางการแพทย์ และเชื่อมต่อไปยังระบบอีเลิร์นนิงมาตรฐานปี 2027 เพราะการให้ที่ยิ่งใหญ่ที่สุดคือการให้ชีวิต ขอบคุณค่ะ',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น น่าเชื่อถือ และเปี่ยมด้วยความหวังระดับสตูดิโอ',
+          caption: '2. ตัวชี้วัดสำคัญคือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตาย ทำให้ผู้ป่วยอวัยวะวายได้รับการผ่าตัดปลูกถ่ายอวัยวะเพิ่มมากขึ้น...',
+          text: 'ตัวชี้วัดสำคัญคือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตาย ที่เพิ่มขึ้นอย่างมีคุณภาพ ทำให้ผู้ป่วยอวัยวะวายระยะสุดท้ายได้รับการผ่าตัดปลูกถ่ายอวัยวะและกลับมามีชีวิตใหม่เพิ่มมากขึ้นค่ะ',
+          gapAfterMs: 65
+        },
+        {
+          key: 'b3',
+          edgeFile: 'website-b3',
+          voiceName: 'Sulafat',
+          lang: 'th',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่ภาคภูมิใจ อบอุ่น และสง่างามระดับสตูดิโอ',
+          caption: '3. โรงพยาบาลราชวิถีเป็นโรงพยาบาลแห่งแรกของประเทศไทย ที่ผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงเปลี่ยนปอดข้างเดียวสำเร็จในปี พ.ศ. 2532 ขอบคุณค่ะ',
+          text: 'โรงพยาบาลราชวิถี กรมการแพทย์ เป็นโรงพยาบาลแห่งแรกของประเทศไทย ที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียวสำเร็จในปีพุทธศักราช 2532 และพร้อมก้าวสู่มาตรฐานปี 2027 ไปด้วยกัน ขอบคุณค่ะ',
           gapAfterMs: 140
         },
         {
-          key: 'main_en1',
-          edgeFile: 'web-main-en1',
+          key: 'b4_en',
+          edgeFile: 'website-b4-en',
           voiceName: 'Sulafat',
           lang: 'en',
           style: 'Speak in warm, graceful, studio-clear international English like a prestigious medical center host.',
-          text: 'Welcome to the Organ Cloud 2.0 website of the Center of Excellence in Organ Transplantation, Rajavithi Hospital. The blooming peach blossom at dawn symbolizes hope and a new beginning. Since 1989, Rajavithi Hospital has pioneered combined heart-lung and single-lung transplantation in Thailand.',
+          caption: "4. [EN] Welcome to the Organ Cloud 2.0 website of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, advancing Thailand's Service Plan with the Thai Red Cross...",
+          text: 'Welcome to the Organ Cloud 2.0 website of the Center of Excellence in Organ Transplantation, Rajavithi Hospital. Under the Ministry of Public Health Service Plan with the Thai Red Cross Organ Donation Center, quality brain-dead organ donation continues to expand, giving end-stage organ failure patients new life.',
           gapAfterMs: 45
         },
         {
-          key: 'main_en2',
-          edgeFile: 'web-main-en2',
+          key: 'b5_en',
+          edgeFile: 'website-b5-en',
           voiceName: 'Sulafat',
           lang: 'en',
-          style: 'Speak in warm, heartfelt, compassionate, studio-clear international English.',
-          text: "Here, international and local healthcare professionals can explore Thailand's organ donation dashboard, discover how one organ donor can save up to eight lives, review evidence-based facts, and access our 2027 e-Learning ecosystem. The greatest gift of all is the gift of life. Thank you.",
+          style: 'Speak in warm, proud, heartfelt, studio-clear international English.',
+          caption: "5. [EN] Rajavithi Hospital pioneered Thailand's first heart-lung and single-lung transplantations in 1989, elevating care toward the 2027 standard. Thank you.",
+          text: 'Rajavithi Hospital, Department of Medical Services, was the first hospital in Thailand to successfully perform combined heart-lung transplantation as well as single-lung transplantation in 1989. Together, we are advancing organ donation and transplantation to the 2027 standard. Thank you.',
           gapAfterMs: 0
         }
       ];
@@ -1217,6 +1267,7 @@
       const heroVoiceLabel = document.getElementById('heroVoiceLabel');
       const heroVoiceStatusPill = document.getElementById('heroVoiceStatusPill');
       const heroVoiceStatusText = document.getElementById('heroVoiceStatusText');
+      const heroVoiceCaptionLine = document.getElementById('heroVoiceCaptionLine');
 
       let webAudioCtx = null, webMasterComp = null, webMasterGain = null, webFilter = null, webMusicVocalCarve = null, webReverb = null;
       let webVoiceIn = null, webVoiceGain = null;
@@ -1224,6 +1275,8 @@
 
       let webVoiceSessionId = 0, webVoicePlaying = false, webVoiceLoading = false;
       let webActiveVoiceSrc = null, webEdgeMissCount = 0, webLastTtsError = '';
+      let webAutoStartPending = false;
+      let webUserManuallyStopped = false;
       const webMemAudioCache = new Map();
       const webDecodedBufCache = new Map();
       const webInflightCache = new Map();
@@ -1390,21 +1443,35 @@
       }
 
       function toggleWebSymphony() {
-        if (webMusicOn) stopWebSymphony();
-        else startWebSymphony();
+        webAutoStartPending = false;
+        if (webMusicOn) {
+          webUserManuallyStopped = true;
+          stopWebSymphony();
+        } else {
+          startWebSymphony();
+        }
       }
       if (navMusicBtn) navMusicBtn.addEventListener('click', toggleWebSymphony);
       if (heroMusicBtn) heroMusicBtn.addEventListener('click', toggleWebSymphony);
 
       // ---- Bilingual Studio 24kHz Voice Engine (Hybrid Edge ./audio/ + IndexedDB + Live TTS) ----
-      function updateWebVoiceUi(statusTxt) {
-        const active = webVoicePlaying || webVoiceLoading;
-        if (navVoiceBtn) navVoiceBtn.classList.toggle('is-playing', active);
-        if (navVoiceLabel) navVoiceLabel.textContent = active ? 'หยุด AI' : 'AI ไทย/EN';
-        if (heroVoiceBtn) heroVoiceBtn.classList.toggle('is-playing', active);
-        if (heroVoiceLabel) heroVoiceLabel.textContent = active ? '❚❚ หยุดเสียงบรรยาย AI' : '🔊 ฟังบรรยาย AI (ไทย / EN)';
+      function updateWebVoiceUi(statusTxt, captionTxt) {
+        const active = webVoicePlaying || webVoiceLoading || webAutoStartPending;
+        if (navVoiceBtn) navVoiceBtn.classList.toggle('is-playing', webVoicePlaying || webVoiceLoading);
+        if (navVoiceLabel) navVoiceLabel.textContent = (webVoicePlaying || webVoiceLoading) ? 'หยุด AI' : 'AI ไทย/EN';
+        if (heroVoiceBtn) heroVoiceBtn.classList.toggle('is-playing', webVoicePlaying || webVoiceLoading);
+        if (heroVoiceLabel) heroVoiceLabel.textContent = (webVoicePlaying || webVoiceLoading) ? '❚❚ หยุดเสียงบรรยาย AI' : '🔊 ฟังบรรยาย AI (ไทย / EN)';
         if (heroVoiceStatusPill) heroVoiceStatusPill.classList.toggle('hidden', !active);
         if (heroVoiceStatusText && statusTxt) heroVoiceStatusText.textContent = statusTxt;
+        if (heroVoiceCaptionLine) {
+          if (captionTxt) {
+            heroVoiceCaptionLine.textContent = captionTxt;
+            heroVoiceCaptionLine.classList.remove('hidden');
+          } else {
+            heroVoiceCaptionLine.textContent = '';
+            heroVoiceCaptionLine.classList.add('hidden');
+          }
+        }
       }
 
       function stopWebBilingualVoice() {
@@ -1416,7 +1483,7 @@
           webActiveVoiceSrc = null;
         }
         duckWebSymphony(false);
-        updateWebVoiceUi('');
+        updateWebVoiceUi('', '');
       }
 
       function openWebAudioDb() {
@@ -1772,7 +1839,10 @@
 
           if (!webMemAudioCache.has(k)) {
             webVoiceLoading = true;
-            updateWebVoiceUi('⏳ กำลังเตรียมเสียง ' + (isEn ? 'English' : 'ภาษาไทย') + ' (' + (i + 1) + '/' + total + ')...');
+            updateWebVoiceUi(
+              '⏳ กำลังเตรียมเสียง ' + (isEn ? 'English' : 'ภาษาไทย') + ' (' + (i + 1) + '/' + total + ')...',
+              s.caption || ''
+            );
           }
           const blob = await ensureIdx(i);
           if (webVoiceSessionId !== sid) return;
@@ -1796,7 +1866,8 @@
           webVoiceLoading = false;
           duckWebSymphony(true);
           updateWebVoiceUi(
-            (isEn ? '🔊 English Guide' : '🔊 AI บรรยายภาษาไทย') + ' (' + (i + 1) + '/' + total + ') • ' + (titleLabel || 'organ cloud 2.0')
+            (isEn ? '🔊 English Guide' : '🔊 AI บรรยายภาษาไทย') + ' (' + (i + 1) + '/' + total + ') • ' + (titleLabel || 'organ cloud 2.0'),
+            s.caption || ''
           );
 
           await new Promise(function (resolve) {
@@ -1829,29 +1900,43 @@
           webVoicePlaying = false;
           webVoiceLoading = false;
           duckWebSymphony(false);
-          updateWebVoiceUi('');
+          updateWebVoiceUi('', '');
           if (!okAny) {
             showToast('เสียง AI ไม่ตอบสนอง' + (webLastTtsError ? ' (' + webLastTtsError + ')' : '') + ' • กดลองใหม่อีกครั้งค่ะ');
           }
         }
       }
 
+      function triggerMainAutoWelcomeAudio() {
+        webAutoStartPending = false;
+        webUserManuallyStopped = false;
+        if (!webMusicOn) startWebSymphony();
+        playWebBilingualSequence(WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'coerj_gw_v3', 'organ cloud 2.0');
+      }
+
       function toggleMainWebsiteVoice() {
+        webAutoStartPending = false;
         if (webVoicePlaying || webVoiceLoading) {
+          webUserManuallyStopped = true;
           stopWebBilingualVoice();
           showToast('หยุดเสียงบรรยาย AI แล้วค่ะ');
         } else {
-          if (!webMusicOn) startWebSymphony();
-          playWebBilingualSequence(WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'coerj_web_v3', 'organ cloud 2.0');
+          triggerMainAutoWelcomeAudio();
         }
       }
       if (navVoiceBtn) navVoiceBtn.addEventListener('click', toggleMainWebsiteVoice);
       if (heroVoiceBtn) heroVoiceBtn.addEventListener('click', toggleMainWebsiteVoice);
+      if (heroVoiceStatusPill) {
+        heroVoiceStatusPill.addEventListener('click', function () {
+          if (webAutoStartPending) triggerMainAutoWelcomeAudio();
+        });
+      }
 
       const bindSectionVoice = function (id, segs, ns, title) {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('click', function () {
+          webAutoStartPending = false;
           if (!webMusicOn) startWebSymphony();
           playWebBilingualSequence(segs, ns, title);
         });
@@ -1860,6 +1945,39 @@
       bindSectionVoice('btnSpeakStats', STATS_BILINGUAL_SEGMENTS, 'coerj_web_stat_v1', 'สถิติสภากาชาดไทย');
       bindSectionVoice('btnSpeakMyth', MYTH_BILINGUAL_SEGMENTS, 'coerj_web_myth_v1', 'ข้อเท็จจริงทางการแพทย์');
       bindSectionVoice('btnSpeakMdt', MDT_BILINGUAL_SEGMENTS, 'coerj_web_mdt_v1', 'ทีมสหวิชาชีพ MDT');
+
+      // Auto-start Dawn Symphony + 5-Segment Bilingual AI Narration on Website Open
+      // If browser blocks autoplay before user gesture (e.g. iOS Safari), seamlessly auto-starts on first touch/click!
+      async function attemptAutoStartWebsiteAudio() {
+        const ctx = ensureWebSymphonyGraph();
+        // Pre-warm clip 1 (website-b1.wav) immediately so playback is instant
+        fetchWebStudioClip(WEBSITE_MAIN_BILINGUAL_SEGMENTS[0], 'coerj_gw_v3').catch(function () {});
+
+        if (ctx && ctx.state === 'suspended') {
+          try { await ctx.resume(); } catch (_) {}
+        }
+
+        if (webUserManuallyStopped) return;
+
+        if (ctx && ctx.state === 'running') {
+          triggerMainAutoWelcomeAudio();
+        } else {
+          webAutoStartPending = true;
+          updateWebVoiceUi(
+            '✨ แตะหน้าจอเพื่อเปิดเสียงบรรยาย AI อัตโนมัติ (ไทย / EN) และเพลงอรุณรุ่ง',
+            'พร้อมเล่นชุดบรรยาย organ cloud 2.0 ครบ 5 ช่วงทันทีเมื่อแตะหน้าจอค่ะ'
+          );
+          const unlockAndAutoPlay = function (ev) {
+            if (!webAutoStartPending || webUserManuallyStopped) return;
+            // Avoid double-trigger if user clicked one of the explicit audio control buttons
+            const target = ev && ev.target && ev.target.closest ? ev.target.closest('#navVoiceBtn, #heroVoiceBtn, #navMusicBtn, #heroMusicBtn, #backToPortalBtn') : null;
+            if (target) return;
+            triggerMainAutoWelcomeAudio();
+          };
+          window.addEventListener('pointerdown', unlockAndAutoPlay, { once: true, passive: true });
+          window.addEventListener('keydown', unlockAndAutoPlay, { once: true });
+        }
+      }
 
       // ======================================================================
       // 4. HERO DAWN PEACH SANCTUARY (./hero-peach-engine.js?v=202744 + 78 PETALS)
@@ -2141,22 +2259,10 @@
         renderMythAccordion();
         bootHeroPeachScene();
         updateWebMusicUi();
-        updateWebVoiceUi('');
+        updateWebVoiceUi('', '');
 
-        // Resume dawn symphony smoothly on first interaction if user came from portal with music on
-        try {
-          if (sessionStorage.getItem('coerj_music_pref') === 'on') {
-            const resumeOnce = function () {
-              if (!webMusicOn) startWebSymphony();
-            };
-            window.addEventListener('pointerdown', resumeOnce, { once: true, passive: true });
-          }
-        } catch (_) {}
-
-        // Pre-warm first bilingual clip for instant playback
-        setTimeout(function () {
-          fetchWebStudioClip(WEBSITE_MAIN_BILINGUAL_SEGMENTS[0], 'coerj_web_v3').catch(function () {});
-        }, 500);
+        // Auto-start Dawn Symphony & 5-Segment Bilingual AI Welcome Narration directly on website.html!
+        setTimeout(attemptAutoStartWebsiteAudio, 420);
       }
 
       if (document.readyState === 'complete') {
