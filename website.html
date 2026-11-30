@@ -4,15 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#e6ebf0" />
-  <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี (1 ชีวิตของผู้ให้ ต่อลมหายใจได้ถึง 8 ชีวิต)" />
-  <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี</title>
-  <!-- 1. ซิงค์ธีมสว่างมาตรฐาน/มืดไร้รอยต่อจากหน้าพอร์ทัลหลัก + โหลดโมดูลต้นดอกท้อ ./hero-peach-engine.js?v=202743 บนโดเมนจริง -->
+  <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต เกียรติประวัติ พ.ศ. 2532 และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
+  <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
+
+  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลดโมดูลเอนจินต้นดอกท้อ ./hero-peach-engine.js?v=202744 บนโดเมนจริง -->
   <script>
     (function () {
       try {
         const params = new URLSearchParams(window.location.search);
         const paramTheme = params.get('theme');
-        const saved = paramTheme || localStorage.getItem('rjcloud_theme_v3');
+        const saved = paramTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2');
         const mode = saved === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -72,22 +73,22 @@
 
   <style>
     /* ========================================================================
-     * 1. ORGAN CLOUD 2.0 — UNIFIED NEUMORPHIC SOFT UI TOKENS (LIGHT & DARK)
+     * 1. ORGAN CLOUD 2.0 — NEUMORPHIC SOFT UI THEME TOKENS (LIGHT & DARK)
      * ======================================================================== */
     :root, html[data-theme="light"] {
       --neu-bg: #e6ebf0;
-      --neu-nav-bg: rgba(230, 235, 240, 0.88);
+      --neu-nav-bg: rgba(230, 235, 240, 0.90);
       --neu-light: #ffffff;
       --neu-dark: #c5ced9;
-      --neu-border: rgba(255, 255, 255, 0.82);
+      --neu-border: rgba(255, 255, 255, 0.85);
       --neu-border-soft: rgba(255, 255, 255, 0.56);
       --neu-text: #1b2735;
       --neu-text-sub: #47586b;
       --neu-text-muted: #64768a;
       --neu-teal: #247870;
-      --neu-teal-soft: rgba(36, 120, 112, 0.22);
+      --neu-teal-soft: rgba(36, 120, 112, 0.24);
       --neu-rose: #d9486b;
-      --neu-rose-soft: rgba(217, 72, 107, 0.22);
+      --neu-rose-soft: rgba(217, 72, 107, 0.24);
       --neu-amber: #b45309;
       --neu-sky: #0369a1;
       --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -12px -12px 26px var(--neu-light);
@@ -99,7 +100,7 @@
 
     html[data-theme="dark"] {
       --neu-bg: #1c222b;
-      --neu-nav-bg: rgba(24, 30, 40, 0.90);
+      --neu-nav-bg: rgba(22, 28, 38, 0.92);
       --neu-light: #2d3746;
       --neu-dark: #0e1218;
       --neu-border: rgba(255, 255, 255, 0.09);
@@ -108,9 +109,9 @@
       --neu-text-sub: #c9d6e6;
       --neu-text-muted: #9eb0c7;
       --neu-teal: #5eead4;
-      --neu-teal-soft: rgba(94, 234, 212, 0.26);
+      --neu-teal-soft: rgba(94, 234, 212, 0.28);
       --neu-rose: #fda4af;
-      --neu-rose-soft: rgba(253, 164, 175, 0.26);
+      --neu-rose-soft: rgba(253, 164, 175, 0.28);
       --neu-amber: #fde68a;
       --neu-sky: #7dd3fc;
       --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -10px -10px 22px var(--neu-light);
@@ -137,7 +138,7 @@
     .touch-target { min-height: 44px; touch-action: manipulation; }
 
     /* ========================================================================
-     * 2. NEUMORPHIC SURFACES & INTERACTIVE CONTROLS
+     * 2. NEUMORPHIC SURFACES, FLOATING NAV & EQUALIZER CONTROLS
      * ======================================================================== */
     .neu-nav {
       background: var(--neu-nav-bg);
@@ -148,14 +149,14 @@
     }
     .neu-card {
       background: var(--neu-bg);
-      border-radius: 30px;
+      border-radius: 28px;
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-lg);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
     }
     .neu-inset {
       background: var(--neu-bg);
-      border-radius: 22px;
+      border-radius: 20px;
       border: 1px solid var(--neu-border-soft);
       box-shadow: var(--shadow-pressed);
     }
@@ -175,7 +176,7 @@
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
     .neu-btn:hover { transform: translateY(-1.5px); color: var(--neu-teal); border-color: var(--neu-teal-soft); }
-    .neu-btn:active, .neu-btn.is-active {
+    .neu-btn:active, .neu-btn.is-active, .neu-btn.is-playing {
       transform: scale(0.97);
       box-shadow: var(--shadow-pressed-sm);
       color: var(--neu-teal);
@@ -199,118 +200,108 @@
     .neu-btn-teal:hover { transform: translateY(-1.5px); filter: brightness(1.07); }
     .neu-btn-teal:active { transform: scale(0.97); }
 
-    .neu-chip-tile {
+    .organ-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.8rem 1rem;
+      border-radius: 20px;
       background: var(--neu-bg);
-      border-radius: 22px;
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-sm);
+      color: var(--neu-text);
+      text-align: left;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .neu-chip-tile:hover { transform: translateY(-2px); border-color: var(--neu-teal-soft); }
-    .neu-chip-tile.is-selected {
+    .organ-pill:hover { transform: translateY(-1.5px); border-color: var(--neu-rose-soft); }
+    .organ-pill.is-active {
       box-shadow: var(--shadow-pressed);
-      border-color: var(--neu-rose-soft);
+      border-color: var(--neu-teal);
     }
 
+    /* Animated Mini Equalizer Bars */
+    .web-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .web-eq span {
+      width: 2.2px;
+      height: 36%;
+      border-radius: 999px;
+      background: currentColor;
+      transition: height 0.2s ease;
+    }
+    .is-playing .web-eq span {
+      background: linear-gradient(180deg, #fde68a, #5eead4, #fda4af);
+      animation: webEqDance 0.72s ease-in-out infinite;
+      height: 100%;
+      transform-origin: bottom;
+    }
+    .is-playing .web-eq span:nth-child(2) { animation-delay: 0.16s; }
+    .is-playing .web-eq span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes webEqDance { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+
     /* ========================================================================
-     * 3. HERO DAWN PEACH SANCTUARY STAGE
+     * 3. HERO DAWN PEACH SANCTUARY & FROSTED GLASS CTA BUTTONS
      * ======================================================================== */
-    .hero-web-stage {
+    .hero-peach-stage {
       position: relative;
-      min-height: min(88svh, 760px);
+      min-height: min(86svh, 760px);
       border-radius: 34px;
       overflow: hidden;
       isolation: isolate;
-      background: linear-gradient(180deg, #16254c 0%, #6c5276 40%, #fab8ae 58%, #202e4a 80%, #0b1020 100%);
+      background: linear-gradient(180deg, #16254c 0%, #6c5276 38%, #fab8ae 56%, #22304b 78%, #0b1020 100%);
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-lg);
     }
-    .hero-web-scrim {
+    .hero-scrim {
       position: absolute;
       inset: 0;
       z-index: 12;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 92% 76% at 50% 42%, transparent 50%, rgba(8, 13, 28, 0.28) 100%),
-        linear-gradient(
-          180deg,
-          rgba(10, 16, 34, 0.22) 0%,
-          transparent 24%,
-          transparent 54%,
-          rgba(10, 15, 30, 0.56) 76%,
-          rgba(8, 12, 24, 0.88) 94%,
-          rgba(6, 10, 20, 0.94) 100%
-        );
+        radial-gradient(ellipse 90% 76% at 50% 42%, transparent 48%, rgba(8, 13, 28, 0.30) 100%),
+        linear-gradient(180deg, rgba(10, 16, 34, 0.16) 0%, transparent 24%, transparent 52%, rgba(10, 14, 28, 0.56) 76%, rgba(8, 12, 24, 0.88) 100%);
     }
-    .peach-hero-word {
+    .hero-title-grad {
       background: linear-gradient(95deg, #ffffff 0%, #fffbeb 38%, #fde68a 70%, #fbcfe8 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 6px 22px rgba(4, 8, 22, 0.88));
+      filter: drop-shadow(0 4px 18px rgba(4, 10, 26, 0.95));
     }
     .hero-glass-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       min-height: 44px;
-      padding: 0.58rem 1.35rem;
+      padding: 0.55rem 1.25rem;
       border-radius: 9999px;
-      background: rgba(10, 18, 36, 0.58);
-      border: 1px solid rgba(255, 244, 224, 0.34);
+      background: rgba(10, 18, 38, 0.62);
+      border: 1px solid rgba(255, 244, 232, 0.34);
       backdrop-filter: blur(14px) saturate(150%);
       -webkit-backdrop-filter: blur(14px) saturate(150%);
-      color: #fffbeb;
+      color: #ffffff;
       font-family: 'Prompt', 'Anuphan', sans-serif;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
       text-decoration: none;
+      cursor: pointer;
+      user-select: none;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
     }
     .hero-glass-btn:hover {
-      background: rgba(24, 38, 68, 0.78);
-      border-color: rgba(253, 230, 138, 0.86);
       transform: translateY(-1.5px);
+      background: rgba(24, 42, 74, 0.78);
+      border-color: rgba(253, 230, 138, 0.85);
     }
     .hero-glass-btn.is-playing {
-      background: linear-gradient(135deg, rgba(36, 120, 112, 0.82), rgba(217, 72, 107, 0.72));
-      border-color: rgba(253, 230, 138, 0.92);
-      color: #ffffff;
+      background: linear-gradient(135deg, rgba(36, 120, 112, 0.88), rgba(217, 72, 107, 0.82));
+      border-color: rgba(253, 230, 138, 0.95);
     }
 
-    /* Animated Music Equalizer Bars */
-    .web-eq {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2.5px;
-      height: 12px;
-    }
-    .web-eq span {
-      width: 2.4px;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #fde68a, #5eead4, #fda4af);
-      transform-origin: bottom;
-      transform: scaleY(0.35);
-    }
-    .is-playing .web-eq span {
-      animation: webEqDance 0.72s ease-in-out infinite;
-    }
-    .is-playing .web-eq span:nth-child(2) { animation-delay: 0.16s; }
-    .is-playing .web-eq span:nth-child(3) { animation-delay: 0.32s; }
-    @keyframes webEqDance {
-      0%, 100% { transform: scaleY(0.28); }
-      50% { transform: scaleY(1); }
-    }
-
-    /* ========================================================================
-     * 4. ULTRA-SMOOTH CROSS-PAGE SEAMLESS DISSOLVE VEIL & ARRIVAL REVEAL
-     * ======================================================================== */
-    .seamless-veil {
+    /* Seamless Entry & Exit Dawn Curtain */
+    .seamless-entry-veil {
       position: fixed;
       inset: 0;
       z-index: 200;
@@ -318,89 +309,97 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      background: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(36, 48, 76, 0.96) 0%, var(--neu-bg) 100%);
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: none;
-      will-change: opacity, transform;
-      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    html[data-theme="light"] .seamless-veil {
+      gap: 10px;
       background: radial-gradient(ellipse 85% 75% at 50% 45%, #f4f7fb 0%, #e6ebf0 100%);
-    }
-    .seamless-veil.is-cleared {
       opacity: 0;
-      transform: scale(1.03);
+      pointer-events: none;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .seamless-veil.is-leaving {
-      opacity: 1;
-      transform: scale(1);
-      pointer-events: auto;
-      transition-duration: 0.38s;
+    html[data-theme="dark"] .seamless-entry-veil {
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #202838 0%, #141923 100%);
     }
+    .seamless-entry-veil.is-active { opacity: 1; pointer-events: auto; }
 
-    body.is-arriving main,
-    body.is-arriving header {
-      opacity: 0;
-      transform: translate3d(0, 12px, 0) scale(0.992);
+    /* Progress Bar & Toast */
+    .neu-progress-track {
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--neu-bg);
+      box-shadow: var(--shadow-pressed-sm);
+      overflow: hidden;
+      padding: 2px;
     }
-    body main,
-    body header {
-      transition: opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1), transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    .neu-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #258077 0%, #5eead4 56%, #fda4af 100%);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    /* Floating Toast Notification (Never use alert()) */
     .web-toast {
       position: fixed;
       bottom: 22px;
       left: 50%;
-      transform: translate(-50%, 18px);
+      transform: translate(-50%, 16px);
       z-index: 180;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .web-toast.is-show {
-      opacity: 1;
-      transform: translate(-50%, 0);
+    .web-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Myth vs Fact Accordion */
+    .myth-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      opacity: 0;
     }
+    .myth-item.is-open .myth-body { max-height: 320px; opacity: 1; }
+    .myth-item.is-open .myth-chevron { transform: rotate(180deg); }
+    .myth-chevron { transition: transform 0.26s ease; }
   </style>
 </head>
-<body class="is-arriving">
-  <!-- Ultra-Smooth Arrival & Return Dissolve Curtain -->
-  <div id="seamlessEntryVeil" class="seamless-veil" aria-hidden="true"></div>
+<body>
 
   <!-- ========================================================================
-       FLOATING NEUMORPHIC HEADER NAVIGATION
+       FLOATING NEUMORPHIC NAVIGATION BAR
        ======================================================================== -->
   <header class="sticky top-3 z-40 px-3.5 sm:px-6 pt-2">
-    <nav class="neu-nav max-w-6xl mx-auto rounded-full px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+    <nav class="neu-nav max-w-6xl mx-auto rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+      <!-- Left: Back to Portal & Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <a href="./index.html" class="neu-btn w-10 h-10 text-sm font-bold shrink-0" title="กลับหน้าพอร์ทัลหลัก" aria-label="กลับหน้าพอร์ทัลหลัก">
-          ←
+        <button id="backToPortalBtn" type="button" class="neu-btn touch-target px-3 py-1.5 text-xs font-display font-bold shrink-0" title="กลับหน้าพอร์ทัล 3 การ์ด">
+          ← <span class="hidden sm:inline">พอร์ทัล</span>
+        </button>
+        <a href="#top" class="flex items-center gap-2 min-w-0 no-underline" style="color: var(--neu-text);">
+          <span class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">🌸</span>
+          <div class="leading-tight min-w-0">
+            <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block truncate">
+              organ <span style="color: var(--neu-teal);">cloud</span> <span class="font-mono text-[10px]" style="color: var(--neu-rose);">2.0</span>
+            </span>
+            <span class="font-mono text-[9px] tracking-wider uppercase block truncate" style="color: var(--neu-text-muted);">
+              RAJAVITHI HOSPITAL • COE
+            </span>
+          </div>
         </a>
-        <div class="leading-tight min-w-0">
-          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block truncate">
-            organ <span style="color: var(--neu-teal);">cloud</span> <span class="font-mono text-[10.5px]" style="color: var(--neu-rose);">2.0</span>
-          </span>
-          <span class="font-mono text-[9.5px] tracking-wider uppercase block truncate" style="color: var(--neu-text-muted);">
-            RAJAVITHI HOSPITAL • WEBSITE
-          </span>
-        </div>
       </div>
 
-      <!-- Desktop Anchor Links -->
-      <div class="hidden lg:flex items-center gap-1.5 text-xs font-display font-semibold">
-        <a href="#sec-heritage" class="neu-btn px-3.5 py-2">เกียรติประวัติ</a>
-        <a href="#sec-dashboard" class="neu-btn px-3.5 py-2">สถิติสภากาชาด</a>
-        <a href="#sec-8lives" class="neu-btn px-3.5 py-2">1 ผู้ให้ = 8 ชีวิต</a>
-        <a href="#sec-myths" class="neu-btn px-3.5 py-2">ไขข้อข้องใจ</a>
-        <a href="#sec-ecosystem" class="neu-btn px-3.5 py-2">ระบบนิเวศ 2.0</a>
+      <!-- Center: Section Anchor Links -->
+      <div class="hidden lg:flex items-center gap-4 text-xs font-display font-bold" style="color: var(--neu-text-sub);">
+        <a href="#sec-heritage" class="hover:text-[var(--neu-teal)] no-underline transition-colors" style="color: inherit;">เกียรติประวัติ</a>
+        <a href="#sec-stats" class="hover:text-[var(--neu-teal)] no-underline transition-colors" style="color: inherit;">สถิติ 24H</a>
+        <a href="#sec-8lives" class="hover:text-[var(--neu-teal)] no-underline transition-colors" style="color: inherit;">1 ผู้ให้ = 8 ชีวิต</a>
+        <a href="#sec-myth" class="hover:text-[var(--neu-teal)] no-underline transition-colors" style="color: inherit;">ไขข้อข้องใจ</a>
+        <a href="#sec-mdt" class="hover:text-[var(--neu-teal)] no-underline transition-colors" style="color: inherit;">ทีมสหวิชาชีพ</a>
       </div>
 
       <!-- Right Utility Actions -->
       <div class="flex items-center gap-2 shrink-0">
+        <button id="navVoiceBtn" type="button" class="neu-btn touch-target px-3.5 py-2 text-xs font-display font-bold" aria-label="เปิดหรือหยุดเสียงบรรยาย AI 2 ภาษา ไทยและอังกฤษ">
+          <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="navVoiceLabel" class="hidden sm:inline">AI ไทย/EN</span>
+        </button>
+
         <button id="navMusicBtn" type="button" class="neu-btn touch-target px-3.5 py-2 text-xs font-display font-bold" aria-label="เปิดหรือปิดเพลงบรรเลงอรุณรุ่ง">
           <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
           <span id="navMusicLabel" class="hidden sm:inline">เพลง: ปิด</span>
@@ -415,50 +414,52 @@
   </header>
 
   <!-- ========================================================================
-       MAIN CONTENT WRAPPER
+       MAIN CONTENT CONTAINER
        ======================================================================== -->
-  <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 pb-10 space-y-10 sm:space-y-14">
+  <main id="top" class="max-w-6xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-8 sm:space-y-10 pb-16">
 
     <!-- ======================================================================
-         SECTION 1: HERO — NEW BEGINNING DAWN PEACH SANCTUARY + 78 3D PETALS
+         SECTION 1: HERO DAWN PEACH SANCTUARY (MODULAR ./hero-peach-engine.js?v=202744)
          ====================================================================== -->
-    <section id="heroPeachStage" class="hero-web-stage flex flex-col justify-between text-white select-none">
-      <canvas id="heroWebBgCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-label="ฉากต้นดอกท้ออรุณรุ่ง organ cloud 2.0"></canvas>
+    <section id="heroPeachStage" class="hero-peach-stage flex flex-col justify-end text-white select-none">
+      <canvas id="heroWebBgCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-label="ฉากต้นดอกท้ออรุณรุ่ง organ cloud 2.0"></canvas>
       <canvas id="heroWebPetalsCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[25]" aria-hidden="true"></canvas>
-      <div class="hero-web-scrim" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-      <!-- Hero Top Badges -->
-      <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 p-5 sm:p-7">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/50 border border-white/20 backdrop-blur-md text-[10.5px] font-mono tracking-wider text-amber-100">
+      <!-- Top Floating Center Badge -->
+      <div class="relative z-20 px-5 sm:px-8 pt-6 flex flex-wrap items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/50 border border-amber-100/25 backdrop-blur-md font-mono text-[10px] sm:text-[11px] tracking-wider text-amber-100">
           <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
-          <span>CENTER OF EXCELLENCE • RAJAVITHI HOSPITAL</span>
+          <span>CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI</span>
         </span>
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/50 border border-pink-300/35 backdrop-blur-md text-[10.5px] font-mono text-pink-100">
-          <span>🌸</span>
-          <span>ORGAN CLOUD 2.0 • 2027 STANDARD</span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/45 border border-pink-200/30 backdrop-blur-md font-mono text-[10px] text-pink-100">
+          ✦ 1 DONOR = 8 NEW LIVES
         </span>
       </div>
 
-      <!-- Hero Bottom Center Typography -->
-      <div class="relative z-20 px-5 sm:px-8 pb-7 sm:pb-10 pt-44 sm:pt-56 text-center flex flex-col items-center gap-3.5">
-        <span class="inline-flex items-center gap-2 text-xs font-display font-medium text-amber-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
-          <span class="w-2 h-2 rounded-full bg-pink-300 shadow-[0_0_10px_#f9a8d4]"></span>
-          <span>ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</span>
+      <!-- Bottom Frameless Typography & Action Row -->
+      <div class="relative z-20 mt-auto px-5 sm:px-10 pb-8 sm:pb-11 pt-44 sm:pt-56 flex flex-col items-center text-center gap-3.5">
+        <span class="font-mono text-[10.5px] sm:text-xs tracking-[0.26em] uppercase text-amber-100/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+          WEBSITE • ORGAN CLOUD 2.0 • STANDARD 2027
         </span>
 
         <div class="space-y-1.5 max-w-3xl">
-          <h1 class="peach-hero-word font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-tight m-0">
+          <h1 class="hero-title-grad font-display font-extrabold text-4xl sm:text-6xl leading-none m-0">
             Peach blossom
           </h1>
-          <p class="font-display font-semibold text-base sm:text-xl lg:text-2xl text-white m-0 drop-shadow-[0_3px_18px_rgba(4,8,22,0.92)]">
-            สัญลักษณ์แห่ง การเริ่มต้นใหม่และความหวัง
+          <p class="font-display font-semibold text-base sm:text-2xl text-white m-0 drop-shadow-[0_3px_16px_rgba(4,10,24,0.96)]">
+            สัญลักษณ์แห่ง <span class="text-amber-200">การเริ่มต้นใหม่และความหวัง</span>
           </p>
-          <p class="text-xs sm:text-sm text-amber-100/90 max-w-2xl mx-auto m-0 leading-relaxed drop-shadow-[0_2px_12px_rgba(4,8,22,0.9)]">
-            “การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต” เพราะ 1 ชีวิตของผู้ให้ สามารถต่อลมหายใจและมอบโอกาสชีวิตใหม่ให้ผู้รับได้ถึง 8 ชีวิต
+          <p class="text-xs sm:text-sm text-sky-100/90 max-w-2xl mx-auto m-0 leading-relaxed drop-shadow-[0_2px_12px_rgba(4,10,24,0.92)]">
+            ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ — การให้ที่ยิ่งใหญ่ที่สุดคือการให้ชีวิต เพราะ 1 ชีวิตของผู้ให้ สามารถต่อลมหายใจให้ผู้รับได้ถึง 8 ชีวิต
           </p>
         </div>
 
         <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <button id="heroVoiceBtn" type="button" class="hero-glass-btn" style="border-color: rgba(253, 230, 138, 0.72);">
+            <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span id="heroVoiceLabel">🔊 ฟังบรรยาย AI (ไทย / EN)</span>
+          </button>
           <button id="heroMusicBtn" type="button" class="hero-glass-btn">
             <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
             <span id="heroMusicLabel">♪ เปิดเพลงบรรเลงอรุณรุ่ง</span>
@@ -470,285 +471,341 @@
             <span>🎓 เข้าสู่ e-Learning 2.0 ↗</span>
           </a>
         </div>
+
+        <div id="heroVoiceStatusPill" class="hidden mt-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950/65 border border-amber-200/40 backdrop-blur-md text-[11px] font-display font-semibold text-amber-100">
+          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+          <span id="heroVoiceStatusText">AI กำลังบรรยาย 2 ภาษา (ไทย ➔ EN)...</span>
+        </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 2: HERITAGE & VISION (พว.สุภาภรณ์ฯ & เกียรติประวัติ พ.ศ. 2532)
+         SECTION 2: HERITAGE & VISION (เกียรติประวัติ พ.ศ. 2532 & พว.สุภาภรณ์ฯ)
          ====================================================================== -->
     <section id="sec-heritage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       <article class="lg:col-span-7 neu-card p-6 sm:p-8 flex flex-col justify-between gap-5">
         <div class="space-y-3">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[10.5px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">
-            <span>✦ THAILAND MEDICAL MILESTONE • B.E. 2532 (1989)</span>
-          </span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[10.5px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">
+              <span>✦ THAILAND MEDICAL MILESTONE • B.E. 2532 (1989)</span>
+            </span>
+            <button id="btnSpeakHeritage" type="button" class="neu-btn px-3.5 py-1.5 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
+              🔊 ฟังเกียรติประวัติ (ไทย / EN)
+            </button>
+          </div>
           <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0 leading-snug">
             เกียรติประวัติผู้บุกเบิกการปลูกถ่ายอวัยวะแห่งประเทศไทย
           </h2>
-          <p class="text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">
-            <strong>โรงพยาบาลราชวิถี กรมการแพทย์</strong> เป็นโรงพยาบาลแห่งแรกของประเทศไทยที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน (Heart-Lung Transplantation) รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียวสำเร็จเป็นแห่งแรกของประเทศในปี <strong>พ.ศ. 2532</strong> และยังคงสานต่อพันธกิจภายใต้ <strong>Service Plan สาขาการรับบริจาคและปลูกถ่ายอวัยวะ</strong> ร่วมกับศูนย์รับบริจาคอวัยวะสภากาชาดไทยอย่างต่อเนื่องสู่มาตรฐานปี 2027
+          <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">
+            <b>โรงพยาบาลราชวิถี กรมการแพทย์ กระทรวงสาธารณสุข</b> คือโรงพยาบาลแห่งแรกของประเทศไทย ที่ประสบความสำเร็จในการผ่าตัด <b>เปลี่ยนหัวใจและปอดพร้อมกัน (Heart-Lung Transplantation)</b> รวมถึงการผ่าตัด <b>เปลี่ยนปอดข้างเดียว (Single-Lung Transplantation)</b> สำเร็จเป็นแห่งแรกของประเทศในปี <b>พุทธศักราช 2532 (ค.ศ. 1989)</b>
+          </p>
+          <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">
+            นับตั้งแต่กระทรวงสาธารณสุขได้บรรจุ <b>Service Plan สาขาการรับบริจาคและปลูกถ่ายอวัยวะ</b> และร่วมรณรงค์กับศูนย์รับบริจาคอวัยวะสภากาชาดไทยอย่างต่อเนื่อง ศูนย์ความเป็นเลิศฯ รพ.ราชวิถี มุ่งยกระดับคุณภาพการดูแลผู้บริจาคสมองตายและการฝึกอบรมบุคลากรทั่วประเทศสู่มาตรฐานปี <b>2027</b> ผ่านแพลตฟอร์ม <b>organ cloud 2.0</b>
           </p>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 pt-1 text-center">
-          <div class="neu-inset p-3.5">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="neu-inset p-3.5 space-y-0.5">
             <span class="font-mono font-extrabold text-xl sm:text-2xl block" style="color: var(--neu-teal);">2532</span>
-            <span class="text-[11px] block mt-0.5" style="color: var(--neu-text-muted);">ผ่าตัดหัวใจ–ปอดแห่งแรก</span>
+            <span class="text-[10.5px] font-display font-semibold block" style="color: var(--neu-text-muted);">หัวใจ–ปอดแห่งแรกในไทย</span>
           </div>
-          <div class="neu-inset p-3.5">
+          <div class="neu-inset p-3.5 space-y-0.5">
             <span class="font-mono font-extrabold text-xl sm:text-2xl block" style="color: var(--neu-rose);">1 : 8</span>
-            <span class="text-[11px] block mt-0.5" style="color: var(--neu-text-muted);">ชีวิตผู้ให้ต่อชีวิตผู้รับ</span>
+            <span class="text-[10.5px] font-display font-semibold block" style="color: var(--neu-text-muted);">ผู้ให้ต่อชีวิตใหม่</span>
           </div>
-          <div class="neu-inset p-3.5">
+          <div class="neu-inset p-3.5 space-y-0.5">
             <span class="font-mono font-extrabold text-xl sm:text-2xl block" style="color: var(--neu-sky);">2027</span>
-            <span class="text-[11px] block mt-0.5" style="color: var(--neu-text-muted);">มาตรฐาน organ cloud 2.0</span>
+            <span class="text-[10.5px] font-display font-semibold block" style="color: var(--neu-text-muted);">organ cloud 2.0</span>
           </div>
         </div>
       </article>
 
-      <aside class="lg:col-span-5 neu-card p-6 sm:p-8 flex flex-col justify-between gap-4">
-        <div class="space-y-3">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[10.5px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-rose);">
-            <span>🌸 PHILOSOPHY OF GIVING</span>
+      <aside class="lg:col-span-5 neu-card p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <div class="space-y-4">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-rose);">
+            <span>🌸 VOICE OF COMPASSION</span>
           </span>
-          <blockquote class="m-0 font-display font-semibold text-base sm:text-lg leading-relaxed" style="color: var(--neu-text);">
-            “ทุกการสนทนาที่เปี่ยมด้วยความเข้าใจและความเคารพต่อครอบครัวผู้บริจาค คือสะพานแห่งเมตตาที่เปลี่ยนความสูญเสียอันยิ่งใหญ่ ให้กลายเป็นแสงแรกของชีวิตใหม่แก่ผู้ป่วยอีกหลายครอบครัว”
+          <blockquote class="neu-inset p-5 m-0 space-y-3">
+            <p class="font-display font-semibold text-sm sm:text-base leading-relaxed m-0">
+              “การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต... การบริจาคอวัยวะจึงเป็นกุศลใหญ่ครั้งสุดท้ายที่คนคนหนึ่งจะทำได้ในวันที่เราจากโลกนี้ไปแล้ว เพื่อส่งต่อลมหายใจและความหวังให้เพื่อนมนุษย์อีกหลายครอบครัวได้เริ่มต้นชีวิตใหม่อีกครั้ง”
+            </p>
+            <footer class="pt-2 border-t text-xs" style="border-color: var(--neu-border-soft);">
+              <b class="font-display block" style="color: var(--neu-teal);">พว.สุภาภรณ์ ศรีตั้งศิริกุล</b>
+              <span style="color: var(--neu-text-muted);">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</span>
+            </footer>
           </blockquote>
         </div>
-        <div class="neu-inset p-4 flex items-center gap-3">
-          <span class="w-11 h-11 rounded-full flex items-center justify-center text-lg shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm);">🩺</span>
-          <div class="leading-snug">
-            <p class="font-display font-bold text-xs sm:text-sm m-0">พว.สุภาภรณ์ฯ และทีมสหวิชาชีพ COE ราชวิถี</p>
-            <p class="text-[11px] m-0" style="color: var(--neu-text-muted);">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</p>
-          </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-mono font-bold" style="color: var(--neu-teal);">✓ มาตรฐานสภากาชาดไทย (ODC)</span>
+          <a href="#sec-portal" class="neu-btn px-4 py-2 text-xs font-display font-bold">
+            ติดต่อศูนย์ปลูกถ่ายฯ →
+          </a>
         </div>
       </aside>
     </section>
 
     <!-- ======================================================================
-         SECTION 3: LIVE 24H DASHBOARD สภากาชาดไทย
+         SECTION 3: LIVE 24H DASHBOARD สภากาชาดไทย & SERVICE PLAN
          ====================================================================== -->
-    <section id="sec-dashboard" class="neu-card p-6 sm:p-8 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <section id="sec-stats" class="neu-card p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1">
-          <div class="inline-flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color: var(--neu-teal);">LIVE 24H NATIONAL SNAPSHOT • THAI RED CROSS ODC</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-rose);">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span>LIVE 24H OVERVIEW • THAI RED CROSS &amp; SERVICE PLAN</span>
+            </span>
+            <button id="btnSpeakStats" type="button" class="neu-btn px-3 py-1 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
+              🔊 ฟังสรุปสถิติ (ไทย / EN)
+            </button>
           </div>
-          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">ภาพรวมสถานการณ์การรับบริจาคและปลูกถ่ายอวัยวะประเทศไทย</h2>
-          <p class="text-xs sm:text-sm m-0" style="color: var(--neu-text-sub);">
-            ข้อมูลอ้างอิงแนวโน้มจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และแผน Service Plan สาขาการรับบริจาคและปลูกถ่ายอวัยวะ
-          </p>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0 pt-1">
+            ภาพรวมสถานการณ์การรับบริจาคและปลูกถ่ายอวัยวะประเทศไทย
+          </h2>
         </div>
 
-        <div id="dashPeriodTabs" class="flex flex-wrap items-center gap-2">
-          <button type="button" data-period="2569" class="neu-btn is-active touch-target px-4 py-2 text-xs font-display font-bold">ปีงบ 2569 (ล่าสุด)</button>
-          <button type="button" data-period="2568" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold">ปีงบ 2568</button>
-          <button type="button" data-period="2027" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold">เป้าหมาย 2027</button>
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="เลือกปีสถิติ">
+          <button type="button" data-stat-year="2569" class="neu-btn is-active px-4 py-2 text-xs font-display font-bold">ปี 2569 (ล่าสุด)</button>
+          <button type="button" data-stat-year="2568" class="neu-btn px-4 py-2 text-xs font-display font-bold">ปี 2568</button>
+          <button type="button" data-stat-year="2027" class="neu-btn px-4 py-2 text-xs font-display font-bold">เป้าหมาย 2027</button>
         </div>
       </div>
 
-      <div id="dashboardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="statsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-      <div class="neu-inset p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-        <span id="dashFootnote" style="color: var(--neu-text-sub);">
-          อัปเดตตัวชี้วัด Service Plan • ทุกการวินิจฉัยภาวะสมองตายและดูแลผู้บริจาคใน ICU คือหัวใจสำคัญของการเพิ่มโอกาสช่วยชีวิต
-        </span>
-        <a href="https://organdonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="neu-btn px-4 py-2 font-display font-bold shrink-0" style="color: var(--neu-rose);">
-          ตรวจสอบสถิติสดสภากาชาดไทย ↗
-        </a>
+      <div class="neu-inset p-4 sm:p-5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-display font-bold">
+          <span id="statGoalCaption">ความก้าวหน้าเป้าหมาย Service Plan การเพิ่มผู้บริจาคอวัยวะสมองตายคุณภาพ</span>
+          <span id="statGoalPct" class="font-mono" style="color: var(--neu-teal);">84%</span>
+        </div>
+        <div class="neu-progress-track">
+          <div id="statGoalBar" class="neu-progress-fill" style="width: 84%;"></div>
+        </div>
+        <p class="text-[11px] m-0" style="color: var(--neu-text-muted);">
+          หมายเหตุ: ข้อมูลภาพรวมอ้างอิงแนวโน้มรายงานศูนย์รับบริจาคอวัยวะสภากาชาดไทย (ODC) และตัวชี้วัด Service Plan สาขาการรับบริจาคและปลูกถ่ายอวัยวะ กระทรวงสาธารณสุข
+        </p>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 4: INTERACTIVE MAP — 1 ผู้บริจาค = 8 ชีวิตใหม่
+         SECTION 4: INTERACTIVE MAP — 1 DONOR = 8 NEW LIVES
          ====================================================================== -->
     <section id="sec-8lives" class="neu-card p-6 sm:p-8 space-y-6">
-      <div class="space-y-1.5 text-center max-w-2xl mx-auto">
-        <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color: var(--neu-rose);">INTERACTIVE GIFT OF LIFE MAP</span>
-        <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">1 ผู้บริจาคอวัยวะ = ต่อลมหายใจได้ถึง 8 ชีวิตใหม่</h2>
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">
+          <span>💚 INTERACTIVE ORGAN MAP • 1 DONOR = UP TO 8 LIVES</span>
+        </span>
+        <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">
+          แผนที่โต้ตอบ: 1 ผู้บริจาคอวัยวะ ต่อชีวิตใหม่ได้ถึง 8 ชีวิต
+        </h2>
         <p class="text-xs sm:text-sm m-0" style="color: var(--neu-text-sub);">
-          แตะเลือกอวัยวะแต่ละรายการด้านล่าง เพื่อเรียนรู้บทบาททางการแพทย์และระยะเวลาเก็บรักษา (Cold Ischemia Time)
+          แตะเลือกอวัยวะหรือเนื้อเยื่อด้านล่างเพื่อดูข้อมูลการช่วยชีวิต ระยะเวลาเก็บรักษา (Cold Ischemia Time) และกดฟังเสียงบรรยาย AI 2 ภาษาได้ทันทีค่ะ
         </p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div id="organGrid" class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-        <div id="organDetailPanel" class="lg:col-span-5 neu-inset p-5 sm:p-6 space-y-4"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div id="organButtonsGrid" class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3"></div>
+        <div id="organDetailBox" class="lg:col-span-5 neu-inset p-5 sm:p-6 flex flex-col justify-between gap-4"></div>
       </div>
     </section>
 
     <!-- ======================================================================
-         SECTION 5: MYTH VS. FACT (ไขข้อข้องใจ 4 ข้อสำคัญ)
+         SECTION 5: MYTH VS. FACT (ไขข้อข้องใจการบริจาคอวัยวะ)
          ====================================================================== -->
-    <section id="sec-myths" class="space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
-        <div>
-          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color: var(--neu-teal);">EVIDENCE-BASED CLARITY • MYTH VS. FACT</span>
-          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0 mt-0.5">ไขข้อข้องใจที่พบบ่อยเกี่ยวกับการบริจาคอวัยวะ</h2>
+    <section id="sec-myth" class="neu-card p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-amber);">
+            <span>💡 EVIDENCE-BASED CLARITY • MYTH VS. FACT</span>
+          </span>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">
+            ไข 4 ข้อข้องใจยอดฮิตเกี่ยวกับการบริจาคอวัยวะ
+          </h2>
         </div>
-        <span class="text-xs" style="color: var(--neu-text-muted);">แตะที่แต่ละการ์ดเพื่อเปิดอ่านข้อเท็จจริงทางการแพทย์</span>
+        <button id="btnSpeakMyth" type="button" class="neu-btn px-3.5 py-2 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
+          🔊 ฟังข้อเท็จจริง (ไทย / EN)
+        </button>
       </div>
-      <div id="mythsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div id="mythAccordionList" class="space-y-3"></div>
     </section>
 
     <!-- ======================================================================
-         SECTION 6: MDT TEAM & ORGAN CLOUD 2.0 ECOSYSTEM PORTAL CARDS
+         SECTION 6: MULTIDISCIPLINARY TEAM (ทีมสหวิชาชีพ MDT)
          ====================================================================== -->
-    <section id="sec-ecosystem" class="space-y-8">
-      <!-- MDT Team Strip -->
-      <div class="neu-card p-6 sm:p-8 space-y-5">
+    <section id="sec-mdt" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
         <div class="space-y-1">
-          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color: var(--neu-sky);">MULTIDISCIPLINARY TEAM (MDT)</span>
-          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">พลังทีมสหวิชาชีพเบื้องหลังทุกชีวิตใหม่</h2>
+          <span class="font-mono text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--neu-teal);">MULTIDISCIPLINARY CLINICAL NETWORK</span>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">
+            พลังทีมสหวิชาชีพ (MDT) เบื้องหลังทุกชีวิตใหม่
+          </h2>
         </div>
-        <div id="mdtGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <button id="btnSpeakMdt" type="button" class="neu-btn px-3.5 py-2 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
+          🔊 ฟังบทบาททีม MDT (ไทย / EN)
+        </button>
       </div>
 
-      <!-- 5 organ cloud 2.0 Ecosystem Cards -->
-      <div class="space-y-4">
-        <div class="px-1">
-          <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color: var(--neu-rose);">ORGAN CLOUD 2.0 ECOSYSTEM</span>
-          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0 mt-0.5">เชื่อมโยงทุกระบบของศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี</h2>
-        </div>
-        <div id="portalCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-
-      <!-- Contact & Quick Copy Card -->
-      <div class="neu-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <span class="font-mono text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--neu-teal);">CONTACT &amp; COORDINATION</span>
-          <h3 class="font-display font-extrabold text-base sm:text-lg m-0">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</h3>
-          <p class="text-xs m-0" style="color: var(--neu-text-sub);">
-            2 ถนนพญาไท แขวงทุ่งพญาไท เขตราชเทวี กรุงเทพมหานคร 10400 • สายด่วนศูนย์รับบริจาคอวัยวะสภากาชาดไทย 1666
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <article class="neu-card p-5 space-y-2.5">
+          <span class="text-2xl block">🩺</span>
+          <h3 class="font-display font-extrabold text-sm sm:text-base m-0">ทีมศัลยแพทย์ปลูกถ่ายฯ</h3>
+          <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
+            ปฏิบัติการผ่าตัดจัดเก็บและปลูกถ่ายอวัยวะด้วยมาตรฐานสากล เย็บตกแต่งร่างผู้บริจาคอย่างประณีตสมเกียรติสูงสุด
           </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button type="button" data-copy="1666" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold">
-            📞 คัดลอกสายด่วน 1666
-          </button>
-          <button type="button" data-copy="rjcloud.organ@gmail.com" class="neu-btn-teal touch-target px-4 py-2 text-xs font-display font-bold">
-            ✉️ คัดลอกอีเมลศูนย์ฯ
-          </button>
+        </article>
+        <article class="neu-card p-5 space-y-2.5">
+          <span class="text-2xl block">🫀</span>
+          <h3 class="font-display font-extrabold text-sm sm:text-base m-0">อายุรแพทย์ &amp; วิกฤต ICU</h3>
+          <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
+            ตรวจวินิจฉัยภาวะสมองตายตามเกณฑ์แพทยสภา และดูแลรักษาสภาพอวัยวะ (Donor Management) ให้สมบูรณ์พร้อมปลูกถ่าย
+          </p>
+        </article>
+        <article class="neu-card p-5 space-y-2.5">
+          <span class="text-2xl block">🌸</span>
+          <h3 class="font-display font-extrabold text-sm sm:text-base m-0">พยาบาลประสานงาน (TC)</h3>
+          <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
+            เคียงข้างครอบครัวด้วยหัวใจและหลัก Decoupling เคารพทุกการตัดสินใจ ประสานสภากาชาดไทยตลอด 24 ชั่วโมง
+          </p>
+        </article>
+        <article class="neu-card p-5 space-y-2.5">
+          <span class="text-2xl block">🧬</span>
+          <h3 class="font-display font-extrabold text-sm sm:text-base m-0">ห้องปฏิบัติการ &amp; Cold Chain</h3>
+          <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
+            ตรวจความเข้ากันได้ของเนื้อเยื่อ (HLA Crossmatch) และควบคุมการขนส่งอวัยวะในอุณหภูมิมาตรฐาน 2–4°C อย่างแม่นยำ
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 7: 5 ECOSYSTEM PORTAL CARDS (100% ORGAN CLOUD 2.0 • ZERO LEGACY)
+         ====================================================================== -->
+    <section id="sec-portal" class="space-y-4">
+      <div class="px-1 space-y-1">
+        <span class="font-mono text-[10.5px] font-bold uppercase tracking-wider" style="color: var(--neu-rose);">ORGAN CLOUD 2.0 • INTEGRATED ECOSYSTEM</span>
+        <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">
+          ศูนย์รวมบริการดิจิทัลและช่องทางติดต่อศูนย์ความเป็นเลิศฯ รพ.ราชวิถี
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="neu-card p-5 flex flex-col justify-between gap-3 no-underline hover:-translate-y-1" style="color: var(--neu-text);">
+          <div class="space-y-1.5">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">01 • E-LEARNING PLATFORM</span>
+            <h3 class="font-display font-extrabold text-base m-0">ระบบอีเลิร์นนิง organ cloud 2.0</h3>
+            <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">อบรมออนไลน์มาตรฐานปี 2027 พร้อมรับประกาศนียบัตรดิจิทัล QR (สิทธิ์ CNEU เฉพาะพยาบาลวิชาชีพ)</p>
+          </div>
+          <span class="font-display font-bold text-xs" style="color: var(--neu-teal);">เข้าสู่ learn.coerj.com →</span>
+        </a>
+
+        <a href="https://learn.coerj.com/aiskilllab.html" target="_blank" rel="noopener noreferrer" class="neu-card p-5 flex flex-col justify-between gap-3 no-underline hover:-translate-y-1" style="color: var(--neu-text);">
+          <div class="space-y-1.5">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-rose);">02 • AI SIMULATION LAB</span>
+            <h3 class="font-display font-extrabold text-base m-0">ห้องฝึกสื่อสาร AI Skill Lab 10 สเต็ป</h3>
+            <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">ฝึกเจรจาขอรับบริจาคอวัยวะด้วยหลัก SPIKES &amp; Decoupling บนฉากต้นดอกท้ออรุณรุ่ง (PDPA 100%)</p>
+          </div>
+          <span class="font-display font-bold text-xs" style="color: var(--neu-rose);">เปิดห้องฝึก AI Skill Lab →</span>
+        </a>
+
+        <a href="https://learn.coerj.com/onsite.html" target="_blank" rel="noopener noreferrer" class="neu-card p-5 flex flex-col justify-between gap-3 no-underline hover:-translate-y-1" style="color: var(--neu-text);">
+          <div class="space-y-1.5">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-sky);">03 • ONSITE TRANSFER</span>
+            <h3 class="font-display font-extrabold text-base m-0">ลงทะเบียนอบรม Onsite &amp; เทียบโอน</h3>
+            <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">สำหรับบุคลากรที่เข้าร่วมอบรมหน้างาน สามารถลงทะเบียนและเทียบโอนชั่วโมงเรียนอัตโนมัติ 100%</p>
+          </div>
+          <span class="font-display font-bold text-xs" style="color: var(--neu-sky);">ไปที่หน้า Onsite →</span>
+        </a>
+
+        <a href="https://learn.coerj.com/verify.html" target="_blank" rel="noopener noreferrer" class="neu-card p-5 flex flex-col justify-between gap-3 no-underline hover:-translate-y-1" style="color: var(--neu-text);">
+          <div class="space-y-1.5">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-amber);">04 • DIGITAL VERIFICATION</span>
+            <h3 class="font-display font-extrabold text-base m-0">ตรวจสอบประกาศนียบัตร QR</h3>
+            <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">ตรวจสอบความถูกต้องของใบประกาศนียบัตรดิจิทัล ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี</p>
+          </div>
+          <span class="font-display font-bold text-xs" style="color: var(--neu-amber);">ตรวจสอบใบประกาศฯ →</span>
+        </a>
+
+        <div class="neu-card p-5 md:col-span-2 flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">05 • ORGAN DONATION HOTLINE &amp; CONTACT</span>
+            <h3 class="font-display font-extrabold text-base m-0">แสดงความจำนงบริจาคอวัยวะ &amp; ติดต่อประสานงาน 24 ชั่วโมง</h3>
+            <p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
+              ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี ถ.พญาไท เขตราชเทวี กรุงเทพฯ — ประสานงานร่วมกับศูนย์รับบริจาคอวัยวะสภากาชาดไทย (สายด่วน 1666)
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="https://www.organdonate.in.th/" target="_blank" rel="noopener noreferrer" class="neu-btn-teal touch-target px-4 py-2 text-xs font-display font-bold">
+              ❤️ แสดงความจำนงออนไลน์ (สภากาชาดไทย) ↗
+            </a>
+            <button type="button" data-copy="1666" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold">
+              📞 คัดลอกสายด่วน 1666
+            </button>
+            <button type="button" data-copy="rjcloud.organ@gmail.com" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold">
+              ✉️ คัดลอกอีเมลศูนย์ฯ
+            </button>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs pt-4 border-t space-y-1" style="border-color: var(--neu-border-soft); color: var(--neu-text-muted);">
+      <p class="m-0 font-display font-semibold">
+        © 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0
+      </p>
+      <p class="m-0 font-mono text-[10.5px]">
+        Center of Excellence in Organ Transplantation, Rajavithi Hospital • Standard 2027
+      </p>
+    </footer>
   </main>
 
-  <!-- ========================================================================
-       FOOTER
-       ======================================================================== -->
-  <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-10 pt-4 text-center space-y-2 text-xs" style="color: var(--neu-text-muted);">
-    <div class="flex flex-wrap items-center justify-center gap-3 font-display font-semibold">
-      <a href="./index.html" class="no-underline hover:underline" style="color: var(--neu-teal);">← กลับหน้าพอร์ทัลหลัก</a>
-      <span>•</span>
-      <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="no-underline hover:underline" style="color: var(--neu-rose);">e-Learning organ cloud 2.0 ↗</a>
-      <span>•</span>
-      <a href="https://learn.coerj.com/aiskilllab.html" target="_blank" rel="noopener noreferrer" class="no-underline hover:underline" style="color: var(--neu-sky);">AI Skill Lab 10 สเต็ป ↗</a>
+  <!-- Seamless Cross-Page Entry/Exit Veil (Safe for both Real Host & Sandbox Preview) -->
+  <div id="seamlessEntryVeil" class="seamless-entry-veil" aria-hidden="true">
+    <span class="text-3xl">🌸</span>
+    <span id="seamlessVeilMsg" class="font-display font-bold text-sm sm:text-base">กำลังกลับสู่หน้าพอร์ทัลหลัก coerj.com...</span>
+    <div id="seamlessSandboxCard" class="hidden max-w-md mx-4 mt-2 p-5 rounded-3xl text-center space-y-3 neu-card">
+      <span class="inline-block px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="color: var(--neu-teal); box-shadow: var(--shadow-pressed-sm);">PREVIEW SANDBOX MODE</span>
+      <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">
+        บนโดเมนจริง (<b>coerj.com</b>) ปุ่มนี้จะละลายฉากกลับไปยัง <b>index.html</b> (พอร์ทัล 3 การ์ด) อัตโนมัติค่ะ — ในหน้าพรีวิวนี้พี่สามารถกดปุ่มด้านล่างเพื่อชมหน้าเว็บไซต์ต่อได้เลยค่ะ
+      </p>
+      <button id="stayInWebBtn" type="button" class="neu-btn touch-target px-5 py-2 text-xs font-display font-bold">
+        ← อยู่ในหน้าเว็บไซต์ต่อ
+      </button>
     </div>
-    <p class="m-0">© 2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • organ cloud 2.0 • All Rights Reserved</p>
-  </footer>
+  </div>
 
-  <!-- Toast Banner -->
+  <!-- Floating Toast (Zero alert()) -->
   <div id="webToast" class="web-toast" role="status" aria-live="polite">
     <div class="neu-card px-5 py-3 rounded-full text-xs sm:text-sm font-display font-bold" style="color: var(--neu-teal);">
-      <span id="webToastText">คัดลอกข้อมูลแล้วค่ะ</span>
+      <span id="webToastText">เรียบร้อยค่ะ</span>
     </div>
   </div>
 
   <!-- ========================================================================
-       WEBSITE SCRIPT: DATA, INTERACTIVE UI, GRAND DAWN SYMPHONY & PEACH ENGINE
+       WEBSITE ORGAN CLOUD 2.0 SCRIPT:
+       1. THEME SYNC, SEAMLESS NAVIGATION & COPY TOAST
+       2. INTERACTIVE DASHBOARD, 1=8 ORGAN MAP & MYTH VS. FACT
+       3. GRAND CINEMATIC DAWN SYMPHONY + HYBRID BILINGUAL STUDIO 24kHz VOICE
+       4. MODULAR DAWN PEACH SANCTUARY (./hero-peach-engine.js?v=202744) + 78 PETALS
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       // ======================================================================
-      // 1. STRUCTURED DATA (DASHBOARD, 8 LIVES MAP, MYTHS, MDT, ECOSYSTEM)
-      // ======================================================================
-      const DASHBOARD_SETS = {
-        '2569': {
-          note: 'ตัวเลขประมาณการเชิงนโยบายปีงบประมาณ 2569 • ความต้องการปลูกถ่ายอวัยวะยังคงสูงกว่าจำนวนผู้บริจาคหลายเท่าตัว',
-          cards: [
-            { icon: '🫀', label: 'ผู้ป่วยรอรับการปลูกถ่ายอวัยวะ', value: '7,420+', unit: 'รายทั่วประเทศ', accent: 'var(--neu-rose)' },
-            { icon: '🕊️', label: 'ผู้บริจาคอวัยวะสมองตาย (สะสมปี)', value: '418', unit: 'ท่าน (Service Plan)', accent: 'var(--neu-teal)' },
-            { icon: '✨', label: 'อวัยวะที่ปลูกถ่ายช่วยชีวิตสำเร็จ', value: '912', unit: 'อวัยวะ / ชีวิตใหม่', accent: 'var(--neu-sky)' },
-            { icon: '💚', label: 'ผู้แสดงความจำนงบริจาคอวัยวะสะสม', value: '1.92M+', unit: 'คนทั่วประเทศไทย', accent: 'var(--neu-amber)' }
-          ]
-        },
-        '2568': {
-          note: 'สรุปผลการดำเนินงานปีงบประมาณ 2568 • อัตราการยินยอมของครอบครัวเพิ่มขึ้นอย่างต่อเนื่องจากการสื่อสารด้วยหลัก SPIKES & Decoupling',
-          cards: [
-            { icon: '🫀', label: 'ผู้ป่วยรอรับการปลูกถ่ายอวัยวะ', value: '7,150+', unit: 'รายทั่วประเทศ', accent: 'var(--neu-rose)' },
-            { icon: '🕊️', label: 'ผู้บริจาคอวัยวะสมองตาย (ตลอดปี)', value: '386', unit: 'ท่าน', accent: 'var(--neu-teal)' },
-            { icon: '✨', label: 'อวัยวะที่ปลูกถ่ายช่วยชีวิตสำเร็จ', value: '845', unit: 'อวัยวะ / ชีวิตใหม่', accent: 'var(--neu-sky)' },
-            { icon: '💚', label: 'ผู้แสดงความจำนงบริจาคอวัยวะสะสม', value: '1.81M+', unit: 'คนทั่วประเทศไทย', accent: 'var(--neu-amber)' }
-          ]
-        },
-        '2027': {
-          note: 'เป้าหมายมาตรฐานปี 2027 ของเครือข่าย organ cloud 2.0 • พัฒนาศักยภาพบุคลากรทางการแพทย์ครบ 13 เขตสุขภาพ',
-          cards: [
-            { icon: '🎯', label: 'เป้าหมายเพิ่มอัตราผู้บริจาคสมองตาย', value: '+25%', unit: 'ต่อปีผ่านเครือข่าย ICU', accent: 'var(--neu-teal)' },
-            { icon: '🎓', label: 'บุคลากรผ่านอบรม organ cloud 2.0', value: '5,000+', unit: 'แพทย์และพยาบาลวิชาชีพ', accent: 'var(--neu-sky)' },
-            { icon: '🌸', label: 'อัตราการสื่อสารครอบครัวอย่างมีคุณภาพ', value: '≥ 95%', unit: 'ผ่านมาตรฐาน AI Skill Lab', accent: 'var(--neu-rose)' },
-            { icon: '⏱️', label: 'ระบบ Cold Chain & ประสานงานดิจิทัล', value: '24/7', unit: 'เชื่อมโยงทุกโรงพยาบาล', accent: 'var(--neu-amber)' }
-          ]
-        }
-      };
-
-      const ORGAN_MAP_ITEMS = [
-        { id: 'heart', icon: '❤️', nameTH: 'หัวใจ', nameEN: 'Heart', lives: '1 ชีวิต', coldTime: '4–6 ชั่วโมง', summary: 'ช่วยผู้ป่วยภาวะหัวใจวายระยะสุดท้ายที่การรักษาด้วยยาไม่ตอบสนอง ให้กลับมาใช้ชีวิตกับครอบครัวได้อีกครั้ง (รพ.ราชวิถีบุกเบิกผ่าตัดหัวใจ–ปอดสำเร็จแห่งแรกในไทย พ.ศ. 2532)' },
-        { id: 'lungs', icon: '🫁', nameTH: 'ปอด (2 ข้าง)', nameEN: 'Both Lungs', lives: 'สูงสุด 2 ชีวิต', coldTime: '4–6 ชั่วโมง', summary: 'สามารถปลูกถ่ายแยกข้างซ้าย–ขวาให้ผู้ป่วยโรคปอดระยะสุดท้ายได้ถึง 2 ท่าน หรือปลูกถ่ายพร้อมกันทั้ง 2 ข้างเพื่อคืนลมหายใจใหม่' },
-        { id: 'liver', icon: '🧡', nameTH: 'ตับ', nameEN: 'Liver', lives: '1–2 ชีวิต', coldTime: '8–12 ชั่วโมง', summary: 'ช่วยผู้ป่วยตับวายเฉียบพลันหรือตับแข็งระยะสุดท้าย และในบางกรณีสามารถแบ่งตับ (Split Liver) ช่วยทั้งผู้ใหญ่และเด็กได้พร้อมกัน' },
-        { id: 'kidneys', icon: '🫘', nameTH: 'ไต (2 ข้าง)', nameEN: 'Two Kidneys', lives: '2 ชีวิต', coldTime: '24–36 ชั่วโมง (2–4°C)', summary: 'ช่วยผู้ป่วยไตวายเรื้อรังระยะสุดท้ายให้หลุดพ้นจากการฟอกเลือด มีคุณภาพชีวิตที่ดีขึ้นและอายุยืนยาวกว่าเดิมอย่างชัดเจน' },
-        { id: 'pancreas', icon: '🧬', nameTH: 'ตับอ่อน', nameEN: 'Pancreas', lives: '1 ชีวิต', coldTime: '12–18 ชั่วโมง', summary: 'ฟื้นฟูการสร้างอินซูลินตามธรรมชาติสำหรับผู้ป่วยเบาหวานชนิดที่ 1 ที่มีภาวะแทรกซ้อนรุนแรงหรือทำร่วมกับการปลูกถ่ายไต' },
-        { id: 'intestine', icon: '🌿', nameTH: 'ลำไส้เล็ก', nameEN: 'Small Intestine', lives: '1 ชีวิต', coldTime: '6–10 ชั่วโมง', summary: 'ช่วยเหลือผู้ป่วยภาวะลำไส้สั้นหรือลำไส้ล้มเหลวที่ไม่สามารถดูดซึมสารอาหารทางปากได้ ให้กลับมารับประทานอาหารได้ตามปกติ' },
-        { id: 'cornea', icon: '👁️', nameTH: 'กระจกตา (เนื้อเยื่อ)', nameEN: 'Corneas', lives: 'คืนแสงสว่าง 2 ท่าน', coldTime: '7–14 วัน (น้ำยาเฉพาะ)', summary: 'ช่วยผู้พิการทางสายตาจากกระจกตาขุ่นมัวหรือเป็นแผล ให้กลับมามองเห็นโลกและคนที่รักได้อย่างสดใสอีกครั้ง' },
-        { id: 'tissue', icon: '🦴', nameTH: 'ลิ้นหัวใจและเนื้อเยื่อ', nameEN: 'Valves & Tissues', lives: 'ช่วยอีกหลายชีวิต', coldTime: 'เก็บรักษาในธนาคารเนื้อเยื่อ', summary: 'ลิ้นหัวใจ กระดูก เส้นเอ็น และผิวหนัง สามารถนำไปใช้รักษาผู้ป่วยเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยไฟไหม้ และผู้บาดเจ็บรุนแรง' }
-      ];
-
-      const MYTH_ITEMS = [
-        {
-          myth: '“ผู้ป่วยสมองตายยังมีหัวใจเต้นอยู่ แสดงว่ายังไม่เสียชีวิตและอาจฟื้นได้?”',
-          fact: 'ภาวะสมองตาย (Brain Death) คือการที่ก้านสมองหยุดทำงานอย่างถาวร ถือเป็นการเสียชีวิตอย่างสมบูรณ์ทั้งทางการแพทย์และกฎหมายไทย โดยต้องผ่านการตรวจยืนยันจากคณะแพทย์ผู้เชี่ยวชาญอย่างน้อย 3 ท่าน ครบ 2 ครั้ง ห่างกันอย่างน้อย 6 ชั่วโมง เครื่องช่วยหายใจเพียงพยุงออกซิเจนให้แก่อวัยวะชั่วคราวเท่านั้นค่ะ'
-        },
-        {
-          myth: '“หากบริจาคอวัยวะแล้ว ร่างกายจะไม่สมบูรณ์จนจัดพิธีรดน้ำศพไม่ได้?”',
-          fact: 'ทีมศัลยแพทย์จะผ่าตัดจัดเก็บอวัยวะในห้องผ่าตัดปลอดเชื้อด้วยความเคารพสูงสุดเช่นเดียวกับการผ่าตัดรักษาผู้ป่วย เย็บปิดแผลและตกแต่งร่างอย่างประณีตสมเกียรติ ครอบครัวสามารถแต่งกาย รดน้ำศพ และประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ'
-        },
-        {
-          myth: '“ครอบครัวผู้บริจาคต้องเสียค่าผ่าตัดเพิ่ม หรือกลัวอวัยวะถูกนำไปซื้อขาย?”',
-          fact: 'ครอบครัวผู้บริจาคไม่มีค่าใช้จ่ายเพิ่มเติมใดๆ ในกระบวนการจัดเก็บอวัยวะ และการจัดสรรอวัยวะทุกชิ้นในประเทศไทยอยู่ภายใต้การกำกับของศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ตามระบบคิวและความเข้ากันได้ทางการแพทย์อย่างโปร่งใส ตรวจสอบได้ 100% ค่ะ'
-        },
-        {
-          myth: '“ความเชื่อทางศาสนาห้ามการบริจาคอวัยวะหรือไม่?”',
-          fact: 'ทุกศาสนาหลักในประเทศไทยต่างยกย่องการบริจาคอวัยวะว่าเป็นมหาทานบารมีและการแสดงความเมตตาอันสูงสุด เป็นกุศลครั้งสุดท้ายที่ยิ่งใหญ่ที่สุดที่มนุษย์คนหนึ่งจะมอบชีวิตใหม่ให้เพื่อนมนุษย์ได้ถึง 8 ชีวิตค่ะ'
-        }
-      ];
-
-      const MDT_ROLES = [
-        { icon: '🧠', title: 'แพทย์ผู้เชี่ยวชาญ ICU & ประสาทวิทยา', desc: 'ดูแลช่วยชีวิตอย่างเต็มความสามารถ วินิจฉัยยืนยันภาวะสมองตายตามเกณฑ์แพทยสภาอย่างเคร่งครัด และดูแล Donor Management' },
-        { icon: '🌸', title: 'พยาบาลผู้ประสานงาน (TC)', desc: 'ดูแลหัวใจครอบครัวด้วยหลัก SPIKES & Decoupling เคารพการตัดสินใจอย่างอิสระ และประสานทุกขั้นตอนกับสภากาชาดไทย' },
-        { icon: '🩺', title: 'ทีมศัลยแพทย์ปลูกถ่ายอวัยวะ', desc: 'ผ่าตัดจัดเก็บด้วยความประณีตสมเกียรติ ควบคุม Cold Chain 2–4°C และผ่าตัดปลูกถ่ายคืนชีวิตใหม่ให้ผู้รับอวัยวะ' },
-        { icon: '🏥', title: 'สภากาชาดไทย & ทีมสหวิชาชีพ', desc: 'ตรวจความเข้ากันได้ของเนื้อเยื่อ (HLA) จัดสรรอวัยวะอย่างเป็นธรรมโปร่งใส พร้อมทีมวิสัญญี เภสัชกร และสังคมสงเคราะห์' }
-      ];
-
-      const INFO_PORTAL_PAGES = [
-        { icon: '🎓', tag: 'E-LEARNING 2027', title: 'ระบบอบรม organ cloud 2.0', desc: 'หลักสูตรออนไลน์สำหรับบุคลากรทางการแพทย์ พร้อมใบประกาศนียบัตรดิจิทัล QR และหน่วยคะแนน CNEU (สงวนสิทธิ์เฉพาะพยาบาลวิชาชีพ)', href: 'https://learn.coerj.com/', cta: 'เข้าสู่ระบบอบรม ↗' },
-        { icon: '🌸', tag: 'AI SKILL LAB • 10 STEPS', title: 'ห้องฝึกสื่อสาร AI Skill Lab', desc: 'จำลองสถานการณ์เจรจาขอรับบริจาคอวัยวะ 10 สเต็ปด้วยหลัก SPIKES & Decoupling บนฉากต้นดอกท้ออรุณรุ่ง พร้อมประเมินผล 5 แกน', href: 'https://learn.coerj.com/aiskilllab.html', cta: 'เข้าสู่ห้องฝึก AI ↗' },
-        { icon: '💚', tag: 'THAI RED CROSS', title: 'แสดงความจำนงบริจาคอวัยวะ', desc: 'ลงทะเบียนออนไลน์ผ่านศูนย์รับบริจาคอวัยวะ สภากาชาดไทย เพื่อสร้างกุศลอันยิ่งใหญ่ในการให้ชีวิต (1 ผู้ให้ = 8 ชีวิตใหม่)', href: 'https://organdonate.redcross.or.th/', cta: 'ลงทะเบียนบริจาค ↗' },
-        { icon: '📋', tag: 'ONSITE WORKSHOP', title: 'ลงทะเบียนอบรมภาคปฏิบัติ (Onsite)', desc: 'ระบบลงทะเบียนกิจกรรมอบรมเชิงปฏิบัติการและเทียบโอนชั่วโมงเรียนอัตโนมัติของศูนย์ความเป็นเลิศฯ รพ.ราชวิถี', href: 'https://learn.coerj.com/onsite.html', cta: 'ลงทะเบียน Onsite ↗' },
-        { icon: '🧭', tag: 'GATEWAY PORTAL', title: 'กลับหน้าหลัก Gateway 3 การ์ด', desc: 'ย้อนกลับไปหน้าต้อนรับพร้อมเสียง AI แนะนำศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ', href: './index.html', cta: 'กลับหน้าพอร์ทัล ←' }
-      ];
-
-      // ======================================================================
-      // 2. THEME SYNC, TOAST & SAFE CLIPBOARD COPY (NO alert())
+      // 1. THEME SYNC, TOAST & SEAMLESS PORTAL RETURN
       // ======================================================================
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
       const themeLabel = document.getElementById('themeLabel');
       const webToast = document.getElementById('webToast');
       const webToastText = document.getElementById('webToastText');
+      const seamlessEntryVeil = document.getElementById('seamlessEntryVeil');
+      const seamlessSandboxCard = document.getElementById('seamlessSandboxCard');
+      const backToPortalBtn = document.getElementById('backToPortalBtn');
+      const stayInWebBtn = document.getElementById('stayInWebBtn');
       let toastTimer = null;
 
       function showToast(msg) {
@@ -756,10 +813,10 @@
         webToastText.textContent = String(msg || '');
         webToast.classList.add('is-show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { webToast.classList.remove('is-show'); }, 2800);
+        toastTimer = setTimeout(function () { webToast.classList.remove('is-show'); }, 3000);
       }
 
-      function applyTheme(mode, persist) {
+      function applyWebTheme(mode, persist) {
         const next = mode === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -774,14 +831,15 @@
           } catch (_) {}
         }
       }
-      applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
+      applyWebTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
       if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', function () {
           const cur = document.documentElement.getAttribute('data-theme') || 'light';
-          applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+          applyWebTheme(cur === 'dark' ? 'light' : 'dark', true);
         });
       }
 
+      // Copy buttons using execCommand('copy') for reliable iFrame / mobile support
       function copyTextSafe(text) {
         try {
           const ta = document.createElement('textarea');
@@ -789,7 +847,6 @@
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
           document.body.appendChild(ta);
-          ta.focus();
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
@@ -798,57 +855,433 @@
           showToast('ข้อมูล: ' + text);
         }
       }
-
       document.querySelectorAll('[data-copy]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          copyTextSafe(btn.getAttribute('data-copy') || '');
-        });
+        btn.addEventListener('click', function () { copyTextSafe(btn.getAttribute('data-copy')); });
       });
 
+      if (backToPortalBtn) {
+        backToPortalBtn.addEventListener('click', function () {
+          stopWebBilingualVoice();
+          const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          if (seamlessEntryVeil) seamlessEntryVeil.classList.add('is-active');
+          if (!window.__COERJ_WEB_REAL_HOST) {
+            setTimeout(function () {
+              if (seamlessSandboxCard) seamlessSandboxCard.classList.remove('hidden');
+            }, 340);
+            return;
+          }
+          setTimeout(function () {
+            try { window.location.href = './index.html?theme=' + encodeURIComponent(curTheme); } catch (_) {}
+          }, 360);
+        });
+      }
+      if (stayInWebBtn) {
+        stayInWebBtn.addEventListener('click', function () {
+          if (seamlessSandboxCard) seamlessSandboxCard.classList.add('hidden');
+          if (seamlessEntryVeil) seamlessEntryVeil.classList.remove('is-active');
+        });
+      }
+
       // ======================================================================
-      // 3. GRAND CINEMATIC DAWN SYMPHONY ENGINE (5-LAYER WEBAUDIO + HALL REVERB)
+      // 2. DATA & INTERACTIVE MODULES (LIVE 24H STATS, 1=8 ORGANS, MYTH VS FACT)
       // ======================================================================
+      const STATS_BY_YEAR = {
+        '2569': {
+          goalPct: 86,
+          goalLabel: 'ความก้าวหน้าเป้าหมาย Service Plan ปี 2569 — ยกระดับผู้บริจาคสมองตายคุณภาพทั่วประเทศ',
+          items: [
+            { label: 'ผู้บริจาคอวัยวะสมองตาย', value: '442', unit: 'ราย / ปี', accent: 'var(--neu-teal)', sub: 'ขยายเครือข่าย รพ.ศูนย์ และ รพ.ทั่วไป' },
+            { label: 'อวัยวะที่ปลูกถ่ายสำเร็จ', value: '1,186', unit: 'อวัยวะ', accent: 'var(--neu-rose)', sub: 'ไต ตับ หัวใจ ปอด และตับอ่อน' },
+            { label: 'ผู้ป่วยรอรับอวัยวะในระบบ', value: '7,420+', unit: 'ราย', accent: 'var(--neu-amber)', sub: 'กว่า 92% รอรับการปลูกถ่ายไต' },
+            { label: 'ผู้แสดงความจำนงสะสม', value: '1.82M+', unit: 'ท่าน', accent: 'var(--neu-sky)', sub: 'ผ่านศูนย์รับบริจาคอวัยวะสภากาชาดไทย' }
+          ]
+        },
+        '2568': {
+          goalPct: 78,
+          goalLabel: 'สรุปผลการดำเนินงาน Service Plan ปี 2568 — เชื่อมโยงระบบบริจาคอวัยวะระดับเขตสุขภาพ',
+          items: [
+            { label: 'ผู้บริจาคอวัยวะสมองตาย', value: '398', unit: 'ราย / ปี', accent: 'var(--neu-teal)', sub: 'เพิ่มขึ้นต่อเนื่องจากมาตรฐาน ICU' },
+            { label: 'อวัยวะที่ปลูกถ่ายสำเร็จ', value: '1,045', unit: 'อวัยวะ', accent: 'var(--neu-rose)', sub: 'ช่วยผู้ป่วยอวัยวะวายระยะสุดท้าย' },
+            { label: 'ผู้ป่วยรอรับอวัยวะในระบบ', value: '7,150+', unit: 'ราย', accent: 'var(--neu-amber)', sub: 'ความต้องการอวัยวะยังคงสูงต่อเนื่อง' },
+            { label: 'ผู้แสดงความจำนงสะสม', value: '1.68M+', unit: 'ท่าน', accent: 'var(--neu-sky)', sub: 'รณรงค์ผ่านแอปและ รพ.เครือข่าย' }
+          ]
+        },
+        '2027': {
+          goalPct: 100,
+          goalLabel: 'เป้าหมายยุทธศาสตร์ organ cloud 2.0 (มาตรฐานปี 2027) — ฝึกอบรมบุคลากรดิจิทัลครบ 13 เขตสุขภาพ',
+          items: [
+            { label: 'เป้าหมายผู้บริจาคสมองตาย', value: '500+', unit: 'ราย / ปี', accent: 'var(--neu-teal)', sub: 'Donor Management มาตรฐานสากล' },
+            { label: 'เป้าหมายการปลูกถ่ายต่อปี', value: '1,400+', unit: 'อวัยวะ', accent: 'var(--neu-rose)', sub: 'ลดระยะเวลารอคอยและเพิ่มอัตรารอดชีพ' },
+            { label: 'บุคลากรผ่าน AI Skill Lab', value: '100%', unit: '13 เขตฯ', accent: 'var(--neu-sky)', sub: 'สื่อสารด้วยหลัก SPIKES & Decoupling' },
+            { label: 'การประสานงาน Real-Time', value: '24/7', unit: 'Cloud Hub', accent: 'var(--neu-amber)', sub: 'เชื่อมโยง รพ.ราชวิถี & สภากาชาดไทย' }
+          ]
+        }
+      };
+
+      const ORGAN_MAP_ITEMS = [
+        { id: 'heart', icon: '❤️', nameTH: 'หัวใจ', nameEN: 'Heart', lives: '1 ชีวิต', coldTime: '4–6 ชั่วโมง', summary: 'ช่วยผู้ป่วยภาวะหัวใจวายระยะสุดท้ายที่การรักษาด้วยยาไม่ตอบสนอง ให้กลับมาใช้ชีวิตกับครอบครัวได้อีกครั้ง (รพ.ราชวิถีบุกเบิกผ่าตัดหัวใจ–ปอดสำเร็จแห่งแรกในไทย พ.ศ. 2532)', summaryEN: 'A donated heart saves a patient with end-stage heart failure, offering a second chance at life with their loved ones. Rajavithi Hospital pioneered Thailand\'s first combined heart-lung transplant in 1989. Cold ischemia preservation time is 4 to 6 hours. Thank you.' },
+        { id: 'lungs', icon: '🫁', nameTH: 'ปอด (2 ข้าง)', nameEN: 'Both Lungs', lives: 'สูงสุด 2 ชีวิต', coldTime: '4–6 ชั่วโมง', summary: 'สามารถปลูกถ่ายแยกข้างซ้าย–ขวาให้ผู้ป่วยโรคปอดระยะสุดท้ายได้ถึง 2 ท่าน หรือปลูกถ่ายพร้อมกันทั้ง 2 ข้างเพื่อคืนลมหายใจใหม่', summaryEN: 'Both lungs can be transplanted separately to restore the breath of life to up to two patients with end-stage lung disease, or together as a double-lung transplant. Preservation time is 4 to 6 hours. Thank you.' },
+        { id: 'liver', icon: '🧡', nameTH: 'ตับ', nameEN: 'Liver', lives: '1–2 ชีวิต', coldTime: '8–12 ชั่วโมง', summary: 'ช่วยผู้ป่วยตับวายเฉียบพลันหรือตับแข็งระยะสุดท้าย และในบางกรณีสามารถแบ่งตับ (Split Liver) ช่วยทั้งผู้ใหญ่และเด็กได้พร้อมกัน', summaryEN: 'A donated liver saves patients with acute liver failure or end-stage cirrhosis, and through split-liver transplantation can even save both an adult and a child at the same time. Preservation time is 8 to 12 hours. Thank you.' },
+        { id: 'kidneys', icon: '🫘', nameTH: 'ไต (2 ข้าง)', nameEN: 'Two Kidneys', lives: '2 ชีวิต', coldTime: '24–36 ชั่วโมง (2–4°C)', summary: 'ช่วยผู้ป่วยไตวายเรื้อรังระยะสุดท้ายให้หลุดพ้นจากการฟอกเลือด มีคุณภาพชีวิตที่ดีขึ้นและอายุยืนยาวกว่าเดิมอย่างชัดเจน', summaryEN: 'Two donated kidneys can liberate two end-stage renal disease patients from dialysis, restoring long-term health and quality of life. Under cold chain standards at 2 to 4 degrees Celsius, preservation time is 24 to 36 hours. Thank you.' },
+        { id: 'pancreas', icon: '🧬', nameTH: 'ตับอ่อน', nameEN: 'Pancreas', lives: '1 ชีวิต', coldTime: '12–18 ชั่วโมง', summary: 'ฟื้นฟูการสร้างอินซูลินตามธรรมชาติสำหรับผู้ป่วยเบาหวานชนิดที่ 1 ที่มีภาวะแทรกซ้อนรุนแรงหรือทำร่วมกับการปลูกถ่ายไต', summaryEN: 'Pancreas transplantation restores natural insulin production for patients with severe type 1 diabetes complications, often performed alongside kidney transplantation. Preservation time is 12 to 18 hours. Thank you.' },
+        { id: 'intestine', icon: '🌿', nameTH: 'ลำไส้เล็ก', nameEN: 'Small Intestine', lives: '1 ชีวิต', coldTime: '6–10 ชั่วโมง', summary: 'ช่วยเหลือผู้ป่วยภาวะลำไส้สั้นหรือลำไส้ล้มเหลวที่ไม่สามารถดูดซึมสารอาหารทางปากได้ ให้กลับมารับประทานอาหารได้ตามปกติ', summaryEN: 'Small intestine transplantation helps patients with intestinal failure or short bowel syndrome absorb nutrition naturally again. Preservation time is 6 to 10 hours. Thank you.' },
+        { id: 'cornea', icon: '👁️', nameTH: 'กระจกตา (เนื้อเยื่อ)', nameEN: 'Corneas', lives: 'คืนแสงสว่าง 2 ท่าน', coldTime: '7–14 วัน (น้ำยาเฉพาะ)', summary: 'ช่วยผู้พิการทางสายตาจากกระจกตาขุ่นมัวหรือเป็นแผล ให้กลับมามองเห็นโลกและคนที่รักได้อย่างสดใสอีกครั้ง', summaryEN: 'Donated corneas restore the precious gift of sight to up to two individuals suffering from corneal blindness, allowing them to see their loved ones clearly again. Preservation time is 7 to 14 days in specialized media. Thank you.' },
+        { id: 'tissue', icon: '🦴', nameTH: 'ลิ้นหัวใจและเนื้อเยื่อ', nameEN: 'Valves & Tissues', lives: 'ช่วยอีกหลายชีวิต', coldTime: 'เก็บรักษาในธนาคารเนื้อเยื่อ', summary: 'ลิ้นหัวใจ กระดูก เส้นเอ็น และผิวหนัง สามารถนำไปใช้รักษาผู้ป่วยเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยไฟไหม้ และผู้บาดเจ็บรุนแรง', summaryEN: 'Heart valves, bone, tendons, and skin preserved in certified tissue banks help children with congenital heart disease, burn survivors, and patients requiring reconstructive surgery. Thank you.' }
+      ];
+
+      const MYTH_FACT_ITEMS = [
+        {
+          myth: '1. หากบริจาคอวัยวะ ร่างกายจะไม่สมบูรณ์และไม่สามารถรดน้ำศพได้จริงหรือ?',
+          fact: 'ไม่จริงค่ะ ทีมศัลยแพทย์จะผ่าตัดจัดเก็บอวัยวะตามมาตรฐานห้องผ่าตัดด้วยความเคารพสูงสุด เย็บปิดแผลและตกแต่งร่างอย่างประณีตเรียบร้อย ครอบครัวสามารถแต่งกาย รดน้ำศพ และประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ'
+        },
+        {
+          myth: '2. ความเชื่อที่ว่าบริจาคอวัยวะแล้วชาติหน้าจะเกิดมามีอวัยวะไม่ครบ 32 ประการ?',
+          fact: 'ในหลักคำสอนของทุกศาสนา การสละอวัยวะเมื่อสิ้นอายุขัยเพื่อต่อชีวิตให้เพื่อนมนุษย์ถือเป็น “มหาทานบารมีอันยิ่งใหญ่” เป็นบุญกุศลครั้งสุดท้ายที่งดงามและประเสริฐอย่างยิ่งค่ะ'
+        },
+        {
+          myth: '3. กังวลว่าอวัยวะที่บริจาคจะถูกนำไปซื้อขายหรือจัดสรรให้คนมีเงินก่อนหรือไม่?',
+          fact: 'ในประเทศไทย การซื้อขายอวัยวะผิดกฎหมายอย่างร้ายแรง อวัยวะทุกชิ้นอยู่ภายใต้การจัดสรรของศูนย์รับบริจาคอวัยวะสภากาชาดไทย (ODC) ตามระบบคิว ความเร่งด่วน และความเข้ากันได้ของเนื้อเยื่ออย่างโปร่งใส ตรวจสอบได้ 100% ค่ะ'
+        },
+        {
+          myth: '4. ครอบครัวผู้บริจาคอวัยวะต้องเสียค่าใช้จ่ายในการผ่าตัดจัดเก็บอวัยวะเพิ่มหรือไม่?',
+          fact: 'ครอบครัวไม่ต้องเสียค่าใช้จ่ายเพิ่มเติมใดๆ ในกระบวนการตรวจประเมินและผ่าตัดจัดเก็บอวัยวะเลยค่ะ และจะได้รับเกียรติบัตรเชิดชูเกียรติจากสภากาชาดไทยและโรงพยาบาลราชวิถีอย่างสมเกียรติค่ะ'
+        }
+      ];
+
+      function renderStats(yearKey) {
+        const cfg = STATS_BY_YEAR[yearKey] || STATS_BY_YEAR['2569'];
+        const grid = document.getElementById('statsGrid');
+        const cap = document.getElementById('statGoalCaption');
+        const pct = document.getElementById('statGoalPct');
+        const bar = document.getElementById('statGoalBar');
+        if (cap) cap.textContent = cfg.goalLabel;
+        if (pct) pct.textContent = cfg.goalPct + '%';
+        if (bar) bar.style.width = cfg.goalPct + '%';
+
+        if (grid) {
+          grid.innerHTML = cfg.items.map(function (it) {
+            return (
+              '<div class="neu-inset p-4 sm:p-5 space-y-1.5">' +
+                '<span class="text-xs font-display font-bold block" style="color: var(--neu-text-sub);">' + it.label + '</span>' +
+                '<div class="flex items-baseline gap-1.5">' +
+                  '<span class="font-mono font-extrabold text-2xl sm:text-3xl" style="color:' + it.accent + ';">' + it.value + '</span>' +
+                  '<span class="text-xs font-display font-semibold" style="color: var(--neu-text-muted);">' + it.unit + '</span>' +
+                '</div>' +
+                '<span class="text-[11px] block leading-snug" style="color: var(--neu-text-muted);">' + it.sub + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        document.querySelectorAll('[data-stat-year]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-stat-year') === yearKey);
+        });
+      }
+
+      document.querySelectorAll('[data-stat-year]').forEach(function (btn) {
+        btn.addEventListener('click', function () { renderStats(btn.getAttribute('data-stat-year')); });
+      });
+
+      let activeOrganId = 'heart';
+      function renderOrganMap() {
+        const grid = document.getElementById('organButtonsGrid');
+        const box = document.getElementById('organDetailBox');
+        if (!grid || !box) return;
+
+        grid.innerHTML = ORGAN_MAP_ITEMS.map(function (o) {
+          const act = o.id === activeOrganId ? ' is-active' : '';
+          return (
+            '<button type="button" data-organ-id="' + o.id + '" class="organ-pill' + act + '">' +
+              '<span class="text-xl shrink-0">' + o.icon + '</span>' +
+              '<span class="min-w-0 leading-tight">' +
+                '<b class="font-display text-xs sm:text-sm block truncate">' + o.nameTH + '</b>' +
+                '<span class="font-mono text-[10px] block" style="color: var(--neu-teal);">' + o.lives + '</span>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('[data-organ-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeOrganId = btn.getAttribute('data-organ-id');
+            renderOrganMap();
+          });
+        });
+
+        const cur = ORGAN_MAP_ITEMS.find(function (x) { return x.id === activeOrganId; }) || ORGAN_MAP_ITEMS[0];
+        box.innerHTML =
+          '<div class="space-y-3">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<span class="text-3xl">' + cur.icon + '</span>' +
+                '<div class="leading-tight">' +
+                  '<h3 class="font-display font-extrabold text-lg m-0">' + cur.nameTH + '</h3>' +
+                  '<span class="font-mono text-[10.5px] uppercase" style="color: var(--neu-text-muted);">' + cur.nameEN + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="px-3 py-1 rounded-full font-display font-bold text-xs" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-rose);">' + cur.lives + '</span>' +
+            '</div>' +
+            '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' + cur.summary + '</p>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--neu-border-soft);">' +
+            '<span class="font-mono text-[11px] font-bold" style="color: var(--neu-teal);">⏱️ ระยะเวลาเก็บรักษา: ' + cur.coldTime + '</span>' +
+            '<button id="btnSpeakOrganBilingual" type="button" class="neu-btn px-3.5 py-1.5 text-[11px] font-display font-bold" style="color: var(--neu-rose);">🔊 ฟังข้อมูลอวัยวะ (ไทย / EN)</button>' +
+          '</div>';
+
+        const organSpeakBtn = document.getElementById('btnSpeakOrganBilingual');
+        if (organSpeakBtn) {
+          organSpeakBtn.addEventListener('click', function () {
+            const organSegs = [
+              {
+                key: 'org_' + cur.id + '_th',
+                voiceName: 'Sulafat',
+                lang: 'th',
+                style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น น่าเชื่อถือ และชัดเจนระดับสตูดิโอ',
+                text: 'อวัยวะ ' + cur.nameTH + ' สามารถช่วยต่อชีวิตได้ ' + cur.lives + ' ' + cur.summary + ' โดยมีระยะเวลาเก็บรักษา ' + cur.coldTime + ' ขอบคุณค่ะ',
+                gapAfterMs: 140
+              },
+              {
+                key: 'org_' + cur.id + '_en',
+                voiceName: 'Sulafat',
+                lang: 'en',
+                style: 'Speak in warm, clear, studio-quality international English.',
+                text: cur.summaryEN || (cur.nameEN + ' donation gives the precious gift of new life. Thank you.'),
+                gapAfterMs: 0
+              }
+            ];
+            if (!webMusicOn) startWebSymphony();
+            playWebBilingualSequence(organSegs, 'coerj_web_org_v1', cur.nameTH + ' / ' + cur.nameEN);
+          });
+        }
+      }
+
+      function renderMythAccordion() {
+        const list = document.getElementById('mythAccordionList');
+        if (!list) return;
+        list.innerHTML = MYTH_FACT_ITEMS.map(function (it, idx) {
+          return (
+            '<div class="myth-item neu-inset rounded-2xl' + (idx === 0 ? ' is-open' : '') + '">' +
+              '<button type="button" class="myth-toggle touch-target w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left bg-transparent border-0 cursor-pointer" style="color: var(--neu-text);">' +
+                '<span class="font-display font-bold text-xs sm:text-sm">' + it.myth + '</span>' +
+                '<span class="myth-chevron text-sm shrink-0" style="color: var(--neu-teal);">▼</span>' +
+              '</button>' +
+              '<div class="myth-body px-4 sm:px-5">' +
+                '<p class="text-xs sm:text-sm leading-relaxed m-0 pb-4 pt-1 border-t" style="color: var(--neu-text-sub); border-color: var(--neu-border-soft);">' +
+                  '<b style="color: var(--neu-teal);">ข้อเท็จจริง: </b>' + it.fact +
+                '</p>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        list.querySelectorAll('.myth-toggle').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const item = btn.closest('.myth-item');
+            if (item) item.classList.toggle('is-open');
+          });
+        });
+      }
+
+      // ======================================================================
+      // 3. GRAND CINEMATIC DAWN SYMPHONY + HYBRID BILINGUAL STUDIO 24kHz VOICE
+      //    - Rule: Thai ending with "ขอบคุณค่ะ" -> Seamless English immediately!
+      //    - Priority 1: ./audio/*.wav (0.05s) -> IndexedDB -> Live 24kHz TTS
+      //    - Studio Vocal EQ + Sidechain Music Ducking (-7dB @ 2.4kHz)
+      // ======================================================================
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
+      const EDGE_AUDIO_BASE = './audio/';
+      const MIN_VALID_AUDIO_BYTES = 4800;
+
+      const WEBSITE_MAIN_BILINGUAL_SEGMENTS = [
+        {
+          key: 'main_th1',
+          edgeFile: 'web-main-th1',
+          voiceName: 'Sulafat',
+          lang: 'th',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม ชัดถ้อยชัดคำระดับสตูดิโอ',
+          text: 'ยินดีต้อนรับสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ ดอกท้อในยามอรุณรุ่ง คือสัญลักษณ์แห่งการเริ่มต้นใหม่และความหวัง โรงพยาบาลราชวิถีคือผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันแห่งแรกของประเทศไทยตั้งแต่ปีพุทธศักราช 2532',
+          gapAfterMs: 60
+        },
+        {
+          key: 'main_th2',
+          edgeFile: 'web-main-th2',
+          voiceName: 'Sulafat',
+          lang: 'th',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ซาบซึ้ง เปี่ยมด้วยเมตตาแห่งการให้ชีวิต ระดับสตูดิโอ',
+          text: 'บนเว็บไซต์นี้ท่านสามารถติดตามภาพรวมสถิติการรับบริจาคอวัยวะของสภากาชาดไทย สำรวจแผนที่หนึ่งผู้บริจาคต่อชีวิตได้ถึงแปดชีวิต ไขข้อข้องใจทางการแพทย์ และเชื่อมต่อไปยังระบบอีเลิร์นนิงมาตรฐานปี 2027 เพราะการให้ที่ยิ่งใหญ่ที่สุดคือการให้ชีวิต ขอบคุณค่ะ',
+          gapAfterMs: 140
+        },
+        {
+          key: 'main_en1',
+          edgeFile: 'web-main-en1',
+          voiceName: 'Sulafat',
+          lang: 'en',
+          style: 'Speak in warm, graceful, studio-clear international English like a prestigious medical center host.',
+          text: 'Welcome to the Organ Cloud 2.0 website of the Center of Excellence in Organ Transplantation, Rajavithi Hospital. The blooming peach blossom at dawn symbolizes hope and a new beginning. Since 1989, Rajavithi Hospital has pioneered combined heart-lung and single-lung transplantation in Thailand.',
+          gapAfterMs: 45
+        },
+        {
+          key: 'main_en2',
+          edgeFile: 'web-main-en2',
+          voiceName: 'Sulafat',
+          lang: 'en',
+          style: 'Speak in warm, heartfelt, compassionate, studio-clear international English.',
+          text: "Here, international and local healthcare professionals can explore Thailand's organ donation dashboard, discover how one organ donor can save up to eight lives, review evidence-based facts, and access our 2027 e-Learning ecosystem. The greatest gift of all is the gift of life. Thank you.",
+          gapAfterMs: 0
+        }
+      ];
+
+      const HERITAGE_BILINGUAL_SEGMENTS = [
+        {
+          key: 'her_th',
+          voiceName: 'Sulafat',
+          lang: 'th',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่ภาคภูมิใจ อบอุ่น และสง่างามระดับสตูดิโอ',
+          text: 'โรงพยาบาลราชวิถี กรมการแพทย์ เป็นโรงพยาบาลแห่งแรกของประเทศไทย ที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียวในปีพุทธศักราช 2532 และยังคงสานต่อพันธกิจร่วมกับสภากาชาดไทยสู่มาตรฐานปี 2027 ขอบคุณค่ะ',
+          gapAfterMs: 140
+        },
+        {
+          key: 'her_en',
+          voiceName: 'Sulafat',
+          lang: 'en',
+          style: 'Speak in warm, proud, studio-clear international English.',
+          text: 'Rajavithi Hospital, Department of Medical Services, made Thai medical history in 1989 as the first hospital in Thailand to successfully perform combined heart-lung transplantation and single-lung transplantation. Today, our multidisciplinary team continues advancing organ transplantation toward the 2027 standard with the Thai Red Cross. Thank you.',
+          gapAfterMs: 0
+        }
+      ];
+
+      const STATS_BILINGUAL_SEGMENTS = [
+        {
+          key: 'stat_th',
+          voiceName: 'Sulafat',
+          lang: 'th',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ชัดถ้อยชัดคำ น่าเชื่อถือระดับสตูดิโอ',
+          text: 'ภาพรวมการบริจาคอวัยวะของประเทศไทยภายใต้ Service Plan และสภากาชาดไทย มีผู้บริจาคอวัยวะสมองตายเพิ่มขึ้นอย่างต่อเนื่องกว่า 440 รายต่อปี ช่วยปลูกถ่ายอวัยวะได้กว่า 1,180 ชิ้น ขณะที่ยังมีผู้ป่วยรอรับอวัยวะอีกกว่า 7,400 ราย การร่วมแสดงความจำนงและพัฒนาทักษะบุคลากรสู่มาตรฐานปี 2027 จึงมีความสำคัญอย่างยิ่ง ขอบคุณค่ะ',
+          gapAfterMs: 140
+        },
+        {
+          key: 'stat_en',
+          voiceName: 'Sulafat',
+          lang: 'en',
+          style: 'Speak in warm, clear, informative international English.',
+          text: "Under Thailand's Service Plan and the Thai Red Cross Organ Donation Center, brain-dead organ donation continues to grow past 440 donors per year, enabling over 1,180 life-saving transplants. With more than 7,400 patients still waiting, advancing clinical excellence toward our 2027 standard saves lives every day. Thank you.",
+          gapAfterMs: 0
+        }
+      ];
+
+      const MYTH_BILINGUAL_SEGMENTS = [
+        {
+          key: 'myth_th',
+          voiceName: 'Sulafat',
+          lang: 'th',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น จริงใจ ชัดเจนระดับสตูดิโอ',
+          text: 'ข้อเท็จจริงสำคัญของการบริจาคอวัยวะคือ ทีมศัลยแพทย์จะดูแลและเย็บตกแต่งร่างอย่างประณีตสมเกียรติ สามารถรดน้ำศพและประกอบพิธีทางศาสนาได้ตามปกติ ไม่มีค่าใช้จ่ายเพิ่มเติมสำหรับครอบครัว และการจัดสรรอวัยวะทุกชิ้นโปร่งใสภายใต้ศูนย์รับบริจาคอวัยวะสภากาชาดไทย ขอบคุณค่ะ',
+          gapAfterMs: 140
+        },
+        {
+          key: 'myth_en',
+          voiceName: 'Sulafat',
+          lang: 'en',
+          style: 'Speak in warm, reassuring, studio-clear international English.',
+          text: 'Evidence-based facts confirm that surgical teams treat every donor with the highest respect, restoring the body carefully for all traditional and religious ceremonies. There is zero extra cost to donor families, and every organ is allocated transparently and ethically by the Thai Red Cross Organ Donation Center. Thank you.',
+          gapAfterMs: 0
+        }
+      ];
+
+      const MDT_BILINGUAL_SEGMENTS = [
+        {
+          key: 'mdt_th',
+          voiceName: 'Sulafat',
+          lang: 'th',
+          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ภาคภูมิใจ และชัดเจนระดับสตูดิโอ',
+          text: 'ความสำเร็จของการปลูกถ่ายอวัยวะเกิดจากพลังความร่วมมือของทีมสหวิชาชีพ ทั้งศัลยแพทย์ปลูกถ่าย อายุรแพทย์และทีมวิกฤต พยาบาลประสานงานที่ดูแลครอบครัวด้วยหลัก Decoupling ตลอด 24 ชั่วโมง รวมถึงทีมห้องปฏิบัติการและระบบขนส่งอุณหภูมิควบคุม 2 ถึง 4 องศาเซลเซียส ขอบคุณค่ะ',
+          gapAfterMs: 140
+        },
+        {
+          key: 'mdt_en',
+          voiceName: 'Sulafat',
+          lang: 'en',
+          style: 'Speak in warm, confident, studio-clear international English.',
+          text: 'Every successful transplant relies on a dedicated multidisciplinary team, uniting transplant surgeons, critical care specialists, 24-hour transplant coordinator nurses practicing compassionate decoupling, and HLA immunology and 2 to 4 degrees Celsius cold-chain laboratory specialists. Thank you.',
+          gapAfterMs: 0
+        }
+      ];
+
       const navMusicBtn = document.getElementById('navMusicBtn');
       const navMusicLabel = document.getElementById('navMusicLabel');
       const heroMusicBtn = document.getElementById('heroMusicBtn');
       const heroMusicLabel = document.getElementById('heroMusicLabel');
+      const navVoiceBtn = document.getElementById('navVoiceBtn');
+      const navVoiceLabel = document.getElementById('navVoiceLabel');
+      const heroVoiceBtn = document.getElementById('heroVoiceBtn');
+      const heroVoiceLabel = document.getElementById('heroVoiceLabel');
+      const heroVoiceStatusPill = document.getElementById('heroVoiceStatusPill');
+      const heroVoiceStatusText = document.getElementById('heroVoiceStatusText');
 
-      let webAudioCtx = null, webMasterGain = null, webFilter = null, webReverb = null;
-      let webMusicTimer = null, webMusicOn = false, webBarIdx = 0;
+      let webAudioCtx = null, webMasterComp = null, webMasterGain = null, webFilter = null, webMusicVocalCarve = null, webReverb = null;
+      let webVoiceIn = null, webVoiceGain = null;
+      let webMusicTimer = null, webMusicOn = false, webMusicDucked = false, webBarIdx = 0;
+
+      let webVoiceSessionId = 0, webVoicePlaying = false, webVoiceLoading = false;
+      let webActiveVoiceSrc = null, webEdgeMissCount = 0;
+      const webMemAudioCache = new Map();
+      const webDecodedBufCache = new Map();
+      const webInflightCache = new Map();
 
       function ensureWebSymphonyGraph() {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!webAudioCtx) {
           webAudioCtx = new AC();
-          const comp = webAudioCtx.createDynamicsCompressor();
-          comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3.2; comp.attack.value = 0.015; comp.release.value = 0.25;
+          webMasterComp = webAudioCtx.createDynamicsCompressor();
+          webMasterComp.threshold.value = -14; webMasterComp.knee.value = 16; webMasterComp.ratio.value = 3.5; webMasterComp.attack.value = 0.008; webMasterComp.release.value = 0.22;
+          webMasterComp.connect(webAudioCtx.destination);
+
           webFilter = webAudioCtx.createBiquadFilter();
           webFilter.type = 'lowpass';
           webFilter.frequency.value = 3800;
+
+          webMusicVocalCarve = webAudioCtx.createBiquadFilter();
+          webMusicVocalCarve.type = 'peaking';
+          webMusicVocalCarve.frequency.value = 2400;
+          webMusicVocalCarve.Q.value = 1.1;
+          webMusicVocalCarve.gain.value = 0;
+
           webMasterGain = webAudioCtx.createGain();
           webMasterGain.gain.value = 0.0001;
 
           const sr = webAudioCtx.sampleRate;
-          const len = Math.floor(sr * 1.6);
+          const len = Math.floor(sr * 1.55);
           const ir = webAudioCtx.createBuffer(2, len, sr);
           for (let ch = 0; ch < 2; ch++) {
             const d = ir.getChannelData(ch);
             for (let i = 0; i < len; i++) {
-              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.42;
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.40;
             }
           }
           webReverb = webAudioCtx.createConvolver();
           webReverb.buffer = ir;
           const wet = webAudioCtx.createGain();
-          wet.gain.value = 0.36;
+          wet.gain.value = 0.34;
 
-          webFilter.connect(webMasterGain);
-          webFilter.connect(webReverb);
+          webFilter.connect(webMusicVocalCarve);
+          webMusicVocalCarve.connect(webMasterGain);
+          webMusicVocalCarve.connect(webReverb);
           webReverb.connect(wet);
           wet.connect(webMasterGain);
-          webMasterGain.connect(comp);
-          comp.connect(webAudioCtx.destination);
+          webMasterGain.connect(webMasterComp);
+
+          // Studio Vocal Mastering Chain
+          const hp = webAudioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
+          const warm = webAudioCtx.createBiquadFilter(); warm.type = 'lowshelf'; warm.frequency.value = 220; warm.gain.value = 1.8;
+          const pres = webAudioCtx.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 3200; pres.Q.value = 1.0; pres.gain.value = 2.6;
+          const vComp = webAudioCtx.createDynamicsCompressor();
+          vComp.threshold.value = -18; vComp.knee.value = 14; vComp.ratio.value = 2.8; vComp.attack.value = 0.006; vComp.release.value = 0.16;
+          webVoiceGain = webAudioCtx.createGain();
+          webVoiceGain.gain.value = 1.12;
+
+          hp.connect(warm); warm.connect(pres); pres.connect(vComp); vComp.connect(webVoiceGain); webVoiceGain.connect(webMasterComp);
+          webVoiceIn = hp;
         }
         if (webAudioCtx.state === 'suspended') {
           try { webAudioCtx.resume(); } catch (_) {}
@@ -864,7 +1297,7 @@
         osc.frequency.setValueAtTime(freq, startT);
         if (detuneCents) osc.detune.setValueAtTime(detuneCents, startT);
         g.gain.setValueAtTime(0.0001, startT);
-        g.gain.linearRampToValueAtTime(vol, startT + Math.min(0.32, dur * 0.25));
+        g.gain.linearRampToValueAtTime(vol, startT + Math.min(0.30, dur * 0.25));
         g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
         osc.connect(g);
         g.connect(webFilter);
@@ -903,22 +1336,41 @@
         if (navMusicBtn) navMusicBtn.classList.toggle('is-playing', webMusicOn);
         if (navMusicLabel) navMusicLabel.textContent = webMusicOn ? 'เพลง: เปิด' : 'เพลง: ปิด';
         if (heroMusicBtn) heroMusicBtn.classList.toggle('is-playing', webMusicOn);
-        if (heroMusicLabel) heroMusicLabel.textContent = webMusicOn ? '❚❚ ปิดเพลงบรรเลงอรุณรุ่ง' : '♪ เปิดเพลงบรรเลงอรุณรุ่ง';
+        if (heroMusicLabel) heroMusicLabel.textContent = webMusicOn ? '❚❚ หยุดเพลงบรรเลงอรุณรุ่ง' : '♪ เปิดเพลงบรรเลงอรุณรุ่ง';
+      }
+
+      function duckWebSymphony(isSpeaking) {
+        webMusicDucked = Boolean(isSpeaking);
+        if (!webAudioCtx || !webMasterGain || !webMusicOn) return;
+        const now = webAudioCtx.currentTime;
+        webMasterGain.gain.cancelScheduledValues(now);
+        webMasterGain.gain.setTargetAtTime(webMusicDucked ? 0.165 : 0.42, now, 0.28);
+        if (webFilter) {
+          webFilter.frequency.cancelScheduledValues(now);
+          webFilter.frequency.setTargetAtTime(webMusicDucked ? 1450 : 3800, now, 0.28);
+        }
+        if (webMusicVocalCarve) {
+          webMusicVocalCarve.gain.cancelScheduledValues(now);
+          webMusicVocalCarve.gain.setTargetAtTime(webMusicDucked ? -7.0 : 0.0, now, 0.24);
+        }
       }
 
       function startWebSymphony() {
         const ctx = ensureWebSymphonyGraph();
-        if (!ctx || webMusicOn) return;
+        if (!ctx) return;
+        if (webMusicOn) {
+          duckWebSymphony(webVoicePlaying && !webVoiceLoading);
+          return;
+        }
         webMusicOn = true;
         try { sessionStorage.setItem('coerj_music_pref', 'on'); } catch (_) {}
         updateWebMusicUi();
         const now = ctx.currentTime;
-        // Crystal Opening Bloom Chime
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
-          playWebTone(f, now + 0.02 + i * 0.085, 2.2, 'triangle', 0.085 - i * 0.01, (i - 2) * 3);
+          playWebTone(f, now + 0.02 + i * 0.085, 2.2, 'triangle', 0.080 - i * 0.01, (i - 2) * 3);
         });
         webMasterGain.gain.cancelScheduledValues(now);
-        webMasterGain.gain.setTargetAtTime(0.42, now, 0.35);
+        webMasterGain.gain.setTargetAtTime(webMusicDucked ? 0.165 : 0.42, now, 0.35);
         scheduleWebBar();
         clearInterval(webMusicTimer);
         webMusicTimer = setInterval(scheduleWebBar, 3780);
@@ -944,165 +1396,378 @@
       if (navMusicBtn) navMusicBtn.addEventListener('click', toggleWebSymphony);
       if (heroMusicBtn) heroMusicBtn.addEventListener('click', toggleWebSymphony);
 
-      // ======================================================================
-      // 4. INTERACTIVE RENDERERS (DASHBOARD, 8 LIVES MAP, MYTHS, MDT, PORTAL)
-      // ======================================================================
-      let activePeriod = '2569';
-      function renderDashboard() {
-        const grid = document.getElementById('dashboardGrid');
-        const note = document.getElementById('dashFootnote');
-        const data = DASHBOARD_SETS[activePeriod] || DASHBOARD_SETS['2569'];
-        if (!grid) return;
-        if (note) note.textContent = data.note;
-        grid.innerHTML = data.cards.map(function (c) {
-          return (
-            '<div class="neu-inset p-5 space-y-2">' +
-              '<div class="flex items-center justify-between">' +
-                '<span class="text-2xl">' + c.icon + '</span>' +
-                '<span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: ' + c.accent + ';">' + activePeriod + '</span>' +
-              '</div>' +
-              '<div class="font-mono font-extrabold text-2xl sm:text-3xl" style="color: ' + c.accent + ';">' + c.value + '</div>' +
-              '<div class="font-display font-bold text-xs sm:text-sm">' + c.label + '</div>' +
-              '<div class="text-[11px]" style="color: var(--neu-text-muted);">' + c.unit + '</div>' +
-            '</div>'
-          );
-        }).join('');
-
-        document.querySelectorAll('#dashPeriodTabs [data-period]').forEach(function (btn) {
-          btn.classList.toggle('is-active', btn.getAttribute('data-period') === activePeriod);
-        });
+      // ---- Bilingual Studio 24kHz Voice Engine (Hybrid Edge ./audio/ + IndexedDB + Live TTS) ----
+      function updateWebVoiceUi(statusTxt) {
+        const active = webVoicePlaying || webVoiceLoading;
+        if (navVoiceBtn) navVoiceBtn.classList.toggle('is-playing', active);
+        if (navVoiceLabel) navVoiceLabel.textContent = active ? 'หยุด AI' : 'AI ไทย/EN';
+        if (heroVoiceBtn) heroVoiceBtn.classList.toggle('is-playing', active);
+        if (heroVoiceLabel) heroVoiceLabel.textContent = active ? '❚❚ หยุดเสียงบรรยาย AI' : '🔊 ฟังบรรยาย AI (ไทย / EN)';
+        if (heroVoiceStatusPill) heroVoiceStatusPill.classList.toggle('hidden', !active);
+        if (heroVoiceStatusText && statusTxt) heroVoiceStatusText.textContent = statusTxt;
       }
 
-      document.querySelectorAll('#dashPeriodTabs [data-period]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activePeriod = btn.getAttribute('data-period') || '2569';
-          renderDashboard();
-        });
-      });
-
-      let selectedOrganId = 'heart';
-      function renderOrganMap() {
-        const grid = document.getElementById('organGrid');
-        const detail = document.getElementById('organDetailPanel');
-        if (!grid || !detail) return;
-
-        grid.innerHTML = ORGAN_MAP_ITEMS.map(function (item) {
-          const isSel = item.id === selectedOrganId;
-          return (
-            '<button type="button" data-organ-id="' + item.id + '" class="neu-chip-tile ' + (isSel ? 'is-selected' : '') + ' p-4 text-center flex flex-col items-center gap-1.5">' +
-              '<span class="text-2xl sm:text-3xl">' + item.icon + '</span>' +
-              '<span class="font-display font-bold text-xs sm:text-sm">' + item.nameTH + '</span>' +
-              '<span class="font-mono text-[10px] font-semibold" style="color: var(--neu-teal);">' + item.lives + '</span>' +
-            '</button>'
-          );
-        }).join('');
-
-        grid.querySelectorAll('[data-organ-id]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            selectedOrganId = btn.getAttribute('data-organ-id') || 'heart';
-            renderOrganMap();
-          });
-        });
-
-        const cur = ORGAN_MAP_ITEMS.find(function (x) { return x.id === selectedOrganId; }) || ORGAN_MAP_ITEMS[0];
-        detail.innerHTML =
-          '<div class="flex items-center gap-3">' +
-            '<span class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm);">' + cur.icon + '</span>' +
-            '<div>' +
-              '<span class="font-mono text-[10.5px] font-bold uppercase" style="color: var(--neu-rose);">' + cur.nameEN + ' • ' + cur.lives + '</span>' +
-              '<h3 class="font-display font-extrabold text-lg sm:text-xl m-0">' + cur.nameTH + '</h3>' +
-            '</div>' +
-          '</div>' +
-          '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' + cur.summary + '</p>' +
-          '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--neu-border-soft);">' +
-            '<span class="font-mono text-[11px] font-bold" style="color: var(--neu-teal);">⏱️ ระยะเวลาเก็บรักษา: ' + cur.coldTime + '</span>' +
-            '<span class="font-mono text-[11px]" style="color: var(--neu-text-muted);">Cold Chain Standard</span>' +
-          '</div>';
-      }
-
-      let openMythIdx = 0;
-      function renderMyths() {
-        const grid = document.getElementById('mythsGrid');
-        if (!grid) return;
-        grid.innerHTML = MYTH_ITEMS.map(function (m, idx) {
-          const opened = idx === openMythIdx;
-          return (
-            '<article class="neu-card p-5 sm:p-6 space-y-3 cursor-pointer" data-myth-idx="' + idx + '">' +
-              '<div class="flex items-start justify-between gap-3">' +
-                '<div class="space-y-1">' +
-                  '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">MYTH 0' + (idx + 1) + '</span>' +
-                  '<h3 class="font-display font-bold text-sm sm:text-base m-0 leading-snug">' + m.myth + '</h3>' +
-                '</div>' +
-                '<span class="neu-btn w-8 h-8 text-xs font-bold shrink-0">' + (opened ? '−' : '+') + '</span>' +
-              '</div>' +
-              (opened
-                ? '<div class="neu-inset p-4 text-xs sm:text-sm leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">✓ ข้อเท็จจริง: </strong>' + m.fact + '</div>'
-                : '') +
-            '</article>'
-          );
-        }).join('');
-
-        grid.querySelectorAll('[data-myth-idx]').forEach(function (card) {
-          card.addEventListener('click', function () {
-            const idx = Number(card.getAttribute('data-myth-idx'));
-            openMythIdx = openMythIdx === idx ? -1 : idx;
-            renderMyths();
-          });
-        });
-      }
-
-      function renderMdtAndPortal() {
-        const mdtGrid = document.getElementById('mdtGrid');
-        const portalGrid = document.getElementById('portalCardsGrid');
-        if (mdtGrid) {
-          mdtGrid.innerHTML = MDT_ROLES.map(function (r) {
-            return (
-              '<div class="neu-inset p-5 space-y-2">' +
-                '<span class="text-2xl block">' + r.icon + '</span>' +
-                '<h3 class="font-display font-bold text-sm m-0">' + r.title + '</h3>' +
-                '<p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' + r.desc + '</p>' +
-              '</div>'
-            );
-          }).join('');
+      function stopWebBilingualVoice() {
+        webVoiceSessionId += 1;
+        webVoicePlaying = false;
+        webVoiceLoading = false;
+        if (webActiveVoiceSrc) {
+          try { webActiveVoiceSrc.onended = null; webActiveVoiceSrc.stop(); webActiveVoiceSrc.disconnect(); } catch (_) {}
+          webActiveVoiceSrc = null;
         }
-        if (portalGrid) {
-          portalGrid.innerHTML = INFO_PORTAL_PAGES.map(function (p) {
-            const isExt = /^https?:\/\//i.test(p.href);
-            return (
-              '<a href="' + p.href + '"' + (isExt ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="neu-card p-5 sm:p-6 flex flex-col justify-between gap-4 no-underline hover:-translate-y-1">' +
-                '<div class="space-y-2">' +
-                  '<div class="flex items-center justify-between gap-2">' +
-                    '<span class="text-2xl">' + p.icon + '</span>' +
-                    '<span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">' + p.tag + '</span>' +
-                  '</div>' +
-                  '<h3 class="font-display font-extrabold text-base m-0" style="color: var(--neu-text);">' + p.title + '</h3>' +
-                  '<p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' + p.desc + '</p>' +
-                '</div>' +
-                '<span class="font-display font-bold text-xs" style="color: var(--neu-rose);">' + p.cta + '</span>' +
-              '</a>'
-            );
-          }).join('');
+        duckWebSymphony(false);
+        updateWebVoiceUi('');
+      }
+
+      function openWebAudioDb() {
+        return new Promise(function (resolve) {
+          try {
+            if (!window.indexedDB || !window.location.origin || window.location.origin === 'null') { resolve(null); return; }
+          } catch (_) { resolve(null); return; }
+          let done = false;
+          const fin = function (v) { if (!done) { done = true; resolve(v); } };
+          const tm = setTimeout(function () { fin(null); }, 420);
+          try {
+            const req = indexedDB.open('coerj_studio_audio_db', 1);
+            req.onupgradeneeded = function (ev) {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
+            };
+            req.onsuccess = function () { clearTimeout(tm); fin(req.result); };
+            req.onerror = function () { clearTimeout(tm); fin(null); };
+            req.onblocked = function () { clearTimeout(tm); fin(null); };
+          } catch (_) { clearTimeout(tm); fin(null); }
+        });
+      }
+
+      async function webIdbGet(key) {
+        if (webMemAudioCache.has(key)) return webMemAudioCache.get(key);
+        const db = await openWebAudioDb();
+        if (!db) return null;
+        return new Promise(function (resolve) {
+          let done = false;
+          const fin = function (v) { if (!done) { done = true; resolve(v); } };
+          const tm = setTimeout(function () { fin(null); }, 380);
+          try {
+            const req = db.transaction('clips', 'readonly').objectStore('clips').get(key);
+            req.onsuccess = function () {
+              clearTimeout(tm);
+              const b = req.result instanceof Blob && req.result.size >= MIN_VALID_AUDIO_BYTES ? req.result : null;
+              if (b) webMemAudioCache.set(key, b);
+              fin(b);
+            };
+            req.onerror = function () { clearTimeout(tm); fin(null); };
+          } catch (_) { clearTimeout(tm); fin(null); }
+        });
+      }
+
+      async function webIdbPut(key, blob) {
+        if (!(blob instanceof Blob) || blob.size < MIN_VALID_AUDIO_BYTES) return;
+        webMemAudioCache.set(key, blob);
+        const db = await openWebAudioDb();
+        if (!db) return;
+        try { db.transaction('clips', 'readwrite').objectStore('clips').put(blob, key); } catch (_) {}
+      }
+
+      function webBase64ToWavBlob(b64, sampleRate) {
+        try {
+          let clean = String(b64 || '').replace(/^data:audio\/[^;]+;base64,/, '').replace(/[\r\n\s]+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+          while (clean.length % 4 !== 0) clean += '=';
+          const bin = window.atob(clean);
+          const raw = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+          if (raw.length > 44 && raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46) {
+            return new Blob([raw], { type: 'audio/wav' });
+          }
+          const sr = sampleRate || 24000;
+          const buf = new ArrayBuffer(44 + raw.length);
+          const v = new DataView(buf);
+          const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+          ws(0, 'RIFF'); v.setUint32(4, 36 + raw.length, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+          v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+          v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, raw.length, true);
+          new Uint8Array(buf, 44).set(raw);
+          return new Blob([buf], { type: 'audio/wav' });
+        } catch (_) { return null; }
+      }
+
+      async function tryFetchWebEdgeAudio(seg) {
+        if (!window.__COERJ_WEB_REAL_HOST || !seg || !seg.edgeFile || webEdgeMissCount >= 2) return null;
+        const exts = ['.mp3', '.wav'];
+        for (let i = 0; i < exts.length; i++) {
+          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202746';
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2400) : null;
+          try {
+            const res = await fetch(url, { cache: 'force-cache', signal: ctrl ? ctrl.signal : undefined });
+            if (tm) clearTimeout(tm);
+            if (!res.ok) continue;
+            const ct = String(res.headers.get('content-type') || '').toLowerCase();
+            if (ct.indexOf('text/html') !== -1) continue;
+            const blob = await res.blob();
+            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) { webEdgeMissCount = 0; return blob; }
+          } catch (_) { if (tm) clearTimeout(tm); }
+        }
+        webEdgeMissCount += 1;
+        return null;
+      }
+
+      function fetchWebStudioClip(seg, ns) {
+        if (!seg || !seg.text) return Promise.resolve(null);
+        const key = (ns || 'coerj_web_v3') + '_' + seg.key;
+        if (webMemAudioCache.has(key)) return Promise.resolve(webMemAudioCache.get(key));
+        if (webInflightCache.has(key)) return webInflightCache.get(key);
+
+        const job = (async function () {
+          try {
+            const edge = await tryFetchWebEdgeAudio(seg);
+            if (edge) { webMemAudioCache.set(key, edge); return edge; }
+
+            const cached = await webIdbGet(key);
+            if (cached) return cached;
+
+            const attempts = [
+              { d: 0, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
+              { d: 900, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } },
+              { d: 1900, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
+            ];
+            for (let a = 0; a < attempts.length; a++) {
+              if (attempts[a].d > 0) await new Promise(function (r) { setTimeout(r, attempts[a].d); });
+              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+              const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 23000) : null;
+              try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                  method: 'POST', redirect: 'follow',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(attempts[a].body),
+                  signal: ctrl ? ctrl.signal : undefined
+                });
+                if (tm) clearTimeout(tm);
+                if (!res.ok) continue;
+                const data = JSON.parse((await res.text()) || '{}');
+                const b64 = data.audioBase64 || data.audio || data.audioContent || (data.inlineData && data.inlineData.data) || '';
+                if (b64.length > 64) {
+                  const blob = webBase64ToWavBlob(b64, 24000);
+                  if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
+                    webIdbPut(key, blob);
+                    return blob;
+                  }
+                }
+              } catch (_) { if (tm) clearTimeout(tm); }
+            }
+            return null;
+          } finally {
+            webInflightCache.delete(key);
+          }
+        })();
+        webInflightCache.set(key, job);
+        return job;
+      }
+
+      async function decodeWebAudioBuf(blob, key) {
+        if (key && webDecodedBufCache.has(key)) return webDecodedBufCache.get(key);
+        const ctx = ensureWebSymphonyGraph();
+        if (!ctx || !blob || blob.size < MIN_VALID_AUDIO_BYTES) return null;
+        try {
+          const ab = await blob.arrayBuffer();
+          const v = new DataView(ab);
+          let buf = null;
+          if (ab.byteLength > 44 && v.getUint32(0, false) === 0x52494646 && v.getUint32(8, false) === 0x57415645) {
+            let off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
+            while (off + 8 <= ab.byteLength) {
+              const id = v.getUint32(off, false), sz = v.getUint32(off + 4, true);
+              if (id === 0x666D7420) { fmt = v.getUint16(off + 8, true); ch = Math.max(1, v.getUint16(off + 10, true)); sr = Math.max(8000, v.getUint32(off + 12, true)); bps = v.getUint16(off + 22, true); }
+              else if (id === 0x64617461) { dOff = off + 8; const rem = ab.byteLength - dOff; dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem); break; }
+              off += 8 + sz + (sz % 2);
+            }
+            if (fmt === 1 && bps === 16 && dOff >= 0 && dSz >= 4) {
+              const frames = Math.floor(dSz / (ch * 2));
+              buf = ctx.createBuffer(ch, frames, sr);
+              for (let c = 0; c < ch; c++) {
+                const out = buf.getChannelData(c);
+                for (let i = 0; i < frames; i++) {
+                  const s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
+                  out[i] = s < 0 ? s / 32768 : s / 32767;
+                }
+              }
+            }
+          }
+          if (!buf) buf = await ctx.decodeAudioData(ab.slice(0));
+          if (!buf || buf.duration < 0.25) return null;
+
+          // Auto silence trim with 10ms click-free fade
+          const ch0 = buf.getChannelData(0), sr = buf.sampleRate;
+          let st = 0, en = ch0.length - 1;
+          while (st < ch0.length && Math.abs(ch0[st]) < 0.0055) st++;
+          while (en > st && Math.abs(ch0[en]) < 0.0055) en--;
+          const safeSt = Math.max(0, st - Math.floor(sr * 0.025));
+          const safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.05));
+          const nLen = safeEn - safeSt + 1;
+          if (nLen > Math.floor(sr * 0.25) && nLen < ch0.length - Math.floor(sr * 0.08)) {
+            const tr = ctx.createBuffer(buf.numberOfChannels, nLen, sr);
+            const fLen = Math.min(Math.floor(sr * 0.01), Math.floor(nLen * 0.15));
+            for (let c = 0; c < buf.numberOfChannels; c++) {
+              const src = buf.getChannelData(c), dst = tr.getChannelData(c);
+              for (let i = 0; i < nLen; i++) {
+                let val = src[safeSt + i];
+                if (i < fLen) val *= (i / fLen);
+                else if (i >= nLen - fLen) val *= ((nLen - 1 - i) / fLen);
+                dst[i] = val;
+              }
+            }
+            buf = tr;
+          }
+          if (key) webDecodedBufCache.set(key, buf);
+          return buf;
+        } catch (_) { return null; }
+      }
+
+      async function playWebBilingualSequence(segments, ns, titleLabel) {
+        ensureWebSymphonyGraph();
+        stopWebBilingualVoice();
+        const sid = ++webVoiceSessionId;
+        webVoicePlaying = true;
+        webVoiceLoading = true;
+        const total = segments.length;
+        updateWebVoiceUi('⏳ กำลังเตรียมเสียงบรรยาย ' + (titleLabel || '2 ภาษา (ไทย / EN)') + '...');
+
+        const ensureIdx = function (idx) {
+          if (idx < 0 || idx >= total) return Promise.resolve(null);
+          const s = segments[idx];
+          const k = (ns || 'coerj_web_v3') + '_' + s.key;
+          return fetchWebStudioClip(s, ns).then(function (b) {
+            if (b && webAudioCtx) decodeWebAudioBuf(b, k).catch(function () {});
+            return b;
+          });
+        };
+
+        let okAny = false;
+        for (let i = 0; i < total; i++) {
+          if (webVoiceSessionId !== sid) return;
+          const s = segments[i];
+          const k = (ns || 'coerj_web_v3') + '_' + s.key;
+          const isEn = s.lang === 'en';
+
+          if (!webMemAudioCache.has(k)) {
+            webVoiceLoading = true;
+            updateWebVoiceUi('⏳ กำลังเตรียมเสียง ' + (isEn ? 'English' : 'ภาษาไทย') + ' (' + (i + 1) + '/' + total + ')...');
+          }
+          const blob = await ensureIdx(i);
+          if (webVoiceSessionId !== sid) return;
+          if (!blob) continue;
+
+          if (i + 1 < total) ensureIdx(i + 1);
+          if (i + 2 < total) setTimeout(function () { if (webVoiceSessionId === sid) ensureIdx(i + 2); }, 280);
+
+          const buf = await decodeWebAudioBuf(blob, k);
+          if (!buf || webVoiceSessionId !== sid) continue;
+
+          webVoiceLoading = false;
+          duckWebSymphony(true);
+          updateWebVoiceUi(
+            (isEn ? '🔊 English Guide' : '🔊 AI บรรยายภาษาไทย') + ' (' + (i + 1) + '/' + total + ') • ' + (titleLabel || 'organ cloud 2.0')
+          );
+
+          await new Promise(function (resolve) {
+            try {
+              const src = webAudioCtx.createBufferSource();
+              src.buffer = buf;
+              src.connect(webVoiceIn);
+              webActiveVoiceSrc = src;
+              const guard = setTimeout(function () {
+                if (webActiveVoiceSrc === src) webActiveVoiceSrc = null;
+                resolve();
+              }, Math.ceil(buf.duration * 1000) + 1000);
+              src.onended = function () {
+                clearTimeout(guard);
+                if (webActiveVoiceSrc === src) webActiveVoiceSrc = null;
+                resolve();
+              };
+              src.start(0);
+              okAny = true;
+            } catch (_) { resolve(); }
+          });
+
+          if (webVoiceSessionId !== sid) return;
+          if (i < total - 1 && s.gapAfterMs > 0) {
+            await new Promise(function (r) { setTimeout(r, s.gapAfterMs); });
+          }
+        }
+
+        if (webVoiceSessionId === sid) {
+          webVoicePlaying = false;
+          webVoiceLoading = false;
+          duckWebSymphony(false);
+          updateWebVoiceUi('');
+          if (!okAny) showToast('ไม่สามารถเชื่อมต่อเสียง AI สตูดิโอได้ชั่วคราว กรุณาลองอีกครั้งค่ะ');
         }
       }
 
+      function toggleMainWebsiteVoice() {
+        if (webVoicePlaying || webVoiceLoading) {
+          stopWebBilingualVoice();
+          showToast('หยุดเสียงบรรยาย AI แล้วค่ะ');
+        } else {
+          if (!webMusicOn) startWebSymphony();
+          playWebBilingualSequence(WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'coerj_web_v3', 'organ cloud 2.0');
+        }
+      }
+      if (navVoiceBtn) navVoiceBtn.addEventListener('click', toggleMainWebsiteVoice);
+      if (heroVoiceBtn) heroVoiceBtn.addEventListener('click', toggleMainWebsiteVoice);
+
+      const bindSectionVoice = function (id, segs, ns, title) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', function () {
+          if (!webMusicOn) startWebSymphony();
+          playWebBilingualSequence(segs, ns, title);
+        });
+      };
+      bindSectionVoice('btnSpeakHeritage', HERITAGE_BILINGUAL_SEGMENTS, 'coerj_web_her_v1', 'เกียรติประวัติ 2532');
+      bindSectionVoice('btnSpeakStats', STATS_BILINGUAL_SEGMENTS, 'coerj_web_stat_v1', 'สถิติสภากาชาดไทย');
+      bindSectionVoice('btnSpeakMyth', MYTH_BILINGUAL_SEGMENTS, 'coerj_web_myth_v1', 'ข้อเท็จจริงทางการแพทย์');
+      bindSectionVoice('btnSpeakMdt', MDT_BILINGUAL_SEGMENTS, 'coerj_web_mdt_v1', 'ทีมสหวิชาชีพ MDT');
+
       // ======================================================================
-      // 5. HERO PEACH SANCTUARY: MODULAR ./hero-peach-engine.js?v=202743 + 78 3D PETALS
+      // 4. HERO DAWN PEACH SANCTUARY (./hero-peach-engine.js?v=202744 + 78 PETALS)
       // ======================================================================
       function bootHeroPeachScene() {
         const stage = document.getElementById('heroPeachStage');
-        const bgCanvas = document.getElementById('heroWebBgCanvas');
+        let activeBgCanvas = document.getElementById('heroWebBgCanvas');
         const pCanvas = document.getElementById('heroWebPetalsCanvas');
-        if (!stage || !bgCanvas) return;
+        if (!stage || !activeBgCanvas) return;
 
         let mountedExternal = false;
+        let fallbackRunning = false;
+        let canvasLockedBy2D = false;
+        let fallbackRaf = null;
+        let cleanupFallbackResize = null;
+
+        function acquireFreshWebBgCanvas() {
+          if (!canvasLockedBy2D) return activeBgCanvas;
+          const fresh = document.createElement('canvas');
+          fresh.id = 'heroWebBgCanvas';
+          fresh.className = activeBgCanvas.className;
+          fresh.setAttribute('aria-label', 'ฉากต้นดอกท้ออรุณรุ่ง organ cloud 2.0');
+          if (activeBgCanvas.parentNode) activeBgCanvas.parentNode.replaceChild(fresh, activeBgCanvas);
+          activeBgCanvas = fresh;
+          canvasLockedBy2D = false;
+          return fresh;
+        }
+
         function tryMountExternal() {
           if (mountedExternal) return true;
           if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
             mountedExternal = true;
+            if (fallbackRaf) { cancelAnimationFrame(fallbackRaf); fallbackRaf = null; }
+            if (typeof cleanupFallbackResize === 'function') { cleanupFallbackResize(); cleanupFallbackResize = null; }
+            fallbackRunning = false;
+            const gpuCanvas = acquireFreshWebBgCanvas();
             window.RJCLOUD_HERO_PEACH.mount({
               stage: stage,
-              canvas: bgCanvas,
-              bgCanvas: bgCanvas,
+              canvas: gpuCanvas,
+              bgCanvas: gpuCanvas,
               autoCycle: true,
               windPower: 0.9
             });
@@ -1112,38 +1777,46 @@
         }
 
         function startPreviewDawnFallback() {
-          const ctx = bgCanvas.getContext('2d');
+          if (mountedExternal || fallbackRunning) return;
+          const ctx = activeBgCanvas.getContext('2d');
           if (!ctx) return;
-          let bloom = 0.06, cycleT = 0, lastTs = performance.now();
+          canvasLockedBy2D = true;
+          fallbackRunning = true;
+          let bloom = 0.16, cycleT = 0, lastTs = performance.now();
+
           const resize = function () {
             const r = stage.getBoundingClientRect();
             const w = Math.max(300, Math.round(r.width)), h = Math.max(460, Math.round(r.height));
             const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-            bgCanvas.width = Math.round(w * dpr); bgCanvas.height = Math.round(h * dpr);
+            activeBgCanvas.width = Math.round(w * dpr);
+            activeBgCanvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           };
           resize();
           window.addEventListener('resize', resize);
+          cleanupFallbackResize = function () { window.removeEventListener('resize', resize); };
 
           const moods = [
-            { top: [22, 37, 76], mid: [108, 82, 118], hor: [250, 184, 174], sea: [38, 54, 86], sunY: 0.40 },
-            { top: [31, 50, 93], mid: [148, 102, 92], hor: [255, 198, 128], sea: [52, 56, 74], sunY: 0.32 },
-            { top: [40, 98, 173], mid: [117, 176, 224], hor: [242, 224, 214], sea: [46, 102, 138], sunY: 0.24 }
+            { top: [22, 37, 76], mid: [108, 82, 118], hor: [250, 184, 174], sea: [38, 54, 86], sunY: 0.36 },
+            { top: [31, 50, 93], mid: [148, 102, 92], hor: [255, 198, 128], sea: [52, 56, 74], sunY: 0.29 },
+            { top: [40, 98, 173], mid: [117, 176, 224], hor: [242, 224, 214], sea: [46, 102, 138], sunY: 0.22 }
           ];
           const boughs = [[-0.64, -0.28], [-0.56, -0.50], [-0.38, -0.68], [-0.16, -0.78], [0.02, -0.82], [0.22, -0.76], [0.42, -0.64], [0.56, -0.46], [0.62, -0.26]];
           const ranks = [7, 5, 2, 1, 0, 3, 4, 6, 8];
-          const mixC = function (a, b, s) { return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * s) + ',' + Math.round(a[1] + (b[1] - a[1]) * s) + ',' + Math.round(a[2] + (b[2] - a[2]) * s) + ')'; };
+          const mixC = function (a, b, s) {
+            return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * s) + ',' + Math.round(a[1] + (b[1] - a[1]) * s) + ',' + Math.round(a[2] + (b[2] - a[2]) * s) + ')';
+          };
 
           function tick(now) {
             if (mountedExternal) return;
-            requestAnimationFrame(tick);
+            fallbackRaf = requestAnimationFrame(tick);
             if (document.hidden) return;
             const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
             lastTs = now;
             const t = now * 0.001;
-            const W = stage.clientWidth || 1000, H = stage.clientHeight || 680;
+            const W = stage.offsetWidth || 960, H = stage.offsetHeight || 660;
 
-            bloom = Math.min(1, bloom + dt * 0.028);
+            bloom = Math.min(1, bloom + dt * 0.026);
             cycleT = (cycleT + dt) % 31.5;
             const ph = cycleT / 10.5, i0 = Math.floor(ph) % 3, i1 = (i0 + 1) % 3;
             const u = Math.max(0, Math.min(1, (ph - Math.floor(ph) - 0.18) / 0.76));
@@ -1157,18 +1830,18 @@
             sky.addColorStop(1, mixC(m0.hor, m1.hor, s));
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horY);
 
-            const sx = W * 0.22, sy = H * (m0.sunY + (m1.sunY - m0.sunY) * s), sr = Math.min(W, H) * 0.042;
-            const sg = ctx.createRadialGradient(sx, sy, sr * 0.3, sx, sy, sr * 6.8);
-            sg.addColorStop(0, 'rgba(255,250,232,0.95)'); sg.addColorStop(0.28, 'rgba(255,224,178,0.42)'); sg.addColorStop(1, 'rgba(253,186,174,0)');
-            ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr * 6.8, 0, Math.PI * 2); ctx.fill();
+            const sx = W * 0.22, sy = H * (m0.sunY + (m1.sunY - m0.sunY) * s), sr = Math.min(W, H) * 0.044;
+            const sg = ctx.createRadialGradient(sx, sy, sr * 0.25, sx, sy, sr * 7.2);
+            sg.addColorStop(0, 'rgba(255,250,232,0.96)'); sg.addColorStop(0.28, 'rgba(255,224,178,0.44)'); sg.addColorStop(1, 'rgba(253,186,174,0)');
+            ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr * 7.2, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
 
             const sea = ctx.createLinearGradient(0, horY, 0, H);
-            sea.addColorStop(0, mixC(m0.sea, m1.sea, s)); sea.addColorStop(1, '#0b1120');
+            sea.addColorStop(0, mixC(m0.sea, m1.sea, s)); sea.addColorStop(1, '#0b1020');
             ctx.fillStyle = sea; ctx.fillRect(0, horY, W, H - horY);
 
-            const topW = W * (W < 640 ? 0.64 : 0.44), botW = W * (W < 640 ? 1.18 : 0.88);
-            const cliff = ctx.createLinearGradient(0, H * 0.61, 0, H);
+            const topW = W * (W < 640 ? 0.66 : 0.46), botW = W * (W < 640 ? 1.25 : 0.92);
+            const cliff = ctx.createLinearGradient(0, H * 0.60, 0, H);
             cliff.addColorStop(0, '#2a2634'); cliff.addColorStop(0.45, '#191a26'); cliff.addColorStop(1, '#0b0e18');
             ctx.fillStyle = cliff;
             ctx.beginPath();
@@ -1177,9 +1850,8 @@
             ctx.lineTo(W * 0.5 + botW * 0.5, H); ctx.lineTo(W * 0.5 - botW * 0.5, H); ctx.closePath();
             ctx.fill();
 
-            const rx = W * 0.50, ry = H * 0.68, S = Math.min(W * 0.54, H * 0.50);
+            const rx = W * 0.50, ry = H * 0.68, S = Math.min(W * 0.56, H * 0.52);
             ctx.lineCap = 'round';
-            // Embedded roots sinking smoothly into cliff soil/moss
             ctx.lineWidth = Math.max(4, S * 0.022);
             [[-0.22, 0.09], [-0.12, 0.12], [0.00, 0.13], [0.12, 0.12], [0.22, 0.09]].forEach(function (rt) {
               const rg = ctx.createLinearGradient(rx, ry, rx + rt[0] * S, ry + rt[1] * S);
@@ -1192,8 +1864,8 @@
             ctx.beginPath(); ctx.moveTo(rx + S * 0.02, ry); ctx.quadraticCurveTo(rx - S * 0.03, ry - S * 0.22, rx - S * 0.06, ry - S * 0.44); ctx.stroke();
 
             boughs.forEach(function (b, idx) {
-              const sway = Math.sin(t * 1.1 + idx * 0.7) * 3.0;
-              const bStart = 0.08 + ranks[idx] * 0.092;
+              const sway = Math.sin(t * 1.15 + idx * 0.7) * 3.0;
+              const bStart = 0.06 + ranks[idx] * 0.092;
               const rv = Math.max(0, Math.min(1, (bloom - bStart) / 0.18));
               const vis = rv * rv * rv * (rv * (rv * 6 - 15) + 10);
               ctx.lineWidth = Math.max(3.5, S * 0.022); ctx.strokeStyle = '#382230';
@@ -1208,7 +1880,7 @@
               }
             });
           }
-          requestAnimationFrame(tick);
+          fallbackRaf = requestAnimationFrame(tick);
         }
 
         if (!tryMountExternal()) {
@@ -1218,161 +1890,148 @@
             const iv = setInterval(function () {
               tries += 1;
               if (tryMountExternal()) clearInterval(iv);
-              else if (window.__COERJ_WEB_ENGINE_FAILED || tries >= 25) { clearInterval(iv); startPreviewDawnFallback(); }
+              else if (window.__COERJ_WEB_ENGINE_FAILED) { clearInterval(iv); startPreviewDawnFallback(); }
+              else if (tries === 18 && !fallbackRunning) startPreviewDawnFallback();
+              else if (tries >= 120) { clearInterval(iv); if (!fallbackRunning) startPreviewDawnFallback(); }
             }, 100);
           }
         }
 
-        // Foreground 78 Slow-Motion 3D Fly-Out-of-Screen Peach Petals
+        // Foreground 78 Slow-Motion 3D Fly-Out-of-Screen Peach Petals (Staggered 80ms)
         if (!pCanvas || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         const pCtx = pCanvas.getContext('2d');
         if (!pCtx) return;
 
-        function makePetalSprite(blurPx, variant) {
-          const sz = 128, c = document.createElement('canvas');
-          c.width = sz; c.height = sz;
-          const g = c.getContext('2d');
-          if (!g) return c;
-          g.save(); g.translate(sz * 0.5, sz * 0.5);
-          if (blurPx > 0 && 'filter' in g) g.filter = 'blur(' + blurPx + 'px)';
-          const gr = g.createRadialGradient(-16, -4, 4, 8, 0, 52);
-          if (variant === 0) { gr.addColorStop(0, 'rgba(219,39,119,0.92)'); gr.addColorStop(0.32, 'rgba(251,182,206,0.96)'); gr.addColorStop(1, 'rgba(255,255,255,0.92)'); }
-          else if (variant === 1) { gr.addColorStop(0, 'rgba(190,24,93,0.92)'); gr.addColorStop(0.36, 'rgba(244,114,182,0.95)'); gr.addColorStop(1, 'rgba(255,250,252,0.88)'); }
-          else { gr.addColorStop(0, 'rgba(225,29,72,0.86)'); gr.addColorStop(0.34, 'rgba(253,186,116,0.92)'); gr.addColorStop(1, 'rgba(255,251,235,0.90)'); }
-          g.fillStyle = gr;
-          g.beginPath();
-          g.moveTo(-36, 0); g.bezierCurveTo(-22, -28, 20, -32, 38, -7); g.quadraticCurveTo(28, 0, 38, 7); g.bezierCurveTo(20, 32, -22, 28, -36, 0);
-          g.closePath(); g.fill(); g.restore();
-          return c;
-        }
-
-        const tiers = [0, 1, 2].map(function (v) { return [makePetalSprite(0, v), makePetalSprite(1.5, v), makePetalSprite(3.8, v), makePetalSprite(7.5, v)]; });
-        const TOTAL = 78;
-        function spawnP(p, i, init) {
-          const hero = i < 36;
-          p.variant = i % 3;
-          if (hero) {
-            p.x = (Math.random() - 0.5) * 0.46; p.y = -0.20 + (Math.random() - 0.5) * 0.28;
-            p.z = init ? (0.12 + Math.random() * 1.04) : (0.98 + Math.random() * 0.28);
-            p.vx = (Math.random() - 0.42) * 0.065 + 0.016; p.vy = 0.014 + (Math.random() - 0.35) * 0.042;
-            p.vz = -(0.082 + Math.random() * 0.090); p.size = 13 + Math.random() * 10;
-          } else {
-            p.x = init ? ((Math.random() - 0.5) * 1.60) : (-0.92 + Math.random() * 1.10);
-            p.y = -0.44 + Math.random() * 0.70; p.z = 0.34 + Math.random() * 0.88;
-            p.vx = 0.048 + Math.random() * 0.070; p.vy = 0.022 + Math.random() * 0.052;
-            p.vz = -(0.022 + Math.random() * 0.036); p.size = 8.5 + Math.random() * 6.5;
+        setTimeout(function () {
+          function makePetalSprite(blurPx, variant) {
+            const sz = 128, c = document.createElement('canvas');
+            c.width = sz; c.height = sz;
+            const g = c.getContext('2d');
+            if (!g) return c;
+            g.save(); g.translate(sz * 0.5, sz * 0.5);
+            if (blurPx > 0 && 'filter' in g) g.filter = 'blur(' + blurPx + 'px)';
+            const gr = g.createRadialGradient(-16, -4, 4, 8, 0, 52);
+            if (variant === 0) { gr.addColorStop(0, 'rgba(219,39,119,0.92)'); gr.addColorStop(0.32, 'rgba(251,182,206,0.96)'); gr.addColorStop(1, 'rgba(255,255,255,0.92)'); }
+            else if (variant === 1) { gr.addColorStop(0, 'rgba(190,24,93,0.92)'); gr.addColorStop(0.36, 'rgba(244,114,182,0.95)'); gr.addColorStop(1, 'rgba(255,250,252,0.88)'); }
+            else { gr.addColorStop(0, 'rgba(225,29,72,0.86)'); gr.addColorStop(0.34, 'rgba(253,186,116,0.92)'); gr.addColorStop(1, 'rgba(255,251,235,0.90)'); }
+            g.fillStyle = gr;
+            g.beginPath();
+            g.moveTo(-36, 0); g.bezierCurveTo(-22, -28, 20, -32, 38, -7); g.quadraticCurveTo(28, 0, 38, 7); g.bezierCurveTo(20, 32, -22, 28, -36, 0);
+            g.closePath(); g.fill(); g.restore();
+            return c;
           }
-          p.rotZ = Math.random() * Math.PI * 2; p.vRotZ = (Math.random() - 0.5) * 1.1;
-          p.pitch = Math.random() * Math.PI * 2; p.vPitch = 0.82 + Math.random() * 1.1;
-          p.yaw = Math.random() * Math.PI * 2; p.vYaw = 0.62 + Math.random() * 0.88;
-          p.ph = Math.random() * Math.PI * 2;
-          return p;
-        }
-        const petals = Array.from({ length: TOTAL }, function (_, i) { return spawnP({}, i, true); });
-        let PW = 1000, PH = 680;
-        function resizeP() {
-          const r = stage.getBoundingClientRect();
-          PW = Math.max(300, Math.round(r.width)); PH = Math.max(420, Math.round(r.height));
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-          pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
-          pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        resizeP();
-        window.addEventListener('resize', resizeP);
-        const qStep = function (x) { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
-        let lastT = performance.now(), sDt = 1 / 60;
 
-        function renderPetals(now) {
+          const tiers = [0, 1, 2].map(function (v) {
+            return [makePetalSprite(0, v), makePetalSprite(1.5, v), makePetalSprite(3.8, v), makePetalSprite(7.5, v)];
+          });
+          const TOTAL = 78;
+          function spawnP(p, i, init) {
+            const hero = i < 36;
+            p.variant = i % 3;
+            if (hero) {
+              p.x = (Math.random() - 0.5) * 0.46; p.y = -0.20 + (Math.random() - 0.5) * 0.28;
+              p.z = init ? (0.12 + Math.random() * 1.04) : (0.98 + Math.random() * 0.28);
+              p.vx = (Math.random() - 0.42) * 0.065 + 0.016; p.vy = 0.014 + (Math.random() - 0.35) * 0.042;
+              p.vz = -(0.082 + Math.random() * 0.090); p.size = 13 + Math.random() * 10;
+            } else {
+              p.x = init ? ((Math.random() - 0.5) * 1.60) : (-0.92 + Math.random() * 1.10);
+              p.y = -0.44 + Math.random() * 0.70; p.z = 0.34 + Math.random() * 0.88;
+              p.vx = 0.048 + Math.random() * 0.070; p.vy = 0.022 + Math.random() * 0.052;
+              p.vz = -(0.022 + Math.random() * 0.036); p.size = 8.5 + Math.random() * 6.5;
+            }
+            p.rotZ = Math.random() * Math.PI * 2; p.vRotZ = (Math.random() - 0.5) * 1.1;
+            p.pitch = Math.random() * Math.PI * 2; p.vPitch = 0.82 + Math.random() * 1.1;
+            p.yaw = Math.random() * Math.PI * 2; p.vYaw = 0.62 + Math.random() * 0.88;
+            p.ph = Math.random() * Math.PI * 2;
+            return p;
+          }
+          const petals = Array.from({ length: TOTAL }, function (_, i) { return spawnP({}, i, true); });
+          let PW = 960, PH = 660;
+          function resizeP() {
+            const r = stage.getBoundingClientRect();
+            PW = Math.max(300, Math.round(r.width || 960));
+            PH = Math.max(420, Math.round(r.height || 660));
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+            pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
+            pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          resizeP();
+          window.addEventListener('resize', resizeP);
+          const qStep = function (x) { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
+          let lastT = performance.now(), sDt = 1 / 60;
+
+          function renderPetals(now) {
+            requestAnimationFrame(renderPetals);
+            if (document.hidden || PW <= 0 || PH <= 0) return;
+            const rDt = Math.min(0.05, Math.max(0.001, (now - lastT) * 0.001));
+            lastT = now; sDt += (rDt - sDt) * 0.16;
+            const dt = sDt, t = now * 0.001;
+            pCtx.clearRect(0, 0, PW, PH);
+            petals.sort(function (a, b) { return b.z - a.z; });
+            const focal = Math.min(PW, PH) * 0.62, pivX = PW * 0.50, pivY = PH * 0.44;
+            for (let i = 0; i < petals.length; i++) {
+              const p = petals[i];
+              p.z += p.vz * dt;
+              p.x += (p.vx + Math.sin(t * 0.8 + p.ph + p.y * 3.0) * 0.022) * dt;
+              p.y += (p.vy + Math.cos(t * 0.62 + p.ph) * 0.015) * dt;
+              p.rotZ += p.vRotZ * dt; p.pitch += p.vPitch * dt; p.yaw += p.vYaw * dt;
+              if (p.z < 0.06 || p.x < -1.8 || p.x > 1.8 || p.y > 1.5 || p.y < -1.3) { spawnP(p, i, false); continue; }
+              const invZ = 0.78 / Math.max(0.06, p.z);
+              const sx = pivX + p.x * focal * invZ, sy = pivY + p.y * focal * invZ;
+              const drawSz = p.size * (0.62 + 1.15 * invZ);
+              if (sx < -drawSz || sx > PW + drawSz || sy < -drawSz || sy > PH + drawSz) continue;
+              const alpha = qStep((1.24 - p.z) / 0.24) * qStep((p.z - 0.06) / 0.12) * (p.z < 0.18 ? 0.64 : 0.90);
+              if (alpha < 0.02) continue;
+              const bC = Math.max(0, Math.min(3, (0.64 - p.z) / 0.18));
+              const t0 = Math.floor(bC), t1 = Math.min(3, t0 + 1), bl = qStep(bC - t0);
+              const set = tiers[p.variant];
+              pCtx.save(); pCtx.translate(sx, sy); pCtx.rotate(p.rotZ);
+              pCtx.scale(0.46 + 0.54 * Math.abs(Math.cos(p.yaw)), 0.28 + 0.72 * Math.abs(Math.cos(p.pitch)));
+              if (bl < 0.98) { pCtx.globalAlpha = alpha * (1 - bl); pCtx.drawImage(set[t0], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
+              if (bl > 0.02 && t1 !== t0) { pCtx.globalAlpha = alpha * bl; pCtx.drawImage(set[t1], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
+              pCtx.restore();
+            }
+          }
           requestAnimationFrame(renderPetals);
-          if (document.hidden || PW <= 0 || PH <= 0) return;
-          const rDt = Math.min(0.05, Math.max(0.001, (now - lastT) * 0.001));
-          lastT = now; sDt += (rDt - sDt) * 0.16;
-          const dt = sDt, t = now * 0.001;
-          pCtx.clearRect(0, 0, PW, PH);
-          petals.sort(function (a, b) { return b.z - a.z; });
-          const focal = Math.min(PW, PH) * 0.62, pivX = PW * 0.50, pivY = PH * 0.44;
-          for (let i = 0; i < petals.length; i++) {
-            const p = petals[i];
-            p.z += p.vz * dt;
-            p.x += (p.vx + Math.sin(t * 0.8 + p.ph + p.y * 3.0) * 0.022) * dt;
-            p.y += (p.vy + Math.cos(t * 0.62 + p.ph) * 0.015) * dt;
-            p.rotZ += p.vRotZ * dt; p.pitch += p.vPitch * dt; p.yaw += p.vYaw * dt;
-            if (p.z < 0.06 || p.x < -1.8 || p.x > 1.8 || p.y > 1.5 || p.y < -1.3) { spawnP(p, i, false); continue; }
-            const invZ = 0.78 / Math.max(0.06, p.z);
-            const sx = pivX + p.x * focal * invZ, sy = pivY + p.y * focal * invZ;
-            const drawSz = p.size * (0.62 + 1.15 * invZ);
-            if (sx < -drawSz || sx > PW + drawSz || sy < -drawSz || sy > PH + drawSz) continue;
-            const alpha = qStep((1.24 - p.z) / 0.24) * qStep((p.z - 0.06) / 0.12) * (p.z < 0.18 ? 0.64 : 0.90);
-            if (alpha < 0.02) continue;
-            const bC = Math.max(0, Math.min(3, (0.64 - p.z) / 0.18));
-            const t0 = Math.floor(bC), t1 = Math.min(3, t0 + 1), bl = qStep(bC - t0);
-            const set = tiers[p.variant];
-            pCtx.save(); pCtx.translate(sx, sy); pCtx.rotate(p.rotZ);
-            pCtx.scale(0.46 + 0.54 * Math.abs(Math.cos(p.yaw)), 0.28 + 0.72 * Math.abs(Math.cos(p.pitch)));
-            if (bl < 0.98) { pCtx.globalAlpha = alpha * (1 - bl); pCtx.drawImage(set[t0], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
-            if (bl > 0.02 && t1 !== t0) { pCtx.globalAlpha = alpha * bl; pCtx.drawImage(set[t1], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
-            pCtx.restore();
-          }
-        }
-        requestAnimationFrame(renderPetals);
+        }, 80);
       }
 
       // ======================================================================
-      // 6. CLEAN WINDOW LOAD BOOTSTRAP + SEAMLESS CURTAIN & RETURN TRANSITION
+      // 5. SINGLE-RUN BOOTSTRAP (RUNS CLEANLY ON BOTH REAL HOST & PREVIEW)
       // ======================================================================
-      window.addEventListener('load', function () {
-        renderDashboard();
+      let webBooted = false;
+      function bootWebsiteOnce() {
+        if (webBooted) return;
+        webBooted = true;
+
+        renderStats('2569');
         renderOrganMap();
-        renderMyths();
-        renderMdtAndPortal();
+        renderMythAccordion();
         bootHeroPeachScene();
         updateWebMusicUi();
+        updateWebVoiceUi('');
 
-        const veil = document.getElementById('seamlessEntryVeil');
-        requestAnimationFrame(function () {
-          document.body.classList.remove('is-arriving');
-          if (veil) veil.classList.add('is-cleared');
-        });
-
-        // Auto-resume Grand Dawn Symphony seamlessly on first touch/click if music was ON from Gateway Portal
+        // Resume dawn symphony smoothly on first interaction if user came from portal with music on
         try {
-          const fromPortal = new URLSearchParams(window.location.search).get('from') === 'portal' || sessionStorage.getItem('coerj_seamless_entry') === 'portal';
-          const musicPref = sessionStorage.getItem('coerj_music_pref');
-          if (fromPortal && musicPref === 'on') {
-            window.addEventListener('pointerdown', function () {
+          if (sessionStorage.getItem('coerj_music_pref') === 'on') {
+            const resumeOnce = function () {
               if (!webMusicOn) startWebSymphony();
-            }, { once: true, passive: true });
+            };
+            window.addEventListener('pointerdown', resumeOnce, { once: true, passive: true });
           }
         } catch (_) {}
 
-        // Ultra-smooth dissolve transition when returning to Gateway Portal (./index.html)
-        document.querySelectorAll('a[href="./index.html"]').forEach(function (link) {
-          link.addEventListener('click', function (e) {
-            e.preventDefault();
-            const cur = document.documentElement.getAttribute('data-theme') || 'light';
-            try {
-              localStorage.setItem('rjcloud_theme_v3', cur);
-              localStorage.setItem('rjcloud_theme_v2', cur);
-              localStorage.setItem('rjcloud_portal_theme_v2', cur);
-            } catch (_) {}
+        // Pre-warm first bilingual clip for instant playback
+        setTimeout(function () {
+          fetchWebStudioClip(WEBSITE_MAIN_BILINGUAL_SEGMENTS[0], 'coerj_web_v3').catch(function () {});
+        }, 500);
+      }
 
-            if (!window.__COERJ_WEB_REAL_HOST) {
-              showToast('โหมดพรีวิว: บนเว็บจริง coerj.com ปุ่มนี้จะละลายฉากกลับหน้าพอร์ทัล 3 การ์ดทันทีค่ะ');
-              return;
-            }
-
-            if (veil) {
-              veil.classList.remove('is-cleared');
-              veil.classList.add('is-leaving');
-              setTimeout(function () {
-                try { window.location.href = './index.html?theme=' + encodeURIComponent(cur); } catch (_) {}
-              }, 360);
-            } else {
-              try { window.location.href = './index.html?theme=' + encodeURIComponent(cur); } catch (_) {}
-            }
-          });
-        });
-      });
+      if (document.readyState === 'complete') {
+        bootWebsiteOnce();
+      } else {
+        window.addEventListener('load', bootWebsiteOnce);
+      }
     })();
   </script>
 </body>
