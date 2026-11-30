@@ -506,7 +506,7 @@
       transform: translateX(3px);
     }
 
-    /* Animated Smooth Bilingual Button Label Swap (TH ⇄ EN) */
+    /* Animated Smooth Bilingual Button Label Swap (TH ⇄ EN • Pure Compositor Transform+Opacity) */
     .bilingual-swap-box {
       position: relative;
       display: inline-grid;
@@ -519,7 +519,7 @@
     .bilingual-line {
       grid-area: 1 / 1;
       white-space: nowrap;
-      will-change: transform, opacity, filter;
+      will-change: transform, opacity;
     }
     .bilingual-th {
       animation: biSwapTh 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
@@ -528,15 +528,15 @@
       animation: biSwapEn 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
     @keyframes biSwapTh {
-      0%, 40%  { opacity: 1; transform: translate3d(0, 0%, 0); filter: blur(0px); }
-      48%      { opacity: 0; transform: translate3d(0, -110%, 0); filter: blur(3px); }
-      49%, 90% { opacity: 0; transform: translate3d(0, 110%, 0); filter: blur(3px); }
-      98%, 100%{ opacity: 1; transform: translate3d(0, 0%, 0); filter: blur(0px); }
+      0%, 40%  { opacity: 1; transform: translate3d(0, 0%, 0); }
+      48%      { opacity: 0; transform: translate3d(0, -110%, 0); }
+      49%, 90% { opacity: 0; transform: translate3d(0, 110%, 0); }
+      98%, 100%{ opacity: 1; transform: translate3d(0, 0%, 0); }
     }
     @keyframes biSwapEn {
-      0%, 42%  { opacity: 0; transform: translate3d(0, 110%, 0); filter: blur(3px); }
-      50%, 90% { opacity: 1; transform: translate3d(0, 0%, 0); filter: blur(0px); }
-      98%, 100%{ opacity: 0; transform: translate3d(0, -110%, 0); filter: blur(3px); }
+      0%, 42%  { opacity: 0; transform: translate3d(0, 110%, 0); }
+      50%, 90% { opacity: 1; transform: translate3d(0, 0%, 0); }
+      98%, 100%{ opacity: 0; transform: translate3d(0, -110%, 0); }
     }
 
     /* ========================================================================
@@ -660,6 +660,49 @@
 
     .portal-audio-bar { display: none; align-items: center; gap: 6px; }
     .portal-audio-bar.is-visible { display: inline-flex; }
+
+    /* ========================================================================
+     * 7. MOBILE 60/120fps SMOOTH SCROLL & GPU FILL-RATE OPTIMIZATION
+     *    Eliminates scroll jank from stacked backdrop-blur + video + canvas layers
+     * ======================================================================== */
+    @media (max-width: 1023px), (pointer: coarse) {
+      html, body {
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .shell-bg-grid { display: none; }
+      .bento-tile {
+        touch-action: pan-y;
+        box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.22);
+      }
+      html[data-theme="dark"] .bento-tile {
+        box-shadow: 0 14px 32px -12px rgba(2, 6, 18, 0.72);
+      }
+      .video-cta-pill {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(12, 20, 38, 0.76);
+        border-color: rgba(255, 255, 255, 0.34);
+      }
+      .welcome-word {
+        animation: none !important;
+        filter: none !important;
+        background-position: 45% center;
+      }
+      .welcome-keynote-beam {
+        animation: none !important;
+        opacity: 0.22;
+      }
+      .peach-emblem-aura,
+      .btn-heartbeat-halo::before,
+      .btn-heartbeat-halo::after {
+        animation: none !important;
+      }
+      .btn-heartbeat-halo {
+        animation: none !important;
+        box-shadow: 0 8px 22px -6px rgba(244, 114, 182, 0.55);
+      }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .btn-heartbeat-halo, .btn-heartbeat-halo::before, .btn-heartbeat-halo::after,
@@ -1056,7 +1099,7 @@
       'use strict';
 
       // ======================================================================
-      // 1. THEME SYNC & LIVE CLOCK
+      // 1. THEME TOGGLE & LIVE THAILAND CLOCK
       // ======================================================================
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
@@ -1074,8 +1117,8 @@
         if (persist) {
           try {
             localStorage.setItem('rjcloud_theme_v3', next);
-            localStorage.setItem('rjcloud_portal_theme_v2', next);
             localStorage.setItem('rjcloud_theme_v2', next);
+            localStorage.setItem('rjcloud_portal_theme_v2', next);
           } catch (_) {}
         }
       }
@@ -1089,7 +1132,11 @@
 
       function updateClock() {
         try {
-          const txt = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' TH';
+          const txt = new Date().toLocaleTimeString('th-TH', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }) + ' TH';
           if (liveClock) liveClock.textContent = txt;
           if (introLiveClock) introLiveClock.textContent = txt;
         } catch (_) {}
@@ -1098,8 +1145,20 @@
       setInterval(updateClock, 15000);
 
       // ======================================================================
-      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (ZERO GLIDE CONTENTION)
+      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (MOBILE-THROTTLED & SCROLL-SAFE)
       // ======================================================================
+      const IS_MOBILE_VIEW = Boolean(
+        window.matchMedia && window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches
+      );
+      let isUserScrolling = false;
+      let scrollIdleTimer = null;
+      window.addEventListener('scroll', function () {
+        if (!IS_MOBILE_VIEW) return;
+        isUserScrolling = true;
+        clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = setTimeout(function () { isUserScrolling = false; }, 140);
+      }, { passive: true });
+
       const portalIntroOverlay = document.getElementById('portalIntroOverlay');
       const portalIntroCard = document.getElementById('portalIntroCard');
       const welcomeCard = document.getElementById('welcomeCard');
@@ -1108,19 +1167,26 @@
 
       function createRoyalDawnCanvasController(cardEl, canvasEl) {
         if (!cardEl || !canvasEl) {
-          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {} };
+          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {}, setVisible: function () {} };
         }
         const ctx = canvasEl.getContext('2d');
         if (!ctx) {
-          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {} };
+          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {}, setVisible: function () {} };
         }
 
         let W = 540, H = 480;
         let running = false;
+        let isVisible = true;
         let rafId = null;
         let lastTs = performance.now();
+        let lastDrawTs = 0;
 
-        const petals = Array.from({ length: 16 }, function (_, i) {
+        const petalCount = IS_MOBILE_VIEW ? 7 : 16;
+        const dustCount = IS_MOBILE_VIEW ? 14 : 30;
+        const xStep = IS_MOBILE_VIEW ? 52 : 28;
+        const minFrameInterval = IS_MOBILE_VIEW ? 33 : 0; // ~30fps cap on mobile, full 60-120fps on desktop
+
+        const petals = Array.from({ length: petalCount }, function (_, i) {
           return {
             x: Math.random(),
             y: Math.random(),
@@ -1134,7 +1200,7 @@
           };
         });
 
-        const dust = Array.from({ length: 30 }, function () {
+        const dust = Array.from({ length: dustCount }, function () {
           return {
             x: Math.random(),
             y: Math.random(),
@@ -1149,7 +1215,7 @@
           const h = Math.max(240, Math.round(cardEl.offsetHeight || 360));
           W = w;
           H = h;
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const dpr = IS_MOBILE_VIEW ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
           const nw = Math.round(W * dpr);
           const nh = Math.round(H * dpr);
           if (canvasEl.width !== nw || canvasEl.height !== nh) {
@@ -1188,6 +1254,7 @@
             { yBase: H * 0.62, amp: 28, freq: 0.0044, spd: -0.34, col: 'rgba(94, 234, 212, 0.13)' },
             { yBase: H * 0.82, amp: 20, freq: 0.0058, spd: 0.48, col: 'rgba(253, 224, 150, 0.18)' }
           ].forEach(function (rb, idx) {
+            if (IS_MOBILE_VIEW && idx === 1) return;
             const g = ctx.createLinearGradient(0, rb.yBase - 55, 0, rb.yBase + 72);
             g.addColorStop(0, 'rgba(0,0,0,0)');
             g.addColorStop(0.45, rb.col);
@@ -1195,7 +1262,7 @@
             ctx.fillStyle = g;
             ctx.beginPath();
             ctx.moveTo(0, H);
-            for (let x = 0; x <= W; x += 28) {
+            for (let x = 0; x <= W; x += xStep) {
               ctx.lineTo(x, rb.yBase + Math.sin(x * rb.freq + t * rb.spd + idx * 2.1) * rb.amp);
             }
             ctx.lineTo(W, H);
@@ -1259,7 +1326,12 @@
         function frame(now) {
           if (!running) return;
           rafId = requestAnimationFrame(frame);
-          if (document.hidden || W <= 0 || H <= 0) return;
+          if (document.hidden || !isVisible || isUserScrolling || W <= 0 || H <= 0) {
+            lastTs = now;
+            return;
+          }
+          if (minFrameInterval > 0 && (now - lastDrawTs) < minFrameInterval) return;
+          lastDrawTs = now;
           const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
           lastTs = now;
           drawFrame(now, dt);
@@ -1270,6 +1342,9 @@
           renderOnce: function () {
             resize();
             drawFrame(performance.now(), 0.016);
+          },
+          setVisible: function (vis) {
+            isVisible = Boolean(vis);
           },
           start: function () {
             if (running) return;
@@ -1287,6 +1362,15 @@
 
       const introFxCtrl = createRoyalDawnCanvasController(portalIntroCard, introFxCanvas);
       const dockFxCtrl = createRoyalDawnCanvasController(welcomeCard, welcomeFxCanvas);
+
+      // Pause Welcome FX canvas automatically when scrolled out of viewport on mobile
+      if (typeof IntersectionObserver !== 'undefined' && welcomeCard) {
+        try {
+          new IntersectionObserver(function (entries) {
+            entries.forEach(function (ent) { dockFxCtrl.setVisible(ent.isIntersecting); });
+          }, { rootMargin: '80px' }).observe(welcomeCard);
+        } catch (_) {}
+      }
 
       function spawnWelcomeRipple(cardEl, ev) {
         if (!cardEl) return;
@@ -2598,6 +2682,15 @@
         let canvasLockedBy2D = false;
         let fallbackRaf = null;
         let cleanupFallbackResize = null;
+        let peachCardVisible = true;
+
+        if (typeof IntersectionObserver !== 'undefined') {
+          try {
+            new IntersectionObserver(function (entries) {
+              entries.forEach(function (ent) { peachCardVisible = ent.isIntersecting; });
+            }, { rootMargin: '120px' }).observe(stage);
+          } catch (_) {}
+        }
 
         function acquireFreshBgCanvas() {
           if (!canvasLockedBy2D) return activeBgCanvas;
@@ -2637,12 +2730,11 @@
           if (!ctx) return;
           canvasLockedBy2D = true;
           fallbackRunning = true;
-
-          let bloom = 0.16, cycleT = 0, lastTs = performance.now();
+          let bloom = 0.16, cycleT = 0, lastTs = performance.now(), lastDraw = 0;
           const resize = function () {
             const w = Math.max(300, Math.round(stage.offsetWidth || 680));
             const h = Math.max(460, Math.round(stage.offsetHeight || 620));
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+            const dpr = IS_MOBILE_VIEW ? 1.15 : Math.min(window.devicePixelRatio || 1, 1.75);
             activeBgCanvas.width = Math.round(w * dpr);
             activeBgCanvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2665,7 +2757,12 @@
           function tick(now) {
             if (mountedExternal) return;
             fallbackRaf = requestAnimationFrame(tick);
-            if (document.hidden) return;
+            if (document.hidden || !peachCardVisible || isUserScrolling) {
+              lastTs = now;
+              return;
+            }
+            if (IS_MOBILE_VIEW && (now - lastDraw) < 30) return;
+            lastDraw = now;
             const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
             lastTs = now;
             const t = now * 0.001;
@@ -2739,9 +2836,8 @@
         }
 
         if (!tryMountExternal()) {
-          if (!window.__COERJ_IS_REAL_HOST) {
-            startPreviewDawnFallback();
-          } else {
+          if (!window.__COERJ_IS_REAL_HOST) startPreviewDawnFallback();
+          else {
             let tries = 0;
             const iv = setInterval(function () {
               tries += 1;
@@ -2753,19 +2849,21 @@
           }
         }
 
-        // Foreground 78 Slow-Motion 3D Fly-Out-of-Screen Peach Petals (Staggered 80ms)
+        // Foreground Slow-Motion 3D Fly-Out-of-Screen Peach Petals (Adaptive Mobile Budget + Off-screen & Scroll Pause)
         if (!pCanvas || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         const pCtx = pCanvas.getContext('2d');
         if (!pCtx) return;
 
         setTimeout(function () {
           function makePetalSprite(blurPx, variant) {
-            const sz = 128, c = document.createElement('canvas');
+            const sz = IS_MOBILE_VIEW ? 88 : 128, c = document.createElement('canvas');
             c.width = sz; c.height = sz;
             const g = c.getContext('2d');
             if (!g) return c;
             g.save(); g.translate(sz * 0.5, sz * 0.5);
-            if (blurPx > 0 && 'filter' in g) g.filter = 'blur(' + blurPx + 'px)';
+            if (!IS_MOBILE_VIEW && blurPx > 0 && 'filter' in g) g.filter = 'blur(' + blurPx + 'px)';
+            const sc = sz / 128;
+            g.scale(sc, sc);
             const gr = g.createRadialGradient(-16, -4, 4, 8, 0, 52);
             if (variant === 0) { gr.addColorStop(0, 'rgba(219,39,119,0.92)'); gr.addColorStop(0.32, 'rgba(251,182,206,0.96)'); gr.addColorStop(1, 'rgba(255,255,255,0.92)'); }
             else if (variant === 1) { gr.addColorStop(0, 'rgba(190,24,93,0.92)'); gr.addColorStop(0.36, 'rgba(244,114,182,0.95)'); gr.addColorStop(1, 'rgba(255,250,252,0.88)'); }
@@ -2778,11 +2876,16 @@
           }
 
           const tiers = [0, 1, 2].map(function (v) {
+            if (IS_MOBILE_VIEW) {
+              const base = makePetalSprite(0, v);
+              return [base, base, base, base];
+            }
             return [makePetalSprite(0, v), makePetalSprite(1.5, v), makePetalSprite(3.8, v), makePetalSprite(7.5, v)];
           });
-          const TOTAL = 78;
+          const TOTAL = IS_MOBILE_VIEW ? 24 : 78;
+          const HERO_SPLIT = IS_MOBILE_VIEW ? 12 : 36;
           function spawnP(p, i, init) {
-            const hero = i < 36;
+            const hero = i < HERO_SPLIT;
             p.variant = i % 3;
             if (hero) {
               p.x = (Math.random() - 0.5) * 0.46; p.y = -0.20 + (Math.random() - 0.5) * 0.28;
@@ -2806,23 +2909,28 @@
           function resizeP() {
             PW = Math.max(300, Math.round(stage.offsetWidth || 680));
             PH = Math.max(420, Math.round(stage.offsetHeight || 620));
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+            const dpr = IS_MOBILE_VIEW ? 1.15 : Math.min(window.devicePixelRatio || 1, 1.75);
             pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
             pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
           }
           resizeP();
           window.addEventListener('resize', resizeP);
           const qStep = function (x) { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
-          let lastT = performance.now(), sDt = 1 / 60;
+          let lastT = performance.now(), lastPetalDraw = 0, sDt = 1 / 60;
 
           function renderPetals(now) {
             requestAnimationFrame(renderPetals);
-            if (document.hidden || PW <= 0 || PH <= 0) return;
+            if (document.hidden || !peachCardVisible || isUserScrolling || PW <= 0 || PH <= 0) {
+              lastT = now;
+              return;
+            }
+            if (IS_MOBILE_VIEW && (now - lastPetalDraw) < 28) return;
+            lastPetalDraw = now;
             const rDt = Math.min(0.05, Math.max(0.001, (now - lastT) * 0.001));
             lastT = now; sDt += (rDt - sDt) * 0.16;
             const dt = sDt, t = now * 0.001;
             pCtx.clearRect(0, 0, PW, PH);
-            petals.sort(function (a, b) { return b.z - a.z; });
+            if (!IS_MOBILE_VIEW) petals.sort(function (a, b) { return b.z - a.z; });
             const focal = Math.min(PW, PH) * 0.62, pivX = PW * 0.50, pivY = PH * 0.44;
             for (let i = 0; i < petals.length; i++) {
               const p = petals[i];
@@ -2837,13 +2945,18 @@
               if (sx < -drawSz || sx > PW + drawSz || sy < -drawSz || sy > PH + drawSz) continue;
               const alpha = qStep((1.24 - p.z) / 0.24) * qStep((p.z - 0.06) / 0.12) * (p.z < 0.18 ? 0.64 : 0.90);
               if (alpha < 0.02) continue;
-              const bC = Math.max(0, Math.min(3, (0.64 - p.z) / 0.18));
-              const t0 = Math.floor(bC), t1 = Math.min(3, t0 + 1), bl = qStep(bC - t0);
               const set = tiers[p.variant];
               pCtx.save(); pCtx.translate(sx, sy); pCtx.rotate(p.rotZ);
               pCtx.scale(0.46 + 0.54 * Math.abs(Math.cos(p.yaw)), 0.28 + 0.72 * Math.abs(Math.cos(p.pitch)));
-              if (bl < 0.98) { pCtx.globalAlpha = alpha * (1 - bl); pCtx.drawImage(set[t0], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
-              if (bl > 0.02 && t1 !== t0) { pCtx.globalAlpha = alpha * bl; pCtx.drawImage(set[t1], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
+              if (IS_MOBILE_VIEW) {
+                pCtx.globalAlpha = alpha;
+                pCtx.drawImage(set[0], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz);
+              } else {
+                const bC = Math.max(0, Math.min(3, (0.64 - p.z) / 0.18));
+                const t0 = Math.floor(bC), t1 = Math.min(3, t0 + 1), bl = qStep(bC - t0);
+                if (bl < 0.98) { pCtx.globalAlpha = alpha * (1 - bl); pCtx.drawImage(set[t0], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
+                if (bl > 0.02 && t1 !== t0) { pCtx.globalAlpha = alpha * bl; pCtx.drawImage(set[t1], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
+              }
               pCtx.restore();
             }
           }
