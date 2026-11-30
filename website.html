@@ -362,6 +362,44 @@
     .myth-item.is-open .myth-chevron { transform: rotate(180deg); }
     .myth-chevron { transition: transform 0.26s ease; }
 
+    /* MDT YouTube Preview Window */
+    .mdt-preview-window {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 20px;
+      text-decoration: none;
+      color: var(--neu-text);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .mdt-preview-window:hover {
+      transform: translateY(-2px);
+      border-color: var(--neu-rose-soft);
+    }
+    .mdt-preview-window:hover .mdt-preview-thumb {
+      transform: scale(1.04);
+    }
+    .mdt-preview-thumb {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mdt-play-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(217, 72, 107, 0.92);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      transition: transform 0.22s ease, background-color 0.22s ease;
+    }
+    .mdt-preview-window:hover .mdt-play-badge {
+      transform: scale(1.08);
+      background: rgba(225, 29, 72, 0.98);
+    }
+
     /* ========================================================================
      * 4. MINIMAL PEACH BLOSSOM SCROLL AMBIENT LIGHT & SECTION INDICATOR
      * ======================================================================== */
@@ -783,21 +821,23 @@
     <!-- ======================================================================
          SECTION 6: Multidisciplinary Team : MDT
          ====================================================================== -->
-    <section id="sec-mdt" class="neu-card p-6 sm:p-8 space-y-5">
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">
-            Multidisciplinary Team : MDT
-          </h2>
-          <a
-            href="https://organttls.coerj.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="neu-btn-teal touch-target px-5 py-2.5 text-xs sm:text-sm font-display font-bold"
-          >
-            MDT conference ประจำปี 2570 ↗
-          </a>
-        </div>
+    <section id="sec-mdt" class="neu-card p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display font-extrabold text-xl sm:text-2xl m-0">
+          Multidisciplinary Team : MDT
+        </h2>
+        <a
+          href="https://organttls.coerj.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="neu-btn-teal touch-target px-5 py-2.5 text-xs sm:text-sm font-display font-bold"
+        >
+          MDT conference ประจำปี 2570 ↗
+        </a>
+      </div>
+
+      <!-- Sub-topic 1: Transplant Coordinators -->
+      <div class="space-y-4">
         <div class="neu-inset p-4 sm:p-5 space-y-1">
           <h3 class="font-display font-bold text-base sm:text-lg m-0" style="color: var(--neu-teal);">
             Transplant Coordinators
@@ -806,29 +846,66 @@
             ให้คำปรึกษาแนะนำแก่ผู้ป่วยก่อนและหลังปลูกถ่ายอวัยวะแบบองค์รวม และการรับบริจาคอวัยวะจากญาติผู้เสียชีวิตสมองตาย
           </p>
         </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <button
+              type="button"
+              data-mdt-group="coordinators"
+              data-yt-id="hVPPGyFDTfc"
+              data-yt-url="https://www.youtube.com/watch?v=hVPPGyFDTfc"
+              data-yt-title="Brain Death"
+              class="neu-btn is-active touch-target py-3.5 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>Brain Death</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+            <button
+              type="button"
+              data-mdt-group="coordinators"
+              data-yt-id="W-4eLqVt6as"
+              data-yt-url="https://www.youtube.com/watch?v=W-4eLqVt6as"
+              data-yt-title="การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย"
+              class="neu-btn touch-target py-3.5 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+          </div>
+
+          <a
+            id="mdtPreviewLink-coordinators"
+            href="https://www.youtube.com/watch?v=hVPPGyFDTfc"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="เปิดดูวิดีโอ YouTube: Brain Death"
+            class="lg:col-span-5 mdt-preview-window neu-inset p-3 gap-2.5"
+          >
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900">
+              <img
+                id="mdtPreviewImg-coordinators"
+                src="https://i.ytimg.com/vi/hVPPGyFDTfc/hqdefault.jpg"
+                onerror="this.onerror=null;this.src='https://placehold.co/640x360/1c222b/5eead4?text=YouTube+VDO';"
+                alt="ตัวอย่างวิดีโอ Brain Death"
+                class="mdt-preview-thumb w-full h-full object-cover block"
+              />
+              <div class="absolute inset-0 bg-slate-950/25 flex items-center justify-center">
+                <span class="mdt-play-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span id="mdtPreviewTitle-coordinators" class="font-display font-bold text-xs sm:text-sm leading-snug line-clamp-2">
+                Brain Death
+              </span>
+              <span class="font-mono text-[11px] font-bold shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
+            </div>
+          </a>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-        <a
-          href="https://www.youtube.com/watch?v=hVPPGyFDTfc"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
-        >
-          <span>Brain Death</span>
-          <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
-        </a>
-        <a
-          href="https://www.youtube.com/watch?v=W-4eLqVt6as"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
-        >
-          <span>การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย</span>
-          <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
-        </a>
-      </div>
-
+      <!-- Sub-topic 2: Transplant Ward -->
       <div class="pt-4 border-t space-y-4" style="border-color: var(--neu-border-soft);">
         <div class="neu-inset p-4 sm:p-5 space-y-1">
           <h3 class="font-display font-bold text-base sm:text-lg m-0" style="color: var(--neu-teal);">
@@ -839,64 +916,109 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              data-mdt-group="ward"
+              data-yt-id="9W1sKQpNoAM"
+              data-yt-url="https://www.youtube.com/watch?v=9W1sKQpNoAM"
+              data-yt-title="EP 1 การปฏิบัติตัวหลังผ่าตัด"
+              class="neu-btn is-active touch-target py-3.5 px-4 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>EP 1 การปฏิบัติตัวหลังผ่าตัด</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+            <button
+              type="button"
+              data-mdt-group="ward"
+              data-yt-id="wGWDa7Y7Dwo"
+              data-yt-url="https://www.youtube.com/watch?v=wGWDa7Y7Dwo"
+              data-yt-title="EP 2 ภาพรวมการปลูกถ่ายไต"
+              class="neu-btn touch-target py-3.5 px-4 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>EP 2 ภาพรวมการปลูกถ่ายไต</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+            <button
+              type="button"
+              data-mdt-group="ward"
+              data-yt-id="zxDkx_Akqbg"
+              data-yt-url="https://www.youtube.com/watch?v=zxDkx_Akqbg"
+              data-yt-title="Ep 3 การปฏิบัติตัวหลังปลูกถ่าย ยา"
+              class="neu-btn touch-target py-3.5 px-4 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>Ep 3 การปฏิบัติตัวหลังปลูกถ่าย ยา</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+            <button
+              type="button"
+              data-mdt-group="ward"
+              data-yt-id="sAFiLzBC1Ho"
+              data-yt-url="https://www.youtube.com/watch?v=sAFiLzBC1Ho"
+              data-yt-title="EP 4 โภชนาการอาหาร"
+              class="neu-btn touch-target py-3.5 px-4 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>EP 4 โภชนาการอาหาร</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+            <button
+              type="button"
+              data-mdt-group="ward"
+              data-yt-id="D9VFbB8DkQQ"
+              data-yt-url="https://www.youtube.com/watch?v=D9VFbB8DkQQ"
+              data-yt-title="Ep 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต"
+              class="neu-btn touch-target py-3.5 px-4 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>Ep 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+            <button
+              type="button"
+              data-mdt-group="ward"
+              data-yt-id="CwE-xwgVbOc"
+              data-yt-url="https://www.youtube.com/watch?v=CwE-xwgVbOc"
+              data-yt-title="EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่าง ๆ"
+              class="neu-btn touch-target py-3.5 px-4 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่าง ๆ</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+          </div>
+
           <a
+            id="mdtPreviewLink-ward"
             href="https://www.youtube.com/watch?v=9W1sKQpNoAM"
             target="_blank"
             rel="noopener noreferrer"
-            class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            aria-label="เปิดดูวิดีโอ YouTube: EP 1 การปฏิบัติตัวหลังผ่าตัด"
+            class="lg:col-span-5 mdt-preview-window neu-inset p-3 gap-2.5"
           >
-            <span>EP 1 การปฏิบัติตัวหลังผ่าตัด</span>
-            <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
-          </a>
-          <a
-            href="https://www.youtube.com/watch?v=wGWDa7Y7Dwo"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
-          >
-            <span>EP 2 ภาพรวมการปลูกถ่ายไต</span>
-            <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
-          </a>
-          <a
-            href="https://www.youtube.com/watch?v=zxDkx_Akqbg"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
-          >
-            <span>Ep 3 การปฏิบัติตัวหลังปลูกถ่าย ยา</span>
-            <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
-          </a>
-          <a
-            href="https://www.youtube.com/watch?v=sAFiLzBC1Ho"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
-          >
-            <span>EP 4 โภชนาการอาหาร</span>
-            <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
-          </a>
-          <a
-            href="https://www.youtube.com/watch?v=D9VFbB8DkQQ"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
-          >
-            <span>Ep 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต</span>
-            <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
-          </a>
-          <a
-            href="https://www.youtube.com/watch?v=CwE-xwgVbOc"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
-          >
-            <span>EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่าง ๆ</span>
-            <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900">
+              <img
+                id="mdtPreviewImg-ward"
+                src="https://i.ytimg.com/vi/9W1sKQpNoAM/hqdefault.jpg"
+                onerror="this.onerror=null;this.src='https://placehold.co/640x360/1c222b/5eead4?text=YouTube+VDO';"
+                alt="ตัวอย่างวิดีโอ EP 1 การปฏิบัติตัวหลังผ่าตัด"
+                class="mdt-preview-thumb w-full h-full object-cover block"
+              />
+              <div class="absolute inset-0 bg-slate-950/25 flex items-center justify-center">
+                <span class="mdt-play-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span id="mdtPreviewTitle-ward" class="font-display font-bold text-xs sm:text-sm leading-snug line-clamp-2">
+                EP 1 การปฏิบัติตัวหลังผ่าตัด
+              </span>
+              <span class="font-mono text-[11px] font-bold shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
+            </div>
           </a>
         </div>
       </div>
 
+      <!-- Sub-topic 3: Transplant Teams ทีมผ่าตัดปลูกถ่ายอวัยวะ -->
       <div class="pt-4 border-t space-y-4" style="border-color: var(--neu-border-soft);">
         <div class="neu-inset p-4 sm:p-5 space-y-1">
           <h3 class="font-display font-bold text-base sm:text-lg m-0" style="color: var(--neu-teal);">
@@ -907,15 +1029,49 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-7 flex flex-col justify-center">
+            <button
+              type="button"
+              data-mdt-group="teams"
+              data-yt-id="wQeQI8wCKHk"
+              data-yt-url="https://www.youtube.com/watch?v=wQeQI8wCKHk"
+              data-yt-title="Kidney Procurement"
+              class="neu-btn is-active touch-target py-3.5 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            >
+              <span>Kidney Procurement</span>
+              <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">VDO</span>
+            </button>
+          </div>
+
           <a
+            id="mdtPreviewLink-teams"
             href="https://www.youtube.com/watch?v=wQeQI8wCKHk"
             target="_blank"
             rel="noopener noreferrer"
-            class="neu-btn touch-target py-4 px-5 font-display font-bold text-xs sm:text-sm justify-between text-left"
+            aria-label="เปิดดูวิดีโอ YouTube: Kidney Procurement"
+            class="lg:col-span-5 mdt-preview-window neu-inset p-3 gap-2.5"
           >
-            <span>Kidney Procurement</span>
-            <span class="font-mono text-xs shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900">
+              <img
+                id="mdtPreviewImg-teams"
+                src="https://i.ytimg.com/vi/wQeQI8wCKHk/hqdefault.jpg"
+                onerror="this.onerror=null;this.src='https://placehold.co/640x360/1c222b/5eead4?text=YouTube+VDO';"
+                alt="ตัวอย่างวิดีโอ Kidney Procurement"
+                class="mdt-preview-thumb w-full h-full object-cover block"
+              />
+              <div class="absolute inset-0 bg-slate-950/25 flex items-center justify-center">
+                <span class="mdt-play-badge" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <span id="mdtPreviewTitle-teams" class="font-display font-bold text-xs sm:text-sm leading-snug line-clamp-2">
+                Kidney Procurement
+              </span>
+              <span class="font-mono text-[11px] font-bold shrink-0" style="color: var(--neu-rose);">YouTube ↗</span>
+            </div>
           </a>
         </div>
       </div>
@@ -958,6 +1114,13 @@
       <span class="inline-block px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="color: var(--neu-teal); box-shadow: var(--shadow-pressed-sm);">PREVIEW SANDBOX MODE</span>
       <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">
         บนโดเมนจริง (<b>coerj.com</b>) ปุ่มนี้จะละลายฉากกลับไปยัง <b>index.html</b> (พอร์ทัล 3 การ์ด) อัตโนมัติค่ะ — ในหน้าพรีวิวนี้พี่สามารถกดปุ่มด้านล่างเพื่อชมหน้าเว็บไซต์ต่อได้เลยค่ะ
+      </p>
+      <button id="stayInWebBtn" type="button" class="neu-btn px-5 py-2 text-xs font-display font-bold">
+        อยู่ในหน้าเว็บไซต์นี้ต่อ
+      </button>
+    </div>
+  </div>
+
   <!-- Minimal Peach Blossom Scroll Ambient Indicator -->
   <div id="peachScrollAmbient" class="peach-scroll-ambient" aria-live="polite" aria-atomic="true">
     <span class="peach-ambient-dot" aria-hidden="true"></span>
@@ -1387,6 +1550,40 @@
           btn.addEventListener('click', function () {
             const parent = btn.closest('.myth-item');
             if (parent) parent.classList.toggle('is-open');
+          });
+        });
+      }
+
+      function initMdtVideoPreviews() {
+        const buttons = document.querySelectorAll('[data-mdt-group][data-yt-id]');
+        if (!buttons.length) return;
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const group = btn.getAttribute('data-mdt-group');
+            const ytId = btn.getAttribute('data-yt-id');
+            const ytUrl = btn.getAttribute('data-yt-url');
+            const ytTitle = btn.getAttribute('data-yt-title') || '';
+
+            document.querySelectorAll('[data-mdt-group="' + group + '"]').forEach(function (el) {
+              el.classList.toggle('is-active', el === btn);
+            });
+
+            const linkEl = document.getElementById('mdtPreviewLink-' + group);
+            const imgEl = document.getElementById('mdtPreviewImg-' + group);
+            const titleEl = document.getElementById('mdtPreviewTitle-' + group);
+
+            if (linkEl && ytUrl) {
+              linkEl.href = ytUrl;
+              linkEl.setAttribute('aria-label', 'เปิดดูวิดีโอ YouTube: ' + ytTitle);
+            }
+            if (imgEl && ytId) {
+              imgEl.src = 'https://i.ytimg.com/vi/' + ytId + '/hqdefault.jpg';
+              imgEl.alt = 'ตัวอย่างวิดีโอ ' + ytTitle;
+            }
+            if (titleEl) {
+              titleEl.textContent = ytTitle;
+            }
           });
         });
       }
@@ -2453,6 +2650,7 @@
         setInterval(function () { refreshRedCross24hStats(false); }, 60 * 60 * 1000);
         renderOrganMap();
         renderMythAccordion();
+        initMdtVideoPreviews();
         initPeachScrollAmbient();
         bootHeroPeachScene();
         updateWebMusicUi();
