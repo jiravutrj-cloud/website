@@ -660,29 +660,6 @@
 
     .portal-audio-bar { display: none; align-items: center; gap: 6px; }
     .portal-audio-bar.is-visible { display: inline-flex; }
-    .welcome-live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
-      border-radius: 9999px;
-      background: rgba(8, 15, 34, 0.50);
-      border: 1px solid rgba(255, 244, 224, 0.36);
-      color: #fffbeb;
-      font-family: 'Anuphan', 'Prompt', sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(6px);
-      pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .welcome-live-pill.is-active { opacity: 1; transform: translateY(0); }
-    .mini-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
-    .mini-eq span { width: 2.2px; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #fde68a, #5eead4, #fda4af); animation: miniEqBounce 0.72s ease-in-out infinite; transform-origin: bottom; }
-    .mini-eq span:nth-child(2) { animation-delay: 0.16s; }
-    .mini-eq span:nth-child(3) { animation-delay: 0.32s; }
-    @keyframes miniEqBounce { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
 
     @media (prefers-reduced-motion: reduce) {
       .btn-heartbeat-halo, .btn-heartbeat-halo::before, .btn-heartbeat-halo::after,
@@ -928,13 +905,8 @@
             </div>
           </div>
 
-          <!-- Bottom Live AI Status Pill -->
-          <div class="relative z-20 flex items-center justify-center min-h-[36px]">
-            <span id="welcomeLivePill" class="welcome-live-pill">
-              <span class="mini-eq" aria-hidden="true"><span></span><span></span><span></span></span>
-              <span id="welcomeLiveText">AI กำลังแนะนำพอร์ทัล...</span>
-            </span>
-          </div>
+          <!-- Clean Bottom Spacer (No Distracting Subtitles) -->
+          <div class="relative z-20 min-h-[20px]" aria-hidden="true"></div>
         </section>
 
         <!-- CARD 2 (BOTTOM-LEFT): AUTOPLAY LOOPING VIMEO -> WEBSITE ORGAN CLOUD 2.0 -->
@@ -1400,8 +1372,6 @@
       const portalVoiceLabel = document.getElementById('portalVoiceLabel');
       const portalMusicBtn = document.getElementById('portalMusicBtn');
       const portalMusicLabel = document.getElementById('portalMusicLabel');
-      const welcomeLivePill = document.getElementById('welcomeLivePill');
-      const welcomeLiveText = document.getElementById('welcomeLiveText');
 
       const seamlessNavVeil = document.getElementById('seamlessNavVeil');
       const seamlessVeilTitle = document.getElementById('seamlessVeilTitle');
@@ -1509,6 +1479,29 @@
           try { gwAudioCtx.resume(); } catch (_) {}
         }
         return gwAudioCtx;
+      }
+
+      // Timeout-safe AudioContext resume (prevents infinite hang when browser blocks autoplay)
+      function safeResumeGwAudioCtx(ctx, timeoutMs) {
+        if (!ctx || ctx.state === 'running') return Promise.resolve(true);
+        return new Promise(function (resolve) {
+          let settled = false;
+          const fin = function (ok) { if (!settled) { settled = true; resolve(ok); } };
+          const tm = setTimeout(function () { fin(ctx.state === 'running'); }, timeoutMs || 300);
+          try {
+            const p = ctx.resume();
+            if (p && typeof p.then === 'function') {
+              p.then(function () { clearTimeout(tm); fin(ctx.state === 'running'); })
+               .catch(function () { clearTimeout(tm); fin(false); });
+            } else {
+              clearTimeout(tm);
+              fin(ctx.state === 'running');
+            }
+          } catch (_) {
+            clearTimeout(tm);
+            fin(false);
+          }
+        });
       }
 
       // Deferred Concert Hall Impulse Response (attached AFTER welcome card glide finishes -> 120fps!)
@@ -1849,11 +1842,11 @@
         if (!window.__COERJ_IS_REAL_HOST || !seg || !seg.edgeFile || gwEdgeProbeMissCount >= 2) return null;
         const exts = ['.wav', '.mp3'];
         for (let i = 0; i < exts.length; i++) {
-          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202747';
+          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202753';
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2200) : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2800) : null;
           try {
-            const res = await fetch(url, { cache: 'force-cache', signal: ctrl ? ctrl.signal : undefined });
+            const res = await fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined });
             if (tm) clearTimeout(tm);
             if (!res.ok) continue;
             const ct = String(res.headers.get('content-type') || '').toLowerCase();
@@ -2008,10 +2001,10 @@
               }
             }
 
-            // 4. Live Apps Script Studio TTS (Sequential, clean timeout to avoid hanging)
+            // 4. Live Apps Script Studio TTS (Cold-Start Resilient Timeout)
             const attempts = [
-              { delayMs: 0, timeoutMs: 16000, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
-              { delayMs: 900, timeoutMs: 16000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
+              { delayMs: 0, timeoutMs: 20000, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
+              { delayMs: 900, timeoutMs: 18000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
             ];
 
             for (let a = 0; a < attempts.length; a++) {
@@ -2025,14 +2018,6 @@
               }
             }
 
-            // 5. Final Direct Gemini TTS fallback on real host if Apps Script fails
-            if (window.__COERJ_IS_REAL_HOST) {
-              const fallbackDirect = await requestTtsFromGeminiDirect(seg);
-              if (fallbackDirect && fallbackDirect.size >= MIN_VALID_AUDIO_BYTES) {
-                idbPutAudioBlob(cacheKey, fallbackDirect);
-                return fallbackDirect;
-              }
-            }
             if (gwLastTtsError) console.warn('[organ cloud 2.0 Voice]', seg.key, gwLastTtsError);
             return null;
           } finally {
@@ -2044,43 +2029,34 @@
         return job;
       }
 
-      // Smart Silence Trimmer + Direct PCM16 WAV -> WebAudio AudioBuffer Decoder
       function trimAudioBufferSilence(ctx, audioBuf) {
+        if (!ctx || !audioBuf || audioBuf.duration < 0.35) return audioBuf;
         try {
-          if (!ctx || !audioBuf || audioBuf.length < 2400) return audioBuf;
-          const sr = audioBuf.sampleRate;
-          const numCh = audioBuf.numberOfChannels;
           const ch0 = audioBuf.getChannelData(0);
-          const threshold = 0.0055;
-
-          let startIdx = 0;
-          while (startIdx < ch0.length && Math.abs(ch0[startIdx]) < threshold) startIdx++;
-          let endIdx = ch0.length - 1;
-          while (endIdx > startIdx && Math.abs(ch0[endIdx]) < threshold) endIdx--;
-
-          const padHead = Math.floor(sr * 0.025);
-          const padTail = Math.floor(sr * 0.050);
-          const safeStart = Math.max(0, startIdx - padHead);
-          const safeEnd = Math.min(ch0.length - 1, endIdx + padTail);
-          const newLen = safeEnd - safeStart + 1;
-
-          if (newLen < Math.floor(sr * 0.25) || newLen >= ch0.length - Math.floor(sr * 0.08)) {
+          const sr = audioBuf.sampleRate;
+          let st = 0;
+          let en = ch0.length - 1;
+          while (st < ch0.length && Math.abs(ch0[st]) < 0.0055) st++;
+          while (en > st && Math.abs(ch0[en]) < 0.0055) en--;
+          const safeSt = Math.max(0, st - Math.floor(sr * 0.025));
+          const safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.05));
+          const nLen = safeEn - safeSt + 1;
+          if (nLen <= Math.floor(sr * 0.25) || nLen >= ch0.length - Math.floor(sr * 0.08)) {
             return audioBuf;
           }
-
-          const trimmed = ctx.createBuffer(numCh, newLen, sr);
-          const fadeSamples = Math.min(Math.floor(sr * 0.010), Math.floor(newLen * 0.15));
-          for (let c = 0; c < numCh; c++) {
+          const tr = ctx.createBuffer(audioBuf.numberOfChannels, nLen, sr);
+          const fLen = Math.min(Math.floor(sr * 0.01), Math.floor(nLen * 0.15));
+          for (let c = 0; c < audioBuf.numberOfChannels; c++) {
             const src = audioBuf.getChannelData(c);
-            const dst = trimmed.getChannelData(c);
-            for (let i = 0; i < newLen; i++) {
-              let v = src[safeStart + i];
-              if (i < fadeSamples) v *= (i / fadeSamples);
-              else if (i >= newLen - fadeSamples) v *= ((newLen - 1 - i) / fadeSamples);
-              dst[i] = v;
+            const dst = tr.getChannelData(c);
+            for (let i = 0; i < nLen; i++) {
+              let val = src[safeSt + i];
+              if (i < fLen) val *= (i / fLen);
+              else if (i >= nLen - fLen) val *= ((nLen - 1 - i) / fLen);
+              dst[i] = val;
             }
           }
-          return trimmed;
+          return tr;
         } catch (_) {
           return audioBuf;
         }
@@ -2160,9 +2136,8 @@
         const ctx = ensureGwSymphonyGraph();
         if (!ctx || !gwVoiceIn) return false;
         try {
-          if (ctx.state !== 'running') {
-            try { await ctx.resume(); } catch (_) {}
-          }
+          const isRunning = await safeResumeGwAudioCtx(ctx, 320);
+          if (!isRunning || gwVoiceSessionId !== sid) return false;
           const audioBuf = await decodeStudioBlobToBuffer(blob, cacheKey);
           if (!audioBuf || gwVoiceSessionId !== sid) return false;
 
@@ -2204,6 +2179,14 @@
       function playGwWavViaHtmlAudio(blob, sid) {
         return new Promise(function (resolve) {
           if (gwVoiceSessionId !== sid || !blob || blob.size < MIN_VALID_AUDIO_BYTES) { resolve(false); return; }
+          let settled = false;
+          let guardTm = null;
+          const finish = function (ok) {
+            if (settled) return;
+            settled = true;
+            if (guardTm) clearTimeout(guardTm);
+            resolve(ok);
+          };
           try {
             if (!gwSharedAudio) {
               gwSharedAudio = new Audio();
@@ -2217,14 +2200,21 @@
             gwActiveUrl = url;
             gwSharedAudio.src = url;
             gwSharedAudio.volume = 1.0;
-            gwSharedAudio.onended = function () { resolve(true); };
-            gwSharedAudio.onerror = function () { resolve(false); };
+            guardTm = setTimeout(function () { finish(true); }, 28000);
+            gwSharedAudio.onloadedmetadata = function () {
+              if (gwSharedAudio.duration && isFinite(gwSharedAudio.duration)) {
+                clearTimeout(guardTm);
+                guardTm = setTimeout(function () { finish(true); }, Math.ceil(gwSharedAudio.duration * 1000) + 1500);
+              }
+            };
+            gwSharedAudio.onended = function () { finish(true); };
+            gwSharedAudio.onerror = function () { finish(false); };
             const p = gwSharedAudio.play();
             if (p && typeof p.catch === 'function') {
-              p.catch(function () { resolve(false); });
+              p.catch(function () { finish(false); });
             }
           } catch (_) {
-            resolve(false);
+            finish(false);
           }
         });
       }
@@ -2236,9 +2226,7 @@
         return await playGwWavViaHtmlAudio(blob, sid);
       }
 
-      // Quota-Safe Pre-Warmer:
-      // - If Edge ./audio/*.wav exists -> pre-warms all clips cleanly
-      // - If Live TTS -> pre-warms ONLY clip #1 (p1) so we NEVER hit Gemini TTS 429 rate limits!
+      // Edge-Only Pre-Warmer: warms ./audio/*.wav instantly without locking Live TTS on cold start
       let gwPrewarmStarted = false;
       function warmPortalWelcomeAudioPipeline() {
         if (gwPrewarmStarted) return;
@@ -2249,21 +2237,20 @@
             if (p1Edge && p1Edge.size >= MIN_VALID_AUDIO_BYTES) {
               gwMemClipCache.set('coerj_portal_v3_' + PORTAL_WELCOME_SEGMENTS[0].key, p1Edge);
               for (let i = 1; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
-                await fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[i], 'coerj_portal_v3');
+                const seg = PORTAL_WELCOME_SEGMENTS[i];
+                const b = await tryFetchEdgeAudioBlob(seg);
+                if (b && b.size >= MIN_VALID_AUDIO_BYTES) {
+                  gwMemClipCache.set('coerj_portal_v3_' + seg.key, b);
+                }
               }
-              return;
             }
-            // Live TTS mode: warm ONLY clip #1 so tap-to-speak starts fast without triggering 429
-            await fetchStudioSegmentBlob(PORTAL_WELCOME_SEGMENTS[0], 'coerj_portal_v3');
           } catch (_) {}
         })();
       }
 
-      function updatePortalVoiceUi(pillText, isActive) {
-        if (welcomeLiveText && pillText) welcomeLiveText.textContent = pillText;
-        if (welcomeLivePill) welcomeLivePill.classList.toggle('is-active', Boolean(isActive));
+      function updatePortalVoiceUi() {
         if (portalVoiceLabel) {
-          portalVoiceLabel.textContent = gwVoicePlaying ? '❚❚ หยุดเสียง AI' : '▶ เสียง AI';
+          portalVoiceLabel.textContent = (gwVoicePlaying || gwVoiceLoading) ? '❚❚ หยุดเสียง AI' : '▶ เสียง AI';
         }
       }
 
@@ -2274,7 +2261,7 @@
         gwVoicePlaying = true;
         gwVoiceLoading = true;
         gwLastTtsError = '';
-        updatePortalVoiceUi('กำลังเชื่อมต่อเสียง AI ต้อนรับ (ไทย / EN)...', true);
+        updatePortalVoiceUi();
 
         const ensureClip = function (idx) {
           if (idx < 0 || idx >= PORTAL_WELCOME_SEGMENTS.length) return Promise.resolve(null);
@@ -2298,7 +2285,7 @@
 
           if (!gwMemClipCache.has(cKey)) {
             gwVoiceLoading = true;
-            updatePortalVoiceUi('กำลังเตรียมเสียง AI (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')...', true);
+            updatePortalVoiceUi();
           }
 
           const blob = await ensureClip(i);
@@ -2319,12 +2306,7 @@
 
           gwVoiceLoading = false;
           duckGwMusic(true);
-          updatePortalVoiceUi(
-            i < 3
-              ? 'AI กำลังกล่าวต้อนรับ (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')'
-              : 'AI Welcome • English (' + (i + 1) + '/' + PORTAL_WELCOME_SEGMENTS.length + ')',
-            true
-          );
+          updatePortalVoiceUi();
 
           const ok = await playGwWavBlob(blob, sid, cKey);
           if (gwVoiceSessionId !== sid) return;
@@ -2341,12 +2323,10 @@
           gwVoiceLoading = false;
           gwActiveTrack = '';
           duckGwMusic(false);
-          if (playedCount > 0) {
-            updatePortalVoiceUi('แตะการ์ดเพื่อฟังเสียงต้อนรับอีกครั้ง', false);
-          } else {
-            const errNote = gwLastTtsError ? (' (' + gwLastTtsError + ')') : '';
-            updatePortalVoiceUi('เสียง AI ไม่ตอบสนอง' + errNote + ' • แตะการ์ดเพื่อลองใหม่', true);
+          if (playedCount === 0 && gwLastTtsError) {
+            console.warn('[organ cloud 2.0 Portal Voice] Unavailable:', gwLastTtsError);
           }
+          updatePortalVoiceUi();
         }
       }
 
@@ -2462,7 +2442,7 @@
           unlockGwAudioGesture();
           if (gwVoicePlaying || gwVoiceLoading) {
             stopGwVoice();
-            updatePortalVoiceUi('หยุดเสียง AI ต้อนรับแล้ว • แตะการ์ดเพื่อฟังใหม่', false);
+            updatePortalVoiceUi();
           } else {
             if (!gwMusicEnabled) startGwMusic(false);
             startPortalWelcomeNarration();
