@@ -1223,7 +1223,7 @@
       let webMusicTimer = null, webMusicOn = false, webMusicDucked = false, webBarIdx = 0;
 
       let webVoiceSessionId = 0, webVoicePlaying = false, webVoiceLoading = false;
-      let webActiveVoiceSrc = null, webEdgeMissCount = 0;
+      let webActiveVoiceSrc = null, webEdgeMissCount = 0, webLastTtsError = '';
       const webMemAudioCache = new Map();
       const webDecodedBufCache = new Map();
       const webInflightCache = new Map();
@@ -1469,50 +1469,71 @@
         try { db.transaction('clips', 'readwrite').objectStore('clips').put(blob, key); } catch (_) {}
       }
 
+      function detectWebAudioMime(raw) {
+        if (!raw || raw.length < 12) return '';
+        if (raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46 &&
+            raw[8] === 0x57 && raw[9] === 0x41 && raw[10] === 0x56 && raw[11] === 0x45) return 'audio/wav';
+        if ((raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) ||
+            (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0)) return 'audio/mpeg';
+        if (raw[0] === 0x4F && raw[1] === 0x67 && raw[2] === 0x67 && raw[3] === 0x53) return 'audio/ogg';
+        if (raw[4] === 0x66 && raw[5] === 0x74 && raw[6] === 0x79 && raw[7] === 0x70) return 'audio/mp4';
+        return '';
+      }
+
       function webBase64ToWavBlob(b64, sampleRate) {
         try {
-          let clean = String(b64 || '').replace(/^data:audio\/[^;]+;base64,/, '').replace(/[\r\n\s]+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+          let clean = String(b64 || '').replace(/^data:audio\/[^;]+;base64,/i, '').replace(/[\r\n\s]+/g, '').replace(/-/g, '+').replace(/_/g, '/');
           while (clean.length % 4 !== 0) clean += '=';
           const bin = window.atob(clean);
           const raw = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
-          if (raw.length > 44 && raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46) {
-            return new Blob([raw], { type: 'audio/wav' });
-          }
+          if (raw.byteLength < 64) return null;
+          const cMime = detectWebAudioMime(raw);
+          if (cMime) return new Blob([raw], { type: cMime });
           const sr = sampleRate || 24000;
-          const buf = new ArrayBuffer(44 + raw.length);
+          const dataLen = raw.byteLength - (raw.byteLength % 2);
+          const buf = new ArrayBuffer(44 + dataLen);
           const v = new DataView(buf);
           const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-          ws(0, 'RIFF'); v.setUint32(4, 36 + raw.length, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+          ws(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); ws(8, 'WAVE'); ws(12, 'fmt ');
           v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
           v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
-          v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, raw.length, true);
-          new Uint8Array(buf, 44).set(raw);
+          v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, dataLen, true);
+          new Uint8Array(buf, 44).set(raw.subarray(0, dataLen));
           return new Blob([buf], { type: 'audio/wav' });
         } catch (_) { return null; }
       }
 
-      function extractWebTtsPayload(data) {
-        if (!data || typeof data !== 'object') return { b64: '', sampleRate: 24000 };
-        const direct = data.audioBase64 || data.audio || data.audioContent || data.base64 || data.data;
-        if (typeof direct === 'string' && direct.length > 64) {
-          return { b64: direct, sampleRate: 24000 };
+      function extractWebTtsPayload(data, depth) {
+        if (!data || typeof data !== 'object' || (depth || 0) > 3) return { b64: '', sampleRate: 24000, err: '' };
+        const errMsg = data.error ? String(typeof data.error === 'object' ? (data.error.message || JSON.stringify(data.error)) : data.error) : '';
+        const keys = ['audioBase64', 'audio', 'audioContent', 'base64', 'audioUrl', 'data'];
+        for (let i = 0; i < keys.length; i++) {
+          const val = data[keys[i]];
+          if (typeof val === 'string' && val.length > 64) return { b64: val, sampleRate: 24000, err: '' };
         }
-        const inline =
-          data.inlineData ||
-          (data.candidates &&
-            data.candidates[0] &&
-            data.candidates[0].content &&
-            data.candidates[0].content.parts &&
-            data.candidates[0].content.parts[0] &&
-            data.candidates[0].content.parts[0].inlineData);
+        let inline = data.inlineData || null;
+        if (!inline && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)) {
+          const found = data.candidates[0].content.parts.find(function (p) {
+            return p && p.inlineData && typeof p.inlineData.data === 'string' && p.inlineData.data.length > 64;
+          });
+          if (found) inline = found.inlineData;
+        }
         if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
           let sr = 24000;
           const m = String(inline.mimeType || '').match(/rate=(\d+)/i);
           if (m && m[1]) sr = parseInt(m[1], 10) || 24000;
-          return { b64: inline.data, sampleRate: sr };
+          return { b64: inline.data, sampleRate: sr, err: '' };
         }
-        return { b64: '', sampleRate: 24000 };
+        const nested = ['data', 'result', 'payload', 'response'];
+        for (let j = 0; j < nested.length; j++) {
+          const child = data[nested[j]];
+          if (child && typeof child === 'object') {
+            const sub = extractWebTtsPayload(child, (depth || 0) + 1);
+            if (sub.b64) return sub;
+          }
+        }
+        return { b64: '', sampleRate: 24000, err: errMsg };
       }
 
       async function requestWebGeminiDirect(seg) {
@@ -1531,11 +1552,11 @@
           },
           model: 'gemini-2.5-flash-preview-tts'
         };
-        const delays = [0, 1000, 2200];
+        const delays = [0, 1200];
         for (let i = 0; i < delays.length; i++) {
           if (delays[i] > 0) await new Promise(function (r) { setTimeout(r, delays[i]); });
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 22000) : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 15000) : null;
           try {
             const res = await fetch(apiUrl, {
               method: 'POST',
@@ -1545,16 +1566,18 @@
             });
             if (tm) clearTimeout(tm);
             if (!res.ok) {
-              if (res.status === 400 || res.status === 401 || res.status === 403) break;
+              webLastTtsError = 'Gemini TTS HTTP ' + res.status;
+              if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) break;
               continue;
             }
             const data = await res.json();
             const extracted = extractWebTtsPayload(data);
-            if (!extracted.b64) continue;
+            if (!extracted.b64) { if (extracted.err) webLastTtsError = extracted.err; continue; }
             const blob = webBase64ToWavBlob(extracted.b64, extracted.sampleRate);
-            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) return blob;
-          } catch (_) {
+            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) { webLastTtsError = ''; return blob; }
+          } catch (e) {
             if (tm) clearTimeout(tm);
+            webLastTtsError = e && e.name === 'AbortError' ? 'หมดเวลาเชื่อมต่อ' : 'เชื่อมต่อไม่ได้';
           }
         }
         return null;
@@ -1562,11 +1585,11 @@
 
       async function tryFetchWebEdgeAudio(seg) {
         if (!window.__COERJ_WEB_REAL_HOST || !seg || !seg.edgeFile || webEdgeMissCount >= 2) return null;
-        const exts = ['.mp3', '.wav'];
+        const exts = ['.wav', '.mp3'];
         for (let i = 0; i < exts.length; i++) {
-          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202746';
+          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202747';
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2400) : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2200) : null;
           try {
             const res = await fetch(url, { cache: 'force-cache', signal: ctrl ? ctrl.signal : undefined });
             if (tm) clearTimeout(tm);
@@ -1605,12 +1628,12 @@
 
             const attempts = [
               { d: 0, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
-              { d: 1000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
+              { d: 900, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
             ];
             for (let a = 0; a < attempts.length; a++) {
               if (attempts[a].d > 0) await new Promise(function (r) { setTimeout(r, attempts[a].d); });
               const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-              const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 23000) : null;
+              const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 16000) : null;
               try {
                 const res = await fetch(APPS_SCRIPT_URL, {
                   method: 'POST', redirect: 'follow',
@@ -1619,17 +1642,23 @@
                   signal: ctrl ? ctrl.signal : undefined
                 });
                 if (tm) clearTimeout(tm);
-                if (!res.ok) continue;
+                if (!res.ok) { webLastTtsError = 'Apps Script HTTP ' + res.status; continue; }
                 const data = JSON.parse((await res.text()) || '{}');
                 const extracted = extractWebTtsPayload(data);
                 if (extracted.b64) {
                   const blob = webBase64ToWavBlob(extracted.b64, extracted.sampleRate);
                   if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
+                    webLastTtsError = '';
                     webIdbPut(key, blob);
                     return blob;
                   }
+                } else if (extracted.err) {
+                  webLastTtsError = extracted.err;
                 }
-              } catch (_) { if (tm) clearTimeout(tm); }
+              } catch (e) {
+                if (tm) clearTimeout(tm);
+                webLastTtsError = e && e.name === 'AbortError' ? 'Apps Script Timeout' : 'เชื่อมต่อ Apps Script ไม่สำเร็จ';
+              }
             }
 
             if (window.__COERJ_WEB_REAL_HOST) {
@@ -1719,6 +1748,7 @@
         const sid = ++webVoiceSessionId;
         webVoicePlaying = true;
         webVoiceLoading = true;
+        webLastTtsError = '';
         const total = segments.length;
         updateWebVoiceUi('⏳ กำลังเตรียมเสียงบรรยาย ' + (titleLabel || '2 ภาษา (ไทย / EN)') + '...');
 
@@ -1733,6 +1763,7 @@
         };
 
         let okAny = false;
+        let consecutiveMiss = 0;
         for (let i = 0; i < total; i++) {
           if (webVoiceSessionId !== sid) return;
           const s = segments[i];
@@ -1745,13 +1776,22 @@
           }
           const blob = await ensureIdx(i);
           if (webVoiceSessionId !== sid) return;
-          if (!blob) continue;
+          if (!blob) {
+            consecutiveMiss += 1;
+            if (consecutiveMiss >= 2 && !okAny) break;
+            continue;
+          }
+          consecutiveMiss = 0;
 
-          if (i + 1 < total) ensureIdx(i + 1);
-          if (i + 2 < total) setTimeout(function () { if (webVoiceSessionId === sid) ensureIdx(i + 2); }, 280);
+          if (i + 1 < total) {
+            setTimeout(function () { if (webVoiceSessionId === sid) ensureIdx(i + 1); }, 450);
+          }
 
           const buf = await decodeWebAudioBuf(blob, k);
           if (!buf || webVoiceSessionId !== sid) continue;
+          if (webAudioCtx && webAudioCtx.state !== 'running') {
+            try { await webAudioCtx.resume(); } catch (_) {}
+          }
 
           webVoiceLoading = false;
           duckWebSymphony(true);
@@ -1790,7 +1830,9 @@
           webVoiceLoading = false;
           duckWebSymphony(false);
           updateWebVoiceUi('');
-          if (!okAny) showToast('ไม่สามารถเชื่อมต่อเสียง AI สตูดิโอได้ชั่วคราว กรุณาลองอีกครั้งค่ะ');
+          if (!okAny) {
+            showToast('เสียง AI ไม่ตอบสนอง' + (webLastTtsError ? ' (' + webLastTtsError + ')' : '') + ' • กดลองใหม่อีกครั้งค่ะ');
+          }
         }
       }
 
