@@ -277,18 +277,31 @@
       min-height: 44px;
       padding: 0.55rem 1.25rem;
       border-radius: 9999px;
-      background: rgba(10, 18, 38, 0.62);
-      border: 1px solid rgba(255, 244, 232, 0.34);
-      backdrop-filter: blur(14px) saturate(150%);
-      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 8px 24px -6px rgba(6, 12, 28, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
       color: #ffffff;
+      text-shadow: 0 1px 6px rgba(6, 12, 28, 0.58);
       font-family: 'Prompt', 'Anuphan', sans-serif;
       font-size: 12.5px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hero-glass-btn:hover {
+      transform: translateY(-1.5px);
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.68);
+      box-shadow: 0 12px 28px -6px rgba(6, 12, 28, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .hero-glass-btn.is-playing {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 10px 30px -6px rgba(6, 12, 28, 0.44), 0 0 18px rgba(255, 255, 255, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.62);
     }
     .hero-glass-btn:hover {
       transform: translateY(-1.5px);
@@ -456,7 +469,7 @@
         </div>
 
         <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
-          <button id="heroVoiceBtn" type="button" class="hero-glass-btn" style="border-color: rgba(253, 230, 138, 0.72);">
+          <button id="heroVoiceBtn" type="button" class="hero-glass-btn">
             <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
             <span id="heroVoiceLabel">🔊 ฟังบรรยาย AI (ไทย / EN)</span>
           </button>
@@ -467,9 +480,17 @@
           <a href="#sec-8lives" class="hero-glass-btn">
             <span>💚 สำรวจ 1 ผู้บริจาค = 8 ชีวิต</span>
           </a>
-          <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="hero-glass-btn" style="border-color: rgba(94, 234, 212, 0.72);">
+          <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="hero-glass-btn">
             <span>🎓 เข้าสู่ e-Learning 2.0 ↗</span>
           </a>
+        </div>
+
+        <div id="heroVoiceStatusPill" class="hidden mt-1 inline-flex flex-col items-center gap-1.5 px-4 py-2.5 rounded-2xl max-w-2xl bg-white/15 border border-white/35 backdrop-blur-xl text-[11px] sm:text-xs font-display font-semibold text-white cursor-pointer" style="box-shadow: 0 12px 32px -8px rgba(6,12,28,0.38), inset 0 1px 0 rgba(255,255,255,0.38); text-shadow: 0 1px 8px rgba(6,12,28,0.65);">
+          <div class="inline-flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+            <span id="heroVoiceStatusText">AI กำลังบรรยาย 2 ภาษา (ไทย ➔ EN)...</span>
+          </div>
+          <p id="heroVoiceCaptionLine" class="hidden m-0 text-[11px] font-sans font-normal text-white/90 leading-relaxed text-center"></p>
         </div>
 
         <div id="heroVoiceStatusPill" class="hidden mt-1 inline-flex flex-col items-center gap-1.5 px-4 py-2.5 rounded-2xl max-w-2xl bg-slate-950/72 border border-amber-200/40 backdrop-blur-md text-[11px] sm:text-xs font-display font-semibold text-amber-100 cursor-pointer">
