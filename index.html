@@ -1942,21 +1942,31 @@
       function pcm16ToWavBlob(b64, sampleRate, mimeHint) {
         try {
           const raw = decodeBase64Bytes(b64);
-          if (!raw || raw.length < 16) return null;
+          if (!raw || raw.byteLength < 64) return null;
           if (raw.length > 44 && raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46) {
             return new Blob([raw], { type: 'audio/wav' });
           }
-          if (mimeHint && /mp3|mpeg|ogg|opus|mp4|aac/i.test(mimeHint)) {
+          const lowerMime = String(mimeHint || '').toLowerCase();
+          if (lowerMime && lowerMime.indexOf('l16') === -1 && lowerMime.indexOf('pcm') === -1 && lowerMime.indexOf('audio/') === 0) {
             return new Blob([raw], { type: mimeHint });
           }
           const sr = sampleRate || 24000;
           const buf = new ArrayBuffer(44 + raw.length);
           const v = new DataView(buf);
           const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-          ws(0, 'RIFF'); v.setUint32(4, 36 + raw.length, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-          v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-          v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
-          v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, raw.length, true);
+          ws(0, 'RIFF');
+          v.setUint32(4, 36 + raw.length, true);
+          ws(8, 'WAVE');
+          ws(12, 'fmt ');
+          v.setUint32(16, 16, true);
+          v.setUint16(20, 1, true);
+          v.setUint16(22, 1, true);
+          v.setUint32(24, sr, true);
+          v.setUint32(28, sr * 2, true);
+          v.setUint16(32, 2, true);
+          v.setUint16(34, 16, true);
+          ws(36, 'data');
+          v.setUint32(40, raw.length, true);
           new Uint8Array(buf, 44).set(raw);
           return new Blob([buf], { type: 'audio/wav' });
         } catch (_) {
@@ -1968,23 +1978,28 @@
         if (!data || typeof data !== 'object') return { b64: '', mime: '' };
         const direct = data.audioBase64 || data.audio || data.audioContent || data.base64 || data.data;
         if (typeof direct === 'string' && direct.length > 64) {
-          return { b64: direct, mime: String(data.mimeType || data.mime || '') };
+          return { b64: direct, mime: String(data.mimeType || 'audio/L16;rate=24000') };
         }
-        const inline = data.inlineData || (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].inlineData);
+        let inline = data.inlineData || null;
+        if (!inline && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)) {
+          const foundPart = data.candidates[0].content.parts.find(function (p) {
+            return p && p.inlineData && typeof p.inlineData.data === 'string' && p.inlineData.data.length > 64;
+          });
+          if (foundPart) inline = foundPart.inlineData;
+        }
         if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
-          return { b64: inline.data, mime: String(inline.mimeType || '') };
+          return { b64: inline.data, mime: String(inline.mimeType || 'audio/L16;rate=24000') };
         }
         return { b64: '', mime: '' };
       }
 
-      // Priority 1: Zero-Latency Pre-Rendered Edge Audio from ./audio/ (0.05s start on GitHub Pages!)
       async function tryFetchEdgeAudioBlob(seg) {
         if (!window.__COERJ_IS_REAL_HOST || !seg || !seg.edgeFile || gwEdgeProbeMissCount >= 2) return null;
         const exts = ['.mp3', '.wav'];
         for (let i = 0; i < exts.length; i++) {
-          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202745';
+          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202746';
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2600) : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2400) : null;
           try {
             const res = await fetch(url, { cache: 'force-cache', signal: ctrl ? ctrl.signal : undefined });
             if (tm) clearTimeout(tm);
@@ -2001,6 +2016,53 @@
           }
         }
         gwEdgeProbeMissCount += 1;
+        return null;
+      }
+
+      async function requestTtsFromGeminiDirect(seg) {
+        const apiKey = '';
+        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + apiKey;
+        const promptText = seg.style ? (seg.style + ': ' + seg.text) : seg.text;
+        const payload = {
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: seg.voiceName || 'Sulafat' }
+              }
+            }
+          },
+          model: 'gemini-2.5-flash-preview-tts'
+        };
+        const delays = [0, 1000, 2000];
+        for (let i = 0; i < delays.length; i++) {
+          if (delays[i] > 0) await new Promise(function (r) { setTimeout(r, delays[i]); });
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 22000) : null;
+          try {
+            const res = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (tm) clearTimeout(tm);
+            if (!res.ok) {
+              if (res.status === 400 || res.status === 401 || res.status === 403) break;
+              continue;
+            }
+            const data = await res.json();
+            const extracted = extractTtsAudioPayload(data);
+            if (!extracted.b64) continue;
+            const m = String(extracted.mime || '').match(/rate=(\d+)/i);
+            const sr = m && m[1] ? parseInt(m[1], 10) : 24000;
+            const blob = pcm16ToWavBlob(extracted.b64, sr, extracted.mime);
+            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) return blob;
+          } catch (_) {
+            if (tm) clearTimeout(tm);
+          }
+        }
         return null;
       }
 
@@ -2023,7 +2085,9 @@
           try { data = JSON.parse(rawTxt); } catch (_) { return null; }
           const extracted = extractTtsAudioPayload(data);
           if (!extracted.b64) return null;
-          const blob = pcm16ToWavBlob(extracted.b64, 24000, extracted.mime);
+          const m = String(extracted.mime || '').match(/rate=(\d+)/i);
+          const sr = m && m[1] ? parseInt(m[1], 10) : 24000;
+          const blob = pcm16ToWavBlob(extracted.b64, sr, extracted.mime);
           return (blob && blob.size >= MIN_VALID_AUDIO_BYTES) ? blob : null;
         } catch (_) {
           if (tm) clearTimeout(tm);
@@ -2031,7 +2095,7 @@
         }
       }
 
-      // Unified Hybrid Fetcher: RAM -> Edge ./audio/ -> IndexedDB -> Live Studio 24kHz TTS (3-Retry)
+      // Unified Hybrid Fetcher: RAM -> Edge ./audio/ -> IndexedDB -> Direct Gemini TTS / Live Apps Script TTS
       function fetchStudioSegmentBlob(seg, nsPrefix) {
         if (!seg || !seg.text) return Promise.resolve(null);
         const cacheKey = (nsPrefix || 'coerj_portal_v3') + '_' + seg.key;
@@ -2057,11 +2121,19 @@
             const cached = await idbGetAudioBlob(cacheKey);
             if (cached && cached.size >= MIN_VALID_AUDIO_BYTES) return cached;
 
-            // 3. Live Gemini 24kHz Studio TTS (Resilient 3-Attempt Cooldown)
+            // 3. Direct Gemini 2.5 Flash Preview TTS in Canvas Preview
+            if (!window.__COERJ_IS_REAL_HOST) {
+              const directBlob = await requestTtsFromGeminiDirect(seg);
+              if (directBlob && directBlob.size >= MIN_VALID_AUDIO_BYTES) {
+                idbPutAudioBlob(cacheKey, directBlob);
+                return directBlob;
+              }
+            }
+
+            // 4. Live Apps Script Studio TTS (Resilient Cooldown)
             const attempts = [
               { delayMs: 0, timeoutMs: 22000, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
-              { delayMs: 850, timeoutMs: 22000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } },
-              { delayMs: 1850, timeoutMs: 25000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
+              { delayMs: 1000, timeoutMs: 24000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
             ];
 
             for (let a = 0; a < attempts.length; a++) {
@@ -2072,6 +2144,15 @@
               if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
                 idbPutAudioBlob(cacheKey, blob);
                 return blob;
+              }
+            }
+
+            // 5. Final Direct Gemini TTS fallback on real host if Apps Script fails
+            if (window.__COERJ_IS_REAL_HOST) {
+              const fallbackDirect = await requestTtsFromGeminiDirect(seg);
+              if (fallbackDirect && fallbackDirect.size >= MIN_VALID_AUDIO_BYTES) {
+                idbPutAudioBlob(cacheKey, fallbackDirect);
+                return fallbackDirect;
               }
             }
             return null;
