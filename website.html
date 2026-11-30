@@ -303,15 +303,6 @@
       border-color: rgba(255, 255, 255, 0.82);
       box-shadow: 0 10px 30px -6px rgba(6, 12, 28, 0.44), 0 0 18px rgba(255, 255, 255, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.62);
     }
-    .hero-glass-btn:hover {
-      transform: translateY(-1.5px);
-      background: rgba(24, 42, 74, 0.78);
-      border-color: rgba(253, 230, 138, 0.85);
-    }
-    .hero-glass-btn.is-playing {
-      background: linear-gradient(135deg, rgba(36, 120, 112, 0.88), rgba(217, 72, 107, 0.82));
-      border-color: rgba(253, 230, 138, 0.95);
-    }
 
     /* Seamless Entry & Exit Dawn Curtain */
     .seamless-entry-veil {
@@ -483,22 +474,6 @@
           <a href="https://learn.coerj.com/" target="_blank" rel="noopener noreferrer" class="hero-glass-btn">
             <span>🎓 เข้าสู่ e-Learning 2.0 ↗</span>
           </a>
-        </div>
-
-        <div id="heroVoiceStatusPill" class="hidden mt-1 inline-flex flex-col items-center gap-1.5 px-4 py-2.5 rounded-2xl max-w-2xl bg-white/15 border border-white/35 backdrop-blur-xl text-[11px] sm:text-xs font-display font-semibold text-white cursor-pointer" style="box-shadow: 0 12px 32px -8px rgba(6,12,28,0.38), inset 0 1px 0 rgba(255,255,255,0.38); text-shadow: 0 1px 8px rgba(6,12,28,0.65);">
-          <div class="inline-flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
-            <span id="heroVoiceStatusText">AI กำลังบรรยาย 2 ภาษา (ไทย ➔ EN)...</span>
-          </div>
-          <p id="heroVoiceCaptionLine" class="hidden m-0 text-[11px] font-sans font-normal text-white/90 leading-relaxed text-center"></p>
-        </div>
-
-        <div id="heroVoiceStatusPill" class="hidden mt-1 inline-flex flex-col items-center gap-1.5 px-4 py-2.5 rounded-2xl max-w-2xl bg-slate-950/72 border border-amber-200/40 backdrop-blur-md text-[11px] sm:text-xs font-display font-semibold text-amber-100 cursor-pointer">
-          <div class="inline-flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
-            <span id="heroVoiceStatusText">AI กำลังบรรยาย 2 ภาษา (ไทย ➔ EN)...</span>
-          </div>
-          <p id="heroVoiceCaptionLine" class="hidden m-0 text-[11px] font-sans font-normal text-sky-100/90 leading-relaxed text-center"></p>
         </div>
       </div>
     </section>
@@ -1286,9 +1261,6 @@
       const navVoiceLabel = document.getElementById('navVoiceLabel');
       const heroVoiceBtn = document.getElementById('heroVoiceBtn');
       const heroVoiceLabel = document.getElementById('heroVoiceLabel');
-      const heroVoiceStatusPill = document.getElementById('heroVoiceStatusPill');
-      const heroVoiceStatusText = document.getElementById('heroVoiceStatusText');
-      const heroVoiceCaptionLine = document.getElementById('heroVoiceCaptionLine');
 
       let webAudioCtx = null, webMasterComp = null, webMasterGain = null, webFilter = null, webMusicVocalCarve = null, webReverb = null;
       let webVoiceIn = null, webVoiceGain = null;
@@ -1330,9 +1302,10 @@
           for (let ch = 0; ch < 2; ch++) {
             const d = ir.getChannelData(ch);
             for (let i = 0; i < len; i++) {
-              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.40;
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.65) * 0.40;
             }
           }
+
           webReverb = webAudioCtx.createConvolver();
           webReverb.buffer = ir;
           const wet = webAudioCtx.createGain();
@@ -1361,6 +1334,29 @@
           try { webAudioCtx.resume(); } catch (_) {}
         }
         return webAudioCtx;
+      }
+
+      // Timeout-safe AudioContext resume (prevents infinite hang when browser blocks autoplay)
+      function safeResumeWebAudioCtx(ctx, timeoutMs) {
+        if (!ctx || ctx.state === 'running') return Promise.resolve(true);
+        return new Promise(function (resolve) {
+          let settled = false;
+          const fin = function (ok) { if (!settled) { settled = true; resolve(ok); } };
+          const tm = setTimeout(function () { fin(ctx.state === 'running'); }, timeoutMs || 280);
+          try {
+            const p = ctx.resume();
+            if (p && typeof p.then === 'function') {
+              p.then(function () { clearTimeout(tm); fin(ctx.state === 'running'); })
+               .catch(function () { clearTimeout(tm); fin(false); });
+            } else {
+              clearTimeout(tm);
+              fin(ctx.state === 'running');
+            }
+          } catch (_) {
+            clearTimeout(tm);
+            fin(false);
+          }
+        });
       }
 
       function playWebTone(freq, startT, dur, type, vol, detuneCents) {
@@ -1475,24 +1471,13 @@
       if (navMusicBtn) navMusicBtn.addEventListener('click', toggleWebSymphony);
       if (heroMusicBtn) heroMusicBtn.addEventListener('click', toggleWebSymphony);
 
-      // ---- Bilingual Studio 24kHz Voice Engine (Hybrid Edge ./audio/ + IndexedDB + Live TTS) ----
-      function updateWebVoiceUi(statusTxt, captionTxt) {
-        const active = webVoicePlaying || webVoiceLoading || webAutoStartPending;
-        if (navVoiceBtn) navVoiceBtn.classList.toggle('is-playing', webVoicePlaying || webVoiceLoading);
-        if (navVoiceLabel) navVoiceLabel.textContent = (webVoicePlaying || webVoiceLoading) ? 'หยุด AI' : 'AI ไทย/EN';
-        if (heroVoiceBtn) heroVoiceBtn.classList.toggle('is-playing', webVoicePlaying || webVoiceLoading);
-        if (heroVoiceLabel) heroVoiceLabel.textContent = (webVoicePlaying || webVoiceLoading) ? '❚❚ หยุดเสียงบรรยาย AI' : '🔊 ฟังบรรยาย AI (ไทย / EN)';
-        if (heroVoiceStatusPill) heroVoiceStatusPill.classList.toggle('hidden', !active);
-        if (heroVoiceStatusText && statusTxt) heroVoiceStatusText.textContent = statusTxt;
-        if (heroVoiceCaptionLine) {
-          if (captionTxt) {
-            heroVoiceCaptionLine.textContent = captionTxt;
-            heroVoiceCaptionLine.classList.remove('hidden');
-          } else {
-            heroVoiceCaptionLine.textContent = '';
-            heroVoiceCaptionLine.classList.add('hidden');
-          }
-        }
+      // ---- Bilingual Studio 24kHz Voice Engine (Hybrid Edge ./audio/ + IndexedDB + Live TTS • No Subtitles) ----
+      function updateWebVoiceUi() {
+        const active = webVoicePlaying || webVoiceLoading;
+        if (navVoiceBtn) navVoiceBtn.classList.toggle('is-playing', active);
+        if (navVoiceLabel) navVoiceLabel.textContent = active ? 'หยุด AI' : 'AI ไทย/EN';
+        if (heroVoiceBtn) heroVoiceBtn.classList.toggle('is-playing', active);
+        if (heroVoiceLabel) heroVoiceLabel.textContent = active ? '❚❚ หยุดเสียงบรรยาย AI' : '🔊 ฟังบรรยาย AI (ไทย / EN)';
       }
 
       function stopWebBilingualVoice() {
@@ -1504,7 +1489,7 @@
           webActiveVoiceSrc = null;
         }
         duckWebSymphony(false);
-        updateWebVoiceUi('', '');
+        updateWebVoiceUi();
       }
 
       function openWebAudioDb() {
@@ -1675,11 +1660,11 @@
         if (!window.__COERJ_WEB_REAL_HOST || !seg || !seg.edgeFile || webEdgeMissCount >= 2) return null;
         const exts = ['.wav', '.mp3'];
         for (let i = 0; i < exts.length; i++) {
-          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202747';
+          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202753';
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2200) : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2800) : null;
           try {
-            const res = await fetch(url, { cache: 'force-cache', signal: ctrl ? ctrl.signal : undefined });
+            const res = await fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined });
             if (tm) clearTimeout(tm);
             if (!res.ok) continue;
             const ct = String(res.headers.get('content-type') || '').toLowerCase();
@@ -1715,13 +1700,13 @@
             }
 
             const attempts = [
-              { d: 0, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
-              { d: 900, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
+              { d: 0, timeout: 20000, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
+              { d: 900, timeout: 18000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
             ];
             for (let a = 0; a < attempts.length; a++) {
               if (attempts[a].d > 0) await new Promise(function (r) { setTimeout(r, attempts[a].d); });
               const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-              const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 16000) : null;
+              const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, attempts[a].timeout) : null;
               try {
                 const res = await fetch(APPS_SCRIPT_URL, {
                   method: 'POST', redirect: 'follow',
@@ -1746,14 +1731,6 @@
               } catch (e) {
                 if (tm) clearTimeout(tm);
                 webLastTtsError = e && e.name === 'AbortError' ? 'Apps Script Timeout' : 'เชื่อมต่อ Apps Script ไม่สำเร็จ';
-              }
-            }
-
-            if (window.__COERJ_WEB_REAL_HOST) {
-              const fallbackDirect = await requestWebGeminiDirect(seg);
-              if (fallbackDirect && fallbackDirect.size >= MIN_VALID_AUDIO_BYTES) {
-                webIdbPut(key, fallbackDirect);
-                return fallbackDirect;
               }
             }
             return null;
@@ -1830,7 +1807,7 @@
         } catch (_) { return null; }
       }
 
-      async function playWebBilingualSequence(segments, ns, titleLabel) {
+      async function playWebBilingualSequence(segments, ns) {
         ensureWebSymphonyGraph();
         stopWebBilingualVoice();
         const sid = ++webVoiceSessionId;
@@ -1838,7 +1815,7 @@
         webVoiceLoading = true;
         webLastTtsError = '';
         const total = segments.length;
-        updateWebVoiceUi('⏳ กำลังเตรียมเสียงบรรยาย ' + (titleLabel || '2 ภาษา (ไทย / EN)') + '...');
+        updateWebVoiceUi();
 
         const ensureIdx = function (idx) {
           if (idx < 0 || idx >= total) return Promise.resolve(null);
@@ -1856,14 +1833,10 @@
           if (webVoiceSessionId !== sid) return;
           const s = segments[i];
           const k = (ns || 'coerj_web_v3') + '_' + s.key;
-          const isEn = s.lang === 'en';
 
           if (!webMemAudioCache.has(k)) {
             webVoiceLoading = true;
-            updateWebVoiceUi(
-              '⏳ กำลังเตรียมเสียง ' + (isEn ? 'English' : 'ภาษาไทย') + ' (' + (i + 1) + '/' + total + ')...',
-              s.caption || ''
-            );
+            updateWebVoiceUi();
           }
           const blob = await ensureIdx(i);
           if (webVoiceSessionId !== sid) return;
@@ -1880,16 +1853,18 @@
 
           const buf = await decodeWebAudioBuf(blob, k);
           if (!buf || webVoiceSessionId !== sid) continue;
-          if (webAudioCtx && webAudioCtx.state !== 'running') {
-            try { await webAudioCtx.resume(); } catch (_) {}
+          const isAudioRunning = await safeResumeWebAudioCtx(webAudioCtx, 320);
+          if (!isAudioRunning || webVoiceSessionId !== sid) {
+            webVoicePlaying = false;
+            webVoiceLoading = false;
+            webAutoStartPending = true;
+            updateWebVoiceUi();
+            return;
           }
 
           webVoiceLoading = false;
           duckWebSymphony(true);
-          updateWebVoiceUi(
-            (isEn ? '🔊 English Guide' : '🔊 AI บรรยายภาษาไทย') + ' (' + (i + 1) + '/' + total + ') • ' + (titleLabel || 'organ cloud 2.0'),
-            s.caption || ''
-          );
+          updateWebVoiceUi();
 
           await new Promise(function (resolve) {
             try {
@@ -1921,9 +1896,9 @@
           webVoicePlaying = false;
           webVoiceLoading = false;
           duckWebSymphony(false);
-          updateWebVoiceUi('', '');
-          if (!okAny) {
-            showToast('เสียง AI ไม่ตอบสนอง' + (webLastTtsError ? ' (' + webLastTtsError + ')' : '') + ' • กดลองใหม่อีกครั้งค่ะ');
+          updateWebVoiceUi();
+          if (!okAny && webLastTtsError) {
+            console.warn('[organ cloud 2.0 Website Voice] Unavailable:', webLastTtsError);
           }
         }
       }
@@ -1947,11 +1922,6 @@
       }
       if (navVoiceBtn) navVoiceBtn.addEventListener('click', toggleMainWebsiteVoice);
       if (heroVoiceBtn) heroVoiceBtn.addEventListener('click', toggleMainWebsiteVoice);
-      if (heroVoiceStatusPill) {
-        heroVoiceStatusPill.addEventListener('click', function () {
-          if (webAutoStartPending) triggerMainAutoWelcomeAudio();
-        });
-      }
 
       const bindSectionVoice = function (id, segs, ns, title) {
         const el = document.getElementById(id);
@@ -1971,23 +1941,19 @@
       // If browser blocks autoplay before user gesture (e.g. iOS Safari), seamlessly auto-starts on first touch/click!
       async function attemptAutoStartWebsiteAudio() {
         const ctx = ensureWebSymphonyGraph();
-        // Pre-warm clip 1 (website-b1.wav) immediately so playback is instant
-        fetchWebStudioClip(WEBSITE_MAIN_BILINGUAL_SEGMENTS[0], 'coerj_gw_v3').catch(function () {});
+        // Pre-warm Edge ./audio/website-b1.wav only (fast, never blocks Live TTS)
+        tryFetchWebEdgeAudio(WEBSITE_MAIN_BILINGUAL_SEGMENTS[0]).then(function (b) {
+          if (b) webMemAudioCache.set('coerj_gw_v3_' + WEBSITE_MAIN_BILINGUAL_SEGMENTS[0].key, b);
+        }).catch(function () {});
 
-        if (ctx && ctx.state === 'suspended') {
-          try { await ctx.resume(); } catch (_) {}
-        }
-
+        const isRunning = await safeResumeWebAudioCtx(ctx, 260);
         if (webUserManuallyStopped) return;
 
-        if (ctx && ctx.state === 'running') {
+        if (isRunning) {
           triggerMainAutoWelcomeAudio();
         } else {
           webAutoStartPending = true;
-          updateWebVoiceUi(
-            '✨ แตะหน้าจอเพื่อเปิดเสียงบรรยาย AI อัตโนมัติ (ไทย / EN) และเพลงอรุณรุ่ง',
-            'พร้อมเล่นชุดบรรยาย organ cloud 2.0 ครบ 5 ช่วงทันทีเมื่อแตะหน้าจอค่ะ'
-          );
+          updateWebVoiceUi();
           const unlockAndAutoPlay = function (ev) {
             if (!webAutoStartPending || webUserManuallyStopped) return;
             // Avoid double-trigger if user clicked one of the explicit audio control buttons
@@ -2280,7 +2246,7 @@
         renderMythAccordion();
         bootHeroPeachScene();
         updateWebMusicUi();
-        updateWebVoiceUi('', '');
+        updateWebVoiceUi();
 
         // Auto-start Dawn Symphony & 5-Segment Bilingual AI Welcome Narration directly on website.html!
         setTimeout(attemptAutoStartWebsiteAudio, 420);
