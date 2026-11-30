@@ -361,6 +361,138 @@
     .myth-item.is-open .myth-body { max-height: 320px; opacity: 1; }
     .myth-item.is-open .myth-chevron { transform: rotate(180deg); }
     .myth-chevron { transition: transform 0.26s ease; }
+
+    /* ========================================================================
+     * 4. MINIMAL PEACH BLOSSOM SCROLL AMBIENT LIGHT & SECTION INDICATOR
+     * ======================================================================== */
+    .peach-ambient-section {
+      position: relative;
+      transition: box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.55s ease;
+    }
+    .peach-ambient-section::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        ellipse 72% 46% at 50% 0%,
+        rgba(251, 182, 206, 0.24) 0%,
+        rgba(253, 212, 224, 0.08) 48%,
+        transparent 76%
+      );
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="dark"] .peach-ambient-section::after {
+      background: radial-gradient(
+        ellipse 72% 46% at 50% 0%,
+        rgba(251, 182, 206, 0.16) 0%,
+        rgba(244, 114, 182, 0.06) 48%,
+        transparent 76%
+      );
+    }
+    .peach-ambient-section.is-ambient-active {
+      border-color: rgba(244, 114, 182, 0.42);
+      box-shadow:
+        var(--shadow-raised-lg),
+        0 0 34px -6px rgba(244, 114, 182, 0.26),
+        0 0 14px -4px rgba(251, 182, 206, 0.32);
+    }
+    html[data-theme="dark"] .peach-ambient-section.is-ambient-active {
+      border-color: rgba(253, 164, 175, 0.36);
+      box-shadow:
+        var(--shadow-raised-lg),
+        0 0 38px -6px rgba(244, 114, 182, 0.24),
+        0 0 16px -4px rgba(253, 186, 210, 0.18);
+    }
+    .peach-ambient-section.is-ambient-active::after {
+      opacity: 1;
+    }
+
+    .peach-scroll-ambient {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translate3d(-50%, 14px, 0) scale(0.96);
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      max-width: min(92vw, 430px);
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: rgba(246, 240, 244, 0.84);
+      border: 1px solid rgba(244, 114, 182, 0.36);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      color: var(--neu-text);
+      box-shadow:
+        0 10px 28px -8px rgba(217, 72, 107, 0.24),
+        0 0 22px -2px rgba(251, 182, 206, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      will-change: transform, opacity;
+      transition:
+        opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease;
+    }
+    html[data-theme="dark"] .peach-scroll-ambient {
+      background: rgba(30, 24, 34, 0.84);
+      border-color: rgba(253, 164, 175, 0.34);
+      box-shadow:
+        0 12px 30px -8px rgba(4, 8, 20, 0.72),
+        0 0 26px -4px rgba(244, 114, 182, 0.30),
+        inset 0 1px 0 rgba(255, 232, 240, 0.14);
+    }
+    .peach-scroll-ambient.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    .peach-scroll-ambient.is-scrolling {
+      box-shadow:
+        0 12px 32px -6px rgba(217, 72, 107, 0.34),
+        0 0 32px 0px rgba(251, 182, 206, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    html[data-theme="dark"] .peach-scroll-ambient.is-scrolling {
+      box-shadow:
+        0 14px 34px -6px rgba(4, 8, 20, 0.80),
+        0 0 34px 0px rgba(244, 114, 182, 0.42),
+        inset 0 1px 0 rgba(255, 232, 240, 0.20);
+    }
+    .peach-ambient-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 35%, #fff5f8 0%, #f9a8d4 45%, #ec4899 100%);
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.85), 0 0 18px rgba(251, 182, 206, 0.65);
+    }
+    .peach-scroll-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 2px;
+      flex-shrink: 0;
+    }
+    .peach-scroll-dots span {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 9999px;
+      background: rgba(217, 72, 107, 0.24);
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.32s ease, box-shadow 0.32s ease;
+    }
+    html[data-theme="dark"] .peach-scroll-dots span {
+      background: rgba(253, 164, 175, 0.22);
+    }
+    .peach-scroll-dots span.is-current {
+      width: 14px;
+      background: linear-gradient(90deg, #f472b6, #fbcfe8);
+      box-shadow: 0 0 8px rgba(244, 114, 182, 0.65);
+    }
   </style>
 </head>
 <body>
@@ -370,11 +502,20 @@
        ======================================================================== -->
   <header class="sticky top-3 z-40 px-3.5 sm:px-6 pt-2">
     <nav class="neu-nav max-w-6xl mx-auto rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2.5">
-      <!-- Left: Back to Portal & Brand -->
+      <!-- Left: Back to Portal (Home Icon • Identical on Mobile & PC) & Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="backToPortalBtn" type="button" class="neu-btn touch-target px-3 py-1.5 text-xs font-display font-bold shrink-0" title="กลับหน้าพอร์ทัล 3 การ์ด">
-          ← <span class="hidden sm:inline">พอร์ทัล</span>
-        </button>
+        <a
+          id="backToPortalBtn"
+          href="./index.html?view=cards"
+          class="neu-btn touch-target w-11 h-11 p-0 shrink-0"
+          aria-label="กลับหน้าพอร์ทัล 3 การ์ด"
+          title="กลับหน้าพอร์ทัล 3 การ์ด"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5.5 9.8V20a1 1 0 0 0 1 1h4v-5.5a1.5 1.5 0 0 1 3 0V21h4a1 1 0 0 0 1-1V9.8" />
+          </svg>
+        </a>
         <a href="#top" class="flex items-center gap-2 min-w-0 no-underline" style="color: var(--neu-text);">
           <span class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">🌸</span>
           <div class="leading-tight min-w-0">
@@ -817,11 +958,11 @@
       <span class="inline-block px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="color: var(--neu-teal); box-shadow: var(--shadow-pressed-sm);">PREVIEW SANDBOX MODE</span>
       <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">
         บนโดเมนจริง (<b>coerj.com</b>) ปุ่มนี้จะละลายฉากกลับไปยัง <b>index.html</b> (พอร์ทัล 3 การ์ด) อัตโนมัติค่ะ — ในหน้าพรีวิวนี้พี่สามารถกดปุ่มด้านล่างเพื่อชมหน้าเว็บไซต์ต่อได้เลยค่ะ
-      </p>
-      <button id="stayInWebBtn" type="button" class="neu-btn touch-target px-5 py-2 text-xs font-display font-bold">
-        ← อยู่ในหน้าเว็บไซต์ต่อ
-      </button>
-    </div>
+  <!-- Minimal Peach Blossom Scroll Ambient Indicator -->
+  <div id="peachScrollAmbient" class="peach-scroll-ambient" aria-live="polite" aria-atomic="true">
+    <span class="peach-ambient-dot" aria-hidden="true"></span>
+    <span id="peachScrollLabel" class="font-display font-semibold text-xs truncate"></span>
+    <span id="peachScrollDots" class="peach-scroll-dots" aria-hidden="true"></span>
   </div>
 
   <!-- Floating Toast (Zero alert()) -->
@@ -841,6 +982,170 @@
   <script>
     (function () {
       'use strict';
+
+      // ======================================================================
+      // 1. THEME SYNC, HOME PORTAL LINK, TOAST & MINIMAL PEACH SCROLL AMBIENT
+      // ======================================================================
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+      const backToPortalBtn = document.getElementById('backToPortalBtn');
+      const seamlessEntryVeil = document.getElementById('seamlessEntryVeil');
+      const seamlessVeilMsg = document.getElementById('seamlessVeilMsg');
+      const seamlessSandboxCard = document.getElementById('seamlessSandboxCard');
+      const stayInWebBtn = document.getElementById('stayInWebBtn');
+      const webToast = document.getElementById('webToast');
+      const webToastText = document.getElementById('webToastText');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!webToast || !webToastText) return;
+        webToastText.textContent = String(msg || '');
+        webToast.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { webToast.classList.remove('is-show'); }, 3000);
+      }
+
+      function applyWebTheme(mode, persist) {
+        const next = mode === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', next === 'dark' ? '#1c222b' : '#e6ebf0');
+        if (themeIcon) themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+        if (themeLabel) themeLabel.textContent = next === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
+        if (persist) {
+          try {
+            localStorage.setItem('rjcloud_theme_v3', next);
+            localStorage.setItem('rjcloud_theme_v2', next);
+            localStorage.setItem('rjcloud_portal_theme_v2', next);
+          } catch (_) {}
+        }
+      }
+      applyWebTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+          const cur = document.documentElement.getAttribute('data-theme') || 'light';
+          applyWebTheme(cur === 'dark' ? 'light' : 'dark', true);
+        });
+      }
+
+      if (backToPortalBtn) {
+        backToPortalBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          stopWebBilingualVoice();
+          const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          if (seamlessEntryVeil) seamlessEntryVeil.classList.add('is-active');
+          if (!window.__COERJ_WEB_REAL_HOST) {
+            setTimeout(function () {
+              if (seamlessVeilMsg) seamlessVeilMsg.textContent = 'พร้อมกลับหน้าพอร์ทัล 3 การ์ดแล้วค่ะ';
+              if (seamlessSandboxCard) seamlessSandboxCard.classList.remove('hidden');
+            }, 320);
+            return;
+          }
+          setTimeout(function () {
+            window.location.href = './index.html?view=cards&theme=' + encodeURIComponent(curTheme);
+          }, 300);
+        });
+      }
+
+      if (stayInWebBtn) {
+        stayInWebBtn.addEventListener('click', function () {
+          if (seamlessSandboxCard) seamlessSandboxCard.classList.add('hidden');
+          if (seamlessVeilMsg) seamlessVeilMsg.textContent = 'กำลังกลับสู่หน้าพอร์ทัลหลัก coerj.com...';
+          if (seamlessEntryVeil) seamlessEntryVeil.classList.remove('is-active');
+        });
+      }
+
+      function initPeachScrollAmbient() {
+        const pill = document.getElementById('peachScrollAmbient');
+        const labelEl = document.getElementById('peachScrollLabel');
+        const dotsHost = document.getElementById('peachScrollDots');
+        const sections = [
+          { id: 'sec-redcross', label: 'ข้อมูล สภากาชาดไทย' },
+          { id: 'sec-8lives', label: '1 ผู้บริจาค = 8 ชีวิต' },
+          { id: 'sec-myth', label: 'ไข 4 ข้อข้องใจยอดฮิต' },
+          { id: 'sec-performance', label: 'ผลการดำเนินงาน อวัยวะ&ดวงตา' },
+          { id: 'sec-donor-dashboard', label: 'Donor Dashboard' },
+          { id: 'sec-mdt', label: 'Multidisciplinary Team : MDT' },
+          { id: 'sec-classroom-hub', label: 'ศูนย์กลางห้องเรียน : ย้อนหลัง' }
+        ].map(function (item) {
+          const el = document.getElementById(item.id);
+          if (el) el.classList.add('peach-ambient-section');
+          return { id: item.id, label: item.label, el: el };
+        }).filter(function (item) { return Boolean(item.el); });
+
+        if (!pill || !labelEl || sections.length === 0) return;
+
+        if (dotsHost) {
+          dotsHost.innerHTML = sections.map(function () { return '<span></span>'; }).join('');
+        }
+        const dotNodes = dotsHost ? Array.from(dotsHost.querySelectorAll('span')) : [];
+
+        let activeIdx = -1;
+        let rafPending = false;
+        let scrollGlowTimer = null;
+
+        function evaluateActiveSection() {
+          rafPending = false;
+          const vh = window.innerHeight || 800;
+          const focusLine = vh * 0.40;
+          const heroEl = document.getElementById('heroPeachStage');
+          const heroRect = heroEl ? heroEl.getBoundingClientRect() : null;
+
+          // Keep Hero screen completely clean when user is at the top of the page
+          if (heroRect && heroRect.bottom > vh * 0.52) {
+            if (activeIdx !== -1) {
+              if (sections[activeIdx]) sections[activeIdx].el.classList.remove('is-ambient-active');
+              activeIdx = -1;
+            }
+            pill.classList.remove('is-visible');
+            return;
+          }
+
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < sections.length; i++) {
+            const rect = sections[i].el.getBoundingClientRect();
+            const containsFocus = rect.top <= focusLine && rect.bottom >= focusLine;
+            const dist = containsFocus ? 0 : Math.min(Math.abs(rect.top - focusLine), Math.abs(rect.bottom - focusLine));
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+            }
+          }
+
+          if (bestIdx !== activeIdx) {
+            if (activeIdx >= 0 && sections[activeIdx]) {
+              sections[activeIdx].el.classList.remove('is-ambient-active');
+            }
+            activeIdx = bestIdx;
+            sections[activeIdx].el.classList.add('is-ambient-active');
+            labelEl.textContent = sections[activeIdx].label;
+            dotNodes.forEach(function (d, idx) {
+              d.classList.toggle('is-current', idx === activeIdx);
+            });
+          }
+
+          pill.classList.add('is-visible');
+        }
+
+        function onScrollOrResize() {
+          pill.classList.add('is-scrolling');
+          clearTimeout(scrollGlowTimer);
+          scrollGlowTimer = setTimeout(function () {
+            pill.classList.remove('is-scrolling');
+          }, 360);
+
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(evaluateActiveSection);
+          }
+        }
+
+        window.addEventListener('scroll', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', onScrollOrResize, { passive: true });
+        evaluateActiveSection();
+      }
 
       // ======================================================================
       // 2. INTERACTIVE CONTENT: RED CROSS 24H STATS, 1=8 ORGAN MAP & MYTH VS FACT
@@ -2148,6 +2453,7 @@
         setInterval(function () { refreshRedCross24hStats(false); }, 60 * 60 * 1000);
         renderOrganMap();
         renderMythAccordion();
+        initPeachScrollAmbient();
         bootHeroPeachScene();
         updateWebMusicUi();
         updateWebVoiceUi();
