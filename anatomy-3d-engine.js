@@ -1,26 +1,26 @@
 /**
- * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (WebGPU WGSL + WebGL2 GLSL)
+ * organ cloud 2.0 — Vita-Lumina 3D Anatomy & World-Class Science Museum Engine
  * Center of Excellence in Organ Transplantation, Rajavithi Hospital
+ * Dual-Backend GPU Renderer: Native WebGPU (WGSL) + Automatic WebGL2 (GLSL ES 3.00)
  *
- * Upgraded Museum-Grade Independent Zero-Build Module:
- * 1. 100% Mathematically Outward-Verified Multi-Part Anatomy + Systemic Vascular Tree
- *    - Seamless Holographic Glass Sculpture (Zero hard cut edges on arms & thighs)
- *    - Heart (4 chambers, 3-branch aortic arch, coronary arteries)
- *    - Lungs (Right 3 lobes, Left 2 lobes, internal bronchial tree)
- *    - Liver + Emerald Gallbladder & Bile Duct
- *    - Kidneys (retroperitoneal pair, golden adrenal glands, renal vessels & ureters)
- *    - Pancreas (lobulated gland + glowing duct cradled in translucent C-loop duodenum)
- *    - Small Intestine (continuous 3D peristaltic serpentine coils)
- *    - Eyes (sclera, irises, crystal corneal domes & optic nerves to chiasm)
- *    - Tissues (7-pair curved ribcage, sternum, clavicles, spine, pelvis & 3-cusp heart valve)
- * 2. 420 Real-Time GPU Instanced Bokeh Bio-Photons following anatomical pathways per organ
- * 3. Volumetric Diagnostic MRI Scan Ring + Procedural Cellular Capillary & SSS Shader
- * 4. Transparent Premultiplied Background (Frameless) | Mobile GPU NaN-Safe | touch-action: pan-y
+ * Features Integrated in This Independent Zero-Build Module:
+ * 1. Full-GPU 3D World-Class Science Museum Rotunda Environment (Syncs 1:1 with 360° Camera)
+ *    - Curved architectural plaster dome with 16 precision shadow-gap panel seams
+ *    - 6 recessed illuminated glass science exhibition alcoves around 360°
+ *    - 12 overhead recessed gallery spotlights casting soft feathered wall washes
+ *    - Clean diffused architectural skylight ring at dome zenith
+ *    - Continuous curved floor-wall cove LED + polished terrazzo Fresnel reflections
+ *    - Subtle volumetric overhead gallery spotlight shaft + elevated Corian museum plinth
+ *    - Supports 'gallery' (Gallery Pearl) & 'peach' (Peach Horizon) lighting moods + Light/Dark themes
+ * 2. 100% Mathematically Outward-Verified Multi-Part Anatomy + Systemic Vascular Tree (8 Organs)
+ * 3. 420 Real-Time GPU Instanced Bokeh Bio-Photons following anatomical pathways per organ
+ * 4. Volumetric Diagnostic MRI Scan Ring + Procedural Cellular Capillary & SSS Shader
+ * 5. Mobile GPU NaN-Safe | touch-action: pan-y | Zero Auto-Rotation
  *
  * Public API:
  *   window.RJCLOUD_ANATOMY_3D.mount({
  *     hostEl, onSelectOrgan, onEngineReady, isDark, initialOrganId,
- *     scanEnabled, photonsEnabled
+ *     scanEnabled, photonsEnabled, domeMood, showMuseumEnv
  *   })
  *
  * Returns Controller: {
@@ -28,6 +28,8 @@
  *   setSoloMode(bool),
  *   setScanRing(bool),
  *   setPhotons(bool),
+ *   setDomeMood(mood),
+ *   setMuseumEnv(bool),
  *   rotateToBack(),
  *   resetCamera(),
  *   setTheme(isDark),
@@ -39,7 +41,7 @@
 (function (global) {
   'use strict';
 
-  var STYLE_ID = 'rjcloud-anatomy-3d-style-v3';
+  var STYLE_ID = 'rjcloud-anatomy-3d-style-v4';
   var PHOTON_COUNT = 420;
   var FOV_RAD = 39 * Math.PI / 180;
   var TAN_HALF_Y = Math.tan(FOV_RAD * 0.5);
@@ -61,23 +63,18 @@
       rimColor: [1.0, 0.56, 0.68],
       focusPos: [0.055, 0.36, 0.085],
       focusRadius: 0.25,
-      camDist: 2.15,
+      camDist: 2.20,
       idealYaw: -0.22,
       anatomyTags: ['4 ห้องหัวใจ', 'เอออร์ตา 3 แขนง', 'หลอดเลือดโคโรนารี'],
       animLabelTH: '💓 สูบฉีดโลหิต Lub-Dub 72 BPM + คลื่นความดันเอออร์ตาและโคโรนารี',
       descTH: 'ช่วยชีวิตผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายที่ไม่ตอบสนองต่อยา โรงพยาบาลราชวิถีคือผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันแห่งแรกของไทยในปี พ.ศ. 2532',
       tele: {
-        title: 'ECG Lead II • P-QRS-T',
+        title: 'ECG LEAD II • P-QRS-T',
         val: '72',
-        unit: 'BPM • SINUS',
+        unit: 'BPM',
         colorLight: '#d9486b',
         colorDark: '#fda4af',
-        m1L: 'CARDIAC OUT',
-        m1V: '5.2 L/m',
-        m2L: 'COLD CHAIN',
-        m2V: '4–6 ชม.',
-        m3L: 'PHOTONS',
-        m3V: 'AORTIC ARC'
+        cold: '4–6 ชม. • 4°C'
       }
     },
     {
@@ -93,23 +90,18 @@
       rimColor: [1.0, 0.80, 0.90],
       focusPos: [0.0, 0.45, 0.0],
       focusRadius: 0.42,
-      camDist: 2.55,
+      camDist: 2.60,
       idealYaw: 0.0,
       anatomyTags: ['ปอดขวา 3 กลีบ', 'ปอดซ้าย 2 กลีบ', 'แขนงหลอดลมภายใน'],
       animLabelTH: '🌬️ ขยายตัวหายใจเข้า–ออก 15 ครั้ง/นาที + คลื่นออกซิเจนจากหลอดลม',
       descTH: 'สามารถแยกปลูกถ่ายปอดทีละข้างหรือทั้งสองข้าง ช่วยผู้ป่วยโรคปอดเรื้อรังระยะสุดท้ายและพังผืดในปอดให้กลับมาหายใจได้ด้วยตนเองอีกครั้ง',
       tele: {
-        title: 'Capnography • EtCO₂ Flow',
+        title: 'CAPNOGRAPHY • SpO2 99%',
         val: '15',
-        unit: 'BR/MIN • SpO₂ 99%',
+        unit: 'BR/M',
         colorLight: '#0284c7',
         colorDark: '#7dd3fc',
-        m1L: 'TIDAL VOL',
-        m1V: '500 mL',
-        m2L: 'COLD CHAIN',
-        m2V: '4–6 ชม.',
-        m3L: 'PHOTONS',
-        m3V: 'BRONCHIAL O₂'
+        cold: '4–6 ชม. • 4°C'
       }
     },
     {
@@ -125,23 +117,18 @@
       rimColor: [0.98, 0.58, 0.32],
       focusPos: [-0.14, 0.04, 0.07],
       focusRadius: 0.29,
-      camDist: 2.25,
+      camDist: 2.30,
       idealYaw: 0.32,
       anatomyTags: ['กลีบตับขวา–ซ้าย', 'ถุงน้ำดีสีมรกต', 'เมตาบอลิซึมสีอำพัน'],
       animLabelTH: '✨ การไหลเวียน Portal Vein + เมตาบอลิซึมสีทองอำพันทั่วกลีบตับ',
       descTH: 'ตับสามารถแบ่งกลีบเพื่อปลูกถ่ายให้ทั้งผู้ใหญ่และเด็ก (Split Liver) ช่วยชีวิตผู้ป่วยตับวายเฉียบพลัน ตับแข็งระยะสุดท้าย และมะเร็งตับระยะเริ่มต้น',
       tele: {
-        title: 'Hepatic Portal • Metabolic Flux',
+        title: 'HEPATIC PORTAL FLUX',
         val: '1.45',
-        unit: 'L/MIN • PORTAL',
+        unit: 'L/MIN',
         colorLight: '#b45309',
         colorDark: '#fbbf24',
-        m1L: 'BILE FLOW',
-        m1V: 'OPTIMAL',
-        m2L: 'COLD CHAIN',
-        m2V: '8–12 ชม.',
-        m3L: 'PHOTONS',
-        m3V: 'AMBER LOBE'
+        cold: '8–12 ชม. • 4°C'
       }
     },
     {
@@ -157,23 +144,18 @@
       rimColor: [0.84, 0.58, 1.0],
       focusPos: [0.0, -0.26, -0.10],
       focusRadius: 0.34,
-      camDist: 2.35,
+      camDist: 2.40,
       idealYaw: 2.84,
       anatomyTags: ['ต่อมหมวกไต', 'หลอดเลือดไต', 'ท่อไตด้านหลัง'],
       animLabelTH: '💧 กรองของเสียด้านหลังช่องท้อง + คลื่นลำเลียงลงท่อไตทั้ง 2 ข้าง',
       descTH: 'อวัยวะที่มีผู้ป่วยรอรับมากที่สุดในประเทศไทย ตั้งอยู่ด้านหลังช่องท้องพร้อมต่อมหมวกไตและหลอดเลือดไต ช่วยให้ผู้ป่วยไตวายระยะสุดท้ายหลุดพ้นจากการฟอกเลือด',
       tele: {
-        title: 'Renal Filtration • Ureter Wave',
+        title: 'RENAL FILTRATION WAVE',
         val: '108',
-        unit: 'mL/MIN • eGFR',
+        unit: 'eGFR',
         colorLight: '#7c3aed',
         colorDark: '#c4b5fd',
-        m1L: 'FILTRATION',
-        m1V: 'BILATERAL',
-        m2L: 'COLD CHAIN',
-        m2V: '24–36 ชม.',
-        m3L: 'PHOTONS',
-        m3V: 'URETER DROP'
+        cold: '24–36 ชม. • 4°C'
       }
     },
     {
@@ -189,23 +171,18 @@
       rimColor: [1.0, 0.90, 0.46],
       focusPos: [0.04, -0.13, 0.01],
       focusRadius: 0.24,
-      camDist: 2.1,
+      camDist: 2.15,
       idealYaw: -0.18,
       anatomyTags: ['กลุ่มเซลล์ไอส์เล็ต', 'ท่อตับอ่อน', 'ส่วนโค้งดูโอดีนัม'],
       animLabelTH: '🧬 กะพริบหลั่งอินซูลินจากกลุ่มเซลล์ไอส์เล็ตตามท่อตับอ่อนสู่ดูโอดีนัม',
       descTH: 'ช่วยฟื้นฟูการสร้างอินซูลินในผู้ป่วยเบาหวานชนิดที่ 1 รุนแรงที่มีภาวะแทรกซ้อนทางไต โอบรับพอดีในส่วนโค้งลำไส้เล็กส่วนต้น (Duodenal C-Loop)',
       tele: {
-        title: 'Islet Beta • Insulin Pulse',
+        title: 'ISLET INSULIN PULSE',
         val: '88',
-        unit: 'mg/dL • GLUC',
+        unit: 'mg/dL',
         colorLight: '#b45309',
         colorDark: '#fde68a',
-        m1L: 'SECRETION',
-        m1V: 'PULSATILE',
-        m2L: 'COLD CHAIN',
-        m2V: '12–18 ชม.',
-        m3L: 'PHOTONS',
-        m3V: 'ISLET DUCT'
+        cold: '12–18 ชม. • 4°C'
       }
     },
     {
@@ -221,23 +198,18 @@
       rimColor: [1.0, 0.76, 0.52],
       focusPos: [0.0, -0.52, 0.06],
       focusRadius: 0.34,
-      camDist: 2.40,
+      camDist: 2.45,
       idealYaw: 0.06,
       anatomyTags: ['ขดลำไส้ 3 มิติ', 'คลื่น Peristalsis', 'การดูดซึมสารอาหาร'],
       animLabelTH: '〰️ คลื่นบีบตัว 3 มิติ (Peristalsis) เคลื่อนตัวต่อเนื่องตลอดขดลำไส้',
       descTH: 'มอบโอกาสให้ผู้ป่วยภาวะลำไส้ล้มเหลวถาวรที่ไม่สามารถรับสารอาหารทางปากได้ กลับมาดูดซึมสารอาหารและดำเนินชีวิตได้อย่างปกติ',
       tele: {
-        title: 'Enteric Motility • Peristalsis',
+        title: 'ENTERIC PERISTALSIS',
         val: '11.4',
-        unit: 'CPM • WAVE',
+        unit: 'CPM',
         colorLight: '#c2410c',
         colorDark: '#fdba74',
-        m1L: 'ABSORPTION',
-        m1V: 'ACTIVE',
-        m2L: 'COLD CHAIN',
-        m2V: '6–8 ชม.',
-        m3L: 'PHOTONS',
-        m3V: 'COIL FLOW'
+        cold: '6–8 ชม. • 4°C'
       }
     },
     {
@@ -253,23 +225,18 @@
       rimColor: [0.68, 0.95, 1.0],
       focusPos: [0.0, 1.44, 0.16],
       focusRadius: 0.22,
-      camDist: 1.85,
+      camDist: 1.90,
       idealYaw: 0.0,
       anatomyTags: ['กระจกตาใส', 'ม่านตาสีฟ้าคราม', 'เส้นประสาทตา'],
       animLabelTH: '👁️ ปรับโฟกัสการหักเหแสงผ่านกระจกตาใสส่งสัญญาณสู่เส้นประสาทตา',
       descTH: 'ช่วยคืนการมองเห็นให้ผู้พิการทางสายตาจากกระจกตาขุ่นมัวหรือบาดเจ็บ เก็บรักษาในน้ำยาพิเศษของธนาคารดวงตาสภากาชาดไทยได้นาน 7–14 วัน',
       tele: {
-        title: 'Optical Refraction • Visual Signal',
+        title: 'OPTICAL REFRACTION',
         val: '43.2',
-        unit: 'DIOPTER • CLEAR',
+        unit: 'DIOPT',
         colorLight: '#0369a1',
         colorDark: '#7dd3fc',
-        m1L: 'CLARITY',
-        m1V: '99.8%',
-        m2L: 'EYE BANK',
-        m2V: '7–14 วัน',
-        m3L: 'PHOTONS',
-        m3V: 'OPTIC NERVE'
+        cold: '7–14 วัน • EYE'
       }
     },
     {
@@ -291,17 +258,12 @@
       animLabelTH: '⚡ จังหวะเปิด–ปิดลิ้นหัวใจ 3 แฉก + คลื่นฟื้นฟูโครงสร้างซี่โครงและกระดูก',
       descTH: 'เนื้อเยื่อจากผู้บริจาค 1 ท่านสามารถช่วยเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยไฟไหม้น้ำร้อนลวก และผู้ป่วยเนื้องอกกระดูกได้อีกหลายสิบชีวิต',
       tele: {
-        title: 'Valve Doppler • Osteo-Regen',
+        title: 'VALVE DOPPLER • REGEN',
         val: '3.4',
-        unit: 'cm² • TRI-CUSP',
+        unit: 'cm²',
         colorLight: '#247870',
         colorDark: '#5eead4',
-        m1L: 'MATRIX',
-        m1V: '7 RIBS + AV',
-        m2L: 'STORAGE',
-        m2V: 'TISSUE BANK',
-        m3L: 'PHOTONS',
-        m3V: 'REGEN WAVE'
+        cold: 'TISSUE BANK'
       }
     }
   ];
@@ -397,19 +359,20 @@
     var style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = [
-      '.rja3d-wrap{position:relative;width:100%;height:100%;min-height:360px;overflow:visible;background:transparent;user-select:none;-webkit-user-select:none;}',
+      '.rja3d-wrap{position:relative;width:100%;height:100%;min-height:340px;overflow:hidden;border-radius:36px 36px 28px 28px / 44px 44px 26px 26px;background:transparent;user-select:none;-webkit-user-select:none;}',
+      '.rja3d-wrap.rja3d-no-env{border-radius:0;overflow:visible;}',
       '.rja3d-host{position:absolute;inset:0;width:100%;height:100%;background:transparent;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;}',
       '.rja3d-host.rja3d-dragging{cursor:grabbing;}',
       '.rja3d-host canvas{display:block;width:100%;height:100%;background:transparent !important;}',
-      '.rja3d-hud-bottom{position:absolute;left:0;right:0;bottom:4px;z-index:10;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;}',
-      '.rja3d-orbit-hint{display:inline-flex;align-items:center;gap:5px;padding:2px 0;background:transparent;border:none;color:#247870;opacity:0.78;font-family:inherit;font-size:11px;font-weight:700;text-shadow:0 1px 8px rgba(230,235,240,0.95);pointer-events:none;transition:opacity 0.25s ease,color 0.25s ease;}',
-      '.rja3d-wrap.rja3d-dark .rja3d-orbit-hint{color:#5eead4;opacity:0.82;text-shadow:0 1px 10px rgba(8,12,20,0.95);}',
-      '.rja3d-wrap.rja3d-interacted .rja3d-orbit-hint{opacity:0.56;}',
-      '.rja3d-reset-btn{position:absolute;right:4px;bottom:2px;z-index:11;width:32px;height:32px;border-radius:9999px;border:none;background:transparent;color:#247870;opacity:0.80;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;line-height:1;cursor:pointer;pointer-events:auto;text-shadow:0 1px 8px rgba(230,235,240,0.95);transition:opacity 0.2s ease,transform 0.18s ease,color 0.2s ease;}',
-      '.rja3d-reset-btn:hover{opacity:1;color:#d9486b;transform:scale(1.1);}',
+      '.rja3d-hud-bottom{position:absolute;left:0;right:0;bottom:6px;z-index:10;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;}',
+      '.rja3d-orbit-hint{display:inline-flex;align-items:center;gap:5px;padding:2px 0;background:transparent;border:none;color:#247870;opacity:0.84;font-family:inherit;font-size:11px;font-weight:700;text-shadow:0 1px 8px rgba(255,255,255,0.95);pointer-events:none;transition:opacity 0.25s ease,color 0.25s ease;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-orbit-hint{color:#5eead4;opacity:0.86;text-shadow:0 1px 10px rgba(8,12,20,0.95);}',
+      '.rja3d-wrap.rja3d-interacted .rja3d-orbit-hint{opacity:0.62;}',
+      '.rja3d-reset-btn{position:absolute;right:8px;bottom:4px;z-index:11;width:30px;height:30px;border-radius:9999px;border:none;background:rgba(255,255,255,0.44);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#247870;opacity:0.88;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1;cursor:pointer;pointer-events:auto;text-shadow:0 1px 6px rgba(255,255,255,0.92);transition:opacity 0.2s ease,transform 0.18s ease,color 0.2s ease,background-color 0.2s ease;}',
+      '.rja3d-reset-btn:hover{opacity:1;color:#d9486b;background:rgba(255,255,255,0.78);transform:scale(1.08);}',
       '.rja3d-reset-btn:active{transform:scale(0.94);}',
-      '.rja3d-wrap.rja3d-dark .rja3d-reset-btn{color:#5eead4;text-shadow:0 1px 10px rgba(8,12,20,0.95);}',
-      '.rja3d-wrap.rja3d-dark .rja3d-reset-btn:hover{color:#fda4af;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-reset-btn{background:rgba(20,28,40,0.52);color:#5eead4;text-shadow:0 1px 8px rgba(8,12,20,0.95);}',
+      '.rja3d-wrap.rja3d-dark .rja3d-reset-btn:hover{color:#fda4af;background:rgba(30,42,58,0.78);}',
       '.rja3d-unsupported{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;font-size:12px;color:#247870;}',
       '.rja3d-wrap.rja3d-dark .rja3d-unsupported{color:#5eead4;}'
     ].join('\n');
@@ -518,7 +481,6 @@
   // ==========================================================================
   // 3. MATHEMATICALLY OUTWARD-VERIFIED 3D MESH BUILDER (8 floats/vertex = 32B)
   //    Layout: [px, py, pz, nx, ny, nz, fadeAlpha, subPartTag]
-  //    Guarantees 100% accurate outward CCW winding on every triangle.
   // ==========================================================================
   function createMeshBuilder() {
     var pos = [];
@@ -628,7 +590,6 @@
       var capStart = opts.capStart !== undefined ? opts.capStart : true;
       var capEnd = opts.capEnd !== undefined ? opts.capEnd : true;
 
-      // Parallel-transport (Bishop) frame prevents twists along serpentine tubes & vessels
       var t0 = v3Norm(v3Sub(pts[1], pts[0]));
       var initRef = Math.abs(t0[1]) < 0.88 ? [0, 1, 0] : [1, 0, 0];
       var norm = v3Norm(v3Cross(initRef, t0));
@@ -976,14 +937,11 @@
         [0.102, 0.50, -0.038],
         [0.042, 0.26, -0.048]
       ], 0.025, 16, { subTag: 0.0 });
-      // 3 Superior Aortic Arch Branches
       b.addTube([[0.024, 0.595, 0.052], [0.005, 0.70, 0.046]], 0.011, 10, { subTag: 0.0 });
       b.addTube([[0.056, 0.618, 0.032], [0.056, 0.72, 0.026]], 0.010, 10, { subTag: 0.0 });
       b.addTube([[0.088, 0.615, 0.008], [0.115, 0.71, -0.002]], 0.010, 10, { subTag: 0.0 });
-      // Pulmonary Trunk & Superior Vena Cava
       b.addTube([[0.045, 0.44, 0.118], [0.088, 0.53, 0.092], [0.145, 0.535, 0.048]], 0.018, 12, { subTag: 1.0 });
       b.addTube([[-0.035, 0.46, 0.052], [-0.046, 0.64, 0.040]], 0.020, 12, { subTag: 1.0 });
-      // Coronary Arteries
       b.addTube([
         [0.035, 0.445, 0.155],
         [0.058, 0.375, 0.190],
@@ -1129,7 +1087,7 @@
       meshes.intestine = b.build();
     })();
 
-    // 7. CORNEAS (Sclera, Irises, Crystal Corneal Domes & Optic Nerves)
+    // 7. EYES (Sclera, Irises, Raised Corneal Domes & Optic Nerves)
     (function () {
       var b = createMeshBuilder();
       [-1, 1].forEach(function (side) {
@@ -1210,23 +1168,36 @@
       meshes.tissues = b.build();
     })();
 
-    // C. Calibrated Holographic Base Pedestal Ring
+    // C. Elevated Beveled Architectural Corian Museum Plinth
+    (function () {
+      var bp = createMeshBuilder();
+      bp.addLoft([
+        { y: -1.64, rx: 1.00, rz: 1.00, fade: 1.0 },
+        { y: -1.60, rx: 0.99, rz: 0.99, fade: 1.0 },
+        { y: -1.565, rx: 0.94, rz: 0.94, fade: 1.0 },
+        { y: -1.562, rx: 0.56, rz: 0.56, fade: 1.0 },
+        { y: -1.562, rx: 0.04, rz: 0.04, fade: 1.0 }
+      ], 56);
+      meshes.plinth = bp.build();
+    })();
+
+    // D. Calibrated Holographic Base Pedestal Ring
     (function () {
       var b = createMeshBuilder();
-      b.addTorus(0, -1.56, 0, 0.88, 0.011, 64, 10, 0, 0);
-      b.addTorus(0, -1.56, 0, 0.64, 0.0065, 52, 8, 0, 0);
+      b.addTorus(0, -1.555, 0, 0.89, 0.011, 64, 10, 0, 0);
+      b.addTorus(0, -1.555, 0, 0.64, 0.0065, 52, 8, 0, 0);
       for (var k = 0; k < 12; k++) {
         var a = (k / 12) * Math.PI * 2;
         var ca = Math.cos(a), sa = Math.sin(a);
         b.addTube([
-          [ca * 0.78, -1.56, sa * 0.78],
-          [ca * 0.86, -1.56, sa * 0.86]
+          [ca * 0.78, -1.555, sa * 0.78],
+          [ca * 0.86, -1.555, sa * 0.86]
         ], 0.005, 6);
       }
       meshes.ring = b.build();
     })();
 
-    // D. Volumetric Diagnostic MRI Scanner Halo Ring
+    // E. Volumetric Diagnostic MRI Scanner Halo Ring
     (function () {
       var b = createMeshBuilder();
       b.addTorus(0, 0, 0, 0.74, 0.0085, 64, 10, 0, 0);
@@ -1239,9 +1210,314 @@
   }
 
   // ==========================================================================
-  // 5. WEBGPU WGSL SHADERS (ANATOMY + CELLULAR SSS + MRI SCAN + 420 PHOTONS)
-  //    Mobile GPU NaN-Safe + Premultiplied Transparent Alpha
+  // 5. WEBGPU WGSL SHADERS:
+  //    A. FULL-GPU 3D WORLD-CLASS SCIENCE MUSEUM ROTUNDA ENVIRONMENT (PASS 0)
+  //    B. VITA-LUMINA 3D ANATOMY + CELLULAR SSS + MRI SCAN + 420 PHOTONS
+  //    (Mobile GPU NaN-Safe, strictly ascending smoothstep bounds)
   // ==========================================================================
+  var WGSL_MUSEUM_ENV = /* wgsl */`
+    struct SceneUniforms {
+      viewProj      : mat4x4<f32>,
+      camPos_time   : vec4<f32>, // xyz = camPos, w = time
+      lightDir_mode : vec4<f32>, // xyz = lightDir, w = isDark
+      scanParams    : vec4<f32>, // x = scanY, y = scanBlend, z = isPeach, w = aspect
+      camRight      : vec4<f32>, // xyz = camRight, w = tanHalfY
+      camUp         : vec4<f32>, // xyz = camUp, w = 0
+      camFwd        : vec4<f32>, // xyz = camFwd, w = 0
+    };
+    @group(0) @binding(0) var<uniform> scene : SceneUniforms;
+
+    struct EnvOut {
+      @builtin(position) clipPos : vec4<f32>,
+      @location(0) ndc           : vec2<f32>,
+    };
+
+    fn envSafePow(b : f32, e : f32) -> f32 {
+      return pow(max(b, 0.0001), e);
+    }
+
+    fn envSafeNorm(v : vec3<f32>) -> vec3<f32> {
+      let l = length(v);
+      return select(vec3<f32>(0.0, 1.0, 0.0), v / l, l > 0.0001);
+    }
+
+    fn envHash21(p : vec2<f32>) -> f32 {
+      let q = fract(p * vec2<f32>(123.34, 456.21));
+      let d = dot(q, q + vec2<f32>(45.32));
+      return fract(d * (q.x + q.y));
+    }
+
+    fn evalDomeWall(p : vec3<f32>, t : f32, isDark : f32, isPeach : f32, forReflection : f32) -> vec3<f32> {
+      let domeCenter = vec3<f32>(0.0, -1.09, 0.0);
+      let domeRad = vec3<f32>(8.8, 7.4, 8.8);
+      let N = envSafeNorm(-(p - domeCenter) / (domeRad * domeRad));
+      let theta = atan2(p.z, p.x);
+      let rHoriz = length(p.xz);
+      let yFloor = -1.64;
+      let h = max(p.y - yFloor, 0.0);
+
+      let lightBase = mix(vec3<f32>(0.91, 0.935, 0.962), vec3<f32>(0.955, 0.925, 0.935), isPeach);
+      let lightZenith = mix(vec3<f32>(0.985, 0.992, 1.0), vec3<f32>(1.0, 0.975, 0.980), isPeach);
+      let darkBase = mix(vec3<f32>(0.105, 0.140, 0.190), vec3<f32>(0.145, 0.125, 0.165), isPeach);
+      let darkZenith = mix(vec3<f32>(0.165, 0.215, 0.285), vec3<f32>(0.215, 0.175, 0.230), isPeach);
+
+      let wallLow = mix(lightBase, darkBase, isDark);
+      let wallHigh = mix(lightZenith, darkZenith, isDark);
+      let elev = clamp(h / 6.8, 0.0, 1.0);
+
+      let keyDir = envSafeNorm(vec3<f32>(0.38, 0.72, 0.58));
+      let rimDir = envSafeNorm(vec3<f32>(-0.62, 0.48, -0.52));
+      let hemi = 0.76 + 0.24 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      let keyWrap = clamp((dot(N, keyDir) + 0.55) / 1.55, 0.0, 1.0);
+      let rimWrap = clamp((dot(N, rimDir) + 0.45) / 1.45, 0.0, 1.0);
+
+      var col = mix(wallLow, wallHigh, smoothstep(0.0, 0.85, elev));
+      col *= (hemi * 0.78 + keyWrap * 0.22 + rimWrap * 0.10);
+
+      // 16 architectural plaster panel seams
+      let panelPhase = abs(sin(theta * 8.0));
+      let ribGroove = 1.0 - smoothstep(0.0, 0.018, panelPhase);
+      let ribBevel = (1.0 - smoothstep(0.014, 0.042, panelPhase)) * smoothstep(0.008, 0.018, panelPhase);
+      let seamFade = smoothstep(0.06, 0.40, h) * (1.0 - smoothstep(4.6, 6.2, h));
+      col *= (1.0 - ribGroove * mix(0.075, 0.24, isDark) * seamFade);
+      col += vec3<f32>(1.0, 1.0, 1.0) * ribBevel * mix(0.045, 0.035, isDark) * seamFade;
+
+      // Horizontal cornice & dado shadow-gap reveals
+      let cornice = exp(-envSafePow((p.y - 2.38) / 0.026, 2.0));
+      let lowerDado = exp(-envSafePow((p.y - (-0.82)) / 0.022, 2.0));
+      col *= (1.0 - (cornice * 0.085 + lowerDado * 0.055) * mix(1.0, 1.8, isDark));
+
+      // 6 Recessed Illuminated Glass Science Museum Exhibition Alcoves around 360°
+      let bayCoord = (theta / 3.14159265) * 3.0;
+      let bayFrac = fract(bayCoord) - 0.5;
+      let bayIdx = floor(bayCoord);
+      let inBayX = 1.0 - smoothstep(0.275, 0.305, abs(bayFrac));
+      let inBayY = smoothstep(-0.78, -0.71, p.y) * (1.0 - smoothstep(1.62, 1.69, p.y));
+      let bayMask = inBayX * inBayY;
+
+      let frameOuterX = 1.0 - smoothstep(0.295, 0.335, abs(bayFrac));
+      let frameOuterY = smoothstep(-0.84, -0.76, p.y) * (1.0 - smoothstep(1.66, 1.75, p.y));
+      let frameRing = clamp(frameOuterX * frameOuterY - bayMask, 0.0, 1.0);
+      col *= (1.0 - frameRing * mix(0.11, 0.32, isDark));
+
+      if (bayMask > 0.005) {
+        let localU = (bayFrac / 0.29) * 0.5 + 0.5;
+        let localV = clamp((p.y + 0.75) / 2.40, 0.0, 1.0);
+        let accentTeal = mix(vec3<f32>(0.14, 0.54, 0.52), vec3<f32>(0.32, 0.88, 0.82), isDark);
+        let accentPeach = mix(vec3<f32>(0.84, 0.38, 0.52), vec3<f32>(0.98, 0.64, 0.74), isDark);
+        let bayTint = mix(accentTeal, accentPeach, isPeach * 0.55);
+
+        var panelCol = mix(
+          mix(vec3<f32>(0.86, 0.91, 0.95), vec3<f32>(0.93, 0.89, 0.92), isPeach),
+          mix(vec3<f32>(0.08, 0.14, 0.20), vec3<f32>(0.13, 0.11, 0.17), isPeach),
+          isDark
+        );
+        let backGlow = exp(-envSafePow((localU - 0.5) / 0.42, 2.0)) * (0.45 + 0.55 * smoothstep(0.0, 0.85, localV));
+        panelCol += bayTint * backGlow * mix(0.16, 0.26, isDark);
+
+        let waveY = 0.52 + 0.08 * sin(localU * 10.0 + bayIdx * 1.4 + t * 0.65) * cos(localU * 4.5 - t * 0.35);
+        let waveLine = exp(-envSafePow((localV - waveY) / 0.012, 2.0));
+        let circleD = abs(length(vec2<f32>((localU - 0.5) * 1.35, localV - 0.54)) - 0.22);
+        let diagramRing = exp(-envSafePow(circleD / 0.008, 2.0));
+        let gridH = exp(-envSafePow(abs(fract(localV * 8.0) - 0.5) / 0.04, 2.0)) * 0.18;
+        let graphic = clamp(waveLine * 0.55 + diagramRing * 0.38 + gridH, 0.0, 1.0);
+        panelCol += mix(bayTint, vec3<f32>(1.0, 1.0, 1.0), 0.38) * graphic * mix(0.32, 0.55, isDark);
+
+        let nicheLed = exp(-envSafePow((localV - 0.965) / 0.035, 2.0));
+        panelCol += mix(vec3<f32>(1.0, 1.0, 1.0), bayTint, 0.22) * nicheLed * mix(0.45, 0.65, isDark);
+
+        let glassSheen = exp(-envSafePow((localU * 0.85 - localV * 0.55 - 0.08) / 0.16, 2.0));
+        panelCol += vec3<f32>(1.0, 1.0, 1.0) * glassSheen * mix(0.16, 0.09, isDark);
+
+        col = mix(col, panelCol, bayMask * 0.88);
+      }
+
+      // 12 Recessed Gallery Ceiling Spotlights casting soft feathered parabolic wall washes
+      let spotCoord = (theta / 3.14159265) * 6.0;
+      let spotDist = abs(fract(spotCoord + 0.5) - 0.5) * 2.0;
+      let dySpot = max(2.95 - p.y, 0.0);
+      let coneWidth = 0.22 + dySpot * 0.17;
+      let washX = exp(-envSafePow(spotDist / coneWidth, 2.0));
+      let washY = (1.0 - smoothstep(2.65, 3.25, p.y)) * smoothstep(-1.35, 1.55, p.y);
+      let spotWash = washX * washY;
+      let spotCol = mix(
+        mix(vec3<f32>(1.0, 0.995, 0.985), vec3<f32>(1.0, 0.94, 0.95), isPeach),
+        mix(vec3<f32>(0.68, 0.94, 0.96), vec3<f32>(0.98, 0.78, 0.86), isPeach),
+        isDark
+      );
+      col += spotCol * spotWash * mix(0.18, 0.22, isDark);
+
+      let fixDist = length(vec2<f32>(spotDist * 1.15, (p.y - 3.18) * 1.45));
+      let fixCore = 1.0 - smoothstep(0.055, 0.11, fixDist);
+      let fixHalo = exp(-envSafePow(fixDist / 0.24, 2.0));
+      col += mix(vec3<f32>(1.0, 1.0, 1.0), spotCol, 0.25) * (fixCore * 0.85 + fixHalo * 0.22);
+
+      // Clean Diffused Architectural Skylight Ring at Dome Zenith (NO hanging pearl droplets)
+      let skyRing1 = exp(-envSafePow((rHoriz - 3.45) / 0.42, 2.0)) * smoothstep(4.2, 5.2, p.y);
+      let skyRing2 = exp(-envSafePow((rHoriz - 1.55) / 0.36, 2.0)) * smoothstep(5.4, 6.0, p.y);
+      let skyCore = (1.0 - smoothstep(0.75, 1.15, rHoriz)) * smoothstep(5.8, 6.2, p.y);
+      let skylight = clamp(skyRing1 * 0.62 + skyRing2 * 0.55 + skyCore * 0.48, 0.0, 1.0);
+      col += mix(vec3<f32>(1.0, 1.0, 1.0), spotCol, 0.30) * skylight * mix(0.32, 0.46, isDark);
+
+      // Continuous Curved Floor-Wall Cove LED Strip + Realistic Upward Wall Bounce
+      let coveCore = exp(-envSafePow((h - 0.07) / 0.042, 2.0));
+      let coveWash = exp(-h * 1.65);
+      let coveTint = mix(
+        mix(vec3<f32>(0.78, 0.98, 0.96), vec3<f32>(1.0, 0.84, 0.90), isPeach),
+        mix(vec3<f32>(0.36, 0.96, 0.88), vec3<f32>(0.99, 0.66, 0.78), isPeach),
+        isDark
+      );
+      col += coveTint * coveWash * mix(0.24, 0.38, isDark);
+      col += mix(vec3<f32>(1.0, 1.0, 1.0), coveTint, 0.30) * coveCore * mix(0.68, 0.82, isDark);
+
+      let wallBottomAO = exp(-envSafePow((h - 0.26) / 0.16, 2.0)) * 0.045 * (1.0 - forReflection);
+      col *= (1.0 - wallBottomAO);
+
+      return col;
+    }
+
+    @vertex
+    fn vs_env(@builtin(vertex_index) vid : u32) -> EnvOut {
+      var pts = array<vec2<f32>, 3>(
+        vec2<f32>(-1.0, -1.0),
+        vec2<f32>( 3.0, -1.0),
+        vec2<f32>(-1.0,  3.0)
+      );
+      let ndc = pts[vid];
+      var out : EnvOut;
+      out.clipPos = vec4<f32>(ndc, 0.9999, 1.0);
+      out.ndc = ndc;
+      return out;
+    }
+
+    @fragment
+    fn fs_env(in : EnvOut) -> @location(0) vec4<f32> {
+      let ro = scene.camPos_time.xyz;
+      let t = scene.camPos_time.w;
+      let isDark = scene.lightDir_mode.w;
+      let isPeach = scene.scanParams.z;
+      let aspect = max(scene.scanParams.w, 0.1);
+      let tanHalfY = scene.camRight.w;
+
+      let rd = envSafeNorm(
+        scene.camFwd.xyz
+        + scene.camRight.xyz * (in.ndc.x * tanHalfY * aspect)
+        + scene.camUp.xyz    * (in.ndc.y * tanHalfY)
+      );
+
+      let domeCenter = vec3<f32>(0.0, -1.09, 0.0);
+      let domeRad = vec3<f32>(8.8, 7.4, 8.8);
+      let yFloor = -1.64;
+
+      let roS = (ro - domeCenter) / domeRad;
+      let rdS = rd / domeRad;
+      let qa = dot(rdS, rdS);
+      let qb = dot(roS, rdS);
+      let qc = dot(roS, roS) - 1.0;
+      let disc = max(qb * qb - qa * qc, 0.0);
+      let tDome = max((-qb + sqrt(disc)) / max(qa, 0.0001), 0.01);
+
+      var hitFloor = false;
+      var tFloor = 1e6;
+      if (rd.y < -0.0005) {
+        let tf = (yFloor - ro.y) / rd.y;
+        if (tf > 0.01 && tf < tDome) {
+          tFloor = tf;
+          hitFloor = true;
+        }
+      }
+
+      var col = vec3<f32>(0.0);
+      var hitT = tDome;
+
+      if (hitFloor) {
+        hitT = tFloor;
+        let p = ro + rd * tFloor;
+        let r = length(p.xz);
+        let ang = atan2(p.z, p.x);
+
+        let flLight = mix(vec3<f32>(0.835, 0.865, 0.898), vec3<f32>(0.862, 0.848, 0.875), isPeach);
+        let flDark = mix(vec3<f32>(0.092, 0.122, 0.165), vec3<f32>(0.120, 0.106, 0.142), isPeach);
+        var flCol = mix(flLight, flDark, isDark);
+
+        let distFade = exp(-tFloor * 0.10);
+        let grain = (envHash21(floor(p.xz * 24.0)) - 0.5) * 0.022 * distFade;
+        flCol += vec3<f32>(grain);
+
+        let ring1 = exp(-envSafePow((r - 1.18) / 0.014, 2.0));
+        let ring2 = exp(-envSafePow((r - 2.38) / 0.016, 2.0));
+        let ring3 = exp(-envSafePow((r - 4.20) / 0.018, 2.0));
+        let ring4 = exp(-envSafePow((r - 6.60) / 0.020, 2.0));
+        let radialJoint = (1.0 - smoothstep(0.0, 0.009, abs(sin(ang * 4.0)))) * smoothstep(1.18, 1.35, r);
+        let inlays = clamp((ring1 + ring2 + ring3 + ring4) * 0.65 + radialJoint * 0.35, 0.0, 1.0) * distFade;
+        let inlayCol = mix(vec3<f32>(0.68, 0.74, 0.80), vec3<f32>(0.26, 0.36, 0.46), isDark);
+        flCol = mix(flCol, inlayCol, inlays * 0.45);
+
+        let spotPool = exp(-r * r * 0.085);
+        flCol += mix(vec3<f32>(0.12, 0.13, 0.14), vec3<f32>(0.06, 0.11, 0.13), isDark) * spotPool;
+
+        let wallEdgeDist = max(8.77 - r, 0.0);
+        let coveBounce = exp(-wallEdgeDist * 0.72);
+        let coveTint = mix(
+          mix(vec3<f32>(0.76, 0.98, 0.95), vec3<f32>(1.0, 0.84, 0.90), isPeach),
+          mix(vec3<f32>(0.34, 0.94, 0.86), vec3<f32>(0.98, 0.64, 0.76), isPeach),
+          isDark
+        );
+        flCol += coveTint * coveBounce * mix(0.28, 0.34, isDark);
+
+        // Real-time Schlick Fresnel reflection of curved museum dome, skylights & exhibition alcoves
+        let reflRd = vec3<f32>(rd.x, -rd.y, rd.z);
+        let rRoS = (p - domeCenter) / domeRad;
+        let rRdS = reflRd / domeRad;
+        let ra = dot(rRdS, rRdS);
+        let rb = dot(rRoS, rRdS);
+        let rc = dot(rRoS, rRoS) - 1.0;
+        let rDisc = max(rb * rb - ra * rc, 0.0);
+        let tRefl = max((-rb + sqrt(rDisc)) / max(ra, 0.0001), 0.01);
+        let reflCol = evalDomeWall(p + reflRd * tRefl, t, isDark, isPeach, 1.0);
+
+        let ndotv = clamp(-rd.y, 0.0, 1.0);
+        let fresnel = 0.09 + 0.36 * envSafePow(1.0 - ndotv, 3.6);
+        flCol = mix(flCol, reflCol, fresnel);
+
+        let plinthRim = exp(-envSafePow((r - 1.03) / 0.16, 2.0));
+        let plinthTint = mix(vec3<f32>(0.14, 0.62, 0.58), vec3<f32>(0.36, 0.96, 0.88), isDark);
+        flCol += plinthTint * plinthRim * mix(0.18, 0.36, isDark);
+
+        let aoTight = exp(-r * r * 1.15);
+        let aoSoft = exp(-r * r * 0.24);
+        let shadowMask = 1.0 - (aoTight * mix(0.24, 0.52, isDark) + aoSoft * mix(0.08, 0.18, isDark));
+        col = flCol * shadowMask;
+      } else {
+        let pWall = ro + rd * tDome;
+        col = evalDomeWall(pWall, t, isDark, isPeach, 0.0);
+      }
+
+      // Subtle Volumetric Overhead Museum Spotlight Shaft descending onto central anatomy
+      let tAxis = clamp(-dot(ro.xz, rd.xz) / max(dot(rd.xz, rd.xz), 0.0001), 0.0, hitT);
+      let pAxis = ro + rd * tAxis;
+      let coneR = 0.95 + max(pAxis.y - yFloor, 0.0) * 0.22;
+      let radialBeam = exp(-envSafePow(length(pAxis.xz) / coneR, 2.0));
+      let vertBeam = smoothstep(yFloor - 0.1, 0.2, pAxis.y) * (1.0 - smoothstep(1.8, 6.2, pAxis.y));
+      let beamCol = mix(
+        mix(vec3<f32>(1.0, 1.0, 1.0), vec3<f32>(1.0, 0.92, 0.95), isPeach),
+        mix(vec3<f32>(0.42, 0.94, 0.92), vec3<f32>(0.98, 0.72, 0.82), isPeach),
+        isDark
+      );
+      col += beamCol * radialBeam * vertBeam * mix(0.055, 0.085, isDark);
+
+      let fogAmt = clamp(1.0 - exp(-hitT * 0.022), 0.0, 0.24);
+      let fogCol = mix(
+        mix(vec3<f32>(0.91, 0.94, 0.97), vec3<f32>(0.95, 0.92, 0.94), isPeach),
+        vec3<f32>(0.09, 0.12, 0.17),
+        isDark
+      );
+      col = mix(col, fogCol, fogAmt);
+
+      return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
+    }
+  `;
+
   var WGSL_ANATOMY = /* wgsl */`
     struct SceneUniforms {
       viewProj      : mat4x4<f32>,
@@ -1250,6 +1526,7 @@
       scanParams    : vec4<f32>,
       camRight      : vec4<f32>,
       camUp         : vec4<f32>,
+      camFwd        : vec4<f32>,
     };
     struct ObjectUniforms {
       model     : mat4x4<f32>,
@@ -1355,7 +1632,7 @@
       let N = safeNorm(in.worldNorm);
       let V = safeNorm(scene.camPos_time.xyz - in.worldPos);
       let L1 = safeNorm(scene.lightDir_mode.xyz);
-      let L2 = safeNorm(vec3<f32>(-0.75, 0.35, -0.55));
+      let L2 = safeNorm(vec3<f32>(-0.78, 0.55, 0.45));
       let t = scene.camPos_time.w;
       let isDark = scene.lightDir_mode.w;
       let subTag = in.uvData.y;
@@ -1366,47 +1643,47 @@
 
       if (abs(subTag - 1.0) < 0.25) {
         if (oType > 1.5 && oType < 2.5) {
-          matBase = vec3<f32>(0.42, 0.80, 0.84);
-          matRim = vec3<f32>(0.76, 0.98, 1.0);
+          matBase = vec3<f32>(0.34, 0.74, 0.78);
+          matRim = vec3<f32>(0.72, 0.96, 0.98);
         } else if (oType > 6.5 && oType < 7.5) {
-          matBase = vec3<f32>(0.90, 0.94, 0.98);
-          matRim = vec3<f32>(0.72, 0.92, 1.0);
+          matBase = vec3<f32>(0.88, 0.93, 0.97);
+          matRim = vec3<f32>(0.68, 0.90, 1.0);
         } else {
-          matBase = vec3<f32>(0.24, 0.44, 0.78);
-          matRim = vec3<f32>(0.54, 0.78, 1.0);
+          matBase = vec3<f32>(0.22, 0.42, 0.76);
+          matRim = vec3<f32>(0.52, 0.76, 1.0);
         }
       } else if (abs(subTag - 2.0) < 0.25) {
         if (oType > 4.5 && oType < 5.5) {
-          matBase = vec3<f32>(0.82, 0.62, 1.0);
-          matRim = vec3<f32>(0.98, 0.88, 1.0);
+          matBase = vec3<f32>(0.78, 0.56, 0.96);
+          matRim = vec3<f32>(0.96, 0.86, 1.0);
         } else if (oType > 6.5 && oType < 7.5) {
-          matBase = vec3<f32>(0.48, 0.90, 1.0);
-          matRim = vec3<f32>(0.88, 0.99, 1.0);
+          matBase = vec3<f32>(0.36, 0.84, 0.98);
+          matRim = vec3<f32>(0.84, 0.98, 1.0);
         } else {
-          matBase = vec3<f32>(0.98, 0.28, 0.36);
-          matRim = vec3<f32>(1.0, 0.72, 0.76);
+          matBase = vec3<f32>(0.94, 0.24, 0.34);
+          matRim = vec3<f32>(1.0, 0.70, 0.76);
         }
       } else if (abs(subTag - 3.0) < 0.25) {
-        matBase = vec3<f32>(0.08, 0.66, 0.42);
-        matRim = vec3<f32>(0.46, 0.98, 0.76);
+        matBase = vec3<f32>(0.08, 0.64, 0.42);
+        matRim = vec3<f32>(0.44, 0.96, 0.76);
       } else if (abs(subTag - 4.0) < 0.25) {
-        matBase = vec3<f32>(0.90, 0.68, 0.22);
+        matBase = vec3<f32>(0.88, 0.66, 0.20);
         matRim = vec3<f32>(1.0, 0.92, 0.56);
       } else if (abs(subTag - 5.0) < 0.25) {
-        matBase = vec3<f32>(0.86, 0.52, 0.44);
-        matRim = vec3<f32>(1.0, 0.78, 0.70);
+        matBase = vec3<f32>(0.82, 0.48, 0.40);
+        matRim = vec3<f32>(1.0, 0.76, 0.68);
       } else if (abs(subTag - 6.0) < 0.25) {
-        matBase = vec3<f32>(0.96, 0.46, 0.64);
-        matRim = vec3<f32>(1.0, 0.82, 0.88);
+        matBase = vec3<f32>(0.94, 0.42, 0.60);
+        matRim = vec3<f32>(1.0, 0.80, 0.86);
       }
 
       let ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
       let fresnel = safePow(1.0 - ndotv, max(1.0, obj.rimColor.a));
       let diff1 = max(dot(N, L1), 0.0);
       let diff2 = max(dot(N, L2), 0.0) * 0.42;
-      let hemi = 0.48 + 0.52 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      let hemi = 0.50 + 0.50 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
       let H = safeNorm(L1 + V);
-      let spec = safePow(max(dot(N, H), 0.0), 36.0) * obj.params.z;
+      let spec = safePow(max(dot(N, H), 0.0), 38.0) * obj.params.z;
 
       let isShell = obj.params.x;
       let pulseGlow = obj.params.y;
@@ -1418,12 +1695,12 @@
         let w1 = sin(lp.x * 46.0 + sin(lp.y * 34.0)) * cos(lp.z * 46.0 + cos(lp.x * 28.0));
         let w2 = sin(lp.y * 54.0 - lp.z * 38.0) * cos(lp.x * 42.0 + lp.y * 24.0);
         let veinLine = safePow(1.0 - clamp(abs(w1 + w2) * 0.75, 0.0, 1.0), 5.0);
-        matBase = mix(matBase, matBase * 0.78 + matRim * 0.26, veinLine * cellAmt * 0.48);
+        matBase = mix(matBase, matBase * 0.78 + matRim * 0.26, veinLine * cellAmt * 0.46);
       }
 
-      var col = matBase * (hemi * 0.52 + diff1 * 0.68 + diff2);
+      var col = matBase * (hemi * 0.54 + diff1 * 0.66 + diff2);
       col = col + matRim * fresnel * (0.44 + isSelected * 0.54 + pulseGlow * 0.34);
-      col = col + vec3<f32>(1.0, 0.98, 0.96) * spec;
+      col = col + vec3<f32>(1.0, 0.99, 0.98) * spec;
 
       let wrapLight = clamp((dot(N, L1) + 0.45) / 1.45, 0.0, 1.0);
       let backScatter = safePow(clamp(dot(-L1, V) * 0.5 + 0.5, 0.0, 1.0), 2.4);
@@ -1438,36 +1715,36 @@
           let surgePos = 0.20 + ph2 * 0.50;
           let dH = (lp.y - surgePos) / 0.085;
           let aortaWave = exp(-(dH * dH));
-          col = col + vec3<f32>(1.0, 0.44, 0.56) * (ph1 * 0.28 + aortaWave * 0.46) * amt;
+          col = col + vec3<f32>(1.0, 0.42, 0.54) * (ph1 * 0.28 + aortaWave * 0.46) * amt;
         } else if (oType > 1.5 && oType < 2.5) {
           let bronDist = length(lp - vec3<f32>(0.0, 0.66, 0.0));
           let dL = (bronDist - ph1 * 0.48) / 0.11;
           let oxyFront = exp(-(dL * dL));
-          col = col + vec3<f32>(0.54, 0.96, 1.0) * (oxyFront * 0.46 + ph1 * 0.15) * amt;
+          col = col + vec3<f32>(0.42, 0.90, 0.98) * (oxyFront * 0.46 + ph1 * 0.15) * amt;
         } else if (oType > 2.5 && oType < 3.5) {
           let metBand = safePow(0.5 + 0.5 * sin(lp.x * 16.0 - t * 3.8 + lp.y * 8.0), 4.0);
-          let fxCol = select(vec3<f32>(1.0, 0.72, 0.30), vec3<f32>(0.36, 1.0, 0.74), abs(subTag - 3.0) < 0.25);
+          let fxCol = select(vec3<f32>(1.0, 0.70, 0.28), vec3<f32>(0.32, 0.98, 0.72), abs(subTag - 3.0) < 0.25);
           col = col + fxCol * metBand * 0.46 * amt;
         } else if (oType > 3.5 && oType < 4.5) {
           let filtWave = safePow(0.5 + 0.5 * sin(lp.y * 24.0 + t * 6.2), 5.0);
-          col = col + vec3<f32>(0.48, 0.94, 1.0) * filtWave * 0.58 * amt;
+          col = col + vec3<f32>(0.44, 0.92, 0.98) * filtWave * 0.56 * amt;
         } else if (oType > 4.5 && oType < 5.5) {
           let isletSpark = safePow(0.5 + 0.5 * sin(lp.x * 32.0 + t * 4.8) * cos(lp.y * 36.0 - t * 3.0), 4.0);
           let ductFlow = safePow(0.5 + 0.5 * sin(lp.x * 16.0 + t * 5.2), 5.0);
-          col = col + vec3<f32>(1.0, 0.95, 0.62) * (isletSpark * 0.36 + ductFlow * 0.42) * amt;
+          col = col + vec3<f32>(1.0, 0.94, 0.58) * (isletSpark * 0.36 + ductFlow * 0.42) * amt;
         } else if (oType > 5.5 && oType < 6.5) {
           let periGlow = safePow(0.5 + 0.5 * sin(lp.y * 26.0 + t * 5.2 + lp.x * 5.5), 4.0);
-          col = col + vec3<f32>(1.0, 0.86, 0.50) * periGlow * 0.44 * amt;
+          col = col + vec3<f32>(1.0, 0.84, 0.46) * periGlow * 0.44 * amt;
         } else if (oType > 6.5 && oType < 7.5) {
           let eyeDist = length(vec2<f32>(abs(lp.x) - 0.095, lp.y - 1.44));
           let optRing = safePow(0.5 + 0.5 * sin(eyeDist * 110.0 - t * 5.8), 4.0);
-          col = col + vec3<f32>(0.72, 0.97, 1.0) * (optRing * 0.62 + 0.16) * amt;
+          col = col + vec3<f32>(0.64, 0.95, 1.0) * (optRing * 0.60 + 0.16) * amt;
         } else if (oType > 7.5 && oType < 8.5) {
           let regenBand = safePow(0.5 + 0.5 * sin(lp.y * 5.2 - t * 3.4), 5.0);
           let vDist = length(lp - vec3<f32>(0.055, 0.375, 0.115));
           let valveGlow = clamp(1.0 - vDist / 0.10, 0.0, 1.0) * ph1;
-          col = col + vec3<f32>(0.44, 1.0, 0.92) * regenBand * 0.44 * amt
-                    + vec3<f32>(1.0, 0.72, 0.84) * valveGlow * 0.78 * amt;
+          col = col + vec3<f32>(0.36, 0.96, 0.88) * regenBand * 0.44 * amt
+                    + vec3<f32>(1.0, 0.68, 0.82) * valveGlow * 0.76 * amt;
         }
       }
 
@@ -1478,15 +1755,18 @@
         let dy = abs(in.worldPos.y - scanY);
         let laserCore = exp(-((dy / 0.022) * (dy / 0.022)));
         let laserHalo = exp(-((dy / 0.12) * (dy / 0.12)));
-        let scanCol = mix(vec3<f32>(0.10, 0.68, 0.64), vec3<f32>(0.37, 0.96, 0.88), isDark);
-        col = col + scanCol * (laserCore * 0.95 + laserHalo * 0.24) * scanActive;
-        scanAlphaBoost = laserCore * 0.26 * scanActive * isShell;
+        let scanCol = mix(vec3<f32>(0.12, 0.62, 0.58), vec3<f32>(0.36, 0.96, 0.90), isDark);
+        col = col + scanCol * (laserCore * 0.92 + laserHalo * 0.22) * scanActive;
+        scanAlphaBoost = laserCore * 0.24 * scanActive * isShell;
       }
 
       let fadeAttr = mix(1.0, clamp(in.uvData.x, 0.0, 1.0), obj.fxMeta.y);
-      let shellAlpha = clamp((obj.baseColor.a * (0.20 + fresnel * 1.90) + scanAlphaBoost) * fadeAttr, 0.0, 0.88);
+      let shellAlpha = clamp((obj.baseColor.a * (0.20 + fresnel * 1.92) + scanAlphaBoost) * fadeAttr, 0.0, 0.88);
       var alpha = clamp(mix(obj.baseColor.a * fadeAttr, shellAlpha, isShell), 0.0, 1.0);
-      if (abs(subTag - 5.0) < 0.25) { alpha *= 0.46; }
+
+      if (abs(subTag - 5.0) < 0.25) {
+        alpha *= 0.46;
+      }
 
       let finalRgb = clamp(col * mix(1.0, 1.08, isDark), vec3<f32>(0.0), vec3<f32>(1.0));
       return vec4<f32>(finalRgb * alpha, alpha);
@@ -1501,6 +1781,7 @@
       scanParams    : vec4<f32>,
       camRight      : vec4<f32>,
       camUp         : vec4<f32>,
+      camFwd        : vec4<f32>,
     };
     @group(0) @binding(0) var<uniform> scene : SceneUniforms;
 
@@ -1534,7 +1815,7 @@
       let core = exp(-(d * d) * 6.8);
       let bokeh = (1.0 - smoothstep(0.42, 1.0, d)) * (0.55 + 0.45 * smoothstep(0.55, 0.82, d));
       let alpha = clamp((core * 0.85 + bokeh * 0.45) * in.colAlpha.a, 0.0, 1.0);
-      let rgb = mix(in.colAlpha.rgb, vec3<f32>(1.0, 0.99, 0.98), core * 0.62);
+      let rgb = mix(in.colAlpha.rgb, vec3<f32>(1.0, 0.99, 0.99), core * 0.56);
       return vec4<f32>(rgb * alpha, alpha);
     }
   `;
@@ -1542,6 +1823,263 @@
   // ==========================================================================
   // 6. WEBGL2 GLSL ES 3.00 SHADERS (AUTOMATIC FALLBACK — IDENTICAL FX)
   // ==========================================================================
+  var GLSL_ENV_VS = `#version 300 es
+    out vec2 vNdc;
+    void main() {
+      vec2 pts[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+      vec2 ndc = pts[gl_VertexID];
+      vNdc = ndc;
+      gl_Position = vec4(ndc, 0.9999, 1.0);
+    }`;
+
+  var GLSL_ENV_FS = `#version 300 es
+    precision highp float;
+    in vec2 vNdc;
+    out vec4 fragColor;
+    uniform vec4 uCamPosTime;
+    uniform vec4 uLightDirMode;
+    uniform vec4 uScanParams;
+    uniform vec4 uCamRight;
+    uniform vec4 uCamUp;
+    uniform vec4 uCamFwd;
+
+    float envSafePow(float b, float e) { return pow(max(b, 0.0001), e); }
+    vec3 envSafeNorm(vec3 v) { float l = length(v); return l > 0.0001 ? (v / l) : vec3(0.0, 1.0, 0.0); }
+    float envHash21(vec2 p) {
+      vec2 q = fract(p * vec2(123.34, 456.21));
+      float d = dot(q, q + vec2(45.32));
+      return fract(d * (q.x + q.y));
+    }
+
+    vec3 evalDomeWall(vec3 p, float t, float isDark, float isPeach, float forRefl) {
+      vec3 domeCenter = vec3(0.0, -1.09, 0.0);
+      vec3 domeRad = vec3(8.8, 7.4, 8.8);
+      vec3 N = envSafeNorm(-(p - domeCenter) / (domeRad * domeRad));
+      float theta = atan(p.z, p.x);
+      float rHoriz = length(p.xz);
+      float yFloor = -1.64;
+      float h = max(p.y - yFloor, 0.0);
+
+      vec3 lightBase = mix(vec3(0.91, 0.935, 0.962), vec3(0.955, 0.925, 0.935), isPeach);
+      vec3 lightZenith = mix(vec3(0.985, 0.992, 1.0), vec3(1.0, 0.975, 0.980), isPeach);
+      vec3 darkBase = mix(vec3(0.105, 0.140, 0.190), vec3(0.145, 0.125, 0.165), isPeach);
+      vec3 darkZenith = mix(vec3(0.165, 0.215, 0.285), vec3(0.215, 0.175, 0.230), isPeach);
+
+      vec3 wallLow = mix(lightBase, darkBase, isDark);
+      vec3 wallHigh = mix(lightZenith, darkZenith, isDark);
+      float elev = clamp(h / 6.8, 0.0, 1.0);
+
+      vec3 keyDir = envSafeNorm(vec3(0.38, 0.72, 0.58));
+      vec3 rimDir = envSafeNorm(vec3(-0.62, 0.48, -0.52));
+      float hemi = 0.76 + 0.24 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      float keyWrap = clamp((dot(N, keyDir) + 0.55) / 1.55, 0.0, 1.0);
+      float rimWrap = clamp((dot(N, rimDir) + 0.45) / 1.45, 0.0, 1.0);
+
+      vec3 col = mix(wallLow, wallHigh, smoothstep(0.0, 0.85, elev));
+      col *= (hemi * 0.78 + keyWrap * 0.22 + rimWrap * 0.10);
+
+      float panelPhase = abs(sin(theta * 8.0));
+      float ribGroove = 1.0 - smoothstep(0.0, 0.018, panelPhase);
+      float ribBevel = (1.0 - smoothstep(0.014, 0.042, panelPhase)) * smoothstep(0.008, 0.018, panelPhase);
+      float seamFade = smoothstep(0.06, 0.40, h) * (1.0 - smoothstep(4.6, 6.2, h));
+      col *= (1.0 - ribGroove * mix(0.075, 0.24, isDark) * seamFade);
+      col += vec3(1.0) * ribBevel * mix(0.045, 0.035, isDark) * seamFade;
+
+      float cornice = exp(-envSafePow((p.y - 2.38) / 0.026, 2.0));
+      float lowerDado = exp(-envSafePow((p.y + 0.82) / 0.022, 2.0));
+      col *= (1.0 - (cornice * 0.085 + lowerDado * 0.055) * mix(1.0, 1.8, isDark));
+
+      float bayCoord = (theta / 3.14159265) * 3.0;
+      float bayFrac = fract(bayCoord) - 0.5;
+      float bayIdx = floor(bayCoord);
+      float inBayX = 1.0 - smoothstep(0.275, 0.305, abs(bayFrac));
+      float inBayY = smoothstep(-0.78, -0.71, p.y) * (1.0 - smoothstep(1.62, 1.69, p.y));
+      float bayMask = inBayX * inBayY;
+
+      float frameOuterX = 1.0 - smoothstep(0.295, 0.335, abs(bayFrac));
+      float frameOuterY = smoothstep(-0.84, -0.76, p.y) * (1.0 - smoothstep(1.66, 1.75, p.y));
+      float frameRing = clamp(frameOuterX * frameOuterY - bayMask, 0.0, 1.0);
+      col *= (1.0 - frameRing * mix(0.11, 0.32, isDark));
+
+      if (bayMask > 0.005) {
+        float localU = (bayFrac / 0.29) * 0.5 + 0.5;
+        float localV = clamp((p.y + 0.75) / 2.40, 0.0, 1.0);
+        vec3 accentTeal = mix(vec3(0.14, 0.54, 0.52), vec3(0.32, 0.88, 0.82), isDark);
+        vec3 accentPeach = mix(vec3(0.84, 0.38, 0.52), vec3(0.98, 0.64, 0.74), isDark);
+        vec3 bayTint = mix(accentTeal, accentPeach, isPeach * 0.55);
+
+        vec3 panelCol = mix(
+          mix(vec3(0.86, 0.91, 0.95), vec3(0.93, 0.89, 0.92), isPeach),
+          mix(vec3(0.08, 0.14, 0.20), vec3(0.13, 0.11, 0.17), isPeach),
+          isDark
+        );
+        float backGlow = exp(-envSafePow((localU - 0.5) / 0.42, 2.0)) * (0.45 + 0.55 * smoothstep(0.0, 0.85, localV));
+        panelCol += bayTint * backGlow * mix(0.16, 0.26, isDark);
+
+        float waveY = 0.52 + 0.08 * sin(localU * 10.0 + bayIdx * 1.4 + t * 0.65) * cos(localU * 4.5 - t * 0.35);
+        float waveLine = exp(-envSafePow((localV - waveY) / 0.012, 2.0));
+        float circleD = abs(length(vec2((localU - 0.5) * 1.35, localV - 0.54)) - 0.22);
+        float diagramRing = exp(-envSafePow(circleD / 0.008, 2.0));
+        float gridH = exp(-envSafePow(abs(fract(localV * 8.0) - 0.5) / 0.04, 2.0)) * 0.18;
+        float graphic = clamp(waveLine * 0.55 + diagramRing * 0.38 + gridH, 0.0, 1.0);
+        panelCol += mix(bayTint, vec3(1.0), 0.38) * graphic * mix(0.32, 0.55, isDark);
+
+        float nicheLed = exp(-envSafePow((localV - 0.965) / 0.035, 2.0));
+        panelCol += mix(vec3(1.0), bayTint, 0.22) * nicheLed * mix(0.45, 0.65, isDark);
+
+        float glassSheen = exp(-envSafePow((localU * 0.85 - localV * 0.55 - 0.08) / 0.16, 2.0));
+        panelCol += vec3(1.0) * glassSheen * mix(0.16, 0.09, isDark);
+
+        col = mix(col, panelCol, bayMask * 0.88);
+      }
+
+      float spotCoord = (theta / 3.14159265) * 6.0;
+      float spotDist = abs(fract(spotCoord + 0.5) - 0.5) * 2.0;
+      float dySpot = max(2.95 - p.y, 0.0);
+      float coneWidth = 0.22 + dySpot * 0.17;
+      float washX = exp(-envSafePow(spotDist / coneWidth, 2.0));
+      float washY = (1.0 - smoothstep(2.65, 3.25, p.y)) * smoothstep(-1.35, 1.55, p.y);
+      vec3 spotCol = mix(
+        mix(vec3(1.0, 0.995, 0.985), vec3(1.0, 0.94, 0.95), isPeach),
+        mix(vec3(0.68, 0.94, 0.96), vec3(0.98, 0.78, 0.86), isPeach),
+        isDark
+      );
+      col += spotCol * (washX * washY) * mix(0.18, 0.22, isDark);
+
+      float fixDist = length(vec2(spotDist * 1.15, (p.y - 3.18) * 1.45));
+      float fixCore = 1.0 - smoothstep(0.055, 0.11, fixDist);
+      float fixHalo = exp(-envSafePow(fixDist / 0.24, 2.0));
+      col += mix(vec3(1.0), spotCol, 0.25) * (fixCore * 0.85 + fixHalo * 0.22);
+
+      float skyRing1 = exp(-envSafePow((rHoriz - 3.45) / 0.42, 2.0)) * smoothstep(4.2, 5.2, p.y);
+      float skyRing2 = exp(-envSafePow((rHoriz - 1.55) / 0.36, 2.0)) * smoothstep(5.4, 6.0, p.y);
+      float skyCore = (1.0 - smoothstep(0.75, 1.15, rHoriz)) * smoothstep(5.8, 6.2, p.y);
+      float skylight = clamp(skyRing1 * 0.62 + skyRing2 * 0.55 + skyCore * 0.48, 0.0, 1.0);
+      col += mix(vec3(1.0), spotCol, 0.30) * skylight * mix(0.32, 0.46, isDark);
+
+      float coveCore = exp(-envSafePow((h - 0.07) / 0.042, 2.0));
+      float coveWash = exp(-h * 1.65);
+      vec3 coveTint = mix(
+        mix(vec3(0.78, 0.98, 0.96), vec3(1.0, 0.84, 0.90), isPeach),
+        mix(vec3(0.36, 0.96, 0.88), vec3(0.99, 0.66, 0.78), isPeach),
+        isDark
+      );
+      col += coveTint * coveWash * mix(0.24, 0.38, isDark);
+      col += mix(vec3(1.0), coveTint, 0.30) * coveCore * mix(0.68, 0.82, isDark);
+
+      float wallBottomAO = exp(-envSafePow((h - 0.26) / 0.16, 2.0)) * 0.045 * (1.0 - forRefl);
+      col *= (1.0 - wallBottomAO);
+      return col;
+    }
+
+    void main() {
+      vec3 ro = uCamPosTime.xyz;
+      float t = uCamPosTime.w;
+      float isDark = uLightDirMode.w;
+      float isPeach = uScanParams.z;
+      float aspect = max(uScanParams.w, 0.1);
+      float tanHalfY = uCamRight.w;
+
+      vec3 rd = envSafeNorm(
+        uCamFwd.xyz
+        + uCamRight.xyz * (vNdc.x * tanHalfY * aspect)
+        + uCamUp.xyz    * (vNdc.y * tanHalfY)
+      );
+
+      vec3 domeCenter = vec3(0.0, -1.09, 0.0);
+      vec3 domeRad = vec3(8.8, 7.4, 8.8);
+      float yFloor = -1.64;
+
+      vec3 roS = (ro - domeCenter) / domeRad;
+      vec3 rdS = rd / domeRad;
+      float qa = dot(rdS, rdS);
+      float qb = dot(roS, rdS);
+      float qc = dot(roS, roS) - 1.0;
+      float tDome = max((-qb + sqrt(max(qb * qb - qa * qc, 0.0))) / max(qa, 0.0001), 0.01);
+
+      bool hitFloor = false;
+      float tFloor = 1e6;
+      if (rd.y < -0.0005) {
+        float tf = (yFloor - ro.y) / rd.y;
+        if (tf > 0.01 && tf < tDome) { tFloor = tf; hitFloor = true; }
+      }
+
+      vec3 col = vec3(0.0);
+      float hitT = tDome;
+
+      if (hitFloor) {
+        hitT = tFloor;
+        vec3 p = ro + rd * tFloor;
+        float r = length(p.xz);
+        float ang = atan(p.z, p.x);
+
+        vec3 flLight = mix(vec3(0.835, 0.865, 0.898), vec3(0.862, 0.848, 0.875), isPeach);
+        vec3 flDark = mix(vec3(0.092, 0.122, 0.165), vec3(0.120, 0.106, 0.142), isPeach);
+        vec3 flCol = mix(flLight, flDark, isDark);
+
+        float distFade = exp(-tFloor * 0.10);
+        flCol += vec3((envHash21(floor(p.xz * 24.0)) - 0.5) * 0.022 * distFade);
+
+        float ring1 = exp(-envSafePow((r - 1.18) / 0.014, 2.0));
+        float ring2 = exp(-envSafePow((r - 2.38) / 0.016, 2.0));
+        float ring3 = exp(-envSafePow((r - 4.20) / 0.018, 2.0));
+        float ring4 = exp(-envSafePow((r - 6.60) / 0.020, 2.0));
+        float radialJoint = (1.0 - smoothstep(0.0, 0.009, abs(sin(ang * 4.0)))) * smoothstep(1.18, 1.35, r);
+        float inlays = clamp((ring1 + ring2 + ring3 + ring4) * 0.65 + radialJoint * 0.35, 0.0, 1.0) * distFade;
+        vec3 inlayCol = mix(vec3(0.68, 0.74, 0.80), vec3(0.26, 0.36, 0.46), isDark);
+        flCol = mix(flCol, inlayCol, inlays * 0.45);
+
+        flCol += mix(vec3(0.12, 0.13, 0.14), vec3(0.06, 0.11, 0.13), isDark) * exp(-r * r * 0.085);
+
+        float wallEdgeDist = max(8.77 - r, 0.0);
+        vec3 coveTint = mix(
+          mix(vec3(0.76, 0.98, 0.95), vec3(1.0, 0.84, 0.90), isPeach),
+          mix(vec3(0.34, 0.94, 0.86), vec3(0.98, 0.64, 0.76), isPeach),
+          isDark
+        );
+        flCol += coveTint * exp(-wallEdgeDist * 0.72) * mix(0.28, 0.34, isDark);
+
+        vec3 reflRd = vec3(rd.x, -rd.y, rd.z);
+        vec3 rRoS = (p - domeCenter) / domeRad;
+        vec3 rRdS = reflRd / domeRad;
+        float ra = dot(rRdS, rRdS), rb = dot(rRoS, rRdS), rc = dot(rRoS, rRoS) - 1.0;
+        float tRefl = max((-rb + sqrt(max(rb * rb - ra * rc, 0.0))) / max(ra, 0.0001), 0.01);
+        vec3 reflCol = evalDomeWall(p + reflRd * tRefl, t, isDark, isPeach, 1.0);
+
+        float fresnel = 0.09 + 0.36 * envSafePow(1.0 - clamp(-rd.y, 0.0, 1.0), 3.6);
+        flCol = mix(flCol, reflCol, fresnel);
+
+        float plinthRim = exp(-envSafePow((r - 1.03) / 0.16, 2.0));
+        flCol += mix(vec3(0.14, 0.62, 0.58), vec3(0.36, 0.96, 0.88), isDark) * plinthRim * mix(0.18, 0.36, isDark);
+
+        float shadowMask = 1.0 - (exp(-r * r * 1.15) * mix(0.24, 0.52, isDark) + exp(-r * r * 0.24) * mix(0.08, 0.18, isDark));
+        col = flCol * shadowMask;
+      } else {
+        col = evalDomeWall(ro + rd * tDome, t, isDark, isPeach, 0.0);
+      }
+
+      float tAxis = clamp(-dot(ro.xz, rd.xz) / max(dot(rd.xz, rd.xz), 0.0001), 0.0, hitT);
+      vec3 pAxis = ro + rd * tAxis;
+      float coneR = 0.95 + max(pAxis.y - yFloor, 0.0) * 0.22;
+      float radialBeam = exp(-envSafePow(length(pAxis.xz) / coneR, 2.0));
+      float vertBeam = smoothstep(yFloor - 0.1, 0.2, pAxis.y) * (1.0 - smoothstep(1.8, 6.2, pAxis.y));
+      vec3 beamCol = mix(
+        mix(vec3(1.0), vec3(1.0, 0.92, 0.95), isPeach),
+        mix(vec3(0.42, 0.94, 0.92), vec3(0.98, 0.72, 0.82), isPeach),
+        isDark
+      );
+      col += beamCol * radialBeam * vertBeam * mix(0.055, 0.085, isDark);
+
+      float fogAmt = clamp(1.0 - exp(-hitT * 0.022), 0.0, 0.24);
+      vec3 fogCol = mix(
+        mix(vec3(0.91, 0.94, 0.97), vec3(0.95, 0.92, 0.94), isPeach),
+        vec3(0.09, 0.12, 0.17),
+        isDark
+      );
+      col = mix(col, fogCol, fogAmt);
+      fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }`;
+
   var GLSL_VS = `#version 300 es
     layout(location = 0) in vec3 aPos;
     layout(location = 1) in vec3 aNorm;
@@ -1649,7 +2187,7 @@
       vec3 N = safeNorm(vWorldNorm);
       vec3 V = safeNorm(uCamPosTime.xyz - vWorldPos);
       vec3 L1 = safeNorm(uLightDirMode.xyz);
-      vec3 L2 = safeNorm(vec3(-0.75, 0.35, -0.55));
+      vec3 L2 = safeNorm(vec3(-0.78, 0.55, 0.45));
       float t = uCamPosTime.w;
       float isDark = uLightDirMode.w;
       float subTag = vUvData.y;
@@ -1660,47 +2198,47 @@
 
       if (abs(subTag - 1.0) < 0.25) {
         if (oType > 1.5 && oType < 2.5) {
-          matBase = vec3(0.42, 0.80, 0.84);
-          matRim = vec3(0.76, 0.98, 1.0);
+          matBase = vec3(0.34, 0.74, 0.78);
+          matRim = vec3(0.72, 0.96, 0.98);
         } else if (oType > 6.5 && oType < 7.5) {
-          matBase = vec3(0.90, 0.94, 0.98);
-          matRim = vec3(0.72, 0.92, 1.0);
+          matBase = vec3(0.88, 0.93, 0.97);
+          matRim = vec3(0.68, 0.90, 1.0);
         } else {
-          matBase = vec3(0.24, 0.44, 0.78);
-          matRim = vec3(0.54, 0.78, 1.0);
+          matBase = vec3(0.22, 0.42, 0.76);
+          matRim = vec3(0.52, 0.76, 1.0);
         }
       } else if (abs(subTag - 2.0) < 0.25) {
         if (oType > 4.5 && oType < 5.5) {
-          matBase = vec3(0.82, 0.62, 1.0);
-          matRim = vec3(0.98, 0.88, 1.0);
+          matBase = vec3(0.78, 0.56, 0.96);
+          matRim = vec3(0.96, 0.86, 1.0);
         } else if (oType > 6.5 && oType < 7.5) {
-          matBase = vec3(0.48, 0.90, 1.0);
-          matRim = vec3(0.88, 0.99, 1.0);
+          matBase = vec3(0.36, 0.84, 0.98);
+          matRim = vec3(0.84, 0.98, 1.0);
         } else {
-          matBase = vec3(0.98, 0.28, 0.36);
-          matRim = vec3(1.0, 0.72, 0.76);
+          matBase = vec3(0.94, 0.24, 0.34);
+          matRim = vec3(1.0, 0.70, 0.76);
         }
       } else if (abs(subTag - 3.0) < 0.25) {
-        matBase = vec3(0.08, 0.66, 0.42);
-        matRim = vec3(0.46, 0.98, 0.76);
+        matBase = vec3(0.08, 0.64, 0.42);
+        matRim = vec3(0.44, 0.96, 0.76);
       } else if (abs(subTag - 4.0) < 0.25) {
-        matBase = vec3(0.90, 0.68, 0.22);
+        matBase = vec3(0.88, 0.66, 0.20);
         matRim = vec3(1.0, 0.92, 0.56);
       } else if (abs(subTag - 5.0) < 0.25) {
-        matBase = vec3(0.86, 0.52, 0.44);
-        matRim = vec3(1.0, 0.78, 0.70);
+        matBase = vec3(0.82, 0.48, 0.40);
+        matRim = vec3(1.0, 0.76, 0.68);
       } else if (abs(subTag - 6.0) < 0.25) {
-        matBase = vec3(0.96, 0.46, 0.64);
-        matRim = vec3(1.0, 0.82, 0.88);
+        matBase = vec3(0.94, 0.42, 0.60);
+        matRim = vec3(1.0, 0.80, 0.86);
       }
 
       float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
       float fresnel = safePow(1.0 - ndotv, max(1.0, uRimColor.a));
       float diff1 = max(dot(N, L1), 0.0);
       float diff2 = max(dot(N, L2), 0.0) * 0.42;
-      float hemi = 0.48 + 0.52 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      float hemi = 0.50 + 0.50 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
       vec3 H = safeNorm(L1 + V);
-      float spec = safePow(max(dot(N, H), 0.0), 36.0) * uParams.z;
+      float spec = safePow(max(dot(N, H), 0.0), 38.0) * uParams.z;
 
       float isShell = uParams.x;
       float pulseGlow = uParams.y;
@@ -1712,12 +2250,12 @@
         float w1 = sin(lp.x * 46.0 + sin(lp.y * 34.0)) * cos(lp.z * 46.0 + cos(lp.x * 28.0));
         float w2 = sin(lp.y * 54.0 - lp.z * 38.0) * cos(lp.x * 42.0 + lp.y * 24.0);
         float veinLine = safePow(1.0 - clamp(abs(w1 + w2) * 0.75, 0.0, 1.0), 5.0);
-        matBase = mix(matBase, matBase * 0.78 + matRim * 0.26, veinLine * cellAmt * 0.48);
+        matBase = mix(matBase, matBase * 0.78 + matRim * 0.26, veinLine * cellAmt * 0.46);
       }
 
-      vec3 col = matBase * (hemi * 0.52 + diff1 * 0.68 + diff2);
+      vec3 col = matBase * (hemi * 0.54 + diff1 * 0.66 + diff2);
       col += matRim * fresnel * (0.44 + isSelected * 0.54 + pulseGlow * 0.34);
-      col += vec3(1.0, 0.98, 0.96) * spec;
+      col += vec3(1.0, 0.99, 0.98) * spec;
 
       float wrapLight = clamp((dot(N, L1) + 0.45) / 1.45, 0.0, 1.0);
       float backScatter = safePow(clamp(dot(-L1, V) * 0.5 + 0.5, 0.0, 1.0), 2.4);
@@ -1732,36 +2270,36 @@
           float surgePos = 0.20 + ph2 * 0.50;
           float dH = (lp.y - surgePos) / 0.085;
           float aortaWave = exp(-(dH * dH));
-          col += vec3(1.0, 0.44, 0.56) * (ph1 * 0.28 + aortaWave * 0.46) * amt;
+          col += vec3(1.0, 0.42, 0.54) * (ph1 * 0.28 + aortaWave * 0.46) * amt;
         } else if (oType > 1.5 && oType < 2.5) {
           float bronDist = length(lp - vec3(0.0, 0.66, 0.0));
           float dL = (bronDist - ph1 * 0.48) / 0.11;
           float oxyFront = exp(-(dL * dL));
-          col += vec3(0.54, 0.96, 1.0) * (oxyFront * 0.46 + ph1 * 0.15) * amt;
+          col += vec3(0.42, 0.90, 0.98) * (oxyFront * 0.46 + ph1 * 0.15) * amt;
         } else if (oType > 2.5 && oType < 3.5) {
           float metBand = safePow(0.5 + 0.5 * sin(lp.x * 16.0 - t * 3.8 + lp.y * 8.0), 4.0);
-          vec3 fxCol = (abs(subTag - 3.0) < 0.25) ? vec3(0.36, 1.0, 0.74) : vec3(1.0, 0.72, 0.30);
+          vec3 fxCol = (abs(subTag - 3.0) < 0.25) ? vec3(0.32, 0.98, 0.72) : vec3(1.0, 0.70, 0.28);
           col += fxCol * metBand * 0.46 * amt;
         } else if (oType > 3.5 && oType < 4.5) {
           float filtWave = safePow(0.5 + 0.5 * sin(lp.y * 24.0 + t * 6.2), 5.0);
-          col += vec3(0.48, 0.94, 1.0) * filtWave * 0.58 * amt;
+          col += vec3(0.44, 0.92, 0.98) * filtWave * 0.56 * amt;
         } else if (oType > 4.5 && oType < 5.5) {
           float isletSpark = safePow(0.5 + 0.5 * sin(lp.x * 32.0 + t * 4.8) * cos(lp.y * 36.0 - t * 3.0), 4.0);
           float ductFlow = safePow(0.5 + 0.5 * sin(lp.x * 16.0 + t * 5.2), 5.0);
-          col += vec3(1.0, 0.95, 0.62) * (isletSpark * 0.36 + ductFlow * 0.42) * amt;
+          col += vec3(1.0, 0.94, 0.58) * (isletSpark * 0.36 + ductFlow * 0.42) * amt;
         } else if (oType > 5.5 && oType < 6.5) {
           float periGlow = safePow(0.5 + 0.5 * sin(lp.y * 26.0 + t * 5.2 + lp.x * 5.5), 4.0);
-          col += vec3(1.0, 0.86, 0.50) * periGlow * 0.44 * amt;
+          col += vec3(1.0, 0.84, 0.46) * periGlow * 0.44 * amt;
         } else if (oType > 6.5 && oType < 7.5) {
           float eyeDist = length(vec2(abs(lp.x) - 0.095, lp.y - 1.44));
           float optRing = safePow(0.5 + 0.5 * sin(eyeDist * 110.0 - t * 5.8), 4.0);
-          col += vec3(0.72, 0.97, 1.0) * (optRing * 0.62 + 0.16) * amt;
+          col += vec3(0.64, 0.95, 1.0) * (optRing * 0.60 + 0.16) * amt;
         } else if (oType > 7.5 && oType < 8.5) {
           float regenBand = safePow(0.5 + 0.5 * sin(lp.y * 5.2 - t * 3.4), 5.0);
           float vDist = length(lp - vec3(0.055, 0.375, 0.115));
           float valveGlow = clamp(1.0 - vDist / 0.10, 0.0, 1.0) * ph1;
-          col += vec3(0.44, 1.0, 0.92) * regenBand * 0.44 * amt
-               + vec3(1.0, 0.72, 0.84) * valveGlow * 0.78 * amt;
+          col += vec3(0.36, 0.96, 0.88) * regenBand * 0.44 * amt
+               + vec3(1.0, 0.68, 0.82) * valveGlow * 0.76 * amt;
         }
       }
 
@@ -1772,13 +2310,13 @@
         float dy = abs(vWorldPos.y - scanY);
         float laserCore = exp(-((dy / 0.022) * (dy / 0.022)));
         float laserHalo = exp(-((dy / 0.12) * (dy / 0.12)));
-        vec3 scanCol = mix(vec3(0.10, 0.68, 0.64), vec3(0.37, 0.96, 0.88), isDark);
-        col += scanCol * (laserCore * 0.95 + laserHalo * 0.24) * scanActive;
-        scanAlphaBoost = laserCore * 0.26 * scanActive * isShell;
+        vec3 scanCol = mix(vec3(0.12, 0.62, 0.58), vec3(0.36, 0.96, 0.90), isDark);
+        col += scanCol * (laserCore * 0.92 + laserHalo * 0.22) * scanActive;
+        scanAlphaBoost = laserCore * 0.24 * scanActive * isShell;
       }
 
       float fadeAttr = mix(1.0, clamp(vUvData.x, 0.0, 1.0), uFxMeta.y);
-      float shellAlpha = clamp((uBaseColor.a * (0.20 + fresnel * 1.90) + scanAlphaBoost) * fadeAttr, 0.0, 0.88);
+      float shellAlpha = clamp((uBaseColor.a * (0.20 + fresnel * 1.92) + scanAlphaBoost) * fadeAttr, 0.0, 0.88);
       float alpha = clamp(mix(uBaseColor.a * fadeAttr, shellAlpha, isShell), 0.0, 1.0);
       if (abs(subTag - 5.0) < 0.25) { alpha *= 0.46; }
 
@@ -1813,7 +2351,7 @@
       float core = exp(-(d * d) * 6.8);
       float bokeh = (1.0 - smoothstep(0.42, 1.0, d)) * (0.55 + 0.45 * smoothstep(0.55, 0.82, d));
       float alpha = clamp((core * 0.85 + bokeh * 0.45) * vColAlpha.a, 0.0, 1.0);
-      vec3 rgb = mix(vColAlpha.rgb, vec3(1.0, 0.99, 0.98), core * 0.62);
+      vec3 rgb = mix(vColAlpha.rgb, vec3(1.0, 0.99, 0.99), core * 0.56);
       fragColor = vec4(rgb * alpha, alpha);
     }`;
 
@@ -1829,13 +2367,13 @@
       return;
     }
 
-    var alphaBoost = isDark ? 0.92 : 0.76;
+    var alphaBoost = isDark ? 0.92 : 0.78;
 
     for (var i = 0; i < PHOTON_COUNT; i++) {
       var s = PHOTON_SEEDS[i];
       var u = (s.phase + timeSec * s.speed) % 1.0;
       var x = 0, y = 0, zPos = 0;
-      var r = 0.16, g = 0.78, b = 0.72;
+      var r = 0.14, g = 0.68, b = 0.64;
       var a = Math.sin(u * Math.PI) * alphaBoost;
       var sz = s.sizeBase * (0.75 + 0.55 * Math.sin(u * Math.PI));
 
@@ -1843,21 +2381,21 @@
         if (s.lane <= 1) {
           var ptA = samplePolyline(AORTA_PATH, u);
           x = ptA[0] + s.jitterA * 0.04; y = ptA[1]; zPos = ptA[2] + s.jitterB * 0.04;
-          r = 0.95; g = 0.26; b = 0.44;
+          r = 0.92; g = 0.24; b = 0.42;
         } else if (s.lane <= 3) {
           var sideB = s.lane === 2 ? 1 : -1;
           var ptB = samplePolyline(sideB > 0 ? BRONCHI_L : BRONCHI_R, u);
           x = ptB[0] + s.jitterA * 0.14 * u;
           y = ptB[1] + s.jitterB * 0.12 * u;
           zPos = ptB[2] + Math.sin(timeSec * 2 + i) * 0.06;
-          r = 0.12; g = 0.76; b = 0.88;
+          r = 0.08; g = 0.68; b = 0.84;
         } else {
           var ang = u * Math.PI * 6.0 + s.lane * 3.14;
-          var rad = 0.54 + 0.10 * Math.sin(u * Math.PI * 2.0);
+          var rad = 0.56 + 0.10 * Math.sin(u * Math.PI * 2.0);
           x = Math.cos(ang) * rad;
           y = -1.35 + u * 3.05;
           zPos = Math.sin(ang) * rad * 0.62;
-          r = isDark ? 0.38 : 0.14; g = isDark ? 0.94 : 0.54; b = isDark ? 0.85 : 0.50;
+          r = isDark ? 0.38 : 0.14; g = isDark ? 0.94 : 0.54; b = isDark ? 0.86 : 0.52;
           a *= 0.62;
         }
       } else if (selectedId === 'heart') {
@@ -1869,7 +2407,7 @@
         x = ptH[0] + s.jitterA * spread;
         y = ptH[1] + s.jitterB * 0.03;
         zPos = ptH[2] + Math.sin(i + timeSec * 4.0) * spread;
-        r = 1.0; g = 0.22; b = 0.40;
+        r = 0.96; g = 0.20; b = 0.38;
         sz *= (0.85 + 0.35 * surge);
         a = Math.sin(uH * Math.PI) * alphaBoost;
       } else if (selectedId === 'lungs') {
@@ -1880,19 +2418,19 @@
         x = ptL[0] + s.jitterA * bloom;
         y = ptL[1] + s.jitterB * bloom;
         zPos = ptL[2] + Math.sin(i * 1.7 + timeSec * 2.5) * bloom * 0.8;
-        r = isDark ? 0.45 : 0.06; g = isDark ? 0.94 : 0.66; b = 0.98;
+        r = isDark ? 0.45 : 0.06; g = isDark ? 0.94 : 0.62; b = isDark ? 1.0 : 0.92;
       } else if (selectedId === 'liver') {
         if (s.lane === 0) {
           var angG = timeSec * 1.8 + i;
           x = -0.155 + Math.cos(angG) * (0.045 + 0.02 * Math.sin(i));
           y = -0.055 + Math.sin(angG * 1.3) * 0.055;
           zPos = 0.125 + Math.sin(angG) * 0.04;
-          r = 0.10; g = 0.86; b = 0.54;
+          r = 0.10; g = 0.84; b = 0.52;
         } else {
           x = -0.34 + u * 0.44;
           y = 0.04 + s.jitterA * 0.16 * (1.0 - u * 0.55) + Math.sin(u * 6.0 + timeSec * 2.2) * 0.02;
           zPos = 0.07 + s.jitterB * 0.16 * (1.0 - u * 0.4);
-          r = 0.98; g = 0.64; b = 0.12;
+          r = 0.94; g = 0.62; b = 0.12;
         }
       } else if (selectedId === 'kidneys') {
         var sideK = (i % 2 === 0) ? 1 : -1;
@@ -1901,22 +2439,22 @@
         x = ptK[0] + s.jitterA * cortexSpread;
         y = ptK[1] + s.jitterB * (u < 0.35 ? 0.09 : 0.015);
         zPos = ptK[2] + Math.cos(i + timeSec * 3.0) * cortexSpread * 0.7;
-        if (u < 0.35) { r = 0.72; g = 0.34; b = 0.98; }
-        else { r = 0.24; g = 0.86; b = 0.96; }
+        if (u < 0.35) { r = 0.68; g = 0.32; b = 0.96; }
+        else { r = 0.20; g = 0.82; b = 0.92; }
       } else if (selectedId === 'pancreas') {
         var ptP = samplePolyline(PANCREAS_PATH, u);
         x = ptP[0] + s.jitterA * 0.055;
         y = ptP[1] + s.jitterB * 0.050;
         zPos = ptP[2] + Math.sin(i * 2.1 + timeSec * 4.5) * 0.045;
         var spark = 0.5 + 0.5 * Math.sin(timeSec * 6.5 + i);
-        r = lerp(0.86, 1.0, spark); g = lerp(0.54, 0.92, spark); b = lerp(0.98, 0.34, spark);
+        r = lerp(0.82, 0.98, spark); g = lerp(0.50, 0.88, spark); b = lerp(0.96, 0.30, spark);
         sz *= (0.75 + 0.65 * spark);
       } else if (selectedId === 'intestine') {
         var ptI = samplePolyline(INTESTINE_COIL_PTS, u);
         x = ptI[0] + s.jitterA * 0.052;
         y = ptI[1] + s.jitterB * 0.042;
         zPos = ptI[2] + Math.cos(i + timeSec * 4.0) * 0.042;
-        r = 0.98; g = 0.56; b = 0.22;
+        r = 0.96; g = 0.54; b = 0.20;
       } else if (selectedId === 'corneas') {
         var sideE = (i % 2 === 0) ? 1 : -1;
         var ptE = samplePolyline(sideE > 0 ? OPTIC_L : OPTIC_R, u);
@@ -1924,7 +2462,7 @@
         x = ptE[0] + Math.cos(i * 1.9 + timeSec * 2.4) * cone;
         y = ptE[1] + Math.sin(i * 1.9 + timeSec * 2.4) * cone;
         zPos = ptE[2];
-        r = 0.28; g = 0.86; b = 1.0;
+        r = 0.18; g = 0.78; b = 0.98;
       } else {
         if (s.lane === 0) {
           var angV = timeSec * 3.2 + i;
@@ -1935,11 +2473,11 @@
           r = 1.0; g = 0.44; b = 0.64;
         } else {
           var angT = u * Math.PI * 5.0 + s.lane * 1.25;
-          var radT = 0.42 + 0.08 * Math.sin(u * Math.PI);
+          var radT = 0.44 + 0.08 * Math.sin(u * Math.PI);
           x = Math.cos(angT) * radT;
           y = -0.85 + u * 1.85;
-          zPos = Math.sin(angT) * 0.25;
-          r = isDark ? 0.36 : 0.10; g = isDark ? 0.96 : 0.68; b = isDark ? 0.86 : 0.62;
+          zPos = Math.sin(angT) * 0.26;
+          r = isDark ? 0.36 : 0.12; g = isDark ? 0.96 : 0.64; b = isDark ? 0.88 : 0.58;
         }
       }
 
@@ -1971,8 +2509,9 @@
     var onEngineReady = typeof options.onEngineReady === 'function' ? options.onEngineReady : null;
 
     var initialOrgan = resolveOrgan(options.initialOrganId);
+    var showMuseumEnv = options.showMuseumEnv !== undefined ? Boolean(options.showMuseumEnv) : true;
+    var initialMood = options.domeMood === 'peach' ? 'peach' : 'gallery';
 
-    // Build clean frameless stage DOM
     hostEl.innerHTML = '';
     var computedPos = global.getComputedStyle ? global.getComputedStyle(hostEl).position : '';
     if (!computedPos || computedPos === 'static') {
@@ -1980,18 +2519,18 @@
     }
 
     var wrapEl = document.createElement('div');
-    wrapEl.className = 'rja3d-wrap' + (options.isDark ? ' rja3d-dark' : '');
+    wrapEl.className = 'rja3d-wrap' + (options.isDark ? ' rja3d-dark' : '') + (showMuseumEnv ? '' : ' rja3d-no-env');
 
     var canvasHost = document.createElement('div');
     canvasHost.className = 'rja3d-host';
     canvasHost.setAttribute('role', 'img');
-    canvasHost.setAttribute('aria-label', 'โมเดลกายวิภาค 3 มิติ 8 อวัยวะ Vita-Lumina ลากหมุนได้ 360 องศา หรือแตะเลือกอวัยวะ');
+    canvasHost.setAttribute('aria-label', 'โมเดลกายวิภาค 3 มิติ 8 อวัยวะในห้องโดมพิพิธภัณฑ์วิทยาศาสตร์ Vita-Lumina ลากหมุนได้ 360 องศา หรือแตะเลือกอวัยวะ');
 
     var hudBottom = document.createElement('div');
     hudBottom.className = 'rja3d-hud-bottom';
     hudBottom.innerHTML =
       '<div class="rja3d-orbit-hint" aria-hidden="true">' +
-        '<svg width="18" height="18" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<svg width="16" height="16" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
           '<path d="M5.5 11.2 C2.8 12.6 2.8 16.2 6.8 17.8 C10.8 19.4 17.2 19.4 21.2 17.8 C25.2 16.2 25.2 12.6 22.5 11.2" />' +
           '<path d="M18.2 15.8 L21.8 17.7 L19.4 21.0" />' +
           '<circle cx="14" cy="10.2" r="2.4" fill="currentColor" opacity="0.88" />' +
@@ -2020,6 +2559,8 @@
       scanBlend: options.scanEnabled !== undefined ? (options.scanEnabled ? 1.0 : 0.0) : 1.0,
       scanY: 0.2,
       photonsEnabled: options.photonsEnabled !== undefined ? Boolean(options.photonsEnabled) : true,
+      showMuseumEnv: showMuseumEnv,
+      domeMood: initialMood,
       isDark: Boolean(options.isDark),
       yaw: 0.0,
       pitch: 0.05,
@@ -2029,7 +2570,7 @@
       targetCamDist: 5.0,
       lookAt: [0.0, 0.08, 0.0],
       targetLookAt: [0.0, 0.08, 0.0],
-      aspect: 0.65,
+      aspect: 0.72,
       organAlpha: {},
       organScale: {},
       organAnimBlend: {},
@@ -2038,30 +2579,29 @@
 
     EIGHT_ORGANS.forEach(function (o) {
       var isInit = initialOrgan && o.id === initialOrgan.id;
-      state.organAlpha[o.id] = initialOrgan ? (isInit ? 1.0 : 0.18) : (o.id === 'tissues' ? 0.34 : 0.94);
+      state.organAlpha[o.id] = initialOrgan ? (isInit ? 1.0 : 0.16) : (o.id === 'tissues' ? 0.34 : 0.94);
       state.organScale[o.id] = isInit ? 1.06 : 1.0;
       state.organAnimBlend[o.id] = isInit ? 1.0 : 0.0;
     });
 
-    // Automatic Responsive Camera Distance: Guarantees head, arms & base ring never clip
     function computeFullBodyDist(aspect) {
-      var safeAspect = Math.max(0.22, aspect || 0.65);
+      var safeAspect = Math.max(0.24, aspect || 0.72);
       var tanHalfX = TAN_HALF_Y * safeAspect;
-      var fitH = 1.88 / TAN_HALF_Y;
-      var fitW = 0.98 / tanHalfX;
-      return Math.max(fitH, fitW) + 0.24;
+      var fitH = 1.94 / TAN_HALF_Y;
+      var fitW = 1.02 / tanHalfX;
+      return Math.max(fitH, fitW) + 0.26;
     }
 
     function computeCameraGoal(alignYaw) {
       var organ = resolveOrgan(state.selectedOrganId);
       var fullDist = computeFullBodyDist(state.aspect);
-      var safeAspect = Math.max(0.22, state.aspect || 0.65);
+      var safeAspect = Math.max(0.24, state.aspect || 0.72);
       var tanHalfX = TAN_HALF_Y * safeAspect;
 
       if (organ && state.isSoloMode) {
         state.targetLookAt = organ.focusPos.slice();
         var minOrganDistW = (organ.focusRadius * 1.90) / tanHalfX + 0.45;
-        state.targetCamDist = Math.min(fullDist, Math.max(organ.camDist * 0.94, minOrganDistW));
+        state.targetCamDist = Math.min(fullDist, Math.max(organ.camDist * 0.95, minOrganDistW));
         if (alignYaw) {
           state.targetYaw = organ.idealYaw;
           state.targetPitch = 0.05;
@@ -2076,13 +2616,13 @@
       }
     }
 
-    var domSize = { w: 240, h: 420, dirty: true };
+    var domSize = { w: 280, h: 480, dirty: true };
 
     function refreshAspectFromDom(forceRead) {
       if (forceRead || domSize.dirty) {
         var r = canvasHost.getBoundingClientRect();
-        domSize.w = Math.max(120, r.width || hostEl.clientWidth || 240);
-        domSize.h = Math.max(240, r.height || hostEl.clientHeight || 420);
+        domSize.w = Math.max(120, r.width || hostEl.clientWidth || 280);
+        domSize.h = Math.max(240, r.height || hostEl.clientHeight || 480);
         domSize.dirty = false;
         state.aspect = domSize.w / domSize.h;
         computeCameraGoal(false);
@@ -2106,7 +2646,7 @@
       var fwd = v3Norm(v3Sub(target, eye));
       var right = v3Norm(v3Cross(fwd, [0, 1, 0]));
       var up = v3Cross(right, fwd);
-      return { eye: eye, target: target, right: right, up: up };
+      return { eye: eye, target: target, fwd: fwd, right: right, up: up };
     }
 
     function computeOrganPhysioPhases(organId, timeSec) {
@@ -2151,7 +2691,7 @@
         else targetA = state.isSoloMode ? 0.0 : 0.16;
         state.organAlpha[o.id] += (targetA - state.organAlpha[o.id]) * (1 - Math.exp(-dt * 8.5));
 
-        var idleLiving = (!hasSel && (o.id === 'heart' || o.id === 'lungs')) ? 0.36 : 0.0;
+        var idleLiving = (!hasSel && (o.id === 'heart' || o.id === 'lungs')) ? 0.38 : 0.0;
         var targetAnim = isSel ? 1.0 : idleLiving;
         state.organAnimBlend[o.id] += (targetAnim - state.organAnimBlend[o.id]) * (1 - Math.exp(-dt * 6.5));
 
@@ -2165,14 +2705,29 @@
     function buildRenderItems(timeSec, cam) {
       var opaque = [];
       var transparent = [];
+      var dark = state.isDark;
+
+      // 0. Elevated Beveled Architectural Corian Museum Plinth (when Museum Rotunda is active)
+      if (state.showMuseumEnv) {
+        opaque.push({
+          key: 'plinth',
+          model: mat4Identity(),
+          baseColor: dark ? [0.14, 0.19, 0.26, 1.0] : [0.91, 0.94, 0.97, 1.0],
+          rimColor: dark ? [0.36, 0.94, 0.86, 2.2] : [0.22, 0.66, 0.62, 2.4],
+          params: [0.0, 0.08, 0.52, 0.0],
+          animMeta: [0.0, 0.0, 0.0, 0.0],
+          fxMeta: [0.0, 0.0, 1.0, 0.0],
+          distSq: 1000
+        });
+      }
 
       // 1. Calibrated Holographic Base Pedestal Ring
       transparent.push({
         key: 'ring',
         model: mat4Identity(),
-        baseColor: state.isDark ? [0.36, 0.92, 0.84, 0.28] : [0.14, 0.47, 0.44, 0.24],
+        baseColor: dark ? [0.36, 0.92, 0.84, 0.38] : [0.14, 0.52, 0.48, 0.34],
         rimColor: [0.46, 0.96, 0.88, 1.4],
-        params: [0.0, 0.18, 0.25, 0.0],
+        params: [0.0, 0.20, 0.28, 0.0],
         animMeta: [0.0, 0.0, 0.0, 0.0],
         fxMeta: [0.0, 0.0, 1.0, 0.0],
         distSq: 999
@@ -2218,16 +2773,16 @@
         else transparent.push(item);
       }
 
-      // 4. Translucent Holographic Human Glass Sculpture (with UV end-fade)
+      // 4. Translucent Holographic Human Glass Sculpture
       var bodyOpacity = (state.selectedOrganId && state.isSoloMode)
-        ? (state.isDark ? 0.08 : 0.09)
-        : (state.isDark ? 0.24 : 0.25);
+        ? (dark ? 0.08 : 0.09)
+        : (dark ? 0.24 : 0.26);
       transparent.push({
         key: 'body',
         model: mat4Identity(),
-        baseColor: state.isDark ? [0.56, 0.78, 0.94, bodyOpacity] : [0.38, 0.56, 0.72, bodyOpacity],
-        rimColor: state.isDark ? [0.46, 0.94, 0.88, 2.2] : [0.20, 0.54, 0.56, 2.2],
-        params: [1.0, 0.0, 0.38, 0.0],
+        baseColor: dark ? [0.56, 0.78, 0.94, bodyOpacity] : [0.36, 0.54, 0.70, bodyOpacity],
+        rimColor: dark ? [0.46, 0.94, 0.88, 2.2] : [0.16, 0.52, 0.52, 2.1],
+        params: [1.0, 0.0, 0.42, 0.0],
         animMeta: [0.0, 0.0, 0.0, 0.0],
         fxMeta: [0.0, 1.0, 0.0, 0.0],
         distSq: -1
@@ -2238,7 +2793,7 @@
         transparent.push({
           key: 'scanRing',
           model: mat4Translate(0, state.scanY, 0),
-          baseColor: state.isDark ? [0.36, 0.96, 0.88, 0.55 * state.scanBlend] : [0.14, 0.62, 0.58, 0.48 * state.scanBlend],
+          baseColor: dark ? [0.36, 0.96, 0.88, 0.55 * state.scanBlend] : [0.14, 0.62, 0.58, 0.48 * state.scanBlend],
           rimColor: [0.68, 1.0, 0.96, 1.2],
           params: [0.0, 0.65, 0.5, 1.0],
           animMeta: [0.0, 0.0, 0.0, 0.0],
@@ -2355,7 +2910,7 @@
       if (ptr.dragging) {
         state.targetYaw -= dx * 0.0092;
         if (ptr.pointerType !== 'touch') {
-          state.targetPitch = clamp(state.targetPitch + dy * 0.0066, -0.68, 0.78);
+          state.targetPitch = clamp(state.targetPitch + dy * 0.0066, -0.58, 0.65);
         }
       }
 
@@ -2378,10 +2933,11 @@
       if (wasTap && e && typeof e.clientX === 'number') {
         var hitId = pickOrganAtScreenPos(e.clientX, e.clientY);
         if (hitId) {
-          controller.selectOrgan(hitId, true);
+          var nextId = state.selectedOrganId === hitId ? null : hitId;
+          controller.selectOrgan(nextId, true);
           if (onSelectOrgan) {
-            var found = resolveOrgan(hitId);
-            onSelectOrgan(hitId, found ? Object.assign({}, found) : null);
+            var found = resolveOrgan(nextId);
+            onSelectOrgan(nextId, found ? Object.assign({}, found) : null);
           }
         }
       }
@@ -2437,8 +2993,16 @@
       context.configure({ device: device, format: format, alphaMode: 'premultiplied' });
 
       device.pushErrorScope('validation');
+      var envMod = device.createShaderModule({ code: WGSL_MUSEUM_ENV });
       var anatomyMod = device.createShaderModule({ code: WGSL_ANATOMY });
       var particleMod = device.createShaderModule({ code: WGSL_PARTICLES });
+      if (typeof envMod.getCompilationInfo === 'function') {
+        var infoE = await envMod.getCompilationInfo();
+        if (infoE && infoE.messages && infoE.messages.some(function (m) { return m.type === 'error'; })) {
+          await device.popErrorScope();
+          return false;
+        }
+      }
       if (typeof anatomyMod.getCompilationInfo === 'function') {
         var infoA = await anatomyMod.getCompilationInfo();
         if (infoA && infoA.messages && infoA.messages.some(function (m) { return m.type === 'error'; })) {
@@ -2461,7 +3025,7 @@
         entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }]
       });
       var pipeLayout = device.createPipelineLayout({ bindGroupLayouts: [sceneBgl, objBgl] });
-      var particleLayout = device.createPipelineLayout({ bindGroupLayouts: [sceneBgl] });
+      var envParticleLayout = device.createPipelineLayout({ bindGroupLayouts: [sceneBgl] });
 
       var vertexLayout = [{
         arrayStride: 32,
@@ -2476,6 +3040,14 @@
         color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
         alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' }
       };
+
+      var envPipeline = await device.createRenderPipelineAsync({
+        layout: envParticleLayout,
+        vertex: { module: envMod, entryPoint: 'vs_env', buffers: [] },
+        fragment: { module: envMod, entryPoint: 'fs_env', targets: [{ format: format }] },
+        primitive: { topology: 'triangle-list', cullMode: 'none' },
+        depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'always' }
+      });
 
       var opaquePipeline = await device.createRenderPipelineAsync({
         layout: pipeLayout,
@@ -2494,7 +3066,7 @@
       });
 
       var particlePipeline = await device.createRenderPipelineAsync({
-        layout: particleLayout,
+        layout: envParticleLayout,
         vertex: {
           module: particleMod,
           entryPoint: 'vs_p',
@@ -2605,16 +3177,18 @@
 
         stepSimulation(dt, t);
         var cam = getCameraBasis();
-        var proj = mat4Perspective(FOV_RAD, cv.width / Math.max(1, cv.height), 0.1, 24.0, true);
+        var asp = cv.width / Math.max(1, cv.height);
+        var proj = mat4Perspective(FOV_RAD, asp, 0.1, 24.0, true);
         var view = mat4LookAt(cam.eye, cam.target, [0, 1, 0]);
         var vp = mat4Multiply(proj, view);
 
         sceneArr.set(vp, 0);
         sceneArr[16] = cam.eye[0]; sceneArr[17] = cam.eye[1]; sceneArr[18] = cam.eye[2]; sceneArr[19] = t;
-        sceneArr[20] = 0.62; sceneArr[21] = 0.78; sceneArr[22] = 0.65; sceneArr[23] = state.isDark ? 1.0 : 0.0;
-        sceneArr[24] = state.scanY; sceneArr[25] = state.scanBlend; sceneArr[26] = 0.0; sceneArr[27] = 0.0;
-        sceneArr[28] = cam.right[0]; sceneArr[29] = cam.right[1]; sceneArr[30] = cam.right[2]; sceneArr[31] = 0.0;
+        sceneArr[20] = 0.55; sceneArr[21] = 0.88; sceneArr[22] = 0.65; sceneArr[23] = state.isDark ? 1.0 : 0.0;
+        sceneArr[24] = state.scanY; sceneArr[25] = state.scanBlend; sceneArr[26] = state.domeMood === 'peach' ? 1.0 : 0.0; sceneArr[27] = asp;
+        sceneArr[28] = cam.right[0]; sceneArr[29] = cam.right[1]; sceneArr[30] = cam.right[2]; sceneArr[31] = TAN_HALF_Y;
         sceneArr[32] = cam.up[0]; sceneArr[33] = cam.up[1]; sceneArr[34] = cam.up[2]; sceneArr[35] = 0.0;
+        sceneArr[36] = cam.fwd[0]; sceneArr[37] = cam.fwd[1]; sceneArr[38] = cam.fwd[2]; sceneArr[39] = 0.0;
         device.queue.writeBuffer(sceneUniformBuf, 0, sceneArr);
 
         if (state.photonsEnabled) {
@@ -2646,6 +3220,13 @@
 
           pass.setBindGroup(0, sceneBindGroup);
 
+          // Pass 0: Full-GPU 3D World-Class Science Museum Rotunda Environment
+          if (state.showMuseumEnv) {
+            pass.setPipeline(envPipeline);
+            pass.draw(3, 1, 0, 0);
+          }
+
+          // Pass 1: Opaque Museum Plinth & Multi-Part Organs
           pass.setPipeline(opaquePipeline);
           list.opaque.forEach(function (it) {
             var gm = gpuMeshes[it.key];
@@ -2655,6 +3236,7 @@
             pass.drawIndexed(gm.indexCount);
           });
 
+          // Pass 2: Translucent Holographic Glass, Vascular Tree, Pedestal Ring & MRI Scan Ring
           pass.setPipeline(transPipeline);
           list.transparent.forEach(function (it) {
             var gm = gpuMeshes[it.key];
@@ -2664,6 +3246,7 @@
             pass.drawIndexed(gm.indexCount);
           });
 
+          // Pass 3: 420 Instanced Bokeh Bio-Photons
           if (state.photonsEnabled) {
             pass.setPipeline(particlePipeline);
             pass.setVertexBuffer(0, quadBuf);
@@ -2723,8 +3306,19 @@
         return p;
       }
 
+      var envProg = linkProgram(GLSL_ENV_VS, GLSL_ENV_FS);
       var prog = linkProgram(GLSL_VS, GLSL_FS);
       var pProg = linkProgram(GLSL_P_VS, GLSL_P_FS);
+
+      var envLocs = {
+        uCamPosTime: gl.getUniformLocation(envProg, 'uCamPosTime'),
+        uLightDirMode: gl.getUniformLocation(envProg, 'uLightDirMode'),
+        uScanParams: gl.getUniformLocation(envProg, 'uScanParams'),
+        uCamRight: gl.getUniformLocation(envProg, 'uCamRight'),
+        uCamUp: gl.getUniformLocation(envProg, 'uCamUp'),
+        uCamFwd: gl.getUniformLocation(envProg, 'uCamFwd')
+      };
+      var envVao = gl.createVertexArray();
 
       var locs = {
         uViewProj: gl.getUniformLocation(prog, 'uViewProj'),
@@ -2810,9 +3404,11 @@
           try { gl.deleteBuffer(glMeshes[k].ibo); } catch (_) {}
           try { gl.deleteVertexArray(glMeshes[k].vao); } catch (_) {}
         });
+        try { gl.deleteVertexArray(envVao); } catch (_) {}
         try { gl.deleteBuffer(quadVbo); } catch (_) {}
         try { gl.deleteBuffer(instVbo); } catch (_) {}
         try { gl.deleteVertexArray(pVao); } catch (_) {}
+        try { gl.deleteProgram(envProg); } catch (_) {}
         try { gl.deleteProgram(prog); } catch (_) {}
         try { gl.deleteProgram(pProg); } catch (_) {}
       };
@@ -2830,28 +3426,48 @@
 
         stepSimulation(dt, t);
         var cam = getCameraBasis();
-        var proj = mat4Perspective(FOV_RAD, cv.width / Math.max(1, cv.height), 0.1, 24.0, false);
+        var asp = cv.width / Math.max(1, cv.height);
+        var proj = mat4Perspective(FOV_RAD, asp, 0.1, 24.0, false);
         var view = mat4LookAt(cam.eye, cam.target, [0, 1, 0]);
         var vp = mat4Multiply(proj, view);
 
         gl.clearColor(0.0, 0.0, 0.0, 0.0);
         gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        // Pass 0: Full-GPU 3D World-Class Science Museum Rotunda Environment
+        if (state.showMuseumEnv) {
+          gl.useProgram(envProg);
+          gl.disable(gl.BLEND);
+          gl.disable(gl.CULL_FACE);
+          gl.depthMask(false);
+          gl.depthFunc(gl.ALWAYS);
+          gl.uniform4f(envLocs.uCamPosTime, cam.eye[0], cam.eye[1], cam.eye[2], t);
+          gl.uniform4f(envLocs.uLightDirMode, 0.55, 0.88, 0.65, state.isDark ? 1.0 : 0.0);
+          gl.uniform4f(envLocs.uScanParams, state.scanY, state.scanBlend, state.domeMood === 'peach' ? 1.0 : 0.0, asp);
+          gl.uniform4f(envLocs.uCamRight, cam.right[0], cam.right[1], cam.right[2], TAN_HALF_Y);
+          gl.uniform4f(envLocs.uCamUp, cam.up[0], cam.up[1], cam.up[2], 0.0);
+          gl.uniform4f(envLocs.uCamFwd, cam.fwd[0], cam.fwd[1], cam.fwd[2], 0.0);
+          gl.bindVertexArray(envVao);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        // Pass 1: Opaque Museum Plinth & Multi-Part Organs
         gl.depthFunc(gl.LESS);
         gl.enable(gl.CULL_FACE);
         gl.cullFace(gl.BACK);
         gl.frontFace(gl.CCW);
         gl.depthMask(true);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
         gl.useProgram(prog);
         gl.uniformMatrix4fv(locs.uViewProj, false, vp);
         gl.uniform4f(locs.uCamPosTime, cam.eye[0], cam.eye[1], cam.eye[2], t);
-        gl.uniform4f(locs.uLightDirMode, 0.62, 0.78, 0.65, state.isDark ? 1.0 : 0.0);
+        gl.uniform4f(locs.uLightDirMode, 0.55, 0.88, 0.65, state.isDark ? 1.0 : 0.0);
         gl.uniform4f(locs.uScanParams, state.scanY, state.scanBlend, 0.0, 0.0);
 
         var list = buildRenderItems(t, cam);
 
-        // Pass 1: Opaque Multi-Part Organs
         gl.disable(gl.BLEND);
         gl.depthMask(true);
         list.opaque.forEach(function (it) {
@@ -2866,7 +3482,7 @@
           gl.drawElements(gl.TRIANGLES, gm.indexCount, gl.UNSIGNED_INT, 0);
         });
 
-        // Pass 2: Translucent Premultiplied Holographic Glass, Vascular Tree & MRI Scan Ring
+        // Pass 2: Translucent Premultiplied Holographic Glass, Vascular Tree, Pedestal & MRI Scan Ring
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
@@ -2882,7 +3498,7 @@
           gl.drawElements(gl.TRIANGLES, gm.indexCount, gl.UNSIGNED_INT, 0);
         });
 
-        // Pass 3: 420 Instanced Bokeh Bio-Photons along Anatomical Pathways
+        // Pass 3: 420 Instanced Bokeh Bio-Photons
         if (state.photonsEnabled) {
           gl.useProgram(pProg);
           gl.disable(gl.CULL_FACE);
@@ -2934,6 +3550,15 @@
 
       setPhotons: function (bool) {
         state.photonsEnabled = Boolean(bool);
+      },
+
+      setDomeMood: function (mood) {
+        state.domeMood = mood === 'peach' ? 'peach' : 'gallery';
+      },
+
+      setMuseumEnv: function (bool) {
+        state.showMuseumEnv = Boolean(bool);
+        wrapEl.classList.toggle('rja3d-no-env', !state.showMuseumEnv);
       },
 
       rotateToBack: function () {
@@ -3011,7 +3636,7 @@
   }
 
   global.RJCLOUD_ANATOMY_3D = {
-    version: '3.0.0-vita-lumina',
+    version: '4.0.0-science-museum-rotunda',
     mount: mount,
     getOrgansData: cloneOrgansData,
     evalTelemetryWave: evalTelemetryWave
