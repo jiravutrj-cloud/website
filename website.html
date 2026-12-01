@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -1085,7 +1086,7 @@
 
   <!-- ========================================================================
        WEBSITE ORGAN CLOUD 2.0 APPLICATION RUNTIME
-       1. 23-Clip Zero-Latency Edge Audio Engine (Sulafat Standard • Auto-Play on Entry)
+       1. 23-Clip Zero-Latency Edge Audio Engine (Sulafat Clean Text • Auto-Play on Entry)
        2. Science Museum 3D Anatomy Controller Bridge + Sandbox Fallback Canvas
        3. Live Borderless Transparent Vitals Monitor (Frame-Synced)
        4. Thai Red Cross Stats Parser + Interactive MDT Video Preview Player + Peach Scroll Meridian
@@ -1094,14 +1095,15 @@
     (function () {
       'use strict';
 
-      var AUDIO_CACHE_VER = '202772';
+      var AUDIO_CACHE_VER = '202773';
       var GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       var AI_VOICE_NAME = 'Sulafat';
-      var STYLE_TH_STUDIO = 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น นุ่มนวล ชัดถ้อยชัดคำ คมชัดระดับสตูดิโอ';
-      var STYLE_EN_STUDIO = 'Speak in warm, gentle, articulate, studio-clear female English.';
+      // เว้น style เป็นค่าว่างเพื่อส่งเฉพาะบทพูดล้วนๆ ป้องกันเสียงข้อความกำกับหลุดเข้าเสียงพูด AI
+      var STYLE_TH_STUDIO = '';
+      var STYLE_EN_STUDIO = '';
 
       // ======================================================================
-      // 1. ALL 8 ORGANS DATA + 16 BILINGUAL EDGE AUDIO CLIPS (SULAFAT STUDIO)
+      // 1. ALL 8 ORGANS DATA + 16 BILINGUAL EDGE AUDIO CLIPS (SULAFAT CLEAN)
       // ======================================================================
       var EIGHT_ORGANS = [
         {
@@ -1251,7 +1253,7 @@
       ];
 
       // ======================================================================
-      // 2. WELCOME (5 CLIPS) & MYTH VS. FACT (2 CLIPS) — SULAFAT STUDIO + ANATOMY 3D
+      // 2. WELCOME (5 CLIPS) & MYTH VS. FACT (2 CLIPS) — SULAFAT CLEAN + ANATOMY 3D
       // ======================================================================
       var WEBSITE_MAIN_BILINGUAL_SEGMENTS = [
         {
@@ -1466,7 +1468,7 @@
       }
 
       // ======================================================================
-      // 5. ZERO-LATENCY 23-CLIP EDGE AUDIO ENGINE (SULAFAT • AUTO-PLAY ON ENTRY)
+      // 5. ZERO-LATENCY 23-CLIP EDGE AUDIO ENGINE (SULAFAT • CLEAN TEXT ONLY)
       // ======================================================================
       var audioCtx = null;
       var activeAudioSource = null;
@@ -1661,7 +1663,7 @@
             body: JSON.stringify({
               action: 'callGeminiTTS',
               text: seg.text,
-              style: seg.style || STYLE_TH_STUDIO,
+              style: '',
               voiceName: AI_VOICE_NAME
             }),
             signal: ctrl ? ctrl.signal : undefined
@@ -2513,3 +2515,4 @@
   </script>
 </body>
 </html>
+```
