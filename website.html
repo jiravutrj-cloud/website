@@ -524,35 +524,6 @@
       transform: translateY(-1.5px);
     }
 
-    /* Minimalist Peach Blossom Ambient Light on Active Right-Column Section */
-    .peach-ambient-section::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      opacity: 0;
-      background:
-        radial-gradient(ellipse 68% 42% at 14% 50%, rgba(251, 182, 206, 0.26) 0%, rgba(244, 114, 182, 0.08) 46%, transparent 76%),
-        radial-gradient(ellipse 74% 44% at 52% 0%, rgba(253, 212, 224, 0.20) 0%, transparent 70%);
-      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    html[data-theme="dark"] .peach-ambient-section::after {
-      background:
-        radial-gradient(ellipse 68% 42% at 14% 50%, rgba(251, 182, 206, 0.16) 0%, rgba(244, 114, 182, 0.06) 46%, transparent 76%),
-        radial-gradient(ellipse 74% 44% at 52% 0%, rgba(253, 186, 210, 0.12) 0%, transparent 70%);
-    }
-    .peach-ambient-section.is-ambient-active {
-      border-color: var(--peach-ambient-border);
-      box-shadow: var(--shadow-raised-lg), var(--peach-ambient-glow);
-    }
-    .peach-ambient-section.is-ambient-active.is-scrolling-ambient {
-      box-shadow: var(--shadow-raised-lg), var(--peach-ambient-glow-scroll);
-    }
-    .peach-ambient-section.is-ambient-active::after {
-      opacity: 1;
-    }
-
     /* Neumorphic Pressed Inset Well for Organ Detail & Stats */
     .vita-detail-inset {
       background: var(--neu-bg);
@@ -642,6 +613,176 @@
     .airy-action-link.is-cta:active {
       transform: scale(0.97);
       filter: brightness(0.98);
+    }
+
+    /* Translucent Ruby-Red Glass Organ Donation CTA (Ultra-Crisp White Text) */
+    .airy-action-link.is-donate-glass {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(190, 18, 56, 0.92) 0%, rgba(153, 12, 46, 0.88) 52%, rgba(210, 24, 66, 0.92) 100%);
+      backdrop-filter: blur(14px) saturate(170%);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 224, 232, 0.56);
+      box-shadow:
+        0 10px 22px -6px rgba(190, 18, 56, 0.42),
+        6px 6px 14px var(--neu-dark),
+        -4px -4px 12px var(--neu-light),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -2px 5px rgba(100, 8, 34, 0.38);
+      letter-spacing: 0.01em;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      text-shadow: 0 1px 1px rgba(76, 5, 25, 0.55);
+    }
+    .airy-action-link.is-donate-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 30%, transparent 38%);
+      pointer-events: none;
+    }
+    .airy-action-link.is-donate-glass::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -65%;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.30) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .airy-action-link.is-donate-glass:hover {
+      background: linear-gradient(135deg, rgba(212, 22, 66, 0.94) 0%, rgba(176, 16, 54, 0.90) 52%, rgba(225, 29, 72, 0.94) 100%);
+      border-color: rgba(255, 240, 244, 0.80);
+      color: #ffffff !important;
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 26px -5px rgba(190, 18, 56, 0.52),
+        6px 6px 14px var(--neu-dark),
+        -4px -4px 12px var(--neu-light),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -2px 5px rgba(100, 8, 34, 0.34);
+    }
+    .airy-action-link.is-donate-glass:hover::after {
+      left: 120%;
+    }
+    .airy-action-link.is-donate-glass:active {
+      transform: scale(0.975);
+      filter: brightness(0.96);
+    }
+    html[data-theme="dark"] .airy-action-link.is-donate-glass {
+      background: linear-gradient(135deg, rgba(200, 20, 62, 0.88) 0%, rgba(153, 12, 48, 0.84) 52%, rgba(218, 28, 72, 0.88) 100%);
+      border-color: rgba(255, 196, 212, 0.50);
+      box-shadow:
+        0 12px 26px -6px rgba(225, 29, 72, 0.42),
+        6px 6px 14px var(--neu-dark),
+        -4px -4px 12px var(--neu-light),
+        inset 0 1px 0 rgba(255, 255, 255, 0.44),
+        inset 0 -2px 5px rgba(80, 7, 36, 0.48);
+    }
+
+    /* Signature Register MDT Conference 2027 Button (Aurora Teal-Emerald Glass + Peach-Gold Shimmer) */
+    .airy-action-link.is-mdt-register {
+      position: relative;
+      overflow: hidden;
+      padding: 0.68rem 0.9rem 0.68rem 0.82rem;
+      border-radius: 22px;
+      background: linear-gradient(125deg, #165a53 0%, #247870 46%, #1f6b7a 78%, #285d80 100%);
+      color: #ffffff !important;
+      border: 1px solid rgba(180, 248, 238, 0.52);
+      box-shadow:
+        0 12px 24px -8px rgba(36, 120, 112, 0.46),
+        6px 6px 14px var(--neu-dark),
+        -4px -4px 12px var(--neu-light),
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -2px 6px rgba(10, 48, 44, 0.38);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, filter 0.22s ease;
+    }
+    .airy-action-link.is-mdt-register::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(ellipse 65% 90% at 14% 0%, rgba(253, 186, 206, 0.30) 0%, transparent 62%);
+      pointer-events: none;
+    }
+    .airy-action-link.is-mdt-register::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -70%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      animation: mdtBtnSheen 5.2s ease-in-out infinite;
+    }
+    @keyframes mdtBtnSheen {
+      0%, 62% { left: -70%; }
+      84%, 100% { left: 130%; }
+    }
+    .airy-action-link.is-mdt-register:hover {
+      transform: translateY(-2px);
+      border-color: rgba(253, 212, 224, 0.80);
+      filter: brightness(1.07);
+      color: #ffffff !important;
+      box-shadow:
+        0 16px 28px -6px rgba(36, 120, 112, 0.56),
+        0 0 18px -4px rgba(253, 164, 175, 0.34),
+        6px 6px 14px var(--neu-dark),
+        -4px -4px 12px var(--neu-light),
+        inset 0 1px 1px rgba(255, 255, 255, 0.62);
+    }
+    .airy-action-link.is-mdt-register:active {
+      transform: scale(0.975);
+      filter: brightness(0.97);
+    }
+    html[data-theme="dark"] .airy-action-link.is-mdt-register {
+      background: linear-gradient(125deg, #1b6b63 0%, #247870 46%, #1f6478 80%, #2a587c 100%);
+      border-color: rgba(94, 234, 212, 0.50);
+      box-shadow:
+        0 12px 26px -6px rgba(20, 184, 166, 0.34),
+        6px 6px 14px var(--neu-dark),
+        -4px -4px 12px var(--neu-light),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -2px 6px rgba(8, 32, 30, 0.50);
+    }
+    .mdt-reg-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      color: #fde68a;
+    }
+    .mdt-reg-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      font-size: 12px;
+      transition: transform 0.22s ease, background-color 0.22s ease;
+    }
+    .airy-action-link.is-mdt-register:hover .mdt-reg-arrow {
+      transform: translate(1.5px, -1.5px);
+      background: rgba(255, 255, 255, 0.28);
     }
 
     /* Myth vs Fact Accordion (Neumorphic Pressed Inset Cards) */
@@ -1020,11 +1161,11 @@
           <div id="organDetailBox" class="vita-detail-inset space-y-2"></div>
         </section>
 
-        <!-- SECTION 3: ข้อมูล โดย ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (อัปเดตทุก 24 ชม.) -->
+        <!-- SECTION 3: ข้อมูล โดย ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (อัปเดตทุกวันที่ 15 ของทุกเดือน) -->
         <section id="sec-redcross" class="curved-whisper-section space-y-3">
           <div class="space-y-1">
             <span id="rcSyncStatus" class="font-mono text-[9.5px] font-bold tracking-wider uppercase block" style="color: var(--neu-teal);">
-              THAI RED CROSS • อัปเดตทุก 24 ชม.
+              THAI RED CROSS • อัปเดตทุกวันที่ 15 ของทุกเดือน
             </span>
             <h2 class="font-display font-extrabold text-sm sm:text-lg leading-snug m-0">
               ข้อมูล โดย ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย
@@ -1063,10 +1204,10 @@
               href="https://eyeorgandonate.redcross.or.th/"
               target="_blank"
               rel="noopener noreferrer"
-              class="airy-action-link is-cta touch-target w-full text-[11px] sm:text-xs font-display font-bold"
+              class="airy-action-link is-donate-glass touch-target w-full text-xs sm:text-[13px] font-display font-bold"
             >
-              <span>บริจาคอวัยวะออนไลน์ สภากาชาดไทย (eyeorgandonate.redcross.or.th)</span>
-              <span class="font-mono shrink-0">↗</span>
+              <span class="relative z-[2] leading-snug">บริจาคอวัยวะออนไลน์ สภากาชาดไทย (eyeorgandonate.redcross.or.th)</span>
+              <span class="relative z-[2] font-mono shrink-0">↗</span>
             </a>
           </div>
         </section>
@@ -1189,7 +1330,7 @@
 
         <!-- SECTION 7: Multidisciplinary Team : MDT -->
         <section id="sec-mdt" class="curved-whisper-section space-y-5">
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <span class="font-mono text-[9.5px] font-bold tracking-wider uppercase block" style="color: var(--neu-teal);">
               MULTIDISCIPLINARY CARE
             </span>
@@ -1200,10 +1341,21 @@
               href="https://organttls.coerj.com/"
               target="_blank"
               rel="noopener noreferrer"
-              class="airy-action-link is-cta touch-target w-full text-[11px] sm:text-xs font-display font-bold"
+              class="airy-action-link is-mdt-register touch-target w-full font-display font-bold"
             >
-              <span>MDT conference ประจำปี 2570</span>
-              <span class="font-mono shrink-0">↗</span>
+              <span class="relative z-[2] flex items-center gap-2.5 min-w-0">
+                <span class="mdt-reg-badge" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="3" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                    <path d="M9 16l2 2 4-4" />
+                  </svg>
+                </span>
+                <span class="text-xs sm:text-[13px] tracking-wide leading-tight truncate" style="text-shadow: 0 1px 2px rgba(7, 36, 33, 0.55);">
+                  Register MDT conference 2027
+                </span>
+              </span>
+              <span class="mdt-reg-arrow relative z-[2] font-mono" aria-hidden="true">↗</span>
             </a>
           </div>
 
@@ -1228,7 +1380,6 @@
                 class="airy-action-link is-active touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>Brain Death</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
               <button
                 type="button"
@@ -1239,7 +1390,6 @@
                 class="airy-action-link touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
             </div>
 
@@ -1295,7 +1445,6 @@
                 class="airy-action-link is-active touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>EP 1 การปฏิบัติตัวหลังผ่าตัด</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
               <button
                 type="button"
@@ -1306,7 +1455,6 @@
                 class="airy-action-link touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>EP 2 ภาพรวมการปลูกถ่ายไต</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
               <button
                 type="button"
@@ -1317,7 +1465,6 @@
                 class="airy-action-link touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>Ep 3 การปฏิบัติตัวหลังปลูกถ่าย ยา</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
               <button
                 type="button"
@@ -1328,7 +1475,6 @@
                 class="airy-action-link touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>EP 4 โภชนาการอาหาร</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
               <button
                 type="button"
@@ -1339,7 +1485,6 @@
                 class="airy-action-link touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>Ep 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
               <button
                 type="button"
@@ -1350,7 +1495,6 @@
                 class="airy-action-link touch-target text-[11px] font-display font-bold text-left"
               >
                 <span>EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่าง ๆ</span>
-                <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
               </button>
             </div>
 
@@ -1405,7 +1549,6 @@
               class="airy-action-link is-active touch-target w-full text-[11px] font-display font-bold text-left"
             >
               <span>Kidney Procurement</span>
-              <span class="font-mono text-[10px] shrink-0" style="color: var(--neu-rose);">VDO</span>
             </button>
 
             <a
@@ -1641,7 +1784,6 @@
           { id: 'sec-classroom-hub', label: 'ศูนย์กลางห้องเรียน : ย้อนหลัง' }
         ].map(function (item) {
           const el = document.getElementById(item.id);
-          if (el) el.classList.add('peach-ambient-section');
           return { id: item.id, label: item.label, el: el };
         }).filter(function (item) { return Boolean(item.el); });
 
@@ -1682,12 +1824,7 @@
           const heroRect = heroEl ? heroEl.getBoundingClientRect() : null;
 
           if (heroRect && heroRect.bottom > vh * 0.52) {
-            if (activeIdx !== -1) {
-              if (sections[activeIdx]) {
-                sections[activeIdx].el.classList.remove('is-ambient-active', 'is-scrolling-ambient');
-              }
-              activeIdx = -1;
-            }
+            activeIdx = -1;
             pill.classList.remove('is-visible');
             updateMeridianPeachBeacon(-1, false);
             return;
@@ -1713,11 +1850,7 @@
           }
 
           if (bestIdx !== activeIdx) {
-            if (activeIdx >= 0 && sections[activeIdx]) {
-              sections[activeIdx].el.classList.remove('is-ambient-active', 'is-scrolling-ambient');
-            }
             activeIdx = bestIdx;
-            sections[activeIdx].el.classList.add('is-ambient-active');
             labelEl.textContent = sections[activeIdx].label;
             dotNodes.forEach(function (d, idx) {
               d.classList.toggle('is-current', idx === activeIdx);
@@ -1731,16 +1864,10 @@
         function onScrollOrResize() {
           pill.classList.add('is-scrolling');
           if (meridianEl) meridianEl.classList.add('is-scrolling-ambient');
-          if (activeIdx >= 0 && sections[activeIdx]) {
-            sections[activeIdx].el.classList.add('is-scrolling-ambient');
-          }
           clearTimeout(scrollGlowTimer);
           scrollGlowTimer = setTimeout(function () {
             pill.classList.remove('is-scrolling');
             if (meridianEl) meridianEl.classList.remove('is-scrolling-ambient');
-            if (activeIdx >= 0 && sections[activeIdx]) {
-              sections[activeIdx].el.classList.remove('is-scrolling-ambient');
-            }
           }, 420);
 
           if (!rafPending) {
@@ -1755,10 +1882,9 @@
       }
 
       // ======================================================================
-      // 2. RED CROSS 24H STATS, 8 ORGANS DATA, VITA-LUMINA 3D & LIVE TELEMETRY
+      // 2. RED CROSS MONTHLY (15TH) STATS, 8 ORGANS DATA, VITA-LUMINA 3D & LIVE TELEMETRY
       // ======================================================================
-      const REDCROSS_CACHE_KEY = 'coerj_redcross_stats_24h_v1';
-      const REDCROSS_TTL_MS = 24 * 60 * 60 * 1000;
+      const REDCROSS_CACHE_KEY = 'coerj_redcross_stats_m15_v1';
       const REDCROSS_FALLBACK = {
         pledged: '148,218',
         donated: '526',
@@ -1766,6 +1892,17 @@
         waiting: '8,100',
         dateText: 'ข้อมูล ปี 2569 ณ วันที่ 31 ตุลาคม'
       };
+
+      // คำนวณเวลาเริ่มต้นของรอบอัปเดตล่าสุด (วันที่ 15 เวลา 00:00 น. ของเดือนปัจจุบันหรือเดือนก่อนหน้า)
+      function getLatestRedCross15thCycleTs(nowDate) {
+        const d = nowDate || new Date();
+        const year = d.getFullYear();
+        const month = d.getMonth();
+        if (d.getDate() >= 15) {
+          return new Date(year, month, 15, 0, 0, 0, 0).getTime();
+        }
+        return new Date(year, month - 1, 15, 0, 0, 0, 0).getTime();
+      }
 
       function renderRedCrossStats(data) {
         const d = data || REDCROSS_FALLBACK;
@@ -1808,15 +1945,17 @@
         };
       }
 
-      async function refreshRedCross24hStats(force) {
+      async function refreshRedCrossMonthly15Stats(force) {
         let cached = null;
         try {
           cached = JSON.parse(localStorage.getItem(REDCROSS_CACHE_KEY) || 'null');
         } catch (_) {}
 
+        const latestCycleTs = getLatestRedCross15thCycleTs(new Date());
+
         if (cached && cached.pledged) {
           renderRedCrossStats(cached);
-          if (!force && cached.fetchedAt && (Date.now() - cached.fetchedAt) < REDCROSS_TTL_MS) {
+          if (!force && cached.fetchedAt && cached.fetchedAt >= latestCycleTs) {
             return;
           }
         } else {
@@ -1836,7 +1975,10 @@
             if (!res.ok) continue;
             const parsed = parseRedCrossText(await res.text());
             if (parsed) {
-              const payload = Object.assign({}, parsed, { fetchedAt: Date.now() });
+              const payload = Object.assign({}, parsed, {
+                fetchedAt: Date.now(),
+                cycle15thTs: latestCycleTs
+              });
               renderRedCrossStats(payload);
               try { localStorage.setItem(REDCROSS_CACHE_KEY, JSON.stringify(payload)); } catch (_) {}
               return;
@@ -3608,8 +3750,8 @@
         webBooted = true;
 
         applyWebTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
-        refreshRedCross24hStats(false);
-        setInterval(function () { refreshRedCross24hStats(false); }, 60 * 60 * 1000);
+        refreshRedCrossMonthly15Stats(false);
+        setInterval(function () { refreshRedCrossMonthly15Stats(false); }, 6 * 60 * 60 * 1000);
         renderOrganMap();
         renderMythAccordion();
         initMdtVideoPreviews();
