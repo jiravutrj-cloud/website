@@ -41,13 +41,25 @@
           var sPeach = document.createElement('script');
           sPeach.src = './hero-peach-engine.js?v=202744';
           sPeach.async = false;
-          sPeach.onerror = function () { window.__COERJ_WEB_ENGINE_FAILED = true; };
+          sPeach.onload = function () {
+            window.dispatchEvent(new CustomEvent('coerj:peach-ready'));
+          };
+          sPeach.onerror = function () {
+            window.__COERJ_WEB_ENGINE_FAILED = true;
+            window.dispatchEvent(new CustomEvent('coerj:peach-failed'));
+          };
           document.head.appendChild(sPeach);
 
           var sAnatomy = document.createElement('script');
           sAnatomy.src = './anatomy-3d-engine.js?v=202770';
           sAnatomy.async = false;
-          sAnatomy.onerror = function () { window.__COERJ_WEB_ANATOMY_FAILED = true; };
+          sAnatomy.onload = function () {
+            window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
+          };
+          sAnatomy.onerror = function () {
+            window.__COERJ_WEB_ANATOMY_FAILED = true;
+            window.dispatchEvent(new CustomEvent('coerj:anatomy-failed'));
+          };
           document.head.appendChild(sAnatomy);
         }
       } catch (_) {}
@@ -1327,6 +1339,7 @@
         scanEnabled: true,
         photonsEnabled: true,
         domeMood: 'gallery',
+        peachController: null,
         anatomyController: null,
         activeAudioGroup: null // 'welcome' | 'myth' | 'organ_<id>' | null
       };
@@ -1978,6 +1991,7 @@
         }
 
         function draw(now) {
+          if (state.peachController) return;
           requestAnimationFrame(draw);
           if (document.hidden) return;
           var r = heroPeachHost.getBoundingClientRect();
@@ -2033,8 +2047,9 @@
         if (domeBackendBadge) domeBackendBadge.textContent = '✨ Dome Preview';
 
         function draw(now) {
+          if (state.anatomyController) return;
           requestAnimationFrame(draw);
-          if (document.hidden || state.anatomyController) return;
+          if (document.hidden) return;
           var r = anatomy3DHost.getBoundingClientRect();
           var w = Math.max(120, Math.round(r.width || 300));
           var h = Math.max(240, Math.round(r.height || 480));
@@ -2079,45 +2094,31 @@
           ctx.arc(cx, h * 0.24, Math.min(w, h) * 0.065, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.beginPath();
-          ctx.ellipse(cx, h * 0.48, Math.min(w, h) * 0.13, h * 0.18, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          var pulseR = 11 + Math.sin(t * 4.2) * 3;
-          var grd = ctx.createRadialGradient(cx + 4, h * 0.42, 2, cx + 4, h * 0.42, pulseR * 2.2);
-          grd.addColorStop(0, 'rgba(217, 72, 107, 0.92)');
-          grd.addColorStop(1, 'rgba(217, 72, 107, 0)');
-          ctx.fillStyle = grd;
-          ctx.beginPath();
-          ctx.arc(cx + 4, h * 0.42, pulseR * 2.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (state.scanEnabled) {
-            var sy = h * (0.20 + (Math.sin(t * 0.9) * 0.5 + 0.5) * 0.54);
-            ctx.strokeStyle = dark ? 'rgba(94,234,212,0.68)' : 'rgba(36,120,112,0.52)';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.ellipse(cx, sy, Math.min(w, h) * 0.22, 9, 0, 0, Math.PI * 2);
-            ctx.stroke();
+      function tryMountHeroPeach() {
+        if (state.peachController || !heroPeachHost) return Boolean(state.peachController);
+        if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
+          try {
+            var peachCv = document.createElement('canvas');
+            peachCv.style.cssText = 'display:block;width:100%;height:100%;';
+            heroPeachHost.innerHTML = '';
+            heroPeachHost.appendChild(peachCv);
+            state.peachController = window.RJCLOUD_HERO_PEACH.mount({
+              stage: heroPeachHost,
+              canvas: peachCv,
+              autoCycle: true,
+              windPower: 0.9
+            });
+            return true;
+          } catch (_) {
+            state.peachController = null;
           }
         }
-        requestAnimationFrame(draw);
+        return false;
       }
 
-      function mountEngines() {
-        // 1. Mount Dawn Peach Tree Engine or Sandbox Preview
-        if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function' && heroPeachHost) {
-          try {
-            window.RJCLOUD_HERO_PEACH.mount({ hostEl: heroPeachHost });
-          } catch (_) {
-            mountFallbackHeroPeach();
-          }
-        } else {
-          mountFallbackHeroPeach();
-        }
-
-        // 2. Mount Vita-Lumina 3D Science Museum Engine (WebGPU WGSL + WebGL2 GLSL)
-        if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function' && anatomy3DHost) {
+      function tryMountAnatomy3D() {
+        if (state.anatomyController || !anatomy3DHost) return Boolean(state.anatomyController);
+        if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function') {
           try {
             state.anatomyController = window.RJCLOUD_ANATOMY_3D.mount({
               hostEl: anatomy3DHost,
@@ -2137,33 +2138,47 @@
                 }
               }
             });
-            return;
-          } catch (_) {}
+            return true;
+          } catch (_) {
+            state.anatomyController = null;
+          }
         }
-        mountFallbackDomePreview();
+        return false;
       }
 
-      // ======================================================================
-      // 11. THEME TOGGLE, SCROLL MERIDIAN & EVENT BINDINGS
-      // ======================================================================
-      function applyTheme(mode, persist) {
-        var dark = mode === 'dark';
-        state.isDark = dark;
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', dark ? '#1c222b' : '#e6ebf0');
-        if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
-        if (themeLabel) themeLabel.textContent = dark ? 'โหมดสว่าง' : 'โหมดมืด';
-        if (state.anatomyController && typeof state.anatomyController.setTheme === 'function') {
-          state.anatomyController.setTheme(dark);
+      function mountEngines() {
+        // 1. Mount Dawn Peach Tree Engine ({ stage, canvas }) or wait for async script load
+        if (!tryMountHeroPeach()) {
+          if (!window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ENGINE_FAILED) {
+            mountFallbackHeroPeach();
+          } else {
+            window.addEventListener('coerj:peach-ready', function () {
+              if (!tryMountHeroPeach()) mountFallbackHeroPeach();
+            }, { once: true });
+            window.addEventListener('coerj:peach-failed', function () {
+              if (!state.peachController) mountFallbackHeroPeach();
+            }, { once: true });
+            setTimeout(function () {
+              if (!state.peachController && !tryMountHeroPeach()) mountFallbackHeroPeach();
+            }, 4500);
+          }
         }
-        syncDomeHeaderAndVitals();
-        if (persist) {
-          try {
-            localStorage.setItem('rjcloud_theme_v3', dark ? 'dark' : 'light');
-            localStorage.setItem('rjcloud_theme_v2', dark ? 'dark' : 'light');
-            localStorage.setItem('rjcloud_portal_theme_v2', dark ? 'dark' : 'light');
-          } catch (_) {}
+
+        // 2. Mount Vita-Lumina 3D Science Museum Engine (WebGPU WGSL + WebGL2 GLSL)
+        if (!tryMountAnatomy3D()) {
+          if (!window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ANATOMY_FAILED) {
+            mountFallbackDomePreview();
+          } else {
+            window.addEventListener('coerj:anatomy-ready', function () {
+              if (!tryMountAnatomy3D()) mountFallbackDomePreview();
+            }, { once: true });
+            window.addEventListener('coerj:anatomy-failed', function () {
+              if (!state.anatomyController) mountFallbackDomePreview();
+            }, { once: true });
+            setTimeout(function () {
+              if (!state.anatomyController && !tryMountAnatomy3D()) mountFallbackDomePreview();
+            }, 4500);
+          }
         }
       }
 
@@ -2190,6 +2205,13 @@
         }
         if (navAiVoiceBtn) {
           navAiVoiceBtn.addEventListener('click', function () {
+            if (state.peachController && state.peachController.triggerQiSurge) state.peachController.triggerQiSurge();
+            playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'แนะนำเว็บไซต์ organ cloud 2.0 (ไทย / EN)');
+          });
+        }
+        if (heroVoiceBtn) {
+          heroVoiceBtn.addEventListener('click', function () {
+            if (state.peachController && state.peachController.triggerQiSurge) state.peachController.triggerQiSurge();
             playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'แนะนำเว็บไซต์ organ cloud 2.0 (ไทย / EN)');
           });
         }
