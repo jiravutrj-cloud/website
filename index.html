@@ -1428,14 +1428,17 @@
       const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       const WEBSITE_ORGAN_CLOUD_URL = './website.html';
       const EDGE_AUDIO_BASE = './audio/';
+      const PORTAL_AUDIO_NS = 'coerj_portal_v4_clean';
+      const EDGE_AUDIO_VER = '202754';
       const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+      // ส่งเฉพาะบทพูด (text) ล้วนๆ ไม่มี style prompt เพื่อป้องกันเสียงคำสั่งหลุดเข้าเสียงพูด AI
       const PORTAL_WELCOME_SEGMENTS = [
         {
           key: 'p1',
           edgeFile: 'welcome-p1',
           voiceName: 'Sulafat',
-          style: 'พูดภาษาอังกฤษสลับไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น สง่างาม มั่นใจ คมชัดระดับสตูดิโอ เหมือนพิธีกรต้อนรับระดับสากล',
+          style: '',
           text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ',
           gapAfterMs: 140
         },
@@ -1443,7 +1446,7 @@
           key: 'p2a_th',
           edgeFile: 'welcome-p2a-th',
           voiceName: 'Sulafat',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น นุ่มนวล ชัดถ้อยชัดคำ คมชัดระดับสตูดิโอ',
+          style: '',
           text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข่าวสารประชาสัมพันธ์ และในปี 2027 พร้อมเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ',
           gapAfterMs: 40
         },
@@ -1451,7 +1454,7 @@
           key: 'p2b_th',
           edgeFile: 'welcome-p2b-th',
           voiceName: 'Sulafat',
-          style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ซาบซึ้ง นุ่มนวล เปี่ยมด้วยเมตตาแห่งการให้ชีวิต ชัดถ้อยชัดคำระดับสตูดิโอ',
+          style: '',
           text: 'การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต การบริจาคอวัยวะ จึงเป็นกุศลใหญ่ครั้งสุดท้าย ที่คนคนนึงจะทำได้ ในวันที่เราจากโลกนี้ไปแล้ว เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจให้ผู้รับได้ถึงแปดชีวิต ขอบคุณค่ะ',
           gapAfterMs: 160
         },
@@ -1459,7 +1462,7 @@
           key: 'p3a_en',
           edgeFile: 'welcome-p3a-en',
           voiceName: 'Sulafat',
-          style: 'Speak in warm, graceful, studio-clear international English with gentle poise like a prestigious medical center host.',
+          style: '',
           text: 'You may explore our website for organ donation and transplantation services, news, and announcements. In 2027, we are launching the Organ Cloud 2.0 e-Learning system to elevate organ donation and transplantation to the 2027 standard.',
           gapAfterMs: 40
         },
@@ -1467,7 +1470,7 @@
           key: 'p3b_en',
           edgeFile: 'welcome-p3b-en',
           voiceName: 'Sulafat',
-          style: 'Speak in warm, heartfelt, compassionate, studio-clear international English.',
+          style: '',
           text: 'The greatest gift of all is the gift of life. Organ donation is the final great act of kindness a person can make after leaving this world, because one donor\'s life can give the gift of breath to up to eight lives. Thank you.',
           gapAfterMs: 0
         }
@@ -1933,7 +1936,7 @@
         if (!window.__COERJ_IS_REAL_HOST || !seg || !seg.edgeFile || gwEdgeProbeMissCount >= 2) return null;
         const exts = ['.wav', '.mp3'];
         for (let i = 0; i < exts.length; i++) {
-          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=202753';
+          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=' + EDGE_AUDIO_VER;
           const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2800) : null;
           try {
@@ -1958,7 +1961,7 @@
       async function requestTtsFromGeminiDirect(seg) {
         const apiKey = '';
         const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + apiKey;
-        const promptText = seg.style ? (seg.style + ': ' + seg.text) : seg.text;
+        const promptText = seg.text;
         const payload = {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
@@ -2059,7 +2062,7 @@
 
       function fetchStudioSegmentBlob(seg, nsPrefix) {
         if (!seg || !seg.text) return Promise.resolve(null);
-        const cacheKey = (nsPrefix || 'coerj_portal_v3') + '_' + seg.key;
+        const cacheKey = (nsPrefix || PORTAL_AUDIO_NS) + '_' + seg.key;
 
         if (gwMemClipCache.has(cacheKey)) {
           const existing = gwMemClipCache.get(cacheKey);
@@ -2089,7 +2092,7 @@
             }
 
             const attempts = [
-              { delayMs: 0, timeoutMs: 20000, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
+              { delayMs: 0, timeoutMs: 20000, body: { action: 'callGeminiTTS', text: seg.text, style: '', voiceName: seg.voiceName || 'Sulafat' } },
               { delayMs: 900, timeoutMs: 18000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
             ];
 
@@ -2320,12 +2323,12 @@
           try {
             const p1Edge = await tryFetchEdgeAudioBlob(PORTAL_WELCOME_SEGMENTS[0]);
             if (p1Edge && p1Edge.size >= MIN_VALID_AUDIO_BYTES) {
-              gwMemClipCache.set('coerj_portal_v3_' + PORTAL_WELCOME_SEGMENTS[0].key, p1Edge);
+              gwMemClipCache.set(PORTAL_AUDIO_NS + '_' + PORTAL_WELCOME_SEGMENTS[0].key, p1Edge);
               for (let i = 1; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
                 const seg = PORTAL_WELCOME_SEGMENTS[i];
                 const b = await tryFetchEdgeAudioBlob(seg);
                 if (b && b.size >= MIN_VALID_AUDIO_BYTES) {
-                  gwMemClipCache.set('coerj_portal_v3_' + seg.key, b);
+                  gwMemClipCache.set(PORTAL_AUDIO_NS + '_' + seg.key, b);
                 }
               }
             }
@@ -2351,8 +2354,8 @@
         const ensureClip = function (idx) {
           if (idx < 0 || idx >= PORTAL_WELCOME_SEGMENTS.length) return Promise.resolve(null);
           const seg = PORTAL_WELCOME_SEGMENTS[idx];
-          const cKey = 'coerj_portal_v3_' + seg.key;
-          return fetchStudioSegmentBlob(seg, 'coerj_portal_v3').then(function (blob) {
+          const cKey = PORTAL_AUDIO_NS + '_' + seg.key;
+          return fetchStudioSegmentBlob(seg, PORTAL_AUDIO_NS).then(function (blob) {
             if (blob && blob.size >= MIN_VALID_AUDIO_BYTES && gwAudioCtx) {
               decodeStudioBlobToBuffer(blob, cKey).catch(function () {});
             }
@@ -2366,7 +2369,7 @@
         for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
           if (gwVoiceSessionId !== sid) return;
           const seg = PORTAL_WELCOME_SEGMENTS[i];
-          const cKey = 'coerj_portal_v3_' + seg.key;
+          const cKey = PORTAL_AUDIO_NS + '_' + seg.key;
 
           if (!gwMemClipCache.has(cKey)) {
             gwVoiceLoading = true;
