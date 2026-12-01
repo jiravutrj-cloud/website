@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -102,14 +103,26 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body {
+    html {
       margin: 0;
       padding: 0;
+      height: auto;
+      min-height: 100%;
+      overflow-x: clip;
+      overflow-y: auto;
+      background-color: var(--shell-bg);
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      height: auto;
       min-height: 100%;
       background-color: var(--shell-bg);
       color: var(--shell-text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Inter', sans-serif;
-      overflow-x: hidden;
+      overflow-x: clip;
+      overflow-y: visible;
+      touch-action: pan-y;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.32s ease, color 0.32s ease;
     }
@@ -281,19 +294,19 @@
 
     .bento-stage-grid.is-intro-revealing #welcomeCard {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: none;
       transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
     }
     .bento-stage-grid.is-intro-revealing #videoPortalCard {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: none;
       transition:
         transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
         opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
     }
     .bento-stage-grid.is-intro-revealing #moonlitBentoCard {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: none;
       transition:
         transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
         opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
@@ -305,8 +318,6 @@
       overflow: hidden;
       border: 1px solid var(--card-border);
       box-shadow: var(--card-shadow);
-      contain: layout paint;
-      transform: translate3d(0, 0, 0);
       transition:
         transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
@@ -504,14 +515,16 @@
       box-shadow: 0 12px 30px -6px rgba(6, 12, 28, 0.48), 0 0 18px rgba(255, 255, 255, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.60);
       color: #ffffff;
       transform: translateX(3px);
+    }
+
     /* Animated Ultra-Smooth Bilingual Button Label Swap (TH ⇄ EN • Silky Cross-Dissolve + Micro-Float) */
     .bilingual-swap-box {
       position: relative;
       display: inline-grid;
       place-items: center;
       overflow: hidden;
-      height: 1.5em;
-      line-height: 1.5em;
+      height: 1.55em;
+      line-height: 1.55em;
       vertical-align: middle;
     }
     .bilingual-line {
@@ -522,21 +535,21 @@
       transform-origin: center center;
     }
     .bilingual-th {
-      animation: biSwapTh 7.6s cubic-bezier(0.37, 0, 0.23, 1) infinite;
+      animation: biSwapTh 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     .bilingual-en {
-      animation: biSwapEn 7.6s cubic-bezier(0.37, 0, 0.23, 1) infinite;
+      animation: biSwapEn 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     @keyframes biSwapTh {
       0%, 38%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-      47%       { opacity: 0; transform: translate3d(0, -26%, 0) scale(0.965); }
-      52%, 88%  { opacity: 0; transform: translate3d(0, 26%, 0) scale(0.965); }
-      97%, 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      48%       { opacity: 0; transform: translate3d(0, -24%, 0) scale(0.965); }
+      52%, 88%  { opacity: 0; transform: translate3d(0, 24%, 0) scale(0.965); }
+      98%, 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     @keyframes biSwapEn {
-      0%, 39%   { opacity: 0; transform: translate3d(0, 26%, 0) scale(0.965); }
-      48%, 88%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-      97%, 100% { opacity: 0; transform: translate3d(0, -26%, 0) scale(0.965); }
+      0%, 40%   { opacity: 0; transform: translate3d(0, 24%, 0) scale(0.965); }
+      50%, 88%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      98%, 100% { opacity: 0; transform: translate3d(0, -24%, 0) scale(0.965); }
     }
 
     /* ========================================================================
@@ -583,6 +596,7 @@
       text-shadow: 0 2px 14px rgba(1, 6, 20, 0.95), 0 0 18px rgba(254, 249, 195, 0.78);
     }
 
+    /* Crystal Clear Frosted Glass CTA Button (e-Learning) */
     .btn-heartbeat-halo {
       position: relative;
       z-index: 2;
@@ -590,13 +604,16 @@
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      min-width: 164px;
-      min-height: 44px;
-      padding: 0.52rem 2.1rem;
+      min-width: 174px;
+      min-height: 46px;
+      padding: 0.56rem 2.15rem;
       border-radius: 9999px;
-      background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
-      border: 1.5px solid rgba(251, 182, 206, 0.96);
-      color: #181429 !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 245, 248, 0.09) 52%, rgba(255, 255, 255, 0.17) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.54);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      color: #ffffff !important;
+      text-shadow: 0 1px 8px rgba(6, 12, 28, 0.68);
       font-family: 'Prompt', 'Anuphan', -apple-system, sans-serif;
       font-weight: 700;
       font-size: 15px;
@@ -604,7 +621,7 @@
       cursor: pointer;
       user-select: none;
       text-decoration: none;
-      transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       animation: heartLubDub 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
     .btn-heartbeat-halo::before,
@@ -613,25 +630,35 @@
       position: absolute;
       inset: -2px;
       border-radius: 9999px;
-      border: 1.5px solid rgba(249, 168, 212, 0.85);
+      border: 1.5px solid rgba(255, 240, 246, 0.65);
       pointer-events: none;
       z-index: -1;
     }
     .btn-heartbeat-halo::before { animation: sonarRing1 2.6s ease-out infinite; }
     .btn-heartbeat-halo::after  { animation: sonarRing2 2.6s ease-out infinite; }
-    .btn-heartbeat-halo:hover { border-color: #fb7185; transform: translateY(-2px) scale(1.035); }
+    .btn-heartbeat-halo:hover {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 240, 246, 0.16) 52%, rgba(255, 255, 255, 0.24) 100%);
+      border-color: rgba(255, 255, 255, 0.88);
+      transform: translateY(-2px) scale(1.035);
+    }
     .btn-heartbeat-halo:active { transform: scale(0.96) !important; }
     .water-wave-anim { animation: waterDrift 8.5s linear infinite; }
 
     @keyframes heartLubDub {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px rgba(253, 164, 175, 0.24), 0 8px 26px -4px rgba(244, 114, 182, 0.65); }
-      12% { transform: scale(1.035); box-shadow: 0 0 0 6px rgba(253, 164, 175, 0.44), 0 12px 36px -2px rgba(244, 114, 182, 0.92); }
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14), 0 10px 28px -6px rgba(6, 12, 28, 0.52), 0 0 20px rgba(251, 182, 206, 0.28), inset 0 1px 1.5px rgba(255, 255, 255, 0.58);
+      }
+      12% {
+        transform: scale(1.032);
+        box-shadow: 0 0 0 4px rgba(253, 186, 210, 0.28), 0 14px 36px -4px rgba(244, 114, 182, 0.42), 0 0 28px rgba(255, 255, 255, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.72);
+      }
       22% { transform: scale(1.006); }
-      32% { transform: scale(1.024); }
+      32% { transform: scale(1.022); }
       50% { transform: scale(1); }
     }
-    @keyframes sonarRing1 { 0%, 10% { transform: scale(1); opacity: 0; } 14% { opacity: 0.88; } 62%, 100% { transform: scale(1.22, 1.58); opacity: 0; } }
-    @keyframes sonarRing2 { 0%, 30% { transform: scale(1); opacity: 0; } 34% { opacity: 0.68; } 82%, 100% { transform: scale(1.30, 1.74); opacity: 0; } }
+    @keyframes sonarRing1 { 0%, 10% { transform: scale(1); opacity: 0; } 14% { opacity: 0.72; } 62%, 100% { transform: scale(1.22, 1.58); opacity: 0; } }
+    @keyframes sonarRing2 { 0%, 30% { transform: scale(1); opacity: 0; } 34% { opacity: 0.50; } 82%, 100% { transform: scale(1.30, 1.74); opacity: 0; } }
     @keyframes waterDrift { from { transform: translateX(0); } to { transform: translateX(-380px); } }
 
     /* ========================================================================
@@ -663,16 +690,11 @@
 
     /* ========================================================================
      * 7. MOBILE 60/120fps SMOOTH SCROLL & GPU FILL-RATE OPTIMIZATION
-     *    Eliminates scroll jank from stacked backdrop-blur + video + canvas layers
+     *    Eliminates scroll lock & jank on Android WebView / iOS Safari
      * ======================================================================== */
     @media (max-width: 1023px), (pointer: coarse) {
-      html, body {
-        overscroll-behavior-y: contain;
-        -webkit-overflow-scrolling: touch;
-      }
       .shell-bg-grid { display: none; }
       .bento-tile {
-        touch-action: pan-y;
         box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.22);
       }
       html[data-theme="dark"] .bento-tile {
@@ -700,7 +722,11 @@
       }
       .btn-heartbeat-halo {
         animation: none !important;
-        box-shadow: 0 8px 22px -6px rgba(244, 114, 182, 0.55);
+        backdrop-filter: blur(14px) saturate(165%);
+        -webkit-backdrop-filter: blur(14px) saturate(165%);
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 245, 248, 0.10) 100%);
+        border-color: rgba(255, 255, 255, 0.56);
+        box-shadow: 0 8px 22px -6px rgba(6, 12, 28, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.55);
       }
     }
 
@@ -1028,7 +1054,7 @@
                 class="btn-heartbeat-halo"
                 aria-label="เข้าสู่ระบบ Enter System"
               >
-                <span class="bilingual-swap-box" style="min-width: 108px;">
+                <span class="bilingual-swap-box" style="min-width: 112px;">
                   <span class="bilingual-line bilingual-th">เข้าสู่ระบบ</span>
                   <span class="bilingual-line bilingual-en">Enter System</span>
                 </span>
@@ -1184,7 +1210,7 @@
         const petalCount = IS_MOBILE_VIEW ? 7 : 16;
         const dustCount = IS_MOBILE_VIEW ? 14 : 30;
         const xStep = IS_MOBILE_VIEW ? 52 : 28;
-        const minFrameInterval = IS_MOBILE_VIEW ? 33 : 0; // ~30fps cap on mobile, full 60-120fps on desktop
+        const minFrameInterval = IS_MOBILE_VIEW ? 33 : 0;
 
         const petals = Array.from({ length: petalCount }, function (_, i) {
           return {
@@ -1398,10 +1424,6 @@
 
       // ======================================================================
       // 3. WEBGPU-TIER HYBRID EDGE AUDIO + STUDIO MASTERING & SYMPHONY ENGINE
-      //    Priority 1: Pre-Rendered Studio Edge Audio (./audio/*.wav | .mp3) -> 0.05s!
-      //    Priority 2: IndexedDB & RAM Cache
-      //    Priority 3: Live Gemini 24kHz Studio TTS (Sulafat) Resilient Fallback
-      //    Mastering: Vocal EQ Chain + Broadcast Leveler + Sidechain Music Ducking
       // ======================================================================
       const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       const WEBSITE_ORGAN_CLOUD_URL = './website.html';
@@ -1499,7 +1521,6 @@
         if (!gwAudioCtx) {
           gwAudioCtx = new AC();
 
-          // Master Broadcast Limiter (Zero Clipping on Mobile Speakers)
           gwMasterComp = gwAudioCtx.createDynamicsCompressor();
           gwMasterComp.threshold.value = -14;
           gwMasterComp.knee.value = 16;
@@ -1508,7 +1529,6 @@
           gwMasterComp.release.value = 0.22;
           gwMasterComp.connect(gwAudioCtx.destination);
 
-          // Symphony Sub-Bus + Dynamic Sidechain Vocal Frequency Carve (2.4kHz)
           gwFilter = gwAudioCtx.createBiquadFilter();
           gwFilter.type = 'lowpass';
           gwFilter.frequency.value = 3800;
@@ -1526,7 +1546,6 @@
           gwMusicVocalCarve.connect(gwMasterGain);
           gwMasterGain.connect(gwMasterComp);
 
-          // Studio Vocal Mastering Chain (Highpass 85Hz -> Warmth 220Hz -> Clarity 3.2kHz -> Leveler)
           const voiceHp = gwAudioCtx.createBiquadFilter();
           voiceHp.type = 'highpass';
           voiceHp.frequency.value = 85;
@@ -1565,7 +1584,6 @@
         return gwAudioCtx;
       }
 
-      // Timeout-safe AudioContext resume (prevents infinite hang when browser blocks autoplay)
       function safeResumeGwAudioCtx(ctx, timeoutMs) {
         if (!ctx || ctx.state === 'running') return Promise.resolve(true);
         return new Promise(function (resolve) {
@@ -1588,7 +1606,6 @@
         });
       }
 
-      // Deferred Concert Hall Impulse Response (attached AFTER welcome card glide finishes -> 120fps!)
       function attachDeferredReverb() {
         if (!gwAudioCtx || !gwMusicVocalCarve || !gwMasterGain || gwReverb) return;
         try {
@@ -1753,7 +1770,6 @@
         if (portalVoiceLabel) portalVoiceLabel.textContent = '▶ เสียง AI';
       }
 
-      // Timeout-Protected IndexedDB Cache (Zero Hang in Sandbox / Opaque Origins)
       function canUsePersistentIdb() {
         try {
           return Boolean(window.indexedDB && window.location.origin && window.location.origin !== 'null');
@@ -1837,20 +1853,14 @@
         }
       }
 
-      // Inspect actual binary container magic bytes so raw PCM16 is ALWAYS wrapped as valid 24kHz WAV
       function detectAudioContainerMime(raw) {
         if (!raw || raw.length < 12) return '';
-        // RIFF....WAVE
         if (raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46 &&
             raw[8] === 0x57 && raw[9] === 0x41 && raw[10] === 0x56 && raw[11] === 0x45) return 'audio/wav';
-        // ID3 or MPEG frame sync (MP3)
         if ((raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) ||
             (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0)) return 'audio/mpeg';
-        // OggS (Opus / Vorbis)
         if (raw[0] === 0x4F && raw[1] === 0x67 && raw[2] === 0x67 && raw[3] === 0x53) return 'audio/ogg';
-        // fLaC
         if (raw[0] === 0x66 && raw[1] === 0x4C && raw[2] === 0x61 && raw[3] === 0x43) return 'audio/flac';
-        // MP4 / M4A (....ftyp)
         if (raw[4] === 0x66 && raw[5] === 0x74 && raw[6] === 0x79 && raw[7] === 0x70) return 'audio/mp4';
         return '';
       }
@@ -1863,7 +1873,6 @@
           if (containerMime) {
             return new Blob([raw], { type: containerMime });
           }
-          // Raw headerless PCM16 -> wrap with 44-byte RIFF/WAVE header
           const sr = sampleRate || 24000;
           const dataLen = raw.byteLength - (raw.byteLength % 2);
           const buf = new ArrayBuffer(44 + dataLen);
@@ -1909,7 +1918,6 @@
         if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
           return { b64: inline.data, mime: String(inline.mimeType || 'audio/L16;rate=24000'), err: '' };
         }
-        // Recursively check nested wrapper objects (e.g., { data: { audioBase64 } } or { result: { ... } })
         const nestedKeys = ['data', 'result', 'payload', 'response'];
         for (let j = 0; j < nestedKeys.length; j++) {
           const child = data[nestedKeys[j]];
@@ -1921,7 +1929,6 @@
         return { b64: '', mime: '', err: errMsg };
       }
 
-      // Check .wav FIRST (matches audio-studio-exporter.html output -> zero wasted 404s)
       async function tryFetchEdgeAudioBlob(seg) {
         if (!window.__COERJ_IS_REAL_HOST || !seg || !seg.edgeFile || gwEdgeProbeMissCount >= 2) return null;
         const exts = ['.wav', '.mp3'];
@@ -2050,7 +2057,6 @@
         }
       }
 
-      // Unified Hybrid Fetcher: RAM -> Edge ./audio/*.wav -> IndexedDB -> Direct Gemini TTS / Live Apps Script TTS
       function fetchStudioSegmentBlob(seg, nsPrefix) {
         if (!seg || !seg.text) return Promise.resolve(null);
         const cacheKey = (nsPrefix || 'coerj_portal_v3') + '_' + seg.key;
@@ -2065,18 +2071,15 @@
 
         const job = (async function () {
           try {
-            // 1. Instant Edge Audio (./audio/*.wav or .mp3) if uploaded on GitHub -> 0.05s!
             const edgeBlob = await tryFetchEdgeAudioBlob(seg);
             if (edgeBlob && edgeBlob.size >= MIN_VALID_AUDIO_BYTES) {
               gwMemClipCache.set(cacheKey, edgeBlob);
               return edgeBlob;
             }
 
-            // 2. Local Browser IndexedDB Cache
             const cached = await idbGetAudioBlob(cacheKey);
             if (cached && cached.size >= MIN_VALID_AUDIO_BYTES) return cached;
 
-            // 3. Direct Gemini 2.5 Flash Preview TTS in Canvas Preview
             if (!window.__COERJ_IS_REAL_HOST) {
               const directBlob = await requestTtsFromGeminiDirect(seg);
               if (directBlob && directBlob.size >= MIN_VALID_AUDIO_BYTES) {
@@ -2085,7 +2088,6 @@
               }
             }
 
-            // 4. Live Apps Script Studio TTS (Cold-Start Resilient Timeout)
             const attempts = [
               { delayMs: 0, timeoutMs: 20000, body: { action: 'callGeminiTTS', text: seg.text, style: seg.style || '', voiceName: seg.voiceName || 'Sulafat' } },
               { delayMs: 900, timeoutMs: 18000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
@@ -2310,7 +2312,6 @@
         return await playGwWavViaHtmlAudio(blob, sid);
       }
 
-      // Edge-Only Pre-Warmer: warms ./audio/*.wav instantly without locking Live TTS on cold start
       let gwPrewarmStarted = false;
       function warmPortalWelcomeAudioPipeline() {
         if (gwPrewarmStarted) return;
@@ -2381,7 +2382,6 @@
           }
           consecutiveMisses = 0;
 
-          // Quota-Safe Lookahead: Pre-fetch ONLY the single next clip (i + 1) while current clip plays
           if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
             setTimeout(function () {
               if (gwVoiceSessionId === sid) ensureClip(i + 1);
@@ -2456,11 +2456,9 @@
         if (introDismissed) return;
         introDismissed = true;
 
-        // 1. Unlock WebAudio & HTML Audio synchronously inside user tap gesture (iOS Safari compliant)
         unlockGwAudioGesture();
         spawnWelcomeRipple(portalIntroCard, ev);
 
-        // 2. Freeze intro canvas animation during FLIP glide for silky 120fps Compositor-Only motion
         introFxCtrl.stop();
 
         if (portalIntroOverlay) portalIntroOverlay.classList.add('is-docking');
@@ -2481,18 +2479,15 @@
           });
         }
 
-        // 3. Reveal 3-Card Bento Grid (Left: Welcome + Website, Right: Dawn Peach Sanctuary)
         if (bentoGrid) {
           bentoGrid.classList.remove('is-intro-waiting');
           bentoGrid.classList.add('is-intro-revealing');
         }
         if (portalAudioBar) portalAudioBar.classList.add('is-visible');
 
-        // 4. Start Grand Dawn Symphony & Studio 24kHz Bilingual Welcome Narration immediately
         startGwMusic(true);
         startPortalWelcomeNarration();
 
-        // 5. After glide completes (740ms), hide overlay, start docked canvas FX & attach Concert Hall Reverb
         setTimeout(function () {
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           dockFxCtrl.start();
@@ -2554,7 +2549,6 @@
 
       // ======================================================================
       // 5. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0 (NO PRELUDE MODAL)
-      //    Audio Narration & Symphony Auto-Start Directly on website.html
       // ======================================================================
       function resetSpatialFocus() {
         if (!bentoGrid) return;
@@ -2669,7 +2663,7 @@
 
       // ======================================================================
       // 7. RIGHT CARD: MODULAR DAWN PEACH SANCTUARY (./hero-peach-engine.js?v=202744)
-      //    + FRESH CANVAS SWAP + PREVIEW 2D FALLBACK + 78 SLOW-MOTION 3D PETALS
+      //    + FRESH CANVAS SWAP + PREVIEW 2D FALLBACK + 3D PETALS
       // ======================================================================
       function bootPortalPeachCard() {
         const stage = moonlitBentoCard;
@@ -2849,7 +2843,7 @@
           }
         }
 
-        // Foreground Slow-Motion 3D Fly-Out-of-Screen Peach Petals (Adaptive Mobile Budget + Off-screen & Scroll Pause)
+        // Foreground Slow-Motion 3D Fly-Out-of-Screen Peach Petals
         if (!pCanvas || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         const pCtx = pCanvas.getContext('2d');
         if (!pCtx) return;
@@ -2972,7 +2966,6 @@
         if (portalBooted) return;
         portalBooted = true;
 
-        // Open directly on the 3-card Bento view when returning via the Home button from website.html
         let skipIntroForCards = false;
         try {
           const p = new URLSearchParams(window.location.search);
@@ -3000,7 +2993,6 @@
         }
         bootPortalPeachCard();
 
-        // Start pre-warming Hybrid Edge / Studio 24kHz AI audio right after initial 120fps render settles
         setTimeout(warmPortalWelcomeAudioPipeline, 320);
 
         window.addEventListener('resize', function () {
@@ -3024,3 +3016,4 @@
   </script>
 </body>
 </html>
+```
