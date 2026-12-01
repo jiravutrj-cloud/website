@@ -2071,6 +2071,11 @@
         state.targetCamDist = fullDist;
         if (alignYaw) {
           state.targetYaw = organ ? organ.idealYaw : 0.0;
+          state.targetPitch = 0.05;
+        }
+      }
+    }
+
     var domSize = { w: 240, h: 420, dirty: true };
 
     function refreshAspectFromDom(forceRead) {
