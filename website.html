@@ -7,7 +7,7 @@
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Vita-Lumina 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลดโมดูลต้นดอกท้อ (./hero-peach-engine.js) และ Vita-Lumina 3D (./anatomy-3d-engine.js?v=202760) -->
+  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลดโมดูลต้นดอกท้อ (./hero-peach-engine.js) และ Vita-Lumina 3D Science Museum (./anatomy-3d-engine.js?v=202765) -->
   <script>
     (function () {
       try {
@@ -44,7 +44,7 @@
           document.head.appendChild(sPeach);
 
           const sAnatomy = document.createElement('script');
-          sAnatomy.src = './anatomy-3d-engine.js?v=202760';
+          sAnatomy.src = './anatomy-3d-engine.js?v=202765';
           sAnatomy.async = false;
           sAnatomy.onerror = function () { window.__COERJ_WEB_ANATOMY_FAILED = true; };
           document.head.appendChild(sAnatomy);
@@ -111,6 +111,11 @@
       --peach-ambient-border: rgba(244, 114, 182, 0.36);
       --peach-ambient-glow: 0 0 28px -6px rgba(244, 114, 182, 0.26), 0 0 14px -4px rgba(251, 182, 206, 0.34);
       --peach-ambient-glow-scroll: 0 0 38px -4px rgba(244, 114, 182, 0.38), 0 0 18px -2px rgba(251, 182, 206, 0.46);
+      --dome-halo: 0 1px 8px rgba(255, 255, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.85);
+      --vitals-glass: rgba(255, 255, 255, 0.24);
+      --dome-pill-bg: rgba(255, 255, 255, 0.44);
+      --dome-ctrl-bg: rgba(255, 255, 255, 0.48);
+      --dome-ctrl-hover: rgba(255, 255, 255, 0.82);
     }
 
     html[data-theme="dark"] {
@@ -142,18 +147,21 @@
       --peach-ambient-border: rgba(253, 164, 175, 0.34);
       --peach-ambient-glow: 0 0 32px -6px rgba(244, 114, 182, 0.24), 0 0 14px -4px rgba(253, 186, 210, 0.20);
       --peach-ambient-glow-scroll: 0 0 42px -4px rgba(244, 114, 182, 0.36), 0 0 20px -2px rgba(253, 186, 210, 0.30);
+      --dome-halo: 0 1px 10px rgba(8, 12, 20, 0.94), 0 0 2px rgba(0, 0, 0, 0.86);
+      --vitals-glass: rgba(18, 26, 38, 0.30);
+      --dome-pill-bg: rgba(20, 28, 40, 0.50);
+      --dome-ctrl-bg: rgba(20, 28, 40, 0.52);
+      --dome-ctrl-hover: rgba(30, 42, 58, 0.82);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 0;
       min-height: 100%;
       background-color: var(--neu-bg);
       color: var(--neu-text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Inter', sans-serif;
-      /* clip keeps position:sticky working 100% on iOS Safari & Chrome */
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.32s ease, color 0.32s ease;
@@ -250,7 +258,7 @@
     }
 
     /* ========================================================================
-     * 4. VITA-LUMINA 60% / 40% SHOWCASE & NEUMORPHIC CURVED RAIL
+     * 4. VITA-LUMINA 60% / 40% SHOWCASE & SCIENCE MUSEUM DOME GALLERY
      *    - Desktop (>= 1024px) & Tablet (768–1023px): 60% 3D Observatory | 40% Right Rail
      *    - Mobile (< 768px):                          40% Sticky 3D Left | 60% Right Rail
      * ======================================================================== */
@@ -274,7 +282,7 @@
       }
     }
 
-    /* LEFT 60% (PC/TABLET) / 40% (MOBILE): FRAMELESS STICKY VITA-LUMINA 3D OBSERVATORY */
+    /* LEFT 60% (PC/TABLET) / 40% (MOBILE): STICKY WORLD-CLASS SCIENCE MUSEUM 3D OBSERVATORY */
     .vita-observatory-col {
       align-self: stretch;
       position: relative;
@@ -290,17 +298,60 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 0.45rem;
       background: transparent;
       overflow: visible;
     }
-    .vita-sticky-stage::before {
-      content: "";
+
+    /* Curved Architectural Neumorphic Dome Bezel embracing the 3D Museum Rotunda */
+    .vita-dome-frame {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 34px 34px 26px 26px / 40px 40px 24px 24px;
+      padding: 6px;
+      background: var(--neu-bg);
+      border: 1px solid var(--neu-border);
+      box-shadow: var(--shadow-raised-lg);
+      overflow: hidden;
+      isolation: isolate;
+      z-index: 3;
+    }
+    @media (min-width: 768px) {
+      .vita-dome-frame {
+        border-radius: 48px 48px 34px 34px / 56px 56px 32px 32px;
+        padding: 10px;
+      }
+    }
+
+    .vita-3d-viewport {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 290px;
+      width: 100%;
+      border-radius: 28px 28px 20px 20px / 34px 34px 20px 20px;
+      overflow: hidden;
+      background: radial-gradient(ellipse 88% 72% at 50% 34%, #ffffff 0%, #eff3f7 56%, #d9e1ea 100%);
+      box-shadow: inset 0 10px 28px rgba(148, 163, 184, 0.22), inset 0 -8px 22px rgba(148, 163, 184, 0.16);
+      transition: background 0.35s ease;
+    }
+    @media (min-width: 768px) {
+      .vita-3d-viewport {
+        border-radius: 38px 38px 26px 26px / 46px 46px 24px 24px;
+      }
+    }
+    html[data-theme="dark"] .vita-3d-viewport {
+      background: radial-gradient(ellipse 88% 72% at 50% 34%, #2c3748 0%, #1d2532 58%, #111722 100%);
+      box-shadow: inset 0 12px 34px rgba(4, 8, 16, 0.56), inset 0 -10px 26px rgba(4, 8, 16, 0.44);
+    }
+    .anatomy-3d-host {
       position: absolute;
-      inset: 3% -4%;
-      background: var(--obs-aura);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
     }
 
     /* Minimalist Peach Blossom Curved Ambient Meridian (Syncs with Right-Column Scroll) */
@@ -347,30 +398,40 @@
       transition: cx 0.42s cubic-bezier(0.22, 1, 0.36, 1), cy 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease, r 0.38s ease;
     }
 
-    /* Frameless Top Ghost HUD over Stage */
+    /* Top Minimal Translucent HUD inside Dome */
     .vita-hud-top {
-      position: relative;
-      z-index: 6;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 8;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.25rem 0.35rem;
-      padding: 0.2rem 0.35rem 0;
+      gap: 0.25rem 0.4rem;
       pointer-events: none;
+    }
+    @media (min-width: 768px) {
+      .vita-hud-top { top: 14px; left: 16px; right: 16px; }
     }
     .vita-ghost-label {
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
-      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: var(--dome-pill-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--neu-text);
-      text-shadow: var(--halo-text);
-      background: transparent;
+      text-shadow: var(--dome-halo);
+      max-width: 100%;
     }
     @media (min-width: 768px) {
-      .vita-ghost-label { font-size: 11px; gap: 0.35rem; }
+      .vita-ghost-label { font-size: 11px; gap: 0.38rem; padding: 4px 11px; }
     }
     .vita-pulse-dot {
       width: 7px;
@@ -386,76 +447,74 @@
       50% { transform: scale(1.24); opacity: 1; }
     }
 
-    /* 3D Engine Viewport Core */
-    .vita-3d-viewport {
+    /* Borderless Transparent Vitals Monitor Card (จอมอนิเตอร์ Vitals แบบการ์ดโปร่งใส ไร้ขอบ) */
+    .vitals-frameless-card {
       position: relative;
-      flex: 1 1 auto;
-      min-height: 280px;
       width: 100%;
-      z-index: 3;
-      background: transparent;
+      padding: 6px 8px;
+      border-radius: 18px;
+      border: none;
+      box-shadow: none;
+      background: var(--vitals-glass);
+      backdrop-filter: blur(10px) saturate(135%);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
+      color: var(--neu-text);
+      text-shadow: var(--dome-halo);
+      pointer-events: none;
+      z-index: 9;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
-    .anatomy-3d-host {
+    @media (min-width: 768px) {
+      .vitals-frameless-card {
+        position: absolute;
+        right: 14px;
+        bottom: 44px;
+        width: clamp(156px, 31%, 214px);
+        padding: 9px 11px;
+        border-radius: 22px;
+      }
+    }
+    .vita-tele-canvas {
+      display: block;
       width: 100%;
-      height: 100%;
-      background: transparent;
+      height: 40px;
+    }
+    @media (min-width: 768px) {
+      .vita-tele-canvas { height: 58px; }
     }
 
-    /* Frameless Transparent Live Clinical Telemetry + Control Ribbon at Bottom of Stage */
+    /* Bottom Translucent Ghost Controls Ribbon */
     .vita-hud-bottom {
       position: relative;
       z-index: 6;
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
-      padding: 0.1rem 0.2rem 0.25rem;
+      gap: 0.3rem;
+      padding: 0 0.1rem 0.15rem;
     }
-    @media (min-width: 768px) {
-      .vita-hud-bottom { gap: 0.45rem; padding: 0.15rem 0.35rem 0.25rem; }
-    }
-    .vita-tele-strip {
-      position: relative;
-      padding: 0.25rem 0.4rem 0.2rem;
-      border-top: 1px solid var(--whisper-line);
-      border-bottom: 1px solid var(--whisper-line);
-      border-radius: 26px / 18px;
-      background: transparent;
-      pointer-events: none;
-    }
-    @media (min-width: 768px) {
-      .vita-tele-strip { padding: 0.3rem 0.55rem 0.25rem; }
-    }
-    .vita-tele-canvas {
-      display: block;
-      width: 100%;
-      height: 44px;
-    }
-    @media (min-width: 1024px) {
-      .vita-tele-canvas { height: 64px; }
-    }
-
-    /* Ultra-Clean Transparent Ghost Controls */
     .vita-controls-ribbon {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 0.2rem 0.28rem;
+      gap: 0.22rem 0.3rem;
     }
     @media (min-width: 768px) {
-      .vita-controls-ribbon { gap: 0.35rem 0.55rem; }
+      .vita-controls-ribbon { gap: 0.32rem 0.48rem; }
     }
     .ghost-ctrl-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.22rem;
-      padding: 0.22rem 0.42rem;
+      padding: 0.26rem 0.48rem;
       border-radius: 9999px;
-      background: transparent;
+      background: var(--dome-ctrl-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid transparent;
       color: var(--neu-text-sub);
-      text-shadow: var(--halo-text);
+      text-shadow: var(--dome-halo);
       font-family: 'Prompt', 'Anuphan', sans-serif;
       font-size: 9.5px;
       font-weight: 700;
@@ -466,25 +525,25 @@
     @media (min-width: 768px) {
       .ghost-ctrl-btn {
         gap: 0.28rem;
-        padding: 0.28rem 0.62rem;
+        padding: 0.32rem 0.68rem;
         font-size: 10.5px;
       }
     }
     .ghost-ctrl-btn:hover {
       color: var(--neu-teal);
       border-color: var(--whisper-line);
-      background: var(--whisper-hover);
+      background: var(--dome-ctrl-hover);
       transform: translateY(-1px);
     }
     .ghost-ctrl-btn.is-active {
       color: var(--neu-teal);
       border-color: var(--neu-teal-soft);
-      background: var(--whisper-active);
+      background: var(--dome-ctrl-hover);
     }
     .ghost-ctrl-btn.is-rose-active {
       color: var(--neu-rose);
       border-color: var(--neu-rose-soft);
-      background: rgba(217, 72, 107, 0.10);
+      background: rgba(217, 72, 107, 0.14);
     }
 
     /* RIGHT 40% (PC/TABLET) / 60% (MOBILE): NEUMORPHIC SOFT UI CURVED RAIL (NO GREEN/PINK LINES) */
@@ -1050,9 +1109,9 @@
     <div id="vitaShowcaseLayout" class="vita-showcase-grid">
 
       <!-- ====================================================================
-           LEFT 60% (PC/TABLET) / 40% (MOBILE): VITA-LUMINA 3D ANATOMY OBSERVATORY (STICKY & FRAMELESS)
+           LEFT 60% (PC/TABLET) / 40% (MOBILE): WORLD-CLASS SCIENCE MUSEUM 3D OBSERVATORY (STICKY)
            ==================================================================== -->
-      <aside class="vita-observatory-col" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Vita-Lumina">
+      <aside class="vita-observatory-col" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Vita-Lumina ในห้องโดมพิพิธภัณฑ์วิทยาศาสตร์">
         <div class="vita-sticky-stage">
 
           <!-- Minimalist Peach Blossom Ambient Curved Meridian (Syncs dynamically with Right-Column Scroll) -->
@@ -1084,36 +1143,62 @@
             <circle id="meridianPeachOrb" cx="54" cy="300" r="3.4" fill="#fff5f8" stroke="#f472b6" stroke-width="1.2" opacity="0" />
           </svg>
 
-          <!-- Top Transparent HUD Readout -->
-          <div class="vita-hud-top">
-            <div class="vita-ghost-label min-w-0">
-              <span id="vitaTeleDot" class="vita-pulse-dot"></span>
-              <span id="anatomyActiveIcon" class="text-sm leading-none shrink-0">✨</span>
-              <span id="anatomyActiveName" class="font-display font-extrabold text-[11px] sm:text-xs truncate">Vita-Lumina • รวมทั้ง 8 อวัยวะ</span>
-            </div>
-            <div class="vita-ghost-label font-mono text-[9.5px] sm:text-[10px] shrink-0" style="color: var(--neu-rose);">
-              <span id="anatomyBackendTag">⚡ GPU</span>
+          <!-- World-Class Science Museum Curved Dome Gallery Container -->
+          <div class="vita-dome-frame">
+            <div class="vita-3d-viewport">
+              <!-- Unified Full-GPU 3D Science Museum Rotunda + Vita-Lumina 3D Anatomy (./anatomy-3d-engine.js?v=202765) -->
+              <div id="anatomy3DHost" class="anatomy-3d-host"></div>
+
+              <!-- Top Minimal Translucent HUD Readout -->
+              <div class="vita-hud-top">
+                <div class="vita-ghost-label min-w-0">
+                  <span id="vitaTeleDot" class="vita-pulse-dot"></span>
+                  <span id="anatomyActiveIcon" class="text-xs sm:text-sm leading-none shrink-0">✨</span>
+                  <span id="anatomyActiveName" class="font-display font-extrabold text-[10px] sm:text-xs truncate">Vita-Lumina • รวมทั้ง 8 อวัยวะ</span>
+                </div>
+                <div class="vita-ghost-label font-mono text-[9px] sm:text-[10px] shrink-0" style="color: var(--neu-rose);">
+                  <span id="anatomyBackendTag">⚡ GPU</span>
+                </div>
+              </div>
+
+              <!-- Borderless Transparent Vitals Monitor Card (Floating on PC/Tablet inside Dome) -->
+              <div id="vitalsDesktopMount" class="vitals-frameless-card hidden md:block" aria-label="จอมอนิเตอร์สัญญาณชีพแบบการ์ดโปร่งใสไร้ขอบ">
+                <div class="flex items-start justify-between gap-1.5 mb-1">
+                  <div class="min-w-0 leading-tight">
+                    <span id="vitaTeleTitle" class="font-mono text-[8.5px] font-bold tracking-wider uppercase block truncate" style="color: var(--neu-teal);">
+                      ECG • RESP • PERF
+                    </span>
+                    <span class="font-mono text-[9px] font-extrabold block" style="color: var(--neu-text-sub);">
+                      VITALS STABLE
+                    </span>
+                  </div>
+                  <div class="text-right leading-none shrink-0">
+                    <span id="vitaTeleVal" class="font-mono text-base sm:text-lg font-extrabold" style="color: var(--neu-text);">72</span>
+                    <span id="vitaTeleUnit" class="font-mono text-[8px] block uppercase font-bold" style="color: var(--neu-rose);">BPM</span>
+                  </div>
+                </div>
+                <canvas id="vitaTelemetryCanvas" class="vita-tele-canvas" aria-label="คลื่นสรีรวิทยาสดซิงค์กับโมเดล 3 มิติ"></canvas>
+                <div class="mt-0.5 flex items-center justify-between font-mono text-[8px] font-bold" style="color: var(--neu-text-muted);">
+                  <span>COLD CHAIN</span>
+                  <span id="vitaTeleCold" style="color: var(--neu-teal);">2–4 °C • LIVE</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Centerpiece 3D WebGPU / WebGL2 Stage (./anatomy-3d-engine.js?v=202760) -->
-          <div class="vita-3d-viewport">
-            <div id="anatomy3DHost" class="anatomy-3d-host"></div>
-          </div>
-
-          <!-- Bottom Transparent Telemetry Oscilloscope + Minimalist Ghost Controls -->
+          <!-- Compact Mobile Borderless Vitals Strip + Minimalist Translucent Controls Ribbon -->
           <div class="vita-hud-bottom">
-            <div class="vita-tele-strip">
-              <div class="flex items-center justify-between gap-2 mb-0.5">
-                <span id="vitaTeleTitle" class="font-mono text-[9px] sm:text-[10px] font-bold tracking-wider uppercase truncate" style="color: var(--neu-teal); text-shadow: var(--halo-text);">
-                  LIVE TELEMETRY • ECG + RESP
+            <div class="vitals-frameless-card md:hidden" aria-label="จอมอนิเตอร์สัญญาณชีพแบบการ์ดโปร่งใสไร้ขอบบนมือถือ">
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <span id="vitaTeleTitleMob" class="font-mono text-[8px] font-bold tracking-wider uppercase truncate" style="color: var(--neu-teal);">
+                  VITALS STABLE
                 </span>
-                <span class="font-mono text-[9.5px] sm:text-[10.5px] font-extrabold shrink-0" style="text-shadow: var(--halo-text);">
-                  <span id="vitaTeleVal" style="color: var(--neu-rose);">72</span>
-                  <span id="vitaTeleUnit" class="text-[8.5px] ml-0.5" style="color: var(--neu-text-muted);">BPM</span>
+                <span class="font-mono text-[9.5px] font-extrabold shrink-0">
+                  <span id="vitaTeleValMob" style="color: var(--neu-rose);">72</span>
+                  <span id="vitaTeleUnitMob" class="text-[7.5px] ml-0.5" style="color: var(--neu-text-muted);">BPM</span>
                 </span>
               </div>
-              <canvas id="vitaTelemetryCanvas" class="vita-tele-canvas" aria-label="คลื่นสรีรวิทยาสดซิงค์กับโมเดล 3 มิติ"></canvas>
+              <canvas id="vitaTelemetryCanvasMob" class="vita-tele-canvas" aria-label="คลื่นสรีรวิทยาสดบนมือถือ"></canvas>
             </div>
 
             <div class="vita-controls-ribbon">
@@ -1131,6 +1216,9 @@
               </button>
               <button id="vitaBtnBack" type="button" class="ghost-ctrl-btn" title="หมุนไปด้านหลังเพื่อดูไตและกระดูกสันหลัง">
                 <span>🔄</span><span>ด้านหลัง</span>
+              </button>
+              <button id="vitaBtnMood" type="button" class="ghost-ctrl-btn is-active" title="สลับโทนแสงห้องโดม Gallery Pearl หรือ Peach Horizon">
+                <span id="vitaMoodIcon">☀️</span><span id="vitaMoodLabel">Pearl</span>
               </button>
             </div>
           </div>
@@ -1997,7 +2085,7 @@
           descTH: 'ช่วยชีวิตผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายที่ไม่ตอบสนองต่อยา โรงพยาบาลราชวิถีคือผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันแห่งแรกของไทยในปี พ.ศ. 2532',
           speakTH: 'หัวใจ 1 ดวง สามารถมอบชีวิตใหม่ให้ผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายได้ 1 ชีวิต โดยต้องเก็บรักษาในอุณหภูมิควบคุมและผ่าตัดปลูกถ่ายภายใน 4 ถึง 6 ชั่วโมง ขอบคุณค่ะ',
           speakEN: 'One donated heart gives a second chance at life to a patient with end-stage heart failure, preserved under strict cold-chain control and transplanted within four to six hours. Thank you.',
-          tele: { title: 'ECG Lead II • P-QRS-T', val: '72', unit: 'BPM', colL: '#d9486b', colD: '#fda4af' }
+          tele: { title: 'ECG LEAD II • P-QRS-T', val: '72', unit: 'BPM', colL: '#d9486b', colD: '#fda4af', cold: '4–6 ชม. • 4°C' }
         },
         {
           id: 'lungs', engineId: 'lungs', icon: '🫁', shortTH: 'ปอด 2 ข้าง', nameTH: 'ปอด 2 ข้าง (Lungs)', lives: 'สูงสุด 2 ชีวิต', cit: '4 – 6 ชม.',
@@ -2006,7 +2094,7 @@
           descTH: 'สามารถแยกปลูกถ่ายปอดทีละข้างหรือทั้งสองข้าง ช่วยผู้ป่วยโรคปอดเรื้อรังระยะสุดท้ายและพังผืดในปอดให้กลับมาหายใจได้ด้วยตนเองอีกครั้ง',
           speakTH: 'ปอดทั้งสองข้าง สามารถช่วยชีวิตผู้ป่วยโรคปอดระยะสุดท้ายได้สูงสุดถึง 2 ชีวิต ให้กลับมาหายใจได้อย่างอิสระอีกครั้ง โดยมีระยะเวลาเก็บรักษา 4 ถึง 6 ชั่วโมง ขอบคุณค่ะ',
           speakEN: 'Two donated lungs can save up to two patients with end-stage pulmonary disease, restoring their ability to breathe freely within a four to six hour preservation window. Thank you.',
-          tele: { title: 'Capnography • EtCO₂ Flow', val: '15', unit: 'BR/MIN', colL: '#0284c7', colD: '#7dd3fc' }
+          tele: { title: 'CAPNOGRAPHY • SpO2 99%', val: '15', unit: 'BR/M', colL: '#0284c7', colD: '#7dd3fc', cold: '4–6 ชม. • 4°C' }
         },
         {
           id: 'liver', engineId: 'liver', icon: '🫀', shortTH: 'ตับ', nameTH: 'ตับ & ถุงน้ำดี (Liver)', lives: '1 – 2 ชีวิต', cit: '8 – 12 ชม.',
@@ -2015,7 +2103,7 @@
           descTH: 'ตับสามารถแบ่งกลีบเพื่อปลูกถ่ายให้ทั้งผู้ใหญ่และเด็ก (Split Liver) ช่วยชีวิตผู้ป่วยตับวายเฉียบพลัน ตับแข็งระยะสุดท้าย และมะเร็งตับระยะเริ่มต้น',
           speakTH: 'ตับ 1 อวัยวะ สามารถช่วยชีวิตผู้ป่วยตับวายและตับแข็งระยะสุดท้ายได้ 1 ถึง 2 ชีวิตด้วยเทคนิคการแบ่งกลีบตับ โดยมีระยะเวลาเก็บรักษา 8 ถึง 12 ชั่วโมง ขอบคุณค่ะ',
           speakEN: 'One donated liver can save one to two lives through split-liver transplantation for both adult and pediatric patients, preserved safely for eight to twelve hours. Thank you.',
-          tele: { title: 'Hepatic Portal • Metabolic', val: '1.45', unit: 'L/MIN', colL: '#b45309', colD: '#fbbf24' }
+          tele: { title: 'HEPATIC PORTAL FLUX', val: '1.45', unit: 'L/MIN', colL: '#b45309', colD: '#fbbf24', cold: '8–12 ชม. • 4°C' }
         },
         {
           id: 'kidneys', engineId: 'kidneys', icon: '🫘', shortTH: 'ไต 2 ข้าง', nameTH: 'ไต 2 ข้าง (Kidneys)', lives: '2 ชีวิตใหม่', cit: '24 – 36 ชม.',
@@ -2024,7 +2112,7 @@
           descTH: 'อวัยวะที่มีผู้ป่วยรอรับมากที่สุดในประเทศไทย ช่วยให้ผู้ป่วยโรคไตวายเรื้อรังระยะสุดท้ายหลุดพ้นจากการฟอกเลือดและกลับไปใช้ชีวิตกับครอบครัวได้อย่างมีคุณภาพ',
           speakTH: 'ไตทั้งสองข้าง สามารถมอบชีวิตใหม่ให้ผู้ป่วยโรคไตวายระยะสุดท้ายได้ถึง 2 ชีวิต ช่วยให้กลับมามีคุณภาพชีวิตที่ดีไม่ต้องฟอกเลือด โดยเก็บรักษาที่ 2 ถึง 4 องศาเซลเซียสได้นาน 24 ถึง 36 ชั่วโมง ขอบคุณค่ะ',
           speakEN: 'Two donated kidneys can transform the lives of two patients with end-stage renal disease, freeing them from dialysis with cold-chain preservation at two to four degrees Celsius for 24 to 36 hours. Thank you.',
-          tele: { title: 'Renal Filtration • Ureter', val: '108', unit: 'eGFR', colL: '#7c3aed', colD: '#c4b5fd' }
+          tele: { title: 'RENAL FILTRATION WAVE', val: '108', unit: 'eGFR', colL: '#7c3aed', colD: '#c4b5fd', cold: '24–36 ชม. • 4°C' }
         },
         {
           id: 'pancreas', engineId: 'pancreas', icon: '🧬', shortTH: 'ตับอ่อน', nameTH: 'ตับอ่อน (Pancreas)', lives: '1 ชีวิตใหม่', cit: '12 – 18 ชม.',
@@ -2033,7 +2121,7 @@
           descTH: 'ช่วยฟื้นฟูการสร้างอินซูลินในผู้ป่วยเบาหวานชนิดที่ 1 รุนแรงที่มีภาวะแทรกซ้อนทางไต ลดความเสี่ยงน้ำตาลตกเฉียบพลัน',
           speakTH: 'ตับอ่อน สามารถช่วยฟื้นฟูการสร้างอินซูลินให้ผู้ป่วยเบาหวานรุนแรงได้ 1 ชีวิต โดยเก็บรักษาในระบบควบคุมอุณหภูมิได้นาน 12 ถึง 18 ชั่วโมง ขอบคุณค่ะ',
           speakEN: 'A donated pancreas can restore natural insulin production for a patient with severe type 1 diabetes, preserved safely for twelve to eighteen hours. Thank you.',
-          tele: { title: 'Islet Beta • Insulin Pulse', val: '88', unit: 'mg/dL', colL: '#b45309', colD: '#fde68a' }
+          tele: { title: 'ISLET INSULIN PULSE', val: '88', unit: 'mg/dL', colL: '#b45309', colD: '#fde68a', cold: '12–18 ชม. • 4°C' }
         },
         {
           id: 'intestine', engineId: 'intestine', icon: '🩹', shortTH: 'ลำไส้เล็ก', nameTH: 'ลำไส้เล็ก (Intestine)', lives: '1 ชีวิตใหม่', cit: '6 – 8 ชม.',
@@ -2042,7 +2130,7 @@
           descTH: 'มอบโอกาสให้ผู้ป่วยภาวะลำไส้ล้มเหลวถาวรที่ไม่สามารถรับสารอาหารทางปากได้ กลับมาดำเนินชีวิตได้อย่างปกติ',
           speakTH: 'ลำไส้เล็ก สามารถช่วยเหลือผู้ป่วยภาวะลำไส้ล้มเหลวถาวรให้กลับมาดูดซึมสารอาหารได้ตามปกติ โดยมีระยะเวลาเก็บรักษา 6 ถึง 8 ชั่วโมง ขอบคุณค่ะ',
           speakEN: 'A donated small intestine offers vital hope for patients with permanent intestinal failure, preserved for six to eight hours before transplantation. Thank you.',
-          tele: { title: 'Enteric Motility • Wave', val: '11.4', unit: 'CPM', colL: '#c2410c', colD: '#fdba74' }
+          tele: { title: 'ENTERIC PERISTALSIS', val: '11.4', unit: 'CPM', colL: '#c2410c', colD: '#fdba74', cold: '6–8 ชม. • 4°C' }
         },
         {
           id: 'corneas', engineId: 'corneas', icon: '👁️', shortTH: 'กระจกตา', nameTH: 'กระจกตา 2 ดวง (Corneas)', lives: 'คืนแสงสว่าง 2 ราย', cit: '7 – 14 วัน',
@@ -2051,7 +2139,7 @@
           descTH: 'ช่วยคืนการมองเห็นให้ผู้พิการทางสายตาจากกระจกตาขุ่นมัวหรือบาดเจ็บ เป็นกุศลอันยิ่งใหญ่ที่มอบโลกใบใหม่ให้ผู้รับทันที',
           speakTH: 'กระจกตาทั้งสองดวง สามารถคืนแสงสว่างและการมองเห็นให้ผู้ป่วยทางสายตาได้ถึง 2 ท่าน โดยเก็บรักษาในน้ำยาพิเศษของธนาคารดวงตาสภากาชาดไทยได้นาน 7 ถึง 14 วัน ขอบคุณค่ะ',
           speakEN: 'Two donated corneas can restore precious sight to two patients with corneal blindness, preserved in specialized eye bank media for seven to fourteen days. Thank you.',
-          tele: { title: 'Optical Refraction • Sight', val: '43.2', unit: 'DIOPTER', colL: '#0369a1', colD: '#7dd3fc' }
+          tele: { title: 'OPTICAL REFRACTION', val: '43.2', unit: 'DIOPT', colL: '#0369a1', colD: '#7dd3fc', cold: '7–14 วัน • EYE' }
         },
         {
           id: 'tissues', engineId: 'tissues', icon: '✨', shortTH: 'เนื้อเยื่อ', nameTH: 'ลิ้นหัวใจ กระดูก & ผิวหนัง', lives: 'ช่วยได้อีกหลายสิบราย', cit: 'ธนาคารเนื้อเยื่อ',
@@ -2060,7 +2148,7 @@
           descTH: 'เนื้อเยื่อจากผู้บริจาค 1 ท่านสามารถช่วยเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยไฟไหม้น้ำร้อนลวก และผู้ป่วยมะเร็งกระดูกให้กลับมายืนหยัดได้อีกครั้ง',
           speakTH: 'ลิ้นหัวใจ กระดูก และผิวหนัง สามารถนำไปช่วยรักษาเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยแผลไฟไหม้ และผู้ป่วยเนื้องอกกระดูกได้อีกหลายสิบชีวิต ขอบคุณค่ะ',
           speakEN: 'Donated heart valves, bone, and skin tissues help heal dozens of additional patients, including children with congenital heart defects and severe burn survivors. Thank you.',
-          tele: { title: 'Valve Doppler • Osteo-Regen', val: '3.4', unit: 'cm²', colL: '#247870', colD: '#5eead4' }
+          tele: { title: 'VALVE DOPPLER • REGEN', val: '3.4', unit: 'cm²', colL: '#247870', colD: '#5eead4', cold: 'TISSUE BANK' }
         }
       ];
 
@@ -2069,6 +2157,7 @@
       let anatomySoloMode = false;
       let vitaScanEnabled = true;
       let vitaPhotonsEnabled = true;
+      let vitaDomeMood = 'gallery'; // 'gallery' (Gallery Pearl) | 'peach' (Peach Horizon)
 
       function findOrganEntry(id) {
         if (!id) return null;
@@ -2084,19 +2173,32 @@
         const titleEl = document.getElementById('vitaTeleTitle');
         const valEl = document.getElementById('vitaTeleVal');
         const unitEl = document.getElementById('vitaTeleUnit');
+        const coldEl = document.getElementById('vitaTeleCold');
+        const titleMobEl = document.getElementById('vitaTeleTitleMob');
+        const valMobEl = document.getElementById('vitaTeleValMob');
+        const unitMobEl = document.getElementById('vitaTeleUnitMob');
         const dotEl = document.getElementById('vitaTeleDot');
 
         if (!cur) {
           const c = dark ? '#5eead4' : '#247870';
-          if (titleEl) titleEl.textContent = 'LIVE TELEMETRY • ECG + RESP';
-          if (valEl) { valEl.textContent = '72'; valEl.style.color = dark ? '#fda4af' : '#d9486b'; }
-          if (unitEl) unitEl.textContent = 'BPM • 8-ORGAN';
+          const rose = dark ? '#fda4af' : '#d9486b';
+          if (titleEl) titleEl.textContent = 'ECG • RESP • PERF';
+          if (valEl) { valEl.textContent = '72'; valEl.style.color = dark ? '#f4f7fb' : '#162230'; }
+          if (unitEl) { unitEl.textContent = 'BPM'; unitEl.style.color = rose; }
+          if (coldEl) coldEl.textContent = '2–4 °C • LIVE';
+          if (titleMobEl) titleMobEl.textContent = 'VITALS STABLE';
+          if (valMobEl) { valMobEl.textContent = '72'; valMobEl.style.color = rose; }
+          if (unitMobEl) unitMobEl.textContent = 'BPM';
           if (dotEl) { dotEl.style.background = c; dotEl.style.boxShadow = '0 0 10px ' + c; }
         } else {
           const tc = dark ? cur.tele.colD : cur.tele.colL;
           if (titleEl) titleEl.textContent = cur.tele.title;
-          if (valEl) { valEl.textContent = cur.tele.val; valEl.style.color = tc; }
-          if (unitEl) unitEl.textContent = cur.tele.unit;
+          if (valEl) { valEl.textContent = cur.tele.val; valEl.style.color = dark ? '#f4f7fb' : '#162230'; }
+          if (unitEl) { unitEl.textContent = cur.tele.unit; unitEl.style.color = tc; }
+          if (coldEl) coldEl.textContent = cur.tele.cold;
+          if (titleMobEl) titleMobEl.textContent = cur.shortTH + ' • LIVE';
+          if (valMobEl) { valMobEl.textContent = cur.tele.val; valMobEl.style.color = tc; }
+          if (unitMobEl) unitMobEl.textContent = cur.tele.unit;
           if (dotEl) { dotEl.style.background = tc; dotEl.style.boxShadow = '0 0 10px ' + tc; }
         }
       }
@@ -2126,17 +2228,18 @@
       }
 
       function startLiveTelemetryLoop() {
-        const cv = document.getElementById('vitaTelemetryCanvas');
-        if (!cv) return;
-        const ctx = cv.getContext('2d');
-        if (!ctx) return;
+        const cvDesk = document.getElementById('vitaTelemetryCanvas');
+        const cvMob = document.getElementById('vitaTelemetryCanvasMob');
+        const ctxDesk = cvDesk ? cvDesk.getContext('2d') : null;
+        const ctxMob = cvMob ? cvMob.getContext('2d') : null;
+        if (!ctxDesk && !ctxMob) return;
 
-        function tick(now) {
-          requestAnimationFrame(tick);
-          if (document.hidden) return;
+        function paintVitalsCanvas(cv, ctx, t, isCompact) {
+          if (!cv || !ctx) return;
           const r = cv.getBoundingClientRect();
-          const w = Math.max(110, Math.round(r.width || 240));
-          const h = Math.max(42, Math.round(r.height || 54));
+          if (r.width < 20 || r.height < 16) return;
+          const w = Math.round(r.width);
+          const h = Math.round(r.height);
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
             cv.width = Math.round(w * dpr);
@@ -2146,57 +2249,70 @@
           ctx.clearRect(0, 0, w, h);
 
           const dark = isCurrentThemeDark();
-          const t = now * 0.001;
           const cur = findOrganEntry(activeOrganId);
-          const strokeCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
+          const primaryCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
+          const secondaryCol = dark ? '#5eead4' : '#247870';
 
-          ctx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.09)' : 'rgba(36, 120, 112, 0.09)';
-          ctx.lineWidth = 1;
+          // Whisper baseline only (no harsh grid box)
+          ctx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.12)' : 'rgba(36, 120, 112, 0.12)';
+          ctx.lineWidth = 0.8;
           ctx.beginPath();
-          ctx.moveTo(0, h * 0.54);
-          ctx.lineTo(w, h * 0.54);
+          ctx.moveTo(0, h * 0.32); ctx.lineTo(w, h * 0.32);
+          if (!isCompact) {
+            ctx.moveTo(0, h * 0.68); ctx.lineTo(w, h * 0.68);
+          }
           ctx.stroke();
 
-          const spanSec = 3.0;
-          const padX = 6, plotW = w - padX * 2, midY = h * 0.54, ampY = h * 0.38;
-
-          if (!cur) {
-            ctx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.44)' : 'rgba(36, 120, 112, 0.36)';
-            ctx.lineWidth = 1.35;
+          function drawTrace(id, yMid, amp, col, lineW) {
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = lineW;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.shadowColor = col;
+            ctx.shadowBlur = dark ? 7 : 3;
             ctx.beginPath();
-            for (let j = 0; j <= 80; j++) {
-              const fx = j / 80;
-              const px = padX + fx * plotW;
-              const py = midY - evalFallbackWave('lungs', t - (1.0 - fx) * spanSec) * (ampY * 0.68);
-              if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            let lx = 2, ly = yMid;
+            const samples = isCompact ? 56 : 76;
+            for (let i = 0; i <= samples; i++) {
+              const f = i / samples;
+              const x = 2 + f * (w - 4);
+              const y = yMid - evalFallbackWave(id, t - (1.0 - f) * 2.6) * amp;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              lx = x; ly = y;
             }
             ctx.stroke();
+            ctx.fillStyle = dark ? '#ffffff' : col;
+            ctx.beginPath();
+            ctx.arc(lx, ly, isCompact ? 1.9 : 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
 
-          ctx.save();
-          ctx.strokeStyle = strokeCol;
-          ctx.lineWidth = 2.0;
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'round';
-          ctx.shadowColor = strokeCol;
-          ctx.shadowBlur = dark ? 8 : 3;
-          ctx.beginPath();
-          let lx = padX, ly = midY;
-          const samples = 110;
-          for (let i = 0; i <= samples; i++) {
-            const f = i / samples;
-            const x = padX + f * plotW;
-            const y = midY - evalFallbackWave(activeOrganId, t - (1.0 - f) * spanSec) * ampY;
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            lx = x; ly = y;
-          }
-          ctx.stroke();
+          if (isCompact) {
+            drawTrace('lungs', h * 0.56, h * 0.22, secondaryCol, 1.1);
+            drawTrace(activeOrganId, h * 0.44, h * 0.30, primaryCol, 1.65);
+          } else {
+            drawTrace(activeOrganId, h * 0.30, h * 0.22, primaryCol, 1.8);
+            drawTrace('lungs', h * 0.66, h * 0.15, secondaryCol, 1.25);
 
-          ctx.fillStyle = dark ? '#ffffff' : strokeCol;
-          ctx.beginPath();
-          ctx.arc(lx, ly, 3.0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+            // Minimalist soft pulse bars along bottom of borderless card
+            const bars = 18;
+            const bw = (w - 6) / bars;
+            for (let b = 0; b < bars; b++) {
+              const bh = 2.4 + Math.abs(Math.sin(t * 3.8 - b * 0.45)) * 7.2;
+              ctx.fillStyle = dark ? 'rgba(94, 234, 212, 0.48)' : 'rgba(36, 120, 112, 0.38)';
+              ctx.fillRect(3 + b * bw, h - bh - 1, Math.max(2, bw - 2.2), bh);
+            }
+          }
+        }
+
+        function tick(now) {
+          requestAnimationFrame(tick);
+          if (document.hidden) return;
+          const t = now * 0.001;
+          paintVitalsCanvas(cvDesk, ctxDesk, t, false);
+          paintVitalsCanvas(cvMob, ctxMob, t, true);
         }
         requestAnimationFrame(tick);
       }
@@ -2243,78 +2359,97 @@
 
       function renderOrganMap() {
         const grid = document.getElementById('organButtonsGrid');
-        const box = document.getElementById('organDetailBox');
+        const detail = document.getElementById('organDetailBox');
         const cur = findOrganEntry(activeOrganId);
-        syncAnatomyDockUi(cur);
 
         if (grid) {
           grid.innerHTML = EIGHT_ORGANS.map(function (o) {
             const active = cur && o.id === cur.id;
             return (
-              '<button type="button" data-organ-id="' + o.id + '" class="airy-organ-btn' + (active ? ' is-active' : '') + '">' +
-                '<span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-sm sm:text-base shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">' + o.icon + '</span>' +
+              '<button type="button" data-organ-id="' + o.id + '" class="airy-organ-btn touch-target' + (active ? ' is-active' : '') + '">' +
+                '<span class="w-8 h-8 rounded-full flex items-center justify-center text-base shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">' + o.icon + '</span>' +
                 '<div class="min-w-0 leading-tight">' +
-                  '<span class="font-display font-bold text-[11px] sm:text-xs block truncate">' + o.shortTH + '</span>' +
-                  '<span class="font-mono text-[9px] block truncate" style="color: var(--neu-teal);">' + o.lives + '</span>' +
+                  '<span class="font-display font-bold text-[11.5px] sm:text-xs block truncate">' + o.shortTH + '</span>' +
+                  '<span class="font-mono text-[9.5px] block mt-0.5 truncate" style="color: var(--neu-teal);">' + o.lives + '</span>' +
                 '</div>' +
               '</button>'
             );
           }).join('');
+
           grid.querySelectorAll('[data-organ-id]').forEach(function (btn) {
             btn.addEventListener('click', function () {
-              const clickedId = btn.getAttribute('data-organ-id');
-              const nextId = activeOrganId === clickedId ? null : clickedId;
+              const id = btn.getAttribute('data-organ-id');
+              const nextId = activeOrganId === id ? null : id;
               selectOrganEverywhere(nextId, true, false);
+              const entry = findOrganEntry(nextId);
+              if (entry) showToast(entry.icon + ' ' + entry.nameTH + ' — ' + entry.lives);
             });
           });
         }
 
-        if (box) {
+        if (detail) {
           if (!cur) {
-            box.innerHTML =
-              '<div class="space-y-1.5">' +
-                '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="font-mono text-[9.5px] font-bold uppercase" style="color: var(--neu-rose);">8-ORGAN COMPOSITE</span>' +
-                  '<span class="font-mono text-[9.5px]" style="color: var(--neu-teal);">420 PHOTONS</span>' +
-                '</div>' +
-                '<h3 class="font-display font-extrabold text-xs sm:text-sm m-0">แสดงรวมทั้ง 8 อวัยวะ + โครงข่ายหลอดเลือด</h3>' +
-                '<p class="text-[11px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
-                  'แตะเลือกอวัยวะด้านบน หรือแตะตรงตัวโมเดล 3 มิติเพื่อโฟกัส ชมการทำงานสรีรวิทยาจริง และฟังเสียงบรรยาย AI 2 ภาษาได้เลยค่ะ' +
-                '</p>' +
-              '</div>';
+            detail.innerHTML =
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-mono text-[9.5px] font-bold uppercase" style="color: var(--neu-rose);">8-ORGAN COMPOSITE</span>' +
+                '<span class="font-mono text-[9.5px] font-bold" style="color: var(--neu-teal);">420 PHOTONS</span>' +
+              '</div>' +
+              '<h3 class="font-display font-extrabold text-xs sm:text-sm m-0">แสดงรวมทั้ง 8 อวัยวะ + โครงข่ายหลอดเลือด</h3>' +
+              '<p class="text-[11px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
+                'แตะเลือกอวัยวะด้านบน หรือแตะตรงตัวโมเดล 3 มิติเพื่อโฟกัส ชมการทำงานสรีรวิทยาจริง และฟังเสียงบรรยาย AI 2 ภาษาได้เลยค่ะ' +
+              '</p>';
           } else {
-            const tagsHtml = cur.tags.map(function (tg) {
-              return '<span class="font-mono text-[9.5px] font-bold" style="color: var(--neu-teal);">• ' + tg + '</span>';
-            }).join(' ');
-            box.innerHTML =
-              '<div class="space-y-2">' +
-                '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-                  '<span class="font-display font-extrabold text-xs sm:text-sm">' + cur.icon + ' ' + cur.nameTH + '</span>' +
-                  '<span class="font-mono text-[9.5px] font-bold" style="color: var(--neu-rose);">Cold Chain: ' + cur.cit + '</span>' +
-                '</div>' +
-                '<div class="flex flex-wrap gap-x-2 gap-y-0.5">' + tagsHtml + '</div>' +
-                '<p class="text-[10.5px] font-display font-bold m-0" style="color: var(--neu-teal);">⚡ ' + cur.physTH + '</p>' +
-                '<p class="text-[11px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + cur.descTH + '</p>' +
-                '<div class="pt-1 flex flex-wrap items-center justify-between gap-2">' +
-                  '<button id="btnSpeakSelectedOrgan" type="button" class="airy-action-link is-cta touch-target px-3.5 py-1.5 text-[11px] font-display font-bold">🔊 ฟังเสียงอวัยวะนี้ (ไทย/EN)</button>' +
-                  '<button id="btnBackOverviewOrgan" type="button" class="ghost-ctrl-btn text-[10.5px]">← รวมทั้ง 8</button>' +
-                '</div>' +
+            const tagsHtml = (cur.tags || []).map(function (tg) {
+              return '<span class="px-2 py-0.5 rounded-full font-display text-[9.5px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + tg + '</span>';
+            }).join('');
+
+            detail.innerHTML =
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-display font-extrabold text-xs sm:text-sm">' + cur.icon + ' ' + cur.nameTH + '</span>' +
+                '<span class="font-mono text-[9.5px] font-bold shrink-0" style="color: var(--neu-rose);">Cold Chain: ' + cur.cit + '</span>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5">' + tagsHtml + '</div>' +
+              '<p class="text-[11px] font-display font-bold m-0 leading-snug" style="color: var(--neu-teal);">⚡ ' + cur.physTH + '</p>' +
+              '<p class="text-[11px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' + cur.descTH + '</p>' +
+              '<div class="pt-1.5 flex flex-wrap items-center justify-between gap-2">' +
+                '<button id="btnSpeakOrganDetail" type="button" class="airy-action-link text-[10.5px] font-display font-bold py-1.5 px-3" style="color: var(--neu-teal);">' +
+                  '<span>🔊 ฟังบรรยายอวัยวะนี้ (ไทย / EN)</span>' +
+                '</button>' +
+                '<button id="btnResetAllOrgans" type="button" class="airy-action-link text-[10.5px] font-display font-bold py-1.5 px-3">' +
+                  '<span>← รวม 8 อวัยวะ</span>' +
+                '</button>' +
               '</div>';
 
-            const speakBtn = document.getElementById('btnSpeakSelectedOrgan');
+            const speakBtn = document.getElementById('btnSpeakOrganDetail');
             if (speakBtn) {
               speakBtn.addEventListener('click', function () {
                 webAutoStartPending = false;
                 if (!webMusicOn) startWebSymphony();
                 playWebBilingualSequence([
-                  { key: 'org_' + cur.id + '_th', voiceName: 'Sulafat', lang: 'th', style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น ชัดถ้อยชัดคำ นุ่มนวลระดับสตูดิโอ', text: cur.speakTH, gapAfterMs: 140 },
-                  { key: 'org_' + cur.id + '_en', voiceName: 'Sulafat', lang: 'en', style: 'Speak in warm, clear, compassionate studio-quality international English.', text: cur.speakEN, gapAfterMs: 0 }
-                ], 'coerj_web_org_v1', cur.nameTH);
+                  {
+                    key: cur.id + '_th',
+                    voiceName: 'Sulafat',
+                    lang: 'th',
+                    style: 'พูดภาษาไทยด้วยน้ำเสียงผู้หญิงที่อบอุ่น นุ่มนวล ชัดเจนระดับสตูดิโอ',
+                    text: cur.speakTH,
+                    gapAfterMs: 120
+                  },
+                  {
+                    key: cur.id + '_en',
+                    voiceName: 'Sulafat',
+                    lang: 'en',
+                    style: 'Speak in warm, graceful, studio-clear international English.',
+                    text: cur.speakEN,
+                    gapAfterMs: 0
+                  }
+                ], 'coerj_web_organ_v2');
               });
             }
-            const backBtn = document.getElementById('btnBackOverviewOrgan');
-            if (backBtn) {
-              backBtn.addEventListener('click', function () {
+
+            const resetAllBtn = document.getElementById('btnResetAllOrgans');
+            if (resetAllBtn) {
+              resetAllBtn.addEventListener('click', function () {
+                if (anatomySoloMode) setSoloModeState(false);
                 selectOrganEverywhere(null, true, false);
               });
             }
@@ -2322,7 +2457,7 @@
         }
       }
 
-      // Lightweight Transparent Preview Fallback (Only used inside Sandbox Preview without local JS files)
+      // Lightweight Science Museum Dome Preview Fallback (Only used inside Sandbox Preview without local JS files)
       function mountSandboxAnatomyFallback(hostEl) {
         hostEl.innerHTML = '';
         const wrap = document.createElement('div');
@@ -2333,7 +2468,7 @@
         wrap.appendChild(canvas);
 
         const badge = document.createElement('div');
-        badge.style.cssText = 'position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--neu-teal);opacity:0.78;pointer-events:none;text-shadow:var(--halo-text);';
+        badge.style.cssText = 'position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--neu-teal);opacity:0.84;pointer-events:none;text-shadow:var(--dome-halo);';
         badge.textContent = '⟲ 360°';
         wrap.appendChild(badge);
 
@@ -2341,13 +2476,13 @@
         resetBtn.type = 'button';
         resetBtn.textContent = '↺';
         resetBtn.title = 'กลับสู่มุมหน้าตรง';
-        resetBtn.style.cssText = 'position:absolute;right:4px;bottom:2px;width:30px;height:30px;border-radius:50%;border:none;background:transparent;color:var(--neu-teal);font-size:16px;font-weight:700;cursor:pointer;text-shadow:var(--halo-text);';
+        resetBtn.style.cssText = 'position:absolute;right:8px;bottom:4px;width:30px;height:30px;border-radius:50%;border:none;background:var(--dome-ctrl-bg);backdrop-filter:blur(10px);color:var(--neu-teal);font-size:15px;font-weight:700;cursor:pointer;text-shadow:var(--dome-halo);';
         wrap.appendChild(resetBtn);
         hostEl.appendChild(wrap);
 
         const ctx = canvas.getContext('2d');
         let yaw = 0, targetYaw = 0, dark = isCurrentThemeDark(), solo = false, sel = null;
-        let scanOn = true, photonsOn = true;
+        let scanOn = true, photonsOn = true, mood = vitaDomeMood;
         let dragging = false, lastX = 0, startX = 0, moved = false;
 
         const nodes = [
@@ -2390,8 +2525,8 @@
           if (!moved) {
             const rect = canvas.getBoundingClientRect();
             const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-            const cx = rect.width * 0.5, cy = rect.height * 0.50;
-            const sc = Math.min(rect.width * 0.85, rect.height * 0.44);
+            const cx = rect.width * 0.5, cy = rect.height * 0.49;
+            const sc = Math.min(rect.width * 0.85, rect.height * 0.43);
             let best = null, bestD = 34;
             nodes.forEach(function (n) {
               const rx = n.x * Math.cos(yaw) + n.z * Math.sin(yaw);
@@ -2419,18 +2554,80 @@
           const r = wrap.getBoundingClientRect();
           const W = r.width || 240, H = r.height || 420;
           ctx.clearRect(0, 0, W, H);
-          const cx = W * 0.5, cy = H * 0.50;
-          const sc = Math.min(W * 0.86, H * 0.44);
 
-          ctx.save();
-          ctx.strokeStyle = dark ? 'rgba(94,234,212,0.34)' : 'rgba(36,120,112,0.28)';
-          ctx.lineWidth = 1.4;
+          const isPeach = mood === 'peach';
+          const cx = W * 0.5, cy = H * 0.49;
+          const sc = Math.min(W * 0.84, H * 0.42);
+          const horizonY = H * 0.77;
+
+          // Architectural Curved Science Museum Dome Backdrop (Sandbox Preview)
+          const wallGrad = ctx.createRadialGradient(cx, H * 0.18, sc * 0.15, cx, H * 0.48, Math.max(W, H) * 0.82);
+          if (dark) {
+            wallGrad.addColorStop(0, isPeach ? '#2b2434' : '#243144');
+            wallGrad.addColorStop(0.62, isPeach ? '#1b1724' : '#161f2d');
+            wallGrad.addColorStop(1, '#0e131c');
+          } else {
+            wallGrad.addColorStop(0, isPeach ? '#fff9fb' : '#ffffff');
+            wallGrad.addColorStop(0.58, isPeach ? '#f6edf1' : '#eef3f7');
+            wallGrad.addColorStop(1, isPeach ? '#e4d8df' : '#d6e0ea');
+          }
+          ctx.fillStyle = wallGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Curved Floor Horizon + Cove LED Glow
+          const floorGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+          if (dark) {
+            floorGrad.addColorStop(0, isPeach ? '#1d1926' : '#16202e');
+            floorGrad.addColorStop(1, '#0b0f17');
+          } else {
+            floorGrad.addColorStop(0, isPeach ? '#e5dce2' : '#dce4ec');
+            floorGrad.addColorStop(1, isPeach ? '#d4c9d1' : '#cbd5e1');
+          }
+          ctx.fillStyle = floorGrad;
           ctx.beginPath();
-          ctx.ellipse(cx, cy + 0.90 * sc, 0.42 * sc, 0.08 * sc, 0, 0, Math.PI * 2);
+          ctx.moveTo(0, horizonY + 12);
+          ctx.quadraticCurveTo(cx, horizonY - 22, W, horizonY + 12);
+          ctx.lineTo(W, H);
+          ctx.lineTo(0, H);
+          ctx.closePath();
+          ctx.fill();
+
+          // Cove LED curved rim along wall-floor meeting line
+          ctx.save();
+          ctx.strokeStyle = isPeach
+            ? (dark ? 'rgba(253,164,175,0.65)' : 'rgba(244,114,182,0.45)')
+            : (dark ? 'rgba(94,234,212,0.62)' : 'rgba(36,120,112,0.36)');
+          ctx.lineWidth = 2.4;
+          ctx.shadowColor = ctx.strokeStyle;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(0, horizonY + 12);
+          ctx.quadraticCurveTo(cx, horizonY - 22, W, horizonY + 12);
+          ctx.stroke();
+          ctx.restore();
+
+          // Subtle Volumetric Overhead Spotlight Cone
+          const beam = ctx.createRadialGradient(cx, H * 0.08, 4, cx, cy, sc * 1.45);
+          beam.addColorStop(0, isPeach ? 'rgba(253,212,224,0.22)' : 'rgba(255,255,255,0.22)');
+          beam.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = beam;
+          ctx.fillRect(0, 0, W, H);
+
+          // Corian Museum Plinth & Calibration Ring
+          ctx.save();
+          ctx.fillStyle = dark ? 'rgba(30, 42, 58, 0.85)' : 'rgba(242, 246, 250, 0.92)';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 0.91 * sc, 0.48 * sc, 0.10 * sc, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = dark ? 'rgba(94,234,212,0.45)' : 'rgba(36,120,112,0.36)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 0.90 * sc, 0.44 * sc, 0.085 * sc, 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.strokeStyle = dark ? 'rgba(94,234,212,0.52)' : 'rgba(36,120,112,0.44)';
-          ctx.fillStyle = dark ? 'rgba(94,234,212,0.08)' : 'rgba(36,120,112,0.08)';
+          // Holographic Human Silhouette
+          ctx.strokeStyle = dark ? 'rgba(94,234,212,0.52)' : 'rgba(36,120,112,0.46)';
+          ctx.fillStyle = dark ? 'rgba(94,234,212,0.09)' : 'rgba(36,120,112,0.08)';
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.ellipse(cx, cy - 0.78 * sc, 0.19 * sc, 0.23 * sc, 0, 0, Math.PI * 2);
@@ -2511,6 +2708,8 @@
           setSoloMode: function (b) { solo = Boolean(b); },
           setScanRing: function (b) { scanOn = Boolean(b); },
           setPhotons: function (b) { photonsOn = Boolean(b); },
+          setDomeMood: function (m) { mood = m === 'peach' ? 'peach' : 'gallery'; },
+          setMuseumEnv: function () {},
           rotateToBack: function () { targetYaw = Math.PI; },
           resetCamera: function () { targetYaw = 0; },
           setTheme: function (d) { dark = Boolean(d); },
@@ -2526,6 +2725,9 @@
         const btnScan = document.getElementById('vitaBtnScan');
         const btnPhotons = document.getElementById('vitaBtnPhotons');
         const btnBack = document.getElementById('vitaBtnBack');
+        const btnMood = document.getElementById('vitaBtnMood');
+        const moodIcon = document.getElementById('vitaMoodIcon');
+        const moodLabel = document.getElementById('vitaMoodLabel');
         const backendTag = document.getElementById('anatomyBackendTag');
         if (!hostEl) return;
 
@@ -2570,6 +2772,22 @@
             showToast('หมุนสู่มุมด้านหลัง — ชมไตคู่ ต่อมหมวกไต และกระดูกสันหลังค่ะ');
           });
         }
+        if (btnMood) {
+          btnMood.addEventListener('click', function () {
+            vitaDomeMood = vitaDomeMood === 'gallery' ? 'peach' : 'gallery';
+            const isPeach = vitaDomeMood === 'peach';
+            btnMood.classList.toggle('is-active', !isPeach);
+            btnMood.classList.toggle('is-rose-active', isPeach);
+            if (moodIcon) moodIcon.textContent = isPeach ? '🌸' : '☀️';
+            if (moodLabel) moodLabel.textContent = isPeach ? 'Peach' : 'Pearl';
+            if (anatomyController && typeof anatomyController.setDomeMood === 'function') {
+              anatomyController.setDomeMood(vitaDomeMood);
+            }
+            showToast(isPeach
+              ? 'โทนแสง Peach Horizon — ห้องโดมโค้งสว่างแต้มแสงดอกท้อละมุนค่ะ'
+              : 'โทนแสง Gallery Pearl — ห้องโดมพิพิธภัณฑ์ขาวมุกสว่างใสสมจริงค่ะ');
+          });
+        }
 
         let mounted = false;
 
@@ -2587,6 +2805,8 @@
               initialOrganId: initialEntry ? initialEntry.engineId : null,
               scanEnabled: vitaScanEnabled,
               photonsEnabled: vitaPhotonsEnabled,
+              domeMood: vitaDomeMood,
+              showMuseumEnv: true,
               onSelectOrgan: function (organId) {
                 selectOrganEverywhere(organId, false, true);
                 const cur = findOrganEntry(organId);
