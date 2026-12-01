@@ -1532,7 +1532,7 @@
       let d = length(in.uv);
       if (d > 1.0) { discard; }
       let core = exp(-(d * d) * 6.8);
-      let bokeh = smoothstep(1.0, 0.42, d) * (0.55 + 0.45 * smoothstep(0.55, 0.82, d));
+      let bokeh = (1.0 - smoothstep(0.42, 1.0, d)) * (0.55 + 0.45 * smoothstep(0.55, 0.82, d));
       let alpha = clamp((core * 0.85 + bokeh * 0.45) * in.colAlpha.a, 0.0, 1.0);
       let rgb = mix(in.colAlpha.rgb, vec3<f32>(1.0, 0.99, 0.98), core * 0.62);
       return vec4<f32>(rgb * alpha, alpha);
@@ -1811,7 +1811,7 @@
       float d = length(vUv);
       if (d > 1.0) discard;
       float core = exp(-(d * d) * 6.8);
-      float bokeh = smoothstep(1.0, 0.42, d) * (0.55 + 0.45 * smoothstep(0.55, 0.82, d));
+      float bokeh = (1.0 - smoothstep(0.42, 1.0, d)) * (0.55 + 0.45 * smoothstep(0.55, 0.82, d));
       float alpha = clamp((core * 0.85 + bokeh * 0.45) * vColAlpha.a, 0.0, 1.0);
       vec3 rgb = mix(vColAlpha.rgb, vec3(1.0, 0.99, 0.98), core * 0.62);
       fragColor = vec4(rgb * alpha, alpha);
@@ -2071,21 +2071,21 @@
         state.targetCamDist = fullDist;
         if (alignYaw) {
           state.targetYaw = organ ? organ.idealYaw : 0.0;
-          state.targetPitch = 0.05;
-        }
+    var domSize = { w: 240, h: 420, dirty: true };
+
+    function refreshAspectFromDom(forceRead) {
+      if (forceRead || domSize.dirty) {
+        var r = canvasHost.getBoundingClientRect();
+        domSize.w = Math.max(120, r.width || hostEl.clientWidth || 240);
+        domSize.h = Math.max(240, r.height || hostEl.clientHeight || 420);
+        domSize.dirty = false;
+        state.aspect = domSize.w / domSize.h;
+        computeCameraGoal(false);
       }
+      return { w: domSize.w, h: domSize.h };
     }
 
-    function refreshAspectFromDom() {
-      var r = canvasHost.getBoundingClientRect();
-      var w = Math.max(120, r.width || hostEl.clientWidth || 240);
-      var h = Math.max(240, r.height || hostEl.clientHeight || 420);
-      state.aspect = w / h;
-      computeCameraGoal(false);
-      return { w: w, h: h };
-    }
-
-    refreshAspectFromDom();
+    refreshAspectFromDom(true);
     state.camDist = state.targetCamDist;
     state.lookAt = state.targetLookAt.slice();
 
@@ -2399,10 +2399,10 @@
     var rafId = 0;
     var backendDestroy = null;
     var resizeObserver = null;
-    var onWindowResize = function () { refreshAspectFromDom(); };
+    var onWindowResize = function () { domSize.dirty = true; refreshAspectFromDom(true); };
     global.addEventListener('resize', onWindowResize, { passive: true });
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(function () { refreshAspectFromDom(); });
+      resizeObserver = new ResizeObserver(function () { domSize.dirty = true; refreshAspectFromDom(true); });
       resizeObserver.observe(wrapEl);
     }
 
@@ -2434,12 +2434,19 @@
       device.pushErrorScope('validation');
       var anatomyMod = device.createShaderModule({ code: WGSL_ANATOMY });
       var particleMod = device.createShaderModule({ code: WGSL_PARTICLES });
-      var infoA = await anatomyMod.getCompilationInfo();
-      var infoP = await particleMod.getCompilationInfo();
-      if (infoA.messages.some(function (m) { return m.type === 'error'; }) ||
-          infoP.messages.some(function (m) { return m.type === 'error'; })) {
-        await device.popErrorScope();
-        return false;
+      if (typeof anatomyMod.getCompilationInfo === 'function') {
+        var infoA = await anatomyMod.getCompilationInfo();
+        if (infoA && infoA.messages && infoA.messages.some(function (m) { return m.type === 'error'; })) {
+          await device.popErrorScope();
+          return false;
+        }
+      }
+      if (typeof particleMod.getCompilationInfo === 'function') {
+        var infoP = await particleMod.getCompilationInfo();
+        if (infoP && infoP.messages && infoP.messages.some(function (m) { return m.type === 'error'; })) {
+          await device.popErrorScope();
+          return false;
+        }
       }
 
       var sceneBgl = device.createBindGroupLayout({
@@ -2527,21 +2534,31 @@
       });
 
       var depthTex = null;
+      var depthW = 0;
+      var depthH = 0;
+      function ensureDepthTex(w, h) {
+        var tw = Math.max(1, w);
+        var th = Math.max(1, h);
+        if (depthTex && depthW === tw && depthH === th) return;
+        if (depthTex) { try { depthTex.destroy(); } catch (_) {} }
+        depthW = tw;
+        depthH = th;
+        depthTex = device.createTexture({
+          size: [depthW, depthH, 1],
+          format: 'depth24plus',
+          usage: GPUTextureUsage.RENDER_ATTACHMENT
+        });
+      }
       function syncSize() {
-        var dim = refreshAspectFromDom();
+        var dim = refreshAspectFromDom(false);
         var dpr = Math.min(global.devicePixelRatio || 1, 2);
         var nw = Math.max(120, Math.round(dim.w * dpr));
         var nh = Math.max(240, Math.round(dim.h * dpr));
-        if (cv.width !== nw || cv.height !== nh || !depthTex) {
+        if (cv.width !== nw || cv.height !== nh) {
           cv.width = nw;
           cv.height = nh;
-          if (depthTex) { try { depthTex.destroy(); } catch (_) {} }
-          depthTex = device.createTexture({
-            size: [nw, nh, 1],
-            format: 'depth24plus',
-            usage: GPUTextureUsage.RENDER_ATTACHMENT
-          });
         }
+        ensureDepthTex(cv.width, cv.height);
       }
       syncSize();
 
@@ -2604,10 +2621,12 @@
         list.transparent.forEach(function (it) { writeObjUniform(gpuMeshes[it.key], it); });
 
         try {
+          var currentTex = context.getCurrentTexture();
+          ensureDepthTex(currentTex.width, currentTex.height);
           var encoder = device.createCommandEncoder();
           var pass = encoder.beginRenderPass({
             colorAttachments: [{
-              view: context.getCurrentTexture().createView(),
+              view: currentTex.createView(),
               loadOp: 'clear',
               storeOp: 'store',
               clearValue: { r: 0.0, g: 0.0, b: 0.0, a: 0.0 }
@@ -2768,7 +2787,7 @@
       gl.bindVertexArray(null);
 
       function syncSize() {
-        var dim = refreshAspectFromDom();
+        var dim = refreshAspectFromDom(false);
         var dpr = Math.min(global.devicePixelRatio || 1, 2);
         var nw = Math.max(120, Math.round(dim.w * dpr));
         var nh = Math.max(240, Math.round(dim.h * dpr));
