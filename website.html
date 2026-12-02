@@ -420,6 +420,42 @@
     }
     .is-mdt-register:active { transform: scale(0.985); }
 
+    /* Red Staff-Only Notice beneath Register MDT Conference 2027 Button */
+    .mdt-staff-notice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.42rem 0.9rem;
+      border-radius: 9999px;
+      background: rgba(220, 38, 38, 0.10);
+      border: 1px solid rgba(220, 38, 38, 0.34);
+      color: #dc2626;
+      font-family: 'Prompt', 'Anuphan', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.35;
+    }
+    html[data-theme="dark"] .mdt-staff-notice {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.44);
+      color: #fca5a5;
+    }
+    .mdt-staff-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #dc2626;
+      box-shadow: 0 0 8px rgba(220, 38, 38, 0.65);
+      flex-shrink: 0;
+    }
+    html[data-theme="dark"] .mdt-staff-dot {
+      background: #f87171;
+      box-shadow: 0 0 8px rgba(248, 113, 113, 0.72);
+    }
+
     /* Animated Mini Equalizer Bars */
     .web-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
     .web-eq span {
@@ -1122,7 +1158,7 @@
           </div>
 
           <!-- Register MDT conference 2027 — Aurora Teal-Emerald Glass Button -->
-          <div class="lg:col-span-5">
+          <div class="lg:col-span-5 space-y-2">
             <a href="https://organttls.coerj.com/" target="_blank" rel="noopener noreferrer" class="is-mdt-register touch-target">
               <span class="flex items-center gap-3 min-w-0">
                 <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);">
@@ -1141,6 +1177,10 @@
               </span>
               <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-white" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.26);" aria-hidden="true">↗</span>
             </a>
+            <div class="mdt-staff-notice" role="note" aria-label="สำหรับบุคลากร โรงพยาบาลราชวิถี เท่านั้น">
+              <span class="mdt-staff-dot" aria-hidden="true"></span>
+              <span>สำหรับบุคลากร โรงพยาบาลราชวิถี เท่านั้น</span>
+            </div>
           </div>
         </div>
 
