@@ -7,7 +7,7 @@
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme Sync & Conditional Engine Loader (Real Host vs Sandbox Preview) -->
+  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (Real Host vs Sandbox Preview) -->
   <script>
     (function () {
       try {
@@ -49,17 +49,37 @@
           };
           document.head.appendChild(sPeach);
 
-          var sAnatomy = document.createElement('script');
-          sAnatomy.src = './anatomy-3d-engine.js?v=202776';
-          sAnatomy.async = false;
-          sAnatomy.onload = function () {
-            window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
-          };
-          sAnatomy.onerror = function () {
+          // Phase 3 Modular Anatomy 3D Loader (Parallel Fetch, Strict Ordered Execution 1 -> 2 -> 3)
+          var ANATOMY_VER = '202777';
+          var anatomyModules = [
+            './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
+            './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
+            './anatomy-3d-engine.js?v=' + ANATOMY_VER
+          ];
+          var anatomyFailedOnce = false;
+          var onAnatomyModError = function () {
+            if (anatomyFailedOnce) return;
+            anatomyFailedOnce = true;
             window.__COERJ_WEB_ANATOMY_FAILED = true;
             window.dispatchEvent(new CustomEvent('coerj:anatomy-failed'));
           };
-          document.head.appendChild(sAnatomy);
+
+          anatomyModules.forEach(function (src, idx) {
+            var sc = document.createElement('script');
+            sc.src = src;
+            sc.async = false;
+            sc.onerror = onAnatomyModError;
+            if (idx === anatomyModules.length - 1) {
+              sc.onload = function () {
+                if (!anatomyFailedOnce && window.RJCLOUD_ANATOMY_3D) {
+                  window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
+                } else {
+                  onAnatomyModError();
+                }
+              };
+            }
+            document.head.appendChild(sc);
+          });
         }
       } catch (_) {}
     })();
@@ -2216,7 +2236,7 @@
                   '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">' +
                     (isEn ? 'ANATOMY 3D • 1 DONOR = 8 NEW LIVES' : 'ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่') +
                   '</span>' +
-                  '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">420 BIO-PHOTONS • TH / EN</span>' +
+                  '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">4,096 GPU PHOTONS • TH / EN</span>' +
                 '</div>' +
                 '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">' +
                   (isEn
@@ -2853,7 +2873,7 @@
               onEngineReady: function (info) {
                 if (domeBackendBadge) {
                   domeBackendBadge.textContent = info && info.backend === 'webgpu'
-                    ? (info.compute ? '⚡ WebGPU Compute' : '⚡ WebGPU WGSL')
+                    ? (info.compute ? (info.wboit ? '⚡ WebGPU Compute • WBOIT' : '⚡ WebGPU Compute') : '⚡ WebGPU WGSL')
                     : (info && info.backend === 'webgl2' ? '⚡ WebGL2 GLSL' : '✨ 3D Ready');
                 }
               }
