@@ -7,7 +7,7 @@
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (Real Host vs Sandbox Preview) -->
+  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (LOCKED ANATOMY LOADER) -->
   <script>
     (function () {
       try {
@@ -49,7 +49,7 @@
           };
           document.head.appendChild(sPeach);
 
-          // Phase 3 Modular Anatomy 3D Loader (Parallel Fetch, Strict Ordered Execution 1 -> 2 -> 3)
+          // 🔒 LOCKED: Phase 3 Modular Anatomy 3D Loader (Parallel Fetch, Strict Ordered Execution 1 -> 2 -> 3)
           var ANATOMY_VER = '202777';
           var anatomyModules = [
             './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
@@ -85,12 +85,12 @@
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Apple-Inspired Thai Typography -->
+  <!-- 2. Tailwind CSS & Retina-Crisp Apple-Inspired Thai Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -112,24 +112,24 @@
 
   <style>
     /* ========================================================================
-     * 1. ORGAN CLOUD 2.0 — NEUMORPHIC SOFT UI THEME TOKENS (LIGHT & DARK)
+     * 1. ORGAN CLOUD 2.0 — RETINA DISPLAY HIGH-CONTRAST NEUMORPHIC TOKENS
      * ======================================================================== */
     :root, html[data-theme="light"] {
       --neu-bg: #e6ebf0;
-      --neu-nav-bg: rgba(230, 235, 240, 0.88);
+      --neu-nav-bg: rgba(230, 235, 240, 0.90);
       --neu-light: #ffffff;
       --neu-dark: #c5ced9;
-      --neu-border: rgba(255, 255, 255, 0.86);
-      --neu-border-soft: rgba(255, 255, 255, 0.58);
-      --neu-text: #162230;
-      --neu-text-sub: #3b4d61;
-      --neu-text-muted: #5b6e84;
-      --neu-teal: #247870;
-      --neu-teal-soft: rgba(36, 120, 112, 0.28);
-      --neu-rose: #d9486b;
-      --neu-rose-soft: rgba(217, 72, 107, 0.28);
-      --neu-amber: #b45309;
-      --neu-sky: #0369a1;
+      --neu-border: rgba(255, 255, 255, 0.88);
+      --neu-border-soft: rgba(255, 255, 255, 0.62);
+      --neu-text: #0f172a;
+      --neu-text-sub: #263548;
+      --neu-text-muted: #475569;
+      --neu-teal: #17665f;
+      --neu-teal-soft: rgba(23, 102, 95, 0.30);
+      --neu-rose: #c83357;
+      --neu-rose-soft: rgba(200, 51, 87, 0.30);
+      --neu-amber: #a14607;
+      --neu-sky: #03598a;
       --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -12px -12px 26px var(--neu-light);
       --shadow-raised: 7px 7px 15px var(--neu-dark), -7px -7px 15px var(--neu-light);
       --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
@@ -144,18 +144,18 @@
 
     html[data-theme="dark"] {
       --neu-bg: #1c222b;
-      --neu-nav-bg: rgba(22, 28, 38, 0.90);
+      --neu-nav-bg: rgba(22, 28, 38, 0.92);
       --neu-light: #2d3746;
       --neu-dark: #0e1218;
-      --neu-border: rgba(255, 255, 255, 0.09);
-      --neu-border-soft: rgba(255, 255, 255, 0.06);
-      --neu-text: #f4f7fb;
-      --neu-text-sub: #cedae9;
-      --neu-text-muted: #9eb0c7;
+      --neu-border: rgba(255, 255, 255, 0.11);
+      --neu-border-soft: rgba(255, 255, 255, 0.07);
+      --neu-text: #f8fafc;
+      --neu-text-sub: #e2e8f0;
+      --neu-text-muted: #cbd5e1;
       --neu-teal: #5eead4;
-      --neu-teal-soft: rgba(94, 234, 212, 0.30);
+      --neu-teal-soft: rgba(94, 234, 212, 0.34);
       --neu-rose: #fda4af;
-      --neu-rose-soft: rgba(253, 164, 175, 0.30);
+      --neu-rose-soft: rgba(253, 164, 175, 0.34);
       --neu-amber: #fde68a;
       --neu-sky: #7dd3fc;
       --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -10px -10px 22px var(--neu-light);
@@ -171,7 +171,12 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     body {
       margin: 0;
       min-height: 100%;
@@ -180,7 +185,28 @@
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Inter', sans-serif;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-optical-sizing: auto;
+      font-kerning: normal;
+      font-feature-settings: "kern" 1, "liga" 1;
       transition: background-color 0.32s ease, color 0.32s ease;
+    }
+
+    /* Retina Display High-Clarity Typography Refinement */
+    h1, h2, h3, h4, .font-display {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      letter-spacing: -0.012em;
+    }
+    .font-mono {
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    p, li, span, a, button {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .touch-target { min-height: 44px; touch-action: manipulation; }
@@ -230,6 +256,33 @@
       color: var(--neu-teal);
       border-color: var(--neu-teal-soft);
     }
+
+    /* High-Contrast Primary Teal Glass Pill (NOED Login & Learning Archive CTA) */
+    .is-teal-glass {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 9999px;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(145deg, #1b7c73 0%, #14635c 55%, #0f4c52 100%);
+      color: #ffffff !important;
+      border: 1px solid rgba(167, 243, 208, 0.46);
+      box-shadow: 6px 6px 14px var(--neu-dark), -4px -4px 12px var(--neu-light), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .is-teal-glass:hover {
+      transform: translateY(-1.5px);
+      filter: brightness(1.07);
+      box-shadow: 8px 8px 18px var(--neu-dark), -4px -4px 12px var(--neu-light), 0 0 18px rgba(23, 102, 95, 0.32);
+    }
+    .is-teal-glass:active { transform: scale(0.97); }
 
     /* Frosted Transparent Glass Hero Buttons */
     .hero-glass-btn {
@@ -421,9 +474,11 @@
         gap: 1.35rem;
       }
       .bento-span-12 { grid-column: span 12 / span 12; }
+      .bento-span-8  { grid-column: span 8 / span 8; }
       .bento-span-7  { grid-column: span 7 / span 7; }
       .bento-span-6  { grid-column: span 6 / span 6; }
       .bento-span-5  { grid-column: span 5 / span 5; }
+      .bento-span-4  { grid-column: span 4 / span 4; }
     }
 
     .anatomy-unified-card {
@@ -484,18 +539,18 @@
       gap: 0.22rem;
     }
     .organ-guide-list li {
-      font-size: 11px;
-      line-height: 1.5;
+      font-size: 11.5px;
+      line-height: 1.54;
       color: var(--neu-text-sub);
     }
     .organ-redflag-box {
       margin-top: 0.45rem;
-      padding: 0.48rem 0.68rem;
+      padding: 0.50rem 0.72rem;
       border-radius: 12px;
-      background: rgba(217, 72, 107, 0.08);
+      background: rgba(200, 51, 87, 0.08);
       border: 1px solid var(--neu-rose-soft);
-      font-size: 10.5px;
-      line-height: 1.48;
+      font-size: 11px;
+      line-height: 1.5;
       color: var(--neu-text-sub);
     }
     .organ-step-badge {
@@ -640,7 +695,7 @@
       box-shadow: var(--shadow-raised-sm);
       color: var(--neu-text-sub);
       font-family: 'Prompt', 'Anuphan', sans-serif;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
@@ -677,9 +732,9 @@
       color: var(--neu-text);
       text-align: left;
       font-family: 'Prompt', 'Anuphan', sans-serif;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      line-height: 1.35;
+      line-height: 1.38;
       cursor: pointer;
       user-select: none;
       transition: transform 0.16s ease, box-shadow 0.18s ease, color 0.18s ease, border-color 0.18s ease;
@@ -691,7 +746,7 @@
       border-color: var(--neu-teal-soft);
     }
 
-    /* Interactive MDT Video Preview Frame */
+    /* Interactive MDT Clean Retina Video Preview Frame (Zero text clutter over video) */
     .mdt-preview-stage {
       position: relative;
       width: 100%;
@@ -704,12 +759,12 @@
     }
     .mdt-preview-stage:hover .mdt-play-ring {
       transform: scale(1.08);
-      background: rgba(36, 120, 112, 0.88);
-      border-color: rgba(94, 234, 212, 0.85);
+      background: rgba(23, 102, 95, 0.90);
+      border-color: rgba(94, 234, 212, 0.90);
     }
     .mdt-play-ring {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 9999px;
       display: flex;
       align-items: center;
@@ -717,7 +772,7 @@
       background: rgba(15, 23, 42, 0.64);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      border: 1.5px solid rgba(255, 255, 255, 0.52);
       color: #ffffff;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
@@ -728,7 +783,7 @@
       border-radius: 20px;
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-sm);
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1.05rem;
     }
 
     /* Floating Toast */
@@ -801,7 +856,7 @@
           <span class="text-xl sm:text-3xl lg:text-4xl">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ</span>
         </h1>
 
-        <p class="text-xs sm:text-sm lg:text-base text-white/90 leading-relaxed m-0 max-w-2xl" style="text-shadow: 0 2px 12px rgba(4, 10, 26, 0.9);">
+        <p class="text-xs sm:text-sm lg:text-base text-white/95 leading-relaxed m-0 max-w-2xl" style="text-shadow: 0 2px 12px rgba(4, 10, 26, 0.9);">
           โรงพยาบาลราชวิถี กรมการแพทย์ — ผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียวแห่งแรกของประเทศไทยในปี ค.ศ. 1989 สู่มาตรฐาน 2027 เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต
         </p>
 
@@ -816,10 +871,10 @@
 
     <!-- ======================================================================
          BENTO GRID LAYOUT:
-         ROW 1: [TOP-LEFT] THAI RED CROSS STATS | [TOP-RIGHT] MYTH VS. FACT
-         ROW 2: [SINGLE UNIFIED CARD] ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%)
-         ROW 3: [BENTO PAIR] PERFORMANCE DASHBOARD | LEARNING ARCHIVE
-         ROW 4: [FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
+         ROW 1: [TOP-LEFT LOCKED] THAI RED CROSS STATS | [TOP-RIGHT] MYTH VS. FACT
+         ROW 2: [LOCKED SINGLE UNIFIED CARD] ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%)
+         ROW 3: [LOCKED 2-COL CARD] ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard | [LOCKED] ศูนย์การเรียนย้อนหลัง
+         ROW 4: [LOCKED FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
          ====================================================================== -->
     <div class="bento-main-grid">
 
@@ -876,7 +931,7 @@
             <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">02 • EVIDENCE-BASED CLARITY</span>
             <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ไข 4 ข้อข้องใจยอดฮิต (Myth vs. Fact)</h2>
           </div>
-          <button id="btnPlayMythVoice" type="button" class="neu-btn touch-target px-3.5 py-2 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
+          <button id="btnPlayMythVoice" type="button" class="neu-btn touch-target px-3.5 py-2 text-[11.5px] font-display font-bold" style="color: var(--neu-teal);">
             <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
             <span>🔊 ฟังข้อเท็จจริง (ไทย / EN)</span>
           </button>
@@ -902,8 +957,9 @@
         </div>
       </section>
 
+      <!-- 🔒 LOCKED SECTION: #sec-organs — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
       <!-- UNIFIED SINGLE CARD: ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%) -->
-      <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
+      <section id="sec-organs" data-locked="true" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
         <!-- LEFT 60%: ANATOMY 3D VIEWPORT & CONTROLS -->
         <div class="anatomy-left-pane">
           <div class="vita-3d-viewport">
@@ -959,64 +1015,99 @@
         <!-- RIGHT 40%: ORGAN CLINICAL DETAIL & 3-PART GUIDE PANEL -->
         <div id="organDetailBox" class="anatomy-right-pane neu-inset p-4 sm:p-5 space-y-3"></div>
       </section>
+      <!-- 🔒 END LOCKED SECTION: #sec-organs -->
 
-      <!-- BENTO LOWER PAIR: PERFORMANCE DASHBOARD (7 COLS) + LEARNING ARCHIVE (5 COLS) -->
-      <section id="sec-performance" class="neu-card bento-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
-        <div>
-          <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-sky);">04 • PERFORMANCE &amp; DONOR DASHBOARD</span>
-          <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ผลการดำเนินงาน &amp; Donor Dashboard ปี 2568–2570</h2>
-        </div>
+      <!-- 🔒 LOCKED SECTION: #sec-performance — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
+      <!-- BENTO ROW 3 LEFT (8 COLS): 2-COLUMN CARD — ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard -->
+      <section id="sec-performance" data-locked="true" class="neu-card bento-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4" aria-label="ผลการดำเนินงาน อวัยวะและดวงตา และ NOED Dashboard">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 items-stretch">
+          <!-- Column 1: ผลการดำเนินงาน อวัยวะ&ดวงตา -->
+          <div class="neu-inset p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">ORGAN &amp; EYE PERFORMANCE</span>
+              <h2 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">ผลการดำเนินงาน อวัยวะ&amp;ดวงตา</h2>
+              <p class="text-xs font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">(ข้อมูลจากศูนย์รับบริจาค สภากาชาดไทย)</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <a href="https://drive.google.com/drive/folders/19qw86Jdu0i7G_LZ2wpN93i197iZMc1tl" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-3 py-2.5 text-xs sm:text-sm font-display font-extrabold" style="color: var(--neu-teal);">
+                <span>2568</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://drive.google.com/drive/folders/1WrsGzMY2BF2SySnbG64bXzak3BoJZzR9" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-3 py-2.5 text-xs sm:text-sm font-display font-extrabold" style="color: var(--neu-sky);">
+                <span>2569</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://drive.google.com/drive/folders/1bSzRJjDFpNSE0MEq6GOWLmb-FXYo5_7r" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-3 py-2.5 text-xs sm:text-sm font-display font-extrabold" style="color: var(--neu-rose);">
+                <span>2570</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs flex-1">
-          <div class="neu-inset p-3.5 space-y-1 flex flex-col justify-between">
-            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">ปีงบประมาณ 2568</span>
-            <strong class="font-display block text-sm">ยกระดับค้นหาเชิงรุก</strong>
-            <span class="text-[11px] block leading-relaxed" style="color: var(--neu-text-sub);">เชื่อมเครือข่าย ICU และห้องฉุกเฉินมาตรฐาน Service Plan</span>
-          </div>
-          <div class="neu-inset p-3.5 space-y-1 flex flex-col justify-between">
-            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-rose);">ปีงบประมาณ 2569</span>
-            <strong class="font-display block text-sm">Donor Dashboard สด</strong>
-            <span class="text-[11px] block leading-relaxed" style="color: var(--neu-text-sub);">ติดตามตัวชี้วัด Cold Chain 2–4°C และคุณภาพอวัยวะแบบเรียลไทม์</span>
-          </div>
-          <div class="neu-inset p-3.5 space-y-1 flex flex-col justify-between">
-            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-amber);">เป้าหมาย 2570 (2027)</span>
-            <strong class="font-display block text-sm">มาตรฐาน 2027</strong>
-            <span class="text-[11px] block leading-relaxed" style="color: var(--neu-text-sub);">บูรณาการ organ cloud 2.0 ครบวงจรทั้งเว็บไซต์และ e-Learning</span>
+          <!-- Column 2: NOED Dashboard -->
+          <div class="neu-inset p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-sky);">PROACTIVE DONOR SYSTEM</span>
+              <h2 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">NOED Dashboard</h2>
+              <p class="text-xs font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">(โปรแกรมบันทึกข้อมูลผู้บริจาคเชิงรุก)</p>
+            </div>
+            <div class="space-y-2.5 pt-1">
+              <a href="https://data.rajavithi.go.th/app/DONOR/login/logindonor.php" target="_blank" rel="noopener noreferrer" class="is-teal-glass touch-target w-full px-4 py-2.5 text-xs sm:text-sm font-display">
+                <span>🔐 เข้าระบบ NOED Dashboard</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <div class="grid grid-cols-3 gap-2">
+                <a href="https://drive.google.com/drive/folders/1QvFMrFCjKbf7aFMld9ZTiAw-DcL45wVF" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-3 py-2 text-xs sm:text-sm font-display font-extrabold" style="color: var(--neu-teal);">
+                  <span>2568</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a href="https://drive.google.com/drive/folders/16lt-_BuXcpxa7qXFCHNlaVlp13yZgTE8" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-3 py-2 text-xs sm:text-sm font-display font-extrabold" style="color: var(--neu-sky);">
+                  <span>2569</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a href="https://drive.google.com/drive/folders/1-yYKPaINkhfACb5gWgxn8ViVLyG4q1WI" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-3 py-2 text-xs sm:text-sm font-display font-extrabold" style="color: var(--neu-rose);">
+                  <span>2570</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+      <!-- 🔒 END LOCKED SECTION: #sec-performance -->
 
-      <section id="sec-learning" class="neu-card bento-span-5 p-5 sm:p-6 flex flex-col justify-between gap-4">
-        <div class="space-y-2.5">
-          <div>
-            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">06 • LEARNING ARCHIVE &amp; E-LEARNING 2027</span>
-            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ศูนย์กลางห้องเรียนย้อนหลัง &amp; ระบบ e-Learning</h2>
-          </div>
-          <p class="text-[11.5px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
-            เข้าถึงบทเรียนออนไลน์ครบ 5 ขั้นตอน ห้องฝึกสื่อสารครอบครัว AI Skill Lab 10 สเต็ป (SPIKES &amp; Decoupling) ระบบเทียบโอนชั่วโมงอบรม Onsite และใบประกาศนียบัตรดิจิทัล QR พร้อมหน่วยคะแนน CNEU
-          </p>
+      <!-- 🔒 LOCKED SECTION: #sec-learning — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
+      <!-- BENTO ROW 3 RIGHT (4 COLS): ศูนย์การเรียนย้อนหลัง (การอบรม vdo slide picture) -->
+      <section id="sec-learning" data-locked="true" class="neu-card bento-span-4 p-5 sm:p-6 flex flex-col justify-between gap-4" aria-label="ศูนย์การเรียนย้อนหลัง">
+        <div class="space-y-2">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">LEARNING ARCHIVE</span>
+          <h2 class="font-display font-extrabold text-lg sm:text-xl m-0 leading-snug">ศูนย์การเรียนย้อนหลัง</h2>
+          <p class="text-xs sm:text-sm font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">(การอบรม vdo slide picture)</p>
         </div>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <a href="https://learn.coerj.com" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-5 py-2.5 text-xs font-display font-bold" style="color: var(--neu-teal);">
-            🎓 เข้าสู่ learn.coerj.com ↗
+        <div class="pt-2">
+          <a href="https://info.coerj.com/share-gallery" target="_blank" rel="noopener noreferrer" class="is-teal-glass touch-target w-full px-5 py-3 text-xs sm:text-sm font-display">
+            <span>📂 เปิดคลังศูนย์การเรียนย้อนหลัง</span>
+            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </section>
+      <!-- 🔒 END LOCKED SECTION: #sec-learning -->
 
+      <!-- 🔒 LOCKED SECTION: #sec-mdt — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
       <!-- FULL-WIDTH BENTO CARD: MULTIDISCIPLINARY TEAM : MDT (3-COLUMN BENTO) -->
-      <section id="sec-mdt" class="neu-card bento-span-12 p-5 sm:p-6 space-y-5">
+      <section id="sec-mdt" data-locked="true" class="neu-card bento-span-12 p-5 sm:p-6 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           <div class="lg:col-span-7">
-            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">05 • MULTIDISCIPLINARY TEAM : MDT</span>
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">05 • MULTIDISCIPLINARY TEAM : MDT</span>
             <h2 class="font-display font-extrabold text-base sm:text-xl m-0">Multidisciplinary Team : MDT</h2>
-            <p class="text-[11.5px] sm:text-xs m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
+            <p class="text-xs sm:text-[13px] m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
               พลังความร่วมมือของทีมสหวิชาชีพด้านการรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมคลังวิดีโอองค์ความรู้เฉพาะทาง
             </p>
           </div>
 
           <!-- Register MDT conference 2027 — Aurora Teal-Emerald Glass Button -->
           <div class="lg:col-span-5">
-            <a href="https://learn.coerj.com" target="_blank" rel="noopener noreferrer" class="is-mdt-register touch-target">
+            <a href="https://organttls.coerj.com/" target="_blank" rel="noopener noreferrer" class="is-mdt-register touch-target">
               <span class="flex items-center gap-3 min-w-0">
                 <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1029,7 +1120,7 @@
                 </span>
                 <span class="leading-tight min-w-0">
                   <span class="font-display font-extrabold text-xs sm:text-sm block truncate text-white">Register MDT conference 2027</span>
-                  <span class="font-mono text-[9.5px] text-teal-100/90 block truncate">OPEN REGISTRATION • RAJAVITHI COE</span>
+                  <span class="font-mono text-[9.5px] text-teal-100/95 block truncate">OPEN REGISTRATION • RAJAVITHI COE</span>
                 </span>
               </span>
               <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-white" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.26);" aria-hidden="true">↗</span>
@@ -1043,7 +1134,7 @@
             <div class="space-y-2.5">
               <div>
                 <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Coordinators</h3>
-                <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                <p class="text-xs m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
                   ให้คำปรึกษาแนะนำแก่ผู้ป่วยก่อนและหลังปลูกถ่ายอวัยวะแบบองค์รวม และการรับบริจาคอวัยวะจากญาติผู้เสียชีวิตสมองตาย
                 </p>
               </div>
@@ -1057,7 +1148,7 @@
             <div class="space-y-2.5">
               <div>
                 <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Ward</h3>
-                <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                <p class="text-xs m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
                   บริการดูแลผู้ป่วยโดยพยาบาลเชี่ยวชาญเฉพาะทาง หอผู้ป่วยปลูกถ่ายอวัยวะ และผู้ป่วยปลูกถ่ายไขกระดูก
                 </p>
               </div>
@@ -1071,7 +1162,7 @@
             <div class="space-y-2.5">
               <div>
                 <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Teams</h3>
-                <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                <p class="text-xs m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
                   ทีมศัลยแพทย์ วิสัญญีแพทย์ อายุรแพทย์ และผู้เชี่ยวชาญสหสาขาในการผ่าตัดและดูแลผู้ป่วยปลูกถ่ายอวัยวะ
                 </p>
               </div>
@@ -1081,6 +1172,7 @@
           </div>
         </div>
       </section>
+      <!-- 🔒 END LOCKED SECTION: #sec-mdt -->
 
     </div>
   </main>
@@ -1095,9 +1187,9 @@
   <!-- ========================================================================
        WEBSITE ORGAN CLOUD 2.0 APPLICATION RUNTIME
        1. 23-Clip Zero-Latency Edge Audio Engine (Sulafat Clean Text • Auto-Play on Entry)
-       2. Science Museum 3D Anatomy Controller Bridge + Sandbox Fallback Canvas
+       2. 🔒 LOCKED Science Museum 3D Anatomy Controller Bridge + Sandbox Fallback Canvas
        3. Live Borderless Transparent Vitals Monitor (Frame-Synced)
-       4. Thai Red Cross Stats Parser + Interactive MDT Video Preview Player + Peach Scroll Meridian
+       4. 🔒 LOCKED Thai Red Cross Stats Parser + 🔒 LOCKED Interactive MDT Video Player
        ======================================================================== -->
   <script>
     (function () {
@@ -1111,7 +1203,8 @@
       var STYLE_EN_STUDIO = '';
 
       // ======================================================================
-      // 1. ALL 8 ORGANS DATA (RICH 3-PART CLINICAL GUIDE + 16 BILINGUAL CLIPS)
+      // 1. 🔒 LOCKED MODULE: ALL 8 ORGANS DATA (RICH 3-PART CLINICAL GUIDE + 16 CLIPS)
+      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
       // ======================================================================
       var EIGHT_ORGANS = [
         {
@@ -1611,6 +1704,7 @@
           ]
         }
       ];
+      // 🔒 END LOCKED MODULE: EIGHT_ORGANS
 
       // ======================================================================
       // 2. WELCOME (5 CLIPS) & MYTH VS. FACT (2 CLIPS) — SULAFAT CLEAN + ANATOMY 3D
@@ -1650,7 +1744,8 @@
       ];
 
       // ======================================================================
-      // 3. MULTIDISCIPLINARY TEAM (MDT) INTERACTIVE VIDEO PREVIEW CATALOG
+      // 3. 🔒 LOCKED MODULE: MULTIDISCIPLINARY TEAM (MDT) VIDEO CATALOG
+      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
       // ======================================================================
       var MDT_GROUPS = [
         {
@@ -1661,18 +1756,12 @@
             {
               title: 'Brain Death',
               ytId: 'hVPPGyFDTfc',
-              badge: 'TRANSPLANT COORDINATORS • 16:42',
-              captions: [
-                'เกณฑ์การวินิจฉัยภาวะสมองตายตามข้อบังคับแพทยสภา ตรวจโดยคณะแพทย์ผู้เชี่ยวชาญ 3 ท่าน'
-              ]
+              url: 'https://www.youtube.com/watch?v=hVPPGyFDTfc'
             },
             {
               title: 'การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย',
               ytId: 'W-4eLqVt6as',
-              badge: 'TRANSPLANT COORDINATORS • 16:40',
-              captions: [
-                'หลักการสื่อสารด้วยความเห็นอกเห็นใจ (SPIKES) และ Decoupling แยกการแจ้งข่าวออกจากคำขอ'
-              ]
+              url: 'https://www.youtube.com/watch?v=W-4eLqVt6as'
             }
           ]
         },
@@ -1684,34 +1773,32 @@
             {
               title: 'EP 1 การปฏิบัติตัวหลังผ่าตัด',
               ytId: '9W1sKQpNoAM',
-              badge: 'TRANSPLANT WARD • EP 1 • 01:34',
-              captions: [
-                'EP 1: การดูแลแผลผ่าตัด การเฝ้าระวังสัญญาณชีพ และสมดุลสารน้ำในระยะพักฟื้น'
-              ]
+              url: 'https://www.youtube.com/watch?v=9W1sKQpNoAM'
             },
             {
               title: 'EP 2 ภาพรวมการปลูกถ่ายไต',
               ytId: 'wGWDa7Y7Dwo',
-              badge: 'TRANSPLANT WARD • EP 2 • 07:14',
-              captions: [
-                'EP 2: ขั้นตอนการเตรียมความพร้อมก่อนและหลังผ่าตัดปลูกถ่ายไตครบวงจร'
-              ]
+              url: 'https://www.youtube.com/watch?v=wGWDa7Y7Dwo'
             },
             {
               title: 'EP 3 การปฏิบัติตัวหลังปลูกถ่าย ยา',
               ytId: 'zxDkx_Akqbg',
-              badge: 'TRANSPLANT WARD • EP 3 • 09:41',
-              captions: [
-                'EP 3: วินัยการรับประทานยากดภูมิคุ้มกันตรงเวลาทุกวันเพื่อป้องกันภาวะสลัดไต'
-              ]
+              url: 'https://www.youtube.com/watch?v=zxDkx_Akqbg'
             },
             {
-              title: 'EP 4 อาหารและโภชนาการหลังปลูกถ่ายอวัยวะ',
+              title: 'EP 4 โภชนาการอาหาร',
               ytId: 'sAFiLzBC1Ho',
-              badge: 'TRANSPLANT WARD • EP 4 • 05:06',
-              captions: [
-                'EP 4: หลักโภชนาการปรุงสุก สะอาด ปลอดภัย ลดเสี่ยงการติดเชื้อทางเดินอาหาร'
-              ]
+              url: 'https://www.youtube.com/watch?v=sAFiLzBC1Ho'
+            },
+            {
+              title: 'EP 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต',
+              ytId: 'D9VFbB8DkQQ',
+              url: 'https://youtu.be/D9VFbB8DkQQ?si=W_Hyedz4IWmhtMRK'
+            },
+            {
+              title: 'EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่างๆ',
+              ytId: 'CwE-xwgVbOc',
+              url: 'https://youtu.be/CwE-xwgVbOc?si=VnwkVNcz0r5Kt5cD'
             }
           ]
         },
@@ -1721,32 +1808,14 @@
           playerHostId: 'mdtTeamPlayer',
           videos: [
             {
-              title: 'การผ่าตัดปลูกถ่ายไตและมาตรฐานความปลอดภัย',
-              ytId: 'KeNzLrPoGdI',
-              badge: 'TRANSPLANT TEAMS • 24:06',
-              captions: [
-                'มาตรฐานความปลอดภัยในห้องผ่าตัดและการเตรียมผู้ป่วยเพื่อเข้ารับการปลูกถ่ายไต'
-              ]
-            },
-            {
-              title: 'บทบาทศัลยแพทย์และทีมผ่าตัดปลูกถ่ายอวัยวะ',
-              ytId: '3-N1u_1Inuo',
-              badge: 'TRANSPLANT TEAMS • 14:48',
-              captions: [
-                'การประสานงานทีมผ่าตัดปลูกถ่ายอวัยวะ Organ Packaging and Transportation'
-              ]
-            },
-            {
-              title: 'การดูแลผู้บริจาคอวัยวะสมองตายในไอซียู',
-              ytId: 'UdI87kryK3k',
-              badge: 'TRANSPLANT TEAMS • 33:50',
-              captions: [
-                'การดูแลผู้บริจาคในไอซียู (Donor Management) เพื่อรักษาคุณภาพอวัยวะให้สมบูรณ์สูงสุด'
-              ]
+              title: 'Kidney Procurement',
+              ytId: 'wQeQI8wCKHk',
+              url: 'https://youtu.be/wQeQI8wCKHk?si=OZ94GMnQ-oVKUP2Y'
             }
           ]
         }
       ];
+      // 🔒 END LOCKED MODULE: MDT_GROUPS
 
       // ======================================================================
       // 4. DOM REFERENCES, STATE & TOAST HELPER
@@ -2184,7 +2253,8 @@
       }
 
       // ======================================================================
-      // 6. 8 ORGANS INTERACTIVE MAP, 3-PART CLINICAL GUIDE & DOME HUD SYNC
+      // 6. 🔒 LOCKED MODULE: 8 ORGANS INTERACTIVE MAP, 3-PART GUIDE & DOME HUD
+      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
       // ======================================================================
       function syncDomeHeaderAndVitals() {
         var cur = findOrgan(state.selectedOrganId);
@@ -2376,6 +2446,7 @@
           syncVoiceButtonsUi();
         }
       }
+      // 🔒 END LOCKED MODULE: renderOrganMap
 
       // ======================================================================
       // 7. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
@@ -2498,7 +2569,8 @@
       // 🔒 END LOCKED MODULE: initRedCrossStats
 
       // ======================================================================
-      // 8. INTERACTIVE MDT VIDEO PREVIEW PLAYER (YOUTUBE THUMBNAIL PER TOPIC)
+      // 8. 🔒 LOCKED MODULE: CLEAN RETINA MDT VIDEO PREVIEW PLAYER (NO OVERLAY TEXT)
+      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
       // ======================================================================
       function renderMdtTeams() {
         MDT_GROUPS.forEach(function (grp) {
@@ -2511,27 +2583,18 @@
           function renderPlayer(idx) {
             var v = grp.videos[idx];
             if (!v) return;
-            var ytUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.ytId);
+            var ytUrl = v.url || ('https://www.youtube.com/watch?v=' + encodeURIComponent(v.ytId));
+            var thumbSd = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/sddefault.jpg';
             var thumbHq = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/hqdefault.jpg';
             var thumbMq = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/mqdefault.jpg';
             var fallbackImg = 'https://placehold.co/640x360/0c1322/5eead4?text=' + encodeURIComponent(v.title);
 
             playerHost.innerHTML =
               '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="mdt-preview-stage group block no-underline" aria-label="เปิดดูวิดีโอ YouTube: ' + escapeHtml(v.title) + '">' +
-                '<img src="' + thumbHq + '" alt="' + escapeHtml(v.title) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="if(!this.dataset.fb1){this.dataset.fb1=\'1\';this.src=\'' + thumbMq + '\';}else{this.onerror=null;this.src=\'' + fallbackImg + '\';}" />' +
-                '<div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(8,13,24,0.45) 0%, rgba(8,13,24,0.12) 45%, rgba(8,13,24,0.78) 100%);"></div>' +
-                '<div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">' +
-                  '<span class="px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-bold text-teal-200" style="background: rgba(10,17,31,0.74); border: 1px solid rgba(94,234,212,0.34);">' + escapeHtml(v.badge) + '</span>' +
-                  '<span class="px-2.5 py-0.5 rounded-full font-mono text-[9.5px] font-bold text-white" style="background: rgba(217,72,107,0.88);">▶ YOUTUBE</span>' +
-                '</div>' +
+                '<img src="' + thumbSd + '" alt="' + escapeHtml(v.title) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="if(!this.dataset.fb1){this.dataset.fb1=\'1\';this.src=\'' + thumbHq + '\';}else if(!this.dataset.fb2){this.dataset.fb2=\'1\';this.src=\'' + thumbMq + '\';}else{this.onerror=null;this.src=\'' + fallbackImg + '\';}" />' +
                 '<div class="absolute inset-0 flex items-center justify-center pointer-events-none">' +
                   '<div class="mdt-play-ring">' +
                     '<span class="text-lg font-bold leading-none pl-0.5">▶</span>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="absolute left-3 right-3 bottom-2.5 pointer-events-none">' +
-                  '<div class="px-3 py-1.5 rounded-xl text-[11px] font-display font-medium text-white/95 leading-snug" style="background: rgba(8, 13, 24, 0.72); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14);">' +
-                    escapeHtml(v.captions && v.captions[0] ? v.captions[0] : v.title) +
                   '</div>' +
                 '</div>' +
               '</a>' +
@@ -2563,6 +2626,7 @@
           renderPlayer(activeIdx);
         });
       }
+      // 🔒 END LOCKED MODULE: renderMdtTeams
 
       // ======================================================================
       // 9. BORDERLESS TRANSPARENT VITALS MONITOR OSCILLOSCOPE (FRAME-SYNCED)
@@ -2848,6 +2912,7 @@
         return false;
       }
 
+      // 🔒 LOCKED: Anatomy 3D Mount Bridge
       function tryMountAnatomy3D() {
         if (state.anatomyController || !anatomy3DHost) return Boolean(state.anatomyController);
         if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function') {
