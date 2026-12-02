@@ -7,7 +7,7 @@
   <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning organ cloud 2.0" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
-  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลดโมดูลเอนจินต้นดอกท้ออรุณรุ่ง ./hero-peach-engine.js?v=202744 บนโดเมนจริง -->
+  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลด page-transition.js และ hero-peach-engine.js บนโดเมนจริง -->
   <script>
     (function () {
       try {
@@ -36,6 +36,11 @@
         window.__COERJ_ENGINE_FAILED = false;
 
         if (isRealHost) {
+          const pt = document.createElement('script');
+          pt.src = './page-transition.js?v=202780';
+          pt.async = false;
+          document.head.appendChild(pt);
+
           const s = document.createElement('script');
           s.src = './hero-peach-engine.js?v=202744';
           s.async = false;
@@ -710,7 +715,7 @@
     @keyframes waterDrift { from { transform: translateX(0); } to { transform: translateX(-380px); } }
 
     /* ========================================================================
-     * 6. SEAMLESS CROSS-PAGE DAWN DISSOLVE VEIL & LIVE AUDIO INDICATORS
+     * 6. SEAMLESS CROSS-PAGE DAWN DISSOLVE VEIL (SANDBOX FALLBACK) & AUDIO BAR
      * ======================================================================== */
     .seamless-nav-veil {
       position: fixed;
@@ -1029,6 +1034,7 @@
         <a
           id="videoPortalCard"
           href="./website.html"
+          data-transition-title="กำลังเข้าสู่ website organ cloud 2.0..."
           aria-label="เข้าสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี"
           class="bento-tile is-clickable-card video-portal-card group flex-1 min-h-[235px] sm:min-h-[265px] flex flex-col justify-between p-5 sm:p-6 no-underline"
         >
@@ -1155,14 +1161,14 @@
     </footer>
   </div>
 
-  <!-- Ultra-Smooth Cross-Page Dawn Dissolve Curtain (Direct Entry -> website.html) -->
+  <!-- Ultra-Smooth Cross-Page Dawn Dissolve Curtain (Fallback & Sandbox Preview) -->
   <div id="seamlessNavVeil" class="seamless-nav-veil" aria-hidden="true">
     <span class="text-3xl">🌸</span>
     <span id="seamlessVeilTitle" class="font-display font-bold text-sm sm:text-base tracking-wide">กำลังเข้าสู่ website organ cloud 2.0...</span>
     <div id="seamlessSandboxNotice" class="hidden max-w-md mx-4 mt-2 p-5 rounded-3xl text-center space-y-3" style="background: var(--shell-bg); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); color: var(--shell-text);">
       <span class="inline-block px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="color: var(--accent-teal); box-shadow: var(--btn-shadow-pressed);">PREVIEW SANDBOX MODE • COERJ.COM</span>
       <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--shell-muted);">
-        บนโดเมนจริง (<b>coerj.com</b>) การแตะการ์ดนี้จะละลายฉากเข้าสู่ <b>website.html</b> พร้อมเริ่มเพลงและเสียงบรรยาย AI อัตโนมัติทันทีค่ะ — ในหน้าพรีวิวนี้พี่สามารถเปิดไฟล์ <b>website/index.html</b> เพื่อชมหน้าเว็บไซต์ หรือกดปุ่มด้านล่างเพื่อกลับหน้าพอร์ทัล 3 การ์ดได้เลยค่ะ
+        บนโดเมนจริง (<b>coerj.com</b>) การแตะการ์ดนี้จะละลายฉากผ่าน <b>page-transition.js</b> เข้าสู่ <b>website.html</b> พร้อมเริ่มเพลงและเสียงบรรยาย AI อัตโนมัติทันทีค่ะ — ในหน้าพรีวิวนี้พี่สามารถเปิดไฟล์ <b>website/index.html</b> เพื่อชมหน้าเว็บไซต์ หรือกดปุ่มด้านล่างเพื่อกลับหน้าพอร์ทัล 3 การ์ดได้เลยค่ะ
       </p>
       <button id="seamlessBackPortalBtn" type="button" class="neu-pill-btn px-5 py-2.5 text-xs font-display font-bold">
         ← กลับหน้าพอร์ทัล 3 การ์ด
@@ -1171,7 +1177,7 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL SCRIPT: 120fps WELCOME SPLIT + HYBRID EDGE AUDIO + STUDIO MASTERING
+       PORTAL SCRIPT: 120fps WELCOME SPLIT + HYBRID EDGE AUDIO + PAGE TRANSITION SYNC
        ======================================================================== -->
   <script>
     (function () {
@@ -1193,6 +1199,9 @@
         if (meta) meta.setAttribute('content', next === 'dark' ? '#141923' : '#e6ebf0');
         if (themeIcon) themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = next === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
+        if (window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.setTheme === 'function') {
+          window.RJCLOUD_TRANSITION.setTheme(next);
+        }
         if (persist) {
           try {
             localStorage.setItem('rjcloud_theme_v3', next);
@@ -1823,6 +1832,18 @@
         duckGwMusic(false);
         if (portalVoiceLabel) portalVoiceLabel.textContent = '▶ เสียง AI';
       }
+
+      // Gently fade audio whenever global page-transition.js initiates navigation
+      window.addEventListener('rjcloud:before-transition', function () {
+        stopGwVoice();
+        if (gwMusicEnabled && gwAudioCtx && gwMasterGain) {
+          try {
+            const now = gwAudioCtx.currentTime;
+            gwMasterGain.gain.cancelScheduledValues(now);
+            gwMasterGain.gain.setTargetAtTime(0.0001, now, 0.14);
+          } catch (_) {}
+        }
+      });
 
       function canUsePersistentIdb() {
         try {
@@ -2608,7 +2629,7 @@
       }
 
       // ======================================================================
-      // 5. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0 (FULL-CARD CLICKABLE)
+      // 5. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0 (VIA PAGE-TRANSITION.JS)
       // ======================================================================
       function resetSpatialFocus() {
         if (!bentoGrid) return;
@@ -2638,6 +2659,18 @@
           if (moonlitBentoCard) moonlitBentoCard.classList.add('card-recede');
         }
 
+        const nextUrl = WEBSITE_ORGAN_CLOUD_URL + '?from=portal&autoplay=1&theme=' + encodeURIComponent(curTheme);
+
+        if (window.__COERJ_IS_REAL_HOST && window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.navigate === 'function') {
+          window.RJCLOUD_TRANSITION.navigate(nextUrl, {
+            title: 'กำลังเข้าสู่ website organ cloud 2.0...',
+            subtitle: 'CENTER OF EXCELLENCE • RAJAVITHI HOSPITAL',
+            theme: curTheme,
+            durationMs: 360
+          });
+          return;
+        }
+
         if (seamlessNavVeil) {
           seamlessNavVeil.classList.add('is-active');
         }
@@ -2652,7 +2685,7 @@
 
         setTimeout(function () {
           try {
-            window.location.href = WEBSITE_ORGAN_CLOUD_URL + '?from=portal&autoplay=1&theme=' + encodeURIComponent(curTheme);
+            window.location.href = nextUrl;
           } catch (_) {}
         }, 380);
       }
