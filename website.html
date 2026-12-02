@@ -1807,124 +1807,129 @@
       }
 
       // ======================================================================
-      // 7. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
-      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
+      // 5. ZERO-LATENCY 23-CLIP BILINGUAL EDGE AUDIO ENGINE (SULAFAT CLEAN)
       // ======================================================================
-      function initRedCrossStats() {
-        var RC_STORAGE_KEY = 'rjcloud_redcross_official_stats_v2';
-        var OFFICIAL_BASELINE = {
-          pledged: 148218,
-          donated: 526,
-          transplanted: 1168,
-          waiting: 8100,
-          asOfLabel: '31 ต.ค. 2569',
-          sourceNote: 'แหล่งข้อมูลจริง: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.redcross.or.th) • อัปเดตอัตโนมัติทุกวันที่ 15 ของทุกเดือน'
-        };
+      var audioCtx = null;
+      var activeAudioSource = null;
+      var audioBufferCache = {};
+      var edgeMissingFiles = {};
 
-        var thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-        var now = new Date();
-        var cycleM = now.getMonth();
-        var cycleY = now.getFullYear();
-        if (now.getDate() < 15) {
-          cycleM -= 1;
-          if (cycleM < 0) { cycleM = 11; cycleY -= 1; }
+      function ensureAudioCtx() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (_) {}
         }
-        var cycleKey = cycleY + '-' + String(cycleM + 1).padStart(2, '0') + '-15';
-        var cycleLabelTH = '15 ' + thMonths[cycleM] + ' ' + (cycleY + 543);
-
-        function parsePositiveInt(val) {
-          var n = Number(String(val || '').replace(/,/g, '').trim());
-          return isFinite(n) && n > 0 ? Math.round(n) : 0;
-        }
-
-        function applyStatsToDom(data) {
-          if (!data || typeof data !== 'object') return;
-          var pVal = parsePositiveInt(data.pledged || data.registered || data.intent);
-          var dVal = parsePositiveInt(data.donated || data.actualDonors);
-          var tVal = parsePositiveInt(data.transplanted || data.recipients);
-          var wVal = parsePositiveInt(data.waiting || data.waitingList);
-
-          if (pVal && rcPledgedVal) rcPledgedVal.textContent = pVal.toLocaleString('en-US');
-          if (dVal && rcDonatedVal) rcDonatedVal.textContent = dVal.toLocaleString('en-US');
-          if (tVal && rcTransplantedVal) rcTransplantedVal.textContent = tVal.toLocaleString('en-US');
-          if (wVal && rcWaitingVal) rcWaitingVal.textContent = wVal.toLocaleString('en-US');
-          if (rcDateBadge) {
-            rcDateBadge.textContent = data.updatedLabel
-              ? String(data.updatedLabel)
-              : ('ข้อมูล ณ ' + (data.asOfLabel || OFFICIAL_BASELINE.asOfLabel) + ' • รอบ ' + cycleLabelTH);
-          }
-          if (data.sourceNote && rcSourceNote) {
-            rcSourceNote.textContent = String(data.sourceNote);
-          }
-        }
-
-        // 1. แสดงข้อมูลจริงล่าสุดจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทยทันที
-        applyStatsToDom(OFFICIAL_BASELINE);
-
-        // 2. ตรวจสอบแคชประจำรอบวันที่ 15 ของเดือนปัจจุบัน
-        var cachedForThisCycle = false;
-        try {
-          var rawCache = localStorage.getItem(RC_STORAGE_KEY);
-          if (rawCache) {
-            var parsedCache = JSON.parse(rawCache);
-            if (parsedCache && parsedCache.stats) {
-              applyStatsToDom(parsedCache.stats);
-              if (parsedCache.cycleKey === cycleKey) {
-                cachedForThisCycle = true;
-              }
-            }
-          }
-        } catch (_) {}
-
-        // 3. เมื่อถึงรอบอัปเดตทุกวันที่ 15 ของเดือน (ยังไม่มีแคชของรอบนี้) ดึงข้อมูลสดจากศูนย์รับบริจาคอวัยวะฯ
-        if (cachedForThisCycle || !window.__COERJ_WEB_REAL_HOST || !GAS_TTS_ENDPOINT) return;
-
-        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
-        fetch(GAS_TTS_ENDPOINT, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'getRedCrossStats',
-            sourceUrl: 'https://organdonate.redcross.or.th/',
-            cycleKey: cycleKey
-          }),
-          signal: ctrl ? ctrl.signal : undefined
-        })
-          .then(function (r) {
-            if (tm) clearTimeout(tm);
-            return r.ok ? r.text() : '';
-          })
-          .then(function (txt) {
-            if (!txt) return;
-            var d = JSON.parse(txt);
-            var stats = (d && (d.stats || d.data)) || d;
-            if (!stats || typeof stats !== 'object') return;
-
-            var merged = {
-              pledged: parsePositiveInt(stats.pledged || stats.registered || stats.intent) || OFFICIAL_BASELINE.pledged,
-              donated: parsePositiveInt(stats.donated || stats.actualDonors) || OFFICIAL_BASELINE.donated,
-              transplanted: parsePositiveInt(stats.transplanted || stats.recipients) || OFFICIAL_BASELINE.transplanted,
-              waiting: parsePositiveInt(stats.waiting || stats.waitingList) || OFFICIAL_BASELINE.waiting,
-              asOfLabel: stats.asOfLabel ? String(stats.asOfLabel) : OFFICIAL_BASELINE.asOfLabel,
-              updatedLabel: stats.updatedLabel ? String(stats.updatedLabel) : '',
-              sourceNote: stats.sourceNote ? String(stats.sourceNote) : OFFICIAL_BASELINE.sourceNote
-            };
-            applyStatsToDom(merged);
-            try {
-              localStorage.setItem(RC_STORAGE_KEY, JSON.stringify({
-                cycleKey: cycleKey,
-                savedAt: Date.now(),
-                stats: merged
-              }));
-            } catch (_) {}
-          })
-          .catch(function () {
-            if (tm) clearTimeout(tm);
-          });
+        return audioCtx;
       }
-      // 🔒 END LOCKED MODULE: initRedCrossStats
+
+      function syncVoiceButtonsUi() {
+        if (heroVoiceBtn) {
+          heroVoiceBtn.classList.toggle('is-playing', state.activeVoiceId === 'welcome');
+        }
+        if (btnPlayMythVoice) {
+          btnPlayMythVoice.classList.toggle('is-playing', state.activeVoiceId === 'myth');
+        }
+        if (organDetailBox) {
+          organDetailBox.querySelectorAll('[data-organ-voice-btn]').forEach(function (btn) {
+            var vid = btn.getAttribute('data-organ-voice-btn');
+            btn.classList.toggle('is-playing', Boolean(vid && state.activeVoiceId === vid));
+          });
+        }
+      }
+
+      function stopVoicePlayback() {
+        state.voiceSessionToken += 1;
+        state.activeVoiceId = null;
+        if (activeAudioSource) {
+          try {
+            activeAudioSource.onended = null;
+            activeAudioSource.stop();
+            activeAudioSource.disconnect();
+          } catch (_) {}
+          activeAudioSource = null;
+        }
+        if (typeof window.speechSynthesis !== 'undefined') {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        syncVoiceButtonsUi();
+      }
+
+      function decodeBase64Bytes(b64) {
+        try {
+          var clean = String(b64 || '')
+            .replace(/^data:audio\/[^;]+;base64,/i, '')
+            .replace(/[\r\n\s]+/g, '')
+            .replace(/-/g, '+')
+            .replace(/_/g, '/');
+          while (clean.length % 4 !== 0) clean += '=';
+          var bin = window.atob(clean);
+          var raw = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+          return raw;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function wrapPcm16AsWav(rawBytes, sampleRate) {
+        var sr = sampleRate || 24000;
+        var dataLen = rawBytes.byteLength - (rawBytes.byteLength % 2);
+        var buf = new ArrayBuffer(44 + dataLen);
+        var v = new DataView(buf);
+        var ws = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, 'RIFF');
+        v.setUint32(4, 36 + dataLen, true);
+        ws(8, 'WAVE');
+        ws(12, 'fmt ');
+        v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true);
+        v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true);
+        v.setUint32(28, sr * 2, true);
+        v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true);
+        ws(36, 'data');
+        v.setUint32(40, dataLen, true);
+        new Uint8Array(buf, 44).set(rawBytes.subarray(0, dataLen));
+        return buf;
+      }
+
+      async function decodeAudioBufferSafe(ctx, arrayBuf) {
+        if (!ctx || !arrayBuf || arrayBuf.byteLength < 64) return null;
+        try {
+          var v = new DataView(arrayBuf);
+          if (arrayBuf.byteLength > 44 && v.getUint32(0, false) === 0x52494646 && v.getUint32(8, false) === 0x57415645) {
+            var off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
+            while (off + 8 <= arrayBuf.byteLength) {
+              var id = v.getUint32(off, false);
+              var sz = v.getUint32(off + 4, true);
+              if (id === 0x666D7420) {
+                fmt = v.getUint16(off + 8, true);
+                ch = Math.max(1, v.getUint16(off + 10, true));
+                sr = Math.max(8000, v.getUint32(off + 12, true));
+                bps = v.getUint16(off + 22, true);
+              } else if (id === 0x64617461) {
+                dOff = off + 8;
+                var rem = arrayBuf.byteLength - dOff;
+                dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
+                break;
+              }
+              off += 8 + sz + (sz % 2);
+            }
+            if (fmt === 1 && bps === 16 && dOff >= 0 && dSz >= 4) {
+              var frames = Math.floor(dSz / (ch * 2));
+              var buf = ctx.createBuffer(ch, frames, sr);
+              for (var c = 0; c < ch; c++) {
+                var out = buf.getChannelData(c);
+                for (var i = 0; i < frames; i++) {
+                  var s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
+                  out[i] = s < 0 ? s / 32768 : s / 32767;
+                }
+              }
+              return buf;
+            }
           }
         } catch (_) {}
 
@@ -2326,6 +2331,23 @@
                 '</div>' +
               '</div>' +
               '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t shrink-0" style="border-color: var(--neu-border-soft);">' +
+                '<button type="button" data-organ-voice-btn="' + voiceKey + '" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold" style="color: var(--neu-teal);">' +
+                  '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
+                  '<span>🔊 ' + (isEn ? 'Listen to Organ Guide (TH / EN)' : 'ฟังบรรยายอวัยวะนี้ (ไทย / EN)') + '</span>' +
+                '</button>' +
+                '<button type="button" id="btnBackAllOrgan" class="neu-btn px-3.5 py-2 text-[11px] font-display font-bold">' +
+                  (isEn ? '← All 8 Organs' : '← รวมทั้ง 8') +
+                '</button>' +
+              '</div>';
+
+            var organVoiceBtn = organDetailBox.querySelector('[data-organ-voice-btn]');
+            if (organVoiceBtn) {
+              organVoiceBtn.addEventListener('click', function () {
+                playVoiceSequence(voiceKey, cur.voiceClips, isEn ? cur.nameEN : cur.nameTH);
+              });
+            }
+            var backAllBtn = document.getElementById('btnBackAllOrgan');
+            if (backAllBtn) {
               backAllBtn.addEventListener('click', function () {
                 selectOrganEverywhere(null, false);
               });
@@ -2336,31 +2358,89 @@
       }
 
       // ======================================================================
-      // 7. THAI RED CROSS LIVE STATS (UPDATED EVERY 15TH OF MONTH)
+      // 7. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
+      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
       // ======================================================================
       function initRedCrossStats() {
-        try {
-          var now = new Date();
-          var thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-          var m = now.getMonth();
-          var y = now.getFullYear();
-          if (now.getDate() < 15) {
-            m -= 1;
-            if (m < 0) { m = 11; y -= 1; }
-          }
+        var RC_STORAGE_KEY = 'rjcloud_redcross_official_stats_v2';
+        var OFFICIAL_BASELINE = {
+          pledged: 148218,
+          donated: 526,
+          transplanted: 1168,
+          waiting: 8100,
+          asOfLabel: '31 ต.ค. 2569',
+          sourceNote: 'แหล่งข้อมูลจริง: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.redcross.or.th) • อัปเดตอัตโนมัติทุกวันที่ 15 ของทุกเดือน'
+        };
+
+        var thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        var now = new Date();
+        var cycleM = now.getMonth();
+        var cycleY = now.getFullYear();
+        if (now.getDate() < 15) {
+          cycleM -= 1;
+          if (cycleM < 0) { cycleM = 11; cycleY -= 1; }
+        }
+        var cycleKey = cycleY + '-' + String(cycleM + 1).padStart(2, '0') + '-15';
+        var cycleLabelTH = '15 ' + thMonths[cycleM] + ' ' + (cycleY + 543);
+
+        function parsePositiveInt(val) {
+          var n = Number(String(val || '').replace(/,/g, '').trim());
+          return isFinite(n) && n > 0 ? Math.round(n) : 0;
+        }
+
+        function applyStatsToDom(data) {
+          if (!data || typeof data !== 'object') return;
+          var pVal = parsePositiveInt(data.pledged || data.registered || data.intent);
+          var dVal = parsePositiveInt(data.donated || data.actualDonors);
+          var tVal = parsePositiveInt(data.transplanted || data.recipients);
+          var wVal = parsePositiveInt(data.waiting || data.waitingList);
+
+          if (pVal && rcPledgedVal) rcPledgedVal.textContent = pVal.toLocaleString('en-US');
+          if (dVal && rcDonatedVal) rcDonatedVal.textContent = dVal.toLocaleString('en-US');
+          if (tVal && rcTransplantedVal) rcTransplantedVal.textContent = tVal.toLocaleString('en-US');
+          if (wVal && rcWaitingVal) rcWaitingVal.textContent = wVal.toLocaleString('en-US');
           if (rcDateBadge) {
-            rcDateBadge.textContent = 'อัปเดต 15 ' + thMonths[m] + ' ' + (y + 543);
+            rcDateBadge.textContent = data.updatedLabel
+              ? String(data.updatedLabel)
+              : ('ข้อมูล ณ ' + (data.asOfLabel || OFFICIAL_BASELINE.asOfLabel) + ' • รอบ ' + cycleLabelTH);
+          }
+          if (data.sourceNote && rcSourceNote) {
+            rcSourceNote.textContent = String(data.sourceNote);
+          }
+        }
+
+        // 1. แสดงข้อมูลจริงล่าสุดจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทยทันที
+        applyStatsToDom(OFFICIAL_BASELINE);
+
+        // 2. ตรวจสอบแคชประจำรอบวันที่ 15 ของเดือนปัจจุบัน
+        var cachedForThisCycle = false;
+        try {
+          var rawCache = localStorage.getItem(RC_STORAGE_KEY);
+          if (rawCache) {
+            var parsedCache = JSON.parse(rawCache);
+            if (parsedCache && parsedCache.stats) {
+              applyStatsToDom(parsedCache.stats);
+              if (parsedCache.cycleKey === cycleKey) {
+                cachedForThisCycle = true;
+              }
+            }
           }
         } catch (_) {}
 
-        if (!window.__COERJ_WEB_REAL_HOST || !GAS_TTS_ENDPOINT) return;
+        // 3. เมื่อถึงรอบอัปเดตทุกวันที่ 15 ของเดือน (ยังไม่มีแคชของรอบนี้) ดึงข้อมูลสดจากศูนย์รับบริจาคอวัยวะฯ
+        if (cachedForThisCycle || !window.__COERJ_WEB_REAL_HOST || !GAS_TTS_ENDPOINT) return;
+
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 5500) : null;
+        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
         fetch(GAS_TTS_ENDPOINT, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'getRedCrossStats' }),
+          body: JSON.stringify({
+            action: 'getRedCrossStats',
+            sourceUrl: 'https://organdonate.redcross.or.th/',
+            cycleKey: cycleKey
+          }),
           signal: ctrl ? ctrl.signal : undefined
         })
           .then(function (r) {
@@ -2372,16 +2452,30 @@
             var d = JSON.parse(txt);
             var stats = (d && (d.stats || d.data)) || d;
             if (!stats || typeof stats !== 'object') return;
-            if (stats.waiting && rcWaitingVal) rcWaitingVal.textContent = Number(stats.waiting).toLocaleString('en-US');
-            if (stats.donated && rcDonatedVal) rcDonatedVal.textContent = Number(stats.donated).toLocaleString('en-US');
-            if (stats.transplanted && rcTransplantedVal) rcTransplantedVal.textContent = Number(stats.transplanted).toLocaleString('en-US');
-            if (stats.updatedLabel && rcDateBadge) rcDateBadge.textContent = String(stats.updatedLabel);
-            if (stats.sourceNote && rcSourceNote) rcSourceNote.textContent = String(stats.sourceNote);
+
+            var merged = {
+              pledged: parsePositiveInt(stats.pledged || stats.registered || stats.intent) || OFFICIAL_BASELINE.pledged,
+              donated: parsePositiveInt(stats.donated || stats.actualDonors) || OFFICIAL_BASELINE.donated,
+              transplanted: parsePositiveInt(stats.transplanted || stats.recipients) || OFFICIAL_BASELINE.transplanted,
+              waiting: parsePositiveInt(stats.waiting || stats.waitingList) || OFFICIAL_BASELINE.waiting,
+              asOfLabel: stats.asOfLabel ? String(stats.asOfLabel) : OFFICIAL_BASELINE.asOfLabel,
+              updatedLabel: stats.updatedLabel ? String(stats.updatedLabel) : '',
+              sourceNote: stats.sourceNote ? String(stats.sourceNote) : OFFICIAL_BASELINE.sourceNote
+            };
+            applyStatsToDom(merged);
+            try {
+              localStorage.setItem(RC_STORAGE_KEY, JSON.stringify({
+                cycleKey: cycleKey,
+                savedAt: Date.now(),
+                stats: merged
+              }));
+            } catch (_) {}
           })
           .catch(function () {
             if (tm) clearTimeout(tm);
           });
       }
+      // 🔒 END LOCKED MODULE: initRedCrossStats
 
       // ======================================================================
       // 8. INTERACTIVE MDT VIDEO PREVIEW PLAYER (YOUTUBE THUMBNAIL PER TOPIC)
