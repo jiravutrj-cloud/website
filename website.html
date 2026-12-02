@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -51,7 +50,7 @@
           document.head.appendChild(sPeach);
 
           var sAnatomy = document.createElement('script');
-          sAnatomy.src = './anatomy-3d-engine.js?v=202770';
+          sAnatomy.src = './anatomy-3d-engine.js?v=202774';
           sAnatomy.async = false;
           sAnatomy.onload = function () {
             window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
@@ -388,55 +387,36 @@
     }
 
     /* ========================================================================
-     * 4. VITA-LUMINA 60% / 40% SHOWCASE & SCIENCE MUSEUM DOME GALLERY
-     *    - Desktop (>= 768px): 60% Sticky 3D Science Museum | 40% Right Rail
-     *    - Mobile (< 768px):   40% Sticky 3D Science Museum | 60% Right Rail
+     * 4. BENTO GRID & FULL-WIDTH ANATOMY 3D SCIENCE MUSEUM GALLERY
      * ======================================================================== */
-    .vita-showcase-grid {
+    .bento-main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 40%) minmax(0, 60%);
-      column-gap: 0.5rem;
-      align-items: start;
-      position: relative;
-    }
-    @media (min-width: 768px) {
-      .vita-showcase-grid {
-        grid-template-columns: minmax(0, 60%) minmax(0, 40%);
-        column-gap: 1.05rem;
-      }
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: stretch;
     }
     @media (min-width: 1024px) {
-      .vita-showcase-grid {
-        grid-template-columns: minmax(0, 60%) minmax(0, 40%);
-        column-gap: 1.4rem;
+      .bento-main-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1.35rem;
       }
+      .bento-span-12 { grid-column: span 12 / span 12; }
+      .bento-span-7  { grid-column: span 7 / span 7; }
+      .bento-span-6  { grid-column: span 6 / span 6; }
+      .bento-span-5  { grid-column: span 5 / span 5; }
     }
 
-    .vita-observatory-col {
-      align-self: stretch;
-      position: relative;
-      z-index: 5;
-      min-width: 0;
-    }
-    .vita-sticky-stage {
-      position: sticky;
-      top: 74px;
-      height: calc(100svh - 86px);
-      min-height: 460px;
-      max-height: 820px;
+    .anatomy-full-stage {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 0.45rem;
-      background: transparent;
-      overflow: visible;
+      gap: 0.75rem;
+      width: 100%;
     }
 
-    /* Curved Architectural Neumorphic Dome Bezel */
+    /* Curved Architectural Neumorphic Dome Bezel (Full-Width Showcase) */
     .vita-dome-frame {
       position: relative;
-      flex: 1 1 auto;
-      min-height: 330px;
+      width: 100%;
       display: flex;
       flex-direction: column;
       border-radius: 34px 34px 26px 26px / 40px 40px 24px 24px;
@@ -457,9 +437,9 @@
 
     .vita-3d-viewport {
       position: relative;
-      flex: 1 1 auto;
-      min-height: 290px;
       width: 100%;
+      height: clamp(500px, 78svh, 780px);
+      min-height: 460px;
       border-radius: 28px 28px 20px 20px / 34px 34px 20px 20px;
       overflow: hidden;
       background: radial-gradient(ellipse 88% 72% at 50% 34%, #ffffff 0%, #eff3f7 56%, #d9e1ea 100%);
@@ -481,28 +461,6 @@
       width: 100%;
       height: 100%;
       background: transparent;
-    }
-
-    /* Minimalist Peach Blossom Curved Ambient Meridian (Syncs with Right-Column Scroll) */
-    .vita-curve-meridian {
-      position: absolute;
-      top: 2%;
-      right: -14px;
-      width: 68px;
-      height: 96%;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0.54;
-      filter: drop-shadow(0 0 6px rgba(244, 114, 182, 0.20));
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
-    }
-    .vita-curve-meridian.is-scrolling-ambient {
-      opacity: 0.96;
-      filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.48));
-    }
-    html[data-theme="dark"] .vita-curve-meridian {
-      opacity: 0.62;
-      filter: drop-shadow(0 0 8px rgba(253, 164, 175, 0.28));
     }
 
     /* Dome Top Translucent Status Pills */
@@ -614,28 +572,17 @@
     .dome-ctrl-btn.is-active { box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal); border-color: var(--neu-teal-soft); }
     .dome-ctrl-btn.is-rose { box-shadow: var(--shadow-pressed-sm); color: var(--neu-rose); border-color: var(--neu-rose-soft); }
 
-    /* Organ Selector Chips & MDT Video Pills */
-    .organ-chip {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      width: 100%;
-      padding: 0.55rem 0.68rem;
-      border-radius: 18px;
+    /* MDT Video Pills & Sub-Panels */
+    .mdt-bento-sub {
       background: var(--neu-bg);
-      border: 1px solid var(--neu-border);
+      border-radius: 22px;
+      border: 1px solid var(--neu-border-soft);
       box-shadow: var(--shadow-raised-sm);
-      color: var(--neu-text);
-      text-align: left;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .organ-chip:hover { transform: translateY(-1px); border-color: var(--neu-teal-soft); }
-    .organ-chip.is-active {
-      box-shadow: var(--shadow-pressed);
-      border-color: var(--neu-teal);
-      transform: scale(0.985);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
 
     .mdt-vdo-btn {
@@ -790,216 +737,200 @@
     </section>
 
     <!-- ======================================================================
-         MAIN 60% / 40% SHOWCASE (SCIENCE MUSEUM 3D OBSERVATORY | 6 SECTIONS)
+         BENTO GRID LAYOUT:
+         ROW 1: [TOP-LEFT] THAI RED CROSS STATS | [TOP-RIGHT] MYTH VS. FACT
+         ROW 2: [FULL WIDTH] ANATOMY 3D SCIENCE MUSEUM OBSERVATORY
+         ROW 3: [BENTO PAIR] PERFORMANCE DASHBOARD | LEARNING ARCHIVE
+         ROW 4: [FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
          ====================================================================== -->
-    <div class="vita-showcase-grid">
+    <div class="bento-main-grid">
 
-      <!-- ====================================================================
-           LEFT 60% (PC/TABLET) / 40% (MOBILE): STICKY 3D SCIENCE MUSEUM ROTUNDA
-           ==================================================================== -->
-      <aside class="vita-observatory-col" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D">
-        <div class="vita-sticky-stage">
-
-          <!-- Peach Blossom Ambient Scroll Meridian -->
-          <svg id="vitaCurveMeridian" class="vita-curve-meridian hidden md:block" viewBox="0 0 68 720" fill="none" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="peachMeridianGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#f472b6" stop-opacity="0" />
-                <stop offset="22%" stop-color="#fbcfe8" stop-opacity="0.72" />
-                <stop offset="50%" stop-color="#f472b6" stop-opacity="0.92" />
-                <stop offset="78%" stop-color="#5eead4" stop-opacity="0.64" />
-                <stop offset="100%" stop-color="#5eead4" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <path d="M 10 18 C 56 170, 56 550, 10 702" stroke="url(#peachMeridianGrad)" stroke-width="2" stroke-linecap="round" />
-            <circle id="meridianOrb" cx="44" cy="360" r="4.5" fill="#fbcfe8" opacity="0.9" />
-          </svg>
-
-          <!-- Curved Architectural Neumorphic Dome Bezel -->
-          <div class="vita-dome-frame">
-            <div class="vita-3d-viewport">
-              <div id="anatomy3DHost" class="anatomy-3d-host"></div>
-
-              <!-- Top Translucent Status Pills -->
-              <div class="dome-top-hud">
-                <div class="dome-pill">
-                  <span id="domePulseDot" class="dome-dot"></span>
-                  <span id="domeOrganBadge" class="truncate">✨ รวมทั้ง 8 อวัยวะ</span>
-                </div>
-                <div class="dome-pill font-mono text-[9.5px]" style="color: var(--neu-rose);">
-                  <span id="domeBackendBadge">⚡ Loading 3D...</span>
-                </div>
-              </div>
-
-              <!-- Borderless Transparent Vitals Monitor Card (จอมอนิเตอร์ Vitals การ์ดโปร่งใส ไร้ขอบ) -->
-              <div class="vitals-frameless-card" aria-label="จอมอนิเตอร์สัญญาณชีพแบบการ์ดโปร่งใสไร้ขอบ">
-                <div class="flex items-start justify-between gap-1 mb-0.5">
-                  <div class="min-w-0 leading-tight">
-                    <span id="vitTitle" class="font-mono text-[8px] sm:text-[8.5px] font-bold tracking-wider uppercase block truncate" style="color: var(--neu-teal);">
-                      ECG • RESP • PERF
-                    </span>
-                    <span class="font-mono text-[8px] sm:text-[9px] font-extrabold block" style="color: var(--neu-text-sub);">
-                      VITALS STABLE
-                    </span>
-                  </div>
-                  <div class="text-right leading-none shrink-0">
-                    <span id="vitVal" class="font-mono text-sm sm:text-lg font-extrabold" style="color: var(--neu-text);">72</span>
-                    <span id="vitUnit" class="font-mono text-[7.5px] sm:text-[8px] block uppercase font-bold" style="color: var(--neu-rose);">BPM</span>
-                  </div>
-                </div>
-                <canvas id="vitalsCanvas" class="vitals-wave-canvas"></canvas>
-                <div class="mt-0.5 flex items-center justify-between font-mono text-[7.5px] sm:text-[8px] font-bold" style="color: var(--neu-text-muted);">
-                  <span>COLD CHAIN</span>
-                  <span id="vitColdVal" style="color: var(--neu-teal);">2–4 °C • LIVE</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Compact Observatory Controls Bar -->
-          <div class="dome-ctrl-strip">
-            <button id="btnAllOrgans" type="button" class="dome-ctrl-btn is-active">✨ รวม 8</button>
-            <button id="btnDomeMood" type="button" class="dome-ctrl-btn" title="สลับโทนแสงห้องโดม">☀️ Pearl</button>
-            <button id="btnToggleScan" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">◎ MRI</button>
-            <button id="btnTogglePhotons" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">✦ Photons</button>
-            <button id="btnToggleSolo" type="button" class="dome-ctrl-btn" aria-pressed="false">🔬 แยกเดี่ยว</button>
-            <button id="btnBackView" type="button" class="dome-ctrl-btn">🔄 หลัง</button>
-            <button id="btnResetView" type="button" class="dome-ctrl-btn" title="กลับมุมหน้าตรง">↺</button>
-          </div>
-        </div>
-      </aside>
-
-      <!-- ====================================================================
-           RIGHT 40% (PC/TABLET) / 60% (MOBILE): NEUMORPHIC CONTENT SECTIONS
-           ==================================================================== -->
-      <div class="space-y-5 min-w-0">
-
-        <!-- 1. ANATOMY 3D — 8 ORGANS INTERACTIVE MAP -->
-        <section id="sec-organs" class="neu-card p-4 sm:p-6 space-y-4">
+      <!-- TOP-LEFT: THAI RED CROSS ORGAN DONATION STATISTICS -->
+      <section id="sec-redcross" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">01 • ANATOMY 3D OBSERVATORY</span>
-              <h2 class="font-display font-extrabold text-base sm:text-xl m-0">1 ผู้บริจาค = 8 ชีวิตใหม่</h2>
-            </div>
-            <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-rose);">8 อวัยวะ</span>
-          </div>
-
-          <p class="text-[11.5px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
-            แตะเลือกอวัยวะด้านล่าง หรือแตะบนตัวโมเดล Anatomy 3D ในห้องโดมพิพิธภัณฑ์ เพื่อดูการทำงานทางสรีรวิทยา เส้นทาง 420 โฟตอน และฟังเสียงบรรยาย AI 2 ภาษาค่ะ
-          </p>
-
-          <div id="organButtonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-          <div id="organDetailBox" class="neu-inset p-3.5 sm:p-4 space-y-2.5"></div>
-        </section>
-
-        <!-- 2. THAI RED CROSS ORGAN DONATION STATISTICS (UPDATED EVERY 15TH) -->
-        <section id="sec-redcross" class="neu-card p-4 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-rose);">02 • THAI RED CROSS LIVE STATS</span>
+              <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-rose);">01 • THAI RED CROSS LIVE STATS</span>
               <h2 class="font-display font-extrabold text-base sm:text-xl m-0">สถิติศูนย์รับบริจาคอวัยวะ สภากาชาดไทย</h2>
             </div>
             <span id="rcDateBadge" class="font-mono text-[9.5px] font-bold px-2.5 py-1 rounded-full" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">อัปเดตทุกวันที่ 15</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="neu-inset p-3 text-center space-y-0.5">
-              <span class="font-display text-[10.5px] font-bold block" style="color: var(--neu-text-muted);">ผู้รอรับอวัยวะ</span>
-              <strong id="rcWaitingVal" class="font-mono text-lg sm:text-xl font-extrabold block" style="color: var(--neu-rose);">7,358</strong>
-              <span class="text-[10px] block" style="color: var(--neu-text-sub);">รายทั่วประเทศ</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="neu-inset p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้รอรับอวัยวะ</span>
+              <strong id="rcWaitingVal" class="font-mono text-2xl sm:text-3xl font-extrabold block" style="color: var(--neu-rose);">7,358</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">รายทั่วประเทศ</span>
             </div>
-            <div class="neu-inset p-3 text-center space-y-0.5">
-              <span class="font-display text-[10.5px] font-bold block" style="color: var(--neu-text-muted);">ผู้บริจาคสะสมปีนี้</span>
-              <strong id="rcDonatedVal" class="font-mono text-lg sm:text-xl font-extrabold block" style="color: var(--neu-teal);">428</strong>
-              <span class="text-[10px] block" style="color: var(--neu-text-sub);">ผู้ให้ชีวิตใหม่</span>
+            <div class="neu-inset p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้บริจาคสะสมปีนี้</span>
+              <strong id="rcDonatedVal" class="font-mono text-2xl sm:text-3xl font-extrabold block" style="color: var(--neu-teal);">428</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ผู้ให้ชีวิตใหม่</span>
             </div>
-            <div class="neu-inset p-3 text-center space-y-0.5">
-              <span class="font-display text-[10.5px] font-bold block" style="color: var(--neu-text-muted);">ปลูกถ่ายสำเร็จ</span>
-              <strong id="rcTransplantedVal" class="font-mono text-lg sm:text-xl font-extrabold block" style="color: var(--neu-sky);">986</strong>
-              <span class="text-[10px] block" style="color: var(--neu-text-sub);">อวัยวะที่ต่อชีวิต</span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="rcSourceNote" class="text-[10.5px]" style="color: var(--neu-text-muted);">แหล่งข้อมูล: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (อัปเดตทุกวันที่ 15 ของเดือน)</span>
-            <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="is-donate-glass touch-target px-4 py-2 font-display">
-              <span>❤️</span>
-              <span>แสดงความจำนงบริจาคอวัยวะ ↗</span>
-            </a>
-          </div>
-        </section>
-
-        <!-- 3. MYTH VS. FACT -->
-        <section id="sec-myth" class="neu-card p-4 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">03 • EVIDENCE-BASED CLARITY</span>
-              <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ไข 4 ข้อข้องใจยอดฮิต (Myth vs. Fact)</h2>
-            </div>
-            <button id="btnPlayMythVoice" type="button" class="neu-btn touch-target px-3.5 py-2 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
-              <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
-              <span>🔊 ฟังข้อเท็จจริง (ไทย / EN)</span>
-            </button>
-          </div>
-
-          <div class="space-y-2.5 text-xs">
-            <div class="myth-card space-y-1">
-              <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: บริจาคแล้วร่างกายจะไม่สมบูรณ์ จัดพิธีรดน้ำศพไม่ได้</div>
-              <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ทีมศัลยแพทย์จะดูแลและเย็บตกแต่งร่างอย่างประณีตสมเกียรติที่สุด สามารถรดน้ำศพและประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ</div>
-            </div>
-            <div class="myth-card space-y-1">
-              <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: ครอบครัวผู้บริจาคต้องเสียค่าผ่าตัดเพิ่มเติม</div>
-              <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ไม่มีค่าใช้จ่ายใดๆ ที่เกี่ยวข้องกับการผ่าตัดนำอวัยวะออกสำหรับครอบครัวผู้บริจาค และยังได้รับเกียรติบัตรเชิดชูเกียรติจากสภากาชาดไทยค่ะ</div>
-            </div>
-            <div class="myth-card space-y-1">
-              <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: อวัยวะอาจถูกนำไปซื้อขายหรือเลือกให้เฉพาะผู้มีฐานะ</div>
-              <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> การจัดสรรอวัยวะทุกชิ้นอยู่ภายใต้ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ตามเกณฑ์ความเข้ากันได้ของเนื้อเยื่อและความเร่งด่วนทางการแพทย์อย่างโปร่งใส ตรวจสอบได้ 100% ค่ะ</div>
-            </div>
-            <div class="myth-card space-y-1">
-              <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: ภาวะสมองตายยังมีโอกาสฟื้นคืนมาได้</div>
-              <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ภาวะสมองตายคือการเสียชีวิตอย่างถาวรทั้งทางการแพทย์และกฎหมาย ซึ่งวินิจฉัยโดยคณะแพทย์ตามเกณฑ์แพทยสภาอย่างเคร่งครัด 2 ครั้งห่างกันอย่างน้อย 6 ชั่วโมงค่ะ</div>
+            <div class="neu-inset p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ปลูกถ่ายสำเร็จ</span>
+              <strong id="rcTransplantedVal" class="font-mono text-2xl sm:text-3xl font-extrabold block" style="color: var(--neu-sky);">986</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">อวัยวะที่ต่อชีวิต</span>
             </div>
           </div>
-        </section>
+        </div>
 
-        <!-- 4. PERFORMANCE ARCHIVE & PROACTIVE DONOR DASHBOARD (2568 - 2570) -->
-        <section id="sec-performance" class="neu-card p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t" style="border-color: var(--neu-border-soft);">
+          <span id="rcSourceNote" class="text-[10.5px]" style="color: var(--neu-text-muted);">แหล่งข้อมูล: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (อัปเดตทุกวันที่ 15 ของเดือน)</span>
+          <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="is-donate-glass touch-target px-4 py-2 font-display">
+            <span>❤️</span>
+            <span>แสดงความจำนงบริจาคอวัยวะ ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- TOP-RIGHT: MYTH VS. FACT -->
+      <section id="sec-myth" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-sky);">04 • PERFORMANCE &amp; DONOR DASHBOARD</span>
-            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ผลการดำเนินงาน &amp; Donor Dashboard ปี 2568–2570</h2>
+            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">02 • EVIDENCE-BASED CLARITY</span>
+            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ไข 4 ข้อข้องใจยอดฮิต (Myth vs. Fact)</h2>
+          </div>
+          <button id="btnPlayMythVoice" type="button" class="neu-btn touch-target px-3.5 py-2 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
+            <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>🔊 ฟังข้อเท็จจริง (ไทย / EN)</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="myth-card space-y-1">
+            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: บริจาคแล้วร่างกายจะไม่สมบูรณ์ จัดพิธีรดน้ำศพไม่ได้</div>
+            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ทีมศัลยแพทย์จะดูแลและเย็บตกแต่งร่างอย่างประณีตสมเกียรติที่สุด สามารถรดน้ำศพและประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ</div>
+          </div>
+          <div class="myth-card space-y-1">
+            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: ครอบครัวผู้บริจาคต้องเสียค่าผ่าตัดเพิ่มเติม</div>
+            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ไม่มีค่าใช้จ่ายใดๆ ที่เกี่ยวข้องกับการผ่าตัดนำอวัยวะออกสำหรับครอบครัวผู้บริจาค และยังได้รับเกียรติบัตรเชิดชูเกียรติจากสภากาชาดไทยค่ะ</div>
+          </div>
+          <div class="myth-card space-y-1">
+            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: อวัยวะอาจถูกนำไปซื้อขายหรือเลือกให้เฉพาะผู้มีฐานะ</div>
+            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> การจัดสรรอวัยวะทุกชิ้นอยู่ภายใต้ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ตามเกณฑ์ความเข้ากันได้ของเนื้อเยื่อและความเร่งด่วนทางการแพทย์อย่างโปร่งใส ตรวจสอบได้ 100% ค่ะ</div>
+          </div>
+          <div class="myth-card space-y-1">
+            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: ภาวะสมองตายยังมีโอกาสฟื้นคืนมาได้</div>
+            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ภาวะสมองตายคือการเสียชีวิตอย่างถาวรทั้งทางการแพทย์และกฎหมาย ซึ่งวินิจฉัยโดยคณะแพทย์ตามเกณฑ์แพทยสภาอย่างเคร่งครัด 2 ครั้งห่างกันอย่างน้อย 6 ชั่วโมงค่ะ</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FULL-WIDTH ROW: ANATOMY 3D OBSERVATORY (1 DONOR = 8 LIVES) -->
+      <section id="sec-organs" class="bento-span-12 anatomy-full-stage" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D เต็มจอ">
+        <!-- Curved Architectural Neumorphic Dome Bezel (Full Width) -->
+        <div class="vita-dome-frame">
+          <div class="vita-3d-viewport">
+            <div id="anatomy3DHost" class="anatomy-3d-host"></div>
+
+            <!-- Top Translucent Status Pills -->
+            <div class="dome-top-hud">
+              <div class="dome-pill">
+                <span id="domePulseDot" class="dome-dot"></span>
+                <span id="domeOrganBadge" class="truncate">✨ รวมทั้ง 8 อวัยวะ</span>
+              </div>
+              <div class="dome-pill font-mono text-[9.5px]" style="color: var(--neu-rose);">
+                <span id="domeBackendBadge">⚡ Loading 3D...</span>
+              </div>
+            </div>
+
+            <!-- Borderless Transparent Vitals Monitor Card (จอมอนิเตอร์ Vitals การ์ดโปร่งใส ไร้ขอบ) -->
+            <div class="vitals-frameless-card" aria-label="จอมอนิเตอร์สัญญาณชีพแบบการ์ดโปร่งใสไร้ขอบ">
+              <div class="flex items-start justify-between gap-1 mb-0.5">
+                <div class="min-w-0 leading-tight">
+                  <span id="vitTitle" class="font-mono text-[8px] sm:text-[8.5px] font-bold tracking-wider uppercase block truncate" style="color: var(--neu-teal);">
+                    ECG • RESP • PERF
+                  </span>
+                  <span class="font-mono text-[8px] sm:text-[9px] font-extrabold block" style="color: var(--neu-text-sub);">
+                    VITALS STABLE
+                  </span>
+                </div>
+                <div class="text-right leading-none shrink-0">
+                  <span id="vitVal" class="font-mono text-sm sm:text-lg font-extrabold" style="color: var(--neu-text);">72</span>
+                  <span id="vitUnit" class="font-mono text-[7.5px] sm:text-[8px] block uppercase font-bold" style="color: var(--neu-rose);">BPM</span>
+                </div>
+              </div>
+              <canvas id="vitalsCanvas" class="vitals-wave-canvas"></canvas>
+              <div class="mt-0.5 flex items-center justify-between font-mono text-[7.5px] sm:text-[8px] font-bold" style="color: var(--neu-text-muted);">
+                <span>COLD CHAIN</span>
+                <span id="vitColdVal" style="color: var(--neu-teal);">2–4 °C • LIVE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Observatory Controls Bar -->
+        <div class="dome-ctrl-strip">
+          <button id="btnAllOrgans" type="button" class="dome-ctrl-btn is-active">✨ รวม 8</button>
+          <button id="btnDomeMood" type="button" class="dome-ctrl-btn" title="สลับโทนแสงห้องโดม">☀️ Pearl</button>
+          <button id="btnToggleScan" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">◎ MRI</button>
+          <button id="btnTogglePhotons" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">✦ Photons</button>
+          <button id="btnToggleSolo" type="button" class="dome-ctrl-btn" aria-pressed="false">🔬 แยกเดี่ยว</button>
+          <button id="btnBackView" type="button" class="dome-ctrl-btn">🔄 หลัง</button>
+          <button id="btnResetView" type="button" class="dome-ctrl-btn" title="กลับมุมหน้าตรง">↺</button>
+        </div>
+
+        <!-- Organ Clinical Detail & Bilingual Voice Panel (Synced with 3D Glass Organ Selector) -->
+        <div id="organDetailBox" class="neu-card p-4 sm:p-5 space-y-2.5"></div>
+      </section>
+
+      <!-- BENTO LOWER PAIR: PERFORMANCE DASHBOARD (7 COLS) + LEARNING ARCHIVE (5 COLS) -->
+      <section id="sec-performance" class="neu-card bento-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div>
+          <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-sky);">04 • PERFORMANCE &amp; DONOR DASHBOARD</span>
+          <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ผลการดำเนินงาน &amp; Donor Dashboard ปี 2568–2570</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs flex-1">
+          <div class="neu-inset p-3.5 space-y-1 flex flex-col justify-between">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">ปีงบประมาณ 2568</span>
+            <strong class="font-display block text-sm">ยกระดับค้นหาเชิงรุก</strong>
+            <span class="text-[11px] block leading-relaxed" style="color: var(--neu-text-sub);">เชื่อมเครือข่าย ICU และห้องฉุกเฉินมาตรฐาน Service Plan</span>
+          </div>
+          <div class="neu-inset p-3.5 space-y-1 flex flex-col justify-between">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-rose);">ปีงบประมาณ 2569</span>
+            <strong class="font-display block text-sm">Donor Dashboard สด</strong>
+            <span class="text-[11px] block leading-relaxed" style="color: var(--neu-text-sub);">ติดตามตัวชี้วัด Cold Chain 2–4°C และคุณภาพอวัยวะแบบเรียลไทม์</span>
+          </div>
+          <div class="neu-inset p-3.5 space-y-1 flex flex-col justify-between">
+            <span class="font-mono text-[10px] font-bold" style="color: var(--neu-amber);">เป้าหมาย 2570 (2027)</span>
+            <strong class="font-display block text-sm">มาตรฐาน 2027</strong>
+            <span class="text-[11px] block leading-relaxed" style="color: var(--neu-text-sub);">บูรณาการ organ cloud 2.0 ครบวงจรทั้งเว็บไซต์และ e-Learning</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-learning" class="neu-card bento-span-5 p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-2.5">
+          <div>
+            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">06 • LEARNING ARCHIVE &amp; E-LEARNING 2027</span>
+            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ศูนย์กลางห้องเรียนย้อนหลัง &amp; ระบบ e-Learning</h2>
+          </div>
+          <p class="text-[11.5px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
+            เข้าถึงบทเรียนออนไลน์ครบ 5 ขั้นตอน ห้องฝึกสื่อสารครอบครัว AI Skill Lab 10 สเต็ป (SPIKES &amp; Decoupling) ระบบเทียบโอนชั่วโมงอบรม Onsite และใบประกาศนียบัตรดิจิทัล QR พร้อมหน่วยคะแนน CNEU
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="https://learn.coerj.com" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-5 py-2.5 text-xs font-display font-bold" style="color: var(--neu-teal);">
+            🎓 เข้าสู่ learn.coerj.com ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- FULL-WIDTH BENTO CARD: MULTIDISCIPLINARY TEAM : MDT (3-COLUMN BENTO) -->
+      <section id="sec-mdt" class="neu-card bento-span-12 p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-7">
+            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">05 • MULTIDISCIPLINARY TEAM : MDT</span>
+            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">Multidisciplinary Team : MDT</h2>
+            <p class="text-[11.5px] sm:text-xs m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
+              พลังความร่วมมือของทีมสหวิชาชีพด้านการรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมคลังวิดีโอองค์ความรู้เฉพาะทาง
+            </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div class="neu-inset p-3.5 space-y-1">
-              <span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">ปีงบประมาณ 2568</span>
-              <strong class="font-display block text-sm">ยกระดับค้นหาเชิงรุก</strong>
-              <span class="text-[11px] block" style="color: var(--neu-text-sub);">เชื่อมเครือข่าย ICU และห้องฉุกเฉินมาตรฐาน Service Plan</span>
-            </div>
-            <div class="neu-inset p-3.5 space-y-1">
-              <span class="font-mono text-[10px] font-bold" style="color: var(--neu-rose);">ปีงบประมาณ 2569</span>
-              <strong class="font-display block text-sm">Donor Dashboard สด</strong>
-              <span class="text-[11px] block" style="color: var(--neu-text-sub);">ติดตามตัวชี้วัด Cold Chain 2–4°C และคุณภาพอวัยวะแบบเรียลไทม์</span>
-            </div>
-            <div class="neu-inset p-3.5 space-y-1">
-              <span class="font-mono text-[10px] font-bold" style="color: var(--neu-amber);">เป้าหมาย 2570 (2027)</span>
-              <strong class="font-display block text-sm">มาตรฐาน 2027</strong>
-              <span class="text-[11px] block" style="color: var(--neu-text-sub);">บูรณาการ organ cloud 2.0 ครบวงจรทั้งเว็บไซต์และ e-Learning</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- 5. MULTIDISCIPLINARY TEAM : MDT (INTERACTIVE VIDEO PREVIEW + REGISTER MDT CONFERENCE 2027) -->
-        <section id="sec-mdt" class="neu-card p-4 sm:p-6 space-y-5">
-          <div class="space-y-3">
-            <div>
-              <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">05 • MULTIDISCIPLINARY TEAM : MDT</span>
-              <h2 class="font-display font-extrabold text-base sm:text-xl m-0">Multidisciplinary Team : MDT</h2>
-              <p class="text-[11.5px] sm:text-xs m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
-                พลังความร่วมมือของทีมสหวิชาชีพด้านการรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมคลังวิดีโอองค์ความรู้เฉพาะทาง
-              </p>
-            </div>
-
-            <!-- Register MDT conference 2027 — Aurora Teal-Emerald Glass Button -->
+          <!-- Register MDT conference 2027 — Aurora Teal-Emerald Glass Button -->
+          <div class="lg:col-span-5">
             <a href="https://learn.coerj.com" target="_blank" rel="noopener noreferrer" class="is-mdt-register touch-target">
               <span class="flex items-center gap-3 min-w-0">
                 <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);">
@@ -1019,61 +950,53 @@
               <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-white" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.26);" aria-hidden="true">↗</span>
             </a>
           </div>
+        </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
           <!-- Team 1: Transplant Coordinators -->
-          <div class="space-y-2.5">
-            <div>
-              <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Coordinators</h3>
-              <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
-                ให้คำปรึกษาแนะนำแก่ผู้ป่วยก่อนและหลังปลูกถ่ายอวัยวะแบบองค์รวม และการรับบริจาคอวัยวะจากญาติผู้เสียชีวิตสมองตาย
-              </p>
+          <div class="mdt-bento-sub">
+            <div class="space-y-2.5">
+              <div>
+                <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Coordinators</h3>
+                <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                  ให้คำปรึกษาแนะนำแก่ผู้ป่วยก่อนและหลังปลูกถ่ายอวัยวะแบบองค์รวม และการรับบริจาคอวัยวะจากญาติผู้เสียชีวิตสมองตาย
+                </p>
+              </div>
+              <div id="mdtCoordBtns" class="space-y-2"></div>
             </div>
-            <div id="mdtCoordBtns" class="space-y-2"></div>
             <div id="mdtCoordPlayer" class="neu-inset p-3 space-y-2"></div>
           </div>
 
           <!-- Team 2: Transplant Ward -->
-          <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--neu-border-soft);">
-            <div>
-              <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Ward</h3>
-              <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
-                บริการดูแลผู้ป่วยโดยพยาบาลเชี่ยวชาญเฉพาะทาง หอผู้ป่วยปลูกถ่ายอวัยวะ และผู้ป่วยปลูกถ่ายไขกระดูก
-              </p>
+          <div class="mdt-bento-sub">
+            <div class="space-y-2.5">
+              <div>
+                <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Ward</h3>
+                <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                  บริการดูแลผู้ป่วยโดยพยาบาลเชี่ยวชาญเฉพาะทาง หอผู้ป่วยปลูกถ่ายอวัยวะ และผู้ป่วยปลูกถ่ายไขกระดูก
+                </p>
+              </div>
+              <div id="mdtWardBtns" class="space-y-2"></div>
             </div>
-            <div id="mdtWardBtns" class="space-y-2"></div>
             <div id="mdtWardPlayer" class="neu-inset p-3 space-y-2"></div>
           </div>
 
           <!-- Team 3: Transplant Teams -->
-          <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--neu-border-soft);">
-            <div>
-              <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Teams</h3>
-              <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
-                ทีมศัลยแพทย์ วิสัญญีแพทย์ อายุรแพทย์ และผู้เชี่ยวชาญสหสาขาในการผ่าตัดและดูแลผู้ป่วยปลูกถ่ายอวัยวะ
-              </p>
+          <div class="mdt-bento-sub">
+            <div class="space-y-2.5">
+              <div>
+                <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Teams</h3>
+                <p class="text-[11.5px] m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                  ทีมศัลยแพทย์ วิสัญญีแพทย์ อายุรแพทย์ และผู้เชี่ยวชาญสหสาขาในการผ่าตัดและดูแลผู้ป่วยปลูกถ่ายอวัยวะ
+                </p>
+              </div>
+              <div id="mdtTeamBtns" class="space-y-2"></div>
             </div>
-            <div id="mdtTeamBtns" class="space-y-2"></div>
             <div id="mdtTeamPlayer" class="neu-inset p-3 space-y-2"></div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 6. LEARNING ARCHIVE & ORGAN CLOUD 2.0 E-LEARNING -->
-        <section id="sec-learning" class="neu-card p-4 sm:p-6 space-y-3.5">
-          <div>
-            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">06 • LEARNING ARCHIVE &amp; E-LEARNING 2027</span>
-            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ศูนย์กลางห้องเรียนย้อนหลัง &amp; ระบบ e-Learning</h2>
-          </div>
-          <p class="text-[11.5px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">
-            เข้าถึงบทเรียนออนไลน์ครบ 5 ขั้นตอน ห้องฝึกสื่อสารครอบครัว AI Skill Lab 10 สเต็ป (SPIKES &amp; Decoupling) ระบบเทียบโอนชั่วโมงอบรม Onsite และใบประกาศนียบัตรดิจิทัล QR พร้อมหน่วยคะแนน CNEU
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <a href="https://learn.coerj.com" target="_blank" rel="noopener noreferrer" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold" style="color: var(--neu-teal);">
-              🎓 เข้าสู่ learn.coerj.com ↗
-            </a>
-          </div>
-        </section>
-
-      </div>
     </div>
   </main>
 
@@ -1396,8 +1319,6 @@
       var themeLabel = document.getElementById('themeLabel');
       var heroPeachHost = document.getElementById('heroPeachHost');
       var heroVoiceBtn = document.getElementById('heroVoiceBtn');
-      var vitaCurveMeridian = document.getElementById('vitaCurveMeridian');
-      var meridianOrb = document.getElementById('meridianOrb');
       var anatomy3DHost = document.getElementById('anatomy3DHost');
       var domePulseDot = document.getElementById('domePulseDot');
       var domeOrganBadge = document.getElementById('domeOrganBadge');
@@ -1414,7 +1335,6 @@
       var btnToggleSolo = document.getElementById('btnToggleSolo');
       var btnBackView = document.getElementById('btnBackView');
       var btnResetView = document.getElementById('btnResetView');
-      var organButtonsGrid = document.getElementById('organButtonsGrid');
       var organDetailBox = document.getElementById('organDetailBox');
       var rcDateBadge = document.getElementById('rcDateBadge');
       var rcWaitingVal = document.getElementById('rcWaitingVal');
@@ -1860,41 +1780,16 @@
       function renderOrganMap() {
         var cur = findOrgan(state.selectedOrganId);
 
-        if (organButtonsGrid) {
-          organButtonsGrid.innerHTML = EIGHT_ORGANS.map(function (o) {
-            var active = cur && o.id === cur.id;
-            return (
-              '<button type="button" data-organ-id="' + o.id + '" class="organ-chip touch-target' + (active ? ' is-active' : '') + '">' +
-                '<span class="w-8 h-8 rounded-full flex items-center justify-center text-base shrink-0" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">' + o.icon + '</span>' +
-                '<div class="min-w-0 leading-tight">' +
-                  '<span class="font-display font-bold text-xs block truncate">' + escapeHtml(o.shortTH) + '</span>' +
-                  '<span class="font-mono text-[9.5px] block truncate" style="color: var(--neu-teal);">' + escapeHtml(o.lives) + '</span>' +
-                '</div>' +
-              '</button>'
-            );
-          }).join('');
-
-          organButtonsGrid.querySelectorAll('[data-organ-id]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              var id = btn.getAttribute('data-organ-id');
-              var next = state.selectedOrganId === id ? null : id;
-              selectOrganEverywhere(next, false);
-              var picked = findOrgan(next);
-              if (picked) showToast(picked.icon + ' ' + picked.nameTH + ' — ' + picked.lives);
-            });
-          });
-        }
-
         if (organDetailBox) {
           if (!cur) {
             organDetailBox.innerHTML =
-              '<div class="flex items-center justify-between gap-2">' +
-                '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">ANATOMY 3D • 8 ORGANS</span>' +
-                '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">420 BIO-PHOTONS</span>' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่</span>' +
+                '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">420 BIO-PHOTONS • TH / EN</span>' +
               '</div>' +
-              '<h3 class="font-display font-extrabold text-sm m-0">แตะเลือกอวัยวะด้านบนเพื่อสำรวจแบบเจาะลึก</h3>' +
-              '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
-                '1 ผู้บริจาคอวัยวะสมองตายสามารถต่อชีวิตใหม่ให้ผู้ป่วยได้สูงสุด 8 ชีวิต ลากหมุนโมเดลในห้องโดมได้รอบ 360° หรือแตะเลือกอวัยวะเพื่อฟังเสียงบรรยาย AI 2 ภาษาค่ะ' +
+              '<h3 class="font-display font-extrabold text-sm sm:text-base m-0">แตะเลือกอวัยวะจากปุ่มกระจกใสซ้าย–ขวา หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก</h3>' +
+              '<p class="text-[11.5px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
+                '1 ผู้บริจาคอวัยวะสมองตายสามารถต่อชีวิตใหม่ให้ผู้ป่วยได้สูงสุด 8 ชีวิต ลากหมุนโมเดลในห้องโดมได้รอบ 360° ซูมเข้า–ออก และสลับภาษา TH / EN เพื่อรองรับทั้งชาวไทยและต่างประเทศค่ะ' +
               '</p>';
           } else {
             var voiceKey = 'organ_' + cur.id;
@@ -2351,6 +2246,7 @@
               photonsEnabled: state.photonsEnabled,
               domeMood: state.domeMood,
               showMuseumEnv: true,
+              showOrganOverlay: true,
               onSelectOrgan: function (organId) {
                 selectOrganEverywhere(organId, true);
               },
@@ -2403,21 +2299,6 @@
           }
         }
       }
-
-      var scrollMeridianTimer = null;
-      window.addEventListener('scroll', function () {
-        if (!vitaCurveMeridian) return;
-        vitaCurveMeridian.classList.add('is-scrolling-ambient');
-        var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        var ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-        if (meridianOrb) {
-          meridianOrb.setAttribute('cy', String(Math.round(80 + ratio * 560)));
-        }
-        clearTimeout(scrollMeridianTimer);
-        scrollMeridianTimer = setTimeout(function () {
-          vitaCurveMeridian.classList.remove('is-scrolling-ambient');
-        }, 420);
-      }, { passive: true });
 
       function bindEvents() {
         if (themeToggleBtn) {
@@ -2515,4 +2396,3 @@
   </script>
 </body>
 </html>
-```
