@@ -50,7 +50,7 @@
           document.head.appendChild(sPeach);
 
           var sAnatomy = document.createElement('script');
-          sAnatomy.src = './anatomy-3d-engine.js?v=202775';
+          sAnatomy.src = './anatomy-3d-engine.js?v=202776';
           sAnatomy.async = false;
           sAnatomy.onload = function () {
             window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
@@ -429,6 +429,23 @@
       flex-direction: column;
       min-width: 0;
     }
+    @media (min-width: 1024px) {
+      .anatomy-right-pane {
+        max-height: clamp(505px, 74svh, 710px);
+      }
+    }
+    .organ-guide-scroll {
+      overflow-y: auto;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--neu-teal-soft) transparent;
+    }
+    .organ-guide-scroll::-webkit-scrollbar { width: 5px; }
+    .organ-guide-scroll::-webkit-scrollbar-track { background: transparent; }
+    .organ-guide-scroll::-webkit-scrollbar-thumb {
+      background: var(--neu-teal-soft);
+      border-radius: 9999px;
+    }
 
     /* Structured 3-Part Clinical Organ Guide Cards */
     .organ-guide-card {
@@ -436,7 +453,30 @@
       border-radius: 16px;
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-sm);
-      padding: 0.72rem 0.9rem;
+      padding: 0.78rem 0.92rem;
+    }
+    .organ-guide-list {
+      margin: 0.35rem 0 0;
+      padding-left: 1.05rem;
+      list-style-type: disc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .organ-guide-list li {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--neu-text-sub);
+    }
+    .organ-redflag-box {
+      margin-top: 0.45rem;
+      padding: 0.48rem 0.68rem;
+      border-radius: 12px;
+      background: rgba(217, 72, 107, 0.08);
+      border: 1px solid var(--neu-rose-soft);
+      font-size: 10.5px;
+      line-height: 1.48;
+      color: var(--neu-text-sub);
     }
     .organ-step-badge {
       display: inline-flex;
@@ -763,44 +803,51 @@
          ====================================================================== -->
     <div class="bento-main-grid">
 
-      <!-- TOP-LEFT: THAI RED CROSS ORGAN DONATION STATISTICS -->
-      <section id="sec-redcross" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <!-- 🔒 LOCKED SECTION: #sec-redcross — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
+      <!-- TOP-LEFT: THAI RED CROSS ORGAN DONATION STATISTICS (OFFICIAL LIVE DATA) -->
+      <section id="sec-redcross" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-rose);">01 • THAI RED CROSS LIVE STATS</span>
               <h2 class="font-display font-extrabold text-base sm:text-xl m-0">สถิติศูนย์รับบริจาคอวัยวะ สภากาชาดไทย</h2>
             </div>
-            <span id="rcDateBadge" class="font-mono text-[9.5px] font-bold px-2.5 py-1 rounded-full" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">อัปเดตทุกวันที่ 15</span>
+            <span id="rcDateBadge" class="font-mono text-[9.5px] font-bold px-2.5 py-1 rounded-full" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">ข้อมูล ณ 31 ต.ค. 2569 • อัปเดตทุกวันที่ 15</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="neu-inset p-4 text-center space-y-1">
-              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้รอรับอวัยวะ</span>
-              <strong id="rcWaitingVal" class="font-mono text-2xl sm:text-3xl font-extrabold block" style="color: var(--neu-rose);">7,358</strong>
-              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">รายทั่วประเทศ</span>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้แสดงความจำนง</span>
+              <strong id="rcPledgedVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-amber);">148,218</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ราย (ข้อมูลปี 2569)</span>
             </div>
-            <div class="neu-inset p-4 text-center space-y-1">
-              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้บริจาคสะสมปีนี้</span>
-              <strong id="rcDonatedVal" class="font-mono text-2xl sm:text-3xl font-extrabold block" style="color: var(--neu-teal);">428</strong>
+            <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้ที่บริจาคแล้ว</span>
+              <strong id="rcDonatedVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-teal);">526</strong>
               <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ผู้ให้ชีวิตใหม่</span>
             </div>
-            <div class="neu-inset p-4 text-center space-y-1">
-              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ปลูกถ่ายสำเร็จ</span>
-              <strong id="rcTransplantedVal" class="font-mono text-2xl sm:text-3xl font-extrabold block" style="color: var(--neu-sky);">986</strong>
-              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">อวัยวะที่ต่อชีวิต</span>
+            <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้ได้รับการปลูกถ่าย</span>
+              <strong id="rcTransplantedVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-sky);">1,168</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">รายที่ได้รับชีวิตใหม่</span>
+            </div>
+            <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้รออวัยวะ</span>
+              <strong id="rcWaitingVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-rose);">8,100</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">รายทั่วประเทศ</span>
             </div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t" style="border-color: var(--neu-border-soft);">
-          <span id="rcSourceNote" class="text-[10.5px]" style="color: var(--neu-text-muted);">แหล่งข้อมูล: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (อัปเดตทุกวันที่ 15 ของเดือน)</span>
+          <span id="rcSourceNote" class="text-[10.5px]" style="color: var(--neu-text-muted);">แหล่งข้อมูลจริง: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.redcross.or.th) • อัปเดตอัตโนมัติทุกวันที่ 15 ของทุกเดือน</span>
           <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="is-donate-glass touch-target px-4 py-2 font-display">
             <span>❤️</span>
             <span>แสดงความจำนงบริจาคอวัยวะ ↗</span>
           </a>
         </div>
       </section>
+      <!-- 🔒 END LOCKED SECTION: #sec-redcross -->
 
       <!-- TOP-RIGHT: MYTH VS. FACT -->
       <section id="sec-myth" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
@@ -1044,7 +1091,7 @@
       var STYLE_EN_STUDIO = '';
 
       // ======================================================================
-      // 1. ALL 8 ORGANS DATA (3-PART CLINICAL GUIDE + 16 BILINGUAL VOICE CLIPS)
+      // 1. ALL 8 ORGANS DATA (RICH 3-PART CLINICAL GUIDE + 16 BILINGUAL CLIPS)
       // ======================================================================
       var EIGHT_ORGANS = [
         {
@@ -1054,14 +1101,48 @@
           animLabelTH: '💓 สูบฉีดโลหิต Lub-Dub 72 BPM + คลื่นความดันเอออร์ตาและโคโรนารี',
           animLabelEN: '💓 72 BPM Lub-Dub Pumping + Aortic & Coronary Pressure Wave',
           guideTH: {
-            how: 'ทำหน้าที่สูบฉีดเลือดที่มีออกซิเจนและสารอาหารไปเลี้ยงสมองและทุกเซลล์ทั่วร่างกายตลอด 24 ชั่วโมง (กว่า 100,000 ครั้งต่อวัน) เป็นศูนย์กลางระบบไหลเวียนโลหิตที่ร่างกายขาดไม่ได้แม้เพียงไม่กี่นาที',
-            symptoms: 'เมื่อหัวใจเสื่อมหรือล้มเหลวระยะสุดท้าย ผู้ป่วยจะเหนื่อยหอบง่ายแม้ขณะพัก นอนราบไม่ได้ต้องหนุนหมอนสูง ขาและท้องบวมน้ำ อ่อนเพลียรุนแรง ใจสั่น หน้ามืด และเสี่ยงภาวะหัวใจหยุดเต้นเฉียบพลัน',
-            afterCare: 'หลังปลูกถ่ายผู้ป่วยจะกลับมาหายใจโล่ง เดินเหินและใช้ชีวิตได้ใกล้เคียงปกติ (รพ.ราชวิถีบุกเบิกเปลี่ยนหัวใจ–ปอดแห่งแรกของไทยปี ค.ศ. 1989) ต้องรับประทานยากดภูมิคุ้มกันตรงเวลาทุกวัน คุมอาหารเค็ม–ไขมัน ออกกำลังกายตามแพทย์แนะนำ เลี่ยงการติดเชื้อ และตรวจติดตามผลสม่ำเสมอ'
+            how: 'หัวใจเป็นกล้ามเนื้อ 4 ห้องที่ทำงานสูบฉีดเลือดที่มีออกซิเจนและสารอาหารไปเลี้ยงสมองและทุกเซลล์ทั่วร่างกายตลอด 24 ชั่วโมงโดยไม่หยุดพัก',
+            howPoints: [
+              'เต้นเฉลี่ย 60–100 ครั้ง/นาที หรือกว่า 100,000 ครั้ง/วัน สูบฉีดเลือดราว 5 ลิตร/นาที (กว่า 7,000 ลิตร/วัน)',
+              'ห้องล่างซ้ายส่งเลือดแดงผ่านหลอดเลือดแดงใหญ่ (Aorta) ขณะที่ห้องขวาผลักเลือดดำไปฟอกออกซิเจนที่ปอด',
+              'หลอดเลือดโคโรนารี (Coronary Arteries) ทำหน้าที่หล่อเลี้ยงกล้ามเนื้อหัวใจโดยตรง หากขาดเลือดเพียงไม่กี่นาทีเซลล์จะเสียหายถาวร'
+            ],
+            causes: 'โรคกล้ามเนื้อหัวใจเสื่อมระยะสุดท้าย, โรคหลอดเลือดหัวใจตีบรุนแรง, โรคลิ้นหัวใจพิการ หรือหัวใจพิการแต่กำเนิดที่รักษาด้วยยาไม่ได้ผลแล้ว',
+            symptoms: 'เมื่อหัวใจสูบฉีดเลือดไม่เพียงพอต่อความต้องการของร่างกาย (ภาวะหัวใจล้มเหลวระยะสุดท้าย) ผู้ป่วยจะมีอาการเด่นดังนี้:',
+            symptomsPoints: [
+              'เหนื่อยหอบง่ายแม้ทำกิจวัตรเบาๆ หรือเหนื่อยขณะพัก นอนราบไม่ได้ต้องหนุนหมอนสูง (Orthopnea) และตื่นหอบกลางดึก',
+              'ขา ข้อเท้า และท้องบวมน้ำจากภาวะน้ำคั่งในร่างกาย น้ำหนักตัวขึ้นเร็วผิดปกติ',
+              'อ่อนเพลียรุนแรง ใจสั่น เต้นผิดจังหวะ หน้ามืดเป็นลม และมีความเสี่ยงภาวะหัวใจหยุดเต้นเฉียบพลัน'
+            ],
+            gained: 'ผู้ป่วยจะกลับมาหายใจได้โล่ง นอนราบได้ เดินเหิน ทำงาน และใช้ชีวิตกับครอบครัวได้ใกล้เคียงปกติ (รพ.ราชวิถีบุกเบิกเปลี่ยนหัวใจ–ปอดแห่งแรกของไทยปี ค.ศ. 1989)',
+            carePoints: [
+              'รับประทานยากดภูมิคุ้มกันตรงเวลาทุกวัน ห้ามหยุดยาหรือปรับขนาดยาเอง เพื่อป้องกันภาวะร่างกายสลัดหัวใจใหม่',
+              'ควบคุมอาหารลดเค็ม (โซเดียมต่ำ) ลดไขมันอิ่มตัว งดอาหารดิบ/กึ่งสุกกึ่งดิบ และงดสูบบุหรี่–แอลกอฮอล์โดยเด็ดขาด',
+              'ฟื้นฟูสมรรถภาพหัวใจ (Cardiac Rehab) ออกกำลังกายตามระดับที่แพทย์กำหนด สวมหน้ากากในที่แออัด และตรวจ Echo/เจาะเลือดสม่ำเสมอ'
+            ],
+            redFlags: 'สัญญาณเตือนที่ต้องรีบพบแพทย์: มีไข้สูง เหนื่อยหอบเพิ่มขึ้นเร็ว น้ำหนักขึ้นเกิน 1–2 กก. ใน 2 วัน ขาบวม ใจสั่น หรือเจ็บแน่นหน้าอก'
           },
           guideEN: {
-            how: 'Pumps oxygen- and nutrient-rich blood to the brain and every cell 24/7 (over 100,000 beats/day). As the engine of circulation, the body depends on continuous cardiac output every moment.',
-            symptoms: 'In end-stage heart failure, patients experience severe shortness of breath even at rest, inability to lie flat, leg and abdominal swelling, extreme fatigue, palpitations, and risk of sudden cardiac arrest.',
-            afterCare: 'Transplantation restores breathing comfort and active daily living (pioneered in Thailand at Rajavithi Hospital in 1989). Protecting the new heart requires taking immunosuppressants strictly on schedule, limiting salt and fats, preventing infection, and regular cardiac follow-ups.'
+            how: 'A four-chambered muscular pump delivering oxygen- and nutrient-rich blood to the brain and every cell 24/7 without rest.',
+            howPoints: [
+              'Beats over 100,000 times/day, pumping ~5 liters/minute (over 7,000 liters daily).',
+              'Left ventricle drives oxygenated blood through the aorta while the right side sends venous blood to the lungs.',
+              'Coronary arteries supply the myocardium itself; even minutes of interruption can cause permanent damage.'
+            ],
+            causes: 'End-stage cardiomyopathy, severe coronary artery disease, refractory valvular disease, or complex congenital heart defects.',
+            symptoms: 'When pumping output fails (end-stage heart failure), patients face daily life-limiting signs:',
+            symptomsPoints: [
+              'Severe shortness of breath even at rest, inability to lie flat (orthopnea), and waking up gasping at night.',
+              'Fluid retention causing swollen ankles, legs, and abdomen with sudden weight gain.',
+              'Profound fatigue, irregular heartbeats, dizziness, and risk of sudden cardiac arrest.'
+            ],
+            gained: 'Restores comfortable breathing, active daily living, and renewed time with family (pioneered in Thailand at Rajavithi Hospital in 1989).',
+            carePoints: [
+              'Take immunosuppressant medications strictly on schedule every day—never skip or self-adjust doses.',
+              'Follow a low-sodium, heart-healthy cooked diet; strictly avoid raw foods, tobacco, and alcohol.',
+              'Attend cardiac rehabilitation, prevent infections in crowded spaces, and keep routine blood and biopsy/echo check-ups.'
+            ],
+            redFlags: 'Seek urgent care if: fever, sudden breathlessness, weight gain >1–2 kg in 2 days, leg swelling, or chest tightness.'
           },
           tele: { title: 'ECG LEAD II • P-QRS-T', val: '72', unit: 'BPM', colL: '#d9486b', colD: '#fda4af', cold: '4–6 ชม. • 4°C' },
           voiceClips: [
@@ -1082,14 +1163,48 @@
           animLabelTH: '🌬️ ขยายตัวหายใจเข้า–ออก 15 ครั้ง/นาที + คลื่นออกซิเจนจากหลอดลม',
           animLabelEN: '🌬️ 15 Breaths/min Expansion + Bronchial Oxygen Wave',
           guideTH: {
-            how: 'ทำหน้าที่แลกเปลี่ยนก๊าซรับออกซิเจนจากลมหายใจเข้าสู่กระแสเลือด และขับก๊าซคาร์บอนไดออกไซด์ออกจากร่างกายอย่างต่อเนื่อง เพื่อหล่อเลี้ยงพลังงานให้สมอง หัวใจ และอวัยวะทุกส่วน',
-            symptoms: 'เมื่อปอดเสื่อมหรือเกิดพังผืดรุนแรง ผู้ป่วยจะหายใจลำบาก เหนื่อยหอบตลอดเวลา ไอเรื้อรัง ค่าออกซิเจนในเลือดต่ำ ต้องพึ่งพาถังออกซิเจนตลอด 24 ชั่วโมง และทำกิจวัตรเพียงเล็กน้อยก็หมดแรง',
-            afterCare: 'หลังปลูกถ่าย (ช่วยได้สูงสุด 2 ชีวิต) ผู้ป่วยจะกลับมาสูดลมหายใจได้ลึกและเป็นอิสระโดยไม่ต้องพึ่งออกซิเจน ดูแลถนอมปอดด้วยการทานยากดภูมิตรงเวลา สวมหน้ากากในที่แออัด เลี่ยงฝุ่น PM2.5–ควันบุหรี่ ฝึกกายภาพบำบัดปอด และตรวจสมรรถภาพปอดตามนัด'
+            how: 'ปอดทั้งสองข้าง (ขวา 3 กลีบ ซ้าย 2 กลีบ) ทำหน้าที่แลกเปลี่ยนก๊าซรับออกซิเจนเข้าสู่เลือดและขับคาร์บอนไดออกไซด์ออกจากร่างกายทุกลมหายใจ',
+            howPoints: [
+              'หายใจเฉลี่ย 12–20 ครั้ง/นาที หรือกว่า 20,000 ครั้ง/วัน ผ่านถุงลมขนาดเล็กกว่า 300 ล้านถุง',
+              'รักษาระดับออกซิเจนในเลือด (SpO₂) ให้อยู่ที่ 95–100% เพื่อหล่อเลี้ยงสมอง หัวใจ และทุกเซลล์',
+              'ทำงานคู่กับกล้ามเนื้อกระบังลมและแขนงหลอดลม พร้อมระบบดักจับฝุ่นและเชื้อโรคในทางเดินหายใจ'
+            ],
+            causes: 'โรคพังผืดในปอด (Pulmonary Fibrosis), โรคถุงลมโป่งพอง/COPD ระยะสุดท้าย, ความดันหลอดเลือดปอดสูง (PAH) หรือหลอดลมโป่งพองรุนแรง',
+            symptoms: 'เมื่อเนื้อปอดถูกทำลายหรือแข็งตัวจนแลกเปลี่ยนออกซิเจนไม่ได้ ผู้ป่วยจะมีอาการ:',
+            symptomsPoints: [
+              'หายใจลำบาก เหนื่อยหอบตลอดเวลา แม้เดินเพียงไม่กี่ก้าว อาบน้ำ หรือพูดประโยคยาวก็หมดแรง',
+              'ไอแห้งเรื้อรัง แน่นหน้าอก ค่าออกซิเจนในเลือดต่ำจนปลายนิ้วหรือริมฝีปากคล้ำ (เขียว)',
+              'ต้องพึ่งพาถังหรือเครื่องผลิตออกซิเจนตลอด 24 ชั่วโมง และเสี่ยงภาวะหายใจล้มเหลวเฉียบพลัน'
+            ],
+            gained: 'ช่วยได้สูงสุด 2 ชีวิต (แยกปลูกถ่ายข้างเดียวหรือทั้งสองข้าง) คืนอิสรภาพแห่งลมหายใจให้กลับมาสูดอากาศได้ลึกโดยไม่ต้องพึ่งถังออกซิเจน',
+            carePoints: [
+              'รับประทานยากดภูมิคุ้มกันและยาป้องกันการติดเชื้อตามแพทย์สั่งอย่างเคร่งครัดทุกวัน',
+              'หลีกเลี่ยงฝุ่น PM2.5 ควันบุหรี่ ควันธูป เชื้อรา สัตว์เลี้ยงขนร่วง และสวมหน้ากากอนามัยในที่สาธารณะ',
+              'ฝึกหายใจและกายภาพบำบัดปอด เป่าเครื่องวัดแรงเป่าปอด (Spirometer) ที่บ้าน และมาตรวจสมรรถภาพปอดตามนัด'
+            ],
+            redFlags: 'สัญญาณเตือนที่ต้องรีบพบแพทย์: เหนื่อยหอบเพิ่มขึ้น ไอมีเสมหะสีเปลี่ยน มีไข้ ค่าแรงเป่าปอดลดลง หรือค่าออกซิเจนปลายนิ้วต่ำกว่าเกณฑ์'
           },
           guideEN: {
-            how: 'Exchanges life-sustaining oxygen into the bloodstream and removes carbon dioxide with every breath, fueling the brain, heart, and every organ system.',
-            symptoms: 'Severe pulmonary fibrosis or lung failure causes constant breathlessness, chronic cough, low blood oxygen, 24/7 dependence on oxygen tanks, and exhaustion from minimal activity.',
-            afterCare: 'Transplantation (saving up to 2 lives) restores deep, independent breathing. Long-term care includes strict immunosuppressant adherence, avoiding smoke and PM2.5, wearing masks in crowded spaces, pulmonary rehabilitation, and routine lung-function monitoring.'
+            how: 'Both lungs (3 right lobes, 2 left lobes) deliver life-giving oxygen into the blood and expel carbon dioxide on every breath.',
+            howPoints: [
+              'Breathes ~20,000 times/day across more than 300 million microscopic alveoli.',
+              'Maintains healthy blood oxygen saturation (SpO₂ 95–100%) to power the brain, heart, and muscles.',
+              'Filters inhaled air particles while working seamlessly with the bronchial tree and diaphragm.'
+            ],
+            causes: 'End-stage pulmonary fibrosis, severe COPD/emphysema, pulmonary arterial hypertension, or advanced bronchiectasis.',
+            symptoms: 'As lung tissue scars or loses elasticity, oxygen exchange drops sharply:',
+            symptomsPoints: [
+              'Relentless breathlessness even during light dressing, walking a few steps, or speaking.',
+              'Chronic cough, chest tightness, and low oxygen levels causing bluish lips or fingertips.',
+              '24/7 dependence on supplemental oxygen and high risk of acute respiratory failure.'
+            ],
+            gained: 'Saves up to 2 lives (single or bilateral transplant), restoring deep, independent breathing free from oxygen tanks.',
+            carePoints: [
+              'Take immunosuppressants and prophylactic anti-infection medicines strictly on schedule.',
+              'Avoid tobacco smoke, PM2.5 dust, mold, and crowded unmasked environments.',
+              'Practice daily pulmonary rehab, track home spirometry values, and attend scheduled lung-function checks.'
+            ],
+            redFlags: 'Seek urgent care if: worsening shortness of breath, fever, productive/colored cough, or declining home spirometry.'
           },
           tele: { title: 'CAPNOGRAPHY • SpO2 99%', val: '15', unit: 'BR/M', colL: '#0284c7', colD: '#7dd3fc', cold: '4–6 ชม. • 4°C' },
           voiceClips: [
@@ -1110,14 +1225,48 @@
           animLabelTH: '✨ การไหลเวียน Portal Vein + เมตาบอลิซึมสีทองอำพันทั่วกลีบตับ',
           animLabelEN: '✨ Portal Vein Perfusion + Hepatic Metabolic Flux',
           guideTH: {
-            how: 'เป็นศูนย์กลางเมตาบอลิซึมและกำจัดสารพิษของร่างกาย ทำหน้าที่กรองของเสีย สร้างน้ำดีช่วยย่อยไขมัน ผลิตโปรตีนและสารช่วยแข็งตัวของเลือด รวมถึงเก็บสะสมพลังงานและวิตามินสำคัญ',
-            symptoms: 'เมื่อตับเสื่อม ตับแข็ง หรือตับวายระยะสุดท้าย ผู้ป่วยจะมีอาการตัวเหลืองตาเหลือง (ดีซ่าน) ท้องมานบวมน้ำ อาเจียนเป็นเลือด ฟกช้ำเลือดออกง่าย อ่อนเพลีย และอาจซึมสับสนจากของเสียคั่งในสมอง',
-            afterCare: 'หลังปลูกถ่าย (แบ่งกลีบ Split-Liver ช่วยได้ทั้งผู้ใหญ่และเด็กถึง 2 ชีวิต) ระบบกรองสารพิษกลับมาสมบูรณ์ อาการดีซ่านและท้องมานหายไป ดูแลถนอมตับโดยทานยากดภูมิตรงเวลา งดแอลกอฮอล์และยาสมุนไพรที่แพทย์ไม่ได้สั่ง ทานอาหารสุกสะอาด และตรวจค่าตับตามนัด'
+            how: 'ตับเป็นศูนย์กลางเมตาบอลิซึมและโรงงานกำจัดสารพิษที่ใหญ่ที่สุดในร่างกาย มีหน้าที่สำคัญกว่า 500 กระบวนการที่เครื่องจักรใดยังทดแทนไม่ได้สมบูรณ์',
+            howPoints: [
+              'กรองสารพิษ ยา และของเสียจากเลือดที่ไหลผ่านหลอดเลือดดำ Portal Vein ประมาณ 1.45 ลิตร/นาที',
+              'ผลิตน้ำดี (เก็บที่ถุงน้ำดี) ช่วยย่อยไขมัน และสังเคราะห์โปรตีนอัลบูมินกับสารช่วยการแข็งตัวของเลือด',
+              'สะสมพลังงานในรูปไกลโคเจน วิตามิน และธาตุเหล็ก รวมถึงมีคุณสมบัติพิเศษที่สามารถงอกขยายฟื้นตัวได้'
+            ],
+            causes: 'ภาวะตับแข็งระยะสุดท้าย (จากไวรัสตับอักเสบ บี/ซี, ไขมันพอกตับ หรือแอลกอฮอล์), ตับวายเฉียบพลัน, มะเร็งตับระยะเริ่มต้น หรือท่อน้ำดีตีบตันในเด็ก',
+            symptoms: 'เมื่อเซลล์ตับเสื่อมสภาพจนไม่สามารถกรองสารพิษและสร้างโปรตีนได้ ผู้ป่วยจะเกิดอาการ:',
+            symptomsPoints: [
+              'ตัวเหลือง ตาเหลือง (ดีซ่าน) ปัสสาวะสีชาเข้ม และคันตามผิวหนังจากสารบิลิรูบินคั่ง',
+              'ท้องมานบวมน้ำ ขาบวม และหลอดเลือดขอดในหลอดอาหารแตกจนอาเจียนเป็นเลือดสด',
+              'เลือดออกง่าย ฟกช้ำง่าย อ่อนเพลียเรื้อรัง และอาจมีอาการซึม สับสน หรือหมดสติจากของเสียคั่งในสมอง'
+            ],
+            gained: 'แบ่งกลีบตับ (Split-Liver) ช่วยได้ 1–2 ชีวิตทั้งผู้ใหญ่และเด็ก อาการดีซ่านและท้องมานหายไป ระบบกรองสารพิษและการแข็งตัวของเลือดกลับมาสมบูรณ์',
+            carePoints: [
+              'ทานยากดภูมิคุ้มกันตรงเวลาทุกวันเพื่อป้องกันภาวะสลัดตับ และห้ามซื้อยา สมุนไพร หรืออาหารเสริมทานเองเด็ดขาด',
+              'งดแอลกอฮอล์ 100% ตลอดชีวิต ทานอาหารปรุงสุกใหม่สะอาด ลดหวาน–มัน–เค็ม เพื่อป้องกันไขมันพอกตับใหม่',
+              'ฉีดวัคซีนป้องกันโรคตามคำแนะนำแพทย์ และเจาะเลือดตรวจค่าเอนไซม์ตับกับระดับยากดภูมิอย่างสม่ำเสมอ'
+            ],
+            redFlags: 'สัญญาณเตือนที่ต้องรีบพบแพทย์: ตัวหรือตาเริ่มกลับมาเหลือง ปัสสาวะสีเข้ม อุจจาระสีซีด ปวดแน่นชายโครงขวา หรือมีไข้หนาวสั่น'
           },
           guideEN: {
-            how: 'Acts as the body\'s metabolic powerhouse—filtering toxins, producing bile for digestion, synthesizing vital proteins and clotting factors, and storing energy.',
-            symptoms: 'End-stage liver disease causes jaundice (yellow skin/eyes), fluid buildup in the abdomen (ascites), internal bleeding, easy bruising, severe fatigue, and confusion from toxin buildup.',
-            afterCare: 'Split-liver transplantation can save 1 to 2 lives (adult and child), restoring clean metabolism and clearing jaundice. Protect the graft by taking immunosuppressants on time, strictly avoiding alcohol and unprescribed herbs, eating safe cooked foods, and routine liver tests.'
+            how: 'The body\'s largest metabolic hub, performing over 500 essential biochemical roles that no machine can fully replace.',
+            howPoints: [
+              'Filters toxins and processes ~1.45 liters/minute of nutrient-rich blood via the portal vein.',
+              'Produces bile (stored in the gallbladder) to digest fats and synthesizes albumin and blood-clotting factors.',
+              'Stores glycogen, vitamins, and iron, with a remarkable natural ability to regenerate tissue.'
+            ],
+            causes: 'End-stage cirrhosis (viral hepatitis B/C, fatty liver, alcohol), acute liver failure, early-stage liver cancer, or pediatric biliary atresia.',
+            symptoms: 'When hepatic filtering and protein synthesis fail, systemic complications emerge:',
+            symptomsPoints: [
+              'Jaundice (yellow eyes/skin), dark tea-colored urine, and persistent itching from bilirubin buildup.',
+              'Fluid buildup in the abdomen (ascites), leg swelling, and risk of internal variceal bleeding.',
+              'Easy bruising, extreme fatigue, and confusion or drowsiness (hepatic encephalopathy).'
+            ],
+            gained: 'Split-liver transplantation saves 1 to 2 lives (adult and child), clearing jaundice and ascites while restoring full metabolic health.',
+            carePoints: [
+              'Take immunosuppressants strictly on time; never take unprescribed herbs, supplements, or over-the-counter drugs.',
+              'Maintain 100% lifelong alcohol abstinence and eat freshly cooked, balanced meals to prevent fatty liver.',
+              'Keep routine blood tests for liver enzymes and drug levels to protect the graft early.'
+            ],
+            redFlags: 'Seek urgent care if: yellowing skin/eyes, dark urine, pale stools, right upper abdominal pain, or fever.'
           },
           tele: { title: 'HEPATIC PORTAL FLUX', val: '1.45', unit: 'L/MIN', colL: '#b45309', colD: '#fbbf24', cold: '8–12 ชม. • 4°C' },
           voiceClips: [
@@ -1138,14 +1287,48 @@
           animLabelTH: '💧 กรองของเสียด้านหลังช่องท้อง + คลื่นลำเลียงลงท่อไตทั้ง 2 ข้าง',
           animLabelEN: '💧 Retroperitoneal Filtration + Bilateral Ureter Flow',
           guideTH: {
-            how: 'ทำหน้าที่กรองของเสียและน้ำส่วนเกินออกจากเลือดเพื่อขับเป็นปัสสาวะตลอด 24 ชั่วโมง รักษาสมดุลเกลือแร่ ควบคุมความดันโลหิต และสร้างฮอร์โมนกระตุ้นเม็ดเลือดแดงกับวิตามินดีบำรุงกระดูก',
-            symptoms: 'เมื่อไตเสื่อมระยะสุดท้าย ผู้ป่วยจะปัสสาวะน้อยลง บวมตามใบหน้าและขา ซีด เหนื่อยง่าย คลื่นไส้เบื่ออาหาร คันตามผิวหนัง ความดันสูง และต้องฟอกเลือดด้วยเครื่องไตเทียมหรือล้างไตทางหน้าท้องตลอดชีวิต',
-            afterCare: 'หลังปลูกถ่าย (ช่วยได้ถึง 2 ชีวิต) ผู้ป่วยจะหลุดพ้นจากการฟอกเลือด กลับไปทำงาน เดินทาง และมีคุณภาพชีวิตที่ดีขึ้นมาก ดูแลถนอมไตใหม่โดยทานยากดภูมิตรงเวลาทุกวัน ดื่มน้ำสะอาดให้เพียงพอ เลี่ยงอาหารเค็มจัดและยาแก้ปวดกลุ่ม NSAIDs และตรวจค่าไตตามนัดสม่ำเสมอ'
+            how: 'ไตคู่ด้านหลังช่องท้องทำหน้าที่กรองของเสียและน้ำส่วนเกินออกจากกระแสเลือดตลอด 24 ชั่วโมง พร้อมรักษาสมดุลเกลือแร่และฮอร์โมนสำคัญของร่างกาย',
+            howPoints: [
+              'กรองเลือดได้ราว 180 ลิตร/วัน ผ่านหน่วยไตกว่า 2 ล้านหน่วย เพื่อขับของเสียออกเป็นปัสสาวะ',
+              'ควบคุมความดันโลหิตและสมดุลโซเดียม โพแทสเซียม และความเป็นกรด–ด่างในเลือดให้คงที่',
+              'สร้างฮอร์โมน Erythropoietin กระตุ้นการสร้างเม็ดเลือดแดง และกระตุ้นวิตามินดีช่วยบำรุงกระดูกให้แข็งแรง'
+            ],
+            causes: 'โรคไตเรื้อรังระยะสุดท้าย (ระยะ 5) จากเบาหวาน ความดันโลหิตสูง ไตอักเสบเรื้อรัง โรคถุงน้ำในไต หรือการใช้ยาแก้ปวดกลุ่ม NSAIDs ต่อเนื่อง',
+            symptoms: 'เมื่อไตเสื่อมจนเหลือการทำงานต่ำกว่า 15% ของเสียและน้ำจะคั่งสะสมทั่วร่างกาย:',
+            symptomsPoints: [
+              'ปัสสาวะออกน้อยลงหรือมีฟอง บวมที่เปลือกตา ใบหน้า และขา ความดันโลหิตสูงควบคุมยาก',
+              'ซีด อ่อนเพลีย เหนื่อยง่าย คลื่นไส้ อาเจียน เบื่ออาหาร ผิวแห้งคัน และเป็นตะคริวบ่อย',
+              'ต้องพึ่งการฟอกเลือดด้วยเครื่องไตเทียม (2–3 ครั้ง/สัปดาห์) หรือล้างไตทางช่องท้องตลอดชีวิต'
+            ],
+            gained: 'ช่วยได้ถึง 2 ชีวิต (วางไตใหม่ที่แอ่งเชิงกรานขวา) หลุดพ้นจากการฟอกเลือด กลับไปทำงาน ท่องเที่ยว ทานอาหารได้หลากหลาย และมีอายุยืนยาวขึ้นมาก',
+            carePoints: [
+              'ทานยากดภูมิคุ้มกันตรงเวลาทุกวัน ห้ามขาดยาเด็ดขาด และดื่มน้ำสะอาดให้เพียงพอตามคำแนะนำแพทย์ (ราว 2–3 ลิตร/วัน)',
+              'เลี่ยงอาหารเค็มจัด อาหารหมักดอง ของดิบ และห้ามใช้ยาแก้ปวดกลุ่ม NSAIDs หรือยาสมุนไพรที่มีพิษต่อไต',
+              'วัดความดันโลหิต จดบันทึกปริมาณน้ำดื่ม–ปัสสาวะ คุมน้ำตาล และเจาะเลือดตรวจค่าไต (Creatinine/eGFR) ตามนัดสม่ำเสมอ'
+            ],
+            redFlags: 'สัญญาณเตือนที่ต้องรีบพบแพทย์: ปัสสาวะออกน้อยลง ปวดหรือบวมตึงบริเวณแผลวางไตใหม่ มีไข้ หรือปัสสาวะแสบขัด/ขุ่น'
           },
           guideEN: {
-            how: 'Filters waste and excess fluid into urine 24/7, balances electrolytes, regulates blood pressure, and produces hormones for red blood cells and bone strength.',
-            symptoms: 'End-stage kidney failure causes reduced urination, swelling, anemia, fatigue, nausea, itchy skin, high blood pressure, and lifelong reliance on hemodialysis or peritoneal dialysis.',
-            afterCare: 'Kidney transplantation (saving 2 lives) frees patients from dialysis and restores energy and freedom. Protect the new kidney with strict daily immunosuppressants, proper hydration, low-sodium meals, avoiding NSAID painkillers, and regular renal check-ups.'
+            how: 'Positioned behind the abdomen, both kidneys filter metabolic waste and excess water 24/7 while balancing vital electrolytes and hormones.',
+            howPoints: [
+              'Filters ~180 liters of blood plasma daily through over 2 million nephrons to form urine.',
+              'Regulates blood pressure, sodium/potassium balance, and healthy blood pH.',
+              'Produces erythropoietin for red blood cell creation and activates vitamin D for strong bones.'
+            ],
+            causes: 'End-stage renal disease (Stage 5 CKD) from diabetes, hypertension, chronic glomerulonephritis, polycystic kidney disease, or nephrotoxic drugs.',
+            symptoms: 'When kidney function falls below 15%, fluid and uremic toxins build up:',
+            symptomsPoints: [
+              'Decreased or foamy urination, facial/leg swelling, and difficult-to-control high blood pressure.',
+              'Anemia, persistent fatigue, nausea, loss of appetite, itchy skin, and muscle cramps.',
+              'Lifelong need for hemodialysis (2–3 times/week) or daily peritoneal dialysis.'
+            ],
+            gained: 'Transforms 2 lives (graft placed in the right iliac fossa), freeing recipients from dialysis with vastly improved energy, freedom, and longevity.',
+            carePoints: [
+              'Take immunosuppressants strictly on schedule and stay well-hydrated as guided by your transplant nephrologist.',
+              'Limit sodium, avoid raw/unhygienic foods, and strictly avoid NSAID painkillers or unverified herbal remedies.',
+              'Monitor blood pressure, blood sugar, and attend regular Creatinine/eGFR and drug-level checks.'
+            ],
+            redFlags: 'Seek urgent care if: reduced urine output, tenderness or swelling over the transplant graft, fever, or painful/cloudy urination.'
           },
           tele: { title: 'RENAL FILTRATION WAVE', val: '108', unit: 'eGFR', colL: '#7c3aed', colD: '#c4b5fd', cold: '24–36 ชม. • 4°C' },
           voiceClips: [
@@ -1166,14 +1349,48 @@
           animLabelTH: '🧬 กะพริบหลั่งอินซูลินจากกลุ่มเซลล์ไอส์เล็ตตามท่อตับอ่อนสู่ดูโอดีนัม',
           animLabelEN: '🧬 Islet Insulin Secretion Along Pancreatic Duct',
           guideTH: {
-            how: 'ทำหน้าที่ผลิตฮอร์โมนอินซูลินจากกลุ่มเซลล์ไอส์เล็ตเพื่อควบคุมระดับน้ำตาลในเลือดให้สมดุลตลอดวัน และสร้างเอนไซม์ช่วยย่อยคาร์โบไฮเดรต โปรตีน และไขมันในลำไส้เล็ก',
-            symptoms: 'เมื่อตับอ่อนเสื่อมหรือหยุดสร้างอินซูลิน (เบาหวานชนิดที่ 1 รุนแรง) น้ำตาลในเลือดจะเหวี่ยงรุนแรง เสี่ยงภาวะน้ำตาลต่ำเฉียบพลันจนหมดสติโดยไม่รู้ตัว และเกิดโรคแทรกซ้อนที่ไต ดวงตา เส้นประสาท และหลอดเลือด',
-            afterCare: 'หลังปลูกถ่ายร่างกายจะกลับมาสร้างอินซูลินได้เองตามธรรมชาติ ลดการฉีดอินซูลินและชะลอโรคแทรกซ้อนรุนแรง ดูแลถนอมตับอ่อนโดยทานยากดภูมิตรงเวลา ควบคุมอาหารและน้ำหนักตัว งดสูบบุหรี่–แอลกอฮอล์ และตรวจระดับน้ำตาลกับค่าเอนไซม์ตับอ่อนตามนัด'
+            how: 'ตับอ่อนโอบรับอยู่ใต้กระเพาะอาหารและส่วนโค้งดูโอดีนัม ทำหน้าที่สองระบบพร้อมกันคือควบคุมน้ำตาลในเลือดและสร้างน้ำย่อยอาหารหลัก',
+            howPoints: [
+              'ระบบต่อมไร้ท่อ: กลุ่มเซลล์ไอส์เล็ต (Islets of Langerhans) หลั่งอินซูลินและกลูคากอนรักษาน้ำตาลในเลือดให้สมดุลตลอดวัน',
+              'ระบบต่อมมีท่อ: หลั่งเอนไซม์อะไมเลส ไลเปส และทริปซินผ่านท่อตับอ่อนช่วยย่อยแป้ง ไขมัน และโปรตีน',
+              'ป้องกันไม่ให้น้ำตาลสูงทำลายผนังหลอดเลือดฝอยที่ไต จอประสาทตา หัวใจ และปลายประสาท'
+            ],
+            causes: 'โรคเบาหวานชนิดที่ 1 รุนแรงที่ควบคุมน้ำตาลไม่ได้แม้ฉีดอินซูลิน (มักปลูกถ่ายร่วมกับไตในผู้ป่วยเบาหวานลงไต)',
+            symptoms: 'เมื่อตับอ่อนหยุดสร้างอินซูลินอย่างถาวร ผู้ป่วยจะเผชิญภาวะแทรกซ้อนที่อันตราย:',
+            symptomsPoints: [
+              'ระดับน้ำตาลในเลือดเหวี่ยงรุนแรง เสี่ยงภาวะน้ำตาลต่ำเฉียบพลันจนหมดสติโดยไม่มีอาการเตือนล่วงหน้า (Hypoglycemia Unawareness)',
+              'เกิดภาวะเลือดเป็นกรด (DKA) เข้าห้องฉุกเฉินซ้ำๆ กระหายน้ำมาก ปัสสาวะบ่อย และน้ำหนักลด',
+              'เกิดโรคแทรกซ้อนลุกลามที่ไต (ไตวาย), ดวงตา (เบาหวานขึ้นตาเสี่ยงตาบอด) และชาปลายมือปลายเท้า'
+            ],
+            gained: 'ร่างกายกลับมาผลิตอินซูลินได้เองตามธรรมชาติ ระดับน้ำตาลคงที่โดยไม่ต้องฉีดอินซูลิน และช่วยหยุดยั้งหรือชะลอโรคแทรกซ้อนจากเบาหวาน',
+            carePoints: [
+              'ทานยากดภูมิคุ้มกันตรงเวลาทุกวันเพื่อป้องกันภาวะสลัดตับอ่อน ซึ่งเป็นอวัยวะที่ไวต่อการอักเสบ',
+              'รับประทานอาหารครบ 5 หมู่ ลดหวานจัด–ไขมันสูง ควบคุมน้ำหนักตัว และงดสูบบุหรี่–แอลกอฮอล์โดยเด็ดขาด',
+              'ตรวจวัดระดับน้ำตาลปลายนิ้วตามคำแนะนำแพทย์ และเจาะเลือดตรวจค่าเอนไซม์ตับอ่อน (Amylase/Lipase) กับ HbA1c ตามนัด'
+            ],
+            redFlags: 'สัญญาณเตือนที่ต้องรีบพบแพทย์: ค่าน้ำตาลในเลือดพุ่งสูงผิดปกติ ปวดท้องรุนแรงบริเวณลิ้นปี่หรือท้องน้อย มีไข้ หรือคลื่นไส้อาเจียน'
           },
           guideEN: {
-            how: 'Produces insulin from islet cells to keep blood glucose balanced and secretes digestive enzymes into the duodenum to break down nutrients.',
-            symptoms: 'In severe type 1 diabetes, blood sugar swings dangerously—risking sudden unconsciousness from hypoglycemia as well as progressive kidney, eye, nerve, and vascular complications.',
-            afterCare: 'Transplantation restores natural insulin production, stabilizes blood sugar, and helps halt diabetic complications. Long-term care requires timely immunosuppressants, balanced nutrition, weight control, avoiding tobacco/alcohol, and routine glucose and enzyme checks.'
+            how: 'Nestled along the duodenal C-loop, the pancreas performs two essential roles: blood-sugar regulation and nutrient digestion.',
+            howPoints: [
+              'Endocrine role: Islets of Langerhans secrete insulin and glucagon to maintain steady blood glucose.',
+              'Exocrine role: Releases digestive enzymes via the pancreatic duct to break down carbs, fats, and proteins.',
+              'Shields delicate blood vessels in the kidneys, retinas, heart, and nerves from glucose injury.'
+            ],
+            causes: 'Severe, brittle type 1 diabetes—often performed as a simultaneous pancreas-kidney transplant when diabetic kidney failure develops.',
+            symptoms: 'Without natural insulin regulation, patients face unpredictable daily dangers:',
+            symptomsPoints: [
+              'Wild glucose swings and life-threatening hypoglycemia unawareness (sudden loss of consciousness).',
+              'Recurrent diabetic ketoacidosis (DKA), intense thirst, frequent urination, and fatigue.',
+              'Progressive complications affecting kidneys, vision (retinopathy), nerves, and circulation.'
+            ],
+            gained: 'Restores natural insulin production, stabilizes blood glucose without daily injections, and helps halt diabetic organ damage.',
+            carePoints: [
+              'Take immunosuppressants strictly on schedule to prevent graft rejection.',
+              'Follow balanced nutrition, maintain healthy weight, and strictly avoid alcohol and smoking.',
+              'Monitor glucose trends and attend routine HbA1c and pancreatic enzyme (Amylase/Lipase) follow-ups.'
+            ],
+            redFlags: 'Seek urgent care if: rising blood sugar readings, sharp abdominal pain, fever, or persistent nausea/vomiting.'
           },
           tele: { title: 'ISLET INSULIN PULSE', val: '88', unit: 'mg/dL', colL: '#b45309', colD: '#fde68a', cold: '12–18 ชม. • 4°C' },
           voiceClips: [
@@ -1194,14 +1411,48 @@
           animLabelTH: '〰️ คลื่นบีบตัว 3 มิติ (Peristalsis) เคลื่อนตัวต่อเนื่องตลอดขดลำไส้',
           animLabelEN: '〰️ 3D Enteric Peristalsis Wave Along Coiled Loops',
           guideTH: {
-            how: 'ทำหน้าที่ย่อยและดูดซึมสารอาหาร วิตามิน เกลือแร่ และน้ำเกือบทั้งหมดของร่างกายเข้าสู่กระแสเลือด เพื่อนำไปสร้างพลังงาน การเจริญเติบโต และซ่อมแซมเซลล์ทั่วร่างกาย',
-            symptoms: 'เมื่อลำไส้เล็กล้มเหลวถาวร ผู้ป่วยจะไม่สามารถดูดซึมอาหารได้ เกิดภาวะท้องเสียรุนแรง ขาดสารอาหาร น้ำหนักลดฮวบ ต้องพึ่งการให้สารอาหารทางหลอดเลือดดำตลอดชีวิต ซึ่งเสี่ยงติดเชื้อในกระแสเลือดและตับวาย',
-            afterCare: 'หลังปลูกถ่ายผู้ป่วยจะกลับมารับประทานอาหารทางปากและดูดซึมสารอาหารได้เอง ลดการพึ่งพาสายอาหารทางหลอดเลือด ดูแลถนอมลำไส้โดยทานยากดภูมิเคร่งครัด ทานอาหารปรุงสุกใหม่สะอาด ป้องกันการติดเชื้อทางเดินอาหาร และสังเกตอาการถ่ายเหลวผิดปกติพบแพทย์ทันที'
+            how: 'ลำไส้เล็กยาวประมาณ 6 เมตร มีขนวิลไล (Villi) นับล้านเป็นพื้นที่หลักในการย่อยและดูดซึมสารอาหาร น้ำ วิตามิน และเกลือแร่กว่า 90% เข้าสู่กระแสเลือด',
+            howPoints: [
+              'เคลื่อนไหวบีบตัวเป็นคลื่น (Peristalsis) ต่อเนื่องเพื่อคลุกเคล้าอาหารกับน้ำย่อยและลำเลียงสารอาหาร',
+              'ส่งมอบพลังงาน โปรตีน และเกลือแร่เพื่อการเจริญเติบโตและซ่อมแซมเซลล์ทั่วร่างกาย',
+              'มีเนื้อเยื่อน้ำเหลืองจำนวนมากทำหน้าที่เป็นด่านภูมิคุ้มกันสำคัญของระบบทางเดินอาหาร'
+            ],
+            causes: 'ภาวะลำไส้สั้นรุนแรงจากการตัดลำไส้ (Short Bowel Syndrome), ลำไส้ขาดเลือด, การบิดพันของลำไส้ หรือความผิดปกติของการบีบตัวแต่กำเนิด',
+            symptoms: 'เมื่อลำไส้เล็กล้มเหลวถาวรจนไม่สามารถดูดซึมสารอาหารทางปากได้:',
+            symptomsPoints: [
+              'ท้องเสียถ่ายเหลวรุนแรง ขาดน้ำ ขาดเกลือแร่ และขาดสารอาหารจนน้ำหนักลดฮวบ/เด็กไม่เจริญเติบโต',
+              'ต้องพึ่งการให้สารอาหารทางหลอดเลือดดำ (TPN) ตลอดชีวิต วันละหลายชั่วโมง',
+              'เสี่ยงภาวะติดเชื้อในกระแสเลือดจากสายสวน หลอดเลือดอุดตัน และภาวะตับวายจากสารอาหารทางเส้นเลือดระยะยาว'
+            ],
+            gained: 'ผู้ป่วยกลับมารับประทานอาหารทางปากและดูดซึมสารอาหารได้เอง ลดหรือเลิกการพึ่งพาสายอาหารทางหลอดเลือด และกลับมามีชีวิตอิสระอีกครั้ง',
+            carePoints: [
+              'รับประทานยากดภูมิคุ้มกันอย่างเคร่งครัดตรงเวลา เนื่องจากลำไส้เล็กมีเซลล์ภูมิคุ้มกันสูงต้องเฝ้าระวังใกล้ชิด',
+              'รับประทานอาหารปรุงสุกใหม่สะอาด แบ่งมื้อย่อยตามแผนนักโภชนาการ ดื่มน้ำและเกลือแร่ชดเชยให้เพียงพอ',
+              'ล้างมือก่อนทานอาหารทุกครั้ง เลี่ยงอาหารดิบ/ค้างคืน และติดตามตรวจส่องกล้องประเมินเยื่อบุลำไส้ตามนัดแพทย์'
+            ],
+            redFlags: 'สัญญาณเตือนที่ต้องรีบพบแพทย์: ถ่ายเหลวบ่อยผิดปกติ มีไข้ ปวดบิดท้อง ท้องอืดแน่น หรือถ่ายมีมูกเลือด'
           },
           guideEN: {
-            how: 'Digests and absorbs nearly all nutrients, vitamins, minerals, and water into the bloodstream to sustain energy, growth, and tissue repair.',
-            symptoms: 'Permanent intestinal failure causes severe malabsorption, chronic diarrhea, malnutrition, and lifelong dependence on IV nutrition (TPN), carrying high risks of bloodstream infection and liver injury.',
-            afterCare: 'Transplantation enables patients to eat orally and absorb nutrition naturally again. Graft protection requires strict immunosuppressants, freshly cooked hygienic meals, infection prevention, and prompt medical review for any unusual bowel changes.'
+            how: 'Measuring ~6 meters and lined with millions of villi, the small intestine absorbs over 90% of daily nutrients, vitamins, minerals, and water.',
+            howPoints: [
+              'Continuous peristalsis waves mix food with digestive enzymes and propel nutrients smoothly.',
+              'Fuels body growth, energy, and cellular repair across every organ system.',
+              'Houses extensive lymphoid tissue serving as a major immune barrier.'
+            ],
+            causes: 'Severe short bowel syndrome, mesenteric ischemia, volvulus, or congenital motility disorders causing irreversible intestinal failure.',
+            symptoms: 'When oral absorption fails permanently, life-threatening complications arise:',
+            symptomsPoints: [
+              'Severe diarrhea, dehydration, electrolyte imbalance, and profound malnutrition.',
+              'Lifelong dependence on intravenous nutrition (TPN) for many hours each day.',
+              'High risk of catheter bloodstream infections, venous thrombosis, and TPN-induced liver injury.'
+            ],
+            gained: 'Enables oral eating and natural nutrient absorption again, freeing patients from IV feeding lines and restoring everyday independence.',
+            carePoints: [
+              'Maintain strict daily immunosuppressant timing due to high intestinal immune sensitivity.',
+              'Eat freshly cooked, hygienic small meals as guided by a clinical dietitian and stay well-hydrated.',
+              'Practice rigorous hand hygiene and attend scheduled endoscopic graft monitoring.'
+            ],
+            redFlags: 'Seek urgent care if: sudden watery diarrhea, fever, abdominal cramping/bloating, or blood/mucus in stool.'
           },
           tele: { title: 'ENTERIC PERISTALSIS', val: '11.4', unit: 'CPM', colL: '#c2410c', colD: '#fdba74', cold: '6–8 ชม. • 4°C' },
           voiceClips: [
@@ -1222,14 +1473,48 @@
           animLabelTH: '👁️ ปรับโฟกัสการหักเหแสงผ่านกระจกตาใสส่งสัญญาณสู่เส้นประสาทตา',
           animLabelEN: '👁️ Optical Refraction Focus to Optic Nerve',
           guideTH: {
-            how: 'เป็นเนื้อเยื่อใสทรงโดมด้านหน้าสุดของดวงตา ทำหน้าที่รับและหักเหแสงให้โฟกัสลงบนจอประสาทตาอย่างคมชัด พร้อมทำหน้าที่เป็นเกราะป้องกันฝุ่นและเชื้อโรคเข้าสู่ลูกตา',
-            symptoms: 'เมื่อกระจกตาเสื่อม ขุ่นมัว เป็นฝ้า หรือมีแผลเป็นจากการติดเชื้อและอุบัติเหตุ ผู้ป่วยจะมีอาการตามัวลงเรื่อยๆ แพ้แสง ปวดตา จนอาจสูญเสียการมองเห็นและไม่สามารถใช้ชีวิตประจำวันได้ด้วยตนเอง',
-            afterCare: 'หลังปลูกถ่ายกระจกตาจะช่วยคืนแสงสว่างและการมองเห็นให้ผู้ป่วยได้ถึง 2 ท่าน ดูแลถนอมดวงตาโดยหยอดยาตามจักษุแพทย์สั่งอย่างเคร่งครัด ห้ามขยี้ตา ระวังไม่ให้น้ำไม่สะอาดเข้าตาหรือถูกกระแทก และรีบพบแพทย์ทันทีหากตาแดง ปวดตา หรือตามัวลง'
+            how: 'กระจกตาคือเนื้อเยื่อใสไร้หลอดเลือดทรงโดมอยู่ด้านหน้าสุดของลูกตา เป็นหน้าต่างบานแรกที่เปิดรับโลกกว้างและโฟกัสภาพให้คมชัด',
+            howPoints: [
+              'รับผิดชอบกำลังการหักเหแสงราว 65–75% ของดวงตา (ประมาณ 43 ไดออปเตอร์) เพื่อส่งภาพลงบนจอประสาทตา',
+              'ทำหน้าที่เป็นเกราะใสป้องกันฝุ่นละออง รังสี UV และเชื้อโรคไม่ให้เข้าสู่ภายในลูกตา',
+              'ไม่มีเส้นเลือดมาหล่อเลี้ยงโดยตรง จึงมีโอกาสเกิดภาวะต่อต้านเนื้อเยื่อต่ำกว่าอวัยวะอื่นและเก็บรักษาได้นาน 7–14 วัน'
+            ],
+            causes: 'แผลเป็นกระจกตาจากการติดเชื้อหรืออุบัติเหตุสารเคมี, กระจกตาเสื่อมบวมน้ำ, กระจกตาโก่งรุนแรง (Keratoconus) หรือโรคกระจกตาขุ่นแต่กำเนิด',
+            symptoms: 'เมื่อกระจกตาสูญเสียความใส เกิดฝ้าขาว หรือโค้งผิดรูป ผู้ป่วยจะมีอาการ:',
+            symptomsPoints: [
+              'ตามัวลงเรื่อยๆ มองเห็นภาพเป็นหมอกฝ้าหรือภาพซ้อน ไม่สามารถแก้ไขด้วยแว่นสายตาได้',
+              'แพ้แสงจ้า แสบตา น้ำตาไหล หรือปวดตาเรื้อรังจากผิวกระจกตาบวมพอง',
+              'สูญเสียการมองเห็นจนไม่สามารถอ่านหนังสือ ทำงาน หรือเดินทางด้วยตนเองได้'
+            ],
+            gained: 'คืนแสงสว่างและการมองเห็นให้ผู้ป่วยได้ถึง 2 ท่าน ให้กลับมาเห็นใบหน้าคนรัก อ่านหนังสือ และใช้ชีวิตพึ่งพาตนเองได้อีกครั้ง',
+            carePoints: [
+              'หยอดยาต้านการอักเสบและยาป้องกันการปฏิเสธกระจกตาตามเวลาที่จักษุแพทย์สั่งอย่างเคร่งครัด ห้ามหยุดยาเอง',
+              'ห้ามขยี้ตาเด็ดขาด สวมที่ครอบตาเวลานอนหรือแว่นกันแดดกันลม/ฝุ่น และระวังไม่ให้น้ำไม่สะอาดเข้าตา',
+              'หลีกเลี่ยงการยกของหนัก ก้มศีรษะแรง หรือกีฬาที่มีแรงกระแทกในช่วงพักฟื้น และตรวจตาตามนัดอย่างสม่ำเสมอ'
+            ],
+            redFlags: 'จำหลัก RSVP ที่ต้องรีบพบจักษุแพทย์ทันที: Redness (ตาแดง) • Sensitivity to light (แพ้แสง) • Vision loss (ตามัวลง) • Pain (ปวดตา)'
           },
           guideEN: {
-            how: 'The clear, dome-shaped front window of the eye that focuses light sharply onto the retina while shielding the eye from dust and microbes.',
-            symptoms: 'Corneal clouding, scarring, or degeneration causes progressive blurred vision, light sensitivity, eye pain, and eventually corneal blindness that limits daily independence.',
-            afterCare: 'Corneal transplantation restores clear sight for up to 2 recipients. Protect the graft by using prescribed eye drops faithfully, never rubbing the eyes, shielding from injury or unclean water, and seeking immediate eye care if redness, pain, or blurriness occurs.'
+            how: 'The clear, avascular dome at the very front of the eye—our primary optical window for crisp sight and eye protection.',
+            howPoints: [
+              'Provides ~65–75% of the eye\'s total focusing power (~43 diopters) to project sharp images onto the retina.',
+              'Shields inner eye structures from dust, UV light, and microbes.',
+              'Lacking direct blood vessels, corneas have lower rejection rates and stay viable 7–14 days in Eye Bank media.'
+            ],
+            causes: 'Infectious or traumatic corneal scarring, corneal edema/dystrophy, advanced keratoconus, or chemical eye burns.',
+            symptoms: 'Clouding, scarring, or distortion of the cornea steadily dims vision:',
+            symptomsPoints: [
+              'Progressive cloudy, foggy, or distorted sight that glasses cannot correct.',
+              'Severe glare/light sensitivity, tearing, and aching from swollen corneal layers.',
+              'Corneal blindness that restricts reading, work, and independent mobility.'
+            ],
+            gained: 'Restores clear sight for up to 2 recipients, allowing them to see loved ones, read, and regain full independence.',
+            carePoints: [
+              'Use prescribed anti-rejection and steroid eye drops faithfully—never stop without ophthalmologist guidance.',
+              'Never rub the eye; wear protective eyewear/sunglasses outdoors and keep unclean water out of the eye.',
+              'Avoid heavy lifting or eye impact during healing and attend all scheduled eye exams.'
+            ],
+            redFlags: 'Remember RSVP—seek urgent eye care for: Redness, Sensitivity to light, Vision drop, or Pain.'
           },
           tele: { title: 'OPTICAL REFRACTION', val: '43.2', unit: 'DIOPT', colL: '#0369a1', colD: '#7dd3fc', cold: '7–14 วัน • EYE' },
           voiceClips: [
@@ -1250,14 +1535,48 @@
           animLabelTH: '⚡ จังหวะเปิด–ปิดลิ้นหัวใจ 3 แฉก + คลื่นฟื้นฟูโครงสร้างซี่โครงและกระดูก',
           animLabelEN: '⚡ Tri-Leaflet Valve Motion + Skeletal Regeneration',
           guideTH: {
-            how: 'ลิ้นหัวใจควบคุมทิศทางการไหลของเลือดไม่ให้ไหลย้อนกลับ กระดูกเป็นโครงสร้างค้ำจุนการเคลื่อนไหว และผิวหนังเป็นเกราะป้องกันการติดเชื้อและรักษาสมดุลน้ำ–อุณหภูมิของร่างกาย',
-            symptoms: 'เมื่อเนื้อเยื่อเหล่านี้ผิดปกติหรือเสียหาย เช่น เด็กหัวใจพิการแต่กำเนิดจะมีอาการเขียวเหนื่อยง่าย ผู้ป่วยเนื้องอกกระดูกเสี่ยงต้องตัดแขนขา และผู้ป่วยไฟไหม้รุนแรงเสี่ยงสูญเสียน้ำและติดเชื้อถึงชีวิต',
-            afterCare: 'การปลูกถ่ายเนื้อเยื่อช่วยซ่อมแซมลิ้นหัวใจ รักษาแขนขาให้กลับมาเดินได้ และปิดแผลไฟไหม้ช่วยชีวิตได้อีกหลายสิบราย ดูแลโดยรักษาความสะอาดแผล ทำกายภาพบำบัดฟื้นฟูตามแผน ป้องกันการติดเชื้อ และพบแพทย์ตรวจติดตามผลตามนัดอย่างสม่ำเสมอ'
+            how: 'เนื้อเยื่อมนุษย์ (ลิ้นหัวใจ กระดูก เส้นเอ็น และผิวหนัง) เป็นโครงสร้างชีวภาพสำคัญที่ค้ำจุนการไหลเวียน การเคลื่อนไหว และเกราะป้องกันร่างกาย',
+            howPoints: [
+              'ลิ้นหัวใจ: เปิด–ปิดควบคุมทิศทางการไหลของเลือดไม่ให้ไหลย้อนกลับ ทำงานเข้ากับร่างกายได้ดีโดยเฉพาะในเด็ก',
+              'กระดูกและเส้นเอ็น: ค้ำจุนน้ำหนักร่างกาย ปกป้องอวัยวะภายใน และช่วยให้แขนขาเคลื่อนไหวได้อย่างมั่นคง',
+              'ผิวหนัง: เกราะป้องกันการติดเชื้อ รักษาสมดุลน้ำ เกลือแร่ และอุณหภูมิของร่างกาย'
+            ],
+            causes: 'เด็กโรคหัวใจพิการแต่กำเนิด, ผู้ป่วยโรคมะเร็ง/เนื้องอกกระดูก, อุบัติเหตุกระดูกแตกละเอียด และผู้ป่วยแผลไฟไหม้–น้ำร้อนลวกรุนแรงเป็นบริเวณกว้าง',
+            symptoms: 'เมื่อเนื้อเยื่อเหล่านี้เสียหายรุนแรงจะคุกคามทั้งชีวิตและคุณภาพการเคลื่อนไหว:',
+            symptomsPoints: [
+              'ลิ้นหัวใจพิการ: เด็กตัวเขียว เหนื่อยง่าย เลี้ยงไม่โต และเสี่ยงหัวใจวายตั้งแต่เยาว์วัย',
+              'เนื้องอก/ความเสียหายกระดูก: ปวดรุนแรง กระดูกหักง่าย และอาจจำเป็นต้องตัดแขนขาหากไม่มีกระดูกทดแทน',
+              'แผลไฟไหม้รุนแรง: สูญเสียน้ำและโปรตีนปริมาณมาก เจ็บปวดทรมาน และเสี่ยงติดเชื้อในกระแสเลือดถึงชีวิต'
+            ],
+            gained: 'ผู้บริจาค 1 ท่านช่วยซ่อมแซมหัวใจเด็ก รักษาแขนขาให้กลับมาเดินได้ และปิดแผลไฟไหม้ช่วยชีวิตผู้ป่วยได้อีกหลายสิบราย (ส่วนใหญ่ไม่ต้องทานยากดภูมิระยะยาว)',
+            carePoints: [
+              'ดูแลความสะอาดแผลผ่าตัดตามแผนแพทย์ ป้องกันการติดเชื้อ และหลีกเลี่ยงการลงน้ำหนักก่อนกระดูกเชื่อมติดสมบูรณ์',
+              'ฝึกกายภาพบำบัดอย่างสม่ำเสมอเพื่อฟื้นฟูช่วงการเคลื่อนไหวของข้อต่อและความแข็งแรงของกล้ามเนื้อ',
+              'รับประทานอาหารโปรตีนสูง แคลเซียม และวิตามินช่วยสมานเนื้อเยื่อ และมาตรวจติดตามผลตามนัดแพทย์เฉพาะทาง'
+            ],
+            redFlags: 'สัญญาณเตือนที่ต้องรีบพบแพทย์: แผลผ่าตัดบวมแดงร้อนหรือมีหนอง มีไข้ ปวดบริเวณข้อ/กระดูกมากขึ้น หรือเหนื่อยหอบผิดปกติ (กรณีลิ้นหัวใจ)'
           },
           guideEN: {
-            how: 'Heart valves guide one-way blood flow, bone provides structural support and mobility, and skin forms the vital barrier against infection and fluid loss.',
-            symptoms: 'Congenital valve defects cause cyanosis and fatigue in children, bone tumors threaten limb loss, and severe burns lead to life-threatening fluid loss and infection.',
-            afterCare: 'Tissue grafts repair valves, save limbs, and cover severe burns for dozens of patients. Recovery focuses on clean wound care, guided physiotherapy, infection prevention, and scheduled specialist follow-ups.'
+            how: 'Human tissues—heart valves, bone, tendons, and skin—provide vital biological structure for circulation, mobility, and protective defense.',
+            howPoints: [
+              'Heart valves ensure one-way blood flow and offer superior compatibility, especially for children.',
+              'Bone and tendons support body weight, protect organs, and enable stable limb movement.',
+              'Skin serves as an indispensable barrier against infection, dehydration, and heat loss.'
+            ],
+            causes: 'Congenital heart valve defects, bone tumors/sarcomas, severe orthopedic trauma, and extensive deep burns.',
+            symptoms: 'Severe tissue loss threatens both survival and lifelong mobility:',
+            symptomsPoints: [
+              'Defective valves: cyanosis, fatigue, and poor growth in young children.',
+              'Bone tumors/loss: severe pain, fractures, and risk of limb amputation without bone grafts.',
+              'Severe burns: critical fluid/protein loss, intense pain, and life-threatening bloodstream infection.'
+            ],
+            gained: 'One donor\'s tissues repair children\'s hearts, save limbs from amputation, and cover critical burns for dozens of patients (often without lifelong immunosuppressants).',
+            carePoints: [
+              'Keep surgical or graft wounds clean and dry; follow weight-bearing limits until bone healing is confirmed.',
+              'Commit to guided physiotherapy to restore joint range of motion and muscle strength.',
+              'Eat protein-, calcium-, and vitamin-rich nutrition to support healing and attend specialist follow-ups.'
+            ],
+            redFlags: 'Seek urgent care if: wound redness/warmth/discharge, fever, worsening limb pain, or unusual breathlessness (valve recipients).'
           },
           tele: { title: 'VALVE DOPPLER • REGEN', val: '3.4', unit: 'cm²', colL: '#247870', colD: '#5eead4', cold: 'TISSUE BANK' },
           voiceClips: [
@@ -1435,6 +1754,7 @@
       var btnResetView = document.getElementById('btnResetView');
       var organDetailBox = document.getElementById('organDetailBox');
       var rcDateBadge = document.getElementById('rcDateBadge');
+      var rcPledgedVal = document.getElementById('rcPledgedVal');
       var rcWaitingVal = document.getElementById('rcWaitingVal');
       var rcDonatedVal = document.getElementById('rcDonatedVal');
       var rcTransplantedVal = document.getElementById('rcTransplantedVal');
@@ -1487,124 +1807,124 @@
       }
 
       // ======================================================================
-      // 5. ZERO-LATENCY 23-CLIP EDGE AUDIO ENGINE (SULAFAT • CLEAN TEXT ONLY)
+      // 7. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
+      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
       // ======================================================================
-      var audioCtx = null;
-      var activeAudioSource = null;
-      var audioBufferCache = {};
-      var edgeMissingFiles = {};
+      function initRedCrossStats() {
+        var RC_STORAGE_KEY = 'rjcloud_redcross_official_stats_v2';
+        var OFFICIAL_BASELINE = {
+          pledged: 148218,
+          donated: 526,
+          transplanted: 1168,
+          waiting: 8100,
+          asOfLabel: '31 ต.ค. 2569',
+          sourceNote: 'แหล่งข้อมูลจริง: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.redcross.or.th) • อัปเดตอัตโนมัติทุกวันที่ 15 ของทุกเดือน'
+        };
 
-      function ensureAudioCtx() {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!audioCtx) audioCtx = new AC();
-        return audioCtx;
-      }
+        var thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        var now = new Date();
+        var cycleM = now.getMonth();
+        var cycleY = now.getFullYear();
+        if (now.getDate() < 15) {
+          cycleM -= 1;
+          if (cycleM < 0) { cycleM = 11; cycleY -= 1; }
+        }
+        var cycleKey = cycleY + '-' + String(cycleM + 1).padStart(2, '0') + '-15';
+        var cycleLabelTH = '15 ' + thMonths[cycleM] + ' ' + (cycleY + 543);
 
-      function syncVoiceButtonsUi() {
-        if (heroVoiceBtn) {
-          heroVoiceBtn.classList.toggle('is-playing', state.activeVoiceId === 'welcome');
+        function parsePositiveInt(val) {
+          var n = Number(String(val || '').replace(/,/g, '').trim());
+          return isFinite(n) && n > 0 ? Math.round(n) : 0;
         }
-        if (btnPlayMythVoice) {
-          btnPlayMythVoice.classList.toggle('is-playing', state.activeVoiceId === 'myth');
-        }
-        document.querySelectorAll('[data-organ-voice-btn]').forEach(function (btn) {
-          var vid = btn.getAttribute('data-organ-voice-btn');
-          btn.classList.toggle('is-playing', state.activeVoiceId === vid);
-        });
-      }
 
-      function stopVoicePlayback() {
-        state.voiceSessionToken += 1;
-        state.activeVoiceId = null;
-        if (activeAudioSource) {
-          try {
-            activeAudioSource.onended = null;
-            activeAudioSource.stop();
-            activeAudioSource.disconnect();
-          } catch (_) {}
-          activeAudioSource = null;
+        function applyStatsToDom(data) {
+          if (!data || typeof data !== 'object') return;
+          var pVal = parsePositiveInt(data.pledged || data.registered || data.intent);
+          var dVal = parsePositiveInt(data.donated || data.actualDonors);
+          var tVal = parsePositiveInt(data.transplanted || data.recipients);
+          var wVal = parsePositiveInt(data.waiting || data.waitingList);
+
+          if (pVal && rcPledgedVal) rcPledgedVal.textContent = pVal.toLocaleString('en-US');
+          if (dVal && rcDonatedVal) rcDonatedVal.textContent = dVal.toLocaleString('en-US');
+          if (tVal && rcTransplantedVal) rcTransplantedVal.textContent = tVal.toLocaleString('en-US');
+          if (wVal && rcWaitingVal) rcWaitingVal.textContent = wVal.toLocaleString('en-US');
+          if (rcDateBadge) {
+            rcDateBadge.textContent = data.updatedLabel
+              ? String(data.updatedLabel)
+              : ('ข้อมูล ณ ' + (data.asOfLabel || OFFICIAL_BASELINE.asOfLabel) + ' • รอบ ' + cycleLabelTH);
+          }
+          if (data.sourceNote && rcSourceNote) {
+            rcSourceNote.textContent = String(data.sourceNote);
+          }
         }
+
+        // 1. แสดงข้อมูลจริงล่าสุดจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทยทันที
+        applyStatsToDom(OFFICIAL_BASELINE);
+
+        // 2. ตรวจสอบแคชประจำรอบวันที่ 15 ของเดือนปัจจุบัน
+        var cachedForThisCycle = false;
         try {
-          if (window.speechSynthesis) window.speechSynthesis.cancel();
+          var rawCache = localStorage.getItem(RC_STORAGE_KEY);
+          if (rawCache) {
+            var parsedCache = JSON.parse(rawCache);
+            if (parsedCache && parsedCache.stats) {
+              applyStatsToDom(parsedCache.stats);
+              if (parsedCache.cycleKey === cycleKey) {
+                cachedForThisCycle = true;
+              }
+            }
+          }
         } catch (_) {}
-        syncVoiceButtonsUi();
-      }
 
-      function decodeBase64Bytes(b64) {
-        try {
-          var clean = String(b64 || '')
-            .replace(/^data:audio\/[^;]+;base64,/i, '')
-            .replace(/[\r\n\s]+/g, '')
-            .replace(/-/g, '+')
-            .replace(/_/g, '/');
-          while (clean.length % 4 !== 0) clean += '=';
-          var bin = window.atob(clean);
-          var raw = new Uint8Array(bin.length);
-          for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
-          return raw;
-        } catch (_) {
-          return null;
-        }
-      }
+        // 3. เมื่อถึงรอบอัปเดตทุกวันที่ 15 ของเดือน (ยังไม่มีแคชของรอบนี้) ดึงข้อมูลสดจากศูนย์รับบริจาคอวัยวะฯ
+        if (cachedForThisCycle || !window.__COERJ_WEB_REAL_HOST || !GAS_TTS_ENDPOINT) return;
 
-      function wrapPcm16AsWav(rawBytes, sampleRate) {
-        var sr = sampleRate || 24000;
-        var dataLen = rawBytes.byteLength - (rawBytes.byteLength % 2);
-        var out = new ArrayBuffer(44 + dataLen);
-        var v = new DataView(out);
-        var ws = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-        ws(0, 'RIFF');
-        v.setUint32(4, 36 + dataLen, true);
-        ws(8, 'WAVE');
-        ws(12, 'fmt ');
-        v.setUint32(16, 16, true);
-        v.setUint16(20, 1, true);
-        v.setUint16(22, 1, true);
-        v.setUint32(24, sr, true);
-        v.setUint32(28, sr * 2, true);
-        v.setUint16(32, 2, true);
-        v.setUint16(34, 16, true);
-        ws(36, 'data');
-        v.setUint32(40, dataLen, true);
-        new Uint8Array(out, 44).set(rawBytes.subarray(0, dataLen));
-        return out;
-      }
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
+        fetch(GAS_TTS_ENDPOINT, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'getRedCrossStats',
+            sourceUrl: 'https://organdonate.redcross.or.th/',
+            cycleKey: cycleKey
+          }),
+          signal: ctrl ? ctrl.signal : undefined
+        })
+          .then(function (r) {
+            if (tm) clearTimeout(tm);
+            return r.ok ? r.text() : '';
+          })
+          .then(function (txt) {
+            if (!txt) return;
+            var d = JSON.parse(txt);
+            var stats = (d && (d.stats || d.data)) || d;
+            if (!stats || typeof stats !== 'object') return;
 
-      async function decodeAudioBufferSafe(ctx, arrayBuf) {
-        if (!ctx || !arrayBuf || arrayBuf.byteLength < 64) return null;
-        try {
-          var v = new DataView(arrayBuf);
-          if (arrayBuf.byteLength > 44 && v.getUint32(0, false) === 0x52494646 && v.getUint32(8, false) === 0x57415645) {
-            var off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
-            while (off + 8 <= arrayBuf.byteLength) {
-              var id = v.getUint32(off, false);
-              var sz = v.getUint32(off + 4, true);
-              if (id === 0x666D7420) {
-                fmt = v.getUint16(off + 8, true);
-                ch = Math.max(1, v.getUint16(off + 10, true));
-                sr = Math.max(8000, v.getUint32(off + 12, true));
-                bps = v.getUint16(off + 22, true);
-              } else if (id === 0x64617461) {
-                dOff = off + 8;
-                var rem = arrayBuf.byteLength - dOff;
-                dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
-                break;
-              }
-              off += 8 + sz + (sz % 2);
-            }
-            if (fmt === 1 && bps === 16 && dOff >= 0 && dSz >= 4) {
-              var frames = Math.floor(dSz / (ch * 2));
-              var buf = ctx.createBuffer(ch, frames, sr);
-              for (var c = 0; c < ch; c++) {
-                var out = buf.getChannelData(c);
-                for (var i = 0; i < frames; i++) {
-                  var s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
-                  out[i] = s < 0 ? s / 32768 : s / 32767;
-                }
-              }
-              return buf;
-            }
+            var merged = {
+              pledged: parsePositiveInt(stats.pledged || stats.registered || stats.intent) || OFFICIAL_BASELINE.pledged,
+              donated: parsePositiveInt(stats.donated || stats.actualDonors) || OFFICIAL_BASELINE.donated,
+              transplanted: parsePositiveInt(stats.transplanted || stats.recipients) || OFFICIAL_BASELINE.transplanted,
+              waiting: parsePositiveInt(stats.waiting || stats.waitingList) || OFFICIAL_BASELINE.waiting,
+              asOfLabel: stats.asOfLabel ? String(stats.asOfLabel) : OFFICIAL_BASELINE.asOfLabel,
+              updatedLabel: stats.updatedLabel ? String(stats.updatedLabel) : '',
+              sourceNote: stats.sourceNote ? String(stats.sourceNote) : OFFICIAL_BASELINE.sourceNote
+            };
+            applyStatsToDom(merged);
+            try {
+              localStorage.setItem(RC_STORAGE_KEY, JSON.stringify({
+                cycleKey: cycleKey,
+                savedAt: Date.now(),
+                stats: merged
+              }));
+            } catch (_) {}
+          })
+          .catch(function () {
+            if (tm) clearTimeout(tm);
+          });
+      }
+      // 🔒 END LOCKED MODULE: initRedCrossStats
           }
         } catch (_) {}
 
@@ -1945,9 +2265,15 @@
             var tagsHtml = cur.anatomyTags.map(function (tg) {
               return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
             }).join('');
+            var renderList = function (items) {
+              if (!Array.isArray(items) || items.length === 0) return '';
+              return '<ul class="organ-guide-list">' + items.map(function (it) {
+                return '<li>' + escapeHtml(it) + '</li>';
+              }).join('') + '</ul>';
+            };
 
             organDetailBox.innerHTML =
-              '<div class="space-y-2.5">' +
+              '<div class="organ-guide-scroll flex-1 space-y-2.5">' +
                 '<div class="flex items-center justify-between gap-2">' +
                   '<div class="flex items-center gap-2.5 min-w-0">' +
                     '<span class="text-3xl shrink-0">' + cur.icon + '</span>' +
@@ -1956,56 +2282,50 @@
                       '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 truncate">' + escapeHtml(isEn ? cur.nameEN : cur.nameTH) + '</h3>' +
                     '</div>' +
                   '</div>' +
-                  '<span class="font-mono text-[10.5px] font-bold shrink-0" style="color: var(--neu-rose);">' + escapeHtml(isEn ? cur.citEN : cur.cit) + '</span>' +
+                  '<span class="font-mono text-[10.5px] font-bold shrink-0 px-2.5 py-0.5 rounded-full" style="color: var(--neu-rose); background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">' + escapeHtml(isEn ? cur.citEN : cur.cit) + '</span>' +
                 '</div>' +
                 '<div class="flex flex-wrap gap-1.5">' + tagsHtml + '</div>' +
-                '<div class="text-[11.5px] font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.animLabelEN : cur.animLabelTH) + '</div>' +
-                '<div class="space-y-2 pt-0.5">' +
+                '<div class="text-[11px] font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.animLabelEN : cur.animLabelTH) + '</div>' +
+                '<div class="space-y-2.5 pt-0.5">' +
                   '<div class="organ-guide-card space-y-1">' +
                     '<div class="flex items-center gap-2">' +
                       '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
                       '<span class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
-                        (isEn ? 'How It Works & Importance to the Body' : 'การทำงานและความสำคัญต่อร่างกาย') +
+                        (isEn ? 'How It Works & Why It Matters' : '1. อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
                       '</span>' +
                     '</div>' +
-                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(g.how) + '</p>' +
+                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.how) + '</p>' +
+                    renderList(g.howPoints) +
                   '</div>' +
                   '<div class="organ-guide-card space-y-1">' +
                     '<div class="flex items-center gap-2">' +
                       '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
                       '<span class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
-                        (isEn ? 'Symptoms When This Organ Fails' : 'อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
+                        (isEn ? 'Symptoms When This Organ Fails' : '2. อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
                       '</span>' +
                     '</div>' +
-                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(g.symptoms) + '</p>' +
+                    (g.causes
+                      ? '<p class="text-[10.5px] leading-relaxed m-0" style="color: var(--neu-text-muted);"><strong style="color: var(--neu-rose);">' + (isEn ? 'Common causes: ' : 'โรค/สาเหตุที่พบบ่อย: ') + '</strong>' + escapeHtml(g.causes) + '</p>'
+                      : '') +
+                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.symptoms) + '</p>' +
+                    renderList(g.symptomsPoints) +
                   '</div>' +
                   '<div class="organ-guide-card space-y-1">' +
                     '<div class="flex items-center gap-2">' +
                       '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
                       '<span class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
-                        (isEn ? 'After Transplant: Life Gained & Organ Care' : 'หลังปลูกถ่าย: สิ่งที่ได้รับ & การดูแลถนอมอวัยวะ') +
+                        (isEn ? 'After Transplant: Life Gained & Organ Care' : '3. สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
                       '</span>' +
                     '</div>' +
-                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(g.afterCare) + '</p>' +
+                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);"><strong style="color: var(--neu-teal);">' + (isEn ? 'New life gained: ' : 'สิ่งที่ได้รับ: ') + '</strong>' + escapeHtml(g.gained) + '</p>' +
+                    renderList(g.carePoints) +
+                    (g.redFlags
+                      ? '<div class="organ-redflag-box">⚠️ ' + escapeHtml(g.redFlags) + '</div>'
+                      : '') +
                   '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--neu-border-soft);">' +
-                '<button type="button" data-organ-voice-btn="' + voiceKey + '" class="neu-btn touch-target px-3.5 py-1.5 text-[11px] font-display font-bold" style="color: var(--neu-teal);">' +
-                  '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
-                  '<span>' + (isEn ? '🔊 Listen Organ Guide (TH / EN)' : '🔊 ฟังบรรยายอวัยวะนี้ (ไทย / EN)') + '</span>' +
-                '</button>' +
-                '<button type="button" id="btnOrganBackAll" class="neu-btn px-3 py-1.5 text-[10.5px] font-display font-bold">' + (isEn ? '← All 8' : '← รวมทั้ง 8') + '</button>' +
-              '</div>';
-
-            var organVoiceBtn = organDetailBox.querySelector('[data-organ-voice-btn]');
-            if (organVoiceBtn) {
-              organVoiceBtn.addEventListener('click', function () {
-                playVoiceSequence(voiceKey, cur.voiceClips, cur.nameTH + ' (ไทย / EN)');
-              });
-            }
-            var backAllBtn = document.getElementById('btnOrganBackAll');
-            if (backAllBtn) {
+              '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t shrink-0" style="border-color: var(--neu-border-soft);">' +
               backAllBtn.addEventListener('click', function () {
                 selectOrganEverywhere(null, false);
               });
@@ -2427,6 +2747,7 @@
               domeMood: state.domeMood,
               showMuseumEnv: true,
               showOrganOverlay: true,
+              showCallouts: true,
               onSelectOrgan: function (organId) {
                 selectOrganEverywhere(organId, true);
               },
@@ -2438,7 +2759,7 @@
               onEngineReady: function (info) {
                 if (domeBackendBadge) {
                   domeBackendBadge.textContent = info && info.backend === 'webgpu'
-                    ? '⚡ WebGPU WGSL'
+                    ? (info.compute ? '⚡ WebGPU Compute' : '⚡ WebGPU WGSL')
                     : (info && info.backend === 'webgl2' ? '⚡ WebGL2 GLSL' : '✨ 3D Ready');
                 }
               }
