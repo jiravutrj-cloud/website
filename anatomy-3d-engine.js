@@ -10,16 +10,19 @@
  * 3. True 3D Ray-Sphere Picking sorted by closest intersection (tNear) across all 360° angles
  * 4. Spring-Physics 3D Exploded View separating all 8 organs with live Bio-Photon alignment
  * 5. Full-GPU 3D World-Class Science Museum Rotunda Environment (Pearl / Peach + Light / Dark)
+ * 6. Unobtrusive 2-Column Frosted Glass Organ Selector Overlay (Left 4 + Right 4) with TH / EN Toggle
  *
  * Public API:
  *   window.RJCLOUD_ANATOMY_3D.mount({
- *     hostEl, onSelectOrgan, onEngineReady, isDark, initialOrganId,
- *     scanEnabled, photonsEnabled, domeMood, showMuseumEnv,
+ *     hostEl, onSelectOrgan, onLanguageChange, onEngineReady, isDark, initialOrganId,
+ *     initialLang, showOrganOverlay, scanEnabled, photonsEnabled, domeMood, showMuseumEnv,
  *     initialExplode, initialZoom
  *   })
  *
  * Returns Controller: {
  *   selectOrgan(id, alignCamera),
+ *   setLanguage(lang),
+ *   getLanguage(),
  *   setSoloMode(bool),
  *   setExplode(ratio),
  *   toggleExplode(),
@@ -41,7 +44,7 @@
 (function (global) {
   'use strict';
 
-  var STYLE_ID = 'rjcloud-anatomy-3d-style-v5';
+  var STYLE_ID = 'rjcloud-anatomy-3d-style-v5-glass';
   var PHOTON_COUNT = 420;
   var FOV_RAD = 39 * Math.PI / 180;
   var TAN_HALF_Y = Math.tan(FOV_RAD * 0.5);
@@ -57,7 +60,10 @@
       icon: '❤️',
       nameTH: 'หัวใจ (Heart)',
       shortTH: 'หัวใจ',
+      shortEN: 'Heart',
+      nameEN: 'Heart',
       lives: '1 ชีวิตใหม่',
+      livesEN: '1 New Life',
       cit: '4 – 6 ชม.',
       baseColor: [0.84, 0.13, 0.28],
       rimColor: [1.0, 0.56, 0.68],
@@ -85,7 +91,10 @@
       icon: '🫁',
       nameTH: 'ปอด 2 ข้าง (Lungs)',
       shortTH: 'ปอด 2 ข้าง',
+      shortEN: 'Lungs (2)',
+      nameEN: 'Lungs (Pair)',
       lives: 'สูงสุด 2 ชีวิต',
+      livesEN: 'Up to 2 Lives',
       cit: '4 – 6 ชม.',
       baseColor: [0.88, 0.43, 0.62],
       rimColor: [1.0, 0.80, 0.90],
@@ -113,7 +122,10 @@
       icon: '🫀',
       nameTH: 'ตับ & ถุงน้ำดี (Liver)',
       shortTH: 'ตับ',
+      shortEN: 'Liver',
+      nameEN: 'Liver & Gallbladder',
       lives: '1 – 2 ชีวิต',
+      livesEN: '1 – 2 Lives',
       cit: '8 – 12 ชม.',
       baseColor: [0.64, 0.20, 0.10],
       rimColor: [0.98, 0.58, 0.32],
@@ -141,7 +153,10 @@
       icon: '🫘',
       nameTH: 'ไต 2 ข้าง (Kidneys)',
       shortTH: 'ไต 2 ข้าง',
+      shortEN: 'Kidneys (2)',
+      nameEN: 'Kidneys (Pair)',
       lives: '2 ชีวิตใหม่',
+      livesEN: '2 New Lives',
       cit: '24 – 36 ชม.',
       baseColor: [0.54, 0.19, 0.76],
       rimColor: [0.84, 0.58, 1.0],
@@ -169,7 +184,10 @@
       icon: '🧬',
       nameTH: 'ตับอ่อน (Pancreas)',
       shortTH: 'ตับอ่อน',
+      shortEN: 'Pancreas',
+      nameEN: 'Pancreas',
       lives: '1 ชีวิตใหม่',
+      livesEN: '1 New Life',
       cit: '12 – 18 ชม.',
       baseColor: [0.88, 0.60, 0.12],
       rimColor: [1.0, 0.90, 0.46],
@@ -197,7 +215,10 @@
       icon: '🩹',
       nameTH: 'ลำไส้เล็ก (Small Intestine)',
       shortTH: 'ลำไส้เล็ก',
+      shortEN: 'Intestine',
+      nameEN: 'Small Intestine',
       lives: '1 ชีวิตใหม่',
+      livesEN: '1 New Life',
       cit: '6 – 8 ชม.',
       baseColor: [0.88, 0.45, 0.22],
       rimColor: [1.0, 0.76, 0.52],
@@ -225,7 +246,10 @@
       icon: '👁️',
       nameTH: 'กระจกตา 2 ดวง (Corneas)',
       shortTH: 'กระจกตา',
+      shortEN: 'Corneas',
+      nameEN: 'Corneas (Pair)',
       lives: 'คืนแสงสว่าง 2 ราย',
+      livesEN: 'Restore 2 Sights',
       cit: '7 – 14 วัน',
       baseColor: [0.10, 0.62, 0.94],
       rimColor: [0.68, 0.95, 1.0],
@@ -253,7 +277,10 @@
       icon: '✨',
       nameTH: 'ลิ้นหัวใจ กระดูก & ผิวหนัง',
       shortTH: 'เนื้อเยื่อ',
+      shortEN: 'Tissues',
+      nameEN: 'Valves, Bone & Skin',
       lives: 'ช่วยได้อีกหลายสิบราย',
+      livesEN: 'Dozens More Lives',
       cit: 'ธนาคารเนื้อเยื่อ',
       baseColor: [0.14, 0.70, 0.65],
       rimColor: [0.58, 0.98, 0.90],
@@ -298,7 +325,10 @@
         icon: o.icon,
         nameTH: o.nameTH,
         shortTH: o.shortTH,
+        shortEN: o.shortEN,
+        nameEN: o.nameEN,
         lives: o.lives,
+        livesEN: o.livesEN,
         cit: o.cit,
         anatomyTags: o.anatomyTags.slice(),
         animLabelTH: o.animLabelTH,
@@ -388,6 +418,44 @@
       '.rja3d-explode-btn.rja3d-is-exploded{background:rgba(217,72,107,0.18);color:#d9486b;}',
       '.rja3d-wrap.rja3d-dark .rja3d-explode-btn{background:rgba(20,28,40,0.54);color:#5eead4;text-shadow:0 1px 8px rgba(8,12,20,0.95);}',
       '.rja3d-wrap.rja3d-dark .rja3d-explode-btn:hover,.rja3d-wrap.rja3d-dark .rja3d-explode-btn.rja3d-is-exploded{color:#fda4af;background:rgba(48,26,38,0.78);}',
+      '.rja3d-lang-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:13;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9999px;background:rgba(255,255,255,0.34);backdrop-filter:blur(12px) saturate(145%);-webkit-backdrop-filter:blur(12px) saturate(145%);border:1px solid rgba(255,255,255,0.58);box-shadow:0 4px 12px rgba(15,30,50,0.08),inset 0 1px 0 rgba(255,255,255,0.68);pointer-events:auto;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-lang-bar{background:rgba(16,24,36,0.44);border-color:rgba(255,255,255,0.16);box-shadow:0 4px 14px rgba(0,0,0,0.28);}',
+      '.rja3d-lang-btn{border:none;background:transparent;color:#33485e;font-family:inherit;font-size:10px;font-weight:700;line-height:1;padding:4px 8px;border-radius:9999px;cursor:pointer;transition:background-color 0.18s ease,color 0.18s ease,transform 0.14s ease;}',
+      '.rja3d-lang-btn:hover{color:#247870;}',
+      '.rja3d-lang-btn.rja3d-lang-active{background:rgba(36,120,112,0.85);color:#ffffff;box-shadow:0 2px 6px rgba(36,120,112,0.28);}',
+      '.rja3d-wrap.rja3d-dark .rja3d-lang-btn{color:#a9bdd4;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-lang-btn:hover{color:#5eead4;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-lang-btn.rja3d-lang-active{background:rgba(94,234,212,0.24);color:#5eead4;box-shadow:inset 0 0 0 1px rgba(94,234,212,0.45);}',
+      '.rja3d-organ-col{position:absolute;top:52px;z-index:11;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:154px;}',
+      '.rja3d-col-left{left:10px;align-items:flex-start;}',
+      '.rja3d-col-right{right:10px;align-items:flex-end;}',
+      '.rja3d-glass-organ{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;width:146px;max-width:100%;padding:5px 9px 5px 6px;border-radius:9999px;background:rgba(255,255,255,0.32);backdrop-filter:blur(12px) saturate(145%);-webkit-backdrop-filter:blur(12px) saturate(145%);border:1px solid rgba(255,255,255,0.58);box-shadow:0 4px 12px rgba(15,30,50,0.07),inset 0 1px 0 rgba(255,255,255,0.72);color:#162230;font-family:inherit;text-align:left;cursor:pointer;user-select:none;transition:transform 0.18s cubic-bezier(0.22,1,0.36,1),background-color 0.2s ease,border-color 0.2s ease,box-shadow 0.2s ease,opacity 0.2s ease;}',
+      '.rja3d-col-right .rja3d-glass-organ{flex-direction:row-reverse;text-align:right;padding:5px 6px 5px 9px;}',
+      '.rja3d-glass-organ:hover{transform:translateY(-1px) scale(1.02);background:rgba(255,255,255,0.56);border-color:rgba(36,120,112,0.48);box-shadow:0 6px 16px rgba(36,120,112,0.16),inset 0 1px 0 rgba(255,255,255,0.88);}',
+      '.rja3d-glass-organ:active{transform:scale(0.96);}',
+      '.rja3d-glass-organ.rja3d-organ-active{background:rgba(36,120,112,0.20);border-color:rgba(36,120,112,0.72);box-shadow:0 0 14px rgba(36,120,112,0.24),inset 0 1px 0 rgba(255,255,255,0.78);}',
+      '.rja3d-wrap.rja3d-dark .rja3d-glass-organ{background:rgba(16,24,36,0.36);border-color:rgba(255,255,255,0.15);box-shadow:0 4px 14px rgba(0,0,0,0.26),inset 0 1px 0 rgba(255,255,255,0.10);color:#f4f7fb;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-glass-organ:hover{background:rgba(24,36,52,0.62);border-color:rgba(94,234,212,0.52);}',
+      '.rja3d-wrap.rja3d-dark .rja3d-glass-organ.rja3d-organ-active{background:rgba(94,234,212,0.20);border-color:rgba(94,234,212,0.75);box-shadow:0 0 16px rgba(94,234,212,0.22),inset 0 1px 0 rgba(255,255,255,0.18);}',
+      '.rja3d-glass-icon{width:24px;height:24px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;flex-shrink:0;background:rgba(255,255,255,0.44);box-shadow:inset 0 1px 2px rgba(15,30,50,0.08);}',
+      '.rja3d-wrap.rja3d-dark .rja3d-glass-icon{background:rgba(255,255,255,0.08);}',
+      '.rja3d-glass-meta{min-width:0;display:flex;flex-direction:column;line-height:1.15;}',
+      '.rja3d-glass-name{font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(255,255,255,0.82);}',
+      '.rja3d-wrap.rja3d-dark .rja3d-glass-name{text-shadow:0 1px 8px rgba(8,12,20,0.92);}',
+      '.rja3d-glass-sub{font-size:8.5px;font-weight:600;color:#247870;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.92;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-glass-sub{color:#5eead4;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-lang-bar{top:38px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-organ-col{top:68px;gap:4px;max-width:108px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-col-left{left:5px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-col-right{right:5px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-glass-organ{width:auto;max-width:104px;padding:3px 7px 3px 4px;gap:4px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-col-right .rja3d-glass-organ{padding:3px 4px 3px 7px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-glass-icon{width:20px;height:20px;font-size:11px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-glass-name{font-size:9.5px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-glass-sub{display:none;}',
+      '.rja3d-wrap.rja3d-micro .rja3d-organ-col{top:64px;gap:4px;}',
+      '.rja3d-wrap.rja3d-micro .rja3d-glass-organ{width:30px;height:30px;padding:0;justify-content:center;}',
+      '.rja3d-wrap.rja3d-micro .rja3d-glass-meta{display:none;}',
       '.rja3d-unsupported{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;font-size:12px;color:#247870;}',
       '.rja3d-wrap.rja3d-dark .rja3d-unsupported{color:#5eead4;}'
     ].join('\n');
@@ -2592,10 +2660,13 @@
     injectScopedStyles();
 
     var onSelectOrgan = typeof options.onSelectOrgan === 'function' ? options.onSelectOrgan : null;
+    var onLanguageChange = typeof options.onLanguageChange === 'function' ? options.onLanguageChange : null;
     var onEngineReady = typeof options.onEngineReady === 'function' ? options.onEngineReady : null;
 
     var initialOrgan = resolveOrgan(options.initialOrganId);
     var showMuseumEnv = options.showMuseumEnv !== undefined ? Boolean(options.showMuseumEnv) : true;
+    var showOrganOverlay = options.showOrganOverlay !== undefined ? Boolean(options.showOrganOverlay) : true;
+    var initialLang = options.initialLang === 'en' ? 'en' : 'th';
     var initialMood = options.domeMood === 'peach' ? 'peach' : 'gallery';
 
     hostEl.innerHTML = '';
@@ -2639,7 +2710,100 @@
     explodeBtn.setAttribute('aria-pressed', 'false');
     explodeBtn.textContent = '💥 แยก 8';
 
+    // Bilingual TH / EN Glass Switcher + Flanking 2-Column Frosted Glass Organ Buttons
+    var langBar = document.createElement('div');
+    langBar.className = 'rja3d-lang-bar';
+    langBar.setAttribute('role', 'group');
+    langBar.setAttribute('aria-label', 'เลือกภาษา / Language Switcher');
+
+    var langThBtn = document.createElement('button');
+    langThBtn.type = 'button';
+    langThBtn.className = 'rja3d-lang-btn';
+    langThBtn.textContent = 'TH';
+    langThBtn.setAttribute('aria-label', 'ภาษาไทย');
+
+    var langEnBtn = document.createElement('button');
+    langEnBtn.type = 'button';
+    langEnBtn.className = 'rja3d-lang-btn';
+    langEnBtn.textContent = 'EN';
+    langEnBtn.setAttribute('aria-label', 'English');
+
+    langBar.appendChild(langThBtn);
+    langBar.appendChild(langEnBtn);
+
+    var leftColEl = document.createElement('div');
+    leftColEl.className = 'rja3d-organ-col rja3d-col-left';
+    leftColEl.setAttribute('aria-label', 'อวัยวะ 1–4 / Organs Left Column');
+
+    var rightColEl = document.createElement('div');
+    rightColEl.className = 'rja3d-organ-col rja3d-col-right';
+    rightColEl.setAttribute('aria-label', 'อวัยวะ 5–8 / Organs Right Column');
+
+    var LEFT_COL_IDS = ['heart', 'liver', 'pancreas', 'corneas'];
+    var RIGHT_COL_IDS = ['lungs', 'kidneys', 'intestine', 'tissues'];
+    var organBtnMap = {};
+    var organBtnHandlers = [];
+
+    function createGlassOrganButton(organId) {
+      var org = resolveOrgan(organId);
+      if (!org) return null;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rja3d-glass-organ';
+      btn.setAttribute('data-rja3d-organ', org.id);
+      btn.setAttribute('aria-pressed', 'false');
+
+      var iconSpan = document.createElement('span');
+      iconSpan.className = 'rja3d-glass-icon';
+      iconSpan.setAttribute('aria-hidden', 'true');
+      iconSpan.textContent = org.icon;
+
+      var metaSpan = document.createElement('span');
+      metaSpan.className = 'rja3d-glass-meta';
+
+      var nameSpan = document.createElement('span');
+      nameSpan.className = 'rja3d-glass-name';
+
+      var subSpan = document.createElement('span');
+      subSpan.className = 'rja3d-glass-sub';
+
+      metaSpan.appendChild(nameSpan);
+      metaSpan.appendChild(subSpan);
+      btn.appendChild(iconSpan);
+      btn.appendChild(metaSpan);
+
+      var onDown = function (ev) { ev.stopPropagation(); };
+      var onClick = function (ev) {
+        ev.stopPropagation();
+        var nextId = state.selectedOrganId === org.id ? null : org.id;
+        controller.selectOrgan(nextId, true);
+        if (onSelectOrgan) {
+          var found = resolveOrgan(nextId);
+          onSelectOrgan(nextId, found ? Object.assign({}, found) : null);
+        }
+      };
+      btn.addEventListener('pointerdown', onDown);
+      btn.addEventListener('click', onClick);
+      organBtnHandlers.push({ el: btn, onDown: onDown, onClick: onClick });
+      organBtnMap[org.id] = { btn: btn, nameEl: nameSpan, subEl: subSpan, organ: org };
+      return btn;
+    }
+
+    LEFT_COL_IDS.forEach(function (oid) {
+      var b = createGlassOrganButton(oid);
+      if (b) leftColEl.appendChild(b);
+    });
+    RIGHT_COL_IDS.forEach(function (oid) {
+      var b = createGlassOrganButton(oid);
+      if (b) rightColEl.appendChild(b);
+    });
+
     wrapEl.appendChild(canvasHost);
+    if (showOrganOverlay) {
+      wrapEl.appendChild(langBar);
+      wrapEl.appendChild(leftColEl);
+      wrapEl.appendChild(rightColEl);
+    }
     wrapEl.appendChild(hudBottom);
     wrapEl.appendChild(explodeBtn);
     wrapEl.appendChild(resetBtn);
@@ -2650,6 +2814,7 @@
     var initZoom = clamp(Number(options.initialZoom) || 1.0, 0.42, 1.45);
 
     var state = {
+      lang: initialLang,
       selectedOrganId: initialOrgan ? initialOrgan.id : null,
       isSoloMode: false,
       targetExplode: initExplode,
@@ -2680,11 +2845,45 @@
 
     function syncExplodeBtnUi() {
       var active = state.targetExplode > 0.1;
+      var isEn = state.lang === 'en';
       explodeBtn.classList.toggle('rja3d-is-exploded', active);
       explodeBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      explodeBtn.textContent = active ? '💥 รวมกลับ' : '💥 แยก 8';
+      explodeBtn.textContent = isEn
+        ? (active ? '💥 Assemble' : '💥 Explode 8')
+        : (active ? '💥 รวมกลับ' : '💥 แยก 8');
+      explodeBtn.title = isEn
+        ? 'Toggle 3D Exploded View of all 8 organs'
+        : 'ขยายแยกทั้ง 8 อวัยวะแบบ 3D Exploded View';
+      resetBtn.title = isEn
+        ? 'Reset camera & zoom'
+        : 'รีเซ็ตกลับมุมหน้าตรงและซูมปกติ';
     }
-    syncExplodeBtnUi();
+
+    function syncOrganOverlayUi() {
+      var isEn = state.lang === 'en';
+      langThBtn.classList.toggle('rja3d-lang-active', !isEn);
+      langEnBtn.classList.toggle('rja3d-lang-active', isEn);
+      langThBtn.setAttribute('aria-pressed', !isEn ? 'true' : 'false');
+      langEnBtn.setAttribute('aria-pressed', isEn ? 'true' : 'false');
+
+      Object.keys(organBtnMap).forEach(function (oid) {
+        var entry = organBtnMap[oid];
+        var o = entry.organ;
+        var isActive = state.selectedOrganId === oid;
+        entry.btn.classList.toggle('rja3d-organ-active', isActive);
+        entry.btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        entry.nameEl.textContent = isEn ? o.shortEN : o.shortTH;
+        entry.subEl.textContent = isEn
+          ? (o.shortTH + ' • ' + o.livesEN)
+          : (o.shortEN + ' • ' + o.lives);
+        entry.btn.title = isEn
+          ? (o.nameEN + ' (' + o.shortTH + ') — ' + o.livesEN)
+          : (o.nameTH + ' — ' + o.lives);
+        entry.btn.setAttribute('aria-label', entry.btn.title);
+      });
+      syncExplodeBtnUi();
+    }
+    syncOrganOverlayUi();
 
     function getOrganExplodeOffset(organ) {
       if (!organ || !organ.explodeVec || state.explodeBlend <= 0.0005) return [0.0, 0.0, 0.0];
@@ -2743,6 +2942,8 @@
         domSize.h = Math.max(240, r.height || hostEl.clientHeight || 480);
         domSize.dirty = false;
         state.aspect = domSize.w / domSize.h;
+        wrapEl.classList.toggle('rja3d-compact', domSize.w < 430);
+        wrapEl.classList.toggle('rja3d-micro', domSize.w < 260);
         computeCameraGoal(false);
       }
       return { w: domSize.w, h: domSize.h };
@@ -3167,6 +3368,20 @@
       controller.toggleExplode();
     }
 
+    function onLangBarDown(e) {
+      e.stopPropagation();
+    }
+
+    function onLangThClick(e) {
+      e.stopPropagation();
+      controller.setLanguage('th');
+    }
+
+    function onLangEnClick(e) {
+      e.stopPropagation();
+      controller.setLanguage('en');
+    }
+
     canvasHost.addEventListener('pointerdown', onPointerDown);
     canvasHost.addEventListener('pointermove', onPointerMove);
     canvasHost.addEventListener('pointerup', onPointerEnd);
@@ -3174,6 +3389,9 @@
     canvasHost.addEventListener('wheel', onWheelZoom, { passive: false });
     resetBtn.addEventListener('click', onResetClick);
     explodeBtn.addEventListener('click', onExplodeClick);
+    langBar.addEventListener('pointerdown', onLangBarDown);
+    langThBtn.addEventListener('click', onLangThClick);
+    langEnBtn.addEventListener('click', onLangEnClick);
 
     // ------------------------------------------------------------------------
     // Responsive Resize Observer & Dual-Backend Canvas Factory
@@ -3765,7 +3983,24 @@
         var found = resolveOrgan(id);
         state.selectedOrganId = found ? found.id : null;
         computeCameraGoal(Boolean(alignCamera));
+        syncOrganOverlayUi();
         return found ? Object.assign({}, found) : null;
+      },
+
+      setLanguage: function (lang) {
+        var next = String(lang || '').toLowerCase() === 'en' ? 'en' : 'th';
+        if (state.lang !== next) {
+          state.lang = next;
+          syncOrganOverlayUi();
+          if (onLanguageChange) onLanguageChange(next);
+        } else {
+          syncOrganOverlayUi();
+        }
+        return state.lang;
+      },
+
+      getLanguage: function () {
+        return state.lang;
       },
 
       setSoloMode: function (bool) {
@@ -3860,6 +4095,14 @@
         canvasHost.removeEventListener('wheel', onWheelZoom);
         resetBtn.removeEventListener('click', onResetClick);
         explodeBtn.removeEventListener('click', onExplodeClick);
+        langBar.removeEventListener('pointerdown', onLangBarDown);
+        langThBtn.removeEventListener('click', onLangThClick);
+        langEnBtn.removeEventListener('click', onLangEnClick);
+        organBtnHandlers.forEach(function (h) {
+          h.el.removeEventListener('pointerdown', h.onDown);
+          h.el.removeEventListener('click', h.onClick);
+        });
+        organBtnHandlers.length = 0;
         activeTouches.clear();
 
         if (backendDestroy) {
@@ -3884,6 +4127,9 @@
         hudBottom.style.display = 'none';
         resetBtn.style.display = 'none';
         explodeBtn.style.display = 'none';
+        langBar.style.display = 'none';
+        leftColEl.style.display = 'none';
+        rightColEl.style.display = 'none';
         var fb = document.createElement('div');
         fb.className = 'rja3d-unsupported';
         fb.innerHTML = '<strong>🌸 organ cloud 2.0</strong><span>อุปกรณ์นี้ไม่รองรับ WebGPU / WebGL2</span>';
@@ -3898,7 +4144,7 @@
   }
 
   global.RJCLOUD_ANATOMY_3D = {
-    version: '5.0.0-phase1-wet-pbr-raypick-explode',
+    version: '5.0.1-phase1-glass-bilingual-overlay',
     mount: mount,
     getOrgansData: cloneOrgansData,
     evalTelemetryWave: evalTelemetryWave
