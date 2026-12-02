@@ -86,6 +86,7 @@
       nameTH: 'ปอด 2 ข้าง (Lungs)',
       shortTH: 'ปอด 2 ข้าง',
       lives: 'สูงสุด 2 ชีวิต',
+      cit: '4 – 6 ชม.',
       baseColor: [0.88, 0.43, 0.62],
       rimColor: [1.0, 0.80, 0.90],
       focusPos: [0.0, 0.45, 0.0],
@@ -113,6 +114,7 @@
       nameTH: 'ตับ & ถุงน้ำดี (Liver)',
       shortTH: 'ตับ',
       lives: '1 – 2 ชีวิต',
+      cit: '8 – 12 ชม.',
       baseColor: [0.64, 0.20, 0.10],
       rimColor: [0.98, 0.58, 0.32],
       focusPos: [-0.14, 0.04, 0.07],
@@ -140,6 +142,7 @@
       nameTH: 'ไต 2 ข้าง (Kidneys)',
       shortTH: 'ไต 2 ข้าง',
       lives: '2 ชีวิตใหม่',
+      cit: '24 – 36 ชม.',
       baseColor: [0.54, 0.19, 0.76],
       rimColor: [0.84, 0.58, 1.0],
       focusPos: [0.0, -0.26, -0.10],
@@ -167,6 +170,7 @@
       nameTH: 'ตับอ่อน (Pancreas)',
       shortTH: 'ตับอ่อน',
       lives: '1 ชีวิตใหม่',
+      cit: '12 – 18 ชม.',
       baseColor: [0.88, 0.60, 0.12],
       rimColor: [1.0, 0.90, 0.46],
       focusPos: [0.04, -0.13, 0.01],
@@ -194,6 +198,7 @@
       nameTH: 'ลำไส้เล็ก (Small Intestine)',
       shortTH: 'ลำไส้เล็ก',
       lives: '1 ชีวิตใหม่',
+      cit: '6 – 8 ชม.',
       baseColor: [0.88, 0.45, 0.22],
       rimColor: [1.0, 0.76, 0.52],
       focusPos: [0.0, -0.52, 0.06],
@@ -3170,6 +3175,120 @@
     resetBtn.addEventListener('click', onResetClick);
     explodeBtn.addEventListener('click', onExplodeClick);
 
+    // ------------------------------------------------------------------------
+    // Responsive Resize Observer & Dual-Backend Canvas Factory
+    // ------------------------------------------------------------------------
+    var rafId = 0;
+    var backendDestroy = null;
+    var resizeObserver = null;
+
+    function onWindowResize() {
+      domSize.dirty = true;
+      refreshAspectFromDom(true);
+    }
+
+    global.addEventListener('resize', onWindowResize, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      try {
+        resizeObserver = new ResizeObserver(onWindowResize);
+        resizeObserver.observe(wrapEl);
+      } catch (_) {}
+    }
+
+    function createFreshCanvas() {
+      canvasHost.innerHTML = '';
+      var cv = document.createElement('canvas');
+      cv.style.cssText = 'display:block;width:100%;height:100%;background:transparent;';
+      canvasHost.appendChild(cv);
+      return cv;
+    }
+
+    // ------------------------------------------------------------------------
+    // Primary Backend: Native WebGPU (WGSL Science Museum + Wet PBR + 420 Photons)
+    // ------------------------------------------------------------------------
+    async function bootWebGPU(meshes) {
+      if (!navigator.gpu) return false;
+      var adapter = null;
+      try { adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); } catch (_) {}
+      if (!adapter) { try { adapter = await navigator.gpu.requestAdapter(); } catch (_) {} }
+      if (!adapter || state.destroyed) return false;
+
+      var device = null;
+      try { device = await adapter.requestDevice(); } catch (_) { return false; }
+      if (!device || state.destroyed) return false;
+
+      var format = navigator.gpu.getPreferredCanvasFormat();
+      var cv = createFreshCanvas();
+      var context = cv.getContext('webgpu');
+      if (!context) return false;
+      context.configure({ device: device, format: format, alphaMode: 'premultiplied' });
+
+      device.pushErrorScope('validation');
+      var envMod = device.createShaderModule({ code: WGSL_MUSEUM_ENV });
+      var anatomyMod = device.createShaderModule({ code: WGSL_ANATOMY });
+      var particleMod = device.createShaderModule({ code: WGSL_PARTICLES });
+
+      if (typeof envMod.getCompilationInfo === 'function') {
+        var envInfo = await envMod.getCompilationInfo();
+        if (envInfo && envInfo.messages && envInfo.messages.some(function (m) { return m.type === 'error'; })) {
+          await device.popErrorScope();
+          return false;
+        }
+      }
+      if (typeof anatomyMod.getCompilationInfo === 'function') {
+        var anaInfo = await anatomyMod.getCompilationInfo();
+        if (anaInfo && anaInfo.messages && anaInfo.messages.some(function (m) { return m.type === 'error'; })) {
+          await device.popErrorScope();
+          return false;
+        }
+      }
+      if (typeof particleMod.getCompilationInfo === 'function') {
+        var partInfo = await particleMod.getCompilationInfo();
+        if (partInfo && partInfo.messages && partInfo.messages.some(function (m) { return m.type === 'error'; })) {
+          await device.popErrorScope();
+          return false;
+        }
+      }
+
+      var sceneBgl = device.createBindGroupLayout({
+        entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }]
+      });
+      var objBgl = device.createBindGroupLayout({
+        entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }]
+      });
+      var pipeLayout = device.createPipelineLayout({ bindGroupLayouts: [sceneBgl, objBgl] });
+      var envParticleLayout = device.createPipelineLayout({ bindGroupLayouts: [sceneBgl] });
+
+      var vertexLayout = [{
+        arrayStride: 32,
+        attributes: [
+          { shaderLocation: 0, offset: 0, format: 'float32x3' },
+          { shaderLocation: 1, offset: 12, format: 'float32x3' },
+          { shaderLocation: 2, offset: 24, format: 'float32x2' }
+        ]
+      }];
+
+      var premulBlend = {
+        color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+        alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' }
+      };
+
+      var envPipeline = await device.createRenderPipelineAsync({
+        layout: envParticleLayout,
+        vertex: { module: envMod, entryPoint: 'vs_env', buffers: [] },
+        fragment: { module: envMod, entryPoint: 'fs_env', targets: [{ format: format }] },
+        primitive: { topology: 'triangle-list', cullMode: 'none' },
+        depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'always' }
+      });
+
+      var opaquePipeline = await device.createRenderPipelineAsync({
+        layout: pipeLayout,
+        vertex: { module: anatomyMod, entryPoint: 'vs_main', buffers: vertexLayout },
+        fragment: { module: anatomyMod, entryPoint: 'fs_main', targets: [{ format: format }] },
+        primitive: { topology: 'triangle-list', cullMode: 'back' },
+        depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' }
+      });
+
       var transPipeline = await device.createRenderPipelineAsync({
         layout: pipeLayout,
         vertex: { module: anatomyMod, entryPoint: 'vs_main', buffers: vertexLayout },
@@ -3764,6 +3883,7 @@
       if (!started && !state.destroyed) {
         hudBottom.style.display = 'none';
         resetBtn.style.display = 'none';
+        explodeBtn.style.display = 'none';
         var fb = document.createElement('div');
         fb.className = 'rja3d-unsupported';
         fb.innerHTML = '<strong>🌸 organ cloud 2.0</strong><span>อุปกรณ์นี้ไม่รองรับ WebGPU / WebGL2</span>';
