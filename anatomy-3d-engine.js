@@ -1,31 +1,31 @@
 /**
- * organ cloud 2.0 — Vita-Lumina 3D Anatomy & World-Class Science Museum Engine
+ * organ cloud 2.0 — Vita-Lumina 3D Anatomy & World-Class Science Museum Engine (v5.0 Phase 1)
  * Center of Excellence in Organ Transplantation, Rajavithi Hospital
  * Dual-Backend GPU Renderer: Native WebGPU (WGSL) + Automatic WebGL2 (GLSL ES 3.00)
  *
- * Features Integrated in This Independent Zero-Build Module:
- * 1. Full-GPU 3D World-Class Science Museum Rotunda Environment (Syncs 1:1 with 360° Camera)
- *    - Curved architectural plaster dome with 16 precision shadow-gap panel seams
- *    - 6 recessed illuminated glass science exhibition alcoves around 360°
- *    - 12 overhead recessed gallery spotlights casting soft feathered wall washes
- *    - Clean diffused architectural skylight ring at dome zenith
- *    - Continuous curved floor-wall cove LED + polished terrazzo Fresnel reflections
- *    - Subtle volumetric overhead gallery spotlight shaft + elevated Corian museum plinth
- *    - Supports 'gallery' (Gallery Pearl) & 'peach' (Peach Horizon) lighting moods + Light/Dark themes
- * 2. 100% Mathematically Outward-Verified Multi-Part Anatomy + Systemic Vascular Tree (8 Organs)
- * 3. 420 Real-Time GPU Instanced Bokeh Bio-Photons following anatomical pathways per organ
- * 4. Volumetric Diagnostic MRI Scan Ring + Procedural Cellular Capillary & SSS Shader
- * 5. Mobile GPU NaN-Safe | touch-action: pan-y | Zero Auto-Rotation
+ * Phase 1 Upgrades Integrated in This Standalone Zero-Build Module:
+ * 1. Wet Living Tissue Dual-Lobe PBR (GGX + Wet Serosa Clearcoat) + Procedural Micro-Normal Relief
+ *    (dpdx/dpdy in WGSL & dFdx/dFdy in GLSL) + Analytical Organ-to-Organ Soft AO + Enhanced SSS
+ * 2. Smooth Mouse Wheel Zoom & Mobile 2-Finger Pinch-to-Zoom (1-Finger pan-y Vertical Scroll Safe)
+ * 3. True 3D Ray-Sphere Picking sorted by closest intersection (tNear) across all 360° angles
+ * 4. Spring-Physics 3D Exploded View separating all 8 organs with live Bio-Photon alignment
+ * 5. Full-GPU 3D World-Class Science Museum Rotunda Environment (Pearl / Peach + Light / Dark)
  *
  * Public API:
  *   window.RJCLOUD_ANATOMY_3D.mount({
  *     hostEl, onSelectOrgan, onEngineReady, isDark, initialOrganId,
- *     scanEnabled, photonsEnabled, domeMood, showMuseumEnv
+ *     scanEnabled, photonsEnabled, domeMood, showMuseumEnv,
+ *     initialExplode, initialZoom
  *   })
  *
  * Returns Controller: {
  *   selectOrgan(id, alignCamera),
  *   setSoloMode(bool),
+ *   setExplode(ratio),
+ *   toggleExplode(),
+ *   getExplode(),
+ *   setZoom(factor),
+ *   zoomBy(deltaFactor),
  *   setScanRing(bool),
  *   setPhotons(bool),
  *   setDomeMood(mood),
@@ -41,7 +41,7 @@
 (function (global) {
   'use strict';
 
-  var STYLE_ID = 'rjcloud-anatomy-3d-style-v4';
+  var STYLE_ID = 'rjcloud-anatomy-3d-style-v5';
   var PHOTON_COUNT = 420;
   var FOV_RAD = 39 * Math.PI / 180;
   var TAN_HALF_Y = Math.tan(FOV_RAD * 0.5);
@@ -59,9 +59,10 @@
       shortTH: 'หัวใจ',
       lives: '1 ชีวิตใหม่',
       cit: '4 – 6 ชม.',
-      baseColor: [0.86, 0.14, 0.30],
+      baseColor: [0.84, 0.13, 0.28],
       rimColor: [1.0, 0.56, 0.68],
       focusPos: [0.055, 0.36, 0.085],
+      explodeVec: [0.16, 0.14, 0.40],
       focusRadius: 0.25,
       camDist: 2.20,
       idealYaw: -0.22,
@@ -85,10 +86,10 @@
       nameTH: 'ปอด 2 ข้าง (Lungs)',
       shortTH: 'ปอด 2 ข้าง',
       lives: 'สูงสุด 2 ชีวิต',
-      cit: '4 – 6 ชม.',
-      baseColor: [0.90, 0.44, 0.64],
+      baseColor: [0.88, 0.43, 0.62],
       rimColor: [1.0, 0.80, 0.90],
       focusPos: [0.0, 0.45, 0.0],
+      explodeVec: [0.0, 0.34, -0.32],
       focusRadius: 0.42,
       camDist: 2.60,
       idealYaw: 0.0,
@@ -112,10 +113,10 @@
       nameTH: 'ตับ & ถุงน้ำดี (Liver)',
       shortTH: 'ตับ',
       lives: '1 – 2 ชีวิต',
-      cit: '8 – 12 ชม.',
-      baseColor: [0.66, 0.21, 0.11],
+      baseColor: [0.64, 0.20, 0.10],
       rimColor: [0.98, 0.58, 0.32],
       focusPos: [-0.14, 0.04, 0.07],
+      explodeVec: [-0.48, 0.04, 0.22],
       focusRadius: 0.29,
       camDist: 2.30,
       idealYaw: 0.32,
@@ -139,10 +140,10 @@
       nameTH: 'ไต 2 ข้าง (Kidneys)',
       shortTH: 'ไต 2 ข้าง',
       lives: '2 ชีวิตใหม่',
-      cit: '24 – 36 ชม.',
-      baseColor: [0.56, 0.20, 0.78],
+      baseColor: [0.54, 0.19, 0.76],
       rimColor: [0.84, 0.58, 1.0],
       focusPos: [0.0, -0.26, -0.10],
+      explodeVec: [0.42, -0.08, -0.34],
       focusRadius: 0.34,
       camDist: 2.40,
       idealYaw: 2.84,
@@ -166,10 +167,10 @@
       nameTH: 'ตับอ่อน (Pancreas)',
       shortTH: 'ตับอ่อน',
       lives: '1 ชีวิตใหม่',
-      cit: '12 – 18 ชม.',
-      baseColor: [0.90, 0.62, 0.12],
+      baseColor: [0.88, 0.60, 0.12],
       rimColor: [1.0, 0.90, 0.46],
       focusPos: [0.04, -0.13, 0.01],
+      explodeVec: [0.48, -0.02, 0.22],
       focusRadius: 0.24,
       camDist: 2.15,
       idealYaw: -0.18,
@@ -193,10 +194,10 @@
       nameTH: 'ลำไส้เล็ก (Small Intestine)',
       shortTH: 'ลำไส้เล็ก',
       lives: '1 ชีวิตใหม่',
-      cit: '6 – 8 ชม.',
-      baseColor: [0.90, 0.46, 0.22],
+      baseColor: [0.88, 0.45, 0.22],
       rimColor: [1.0, 0.76, 0.52],
       focusPos: [0.0, -0.52, 0.06],
+      explodeVec: [0.0, -0.32, 0.40],
       focusRadius: 0.34,
       camDist: 2.45,
       idealYaw: 0.06,
@@ -224,6 +225,7 @@
       baseColor: [0.10, 0.62, 0.94],
       rimColor: [0.68, 0.95, 1.0],
       focusPos: [0.0, 1.44, 0.16],
+      explodeVec: [0.0, 0.24, 0.34],
       focusRadius: 0.22,
       camDist: 1.90,
       idealYaw: 0.0,
@@ -251,6 +253,7 @@
       baseColor: [0.14, 0.70, 0.65],
       rimColor: [0.58, 0.98, 0.90],
       focusPos: [0.0, 0.20, 0.0],
+      explodeVec: [-0.38, 0.18, -0.30],
       focusRadius: 0.65,
       camDist: 4.35,
       idealYaw: 0.26,
@@ -298,6 +301,7 @@
         baseColor: o.baseColor.slice(),
         rimColor: o.rimColor.slice(),
         focusPos: o.focusPos.slice(),
+        explodeVec: o.explodeVec.slice(),
         focusRadius: o.focusRadius,
         camDist: o.camDist,
         idealYaw: o.idealYaw,
@@ -373,6 +377,12 @@
       '.rja3d-reset-btn:active{transform:scale(0.94);}',
       '.rja3d-wrap.rja3d-dark .rja3d-reset-btn{background:rgba(20,28,40,0.52);color:#5eead4;text-shadow:0 1px 8px rgba(8,12,20,0.95);}',
       '.rja3d-wrap.rja3d-dark .rja3d-reset-btn:hover{color:#fda4af;background:rgba(30,42,58,0.78);}',
+      '.rja3d-explode-btn{position:absolute;left:8px;bottom:4px;z-index:11;height:30px;padding:0 10px;border-radius:9999px;border:none;background:rgba(255,255,255,0.46);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#247870;opacity:0.90;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-size:10.5px;font-weight:700;line-height:1;cursor:pointer;pointer-events:auto;text-shadow:0 1px 6px rgba(255,255,255,0.92);transition:opacity 0.2s ease,transform 0.18s ease,color 0.2s ease,background-color 0.2s ease;}',
+      '.rja3d-explode-btn:hover{opacity:1;color:#d9486b;background:rgba(255,255,255,0.80);transform:translateY(-1px);}',
+      '.rja3d-explode-btn:active{transform:scale(0.95);}',
+      '.rja3d-explode-btn.rja3d-is-exploded{background:rgba(217,72,107,0.18);color:#d9486b;}',
+      '.rja3d-wrap.rja3d-dark .rja3d-explode-btn{background:rgba(20,28,40,0.54);color:#5eead4;text-shadow:0 1px 8px rgba(8,12,20,0.95);}',
+      '.rja3d-wrap.rja3d-dark .rja3d-explode-btn:hover,.rja3d-wrap.rja3d-dark .rja3d-explode-btn.rja3d-is-exploded{color:#fda4af;background:rgba(48,26,38,0.78);}',
       '.rja3d-unsupported{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;font-size:12px;color:#247870;}',
       '.rja3d-wrap.rja3d-dark .rja3d-unsupported{color:#5eead4;}'
     ].join('\n');
@@ -383,6 +393,7 @@
   // 2. COMPACT 3D MATRIX & VECTOR MATH (ZERO EXTERNAL DEPENDENCIES)
   // ==========================================================================
   function v3Sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function v3Add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
   function v3Cross(a, b) {
     return [
       a[1] * b[2] - a[2] * b[1],
@@ -428,6 +439,15 @@
     m[12] = pivot[0] * (1 - sx);
     m[13] = pivot[1] * (1 - sy);
     m[14] = pivot[2] * (1 - sz);
+    return m;
+  }
+
+  function mat4TransformAbout(pivot, offset, s) {
+    var m = mat4Identity();
+    m[0] = s; m[5] = s; m[10] = s;
+    m[12] = pivot[0] * (1 - s) + offset[0];
+    m[13] = pivot[1] * (1 - s) + offset[1];
+    m[14] = pivot[2] * (1 - s) + offset[2];
     return m;
   }
 
@@ -1562,6 +1582,13 @@
       return pow(max(b, 0.0001), e);
     }
 
+    fn ggxNdf(ndoth : f32, rough : f32) -> f32 {
+      let a = rough * rough;
+      let a2 = a * a;
+      let d = ndoth * ndoth * (a2 - 1.0) + 1.0;
+      return a2 / max(3.14159265 * d * d, 0.001);
+    }
+
     @vertex
     fn vs_main(in : VSIn) -> VSOut {
       var p = in.pos;
@@ -1629,10 +1656,31 @@
 
     @fragment
     fn fs_main(in : VSOut) -> @location(0) vec4<f32> {
-      let N = safeNorm(in.worldNorm);
+      // Uniform control-flow screen-space derivatives for procedural micro-normal relief
+      let lp = in.localPos;
+      let hMicro = sin(lp.x * 50.0 + sin(lp.y * 36.0)) * cos(lp.z * 50.0 + cos(lp.x * 30.0))
+                 + 0.55 * sin(lp.y * 62.0 - lp.z * 42.0) * cos(lp.x * 44.0 + lp.y * 26.0);
+      let dPdx = dpdx(in.worldPos);
+      let dPdy = dpdy(in.worldPos);
+      let dHdx = dpdx(hMicro);
+      let dHdy = dpdy(hMicro);
+
+      let isShell = obj.params.x;
+      let pulseGlow = obj.params.y;
+      let wetness = obj.params.z;
+      let isSelected = obj.params.w;
+
+      let rawGrad = dPdx * dHdx + dPdy * dHdy;
+      let gradLen = length(rawGrad);
+      let clampedGrad = select(rawGrad, rawGrad * (1.8 / max(gradLen, 0.0001)), gradLen > 1.8);
+      let baseN = safeNorm(in.worldNorm);
+      let reliefStrength = obj.fxMeta.x * (1.0 - isShell) * 0.048;
+      let N = safeNorm(baseN - clampedGrad * reliefStrength);
+
       let V = safeNorm(scene.camPos_time.xyz - in.worldPos);
       let L1 = safeNorm(scene.lightDir_mode.xyz);
       let L2 = safeNorm(vec3<f32>(-0.78, 0.55, 0.45));
+      let Ltop = vec3<f32>(0.0, 1.0, 0.0);
       let t = scene.camPos_time.w;
       let isDark = scene.lightDir_mode.w;
       let subTag = in.uvData.y;
@@ -1677,34 +1725,38 @@
         matRim = vec3<f32>(1.0, 0.80, 0.86);
       }
 
-      let ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      let fresnel = safePow(1.0 - ndotv, max(1.0, obj.rimColor.a));
-      let diff1 = max(dot(N, L1), 0.0);
-      let diff2 = max(dot(N, L2), 0.0) * 0.42;
-      let hemi = 0.50 + 0.50 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
-      let H = safeNorm(L1 + V);
-      let spec = safePow(max(dot(N, H), 0.0), 38.0) * obj.params.z;
-
-      let isShell = obj.params.x;
-      let pulseGlow = obj.params.y;
-      let isSelected = obj.params.w;
-
-      let lp = in.localPos;
+      // Micro-capillary albedo modulation
       let cellAmt = obj.fxMeta.x;
       if (cellAmt > 0.01) {
-        let w1 = sin(lp.x * 46.0 + sin(lp.y * 34.0)) * cos(lp.z * 46.0 + cos(lp.x * 28.0));
-        let w2 = sin(lp.y * 54.0 - lp.z * 38.0) * cos(lp.x * 42.0 + lp.y * 24.0);
-        let veinLine = safePow(1.0 - clamp(abs(w1 + w2) * 0.75, 0.0, 1.0), 5.0);
-        matBase = mix(matBase, matBase * 0.78 + matRim * 0.26, veinLine * cellAmt * 0.46);
+        let veinLine = safePow(1.0 - clamp(abs(hMicro) * 0.58, 0.0, 1.0), 5.0);
+        matBase = mix(matBase, matBase * 0.76 + matRim * 0.28, veinLine * cellAmt * 0.48);
       }
 
-      var col = matBase * (hemi * 0.54 + diff1 * 0.66 + diff2);
-      col = col + matRim * fresnel * (0.44 + isSelected * 0.54 + pulseGlow * 0.34);
-      col = col + vec3<f32>(1.0, 0.99, 0.98) * spec;
+      // Dual-Lobe Wet Mucosa PBR (Broad Tissue GGX + Crisp Serosa Clearcoat)
+      let ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+      let fresnel = safePow(1.0 - ndotv, max(1.0, obj.rimColor.a));
+      let fresCoat = 0.04 + 0.96 * safePow(1.0 - ndotv, 5.0);
+      let diff1 = max(dot(N, L1), 0.0);
+      let diff2 = max(dot(N, L2), 0.0) * 0.40;
+      let hemi = 0.48 + 0.52 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      let H1 = safeNorm(L1 + V);
+      let Htop = safeNorm(Ltop + V);
+      let specBase = ggxNdf(max(dot(N, H1), 0.0), 0.42) * 0.14 * wetness;
+      let specWetCoat = (ggxNdf(max(dot(N, H1), 0.0), 0.12) * 0.24 + ggxNdf(max(dot(N, Htop), 0.0), 0.15) * 0.16) * wetness * (0.45 + fresCoat);
 
-      let wrapLight = clamp((dot(N, L1) + 0.45) / 1.45, 0.0, 1.0);
-      let backScatter = safePow(clamp(dot(-L1, V) * 0.5 + 0.5, 0.0, 1.0), 2.4);
-      col = col + matRim * (backScatter * 0.16 + wrapLight * 0.08) * (1.0 - isShell);
+      // Analytical Organ-to-Organ Soft Ambient Occlusion (skipped on glass shell, plinth & rings)
+      let aoCore = mix(0.82, 1.0, smoothstep(0.06, 0.68, length(in.worldPos - vec3<f32>(0.0, 0.14, -0.02))));
+      let softAO = mix(aoCore, 1.0, clamp(isShell + obj.fxMeta.z, 0.0, 1.0));
+
+      var col = matBase * (hemi * 0.52 + diff1 * 0.66 + diff2) * softAO;
+      col = col + matRim * fresnel * (0.42 + isSelected * 0.54 + pulseGlow * 0.34);
+      col = col + vec3<f32>(1.0, 0.99, 0.97) * (specBase + specWetCoat);
+
+      // Physically-Inspired Subsurface Scattering (SSS) warm living-tissue translucency
+      let sssAmt = obj.fxMeta.w * (1.0 - isShell);
+      let wrapLight = clamp((dot(N, L1) + 0.52) / 1.52, 0.0, 1.0);
+      let backScatter = safePow(clamp(dot(-L1, V) * 0.5 + 0.5, 0.0, 1.0), 2.2);
+      col = col + mix(matRim, vec3<f32>(1.0, 0.36, 0.44), 0.32) * (backScatter * 0.24 + wrapLight * 0.11 + fresnel * 0.14) * sssAmt;
 
       let amt = obj.animMeta.y;
       let ph1 = obj.animMeta.z;
@@ -2182,12 +2234,38 @@
     float safePow(float b, float e) {
       return pow(max(b, 0.0001), e);
     }
+    float ggxNdf(float ndoth, float rough) {
+      float a = rough * rough;
+      float a2 = a * a;
+      float d = ndoth * ndoth * (a2 - 1.0) + 1.0;
+      return a2 / max(3.14159265 * d * d, 0.001);
+    }
 
     void main() {
-      vec3 N = safeNorm(vWorldNorm);
+      vec3 lp = vLocalPos;
+      float hMicro = sin(lp.x * 50.0 + sin(lp.y * 36.0)) * cos(lp.z * 50.0 + cos(lp.x * 30.0))
+                   + 0.55 * sin(lp.y * 62.0 - lp.z * 42.0) * cos(lp.x * 44.0 + lp.y * 26.0);
+      vec3 dPdx = dFdx(vWorldPos);
+      vec3 dPdy = dFdy(vWorldPos);
+      float dHdx = dFdx(hMicro);
+      float dHdy = dFdy(hMicro);
+
+      float isShell = uParams.x;
+      float pulseGlow = uParams.y;
+      float wetness = uParams.z;
+      float isSelected = uParams.w;
+
+      vec3 rawGrad = dPdx * dHdx + dPdy * dHdy;
+      float gradLen = length(rawGrad);
+      vec3 clampedGrad = gradLen > 1.8 ? (rawGrad * (1.8 / max(gradLen, 0.0001))) : rawGrad;
+      vec3 baseN = safeNorm(vWorldNorm);
+      float reliefStrength = uFxMeta.x * (1.0 - isShell) * 0.048;
+      vec3 N = safeNorm(baseN - clampedGrad * reliefStrength);
+
       vec3 V = safeNorm(uCamPosTime.xyz - vWorldPos);
       vec3 L1 = safeNorm(uLightDirMode.xyz);
       vec3 L2 = safeNorm(vec3(-0.78, 0.55, 0.45));
+      vec3 Ltop = vec3(0.0, 1.0, 0.0);
       float t = uCamPosTime.w;
       float isDark = uLightDirMode.w;
       float subTag = vUvData.y;
@@ -2232,34 +2310,34 @@
         matRim = vec3(1.0, 0.80, 0.86);
       }
 
-      float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      float fresnel = safePow(1.0 - ndotv, max(1.0, uRimColor.a));
-      float diff1 = max(dot(N, L1), 0.0);
-      float diff2 = max(dot(N, L2), 0.0) * 0.42;
-      float hemi = 0.50 + 0.50 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
-      vec3 H = safeNorm(L1 + V);
-      float spec = safePow(max(dot(N, H), 0.0), 38.0) * uParams.z;
-
-      float isShell = uParams.x;
-      float pulseGlow = uParams.y;
-      float isSelected = uParams.w;
-
-      vec3 lp = vLocalPos;
       float cellAmt = uFxMeta.x;
       if (cellAmt > 0.01) {
-        float w1 = sin(lp.x * 46.0 + sin(lp.y * 34.0)) * cos(lp.z * 46.0 + cos(lp.x * 28.0));
-        float w2 = sin(lp.y * 54.0 - lp.z * 38.0) * cos(lp.x * 42.0 + lp.y * 24.0);
-        float veinLine = safePow(1.0 - clamp(abs(w1 + w2) * 0.75, 0.0, 1.0), 5.0);
-        matBase = mix(matBase, matBase * 0.78 + matRim * 0.26, veinLine * cellAmt * 0.46);
+        float veinLine = safePow(1.0 - clamp(abs(hMicro) * 0.58, 0.0, 1.0), 5.0);
+        matBase = mix(matBase, matBase * 0.76 + matRim * 0.28, veinLine * cellAmt * 0.48);
       }
 
-      vec3 col = matBase * (hemi * 0.54 + diff1 * 0.66 + diff2);
-      col += matRim * fresnel * (0.44 + isSelected * 0.54 + pulseGlow * 0.34);
-      col += vec3(1.0, 0.99, 0.98) * spec;
+      float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+      float fresnel = safePow(1.0 - ndotv, max(1.0, uRimColor.a));
+      float fresCoat = 0.04 + 0.96 * safePow(1.0 - ndotv, 5.0);
+      float diff1 = max(dot(N, L1), 0.0);
+      float diff2 = max(dot(N, L2), 0.0) * 0.40;
+      float hemi = 0.48 + 0.52 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      vec3 H1 = safeNorm(L1 + V);
+      vec3 Htop = safeNorm(Ltop + V);
+      float specBase = ggxNdf(max(dot(N, H1), 0.0), 0.42) * 0.14 * wetness;
+      float specWetCoat = (ggxNdf(max(dot(N, H1), 0.0), 0.12) * 0.24 + ggxNdf(max(dot(N, Htop), 0.0), 0.15) * 0.16) * wetness * (0.45 + fresCoat);
 
-      float wrapLight = clamp((dot(N, L1) + 0.45) / 1.45, 0.0, 1.0);
-      float backScatter = safePow(clamp(dot(-L1, V) * 0.5 + 0.5, 0.0, 1.0), 2.4);
-      col += matRim * (backScatter * 0.16 + wrapLight * 0.08) * (1.0 - isShell);
+      float aoCore = mix(0.82, 1.0, smoothstep(0.06, 0.68, length(vWorldPos - vec3(0.0, 0.14, -0.02))));
+      float softAO = mix(aoCore, 1.0, clamp(isShell + uFxMeta.z, 0.0, 1.0));
+
+      vec3 col = matBase * (hemi * 0.52 + diff1 * 0.66 + diff2) * softAO;
+      col += matRim * fresnel * (0.42 + isSelected * 0.54 + pulseGlow * 0.34);
+      col += vec3(1.0, 0.99, 0.97) * (specBase + specWetCoat);
+
+      float sssAmt = uFxMeta.w * (1.0 - isShell);
+      float wrapLight = clamp((dot(N, L1) + 0.52) / 1.52, 0.0, 1.0);
+      float backScatter = safePow(clamp(dot(-L1, V) * 0.5 + 0.5, 0.0, 1.0), 2.2);
+      col += mix(matRim, vec3(1.0, 0.36, 0.44), 0.32) * (backScatter * 0.24 + wrapLight * 0.11 + fresnel * 0.14) * sssAmt;
 
       float amt = uAnimMeta.y;
       float ph1 = uAnimMeta.z;
@@ -2358,7 +2436,7 @@
   // ==========================================================================
   // 7. 420 REAL-TIME BIO-PHOTON PATHWAY UPDATER (ZERO PER-FRAME ALLOCATION)
   // ==========================================================================
-  function fillBioPhotons(targetBuf, timeSec, selectedId, isDark, enabled) {
+  function fillBioPhotons(targetBuf, timeSec, selectedId, isDark, enabled, explodeOffset) {
     if (!enabled) {
       for (var z = 0; z < PHOTON_COUNT; z++) {
         targetBuf[z * 8 + 3] = 0.0;
@@ -2368,6 +2446,9 @@
     }
 
     var alphaBoost = isDark ? 0.92 : 0.78;
+    var ox = (selectedId && explodeOffset) ? explodeOffset[0] : 0.0;
+    var oy = (selectedId && explodeOffset) ? explodeOffset[1] : 0.0;
+    var oz = (selectedId && explodeOffset) ? explodeOffset[2] : 0.0;
 
     for (var i = 0; i < PHOTON_COUNT; i++) {
       var s = PHOTON_SEEDS[i];
@@ -2482,9 +2563,9 @@
       }
 
       var base = i * 8;
-      targetBuf[base]     = x;
-      targetBuf[base + 1] = y;
-      targetBuf[base + 2] = zPos;
+      targetBuf[base]     = x + ox;
+      targetBuf[base + 1] = y + oy;
+      targetBuf[base + 2] = zPos + oz;
       targetBuf[base + 3] = sz;
       targetBuf[base + 4] = r;
       targetBuf[base + 5] = g;
@@ -2541,20 +2622,35 @@
     var resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'rja3d-reset-btn';
-    resetBtn.title = 'รีเซ็ตกลับมุมหน้าตรง';
-    resetBtn.setAttribute('aria-label', 'รีเซ็ตกลับมุมหน้าตรง');
+    resetBtn.title = 'รีเซ็ตกลับมุมหน้าตรงและซูมปกติ';
+    resetBtn.setAttribute('aria-label', 'รีเซ็ตกลับมุมหน้าตรงและซูมปกติ');
     resetBtn.textContent = '↺';
+
+    var explodeBtn = document.createElement('button');
+    explodeBtn.type = 'button';
+    explodeBtn.className = 'rja3d-explode-btn';
+    explodeBtn.title = 'ขยายแยกทั้ง 8 อวัยวะแบบ 3D Exploded View';
+    explodeBtn.setAttribute('aria-label', 'ขยายแยกทั้ง 8 อวัยวะแบบ 3D Exploded View');
+    explodeBtn.setAttribute('aria-pressed', 'false');
+    explodeBtn.textContent = '💥 แยก 8';
 
     wrapEl.appendChild(canvasHost);
     wrapEl.appendChild(hudBottom);
+    wrapEl.appendChild(explodeBtn);
     wrapEl.appendChild(resetBtn);
     hostEl.appendChild(wrapEl);
 
     var photonInstanceData = new Float32Array(PHOTON_COUNT * 8);
+    var initExplode = clamp(Number(options.initialExplode) || 0.0, 0.0, 1.0);
+    var initZoom = clamp(Number(options.initialZoom) || 1.0, 0.42, 1.45);
 
     var state = {
       selectedOrganId: initialOrgan ? initialOrgan.id : null,
       isSoloMode: false,
+      targetExplode: initExplode,
+      explodeBlend: initExplode,
+      explodeVel: 0.0,
+      zoomFactor: initZoom,
       scanEnabled: options.scanEnabled !== undefined ? Boolean(options.scanEnabled) : true,
       scanBlend: options.scanEnabled !== undefined ? (options.scanEnabled ? 1.0 : 0.0) : 1.0,
       scanY: 0.2,
@@ -2577,6 +2673,20 @@
       destroyed: false
     };
 
+    function syncExplodeBtnUi() {
+      var active = state.targetExplode > 0.1;
+      explodeBtn.classList.toggle('rja3d-is-exploded', active);
+      explodeBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      explodeBtn.textContent = active ? '💥 รวมกลับ' : '💥 แยก 8';
+    }
+    syncExplodeBtnUi();
+
+    function getOrganExplodeOffset(organ) {
+      if (!organ || !organ.explodeVec || state.explodeBlend <= 0.0005) return [0.0, 0.0, 0.0];
+      var e = state.explodeBlend;
+      return [organ.explodeVec[0] * e, organ.explodeVec[1] * e, organ.explodeVec[2] * e];
+    }
+
     EIGHT_ORGANS.forEach(function (o) {
       var isInit = initialOrgan && o.id === initialOrgan.id;
       state.organAlpha[o.id] = initialOrgan ? (isInit ? 1.0 : 0.16) : (o.id === 'tissues' ? 0.34 : 0.94);
@@ -2594,21 +2704,24 @@
 
     function computeCameraGoal(alignYaw) {
       var organ = resolveOrgan(state.selectedOrganId);
-      var fullDist = computeFullBodyDist(state.aspect);
+      var explodePull = 1.0 + state.targetExplode * 0.14;
+      var fullDist = computeFullBodyDist(state.aspect) * explodePull;
       var safeAspect = Math.max(0.24, state.aspect || 0.72);
       var tanHalfX = TAN_HALF_Y * safeAspect;
 
       if (organ && state.isSoloMode) {
-        state.targetLookAt = organ.focusPos.slice();
+        var off = getOrganExplodeOffset(organ);
+        state.targetLookAt = v3Add(organ.focusPos, off);
         var minOrganDistW = (organ.focusRadius * 1.90) / tanHalfX + 0.45;
-        state.targetCamDist = Math.min(fullDist, Math.max(organ.camDist * 0.95, minOrganDistW));
+        var baseDist = Math.min(fullDist, Math.max(organ.camDist * 0.95, minOrganDistW));
+        state.targetCamDist = clamp(baseDist * state.zoomFactor, 1.35, 7.2);
         if (alignYaw) {
           state.targetYaw = organ.idealYaw;
           state.targetPitch = 0.05;
         }
       } else {
         state.targetLookAt = [0.0, 0.08, 0.0];
-        state.targetCamDist = fullDist;
+        state.targetCamDist = clamp(fullDist * state.zoomFactor, 1.55, 7.4);
         if (alignYaw) {
           state.targetYaw = organ ? organ.idealYaw : 0.0;
           state.targetPitch = 0.05;
@@ -2670,7 +2783,23 @@
     }
 
     function stepSimulation(dt, timeSec) {
-      var ease = 1 - Math.exp(-dt * 7.5);
+      // Smooth critically-damped spring physics for 3D Exploded View
+      var springK = 56.0;
+      var springD = 13.8;
+      var springF = (state.targetExplode - state.explodeBlend) * springK;
+      state.explodeVel += (springF - state.explodeVel * springD) * dt;
+      state.explodeBlend = clamp(state.explodeBlend + state.explodeVel * dt, 0.0, 1.12);
+      if (Math.abs(state.targetExplode - state.explodeBlend) < 0.0005 && Math.abs(state.explodeVel) < 0.0005) {
+        state.explodeBlend = state.targetExplode;
+        state.explodeVel = 0.0;
+      }
+
+      if (state.isSoloMode && state.selectedOrganId && Math.abs(state.explodeVel) > 0.001) {
+        var activeOrg = resolveOrgan(state.selectedOrganId);
+        if (activeOrg) state.targetLookAt = v3Add(activeOrg.focusPos, getOrganExplodeOffset(activeOrg));
+      }
+
+      var ease = 1 - Math.exp(-dt * 7.8);
       state.yaw += (state.targetYaw - state.yaw) * ease;
       state.pitch += (state.targetPitch - state.pitch) * ease;
       state.camDist += (state.targetCamDist - state.camDist) * ease;
@@ -2699,7 +2828,9 @@
         state.organScale[o.id] += (targetS - state.organScale[o.id]) * (1 - Math.exp(-dt * 9.0));
       }
 
-      fillBioPhotons(photonInstanceData, timeSec, state.selectedOrganId, state.isDark, state.photonsEnabled);
+      var selOrganObj = resolveOrgan(state.selectedOrganId);
+      var photonOff = selOrganObj ? getOrganExplodeOffset(selOrganObj) : null;
+      fillBioPhotons(photonInstanceData, timeSec, state.selectedOrganId, state.isDark, state.photonsEnabled, photonOff);
     }
 
     function buildRenderItems(timeSec, cam) {
@@ -2714,7 +2845,7 @@
           model: mat4Identity(),
           baseColor: dark ? [0.14, 0.19, 0.26, 1.0] : [0.91, 0.94, 0.97, 1.0],
           rimColor: dark ? [0.36, 0.94, 0.86, 2.2] : [0.22, 0.66, 0.62, 2.4],
-          params: [0.0, 0.08, 0.52, 0.0],
+          params: [0.0, 0.08, 0.48, 0.0],
           animMeta: [0.0, 0.0, 0.0, 0.0],
           fxMeta: [0.0, 0.0, 1.0, 0.0],
           distSq: 1000
@@ -2733,60 +2864,71 @@
         distSq: 999
       });
 
-      // 2. Systemic Vascular Tree
-      var vascAlpha = (state.selectedOrganId && state.isSoloMode) ? 0.08 : 0.42;
+      // 2. Systemic Vascular Tree (Wet Arterial/Venous Specular + Soft Fade on Explode)
+      var vascExplodeFade = 1.0 - clamp(state.explodeBlend, 0.0, 1.0) * 0.45;
+      var vascAlpha = ((state.selectedOrganId && state.isSoloMode) ? 0.08 : 0.46) * vascExplodeFade;
       transparent.push({
         key: 'vascular',
         model: mat4Identity(),
         baseColor: [0.78, 0.16, 0.28, vascAlpha],
         rimColor: [1.0, 0.54, 0.62, 2.2],
-        params: [0.0, 0.0, 0.36, 0.0],
+        params: [0.0, 0.0, 0.78, 0.0],
         animMeta: [0.0, 0.0, 0.0, 0.0],
-        fxMeta: [0.0, 1.0, 0.0, 0.0],
+        fxMeta: [0.35, 1.0, 0.0, 0.55],
         distSq: 8.0
       });
 
-      // 3. All 8 Multi-Part Organs
+      // 3. All 8 Multi-Part Organs (Wet Mucosa PBR + Micro-Normal Relief + SSS + Exploded View)
       for (var i = 0; i < EIGHT_ORGANS.length; i++) {
         var o = EIGHT_ORGANS[i];
         var alpha = state.organAlpha[o.id];
         if (alpha < 0.012) continue;
         var isSel = o.id === state.selectedOrganId;
         var sc = state.organScale[o.id];
-        var model = sc === 1.0 ? mat4Identity() : mat4ScaleAbout(o.focusPos, sc, sc, sc);
+        var off = getOrganExplodeOffset(o);
+        var model = (sc === 1.0 && off[0] === 0 && off[1] === 0 && off[2] === 0)
+          ? mat4Identity()
+          : mat4TransformAbout(o.focusPos, off, sc);
         var animBlend = state.organAnimBlend[o.id] || 0.0;
         var ph = computeOrganPhysioPhases(o.id, timeSec);
         var pulse = isSel ? (0.35 + 0.45 * ph[0]) : 0.0;
-        var d = v3Sub(o.focusPos, cam.eye);
-        var cellAmt = (o.id === 'tissues' || o.id === 'corneas') ? 0.25 : 0.92;
+        var worldCenter = v3Add(o.focusPos, off);
+        var d = v3Sub(worldCenter, cam.eye);
+        var isWetTissue = (o.id !== 'tissues');
+        var cellAmt = (o.id === 'tissues') ? 0.28 : (o.id === 'corneas' ? 0.35 : 1.0);
+        var wetness = isWetTissue ? (isSel ? 1.25 : 1.05) : (isSel ? 0.58 : 0.40);
+        var sssAmt = isWetTissue ? 0.92 : 0.25;
         var item = {
           key: o.id,
           model: model,
           baseColor: [o.baseColor[0], o.baseColor[1], o.baseColor[2], alpha],
-          rimColor: [o.rimColor[0], o.rimColor[1], o.rimColor[2], isSel ? 2.0 : 2.5],
-          params: [alpha < 0.65 ? 0.55 : 0.0, pulse, isSel ? 0.62 : 0.36, isSel ? 1.0 : 0.0],
+          rimColor: [o.rimColor[0], o.rimColor[1], o.rimColor[2], isSel ? 1.9 : 2.4],
+          params: [alpha < 0.65 ? 0.55 : 0.0, pulse, wetness, isSel ? 1.0 : 0.0],
           animMeta: [o.animType, animBlend, ph[0], ph[1]],
-          fxMeta: [cellAmt, 0.0, 0.0, 0.0],
+          fxMeta: [cellAmt, 0.0, 0.0, sssAmt],
           distSq: v3Dot(d, d)
         };
         if (alpha >= 0.92 && o.id !== 'pancreas') opaque.push(item);
         else transparent.push(item);
       }
 
-      // 4. Translucent Holographic Human Glass Sculpture
-      var bodyOpacity = (state.selectedOrganId && state.isSoloMode)
+      // 4. Translucent Holographic Human Glass Sculpture (fades softly as Exploded View opens)
+      var shellExplodeFade = 1.0 - clamp(state.explodeBlend, 0.0, 1.0) * 0.68;
+      var bodyOpacity = ((state.selectedOrganId && state.isSoloMode)
         ? (dark ? 0.08 : 0.09)
-        : (dark ? 0.24 : 0.26);
-      transparent.push({
-        key: 'body',
-        model: mat4Identity(),
-        baseColor: dark ? [0.56, 0.78, 0.94, bodyOpacity] : [0.36, 0.54, 0.70, bodyOpacity],
-        rimColor: dark ? [0.46, 0.94, 0.88, 2.2] : [0.16, 0.52, 0.52, 2.1],
-        params: [1.0, 0.0, 0.42, 0.0],
-        animMeta: [0.0, 0.0, 0.0, 0.0],
-        fxMeta: [0.0, 1.0, 0.0, 0.0],
-        distSq: -1
-      });
+        : (dark ? 0.24 : 0.26)) * shellExplodeFade;
+      if (bodyOpacity > 0.01) {
+        transparent.push({
+          key: 'body',
+          model: mat4Identity(),
+          baseColor: dark ? [0.56, 0.78, 0.94, bodyOpacity] : [0.36, 0.54, 0.70, bodyOpacity],
+          rimColor: dark ? [0.46, 0.94, 0.88, 2.2] : [0.16, 0.52, 0.52, 2.1],
+          params: [1.0, 0.0, 0.58, 0.0],
+          animMeta: [0.0, 0.0, 0.0, 0.0],
+          fxMeta: [0.0, 1.0, 0.0, 0.0],
+          distSq: -1
+        });
+      }
 
       // 5. Volumetric Diagnostic MRI Scanner Halo Ring
       if (state.scanBlend > 0.01) {
@@ -2807,45 +2949,52 @@
     }
 
     // ------------------------------------------------------------------------
-    // 3D Tap Picking on Canvas
+    // True 3D Ray-Sphere Picking (Depth-Sorted by tNear + Exploded View Aware)
     // ------------------------------------------------------------------------
     function pickOrganAtScreenPos(clientX, clientY) {
       var rect = canvasHost.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return null;
-      var clickX = clientX - rect.left;
-      var clickY = clientY - rect.top;
+      var ndcX = ((clientX - rect.left) / rect.width) * 2.0 - 1.0;
+      var ndcY = 1.0 - ((clientY - rect.top) / rect.height) * 2.0;
+      var asp = rect.width / Math.max(1, rect.height);
       var cam = getCameraBasis();
-      var proj = mat4Perspective(FOV_RAD, rect.width / Math.max(1, rect.height), 0.1, 24.0, false);
-      var view = mat4LookAt(cam.eye, cam.target, [0, 1, 0]);
-      var vp = mat4Multiply(proj, view);
+      var rd = v3Norm([
+        cam.fwd[0] + cam.right[0] * (ndcX * TAN_HALF_Y * asp) + cam.up[0] * (ndcY * TAN_HALF_Y),
+        cam.fwd[1] + cam.right[1] * (ndcX * TAN_HALF_Y * asp) + cam.up[1] * (ndcY * TAN_HALF_Y),
+        cam.fwd[2] + cam.right[2] * (ndcX * TAN_HALF_Y * asp) + cam.up[2] * (ndcY * TAN_HALF_Y)
+      ]);
+      var ro = cam.eye;
 
       var bestId = null;
-      var bestDist = Infinity;
+      var bestT = Infinity;
 
       for (var i = 0; i < EIGHT_ORGANS.length; i++) {
         var o = EIGHT_ORGANS[i];
         if (o.id === 'tissues') continue;
         if (state.organAlpha[o.id] < 0.08) continue;
-        var p = o.focusPos;
-        var cx = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
-        var cy = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
-        var cw = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
-        if (cw <= 0.05) continue;
-        var sx = (cx / cw * 0.5 + 0.5) * rect.width;
-        var sy = (0.5 - cy / cw * 0.5) * rect.height;
-        var distPx = Math.hypot(clickX - sx, clickY - sy);
-        var hitRad = Math.max(24, (o.focusRadius / Math.max(1.2, cw)) * rect.height * 0.88);
-        if (distPx <= hitRad && distPx < bestDist) {
-          bestDist = distPx;
-          bestId = o.id;
+
+        var center = v3Add(o.focusPos, getOrganExplodeOffset(o));
+        var oc = v3Sub(ro, center);
+        var b = v3Dot(oc, rd);
+        var hitR = Math.max(0.18, o.focusRadius * 0.96 * (state.organScale[o.id] || 1.0));
+        var c = v3Dot(oc, oc) - hitR * hitR;
+        var disc = b * b - c;
+        if (disc >= 0.0) {
+          var tNear = -b - Math.sqrt(disc);
+          if (tNear > 0.1 && tNear < bestT) {
+            bestT = tNear;
+            bestId = o.id;
+          }
         }
       }
       return bestId;
     }
 
     // ------------------------------------------------------------------------
-    // Pointer Drag (360° Smooth Rotation + Mobile Vertical Scroll pan-y Safe)
+    // Pointer 360° Orbit + Mobile 2-Finger Pinch-to-Zoom + Desktop Wheel Zoom
+    // (Preserves 1-Finger Vertical pan-y Page Scroll on Touch Devices)
     // ------------------------------------------------------------------------
+    var activeTouches = new Map();
     var ptr = {
       active: false,
       pointerId: null,
@@ -2856,11 +3005,33 @@
       lastY: 0,
       moved: 0,
       captured: false,
-      dragging: false
+      dragging: false,
+      pinching: false,
+      pinchDist: 0
     };
+
+    function getTouchPinchDist() {
+      var pts = Array.from(activeTouches.values());
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
 
     function onPointerDown(e) {
       if (e.button !== undefined && e.button !== 0) return;
+
+      if (e.pointerType === 'touch') {
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size >= 2) {
+          ptr.pinching = true;
+          ptr.dragging = false;
+          ptr.active = false;
+          ptr.pinchDist = getTouchPinchDist();
+          canvasHost.style.touchAction = 'none';
+          wrapEl.classList.add('rja3d-interacted');
+          return;
+        }
+      }
+
       ptr.active = true;
       ptr.pointerId = e.pointerId;
       ptr.pointerType = e.pointerType || 'mouse';
@@ -2879,7 +3050,21 @@
     }
 
     function onPointerMove(e) {
-      if (!ptr.active || e.pointerId !== ptr.pointerId) return;
+      if (e.pointerType === 'touch' && activeTouches.has(e.pointerId)) {
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size >= 2) {
+          var nextDist = getTouchPinchDist();
+          if (ptr.pinchDist > 8 && nextDist > 8) {
+            var ratio = ptr.pinchDist / nextDist;
+            state.zoomFactor = clamp(state.zoomFactor * ratio, 0.42, 1.45);
+            computeCameraGoal(false);
+          }
+          ptr.pinchDist = nextDist;
+          return;
+        }
+      }
+
+      if (ptr.pinching || !ptr.active || e.pointerId !== ptr.pointerId) return;
       var dx = e.clientX - ptr.lastX;
       var dy = e.clientY - ptr.lastY;
       var totalX = e.clientX - ptr.startX;
@@ -2910,7 +3095,7 @@
       if (ptr.dragging) {
         state.targetYaw -= dx * 0.0092;
         if (ptr.pointerType !== 'touch') {
-          state.targetPitch = clamp(state.targetPitch + dy * 0.0066, -0.58, 0.65);
+          state.targetPitch = clamp(state.targetPitch + dy * 0.0066, -0.62, 0.68);
         }
       }
 
@@ -2919,8 +3104,20 @@
     }
 
     function onPointerEnd(e) {
+      if (e.pointerType === 'touch') {
+        activeTouches.delete(e.pointerId);
+        if (activeTouches.size < 2) {
+          canvasHost.style.touchAction = 'pan-y';
+          if (ptr.pinching && activeTouches.size === 0) {
+            ptr.pinching = false;
+            ptr.pinchDist = 0;
+            return;
+          }
+        }
+      }
+
       if (!ptr.active || e.pointerId !== ptr.pointerId) return;
-      var wasTap = !ptr.dragging && ptr.moved < 8 && e.type === 'pointerup';
+      var wasTap = !ptr.dragging && !ptr.pinching && ptr.moved < 8 && e.type === 'pointerup';
       ptr.active = false;
       ptr.dragging = false;
       canvasHost.classList.remove('rja3d-dragging');
@@ -2943,119 +3140,35 @@
       }
     }
 
+    function onWheelZoom(e) {
+      var zoomStep = e.deltaY > 0 ? 1.08 : 0.92;
+      var nextZoom = clamp(state.zoomFactor * zoomStep, 0.42, 1.45);
+      // Allow page to scroll naturally if already at max zoom-out and scrolling downward
+      if (e.deltaY > 0 && state.zoomFactor >= 1.44 && !e.ctrlKey) return;
+      if (e.deltaY < 0 && state.zoomFactor <= 0.43 && !e.ctrlKey) return;
+      e.preventDefault();
+      state.zoomFactor = nextZoom;
+      wrapEl.classList.add('rja3d-interacted');
+      computeCameraGoal(false);
+    }
+
     function onResetClick(e) {
       e.stopPropagation();
       controller.resetCamera();
+    }
+
+    function onExplodeClick(e) {
+      e.stopPropagation();
+      controller.toggleExplode();
     }
 
     canvasHost.addEventListener('pointerdown', onPointerDown);
     canvasHost.addEventListener('pointermove', onPointerMove);
     canvasHost.addEventListener('pointerup', onPointerEnd);
     canvasHost.addEventListener('pointercancel', onPointerEnd);
+    canvasHost.addEventListener('wheel', onWheelZoom, { passive: false });
     resetBtn.addEventListener('click', onResetClick);
-
-    // ------------------------------------------------------------------------
-    // Dual-Backend GPU Engine (Native WebGPU WGSL Primary ➔ WebGL2 GLSL Fallback)
-    // ------------------------------------------------------------------------
-    var rafId = 0;
-    var backendDestroy = null;
-    var resizeObserver = null;
-    var onWindowResize = function () { domSize.dirty = true; refreshAspectFromDom(true); };
-    global.addEventListener('resize', onWindowResize, { passive: true });
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(function () { domSize.dirty = true; refreshAspectFromDom(true); });
-      resizeObserver.observe(wrapEl);
-    }
-
-    function createFreshCanvas() {
-      canvasHost.innerHTML = '';
-      var cv = document.createElement('canvas');
-      cv.style.cssText = 'display:block;width:100%;height:100%;background:transparent;';
-      canvasHost.appendChild(cv);
-      return cv;
-    }
-
-    async function bootWebGPU(meshes) {
-      if (typeof navigator === 'undefined' || !navigator.gpu) return false;
-      var adapter = null;
-      try { adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); } catch (_) {}
-      if (!adapter) { try { adapter = await navigator.gpu.requestAdapter(); } catch (_) {} }
-      if (!adapter) return false;
-
-      var device = null;
-      try { device = await adapter.requestDevice(); } catch (_) { return false; }
-      if (!device || state.destroyed) return false;
-
-      var format = navigator.gpu.getPreferredCanvasFormat();
-      var cv = createFreshCanvas();
-      var context = cv.getContext('webgpu');
-      if (!context) return false;
-      context.configure({ device: device, format: format, alphaMode: 'premultiplied' });
-
-      device.pushErrorScope('validation');
-      var envMod = device.createShaderModule({ code: WGSL_MUSEUM_ENV });
-      var anatomyMod = device.createShaderModule({ code: WGSL_ANATOMY });
-      var particleMod = device.createShaderModule({ code: WGSL_PARTICLES });
-      if (typeof envMod.getCompilationInfo === 'function') {
-        var infoE = await envMod.getCompilationInfo();
-        if (infoE && infoE.messages && infoE.messages.some(function (m) { return m.type === 'error'; })) {
-          await device.popErrorScope();
-          return false;
-        }
-      }
-      if (typeof anatomyMod.getCompilationInfo === 'function') {
-        var infoA = await anatomyMod.getCompilationInfo();
-        if (infoA && infoA.messages && infoA.messages.some(function (m) { return m.type === 'error'; })) {
-          await device.popErrorScope();
-          return false;
-        }
-      }
-      if (typeof particleMod.getCompilationInfo === 'function') {
-        var infoP = await particleMod.getCompilationInfo();
-        if (infoP && infoP.messages && infoP.messages.some(function (m) { return m.type === 'error'; })) {
-          await device.popErrorScope();
-          return false;
-        }
-      }
-
-      var sceneBgl = device.createBindGroupLayout({
-        entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }]
-      });
-      var objBgl = device.createBindGroupLayout({
-        entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } }]
-      });
-      var pipeLayout = device.createPipelineLayout({ bindGroupLayouts: [sceneBgl, objBgl] });
-      var envParticleLayout = device.createPipelineLayout({ bindGroupLayouts: [sceneBgl] });
-
-      var vertexLayout = [{
-        arrayStride: 32,
-        attributes: [
-          { shaderLocation: 0, offset: 0, format: 'float32x3' },
-          { shaderLocation: 1, offset: 12, format: 'float32x3' },
-          { shaderLocation: 2, offset: 24, format: 'float32x2' }
-        ]
-      }];
-
-      var premulBlend = {
-        color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-        alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' }
-      };
-
-      var envPipeline = await device.createRenderPipelineAsync({
-        layout: envParticleLayout,
-        vertex: { module: envMod, entryPoint: 'vs_env', buffers: [] },
-        fragment: { module: envMod, entryPoint: 'fs_env', targets: [{ format: format }] },
-        primitive: { topology: 'triangle-list', cullMode: 'none' },
-        depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'always' }
-      });
-
-      var opaquePipeline = await device.createRenderPipelineAsync({
-        layout: pipeLayout,
-        vertex: { module: anatomyMod, entryPoint: 'vs_main', buffers: vertexLayout },
-        fragment: { module: anatomyMod, entryPoint: 'fs_main', targets: [{ format: format }] },
-        primitive: { topology: 'triangle-list', cullMode: 'back' },
-        depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' }
-      });
+    explodeBtn.addEventListener('click', onExplodeClick);
 
       var transPipeline = await device.createRenderPipelineAsync({
         layout: pipeLayout,
@@ -3544,6 +3657,31 @@
         computeCameraGoal(false);
       },
 
+      setExplode: function (ratio) {
+        state.targetExplode = clamp(Number(ratio) || 0.0, 0.0, 1.0);
+        syncExplodeBtnUi();
+        computeCameraGoal(false);
+      },
+
+      toggleExplode: function () {
+        var next = state.targetExplode > 0.1 ? 0.0 : 1.0;
+        controller.setExplode(next);
+        return next;
+      },
+
+      getExplode: function () {
+        return state.targetExplode;
+      },
+
+      setZoom: function (factor) {
+        state.zoomFactor = clamp(Number(factor) || 1.0, 0.42, 1.45);
+        computeCameraGoal(false);
+      },
+
+      zoomBy: function (deltaFactor) {
+        controller.setZoom(state.zoomFactor * (Number(deltaFactor) || 1.0));
+      },
+
       setScanRing: function (bool) {
         state.scanEnabled = Boolean(bool);
       },
@@ -3569,6 +3707,7 @@
       resetCamera: function () {
         state.targetYaw = 0.0;
         state.targetPitch = 0.05;
+        state.zoomFactor = 1.0;
         computeCameraGoal(false);
       },
 
@@ -3599,7 +3738,10 @@
         canvasHost.removeEventListener('pointermove', onPointerMove);
         canvasHost.removeEventListener('pointerup', onPointerEnd);
         canvasHost.removeEventListener('pointercancel', onPointerEnd);
+        canvasHost.removeEventListener('wheel', onWheelZoom);
         resetBtn.removeEventListener('click', onResetClick);
+        explodeBtn.removeEventListener('click', onExplodeClick);
+        activeTouches.clear();
 
         if (backendDestroy) {
           try { backendDestroy(); } catch (_) {}
@@ -3636,7 +3778,7 @@
   }
 
   global.RJCLOUD_ANATOMY_3D = {
-    version: '4.0.0-science-museum-rotunda',
+    version: '5.0.0-phase1-wet-pbr-raypick-explode',
     mount: mount,
     getOrgansData: cloneOrgansData,
     evalTelemetryWave: evalTelemetryWave
