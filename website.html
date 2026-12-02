@@ -387,7 +387,7 @@
     }
 
     /* ========================================================================
-     * 4. BENTO GRID & FULL-WIDTH ANATOMY 3D SCIENCE MUSEUM GALLERY
+     * 4. BENTO GRID & UNIFIED ANATOMY 3D (60% LEFT) + EXPLANATION (40% RIGHT)
      * ======================================================================== */
     .bento-main-grid {
       display: grid;
@@ -406,41 +406,36 @@
       .bento-span-5  { grid-column: span 5 / span 5; }
     }
 
-    .anatomy-full-stage {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      width: 100%;
+    .anatomy-unified-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
     }
-
-    /* Curved Architectural Neumorphic Dome Bezel (Full-Width Showcase) */
-    .vita-dome-frame {
-      position: relative;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      border-radius: 34px 34px 26px 26px / 40px 40px 24px 24px;
-      padding: 6px;
-      background: var(--neu-bg);
-      border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised-lg);
-      overflow: hidden;
-      isolation: isolate;
-      z-index: 3;
-    }
-    @media (min-width: 768px) {
-      .vita-dome-frame {
-        border-radius: 48px 48px 34px 34px / 56px 56px 32px 32px;
-        padding: 10px;
+    @media (min-width: 1024px) {
+      .anatomy-unified-card {
+        grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+        gap: 1.25rem;
       }
+    }
+    .anatomy-left-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+    .anatomy-right-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
     .vita-3d-viewport {
       position: relative;
       width: 100%;
-      height: clamp(500px, 78svh, 780px);
-      min-height: 460px;
-      border-radius: 28px 28px 20px 20px / 34px 34px 20px 20px;
+      height: clamp(460px, 68svh, 660px);
+      min-height: 440px;
+      border-radius: 26px 26px 20px 20px / 32px 32px 20px 20px;
       overflow: hidden;
       background: radial-gradient(ellipse 88% 72% at 50% 34%, #ffffff 0%, #eff3f7 56%, #d9e1ea 100%);
       box-shadow: inset 0 10px 28px rgba(148, 163, 184, 0.22), inset 0 -8px 22px rgba(148, 163, 184, 0.16);
@@ -448,7 +443,7 @@
     }
     @media (min-width: 768px) {
       .vita-3d-viewport {
-        border-radius: 38px 38px 26px 26px / 46px 46px 24px 24px;
+        border-radius: 32px 32px 24px 24px / 38px 38px 22px 22px;
       }
     }
     html[data-theme="dark"] .vita-3d-viewport {
@@ -739,7 +734,7 @@
     <!-- ======================================================================
          BENTO GRID LAYOUT:
          ROW 1: [TOP-LEFT] THAI RED CROSS STATS | [TOP-RIGHT] MYTH VS. FACT
-         ROW 2: [FULL WIDTH] ANATOMY 3D SCIENCE MUSEUM OBSERVATORY
+         ROW 2: [SINGLE UNIFIED CARD] ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%)
          ROW 3: [BENTO PAIR] PERFORMANCE DASHBOARD | LEARNING ARCHIVE
          ROW 4: [FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
          ====================================================================== -->
@@ -817,10 +812,10 @@
         </div>
       </section>
 
-      <!-- FULL-WIDTH ROW: ANATOMY 3D OBSERVATORY (1 DONOR = 8 LIVES) -->
-      <section id="sec-organs" class="bento-span-12 anatomy-full-stage" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D เต็มจอ">
-        <!-- Curved Architectural Neumorphic Dome Bezel (Full Width) -->
-        <div class="vita-dome-frame">
+      <!-- UNIFIED SINGLE CARD: ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%) -->
+      <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
+        <!-- LEFT 60%: ANATOMY 3D VIEWPORT & CONTROLS -->
+        <div class="anatomy-left-pane">
           <div class="vita-3d-viewport">
             <div id="anatomy3DHost" class="anatomy-3d-host"></div>
 
@@ -858,21 +853,21 @@
               </div>
             </div>
           </div>
+
+          <!-- Compact Observatory Controls Bar -->
+          <div class="dome-ctrl-strip">
+            <button id="btnAllOrgans" type="button" class="dome-ctrl-btn is-active">✨ รวม 8</button>
+            <button id="btnDomeMood" type="button" class="dome-ctrl-btn" title="สลับโทนแสงห้องโดม">☀️ Pearl</button>
+            <button id="btnToggleScan" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">◎ MRI</button>
+            <button id="btnTogglePhotons" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">✦ Photons</button>
+            <button id="btnToggleSolo" type="button" class="dome-ctrl-btn" aria-pressed="false">🔬 แยกเดี่ยว</button>
+            <button id="btnBackView" type="button" class="dome-ctrl-btn">🔄 หลัง</button>
+            <button id="btnResetView" type="button" class="dome-ctrl-btn" title="กลับมุมหน้าตรง">↺</button>
+          </div>
         </div>
 
-        <!-- Compact Observatory Controls Bar -->
-        <div class="dome-ctrl-strip">
-          <button id="btnAllOrgans" type="button" class="dome-ctrl-btn is-active">✨ รวม 8</button>
-          <button id="btnDomeMood" type="button" class="dome-ctrl-btn" title="สลับโทนแสงห้องโดม">☀️ Pearl</button>
-          <button id="btnToggleScan" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">◎ MRI</button>
-          <button id="btnTogglePhotons" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">✦ Photons</button>
-          <button id="btnToggleSolo" type="button" class="dome-ctrl-btn" aria-pressed="false">🔬 แยกเดี่ยว</button>
-          <button id="btnBackView" type="button" class="dome-ctrl-btn">🔄 หลัง</button>
-          <button id="btnResetView" type="button" class="dome-ctrl-btn" title="กลับมุมหน้าตรง">↺</button>
-        </div>
-
-        <!-- Organ Clinical Detail & Bilingual Voice Panel (Synced with 3D Glass Organ Selector) -->
-        <div id="organDetailBox" class="neu-card p-4 sm:p-5 space-y-2.5"></div>
+        <!-- RIGHT 40%: ORGAN CLINICAL DETAIL & BILINGUAL VOICE PANEL -->
+        <div id="organDetailBox" class="anatomy-right-pane neu-inset p-4 sm:p-6 space-y-3"></div>
       </section>
 
       <!-- BENTO LOWER PAIR: PERFORMANCE DASHBOARD (7 COLS) + LEARNING ARCHIVE (5 COLS) -->
@@ -1783,35 +1778,39 @@
         if (organDetailBox) {
           if (!cur) {
             organDetailBox.innerHTML =
-              '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่</span>' +
-                '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">420 BIO-PHOTONS • TH / EN</span>' +
-              '</div>' +
-              '<h3 class="font-display font-extrabold text-sm sm:text-base m-0">แตะเลือกอวัยวะจากปุ่มกระจกใสซ้าย–ขวา หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก</h3>' +
-              '<p class="text-[11.5px] sm:text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
-                '1 ผู้บริจาคอวัยวะสมองตายสามารถต่อชีวิตใหม่ให้ผู้ป่วยได้สูงสุด 8 ชีวิต ลากหมุนโมเดลในห้องโดมได้รอบ 360° ซูมเข้า–ออก และสลับภาษา TH / EN เพื่อรองรับทั้งชาวไทยและต่างประเทศค่ะ' +
-              '</p>';
+              '<div class="space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่</span>' +
+                  '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">420 BIO-PHOTONS • TH / EN</span>' +
+                '</div>' +
+                '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">แตะเลือกอวัยวะจากปุ่มกระจกใสซ้าย–ขวา หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก</h3>' +
+                '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
+                  '1 ผู้บริจาคอวัยวะสมองตายสามารถต่อชีวิตใหม่ให้ผู้ป่วยได้สูงสุด 8 ชีวิต ลากหมุนโมเดลในห้องโดมได้รอบ 360° ซูมเข้า–ออก และสลับภาษา TH / EN เพื่อรองรับทั้งชาวไทยและต่างประเทศค่ะ' +
+                '</p>' +
+              '</div>';
           } else {
             var voiceKey = 'organ_' + cur.id;
             var tagsHtml = cur.anatomyTags.map(function (tg) {
-              return '<span class="px-2 py-0.5 rounded-full font-display text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
+              return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10.5px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
             }).join('');
 
             organDetailBox.innerHTML =
-              '<div class="flex items-center justify-between gap-2">' +
-                '<div class="flex items-center gap-2 min-w-0">' +
-                  '<span class="text-2xl shrink-0">' + cur.icon + '</span>' +
-                  '<div class="min-w-0 leading-tight">' +
-                    '<span class="font-mono text-[9.5px] font-bold block" style="color: var(--neu-teal);">' + escapeHtml(cur.lives) + '</span>' +
-                    '<h3 class="font-display font-extrabold text-sm m-0 truncate">' + escapeHtml(cur.nameTH) + '</h3>' +
+              '<div class="space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<div class="flex items-center gap-2.5 min-w-0">' +
+                    '<span class="text-3xl shrink-0">' + cur.icon + '</span>' +
+                    '<div class="min-w-0 leading-tight">' +
+                      '<span class="font-mono text-[10px] font-bold block" style="color: var(--neu-teal);">' + escapeHtml(cur.lives) + '</span>' +
+                      '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 truncate">' + escapeHtml(cur.nameTH) + '</h3>' +
+                    '</div>' +
                   '</div>' +
+                  '<span class="font-mono text-[10.5px] font-bold shrink-0" style="color: var(--neu-rose);">' + escapeHtml(cur.cit) + '</span>' +
                 '</div>' +
-                '<span class="font-mono text-[10px] font-bold shrink-0" style="color: var(--neu-rose);">' + escapeHtml(cur.cit) + '</span>' +
+                '<div class="flex flex-wrap gap-1.5">' + tagsHtml + '</div>' +
+                '<div class="text-xs font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(cur.animLabelTH) + '</div>' +
+                '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(cur.descTH) + '</p>' +
               '</div>' +
-              '<div class="flex flex-wrap gap-1.5">' + tagsHtml + '</div>' +
-              '<div class="text-[11px] font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(cur.animLabelTH) + '</div>' +
-              '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(cur.descTH) + '</p>' +
-              '<div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t" style="border-color: var(--neu-border-soft);">' +
+              '<div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--neu-border-soft);">' +
                 '<button type="button" data-organ-voice-btn="' + voiceKey + '" class="neu-btn touch-target px-3.5 py-1.5 text-[11px] font-display font-bold" style="color: var(--neu-teal);">' +
                   '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
                   '<span>🔊 ฟังบรรยายอวัยวะนี้ (ไทย / EN)</span>' +
