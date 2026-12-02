@@ -37,6 +37,11 @@
         window.__COERJ_WEB_ANATOMY_FAILED = false;
 
         if (isRealHost) {
+          var sTrans = document.createElement('script');
+          sTrans.src = './page-transition.js?v=202780';
+          sTrans.async = false;
+          document.head.appendChild(sTrans);
+
           var sPeach = document.createElement('script');
           sPeach.src = './hero-peach-engine.js?v=202744';
           sPeach.async = false;
@@ -170,6 +175,11 @@
       --dome-ctrl-hover: rgba(30, 42, 58, 0.86);
     }
 
+    /* Native Cross-Document View Transition Support (Modern Browsers) */
+    @view-transition {
+      navigation: auto;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
     html {
       scroll-behavior: smooth;
@@ -257,7 +267,7 @@
       border-color: var(--neu-teal-soft);
     }
 
-    /* High-Contrast Primary Teal Glass Pill (NOED Login & Learning Archive CTA) */
+    /* High-Contrast Primary Teal Glass Pill (NOED Login, Learning Archive, Hall of fame & about us CTA) */
     .is-teal-glass {
       position: relative;
       display: inline-flex;
@@ -808,7 +818,7 @@
   <header class="sticky top-2.5 z-40 px-2.5 sm:px-6 pt-2">
     <nav class="neu-nav max-w-[1440px] mx-auto rounded-full px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <a href="https://www.coerj.com/" class="neu-btn w-10 h-10 p-0 shrink-0" aria-label="หน้าหลัก coerj.com" title="กลับสู่หน้าหลัก coerj.com">
+        <a href="https://www.coerj.com/" data-transition-title="กำลังกลับสู่หน้าหลัก organ cloud 2.0..." class="neu-btn w-10 h-10 p-0 shrink-0" aria-label="หน้าหลัก coerj.com" title="กลับสู่หน้าหลัก coerj.com">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 10.5L12 3l9 7.5"></path>
             <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
@@ -875,6 +885,7 @@
          ROW 2: [LOCKED SINGLE UNIFIED CARD] ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%)
          ROW 3: [LOCKED 2-COL CARD] ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard | [LOCKED] ศูนย์การเรียนย้อนหลัง
          ROW 4: [LOCKED FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
+         ROW 5: [LOCKED 6-COL] Hall of fame | [LOCKED 6-COL] about us
          ====================================================================== -->
     <div class="bento-main-grid">
 
@@ -1173,6 +1184,40 @@
         </div>
       </section>
       <!-- 🔒 END LOCKED SECTION: #sec-mdt -->
+
+      <!-- 🔒 LOCKED SECTION: #sec-hall-of-fame — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
+      <!-- BENTO ROW 5 LEFT (6 COLS): HALL OF FAME -->
+      <section id="sec-hall-of-fame" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="Hall of fame">
+        <div class="space-y-1.5 min-w-0">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">06 • HALL OF FAME</span>
+          <h2 class="font-display font-extrabold text-lg sm:text-xl m-0 leading-snug">Hall of fame</h2>
+          <p class="text-xs sm:text-sm font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">ให้ความงามที่แท้จริง ของคุณเปล่งประกาย</p>
+        </div>
+        <div class="shrink-0">
+          <a href="https://info.coerj.com/hall-of-fame" target="_blank" rel="noopener noreferrer" class="is-teal-glass touch-target px-7 py-2.5 text-xs sm:text-sm font-display">
+            <span>go</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+      <!-- 🔒 END LOCKED SECTION: #sec-hall-of-fame -->
+
+      <!-- 🔒 LOCKED SECTION: #sec-about-us — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
+      <!-- BENTO ROW 5 RIGHT (6 COLS): ABOUT US -->
+      <section id="sec-about-us" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="about us">
+        <div class="space-y-1.5 min-w-0">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">07 • ABOUT US</span>
+          <h2 class="font-display font-extrabold text-lg sm:text-xl m-0 leading-snug">about us</h2>
+          <p class="text-xs sm:text-sm font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">สวัสดี, เรา ราชวิถี!</p>
+        </div>
+        <div class="shrink-0">
+          <a href="https://info.coerj.com/" target="_blank" rel="noopener noreferrer" class="is-teal-glass touch-target px-7 py-2.5 text-xs sm:text-sm font-display">
+            <span>go</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+      <!-- 🔒 END LOCKED SECTION: #sec-about-us -->
 
     </div>
   </main>
@@ -1944,6 +1989,11 @@
         }
         syncVoiceButtonsUi();
       }
+
+      // Gently stop AI voice narration whenever global page-transition.js navigates away
+      window.addEventListener('rjcloud:before-transition', function () {
+        stopVoicePlayback();
+      });
 
       function decodeBase64Bytes(b64) {
         try {
@@ -2876,6 +2926,9 @@
         if (meta) meta.setAttribute('content', dark ? '#1c222b' : '#e6ebf0');
         if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = dark ? 'โหมดสว่าง' : 'โหมดมืด';
+        if (window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.setTheme === 'function') {
+          window.RJCLOUD_TRANSITION.setTheme(dark ? 'dark' : 'light');
+        }
         if (state.anatomyController && typeof state.anatomyController.setTheme === 'function') {
           state.anatomyController.setTheme(dark);
         }
