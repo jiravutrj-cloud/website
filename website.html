@@ -50,7 +50,7 @@
           document.head.appendChild(sPeach);
 
           var sAnatomy = document.createElement('script');
-          sAnatomy.src = './anatomy-3d-engine.js?v=202774';
+          sAnatomy.src = './anatomy-3d-engine.js?v=202775';
           sAnatomy.async = false;
           sAnatomy.onload = function () {
             window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
@@ -428,6 +428,29 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+    }
+
+    /* Structured 3-Part Clinical Organ Guide Cards */
+    .organ-guide-card {
+      background: var(--neu-bg);
+      border-radius: 16px;
+      border: 1px solid var(--neu-border);
+      box-shadow: var(--shadow-raised-sm);
+      padding: 0.72rem 0.9rem;
+    }
+    .organ-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-pressed-sm);
+      background: var(--neu-bg);
     }
 
     .vita-3d-viewport {
@@ -866,8 +889,8 @@
           </div>
         </div>
 
-        <!-- RIGHT 40%: ORGAN CLINICAL DETAIL & BILINGUAL VOICE PANEL -->
-        <div id="organDetailBox" class="anatomy-right-pane neu-inset p-4 sm:p-6 space-y-3"></div>
+        <!-- RIGHT 40%: ORGAN CLINICAL DETAIL & 3-PART GUIDE PANEL -->
+        <div id="organDetailBox" class="anatomy-right-pane neu-inset p-4 sm:p-5 space-y-3"></div>
       </section>
 
       <!-- BENTO LOWER PAIR: PERFORMANCE DASHBOARD (7 COLS) + LEARNING ARCHIVE (5 COLS) -->
@@ -1021,15 +1044,25 @@
       var STYLE_EN_STUDIO = '';
 
       // ======================================================================
-      // 1. ALL 8 ORGANS DATA + 16 BILINGUAL EDGE AUDIO CLIPS (SULAFAT CLEAN)
+      // 1. ALL 8 ORGANS DATA (3-PART CLINICAL GUIDE + 16 BILINGUAL VOICE CLIPS)
       // ======================================================================
       var EIGHT_ORGANS = [
         {
-          id: 'heart', icon: '❤️', shortTH: 'หัวใจ', nameTH: 'หัวใจ (Heart)',
-          lives: '1 ชีวิตใหม่', cit: '4 – 6 ชม.',
+          id: 'heart', icon: '❤️', shortTH: 'หัวใจ', nameTH: 'หัวใจ (Heart)', nameEN: 'Heart',
+          lives: '1 ชีวิตใหม่', livesEN: '1 New Life', cit: '4 – 6 ชม.', citEN: '4 – 6 hrs',
           anatomyTags: ['4 ห้องหัวใจ', 'เอออร์ตา 3 แขนง', 'หลอดเลือดโคโรนารี'],
           animLabelTH: '💓 สูบฉีดโลหิต Lub-Dub 72 BPM + คลื่นความดันเอออร์ตาและโคโรนารี',
-          descTH: 'ช่วยชีวิตผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้าย โรงพยาบาลราชวิถีคือผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันแห่งแรกของไทยในปี ค.ศ. 1989',
+          animLabelEN: '💓 72 BPM Lub-Dub Pumping + Aortic & Coronary Pressure Wave',
+          guideTH: {
+            how: 'ทำหน้าที่สูบฉีดเลือดที่มีออกซิเจนและสารอาหารไปเลี้ยงสมองและทุกเซลล์ทั่วร่างกายตลอด 24 ชั่วโมง (กว่า 100,000 ครั้งต่อวัน) เป็นศูนย์กลางระบบไหลเวียนโลหิตที่ร่างกายขาดไม่ได้แม้เพียงไม่กี่นาที',
+            symptoms: 'เมื่อหัวใจเสื่อมหรือล้มเหลวระยะสุดท้าย ผู้ป่วยจะเหนื่อยหอบง่ายแม้ขณะพัก นอนราบไม่ได้ต้องหนุนหมอนสูง ขาและท้องบวมน้ำ อ่อนเพลียรุนแรง ใจสั่น หน้ามืด และเสี่ยงภาวะหัวใจหยุดเต้นเฉียบพลัน',
+            afterCare: 'หลังปลูกถ่ายผู้ป่วยจะกลับมาหายใจโล่ง เดินเหินและใช้ชีวิตได้ใกล้เคียงปกติ (รพ.ราชวิถีบุกเบิกเปลี่ยนหัวใจ–ปอดแห่งแรกของไทยปี ค.ศ. 1989) ต้องรับประทานยากดภูมิคุ้มกันตรงเวลาทุกวัน คุมอาหารเค็ม–ไขมัน ออกกำลังกายตามแพทย์แนะนำ เลี่ยงการติดเชื้อ และตรวจติดตามผลสม่ำเสมอ'
+          },
+          guideEN: {
+            how: 'Pumps oxygen- and nutrient-rich blood to the brain and every cell 24/7 (over 100,000 beats/day). As the engine of circulation, the body depends on continuous cardiac output every moment.',
+            symptoms: 'In end-stage heart failure, patients experience severe shortness of breath even at rest, inability to lie flat, leg and abdominal swelling, extreme fatigue, palpitations, and risk of sudden cardiac arrest.',
+            afterCare: 'Transplantation restores breathing comfort and active daily living (pioneered in Thailand at Rajavithi Hospital in 1989). Protecting the new heart requires taking immunosuppressants strictly on schedule, limiting salt and fats, preventing infection, and regular cardiac follow-ups.'
+          },
           tele: { title: 'ECG LEAD II • P-QRS-T', val: '72', unit: 'BPM', colL: '#d9486b', colD: '#fda4af', cold: '4–6 ชม. • 4°C' },
           voiceClips: [
             {
@@ -1043,11 +1076,21 @@
           ]
         },
         {
-          id: 'lungs', icon: '🫁', shortTH: 'ปอด 2 ข้าง', nameTH: 'ปอด 2 ข้าง (Lungs)',
-          lives: 'สูงสุด 2 ชีวิต', cit: '4 – 6 ชม.',
+          id: 'lungs', icon: '🫁', shortTH: 'ปอด 2 ข้าง', nameTH: 'ปอด 2 ข้าง (Lungs)', nameEN: 'Lungs (Bilateral)',
+          lives: 'สูงสุด 2 ชีวิต', livesEN: 'Up to 2 Lives', cit: '4 – 6 ชม.', citEN: '4 – 6 hrs',
           anatomyTags: ['ปอดขวา 3 กลีบ', 'ปอดซ้าย 2 กลีบ', 'แขนงหลอดลมภายใน'],
           animLabelTH: '🌬️ ขยายตัวหายใจเข้า–ออก 15 ครั้ง/นาที + คลื่นออกซิเจนจากหลอดลม',
-          descTH: 'สามารถแยกปลูกถ่ายปอดทีละข้างหรือทั้งสองข้าง ช่วยผู้ป่วยโรคปอดเรื้อรังระยะสุดท้ายและพังผืดในปอดให้กลับมาหายใจได้ด้วยตนเองอีกครั้ง',
+          animLabelEN: '🌬️ 15 Breaths/min Expansion + Bronchial Oxygen Wave',
+          guideTH: {
+            how: 'ทำหน้าที่แลกเปลี่ยนก๊าซรับออกซิเจนจากลมหายใจเข้าสู่กระแสเลือด และขับก๊าซคาร์บอนไดออกไซด์ออกจากร่างกายอย่างต่อเนื่อง เพื่อหล่อเลี้ยงพลังงานให้สมอง หัวใจ และอวัยวะทุกส่วน',
+            symptoms: 'เมื่อปอดเสื่อมหรือเกิดพังผืดรุนแรง ผู้ป่วยจะหายใจลำบาก เหนื่อยหอบตลอดเวลา ไอเรื้อรัง ค่าออกซิเจนในเลือดต่ำ ต้องพึ่งพาถังออกซิเจนตลอด 24 ชั่วโมง และทำกิจวัตรเพียงเล็กน้อยก็หมดแรง',
+            afterCare: 'หลังปลูกถ่าย (ช่วยได้สูงสุด 2 ชีวิต) ผู้ป่วยจะกลับมาสูดลมหายใจได้ลึกและเป็นอิสระโดยไม่ต้องพึ่งออกซิเจน ดูแลถนอมปอดด้วยการทานยากดภูมิตรงเวลา สวมหน้ากากในที่แออัด เลี่ยงฝุ่น PM2.5–ควันบุหรี่ ฝึกกายภาพบำบัดปอด และตรวจสมรรถภาพปอดตามนัด'
+          },
+          guideEN: {
+            how: 'Exchanges life-sustaining oxygen into the bloodstream and removes carbon dioxide with every breath, fueling the brain, heart, and every organ system.',
+            symptoms: 'Severe pulmonary fibrosis or lung failure causes constant breathlessness, chronic cough, low blood oxygen, 24/7 dependence on oxygen tanks, and exhaustion from minimal activity.',
+            afterCare: 'Transplantation (saving up to 2 lives) restores deep, independent breathing. Long-term care includes strict immunosuppressant adherence, avoiding smoke and PM2.5, wearing masks in crowded spaces, pulmonary rehabilitation, and routine lung-function monitoring.'
+          },
           tele: { title: 'CAPNOGRAPHY • SpO2 99%', val: '15', unit: 'BR/M', colL: '#0284c7', colD: '#7dd3fc', cold: '4–6 ชม. • 4°C' },
           voiceClips: [
             {
@@ -1061,11 +1104,21 @@
           ]
         },
         {
-          id: 'liver', icon: '🫀', shortTH: 'ตับ', nameTH: 'ตับ & ถุงน้ำดี (Liver)',
-          lives: '1 – 2 ชีวิต', cit: '8 – 12 ชม.',
+          id: 'liver', icon: '🫀', shortTH: 'ตับ', nameTH: 'ตับ & ถุงน้ำดี (Liver)', nameEN: 'Liver & Gallbladder',
+          lives: '1 – 2 ชีวิต', livesEN: '1 – 2 Lives', cit: '8 – 12 ชม.', citEN: '8 – 12 hrs',
           anatomyTags: ['กลีบตับขวา–ซ้าย', 'ถุงน้ำดีสีมรกต', 'เมตาบอลิซึมสีอำพัน'],
           animLabelTH: '✨ การไหลเวียน Portal Vein + เมตาบอลิซึมสีทองอำพันทั่วกลีบตับ',
-          descTH: 'ตับสามารถแบ่งกลีบเพื่อปลูกถ่ายให้ทั้งผู้ใหญ่และเด็ก (Split Liver) ช่วยชีวิตผู้ป่วยตับวายเฉียบพลัน ตับแข็งระยะสุดท้าย และมะเร็งตับระยะเริ่มต้น',
+          animLabelEN: '✨ Portal Vein Perfusion + Hepatic Metabolic Flux',
+          guideTH: {
+            how: 'เป็นศูนย์กลางเมตาบอลิซึมและกำจัดสารพิษของร่างกาย ทำหน้าที่กรองของเสีย สร้างน้ำดีช่วยย่อยไขมัน ผลิตโปรตีนและสารช่วยแข็งตัวของเลือด รวมถึงเก็บสะสมพลังงานและวิตามินสำคัญ',
+            symptoms: 'เมื่อตับเสื่อม ตับแข็ง หรือตับวายระยะสุดท้าย ผู้ป่วยจะมีอาการตัวเหลืองตาเหลือง (ดีซ่าน) ท้องมานบวมน้ำ อาเจียนเป็นเลือด ฟกช้ำเลือดออกง่าย อ่อนเพลีย และอาจซึมสับสนจากของเสียคั่งในสมอง',
+            afterCare: 'หลังปลูกถ่าย (แบ่งกลีบ Split-Liver ช่วยได้ทั้งผู้ใหญ่และเด็กถึง 2 ชีวิต) ระบบกรองสารพิษกลับมาสมบูรณ์ อาการดีซ่านและท้องมานหายไป ดูแลถนอมตับโดยทานยากดภูมิตรงเวลา งดแอลกอฮอล์และยาสมุนไพรที่แพทย์ไม่ได้สั่ง ทานอาหารสุกสะอาด และตรวจค่าตับตามนัด'
+          },
+          guideEN: {
+            how: 'Acts as the body\'s metabolic powerhouse—filtering toxins, producing bile for digestion, synthesizing vital proteins and clotting factors, and storing energy.',
+            symptoms: 'End-stage liver disease causes jaundice (yellow skin/eyes), fluid buildup in the abdomen (ascites), internal bleeding, easy bruising, severe fatigue, and confusion from toxin buildup.',
+            afterCare: 'Split-liver transplantation can save 1 to 2 lives (adult and child), restoring clean metabolism and clearing jaundice. Protect the graft by taking immunosuppressants on time, strictly avoiding alcohol and unprescribed herbs, eating safe cooked foods, and routine liver tests.'
+          },
           tele: { title: 'HEPATIC PORTAL FLUX', val: '1.45', unit: 'L/MIN', colL: '#b45309', colD: '#fbbf24', cold: '8–12 ชม. • 4°C' },
           voiceClips: [
             {
@@ -1079,11 +1132,21 @@
           ]
         },
         {
-          id: 'kidneys', icon: '🫘', shortTH: 'ไต 2 ข้าง', nameTH: 'ไต 2 ข้าง (Kidneys)',
-          lives: '2 ชีวิตใหม่', cit: '24 – 36 ชม.',
+          id: 'kidneys', icon: '🫘', shortTH: 'ไต 2 ข้าง', nameTH: 'ไต 2 ข้าง (Kidneys)', nameEN: 'Kidneys (Bilateral)',
+          lives: '2 ชีวิตใหม่', livesEN: '2 New Lives', cit: '24 – 36 ชม.', citEN: '24 – 36 hrs',
           anatomyTags: ['ต่อมหมวกไต', 'หลอดเลือดไต', 'ท่อไตด้านหลัง'],
           animLabelTH: '💧 กรองของเสียด้านหลังช่องท้อง + คลื่นลำเลียงลงท่อไตทั้ง 2 ข้าง',
-          descTH: 'อวัยวะที่มีผู้ป่วยรอรับมากที่สุดในประเทศไทย ตั้งอยู่ด้านหลังช่องท้องพร้อมต่อมหมวกไตและหลอดเลือดไต ช่วยให้ผู้ป่วยไตวายระยะสุดท้ายหลุดพ้นจากการฟอกเลือด',
+          animLabelEN: '💧 Retroperitoneal Filtration + Bilateral Ureter Flow',
+          guideTH: {
+            how: 'ทำหน้าที่กรองของเสียและน้ำส่วนเกินออกจากเลือดเพื่อขับเป็นปัสสาวะตลอด 24 ชั่วโมง รักษาสมดุลเกลือแร่ ควบคุมความดันโลหิต และสร้างฮอร์โมนกระตุ้นเม็ดเลือดแดงกับวิตามินดีบำรุงกระดูก',
+            symptoms: 'เมื่อไตเสื่อมระยะสุดท้าย ผู้ป่วยจะปัสสาวะน้อยลง บวมตามใบหน้าและขา ซีด เหนื่อยง่าย คลื่นไส้เบื่ออาหาร คันตามผิวหนัง ความดันสูง และต้องฟอกเลือดด้วยเครื่องไตเทียมหรือล้างไตทางหน้าท้องตลอดชีวิต',
+            afterCare: 'หลังปลูกถ่าย (ช่วยได้ถึง 2 ชีวิต) ผู้ป่วยจะหลุดพ้นจากการฟอกเลือด กลับไปทำงาน เดินทาง และมีคุณภาพชีวิตที่ดีขึ้นมาก ดูแลถนอมไตใหม่โดยทานยากดภูมิตรงเวลาทุกวัน ดื่มน้ำสะอาดให้เพียงพอ เลี่ยงอาหารเค็มจัดและยาแก้ปวดกลุ่ม NSAIDs และตรวจค่าไตตามนัดสม่ำเสมอ'
+          },
+          guideEN: {
+            how: 'Filters waste and excess fluid into urine 24/7, balances electrolytes, regulates blood pressure, and produces hormones for red blood cells and bone strength.',
+            symptoms: 'End-stage kidney failure causes reduced urination, swelling, anemia, fatigue, nausea, itchy skin, high blood pressure, and lifelong reliance on hemodialysis or peritoneal dialysis.',
+            afterCare: 'Kidney transplantation (saving 2 lives) frees patients from dialysis and restores energy and freedom. Protect the new kidney with strict daily immunosuppressants, proper hydration, low-sodium meals, avoiding NSAID painkillers, and regular renal check-ups.'
+          },
           tele: { title: 'RENAL FILTRATION WAVE', val: '108', unit: 'eGFR', colL: '#7c3aed', colD: '#c4b5fd', cold: '24–36 ชม. • 4°C' },
           voiceClips: [
             {
@@ -1097,11 +1160,21 @@
           ]
         },
         {
-          id: 'pancreas', icon: '🧬', shortTH: 'ตับอ่อน', nameTH: 'ตับอ่อน (Pancreas)',
-          lives: '1 ชีวิตใหม่', cit: '12 – 18 ชม.',
+          id: 'pancreas', icon: '🧬', shortTH: 'ตับอ่อน', nameTH: 'ตับอ่อน (Pancreas)', nameEN: 'Pancreas',
+          lives: '1 ชีวิตใหม่', livesEN: '1 New Life', cit: '12 – 18 ชม.', citEN: '12 – 18 hrs',
           anatomyTags: ['กลุ่มเซลล์ไอส์เล็ต', 'ท่อตับอ่อน', 'ส่วนโค้งดูโอดีนัม'],
           animLabelTH: '🧬 กะพริบหลั่งอินซูลินจากกลุ่มเซลล์ไอส์เล็ตตามท่อตับอ่อนสู่ดูโอดีนัม',
-          descTH: 'ช่วยฟื้นฟูการสร้างอินซูลินในผู้ป่วยเบาหวานชนิดที่ 1 รุนแรงที่มีภาวะแทรกซ้อนทางไต โอบรับพอดีในส่วนโค้งลำไส้เล็กส่วนต้น (Duodenal C-Loop)',
+          animLabelEN: '🧬 Islet Insulin Secretion Along Pancreatic Duct',
+          guideTH: {
+            how: 'ทำหน้าที่ผลิตฮอร์โมนอินซูลินจากกลุ่มเซลล์ไอส์เล็ตเพื่อควบคุมระดับน้ำตาลในเลือดให้สมดุลตลอดวัน และสร้างเอนไซม์ช่วยย่อยคาร์โบไฮเดรต โปรตีน และไขมันในลำไส้เล็ก',
+            symptoms: 'เมื่อตับอ่อนเสื่อมหรือหยุดสร้างอินซูลิน (เบาหวานชนิดที่ 1 รุนแรง) น้ำตาลในเลือดจะเหวี่ยงรุนแรง เสี่ยงภาวะน้ำตาลต่ำเฉียบพลันจนหมดสติโดยไม่รู้ตัว และเกิดโรคแทรกซ้อนที่ไต ดวงตา เส้นประสาท และหลอดเลือด',
+            afterCare: 'หลังปลูกถ่ายร่างกายจะกลับมาสร้างอินซูลินได้เองตามธรรมชาติ ลดการฉีดอินซูลินและชะลอโรคแทรกซ้อนรุนแรง ดูแลถนอมตับอ่อนโดยทานยากดภูมิตรงเวลา ควบคุมอาหารและน้ำหนักตัว งดสูบบุหรี่–แอลกอฮอล์ และตรวจระดับน้ำตาลกับค่าเอนไซม์ตับอ่อนตามนัด'
+          },
+          guideEN: {
+            how: 'Produces insulin from islet cells to keep blood glucose balanced and secretes digestive enzymes into the duodenum to break down nutrients.',
+            symptoms: 'In severe type 1 diabetes, blood sugar swings dangerously—risking sudden unconsciousness from hypoglycemia as well as progressive kidney, eye, nerve, and vascular complications.',
+            afterCare: 'Transplantation restores natural insulin production, stabilizes blood sugar, and helps halt diabetic complications. Long-term care requires timely immunosuppressants, balanced nutrition, weight control, avoiding tobacco/alcohol, and routine glucose and enzyme checks.'
+          },
           tele: { title: 'ISLET INSULIN PULSE', val: '88', unit: 'mg/dL', colL: '#b45309', colD: '#fde68a', cold: '12–18 ชม. • 4°C' },
           voiceClips: [
             {
@@ -1115,11 +1188,21 @@
           ]
         },
         {
-          id: 'intestine', icon: '🩹', shortTH: 'ลำไส้เล็ก', nameTH: 'ลำไส้เล็ก (Small Intestine)',
-          lives: '1 ชีวิตใหม่', cit: '6 – 8 ชม.',
+          id: 'intestine', icon: '🩹', shortTH: 'ลำไส้เล็ก', nameTH: 'ลำไส้เล็ก (Small Intestine)', nameEN: 'Small Intestine',
+          lives: '1 ชีวิตใหม่', livesEN: '1 New Life', cit: '6 – 8 ชม.', citEN: '6 – 8 hrs',
           anatomyTags: ['ขดลำไส้ 3 มิติ', 'คลื่น Peristalsis', 'การดูดซึมสารอาหาร'],
           animLabelTH: '〰️ คลื่นบีบตัว 3 มิติ (Peristalsis) เคลื่อนตัวต่อเนื่องตลอดขดลำไส้',
-          descTH: 'มอบโอกาสให้ผู้ป่วยภาวะลำไส้ล้มเหลวถาวรที่ไม่สามารถรับสารอาหารทางปากได้ กลับมาดูดซึมสารอาหารและดำเนินชีวิตได้อย่างปกติ',
+          animLabelEN: '〰️ 3D Enteric Peristalsis Wave Along Coiled Loops',
+          guideTH: {
+            how: 'ทำหน้าที่ย่อยและดูดซึมสารอาหาร วิตามิน เกลือแร่ และน้ำเกือบทั้งหมดของร่างกายเข้าสู่กระแสเลือด เพื่อนำไปสร้างพลังงาน การเจริญเติบโต และซ่อมแซมเซลล์ทั่วร่างกาย',
+            symptoms: 'เมื่อลำไส้เล็กล้มเหลวถาวร ผู้ป่วยจะไม่สามารถดูดซึมอาหารได้ เกิดภาวะท้องเสียรุนแรง ขาดสารอาหาร น้ำหนักลดฮวบ ต้องพึ่งการให้สารอาหารทางหลอดเลือดดำตลอดชีวิต ซึ่งเสี่ยงติดเชื้อในกระแสเลือดและตับวาย',
+            afterCare: 'หลังปลูกถ่ายผู้ป่วยจะกลับมารับประทานอาหารทางปากและดูดซึมสารอาหารได้เอง ลดการพึ่งพาสายอาหารทางหลอดเลือด ดูแลถนอมลำไส้โดยทานยากดภูมิเคร่งครัด ทานอาหารปรุงสุกใหม่สะอาด ป้องกันการติดเชื้อทางเดินอาหาร และสังเกตอาการถ่ายเหลวผิดปกติพบแพทย์ทันที'
+          },
+          guideEN: {
+            how: 'Digests and absorbs nearly all nutrients, vitamins, minerals, and water into the bloodstream to sustain energy, growth, and tissue repair.',
+            symptoms: 'Permanent intestinal failure causes severe malabsorption, chronic diarrhea, malnutrition, and lifelong dependence on IV nutrition (TPN), carrying high risks of bloodstream infection and liver injury.',
+            afterCare: 'Transplantation enables patients to eat orally and absorb nutrition naturally again. Graft protection requires strict immunosuppressants, freshly cooked hygienic meals, infection prevention, and prompt medical review for any unusual bowel changes.'
+          },
           tele: { title: 'ENTERIC PERISTALSIS', val: '11.4', unit: 'CPM', colL: '#c2410c', colD: '#fdba74', cold: '6–8 ชม. • 4°C' },
           voiceClips: [
             {
@@ -1133,11 +1216,21 @@
           ]
         },
         {
-          id: 'corneas', icon: '👁️', shortTH: 'กระจกตา', nameTH: 'กระจกตา 2 ดวง (Corneas)',
-          lives: 'คืนแสงสว่าง 2 ราย', cit: '7 – 14 วัน',
+          id: 'corneas', icon: '👁️', shortTH: 'กระจกตา', nameTH: 'กระจกตา 2 ดวง (Corneas)', nameEN: 'Corneas (Bilateral)',
+          lives: 'คืนแสงสว่าง 2 ราย', livesEN: 'Sight for 2 People', cit: '7 – 14 วัน', citEN: '7 – 14 days',
           anatomyTags: ['กระจกตาใส', 'ม่านตาสีฟ้าคราม', 'เส้นประสาทตา'],
           animLabelTH: '👁️ ปรับโฟกัสการหักเหแสงผ่านกระจกตาใสส่งสัญญาณสู่เส้นประสาทตา',
-          descTH: 'ช่วยคืนการมองเห็นให้ผู้พิการทางสายตาจากกระจกตาขุ่นมัวหรือบาดเจ็บ เก็บรักษาในน้ำยาพิเศษของธนาคารดวงตาสภากาชาดไทยได้นาน 7–14 วัน',
+          animLabelEN: '👁️ Optical Refraction Focus to Optic Nerve',
+          guideTH: {
+            how: 'เป็นเนื้อเยื่อใสทรงโดมด้านหน้าสุดของดวงตา ทำหน้าที่รับและหักเหแสงให้โฟกัสลงบนจอประสาทตาอย่างคมชัด พร้อมทำหน้าที่เป็นเกราะป้องกันฝุ่นและเชื้อโรคเข้าสู่ลูกตา',
+            symptoms: 'เมื่อกระจกตาเสื่อม ขุ่นมัว เป็นฝ้า หรือมีแผลเป็นจากการติดเชื้อและอุบัติเหตุ ผู้ป่วยจะมีอาการตามัวลงเรื่อยๆ แพ้แสง ปวดตา จนอาจสูญเสียการมองเห็นและไม่สามารถใช้ชีวิตประจำวันได้ด้วยตนเอง',
+            afterCare: 'หลังปลูกถ่ายกระจกตาจะช่วยคืนแสงสว่างและการมองเห็นให้ผู้ป่วยได้ถึง 2 ท่าน ดูแลถนอมดวงตาโดยหยอดยาตามจักษุแพทย์สั่งอย่างเคร่งครัด ห้ามขยี้ตา ระวังไม่ให้น้ำไม่สะอาดเข้าตาหรือถูกกระแทก และรีบพบแพทย์ทันทีหากตาแดง ปวดตา หรือตามัวลง'
+          },
+          guideEN: {
+            how: 'The clear, dome-shaped front window of the eye that focuses light sharply onto the retina while shielding the eye from dust and microbes.',
+            symptoms: 'Corneal clouding, scarring, or degeneration causes progressive blurred vision, light sensitivity, eye pain, and eventually corneal blindness that limits daily independence.',
+            afterCare: 'Corneal transplantation restores clear sight for up to 2 recipients. Protect the graft by using prescribed eye drops faithfully, never rubbing the eyes, shielding from injury or unclean water, and seeking immediate eye care if redness, pain, or blurriness occurs.'
+          },
           tele: { title: 'OPTICAL REFRACTION', val: '43.2', unit: 'DIOPT', colL: '#0369a1', colD: '#7dd3fc', cold: '7–14 วัน • EYE' },
           voiceClips: [
             {
@@ -1151,11 +1244,21 @@
           ]
         },
         {
-          id: 'tissues', icon: '✨', shortTH: 'เนื้อเยื่อ', nameTH: 'ลิ้นหัวใจ กระดูก & ผิวหนัง',
-          lives: 'ช่วยได้อีกหลายสิบราย', cit: 'ธนาคารเนื้อเยื่อ',
+          id: 'tissues', icon: '✨', shortTH: 'เนื้อเยื่อ', nameTH: 'ลิ้นหัวใจ กระดูก & ผิวหนัง', nameEN: 'Heart Valves, Bone & Skin',
+          lives: 'ช่วยได้อีกหลายสิบราย', livesEN: 'Dozens More Lives', cit: 'ธนาคารเนื้อเยื่อ', citEN: 'Tissue Bank',
           anatomyTags: ['ลิ้นหัวใจ 3 แฉก', 'ซี่โครง 7 คู่', 'โครงกระดูกและเนื้อเยื่อ'],
           animLabelTH: '⚡ จังหวะเปิด–ปิดลิ้นหัวใจ 3 แฉก + คลื่นฟื้นฟูโครงสร้างซี่โครงและกระดูก',
-          descTH: 'เนื้อเยื่อจากผู้บริจาค 1 ท่านสามารถช่วยเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยไฟไหม้น้ำร้อนลวก และผู้ป่วยเนื้องอกกระดูกได้อีกหลายสิบชีวิต',
+          animLabelEN: '⚡ Tri-Leaflet Valve Motion + Skeletal Regeneration',
+          guideTH: {
+            how: 'ลิ้นหัวใจควบคุมทิศทางการไหลของเลือดไม่ให้ไหลย้อนกลับ กระดูกเป็นโครงสร้างค้ำจุนการเคลื่อนไหว และผิวหนังเป็นเกราะป้องกันการติดเชื้อและรักษาสมดุลน้ำ–อุณหภูมิของร่างกาย',
+            symptoms: 'เมื่อเนื้อเยื่อเหล่านี้ผิดปกติหรือเสียหาย เช่น เด็กหัวใจพิการแต่กำเนิดจะมีอาการเขียวเหนื่อยง่าย ผู้ป่วยเนื้องอกกระดูกเสี่ยงต้องตัดแขนขา และผู้ป่วยไฟไหม้รุนแรงเสี่ยงสูญเสียน้ำและติดเชื้อถึงชีวิต',
+            afterCare: 'การปลูกถ่ายเนื้อเยื่อช่วยซ่อมแซมลิ้นหัวใจ รักษาแขนขาให้กลับมาเดินได้ และปิดแผลไฟไหม้ช่วยชีวิตได้อีกหลายสิบราย ดูแลโดยรักษาความสะอาดแผล ทำกายภาพบำบัดฟื้นฟูตามแผน ป้องกันการติดเชื้อ และพบแพทย์ตรวจติดตามผลตามนัดอย่างสม่ำเสมอ'
+          },
+          guideEN: {
+            how: 'Heart valves guide one-way blood flow, bone provides structural support and mobility, and skin forms the vital barrier against infection and fluid loss.',
+            symptoms: 'Congenital valve defects cause cyanosis and fatigue in children, bone tumors threaten limb loss, and severe burns lead to life-threatening fluid loss and infection.',
+            afterCare: 'Tissue grafts repair valves, save limbs, and cover severe burns for dozens of patients. Recovery focuses on clean wound care, guided physiotherapy, infection prevention, and scheduled specialist follow-ups.'
+          },
           tele: { title: 'VALVE DOPPLER • REGEN', val: '3.4', unit: 'cm²', colL: '#247870', colD: '#5eead4', cold: 'TISSUE BANK' },
           voiceClips: [
             {
@@ -1342,6 +1445,7 @@
 
       var state = {
         isDark: (document.documentElement.getAttribute('data-theme') || 'light') === 'dark',
+        lang: 'th',
         selectedOrganId: null,
         isSoloMode: false,
         scanEnabled: true,
@@ -1735,13 +1839,16 @@
       }
 
       // ======================================================================
-      // 6. 8 ORGANS INTERACTIVE MAP & DOME HUD SYNC
+      // 6. 8 ORGANS INTERACTIVE MAP, 3-PART CLINICAL GUIDE & DOME HUD SYNC
       // ======================================================================
       function syncDomeHeaderAndVitals() {
         var cur = findOrgan(state.selectedOrganId);
         var dark = state.isDark;
+        var isEn = state.lang === 'en';
         if (domeOrganBadge) {
-          domeOrganBadge.textContent = cur ? (cur.icon + ' ' + cur.nameTH) : '✨ รวมทั้ง 8 อวัยวะ';
+          domeOrganBadge.textContent = cur
+            ? (cur.icon + ' ' + (isEn ? cur.nameEN : cur.nameTH))
+            : (isEn ? '✨ All 8 Organs' : '✨ รวมทั้ง 8 อวัยวะ');
         }
         if (vitTitle) vitTitle.textContent = cur ? cur.tele.title : 'ECG • RESP • PERF';
         if (vitVal) vitVal.textContent = cur ? cur.tele.val : '72';
@@ -1774,48 +1881,121 @@
 
       function renderOrganMap() {
         var cur = findOrgan(state.selectedOrganId);
+        var isEn = state.lang === 'en';
 
         if (organDetailBox) {
           if (!cur) {
             organDetailBox.innerHTML =
               '<div class="space-y-3">' +
                 '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                  '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่</span>' +
+                  '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">' +
+                    (isEn ? 'ANATOMY 3D • 1 DONOR = 8 NEW LIVES' : 'ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่') +
+                  '</span>' +
                   '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">420 BIO-PHOTONS • TH / EN</span>' +
                 '</div>' +
-                '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">แตะเลือกอวัยวะจากปุ่มกระจกใสซ้าย–ขวา หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก</h3>' +
-                '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
-                  '1 ผู้บริจาคอวัยวะสมองตายสามารถต่อชีวิตใหม่ให้ผู้ป่วยได้สูงสุด 8 ชีวิต ลากหมุนโมเดลในห้องโดมได้รอบ 360° ซูมเข้า–ออก และสลับภาษา TH / EN เพื่อรองรับทั้งชาวไทยและต่างประเทศค่ะ' +
+                '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">' +
+                  (isEn
+                    ? 'Select any organ from the glass buttons or tap directly on the 3D model to explore'
+                    : 'แตะเลือกอวัยวะจากปุ่มกระจกใสซ้าย–ขวา หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก') +
+                '</h3>' +
+                '<p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
+                  (isEn
+                    ? 'Each organ opens a complete 3-part medical guide so patients, families, and learners understand the full journey of organ transplantation:'
+                    : 'เมื่อเลือกแต่ละอวัยวะ ระบบจะอธิบายข้อมูลทางการแพทย์เข้าใจง่ายครบทั้ง 3 มิติสำคัญ ดังนี้ค่ะ:') +
                 '</p>' +
+                '<div class="space-y-2 pt-1">' +
+                  '<div class="organ-guide-card flex items-start gap-2.5">' +
+                    '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
+                    '<div class="min-w-0">' +
+                      '<div class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
+                        (isEn ? 'How It Works & Why It Matters' : 'อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
+                      '</div>' +
+                      '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
+                        (isEn ? 'Core physiological role keeping the human body alive every day.' : 'บทบาทหน้าที่หลักทางสรีรวิทยาที่คอยหล่อเลี้ยงร่างกายตลอด 24 ชั่วโมง') +
+                      '</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="organ-guide-card flex items-start gap-2.5">' +
+                    '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
+                    '<div class="min-w-0">' +
+                      '<div class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
+                        (isEn ? 'Symptoms When the Organ Fails' : 'อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
+                      '</div>' +
+                      '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
+                        (isEn ? 'Warning signs and daily hardships faced by patients with end-stage organ failure.' : 'สัญญาณเตือนและผลกระทบที่ผู้ป่วยต้องเผชิญเมื่ออวัยวะเสื่อมระยะสุดท้าย') +
+                      '</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="organ-guide-card flex items-start gap-2.5">' +
+                    '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
+                    '<div class="min-w-0">' +
+                      '<div class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
+                        (isEn ? 'Life After Transplant & Long-Term Organ Care' : 'สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
+                      '</div>' +
+                      '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
+                        (isEn ? 'New quality of life gained and essential daily habits to protect the transplanted organ.' : 'ชีวิตใหม่ที่ผู้ป่วยได้รับและวิธีดูแลตนเองเพื่อรักษาอวัยวะใหม่ให้อยู่ด้วยกันไปนานๆ') +
+                      '</p>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
               '</div>';
           } else {
             var voiceKey = 'organ_' + cur.id;
+            var g = isEn ? cur.guideEN : cur.guideTH;
             var tagsHtml = cur.anatomyTags.map(function (tg) {
-              return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10.5px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
+              return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
             }).join('');
 
             organDetailBox.innerHTML =
-              '<div class="space-y-3">' +
+              '<div class="space-y-2.5">' +
                 '<div class="flex items-center justify-between gap-2">' +
                   '<div class="flex items-center gap-2.5 min-w-0">' +
                     '<span class="text-3xl shrink-0">' + cur.icon + '</span>' +
                     '<div class="min-w-0 leading-tight">' +
-                      '<span class="font-mono text-[10px] font-bold block" style="color: var(--neu-teal);">' + escapeHtml(cur.lives) + '</span>' +
-                      '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 truncate">' + escapeHtml(cur.nameTH) + '</h3>' +
+                      '<span class="font-mono text-[10px] font-bold block" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.livesEN : cur.lives) + '</span>' +
+                      '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 truncate">' + escapeHtml(isEn ? cur.nameEN : cur.nameTH) + '</h3>' +
                     '</div>' +
                   '</div>' +
-                  '<span class="font-mono text-[10.5px] font-bold shrink-0" style="color: var(--neu-rose);">' + escapeHtml(cur.cit) + '</span>' +
+                  '<span class="font-mono text-[10.5px] font-bold shrink-0" style="color: var(--neu-rose);">' + escapeHtml(isEn ? cur.citEN : cur.cit) + '</span>' +
                 '</div>' +
                 '<div class="flex flex-wrap gap-1.5">' + tagsHtml + '</div>' +
-                '<div class="text-xs font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(cur.animLabelTH) + '</div>' +
-                '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(cur.descTH) + '</p>' +
+                '<div class="text-[11.5px] font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.animLabelEN : cur.animLabelTH) + '</div>' +
+                '<div class="space-y-2 pt-0.5">' +
+                  '<div class="organ-guide-card space-y-1">' +
+                    '<div class="flex items-center gap-2">' +
+                      '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
+                      '<span class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
+                        (isEn ? 'How It Works & Importance to the Body' : 'การทำงานและความสำคัญต่อร่างกาย') +
+                      '</span>' +
+                    '</div>' +
+                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(g.how) + '</p>' +
+                  '</div>' +
+                  '<div class="organ-guide-card space-y-1">' +
+                    '<div class="flex items-center gap-2">' +
+                      '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
+                      '<span class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
+                        (isEn ? 'Symptoms When This Organ Fails' : 'อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
+                      '</span>' +
+                    '</div>' +
+                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(g.symptoms) + '</p>' +
+                  '</div>' +
+                  '<div class="organ-guide-card space-y-1">' +
+                    '<div class="flex items-center gap-2">' +
+                      '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
+                      '<span class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
+                        (isEn ? 'After Transplant: Life Gained & Organ Care' : 'หลังปลูกถ่าย: สิ่งที่ได้รับ & การดูแลถนอมอวัยวะ') +
+                      '</span>' +
+                    '</div>' +
+                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">' + escapeHtml(g.afterCare) + '</p>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
               '<div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--neu-border-soft);">' +
                 '<button type="button" data-organ-voice-btn="' + voiceKey + '" class="neu-btn touch-target px-3.5 py-1.5 text-[11px] font-display font-bold" style="color: var(--neu-teal);">' +
                   '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
-                  '<span>🔊 ฟังบรรยายอวัยวะนี้ (ไทย / EN)</span>' +
+                  '<span>' + (isEn ? '🔊 Listen Organ Guide (TH / EN)' : '🔊 ฟังบรรยายอวัยวะนี้ (ไทย / EN)') + '</span>' +
                 '</button>' +
-                '<button type="button" id="btnOrganBackAll" class="neu-btn px-3 py-1.5 text-[10.5px] font-display font-bold">← รวมทั้ง 8</button>' +
+                '<button type="button" id="btnOrganBackAll" class="neu-btn px-3 py-1.5 text-[10.5px] font-display font-bold">' + (isEn ? '← All 8' : '← รวมทั้ง 8') + '</button>' +
               '</div>';
 
             var organVoiceBtn = organDetailBox.querySelector('[data-organ-voice-btn]');
@@ -2241,6 +2421,7 @@
             state.anatomyController = window.RJCLOUD_ANATOMY_3D.mount({
               hostEl: anatomy3DHost,
               isDark: state.isDark,
+              initialLang: state.lang,
               scanEnabled: state.scanEnabled,
               photonsEnabled: state.photonsEnabled,
               domeMood: state.domeMood,
@@ -2248,6 +2429,11 @@
               showOrganOverlay: true,
               onSelectOrgan: function (organId) {
                 selectOrganEverywhere(organId, true);
+              },
+              onLanguageChange: function (lang) {
+                state.lang = lang === 'en' ? 'en' : 'th';
+                syncDomeHeaderAndVitals();
+                renderOrganMap();
               },
               onEngineReady: function (info) {
                 if (domeBackendBadge) {
