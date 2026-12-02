@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -47,12 +46,12 @@
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Apple-Inspired Thai Typography -->
+  <!-- 2. Tailwind CSS & Retina-Crisp Apple-Inspired Thai Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -74,16 +73,16 @@
 
   <style>
     /* ========================================================================
-     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS (STANDARD LIGHT & DARK NEUMORPHIC)
+     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS (RETINA DISPLAY HIGH-CONTRAST)
      * ======================================================================== */
     :root, html[data-theme="light"] {
       --shell-bg: #e6ebf0;
-      --shell-text: #1b2735;
-      --shell-muted: #5a6d82;
-      --accent-teal: #247870;
-      --accent-rose: #d9486b;
-      --card-border: rgba(255, 255, 255, 0.86);
-      --card-border-hover: rgba(36, 120, 112, 0.45);
+      --shell-text: #0f172a;
+      --shell-muted: #475569;
+      --accent-teal: #17665f;
+      --accent-rose: #c83357;
+      --card-border: rgba(255, 255, 255, 0.88);
+      --card-border-hover: rgba(23, 102, 95, 0.48);
       --card-shadow: 14px 14px 30px #c3ccd8, -12px -12px 26px #ffffff;
       --btn-shadow-raised: 6px 6px 14px #c5ced9, -6px -6px 14px #ffffff;
       --btn-shadow-pressed: inset 4px 4px 9px #c5ced9, inset -4px -4px 9px #ffffff;
@@ -91,15 +90,20 @@
 
     html[data-theme="dark"] {
       --shell-bg: #141923;
-      --shell-text: #f4f7fb;
-      --shell-muted: #9eb0c7;
+      --shell-text: #f8fafc;
+      --shell-muted: #cbd5e1;
       --accent-teal: #5eead4;
       --accent-rose: #fda4af;
-      --card-border: rgba(255, 255, 255, 0.11);
-      --card-border-hover: rgba(253, 230, 138, 0.45);
-      --card-shadow: 0 26px 64px -22px rgba(2, 6, 18, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      --card-border: rgba(255, 255, 255, 0.12);
+      --card-border-hover: rgba(253, 230, 138, 0.48);
+      --card-shadow: 0 26px 64px -22px rgba(2, 6, 18, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
       --btn-shadow-raised: 6px 6px 14px #0a0e16, -5px -5px 12px #202838;
       --btn-shadow-pressed: inset 4px 4px 10px #0a0e16, inset -4px -4px 10px #202838;
+    }
+
+    /* Native Cross-Document View Transition Support (Modern Browsers) */
+    @view-transition {
+      navigation: auto;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -111,6 +115,8 @@
       overflow-x: clip;
       overflow-y: auto;
       background-color: var(--shell-bg);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
     body {
       margin: 0;
@@ -124,7 +130,28 @@
       overflow-y: visible;
       touch-action: pan-y;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-optical-sizing: auto;
+      font-kerning: normal;
+      font-feature-settings: "kern" 1, "liga" 1;
       transition: background-color 0.32s ease, color 0.32s ease;
+    }
+
+    /* Retina Display Ultra-Crisp Typography Refinement */
+    h1, h2, h3, h4, .font-display {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      letter-spacing: -0.012em;
+    }
+    .font-mono {
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    p, span, a, button {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .shell-bg-grid {
@@ -244,8 +271,8 @@
       gap: 8px;
       padding: 10px 22px;
       border-radius: 9999px;
-      background: rgba(8, 15, 34, 0.52);
-      border: 1px solid rgba(255, 244, 224, 0.42);
+      background: rgba(8, 15, 34, 0.56);
+      border: 1px solid rgba(255, 244, 224, 0.45);
       color: #ffffff;
       font-family: 'Prompt', 'Anuphan', sans-serif;
       font-size: 12.5px;
@@ -256,8 +283,8 @@
       animation: introHintPulse 2.6s ease-in-out infinite;
     }
     .portal-intro-card:hover:not(.is-gliding) .intro-tap-pill {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(253, 230, 138, 0.85);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(253, 230, 138, 0.88);
       transform: translateY(-1px);
     }
     .portal-intro-card.is-gliding .intro-tap-pill {
@@ -319,10 +346,27 @@
       border: 1px solid var(--card-border);
       box-shadow: var(--card-shadow);
       transition:
-        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.3s ease;
+        border-color 0.28s ease,
+        box-shadow 0.32s ease;
     }
+    .bento-tile.is-clickable-card {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bento-tile.is-clickable-card:hover {
+      border-color: var(--card-border-hover);
+      transform: translate3d(0, -2px, 0);
+    }
+    .bento-tile.is-clickable-card:active {
+      transform: scale(0.992);
+    }
+    .bento-tile.is-clickable-card:focus-visible {
+      outline: 2.5px solid var(--accent-teal);
+      outline-offset: 3px;
+    }
+
     .bento-stage-grid.is-focusing .bento-tile.card-recede {
       transform: translate3d(0, 12px, 0) scale(0.955);
       opacity: 0.30;
@@ -414,15 +458,15 @@
     .welcome-word {
       position: relative;
       display: inline-block;
-      font-weight: 400;
-      letter-spacing: -0.025em;
+      font-weight: 500;
+      letter-spacing: -0.024em;
       line-height: 0.98;
       background-image: linear-gradient(100deg, #ffffff 0%, #fffbeb 26%, #fde68a 48%, #fbcfe8 70%, #ffffff 100%);
       background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 8px 22px rgba(8, 12, 32, 0.62));
+      filter: drop-shadow(0 4px 14px rgba(8, 12, 32, 0.65));
       animation: welcomeWordShimmer 5.6s linear infinite;
     }
     @keyframes welcomeWordShimmer {
@@ -488,9 +532,13 @@
     }
 
     /* ========================================================================
-     * 4. BOTTOM-LEFT TILE: AUTOPLAYING VIMEO -> WEBSITE ORGAN CLOUD 2.0
+     * 4. BOTTOM-LEFT TILE: FULL-CARD CLICKABLE VIMEO -> WEBSITE ORGAN CLOUD 2.0
      * ======================================================================== */
-    .video-portal-card { background: #030816; isolation: isolate; }
+    .video-portal-card {
+      background: #030816;
+      isolation: isolate;
+      cursor: pointer;
+    }
     .vimeo-cover-frame {
       position: absolute;
       top: 50%;
@@ -500,24 +548,24 @@
       pointer-events: none;
     }
     .video-cta-pill {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.42);
       color: #ffffff;
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
-      box-shadow: 0 8px 24px -6px rgba(6, 12, 28, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.38);
-      text-shadow: 0 1px 6px rgba(6, 12, 28, 0.55);
+      box-shadow: 0 8px 24px -6px rgba(6, 12, 28, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      text-shadow: 0 1px 3px rgba(6, 12, 28, 0.65);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
     }
     .video-portal-card:hover .video-cta-pill {
-      background: rgba(255, 255, 255, 0.26);
-      border-color: rgba(255, 255, 255, 0.80);
-      box-shadow: 0 12px 30px -6px rgba(6, 12, 28, 0.48), 0 0 18px rgba(255, 255, 255, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.60);
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 30px -6px rgba(6, 12, 28, 0.48), 0 0 18px rgba(255, 255, 255, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.62);
       color: #ffffff;
       transform: translateX(3px);
     }
 
-    /* Animated Ultra-Smooth Bilingual Button Label Swap (TH ⇄ EN • Silky Cross-Dissolve + Micro-Float) */
+    /* Animated Ultra-Smooth Bilingual Button Label Swap (TH <-> EN) */
     .bilingual-swap-box {
       position: relative;
       display: inline-grid;
@@ -553,11 +601,12 @@
     }
 
     /* ========================================================================
-     * 5. RIGHT TILE: NEW BEGINNING DAWN PEACH SANCTUARY
+     * 5. RIGHT TILE: FULL-CARD CLICKABLE DAWN PEACH SANCTUARY (E-LEARNING)
      * ======================================================================== */
     .moonlit-cliff-card {
       background: linear-gradient(180deg, #16254c 0%, #6c5276 38%, #fab8ae 56%, #22304b 76%, #0b1020 100%);
       isolation: isolate;
+      cursor: pointer;
     }
     .moonlit-vignette {
       position: absolute;
@@ -568,35 +617,35 @@
         radial-gradient(ellipse 92% 76% at 50% 40%, transparent 52%, rgba(8, 13, 28, 0.28) 100%),
         linear-gradient(180deg, rgba(10, 16, 34, 0.16) 0%, transparent 22%, transparent 56%, rgba(10, 14, 28, 0.46) 74%, rgba(8, 12, 24, 0.80) 92%, rgba(6, 10, 20, 0.90) 100%);
     }
-    .cliff-text-zone { position: relative; text-shadow: 0 4px 24px rgba(1, 5, 16, 0.96); }
+    .cliff-text-zone { position: relative; text-shadow: 0 2px 10px rgba(1, 5, 16, 0.88); }
     .cliff-eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      color: rgba(224, 242, 254, 0.92);
-      letter-spacing: 0.04em;
-      text-shadow: 0 2px 12px rgba(2, 8, 24, 0.95);
+      color: rgba(240, 249, 255, 0.96);
+      letter-spacing: 0.03em;
+      text-shadow: 0 1px 6px rgba(2, 8, 24, 0.92);
     }
     .headline-main {
-      font-weight: 600;
+      font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 3px 20px rgba(1, 6, 20, 0.98), 0 1px 4px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 10px rgba(1, 6, 20, 0.92), 0 1px 2px rgba(0, 0, 0, 0.85);
     }
     .headline-year {
-      font-weight: 700;
+      font-weight: 800;
       background: linear-gradient(95deg, #ffffff 0%, #fffbeb 38%, #fde68a 72%, #fbcfe8 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 4px 16px rgba(1, 6, 20, 0.98)) drop-shadow(0 0 26px rgba(253, 224, 71, 0.36));
+      filter: drop-shadow(0 2px 8px rgba(1, 6, 20, 0.92));
     }
     .beta-glow-num {
-      font-weight: 300;
+      font-weight: 500;
       color: #fffce6;
-      text-shadow: 0 2px 14px rgba(1, 6, 20, 0.95), 0 0 18px rgba(254, 249, 195, 0.78);
+      text-shadow: 0 2px 10px rgba(1, 6, 20, 0.92), 0 0 14px rgba(254, 249, 195, 0.56);
     }
 
-    /* Crystal Clear Frosted Glass CTA Button (e-Learning) */
+    /* Crystal Clear Frosted Glass CTA Pill inside Full-Card Clickable e-Learning Tile */
     .btn-heartbeat-halo {
       position: relative;
       z-index: 2;
@@ -608,17 +657,16 @@
       min-height: 46px;
       padding: 0.56rem 2.15rem;
       border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 245, 248, 0.09) 52%, rgba(255, 255, 255, 0.17) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.54);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 245, 248, 0.11) 52%, rgba(255, 255, 255, 0.19) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.58);
       backdrop-filter: blur(22px) saturate(185%);
       -webkit-backdrop-filter: blur(22px) saturate(185%);
       color: #ffffff !important;
-      text-shadow: 0 1px 8px rgba(6, 12, 28, 0.68);
+      text-shadow: 0 1px 4px rgba(6, 12, 28, 0.72);
       font-family: 'Prompt', 'Anuphan', -apple-system, sans-serif;
       font-weight: 700;
       font-size: 15px;
       letter-spacing: 0.015em;
-      cursor: pointer;
       user-select: none;
       text-decoration: none;
       transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -636,12 +684,12 @@
     }
     .btn-heartbeat-halo::before { animation: sonarRing1 2.6s ease-out infinite; }
     .btn-heartbeat-halo::after  { animation: sonarRing2 2.6s ease-out infinite; }
-    .btn-heartbeat-halo:hover {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 240, 246, 0.16) 52%, rgba(255, 255, 255, 0.24) 100%);
-      border-color: rgba(255, 255, 255, 0.88);
+    .moonlit-cliff-card:hover .btn-heartbeat-halo {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 240, 246, 0.18) 52%, rgba(255, 255, 255, 0.26) 100%);
+      border-color: rgba(255, 255, 255, 0.90);
       transform: translateY(-2px) scale(1.035);
     }
-    .btn-heartbeat-halo:active { transform: scale(0.96) !important; }
+    .moonlit-cliff-card:active .btn-heartbeat-halo { transform: scale(0.96) !important; }
     .water-wave-anim { animation: waterDrift 8.5s linear infinite; }
 
     @keyframes heartLubDub {
@@ -690,7 +738,6 @@
 
     /* ========================================================================
      * 7. MOBILE 60/120fps SMOOTH SCROLL & GPU FILL-RATE OPTIMIZATION
-     *    Eliminates scroll lock & jank on Android WebView / iOS Safari
      * ======================================================================== */
     @media (max-width: 1023px), (pointer: coarse) {
       .shell-bg-grid { display: none; }
@@ -703,8 +750,8 @@
       .video-cta-pill {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        background: rgba(12, 20, 38, 0.76);
-        border-color: rgba(255, 255, 255, 0.34);
+        background: rgba(12, 20, 38, 0.78);
+        border-color: rgba(255, 255, 255, 0.38);
       }
       .welcome-word {
         animation: none !important;
@@ -724,8 +771,8 @@
         animation: none !important;
         backdrop-filter: blur(14px) saturate(165%);
         -webkit-backdrop-filter: blur(14px) saturate(165%);
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 245, 248, 0.10) 100%);
-        border-color: rgba(255, 255, 255, 0.56);
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 245, 248, 0.12) 100%);
+        border-color: rgba(255, 255, 255, 0.58);
         box-shadow: 0 8px 22px -6px rgba(6, 12, 28, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.55);
       }
     }
@@ -766,11 +813,11 @@
 
       <!-- Top Bar -->
       <div class="relative z-20 flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-mono tracking-wider text-amber-100/95">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/25 text-[10px] sm:text-[11px] font-mono font-semibold tracking-wider text-amber-100">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
           <span>RAJAVITHI HOSPITAL • COE</span>
         </span>
-        <span id="introLiveClock" class="font-mono text-[11px] sm:text-xs text-amber-100/85"></span>
+        <span id="introLiveClock" class="font-mono text-[11px] sm:text-xs font-semibold text-amber-100/95"></span>
       </div>
 
       <!-- Center Grand Royal Dawn Hero Composition -->
@@ -816,21 +863,21 @@
                 <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
             <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradIntro)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
 
         <div class="space-y-1.5">
-          <p class="font-display font-medium text-[11px] sm:text-xs tracking-[0.26em] uppercase text-amber-100/95 m-0">
+          <p class="font-display font-semibold text-[11px] sm:text-xs tracking-[0.24em] uppercase text-amber-50 m-0">
             CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
           </p>
-          <p class="font-sans text-xs sm:text-sm text-white/90 m-0">
+          <p class="font-sans font-medium text-xs sm:text-sm text-white/95 m-0">
             ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
           </p>
         </div>
 
-        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 border border-amber-200/35 text-[11px] sm:text-xs font-display text-amber-100/95">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/12 border border-amber-200/40 text-[11px] sm:text-xs font-display font-medium text-amber-50">
           <span>✦</span>
           <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
         </div>
@@ -857,9 +904,9 @@
         <span class="w-9 h-9 rounded-full flex items-center justify-center text-base shrink-0" style="background: var(--shell-bg); box-shadow: var(--btn-shadow-pressed); border: 1px solid var(--card-border);">🌸</span>
         <div class="leading-tight min-w-0">
           <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block truncate">
-            organ <span style="color: var(--accent-teal);">cloud</span> <span class="font-mono text-[10.5px]" style="color: var(--accent-rose);">2.0</span>
+            organ <span style="color: var(--accent-teal);">cloud</span> <span class="font-mono text-[10.5px] font-bold" style="color: var(--accent-rose);">2.0</span>
           </span>
-          <span class="font-mono text-[10px] tracking-wider uppercase block truncate" style="color: var(--shell-muted);">
+          <span class="font-mono text-[10px] font-semibold tracking-wider uppercase block truncate" style="color: var(--shell-muted);">
             RAJAVITHI HOSPITAL • GATEWAY PORTAL
           </span>
         </div>
@@ -904,11 +951,11 @@
 
           <!-- Top Bar -->
           <div class="relative z-20 flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[9.5px] sm:text-[10px] font-mono tracking-wider text-amber-100/95">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/25 text-[9.5px] sm:text-[10px] font-mono font-semibold tracking-wider text-amber-50">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
               <span>RAJAVITHI HOSPITAL • COE</span>
             </span>
-            <span id="liveClock" class="font-mono text-[10.5px] text-amber-100/85"></span>
+            <span id="liveClock" class="font-mono text-[10.5px] font-semibold text-amber-50/95"></span>
           </div>
 
           <!-- Center Composition -->
@@ -954,36 +1001,36 @@
                     <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
                   </linearGradient>
                 </defs>
-                <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
                 <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradDock)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
 
             <div class="space-y-0.5">
-              <p class="font-display font-medium text-[9.5px] sm:text-[11px] tracking-[0.22em] uppercase text-amber-100/95 m-0">
+              <p class="font-display font-semibold text-[9.5px] sm:text-[11px] tracking-[0.20em] uppercase text-amber-50 m-0">
                 CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
               </p>
-              <p class="font-sans text-[11.5px] sm:text-xs text-white/85 m-0">
+              <p class="font-sans font-medium text-[11.5px] sm:text-xs text-white/95 m-0">
                 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
               </p>
             </div>
 
-            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-amber-200/30 text-[10px] font-display text-amber-100/95">
+            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/12 border border-amber-200/35 text-[10px] font-display font-medium text-amber-50">
               <span>✦</span>
               <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
             </div>
           </div>
 
-          <!-- Clean Bottom Spacer (No Distracting Subtitles) -->
+          <!-- Clean Bottom Spacer -->
           <div class="relative z-20 min-h-[20px]" aria-hidden="true"></div>
         </section>
 
-        <!-- CARD 2 (BOTTOM-LEFT): AUTOPLAY LOOPING VIMEO -> WEBSITE ORGAN CLOUD 2.0 -->
+        <!-- CARD 2 (BOTTOM-LEFT): FULL-CARD CLICKABLE VIMEO -> WEBSITE ORGAN CLOUD 2.0 -->
         <a
           id="videoPortalCard"
           href="./website.html"
           aria-label="เข้าสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี"
-          class="bento-tile video-portal-card group flex-1 min-h-[235px] sm:min-h-[265px] flex flex-col justify-between p-5 sm:p-6 no-underline"
+          class="bento-tile is-clickable-card video-portal-card group flex-1 min-h-[235px] sm:min-h-[265px] flex flex-col justify-between p-5 sm:p-6 no-underline"
         >
           <iframe
             id="vimeoCoverFrame"
@@ -991,21 +1038,24 @@
             src="https://player.vimeo.com/video/1250528833?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1"
             title="Organ Transplantation Website Preview Video"
             allow="autoplay; fullscreen; picture-in-picture"
+            tabindex="-1"
             loading="eager"
           ></iframe>
-          <div class="absolute inset-0 pointer-events-none z-[3]" style="background: linear-gradient(180deg, rgba(2, 6, 18, 0.24) 0%, rgba(2, 6, 18, 0.14) 52%, rgba(2, 6, 18, 0.68) 100%);" aria-hidden="true"></div>
+          <!-- Full-Card Transparent Click Shield so EVERY pixel of the card is 100% clickable across iOS/Safari/Chrome -->
+          <span class="absolute inset-0 z-[15] cursor-pointer" aria-hidden="true"></span>
+          <div class="absolute inset-0 pointer-events-none z-[3]" style="background: linear-gradient(180deg, rgba(2, 6, 18, 0.24) 0%, rgba(2, 6, 18, 0.14) 52%, rgba(2, 6, 18, 0.72) 100%);" aria-hidden="true"></div>
 
-          <div class="relative z-10 flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/55 border border-white/20 text-[10px] font-mono tracking-wider text-amber-100">
+          <div class="relative z-20 flex items-center justify-between pointer-events-none">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/60 border border-white/25 text-[10px] font-mono font-semibold tracking-wider text-amber-50">
               <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
               <span>WEBSITE • ORGAN CLOUD 2.0</span>
             </span>
           </div>
 
-          <div class="relative z-10 flex items-end justify-between gap-3">
-            <div class="text-left leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+          <div class="relative z-20 flex items-end justify-between gap-3 pointer-events-none">
+            <div class="text-left leading-tight" style="text-shadow: 0 2px 8px rgba(0,0,0,0.9);">
               <span class="font-display font-bold text-sm sm:text-base text-white block">website organ cloud 2.0</span>
-              <span class="text-[11px] text-amber-100/85 block">สถิติสภากาชาดไทย • 1 ผู้ให้ = 8 ชีวิต • เกียรติประวัติ</span>
+              <span class="text-[11px] font-medium text-amber-50/95 block">สถิติสภากาชาดไทย • 1 ผู้ให้ = 8 ชีวิต • เกียรติประวัติ</span>
             </div>
             <span class="video-cta-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm shrink-0">
               <span class="bilingual-swap-box" style="min-width: 102px;">
@@ -1020,18 +1070,24 @@
         </a>
       </div>
 
-      <!-- RIGHT COLUMN (7 cols): CARD 3 DAWN PEACH SANCTUARY -->
-      <section
+      <!-- RIGHT COLUMN (7 cols): FULL-CARD CLICKABLE DAWN PEACH SANCTUARY (E-LEARNING) -->
+      <a
         id="moonlitBentoCard"
-        class="bento-tile moonlit-cliff-card lg:col-span-7 min-h-[560px] sm:min-h-[620px] lg:min-h-full flex flex-col justify-end text-white select-none"
+        href="https://learn.coerj.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 (learn.coerj.com)"
+        class="bento-tile is-clickable-card moonlit-cliff-card group lg:col-span-7 min-h-[560px] sm:min-h-[620px] lg:min-h-full flex flex-col justify-end text-white select-none no-underline"
       >
         <canvas id="moonlitPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></canvas>
         <canvas id="portalPetals3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[25]" aria-hidden="true"></canvas>
         <div class="moonlit-vignette" aria-hidden="true"></div>
+        <!-- Full-Card Transparent Click Shield so EVERY pixel of the e-Learning card is natively clickable -->
+        <span class="absolute inset-0 z-[18] cursor-pointer" aria-hidden="true"></span>
 
-        <div class="relative z-20 w-full px-5 sm:px-7 pb-5 sm:pb-7 pt-56 sm:pt-64 flex flex-col justify-end">
+        <div class="relative z-20 w-full px-5 sm:px-7 pb-5 sm:pb-7 pt-56 sm:pt-64 flex flex-col justify-end pointer-events-none">
           <div id="cliffTextZone" class="cliff-text-zone mx-auto w-full max-w-[540px] flex flex-col items-center text-center gap-2.5 sm:gap-3">
-            <span class="cliff-eyebrow text-[11px] sm:text-xs font-medium">
+            <span class="cliff-eyebrow text-[11px] sm:text-xs font-semibold">
               <span class="w-2 h-2 rounded-full bg-pink-300 shadow-[0_0_10px_#f9a8d4]"></span>
               <span>e-Learning Organ Donation Training</span>
             </span>
@@ -1046,24 +1102,21 @@
             </div>
 
             <div class="pt-1.5 flex flex-col sm:flex-row items-center gap-3.5 sm:gap-5">
-              <a
+              <span
                 id="enterSystemBtn"
-                href="https://learn.coerj.com/"
-                target="_blank"
-                rel="noopener noreferrer"
                 class="btn-heartbeat-halo"
-                aria-label="เข้าสู่ระบบ Enter System"
+                aria-hidden="true"
               >
                 <span class="bilingual-swap-box" style="min-width: 112px;">
                   <span class="bilingual-line bilingual-th">เข้าสู่ระบบ</span>
                   <span class="bilingual-line bilingual-en">Enter System</span>
                 </span>
-              </a>
-              <div class="flex items-center gap-3 sm:border-l sm:border-sky-200/25 sm:pl-5">
+              </span>
+              <div class="flex items-center gap-3 sm:border-l sm:border-sky-200/30 sm:pl-5">
                 <span class="beta-glow-num font-display text-[28px] sm:text-[32px] leading-none select-none">2.0</span>
                 <div class="text-left leading-tight">
-                  <span class="font-display font-semibold text-[13px] text-white block drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">organ cloud</span>
-                  <span class="font-display font-light text-[10.5px] text-sky-100/85 tracking-wide block">Cloud AI Hub</span>
+                  <span class="font-display font-bold text-[13px] text-white block" style="text-shadow: 0 1px 6px rgba(0,0,0,0.92);">organ cloud</span>
+                  <span class="font-display font-medium text-[10.5px] text-sky-100/95 tracking-wide block">Cloud AI Hub</span>
                 </div>
               </div>
             </div>
@@ -1072,9 +1125,9 @@
               <svg viewBox="0 0 760 88" class="w-full h-auto overflow-visible block" role="img" aria-label="RAJAVITHI HOSPITAL COE ORGAN TRANSPLANTATION CLOUD">
                 <defs>
                   <linearGradient id="moonWaterBody" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
-                    <stop offset="50%" stop-color="#dbeafe" stop-opacity="0.90" />
-                    <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.86" />
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+                    <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.94" />
+                    <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.90" />
                   </linearGradient>
                   <linearGradient id="moonWaterWave" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72" />
@@ -1093,11 +1146,11 @@
             </div>
           </div>
         </div>
-      </section>
+      </a>
     </main>
 
     <!-- Minimal Footer -->
-    <footer class="text-center text-[11px] px-2 pb-1 opacity-80" style="color: var(--shell-muted);">
+    <footer class="text-center text-[11px] font-medium px-2 pb-1" style="color: var(--shell-muted);">
       © 2027 Organ Transplantation Center of Rajavithi Hospital • organ cloud 2.0 • All Rights Reserved
     </footer>
   </div>
@@ -1171,7 +1224,7 @@
       setInterval(updateClock, 15000);
 
       // ======================================================================
-      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (MOBILE-THROTTLED & SCROLL-SAFE)
+      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (RETINA + SCROLL-SAFE)
       // ======================================================================
       const IS_MOBILE_VIEW = Boolean(
         window.matchMedia && window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches
@@ -1241,7 +1294,7 @@
           const h = Math.max(240, Math.round(cardEl.offsetHeight || 360));
           W = w;
           H = h;
-          const dpr = IS_MOBILE_VIEW ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+          const dpr = IS_MOBILE_VIEW ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
           const nw = Math.round(W * dpr);
           const nh = Math.round(H * dpr);
           if (canvasEl.width !== nw || canvasEl.height !== nh) {
@@ -1389,7 +1442,6 @@
       const introFxCtrl = createRoyalDawnCanvasController(portalIntroCard, introFxCanvas);
       const dockFxCtrl = createRoyalDawnCanvasController(welcomeCard, welcomeFxCanvas);
 
-      // Pause Welcome FX canvas automatically when scrolled out of viewport on mobile
       if (typeof IntersectionObserver !== 'undefined' && welcomeCard) {
         try {
           new IntersectionObserver(function (entries) {
@@ -1487,7 +1539,6 @@
       const seamlessSandboxNotice = document.getElementById('seamlessSandboxNotice');
       const seamlessBackPortalBtn = document.getElementById('seamlessBackPortalBtn');
 
-      // Studio WebAudio Mastering Graph State
       let gwAudioCtx = null;
       let gwMasterComp = null;
       let gwMasterGain = null;
@@ -2423,7 +2474,6 @@
       const bentoGrid = document.getElementById('bentoGrid');
       const videoPortalCard = document.getElementById('videoPortalCard');
       const moonlitBentoCard = document.getElementById('moonlitBentoCard');
-      const enterSystemBtn = document.getElementById('enterSystemBtn');
       let introDismissed = false;
 
       function positionIntroCardExact() {
@@ -2544,14 +2594,21 @@
         });
       }
 
-      if (enterSystemBtn) {
-        enterSystemBtn.addEventListener('click', function () {
+      // Full-card click on e-Learning card (moonlitBentoCard is a native <a>)
+      if (moonlitBentoCard) {
+        moonlitBentoCard.addEventListener('click', function () {
           stopGwVoice();
+          const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          try {
+            localStorage.setItem('rjcloud_theme_v3', curTheme);
+            localStorage.setItem('rjcloud_theme_v2', curTheme);
+            localStorage.setItem('rjcloud_portal_theme_v2', curTheme);
+          } catch (_) {}
         });
       }
 
       // ======================================================================
-      // 5. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0 (NO PRELUDE MODAL)
+      // 5. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0 (FULL-CARD CLICKABLE)
       // ======================================================================
       function resetSpatialFocus() {
         if (!bentoGrid) return;
@@ -2616,6 +2673,15 @@
         });
       }
 
+      // Restore clean visual state when returning via browser Back button (bfcache)
+      window.addEventListener('pageshow', function (ev) {
+        if (ev && ev.persisted) {
+          if (seamlessNavVeil) seamlessNavVeil.classList.remove('is-active');
+          if (seamlessSandboxNotice) seamlessSandboxNotice.classList.add('hidden');
+          resetSpatialFocus();
+        }
+      });
+
       // ======================================================================
       // 6. VIMEO FULL-BLEED COVER AUTO-FIT & RESPONSIVE HEADLINE FIT
       // ======================================================================
@@ -2666,7 +2732,6 @@
 
       // ======================================================================
       // 7. RIGHT CARD: MODULAR DAWN PEACH SANCTUARY (./hero-peach-engine.js?v=202744)
-      //    + FRESH CANVAS SWAP + PREVIEW 2D FALLBACK + 3D PETALS
       // ======================================================================
       function bootPortalPeachCard() {
         const stage = moonlitBentoCard;
@@ -2731,7 +2796,7 @@
           const resize = function () {
             const w = Math.max(300, Math.round(stage.offsetWidth || 680));
             const h = Math.max(460, Math.round(stage.offsetHeight || 620));
-            const dpr = IS_MOBILE_VIEW ? 1.15 : Math.min(window.devicePixelRatio || 1, 1.75);
+            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
             activeBgCanvas.width = Math.round(w * dpr);
             activeBgCanvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2846,7 +2911,6 @@
           }
         }
 
-        // Foreground Slow-Motion 3D Fly-Out-of-Screen Peach Petals
         if (!pCanvas || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
         const pCtx = pCanvas.getContext('2d');
         if (!pCtx) return;
@@ -2906,7 +2970,7 @@
           function resizeP() {
             PW = Math.max(300, Math.round(stage.offsetWidth || 680));
             PH = Math.max(420, Math.round(stage.offsetHeight || 620));
-            const dpr = IS_MOBILE_VIEW ? 1.15 : Math.min(window.devicePixelRatio || 1, 1.75);
+            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
             pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
             pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
           }
@@ -3019,4 +3083,3 @@
   </script>
 </body>
 </html>
-```
