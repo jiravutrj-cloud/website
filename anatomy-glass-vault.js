@@ -1,5 +1,5 @@
 /**
- * organ cloud 2.0 — Anatomy 3D Auto Glass Vault, Cryo Mist & Power Guard (v1.2.0)
+ * organ cloud 2.0 — Anatomy 3D Auto Glass Vault, Cryo Mist & Power Guard (v1.2.1)
  * Center of Excellence in Organ Transplantation, Rajavithi Hospital
  *
  * Complete, self-contained, zero-dependency drop-in module designed to pair with:
@@ -7,7 +7,7 @@
  *   - anatomy-3d-engine.js (v6.1+ with pause() / resume())
  *   - hero-peach-engine.js
  *
- * Key Capabilities (v1.2.0 Mobile & Desktop Retina + True 0% GPU Audit Upgrade):
+ * Key Capabilities (v1.2.1 Clean Syntax Fix + Mobile & Desktop Retina + True 0% GPU):
  *  1. Semi-Translucent Frosted Glass Sliding Doors (Left & Right) — Auto Open/Close Only:
  *     - Sees through softly to an ultra-lightweight Static SVG anatomical silhouette (0% GPU)
  *     - Cleanly hides underlying 3D UI overlays & HUD pills while doors are closed
@@ -107,66 +107,6 @@
     } catch (_) {}
     return 'th';
   }
- */
-(function (global) {
-  'use strict';
-
-  // Prevent duplicate initialization on the same page
-  if (!global || typeof document === 'undefined' || global.RJCLOUD_GLASS_VAULT) {
-    return;
-  }
-
-  var STYLE_ID = 'rjcloud-anatomy-glass-vault-style-v1';
-  var OVERLAY_ID = 'rjcloudAnatomyGlassVault';
-
-  // Ultra-smooth pneumatic timing & fast-scroll dwell constants
-  var DOOR_OPEN_MS = 1950;
-  var DOOR_SETTLE_MS = 2060;
-  var MIST_DURATION_MS = 3650;
-  var DWELL_OPEN_MS = 520;         // Minimum dwell time in viewport before opening
-  var FAST_SCROLL_HOLD_MS = 460;   // Extra hold when learner is scrolling rapidly
-  var FAST_SCROLL_PX_MS = 0.75;    // Threshold (px/ms) considered fast scrolling
-  var FIRST_SCAN_MIN_MS = 640;     // Gentle Retina hardware check window on first entry
-  var REOPEN_UNSEAL_MS = 260;      // Soft magnetic unseal pause on subsequent entries
-  var CLOSE_DEBOUNCE_MS = 160;
-
-  var state = {
-    initialized: false,
-    destroyed: false,
-    isOpen: false,
-    isScanning: false,
-    isInView: false,
-    hasScannedOnce: false,
-    isHeroOffscreen: false,
-    deviceProfile: null,
-    anatomyController: null,
-    heroController: null,
-    viewportEl: null,
-    sectionEl: null,
-    vitalsCardEl: null,
-    vitalsCanvasEl: null,
-    domeDotEl: null,
-    heroSectionEl: null,
-    heroHostEl: null,
-    overlayEl: null,
-    statusTitleEl: null,
-    statusSubEl: null,
-    mistLayerEl: null,
-    vaultObserver: null,
-    heroObserver: null,
-    lastScrollY: 0,
-    lastScrollTs: 0,
-    scrollSpeedPxMs: 0,
-    scrollDebounceTimer: null,
-    scrollDecayTimer: null,
-    mistTimer: null,
-    settleTimer: null,
-    openSequenceToken: 0,
-    onWindowScroll: null
-  };
-
-  // Expose live open flag for external runtime checks (e.g. Vitals Canvas in index.html)
-  global.__RJCLOUD_VAULT_OPEN = false;
 
   // ==========================================================================
   // 1. AUTOMATIC ENGINE HOOKS (START PAUSED AT 0% GPU WHILE DOORS ARE CLOSED)
@@ -536,9 +476,6 @@
     }, durationMs);
   }
 
-  // ==========================================================================
-  // 5. POWER MANAGEMENT, CRYO MIST & OPEN / CLOSE DOOR SEQUENCES
-  // ==========================================================================
   function syncVitalsAndEnginePower(isOpen) {
     global.__RJCLOUD_VAULT_OPEN = Boolean(isOpen);
 
@@ -690,7 +627,7 @@
           : ('โหมดพักประหยัดพลังงาน • ' + state.deviceProfile.tierLabelTH))
         : (isEn
           ? 'Pause here to open glass vault • 1 Donor = 8 Lives'
-          : 'เลื่อนเข้ามาเพื่อเปิดตู้กระจกอัตโนมัติ • 1 ผู้บริจาค = 8 ชีวิต');
+          : 'เลื่อนหยุดที่ตู้กระจกเพื่อเปิดอัตโนมัติ • 1 ผู้บริจาค = 8 ชีวิต');
     }
 
     // Re-enable frosted backdrop before gliding doors shut
@@ -967,7 +904,7 @@
   // 9. PUBLIC GLOBAL API (`window.RJCLOUD_GLASS_VAULT`)
   // ==========================================================================
   global.RJCLOUD_GLASS_VAULT = {
-    version: '1.2.0-mobile-retina-zero-gpu',
+    version: '1.2.1-clean-mobile-retina-zero-gpu',
     open: function () { state.isInView = true; openVault(true); },
     close: closeVault,
     isOpen: function () { return Boolean(state.isOpen); },
