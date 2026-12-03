@@ -1,5 +1,5 @@
 /**
- * organ cloud 2.0 — Anatomy 3D Auto Glass Vault, Cryo Mist & Power Guard (v1.1.1)
+ * organ cloud 2.0 — Anatomy 3D Auto Glass Vault, Cryo Mist & Power Guard (v1.2.0)
  * Center of Excellence in Organ Transplantation, Rajavithi Hospital
  *
  * Complete, self-contained, zero-dependency drop-in module designed to pair with:
@@ -7,22 +7,23 @@
  *   - anatomy-3d-engine.js (v6.1+ with pause() / resume())
  *   - hero-peach-engine.js
  *
- * Key Capabilities (v1.1.1 Complete Recovery + Ultra-Smooth & Fast-Scroll Guard):
+ * Key Capabilities (v1.2.0 Mobile & Desktop Retina + True 0% GPU Audit Upgrade):
  *  1. Semi-Translucent Frosted Glass Sliding Doors (Left & Right) — Auto Open/Close Only:
  *     - Sees through softly to an ultra-lightweight Static SVG anatomical silhouette (0% GPU)
- *     - Fast-Scroll & Dwell Guard: waits for the learner's scroll to settle (~520ms dwell,
- *       extended by +460ms when scrolling rapidly) before waking 3D or opening doors
+ *     - Cleanly hides underlying 3D UI overlays & HUD pills while doors are closed
+ *     - Mobile-safe `touch-action: pan-y` & rounded-corner clipping fix for iOS Safari
+ *     - Fast-Scroll & Dwell Guard: waits for the learner's scroll to settle before waking 3D
  *     - Ultra-smooth pneumatic glide: 1.95s cubic-bezier(0.32, 0.72, 0.12, 1) opening,
- *       1.15s calm closing, 100% compositor-only transform
- *  2. Freezer Cryogenic Mist (5-Layer Vapor) + Frameless Retina Typography:
- *     - Releases 5 layers of cool bluish-white vapor sinking downward in sync with the 1.95s glide
- *     - Auto-clears after 3.65s (0% residual GPU cost)
- *     - Zero boxed alerts — purely transparent, crisp Retina Display status text (Light & Dark)
- *  3. True 0% Idle Power Guard (Eliminates Lag When Doors Are Closed):
+ *       1.15s calm closing, dynamic compositor-only `will-change` (released at idle)
+ *  2. Zero-Blur-Filter 5-Layer Freezer Cryogenic Mist + Frameless Retina Typography:
+ *     - Uses multi-stop Gaussian radial gradients (zero CSS `filter: blur()` GPU overhead)
+ *     - Auto-clears after 3.65s (`display: none` -> 0% residual GPU memory)
+ *     - Bilingual (TH / EN) frameless transparent status typography (Light & Dark)
+ *  3. True 0% Idle Power Guard (Desktop, iPad, iOS Safari & Android):
  *     - Automatically wraps RJCLOUD_ANATOMY_3D.mount to start paused while doors are closed
- *     - Calls anatomyController.pause() / resume() on scroll exit/entry
+ *     - Calls anatomyController.pause() / resume() on scroll exit/entry & tab switch
  *     - Suspends Vitals Monitor Canvas & dome pulse animations when doors are closed
- *     - Strips backdrop-filter from off-screen doors once settled open
+ *     - Strips backdrop-filter once settled open & releases GPU layers at rest
  *     - Hero Viewport Power Guard: hides/pauses Hero Peach Canvas once scrolled out of view
  *
  * Public API:
@@ -30,6 +31,82 @@
  *     version, open, close, isOpen, triggerCryoMist,
  *     attachAnatomyController, attachHeroController, destroy
  *   }
+ */
+(function (global) {
+  'use strict';
+
+  // Prevent duplicate initialization on the same page
+  if (!global || typeof document === 'undefined' || global.RJCLOUD_GLASS_VAULT) {
+    return;
+  }
+
+  var STYLE_ID = 'rjcloud-anatomy-glass-vault-style-v1';
+  var OVERLAY_ID = 'rjcloudAnatomyGlassVault';
+
+  // Ultra-smooth pneumatic timing & fast-scroll dwell constants
+  var DOOR_OPEN_MS = 1950;
+  var DOOR_CLOSE_MS = 1150;
+  var DOOR_SETTLE_MS = 2060;
+  var MIST_DURATION_MS = 3650;
+  var DWELL_OPEN_MS = 480;         // Minimum dwell time in viewport before opening
+  var FAST_SCROLL_HOLD_MS = 460;   // Extra hold when learner is scrolling rapidly
+  var FAST_SCROLL_PX_MS = 0.75;    // Threshold (px/ms) considered fast scrolling
+  var FIRST_SCAN_MIN_MS = 620;     // Gentle Retina hardware check window on first entry
+  var REOPEN_UNSEAL_MS = 240;      // Soft magnetic unseal pause on subsequent entries
+  var CLOSE_DEBOUNCE_MS = 160;
+
+  var state = {
+    initialized: false,
+    destroyed: false,
+    isOpen: false,
+    isScanning: false,
+    isInView: false,
+    hasScannedOnce: false,
+    isHeroOffscreen: false,
+    wasFastScrolling: false,
+    deviceProfile: null,
+    anatomyController: null,
+    heroController: null,
+    viewportEl: null,
+    sectionEl: null,
+    vitalsCardEl: null,
+    vitalsCanvasEl: null,
+    domeDotEl: null,
+    heroSectionEl: null,
+    heroHostEl: null,
+    overlayEl: null,
+    statusTitleEl: null,
+    statusSubEl: null,
+    mistLayerEl: null,
+    vaultObserver: null,
+    heroObserver: null,
+    lastScrollY: 0,
+    lastScrollTs: 0,
+    scrollSpeedPxMs: 0,
+    scrollDebounceTimer: null,
+    scrollDecayTimer: null,
+    unsealTimer: null,
+    animTimer: null,
+    mistTimer: null,
+    settleTimer: null,
+    openSequenceToken: 0,
+    onWindowScroll: null
+  };
+
+  // Expose live flags for external runtime checks (e.g. Vitals Canvas & Fallback loops)
+  global.__RJCLOUD_VAULT_OPEN = false;
+  global.__RJCLOUD_HERO_OFFSCREEN = false;
+
+  function getActiveLang() {
+    try {
+      if (state.anatomyController && typeof state.anatomyController.getLanguage === 'function') {
+        return state.anatomyController.getLanguage() === 'en' ? 'en' : 'th';
+      }
+      var htmlLang = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+      if (htmlLang.indexOf('en') === 0) return 'en';
+    } catch (_) {}
+    return 'th';
+  }
  */
 (function (global) {
   'use strict';
@@ -316,8 +393,10 @@
     var style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = [
-      /* Power Guard: Suspend Vitals & Dome Animations while Vault Doors are Closed */
+      /* Power Guard: Hide underlying 3D UI & Vitals cleanly while Vault Doors are Closed (0% GPU) */
       '.rjg-vault-mounted{position:relative !important;contain:layout style paint;}',
+      '.rjg-vault-mounted.rjg-vault-closed #anatomy3DHost,.rjg-vault-mounted.rjg-vault-closed .dome-top-hud{opacity:0 !important;visibility:hidden !important;pointer-events:none !important;transition:opacity 0.42s ease,visibility 0s linear 0.42s;}',
+      '.rjg-vault-mounted.rjg-vault-open #anatomy3DHost,.rjg-vault-mounted.rjg-vault-open .dome-top-hud{opacity:1;visibility:visible;transition:opacity 0.55s ease 0.10s,visibility 0s linear 0s;}',
       '.rjg-vault-mounted.rjg-vault-closed .vitals-frameless-card{opacity:0 !important;visibility:hidden !important;pointer-events:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}',
       '.rjg-vault-mounted.rjg-vault-open .vitals-frameless-card{opacity:1;visibility:visible;transition:opacity 0.65s ease 0.45s;}',
       '.rjg-vault-mounted.rjg-vault-closed .dome-dot{animation:none !important;}',
@@ -325,27 +404,28 @@
       /* Hero Viewport Power Guard: Pause/Hide Hero Canvas when Scrolled Off-Screen */
       '.hero-peach-stage.rjg-hero-offscreen #heroPeachHost{visibility:hidden !important;pointer-events:none !important;}',
 
-      /* Glass Vault Overlay Shell */
-      '.rjg-vault-overlay{position:absolute;inset:0;z-index:24;overflow:hidden;border-radius:inherit;pointer-events:none;isolation:isolate;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Prompt","Anuphan","Inter",sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}',
-      '.rjg-vault-overlay.rjg-is-closed{pointer-events:auto;}',
+      /* Glass Vault Overlay Shell (iOS Safari rounded-corner clip & native vertical pan-y scroll) */
+      '.rjg-vault-overlay{position:absolute;inset:0;z-index:24;overflow:hidden;overflow:clip;border-radius:inherit;pointer-events:none;isolation:isolate;transform:translate3d(0,0,0);touch-action:pan-y;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Prompt","Anuphan","Inter",sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}',
+      '.rjg-vault-overlay.rjg-is-closed{pointer-events:auto;touch-action:pan-y;}',
 
-      /* Static SVG Anatomical Interior Preview (0% GPU — softly visible behind frosted glass) */
-      '.rjg-interior-preview{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1;transition:opacity 1.15s cubic-bezier(0.32,0.72,0.12,1) 0.16s;}',
+      /* Static SVG Anatomical Interior Preview (True 0% GPU — zero CSS drop-shadow filter) */
+      '.rjg-interior-preview{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:none;opacity:1;transition:opacity 1.15s cubic-bezier(0.32,0.72,0.12,1) 0.16s;}',
       '.rjg-vault-overlay.rjg-is-open .rjg-interior-preview{opacity:0;}',
-      '.rjg-interior-svg{width:min(82%,360px);height:min(88%,490px);display:block;opacity:0.86;filter:drop-shadow(0 8px 24px rgba(23,102,95,0.14));}',
-      'html[data-theme="dark"] .rjg-interior-svg{opacity:0.90;filter:drop-shadow(0 8px 28px rgba(94,234,212,0.18));}',
+      '.rjg-interior-svg{width:min(82%,360px);height:min(88%,490px);display:block;opacity:0.88;}',
+      'html[data-theme="dark"] .rjg-interior-svg{opacity:0.92;}',
 
-      /* Left & Right Semi-Translucent Frosted Glass Sliding Doors (Ultra-Smooth Pneumatic Glide) */
-      '.rjg-door{position:absolute;top:0;bottom:0;width:50.25%;z-index:3;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0);transition:transform 1.15s cubic-bezier(0.25,0.85,0.35,1),opacity 0.55s ease;backdrop-filter:blur(5.5px) saturate(135%);-webkit-backdrop-filter:blur(5.5px) saturate(135%);}',
-      '@media (max-width:767px),(pointer:coarse){.rjg-door{backdrop-filter:blur(4px) saturate(125%);-webkit-backdrop-filter:blur(4px) saturate(125%);}}',
+      /* Left & Right Semi-Translucent Frosted Glass Sliding Doors (Zero idle will-change) */
+      '.rjg-door{position:absolute;top:0;bottom:0;width:50.35%;z-index:3;backface-visibility:hidden;transform:translate3d(0,0,0);transition:transform 1.15s cubic-bezier(0.25,0.85,0.35,1),opacity 0.55s ease;backdrop-filter:blur(5.5px) saturate(135%);-webkit-backdrop-filter:blur(5.5px) saturate(135%);}',
+      '.rjg-vault-overlay.rjg-is-animating .rjg-door{will-change:transform;}',
+      '@media (max-width:767px),(pointer:coarse){.rjg-door{backdrop-filter:blur(3.5px) saturate(120%);-webkit-backdrop-filter:blur(3.5px) saturate(120%);}}',
 
       /* Light Mode Frosted Glass Finish (Semi-Translucent so Interior SVG is clearly visible) */
-      '.rjg-door-left{left:0;background:linear-gradient(128deg,rgba(255,255,255,0.56) 0%,rgba(232,241,248,0.44) 52%,rgba(218,233,242,0.52) 100%);border-right:1px solid rgba(255,255,255,0.82);box-shadow:inset -10px 0 26px rgba(255,255,255,0.38),4px 0 18px rgba(15,23,42,0.06);}',
-      '.rjg-door-right{right:0;background:linear-gradient(232deg,rgba(255,255,255,0.56) 0%,rgba(232,241,248,0.44) 52%,rgba(218,233,242,0.52) 100%);border-left:1px solid rgba(255,255,255,0.82);box-shadow:inset 10px 0 26px rgba(255,255,255,0.38),-4px 0 18px rgba(15,23,42,0.06);}',
+      '.rjg-door-left{left:0;background:linear-gradient(128deg,rgba(255,255,255,0.56) 0%,rgba(232,241,248,0.44) 52%,rgba(218,233,242,0.52) 100%);border-right:1px solid rgba(255,255,255,0.82);box-shadow:inset -10px 0 24px rgba(255,255,255,0.38),4px 0 16px rgba(15,23,42,0.06);}',
+      '.rjg-door-right{right:0;background:linear-gradient(232deg,rgba(255,255,255,0.56) 0%,rgba(232,241,248,0.44) 52%,rgba(218,233,242,0.52) 100%);border-left:1px solid rgba(255,255,255,0.82);box-shadow:inset 10px 0 24px rgba(255,255,255,0.38),-4px 0 16px rgba(15,23,42,0.06);}',
 
       /* Dark Mode Cryo-Tinted Frosted Glass Finish */
-      'html[data-theme="dark"] .rjg-door-left{background:linear-gradient(128deg,rgba(32,46,64,0.58) 0%,rgba(22,33,48,0.46) 54%,rgba(16,26,40,0.56) 100%);border-right:1px solid rgba(148,218,236,0.28);box-shadow:inset -10px 0 28px rgba(94,234,212,0.08),6px 0 20px rgba(0,0,0,0.28);}',
-      'html[data-theme="dark"] .rjg-door-right{background:linear-gradient(232deg,rgba(32,46,64,0.58) 0%,rgba(22,33,48,0.46) 54%,rgba(16,26,40,0.56) 100%);border-left:1px solid rgba(148,218,236,0.28);box-shadow:inset 10px 0 28px rgba(94,234,212,0.08),-6px 0 20px rgba(0,0,0,0.28);}',
+      'html[data-theme="dark"] .rjg-door-left{background:linear-gradient(128deg,rgba(32,46,64,0.58) 0%,rgba(22,33,48,0.46) 54%,rgba(16,26,40,0.56) 100%);border-right:1px solid rgba(148,218,236,0.28);box-shadow:inset -10px 0 26px rgba(94,234,212,0.08),6px 0 18px rgba(0,0,0,0.28);}',
+      'html[data-theme="dark"] .rjg-door-right{background:linear-gradient(232deg,rgba(32,46,64,0.58) 0%,rgba(22,33,48,0.46) 54%,rgba(16,26,40,0.56) 100%);border-left:1px solid rgba(148,218,236,0.28);box-shadow:inset 10px 0 26px rgba(94,234,212,0.08),-6px 0 18px rgba(0,0,0,0.28);}',
 
       /* Subtle Diagonal Specular Sheen & Slim Architectural Handles */
       '.rjg-door::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,0.32) 0%,rgba(255,255,255,0.04) 36%,transparent 52%,rgba(255,255,255,0.16) 100%);}',
@@ -386,29 +466,41 @@
       '.rjg-vault-overlay.rjg-is-scanning .rjg-retina-scanline{opacity:1;transform:scaleX(1.15);animation:rjgScanPulse 0.72s ease-in-out infinite alternate;}',
       '@keyframes rjgScanPulse{from{opacity:0.45;transform:scaleX(0.65);}to{opacity:1;transform:scaleX(1.25);}}',
 
+      /* Mobile Proportion Refinement */
+      '@media (max-width:640px){',
+      '  .rjg-door-handle{width:3px;height:52px;}',
+      '  .rjg-door-left .rjg-door-handle{right:8px;}',
+      '  .rjg-door-right .rjg-door-handle{left:8px;}',
+      '  .rjg-retina-status{padding:18px 20px;}',
+      '  .rjg-retina-eyebrow{font-size:9.5px;letter-spacing:0.18em;}',
+      '  .rjg-retina-sub{font-size:11.5px;max-width:270px;}',
+      '}',
+
       /* ======================================================================
-       * 5-LAYER FREEZER CRYOGENIC MIST (SYNCS WITH 1.95s ULTRA-SMOOTH DOOR GLIDE)
+       * ZERO-BLUR-FILTER 5-LAYER FREEZER CRYOGENIC MIST (60-120FPS MOBILE SAFE)
+       * Multi-stop Gaussian radial gradients -> zero GPU blur pass overhead!
        * Active only for 3.65s upon door opening -> auto-disabled (0% GPU idle)
        * ====================================================================== */
       '.rjg-cryo-mist{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;display:none;}',
       '.rjg-cryo-mist.rjg-mist-active{display:block;}',
 
-      '.rjg-mist-plume{position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity;opacity:0;}',
+      '.rjg-mist-plume{position:absolute;border-radius:50%;pointer-events:none;opacity:0;}',
+      '.rjg-cryo-mist.rjg-mist-active .rjg-mist-plume{will-change:transform,opacity;}',
 
       /* Layer 1: Center Cold Seam Burst sinking downward */
-      '.rjg-mist-1{left:30%;top:18%;width:40%;height:56%;background:radial-gradient(ellipse 62% 58% at 50% 42%,rgba(235,248,255,0.88) 0%,rgba(186,230,253,0.48) 44%,rgba(147,215,248,0) 76%);filter:blur(16px);}',
+      '.rjg-mist-1{left:22%;top:12%;width:56%;height:66%;background:radial-gradient(ellipse 52% 50% at 50% 44%,rgba(240,250,255,0.82) 0%,rgba(208,238,255,0.52) 26%,rgba(176,226,254,0.22) 54%,rgba(147,215,248,0.06) 76%,rgba(147,215,248,0) 100%);}',
       /* Layer 2: Left Door Edge Spill sinking left-down */
-      '.rjg-mist-2{left:14%;top:28%;width:44%;height:52%;background:radial-gradient(ellipse 66% 52% at 50% 46%,rgba(240,250,255,0.78) 0%,rgba(165,224,252,0.40) 48%,rgba(147,215,248,0) 78%);filter:blur(20px);}',
+      '.rjg-mist-2{left:4%;top:22%;width:60%;height:62%;background:radial-gradient(ellipse 54% 48% at 50% 46%,rgba(242,251,255,0.72) 0%,rgba(196,234,254,0.44) 28%,rgba(165,224,252,0.18) 56%,rgba(147,215,248,0.04) 78%,rgba(147,215,248,0) 100%);}',
       /* Layer 3: Right Door Edge Spill sinking right-down */
-      '.rjg-mist-3{right:14%;top:26%;width:44%;height:52%;background:radial-gradient(ellipse 66% 52% at 50% 46%,rgba(240,250,255,0.78) 0%,rgba(165,224,252,0.40) 48%,rgba(147,215,248,0) 78%);filter:blur(20px);}',
+      '.rjg-mist-3{right:4%;top:20%;width:60%;height:62%;background:radial-gradient(ellipse 54% 48% at 50% 46%,rgba(242,251,255,0.72) 0%,rgba(196,234,254,0.44) 28%,rgba(165,224,252,0.18) 56%,rgba(147,215,248,0.04) 78%,rgba(147,215,248,0) 100%);}',
       /* Layer 4: Dense Heavy Freezer Vapor Cascade flowing to floor */
-      '.rjg-mist-4{left:10%;bottom:-12%;width:80%;height:48%;background:radial-gradient(ellipse 72% 54% at 50% 62%,rgba(236,249,255,0.86) 0%,rgba(176,228,254,0.48) 46%,rgba(125,211,252,0) 78%);filter:blur(22px);}',
+      '.rjg-mist-4{left:2%;bottom:-16%;width:96%;height:58%;background:radial-gradient(ellipse 58% 50% at 50% 62%,rgba(238,250,255,0.80) 0%,rgba(190,232,254,0.48) 28%,rgba(154,220,252,0.20) 56%,rgba(125,211,252,0.05) 78%,rgba(125,211,252,0) 100%);}',
       /* Layer 5: Wide Floor-Spreading Chilled Fog Veil */
-      '.rjg-mist-5{left:-8%;bottom:-16%;width:116%;height:38%;background:radial-gradient(ellipse 84% 58% at 50% 72%,rgba(224,244,255,0.72) 0%,rgba(154,220,252,0.34) 50%,rgba(125,211,252,0) 80%);filter:blur(24px);}',
+      '.rjg-mist-5{left:-14%;bottom:-20%;width:128%;height:48%;background:radial-gradient(ellipse 64% 52% at 50% 70%,rgba(228,246,255,0.68) 0%,rgba(176,228,254,0.36) 30%,rgba(140,214,252,0.14) 58%,rgba(125,211,252,0.03) 80%,rgba(125,211,252,0) 100%);}',
 
-      'html[data-theme="dark"] .rjg-mist-1{background:radial-gradient(ellipse 62% 58% at 50% 42%,rgba(216,244,255,0.68) 0%,rgba(125,211,252,0.36) 46%,rgba(56,189,248,0) 76%);}',
-      'html[data-theme="dark"] .rjg-mist-2,html[data-theme="dark"] .rjg-mist-3{background:radial-gradient(ellipse 66% 52% at 50% 46%,rgba(205,240,255,0.60) 0%,rgba(110,204,250,0.30) 48%,rgba(56,189,248,0) 78%);}',
-      'html[data-theme="dark"] .rjg-mist-4,html[data-theme="dark"] .rjg-mist-5{background:radial-gradient(ellipse 76% 56% at 50% 66%,rgba(196,238,255,0.66) 0%,rgba(94,218,244,0.32) 48%,rgba(56,189,248,0) 80%);}',
+      'html[data-theme="dark"] .rjg-mist-1{background:radial-gradient(ellipse 52% 50% at 50% 44%,rgba(216,244,255,0.60) 0%,rgba(148,220,254,0.34) 28%,rgba(94,202,248,0.14) 56%,rgba(56,189,248,0) 100%);}',
+      'html[data-theme="dark"] .rjg-mist-2,html[data-theme="dark"] .rjg-mist-3{background:radial-gradient(ellipse 54% 48% at 50% 46%,rgba(205,240,255,0.52) 0%,rgba(130,212,252,0.28) 30%,rgba(84,196,248,0.11) 58%,rgba(56,189,248,0) 100%);}',
+      'html[data-theme="dark"] .rjg-mist-4,html[data-theme="dark"] .rjg-mist-5{background:radial-gradient(ellipse 60% 52% at 50% 66%,rgba(196,238,255,0.58) 0%,rgba(116,214,248,0.30) 30%,rgba(74,194,244,0.12) 58%,rgba(56,189,248,0) 100%);}',
 
       '.rjg-cryo-mist.rjg-mist-active .rjg-mist-1{animation:rjgMistCenterSink 3.15s cubic-bezier(0.22,0.78,0.28,1) forwards;}',
       '.rjg-cryo-mist.rjg-mist-active .rjg-mist-2{animation:rjgMistLeftSink 3.30s cubic-bezier(0.22,0.78,0.28,1) 0.14s forwards;}',
@@ -430,6 +522,18 @@
     ].join('');
 
     (document.head || document.documentElement).appendChild(style);
+  }
+
+  // ==========================================================================
+  // 5. POWER MANAGEMENT, CRYO MIST & OPEN / CLOSE DOOR SEQUENCES
+  // ==========================================================================
+  function markDoorsAnimating(durationMs) {
+    if (!state.overlayEl) return;
+    clearTimeout(state.animTimer);
+    state.overlayEl.classList.add('rjg-is-animating');
+    state.animTimer = setTimeout(function () {
+      if (state.overlayEl) state.overlayEl.classList.remove('rjg-is-animating');
+    }, durationMs);
   }
 
   // ==========================================================================
@@ -482,6 +586,7 @@
   function openVault(immediate) {
     if (state.destroyed || !state.overlayEl || state.isOpen) return;
     var token = ++state.openSequenceToken;
+    var isEn = getActiveLang() === 'en';
 
     function completeDoorOpen(profile) {
       // Abort cleanly if the learner already scrolled past during the unseal/scan pause
@@ -495,11 +600,15 @@
       state.isScanning = false;
       state.isOpen = true;
       clearTimeout(state.settleTimer);
+      clearTimeout(state.unsealTimer);
 
       if (state.statusSubEl && profile) {
-        state.statusSubEl.textContent = profile.tierLabelTH + ' • กำลังเปิดประตูกระจกอย่างนุ่มนวล...';
+        state.statusSubEl.textContent = isEn
+          ? (profile.tierLabelEN + ' • Gliding glass vault open...')
+          : (profile.tierLabelTH + ' • กำลังเปิดประตูกระจกอย่างนุ่มนวล...');
       }
 
+      markDoorsAnimating(DOOR_SETTLE_MS);
       state.overlayEl.classList.remove('rjg-is-scanning', 'rjg-is-closed', 'rjg-is-settled');
       state.overlayEl.classList.add('rjg-is-open');
 
@@ -515,7 +624,7 @@
       }, DOOR_SETTLE_MS);
     }
 
-    // Subsequent entries: brief soft magnetic unseal pause (260ms) so fast scrollers still don't trigger GPU
+    // Subsequent entries: brief soft magnetic unseal pause (240ms) so fast scrollers still don't trigger GPU
     if (state.hasScannedOnce && state.deviceProfile) {
       if (immediate) {
         completeDoorOpen(state.deviceProfile);
@@ -524,19 +633,26 @@
       state.isScanning = true;
       state.overlayEl.classList.add('rjg-is-scanning');
       if (state.statusSubEl) {
-        state.statusSubEl.textContent = state.deviceProfile.tierLabelTH + ' • กำลังปลดล็อกตู้กระจก...';
+        state.statusSubEl.textContent = isEn
+          ? (state.deviceProfile.tierLabelEN + ' • Unsealing glass vault...')
+          : (state.deviceProfile.tierLabelTH + ' • กำลังปลดล็อกตู้กระจก...');
       }
-      setTimeout(function () {
+      clearTimeout(state.unsealTimer);
+      state.unsealTimer = setTimeout(function () {
         completeDoorOpen(state.deviceProfile);
       }, REOPEN_UNSEAL_MS);
       return;
     }
 
-    // First entry: calm Retina frameless device hardware check (~640ms) then ultra-smooth glide open
+    // First entry: calm Retina frameless device hardware check (~620ms) then ultra-smooth glide open
     state.isScanning = true;
     state.overlayEl.classList.add('rjg-is-scanning');
     if (state.statusTitleEl) state.statusTitleEl.textContent = 'Anatomy 3D';
-    if (state.statusSubEl) state.statusSubEl.textContent = 'กำลังตรวจสอบฮาร์ดแวร์กราฟิกอัตโนมัติ...';
+    if (state.statusSubEl) {
+      state.statusSubEl.textContent = isEn
+        ? 'Auto-detecting graphics hardware...'
+        : 'กำลังตรวจสอบฮาร์ดแวร์กราฟิกอัตโนมัติ...';
+    }
 
     var minScanDelay = new Promise(function (r) { setTimeout(r, immediate ? 120 : FIRST_SCAN_MIN_MS); });
     Promise.all([probeDeviceGraphicsProfile(), minScanDelay]).then(function (results) {
@@ -551,6 +667,7 @@
     state.openSequenceToken += 1;
     state.isScanning = false;
     clearTimeout(state.scrollDebounceTimer);
+    clearTimeout(state.unsealTimer);
     clearTimeout(state.settleTimer);
     clearTimeout(state.mistTimer);
 
@@ -560,6 +677,7 @@
 
     var wasOpen = state.isOpen;
     state.isOpen = false;
+    var isEn = getActiveLang() === 'en';
 
     // Immediately pause 3D engine & Vitals canvas (0% GPU load)
     syncVitalsAndEnginePower(false);
@@ -567,13 +685,18 @@
     if (state.statusTitleEl) state.statusTitleEl.textContent = 'Anatomy 3D';
     if (state.statusSubEl) {
       state.statusSubEl.textContent = state.deviceProfile
-        ? ('โหมดพักประหยัดพลังงาน • ' + state.deviceProfile.tierLabelTH)
-        : 'เลื่อนเข้ามาเพื่อเปิดตู้กระจกอัตโนมัติ • 1 ผู้บริจาค = 8 ชีวิต';
+        ? (isEn
+          ? ('0% Idle GPU Standby • ' + state.deviceProfile.tierLabelEN)
+          : ('โหมดพักประหยัดพลังงาน • ' + state.deviceProfile.tierLabelTH))
+        : (isEn
+          ? 'Pause here to open glass vault • 1 Donor = 8 Lives'
+          : 'เลื่อนเข้ามาเพื่อเปิดตู้กระจกอัตโนมัติ • 1 ผู้บริจาค = 8 ชีวิต');
     }
 
     // Re-enable frosted backdrop before gliding doors shut
     state.overlayEl.classList.remove('rjg-is-settled', 'rjg-is-scanning');
     if (wasOpen) {
+      markDoorsAnimating(DOOR_CLOSE_MS + 120);
       void state.overlayEl.offsetWidth;
     }
     state.overlayEl.classList.remove('rjg-is-open');
@@ -592,6 +715,7 @@
     var waitMs = isFastScroll ? (DWELL_OPEN_MS + FAST_SCROLL_HOLD_MS) : DWELL_OPEN_MS;
 
     state.scrollDebounceTimer = setTimeout(function () {
+      state.scrollDebounceTimer = null;
       if (state.destroyed || !state.isInView || state.isOpen || state.isScanning) return;
       // Still scrolling rapidly right when timer fires? Defer once more until learner settles
       var sinceLastScroll = performance.now() - state.lastScrollTs;
@@ -619,23 +743,29 @@
       state.lastScrollTs = now;
 
       // If learner keeps scrolling fast while viewport is merely passing through, reset dwell timer
-      if (state.isInView && !state.isOpen && !state.isScanning && state.scrollSpeedPxMs >= FAST_SCROLL_PX_MS) {
-        scheduleDwellOpen();
+      if (state.scrollSpeedPxMs >= FAST_SCROLL_PX_MS) {
+        state.wasFastScrolling = true;
+        if (state.isInView && !state.isOpen && !state.isScanning) {
+          scheduleDwellOpen();
+        }
       }
 
       clearTimeout(state.scrollDecayTimer);
       state.scrollDecayTimer = setTimeout(function () {
+        var needsRecheck = state.wasFastScrolling || !state.scrollDebounceTimer;
         state.scrollSpeedPxMs = 0;
-        if (state.isInView && !state.isOpen && !state.isScanning) {
+        state.wasFastScrolling = false;
+        if (needsRecheck && state.isInView && !state.isOpen && !state.isScanning) {
           scheduleDwellOpen();
         }
-      }, 220);
+      }, 200);
     };
 
     global.addEventListener('scroll', state.onWindowScroll, { passive: true });
   }
 
   function syncHeroPowerState() {
+    global.__RJCLOUD_HERO_OFFSCREEN = Boolean(state.isHeroOffscreen);
     if (state.heroSectionEl) {
       state.heroSectionEl.classList.toggle('rjg-hero-offscreen', state.isHeroOffscreen);
     }
@@ -687,11 +817,15 @@
     try {
       state.vaultObserver = new IntersectionObserver(function (entries) {
         if (state.destroyed) return;
+        var vpH = global.innerHeight || 720;
+        var openMinPx = Math.min(220, Math.round(vpH * 0.42));
+        var closeMaxPx = Math.min(100, Math.round(vpH * 0.20));
+
         for (var i = 0; i < entries.length; i++) {
           var ent = entries[i];
           var visH = ent.intersectionRect ? ent.intersectionRect.height : 0;
-          var shouldOpen = ent.isIntersecting && (ent.intersectionRatio >= 0.30 || visH >= 240);
-          var shouldClose = !ent.isIntersecting || (ent.intersectionRatio < 0.12 && visH < 105);
+          var shouldOpen = ent.isIntersecting && (ent.intersectionRatio >= 0.28 || visH >= openMinPx);
+          var shouldClose = !ent.isIntersecting || (ent.intersectionRatio < 0.12 && visH < closeMaxPx);
 
           if (shouldOpen) {
             state.isInView = true;
@@ -701,15 +835,17 @@
           } else if (shouldClose) {
             state.isInView = false;
             clearTimeout(state.scrollDebounceTimer);
+            state.scrollDebounceTimer = null;
             if (state.isOpen || state.isScanning) {
               state.scrollDebounceTimer = setTimeout(function () {
+                state.scrollDebounceTimer = null;
                 if (!state.isInView) closeVault();
               }, CLOSE_DEBOUNCE_MS);
             }
           }
         }
       }, {
-        threshold: [0, 0.10, 0.16, 0.30, 0.45, 0.65]
+        threshold: [0, 0.10, 0.16, 0.28, 0.45, 0.65]
       });
 
       state.vaultObserver.observe(target);
@@ -795,6 +931,8 @@
     state.destroyed = true;
     clearTimeout(state.scrollDebounceTimer);
     clearTimeout(state.scrollDecayTimer);
+    clearTimeout(state.unsealTimer);
+    clearTimeout(state.animTimer);
     clearTimeout(state.mistTimer);
     clearTimeout(state.settleTimer);
     if (state.onWindowScroll) {
@@ -829,7 +967,7 @@
   // 9. PUBLIC GLOBAL API (`window.RJCLOUD_GLASS_VAULT`)
   // ==========================================================================
   global.RJCLOUD_GLASS_VAULT = {
-    version: '1.1.1-ultrasmooth-fastscroll-guard',
+    version: '1.2.0-mobile-retina-zero-gpu',
     open: function () { state.isInView = true; openVault(true); },
     close: closeVault,
     isOpen: function () { return Boolean(state.isOpen); },
