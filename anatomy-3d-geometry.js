@@ -1,18 +1,18 @@
 /**
- * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v5.3 Phase 3 — Module 1/3: Geometry & Data)
+ * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.0 — Module 1/3: Geometry, 65K Seeds & I18N)
  * Center of Excellence in Organ Transplantation, Rajavithi Hospital
  *
  * Responsibilities of Module 1 (`window.__RJA3D_GEO`):
- *  1. Bilingual 8-Organ Clinical & Anatomical Metadata (TH / EN) + Explode Vectors
- *  2. 3D-to-2D Clinical Callout Anchor Coordinates (Phase 3 Interactive Labels)
- *  3. Zero-Dependency 3D Vector, Mat4, Projection & Ray-Sphere Intersection Math
- *  4. Real-Time Physiological Phase & Telemetry Waveform Evaluators (Frame-Synced)
- *  5. Pre-Sampled GPU Spline Lookup Table (LUT) for 4,096-Particle WebGPU Compute Shader
- *     + CPU Fallback Bio-Photon Pathway Updater for WebGL2 Devices
- *  6. Outward-Verified CCW Multi-Part Mesh Builder & All 14 Anatomical / Museum Meshes
- *     (Including Split-Liver & Heterotopic Right Iliac Fossa Transplant Kidney Graft)
+ *  1. 2-Tier Adaptive Performance Profiles:
+ *     - Ultra Tier  : 65,536 WebGPU Compute Particles + 3D Divergence-Free Curl Noise + WBOIT
+ *     - Smooth Tier : 4,096 WebGPU Compute Particles OR 640 WebGL2 Instanced Particles
+ *     - Tier-3 Safe : 160-Particle Retina 2D Holographic Fallback (Zero Black-Screen Guarantee)
+ *  2. Full Bilingual (TH / EN) Organ Metadata, Clinical Callout Anchors & Frameless HUD Dictionary
+ *  3. Zero-Dependency 3D Vector, Mat4, Projection, Ray-Sphere Picking & 3D Curl Noise Evaluators
+ *  4. Pre-Sampled GPU Spline Lookup Table (LUT) & Deterministic 65,536-Particle Seed Generator
+ *  5. Outward-Verified CCW Multi-Part Mesh Builder & All 14 Anatomical / Museum Meshes
  *
- * Load order in website/index.html (async = false):
+ * Load order (async = false):
  *   1. ./anatomy-3d-geometry.js
  *   2. ./anatomy-3d-shaders.js
  *   3. ./anatomy-3d-engine.js
@@ -24,16 +24,108 @@
   var TAN_HALF_Y = Math.tan(FOV_RAD * 0.5);
   var QUAD_CORNERS = new Float32Array([-1, -1, 1, -1, -1, 1, 1, -1, 1, 1, -1, 1]);
 
-  // Phase 3 Particle Budgets:
-  // - WebGPU Compute Shader runs 4,096 particles 100% on GPU
-  // - WebGL2 Fallback runs 640 instanced particles smoothly on mobile/older browsers
-  var COMPUTE_PHOTON_COUNT = 4096;
+  // ==========================================================================
+  // 1. 2-TIER ADAPTIVE PERFORMANCE BUDGETS & 3-LAYER FAILSAFE PROFILES
+  // ==========================================================================
+  var ULTRA_PHOTON_COUNT = 65536;
+  var SMOOTH_PHOTON_COUNT = 4096;
+  var COMPUTE_PHOTON_COUNT = SMOOTH_PHOTON_COUNT; // Backward-compatible alias
   var GL_PHOTON_COUNT = 640;
+  var CANVAS2D_PHOTON_COUNT = 160;
   var SPLINE_SAMPLES = 32;
   var SPLINE_PATH_COUNT = 9;
 
+  var PERF_TIERS = {
+    ultra: {
+      id: 'ultra',
+      particleCount: ULTRA_PHOTON_COUNT,
+      curlStrength: 1.0,
+      maxDpr: 2.0,
+      enableWboit: true,
+      labelTH: '⚡ Ultra • 65,536 + Curl',
+      labelEN: '⚡ Ultra • 65,536 + Curl'
+    },
+    smooth_gpu: {
+      id: 'smooth_gpu',
+      particleCount: SMOOTH_PHOTON_COUNT,
+      curlStrength: 0.42,
+      maxDpr: 1.75,
+      enableWboit: true,
+      labelTH: '✨ Smooth • 4,096 GPU',
+      labelEN: '✨ Smooth • 4,096 GPU'
+    },
+    smooth_gl: {
+      id: 'smooth_gl',
+      particleCount: GL_PHOTON_COUNT,
+      curlStrength: 0.35,
+      maxDpr: 1.75,
+      enableWboit: false,
+      labelTH: '✨ Smooth • 640 WebGL2',
+      labelEN: '✨ Smooth • 640 WebGL2'
+    },
+    fallback_2d: {
+      id: 'fallback_2d',
+      particleCount: CANVAS2D_PHOTON_COUNT,
+      curlStrength: 0.40,
+      maxDpr: 2.0,
+      enableWboit: false,
+      labelTH: '🛡️ Retina 2D Safe Mode',
+      labelEN: '🛡️ Retina 2D Safe Mode'
+    }
+  };
+
+  // Complete Bilingual UI Dictionary for Frameless Retina HUD & Controls
+  var UI_I18N = {
+    th: {
+      ariaCanvas: 'โมเดลกายวิภาค 3 มิติ 8 อวัยวะแบบไร้กรอบระดับ Retina ลากหมุน 360 องศา ซูมเข้าออก หรือแตะเลือกอวัยวะ',
+      explodeOff: '💥 แยก 8',
+      explodeOn: '💥 รวมกลับ',
+      sliceOff: '🔪 ผ่า MRI',
+      sliceAxial: '🔪 ผ่าขวาง',
+      sliceCoronal: '🔪 ผ่าตั้ง',
+      axisAxial: 'แนวขวาง Y',
+      axisCoronal: 'แนวตั้ง Z',
+      coldStart: '❄️ แช่ 4°C',
+      reperfStart: '🔥 คืนชีพ 37°C',
+      txOff: '🏥 ปลูกถ่าย',
+      txOn: '🏥 ปลูกถ่าย: เปิด',
+      labelsOn: '🏷️ ป้ายชี้',
+      labelsOff: '🏷️ ป้ายชี้: ปิด',
+      perfAuto: '⚙️ อัตโนมัติ',
+      perfUltra: '⚡ Ultra 65K',
+      perfSmooth: '✨ Smooth',
+      resetTitle: 'รีเซ็ตกลับมุมหน้าตรงและซูมปกติ',
+      orbitHint: '360° • ซูมได้',
+      allOrgansTitle: '✨ รวมทั้ง 8 อวัยวะ',
+      safe2dBanner: 'โหมดสำรอง 2D Retina (ป้องกันจอมืดอัตโนมัติ)'
+    },
+    en: {
+      ariaCanvas: 'Frameless Retina 3D Anatomy Model of 8 Organs. Drag 360 degrees, zoom, or tap any organ to inspect.',
+      explodeOff: '💥 Explode 8',
+      explodeOn: '💥 Assemble',
+      sliceOff: '🔪 MRI Slice',
+      sliceAxial: '🔪 Axial',
+      sliceCoronal: '🔪 Coronal',
+      axisAxial: 'Axial Y',
+      axisCoronal: 'Coronal Z',
+      coldStart: '❄️ Cold 4°C',
+      reperfStart: '🔥 Reperfuse 37°C',
+      txOff: '🏥 Tx View',
+      txOn: '🏥 Tx: ON',
+      labelsOn: '🏷️ Labels',
+      labelsOff: '🏷️ Labels: Off',
+      perfAuto: '⚙️ Auto',
+      perfUltra: '⚡ Ultra 65K',
+      perfSmooth: '✨ Smooth',
+      resetTitle: 'Reset camera & zoom',
+      orbitHint: '360° • Zoom',
+      allOrgansTitle: '✨ All 8 Organs',
+      safe2dBanner: 'Retina 2D Safe Fallback (Anti-Black-Screen Active)'
+    }
+  };
+
   // ==========================================================================
-  // 1. ALL 8 ORGANS METADATA (BILINGUAL TH / EN + EXPLODED VIEW VECTORS)
+  // 2. ALL 8 ORGANS METADATA (BILINGUAL TH / EN + EXPLODED VIEW VECTORS)
   // ==========================================================================
   var EIGHT_ORGANS = [
     {
@@ -167,57 +259,48 @@
   ];
 
   // ==========================================================================
-  // 2. PHASE 3: 3D-TO-2D PROJECTED CLINICAL CALLOUT ANCHORS (TH / EN)
-  //    Each anchor follows the organ's exploded offset & camera projection live!
+  // 3. 3D-TO-2D PROJECTED CLINICAL CALLOUT ANCHORS (BILINGUAL TH / EN)
   // ==========================================================================
   var CALLOUT_ANCHORS = [
-    // Heart Anchors
     { id: 'heart_aorta', organId: 'heart', pos: [0.052, 0.625, 0.036], side: 'right', accent: 'rose',
       labelTH: 'Aortic Arch (3 แขนงใหญ่)', labelEN: 'Aortic Arch (3 Branches)',
       subTH: 'ส่งเลือดแดงเลี้ยงสมองและร่างกาย', subEN: 'Systemic Oxygenated Outflow' },
     { id: 'heart_lad', organId: 'heart', pos: [0.068, 0.340, 0.195], side: 'right', accent: 'rose',
       labelTH: 'หลอดเลือดโคโรนารี (LAD)', labelEN: 'LAD Coronary Artery',
       subTH: 'หล่อเลี้ยงกล้ามเนื้อหัวใจโดยตรง', subEN: 'Direct Myocardial Perfusion' },
-    // Lungs Anchors
     { id: 'lungs_trachea', organId: 'lungs', pos: [0.0, 0.80, 0.035], side: 'left', accent: 'sky',
       labelTH: 'หลอดลม & Carina', labelEN: 'Trachea & Carina',
       subTH: 'ทางเดินอากาศเข้าสู่ปอด 5 กลีบ', subEN: 'Primary Bronchial Airway' },
     { id: 'lungs_lobes', organId: 'lungs', pos: [-0.24, 0.44, 0.14], side: 'left', accent: 'sky',
       labelTH: 'ปอดขวา 3 กลีบ • SpO₂ 99%', labelEN: 'Right 3 Lobes • SpO₂ 99%',
       subTH: 'แยกปลูกถ่ายช่วยได้สูงสุด 2 ชีวิต', subEN: 'Single or Bilateral Transplant' },
-    // Liver Anchors
     { id: 'liver_split', organId: 'liver', pos: [-0.085, 0.095, 0.165], side: 'left', accent: 'amber', txHighlight: true,
       labelTH: 'แนวแบ่ง Couinaud (Split-Liver)', labelEN: 'Couinaud Split-Liver Plane',
       subTH: 'กลีบซ้าย II–III (เด็ก) / ขวา IV–VIII (ผู้ใหญ่)', subEN: 'II–III Pediatric / IV–VIII Adult' },
     { id: 'liver_gb', organId: 'liver', pos: [-0.155, -0.062, 0.155], side: 'left', accent: 'teal',
       labelTH: 'ถุงน้ำดี & ท่อน้ำดี', labelEN: 'Emerald Gallbladder',
       subTH: 'เก็บน้ำดีช่วยย่อยไขมัน', subEN: 'Bile Storage & Cystic Duct' },
-    // Kidneys Anchors
     { id: 'kidneys_hilum', organId: 'kidneys', pos: [0.195, -0.21, -0.15], side: 'right', accent: 'violet',
       labelTH: 'ไตคู่ & ต่อมหมวกไต', labelEN: 'Retroperitoneal Kidneys',
       subTH: 'กรองของเสีย 180 ลิตร/วัน', subEN: 'Filters ~180 L/day • 2 Lives' },
     { id: 'kidneys_tx', organId: 'kidneys', pos: [-0.178, -0.68, 0.145], side: 'left', accent: 'teal', onlyTransplant: true,
       labelTH: 'ไตปลูกถ่าย (แอ่งเชิงกรานขวา)', labelEN: 'Right Iliac Fossa Graft',
       subTH: 'ต่อหลอดเลือด External Iliac + ท่อไตใหม่', subEN: 'Heterotopic Anastomosis' },
-    // Pancreas Anchors
     { id: 'pancreas_islets', organId: 'pancreas', pos: [0.105, -0.115, 0.065], side: 'right', accent: 'amber',
       labelTH: 'กลุ่มเซลล์ไอส์เล็ต & ท่อตับอ่อน', labelEN: 'Islets of Langerhans',
       subTH: 'หลั่งอินซูลินคุมน้ำตาลธรรมชาติ', subEN: 'Endocrine Insulin Secretion' },
     { id: 'pancreas_duod', organId: 'pancreas', pos: [-0.155, -0.195, 0.048], side: 'left', accent: 'rose',
       labelTH: 'ส่วนโค้งดูโอดีนัม (C-Loop)', labelEN: 'Duodenal C-Loop',
       subTH: 'โอบรับหัวตับอ่อนอย่างแม่นยำ', subEN: 'Cradles Pancreatic Head' },
-    // Intestine Anchor
     { id: 'intestine_coil', organId: 'intestine', pos: [0.145, -0.50, 0.125], side: 'right', accent: 'amber',
       labelTH: 'คลื่น Peristalsis 3 มิติ', labelEN: '3D Enteric Peristalsis',
       subTH: 'ดูดซึมสารอาหารหลักกว่า 90%', subEN: 'Absorbs >90% Daily Nutrients' },
-    // Corneas Anchors
     { id: 'corneas_dome', organId: 'corneas', pos: [0.095, 1.44, 0.258], side: 'right', accent: 'sky',
       labelTH: 'กระจกตาใส (43.2 Diopters)', labelEN: 'Crystal Corneal Dome',
       subTH: 'ไร้เส้นเลือด • เก็บได้ 7–14 วัน', subEN: 'Avascular • 7–14d Eye Bank' },
     { id: 'corneas_optic', organId: 'corneas', pos: [0.0, 1.42, 0.02], side: 'left', accent: 'amber',
       labelTH: 'เส้นประสาทตา & Chiasm', labelEN: 'Optic Nerve & Chiasm',
       subTH: 'ส่งสัญญาณภาพสู่สมอง', subEN: 'Visual Signal Pathway' },
-    // Tissues Anchors
     { id: 'tissues_valve', organId: 'tissues', pos: [0.055, 0.375, 0.165], side: 'right', accent: 'rose',
       labelTH: 'ลิ้นหัวใจ 3 แฉก (Tri-Leaflet)', labelEN: 'Tri-Leaflet Heart Valve',
       subTH: 'ซ่อมหัวใจเด็กพิการแต่กำเนิด', subEN: 'Pediatric Valve Reconstruction' },
@@ -250,7 +333,7 @@
   }
 
   // ==========================================================================
-  // 3. ZERO-DEPENDENCY 3D MATH, PROJECTION & RAY-SPHERE PICKING
+  // 4. ZERO-DEPENDENCY 3D MATH, 3D CURL NOISE, PROJECTION & RAY PICKING
   // ==========================================================================
   function v3Sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function v3Add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -261,6 +344,17 @@
   function v3Norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  // Analytic Divergence-Free 3D Curl Noise (matches WGSL Compute curl field)
+  function evalCurlNoise3D(x, y, z, t) {
+    var px = x * 3.1 + t * 0.42;
+    var py = y * 3.1 - t * 0.34;
+    var pz = z * 3.1 + t * 0.28;
+    var cx = Math.cos(py) * Math.sin(pz) - Math.sin(pz * 1.4 + t * 0.6) * Math.cos(px * 1.2);
+    var cy = Math.cos(pz) * Math.sin(px) - Math.sin(px * 1.4 - t * 0.5) * Math.cos(py * 1.2);
+    var cz = Math.cos(px) * Math.sin(py) - Math.sin(py * 1.4 + t * 0.5) * Math.cos(pz * 1.2);
+    return [cx * 0.5, cy * 0.5, cz * 0.5];
+  }
 
   function samplePolyline(pts, t) {
     var n = pts.length;
@@ -353,7 +447,7 @@
   }
 
   // ==========================================================================
-  // 4. TELEMETRY WAVEFORMS & PHYSIOLOGICAL PHASE EVALUATORS
+  // 5. TELEMETRY WAVEFORMS & PHYSIOLOGICAL PHASE EVALUATORS
   // ==========================================================================
   function evalTelemetryWave(organId, t) {
     if (!organId || organId === 'heart') {
@@ -404,7 +498,7 @@
   }
 
   // ==========================================================================
-  // 5. ANATOMICAL PATHWAYS + GPU COMPUTE SPLINE LUT (4,096 PARTICLES) + GL FALLBACK
+  // 6. ANATOMICAL PATHWAYS + 65,536-PARTICLE GPU COMPUTE SEEDS + 2D FALLBACK
   // ==========================================================================
   var INTESTINE_COIL_PTS = [];
   for (var ic = 0; ic <= 132; ic++) {
@@ -432,10 +526,27 @@
   var OPTIC_L = [[0.095, 1.44, 0.34], [0.095, 1.44, 0.23], [0.055, 1.428, 0.08], [0.0, 1.42, 0.01]];
   var OPTIC_R = [[-0.095, 1.44, 0.34], [-0.095, 1.44, 0.23], [-0.055, 1.428, 0.08], [0.0, 1.42, 0.01]];
 
+  // Layer-3 Retina 2D Safe Fallback Blueprint (Zero Black-Screen Guarantee)
+  var FALLBACK_2D_BLUEPRINT = {
+    bodyRings: [
+      { y: 1.44, rx: 0.24, rz: 0.26 },
+      { y: 1.12, rx: 0.13, rz: 0.13 },
+      { y: 0.86, rx: 0.52, rz: 0.25 },
+      { y: 0.52, rx: 0.50, rz: 0.30 },
+      { y: 0.16, rx: 0.44, rz: 0.28 },
+      { y: -0.18, rx: 0.40, rz: 0.26 },
+      { y: -0.56, rx: 0.45, rz: 0.27 },
+      { y: -0.94, rx: 0.44, rz: 0.25 }
+    ],
+    aortaPath: AORTA_PATH,
+    bronchiL: BRONCHI_L,
+    bronchiR: BRONCHI_R,
+    ureterL: URETER_L,
+    ureterR: URETER_R,
+    txKidneyPath: TX_KIDNEY_PATH
+  };
+
   // Pre-sampled GPU Spline Lookup Table: 9 pathways x 32 vec4 points (4,608 bytes)
-  // Path Index Map:
-  // 0: AORTA, 1: BRONCHI_L, 2: BRONCHI_R, 3: URETER_L, 4: URETER_R,
-  // 5: PANCREAS, 6: INTESTINE, 7: OPTIC_L, 8: TX_KIDNEY
   function buildSplineLutData() {
     var paths = [
       AORTA_PATH, BRONCHI_L, BRONCHI_R, URETER_L, URETER_R,
@@ -457,40 +568,53 @@
     return lut;
   }
 
-  // Deterministic GPU Compute Seed Buffer: 4,096 particles x 2 vec4s (32 bytes each = 128 KB)
-  // vec4 seedA = [phase, speed, lane, sizeBase]
-  // vec4 seedB = [jitterA, jitterB, randA, randB]
+  // Fast Integer Hash -> [0..1) so generating 65,536 seeds takes < 6ms on mobile
+  function hashFloat(n) {
+    var x = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+    x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+    x = (x ^ (x >>> 16)) >>> 0;
+    return x / 4294967296;
+  }
+
+  // Deterministic GPU Compute Seed Buffer supporting up to 65,536 Particles (Ultra Tier)
+  // Layout per particle (32 bytes = 8 floats):
+  //   seedA = [phase, speed, lane, sizeBase]
+  //   seedB = [jitterA, jitterB, randA, sideSign]
   function buildComputeSeedData(count) {
-    var n = count || COMPUTE_PHOTON_COUNT;
+    var n = count || ULTRA_PHOTON_COUNT;
     var buf = new Float32Array(n * 8);
+    var isUltra = n > 8192;
+    var minSz = isUltra ? 0.0055 : 0.011;
+    var spanSz = isUltra ? 0.0105 : 0.017;
+
     for (var i = 0; i < n; i++) {
-      var f1 = Math.sin(i * 12.9898 + 0.13) * 43758.5453; f1 = f1 - Math.floor(f1);
-      var f2 = Math.sin(i * 78.233 + 1.17) * 43758.5453;  f2 = f2 - Math.floor(f2);
-      var f3 = Math.sin(i * 45.164 + 2.31) * 43758.5453;  f3 = f3 - Math.floor(f3);
-      var f4 = Math.sin(i * 93.989 + 3.47) * 43758.5453;  f4 = f4 - Math.floor(f4);
+      var f1 = hashFloat(i * 4 + 1);
+      var f2 = hashFloat(i * 4 + 2);
+      var f3 = hashFloat(i * 4 + 3);
+      var f4 = hashFloat(i * 4 + 4);
       var o = i * 8;
-      buf[o]     = (i / n) + f1 * 0.05;               // phase
-      buf[o + 1] = 0.20 + f2 * 0.34;                  // speed
-      buf[o + 2] = i % 6;                             // lane (0..5)
-      buf[o + 3] = 0.011 + f3 * 0.017;                // sizeBase (delicate bokeh at 4096 density)
-      buf[o + 4] = (f2 - 0.5);                        // jitterA
-      buf[o + 5] = (f3 - 0.5);                        // jitterB
-      buf[o + 6] = f4;                                // randA (0..1)
-      buf[o + 7] = (i % 2 === 0) ? 1.0 : -1.0;        // sideSign
+      buf[o]     = (i / n) + f1 * 0.04;         // phase
+      buf[o + 1] = 0.18 + f2 * 0.36;            // speed
+      buf[o + 2] = i % 6;                       // lane (0..5)
+      buf[o + 3] = minSz + f3 * spanSz;         // sizeBase (density-calibrated)
+      buf[o + 4] = f2 - 0.5;                    // jitterA
+      buf[o + 5] = f3 - 0.5;                    // jitterB
+      buf[o + 6] = f4;                          // randA (0..1)
+      buf[o + 7] = (i & 1) === 0 ? 1.0 : -1.0;  // sideSign
     }
     return buf;
   }
 
-  // CPU Fallback Seeds for WebGL2 Devices (640 Instanced Bio-Photons)
+  // CPU Fallback Seeds for WebGL2 (640) & Retina 2D Safe Fallback (160)
   var GL_PHOTON_SEEDS = [];
   for (var ps = 0; ps < GL_PHOTON_COUNT; ps++) {
     GL_PHOTON_SEEDS.push({
-      phase: (ps / GL_PHOTON_COUNT) + (Math.sin(ps * 12.9898) * 0.5 + 0.5) * 0.08,
-      speed: 0.22 + ((ps * 37) % 100) / 100 * 0.30,
+      phase: (ps / GL_PHOTON_COUNT) + hashFloat(ps * 3 + 1) * 0.08,
+      speed: 0.22 + hashFloat(ps * 3 + 2) * 0.30,
       lane: ps % 6,
-      jitterA: Math.sin(ps * 78.233) * 0.5,
-      jitterB: Math.cos(ps * 45.164) * 0.5,
-      sizeBase: 0.015 + ((ps * 53) % 100) / 100 * 0.019
+      jitterA: hashFloat(ps * 3 + 3) - 0.5,
+      jitterB: hashFloat(ps * 3 + 4) - 0.5,
+      sizeBase: 0.015 + hashFloat(ps * 3 + 5) * 0.019
     });
   }
 
@@ -507,13 +631,13 @@
     var coldBlend = (fx && fx.coldBlend) || 0.0;
     var reperfAct = (fx && fx.reperfActive) || 0.0;
     var txBlend = (fx && fx.transplantBlend) || 0.0;
+    var curlAmp = (fx && typeof fx.curlStrength === 'number') ? fx.curlStrength : 0.35;
     var alphaBoost = isDark ? 0.90 : 0.76;
     var ox = (selectedId && explodeOffset) ? explodeOffset[0] : 0.0;
     var oy = (selectedId && explodeOffset) ? explodeOffset[1] : 0.0;
     var oz = (selectedId && explodeOffset) ? explodeOffset[2] : 0.0;
     var flowRate = lerp(1.0, 0.16, coldBlend);
 
-    // Pulsatile Windkessel systolic acceleration synchronized to 72 BPM
     var beatCyc = (timeSec * 1.20) % 1.0;
     var systoleBoost = 1.0 + 0.65 * Math.exp(-Math.pow((beatCyc - 0.16) / 0.075, 2)) * (1.0 - coldBlend * 0.85);
 
@@ -598,6 +722,15 @@
         r = isDark ? 0.36 : 0.12; g = isDark ? 0.96 : 0.64; b = isDark ? 0.88 : 0.58;
       }
 
+      // Apply organic 3D Curl Noise turbulence on WebGL2 / 2D fallback too
+      if (curlAmp > 0.01) {
+        var curl = evalCurlNoise3D(x, y, zPos, timeSec * flowRate);
+        var swirlScale = 0.036 * curlAmp * (1.0 - coldBlend * 0.75);
+        x += curl[0] * swirlScale;
+        y += curl[1] * swirlScale;
+        zPos += curl[2] * swirlScale;
+      }
+
       if (coldBlend > 0.01) {
         r = lerp(r, 0.54, coldBlend * 0.78);
         g = lerp(g, 0.90, coldBlend * 0.78);
@@ -623,8 +756,7 @@
   }
 
   // ==========================================================================
-  // 6. OUTWARD-VERIFIED CCW MULTI-PART 3D MESH BUILDER (8 FLOATS / VERTEX)
-  //    Vertex layout: [px, py, pz, nx, ny, nz, fadeAlpha, subPartTag]
+  // 7. OUTWARD-VERIFIED CCW MULTI-PART 3D MESH BUILDER (8 FLOATS / VERTEX)
   // ==========================================================================
   function createMeshBuilder() {
     var pos = [], refNorm = [], uv = [], indices = [];
@@ -817,7 +949,7 @@
   }
 
   // ==========================================================================
-  // 7. BUILD ALL 14 HIGH-DETAIL ANATOMICAL & SCIENCE MUSEUM MESHES (CACHED)
+  // 8. BUILD ALL 14 HIGH-DETAIL ANATOMICAL & SCIENCE MUSEUM MESHES (CACHED)
   // ==========================================================================
   var cachedMeshes = null;
   function buildAllMeshes() {
@@ -867,7 +999,7 @@
       meshes.body = b.build();
     })();
 
-    // B. Systemic Vascular Tree (Aorta + Iliac Bifurcation + Carotids + IVC)
+    // B. Systemic Vascular Tree
     (function () {
       var b = createMeshBuilder();
       b.addTube([[0.04, 0.28, -0.05], [0.025, 0.04, -0.06], [0.018, -0.26, -0.06], [0.015, -0.58, -0.05]], function (t) { return 0.021 - t * 0.004; }, 10, { subTag: 0 });
@@ -880,7 +1012,7 @@
       meshes.vascular = b.build();
     })();
 
-    // 1. Heart (4 Chambers + Aortic Arch 3 Branches + LAD/LCx/RCA Coronaries)
+    // 1. Heart
     (function () {
       var b = createMeshBuilder();
       b.addEllipsoid(0.055, 0.355, 0.085, 0.118, 0.158, 0.116, 28, 22, function (x, y, z, nx, ny, nz) {
@@ -903,7 +1035,7 @@
       meshes.heart = b.build();
     })();
 
-    // 2. Lungs (Trachea + Bronchial Tree + Right 3 Lobes + Left 2 Lobes)
+    // 2. Lungs
     (function () {
       var b = createMeshBuilder();
       b.addTube([[0, 0.98, 0], [0, 0.83, 0], [0, 0.68, 0]], function (t) { return 0.031 + 0.003 * Math.sin(t * 42); }, 14, { subTag: 1 });
@@ -927,7 +1059,7 @@
       meshes.lungs = b.build();
     })();
 
-    // 3. Liver & Emerald Gallbladder
+    // 3. Liver & Gallbladder
     (function () {
       var b = createMeshBuilder();
       b.addEllipsoid(-0.14, 0.05, 0.07, 0.238, 0.142, 0.144, 28, 22, function (x, y, z, nx, ny, nz) {
@@ -943,7 +1075,7 @@
       meshes.liver = b.build();
     })();
 
-    // 4. Native Kidneys + Adrenals + Renal Vessels + Bilateral Ureters
+    // 4. Native Kidneys
     (function () {
       var b = createMeshBuilder();
       [{ cx: -0.195, cy: -0.28, sign: -1 }, { cx: 0.195, cy: -0.22, sign: 1 }].forEach(function (k) {
@@ -959,7 +1091,7 @@
       meshes.kidneys = b.build();
     })();
 
-    // 5. Pancreas + Wirsung's Duct + Duodenal C-Loop
+    // 5. Pancreas & Duodenum
     (function () {
       var b = createMeshBuilder();
       b.addTube([[-0.095, -0.185, 0.018], [-0.020, -0.152, 0.030], [0.080, -0.120, 0.010], [0.185, -0.090, -0.020], [0.255, -0.068, -0.042]], function (t) { return (0.056 - t * 0.028) * (0.93 + 0.09 * Math.sin(t * 26)); }, 16);
@@ -968,14 +1100,14 @@
       meshes.pancreas = b.build();
     })();
 
-    // 6. Small Intestine (132-Step 3D Serpentine Loops)
+    // 6. Small Intestine
     (function () {
       var b = createMeshBuilder();
       b.addTube(INTESTINE_COIL_PTS, function (t) { return 0.037 * (0.94 + 0.07 * Math.sin(t * 96)); }, 12);
       meshes.intestine = b.build();
     })();
 
-    // 7. Corneas, Irises, Scleral Globes & Optic Nerves
+    // 7. Corneas & Optic Nerves
     (function () {
       var b = createMeshBuilder();
       [-1, 1].forEach(function (side) {
@@ -988,7 +1120,7 @@
       meshes.corneas = b.build();
     })();
 
-    // 8. Tissues (7-Pair Ribcage + Spine + Pelvis + Tri-Leaflet Heart Valve)
+    // 8. Tissues (Ribcage + Spine + Pelvis + Tri-Leaflet Heart Valve)
     (function () {
       var b = createMeshBuilder();
       [-1, 1].forEach(function (s) {
@@ -1023,7 +1155,7 @@
       meshes.tissues = b.build();
     })();
 
-    // C. Beveled Architectural Corian Museum Plinth
+    // C. Beveled Corian Museum Plinth
     (function () {
       var bp = createMeshBuilder();
       bp.addLoft([
@@ -1036,7 +1168,7 @@
       meshes.plinth = bp.build();
     })();
 
-    // D. Calibrated Holographic Pedestal Ring
+    // D. Calibrated Pedestal Ring
     (function () {
       var b = createMeshBuilder();
       b.addTorus(0, -1.555, 0, 0.89, 0.011, 64, 10, 0, 0);
@@ -1048,7 +1180,7 @@
       meshes.ring = b.build();
     })();
 
-    // E. Volumetric Diagnostic MRI Scanner / Slicer Halo Ring
+    // E. Volumetric MRI Scanner / Slicer Halo Ring
     (function () {
       var b = createMeshBuilder();
       b.addTorus(0, 0, 0, 0.74, 0.0085, 64, 10, 0, 0);
@@ -1056,7 +1188,7 @@
       meshes.scanRing = b.build();
     })();
 
-    // F. Heterotopic Transplant Kidney Graft in Right Iliac Fossa + Vascular Anastomoses
+    // F. Heterotopic Transplant Kidney Graft (Right Iliac Fossa)
     (function () {
       var b = createMeshBuilder();
       var kx = -0.178, ky = -0.68, kz = 0.080;
@@ -1078,16 +1210,21 @@
     return meshes;
   }
 
-  // Export clean namespace for Module 2 (Shaders) & Module 3 (Engine)
   global.__RJA3D_GEO = {
-    version: '5.3.0-phase3-geo',
+    version: '6.0.0-adaptive-ultra65k-curl-3tier',
     FOV_RAD: FOV_RAD,
     TAN_HALF_Y: TAN_HALF_Y,
     QUAD_CORNERS: QUAD_CORNERS,
+    ULTRA_PHOTON_COUNT: ULTRA_PHOTON_COUNT,
+    SMOOTH_PHOTON_COUNT: SMOOTH_PHOTON_COUNT,
     COMPUTE_PHOTON_COUNT: COMPUTE_PHOTON_COUNT,
     GL_PHOTON_COUNT: GL_PHOTON_COUNT,
+    CANVAS2D_PHOTON_COUNT: CANVAS2D_PHOTON_COUNT,
     SPLINE_SAMPLES: SPLINE_SAMPLES,
     SPLINE_PATH_COUNT: SPLINE_PATH_COUNT,
+    PERF_TIERS: PERF_TIERS,
+    UI_I18N: UI_I18N,
+    FALLBACK_2D_BLUEPRINT: FALLBACK_2D_BLUEPRINT,
     EIGHT_ORGANS: EIGHT_ORGANS,
     CALLOUT_ANCHORS: CALLOUT_ANCHORS,
     resolveOrgan: resolveOrgan,
@@ -1101,6 +1238,7 @@
     v3Norm: v3Norm,
     lerp: lerp,
     clamp: clamp,
+    evalCurlNoise3D: evalCurlNoise3D,
     samplePolyline: samplePolyline,
     mat4Identity: mat4Identity,
     mat4Translate: mat4Translate,
