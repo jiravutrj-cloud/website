@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -7,7 +8,7 @@
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (LOCKED ANATOMY LOADER) -->
+  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (Anatomy 3D v6.0) -->
   <script>
     (function () {
       try {
@@ -54,8 +55,8 @@
           };
           document.head.appendChild(sPeach);
 
-          // 🔒 LOCKED: Phase 3 Modular Anatomy 3D Loader (Parallel Fetch, Strict Ordered Execution 1 -> 2 -> 3)
-          var ANATOMY_VER = '202777';
+          // Anatomy 3D v6.0 Modular Loader (Ultra 65.5K + Curl / Smooth 4K or 640 / 3-Layer Failsafe)
+          var ANATOMY_VER = '202782';
           var anatomyModules = [
             './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
             './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
@@ -614,12 +615,14 @@
       background: var(--neu-bg);
     }
 
+    /* Frameless Retina 3D Dome Viewport (Zero Outer Border) */
     .vita-3d-viewport {
       position: relative;
       width: 100%;
       height: clamp(460px, 68svh, 660px);
       min-height: 440px;
       border-radius: 26px 26px 20px 20px / 32px 32px 20px 20px;
+      border: none;
       overflow: hidden;
       background: radial-gradient(ellipse 88% 72% at 50% 34%, #ffffff 0%, #eff3f7 56%, #d9e1ea 100%);
       box-shadow: inset 0 10px 28px rgba(148, 163, 184, 0.22), inset 0 -8px 22px rgba(148, 163, 184, 0.16);
@@ -639,6 +642,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      border: none;
       background: transparent;
     }
 
@@ -923,7 +927,7 @@
     <!-- ======================================================================
          BENTO GRID LAYOUT:
          ROW 1: [TOP-LEFT LOCKED] THAI RED CROSS STATS | [TOP-RIGHT] MYTH VS. FACT
-         ROW 2: [LOCKED SINGLE UNIFIED CARD] ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%)
+         ROW 2: [SINGLE UNIFIED CARD] ANATOMY 3D v6.0 (LEFT 60%) + EXPLANATION (RIGHT 40%)
          ROW 3: [LOCKED 2-COL CARD] ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard | [LOCKED] ศูนย์การเรียนย้อนหลัง
          ROW 4: [LOCKED FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
          ROW 5: [LOCKED 6-COL] Hall of fame | [LOCKED 6-COL] about us
@@ -1009,9 +1013,8 @@
         </div>
       </section>
 
-      <!-- 🔒 LOCKED SECTION: #sec-organs — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
-      <!-- UNIFIED SINGLE CARD: ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%) -->
-      <section id="sec-organs" data-locked="true" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
+      <!-- UNIFIED SINGLE CARD: ANATOMY 3D v6.0 (LEFT 60%) + EXPLANATION (RIGHT 40%) -->
+      <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
         <!-- LEFT 60%: ANATOMY 3D VIEWPORT & CONTROLS -->
         <div class="anatomy-left-pane">
           <div class="vita-3d-viewport">
@@ -1067,7 +1070,6 @@
         <!-- RIGHT 40%: ORGAN CLINICAL DETAIL & 3-PART GUIDE PANEL -->
         <div id="organDetailBox" class="anatomy-right-pane neu-inset p-4 sm:p-5 space-y-3"></div>
       </section>
-      <!-- 🔒 END LOCKED SECTION: #sec-organs -->
 
       <!-- 🔒 LOCKED SECTION: #sec-performance — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
       <!-- BENTO ROW 3 LEFT (8 COLS): 2-COLUMN CARD — ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard -->
@@ -1277,7 +1279,7 @@
   <!-- ========================================================================
        WEBSITE ORGAN CLOUD 2.0 APPLICATION RUNTIME
        1. Upgraded 23-Clip Broadcast Edge Audio Engine (iOS Unlock + Lookahead + IDB Cache)
-       2. 🔒 LOCKED Science Museum 3D Anatomy Controller Bridge + Sandbox Fallback Canvas
+       2. Anatomy 3D v6.0 Adaptive Bridge (Ultra 65.5K + Curl / Smooth / 3-Layer Failsafe)
        3. Live Borderless Transparent Vitals Monitor (Frame-Synced)
        4. 🔒 LOCKED Thai Red Cross Stats Parser + 🔒 LOCKED Interactive MDT Video Player
        ======================================================================== -->
@@ -1294,8 +1296,7 @@
       var STYLE_EN_STUDIO = '';
 
       // ======================================================================
-      // 1. 🔒 LOCKED MODULE: ALL 8 ORGANS DATA (RICH 3-PART CLINICAL GUIDE + 16 CLIPS)
-      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
+      // 1. ALL 8 ORGANS DATA (RICH 3-PART CLINICAL GUIDE + 16 CLIPS)
       // ======================================================================
       var EIGHT_ORGANS = [
         {
@@ -1795,12 +1796,9 @@
           ]
         }
       ];
-      // 🔒 END LOCKED MODULE: EIGHT_ORGANS
 
       // ======================================================================
       // 2. UPDATED WELCOME (5 CLIPS) & MYTH VS. FACT (2 CLIPS) — SULAFAT CLEAN
-      //    Synced with Phase 3 Anatomy 3D (4,096 GPU Photons), NOED Dashboard,
-      //    ศูนย์การเรียนย้อนหลัง, MDT Conference 2027, Hall of Fame & About Us
       // ======================================================================
       var WEBSITE_MAIN_BILINGUAL_SEGMENTS = [
         {
@@ -2628,7 +2626,7 @@
             }
             var ctx = unlockIosAudioOnce();
             var ok = ctx ? await safeResumeAudioCtx(ctx, 280) : true;
-            if (!ok) return; // Wait for next valid iOS click/touchend if still suspended
+            if (!ok) return;
             detach();
             if (state.activeVoiceId) return;
             if (state.peachController && state.peachController.triggerQiSurge) {
@@ -2651,8 +2649,7 @@
       }
 
       // ======================================================================
-      // 6. 🔒 LOCKED MODULE: 8 ORGANS INTERACTIVE MAP, 3-PART GUIDE & DOME HUD
-      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
+      // 6. 8 ORGANS INTERACTIVE MAP, 3-PART GUIDE & DOME HUD (v6.0 ADAPTIVE)
       // ======================================================================
       function syncDomeHeaderAndVitals() {
         var cur = findOrgan(state.selectedOrganId);
@@ -2704,7 +2701,7 @@
                   '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">' +
                     (isEn ? 'ANATOMY 3D • 1 DONOR = 8 NEW LIVES' : 'ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่') +
                   '</span>' +
-                  '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">4,096 GPU PHOTONS • TH / EN</span>' +
+                  '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">ULTRA 65.5K / SMOOTH • TH / EN</span>' +
                 '</div>' +
                 '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">' +
                   (isEn
@@ -2844,7 +2841,6 @@
           syncVoiceButtonsUi();
         }
       }
-      // 🔒 END LOCKED MODULE: renderOrganMap
 
       // ======================================================================
       // 7. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
@@ -3190,7 +3186,7 @@
         anatomy3DHost.appendChild(cv);
         var ctx = cv.getContext('2d');
         if (!ctx) return;
-        if (domeBackendBadge) domeBackendBadge.textContent = '✨ Dome Preview';
+        if (domeBackendBadge) domeBackendBadge.textContent = '🛡️ Retina 2D Preview';
 
         function draw(now) {
           if (state.anatomyController) return;
@@ -3313,7 +3309,24 @@
         return false;
       }
 
-      // 🔒 LOCKED: Anatomy 3D Mount Bridge
+      // Anatomy 3D v6.0 Live Status Badge Formatter (2-Tier Adaptive + 3-Layer Failsafe)
+      function updateAnatomyStatusBadge(info) {
+        if (!domeBackendBadge || !info) return;
+        if (info.backend === 'webgpu') {
+          if (info.isUltra) {
+            domeBackendBadge.textContent = '⚡ Ultra 65.5K • WebGPU';
+          } else {
+            domeBackendBadge.textContent = '✨ Smooth 4K • WebGPU';
+          }
+        } else if (info.backend === 'webgl2') {
+          domeBackendBadge.textContent = '✨ Smooth 640 • WebGL2';
+        } else if (info.backend === 'canvas2d') {
+          domeBackendBadge.textContent = '🛡️ Retina 2D Safe';
+        } else {
+          domeBackendBadge.textContent = '✨ 3D Ready';
+        }
+      }
+
       function tryMountAnatomy3D() {
         if (state.anatomyController || !anatomy3DHost) return Boolean(state.anatomyController);
         if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function') {
@@ -3322,6 +3335,7 @@
               hostEl: anatomy3DHost,
               isDark: state.isDark,
               initialLang: state.lang,
+              performanceMode: 'auto',
               scanEnabled: state.scanEnabled,
               photonsEnabled: state.photonsEnabled,
               domeMood: state.domeMood,
@@ -3336,13 +3350,8 @@
                 syncDomeHeaderAndVitals();
                 renderOrganMap();
               },
-              onEngineReady: function (info) {
-                if (domeBackendBadge) {
-                  domeBackendBadge.textContent = info && info.backend === 'webgpu'
-                    ? (info.compute ? (info.wboit ? '⚡ WebGPU Compute • WBOIT' : '⚡ WebGPU Compute') : '⚡ WebGPU WGSL')
-                    : (info && info.backend === 'webgl2' ? '⚡ WebGL2 GLSL' : '✨ 3D Ready');
-                }
-              }
+              onEngineReady: updateAnatomyStatusBadge,
+              onPerformanceChange: updateAnatomyStatusBadge
             });
             return true;
           } catch (_) {
@@ -3493,3 +3502,4 @@
   </script>
 </body>
 </html>
+```
