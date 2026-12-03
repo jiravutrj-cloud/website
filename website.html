@@ -42,6 +42,12 @@
           sTrans.async = false;
           document.head.appendChild(sTrans);
 
+          // Auto Glass Vault, 5-Layer Freezer Cryo Mist & 0% Idle Power Guard (loads before Hero & Anatomy 3D)
+          var sVault = document.createElement('script');
+          sVault.src = './anatomy-glass-vault.js?v=202791';
+          sVault.async = false;
+          document.head.appendChild(sVault);
+
           var sPeach = document.createElement('script');
           sPeach.src = './hero-peach-engine.js?v=202744';
           sPeach.async = false;
@@ -54,8 +60,8 @@
           };
           document.head.appendChild(sPeach);
 
-          // Anatomy 3D v6.0 Modular Loader (Ultra 65.5K + Curl / Smooth 4K or 640 / 3-Layer Failsafe)
-          var ANATOMY_VER = '202782';
+          // Anatomy 3D v6.1 Modular Loader (Ultra 65.5K + Curl / Smooth 4K or 640 / 3-Layer Failsafe + Pause)
+          var ANATOMY_VER = '202791';
           var anatomyModules = [
             './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
             './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
@@ -3216,7 +3222,7 @@
 
       function renderVitalsFrame(now) {
         requestAnimationFrame(renderVitalsFrame);
-        if (document.hidden || !vitalsCanvas || !vitCtx) return;
+        if (document.hidden || window.__RJCLOUD_VAULT_OPEN === false || !vitalsCanvas || !vitCtx) return;
 
         var r = vitalsCanvas.getBoundingClientRect();
         var w = Math.max(100, Math.round(r.width || 160));
@@ -3353,7 +3359,7 @@
         function draw(now) {
           if (state.anatomyController) return;
           requestAnimationFrame(draw);
-          if (document.hidden) return;
+          if (document.hidden || window.__RJCLOUD_VAULT_OPEN === false) return;
           var r = anatomy3DHost.getBoundingClientRect();
           var w = Math.max(120, Math.round(r.width || 300));
           var h = Math.max(240, Math.round(r.height || 480));
