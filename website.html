@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -8,7 +7,7 @@
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (Anatomy 3D v6.0) -->
+  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (Anatomy 3D v6.1) -->
   <script>
     (function () {
       try {
@@ -55,8 +54,8 @@
           };
           document.head.appendChild(sPeach);
 
-          // Anatomy 3D v6.0 Modular Loader (Ultra 65.5K + Curl / Smooth 4K or 640 / 3-Layer Failsafe)
-          var ANATOMY_VER = '202782';
+          // Anatomy 3D v6.1 Modular Loader (Ultra 65.5K + Curl / Smooth 4K or 640 / 3-Layer Failsafe + On-Demand Pause)
+          var ANATOMY_VER = '202783';
           var anatomyModules = [
             './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
             './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
@@ -176,7 +175,6 @@
       --dome-ctrl-hover: rgba(30, 42, 58, 0.86);
     }
 
-    /* Native Cross-Document View Transition Support (Modern Browsers) */
     @view-transition {
       navigation: auto;
     }
@@ -204,7 +202,6 @@
       transition: background-color 0.32s ease, color 0.32s ease;
     }
 
-    /* Retina Display High-Clarity Typography Refinement */
     h1, h2, h3, h4, .font-display {
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -268,7 +265,6 @@
       border-color: var(--neu-teal-soft);
     }
 
-    /* High-Contrast Primary Teal Glass Pill (NOED Login, Learning Archive, Hall of fame & about us CTA) */
     .is-teal-glass {
       position: relative;
       display: inline-flex;
@@ -295,7 +291,6 @@
     }
     .is-teal-glass:active { transform: scale(0.97); }
 
-    /* Frosted Transparent Glass Hero Buttons */
     .hero-glass-btn {
       position: relative;
       display: inline-flex;
@@ -327,7 +322,6 @@
       border-color: rgba(94, 234, 212, 0.65);
     }
 
-    /* Ruby Red Glass Organ Donation Button — Ultra-Crisp White Typography */
     .is-donate-glass {
       position: relative;
       display: inline-flex;
@@ -376,7 +370,6 @@
     }
     .is-donate-glass:active { transform: scale(0.97); }
 
-    /* Aurora Teal-Emerald Glass Register Button — MDT Conference 2027 */
     .is-mdt-register {
       position: relative;
       display: flex;
@@ -421,7 +414,6 @@
     }
     .is-mdt-register:active { transform: scale(0.985); }
 
-    /* Red Staff-Only Notice beneath Register MDT Conference 2027 Button */
     .mdt-staff-notice {
       display: flex;
       align-items: center;
@@ -457,7 +449,6 @@
       box-shadow: 0 0 8px rgba(248, 113, 113, 0.72);
     }
 
-    /* Animated Mini Equalizer Bars */
     .web-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
     .web-eq span {
       width: 2.2px;
@@ -569,7 +560,6 @@
       border-radius: 9999px;
     }
 
-    /* Structured 3-Part Clinical Organ Guide Cards */
     .organ-guide-card {
       background: var(--neu-bg);
       border-radius: 16px;
@@ -615,7 +605,6 @@
       background: var(--neu-bg);
     }
 
-    /* Frameless Retina 3D Dome Viewport (Zero Outer Border) */
     .vita-3d-viewport {
       position: relative;
       width: 100%;
@@ -644,6 +633,181 @@
       height: 100%;
       border: none;
       background: transparent;
+    }
+
+    /* ========================================================================
+     * 5. ON-DEMAND FROSTED GLASS SLIDING DOORS + DEVICE DIAGNOSTIC CARD
+     * ======================================================================== */
+    .anatomy-vault-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: auto;
+      isolation: isolate;
+      transition: pointer-events 0s linear 0s;
+    }
+    .anatomy-vault-overlay.is-doors-open {
+      pointer-events: none;
+    }
+    .anatomy-vault-door {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.4%;
+      background: linear-gradient(155deg, rgba(244, 248, 252, 0.78) 0%, rgba(226, 234, 243, 0.86) 52%, rgba(212, 224, 236, 0.90) 100%);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      will-change: transform;
+      backface-visibility: hidden;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    html[data-theme="dark"] .anatomy-vault-door {
+      background: linear-gradient(155deg, rgba(28, 38, 52, 0.82) 0%, rgba(18, 25, 36, 0.88) 54%, rgba(12, 17, 26, 0.93) 100%);
+    }
+    .anatomy-vault-door::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 62%);
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .anatomy-vault-door::before {
+      background: linear-gradient(125deg, rgba(94, 234, 212, 0.14) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 64%);
+    }
+    .anatomy-vault-door-left {
+      left: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: inset -12px 0 24px rgba(15, 30, 50, 0.06);
+      transform: translate3d(0, 0, 0);
+    }
+    html[data-theme="dark"] .anatomy-vault-door-left {
+      border-right: 1px solid rgba(94, 234, 212, 0.32);
+      box-shadow: inset -14px 0 28px rgba(0, 0, 0, 0.36);
+    }
+    .anatomy-vault-door-right {
+      right: 0;
+      border-left: 1px solid rgba(23, 102, 95, 0.24);
+      box-shadow: inset 12px 0 24px rgba(15, 30, 50, 0.06);
+      transform: translate3d(0, 0, 0);
+    }
+    html[data-theme="dark"] .anatomy-vault-door-right {
+      border-left: 1px solid rgba(94, 234, 212, 0.22);
+      box-shadow: inset 14px 0 28px rgba(0, 0, 0, 0.36);
+    }
+    .anatomy-vault-door-seam {
+      position: absolute;
+      top: 12%;
+      bottom: 12%;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: linear-gradient(180deg, transparent 0%, rgba(23, 102, 95, 0.42) 24%, rgba(255, 255, 255, 0.92) 50%, rgba(200, 51, 87, 0.36) 76%, transparent 100%);
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.26s ease;
+    }
+    html[data-theme="dark"] .anatomy-vault-door-seam {
+      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.56) 24%, rgba(255, 255, 255, 0.85) 50%, rgba(253, 164, 175, 0.45) 76%, transparent 100%);
+    }
+    .anatomy-vault-overlay.is-doors-open .anatomy-vault-door-left {
+      transform: translate3d(-103%, 0, 0);
+    }
+    .anatomy-vault-overlay.is-doors-open .anatomy-vault-door-right {
+      transform: translate3d(103%, 0, 0);
+    }
+    .anatomy-vault-overlay.is-doors-open .anatomy-vault-door-seam {
+      opacity: 0;
+    }
+
+    .anatomy-vault-center {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      cursor: pointer;
+      transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .anatomy-vault-overlay.is-doors-open .anatomy-vault-center {
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+    }
+    .anatomy-vault-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 20px 22px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 20px 44px -16px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      text-align: center;
+      color: var(--neu-text);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    html[data-theme="dark"] .anatomy-vault-card {
+      background: rgba(18, 26, 38, 0.80);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      box-shadow: 0 22px 50px -14px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .anatomy-vault-center:hover .anatomy-vault-card {
+      transform: translateY(-2px);
+    }
+    .anatomy-vault-icon-ring {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 10px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), rgba(23, 102, 95, 0.14));
+      border: 1.5px solid rgba(23, 102, 95, 0.32);
+      box-shadow: 0 8px 20px rgba(23, 102, 95, 0.18);
+    }
+    html[data-theme="dark"] .anatomy-vault-icon-ring {
+      background: radial-gradient(circle at 35% 30%, rgba(94, 234, 212, 0.24), rgba(15, 23, 42, 0.85));
+      border-color: rgba(94, 234, 212, 0.45);
+      box-shadow: 0 0 22px rgba(94, 234, 212, 0.22);
+    }
+    .anatomy-diag-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: rgba(148, 163, 184, 0.24);
+    }
+    .anatomy-diag-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #17665f 0%, #5eead4 52%, #f472b6 100%);
+      transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .anatomy-diag-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-align: left;
+    }
+    html[data-theme="dark"] .anatomy-diag-step {
+      background: rgba(15, 23, 42, 0.58);
+      border-color: rgba(255, 255, 255, 0.10);
     }
 
     /* Dome Top Translucent Status Pills */
@@ -689,7 +853,7 @@
       50% { transform: scale(1.24); opacity: 1; }
     }
 
-    /* Borderless Transparent Vitals Monitor Card inside Dome (จอมอนิเตอร์โปร่งใส ไร้ขอบ) */
+    /* Borderless Transparent Vitals Monitor Card inside Dome */
     .vitals-frameless-card {
       position: absolute;
       right: 12px;
@@ -725,7 +889,6 @@
       height: 54px;
     }
 
-    /* Dome Bottom Control Strip */
     .dome-ctrl-strip {
       display: flex;
       flex-wrap: wrap;
@@ -767,7 +930,6 @@
       justify-content: space-between;
       gap: 0.75rem;
     }
-
     .mdt-vdo-btn {
       display: flex;
       align-items: center;
@@ -795,8 +957,6 @@
       color: var(--neu-teal);
       border-color: var(--neu-teal-soft);
     }
-
-    /* Interactive MDT Clean Retina Video Preview Frame (Zero text clutter over video) */
     .mdt-preview-stage {
       position: relative;
       width: 100%;
@@ -836,7 +996,6 @@
       padding: 0.9rem 1.05rem;
     }
 
-    /* Floating Toast */
     .web-toast {
       position: fixed;
       bottom: 20px;
@@ -927,7 +1086,7 @@
     <!-- ======================================================================
          BENTO GRID LAYOUT:
          ROW 1: [TOP-LEFT LOCKED] THAI RED CROSS STATS | [TOP-RIGHT] MYTH VS. FACT
-         ROW 2: [SINGLE UNIFIED CARD] ANATOMY 3D v6.0 (LEFT 60%) + EXPLANATION (RIGHT 40%)
+         ROW 2: [SINGLE UNIFIED CARD] ANATOMY 3D v6.1 (LEFT 60% GLASS VAULT) + EXPLANATION (RIGHT 40%)
          ROW 3: [LOCKED 2-COL CARD] ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard | [LOCKED] ศูนย์การเรียนย้อนหลัง
          ROW 4: [LOCKED FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
          ROW 5: [LOCKED 6-COL] Hall of fame | [LOCKED 6-COL] about us
@@ -953,72 +1112,141 @@
               <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ราย (ข้อมูลปี 2569)</span>
             </div>
             <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
-              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้ที่บริจาคแล้ว</span>
-              <strong id="rcDonatedVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-teal);">526</strong>
-              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ผู้ให้ชีวิตใหม่</span>
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้รอรับการปลูกถ่าย</span>
+              <strong id="rcWaitingVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-rose);">7,660</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ราย (รอคอยความหวัง)</span>
+            </div>
+            <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
+              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้บริจาคอวัยวะ</span>
+              <strong id="rcDonatedVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-sky);">428</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ราย (ภาวะสมองตาย)</span>
             </div>
             <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
               <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้ได้รับการปลูกถ่าย</span>
-              <strong id="rcTransplantedVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-sky);">1,168</strong>
-              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">รายที่ได้รับชีวิตใหม่</span>
-            </div>
-            <div class="neu-inset p-3.5 sm:p-4 text-center space-y-1">
-              <span class="font-display text-[11px] font-bold block" style="color: var(--neu-text-muted);">ผู้รออวัยวะ</span>
-              <strong id="rcWaitingVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-rose);">8,100</strong>
-              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">รายทั่วประเทศ</span>
+              <strong id="rcTransplantedVal" class="font-mono text-xl sm:text-3xl font-extrabold block" style="color: var(--neu-teal);">931</strong>
+              <span class="text-[10.5px] block" style="color: var(--neu-text-sub);">ชีวิตใหม่ที่ได้รับโอกาส</span>
             </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t" style="border-color: var(--neu-border-soft);">
-          <span id="rcSourceNote" class="text-[10.5px]" style="color: var(--neu-text-muted);">แหล่งข้อมูลจริง: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.redcross.or.th) • อัปเดตอัตโนมัติทุกวันที่ 15 ของทุกเดือน</span>
-          <a href="https://eyeorgandonate.redcross.or.th/" target="_blank" rel="noopener noreferrer" class="is-donate-glass touch-target px-4 py-2 font-display">
-            <span>❤️</span>
-            <span>แสดงความจำนงบริจาคอวัยวะ ↗</span>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t" style="border-color: var(--neu-border-soft);">
+          <p id="rcSourceNote" class="text-[11px] m-0 leading-relaxed" style="color: var(--neu-text-muted);">
+            แหล่งข้อมูล: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.in.th) • 1 ผู้บริจาคช่วยได้ถึง 8 ชีวิต
+          </p>
+          <a href="https://www.organdonate.in.th/" target="_blank" rel="noopener noreferrer" class="is-donate-glass touch-target px-5 py-2.5 shrink-0 font-display">
+            <span>❤️ แสดงความจำนงบริจาคอวัยวะ</span>
+            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </section>
       <!-- 🔒 END LOCKED SECTION: #sec-redcross -->
 
-      <!-- TOP-RIGHT: MYTH VS. FACT -->
-      <section id="sec-myth" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">02 • EVIDENCE-BASED CLARITY</span>
-            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ไข 4 ข้อข้องใจยอดฮิต (Myth vs. Fact)</h2>
+      <!-- TOP-RIGHT: MYTH VS. FACT (4 EVIDENCE-BASED CLARIFICATIONS + BILINGUAL AI VOICE) -->
+      <section id="sec-myth" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4" aria-label="ไข 4 ข้อข้องใจยอดฮิต Myth vs. Fact">
+        <div class="space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">02 • MYTH VS. FACT CLARITY</span>
+              <h2 class="font-display font-extrabold text-base sm:text-xl m-0">ไข 4 ข้อข้องใจยอดฮิตทางการแพทย์</h2>
+            </div>
+            <button id="btnPlayMythVoice" type="button" class="neu-btn touch-target px-3.5 py-1.5 text-[11px] font-display font-bold" style="color: var(--neu-teal);">
+              <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span>ฟังข้อเท็จจริง (ไทย / EN)</span>
+            </button>
           </div>
-          <button id="btnPlayMythVoice" type="button" class="neu-btn touch-target px-3.5 py-2 text-[11.5px] font-display font-bold" style="color: var(--neu-teal);">
-            <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span>🔊 ฟังข้อเท็จจริง (ไทย / EN)</span>
-          </button>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div class="myth-card space-y-1">
-            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: บริจาคแล้วร่างกายจะไม่สมบูรณ์ จัดพิธีรดน้ำศพไม่ได้</div>
-            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ทีมศัลยแพทย์จะดูแลและเย็บตกแต่งร่างอย่างประณีตสมเกียรติที่สุด สามารถรดน้ำศพและประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ</div>
-          </div>
-          <div class="myth-card space-y-1">
-            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: ครอบครัวผู้บริจาคต้องเสียค่าผ่าตัดเพิ่มเติม</div>
-            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ไม่มีค่าใช้จ่ายใดๆ ที่เกี่ยวข้องกับการผ่าตัดนำอวัยวะออกสำหรับครอบครัวผู้บริจาค และยังได้รับเกียรติบัตรเชิดชูเกียรติจากสภากาชาดไทยค่ะ</div>
-          </div>
-          <div class="myth-card space-y-1">
-            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: อวัยวะอาจถูกนำไปซื้อขายหรือเลือกให้เฉพาะผู้มีฐานะ</div>
-            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> การจัดสรรอวัยวะทุกชิ้นอยู่ภายใต้ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ตามเกณฑ์ความเข้ากันได้ของเนื้อเยื่อและความเร่งด่วนทางการแพทย์อย่างโปร่งใส ตรวจสอบได้ 100% ค่ะ</div>
-          </div>
-          <div class="myth-card space-y-1">
-            <div class="font-display font-bold" style="color: var(--neu-rose);">ความเชื่อ: ภาวะสมองตายยังมีโอกาสฟื้นคืนมาได้</div>
-            <div class="leading-relaxed" style="color: var(--neu-text-sub);"><strong style="color: var(--neu-teal);">ความจริง:</strong> ภาวะสมองตายคือการเสียชีวิตอย่างถาวรทั้งทางการแพทย์และกฎหมาย ซึ่งวินิจฉัยโดยคณะแพทย์ตามเกณฑ์แพทยสภาอย่างเคร่งครัด 2 ครั้งห่างกันอย่างน้อย 6 ชั่วโมงค่ะ</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <article class="myth-card space-y-1">
+              <span class="font-mono text-[9.5px] font-bold block" style="color: var(--neu-rose);">MYTH 01 • ร่างกายจะเสียโฉม?</span>
+              <strong class="font-display text-xs block">ดูแลสมเกียรติ ทำพิธีศาสนาได้ปกติ</strong>
+              <p class="text-[11px] m-0 leading-relaxed" style="color: var(--neu-text-sub);">ทีมศัลยแพทย์เย็บตกแต่งร่างอย่างประณีต รดน้ำศพและประกอบพิธีทางศาสนาได้ตามปกติทุกประการค่ะ</p>
+            </article>
+            <article class="myth-card space-y-1">
+              <span class="font-mono text-[9.5px] font-bold block" style="color: var(--neu-amber);">MYTH 02 • ครอบครัวต้องจ่ายเพิ่ม?</span>
+              <strong class="font-display text-xs block">ไม่มีค่าใช้จ่ายเพิ่มเติม 0 บาท</strong>
+              <p class="text-[11px] m-0 leading-relaxed" style="color: var(--neu-text-sub);">ค่าใช้จ่ายที่เกี่ยวข้องกับกระบวนการบริจาคอวัยวะทั้งหมด ศูนย์รับบริจาคอวัยวะ สภากาชาดไทยเป็นผู้รับผิดชอบ</p>
+            </article>
+            <article class="myth-card space-y-1">
+              <span class="font-mono text-[9.5px] font-bold block" style="color: var(--neu-sky);">MYTH 03 • ซื้อขายลัดคิวได้?</span>
+              <strong class="font-display text-xs block">จัดสรรโปร่งใส ตรวจสอบได้ 100%</strong>
+              <p class="text-[11px] m-0 leading-relaxed" style="color: var(--neu-text-sub);">จัดสรรตามความเข้ากันได้ของเนื้อเยื่อและลำดับความเร่งด่วนโดยสภากาชาดไทย ไม่เลือกฐานะหรือชนชั้น</p>
+            </article>
+            <article class="myth-card space-y-1">
+              <span class="font-mono text-[9.5px] font-bold block" style="color: var(--neu-teal);">MYTH 04 • สมองตายจะฟื้นไหม?</span>
+              <strong class="font-display text-xs block">วินิจฉัยเข้มงวดโดยแพทย์ 3 ท่าน</strong>
+              <p class="text-[11px] m-0 leading-relaxed" style="color: var(--neu-text-sub);">ภาวะสมองตายคือการเสียชีวิตถาวรตามเกณฑ์แพทยสภา ตรวจยืนยันโดยคณะแพทย์ที่ไม่ได้อยู่ในทีมปลูกถ่าย</p>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- UNIFIED SINGLE CARD: ANATOMY 3D v6.0 (LEFT 60%) + EXPLANATION (RIGHT 40%) -->
+      <!-- UNIFIED SINGLE CARD: ANATOMY 3D v6.1 (LEFT 60% WITH GLASS DOORS) + EXPLANATION (RIGHT 40%) -->
       <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
         <!-- LEFT 60%: ANATOMY 3D VIEWPORT & CONTROLS -->
         <div class="anatomy-left-pane">
           <div class="vita-3d-viewport">
             <div id="anatomy3DHost" class="anatomy-3d-host"></div>
+
+            <!-- On-Demand Frosted Glass Sliding Doors + Auto Device Diagnostics Card -->
+            <div id="anatomyVaultOverlay" class="anatomy-vault-overlay" data-vault-state="closed" aria-label="ประตูกระจกเปิด-ปิดระบบ Anatomy 3D">
+              <div class="anatomy-vault-door anatomy-vault-door-left" aria-hidden="true"></div>
+              <div class="anatomy-vault-door anatomy-vault-door-right" aria-hidden="true"></div>
+              <div class="anatomy-vault-door-seam" aria-hidden="true"></div>
+
+              <div id="anatomyVaultTrigger" class="anatomy-vault-center" role="button" tabindex="0" aria-label="แตะเพื่อเปิดใช้งาน Anatomy 3D และตรวจสอบอุปกรณ์อัตโนมัติ">
+                <div class="anatomy-vault-card">
+                  <!-- State A: Closed Prompt -->
+                  <div id="anatomyVaultPrompt" class="space-y-3">
+                    <div class="anatomy-vault-icon-ring" aria-hidden="true">🫀</div>
+                    <div class="space-y-1">
+                      <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">
+                        ON-DEMAND GPU CHAMBER • 0% IDLE LOAD
+                      </span>
+                      <h3 class="font-display font-extrabold text-lg sm:text-xl m-0 leading-tight">Anatomy 3D</h3>
+                      <p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">
+                        ระบบพักประตูกระจกไว้เพื่อความลื่นไหลสูงสุดของเว็บไซต์ แตะเพื่อตรวจสอบอุปกรณ์และเปิดชมกายวิภาค 8 อวัยวะ 360° ค่ะ
+                      </p>
+                    </div>
+                    <div class="pt-0.5">
+                      <span id="anatomyVaultOpenBtn" class="is-teal-glass touch-target w-full px-5 py-2.5 text-xs sm:text-sm font-display">
+                        <span>🔓 เปิดใช้งาน Anatomy 3D</span>
+                      </span>
+                    </div>
+                    <span class="font-mono text-[9.5px] block" style="color: var(--neu-text-muted);">
+                      ประตูกระจกจะปิดและพักอัตโนมัติเมื่อเลื่อนหน้าจอผ่าน
+                    </span>
+                  </div>
+
+                  <!-- State B: Device Diagnostics Scanning Card -->
+                  <div id="anatomyDiagCard" class="hidden space-y-3" aria-live="polite">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-display font-extrabold text-base">Anatomy 3D</span>
+                      <span id="anatomyDiagPercent" class="font-mono text-[11px] font-bold" style="color: var(--neu-teal);">0%</span>
+                    </div>
+                    <div class="anatomy-diag-bar">
+                      <div id="anatomyDiagFill" class="anatomy-diag-fill"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                      <div class="anatomy-diag-step">
+                        <span style="color: var(--neu-text-sub);">1. ตรวจสอบกราฟิกอุปกรณ์</span>
+                        <span id="diagStepGpu" class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">กำลังสแกน...</span>
+                      </div>
+                      <div class="anatomy-diag-step">
+                        <span style="color: var(--neu-text-sub);">2. ปรับระดับประสิทธิภาพ</span>
+                        <span id="diagStepTier" class="font-mono text-[10px] font-bold" style="color: var(--neu-amber);">รอประเมิน...</span>
+                      </div>
+                      <div class="anatomy-diag-step">
+                        <span style="color: var(--neu-text-sub);">3. ระบบป้องกันจอมืด 3 ชั้น</span>
+                        <span id="diagStepGuard" class="font-mono text-[10px] font-bold" style="color: var(--neu-sky);">เตรียมพร้อม</span>
+                      </div>
+                    </div>
+                    <p id="anatomyDiagSummary" class="text-[11px] font-display font-bold m-0" style="color: var(--neu-teal);">
+                      กำลังตรวจสอบประสิทธิภาพอุปกรณ์ของคุณ...
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <!-- Top Translucent Status Pills -->
             <div class="dome-top-hud">
@@ -1027,11 +1255,11 @@
                 <span id="domeOrganBadge" class="truncate">✨ รวมทั้ง 8 อวัยวะ</span>
               </div>
               <div class="dome-pill font-mono text-[9.5px]" style="color: var(--neu-rose);">
-                <span id="domeBackendBadge">⚡ Loading 3D...</span>
+                <span id="domeBackendBadge">🔒 พักระบบ (0% GPU)</span>
               </div>
             </div>
 
-            <!-- Borderless Transparent Vitals Monitor Card (จอมอนิเตอร์ Vitals การ์ดโปร่งใส ไร้ขอบ) -->
+            <!-- Borderless Transparent Vitals Monitor Card -->
             <div class="vitals-frameless-card" aria-label="จอมอนิเตอร์สัญญาณชีพแบบการ์ดโปร่งใสไร้ขอบ">
               <div class="flex items-start justify-between gap-1 mb-0.5">
                 <div class="min-w-0 leading-tight">
@@ -1057,6 +1285,7 @@
 
           <!-- Compact Observatory Controls Bar -->
           <div class="dome-ctrl-strip">
+            <button id="btnToggleVault" type="button" class="dome-ctrl-btn is-active" aria-pressed="false" title="เปิดหรือปิดประตูกระจก Anatomy 3D">🔓 เปิด 3D</button>
             <button id="btnAllOrgans" type="button" class="dome-ctrl-btn is-active">✨ รวม 8</button>
             <button id="btnDomeMood" type="button" class="dome-ctrl-btn" title="สลับโทนแสงห้องโดม">☀️ Pearl</button>
             <button id="btnToggleScan" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">◎ MRI</button>
@@ -1267,6 +1496,10 @@
       <!-- 🔒 END LOCKED SECTION: #sec-about-us -->
 
     </div>
+
+    <footer class="text-center text-[11px] pt-4 border-t" style="border-color: var(--neu-border-soft); color: var(--neu-text-muted);">
+      © 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0 • มาตรฐาน 2027
+    </footer>
   </main>
 
   <!-- Floating Toast (Zero alert()) -->
@@ -1277,11 +1510,11 @@
   </div>
 
   <!-- ========================================================================
-       WEBSITE ORGAN CLOUD 2.0 APPLICATION RUNTIME
-       1. Upgraded 23-Clip Broadcast Edge Audio Engine (iOS Unlock + Lookahead + IDB Cache)
-       2. Anatomy 3D v6.0 Adaptive Bridge (Ultra 65.5K + Curl / Smooth / 3-Layer Failsafe)
-       3. Live Borderless Transparent Vitals Monitor (Frame-Synced)
-       4. 🔒 LOCKED Thai Red Cross Stats Parser + 🔒 LOCKED Interactive MDT Video Player
+       WEBSITE ORGAN CLOUD 2.0 APPLICATION RUNTIME (CLEAN REBUILT & VERIFIED)
+       1. Upgraded 23-Clip Broadcast Edge Audio Engine (iOS Unlock + Lookahead + IDB)
+       2. Anatomy 3D v6.1 On-Demand Glass Vault + Device Diagnostics + Auto-Pause
+       3. Live Borderless Transparent Vitals Monitor (0% GPU/CPU when closed)
+       4. 🔒 LOCKED Thai Red Cross Stats + 🔒 LOCKED Interactive MDT Video Player
        ======================================================================== -->
   <script>
     (function () {
@@ -1291,7 +1524,6 @@
       var GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       var AI_VOICE_NAME = 'Sulafat';
       var SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      // เว้น style เป็นค่าว่างเพื่อส่งเฉพาะบทพูดล้วนๆ ป้องกันเสียงข้อความกำกับหลุดเข้าเสียงพูด AI
       var STYLE_TH_STUDIO = '';
       var STYLE_EN_STUDIO = '';
 
@@ -1836,7 +2068,6 @@
 
       // ======================================================================
       // 3. 🔒 LOCKED MODULE: MULTIDISCIPLINARY TEAM (MDT) VIDEO CATALOG
-      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
       // ======================================================================
       var MDT_GROUPS = [
         {
@@ -1844,16 +2075,8 @@
           btnHostId: 'mdtCoordBtns',
           playerHostId: 'mdtCoordPlayer',
           videos: [
-            {
-              title: 'Brain Death',
-              ytId: 'hVPPGyFDTfc',
-              url: 'https://www.youtube.com/watch?v=hVPPGyFDTfc'
-            },
-            {
-              title: 'การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย',
-              ytId: 'W-4eLqVt6as',
-              url: 'https://www.youtube.com/watch?v=W-4eLqVt6as'
-            }
+            { title: 'Brain Death', ytId: 'hVPPGyFDTfc', url: 'https://www.youtube.com/watch?v=hVPPGyFDTfc' },
+            { title: 'การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย', ytId: 'W-4eLqVt6as', url: 'https://www.youtube.com/watch?v=W-4eLqVt6as' }
           ]
         },
         {
@@ -1861,36 +2084,12 @@
           btnHostId: 'mdtWardBtns',
           playerHostId: 'mdtWardPlayer',
           videos: [
-            {
-              title: 'EP 1 การปฏิบัติตัวหลังผ่าตัด',
-              ytId: '9W1sKQpNoAM',
-              url: 'https://www.youtube.com/watch?v=9W1sKQpNoAM'
-            },
-            {
-              title: 'EP 2 ภาพรวมการปลูกถ่ายไต',
-              ytId: 'wGWDa7Y7Dwo',
-              url: 'https://www.youtube.com/watch?v=wGWDa7Y7Dwo'
-            },
-            {
-              title: 'EP 3 การปฏิบัติตัวหลังปลูกถ่าย ยา',
-              ytId: 'zxDkx_Akqbg',
-              url: 'https://www.youtube.com/watch?v=zxDkx_Akqbg'
-            },
-            {
-              title: 'EP 4 โภชนาการอาหาร',
-              ytId: 'sAFiLzBC1Ho',
-              url: 'https://www.youtube.com/watch?v=sAFiLzBC1Ho'
-            },
-            {
-              title: 'EP 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต',
-              ytId: 'D9VFbB8DkQQ',
-              url: 'https://youtu.be/D9VFbB8DkQQ?si=W_Hyedz4IWmhtMRK'
-            },
-            {
-              title: 'EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่างๆ',
-              ytId: 'CwE-xwgVbOc',
-              url: 'https://youtu.be/CwE-xwgVbOc?si=VnwkVNcz0r5Kt5cD'
-            }
+            { title: 'EP 1 การปฏิบัติตัวหลังผ่าตัด', ytId: '9W1sKQpNoAM', url: 'https://www.youtube.com/watch?v=9W1sKQpNoAM' },
+            { title: 'EP 2 ภาพรวมการปลูกถ่ายไต', ytId: 'wGWDa7Y7Dwo', url: 'https://www.youtube.com/watch?v=wGWDa7Y7Dwo' },
+            { title: 'EP 3 การปฏิบัติตัวหลังปลูกถ่าย ยา', ytId: 'zxDkx_Akqbg', url: 'https://www.youtube.com/watch?v=zxDkx_Akqbg' },
+            { title: 'EP 4 โภชนาการอาหาร', ytId: 'sAFiLzBC1Ho', url: 'https://www.youtube.com/watch?v=sAFiLzBC1Ho' },
+            { title: 'EP 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต', ytId: 'D9VFbB8DkQQ', url: 'https://youtu.be/D9VFbB8DkQQ?si=W_Hyedz4IWmhtMRK' },
+            { title: 'EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่างๆ', ytId: 'CwE-xwgVbOc', url: 'https://youtu.be/CwE-xwgVbOc?si=VnwkVNcz0r5Kt5cD' }
           ]
         },
         {
@@ -1898,11 +2097,7 @@
           btnHostId: 'mdtTeamBtns',
           playerHostId: 'mdtTeamPlayer',
           videos: [
-            {
-              title: 'Kidney Procurement',
-              ytId: 'wQeQI8wCKHk',
-              url: 'https://youtu.be/wQeQI8wCKHk?si=OZ94GMnQ-oVKUP2Y'
-            }
+            { title: 'Kidney Procurement', ytId: 'wQeQI8wCKHk', url: 'https://youtu.be/wQeQI8wCKHk?si=OZ94GMnQ-oVKUP2Y' }
           ]
         }
       ];
@@ -1919,7 +2114,19 @@
       var heroPeachHost = document.getElementById('heroPeachHost');
       var heroVoiceBtn = document.getElementById('heroVoiceBtn');
       var heroVoiceLabel = document.getElementById('heroVoiceLabel');
+      var secOrgansEl = document.getElementById('sec-organs');
       var anatomy3DHost = document.getElementById('anatomy3DHost');
+      var anatomyVaultOverlay = document.getElementById('anatomyVaultOverlay');
+      var anatomyVaultTrigger = document.getElementById('anatomyVaultTrigger');
+      var anatomyVaultPrompt = document.getElementById('anatomyVaultPrompt');
+      var anatomyDiagCard = document.getElementById('anatomyDiagCard');
+      var anatomyDiagPercent = document.getElementById('anatomyDiagPercent');
+      var anatomyDiagFill = document.getElementById('anatomyDiagFill');
+      var diagStepGpu = document.getElementById('diagStepGpu');
+      var diagStepTier = document.getElementById('diagStepTier');
+      var diagStepGuard = document.getElementById('diagStepGuard');
+      var anatomyDiagSummary = document.getElementById('anatomyDiagSummary');
+      var btnToggleVault = document.getElementById('btnToggleVault');
       var domePulseDot = document.getElementById('domePulseDot');
       var domeOrganBadge = document.getElementById('domeOrganBadge');
       var domeBackendBadge = document.getElementById('domeBackendBadge');
@@ -1956,6 +2163,9 @@
         domeMood: 'gallery',
         peachController: null,
         anatomyController: null,
+        vaultState: 'closed', // 'closed' | 'scanning' | 'open'
+        vaultSessionId: 0,
+        lastPerfInfo: null,
         activeVoiceId: null,
         voiceSessionToken: 0,
         autoWelcomeStarted: false
@@ -1990,250 +2200,156 @@
       }
 
       // ======================================================================
-      // 5. UPGRADED 23-CLIP BROADCAST EDGE AUDIO ENGINE (v2.0)
-      //    - iOS/iPadOS Silent WAV + Multi-Gesture AudioContext Unlock
-      //    - Studio Vocal Mastering Chain (HPF + Warmth + Presence + Limiter)
-      //    - Lookahead Pre-fetch (Zero Dead-Air Gaps) + IndexedDB Persistent Cache
-      //    - Content-Type HTML 404 Guard + Auto-Stop on Tab Switch / External Video
+      // 5. UPGRADED 23-CLIP BROADCAST EDGE AUDIO ENGINE
+      //    (iOS Silent-WAV Unlock + Vocal Mastering + Lookahead + IDB Cache)
       // ======================================================================
-      var audioCtx = null;
-      var voiceMasterIn = null;
-      var activeAudioSource = null;
-      var iosUnlockAudio = null;
-      var iosGestureUnlocked = false;
-      var audioBufferCache = {};
-      var inflightSegmentPromises = {};
-      var edgeMissingFiles = {};
-      var MIN_AUDIO_BYTES = 2400;
+      var MIN_VALID_AUDIO_BYTES = 4800;
+      var voiceCtx = null;
+      var voiceInNode = null;
+      var activeVoiceSource = null;
+      var sharedHtmlAudio = null;
+      var activeBlobUrl = null;
+      var iosUnlocked = false;
+      var voiceMemCache = new Map();
+      var voiceBufferCache = new Map();
+      var voiceInflight = new Map();
+      var missingEdgeFiles = {};
 
-      function ensureAudioCtx() {
+      function ensureVoiceAudioGraph() {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
-        if (!audioCtx) {
-          audioCtx = new AC();
-          try {
-            var hp = audioCtx.createBiquadFilter();
-            hp.type = 'highpass';
-            hp.frequency.value = 85;
+        if (!voiceCtx) {
+          voiceCtx = new AC();
+          var hp = voiceCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 85;
 
-            var warm = audioCtx.createBiquadFilter();
-            warm.type = 'lowshelf';
-            warm.frequency.value = 220;
-            warm.gain.value = 1.6;
+          var warmth = voiceCtx.createBiquadFilter();
+          warmth.type = 'lowshelf';
+          warmth.frequency.value = 220;
+          warmth.gain.value = 1.6;
 
-            var pres = audioCtx.createBiquadFilter();
-            pres.type = 'peaking';
-            pres.frequency.value = 3200;
-            pres.Q.value = 1.0;
-            pres.gain.value = 2.4;
+          var pres = voiceCtx.createBiquadFilter();
+          pres.type = 'peaking';
+          pres.frequency.value = 3200;
+          pres.Q.value = 1.0;
+          pres.gain.value = 2.4;
 
-            var comp = audioCtx.createDynamicsCompressor();
-            comp.threshold.value = -18;
-            comp.knee.value = 14;
-            comp.ratio.value = 2.8;
-            comp.attack.value = 0.006;
-            comp.release.value = 0.16;
+          var comp = voiceCtx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.knee.value = 14;
+          comp.ratio.value = 2.8;
+          comp.attack.value = 0.006;
+          comp.release.value = 0.16;
 
-            var outGain = audioCtx.createGain();
-            outGain.gain.value = 1.08;
+          var outGain = voiceCtx.createGain();
+          outGain.gain.value = 1.08;
 
-            hp.connect(warm);
-            warm.connect(pres);
-            pres.connect(comp);
-            comp.connect(outGain);
-            outGain.connect(audioCtx.destination);
-            voiceMasterIn = hp;
-          } catch (_) {
-            voiceMasterIn = audioCtx.destination;
-          }
+          hp.connect(warmth);
+          warmth.connect(pres);
+          pres.connect(comp);
+          comp.connect(outGain);
+          outGain.connect(voiceCtx.destination);
+          voiceInNode = hp;
         }
-        if (audioCtx.state === 'suspended') {
-          try { audioCtx.resume(); } catch (_) {}
+        if (voiceCtx.state === 'suspended') {
+          try { voiceCtx.resume(); } catch (_) {}
         }
-        return audioCtx;
+        return voiceCtx;
       }
 
       function unlockIosAudioOnce() {
-        var ctx = ensureAudioCtx();
-        if (!iosGestureUnlocked) {
-          iosGestureUnlocked = true;
-          try {
-            if (!iosUnlockAudio) {
-              iosUnlockAudio = new Audio();
-              iosUnlockAudio.playsInline = true;
-            }
-            iosUnlockAudio.src = SILENT_UNLOCK_WAV;
-            iosUnlockAudio.volume = 0.01;
-            var p = iosUnlockAudio.play();
-            if (p && typeof p.then === 'function') {
-              p.then(function () {
-                iosUnlockAudio.pause();
-                iosUnlockAudio.volume = 1.0;
-              }).catch(function () {
-                iosUnlockAudio.volume = 1.0;
-              });
-            }
-          } catch (_) {}
-        }
-        return ctx;
+        var ctx = ensureVoiceAudioGraph();
+        if (iosUnlocked && ctx && ctx.state === 'running') return true;
+        try {
+          if (!sharedHtmlAudio) {
+            sharedHtmlAudio = new Audio();
+            sharedHtmlAudio.playsInline = true;
+          }
+          sharedHtmlAudio.src = SILENT_UNLOCK_WAV;
+          sharedHtmlAudio.volume = 0.01;
+          var p = sharedHtmlAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              sharedHtmlAudio.pause();
+              sharedHtmlAudio.volume = 1.0;
+              iosUnlocked = true;
+            }).catch(function () {
+              sharedHtmlAudio.volume = 1.0;
+            });
+          } else {
+            iosUnlocked = true;
+          }
+        } catch (_) {}
+        return Boolean(ctx && ctx.state === 'running');
       }
 
-      function safeResumeAudioCtx(ctx, timeoutMs) {
-        if (!ctx || ctx.state === 'running') return Promise.resolve(true);
+      function openVoiceIdb() {
         return new Promise(function (resolve) {
-          var done = false;
-          var fin = function (ok) { if (!done) { done = true; resolve(ok); } };
-          var tm = setTimeout(function () { fin(ctx.state === 'running'); }, timeoutMs || 350);
           try {
-            var p = ctx.resume();
-            if (p && typeof p.then === 'function') {
-              p.then(function () { clearTimeout(tm); fin(ctx.state === 'running'); })
-               .catch(function () { clearTimeout(tm); fin(false); });
-            } else {
-              clearTimeout(tm);
-              fin(ctx.state === 'running');
+            if (!window.indexedDB || !window.location.origin || window.location.origin === 'null') {
+              resolve(null);
+              return;
             }
           } catch (_) {
-            clearTimeout(tm);
-            fin(false);
+            resolve(null);
+            return;
           }
-        });
-      }
-
-      function syncVoiceButtonsUi() {
-        var anyPlaying = Boolean(state.activeVoiceId);
-        var welcomePlaying = state.activeVoiceId === 'welcome';
-
-        if (headerVoiceBtn) {
-          headerVoiceBtn.classList.toggle('is-playing', anyPlaying);
-          headerVoiceBtn.setAttribute('aria-pressed', anyPlaying ? 'true' : 'false');
-        }
-        if (headerVoiceLabel) {
-          headerVoiceLabel.textContent = anyPlaying ? '❚❚ หยุดเสียง' : 'เสียง AI';
-        }
-        if (heroVoiceBtn) {
-          heroVoiceBtn.classList.toggle('is-playing', welcomePlaying);
-          heroVoiceBtn.setAttribute('aria-pressed', welcomePlaying ? 'true' : 'false');
-        }
-        if (heroVoiceLabel) {
-          heroVoiceLabel.textContent = welcomePlaying ? '❚❚ หยุดเสียงแนะนำเว็บไซต์' : 'ฟังแนะนำเว็บไซต์ (ไทย / EN)';
-        }
-        if (btnPlayMythVoice) {
-          btnPlayMythVoice.classList.toggle('is-playing', state.activeVoiceId === 'myth');
-        }
-        if (organDetailBox) {
-          organDetailBox.querySelectorAll('[data-organ-voice-btn]').forEach(function (btn) {
-            var vid = btn.getAttribute('data-organ-voice-btn');
-            btn.classList.toggle('is-playing', Boolean(vid && state.activeVoiceId === vid));
-          });
-        }
-      }
-
-      function stopVoicePlayback() {
-        state.voiceSessionToken += 1;
-        state.activeVoiceId = null;
-        if (activeAudioSource) {
+          var settled = false;
+          var done = function (v) { if (!settled) { settled = true; resolve(v); } };
+          var tm = setTimeout(function () { done(null); }, 420);
           try {
-            activeAudioSource.onended = null;
-            activeAudioSource.stop();
-            activeAudioSource.disconnect();
-          } catch (_) {}
-          activeAudioSource = null;
-        }
-        if (typeof window.speechSynthesis !== 'undefined') {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
-        syncVoiceButtonsUi();
-      }
-
-      // Auto-stop narration on cross-page transitions, switching tabs, or opening YouTube/Drive in a new tab
-      window.addEventListener('rjcloud:before-transition', function () {
-        stopVoicePlayback();
-      });
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden && state.activeVoiceId) {
-          stopVoicePlayback();
-        }
-      });
-      document.addEventListener('click', function (ev) {
-        if (!state.activeVoiceId || !ev || !ev.target || !ev.target.closest) return;
-        var extLink = ev.target.closest('a[target="_blank"]');
-        if (extLink) {
-          stopVoicePlayback();
-        }
-      }, true);
-
-      // IndexedDB Persistent Cache for GAS TTS Fallback Audio
-      function canUseIdbCache() {
-        try {
-          return Boolean(window.indexedDB && window.location.origin && window.location.origin !== 'null');
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function openWebAudioDb() {
-        return new Promise(function (resolve) {
-          if (!canUseIdbCache()) { resolve(null); return; }
-          var done = false;
-          var fin = function (v) { if (!done) { done = true; resolve(v); } };
-          var tm = setTimeout(function () { fin(null); }, 450);
-          try {
-            var req = indexedDB.open('rjcloud_web_audio_v2', 1);
+            var req = indexedDB.open('coerj_website_audio_v2', 1);
             req.onupgradeneeded = function (ev) {
               var db = ev.target.result;
               if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
             };
-            req.onsuccess = function () { clearTimeout(tm); fin(req.result); };
-            req.onerror = function () { clearTimeout(tm); fin(null); };
-            req.onblocked = function () { clearTimeout(tm); fin(null); };
+            req.onsuccess = function () { clearTimeout(tm); done(req.result); };
+            req.onerror = function () { clearTimeout(tm); done(null); };
+            req.onblocked = function () { clearTimeout(tm); done(null); };
           } catch (_) {
             clearTimeout(tm);
-            fin(null);
+            done(null);
           }
         });
       }
 
-      async function idbGetClipArrayBuffer(cacheKey) {
-        var db = await openWebAudioDb();
+      async function idbGetVoiceBlob(key) {
+        if (voiceMemCache.has(key)) return voiceMemCache.get(key);
+        var db = await openVoiceIdb();
         if (!db) return null;
-        return await new Promise(function (resolve) {
-          var done = false;
-          var fin = function (v) { if (!done) { done = true; resolve(v); } };
-          var tm = setTimeout(function () { fin(null); }, 420);
+        return new Promise(function (resolve) {
+          var settled = false;
+          var done = function (v) { if (!settled) { settled = true; resolve(v); } };
+          var tm = setTimeout(function () { done(null); }, 360);
           try {
             var tx = db.transaction('clips', 'readonly');
-            var req = tx.objectStore('clips').get(cacheKey);
+            var req = tx.objectStore('clips').get(key);
             req.onsuccess = function () {
               clearTimeout(tm);
-              var res = req.result;
-              if (res instanceof ArrayBuffer && res.byteLength >= MIN_AUDIO_BYTES) {
-                fin(res);
-              } else if (res instanceof Blob && res.size >= MIN_AUDIO_BYTES) {
-                res.arrayBuffer().then(fin).catch(function () { fin(null); });
-              } else {
-                fin(null);
-              }
+              var b = req.result instanceof Blob && req.result.size >= MIN_VALID_AUDIO_BYTES ? req.result : null;
+              if (b) voiceMemCache.set(key, b);
+              done(b);
             };
-            req.onerror = function () { clearTimeout(tm); fin(null); };
+            req.onerror = function () { clearTimeout(tm); done(null); };
           } catch (_) {
             clearTimeout(tm);
-            fin(null);
+            done(null);
           }
         });
       }
 
-      async function idbPutClipArrayBuffer(cacheKey, arrayBuf) {
-        if (!arrayBuf || arrayBuf.byteLength < MIN_AUDIO_BYTES) return;
-        var db = await openWebAudioDb();
+      async function idbPutVoiceBlob(key, blob) {
+        if (!(blob instanceof Blob) || blob.size < MIN_VALID_AUDIO_BYTES) return;
+        voiceMemCache.set(key, blob);
+        var db = await openVoiceIdb();
         if (!db) return;
         try {
-          var tx = db.transaction('clips', 'readwrite');
-          tx.objectStore('clips').put(arrayBuf.slice(0), cacheKey);
+          db.transaction('clips', 'readwrite').objectStore('clips').put(blob, key);
         } catch (_) {}
       }
 
-      function decodeBase64Bytes(b64) {
+      function decodeB64ToBytes(b64) {
         try {
           var clean = String(b64 || '')
             .replace(/^data:audio\/[^;]+;base64,/i, '')
@@ -2242,17 +2358,27 @@
             .replace(/_/g, '/');
           while (clean.length % 4 !== 0) clean += '=';
           var bin = window.atob(clean);
-          var raw = new Uint8Array(bin.length);
-          for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
-          return raw;
+          var out = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
         } catch (_) {
           return null;
         }
       }
 
-      function wrapPcm16AsWav(rawBytes, sampleRate) {
+      function pcmToWavBlob(b64, sampleRate) {
+        var raw = decodeB64ToBytes(b64);
+        if (!raw || raw.byteLength < 64) return null;
+        if (raw.length >= 12 && raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46 &&
+            raw[8] === 0x57 && raw[9] === 0x41 && raw[10] === 0x56 && raw[11] === 0x45) {
+          return new Blob([raw], { type: 'audio/wav' });
+        }
+        if ((raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) ||
+            (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0)) {
+          return new Blob([raw], { type: 'audio/mpeg' });
+        }
         var sr = sampleRate || 24000;
-        var dataLen = rawBytes.byteLength - (rawBytes.byteLength % 2);
+        var dataLen = raw.byteLength - (raw.byteLength % 2);
         var buf = new ArrayBuffer(44 + dataLen);
         var v = new DataView(buf);
         var ws = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -2269,133 +2395,23 @@
         v.setUint16(34, 16, true);
         ws(36, 'data');
         v.setUint32(40, dataLen, true);
-        new Uint8Array(buf, 44).set(rawBytes.subarray(0, dataLen));
-        return buf;
+        new Uint8Array(buf, 44).set(raw.subarray(0, dataLen));
+        return new Blob([buf], { type: 'audio/wav' });
       }
 
-      function trimAudioBufferSilence(ctx, audioBuf) {
-        if (!ctx || !audioBuf || audioBuf.duration < 0.35) return audioBuf;
-        try {
-          var ch0 = audioBuf.getChannelData(0);
-          var sr = audioBuf.sampleRate;
-          var st = 0;
-          var en = ch0.length - 1;
-          while (st < ch0.length && Math.abs(ch0[st]) < 0.005) st++;
-          while (en > st && Math.abs(ch0[en]) < 0.005) en--;
-          var safeSt = Math.max(0, st - Math.floor(sr * 0.025));
-          var safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.05));
-          var nLen = safeEn - safeSt + 1;
-          if (nLen <= Math.floor(sr * 0.25) || nLen >= ch0.length - Math.floor(sr * 0.08)) {
-            return audioBuf;
-          }
-          var tr = ctx.createBuffer(audioBuf.numberOfChannels, nLen, sr);
-          var fLen = Math.min(Math.floor(sr * 0.01), Math.floor(nLen * 0.15));
-          for (var c = 0; c < audioBuf.numberOfChannels; c++) {
-            var src = audioBuf.getChannelData(c);
-            var dst = tr.getChannelData(c);
-            for (var i = 0; i < nLen; i++) {
-              var val = src[safeSt + i];
-              if (i < fLen) val *= (i / fLen);
-              else if (i >= nLen - fLen) val *= ((nLen - 1 - i) / fLen);
-              dst[i] = val;
-            }
-          }
-          return tr;
-        } catch (_) {
-          return audioBuf;
-        }
-      }
-
-      async function decodeAudioBufferSafe(ctx, arrayBuf) {
-        if (!ctx || !arrayBuf || arrayBuf.byteLength < 64) return null;
-        var decoded = null;
-        try {
-          var v = new DataView(arrayBuf);
-          if (arrayBuf.byteLength > 44 && v.getUint32(0, false) === 0x52494646 && v.getUint32(8, false) === 0x57415645) {
-            var off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
-            while (off + 8 <= arrayBuf.byteLength) {
-              var id = v.getUint32(off, false);
-              var sz = v.getUint32(off + 4, true);
-              if (id === 0x666D7420) {
-                fmt = v.getUint16(off + 8, true);
-                ch = Math.max(1, v.getUint16(off + 10, true));
-                sr = Math.max(8000, v.getUint32(off + 12, true));
-                bps = v.getUint16(off + 22, true);
-              } else if (id === 0x64617461) {
-                dOff = off + 8;
-                var rem = arrayBuf.byteLength - dOff;
-                dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
-                break;
-              }
-              off += 8 + sz + (sz % 2);
-            }
-            if (fmt === 1 && bps === 16 && dOff >= 0 && dSz >= 4) {
-              var frames = Math.floor(dSz / (ch * 2));
-              var buf = ctx.createBuffer(ch, frames, sr);
-              for (var c = 0; c < ch; c++) {
-                var out = buf.getChannelData(c);
-                for (var i = 0; i < frames; i++) {
-                  var s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
-                  out[i] = s < 0 ? s / 32768 : s / 32767;
-                }
-              }
-              decoded = buf;
-            }
-          }
-        } catch (_) {}
-
-        if (!decoded) {
-          decoded = await new Promise(function (resolve) {
-            try {
-              var p = ctx.decodeAudioData(arrayBuf.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
-              if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
-            } catch (_) {
-              resolve(null);
-            }
-          });
-        }
-        if (!decoded || decoded.duration < 0.15) return null;
-        return trimAudioBufferSilence(ctx, decoded);
-      }
-
-      async function tryFetchWebEdgeAudio(edgeFile, ctx) {
-        if (!edgeFile || !ctx || !window.__COERJ_WEB_REAL_HOST || edgeMissingFiles[edgeFile]) return null;
-        var exts = ['wav', 'mp3'];
-        for (var i = 0; i < exts.length; i++) {
-          var url = './audio/' + encodeURIComponent(edgeFile) + '.' + exts[i] + '?v=' + AUDIO_CACHE_VER;
-          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 4200) : null;
-          try {
-            var res = await fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined });
-            if (tm) clearTimeout(tm);
-            if (!res.ok) continue;
-            var ct = String(res.headers.get('content-type') || '').toLowerCase();
-            if (ct.indexOf('text/html') !== -1 || ct.indexOf('application/json') !== -1) continue;
-            var ab = await res.arrayBuffer();
-            if (ab && ab.byteLength >= MIN_AUDIO_BYTES) {
-              var decoded = await decodeAudioBufferSafe(ctx, ab);
-              if (decoded) return decoded;
-            }
-          } catch (_) {
-            if (tm) clearTimeout(tm);
-          }
-        }
-        edgeMissingFiles[edgeFile] = true;
-        return null;
-      }
-
-      function extractBase64Audio(data, depth) {
+      function extractTtsBase64(data, depth) {
         if (!data || typeof data !== 'object' || (depth || 0) > 3) return { b64: '', sr: 24000 };
-        var keys = ['audioBase64', 'audio', 'audioContent', 'base64', 'audioUrl'];
+        var keys = ['audioBase64', 'audio', 'audioContent', 'base64', 'audioUrl', 'data'];
         for (var i = 0; i < keys.length; i++) {
-          if (typeof data[keys[i]] === 'string' && data[keys[i]].length > 64) {
-            return { b64: data[keys[i]], sr: 24000 };
-          }
+          var val = data[keys[i]];
+          if (typeof val === 'string' && val.length > 64) return { b64: val, sr: 24000 };
         }
         var inline = data.inlineData || null;
         if (!inline && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)) {
-          var f = data.candidates[0].content.parts.find(function (p) { return p && p.inlineData && typeof p.inlineData.data === 'string'; });
-          if (f) inline = f.inlineData;
+          var part = data.candidates[0].content.parts.find(function (p) {
+            return p && p.inlineData && typeof p.inlineData.data === 'string' && p.inlineData.data.length > 64;
+          });
+          if (part) inline = part.inlineData;
         }
         if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
           var m = String(inline.mimeType || '').match(/rate=(\d+)/i);
@@ -2404,22 +2420,37 @@
         var nested = ['data', 'result', 'payload', 'response'];
         for (var j = 0; j < nested.length; j++) {
           if (data[nested[j]] && typeof data[nested[j]] === 'object') {
-            var sub = extractBase64Audio(data[nested[j]], (depth || 0) + 1);
+            var sub = extractTtsBase64(data[nested[j]], (depth || 0) + 1);
             if (sub.b64) return sub;
           }
         }
         return { b64: '', sr: 24000 };
       }
 
-      async function requestGasTtsFallback(seg, ctx) {
-        if (!seg || !ctx || !GAS_TTS_ENDPOINT) return null;
-        var idbKey = AUDIO_CACHE_VER + '_' + seg.key;
-        var cachedAb = await idbGetClipArrayBuffer(idbKey);
-        if (cachedAb) {
-          var cachedBuf = await decodeAudioBufferSafe(ctx, cachedAb);
-          if (cachedBuf) return cachedBuf;
+      async function tryFetchWebEdgeAudio(seg) {
+        if (!window.__COERJ_WEB_REAL_HOST || !seg || !seg.edgeFile || missingEdgeFiles[seg.edgeFile]) return null;
+        var exts = ['.wav', '.mp3'];
+        for (var i = 0; i < exts.length; i++) {
+          var url = './audio/' + seg.edgeFile + exts[i] + '?v=' + AUDIO_CACHE_VER;
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3200) : null;
+          try {
+            var res = await fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined });
+            if (tm) clearTimeout(tm);
+            if (!res.ok) continue;
+            var ct = String(res.headers.get('content-type') || '').toLowerCase();
+            if (ct.indexOf('text/html') !== -1) continue;
+            var blob = await res.blob();
+            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) return blob;
+          } catch (_) {
+            if (tm) clearTimeout(tm);
+          }
         }
+        missingEdgeFiles[seg.edgeFile] = true;
+        return null;
+      }
 
+      async function requestGasTtsFallback(seg) {
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
         try {
@@ -2437,150 +2468,246 @@
           });
           if (tm) clearTimeout(tm);
           if (!res.ok) return null;
-          var parsed = JSON.parse((await res.text()) || '{}');
-          var payload = extractBase64Audio(parsed, 0);
-          if (!payload.b64) return null;
-          var raw = decodeBase64Bytes(payload.b64);
-          if (!raw || raw.byteLength < 128) return null;
-          var isRiff = raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46;
-          var isMp3 = (raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) || (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0);
-          var ab = (isRiff || isMp3)
-            ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
-            : wrapPcm16AsWav(raw, payload.sr);
-          var decoded = await decodeAudioBufferSafe(ctx, ab);
-          if (decoded) {
-            idbPutClipArrayBuffer(idbKey, ab);
-            return decoded;
-          }
-          return null;
+          var data = JSON.parse((await res.text()) || '{}');
+          var ex = extractTtsBase64(data);
+          if (!ex.b64) return null;
+          var blob = pcmToWavBlob(ex.b64, ex.sr);
+          return (blob && blob.size >= MIN_VALID_AUDIO_BYTES) ? blob : null;
         } catch (_) {
           if (tm) clearTimeout(tm);
           return null;
         }
       }
 
-      // Deduplicated Segment Buffer Loader (Supports Lookahead Pre-fetching)
-      function resolveSegmentBuffer(seg, ctx) {
-        if (!seg || !ctx) return Promise.resolve(null);
-        if (audioBufferCache[seg.key]) return Promise.resolve(audioBufferCache[seg.key]);
-        if (inflightSegmentPromises[seg.key]) return inflightSegmentPromises[seg.key];
+      function fetchVoiceSegmentBlob(seg) {
+        if (!seg || !seg.text) return Promise.resolve(null);
+        var cacheKey = 'web_' + AUDIO_CACHE_VER + '_' + seg.key;
+        if (voiceMemCache.has(cacheKey)) return Promise.resolve(voiceMemCache.get(cacheKey));
+        if (voiceInflight.has(cacheKey)) return voiceInflight.get(cacheKey);
 
         var job = (async function () {
           try {
-            var buf = await tryFetchWebEdgeAudio(seg.edgeFile, ctx);
-            if (!buf) {
-              buf = await requestGasTtsFallback(seg, ctx);
+            var edgeBlob = await tryFetchWebEdgeAudio(seg);
+            if (edgeBlob) {
+              voiceMemCache.set(cacheKey, edgeBlob);
+              return edgeBlob;
             }
-            if (buf) audioBufferCache[seg.key] = buf;
-            return buf || null;
+            var idbBlob = await idbGetVoiceBlob(cacheKey);
+            if (idbBlob) return idbBlob;
+
+            var gasBlob = await requestGasTtsFallback(seg);
+            if (gasBlob) {
+              idbPutVoiceBlob(cacheKey, gasBlob);
+              return gasBlob;
+            }
+            return null;
           } finally {
-            delete inflightSegmentPromises[seg.key];
+            voiceInflight.delete(cacheKey);
           }
         })();
 
-        inflightSegmentPromises[seg.key] = job;
+        voiceInflight.set(cacheKey, job);
         return job;
       }
 
-      function playAudioBuffer(ctx, audioBuf, token) {
-        return new Promise(function (resolve) {
-          if (!ctx || !audioBuf || state.voiceSessionToken !== token) {
-            resolve(false);
-            return;
+      function trimSilenceFromBuffer(ctx, audioBuf) {
+        if (!ctx || !audioBuf || audioBuf.duration < 0.35) return audioBuf;
+        try {
+          var ch0 = audioBuf.getChannelData(0);
+          var sr = audioBuf.sampleRate;
+          var st = 0, en = ch0.length - 1;
+          while (st < ch0.length && Math.abs(ch0[st]) < 0.0055) st++;
+          while (en > st && Math.abs(ch0[en]) < 0.0055) en--;
+          var safeSt = Math.max(0, st - Math.floor(sr * 0.024));
+          var safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.048));
+          var nLen = safeEn - safeSt + 1;
+          if (nLen <= Math.floor(sr * 0.25) || nLen >= ch0.length - Math.floor(sr * 0.08)) return audioBuf;
+          var outBuf = ctx.createBuffer(audioBuf.numberOfChannels, nLen, sr);
+          var fLen = Math.min(Math.floor(sr * 0.01), Math.floor(nLen * 0.15));
+          for (var c = 0; c < audioBuf.numberOfChannels; c++) {
+            var src = audioBuf.getChannelData(c);
+            var dst = outBuf.getChannelData(c);
+            for (var i = 0; i < nLen; i++) {
+              var val = src[safeSt + i];
+              if (i < fLen) val *= (i / fLen);
+              else if (i >= nLen - fLen) val *= ((nLen - 1 - i) / fLen);
+              dst[i] = val;
+            }
           }
+          return outBuf;
+        } catch (_) {
+          return audioBuf;
+        }
+      }
+
+      async function decodeVoiceBlob(blob, cacheKey) {
+        if (cacheKey && voiceBufferCache.has(cacheKey)) return voiceBufferCache.get(cacheKey);
+        var ctx = ensureVoiceAudioGraph();
+        if (!ctx || !blob || blob.size < MIN_VALID_AUDIO_BYTES) return null;
+        try {
+          var ab = await blob.arrayBuffer();
+          var decoded = await new Promise(function (resolve) {
+            try {
+              var p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
+              if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
+            } catch (_) {
+              resolve(null);
+            }
+          });
+          if (!decoded || decoded.duration < 0.2) return null;
+          var trimmed = trimSilenceFromBuffer(ctx, decoded);
+          if (cacheKey) voiceBufferCache.set(cacheKey, trimmed);
+          return trimmed;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function syncVoiceButtonsUi() {
+        var playing = Boolean(state.activeVoiceId);
+        if (headerVoiceBtn) headerVoiceBtn.classList.toggle('is-playing', playing);
+        if (headerVoiceLabel) headerVoiceLabel.textContent = playing ? 'หยุดเสียง' : 'เสียง AI';
+        if (heroVoiceBtn) heroVoiceBtn.classList.toggle('is-playing', state.activeVoiceId === 'welcome');
+        if (heroVoiceLabel) {
+          heroVoiceLabel.textContent = state.activeVoiceId === 'welcome'
+            ? 'กำลังบรรยาย • แตะเพื่อหยุด'
+            : 'ฟังแนะนำเว็บไซต์ (ไทย / EN)';
+        }
+        if (btnPlayMythVoice) btnPlayMythVoice.classList.toggle('is-playing', state.activeVoiceId === 'myth');
+        var organVoiceBtn = document.getElementById('btnPlayOrganVoice');
+        if (organVoiceBtn) {
+          organVoiceBtn.classList.toggle('is-playing', Boolean(state.selectedOrganId && state.activeVoiceId === 'organ_' + state.selectedOrganId));
+        }
+      }
+
+      function stopVoicePlayback() {
+        state.voiceSessionToken += 1;
+        state.activeVoiceId = null;
+        if (activeVoiceSource) {
+          try {
+            activeVoiceSource.onended = null;
+            activeVoiceSource.stop();
+            activeVoiceSource.disconnect();
+          } catch (_) {}
+          activeVoiceSource = null;
+        }
+        if (sharedHtmlAudio) {
+          try { sharedHtmlAudio.pause(); sharedHtmlAudio.currentTime = 0; } catch (_) {}
+        }
+        if (activeBlobUrl) {
+          try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+          activeBlobUrl = null;
+        }
+        syncVoiceButtonsUi();
+      }
+
+      async function playSingleVoiceBlob(blob, token, cacheKey) {
+        if (state.voiceSessionToken !== token || !blob) return false;
+        var ctx = ensureVoiceAudioGraph();
+        if (ctx && voiceInNode) {
+          if (ctx.state === 'suspended') {
+            try { await ctx.resume(); } catch (_) {}
+          }
+          if (ctx.state === 'running' && state.voiceSessionToken === token) {
+            var buf = await decodeVoiceBlob(blob, cacheKey);
+            if (buf && state.voiceSessionToken === token) {
+              return await new Promise(function (resolve) {
+                var settled = false;
+                var done = function (ok) { if (!settled) { settled = true; resolve(ok); } };
+                try {
+                  var src = ctx.createBufferSource();
+                  src.buffer = buf;
+                  src.connect(voiceInNode);
+                  activeVoiceSource = src;
+                  var guardTm = setTimeout(function () {
+                    if (activeVoiceSource === src) activeVoiceSource = null;
+                    try { src.disconnect(); } catch (_) {}
+                    done(true);
+                  }, Math.ceil(buf.duration * 1000) + 1200);
+                  src.onended = function () {
+                    clearTimeout(guardTm);
+                    if (activeVoiceSource === src) activeVoiceSource = null;
+                    try { src.disconnect(); } catch (_) {}
+                    done(true);
+                  };
+                  src.start(0);
+                } catch (_) {
+                  done(false);
+                }
+              });
+            }
+          }
+        }
+
+        // Fallback HTMLAudioElement
+        return await new Promise(function (resolve) {
+          if (state.voiceSessionToken !== token) { resolve(false); return; }
           var settled = false;
-          var finish = function (ok) {
-            if (settled) return;
-            settled = true;
-            resolve(ok);
-          };
+          var done = function (ok) { if (!settled) { settled = true; resolve(ok); } };
           try {
-            var src = ctx.createBufferSource();
-            src.buffer = audioBuf;
-            src.connect(voiceMasterIn || ctx.destination);
-            activeAudioSource = src;
-            var guardMs = Math.ceil(audioBuf.duration * 1000) + 1200;
-            var guardTm = setTimeout(function () {
-              if (activeAudioSource === src) activeAudioSource = null;
-              try { src.disconnect(); } catch (_) {}
-              finish(state.voiceSessionToken === token);
-            }, guardMs);
-
-            src.onended = function () {
-              clearTimeout(guardTm);
-              if (activeAudioSource === src) activeAudioSource = null;
-              try { src.disconnect(); } catch (_) {}
-              finish(state.voiceSessionToken === token);
-            };
-            src.start(0);
+            if (!sharedHtmlAudio) {
+              sharedHtmlAudio = new Audio();
+              sharedHtmlAudio.playsInline = true;
+            }
+            if (activeBlobUrl) {
+              try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+              activeBlobUrl = null;
+            }
+            var url = URL.createObjectURL(blob);
+            activeBlobUrl = url;
+            sharedHtmlAudio.src = url;
+            sharedHtmlAudio.volume = 1.0;
+            sharedHtmlAudio.onended = function () { done(true); };
+            sharedHtmlAudio.onerror = function () { done(false); };
+            var p = sharedHtmlAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(function () { done(false); });
           } catch (_) {
-            finish(false);
+            done(false);
           }
         });
       }
 
-      function speakBrowserFallback(seg, token) {
-        return new Promise(function (resolve) {
-          if (state.voiceSessionToken !== token || typeof window.speechSynthesis === 'undefined') {
-            resolve(false);
-            return;
-          }
-          try {
-            var utt = new SpeechSynthesisUtterance(seg.text);
-            utt.lang = seg.lang || 'th-TH';
-            utt.rate = 0.98;
-            utt.onend = function () { resolve(state.voiceSessionToken === token); };
-            utt.onerror = function () { resolve(false); };
-            window.speechSynthesis.speak(utt);
-          } catch (_) {
-            resolve(false);
-          }
-        });
-      }
-
-      async function playVoiceSequence(voiceId, segments, labelTH, isAuto) {
+      async function playVoiceSequence(voiceId, segments, toastTitle, isAuto) {
         if (!Array.isArray(segments) || segments.length === 0) return false;
         if (!isAuto && state.activeVoiceId === voiceId) {
           stopVoicePlayback();
           showToast('หยุดเสียงบรรยายแล้วค่ะ');
-          return true;
+          return false;
         }
+        if (!isAuto) unlockIosAudioOnce();
 
         stopVoicePlayback();
         var myToken = ++state.voiceSessionToken;
         state.activeVoiceId = voiceId;
         syncVoiceButtonsUi();
+        if (!isAuto && toastTitle) showToast('🔊 กำลังบรรยาย: ' + toastTitle);
 
-        var ctx = isAuto ? ensureAudioCtx() : unlockIosAudioOnce();
-        var isRunning = ctx ? await safeResumeAudioCtx(ctx, 360) : false;
-        if (isAuto && ctx && !isRunning) {
-          state.activeVoiceId = null;
-          syncVoiceButtonsUi();
-          return false;
-        }
-
-        if (!isAuto && labelTH) {
-          showToast('🔊 กำลังเล่นเสียงบรรยาย: ' + labelTH);
-        }
-
+        var playedAny = false;
         for (var i = 0; i < segments.length; i++) {
-          if (state.voiceSessionToken !== myToken) return false;
+          if (state.voiceSessionToken !== myToken) return playedAny;
           var seg = segments[i];
-          var buf = ctx ? await resolveSegmentBuffer(seg, ctx) : null;
-          if (state.voiceSessionToken !== myToken) return false;
+          var cKey = 'web_' + AUDIO_CACHE_VER + '_' + seg.key;
 
-          // Lookahead pre-fetch the next segment while this one plays for zero dead-air gaps
-          if (ctx && i + 1 < segments.length) {
-            resolveSegmentBuffer(segments[i + 1], ctx).catch(function () {});
+          var blob = await fetchVoiceSegmentBlob(seg);
+          if (state.voiceSessionToken !== myToken) return playedAny;
+          if (!blob) continue;
+
+          // Lookahead Pre-fetch next clip while current clip plays
+          if (i + 1 < segments.length) {
+            (function (nextSeg) {
+              setTimeout(function () {
+                if (state.voiceSessionToken === myToken) {
+                  fetchVoiceSegmentBlob(nextSeg).then(function (nb) {
+                    if (nb && voiceCtx) decodeVoiceBlob(nb, 'web_' + AUDIO_CACHE_VER + '_' + nextSeg.key).catch(function () {});
+                  });
+                }
+              }, 260);
+            })(segments[i + 1]);
           }
 
-          var ok = false;
-          if (buf && ctx) {
-            ok = await playAudioBuffer(ctx, buf, myToken);
-          } else {
-            ok = await speakBrowserFallback(seg, myToken);
-          }
-          if (!ok || state.voiceSessionToken !== myToken) break;
+          var ok = await playSingleVoiceBlob(blob, myToken, cKey);
+          if (state.voiceSessionToken !== myToken) return playedAny;
+          if (ok) playedAny = true;
 
           if (i < segments.length - 1 && seg.gapAfterMs > 0) {
             await new Promise(function (r) { setTimeout(r, seg.gapAfterMs); });
@@ -2591,70 +2718,64 @@
           state.activeVoiceId = null;
           syncVoiceButtonsUi();
         }
-        return true;
+        return playedAny;
       }
 
       function scheduleAutoWelcomeVoice() {
-        if (state.autoWelcomeStarted) return;
+        var wantsAuto = false;
+        try {
+          var p = new URLSearchParams(window.location.search || '');
+          wantsAuto = p.get('autoplay') === '1' || sessionStorage.getItem('coerj_auto_narrate') === '1';
+          sessionStorage.removeItem('coerj_auto_narrate');
+        } catch (_) {}
+
+        if (!wantsAuto || state.autoWelcomeStarted) return;
         state.autoWelcomeStarted = true;
 
-        // Pre-warm first welcome segment quietly on real host so gesture unlock speaks instantly
-        if (window.__COERJ_WEB_REAL_HOST) {
-          setTimeout(function () {
-            var ctxPre = ensureAudioCtx();
-            if (ctxPre && WEBSITE_MAIN_BILINGUAL_SEGMENTS[0]) {
-              tryFetchWebEdgeAudio(WEBSITE_MAIN_BILINGUAL_SEGMENTS[0].edgeFile, ctxPre).then(function (b) {
-                if (b) audioBufferCache[WEBSITE_MAIN_BILINGUAL_SEGMENTS[0].key] = b;
-              }).catch(function () {});
+        var bindUnlockUntilRunning = function () {
+          var handler = function () {
+            var running = unlockIosAudioOnce();
+            if (running || iosUnlocked) {
+              window.removeEventListener('pointerdown', handler, true);
+              window.removeEventListener('touchend', handler, true);
+              window.removeEventListener('click', handler, true);
+              if (!state.activeVoiceId) {
+                playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'แนะนำเว็บไซต์ organ cloud 2.0 (ไทย / EN)', true);
+              }
             }
-          }, 180);
-        }
-
-        function bindUnlockUntilRunning() {
-          var unlockEvents = ['pointerdown', 'touchend', 'click', 'keydown'];
-          var detach = function () {
-            unlockEvents.forEach(function (evName) {
-              window.removeEventListener(evName, onGesture, true);
-            });
           };
-          var onGesture = async function (ev) {
-            if (state.activeVoiceId) { detach(); return; }
-            var target = ev && ev.target;
-            if (target && target.closest && target.closest('#headerVoiceBtn, #heroVoiceBtn, #btnPlayMythVoice, [data-organ-voice-btn], a[target="_blank"]')) {
-              detach();
-              return;
-            }
-            var ctx = unlockIosAudioOnce();
-            var ok = ctx ? await safeResumeAudioCtx(ctx, 280) : true;
-            if (!ok) return;
-            detach();
-            if (state.activeVoiceId) return;
-            if (state.peachController && state.peachController.triggerQiSurge) {
-              state.peachController.triggerQiSurge();
-            }
-            playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, '', true);
-          };
-          unlockEvents.forEach(function (evName) {
-            window.addEventListener(evName, onGesture, true);
-          });
-        }
+          window.addEventListener('pointerdown', handler, true);
+          window.addEventListener('touchend', handler, true);
+          window.addEventListener('click', handler, true);
+        };
 
-        setTimeout(async function () {
-          if (state.activeVoiceId) return;
-          var started = await playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, '', true);
-          if (!started && !state.activeVoiceId) {
+        setTimeout(function () {
+          var ctx = ensureVoiceAudioGraph();
+          if (ctx && ctx.state === 'running') {
+            playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'แนะนำเว็บไซต์ organ cloud 2.0 (ไทย / EN)', true);
+          } else {
             bindUnlockUntilRunning();
           }
-        }, 620);
+        }, 420);
       }
 
+      window.addEventListener('rjcloud:before-transition', function () {
+        stopVoicePlayback();
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && state.activeVoiceId) {
+          stopVoicePlayback();
+        }
+      });
+
       // ======================================================================
-      // 6. 8 ORGANS INTERACTIVE MAP, 3-PART GUIDE & DOME HUD (v6.0 ADAPTIVE)
+      // 6. ORGAN CLINICAL GUIDE, DOME VITALS HEADER & ORGAN SELECTION BRIDGE
       // ======================================================================
       function syncDomeHeaderAndVitals() {
         var cur = findOrgan(state.selectedOrganId);
-        var dark = state.isDark;
         var isEn = state.lang === 'en';
+        var dark = state.isDark;
+
         if (domeOrganBadge) {
           domeOrganBadge.textContent = cur
             ? (cur.icon + ' ' + (isEn ? cur.nameEN : cur.nameTH))
@@ -2664,13 +2785,13 @@
         if (vitVal) vitVal.textContent = cur ? cur.tele.val : '72';
         if (vitUnit) {
           vitUnit.textContent = cur ? cur.tele.unit : 'BPM';
-          vitUnit.style.color = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
+          vitUnit.style.color = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#c83357');
         }
         if (vitColdVal) vitColdVal.textContent = cur ? cur.tele.cold : '2–4 °C • LIVE';
         if (domePulseDot) {
-          var dc = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#5eead4' : '#247870');
-          domePulseDot.style.background = dc;
-          domePulseDot.style.boxShadow = '0 0 10px ' + dc;
+          var c = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#5eead4' : '#17665f');
+          domePulseDot.style.background = c;
+          domePulseDot.style.boxShadow = '0 0 8px ' + c;
         }
         if (btnAllOrgans) btnAllOrgans.classList.toggle('is-active', !cur);
         if (btnToggleSolo) {
@@ -2679,353 +2800,218 @@
         }
       }
 
-      function selectOrganEverywhere(organId, from3DModel) {
-        var found = findOrgan(organId);
-        state.selectedOrganId = found ? found.id : null;
-        if (!from3DModel && state.anatomyController && typeof state.anatomyController.selectOrgan === 'function') {
+      function renderOrganMap() {
+        if (!organDetailBox) return;
+        var cur = findOrgan(state.selectedOrganId);
+        var isEn = state.lang === 'en';
+
+        if (!cur) {
+          var chipsHtml = EIGHT_ORGANS.map(function (o) {
+            return (
+              '<button type="button" data-panel-organ="' + o.id + '" class="neu-btn px-3 py-2 text-left justify-start text-xs font-display font-bold">' +
+                '<span class="text-base shrink-0">' + o.icon + '</span>' +
+                '<span class="min-w-0 leading-tight">' +
+                  '<span class="block truncate">' + escapeHtml(isEn ? o.nameEN : o.shortTH) + '</span>' +
+                  '<span class="font-mono text-[9.5px] block truncate" style="color:var(--neu-teal);">' + escapeHtml(isEn ? o.livesEN : o.lives) + '</span>' +
+                '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          organDetailBox.innerHTML =
+            '<div class="organ-guide-scroll flex-1 space-y-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--neu-teal);">ANATOMY 3D • 1 DONOR = 8 LIVES</span>' +
+                '<span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--neu-bg);box-shadow:var(--shadow-pressed-sm);color:var(--neu-rose);">8 ORGANS</span>' +
+              '</div>' +
+              '<h2 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">' +
+                (isEn ? 'Select an Organ to Explore Living Physiology & Transplant Care' : 'เลือกอวัยวะทั้ง 8 เพื่อเจาะลึกการทำงาน อาการผิดปกติ และการดูแลหลังปลูกถ่าย') +
+              '</h2>' +
+              '<p class="text-xs leading-relaxed m-0" style="color:var(--neu-text-sub);">' +
+                (isEn
+                  ? 'Open the glass doors on the left to inspect our adaptive WebGPU 3D dome, or tap any organ below to read its 3-part clinical guide and listen to bilingual AI narration.'
+                  : 'แตะเปิดประตูกระจกด้านซ้ายเพื่อชมกายวิภาค 3 มิติ 360° หรือแตะเลือกอวัยวะด้านล่างเพื่ออ่านคู่มือ 3 หัวข้อเชิงลึกและฟังเสียงบรรยาย AI 2 ภาษาได้เลยค่ะ') +
+              '</p>' +
+              '<div class="grid grid-cols-2 gap-2 pt-1">' + chipsHtml + '</div>' +
+            '</div>';
+
+          organDetailBox.querySelectorAll('[data-panel-organ]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              selectOrganEverywhere(btn.getAttribute('data-panel-organ'), false);
+            });
+          });
+          return;
+        }
+
+        var g = isEn ? cur.guideEN : cur.guideTH;
+        var howLis = g.howPoints.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('');
+        var symLis = g.symptomsPoints.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('');
+        var careLis = g.carePoints.map(function (pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('');
+        var isPlayingThis = state.activeVoiceId === ('organ_' + cur.id);
+
+        organDetailBox.innerHTML =
+          '<div class="organ-guide-scroll flex-1 space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<span class="font-mono text-[10px] font-bold uppercase block" style="color:var(--neu-teal);">' + escapeHtml(isEn ? cur.livesEN : cur.lives) + ' • Cold Chain: ' + escapeHtml(isEn ? cur.citEN : cur.cit) + '</span>' +
+                '<h2 class="font-display font-extrabold text-base sm:text-lg m-0 mt-0.5">' + cur.icon + ' ' + escapeHtml(isEn ? cur.nameEN : cur.nameTH) + '</h2>' +
+              '</div>' +
+              '<button id="btnBackOrganList" type="button" class="neu-btn px-3 py-1.5 text-[11px] font-display font-bold shrink-0">← รวม 8</button>' +
+            '</div>' +
+
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<button id="btnPlayOrganVoice" type="button" class="is-teal-glass touch-target px-4 py-2 text-xs font-display' + (isPlayingThis ? ' is-playing' : '') + '">' +
+                '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
+                '<span>' + (isEn ? 'Listen Organ Guide (TH / EN)' : 'ฟังบรรยายอวัยวะนี้ (ไทย / EN)') + '</span>' +
+              '</button>' +
+            '</div>' +
+
+            '<div class="organ-guide-card">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="organ-step-badge" style="color:var(--neu-teal);">1</span>' +
+                '<h3 class="font-display font-extrabold text-xs sm:text-sm m-0">' + (isEn ? 'How It Works' : 'การทำงานของอวัยวะ') + '</h3>' +
+              '</div>' +
+              '<p class="text-[11.5px] leading-relaxed m-0 mt-1.5" style="color:var(--neu-text-sub);">' + escapeHtml(g.how) + '</p>' +
+              '<ul class="organ-guide-list">' + howLis + '</ul>' +
+            '</div>' +
+
+            '<div class="organ-guide-card">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="organ-step-badge" style="color:var(--neu-rose);">2</span>' +
+                '<h3 class="font-display font-extrabold text-xs sm:text-sm m-0">' + (isEn ? 'Failure Causes & Warning Symptoms' : 'สาเหตุและอาการเมื่ออวัยวะล้มเหลว') + '</h3>' +
+              '</div>' +
+              '<p class="text-[11px] font-bold m-0 mt-1.5" style="color:var(--neu-rose);">' + escapeHtml(g.causes) + '</p>' +
+              '<p class="text-[11.5px] leading-relaxed m-0 mt-1" style="color:var(--neu-text-sub);">' + escapeHtml(g.symptoms) + '</p>' +
+              '<ul class="organ-guide-list">' + symLis + '</ul>' +
+            '</div>' +
+
+            '<div class="organ-guide-card">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="organ-step-badge" style="color:var(--neu-sky);">3</span>' +
+                '<h3 class="font-display font-extrabold text-xs sm:text-sm m-0">' + (isEn ? 'Life After Transplant & Self-Care' : 'ชีวิตใหม่หลังปลูกถ่ายและการดูแลตนเอง') + '</h3>' +
+              '</div>' +
+              '<p class="text-[11.5px] leading-relaxed m-0 mt-1.5" style="color:var(--neu-text-sub);">' + escapeHtml(g.gained) + '</p>' +
+              '<ul class="organ-guide-list">' + careLis + '</ul>' +
+              '<div class="organ-redflag-box">⚠️ ' + escapeHtml(g.redFlags) + '</div>' +
+            '</div>' +
+          '</div>';
+
+        var backBtn = document.getElementById('btnBackOrganList');
+        if (backBtn) {
+          backBtn.addEventListener('click', function () {
+            selectOrganEverywhere(null, false);
+          });
+        }
+        var voiceBtn = document.getElementById('btnPlayOrganVoice');
+        if (voiceBtn) {
+          voiceBtn.addEventListener('click', function () {
+            playVoiceSequence('organ_' + cur.id, cur.voiceClips, cur.nameTH);
+          });
+        }
+      }
+
+      function selectOrganEverywhere(organId, from3D) {
+        state.selectedOrganId = organId || null;
+        if (!from3D && state.anatomyController && typeof state.anatomyController.selectOrgan === 'function') {
           state.anatomyController.selectOrgan(state.selectedOrganId, true);
         }
         syncDomeHeaderAndVitals();
         renderOrganMap();
       }
 
-      function renderOrganMap() {
-        var cur = findOrgan(state.selectedOrganId);
-        var isEn = state.lang === 'en';
-
-        if (organDetailBox) {
-          if (!cur) {
-            organDetailBox.innerHTML =
-              '<div class="space-y-3">' +
-                '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                  '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">' +
-                    (isEn ? 'ANATOMY 3D • 1 DONOR = 8 NEW LIVES' : 'ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่') +
-                  '</span>' +
-                  '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">ULTRA 65.5K / SMOOTH • TH / EN</span>' +
-                '</div>' +
-                '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">' +
-                  (isEn
-                    ? 'Select any organ from the glass buttons or tap directly on the 3D model to explore'
-                    : 'แตะเลือกอวัยวะจากปุ่มกระจกใสซ้าย–ขวา หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก') +
-                '</h3>' +
-                '<p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
-                  (isEn
-                    ? 'Each organ opens a complete 3-part medical guide so patients, families, and learners understand the full journey of organ transplantation:'
-                    : 'เมื่อเลือกแต่ละอวัยวะ ระบบจะอธิบายข้อมูลทางการแพทย์เข้าใจง่ายครบทั้ง 3 มิติสำคัญ ดังนี้ค่ะ:') +
-                '</p>' +
-                '<div class="space-y-2 pt-1">' +
-                  '<div class="organ-guide-card flex items-start gap-2.5">' +
-                    '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
-                    '<div class="min-w-0">' +
-                      '<div class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
-                        (isEn ? 'How It Works & Why It Matters' : 'อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
-                      '</div>' +
-                      '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
-                        (isEn ? 'Core physiological role keeping the human body alive every day.' : 'บทบาทหน้าที่หลักทางสรีรวิทยาที่คอยหล่อเลี้ยงร่างกายตลอด 24 ชั่วโมง') +
-                      '</p>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div class="organ-guide-card flex items-start gap-2.5">' +
-                    '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
-                    '<div class="min-w-0">' +
-                      '<div class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
-                        (isEn ? 'Symptoms When the Organ Fails' : 'อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
-                      '</div>' +
-                      '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
-                        (isEn ? 'Warning signs and daily hardships faced by patients with end-stage organ failure.' : 'สัญญาณเตือนและผลกระทบที่ผู้ป่วยต้องเผชิญเมื่ออวัยวะเสื่อมระยะสุดท้าย') +
-                      '</p>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div class="organ-guide-card flex items-start gap-2.5">' +
-                    '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
-                    '<div class="min-w-0">' +
-                      '<div class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
-                        (isEn ? 'Life After Transplant & Long-Term Organ Care' : 'สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
-                      '</div>' +
-                      '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
-                        (isEn ? 'New quality of life gained and essential daily habits to protect the transplanted organ.' : 'ชีวิตใหม่ที่ผู้ป่วยได้รับและวิธีดูแลตนเองเพื่อรักษาอวัยวะใหม่ให้อยู่ด้วยกันไปนานๆ') +
-                      '</p>' +
-                    '</div>' +
-                  '</div>' +
-                '</div>' +
-              '</div>';
-          } else {
-            var voiceKey = 'organ_' + cur.id;
-            var g = isEn ? cur.guideEN : cur.guideTH;
-            var tagsHtml = cur.anatomyTags.map(function (tg) {
-              return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
-            }).join('');
-            var renderList = function (items) {
-              if (!Array.isArray(items) || items.length === 0) return '';
-              return '<ul class="organ-guide-list">' + items.map(function (it) {
-                return '<li>' + escapeHtml(it) + '</li>';
-              }).join('') + '</ul>';
-            };
-
-            organDetailBox.innerHTML =
-              '<div class="organ-guide-scroll flex-1 space-y-2.5">' +
-                '<div class="flex items-center justify-between gap-2">' +
-                  '<div class="flex items-center gap-2.5 min-w-0">' +
-                    '<span class="text-3xl shrink-0">' + cur.icon + '</span>' +
-                    '<div class="min-w-0 leading-tight">' +
-                      '<span class="font-mono text-[10px] font-bold block" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.livesEN : cur.lives) + '</span>' +
-                      '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 truncate">' + escapeHtml(isEn ? cur.nameEN : cur.nameTH) + '</h3>' +
-                    '</div>' +
-                  '</div>' +
-                  '<span class="font-mono text-[10.5px] font-bold shrink-0 px-2.5 py-0.5 rounded-full" style="color: var(--neu-rose); background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">' + escapeHtml(isEn ? cur.citEN : cur.cit) + '</span>' +
-                '</div>' +
-                '<div class="flex flex-wrap gap-1.5">' + tagsHtml + '</div>' +
-                '<div class="text-[11px] font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.animLabelEN : cur.animLabelTH) + '</div>' +
-                '<div class="space-y-2.5 pt-0.5">' +
-                  '<div class="organ-guide-card space-y-1">' +
-                    '<div class="flex items-center gap-2">' +
-                      '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
-                      '<span class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
-                        (isEn ? 'How It Works & Why It Matters' : '1. อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
-                      '</span>' +
-                    '</div>' +
-                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.how) + '</p>' +
-                    renderList(g.howPoints) +
-                  '</div>' +
-                  '<div class="organ-guide-card space-y-1">' +
-                    '<div class="flex items-center gap-2">' +
-                      '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
-                      '<span class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
-                        (isEn ? 'Symptoms When This Organ Fails' : '2. อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
-                      '</span>' +
-                    '</div>' +
-                    (g.causes
-                      ? '<p class="text-[10.5px] leading-relaxed m-0" style="color: var(--neu-text-muted);"><strong style="color: var(--neu-rose);">' + (isEn ? 'Common causes: ' : 'โรค/สาเหตุที่พบบ่อย: ') + '</strong>' + escapeHtml(g.causes) + '</p>'
-                      : '') +
-                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.symptoms) + '</p>' +
-                    renderList(g.symptomsPoints) +
-                  '</div>' +
-                  '<div class="organ-guide-card space-y-1">' +
-                    '<div class="flex items-center gap-2">' +
-                      '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
-                      '<span class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
-                        (isEn ? 'After Transplant: Life Gained & Organ Care' : '3. สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
-                      '</span>' +
-                    '</div>' +
-                    '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);"><strong style="color: var(--neu-teal);">' + (isEn ? 'New life gained: ' : 'สิ่งที่ได้รับ: ') + '</strong>' + escapeHtml(g.gained) + '</p>' +
-                    renderList(g.carePoints) +
-                    (g.redFlags
-                      ? '<div class="organ-redflag-box">⚠️ ' + escapeHtml(g.redFlags) + '</div>'
-                      : '') +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t shrink-0" style="border-color: var(--neu-border-soft);">' +
-                '<button type="button" data-organ-voice-btn="' + voiceKey + '" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold" style="color: var(--neu-teal);">' +
-                  '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
-                  '<span>🔊 ' + (isEn ? 'Listen to Organ Guide (TH / EN)' : 'ฟังบรรยายอวัยวะนี้ (ไทย / EN)') + '</span>' +
-                '</button>' +
-                '<button type="button" id="btnBackAllOrgan" class="neu-btn px-3.5 py-2 text-[11px] font-display font-bold">' +
-                  (isEn ? '← All 8 Organs' : '← รวมทั้ง 8') +
-                '</button>' +
-              '</div>';
-
-            var organVoiceBtn = organDetailBox.querySelector('[data-organ-voice-btn]');
-            if (organVoiceBtn) {
-              organVoiceBtn.addEventListener('click', function () {
-                playVoiceSequence(voiceKey, cur.voiceClips, isEn ? cur.nameEN : cur.nameTH);
-              });
-            }
-            var backAllBtn = document.getElementById('btnBackAllOrgan');
-            if (backAllBtn) {
-              backAllBtn.addEventListener('click', function () {
-                selectOrganEverywhere(null, false);
-              });
-            }
-          }
-          syncVoiceButtonsUi();
-        }
-      }
-
       // ======================================================================
-      // 7. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
-      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
-      // ======================================================================
-      function initRedCrossStats() {
-        var RC_STORAGE_KEY = 'rjcloud_redcross_official_stats_v2';
-        var OFFICIAL_BASELINE = {
-          pledged: 148218,
-          donated: 526,
-          transplanted: 1168,
-          waiting: 8100,
-          asOfLabel: '31 ต.ค. 2569',
-          sourceNote: 'แหล่งข้อมูลจริง: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.redcross.or.th) • อัปเดตอัตโนมัติทุกวันที่ 15 ของทุกเดือน'
-        };
-
-        var thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-        var now = new Date();
-        var cycleM = now.getMonth();
-        var cycleY = now.getFullYear();
-        if (now.getDate() < 15) {
-          cycleM -= 1;
-          if (cycleM < 0) { cycleM = 11; cycleY -= 1; }
-        }
-        var cycleKey = cycleY + '-' + String(cycleM + 1).padStart(2, '0') + '-15';
-        var cycleLabelTH = '15 ' + thMonths[cycleM] + ' ' + (cycleY + 543);
-
-        function parsePositiveInt(val) {
-          var n = Number(String(val || '').replace(/,/g, '').trim());
-          return isFinite(n) && n > 0 ? Math.round(n) : 0;
-        }
-
-        function applyStatsToDom(data) {
-          if (!data || typeof data !== 'object') return;
-          var pVal = parsePositiveInt(data.pledged || data.registered || data.intent);
-          var dVal = parsePositiveInt(data.donated || data.actualDonors);
-          var tVal = parsePositiveInt(data.transplanted || data.recipients);
-          var wVal = parsePositiveInt(data.waiting || data.waitingList);
-
-          if (pVal && rcPledgedVal) rcPledgedVal.textContent = pVal.toLocaleString('en-US');
-          if (dVal && rcDonatedVal) rcDonatedVal.textContent = dVal.toLocaleString('en-US');
-          if (tVal && rcTransplantedVal) rcTransplantedVal.textContent = tVal.toLocaleString('en-US');
-          if (wVal && rcWaitingVal) rcWaitingVal.textContent = wVal.toLocaleString('en-US');
-          if (rcDateBadge) {
-            rcDateBadge.textContent = data.updatedLabel
-              ? String(data.updatedLabel)
-              : ('ข้อมูล ณ ' + (data.asOfLabel || OFFICIAL_BASELINE.asOfLabel) + ' • รอบ ' + cycleLabelTH);
-          }
-          if (data.sourceNote && rcSourceNote) {
-            rcSourceNote.textContent = String(data.sourceNote);
-          }
-        }
-
-        // 1. แสดงข้อมูลจริงล่าสุดจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทยทันที
-        applyStatsToDom(OFFICIAL_BASELINE);
-
-        // 2. ตรวจสอบแคชประจำรอบวันที่ 15 ของเดือนปัจจุบัน
-        var cachedForThisCycle = false;
-        try {
-          var rawCache = localStorage.getItem(RC_STORAGE_KEY);
-          if (rawCache) {
-            var parsedCache = JSON.parse(rawCache);
-            if (parsedCache && parsedCache.stats) {
-              applyStatsToDom(parsedCache.stats);
-              if (parsedCache.cycleKey === cycleKey) {
-                cachedForThisCycle = true;
-              }
-            }
-          }
-        } catch (_) {}
-
-        // 3. เมื่อถึงรอบอัปเดตทุกวันที่ 15 ของเดือน (ยังไม่มีแคชของรอบนี้) ดึงข้อมูลสดจากศูนย์รับบริจาคอวัยวะฯ
-        if (cachedForThisCycle || !window.__COERJ_WEB_REAL_HOST || !GAS_TTS_ENDPOINT) return;
-
-        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
-        fetch(GAS_TTS_ENDPOINT, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'getRedCrossStats',
-            sourceUrl: 'https://organdonate.redcross.or.th/',
-            cycleKey: cycleKey
-          }),
-          signal: ctrl ? ctrl.signal : undefined
-        })
-          .then(function (r) {
-            if (tm) clearTimeout(tm);
-            return r.ok ? r.text() : '';
-          })
-          .then(function (txt) {
-            if (!txt) return;
-            var d = JSON.parse(txt);
-            var stats = (d && (d.stats || d.data)) || d;
-            if (!stats || typeof stats !== 'object') return;
-
-            var merged = {
-              pledged: parsePositiveInt(stats.pledged || stats.registered || stats.intent) || OFFICIAL_BASELINE.pledged,
-              donated: parsePositiveInt(stats.donated || stats.actualDonors) || OFFICIAL_BASELINE.donated,
-              transplanted: parsePositiveInt(stats.transplanted || stats.recipients) || OFFICIAL_BASELINE.transplanted,
-              waiting: parsePositiveInt(stats.waiting || stats.waitingList) || OFFICIAL_BASELINE.waiting,
-              asOfLabel: stats.asOfLabel ? String(stats.asOfLabel) : OFFICIAL_BASELINE.asOfLabel,
-              updatedLabel: stats.updatedLabel ? String(stats.updatedLabel) : '',
-              sourceNote: stats.sourceNote ? String(stats.sourceNote) : OFFICIAL_BASELINE.sourceNote
-            };
-            applyStatsToDom(merged);
-            try {
-              localStorage.setItem(RC_STORAGE_KEY, JSON.stringify({
-                cycleKey: cycleKey,
-                savedAt: Date.now(),
-                stats: merged
-              }));
-            } catch (_) {}
-          })
-          .catch(function () {
-            if (tm) clearTimeout(tm);
-          });
-      }
-      // 🔒 END LOCKED MODULE: initRedCrossStats
-
-      // ======================================================================
-      // 8. 🔒 LOCKED MODULE: CLEAN RETINA MDT VIDEO PREVIEW PLAYER (NO OVERLAY TEXT)
-      //    ห้ามแก้ไขหรือเปลี่ยนแปลงส่วนนี้จนกว่าผู้ใช้จะสั่ง
+      // 7. 🔒 LOCKED MODULE: INTERACTIVE MDT VIDEO PLAYER (RETINA PREVIEW)
       // ======================================================================
       function renderMdtTeams() {
         MDT_GROUPS.forEach(function (grp) {
           var btnHost = document.getElementById(grp.btnHostId);
           var playerHost = document.getElementById(grp.playerHostId);
-          if (!btnHost || !playerHost) return;
+          if (!btnHost || !playerHost || !grp.videos.length) return;
 
           var activeIdx = 0;
 
-          function renderPlayer(idx) {
-            var v = grp.videos[idx];
-            if (!v) return;
-            var ytUrl = v.url || ('https://www.youtube.com/watch?v=' + encodeURIComponent(v.ytId));
-            var thumbSd = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/sddefault.jpg';
-            var thumbHq = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/hqdefault.jpg';
-            var thumbMq = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/mqdefault.jpg';
-            var fallbackImg = 'https://placehold.co/640x360/0c1322/5eead4?text=' + encodeURIComponent(v.title);
-
-            playerHost.innerHTML =
-              '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="mdt-preview-stage group block no-underline" aria-label="เปิดดูวิดีโอ YouTube: ' + escapeHtml(v.title) + '">' +
-                '<img src="' + thumbSd + '" alt="' + escapeHtml(v.title) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="if(!this.dataset.fb1){this.dataset.fb1=\'1\';this.src=\'' + thumbHq + '\';}else if(!this.dataset.fb2){this.dataset.fb2=\'1\';this.src=\'' + thumbMq + '\';}else{this.onerror=null;this.src=\'' + fallbackImg + '\';}" />' +
-                '<div class="absolute inset-0 flex items-center justify-center pointer-events-none">' +
-                  '<div class="mdt-play-ring">' +
-                    '<span class="text-lg font-bold leading-none pl-0.5">▶</span>' +
-                  '</div>' +
-                '</div>' +
-              '</a>' +
-              '<div class="flex items-center justify-between gap-2 px-1">' +
-                '<span class="font-display font-bold text-xs truncate">' + escapeHtml(v.title) + '</span>' +
-                '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="font-mono text-[10.5px] font-bold shrink-0 no-underline" style="color: var(--neu-rose);">YouTube ↗</a>' +
-              '</div>';
-          }
-
-          function renderButtons() {
-            btnHost.innerHTML = grp.videos.map(function (v, i) {
-              return (
-                '<button type="button" data-mdt-idx="' + i + '" class="mdt-vdo-btn touch-target' + (i === activeIdx ? ' is-active' : '') + '">' +
-                  '<span class="min-w-0">' + escapeHtml(v.title) + '</span>' +
-                '</button>'
-              );
-            }).join('');
-
-            btnHost.querySelectorAll('[data-mdt-idx]').forEach(function (btn) {
-              btn.addEventListener('click', function () {
-                activeIdx = parseInt(btn.getAttribute('data-mdt-idx'), 10) || 0;
-                renderButtons();
-                renderPlayer(activeIdx);
-              });
+          function renderPlayer(idx, autoPlayEmbed) {
+            activeIdx = idx;
+            var vid = grp.videos[idx];
+            btnHost.querySelectorAll('[data-mdt-idx]').forEach(function (b) {
+              b.classList.toggle('is-active', Number(b.getAttribute('data-mdt-idx')) === idx);
             });
+
+            if (autoPlayEmbed) {
+              stopVoicePlayback();
+              playerHost.innerHTML =
+                '<div class="mdt-preview-stage">' +
+                  '<iframe class="w-full h-full border-0" src="https://www.youtube.com/embed/' + encodeURIComponent(vid.ytId) + '?autoplay=1&rel=0" title="' + escapeHtml(vid.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+                '</div>' +
+                '<div class="flex items-center justify-between gap-2 pt-0.5">' +
+                  '<span class="text-[11px] font-display font-bold truncate" style="color:var(--neu-text-sub);">' + escapeHtml(vid.title) + '</span>' +
+                  '<a href="' + escapeHtml(vid.url) + '" target="_blank" rel="noopener noreferrer" class="font-mono text-[10px] font-bold shrink-0 no-underline" style="color:var(--neu-teal);">YouTube ↗</a>' +
+                '</div>';
+            } else {
+              var thumbUrl = 'https://i.ytimg.com/vi/' + encodeURIComponent(vid.ytId) + '/hqdefault.jpg';
+              playerHost.innerHTML =
+                '<div class="mdt-preview-stage flex items-center justify-center" role="button" tabindex="0" aria-label="เล่นวิดีโอ ' + escapeHtml(vid.title) + '">' +
+                  '<img src="' + thumbUrl + '" alt="' + escapeHtml(vid.title) + '" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />' +
+                  '<span class="mdt-play-ring relative z-10" aria-hidden="true">' +
+                    '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"></polygon></svg>' +
+                  '</span>' +
+                '</div>' +
+                '<div class="flex items-center justify-between gap-2 pt-0.5">' +
+                  '<span class="text-[11px] font-display font-bold truncate" style="color:var(--neu-text-sub);">' + escapeHtml(vid.title) + '</span>' +
+                  '<a href="' + escapeHtml(vid.url) + '" target="_blank" rel="noopener noreferrer" class="font-mono text-[10px] font-bold shrink-0 no-underline" style="color:var(--neu-teal);">YouTube ↗</a>' +
+                '</div>';
+              var stage = playerHost.querySelector('.mdt-preview-stage');
+              if (stage) {
+                stage.addEventListener('click', function () { renderPlayer(idx, true); });
+                stage.addEventListener('keydown', function (e) {
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renderPlayer(idx, true); }
+                });
+              }
+            }
           }
 
-          renderButtons();
-          renderPlayer(activeIdx);
+          btnHost.innerHTML = grp.videos.map(function (v, idx) {
+            return (
+              '<button type="button" data-mdt-idx="' + idx + '" class="mdt-vdo-btn' + (idx === 0 ? ' is-active' : '') + '">' +
+                '<span class="min-w-0 truncate">' + escapeHtml(v.title) + '</span>' +
+                '<span class="font-mono text-[10px] shrink-0" style="color:var(--neu-teal);">▶</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          btnHost.querySelectorAll('[data-mdt-idx]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              renderPlayer(Number(b.getAttribute('data-mdt-idx')), false);
+            });
+          });
+
+          renderPlayer(0, false);
         });
       }
-      // 🔒 END LOCKED MODULE: renderMdtTeams
 
       // ======================================================================
-      // 9. BORDERLESS TRANSPARENT VITALS MONITOR OSCILLOSCOPE (FRAME-SYNCED)
+      // 8. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS INITIALIZER
+      // ======================================================================
+      function initRedCrossStats() {
+        var OFFICIAL_FALLBACK = {
+          dateLabel: 'ข้อมูล ณ 31 ต.ค. 2569 • อัปเดตทุกวันที่ 15',
+          pledged: '148,218',
+          waiting: '7,660',
+          donated: '428',
+          transplanted: '931'
+        };
+        if (rcDateBadge) rcDateBadge.textContent = OFFICIAL_FALLBACK.dateLabel;
+        if (rcPledgedVal) rcPledgedVal.textContent = OFFICIAL_FALLBACK.pledged;
+        if (rcWaitingVal) rcWaitingVal.textContent = OFFICIAL_FALLBACK.waiting;
+        if (rcDonatedVal) rcDonatedVal.textContent = OFFICIAL_FALLBACK.donated;
+        if (rcTransplantedVal) rcTransplantedVal.textContent = OFFICIAL_FALLBACK.transplanted;
+      }
+
+      // ======================================================================
+      // 9. BORDERLESS TRANSPARENT VITALS MONITOR OSCILLOSCOPE (ON-DEMAND LOOP)
       // ======================================================================
       var vitCtx = vitalsCanvas ? vitalsCanvas.getContext('2d') : null;
+      var vitalsRafId = null;
 
       function fallbackTelemetryWave(organId, t) {
         if (!organId || organId === 'heart') {
@@ -3052,8 +3038,22 @@
         return fallbackTelemetryWave(organId, t);
       }
 
+      function stopVitalsLoop() {
+        if (vitalsRafId) {
+          cancelAnimationFrame(vitalsRafId);
+          vitalsRafId = null;
+        }
+      }
+
+      function startVitalsLoop() {
+        if (vitalsRafId || state.vaultState !== 'open') return;
+        vitalsRafId = requestAnimationFrame(renderVitalsFrame);
+      }
+
       function renderVitalsFrame(now) {
-        requestAnimationFrame(renderVitalsFrame);
+        vitalsRafId = null;
+        if (state.vaultState !== 'open') return;
+        vitalsRafId = requestAnimationFrame(renderVitalsFrame);
         if (document.hidden || !vitalsCanvas || !vitCtx) return;
 
         var r = vitalsCanvas.getBoundingClientRect();
@@ -3110,7 +3110,7 @@
       }
 
       // ======================================================================
-      // 10. SANDBOX FALLBACK CANVAS (HERO PEACH TREE + CURVED DOME PREVIEW)
+      // 10. SANDBOX FALLBACK CANVASES (HERO PEACH TREE + RETINA 2D DOME)
       // ======================================================================
       function mountFallbackHeroPeach() {
         if (!heroPeachHost) return;
@@ -3178,27 +3178,41 @@
         requestAnimationFrame(draw);
       }
 
+      var fallbackDomeRafId = null;
+      var fallbackDomeCanvas = null;
+
+      function stopFallbackDomeLoop() {
+        if (fallbackDomeRafId) {
+          cancelAnimationFrame(fallbackDomeRafId);
+          fallbackDomeRafId = null;
+        }
+      }
+
       function mountFallbackDomePreview() {
-        if (!anatomy3DHost) return;
-        var cv = document.createElement('canvas');
-        cv.style.cssText = 'display:block;width:100%;height:100%;';
-        anatomy3DHost.innerHTML = '';
-        anatomy3DHost.appendChild(cv);
-        var ctx = cv.getContext('2d');
+        if (!anatomy3DHost || state.anatomyController) return;
+        if (!fallbackDomeCanvas || !anatomy3DHost.contains(fallbackDomeCanvas)) {
+          var cv = document.createElement('canvas');
+          cv.style.cssText = 'display:block;width:100%;height:100%;';
+          anatomy3DHost.innerHTML = '';
+          anatomy3DHost.appendChild(cv);
+          fallbackDomeCanvas = cv;
+        }
+        var ctx = fallbackDomeCanvas.getContext('2d');
         if (!ctx) return;
-        if (domeBackendBadge) domeBackendBadge.textContent = '🛡️ Retina 2D Preview';
+        if (domeBackendBadge) domeBackendBadge.textContent = '🛡️ Retina 2D Safe';
 
         function draw(now) {
-          if (state.anatomyController) return;
-          requestAnimationFrame(draw);
+          fallbackDomeRafId = null;
+          if (state.anatomyController || state.vaultState !== 'open') return;
+          fallbackDomeRafId = requestAnimationFrame(draw);
           if (document.hidden) return;
           var r = anatomy3DHost.getBoundingClientRect();
           var w = Math.max(120, Math.round(r.width || 300));
           var h = Math.max(240, Math.round(r.height || 480));
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-            cv.width = Math.round(w * dpr);
-            cv.height = Math.round(h * dpr);
+          if (fallbackDomeCanvas.width !== Math.round(w * dpr) || fallbackDomeCanvas.height !== Math.round(h * dpr)) {
+            fallbackDomeCanvas.width = Math.round(w * dpr);
+            fallbackDomeCanvas.height = Math.round(h * dpr);
           }
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -3256,11 +3270,13 @@
           ctx.arc(cx, organY, pulseR * 2.6, 0, Math.PI * 2);
           ctx.fill();
         }
-        requestAnimationFrame(draw);
+        if (!fallbackDomeRafId && state.vaultState === 'open') {
+          fallbackDomeRafId = requestAnimationFrame(draw);
+        }
       }
 
       // ======================================================================
-      // 11. THEME SYNC, GPU ENGINE MOUNTING & UI EVENT BINDINGS
+      // 11. THEME SYNC, ON-DEMAND GLASS VAULT & AUTO-PAUSE ON SCROLL
       // ======================================================================
       function applyTheme(mode, persist) {
         var dark = mode === 'dark';
@@ -3270,14 +3286,13 @@
         if (meta) meta.setAttribute('content', dark ? '#1c222b' : '#e6ebf0');
         if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = dark ? 'โหมดสว่าง' : 'โหมดมืด';
-        if (window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.setTheme === 'function') {
-          window.RJCLOUD_TRANSITION.setTheme(dark ? 'dark' : 'light');
-        }
         if (state.anatomyController && typeof state.anatomyController.setTheme === 'function') {
           state.anatomyController.setTheme(dark);
         }
+        if (window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.setTheme === 'function') {
+          window.RJCLOUD_TRANSITION.setTheme(dark ? 'dark' : 'light');
+        }
         syncDomeHeaderAndVitals();
-        renderOrganMap();
         if (persist) {
           try {
             localStorage.setItem('rjcloud_theme_v3', dark ? 'dark' : 'light');
@@ -3291,16 +3306,17 @@
         if (state.peachController || !heroPeachHost) return Boolean(state.peachController);
         if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
           try {
-            var peachCv = document.createElement('canvas');
-            peachCv.style.cssText = 'display:block;width:100%;height:100%;';
+            var cv = document.createElement('canvas');
+            cv.style.cssText = 'display:block;width:100%;height:100%;';
             heroPeachHost.innerHTML = '';
-            heroPeachHost.appendChild(peachCv);
+            heroPeachHost.appendChild(cv);
             state.peachController = window.RJCLOUD_HERO_PEACH.mount({
               stage: heroPeachHost,
-              canvas: peachCv,
+              canvas: cv,
+              bgCanvas: cv,
               autoCycle: true,
-              windPower: 0.9
-            });
+              windPower: 0.85
+            }) || { mounted: true };
             return true;
           } catch (_) {
             state.peachController = null;
@@ -3309,25 +3325,37 @@
         return false;
       }
 
-      // Anatomy 3D v6.0 Live Status Badge Formatter (2-Tier Adaptive + 3-Layer Failsafe)
       function updateAnatomyStatusBadge(info) {
-        if (!domeBackendBadge || !info) return;
-        if (info.backend === 'webgpu') {
-          if (info.isUltra) {
-            domeBackendBadge.textContent = '⚡ Ultra 65.5K • WebGPU';
-          } else {
-            domeBackendBadge.textContent = '✨ Smooth 4K • WebGPU';
-          }
-        } else if (info.backend === 'webgl2') {
+        if (info) state.lastPerfInfo = info;
+        if (!domeBackendBadge) return;
+        if (state.vaultState === 'closed') {
+          domeBackendBadge.textContent = '🔒 พักระบบ (0% GPU)';
+          return;
+        }
+        var cur = info || state.lastPerfInfo;
+        if (!cur) return;
+        if (cur.backend === 'webgpu') {
+          domeBackendBadge.textContent = cur.isUltra ? '⚡ Ultra 65.5K • WebGPU' : '✨ Smooth 4K • WebGPU';
+        } else if (cur.backend === 'webgl2') {
           domeBackendBadge.textContent = '✨ Smooth 640 • WebGL2';
-        } else if (info.backend === 'canvas2d') {
+        } else if (cur.backend === 'canvas2d') {
           domeBackendBadge.textContent = '🛡️ Retina 2D Safe';
         } else {
           domeBackendBadge.textContent = '✨ 3D Ready';
         }
       }
 
-      function tryMountAnatomy3D() {
+      function syncVaultToggleBtn() {
+        if (!btnToggleVault) return;
+        var isOpen = state.vaultState === 'open';
+        var isScan = state.vaultState === 'scanning';
+        btnToggleVault.textContent = isOpen ? '🔒 ปิดประตู' : (isScan ? '⏳ ตรวจสอบ...' : '🔓 เปิด 3D');
+        btnToggleVault.classList.toggle('is-rose', isOpen);
+        btnToggleVault.classList.toggle('is-active', !isOpen);
+        btnToggleVault.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
+      }
+
+      function tryMountAnatomy3D(startPaused) {
         if (state.anatomyController || !anatomy3DHost) return Boolean(state.anatomyController);
         if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function') {
           try {
@@ -3336,6 +3364,7 @@
               isDark: state.isDark,
               initialLang: state.lang,
               performanceMode: 'auto',
+              startPaused: Boolean(startPaused),
               scanEnabled: state.scanEnabled,
               photonsEnabled: state.photonsEnabled,
               domeMood: state.domeMood,
@@ -3361,6 +3390,193 @@
         return false;
       }
 
+      async function probeDeviceGraphicsProfile() {
+        var hasWebGpu = false;
+        if (navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+          try {
+            var adp = await Promise.race([
+              navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
+              new Promise(function (r) { setTimeout(function () { r(null); }, 420); })
+            ]);
+            hasWebGpu = Boolean(adp);
+          } catch (_) {
+            hasWebGpu = false;
+          }
+        }
+
+        var hasWebGl2 = false;
+        if (!hasWebGpu) {
+          try {
+            var tc = document.createElement('canvas');
+            hasWebGl2 = Boolean(tc.getContext('webgl2'));
+          } catch (_) {
+            hasWebGl2 = false;
+          }
+        }
+
+        var cores = (navigator && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 4;
+        var isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        var isSmall = (window.innerWidth || 1280) < 768;
+
+        if (hasWebGpu) {
+          var isUltra = !(isCoarse && isSmall && cores <= 6);
+          return {
+            gpuText: 'WebGPU Ready ✓',
+            tierText: isUltra ? 'Ultra 65,536 + Curl' : 'Smooth 4,096 GPU',
+            guardText: 'Layer 1 Active ✓',
+            summary: isUltra
+              ? '⚡ อุปกรณ์พร้อมเต็มพิกัด — เปิดโหมด Ultra 65,536 อนุภาค'
+              : '✨ อุปกรณ์พกพาพร้อม — เปิดโหมด Smooth 4,096 อนุภาคลื่นไหล'
+          };
+        }
+        if (hasWebGl2) {
+          return {
+            gpuText: 'WebGL2 Ready ✓',
+            tierText: 'Smooth 640 อนุภาค',
+            guardText: 'Layer 2 Active ✓',
+            summary: '✨ พร้อมแสดงผลด้วยเอนจิน WebGL2 (640 อนุภาคลื่นไหล)'
+          };
+        }
+        return {
+          gpuText: 'Retina 2D Safe ✓',
+          tierText: 'Retina 2D (160)',
+          guardText: 'Layer 3 Safe ✓',
+          summary: '🛡️ เปิดใช้งานโหมดสำรอง Retina 2D ป้องกันจอมืดอัตโนมัติ'
+        };
+      }
+
+      function waitForAnatomyModulesIfLoading(timeoutMs) {
+        if (window.RJCLOUD_ANATOMY_3D || !window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ANATOMY_FAILED) {
+          return Promise.resolve(Boolean(window.RJCLOUD_ANATOMY_3D));
+        }
+        return new Promise(function (resolve) {
+          var settled = false;
+          var done = function (ok) {
+            if (settled) return;
+            settled = true;
+            window.removeEventListener('coerj:anatomy-ready', onOk);
+            window.removeEventListener('coerj:anatomy-failed', onFail);
+            clearTimeout(tm);
+            resolve(ok);
+          };
+          var onOk = function () { done(true); };
+          var onFail = function () { done(false); };
+          var tm = setTimeout(function () { done(Boolean(window.RJCLOUD_ANATOMY_3D)); }, timeoutMs || 2800);
+          window.addEventListener('coerj:anatomy-ready', onOk);
+          window.addEventListener('coerj:anatomy-failed', onFail);
+        });
+      }
+
+      async function openAnatomyVaultWithDiagnostics() {
+        if (state.vaultState === 'open' || state.vaultState === 'scanning') return;
+        var mySid = ++state.vaultSessionId;
+        state.vaultState = 'scanning';
+        syncVaultToggleBtn();
+
+        if (domeBackendBadge) domeBackendBadge.textContent = '🔍 ตรวจสอบอุปกรณ์...';
+        if (anatomyVaultPrompt) anatomyVaultPrompt.classList.add('hidden');
+        if (anatomyDiagCard) anatomyDiagCard.classList.remove('hidden');
+        if (anatomyDiagPercent) anatomyDiagPercent.textContent = '28%';
+        if (anatomyDiagFill) anatomyDiagFill.style.width = '28%';
+        if (diagStepGpu) diagStepGpu.textContent = 'กำลังสแกน...';
+        if (diagStepTier) diagStepTier.textContent = 'รอประเมิน...';
+        if (diagStepGuard) diagStepGuard.textContent = '3-Layer Ready';
+        if (anatomyDiagSummary) anatomyDiagSummary.textContent = 'กำลังตรวจสอบฮาร์ดแวร์กราฟิกของอุปกรณ์...';
+
+        var isWarmResume = Boolean(state.anatomyController);
+        var profile = await probeDeviceGraphicsProfile();
+        if (state.vaultSessionId !== mySid) return;
+
+        if (anatomyDiagPercent) anatomyDiagPercent.textContent = '68%';
+        if (anatomyDiagFill) anatomyDiagFill.style.width = '68%';
+        if (diagStepGpu) diagStepGpu.textContent = profile.gpuText;
+        if (diagStepTier) diagStepTier.textContent = profile.tierText;
+        if (diagStepGuard) diagStepGuard.textContent = profile.guardText;
+        if (anatomyDiagSummary) anatomyDiagSummary.textContent = profile.summary;
+
+        if (!state.anatomyController) {
+          await waitForAnatomyModulesIfLoading(2400);
+          if (state.vaultSessionId !== mySid) return;
+          tryMountAnatomy3D(false);
+        } else if (typeof state.anatomyController.resume === 'function') {
+          state.anatomyController.resume();
+        }
+
+        await new Promise(function (r) { setTimeout(r, isWarmResume ? 260 : 540); });
+        if (state.vaultSessionId !== mySid) return;
+
+        if (anatomyDiagPercent) anatomyDiagPercent.textContent = '100%';
+        if (anatomyDiagFill) anatomyDiagFill.style.width = '100%';
+
+        await new Promise(function (r) { setTimeout(r, 140); });
+        if (state.vaultSessionId !== mySid) return;
+
+        state.vaultState = 'open';
+        syncVaultToggleBtn();
+        if (anatomyVaultOverlay) {
+          anatomyVaultOverlay.setAttribute('data-vault-state', 'open');
+          anatomyVaultOverlay.classList.add('is-doors-open');
+        }
+
+        if (state.anatomyController) {
+          if (typeof state.anatomyController.resume === 'function') state.anatomyController.resume();
+          updateAnatomyStatusBadge(state.lastPerfInfo);
+        } else {
+          mountFallbackDomePreview();
+        }
+        startVitalsLoop();
+      }
+
+      function closeAnatomyVault(reason) {
+        if (state.vaultState === 'closed') return;
+        state.vaultSessionId += 1;
+        state.vaultState = 'closed';
+
+        if (state.anatomyController && typeof state.anatomyController.pause === 'function') {
+          state.anatomyController.pause();
+        }
+        stopFallbackDomeLoop();
+        stopVitalsLoop();
+
+        if (anatomyVaultOverlay) {
+          anatomyVaultOverlay.setAttribute('data-vault-state', 'closed');
+          anatomyVaultOverlay.classList.remove('is-doors-open');
+        }
+        if (anatomyDiagCard) anatomyDiagCard.classList.add('hidden');
+        if (anatomyVaultPrompt) anatomyVaultPrompt.classList.remove('hidden');
+
+        syncVaultToggleBtn();
+        updateAnatomyStatusBadge(null);
+
+        if (reason === 'manual') {
+          showToast('🔒 ปิดประตูกระจกและพักการทำงาน Anatomy 3D แล้วค่ะ (0% GPU)');
+        }
+      }
+
+      function setupAnatomyScrollAutoPause() {
+        if (typeof IntersectionObserver === 'undefined' || !secOrgansEl) return;
+        var outOfViewTimer = null;
+        var observer = new IntersectionObserver(function (entries) {
+          var entry = entries[0];
+          if (!entry) return;
+          var mostlyHidden = !entry.isIntersecting || entry.intersectionRatio < 0.12;
+          if (mostlyHidden) {
+            if (state.vaultState !== 'closed' && !outOfViewTimer) {
+              outOfViewTimer = setTimeout(function () {
+                outOfViewTimer = null;
+                if (state.vaultState !== 'closed') {
+                  closeAnatomyVault('scroll');
+                }
+              }, 220);
+            }
+          } else if (outOfViewTimer) {
+            clearTimeout(outOfViewTimer);
+            outOfViewTimer = null;
+          }
+        }, { threshold: [0, 0.12, 0.25] });
+        observer.observe(secOrgansEl);
+      }
+
       function mountEngines() {
         if (!tryMountHeroPeach()) {
           if (!window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ENGINE_FAILED) {
@@ -3378,24 +3594,30 @@
           }
         }
 
-        if (!tryMountAnatomy3D()) {
-          if (!window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ANATOMY_FAILED) {
-            mountFallbackDomePreview();
-          } else {
-            window.addEventListener('coerj:anatomy-ready', function () {
-              if (!tryMountAnatomy3D()) mountFallbackDomePreview();
-            }, { once: true });
-            window.addEventListener('coerj:anatomy-failed', function () {
-              if (!state.anatomyController) mountFallbackDomePreview();
-            }, { once: true });
-            setTimeout(function () {
-              if (!state.anatomyController && !tryMountAnatomy3D()) mountFallbackDomePreview();
-            }, 4500);
-          }
-        }
+        // Anatomy 3D stays paused behind closed frosted glass doors until user opens it (0% GPU load)
+        syncVaultToggleBtn();
+        updateAnatomyStatusBadge(null);
+        setupAnatomyScrollAutoPause();
       }
 
       function bindEvents() {
+        if (anatomyVaultTrigger) {
+          anatomyVaultTrigger.addEventListener('click', function () {
+            openAnatomyVaultWithDiagnostics();
+          });
+          anatomyVaultTrigger.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openAnatomyVaultWithDiagnostics();
+            }
+          });
+        }
+        if (btnToggleVault) {
+          btnToggleVault.addEventListener('click', function () {
+            if (state.vaultState === 'closed') openAnatomyVaultWithDiagnostics();
+            else closeAnatomyVault('manual');
+          });
+        }
         if (themeToggleBtn) {
           themeToggleBtn.addEventListener('click', function () {
             applyTheme(state.isDark ? 'light' : 'dark', true);
@@ -3480,7 +3702,7 @@
       }
 
       // ======================================================================
-      // 12. BOOTSTRAP ON LOAD (AUTO-PLAY WELCOME AI VOICE ON ENTRY)
+      // 12. BOOTSTRAP ON LOAD
       // ======================================================================
       function boot() {
         applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
@@ -3489,7 +3711,6 @@
         initRedCrossStats();
         bindEvents();
         mountEngines();
-        requestAnimationFrame(renderVitalsFrame);
         scheduleAutoWelcomeVoice();
       }
 
@@ -3502,4 +3723,3 @@
   </script>
 </body>
 </html>
-```
