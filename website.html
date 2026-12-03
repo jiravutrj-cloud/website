@@ -1286,7 +1286,7 @@
     (function () {
       'use strict';
 
-      var AUDIO_CACHE_VER = '202781';
+      var AUDIO_CACHE_VER = '202790';
       var GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       var AI_VOICE_NAME = 'Sulafat';
       var SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -1295,7 +1295,9 @@
       var STYLE_EN_STUDIO = '';
 
       // ======================================================================
-      // 1. ALL 8 ORGANS DATA (RICH 3-PART CLINICAL GUIDE + 16 CLIPS)
+      // 1. ALL 8 ORGANS DATA (FULL 3-TOPIC BILINGUAL VOICE: TH / EN SEPARATED)
+      //    ภาษาเข้าใจง่าย ครบทั้ง 3 หัวข้อ (การทำงาน / อาการเมื่อเสื่อม / หลังปลูกถ่ายและการดูแล)
+      //    ไม่มีศัพท์เทคนิค WebGPU อนุภาค หรือการแช่แข็งอวัยวะ
       // ======================================================================
       var EIGHT_ORGANS = [
         {
@@ -1349,14 +1351,32 @@
             redFlags: 'Seek urgent care if: fever, sudden breathlessness, weight gain >1–2 kg in 2 days, leg swelling, or chest tightness.'
           },
           tele: { title: 'ECG LEAD II • P-QRS-T', val: '72', unit: 'BPM', colL: '#d9486b', colD: '#fda4af', cold: '4–6 ชม. • 4°C' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_heart_th', edgeFile: 'organ-heart-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'หัวใจ 1 ดวง... สามารถช่วยชีวิตผู้ป่วยภาวะหัวใจล้มเหลวระยะสุดท้ายได้ 1 ชีวิตค่ะ... ภายใต้การควบคุมอุณหภูมิ Cold Chain และการปลูกถ่ายภายใน 4 ถึง 6 ชั่วโมง... ขอบคุณค่ะ'
+              key: 'organ_heart_th_1', edgeFile: 'organ-heart-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวใจ... หนึ่งดวงสามารถช่วยชีวิตใหม่ได้หนึ่งชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... หัวใจเป็นกล้ามเนื้อสี่ห้องที่คอยสูบฉีดเลือดซึ่งมีออกซิเจนและสารอาหารไปเลี้ยงสมองและทุกส่วนของร่างกายตลอดยี่สิบสี่ชั่วโมง... โดยเต้นมากกว่าหนึ่งแสนครั้งต่อวัน สูบฉีดเลือดกว่าเจ็ดพันลิตรทุกวันค่ะ'
             },
             {
-              key: 'organ_heart_en', edgeFile: 'organ-heart-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'One donated heart... can give a second chance at life to a patient with end-stage heart failure... preserved under cold-chain care and transplanted within four to six hours. Thank you.'
+              key: 'organ_heart_th_2', edgeFile: 'organ-heart-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อหัวใจเสื่อมระยะสุดท้าย... เมื่อหัวใจสูบฉีดเลือดไม่เพียงพอ ผู้ป่วยจะเหนื่อยหอบง่ายแม้ทำกิจวัตรเบาๆ นอนราบไม่ได้ต้องหนุนหมอนสูง ตื่นหอบกลางดึก ขาและท้องบวมน้ำ อ่อนเพลียมาก ใจสั่น หน้ามืด และเสี่ยงภาวะหัวใจหยุดเต้นเฉียบพลันค่ะ'
+            },
+            {
+              key: 'organ_heart_th_3', edgeFile: 'organ-heart-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... หลังได้รับหัวใจใหม่ ผู้ป่วยจะกลับมาหายใจได้โล่ง นอนราบได้ และใช้ชีวิตกับครอบครัวได้ใกล้เคียงปกติค่ะ... การดูแลสำคัญคือทานยากดภูมิคุ้มกันตรงเวลาทุกวัน คุมอาหารลดเค็ม งดของดิบ บุหรี่ และแอลกอฮอล์ ออกกำลังกายฟื้นฟูหัวใจตามแพทย์แนะนำ และหากมีไข้ เหนื่อยเพิ่ม ขาบวม หรือแน่นหน้าอก ต้องรีบพบแพทย์ทันทีค่ะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_heart_en_1', edgeFile: 'organ-heart-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'The heart... one donated heart can save one new life. First, how it works and why it matters. Your heart is a four-chambered muscle that pumps oxygen-rich blood and nutrients to the brain and every cell twenty-four hours a day, beating over one hundred thousand times and moving more than seven thousand liters of blood daily.'
+            },
+            {
+              key: 'organ_heart_en_2', edgeFile: 'organ-heart-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when the heart fails. In end-stage heart failure, patients experience severe shortness of breath even at rest, cannot lie flat without extra pillows, wake up gasping at night, develop swollen legs and abdomen from fluid buildup, feel extreme fatigue, and face a high risk of sudden cardiac arrest.'
+            },
+            {
+              key: 'organ_heart_en_3', edgeFile: 'organ-heart-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: 'Third, life after transplant and long-term care. A heart transplant restores comfortable breathing and active daily living with loved ones. Recipients protect their new heart by taking immunosuppressants strictly on schedule, eating freshly cooked low-sodium meals, avoiding raw food, tobacco, and alcohol, attending cardiac rehab, and seeking urgent care for fever, sudden breathlessness, rapid weight gain, or chest tightness. Thank you.'
             }
           ]
         },
@@ -1411,14 +1431,32 @@
             redFlags: 'Seek urgent care if: worsening shortness of breath, fever, productive/colored cough, or declining home spirometry.'
           },
           tele: { title: 'CAPNOGRAPHY • SpO2 99%', val: '15', unit: 'BR/M', colL: '#0284c7', colD: '#7dd3fc', cold: '4–6 ชม. • 4°C' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_lungs_th', edgeFile: 'organ-lungs-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'ปอดทั้งสองข้าง... สามารถช่วยชีวิตผู้ป่วยโรคปอดระยะสุดท้ายได้สูงสุดถึง 2 ชีวิตค่ะ... ให้กลับมาหายใจได้อย่างอิสระอีกครั้ง... โดยมีระยะเวลาเก็บรักษา 4 ถึง 6 ชั่วโมง... ขอบคุณค่ะ'
+              key: 'organ_lungs_th_1', edgeFile: 'organ-lungs-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'ปอดทั้งสองข้าง... สามารถช่วยชีวิตผู้ป่วยได้สูงสุดถึงสองชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ปอดทำหน้าที่รับออกซิเจนเข้าสู่เลือดและขับคาร์บอนไดออกไซด์ออกจากร่างกายในทุกลมหายใจ โดยเราหายใจมากกว่าสองหมื่นครั้งต่อวัน เพื่อส่งออกซิเจนไปหล่อเลี้ยงสมอง หัวใจ และทุกเซลล์ในร่างกายค่ะ'
             },
             {
-              key: 'organ_lungs_en', edgeFile: 'organ-lungs-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'Two donated lungs... can save up to two patients with end-stage lung disease... restoring the gift of breath within a four to six hour preservation window. Thank you.'
+              key: 'organ_lungs_th_2', edgeFile: 'organ-lungs-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อปอดเสื่อมระยะสุดท้าย... เช่น โรคพังผืดในปอดหรือถุงลมโป่งพองรุนแรง ผู้ป่วยจะหายใจลำบากและเหนื่อยหอบตลอดเวลา แม้เดินเพียงไม่กี่ก้าวหรืออาบน้ำก็หมดแรง ไอแห้งเรื้อรัง ออกซิเจนในเลือดต่ำจนปลายนิ้วหรือริมฝีปากคล้ำ และต้องพึ่งเครื่องผลิตออกซิเจนตลอดยี่สิบสี่ชั่วโมงค่ะ'
+            },
+            {
+              key: 'organ_lungs_th_3', edgeFile: 'organ-lungs-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... การปลูกถ่ายปอดช่วยคืนอิสรภาพแห่งลมหายใจให้ผู้ป่วยกลับมาสูดอากาศได้ลึกโดยไม่ต้องพึ่งถังออกซิเจนค่ะ... การดูแลสำคัญคือทานยากดภูมิคุ้มกันและยาป้องกันการติดเชื้อทุกวัน หลีกเลี่ยงฝุ่นพีเอ็มสองจุดห้า ควันบุหรี่ เชื้อรา สวมหน้ากากในที่สาธารณะ ฝึกหายใจและตรวจสมรรถภาพปอดตามนัดค่ะ... หากเหนื่อยเพิ่ม ไอมีเสมหะ หรือมีไข้ ควรรีบพบแพทย์ทันทีนะคะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_lungs_en_1', edgeFile: 'organ-lungs-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'The lungs... two donated lungs can save up to two lives. First, how they work and why they matter. Both lungs deliver life-giving oxygen into the bloodstream and expel carbon dioxide on every breath—breathing around twenty thousand times a day to keep the brain, heart, and muscles energized.'
+            },
+            {
+              key: 'organ_lungs_en_2', edgeFile: 'organ-lungs-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when the lungs fail. In severe pulmonary fibrosis or end-stage lung disease, patients suffer relentless breathlessness even when walking a few steps or speaking, along with chronic cough, low oxygen levels, bluish lips or fingertips, and round-the-clock dependence on oxygen tanks.'
+            },
+            {
+              key: 'organ_lungs_en_3', edgeFile: 'organ-lungs-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: 'Third, life after transplant and long-term care. A single or double lung transplant restores deep, independent breathing free from oxygen tubes. Recipients protect their new lungs by taking daily immunosuppressants and infection-prevention medicines, avoiding smoke, dust, and mold, practicing pulmonary rehab, monitoring home breathing tests, and seeking prompt care for fever, cough, or worsening breathlessness. Thank you.'
             }
           ]
         },
@@ -1473,14 +1511,32 @@
             redFlags: 'Seek urgent care if: yellowing skin/eyes, dark urine, pale stools, right upper abdominal pain, or fever.'
           },
           tele: { title: 'HEPATIC PORTAL FLUX', val: '1.45', unit: 'L/MIN', colL: '#b45309', colD: '#fbbf24', cold: '8–12 ชม. • 4°C' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_liver_th', edgeFile: 'organ-liver-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'ตับ 1 อวัยวะ... สามารถช่วยผู้ป่วยตับวายและตับแข็งระยะสุดท้ายได้ 1 ถึง 2 ชีวิตค่ะ... ด้วยเทคนิคการแบ่งกลีบตับ... โดยมีระยะเวลาเก็บรักษา 8 ถึง 12 ชั่วโมง... ขอบคุณค่ะ'
+              key: 'organ_liver_th_1', edgeFile: 'organ-liver-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'ตับ... หนึ่งอวัยวะสามารถช่วยผู้ป่วยได้หนึ่งถึงสองชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป็นศูนย์กลางการกำจัดสารพิษและสร้างพลังงานที่สำคัญที่สุดในร่างกาย ทำหน้าที่มากกว่าห้าร้อยกระบวนการ ทั้งกรองของเสีย ผลิตน้ำดีช่วยย่อยไขมัน สร้างสารช่วยการแข็งตัวของเลือด และยังมีความพิเศษที่สามารถงอกฟื้นตัวได้ค่ะ'
             },
             {
-              key: 'organ_liver_en', edgeFile: 'organ-liver-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'One donated liver... can save one to two lives through split-liver transplantation for adult and pediatric patients... safely preserved for eight to twelve hours. Thank you.'
+              key: 'organ_liver_th_2', edgeFile: 'organ-liver-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อตับเสื่อมระยะสุดท้าย... เช่น ภาวะตับแข็ง ตับวาย หรือท่อน้ำดีตีบตันในเด็ก ผู้ป่วยจะมีอาการตัวเหลือง ตาเหลือง ปัสสาวะสีชาเข้ม ท้องมานบวมน้ำ ขาบวม เลือดออกง่าย ฟกช้ำง่าย เสี่ยงอาเจียนเป็นเลือด และอาจซึมหรือสับสนจากของเสียคั่งในสมองค่ะ'
+            },
+            {
+              key: 'organ_liver_th_3', edgeFile: 'organ-liver-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... ด้วยเทคนิคการแบ่งกลีบตับ สามารถช่วยได้ทั้งผู้ใหญ่และเด็ก อาการตัวเหลืองและท้องมานจะหายไป ร่างกายกลับมาแข็งแรงอีกครั้งค่ะ... การดูแลสำคัญคือทานยากดภูมิตรงเวลาทุกวัน ห้ามซื้อยาหรือสมุนไพรทานเอง งดแอลกอฮอล์ตลอดชีวิต ทานอาหารปรุงสุกสะอาด ตรวจค่าตับตามนัด และหากตัวเหลือง ปัสสาวะเข้ม ปวดชายโครงขวา หรือมีไข้ ต้องรีบพบแพทย์ค่ะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_liver_en_1', edgeFile: 'organ-liver-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: "The liver... one donated liver can save one to two lives. First, how it works and why it matters. The liver is the body's largest metabolic center, performing over five hundred vital tasks—from filtering toxins and making bile for digestion to producing blood-clotting proteins—and it can even regenerate naturally."
+            },
+            {
+              key: 'organ_liver_en_2', edgeFile: 'organ-liver-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when the liver fails. In end-stage cirrhosis, acute liver failure, or pediatric biliary atresia, patients develop yellow skin and eyes, dark urine, severe abdominal fluid swelling, easy bruising, internal bleeding risks, and confusion from toxin buildup.'
+            },
+            {
+              key: 'organ_liver_en_3', edgeFile: 'organ-liver-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: 'Third, life after transplant and long-term care. Split-liver transplantation can save both an adult and a child, clearing jaundice and restoring healthy metabolism. Recipients protect their new liver by taking immunosuppressants strictly on time, avoiding unprescribed herbs or supplements, staying completely alcohol-free for life, eating balanced cooked meals, and seeing a doctor promptly for yellowing skin, dark urine, right abdominal pain, or fever. Thank you.'
             }
           ]
         },
@@ -1535,14 +1591,32 @@
             redFlags: 'Seek urgent care if: reduced urine output, tenderness or swelling over the transplant graft, fever, or painful/cloudy urination.'
           },
           tele: { title: 'RENAL FILTRATION WAVE', val: '108', unit: 'eGFR', colL: '#7c3aed', colD: '#c4b5fd', cold: '24–36 ชม. • 4°C' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_kidneys_th', edgeFile: 'organ-kidneys-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'ไตทั้งสองข้าง... สามารถมอบชีวิตใหม่ให้ผู้ป่วยโรคไตวายระยะสุดท้ายได้ถึง 2 ชีวิตค่ะ... ช่วยให้หลุดพ้นจากการฟอกเลือด... โดยเก็บรักษาที่ 2 ถึง 4 องศาเซลเซียสได้นาน 24 ถึง 36 ชั่วโมง... ขอบคุณค่ะ'
+              key: 'organ_kidneys_th_1', edgeFile: 'organ-kidneys-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'ไตทั้งสองข้าง... สามารถมอบชีวิตใหม่ให้ผู้ป่วยได้ถึงสองชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ไตทั้งสองข้างคอยกรองของเสียและน้ำส่วนเกินออกจากเลือดตลอดยี่สิบสี่ชั่วโมง ควบคุมความดันโลหิต สมดุลเกลือแร่ และสร้างฮอร์โมนช่วยสร้างเม็ดเลือดแดงกับบำรุงกระดูกให้แข็งแรงค่ะ'
             },
             {
-              key: 'organ_kidneys_en', edgeFile: 'organ-kidneys-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'Two donated kidneys... can transform the lives of two patients with end-stage kidney disease beyond dialysis... preserved at two to four degrees Celsius for 24 to 36 hours. Thank you.'
+              key: 'organ_kidneys_th_2', edgeFile: 'organ-kidneys-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อไตเสื่อมระยะสุดท้าย... เมื่อไตทำงานเหลือต่ำกว่าสิบห้าเปอร์เซ็นต์ ของเสียและน้ำจะคั่งในร่างกาย ทำให้ปัสสาวะน้อยลง หน้าและขาบวม ความดันสูง ซีด อ่อนเพลีย คลื่นไส้ คันตามผิวหนัง และต้องพึ่งการฟอกเลือดหรือล้างไตทางช่องท้องไปตลอดชีวิตค่ะ'
+            },
+            {
+              key: 'organ_kidneys_th_3', edgeFile: 'organ-kidneys-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... การปลูกถ่ายไตช่วยให้ผู้ป่วยหลุดพ้นจากการฟอกเลือด กลับไปทำงาน ท่องเที่ยว และมีคุณภาพชีวิตที่ดีขึ้นมากค่ะ... การดูแลสำคัญคือทานยากดภูมิตรงเวลาทุกวัน ดื่มน้ำสะอาดให้เพียงพอ เลี่ยงอาหารเค็มจัด ของดิบ ห้ามซื้อยาแก้ปวดหรือสมุนไพรที่ทำร้ายไตทานเอง ตรวจค่าไตตามนัด และหากปัสสาวะน้อยลง มีไข้ หรือปวดตึงบริเวณแผลปลูกถ่าย ต้องรีบพบแพทย์ค่ะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_kidneys_en_1', edgeFile: 'organ-kidneys-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'The kidneys... two donated kidneys can transform two lives. First, how they work and why they matter. Both kidneys filter waste and excess fluid from your blood around the clock, regulate blood pressure and minerals, and help produce red blood cells and strong bones.'
+            },
+            {
+              key: 'organ_kidneys_en_2', edgeFile: 'organ-kidneys-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when the kidneys fail. When kidney function drops below fifteen percent, waste and fluid build up—causing reduced urine, swollen eyes and legs, high blood pressure, fatigue, nausea, itchy skin, and lifelong dependence on regular dialysis.'
+            },
+            {
+              key: 'organ_kidneys_en_3', edgeFile: 'organ-kidneys-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: 'Third, life after transplant and long-term care. A kidney transplant frees recipients from dialysis, restoring energy, freedom, and longevity. Daily care includes taking immunosuppressants strictly on schedule, staying well-hydrated, limiting salt, avoiding raw foods and kidney-harming painkillers or unverified herbs, keeping regular kidney checks, and seeking prompt care for reduced urine, fever, or graft tenderness. Thank you.'
             }
           ]
         },
@@ -1597,14 +1671,32 @@
             redFlags: 'Seek urgent care if: rising blood sugar readings, sharp abdominal pain, fever, or persistent nausea/vomiting.'
           },
           tele: { title: 'ISLET INSULIN PULSE', val: '88', unit: 'mg/dL', colL: '#b45309', colD: '#fde68a', cold: '12–18 ชม. • 4°C' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_pancreas_th', edgeFile: 'organ-pancreas-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'ตับอ่อน 1 อวัยวะ... ช่วยฟื้นฟูการสร้างอินซูลินให้ผู้ป่วยเบาหวานรุนแรงได้ 1 ชีวิตค่ะ... ภายใต้การเก็บรักษาในระบบควบคุมอุณหภูมิได้นาน 12 ถึง 18 ชั่วโมง... ขอบคุณค่ะ'
+              key: 'organ_pancreas_th_1', edgeFile: 'organ-pancreas-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'ตับอ่อน... หนึ่งอวัยวะสามารถช่วยชีวิตใหม่ได้หนึ่งชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ตับอ่อนทำหน้าที่สำคัญสองอย่างพร้อมกัน คือผลิตฮอร์โมนอินซูลินเพื่อควบคุมระดับน้ำตาลในเลือดให้สมดุล และสร้างน้ำย่อยช่วยย่อยอาหาร พร้อมช่วยปกป้องไต ดวงตา และเส้นประสาทจากพิษของน้ำตาลสูงค่ะ'
             },
             {
-              key: 'organ_pancreas_en', edgeFile: 'organ-pancreas-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'One donated pancreas... can restore natural insulin production for a patient with severe type 1 diabetes... preserved under cold-chain care for twelve to eighteen hours. Thank you.'
+              key: 'organ_pancreas_th_2', edgeFile: 'organ-pancreas-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อตับอ่อนเสื่อม... ในผู้ป่วยเบาหวานชนิดที่หนึ่งรุนแรงที่ร่างกายหยุดสร้างอินซูลิน ระดับน้ำตาลจะเหวี่ยงรุนแรง เสี่ยงน้ำตาลต่ำเฉียบพลันจนหมดสติโดยไม่มีอาการเตือน เกิดภาวะเลือดเป็นกรดเข้าโรงพยาบาลซ้ำๆ และลุกลามเป็นไตวายหรือเบาหวานขึ้นตาจนเสี่ยงตาบอดค่ะ'
+            },
+            {
+              key: 'organ_pancreas_th_3', edgeFile: 'organ-pancreas-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... หลังปลูกถ่าย ร่างกายจะกลับมาผลิตอินซูลินได้เองตามธรรมชาติ น้ำตาลคงที่โดยไม่ต้องฉีดยา และช่วยชะลอโรคแทรกซ้อนจากเบาหวานค่ะ... การดูแลสำคัญคือทานยากดภูมิตรงเวลาทุกวัน ทานอาหารครบห้าหมู่ลดหวานและมัน งดบุหรี่และแอลกอฮอล์ ตรวจน้ำตาลและค่าตับอ่อนตามนัด และหากน้ำตาลพุ่งสูง ปวดท้องมาก หรือมีไข้ ต้องรีบพบแพทย์ค่ะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_pancreas_en_1', edgeFile: 'organ-pancreas-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'The pancreas... one donated pancreas can restore one new life. First, how it works and why it matters. The pancreas performs two vital roles at once—producing insulin to keep blood sugar steady and releasing digestive enzymes—while protecting delicate vessels in the kidneys, eyes, and nerves.'
+            },
+            {
+              key: 'organ_pancreas_en_2', edgeFile: 'organ-pancreas-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when the pancreas fails. In severe type one diabetes, patients suffer dangerous blood sugar swings, sudden loss of consciousness from low sugar without warning, repeated emergency admissions, and progressive kidney, eye, and nerve complications.'
+            },
+            {
+              key: 'organ_pancreas_en_3', edgeFile: 'organ-pancreas-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: 'Third, life after transplant and long-term care. A pancreas transplant restores natural insulin production, stabilizes blood sugar without daily injections, and helps halt diabetic organ damage. Recipients protect their new organ by taking immunosuppressants strictly on time, eating balanced meals, avoiding alcohol and smoking, keeping routine check-ups, and seeking prompt care for rising blood sugar, sharp abdominal pain, or fever. Thank you.'
             }
           ]
         },
@@ -1659,14 +1751,32 @@
             redFlags: 'Seek urgent care if: sudden watery diarrhea, fever, abdominal cramping/bloating, or blood/mucus in stool.'
           },
           tele: { title: 'ENTERIC PERISTALSIS', val: '11.4', unit: 'CPM', colL: '#c2410c', colD: '#fdba74', cold: '6–8 ชม. • 4°C' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_intestine_th', edgeFile: 'organ-intestine-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'ลำไส้เล็ก... ช่วยผู้ป่วยภาวะลำไส้ล้มเหลวถาวรให้กลับมาดูดซึมสารอาหารได้ตามปกติ 1 ชีวิตค่ะ... โดยมีระยะเวลาเก็บรักษา 6 ถึง 8 ชั่วโมง... ขอบคุณค่ะ'
+              key: 'organ_intestine_th_1', edgeFile: 'organ-intestine-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'ลำไส้เล็ก... สามารถช่วยชีวิตใหม่ได้หนึ่งชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ลำไส้เล็กมีความยาวราวหกเมตร เป็นพื้นที่หลักในการย่อยและดูดซึมสารอาหาร น้ำ วิตามิน และเกลือแร่มากกว่าเก้าสิบเปอร์เซ็นต์เข้าสู่ร่างกาย เพื่อมอบพลังงานและการเจริญเติบโต พร้อมเป็นด่านภูมิคุ้มกันสำคัญของระบบทางเดินอาหารค่ะ'
             },
             {
-              key: 'organ_intestine_en', edgeFile: 'organ-intestine-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'A donated small intestine... offers vital care for a patient with permanent intestinal failure... preserved for six to eight hours before transplantation. Thank you.'
+              key: 'organ_intestine_th_2', edgeFile: 'organ-intestine-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อลำไส้เล็กเสื่อมถาวร... ผู้ป่วยจะท้องเสียถ่ายเหลวรุนแรง ขาดน้ำและสารอาหารจนน้ำหนักลดฮวบ ต้องพึ่งการให้สารอาหารทางหลอดเลือดดำวันละหลายชั่วโมงตลอดชีวิต และเสี่ยงติดเชื้อในกระแสเลือดหรือตับวายจากสายสวนระยะยาวค่ะ'
+            },
+            {
+              key: 'organ_intestine_th_3', edgeFile: 'organ-intestine-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... ผู้ป่วยจะกลับมารับประทานอาหารทางปากและดูดซึมสารอาหารได้เอง ไม่ต้องพึ่งสายอาหารทางหลอดเลือด และกลับมามีชีวิตอิสระค่ะ... การดูแลสำคัญคือทานยากดภูมิอย่างเคร่งครัดตรงเวลา ทานอาหารปรุงสุกใหม่สะอาด แบ่งมื้อย่อย ล้างมือก่อนทานทุกครั้ง มาตรวจติดตามตามนัด และหากถ่ายเหลวบ่อย มีไข้ ปวดบิดท้อง หรือถ่ายมีมูกเลือด ต้องรีบพบแพทย์ทันทีค่ะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_intestine_en_1', edgeFile: 'organ-intestine-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'The small intestine... one donated small intestine can give one patient a new life. First, how it works and why it matters. Measuring about six meters long, it absorbs over ninety percent of our daily nutrients, vitamins, minerals, and water to fuel energy, growth, and immune defense.'
+            },
+            {
+              key: 'organ_intestine_en_2', edgeFile: 'organ-intestine-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when the small intestine fails. Patients suffer severe diarrhea, dehydration, and profound malnutrition, requiring lifelong intravenous nutrition for many hours each day with high risks of bloodstream infections and liver injury.'
+            },
+            {
+              key: 'organ_intestine_en_3', edgeFile: 'organ-intestine-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: 'Third, life after transplant and long-term care. Transplantation enables patients to eat by mouth and absorb nutrients naturally again, restoring everyday freedom beyond feeding lines. Care requires strict daily immunosuppressant timing, freshly cooked hygienic small meals, careful hand washing, routine monitoring, and urgent care for sudden watery diarrhea, fever, abdominal cramps, or blood in the stool. Thank you.'
             }
           ]
         },
@@ -1721,14 +1831,32 @@
             redFlags: 'Remember RSVP—seek urgent eye care for: Redness, Sensitivity to light, Vision drop, or Pain.'
           },
           tele: { title: 'OPTICAL REFRACTION', val: '43.2', unit: 'DIOPT', colL: '#0369a1', colD: '#7dd3fc', cold: '7–14 วัน • EYE' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_corneas_th', edgeFile: 'organ-corneas-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'กระจกตาทั้งสองดวง... สามารถคืนการมองเห็นให้ผู้ป่วยทางสายตาได้ถึง 2 ท่านค่ะ... โดยเก็บรักษาในน้ำยาพิเศษของธนาคารดวงตาสภากาชาดไทยได้นาน 7 ถึง 14 วัน... ขอบคุณค่ะ'
+              key: 'organ_corneas_th_1', edgeFile: 'organ-corneas-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'กระจกตาทั้งสองดวง... สามารถคืนแสงสว่างและการมองเห็นได้ถึงสองท่านค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... กระจกตาคือเนื้อเยื่อใสที่อยู่ด้านหน้าสุดของลูกตา เป็นเหมือนหน้าต่างบานแรกที่คอยรวมแสงให้เรามองเห็นภาพคมชัด พร้อมเป็นเกราะป้องกันฝุ่นและเชื้อโรคไม่ให้เข้าสู่ดวงตาค่ะ'
             },
             {
-              key: 'organ_corneas_en', edgeFile: 'organ-corneas-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'Two donated corneas... can restore sight to two people with corneal blindness... preserved in specialized Thai Red Cross Eye Bank media for seven to fourteen days. Thank you.'
+              key: 'organ_corneas_th_2', edgeFile: 'organ-corneas-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อกระจกตาเสื่อมหรือเกิดฝ้าขาว... ผู้ป่วยจะตามัวลงเรื่อยๆ มองเห็นภาพเป็นหมอกฝ้าหรือภาพซ้อนที่ไม่สามารถแก้ด้วยแว่นตาได้ แพ้แสงจ้า แสบตา ปวดตา จนไม่สามารถอ่านหนังสือ ทำงาน หรือเดินทางด้วยตนเองได้ค่ะ'
+            },
+            {
+              key: 'organ_corneas_th_3', edgeFile: 'organ-corneas-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... การเปลี่ยนกระจกตาช่วยให้ผู้ป่วยกลับมามองเห็นใบหน้าคนรัก อ่านหนังสือ และพึ่งพาตนเองได้อีกครั้งค่ะ... การดูแลสำคัญคือหยอดยาตามเวลาที่จักษุแพทย์สั่งอย่างเคร่งครัด ห้ามขยี้ตาเด็ดขาด สวมแว่นกันลมและฝุ่น ระวังน้ำไม่สะอาดเข้าตา เลี่ยงการยกของหนัก และหากตาแดง แพ้แสง ตามัวลง หรือปวดตา ต้องรีบพบจักษุแพทย์ทันทีค่ะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_corneas_en_1', edgeFile: 'organ-corneas-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: "The corneas... two donated corneas can restore sight to two people. First, how they work and why they matter. The cornea is the crystal-clear dome at the very front of the eye, providing most of the eye's focusing power for sharp vision while shielding the inner eye from dust and microbes."
+            },
+            {
+              key: 'organ_corneas_en_2', edgeFile: 'organ-corneas-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when the cornea is damaged. Scarring, swelling, or distortion causes progressive cloudy or foggy vision that glasses cannot fix, along with painful glare, tearing, and corneal blindness that limits reading and independent daily life.'
+            },
+            {
+              key: 'organ_corneas_en_3', edgeFile: 'organ-corneas-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: 'Third, life after transplant and long-term care. A corneal transplant brings back clear sight so recipients can see loved ones and regain independence. Care includes using prescribed eye drops faithfully, never rubbing the eye, wearing protective sunglasses outdoors, avoiding heavy lifting during recovery, and seeking immediate eye care for redness, light sensitivity, vision loss, or eye pain. Thank you.'
             }
           ]
         },
@@ -1783,53 +1911,72 @@
             redFlags: 'Seek urgent care if: wound redness/warmth/discharge, fever, worsening limb pain, or unusual breathlessness (valve recipients).'
           },
           tele: { title: 'VALVE DOPPLER • REGEN', val: '3.4', unit: 'cm²', colL: '#247870', colD: '#5eead4', cold: 'TISSUE BANK' },
-          voiceClips: [
+          voiceClipsTH: [
             {
-              key: 'organ_tissues_th', edgeFile: 'organ-tissues-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-              text: 'ลิ้นหัวใจ กระดูก และผิวหนัง... สามารถช่วยรักษาเด็กโรคหัวใจพิการแต่กำเนิด ผู้ป่วยแผลไฟไหม้ และผู้ป่วยเนื้องอกกระดูกได้อีกหลายสิบชีวิตค่ะ... ขอบคุณค่ะ'
+              key: 'organ_tissues_th_1', edgeFile: 'organ-tissues-th-1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'เนื้อเยื่อ... ได้แก่ ลิ้นหัวใจ กระดูก เส้นเอ็น และผิวหนัง สามารถช่วยผู้ป่วยได้อีกหลายสิบชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ลิ้นหัวใจช่วยควบคุมเลือดไม่ให้ไหลย้อนกลับ กระดูกและเส้นเอ็นช่วยค้ำจุนการเคลื่อนไหว และผิวหนังเป็นเกราะป้องกันการติดเชื้อของร่างกายค่ะ'
             },
             {
-              key: 'organ_tissues_en', edgeFile: 'organ-tissues-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-              text: 'Donated heart valves, bone, and skin tissues... help care for dozens more patients, including children with congenital heart defects and severe burn survivors. Thank you.'
+              key: 'organ_tissues_th_2', edgeFile: 'organ-tissues-th-2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
+              text: 'หัวข้อที่สอง อาการเมื่อเนื้อเยื่อเสียหายรุนแรง... เด็กที่ลิ้นหัวใจพิการจะตัวเขียว เหนื่อยง่าย และเสี่ยงหัวใจวาย ผู้ป่วยเนื้องอกกระดูกจะปวดมากและอาจต้องตัดแขนขาหากไม่มีกระดูกทดแทน ส่วนผู้ป่วยแผลไฟไหม้รุนแรงจะสูญเสียน้ำและเสี่ยงติดเชื้อในกระแสเลือดถึงชีวิตค่ะ'
+            },
+            {
+              key: 'organ_tissues_th_3', edgeFile: 'organ-tissues-th-3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 0,
+              text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... เนื้อเยื่อจากผู้บริจาคหนึ่งท่านช่วยซ่อมหัวใจเด็ก รักษาแขนขาให้กลับมาเดินได้ และปิดแผลไฟไหม้ช่วยชีวิตได้อีกหลายสิบราย โดยส่วนใหญ่ไม่ต้องทานยากดภูมิระยะยาวค่ะ... การดูแลสำคัญคือรักษาความสะอาดแผล ฝึกกายภาพบำบัดสม่ำเสมอ ทานอาหารโปรตีนและแคลเซียมสูง และหากแผลบวมแดง มีไข้ ปวดมากขึ้น หรือเหนื่อยผิดปกติ ควรรีบพบแพทย์ค่ะ... ขอบคุณค่ะ'
+            }
+          ],
+          voiceClipsEN: [
+            {
+              key: 'organ_tissues_en_1', edgeFile: 'organ-tissues-en-1', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Human tissues... including heart valves, bone, tendons, and skin, can heal dozens more lives. First, how they work and why they matter. Heart valves keep blood flowing in one direction, bone and tendons support safe movement, and skin acts as a vital barrier against infection.'
+            },
+            {
+              key: 'organ_tissues_en_2', edgeFile: 'organ-tissues-en-2', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 140,
+              text: 'Second, symptoms when tissues are severely damaged. Children with valve defects struggle with fatigue and heart failure, bone tumor patients face severe pain and risk of limb amputation, and extensive burn survivors face life-threatening fluid loss and infection.'
+            },
+            {
+              key: 'organ_tissues_en_3', edgeFile: 'organ-tissues-en-3', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
+              text: "Third, life after transplant and long-term care. One donor's tissues repair children's hearts, save limbs, and cover critical burns for dozens of patients, often without lifelong immunosuppressants. Care focuses on keeping wounds clean, following physiotherapy and weight-bearing guidance, eating protein- and calcium-rich foods, and seeing a doctor promptly for wound redness, fever, rising pain, or unusual breathlessness. Thank you."
             }
           ]
         }
       ];
 
       // ======================================================================
-      // 2. UPDATED WELCOME (5 CLIPS) & MYTH VS. FACT (2 CLIPS) — SULAFAT CLEAN
+      // 2. UPDATED WELCOME (5 CLIPS) & MYTH VS. FACT (2 CLIPS) — CLEAR & ACCESSIBLE
+      //    ตัดศัพท์เทคนิค WebGPU / อนุภาค / การแช่เย็นออกทั้งหมด ให้ฟังเข้าใจง่าย
       // ======================================================================
       var WEBSITE_MAIN_BILINGUAL_SEGMENTS = [
         {
-          key: 'web_b1', edgeFile: 'website-b1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-          text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... จากจุดเริ่มต้นของโรงพยาบาลแห่งแรกในประเทศไทย ที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียว ในปี ค.ศ. 1989... สู่มาตรฐาน 2027 ค่ะ'
+          key: 'web_b1', edgeFile: 'website-b1', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 120,
+          text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... จากจุดเริ่มต้นของโรงพยาบาลแห่งแรกในประเทศไทย ที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียว ในปี ค.ศ. 1989... สู่มาตรฐานการดูแลระดับสากลในปี 2027 ค่ะ'
         },
         {
-          key: 'web_b2', edgeFile: 'website-b2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 110,
-          text: 'ภายใน Anatomy 3D... ห้องโดมพิพิธภัณฑ์ที่หมุนชมได้รอบ 360 องศา... คุณจะได้สำรวจการทำงานของ 8 อวัยวะ อนุภาค 4,096 จีพียู โฟตอน... โหมดผ่าตัดขวางเอ็มอาร์ไอ จำลองการเก็บรักษาอวัยวะ 4 องศาเซลเซียสถึงการคืนชีพ 37 องศาเซลเซียส ป้ายชี้กายวิภาค 3 มิติ และสัญญาณชีพสด... ที่สะท้อนความจริงว่า 1 ผู้บริจาค สามารถต่อชีวิตใหม่ได้ถึง 8 ชีวิตค่ะ... พร้อมสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ที่อัปเดตทุกวันที่ 15 ของทุกเดือน... และ 4 ข้อข้องใจยอดฮิต ที่อธิบายด้วยข้อเท็จจริงทางการแพทย์ค่ะ'
+          key: 'web_b2', edgeFile: 'website-b2', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 120,
+          text: 'บนเว็บไซต์นี้ ท่านสามารถเรียนรู้เรื่องราวของอวัยวะทั้ง 8 ชนิด ผ่านภาพจำลองร่างกายสามมิติที่หมุนดูได้รอบทิศทาง... พร้อมคำอธิบายและเสียงบรรยายภาษาไทยและภาษาอังกฤษที่เข้าใจง่าย ครบทั้งการทำงานของอวัยวะ อาการเมื่ออวัยวะเสื่อม และวิธีดูแลตนเองหลังปลูกถ่าย... เพื่อสะท้อนความจริงว่า หนึ่งผู้บริจาค สามารถต่อชีวิตใหม่ได้ถึงแปดชีวิตค่ะ... พร้อมสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ที่อัปเดตทุกวันที่ 15 ของทุกเดือน... และไขสี่ข้อข้องใจยอดฮิตด้วยข้อเท็จจริงทางการแพทย์ค่ะ'
         },
         {
           key: 'web_b3', edgeFile: 'website-b3', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 160,
-          text: 'นอกจากนี้ เรายังรวบรวมผลการดำเนินงานอวัยวะและดวงตา... โปรแกรม NOED Dashboard บันทึกข้อมูลผู้บริจาคเชิงรุก... ศูนย์การเรียนย้อนหลังทั้งวิดีโอ สไลด์ และภาพการอบรม... คลังความรู้จากทีมสหวิชาชีพ Multidisciplinary Team และการลงทะเบียน MDT Conference 2027... รวมถึงคอลัมน์ Hall of Fame และ About Us ของโรงพยาบาลราชวิถีค่ะ... เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต... ขอบคุณค่ะ'
+          text: 'นอกจากนี้ เรายังรวบรวมผลการดำเนินงานด้านอวัยวะและดวงตา... โปรแกรม NOED Dashboard บันทึกข้อมูลผู้บริจาคเชิงรุก... ศูนย์การเรียนย้อนหลังทั้งวิดีโอ สไลด์ และภาพการอบรม... คลังความรู้จากทีมสหวิชาชีพ Multidisciplinary Team และการลงทะเบียน MDT Conference 2027... รวมถึงคอลัมน์ Hall of Fame และ About Us ของโรงพยาบาลราชวิถีค่ะ... เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต... ขอบคุณค่ะ'
         },
         {
-          key: 'web_b4_en', edgeFile: 'website-b4-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 90,
-          text: "Welcome to Organ Cloud 2.0... the Center of Excellence in Organ Transplantation at Rajavithi Hospital. Having pioneered Thailand's first combined heart-lung and single-lung transplants in 1989... we now bring you inside Anatomy 3D. Explore 360 degrees of living physiology with 4,096 GPU bio-photons, interactive MRI cross-section slicing, cold-chain to reperfusion simulation, and 3D clinical callouts showing how one donor can save up to eight lives... alongside live Thai Red Cross statistics updated on the 15th of every month, and clear Myth versus Fact insights."
+          key: 'web_b4_en', edgeFile: 'website-b4-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 100,
+          text: "Welcome to Organ Cloud 2.0... the Center of Excellence in Organ Transplantation at Rajavithi Hospital. Having pioneered Thailand's first combined heart-lung and single-lung transplants in 1989, we invite you to explore our interactive 3D body guide. Select any of the eight organs to learn how it works, the symptoms when it fails, and how recipients care for their new organ—showing how one donor can save up to eight lives, alongside live Thai Red Cross statistics and clear Myth versus Fact insights."
         },
         {
           key: 'web_b5_en', edgeFile: 'website-b5-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-          text: 'You can also explore our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, our Learning Archive of training videos, slides, and photos, clinical videos from our Multidisciplinary Team, registration for MDT Conference 2027, plus our Hall of Fame and About Us pages. Because the greatest gift we can offer is the gift of life... toward the 2027 standard. Thank you.'
+          text: 'You can also explore our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, our Learning Archive of training videos, slides, and photos, educational videos from our Multidisciplinary Team, registration for MDT Conference 2027, plus our Hall of Fame and About Us pages. Because the greatest gift we can offer is the gift of life... toward the 2027 standard. Thank you.'
         }
       ];
 
       var MYTH_BILINGUAL_SEGMENTS = [
         {
           key: 'myth_th', edgeFile: 'myth-th', lang: 'th-TH', style: STYLE_TH_STUDIO, gapAfterMs: 140,
-          text: 'ข้อเท็จจริงสำคัญของการบริจาคอวัยวะคือ... ทีมศัลยแพทย์จะดูแลและเย็บตกแต่งร่างอย่างประณีตสมเกียรติ... สามารถรดน้ำศพและประกอบพิธีทางศาสนาได้ตามปกติค่ะ... ไม่มีค่าใช้จ่ายเพิ่มเติมสำหรับครอบครัวผู้บริจาค... และการจัดสรรอวัยวะทุกชิ้นโปร่งใส ตรวจสอบได้ ภายใต้ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย... ขอบคุณค่ะ'
+          text: 'ข้อเท็จจริงสำคัญของการบริจาคอวัยวะทั้งสี่ข้อคือ... ข้อแรก ทีมศัลยแพทย์จะดูแลและเย็บตกแต่งร่างอย่างประณีตสมเกียรติ สามารถรดน้ำศพและประกอบพิธีทางศาสนาได้ตามปกติค่ะ... ข้อสอง ไม่มีค่าใช้จ่ายเพิ่มเติมสำหรับการผ่าตัดนำอวัยวะออกสำหรับครอบครัวผู้บริจาค... ข้อสาม การจัดสรรอวัยวะทุกชิ้นอยู่ภายใต้ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย อย่างโปร่งใส ตรวจสอบได้... และข้อสี่ ภาวะสมองตายคือการเสียชีวิตอย่างถาวร ซึ่งวินิจฉัยโดยคณะแพทย์ตามเกณฑ์แพทยสภาอย่างเคร่งครัดค่ะ... ขอบคุณค่ะ'
         },
         {
           key: 'myth_en', edgeFile: 'myth-en', lang: 'en-US', style: STYLE_EN_STUDIO, gapAfterMs: 0,
-          text: 'Here are the key facts about organ donation... Surgical teams honor every donor with care and dignity, restoring the body for traditional and religious ceremonies. There is zero extra cost to donor families, and every organ is allocated transparently by the Thai Red Cross Organ Donation Center. Thank you.'
+          text: 'Here are four key facts about organ donation... First, surgical teams honor every donor with care and dignity, restoring the body for traditional and religious ceremonies. Second, there is zero extra cost to donor families. Third, every organ is allocated transparently by the Thai Red Cross Organ Donation Center. And fourth, brain death is medically and legally permanent death, strictly confirmed by medical specialists. Thank you.'
         }
       ];
 
@@ -2102,6 +2249,7 @@
       function syncVoiceButtonsUi() {
         var anyPlaying = Boolean(state.activeVoiceId);
         var welcomePlaying = state.activeVoiceId === 'welcome';
+        var isEn = state.lang === 'en';
 
         if (headerVoiceBtn) {
           headerVoiceBtn.classList.toggle('is-playing', anyPlaying);
@@ -2123,7 +2271,17 @@
         if (organDetailBox) {
           organDetailBox.querySelectorAll('[data-organ-voice-btn]').forEach(function (btn) {
             var vid = btn.getAttribute('data-organ-voice-btn');
-            btn.classList.toggle('is-playing', Boolean(vid && state.activeVoiceId === vid));
+            var active = Boolean(vid && state.activeVoiceId === vid);
+            btn.classList.toggle('is-playing', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            var lbl = btn.querySelector('[data-organ-voice-label]');
+            if (lbl) {
+              if (active) {
+                lbl.textContent = isEn ? '❚❚ Stop Organ Narration (EN)' : '❚❚ หยุดเสียงบรรยาย (ภาษาไทย)';
+              } else {
+                lbl.textContent = isEn ? '🔊 Listen: Full 3-Topic Guide (EN)' : '🔊 ฟังบรรยายครบ 3 หัวข้อ (ภาษาไทย)';
+              }
+            }
           });
         }
       }
@@ -2749,7 +2907,8 @@
                 '</div>' +
               '</div>';
           } else {
-            var voiceKey = 'organ_' + cur.id;
+            var voiceKey = 'organ_' + cur.id + '_' + (isEn ? 'en' : 'th');
+            var activeOrganClips = isEn ? cur.voiceClipsEN : cur.voiceClipsTH;
             var g = isEn ? cur.guideEN : cur.guideTH;
             var tagsHtml = cur.anatomyTags.map(function (tg) {
               return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
@@ -2817,7 +2976,7 @@
               '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t shrink-0" style="border-color: var(--neu-border-soft);">' +
                 '<button type="button" data-organ-voice-btn="' + voiceKey + '" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold" style="color: var(--neu-teal);">' +
                   '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
-                  '<span>🔊 ' + (isEn ? 'Listen to Organ Guide (TH / EN)' : 'ฟังบรรยายอวัยวะนี้ (ไทย / EN)') + '</span>' +
+                  '<span data-organ-voice-label="true">🔊 ' + (isEn ? 'Listen: Full 3-Topic Guide (EN)' : 'ฟังบรรยายครบ 3 หัวข้อ (ภาษาไทย)') + '</span>' +
                 '</button>' +
                 '<button type="button" id="btnBackAllOrgan" class="neu-btn px-3.5 py-2 text-[11px] font-display font-bold">' +
                   (isEn ? '← All 8 Organs' : '← รวมทั้ง 8') +
@@ -2827,7 +2986,11 @@
             var organVoiceBtn = organDetailBox.querySelector('[data-organ-voice-btn]');
             if (organVoiceBtn) {
               organVoiceBtn.addEventListener('click', function () {
-                playVoiceSequence(voiceKey, cur.voiceClips, isEn ? cur.nameEN : cur.nameTH);
+                playVoiceSequence(
+                  voiceKey,
+                  activeOrganClips,
+                  (isEn ? cur.nameEN + ' (English • 3 Topics)' : cur.nameTH + ' (ภาษาไทย • ครบ 3 หัวข้อ)')
+                );
               });
             }
             var backAllBtn = document.getElementById('btnBackAllOrgan');
@@ -3345,7 +3508,11 @@
                 selectOrganEverywhere(organId, true);
               },
               onLanguageChange: function (lang) {
-                state.lang = lang === 'en' ? 'en' : 'th';
+                var nextLang = lang === 'en' ? 'en' : 'th';
+                if (state.lang !== nextLang && state.activeVoiceId && state.activeVoiceId.indexOf('organ_') === 0) {
+                  stopVoicePlayback();
+                }
+                state.lang = nextLang;
                 syncDomeHeaderAndVitals();
                 renderOrganMap();
               },
