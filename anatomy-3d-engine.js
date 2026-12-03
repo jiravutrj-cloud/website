@@ -1,8 +1,8 @@
 /**
- * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.0 — Module 3/3: Core Runtime)
+ * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.1 — Module 3/3: Core Runtime)
  * Center of Excellence in Organ Transplantation, Rajavithi Hospital
  *
- * Key v6.0 Upgrades:
+ * Key v6.1 Upgrades:
  *  1. 2-Tier Adaptive Auto-Performance Governor:
  *     - Ultra Tier  : 65,536 WebGPU Compute Particles + 3D Divergence-Free Curl Noise + WBOIT
  *     - Smooth Tier : 4,096 WebGPU Compute Particles OR 640 WebGL2 Instanced Particles
@@ -11,9 +11,10 @@
  *     - Layer 1: Native WebGPU with Validation / OOM Error Scope, Device-Lost & Frame-Error Guard
  *     - Layer 2: WebGL2 (GLSL ES 3.00) with Compile/Link Guard & `webglcontextlost` Recovery
  *     - Layer 3: Retina 2D Holographic 360° Interactive Fallback (Zero Black-Screen Guarantee)
- *  3. Frameless Retina Display Presentation:
- *     - Borderless full-bleed transparent stage, adaptive DPR up to 2.0x, crisp optical typography
- *  4. Full Bilingual Support (Thai / English) across HUD, Glass Selectors, Controls & 3D Callouts
+ *  3. On-Demand Power Management (`pause()` / `resume()` / `isPaused()`):
+ *     - True 0% CPU/GPU idle standby when paused (cancels requestAnimationFrame across all 3 layers)
+ *     - Instant warm resume without recompiling shaders or rebuilding meshes
+ *  4. Frameless Retina Display Presentation & Full Bilingual Support (Thai / English)
  *
  * Requires Module 1 & Module 2 loaded beforehand (async = false):
  *   1. ./anatomy-3d-geometry.js  -> window.__RJA3D_GEO
@@ -448,6 +449,7 @@
       organScale: {},
       organAnimBlend: {},
       destroyed: false,
+      paused: Boolean(options.startPaused),
       // 3-Layer Backend & 2-Tier Adaptive Performance State
       backend: 'pending',      // 'webgpu' | 'webgl2' | 'canvas2d'
       failoverLayer: 0,        // 1 = WebGPU, 2 = WebGL2, 3 = Retina 2D Safe Fallback
@@ -529,6 +531,7 @@
         compute: state.usesCompute,
         fps: state.measuredFps,
         maxDpr: state.maxDpr,
+        paused: state.paused,
         labelTH: tierCfg.labelTH || state.perfTier,
         labelEN: tierCfg.labelEN || state.perfTier
       };
@@ -1255,6 +1258,7 @@
     // ------------------------------------------------------------------------
     var rafId = null;
     var backendDestroy = null;
+    var activeResumeLoop = null;
     var resizeObserver = null;
     var activeMeshes = null;
     var activeLoopId = 0;
@@ -1268,10 +1272,23 @@
 
     function teardownActiveBackend() {
       activeLoopId += 1;
+      activeResumeLoop = null;
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       if (typeof backendDestroy === 'function') {
         try { backendDestroy(); } catch (_) {}
         backendDestroy = null;
+      }
+    }
+
+    // Shared loop registrar: guarantees 0% CPU/GPU when paused and instant warm resume across all 3 layers
+    function registerAndStartLoop(loopId, frameFn, resetTsFn) {
+      activeResumeLoop = function () {
+        if (state.destroyed || state.paused || activeLoopId !== loopId || rafId) return;
+        if (typeof resetTsFn === 'function') resetTsFn();
+        rafId = requestAnimationFrame(frameFn);
+      };
+      if (!state.paused) {
+        activeResumeLoop();
       }
     }
 
@@ -1640,7 +1657,8 @@
       }
 
       function frame(now) {
-        if (state.destroyed || activeLoopId !== myLoopId) return;
+        rafId = null;
+        if (state.destroyed || state.paused || activeLoopId !== myLoopId) return;
         rafId = requestAnimationFrame(frame);
         if (document.hidden) { lastTs = now; return; }
         syncSize();
@@ -1798,7 +1816,9 @@
         }
       }
 
-      rafId = requestAnimationFrame(frame);
+      registerAndStartLoop(myLoopId, frame, function () {
+        lastTs = performance.now();
+      });
       notifyEngineReady();
       return true;
     }
@@ -1936,7 +1956,8 @@
 
       var lastTs = performance.now();
       function frame(now) {
-        if (state.destroyed || activeLoopId !== myLoopId) return;
+        rafId = null;
+        if (state.destroyed || state.paused || activeLoopId !== myLoopId) return;
         rafId = requestAnimationFrame(frame);
         if (document.hidden) { lastTs = now; return; }
         if (gl.isContextLost && gl.isContextLost()) {
@@ -2027,7 +2048,9 @@
         gl.bindVertexArray(null);
       }
 
-      rafId = requestAnimationFrame(frame);
+      registerAndStartLoop(myLoopId, frame, function () {
+        lastTs = performance.now();
+      });
       notifyEngineReady();
       return true;
     }
@@ -2061,7 +2084,8 @@
 
       var lastTs = performance.now();
       function frame(now) {
-        if (state.destroyed || activeLoopId !== myLoopId) return;
+        rafId = null;
+        if (state.destroyed || state.paused || activeLoopId !== myLoopId) return;
         rafId = requestAnimationFrame(frame);
         if (document.hidden) { lastTs = now; return; }
         sampleFpsAndGovern(now);
@@ -2229,7 +2253,9 @@
         ctx2d.restore();
       }
 
-      rafId = requestAnimationFrame(frame);
+      registerAndStartLoop(myLoopId, frame, function () {
+        lastTs = performance.now();
+      });
       notifyEngineReady();
       return true;
     }
@@ -2356,6 +2382,50 @@
         state.isDark = Boolean(isDark);
         wrapEl.classList.toggle('rja3d-dark', state.isDark);
       },
+      pause: function () {
+        if (state.destroyed) return true;
+        if (state.paused) return true;
+        state.paused = true;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        // Reset FPS window & active drag state for true 0% CPU/GPU standby
+        perfGov.winStart = 0;
+        perfGov.winFrames = 0;
+        perfGov.lowStreak = 0;
+        perfGov.highStreak = 0;
+        ptr.active = false;
+        ptr.dragging = false;
+        activeTouches = {};
+        pinchDistStart = 0;
+        canvasHost.classList.remove('rja3d-dragging');
+        if (typeof options.onPauseChange === 'function') {
+          options.onPauseChange(true, getPerformanceSnapshot());
+        }
+        return true;
+      },
+      resume: function () {
+        if (state.destroyed) return false;
+        var wasPaused = state.paused;
+        state.paused = false;
+        domSize.dirty = true;
+        perfGov.winStart = 0;
+        perfGov.winFrames = 0;
+        perfGov.lowStreak = 0;
+        perfGov.highStreak = 0;
+        perfGov.cooldownUntil = performance.now() + 2200;
+        if (typeof activeResumeLoop === 'function') {
+          activeResumeLoop();
+        }
+        if (wasPaused && typeof options.onPauseChange === 'function') {
+          options.onPauseChange(false, getPerformanceSnapshot());
+        }
+        return true;
+      },
+      isPaused: function () {
+        return Boolean(state.paused);
+      },
       getOrgansData: GEO.cloneOrgansData,
       evalTelemetryWave: GEO.evalTelemetryWave,
       destroy: function () {
@@ -2420,7 +2490,7 @@
   }
 
   global.RJCLOUD_ANATOMY_3D = {
-    version: '6.0.0-adaptive-ultra65k-curl-3layer-retina',
+    version: '6.1.0-adaptive-ultra65k-ondemand-pause',
     mount: mount,
     getOrgansData: function () { var g = getGeo(); return g ? g.cloneOrgansData() : []; },
     evalTelemetryWave: function (id, t) { var g = getGeo(); return g ? g.evalTelemetryWave(id, t) : 0; }
