@@ -1,28 +1,28 @@
 /**
- * organ cloud 2.0 — Anatomy 3D Auto Glass Vault, Cryo Mist & Power Guard (v1.1.0)
+ * organ cloud 2.0 — Anatomy 3D Auto Glass Vault, Cryo Mist & Power Guard (v1.1.1)
  * Center of Excellence in Organ Transplantation, Rajavithi Hospital
  *
- * Drop-in, zero-dependency, self-contained module designed to pair with:
+ * Complete, self-contained, zero-dependency drop-in module designed to pair with:
  *   - website/index.html
  *   - anatomy-3d-engine.js (v6.1+ with pause() / resume())
  *   - hero-peach-engine.js
  *
- * Key Capabilities (v1.1.0 Ultra-Smooth & Fast-Scroll Guard):
- *  1. Semi-Translucent Frosted Glass Sliding Doors (Left & Right) — No Manual Buttons:
+ * Key Capabilities (v1.1.1 Complete Recovery + Ultra-Smooth & Fast-Scroll Guard):
+ *  1. Semi-Translucent Frosted Glass Sliding Doors (Left & Right) — Auto Open/Close Only:
  *     - Sees through softly to an ultra-lightweight Static SVG anatomical silhouette (0% GPU)
- *     - Fast-Scroll & Dwell Guard: waits for the learner's scroll to settle (~520ms dwell)
- *       before waking the 3D engine or opening the doors — fast scroll-through stays 0% GPU!
+ *     - Fast-Scroll & Dwell Guard: waits for the learner's scroll to settle (~520ms dwell,
+ *       extended by +460ms when scrolling rapidly) before waking 3D or opening doors
  *     - Ultra-smooth pneumatic glide: 1.95s cubic-bezier(0.32, 0.72, 0.12, 1) opening,
  *       1.15s calm closing, 100% compositor-only transform
  *  2. Freezer Cryogenic Mist (5-Layer Vapor) + Frameless Retina Typography:
- *     - Releases 5 layers of cool bluish-white vapor sinking downward in sync with the slow glide
+ *     - Releases 5 layers of cool bluish-white vapor sinking downward in sync with the 1.95s glide
  *     - Auto-clears after 3.65s (0% residual GPU cost)
  *     - Zero boxed alerts — purely transparent, crisp Retina Display status text (Light & Dark)
  *  3. True 0% Idle Power Guard (Eliminates Lag When Doors Are Closed):
  *     - Automatically wraps RJCLOUD_ANATOMY_3D.mount to start paused while doors are closed
  *     - Calls anatomyController.pause() / resume() on scroll exit/entry
  *     - Suspends Vitals Monitor Canvas & dome pulse animations when doors are closed
- *     - Strips backdrop-filter from off-screen doors once fully open (settled)
+ *     - Strips backdrop-filter from off-screen doors once settled open
  *     - Hero Viewport Power Guard: hides/pauses Hero Peach Canvas once scrolled out of view
  *
  * Public API:
@@ -88,9 +88,244 @@
     onWindowScroll: null
   };
 
-  // Expose live open flag for any external script checks
+  // Expose live open flag for external runtime checks (e.g. Vitals Canvas in index.html)
   global.__RJCLOUD_VAULT_OPEN = false;
-// ... existing code ...
+
+  // ==========================================================================
+  // 1. AUTOMATIC ENGINE HOOKS (START PAUSED AT 0% GPU WHILE DOORS ARE CLOSED)
+  // ==========================================================================
+  function attachAnatomyController(ctrl) {
+    if (!ctrl || typeof ctrl !== 'object') return;
+    state.anatomyController = ctrl;
+    try {
+      if (state.isOpen) {
+        if (typeof ctrl.resume === 'function') ctrl.resume();
+      } else {
+        if (typeof ctrl.pause === 'function') ctrl.pause();
+      }
+    } catch (_) {}
+  }
+
+  function attachHeroController(ctrl) {
+    if (!ctrl || typeof ctrl !== 'object') return;
+    state.heroController = ctrl;
+    syncHeroPowerState();
+  }
+
+  function wrapMountMethod(nsObj, kind) {
+    if (!nsObj || typeof nsObj.mount !== 'function' || nsObj.__rjgWrapped) {
+      return nsObj;
+    }
+    var origMount = nsObj.mount;
+    nsObj.__rjgWrapped = true;
+    nsObj.mount = function (opts) {
+      var nextOpts = opts || {};
+      if (kind === 'anatomy' && !state.isOpen) {
+        nextOpts = Object.assign({}, nextOpts, { startPaused: true });
+      }
+      var ctrl = origMount.call(this, nextOpts);
+      if (kind === 'anatomy') {
+        attachAnatomyController(ctrl);
+      } else if (kind === 'hero') {
+        attachHeroController(ctrl);
+      }
+      return ctrl;
+    };
+    return nsObj;
+  }
+
+  function hookNamespace(propName, kind) {
+    try {
+      if (global[propName]) {
+        wrapMountMethod(global[propName], kind);
+        return;
+      }
+      var currentVal = undefined;
+      Object.defineProperty(global, propName, {
+        configurable: true,
+        enumerable: true,
+        get: function () {
+          return currentVal;
+        },
+        set: function (val) {
+          currentVal = wrapMountMethod(val, kind);
+        }
+      });
+    } catch (_) {}
+  }
+
+  function installNamespaceHooks() {
+    hookNamespace('RJCLOUD_ANATOMY_3D', 'anatomy');
+    hookNamespace('RJCLOUD_HERO_PEACH', 'hero');
+  }
+
+  // ==========================================================================
+  // 2. RETINA DEVICE GRAPHICS PROBE (WEBGPU -> WEBGL2 -> RETINA 2D SAFE)
+  // ==========================================================================
+  function probeDeviceGraphicsProfile() {
+    if (state.deviceProfile) {
+      return Promise.resolve(state.deviceProfile);
+    }
+
+    return new Promise(function (resolve) {
+      var cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 4;
+      var isCoarse = Boolean(global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+      var smallScreen = (global.innerWidth || 1280) < 768;
+      var preferSmooth = isCoarse && smallScreen && cores <= 6;
+
+      function finish(profile) {
+        state.deviceProfile = profile;
+        resolve(profile);
+      }
+
+      function checkWebGL2Fallback() {
+        try {
+          var testCanvas = document.createElement('canvas');
+          var gl2 = testCanvas.getContext('webgl2');
+          if (gl2) {
+            finish({
+              backend: 'webgl2',
+              tierLabelTH: 'โหมด Smooth • WebGL2',
+              tierLabelEN: 'Smooth Mode • WebGL2'
+            });
+            return;
+          }
+        } catch (_) {}
+
+        finish({
+          backend: 'canvas2d',
+          tierLabelTH: 'โหมดปลอดภัย • Retina 2D',
+          tierLabelEN: 'Safe Mode • Retina 2D'
+        });
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+        var settled = false;
+        var guardTimer = setTimeout(function () {
+          if (!settled) {
+            settled = true;
+            checkWebGL2Fallback();
+          }
+        }, 420);
+
+        navigator.gpu.requestAdapter({ powerPreference: 'high-performance' })
+          .then(function (adapter) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(guardTimer);
+            if (adapter) {
+              finish({
+                backend: 'webgpu',
+                tierLabelTH: preferSmooth ? 'โหมด Smooth • WebGPU' : 'โหมด Ultra • WebGPU',
+                tierLabelEN: preferSmooth ? 'Smooth Mode • WebGPU' : 'Ultra Mode • WebGPU'
+              });
+            } else {
+              checkWebGL2Fallback();
+            }
+          })
+          .catch(function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(guardTimer);
+            checkWebGL2Fallback();
+          });
+      } else {
+        checkWebGL2Fallback();
+      }
+    });
+  }
+
+  // ==========================================================================
+  // 3. STATIC SVG ANATOMICAL INTERIOR SILHOUETTE (0% GPU — SEEN THROUGH FROST)
+  // ==========================================================================
+  function buildInteriorSilhouetteSvg() {
+    return [
+      '<svg class="rjg-interior-svg" viewBox="0 0 360 490" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">',
+        '<defs>',
+          '<radialGradient id="rjgDomeHalo" cx="50%" cy="38%" r="54%">',
+            '<stop offset="0%" stop-color="#5eead4" stop-opacity="0.34"/>',
+            '<stop offset="56%" stop-color="#38bdf8" stop-opacity="0.12"/>',
+            '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>',
+          '</radialGradient>',
+          '<linearGradient id="rjgBodyStroke" x1="180" y1="36" x2="180" y2="412" gradientUnits="userSpaceOnUse">',
+            '<stop offset="0%" stop-color="#17665f" stop-opacity="0.62"/>',
+            '<stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.46"/>',
+            '<stop offset="100%" stop-color="#17665f" stop-opacity="0.16"/>',
+          '</linearGradient>',
+          '<linearGradient id="rjgHeartGrad" x1="182" y1="158" x2="210" y2="206" gradientUnits="userSpaceOnUse">',
+            '<stop offset="0%" stop-color="#fb7185" stop-opacity="0.86"/>',
+            '<stop offset="100%" stop-color="#be123c" stop-opacity="0.72"/>',
+          '</linearGradient>',
+          '<linearGradient id="rjgLungGrad" x1="180" y1="138" x2="180" y2="220" gradientUnits="userSpaceOnUse">',
+            '<stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.56"/>',
+            '<stop offset="100%" stop-color="#ec4899" stop-opacity="0.28"/>',
+          '</linearGradient>',
+          '<linearGradient id="rjgLiverGrad" x1="134" y1="218" x2="202" y2="256" gradientUnits="userSpaceOnUse">',
+            '<stop offset="0%" stop-color="#f59e0b" stop-opacity="0.62"/>',
+            '<stop offset="100%" stop-color="#b45309" stop-opacity="0.44"/>',
+          '</linearGradient>',
+        '</defs>',
+
+        /* Subtle Dome Ambient Glow & Floor Pedestal Ring */
+        '<ellipse cx="180" cy="215" rx="142" ry="168" fill="url(#rjgDomeHalo)"/>',
+        '<ellipse cx="180" cy="430" rx="122" ry="22" stroke="#17665f" stroke-opacity="0.32" stroke-width="2"/>',
+        '<ellipse cx="180" cy="430" rx="88" ry="13" stroke="#5eead4" stroke-opacity="0.42" stroke-width="1.4" stroke-dasharray="6 6"/>',
+
+        /* Translucent Anatomical Human Silhouette */
+        '<ellipse cx="180" cy="76" rx="29" ry="36" stroke="url(#rjgBodyStroke)" stroke-width="1.8" fill="#5eead4" fill-opacity="0.06"/>',
+        /* Corneas highlight */
+        '<circle cx="169" cy="74" r="3.4" fill="#38bdf8" fill-opacity="0.76"/>',
+        '<circle cx="191" cy="74" r="3.4" fill="#38bdf8" fill-opacity="0.76"/>',
+        /* Neck, Shoulders, Torso & Pelvis Contour */
+        '<path d="M166 110 L164 126 C132 132 108 148 102 184 L92 272 C90 288 108 294 114 274 L124 198 L128 286 C126 322 120 356 126 402 M194 110 L196 126 C228 132 252 148 258 184 L268 272 C270 288 252 294 246 274 L236 198 L232 286 C234 322 240 356 234 402" stroke="url(#rjgBodyStroke)" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
+        '<path d="M128 164 C146 154 214 154 232 164 M130 192 C148 184 212 184 230 192 M134 220 C152 214 208 214 226 220" stroke="#17665f" stroke-opacity="0.22" stroke-width="1.2" stroke-linecap="round"/>',
+
+        /* Trachea & Lungs (Bilateral) */
+        '<path d="M180 120 L180 156 M180 156 L154 172 M180 156 L206 172" stroke="#38bdf8" stroke-opacity="0.56" stroke-width="3" stroke-linecap="round"/>',
+        '<path d="M168 144 C144 146 130 170 132 204 C134 218 152 222 168 214 C172 192 172 162 168 144 Z" fill="url(#rjgLungGrad)" stroke="#f472b6" stroke-opacity="0.45" stroke-width="1.2"/>',
+        '<path d="M192 144 C216 146 230 170 228 204 C226 218 208 222 192 214 C188 192 188 162 192 144 Z" fill="url(#rjgLungGrad)" stroke="#f472b6" stroke-opacity="0.45" stroke-width="1.2"/>',
+
+        /* Heart (Center-Left) */
+        '<path d="M186 164 C174 154 162 166 168 182 C174 196 188 206 194 210 C200 202 212 192 212 176 C212 162 196 156 186 164 Z" fill="url(#rjgHeartGrad)" stroke="#fda4af" stroke-opacity="0.65" stroke-width="1.2"/>',
+
+        /* Liver & Emerald Gallbladder */
+        '<path d="M136 226 C140 212 178 212 204 224 C196 240 166 250 142 252 C134 246 134 234 136 226 Z" fill="url(#rjgLiverGrad)" stroke="#fbbf24" stroke-opacity="0.50" stroke-width="1.2"/>',
+        '<ellipse cx="154" cy="252" rx="6" ry="9" fill="#10b981" fill-opacity="0.68"/>',
+
+        /* Pancreas */
+        '<path d="M166 260 C182 254 202 248 216 244" stroke="#facc15" stroke-opacity="0.68" stroke-width="8" stroke-linecap="round"/>',
+
+        /* Bilateral Kidneys */
+        '<ellipse cx="148" cy="276" rx="11" ry="17" fill="#8b5cf6" fill-opacity="0.55" stroke="#c4b5fd" stroke-opacity="0.65" stroke-width="1.2"/>',
+        '<ellipse cx="212" cy="272" rx="11" ry="17" fill="#8b5cf6" fill-opacity="0.55" stroke="#c4b5fd" stroke-opacity="0.65" stroke-width="1.2"/>',
+
+        /* Small Intestine Coils */
+        '<path d="M150 296 C172 288 190 288 210 296 C218 304 206 312 180 312 C154 312 146 322 160 330 C178 336 202 332 208 342 C202 354 166 356 154 348" stroke="#fb923c" stroke-opacity="0.62" stroke-width="8.5" stroke-linecap="round" fill="none"/>',
+
+        /* Subtle Horizontal MRI Scan Guide Line */
+        '<ellipse cx="180" cy="208" rx="92" ry="14" stroke="#5eead4" stroke-opacity="0.34" stroke-width="1.2"/>',
+      '</svg>'
+    ].join('');
+  }
+
+  // ==========================================================================
+  // 4. INJECT ULTRA-SMOOTH GLASS VAULT, CRYO MIST & POWER GUARD CSS
+  // ==========================================================================
+  function injectVaultStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    var style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = [
+      /* Power Guard: Suspend Vitals & Dome Animations while Vault Doors are Closed */
+      '.rjg-vault-mounted{position:relative !important;contain:layout style paint;}',
+      '.rjg-vault-mounted.rjg-vault-closed .vitals-frameless-card{opacity:0 !important;visibility:hidden !important;pointer-events:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}',
+      '.rjg-vault-mounted.rjg-vault-open .vitals-frameless-card{opacity:1;visibility:visible;transition:opacity 0.65s ease 0.45s;}',
+      '.rjg-vault-mounted.rjg-vault-closed .dome-dot{animation:none !important;}',
+
+      /* Hero Viewport Power Guard: Pause/Hide Hero Canvas when Scrolled Off-Screen */
+      '.hero-peach-stage.rjg-hero-offscreen #heroPeachHost{visibility:hidden !important;pointer-events:none !important;}',
+
+      /* Glass Vault Overlay Shell */
       '.rjg-vault-overlay{position:absolute;inset:0;z-index:24;overflow:hidden;border-radius:inherit;pointer-events:none;isolation:isolate;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Prompt","Anuphan","Inter",sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}',
       '.rjg-vault-overlay.rjg-is-closed{pointer-events:auto;}',
 
@@ -187,8 +422,63 @@
       '@keyframes rjgMistFloorPool{0%{opacity:0;transform:translate3d(0,-34%,0) scale(0.74,0.80);}28%{opacity:0.86;}68%{opacity:0.48;transform:translate3d(0,8%,0) scale(1.16,1.06);}100%{opacity:0;transform:translate3d(0,28%,0) scale(1.42,1.12);}}',
       '@keyframes rjgMistFloorSpread{0%{opacity:0;transform:translate3d(0,-20%,0) scale(0.76,0.78);}34%{opacity:0.74;}74%{opacity:0.40;transform:translate3d(0,6%,0) scale(1.18,1.04);}100%{opacity:0;transform:translate3d(0,22%,0) scale(1.44,1.08);}}',
 
-      /* Respect Reduced Motion */
-// ... existing code ...
+      /* Respect Reduced Motion Accessibility */
+      '@media (prefers-reduced-motion:reduce){',
+      '  .rjg-door,.rjg-interior-preview,.rjg-retina-status,.rjg-seam-glow{transition-duration:0.18s !important;}',
+      '  .rjg-cryo-mist.rjg-mist-active .rjg-mist-plume{animation:none !important;opacity:0 !important;}',
+      '}'
+    ].join('');
+
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  // ==========================================================================
+  // 5. POWER MANAGEMENT, CRYO MIST & OPEN / CLOSE DOOR SEQUENCES
+  // ==========================================================================
+  function syncVitalsAndEnginePower(isOpen) {
+    global.__RJCLOUD_VAULT_OPEN = Boolean(isOpen);
+
+    if (state.viewportEl) {
+      state.viewportEl.classList.toggle('rjg-vault-open', Boolean(isOpen));
+      state.viewportEl.classList.toggle('rjg-vault-closed', !isOpen);
+    }
+
+    if (state.vitalsCanvasEl) {
+      state.vitalsCanvasEl.style.display = isOpen ? '' : 'none';
+    }
+
+    if (state.anatomyController) {
+      try {
+        if (isOpen && typeof state.anatomyController.resume === 'function') {
+          state.anatomyController.resume();
+        } else if (!isOpen && typeof state.anatomyController.pause === 'function') {
+          state.anatomyController.pause();
+        }
+      } catch (_) {}
+    }
+
+    try {
+      global.dispatchEvent(
+        new CustomEvent('rjcloud:vault-state', {
+          detail: { isOpen: Boolean(isOpen) }
+        })
+      );
+    } catch (_) {}
+  }
+
+  function triggerCryoMist() {
+    if (state.destroyed || !state.mistLayerEl) return;
+    clearTimeout(state.mistTimer);
+    state.mistLayerEl.classList.remove('rjg-mist-active');
+    void state.mistLayerEl.offsetWidth; // Force clean keyframe restart
+    state.mistLayerEl.classList.add('rjg-mist-active');
+    state.mistTimer = setTimeout(function () {
+      if (state.mistLayerEl) {
+        state.mistLayerEl.classList.remove('rjg-mist-active');
+      }
+    }, MIST_DURATION_MS);
+  }
+
   function openVault(immediate) {
     if (state.destroyed || !state.overlayEl || state.isOpen) return;
     var token = ++state.openSequenceToken;
@@ -539,7 +829,7 @@
   // 9. PUBLIC GLOBAL API (`window.RJCLOUD_GLASS_VAULT`)
   // ==========================================================================
   global.RJCLOUD_GLASS_VAULT = {
-    version: '1.1.0-ultrasmooth-fastscroll-guard',
+    version: '1.1.1-ultrasmooth-fastscroll-guard',
     open: function () { state.isInView = true; openVault(true); },
     close: closeVault,
     isOpen: function () { return Boolean(state.isOpen); },
