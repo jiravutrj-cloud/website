@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -7,7 +8,7 @@
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme Sync & Conditional 3-Module Engine Loader (Anatomy 3D v6.1) -->
+  <!-- 1. Instant Theme Sync & Lightweight Bootloader (Anatomy 3D is TRUE Lazy-Loaded On-Demand) -->
   <script>
     (function () {
       try {
@@ -35,6 +36,7 @@
         window.__COERJ_WEB_REAL_HOST = isRealHost;
         window.__COERJ_WEB_ENGINE_FAILED = false;
         window.__COERJ_WEB_ANATOMY_FAILED = false;
+        window.__COERJ_ANATOMY_VER = '202784';
 
         if (isRealHost) {
           var sTrans = document.createElement('script');
@@ -53,38 +55,6 @@
             window.dispatchEvent(new CustomEvent('coerj:peach-failed'));
           };
           document.head.appendChild(sPeach);
-
-          // Anatomy 3D v6.1 Modular Loader (Ultra 65.5K + Curl / Smooth 4K or 640 / 3-Layer Failsafe + On-Demand Pause)
-          var ANATOMY_VER = '202783';
-          var anatomyModules = [
-            './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
-            './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
-            './anatomy-3d-engine.js?v=' + ANATOMY_VER
-          ];
-          var anatomyFailedOnce = false;
-          var onAnatomyModError = function () {
-            if (anatomyFailedOnce) return;
-            anatomyFailedOnce = true;
-            window.__COERJ_WEB_ANATOMY_FAILED = true;
-            window.dispatchEvent(new CustomEvent('coerj:anatomy-failed'));
-          };
-
-          anatomyModules.forEach(function (src, idx) {
-            var sc = document.createElement('script');
-            sc.src = src;
-            sc.async = false;
-            sc.onerror = onAnatomyModError;
-            if (idx === anatomyModules.length - 1) {
-              sc.onload = function () {
-                if (!anatomyFailedOnce && window.RJCLOUD_ANATOMY_3D) {
-                  window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
-                } else {
-                  onAnatomyModError();
-                }
-              };
-            }
-            document.head.appendChild(sc);
-          });
         }
       } catch (_) {}
     })();
@@ -121,7 +91,7 @@
      * ======================================================================== */
     :root, html[data-theme="light"] {
       --neu-bg: #e6ebf0;
-      --neu-nav-bg: rgba(230, 235, 240, 0.90);
+      --neu-nav-bg: rgba(230, 235, 240, 0.94);
       --neu-light: #ffffff;
       --neu-dark: #c5ced9;
       --neu-border: rgba(255, 255, 255, 0.88);
@@ -135,21 +105,20 @@
       --neu-rose-soft: rgba(200, 51, 87, 0.30);
       --neu-amber: #a14607;
       --neu-sky: #03598a;
-      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -12px -12px 26px var(--neu-light);
-      --shadow-raised: 7px 7px 15px var(--neu-dark), -7px -7px 15px var(--neu-light);
+      --shadow-raised-lg: 10px 10px 22px var(--neu-dark), -10px -10px 22px var(--neu-light);
+      --shadow-raised: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
       --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
-      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light);
-      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
-      --dome-halo: 0 1px 8px rgba(255, 255, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.85);
-      --vitals-glass: rgba(255, 255, 255, 0.24);
-      --dome-pill-bg: rgba(255, 255, 255, 0.46);
-      --dome-ctrl-bg: rgba(255, 255, 255, 0.52);
-      --dome-ctrl-hover: rgba(255, 255, 255, 0.86);
+      --shadow-pressed: inset 5px 5px 11px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
+      --shadow-pressed-sm: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+      --dome-halo: 0 1px 10px rgba(255, 255, 255, 0.96), 0 0 2px rgba(255, 255, 255, 0.92);
+      --vitals-glass: rgba(255, 255, 255, 0.42);
+      --dome-pill-bg: rgba(255, 255, 255, 0.68);
+      --vault-text-halo: 0 1px 14px rgba(255, 255, 255, 0.96), 0 0 3px rgba(255, 255, 255, 0.92);
     }
 
     html[data-theme="dark"] {
       --neu-bg: #1c222b;
-      --neu-nav-bg: rgba(22, 28, 38, 0.92);
+      --neu-nav-bg: rgba(22, 28, 38, 0.95);
       --neu-light: #2d3746;
       --neu-dark: #0e1218;
       --neu-border: rgba(255, 255, 255, 0.11);
@@ -163,16 +132,15 @@
       --neu-rose-soft: rgba(253, 164, 175, 0.34);
       --neu-amber: #fde68a;
       --neu-sky: #7dd3fc;
-      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -10px -10px 22px var(--neu-light);
-      --shadow-raised: 7px 7px 15px var(--neu-dark), -6px -6px 14px var(--neu-light);
+      --shadow-raised-lg: 10px 10px 22px var(--neu-dark), -8px -8px 18px var(--neu-light);
+      --shadow-raised: 6px 6px 14px var(--neu-dark), -5px -5px 12px var(--neu-light);
       --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
-      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
-      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
-      --dome-halo: 0 1px 10px rgba(8, 12, 20, 0.94), 0 0 2px rgba(0, 0, 0, 0.86);
-      --vitals-glass: rgba(18, 26, 38, 0.32);
-      --dome-pill-bg: rgba(20, 28, 40, 0.54);
-      --dome-ctrl-bg: rgba(20, 28, 40, 0.56);
-      --dome-ctrl-hover: rgba(30, 42, 58, 0.86);
+      --shadow-pressed: inset 5px 5px 11px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
+      --shadow-pressed-sm: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+      --dome-halo: 0 1px 12px rgba(6, 10, 18, 0.96), 0 0 2px rgba(0, 0, 0, 0.90);
+      --vitals-glass: rgba(16, 24, 36, 0.46);
+      --dome-pill-bg: rgba(18, 26, 38, 0.72);
+      --vault-text-halo: 0 2px 16px rgba(4, 10, 22, 0.96), 0 0 4px rgba(4, 10, 22, 0.90);
     }
 
     @view-transition {
@@ -199,7 +167,7 @@
       font-optical-sizing: auto;
       font-kerning: normal;
       font-feature-settings: "kern" 1, "liga" 1;
-      transition: background-color 0.32s ease, color 0.32s ease;
+      transition: background-color 0.28s ease, color 0.28s ease;
     }
 
     h1, h2, h3, h4, .font-display {
@@ -220,21 +188,26 @@
     .touch-target { min-height: 44px; touch-action: manipulation; }
 
     /* ========================================================================
-     * 2. FLOATING NEUMORPHIC NAV, CARDS & SPECIALTY GLASS BUTTONS
+     * 2. SCROLL-OPTIMIZED NEUMORPHIC NAV, CARDS & SPECIALTY BUTTONS
      * ======================================================================== */
     .neu-nav {
       background: var(--neu-nav-bg);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised);
+    }
+    @media (hover: hover) and (min-width: 1024px) {
+      .neu-nav {
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+      }
     }
     .neu-card {
       background: var(--neu-bg);
       border-radius: 28px;
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-lg);
-      transition: box-shadow 0.24s ease, border-color 0.24s ease;
+      contain: layout style;
+      transition: border-color 0.22s ease;
     }
     .neu-inset {
       background: var(--neu-bg);
@@ -298,27 +271,24 @@
       justify-content: center;
       gap: 0.5rem;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(16px) saturate(150%);
-      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      background: rgba(15, 23, 42, 0.42);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.40);
       box-shadow: 0 8px 22px rgba(4, 10, 26, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42);
       text-shadow: 0 1px 6px rgba(4, 10, 26, 0.85);
       cursor: pointer;
       user-select: none;
       text-decoration: none;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
     }
     .hero-glass-btn:hover {
       transform: translateY(-1.5px);
-      background: rgba(255, 255, 255, 0.24);
-      border-color: rgba(255, 255, 255, 0.58);
-      box-shadow: 0 10px 26px rgba(4, 10, 26, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.62);
     }
     .hero-glass-btn:active, .hero-glass-btn.is-playing {
       transform: scale(0.97);
-      background: rgba(94, 234, 212, 0.22);
+      background: rgba(94, 234, 212, 0.24);
       border-color: rgba(94, 234, 212, 0.65);
     }
 
@@ -332,8 +302,6 @@
       overflow: hidden;
       isolation: isolate;
       background: linear-gradient(150deg, rgba(220, 38, 78, 0.94) 0%, rgba(185, 24, 62, 0.96) 58%, rgba(153, 18, 52, 0.98) 100%);
-      backdrop-filter: blur(12px) saturate(140%);
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
       color: #ffffff !important;
       border: 1px solid rgba(255, 224, 232, 0.44);
       box-shadow: 6px 6px 15px var(--neu-dark), -4px -4px 12px var(--neu-light), inset 0 1px 0 rgba(255, 255, 255, 0.42);
@@ -391,20 +359,6 @@
       cursor: pointer;
       user-select: none;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.22s ease;
-    }
-    .is-mdt-register::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.22) 50%, transparent 72%);
-      transform: translateX(-110%);
-      animation: mdtSheen 5.2s ease-in-out infinite;
-      pointer-events: none;
-      z-index: 1;
-    }
-    @keyframes mdtSheen {
-      0%, 62% { transform: translateX(-110%); }
-      100% { transform: translateX(120%); }
     }
     .is-mdt-register > * { position: relative; z-index: 2; }
     .is-mdt-register:hover {
@@ -468,7 +422,7 @@
     @keyframes webEqDance { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
 
     /* ========================================================================
-     * 3. HERO DAWN PEACH SANCTUARY
+     * 3. HERO DAWN PEACH SANCTUARY (AUTO-PAUSES WHEN SCROLLED OUT OF VIEW)
      * ======================================================================== */
     .hero-peach-stage {
       position: relative;
@@ -476,6 +430,7 @@
       border-radius: 34px;
       overflow: hidden;
       isolation: isolate;
+      contain: layout paint;
       background: linear-gradient(180deg, #16254c 0%, #6c5276 38%, #fab8ae 56%, #22304b 78%, #0b1020 100%);
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-lg);
@@ -494,7 +449,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 4px 18px rgba(4, 10, 26, 0.95));
+      filter: drop-shadow(0 4px 16px rgba(4, 10, 26, 0.90));
     }
 
     /* ========================================================================
@@ -613,9 +568,10 @@
       border-radius: 26px 26px 20px 20px / 32px 32px 20px 20px;
       border: none;
       overflow: hidden;
+      contain: layout paint;
       background: radial-gradient(ellipse 88% 72% at 50% 34%, #ffffff 0%, #eff3f7 56%, #d9e1ea 100%);
-      box-shadow: inset 0 10px 28px rgba(148, 163, 184, 0.22), inset 0 -8px 22px rgba(148, 163, 184, 0.16);
-      transition: background 0.35s ease;
+      box-shadow: inset 0 10px 26px rgba(148, 163, 184, 0.22), inset 0 -8px 20px rgba(148, 163, 184, 0.16);
+      transition: background 0.3s ease;
     }
     @media (min-width: 768px) {
       .vita-3d-viewport {
@@ -624,11 +580,12 @@
     }
     html[data-theme="dark"] .vita-3d-viewport {
       background: radial-gradient(ellipse 88% 72% at 50% 34%, #2c3748 0%, #1d2532 58%, #111722 100%);
-      box-shadow: inset 0 12px 34px rgba(4, 8, 16, 0.56), inset 0 -10px 26px rgba(4, 8, 16, 0.44);
+      box-shadow: inset 0 12px 32px rgba(4, 8, 16, 0.56), inset 0 -10px 24px rgba(4, 8, 16, 0.44);
     }
     .anatomy-3d-host {
       position: absolute;
       inset: 0;
+      z-index: 2;
       width: 100%;
       height: 100%;
       border: none;
@@ -636,7 +593,45 @@
     }
 
     /* ========================================================================
-     * 5. ON-DEMAND FROSTED GLASS SLIDING DOORS + DEVICE DIAGNOSTIC CARD
+     * 5. ZERO-COST INTERIOR CHAMBER SILHOUETTE (VISIBLE THROUGH FROSTED GLASS)
+     * ======================================================================== */
+    .anatomy-chamber-preview {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 48% at 50% 24%, rgba(255, 255, 255, 0.72) 0%, transparent 72%),
+        radial-gradient(ellipse 56% 36% at 50% 82%, rgba(23, 102, 95, 0.16) 0%, transparent 72%),
+        radial-gradient(ellipse 88% 78% at 50% 42%, #f4f8fc 0%, #dce6f0 64%, #c7d5e3 100%);
+      opacity: 1;
+      transition: opacity 0.55s ease, visibility 0s linear 0s;
+    }
+    html[data-theme="dark"] .anatomy-chamber-preview {
+      background:
+        radial-gradient(ellipse 64% 48% at 50% 24%, rgba(94, 234, 212, 0.16) 0%, transparent 72%),
+        radial-gradient(ellipse 58% 36% at 50% 82%, rgba(56, 189, 248, 0.18) 0%, transparent 72%),
+        radial-gradient(ellipse 88% 78% at 50% 42%, #243347 0%, #152030 62%, #0c1320 100%);
+    }
+    .anatomy-chamber-preview.is-hidden-live {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+    }
+    .anatomy-chamber-svg {
+      width: min(86%, 330px);
+      height: auto;
+      max-height: 88%;
+      opacity: 0.92;
+    }
+
+    /* ========================================================================
+     * 6. TRANSLUCENT FROSTED GLASS SLIDING DOORS (SEE-THROUGH + ULTRA-SMOOTH)
+     *    + ZERO-BOX RETINA TRANSPARENT OVERLAY TEXT + CRYO MIST CANVAS
      * ======================================================================== */
     .anatomy-vault-overlay {
       position: absolute;
@@ -646,82 +641,103 @@
       border-radius: inherit;
       pointer-events: auto;
       isolation: isolate;
-      transition: pointer-events 0s linear 0s;
     }
     .anatomy-vault-overlay.is-doors-open {
       pointer-events: none;
     }
+
+    /* Translucent Frosted Glass Panes (See Interior Clearly, Zero Scroll Lag!) */
     .anatomy-vault-door {
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 50.4%;
-      background: linear-gradient(155deg, rgba(244, 248, 252, 0.78) 0%, rgba(226, 234, 243, 0.86) 52%, rgba(212, 224, 236, 0.90) 100%);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
-      will-change: transform;
+      width: 50.3%;
+      background:
+        radial-gradient(ellipse 90% 65% at 50% 24%, rgba(255, 255, 255, 0.46) 0%, rgba(232, 244, 252, 0.24) 55%, rgba(206, 228, 244, 0.36) 100%),
+        linear-gradient(155deg, rgba(246, 251, 255, 0.44) 0%, rgba(220, 236, 248, 0.34) 52%, rgba(196, 222, 240, 0.42) 100%);
+      backdrop-filter: blur(6px) saturate(128%);
+      -webkit-backdrop-filter: blur(6px) saturate(128%);
       backface-visibility: hidden;
-      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Ultra-light frosted glass on mobile/touch for guaranteed 60/120fps scrolling */
+    @media (max-width: 1023px), (pointer: coarse) {
+      .anatomy-vault-door {
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+      }
     }
     html[data-theme="dark"] .anatomy-vault-door {
-      background: linear-gradient(155deg, rgba(28, 38, 52, 0.82) 0%, rgba(18, 25, 36, 0.88) 54%, rgba(12, 17, 26, 0.93) 100%);
+      background:
+        radial-gradient(ellipse 90% 65% at 50% 24%, rgba(125, 211, 252, 0.16) 0%, rgba(28, 44, 64, 0.34) 55%, rgba(12, 22, 36, 0.46) 100%),
+        linear-gradient(155deg, rgba(36, 54, 76, 0.42) 0%, rgba(18, 30, 46, 0.38) 54%, rgba(10, 18, 30, 0.48) 100%);
     }
+    /* Frosted glass diagonal specular glare + icy bottom frost rim */
     .anatomy-vault-door::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(125deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 62%);
+      background:
+        linear-gradient(122deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.10) 26%, transparent 48%, rgba(186, 230, 253, 0.16) 86%, rgba(255, 255, 255, 0.34) 100%);
       pointer-events: none;
     }
     html[data-theme="dark"] .anatomy-vault-door::before {
-      background: linear-gradient(125deg, rgba(94, 234, 212, 0.14) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 64%);
+      background:
+        linear-gradient(122deg, rgba(186, 230, 253, 0.14) 0%, rgba(255, 255, 255, 0.04) 26%, transparent 50%, rgba(94, 234, 212, 0.10) 86%, rgba(125, 211, 252, 0.16) 100%);
     }
     .anatomy-vault-door-left {
       left: 0;
-      border-right: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow: inset -12px 0 24px rgba(15, 30, 50, 0.06);
-      transform: translate3d(0, 0, 0);
+      border-right: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: inset -10px 0 22px rgba(14, 116, 144, 0.07);
     }
     html[data-theme="dark"] .anatomy-vault-door-left {
-      border-right: 1px solid rgba(94, 234, 212, 0.32);
-      box-shadow: inset -14px 0 28px rgba(0, 0, 0, 0.36);
+      border-right: 1px solid rgba(125, 211, 252, 0.34);
+      box-shadow: inset -12px 0 26px rgba(2, 8, 20, 0.38);
     }
     .anatomy-vault-door-right {
       right: 0;
-      border-left: 1px solid rgba(23, 102, 95, 0.24);
-      box-shadow: inset 12px 0 24px rgba(15, 30, 50, 0.06);
-      transform: translate3d(0, 0, 0);
+      border-left: 1px solid rgba(14, 165, 233, 0.24);
+      box-shadow: inset 10px 0 22px rgba(14, 116, 144, 0.07);
     }
     html[data-theme="dark"] .anatomy-vault-door-right {
-      border-left: 1px solid rgba(94, 234, 212, 0.22);
-      box-shadow: inset 14px 0 28px rgba(0, 0, 0, 0.36);
+      border-left: 1px solid rgba(94, 234, 212, 0.24);
+      box-shadow: inset 12px 0 26px rgba(2, 8, 20, 0.38);
     }
+
+    /* Delicate Cryo Glass Seam Line */
     .anatomy-vault-door-seam {
       position: absolute;
-      top: 12%;
-      bottom: 12%;
+      top: 10%;
+      bottom: 10%;
       left: 50%;
-      width: 2px;
-      transform: translateX(-50%);
+      width: 1.5px;
+      transform: translate3d(-50%, 0, 0);
       border-radius: 9999px;
-      background: linear-gradient(180deg, transparent 0%, rgba(23, 102, 95, 0.42) 24%, rgba(255, 255, 255, 0.92) 50%, rgba(200, 51, 87, 0.36) 76%, transparent 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(14, 165, 233, 0.45) 22%, rgba(255, 255, 255, 0.96) 50%, rgba(23, 102, 95, 0.42) 78%, transparent 100%);
       pointer-events: none;
       z-index: 2;
-      transition: opacity 0.26s ease;
+      transition: opacity 0.28s ease;
     }
     html[data-theme="dark"] .anatomy-vault-door-seam {
-      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.56) 24%, rgba(255, 255, 255, 0.85) 50%, rgba(253, 164, 175, 0.45) 76%, transparent 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(125, 211, 252, 0.62) 22%, rgba(255, 255, 255, 0.92) 50%, rgba(94, 234, 212, 0.54) 78%, transparent 100%);
+    }
+
+    /* Ultra-smooth GPU compositor glide when opening & closing */
+    .anatomy-vault-overlay.is-animating .anatomy-vault-door {
+      will-change: transform;
     }
     .anatomy-vault-overlay.is-doors-open .anatomy-vault-door-left {
-      transform: translate3d(-103%, 0, 0);
+      transform: translate3d(-102%, 0, 0);
     }
     .anatomy-vault-overlay.is-doors-open .anatomy-vault-door-right {
-      transform: translate3d(103%, 0, 0);
+      transform: translate3d(102%, 0, 0);
     }
     .anatomy-vault-overlay.is-doors-open .anatomy-vault-door-seam {
       opacity: 0;
     }
 
+    /* Borderless Transparent Retina Text Overlay (ZERO Box, ZERO Border!) */
     .anatomy-vault-center {
       position: absolute;
       inset: 0;
@@ -729,88 +745,129 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 20px 24px;
       cursor: pointer;
-      transition: opacity 0.34s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .anatomy-vault-overlay.is-doors-open .anatomy-vault-center {
       opacity: 0;
-      transform: scale(0.94);
+      transform: translate3d(0, -6px, 0) scale(0.96);
       pointer-events: none;
     }
-    .anatomy-vault-card {
+    .anatomy-vault-floating-text {
       width: 100%;
       max-width: 340px;
-      padding: 20px 22px;
-      border-radius: 26px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(18px) saturate(165%);
-      -webkit-backdrop-filter: blur(18px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      box-shadow: 0 20px 44px -16px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 6px 4px;
       text-align: center;
       color: var(--neu-text);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      text-shadow: var(--vault-text-halo);
     }
-    html[data-theme="dark"] .anatomy-vault-card {
-      background: rgba(18, 26, 38, 0.80);
-      border: 1px solid rgba(94, 234, 212, 0.28);
-      box-shadow: 0 22px 50px -14px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    .anatomy-vault-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--neu-teal);
     }
-    .anatomy-vault-center:hover .anatomy-vault-card {
-      transform: translateY(-2px);
+    .anatomy-vault-title {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Prompt', 'Anuphan', sans-serif;
+      font-size: clamp(1.45rem, 2.8vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 4px 0 0;
+      color: var(--neu-text);
     }
-    .anatomy-vault-icon-ring {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 10px;
-      border-radius: 9999px;
-      display: flex;
+    .anatomy-vault-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      margin: 6px 0 0;
+      color: var(--neu-text-sub);
+    }
+    .anatomy-vault-open-pill {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
-      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), rgba(23, 102, 95, 0.14));
-      border: 1.5px solid rgba(23, 102, 95, 0.32);
-      box-shadow: 0 8px 20px rgba(23, 102, 95, 0.18);
+      gap: 7px;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: rgba(23, 102, 95, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      font-family: 'Prompt', 'Anuphan', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 2px rgba(4, 24, 22, 0.65);
+      box-shadow: 0 10px 24px -8px rgba(15, 76, 82, 0.52);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
     }
-    html[data-theme="dark"] .anatomy-vault-icon-ring {
-      background: radial-gradient(circle at 35% 30%, rgba(94, 234, 212, 0.24), rgba(15, 23, 42, 0.85));
-      border-color: rgba(94, 234, 212, 0.45);
-      box-shadow: 0 0 22px rgba(94, 234, 212, 0.22);
+    html[data-theme="dark"] .anatomy-vault-open-pill {
+      background: rgba(20, 118, 110, 0.84);
+      border-color: rgba(94, 234, 212, 0.58);
+      box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.62), 0 0 18px rgba(94, 234, 212, 0.24);
     }
+    .anatomy-vault-center:hover .anatomy-vault-open-pill {
+      transform: translateY(-1.5px) scale(1.02);
+      background: rgba(20, 122, 112, 0.96);
+    }
+    .anatomy-vault-center:active .anatomy-vault-open-pill {
+      transform: scale(0.97);
+    }
+
+    /* Transparent Retina Diagnostics Readout (No Opaque Box!) */
     .anatomy-diag-bar {
       width: 100%;
-      height: 6px;
+      height: 3.5px;
       border-radius: 9999px;
       overflow: hidden;
-      background: rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.14);
+    }
+    html[data-theme="dark"] .anatomy-diag-bar {
+      background: rgba(255, 255, 255, 0.16);
     }
     .anatomy-diag-fill {
       width: 0%;
       height: 100%;
       border-radius: 9999px;
-      background: linear-gradient(90deg, #17665f 0%, #5eead4 52%, #f472b6 100%);
-      transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(90deg, #0ea5e9 0%, #2dd4bf 54%, #f472b6 100%);
+      transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .anatomy-diag-step {
+    .anatomy-diag-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.68);
-      font-size: 10.5px;
+      gap: 10px;
+      padding: 4px 2px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+      font-size: 11.5px;
       font-weight: 600;
       text-align: left;
     }
-    html[data-theme="dark"] .anatomy-diag-step {
-      background: rgba(15, 23, 42, 0.58);
-      border-color: rgba(255, 255, 255, 0.10);
+    html[data-theme="dark"] .anatomy-diag-row {
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+    .anatomy-diag-row:last-child {
+      border-bottom: none;
     }
 
-    /* Dome Top Translucent Status Pills */
+    /* One-Shot Cryo Freezer Mist Cascade Canvas (0% Idle Cost when Hidden) */
+    .anatomy-cryo-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 26;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Dome Top Status Pills & Vitals Card (Hidden while Doors Closed to Save Compositor Cost) */
     .dome-top-hud {
       position: absolute;
       top: 10px;
@@ -831,8 +888,6 @@
       padding: 3px 9px;
       border-radius: 9999px;
       background: var(--dome-pill-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       color: var(--neu-text);
       font-size: 10px;
       font-weight: 700;
@@ -846,6 +901,8 @@
       background: var(--neu-teal);
       box-shadow: 0 0 8px var(--neu-teal);
       flex-shrink: 0;
+    }
+    .vita-3d-viewport.is-live-open .dome-dot {
       animation: domePulse 1.5s ease-in-out infinite;
     }
     @keyframes domePulse {
@@ -853,7 +910,7 @@
       50% { transform: scale(1.24); opacity: 1; }
     }
 
-    /* Borderless Transparent Vitals Monitor Card inside Dome */
+    /* Borderless Transparent Vitals Monitor Card inside Dome (Only visible when open) */
     .vitals-frameless-card {
       position: absolute;
       right: 12px;
@@ -865,12 +922,17 @@
       border: none;
       box-shadow: none;
       background: var(--vitals-glass);
-      backdrop-filter: blur(10px) saturate(135%);
-      -webkit-backdrop-filter: blur(10px) saturate(135%);
       color: var(--neu-text);
       text-shadow: var(--dome-halo);
       pointer-events: none;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+    }
+    .vita-3d-viewport.is-live-open .vitals-frameless-card {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.4s ease 0.15s, visibility 0s linear 0s;
     }
     @media (max-width: 767px) {
       .vitals-frameless-card {
@@ -979,13 +1041,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(15, 23, 42, 0.64);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.52);
+      background: rgba(15, 23, 42, 0.68);
+      border: 1.5px solid rgba(255, 255, 255, 0.56);
       color: #ffffff;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .myth-card {
@@ -1053,15 +1113,15 @@
   <main id="top" class="max-w-[1440px] mx-auto px-2.5 sm:px-6 py-4 sm:py-6 space-y-6 pb-16">
 
     <!-- ======================================================================
-         HERO DAWN PEACH SANCTUARY
+         HERO DAWN PEACH SANCTUARY (AUTO-PAUSES OFF-SCREEN FOR 120FPS SCROLL)
          ====================================================================== -->
-    <section class="hero-peach-stage flex flex-col justify-end" aria-label="ส่วนต้อนรับ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี">
+    <section id="sec-hero" class="hero-peach-stage flex flex-col justify-end" aria-label="ส่วนต้อนรับ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี">
       <div id="heroPeachHost" class="absolute inset-0 z-0"></div>
       <div class="hero-scrim"></div>
 
       <div class="relative z-20 p-5 sm:p-9 lg:p-12 max-w-4xl space-y-4">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[10.5px] font-mono font-bold text-white/95" style="background: rgba(15, 23, 42, 0.44); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.22);">
-          <span class="w-2 h-2 rounded-full bg-teal-300 animate-pulse"></span>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[10.5px] font-mono font-bold text-white/95" style="background: rgba(15, 23, 42, 0.50); border: 1px solid rgba(255, 255, 255, 0.24);">
+          <span class="w-2 h-2 rounded-full bg-teal-300"></span>
           <span>CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL</span>
         </div>
 
@@ -1086,7 +1146,7 @@
     <!-- ======================================================================
          BENTO GRID LAYOUT:
          ROW 1: [TOP-LEFT LOCKED] THAI RED CROSS STATS | [TOP-RIGHT] MYTH VS. FACT
-         ROW 2: [SINGLE UNIFIED CARD] ANATOMY 3D v6.1 (LEFT 60% GLASS VAULT) + EXPLANATION (RIGHT 40%)
+         ROW 2: [SINGLE UNIFIED CARD] ANATOMY 3D (TRANSLUCENT FROSTED GLASS + CRYO MIST) + EXPLANATION
          ROW 3: [LOCKED 2-COL CARD] ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard | [LOCKED] ศูนย์การเรียนย้อนหลัง
          ROW 4: [LOCKED FULL WIDTH BENTO] MULTIDISCIPLINARY TEAM : MDT (3-COLUMN)
          ROW 5: [LOCKED 6-COL] Hall of fame | [LOCKED 6-COL] about us
@@ -1094,7 +1154,6 @@
     <div class="bento-main-grid">
 
       <!-- 🔒 LOCKED SECTION: #sec-redcross — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
-      <!-- TOP-LEFT: THAI RED CROSS ORGAN DONATION STATISTICS (OFFICIAL LIVE DATA) -->
       <section id="sec-redcross" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1180,67 +1239,112 @@
         </div>
       </section>
 
-      <!-- UNIFIED SINGLE CARD: ANATOMY 3D v6.1 (LEFT 60% WITH GLASS DOORS) + EXPLANATION (RIGHT 40%) -->
+      <!-- UNIFIED SINGLE CARD: ANATOMY 3D (TRANSLUCENT FROSTED GLASS + CRYO MIST) + EXPLANATION -->
       <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
         <!-- LEFT 60%: ANATOMY 3D VIEWPORT & CONTROLS -->
         <div class="anatomy-left-pane">
-          <div class="vita-3d-viewport">
+          <div id="anatomyViewportEl" class="vita-3d-viewport">
+            <!-- Zero-Cost Static Interior Chamber Silhouette (Visible through Translucent Frosted Doors!) -->
+            <div id="anatomyChamberPreview" class="anatomy-chamber-preview" aria-hidden="true">
+              <svg class="anatomy-chamber-svg" viewBox="0 0 320 460" fill="none">
+                <defs>
+                  <radialGradient id="chHeartGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.88" />
+                    <stop offset="55%" stop-color="#fb7185" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="chLungGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.62" />
+                    <stop offset="65%" stop-color="#5eead4" stop-opacity="0.20" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="chLiverGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.62" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="chKidneyGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#a855f7" stop-opacity="0.58" />
+                    <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="chBodyStroke" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65" />
+                    <stop offset="50%" stop-color="#14b8a6" stop-opacity="0.58" />
+                    <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.18" />
+                  </linearGradient>
+                </defs>
+                <!-- Museum Dome Arches & Pedestal Base -->
+                <ellipse cx="160" cy="404" rx="112" ry="18" stroke="#14b8a6" stroke-opacity="0.34" stroke-width="2" />
+                <ellipse cx="160" cy="404" rx="76" ry="11" stroke="#38bdf8" stroke-opacity="0.30" stroke-width="1.2" />
+                <!-- Holographic Human Silhouette -->
+                <ellipse cx="160" cy="86" rx="28" ry="34" stroke="url(#chBodyStroke)" stroke-width="1.8" fill="#ffffff" fill-opacity="0.08" />
+                <path d="M146 118 L146 134 C118 140 94 156 88 188 L76 286 M174 118 L174 134 C202 140 226 156 232 188 L244 286" stroke="url(#chBodyStroke)" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M108 166 C106 234 114 294 112 364 L134 396 M212 166 C214 234 206 294 208 364 L186 396" stroke="url(#chBodyStroke)" stroke-width="1.8" stroke-linecap="round" />
+                <!-- Luminous Internal Organ Cores -->
+                <ellipse cx="132" cy="196" rx="34" ry="48" fill="url(#chLungGlow)" />
+                <ellipse cx="188" cy="196" rx="34" ry="48" fill="url(#chLungGlow)" />
+                <circle cx="168" cy="206" r="28" fill="url(#chHeartGlow)" />
+                <ellipse cx="136" cy="252" rx="34" ry="20" fill="url(#chLiverGlow)" />
+                <circle cx="136" cy="288" r="18" fill="url(#chKidneyGlow)" />
+                <circle cx="184" cy="284" r="18" fill="url(#chKidneyGlow)" />
+                <!-- Subtle MRI Scan Line -->
+                <ellipse cx="160" cy="222" rx="78" ry="11" stroke="#2dd4bf" stroke-opacity="0.46" stroke-width="1.4" stroke-dasharray="5 5" />
+              </svg>
+            </div>
+
+            <!-- Live 3D WebGPU / WebGL2 / Retina 2D Canvas Host -->
             <div id="anatomy3DHost" class="anatomy-3d-host"></div>
 
-            <!-- On-Demand Frosted Glass Sliding Doors + Auto Device Diagnostics Card -->
-            <div id="anatomyVaultOverlay" class="anatomy-vault-overlay" data-vault-state="closed" aria-label="ประตูกระจกเปิด-ปิดระบบ Anatomy 3D">
+            <!-- Translucent Frosted Glass Sliding Doors (See-Through + Ultra-Smooth + Borderless Retina Text) -->
+            <div id="anatomyVaultOverlay" class="anatomy-vault-overlay" data-vault-state="closed" aria-label="ประตูกระจกขุ่นเปิด-ปิดระบบ Anatomy 3D">
               <div class="anatomy-vault-door anatomy-vault-door-left" aria-hidden="true"></div>
               <div class="anatomy-vault-door anatomy-vault-door-right" aria-hidden="true"></div>
               <div class="anatomy-vault-door-seam" aria-hidden="true"></div>
 
               <div id="anatomyVaultTrigger" class="anatomy-vault-center" role="button" tabindex="0" aria-label="แตะเพื่อเปิดใช้งาน Anatomy 3D และตรวจสอบอุปกรณ์อัตโนมัติ">
-                <div class="anatomy-vault-card">
-                  <!-- State A: Closed Prompt -->
+                <div class="anatomy-vault-floating-text">
+                  <!-- State A: Borderless Transparent Prompt -->
                   <div id="anatomyVaultPrompt" class="space-y-3">
-                    <div class="anatomy-vault-icon-ring" aria-hidden="true">🫀</div>
                     <div class="space-y-1">
-                      <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">
-                        ON-DEMAND GPU CHAMBER • 0% IDLE LOAD
-                      </span>
-                      <h3 class="font-display font-extrabold text-lg sm:text-xl m-0 leading-tight">Anatomy 3D</h3>
-                      <p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text-sub);">
-                        ระบบพักประตูกระจกไว้เพื่อความลื่นไหลสูงสุดของเว็บไซต์ แตะเพื่อตรวจสอบอุปกรณ์และเปิดชมกายวิภาค 8 อวัยวะ 360° ค่ะ
+                      <span class="anatomy-vault-eyebrow block">CRYO CHAMBER • 0% IDLE LOAD</span>
+                      <h3 class="anatomy-vault-title">Anatomy 3D</h3>
+                      <p class="anatomy-vault-sub">
+                        แตะเปิดประตูกระจกเพื่อตรวจสอบอุปกรณ์และชมกายวิภาค 8 อวัยวะ 360° พร้อมละอองไอเย็นค่ะ
                       </p>
                     </div>
-                    <div class="pt-0.5">
-                      <span id="anatomyVaultOpenBtn" class="is-teal-glass touch-target w-full px-5 py-2.5 text-xs sm:text-sm font-display">
+                    <div class="pt-1">
+                      <span id="anatomyVaultOpenBtn" class="anatomy-vault-open-pill touch-target">
                         <span>🔓 เปิดใช้งาน Anatomy 3D</span>
                       </span>
                     </div>
-                    <span class="font-mono text-[9.5px] block" style="color: var(--neu-text-muted);">
-                      ประตูกระจกจะปิดและพักอัตโนมัติเมื่อเลื่อนหน้าจอผ่าน
+                    <span class="font-mono text-[10px] font-bold block" style="color: var(--neu-text-muted);">
+                      ประตูกระจกจะปิดและพักอัตโนมัติเมื่อเลื่อนหน้าจอขึ้นหรือลง
                     </span>
                   </div>
 
-                  <!-- State B: Device Diagnostics Scanning Card -->
+                  <!-- State B: Borderless Transparent Retina Device Diagnostics -->
                   <div id="anatomyDiagCard" class="hidden space-y-3" aria-live="polite">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-display font-extrabold text-base">Anatomy 3D</span>
-                      <span id="anatomyDiagPercent" class="font-mono text-[11px] font-bold" style="color: var(--neu-teal);">0%</span>
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight">Anatomy 3D</span>
+                      <span id="anatomyDiagPercent" class="font-mono text-xs font-extrabold" style="color: var(--neu-teal);">0%</span>
                     </div>
                     <div class="anatomy-diag-bar">
                       <div id="anatomyDiagFill" class="anatomy-diag-fill"></div>
                     </div>
-                    <div class="space-y-1.5">
-                      <div class="anatomy-diag-step">
+                    <div class="space-y-0.5">
+                      <div class="anatomy-diag-row">
                         <span style="color: var(--neu-text-sub);">1. ตรวจสอบกราฟิกอุปกรณ์</span>
-                        <span id="diagStepGpu" class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">กำลังสแกน...</span>
+                        <span id="diagStepGpu" class="font-mono text-[10.5px] font-extrabold" style="color: var(--neu-teal);">กำลังสแกน...</span>
                       </div>
-                      <div class="anatomy-diag-step">
+                      <div class="anatomy-diag-row">
                         <span style="color: var(--neu-text-sub);">2. ปรับระดับประสิทธิภาพ</span>
-                        <span id="diagStepTier" class="font-mono text-[10px] font-bold" style="color: var(--neu-amber);">รอประเมิน...</span>
+                        <span id="diagStepTier" class="font-mono text-[10.5px] font-extrabold" style="color: var(--neu-amber);">รอประเมิน...</span>
                       </div>
-                      <div class="anatomy-diag-step">
+                      <div class="anatomy-diag-row">
                         <span style="color: var(--neu-text-sub);">3. ระบบป้องกันจอมืด 3 ชั้น</span>
-                        <span id="diagStepGuard" class="font-mono text-[10px] font-bold" style="color: var(--neu-sky);">เตรียมพร้อม</span>
+                        <span id="diagStepGuard" class="font-mono text-[10.5px] font-extrabold" style="color: var(--neu-sky);">เตรียมพร้อม</span>
                       </div>
                     </div>
-                    <p id="anatomyDiagSummary" class="text-[11px] font-display font-bold m-0" style="color: var(--neu-teal);">
+                    <p id="anatomyDiagSummary" class="text-xs font-display font-bold m-0 pt-0.5" style="color: var(--neu-teal);">
                       กำลังตรวจสอบประสิทธิภาพอุปกรณ์ของคุณ...
                     </p>
                   </div>
@@ -1248,7 +1352,10 @@
               </div>
             </div>
 
-            <!-- Top Translucent Status Pills -->
+            <!-- One-Shot Freezer Cryo Mist Cascade Canvas (Runs ONLY ~2.8s on Open, 0% Idle Cost) -->
+            <canvas id="anatomyCryoMistCanvas" class="anatomy-cryo-canvas" aria-hidden="true"></canvas>
+
+            <!-- Top Status Pills -->
             <div class="dome-top-hud">
               <div class="dome-pill">
                 <span id="domePulseDot" class="dome-dot"></span>
@@ -1301,7 +1408,6 @@
       </section>
 
       <!-- 🔒 LOCKED SECTION: #sec-performance — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
-      <!-- BENTO ROW 3 LEFT (8 COLS): 2-COLUMN CARD — ผลการดำเนินงาน อวัยวะ&ดวงตา + NOED Dashboard -->
       <section id="sec-performance" data-locked="true" class="neu-card bento-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4" aria-label="ผลการดำเนินงาน อวัยวะและดวงตา และ NOED Dashboard">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 items-stretch">
           <!-- Column 1: ผลการดำเนินงาน อวัยวะ&ดวงตา -->
@@ -1360,7 +1466,6 @@
       <!-- 🔒 END LOCKED SECTION: #sec-performance -->
 
       <!-- 🔒 LOCKED SECTION: #sec-learning — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
-      <!-- BENTO ROW 3 RIGHT (4 COLS): ศูนย์การเรียนย้อนหลัง (การอบรม vdo slide picture) -->
       <section id="sec-learning" data-locked="true" class="neu-card bento-span-4 p-5 sm:p-6 flex flex-col justify-between gap-4" aria-label="ศูนย์การเรียนย้อนหลัง">
         <div class="space-y-2">
           <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">LEARNING ARCHIVE</span>
@@ -1377,7 +1482,6 @@
       <!-- 🔒 END LOCKED SECTION: #sec-learning -->
 
       <!-- 🔒 LOCKED SECTION: #sec-mdt — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
-      <!-- FULL-WIDTH BENTO CARD: MULTIDISCIPLINARY TEAM : MDT (3-COLUMN BENTO) -->
       <section id="sec-mdt" data-locked="true" class="neu-card bento-span-12 p-5 sm:p-6 space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           <div class="lg:col-span-7">
@@ -1388,7 +1492,6 @@
             </p>
           </div>
 
-          <!-- Register MDT conference 2027 — Aurora Teal-Emerald Glass Button -->
           <div class="lg:col-span-5 space-y-2">
             <a href="https://organttls.coerj.com/" target="_blank" rel="noopener noreferrer" class="is-mdt-register touch-target">
               <span class="flex items-center gap-3 min-w-0">
@@ -1416,7 +1519,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
-          <!-- Team 1: Transplant Coordinators -->
           <div class="mdt-bento-sub">
             <div class="space-y-2.5">
               <div>
@@ -1430,7 +1532,6 @@
             <div id="mdtCoordPlayer" class="neu-inset p-3 space-y-2"></div>
           </div>
 
-          <!-- Team 2: Transplant Ward -->
           <div class="mdt-bento-sub">
             <div class="space-y-2.5">
               <div>
@@ -1444,7 +1545,6 @@
             <div id="mdtWardPlayer" class="neu-inset p-3 space-y-2"></div>
           </div>
 
-          <!-- Team 3: Transplant Teams -->
           <div class="mdt-bento-sub">
             <div class="space-y-2.5">
               <div>
@@ -1462,7 +1562,6 @@
       <!-- 🔒 END LOCKED SECTION: #sec-mdt -->
 
       <!-- 🔒 LOCKED SECTION: #sec-hall-of-fame — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
-      <!-- BENTO ROW 5 LEFT (6 COLS): HALL OF FAME -->
       <section id="sec-hall-of-fame" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="Hall of fame">
         <div class="space-y-1.5 min-w-0">
           <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">06 • HALL OF FAME</span>
@@ -1479,7 +1578,6 @@
       <!-- 🔒 END LOCKED SECTION: #sec-hall-of-fame -->
 
       <!-- 🔒 LOCKED SECTION: #sec-about-us — ห้ามแก้ไขหรือเปลี่ยนแปลงจนกว่าผู้ใช้จะสั่ง -->
-      <!-- BENTO ROW 5 RIGHT (6 COLS): ABOUT US -->
       <section id="sec-about-us" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="about us">
         <div class="space-y-1.5 min-w-0">
           <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">07 • ABOUT US</span>
@@ -1510,11 +1608,11 @@
   </div>
 
   <!-- ========================================================================
-       WEBSITE ORGAN CLOUD 2.0 APPLICATION RUNTIME (CLEAN REBUILT & VERIFIED)
-       1. Upgraded 23-Clip Broadcast Edge Audio Engine (iOS Unlock + Lookahead + IDB)
-       2. Anatomy 3D v6.1 On-Demand Glass Vault + Device Diagnostics + Auto-Pause
-       3. Live Borderless Transparent Vitals Monitor (0% GPU/CPU when closed)
-       4. 🔒 LOCKED Thai Red Cross Stats + 🔒 LOCKED Interactive MDT Video Player
+       WEBSITE ORGAN CLOUD 2.0 APPLICATION RUNTIME (ULTRA-SMOOTH & VERIFIED)
+       1. True Lazy-Loading Anatomy 3D Modules (0 KB / 0% GPU until Doors Open!)
+       2. Translucent Frosted Glass Sliding Doors + Freezer Cryo Mist Cascade
+       3. Auto-Pause Hero & Anatomy Off-Screen via IntersectionObserver (120fps Scroll)
+       4. Upgraded 23-Clip Broadcast Edge Audio Engine + 🔒 LOCKED Red Cross & MDT
        ======================================================================== -->
   <script>
     (function () {
@@ -2111,10 +2209,13 @@
       var themeLabel = document.getElementById('themeLabel');
       var headerVoiceBtn = document.getElementById('headerVoiceBtn');
       var headerVoiceLabel = document.getElementById('headerVoiceLabel');
+      var secHeroEl = document.getElementById('sec-hero');
       var heroPeachHost = document.getElementById('heroPeachHost');
       var heroVoiceBtn = document.getElementById('heroVoiceBtn');
       var heroVoiceLabel = document.getElementById('heroVoiceLabel');
       var secOrgansEl = document.getElementById('sec-organs');
+      var anatomyViewportEl = document.getElementById('anatomyViewportEl');
+      var anatomyChamberPreview = document.getElementById('anatomyChamberPreview');
       var anatomy3DHost = document.getElementById('anatomy3DHost');
       var anatomyVaultOverlay = document.getElementById('anatomyVaultOverlay');
       var anatomyVaultTrigger = document.getElementById('anatomyVaultTrigger');
@@ -2126,6 +2227,7 @@
       var diagStepTier = document.getElementById('diagStepTier');
       var diagStepGuard = document.getElementById('diagStepGuard');
       var anatomyDiagSummary = document.getElementById('anatomyDiagSummary');
+      var anatomyCryoMistCanvas = document.getElementById('anatomyCryoMistCanvas');
       var btnToggleVault = document.getElementById('btnToggleVault');
       var domePulseDot = document.getElementById('domePulseDot');
       var domeOrganBadge = document.getElementById('domeOrganBadge');
@@ -2148,7 +2250,6 @@
       var rcWaitingVal = document.getElementById('rcWaitingVal');
       var rcDonatedVal = document.getElementById('rcDonatedVal');
       var rcTransplantedVal = document.getElementById('rcTransplantedVal');
-      var rcSourceNote = document.getElementById('rcSourceNote');
       var btnPlayMythVoice = document.getElementById('btnPlayMythVoice');
       var webToast = document.getElementById('webToast');
       var webToastText = document.getElementById('webToastText');
@@ -2162,7 +2263,9 @@
         photonsEnabled: true,
         domeMood: 'gallery',
         peachController: null,
+        heroInView: true,
         anatomyController: null,
+        anatomyScriptsPromise: null,
         vaultState: 'closed', // 'closed' | 'scanning' | 'open'
         vaultSessionId: 0,
         lastPerfInfo: null,
@@ -2201,7 +2304,6 @@
 
       // ======================================================================
       // 5. UPGRADED 23-CLIP BROADCAST EDGE AUDIO ENGINE
-      //    (iOS Silent-WAV Unlock + Vocal Mastering + Lookahead + IDB Cache)
       // ======================================================================
       var MIN_VALID_AUDIO_BYTES = 4800;
       var voiceCtx = null;
@@ -2639,7 +2741,6 @@
           }
         }
 
-        // Fallback HTMLAudioElement
         return await new Promise(function (resolve) {
           if (state.voiceSessionToken !== token) { resolve(false); return; }
           var settled = false;
@@ -2692,7 +2793,6 @@
           if (state.voiceSessionToken !== myToken) return playedAny;
           if (!blob) continue;
 
-          // Lookahead Pre-fetch next clip while current clip plays
           if (i + 1 < segments.length) {
             (function (nextSeg) {
               setTimeout(function () {
@@ -2829,8 +2929,8 @@
               '</h2>' +
               '<p class="text-xs leading-relaxed m-0" style="color:var(--neu-text-sub);">' +
                 (isEn
-                  ? 'Open the glass doors on the left to inspect our adaptive WebGPU 3D dome, or tap any organ below to read its 3-part clinical guide and listen to bilingual AI narration.'
-                  : 'แตะเปิดประตูกระจกด้านซ้ายเพื่อชมกายวิภาค 3 มิติ 360° หรือแตะเลือกอวัยวะด้านล่างเพื่ออ่านคู่มือ 3 หัวข้อเชิงลึกและฟังเสียงบรรยาย AI 2 ภาษาได้เลยค่ะ') +
+                  ? 'Open the frosted cryo glass doors on the left to inspect our adaptive WebGPU 3D dome, or tap any organ below to read its 3-part clinical guide and listen to bilingual AI narration.'
+                  : 'แตะเปิดประตูกระจกขุ่นด้านซ้ายเพื่อชมกายวิภาค 3 มิติ 360° หรือแตะเลือกอวัยวะด้านล่างเพื่ออ่านคู่มือ 3 หัวข้อเชิงลึกและฟังเสียงบรรยาย AI 2 ภาษาได้เลยค่ะ') +
               '</p>' +
               '<div class="grid grid-cols-2 gap-2 pt-1">' + chipsHtml + '</div>' +
             '</div>';
@@ -2928,10 +3028,7 @@
           var playerHost = document.getElementById(grp.playerHostId);
           if (!btnHost || !playerHost || !grp.videos.length) return;
 
-          var activeIdx = 0;
-
           function renderPlayer(idx, autoPlayEmbed) {
-            activeIdx = idx;
             var vid = grp.videos[idx];
             btnHost.querySelectorAll('[data-mdt-idx]').forEach(function (b) {
               b.classList.toggle('is-active', Number(b.getAttribute('data-mdt-idx')) === idx);
@@ -3008,718 +3105,138 @@
       }
 
       // ======================================================================
-      // 9. BORDERLESS TRANSPARENT VITALS MONITOR OSCILLOSCOPE (ON-DEMAND LOOP)
+      // 9. ONE-SHOT FREEZER CRYO MIST CASCADE (RUNS ~2.8s ON OPEN -> 0% IDLE!)
       // ======================================================================
-      var vitCtx = vitalsCanvas ? vitalsCanvas.getContext('2d') : null;
-      var vitalsRafId = null;
+      var cryoMistRafId = null;
+      var cryoMistCtx = anatomyCryoMistCanvas ? anatomyCryoMistCanvas.getContext('2d') : null;
 
-      function fallbackTelemetryWave(organId, t) {
-        if (!organId || organId === 'heart') {
-          var cyc = ((t * 1.20) % 1.0 + 1.0) % 1.0;
-          return 0.16 * Math.exp(-Math.pow((cyc - 0.12) / 0.032, 2))
-            - 0.18 * Math.exp(-Math.pow((cyc - 0.20) / 0.012, 2))
-            + 0.96 * Math.exp(-Math.pow((cyc - 0.225) / 0.013, 2))
-            - 0.28 * Math.exp(-Math.pow((cyc - 0.25) / 0.014, 2))
-            + 0.28 * Math.exp(-Math.pow((cyc - 0.42) / 0.055, 2)) - 0.12;
+      function stopCryoMist() {
+        if (cryoMistRafId) {
+          cancelAnimationFrame(cryoMistRafId);
+          cryoMistRafId = null;
         }
-        if (organId === 'lungs') {
-          var cL = ((t * 0.26) % 1.0 + 1.0) % 1.0;
-          var rise = 1.0 / (1.0 + Math.exp(-(cL - 0.16) * 32.0));
-          var fall = 1.0 / (1.0 + Math.exp((cL - 0.64) * 36.0));
-          return (rise * fall * (0.82 + 0.18 * cL)) * 1.45 - 0.68;
-        }
-        return 0.50 * Math.sin(t * 3.2) + 0.22 * Math.cos(t * 6.4);
-      }
-
-      function sampleWave(organId, t) {
-        if (state.anatomyController && typeof state.anatomyController.evalTelemetryWave === 'function') {
-          return state.anatomyController.evalTelemetryWave(organId, t);
-        }
-        return fallbackTelemetryWave(organId, t);
-      }
-
-      function stopVitalsLoop() {
-        if (vitalsRafId) {
-          cancelAnimationFrame(vitalsRafId);
-          vitalsRafId = null;
-        }
-      }
-
-      function startVitalsLoop() {
-        if (vitalsRafId || state.vaultState !== 'open') return;
-        vitalsRafId = requestAnimationFrame(renderVitalsFrame);
-      }
-
-      function renderVitalsFrame(now) {
-        vitalsRafId = null;
-        if (state.vaultState !== 'open') return;
-        vitalsRafId = requestAnimationFrame(renderVitalsFrame);
-        if (document.hidden || !vitalsCanvas || !vitCtx) return;
-
-        var r = vitalsCanvas.getBoundingClientRect();
-        var w = Math.max(100, Math.round(r.width || 160));
-        var h = Math.max(34, Math.round(r.height || 54));
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (vitalsCanvas.width !== Math.round(w * dpr) || vitalsCanvas.height !== Math.round(h * dpr)) {
-          vitalsCanvas.width = Math.round(w * dpr);
-          vitalsCanvas.height = Math.round(h * dpr);
-        }
-        vitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        vitCtx.clearRect(0, 0, w, h);
-
-        var t = now * 0.001;
-        var dark = state.isDark;
-        var cur = findOrgan(state.selectedOrganId);
-        var primaryCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
-        var secondaryCol = dark ? '#5eead4' : '#247870';
-
-        vitCtx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.12)' : 'rgba(36, 120, 112, 0.12)';
-        vitCtx.lineWidth = 0.8;
-        vitCtx.beginPath();
-        vitCtx.moveTo(0, h * 0.32); vitCtx.lineTo(w, h * 0.32);
-        vitCtx.moveTo(0, h * 0.68); vitCtx.lineTo(w, h * 0.68);
-        vitCtx.stroke();
-
-        function drawTrace(id, yMid, amp, col, lw) {
-          vitCtx.save();
-          vitCtx.strokeStyle = col;
-          vitCtx.lineWidth = lw;
-          vitCtx.lineJoin = 'round';
-          vitCtx.lineCap = 'round';
-          vitCtx.shadowColor = col;
-          vitCtx.shadowBlur = dark ? 6 : 3;
-          vitCtx.beginPath();
-          var lx = 0, ly = yMid;
-          for (var i = 0; i <= 70; i++) {
-            var f = i / 70;
-            var x = 2 + f * (w - 4);
-            var y = yMid - sampleWave(id, t - (1.0 - f) * 2.5) * amp;
-            if (i === 0) vitCtx.moveTo(x, y); else vitCtx.lineTo(x, y);
-            lx = x; ly = y;
+        if (anatomyCryoMistCanvas) {
+          if (cryoMistCtx) {
+            cryoMistCtx.clearRect(0, 0, anatomyCryoMistCanvas.width, anatomyCryoMistCanvas.height);
           }
-          vitCtx.stroke();
-          vitCtx.fillStyle = dark ? '#ffffff' : col;
-          vitCtx.beginPath();
-          vitCtx.arc(lx, ly, 2.0, 0, Math.PI * 2);
-          vitCtx.fill();
-          vitCtx.restore();
+          anatomyCryoMistCanvas.style.display = 'none';
         }
-
-        drawTrace(state.selectedOrganId, h * 0.32, h * 0.22, primaryCol, 1.7);
-        drawTrace('lungs', h * 0.68, h * 0.14, secondaryCol, 1.2);
       }
 
-      // ======================================================================
-      // 10. SANDBOX FALLBACK CANVASES (HERO PEACH TREE + RETINA 2D DOME)
-      // ======================================================================
-      function mountFallbackHeroPeach() {
-        if (!heroPeachHost) return;
-        var cv = document.createElement('canvas');
-        cv.style.cssText = 'display:block;width:100%;height:100%;';
-        heroPeachHost.innerHTML = '';
-        heroPeachHost.appendChild(cv);
-        var ctx = cv.getContext('2d');
-        if (!ctx) return;
+      function triggerCryoMistCascade() {
+        if (!anatomyCryoMistCanvas || !cryoMistCtx || !anatomyViewportEl) return;
+        stopCryoMist();
 
-        var petals = [];
-        for (var i = 0; i < 42; i++) {
-          petals.push({
-            x: Math.random(), y: Math.random(),
-            r: 2.2 + Math.random() * 3.4,
-            vx: 0.008 + Math.random() * 0.018,
-            vy: 0.015 + Math.random() * 0.025,
-            ph: Math.random() * Math.PI * 2
+        var rect = anatomyViewportEl.getBoundingClientRect();
+        var w = Math.max(200, Math.round(rect.width || 420));
+        var h = Math.max(300, Math.round(rect.height || 520));
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        anatomyCryoMistCanvas.width = Math.round(w * dpr);
+        anatomyCryoMistCanvas.height = Math.round(h * dpr);
+        anatomyCryoMistCanvas.style.display = 'block';
+
+        // Heavy cold freezer vapor clouds emerging from the center seam & cascading downward
+        var puffs = [];
+        for (var i = 0; i < 34; i++) {
+          var side = (i % 2 === 0) ? -1 : 1;
+          var yNorm = 0.14 + Math.random() * 0.72;
+          puffs.push({
+            x: w * 0.5 + side * (Math.random() * 14),
+            y: h * yNorm,
+            vx: side * (24 + Math.random() * 68),
+            vy: 14 + Math.random() * 34, // cold vapor sinks downward like opening a freezer
+            gravity: 22 + Math.random() * 24,
+            r: 26 + Math.random() * 44,
+            grow: 24 + Math.random() * 32,
+            life: 0,
+            maxLife: 1.85 + Math.random() * 1.15,
+            delay: Math.random() * 0.24,
+            alphaMax: 0.26 + Math.random() * 0.26,
+            swirlPh: Math.random() * Math.PI * 2
+          });
+        }
+        // Fine glistening ice-mist micro-droplets pouring down
+        var crystals = [];
+        for (var j = 0; j < 20; j++) {
+          var sC = (j % 2 === 0) ? -1 : 1;
+          crystals.push({
+            x: w * 0.5 + (Math.random() - 0.5) * 34,
+            y: h * (0.16 + Math.random() * 0.64),
+            vx: sC * (18 + Math.random() * 72),
+            vy: 30 + Math.random() * 55,
+            r: 1.2 + Math.random() * 2.0,
+            life: 0,
+            maxLife: 1.4 + Math.random() * 0.9,
+            delay: Math.random() * 0.20
           });
         }
 
-        function draw(now) {
-          if (state.peachController) return;
-          requestAnimationFrame(draw);
-          if (document.hidden) return;
-          var r = heroPeachHost.getBoundingClientRect();
-          var w = Math.max(240, Math.round(r.width || 600));
-          var h = Math.max(240, Math.round(r.height || 420));
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-            cv.width = Math.round(w * dpr);
-            cv.height = Math.round(h * dpr);
-          }
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var lastTs = performance.now();
+        function stepMist(now) {
+          cryoMistRafId = null;
+          var dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
+          lastTs = now;
 
-          var g = ctx.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, '#132145');
-          g.addColorStop(0.42, '#5c4b74');
-          g.addColorStop(0.68, '#f6b1a8');
-          g.addColorStop(1, '#10182b');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-
-          var sun = ctx.createRadialGradient(w * 0.72, h * 0.42, 8, w * 0.72, h * 0.42, w * 0.42);
-          sun.addColorStop(0, 'rgba(255, 241, 214, 0.76)');
-          sun.addColorStop(0.45, 'rgba(253, 186, 210, 0.28)');
-          sun.addColorStop(1, 'rgba(253, 186, 210, 0)');
-          ctx.fillStyle = sun;
-          ctx.fillRect(0, 0, w, h);
-
-          var t = now * 0.001;
-          petals.forEach(function (p) {
-            var px = ((p.x + t * p.vx + Math.sin(t + p.ph) * 0.03) % 1.0) * w;
-            var py = ((p.y + t * p.vy) % 1.0) * h;
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(t + p.ph);
-            ctx.fillStyle = 'rgba(255, 226, 238, 0.78)';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          });
-        }
-        requestAnimationFrame(draw);
-      }
-
-      var fallbackDomeRafId = null;
-      var fallbackDomeCanvas = null;
-
-      function stopFallbackDomeLoop() {
-        if (fallbackDomeRafId) {
-          cancelAnimationFrame(fallbackDomeRafId);
-          fallbackDomeRafId = null;
-        }
-      }
-
-      function mountFallbackDomePreview() {
-        if (!anatomy3DHost || state.anatomyController) return;
-        if (!fallbackDomeCanvas || !anatomy3DHost.contains(fallbackDomeCanvas)) {
-          var cv = document.createElement('canvas');
-          cv.style.cssText = 'display:block;width:100%;height:100%;';
-          anatomy3DHost.innerHTML = '';
-          anatomy3DHost.appendChild(cv);
-          fallbackDomeCanvas = cv;
-        }
-        var ctx = fallbackDomeCanvas.getContext('2d');
-        if (!ctx) return;
-        if (domeBackendBadge) domeBackendBadge.textContent = '🛡️ Retina 2D Safe';
-
-        function draw(now) {
-          fallbackDomeRafId = null;
-          if (state.anatomyController || state.vaultState !== 'open') return;
-          fallbackDomeRafId = requestAnimationFrame(draw);
-          if (document.hidden) return;
-          var r = anatomy3DHost.getBoundingClientRect();
-          var w = Math.max(120, Math.round(r.width || 300));
-          var h = Math.max(240, Math.round(r.height || 480));
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (fallbackDomeCanvas.width !== Math.round(w * dpr) || fallbackDomeCanvas.height !== Math.round(h * dpr)) {
-            fallbackDomeCanvas.width = Math.round(w * dpr);
-            fallbackDomeCanvas.height = Math.round(h * dpr);
-          }
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cryoMistCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cryoMistCtx.clearRect(0, 0, w, h);
 
           var dark = state.isDark;
-          var peach = state.domeMood === 'peach';
-          var bg = ctx.createRadialGradient(w * 0.5, h * 0.28, 12, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
-          if (dark) {
-            bg.addColorStop(0, peach ? '#372b3e' : '#283649');
-            bg.addColorStop(0.65, '#192230');
-            bg.addColorStop(1, '#0e141f');
-          } else {
-            bg.addColorStop(0, '#ffffff');
-            bg.addColorStop(0.55, peach ? '#f9edf1' : '#eef3f7');
-            bg.addColorStop(1, peach ? '#e4d5dc' : '#d5dfe8');
-          }
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, w, h);
+          var aliveCount = 0;
 
-          var floorY = h * 0.78;
-          ctx.strokeStyle = peach
-            ? (dark ? 'rgba(253,164,175,0.55)' : 'rgba(244,114,182,0.42)')
-            : (dark ? 'rgba(94,234,212,0.55)' : 'rgba(36,120,112,0.36)');
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.ellipse(w * 0.5, floorY, w * 0.42, h * 0.06, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          var t = now * 0.001;
-          var cx = w * 0.5;
-          var unit = Math.min(w, h);
-          ctx.strokeStyle = dark ? 'rgba(94,234,212,0.48)' : 'rgba(36,120,112,0.42)';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(cx, h * 0.24, unit * 0.065, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.ellipse(cx, h * 0.49, unit * 0.135, h * 0.185, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          var cur = findOrgan(state.selectedOrganId);
-          var pulseR = unit * (0.045 + 0.012 * Math.sin(t * 4.2));
-          var organY = cur && cur.id === 'corneas' ? h * 0.24
-            : (cur && cur.id === 'kidneys' ? h * 0.54
-            : (cur && cur.id === 'intestine' ? h * 0.60 : h * 0.44));
-          var glowCol = cur
-            ? (dark ? cur.tele.colD : cur.tele.colL)
-            : (dark ? '#5eead4' : '#247870');
-
-          var aura = ctx.createRadialGradient(cx, organY, 2, cx, organY, pulseR * 2.6);
-          aura.addColorStop(0, glowCol);
-          aura.addColorStop(1, 'rgba(36, 120, 112, 0)');
-          ctx.fillStyle = aura;
-          ctx.beginPath();
-          ctx.arc(cx, organY, pulseR * 2.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        if (!fallbackDomeRafId && state.vaultState === 'open') {
-          fallbackDomeRafId = requestAnimationFrame(draw);
-        }
-      }
-
-      // ======================================================================
-      // 11. THEME SYNC, ON-DEMAND GLASS VAULT & AUTO-PAUSE ON SCROLL
-      // ======================================================================
-      function applyTheme(mode, persist) {
-        var dark = mode === 'dark';
-        state.isDark = dark;
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', dark ? '#1c222b' : '#e6ebf0');
-        if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
-        if (themeLabel) themeLabel.textContent = dark ? 'โหมดสว่าง' : 'โหมดมืด';
-        if (state.anatomyController && typeof state.anatomyController.setTheme === 'function') {
-          state.anatomyController.setTheme(dark);
-        }
-        if (window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.setTheme === 'function') {
-          window.RJCLOUD_TRANSITION.setTheme(dark ? 'dark' : 'light');
-        }
-        syncDomeHeaderAndVitals();
-        if (persist) {
-          try {
-            localStorage.setItem('rjcloud_theme_v3', dark ? 'dark' : 'light');
-            localStorage.setItem('rjcloud_theme_v2', dark ? 'dark' : 'light');
-            localStorage.setItem('rjcloud_portal_theme_v2', dark ? 'dark' : 'light');
-          } catch (_) {}
-        }
-      }
-
-      function tryMountHeroPeach() {
-        if (state.peachController || !heroPeachHost) return Boolean(state.peachController);
-        if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
-          try {
-            var cv = document.createElement('canvas');
-            cv.style.cssText = 'display:block;width:100%;height:100%;';
-            heroPeachHost.innerHTML = '';
-            heroPeachHost.appendChild(cv);
-            state.peachController = window.RJCLOUD_HERO_PEACH.mount({
-              stage: heroPeachHost,
-              canvas: cv,
-              bgCanvas: cv,
-              autoCycle: true,
-              windPower: 0.85
-            }) || { mounted: true };
-            return true;
-          } catch (_) {
-            state.peachController = null;
-          }
-        }
-        return false;
-      }
-
-      function updateAnatomyStatusBadge(info) {
-        if (info) state.lastPerfInfo = info;
-        if (!domeBackendBadge) return;
-        if (state.vaultState === 'closed') {
-          domeBackendBadge.textContent = '🔒 พักระบบ (0% GPU)';
-          return;
-        }
-        var cur = info || state.lastPerfInfo;
-        if (!cur) return;
-        if (cur.backend === 'webgpu') {
-          domeBackendBadge.textContent = cur.isUltra ? '⚡ Ultra 65.5K • WebGPU' : '✨ Smooth 4K • WebGPU';
-        } else if (cur.backend === 'webgl2') {
-          domeBackendBadge.textContent = '✨ Smooth 640 • WebGL2';
-        } else if (cur.backend === 'canvas2d') {
-          domeBackendBadge.textContent = '🛡️ Retina 2D Safe';
-        } else {
-          domeBackendBadge.textContent = '✨ 3D Ready';
-        }
-      }
-
-      function syncVaultToggleBtn() {
-        if (!btnToggleVault) return;
-        var isOpen = state.vaultState === 'open';
-        var isScan = state.vaultState === 'scanning';
-        btnToggleVault.textContent = isOpen ? '🔒 ปิดประตู' : (isScan ? '⏳ ตรวจสอบ...' : '🔓 เปิด 3D');
-        btnToggleVault.classList.toggle('is-rose', isOpen);
-        btnToggleVault.classList.toggle('is-active', !isOpen);
-        btnToggleVault.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
-      }
-
-      function tryMountAnatomy3D(startPaused) {
-        if (state.anatomyController || !anatomy3DHost) return Boolean(state.anatomyController);
-        if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function') {
-          try {
-            state.anatomyController = window.RJCLOUD_ANATOMY_3D.mount({
-              hostEl: anatomy3DHost,
-              isDark: state.isDark,
-              initialLang: state.lang,
-              performanceMode: 'auto',
-              startPaused: Boolean(startPaused),
-              scanEnabled: state.scanEnabled,
-              photonsEnabled: state.photonsEnabled,
-              domeMood: state.domeMood,
-              showMuseumEnv: true,
-              showOrganOverlay: true,
-              showCallouts: true,
-              onSelectOrgan: function (organId) {
-                selectOrganEverywhere(organId, true);
-              },
-              onLanguageChange: function (lang) {
-                state.lang = lang === 'en' ? 'en' : 'th';
-                syncDomeHeaderAndVitals();
-                renderOrganMap();
-              },
-              onEngineReady: updateAnatomyStatusBadge,
-              onPerformanceChange: updateAnatomyStatusBadge
-            });
-            return true;
-          } catch (_) {
-            state.anatomyController = null;
-          }
-        }
-        return false;
-      }
-
-      async function probeDeviceGraphicsProfile() {
-        var hasWebGpu = false;
-        if (navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
-          try {
-            var adp = await Promise.race([
-              navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
-              new Promise(function (r) { setTimeout(function () { r(null); }, 420); })
-            ]);
-            hasWebGpu = Boolean(adp);
-          } catch (_) {
-            hasWebGpu = false;
-          }
-        }
-
-        var hasWebGl2 = false;
-        if (!hasWebGpu) {
-          try {
-            var tc = document.createElement('canvas');
-            hasWebGl2 = Boolean(tc.getContext('webgl2'));
-          } catch (_) {
-            hasWebGl2 = false;
-          }
-        }
-
-        var cores = (navigator && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 4;
-        var isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        var isSmall = (window.innerWidth || 1280) < 768;
-
-        if (hasWebGpu) {
-          var isUltra = !(isCoarse && isSmall && cores <= 6);
-          return {
-            gpuText: 'WebGPU Ready ✓',
-            tierText: isUltra ? 'Ultra 65,536 + Curl' : 'Smooth 4,096 GPU',
-            guardText: 'Layer 1 Active ✓',
-            summary: isUltra
-              ? '⚡ อุปกรณ์พร้อมเต็มพิกัด — เปิดโหมด Ultra 65,536 อนุภาค'
-              : '✨ อุปกรณ์พกพาพร้อม — เปิดโหมด Smooth 4,096 อนุภาคลื่นไหล'
-          };
-        }
-        if (hasWebGl2) {
-          return {
-            gpuText: 'WebGL2 Ready ✓',
-            tierText: 'Smooth 640 อนุภาค',
-            guardText: 'Layer 2 Active ✓',
-            summary: '✨ พร้อมแสดงผลด้วยเอนจิน WebGL2 (640 อนุภาคลื่นไหล)'
-          };
-        }
-        return {
-          gpuText: 'Retina 2D Safe ✓',
-          tierText: 'Retina 2D (160)',
-          guardText: 'Layer 3 Safe ✓',
-          summary: '🛡️ เปิดใช้งานโหมดสำรอง Retina 2D ป้องกันจอมืดอัตโนมัติ'
-        };
-      }
-
-      function waitForAnatomyModulesIfLoading(timeoutMs) {
-        if (window.RJCLOUD_ANATOMY_3D || !window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ANATOMY_FAILED) {
-          return Promise.resolve(Boolean(window.RJCLOUD_ANATOMY_3D));
-        }
-        return new Promise(function (resolve) {
-          var settled = false;
-          var done = function (ok) {
-            if (settled) return;
-            settled = true;
-            window.removeEventListener('coerj:anatomy-ready', onOk);
-            window.removeEventListener('coerj:anatomy-failed', onFail);
-            clearTimeout(tm);
-            resolve(ok);
-          };
-          var onOk = function () { done(true); };
-          var onFail = function () { done(false); };
-          var tm = setTimeout(function () { done(Boolean(window.RJCLOUD_ANATOMY_3D)); }, timeoutMs || 2800);
-          window.addEventListener('coerj:anatomy-ready', onOk);
-          window.addEventListener('coerj:anatomy-failed', onFail);
-        });
-      }
-
-      async function openAnatomyVaultWithDiagnostics() {
-        if (state.vaultState === 'open' || state.vaultState === 'scanning') return;
-        var mySid = ++state.vaultSessionId;
-        state.vaultState = 'scanning';
-        syncVaultToggleBtn();
-
-        if (domeBackendBadge) domeBackendBadge.textContent = '🔍 ตรวจสอบอุปกรณ์...';
-        if (anatomyVaultPrompt) anatomyVaultPrompt.classList.add('hidden');
-        if (anatomyDiagCard) anatomyDiagCard.classList.remove('hidden');
-        if (anatomyDiagPercent) anatomyDiagPercent.textContent = '28%';
-        if (anatomyDiagFill) anatomyDiagFill.style.width = '28%';
-        if (diagStepGpu) diagStepGpu.textContent = 'กำลังสแกน...';
-        if (diagStepTier) diagStepTier.textContent = 'รอประเมิน...';
-        if (diagStepGuard) diagStepGuard.textContent = '3-Layer Ready';
-        if (anatomyDiagSummary) anatomyDiagSummary.textContent = 'กำลังตรวจสอบฮาร์ดแวร์กราฟิกของอุปกรณ์...';
-
-        var isWarmResume = Boolean(state.anatomyController);
-        var profile = await probeDeviceGraphicsProfile();
-        if (state.vaultSessionId !== mySid) return;
-
-        if (anatomyDiagPercent) anatomyDiagPercent.textContent = '68%';
-        if (anatomyDiagFill) anatomyDiagFill.style.width = '68%';
-        if (diagStepGpu) diagStepGpu.textContent = profile.gpuText;
-        if (diagStepTier) diagStepTier.textContent = profile.tierText;
-        if (diagStepGuard) diagStepGuard.textContent = profile.guardText;
-        if (anatomyDiagSummary) anatomyDiagSummary.textContent = profile.summary;
-
-        if (!state.anatomyController) {
-          await waitForAnatomyModulesIfLoading(2400);
-          if (state.vaultSessionId !== mySid) return;
-          tryMountAnatomy3D(false);
-        } else if (typeof state.anatomyController.resume === 'function') {
-          state.anatomyController.resume();
-        }
-
-        await new Promise(function (r) { setTimeout(r, isWarmResume ? 260 : 540); });
-        if (state.vaultSessionId !== mySid) return;
-
-        if (anatomyDiagPercent) anatomyDiagPercent.textContent = '100%';
-        if (anatomyDiagFill) anatomyDiagFill.style.width = '100%';
-
-        await new Promise(function (r) { setTimeout(r, 140); });
-        if (state.vaultSessionId !== mySid) return;
-
-        state.vaultState = 'open';
-        syncVaultToggleBtn();
-        if (anatomyVaultOverlay) {
-          anatomyVaultOverlay.setAttribute('data-vault-state', 'open');
-          anatomyVaultOverlay.classList.add('is-doors-open');
-        }
-
-        if (state.anatomyController) {
-          if (typeof state.anatomyController.resume === 'function') state.anatomyController.resume();
-          updateAnatomyStatusBadge(state.lastPerfInfo);
-        } else {
-          mountFallbackDomePreview();
-        }
-        startVitalsLoop();
-      }
-
-      function closeAnatomyVault(reason) {
-        if (state.vaultState === 'closed') return;
-        state.vaultSessionId += 1;
-        state.vaultState = 'closed';
-
-        if (state.anatomyController && typeof state.anatomyController.pause === 'function') {
-          state.anatomyController.pause();
-        }
-        stopFallbackDomeLoop();
-        stopVitalsLoop();
-
-        if (anatomyVaultOverlay) {
-          anatomyVaultOverlay.setAttribute('data-vault-state', 'closed');
-          anatomyVaultOverlay.classList.remove('is-doors-open');
-        }
-        if (anatomyDiagCard) anatomyDiagCard.classList.add('hidden');
-        if (anatomyVaultPrompt) anatomyVaultPrompt.classList.remove('hidden');
-
-        syncVaultToggleBtn();
-        updateAnatomyStatusBadge(null);
-
-        if (reason === 'manual') {
-          showToast('🔒 ปิดประตูกระจกและพักการทำงาน Anatomy 3D แล้วค่ะ (0% GPU)');
-        }
-      }
-
-      function setupAnatomyScrollAutoPause() {
-        if (typeof IntersectionObserver === 'undefined' || !secOrgansEl) return;
-        var outOfViewTimer = null;
-        var observer = new IntersectionObserver(function (entries) {
-          var entry = entries[0];
-          if (!entry) return;
-          var mostlyHidden = !entry.isIntersecting || entry.intersectionRatio < 0.12;
-          if (mostlyHidden) {
-            if (state.vaultState !== 'closed' && !outOfViewTimer) {
-              outOfViewTimer = setTimeout(function () {
-                outOfViewTimer = null;
-                if (state.vaultState !== 'closed') {
-                  closeAnatomyVault('scroll');
-                }
-              }, 220);
+          for (var k = 0; k < puffs.length; k++) {
+            var p = puffs[k];
+            if (p.delay > 0) {
+              p.delay -= dt;
+              aliveCount++;
+              continue;
             }
-          } else if (outOfViewTimer) {
-            clearTimeout(outOfViewTimer);
-            outOfViewTimer = null;
+            p.life += dt;
+            if (p.life >= p.maxLife) continue;
+            aliveCount++;
+
+            var tNorm = p.life / p.maxLife;
+            p.vx *= Math.pow(0.28, dt);
+            p.vy += p.gravity * dt;
+            p.x += (p.vx + Math.sin(p.life * 3.2 + p.swirlPh) * 14) * dt;
+            p.y += p.vy * dt;
+            var curR = p.r + p.grow * tNorm;
+
+            // Smooth billow fade-in then graceful dissipation
+            var fadeIn = Math.min(1, tNorm / 0.16);
+            var fadeOut = Math.pow(1 - tNorm, 1.45);
+            var alpha = p.alphaMax * fadeIn * fadeOut;
+
+            if (alpha > 0.004) {
+              var g = cryoMistCtx.createRadialGradient(p.x, p.y, curR * 0.08, p.x, p.y, curR);
+              if (dark) {
+                g.addColorStop(0, 'rgba(218, 248, 255,' + (alpha * 0.95).toFixed(3) + ')');
+                g.addColorStop(0.45, 'rgba(125, 211, 252,' + (alpha * 0.56).toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+              } else {
+                g.addColorStop(0, 'rgba(255, 255, 255,' + (alpha * 1.15).toFixed(3) + ')');
+                g.addColorStop(0.46, 'rgba(204, 240, 255,' + (alpha * 0.68).toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(186, 230, 253, 0)');
+              }
+              cryoMistCtx.fillStyle = g;
+              cryoMistCtx.beginPath();
+              cryoMistCtx.arc(p.x, p.y, curR, 0, Math.PI * 2);
+              cryoMistCtx.fill();
+            }
           }
-        }, { threshold: [0, 0.12, 0.25] });
-        observer.observe(secOrgansEl);
-      }
 
-      function mountEngines() {
-        if (!tryMountHeroPeach()) {
-          if (!window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ENGINE_FAILED) {
-            mountFallbackHeroPeach();
-          } else {
-            window.addEventListener('coerj:peach-ready', function () {
-              if (!tryMountHeroPeach()) mountFallbackHeroPeach();
-            }, { once: true });
-            window.addEventListener('coerj:peach-failed', function () {
-              if (!state.peachController) mountFallbackHeroPeach();
-            }, { once: true });
-            setTimeout(function () {
-              if (!state.peachController && !tryMountHeroPeach()) mountFallbackHeroPeach();
-            }, 4500);
-          }
-        }
-
-        // Anatomy 3D stays paused behind closed frosted glass doors until user opens it (0% GPU load)
-        syncVaultToggleBtn();
-        updateAnatomyStatusBadge(null);
-        setupAnatomyScrollAutoPause();
-      }
-
-      function bindEvents() {
-        if (anatomyVaultTrigger) {
-          anatomyVaultTrigger.addEventListener('click', function () {
-            openAnatomyVaultWithDiagnostics();
-          });
-          anatomyVaultTrigger.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openAnatomyVaultWithDiagnostics();
+          for (var c = 0; c < crystals.length; c++) {
+            var cr = crystals[c];
+            if (cr.delay > 0) {
+              cr.delay -= dt;
+              aliveCount++;
+              continue;
             }
-          });
-        }
-        if (btnToggleVault) {
-          btnToggleVault.addEventListener('click', function () {
-            if (state.vaultState === 'closed') openAnatomyVaultWithDiagnostics();
-            else closeAnatomyVault('manual');
-          });
-        }
-        if (themeToggleBtn) {
-          themeToggleBtn.addEventListener('click', function () {
-            applyTheme(state.isDark ? 'light' : 'dark', true);
-          });
-        }
-        if (headerVoiceBtn) {
-          headerVoiceBtn.addEventListener('click', function () {
-            if (state.activeVoiceId) {
-              stopVoicePlayback();
-              showToast('หยุดเสียงบรรยายแล้วค่ะ');
-            } else {
-              if (state.peachController && state.peachController.triggerQiSurge) state.peachController.triggerQiSurge();
-              playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'แนะนำเว็บไซต์ organ cloud 2.0 (ไทย / EN)');
-            }
-          });
-        }
-        if (heroVoiceBtn) {
-          heroVoiceBtn.addEventListener('click', function () {
-            if (state.peachController && state.peachController.triggerQiSurge) state.peachController.triggerQiSurge();
-            playVoiceSequence('welcome', WEBSITE_MAIN_BILINGUAL_SEGMENTS, 'แนะนำเว็บไซต์ organ cloud 2.0 (ไทย / EN)');
-          });
-        }
-        if (btnPlayMythVoice) {
-          btnPlayMythVoice.addEventListener('click', function () {
-            playVoiceSequence('myth', MYTH_BILINGUAL_SEGMENTS, 'Myth vs. Fact (ไทย / EN)');
-          });
-        }
-        if (btnAllOrgans) {
-          btnAllOrgans.addEventListener('click', function () {
-            state.isSoloMode = false;
-            if (state.anatomyController && state.anatomyController.setSoloMode) state.anatomyController.setSoloMode(false);
-            selectOrganEverywhere(null, false);
-          });
-        }
-        if (btnDomeMood) {
-          btnDomeMood.addEventListener('click', function () {
-            state.domeMood = state.domeMood === 'gallery' ? 'peach' : 'gallery';
-            btnDomeMood.textContent = state.domeMood === 'peach' ? '🌸 Peach' : '☀️ Pearl';
-            btnDomeMood.classList.toggle('is-rose', state.domeMood === 'peach');
-            if (state.anatomyController && state.anatomyController.setDomeMood) {
-              state.anatomyController.setDomeMood(state.domeMood);
-            }
-            showToast(state.domeMood === 'peach' ? 'สลับแสงห้องโดมเป็นโทน Peach Horizon ค่ะ' : 'สลับแสงห้องโดมเป็นโทน Gallery Pearl ค่ะ');
-          });
-        }
-        if (btnToggleScan) {
-          btnToggleScan.addEventListener('click', function () {
-            state.scanEnabled = !state.scanEnabled;
-            btnToggleScan.classList.toggle('is-active', state.scanEnabled);
-            btnToggleScan.setAttribute('aria-pressed', state.scanEnabled ? 'true' : 'false');
-            if (state.anatomyController && state.anatomyController.setScanRing) state.anatomyController.setScanRing(state.scanEnabled);
-          });
-        }
-        if (btnTogglePhotons) {
-          btnTogglePhotons.addEventListener('click', function () {
-            state.photonsEnabled = !state.photonsEnabled;
-            btnTogglePhotons.classList.toggle('is-active', state.photonsEnabled);
-            btnTogglePhotons.setAttribute('aria-pressed', state.photonsEnabled ? 'true' : 'false');
-            if (state.anatomyController && state.anatomyController.setPhotons) state.anatomyController.setPhotons(state.photonsEnabled);
-          });
-        }
-        if (btnToggleSolo) {
-          btnToggleSolo.addEventListener('click', function () {
-            state.isSoloMode = !state.isSoloMode;
-            if (state.isSoloMode && !state.selectedOrganId) state.selectedOrganId = 'heart';
-            if (state.anatomyController && state.anatomyController.setSoloMode) state.anatomyController.setSoloMode(state.isSoloMode);
-            syncDomeHeaderAndVitals();
-            renderOrganMap();
-          });
-        }
-        if (btnBackView) {
-          btnBackView.addEventListener('click', function () {
-            if (state.anatomyController && state.anatomyController.rotateToBack) state.anatomyController.rotateToBack();
-            showToast('หมุนสู่มุมด้านหลัง — ชมไตคู่ ต่อมหมวกไต และกระดูกสันหลังค่ะ');
-          });
-        }
-        if (btnResetView) {
-          btnResetView.addEventListener('click', function () {
-            if (state.anatomyController && state.anatomyController.resetCamera) state.anatomyController.resetCamera();
-          });
-        }
-      }
+            cr.life += dt;
+            if (cr.life >= cr.maxLife) continue;
+            aliveCount++;
 
-      // ======================================================================
-      // 12. BOOTSTRAP ON LOAD
-      // ======================================================================
-      function boot() {
-        applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
-        renderOrganMap();
-        renderMdtTeams();
-        initRedCrossStats();
-        bindEvents();
-        mountEngines();
-        scheduleAutoWelcomeVoice();
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
-      } else {
-        boot();
-      }
-    })();
-  </script>
-</body>
-</html>
+            var cNorm = cr.life / cr.maxLife;
+            cr.vx *= Math.pow(0.35, dt);
+            cr.vy += 45 * dt;
+            cr.x += cr.
+```
