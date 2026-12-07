@@ -7,7 +7,7 @@
   <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning organ cloud 2.0" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
-  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลด page-transition.js และ hero-peach-engine.js บนโดเมนจริง -->
+  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลด page-transition.js, hero-peach-engine.js และ skilllab-fx-engine.js บนโดเมนจริง -->
   <script>
     (function () {
       try {
@@ -34,6 +34,7 @@
 
         window.__COERJ_IS_REAL_HOST = isRealHost;
         window.__COERJ_ENGINE_FAILED = false;
+        window.__COERJ_NICHA_FAILED = false;
 
         if (isRealHost) {
           const pt = document.createElement('script');
@@ -46,20 +47,42 @@
           s.async = false;
           s.onerror = function () { window.__COERJ_ENGINE_FAILED = true; };
           document.head.appendChild(s);
+
+          // โหลดเอนจิน 3D คุณฌิชา (ลองไฟล์ในโดเมนหลักก่อน หากไม่พบจะสลับไปดึงจาก learn.coerj.com อัตโนมัติ)
+          const nSc = document.createElement('script');
+          nSc.src = './skilllab-fx-engine.js?v=202793';
+          nSc.async = true;
+          nSc.onerror = function () {
+            const nFb = document.createElement('script');
+            nFb.src = 'https://learn.coerj.com/skilllab-fx-engine.js?v=202793';
+            nFb.async = true;
+            nFb.onerror = function () { window.__COERJ_NICHA_FAILED = true; };
+            document.head.appendChild(nFb);
+          };
+          document.head.appendChild(nSc);
         }
       } catch (_) {}
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Retina-Crisp Apple-Inspired Thai Typography -->
+  <!-- 2. Three.js r165 ESM Import Map สำหรับ skilllab-fx-engine.js (คุณฌิชา 3D) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- 3. Tailwind CSS & Retina-Crisp Apple-Inspired Thai Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
-
   <script>
     if (window.tailwind) {
       tailwind.config = {
@@ -537,20 +560,21 @@
     }
 
     /* ========================================================================
-     * 4. BOTTOM-LEFT TILE: FULL-CARD CLICKABLE VIMEO -> WEBSITE ORGAN CLOUD 2.0
+     * 4. BOTTOM-LEFT TILE: FULL-CARD CLICKABLE DAWN PEACH SANCTUARY -> WEBSITE
      * ======================================================================== */
     .video-portal-card {
-      background: #030816;
+      background: linear-gradient(180deg, #16254c 0%, #6c5276 38%, #fab8ae 56%, #22304b 76%, #0b1020 100%);
       isolation: isolate;
       cursor: pointer;
     }
-    .vimeo-cover-frame {
+    .peach-portal-vignette {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      border: 0;
+      inset: 0;
       pointer-events: none;
+      z-index: 12;
+      background:
+        radial-gradient(ellipse 92% 80% at 50% 42%, transparent 48%, rgba(8, 13, 28, 0.28) 100%),
+        linear-gradient(180deg, rgba(8, 14, 30, 0.24) 0%, transparent 26%, transparent 52%, rgba(8, 12, 24, 0.72) 86%, rgba(6, 10, 20, 0.86) 100%);
     }
     .video-cta-pill {
       background: rgba(255, 255, 255, 0.16);
@@ -606,21 +630,21 @@
     }
 
     /* ========================================================================
-     * 5. RIGHT TILE: FULL-CARD CLICKABLE DAWN PEACH SANCTUARY (E-LEARNING)
+     * 5. RIGHT TILE: FULL-CARD CLICKABLE NICHA 3D AI SKILL LAB (E-LEARNING)
      * ======================================================================== */
     .moonlit-cliff-card {
-      background: linear-gradient(180deg, #16254c 0%, #6c5276 38%, #fab8ae 56%, #22304b 76%, #0b1020 100%);
+      background: radial-gradient(circle at 46% 36%, #3f342a 0%, #241e19 52%, #151210 100%);
       isolation: isolate;
       cursor: pointer;
     }
-    .moonlit-vignette {
+    .nicha-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 12;
       background:
-        radial-gradient(ellipse 92% 76% at 50% 40%, transparent 52%, rgba(8, 13, 28, 0.28) 100%),
-        linear-gradient(180deg, rgba(10, 16, 34, 0.16) 0%, transparent 22%, transparent 56%, rgba(10, 14, 28, 0.46) 74%, rgba(8, 12, 24, 0.80) 92%, rgba(6, 10, 20, 0.90) 100%);
+        radial-gradient(ellipse 96% 80% at 50% 34%, transparent 56%, rgba(10, 12, 18, 0.28) 100%),
+        linear-gradient(180deg, rgba(10, 12, 18, 0.30) 0%, transparent 18%, transparent 58%, rgba(10, 12, 18, 0.56) 76%, rgba(8, 10, 16, 0.86) 92%, rgba(6, 8, 14, 0.94) 100%);
     }
     .cliff-text-zone { position: relative; text-shadow: 0 2px 10px rgba(1, 5, 16, 0.88); }
     .cliff-eyebrow {
@@ -1030,29 +1054,22 @@
           <div class="relative z-20 min-h-[20px]" aria-hidden="true"></div>
         </section>
 
-        <!-- CARD 2 (BOTTOM-LEFT): FULL-CARD CLICKABLE VIMEO -> WEBSITE ORGAN CLOUD 2.0 -->
+        <!-- CARD 2 (BOTTOM-LEFT): FULL-CARD CLICKABLE DAWN PEACH TREE -> WEBSITE ORGAN CLOUD 2.0 -->
         <a
           id="videoPortalCard"
           href="./website.html"
           data-transition-title="กำลังเข้าสู่ website organ cloud 2.0..."
           aria-label="เข้าสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี"
-          class="bento-tile is-clickable-card video-portal-card group flex-1 min-h-[235px] sm:min-h-[265px] flex flex-col justify-between p-5 sm:p-6 no-underline"
+          class="bento-tile is-clickable-card video-portal-card group flex-1 min-h-[255px] sm:min-h-[285px] flex flex-col justify-between p-5 sm:p-6 no-underline"
         >
-          <iframe
-            id="vimeoCoverFrame"
-            class="vimeo-cover-frame"
-            src="https://player.vimeo.com/video/1250528833?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1"
-            title="Organ Transplantation Website Preview Video"
-            allow="autoplay; fullscreen; picture-in-picture"
-            tabindex="-1"
-            loading="eager"
-          ></iframe>
+          <canvas id="moonlitPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></canvas>
+          <canvas id="portalPetals3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[14]" aria-hidden="true"></canvas>
+          <div class="peach-portal-vignette" aria-hidden="true"></div>
           <!-- Full-Card Transparent Click Shield so EVERY pixel of the card is 100% clickable across iOS/Safari/Chrome -->
           <span class="absolute inset-0 z-[15] cursor-pointer" aria-hidden="true"></span>
-          <div class="absolute inset-0 pointer-events-none z-[3]" style="background: linear-gradient(180deg, rgba(2, 6, 18, 0.24) 0%, rgba(2, 6, 18, 0.14) 52%, rgba(2, 6, 18, 0.72) 100%);" aria-hidden="true"></div>
 
           <div class="relative z-20 flex items-center justify-between pointer-events-none">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/60 border border-white/25 text-[10px] font-mono font-semibold tracking-wider text-amber-50">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/55 border border-white/25 text-[10px] font-mono font-semibold tracking-wider text-amber-50">
               <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
               <span>WEBSITE • ORGAN CLOUD 2.0</span>
             </span>
@@ -1076,22 +1093,28 @@
         </a>
       </div>
 
-      <!-- RIGHT COLUMN (7 cols): FULL-CARD CLICKABLE DAWN PEACH SANCTUARY (E-LEARNING) -->
+      <!-- RIGHT COLUMN (7 cols): FULL-CARD CLICKABLE NICHA 3D AI SKILL LAB (E-LEARNING) -->
       <a
         id="moonlitBentoCard"
         href="https://learn.coerj.com/"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 (learn.coerj.com)"
-        class="bento-tile is-clickable-card moonlit-cliff-card group lg:col-span-7 min-h-[560px] sm:min-h-[620px] lg:min-h-full flex flex-col justify-end text-white select-none no-underline"
+        aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 (learn.coerj.com) — AI Skill Lab คุณฌิชา"
+        class="bento-tile is-clickable-card moonlit-cliff-card group lg:col-span-7 min-h-[560px] sm:min-h-[620px] lg:min-h-full flex flex-col justify-between text-white select-none no-underline"
       >
-        <canvas id="moonlitPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></canvas>
-        <canvas id="portalPetals3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[25]" aria-hidden="true"></canvas>
-        <div class="moonlit-vignette" aria-hidden="true"></div>
+        <div id="nichaPortalHost" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></div>
+        <div class="nicha-vignette" aria-hidden="true"></div>
         <!-- Full-Card Transparent Click Shield so EVERY pixel of the e-Learning card is natively clickable -->
         <span class="absolute inset-0 z-[18] cursor-pointer" aria-hidden="true"></span>
 
-        <div class="relative z-20 w-full px-5 sm:px-7 pb-5 sm:pb-7 pt-56 sm:pt-64 flex flex-col justify-end pointer-events-none">
+        <div class="relative z-20 p-5 sm:p-6 flex items-center justify-between pointer-events-none">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/55 border border-white/25 text-[10px] font-mono font-semibold tracking-wider text-teal-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#5eead4]"></span>
+            <span>AI SKILL LAB 3D • NICHA</span>
+          </span>
+        </div>
+
+        <div class="relative z-20 w-full px-5 sm:px-7 pb-5 sm:pb-7 pt-44 sm:pt-52 flex flex-col justify-end pointer-events-none">
           <div id="cliffTextZone" class="cliff-text-zone mx-auto w-full max-w-[540px] flex flex-col items-center text-center gap-2.5 sm:gap-3">
             <span class="cliff-eyebrow text-[11px] sm:text-xs font-semibold">
               <span class="w-2 h-2 rounded-full bg-pink-300 shadow-[0_0_10px_#f9a8d4]"></span>
@@ -2566,7 +2589,6 @@
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           dockFxCtrl.start();
           attachDeferredReverb();
-          fitVimeoCover();
           fitHeadlineText();
         }, 740);
       }
@@ -2716,29 +2738,8 @@
       });
 
       // ======================================================================
-      // 6. VIMEO FULL-BLEED COVER AUTO-FIT & RESPONSIVE HEADLINE FIT
+      // 6. RESPONSIVE HEADLINE FIT
       // ======================================================================
-      function fitVimeoCover() {
-        try {
-          const card = videoPortalCard;
-          const frame = document.getElementById('vimeoCoverFrame');
-          if (!card || !frame) return;
-          const w = card.offsetWidth || 480;
-          const h = card.offsetHeight || 260;
-          const aspect = 16 / 9;
-          let fw, fh;
-          if (w / h > aspect) {
-            fw = w + 12;
-            fh = fw / aspect;
-          } else {
-            fh = h + 12;
-            fw = fh * aspect;
-          }
-          frame.style.width = Math.ceil(fw) + 'px';
-          frame.style.height = Math.ceil(fh) + 'px';
-        } catch (_) {}
-      }
-
       function fitHeadlineText() {
         try {
           const zone = document.getElementById('cliffTextZone');
@@ -2764,10 +2765,10 @@
       }
 
       // ======================================================================
-      // 7. RIGHT CARD: MODULAR DAWN PEACH SANCTUARY (./hero-peach-engine.js?v=202744)
+      // 7. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY (./hero-peach-engine.js)
       // ======================================================================
       function bootPortalPeachCard() {
-        const stage = moonlitBentoCard;
+        const stage = videoPortalCard;
         let activeBgCanvas = document.getElementById('moonlitPortalCanvas');
         const pCanvas = document.getElementById('portalPetals3dCanvas');
         if (!stage || !activeBgCanvas) return;
@@ -2825,10 +2826,10 @@
           if (!ctx) return;
           canvasLockedBy2D = true;
           fallbackRunning = true;
-          let bloom = 0.16, cycleT = 0, lastTs = performance.now(), lastDraw = 0;
+          let bloom = 0.22, cycleT = 0, lastTs = performance.now(), lastDraw = 0;
           const resize = function () {
-            const w = Math.max(300, Math.round(stage.offsetWidth || 680));
-            const h = Math.max(460, Math.round(stage.offsetHeight || 620));
+            const w = Math.max(260, Math.round(stage.offsetWidth || 480));
+            const h = Math.max(220, Math.round(stage.offsetHeight || 280));
             const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
             activeBgCanvas.width = Math.round(w * dpr);
             activeBgCanvas.height = Math.round(h * dpr);
@@ -2839,8 +2840,8 @@
           cleanupFallbackResize = function () { window.removeEventListener('resize', resize); };
 
           const moods = [
-            { top: [22, 37, 76], mid: [108, 82, 118], hor: [250, 184, 174], sea: [38, 54, 86], sunY: 0.38 },
-            { top: [31, 50, 93], mid: [148, 102, 92], hor: [255, 198, 128], sea: [52, 56, 74], sunY: 0.31 },
+            { top: [22, 37, 76], mid: [108, 82, 118], hor: [250, 184, 174], sea: [38, 54, 86], sunY: 0.34 },
+            { top: [31, 50, 93], mid: [148, 102, 92], hor: [255, 198, 128], sea: [52, 56, 74], sunY: 0.28 },
             { top: [40, 98, 173], mid: [117, 176, 224], hor: [242, 224, 214], sea: [46, 102, 138], sunY: 0.22 }
           ];
           const boughs = [[-0.64, -0.28], [-0.56, -0.50], [-0.38, -0.68], [-0.16, -0.78], [0.02, -0.82], [0.22, -0.76], [0.42, -0.64], [0.56, -0.46], [0.62, -0.26]];
@@ -2861,23 +2862,23 @@
             const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
             lastTs = now;
             const t = now * 0.001;
-            const W = stage.offsetWidth || 680, H = stage.offsetHeight || 620;
+            const W = stage.offsetWidth || 480, H = stage.offsetHeight || 280;
 
-            bloom = Math.min(1, bloom + dt * 0.028);
+            bloom = Math.min(1, bloom + dt * 0.032);
             cycleT = (cycleT + dt) % 31.5;
             const ph = cycleT / 10.5, i0 = Math.floor(ph) % 3, i1 = (i0 + 1) % 3;
             const u = Math.max(0, Math.min(1, (ph - Math.floor(ph) - 0.18) / 0.76));
             const s = u * u * u * (u * (u * 6 - 15) + 10);
             const m0 = moods[i0], m1 = moods[i1];
 
-            const horY = H * 0.54;
+            const horY = H * 0.56;
             const sky = ctx.createLinearGradient(0, 0, 0, horY);
             sky.addColorStop(0, mixC(m0.top, m1.top, s));
             sky.addColorStop(0.58, mixC(m0.mid, m1.mid, s));
             sky.addColorStop(1, mixC(m0.hor, m1.hor, s));
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horY);
 
-            const sx = W * 0.24, sy = H * (m0.sunY + (m1.sunY - m0.sunY) * s), sr = Math.min(W, H) * 0.044;
+            const sx = W * 0.24, sy = H * (m0.sunY + (m1.sunY - m0.sunY) * s), sr = Math.min(W, H) * 0.052;
             const sg = ctx.createRadialGradient(sx, sy, sr * 0.3, sx, sy, sr * 6.5);
             sg.addColorStop(0, 'rgba(255,250,232,0.95)'); sg.addColorStop(0.28, 'rgba(255,224,178,0.42)'); sg.addColorStop(1, 'rgba(253,186,174,0)');
             ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr * 6.5, 0, Math.PI * 2); ctx.fill();
@@ -2887,19 +2888,19 @@
             sea.addColorStop(0, mixC(m0.sea, m1.sea, s)); sea.addColorStop(1, '#0b1020');
             ctx.fillStyle = sea; ctx.fillRect(0, horY, W, H - horY);
 
-            const topW = W * 0.58, botW = W * 1.12;
-            const cliff = ctx.createLinearGradient(0, H * 0.60, 0, H);
+            const topW = W * 0.54, botW = W * 1.08;
+            const cliff = ctx.createLinearGradient(0, H * 0.62, 0, H);
             cliff.addColorStop(0, '#2a2634'); cliff.addColorStop(0.45, '#191a26'); cliff.addColorStop(1, '#0b0e18');
             ctx.fillStyle = cliff;
             ctx.beginPath();
-            ctx.moveTo(W * 0.5 - topW * 0.5, H * 0.61);
-            ctx.quadraticCurveTo(W * 0.5, H * 0.59, W * 0.5 + topW * 0.5, H * 0.61);
+            ctx.moveTo(W * 0.5 - topW * 0.5, H * 0.63);
+            ctx.quadraticCurveTo(W * 0.5, H * 0.60, W * 0.5 + topW * 0.5, H * 0.63);
             ctx.lineTo(W * 0.5 + botW * 0.5, H); ctx.lineTo(W * 0.5 - botW * 0.5, H); ctx.closePath();
             ctx.fill();
 
-            const rx = W * 0.50, ry = H * 0.67, S = Math.min(W * 0.62, H * 0.50);
+            const rx = W * 0.50, ry = H * 0.72, S = Math.min(W * 0.44, H * 0.66);
             ctx.lineCap = 'round';
-            ctx.lineWidth = Math.max(4, S * 0.022);
+            ctx.lineWidth = Math.max(3, S * 0.022);
             [[-0.22, 0.09], [-0.12, 0.12], [0.00, 0.13], [0.12, 0.12], [0.22, 0.09]].forEach(function (rt) {
               const rg = ctx.createLinearGradient(rx, ry, rx + rt[0] * S, ry + rt[1] * S);
               rg.addColorStop(0, '#2e1d2a'); rg.addColorStop(0.7, '#161119'); rg.addColorStop(1, 'rgba(18,16,22,0)');
@@ -2907,19 +2908,19 @@
               ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + rt[0] * S * 0.5, ry + rt[1] * S * 0.3, rx + rt[0] * S, ry + rt[1] * S); ctx.stroke();
             });
 
-            ctx.strokeStyle = '#2d1c2a'; ctx.lineWidth = Math.max(8, S * 0.056);
+            ctx.strokeStyle = '#2d1c2a'; ctx.lineWidth = Math.max(6, S * 0.056);
             ctx.beginPath(); ctx.moveTo(rx + S * 0.02, ry); ctx.quadraticCurveTo(rx - S * 0.03, ry - S * 0.22, rx - S * 0.06, ry - S * 0.44); ctx.stroke();
 
             boughs.forEach(function (b, idx) {
-              const sway = Math.sin(t * 1.1 + idx * 0.7) * 3.0;
+              const sway = Math.sin(t * 1.1 + idx * 0.7) * 2.4;
               const bStart = 0.06 + ranks[idx] * 0.092;
               const rv = Math.max(0, Math.min(1, (bloom - bStart) / 0.18));
               const vis = rv * rv * rv * (rv * (rv * 6 - 15) + 10);
-              ctx.lineWidth = Math.max(3.5, S * 0.022); ctx.strokeStyle = '#382230';
+              ctx.lineWidth = Math.max(2.8, S * 0.022); ctx.strokeStyle = '#382230';
               ctx.beginPath(); ctx.moveTo(rx - S * 0.05, ry - S * 0.36); ctx.lineTo(rx + b[0] * S + sway, ry + b[1] * S); ctx.stroke();
               if (vis > 0.02) {
                 const rad = S * 0.24 * (0.45 + 0.55 * vis);
-                const cg = ctx.createRadialGradient(rx + b[0] * S + sway, ry + b[1] * S, 4, rx + b[0] * S + sway, ry + b[1] * S, rad);
+                const cg = ctx.createRadialGradient(rx + b[0] * S + sway, ry + b[1] * S, 3, rx + b[0] * S + sway, ry + b[1] * S, rad);
                 cg.addColorStop(0, 'rgba(255,250,248,' + (0.94 * vis).toFixed(2) + ')');
                 cg.addColorStop(0.55, 'rgba(251,168,208,' + (0.60 * vis).toFixed(2) + ')');
                 cg.addColorStop(1, 'rgba(244,114,182,0)');
@@ -2950,7 +2951,7 @@
 
         setTimeout(function () {
           function makePetalSprite(blurPx, variant) {
-            const sz = IS_MOBILE_VIEW ? 88 : 128, c = document.createElement('canvas');
+            const sz = IS_MOBILE_VIEW ? 72 : 108, c = document.createElement('canvas');
             c.width = sz; c.height = sz;
             const g = c.getContext('2d');
             if (!g) return c;
@@ -2976,21 +2977,21 @@
             }
             return [makePetalSprite(0, v), makePetalSprite(1.5, v), makePetalSprite(3.8, v), makePetalSprite(7.5, v)];
           });
-          const TOTAL = IS_MOBILE_VIEW ? 24 : 78;
-          const HERO_SPLIT = IS_MOBILE_VIEW ? 12 : 36;
+          const TOTAL = IS_MOBILE_VIEW ? 16 : 44;
+          const HERO_SPLIT = IS_MOBILE_VIEW ? 8 : 20;
           function spawnP(p, i, init) {
             const hero = i < HERO_SPLIT;
             p.variant = i % 3;
             if (hero) {
-              p.x = (Math.random() - 0.5) * 0.46; p.y = -0.20 + (Math.random() - 0.5) * 0.28;
-              p.z = init ? (0.12 + Math.random() * 1.04) : (0.98 + Math.random() * 0.28);
+              p.x = (Math.random() - 0.5) * 0.48; p.y = -0.18 + (Math.random() - 0.5) * 0.28;
+              p.z = init ? (0.14 + Math.random() * 1.02) : (0.98 + Math.random() * 0.28);
               p.vx = (Math.random() - 0.42) * 0.065 + 0.016; p.vy = 0.014 + (Math.random() - 0.35) * 0.042;
-              p.vz = -(0.082 + Math.random() * 0.090); p.size = 13 + Math.random() * 10;
+              p.vz = -(0.082 + Math.random() * 0.090); p.size = 10 + Math.random() * 8;
             } else {
               p.x = init ? ((Math.random() - 0.5) * 1.60) : (-0.92 + Math.random() * 1.10);
               p.y = -0.44 + Math.random() * 0.70; p.z = 0.34 + Math.random() * 0.88;
               p.vx = 0.048 + Math.random() * 0.070; p.vy = 0.022 + Math.random() * 0.052;
-              p.vz = -(0.022 + Math.random() * 0.036); p.size = 8.5 + Math.random() * 6.5;
+              p.vz = -(0.022 + Math.random() * 0.036); p.size = 7 + Math.random() * 5.5;
             }
             p.rotZ = Math.random() * Math.PI * 2; p.vRotZ = (Math.random() - 0.5) * 1.1;
             p.pitch = Math.random() * Math.PI * 2; p.vPitch = 0.82 + Math.random() * 1.1;
@@ -2999,10 +3000,10 @@
             return p;
           }
           const petals = Array.from({ length: TOTAL }, function (_, i) { return spawnP({}, i, true); });
-          let PW = 680, PH = 620;
+          let PW = 480, PH = 280;
           function resizeP() {
-            PW = Math.max(300, Math.round(stage.offsetWidth || 680));
-            PH = Math.max(420, Math.round(stage.offsetHeight || 620));
+            PW = Math.max(240, Math.round(stage.offsetWidth || 480));
+            PH = Math.max(200, Math.round(stage.offsetHeight || 280));
             const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
             pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
             pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3025,7 +3026,7 @@
             const dt = sDt, t = now * 0.001;
             pCtx.clearRect(0, 0, PW, PH);
             if (!IS_MOBILE_VIEW) petals.sort(function (a, b) { return b.z - a.z; });
-            const focal = Math.min(PW, PH) * 0.62, pivX = PW * 0.50, pivY = PH * 0.44;
+            const focal = Math.min(PW, PH) * 0.66, pivX = PW * 0.50, pivY = PH * 0.44;
             for (let i = 0; i < petals.length; i++) {
               const p = petals[i];
               p.z += p.vz * dt;
@@ -3059,6 +3060,189 @@
       }
 
       // ======================================================================
+      // 7.5 RIGHT CARD (E-LEARNING): NICHA 3D AI SKILL LAB (./skilllab-fx-engine.js)
+      // ======================================================================
+      function bootPortalNichaCard() {
+        const stage = moonlitBentoCard;
+        const host = document.getElementById('nichaPortalHost');
+        if (!stage || !host) return;
+
+        let mountedNicha = false;
+        let fallbackRunning = false;
+        let fallbackRaf = null;
+        let cleanupFallbackResize = null;
+        let nichaCtrl = null;
+        let triedLearnGlbFallback = false;
+
+        function stopFallback() {
+          fallbackRunning = false;
+          if (fallbackRaf) { cancelAnimationFrame(fallbackRaf); fallbackRaf = null; }
+          if (typeof cleanupFallbackResize === 'function') { cleanupFallbackResize(); cleanupFallbackResize = null; }
+        }
+
+        function tryMountNicha3D() {
+          if (mountedNicha) return true;
+          if (window.RJCLOUD_SKILLLAB_FX && typeof window.RJCLOUD_SKILLLAB_FX.mount === 'function') {
+            mountedNicha = true;
+            stopFallback();
+            try {
+              nichaCtrl = window.RJCLOUD_SKILLLAB_FX.mount(host, {
+                initialEmotion: 'CALM',
+                initialCam: 'sit',
+                gpuQuality: 'auto',
+                glbUrl: './Tia_Nicha_CasualSit_BlackHair_20MB.glb',
+                onModelLoaded: function (ok) {
+                  if (!ok && !triedLearnGlbFallback && nichaCtrl && typeof nichaCtrl.loadGlbFile === 'function') {
+                    triedLearnGlbFallback = true;
+                    fetch('https://learn.coerj.com/Tia_Nicha_CasualSit_BlackHair_20MB.glb', { cache: 'force-cache' })
+                      .then(function (r) { return r.ok ? r.blob() : null; })
+                      .then(function (blob) {
+                        if (blob && blob.size > 1024 && nichaCtrl) nichaCtrl.loadGlbFile(blob);
+                      })
+                      .catch(function () {});
+                  }
+                }
+              });
+
+              if (nichaCtrl) {
+                // ตอบสนองอย่างอบอุ่นเมื่อนำเมาส์มาวางบนการ์ด e-Learning
+                stage.addEventListener('pointerenter', function () {
+                  try {
+                    if (nichaCtrl && nichaCtrl.setEmotion) nichaCtrl.setEmotion('PEACEFUL');
+                    if (nichaCtrl && nichaCtrl.triggerHeadGesture) nichaCtrl.triggerHeadGesture('nod_slow', 1.4);
+                  } catch (_) {}
+                });
+                stage.addEventListener('pointerleave', function () {
+                  try {
+                    if (nichaCtrl && nichaCtrl.setEmotion) nichaCtrl.setEmotion('CALM');
+                  } catch (_) {}
+                });
+              }
+              return true;
+            } catch (_) {
+              mountedNicha = false;
+            }
+          }
+          return false;
+        }
+
+        // ฉากสำรองโทนห้องรับรองญาติ รพ.ราชวิถี (แสดงใน Canvas Preview หรือระหว่างรอโหลดโมดูล 3D)
+        function startNichaRoomFallback() {
+          if (mountedNicha || fallbackRunning) return;
+          fallbackRunning = true;
+          host.innerHTML = '';
+          const cv = document.createElement('canvas');
+          cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+          host.appendChild(cv);
+          const ctx = cv.getContext('2d');
+          if (!ctx) return;
+
+          const resize = function () {
+            const w = Math.max(300, Math.round(stage.offsetWidth || 680));
+            const h = Math.max(460, Math.round(stage.offsetHeight || 620));
+            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
+            cv.width = Math.round(w * dpr);
+            cv.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+          resize();
+          window.addEventListener('resize', resize);
+          cleanupFallbackResize = function () { window.removeEventListener('resize', resize); };
+
+          function tick(now) {
+            if (mountedNicha || !fallbackRunning) return;
+            fallbackRaf = requestAnimationFrame(tick);
+            if (document.hidden || isUserScrolling) return;
+            const t = now * 0.001;
+            const W = stage.offsetWidth || 680, H = stage.offsetHeight || 620;
+
+            // ห้องรับรองญาติโทนอบอุ่น + แสงบ่ายจากหน้าต่างฝั่งอนุสาวรีย์ชัยสมรภูมิ
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#4f6d8c');
+            bg.addColorStop(0.28, '#5a4d42');
+            bg.addColorStop(0.62, '#2d2520');
+            bg.addColorStop(1, '#141110');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            // แสงแดดอุ่นส่องผ่านหน้าต่างกระจกด้านซ้าย (ฝั่งอนุสาวรีย์ชัยฯ)
+            const winGlow = ctx.createRadialGradient(W * 0.14, H * 0.28, 10, W * 0.20, H * 0.34, W * 0.62);
+            winGlow.addColorStop(0, 'rgba(255, 244, 218, 0.56)');
+            winGlow.addColorStop(0.42, 'rgba(186, 220, 255, 0.18)');
+            winGlow.addColorStop(1, 'rgba(255, 240, 210, 0)');
+            ctx.fillStyle = winGlow;
+            ctx.fillRect(0, 0, W, H);
+
+            // เงาเสาอนุสาวรีย์ชัยสมรภูมินอกหน้าต่างด้านซ้ายไกลๆ
+            ctx.save();
+            ctx.fillStyle = 'rgba(235, 242, 250, 0.14)';
+            ctx.beginPath();
+            ctx.moveTo(W * 0.135, H * 0.14);
+            ctx.lineTo(W * 0.155, H * 0.42);
+            ctx.lineTo(W * 0.115, H * 0.42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // รัศมีไฟโคมตั้งพื้นอุ่นด้านขวาหลัง
+            const lampGlow = ctx.createRadialGradient(W * 0.82, H * 0.32, 6, W * 0.82, H * 0.32, W * 0.30);
+            lampGlow.addColorStop(0, 'rgba(255, 212, 148, 0.42)');
+            lampGlow.addColorStop(1, 'rgba(255, 200, 130, 0)');
+            ctx.fillStyle = lampGlow;
+            ctx.fillRect(0, 0, W, H);
+
+            // โครงร่างศิลปะคุณฌิชานั่งรอในห้องรับรอง (หายใจนุ่มๆ)
+            const breath = Math.sin(t * 1.45) * 3.0;
+            const cx = W * 0.50, cy = H * 0.37 + breath;
+            const rScale = Math.min(W, H) * 0.00145;
+
+            const halo = ctx.createRadialGradient(cx, cy - 10 * rScale, 16 * rScale, cx, cy, 185 * rScale);
+            halo.addColorStop(0, 'rgba(94, 234, 212, 0.22)');
+            halo.addColorStop(0.55, 'rgba(253, 215, 170, 0.10)');
+            halo.addColorStop(1, 'rgba(20, 18, 16, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath(); ctx.arc(cx, cy, 185 * rScale, 0, Math.PI * 2); ctx.fill();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(rScale, rScale);
+            // ผมและเงาศีรษะ + ไหล่
+            ctx.fillStyle = 'rgba(22, 20, 24, 0.82)';
+            ctx.beginPath(); ctx.ellipse(0, -48, 44, 52, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(26, -34, 24, 48, 0.28, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(232, 205, 188, 0.86)';
+            ctx.beginPath(); ctx.ellipse(0, -42, 34, 42, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(-13, -4, 26, 26);
+            ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+            ctx.beginPath();
+            ctx.moveTo(-78, 128);
+            ctx.quadraticCurveTo(-76, 26, -24, 18);
+            ctx.lineTo(24, 18);
+            ctx.quadraticCurveTo(76, 26, 78, 128);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          fallbackRaf = requestAnimationFrame(tick);
+        }
+
+        if (!tryMountNicha3D()) {
+          if (!window.__COERJ_IS_REAL_HOST) {
+            startNichaRoomFallback();
+          } else {
+            let tries = 0;
+            const iv = setInterval(function () {
+              tries += 1;
+              if (tryMountNicha3D()) clearInterval(iv);
+              else if (window.__COERJ_NICHA_FAILED) { clearInterval(iv); startNichaRoomFallback(); }
+              else if (tries === 18 && !fallbackRunning) startNichaRoomFallback();
+              else if (tries >= 140) { clearInterval(iv); if (!fallbackRunning) startNichaRoomFallback(); }
+            }, 100);
+          }
+        }
+      }
+
+      // ======================================================================
       // 8. CLEAN SINGLE-RUN BOOTSTRAP
       // ======================================================================
       let portalBooted = false;
@@ -3082,7 +3266,6 @@
           if (portalAudioBar) portalAudioBar.classList.add('is-visible');
         }
 
-        fitVimeoCover();
         fitHeadlineText();
         dockFxCtrl.renderOnce();
         if (!introDismissed) {
@@ -3092,11 +3275,11 @@
           dockFxCtrl.start();
         }
         bootPortalPeachCard();
+        setTimeout(bootPortalNichaCard, 120);
 
         setTimeout(warmPortalWelcomeAudioPipeline, 320);
 
         window.addEventListener('resize', function () {
-          fitVimeoCover();
           fitHeadlineText();
           if (!introDismissed) {
             positionIntroCardExact();
