@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#e6ebf0" />
+  <meta name="theme-color" content="#e8edf3" />
   <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning organ cloud 2.0" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
@@ -13,11 +13,11 @@
       try {
         const params = new URLSearchParams(window.location.search);
         const paramTheme = params.get('theme');
-        const saved = paramTheme || localStorage.getItem('rjcloud_theme_v3');
+        const saved = paramTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2');
         const mode = saved === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'dark' ? '#141923' : '#e6ebf0');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0b101b' : '#e8edf3');
         if (paramTheme === 'light' || paramTheme === 'dark') {
           localStorage.setItem('rjcloud_theme_v3', mode);
           localStorage.setItem('rjcloud_theme_v2', mode);
@@ -101,35 +101,34 @@
 
   <style>
     /* ========================================================================
-     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS (RETINA DISPLAY HIGH-CONTRAST)
+     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS (IMPERIAL HORIZON • 120FPS RETINA)
      * ======================================================================== */
     :root, html[data-theme="light"] {
-      --shell-bg: #e6ebf0;
+      --shell-bg: #e8edf3;
       --shell-text: #0f172a;
       --shell-muted: #475569;
       --accent-teal: #17665f;
       --accent-rose: #c83357;
-      --card-border: rgba(255, 255, 255, 0.88);
-      --card-border-hover: rgba(23, 102, 95, 0.48);
-      --card-shadow: 14px 14px 30px #c3ccd8, -12px -12px 26px #ffffff;
+      --card-border: rgba(255, 255, 255, 0.92);
+      --card-border-hover: rgba(253, 230, 138, 0.78);
+      --card-shadow: 0 28px 64px -20px rgba(15, 23, 42, 0.24), 0 12px 26px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.90);
       --btn-shadow-raised: 6px 6px 14px #c5ced9, -6px -6px 14px #ffffff;
       --btn-shadow-pressed: inset 4px 4px 9px #c5ced9, inset -4px -4px 9px #ffffff;
     }
 
     html[data-theme="dark"] {
-      --shell-bg: #141923;
+      --shell-bg: #0b101b;
       --shell-text: #f8fafc;
-      --shell-muted: #cbd5e1;
+      --shell-muted: #94a3b8;
       --accent-teal: #5eead4;
       --accent-rose: #fda4af;
-      --card-border: rgba(255, 255, 255, 0.12);
-      --card-border-hover: rgba(253, 230, 138, 0.48);
-      --card-shadow: 0 26px 64px -22px rgba(2, 6, 18, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-      --btn-shadow-raised: 6px 6px 14px #0a0e16, -5px -5px 12px #202838;
-      --btn-shadow-pressed: inset 4px 4px 10px #0a0e16, inset -4px -4px 10px #202838;
+      --card-border: rgba(255, 255, 255, 0.14);
+      --card-border-hover: rgba(253, 230, 138, 0.60);
+      --card-shadow: 0 34px 80px -22px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      --btn-shadow-raised: 6px 6px 14px #060910, -5px -5px 12px #1a2336;
+      --btn-shadow-pressed: inset 4px 4px 10px #060910, inset -4px -4px 10px #1a2336;
     }
 
-    /* Native Cross-Document View Transition Support (Modern Browsers) */
     @view-transition {
       navigation: auto;
     }
@@ -166,7 +165,6 @@
       transition: background-color 0.32s ease, color 0.32s ease;
     }
 
-    /* Retina Display Ultra-Crisp Typography Refinement */
     h1, h2, h3, h4, .font-display {
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -182,15 +180,20 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* Static Ambient Mesh (Zero CPU/GPU Animation Overhead) */
     .shell-bg-grid {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.24;
-      background-image:
-        radial-gradient(circle at 18% 18%, rgba(251, 182, 206, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 82% 80%, rgba(94, 234, 212, 0.12) 0%, transparent 48%);
+      background:
+        radial-gradient(ellipse 68% 58% at 14% 12%, rgba(251, 182, 206, 0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 72% 62% at 86% 84%, rgba(94, 234, 212, 0.20) 0%, transparent 62%);
+    }
+    html[data-theme="dark"] .shell-bg-grid {
+      background:
+        radial-gradient(ellipse 68% 58% at 14% 12%, rgba(244, 114, 182, 0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 72% 62% at 86% 84%, rgba(45, 212, 191, 0.12) 0%, transparent 62%);
     }
 
     .neu-pill-btn {
@@ -198,7 +201,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 36px;
+      min-height: 38px;
       border-radius: 9999px;
       background: var(--shell-bg);
       color: var(--shell-text);
@@ -213,7 +216,7 @@
     .neu-pill-btn:active { transform: scale(0.96); box-shadow: var(--btn-shadow-pressed); }
 
     /* ========================================================================
-     * 2. ULTRA-SMOOTH 120fps COMPOSITOR-ONLY WELCOME -> LEFT/RIGHT BENTO SPLIT
+     * 2. ULTRA-SMOOTH 120fps COMPOSITOR-ONLY WELCOME INTRO -> IMPERIAL HORIZON
      * ======================================================================== */
     .portal-intro-overlay {
       position: fixed;
@@ -233,7 +236,7 @@
       transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-theme="dark"] .portal-intro-backdrop {
-      background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(22, 30, 46, 0.97) 0%, rgba(12, 17, 27, 0.99) 100%);
+      background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(16, 24, 40, 0.97) 0%, rgba(8, 12, 22, 0.99) 100%);
     }
     .portal-intro-overlay.is-docking .portal-intro-backdrop { opacity: 0; }
 
@@ -241,12 +244,12 @@
       position: fixed;
       margin: 0;
       left: 50%;
-      top: calc(50% + 26px);
-      width: min(calc(100vw - 28px), 760px);
-      height: min(calc(100svh - 108px), 660px);
+      top: calc(50% + 24px);
+      width: min(calc(100vw - 28px), 720px);
+      height: min(calc(100svh - 110px), 580px);
       transform: translate3d(-50%, -50%, 0);
-      border-radius: 30px;
-      box-shadow: 0 38px 92px -24px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+      border-radius: 32px;
+      box-shadow: 0 38px 92px -24px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.24) inset;
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
@@ -259,7 +262,7 @@
     }
     .portal-intro-card.is-ready {
       opacity: 1;
-      transition: opacity 0.26s ease;
+      transition: opacity 0.24s ease;
     }
     html[data-theme="dark"] .portal-intro-card {
       box-shadow: 0 38px 92px -22px rgba(4, 8, 24, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
@@ -271,12 +274,12 @@
     .portal-intro-card.is-gliding {
       pointer-events: none;
       transition:
-        transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+        transform 0.66s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.10s;
     }
     .portal-intro-card.is-fading-out { opacity: 0; }
 
-    /* Native CSS Grid Fallback before Tailwind CDN finishes -> ZERO layout jump on Frame 0 */
+    /* Imperial Horizon Grid (Top 12-col Panorama + Bottom 5:7 Wide Twin Cards) */
     .bento-stage-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -287,61 +290,57 @@
         grid-template-columns: repeat(12, minmax(0, 1fr));
         gap: 1.25rem;
       }
-      .bento-stage-grid > div:first-child { grid-column: span 5 / span 5; }
+      #welcomeCard { grid-column: span 12 / span 12; }
+      #videoPortalCard { grid-column: span 5 / span 5; }
       #moonlitBentoCard { grid-column: span 7 / span 7; }
     }
-    #moonlitBentoCard { min-height: 560px; }
-    @media (min-width: 640px) { #moonlitBentoCard { min-height: 620px; } }
 
+    /* GPU-Only Tap Pill inside Intro (Zero Animated box-shadow) */
     .intro-tap-pill {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 22px;
+      padding: 10px 24px;
       border-radius: 9999px;
       background: rgba(8, 15, 34, 0.56);
-      border: 1px solid rgba(255, 244, 224, 0.45);
+      border: 1px solid rgba(255, 244, 224, 0.48);
       color: #ffffff;
       font-family: 'Prompt', 'Anuphan', sans-serif;
       font-size: 12.5px;
       font-weight: 600;
       letter-spacing: 0.015em;
       box-shadow: 0 10px 24px -6px rgba(0, 6, 22, 0.62);
-      transition: opacity 0.22s ease, transform 0.22s ease;
-      animation: introHintPulse 2.6s ease-in-out infinite;
+      transition: opacity 0.22s ease, transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
     }
     .portal-intro-card:hover:not(.is-gliding) .intro-tap-pill {
       background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(253, 230, 138, 0.88);
-      transform: translateY(-1px);
+      border-color: rgba(253, 230, 138, 0.90);
+      transform: translate3d(0, -1px, 0);
     }
     .portal-intro-card.is-gliding .intro-tap-pill {
       opacity: 0;
-      transform: translateY(6px);
-      animation: none;
-    }
-    @keyframes introHintPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0.36), 0 10px 24px -6px rgba(0, 6, 22, 0.62); }
-      50% { box-shadow: 0 0 0 7px rgba(253, 230, 138, 0), 0 12px 28px -6px rgba(244, 114, 182, 0.46); }
+      transform: translate3d(0, 6px, 0);
     }
 
+    /* Staged Entrance Reveal States (100% Compositor Transform + Opacity) */
     .bento-stage-grid.is-intro-waiting #welcomeCard {
       opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0);
       pointer-events: none;
       will-change: opacity;
       transition: none;
     }
     .bento-stage-grid.is-intro-waiting #videoPortalCard {
       opacity: 0;
-      transform: translate3d(-40px, 12px, 0) scale(0.965);
+      transform: translate3d(-32px, 24px, 0) scale(0.965);
       pointer-events: none;
       will-change: transform, opacity;
       transition: none;
     }
     .bento-stage-grid.is-intro-waiting #moonlitBentoCard {
       opacity: 0;
-      transform: translate3d(44px, 0, 0) scale(0.965);
+      transform: translate3d(32px, 24px, 0) scale(0.965);
       pointer-events: none;
       will-change: transform, opacity;
       transition: none;
@@ -350,46 +349,72 @@
     .bento-stage-grid.is-intro-revealing #welcomeCard {
       opacity: 1;
       transform: none;
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
     }
     .bento-stage-grid.is-intro-revealing #videoPortalCard {
       opacity: 1;
       transform: none;
       transition:
-        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
-        opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
+        transform 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
+        opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
     }
     .bento-stage-grid.is-intro-revealing #moonlitBentoCard {
       opacity: 1;
       transform: none;
       transition:
-        transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
-        opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+        transform 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+        opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
     }
 
+    /* ========================================================================
+     * 3. IMPERIAL HORIZON GRAND CARDS (PRISMATIC RIM + 120FPS COMPOSITOR HOVER)
+     * ======================================================================== */
     .bento-tile {
       position: relative;
-      border-radius: 30px;
+      border-radius: 32px;
       overflow: hidden;
+      isolation: isolate;
       border: 1px solid var(--card-border);
       box-shadow: var(--card-shadow);
+      transform: translate3d(0, 0, 0);
       transition:
-        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.28s ease,
-        box-shadow 0.32s ease;
+        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s ease;
     }
+    .bento-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.66) 0%,
+        rgba(253, 230, 138, 0.48) 28%,
+        rgba(251, 182, 206, 0.42) 56%,
+        rgba(94, 234, 212, 0.48) 84%,
+        rgba(255, 255, 255, 0.36) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0.80;
+      transition: opacity 0.3s ease;
+    }
+    .bento-tile:hover::before { opacity: 1; }
+
     .bento-tile.is-clickable-card {
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
     .bento-tile.is-clickable-card:hover {
       border-color: var(--card-border-hover);
-      transform: translate3d(0, -2px, 0);
+      transform: translate3d(0, -4px, 0);
     }
-    .bento-tile.is-clickable-card:active {
-      transform: scale(0.992);
-    }
+    .bento-tile.is-clickable-card:active { transform: scale(0.992); }
     .bento-tile.is-clickable-card:focus-visible {
       outline: 2.5px solid var(--accent-teal);
       outline-offset: 3px;
@@ -402,143 +427,88 @@
     }
     .bento-stage-grid.is-focusing .bento-tile.card-spotlight {
       z-index: 25;
-      transform: translate3d(0, -4px, 0) scale(1.018);
+      transform: translate3d(0, -4px, 0) scale(1.016);
     }
     .bento-stage-grid.is-focusing .bento-tile.card-spotlight-video {
-      border-color: rgba(125, 211, 252, 0.85);
-      box-shadow: 0 34px 80px -18px rgba(14, 165, 233, 0.44);
-    }
-    .bento-stage-grid.is-focusing .bento-tile.card-spotlight-peach {
-      border-color: rgba(253, 164, 175, 0.90);
-      box-shadow: 0 34px 80px -18px rgba(244, 114, 182, 0.46);
+      border-color: rgba(253, 230, 138, 0.88);
     }
 
-    /* ========================================================================
-     * 3. STYLE 04 ULTIMATE ROYAL DAWN — GPU-OPTIMIZED WELCOME CARD
-     * ======================================================================== */
-    .welcome-sky-card {
-      position: relative;
-      isolation: isolate;
-      background: linear-gradient(162deg, #081229 0%, #16284d 32%, #3f2f58 60%, #8f506c 82%, #e6b39d 100%);
-    }
-    .welcome-sky-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1.5px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.58) 0%,
-        rgba(253, 186, 210, 0.48) 28%,
-        rgba(253, 230, 138, 0.56) 54%,
-        rgba(125, 211, 252, 0.42) 82%,
-        rgba(255, 255, 255, 0.35) 100%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-      z-index: 25;
-    }
+    /* Interactive Specular Spotlight Sheen */
     .welcome-glow-orb {
       position: absolute;
       inset: 0;
       border-radius: inherit;
       background: radial-gradient(
-        circle 260px at var(--mx, 50%) var(--my, 36%),
-        rgba(255, 255, 255, 0.20) 0%,
-        rgba(253, 230, 138, 0.08) 40%,
-        rgba(0, 0, 0, 0) 72%
+        circle 300px at var(--mx, 50%) var(--my, 36%),
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(253, 230, 138, 0.06) 40%,
+        transparent 72%
       );
       pointer-events: none;
       z-index: 14;
+      opacity: 0;
+      transition: opacity 0.28s ease;
     }
-    .welcome-keynote-beam {
-      position: absolute;
-      top: -18%;
-      width: 62%;
-      height: 140%;
-      pointer-events: none;
-      opacity: 0.34;
-      transform-origin: top center;
-      will-change: transform, opacity;
-    }
-    .welcome-beam-left {
-      left: -2%;
-      background: radial-gradient(ellipse 46% 78% at 50% 8%, rgba(186, 230, 253, 0.52) 0%, rgba(253, 230, 138, 0.14) 44%, transparent 76%);
-      animation: welcomeBeamL 9s ease-in-out infinite alternate;
-    }
-    .welcome-beam-right {
-      right: -2%;
-      background: radial-gradient(ellipse 46% 78% at 50% 8%, rgba(253, 224, 150, 0.44) 0%, rgba(249, 168, 212, 0.14) 46%, transparent 76%);
-      animation: welcomeBeamR 10s ease-in-out infinite alternate;
-    }
-    @keyframes welcomeBeamL {
-      0% { transform: rotate(-14deg) translate3d(0, 0, 0); opacity: 0.24; }
-      100% { transform: rotate(8deg) translate3d(0, 0, 0); opacity: 0.42; }
-    }
-    @keyframes welcomeBeamR {
-      0% { transform: rotate(14deg) translate3d(0, 0, 0); opacity: 0.38; }
-      100% { transform: rotate(-10deg) translate3d(0, 0, 0); opacity: 0.22; }
+    .bento-tile:hover .welcome-glow-orb,
+    .portal-intro-card:hover .welcome-glow-orb { opacity: 1; }
+
+    /* ========================================================================
+     * 4. CARD 1: ROYAL DAWN PANORAMA WELCOME (ZERO-LAG GPU COMPOSITOR LUXURY)
+     * ======================================================================== */
+    .welcome-sky-card {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse 82% 62% at 50% 108%, rgba(245, 168, 148, 0.54) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 54% at 16% 18%, rgba(45, 212, 191, 0.18) 0%, transparent 58%),
+        linear-gradient(158deg, #060e22 0%, #112246 34%, #352752 62%, #7d4566 86%, #d9a08c 100%);
     }
 
-    .welcome-word {
-      position: relative;
-      display: inline-block;
-      font-weight: 500;
-      letter-spacing: -0.024em;
-      line-height: 0.98;
-      background-image: linear-gradient(100deg, #ffffff 0%, #fffbeb 26%, #fde68a 48%, #fbcfe8 70%, #ffffff 100%);
-      background-size: 220% auto;
+    .royal-gold-title {
+      background: linear-gradient(102deg, #ffffff 0%, #fffbeb 28%, #fde68a 52%, #fbcfe8 76%, #ffffff 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 4px 14px rgba(8, 12, 32, 0.65));
-      animation: welcomeWordShimmer 5.6s linear infinite;
+      font-weight: 600;
+      letter-spacing: -0.026em;
+      line-height: 0.96;
     }
-    @keyframes welcomeWordShimmer {
-      0% { background-position: 0% center; }
-      100% { background-position: 220% center; }
+
+    .orbital-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1px solid rgba(253, 230, 138, 0.18);
+      pointer-events: none;
+      will-change: transform;
+      z-index: 6;
     }
+    .orbital-ring-slow { animation: orbitSpin 42s linear infinite; }
+    .orbital-ring-rev  { animation: orbitSpinRev 58s linear infinite; }
+    @keyframes orbitSpin    { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes orbitSpinRev { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
 
     .peach-emblem-wrap {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      animation: emblemFloat 4.8s ease-in-out infinite;
-    }
-    .peach-emblem-aura {
-      position: absolute;
-      inset: -14px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(251, 182, 206, 0.46) 0%, rgba(253, 230, 138, 0.20) 45%, transparent 72%);
-      animation: auraLubDub 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-      pointer-events: none;
+      animation: emblemFloat 5.2s ease-in-out infinite;
     }
     @keyframes emblemFloat {
       0%, 100% { transform: translate3d(0, 0, 0); }
       50% { transform: translate3d(0, -4px, 0); }
     }
-    @keyframes auraLubDub {
-      0%, 100% { transform: scale(0.96); opacity: 0.72; }
-      14% { transform: scale(1.18); opacity: 1; }
-      26% { transform: scale(1.02); opacity: 0.82; }
-      38% { transform: scale(1.12); opacity: 0.95; }
-      56% { transform: scale(0.96); opacity: 0.72; }
-    }
+
     .ecg-stroke {
-      stroke-dasharray: 260;
-      stroke-dashoffset: 260;
-      animation: ecgTrace 3.0s cubic-bezier(0.38, 0, 0.22, 1) infinite;
+      stroke-dasharray: 280;
+      stroke-dashoffset: 280;
+      animation: ecgTrace 3.4s cubic-bezier(0.38, 0, 0.22, 1) infinite;
     }
     @keyframes ecgTrace {
-      0%   { stroke-dashoffset: 260; opacity: 0.2; }
-      15%  { opacity: 1; }
-      65%  { stroke-dashoffset: 0; opacity: 1; }
-      88%  { stroke-dashoffset: -120; opacity: 0.35; }
-      100% { stroke-dashoffset: -260; opacity: 0; }
+      0%   { stroke-dashoffset: 280; opacity: 0.2; }
+      18%  { opacity: 1; }
+      68%  { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: -280; opacity: 0; }
     }
 
     .tap-ripple-ring {
@@ -547,7 +517,7 @@
       height: 28px;
       border-radius: 9999px;
       border: 2px solid rgba(253, 230, 138, 0.85);
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.32), transparent 70%);
       transform: translate(-50%, -50%) scale(0.5);
       opacity: 0.92;
       pointer-events: none;
@@ -560,38 +530,73 @@
     }
 
     /* ========================================================================
-     * 4. BOTTOM-LEFT TILE: FULL-CARD CLICKABLE DAWN PEACH SANCTUARY -> WEBSITE
+     * 5. SHARED FLOATING GLASS HUD DOCK, BADGES & COMPOSITOR-ONLY CTA PILLS
      * ======================================================================== */
-    .video-portal-card {
-      background: linear-gradient(180deg, #16254c 0%, #6c5276 38%, #fab8ae 56%, #22304b 76%, #0b1020 100%);
-      isolation: isolate;
-      cursor: pointer;
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 9999px;
+      background: rgba(8, 14, 28, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f8fafc;
     }
-    .peach-portal-vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 12;
-      background:
-        radial-gradient(ellipse 92% 80% at 50% 42%, transparent 48%, rgba(8, 13, 28, 0.28) 100%),
-        linear-gradient(180deg, rgba(8, 14, 30, 0.24) 0%, transparent 26%, transparent 52%, rgba(8, 12, 24, 0.72) 86%, rgba(6, 10, 20, 0.86) 100%);
+
+    .floating-hud-dock {
+      background: linear-gradient(180deg, rgba(10, 16, 30, 0.38) 0%, rgba(8, 12, 24, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      border-radius: 24px;
     }
-    .video-cta-pill {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.42);
-      color: #ffffff;
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      box-shadow: 0 8px 24px -6px rgba(6, 12, 28, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+
+    .cta-crystal-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 245, 250, 0.12) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      color: #ffffff !important;
+      font-family: 'Prompt', 'Anuphan', sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 26px -8px rgba(4, 10, 24, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.52);
       text-shadow: 0 1px 3px rgba(6, 12, 28, 0.65);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-color 0.24s ease;
     }
-    .video-portal-card:hover .video-cta-pill {
-      background: rgba(255, 255, 255, 0.28);
-      border-color: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 12px 30px -6px rgba(6, 12, 28, 0.48), 0 0 18px rgba(255, 255, 255, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.62);
-      color: #ffffff;
-      transform: translateX(3px);
+    .bento-tile:hover .cta-crystal-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(253, 230, 138, 0.20) 100%);
+      border-color: rgba(253, 230, 138, 0.92);
+      transform: translate3d(0, -1px, 0) scale(1.03);
+    }
+    .bento-tile:active .cta-crystal-pill { transform: scale(0.97); }
+
+    /* Pure GPU Compositor-Only Heartbeat Halo (Animates ONLY transform & opacity -> 120fps!) */
+    .cta-halo-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(253, 230, 138, 0.72);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: gpuHaloPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    @keyframes gpuHaloPulse {
+      0%   { transform: scale(1); opacity: 0.72; }
+      55%  { transform: scale(1.15, 1.42); opacity: 0; }
+      100% { transform: scale(1.15, 1.42); opacity: 0; }
     }
 
     /* Animated Ultra-Smooth Bilingual Button Label Swap (TH <-> EN) */
@@ -611,12 +616,8 @@
       backface-visibility: hidden;
       transform-origin: center center;
     }
-    .bilingual-th {
-      animation: biSwapTh 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-    .bilingual-en {
-      animation: biSwapEn 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
+    .bilingual-th { animation: biSwapTh 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .bilingual-en { animation: biSwapEn 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
     @keyframes biSwapTh {
       0%, 38%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
       48%       { opacity: 0; transform: translate3d(0, -24%, 0) scale(0.965); }
@@ -630,10 +631,23 @@
     }
 
     /* ========================================================================
-     * 5. RIGHT TILE: FULL-CARD CLICKABLE NICHA 3D AI SKILL LAB (E-LEARNING)
+     * 6. CARD 2 (WEBSITE PEACH) & CARD 3 (NICHA 3D WIDE LOUNGE)
      * ======================================================================== */
+    .video-portal-card {
+      background: linear-gradient(180deg, #152348 0%, #6c4f75 40%, #f5b1a8 58%, #1e2d48 78%, #0a0f1e 100%);
+      isolation: isolate;
+      cursor: pointer;
+    }
+    .peach-portal-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      background: linear-gradient(180deg, rgba(8, 14, 30, 0.26) 0%, transparent 26%, transparent 56%, rgba(8, 12, 24, 0.86) 100%);
+    }
+
     .moonlit-cliff-card {
-      background: radial-gradient(circle at 46% 36%, #3f342a 0%, #241e19 52%, #151210 100%);
+      background: radial-gradient(circle at 46% 36%, #3f342a 0%, #241e19 52%, #141110 100%);
       isolation: isolate;
       cursor: pointer;
     }
@@ -642,104 +656,11 @@
       inset: 0;
       pointer-events: none;
       z-index: 12;
-      background:
-        radial-gradient(ellipse 96% 80% at 50% 34%, transparent 56%, rgba(10, 12, 18, 0.28) 100%),
-        linear-gradient(180deg, rgba(10, 12, 18, 0.30) 0%, transparent 18%, transparent 58%, rgba(10, 12, 18, 0.56) 76%, rgba(8, 10, 16, 0.86) 92%, rgba(6, 8, 14, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(10, 12, 18, 0.24) 0%, transparent 20%, transparent 56%, rgba(8, 10, 16, 0.90) 100%);
     }
-    .cliff-text-zone { position: relative; text-shadow: 0 2px 10px rgba(1, 5, 16, 0.88); }
-    .cliff-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      color: rgba(240, 249, 255, 0.96);
-      letter-spacing: 0.03em;
-      text-shadow: 0 1px 6px rgba(2, 8, 24, 0.92);
-    }
-    .headline-main {
-      font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(1, 6, 20, 0.92), 0 1px 2px rgba(0, 0, 0, 0.85);
-    }
-    .headline-year {
-      font-weight: 800;
-      background: linear-gradient(95deg, #ffffff 0%, #fffbeb 38%, #fde68a 72%, #fbcfe8 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 2px 8px rgba(1, 6, 20, 0.92));
-    }
-    .beta-glow-num {
-      font-weight: 500;
-      color: #fffce6;
-      text-shadow: 0 2px 10px rgba(1, 6, 20, 0.92), 0 0 14px rgba(254, 249, 195, 0.56);
-    }
-
-    /* Crystal Clear Frosted Glass CTA Pill inside Full-Card Clickable e-Learning Tile */
-    .btn-heartbeat-halo {
-      position: relative;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      min-width: 174px;
-      min-height: 46px;
-      padding: 0.56rem 2.15rem;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 245, 248, 0.11) 52%, rgba(255, 255, 255, 0.19) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
-      color: #ffffff !important;
-      text-shadow: 0 1px 4px rgba(6, 12, 28, 0.72);
-      font-family: 'Prompt', 'Anuphan', -apple-system, sans-serif;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.015em;
-      user-select: none;
-      text-decoration: none;
-      transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: heartLubDub 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    .btn-heartbeat-halo::before,
-    .btn-heartbeat-halo::after {
-      content: "";
-      position: absolute;
-      inset: -2px;
-      border-radius: 9999px;
-      border: 1.5px solid rgba(255, 240, 246, 0.65);
-      pointer-events: none;
-      z-index: -1;
-    }
-    .btn-heartbeat-halo::before { animation: sonarRing1 2.6s ease-out infinite; }
-    .btn-heartbeat-halo::after  { animation: sonarRing2 2.6s ease-out infinite; }
-    .moonlit-cliff-card:hover .btn-heartbeat-halo {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 240, 246, 0.18) 52%, rgba(255, 255, 255, 0.26) 100%);
-      border-color: rgba(255, 255, 255, 0.90);
-      transform: translateY(-2px) scale(1.035);
-    }
-    .moonlit-cliff-card:active .btn-heartbeat-halo { transform: scale(0.96) !important; }
-    .water-wave-anim { animation: waterDrift 8.5s linear infinite; }
-
-    @keyframes heartLubDub {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14), 0 10px 28px -6px rgba(6, 12, 28, 0.52), 0 0 20px rgba(251, 182, 206, 0.28), inset 0 1px 1.5px rgba(255, 255, 255, 0.58);
-      }
-      12% {
-        transform: scale(1.032);
-        box-shadow: 0 0 0 4px rgba(253, 186, 210, 0.28), 0 14px 36px -4px rgba(244, 114, 182, 0.42), 0 0 28px rgba(255, 255, 255, 0.24), inset 0 1px 2px rgba(255, 255, 255, 0.72);
-      }
-      22% { transform: scale(1.006); }
-      32% { transform: scale(1.022); }
-      50% { transform: scale(1); }
-    }
-    @keyframes sonarRing1 { 0%, 10% { transform: scale(1); opacity: 0; } 14% { opacity: 0.72; } 62%, 100% { transform: scale(1.22, 1.58); opacity: 0; } }
-    @keyframes sonarRing2 { 0%, 30% { transform: scale(1); opacity: 0; } 34% { opacity: 0.50; } 82%, 100% { transform: scale(1.30, 1.74); opacity: 0; } }
-    @keyframes waterDrift { from { transform: translateX(0); } to { transform: translateX(-380px); } }
 
     /* ========================================================================
-     * 6. SEAMLESS CROSS-PAGE DAWN DISSOLVE VEIL (SANDBOX FALLBACK) & AUDIO BAR
+     * 7. SEAMLESS CROSS-PAGE DAWN DISSOLVE VEIL (SANDBOX FALLBACK) & AUDIO BAR
      * ======================================================================== */
     .seamless-nav-veil {
       position: fixed;
@@ -758,7 +679,7 @@
       transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-theme="light"] .seamless-nav-veil {
-      background: radial-gradient(ellipse 85% 75% at 50% 45%, #f4f7fb 0%, #e6ebf0 100%);
+      background: radial-gradient(ellipse 85% 75% at 50% 45%, #f4f7fb 0%, #e8edf3 100%);
     }
     .seamless-nav-veil.is-active { opacity: 1; transform: scale(1); pointer-events: auto; }
 
@@ -766,51 +687,27 @@
     .portal-audio-bar.is-visible { display: inline-flex; }
 
     /* ========================================================================
-     * 7. MOBILE 60/120fps SMOOTH SCROLL & GPU FILL-RATE OPTIMIZATION
+     * 8. MOBILE 60/120fps SMOOTH SCROLL & GPU FILL-RATE OPTIMIZATION
      * ======================================================================== */
     @media (max-width: 1023px), (pointer: coarse) {
       .shell-bg-grid { display: none; }
       .bento-tile {
-        box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.22);
+        box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.24);
       }
       html[data-theme="dark"] .bento-tile {
-        box-shadow: 0 14px 32px -12px rgba(2, 6, 18, 0.72);
+        box-shadow: 0 16px 36px -12px rgba(2, 6, 18, 0.76);
       }
-      .video-cta-pill {
+      .floating-hud-dock {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        background: rgba(12, 20, 38, 0.78);
-        border-color: rgba(255, 255, 255, 0.38);
+        background: rgba(10, 15, 28, 0.84);
       }
-      .welcome-word {
-        animation: none !important;
-        filter: none !important;
-        background-position: 45% center;
-      }
-      .welcome-keynote-beam {
-        animation: none !important;
-        opacity: 0.22;
-      }
-      .peach-emblem-aura,
-      .btn-heartbeat-halo::before,
-      .btn-heartbeat-halo::after {
-        animation: none !important;
-      }
-      .btn-heartbeat-halo {
-        animation: none !important;
-        backdrop-filter: blur(14px) saturate(165%);
-        -webkit-backdrop-filter: blur(14px) saturate(165%);
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 245, 248, 0.12) 100%);
-        border-color: rgba(255, 255, 255, 0.58);
-        box-shadow: 0 8px 22px -6px rgba(6, 12, 28, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.55);
-      }
+      .orbital-ring { animation: none !important; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .btn-heartbeat-halo, .btn-heartbeat-halo::before, .btn-heartbeat-halo::after,
-      .water-wave-anim, .welcome-word, .peach-emblem-wrap, .peach-emblem-aura,
-      .ecg-stroke, .welcome-beam-left, .welcome-beam-right,
-      .bilingual-th, .bilingual-en {
+      .orbital-ring-slow, .orbital-ring-rev, .peach-emblem-wrap,
+      .ecg-stroke, .cta-halo-ring, .bilingual-th, .bilingual-en {
         animation: none !important;
       }
       .bilingual-en { display: none !important; }
@@ -821,7 +718,7 @@
   <div class="shell-bg-grid" aria-hidden="true"></div>
 
   <!-- ========================================================================
-       INITIAL WELCOME INTRO OVERLAY (EXACT SIZE OF PEACH CARD • CENTERED STAGE)
+       INITIAL WELCOME INTRO OVERLAY (ZERO-LAG STAGED BOOT STAGE)
        ======================================================================== -->
   <div id="portalIntroOverlay" class="portal-intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome Center of Excellence in Organ Transplantation">
     <div class="portal-intro-backdrop" aria-hidden="true"></div>
@@ -833,16 +730,13 @@
       class="portal-intro-card welcome-sky-card p-7 sm:p-10 flex flex-col justify-between text-white"
     >
       <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
-      <div class="absolute inset-0 pointer-events-none z-[5] overflow-hidden" aria-hidden="true">
-        <div class="welcome-keynote-beam welcome-beam-left"></div>
-        <div class="welcome-keynote-beam welcome-beam-right"></div>
-      </div>
-      <div class="absolute inset-0 pointer-events-none z-[6]" style="background: radial-gradient(ellipse 88% 78% at 50% 48%, transparent 36%, rgba(4, 9, 22, 0.42) 100%);" aria-hidden="true"></div>
+      <div class="orbital-ring orbital-ring-slow w-[460px] h-[460px] left-1/2 top-[48%] opacity-35" aria-hidden="true"></div>
+      <div class="orbital-ring orbital-ring-rev w-[620px] h-[620px] left-1/2 top-[48%] opacity-20" aria-hidden="true"></div>
       <div class="welcome-glow-orb" aria-hidden="true"></div>
 
       <!-- Top Bar -->
       <div class="relative z-20 flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/25 text-[10px] sm:text-[11px] font-mono font-semibold tracking-wider text-amber-100">
+        <span class="badge-chip">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
           <span>RAJAVITHI HOSPITAL • COE</span>
         </span>
@@ -851,14 +745,13 @@
 
       <!-- Center Grand Royal Dawn Hero Composition -->
       <div class="relative z-20 my-auto py-4 flex flex-col items-center text-center gap-3 sm:gap-4">
-        <div class="peach-emblem-wrap">
-          <div class="peach-emblem-aura"></div>
-          <svg width="64" height="64" viewBox="0 0 80 80" fill="none" aria-hidden="true" class="relative z-10 drop-shadow-[0_6px_18px_rgba(251,182,206,0.68)]">
+        <div class="peach-emblem-wrap w-20 h-20 rounded-full" style="background: radial-gradient(circle, rgba(253,230,138,0.28) 0%, rgba(251,182,206,0.14) 60%, transparent 100%); border: 1px solid rgba(253,230,138,0.44);">
+          <svg width="56" height="56" viewBox="0 0 80 80" fill="none" aria-hidden="true" class="relative z-10">
             <defs>
               <radialGradient id="petalCrystalIntro" cx="50%" cy="30%" r="72%">
                 <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
-                <stop offset="45%" stop-color="#fbcfe8" stop-opacity="0.92" />
-                <stop offset="100%" stop-color="#f472b6" stop-opacity="0.72" />
+                <stop offset="48%" stop-color="#fbcfe8" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#f472b6" stop-opacity="0.78" />
               </radialGradient>
               <radialGradient id="coreGoldIntro" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="#fffbeb" />
@@ -866,7 +759,6 @@
                 <stop offset="100%" stop-color="#f59e0b" />
               </radialGradient>
             </defs>
-            <circle cx="40" cy="40" r="35" stroke="rgba(253,230,138,0.42)" stroke-width="0.9" stroke-dasharray="3 4" />
             <g transform="translate(40,40)">
               <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(0)" />
               <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalIntro)" transform="rotate(72)" />
@@ -879,15 +771,15 @@
           </svg>
         </div>
 
-        <div class="welcome-word font-display text-6xl sm:text-7xl md:text-[78px] leading-none m-0">welcome</div>
+        <div class="royal-gold-title font-display text-6xl sm:text-7xl md:text-[76px] leading-none m-0">welcome</div>
 
-        <div class="w-full max-w-[300px] flex items-center justify-center -my-1">
+        <div class="w-full max-w-[290px] flex items-center justify-center -my-1">
           <svg viewBox="0 0 260 28" class="w-full h-6 overflow-visible" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="ecgGradIntro" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
-                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.85" />
-                <stop offset="50%" stop-color="#fffbeb" stop-opacity="1" />
+                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.9" />
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
                 <stop offset="72%" stop-color="#fda4af" stop-opacity="0.9" />
                 <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
               </linearGradient>
@@ -907,14 +799,15 @@
         </div>
 
         <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/12 border border-amber-200/40 text-[11px] sm:text-xs font-display font-medium text-amber-50">
-          <span>✦</span>
+          <span class="text-amber-300">✦</span>
           <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
         </div>
       </div>
 
-      <!-- Bottom Tap Pill -->
+      <!-- Bottom Tap Pill (GPU-Only Halo Ring) -->
       <div class="relative z-20 flex items-center justify-center min-h-[44px]">
         <span class="intro-tap-pill">
+          <span class="cta-halo-ring" aria-hidden="true"></span>
           <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
           <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ (ไทย / EN)</span>
         </span>
@@ -923,9 +816,9 @@
   </div>
 
   <!-- ========================================================================
-       MAIN PORTAL WRAPPER: HEADER (z-100) + 3-CARD BENTO GRID + FOOTER
+       MAIN PORTAL WRAPPER: HEADER (z-100) + IMPERIAL HORIZON 3-CARD GRID + FOOTER
        ======================================================================== -->
-  <div class="relative min-h-[100svh] max-w-[1380px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
+  <div class="relative min-h-[100svh] max-w-[1440px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
 
     <!-- Top Portal Bar (z-[100] so Light/Dark toggle & audio controls stay interactive) -->
     <header id="portalTopHeader" class="relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1">
@@ -958,221 +851,196 @@
       </div>
     </header>
 
-    <!-- Main Adaptive 3-Card Bento Grid -->
+    <!-- Main Imperial Horizon 3-Card Bento Grid (Top 12-col Panorama + Bottom 5:7 Wide Cards) -->
     <main id="bentoGrid" class="bento-stage-grid is-intro-waiting flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
 
-      <!-- LEFT COLUMN (5 cols): CARD 1 WELCOME + CARD 2 VIMEO WEBSITE ORGAN CLOUD 2.0 -->
-      <div class="lg:col-span-5 flex flex-col gap-4 sm:gap-5">
+      <!-- CARD 1 (TOP FULL-WIDTH PANORAMA • 12 COLS): WELCOME ROYAL DAWN -->
+      <section
+        id="welcomeCard"
+        class="bento-tile welcome-sky-card lg:col-span-12 min-h-[205px] sm:min-h-[220px] p-6 sm:px-9 sm:py-7 flex flex-col md:flex-row items-center justify-between gap-5 text-white select-none cursor-pointer"
+        title="แตะเพื่อฟังเสียง AI แนะนำพอร์ทัลอีกครั้ง"
+      >
+        <canvas id="welcomeFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
+        <div class="orbital-ring orbital-ring-slow w-[460px] h-[460px] left-[18%] top-[50%] opacity-35" aria-hidden="true"></div>
+        <div class="orbital-ring orbital-ring-rev w-[600px] h-[600px] left-[82%] top-[50%] opacity-22" aria-hidden="true"></div>
+        <div class="welcome-glow-orb" aria-hidden="true"></div>
 
-        <!-- CARD 1 (TOP-LEFT): WELCOME — STYLE 04 ULTIMATE ROYAL DAWN -->
-        <section
-          id="welcomeCard"
-          class="bento-tile welcome-sky-card flex-1 min-h-[330px] sm:min-h-[360px] p-6 sm:p-7 flex flex-col justify-between text-white select-none cursor-pointer"
-          title="แตะเพื่อฟังเสียง AI แนะนำพอร์ทัลอีกครั้ง"
-        >
-          <canvas id="welcomeFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
-          <div class="absolute inset-0 pointer-events-none z-[5] overflow-hidden" aria-hidden="true">
-            <div class="welcome-keynote-beam welcome-beam-left"></div>
-            <div class="welcome-keynote-beam welcome-beam-right"></div>
-          </div>
-          <div class="absolute inset-0 pointer-events-none z-[6]" style="background: radial-gradient(ellipse 88% 78% at 50% 48%, transparent 36%, rgba(4, 9, 22, 0.42) 100%);" aria-hidden="true"></div>
-          <div class="welcome-glow-orb" aria-hidden="true"></div>
-
-          <!-- Top Bar -->
-          <div class="relative z-20 flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/25 text-[9.5px] sm:text-[10px] font-mono font-semibold tracking-wider text-amber-50">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
-              <span>RAJAVITHI HOSPITAL • COE</span>
-            </span>
-            <span id="liveClock" class="font-mono text-[10.5px] font-semibold text-amber-50/95"></span>
-          </div>
-
-          <!-- Center Composition -->
-          <div class="relative z-20 my-auto py-2 flex flex-col items-center text-center gap-2">
-            <div class="peach-emblem-wrap">
-              <div class="peach-emblem-aura"></div>
-              <svg width="48" height="48" viewBox="0 0 80 80" fill="none" aria-hidden="true" class="relative z-10 drop-shadow-[0_4px_14px_rgba(251,182,206,0.62)]">
-                <defs>
-                  <radialGradient id="petalCrystalDock" cx="50%" cy="30%" r="72%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
-                    <stop offset="45%" stop-color="#fbcfe8" stop-opacity="0.92" />
-                    <stop offset="100%" stop-color="#f472b6" stop-opacity="0.72" />
-                  </radialGradient>
-                  <radialGradient id="coreGoldDock" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#fffbeb" />
-                    <stop offset="60%" stop-color="#fde047" />
-                    <stop offset="100%" stop-color="#f59e0b" />
-                  </radialGradient>
-                </defs>
-                <circle cx="40" cy="40" r="35" stroke="rgba(253,230,138,0.40)" stroke-width="0.9" stroke-dasharray="3 4" />
-                <g transform="translate(40,40)">
-                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(0)" />
-                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(72)" />
-                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(144)" />
-                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(216)" />
-                  <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(288)" />
-                  <circle cx="0" cy="0" r="6.2" fill="url(#coreGoldDock)" />
-                  <circle cx="0" cy="0" r="2.6" fill="#ffffff" />
-                </g>
-              </svg>
-            </div>
-
-            <h1 class="welcome-word font-display text-5xl sm:text-[58px] leading-none m-0">welcome</h1>
-
-            <div class="w-full max-w-[240px] flex items-center justify-center -my-1">
-              <svg viewBox="0 0 260 28" class="w-full h-5 overflow-visible" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="ecgGradDock" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
-                    <stop offset="28%" stop-color="#5eead4" stop-opacity="0.85" />
-                    <stop offset="50%" stop-color="#fffbeb" stop-opacity="1" />
-                    <stop offset="72%" stop-color="#fda4af" stop-opacity="0.9" />
-                    <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
-                  </linearGradient>
-                </defs>
-                <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradDock)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-
-            <div class="space-y-0.5">
-              <p class="font-display font-semibold text-[9.5px] sm:text-[11px] tracking-[0.20em] uppercase text-amber-50 m-0">
-                CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
-              </p>
-              <p class="font-sans font-medium text-[11.5px] sm:text-xs text-white/95 m-0">
-                ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
-              </p>
-            </div>
-
-            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/12 border border-amber-200/35 text-[10px] font-display font-medium text-amber-50">
-              <span>✦</span>
-              <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
-            </div>
+        <!-- Left: Crest + Welcome Typography -->
+        <div class="relative z-20 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+          <div class="peach-emblem-wrap w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full shrink-0" style="background: radial-gradient(circle, rgba(253,230,138,0.28) 0%, rgba(251,182,206,0.14) 60%, transparent 100%); border: 1px solid rgba(253,230,138,0.42);">
+            <svg width="46" height="46" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="petalCrystalDock" cx="50%" cy="30%" r="72%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+                  <stop offset="50%" stop-color="#fbcfe8" stop-opacity="0.94" />
+                  <stop offset="100%" stop-color="#f472b6" stop-opacity="0.78" />
+                </radialGradient>
+              </defs>
+              <g transform="translate(40,40)">
+                <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(0)" />
+                <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(72)" />
+                <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(144)" />
+                <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(216)" />
+                <path d="M0,-4 C-9,-14 -10,-28 0,-31 C10,-28 9,-14 0,-4 Z" fill="url(#petalCrystalDock)" transform="rotate(288)" />
+                <circle cx="0" cy="0" r="6" fill="#fde047" />
+                <circle cx="0" cy="0" r="2.5" fill="#ffffff" />
+              </g>
+            </svg>
           </div>
 
-          <!-- Clean Bottom Spacer -->
-          <div class="relative z-20 min-h-[20px]" aria-hidden="true"></div>
-        </section>
-
-        <!-- CARD 2 (BOTTOM-LEFT): FULL-CARD CLICKABLE DAWN PEACH TREE -> WEBSITE ORGAN CLOUD 2.0 -->
-        <a
-          id="videoPortalCard"
-          href="./website.html"
-          data-transition-title="กำลังเข้าสู่ website organ cloud 2.0..."
-          aria-label="เข้าสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี"
-          class="bento-tile is-clickable-card video-portal-card group flex-1 min-h-[255px] sm:min-h-[285px] flex flex-col justify-between p-5 sm:p-6 no-underline"
-        >
-          <canvas id="moonlitPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></canvas>
-          <canvas id="portalPetals3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[14]" aria-hidden="true"></canvas>
-          <div class="peach-portal-vignette" aria-hidden="true"></div>
-          <!-- Full-Card Transparent Click Shield so EVERY pixel of the card is 100% clickable across iOS/Safari/Chrome -->
-          <span class="absolute inset-0 z-[15] cursor-pointer" aria-hidden="true"></span>
-
-          <div class="relative z-20 flex items-center justify-between pointer-events-none">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/55 border border-white/25 text-[10px] font-mono font-semibold tracking-wider text-amber-50">
-              <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
-              <span>WEBSITE • ORGAN CLOUD 2.0</span>
-            </span>
-          </div>
-
-          <div class="relative z-20 flex items-end justify-between gap-3 pointer-events-none">
-            <div class="text-left leading-tight" style="text-shadow: 0 2px 8px rgba(0,0,0,0.9);">
-              <span class="font-display font-bold text-sm sm:text-base text-white block">website organ cloud 2.0</span>
-              <span class="text-[11px] font-medium text-amber-50/95 block">สถิติสภากาชาดไทย • 1 ผู้ให้ = 8 ชีวิต • เกียรติประวัติ</span>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <span class="badge-chip">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+                <span>RAJAVITHI HOSPITAL • COE</span>
+              </span>
+              <span id="liveClock" class="font-mono text-[11px] font-semibold text-amber-100/95"></span>
             </div>
-            <span class="video-cta-pill inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm shrink-0">
+            <h1 class="royal-gold-title font-display text-4xl sm:text-5xl lg:text-[54px] m-0">welcome</h1>
+            <p class="font-display font-semibold text-[10.5px] sm:text-xs tracking-[0.22em] uppercase text-amber-100/95 m-0">
+              CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
+            </p>
+            <p class="font-sans font-medium text-xs sm:text-sm text-white/95 m-0">
+              ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Living ECG Pulse + Noble Mission Pill -->
+        <div class="relative z-20 flex flex-col items-center md:items-end gap-2.5 shrink-0">
+          <svg viewBox="0 0 260 28" class="w-56 sm:w-64 h-6 overflow-visible" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ecgGradDock" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
+                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.9" />
+                <stop offset="52%" stop-color="#ffffff" stop-opacity="1" />
+                <stop offset="75%" stop-color="#fda4af" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M0 14 L88 14 L100 14 L108 3 L118 25 L128 2 L139 21 L148 14 L260 14" stroke="rgba(255,255,255,0.16)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="ecg-stroke" d="M0 14 L88 14 L100 14 L108 3 L118 25 L128 2 L139 21 L148 14 L260 14" stroke="url(#ecgGradDock)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/12 border border-amber-200/40 text-xs font-display font-semibold text-amber-50">
+            <span class="text-amber-300">✦</span>
+            <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
+          </div>
+          <span class="text-[11px] font-mono text-teal-200/90">🔊 แตะการ์ดเพื่อฟังเสียง AI ต้อนรับ (ไทย / EN)</span>
+        </div>
+      </section>
+
+      <!-- CARD 2 (BOTTOM-LEFT • 5 COLS): FULL-CARD CLICKABLE DAWN PEACH TREE -> WEBSITE ORGAN CLOUD 2.0 -->
+      <a
+        id="videoPortalCard"
+        href="./website.html"
+        data-transition-title="กำลังเข้าสู่ website organ cloud 2.0..."
+        aria-label="เข้าสู่เว็บไซต์ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี"
+        class="bento-tile is-clickable-card video-portal-card group lg:col-span-5 min-h-[430px] sm:min-h-[480px] lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-6 no-underline text-white"
+      >
+        <canvas id="moonlitPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></canvas>
+        <canvas id="portalPetals3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[14]" aria-hidden="true"></canvas>
+        <div class="peach-portal-vignette" aria-hidden="true"></div>
+        <div class="welcome-glow-orb" aria-hidden="true"></div>
+        <span class="absolute inset-0 z-[15] cursor-pointer" aria-hidden="true"></span>
+
+        <!-- Top Badge Bar -->
+        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span class="badge-chip">
+            <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
+            <span>WEBSITE • ORGAN CLOUD 2.0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 font-mono text-[9.5px] font-bold text-amber-100">
+            3D ANATOMY • 8 ORGANS
+          </span>
+        </div>
+
+        <!-- Bottom Floating Luxury Glass Dock -->
+        <div class="relative z-20 floating-hud-dock p-4 sm:p-5 flex flex-col gap-3.5 pointer-events-none">
+          <div class="space-y-1 text-left">
+            <span class="font-mono text-[10px] font-bold tracking-widest uppercase text-pink-200 block">PUBLIC &amp; CLINICAL PORTAL</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-white m-0 leading-tight">website organ cloud 2.0</h2>
+            <p class="font-sans text-xs text-amber-50/90 m-0 leading-relaxed">
+              สถิติสภากาชาดไทยสด • หอสังเกตการณ์กายวิภาค 3 มิติ 8 อวัยวะ • NOED • MDT 2027
+            </p>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-2 text-[11px] font-mono text-teal-200/95">
+              <span>1 ผู้ให้ = 8 ชีวิต</span>
+              <span>•</span>
+              <span>TH / EN</span>
+            </div>
+            <span class="cta-crystal-pill shrink-0">
               <span class="bilingual-swap-box" style="min-width: 102px;">
                 <span class="bilingual-line bilingual-th">เข้าสู่เว็บไซต์</span>
                 <span class="bilingual-line bilingual-en">Enter Website</span>
               </span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
               </svg>
             </span>
           </div>
-        </a>
-      </div>
+        </div>
+      </a>
 
-      <!-- RIGHT COLUMN (7 cols): FULL-CARD CLICKABLE NICHA 3D AI SKILL LAB (E-LEARNING) -->
+      <!-- CARD 3 (BOTTOM-RIGHT • 7 COLS — WIDE CINEMATIC VIEW): FULL-CARD CLICKABLE NICHA 3D E-LEARNING -->
       <a
         id="moonlitBentoCard"
         href="https://learn.coerj.com/"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 (learn.coerj.com) — AI Skill Lab คุณฌิชา"
-        class="bento-tile is-clickable-card moonlit-cliff-card group lg:col-span-7 min-h-[560px] sm:min-h-[620px] lg:min-h-full flex flex-col justify-between text-white select-none no-underline"
+        class="bento-tile is-clickable-card moonlit-cliff-card group lg:col-span-7 min-h-[450px] sm:min-h-[500px] lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-6 text-white select-none no-underline"
       >
         <div id="nichaPortalHost" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></div>
         <div class="nicha-vignette" aria-hidden="true"></div>
-        <!-- Full-Card Transparent Click Shield so EVERY pixel of the e-Learning card is natively clickable -->
+        <div class="welcome-glow-orb" aria-hidden="true"></div>
         <span class="absolute inset-0 z-[18] cursor-pointer" aria-hidden="true"></span>
 
-        <div class="relative z-20 p-5 sm:p-6 flex items-center justify-between pointer-events-none">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/55 border border-white/25 text-[10px] font-mono font-semibold tracking-wider text-teal-100">
+        <!-- Top Badge Bar -->
+        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <span class="badge-chip">
             <span class="w-1.5 h-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#5eead4]"></span>
             <span>AI SKILL LAB 3D • NICHA</span>
           </span>
+          <span class="px-3 py-1 rounded-full bg-teal-500/20 border border-teal-300/35 font-mono text-[10px] font-bold text-teal-100">
+            WIDE LOUNGE VIEW • LIVE 3D
+          </span>
         </div>
 
-        <div class="relative z-20 w-full px-5 sm:px-7 pb-5 sm:pb-7 pt-44 sm:pt-52 flex flex-col justify-end pointer-events-none">
-          <div id="cliffTextZone" class="cliff-text-zone mx-auto w-full max-w-[540px] flex flex-col items-center text-center gap-2.5 sm:gap-3">
-            <span class="cliff-eyebrow text-[11px] sm:text-xs font-semibold">
-              <span class="w-2 h-2 rounded-full bg-pink-300 shadow-[0_0_10px_#f9a8d4]"></span>
+        <!-- Bottom Floating Luxury Glass Dock (Wide Horizontal Composition) -->
+        <div class="relative z-20 floating-hud-dock p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 pointer-events-none">
+          <div id="cliffTextZone" class="space-y-1 text-left min-w-0">
+            <div class="inline-flex items-center gap-2 text-[11px] font-semibold text-pink-200">
+              <span class="w-2 h-2 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
               <span>e-Learning Organ Donation Training</span>
-            </span>
-
-            <div class="w-full space-y-0.5 sm:space-y-1">
-              <h2 id="fitCliffHeadline" class="headline-main font-display text-[17px] sm:text-[21px] xl:text-[25px] leading-snug whitespace-nowrap m-0">
-                ยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะ
-              </h2>
-              <p id="fitCliffYear" class="headline-year font-display text-2xl sm:text-[26px] xl:text-[31px] leading-tight whitespace-nowrap m-0 block">
-                สู่มาตรฐานปี 2027
-              </p>
             </div>
+            <h2 id="fitCliffHeadline" class="font-display font-bold text-lg sm:text-xl xl:text-[22px] text-white m-0 leading-snug">
+              ยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะ
+              <span id="fitCliffYear" class="royal-gold-title font-extrabold inline-block">สู่มาตรฐานปี 2027</span>
+            </h2>
+            <p class="font-mono text-[10px] sm:text-[10.5px] tracking-[0.20em] uppercase text-sky-200/90 m-0">
+              RAJAVITHI HOSPITAL • COE ORGAN TRANSPLANTATION CLOUD
+            </p>
+          </div>
 
-            <div class="pt-1.5 flex flex-col sm:flex-row items-center gap-3.5 sm:gap-5">
-              <span
-                id="enterSystemBtn"
-                class="btn-heartbeat-halo"
-                aria-hidden="true"
-              >
-                <span class="bilingual-swap-box" style="min-width: 112px;">
-                  <span class="bilingual-line bilingual-th">เข้าสู่ระบบ</span>
-                  <span class="bilingual-line bilingual-en">Enter System</span>
-                </span>
-              </span>
-              <div class="flex items-center gap-3 sm:border-l sm:border-sky-200/30 sm:pl-5">
-                <span class="beta-glow-num font-display text-[28px] sm:text-[32px] leading-none select-none">2.0</span>
-                <div class="text-left leading-tight">
-                  <span class="font-display font-bold text-[13px] text-white block" style="text-shadow: 0 1px 6px rgba(0,0,0,0.92);">organ cloud</span>
-                  <span class="font-display font-medium text-[10.5px] text-sky-100/95 tracking-wide block">Cloud AI Hub</span>
-                </div>
+          <div class="flex items-center justify-between md:justify-end gap-4 shrink-0">
+            <div class="flex items-center gap-2.5 pr-4 border-r border-white/20">
+              <span class="font-display text-3xl font-semibold text-amber-100 leading-none select-none">2.0</span>
+              <div class="leading-tight text-left">
+                <span class="font-display font-bold text-xs text-white block">organ cloud</span>
+                <span class="font-sans text-[10px] text-sky-200 block">Cloud AI Hub</span>
               </div>
             </div>
-
-            <div class="w-full max-w-[380px] sm:max-w-[430px] pt-1.5 select-none" aria-label="RAJAVITHI HOSPITAL — COE ORGAN TRANSPLANTATION CLOUD">
-              <svg viewBox="0 0 760 88" class="w-full h-auto overflow-visible block" role="img" aria-label="RAJAVITHI HOSPITAL COE ORGAN TRANSPLANTATION CLOUD">
-                <defs>
-                  <linearGradient id="moonWaterBody" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
-                    <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.94" />
-                    <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.90" />
-                  </linearGradient>
-                  <linearGradient id="moonWaterWave" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72" />
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.32" />
-                  </linearGradient>
-                  <mask id="moonWaterMask" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="88">
-                    <text x="380" y="42" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Prompt', sans-serif" font-weight="700" font-size="42" letter-spacing="3.5">RAJAVITHI HOSPITAL</text>
-                    <text x="380" y="68" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Prompt', sans-serif" font-weight="600" font-size="15" letter-spacing="4.6">COE ORGAN TRANSPLANTATION CLOUD</text>
-                  </mask>
-                </defs>
-                <g mask="url(#moonWaterMask)">
-                  <rect x="0" y="0" width="760" height="84" fill="url(#moonWaterBody)" />
-                  <path class="water-wave-anim" fill="url(#moonWaterWave)" d="M 0 32 Q 95 22 190 32 T 380 32 T 570 32 T 760 32 T 950 32 T 1140 32 L 1140 86 L 0 86 Z" />
-                </g>
+            <span id="enterSystemBtn" class="cta-crystal-pill min-w-[162px]" aria-hidden="true">
+              <span class="cta-halo-ring" aria-hidden="true"></span>
+              <span class="bilingual-swap-box" style="min-width: 108px;">
+                <span class="bilingual-line bilingual-th">เข้าสู่ระบบ</span>
+                <span class="bilingual-line bilingual-en">Enter System</span>
+              </span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
               </svg>
-            </div>
+            </span>
           </div>
         </div>
       </a>
@@ -1191,7 +1059,7 @@
     <div id="seamlessSandboxNotice" class="hidden max-w-md mx-4 mt-2 p-5 rounded-3xl text-center space-y-3" style="background: var(--shell-bg); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); color: var(--shell-text);">
       <span class="inline-block px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="color: var(--accent-teal); box-shadow: var(--btn-shadow-pressed);">PREVIEW SANDBOX MODE • COERJ.COM</span>
       <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--shell-muted);">
-        บนโดเมนจริง (<b>coerj.com</b>) การแตะการ์ดนี้จะละลายฉากผ่าน <b>page-transition.js</b> เข้าสู่ <b>website.html</b> พร้อมเริ่มเพลงและเสียงบรรยาย AI อัตโนมัติทันทีค่ะ — ในหน้าพรีวิวนี้พี่สามารถเปิดไฟล์ <b>website/index.html</b> เพื่อชมหน้าเว็บไซต์ หรือกดปุ่มด้านล่างเพื่อกลับหน้าพอร์ทัล 3 การ์ดได้เลยค่ะ
+        บนโดเมนจริง (<b>coerj.com</b>) การแตะการ์ดนี้จะละลายฉากผ่าน <b>page-transition.js</b> เข้าสู่ <b>website.html</b> พร้อมเริ่มเพลงและเสียงบรรยาย AI อัตโนมัติทันทีค่ะ — กดปุ่มด้านล่างเพื่อกลับหน้าพอร์ทัล 3 การ์ดได้เลยค่ะ
       </p>
       <button id="seamlessBackPortalBtn" type="button" class="neu-pill-btn px-5 py-2.5 text-xs font-display font-bold">
         ← กลับหน้าพอร์ทัล 3 การ์ด
@@ -1200,26 +1068,63 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL SCRIPT: 120fps WELCOME SPLIT + HYBRID EDGE AUDIO + PAGE TRANSITION SYNC
+       PORTAL SCRIPT: 120fps STAGED BOOT + HYBRID EDGE AUDIO + PAGE TRANSITION SYNC
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       // ======================================================================
-      // 1. THEME TOGGLE & LIVE THAILAND CLOCK
+      // 1. CONSTANTS, DOM REFERENCES, THEME TOGGLE & LIVE THAILAND CLOCK
       // ======================================================================
+      const WEBSITE_ORGAN_CLOUD_URL = './website.html';
+      const PORTAL_AUDIO_CACHE_VER = '202788';
+      const GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
+      const AI_VOICE_NAME = 'Sulafat';
+      const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+      const IS_MOBILE_VIEW = Boolean(
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        (window.innerWidth && window.innerWidth < 1024)
+      );
+
+      // Pause background canvas ticks briefly during active touch scroll for 120fps smoothness
+      let isUserScrolling = false;
+      let scrollReleaseTimer = null;
+      window.addEventListener('scroll', function () {
+        isUserScrolling = true;
+        clearTimeout(scrollReleaseTimer);
+        scrollReleaseTimer = setTimeout(function () { isUserScrolling = false; }, 140);
+      }, { passive: true });
+
+      const portalIntroOverlay = document.getElementById('portalIntroOverlay');
+      const portalIntroCard = document.getElementById('portalIntroCard');
+      const introFxCanvas = document.getElementById('introFxCanvas');
+      const welcomeFxCanvas = document.getElementById('welcomeFxCanvas');
+      const bentoGrid = document.getElementById('bentoGrid');
+      const welcomeCard = document.getElementById('welcomeCard');
+      const videoPortalCard = document.getElementById('videoPortalCard');
+      const moonlitBentoCard = document.getElementById('moonlitBentoCard');
+      const portalAudioBar = document.getElementById('portalAudioBar');
+      const portalVoiceBtn = document.getElementById('portalVoiceBtn');
+      const portalVoiceLabel = document.getElementById('portalVoiceLabel');
+      const portalMusicBtn = document.getElementById('portalMusicBtn');
+      const portalMusicLabel = document.getElementById('portalMusicLabel');
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
       const themeLabel = document.getElementById('themeLabel');
-      const liveClock = document.getElementById('liveClock');
       const introLiveClock = document.getElementById('introLiveClock');
+      const liveClock = document.getElementById('liveClock');
+      const seamlessNavVeil = document.getElementById('seamlessNavVeil');
+      const seamlessVeilTitle = document.getElementById('seamlessVeilTitle');
+      const seamlessSandboxNotice = document.getElementById('seamlessSandboxNotice');
+      const seamlessBackPortalBtn = document.getElementById('seamlessBackPortalBtn');
 
       function applyPortalTheme(mode, persist) {
         const next = mode === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', next === 'dark' ? '#141923' : '#e6ebf0');
+        if (meta) meta.setAttribute('content', next === 'dark' ? '#0b101b' : '#e8edf3');
         if (themeIcon) themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = next === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
         if (window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.setTheme === 'function') {
@@ -1233,6 +1138,7 @@
           } catch (_) {}
         }
       }
+
       applyPortalTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
       if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', function () {
@@ -1241,228 +1147,117 @@
         });
       }
 
-      function updateClock() {
+      function updatePortalClocks() {
         try {
-          const txt = new Date().toLocaleTimeString('th-TH', {
+          const str = new Date().toLocaleTimeString('th-TH', {
             hour: '2-digit',
             minute: '2-digit',
             hour12: false
           }) + ' TH';
-          if (liveClock) liveClock.textContent = txt;
-          if (introLiveClock) introLiveClock.textContent = txt;
+          if (introLiveClock) introLiveClock.textContent = str;
+          if (liveClock) liveClock.textContent = str;
         } catch (_) {}
       }
-      updateClock();
-      setInterval(updateClock, 15000);
+      updatePortalClocks();
+      setInterval(updatePortalClocks, 15000);
+
+      // Interactive Specular Sheen + Tap Ripple on Cards
+      [portalIntroCard, welcomeCard, videoPortalCard, moonlitBentoCard].forEach(function (card) {
+        if (!card) return;
+        card.addEventListener('pointermove', function (e) {
+          const r = card.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          card.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+        }, { passive: true });
+      });
+
+      function spawnWelcomeRipple(hostCard, ev) {
+        if (!hostCard) return;
+        try {
+          const r = hostCard.getBoundingClientRect();
+          const x = ev && typeof ev.clientX === 'number' ? (ev.clientX - r.left) : (r.width * 0.5);
+          const y = ev && typeof ev.clientY === 'number' ? (ev.clientY - r.top) : (r.height * 0.5);
+          const ring = document.createElement('span');
+          ring.className = 'tap-ripple-ring';
+          ring.style.left = x + 'px';
+          ring.style.top = y + 'px';
+          hostCard.appendChild(ring);
+          setTimeout(function () {
+            if (ring.parentNode) ring.parentNode.removeChild(ring);
+          }, 700);
+        } catch (_) {}
+      }
 
       // ======================================================================
-      // 2. SINGLE-ACTIVE ROYAL DAWN CANVAS FX CONTROLLER (RETINA + SCROLL-SAFE)
+      // 2. LIGHTWEIGHT WELCOME SPARKLE FIELD (PAUSEABLE • ZERO-LAG 120FPS)
       // ======================================================================
-      const IS_MOBILE_VIEW = Boolean(
-        window.matchMedia && window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches
-      );
-      let isUserScrolling = false;
-      let scrollIdleTimer = null;
-      window.addEventListener('scroll', function () {
-        if (!IS_MOBILE_VIEW) return;
-        isUserScrolling = true;
-        clearTimeout(scrollIdleTimer);
-        scrollIdleTimer = setTimeout(function () { isUserScrolling = false; }, 140);
-      }, { passive: true });
-
-      const portalIntroOverlay = document.getElementById('portalIntroOverlay');
-      const portalIntroCard = document.getElementById('portalIntroCard');
-      const welcomeCard = document.getElementById('welcomeCard');
-      const introFxCanvas = document.getElementById('introFxCanvas');
-      const welcomeFxCanvas = document.getElementById('welcomeFxCanvas');
-
-      function createRoyalDawnCanvasController(cardEl, canvasEl) {
-        if (!cardEl || !canvasEl) {
-          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {}, setVisible: function () {} };
-        }
-        const ctx = canvasEl.getContext('2d');
-        if (!ctx) {
-          return { resize: function () {}, renderOnce: function () {}, start: function () {}, stop: function () {}, setVisible: function () {} };
-        }
-
-        let W = 540, H = 480;
-        let running = false;
-        let isVisible = true;
+      function createWelcomeSparkleController(canvas, hostEl) {
         let rafId = null;
-        let lastTs = performance.now();
-        let lastDrawTs = 0;
-
-        const petalCount = IS_MOBILE_VIEW ? 7 : 16;
-        const dustCount = IS_MOBILE_VIEW ? 14 : 30;
-        const xStep = IS_MOBILE_VIEW ? 52 : 28;
-        const minFrameInterval = IS_MOBILE_VIEW ? 33 : 0;
-
-        const petals = Array.from({ length: petalCount }, function (_, i) {
+        let running = false;
+        let W = 480;
+        let H = 220;
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const count = IS_MOBILE_VIEW ? 14 : 24;
+        const motes = Array.from({ length: count }, function (_, i) {
           return {
             x: Math.random(),
             y: Math.random(),
-            vx: 0.014 + Math.random() * 0.022,
-            vy: 0.010 + Math.random() * 0.018,
-            size: 5.5 + Math.random() * 7.5,
-            rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.78,
+            r: 1.4 + Math.random() * 2.6,
+            vx: (Math.random() - 0.5) * 0.012,
+            vy: -(0.008 + Math.random() * 0.016),
             ph: Math.random() * Math.PI * 2,
-            tint: i % 3
-          };
-        });
-
-        const dust = Array.from({ length: dustCount }, function () {
-          return {
-            x: Math.random(),
-            y: Math.random(),
-            r: 0.65 + Math.random() * 1.4,
-            vy: -(0.006 + Math.random() * 0.013),
-            ph: Math.random() * Math.PI * 2
+            tone: i % 3
           };
         });
 
         function resize() {
-          const w = Math.max(240, Math.round(cardEl.offsetWidth || 480));
-          const h = Math.max(240, Math.round(cardEl.offsetHeight || 360));
-          W = w;
-          H = h;
-          const dpr = IS_MOBILE_VIEW ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
-          const nw = Math.round(W * dpr);
-          const nh = Math.round(H * dpr);
-          if (canvasEl.width !== nw || canvasEl.height !== nh) {
-            canvasEl.width = nw;
-            canvasEl.height = nh;
-          }
+          if (!canvas || !ctx || !hostEl) return;
+          W = Math.max(200, Math.round(hostEl.clientWidth || 480));
+          H = Math.max(160, Math.round(hostEl.clientHeight || 220));
+          const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        function drawPetal(x, y, sz, rot, flip, tint, alpha) {
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(rot);
-          ctx.scale(1, 0.36 + 0.64 * Math.abs(Math.cos(flip)));
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = tint === 0 ? 'rgba(255, 241, 246, 0.92)' : (tint === 1 ? 'rgba(251, 182, 206, 0.88)' : 'rgba(254, 243, 199, 0.86)');
-          ctx.beginPath();
-          ctx.moveTo(-sz * 0.72, 0);
-          ctx.bezierCurveTo(-sz * 0.42, -sz * 0.60, sz * 0.40, -sz * 0.64, sz * 0.75, -sz * 0.14);
-          ctx.quadraticCurveTo(sz * 0.55, 0, sz * 0.75, sz * 0.14);
-          ctx.bezierCurveTo(sz * 0.40, sz * 0.64, -sz * 0.42, sz * 0.60, -sz * 0.72, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-
-        function drawFrame(now, dt) {
-          if (W <= 0 || H <= 0) return;
-          const t = now * 0.001;
+        function drawFrame(now) {
+          if (!ctx) return;
+          const t = (now || performance.now()) * 0.001;
           ctx.clearRect(0, 0, W, H);
-
-          ctx.save();
-          ctx.globalCompositeOperation = 'screen';
-          [
-            { yBase: H * 0.30, amp: 24, freq: 0.0055, spd: 0.42, col: 'rgba(253, 186, 210, 0.20)' },
-            { yBase: H * 0.62, amp: 28, freq: 0.0044, spd: -0.34, col: 'rgba(94, 234, 212, 0.13)' },
-            { yBase: H * 0.82, amp: 20, freq: 0.0058, spd: 0.48, col: 'rgba(253, 224, 150, 0.18)' }
-          ].forEach(function (rb, idx) {
-            if (IS_MOBILE_VIEW && idx === 1) return;
-            const g = ctx.createLinearGradient(0, rb.yBase - 55, 0, rb.yBase + 72);
-            g.addColorStop(0, 'rgba(0,0,0,0)');
-            g.addColorStop(0.45, rb.col);
-            g.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = g;
+          for (let i = 0; i < motes.length; i++) {
+            const m = motes[i];
+            const px = ((m.x + t * m.vx + Math.sin(t * 0.6 + m.ph) * 0.02 + 2) % 1) * W;
+            const py = ((m.y + t * m.vy + 2) % 1) * H;
+            const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.9 + m.ph));
+            ctx.fillStyle = m.tone === 0
+              ? ('rgba(253, 230, 138,' + a.toFixed(2) + ')')
+              : (m.tone === 1
+                ? ('rgba(251, 207, 232,' + a.toFixed(2) + ')')
+                : ('rgba(94, 234, 212,' + a.toFixed(2) + ')'));
             ctx.beginPath();
-            ctx.moveTo(0, H);
-            for (let x = 0; x <= W; x += xStep) {
-              ctx.lineTo(x, rb.yBase + Math.sin(x * rb.freq + t * rb.spd + idx * 2.1) * rb.amp);
-            }
-            ctx.lineTo(W, H);
-            ctx.closePath();
+            ctx.arc(px, py, m.r, 0, Math.PI * 2);
             ctx.fill();
-          });
-          ctx.restore();
-
-          const cx = W * 0.50, cy = H * 0.47;
-          const rx = Math.min(W * 0.36, 185), ry = Math.min(H * 0.31, 108);
-          ctx.save();
-          ctx.strokeStyle = 'rgba(253, 230, 138, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx, ry, -0.08, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.globalCompositeOperation = 'lighter';
-          for (let i = 0; i < 8; i++) {
-            const ang = t * 0.28 + (i * Math.PI * 2) / 8;
-            const ox = cx + Math.cos(ang) * rx;
-            const oy = cy + Math.sin(ang) * ry;
-            const pulse = 0.55 + 0.45 * Math.sin(t * 2.2 + i * 1.1);
-            const rad = 3.2 + pulse * 4.0;
-            const g = ctx.createRadialGradient(ox, oy, 0.5, ox, oy, rad * 2.4);
-            g.addColorStop(0, 'rgba(255, 252, 235, 0.94)');
-            g.addColorStop(0.38, i % 2 === 0 ? 'rgba(253, 230, 138, 0.50)' : 'rgba(251, 182, 206, 0.50)');
-            g.addColorStop(1, 'rgba(253, 230, 138, 0)');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(ox, oy, rad * 2.4, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          for (let i = 0; i < dust.length; i++) {
-            const s = dust[i];
-            s.y += s.vy * dt;
-            if (s.y < -0.04) { s.y = 1.04; s.x = Math.random(); }
-            const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.0 + s.ph));
-            ctx.fillStyle = 'rgba(255, 248, 235, ' + (tw * 0.40).toFixed(3) + ')';
-            ctx.beginPath();
-            ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-
-          for (let i = 0; i < petals.length; i++) {
-            const p = petals[i];
-            p.x += (p.vx + Math.sin(t * 0.8 + p.ph) * 0.008) * dt;
-            p.y += (p.vy + Math.cos(t * 0.7 + p.ph) * 0.006) * dt;
-            p.rot += p.vRot * dt;
-            if (p.x > 1.08 || p.y > 1.08) {
-              if (Math.random() < 0.6) { p.x = -0.06; p.y = Math.random() * 0.85; }
-              else { p.x = Math.random() * 0.85; p.y = -0.06; }
-            }
-            const edgeFade = Math.sin(Math.min(1, Math.max(0, p.x)) * Math.PI) * Math.sin(Math.min(1, Math.max(0, p.y)) * Math.PI);
-            drawPetal(p.x * W, p.y * H, p.size, p.rot, t * 1.4 + p.ph, p.tint, Math.min(1, edgeFade * 1.5) * 0.66);
           }
         }
 
-        function frame(now) {
+        function tick(now) {
           if (!running) return;
-          rafId = requestAnimationFrame(frame);
-          if (document.hidden || !isVisible || isUserScrolling || W <= 0 || H <= 0) {
-            lastTs = now;
-            return;
-          }
-          if (minFrameInterval > 0 && (now - lastDrawTs) < minFrameInterval) return;
-          lastDrawTs = now;
-          const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
-          lastTs = now;
-          drawFrame(now, dt);
+          rafId = requestAnimationFrame(tick);
+          if (document.hidden || isUserScrolling) return;
+          drawFrame(now);
         }
 
         return {
           resize: resize,
-          renderOnce: function () {
-            resize();
-            drawFrame(performance.now(), 0.016);
-          },
-          setVisible: function (vis) {
-            isVisible = Boolean(vis);
-          },
+          renderOnce: function () { resize(); drawFrame(performance.now()); },
           start: function () {
-            if (running) return;
-            running = true;
+            if (!ctx || running) return;
             resize();
-            lastTs = performance.now();
-            rafId = requestAnimationFrame(frame);
+            if (reduced) { drawFrame(performance.now()); return; }
+            running = true;
+            rafId = requestAnimationFrame(tick);
           },
           stop: function () {
             running = false;
@@ -1471,198 +1266,71 @@
         };
       }
 
-      const introFxCtrl = createRoyalDawnCanvasController(portalIntroCard, introFxCanvas);
-      const dockFxCtrl = createRoyalDawnCanvasController(welcomeCard, welcomeFxCanvas);
-
-      if (typeof IntersectionObserver !== 'undefined' && welcomeCard) {
-        try {
-          new IntersectionObserver(function (entries) {
-            entries.forEach(function (ent) { dockFxCtrl.setVisible(ent.isIntersecting); });
-          }, { rootMargin: '80px' }).observe(welcomeCard);
-        } catch (_) {}
-      }
-
-      function spawnWelcomeRipple(cardEl, ev) {
-        if (!cardEl) return;
-        const r = cardEl.getBoundingClientRect();
-        const rx = ev && ev.clientX ? (ev.clientX - r.left) : r.width * 0.5;
-        const ry = ev && ev.clientY ? (ev.clientY - r.top) : r.height * 0.5;
-        const ring = document.createElement('span');
-        ring.className = 'tap-ripple-ring';
-        ring.style.left = rx + 'px';
-        ring.style.top = ry + 'px';
-        cardEl.appendChild(ring);
-        setTimeout(function () { ring.remove(); }, 700);
-      }
-
-      [portalIntroCard, welcomeCard].forEach(function (el) {
-        if (!el) return;
-        el.addEventListener('pointermove', function (e) {
-          if (el.classList.contains('is-gliding')) return;
-          const r = el.getBoundingClientRect();
-          if (r.width <= 0 || r.height <= 0) return;
-          el.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
-          el.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
-        }, { passive: true });
-      });
+      const introFxCtrl = createWelcomeSparkleController(introFxCanvas, portalIntroCard);
+      const dockFxCtrl = createWelcomeSparkleController(welcomeFxCanvas, welcomeCard);
 
       // ======================================================================
-      // 3. WEBGPU-TIER HYBRID EDGE AUDIO + STUDIO MASTERING & SYMPHONY ENGINE
+      // 3. HYBRID EDGE AUDIO ENGINE + AMBIENT WARM PAD MUSIC (5 CLIPS TH / EN)
       // ======================================================================
-      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
-      const WEBSITE_ORGAN_CLOUD_URL = './website.html';
-      const EDGE_AUDIO_BASE = './audio/';
-      const PORTAL_AUDIO_NS = 'coerj_portal_v4_clean';
-      const EDGE_AUDIO_VER = '202754';
-      const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-
-      // ส่งเฉพาะบทพูด (text) ล้วนๆ ไม่มี style prompt เพื่อป้องกันเสียงคำสั่งหลุดเข้าเสียงพูด AI
       const PORTAL_WELCOME_SEGMENTS = [
         {
-          key: 'p1',
-          edgeFile: 'welcome-p1',
-          voiceName: 'Sulafat',
-          style: '',
-          text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ',
-          gapAfterMs: 140
+          key: 'portal_b1', edgeFile: 'portal-b1', lang: 'th-TH', gapAfterMs: 120,
+          text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
         },
         {
-          key: 'p2a_th',
-          edgeFile: 'welcome-p2a-th',
-          voiceName: 'Sulafat',
-          style: '',
-          text: 'ท่านสามารถเลือกเข้าสู่เว็บไซต์ สำหรับการดำเนินงานด้านการรับบริจาคและปลูกถ่ายอวัยวะ ข่าวสารประชาสัมพันธ์ และในปี 2027 พร้อมเปิดใช้งาน ระบบอีเลิร์นนิง ออร์แกน คลาวด์ สองจุดศูนย์ ยกระดับการรับบริจาคและปลูกถ่ายอวัยวะ สู่มาตรฐานปีสองพันยี่สิบเจ็ดค่ะ',
-          gapAfterMs: 40
+          key: 'portal_b2', edgeFile: 'portal-b2', lang: 'th-TH', gapAfterMs: 120,
+          text: 'เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิต... ท่านสามารถเลือกเข้าสู่หน้าเว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ เพื่อชมหอสังเกตการณ์กายวิภาคสามมิติและสถิติสภากาชาดไทย'
         },
         {
-          key: 'p2b_th',
-          edgeFile: 'welcome-p2b-th',
-          voiceName: 'Sulafat',
-          style: '',
-          text: 'การให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต การบริจาคอวัยวะ จึงเป็นกุศลใหญ่ครั้งสุดท้าย ที่คนคนนึงจะทำได้ ในวันที่เราจากโลกนี้ไปแล้ว เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจให้ผู้รับได้ถึงแปดชีวิต ขอบคุณค่ะ',
-          gapAfterMs: 160
+          key: 'portal_b3', edgeFile: 'portal-b3', lang: 'th-TH', gapAfterMs: 160,
+          text: 'หรือเข้าสู่ระบบ อีเลิร์นนิง เอไอ สกิลแล็บ กับคุณฌิชา เพื่อฝึกทักษะการสื่อสารและการดูแลผู้บริจาคอวัยวะสู่มาตรฐานปี 2027 ค่ะ'
         },
         {
-          key: 'p3a_en',
-          edgeFile: 'welcome-p3a-en',
-          voiceName: 'Sulafat',
-          style: '',
-          text: 'You may explore our website for organ donation and transplantation services, news, and announcements. In 2027, we are launching the Organ Cloud 2.0 e-Learning system to elevate organ donation and transplantation to the 2027 standard.',
-          gapAfterMs: 40
+          key: 'portal_b4_en', edgeFile: 'portal-b4-en', lang: 'en-US', gapAfterMs: 120,
+          text: 'Welcome to Organ Cloud 2.0, the Center of Excellence in Organ Transplantation at Rajavithi Hospital. Because one donor can save up to eight lives.'
         },
         {
-          key: 'p3b_en',
-          edgeFile: 'welcome-p3b-en',
-          voiceName: 'Sulafat',
-          style: '',
-          text: 'The greatest gift of all is the gift of life. Organ donation is the final great act of kindness a person can make after leaving this world, because one donor\'s life can give the gift of breath to up to eight lives. Thank you.',
-          gapAfterMs: 0
+          key: 'portal_b5_en', edgeFile: 'portal-b5-en', lang: 'en-US', gapAfterMs: 0,
+          text: 'Choose our Website portal to explore interactive 3D anatomy and live Thai Red Cross statistics, or enter our e-Learning AI Skill Lab with Nicha toward the 2027 standard. Thank you.'
         }
       ];
 
-      const portalAudioBar = document.getElementById('portalAudioBar');
-      const portalVoiceBtn = document.getElementById('portalVoiceBtn');
-      const portalVoiceLabel = document.getElementById('portalVoiceLabel');
-      const portalMusicBtn = document.getElementById('portalMusicBtn');
-      const portalMusicLabel = document.getElementById('portalMusicLabel');
-
-      const seamlessNavVeil = document.getElementById('seamlessNavVeil');
-      const seamlessVeilTitle = document.getElementById('seamlessVeilTitle');
-      const seamlessSandboxNotice = document.getElementById('seamlessSandboxNotice');
-      const seamlessBackPortalBtn = document.getElementById('seamlessBackPortalBtn');
-
       let gwAudioCtx = null;
-      let gwMasterComp = null;
-      let gwMasterGain = null;
-      let gwFilter = null;
-      let gwMusicVocalCarve = null;
-      let gwReverb = null;
-      let gwReverbWet = null;
-      let gwVoiceIn = null;
-      let gwVoiceGain = null;
-      let gwMusicTimer = null;
-      let gwMusicEnabled = false;
-      let gwMusicDucked = false;
-      let gwBarIdx = 0;
-
-      let gwSharedAudio = null;
-      let gwAudioUnlocked = false;
-      let gwActiveUrl = null;
-      let gwActiveVoiceSource = null;
-      let gwVoiceSessionId = 0;
+      let gwVoiceMaster = null;
+      let gwActiveVoiceSrc = null;
+      let gwIosAudioEl = null;
+      let gwGestureUnlocked = false;
       let gwVoicePlaying = false;
       let gwVoiceLoading = false;
-      let gwActiveTrack = '';
-      let gwEdgeProbeMissCount = 0;
-      let gwLastTtsError = '';
+      let gwVoiceToken = 0;
+      const gwBufferCache = {};
+      const gwMissingEdge = {};
 
-      const gwMemClipCache = new Map();
-      const gwDecodedBufferCache = new Map();
-      const gwInflightFetchMap = new Map();
-      const MIN_VALID_AUDIO_BYTES = 4800;
+      // Soft Ambient Pad Music State
+      let gwMusicEnabled = false;
+      let gwMusicMasterGain = null;
+      let gwMusicChordTimer = null;
+      let gwMusicStep = 0;
+      let gwReverbAttached = false;
+      let gwReverbNode = null;
 
-      function ensureGwSymphonyGraph() {
+      function ensureGwAudioCtx() {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!gwAudioCtx) {
           gwAudioCtx = new AC();
-
-          gwMasterComp = gwAudioCtx.createDynamicsCompressor();
-          gwMasterComp.threshold.value = -14;
-          gwMasterComp.knee.value = 16;
-          gwMasterComp.ratio.value = 3.5;
-          gwMasterComp.attack.value = 0.008;
-          gwMasterComp.release.value = 0.22;
-          gwMasterComp.connect(gwAudioCtx.destination);
-
-          gwFilter = gwAudioCtx.createBiquadFilter();
-          gwFilter.type = 'lowpass';
-          gwFilter.frequency.value = 3800;
-
-          gwMusicVocalCarve = gwAudioCtx.createBiquadFilter();
-          gwMusicVocalCarve.type = 'peaking';
-          gwMusicVocalCarve.frequency.value = 2400;
-          gwMusicVocalCarve.Q.value = 1.1;
-          gwMusicVocalCarve.gain.value = 0;
-
-          gwMasterGain = gwAudioCtx.createGain();
-          gwMasterGain.gain.value = 0.0001;
-
-          gwFilter.connect(gwMusicVocalCarve);
-          gwMusicVocalCarve.connect(gwMasterGain);
-          gwMasterGain.connect(gwMasterComp);
-
-          const voiceHp = gwAudioCtx.createBiquadFilter();
-          voiceHp.type = 'highpass';
-          voiceHp.frequency.value = 85;
-
-          const voiceWarmth = gwAudioCtx.createBiquadFilter();
-          voiceWarmth.type = 'lowshelf';
-          voiceWarmth.frequency.value = 220;
-          voiceWarmth.gain.value = 1.8;
-
-          const voicePresence = gwAudioCtx.createBiquadFilter();
-          voicePresence.type = 'peaking';
-          voicePresence.frequency.value = 3200;
-          voicePresence.Q.value = 1.0;
-          voicePresence.gain.value = 2.6;
-
-          const voiceComp = gwAudioCtx.createDynamicsCompressor();
-          voiceComp.threshold.value = -18;
-          voiceComp.knee.value = 14;
-          voiceComp.ratio.value = 2.8;
-          voiceComp.attack.value = 0.006;
-          voiceComp.release.value = 0.16;
-
-          gwVoiceGain = gwAudioCtx.createGain();
-          gwVoiceGain.gain.value = 1.12;
-
-          voiceHp.connect(voiceWarmth);
-          voiceWarmth.connect(voicePresence);
-          voicePresence.connect(voiceComp);
-          voiceComp.connect(gwVoiceGain);
-          gwVoiceGain.connect(gwMasterComp);
-          gwVoiceIn = voiceHp;
+          try {
+            const comp = gwAudioCtx.createDynamicsCompressor();
+            comp.threshold.value = -18;
+            comp.ratio.value = 2.6;
+            const gain = gwAudioCtx.createGain();
+            gain.gain.value = 1.06;
+            comp.connect(gain);
+            gain.connect(gwAudioCtx.destination);
+            gwVoiceMaster = comp;
+          } catch (_) {
+            gwVoiceMaster = gwAudioCtx.destination;
+          }
         }
         if (gwAudioCtx.state === 'suspended') {
           try { gwAudioCtx.resume(); } catch (_) {}
@@ -1670,277 +1338,145 @@
         return gwAudioCtx;
       }
 
-      function safeResumeGwAudioCtx(ctx, timeoutMs) {
-        if (!ctx || ctx.state === 'running') return Promise.resolve(true);
-        return new Promise(function (resolve) {
-          let settled = false;
-          const fin = function (ok) { if (!settled) { settled = true; resolve(ok); } };
-          const tm = setTimeout(function () { fin(ctx.state === 'running'); }, timeoutMs || 300);
+      function unlockGwAudioGesture() {
+        const ctx = ensureGwAudioCtx();
+        if (!gwGestureUnlocked) {
+          gwGestureUnlocked = true;
           try {
-            const p = ctx.resume();
-            if (p && typeof p.then === 'function') {
-              p.then(function () { clearTimeout(tm); fin(ctx.state === 'running'); })
-               .catch(function () { clearTimeout(tm); fin(false); });
-            } else {
-              clearTimeout(tm);
-              fin(ctx.state === 'running');
+            if (!gwIosAudioEl) {
+              gwIosAudioEl = new Audio();
+              gwIosAudioEl.playsInline = true;
             }
-          } catch (_) {
-            clearTimeout(tm);
-            fin(false);
-          }
-        });
+            gwIosAudioEl.src = SILENT_UNLOCK_WAV;
+            gwIosAudioEl.volume = 0.01;
+            const p = gwIosAudioEl.play();
+            if (p && typeof p.then === 'function') {
+              p.then(function () { gwIosAudioEl.pause(); gwIosAudioEl.volume = 1.0; })
+               .catch(function () { gwIosAudioEl.volume = 1.0; });
+            }
+          } catch (_) {}
+        }
+        return ctx;
+      }
+
+      function updatePortalVoiceUi() {
+        if (portalVoiceLabel) {
+          if (gwVoiceLoading) portalVoiceLabel.textContent = '⏳ กำลังเตรียมเสียง...';
+          else if (gwVoicePlaying) portalVoiceLabel.textContent = '⏸ หยุดเสียง AI';
+          else portalVoiceLabel.textContent = '▶ เสียง AI';
+        }
+        if (portalMusicLabel) {
+          portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
+        }
+        // Smooth volume ducking for ambient music while AI speaks
+        if (gwMusicMasterGain && gwAudioCtx) {
+          try {
+            const targetVol = gwMusicEnabled ? (gwVoicePlaying ? 0.035 : 0.085) : 0.0001;
+            gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.35);
+          } catch (_) {}
+        }
       }
 
       function attachDeferredReverb() {
-        if (!gwAudioCtx || !gwMusicVocalCarve || !gwMasterGain || gwReverb) return;
+        if (gwReverbAttached || !gwAudioCtx || !gwMusicMasterGain) return;
+        gwReverbAttached = true;
         try {
-          const sr = gwAudioCtx.sampleRate;
-          const len = Math.floor(sr * 1.55);
+          const sr = gwAudioCtx.sampleRate || 44100;
+          const len = Math.floor(sr * 1.6);
           const ir = gwAudioCtx.createBuffer(2, len, sr);
           for (let ch = 0; ch < 2; ch++) {
             const d = ir.getChannelData(ch);
             for (let i = 0; i < len; i++) {
-              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.65) * 0.40;
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.25;
             }
           }
-          gwReverb = gwAudioCtx.createConvolver();
-          gwReverb.buffer = ir;
-          gwReverbWet = gwAudioCtx.createGain();
-          gwReverbWet.gain.value = 0.34;
-          gwMusicVocalCarve.connect(gwReverb);
-          gwReverb.connect(gwReverbWet);
-          gwReverbWet.connect(gwMasterGain);
+          const conv = gwAudioCtx.createConvolver();
+          conv.buffer = ir;
+          const wet = gwAudioCtx.createGain();
+          wet.gain.value = 0.32;
+          gwMusicMasterGain.connect(conv);
+          conv.connect(wet);
+          wet.connect(gwAudioCtx.destination);
+          gwReverbNode = conv;
         } catch (_) {}
       }
 
-      function unlockGwAudioGesture() {
-        ensureGwSymphonyGraph();
-        if (gwAudioUnlocked) return;
-        gwAudioUnlocked = true;
-        try {
-          if (!gwSharedAudio) {
-            gwSharedAudio = new Audio();
-            gwSharedAudio.playsInline = true;
-          }
-          gwSharedAudio.src = SILENT_UNLOCK_WAV;
-          gwSharedAudio.volume = 0.01;
-          const p = gwSharedAudio.play();
-          if (p && typeof p.then === 'function') {
-            p.then(function () {
-              gwSharedAudio.pause();
-              gwSharedAudio.volume = 1.0;
-            }).catch(function () {
-              gwSharedAudio.volume = 1.0;
-            });
-          }
-        } catch (_) {}
-      }
-
-      function playGwTone(freq, startT, dur, type, vol, detuneCents) {
-        if (!gwAudioCtx || !gwFilter) return;
-        const osc = gwAudioCtx.createOscillator();
-        const g = gwAudioCtx.createGain();
-        osc.type = type || 'sine';
-        osc.frequency.setValueAtTime(freq, startT);
-        if (detuneCents) osc.detune.setValueAtTime(detuneCents, startT);
-        g.gain.setValueAtTime(0.0001, startT);
-        g.gain.linearRampToValueAtTime(vol, startT + Math.min(0.30, dur * 0.25));
-        g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
-        osc.connect(g);
-        g.connect(gwFilter);
-        osc.start(startT);
-        osc.stop(startT + dur + 0.05);
-      }
-
-      const GW_SYMPHONY_BARS = [
-        { bass: 174.61, pad: [261.63, 329.63, 392.00, 440.00], arp: [523.25, 659.25, 783.99, 659.25], mel: [880.00, 783.99] },
-        { bass: 130.81, pad: [261.63, 329.63, 392.00, 493.88], arp: [523.25, 587.33, 659.25, 783.99], mel: [659.25, 783.99] },
-        { bass: 146.83, pad: [220.00, 261.63, 329.63, 392.00], arp: [440.00, 523.25, 659.25, 587.33], mel: [659.25, 587.33] },
-        { bass: 196.00, pad: [246.94, 293.66, 392.00, 440.00], arp: [493.88, 587.33, 783.99, 659.25], mel: [587.33, 523.25] }
+      const WARM_CHORDS = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]  // G6
       ];
 
-      function scheduleGwBar() {
-        if (!gwMusicEnabled || !gwAudioCtx) return;
-        const bar = GW_SYMPHONY_BARS[gwBarIdx % GW_SYMPHONY_BARS.length];
-        gwBarIdx += 1;
-        const t0 = gwAudioCtx.currentTime + 0.04;
-        const dur = 3.8;
-        playGwTone(bar.bass, t0, dur, 'triangle', 0.14, 0);
-        playGwTone(bar.bass * 0.5, t0, dur, 'sine', 0.11, 0);
-        bar.pad.forEach(function (f, idx) {
-          playGwTone(f, t0, dur, 'sawtooth', 0.022, idx % 2 === 0 ? -6 : 6);
-          playGwTone(f, t0, dur, 'sine', 0.042, idx % 2 === 0 ? 4 : -4);
-        });
-        bar.arp.forEach(function (f, i) {
-          playGwTone(f, t0 + i * (dur / 4), 1.45, 'triangle', 0.052, 0);
-        });
-        bar.mel.forEach(function (f, i) {
-          playGwTone(f, t0 + i * (dur / 2) + 0.25, 1.9, 'sine', 0.056, 2);
-        });
+      function triggerSoftPadChord() {
+        if (!gwMusicEnabled || !gwAudioCtx || !gwMusicMasterGain || document.hidden) return;
+        try {
+          const now = gwAudioCtx.currentTime;
+          const chord = WARM_CHORDS[gwMusicStep % WARM_CHORDS.length];
+          gwMusicStep += 1;
+          chord.forEach(function (freq) {
+            const osc = gwAudioCtx.createOscillator();
+            const g = gwAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.18, now + 1.4);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+            osc.connect(g);
+            g.connect(gwMusicMasterGain);
+            osc.start(now);
+            osc.stop(now + 5.4);
+          });
+        } catch (_) {}
       }
 
-      function updateMusicButtonsUi() {
-        if (portalMusicLabel) portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
-      }
-
-      function duckGwMusic(isSpeaking) {
-        gwMusicDucked = Boolean(isSpeaking);
-        if (!gwAudioCtx || !gwMasterGain || !gwMusicEnabled) return;
-        const now = gwAudioCtx.currentTime;
-        gwMasterGain.gain.cancelScheduledValues(now);
-        gwMasterGain.gain.setTargetAtTime(gwMusicDucked ? 0.165 : 0.44, now, 0.28);
-        if (gwFilter) {
-          gwFilter.frequency.cancelScheduledValues(now);
-          gwFilter.frequency.setTargetAtTime(gwMusicDucked ? 1450 : 3800, now, 0.28);
-        }
-        if (gwMusicVocalCarve) {
-          gwMusicVocalCarve.gain.cancelScheduledValues(now);
-          gwMusicVocalCarve.gain.setTargetAtTime(gwMusicDucked ? -7.0 : 0.0, now, 0.24);
-        }
-      }
-
-      function startGwMusic(playOpeningBloom) {
-        const ctx = ensureGwSymphonyGraph();
+      function startGwMusic(playNow) {
+        const ctx = ensureGwAudioCtx();
         if (!ctx) return;
-        if (gwMusicEnabled) {
-          duckGwMusic(gwVoicePlaying && !gwVoiceLoading);
-          return;
+        if (!gwMusicMasterGain) {
+          gwMusicMasterGain = ctx.createGain();
+          gwMusicMasterGain.gain.value = 0.0001;
+          gwMusicMasterGain.connect(ctx.destination);
         }
         gwMusicEnabled = true;
-        try { sessionStorage.setItem('coerj_music_pref', 'on'); } catch (_) {}
-        updateMusicButtonsUi();
-        const now = ctx.currentTime;
-        if (playOpeningBloom) {
-          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
-            playGwTone(f, now + 0.02 + i * 0.085, 2.2, 'triangle', 0.082 - i * 0.01, (i - 2) * 3);
-          });
+        updatePortalVoiceUi();
+        if (playNow) triggerSoftPadChord();
+        if (!gwMusicChordTimer) {
+          gwMusicChordTimer = setInterval(triggerSoftPadChord, 4600);
         }
-        gwMasterGain.gain.cancelScheduledValues(now);
-        gwMasterGain.gain.setTargetAtTime(gwMusicDucked ? 0.165 : 0.44, now, 0.35);
-        scheduleGwBar();
-        clearInterval(gwMusicTimer);
-        gwMusicTimer = setInterval(scheduleGwBar, 3780);
       }
 
       function stopGwMusic() {
         gwMusicEnabled = false;
-        try { sessionStorage.setItem('coerj_music_pref', 'off'); } catch (_) {}
-        clearInterval(gwMusicTimer);
-        gwMusicTimer = null;
-        if (gwAudioCtx && gwMasterGain) {
-          const now = gwAudioCtx.currentTime;
-          gwMasterGain.gain.cancelScheduledValues(now);
-          gwMasterGain.gain.setTargetAtTime(0.0001, now, 0.18);
-        }
-        updateMusicButtonsUi();
+        if (gwMusicChordTimer) { clearInterval(gwMusicChordTimer); gwMusicChordTimer = null; }
+        updatePortalVoiceUi();
       }
 
       function stopGwVoice() {
-        gwVoiceSessionId += 1;
+        gwVoiceToken += 1;
         gwVoicePlaying = false;
         gwVoiceLoading = false;
-        gwActiveTrack = '';
-        if (gwActiveVoiceSource) {
-          try { gwActiveVoiceSource.onended = null; gwActiveVoiceSource.stop(); gwActiveVoiceSource.disconnect(); } catch (_) {}
-          gwActiveVoiceSource = null;
-        }
-        if (gwSharedAudio) {
-          try { gwSharedAudio.pause(); gwSharedAudio.currentTime = 0; } catch (_) {}
-        }
-        if (gwActiveUrl) {
-          try { URL.revokeObjectURL(gwActiveUrl); } catch (_) {}
-          gwActiveUrl = null;
-        }
-        duckGwMusic(false);
-        if (portalVoiceLabel) portalVoiceLabel.textContent = '▶ เสียง AI';
-      }
-
-      // Gently fade audio whenever global page-transition.js initiates navigation
-      window.addEventListener('rjcloud:before-transition', function () {
-        stopGwVoice();
-        if (gwMusicEnabled && gwAudioCtx && gwMasterGain) {
+        if (gwActiveVoiceSrc) {
           try {
-            const now = gwAudioCtx.currentTime;
-            gwMasterGain.gain.cancelScheduledValues(now);
-            gwMasterGain.gain.setTargetAtTime(0.0001, now, 0.14);
+            gwActiveVoiceSrc.onended = null;
+            gwActiveVoiceSrc.stop();
+            gwActiveVoiceSrc.disconnect();
           } catch (_) {}
+          gwActiveVoiceSrc = null;
         }
-      });
-
-      function canUsePersistentIdb() {
-        try {
-          return Boolean(window.indexedDB && window.location.origin && window.location.origin !== 'null');
-        } catch (_) {
-          return false;
+        if (typeof window.speechSynthesis !== 'undefined') {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
         }
+        updatePortalVoiceUi();
       }
 
-      function openGwAudioDb() {
-        return new Promise(function (resolve) {
-          if (!canUsePersistentIdb()) { resolve(null); return; }
-          let settled = false;
-          const finish = function (val) { if (!settled) { settled = true; resolve(val); } };
-          const tm = setTimeout(function () { finish(null); }, 450);
-          try {
-            const req = indexedDB.open('coerj_studio_audio_db', 1);
-            req.onupgradeneeded = function (ev) {
-              const db = ev.target.result;
-              if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
-            };
-            req.onsuccess = function () { clearTimeout(tm); finish(req.result); };
-            req.onerror = function () { clearTimeout(tm); finish(null); };
-            req.onblocked = function () { clearTimeout(tm); finish(null); };
-          } catch (_) {
-            clearTimeout(tm);
-            finish(null);
-          }
-        });
-      }
-
-      async function idbGetAudioBlob(cacheKey) {
-        if (gwMemClipCache.has(cacheKey)) {
-          const memBlob = gwMemClipCache.get(cacheKey);
-          if (memBlob && memBlob.size >= MIN_VALID_AUDIO_BYTES) return memBlob;
-          gwMemClipCache.delete(cacheKey);
-        }
-        const db = await openGwAudioDb();
-        if (!db) return null;
-        return new Promise(function (resolve) {
-          let settled = false;
-          const finish = function (val) { if (!settled) { settled = true; resolve(val); } };
-          const tm = setTimeout(function () { finish(null); }, 400);
-          try {
-            const tx = db.transaction('clips', 'readonly');
-            const req = tx.objectStore('clips').get(cacheKey);
-            req.onsuccess = function () {
-              clearTimeout(tm);
-              const res = req.result instanceof Blob && req.result.size >= MIN_VALID_AUDIO_BYTES ? req.result : null;
-              if (res) gwMemClipCache.set(cacheKey, res);
-              finish(res);
-            };
-            req.onerror = function () { clearTimeout(tm); finish(null); };
-          } catch (_) {
-            clearTimeout(tm);
-            finish(null);
-          }
-        });
-      }
-
-      async function idbPutAudioBlob(cacheKey, blob) {
-        if (!(blob instanceof Blob) || blob.size < MIN_VALID_AUDIO_BYTES) return;
-        gwMemClipCache.set(cacheKey, blob);
-        const db = await openGwAudioDb();
-        if (!db) return;
+      function decodeBase64ToBytes(b64) {
         try {
-          const tx = db.transaction('clips', 'readwrite');
-          tx.objectStore('clips').put(blob, cacheKey);
-        } catch (_) {}
-      }
-
-      function decodeBase64Bytes(b64) {
-        try {
-          let clean = String(b64 || '').replace(/^data:audio\/[^;]+;base64,/i, '').replace(/[\r\n\s]+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+          let clean = String(b64 || '')
+            .replace(/^data:audio\/[^;]+;base64,/i, '')
+            .replace(/[\r\n\s]+/g, '')
+            .replace(/-/g, '+')
+            .replace(/_/g, '/');
           while (clean.length % 4 !== 0) clean += '=';
           const bin = window.atob(clean);
           const raw = new Uint8Array(bin.length);
@@ -1951,574 +1487,230 @@
         }
       }
 
-      function detectAudioContainerMime(raw) {
-        if (!raw || raw.length < 12) return '';
-        if (raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46 &&
-            raw[8] === 0x57 && raw[9] === 0x41 && raw[10] === 0x56 && raw[11] === 0x45) return 'audio/wav';
-        if ((raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) ||
-            (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0)) return 'audio/mpeg';
-        if (raw[0] === 0x4F && raw[1] === 0x67 && raw[2] === 0x67 && raw[3] === 0x53) return 'audio/ogg';
-        if (raw[0] === 0x66 && raw[1] === 0x4C && raw[2] === 0x61 && raw[3] === 0x43) return 'audio/flac';
-        if (raw[4] === 0x66 && raw[5] === 0x74 && raw[6] === 0x79 && raw[7] === 0x70) return 'audio/mp4';
-        return '';
+      function wrapPcm16ToWav(rawBytes, sampleRate) {
+        const sr = sampleRate || 24000;
+        const dataLen = rawBytes.byteLength - (rawBytes.byteLength % 2);
+        const buf = new ArrayBuffer(44 + dataLen);
+        const v = new DataView(buf);
+        const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, 'RIFF');
+        v.setUint32(4, 36 + dataLen, true);
+        ws(8, 'WAVE');
+        ws(12, 'fmt ');
+        v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true);
+        v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true);
+        v.setUint32(28, sr * 2, true);
+        v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true);
+        ws(36, 'data');
+        v.setUint32(40, dataLen, true);
+        new Uint8Array(buf, 44).set(rawBytes.subarray(0, dataLen));
+        return buf;
       }
 
-      function pcm16ToWavBlob(b64, sampleRate) {
-        try {
-          const raw = decodeBase64Bytes(b64);
-          if (!raw || raw.byteLength < 64) return null;
-          const containerMime = detectAudioContainerMime(raw);
-          if (containerMime) {
-            return new Blob([raw], { type: containerMime });
-          }
-          const sr = sampleRate || 24000;
-          const dataLen = raw.byteLength - (raw.byteLength % 2);
-          const buf = new ArrayBuffer(44 + dataLen);
-          const v = new DataView(buf);
-          const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-          ws(0, 'RIFF');
-          v.setUint32(4, 36 + dataLen, true);
-          ws(8, 'WAVE');
-          ws(12, 'fmt ');
-          v.setUint32(16, 16, true);
-          v.setUint16(20, 1, true);
-          v.setUint16(22, 1, true);
-          v.setUint32(24, sr, true);
-          v.setUint32(28, sr * 2, true);
-          v.setUint16(32, 2, true);
-          v.setUint16(34, 16, true);
-          ws(36, 'data');
-          v.setUint32(40, dataLen, true);
-          new Uint8Array(buf, 44).set(raw.subarray(0, dataLen));
-          return new Blob([buf], { type: 'audio/wav' });
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function extractTtsAudioPayload(data, depth) {
-        if (!data || typeof data !== 'object' || (depth || 0) > 3) return { b64: '', mime: '', err: '' };
-        const errMsg = data.error ? String(typeof data.error === 'object' ? (data.error.message || JSON.stringify(data.error)) : data.error) : '';
-        const directKeys = ['audioBase64', 'audio', 'audioContent', 'base64', 'audioUrl', 'data'];
-        for (let i = 0; i < directKeys.length; i++) {
-          const val = data[directKeys[i]];
-          if (typeof val === 'string' && val.length > 64) {
-            return { b64: val, mime: String(data.mimeType || 'audio/L16;rate=24000'), err: '' };
-          }
-        }
-        let inline = data.inlineData || null;
-        if (!inline && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)) {
-          const foundPart = data.candidates[0].content.parts.find(function (p) {
-            return p && p.inlineData && typeof p.inlineData.data === 'string' && p.inlineData.data.length > 64;
-          });
-          if (foundPart) inline = foundPart.inlineData;
-        }
-        if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
-          return { b64: inline.data, mime: String(inline.mimeType || 'audio/L16;rate=24000'), err: '' };
-        }
-        const nestedKeys = ['data', 'result', 'payload', 'response'];
-        for (let j = 0; j < nestedKeys.length; j++) {
-          const child = data[nestedKeys[j]];
-          if (child && typeof child === 'object') {
-            const sub = extractTtsAudioPayload(child, (depth || 0) + 1);
-            if (sub.b64) return sub;
-          }
-        }
-        return { b64: '', mime: '', err: errMsg };
-      }
-
-      async function tryFetchEdgeAudioBlob(seg) {
-        if (!window.__COERJ_IS_REAL_HOST || !seg || !seg.edgeFile || gwEdgeProbeMissCount >= 2) return null;
-        const exts = ['.wav', '.mp3'];
-        for (let i = 0; i < exts.length; i++) {
-          const url = EDGE_AUDIO_BASE + seg.edgeFile + exts[i] + '?v=' + EDGE_AUDIO_VER;
-          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2800) : null;
+      async function decodeGwBufferSafe(ctx, ab) {
+        if (!ctx || !ab || ab.byteLength < 64) return null;
+        return await new Promise(function (resolve) {
           try {
-            const res = await fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined });
-            if (tm) clearTimeout(tm);
-            if (!res.ok) continue;
-            const ct = String(res.headers.get('content-type') || '').toLowerCase();
-            if (ct.indexOf('text/html') !== -1) continue;
-            const blob = await res.blob();
-            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
-              gwEdgeProbeMissCount = 0;
-              return blob;
-            }
+            const p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
+            if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
           } catch (_) {
-            if (tm) clearTimeout(tm);
-          }
-        }
-        gwEdgeProbeMissCount += 1;
-        return null;
-      }
-
-      async function requestTtsFromGeminiDirect(seg) {
-        const apiKey = '';
-        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=' + apiKey;
-        const promptText = seg.text;
-        const payload = {
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: seg.voiceName || 'Sulafat' }
-              }
-            }
-          },
-          model: 'gemini-2.5-flash-preview-tts'
-        };
-        const delays = [0, 1200];
-        for (let i = 0; i < delays.length; i++) {
-          if (delays[i] > 0) await new Promise(function (r) { setTimeout(r, delays[i]); });
-          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 15000) : null;
-          try {
-            const res = await fetch(apiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-              signal: ctrl ? ctrl.signal : undefined
-            });
-            if (tm) clearTimeout(tm);
-            if (!res.ok) {
-              gwLastTtsError = 'Gemini TTS HTTP ' + res.status;
-              if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) break;
-              continue;
-            }
-            const data = await res.json();
-            const extracted = extractTtsAudioPayload(data);
-            if (!extracted.b64) {
-              if (extracted.err) gwLastTtsError = extracted.err;
-              continue;
-            }
-            const m = String(extracted.mime || '').match(/rate=(\d+)/i);
-            const sr = m && m[1] ? parseInt(m[1], 10) : 24000;
-            const blob = pcm16ToWavBlob(extracted.b64, sr);
-            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
-              gwLastTtsError = '';
-              return blob;
-            }
-          } catch (e) {
-            if (tm) clearTimeout(tm);
-            gwLastTtsError = e && e.name === 'AbortError' ? 'หมดเวลาเชื่อมต่อ Gemini TTS' : 'เชื่อมต่อ Gemini TTS ไม่สำเร็จ';
-          }
-        }
-        return null;
-      }
-
-      async function requestTtsFromAppsScript(payload, timeoutMs) {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, timeoutMs || 15000) : null;
-        try {
-          const res = await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload),
-            signal: ctrl ? ctrl.signal : undefined
-          });
-          if (tm) clearTimeout(tm);
-          if (!res.ok) {
-            gwLastTtsError = 'Apps Script HTTP ' + res.status;
-            return null;
-          }
-          const rawTxt = await res.text();
-          if (!rawTxt) {
-            gwLastTtsError = 'Apps Script ส่งข้อมูลว่าง';
-            return null;
-          }
-          let data = null;
-          try { data = JSON.parse(rawTxt); } catch (_) {
-            gwLastTtsError = 'Apps Script ตอบกลับไม่ใช่ JSON';
-            return null;
-          }
-          const extracted = extractTtsAudioPayload(data);
-          if (!extracted.b64) {
-            gwLastTtsError = extracted.err || 'Apps Script ไม่ส่งข้อมูลเสียง (อาจติดโควต้าชั่วคราว)';
-            return null;
-          }
-          const m = String(extracted.mime || '').match(/rate=(\d+)/i);
-          const sr = m && m[1] ? parseInt(m[1], 10) : 24000;
-          const blob = pcm16ToWavBlob(extracted.b64, sr);
-          if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
-            gwLastTtsError = '';
-            return blob;
-          }
-          gwLastTtsError = 'ไฟล์เสียงที่ได้รับสั้นผิดปกติ';
-          return null;
-        } catch (e) {
-          if (tm) clearTimeout(tm);
-          gwLastTtsError = e && e.name === 'AbortError' ? 'Apps Script หมดเวลาเชื่อมต่อ' : 'เชื่อมต่อ Apps Script ไม่สำเร็จ';
-          return null;
-        }
-      }
-
-      function fetchStudioSegmentBlob(seg, nsPrefix) {
-        if (!seg || !seg.text) return Promise.resolve(null);
-        const cacheKey = (nsPrefix || PORTAL_AUDIO_NS) + '_' + seg.key;
-
-        if (gwMemClipCache.has(cacheKey)) {
-          const existing = gwMemClipCache.get(cacheKey);
-          if (existing && existing.size >= MIN_VALID_AUDIO_BYTES) return Promise.resolve(existing);
-        }
-        if (gwInflightFetchMap.has(cacheKey)) {
-          return gwInflightFetchMap.get(cacheKey);
-        }
-
-        const job = (async function () {
-          try {
-            const edgeBlob = await tryFetchEdgeAudioBlob(seg);
-            if (edgeBlob && edgeBlob.size >= MIN_VALID_AUDIO_BYTES) {
-              gwMemClipCache.set(cacheKey, edgeBlob);
-              return edgeBlob;
-            }
-
-            const cached = await idbGetAudioBlob(cacheKey);
-            if (cached && cached.size >= MIN_VALID_AUDIO_BYTES) return cached;
-
-            if (!window.__COERJ_IS_REAL_HOST) {
-              const directBlob = await requestTtsFromGeminiDirect(seg);
-              if (directBlob && directBlob.size >= MIN_VALID_AUDIO_BYTES) {
-                idbPutAudioBlob(cacheKey, directBlob);
-                return directBlob;
-              }
-            }
-
-            const attempts = [
-              { delayMs: 0, timeoutMs: 20000, body: { action: 'callGeminiTTS', text: seg.text, style: '', voiceName: seg.voiceName || 'Sulafat' } },
-              { delayMs: 900, timeoutMs: 18000, body: { action: 'callGeminiTTS', text: seg.text, voiceName: seg.voiceName || 'Sulafat' } }
-            ];
-
-            for (let a = 0; a < attempts.length; a++) {
-              if (attempts[a].delayMs > 0) {
-                await new Promise(function (r) { setTimeout(r, attempts[a].delayMs); });
-              }
-              const blob = await requestTtsFromAppsScript(attempts[a].body, attempts[a].timeoutMs);
-              if (blob && blob.size >= MIN_VALID_AUDIO_BYTES) {
-                idbPutAudioBlob(cacheKey, blob);
-                return blob;
-              }
-            }
-
-            if (gwLastTtsError) console.warn('[organ cloud 2.0 Voice]', seg.key, gwLastTtsError);
-            return null;
-          } finally {
-            gwInflightFetchMap.delete(cacheKey);
-          }
-        })();
-
-        gwInflightFetchMap.set(cacheKey, job);
-        return job;
-      }
-
-      function trimAudioBufferSilence(ctx, audioBuf) {
-        if (!ctx || !audioBuf || audioBuf.duration < 0.35) return audioBuf;
-        try {
-          const ch0 = audioBuf.getChannelData(0);
-          const sr = audioBuf.sampleRate;
-          let st = 0;
-          let en = ch0.length - 1;
-          while (st < ch0.length && Math.abs(ch0[st]) < 0.0055) st++;
-          while (en > st && Math.abs(ch0[en]) < 0.0055) en--;
-          const safeSt = Math.max(0, st - Math.floor(sr * 0.025));
-          const safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.05));
-          const nLen = safeEn - safeSt + 1;
-          if (nLen <= Math.floor(sr * 0.25) || nLen >= ch0.length - Math.floor(sr * 0.08)) {
-            return audioBuf;
-          }
-          const tr = ctx.createBuffer(audioBuf.numberOfChannels, nLen, sr);
-          const fLen = Math.min(Math.floor(sr * 0.01), Math.floor(nLen * 0.15));
-          for (let c = 0; c < audioBuf.numberOfChannels; c++) {
-            const src = audioBuf.getChannelData(c);
-            const dst = tr.getChannelData(c);
-            for (let i = 0; i < nLen; i++) {
-              let val = src[safeSt + i];
-              if (i < fLen) val *= (i / fLen);
-              else if (i >= nLen - fLen) val *= ((nLen - 1 - i) / fLen);
-              dst[i] = val;
-            }
-          }
-          return tr;
-        } catch (_) {
-          return audioBuf;
-        }
-      }
-
-      function parsePcmWavToAudioBuffer(ctx, arrayBuf) {
-        try {
-          if (!ctx || !arrayBuf || arrayBuf.byteLength <= 44) return null;
-          const v = new DataView(arrayBuf);
-          if (v.getUint32(0, false) !== 0x52494646 || v.getUint32(8, false) !== 0x57415645) return null;
-          let offset = 12, numChannels = 1, sampleRate = 24000, bitsPerSample = 16, audioFormat = 1;
-          let dataOffset = -1, dataSize = 0;
-
-          while (offset + 8 <= arrayBuf.byteLength) {
-            const chunkId = v.getUint32(offset, false);
-            const chunkSize = v.getUint32(offset + 4, true);
-            if (chunkId === 0x666D7420) {
-              audioFormat = v.getUint16(offset + 8, true);
-              numChannels = Math.max(1, v.getUint16(offset + 10, true));
-              sampleRate = Math.max(8000, v.getUint32(offset + 12, true));
-              bitsPerSample = v.getUint16(offset + 22, true);
-            } else if (chunkId === 0x64617461) {
-              dataOffset = offset + 8;
-              const remain = arrayBuf.byteLength - dataOffset;
-              dataSize = (chunkSize === 0 || chunkSize === 0xFFFFFFFF) ? remain : Math.min(chunkSize, remain);
-              break;
-            }
-            offset += 8 + chunkSize + (chunkSize % 2);
-          }
-
-          if (audioFormat !== 1 || bitsPerSample !== 16 || dataOffset < 0 || dataSize < 4) return null;
-          const bytesPerFrame = numChannels * 2;
-          const frameCount = Math.floor(dataSize / bytesPerFrame);
-          if (frameCount <= 0) return null;
-
-          const audioBuf = ctx.createBuffer(numChannels, frameCount, sampleRate);
-          for (let ch = 0; ch < numChannels; ch++) {
-            const out = audioBuf.getChannelData(ch);
-            for (let i = 0; i < frameCount; i++) {
-              const sample = v.getInt16(dataOffset + i * bytesPerFrame + ch * 2, true);
-              out[i] = sample < 0 ? sample / 32768 : sample / 32767;
-            }
-          }
-          return audioBuf;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      async function decodeStudioBlobToBuffer(blob, cacheKey) {
-        if (cacheKey && gwDecodedBufferCache.has(cacheKey)) {
-          return gwDecodedBufferCache.get(cacheKey);
-        }
-        const ctx = ensureGwSymphonyGraph();
-        if (!ctx || !blob || blob.size < MIN_VALID_AUDIO_BYTES) return null;
-        try {
-          const arrayBuf = await blob.arrayBuffer();
-          let audioBuf = parsePcmWavToAudioBuffer(ctx, arrayBuf);
-          if (!audioBuf) {
-            audioBuf = await new Promise(function (resolve) {
-              try {
-                const p = ctx.decodeAudioData(arrayBuf.slice(0), function (decoded) { resolve(decoded); }, function () { resolve(null); });
-                if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
-              } catch (_) { resolve(null); }
-            });
-          }
-          if (!audioBuf || audioBuf.duration < 0.25) return null;
-          const trimmed = trimAudioBufferSilence(ctx, audioBuf);
-          if (cacheKey) gwDecodedBufferCache.set(cacheKey, trimmed);
-          return trimmed;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      async function playGwWavViaWebAudio(blob, sid, cacheKey) {
-        const ctx = ensureGwSymphonyGraph();
-        if (!ctx || !gwVoiceIn) return false;
-        try {
-          const isRunning = await safeResumeGwAudioCtx(ctx, 320);
-          if (!isRunning || gwVoiceSessionId !== sid) return false;
-          const audioBuf = await decodeStudioBlobToBuffer(blob, cacheKey);
-          if (!audioBuf || gwVoiceSessionId !== sid) return false;
-
-          return await new Promise(function (resolve) {
-            let settled = false;
-            const finish = function (val) {
-              if (settled) return;
-              settled = true;
-              resolve(val);
-            };
-            try {
-              const src = ctx.createBufferSource();
-              src.buffer = audioBuf;
-              src.connect(gwVoiceIn);
-              gwActiveVoiceSource = src;
-              const safeMs = Math.ceil(audioBuf.duration * 1000) + 1200;
-              const guardTm = setTimeout(function () {
-                if (gwActiveVoiceSource === src) gwActiveVoiceSource = null;
-                try { src.disconnect(); } catch (_) {}
-                finish(true);
-              }, safeMs);
-
-              src.onended = function () {
-                clearTimeout(guardTm);
-                if (gwActiveVoiceSource === src) gwActiveVoiceSource = null;
-                try { src.disconnect(); } catch (_) {}
-                finish(true);
-              };
-              src.start(0);
-            } catch (_) {
-              finish(false);
-            }
-          });
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function playGwWavViaHtmlAudio(blob, sid) {
-        return new Promise(function (resolve) {
-          if (gwVoiceSessionId !== sid || !blob || blob.size < MIN_VALID_AUDIO_BYTES) { resolve(false); return; }
-          let settled = false;
-          let guardTm = null;
-          const finish = function (ok) {
-            if (settled) return;
-            settled = true;
-            if (guardTm) clearTimeout(guardTm);
-            resolve(ok);
-          };
-          try {
-            if (!gwSharedAudio) {
-              gwSharedAudio = new Audio();
-              gwSharedAudio.playsInline = true;
-            }
-            if (gwActiveUrl) {
-              try { URL.revokeObjectURL(gwActiveUrl); } catch (_) {}
-              gwActiveUrl = null;
-            }
-            const url = URL.createObjectURL(blob);
-            gwActiveUrl = url;
-            gwSharedAudio.src = url;
-            gwSharedAudio.volume = 1.0;
-            guardTm = setTimeout(function () { finish(true); }, 28000);
-            gwSharedAudio.onloadedmetadata = function () {
-              if (gwSharedAudio.duration && isFinite(gwSharedAudio.duration)) {
-                clearTimeout(guardTm);
-                guardTm = setTimeout(function () { finish(true); }, Math.ceil(gwSharedAudio.duration * 1000) + 1500);
-              }
-            };
-            gwSharedAudio.onended = function () { finish(true); };
-            gwSharedAudio.onerror = function () { finish(false); };
-            const p = gwSharedAudio.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(function () { finish(false); });
-            }
-          } catch (_) {
-            finish(false);
+            resolve(null);
           }
         });
       }
 
-      async function playGwWavBlob(blob, sid, cacheKey) {
-        if (gwVoiceSessionId !== sid || !blob || blob.size < MIN_VALID_AUDIO_BYTES) return false;
-        const okWebAudio = await playGwWavViaWebAudio(blob, sid, cacheKey);
-        if (okWebAudio || gwVoiceSessionId !== sid) return okWebAudio;
-        return await playGwWavViaHtmlAudio(blob, sid);
+      async function tryFetchPortalEdgeAudio(edgeFile, ctx) {
+        if (!edgeFile || !ctx || !window.__COERJ_IS_REAL_HOST || gwMissingEdge[edgeFile]) return null;
+        const exts = ['wav', 'mp3'];
+        for (let i = 0; i < exts.length; i++) {
+          const url = './audio/' + encodeURIComponent(edgeFile) + '.' + exts[i] + '?v=' + PORTAL_AUDIO_CACHE_VER;
+          try {
+            const res = await fetch(url, { cache: 'default' });
+            if (!res.ok) continue;
+            const ct = String(res.headers.get('content-type') || '').toLowerCase();
+            if (ct.indexOf('text/html') !== -1 || ct.indexOf('application/json') !== -1) continue;
+            const ab = await res.arrayBuffer();
+            if (ab && ab.byteLength >= 2400) {
+              const decoded = await decodeGwBufferSafe(ctx, ab);
+              if (decoded) return decoded;
+            }
+          } catch (_) {}
+        }
+        gwMissingEdge[edgeFile] = true;
+        return null;
       }
 
-      let gwPrewarmStarted = false;
-      function warmPortalWelcomeAudioPipeline() {
-        if (gwPrewarmStarted) return;
-        gwPrewarmStarted = true;
-        (async function () {
+      function extractGasAudio(data, depth) {
+        if (!data || typeof data !== 'object' || (depth || 0) > 3) return { b64: '', sr: 24000 };
+        const keys = ['audioBase64', 'audio', 'audioContent', 'base64'];
+        for (let i = 0; i < keys.length; i++) {
+          if (typeof data[keys[i]] === 'string' && data[keys[i]].length > 64) {
+            return { b64: data[keys[i]], sr: 24000 };
+          }
+        }
+        let inline = data.inlineData || null;
+        if (!inline && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)) {
+          const found = data.candidates[0].content.parts.find(function (p) { return p && p.inlineData && typeof p.inlineData.data === 'string'; });
+          if (found) inline = found.inlineData;
+        }
+        if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
+          const m = String(inline.mimeType || '').match(/rate=(\d+)/i);
+          return { b64: inline.data, sr: m && m[1] ? (parseInt(m[1], 10) || 24000) : 24000 };
+        }
+        const nested = ['data', 'result', 'payload', 'response'];
+        for (let j = 0; j < nested.length; j++) {
+          if (data[nested[j]] && typeof data[nested[j]] === 'object') {
+            const sub = extractGasAudio(data[nested[j]], (depth || 0) + 1);
+            if (sub.b64) return sub;
+          }
+        }
+        return { b64: '', sr: 24000 };
+      }
+
+      async function resolvePortalSegmentBuffer(seg, ctx) {
+        if (!seg || !ctx) return null;
+        if (gwBufferCache[seg.key]) return gwBufferCache[seg.key];
+        let buf = await tryFetchPortalEdgeAudio(seg.edgeFile, ctx);
+        if (!buf && window.__COERJ_IS_REAL_HOST && GAS_TTS_ENDPOINT) {
           try {
-            const p1Edge = await tryFetchEdgeAudioBlob(PORTAL_WELCOME_SEGMENTS[0]);
-            if (p1Edge && p1Edge.size >= MIN_VALID_AUDIO_BYTES) {
-              gwMemClipCache.set(PORTAL_AUDIO_NS + '_' + PORTAL_WELCOME_SEGMENTS[0].key, p1Edge);
-              for (let i = 1; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
-                const seg = PORTAL_WELCOME_SEGMENTS[i];
-                const b = await tryFetchEdgeAudioBlob(seg);
-                if (b && b.size >= MIN_VALID_AUDIO_BYTES) {
-                  gwMemClipCache.set(PORTAL_AUDIO_NS + '_' + seg.key, b);
+            const res = await fetch(GAS_TTS_ENDPOINT, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'callGeminiTTS', text: seg.text, style: '', voiceName: AI_VOICE_NAME })
+            });
+            if (res.ok) {
+              const payload = extractGasAudio(JSON.parse((await res.text()) || '{}'), 0);
+              if (payload.b64) {
+                const raw = decodeBase64ToBytes(payload.b64);
+                if (raw && raw.byteLength > 128) {
+                  const isRiff = raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46;
+                  const isMp3 = (raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) || (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0);
+                  const ab = (isRiff || isMp3)
+                    ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
+                    : wrapPcm16ToWav(raw, payload.sr);
+                  buf = await decodeGwBufferSafe(ctx, ab);
                 }
               }
             }
           } catch (_) {}
-        })();
+        }
+        if (buf) gwBufferCache[seg.key] = buf;
+        return buf;
       }
 
-      function updatePortalVoiceUi() {
-        if (portalVoiceLabel) {
-          portalVoiceLabel.textContent = (gwVoicePlaying || gwVoiceLoading) ? '❚❚ หยุดเสียง AI' : '▶ เสียง AI';
+      function warmPortalWelcomeAudioPipeline() {
+        if (!window.__COERJ_IS_REAL_HOST) return;
+        const ctx = ensureGwAudioCtx();
+        if (ctx && PORTAL_WELCOME_SEGMENTS[0]) {
+          tryFetchPortalEdgeAudio(PORTAL_WELCOME_SEGMENTS[0].edgeFile, ctx).then(function (b) {
+            if (b) gwBufferCache[PORTAL_WELCOME_SEGMENTS[0].key] = b;
+          }).catch(function () {});
         }
+      }
+
+      function speakPortalFallback(seg, token) {
+        return new Promise(function (resolve) {
+          if (gwVoiceToken !== token || typeof window.speechSynthesis === 'undefined') { resolve(false); return; }
+          try {
+            const utt = new SpeechSynthesisUtterance(seg.text);
+            utt.lang = seg.lang || 'th-TH';
+            utt.rate = 0.98;
+            utt.onend = function () { resolve(gwVoiceToken === token); };
+            utt.onerror = function () { resolve(false); };
+            window.speechSynthesis.speak(utt);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      function playGwBuffer(ctx, buf, token) {
+        return new Promise(function (resolve) {
+          if (!ctx || !buf || gwVoiceToken !== token) { resolve(false); return; }
+          try {
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(gwVoiceMaster || ctx.destination);
+            gwActiveVoiceSrc = src;
+            src.onended = function () {
+              if (gwActiveVoiceSrc === src) gwActiveVoiceSrc = null;
+              resolve(gwVoiceToken === token);
+            };
+            src.start(0);
+          } catch (_) {
+            resolve(false);
+          }
+        });
       }
 
       async function startPortalWelcomeNarration() {
         stopGwVoice();
-        const sid = ++gwVoiceSessionId;
-        gwActiveTrack = 'portal';
-        gwVoicePlaying = true;
+        const myToken = ++gwVoiceToken;
         gwVoiceLoading = true;
-        gwLastTtsError = '';
+        gwVoicePlaying = true;
         updatePortalVoiceUi();
 
-        const ensureClip = function (idx) {
-          if (idx < 0 || idx >= PORTAL_WELCOME_SEGMENTS.length) return Promise.resolve(null);
-          const seg = PORTAL_WELCOME_SEGMENTS[idx];
-          const cKey = PORTAL_AUDIO_NS + '_' + seg.key;
-          return fetchStudioSegmentBlob(seg, PORTAL_AUDIO_NS).then(function (blob) {
-            if (blob && blob.size >= MIN_VALID_AUDIO_BYTES && gwAudioCtx) {
-              decodeStudioBlobToBuffer(blob, cKey).catch(function () {});
-            }
-            return blob;
-          });
-        };
-
-        let playedCount = 0;
-        let consecutiveMisses = 0;
-
+        const ctx = ensureGwAudioCtx();
         for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
-          if (gwVoiceSessionId !== sid) return;
+          if (gwVoiceToken !== myToken) return;
           const seg = PORTAL_WELCOME_SEGMENTS[i];
-          const cKey = PORTAL_AUDIO_NS + '_' + seg.key;
-
-          if (!gwMemClipCache.has(cKey)) {
-            gwVoiceLoading = true;
-            updatePortalVoiceUi();
-          }
-
-          const blob = await ensureClip(i);
-          if (gwVoiceSessionId !== sid) return;
-          if (!blob || blob.size < MIN_VALID_AUDIO_BYTES) {
-            consecutiveMisses += 1;
-            if (consecutiveMisses >= 2 && playedCount === 0) break;
-            continue;
-          }
-          consecutiveMisses = 0;
-
-          if (i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
-            setTimeout(function () {
-              if (gwVoiceSessionId === sid) ensureClip(i + 1);
-            }, 450);
-          }
+          const buf = ctx ? await resolvePortalSegmentBuffer(seg, ctx) : null;
+          if (gwVoiceToken !== myToken) return;
 
           gwVoiceLoading = false;
-          duckGwMusic(true);
           updatePortalVoiceUi();
 
-          const ok = await playGwWavBlob(blob, sid, cKey);
-          if (gwVoiceSessionId !== sid) return;
-          if (ok) playedCount += 1;
+          // Lookahead pre-fetch next clip
+          if (ctx && i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
+            resolvePortalSegmentBuffer(PORTAL_WELCOME_SEGMENTS[i + 1], ctx).catch(function () {});
+          }
 
-          const naturalGap = i === 1 || i === 3 ? 35 : (seg.gapAfterMs ? Math.min(140, seg.gapAfterMs) : 0);
-          if (naturalGap > 0) {
-            await new Promise(function (r) { setTimeout(r, naturalGap); });
+          const ok = (buf && ctx)
+            ? await playGwBuffer(ctx, buf, myToken)
+            : await speakPortalFallback(seg, myToken);
+          if (!ok || gwVoiceToken !== myToken) break;
+
+          if (i < PORTAL_WELCOME_SEGMENTS.length - 1 && seg.gapAfterMs > 0) {
+            await new Promise(function (r) { setTimeout(r, seg.gapAfterMs); });
           }
         }
 
-        if (gwVoiceSessionId === sid) {
+        if (gwVoiceToken === myToken) {
           gwVoicePlaying = false;
           gwVoiceLoading = false;
-          gwActiveTrack = '';
-          duckGwMusic(false);
-          if (playedCount === 0 && gwLastTtsError) {
-            console.warn('[organ cloud 2.0 Portal Voice] Unavailable:', gwLastTtsError);
-          }
           updatePortalVoiceUi();
         }
       }
 
+      window.addEventListener('rjcloud:before-transition', function () {
+        stopGwVoice();
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && gwVoicePlaying) stopGwVoice();
+      });
+
       // ======================================================================
-      // 4. WELCOME INTRO OVERLAY -> 120fps COMPOSITOR-ONLY LEFT/RIGHT BENTO SPLIT
+      // 4. WELCOME INTRO OVERLAY -> 120fps IMPERIAL HORIZON REVEAL + STAGED BOOT
       // ======================================================================
-      const bentoGrid = document.getElementById('bentoGrid');
-      const videoPortalCard = document.getElementById('videoPortalCard');
-      const moonlitBentoCard = document.getElementById('moonlitBentoCard');
       let introDismissed = false;
+      let heavyCardsBooted = false;
+
+      // Stage-boot heavy WebGPU Peach Tree & 20MB 3D Nicha ONLY after intro finishes gliding!
+      function stageBootHeavyCards(immediate) {
+        if (heavyCardsBooted) return;
+        heavyCardsBooted = true;
+        if (immediate) {
+          bootPortalPeachCard();
+          setTimeout(bootPortalNichaCard, 260);
+        } else {
+          setTimeout(bootPortalPeachCard, 90);
+          setTimeout(bootPortalNichaCard, 380);
+        }
+      }
 
       function positionIntroCardExact() {
         if (!portalIntroCard || introDismissed) return;
@@ -2527,12 +1719,9 @@
           const vh = window.innerHeight || 720;
           const headerEl = document.getElementById('portalTopHeader');
           const headerH = headerEl ? Math.ceil(headerEl.getBoundingClientRect().height) : 56;
-          const refRect = moonlitBentoCard ? moonlitBentoCard.getBoundingClientRect() : null;
 
-          const maxW = Math.max(280, Math.min(vw - 28, 780));
-          const maxH = Math.max(420, Math.min(vh - headerH - 44, 680));
-          const targetW = refRect && refRect.width >= 280 ? Math.min(refRect.width, maxW) : Math.min(maxW, 680);
-          const targetH = refRect && refRect.height >= 420 ? Math.min(refRect.height, maxH) : Math.min(maxH, 600);
+          const targetW = Math.max(280, Math.min(vw - 28, 720));
+          const targetH = Math.max(410, Math.min(vh - headerH - 44, 580));
 
           const leftPx = Math.round((vw - targetW) * 0.5);
           const topPx = Math.round(headerH + 16 + Math.max(0, (vh - headerH - 32 - targetH) * 0.5));
@@ -2555,7 +1744,6 @@
 
         unlockGwAudioGesture();
         spawnWelcomeRipple(portalIntroCard, ev);
-
         introFxCtrl.stop();
 
         if (portalIntroOverlay) portalIntroOverlay.classList.add('is-docking');
@@ -2565,8 +1753,8 @@
           const toR = welcomeCard.getBoundingClientRect();
           const dx = (toR.left + toR.width * 0.5) - (fromR.left + fromR.width * 0.5);
           const dy = (toR.top + toR.height * 0.5) - (fromR.top + fromR.height * 0.5);
-          const sx = Math.max(0.35, Math.min(1.15, toR.width / Math.max(1, fromR.width)));
-          const sy = Math.max(0.35, Math.min(1.15, toR.height / Math.max(1, fromR.height)));
+          const sx = Math.max(0.35, Math.min(1.65, toR.width / Math.max(1, fromR.width)));
+          const sy = Math.max(0.30, Math.min(1.15, toR.height / Math.max(1, fromR.height)));
 
           portalIntroCard.classList.add('is-gliding');
           requestAnimationFrame(function () {
@@ -2585,12 +1773,14 @@
         startGwMusic(true);
         startPortalWelcomeNarration();
 
+        // Wait until the 120fps glide finishes completely before waking WebGPU & 3D Nicha
         setTimeout(function () {
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           dockFxCtrl.start();
           attachDeferredReverb();
           fitHeadlineText();
-        }, 740);
+          stageBootHeavyCards(false);
+        }, 720);
       }
 
       if (portalIntroCard) {
@@ -2617,7 +1807,6 @@
           unlockGwAudioGesture();
           if (gwVoicePlaying || gwVoiceLoading) {
             stopGwVoice();
-            updatePortalVoiceUi();
           } else {
             if (!gwMusicEnabled) startGwMusic(false);
             startPortalWelcomeNarration();
@@ -2637,7 +1826,6 @@
         });
       }
 
-      // Full-card click on e-Learning card (moonlitBentoCard is a native <a>)
       if (moonlitBentoCard) {
         moonlitBentoCard.addEventListener('click', function () {
           stopGwVoice();
@@ -2658,7 +1846,7 @@
         bentoGrid.classList.remove('is-focusing');
         [welcomeCard, videoPortalCard, moonlitBentoCard].forEach(function (el) {
           if (!el) return;
-          el.classList.remove('card-recede', 'card-spotlight', 'card-spotlight-video', 'card-spotlight-peach');
+          el.classList.remove('card-recede', 'card-spotlight', 'card-spotlight-video');
         });
       }
 
@@ -2693,9 +1881,7 @@
           return;
         }
 
-        if (seamlessNavVeil) {
-          seamlessNavVeil.classList.add('is-active');
-        }
+        if (seamlessNavVeil) seamlessNavVeil.classList.add('is-active');
 
         if (!window.__COERJ_IS_REAL_HOST) {
           setTimeout(function () {
@@ -2706,9 +1892,7 @@
         }
 
         setTimeout(function () {
-          try {
-            window.location.href = nextUrl;
-          } catch (_) {}
+          try { window.location.href = nextUrl; } catch (_) {}
         }, 380);
       }
 
@@ -2728,7 +1912,6 @@
         });
       }
 
-      // Restore clean visual state when returning via browser Back button (bfcache)
       window.addEventListener('pageshow', function (ev) {
         if (ev && ev.persisted) {
           if (seamlessNavVeil) seamlessNavVeil.classList.remove('is-active');
@@ -2738,34 +1921,19 @@
       });
 
       // ======================================================================
-      // 6. RESPONSIVE HEADLINE FIT
+      // 6. RESPONSIVE HEADLINE FIT (WIDE HORIZONTAL FLOATING HUD)
       // ======================================================================
       function fitHeadlineText() {
         try {
-          const zone = document.getElementById('cliffTextZone');
           const hMain = document.getElementById('fitCliffHeadline');
           const hYear = document.getElementById('fitCliffYear');
-          if (!zone || !hMain) return;
-          const maxW = Math.max(240, zone.clientWidth - 8);
-          hMain.style.fontSize = '';
-          let fs = parseFloat(window.getComputedStyle(hMain).fontSize) || 22;
-          while (hMain.scrollWidth > maxW && fs > 13) {
-            fs -= 0.8;
-            hMain.style.fontSize = fs.toFixed(1) + 'px';
-          }
-          if (hYear) {
-            hYear.style.fontSize = '';
-            let fy = parseFloat(window.getComputedStyle(hYear).fontSize) || 26;
-            while (hYear.scrollWidth > maxW && fy > 18) {
-              fy -= 0.8;
-              hYear.style.fontSize = fy.toFixed(1) + 'px';
-            }
-          }
+          if (hMain) hMain.style.fontSize = '';
+          if (hYear) hYear.style.fontSize = '';
         } catch (_) {}
       }
 
       // ======================================================================
-      // 7. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY (./hero-peach-engine.js)
+      // 7. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY (ZERO DUPLICATE 2D OVER WEBGPU)
       // ======================================================================
       function bootPortalPeachCard() {
         const stage = videoPortalCard;
@@ -2777,7 +1945,10 @@
         let fallbackRunning = false;
         let canvasLockedBy2D = false;
         let fallbackRaf = null;
+        let petalsRaf = null;
+        let petalsStarted = false;
         let cleanupFallbackResize = null;
+        let cleanupPetalsResize = null;
         let peachCardVisible = true;
 
         if (typeof IntersectionObserver !== 'undefined') {
@@ -2786,6 +1957,12 @@
               entries.forEach(function (ent) { peachCardVisible = ent.isIntersecting; });
             }, { rootMargin: '120px' }).observe(stage);
           } catch (_) {}
+        }
+
+        function stopRedundant2DPetals() {
+          if (petalsRaf) { cancelAnimationFrame(petalsRaf); petalsRaf = null; }
+          if (typeof cleanupPetalsResize === 'function') { cleanupPetalsResize(); cleanupPetalsResize = null; }
+          if (pCanvas) pCanvas.style.display = 'none';
         }
 
         function acquireFreshBgCanvas() {
@@ -2807,6 +1984,7 @@
             if (fallbackRaf) { cancelAnimationFrame(fallbackRaf); fallbackRaf = null; }
             if (typeof cleanupFallbackResize === 'function') { cleanupFallbackResize(); cleanupFallbackResize = null; }
             fallbackRunning = false;
+            stopRedundant2DPetals();
             const gpuCanvas = acquireFreshBgCanvas();
             window.RJCLOUD_HERO_PEACH.mount({
               stage: stage,
@@ -2820,17 +1998,76 @@
           return false;
         }
 
+        function startFallbackPetalsIfNeeded() {
+          if (mountedExternal || petalsStarted || !pCanvas) return;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const pCtx = pCanvas.getContext('2d');
+          if (!pCtx) return;
+          petalsStarted = true;
+          pCanvas.style.display = 'block';
+
+          const TOTAL = IS_MOBILE_VIEW ? 14 : 24;
+          const petals = Array.from({ length: TOTAL }, function (_, i) {
+            return {
+              x: Math.random(),
+              y: Math.random(),
+              vx: 0.028 + Math.random() * 0.036,
+              vy: 0.014 + Math.random() * 0.022,
+              sz: 4.5 + Math.random() * 5.5,
+              ph: Math.random() * Math.PI * 2,
+              tone: i % 3
+            };
+          });
+
+          let PW = 480, PH = 460;
+          function resizeP() {
+            PW = Math.max(240, Math.round(stage.offsetWidth || 480));
+            PH = Math.max(240, Math.round(stage.offsetHeight || 460));
+            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
+            pCanvas.width = Math.round(PW * dpr);
+            pCanvas.height = Math.round(PH * dpr);
+            pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          resizeP();
+          window.addEventListener('resize', resizeP);
+          cleanupPetalsResize = function () { window.removeEventListener('resize', resizeP); };
+
+          function renderPetals(now) {
+            if (mountedExternal) return;
+            petalsRaf = requestAnimationFrame(renderPetals);
+            if (document.hidden || !peachCardVisible || isUserScrolling) return;
+            const t = now * 0.001;
+            pCtx.clearRect(0, 0, PW, PH);
+            for (let i = 0; i < petals.length; i++) {
+              const p = petals[i];
+              const px = ((p.x + t * p.vx + Math.sin(t + p.ph) * 0.03) % 1.15) * PW - PW * 0.05;
+              const py = ((p.y + t * p.vy) % 1.05) * PH;
+              pCtx.save();
+              pCtx.translate(px, py);
+              pCtx.rotate(t * 1.2 + p.ph);
+              pCtx.fillStyle = p.tone === 0 ? 'rgba(255, 240, 246, 0.86)' : (p.tone === 1 ? 'rgba(249, 168, 212, 0.82)' : 'rgba(254, 243, 199, 0.80)');
+              pCtx.beginPath();
+              pCtx.ellipse(0, 0, p.sz, p.sz * 0.52, 0, 0, Math.PI * 2);
+              pCtx.fill();
+              pCtx.restore();
+            }
+          }
+          petalsRaf = requestAnimationFrame(renderPetals);
+        }
+
         function startPreviewDawnFallback() {
           if (mountedExternal || fallbackRunning) return;
           const ctx = activeBgCanvas.getContext('2d');
           if (!ctx) return;
           canvasLockedBy2D = true;
           fallbackRunning = true;
-          let bloom = 0.22, cycleT = 0, lastTs = performance.now(), lastDraw = 0;
+          startFallbackPetalsIfNeeded();
+
+          let bloom = 0.28, cycleT = 0, lastTs = performance.now(), lastDraw = 0;
           const resize = function () {
             const w = Math.max(260, Math.round(stage.offsetWidth || 480));
-            const h = Math.max(220, Math.round(stage.offsetHeight || 280));
-            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
+            const h = Math.max(260, Math.round(stage.offsetHeight || 460));
+            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
             activeBgCanvas.width = Math.round(w * dpr);
             activeBgCanvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2840,12 +2077,11 @@
           cleanupFallbackResize = function () { window.removeEventListener('resize', resize); };
 
           const moods = [
-            { top: [22, 37, 76], mid: [108, 82, 118], hor: [250, 184, 174], sea: [38, 54, 86], sunY: 0.34 },
-            { top: [31, 50, 93], mid: [148, 102, 92], hor: [255, 198, 128], sea: [52, 56, 74], sunY: 0.28 },
+            { top: [19, 32, 68], mid: [106, 79, 120], hor: [247, 178, 168], sea: [54, 74, 114], sunY: 0.28 },
+            { top: [31, 50, 93], mid: [148, 102, 92], hor: [255, 198, 128], sea: [52, 56, 74], sunY: 0.25 },
             { top: [40, 98, 173], mid: [117, 176, 224], hor: [242, 224, 214], sea: [46, 102, 138], sunY: 0.22 }
           ];
-          const boughs = [[-0.64, -0.28], [-0.56, -0.50], [-0.38, -0.68], [-0.16, -0.78], [0.02, -0.82], [0.22, -0.76], [0.42, -0.64], [0.56, -0.46], [0.62, -0.26]];
-          const ranks = [7, 5, 2, 1, 0, 3, 4, 6, 8];
+          const boughs = [[-0.58, -0.30], [-0.46, -0.52], [-0.26, -0.68], [0.02, -0.74], [0.28, -0.66], [0.48, -0.50], [0.58, -0.28]];
           const mixC = function (a, b, s) {
             return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * s) + ',' + Math.round(a[1] + (b[1] - a[1]) * s) + ',' + Math.round(a[2] + (b[2] - a[2]) * s) + ')';
           };
@@ -2853,79 +2089,61 @@
           function tick(now) {
             if (mountedExternal) return;
             fallbackRaf = requestAnimationFrame(tick);
-            if (document.hidden || !peachCardVisible || isUserScrolling) {
-              lastTs = now;
-              return;
-            }
+            if (document.hidden || !peachCardVisible || isUserScrolling) { lastTs = now; return; }
             if (IS_MOBILE_VIEW && (now - lastDraw) < 30) return;
             lastDraw = now;
             const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
             lastTs = now;
             const t = now * 0.001;
-            const W = stage.offsetWidth || 480, H = stage.offsetHeight || 280;
+            const W = stage.offsetWidth || 480, H = stage.offsetHeight || 460;
 
-            bloom = Math.min(1, bloom + dt * 0.032);
+            bloom = Math.min(1, bloom + dt * 0.035);
             cycleT = (cycleT + dt) % 31.5;
             const ph = cycleT / 10.5, i0 = Math.floor(ph) % 3, i1 = (i0 + 1) % 3;
             const u = Math.max(0, Math.min(1, (ph - Math.floor(ph) - 0.18) / 0.76));
             const s = u * u * u * (u * (u * 6 - 15) + 10);
             const m0 = moods[i0], m1 = moods[i1];
 
-            const horY = H * 0.56;
+            const horY = H * 0.54;
             const sky = ctx.createLinearGradient(0, 0, 0, horY);
             sky.addColorStop(0, mixC(m0.top, m1.top, s));
-            sky.addColorStop(0.58, mixC(m0.mid, m1.mid, s));
+            sky.addColorStop(0.55, mixC(m0.mid, m1.mid, s));
             sky.addColorStop(1, mixC(m0.hor, m1.hor, s));
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horY);
 
-            const sx = W * 0.24, sy = H * (m0.sunY + (m1.sunY - m0.sunY) * s), sr = Math.min(W, H) * 0.052;
-            const sg = ctx.createRadialGradient(sx, sy, sr * 0.3, sx, sy, sr * 6.5);
-            sg.addColorStop(0, 'rgba(255,250,232,0.95)'); sg.addColorStop(0.28, 'rgba(255,224,178,0.42)'); sg.addColorStop(1, 'rgba(253,186,174,0)');
+            const sx = W * 0.25, sy = H * (m0.sunY + (m1.sunY - m0.sunY) * s), sr = Math.min(W, H) * 0.055;
+            const sg = ctx.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 6.5);
+            sg.addColorStop(0, 'rgba(255,250,232,0.96)'); sg.addColorStop(0.28, 'rgba(255,218,178,0.42)'); sg.addColorStop(1, 'rgba(253,186,174,0)');
             ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr * 6.5, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
 
             const sea = ctx.createLinearGradient(0, horY, 0, H);
-            sea.addColorStop(0, mixC(m0.sea, m1.sea, s)); sea.addColorStop(1, '#0b1020');
+            sea.addColorStop(0, mixC(m0.sea, m1.sea, s)); sea.addColorStop(0.55, '#19243c'); sea.addColorStop(1, '#090e1c');
             ctx.fillStyle = sea; ctx.fillRect(0, horY, W, H - horY);
 
-            const topW = W * 0.54, botW = W * 1.08;
-            const cliff = ctx.createLinearGradient(0, H * 0.62, 0, H);
-            cliff.addColorStop(0, '#2a2634'); cliff.addColorStop(0.45, '#191a26'); cliff.addColorStop(1, '#0b0e18');
+            const cliff = ctx.createLinearGradient(0, H * 0.56, 0, H);
+            cliff.addColorStop(0, '#302b3c'); cliff.addColorStop(0.5, '#191a26'); cliff.addColorStop(1, '#090c16');
             ctx.fillStyle = cliff;
             ctx.beginPath();
-            ctx.moveTo(W * 0.5 - topW * 0.5, H * 0.63);
-            ctx.quadraticCurveTo(W * 0.5, H * 0.60, W * 0.5 + topW * 0.5, H * 0.63);
-            ctx.lineTo(W * 0.5 + botW * 0.5, H); ctx.lineTo(W * 0.5 - botW * 0.5, H); ctx.closePath();
+            ctx.moveTo(W * 0.22, H * 0.62);
+            ctx.quadraticCurveTo(W * 0.50, H * 0.57, W * 0.78, H * 0.62);
+            ctx.lineTo(W * 1.04, H); ctx.lineTo(-W * 0.04, H); ctx.closePath();
             ctx.fill();
 
-            const rx = W * 0.50, ry = H * 0.72, S = Math.min(W * 0.44, H * 0.66);
+            const rx = W * 0.50, ry = H * 0.66, S = Math.min(W * 0.48, H * 0.56);
             ctx.lineCap = 'round';
-            ctx.lineWidth = Math.max(3, S * 0.022);
-            [[-0.22, 0.09], [-0.12, 0.12], [0.00, 0.13], [0.12, 0.12], [0.22, 0.09]].forEach(function (rt) {
-              const rg = ctx.createLinearGradient(rx, ry, rx + rt[0] * S, ry + rt[1] * S);
-              rg.addColorStop(0, '#2e1d2a'); rg.addColorStop(0.7, '#161119'); rg.addColorStop(1, 'rgba(18,16,22,0)');
-              ctx.strokeStyle = rg;
-              ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + rt[0] * S * 0.5, ry + rt[1] * S * 0.3, rx + rt[0] * S, ry + rt[1] * S); ctx.stroke();
-            });
-
-            ctx.strokeStyle = '#2d1c2a'; ctx.lineWidth = Math.max(6, S * 0.056);
-            ctx.beginPath(); ctx.moveTo(rx + S * 0.02, ry); ctx.quadraticCurveTo(rx - S * 0.03, ry - S * 0.22, rx - S * 0.06, ry - S * 0.44); ctx.stroke();
+            ctx.strokeStyle = '#2d1c2a'; ctx.lineWidth = Math.max(6, S * 0.055);
+            ctx.beginPath(); ctx.moveTo(rx + S * 0.02, ry); ctx.quadraticCurveTo(rx - S * 0.02, ry - S * 0.22, rx - S * 0.04, ry - S * 0.42); ctx.stroke();
 
             boughs.forEach(function (b, idx) {
-              const sway = Math.sin(t * 1.1 + idx * 0.7) * 2.4;
-              const bStart = 0.06 + ranks[idx] * 0.092;
-              const rv = Math.max(0, Math.min(1, (bloom - bStart) / 0.18));
-              const vis = rv * rv * rv * (rv * (rv * 6 - 15) + 10);
-              ctx.lineWidth = Math.max(2.8, S * 0.022); ctx.strokeStyle = '#382230';
-              ctx.beginPath(); ctx.moveTo(rx - S * 0.05, ry - S * 0.36); ctx.lineTo(rx + b[0] * S + sway, ry + b[1] * S); ctx.stroke();
-              if (vis > 0.02) {
-                const rad = S * 0.24 * (0.45 + 0.55 * vis);
-                const cg = ctx.createRadialGradient(rx + b[0] * S + sway, ry + b[1] * S, 3, rx + b[0] * S + sway, ry + b[1] * S, rad);
-                cg.addColorStop(0, 'rgba(255,250,248,' + (0.94 * vis).toFixed(2) + ')');
-                cg.addColorStop(0.55, 'rgba(251,168,208,' + (0.60 * vis).toFixed(2) + ')');
-                cg.addColorStop(1, 'rgba(244,114,182,0)');
-                ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(rx + b[0] * S + sway, ry + b[1] * S, rad, 0, Math.PI * 2); ctx.fill();
-              }
+              const sway = Math.sin(t * 1.15 + idx * 0.8) * 2.8;
+              const bx = rx + b[0] * S + sway, by = ry + b[1] * S;
+              ctx.lineWidth = Math.max(2.5, S * 0.022); ctx.strokeStyle = '#3b2434';
+              ctx.beginPath(); ctx.moveTo(rx - S * 0.03, ry - S * 0.34); ctx.lineTo(bx, by); ctx.stroke();
+              const rad = S * 0.24 * (0.55 + 0.45 * bloom);
+              const cg = ctx.createRadialGradient(bx, by, 3, bx, by, rad);
+              cg.addColorStop(0, 'rgba(255,250,252,0.96)'); cg.addColorStop(0.55, 'rgba(251,168,208,0.68)'); cg.addColorStop(1, 'rgba(244,114,182,0)');
+              ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill();
             });
           }
           fallbackRaf = requestAnimationFrame(tick);
@@ -2944,123 +2162,10 @@
             }, 100);
           }
         }
-
-        if (!pCanvas || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-        const pCtx = pCanvas.getContext('2d');
-        if (!pCtx) return;
-
-        setTimeout(function () {
-          function makePetalSprite(blurPx, variant) {
-            const sz = IS_MOBILE_VIEW ? 72 : 108, c = document.createElement('canvas');
-            c.width = sz; c.height = sz;
-            const g = c.getContext('2d');
-            if (!g) return c;
-            g.save(); g.translate(sz * 0.5, sz * 0.5);
-            if (!IS_MOBILE_VIEW && blurPx > 0 && 'filter' in g) g.filter = 'blur(' + blurPx + 'px)';
-            const sc = sz / 128;
-            g.scale(sc, sc);
-            const gr = g.createRadialGradient(-16, -4, 4, 8, 0, 52);
-            if (variant === 0) { gr.addColorStop(0, 'rgba(219,39,119,0.92)'); gr.addColorStop(0.32, 'rgba(251,182,206,0.96)'); gr.addColorStop(1, 'rgba(255,255,255,0.92)'); }
-            else if (variant === 1) { gr.addColorStop(0, 'rgba(190,24,93,0.92)'); gr.addColorStop(0.36, 'rgba(244,114,182,0.95)'); gr.addColorStop(1, 'rgba(255,250,252,0.88)'); }
-            else { gr.addColorStop(0, 'rgba(225,29,72,0.86)'); gr.addColorStop(0.34, 'rgba(253,186,116,0.92)'); gr.addColorStop(1, 'rgba(255,251,235,0.90)'); }
-            g.fillStyle = gr;
-            g.beginPath();
-            g.moveTo(-36, 0); g.bezierCurveTo(-22, -28, 20, -32, 38, -7); g.quadraticCurveTo(28, 0, 38, 7); g.bezierCurveTo(20, 32, -22, 28, -36, 0);
-            g.closePath(); g.fill(); g.restore();
-            return c;
-          }
-
-          const tiers = [0, 1, 2].map(function (v) {
-            if (IS_MOBILE_VIEW) {
-              const base = makePetalSprite(0, v);
-              return [base, base, base, base];
-            }
-            return [makePetalSprite(0, v), makePetalSprite(1.5, v), makePetalSprite(3.8, v), makePetalSprite(7.5, v)];
-          });
-          const TOTAL = IS_MOBILE_VIEW ? 16 : 44;
-          const HERO_SPLIT = IS_MOBILE_VIEW ? 8 : 20;
-          function spawnP(p, i, init) {
-            const hero = i < HERO_SPLIT;
-            p.variant = i % 3;
-            if (hero) {
-              p.x = (Math.random() - 0.5) * 0.48; p.y = -0.18 + (Math.random() - 0.5) * 0.28;
-              p.z = init ? (0.14 + Math.random() * 1.02) : (0.98 + Math.random() * 0.28);
-              p.vx = (Math.random() - 0.42) * 0.065 + 0.016; p.vy = 0.014 + (Math.random() - 0.35) * 0.042;
-              p.vz = -(0.082 + Math.random() * 0.090); p.size = 10 + Math.random() * 8;
-            } else {
-              p.x = init ? ((Math.random() - 0.5) * 1.60) : (-0.92 + Math.random() * 1.10);
-              p.y = -0.44 + Math.random() * 0.70; p.z = 0.34 + Math.random() * 0.88;
-              p.vx = 0.048 + Math.random() * 0.070; p.vy = 0.022 + Math.random() * 0.052;
-              p.vz = -(0.022 + Math.random() * 0.036); p.size = 7 + Math.random() * 5.5;
-            }
-            p.rotZ = Math.random() * Math.PI * 2; p.vRotZ = (Math.random() - 0.5) * 1.1;
-            p.pitch = Math.random() * Math.PI * 2; p.vPitch = 0.82 + Math.random() * 1.1;
-            p.yaw = Math.random() * Math.PI * 2; p.vYaw = 0.62 + Math.random() * 0.88;
-            p.ph = Math.random() * Math.PI * 2;
-            return p;
-          }
-          const petals = Array.from({ length: TOTAL }, function (_, i) { return spawnP({}, i, true); });
-          let PW = 480, PH = 280;
-          function resizeP() {
-            PW = Math.max(240, Math.round(stage.offsetWidth || 480));
-            PH = Math.max(200, Math.round(stage.offsetHeight || 280));
-            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
-            pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
-            pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          }
-          resizeP();
-          window.addEventListener('resize', resizeP);
-          const qStep = function (x) { const c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
-          let lastT = performance.now(), lastPetalDraw = 0, sDt = 1 / 60;
-
-          function renderPetals(now) {
-            requestAnimationFrame(renderPetals);
-            if (document.hidden || !peachCardVisible || isUserScrolling || PW <= 0 || PH <= 0) {
-              lastT = now;
-              return;
-            }
-            if (IS_MOBILE_VIEW && (now - lastPetalDraw) < 28) return;
-            lastPetalDraw = now;
-            const rDt = Math.min(0.05, Math.max(0.001, (now - lastT) * 0.001));
-            lastT = now; sDt += (rDt - sDt) * 0.16;
-            const dt = sDt, t = now * 0.001;
-            pCtx.clearRect(0, 0, PW, PH);
-            if (!IS_MOBILE_VIEW) petals.sort(function (a, b) { return b.z - a.z; });
-            const focal = Math.min(PW, PH) * 0.66, pivX = PW * 0.50, pivY = PH * 0.44;
-            for (let i = 0; i < petals.length; i++) {
-              const p = petals[i];
-              p.z += p.vz * dt;
-              p.x += (p.vx + Math.sin(t * 0.8 + p.ph + p.y * 3.0) * 0.022) * dt;
-              p.y += (p.vy + Math.cos(t * 0.62 + p.ph) * 0.015) * dt;
-              p.rotZ += p.vRotZ * dt; p.pitch += p.vPitch * dt; p.yaw += p.vYaw * dt;
-              if (p.z < 0.06 || p.x < -1.8 || p.x > 1.8 || p.y > 1.5 || p.y < -1.3) { spawnP(p, i, false); continue; }
-              const invZ = 0.78 / Math.max(0.06, p.z);
-              const sx = pivX + p.x * focal * invZ, sy = pivY + p.y * focal * invZ;
-              const drawSz = p.size * (0.62 + 1.15 * invZ);
-              if (sx < -drawSz || sx > PW + drawSz || sy < -drawSz || sy > PH + drawSz) continue;
-              const alpha = qStep((1.24 - p.z) / 0.24) * qStep((p.z - 0.06) / 0.12) * (p.z < 0.18 ? 0.64 : 0.90);
-              if (alpha < 0.02) continue;
-              const set = tiers[p.variant];
-              pCtx.save(); pCtx.translate(sx, sy); pCtx.rotate(p.rotZ);
-              pCtx.scale(0.46 + 0.54 * Math.abs(Math.cos(p.yaw)), 0.28 + 0.72 * Math.abs(Math.cos(p.pitch)));
-              if (IS_MOBILE_VIEW) {
-                pCtx.globalAlpha = alpha;
-                pCtx.drawImage(set[0], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz);
-              } else {
-                const bC = Math.max(0, Math.min(3, (0.64 - p.z) / 0.18));
-                const t0 = Math.floor(bC), t1 = Math.min(3, t0 + 1), bl = qStep(bC - t0);
-                if (bl < 0.98) { pCtx.globalAlpha = alpha * (1 - bl); pCtx.drawImage(set[t0], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
-                if (bl > 0.02 && t1 !== t0) { pCtx.globalAlpha = alpha * bl; pCtx.drawImage(set[t1], -drawSz * 0.5, -drawSz * 0.5, drawSz, drawSz); }
-              }
-              pCtx.restore();
-            }
-          }
-          requestAnimationFrame(renderPetals);
-        }, 80);
       }
 
       // ======================================================================
-      // 7.5 RIGHT CARD (E-LEARNING): NICHA 3D AI SKILL LAB (./skilllab-fx-engine.js)
+      // 7.5 BOTTOM-RIGHT WIDE CARD (E-LEARNING): NICHA 3D AI SKILL LAB
       // ======================================================================
       function bootPortalNichaCard() {
         const stage = moonlitBentoCard;
@@ -3105,7 +2210,6 @@
               });
 
               if (nichaCtrl) {
-                // ตอบสนองอย่างอบอุ่นเมื่อนำเมาส์มาวางบนการ์ด e-Learning
                 stage.addEventListener('pointerenter', function () {
                   try {
                     if (nichaCtrl && nichaCtrl.setEmotion) nichaCtrl.setEmotion('PEACEFUL');
@@ -3126,7 +2230,7 @@
           return false;
         }
 
-        // ฉากสำรองโทนห้องรับรองญาติ รพ.ราชวิถี (แสดงใน Canvas Preview หรือระหว่างรอโหลดโมดูล 3D)
+        // Wide Lounge Fallback Scene (Panoramic Left Window + Victory Monument + Nicha)
         function startNichaRoomFallback() {
           if (mountedNicha || fallbackRunning) return;
           fallbackRunning = true;
@@ -3138,9 +2242,9 @@
           if (!ctx) return;
 
           const resize = function () {
-            const w = Math.max(300, Math.round(stage.offsetWidth || 680));
-            const h = Math.max(460, Math.round(stage.offsetHeight || 620));
-            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(300, Math.round(stage.offsetWidth || 720));
+            const h = Math.max(420, Math.round(stage.offsetHeight || 520));
+            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
             cv.width = Math.round(w * dpr);
             cv.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3154,71 +2258,85 @@
             fallbackRaf = requestAnimationFrame(tick);
             if (document.hidden || isUserScrolling) return;
             const t = now * 0.001;
-            const W = stage.offsetWidth || 680, H = stage.offsetHeight || 620;
+            const W = stage.offsetWidth || 720, H = stage.offsetHeight || 520;
 
-            // ห้องรับรองญาติโทนอบอุ่น + แสงบ่ายจากหน้าต่างฝั่งอนุสาวรีย์ชัยสมรภูมิ
-            const bg = ctx.createLinearGradient(0, 0, W, H);
-            bg.addColorStop(0, '#4f6d8c');
-            bg.addColorStop(0.28, '#5a4d42');
-            bg.addColorStop(0.62, '#2d2520');
-            bg.addColorStop(1, '#141110');
-            ctx.fillStyle = bg;
+            const wallGrad = ctx.createLinearGradient(0, 0, W, H);
+            wallGrad.addColorStop(0, '#5a7899');
+            wallGrad.addColorStop(0.28, '#8d7d70');
+            wallGrad.addColorStop(0.68, '#4a3c32');
+            wallGrad.addColorStop(1, '#1b1613');
+            ctx.fillStyle = wallGrad;
             ctx.fillRect(0, 0, W, H);
 
-            // แสงแดดอุ่นส่องผ่านหน้าต่างกระจกด้านซ้าย (ฝั่งอนุสาวรีย์ชัยฯ)
-            const winGlow = ctx.createRadialGradient(W * 0.14, H * 0.28, 10, W * 0.20, H * 0.34, W * 0.62);
-            winGlow.addColorStop(0, 'rgba(255, 244, 218, 0.56)');
-            winGlow.addColorStop(0.42, 'rgba(186, 220, 255, 0.18)');
-            winGlow.addColorStop(1, 'rgba(255, 240, 210, 0)');
-            ctx.fillStyle = winGlow;
-            ctx.fillRect(0, 0, W, H);
+            // Panoramic Left Window View (Victory Monument Skyline)
+            const winW = W * 0.34, winH = H * 0.64;
+            const skyWin = ctx.createLinearGradient(0, 0, winW, winH);
+            skyWin.addColorStop(0, '#78a8d8');
+            skyWin.addColorStop(0.55, '#c8dff2');
+            skyWin.addColorStop(1, '#f4dfc8');
+            ctx.fillStyle = skyWin;
+            ctx.fillRect(0, 0, winW, winH);
 
-            // เงาเสาอนุสาวรีย์ชัยสมรภูมินอกหน้าต่างด้านซ้ายไกลๆ
-            ctx.save();
-            ctx.fillStyle = 'rgba(235, 242, 250, 0.14)';
+            ctx.fillStyle = 'rgba(72, 92, 118, 0.32)';
             ctx.beginPath();
-            ctx.moveTo(W * 0.135, H * 0.14);
-            ctx.lineTo(W * 0.155, H * 0.42);
-            ctx.lineTo(W * 0.115, H * 0.42);
+            ctx.moveTo(winW * 0.44, winH * 0.24);
+            ctx.lineTo(winW * 0.52, winH * 0.78);
+            ctx.lineTo(winW * 0.36, winH * 0.78);
             ctx.closePath();
             ctx.fill();
-            ctx.restore();
+            ctx.fillRect(0, winH * 0.76, winW, winH * 0.24);
 
-            // รัศมีไฟโคมตั้งพื้นอุ่นด้านขวาหลัง
-            const lampGlow = ctx.createRadialGradient(W * 0.82, H * 0.32, 6, W * 0.82, H * 0.32, W * 0.30);
-            lampGlow.addColorStop(0, 'rgba(255, 212, 148, 0.42)');
-            lampGlow.addColorStop(1, 'rgba(255, 200, 130, 0)');
-            ctx.fillStyle = lampGlow;
+            ctx.strokeStyle = '#2c221c';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(0, 0, winW, winH);
+            ctx.beginPath();
+            ctx.moveTo(winW * 0.5, 0); ctx.lineTo(winW * 0.5, winH);
+            ctx.stroke();
+
+            const sunRay = ctx.createLinearGradient(winW * 0.3, H * 0.12, W * 0.78, H * 0.72);
+            sunRay.addColorStop(0, 'rgba(255, 246, 224, 0.38)');
+            sunRay.addColorStop(0.6, 'rgba(255, 232, 198, 0.10)');
+            sunRay.addColorStop(1, 'rgba(255, 232, 198, 0)');
+            ctx.fillStyle = sunRay;
             ctx.fillRect(0, 0, W, H);
 
-            // โครงร่างศิลปะคุณฌิชานั่งรอในห้องรับรอง (หายใจนุ่มๆ)
-            const breath = Math.sin(t * 1.45) * 3.0;
-            const cx = W * 0.50, cy = H * 0.37 + breath;
-            const rScale = Math.min(W, H) * 0.00145;
+            ctx.fillStyle = '#d5c7b8';
+            ctx.fillRect(winW, 0, W - winW, H * 0.68);
+            ctx.fillStyle = 'rgba(84, 64, 48, 0.14)';
+            for (let y = 14; y < H * 0.68; y += 16) ctx.fillRect(winW, y, W - winW, 2);
+            ctx.fillStyle = '#473327';
+            ctx.fillRect(W * 0.36, H * 0.42, W * 0.46, H * 0.34);
 
-            const halo = ctx.createRadialGradient(cx, cy - 10 * rScale, 16 * rScale, cx, cy, 185 * rScale);
-            halo.addColorStop(0, 'rgba(94, 234, 212, 0.22)');
-            halo.addColorStop(0.55, 'rgba(253, 215, 170, 0.10)');
+            const breath = Math.sin(t * 1.4) * 2.5;
+            const cx = W * 0.60, cy = H * 0.40 + breath;
+            const sc = Math.min(W, H) * 0.00175;
+
+            const halo = ctx.createRadialGradient(cx, cy - 10 * sc, 12 * sc, cx, cy, 175 * sc);
+            halo.addColorStop(0, 'rgba(255, 236, 214, 0.34)');
+            halo.addColorStop(0.55, 'rgba(94, 234, 212, 0.16)');
             halo.addColorStop(1, 'rgba(20, 18, 16, 0)');
             ctx.fillStyle = halo;
-            ctx.beginPath(); ctx.arc(cx, cy, 185 * rScale, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 175 * sc, 0, Math.PI * 2); ctx.fill();
 
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.scale(rScale, rScale);
-            // ผมและเงาศีรษะ + ไหล่
-            ctx.fillStyle = 'rgba(22, 20, 24, 0.82)';
-            ctx.beginPath(); ctx.ellipse(0, -48, 44, 52, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(26, -34, 24, 48, 0.28, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = 'rgba(232, 205, 188, 0.86)';
-            ctx.beginPath(); ctx.ellipse(0, -42, 34, 42, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillRect(-13, -4, 26, 26);
-            ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+            ctx.scale(sc, sc);
+            ctx.fillStyle = '#1b1a20';
+            ctx.beginPath(); ctx.ellipse(0, -52, 46, 54, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f2cfc0';
+            ctx.beginPath(); ctx.ellipse(0, -44, 34, 42, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3c6e71';
+            ctx.beginPath(); ctx.arc(-13, -46, 5.5, 0, Math.PI * 2); ctx.arc(13, -46, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(-11.5, -47.5, 2, 0, Math.PI * 2); ctx.arc(14.5, -47.5, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ecc4b4';
+            ctx.fillRect(-12, -5, 24, 24);
+            ctx.fillStyle = '#f1f5f9';
             ctx.beginPath();
-            ctx.moveTo(-78, 128);
-            ctx.quadraticCurveTo(-76, 26, -24, 18);
-            ctx.lineTo(24, 18);
-            ctx.quadraticCurveTo(76, 26, 78, 128);
+            ctx.moveTo(-66, 130);
+            ctx.quadraticCurveTo(-64, 22, -24, 16);
+            ctx.lineTo(24, 16);
+            ctx.quadraticCurveTo(64, 22, 66, 130);
             ctx.closePath();
             ctx.fill();
             ctx.restore();
@@ -3243,7 +2361,7 @@
       }
 
       // ======================================================================
-      // 8. CLEAN SINGLE-RUN BOOTSTRAP
+      // 8. CLEAN SINGLE-RUN STAGED BOOTSTRAP (0% HEAVY 3D LOAD DURING INTRO!)
       // ======================================================================
       let portalBooted = false;
       function bootPortalAllOnce() {
@@ -3273,9 +2391,8 @@
           introFxCtrl.start();
         } else {
           dockFxCtrl.start();
+          stageBootHeavyCards(true);
         }
-        bootPortalPeachCard();
-        setTimeout(bootPortalNichaCard, 120);
 
         setTimeout(warmPortalWelcomeAudioPipeline, 320);
 
