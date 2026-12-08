@@ -4,19 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#e8edf3" />
-  <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning organ cloud 2.0" />
+  <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning AI Skill Lab" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
-  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลด page-transition.js และ hero-peach-engine.js บนโดเมนจริง (ถอด 3D การ์ดคุณฌิชาออกแล้ว) -->
+  <!-- 1. ซิงค์โหมดสว่าง/มืดทันที + โหลด page-transition.js และ hero-peach-engine.js (3D ตัวเดียวของหน้า Portal) -->
   <script>
     (function () {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const paramTheme = params.get('theme');
-        const saved = paramTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2');
-        const mode = saved === 'dark' ? 'dark' : 'light';
+        var params = new URLSearchParams(window.location.search);
+        var paramTheme = params.get('theme');
+        var saved = paramTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2');
+        var mode = saved === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
-        const meta = document.querySelector('meta[name="theme-color"]');
+        var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', mode === 'dark' ? '#0b101b' : '#e8edf3');
         if (paramTheme === 'light' || paramTheme === 'dark') {
           localStorage.setItem('rjcloud_theme_v3', mode);
@@ -26,8 +26,8 @@
       } catch (_) {}
 
       try {
-        const loc = window.location;
-        const isRealHost =
+        var loc = window.location;
+        var isRealHost =
           (loc.protocol === 'https:' || loc.protocol === 'http:') &&
           loc.origin !== 'null' &&
           !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(loc.href);
@@ -36,12 +36,12 @@
         window.__COERJ_ENGINE_FAILED = false;
 
         if (isRealHost) {
-          const pt = document.createElement('script');
+          var pt = document.createElement('script');
           pt.src = './page-transition.js?v=202780';
           pt.async = true;
           document.head.appendChild(pt);
 
-          const s = document.createElement('script');
+          var s = document.createElement('script');
           s.src = './hero-peach-engine.js?v=202744';
           s.async = true;
           s.onerror = function () { window.__COERJ_ENGINE_FAILED = true; };
@@ -51,12 +51,12 @@
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Retina-Crisp Apple-Inspired Thai Typography -->
+  <!-- 2. Tailwind CSS & Retina-Crisp Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <script>
@@ -65,6 +65,7 @@
         theme: {
           extend: {
             fontFamily: {
+              serifRoyal: ['Cormorant Garamond', 'Georgia', 'serif'],
               display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Prompt', 'Anuphan', 'Inter', 'sans-serif'],
               sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Anuphan', 'Inter', 'sans-serif'],
               mono: ['JetBrains Mono', 'SF Mono', 'ui-monospace', 'monospace']
@@ -77,7 +78,7 @@
 
   <style>
     /* ========================================================================
-     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS (IMPERIAL HORIZON • 120FPS RETINA)
+     * 1. ORGAN CLOUD 2.0 PORTAL THEME TOKENS
      * ======================================================================== */
     :root, html[data-theme="light"] {
       --shell-bg: #e8edf3;
@@ -86,7 +87,7 @@
       --accent-teal: #17665f;
       --accent-rose: #c83357;
       --card-border: rgba(255, 255, 255, 0.92);
-      --card-border-hover: rgba(253, 230, 138, 0.78);
+      --card-border-hover: rgba(253, 230, 138, 0.85);
       --card-shadow: 0 28px 64px -20px rgba(15, 23, 42, 0.24), 0 12px 26px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.90);
       --btn-shadow-raised: 6px 6px 14px #c5ced9, -6px -6px 14px #ffffff;
       --btn-shadow-pressed: inset 4px 4px 9px #c5ced9, inset -4px -4px 9px #ffffff;
@@ -99,64 +100,35 @@
       --accent-teal: #5eead4;
       --accent-rose: #fda4af;
       --card-border: rgba(255, 255, 255, 0.14);
-      --card-border-hover: rgba(253, 230, 138, 0.60);
+      --card-border-hover: rgba(253, 230, 138, 0.65);
       --card-shadow: 0 34px 80px -22px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
       --btn-shadow-raised: 6px 6px 14px #060910, -5px -5px 12px #1a2336;
       --btn-shadow-pressed: inset 4px 4px 10px #060910, inset -4px -4px 10px #1a2336;
-    }
-
-    @view-transition {
-      navigation: auto;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html {
       margin: 0;
       padding: 0;
-      height: auto;
       min-height: 100%;
       overflow-x: clip;
       overflow-y: auto;
       background-color: var(--shell-bg);
       -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
     }
     body {
       margin: 0;
       padding: 0;
-      height: auto;
-      min-height: 100%;
+      min-height: 100vh;
       background-color: var(--shell-bg);
       color: var(--shell-text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Inter', sans-serif;
       overflow-x: clip;
-      overflow-y: visible;
-      touch-action: pan-y;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-      font-optical-sizing: auto;
-      font-kerning: normal;
-      font-feature-settings: "kern" 1, "liga" 1;
       transition: background-color 0.32s ease, color 0.32s ease;
     }
 
-    h1, h2, h3, h4, .font-display {
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-      letter-spacing: -0.012em;
-    }
-    .font-mono {
-      font-variant-numeric: tabular-nums;
-      -webkit-font-smoothing: antialiased;
-    }
-    p, span, a, button {
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    /* Static Ambient Mesh (Zero CPU/GPU Animation Overhead) */
     .shell-bg-grid {
       position: fixed;
       inset: 0;
@@ -192,66 +164,76 @@
     .neu-pill-btn:active { transform: scale(0.96); box-shadow: var(--btn-shadow-pressed); }
 
     /* ========================================================================
-     * 2. ULTRA-SMOOTH 120fps COMPOSITOR-ONLY WELCOME INTRO -> IMPERIAL HORIZON
+     * 2. IMPERIAL CELESTIAL WELCOME GATE (ZERO WHITE SCREEN • PURE CSS FLEX)
      * ======================================================================== */
     .portal-intro-overlay {
       position: fixed;
       inset: 0;
       z-index: 95;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 14px 18px;
       pointer-events: auto;
+      opacity: 1;
+      transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .portal-intro-overlay.is-docking { pointer-events: none; }
-    .portal-intro-overlay.is-done { display: none !important; pointer-events: none !important; }
+    .portal-intro-overlay.is-docking {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .portal-intro-overlay.is-done {
+      display: none !important;
+      pointer-events: none !important;
+    }
 
     .portal-intro-backdrop {
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(238, 242, 247, 0.98) 0%, rgba(226, 232, 240, 0.99) 100%);
-      opacity: 1;
-      will-change: opacity;
-      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 45%, rgba(15, 24, 48, 0.92) 0%, rgba(6, 10, 22, 0.97) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
-    html[data-theme="dark"] .portal-intro-backdrop {
-      background: radial-gradient(ellipse 84% 74% at 50% 48%, rgba(16, 24, 40, 0.97) 0%, rgba(8, 12, 22, 0.99) 100%);
-    }
-    .portal-intro-overlay.is-docking .portal-intro-backdrop { opacity: 0; }
 
     .portal-intro-card {
-      position: fixed;
-      margin: 0;
-      left: 50%;
-      top: calc(50% + 26px);
-      width: min(calc(100vw - 28px), 720px);
-      height: min(calc(100svh - 110px), 580px);
-      transform: translate3d(-50%, -50%, 0);
-      border-radius: 32px;
-      box-shadow: 0 38px 92px -24px rgba(15, 23, 42, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.24) inset;
+      position: relative;
+      z-index: 2;
+      width: min(100%, 760px);
+      min-height: min(560px, calc(100vh - 96px));
+      max-height: calc(100vh - 90px);
+      border-radius: 34px;
+      border: 1px solid rgba(253, 230, 138, 0.38);
+      box-shadow:
+        0 40px 100px -20px rgba(2, 6, 20, 0.85),
+        0 0 60px -15px rgba(56, 189, 248, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
-      contain: layout style;
-      transform-origin: center center;
-      backface-visibility: hidden;
-      will-change: transform, opacity;
-      opacity: 1;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
     }
-    html[data-theme="dark"] .portal-intro-card {
-      box-shadow: 0 38px 92px -22px rgba(4, 8, 24, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    .portal-intro-overlay.is-docking .portal-intro-card {
+      transform: translate3d(0, -28px, 0) scale(0.94);
+      opacity: 0;
     }
-    .portal-intro-card.is-gliding,
-    .portal-intro-card.is-gliding * {
-      animation-play-state: paused !important;
-    }
-    .portal-intro-card.is-gliding {
-      pointer-events: none;
-      transition:
-        transform 0.66s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.10s;
-    }
-    .portal-intro-card.is-fading-out { opacity: 0; }
 
-    /* Imperial Horizon Grid (Top 12-col Panorama + Bottom 5:7 Wide Twin Cards) */
+    /* Corner Champagne-Gold Sanctuary Filigree */
+    .imperial-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 18;
+      opacity: 0.72;
+    }
+    .ic-tl { top: 16px; left: 16px; border-top: 1.5px solid #fde68a; border-left: 1.5px solid #fde68a; border-top-left-radius: 10px; }
+    .ic-tr { top: 16px; right: 16px; border-top: 1.5px solid #fde68a; border-right: 1.5px solid #fde68a; border-top-right-radius: 10px; }
+    .ic-bl { bottom: 16px; left: 16px; border-bottom: 1.5px solid #5eead4; border-left: 1.5px solid #5eead4; border-bottom-left-radius: 10px; }
+    .ic-br { bottom: 16px; right: 16px; border-bottom: 1.5px solid #5eead4; border-right: 1.5px solid #5eead4; border-bottom-right-radius: 10px; }
+
+    /* Imperial Horizon Grid */
     .bento-stage-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -267,77 +249,31 @@
       #moonlitBentoCard { grid-column: span 7 / span 7; }
     }
 
-    .intro-tap-pill {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 24px;
-      border-radius: 9999px;
-      background: rgba(8, 15, 34, 0.56);
-      border: 1px solid rgba(255, 244, 224, 0.48);
-      color: #ffffff;
-      font-family: 'Prompt', 'Anuphan', sans-serif;
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.015em;
-      box-shadow: 0 10px 24px -6px rgba(0, 6, 22, 0.62);
-      transition: opacity 0.22s ease, transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
-    }
-    .portal-intro-card:hover:not(.is-gliding) .intro-tap-pill {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(253, 230, 138, 0.90);
-      transform: translate3d(0, -1px, 0);
-    }
-    .portal-intro-card.is-gliding .intro-tap-pill {
-      opacity: 0;
-      transform: translate3d(0, 6px, 0);
-    }
-
-    .bento-stage-grid.is-intro-waiting #welcomeCard {
-      opacity: 0;
-      transform: translate3d(0, 0, 0);
-      pointer-events: none;
-      will-change: opacity;
-      transition: none;
-    }
-    .bento-stage-grid.is-intro-waiting #videoPortalCard {
-      opacity: 0;
-      transform: translate3d(-32px, 24px, 0) scale(0.965);
-      pointer-events: none;
-      will-change: transform, opacity;
-      transition: none;
-    }
+    .bento-stage-grid.is-intro-waiting #welcomeCard,
+    .bento-stage-grid.is-intro-waiting #videoPortalCard,
     .bento-stage-grid.is-intro-waiting #moonlitBentoCard {
       opacity: 0;
-      transform: translate3d(32px, 24px, 0) scale(0.965);
+      transform: translate3d(0, 22px, 0) scale(0.98);
       pointer-events: none;
-      will-change: transform, opacity;
-      transition: none;
     }
-
     .bento-stage-grid.is-intro-revealing #welcomeCard {
       opacity: 1;
       transform: none;
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s;
     }
     .bento-stage-grid.is-intro-revealing #videoPortalCard {
       opacity: 1;
       transform: none;
-      transition:
-        transform 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.10s,
-        opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
+      transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
     }
     .bento-stage-grid.is-intro-revealing #moonlitBentoCard {
       opacity: 1;
       transform: none;
-      transition:
-        transform 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
-        opacity 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+      transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.10s, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.10s;
     }
 
     /* ========================================================================
-     * 3. IMPERIAL HORIZON GRAND CARDS
+     * 3. GRAND CARDS & INTERACTIVE SPOTLIGHT
      * ======================================================================== */
     .bento-tile {
       position: relative;
@@ -347,10 +283,7 @@
       border: 1px solid var(--card-border);
       box-shadow: var(--card-shadow);
       transform: translate3d(0, 0, 0);
-      transition:
-        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.28s ease;
+      transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.46s ease, border-color 0.28s ease;
     }
     .bento-tile::before {
       content: "";
@@ -360,10 +293,10 @@
       padding: 1.5px;
       background: linear-gradient(
         135deg,
-        rgba(255, 255, 255, 0.66) 0%,
-        rgba(253, 230, 138, 0.48) 28%,
-        rgba(251, 182, 206, 0.42) 56%,
-        rgba(94, 234, 212, 0.48) 84%,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(253, 230, 138, 0.52) 28%,
+        rgba(251, 182, 206, 0.44) 56%,
+        rgba(94, 234, 212, 0.52) 84%,
         rgba(255, 255, 255, 0.36) 100%
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -371,24 +304,16 @@
       mask-composite: exclude;
       pointer-events: none;
       z-index: 30;
-      opacity: 0.80;
+      opacity: 0.82;
       transition: opacity 0.3s ease;
     }
     .bento-tile:hover::before { opacity: 1; }
-
-    .bento-tile.is-clickable-card {
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
+    .bento-tile.is-clickable-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .bento-tile.is-clickable-card:hover {
       border-color: var(--card-border-hover);
       transform: translate3d(0, -4px, 0);
     }
     .bento-tile.is-clickable-card:active { transform: scale(0.992); }
-    .bento-tile.is-clickable-card:focus-visible {
-      outline: 2.5px solid var(--accent-teal);
-      outline-offset: 3px;
-    }
 
     .bento-stage-grid.is-focusing .bento-tile.card-recede {
       transform: translate3d(0, 12px, 0) scale(0.955);
@@ -399,16 +324,13 @@
       z-index: 25;
       transform: translate3d(0, -4px, 0) scale(1.016);
     }
-    .bento-stage-grid.is-focusing .bento-tile.card-spotlight-video {
-      border-color: rgba(253, 230, 138, 0.88);
-    }
 
     .welcome-glow-orb {
       position: absolute;
       inset: 0;
       border-radius: inherit;
       background: radial-gradient(
-        circle 300px at var(--mx, 50%) var(--my, 36%),
+        circle 320px at var(--mx, 50%) var(--my, 38%),
         rgba(255, 255, 255, 0.16) 0%,
         rgba(253, 230, 138, 0.06) 40%,
         transparent 72%
@@ -422,70 +344,73 @@
     .portal-intro-card:hover .welcome-glow-orb { opacity: 1; }
 
     /* ========================================================================
-     * 4. CARD 1: ROYAL DAWN PANORAMA WELCOME
+     * 4. IMPERIAL WELCOME SKY & FIXED FULL-CIRCLE RAJAVITHI LOGO CREST
      * ======================================================================== */
     .welcome-sky-card {
       position: relative;
       isolation: isolate;
       background:
-        radial-gradient(ellipse 82% 62% at 50% 108%, rgba(245, 168, 148, 0.54) 0%, transparent 62%),
-        radial-gradient(ellipse 70% 54% at 16% 18%, rgba(45, 212, 191, 0.18) 0%, transparent 58%),
-        linear-gradient(158deg, #060e22 0%, #112246 34%, #352752 62%, #7d4566 86%, #d9a08c 100%);
+        radial-gradient(ellipse 84% 66% at 50% 108%, rgba(244, 152, 134, 0.46) 0%, transparent 62%),
+        radial-gradient(ellipse 68% 54% at 16% 18%, rgba(45, 212, 191, 0.22) 0%, transparent 58%),
+        radial-gradient(ellipse 60% 48% at 86% 20%, rgba(167, 139, 250, 0.20) 0%, transparent 58%),
+        linear-gradient(156deg, #050b1c 0%, #0d1d3d 34%, #2c214b 64%, #6c3b5e 86%, #b87e75 100%);
     }
 
     .royal-gold-title {
-      background: linear-gradient(102deg, #ffffff 0%, #fffbeb 28%, #fde68a 52%, #fbcfe8 76%, #ffffff 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-shadow: none;
-      font-weight: 600;
-      letter-spacing: -0.026em;
-      line-height: 0.96;
-    }
-
-    .year-ai-cloud {
-      display: inline-block;
-      background: linear-gradient(
-        100deg,
-        #ffffff 0%,
-        #a5f3fc 22%,
-        #38bdf8 48%,
-        #a78bfa 74%,
-        #5eead4 100%
-      );
-      background-size: 200% 100%;
+      background: linear-gradient(100deg, #ffffff 0%, #fffbeb 24%, #fef08a 48%, #fbcfe8 72%, #ffffff 100%);
+      background-size: 220% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       -webkit-text-fill-color: transparent;
-      text-shadow: none !important;
-      filter:
-        drop-shadow(0 2px 10px rgba(4, 10, 24, 0.94))
-        drop-shadow(0 0 18px rgba(56, 189, 248, 0.42));
-      padding-top: 2px;
-      padding-bottom: 3px;
-      letter-spacing: -0.015em;
-      animation: aiCloudAuroraShift 7s ease-in-out infinite alternate;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 0.96;
+      filter: drop-shadow(0 4px 22px rgba(254, 240, 138, 0.28));
+      animation: royalShimmer 6.5s ease-in-out infinite alternate;
     }
-    @keyframes aiCloudAuroraShift {
+    @keyframes royalShimmer {
       0%   { background-position: 0% 50%; }
       100% { background-position: 100% 50%; }
     }
 
-    .orbital-ring {
-      position: absolute;
-      border-radius: 9999px;
-      border: 1px solid rgba(253, 230, 138, 0.18);
-      pointer-events: none;
-      will-change: transform;
-      z-index: 6;
+    /* ========================================================================
+     * KEY MESSAGE — ULTRA-LUMINOUS HIGH-CONTRAST ("สู่มาตรฐานปี 2027" & "2.0")
+     * แก้ปัญหามืดจม: ใช้เฉดสว่างสูงสุดทั้งหมด + แสงฮาโลนุ่ม ไม่มีเงาดำทับ
+     * ======================================================================== */
+    .key-message-luminous {
+      display: inline-block;
+      color: #ffffff;
+      background: linear-gradient(
+        96deg,
+        #ffffff 0%,
+        #fef08a 22%,
+        #ffffff 46%,
+        #67e8f9 72%,
+        #a7f3d0 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none !important;
+      filter:
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.45))
+        drop-shadow(0 0 22px rgba(56, 189, 248, 0.62))
+        drop-shadow(0 2px 4px rgba(2, 8, 22, 0.85));
+      padding-top: 2px;
+      padding-bottom: 3px;
+      letter-spacing: -0.012em;
+      animation: keyMsgRadiant 5.5s ease-in-out infinite alternate;
     }
-    .orbital-ring-slow { animation: orbitSpin 42s linear infinite; }
-    .orbital-ring-rev  { animation: orbitSpinRev 58s linear infinite; }
-    @keyframes orbitSpin    { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
-    @keyframes orbitSpinRev { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
+    @keyframes keyMsgRadiant {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
 
+    /* ========================================================================
+     * FIXED RAJAVITHI GLASS CREST (ZERO HALF-CUT / ZERO MIX-BLEND CLIP BUG)
+     * ======================================================================== */
     .peach-emblem-wrap {
       position: relative;
       display: inline-flex;
@@ -505,18 +430,18 @@
       justify-content: center;
       border-radius: 9999px;
       overflow: visible;
-      isolation: isolate;
       flex-shrink: 0;
     }
-    .rj-glass-crest-intro { width: 84px; height: 84px; }
-    .rj-glass-crest-dock  { width: 68px; height: 68px; }
-    .rj-glass-crest-sm    { width: 40px; height: 40px; }
-    .rj-glass-crest-veil  { width: 52px; height: 52px; }
+    .rj-glass-crest-intro { width: 92px; height: 92px; }
+    .rj-glass-crest-dock  { width: 72px; height: 72px; }
+    .rj-glass-crest-sm    { width: 42px; height: 42px; }
+    .rj-glass-crest-veil  { width: 54px; height: 54px; }
     @media (min-width: 640px) {
-      .rj-glass-crest-intro { width: 98px; height: 98px; }
-      .rj-glass-crest-dock  { width: 78px; height: 78px; }
+      .rj-glass-crest-intro { width: 106px; height: 106px; }
+      .rj-glass-crest-dock  { width: 80px; height: 80px; }
     }
 
+    /* พื้นขาวบริสุทธิ์เต็มวง 100% + ขอบคริสตัลทอง-ชมพู ไม่มีเลเยอร์ mix-blend ที่ทำให้โลโก้ขาด */
     .rj-glass-orb {
       position: relative;
       width: 100%;
@@ -526,110 +451,57 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background:
-        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 246, 250, 0.94) 55%, rgba(253, 232, 242, 0.86) 86%, rgba(253, 230, 138, 0.56) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      background: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.96);
       box-shadow:
-        0 12px 30px -6px rgba(244, 114, 182, 0.36),
-        0 0 22px -2px rgba(253, 230, 138, 0.28),
-        inset 0 3px 8px rgba(255, 255, 255, 0.92),
-        inset 0 -5px 10px rgba(200, 51, 87, 0.16),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+        0 12px 30px -4px rgba(244, 114, 182, 0.42),
+        0 0 26px -2px rgba(253, 230, 138, 0.36),
+        inset 0 0 0 2px rgba(251, 207, 232, 0.45);
     }
-    .rj-glass-orb::before {
-      content: "";
-      position: absolute;
-      top: 3%;
-      left: 14%;
-      right: 14%;
-      height: 32%;
-      border-radius: 9999px / 85%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 58%, rgba(255, 255, 255, 0) 100%);
-      pointer-events: none;
-      z-index: 3;
-    }
+    /* แสงสะท้อนแก้วบางเบาเฉพาะขอบบน ไม่บังและไม่ตัดเนื้อโลโก้ */
     .rj-glass-orb::after {
       content: "";
       position: absolute;
-      inset: -45%;
+      inset: 0;
+      border-radius: 9999px;
       background: linear-gradient(
-        112deg,
-        transparent 36%,
-        rgba(255, 255, 255, 0.12) 43%,
-        rgba(255, 255, 255, 0.62) 49%,
-        rgba(255, 250, 230, 0.54) 52%,
-        rgba(255, 255, 255, 0.14) 57%,
-        transparent 63%
+        135deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.0) 42%,
+        rgba(253, 230, 138, 0.08) 100%
       );
-      mix-blend-mode: screen;
-      transform: translate3d(-115%, 0, 0);
       pointer-events: none;
-      z-index: 4;
-      will-change: transform;
-      animation: rjGlassSweep 4.4s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+      z-index: 3;
     }
-    @keyframes rjGlassSweep {
-      0%, 18% { transform: translate3d(-115%, 0, 0); }
-      54%, 100% { transform: translate3d(115%, 0, 0); }
-    }
+
+    /* รูปโลโก้จัดกึ่งกลางเต็มทรง 84% ไม่โดนบีบ ไม่โดน padding ชน min-height:100% */
     .rj-glass-logo {
       position: relative;
       z-index: 2;
       display: block;
-      width: 100%;
-      height: 100%;
-      min-width: 100%;
-      min-height: 100%;
+      width: 84%;
+      height: 84%;
+      max-width: 84%;
+      max-height: 84%;
       object-fit: contain;
-      border-radius: 9999px;
-      filter: contrast(1.08) saturate(1.16) drop-shadow(0 1px 2px rgba(200, 51, 87, 0.28));
+      object-position: center center;
+      flex-shrink: 0;
+      image-rendering: -webkit-optimize-contrast;
     }
+
     .rj-glint {
       position: absolute;
       pointer-events: none;
       z-index: 6;
-      will-change: transform, opacity;
       filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(253, 230, 138, 0.85));
     }
-    .rj-glint-1 {
-      top: -5px;
-      right: 3px;
-      width: 22px;
-      height: 22px;
-      animation: rjSparkleTwinkle 3.2s ease-in-out infinite;
-    }
-    .rj-glint-2 {
-      bottom: 2px;
-      left: -4px;
-      width: 16px;
-      height: 16px;
-      animation: rjSparkleTwinkle 3.8s ease-in-out 1.35s infinite;
-    }
-    .rj-glint-3 {
-      top: 14%;
-      left: -3px;
-      width: 12px;
-      height: 12px;
-      animation: rjSparkleTwinkle 4.2s ease-in-out 2.25s infinite;
-    }
+    .rj-glint-1 { top: -5px; right: 2px; width: 20px; height: 20px; animation: rjSparkleTwinkle 3.2s ease-in-out infinite; }
+    .rj-glint-2 { bottom: 2px; left: -4px; width: 15px; height: 15px; animation: rjSparkleTwinkle 3.8s ease-in-out 1.35s infinite; }
+    .rj-glass-crest-sm .rj-glint-1 { top: -3px; right: -3px; width: 13px; height: 13px; }
     @keyframes rjSparkleTwinkle {
-      0%, 100% { opacity: 0.16; transform: scale(0.45) rotate(0deg); }
-      38% { opacity: 1; transform: scale(1.16) rotate(45deg); }
-      52% { opacity: 0.72; transform: scale(0.90) rotate(68deg); }
-      72% { opacity: 0.22; transform: scale(0.50) rotate(90deg); }
-    }
-    .rj-glass-crest-sm .rj-glass-orb {
-      border-width: 1px;
-      box-shadow:
-        0 4px 12px -2px rgba(200, 51, 87, 0.26),
-        inset 0 2px 5px rgba(255, 255, 255, 0.92),
-        inset 0 -3px 6px rgba(200, 51, 87, 0.14);
-    }
-    .rj-glass-crest-sm .rj-glint-1 {
-      top: -4px;
-      right: -3px;
-      width: 14px;
-      height: 14px;
+      0%, 100% { opacity: 0.20; transform: scale(0.55) rotate(0deg); }
+      45% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+      75% { opacity: 0.35; transform: scale(0.65) rotate(90deg); }
     }
 
     .ecg-stroke {
@@ -644,6 +516,45 @@
       100% { stroke-dashoffset: -280; opacity: 0; }
     }
 
+    .eq-bar {
+      display: inline-block;
+      width: 2.5px;
+      height: 12px;
+      border-radius: 999px;
+      background: #5eead4;
+      animation: eqDance 1.15s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.18s; background: #fde68a; }
+    .eq-bar:nth-child(3) { animation-delay: 0.36s; background: #fbcfe8; }
+    .eq-bar:nth-child(4) { animation-delay: 0.54s; background: #67e8f9; }
+    @keyframes eqDance {
+      0%, 100% { transform: scaleY(0.32); }
+      50% { transform: scaleY(1); }
+    }
+
+    .intro-tap-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 26px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(14, 165, 233, 0.20) 100%);
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      color: #ffffff;
+      font-family: 'Prompt', 'Anuphan', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      box-shadow: 0 12px 30px -6px rgba(0, 6, 22, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+    }
+    .portal-intro-card:hover .intro-tap-pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(94, 234, 212, 0.24) 100%);
+      border-color: rgba(254, 240, 138, 0.96);
+      transform: translate3d(0, -2px, 0);
+    }
+
     .tap-ripple-ring {
       position: absolute;
       width: 28px;
@@ -655,7 +566,6 @@
       opacity: 0.92;
       pointer-events: none;
       z-index: 32;
-      will-change: transform, opacity;
       animation: welcomeRippleBoom 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes welcomeRippleBoom {
@@ -663,7 +573,7 @@
     }
 
     /* ========================================================================
-     * 5. SHARED FLOATING GLASS HUD DOCK, BADGES & CTA PILLS
+     * 5. SHARED BADGES, FLOATING HUD & CTA PILLS
      * ======================================================================== */
     .badge-chip {
       display: inline-flex;
@@ -671,8 +581,8 @@
       gap: 7px;
       padding: 5px 13px;
       border-radius: 9999px;
-      background: rgba(8, 14, 28, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(8, 14, 28, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
       font-weight: 700;
@@ -684,11 +594,7 @@
     .floating-hud-dock {
       background: transparent;
       border: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      border-radius: 0;
-      box-shadow: none;
-      text-shadow: 0 2px 12px rgba(4, 8, 20, 0.88), 0 1px 3px rgba(4, 8, 20, 0.94);
+      text-shadow: 0 2px 12px rgba(4, 8, 20, 0.90), 0 1px 3px rgba(4, 8, 20, 0.95);
     }
 
     .cta-crystal-pill {
@@ -700,37 +606,34 @@
       min-height: 44px;
       padding: 10px 22px;
       border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 245, 250, 0.12) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.58);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(56, 189, 248, 0.22) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.66);
       color: #ffffff !important;
       font-family: 'Prompt', 'Anuphan', sans-serif;
       font-weight: 700;
       font-size: 13.5px;
-      letter-spacing: 0.01em;
-      box-shadow: 0 10px 26px -8px rgba(4, 10, 24, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.52);
-      text-shadow: 0 1px 3px rgba(6, 12, 28, 0.65);
+      box-shadow: 0 10px 26px -8px rgba(4, 10, 24, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.56);
+      text-shadow: 0 1px 3px rgba(6, 12, 28, 0.70);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-color 0.24s ease;
     }
     .bento-tile:hover .cta-crystal-pill {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(253, 230, 138, 0.20) 100%);
-      border-color: rgba(253, 230, 138, 0.92);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.36) 0%, rgba(254, 240, 138, 0.24) 100%);
+      border-color: rgba(254, 240, 138, 0.95);
       transform: translate3d(0, -1px, 0) scale(1.03);
     }
-    .bento-tile:active .cta-crystal-pill { transform: scale(0.97); }
 
     .cta-halo-ring {
       position: absolute;
       inset: -3px;
       border-radius: 9999px;
-      border: 1.5px solid rgba(56, 189, 248, 0.78);
+      border: 1.5px solid rgba(103, 232, 249, 0.82);
       pointer-events: none;
-      will-change: transform, opacity;
       animation: gpuHaloPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
     @keyframes gpuHaloPulse {
-      0%   { transform: scale(1); opacity: 0.72; }
-      55%  { transform: scale(1.15, 1.42); opacity: 0; }
-      100% { transform: scale(1.15, 1.42); opacity: 0; }
+      0%   { transform: scale(1); opacity: 0.78; }
+      55%  { transform: scale(1.14, 1.40); opacity: 0; }
+      100% { transform: scale(1.14, 1.40); opacity: 0; }
     }
 
     .bilingual-swap-box {
@@ -745,9 +648,7 @@
     .bilingual-line {
       grid-area: 1 / 1;
       white-space: nowrap;
-      will-change: transform, opacity;
       backface-visibility: hidden;
-      transform-origin: center center;
     }
     .bilingual-th { animation: biSwapTh 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
     .bilingual-en { animation: biSwapEn 7.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
@@ -764,7 +665,7 @@
     }
 
     /* ========================================================================
-     * 6. CARD 2 (WEBSITE PEACH) & CARD 3 (NICHA LIGHTWEIGHT 2D LOUNGE)
+     * 6. CARD 2 (WEBSITE PEACH) & CARD 3 (AI SKILL LAB RECESSED PIT + QUANTUM ATOMS)
      * ======================================================================== */
     .video-portal-card {
       background: linear-gradient(180deg, #152348 0%, #6c4f75 40%, #f5b1a8 58%, #1e2d48 78%, #0a0f1e 100%);
@@ -779,29 +680,116 @@
       background: linear-gradient(180deg, rgba(8, 14, 30, 0.26) 0%, transparent 26%, transparent 56%, rgba(8, 12, 24, 0.86) 100%);
     }
 
-    .moonlit-cliff-card {
-      background: radial-gradient(circle at 46% 36%, #3f342a 0%, #241e19 52%, #141110 100%);
+    .quantum-lab-card {
+      background:
+        radial-gradient(ellipse 80% 62% at 50% 42%, #0e1d3a 0%, #071022 55%, #030712 100%);
       isolation: isolate;
       cursor: pointer;
     }
-    .nicha-portal-host {
+    .quantum-canvas-host {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 5;
+      z-index: 4;
     }
-    .nicha-vignette {
+    .quantum-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 12;
-      background: linear-gradient(180deg, rgba(10, 12, 18, 0.22) 0%, transparent 22%, transparent 58%, rgba(8, 10, 16, 0.88) 100%);
+      z-index: 11;
+      background: linear-gradient(180deg, rgba(3, 8, 20, 0.25) 0%, transparent 24%, transparent 58%, rgba(3, 7, 18, 0.90) 100%);
+    }
+
+    /* Recessed / Debossed Pit Well for "AI SKILL LAB" */
+    .ai-pit-well {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: min(100%, 560px);
+      padding: 22px 24px 18px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(2, 6, 16, 0.88) 0%, rgba(7, 16, 34, 0.72) 55%, rgba(10, 24, 48, 0.62) 100%);
+      border-top: 1.5px solid rgba(2, 6, 16, 0.95);
+      border-left: 1px solid rgba(2, 6, 16, 0.85);
+      border-right: 1px solid rgba(56, 189, 248, 0.26);
+      border-bottom: 1.5px solid rgba(103, 232, 249, 0.44);
+      box-shadow:
+        inset 0 14px 30px rgba(0, 0, 0, 0.90),
+        inset 0 -3px 12px rgba(56, 189, 248, 0.18),
+        0 1px 0 rgba(165, 243, 252, 0.22),
+        0 18px 40px -18px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    /* Running Ambient Light Beams along Top & Bottom Pit Rim */
+    .pit-ambient-beam {
+      position: absolute;
+      height: 2px;
+      width: 44%;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(0.4px);
+    }
+    .pit-beam-top {
+      top: 0;
+      left: -45%;
+      background: linear-gradient(90deg, transparent, #38bdf8, #a78bfa, #5eead4, transparent);
+      box-shadow: 0 0 12px #38bdf8;
+      animation: beamRunRight 3.6s linear infinite;
+    }
+    .pit-beam-bottom {
+      bottom: 0;
+      right: -45%;
+      background: linear-gradient(90deg, transparent, #5eead4, #fef08a, #38bdf8, transparent);
+      box-shadow: 0 0 12px #5eead4;
+      animation: beamRunLeft 4.2s linear infinite;
+    }
+    @keyframes beamRunRight {
+      0%   { transform: translateX(0); opacity: 0.1; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateX(340%); opacity: 0.1; }
+    }
+    @keyframes beamRunLeft {
+      0%   { transform: translateX(0); opacity: 0.1; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateX(-340%); opacity: 0.1; }
+    }
+
+    /* Recessed Bottom Light Groove inside the Pit */
+    .pit-groove-track {
+      position: relative;
+      width: min(82%, 340px);
+      height: 5px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: rgba(1, 4, 12, 0.92);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(103, 232, 249, 0.34);
+      overflow: hidden;
+    }
+    .pit-groove-runner {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -38%;
+      width: 38%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #38bdf8 30%, #ffffff 55%, #5eead4 80%, transparent);
+      box-shadow: 0 0 10px #67e8f9;
+      animation: grooveGlide 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes grooveGlide {
+      0%   { left: -40%; }
+      100% { left: 105%; }
     }
 
     /* ========================================================================
-     * 7. SEAMLESS CROSS-PAGE DAWN DISSOLVE VEIL & AUDIO BAR
+     * 7. SEAMLESS CROSS-PAGE DISSOLVE VEIL & AUDIO BAR
      * ======================================================================== */
     .seamless-nav-veil {
       position: fixed;
@@ -816,7 +804,6 @@
       opacity: 0;
       transform: scale(1.02);
       pointer-events: none;
-      will-change: opacity, transform;
       transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-theme="light"] .seamless-nav-veil {
@@ -827,29 +814,13 @@
     .portal-audio-bar { display: none; align-items: center; gap: 6px; }
     .portal-audio-bar.is-visible { display: inline-flex; }
 
-    /* ========================================================================
-     * 8. MOBILE SMOOTH SCROLL & GPU FILL-RATE OPTIMIZATION
-     * ======================================================================== */
     @media (max-width: 1023px), (pointer: coarse) {
       .shell-bg-grid { display: none; }
-      .bento-tile {
-        box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.24);
-      }
-      html[data-theme="dark"] .bento-tile {
-        box-shadow: 0 16px 36px -12px rgba(2, 6, 18, 0.76);
-      }
-      .floating-hud-dock {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        background: transparent;
-      }
-      .orbital-ring { animation: none !important; }
+      .bento-tile { box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.24); }
     }
-
     @media (prefers-reduced-motion: reduce) {
-      .orbital-ring-slow, .orbital-ring-rev, .peach-emblem-wrap,
-      .ecg-stroke, .cta-halo-ring, .bilingual-th, .bilingual-en,
-      .rj-glass-orb::after, .rj-glint, .year-ai-cloud {
+      .peach-emblem-wrap, .ecg-stroke, .cta-halo-ring, .bilingual-th, .bilingual-en,
+      .rj-glint, .key-message-luminous, .royal-gold-title, .pit-ambient-beam, .pit-groove-runner, .eq-bar {
         animation: none !important;
       }
       .bilingual-en { display: none !important; }
@@ -860,7 +831,7 @@
   <div class="shell-bg-grid" aria-hidden="true"></div>
 
   <!-- ========================================================================
-       INITIAL WELCOME INTRO OVERLAY
+       IMPERIAL CELESTIAL WELCOME SANCTUARY OVERLAY (ZERO WHITE SCREEN)
        ======================================================================== -->
   <div id="portalIntroOverlay" class="portal-intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome Center of Excellence in Organ Transplantation">
     <div class="portal-intro-backdrop" aria-hidden="true"></div>
@@ -869,34 +840,35 @@
       role="button"
       tabindex="0"
       aria-label="แตะเพื่อเปิดพอร์ทัลพร้อมดนตรีบรรเลงและเสียง AI ต้อนรับ"
-      class="portal-intro-card welcome-sky-card p-7 sm:p-10 flex flex-col justify-between text-white"
+      class="portal-intro-card welcome-sky-card p-6 sm:p-10 flex flex-col justify-between text-white"
     >
       <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
-      <div class="orbital-ring orbital-ring-slow w-[460px] h-[460px] left-1/2 top-[48%] opacity-35" aria-hidden="true"></div>
-      <div class="orbital-ring orbital-ring-rev w-[620px] h-[620px] left-1/2 top-[48%] opacity-20" aria-hidden="true"></div>
+      <div class="imperial-corner ic-tl" aria-hidden="true"></div>
+      <div class="imperial-corner ic-tr" aria-hidden="true"></div>
+      <div class="imperial-corner ic-bl" aria-hidden="true"></div>
+      <div class="imperial-corner ic-br" aria-hidden="true"></div>
       <div class="welcome-glow-orb" aria-hidden="true"></div>
 
       <!-- Top Bar -->
       <div class="relative z-20 flex items-center justify-between gap-2">
         <span class="badge-chip">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
-          <span>RAJAVITHI HOSPITAL • COE</span>
+          <span>RAJAVITHI HOSPITAL • EST. 1989</span>
         </span>
-        <span id="introLiveClock" class="font-mono text-[11px] sm:text-xs font-semibold text-amber-100/95"></span>
+        <span id="introLiveClock" class="font-mono text-[11px] sm:text-xs font-semibold text-amber-100"></span>
       </div>
 
-      <!-- Center Grand Royal Dawn Hero Composition -->
-      <div class="relative z-20 my-auto py-4 flex flex-col items-center text-center gap-3 sm:gap-4">
-        <div class="peach-emblem-wrap rj-glass-crest rj-glass-crest-intro w-20 h-20 sm:w-24 sm:h-24">
-          <div class="rj-glass-orb p-1.5">
+      <!-- Center Imperial Hero Composition -->
+      <div class="relative z-20 my-auto py-3 flex flex-col items-center text-center gap-3 sm:gap-4">
+        <div class="peach-emblem-wrap rj-glass-crest rj-glass-crest-intro">
+          <div class="rj-glass-orb">
             <img
-              src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+              data-rj-logo="1"
+              src="https://www.coerj.com/loko-rachw-th-s-chmph.png"
               alt="โลโก้โรงพยาบาลราชวิถี"
               class="rj-glass-logo"
               referrerpolicy="no-referrer"
               loading="eager"
-              decoding="async"
-              onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/96x96/fff5f8/c83357?text=RJ';}"
             />
           </div>
           <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -906,49 +878,51 @@
           <svg class="rj-glint rj-glint-2" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" fill="#fffbeb" />
           </svg>
-          <svg class="rj-glint rj-glint-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#fbcfe8" />
-          </svg>
         </div>
 
-        <div class="royal-gold-title font-display text-6xl sm:text-7xl md:text-[76px] leading-none m-0">welcome</div>
+        <div class="royal-gold-title font-serifRoyal text-6xl sm:text-7xl md:text-[82px] leading-none m-0">welcome</div>
 
-        <div class="w-full max-w-[290px] flex items-center justify-center -my-1">
+        <div class="w-full max-w-[300px] flex items-center justify-center -my-1">
           <svg viewBox="0 0 260 28" class="w-full h-6 overflow-visible" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="ecgGradIntro" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
-                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.9" />
+                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.95" />
                 <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
-                <stop offset="72%" stop-color="#fda4af" stop-opacity="0.9" />
+                <stop offset="72%" stop-color="#fda4af" stop-opacity="0.95" />
                 <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradIntro)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.20)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradIntro)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
 
         <div class="space-y-1.5">
-          <p class="font-display font-semibold text-[11px] sm:text-xs tracking-[0.24em] uppercase text-amber-50 m-0">
+          <p class="font-display font-semibold text-[11px] sm:text-xs tracking-[0.24em] uppercase text-amber-100 m-0">
             CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
           </p>
-          <p class="font-sans font-medium text-xs sm:text-sm text-white/95 m-0">
+          <p class="font-sans font-semibold text-xs sm:text-sm text-white m-0">
             ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
           </p>
         </div>
 
-        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/12 border border-amber-200/40 text-[11px] sm:text-xs font-display font-medium text-amber-50">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 border border-amber-200/50 text-[11.5px] sm:text-xs font-display font-semibold text-amber-50">
           <span class="text-amber-300">✦</span>
           <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
         </div>
       </div>
 
-      <!-- Bottom Tap Pill -->
-      <div class="relative z-20 flex items-center justify-center min-h-[44px]">
+      <!-- Bottom Tap Pill with Live Equalizer -->
+      <div class="relative z-20 flex items-center justify-center min-h-[48px]">
         <span class="intro-tap-pill">
           <span class="cta-halo-ring" aria-hidden="true"></span>
-          <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+          <span class="inline-flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </span>
           <span>แตะเพื่อเริ่มต้น • ดนตรีบรรเลง &amp; เสียง AI ต้อนรับ (ไทย / EN)</span>
         </span>
       </div>
@@ -956,23 +930,22 @@
   </div>
 
   <!-- ========================================================================
-       MAIN PORTAL WRAPPER: HEADER (z-100) + 3-CARD GRID + FOOTER
+       MAIN PORTAL WRAPPER
        ======================================================================== -->
-  <div class="relative min-h-[100svh] max-w-[1440px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
+  <div class="relative min-h-screen max-w-[1440px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
 
     <!-- Top Portal Bar -->
     <header id="portalTopHeader" class="relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="rj-glass-crest rj-glass-crest-sm w-10 h-10 shrink-0">
-          <span class="rj-glass-orb p-0.5">
+        <span class="rj-glass-crest rj-glass-crest-sm shrink-0">
+          <span class="rj-glass-orb">
             <img
-              src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+              data-rj-logo="1"
+              src="https://www.coerj.com/loko-rachw-th-s-chmph.png"
               alt="โลโก้โรงพยาบาลราชวิถี"
               class="rj-glass-logo"
               referrerpolicy="no-referrer"
               loading="eager"
-              decoding="async"
-              onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';}"
             />
           </span>
           <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1006,43 +979,34 @@
       </div>
     </header>
 
-    <!-- Main Imperial Horizon 3-Card Bento Grid -->
+    <!-- Main 3-Card Bento Grid -->
     <main id="bentoGrid" class="bento-stage-grid is-intro-waiting flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
 
       <!-- CARD 1 (TOP FULL-WIDTH PANORAMA • 12 COLS): WELCOME ROYAL DAWN -->
       <section
         id="welcomeCard"
-        class="bento-tile welcome-sky-card lg:col-span-12 min-h-[205px] sm:min-h-[220px] p-6 sm:px-9 sm:py-7 flex flex-col md:flex-row items-center justify-between gap-5 text-white select-none cursor-pointer"
+        class="bento-tile welcome-sky-card lg:col-span-12 min-h-[200px] sm:min-h-[218px] p-6 sm:px-9 sm:py-7 flex flex-col md:flex-row items-center justify-between gap-5 text-white select-none cursor-pointer"
         title="แตะเพื่อฟังเสียง AI แนะนำพอร์ทัลอีกครั้ง"
       >
         <canvas id="welcomeFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[4]" aria-hidden="true"></canvas>
-        <div class="orbital-ring orbital-ring-slow w-[460px] h-[460px] left-[18%] top-[50%] opacity-35" aria-hidden="true"></div>
-        <div class="orbital-ring orbital-ring-rev w-[600px] h-[600px] left-[82%] top-[50%] opacity-22" aria-hidden="true"></div>
         <div class="welcome-glow-orb" aria-hidden="true"></div>
 
-        <!-- Left: Crest + Welcome Typography -->
+        <!-- Left: Fixed Full-Circle Crest + Welcome Typography -->
         <div class="relative z-20 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-          <div class="peach-emblem-wrap rj-glass-crest rj-glass-crest-dock w-16 h-16 sm:w-[76px] sm:h-[76px] shrink-0">
-            <div class="rj-glass-orb p-1">
+          <div class="peach-emblem-wrap rj-glass-crest rj-glass-crest-dock shrink-0">
+            <div class="rj-glass-orb">
               <img
-                src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+                data-rj-logo="1"
+                src="https://www.coerj.com/loko-rachw-th-s-chmph.png"
                 alt="โลโก้โรงพยาบาลราชวิถี"
                 class="rj-glass-logo"
                 referrerpolicy="no-referrer"
                 loading="eager"
-                decoding="async"
-                onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/80x80/fff5f8/c83357?text=RJ';}"
               />
             </div>
             <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" fill="#ffffff" />
               <circle cx="12" cy="12" r="2.6" fill="#fef08a" />
-            </svg>
-            <svg class="rj-glint rj-glint-2" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" fill="#fffbeb" />
-            </svg>
-            <svg class="rj-glint rj-glint-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#fbcfe8" />
             </svg>
           </div>
 
@@ -1052,38 +1016,38 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
                 <span>RAJAVITHI HOSPITAL • COE</span>
               </span>
-              <span id="liveClock" class="font-mono text-[11px] font-semibold text-amber-100/95"></span>
+              <span id="liveClock" class="font-mono text-[11px] font-semibold text-amber-100"></span>
             </div>
-            <h1 class="royal-gold-title font-display text-4xl sm:text-5xl lg:text-[54px] m-0">welcome</h1>
-            <p class="font-display font-semibold text-[10.5px] sm:text-xs tracking-[0.22em] uppercase text-amber-100/95 m-0">
+            <h1 class="royal-gold-title font-serifRoyal text-5xl sm:text-6xl m-0">welcome</h1>
+            <p class="font-display font-semibold text-[10.5px] sm:text-xs tracking-[0.22em] uppercase text-amber-100 m-0">
               CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
             </p>
-            <p class="font-sans font-medium text-xs sm:text-sm text-white/95 m-0">
+            <p class="font-sans font-medium text-xs sm:text-sm text-white m-0">
               ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี
             </p>
           </div>
         </div>
 
-        <!-- Right: Living ECG Pulse + Noble Mission Pill -->
+        <!-- Right: Living ECG Pulse + Mission Pill -->
         <div class="relative z-20 flex flex-col items-center md:items-end gap-2.5 shrink-0">
           <svg viewBox="0 0 260 28" class="w-56 sm:w-64 h-6 overflow-visible" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="ecgGradDock" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
-                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.9" />
+                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.95" />
                 <stop offset="52%" stop-color="#ffffff" stop-opacity="1" />
-                <stop offset="75%" stop-color="#fda4af" stop-opacity="0.9" />
+                <stop offset="75%" stop-color="#fda4af" stop-opacity="0.95" />
                 <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <path d="M0 14 L88 14 L100 14 L108 3 L118 25 L128 2 L139 21 L148 14 L260 14" stroke="rgba(255,255,255,0.16)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M0 14 L88 14 L100 14 L108 3 L118 25 L128 2 L139 21 L148 14 L260 14" stroke="rgba(255,255,255,0.18)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
             <path class="ecg-stroke" d="M0 14 L88 14 L100 14 L108 3 L118 25 L128 2 L139 21 L148 14 L260 14" stroke="url(#ecgGradDock)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/12 border border-amber-200/40 text-xs font-display font-semibold text-amber-50">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 border border-amber-200/45 text-xs font-display font-semibold text-amber-50">
             <span class="text-amber-300">✦</span>
             <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
           </div>
-          <span id="welcomeVoiceHint" class="text-[11px] font-mono text-teal-200/90">🔊 แตะการ์ดเพื่อฟังเสียง Portal (1/5 • TH/EN)</span>
+          <span id="welcomeVoiceHint" class="text-[11px] font-mono text-teal-200">🔊 แตะการ์ดเพื่อฟังเสียง Portal (1/5 • TH/EN)</span>
         </div>
       </section>
 
@@ -1101,28 +1065,26 @@
         <div class="welcome-glow-orb" aria-hidden="true"></div>
         <span class="absolute inset-0 z-[15] cursor-pointer" aria-hidden="true"></span>
 
-        <!-- Top Badge Bar -->
         <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           <span class="badge-chip">
             <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
             <span>WEBSITE • ORGAN CLOUD 2.0</span>
           </span>
-          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/20 font-mono text-[9.5px] font-bold text-amber-100">
+          <span class="px-2.5 py-1 rounded-full bg-white/12 border border-white/25 font-mono text-[9.5px] font-bold text-amber-100">
             3D ANATOMY • 8 ORGANS
           </span>
         </div>
 
-        <!-- Bottom Frameless Text & CTA (Website) -->
         <div class="relative z-20 floating-hud-dock px-0.5 pt-2 pb-0.5 flex flex-col gap-3 pointer-events-none">
           <div class="space-y-1 text-left">
             <span class="font-mono text-[10px] font-bold tracking-widest uppercase text-pink-200 block">PUBLIC &amp; CLINICAL PORTAL</span>
             <h2 class="font-display font-bold text-xl sm:text-2xl text-white m-0 leading-tight">website organ cloud 2.0</h2>
-            <p class="font-sans text-xs text-amber-50/90 m-0 leading-relaxed">
+            <p class="font-sans text-xs text-amber-50/95 m-0 leading-relaxed">
               สถิติสภากาชาดไทยสด • หอสังเกตการณ์กายวิภาค 3 มิติ 8 อวัยวะ • NOED • MDT 2027
             </p>
           </div>
           <div class="flex items-center justify-between gap-3 pt-1">
-            <div class="flex items-center gap-2 text-[11px] font-mono text-teal-200/95">
+            <div class="flex items-center gap-2 text-[11px] font-mono text-teal-200">
               <span>1 ผู้ให้ = 8 ชีวิต</span>
               <span>•</span>
               <span>TH / EN</span>
@@ -1140,50 +1102,116 @@
         </div>
       </a>
 
-      <!-- CARD 3 (BOTTOM-RIGHT • 7 COLS): E-LEARNING & AI SKILL LAB (LIGHTWEIGHT 2D LOUNGE • ZERO 3D LOAD) -->
+      <!-- CARD 3 (BOTTOM-RIGHT • 7 COLS): AI SKILL LAB RECESSED PIT + ATOM COLLISION & LUMINOUS KEY MESSAGE -->
       <a
         id="moonlitBentoCard"
         href="https://learn.coerj.com/"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 (learn.coerj.com) — AI Skill Lab คุณฌิชา"
-        class="bento-tile is-clickable-card moonlit-cliff-card group lg:col-span-7 min-h-[450px] sm:min-h-[500px] lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-6 text-white select-none no-underline"
+        aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 (learn.coerj.com) — AI SKILL LAB"
+        class="bento-tile is-clickable-card quantum-lab-card group lg:col-span-7 min-h-[450px] sm:min-h-[500px] lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-6 text-white select-none no-underline"
       >
-        <div id="nichaPortalHost" class="nicha-portal-host" aria-hidden="true"></div>
-        <div class="nicha-vignette" aria-hidden="true"></div>
+        <!-- Quantum Atom Collision & Fission 2D Canvas (Zero WebGL, Zero Audio Interference) -->
+        <div id="quantumAtomHost" class="quantum-canvas-host" aria-hidden="true"></div>
+        <div class="quantum-vignette" aria-hidden="true"></div>
         <div class="welcome-glow-orb" aria-hidden="true"></div>
         <span class="absolute inset-0 z-[18] cursor-pointer" aria-hidden="true"></span>
 
-        <!-- Top Badge Bar -->
+        <!-- Top Badge Bar (Clean, No Clutter) -->
         <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           <span class="badge-chip">
-            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#5eead4]"></span>
-            <span>AI SKILL LAB • NICHA</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"></span>
+            <span>E-LEARNING • LEARN.COERJ.COM</span>
           </span>
-          <span class="px-3 py-1 rounded-full bg-teal-500/20 border border-teal-300/35 font-mono text-[10px] font-bold text-teal-100">
-            10 STEPS • TH / EN
+          <span class="px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/40 font-mono text-[10px] font-bold text-cyan-100">
+            CLOUD AI • 2027
           </span>
         </div>
 
-        <!-- Bottom Frameless Text & CTA (e-Learning Wide Horizontal Composition) -->
-        <div class="relative z-20 floating-hud-dock px-0.5 pt-2 pb-0.5 flex flex-col md:flex-row md:items-center justify-between gap-3.5 pointer-events-none">
+        <!-- Center Recessed / Debossed Pit: "AI SKILL LAB" with Running Ambient Beams -->
+        <div class="relative z-20 my-auto py-3 flex items-center justify-center pointer-events-none">
+          <div id="aiPitWell" class="ai-pit-well">
+            <span class="pit-ambient-beam pit-beam-top" aria-hidden="true"></span>
+            <span class="pit-ambient-beam pit-beam-bottom" aria-hidden="true"></span>
+
+            <!-- Debossed SVG Inner-Shadow Typography + Moving Ambient Rim Highlight -->
+            <svg viewBox="0 0 620 96" class="w-full h-auto max-h-[82px] overflow-visible" role="img" aria-label="AI SKILL LAB">
+              <defs>
+                <!-- True Debossed Pit Inner Shadow Filter -->
+                <filter id="aiPitDeboss" x="-10%" y="-20%" width="120%" height="150%">
+                  <feOffset dx="0" dy="3" in="SourceAlpha" result="offShadow" />
+                  <feGaussianBlur stdDeviation="3.2" in="offShadow" result="blurShadow" />
+                  <feComposite operator="out" in="SourceAlpha" in2="blurShadow" result="inverse" />
+                  <feFlood flood-color="#000000" flood-opacity="0.96" result="blackColor" />
+                  <feComposite operator="in" in="blackColor" in2="inverse" result="innerShadow" />
+                  <feComposite operator="over" in="innerShadow" in2="SourceGraphic" />
+                </filter>
+
+                <!-- Recessed Pit Cavity Fill -->
+                <linearGradient id="aiPitFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#020612" />
+                  <stop offset="55%" stop-color="#071329" />
+                  <stop offset="100%" stop-color="#0f294d" />
+                </linearGradient>
+
+                <!-- Running Ambient Edge Stroke across the carved letters -->
+                <linearGradient id="aiPitAmbientStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                  <stop offset="35%" stop-color="#a5f3fc" stop-opacity="0.95">
+                    <animate attributeName="offset" values="-0.3;1.3;-0.3" dur="4.2s" repeatCount="indefinite" />
+                  </stop>
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="1">
+                    <animate attributeName="offset" values="-0.15;1.45;-0.15" dur="4.2s" repeatCount="indefinite" />
+                  </stop>
+                  <stop offset="65%" stop-color="#5eead4" stop-opacity="0.92">
+                    <animate attributeName="offset" values="0;1.6;0" dur="4.2s" repeatCount="indefinite" />
+                  </stop>
+                  <stop offset="100%" stop-color="#818cf8" stop-opacity="0.35" />
+                </linearGradient>
+              </defs>
+
+              <!-- Lower Rim Catch-Light (creates real 3D carved depth) -->
+              <text
+                x="310" y="72" text-anchor="middle"
+                font-family="Prompt, Inter, sans-serif" font-weight="800" font-size="74" letter-spacing="5"
+                fill="none" stroke="rgba(165, 243, 252, 0.36)" stroke-width="1.6"
+                transform="translate(0, 1.5)"
+              >AI SKILL LAB</text>
+
+              <!-- Carved Pit Interior with Inner Shadow + Animated Ambient Rim -->
+              <text
+                x="310" y="72" text-anchor="middle"
+                font-family="Prompt, Inter, sans-serif" font-weight="800" font-size="74" letter-spacing="5"
+                fill="url(#aiPitFill)" stroke="url(#aiPitAmbientStroke)" stroke-width="1.35"
+                filter="url(#aiPitDeboss)"
+              >AI SKILL LAB</text>
+            </svg>
+
+            <div class="pit-groove-track" aria-hidden="true">
+              <span class="pit-groove-runner"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Key Message & CTA (ULTRA-BRIGHT & PROMINENT) -->
+        <div class="relative z-20 floating-hud-dock px-0.5 pt-2 pb-0.5 flex flex-col md:flex-row md:items-center justify-between gap-4 pointer-events-none">
           <div id="cliffTextZone" class="space-y-1 text-left min-w-0">
             <div class="inline-flex items-center gap-2 text-[11px] font-semibold text-cyan-200">
-              <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"></span>
+              <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]"></span>
               <span>e-Learning Organ Donation Training</span>
             </div>
             <h2 id="fitCliffHeadline" class="font-display font-bold text-lg sm:text-xl xl:text-[22px] text-white m-0 leading-snug">
               ยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะ
-              <span id="fitCliffYear" class="year-ai-cloud font-display font-extrabold block mt-0.5 text-2xl sm:text-3xl xl:text-[34px] leading-tight">สู่มาตรฐานปี 2027</span>
+              <span id="fitCliffYear" class="key-message-luminous font-display font-extrabold block mt-0.5 text-2xl sm:text-3xl xl:text-[36px] leading-tight">สู่มาตรฐานปี 2027</span>
             </h2>
           </div>
 
           <div class="flex items-center justify-between md:justify-end gap-4 shrink-0">
-            <div class="flex items-center gap-2.5 pr-4 border-r border-white/20">
-              <span class="year-ai-cloud font-display text-3xl font-bold leading-none select-none">2.0</span>
+            <div class="flex items-center gap-2.5 pr-4 border-r border-white/25">
+              <span class="key-message-luminous font-display text-3xl sm:text-[36px] font-extrabold leading-none select-none">2.0</span>
               <div class="leading-tight text-left">
-                <span class="font-display font-bold text-xs text-white block">organ cloud</span>
-                <span class="font-sans text-[10px] text-cyan-200 block">Cloud AI Hub</span>
+                <span class="font-display font-bold text-xs sm:text-sm text-white block">organ cloud</span>
+                <span class="font-sans text-[10.5px] font-semibold text-cyan-200 block">Cloud AI Hub</span>
               </div>
             </div>
             <span id="enterSystemBtn" class="cta-crystal-pill min-w-[162px]" aria-hidden="true">
@@ -1209,14 +1237,14 @@
 
   <!-- Ultra-Smooth Cross-Page Dawn Dissolve Curtain -->
   <div id="seamlessNavVeil" class="seamless-nav-veil" aria-hidden="true">
-    <span class="rj-glass-crest rj-glass-crest-sm rj-glass-crest-veil w-12 h-12 shrink-0">
-      <span class="rj-glass-orb p-1">
+    <span class="rj-glass-crest rj-glass-crest-sm rj-glass-crest-veil shrink-0">
+      <span class="rj-glass-orb">
         <img
-          src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+          data-rj-logo="1"
+          src="https://www.coerj.com/loko-rachw-th-s-chmph.png"
           alt="โลโก้โรงพยาบาลราชวิถี"
           class="rj-glass-logo"
           referrerpolicy="no-referrer"
-          onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';}"
         />
       </span>
       <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1227,7 +1255,7 @@
     <div id="seamlessSandboxNotice" class="hidden max-w-md mx-4 mt-2 p-5 rounded-3xl text-center space-y-3" style="background: var(--shell-bg); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); color: var(--shell-text);">
       <span class="inline-block px-3 py-1 rounded-full font-mono text-[10px] font-bold" style="color: var(--accent-teal); box-shadow: var(--btn-shadow-pressed);">PREVIEW SANDBOX MODE • COERJ.COM</span>
       <p class="text-xs sm:text-sm leading-relaxed m-0" style="color: var(--shell-muted);">
-        บนโดเมนจริง (<b>coerj.com</b>) การแตะการ์ดนี้จะละลายฉากผ่าน <b>page-transition.js</b> เข้าสู่ <b>website.html</b> พร้อมเริ่มเพลงและเสียงบรรยาย AI อัตโนมัติทันทีค่ะ — กดปุ่มด้านล่างเพื่อกลับหน้าพอร์ทัล 3 การ์ดได้เลยค่ะ
+        บนโดเมนจริง (<b>coerj.com</b>) การแตะการ์ดนี้จะละลายฉากผ่าน <b>page-transition.js</b> เข้าสู่ <b>website.html</b> พร้อมเริ่มเพลงและเสียงบรรยาย AI อัตโนมัติทันทีค่ะ
       </p>
       <button id="seamlessBackPortalBtn" type="button" class="neu-pill-btn px-5 py-2.5 text-xs font-display font-bold">
         ← กลับหน้าพอร์ทัล 3 การ์ด
@@ -1236,46 +1264,77 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL SCRIPT: ZERO-CRACKLE HIGH-BUFFER AUDIO + HEALING DAWN PIANO & PAD
+       PORTAL ENGINE: LOGO INTEGRITY + ZERO-CRACKLE AUDIO + QUANTUM ATOM FISSION
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       // ======================================================================
-      // 1. CONSTANTS, DOM REFERENCES, THEME TOGGLE & LIVE THAILAND CLOCK
+      // 1. CONSTANTS, LOGO INTEGRITY LOADER, THEME & CLOCK
       // ======================================================================
-      const PORTAL_AUDIO_VER = '202799';
-      const WEBSITE_ORGAN_CLOUD_URL = './website.html';
-      const IS_MOBILE_VIEW = Boolean(
+      var PORTAL_AUDIO_VER = '202799';
+      var WEBSITE_ORGAN_CLOUD_URL = './website.html';
+      var IS_MOBILE_VIEW = Boolean(
         (window.matchMedia && window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches) ||
         window.innerWidth < 1024
       );
 
-      const portalIntroOverlay = document.getElementById('portalIntroOverlay');
-      const portalIntroCard = document.getElementById('portalIntroCard');
-      const welcomeCard = document.getElementById('welcomeCard');
-      const videoPortalCard = document.getElementById('videoPortalCard');
-      const moonlitBentoCard = document.getElementById('moonlitBentoCard');
-      const bentoGrid = document.getElementById('bentoGrid');
-      const portalAudioBar = document.getElementById('portalAudioBar');
-      const portalMusicBtn = document.getElementById('portalMusicBtn');
-      const portalMusicLabel = document.getElementById('portalMusicLabel');
-      const portalVoiceBtn = document.getElementById('portalVoiceBtn');
-      const portalVoiceLabel = document.getElementById('portalVoiceLabel');
-      const welcomeVoiceHint = document.getElementById('welcomeVoiceHint');
-      const themeToggleBtn = document.getElementById('themeToggleBtn');
-      const themeIcon = document.getElementById('themeIcon');
-      const themeLabel = document.getElementById('themeLabel');
-      const introLiveClock = document.getElementById('introLiveClock');
-      const liveClock = document.getElementById('liveClock');
-      const seamlessNavVeil = document.getElementById('seamlessNavVeil');
-      const seamlessVeilTitle = document.getElementById('seamlessVeilTitle');
-      const seamlessSandboxNotice = document.getElementById('seamlessSandboxNotice');
-      const seamlessBackPortalBtn = document.getElementById('seamlessBackPortalBtn');
+      // ป้องกันโลโก้ขาด/เสีย: ลองไฟล์ในโดเมนจริงก่อน -> coerj.com -> postimg -> สำรอง
+      var LOGO_SOURCES = window.__COERJ_IS_REAL_HOST
+        ? [
+            './loko-rachw-th-s-chmph.png',
+            'https://www.coerj.com/loko-rachw-th-s-chmph.png',
+            'https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png',
+            'https://placehold.co/160x160/ffffff/c83357?text=RJ'
+          ]
+        : [
+            'https://www.coerj.com/loko-rachw-th-s-chmph.png',
+            'https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png',
+            './loko-rachw-th-s-chmph.png',
+            'https://placehold.co/160x160/ffffff/c83357?text=RJ'
+          ];
 
-      let isUserScrolling = false;
-      let scrollIdleTimer = null;
+      function bindSafeRajavithiLogos() {
+        document.querySelectorAll('img[data-rj-logo="1"]').forEach(function (img) {
+          var idx = 0;
+          img.onerror = function () {
+            idx += 1;
+            if (idx < LOGO_SOURCES.length) {
+              img.src = LOGO_SOURCES[idx];
+            } else {
+              img.onerror = null;
+            }
+          };
+          img.src = LOGO_SOURCES[0];
+        });
+      }
+      bindSafeRajavithiLogos();
+
+      var portalIntroOverlay = document.getElementById('portalIntroOverlay');
+      var portalIntroCard = document.getElementById('portalIntroCard');
+      var welcomeCard = document.getElementById('welcomeCard');
+      var videoPortalCard = document.getElementById('videoPortalCard');
+      var moonlitBentoCard = document.getElementById('moonlitBentoCard');
+      var bentoGrid = document.getElementById('bentoGrid');
+      var portalAudioBar = document.getElementById('portalAudioBar');
+      var portalMusicBtn = document.getElementById('portalMusicBtn');
+      var portalMusicLabel = document.getElementById('portalMusicLabel');
+      var portalVoiceBtn = document.getElementById('portalVoiceBtn');
+      var portalVoiceLabel = document.getElementById('portalVoiceLabel');
+      var welcomeVoiceHint = document.getElementById('welcomeVoiceHint');
+      var themeToggleBtn = document.getElementById('themeToggleBtn');
+      var themeIcon = document.getElementById('themeIcon');
+      var themeLabel = document.getElementById('themeLabel');
+      var introLiveClock = document.getElementById('introLiveClock');
+      var liveClock = document.getElementById('liveClock');
+      var seamlessNavVeil = document.getElementById('seamlessNavVeil');
+      var seamlessVeilTitle = document.getElementById('seamlessVeilTitle');
+      var seamlessSandboxNotice = document.getElementById('seamlessSandboxNotice');
+      var seamlessBackPortalBtn = document.getElementById('seamlessBackPortalBtn');
+
+      var isUserScrolling = false;
+      var scrollIdleTimer = null;
       window.addEventListener('scroll', function () {
         isUserScrolling = true;
         clearTimeout(scrollIdleTimer);
@@ -1283,9 +1342,9 @@
       }, { passive: true });
 
       function applyPortalTheme(mode, persist) {
-        const next = mode === 'dark' ? 'dark' : 'light';
+        var next = mode === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
-        const meta = document.querySelector('meta[name="theme-color"]');
+        var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', next === 'dark' ? '#0b101b' : '#e8edf3');
         if (themeIcon) themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = next === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด';
@@ -1304,18 +1363,14 @@
       applyPortalTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
       if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', function () {
-          const cur = document.documentElement.getAttribute('data-theme') || 'light';
+          var cur = document.documentElement.getAttribute('data-theme') || 'light';
           applyPortalTheme(cur === 'dark' ? 'light' : 'dark', true);
         });
       }
 
       function updatePortalClocks() {
         try {
-          const str = new Date().toLocaleTimeString('th-TH', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          }) + ' TH';
+          var str = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' TH';
           if (introLiveClock) introLiveClock.textContent = str;
           if (liveClock) liveClock.textContent = str;
         } catch (_) {}
@@ -1326,7 +1381,7 @@
       if (!IS_MOBILE_VIEW) {
         document.querySelectorAll('.bento-tile, #portalIntroCard').forEach(function (card) {
           card.addEventListener('pointermove', function (e) {
-            const r = card.getBoundingClientRect();
+            var r = card.getBoundingClientRect();
             if (r.width <= 0 || r.height <= 0) return;
             card.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
             card.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
@@ -1335,48 +1390,19 @@
       }
 
       // ======================================================================
-      // 2. ZERO-CRACKLE HIGH-BUFFER WEBAUDIO ENGINE + HEALING DAWN PIANO & PAD
+      // 2. IMPERIAL WELCOME AURORA SILK + 8-LIFE ORBITAL PARTICLES CANVAS
       // ======================================================================
-      const PORTAL_AUDIO_FILES = [
-        'welcome-p1.wav',
-        'welcome-p2a-th.wav',
-        'welcome-p2b-th.wav',
-        'welcome-p3a-en.wav',
-        'welcome-p3b-en.wav'
-      ];
-      const PORTAL_GAPS_MS = [140, 40, 160, 40, 0];
+      function createImperialWelcomeCanvas(canvasId, hostEl, withOrbits) {
+        var cv = document.getElementById(canvasId);
+        var ctx = cv ? cv.getContext('2d') : null;
+        var raf = null, running = false, W = 680, H = 480, dpr = 1, lastDraw = 0;
 
-      function isRealPortalHost() {
-        try {
-          const href = String(window.location.href || '');
-          const proto = String(window.location.protocol || '');
-          if (proto !== 'https:' && proto !== 'http:') return false;
-          if (/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(href)) return false;
-          return true;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function getPortalAudioUrl(filename) {
-        const baseDir = isRealPortalHost() ? './audio/' : 'https://www.coerj.com/audio/';
-        return baseDir + encodeURIComponent(filename) + '?v=' + PORTAL_AUDIO_VER;
-      }
-
-      function createWelcomeFxController(canvasId, hostEl) {
-        const cv = document.getElementById(canvasId);
-        const ctx = cv ? cv.getContext('2d') : null;
-        let raf = null;
-        let running = false;
-        let W = 600, H = 260, dpr = 1;
-        const count = IS_MOBILE_VIEW ? 14 : 24;
-        const sparks = Array.from({ length: count }, function (_, i) {
+        var sparks = Array.from({ length: IS_MOBILE_VIEW ? 16 : 30 }, function (_, i) {
           return {
-            x: Math.random(),
-            y: Math.random(),
-            vx: (Math.random() - 0.5) * 0.012,
-            vy: -0.008 - Math.random() * 0.014,
-            r: 1.4 + Math.random() * 2.4,
+            x: Math.random(), y: Math.random(),
+            vx: (Math.random() - 0.5) * 0.010,
+            vy: -0.007 - Math.random() * 0.012,
+            r: 1.2 + Math.random() * 2.2,
             ph: Math.random() * Math.PI * 2,
             tone: i % 3
           };
@@ -1384,9 +1410,9 @@
 
         function resize() {
           if (!cv || !ctx || !hostEl) return;
-          W = Math.max(240, Math.round(hostEl.offsetWidth || 600));
-          H = Math.max(160, Math.round(hostEl.offsetHeight || 260));
-          dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
+          W = Math.max(240, Math.round(hostEl.offsetWidth || 680));
+          H = Math.max(160, Math.round(hostEl.offsetHeight || 420));
+          dpr = IS_MOBILE_VIEW ? 1.2 : Math.min(window.devicePixelRatio || 1, 1.6);
           cv.width = Math.round(W * dpr);
           cv.height = Math.round(H * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1395,16 +1421,74 @@
         function drawFrame(t) {
           if (!ctx) return;
           ctx.clearRect(0, 0, W, H);
-          for (let i = 0; i < sparks.length; i++) {
-            const p = sparks[i];
-            const px = ((p.x + t * p.vx + 10) % 1) * W;
-            const py = ((p.y + t * p.vy + 10) % 1) * H;
-            const alpha = 0.28 + 0.52 * (0.5 + 0.5 * Math.sin(t * 2.1 + p.ph));
+
+          // 3-layer soft Aurora Silk ribbons
+          for (var b = 0; b < 3; b++) {
+            ctx.save();
+            ctx.beginPath();
+            var baseY = H * (0.28 + b * 0.22);
+            ctx.moveTo(0, baseY);
+            for (var x = 0; x <= W; x += 48) {
+              var wave = Math.sin(x * 0.006 + t * (0.45 + b * 0.14) + b * 1.9) * (20 + b * 8);
+              ctx.lineTo(x, baseY + wave);
+            }
+            ctx.lineTo(W, H);
+            ctx.lineTo(0, H);
+            ctx.closePath();
+            var g = ctx.createLinearGradient(0, baseY - 30, 0, H);
+            if (b === 0) {
+              g.addColorStop(0, 'rgba(94, 234, 212, 0.10)');
+              g.addColorStop(1, 'rgba(94, 234, 212, 0)');
+            } else if (b === 1) {
+              g.addColorStop(0, 'rgba(253, 230, 138, 0.08)');
+              g.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            } else {
+              g.addColorStop(0, 'rgba(251, 182, 206, 0.10)');
+              g.addColorStop(1, 'rgba(251, 182, 206, 0)');
+            }
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 8-Life Orbital Constellation around center
+          if (withOrbits) {
+            var cx = W * 0.5, cy = H * 0.44;
+            var rx = Math.min(W * 0.38, 250), ry = Math.min(H * 0.30, 145);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(253, 230, 138, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, -0.14, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (var k = 0; k < 8; k++) {
+              var ang = t * 0.24 + (k * Math.PI * 2) / 8;
+              var ex = cx + Math.cos(ang) * rx;
+              var ey = cy + Math.sin(ang) * ry;
+              var glow = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, 11);
+              glow.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+              glow.addColorStop(0.4, k % 2 === 0 ? 'rgba(254, 240, 138, 0.52)' : 'rgba(94, 234, 212, 0.52)');
+              glow.addColorStop(1, 'rgba(94, 234, 212, 0)');
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(ex, ey, 11, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Floating starlight motes
+          for (var i = 0; i < sparks.length; i++) {
+            var p = sparks[i];
+            var px = ((p.x + t * p.vx + 10) % 1) * W;
+            var py = ((p.y + t * p.vy + 10) % 1) * H;
+            var alpha = 0.24 + 0.54 * (0.5 + 0.5 * Math.sin(t * 2.0 + p.ph));
             ctx.fillStyle = p.tone === 0
-              ? ('rgba(253, 230, 138, ' + alpha.toFixed(2) + ')')
+              ? ('rgba(254, 240, 138, ' + alpha.toFixed(2) + ')')
               : (p.tone === 1
                 ? ('rgba(251, 207, 232, ' + alpha.toFixed(2) + ')')
-                : ('rgba(94, 234, 212, ' + alpha.toFixed(2) + ')'));
+                : ('rgba(103, 232, 249, ' + alpha.toFixed(2) + ')'));
             ctx.beginPath();
             ctx.arc(px, py, p.r, 0, Math.PI * 2);
             ctx.fill();
@@ -1415,20 +1499,21 @@
           if (!running) return;
           raf = requestAnimationFrame(loop);
           if (document.hidden || isUserScrolling) return;
-          drawFrame(now * 0.001);
+          if ((now - lastDraw) < 33) return;
+          lastDraw = now;
+          try { drawFrame(now * 0.001); } catch (_) {}
         }
 
         return {
           resize: resize,
-          renderOnce: function () { resize(); drawFrame(performance.now() * 0.001); },
+          renderOnce: function () { resize(); try { drawFrame(performance.now() * 0.001); } catch (_) {} },
           start: function () {
             if (!cv || !ctx || running) return;
+            resize();
             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-              resize();
-              drawFrame(0);
+              try { drawFrame(0); } catch (_) {}
               return;
             }
-            resize();
             running = true;
             raf = requestAnimationFrame(loop);
           },
@@ -1439,75 +1524,86 @@
         };
       }
 
-      const introFxCtrl = createWelcomeFxController('introFxCanvas', portalIntroCard);
-      const dockFxCtrl = createWelcomeFxController('welcomeFxCanvas', welcomeCard);
+      var introFxCtrl = createImperialWelcomeCanvas('introFxCanvas', portalIntroCard, true);
+      var dockFxCtrl = createImperialWelcomeCanvas('welcomeFxCanvas', welcomeCard, false);
 
       function spawnWelcomeRipple(cardEl, ev) {
         if (!cardEl) return;
         try {
-          const r = cardEl.getBoundingClientRect();
-          const x = (ev && typeof ev.clientX === 'number' && ev.clientX > 0) ? (ev.clientX - r.left) : (r.width * 0.5);
-          const y = (ev && typeof ev.clientY === 'number' && ev.clientY > 0) ? (ev.clientY - r.top) : (r.height * 0.5);
-          const ring = document.createElement('span');
+          var r = cardEl.getBoundingClientRect();
+          var x = (ev && typeof ev.clientX === 'number' && ev.clientX > 0) ? (ev.clientX - r.left) : (r.width * 0.5);
+          var y = (ev && typeof ev.clientY === 'number' && ev.clientY > 0) ? (ev.clientY - r.top) : (r.height * 0.5);
+          var ring = document.createElement('span');
           ring.className = 'tap-ripple-ring';
           ring.style.left = x.toFixed(1) + 'px';
           ring.style.top = y.toFixed(1) + 'px';
           cardEl.appendChild(ring);
-          setTimeout(function () {
-            if (ring.parentNode) ring.parentNode.removeChild(ring);
-          }, 700);
+          setTimeout(function () { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 700);
         } catch (_) {}
       }
 
-      // High-Buffer WebAudio Context (latencyHint: 'playback') + RAM Cache
-      let portalAudioCtx = null;
-      let portalOutBus = null;
-      let activeWebSource = null;
-      let activeWebGain = null;
-      let activeGapTimer = null;
+      // ======================================================================
+      // 3. ZERO-CRACKLE HIGH-BUFFER WEBAUDIO ENGINE + HEALING DAWN PIANO & PAD
+      // ======================================================================
+      var PORTAL_AUDIO_FILES = [
+        'welcome-p1.wav',
+        'welcome-p2a-th.wav',
+        'welcome-p2b-th.wav',
+        'welcome-p3a-en.wav',
+        'welcome-p3b-en.wav'
+      ];
+      var PORTAL_GAPS_MS = [140, 40, 160, 40, 0];
 
-      const fallbackAudioEl = new Audio();
-      fallbackAudioEl.playsInline = true;
-      fallbackAudioEl.preload = 'auto';
-      fallbackAudioEl.volume = 0.85;
-      let activeFallbackBlobUrl = null;
+      function getPortalAudioUrl(filename) {
+        var baseDir = window.__COERJ_IS_REAL_HOST ? './audio/' : 'https://www.coerj.com/audio/';
+        return baseDir + encodeURIComponent(filename) + '?v=' + PORTAL_AUDIO_VER;
+      }
 
-      const rawBufferPromiseMap = {};
-      const decodedAudioBufMap = {};
+      var portalAudioCtx = null;
+      var portalOutBus = null;
+      var activeWebSource = null;
+      var activeWebGain = null;
+      var activeGapTimer = null;
+      var fallbackAudioEl = null;
+      try {
+        fallbackAudioEl = new Audio();
+        fallbackAudioEl.playsInline = true;
+        fallbackAudioEl.preload = 'auto';
+        fallbackAudioEl.volume = 0.85;
+      } catch (_) {}
+      var activeFallbackBlobUrl = null;
+      var rawBufferPromiseMap = {};
+      var decodedAudioBufMap = {};
 
-      let gwVoicePlaying = false;
-      let gwVoiceLoading = false;
-      let gwVoiceToken = 0;
-      let gwCurrentSegNum = 1;
-      const gwTotalSegs = PORTAL_AUDIO_FILES.length;
+      var gwVoicePlaying = false;
+      var gwVoiceLoading = false;
+      var gwVoiceToken = 0;
+      var gwCurrentSegNum = 1;
+      var gwTotalSegs = PORTAL_AUDIO_FILES.length;
 
       function resumeAudioCtxSafely(ctx) {
         if (!ctx || ctx.state !== 'suspended') return Promise.resolve();
         try {
-          const p = ctx.resume();
-          if (p && typeof p.catch === 'function') {
-            return p.catch(function () {});
-          }
+          var p = ctx.resume();
+          if (p && typeof p.catch === 'function') return p.catch(function () {});
         } catch (_) {}
         return Promise.resolve();
       }
 
       function ensurePortalAudioContext() {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!portalAudioCtx) {
-          try {
-            portalAudioCtx = new AC({ latencyHint: 'playback' });
-          } catch (_) {
-            portalAudioCtx = new AC();
-          }
-          const lp = portalAudioCtx.createBiquadFilter();
+          try { portalAudioCtx = new AC({ latencyHint: 'playback' }); }
+          catch (_) { try { portalAudioCtx = new AC(); } catch (__) { return null; } }
+
+          var lp = portalAudioCtx.createBiquadFilter();
           lp.type = 'lowpass';
-          lp.frequency.value = 10800; // ตัด Aliasing จากการแปลง 24kHz -> 48kHz
+          lp.frequency.value = 10800;
           lp.Q.value = 0.7071;
 
-          const masterGain = portalAudioCtx.createGain();
-          masterGain.gain.value = 0.86; // Safe Headroom (-1.3 dB) กัน Inter-Sample Peak Clipping
+          var masterGain = portalAudioCtx.createGain();
+          masterGain.gain.value = 0.86;
 
           lp.connect(masterGain);
           masterGain.connect(portalAudioCtx.destination);
@@ -1517,26 +1613,24 @@
         return portalAudioCtx;
       }
 
-      // ----------------------------------------------------------------------
-      // HEALING DAWN AMBIENT PIANO & WARM PAD ENGINE (Auto-Ducking • Zero-Crackle)
-      // ----------------------------------------------------------------------
-      const DAWN_CHORD_PROGRESSION = [
+      // ---- Healing Dawn Ambient Piano & Warm Pad (Auto-Ducking) ----
+      var DAWN_CHORD_PROGRESSION = [
         { pad: [174.61, 220.00, 261.63, 329.63], melody: [523.25, 659.25, 587.33, 698.46, 783.99, 440.00] },
         { pad: [130.81, 196.00, 246.94, 293.66], melody: [587.33, 659.25, 783.99, 523.25, 493.88, 392.00] },
         { pad: [146.83, 220.00, 261.63, 329.63], melody: [659.25, 587.33, 523.25, 440.00, 698.46, 523.25] },
         { pad: [116.54, 174.61, 220.00, 293.66], melody: [587.33, 523.25, 440.00, 698.46, 659.25, 466.16] }
       ];
 
-      let musicRunning = false;
-      let musicDucked = false;
-      let musicMasterGain = null;
-      let musicPadBus = null;
-      let musicPianoBus = null;
-      let musicChordTimer = null;
-      let musicPianoTimer = null;
-      let musicChordIdx = 0;
-      let musicNoteStep = 0;
-      const activeMusicNodes = new Set();
+      var musicRunning = false;
+      var musicDucked = false;
+      var musicMasterGain = null;
+      var musicPadBus = null;
+      var musicPianoBus = null;
+      var musicChordTimer = null;
+      var musicPianoTimer = null;
+      var musicChordIdx = 0;
+      var musicNoteStep = 0;
+      var activeMusicNodes = new Set();
 
       function updatePortalMusicUi() {
         if (!portalMusicLabel) return;
@@ -1550,138 +1644,105 @@
       function ensureDawnMusicGraph(ctx) {
         if (!ctx) return false;
         if (musicMasterGain) return true;
+        try {
+          musicMasterGain = ctx.createGain();
+          musicMasterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
 
-        musicMasterGain = ctx.createGain();
-        musicMasterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          var airGuard = ctx.createBiquadFilter();
+          airGuard.type = 'lowpass';
+          airGuard.frequency.value = 3400;
+          airGuard.Q.value = 0.65;
+          musicMasterGain.connect(airGuard);
+          airGuard.connect(ctx.destination);
 
-        const musicAirGuard = ctx.createBiquadFilter();
-        musicAirGuard.type = 'lowpass';
-        musicAirGuard.frequency.value = 3400;
-        musicAirGuard.Q.value = 0.65;
+          var padFilter = ctx.createBiquadFilter();
+          padFilter.type = 'lowpass';
+          padFilter.frequency.value = 820;
+          padFilter.Q.value = 0.55;
+          padFilter.connect(musicMasterGain);
+          musicPadBus = padFilter;
 
-        musicMasterGain.connect(musicAirGuard);
-        musicAirGuard.connect(ctx.destination);
+          musicPianoBus = ctx.createGain();
+          musicPianoBus.gain.value = 0.85;
+          musicPianoBus.connect(musicMasterGain);
 
-        const padFilter = ctx.createBiquadFilter();
-        padFilter.type = 'lowpass';
-        padFilter.frequency.value = 820;
-        padFilter.Q.value = 0.55;
-        padFilter.connect(musicMasterGain);
-        musicPadBus = padFilter;
+          var delayL = ctx.createDelay(1.2); delayL.delayTime.value = 0.42;
+          var delayR = ctx.createDelay(1.2); delayR.delayTime.value = 0.64;
+          var echoTone = ctx.createBiquadFilter(); echoTone.type = 'lowpass'; echoTone.frequency.value = 1550;
+          var echoFb = ctx.createGain(); echoFb.gain.value = 0.25;
+          var echoWet = ctx.createGain(); echoWet.gain.value = 0.24;
 
-        musicPianoBus = ctx.createGain();
-        musicPianoBus.gain.value = 0.85;
-        musicPianoBus.connect(musicMasterGain);
-
-        const delayL = ctx.createDelay(1.2);
-        delayL.delayTime.value = 0.42;
-        const delayR = ctx.createDelay(1.2);
-        delayR.delayTime.value = 0.64;
-
-        const echoTone = ctx.createBiquadFilter();
-        echoTone.type = 'lowpass';
-        echoTone.frequency.value = 1550;
-
-        const echoFb = ctx.createGain();
-        echoFb.gain.value = 0.26;
-
-        const echoWet = ctx.createGain();
-        echoWet.gain.value = 0.24;
-
-        musicPianoBus.connect(delayL);
-        delayL.connect(echoTone);
-        echoTone.connect(delayR);
-        delayR.connect(echoFb);
-        echoFb.connect(delayL);
-        echoTone.connect(echoWet);
-        delayR.connect(echoWet);
-        echoWet.connect(musicMasterGain);
-
-        return true;
+          musicPianoBus.connect(delayL);
+          delayL.connect(echoTone);
+          echoTone.connect(delayR);
+          delayR.connect(echoFb);
+          echoFb.connect(delayL);
+          echoTone.connect(echoWet);
+          delayR.connect(echoWet);
+          echoWet.connect(musicMasterGain);
+          return true;
+        } catch (_) { return false; }
       }
 
       function setDawnMusicDucked(shouldDuck) {
         musicDucked = Boolean(shouldDuck);
         if (!musicRunning || !portalAudioCtx || !musicMasterGain) return;
         try {
-          const now = portalAudioCtx.currentTime;
-          const target = musicDucked ? 0.14 : 0.32;
+          var now = portalAudioCtx.currentTime;
           musicMasterGain.gain.cancelScheduledValues(now);
-          musicMasterGain.gain.setTargetAtTime(target, now, 0.35);
+          musicMasterGain.gain.setTargetAtTime(musicDucked ? 0.14 : 0.32, now, 0.35);
         } catch (_) {}
       }
 
       function triggerDawnPadChord(freqs) {
         if (!musicRunning || document.hidden || !portalAudioCtx || !musicPadBus) return;
-        const ctx = portalAudioCtx;
-        const t0 = ctx.currentTime + 0.04;
-        const dur = 8.4;
-
+        var ctx = portalAudioCtx;
+        var t0 = ctx.currentTime + 0.04;
+        var dur = 8.4;
         freqs.forEach(function (freq, idx) {
           try {
-            const oscA = ctx.createOscillator();
-            const oscB = ctx.createOscillator();
-            const g = ctx.createGain();
-
-            oscA.type = 'sine';
-            oscA.frequency.setValueAtTime(freq, t0);
-            oscA.detune.setValueAtTime(idx % 2 === 0 ? -4 : 4, t0);
-
-            oscB.type = 'triangle';
-            oscB.frequency.setValueAtTime(freq, t0);
-            oscB.detune.setValueAtTime(idx % 2 === 0 ? 5 : -5, t0);
-
-            const subG = ctx.createGain();
+            var oscA = ctx.createOscillator();
+            var oscB = ctx.createOscillator();
+            var g = ctx.createGain();
+            var subG = ctx.createGain();
+            oscA.type = 'sine'; oscA.frequency.setValueAtTime(freq, t0); oscA.detune.setValueAtTime(idx % 2 === 0 ? -4 : 4, t0);
+            oscB.type = 'triangle'; oscB.frequency.setValueAtTime(freq, t0); oscB.detune.setValueAtTime(idx % 2 === 0 ? 5 : -5, t0);
             subG.gain.value = 0.20;
 
-            const peakAmp = idx === 0 ? 0.095 : 0.068;
+            var peakAmp = idx === 0 ? 0.092 : 0.066;
             g.gain.setValueAtTime(0.0001, t0);
             g.gain.linearRampToValueAtTime(peakAmp, t0 + 2.4);
             g.gain.linearRampToValueAtTime(peakAmp * 0.90, t0 + 5.2);
             g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
-            oscA.connect(g);
-            oscB.connect(subG);
-            subG.connect(g);
-            g.connect(musicPadBus);
-
-            activeMusicNodes.add(oscA);
-            activeMusicNodes.add(oscB);
-
+            oscA.connect(g); oscB.connect(subG); subG.connect(g); g.connect(musicPadBus);
+            activeMusicNodes.add(oscA); activeMusicNodes.add(oscB);
             oscA.onended = function () {
-              activeMusicNodes.delete(oscA);
-              activeMusicNodes.delete(oscB);
+              activeMusicNodes.delete(oscA); activeMusicNodes.delete(oscB);
               try { oscA.disconnect(); oscB.disconnect(); subG.disconnect(); g.disconnect(); } catch (_) {}
             };
-
-            oscA.start(t0);
-            oscB.start(t0);
-            oscA.stop(t0 + dur + 0.08);
-            oscB.stop(t0 + dur + 0.08);
+            oscA.start(t0); oscB.start(t0);
+            oscA.stop(t0 + dur + 0.08); oscB.stop(t0 + dur + 0.08);
           } catch (_) {}
         });
       }
 
       function triggerFeltPianoNote(freq, velocity) {
         if (!musicRunning || document.hidden || !portalAudioCtx || !musicPianoBus) return;
-        const ctx = portalAudioCtx;
-        const t0 = ctx.currentTime + 0.03;
-        const vel = Math.max(0.35, Math.min(0.95, velocity || 0.65));
-        const dur = 3.8;
-
+        var ctx = portalAudioCtx;
+        var t0 = ctx.currentTime + 0.03;
+        var vel = Math.max(0.35, Math.min(0.95, velocity || 0.65));
+        var dur = 3.8;
         try {
-          const oscFund = ctx.createOscillator();
-          const oscHarm = ctx.createOscillator();
-          const harmGain = ctx.createGain();
-          const noteFilter = ctx.createBiquadFilter();
-          const env = ctx.createGain();
+          var oscFund = ctx.createOscillator();
+          var oscHarm = ctx.createOscillator();
+          var harmGain = ctx.createGain();
+          var noteFilter = ctx.createBiquadFilter();
+          var env = ctx.createGain();
 
-          oscFund.type = 'sine';
-          oscFund.frequency.setValueAtTime(freq, t0);
-
-          oscHarm.type = 'triangle';
-          oscHarm.frequency.setValueAtTime(freq * 2, t0);
-          harmGain.gain.setValueAtTime(0.16 * vel, t0);
+          oscFund.type = 'sine'; oscFund.frequency.setValueAtTime(freq, t0);
+          oscHarm.type = 'triangle'; oscHarm.frequency.setValueAtTime(freq * 2, t0);
+          harmGain.gain.setValueAtTime(0.15 * vel, t0);
           harmGain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.1);
 
           noteFilter.type = 'lowpass';
@@ -1689,43 +1750,27 @@
           noteFilter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.25), t0 + 1.8);
           noteFilter.Q.value = 0.7;
 
-          const peak = 0.14 * vel;
+          var peak = 0.135 * vel;
           env.gain.setValueAtTime(0.0001, t0);
           env.gain.linearRampToValueAtTime(peak, t0 + 0.028);
           env.gain.exponentialRampToValueAtTime(peak * 0.42, t0 + 0.55);
           env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
-          oscFund.connect(noteFilter);
-          oscHarm.connect(harmGain);
-          harmGain.connect(noteFilter);
-          noteFilter.connect(env);
-          env.connect(musicPianoBus);
-
-          activeMusicNodes.add(oscFund);
-          activeMusicNodes.add(oscHarm);
-
+          oscFund.connect(noteFilter); oscHarm.connect(harmGain); harmGain.connect(noteFilter);
+          noteFilter.connect(env); env.connect(musicPianoBus);
+          activeMusicNodes.add(oscFund); activeMusicNodes.add(oscHarm);
           oscFund.onended = function () {
-            activeMusicNodes.delete(oscFund);
-            activeMusicNodes.delete(oscHarm);
-            try {
-              oscFund.disconnect();
-              oscHarm.disconnect();
-              harmGain.disconnect();
-              noteFilter.disconnect();
-              env.disconnect();
-            } catch (_) {}
+            activeMusicNodes.delete(oscFund); activeMusicNodes.delete(oscHarm);
+            try { oscFund.disconnect(); oscHarm.disconnect(); harmGain.disconnect(); noteFilter.disconnect(); env.disconnect(); } catch (_) {}
           };
-
-          oscFund.start(t0);
-          oscHarm.start(t0);
-          oscFund.stop(t0 + dur + 0.06);
-          oscHarm.stop(t0 + dur + 0.06);
+          oscFund.start(t0); oscHarm.start(t0);
+          oscFund.stop(t0 + dur + 0.06); oscHarm.stop(t0 + dur + 0.06);
         } catch (_) {}
       }
 
       function scheduleNextDawnChord() {
         if (!musicRunning) return;
-        const chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
+        var chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
         triggerDawnPadChord(chord.pad);
         musicChordTimer = setTimeout(function () {
           musicChordIdx = (musicChordIdx + 1) % DAWN_CHORD_PROGRESSION.length;
@@ -1735,51 +1780,37 @@
 
       function scheduleNextFeltPianoNote() {
         if (!musicRunning) return;
-        const chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
-        const pool = chord.melody;
-        const noteFreq = pool[musicNoteStep % pool.length];
-        const vel = 0.52 + ((musicNoteStep * 17) % 30) * 0.01;
+        var chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
+        var noteFreq = chord.melody[musicNoteStep % chord.melody.length];
+        var vel = 0.52 + ((musicNoteStep * 17) % 30) * 0.01;
         triggerFeltPianoNote(noteFreq, vel);
-
         if (musicNoteStep % 4 === 0 && chord.pad[1]) {
-          setTimeout(function () {
-            if (musicRunning) triggerFeltPianoNote(chord.pad[1] * 2, vel * 0.65);
-          }, 260);
+          setTimeout(function () { if (musicRunning) triggerFeltPianoNote(chord.pad[1] * 2, vel * 0.65); }, 260);
         }
-
         musicNoteStep += 1;
-        const nextDelay = 1450 + ((musicNoteStep * 313) % 1050);
-        musicPianoTimer = setTimeout(scheduleNextFeltPianoNote, nextDelay);
+        musicPianoTimer = setTimeout(scheduleNextFeltPianoNote, 1450 + ((musicNoteStep * 313) % 1050));
       }
 
       function startDawnAmbientMusic(savePref) {
-        const ctx = ensurePortalAudioContext();
+        var ctx = ensurePortalAudioContext();
         if (!ctx || !ensureDawnMusicGraph(ctx)) return;
         resumeAudioCtxSafely(ctx);
-
-        if (savePref) {
-          try { sessionStorage.setItem('coerj_music_pref', 'on'); } catch (_) {}
-        }
-
+        if (savePref) { try { sessionStorage.setItem('coerj_music_pref', 'on'); } catch (_) {} }
         if (musicRunning) {
           setDawnMusicDucked(gwVoicePlaying || gwVoiceLoading);
           updatePortalMusicUi();
           return;
         }
-
         musicRunning = true;
         musicChordIdx = 0;
         musicNoteStep = 0;
-
         try {
-          const now = ctx.currentTime;
-          const curVal = Number.isFinite(musicMasterGain.gain.value) ? musicMasterGain.gain.value : 0.0001;
-          const targetGain = (gwVoicePlaying || gwVoiceLoading) ? 0.14 : 0.32;
+          var now = ctx.currentTime;
+          var curVal = Number.isFinite(musicMasterGain.gain.value) ? musicMasterGain.gain.value : 0.0001;
           musicMasterGain.gain.cancelScheduledValues(now);
           musicMasterGain.gain.setValueAtTime(Math.max(0.0001, curVal), now);
-          musicMasterGain.gain.linearRampToValueAtTime(targetGain, now + 1.4);
+          musicMasterGain.gain.linearRampToValueAtTime((gwVoicePlaying || gwVoiceLoading) ? 0.14 : 0.32, now + 1.4);
         } catch (_) {}
-
         scheduleNextDawnChord();
         musicPianoTimer = setTimeout(scheduleNextFeltPianoNote, 900);
         updatePortalMusicUi();
@@ -1787,50 +1818,34 @@
 
       function stopDawnAmbientMusic(savePref) {
         musicRunning = false;
-        clearTimeout(musicChordTimer);
-        clearTimeout(musicPianoTimer);
-        musicChordTimer = null;
-        musicPianoTimer = null;
-
-        if (savePref) {
-          try { sessionStorage.setItem('coerj_music_pref', 'off'); } catch (_) {}
-        }
-
+        clearTimeout(musicChordTimer); clearTimeout(musicPianoTimer);
+        musicChordTimer = null; musicPianoTimer = null;
+        if (savePref) { try { sessionStorage.setItem('coerj_music_pref', 'off'); } catch (_) {} }
         if (portalAudioCtx && musicMasterGain) {
           try {
-            const now = portalAudioCtx.currentTime;
-            const curVal = Number.isFinite(musicMasterGain.gain.value) ? musicMasterGain.gain.value : 0.0001;
+            var now = portalAudioCtx.currentTime;
+            var curVal = Number.isFinite(musicMasterGain.gain.value) ? musicMasterGain.gain.value : 0.0001;
             musicMasterGain.gain.cancelScheduledValues(now);
             musicMasterGain.gain.setValueAtTime(Math.max(0.0001, curVal), now);
             musicMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
           } catch (_) {}
         }
-
         setTimeout(function () {
           if (musicRunning) return;
-          activeMusicNodes.forEach(function (osc) {
-            try { osc.stop(); osc.disconnect(); } catch (_) {}
-          });
+          activeMusicNodes.forEach(function (osc) { try { osc.stop(); osc.disconnect(); } catch (_) {} });
           activeMusicNodes.clear();
         }, 420);
-
         updatePortalMusicUi();
       }
 
+      // ---- Portal 5-Clip Narration Pipeline ----
       function fetchTrackArrayBuffer(idx) {
         if (idx < 0 || idx >= PORTAL_AUDIO_FILES.length) return Promise.resolve(null);
-        const fname = PORTAL_AUDIO_FILES[idx];
+        var fname = PORTAL_AUDIO_FILES[idx];
         if (!rawBufferPromiseMap[fname]) {
-          const url = getPortalAudioUrl(fname);
-          rawBufferPromiseMap[fname] = fetch(url, { cache: 'force-cache' })
-            .then(function (res) {
-              if (!res || !res.ok) return null;
-              return res.arrayBuffer();
-            })
-            .catch(function () {
-              delete rawBufferPromiseMap[fname];
-              return null;
-            });
+          rawBufferPromiseMap[fname] = fetch(getPortalAudioUrl(fname), { cache: 'force-cache' })
+            .then(function (res) { return (res && res.ok) ? res.arrayBuffer() : null; })
+            .catch(function () { delete rawBufferPromiseMap[fname]; return null; });
         }
         return rawBufferPromiseMap[fname];
       }
@@ -1838,13 +1853,11 @@
       function parsePcm16WavClean(ctx, arrayBuf) {
         try {
           if (!ctx || !arrayBuf || arrayBuf.byteLength < 48) return null;
-          const v = new DataView(arrayBuf);
+          var v = new DataView(arrayBuf);
           if (v.getUint32(0, false) !== 0x52494646 || v.getUint32(8, false) !== 0x57415645) return null;
-
-          let off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
+          var off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
           while (off + 8 <= arrayBuf.byteLength) {
-            const id = v.getUint32(off, false);
-            const sz = v.getUint32(off + 4, true);
+            var id = v.getUint32(off, false), sz = v.getUint32(off + 4, true);
             if (id === 0x666D7420) {
               fmt = v.getUint16(off + 8, true);
               ch = Math.max(1, v.getUint16(off + 10, true));
@@ -1852,77 +1865,58 @@
               bps = v.getUint16(off + 22, true);
             } else if (id === 0x64617461) {
               dOff = off + 8;
-              const rem = arrayBuf.byteLength - dOff;
+              var rem = arrayBuf.byteLength - dOff;
               dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
               break;
             }
             off += 8 + sz + (sz % 2);
           }
-
           if (fmt !== 1 || bps !== 16 || dOff < 0 || dSz < 4) return null;
-          const frames = Math.floor(dSz / (ch * 2));
-          const buf = ctx.createBuffer(ch, frames, sr);
-          const fadeIn = Math.min(Math.floor(sr * 0.012), Math.floor(frames * 0.08));
-          const fadeOut = Math.min(Math.floor(sr * 0.024), Math.floor(frames * 0.10));
-
-          for (let c = 0; c < ch; c++) {
-            const out = buf.getChannelData(c);
-            let sum = 0;
-            for (let i = 0; i < frames; i++) {
-              const s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
-              const f = s < 0 ? s / 32768 : s / 32767;
-              out[i] = f;
-              sum += f;
+          var frames = Math.floor(dSz / (ch * 2));
+          var buf = ctx.createBuffer(ch, frames, sr);
+          var fadeIn = Math.min(Math.floor(sr * 0.012), Math.floor(frames * 0.08));
+          var fadeOut = Math.min(Math.floor(sr * 0.024), Math.floor(frames * 0.10));
+          for (var c = 0; c < ch; c++) {
+            var out = buf.getChannelData(c), sum = 0;
+            for (var i = 0; i < frames; i++) {
+              var s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
+              var f = s < 0 ? s / 32768 : s / 32767;
+              out[i] = f; sum += f;
             }
-            const dc = frames > 0 ? (sum / frames) : 0;
-            for (let j = 0; j < frames; j++) {
-              let val = out[j] - dc;
-              if (j < fadeIn) {
-                val *= 0.5 * (1 - Math.cos(Math.PI * (j / fadeIn)));
-              } else if (j >= frames - fadeOut) {
-                val *= 0.5 * (1 - Math.cos(Math.PI * ((frames - 1 - j) / fadeOut)));
-              }
+            var dc = frames > 0 ? (sum / frames) : 0;
+            for (var j = 0; j < frames; j++) {
+              var val = out[j] - dc;
+              if (j < fadeIn) val *= 0.5 * (1 - Math.cos(Math.PI * (j / fadeIn)));
+              else if (j >= frames - fadeOut) val *= 0.5 * (1 - Math.cos(Math.PI * ((frames - 1 - j) / fadeOut)));
               out[j] = Math.max(-0.98, Math.min(0.98, val));
             }
           }
           return buf;
-        } catch (_) {
-          return null;
-        }
+        } catch (_) { return null; }
       }
 
       async function getDecodedTrackBuffer(idx) {
-        const fname = PORTAL_AUDIO_FILES[idx];
+        var fname = PORTAL_AUDIO_FILES[idx];
         if (!fname) return null;
         if (decodedAudioBufMap[fname]) return decodedAudioBufMap[fname];
-
-        const ctx = ensurePortalAudioContext();
-        const ab = await fetchTrackArrayBuffer(idx);
-        if (!ab || ab.byteLength < 64) return null;
-        if (!ctx) return null;
-
-        let buf = parsePcm16WavClean(ctx, ab);
+        var ctx = ensurePortalAudioContext();
+        var ab = await fetchTrackArrayBuffer(idx);
+        if (!ab || ab.byteLength < 64 || !ctx) return null;
+        var buf = parsePcm16WavClean(ctx, ab);
         if (!buf) {
           buf = await new Promise(function (resolve) {
             try {
-              const p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
+              var p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
               if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
-            } catch (_) {
-              resolve(null);
-            }
+            } catch (_) { resolve(null); }
           });
         }
         if (buf) decodedAudioBufMap[fname] = buf;
         return buf;
       }
 
-      function warmPortalWelcomeAudioPipeline() {
-        fetchTrackArrayBuffer(0);
-        fetchTrackArrayBuffer(1);
-      }
-
       function updatePortalVoiceUi() {
-        const segTag = 'Portal (' + gwCurrentSegNum + '/' + gwTotalSegs + ' • TH/EN)';
+        var segTag = 'Portal (' + gwCurrentSegNum + '/' + gwTotalSegs + ' • TH/EN)';
         if (portalVoiceLabel) {
           if (gwVoiceLoading) portalVoiceLabel.textContent = '⏳ ' + segTag;
           else if (gwVoicePlaying) portalVoiceLabel.textContent = '⏸ ' + segTag;
@@ -1938,38 +1932,30 @@
       function stopActivePlaybackNodes() {
         clearTimeout(activeGapTimer);
         activeGapTimer = null;
-
         if (activeWebSource) {
-          const src = activeWebSource;
-          const gn = activeWebGain;
-          activeWebSource = null;
-          activeWebGain = null;
+          var src = activeWebSource, gn = activeWebGain;
+          activeWebSource = null; activeWebGain = null;
           try {
             src.onended = null;
             if (gn && portalAudioCtx && portalAudioCtx.state === 'running') {
-              const now = portalAudioCtx.currentTime;
-              const curVal = Number.isFinite(gn.gain.value) ? gn.gain.value : 0.0001;
+              var now = portalAudioCtx.currentTime;
+              var curVal = Number.isFinite(gn.gain.value) ? gn.gain.value : 0.0001;
               gn.gain.cancelScheduledValues(now);
               gn.gain.setValueAtTime(Math.max(0.0001, curVal), now);
               gn.gain.linearRampToValueAtTime(0.0001, now + 0.016);
               src.stop(now + 0.022);
               setTimeout(function () { try { src.disconnect(); gn.disconnect(); } catch (_) {} }, 70);
             } else {
-              src.stop();
-              src.disconnect();
-              if (gn) gn.disconnect();
+              src.stop(); src.disconnect(); if (gn) gn.disconnect();
             }
           } catch (_) {}
         }
-
-        try {
-          fallbackAudioEl.onplaying = null;
-          fallbackAudioEl.onended = null;
-          fallbackAudioEl.onerror = null;
-          fallbackAudioEl.pause();
-          fallbackAudioEl.currentTime = 0;
-        } catch (_) {}
-
+        if (fallbackAudioEl) {
+          try {
+            fallbackAudioEl.onplaying = null; fallbackAudioEl.onended = null; fallbackAudioEl.onerror = null;
+            fallbackAudioEl.pause(); fallbackAudioEl.currentTime = 0;
+          } catch (_) {}
+        }
         if (activeFallbackBlobUrl) {
           try { URL.revokeObjectURL(activeFallbackBlobUrl); } catch (_) {}
           activeFallbackBlobUrl = null;
@@ -1986,119 +1972,78 @@
         updatePortalVoiceUi();
       }
 
-      // ฟังก์ชันเดียวสมบูรณ์ (แก้ปัญหาประกาศฟังก์ชันซ้ำ + เชื่อม Auto-Ducking ครบทั้งเริ่มพูดและพูดจบ)
       async function playPortalTrackAt(idx, myToken) {
         if (gwVoiceToken !== myToken) return;
         if (idx >= PORTAL_AUDIO_FILES.length) {
-          gwVoicePlaying = false;
-          gwVoiceLoading = false;
-          gwCurrentSegNum = 1;
+          gwVoicePlaying = false; gwVoiceLoading = false; gwCurrentSegNum = 1;
           setDawnMusicDucked(false);
           updatePortalVoiceUi();
           return;
         }
-
         gwCurrentSegNum = idx + 1;
         gwVoicePlaying = true;
         gwVoiceLoading = true;
         setDawnMusicDucked(true);
         updatePortalVoiceUi();
 
-        if (idx + 1 < PORTAL_AUDIO_FILES.length) {
-          fetchTrackArrayBuffer(idx + 1);
-        }
+        if (idx + 1 < PORTAL_AUDIO_FILES.length) fetchTrackArrayBuffer(idx + 1);
 
-        const scheduleNext = function () {
+        var scheduleNext = function () {
           if (gwVoiceToken !== myToken) return;
-          const gapMs = PORTAL_GAPS_MS[idx] || 0;
-          if (gapMs > 0) {
-            activeGapTimer = setTimeout(function () {
-              playPortalTrackAt(idx + 1, myToken);
-            }, gapMs);
-          } else {
-            playPortalTrackAt(idx + 1, myToken);
-          }
+          var gapMs = PORTAL_GAPS_MS[idx] || 0;
+          if (gapMs > 0) activeGapTimer = setTimeout(function () { playPortalTrackAt(idx + 1, myToken); }, gapMs);
+          else playPortalTrackAt(idx + 1, myToken);
         };
 
-        const ctx = ensurePortalAudioContext();
+        var ctx = ensurePortalAudioContext();
         await resumeAudioCtxSafely(ctx);
         if (gwVoiceToken !== myToken) return;
 
-        const audioBuf = ctx ? await getDecodedTrackBuffer(idx) : null;
+        var audioBuf = ctx ? await getDecodedTrackBuffer(idx) : null;
         if (gwVoiceToken !== myToken) return;
 
         if (ctx && portalOutBus && audioBuf && ctx.state === 'running') {
           stopActivePlaybackNodes();
           try {
-            const src = ctx.createBufferSource();
-            const gainNode = ctx.createGain();
-            const t0 = ctx.currentTime + 0.015;
-
+            var src = ctx.createBufferSource();
+            var gainNode = ctx.createGain();
+            var t0 = ctx.currentTime + 0.015;
             gainNode.gain.setValueAtTime(0.0001, t0);
             gainNode.gain.linearRampToValueAtTime(1.0, t0 + 0.012);
-
             src.buffer = audioBuf;
             src.connect(gainNode);
             gainNode.connect(portalOutBus);
-
-            activeWebSource = src;
-            activeWebGain = gainNode;
+            activeWebSource = src; activeWebGain = gainNode;
             gwVoiceLoading = false;
             updatePortalVoiceUi();
-
             src.onended = function () {
-              if (activeWebSource === src) {
-                activeWebSource = null;
-                activeWebGain = null;
-              }
+              if (activeWebSource === src) { activeWebSource = null; activeWebGain = null; }
               try { src.disconnect(); gainNode.disconnect(); } catch (_) {}
-              if (gwVoiceToken !== myToken) return;
-              scheduleNext();
+              if (gwVoiceToken === myToken) scheduleNext();
             };
             src.start(t0);
             return;
           } catch (_) {}
         }
 
-        // ด่านสำรอง: เล่นจาก RAM Blob URL
-        const ab = await fetchTrackArrayBuffer(idx);
+        if (!fallbackAudioEl) { scheduleNext(); return; }
+        var ab = await fetchTrackArrayBuffer(idx);
         if (gwVoiceToken !== myToken) return;
-        if (!ab || ab.byteLength < 64) {
-          scheduleNext();
-          return;
-        }
+        if (!ab || ab.byteLength < 64) { scheduleNext(); return; }
 
         stopActivePlaybackNodes();
         try {
-          const blobUrl = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
+          var blobUrl = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
           activeFallbackBlobUrl = blobUrl;
-
-          fallbackAudioEl.onplaying = function () {
-            if (gwVoiceToken !== myToken) return;
-            gwVoiceLoading = false;
-            updatePortalVoiceUi();
-          };
-          fallbackAudioEl.onended = function () {
-            if (gwVoiceToken !== myToken) return;
-            scheduleNext();
-          };
-          fallbackAudioEl.onerror = function () {
-            if (gwVoiceToken !== myToken) return;
-            scheduleNext();
-          };
-
+          fallbackAudioEl.onplaying = function () { if (gwVoiceToken === myToken) { gwVoiceLoading = false; updatePortalVoiceUi(); } };
+          fallbackAudioEl.onended = function () { if (gwVoiceToken === myToken) scheduleNext(); };
+          fallbackAudioEl.onerror = function () { if (gwVoiceToken === myToken) scheduleNext(); };
           fallbackAudioEl.src = blobUrl;
           fallbackAudioEl.load();
-          const playPromise = fallbackAudioEl.play();
+          var playPromise = fallbackAudioEl.play();
           if (playPromise && typeof playPromise.then === 'function') {
-            playPromise.then(function () {
-              if (gwVoiceToken !== myToken) return;
-              gwVoiceLoading = false;
-              updatePortalVoiceUi();
-            }).catch(function () {
-              if (gwVoiceToken !== myToken) return;
-              stopGwVoice();
-            });
+            playPromise.then(function () { if (gwVoiceToken === myToken) { gwVoiceLoading = false; updatePortalVoiceUi(); } })
+              .catch(function () { if (gwVoiceToken === myToken) stopGwVoice(); });
           }
         } catch (_) {
           if (gwVoiceToken === myToken) stopGwVoice();
@@ -2108,14 +2053,11 @@
       function startPortalWelcomeNarration() {
         ensurePortalAudioContext();
         stopGwVoice();
-        const myToken = ++gwVoiceToken;
+        var myToken = ++gwVoiceToken;
         playPortalTrackAt(0, myToken);
       }
 
-      window.addEventListener('rjcloud:before-transition', function () {
-        stopGwVoice();
-        stopDawnAmbientMusic(false);
-      });
+      window.addEventListener('rjcloud:before-transition', function () { stopGwVoice(); stopDawnAmbientMusic(false); });
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
           if (gwVoicePlaying) stopGwVoice();
@@ -2124,177 +2066,98 @@
       });
 
       // ======================================================================
-      // 3. WELCOME INTRO OVERLAY -> REVEAL + STAGED BOOT
+      // 4. WELCOME INTRO DISMISS & NAVIGATION
       // ======================================================================
-      let introDismissed = false;
-      let heavyCardsBooted = false;
+      var introDismissed = false;
+      var heavyCardsBooted = false;
 
-      function scheduleLowPriority(fn, delayMs) {
-        setTimeout(function () {
-          if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(function () { fn(); }, { timeout: 600 });
-          } else {
-            fn();
-          }
-        }, delayMs);
-      }
-
-      function stageBootHeavyCards(immediate) {
+      function stageBootCards(immediate) {
         if (heavyCardsBooted) return;
         heavyCardsBooted = true;
         if (immediate) {
+          bootQuantumAtomCanvas();
           bootPortalPeachCard();
-          bootPortalNichaCard2D();
         } else {
-          // บูตการ์ด 2D คุณฌิชา (น้ำหนักเบา) ก่อน แล้วค่อยบูต 3D ต้นท้อ 1 ตัวแบบ Idle
-          scheduleLowPriority(bootPortalNichaCard2D, 140);
-          scheduleLowPriority(bootPortalPeachCard, 360);
+          setTimeout(bootQuantumAtomCanvas, 90);
+          setTimeout(bootPortalPeachCard, 280);
         }
-      }
-
-      function positionIntroCardExact() {
-        if (!portalIntroCard || introDismissed) return;
-        try {
-          const vw = window.innerWidth || 1280;
-          const vh = window.innerHeight || 720;
-          const headerEl = document.getElementById('portalTopHeader');
-          const headerH = headerEl ? Math.ceil(headerEl.getBoundingClientRect().height) : 56;
-
-          const targetW = Math.max(280, Math.min(vw - 28, 720));
-          const targetH = Math.max(410, Math.min(vh - headerH - 44, 580));
-
-          const leftPx = Math.round((vw - targetW) * 0.5);
-          const topPx = Math.round(headerH + 16 + Math.max(0, (vh - headerH - 32 - targetH) * 0.5));
-
-          portalIntroCard.style.width = Math.round(targetW) + 'px';
-          portalIntroCard.style.height = Math.round(targetH) + 'px';
-          portalIntroCard.style.left = leftPx + 'px';
-          portalIntroCard.style.top = topPx + 'px';
-          portalIntroCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
-          introFxCtrl.resize();
-        } catch (_) {}
       }
 
       function dismissIntroAndStartWelcome(ev) {
         if (introDismissed) return;
         introDismissed = true;
-
         spawnWelcomeRipple(portalIntroCard, ev);
         introFxCtrl.stop();
 
         if (portalIntroOverlay) portalIntroOverlay.classList.add('is-docking');
-
-        if (portalIntroCard && welcomeCard) {
-          const fromR = portalIntroCard.getBoundingClientRect();
-          const toR = welcomeCard.getBoundingClientRect();
-          const dx = (toR.left + toR.width * 0.5) - (fromR.left + fromR.width * 0.5);
-          const dy = (toR.top + toR.height * 0.5) - (fromR.top + fromR.height * 0.5);
-          const sx = Math.max(0.35, Math.min(1.65, toR.width / Math.max(1, fromR.width)));
-          const sy = Math.max(0.30, Math.min(1.15, toR.height / Math.max(1, fromR.height)));
-
-          portalIntroCard.classList.add('is-gliding');
-          requestAnimationFrame(function () {
-            portalIntroCard.style.transform =
-              'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0) scale(' + sx.toFixed(4) + ', ' + sy.toFixed(4) + ')';
-            portalIntroCard.classList.add('is-fading-out');
-          });
-        }
-
         if (bentoGrid) {
           bentoGrid.classList.remove('is-intro-waiting');
           bentoGrid.classList.add('is-intro-revealing');
         }
         if (portalAudioBar) portalAudioBar.classList.add('is-visible');
 
-        let musicPref = 'on';
+        var musicPref = 'on';
         try { musicPref = sessionStorage.getItem('coerj_music_pref') || 'on'; } catch (_) {}
-        if (musicPref !== 'off') {
-          startDawnAmbientMusic(false);
-        }
+        if (musicPref !== 'off') startDawnAmbientMusic(false);
         startPortalWelcomeNarration();
 
         setTimeout(function () {
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           dockFxCtrl.start();
-          fitHeadlineText();
-          stageBootHeavyCards(false);
-        }, 720);
+          stageBootCards(false);
+        }, 560);
       }
 
       if (portalIntroCard) {
         portalIntroCard.addEventListener('click', dismissIntroAndStartWelcome);
         portalIntroCard.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            dismissIntroAndStartWelcome(null);
-          }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissIntroAndStartWelcome(null); }
         });
       }
-
       if (welcomeCard) {
         welcomeCard.addEventListener('click', function (ev) {
           spawnWelcomeRipple(welcomeCard, ev);
-          if (gwVoicePlaying || gwVoiceLoading) {
-            stopGwVoice();
-          } else {
-            startPortalWelcomeNarration();
-          }
+          if (gwVoicePlaying || gwVoiceLoading) stopGwVoice();
+          else startPortalWelcomeNarration();
         });
       }
-
       if (portalVoiceBtn) {
         portalVoiceBtn.addEventListener('click', function () {
-          if (gwVoicePlaying || gwVoiceLoading) {
-            stopGwVoice();
-          } else {
-            startPortalWelcomeNarration();
-          }
+          if (gwVoicePlaying || gwVoiceLoading) stopGwVoice();
+          else startPortalWelcomeNarration();
         });
       }
-
       if (portalMusicBtn) {
         portalMusicBtn.addEventListener('click', function () {
-          if (musicRunning) {
-            stopDawnAmbientMusic(true);
-          } else {
-            startDawnAmbientMusic(true);
-          }
+          if (musicRunning) stopDawnAmbientMusic(true);
+          else startDawnAmbientMusic(true);
         });
       }
-
       if (moonlitBentoCard) {
         moonlitBentoCard.addEventListener('click', function () {
-          stopGwVoice();
-          stopDawnAmbientMusic(false);
-          const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          stopGwVoice(); stopDawnAmbientMusic(false);
+          var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
           try {
             localStorage.setItem('rjcloud_theme_v3', curTheme);
             localStorage.setItem('rjcloud_theme_v2', curTheme);
-            localStorage.setItem('rjcloud_portal_theme_v2', curTheme);
           } catch (_) {}
         });
       }
 
-      // ======================================================================
-      // 4. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0
-      // ======================================================================
       function resetSpatialFocus() {
         if (!bentoGrid) return;
         bentoGrid.classList.remove('is-focusing');
         [welcomeCard, videoPortalCard, moonlitBentoCard].forEach(function (el) {
-          if (!el) return;
-          el.classList.remove('card-recede', 'card-spotlight', 'card-spotlight-video');
+          if (el) el.classList.remove('card-recede', 'card-spotlight');
         });
       }
 
       function navigateUltraSmoothToWebsite() {
-        stopGwVoice();
-        stopDawnAmbientMusic(false);
-        const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        stopGwVoice(); stopDawnAmbientMusic(false);
+        var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
         try {
           localStorage.setItem('rjcloud_theme_v3', curTheme);
           localStorage.setItem('rjcloud_theme_v2', curTheme);
-          localStorage.setItem('rjcloud_portal_theme_v2', curTheme);
           sessionStorage.setItem('coerj_seamless_entry', 'portal');
           sessionStorage.setItem('coerj_auto_narrate', '1');
           sessionStorage.setItem('coerj_music_pref', musicRunning ? 'on' : 'off');
@@ -2302,13 +2165,12 @@
 
         if (bentoGrid) {
           bentoGrid.classList.add('is-focusing');
-          if (videoPortalCard) videoPortalCard.classList.add('card-spotlight', 'card-spotlight-video');
+          if (videoPortalCard) videoPortalCard.classList.add('card-spotlight');
           if (welcomeCard) welcomeCard.classList.add('card-recede');
           if (moonlitBentoCard) moonlitBentoCard.classList.add('card-recede');
         }
 
-        const nextUrl = WEBSITE_ORGAN_CLOUD_URL + '?from=portal&autoplay=1&theme=' + encodeURIComponent(curTheme);
-
+        var nextUrl = WEBSITE_ORGAN_CLOUD_URL + '?from=portal&autoplay=1&theme=' + encodeURIComponent(curTheme);
         if (window.__COERJ_IS_REAL_HOST && window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.navigate === 'function') {
           window.RJCLOUD_TRANSITION.navigate(nextUrl, {
             title: 'กำลังเข้าสู่ website organ cloud 2.0...',
@@ -2318,28 +2180,18 @@
           });
           return;
         }
-
         if (seamlessNavVeil) seamlessNavVeil.classList.add('is-active');
-
         if (!window.__COERJ_IS_REAL_HOST) {
           setTimeout(function () {
             if (seamlessVeilTitle) seamlessVeilTitle.textContent = 'พร้อมเข้าสู่ website organ cloud 2.0 แล้วค่ะ';
             if (seamlessSandboxNotice) seamlessSandboxNotice.classList.remove('hidden');
-          }, 380);
+          }, 360);
           return;
         }
-
-        setTimeout(function () {
-          try { window.location.href = nextUrl; } catch (_) {}
-        }, 380);
+        setTimeout(function () { try { window.location.href = nextUrl; } catch (_) {} }, 360);
       }
 
-      if (videoPortalCard) {
-        videoPortalCard.addEventListener('click', function (e) {
-          e.preventDefault();
-          navigateUltraSmoothToWebsite();
-        });
-      }
+      if (videoPortalCard) videoPortalCard.addEventListener('click', function (e) { e.preventDefault(); navigateUltraSmoothToWebsite(); });
       if (seamlessBackPortalBtn) {
         seamlessBackPortalBtn.addEventListener('click', function () {
           if (seamlessSandboxNotice) seamlessSandboxNotice.classList.add('hidden');
@@ -2349,41 +2201,17 @@
         });
       }
 
-      window.addEventListener('pageshow', function (ev) {
-        if (ev && ev.persisted) {
-          if (seamlessNavVeil) seamlessNavVeil.classList.remove('is-active');
-          if (seamlessSandboxNotice) seamlessSandboxNotice.classList.add('hidden');
-          resetSpatialFocus();
-        }
-      });
-
-      function fitHeadlineText() {
-        try {
-          const hMain = document.getElementById('fitCliffHeadline');
-          const hYear = document.getElementById('fitCliffYear');
-          if (hMain) hMain.style.fontSize = '';
-          if (hYear) hYear.style.fontSize = '';
-        } catch (_) {}
-      }
-
       // ======================================================================
-      // 5. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY (3D ตัวเดียวของหน้า Portal)
+      // 5. CARD 2: DAWN PEACH SANCTUARY (3D ตัวเดียวของหน้า Portal)
       // ======================================================================
       function bootPortalPeachCard() {
-        const stage = videoPortalCard;
-        let activeBgCanvas = document.getElementById('moonlitPortalCanvas');
-        const pCanvas = document.getElementById('portalPetals3dCanvas');
+        var stage = videoPortalCard;
+        var activeBgCanvas = document.getElementById('moonlitPortalCanvas');
+        var pCanvas = document.getElementById('portalPetals3dCanvas');
         if (!stage || !activeBgCanvas) return;
 
-        let mountedExternal = false;
-        let fallbackRunning = false;
-        let canvasLockedBy2D = false;
-        let fallbackRaf = null;
-        let petalsRaf = null;
-        let petalsStarted = false;
-        let cleanupFallbackResize = null;
-        let cleanupPetalsResize = null;
-        let peachCardVisible = true;
+        var mountedExternal = false, fallbackRunning = false, canvasLockedBy2D = false;
+        var fallbackRaf = null, petalsRaf = null, petalsStarted = false, peachCardVisible = true;
 
         if (typeof IntersectionObserver !== 'undefined') {
           try {
@@ -2393,15 +2221,9 @@
           } catch (_) {}
         }
 
-        function stopRedundant2DPetals() {
-          if (petalsRaf) { cancelAnimationFrame(petalsRaf); petalsRaf = null; }
-          if (typeof cleanupPetalsResize === 'function') { cleanupPetalsResize(); cleanupPetalsResize = null; }
-          if (pCanvas) pCanvas.style.display = 'none';
-        }
-
         function acquireFreshBgCanvas() {
           if (!canvasLockedBy2D) return activeBgCanvas;
-          const fresh = document.createElement('canvas');
+          var fresh = document.createElement('canvas');
           fresh.id = 'moonlitPortalCanvas';
           fresh.className = activeBgCanvas.className;
           fresh.setAttribute('aria-hidden', 'true');
@@ -2415,209 +2237,187 @@
           if (mountedExternal) return true;
           if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
             mountedExternal = true;
-            if (fallbackRaf) { cancelAnimationFrame(fallbackRaf); fallbackRaf = null; }
-            if (typeof cleanupFallbackResize === 'function') { cleanupFallbackResize(); cleanupFallbackResize = null; }
-            fallbackRunning = false;
-            stopRedundant2DPetals();
-            const gpuCanvas = acquireFreshBgCanvas();
-            window.RJCLOUD_HERO_PEACH.mount({
-              stage: stage,
-              canvas: gpuCanvas,
-              bgCanvas: gpuCanvas,
-              autoCycle: true,
-              windPower: 0.9
-            });
+            if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
+            if (petalsRaf) cancelAnimationFrame(petalsRaf);
+            if (pCanvas) pCanvas.style.display = 'none';
+            var gpuCanvas = acquireFreshBgCanvas();
+            window.RJCLOUD_HERO_PEACH.mount({ stage: stage, canvas: gpuCanvas, bgCanvas: gpuCanvas, autoCycle: true, windPower: 0.9 });
             return true;
           }
           return false;
         }
 
-        function startFallbackPetalsIfNeeded() {
-          if (mountedExternal || petalsStarted || !pCanvas) return;
-          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          const pCtx = pCanvas.getContext('2d');
-          if (!pCtx) return;
-          petalsStarted = true;
-          pCanvas.style.display = 'block';
-
-          const TOTAL = IS_MOBILE_VIEW ? 14 : 22;
-          const petals = Array.from({ length: TOTAL }, function (_, i) {
-            return {
-              x: Math.random(),
-              y: Math.random(),
-              vx: 0.028 + Math.random() * 0.036,
-              vy: 0.014 + Math.random() * 0.022,
-              sz: 4.5 + Math.random() * 5.5,
-              ph: Math.random() * Math.PI * 2,
-              tone: i % 3
-            };
-          });
-
-          let PW = 480, PH = 460;
-          function resizeP() {
-            PW = Math.max(240, Math.round(stage.offsetWidth || 480));
-            PH = Math.max(240, Math.round(stage.offsetHeight || 460));
-            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
-            pCanvas.width = Math.round(PW * dpr);
-            pCanvas.height = Math.round(PH * dpr);
-            pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          }
-          resizeP();
-          window.addEventListener('resize', resizeP);
-          cleanupPetalsResize = function () { window.removeEventListener('resize', resizeP); };
-
-          function renderPetals(now) {
-            if (mountedExternal) return;
-            petalsRaf = requestAnimationFrame(renderPetals);
-            if (document.hidden || !peachCardVisible || isUserScrolling) return;
-            const t = now * 0.001;
-            pCtx.clearRect(0, 0, PW, PH);
-            for (let i = 0; i < petals.length; i++) {
-              const p = petals[i];
-              const px = ((p.x + t * p.vx + Math.sin(t + p.ph) * 0.03) % 1.15) * PW - PW * 0.05;
-              const py = ((p.y + t * p.vy) % 1.05) * PH;
-              pCtx.save();
-              pCtx.translate(px, py);
-              pCtx.rotate(t * 1.2 + p.ph);
-              pCtx.fillStyle = p.tone === 0 ? 'rgba(255, 240, 246, 0.86)' : (p.tone === 1 ? 'rgba(249, 168, 212, 0.82)' : 'rgba(254, 243, 199, 0.80)');
-              pCtx.beginPath();
-              pCtx.ellipse(0, 0, p.sz, p.sz * 0.52, 0, 0, Math.PI * 2);
-              pCtx.fill();
-              pCtx.restore();
-            }
-          }
-          petalsRaf = requestAnimationFrame(renderPetals);
-        }
-
         function startPreviewDawnFallback() {
           if (mountedExternal || fallbackRunning) return;
-          const ctx = activeBgCanvas.getContext('2d');
+          var ctx = activeBgCanvas.getContext('2d');
           if (!ctx) return;
           canvasLockedBy2D = true;
           fallbackRunning = true;
-          startFallbackPetalsIfNeeded();
 
-          let bloom = 0.28, cycleT = 0, lastTs = performance.now(), lastDraw = 0;
-          const resize = function () {
-            const w = Math.max(260, Math.round(stage.offsetWidth || 480));
-            const h = Math.max(260, Math.round(stage.offsetHeight || 460));
-            const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
-            activeBgCanvas.width = Math.round(w * dpr);
-            activeBgCanvas.height = Math.round(h * dpr);
+          if (!petalsStarted && pCanvas) {
+            var pCtx = pCanvas.getContext('2d');
+            if (pCtx) {
+              petalsStarted = true;
+              pCanvas.style.display = 'block';
+              var petals = Array.from({ length: IS_MOBILE_VIEW ? 12 : 20 }, function (_, i) {
+                return { x: Math.random(), y: Math.random(), vx: 0.026 + Math.random() * 0.032, vy: 0.014 + Math.random() * 0.020, sz: 4.5 + Math.random() * 5, ph: Math.random() * Math.PI * 2, tone: i % 3 };
+              });
+              var PW = 480, PH = 460;
+              var resizeP = function () {
+                PW = Math.max(240, Math.round(stage.offsetWidth || 480));
+                PH = Math.max(240, Math.round(stage.offsetHeight || 460));
+                var dpr = IS_MOBILE_VIEW ? 1.2 : Math.min(window.devicePixelRatio || 1, 1.6);
+                pCanvas.width = Math.round(PW * dpr); pCanvas.height = Math.round(PH * dpr);
+                pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              };
+              resizeP();
+              window.addEventListener('resize', resizeP);
+              var renderPetals = function (now) {
+                if (mountedExternal) return;
+                petalsRaf = requestAnimationFrame(renderPetals);
+                if (document.hidden || !peachCardVisible || isUserScrolling) return;
+                var t = now * 0.001;
+                pCtx.clearRect(0, 0, PW, PH);
+                for (var i = 0; i < petals.length; i++) {
+                  var p = petals[i];
+                  var px = ((p.x + t * p.vx + Math.sin(t + p.ph) * 0.03) % 1.15) * PW - PW * 0.05;
+                  var py = ((p.y + t * p.vy) % 1.05) * PH;
+                  pCtx.save(); pCtx.translate(px, py); pCtx.rotate(t * 1.2 + p.ph);
+                  pCtx.fillStyle = p.tone === 0 ? 'rgba(255,240,246,0.86)' : (p.tone === 1 ? 'rgba(249,168,212,0.82)' : 'rgba(254,243,199,0.80)');
+                  pCtx.beginPath(); pCtx.ellipse(0, 0, p.sz, p.sz * 0.52, 0, 0, Math.PI * 2); pCtx.fill(); pCtx.restore();
+                }
+              };
+              petalsRaf = requestAnimationFrame(renderPetals);
+            }
+          }
+
+          var bloom = 0.4, lastDraw = 0;
+          var resize = function () {
+            var w = Math.max(260, Math.round(stage.offsetWidth || 480));
+            var h = Math.max(260, Math.round(stage.offsetHeight || 460));
+            var dpr = IS_MOBILE_VIEW ? 1.2 : Math.min(window.devicePixelRatio || 1, 1.6);
+            activeBgCanvas.width = Math.round(w * dpr); activeBgCanvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           };
           resize();
           window.addEventListener('resize', resize);
-          cleanupFallbackResize = function () { window.removeEventListener('resize', resize); };
+          var boughs = [[-0.58, -0.30], [-0.46, -0.52], [-0.26, -0.68], [0.02, -0.74], [0.28, -0.66], [0.48, -0.50], [0.58, -0.28]];
 
-          const moods = [
-            { top: [19, 32, 68], mid: [106, 79, 120], hor: [247, 178, 168], sea: [54, 74, 114], sunY: 0.28 },
-            { top: [31, 50, 93], mid: [148, 102, 92], hor: [255, 198, 128], sea: [52, 56, 74], sunY: 0.25 },
-            { top: [40, 98, 173], mid: [117, 176, 224], hor: [242, 224, 214], sea: [46, 102, 138], sunY: 0.22 }
-          ];
-          const boughs = [[-0.58, -0.30], [-0.46, -0.52], [-0.26, -0.68], [0.02, -0.74], [0.28, -0.66], [0.48, -0.50], [0.58, -0.28]];
-          const mixC = function (a, b, s) {
-            return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * s) + ',' + Math.round(a[1] + (b[1] - a[1]) * s) + ',' + Math.round(a[2] + (b[2] - a[2]) * s) + ')';
-          };
-
-          function tick(now) {
+          var tick = function (now) {
             if (mountedExternal) return;
             fallbackRaf = requestAnimationFrame(tick);
-            if (document.hidden || !peachCardVisible || isUserScrolling) { lastTs = now; return; }
-            if (IS_MOBILE_VIEW && (now - lastDraw) < 30) return;
+            if (document.hidden || !peachCardVisible || isUserScrolling) return;
+            if ((now - lastDraw) < 34) return;
             lastDraw = now;
-            const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
-            lastTs = now;
-            const t = now * 0.001;
-            const W = stage.offsetWidth || 480, H = stage.offsetHeight || 460;
-
-            bloom = Math.min(1, bloom + dt * 0.035);
-            cycleT = (cycleT + dt) % 31.5;
-            const ph = cycleT / 10.5, i0 = Math.floor(ph) % 3, i1 = (i0 + 1) % 3;
-            const u = Math.max(0, Math.min(1, (ph - Math.floor(ph) - 0.18) / 0.76));
-            const s = u * u * u * (u * (u * 6 - 15) + 10);
-            const m0 = moods[i0], m1 = moods[i1];
-
-            const horY = H * 0.54;
-            const sky = ctx.createLinearGradient(0, 0, 0, horY);
-            sky.addColorStop(0, mixC(m0.top, m1.top, s));
-            sky.addColorStop(0.55, mixC(m0.mid, m1.mid, s));
-            sky.addColorStop(1, mixC(m0.hor, m1.hor, s));
+            var t = now * 0.001, W = stage.offsetWidth || 480, H = stage.offsetHeight || 460;
+            bloom = Math.min(1, bloom + 0.002);
+            var horY = H * 0.54;
+            var sky = ctx.createLinearGradient(0, 0, 0, horY);
+            sky.addColorStop(0, '#132044'); sky.addColorStop(0.55, '#6a4f78'); sky.addColorStop(1, '#f7b2a8');
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horY);
 
-            const sx = W * 0.25, sy = H * (m0.sunY + (m1.sunY - m0.sunY) * s), sr = Math.min(W, H) * 0.055;
-            const sg = ctx.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 6.5);
+            var sx = W * 0.25, sy = H * 0.27, sr = Math.max(10, Math.min(W, H) * 0.055);
+            var sg = ctx.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 6.5);
             sg.addColorStop(0, 'rgba(255,250,232,0.96)'); sg.addColorStop(0.28, 'rgba(255,218,178,0.42)'); sg.addColorStop(1, 'rgba(253,186,174,0)');
             ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr * 6.5, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
 
-            const sea = ctx.createLinearGradient(0, horY, 0, H);
-            sea.addColorStop(0, mixC(m0.sea, m1.sea, s)); sea.addColorStop(0.55, '#19243c'); sea.addColorStop(1, '#090e1c');
+            var sea = ctx.createLinearGradient(0, horY, 0, H);
+            sea.addColorStop(0, '#364a72'); sea.addColorStop(0.55, '#19243c'); sea.addColorStop(1, '#090e1c');
             ctx.fillStyle = sea; ctx.fillRect(0, horY, W, H - horY);
 
-            const cliff = ctx.createLinearGradient(0, H * 0.56, 0, H);
+            var cliff = ctx.createLinearGradient(0, H * 0.56, 0, H);
             cliff.addColorStop(0, '#302b3c'); cliff.addColorStop(0.5, '#191a26'); cliff.addColorStop(1, '#090c16');
             ctx.fillStyle = cliff;
-            ctx.beginPath();
-            ctx.moveTo(W * 0.22, H * 0.62);
-            ctx.quadraticCurveTo(W * 0.50, H * 0.57, W * 0.78, H * 0.62);
-            ctx.lineTo(W * 1.04, H); ctx.lineTo(-W * 0.04, H); ctx.closePath();
-            ctx.fill();
+            ctx.beginPath(); ctx.moveTo(W * 0.22, H * 0.62); ctx.quadraticCurveTo(W * 0.50, H * 0.57, W * 0.78, H * 0.62);
+            ctx.lineTo(W * 1.04, H); ctx.lineTo(-W * 0.04, H); ctx.closePath(); ctx.fill();
 
-            const rx = W * 0.50, ry = H * 0.66, S = Math.min(W * 0.48, H * 0.56);
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = '#2d1c2a'; ctx.lineWidth = Math.max(6, S * 0.055);
+            var rx = W * 0.50, ry = H * 0.66, S = Math.min(W * 0.48, H * 0.56);
+            ctx.lineCap = 'round'; ctx.strokeStyle = '#2d1c2a'; ctx.lineWidth = Math.max(6, S * 0.055);
             ctx.beginPath(); ctx.moveTo(rx + S * 0.02, ry); ctx.quadraticCurveTo(rx - S * 0.02, ry - S * 0.22, rx - S * 0.04, ry - S * 0.42); ctx.stroke();
 
             boughs.forEach(function (b, idx) {
-              const sway = Math.sin(t * 1.15 + idx * 0.8) * 2.8;
-              const bx = rx + b[0] * S + sway, by = ry + b[1] * S;
+              var sway = Math.sin(t * 1.15 + idx * 0.8) * 2.8;
+              var bx = rx + b[0] * S + sway, by = ry + b[1] * S;
               ctx.lineWidth = Math.max(2.5, S * 0.022); ctx.strokeStyle = '#3b2434';
               ctx.beginPath(); ctx.moveTo(rx - S * 0.03, ry - S * 0.34); ctx.lineTo(bx, by); ctx.stroke();
-              const rad = S * 0.24 * (0.55 + 0.45 * bloom);
-              const cg = ctx.createRadialGradient(bx, by, 3, bx, by, rad);
+              var rad = Math.max(12, S * 0.24 * (0.55 + 0.45 * bloom));
+              var cg = ctx.createRadialGradient(bx, by, 3, bx, by, rad);
               cg.addColorStop(0, 'rgba(255,250,252,0.96)'); cg.addColorStop(0.55, 'rgba(251,168,208,0.68)'); cg.addColorStop(1, 'rgba(244,114,182,0)');
               ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill();
             });
-          }
+          };
           fallbackRaf = requestAnimationFrame(tick);
         }
 
         if (!tryMountExternal()) {
           if (!window.__COERJ_IS_REAL_HOST) startPreviewDawnFallback();
           else {
-            let tries = 0;
-            const iv = setInterval(function () {
+            var tries = 0;
+            var iv = setInterval(function () {
               tries += 1;
               if (tryMountExternal()) clearInterval(iv);
-              else if (window.__COERJ_ENGINE_FAILED) { clearInterval(iv); startPreviewDawnFallback(); }
-              else if (tries === 18 && !fallbackRunning) startPreviewDawnFallback();
-              else if (tries >= 120) { clearInterval(iv); if (!fallbackRunning) startPreviewDawnFallback(); }
+              else if (window.__COERJ_ENGINE_FAILED || tries === 18) {
+                if (window.__COERJ_ENGINE_FAILED) clearInterval(iv);
+                if (!fallbackRunning) startPreviewDawnFallback();
+              } else if (tries >= 100) clearInterval(iv);
             }, 100);
           }
         }
       }
 
       // ======================================================================
-      // 6. BOTTOM-RIGHT CARD (E-LEARNING): LIGHTWEIGHT 2D LOUNGE (ถอด 3D คุณฌิชาออกแล้ว)
-      //    - ไม่โหลด Three.js ไม่โหลดโมเดล .GLB 20MB -> ไม่แย่ง CPU/GPU กับเสียง 100%
-      //    - จำกัดเฟรม ~24fps และหยุดวาดเมื่อพ้นหน้าจอหรือขณะเลื่อนจอ
+      // 6. CARD 3: QUANTUM ATOM COLLISION & FISSION 2D ENGINE (~30fps • ZERO WEBGL)
       // ======================================================================
-      function bootPortalNichaCard2D() {
-        const stage = moonlitBentoCard;
-        const host = document.getElementById('nichaPortalHost');
+      function bootQuantumAtomCanvas() {
+        var stage = moonlitBentoCard;
+        var host = document.getElementById('quantumAtomHost');
+        var pitEl = document.getElementById('aiPitWell');
         if (!stage || !host) return;
 
         host.innerHTML = '';
-        const cv = document.createElement('canvas');
+        var cv = document.createElement('canvas');
         cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
         host.appendChild(cv);
-        const ctx = cv.getContext('2d');
+        var ctx = cv.getContext('2d');
         if (!ctx) return;
 
-        let cardVisible = true;
-        let lastDraw = 0;
-        let W = 720, H = 520;
+        var W = 720, H = 520, cardVisible = true, lastDraw = 0, lastCollisionTs = 0;
+        var palette = ['#38bdf8', '#5eead4', '#a78bfa', '#f472b6', '#fef08a'];
+        var atoms = [];
+        var shockwaves = [];
+        var sparks = [];
+
+        function spawnAtom(x, y, vx, vy, r, gen) {
+          var col = palette[Math.floor(Math.random() * palette.length)];
+          atoms.push({
+            x: x !== undefined ? x : (W * (0.14 + Math.random() * 0.72)),
+            y: y !== undefined ? y : (H * (0.16 + Math.random() * 0.62)),
+            vx: vx !== undefined ? vx : ((Math.random() - 0.5) * 2.1 || 1.1),
+            vy: vy !== undefined ? vy : ((Math.random() - 0.5) * 1.9 || -0.9),
+            r: r || (14 + Math.random() * 10),
+            gen: gen || 0,
+            color: col,
+            tilt: Math.random() * Math.PI,
+            phase: Math.random() * Math.PI * 2,
+            cool: 28,
+            life: gen > 0 ? 220 : 9999
+          });
+        }
+
+        function resize() {
+          W = Math.max(300, Math.round(stage.offsetWidth || 720));
+          H = Math.max(420, Math.round(stage.offsetHeight || 520));
+          var dpr = IS_MOBILE_VIEW ? 1.2 : Math.min(window.devicePixelRatio || 1, 1.5);
+          cv.width = Math.round(W * dpr);
+          cv.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        var initCount = IS_MOBILE_VIEW ? 6 : 9;
+        for (var i = 0; i < initCount; i++) spawnAtom();
 
         if (typeof IntersectionObserver !== 'undefined') {
           try {
@@ -2627,127 +2427,198 @@
           } catch (_) {}
         }
 
-        function resize() {
-          W = Math.max(300, Math.round(stage.offsetWidth || 720));
-          H = Math.max(420, Math.round(stage.offsetHeight || 520));
-          const dpr = IS_MOBILE_VIEW ? 1.2 : Math.min(window.devicePixelRatio || 1, 1.5);
-          cv.width = Math.round(W * dpr);
-          cv.height = Math.round(H * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        function triggerFission(cx, cy, colA, colB) {
+          shockwaves.push({ x: cx, y: cy, r: 6, maxR: 125, alpha: 0.95, color: colA });
+          shockwaves.push({ x: cx, y: cy, r: 2, maxR: 82, alpha: 0.85, color: '#ffffff' });
+
+          var sparkCount = IS_MOBILE_VIEW ? 10 : 18;
+          for (var s = 0; s < sparkCount; s++) {
+            var a = Math.random() * Math.PI * 2;
+            var sp = 1.6 + Math.random() * 4.4;
+            sparks.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp,
+              r: 1.4 + Math.random() * 2.2,
+              alpha: 1,
+              color: s % 3 === 0 ? '#ffffff' : (s % 2 === 0 ? colA : colB)
+            });
+          }
+
+          if (pitEl) {
+            pitEl.style.borderBottomColor = 'rgba(165, 243, 252, 0.88)';
+            setTimeout(function () {
+              if (pitEl) pitEl.style.borderBottomColor = '';
+            }, 340);
+          }
         }
-        resize();
-        window.addEventListener('resize', resize);
 
-        function drawLoungeFrame(now) {
-          requestAnimationFrame(drawLoungeFrame);
-          if (document.hidden || !cardVisible || isUserScrolling) return;
-          if ((now - lastDraw) < 42) return; // ~24fps ประหยัด CPU/GPU สุดๆ
-          lastDraw = now;
-
-          const t = now * 0.001;
-
-          // ผนังห้องรับรองโทนอุ่น
-          const wallGrad = ctx.createLinearGradient(0, 0, W, H);
-          wallGrad.addColorStop(0, '#547394');
-          wallGrad.addColorStop(0.32, '#8b7b6e');
-          wallGrad.addColorStop(0.70, '#46382e');
-          wallGrad.addColorStop(1, '#191411');
-          ctx.fillStyle = wallGrad;
-          ctx.fillRect(0, 0, W, H);
-
-          // หน้าต่างกระจกวิวยามเช้า
-          const winW = W * 0.44, winH = H * 0.64;
-          const skyWin = ctx.createLinearGradient(0, 0, winW, winH);
-          skyWin.addColorStop(0, '#72a4d6');
-          skyWin.addColorStop(0.55, '#c6dff2');
-          skyWin.addColorStop(1, '#f4dfc8');
-          ctx.fillStyle = skyWin;
-          ctx.fillRect(0, 0, winW, winH);
-
-          // อนุสาวรีย์และเส้นขอบฟ้าเบลอเบาๆ นอกหน้าต่าง
-          ctx.fillStyle = 'rgba(72, 92, 118, 0.30)';
-          ctx.beginPath();
-          ctx.moveTo(winW * 0.45, winH * 0.24);
-          ctx.lineTo(winW * 0.53, winH * 0.78);
-          ctx.lineTo(winW * 0.37, winH * 0.78);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillRect(0, winH * 0.76, winW, winH * 0.24);
-
-          // กรอบหน้าต่าง
-          ctx.strokeStyle = '#2a201a';
-          ctx.lineWidth = 6;
-          ctx.strokeRect(0, 0, winW, winH);
-          ctx.beginPath();
-          ctx.moveTo(winW * 0.5, 0);
-          ctx.lineTo(winW * 0.5, winH);
-          ctx.stroke();
-
-          // ลำแสงแดดอุ่นส่องเฉียงเข้าห้องรับรอง
-          const sunRay = ctx.createLinearGradient(winW * 0.28, H * 0.12, W * 0.86, H * 0.74);
-          sunRay.addColorStop(0, 'rgba(255, 246, 224, 0.36)');
-          sunRay.addColorStop(0.6, 'rgba(255, 232, 198, 0.10)');
-          sunRay.addColorStop(1, 'rgba(255, 232, 198, 0)');
-          ctx.fillStyle = sunRay;
-          ctx.fillRect(0, 0, W, H);
-
-          // ผนังไม้ระแนงและโซฟาห้องรับรอง
-          ctx.fillStyle = '#d4c6b7';
-          ctx.fillRect(winW, 0, W - winW, H * 0.68);
-          ctx.fillStyle = 'rgba(84, 64, 48, 0.13)';
-          for (let y = 14; y < H * 0.68; y += 16) ctx.fillRect(winW, y, W - winW, 2);
-          ctx.fillStyle = '#473327';
-          ctx.fillRect(W * 0.44, H * 0.43, W * 0.48, H * 0.34);
-
-          // ภาพประกอบคุณฌิชา 2D มินิมอลพร้อมจังหวะหายใจนุ่มนวล
-          const breath = Math.sin(t * 1.35) * 2.2;
-          const cx = W * 0.72, cy = H * 0.40 + breath;
-          const sc = Math.min(W, H) * 0.0018;
-
-          const halo = ctx.createRadialGradient(cx, cy - 10 * sc, 12 * sc, cx, cy, 175 * sc);
-          halo.addColorStop(0, 'rgba(255, 236, 214, 0.34)');
-          halo.addColorStop(0.55, 'rgba(94, 234, 212, 0.16)');
-          halo.addColorStop(1, 'rgba(20, 18, 16, 0)');
+        function drawAtom(a, t) {
+          var nr = Math.max(3.5, a.r * 0.34);
+          var halo = ctx.createRadialGradient(a.x, a.y, 1, a.x, a.y, a.r * 1.9);
+          halo.addColorStop(0, a.color);
+          halo.addColorStop(0.45, 'rgba(56, 189, 248, 0.16)');
+          halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
           ctx.fillStyle = halo;
-          ctx.beginPath(); ctx.arc(cx, cy, 175 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(a.x, a.y, a.r * 1.9, 0, Math.PI * 2); ctx.fill();
 
+          // 3 Electron Orbit Rings
           ctx.save();
-          ctx.translate(cx, cy);
-          ctx.scale(sc, sc);
-          ctx.fillStyle = '#1b1a20';
-          ctx.beginPath(); ctx.ellipse(0, -52, 46, 54, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f2cfc0';
-          ctx.beginPath(); ctx.ellipse(0, -44, 34, 42, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#3c6e71';
-          ctx.beginPath(); ctx.arc(-13, -46, 5.5, 0, Math.PI * 2); ctx.arc(13, -46, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.translate(a.x, a.y);
+          for (var ring = 0; ring < 3; ring++) {
+            ctx.save();
+            ctx.rotate(a.tilt + (ring * Math.PI) / 3 + t * 0.35);
+            ctx.strokeStyle = 'rgba(165, 243, 252, 0.28)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, a.r * 1.45, a.r * 0.52, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            var eAng = t * (2.6 + ring * 0.6) + a.phase + ring * 2.1;
+            var ex = Math.cos(eAng) * a.r * 1.45;
+            var ey = Math.sin(eAng) * a.r * 0.52;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(ex, ey, 2.0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+
+          // Nucleus core
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(-11.5, -47.5, 2, 0, Math.PI * 2); ctx.arc(14.5, -47.5, 2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ecc4b4';
-          ctx.fillRect(-12, -5, 24, 24);
-          ctx.fillStyle = '#f1f5f9';
-          ctx.beginPath();
-          ctx.moveTo(-66, 130);
-          ctx.quadraticCurveTo(-64, 22, -24, 16);
-          ctx.lineTo(24, 16);
-          ctx.quadraticCurveTo(64, 22, 66, 130);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, nr * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = a.color;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath(); ctx.arc(0, 0, nr, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        requestAnimationFrame(drawLoungeFrame);
+
+        function loop(now) {
+          requestAnimationFrame(loop);
+          if (document.hidden || !cardVisible || isUserScrolling) return;
+          if ((now - lastDraw) < 33) return;
+          lastDraw = now;
+          var t = now * 0.001;
+
+          try {
+            ctx.clearRect(0, 0, W, H);
+
+            // Subtle ambient grid glow
+            var bgGlow = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.6);
+            bgGlow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+            bgGlow.addColorStop(0.55, 'rgba(129, 140, 248, 0.07)');
+            bgGlow.addColorStop(1, 'rgba(3, 7, 18, 0)');
+            ctx.fillStyle = bgGlow;
+            ctx.fillRect(0, 0, W, H);
+
+            // Update atoms & subtle center attraction so collisions happen naturally
+            for (var i = atoms.length - 1; i >= 0; i--) {
+              var a = atoms[i];
+              a.x += a.vx;
+              a.y += a.vy;
+              if (a.cool > 0) a.cool -= 1;
+              a.life -= 1;
+
+              // Gentle drift toward center field
+              a.vx += (W * 0.5 - a.x) * 0.00008;
+              a.vy += (H * 0.44 - a.y) * 0.00008;
+
+              // Speed clamp
+              var spd = Math.hypot(a.vx, a.vy);
+              if (spd > 3.2) { a.vx *= 3.2 / spd; a.vy *= 3.2 / spd; }
+              else if (spd < 0.7) { a.vx *= 1.08; a.vy *= 1.08; }
+
+              if (a.x < 24 || a.x > W - 24) a.vx *= -1;
+              if (a.y < 24 || a.y > H - 24) a.vy *= -1;
+              a.x = Math.max(20, Math.min(W - 20, a.x));
+              a.y = Math.max(20, Math.min(H - 20, a.y));
+
+              if (a.life <= 0) atoms.splice(i, 1);
+            }
+
+            // Detect Collisions -> Fission into child atoms
+            for (var p = 0; p < atoms.length; p++) {
+              for (var q = p + 1; q < atoms.length; q++) {
+                var A = atoms[p], B = atoms[q];
+                if (A.cool > 0 || B.cool > 0) continue;
+                var dx = B.x - A.x, dy = B.y - A.y;
+                var dist = Math.hypot(dx, dy);
+                if (dist < (A.r + B.r) * 1.15) {
+                  var mx = (A.x + B.x) * 0.5, my = (A.y + B.y) * 0.5;
+                  triggerFission(mx, my, A.color, B.color);
+                  lastCollisionTs = now;
+
+                  // Elastic bounce + fission split
+                  var ang = Math.atan2(dy, dx) || 0.4;
+                  A.vx = -Math.cos(ang) * 2.2; A.vy = -Math.sin(ang) * 2.2; A.cool = 48;
+                  B.vx = Math.cos(ang) * 2.2;  B.vy = Math.sin(ang) * 2.2;  B.cool = 48;
+
+                  if (atoms.length < (IS_MOBILE_VIEW ? 10 : 14)) {
+                    spawnAtom(mx, my, Math.cos(ang + 1.3) * 2.6, Math.sin(ang + 1.3) * 2.6, Math.max(9, A.r * 0.68), A.gen + 1);
+                    spawnAtom(mx, my, Math.cos(ang - 1.3) * 2.6, Math.sin(ang - 1.3) * 2.6, Math.max(9, B.r * 0.68), B.gen + 1);
+                  }
+                }
+              }
+            }
+
+            // Keep population lively
+            if (atoms.length < (IS_MOBILE_VIEW ? 5 : 8)) spawnAtom();
+
+            // Periodic guaranteed fission spark if quiet > 3.5s
+            if (now - lastCollisionTs > 3500 && atoms.length >= 2) {
+              var a0 = atoms[0], a1 = atoms[1];
+              var dir = Math.atan2(a1.y - a0.y, a1.x - a0.x);
+              a0.vx = Math.cos(dir) * 2.5; a0.vy = Math.sin(dir) * 2.5;
+              a1.vx = -Math.cos(dir) * 2.5; a1.vy = -Math.sin(dir) * 2.5;
+              lastCollisionTs = now - 1600;
+            }
+
+            // Draw Shockwaves
+            for (var sw = shockwaves.length - 1; sw >= 0; sw--) {
+              var wv = shockwaves[sw];
+              wv.r += 3.8;
+              wv.alpha *= 0.90;
+              ctx.save();
+              ctx.strokeStyle = wv.color;
+              ctx.globalAlpha = Math.max(0, wv.alpha);
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+              if (wv.alpha < 0.03 || wv.r > wv.maxR) shockwaves.splice(sw, 1);
+            }
+
+            // Draw Energy Sparks
+            for (var sp = sparks.length - 1; sp >= 0; sp--) {
+              var sk = sparks[sp];
+              sk.x += sk.vx; sk.y += sk.vy;
+              sk.vx *= 0.95; sk.vy *= 0.95;
+              sk.alpha -= 0.032;
+              if (sk.alpha <= 0) { sparks.splice(sp, 1); continue; }
+              ctx.save();
+              ctx.fillStyle = sk.color;
+              ctx.globalAlpha = Math.max(0, sk.alpha);
+              ctx.beginPath(); ctx.arc(sk.x, sk.y, sk.r, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+
+            // Draw Atoms
+            for (var k = 0; k < atoms.length; k++) drawAtom(atoms[k], t);
+          } catch (_) {}
+        }
+        requestAnimationFrame(loop);
       }
 
       // ======================================================================
-      // 7. INSTANT DOM-READY BOOTSTRAP
+      // 7. INSTANT BOOTSTRAP
       // ======================================================================
-      let portalBooted = false;
+      var portalBooted = false;
       function bootPortalAllOnce() {
         if (portalBooted) return;
         portalBooted = true;
 
-        let skipIntroForCards = false;
+        var skipIntroForCards = false;
         try {
-          const p = new URLSearchParams(window.location.search);
+          var p = new URLSearchParams(window.location.search);
           skipIntroForCards = p.get('view') === 'cards' || window.location.hash === '#cards';
         } catch (_) {}
 
@@ -2761,27 +2632,23 @@
           if (portalAudioBar) portalAudioBar.classList.add('is-visible');
         }
 
-        try { fitHeadlineText(); } catch (_) {}
         try { dockFxCtrl.renderOnce(); } catch (_) {}
 
         if (!introDismissed) {
-          positionIntroCardExact();
           try { introFxCtrl.start(); } catch (_) {}
         } else {
           try { dockFxCtrl.start(); } catch (_) {}
-          stageBootHeavyCards(true);
+          stageBootCards(true);
         }
 
-        setTimeout(warmPortalWelcomeAudioPipeline, 260);
+        setTimeout(function () {
+          fetchTrackArrayBuffer(0);
+          fetchTrackArrayBuffer(1);
+        }, 280);
 
         window.addEventListener('resize', function () {
-          fitHeadlineText();
-          if (!introDismissed) {
-            positionIntroCardExact();
-            dockFxCtrl.renderOnce();
-          } else {
-            dockFxCtrl.resize();
-          }
+          if (!introDismissed) introFxCtrl.resize();
+          else dockFxCtrl.resize();
         });
       }
 
@@ -2790,9 +2657,6 @@
       } else {
         bootPortalAllOnce();
       }
-      window.addEventListener('load', function () {
-        if (!introDismissed) positionIntroCardExact();
-      }, { once: true });
     })();
   </script>
 </body>
