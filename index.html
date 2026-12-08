@@ -499,6 +499,134 @@
       50% { transform: translate3d(0, -4px, 0); }
     }
 
+    /* Crystal Glass Crest & Specular Shimmering Light Reflection (120fps GPU-Only) */
+    .rj-glass-crest {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      overflow: visible;
+      isolation: isolate;
+    }
+    .rj-glass-orb {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 245, 250, 0.80) 44%, rgba(255, 232, 242, 0.54) 76%, rgba(253, 230, 138, 0.34) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px) saturate(165%);
+      -webkit-backdrop-filter: blur(10px) saturate(165%);
+      box-shadow:
+        0 12px 30px -6px rgba(244, 114, 182, 0.38),
+        0 0 22px -2px rgba(253, 230, 138, 0.30),
+        inset 0 4px 10px rgba(255, 255, 255, 0.95),
+        inset 0 -6px 12px rgba(200, 51, 87, 0.20),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    }
+    /* Domed Convex Glass Top Specular Highlight */
+    .rj-glass-orb::before {
+      content: "";
+      position: absolute;
+      top: 4%;
+      left: 11%;
+      right: 11%;
+      height: 44%;
+      border-radius: 9999px / 85%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.28) 62%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+    /* Sweeping Diagonal Glass Light Reflection Beam */
+    .rj-glass-orb::after {
+      content: "";
+      position: absolute;
+      inset: -45%;
+      background: linear-gradient(
+        112deg,
+        transparent 34%,
+        rgba(255, 255, 255, 0.18) 42%,
+        rgba(255, 255, 255, 0.92) 48%,
+        rgba(255, 250, 230, 0.88) 51%,
+        rgba(255, 255, 255, 0.20) 56%,
+        rgba(255, 255, 255, 0.72) 59%,
+        transparent 65%
+      );
+      transform: translate3d(-115%, 0, 0);
+      pointer-events: none;
+      z-index: 4;
+      will-change: transform;
+      animation: rjGlassSweep 4.4s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+    }
+    @keyframes rjGlassSweep {
+      0%, 16% { transform: translate3d(-115%, 0, 0); }
+      52%, 100% { transform: translate3d(115%, 0, 0); }
+    }
+    .rj-glass-logo {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 9999px;
+      filter: drop-shadow(0 1px 2px rgba(200, 51, 87, 0.22));
+    }
+    /* Crisp 4-Point Diamond Starlight Glints Around Glass Bevel */
+    .rj-glint {
+      position: absolute;
+      pointer-events: none;
+      z-index: 6;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(253, 230, 138, 0.85));
+    }
+    .rj-glint-1 {
+      top: -5px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      animation: rjSparkleTwinkle 3.2s ease-in-out infinite;
+    }
+    .rj-glint-2 {
+      bottom: 2px;
+      left: -4px;
+      width: 16px;
+      height: 16px;
+      animation: rjSparkleTwinkle 3.8s ease-in-out 1.35s infinite;
+    }
+    .rj-glint-3 {
+      top: 14%;
+      left: -3px;
+      width: 12px;
+      height: 12px;
+      animation: rjSparkleTwinkle 4.2s ease-in-out 2.25s infinite;
+    }
+    @keyframes rjSparkleTwinkle {
+      0%, 100% { opacity: 0.16; transform: scale(0.45) rotate(0deg); }
+      38% { opacity: 1; transform: scale(1.16) rotate(45deg); }
+      52% { opacity: 0.72; transform: scale(0.90) rotate(68deg); }
+      72% { opacity: 0.22; transform: scale(0.50) rotate(90deg); }
+    }
+    /* Compact Glass Crest Variant (Header & Transition Curtain) */
+    .rj-glass-crest-sm .rj-glass-orb {
+      border-width: 1px;
+      box-shadow:
+        0 4px 12px -2px rgba(200, 51, 87, 0.26),
+        inset 0 2px 5px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 6px rgba(200, 51, 87, 0.15);
+    }
+    .rj-glass-crest-sm .rj-glint-1 {
+      top: -4px;
+      right: -3px;
+      width: 14px;
+      height: 14px;
+    }
+
     .ecg-stroke {
       stroke-dasharray: 280;
       stroke-dashoffset: 280;
@@ -723,7 +851,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       .orbital-ring-slow, .orbital-ring-rev, .peach-emblem-wrap,
-      .ecg-stroke, .cta-halo-ring, .bilingual-th, .bilingual-en {
+      .ecg-stroke, .cta-halo-ring, .bilingual-th, .bilingual-en,
+      .rj-glass-orb::after, .rj-glint {
         animation: none !important;
       }
       .bilingual-en { display: none !important; }
@@ -761,15 +890,27 @@
 
       <!-- Center Grand Royal Dawn Hero Composition -->
       <div class="relative z-20 my-auto py-4 flex flex-col items-center text-center gap-3 sm:gap-4">
-        <div class="peach-emblem-wrap w-20 h-20 sm:w-24 sm:h-24 rounded-full p-2 overflow-hidden" style="background: radial-gradient(circle, rgba(255,255,255,0.96) 0%, rgba(255,244,250,0.90) 68%, rgba(253,230,138,0.38) 100%); border: 1.5px solid rgba(253,230,138,0.62); box-shadow: 0 10px 28px -8px rgba(244,114,182,0.45), inset 0 1px 0 rgba(255,255,255,0.95);">
-          <img
-            src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
-            alt="โลโก้โรงพยาบาลราชวิถี"
-            class="w-full h-full object-contain rounded-full relative z-10"
-            loading="eager"
-            decoding="async"
-            onerror="this.onerror=null;this.src='https://placehold.co/96x96/fff5f8/c83357?text=RJ';"
-          />
+        <div class="peach-emblem-wrap rj-glass-crest w-20 h-20 sm:w-24 sm:h-24">
+          <div class="rj-glass-orb p-2">
+            <img
+              src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+              alt="โลโก้โรงพยาบาลราชวิถี"
+              class="rj-glass-logo"
+              loading="eager"
+              decoding="async"
+              onerror="this.onerror=null;this.src='https://placehold.co/96x96/fff5f8/c83357?text=RJ';"
+            />
+          </div>
+          <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" fill="#ffffff" />
+            <circle cx="12" cy="12" r="2.6" fill="#fef08a" />
+          </svg>
+          <svg class="rj-glint rj-glint-2" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" fill="#fffbeb" />
+          </svg>
+          <svg class="rj-glint rj-glint-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#fbcfe8" />
+          </svg>
         </div>
 
         <div class="royal-gold-title font-display text-6xl sm:text-7xl md:text-[76px] leading-none m-0">welcome</div>
@@ -824,15 +965,20 @@
     <!-- Top Portal Bar (z-[100] so Light/Dark toggle & audio controls stay interactive) -->
     <header id="portalTopHeader" class="relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-9 h-9 rounded-full flex items-center justify-center p-1 overflow-hidden shrink-0" style="background: var(--shell-bg); box-shadow: var(--btn-shadow-pressed); border: 1px solid var(--card-border);">
-          <img
-            src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
-            alt="โลโก้โรงพยาบาลราชวิถี"
-            class="w-full h-full object-contain rounded-full"
-            loading="eager"
-            decoding="async"
-            onerror="this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';"
-          />
+        <span class="rj-glass-crest rj-glass-crest-sm w-10 h-10 shrink-0">
+          <span class="rj-glass-orb p-1">
+            <img
+              src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+              alt="โลโก้โรงพยาบาลราชวิถี"
+              class="rj-glass-logo"
+              loading="eager"
+              decoding="async"
+              onerror="this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';"
+            />
+          </span>
+          <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" fill="#ffffff" />
+          </svg>
         </span>
         <div class="leading-tight min-w-0">
           <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block truncate">
@@ -847,7 +993,7 @@
       <div class="flex items-center gap-2">
         <div id="portalAudioBar" class="portal-audio-bar">
           <button id="portalVoiceBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold">
-            <span id="portalVoiceLabel">▶ เสียง AI</span>
+            <span id="portalVoiceLabel">▶ Portal (1/5 • TH/EN)</span>
           </button>
           <button id="portalMusicBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold">
             <span id="portalMusicLabel">♪ เพลง: ปิด</span>
@@ -877,15 +1023,27 @@
 
         <!-- Left: Crest + Welcome Typography -->
         <div class="relative z-20 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-          <div class="peach-emblem-wrap w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-full p-1.5 overflow-hidden shrink-0" style="background: radial-gradient(circle, rgba(255,255,255,0.96) 0%, rgba(255,244,250,0.90) 68%, rgba(253,230,138,0.38) 100%); border: 1.5px solid rgba(253,230,138,0.60); box-shadow: 0 8px 24px -6px rgba(244,114,182,0.42), inset 0 1px 0 rgba(255,255,255,0.95);">
-            <img
-              src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
-              alt="โลโก้โรงพยาบาลราชวิถี"
-              class="w-full h-full object-contain rounded-full relative z-10"
-              loading="eager"
-              decoding="async"
-              onerror="this.onerror=null;this.src='https://placehold.co/80x80/fff5f8/c83357?text=RJ';"
-            />
+          <div class="peach-emblem-wrap rj-glass-crest w-16 h-16 sm:w-[76px] sm:h-[76px] shrink-0">
+            <div class="rj-glass-orb p-1.5">
+              <img
+                src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+                alt="โลโก้โรงพยาบาลราชวิถี"
+                class="rj-glass-logo"
+                loading="eager"
+                decoding="async"
+                onerror="this.onerror=null;this.src='https://placehold.co/80x80/fff5f8/c83357?text=RJ';"
+              />
+            </div>
+            <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" fill="#ffffff" />
+              <circle cx="12" cy="12" r="2.6" fill="#fef08a" />
+            </svg>
+            <svg class="rj-glint rj-glint-2" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 0 L14.2 9.8 L24 12 L14.2 14.2 L12 24 L9.8 14.2 L0 12 L9.8 9.8 Z" fill="#fffbeb" />
+            </svg>
+            <svg class="rj-glint rj-glint-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="#fbcfe8" />
+            </svg>
           </div>
 
           <div class="space-y-1.5">
@@ -925,7 +1083,7 @@
             <span class="text-amber-300">✦</span>
             <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
           </div>
-          <span id="welcomeVoiceHint" class="text-[11px] font-mono text-teal-200/90">🔊 แตะการ์ดเพื่อฟังเสียง AI ต้อนรับ (ไทย / EN)</span>
+          <span id="welcomeVoiceHint" class="text-[11px] font-mono text-teal-200/90">🔊 แตะการ์ดเพื่อฟังเสียง Portal (1/5 • TH/EN)</span>
         </div>
       </section>
 
@@ -1054,13 +1212,18 @@
 
   <!-- Ultra-Smooth Cross-Page Dawn Dissolve Curtain (Fallback & Sandbox Preview) -->
   <div id="seamlessNavVeil" class="seamless-nav-veil" aria-hidden="true">
-    <span class="w-12 h-12 rounded-full p-1.5 flex items-center justify-center overflow-hidden bg-white/95 shadow-md border border-amber-200/60">
-      <img
-        src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
-        alt="โลโก้โรงพยาบาลราชวิถี"
-        class="w-full h-full object-contain rounded-full"
-        onerror="this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';"
-      />
+    <span class="rj-glass-crest rj-glass-crest-sm w-12 h-12 shrink-0">
+      <span class="rj-glass-orb p-1.5">
+        <img
+          src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
+          alt="โลโก้โรงพยาบาลราชวิถี"
+          class="rj-glass-logo"
+          onerror="this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';"
+        />
+      </span>
+      <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" fill="#ffffff" />
+      </svg>
     </span>
     <span id="seamlessVeilTitle" class="font-display font-bold text-sm sm:text-base tracking-wide">กำลังเข้าสู่ website organ cloud 2.0...</span>
     <div id="seamlessSandboxNotice" class="hidden max-w-md mx-4 mt-2 p-5 rounded-3xl text-center space-y-3" style="background: var(--shell-bg); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); color: var(--shell-text);">
@@ -1084,7 +1247,7 @@
       // ======================================================================
       // 1. CONSTANTS, DOM REFERENCES, THEME TOGGLE & LIVE THAILAND CLOCK
       // ======================================================================
-      const PORTAL_AUDIO_CACHE_VER = '202795';
+      const PORTAL_AUDIO_CACHE_VER = '202796';
       const GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       const AI_VOICE_NAME = 'Sulafat';
       const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -1178,23 +1341,106 @@
       }
 
       // ======================================================================
-      // 2. LIGHTWEIGHT WELCOME SPARKLE CANVAS & TAP RIPPLE + AUDIO HELPERS
+      // 3. HYBRID EDGE AUDIO ENGINE + AMBIENT WARM PAD MUSIC (PORTAL 1/5..5/5 TH/EN)
       // ======================================================================
-      function spawnWelcomeRipple(hostEl, ev) {
-        if (!hostEl) return;
+      const PORTAL_WELCOME_SEGMENTS = [
+        {
+          key: 'portal_b1', edgeFile: 'portal-b1',
+          altEdgeFiles: ['portal-b1-th', 'portal-1', 'portal-01', 'portal-th-1', 'welcome-b1', 'welcome-1', 'welcome-01', 'gateway-b1', 'portal-welcome-1', 'b1'],
+          lang: 'th-TH', gapAfterMs: 120,
+          text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
+        },
+        {
+          key: 'portal_b2', edgeFile: 'portal-b2',
+          altEdgeFiles: ['portal-b2-th', 'portal-2', 'portal-02', 'portal-th-2', 'welcome-b2', 'welcome-2', 'welcome-02', 'gateway-b2', 'portal-welcome-2', 'b2'],
+          lang: 'th-TH', gapAfterMs: 120,
+          text: 'เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิต... ท่านสามารถเลือกเข้าสู่หน้าเว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ เพื่อชมหอสังเกตการณ์กายวิภาคสามมิติและสถิติสภากาชาดไทย'
+        },
+        {
+          key: 'portal_b3', edgeFile: 'portal-b3',
+          altEdgeFiles: ['portal-b3-th', 'portal-3', 'portal-03', 'portal-th-3', 'welcome-b3', 'welcome-3', 'welcome-03', 'gateway-b3', 'portal-welcome-3', 'b3'],
+          lang: 'th-TH', gapAfterMs: 160,
+          text: 'หรือเข้าสู่ระบบ อีเลิร์นนิง เอไอ สกิลแล็บ กับคุณฌิชา เพื่อฝึกทักษะการสื่อสารและการดูแลผู้บริจาคอวัยวะสู่มาตรฐานปี 2027 ค่ะ'
+        },
+        {
+          key: 'portal_b4_en', edgeFile: 'portal-b4-en',
+          altEdgeFiles: ['portal-b4', 'portal-4', 'portal-04', 'portal-en-1', 'welcome-b4-en', 'welcome-b4', 'welcome-4', 'welcome-04', 'gateway-b4-en', 'gateway-b4', 'portal-welcome-4', 'b4-en', 'b4'],
+          lang: 'en-US', gapAfterMs: 120,
+          text: 'Welcome to Organ Cloud 2.0, the Center of Excellence in Organ Transplantation at Rajavithi Hospital. Because one donor can save up to eight lives.'
+        },
+        {
+          key: 'portal_b5_en', edgeFile: 'portal-b5-en',
+          altEdgeFiles: ['portal-b5', 'portal-5', 'portal-05', 'portal-en-2', 'welcome-b5-en', 'welcome-b5', 'welcome-5', 'welcome-05', 'gateway-b5-en', 'gateway-b5', 'portal-welcome-5', 'b5-en', 'b5'],
+          lang: 'en-US', gapAfterMs: 0,
+          text: 'Choose our Website portal to explore interactive 3D anatomy and live Thai Red Cross statistics, or enter our e-Learning AI Skill Lab with Nicha toward the 2027 standard. Thank you.'
+        }
+      ];
+
+      // ชุดชื่อไฟล์เฉพาะหน้า Gateway Portal (1/5 .. 5/5 TH/EN) เท่านั้น — ห้ามดึงไฟล์ website-b1..b5 มาเล่นผิดหน้า
+      const PORTAL_PACK_PATTERNS = [
+        { files: ['portal-b1', 'portal-b2', 'portal-b3', 'portal-b4-en', 'portal-b5-en'], single: false },
+        { files: ['portal-b1', 'portal-b2', 'portal-b3', 'portal-b4', 'portal-b5'], single: false },
+        { files: ['portal-b1-th', 'portal-b2-th', 'portal-b3-th', 'portal-b4-en', 'portal-b5-en'], single: false },
+        { files: ['portal-1', 'portal-2', 'portal-3', 'portal-4', 'portal-5'], single: false },
+        { files: ['portal-01', 'portal-02', 'portal-03', 'portal-04', 'portal-05'], single: false },
+        { files: ['portal-th-1', 'portal-th-2', 'portal-th-3', 'portal-en-1', 'portal-en-2'], single: false },
+        { files: ['welcome-b1', 'welcome-b2', 'welcome-b3', 'welcome-b4-en', 'welcome-b5-en'], single: false },
+        { files: ['welcome-b1', 'welcome-b2', 'welcome-b3', 'welcome-b4', 'welcome-b5'], single: false },
+        { files: ['gateway-b1', 'gateway-b2', 'gateway-b3', 'gateway-b4-en', 'gateway-b5-en'], single: false },
+        { files: ['welcome-1', 'welcome-2', 'welcome-3', 'welcome-4', 'welcome-5'], single: false },
+        { files: ['welcome-01', 'welcome-02', 'welcome-03', 'welcome-04', 'welcome-05'], single: false },
+        { files: ['portal-welcome-1', 'portal-welcome-2', 'portal-welcome-3', 'portal-welcome-4', 'portal-welcome-5'], single: false },
+        { files: ['b1', 'b2', 'b3', 'b4-en', 'b5-en'], single: false },
+        { files: ['b1', 'b2', 'b3', 'b4', 'b5'], single: false },
+        { files: ['portal-welcome'], single: true }
+      ];
+
+      let gwAudioCtx = null;
+      let gwVoiceMaster = null;
+      let gwActiveVoiceSrc = null;
+      let gwActiveHtmlAudio = null;
+      let gwActiveBlobUrl = null;
+      let gwIosAudioEl = null;
+      let gwGestureUnlocked = false;
+      let gwVoicePlaying = false;
+      let gwVoiceLoading = false;
+      let gwVoiceToken = 0;
+      let gwCurrentSegNum = 1;
+      let gwTotalSegs = PORTAL_WELCOME_SEGMENTS.length;
+      const gwBufferCache = {};
+      const gwRawAudioCache = {};
+      const gwInflightMap = {};
+      const gwMissingUrls = {};
+      let gwDiscoveredPack = null;
+      let gwDiscoverPromise = null;
+      const MIN_AUDIO_BYTES = 2400;
+
+      // Soft Ambient Pad Music State
+      let gwMusicEnabled = false;
+      let gwMusicMasterGain = null;
+      let gwMusicChordTimer = null;
+      let gwMusicStep = 0;
+      let gwReverbAttached = false;
+      let gwReverbNode = null;
+
+      function canFetchRelativeEdgeAudio() {
         try {
-          const r = hostEl.getBoundingClientRect();
-          const cx = ev && typeof ev.clientX === 'number' ? (ev.clientX - r.left) : (r.width * 0.5);
-          const cy = ev && typeof ev.clientY === 'number' ? (ev.clientY - r.top) : (r.height * 0.5);
-          const ring = document.createElement('span');
-          ring.className = 'tap-ripple-ring';
-          ring.style.left = Math.round(cx) + 'px';
-          ring.style.top = Math.round(cy) + 'px';
-          hostEl.appendChild(ring);
-          setTimeout(function () {
-            if (ring.parentNode) ring.parentNode.removeChild(ring);
-          }, 700);
-        } catch (_) {}
+          const href = String(window.location.href || '');
+          const proto = String(window.location.protocol || '');
+          if (proto !== 'https:' && proto !== 'http:') return false;
+          if (/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(href)) return false;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // บนโดเมนจริงดึงจาก ./audio/ โดยตรง ส่วนในหน้า Preview ดึงไฟล์ Portal จากโดเมนจริง coerj.com/audio/ (รองรับ CORS)
+      function getPortalAudioBaseDirs() {
+        if (canFetchRelativeEdgeAudio()) {
+          return ['./audio/'];
+        }
+        return ['https://www.coerj.com/audio/', 'https://coerj.com/audio/'];
       }
 
       function createWelcomeFxController(canvasId, hostEl) {
@@ -1459,85 +1705,22 @@
         return trimGwAudioSilence(ctx, decoded);
       }
 
-      // ======================================================================
-      // 3. HYBRID EDGE AUDIO ENGINE + AMBIENT WARM PAD MUSIC (AUTO-DISCOVERY ./audio/)
-      // ======================================================================
-      const PORTAL_WELCOME_SEGMENTS = [
-        {
-          key: 'portal_b1', edgeFile: 'portal-b1', lang: 'th-TH', gapAfterMs: 120,
-          text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
-        },
-        {
-          key: 'portal_b2', edgeFile: 'portal-b2', lang: 'th-TH', gapAfterMs: 120,
-          text: 'เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิต... ท่านสามารถเลือกเข้าสู่หน้าเว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ เพื่อชมหอสังเกตการณ์กายวิภาคสามมิติและสถิติสภากาชาดไทย'
-        },
-        {
-          key: 'portal_b3', edgeFile: 'portal-b3', lang: 'th-TH', gapAfterMs: 160,
-          text: 'หรือเข้าสู่ระบบ อีเลิร์นนิง เอไอ สกิลแล็บ กับคุณฌิชา เพื่อฝึกทักษะการสื่อสารและการดูแลผู้บริจาคอวัยวะสู่มาตรฐานปี 2027 ค่ะ'
-        },
-        {
-          key: 'portal_b4_en', edgeFile: 'portal-b4-en', lang: 'en-US', gapAfterMs: 120,
-          text: 'Welcome to Organ Cloud 2.0, the Center of Excellence in Organ Transplantation at Rajavithi Hospital. Because one donor can save up to eight lives.'
-        },
-        {
-          key: 'portal_b5_en', edgeFile: 'portal-b5-en', lang: 'en-US', gapAfterMs: 0,
-          text: 'Choose our Website portal to explore interactive 3D anatomy and live Thai Red Cross statistics, or enter our e-Learning AI Skill Lab with Nicha toward the 2027 standard. Thank you.'
-        }
-      ];
-
-      // ชุดชื่อไฟล์มาตรฐานที่ระบบจะตรวจหาอัตโนมัติในโฟลเดอร์ ./audio/ (รองรับทั้งไฟล์ชุด 5 ท่อนและไฟล์เดี่ยว)
-      const EDGE_PACK_CANDIDATES = [
-        { dir: './audio/', files: ['portal-b1', 'portal-b2', 'portal-b3', 'portal-b4-en', 'portal-b5-en'], single: false },
-        { dir: './audio/', files: ['welcome-b1', 'welcome-b2', 'welcome-b3', 'welcome-b4-en', 'welcome-b5-en'], single: false },
-        { dir: './audio/', files: ['gateway-b1', 'gateway-b2', 'gateway-b3', 'gateway-b4-en', 'gateway-b5-en'], single: false },
-        { dir: './audio/', files: ['b1', 'b2', 'b3', 'b4-en', 'b5-en'], single: false },
-        { dir: './audio/', files: ['welcome-1', 'welcome-2', 'welcome-3', 'welcome-4', 'welcome-5'], single: false },
-        { dir: './audio/', files: ['portal-1', 'portal-2', 'portal-3', 'portal-4', 'portal-5'], single: false },
-        { dir: './audio/', files: ['welcome-th-1', 'welcome-th-2', 'welcome-th-3', 'welcome-en-1', 'welcome-en-2'], single: false },
-        { dir: './audio/', files: ['portal-th-1', 'portal-th-2', 'portal-th-3', 'portal-en-1', 'portal-en-2'], single: false },
-        { dir: './audio/', files: ['website-b1', 'website-b2', 'website-b3', 'website-b4-en', 'website-b5-en'], single: false },
-        { dir: './audio/', files: ['welcome'], single: true },
-        { dir: './audio/', files: ['portal-welcome'], single: true },
-        { dir: './audio/', files: ['intro'], single: true },
-        { dir: './website/audio/', files: ['website-b1', 'website-b2', 'website-b3', 'website-b4-en', 'website-b5-en'], single: false }
-      ];
-
-      let gwAudioCtx = null;
-      let gwVoiceMaster = null;
-      let gwActiveVoiceSrc = null;
-      let gwActiveHtmlAudio = null;
-      let gwActiveBlobUrl = null;
-      let gwIosAudioEl = null;
-      let gwGestureUnlocked = false;
-      let gwVoicePlaying = false;
-      let gwVoiceLoading = false;
-      let gwVoiceToken = 0;
-      const gwBufferCache = {};
-      const gwRawAudioCache = {};
-      const gwInflightMap = {};
-      const gwMissingUrls = {};
-      let gwDiscoveredPack = null;
-      let gwDiscoverPromise = null;
-      const MIN_AUDIO_BYTES = 2400;
-
-      // Soft Ambient Pad Music State
-      let gwMusicEnabled = false;
-      let gwMusicMasterGain = null;
-      let gwMusicChordTimer = null;
-      let gwMusicStep = 0;
-      let gwReverbAttached = false;
-      let gwReverbNode = null;
-
-      function canFetchRelativeEdgeAudio() {
+      // Visual Ripple Feedback when tapping Welcome Intro or Welcome Card
+      function spawnWelcomeRipple(cardEl, ev) {
+        if (!cardEl) return;
         try {
-          const href = String(window.location.href || '');
-          const proto = String(window.location.protocol || '');
-          if (proto !== 'https:' && proto !== 'http:') return false;
-          if (/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(href)) return false;
-          return true;
-        } catch (_) {
-          return false;
-        }
+          const r = cardEl.getBoundingClientRect();
+          const x = (ev && typeof ev.clientX === 'number' && ev.clientX > 0) ? (ev.clientX - r.left) : (r.width * 0.5);
+          const y = (ev && typeof ev.clientY === 'number' && ev.clientY > 0) ? (ev.clientY - r.top) : (r.height * 0.5);
+          const ring = document.createElement('span');
+          ring.className = 'tap-ripple-ring';
+          ring.style.left = x.toFixed(1) + 'px';
+          ring.style.top = y.toFixed(1) + 'px';
+          cardEl.appendChild(ring);
+          setTimeout(function () {
+            if (ring.parentNode) ring.parentNode.removeChild(ring);
+          }, 700);
+        } catch (_) {}
       }
 
       function ensureGwAudioCtx() {
@@ -1632,15 +1815,16 @@
       }
 
       function updatePortalVoiceUi() {
+        const segTag = 'Portal (' + gwCurrentSegNum + '/' + gwTotalSegs + ' • TH/EN)';
         if (portalVoiceLabel) {
-          if (gwVoiceLoading) portalVoiceLabel.textContent = '⏳ กำลังเตรียมเสียง...';
-          else if (gwVoicePlaying) portalVoiceLabel.textContent = '⏸ หยุดเสียง AI';
-          else portalVoiceLabel.textContent = '▶ เสียง AI';
+          if (gwVoiceLoading) portalVoiceLabel.textContent = '⏳ ' + segTag;
+          else if (gwVoicePlaying) portalVoiceLabel.textContent = '⏸ ' + segTag;
+          else portalVoiceLabel.textContent = '▶ Portal (1/' + gwTotalSegs + ' • TH/EN)';
         }
         if (welcomeVoiceHint) {
-          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังเตรียมเสียงบรรยาย AI...';
-          else if (gwVoicePlaying) welcomeVoiceHint.textContent = '🔊 กำลังบรรยาย AI (ไทย / EN) • แตะเพื่อหยุด';
-          else welcomeVoiceHint.textContent = '🔊 แตะการ์ดเพื่อฟังเสียง AI ต้อนรับ (ไทย / EN)';
+          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังเตรียมเสียง ' + segTag + '...';
+          else if (gwVoicePlaying) welcomeVoiceHint.textContent = '🔊 ' + segTag + ' • กำลังบรรยาย AI • แตะเพื่อหยุด';
+          else welcomeVoiceHint.textContent = '🔊 แตะการ์ดเพื่อฟังเสียง Portal (1/' + gwTotalSegs + ' • TH/EN)';
         }
         if (portalMusicLabel) {
           portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
@@ -1658,6 +1842,7 @@
         gwVoiceToken += 1;
         gwVoicePlaying = false;
         gwVoiceLoading = false;
+        gwCurrentSegNum = 1;
         if (gwActiveVoiceSrc) {
           try {
             gwActiveVoiceSrc.onended = null;
@@ -1838,52 +2023,62 @@
             return null;
           }
           const ab = await res.arrayBuffer();
-          if (ab && ab.byteLength >= MIN_AUDIO_BYTES) {
-            const rec = { ab: ab, mime: ct && ct.indexOf('audio/') === 0 ? ct : (fallbackMime || 'audio/wav'), url: url };
-            gwRawAudioCache[url] = rec;
-            return rec;
+          if (!ab || ab.byteLength < MIN_AUDIO_BYTES) {
+            gwMissingUrls[url] = true;
+            return null;
           }
-          return null;
+          const mime = (ct && ct.indexOf('audio/') !== -1) ? ct.split(';')[0].trim() : (fallbackMime || 'audio/wav');
+          const rec = { ab: ab, mime: mime, url: url };
+          gwRawAudioCache[url] = rec;
+          return rec;
         } catch (_) {
           if (tm) clearTimeout(tm);
           return null;
         }
       }
 
-      // ตรวจหาชุดไฟล์เสียงที่มีอยู่จริงในโฟลเดอร์ ./audio/ อัตโนมัติ (กันชื่อไฟล์ไม่ตรงแล้วหลุดไปเสียงหุ่นยนต์)
+      // ตรวจหาชุดไฟล์เสียง Portal (1/5..5/5) ที่มีอยู่จริงในโฟลเดอร์ audio/ อัตโนมัติ (ไม่ดึงไฟล์ website-b1 มาปน)
       function discoverPortalAudioPack() {
-        if (!canFetchRelativeEdgeAudio()) return Promise.resolve(null);
         if (gwDiscoveredPack) return Promise.resolve(gwDiscoveredPack);
         if (gwDiscoverPromise) return gwDiscoverPromise;
 
         gwDiscoverPromise = (async function () {
           try {
+            const baseDirs = getPortalAudioBaseDirs();
             const exts = ['wav', 'mp3', 'm4a'];
 
-            // 1. ลองตรวจชุดหลัก (portal-b1.wav / .mp3) ก่อนเป็นอันดับแรกเพื่อความเร็วสูงสุด
-            for (let e = 0; e < 2; e++) {
-              const ext = exts[e];
-              const primaryUrl = './audio/portal-b1.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
-              const rec = await fetchEdgeAudioRecord(primaryUrl, extToMime(ext));
-              if (rec) {
-                gwDiscoveredPack = { dir: './audio/', files: EDGE_PACK_CANDIDATES[0].files, ext: ext, single: false };
-                try { console.info('[organ cloud 2.0 audio] Using edge pack:', primaryUrl); } catch (_) {}
-                return gwDiscoveredPack;
+            // 1. ตรวจชุดหลัก Portal (portal-b1.wav / .mp3) ก่อนเป็นอันดับแรกเพื่อความเร็วสูงสุด
+            for (let d = 0; d < baseDirs.length; d++) {
+              const dir = baseDirs[d];
+              for (let e = 0; e < 2; e++) {
+                const ext = exts[e];
+                const primaryUrl = dir + 'portal-b1.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
+                const rec = await fetchEdgeAudioRecord(primaryUrl, extToMime(ext));
+                if (rec) {
+                  gwDiscoveredPack = { dir: dir, files: PORTAL_PACK_PATTERNS[0].files, ext: ext, single: false };
+                  try { console.info('[organ cloud 2.0 Portal audio] Using Portal (1/5..5/5):', primaryUrl); } catch (_) {}
+                  return gwDiscoveredPack;
+                }
               }
             }
 
-            // 2. หากไม่พบ portal-b1 ให้ตรวจสอบชุดชื่อไฟล์สำรองทั้งหมดใน ./audio/ พร้อมกันแบบขนาน (HEAD 0-byte)
+            // 2. ตรวจชุดชื่อไฟล์ Portal สำรองทั้งหมดแบบขนาน (HEAD 0-byte)
             const probes = [];
-            for (let p = 1; p < EDGE_PACK_CANDIDATES.length; p++) {
-              const cand = EDGE_PACK_CANDIDATES[p];
-              for (let e = 0; e < exts.length; e++) {
-                const ext = exts[e];
-                const testUrl = cand.dir + encodeURIComponent(cand.files[0]) + '.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
-                probes.push(
-                  probeAudioUrlExists(testUrl).then(function (ok) {
-                    return ok ? { priority: p * 10 + e, pack: { dir: cand.dir, files: cand.files, ext: ext, single: cand.single }, testUrl: testUrl } : null;
-                  })
-                );
+            for (let d = 0; d < baseDirs.length; d++) {
+              const dir = baseDirs[d];
+              for (let p = 1; p < PORTAL_PACK_PATTERNS.length; p++) {
+                const cand = PORTAL_PACK_PATTERNS[p];
+                for (let e = 0; e < exts.length; e++) {
+                  const ext = exts[e];
+                  const testUrl = dir + encodeURIComponent(cand.files[0]) + '.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
+                  probes.push(
+                    probeAudioUrlExists(testUrl).then(function (ok) {
+                      return ok
+                        ? { priority: d * 1000 + p * 10 + e, pack: { dir: dir, files: cand.files, ext: ext, single: cand.single }, testUrl: testUrl }
+                        : null;
+                    })
+                  );
+                }
               }
             }
 
@@ -1891,12 +2086,12 @@
             if (results.length > 0) {
               results.sort(function (a, b) { return a.priority - b.priority; });
               gwDiscoveredPack = results[0].pack;
-              try { console.info('[organ cloud 2.0 audio] Auto-discovered edge pack:', results[0].testUrl); } catch (_) {}
+              try { console.info('[organ cloud 2.0 Portal audio] Auto-discovered Portal pack:', results[0].testUrl); } catch (_) {}
               return gwDiscoveredPack;
             }
 
             try {
-              console.warn('[organ cloud 2.0 audio] ไม่พบไฟล์เสียงใน ./audio/ (เช่น portal-b1.wav, welcome-b1.wav หรือ website-b1.wav) — ระบบจะใช้ GAS TTS ออนไลน์แทน');
+              console.warn('[organ cloud 2.0 Portal audio] ไม่พบไฟล์ Portal ใน audio/ (portal-b1..b5-en.wav) — ระบบจะใช้เสียง Sulafat ออนไลน์ (GAS TTS) แทน');
             } catch (_) {}
             return null;
           } finally {
@@ -1907,24 +2102,38 @@
         return gwDiscoverPromise;
       }
 
-      async function fetchRawEdgeAudioForIndex(segIndex, defaultEdgeFile) {
-        if (!canFetchRelativeEdgeAudio()) return null;
+      async function fetchRawEdgeAudioForIndex(segIndex, seg) {
         const pack = await discoverPortalAudioPack();
         const tryList = [];
+        const seen = {};
+        const addCand = function (dir, name, ext) {
+          if (!dir || !name || !ext) return;
+          const url = dir + encodeURIComponent(name) + '.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
+          if (seen[url]) return;
+          seen[url] = true;
+          tryList.push({ url: url, ext: ext });
+        };
 
         if (pack) {
-          const fname = pack.single ? pack.files[0] : (pack.files[segIndex] || defaultEdgeFile);
+          const fname = pack.single ? pack.files[0] : (pack.files[segIndex] || (seg && seg.edgeFile));
           if (fname) {
-            tryList.push({ url: pack.dir + encodeURIComponent(fname) + '.' + pack.ext + '?v=' + PORTAL_AUDIO_CACHE_VER, ext: pack.ext });
+            addCand(pack.dir, fname, pack.ext);
             ['wav', 'mp3', 'm4a'].forEach(function (altExt) {
-              if (altExt !== pack.ext) {
-                tryList.push({ url: pack.dir + encodeURIComponent(fname) + '.' + altExt + '?v=' + PORTAL_AUDIO_CACHE_VER, ext: altExt });
-              }
+              if (altExt !== pack.ext) addCand(pack.dir, fname, altExt);
             });
           }
-        } else if (defaultEdgeFile) {
-          ['wav', 'mp3'].forEach(function (ext) {
-            tryList.push({ url: './audio/' + encodeURIComponent(defaultEdgeFile) + '.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER, ext: ext });
+          // เผื่อไฟล์ช่วงที่ 4/5 หรือ 1/2/3 ไม่มีหรือมีคำต่อท้ายต่างกัน (เช่น portal-b4.wav vs portal-b4-en.wav)
+          if (!pack.single && seg && Array.isArray(seg.altEdgeFiles)) {
+            seg.altEdgeFiles.forEach(function (altName) {
+              addCand(pack.dir, altName, pack.ext);
+            });
+          }
+        } else if (seg && seg.edgeFile) {
+          const baseDirs = getPortalAudioBaseDirs();
+          baseDirs.forEach(function (dir) {
+            ['wav', 'mp3'].forEach(function (ext) {
+              addCand(dir, seg.edgeFile, ext);
+            });
           });
         }
 
@@ -1969,7 +2178,7 @@
 
         const job = (async function () {
           try {
-            let rec = await fetchRawEdgeAudioForIndex(segIndex, seg.edgeFile);
+            let rec = await fetchRawEdgeAudioForIndex(segIndex, seg);
 
             if (!rec) {
               const idbKey = PORTAL_AUDIO_CACHE_VER + '_' + seg.key;
@@ -1979,7 +2188,8 @@
               }
             }
 
-            if (!rec && GAS_TTS_ENDPOINT && canFetchRelativeEdgeAudio()) {
+            // ใช้เสียง Sulafat ออนไลน์ (GAS TTS) สำรองได้ทั้งบน coerj.com และในหน้า Preview (ไม่ตกไปเสียงหุ่นยนต์)
+            if (!rec && GAS_TTS_ENDPOINT) {
               const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
               const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
               try {
@@ -2027,9 +2237,8 @@
         return job;
       }
 
-      // Pre-discover & pre-fetch first ./audio/ file WITHOUT creating a suspended AudioContext before user gesture
+      // Pre-discover & pre-fetch Portal (1/5) WITHOUT creating a suspended AudioContext before user gesture
       function warmPortalWelcomeAudioPipeline() {
-        if (!canFetchRelativeEdgeAudio()) return;
         discoverPortalAudioPack().then(function (pack) {
           if (pack && pack.files && pack.files[0]) {
             const firstUrl = pack.dir + encodeURIComponent(pack.files[0]) + '.' + pack.ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
@@ -2134,6 +2343,8 @@
       async function startPortalWelcomeNarration() {
         stopGwVoice();
         const myToken = ++gwVoiceToken;
+        gwCurrentSegNum = 1;
+        gwTotalSegs = PORTAL_WELCOME_SEGMENTS.length;
         gwVoiceLoading = true;
         gwVoicePlaying = true;
         updatePortalVoiceUi();
@@ -2141,14 +2352,19 @@
         const ctx = unlockGwAudioGesture();
         const ctxRunning = ctx ? await safeResumeGwAudioCtx(ctx, 750) : false;
 
-        // ตรวจหาชุดไฟล์เสียงที่มีอยู่ใน ./audio/ ก่อนเริ่มเล่น
+        // ตรวจหาชุดไฟล์เสียง Portal (1/5..5/5) ที่มีอยู่ใน audio/ ก่อนเริ่มเล่น
         const discovered = await discoverPortalAudioPack();
         if (gwVoiceToken !== myToken) return;
 
         const totalSegs = (discovered && discovered.single) ? 1 : PORTAL_WELCOME_SEGMENTS.length;
+        gwTotalSegs = totalSegs;
 
         for (let i = 0; i < totalSegs; i++) {
           if (gwVoiceToken !== myToken) return;
+          gwCurrentSegNum = i + 1;
+          gwVoiceLoading = !gwBufferCache[PORTAL_WELCOME_SEGMENTS[i].key];
+          updatePortalVoiceUi();
+
           const seg = PORTAL_WELCOME_SEGMENTS[i];
           const entry = await resolvePortalSegmentRecord(seg, i, ctxRunning ? ctx : null);
           if (gwVoiceToken !== myToken) return;
@@ -2181,6 +2397,7 @@
         if (gwVoiceToken === myToken) {
           gwVoicePlaying = false;
           gwVoiceLoading = false;
+          gwCurrentSegNum = 1;
           updatePortalVoiceUi();
         }
       }
