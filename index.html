@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -538,7 +539,6 @@
       isolation: isolate;
       flex-shrink: 0;
     }
-    /* Explicit fallback sizing so logo orb never collapses even before utility classes load */
     .rj-glass-crest-intro { width: 84px; height: 84px; }
     .rj-glass-crest-dock  { width: 68px; height: 68px; }
     .rj-glass-crest-sm    { width: 40px; height: 40px; }
@@ -567,7 +567,6 @@
         inset 0 -5px 10px rgba(200, 51, 87, 0.16),
         inset 0 0 0 1px rgba(255, 255, 255, 0.55);
     }
-    /* Soft upper crystal dome reflection — keeps the pink Rajavithi crest vivid & unwashed */
     .rj-glass-orb::before {
       content: "";
       position: absolute;
@@ -580,7 +579,6 @@
       pointer-events: none;
       z-index: 3;
     }
-    /* Diagonal shimmering glass sheen */
     .rj-glass-orb::after {
       content: "";
       position: absolute;
@@ -696,7 +694,7 @@
     }
 
     /* ========================================================================
-     * 5. SHARED FLOATING GLASS HUD DOCK, BADGES & COMPOSITOR-ONLY CTA PILLS
+     * 5. SHARED FRAMELESS HUD DOCK, BADGES & COMPOSITOR-ONLY CTA PILLS
      * ======================================================================== */
     .badge-chip {
       display: inline-flex;
@@ -992,7 +990,7 @@
         <span class="intro-tap-pill">
           <span class="cta-halo-ring" aria-hidden="true"></span>
           <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
-          <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ (ไทย / EN)</span>
+          <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ &amp; ดนตรีบรรเลง</span>
         </span>
       </div>
     </div>
@@ -1279,7 +1277,7 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL SCRIPT: 120fps STAGED BOOT + HYBRID EDGE AUDIO + PAGE TRANSITION SYNC
+       PORTAL SCRIPT: 120fps STAGED BOOT + CRYSTAL-CLEAR AUDIO + ZERO-CRACKLE MUSIC
        ======================================================================== -->
   <script>
     (function () {
@@ -1382,7 +1380,7 @@
       }
 
       // ======================================================================
-      // 2. HYBRID EDGE AUDIO ENGINE + AMBIENT WARM PAD MUSIC (PORTAL 1/5..5/5 TH/EN)
+      // 2. CRYSTAL-CLEAR EDGE AUDIO ENGINE + ZERO-CRACKLE AMBIENT MUSIC ENGINE
       //    เล่นไฟล์จริงเรียงตามลำดับ: welcome-p1 -> welcome-p2a-th -> welcome-p2b-th -> welcome-p3a-en -> welcome-p3b-en
       // ======================================================================
       const PORTAL_WELCOME_SEGMENTS = [
@@ -1429,8 +1427,11 @@
       ];
 
       let gwAudioCtx = null;
+      let gwMasterLimiter = null;
+      let gwMasterOutGain = null;
       let gwVoiceMaster = null;
       let gwActiveVoiceSrc = null;
+      let gwActiveVoiceFade = null;
       let gwActiveHtmlAudio = null;
       let gwActiveBlobUrl = null;
       let gwIosAudioEl = null;
@@ -1448,17 +1449,15 @@
       let gwDiscoverPromise = null;
       const MIN_AUDIO_BYTES = 2400;
 
-      // Soft Ambient Dawn Piano/Harp & Warm Pad Music State
+      // Crystal Dawn Ambient Piano & Pure Sine Pad Music Engine State
       let gwMusicEnabled = false;
+      let gwMusicBusFilter = null;
       let gwMusicMasterGain = null;
-      let gwMusicFilter = null;
       let gwMusicChordTimer = null;
-      let gwMusicArpTimers = [];
+      let gwMusicMelodyTimer = null;
       let gwMusicStep = 0;
-      let gwReverbAttached = false;
-      let gwReverbNode = null;
-      const GW_MUSIC_VOL_DUCK = 0.22;
-      const GW_MUSIC_VOL_FULL = 0.42;
+      let gwMelodyTick = 0;
+      let gwMusicStartToken = 0;
 
       function canFetchRelativeEdgeAudio() {
         try {
@@ -1472,7 +1471,6 @@
         }
       }
 
-      // บนโดเมนจริงดึงจาก ./audio/ โดยตรง ส่วนในหน้า Preview ดึงไฟล์ Portal จากโดเมนจริง coerj.com/audio/
       function getPortalAudioBaseDirs() {
         if (canFetchRelativeEdgeAudio()) {
           return ['./audio/'];
@@ -1666,14 +1664,14 @@
           const sr = audioBuf.sampleRate;
           let st = 0;
           let en = ch0.length - 1;
-          while (st < ch0.length && Math.abs(ch0[st]) < 0.005) st++;
-          while (en > st && Math.abs(ch0[en]) < 0.005) en--;
+          while (st < ch0.length && Math.abs(ch0[st]) < 0.0045) st++;
+          while (en > st && Math.abs(ch0[en]) < 0.0045) en--;
           const safeSt = Math.max(0, st - Math.floor(sr * 0.025));
-          const safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.05));
+          const safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.055));
           const nLen = safeEn - safeSt + 1;
           if (nLen <= Math.floor(sr * 0.25) || nLen >= ch0.length - Math.floor(sr * 0.08)) return audioBuf;
           const tr = ctx.createBuffer(audioBuf.numberOfChannels, nLen, sr);
-          const fLen = Math.min(Math.floor(sr * 0.01), Math.floor(nLen * 0.15));
+          const fLen = Math.min(Math.floor(sr * 0.015), Math.floor(nLen * 0.15));
           for (let c = 0; c < audioBuf.numberOfChannels; c++) {
             const src = audioBuf.getChannelData(c);
             const dst = tr.getChannelData(c);
@@ -1760,44 +1758,47 @@
         } catch (_) {}
       }
 
+      // Clean Audiophile Master Bus: Brickwall Safety Limiter + Pure Transparent Voice Path (Zero Clipping!)
       function ensureGwAudioCtx() {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!gwAudioCtx) {
           gwAudioCtx = new AC();
           try {
-            const hp = gwAudioCtx.createBiquadFilter();
-            hp.type = 'highpass';
-            hp.frequency.value = 85;
+            // Shared Master Safety Limiter — prevents voice + music sum from EVER exceeding 0 dBFS
+            gwMasterLimiter = gwAudioCtx.createDynamicsCompressor();
+            gwMasterLimiter.threshold.value = -2.5;
+            gwMasterLimiter.knee.value = 4.0;
+            gwMasterLimiter.ratio.value = 20.0;
+            gwMasterLimiter.attack.value = 0.002;
+            gwMasterLimiter.release.value = 0.08;
 
-            const warm = gwAudioCtx.createBiquadFilter();
-            warm.type = 'lowshelf';
-            warm.frequency.value = 220;
-            warm.gain.value = 1.6;
+            gwMasterOutGain = gwAudioCtx.createGain();
+            gwMasterOutGain.gain.value = 0.92;
 
-            const pres = gwAudioCtx.createBiquadFilter();
-            pres.type = 'peaking';
-            pres.frequency.value = 3200;
-            pres.Q.value = 1.0;
-            pres.gain.value = 2.4;
+            gwMasterLimiter.connect(gwMasterOutGain);
+            gwMasterOutGain.connect(gwAudioCtx.destination);
 
-            const comp = gwAudioCtx.createDynamicsCompressor();
-            comp.threshold.value = -18;
-            comp.knee.value = 14;
-            comp.ratio.value = 2.8;
-            comp.attack.value = 0.006;
-            comp.release.value = 0.16;
+            // Crystal-Clear Transparent Voice Chain (No muddy low-boost or over-driving gain)
+            const subClean = gwAudioCtx.createBiquadFilter();
+            subClean.type = 'highpass';
+            subClean.frequency.value = 70;
+            subClean.Q.value = 0.7;
 
-            const gain = gwAudioCtx.createGain();
-            gain.gain.value = 1.08;
+            const airClarity = gwAudioCtx.createBiquadFilter();
+            airClarity.type = 'highshelf';
+            airClarity.frequency.value = 5800;
+            airClarity.gain.value = 1.2;
 
-            hp.connect(warm);
-            warm.connect(pres);
-            pres.connect(comp);
-            comp.connect(gain);
-            gain.connect(gwAudioCtx.destination);
-            gwVoiceMaster = hp;
+            const voiceHeadroom = gwAudioCtx.createGain();
+            voiceHeadroom.gain.value = 0.85;
+
+            subClean.connect(airClarity);
+            airClarity.connect(voiceHeadroom);
+            voiceHeadroom.connect(gwMasterLimiter);
+            gwVoiceMaster = subClean;
           } catch (_) {
+            gwMasterLimiter = gwAudioCtx.destination;
             gwVoiceMaster = gwAudioCtx.destination;
           }
         }
@@ -1850,6 +1851,11 @@
         return ctx;
       }
 
+      function getTargetMusicGain(duckForVoice) {
+        if (!gwMusicEnabled || document.hidden) return 0.0001;
+        return (duckForVoice || gwVoicePlaying) ? 0.18 : 0.34;
+      }
+
       function updatePortalVoiceUi() {
         const segTag = 'Portal (' + gwCurrentSegNum + '/' + gwTotalSegs + ' • TH/EN)';
         if (portalVoiceLabel) {
@@ -1867,8 +1873,8 @@
         }
         if (gwMusicMasterGain && gwAudioCtx) {
           try {
-            const targetVol = gwMusicEnabled ? (gwVoicePlaying ? GW_MUSIC_VOL_DUCK : GW_MUSIC_VOL_FULL) : 0.0001;
-            gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.35);
+            const targetVol = getTargetMusicGain(false);
+            gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.42);
           } catch (_) {}
         }
       }
@@ -1885,6 +1891,10 @@
             gwActiveVoiceSrc.disconnect();
           } catch (_) {}
           gwActiveVoiceSrc = null;
+        }
+        if (gwActiveVoiceFade) {
+          try { gwActiveVoiceFade.disconnect(); } catch (_) {}
+          gwActiveVoiceFade = null;
         }
         if (gwActiveHtmlAudio) {
           try {
@@ -1906,166 +1916,171 @@
         updatePortalVoiceUi();
       }
 
-      function attachDeferredReverb() {
-        if (gwReverbAttached || !gwAudioCtx || !gwMusicMasterGain) return;
-        gwReverbAttached = true;
-        try {
-          const sr = gwAudioCtx.sampleRate || 44100;
-          const len = Math.floor(sr * 2.2);
-          const imp = gwAudioCtx.createBuffer(2, len, sr);
-          for (let c = 0; c < 2; c++) {
-            const ch = imp.getChannelData(c);
-            for (let i = 0; i < len; i++) {
-              ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
-            }
-          }
-          gwReverbNode = gwAudioCtx.createConvolver();
-          gwReverbNode.buffer = imp;
-          const wet = gwAudioCtx.createGain();
-          wet.gain.value = 0.38;
-          gwMusicMasterGain.connect(gwReverbNode);
-          gwReverbNode.connect(wet);
-          wet.connect(gwAudioCtx.destination);
-        } catch (_) {}
+      // ======================================================================
+      // CRYSTAL DAWN AMBIENT PIANO & PURE SINE PAD MUSIC ENGINE
+      // Zero-Glitch: Pre-wired Clean Delay (No ConvolverNode CPU Spikes/Pops!)
+      // ======================================================================
+      function ensureMusicBus(ctx) {
+        if (!ctx) return null;
+        if (!gwMusicMasterGain) {
+          const masterDest = gwMasterLimiter || ctx.destination;
+          gwMusicMasterGain = ctx.createGain();
+          gwMusicMasterGain.gain.value = 0.0001;
+          gwMusicMasterGain.connect(masterDest);
+
+          // Ultra-lightweight Crystal Echo Delay wired ONCE (zero hot-plug pops or CPU spikes)
+          try {
+            const echoDelay = ctx.createDelay(1.0);
+            echoDelay.delayTime.value = 0.38;
+
+            const echoFilter = ctx.createBiquadFilter();
+            echoFilter.type = 'lowpass';
+            echoFilter.frequency.value = 2200;
+
+            const echoFb = ctx.createGain();
+            echoFb.gain.value = 0.24;
+
+            const echoWet = ctx.createGain();
+            echoWet.gain.value = 0.22;
+
+            gwMusicMasterGain.connect(echoDelay);
+            echoDelay.connect(echoFilter);
+            echoFilter.connect(echoFb);
+            echoFb.connect(echoDelay);
+            echoFilter.connect(echoWet);
+            echoWet.connect(masterDest);
+          } catch (_) {}
+        }
+        if (!gwMusicBusFilter) {
+          gwMusicBusFilter = ctx.createBiquadFilter();
+          gwMusicBusFilter.type = 'lowpass';
+          gwMusicBusFilter.frequency.value = 2600;
+          gwMusicBusFilter.Q.value = 0.5;
+          gwMusicBusFilter.connect(gwMusicMasterGain);
+        }
+        return gwMusicBusFilter;
       }
 
-      // คอร์ดและทำนองฮาร์ป/เปียโนโทนอบอุ่นผ่อนคลาย (Cmaj9 -> Am9 -> Fmaj9 -> G6)
+      // Warm uplifting crystal progression: Cmaj9 -> Am9 -> Fmaj9 -> G6sus
       const AMBIENT_PROGRESSION = [
-        { bass: 130.81, pad: [261.63, 329.63, 392.00, 493.88], arp: [523.25, 659.25, 783.99, 587.33] },
-        { bass: 110.00, pad: [220.00, 261.63, 329.63, 392.00], arp: [493.88, 659.25, 783.99, 523.25] },
-        { bass: 174.61, pad: [220.00, 261.63, 329.63, 349.23], arp: [523.25, 659.25, 880.00, 659.25] },
-        { bass: 196.00, pad: [246.94, 293.66, 392.00, 440.00], arp: [587.33, 783.99, 987.77, 783.99] }
+        { pad: [130.81, 261.63, 329.63, 392.00, 493.88], arp: [523.25, 659.25, 783.99, 587.33] },
+        { pad: [110.00, 220.00, 261.63, 329.63, 493.88], arp: [659.25, 523.25, 493.88, 587.33] },
+        { pad: [174.61, 220.00, 261.63, 329.63, 392.00], arp: [523.25, 587.33, 659.25, 783.99] },
+        { pad: [196.00, 246.94, 293.66, 392.00, 440.00], arp: [587.33, 659.25, 783.99, 659.25] }
       ];
 
-      function playHarpPluck(ctx, dest, freq) {
-        if (!gwMusicEnabled || !ctx || !dest || document.hidden) return;
-        try {
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const over = ctx.createOscillator();
-          const g = ctx.createGain();
-          const gOver = ctx.createGain();
-
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          over.type = 'triangle';
-          over.frequency.setValueAtTime(freq * 2, now);
-
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.11, now + 0.025);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
-
-          gOver.gain.setValueAtTime(0.0001, now);
-          gOver.gain.linearRampToValueAtTime(0.025, now + 0.02);
-          gOver.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
-
-          osc.connect(g);
-          over.connect(gOver);
-          gOver.connect(g);
-          g.connect(dest);
-
-          osc.start(now);
-          over.start(now);
-          osc.stop(now + 2.5);
-          over.stop(now + 1.0);
-        } catch (_) {}
-      }
-
-      function clearGwMusicArpTimers() {
-        while (gwMusicArpTimers.length > 0) {
-          clearTimeout(gwMusicArpTimers.pop());
-        }
-      }
-
       function triggerAmbientChord() {
-        if (!gwMusicEnabled || !gwAudioCtx || !gwMusicMasterGain || document.hidden) return;
+        if (!gwMusicEnabled || !gwAudioCtx || document.hidden || gwAudioCtx.state !== 'running') return;
+        const bus = ensureMusicBus(gwAudioCtx);
+        if (!bus) return;
         try {
-          const ctx = gwAudioCtx;
-          const dest = gwMusicFilter || gwMusicMasterGain;
-          const now = ctx.currentTime;
+          const now = gwAudioCtx.currentTime;
           const bar = AMBIENT_PROGRESSION[gwMusicStep % AMBIENT_PROGRESSION.length];
           gwMusicStep += 1;
 
-          // 1. Soft Warm Sub-Bass Root
-          const bassOsc = ctx.createOscillator();
-          const bassGain = ctx.createGain();
-          bassOsc.type = 'sine';
-          bassOsc.frequency.setValueAtTime(bar.bass, now);
-          bassGain.gain.setValueAtTime(0.0001, now);
-          bassGain.gain.linearRampToValueAtTime(0.11, now + 1.1);
-          bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.0);
-          bassOsc.connect(bassGain);
-          bassGain.connect(dest);
-          bassOsc.start(now);
-          bassOsc.stop(now + 5.2);
-
-          // 2. Warm Layered Pad Chords (Triangle + Sine blend for rich speaker presence)
           bar.pad.forEach(function (freq, idx) {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+            const osc = gwAudioCtx.createOscillator();
+            const g = gwAudioCtx.createGain();
+            osc.type = 'sine'; // Pure sine for zero harshness or harmonic clash with voice
             osc.frequency.setValueAtTime(freq, now);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(0.24 / bar.pad.length, now + 1.35);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.1);
-            osc.connect(g);
-            g.connect(dest);
-            osc.start(now);
-            osc.stop(now + 5.3);
-          });
+            osc.detune.setValueAtTime((idx % 2 === 0 ? -3 : 3), now);
 
-          // 3. Gentle Dawn Harp / Celesta Arpeggio Notes across the bar
-          clearGwMusicArpTimers();
-          bar.arp.forEach(function (noteFreq, idx) {
-            const delayMs = idx * 1050 + 180;
-            const tm = setTimeout(function () {
-              playHarpPluck(gwAudioCtx, gwMusicFilter || gwMusicMasterGain, noteFreq);
-            }, delayMs);
-            gwMusicArpTimers.push(tm);
+            const peak = (idx === 0 ? 0.085 : 0.046);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(peak, now + 1.45);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
+
+            osc.connect(g);
+            g.connect(bus);
+            osc.start(now);
+            osc.stop(now + 5.65);
           });
         } catch (_) {}
       }
 
-      function startGwMusic(duckForVoice) {
+      function triggerMelodyNote() {
+        if (!gwMusicEnabled || !gwAudioCtx || document.hidden || gwAudioCtx.state !== 'running') return;
+        const bus = ensureMusicBus(gwAudioCtx);
+        if (!bus) return;
+        try {
+          const now = gwAudioCtx.currentTime;
+          const curBarIdx = Math.max(0, gwMusicStep - 1) % AMBIENT_PROGRESSION.length;
+          const arpNotes = AMBIENT_PROGRESSION[curBarIdx].arp;
+          const freq = arpNotes[gwMelodyTick % arpNotes.length];
+          gwMelodyTick += 1;
+
+          // Sparkling Crystal Bell / Celesta Voice (Pure Fundamental + Gentle Shimmer Harmonic)
+          const osc1 = gwAudioCtx.createOscillator();
+          const osc2 = gwAudioCtx.createOscillator();
+          const g1 = gwAudioCtx.createGain();
+          const g2 = gwAudioCtx.createGain();
+
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          g1.gain.setValueAtTime(0.0001, now);
+          g1.gain.linearRampToValueAtTime(0.095, now + 0.04);
+          g1.gain.exponentialRampToValueAtTime(0.0001, now + 2.25);
+
+          g2.gain.setValueAtTime(0.0001, now);
+          g2.gain.linearRampToValueAtTime(0.024, now + 0.025);
+          g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+          osc1.connect(g1);
+          osc2.connect(g2);
+          g1.connect(bus);
+          g2.connect(bus);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 2.4);
+          osc2.stop(now + 1.0);
+        } catch (_) {}
+      }
+
+      async function startGwMusic(duckForVoice) {
         const ctx = ensureGwAudioCtx();
         if (!ctx) return;
+        const myToken = ++gwMusicStartToken;
         gwMusicEnabled = true;
-        if (!gwMusicMasterGain) {
-          gwMusicMasterGain = ctx.createGain();
-          gwMusicMasterGain.gain.value = 0.0001;
-          gwMusicFilter = ctx.createBiquadFilter();
-          gwMusicFilter.type = 'lowpass';
-          gwMusicFilter.frequency.value = 2400;
-          gwMusicFilter.Q.value = 0.7;
-          gwMusicFilter.connect(gwMusicMasterGain);
-          gwMusicMasterGain.connect(ctx.destination);
-        }
-        const targetVol = (duckForVoice || gwVoicePlaying) ? GW_MUSIC_VOL_DUCK : GW_MUSIC_VOL_FULL;
-        const beginLoop = function () {
-          if (!gwMusicEnabled || !gwAudioCtx || !gwMusicMasterGain) return;
-          try {
-            gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.45);
-          } catch (_) {}
-          if (!gwMusicChordTimer) {
-            triggerAmbientChord();
-            gwMusicChordTimer = setInterval(triggerAmbientChord, 4600);
-          }
-        };
+        ensureMusicBus(ctx);
+        updatePortalVoiceUi();
 
-        if (ctx.state === 'running') {
-          beginLoop();
-        } else {
-          safeResumeGwAudioCtx(ctx, 650).then(beginLoop);
+        const running = await safeResumeGwAudioCtx(ctx, 750);
+        if (!gwMusicEnabled || gwMusicStartToken !== myToken || !running) return;
+
+        try {
+          const targetVol = getTargetMusicGain(duckForVoice);
+          gwMusicMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+          gwMusicMasterGain.gain.setValueAtTime(Math.max(0.0001, gwMusicMasterGain.gain.value), ctx.currentTime);
+          gwMusicMasterGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.55);
+        } catch (_) {}
+
+        if (!gwMusicChordTimer) {
+          triggerAmbientChord();
+          gwMusicChordTimer = setInterval(triggerAmbientChord, 4800);
+        }
+        if (!gwMusicMelodyTimer) {
+          setTimeout(function () {
+            if (gwMusicEnabled && gwMusicStartToken === myToken) triggerMelodyNote();
+          }, 420);
+          gwMusicMelodyTimer = setInterval(triggerMelodyNote, 1200);
         }
         updatePortalVoiceUi();
       }
 
       function stopGwMusic() {
+        gwMusicStartToken += 1;
         gwMusicEnabled = false;
-        clearGwMusicArpTimers();
         if (gwMusicChordTimer) {
           clearInterval(gwMusicChordTimer);
           gwMusicChordTimer = null;
+        }
+        if (gwMusicMelodyTimer) {
+          clearInterval(gwMusicMelodyTimer);
+          gwMusicMelodyTimer = null;
         }
         if (gwMusicMasterGain && gwAudioCtx) {
           try {
@@ -2392,21 +2407,29 @@
           try {
             const src = ctx.createBufferSource();
             src.buffer = buf;
-            src.connect(gwVoiceMaster || ctx.destination);
+            const fade = ctx.createGain();
+            const t0 = ctx.currentTime;
+            fade.gain.setValueAtTime(0.001, t0);
+            fade.gain.linearRampToValueAtTime(1.0, t0 + 0.015);
+            src.connect(fade);
+            fade.connect(gwVoiceMaster || ctx.destination);
             gwActiveVoiceSrc = src;
+            gwActiveVoiceFade = fade;
             const guardMs = Math.ceil(buf.duration * 1000) + 1200;
             const guardTm = setTimeout(function () {
               if (gwActiveVoiceSrc === src) gwActiveVoiceSrc = null;
-              try { src.disconnect(); } catch (_) {}
+              if (gwActiveVoiceFade === fade) gwActiveVoiceFade = null;
+              try { src.disconnect(); fade.disconnect(); } catch (_) {}
               fin(gwVoiceToken === token);
             }, guardMs);
             src.onended = function () {
               clearTimeout(guardTm);
               if (gwActiveVoiceSrc === src) gwActiveVoiceSrc = null;
-              try { src.disconnect(); } catch (_) {}
+              if (gwActiveVoiceFade === fade) gwActiveVoiceFade = null;
+              try { src.disconnect(); fade.disconnect(); } catch (_) {}
               fin(gwVoiceToken === token);
             };
-            src.start(0);
+            src.start(t0);
           } catch (_) {
             fin(false);
           }
@@ -2434,6 +2457,7 @@
             const el = new Audio();
             el.playsInline = true;
             el.preload = 'auto';
+            el.volume = 0.88;
             el.src = blobUrl;
             gwActiveHtmlAudio = el;
 
@@ -2512,9 +2536,15 @@
 
       window.addEventListener('rjcloud:before-transition', function () {
         stopGwVoice();
+        stopGwMusic();
       });
       document.addEventListener('visibilitychange', function () {
         if (document.hidden && gwVoicePlaying) stopGwVoice();
+        if (gwMusicMasterGain && gwAudioCtx) {
+          try {
+            gwMusicMasterGain.gain.setTargetAtTime(getTargetMusicGain(false), gwAudioCtx.currentTime, 0.25);
+          } catch (_) {}
+        }
       });
 
       // ======================================================================
@@ -2523,15 +2553,16 @@
       let introDismissed = false;
       let heavyCardsBooted = false;
 
+      // หน่วงการโหลดโมเดล 3D 20MB เล็กน้อยเพื่อไม่ให้แย่ง CPU ระหว่าง Audio Thread เริ่มเล่นประโยคแรก
       function stageBootHeavyCards(immediate) {
         if (heavyCardsBooted) return;
         heavyCardsBooted = true;
         if (immediate) {
           bootPortalPeachCard();
-          setTimeout(bootPortalNichaCard, 260);
+          setTimeout(bootPortalNichaCard, 420);
         } else {
-          setTimeout(bootPortalPeachCard, 90);
-          setTimeout(bootPortalNichaCard, 380);
+          setTimeout(bootPortalPeachCard, 180);
+          setTimeout(bootPortalNichaCard, 900);
         }
       }
 
@@ -2596,7 +2627,6 @@
         setTimeout(function () {
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           dockFxCtrl.start();
-          attachDeferredReverb();
           fitHeadlineText();
           stageBootHeavyCards(false);
         }, 720);
@@ -2641,8 +2671,7 @@
           if (gwMusicEnabled) {
             stopGwMusic();
           } else {
-            startGwMusic(true);
-            attachDeferredReverb();
+            startGwMusic(false);
           }
         });
       }
@@ -2673,6 +2702,7 @@
 
       function navigateUltraSmoothToWebsite() {
         stopGwVoice();
+        stopGwMusic();
         const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
         try {
           localStorage.setItem('rjcloud_theme_v3', curTheme);
@@ -2742,7 +2772,7 @@
       });
 
       // ======================================================================
-      // 5. RESPONSIVE HEADLINE FIT (WIDE HORIZONTAL FLOATING HUD)
+      // 5. RESPONSIVE HEADLINE FIT (WIDE HORIZONTAL FRAMELESS HUD)
       // ======================================================================
       function fitHeadlineText() {
         try {
@@ -3228,7 +3258,6 @@
         });
       }
 
-      // รันทันทีเมื่อ DOM พร้อม ไม่ต้องรอ window.load (กันจอขาวหากรูป/ฟอนต์/CDN โหลดช้า)
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bootPortalAllOnce, { once: true });
       } else {
@@ -3241,3 +3270,4 @@
   </script>
 </body>
 </html>
+```
