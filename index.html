@@ -466,9 +466,23 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      text-shadow: none;
       font-weight: 600;
       letter-spacing: -0.026em;
       line-height: 0.96;
+    }
+
+    /* สีทองสว่างคมชัดสำหรับ "สู่มาตรฐานปี 2027" (ตัด text-shadow ที่สืบทอดมาเพื่อไม่ให้เงาดำทับเนื้อสีตัวอักษร) */
+    .year-gold-highlight {
+      background: linear-gradient(96deg, #ffffff 0%, #fef9c3 24%, #fde047 58%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none !important;
+      filter: drop-shadow(0 2px 8px rgba(4, 8, 20, 0.92)) drop-shadow(0 0 14px rgba(253, 224, 71, 0.34));
+      padding-top: 2px;
+      padding-bottom: 3px;
+      letter-spacing: -0.015em;
     }
 
     .orbital-ring {
@@ -1186,11 +1200,8 @@
             </div>
             <h2 id="fitCliffHeadline" class="font-display font-bold text-lg sm:text-xl xl:text-[22px] text-white m-0 leading-snug">
               ยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะ
-              <span id="fitCliffYear" class="royal-gold-title font-extrabold inline-block">สู่มาตรฐานปี 2027</span>
+              <span id="fitCliffYear" class="year-gold-highlight font-display font-extrabold block mt-0.5 text-2xl sm:text-3xl xl:text-[34px] leading-tight">สู่มาตรฐานปี 2027</span>
             </h2>
-            <p class="font-mono text-[10px] sm:text-[10.5px] tracking-[0.20em] uppercase text-sky-200/90 m-0">
-              RAJAVITHI HOSPITAL • COE ORGAN TRANSPLANTATION CLOUD
-            </p>
           </div>
 
           <div class="flex items-center justify-between md:justify-end gap-4 shrink-0">
