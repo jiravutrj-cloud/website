@@ -1448,13 +1448,17 @@
       let gwDiscoverPromise = null;
       const MIN_AUDIO_BYTES = 2400;
 
-      // Soft Ambient Pad Music State
+      // Soft Ambient Dawn Piano/Harp & Warm Pad Music State
       let gwMusicEnabled = false;
       let gwMusicMasterGain = null;
+      let gwMusicFilter = null;
       let gwMusicChordTimer = null;
+      let gwMusicArpTimers = [];
       let gwMusicStep = 0;
       let gwReverbAttached = false;
       let gwReverbNode = null;
+      const GW_MUSIC_VOL_DUCK = 0.22;
+      const GW_MUSIC_VOL_FULL = 0.42;
 
       function canFetchRelativeEdgeAudio() {
         try {
@@ -1863,7 +1867,7 @@
         }
         if (gwMusicMasterGain && gwAudioCtx) {
           try {
-            const targetVol = gwMusicEnabled ? (gwVoicePlaying ? 0.035 : 0.085) : 0.0001;
+            const targetVol = gwMusicEnabled ? (gwVoicePlaying ? GW_MUSIC_VOL_DUCK : GW_MUSIC_VOL_FULL) : 0.0001;
             gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.35);
           } catch (_) {}
         }
@@ -1907,49 +1911,117 @@
         gwReverbAttached = true;
         try {
           const sr = gwAudioCtx.sampleRate || 44100;
-          const len = Math.floor(sr * 1.8);
+          const len = Math.floor(sr * 2.2);
           const imp = gwAudioCtx.createBuffer(2, len, sr);
           for (let c = 0; c < 2; c++) {
             const ch = imp.getChannelData(c);
             for (let i = 0; i < len; i++) {
-              ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+              ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
             }
           }
           gwReverbNode = gwAudioCtx.createConvolver();
           gwReverbNode.buffer = imp;
           const wet = gwAudioCtx.createGain();
-          wet.gain.value = 0.24;
+          wet.gain.value = 0.38;
           gwMusicMasterGain.connect(gwReverbNode);
           gwReverbNode.connect(wet);
           wet.connect(gwAudioCtx.destination);
         } catch (_) {}
       }
 
-      const AMBIENT_CHORDS = [
-        [261.63, 329.63, 392.00, 493.88],
-        [220.00, 261.63, 329.63, 392.00],
-        [174.61, 220.00, 261.63, 329.63],
-        [196.00, 246.94, 293.66, 392.00]
+      // คอร์ดและทำนองฮาร์ป/เปียโนโทนอบอุ่นผ่อนคลาย (Cmaj9 -> Am9 -> Fmaj9 -> G6)
+      const AMBIENT_PROGRESSION = [
+        { bass: 130.81, pad: [261.63, 329.63, 392.00, 493.88], arp: [523.25, 659.25, 783.99, 587.33] },
+        { bass: 110.00, pad: [220.00, 261.63, 329.63, 392.00], arp: [493.88, 659.25, 783.99, 523.25] },
+        { bass: 174.61, pad: [220.00, 261.63, 329.63, 349.23], arp: [523.25, 659.25, 880.00, 659.25] },
+        { bass: 196.00, pad: [246.94, 293.66, 392.00, 440.00], arp: [587.33, 783.99, 987.77, 783.99] }
       ];
+
+      function playHarpPluck(ctx, dest, freq) {
+        if (!gwMusicEnabled || !ctx || !dest || document.hidden) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const over = ctx.createOscillator();
+          const g = ctx.createGain();
+          const gOver = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          over.type = 'triangle';
+          over.frequency.setValueAtTime(freq * 2, now);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.11, now + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+          gOver.gain.setValueAtTime(0.0001, now);
+          gOver.gain.linearRampToValueAtTime(0.025, now + 0.02);
+          gOver.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+          osc.connect(g);
+          over.connect(gOver);
+          gOver.connect(g);
+          g.connect(dest);
+
+          osc.start(now);
+          over.start(now);
+          osc.stop(now + 2.5);
+          over.stop(now + 1.0);
+        } catch (_) {}
+      }
+
+      function clearGwMusicArpTimers() {
+        while (gwMusicArpTimers.length > 0) {
+          clearTimeout(gwMusicArpTimers.pop());
+        }
+      }
 
       function triggerAmbientChord() {
         if (!gwMusicEnabled || !gwAudioCtx || !gwMusicMasterGain || document.hidden) return;
         try {
-          const now = gwAudioCtx.currentTime;
-          const chord = AMBIENT_CHORDS[gwMusicStep % AMBIENT_CHORDS.length];
+          const ctx = gwAudioCtx;
+          const dest = gwMusicFilter || gwMusicMasterGain;
+          const now = ctx.currentTime;
+          const bar = AMBIENT_PROGRESSION[gwMusicStep % AMBIENT_PROGRESSION.length];
           gwMusicStep += 1;
-          chord.forEach(function (freq) {
-            const osc = gwAudioCtx.createOscillator();
-            const g = gwAudioCtx.createGain();
-            osc.type = 'sine';
+
+          // 1. Soft Warm Sub-Bass Root
+          const bassOsc = ctx.createOscillator();
+          const bassGain = ctx.createGain();
+          bassOsc.type = 'sine';
+          bassOsc.frequency.setValueAtTime(bar.bass, now);
+          bassGain.gain.setValueAtTime(0.0001, now);
+          bassGain.gain.linearRampToValueAtTime(0.11, now + 1.1);
+          bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.0);
+          bassOsc.connect(bassGain);
+          bassGain.connect(dest);
+          bassOsc.start(now);
+          bassOsc.stop(now + 5.2);
+
+          // 2. Warm Layered Pad Chords (Triangle + Sine blend for rich speaker presence)
+          bar.pad.forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
             osc.frequency.setValueAtTime(freq, now);
             g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(0.18 / chord.length, now + 1.4);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+            g.gain.linearRampToValueAtTime(0.24 / bar.pad.length, now + 1.35);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.1);
             osc.connect(g);
-            g.connect(gwMusicMasterGain);
+            g.connect(dest);
             osc.start(now);
-            osc.stop(now + 5.4);
+            osc.stop(now + 5.3);
+          });
+
+          // 3. Gentle Dawn Harp / Celesta Arpeggio Notes across the bar
+          clearGwMusicArpTimers();
+          bar.arp.forEach(function (noteFreq, idx) {
+            const delayMs = idx * 1050 + 180;
+            const tm = setTimeout(function () {
+              playHarpPluck(gwAudioCtx, gwMusicFilter || gwMusicMasterGain, noteFreq);
+            }, delayMs);
+            gwMusicArpTimers.push(tm);
           });
         } catch (_) {}
       }
@@ -1961,21 +2033,36 @@
         if (!gwMusicMasterGain) {
           gwMusicMasterGain = ctx.createGain();
           gwMusicMasterGain.gain.value = 0.0001;
+          gwMusicFilter = ctx.createBiquadFilter();
+          gwMusicFilter.type = 'lowpass';
+          gwMusicFilter.frequency.value = 2400;
+          gwMusicFilter.Q.value = 0.7;
+          gwMusicFilter.connect(gwMusicMasterGain);
           gwMusicMasterGain.connect(ctx.destination);
         }
-        const targetVol = (duckForVoice || gwVoicePlaying) ? 0.035 : 0.085;
-        try {
-          gwMusicMasterGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.45);
-        } catch (_) {}
-        if (!gwMusicChordTimer) {
-          triggerAmbientChord();
-          gwMusicChordTimer = setInterval(triggerAmbientChord, 4600);
+        const targetVol = (duckForVoice || gwVoicePlaying) ? GW_MUSIC_VOL_DUCK : GW_MUSIC_VOL_FULL;
+        const beginLoop = function () {
+          if (!gwMusicEnabled || !gwAudioCtx || !gwMusicMasterGain) return;
+          try {
+            gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.45);
+          } catch (_) {}
+          if (!gwMusicChordTimer) {
+            triggerAmbientChord();
+            gwMusicChordTimer = setInterval(triggerAmbientChord, 4600);
+          }
+        };
+
+        if (ctx.state === 'running') {
+          beginLoop();
+        } else {
+          safeResumeGwAudioCtx(ctx, 650).then(beginLoop);
         }
         updatePortalVoiceUi();
       }
 
       function stopGwMusic() {
         gwMusicEnabled = false;
+        clearGwMusicArpTimers();
         if (gwMusicChordTimer) {
           clearInterval(gwMusicChordTimer);
           gwMusicChordTimer = null;
