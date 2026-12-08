@@ -990,7 +990,7 @@
         <span class="intro-tap-pill">
           <span class="cta-halo-ring" aria-hidden="true"></span>
           <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
-          <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ &amp; ดนตรีบรรเลง</span>
+          <span>แตะเพื่อเริ่มต้น • เสียงต้อนรับ</span>
         </span>
       </div>
     </div>
@@ -1034,9 +1034,6 @@
         <div id="portalAudioBar" class="portal-audio-bar">
           <button id="portalVoiceBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold">
             <span id="portalVoiceLabel">▶ Portal (1/5 • TH/EN)</span>
-          </button>
-          <button id="portalMusicBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold">
-            <span id="portalMusicLabel">♪ เพลง: ปิด</span>
           </button>
         </div>
 
@@ -1277,7 +1274,7 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL SCRIPT: 120fps STAGED BOOT + CRYSTAL-CLEAR AUDIO + ZERO-CRACKLE MUSIC
+       PORTAL SCRIPT: 120fps STAGED BOOT + CLEAN STANDARD FILE AUDIO PLAYER
        ======================================================================== -->
   <script>
     (function () {
@@ -1287,9 +1284,6 @@
       // 1. CONSTANTS, DOM REFERENCES, THEME TOGGLE & LIVE THAILAND CLOCK
       // ======================================================================
       const PORTAL_AUDIO_CACHE_VER = '202799';
-      const GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
-      const AI_VOICE_NAME = 'Sulafat';
-      const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
       const WEBSITE_ORGAN_CLOUD_URL = './website.html';
       const IS_MOBILE_VIEW = Boolean(
         (window.matchMedia && window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches) ||
@@ -1305,8 +1299,6 @@
       const portalAudioBar = document.getElementById('portalAudioBar');
       const portalVoiceBtn = document.getElementById('portalVoiceBtn');
       const portalVoiceLabel = document.getElementById('portalVoiceLabel');
-      const portalMusicBtn = document.getElementById('portalMusicBtn');
-      const portalMusicLabel = document.getElementById('portalMusicLabel');
       const welcomeVoiceHint = document.getElementById('welcomeVoiceHint');
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
@@ -1380,102 +1372,54 @@
       }
 
       // ======================================================================
-      // 2. CRYSTAL-CLEAR EDGE AUDIO ENGINE + ZERO-CRACKLE AMBIENT MUSIC ENGINE
-      //    เล่นไฟล์จริงเรียงตามลำดับ: welcome-p1 -> welcome-p2a-th -> welcome-p2b-th -> welcome-p3a-en -> welcome-p3b-en
+      // 2. WELCOME VISUAL SPARKS & STANDARD FILE AUDIO PLAYER (ZERO AUDIO FX)
+      //    เล่นไฟล์เสียงต้นฉบับเรียงลำดับ 1 -> 5 ผ่าน HTML5 <audio> โดยตรง
       // ======================================================================
-      const PORTAL_WELCOME_SEGMENTS = [
-        {
-          key: 'welcome_p1', edgeFile: 'welcome-p1',
-          altEdgeFiles: ['portal-b1-en', 'portal-b1', 'welcome-b1'],
-          lang: 'th-TH', gapAfterMs: 120,
-          text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
-        },
-        {
-          key: 'welcome_p2a_th', edgeFile: 'welcome-p2a-th',
-          altEdgeFiles: ['portal-b2-en', 'portal-b2', 'welcome-b2'],
-          lang: 'th-TH', gapAfterMs: 120,
-          text: 'เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิตค่ะ'
-        },
-        {
-          key: 'welcome_p2b_th', edgeFile: 'welcome-p2b-th',
-          altEdgeFiles: ['portal-b3-en', 'portal-b3', 'welcome-b3'],
-          lang: 'th-TH', gapAfterMs: 160,
-          text: 'ท่านสามารถเลือกเข้าสู่หน้าเว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ หรือเข้าสู่ระบบ อีเลิร์นนิง เพื่อยกระดับทักษะสู่มาตรฐานปี 2027 ค่ะ'
-        },
-        {
-          key: 'welcome_p3a_en', edgeFile: 'welcome-p3a-en',
-          altEdgeFiles: ['portal-b4-en', 'portal-b4', 'welcome-b4-en'],
-          lang: 'en-US', gapAfterMs: 120,
-          text: 'Explore Website Organ Cloud 2.0 or enter our e-Learning AI Skill Lab toward the 2027 standard.'
-        },
-        {
-          key: 'welcome_p3b_en', edgeFile: 'welcome-p3b-en',
-          altEdgeFiles: ['portal-b5-en', 'portal-b5', 'welcome-b5-en'],
-          lang: 'en-US', gapAfterMs: 0,
-          text: 'Because the greatest gift is the gift of life. Thank you.'
-        }
+      const PORTAL_AUDIO_FILES = [
+        'welcome-p1.wav',
+        'welcome-p2a-th.wav',
+        'welcome-p2b-th.wav',
+        'welcome-p3a-en.wav',
+        'welcome-p3b-en.wav'
       ];
 
-      // ชุดชื่อไฟล์หลักตรงตามโฟลเดอร์ audio/ ของ coerj.com เรียงลำดับ 1 -> 5
-      const PORTAL_PACK_PATTERNS = [
-        { files: ['welcome-p1', 'welcome-p2a-th', 'welcome-p2b-th', 'welcome-p3a-en', 'welcome-p3b-en'], single: false },
-        { files: ['portal-b1-en', 'portal-b2-en', 'portal-b3-en', 'portal-b4-en', 'portal-b5-en'], single: false },
-        { files: ['portal-b1', 'portal-b2', 'portal-b3', 'portal-b4-en', 'portal-b5-en'], single: false },
-        { files: ['portal-b1', 'portal-b2', 'portal-b3', 'portal-b4', 'portal-b5'], single: false },
-        { files: ['welcome-b1-en', 'welcome-b2-en', 'welcome-b3-en', 'welcome-b4-en', 'welcome-b5-en'], single: false },
-        { files: ['portal-welcome'], single: true }
-      ];
+      const portalAudioEl = new Audio();
+      portalAudioEl.preload = 'auto';
+      portalAudioEl.playsInline = true;
 
-      let gwAudioCtx = null;
-      let gwMasterLimiter = null;
-      let gwMasterOutGain = null;
-      let gwVoiceMaster = null;
-      let gwActiveVoiceSrc = null;
-      let gwActiveVoiceFade = null;
-      let gwActiveHtmlAudio = null;
-      let gwActiveBlobUrl = null;
-      let gwIosAudioEl = null;
-      let gwGestureUnlocked = false;
       let gwVoicePlaying = false;
       let gwVoiceLoading = false;
       let gwVoiceToken = 0;
       let gwCurrentSegNum = 1;
-      let gwTotalSegs = PORTAL_WELCOME_SEGMENTS.length;
-      const gwBufferCache = {};
-      const gwRawAudioCache = {};
-      const gwInflightMap = {};
-      const gwMissingUrls = {};
-      let gwDiscoveredPack = null;
-      let gwDiscoverPromise = null;
-      const MIN_AUDIO_BYTES = 2400;
+      const gwTotalSegs = PORTAL_AUDIO_FILES.length;
+      const gwPreloadedUrls = {};
 
-      // Crystal Dawn Ambient Piano & Pure Sine Pad Music Engine State
-      let gwMusicEnabled = false;
-      let gwMusicBusFilter = null;
-      let gwMusicMasterGain = null;
-      let gwMusicChordTimer = null;
-      let gwMusicMelodyTimer = null;
-      let gwMusicStep = 0;
-      let gwMelodyTick = 0;
-      let gwMusicStartToken = 0;
-
-      function canFetchRelativeEdgeAudio() {
+      function getPortalAudioBaseDir() {
         try {
           const href = String(window.location.href || '');
           const proto = String(window.location.protocol || '');
-          if (proto !== 'https:' && proto !== 'http:') return false;
-          if (/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(href)) return false;
-          return true;
-        } catch (_) {
-          return false;
-        }
+          if (
+            (proto === 'https:' || proto === 'http:') &&
+            !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(href)
+          ) {
+            return './audio/';
+          }
+        } catch (_) {}
+        return 'https://www.coerj.com/audio/';
       }
 
-      function getPortalAudioBaseDirs() {
-        if (canFetchRelativeEdgeAudio()) {
-          return ['./audio/'];
-        }
-        return ['https://www.coerj.com/audio/', 'https://coerj.com/audio/'];
+      function getPortalAudioUrl(index) {
+        const file = PORTAL_AUDIO_FILES[index];
+        return file ? (getPortalAudioBaseDir() + file + '?v=' + PORTAL_AUDIO_CACHE_VER) : '';
+      }
+
+      function preloadPortalAudioIndex(index) {
+        const url = getPortalAudioUrl(index);
+        if (!url || gwPreloadedUrls[url]) return;
+        gwPreloadedUrls[url] = true;
+        try {
+          fetch(url, { cache: 'default' }).catch(function () {});
+        } catch (_) {}
       }
 
       function createWelcomeFxController(canvasId, hostEl) {
@@ -1557,190 +1501,6 @@
       const introFxCtrl = createWelcomeFxController('introFxCanvas', portalIntroCard);
       const dockFxCtrl = createWelcomeFxController('welcomeFxCanvas', welcomeCard);
 
-      // IndexedDB Persistent Audio Cache + PCM16/WAV Helpers for Portal AI Voice
-      function openPortalAudioDb() {
-        return new Promise(function (resolve) {
-          try {
-            if (!window.indexedDB || !window.location.origin || window.location.origin === 'null') {
-              resolve(null);
-              return;
-            }
-            let done = false;
-            const fin = function (v) { if (!done) { done = true; resolve(v); } };
-            const tm = setTimeout(function () { fin(null); }, 450);
-            const req = indexedDB.open('rjcloud_portal_audio_v2', 1);
-            req.onupgradeneeded = function (ev) {
-              const db = ev.target.result;
-              if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
-            };
-            req.onsuccess = function () { clearTimeout(tm); fin(req.result); };
-            req.onerror = function () { clearTimeout(tm); fin(null); };
-            req.onblocked = function () { clearTimeout(tm); fin(null); };
-          } catch (_) {
-            resolve(null);
-          }
-        });
-      }
-
-      async function idbGetPortalAudio(key) {
-        const db = await openPortalAudioDb();
-        if (!db) return null;
-        return await new Promise(function (resolve) {
-          let done = false;
-          const fin = function (v) { if (!done) { done = true; resolve(v); } };
-          const tm = setTimeout(function () { fin(null); }, 420);
-          try {
-            const tx = db.transaction('clips', 'readonly');
-            const req = tx.objectStore('clips').get(key);
-            req.onsuccess = function () {
-              clearTimeout(tm);
-              const res = req.result;
-              if (res instanceof ArrayBuffer && res.byteLength >= 2400) fin(res);
-              else if (res instanceof Blob && res.size >= 2400) res.arrayBuffer().then(fin).catch(function () { fin(null); });
-              else fin(null);
-            };
-            req.onerror = function () { clearTimeout(tm); fin(null); };
-          } catch (_) {
-            clearTimeout(tm);
-            fin(null);
-          }
-        });
-      }
-
-      async function idbPutPortalAudio(key, arrayBuf) {
-        if (!arrayBuf || arrayBuf.byteLength < 2400) return;
-        const db = await openPortalAudioDb();
-        if (!db) return;
-        try {
-          const tx = db.transaction('clips', 'readwrite');
-          tx.objectStore('clips').put(arrayBuf.slice(0), key);
-        } catch (_) {}
-      }
-
-      function decodeBase64ToBytes(b64) {
-        try {
-          let clean = String(b64 || '')
-            .replace(/^data:audio\/[^;]+;base64,/i, '')
-            .replace(/[\r\n\s]+/g, '')
-            .replace(/-/g, '+')
-            .replace(/_/g, '/');
-          while (clean.length % 4 !== 0) clean += '=';
-          const bin = window.atob(clean);
-          const raw = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
-          return raw;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function wrapPcm16ToWav(rawBytes, sampleRate) {
-        const sr = sampleRate || 24000;
-        const dataLen = rawBytes.byteLength - (rawBytes.byteLength % 2);
-        const buf = new ArrayBuffer(44 + dataLen);
-        const v = new DataView(buf);
-        const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-        ws(0, 'RIFF');
-        v.setUint32(4, 36 + dataLen, true);
-        ws(8, 'WAVE');
-        ws(12, 'fmt ');
-        v.setUint32(16, 16, true);
-        v.setUint16(20, 1, true);
-        v.setUint16(22, 1, true);
-        v.setUint32(24, sr, true);
-        v.setUint32(28, sr * 2, true);
-        v.setUint16(32, 2, true);
-        v.setUint16(34, 16, true);
-        ws(36, 'data');
-        v.setUint32(40, dataLen, true);
-        new Uint8Array(buf, 44).set(rawBytes.subarray(0, dataLen));
-        return buf;
-      }
-
-      function trimGwAudioSilence(ctx, audioBuf) {
-        if (!ctx || !audioBuf || audioBuf.duration < 0.35) return audioBuf;
-        try {
-          const ch0 = audioBuf.getChannelData(0);
-          const sr = audioBuf.sampleRate;
-          let st = 0;
-          let en = ch0.length - 1;
-          while (st < ch0.length && Math.abs(ch0[st]) < 0.0045) st++;
-          while (en > st && Math.abs(ch0[en]) < 0.0045) en--;
-          const safeSt = Math.max(0, st - Math.floor(sr * 0.025));
-          const safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.055));
-          const nLen = safeEn - safeSt + 1;
-          if (nLen <= Math.floor(sr * 0.25) || nLen >= ch0.length - Math.floor(sr * 0.08)) return audioBuf;
-          const tr = ctx.createBuffer(audioBuf.numberOfChannels, nLen, sr);
-          const fLen = Math.min(Math.floor(sr * 0.015), Math.floor(nLen * 0.15));
-          for (let c = 0; c < audioBuf.numberOfChannels; c++) {
-            const src = audioBuf.getChannelData(c);
-            const dst = tr.getChannelData(c);
-            for (let i = 0; i < nLen; i++) {
-              let val = src[safeSt + i];
-              if (i < fLen) val *= (i / fLen);
-              else if (i >= nLen - fLen) val *= ((nLen - 1 - i) / fLen);
-              dst[i] = val;
-            }
-          }
-          return tr;
-        } catch (_) {
-          return audioBuf;
-        }
-      }
-
-      async function decodeGwBufferSafe(ctx, arrayBuf) {
-        if (!ctx || !arrayBuf || arrayBuf.byteLength < 64) return null;
-        let decoded = null;
-        try {
-          const v = new DataView(arrayBuf);
-          if (arrayBuf.byteLength > 44 && v.getUint32(0, false) === 0x52494646 && v.getUint32(8, false) === 0x57415645) {
-            let off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
-            while (off + 8 <= arrayBuf.byteLength) {
-              const id = v.getUint32(off, false);
-              const sz = v.getUint32(off + 4, true);
-              if (id === 0x666D7420) {
-                fmt = v.getUint16(off + 8, true);
-                ch = Math.max(1, v.getUint16(off + 10, true));
-                sr = Math.max(8000, v.getUint32(off + 12, true));
-                bps = v.getUint16(off + 22, true);
-              } else if (id === 0x64617461) {
-                dOff = off + 8;
-                const rem = arrayBuf.byteLength - dOff;
-                dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
-                break;
-              }
-              off += 8 + sz + (sz % 2);
-            }
-            if (fmt === 1 && bps === 16 && dOff >= 0 && dSz >= 4) {
-              const frames = Math.floor(dSz / (ch * 2));
-              const buf = ctx.createBuffer(ch, frames, sr);
-              for (let c = 0; c < ch; c++) {
-                const out = buf.getChannelData(c);
-                for (let i = 0; i < frames; i++) {
-                  const s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
-                  out[i] = s < 0 ? s / 32768 : s / 32767;
-                }
-              }
-              decoded = buf;
-            }
-          }
-        } catch (_) {}
-
-        if (!decoded) {
-          decoded = await new Promise(function (resolve) {
-            try {
-              const p = ctx.decodeAudioData(arrayBuf.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
-              if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
-            } catch (_) {
-              resolve(null);
-            }
-          });
-        }
-        if (!decoded || decoded.duration < 0.15) return null;
-        return trimGwAudioSilence(ctx, decoded);
-      }
-
-      // Visual Ripple Feedback when tapping Welcome Intro or Welcome Card
       function spawnWelcomeRipple(cardEl, ev) {
         if (!cardEl) return;
         try {
@@ -1758,104 +1518,6 @@
         } catch (_) {}
       }
 
-      // Clean Audiophile Master Bus: Brickwall Safety Limiter + Pure Transparent Voice Path (Zero Clipping!)
-      function ensureGwAudioCtx() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!gwAudioCtx) {
-          gwAudioCtx = new AC();
-          try {
-            // Shared Master Safety Limiter — prevents voice + music sum from EVER exceeding 0 dBFS
-            gwMasterLimiter = gwAudioCtx.createDynamicsCompressor();
-            gwMasterLimiter.threshold.value = -2.5;
-            gwMasterLimiter.knee.value = 4.0;
-            gwMasterLimiter.ratio.value = 20.0;
-            gwMasterLimiter.attack.value = 0.002;
-            gwMasterLimiter.release.value = 0.08;
-
-            gwMasterOutGain = gwAudioCtx.createGain();
-            gwMasterOutGain.gain.value = 0.92;
-
-            gwMasterLimiter.connect(gwMasterOutGain);
-            gwMasterOutGain.connect(gwAudioCtx.destination);
-
-            // Crystal-Clear Transparent Voice Chain (No muddy low-boost or over-driving gain)
-            const subClean = gwAudioCtx.createBiquadFilter();
-            subClean.type = 'highpass';
-            subClean.frequency.value = 70;
-            subClean.Q.value = 0.7;
-
-            const airClarity = gwAudioCtx.createBiquadFilter();
-            airClarity.type = 'highshelf';
-            airClarity.frequency.value = 5800;
-            airClarity.gain.value = 1.2;
-
-            const voiceHeadroom = gwAudioCtx.createGain();
-            voiceHeadroom.gain.value = 0.85;
-
-            subClean.connect(airClarity);
-            airClarity.connect(voiceHeadroom);
-            voiceHeadroom.connect(gwMasterLimiter);
-            gwVoiceMaster = subClean;
-          } catch (_) {
-            gwMasterLimiter = gwAudioCtx.destination;
-            gwVoiceMaster = gwAudioCtx.destination;
-          }
-        }
-        if (gwAudioCtx.state === 'suspended') {
-          try { gwAudioCtx.resume(); } catch (_) {}
-        }
-        return gwAudioCtx;
-      }
-
-      function safeResumeGwAudioCtx(ctx, timeoutMs) {
-        if (!ctx || ctx.state === 'running') return Promise.resolve(true);
-        return new Promise(function (resolve) {
-          let done = false;
-          const fin = function (ok) { if (!done) { done = true; resolve(ok); } };
-          const tm = setTimeout(function () { fin(ctx.state === 'running'); }, timeoutMs || 750);
-          try {
-            const p = ctx.resume();
-            if (p && typeof p.then === 'function') {
-              p.then(function () { clearTimeout(tm); fin(ctx.state === 'running'); })
-               .catch(function () { clearTimeout(tm); fin(false); });
-            } else {
-              clearTimeout(tm);
-              fin(ctx.state === 'running');
-            }
-          } catch (_) {
-            clearTimeout(tm);
-            fin(false);
-          }
-        });
-      }
-
-      function unlockGwAudioGesture() {
-        const ctx = ensureGwAudioCtx();
-        if (!gwGestureUnlocked) {
-          gwGestureUnlocked = true;
-          try {
-            if (!gwIosAudioEl) {
-              gwIosAudioEl = new Audio();
-              gwIosAudioEl.playsInline = true;
-            }
-            gwIosAudioEl.src = SILENT_UNLOCK_WAV;
-            gwIosAudioEl.volume = 0.01;
-            const p = gwIosAudioEl.play();
-            if (p && typeof p.then === 'function') {
-              p.then(function () { gwIosAudioEl.pause(); gwIosAudioEl.volume = 1.0; })
-               .catch(function () { gwIosAudioEl.volume = 1.0; });
-            }
-          } catch (_) {}
-        }
-        return ctx;
-      }
-
-      function getTargetMusicGain(duckForVoice) {
-        if (!gwMusicEnabled || document.hidden) return 0.0001;
-        return (duckForVoice || gwVoicePlaying) ? 0.18 : 0.34;
-      }
-
       function updatePortalVoiceUi() {
         const segTag = 'Portal (' + gwCurrentSegNum + '/' + gwTotalSegs + ' • TH/EN)';
         if (portalVoiceLabel) {
@@ -1864,18 +1526,9 @@
           else portalVoiceLabel.textContent = '▶ Portal (1/' + gwTotalSegs + ' • TH/EN)';
         }
         if (welcomeVoiceHint) {
-          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังเตรียมเสียง ' + segTag + '...';
-          else if (gwVoicePlaying) welcomeVoiceHint.textContent = '🔊 ' + segTag + ' • กำลังบรรยาย AI • แตะเพื่อหยุด';
+          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังโหลดเสียง ' + segTag + '...';
+          else if (gwVoicePlaying) welcomeVoiceHint.textContent = '🔊 ' + segTag + ' • แตะเพื่อหยุด';
           else welcomeVoiceHint.textContent = '🔊 แตะการ์ดเพื่อฟังเสียง Portal (1/' + gwTotalSegs + ' • TH/EN)';
-        }
-        if (portalMusicLabel) {
-          portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
-        }
-        if (gwMusicMasterGain && gwAudioCtx) {
-          try {
-            const targetVol = getTargetMusicGain(false);
-            gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.42);
-          } catch (_) {}
         }
       }
 
@@ -1884,667 +1537,76 @@
         gwVoicePlaying = false;
         gwVoiceLoading = false;
         gwCurrentSegNum = 1;
-        if (gwActiveVoiceSrc) {
-          try {
-            gwActiveVoiceSrc.onended = null;
-            gwActiveVoiceSrc.stop();
-            gwActiveVoiceSrc.disconnect();
-          } catch (_) {}
-          gwActiveVoiceSrc = null;
-        }
-        if (gwActiveVoiceFade) {
-          try { gwActiveVoiceFade.disconnect(); } catch (_) {}
-          gwActiveVoiceFade = null;
-        }
-        if (gwActiveHtmlAudio) {
-          try {
-            gwActiveHtmlAudio.onended = null;
-            gwActiveHtmlAudio.onerror = null;
-            gwActiveHtmlAudio.pause();
-            gwActiveHtmlAudio.removeAttribute('src');
-            gwActiveHtmlAudio.load();
-          } catch (_) {}
-          gwActiveHtmlAudio = null;
-        }
-        if (gwActiveBlobUrl) {
-          try { URL.revokeObjectURL(gwActiveBlobUrl); } catch (_) {}
-          gwActiveBlobUrl = null;
-        }
-        if (typeof window.speechSynthesis !== 'undefined') {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
-        updatePortalVoiceUi();
-      }
-
-      // ======================================================================
-      // CRYSTAL DAWN AMBIENT PIANO & PURE SINE PAD MUSIC ENGINE
-      // Zero-Glitch: Pre-wired Clean Delay (No ConvolverNode CPU Spikes/Pops!)
-      // ======================================================================
-      function ensureMusicBus(ctx) {
-        if (!ctx) return null;
-        if (!gwMusicMasterGain) {
-          const masterDest = gwMasterLimiter || ctx.destination;
-          gwMusicMasterGain = ctx.createGain();
-          gwMusicMasterGain.gain.value = 0.0001;
-          gwMusicMasterGain.connect(masterDest);
-
-          // Ultra-lightweight Crystal Echo Delay wired ONCE (zero hot-plug pops or CPU spikes)
-          try {
-            const echoDelay = ctx.createDelay(1.0);
-            echoDelay.delayTime.value = 0.38;
-
-            const echoFilter = ctx.createBiquadFilter();
-            echoFilter.type = 'lowpass';
-            echoFilter.frequency.value = 2200;
-
-            const echoFb = ctx.createGain();
-            echoFb.gain.value = 0.24;
-
-            const echoWet = ctx.createGain();
-            echoWet.gain.value = 0.22;
-
-            gwMusicMasterGain.connect(echoDelay);
-            echoDelay.connect(echoFilter);
-            echoFilter.connect(echoFb);
-            echoFb.connect(echoDelay);
-            echoFilter.connect(echoWet);
-            echoWet.connect(masterDest);
-          } catch (_) {}
-        }
-        if (!gwMusicBusFilter) {
-          gwMusicBusFilter = ctx.createBiquadFilter();
-          gwMusicBusFilter.type = 'lowpass';
-          gwMusicBusFilter.frequency.value = 2600;
-          gwMusicBusFilter.Q.value = 0.5;
-          gwMusicBusFilter.connect(gwMusicMasterGain);
-        }
-        return gwMusicBusFilter;
-      }
-
-      // Warm uplifting crystal progression: Cmaj9 -> Am9 -> Fmaj9 -> G6sus
-      const AMBIENT_PROGRESSION = [
-        { pad: [130.81, 261.63, 329.63, 392.00, 493.88], arp: [523.25, 659.25, 783.99, 587.33] },
-        { pad: [110.00, 220.00, 261.63, 329.63, 493.88], arp: [659.25, 523.25, 493.88, 587.33] },
-        { pad: [174.61, 220.00, 261.63, 329.63, 392.00], arp: [523.25, 587.33, 659.25, 783.99] },
-        { pad: [196.00, 246.94, 293.66, 392.00, 440.00], arp: [587.33, 659.25, 783.99, 659.25] }
-      ];
-
-      function triggerAmbientChord() {
-        if (!gwMusicEnabled || !gwAudioCtx || document.hidden || gwAudioCtx.state !== 'running') return;
-        const bus = ensureMusicBus(gwAudioCtx);
-        if (!bus) return;
         try {
-          const now = gwAudioCtx.currentTime;
-          const bar = AMBIENT_PROGRESSION[gwMusicStep % AMBIENT_PROGRESSION.length];
-          gwMusicStep += 1;
-
-          bar.pad.forEach(function (freq, idx) {
-            const osc = gwAudioCtx.createOscillator();
-            const g = gwAudioCtx.createGain();
-            osc.type = 'sine'; // Pure sine for zero harshness or harmonic clash with voice
-            osc.frequency.setValueAtTime(freq, now);
-            osc.detune.setValueAtTime((idx % 2 === 0 ? -3 : 3), now);
-
-            const peak = (idx === 0 ? 0.085 : 0.046);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(peak, now + 1.45);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.5);
-
-            osc.connect(g);
-            g.connect(bus);
-            osc.start(now);
-            osc.stop(now + 5.65);
-          });
+          portalAudioEl.onplaying = null;
+          portalAudioEl.onended = null;
+          portalAudioEl.onerror = null;
+          portalAudioEl.pause();
+          portalAudioEl.currentTime = 0;
         } catch (_) {}
-      }
-
-      function triggerMelodyNote() {
-        if (!gwMusicEnabled || !gwAudioCtx || document.hidden || gwAudioCtx.state !== 'running') return;
-        const bus = ensureMusicBus(gwAudioCtx);
-        if (!bus) return;
-        try {
-          const now = gwAudioCtx.currentTime;
-          const curBarIdx = Math.max(0, gwMusicStep - 1) % AMBIENT_PROGRESSION.length;
-          const arpNotes = AMBIENT_PROGRESSION[curBarIdx].arp;
-          const freq = arpNotes[gwMelodyTick % arpNotes.length];
-          gwMelodyTick += 1;
-
-          // Sparkling Crystal Bell / Celesta Voice (Pure Fundamental + Gentle Shimmer Harmonic)
-          const osc1 = gwAudioCtx.createOscillator();
-          const osc2 = gwAudioCtx.createOscillator();
-          const g1 = gwAudioCtx.createGain();
-          const g2 = gwAudioCtx.createGain();
-
-          osc1.type = 'sine';
-          osc1.frequency.setValueAtTime(freq, now);
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(freq * 2, now);
-
-          g1.gain.setValueAtTime(0.0001, now);
-          g1.gain.linearRampToValueAtTime(0.095, now + 0.04);
-          g1.gain.exponentialRampToValueAtTime(0.0001, now + 2.25);
-
-          g2.gain.setValueAtTime(0.0001, now);
-          g2.gain.linearRampToValueAtTime(0.024, now + 0.025);
-          g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
-
-          osc1.connect(g1);
-          osc2.connect(g2);
-          g1.connect(bus);
-          g2.connect(bus);
-
-          osc1.start(now);
-          osc2.start(now);
-          osc1.stop(now + 2.4);
-          osc2.stop(now + 1.0);
-        } catch (_) {}
-      }
-
-      async function startGwMusic(duckForVoice) {
-        const ctx = ensureGwAudioCtx();
-        if (!ctx) return;
-        const myToken = ++gwMusicStartToken;
-        gwMusicEnabled = true;
-        ensureMusicBus(ctx);
-        updatePortalVoiceUi();
-
-        const running = await safeResumeGwAudioCtx(ctx, 750);
-        if (!gwMusicEnabled || gwMusicStartToken !== myToken || !running) return;
-
-        try {
-          const targetVol = getTargetMusicGain(duckForVoice);
-          gwMusicMasterGain.gain.cancelScheduledValues(ctx.currentTime);
-          gwMusicMasterGain.gain.setValueAtTime(Math.max(0.0001, gwMusicMasterGain.gain.value), ctx.currentTime);
-          gwMusicMasterGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.55);
-        } catch (_) {}
-
-        if (!gwMusicChordTimer) {
-          triggerAmbientChord();
-          gwMusicChordTimer = setInterval(triggerAmbientChord, 4800);
-        }
-        if (!gwMusicMelodyTimer) {
-          setTimeout(function () {
-            if (gwMusicEnabled && gwMusicStartToken === myToken) triggerMelodyNote();
-          }, 420);
-          gwMusicMelodyTimer = setInterval(triggerMelodyNote, 1200);
-        }
         updatePortalVoiceUi();
       }
 
-      function stopGwMusic() {
-        gwMusicStartToken += 1;
-        gwMusicEnabled = false;
-        if (gwMusicChordTimer) {
-          clearInterval(gwMusicChordTimer);
-          gwMusicChordTimer = null;
-        }
-        if (gwMusicMelodyTimer) {
-          clearInterval(gwMusicMelodyTimer);
-          gwMusicMelodyTimer = null;
-        }
-        if (gwMusicMasterGain && gwAudioCtx) {
-          try {
-            gwMusicMasterGain.gain.setTargetAtTime(0.0001, gwAudioCtx.currentTime, 0.25);
-          } catch (_) {}
-        }
-        updatePortalVoiceUi();
-      }
-
-      function extToMime(ext) {
-        if (ext === 'mp3') return 'audio/mpeg';
-        if (ext === 'm4a') return 'audio/mp4';
-        if (ext === 'ogg') return 'audio/ogg';
-        return 'audio/wav';
-      }
-
-      function isAudioContentTypeValid(ct) {
-        const low = String(ct || '').toLowerCase();
-        if (!low) return true;
-        if (low.indexOf('text/html') !== -1 || low.indexOf('application/json') !== -1 || low.indexOf('text/plain') !== -1) {
-          return false;
-        }
-        return true;
-      }
-
-      async function probeAudioUrlExists(url) {
-        if (!url || gwMissingUrls[url]) return false;
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 3500) : null;
-        try {
-          let res = await fetch(url, { method: 'HEAD', cache: 'default', signal: ctrl ? ctrl.signal : undefined });
-          if (res.status === 405 || res.status === 501) {
-            res = await fetch(url, { method: 'GET', cache: 'default', signal: ctrl ? ctrl.signal : undefined });
-          }
-          if (tm) clearTimeout(tm);
-          if (res.status === 404 || res.status === 410) {
-            gwMissingUrls[url] = true;
-            return false;
-          }
-          if (!res.ok) return false;
-          if (!isAudioContentTypeValid(res.headers.get('content-type'))) {
-            gwMissingUrls[url] = true;
-            return false;
-          }
-          const cl = Number(res.headers.get('content-length') || '0');
-          if (cl > 0 && cl < MIN_AUDIO_BYTES) {
-            gwMissingUrls[url] = true;
-            return false;
-          }
-          return true;
-        } catch (_) {
-          if (tm) clearTimeout(tm);
-          return false;
-        }
-      }
-
-      async function fetchEdgeAudioRecord(url, fallbackMime) {
-        if (!url || gwMissingUrls[url]) return null;
-        if (gwRawAudioCache[url]) return gwRawAudioCache[url];
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 8500) : null;
-        try {
-          const res = await fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined });
-          if (tm) clearTimeout(tm);
-          if (res.status === 404 || res.status === 410) {
-            gwMissingUrls[url] = true;
-            return null;
-          }
-          if (!res.ok) return null;
-          const ct = res.headers.get('content-type') || '';
-          if (!isAudioContentTypeValid(ct)) {
-            gwMissingUrls[url] = true;
-            return null;
-          }
-          const ab = await res.arrayBuffer();
-          if (!ab || ab.byteLength < MIN_AUDIO_BYTES) {
-            gwMissingUrls[url] = true;
-            return null;
-          }
-          const mime = (ct && ct.indexOf('audio/') !== -1) ? ct.split(';')[0].trim() : (fallbackMime || 'audio/wav');
-          const rec = { ab: ab, mime: mime, url: url };
-          gwRawAudioCache[url] = rec;
-          return rec;
-        } catch (_) {
-          if (tm) clearTimeout(tm);
-          return null;
-        }
-      }
-
-      function discoverPortalAudioPack() {
-        if (gwDiscoveredPack) return Promise.resolve(gwDiscoveredPack);
-        if (gwDiscoverPromise) return gwDiscoverPromise;
-
-        gwDiscoverPromise = (async function () {
-          try {
-            const baseDirs = getPortalAudioBaseDirs();
-            const exts = ['wav', 'mp3', 'm4a'];
-
-            // Fast-Path: ตรวจจับชุดไฟล์จริง welcome-p1.wav เป็นอันดับแรกทันที
-            for (let d = 0; d < baseDirs.length; d++) {
-              const dir = baseDirs[d];
-              for (let e = 0; e < 2; e++) {
-                const ext = exts[e];
-                const primaryUrl = dir + 'welcome-p1.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
-                const rec = await fetchEdgeAudioRecord(primaryUrl, extToMime(ext));
-                if (rec) {
-                  gwDiscoveredPack = { dir: dir, files: PORTAL_PACK_PATTERNS[0].files, ext: ext, single: false };
-                  return gwDiscoveredPack;
-                }
-              }
-            }
-
-            const probes = [];
-            for (let d = 0; d < baseDirs.length; d++) {
-              const dir = baseDirs[d];
-              for (let p = 1; p < PORTAL_PACK_PATTERNS.length; p++) {
-                const cand = PORTAL_PACK_PATTERNS[p];
-                for (let e = 0; e < exts.length; e++) {
-                  const ext = exts[e];
-                  const testUrl = dir + encodeURIComponent(cand.files[0]) + '.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
-                  probes.push(
-                    probeAudioUrlExists(testUrl).then(function (ok) {
-                      return ok
-                        ? { priority: d * 1000 + p * 10 + e, pack: { dir: dir, files: cand.files, ext: ext, single: cand.single } }
-                        : null;
-                    })
-                  );
-                }
-              }
-            }
-
-            const results = (await Promise.all(probes)).filter(Boolean);
-            if (results.length > 0) {
-              results.sort(function (a, b) { return a.priority - b.priority; });
-              gwDiscoveredPack = results[0].pack;
-              return gwDiscoveredPack;
-            }
-            return null;
-          } finally {
-            gwDiscoverPromise = null;
-          }
-        })();
-
-        return gwDiscoverPromise;
-      }
-
-      async function fetchRawEdgeAudioForIndex(segIndex, seg) {
-        const pack = await discoverPortalAudioPack();
-        const tryList = [];
-        const seen = {};
-        const addCand = function (dir, name, ext) {
-          if (!dir || !name || !ext) return;
-          const url = dir + encodeURIComponent(name) + '.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
-          if (seen[url]) return;
-          seen[url] = true;
-          tryList.push({ url: url, ext: ext });
-        };
-
-        if (pack) {
-          const fname = pack.single ? pack.files[0] : (pack.files[segIndex] || (seg && seg.edgeFile));
-          if (fname) {
-            addCand(pack.dir, fname, pack.ext);
-            ['wav', 'mp3', 'm4a'].forEach(function (altExt) {
-              if (altExt !== pack.ext) addCand(pack.dir, fname, altExt);
-            });
-          }
-          if (!pack.single && seg && Array.isArray(seg.altEdgeFiles)) {
-            seg.altEdgeFiles.forEach(function (altName) {
-              addCand(pack.dir, altName, pack.ext);
-            });
-          }
-        } else if (seg && seg.edgeFile) {
-          const baseDirs = getPortalAudioBaseDirs();
-          baseDirs.forEach(function (dir) {
-            ['wav', 'mp3'].forEach(function (ext) {
-              addCand(dir, seg.edgeFile, ext);
-            });
-          });
-        }
-
-        for (let i = 0; i < tryList.length; i++) {
-          const rec = await fetchEdgeAudioRecord(tryList[i].url, extToMime(tryList[i].ext));
-          if (rec) return rec;
-        }
-        return null;
-      }
-
-      function extractGasAudio(data, depth) {
-        if (!data || typeof data !== 'object' || (depth || 0) > 3) return { b64: '', sr: 24000 };
-        const keys = ['audioBase64', 'audio', 'audioContent', 'base64', 'audioUrl', 'data'];
-        for (let i = 0; i < keys.length; i++) {
-          if (typeof data[keys[i]] === 'string' && data[keys[i]].length > 64) {
-            return { b64: data[keys[i]], sr: 24000 };
-          }
-        }
-        let inline = data.inlineData || null;
-        if (!inline && data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)) {
-          const found = data.candidates[0].content.parts.find(function (p) { return p && p.inlineData && typeof p.inlineData.data === 'string'; });
-          if (found) inline = found.inlineData;
-        }
-        if (inline && typeof inline.data === 'string' && inline.data.length > 64) {
-          const m = String(inline.mimeType || '').match(/rate=(\d+)/i);
-          return { b64: inline.data, sr: m && m[1] ? (parseInt(m[1], 10) || 24000) : 24000 };
-        }
-        const nested = ['data', 'result', 'payload', 'response'];
-        for (let j = 0; j < nested.length; j++) {
-          if (data[nested[j]] && typeof data[nested[j]] === 'object') {
-            const sub = extractGasAudio(data[nested[j]], (depth || 0) + 1);
-            if (sub.b64) return sub;
-          }
-        }
-        return { b64: '', sr: 24000 };
-      }
-
-      function resolvePortalSegmentRecord(seg, segIndex, ctx) {
-        if (!seg) return Promise.resolve(null);
-        if (gwBufferCache[seg.key]) return Promise.resolve(gwBufferCache[seg.key]);
-        if (gwInflightMap[seg.key]) return gwInflightMap[seg.key];
-
-        const job = (async function () {
-          try {
-            let rec = await fetchRawEdgeAudioForIndex(segIndex, seg);
-
-            if (!rec) {
-              const idbKey = PORTAL_AUDIO_CACHE_VER + '_' + seg.key;
-              const cachedAb = await idbGetPortalAudio(idbKey);
-              if (cachedAb) {
-                rec = { ab: cachedAb, mime: 'audio/wav', url: 'idb://' + idbKey };
-              }
-            }
-
-            if (!rec && GAS_TTS_ENDPOINT) {
-              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-              const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
-              try {
-                const res = await fetch(GAS_TTS_ENDPOINT, {
-                  method: 'POST',
-                  redirect: 'follow',
-                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                  body: JSON.stringify({ action: 'callGeminiTTS', text: seg.text, style: '', voiceName: AI_VOICE_NAME }),
-                  signal: ctrl ? ctrl.signal : undefined
-                });
-                if (tm) clearTimeout(tm);
-                if (res.ok) {
-                  const payload = extractGasAudio(JSON.parse((await res.text()) || '{}'), 0);
-                  if (payload.b64) {
-                    const raw = decodeBase64ToBytes(payload.b64);
-                    if (raw && raw.byteLength > 128) {
-                      const isRiff = raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46;
-                      const isMp3 = (raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) || (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0);
-                      const ab = (isRiff || isMp3)
-                        ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
-                        : wrapPcm16ToWav(raw, payload.sr);
-                      const mime = isMp3 ? 'audio/mpeg' : 'audio/wav';
-                      rec = { ab: ab, mime: mime, url: 'gas://' + seg.key };
-                      idbPutPortalAudio(PORTAL_AUDIO_CACHE_VER + '_' + seg.key, ab);
-                    }
-                  }
-                }
-              } catch (_) {
-                if (tm) clearTimeout(tm);
-              }
-            }
-
-            if (!rec) return null;
-
-            const audioBuf = ctx ? await decodeGwBufferSafe(ctx, rec.ab) : null;
-            const entry = { audioBuf: audioBuf, ab: rec.ab, mime: rec.mime, url: rec.url };
-            gwBufferCache[seg.key] = entry;
-            return entry;
-          } finally {
-            delete gwInflightMap[seg.key];
-          }
-        })();
-
-        gwInflightMap[seg.key] = job;
-        return job;
-      }
-
-      function warmPortalWelcomeAudioPipeline() {
-        discoverPortalAudioPack().then(function (pack) {
-          if (pack && pack.files && pack.files[0]) {
-            const firstUrl = pack.dir + encodeURIComponent(pack.files[0]) + '.' + pack.ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
-            fetchEdgeAudioRecord(firstUrl, extToMime(pack.ext)).catch(function () {});
-            if (pack.files[1]) {
-              const secondUrl = pack.dir + encodeURIComponent(pack.files[1]) + '.' + pack.ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
-              fetchEdgeAudioRecord(secondUrl, extToMime(pack.ext)).catch(function () {});
-            }
-          }
-        }).catch(function () {});
-      }
-
-      function speakPortalFallback(seg, token) {
-        return new Promise(function (resolve) {
-          if (gwVoiceToken !== token || typeof window.speechSynthesis === 'undefined') { resolve(false); return; }
-          let settled = false;
-          const fin = function (ok) { if (!settled) { settled = true; resolve(ok); } };
-          const guardTm = setTimeout(function () { fin(gwVoiceToken === token); }, 16000);
-          try {
-            const utt = new SpeechSynthesisUtterance(seg.text);
-            utt.lang = seg.lang || 'th-TH';
-            utt.rate = 0.98;
-            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-            if (voices && voices.length) {
-              const prefix = String(utt.lang).slice(0, 2).toLowerCase();
-              const match = voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0; });
-              if (match) utt.voice = match;
-            }
-            utt.onend = function () { clearTimeout(guardTm); fin(gwVoiceToken === token); };
-            utt.onerror = function () { clearTimeout(guardTm); fin(false); };
-            window.speechSynthesis.speak(utt);
-          } catch (_) {
-            clearTimeout(guardTm);
-            fin(false);
-          }
-        });
-      }
-
-      function playGwBuffer(ctx, buf, token) {
-        return new Promise(function (resolve) {
-          if (!ctx || !buf || gwVoiceToken !== token) { resolve(false); return; }
-          let settled = false;
-          const fin = function (ok) { if (!settled) { settled = true; resolve(ok); } };
-          try {
-            const src = ctx.createBufferSource();
-            src.buffer = buf;
-            const fade = ctx.createGain();
-            const t0 = ctx.currentTime;
-            fade.gain.setValueAtTime(0.001, t0);
-            fade.gain.linearRampToValueAtTime(1.0, t0 + 0.015);
-            src.connect(fade);
-            fade.connect(gwVoiceMaster || ctx.destination);
-            gwActiveVoiceSrc = src;
-            gwActiveVoiceFade = fade;
-            const guardMs = Math.ceil(buf.duration * 1000) + 1200;
-            const guardTm = setTimeout(function () {
-              if (gwActiveVoiceSrc === src) gwActiveVoiceSrc = null;
-              if (gwActiveVoiceFade === fade) gwActiveVoiceFade = null;
-              try { src.disconnect(); fade.disconnect(); } catch (_) {}
-              fin(gwVoiceToken === token);
-            }, guardMs);
-            src.onended = function () {
-              clearTimeout(guardTm);
-              if (gwActiveVoiceSrc === src) gwActiveVoiceSrc = null;
-              if (gwActiveVoiceFade === fade) gwActiveVoiceFade = null;
-              try { src.disconnect(); fade.disconnect(); } catch (_) {}
-              fin(gwVoiceToken === token);
-            };
-            src.start(t0);
-          } catch (_) {
-            fin(false);
-          }
-        });
-      }
-
-      function playGwHtmlAudio(entry, token) {
-        return new Promise(function (resolve) {
-          if (!entry || !entry.ab || gwVoiceToken !== token) { resolve(false); return; }
-          let settled = false;
-          const cleanup = function (ok) {
-            if (settled) return;
-            settled = true;
-            if (gwActiveBlobUrl) {
-              try { URL.revokeObjectURL(gwActiveBlobUrl); } catch (_) {}
-              gwActiveBlobUrl = null;
-            }
-            gwActiveHtmlAudio = null;
-            resolve(ok);
-          };
-          try {
-            const blob = new Blob([entry.ab], { type: entry.mime || 'audio/wav' });
-            const blobUrl = URL.createObjectURL(blob);
-            gwActiveBlobUrl = blobUrl;
-            const el = new Audio();
-            el.playsInline = true;
-            el.preload = 'auto';
-            el.volume = 0.88;
-            el.src = blobUrl;
-            gwActiveHtmlAudio = el;
-
-            const guardTm = setTimeout(function () { cleanup(gwVoiceToken === token); }, 45000);
-            el.onended = function () { clearTimeout(guardTm); cleanup(gwVoiceToken === token); };
-            el.onerror = function () { clearTimeout(guardTm); cleanup(false); };
-            const p = el.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(function () { clearTimeout(guardTm); cleanup(false); });
-            }
-          } catch (_) {
-            cleanup(false);
-          }
-        });
-      }
-
-      async function startPortalWelcomeNarration() {
-        stopGwVoice();
-        const myToken = ++gwVoiceToken;
-        gwCurrentSegNum = 1;
-        gwTotalSegs = PORTAL_WELCOME_SEGMENTS.length;
-        gwVoiceLoading = true;
-        gwVoicePlaying = true;
-        updatePortalVoiceUi();
-
-        const ctx = unlockGwAudioGesture();
-        const ctxRunning = ctx ? await safeResumeGwAudioCtx(ctx, 750) : false;
-
-        const discovered = await discoverPortalAudioPack();
-        if (gwVoiceToken !== myToken) return;
-
-        const totalSegs = (discovered && discovered.single) ? 1 : PORTAL_WELCOME_SEGMENTS.length;
-        gwTotalSegs = totalSegs;
-
-        for (let i = 0; i < totalSegs; i++) {
-          if (gwVoiceToken !== myToken) return;
-          gwCurrentSegNum = i + 1;
-          gwVoiceLoading = !gwBufferCache[PORTAL_WELCOME_SEGMENTS[i].key];
-          updatePortalVoiceUi();
-
-          const seg = PORTAL_WELCOME_SEGMENTS[i];
-          const entry = await resolvePortalSegmentRecord(seg, i, ctxRunning ? ctx : null);
-          if (gwVoiceToken !== myToken) return;
-
-          gwVoiceLoading = false;
-          updatePortalVoiceUi();
-
-          if (i + 1 < totalSegs) {
-            resolvePortalSegmentRecord(PORTAL_WELCOME_SEGMENTS[i + 1], i + 1, ctxRunning ? ctx : null).catch(function () {});
-          }
-
-          let ok = false;
-          if (entry && entry.audioBuf && ctx && ctxRunning) {
-            ok = await playGwBuffer(ctx, entry.audioBuf, myToken);
-          }
-          if (!ok && entry && entry.ab && gwVoiceToken === myToken) {
-            ok = await playGwHtmlAudio(entry, myToken);
-          }
-          if (!ok && gwVoiceToken === myToken) {
-            ok = await speakPortalFallback(seg, myToken);
-          }
-          if (!ok || gwVoiceToken !== myToken) break;
-
-          if (i < totalSegs - 1 && seg.gapAfterMs > 0) {
-            await new Promise(function (r) { setTimeout(r, seg.gapAfterMs); });
-          }
-        }
-
-        if (gwVoiceToken === myToken) {
+      function playPortalTrackAt(index, token) {
+        if (gwVoiceToken !== token) return;
+        if (index >= PORTAL_AUDIO_FILES.length) {
           gwVoicePlaying = false;
           gwVoiceLoading = false;
           gwCurrentSegNum = 1;
           updatePortalVoiceUi();
+          return;
         }
+
+        const url = getPortalAudioUrl(index);
+        gwCurrentSegNum = index + 1;
+        gwVoicePlaying = true;
+        gwVoiceLoading = true;
+        updatePortalVoiceUi();
+
+        if (index + 1 < PORTAL_AUDIO_FILES.length) {
+          preloadPortalAudioIndex(index + 1);
+        }
+
+        portalAudioEl.onplaying = function () {
+          if (gwVoiceToken !== token) return;
+          gwVoiceLoading = false;
+          updatePortalVoiceUi();
+        };
+
+        portalAudioEl.onended = function () {
+          if (gwVoiceToken !== token) return;
+          playPortalTrackAt(index + 1, token);
+        };
+
+        portalAudioEl.onerror = function () {
+          if (gwVoiceToken !== token) return;
+          playPortalTrackAt(index + 1, token);
+        };
+
+        try {
+          portalAudioEl.src = url;
+          const playPromise = portalAudioEl.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function () {
+              if (gwVoiceToken === token) stopGwVoice();
+            });
+          }
+        } catch (_) {
+          if (gwVoiceToken === token) stopGwVoice();
+        }
+      }
+
+      function startPortalWelcomeNarration() {
+        stopGwVoice();
+        const myToken = ++gwVoiceToken;
+        playPortalTrackAt(0, myToken);
       }
 
       window.addEventListener('rjcloud:before-transition', function () {
         stopGwVoice();
-        stopGwMusic();
       });
       document.addEventListener('visibilitychange', function () {
         if (document.hidden && gwVoicePlaying) stopGwVoice();
-        if (gwMusicMasterGain && gwAudioCtx) {
-          try {
-            gwMusicMasterGain.gain.setTargetAtTime(getTargetMusicGain(false), gwAudioCtx.currentTime, 0.25);
-          } catch (_) {}
-        }
       });
 
       // ======================================================================
@@ -2553,7 +1615,6 @@
       let introDismissed = false;
       let heavyCardsBooted = false;
 
-      // หน่วงการโหลดโมเดล 3D 20MB เล็กน้อยเพื่อไม่ให้แย่ง CPU ระหว่าง Audio Thread เริ่มเล่นประโยคแรก
       function stageBootHeavyCards(immediate) {
         if (heavyCardsBooted) return;
         heavyCardsBooted = true;
@@ -2593,7 +1654,6 @@
         if (introDismissed) return;
         introDismissed = true;
 
-        unlockGwAudioGesture();
         spawnWelcomeRipple(portalIntroCard, ev);
         introFxCtrl.stop();
 
@@ -2621,13 +1681,11 @@
         }
         if (portalAudioBar) portalAudioBar.classList.add('is-visible');
 
-        startGwMusic(true);
         startPortalWelcomeNarration();
 
         setTimeout(function () {
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           dockFxCtrl.start();
-          fitHeadlineText();
           stageBootHeavyCards(false);
         }, 720);
       }
@@ -2644,7 +1702,6 @@
 
       if (welcomeCard) {
         welcomeCard.addEventListener('click', function (ev) {
-          unlockGwAudioGesture();
           spawnWelcomeRipple(welcomeCard, ev);
           if (gwVoicePlaying || gwVoiceLoading) {
             stopGwVoice();
@@ -2656,22 +1713,10 @@
 
       if (portalVoiceBtn) {
         portalVoiceBtn.addEventListener('click', function () {
-          unlockGwAudioGesture();
           if (gwVoicePlaying || gwVoiceLoading) {
             stopGwVoice();
           } else {
             startPortalWelcomeNarration();
-          }
-        });
-      }
-
-      if (portalMusicBtn) {
-        portalMusicBtn.addEventListener('click', function () {
-          unlockGwAudioGesture();
-          if (gwMusicEnabled) {
-            stopGwMusic();
-          } else {
-            startGwMusic(false);
           }
         });
       }
@@ -2702,7 +1747,6 @@
 
       function navigateUltraSmoothToWebsite() {
         stopGwVoice();
-        stopGwMusic();
         const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
         try {
           localStorage.setItem('rjcloud_theme_v3', curTheme);
@@ -2710,7 +1754,6 @@
           localStorage.setItem('rjcloud_portal_theme_v2', curTheme);
           sessionStorage.setItem('coerj_seamless_entry', 'portal');
           sessionStorage.setItem('coerj_auto_narrate', '1');
-          sessionStorage.setItem('coerj_music_pref', 'on');
         } catch (_) {}
 
         if (bentoGrid) {
@@ -2750,7 +1793,6 @@
       if (videoPortalCard) {
         videoPortalCard.addEventListener('click', function (e) {
           e.preventDefault();
-          unlockGwAudioGesture();
           navigateUltraSmoothToWebsite();
         });
       }
@@ -2772,19 +1814,7 @@
       });
 
       // ======================================================================
-      // 5. RESPONSIVE HEADLINE FIT (WIDE HORIZONTAL FRAMELESS HUD)
-      // ======================================================================
-      function fitHeadlineText() {
-        try {
-          const hMain = document.getElementById('fitCliffHeadline');
-          const hYear = document.getElementById('fitCliffYear');
-          if (hMain) hMain.style.fontSize = '';
-          if (hYear) hYear.style.fontSize = '';
-        } catch (_) {}
-      }
-
-      // ======================================================================
-      // 6. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY (ZERO DUPLICATE 2D OVER WEBGPU)
+      // 5. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY
       // ======================================================================
       function bootPortalPeachCard() {
         const stage = videoPortalCard;
@@ -3016,7 +2046,7 @@
       }
 
       // ======================================================================
-      // 7. BOTTOM-RIGHT WIDE CARD (E-LEARNING): NICHA 3D AI SKILL LAB
+      // 6. BOTTOM-RIGHT WIDE CARD (E-LEARNING): NICHA 3D AI SKILL LAB
       // ======================================================================
       function bootPortalNichaCard() {
         const stage = moonlitBentoCard;
@@ -3213,6 +2243,8 @@
       // ======================================================================
       // 8. INSTANT DOM-READY BOOTSTRAP (ZERO WHITE SCREEN, NO WAITING FOR LOAD)
       // ======================================================================
+      // 7. INSTANT DOM-READY BOOTSTRAP (ZERO WHITE SCREEN, NO WAITING FOR LOAD)
+      // ======================================================================
       let portalBooted = false;
       function bootPortalAllOnce() {
         if (portalBooted) return;
@@ -3234,7 +2266,6 @@
           if (portalAudioBar) portalAudioBar.classList.add('is-visible');
         }
 
-        try { fitHeadlineText(); } catch (_) {}
         try { dockFxCtrl.renderOnce(); } catch (_) {}
 
         if (!introDismissed) {
@@ -3245,10 +2276,9 @@
           stageBootHeavyCards(true);
         }
 
-        setTimeout(warmPortalWelcomeAudioPipeline, 320);
+        setTimeout(function () { preloadPortalAudioIndex(0); }, 250);
 
         window.addEventListener('resize', function () {
-          fitHeadlineText();
           if (!introDismissed) {
             positionIntroCardExact();
             dockFxCtrl.renderOnce();
