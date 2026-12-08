@@ -1288,7 +1288,7 @@
       // ======================================================================
       // 1. CONSTANTS, DOM REFERENCES, THEME TOGGLE & LIVE THAILAND CLOCK
       // ======================================================================
-      const PORTAL_AUDIO_CACHE_VER = '202798';
+      const PORTAL_AUDIO_CACHE_VER = '202799';
       const GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       const AI_VOICE_NAME = 'Sulafat';
       const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -1383,60 +1383,48 @@
 
       // ======================================================================
       // 2. HYBRID EDGE AUDIO ENGINE + AMBIENT WARM PAD MUSIC (PORTAL 1/5..5/5 TH/EN)
+      //    เล่นไฟล์จริงเรียงตามลำดับ: welcome-p1 -> welcome-p2a-th -> welcome-p2b-th -> welcome-p3a-en -> welcome-p3b-en
       // ======================================================================
       const PORTAL_WELCOME_SEGMENTS = [
         {
-          key: 'portal_b1_en', edgeFile: 'portal-b1-en',
-          altEdgeFiles: ['portal-b1', 'portal-b1-th', 'portal-1', 'portal-01', 'portal-th-1', 'welcome-b1-en', 'welcome-b1', 'welcome-1', 'welcome-01', 'gateway-b1-en', 'gateway-b1', 'portal-welcome-1', 'b1-en', 'b1'],
+          key: 'welcome_p1', edgeFile: 'welcome-p1',
+          altEdgeFiles: ['portal-b1-en', 'portal-b1', 'welcome-b1'],
           lang: 'th-TH', gapAfterMs: 120,
           text: 'Welcome to Center of Excellence in Organ Transplantation, Rajavithi Hospital. ยินดีต้อนรับทุกท่าน เข้าสู่ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ'
         },
         {
-          key: 'portal_b2_en', edgeFile: 'portal-b2-en',
-          altEdgeFiles: ['portal-b2', 'portal-b2-th', 'portal-2', 'portal-02', 'portal-th-2', 'welcome-b2-en', 'welcome-b2', 'welcome-2', 'welcome-02', 'gateway-b2-en', 'gateway-b2', 'portal-welcome-2', 'b2-en', 'b2'],
+          key: 'welcome_p2a_th', edgeFile: 'welcome-p2a-th',
+          altEdgeFiles: ['portal-b2-en', 'portal-b2', 'welcome-b2'],
           lang: 'th-TH', gapAfterMs: 120,
-          text: 'Because one donor can save up to eight lives. เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิตค่ะ'
+          text: 'เพราะหนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิตค่ะ'
         },
         {
-          key: 'portal_b3_en', edgeFile: 'portal-b3-en',
-          altEdgeFiles: ['portal-b3', 'portal-b3-th', 'portal-3', 'portal-03', 'portal-th-3', 'welcome-b3-en', 'welcome-b3', 'welcome-3', 'welcome-03', 'gateway-b3-en', 'gateway-b3', 'portal-welcome-3', 'b3-en', 'b3'],
-          lang: 'th-TH', gapAfterMs: 140,
-          text: 'Explore Website Organ Cloud 2.0 for interactive 3D anatomy and live Thai Red Cross statistics. ท่านสามารถเลือกเข้าสู่หน้าเว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ เพื่อชมหอสังเกตการณ์กายวิภาคสามมิติและสถิติสภากาชาดไทยค่ะ'
+          key: 'welcome_p2b_th', edgeFile: 'welcome-p2b-th',
+          altEdgeFiles: ['portal-b3-en', 'portal-b3', 'welcome-b3'],
+          lang: 'th-TH', gapAfterMs: 160,
+          text: 'ท่านสามารถเลือกเข้าสู่หน้าเว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์ หรือเข้าสู่ระบบ อีเลิร์นนิง เพื่อยกระดับทักษะสู่มาตรฐานปี 2027 ค่ะ'
         },
         {
-          key: 'portal_b4_en', edgeFile: 'portal-b4-en',
-          altEdgeFiles: ['portal-b4', 'portal-4', 'portal-04', 'portal-en-1', 'welcome-b4-en', 'welcome-b4', 'welcome-4', 'welcome-04', 'gateway-b4-en', 'gateway-b4', 'portal-welcome-4', 'b4-en', 'b4'],
-          lang: 'th-TH', gapAfterMs: 120,
-          text: 'Or enter our e-Learning AI Skill Lab with Nicha toward the 2027 standard. หรือเข้าสู่ระบบ อีเลิร์นนิง เอไอ สกิลแล็บ กับคุณฌิชา เพื่อยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะสู่มาตรฐานปี 2027 ค่ะ'
+          key: 'welcome_p3a_en', edgeFile: 'welcome-p3a-en',
+          altEdgeFiles: ['portal-b4-en', 'portal-b4', 'welcome-b4-en'],
+          lang: 'en-US', gapAfterMs: 120,
+          text: 'Explore Website Organ Cloud 2.0 or enter our e-Learning AI Skill Lab toward the 2027 standard.'
         },
         {
-          key: 'portal_b5_en', edgeFile: 'portal-b5-en',
-          altEdgeFiles: ['portal-b5', 'portal-5', 'portal-05', 'portal-en-2', 'welcome-b5-en', 'welcome-b5', 'welcome-5', 'welcome-05', 'gateway-b5-en', 'gateway-b5', 'portal-welcome-5', 'b5-en', 'b5'],
-          lang: 'th-TH', gapAfterMs: 0,
-          text: 'The greatest gift is the gift of life. เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต ขอบคุณค่ะ'
+          key: 'welcome_p3b_en', edgeFile: 'welcome-p3b-en',
+          altEdgeFiles: ['portal-b5-en', 'portal-b5', 'welcome-b5-en'],
+          lang: 'en-US', gapAfterMs: 0,
+          text: 'Because the greatest gift is the gift of life. Thank you.'
         }
       ];
 
-      // ชุดชื่อไฟล์เฉพาะหน้า Gateway Portal (1/5 .. 5/5 TH/EN) เท่านั้น — ลำดับแรกคือ portal-b1-en..portal-b5-en
+      // ชุดชื่อไฟล์หลักตรงตามโฟลเดอร์ audio/ ของ coerj.com เรียงลำดับ 1 -> 5
       const PORTAL_PACK_PATTERNS = [
+        { files: ['welcome-p1', 'welcome-p2a-th', 'welcome-p2b-th', 'welcome-p3a-en', 'welcome-p3b-en'], single: false },
         { files: ['portal-b1-en', 'portal-b2-en', 'portal-b3-en', 'portal-b4-en', 'portal-b5-en'], single: false },
         { files: ['portal-b1', 'portal-b2', 'portal-b3', 'portal-b4-en', 'portal-b5-en'], single: false },
         { files: ['portal-b1', 'portal-b2', 'portal-b3', 'portal-b4', 'portal-b5'], single: false },
-        { files: ['portal-b1-th', 'portal-b2-th', 'portal-b3-th', 'portal-b4-en', 'portal-b5-en'], single: false },
-        { files: ['portal-1', 'portal-2', 'portal-3', 'portal-4', 'portal-5'], single: false },
-        { files: ['portal-01', 'portal-02', 'portal-03', 'portal-04', 'portal-05'], single: false },
-        { files: ['portal-th-1', 'portal-th-2', 'portal-th-3', 'portal-en-1', 'portal-en-2'], single: false },
         { files: ['welcome-b1-en', 'welcome-b2-en', 'welcome-b3-en', 'welcome-b4-en', 'welcome-b5-en'], single: false },
-        { files: ['welcome-b1', 'welcome-b2', 'welcome-b3', 'welcome-b4-en', 'welcome-b5-en'], single: false },
-        { files: ['welcome-b1', 'welcome-b2', 'welcome-b3', 'welcome-b4', 'welcome-b5'], single: false },
-        { files: ['gateway-b1-en', 'gateway-b2-en', 'gateway-b3-en', 'gateway-b4-en', 'gateway-b5-en'], single: false },
-        { files: ['gateway-b1', 'gateway-b2', 'gateway-b3', 'gateway-b4-en', 'gateway-b5-en'], single: false },
-        { files: ['welcome-1', 'welcome-2', 'welcome-3', 'welcome-4', 'welcome-5'], single: false },
-        { files: ['welcome-01', 'welcome-02', 'welcome-03', 'welcome-04', 'welcome-05'], single: false },
-        { files: ['portal-welcome-1', 'portal-welcome-2', 'portal-welcome-3', 'portal-welcome-4', 'portal-welcome-5'], single: false },
-        { files: ['b1-en', 'b2-en', 'b3-en', 'b4-en', 'b5-en'], single: false },
-        { files: ['b1', 'b2', 'b3', 'b4-en', 'b5-en'], single: false },
-        { files: ['b1', 'b2', 'b3', 'b4', 'b5'], single: false },
         { files: ['portal-welcome'], single: true }
       ];
 
@@ -2089,11 +2077,12 @@
             const baseDirs = getPortalAudioBaseDirs();
             const exts = ['wav', 'mp3', 'm4a'];
 
+            // Fast-Path: ตรวจจับชุดไฟล์จริง welcome-p1.wav เป็นอันดับแรกทันที
             for (let d = 0; d < baseDirs.length; d++) {
               const dir = baseDirs[d];
               for (let e = 0; e < 2; e++) {
                 const ext = exts[e];
-                const primaryUrl = dir + 'portal-b1-en.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
+                const primaryUrl = dir + 'welcome-p1.' + ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
                 const rec = await fetchEdgeAudioRecord(primaryUrl, extToMime(ext));
                 if (rec) {
                   gwDiscoveredPack = { dir: dir, files: PORTAL_PACK_PATTERNS[0].files, ext: ext, single: false };
@@ -2274,6 +2263,10 @@
           if (pack && pack.files && pack.files[0]) {
             const firstUrl = pack.dir + encodeURIComponent(pack.files[0]) + '.' + pack.ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
             fetchEdgeAudioRecord(firstUrl, extToMime(pack.ext)).catch(function () {});
+            if (pack.files[1]) {
+              const secondUrl = pack.dir + encodeURIComponent(pack.files[1]) + '.' + pack.ext + '?v=' + PORTAL_AUDIO_CACHE_VER;
+              fetchEdgeAudioRecord(secondUrl, extToMime(pack.ext)).catch(function () {});
+            }
           }
         }).catch(function () {});
       }
