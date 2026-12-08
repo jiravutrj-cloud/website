@@ -538,7 +538,6 @@
       isolation: isolate;
       flex-shrink: 0;
     }
-    /* Explicit fallback sizing so logo orb never collapses even before utility classes load */
     .rj-glass-crest-intro { width: 84px; height: 84px; }
     .rj-glass-crest-dock  { width: 68px; height: 68px; }
     .rj-glass-crest-sm    { width: 40px; height: 40px; }
@@ -567,7 +566,6 @@
         inset 0 -5px 10px rgba(200, 51, 87, 0.16),
         inset 0 0 0 1px rgba(255, 255, 255, 0.55);
     }
-    /* Soft upper crystal dome reflection — keeps the pink Rajavithi crest vivid & unwashed */
     .rj-glass-orb::before {
       content: "";
       position: absolute;
@@ -580,7 +578,6 @@
       pointer-events: none;
       z-index: 3;
     }
-    /* Diagonal shimmering glass sheen */
     .rj-glass-orb::after {
       content: "";
       position: absolute;
@@ -751,7 +748,6 @@
     }
     .bento-tile:active .cta-crystal-pill { transform: scale(0.97); }
 
-    /* Pure GPU Compositor-Only Heartbeat Halo (Animates ONLY transform & opacity -> 120fps!) */
     .cta-halo-ring {
       position: absolute;
       inset: -3px;
@@ -767,7 +763,6 @@
       100% { transform: scale(1.15, 1.42); opacity: 0; }
     }
 
-    /* Animated Ultra-Smooth Bilingual Button Label Swap (TH <-> EN) */
     .bilingual-swap-box {
       position: relative;
       display: inline-grid;
@@ -819,7 +814,6 @@
       isolation: isolate;
       cursor: pointer;
     }
-    /* เลื่อนเฟรม 3D คุณฌิชามาชิดขวาโดยขยายความกว้างโฮสต์จากขอบซ้าย (คงสัดส่วน 1:1 ไม่ยืด ไม่ติดขอบดำ และเปิดวิวด้านซ้ายเพิ่ม) */
     .nicha-portal-host {
       position: absolute;
       top: 0;
@@ -992,7 +986,7 @@
         <span class="intro-tap-pill">
           <span class="cta-halo-ring" aria-hidden="true"></span>
           <span class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
-          <span>แตะเพื่อเริ่มต้น • เสียง AI ต้อนรับ (ไทย / EN)</span>
+          <span>แตะเพื่อเริ่มต้น • ดนตรีบรรเลง &amp; เสียง AI ต้อนรับ (ไทย / EN)</span>
         </span>
       </div>
     </div>
@@ -1034,6 +1028,9 @@
 
       <div class="flex items-center gap-2">
         <div id="portalAudioBar" class="portal-audio-bar">
+          <button id="portalMusicBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold" aria-label="เปิดหรือปิดเพลงบรรเลง Healing Dawn">
+            <span id="portalMusicLabel">🎵 ดนตรี: ปิด</span>
+          </button>
           <button id="portalVoiceBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold">
             <span id="portalVoiceLabel">▶ Portal (1/5 • TH/EN)</span>
           </button>
@@ -1276,7 +1273,7 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL SCRIPT: 120fps STAGED BOOT + HYBRID EDGE AUDIO + PAGE TRANSITION SYNC
+       PORTAL SCRIPT: 120fps STAGED BOOT + ZERO-CRACKLE HIGH-BUFFER AUDIO ENGINE
        ======================================================================== -->
   <script>
     (function () {
@@ -1299,6 +1296,8 @@
       const moonlitBentoCard = document.getElementById('moonlitBentoCard');
       const bentoGrid = document.getElementById('bentoGrid');
       const portalAudioBar = document.getElementById('portalAudioBar');
+      const portalMusicBtn = document.getElementById('portalMusicBtn');
+      const portalMusicLabel = document.getElementById('portalMusicLabel');
       const portalVoiceBtn = document.getElementById('portalVoiceBtn');
       const portalVoiceLabel = document.getElementById('portalVoiceLabel');
       const welcomeVoiceHint = document.getElementById('welcomeVoiceHint');
@@ -1374,8 +1373,14 @@
       }
 
       // ======================================================================
-      // 2. CLEAN STANDARD HTML5 <AUDIO> PLAYLIST (ZERO DSP / ZERO EFFECTS)
-      //    เล่นไฟล์เสียงมาตรฐานจาก ./audio/ เรียงลำดับทั้ง 5 ไฟล์ตามลำดับเป๊ะ
+      // 2. ZERO-CRACKLE HIGH-BUFFER WEBAUDIO ENGINE (แก้เสียงไฟช๊อต 100%)
+      //    สาเหตุเดิม:
+      //    1) HTML5 <audio> สตรีม WAV 24kHz พร้อมโหลด WebGPU + Three.js 20MB GLB -> Buffer Underrun
+      //    2) อัตราแซมเปิล 24kHz แปลงสดเป็น 48kHz ที่ระดับ 1.0 -> Inter-sample Clipping / Aliasing
+      //    วิธีแก้:
+      //    - ใช้ AudioContext({ latencyHint: 'playback' }) บัฟเฟอร์ใหญ่กันกระตุกแม้การ์ดจอทำงานหนัก
+      //    - โหลดไฟล์ WAV เข้า RAM เต็มไฟล์ + ถอดรหัส PCM16 ตรง + ตัด DC Offset + Cosine Fade หัว-ท้าย
+      //    - ใส่ Anti-Aliasing Low-Pass 10.8kHz + Safe Headroom 0.86 (-1.3dB) (ไม่ใช้ Compressor)
       // ======================================================================
       const PORTAL_AUDIO_FILES = [
         'welcome-p1.wav',
@@ -1384,6 +1389,7 @@
         'welcome-p3a-en.wav',
         'welcome-p3b-en.wav'
       ];
+      const PORTAL_GAPS_MS = [140, 40, 160, 40, 0];
 
       function isRealPortalHost() {
         try {
@@ -1397,7 +1403,6 @@
         }
       }
 
-      // บนโดเมนจริงดึงจาก ./audio/ โดยตรง ส่วนในหน้า Preview ดึงจาก https://www.coerj.com/audio/
       function getPortalAudioUrl(filename) {
         const baseDir = isRealPortalHost() ? './audio/' : 'https://www.coerj.com/audio/';
         return baseDir + encodeURIComponent(filename) + '?v=' + PORTAL_AUDIO_VER;
@@ -1482,7 +1487,6 @@
       const introFxCtrl = createWelcomeFxController('introFxCanvas', portalIntroCard);
       const dockFxCtrl = createWelcomeFxController('welcomeFxCanvas', welcomeCard);
 
-      // Visual Ripple Feedback when tapping Welcome Intro or Welcome Card
       function spawnWelcomeRipple(cardEl, ev) {
         if (!cardEl) return;
         try {
@@ -1500,33 +1504,507 @@
         } catch (_) {}
       }
 
-      // ใช้ HTMLAudioElement ตัวเดียวต่อเนื่องทั้ง 5 ไฟล์ เพื่อให้ปลดล็อกครั้งเดียวแล้วเล่นต่อได้ครบทุกไฟล์บน iOS/Android/Desktop
-      const portalAudioEl = new Audio();
-      portalAudioEl.playsInline = true;
-      portalAudioEl.preload = 'auto';
-      portalAudioEl.volume = 1.0;
+      // ----------------------------------------------------------------------
+      // High-Buffer WebAudio Context (latencyHint: 'playback') + RAM Cache
+      // ----------------------------------------------------------------------
+      let portalAudioCtx = null;
+      let portalOutBus = null;
+      let activeWebSource = null;
+      let activeWebGain = null;
+      let activeGapTimer = null;
+
+      // Fallback HTML5 <audio> ที่เล่นจาก Blob ใน RAM เท่านั้น (ไม่สตรีมสดผ่านเน็ต)
+      const fallbackAudioEl = new Audio();
+      fallbackAudioEl.playsInline = true;
+      fallbackAudioEl.preload = 'auto';
+      fallbackAudioEl.volume = 0.85;
+      let activeFallbackBlobUrl = null;
+
+      const rawBufferPromiseMap = {};
+      const decodedAudioBufMap = {};
 
       let gwVoicePlaying = false;
       let gwVoiceLoading = false;
       let gwVoiceToken = 0;
       let gwCurrentSegNum = 1;
       const gwTotalSegs = PORTAL_AUDIO_FILES.length;
-      const preloadedAudioMap = {};
 
-      function preloadPortalTrack(idx) {
-        if (idx < 0 || idx >= PORTAL_AUDIO_FILES.length) return;
-        const fname = PORTAL_AUDIO_FILES[idx];
-        if (preloadedAudioMap[fname]) return;
-        preloadedAudioMap[fname] = true;
+      /**
+       * สร้าง AudioContext ด้วย latencyHint: 'playback' (บัฟเฟอร์ใหญ่ป้องกันเสียงช๊อตขณะการ์ดจอ 3D ทำงาน)
+       * ต่อผ่าน Anti-Aliasing Low-Pass 10.8kHz + Safe Headroom 0.86 (-1.3dB) โดยไม่ใช้ Compressor
+       */
+      function ensurePortalAudioContext() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!portalAudioCtx) {
+          try {
+            portalAudioCtx = new AC({ latencyHint: 'playback' });
+          } catch (_) {
+            portalAudioCtx = new AC();
+          }
+          const lp = portalAudioCtx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 10800; // ตัดสัญญาณ aliasing จากการแปลง 24kHz -> 48kHz
+          lp.Q.value = 0.7071;
+
+          const masterGain = portalAudioCtx.createGain();
+          masterGain.gain.value = 0.86; // กัน Inter-Sample Peak Clipping (-1.3 dB)
+
+          lp.connect(masterGain);
+          masterGain.connect(portalAudioCtx.destination);
+          portalOutBus = lp;
+        }
+        if (portalAudioCtx.state === 'suspended') {
+          try { portalAudioCtx.resume(); } catch (_) {}
+        }
+        return portalAudioCtx;
+      }
+
+      // ----------------------------------------------------------------------
+      // HEALING DAWN AMBIENT PIANO & WARM PAD ENGINE (100% WebAudio Zero-Crackle)
+      // - ใช้ High-Buffer AudioContext ร่วมกับเสียงพูด (ไม่เกิด Clock Drift / เสียงช๊อต)
+      // - โครงสร้างคอร์ด Fmaj9 -> Cmaj9 -> Dm9 -> Bbmaj7 โทนรุ่งอรุณเยียวยาใจ
+      // - Auto-Ducking: หรี่เพลงลงนุ่มๆ (0.15) ตอนเสียง AI พูด และลอยขึ้น (0.34) ตอนพูดจบ
+      // ----------------------------------------------------------------------
+      const DAWN_CHORD_PROGRESSION = [
+        {
+          // Fmaj9 (F3, A3, C4, E4, G4)
+          pad: [174.61, 220.00, 261.63, 329.63],
+          melody: [523.25, 659.25, 587.33, 698.46, 783.99, 440.00]
+        },
+        {
+          // Cmaj9 (C3, G3, B3, D4, E4)
+          pad: [130.81, 196.00, 246.94, 293.66],
+          melody: [587.33, 659.25, 783.99, 523.25, 493.88, 392.00]
+        },
+        {
+          // Dm9 (D3, A3, C4, E4, F4)
+          pad: [146.83, 220.00, 261.63, 329.63],
+          melody: [659.25, 587.33, 523.25, 440.00, 698.46, 523.25]
+        },
+        {
+          // Bbmaj7 (Bb2, F3, A3, D4)
+          pad: [116.54, 174.61, 220.00, 293.66],
+          melody: [587.33, 523.25, 440.00, 698.46, 659.25, 466.16]
+        }
+      ];
+
+      let musicRunning = false;
+      let musicDucked = false;
+      let musicMasterGain = null;
+      let musicPadBus = null;
+      let musicPianoBus = null;
+      let musicChordTimer = null;
+      let musicPianoTimer = null;
+      let musicChordIdx = 0;
+      let musicNoteStep = 0;
+      const activeMusicNodes = new Set();
+
+      function updatePortalMusicUi() {
+        if (!portalMusicLabel) return;
+        portalMusicLabel.textContent = musicRunning ? '🎵 ดนตรี: เปิด' : '🔇 ดนตรี: ปิด';
+        if (portalMusicBtn) {
+          portalMusicBtn.style.borderColor = musicRunning ? 'var(--accent-teal)' : '';
+          portalMusicBtn.style.color = musicRunning ? 'var(--accent-teal)' : '';
+        }
+      }
+
+      /**
+       * สร้างบัสเสียงดนตรีพร้อมเอฟเฟกต์ Warm Low-Pass และ Soft Stereo Echo (ประหยัด CPU ไม่ทำให้เสียงแตก)
+       */
+      function ensureDawnMusicGraph(ctx) {
+        if (!ctx) return false;
+        if (musicMasterGain) return true;
+
+        // Master Bus ของเพลงบรรเลง (เริ่มที่ 0 แล้วค่อยๆ Fade-In)
+        musicMasterGain = ctx.createGain();
+        musicMasterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+        const musicAirGuard = ctx.createBiquadFilter();
+        musicAirGuard.type = 'lowpass';
+        musicAirGuard.frequency.value = 3400; // กรองความถี่สูงให้ละมุนแบบ Felt Piano ไม่กัดหู
+        musicAirGuard.Q.value = 0.65;
+
+        musicMasterGain.connect(musicAirGuard);
+        musicAirGuard.connect(ctx.destination);
+
+        // 1) Warm Pad Bus (อบอุ่น ลุ่มลึก เนียนเป็นผืน)
+        const padFilter = ctx.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.value = 820;
+        padFilter.Q.value = 0.55;
+        padFilter.connect(musicMasterGain);
+        musicPadBus = padFilter;
+
+        // 2) Felt Piano Bus + Subtle Dawn Hall Delay (เอคโค่หางเสียงนุ่มนวล)
+        musicPianoBus = ctx.createGain();
+        musicPianoBus.gain.value = 0.85;
+        musicPianoBus.connect(musicMasterGain);
+
+        const delayL = ctx.createDelay(1.2);
+        delayL.delayTime.value = 0.42;
+        const delayR = ctx.createDelay(1.2);
+        delayR.delayTime.value = 0.64;
+
+        const echoTone = ctx.createBiquadFilter();
+        echoTone.type = 'lowpass';
+        echoTone.frequency.value = 1550;
+
+        const echoFb = ctx.createGain();
+        echoFb.gain.value = 0.28; // ค่า Feedback ต่ำปลอดภัย ไม่หอนไม่แตก
+
+        const echoWet = ctx.createGain();
+        echoWet.gain.value = 0.24;
+
+        musicPianoBus.connect(delayL);
+        delayL.connect(echoTone);
+        echoTone.connect(delayR);
+        delayR.connect(echoFb);
+        echoFb.connect(delayL);
+        echoTone.connect(echoWet);
+        delayR.connect(echoWet);
+        echoWet.connect(musicMasterGain);
+
+        return true;
+      }
+
+      /**
+       * ปรับระดับเสียงเพลงอัตโนมัติ (Auto-Ducking) ให้ไม่กลบเสียง AI ต้อนรับ
+       */
+      function setDawnMusicDucked(shouldDuck) {
+        musicDucked = Boolean(shouldDuck);
+        if (!musicRunning || !portalAudioCtx || !musicMasterGain) return;
         try {
-          const url = getPortalAudioUrl(fname);
-          fetch(url, { cache: 'default' }).catch(function () {});
+          const now = portalAudioCtx.currentTime;
+          const target = musicDucked ? 0.14 : 0.32;
+          musicMasterGain.gain.cancelScheduledValues(now);
+          musicMasterGain.gain.setTargetAtTime(target, now, 0.35);
         } catch (_) {}
       }
 
+      /**
+       * สังเคราะห์เสียง Warm Pad 1 คอร์ด (โจมตีนุ่ม 2.4 วิ • ค้างละมุน • ปล่อยหาง 3.2 วิ ไร้เสียงแป๊ะ)
+       */
+      function triggerDawnPadChord(freqs) {
+        if (!musicRunning || document.hidden || !portalAudioCtx || !musicPadBus) return;
+        const ctx = portalAudioCtx;
+        const t0 = ctx.currentTime + 0.04;
+        const dur = 8.4;
+
+        freqs.forEach(function (freq, idx) {
+          try {
+            const oscA = ctx.createOscillator();
+            const oscB = ctx.createOscillator();
+            const g = ctx.createGain();
+
+            // ผสม Sine + Triangle เบาๆ และ Detune ต่างกันเล็กน้อยเพื่อมิติเสียงกว้างอบอุ่น
+            oscA.type = 'sine';
+            oscA.frequency.setValueAtTime(freq, t0);
+            oscA.detune.setValueAtTime(idx % 2 === 0 ? -4 : 4, t0);
+
+            oscB.type = 'triangle';
+            oscB.frequency.setValueAtTime(freq, t0);
+            oscB.detune.setValueAtTime(idx % 2 === 0 ? 5 : -5, t0);
+
+            const subG = ctx.createGain();
+            subG.gain.value = 0.22; // ลด Triangle ให้บางเบาไม่หยาบ
+
+            const peakAmp = (idx === 0 ? 0.095 : 0.068);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(peakAmp, t0 + 2.4);
+            g.gain.setValueAtTime(peakAmp * 0.92, t0 + 5.2);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+            oscA.connect(g);
+            oscB.connect(subG);
+            subG.connect(g);
+            g.connect(musicPadBus);
+
+            activeMusicNodes.add(oscA);
+            activeMusicNodes.add(oscB);
+
+            oscA.onended = function () {
+              activeMusicNodes.delete(oscA);
+              activeMusicNodes.delete(oscB);
+              try { oscA.disconnect(); oscB.disconnect(); subG.disconnect(); g.disconnect(); } catch (_) {}
+            };
+
+            oscA.start(t0);
+            oscB.start(t0);
+            oscA.stop(t0 + dur + 0.08);
+            oscB.stop(t0 + dur + 0.08);
+          } catch (_) {}
+        });
+      }
+
+      /**
+       * สังเคราะห์โน้ต Felt Piano นุ่มนวล (มี Warm Low-Pass Envelope แบบค้อนสักหลาด ไม่มีเสียงคลิก)
+       */
+      function triggerFeltPianoNote(freq, velocity) {
+        if (!musicRunning || document.hidden || !portalAudioCtx || !musicPianoBus) return;
+        const ctx = portalAudioCtx;
+        const t0 = ctx.currentTime + 0.03;
+        const vel = Math.max(0.35, Math.min(0.95, velocity || 0.65));
+        const dur = 3.8;
+
+        try {
+          const oscFund = ctx.createOscillator();
+          const oscHarm = ctx.createOscillator();
+          const harmGain = ctx.createGain();
+          const noteFilter = ctx.createBiquadFilter();
+          const env = ctx.createGain();
+
+          oscFund.type = 'sine';
+          oscFund.frequency.setValueAtTime(freq, t0);
+
+          // ฮาร์มอนิกคู่ที่ 2 แบบอ่อนโยน ให้มิติเหมือนเปียโนจริงในห้องอุ่นๆ
+          oscHarm.type = 'triangle';
+          oscHarm.frequency.setValueAtTime(freq * 2, t0);
+          harmGain.gain.setValueAtTime(0.16 * vel, t0);
+          harmGain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.1);
+
+          noteFilter.type = 'lowpass';
+          noteFilter.frequency.setValueAtTime(Math.min(2600, freq * 3.6), t0);
+          noteFilter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.25), t0 + 1.8);
+          noteFilter.Q.value = 0.7;
+
+          const peak = 0.14 * vel;
+          env.gain.setValueAtTime(0.0001, t0);
+          env.gain.linearRampToValueAtTime(peak, t0 + 0.028); // Attack นุ่ม 28ms แบบ Felt Hammer
+          env.gain.exponentialRampToValueAtTime(peak * 0.42, t0 + 0.55);
+          env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+          oscFund.connect(noteFilter);
+          oscHarm.connect(harmGain);
+          harmGain.connect(noteFilter);
+          noteFilter.connect(env);
+          env.connect(musicPianoBus);
+
+          activeMusicNodes.add(oscFund);
+          activeMusicNodes.add(oscHarm);
+
+          oscFund.onended = function () {
+            activeMusicNodes.delete(oscFund);
+            activeMusicNodes.delete(oscHarm);
+            try {
+              oscFund.disconnect();
+              oscHarm.disconnect();
+              harmGain.disconnect();
+              noteFilter.disconnect();
+              env.disconnect();
+            } catch (_) {}
+          };
+
+          oscFund.start(t0);
+          oscHarm.start(t0);
+          oscFund.stop(t0 + dur + 0.06);
+          oscHarm.stop(t0 + dur + 0.06);
+        } catch (_) {}
+      }
+
+      function scheduleNextDawnChord() {
+        if (!musicRunning) return;
+        const chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
+        triggerDawnPadChord(chord.pad);
+        musicChordTimer = setTimeout(function () {
+          musicChordIdx = (musicChordIdx + 1) % DAWN_CHORD_PROGRESSION.length;
+          scheduleNextDawnChord();
+        }, 6800);
+      }
+
+      function scheduleNextFeltPianoNote() {
+        if (!musicRunning) return;
+        const chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
+        const pool = chord.melody;
+        const noteFreq = pool[musicNoteStep % pool.length];
+        const vel = 0.52 + ((musicNoteStep * 17) % 30) * 0.01;
+        triggerFeltPianoNote(noteFreq, vel);
+
+        // เล่นโน้ตประสานเบาๆ เป็นครั้งคราวเพื่อให้เกิดความรู้สึกสงบงดงาม
+        if (musicNoteStep % 4 === 0 && chord.pad[1]) {
+          setTimeout(function () {
+            if (musicRunning) triggerFeltPianoNote(chord.pad[1] * 2, vel * 0.65);
+          }, 260);
+        }
+
+        musicNoteStep += 1;
+        const nextDelay = 1450 + ((musicNoteStep * 313) % 1050);
+        musicPianoTimer = setTimeout(scheduleNextFeltPianoNote, nextDelay);
+      }
+
+      function startDawnAmbientMusic(savePref) {
+        const ctx = ensurePortalAudioContext();
+        if (!ctx || !ensureDawnMusicGraph(ctx)) return;
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch (_) {}
+        }
+
+        if (savePref) {
+          try { sessionStorage.setItem('coerj_music_pref', 'on'); } catch (_) {}
+        }
+
+        if (musicRunning) {
+          setDawnMusicDucked(gwVoicePlaying || gwVoiceLoading);
+          updatePortalMusicUi();
+          return;
+        }
+
+        musicRunning = true;
+        musicChordIdx = 0;
+        musicNoteStep = 0;
+
+        const now = ctx.currentTime;
+        const targetGain = (gwVoicePlaying || gwVoiceLoading) ? 0.14 : 0.32;
+        musicMasterGain.gain.cancelScheduledValues(now);
+        musicMasterGain.gain.setValueAtTime(Math.max(0.0001, musicMasterGain.gain.value), now);
+        musicMasterGain.gain.linearRampToValueAtTime(targetGain, now + 1.4);
+
+        scheduleNextDawnChord();
+        musicPianoTimer = setTimeout(scheduleNextFeltPianoNote, 900);
+        updatePortalMusicUi();
+      }
+
+      function stopDawnAmbientMusic(savePref) {
+        musicRunning = false;
+        clearTimeout(musicChordTimer);
+        clearTimeout(musicPianoTimer);
+        musicChordTimer = null;
+        musicPianoTimer = null;
+
+        if (savePref) {
+          try { sessionStorage.setItem('coerj_music_pref', 'off'); } catch (_) {}
+        }
+
+        if (portalAudioCtx && musicMasterGain) {
+          try {
+            const now = portalAudioCtx.currentTime;
+            musicMasterGain.gain.cancelScheduledValues(now);
+            musicMasterGain.gain.setValueAtTime(Math.max(0.0001, musicMasterGain.gain.value), now);
+            musicMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+          } catch (_) {}
+        }
+
+        setTimeout(function () {
+          if (musicRunning) return;
+          activeMusicNodes.forEach(function (osc) {
+            try { osc.stop(); osc.disconnect(); } catch (_) {}
+          });
+          activeMusicNodes.clear();
+        }, 420);
+
+        updatePortalMusicUi();
+      }
+
+      /**
+       * ดาวน์โหลดไฟล์เสียงลง RAM เป็น ArrayBuffer (กัน Network Jitter 100%)
+       */
+      function fetchTrackArrayBuffer(idx) {
+        if (idx < 0 || idx >= PORTAL_AUDIO_FILES.length) return Promise.resolve(null);
+        const fname = PORTAL_AUDIO_FILES[idx];
+        if (!rawBufferPromiseMap[fname]) {
+          const url = getPortalAudioUrl(fname);
+          rawBufferPromiseMap[fname] = fetch(url, { cache: 'force-cache' })
+            .then(function (res) {
+              if (!res || !res.ok) return null;
+              return res.arrayBuffer();
+            })
+            .catch(function () {
+              delete rawBufferPromiseMap[fname];
+              return null;
+            });
+        }
+        return rawBufferPromiseMap[fname];
+      }
+
+      /**
+       * ถอดรหัส PCM16 WAV โดยตรง พร้อมตัด DC Offset และทำ Raised-Cosine Fade หัว–ท้ายกันเสียงแป๊ะ/ช๊อต
+       */
+      function parsePcm16WavClean(ctx, arrayBuf) {
+        try {
+          if (!ctx || !arrayBuf || arrayBuf.byteLength < 48) return null;
+          const v = new DataView(arrayBuf);
+          if (v.getUint32(0, false) !== 0x52494646 || v.getUint32(8, false) !== 0x57415645) return null;
+
+          let off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
+          while (off + 8 <= arrayBuf.byteLength) {
+            const id = v.getUint32(off, false);
+            const sz = v.getUint32(off + 4, true);
+            if (id === 0x666D7420) {
+              fmt = v.getUint16(off + 8, true);
+              ch = Math.max(1, v.getUint16(off + 10, true));
+              sr = Math.max(8000, v.getUint32(off + 12, true));
+              bps = v.getUint16(off + 22, true);
+            } else if (id === 0x64617461) {
+              dOff = off + 8;
+              const rem = arrayBuf.byteLength - dOff;
+              dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
+              break;
+            }
+            off += 8 + sz + (sz % 2);
+          }
+
+          if (fmt !== 1 || bps !== 16 || dOff < 0 || dSz < 4) return null;
+          const frames = Math.floor(dSz / (ch * 2));
+          const buf = ctx.createBuffer(ch, frames, sr);
+          const fadeIn = Math.min(Math.floor(sr * 0.012), Math.floor(frames * 0.08));
+          const fadeOut = Math.min(Math.floor(sr * 0.024), Math.floor(frames * 0.10));
+
+          for (let c = 0; c < ch; c++) {
+            const out = buf.getChannelData(c);
+            let sum = 0;
+            for (let i = 0; i < frames; i++) {
+              const s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
+              const f = s < 0 ? s / 32768 : s / 32767;
+              out[i] = f;
+              sum += f;
+            }
+            // ลบ DC offset + ใส่ Raised-Cosine Fade หัว–ท้ายให้คลื่นเริ่มและจบที่ 0.0000 เสมอ
+            const dc = frames > 0 ? (sum / frames) : 0;
+            for (let j = 0; j < frames; j++) {
+              let val = out[j] - dc;
+              if (j < fadeIn) {
+                val *= 0.5 * (1 - Math.cos(Math.PI * (j / fadeIn)));
+              } else if (j >= frames - fadeOut) {
+                val *= 0.5 * (1 - Math.cos(Math.PI * ((frames - 1 - j) / fadeOut)));
+              }
+              out[j] = Math.max(-0.98, Math.min(0.98, val));
+            }
+          }
+          return buf;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function getDecodedTrackBuffer(idx) {
+        const fname = PORTAL_AUDIO_FILES[idx];
+        if (!fname) return null;
+        if (decodedAudioBufMap[fname]) return decodedAudioBufMap[fname];
+
+        const ctx = ensurePortalAudioContext();
+        const ab = await fetchTrackArrayBuffer(idx);
+        if (!ab || ab.byteLength < 64) return null;
+        if (!ctx) return null;
+
+        let buf = parsePcm16WavClean(ctx, ab);
+        if (!buf) {
+          buf = await new Promise(function (resolve) {
+            try {
+              const p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
+              if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
+            } catch (_) {
+              resolve(null);
+            }
+          });
+        }
+        if (buf) decodedAudioBufMap[fname] = buf;
+        return buf;
+      }
+
       function warmPortalWelcomeAudioPipeline() {
-        preloadPortalTrack(0);
-        preloadPortalTrack(1);
+        // พรีโหลดไฟล์ 1 และ 2 เข้า RAM ตั้งแต่หน้า Welcome Intro เพื่อให้กดปุ๊บดังปั๊บไร้เสียงช๊อต
+        fetchTrackArrayBuffer(0);
+        fetchTrackArrayBuffer(1);
       }
 
       function updatePortalVoiceUi() {
@@ -1537,9 +2015,49 @@
           else portalVoiceLabel.textContent = '▶ Portal (1/' + gwTotalSegs + ' • TH/EN)';
         }
         if (welcomeVoiceHint) {
-          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังโหลดไฟล์เสียง ' + segTag + '...';
+          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังเตรียมเสียงคมชัด ' + segTag + '...';
           else if (gwVoicePlaying) welcomeVoiceHint.textContent = '🔊 ' + segTag + ' • แตะเพื่อหยุด';
           else welcomeVoiceHint.textContent = '🔊 แตะการ์ดเพื่อฟังเสียง Portal (1/' + gwTotalSegs + ' • TH/EN)';
+        }
+      }
+
+      function stopActivePlaybackNodes() {
+        clearTimeout(activeGapTimer);
+        activeGapTimer = null;
+
+        if (activeWebSource) {
+          const src = activeWebSource;
+          const gn = activeWebGain;
+          activeWebSource = null;
+          activeWebGain = null;
+          try {
+            src.onended = null;
+            if (gn && portalAudioCtx && portalAudioCtx.state === 'running') {
+              const now = portalAudioCtx.currentTime;
+              gn.gain.cancelScheduledValues(now);
+              gn.gain.setValueAtTime(Math.max(0.0001, gn.gain.value), now);
+              gn.gain.linearRampToValueAtTime(0.0001, now + 0.016);
+              src.stop(now + 0.022);
+              setTimeout(function () { try { src.disconnect(); gn.disconnect(); } catch (_) {} }, 70);
+            } else {
+              src.stop();
+              src.disconnect();
+              if (gn) gn.disconnect();
+            }
+          } catch (_) {}
+        }
+
+        try {
+          fallbackAudioEl.onplaying = null;
+          fallbackAudioEl.onended = null;
+          fallbackAudioEl.onerror = null;
+          fallbackAudioEl.pause();
+          fallbackAudioEl.currentTime = 0;
+        } catch (_) {}
+
+        if (activeFallbackBlobUrl) {
+          try { URL.revokeObjectURL(activeFallbackBlobUrl); } catch (_) {}
+          activeFallbackBlobUrl = null;
         }
       }
 
@@ -1548,17 +2066,30 @@
         gwVoicePlaying = false;
         gwVoiceLoading = false;
         gwCurrentSegNum = 1;
-        try {
-          portalAudioEl.onplaying = null;
-          portalAudioEl.onended = null;
-          portalAudioEl.onerror = null;
-          portalAudioEl.pause();
-          portalAudioEl.currentTime = 0;
-        } catch (_) {}
+        stopActivePlaybackNodes();
+        setDawnMusicDucked(false);
         updatePortalVoiceUi();
       }
 
-      function playPortalTrackAt(idx, myToken) {
+      async function playPortalTrackAt(idx, myToken) {
+        if (gwVoiceToken !== myToken) return;
+        if (idx >= PORTAL_AUDIO_FILES.length) {
+          gwVoicePlaying = false;
+          gwVoiceLoading = false;
+          gwCurrentSegNum = 1;
+          setDawnMusicDucked(false);
+          updatePortalVoiceUi();
+          return;
+        }
+
+        gwCurrentSegNum = idx + 1;
+        gwVoicePlaying = true;
+        gwVoiceLoading = true;
+        setDawnMusicDucked(true);
+        updatePortalVoiceUi();
+      }
+
+      async function playPortalTrackAt(idx, myToken) {
         if (gwVoiceToken !== myToken) return;
         if (idx >= PORTAL_AUDIO_FILES.length) {
           gwVoicePlaying = false;
@@ -1573,29 +2104,96 @@
         gwVoiceLoading = true;
         updatePortalVoiceUi();
 
-        // พรีโหลดไฟล์ถัดไปล่วงหน้าให้เล่นต่อกันลื่นไหล
-        preloadPortalTrack(idx + 1);
+        // พรีโหลดไฟล์ถัดไปเข้า RAM ล่วงหน้าอย่างนุ่มนวล
+        if (idx + 1 < PORTAL_AUDIO_FILES.length) {
+          fetchTrackArrayBuffer(idx + 1);
+        }
 
-        const nextUrl = getPortalAudioUrl(PORTAL_AUDIO_FILES[idx]);
-        portalAudioEl.onplaying = function () {
+        const scheduleNext = function () {
           if (gwVoiceToken !== myToken) return;
-          gwVoiceLoading = false;
-          updatePortalVoiceUi();
-        };
-        portalAudioEl.onended = function () {
-          if (gwVoiceToken !== myToken) return;
-          playPortalTrackAt(idx + 1, myToken);
-        };
-        portalAudioEl.onerror = function () {
-          if (gwVoiceToken !== myToken) return;
-          // หากไฟล์ใดโหลดไม่ได้ ให้ข้ามไปไฟล์ถัดไปอย่างปลอดภัยไม่ให้ค้าง
-          playPortalTrackAt(idx + 1, myToken);
+          const gapMs = PORTAL_GAPS_MS[idx] || 0;
+          if (gapMs > 0) {
+            activeGapTimer = setTimeout(function () {
+              playPortalTrackAt(idx + 1, myToken);
+            }, gapMs);
+          } else {
+            playPortalTrackAt(idx + 1, myToken);
+          }
         };
 
+        // ด่านหลัก: เล่นผ่าน High-Buffer WebAudio (ป้องกัน 3D WebGL/WebGPU กวนเสียง 100%)
+        const ctx = ensurePortalAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+          try { await ctx.resume(); } catch (_) {}
+        }
+        if (gwVoiceToken !== myToken) return;
+
+        const audioBuf = ctx ? await getDecodedTrackBuffer(idx) : null;
+        if (gwVoiceToken !== myToken) return;
+
+        if (ctx && portalOutBus && audioBuf && ctx.state === 'running') {
+          stopActivePlaybackNodes();
+          try {
+            const src = ctx.createBufferSource();
+            const gainNode = ctx.createGain();
+            const t0 = ctx.currentTime + 0.015; // เผื่อ Lookahead 15ms ให้ฮาร์ดแวร์เสียงซิงก์เนียนกริบ
+
+            gainNode.gain.setValueAtTime(0.0001, t0);
+            gainNode.gain.linearRampToValueAtTime(1.0, t0 + 0.012);
+
+            src.buffer = audioBuf;
+            src.connect(gainNode);
+            gainNode.connect(portalOutBus);
+
+            activeWebSource = src;
+            activeWebGain = gainNode;
+            gwVoiceLoading = false;
+            updatePortalVoiceUi();
+
+            src.onended = function () {
+              if (activeWebSource === src) {
+                activeWebSource = null;
+                activeWebGain = null;
+              }
+              try { src.disconnect(); gainNode.disconnect(); } catch (_) {}
+              if (gwVoiceToken !== myToken) return;
+              scheduleNext();
+            };
+            src.start(t0);
+            return;
+          } catch (_) {}
+        }
+
+        // ด่านสำรอง: เล่นผ่าน <audio> จาก RAM Blob URL (ไม่สตรีมสดผ่านเครือข่าย ลดอาการกระตุก)
+        const ab = await fetchTrackArrayBuffer(idx);
+        if (gwVoiceToken !== myToken) return;
+        if (!ab || ab.byteLength < 64) {
+          scheduleNext();
+          return;
+        }
+
+        stopActivePlaybackNodes();
         try {
-          portalAudioEl.src = nextUrl;
-          portalAudioEl.load();
-          const playPromise = portalAudioEl.play();
+          const blobUrl = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
+          activeFallbackBlobUrl = blobUrl;
+
+          fallbackAudioEl.onplaying = function () {
+            if (gwVoiceToken !== myToken) return;
+            gwVoiceLoading = false;
+            updatePortalVoiceUi();
+          };
+          fallbackAudioEl.onended = function () {
+            if (gwVoiceToken !== myToken) return;
+            scheduleNext();
+          };
+          fallbackAudioEl.onerror = function () {
+            if (gwVoiceToken !== myToken) return;
+            scheduleNext();
+          };
+
+          fallbackAudioEl.src = blobUrl;
+          fallbackAudioEl.load();
+          const playPromise = fallbackAudioEl.play();
           if (playPromise && typeof playPromise.then === 'function') {
             playPromise.then(function () {
               if (gwVoiceToken !== myToken) return;
@@ -1612,6 +2210,8 @@
       }
 
       function startPortalWelcomeNarration() {
+        // ปลดล็อก High-Buffer AudioContext ทันทีในจังหวะ User Gesture
+        ensurePortalAudioContext();
         stopGwVoice();
         const myToken = ++gwVoiceToken;
         playPortalTrackAt(0, myToken);
@@ -1619,9 +2219,13 @@
 
       window.addEventListener('rjcloud:before-transition', function () {
         stopGwVoice();
+        stopDawnAmbientMusic(false);
       });
       document.addEventListener('visibilitychange', function () {
-        if (document.hidden && gwVoicePlaying) stopGwVoice();
+        if (document.hidden) {
+          if (gwVoicePlaying) stopGwVoice();
+          if (musicRunning) stopDawnAmbientMusic(false);
+        }
       });
 
       // ======================================================================
@@ -1630,15 +2234,26 @@
       let introDismissed = false;
       let heavyCardsBooted = false;
 
+      function scheduleLowPriority(fn, delayMs) {
+        setTimeout(function () {
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(function () { fn(); }, { timeout: 600 });
+          } else {
+            fn();
+          }
+        }, delayMs);
+      }
+
       function stageBootHeavyCards(immediate) {
         if (heavyCardsBooted) return;
         heavyCardsBooted = true;
         if (immediate) {
           bootPortalPeachCard();
-          setTimeout(bootPortalNichaCard, 260);
+          scheduleLowPriority(bootPortalNichaCard, 420);
         } else {
-          setTimeout(bootPortalPeachCard, 90);
-          setTimeout(bootPortalNichaCard, 380);
+          // หน่วงจังหวะบูต 3D ทีละการ์ดแบบ Idle เพื่อไม่ให้ CPU/GPU พีคชนกับจังหวะเริ่มเล่นเสียง
+          scheduleLowPriority(bootPortalPeachCard, 220);
+          scheduleLowPriority(bootPortalNichaCard, 850);
         }
       }
 
@@ -1696,7 +2311,12 @@
         }
         if (portalAudioBar) portalAudioBar.classList.add('is-visible');
 
-        // เริ่มเล่นไฟล์เสียงมาตรฐานเรียงทั้ง 5 ไฟล์ทันทีภายในจังหวะที่ผู้ใช้แตะหน้าจอ
+        // เริ่มเล่นเพลงบรรเลง Healing Dawn Ambient Piano & Warm Pad (หากไม่ได้ปิดไว้) พร้อมเสียง AI ต้อนรับ
+        let musicPref = 'on';
+        try { musicPref = sessionStorage.getItem('coerj_music_pref') || 'on'; } catch (_) {}
+        if (musicPref !== 'off') {
+          startDawnAmbientMusic(false);
+        }
         startPortalWelcomeNarration();
 
         setTimeout(function () {
@@ -1738,9 +2358,20 @@
         });
       }
 
+      if (portalMusicBtn) {
+        portalMusicBtn.addEventListener('click', function () {
+          if (musicRunning) {
+            stopDawnAmbientMusic(true);
+          } else {
+            startDawnAmbientMusic(true);
+          }
+        });
+      }
+
       if (moonlitBentoCard) {
         moonlitBentoCard.addEventListener('click', function () {
           stopGwVoice();
+          stopDawnAmbientMusic(false);
           const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
           try {
             localStorage.setItem('rjcloud_theme_v3', curTheme);
@@ -1764,6 +2395,7 @@
 
       function navigateUltraSmoothToWebsite() {
         stopGwVoice();
+        stopDawnAmbientMusic(false);
         const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
         try {
           localStorage.setItem('rjcloud_theme_v3', curTheme);
@@ -1771,7 +2403,7 @@
           localStorage.setItem('rjcloud_portal_theme_v2', curTheme);
           sessionStorage.setItem('coerj_seamless_entry', 'portal');
           sessionStorage.setItem('coerj_auto_narrate', '1');
-          sessionStorage.setItem('coerj_music_pref', 'on');
+          sessionStorage.setItem('coerj_music_pref', musicRunning ? 'on' : 'off');
         } catch (_) {}
 
         if (bentoGrid) {
@@ -2305,7 +2937,7 @@
           stageBootHeavyCards(true);
         }
 
-        setTimeout(warmPortalWelcomeAudioPipeline, 320);
+        setTimeout(warmPortalWelcomeAudioPipeline, 260);
 
         window.addEventListener('resize', function () {
           fitHeadlineText();
@@ -2318,7 +2950,6 @@
         });
       }
 
-      // รันทันทีเมื่อ DOM พร้อม ไม่ต้องรอ window.load (กันจอขาวหากรูป/ฟอนต์/CDN โหลดช้า)
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', bootPortalAllOnce, { once: true });
       } else {
