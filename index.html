@@ -1543,7 +1543,10 @@
       }
 
       // ======================================================================
-      // 3. ZERO-CRACKLE HIGH-BUFFER WEBAUDIO ENGINE + HEALING DAWN PIANO & PAD
+      // 3. BIT-TRANSPARENT NATIVE OS VOICE + WORLD-CLASS KEYNOTE SOUND ENGINE
+      //    - เสียงพูด: เล่นตรงจาก RAM Blob ผ่าน Native OS Audio (ใส 100% เท่าต้นฉบับ)
+      //    - ดนตรี: Stereo Hall Convolution Reverb + 60 BPM Sample-Accurate Scheduler
+      //      คอร์ดภาพยนตร์ Ebmaj9 -> Cm9 -> Abmaj9 -> Bb6/9 + Vocal-Pocket EQ
       // ======================================================================
       var PORTAL_AUDIO_FILES = [
         'welcome-p1.wav',
@@ -1552,28 +1555,31 @@
         'welcome-p3a-en.wav',
         'welcome-p3b-en.wav'
       ];
-      var PORTAL_GAPS_MS = [140, 40, 160, 40, 0];
+      // จังหวะเว้นวรรคระดับ Keynote (มิลลิวินาที):
+      // p1 -> 520ms (หายใจหลังต้อนรับ) -> p2a -> 260ms -> p2b -> 950ms (สะพานดนตรีเชื่อมไทยสู่ EN) -> p3a -> 260ms -> p3b
+      var PORTAL_GAPS_MS = [520, 260, 950, 260, 0];
+      var SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
       function getPortalAudioUrl(filename) {
         var baseDir = window.__COERJ_IS_REAL_HOST ? './audio/' : 'https://www.coerj.com/audio/';
         return baseDir + encodeURIComponent(filename) + '?v=' + PORTAL_AUDIO_VER;
       }
 
-      var portalAudioCtx = null;
-      var portalOutBus = null;
-      var activeWebSource = null;
-      var activeWebGain = null;
-      var activeGapTimer = null;
-      var fallbackAudioEl = null;
+      // เอนจินเสียงพูดแยกอิสระผ่าน Native OS <audio> (ไม่ผ่าน Low-Pass / ไม่ผ่าน WebAudio Resampling)
+      var voiceAudioEl = null;
+      var voiceUnlocked = false;
       try {
-        fallbackAudioEl = new Audio();
-        fallbackAudioEl.playsInline = true;
-        fallbackAudioEl.preload = 'auto';
-        fallbackAudioEl.volume = 0.85;
+        voiceAudioEl = new Audio();
+        voiceAudioEl.playsInline = true;
+        voiceAudioEl.setAttribute('playsinline', '');
+        voiceAudioEl.preload = 'auto';
+        voiceAudioEl.volume = 0.96;
       } catch (_) {}
-      var activeFallbackBlobUrl = null;
-      var rawBufferPromiseMap = {};
-      var decodedAudioBufMap = {};
+
+      var blobPromiseMap = {};
+      var blobUrlMap = {};
+      var activeGapTimer = null;
+      var activeStartDelayTimer = null;
 
       var gwVoicePlaying = false;
       var gwVoiceLoading = false;
@@ -1581,7 +1587,130 @@
       var gwCurrentSegNum = 1;
       var gwTotalSegs = PORTAL_AUDIO_FILES.length;
 
-      function resumeAudioCtxSafely(ctx) {
+      // ปลดล็อกสิทธิ์เล่นเสียงของ <audio> ภายในจังหวะที่ผู้ใช้แตะ (เพื่อให้เว้นจังหวะ 750ms บน iOS/Safari ได้สมบูรณ์)
+      function unlockNativeVoiceEl() {
+        if (!voiceAudioEl || voiceUnlocked) return;
+        try {
+          voiceAudioEl.muted = true;
+          voiceAudioEl.src = SILENT_UNLOCK_WAV;
+          var p = voiceAudioEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              voiceUnlocked = true;
+              try {
+                voiceAudioEl.pause();
+                voiceAudioEl.currentTime = 0;
+              } catch (_) {}
+              voiceAudioEl.muted = false;
+            }).catch(function () {
+              voiceAudioEl.muted = false;
+            });
+          } else {
+            voiceUnlocked = true;
+            voiceAudioEl.muted = false;
+          }
+        } catch (_) {
+          try { voiceAudioEl.muted = false; } catch (__) {}
+        }
+      }
+
+      function fetchTrackBlobUrl(idx) {
+        if (idx < 0 || idx >= PORTAL_AUDIO_FILES.length) return Promise.resolve('');
+        var fname = PORTAL_AUDIO_FILES[idx];
+        if (blobUrlMap[fname]) return Promise.resolve(blobUrlMap[fname]);
+        if (!blobPromiseMap[fname]) {
+          blobPromiseMap[fname] = fetch(getPortalAudioUrl(fname), { cache: 'force-cache' })
+            .then(function (res) { return (res && res.ok) ? res.blob() : null; })
+            .then(function (blob) {
+              if (!blob || blob.size < 1024) return '';
+              var url = URL.createObjectURL(blob);
+              blobUrlMap[fname] = url;
+              return url;
+            })
+            .catch(function () {
+              delete blobPromiseMap[fname];
+              return '';
+            });
+        }
+        return blobPromiseMap[fname];
+      }
+
+      function warmPortalWelcomeAudioPipeline() {
+        fetchTrackBlobUrl(0);
+        fetchTrackBlobUrl(1);
+      }
+
+      // ---- WORLD-CLASS SPATIAL CINEMA AUDIO ENGINE (60 BPM • STEREO HALL REVERB) ----
+      var musicAudioCtx = null;
+      var musicMasterGain = null;
+      var musicDryBus = null;
+      var musicReverbSend = null;
+      var musicPadBus = null;
+      var musicPianoBus = null;
+      var musicChimeBus = null;
+
+      var MUSIC_VOL_SPEAKING = 0.095; // หรี่ละมุนถอยหลังให้เสียงพูดเด่นชัดระดับมาสเตอริง
+      var MUSIC_VOL_BRIDGE   = 0.24;  // ลอยรับเบาๆ ช่วงสะพานสลับภาษาไทย -> อังกฤษ
+      var MUSIC_VOL_IDLE     = 0.42;  // เบ่งบานเต็มมิติหลังเสียงบรรยายจบ
+
+      // สกอร์คอร์ดและวลีเปียโน 60 BPM (1 บีต = 1.0 วินาที, 8 บีตต่อคอร์ด — นิ่ง ลุ่มลึก หรูหราแบบ Apple Event)
+      var CINEMA_SCORE_BARS = [
+        {
+          // Bar 1: Eb maj9 (กว้าง สว่าง แห่งรุ่งอรุณ)
+          bass: 77.78, // Eb2
+          pad: [155.56, 233.08, 349.23, 392.00, 587.33], // Eb3, Bb3, F4, G4, D5
+          motif: [
+            { beat: 0.0, freq: 466.16, vel: 0.62, dur: 3.4 }, // Bb4
+            { beat: 1.5, freq: 698.46, vel: 0.56, dur: 3.0 }, // F5
+            { beat: 3.0, freq: 783.99, vel: 0.64, dur: 4.2 }, // G5
+            { beat: 5.5, freq: 587.33, vel: 0.48, dur: 3.2 }, // D5
+            { beat: 7.0, freq: 466.16, vel: 0.42, dur: 2.6 }  // Bb4
+          ]
+        },
+        {
+          // Bar 2: Cm9 (ลึกซึ้ง อบอุ่น เข้าถึงจิตใจมนุษย์)
+          bass: 65.41, // C2
+          pad: [130.81, 196.00, 293.66, 311.13, 466.16], // C3, G3, D4, Eb4, Bb4
+          motif: [
+            { beat: 0.0, freq: 392.00, vel: 0.58, dur: 3.4 }, // G4
+            { beat: 1.5, freq: 587.33, vel: 0.55, dur: 3.0 }, // D5
+            { beat: 3.0, freq: 622.25, vel: 0.62, dur: 4.0 }, // Eb5
+            { beat: 5.5, freq: 466.16, vel: 0.46, dur: 3.0 }, // Bb4
+            { beat: 7.0, freq: 392.00, vel: 0.40, dur: 2.6 }  // G4
+          ]
+        },
+        {
+          // Bar 3: Ab maj9 (สง่างาม เปี่ยมความหวัง 1 ชีวิต = 8 ชีวิต)
+          bass: 103.83, // Ab2
+          pad: [207.65, 311.13, 466.16, 523.25, 783.99], // Ab3, Eb4, Bb4, C5, G5
+          motif: [
+            { beat: 0.0, freq: 523.25, vel: 0.64, dur: 3.6 }, // C5
+            { beat: 1.5, freq: 783.99, vel: 0.60, dur: 3.4 }, // G5
+            { beat: 3.0, freq: 622.25, vel: 0.54, dur: 3.8 }, // Eb5
+            { beat: 5.5, freq: 466.16, vel: 0.48, dur: 3.2 }, // Bb4
+            { beat: 7.0, freq: 523.25, vel: 0.46, dur: 2.8 }  // C5
+          ]
+        },
+        {
+          // Bar 4: Bb6/9 (นิ่งสงบ ทันสมัย คลี่คลายกลับสู่ Eb อย่างสมบูรณ์)
+          bass: 116.54, // Bb2
+          pad: [233.08, 349.23, 523.25, 587.33, 783.99], // Bb3, F4, C5, D5, G5
+          motif: [
+            { beat: 0.0, freq: 587.33, vel: 0.60, dur: 3.6 }, // D5
+            { beat: 2.0, freq: 523.25, vel: 0.54, dur: 3.2 }, // C5
+            { beat: 4.0, freq: 392.00, vel: 0.50, dur: 3.8 }, // G4
+            { beat: 6.0, freq: 349.23, vel: 0.44, dur: 3.2 }  // F4
+          ]
+        }
+      ];
+
+      var musicRunning = false;
+      var musicSchedulerTimer = null;
+      var nextBarAudioTime = 0;
+      var nextBarIndex = 0;
+      var activeMusicNodes = new Set();
+
+      function resumeMusicCtxSafely(ctx) {
         if (!ctx || ctx.state !== 'suspended') return Promise.resolve();
         try {
           var p = ctx.resume();
@@ -1590,47 +1719,318 @@
         return Promise.resolve();
       }
 
-      function ensurePortalAudioContext() {
+      function ensureMusicAudioContext() {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
-        if (!portalAudioCtx) {
-          try { portalAudioCtx = new AC({ latencyHint: 'playback' }); }
-          catch (_) { try { portalAudioCtx = new AC(); } catch (__) { return null; } }
-
-          var lp = portalAudioCtx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.value = 10800;
-          lp.Q.value = 0.7071;
-
-          var masterGain = portalAudioCtx.createGain();
-          masterGain.gain.value = 0.86;
-
-          lp.connect(masterGain);
-          masterGain.connect(portalAudioCtx.destination);
-          portalOutBus = lp;
+        if (!musicAudioCtx) {
+          try { musicAudioCtx = new AC({ latencyHint: 'playback' }); }
+          catch (_) { try { musicAudioCtx = new AC(); } catch (__) { return null; } }
         }
-        resumeAudioCtxSafely(portalAudioCtx);
-        return portalAudioCtx;
+        resumeMusicCtxSafely(musicAudioCtx);
+        return musicAudioCtx;
       }
 
-      // ---- Healing Dawn Ambient Piano & Warm Pad (Auto-Ducking) ----
-      var DAWN_CHORD_PROGRESSION = [
-        { pad: [174.61, 220.00, 261.63, 329.63], melody: [523.25, 659.25, 587.33, 698.46, 783.99, 440.00] },
-        { pad: [130.81, 196.00, 246.94, 293.66], melody: [587.33, 659.25, 783.99, 523.25, 493.88, 392.00] },
-        { pad: [146.83, 220.00, 261.63, 329.63], melody: [659.25, 587.33, 523.25, 440.00, 698.46, 523.25] },
-        { pad: [116.54, 174.61, 220.00, 293.66], melody: [587.33, 523.25, 440.00, 698.46, 659.25, 466.16] }
-      ];
+      // สร้างห้องเสียงคอนเสิร์ตสเตอริโอแท้ (2.8 วิ • Pre-delay 28ms + High-Frequency Silk Damping)
+      function createCinemaReverbBuffer(ctx) {
+        var sr = ctx.sampleRate || 48000;
+        var length = Math.floor(sr * 2.8);
+        var preDelay = Math.floor(sr * 0.028);
+        var impulse = ctx.createBuffer(2, length, sr);
+        for (var ch = 0; ch < 2; ch++) {
+          var data = impulse.getChannelData(ch);
+          var lp = 0;
+          var lp2 = 0;
+          for (var i = preDelay; i < length; i++) {
+            var n = (i - preDelay) / (length - preDelay);
+            var env = Math.pow(1 - n, 2.75);
+            // ยิ่งหางเสียงยาว ยิ่งกรองเสียงแหลมให้นุ่มละมุนเหมือนห้องไม้คอนเสิร์ตจริง
+            var damp = 0.24 - n * 0.16;
+            var white = (Math.random() * 2 - 1);
+            lp += damp * (white - lp);
+            lp2 += (damp * 0.8) * (lp - lp2);
+            data[i] = lp2 * env * 0.95;
+          }
+        }
+        return impulse;
+      }
 
-      var musicRunning = false;
-      var musicDucked = false;
-      var musicMasterGain = null;
-      var musicPadBus = null;
-      var musicPianoBus = null;
-      var musicChordTimer = null;
-      var musicPianoTimer = null;
-      var musicChordIdx = 0;
-      var musicNoteStep = 0;
-      var activeMusicNodes = new Set();
+      function ensureCinemaMusicGraph(ctx) {
+        if (!ctx) return false;
+        if (musicMasterGain) return true;
+        try {
+          musicMasterGain = ctx.createGain();
+          musicMasterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+          // Vocal-Pocket EQ Chain:
+          // 1) ตัดความถี่ต่ำกว่า 42Hz ให้เบสแน่นสะอาด
+          var subClean = ctx.createBiquadFilter();
+          subClean.type = 'highpass';
+          subClean.frequency.value = 42;
+          subClean.Q.value = 0.7071;
+
+          // 2) เจาะช่อง Vocal Pocket รอบ 2.4kHz (-4.5 dB) ให้เสียงพูดลอยเด่นเหนือดนตรีเสมอ
+          var vocalPocket = ctx.createBiquadFilter();
+          vocalPocket.type = 'peaking';
+          vocalPocket.frequency.value = 2400;
+          vocalPocket.Q.value = 0.85;
+          vocalPocket.gain.value = -4.5;
+
+          // 3) ขอบบนนุ่มละมุนสไตล์ฟิล์มสกอร์ (4.8kHz)
+          var silkTop = ctx.createBiquadFilter();
+          silkTop.type = 'lowpass';
+          silkTop.frequency.value = 4800;
+          silkTop.Q.value = 0.65;
+
+          musicMasterGain.connect(subClean);
+          subClean.connect(vocalPocket);
+          vocalPocket.connect(silkTop);
+          silkTop.connect(ctx.destination);
+
+          // Dry Bus + Stereo Hall Convolution Reverb Bus
+          musicDryBus = ctx.createGain();
+          musicDryBus.gain.value = 0.62;
+          musicDryBus.connect(musicMasterGain);
+
+          var convolver = ctx.createConvolver();
+          convolver.buffer = createCinemaReverbBuffer(ctx);
+          var wetGain = ctx.createGain();
+          wetGain.gain.value = 0.56;
+          musicReverbSend = ctx.createGain();
+          musicReverbSend.gain.value = 1.0;
+          musicReverbSend.connect(convolver);
+          convolver.connect(wetGain);
+          wetGain.connect(musicMasterGain);
+
+          // Pad Bus (Warm Silk)
+          var padFilter = ctx.createBiquadFilter();
+          padFilter.type = 'lowpass';
+          padFilter.frequency.value = 780;
+          padFilter.Q.value = 0.5;
+          padFilter.connect(musicDryBus);
+          padFilter.connect(musicReverbSend);
+          musicPadBus = padFilter;
+
+          // Felt Piano Bus
+          musicPianoBus = ctx.createGain();
+          musicPianoBus.gain.value = 0.92;
+          musicPianoBus.connect(musicDryBus);
+          musicPianoBus.connect(musicReverbSend);
+
+          // Keynote Entrance Chime Bus (แยกตรงออก Reverb + Destination เพื่อให้ดังชัดตอนแตะ Welcome)
+          musicChimeBus = ctx.createGain();
+          musicChimeBus.gain.value = 0.42;
+          musicChimeBus.connect(convolver);
+          musicChimeBus.connect(ctx.destination);
+
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function createSafePanner(ctx, panVal, dest) {
+        try {
+          if (typeof ctx.createStereoPanner === 'function') {
+            var p = ctx.createStereoPanner();
+            p.pan.value = Math.max(-0.8, Math.min(0.8, panVal || 0));
+            p.connect(dest);
+            return p;
+          }
+        } catch (_) {}
+        return dest;
+      }
+
+      // เสียงเปิดตัวระดับ Apple Keynote / VisionOS (Spatial Crystal Harmonic Bloom)
+      function playKeynoteEntranceChime() {
+        var ctx = ensureMusicAudioContext();
+        if (!ctx || !ensureCinemaMusicGraph(ctx)) return;
+        var t0 = ctx.currentTime + 0.02;
+        var chimeNotes = [
+          { f: 155.56, delay: 0.00, amp: 0.14, dur: 2.8, pan: 0.0 },   // Eb3 Warm Sub Bloom
+          { f: 466.16, delay: 0.00, amp: 0.085, dur: 2.6, pan: -0.22 }, // Bb4
+          { f: 698.46, delay: 0.055, amp: 0.075, dur: 2.5, pan: 0.18 }, // F5
+          { f: 783.99, delay: 0.115, amp: 0.080, dur: 2.9, pan: 0.34 }  // G5
+        ];
+        chimeNotes.forEach(function (n) {
+          try {
+            var osc1 = ctx.createOscillator();
+            var osc2 = ctx.createOscillator();
+            var g = ctx.createGain();
+            var g2 = ctx.createGain();
+            var start = t0 + n.delay;
+
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(n.f, start);
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(n.f * 2, start); // Soft crystal overtone
+            g2.gain.setValueAtTime(0.14, start);
+            g2.gain.exponentialRampToValueAtTime(0.001, start + 0.9);
+
+            g.gain.setValueAtTime(0.0001, start);
+            g.gain.linearRampToValueAtTime(n.amp, start + 0.032);
+            g.gain.exponentialRampToValueAtTime(n.amp * 0.32, start + 0.65);
+            g.gain.exponentialRampToValueAtTime(0.0001, start + n.dur);
+
+            var out = createSafePanner(ctx, n.pan, musicChimeBus);
+            osc1.connect(g);
+            osc2.connect(g2);
+            g2.connect(g);
+            g.connect(out);
+
+            osc1.onended = function () {
+              try { osc1.disconnect(); osc2.disconnect(); g2.disconnect(); g.disconnect(); if (out !== musicChimeBus) out.disconnect(); } catch (_) {}
+            };
+            osc1.start(start);
+            osc2.start(start);
+            osc1.stop(start + n.dur + 0.08);
+            osc2.stop(start + n.dur + 0.08);
+          } catch (_) {}
+        });
+      }
+
+      // จัดตาราง Warm Silk Pad + Deep Cello Sub แบบแม่นยำตามนาฬิกา WebAudio
+      function scheduleCinemaPad(ctx, bar, startTime) {
+        var dur = 9.4; // ซ้อนเหลื่อมกับคอร์ดถัดไป 1.4 วิ ให้ไหลเนียนไร้รอยต่อ
+        // 1. Deep Warm Cinema Sub Bass
+        try {
+          var sub = ctx.createOscillator();
+          var subEnv = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(bar.bass, startTime);
+          subEnv.gain.setValueAtTime(0.0001, startTime);
+          subEnv.gain.linearRampToValueAtTime(0.115, startTime + 2.4);
+          subEnv.gain.linearRampToValueAtTime(0.095, startTime + 6.4);
+          subEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+          sub.connect(subEnv);
+          subEnv.connect(musicPadBus);
+          activeMusicNodes.add(sub);
+          sub.onended = function () {
+            activeMusicNodes.delete(sub);
+            try { sub.disconnect(); subEnv.disconnect(); } catch (_) {}
+          };
+          sub.start(startTime);
+          sub.stop(startTime + dur + 0.08);
+        } catch (_) {}
+
+        // 2. Lush Stereo Detuned Pure-Sine Silk Voices (Zero Harsh Triangle/Saw)
+        bar.pad.forEach(function (freq, idx) {
+          try {
+            var oscL = ctx.createOscillator();
+            var oscR = ctx.createOscillator();
+            var env = ctx.createGain();
+            var panPos = ((idx / Math.max(1, bar.pad.length - 1)) - 0.5) * 0.9;
+            var out = createSafePanner(ctx, panPos, musicPadBus);
+
+            oscL.type = 'sine';
+            oscR.type = 'sine';
+            oscL.frequency.setValueAtTime(freq, startTime);
+            oscR.frequency.setValueAtTime(freq, startTime);
+            oscL.detune.setValueAtTime(-3.5, startTime);
+            oscR.detune.setValueAtTime(3.5, startTime);
+
+            var amp = idx === 0 ? 0.056 : (idx >= 3 ? 0.032 : 0.044);
+            env.gain.setValueAtTime(0.0001, startTime);
+            env.gain.linearRampToValueAtTime(amp, startTime + 2.8);
+            env.gain.linearRampToValueAtTime(amp * 0.88, startTime + 6.2);
+            env.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+            oscL.connect(env);
+            oscR.connect(env);
+            env.connect(out);
+            activeMusicNodes.add(oscL);
+            activeMusicNodes.add(oscR);
+            oscL.onended = function () {
+              activeMusicNodes.delete(oscL);
+              activeMusicNodes.delete(oscR);
+              try { oscL.disconnect(); oscR.disconnect(); env.disconnect(); if (out !== musicPadBus) out.disconnect(); } catch (_) {}
+            };
+            oscL.start(startTime);
+            oscR.start(startTime);
+            oscL.stop(startTime + dur + 0.08);
+            oscR.stop(startTime + dur + 0.08);
+          } catch (_) {}
+        });
+      }
+
+      // จัดตาราง Intimate Felt Piano (ฮาร์มอนิกไม้จริง 3 ชั้น + Stereo Pitch Panning)
+      function scheduleCinemaFeltNote(ctx, note, startTime) {
+        try {
+          var osc1 = ctx.createOscillator();
+          var osc2 = ctx.createOscillator();
+          var osc3 = ctx.createOscillator();
+          var g2 = ctx.createGain();
+          var g3 = ctx.createGain();
+          var bodyFilter = ctx.createBiquadFilter();
+          var env = ctx.createGain();
+
+          osc1.type = 'sine'; osc1.frequency.setValueAtTime(note.freq, startTime);
+          osc2.type = 'sine'; osc2.frequency.setValueAtTime(note.freq * 2, startTime);
+          osc3.type = 'sine'; osc3.frequency.setValueAtTime(note.freq * 3, startTime);
+
+          // โทนฮาร์มอนิกเปียโนหุ้มสักหลาด (Felt Hammer Warmth)
+          g2.gain.setValueAtTime(0.20 * note.vel, startTime);
+          g2.gain.exponentialRampToValueAtTime(0.001, startTime + 1.15);
+          g3.gain.setValueAtTime(0.055 * note.vel, startTime);
+          g3.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.42);
+
+          bodyFilter.type = 'lowpass';
+          bodyFilter.frequency.setValueAtTime(Math.min(2800, note.freq * 3.8), startTime);
+          bodyFilter.frequency.exponentialRampToValueAtTime(Math.max(460, note.freq * 1.35), startTime + 1.9);
+          bodyFilter.Q.value = 0.6;
+
+          var peak = 0.125 * note.vel;
+          env.gain.setValueAtTime(0.0001, startTime);
+          env.gain.linearRampToValueAtTime(peak, startTime + 0.022);
+          env.gain.exponentialRampToValueAtTime(peak * 0.45, startTime + 0.55);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + note.dur);
+
+          // โน้ตต่ำอยู่ซ้ายเล็กน้อย โน้ตสูงอยู่ขวาเล็กน้อยเหมือนนั่งฟังหน้าเปียโนแกรนด์
+          var panPos = Math.max(-0.42, Math.min(0.42, (note.freq - 520) / 720));
+          var out = createSafePanner(ctx, panPos, musicPianoBus);
+
+          osc1.connect(bodyFilter);
+          osc2.connect(g2); g2.connect(bodyFilter);
+          osc3.connect(g3); g3.connect(bodyFilter);
+          bodyFilter.connect(env);
+          env.connect(out);
+
+          activeMusicNodes.add(osc1);
+          activeMusicNodes.add(osc2);
+          activeMusicNodes.add(osc3);
+          osc1.onended = function () {
+            activeMusicNodes.delete(osc1);
+            activeMusicNodes.delete(osc2);
+            activeMusicNodes.delete(osc3);
+            try {
+              osc1.disconnect(); osc2.disconnect(); osc3.disconnect();
+              g2.disconnect(); g3.disconnect(); bodyFilter.disconnect(); env.disconnect();
+              if (out !== musicPianoBus) out.disconnect();
+            } catch (_) {}
+          };
+          osc1.start(startTime);
+          osc2.start(startTime);
+          osc3.start(startTime);
+          osc1.stop(startTime + note.dur + 0.08);
+          osc2.stop(startTime + note.dur + 0.08);
+          osc3.stop(startTime + note.dur + 0.08);
+        } catch (_) {}
+      }
+
+      // Sample-Accurate Lookahead Bar Scheduler (จังหวะนิ่งสนิทระดับมิลลิวินาที ไร้อาการแกว่ง)
+      function runCinemaLookahead() {
+        if (!musicRunning || !musicAudioCtx || document.hidden) return;
+        var ctx = musicAudioCtx;
+        var lookaheadSec = 0.55;
+        while (nextBarAudioTime < ctx.currentTime + lookaheadSec) {
+          var bar = CINEMA_SCORE_BARS[nextBarIndex % CINEMA_SCORE_BARS.length];
+          scheduleCinemaPad(ctx, bar, nextBarAudioTime);
+          for (var i = 0; i < bar.motif.length; i++) {
+            scheduleCinemaFeltNote(ctx, bar.motif[i], nextBarAudioTime + bar.motif[i].beat);
+          }
+          nextBarAudioTime += 8.0; // 8 บีตเต็มต่อ 1 คอร์ดที่ 60 BPM
+          nextBarIndex += 1;
+        }
+      }
 
       function updatePortalMusicUi() {
         if (!portalMusicLabel) return;
@@ -1641,160 +2041,23 @@
         }
       }
 
-      function ensureDawnMusicGraph(ctx) {
-        if (!ctx) return false;
-        if (musicMasterGain) return true;
+      function setDawnMusicLevel(targetVol, timeConstant) {
+        if (!musicRunning || !musicAudioCtx || !musicMasterGain) return;
         try {
-          musicMasterGain = ctx.createGain();
-          musicMasterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-
-          var airGuard = ctx.createBiquadFilter();
-          airGuard.type = 'lowpass';
-          airGuard.frequency.value = 3400;
-          airGuard.Q.value = 0.65;
-          musicMasterGain.connect(airGuard);
-          airGuard.connect(ctx.destination);
-
-          var padFilter = ctx.createBiquadFilter();
-          padFilter.type = 'lowpass';
-          padFilter.frequency.value = 820;
-          padFilter.Q.value = 0.55;
-          padFilter.connect(musicMasterGain);
-          musicPadBus = padFilter;
-
-          musicPianoBus = ctx.createGain();
-          musicPianoBus.gain.value = 0.85;
-          musicPianoBus.connect(musicMasterGain);
-
-          var delayL = ctx.createDelay(1.2); delayL.delayTime.value = 0.42;
-          var delayR = ctx.createDelay(1.2); delayR.delayTime.value = 0.64;
-          var echoTone = ctx.createBiquadFilter(); echoTone.type = 'lowpass'; echoTone.frequency.value = 1550;
-          var echoFb = ctx.createGain(); echoFb.gain.value = 0.25;
-          var echoWet = ctx.createGain(); echoWet.gain.value = 0.24;
-
-          musicPianoBus.connect(delayL);
-          delayL.connect(echoTone);
-          echoTone.connect(delayR);
-          delayR.connect(echoFb);
-          echoFb.connect(delayL);
-          echoTone.connect(echoWet);
-          delayR.connect(echoWet);
-          echoWet.connect(musicMasterGain);
-          return true;
-        } catch (_) { return false; }
+          var now = musicAudioCtx.currentTime;
+          musicMasterGain.gain.cancelScheduledValues(now);
+          musicMasterGain.gain.setTargetAtTime(targetVol, now, timeConstant || 0.42);
+        } catch (_) {}
       }
 
       function setDawnMusicDucked(shouldDuck) {
-        musicDucked = Boolean(shouldDuck);
-        if (!musicRunning || !portalAudioCtx || !musicMasterGain) return;
-        try {
-          var now = portalAudioCtx.currentTime;
-          musicMasterGain.gain.cancelScheduledValues(now);
-          musicMasterGain.gain.setTargetAtTime(musicDucked ? 0.14 : 0.32, now, 0.35);
-        } catch (_) {}
-      }
-
-      function triggerDawnPadChord(freqs) {
-        if (!musicRunning || document.hidden || !portalAudioCtx || !musicPadBus) return;
-        var ctx = portalAudioCtx;
-        var t0 = ctx.currentTime + 0.04;
-        var dur = 8.4;
-        freqs.forEach(function (freq, idx) {
-          try {
-            var oscA = ctx.createOscillator();
-            var oscB = ctx.createOscillator();
-            var g = ctx.createGain();
-            var subG = ctx.createGain();
-            oscA.type = 'sine'; oscA.frequency.setValueAtTime(freq, t0); oscA.detune.setValueAtTime(idx % 2 === 0 ? -4 : 4, t0);
-            oscB.type = 'triangle'; oscB.frequency.setValueAtTime(freq, t0); oscB.detune.setValueAtTime(idx % 2 === 0 ? 5 : -5, t0);
-            subG.gain.value = 0.20;
-
-            var peakAmp = idx === 0 ? 0.092 : 0.066;
-            g.gain.setValueAtTime(0.0001, t0);
-            g.gain.linearRampToValueAtTime(peakAmp, t0 + 2.4);
-            g.gain.linearRampToValueAtTime(peakAmp * 0.90, t0 + 5.2);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-
-            oscA.connect(g); oscB.connect(subG); subG.connect(g); g.connect(musicPadBus);
-            activeMusicNodes.add(oscA); activeMusicNodes.add(oscB);
-            oscA.onended = function () {
-              activeMusicNodes.delete(oscA); activeMusicNodes.delete(oscB);
-              try { oscA.disconnect(); oscB.disconnect(); subG.disconnect(); g.disconnect(); } catch (_) {}
-            };
-            oscA.start(t0); oscB.start(t0);
-            oscA.stop(t0 + dur + 0.08); oscB.stop(t0 + dur + 0.08);
-          } catch (_) {}
-        });
-      }
-
-      function triggerFeltPianoNote(freq, velocity) {
-        if (!musicRunning || document.hidden || !portalAudioCtx || !musicPianoBus) return;
-        var ctx = portalAudioCtx;
-        var t0 = ctx.currentTime + 0.03;
-        var vel = Math.max(0.35, Math.min(0.95, velocity || 0.65));
-        var dur = 3.8;
-        try {
-          var oscFund = ctx.createOscillator();
-          var oscHarm = ctx.createOscillator();
-          var harmGain = ctx.createGain();
-          var noteFilter = ctx.createBiquadFilter();
-          var env = ctx.createGain();
-
-          oscFund.type = 'sine'; oscFund.frequency.setValueAtTime(freq, t0);
-          oscHarm.type = 'triangle'; oscHarm.frequency.setValueAtTime(freq * 2, t0);
-          harmGain.gain.setValueAtTime(0.15 * vel, t0);
-          harmGain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.1);
-
-          noteFilter.type = 'lowpass';
-          noteFilter.frequency.setValueAtTime(Math.min(2600, freq * 3.6), t0);
-          noteFilter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.25), t0 + 1.8);
-          noteFilter.Q.value = 0.7;
-
-          var peak = 0.135 * vel;
-          env.gain.setValueAtTime(0.0001, t0);
-          env.gain.linearRampToValueAtTime(peak, t0 + 0.028);
-          env.gain.exponentialRampToValueAtTime(peak * 0.42, t0 + 0.55);
-          env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-
-          oscFund.connect(noteFilter); oscHarm.connect(harmGain); harmGain.connect(noteFilter);
-          noteFilter.connect(env); env.connect(musicPianoBus);
-          activeMusicNodes.add(oscFund); activeMusicNodes.add(oscHarm);
-          oscFund.onended = function () {
-            activeMusicNodes.delete(oscFund); activeMusicNodes.delete(oscHarm);
-            try { oscFund.disconnect(); oscHarm.disconnect(); harmGain.disconnect(); noteFilter.disconnect(); env.disconnect(); } catch (_) {}
-          };
-          oscFund.start(t0); oscHarm.start(t0);
-          oscFund.stop(t0 + dur + 0.06); oscHarm.stop(t0 + dur + 0.06);
-        } catch (_) {}
-      }
-
-      function scheduleNextDawnChord() {
-        if (!musicRunning) return;
-        var chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
-        triggerDawnPadChord(chord.pad);
-        musicChordTimer = setTimeout(function () {
-          musicChordIdx = (musicChordIdx + 1) % DAWN_CHORD_PROGRESSION.length;
-          scheduleNextDawnChord();
-        }, 6800);
-      }
-
-      function scheduleNextFeltPianoNote() {
-        if (!musicRunning) return;
-        var chord = DAWN_CHORD_PROGRESSION[musicChordIdx % DAWN_CHORD_PROGRESSION.length];
-        var noteFreq = chord.melody[musicNoteStep % chord.melody.length];
-        var vel = 0.52 + ((musicNoteStep * 17) % 30) * 0.01;
-        triggerFeltPianoNote(noteFreq, vel);
-        if (musicNoteStep % 4 === 0 && chord.pad[1]) {
-          setTimeout(function () { if (musicRunning) triggerFeltPianoNote(chord.pad[1] * 2, vel * 0.65); }, 260);
-        }
-        musicNoteStep += 1;
-        musicPianoTimer = setTimeout(scheduleNextFeltPianoNote, 1450 + ((musicNoteStep * 313) % 1050));
+        setDawnMusicLevel(shouldDuck ? MUSIC_VOL_SPEAKING : MUSIC_VOL_IDLE, shouldDuck ? 0.28 : 0.65);
       }
 
       function startDawnAmbientMusic(savePref) {
-        var ctx = ensurePortalAudioContext();
-        if (!ctx || !ensureDawnMusicGraph(ctx)) return;
-        resumeAudioCtxSafely(ctx);
+        var ctx = ensureMusicAudioContext();
+        if (!ctx || !ensureCinemaMusicGraph(ctx)) return;
+        resumeMusicCtxSafely(ctx);
         if (savePref) { try { sessionStorage.setItem('coerj_music_pref', 'on'); } catch (_) {} }
         if (musicRunning) {
           setDawnMusicDucked(gwVoicePlaying || gwVoiceLoading);
@@ -1802,119 +2065,48 @@
           return;
         }
         musicRunning = true;
-        musicChordIdx = 0;
-        musicNoteStep = 0;
+        nextBarIndex = 0;
+        nextBarAudioTime = ctx.currentTime + 0.14;
         try {
           var now = ctx.currentTime;
           var curVal = Number.isFinite(musicMasterGain.gain.value) ? musicMasterGain.gain.value : 0.0001;
           musicMasterGain.gain.cancelScheduledValues(now);
           musicMasterGain.gain.setValueAtTime(Math.max(0.0001, curVal), now);
-          musicMasterGain.gain.linearRampToValueAtTime((gwVoicePlaying || gwVoiceLoading) ? 0.14 : 0.32, now + 1.4);
+          musicMasterGain.gain.linearRampToValueAtTime(
+            (gwVoicePlaying || gwVoiceLoading) ? MUSIC_VOL_SPEAKING : MUSIC_VOL_IDLE,
+            now + 1.6
+          );
         } catch (_) {}
-        scheduleNextDawnChord();
-        musicPianoTimer = setTimeout(scheduleNextFeltPianoNote, 900);
+
+        runCinemaLookahead();
+        clearInterval(musicSchedulerTimer);
+        musicSchedulerTimer = setInterval(runCinemaLookahead, 220);
         updatePortalMusicUi();
       }
 
       function stopDawnAmbientMusic(savePref) {
         musicRunning = false;
-        clearTimeout(musicChordTimer); clearTimeout(musicPianoTimer);
-        musicChordTimer = null; musicPianoTimer = null;
+        clearInterval(musicSchedulerTimer);
+        musicSchedulerTimer = null;
         if (savePref) { try { sessionStorage.setItem('coerj_music_pref', 'off'); } catch (_) {} }
-        if (portalAudioCtx && musicMasterGain) {
+        if (musicAudioCtx && musicMasterGain) {
           try {
-            var now = portalAudioCtx.currentTime;
+            var now = musicAudioCtx.currentTime;
             var curVal = Number.isFinite(musicMasterGain.gain.value) ? musicMasterGain.gain.value : 0.0001;
             musicMasterGain.gain.cancelScheduledValues(now);
             musicMasterGain.gain.setValueAtTime(Math.max(0.0001, curVal), now);
-            musicMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+            musicMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.45);
           } catch (_) {}
         }
         setTimeout(function () {
           if (musicRunning) return;
           activeMusicNodes.forEach(function (osc) { try { osc.stop(); osc.disconnect(); } catch (_) {} });
           activeMusicNodes.clear();
-        }, 420);
+        }, 520);
         updatePortalMusicUi();
       }
 
-      // ---- Portal 5-Clip Narration Pipeline ----
-      function fetchTrackArrayBuffer(idx) {
-        if (idx < 0 || idx >= PORTAL_AUDIO_FILES.length) return Promise.resolve(null);
-        var fname = PORTAL_AUDIO_FILES[idx];
-        if (!rawBufferPromiseMap[fname]) {
-          rawBufferPromiseMap[fname] = fetch(getPortalAudioUrl(fname), { cache: 'force-cache' })
-            .then(function (res) { return (res && res.ok) ? res.arrayBuffer() : null; })
-            .catch(function () { delete rawBufferPromiseMap[fname]; return null; });
-        }
-        return rawBufferPromiseMap[fname];
-      }
-
-      function parsePcm16WavClean(ctx, arrayBuf) {
-        try {
-          if (!ctx || !arrayBuf || arrayBuf.byteLength < 48) return null;
-          var v = new DataView(arrayBuf);
-          if (v.getUint32(0, false) !== 0x52494646 || v.getUint32(8, false) !== 0x57415645) return null;
-          var off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
-          while (off + 8 <= arrayBuf.byteLength) {
-            var id = v.getUint32(off, false), sz = v.getUint32(off + 4, true);
-            if (id === 0x666D7420) {
-              fmt = v.getUint16(off + 8, true);
-              ch = Math.max(1, v.getUint16(off + 10, true));
-              sr = Math.max(8000, v.getUint32(off + 12, true));
-              bps = v.getUint16(off + 22, true);
-            } else if (id === 0x64617461) {
-              dOff = off + 8;
-              var rem = arrayBuf.byteLength - dOff;
-              dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
-              break;
-            }
-            off += 8 + sz + (sz % 2);
-          }
-          if (fmt !== 1 || bps !== 16 || dOff < 0 || dSz < 4) return null;
-          var frames = Math.floor(dSz / (ch * 2));
-          var buf = ctx.createBuffer(ch, frames, sr);
-          var fadeIn = Math.min(Math.floor(sr * 0.012), Math.floor(frames * 0.08));
-          var fadeOut = Math.min(Math.floor(sr * 0.024), Math.floor(frames * 0.10));
-          for (var c = 0; c < ch; c++) {
-            var out = buf.getChannelData(c), sum = 0;
-            for (var i = 0; i < frames; i++) {
-              var s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
-              var f = s < 0 ? s / 32768 : s / 32767;
-              out[i] = f; sum += f;
-            }
-            var dc = frames > 0 ? (sum / frames) : 0;
-            for (var j = 0; j < frames; j++) {
-              var val = out[j] - dc;
-              if (j < fadeIn) val *= 0.5 * (1 - Math.cos(Math.PI * (j / fadeIn)));
-              else if (j >= frames - fadeOut) val *= 0.5 * (1 - Math.cos(Math.PI * ((frames - 1 - j) / fadeOut)));
-              out[j] = Math.max(-0.98, Math.min(0.98, val));
-            }
-          }
-          return buf;
-        } catch (_) { return null; }
-      }
-
-      async function getDecodedTrackBuffer(idx) {
-        var fname = PORTAL_AUDIO_FILES[idx];
-        if (!fname) return null;
-        if (decodedAudioBufMap[fname]) return decodedAudioBufMap[fname];
-        var ctx = ensurePortalAudioContext();
-        var ab = await fetchTrackArrayBuffer(idx);
-        if (!ab || ab.byteLength < 64 || !ctx) return null;
-        var buf = parsePcm16WavClean(ctx, ab);
-        if (!buf) {
-          buf = await new Promise(function (resolve) {
-            try {
-              var p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
-              if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
-            } catch (_) { resolve(null); }
-          });
-        }
-        if (buf) decodedAudioBufMap[fname] = buf;
-        return buf;
-      }
-
+      // ---- Bit-Transparent Native OS Voice Narration Controller ----
       function updatePortalVoiceUi() {
         var segTag = 'Portal (' + gwCurrentSegNum + '/' + gwTotalSegs + ' • TH/EN)';
         if (portalVoiceLabel) {
@@ -1923,42 +2115,9 @@
           else portalVoiceLabel.textContent = '▶ Portal (1/' + gwTotalSegs + ' • TH/EN)';
         }
         if (welcomeVoiceHint) {
-          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังเตรียมเสียงคมชัด ' + segTag + '...';
+          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังเตรียมเสียงสตูดิโอใสคมชัด ' + segTag + '...';
           else if (gwVoicePlaying) welcomeVoiceHint.textContent = '🔊 ' + segTag + ' • แตะเพื่อหยุด';
           else welcomeVoiceHint.textContent = '🔊 แตะการ์ดเพื่อฟังเสียง Portal (1/' + gwTotalSegs + ' • TH/EN)';
-        }
-      }
-
-      function stopActivePlaybackNodes() {
-        clearTimeout(activeGapTimer);
-        activeGapTimer = null;
-        if (activeWebSource) {
-          var src = activeWebSource, gn = activeWebGain;
-          activeWebSource = null; activeWebGain = null;
-          try {
-            src.onended = null;
-            if (gn && portalAudioCtx && portalAudioCtx.state === 'running') {
-              var now = portalAudioCtx.currentTime;
-              var curVal = Number.isFinite(gn.gain.value) ? gn.gain.value : 0.0001;
-              gn.gain.cancelScheduledValues(now);
-              gn.gain.setValueAtTime(Math.max(0.0001, curVal), now);
-              gn.gain.linearRampToValueAtTime(0.0001, now + 0.016);
-              src.stop(now + 0.022);
-              setTimeout(function () { try { src.disconnect(); gn.disconnect(); } catch (_) {} }, 70);
-            } else {
-              src.stop(); src.disconnect(); if (gn) gn.disconnect();
-            }
-          } catch (_) {}
-        }
-        if (fallbackAudioEl) {
-          try {
-            fallbackAudioEl.onplaying = null; fallbackAudioEl.onended = null; fallbackAudioEl.onerror = null;
-            fallbackAudioEl.pause(); fallbackAudioEl.currentTime = 0;
-          } catch (_) {}
-        }
-        if (activeFallbackBlobUrl) {
-          try { URL.revokeObjectURL(activeFallbackBlobUrl); } catch (_) {}
-          activeFallbackBlobUrl = null;
         }
       }
 
@@ -1967,7 +2126,19 @@
         gwVoicePlaying = false;
         gwVoiceLoading = false;
         gwCurrentSegNum = 1;
-        stopActivePlaybackNodes();
+        clearTimeout(activeGapTimer);
+        clearTimeout(activeStartDelayTimer);
+        activeGapTimer = null;
+        activeStartDelayTimer = null;
+        if (voiceAudioEl) {
+          try {
+            voiceAudioEl.onplaying = null;
+            voiceAudioEl.onended = null;
+            voiceAudioEl.onerror = null;
+            voiceAudioEl.pause();
+            voiceAudioEl.currentTime = 0;
+          } catch (_) {}
+        }
         setDawnMusicDucked(false);
         updatePortalVoiceUi();
       }
@@ -1975,89 +2146,100 @@
       async function playPortalTrackAt(idx, myToken) {
         if (gwVoiceToken !== myToken) return;
         if (idx >= PORTAL_AUDIO_FILES.length) {
-          gwVoicePlaying = false; gwVoiceLoading = false; gwCurrentSegNum = 1;
+          gwVoicePlaying = false;
+          gwVoiceLoading = false;
+          gwCurrentSegNum = 1;
           setDawnMusicDucked(false);
           updatePortalVoiceUi();
           return;
         }
+
         gwCurrentSegNum = idx + 1;
         gwVoicePlaying = true;
         gwVoiceLoading = true;
         setDawnMusicDucked(true);
         updatePortalVoiceUi();
 
-        if (idx + 1 < PORTAL_AUDIO_FILES.length) fetchTrackArrayBuffer(idx + 1);
+        // พรีโหลดไฟล์ถัดไปลง RAM ล่วงหน้าเพื่อไม่ให้สะดุด
+        if (idx + 1 < PORTAL_AUDIO_FILES.length) fetchTrackBlobUrl(idx + 1);
+
+        var blobUrl = await fetchTrackBlobUrl(idx);
+        if (gwVoiceToken !== myToken) return;
+
+        var srcUrl = blobUrl || getPortalAudioUrl(PORTAL_AUDIO_FILES[idx]);
 
         var scheduleNext = function () {
           if (gwVoiceToken !== myToken) return;
           var gapMs = PORTAL_GAPS_MS[idx] || 0;
-          if (gapMs > 0) activeGapTimer = setTimeout(function () { playPortalTrackAt(idx + 1, myToken); }, gapMs);
-          else playPortalTrackAt(idx + 1, myToken);
+          // ช่วงรอยต่อภาษาไทยจบ -> เตรียมเข้าภาษาอังกฤษ (950ms) ให้ดนตรีหายใจลอยขึ้นนุ่มๆ
+          if (gapMs >= 800) {
+            setDawnMusicLevel(MUSIC_VOL_BRIDGE, 0.35);
+          }
+          if (gapMs > 0) {
+            activeGapTimer = setTimeout(function () { playPortalTrackAt(idx + 1, myToken); }, gapMs);
+          } else {
+            playPortalTrackAt(idx + 1, myToken);
+          }
         };
 
-        var ctx = ensurePortalAudioContext();
-        await resumeAudioCtxSafely(ctx);
-        if (gwVoiceToken !== myToken) return;
-
-        var audioBuf = ctx ? await getDecodedTrackBuffer(idx) : null;
-        if (gwVoiceToken !== myToken) return;
-
-        if (ctx && portalOutBus && audioBuf && ctx.state === 'running') {
-          stopActivePlaybackNodes();
-          try {
-            var src = ctx.createBufferSource();
-            var gainNode = ctx.createGain();
-            var t0 = ctx.currentTime + 0.015;
-            gainNode.gain.setValueAtTime(0.0001, t0);
-            gainNode.gain.linearRampToValueAtTime(1.0, t0 + 0.012);
-            src.buffer = audioBuf;
-            src.connect(gainNode);
-            gainNode.connect(portalOutBus);
-            activeWebSource = src; activeWebGain = gainNode;
-            gwVoiceLoading = false;
-            updatePortalVoiceUi();
-            src.onended = function () {
-              if (activeWebSource === src) { activeWebSource = null; activeWebGain = null; }
-              try { src.disconnect(); gainNode.disconnect(); } catch (_) {}
-              if (gwVoiceToken === myToken) scheduleNext();
-            };
-            src.start(t0);
-            return;
-          } catch (_) {}
+        if (!voiceAudioEl) {
+          scheduleNext();
+          return;
         }
 
-        if (!fallbackAudioEl) { scheduleNext(); return; }
-        var ab = await fetchTrackArrayBuffer(idx);
-        if (gwVoiceToken !== myToken) return;
-        if (!ab || ab.byteLength < 64) { scheduleNext(); return; }
-
-        stopActivePlaybackNodes();
         try {
-          var blobUrl = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
-          activeFallbackBlobUrl = blobUrl;
-          fallbackAudioEl.onplaying = function () { if (gwVoiceToken === myToken) { gwVoiceLoading = false; updatePortalVoiceUi(); } };
-          fallbackAudioEl.onended = function () { if (gwVoiceToken === myToken) scheduleNext(); };
-          fallbackAudioEl.onerror = function () { if (gwVoiceToken === myToken) scheduleNext(); };
-          fallbackAudioEl.src = blobUrl;
-          fallbackAudioEl.load();
-          var playPromise = fallbackAudioEl.play();
+          voiceAudioEl.muted = false;
+          voiceAudioEl.volume = 0.96;
+          voiceAudioEl.onplaying = function () {
+            if (gwVoiceToken === myToken) {
+              gwVoiceLoading = false;
+              setDawnMusicDucked(true);
+              updatePortalVoiceUi();
+            }
+          };
+          voiceAudioEl.onended = function () {
+            if (gwVoiceToken === myToken) scheduleNext();
+          };
+          voiceAudioEl.onerror = function () {
+            if (gwVoiceToken === myToken) scheduleNext();
+          };
+          voiceAudioEl.src = srcUrl;
+          voiceAudioEl.load();
+          var playPromise = voiceAudioEl.play();
           if (playPromise && typeof playPromise.then === 'function') {
-            playPromise.then(function () { if (gwVoiceToken === myToken) { gwVoiceLoading = false; updatePortalVoiceUi(); } })
-              .catch(function () { if (gwVoiceToken === myToken) stopGwVoice(); });
+            playPromise.then(function () {
+              if (gwVoiceToken === myToken) {
+                gwVoiceLoading = false;
+                updatePortalVoiceUi();
+              }
+            }).catch(function () {
+              if (gwVoiceToken === myToken) stopGwVoice();
+            });
           }
         } catch (_) {
           if (gwVoiceToken === myToken) stopGwVoice();
         }
       }
 
-      function startPortalWelcomeNarration() {
-        ensurePortalAudioContext();
+      function startPortalWelcomeNarration(leadInDelayMs) {
         stopGwVoice();
         var myToken = ++gwVoiceToken;
-        playPortalTrackAt(0, myToken);
+        if (leadInDelayMs && leadInDelayMs > 0) {
+          gwVoicePlaying = true;
+          gwVoiceLoading = true;
+          updatePortalVoiceUi();
+          activeStartDelayTimer = setTimeout(function () {
+            playPortalTrackAt(0, myToken);
+          }, leadInDelayMs);
+        } else {
+          playPortalTrackAt(0, myToken);
+        }
       }
 
-      window.addEventListener('rjcloud:before-transition', function () { stopGwVoice(); stopDawnAmbientMusic(false); });
+      window.addEventListener('rjcloud:before-transition', function () {
+        stopGwVoice();
+        stopDawnAmbientMusic(false);
+      });
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
           if (gwVoicePlaying) stopGwVoice();
@@ -2066,7 +2248,7 @@
       });
 
       // ======================================================================
-      // 4. WELCOME INTRO DISMISS & NAVIGATION
+      // 4. WELCOME INTRO DISMISS (CHOREOGRAPHED KEYNOTE ENTRANCE) & NAVIGATION
       // ======================================================================
       var introDismissed = false;
       var heavyCardsBooted = false;
@@ -2078,14 +2260,18 @@
           bootQuantumAtomCanvas();
           bootPortalPeachCard();
         } else {
-          setTimeout(bootQuantumAtomCanvas, 90);
-          setTimeout(bootPortalPeachCard, 280);
+          setTimeout(bootQuantumAtomCanvas, 120);
+          setTimeout(bootPortalPeachCard, 360);
         }
       }
 
       function dismissIntroAndStartWelcome(ev) {
         if (introDismissed) return;
         introDismissed = true;
+
+        // ปลดล็อก Native Audio ภายในจังหวะคลิก + ยิงเสียง Spatial Keynote Chime ทันที
+        unlockNativeVoiceEl();
+        playKeynoteEntranceChime();
         spawnWelcomeRipple(portalIntroCard, ev);
         introFxCtrl.stop();
 
@@ -2098,8 +2284,11 @@
 
         var musicPref = 'on';
         try { musicPref = sessionStorage.getItem('coerj_music_pref') || 'on'; } catch (_) {}
-        if (musicPref !== 'off') startDawnAmbientMusic(false);
-        startPortalWelcomeNarration();
+        if (musicPref !== 'off') {
+          setTimeout(function () { startDawnAmbientMusic(false); }, 280);
+        }
+        // เว้นจังหวะหายใจระดับ Keynote 780ms ให้เสียง Chime และการ์ดกางออกสง่างามก่อนเสียงบรรยายเข้า
+        startPortalWelcomeNarration(780);
 
         setTimeout(function () {
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
@@ -2118,13 +2307,19 @@
         welcomeCard.addEventListener('click', function (ev) {
           spawnWelcomeRipple(welcomeCard, ev);
           if (gwVoicePlaying || gwVoiceLoading) stopGwVoice();
-          else startPortalWelcomeNarration();
+          else {
+            unlockNativeVoiceEl();
+            startPortalWelcomeNarration(0);
+          }
         });
       }
       if (portalVoiceBtn) {
         portalVoiceBtn.addEventListener('click', function () {
           if (gwVoicePlaying || gwVoiceLoading) stopGwVoice();
-          else startPortalWelcomeNarration();
+          else {
+            unlockNativeVoiceEl();
+            startPortalWelcomeNarration(0);
+          }
         });
       }
       if (portalMusicBtn) {
@@ -2609,7 +2804,7 @@
       }
 
       // ======================================================================
-      // 7. INSTANT BOOTSTRAP
+      // 7. INSTANT DOM-READY BOOTSTRAP (ZERO WHITE SCREEN)
       // ======================================================================
       var portalBooted = false;
       function bootPortalAllOnce() {
@@ -2641,14 +2836,16 @@
           stageBootCards(true);
         }
 
-        setTimeout(function () {
-          fetchTrackArrayBuffer(0);
-          fetchTrackArrayBuffer(1);
-        }, 280);
+        // พรีโหลดไฟล์เสียงชุดต้นลง RAM ล่วงหน้าเพื่อให้พร้อมเล่นทันทีที่แตะหน้า Welcome
+        setTimeout(warmPortalWelcomeAudioPipeline, 280);
 
         window.addEventListener('resize', function () {
-          if (!introDismissed) introFxCtrl.resize();
-          else dockFxCtrl.resize();
+          if (!introDismissed) {
+            introFxCtrl.resize();
+            dockFxCtrl.renderOnce();
+          } else {
+            dockFxCtrl.resize();
+          }
         });
       }
 
