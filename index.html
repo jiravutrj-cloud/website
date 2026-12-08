@@ -7,7 +7,17 @@
   <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal สู่ website organ cloud 2.0 และ e-Learning organ cloud 2.0" />
   <title>Organ Transplantation Center — organ cloud 2.0 Portal</title>
 
-  <!-- 1. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลด page-transition.js, hero-peach-engine.js และ skilllab-fx-engine.js บนโดเมนจริง -->
+  <!-- 1. Three.js r165 ESM Import Map สำหรับ skilllab-fx-engine.js (ต้องอยู่ก่อนสคริปต์โมดูล) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- 2. ซิงค์โหมดสว่างมาตรฐาน/มืดทันที + โหลด page-transition.js, hero-peach-engine.js และ skilllab-fx-engine.js บนโดเมนจริง -->
   <script>
     (function () {
       try {
@@ -39,12 +49,12 @@
         if (isRealHost) {
           const pt = document.createElement('script');
           pt.src = './page-transition.js?v=202780';
-          pt.async = false;
+          pt.async = true;
           document.head.appendChild(pt);
 
           const s = document.createElement('script');
           s.src = './hero-peach-engine.js?v=202744';
-          s.async = false;
+          s.async = true;
           s.onerror = function () { window.__COERJ_ENGINE_FAILED = true; };
           document.head.appendChild(s);
 
@@ -63,16 +73,6 @@
         }
       } catch (_) {}
     })();
-  </script>
-
-  <!-- 2. Three.js r165 ESM Import Map สำหรับ skilllab-fx-engine.js (คุณฌิชา 3D) -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
-    }
-  }
   </script>
 
   <!-- 3. Tailwind CSS & Retina-Crisp Apple-Inspired Thai Typography -->
@@ -240,11 +240,12 @@
     }
     .portal-intro-overlay.is-docking .portal-intro-backdrop { opacity: 0; }
 
+    /* Instant First-Paint Visible Welcome Card (Zero White-Screen Wait!) */
     .portal-intro-card {
       position: fixed;
       margin: 0;
       left: 50%;
-      top: calc(50% + 24px);
+      top: calc(50% + 26px);
       width: min(calc(100vw - 28px), 720px);
       height: min(calc(100svh - 110px), 580px);
       transform: translate3d(-50%, -50%, 0);
@@ -254,15 +255,11 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       overflow: hidden;
-      contain: strict;
+      contain: layout style;
       transform-origin: center center;
       backface-visibility: hidden;
       will-change: transform, opacity;
-      opacity: 0;
-    }
-    .portal-intro-card.is-ready {
       opacity: 1;
-      transition: opacity 0.24s ease;
     }
     html[data-theme="dark"] .portal-intro-card {
       box-shadow: 0 38px 92px -22px rgba(4, 8, 24, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
@@ -508,7 +505,18 @@
       border-radius: 9999px;
       overflow: visible;
       isolation: isolate;
+      flex-shrink: 0;
     }
+    /* Explicit fallback sizing so logo orb never collapses even before utility classes load */
+    .rj-glass-crest-intro { width: 84px; height: 84px; }
+    .rj-glass-crest-dock  { width: 68px; height: 68px; }
+    .rj-glass-crest-sm    { width: 40px; height: 40px; }
+    .rj-glass-crest-veil  { width: 52px; height: 52px; }
+    @media (min-width: 640px) {
+      .rj-glass-crest-intro { width: 98px; height: 98px; }
+      .rj-glass-crest-dock  { width: 78px; height: 78px; }
+    }
+
     .rj-glass-orb {
       position: relative;
       width: 100%;
@@ -519,45 +527,43 @@
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 245, 250, 0.80) 44%, rgba(255, 232, 242, 0.54) 76%, rgba(253, 230, 138, 0.34) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(10px) saturate(165%);
-      -webkit-backdrop-filter: blur(10px) saturate(165%);
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 246, 250, 0.94) 55%, rgba(253, 232, 242, 0.86) 86%, rgba(253, 230, 138, 0.56) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
       box-shadow:
-        0 12px 30px -6px rgba(244, 114, 182, 0.38),
-        0 0 22px -2px rgba(253, 230, 138, 0.30),
-        inset 0 4px 10px rgba(255, 255, 255, 0.95),
-        inset 0 -6px 12px rgba(200, 51, 87, 0.20),
+        0 12px 30px -6px rgba(244, 114, 182, 0.36),
+        0 0 22px -2px rgba(253, 230, 138, 0.28),
+        inset 0 3px 8px rgba(255, 255, 255, 0.92),
+        inset 0 -5px 10px rgba(200, 51, 87, 0.16),
         inset 0 0 0 1px rgba(255, 255, 255, 0.55);
     }
-    /* Domed Convex Glass Top Specular Highlight */
+    /* Soft upper crystal dome reflection — keeps the pink Rajavithi crest vivid & unwashed */
     .rj-glass-orb::before {
       content: "";
       position: absolute;
-      top: 4%;
-      left: 11%;
-      right: 11%;
-      height: 44%;
+      top: 3%;
+      left: 14%;
+      right: 14%;
+      height: 32%;
       border-radius: 9999px / 85%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.28) 62%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 58%, rgba(255, 255, 255, 0) 100%);
       pointer-events: none;
       z-index: 3;
     }
-    /* Sweeping Diagonal Glass Light Reflection Beam */
+    /* Diagonal shimmering glass sheen */
     .rj-glass-orb::after {
       content: "";
       position: absolute;
       inset: -45%;
       background: linear-gradient(
         112deg,
-        transparent 34%,
-        rgba(255, 255, 255, 0.18) 42%,
-        rgba(255, 255, 255, 0.92) 48%,
-        rgba(255, 250, 230, 0.88) 51%,
-        rgba(255, 255, 255, 0.20) 56%,
-        rgba(255, 255, 255, 0.72) 59%,
-        transparent 65%
+        transparent 36%,
+        rgba(255, 255, 255, 0.12) 43%,
+        rgba(255, 255, 255, 0.62) 49%,
+        rgba(255, 250, 230, 0.54) 52%,
+        rgba(255, 255, 255, 0.14) 57%,
+        transparent 63%
       );
+      mix-blend-mode: screen;
       transform: translate3d(-115%, 0, 0);
       pointer-events: none;
       z-index: 4;
@@ -565,19 +571,21 @@
       animation: rjGlassSweep 4.4s cubic-bezier(0.36, 0, 0.2, 1) infinite;
     }
     @keyframes rjGlassSweep {
-      0%, 16% { transform: translate3d(-115%, 0, 0); }
-      52%, 100% { transform: translate3d(115%, 0, 0); }
+      0%, 18% { transform: translate3d(-115%, 0, 0); }
+      54%, 100% { transform: translate3d(115%, 0, 0); }
     }
     .rj-glass-logo {
       position: relative;
       z-index: 2;
+      display: block;
       width: 100%;
       height: 100%;
+      min-width: 100%;
+      min-height: 100%;
       object-fit: contain;
       border-radius: 9999px;
-      filter: drop-shadow(0 1px 2px rgba(200, 51, 87, 0.22));
+      filter: contrast(1.08) saturate(1.16) drop-shadow(0 1px 2px rgba(200, 51, 87, 0.28));
     }
-    /* Crisp 4-Point Diamond Starlight Glints Around Glass Bevel */
     .rj-glint {
       position: absolute;
       pointer-events: none;
@@ -612,13 +620,12 @@
       52% { opacity: 0.72; transform: scale(0.90) rotate(68deg); }
       72% { opacity: 0.22; transform: scale(0.50) rotate(90deg); }
     }
-    /* Compact Glass Crest Variant (Header & Transition Curtain) */
     .rj-glass-crest-sm .rj-glass-orb {
       border-width: 1px;
       box-shadow:
         0 4px 12px -2px rgba(200, 51, 87, 0.26),
-        inset 0 2px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -3px 6px rgba(200, 51, 87, 0.15);
+        inset 0 2px 5px rgba(255, 255, 255, 0.92),
+        inset 0 -3px 6px rgba(200, 51, 87, 0.14);
     }
     .rj-glass-crest-sm .rj-glint-1 {
       top: -4px;
@@ -890,15 +897,16 @@
 
       <!-- Center Grand Royal Dawn Hero Composition -->
       <div class="relative z-20 my-auto py-4 flex flex-col items-center text-center gap-3 sm:gap-4">
-        <div class="peach-emblem-wrap rj-glass-crest w-20 h-20 sm:w-24 sm:h-24">
-          <div class="rj-glass-orb p-2">
+        <div class="peach-emblem-wrap rj-glass-crest rj-glass-crest-intro w-20 h-20 sm:w-24 sm:h-24">
+          <div class="rj-glass-orb p-1.5">
             <img
               src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
               alt="โลโก้โรงพยาบาลราชวิถี"
               class="rj-glass-logo"
+              referrerpolicy="no-referrer"
               loading="eager"
               decoding="async"
-              onerror="this.onerror=null;this.src='https://placehold.co/96x96/fff5f8/c83357?text=RJ';"
+              onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/96x96/fff5f8/c83357?text=RJ';}"
             />
           </div>
           <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -966,14 +974,15 @@
     <header id="portalTopHeader" class="relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="rj-glass-crest rj-glass-crest-sm w-10 h-10 shrink-0">
-          <span class="rj-glass-orb p-1">
+          <span class="rj-glass-orb p-0.5">
             <img
               src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
               alt="โลโก้โรงพยาบาลราชวิถี"
               class="rj-glass-logo"
+              referrerpolicy="no-referrer"
               loading="eager"
               decoding="async"
-              onerror="this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';"
+              onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';}"
             />
           </span>
           <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1023,15 +1032,16 @@
 
         <!-- Left: Crest + Welcome Typography -->
         <div class="relative z-20 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
-          <div class="peach-emblem-wrap rj-glass-crest w-16 h-16 sm:w-[76px] sm:h-[76px] shrink-0">
-            <div class="rj-glass-orb p-1.5">
+          <div class="peach-emblem-wrap rj-glass-crest rj-glass-crest-dock w-16 h-16 sm:w-[76px] sm:h-[76px] shrink-0">
+            <div class="rj-glass-orb p-1">
               <img
                 src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
                 alt="โลโก้โรงพยาบาลราชวิถี"
                 class="rj-glass-logo"
+                referrerpolicy="no-referrer"
                 loading="eager"
                 decoding="async"
-                onerror="this.onerror=null;this.src='https://placehold.co/80x80/fff5f8/c83357?text=RJ';"
+                onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/80x80/fff5f8/c83357?text=RJ';}"
               />
             </div>
             <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1212,13 +1222,14 @@
 
   <!-- Ultra-Smooth Cross-Page Dawn Dissolve Curtain (Fallback & Sandbox Preview) -->
   <div id="seamlessNavVeil" class="seamless-nav-veil" aria-hidden="true">
-    <span class="rj-glass-crest rj-glass-crest-sm w-12 h-12 shrink-0">
-      <span class="rj-glass-orb p-1.5">
+    <span class="rj-glass-crest rj-glass-crest-sm rj-glass-crest-veil w-12 h-12 shrink-0">
+      <span class="rj-glass-orb p-1">
         <img
           src="https://i.postimg.cc/xT7W6qhD/loko-rachw-th-s-chmph.png"
           alt="โลโก้โรงพยาบาลราชวิถี"
           class="rj-glass-logo"
-          onerror="this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';"
+          referrerpolicy="no-referrer"
+          onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='./loko-rachw-th-s-chmph.png';}else{this.onerror=null;this.src='https://placehold.co/48x48/fff5f8/c83357?text=RJ';}"
         />
       </span>
       <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1247,7 +1258,7 @@
       // ======================================================================
       // 1. CONSTANTS, DOM REFERENCES, THEME TOGGLE & LIVE THAILAND CLOCK
       // ======================================================================
-      const PORTAL_AUDIO_CACHE_VER = '202796';
+      const PORTAL_AUDIO_CACHE_VER = '202797';
       const GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
       const AI_VOICE_NAME = 'Sulafat';
       const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -1341,7 +1352,7 @@
       }
 
       // ======================================================================
-      // 3. HYBRID EDGE AUDIO ENGINE + AMBIENT WARM PAD MUSIC (PORTAL 1/5..5/5 TH/EN)
+      // 2. HYBRID EDGE AUDIO ENGINE + AMBIENT WARM PAD MUSIC (PORTAL 1/5..5/5 TH/EN)
       // ======================================================================
       const PORTAL_WELCOME_SEGMENTS = [
         {
@@ -1435,7 +1446,7 @@
         }
       }
 
-      // บนโดเมนจริงดึงจาก ./audio/ โดยตรง ส่วนในหน้า Preview ดึงไฟล์ Portal จากโดเมนจริง coerj.com/audio/ (รองรับ CORS)
+      // บนโดเมนจริงดึงจาก ./audio/ โดยตรง ส่วนในหน้า Preview ดึงไฟล์ Portal จากโดเมนจริง coerj.com/audio/
       function getPortalAudioBaseDirs() {
         if (canFetchRelativeEdgeAudio()) {
           return ['./audio/'];
@@ -1729,7 +1740,6 @@
         if (!gwAudioCtx) {
           gwAudioCtx = new AC();
           try {
-            // Broadcast Studio Vocal Mastering Chain (HPF 85Hz -> Warmth 220Hz -> Presence 3.2kHz -> Limiter)
             const hp = gwAudioCtx.createBiquadFilter();
             hp.type = 'highpass';
             hp.frequency.value = 85;
@@ -1829,7 +1839,6 @@
         if (portalMusicLabel) {
           portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
         }
-        // Smooth volume ducking for ambient music while AI speaks
         if (gwMusicMasterGain && gwAudioCtx) {
           try {
             const targetVol = gwMusicEnabled ? (gwVoicePlaying ? 0.035 : 0.085) : 0.0001;
@@ -1895,10 +1904,10 @@
       }
 
       const AMBIENT_CHORDS = [
-        [261.63, 329.63, 392.00, 493.88], // Cmaj7
-        [220.00, 261.63, 329.63, 392.00], // Am7
-        [174.61, 220.00, 261.63, 329.63], // Fmaj7
-        [196.00, 246.94, 293.66, 392.00]  // G6
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 329.63],
+        [196.00, 246.94, 293.66, 392.00]
       ];
 
       function triggerAmbientChord() {
@@ -2037,7 +2046,6 @@
         }
       }
 
-      // ตรวจหาชุดไฟล์เสียง Portal (1/5..5/5) ที่มีอยู่จริงในโฟลเดอร์ audio/ อัตโนมัติ (ไม่ดึงไฟล์ website-b1 มาปน)
       function discoverPortalAudioPack() {
         if (gwDiscoveredPack) return Promise.resolve(gwDiscoveredPack);
         if (gwDiscoverPromise) return gwDiscoverPromise;
@@ -2047,7 +2055,6 @@
             const baseDirs = getPortalAudioBaseDirs();
             const exts = ['wav', 'mp3', 'm4a'];
 
-            // 1. ตรวจชุดหลัก Portal (portal-b1.wav / .mp3) ก่อนเป็นอันดับแรกเพื่อความเร็วสูงสุด
             for (let d = 0; d < baseDirs.length; d++) {
               const dir = baseDirs[d];
               for (let e = 0; e < 2; e++) {
@@ -2056,13 +2063,11 @@
                 const rec = await fetchEdgeAudioRecord(primaryUrl, extToMime(ext));
                 if (rec) {
                   gwDiscoveredPack = { dir: dir, files: PORTAL_PACK_PATTERNS[0].files, ext: ext, single: false };
-                  try { console.info('[organ cloud 2.0 Portal audio] Using Portal (1/5..5/5):', primaryUrl); } catch (_) {}
                   return gwDiscoveredPack;
                 }
               }
             }
 
-            // 2. ตรวจชุดชื่อไฟล์ Portal สำรองทั้งหมดแบบขนาน (HEAD 0-byte)
             const probes = [];
             for (let d = 0; d < baseDirs.length; d++) {
               const dir = baseDirs[d];
@@ -2074,7 +2079,7 @@
                   probes.push(
                     probeAudioUrlExists(testUrl).then(function (ok) {
                       return ok
-                        ? { priority: d * 1000 + p * 10 + e, pack: { dir: dir, files: cand.files, ext: ext, single: cand.single }, testUrl: testUrl }
+                        ? { priority: d * 1000 + p * 10 + e, pack: { dir: dir, files: cand.files, ext: ext, single: cand.single } }
                         : null;
                     })
                   );
@@ -2086,13 +2091,8 @@
             if (results.length > 0) {
               results.sort(function (a, b) { return a.priority - b.priority; });
               gwDiscoveredPack = results[0].pack;
-              try { console.info('[organ cloud 2.0 Portal audio] Auto-discovered Portal pack:', results[0].testUrl); } catch (_) {}
               return gwDiscoveredPack;
             }
-
-            try {
-              console.warn('[organ cloud 2.0 Portal audio] ไม่พบไฟล์ Portal ใน audio/ (portal-b1..b5-en.wav) — ระบบจะใช้เสียง Sulafat ออนไลน์ (GAS TTS) แทน');
-            } catch (_) {}
             return null;
           } finally {
             gwDiscoverPromise = null;
@@ -2122,7 +2122,6 @@
               if (altExt !== pack.ext) addCand(pack.dir, fname, altExt);
             });
           }
-          // เผื่อไฟล์ช่วงที่ 4/5 หรือ 1/2/3 ไม่มีหรือมีคำต่อท้ายต่างกัน (เช่น portal-b4.wav vs portal-b4-en.wav)
           if (!pack.single && seg && Array.isArray(seg.altEdgeFiles)) {
             seg.altEdgeFiles.forEach(function (altName) {
               addCand(pack.dir, altName, pack.ext);
@@ -2188,7 +2187,6 @@
               }
             }
 
-            // ใช้เสียง Sulafat ออนไลน์ (GAS TTS) สำรองได้ทั้งบน coerj.com และในหน้า Preview (ไม่ตกไปเสียงหุ่นยนต์)
             if (!rec && GAS_TTS_ENDPOINT) {
               const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
               const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
@@ -2237,7 +2235,6 @@
         return job;
       }
 
-      // Pre-discover & pre-fetch Portal (1/5) WITHOUT creating a suspended AudioContext before user gesture
       function warmPortalWelcomeAudioPipeline() {
         discoverPortalAudioPack().then(function (pack) {
           if (pack && pack.files && pack.files[0]) {
@@ -2302,7 +2299,6 @@
         });
       }
 
-      // ตัวเล่นสำรองด้วย HTML5 <audio> สำหรับไฟล์ .wav/.mp3 จริง (ใช้เมื่อ WebAudio ยังไม่พร้อม เพื่อไม่ให้หลุดไปเสียงหุ่นยนต์)
       function playGwHtmlAudio(entry, token) {
         return new Promise(function (resolve) {
           if (!entry || !entry.ab || gwVoiceToken !== token) { resolve(false); return; }
@@ -2352,7 +2348,6 @@
         const ctx = unlockGwAudioGesture();
         const ctxRunning = ctx ? await safeResumeGwAudioCtx(ctx, 750) : false;
 
-        // ตรวจหาชุดไฟล์เสียง Portal (1/5..5/5) ที่มีอยู่ใน audio/ ก่อนเริ่มเล่น
         const discovered = await discoverPortalAudioPack();
         if (gwVoiceToken !== myToken) return;
 
@@ -2372,7 +2367,6 @@
           gwVoiceLoading = false;
           updatePortalVoiceUi();
 
-          // Lookahead pre-fetch next clip so there are zero dead-air gaps between segments
           if (i + 1 < totalSegs) {
             resolvePortalSegmentRecord(PORTAL_WELCOME_SEGMENTS[i + 1], i + 1, ctxRunning ? ctx : null).catch(function () {});
           }
@@ -2410,12 +2404,11 @@
       });
 
       // ======================================================================
-      // 4. WELCOME INTRO OVERLAY -> 120fps IMPERIAL HORIZON REVEAL + STAGED BOOT
+      // 3. WELCOME INTRO OVERLAY -> 120fps IMPERIAL HORIZON REVEAL + STAGED BOOT
       // ======================================================================
       let introDismissed = false;
       let heavyCardsBooted = false;
 
-      // Stage-boot heavy WebGPU Peach Tree & 20MB 3D Nicha ONLY after intro finishes gliding!
       function stageBootHeavyCards(immediate) {
         if (heavyCardsBooted) return;
         heavyCardsBooted = true;
@@ -2447,11 +2440,8 @@
           portalIntroCard.style.left = leftPx + 'px';
           portalIntroCard.style.top = topPx + 'px';
           portalIntroCard.style.transform = 'translate3d(0, 0, 0) scale(1)';
-          portalIntroCard.classList.add('is-ready');
           introFxCtrl.resize();
-        } catch (_) {
-          portalIntroCard.classList.add('is-ready');
-        }
+        } catch (_) {}
       }
 
       function dismissIntroAndStartWelcome(ev) {
@@ -2489,7 +2479,6 @@
         startGwMusic(true);
         startPortalWelcomeNarration();
 
-        // Wait until the 120fps glide finishes completely before waking WebGPU & 3D Nicha
         setTimeout(function () {
           if (portalIntroOverlay) portalIntroOverlay.classList.add('is-done');
           dockFxCtrl.start();
@@ -2557,7 +2546,7 @@
       }
 
       // ======================================================================
-      // 5. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0 (VIA PAGE-TRANSITION.JS)
+      // 4. DIRECT ENTRY TO WEBSITE ORGAN CLOUD 2.0 (VIA PAGE-TRANSITION.JS)
       // ======================================================================
       function resetSpatialFocus() {
         if (!bentoGrid) return;
@@ -2639,7 +2628,7 @@
       });
 
       // ======================================================================
-      // 6. RESPONSIVE HEADLINE FIT (WIDE HORIZONTAL FLOATING HUD)
+      // 5. RESPONSIVE HEADLINE FIT (WIDE HORIZONTAL FLOATING HUD)
       // ======================================================================
       function fitHeadlineText() {
         try {
@@ -2651,7 +2640,7 @@
       }
 
       // ======================================================================
-      // 7. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY (ZERO DUPLICATE 2D OVER WEBGPU)
+      // 6. BOTTOM-LEFT CARD (WEBSITE): DAWN PEACH SANCTUARY (ZERO DUPLICATE 2D OVER WEBGPU)
       // ======================================================================
       function bootPortalPeachCard() {
         const stage = videoPortalCard;
@@ -2883,7 +2872,7 @@
       }
 
       // ======================================================================
-      // 7.5 BOTTOM-RIGHT WIDE CARD (E-LEARNING): NICHA 3D AI SKILL LAB
+      // 7. BOTTOM-RIGHT WIDE CARD (E-LEARNING): NICHA 3D AI SKILL LAB
       // ======================================================================
       function bootPortalNichaCard() {
         const stage = moonlitBentoCard;
@@ -2948,7 +2937,6 @@
           return false;
         }
 
-        // Wide Lounge Fallback Scene (Panoramic Left Window + Victory Monument + Right-Aligned Nicha)
         function startNichaRoomFallback() {
           if (mountedNicha || fallbackRunning) return;
           fallbackRunning = true;
@@ -2987,7 +2975,6 @@
             ctx.fillStyle = wallGrad;
             ctx.fillRect(0, 0, W, H);
 
-            // Panoramic Left Window View (Victory Monument Skyline — Expanded Left View)
             const winW = W * 0.42, winH = H * 0.64;
             const skyWin = ctx.createLinearGradient(0, 0, winW, winH);
             skyWin.addColorStop(0, '#78a8d8');
@@ -3026,7 +3013,6 @@
             ctx.fillStyle = '#473327';
             ctx.fillRect(W * 0.44, H * 0.42, W * 0.48, H * 0.34);
 
-            // Right-Aligned Nicha Silhouette (Matches Live 3D Right-Shifted Framing)
             const breath = Math.sin(t * 1.4) * 2.5;
             const cx = W * 0.74, cy = H * 0.40 + breath;
             const sc = Math.min(W, H) * 0.00175;
@@ -3081,7 +3067,7 @@
       }
 
       // ======================================================================
-      // 8. CLEAN SINGLE-RUN STAGED BOOTSTRAP (0% HEAVY 3D LOAD DURING INTRO!)
+      // 8. INSTANT DOM-READY BOOTSTRAP (ZERO WHITE SCREEN, NO WAITING FOR LOAD)
       // ======================================================================
       let portalBooted = false;
       function bootPortalAllOnce() {
@@ -3104,13 +3090,14 @@
           if (portalAudioBar) portalAudioBar.classList.add('is-visible');
         }
 
-        fitHeadlineText();
-        dockFxCtrl.renderOnce();
+        try { fitHeadlineText(); } catch (_) {}
+        try { dockFxCtrl.renderOnce(); } catch (_) {}
+
         if (!introDismissed) {
           positionIntroCardExact();
-          introFxCtrl.start();
+          try { introFxCtrl.start(); } catch (_) {}
         } else {
-          dockFxCtrl.start();
+          try { dockFxCtrl.start(); } catch (_) {}
           stageBootHeavyCards(true);
         }
 
@@ -3127,11 +3114,15 @@
         });
       }
 
-      if (document.readyState === 'complete') {
-        bootPortalAllOnce();
+      // รันทันทีเมื่อ DOM พร้อม ไม่ต้องรอ window.load (กันจอขาวหากรูป/ฟอนต์/CDN โหลดช้า)
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootPortalAllOnce, { once: true });
       } else {
-        window.addEventListener('load', bootPortalAllOnce);
+        bootPortalAllOnce();
       }
+      window.addEventListener('load', function () {
+        if (!introDismissed) positionIntroCardExact();
+      }, { once: true });
     })();
   </script>
 </body>
