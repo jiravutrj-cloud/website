@@ -651,12 +651,28 @@
       isolation: isolate;
       cursor: pointer;
     }
+    /* เลื่อนเฟรม 3D คุณฌิชามาชิดขวาโดยขยายความกว้างโฮสต์จากขอบซ้าย (คงสัดส่วน 1:1 ไม่ยืด ไม่ติดขอบดำ และเปิดวิวด้านซ้ายเพิ่ม) */
+    .nicha-portal-host {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 136%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+    @media (min-width: 768px) {
+      .nicha-portal-host {
+        width: 168%;
+      }
+    }
     .nicha-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 12;
-      background: linear-gradient(180deg, rgba(10, 12, 18, 0.24) 0%, transparent 20%, transparent 56%, rgba(8, 10, 16, 0.90) 100%);
+      background: linear-gradient(180deg, rgba(10, 12, 18, 0.22) 0%, transparent 22%, transparent 58%, rgba(8, 10, 16, 0.88) 100%);
     }
 
     /* ========================================================================
@@ -925,7 +941,7 @@
             <span class="text-amber-300">✦</span>
             <span>1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
           </div>
-          <span class="text-[11px] font-mono text-teal-200/90">🔊 แตะการ์ดเพื่อฟังเสียง AI ต้อนรับ (ไทย / EN)</span>
+          <span id="welcomeVoiceHint" class="text-[11px] font-mono text-teal-200/90">🔊 แตะการ์ดเพื่อฟังเสียง AI ต้อนรับ (ไทย / EN)</span>
         </div>
       </section>
 
@@ -991,7 +1007,7 @@
         aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 (learn.coerj.com) — AI Skill Lab คุณฌิชา"
         class="bento-tile is-clickable-card moonlit-cliff-card group lg:col-span-7 min-h-[450px] sm:min-h-[500px] lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-6 text-white select-none no-underline"
       >
-        <div id="nichaPortalHost" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></div>
+        <div id="nichaPortalHost" class="nicha-portal-host" aria-hidden="true"></div>
         <div class="nicha-vignette" aria-hidden="true"></div>
         <div class="welcome-glow-orb" aria-hidden="true"></div>
         <span class="absolute inset-0 z-[18] cursor-pointer" aria-hidden="true"></span>
@@ -1110,6 +1126,7 @@
       const portalVoiceLabel = document.getElementById('portalVoiceLabel');
       const portalMusicBtn = document.getElementById('portalMusicBtn');
       const portalMusicLabel = document.getElementById('portalMusicLabel');
+      const welcomeVoiceHint = document.getElementById('welcomeVoiceHint');
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
       const themeLabel = document.getElementById('themeLabel');
@@ -1304,7 +1321,10 @@
       let gwVoiceLoading = false;
       let gwVoiceToken = 0;
       const gwBufferCache = {};
+      const gwRawAudioCache = {};
+      const gwInflightMap = {};
       const gwMissingEdge = {};
+      const MIN_AUDIO_BYTES = 2400;
 
       // Soft Ambient Pad Music State
       let gwMusicEnabled = false;
@@ -1320,14 +1340,38 @@
         if (!gwAudioCtx) {
           gwAudioCtx = new AC();
           try {
+            // Broadcast Studio Vocal Mastering Chain (HPF 85Hz -> Warmth 220Hz -> Presence 3.2kHz -> Limiter)
+            const hp = gwAudioCtx.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 85;
+
+            const warm = gwAudioCtx.createBiquadFilter();
+            warm.type = 'lowshelf';
+            warm.frequency.value = 220;
+            warm.gain.value = 1.6;
+
+            const pres = gwAudioCtx.createBiquadFilter();
+            pres.type = 'peaking';
+            pres.frequency.value = 3200;
+            pres.Q.value = 1.0;
+            pres.gain.value = 2.4;
+
             const comp = gwAudioCtx.createDynamicsCompressor();
             comp.threshold.value = -18;
-            comp.ratio.value = 2.6;
+            comp.knee.value = 14;
+            comp.ratio.value = 2.8;
+            comp.attack.value = 0.006;
+            comp.release.value = 0.16;
+
             const gain = gwAudioCtx.createGain();
-            gain.gain.value = 1.06;
+            gain.gain.value = 1.08;
+
+            hp.connect(warm);
+            warm.connect(pres);
+            pres.connect(comp);
             comp.connect(gain);
             gain.connect(gwAudioCtx.destination);
-            gwVoiceMaster = comp;
+            gwVoiceMaster = hp;
           } catch (_) {
             gwVoiceMaster = gwAudioCtx.destination;
           }
@@ -1336,6 +1380,28 @@
           try { gwAudioCtx.resume(); } catch (_) {}
         }
         return gwAudioCtx;
+      }
+
+      function safeResumeGwAudioCtx(ctx, timeoutMs) {
+        if (!ctx || ctx.state === 'running') return Promise.resolve(true);
+        return new Promise(function (resolve) {
+          let done = false;
+          const fin = function (ok) { if (!done) { done = true; resolve(ok); } };
+          const tm = setTimeout(function () { fin(ctx.state === 'running'); }, timeoutMs || 450);
+          try {
+            const p = ctx.resume();
+            if (p && typeof p.then === 'function') {
+              p.then(function () { clearTimeout(tm); fin(ctx.state === 'running'); })
+               .catch(function () { clearTimeout(tm); fin(false); });
+            } else {
+              clearTimeout(tm);
+              fin(ctx.state === 'running');
+            }
+          } catch (_) {
+            clearTimeout(tm);
+            fin(false);
+          }
+        });
       }
 
       function unlockGwAudioGesture() {
@@ -1365,6 +1431,11 @@
           else if (gwVoicePlaying) portalVoiceLabel.textContent = '⏸ หยุดเสียง AI';
           else portalVoiceLabel.textContent = '▶ เสียง AI';
         }
+        if (welcomeVoiceHint) {
+          if (gwVoiceLoading) welcomeVoiceHint.textContent = '⏳ กำลังเตรียมเสียงบรรยาย AI...';
+          else if (gwVoicePlaying) welcomeVoiceHint.textContent = '🔊 กำลังบรรยาย AI (ไทย / EN) • แตะเพื่อหยุด';
+          else welcomeVoiceHint.textContent = '🔊 แตะการ์ดเพื่อฟังเสียง AI ต้อนรับ (ไทย / EN)';
+        }
         if (portalMusicLabel) {
           portalMusicLabel.textContent = gwMusicEnabled ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
         }
@@ -1375,81 +1446,6 @@
             gwMusicMasterGain.gain.setTargetAtTime(targetVol, gwAudioCtx.currentTime, 0.35);
           } catch (_) {}
         }
-      }
-
-      function attachDeferredReverb() {
-        if (gwReverbAttached || !gwAudioCtx || !gwMusicMasterGain) return;
-        gwReverbAttached = true;
-        try {
-          const sr = gwAudioCtx.sampleRate || 44100;
-          const len = Math.floor(sr * 1.6);
-          const ir = gwAudioCtx.createBuffer(2, len, sr);
-          for (let ch = 0; ch < 2; ch++) {
-            const d = ir.getChannelData(ch);
-            for (let i = 0; i < len; i++) {
-              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.25;
-            }
-          }
-          const conv = gwAudioCtx.createConvolver();
-          conv.buffer = ir;
-          const wet = gwAudioCtx.createGain();
-          wet.gain.value = 0.32;
-          gwMusicMasterGain.connect(conv);
-          conv.connect(wet);
-          wet.connect(gwAudioCtx.destination);
-          gwReverbNode = conv;
-        } catch (_) {}
-      }
-
-      const WARM_CHORDS = [
-        [261.63, 329.63, 392.00, 493.88], // Cmaj7
-        [220.00, 261.63, 329.63, 392.00], // Am7
-        [174.61, 220.00, 261.63, 329.63], // Fmaj7
-        [196.00, 246.94, 293.66, 392.00]  // G6
-      ];
-
-      function triggerSoftPadChord() {
-        if (!gwMusicEnabled || !gwAudioCtx || !gwMusicMasterGain || document.hidden) return;
-        try {
-          const now = gwAudioCtx.currentTime;
-          const chord = WARM_CHORDS[gwMusicStep % WARM_CHORDS.length];
-          gwMusicStep += 1;
-          chord.forEach(function (freq) {
-            const osc = gwAudioCtx.createOscillator();
-            const g = gwAudioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(0.18, now + 1.4);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
-            osc.connect(g);
-            g.connect(gwMusicMasterGain);
-            osc.start(now);
-            osc.stop(now + 5.4);
-          });
-        } catch (_) {}
-      }
-
-      function startGwMusic(playNow) {
-        const ctx = ensureGwAudioCtx();
-        if (!ctx) return;
-        if (!gwMusicMasterGain) {
-          gwMusicMasterGain = ctx.createGain();
-          gwMusicMasterGain.gain.value = 0.0001;
-          gwMusicMasterGain.connect(ctx.destination);
-        }
-        gwMusicEnabled = true;
-        updatePortalVoiceUi();
-        if (playNow) triggerSoftPadChord();
-        if (!gwMusicChordTimer) {
-          gwMusicChordTimer = setInterval(triggerSoftPadChord, 4600);
-        }
-      }
-
-      function stopGwMusic() {
-        gwMusicEnabled = false;
-        if (gwMusicChordTimer) { clearInterval(gwMusicChordTimer); gwMusicChordTimer = null; }
-        updatePortalVoiceUi();
       }
 
       function stopGwVoice() {
@@ -1470,15 +1466,101 @@
         updatePortalVoiceUi();
       }
 
+      function attachDeferredReverb() {
+        if (gwReverbAttached || !gwAudioCtx || !gwMusicMasterGain) return;
+        gwReverbAttached = true;
+        try {
+          const sr = gwAudioCtx.sampleRate || 44100;
+          const len = Math.floor(sr * 1.8);
+          const imp = gwAudioCtx.createBuffer(2, len, sr);
+          for (let c = 0; c < 2; c++) {
+            const ch = imp.getChannelData(c);
+            for (let i = 0; i < len; i++) {
+              ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+            }
+          }
+          gwReverbNode = gwAudioCtx.createConvolver();
+          gwReverbNode.buffer = imp;
+          const wet = gwAudioCtx.createGain();
+          wet.gain.value = 0.24;
+          gwMusicMasterGain.connect(gwReverbNode);
+          gwReverbNode.connect(wet);
+          wet.connect(gwAudioCtx.destination);
+        } catch (_) {}
+      }
+
+      const AMBIENT_CHORDS = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]  // G6
+      ];
+
+      function triggerAmbientChord() {
+        if (!gwMusicEnabled || !gwAudioCtx || !gwMusicMasterGain || document.hidden) return;
+        try {
+          const now = gwAudioCtx.currentTime;
+          const chord = AMBIENT_CHORDS[gwMusicStep % AMBIENT_CHORDS.length];
+          gwMusicStep += 1;
+          chord.forEach(function (freq) {
+            const osc = gwAudioCtx.createOscillator();
+            const g = gwAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.18 / chord.length, now + 1.4);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+            osc.connect(g);
+            g.connect(gwMusicMasterGain);
+            osc.start(now);
+            osc.stop(now + 5.4);
+          });
+        } catch (_) {}
+      }
+
+      function startGwMusic(duckForVoice) {
+        const ctx = ensureGwAudioCtx();
+        if (!ctx) return;
+        gwMusicEnabled = true;
+        if (!gwMusicMasterGain) {
+          gwMusicMasterGain = ctx.createGain();
+          gwMusicMasterGain.gain.value = 0.0001;
+          gwMusicMasterGain.connect(ctx.destination);
+        }
+        const targetVol = (duckForVoice || gwVoicePlaying) ? 0.035 : 0.085;
+        try {
+          gwMusicMasterGain.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.45);
+        } catch (_) {}
+        if (!gwMusicChordTimer) {
+          triggerAmbientChord();
+          gwMusicChordTimer = setInterval(triggerAmbientChord, 4600);
+        }
+        updatePortalVoiceUi();
+      }
+
+      function stopGwMusic() {
+        gwMusicEnabled = false;
+        if (gwMusicChordTimer) {
+          clearInterval(gwMusicChordTimer);
+          gwMusicChordTimer = null;
+        }
+        if (gwMusicMasterGain && gwAudioCtx) {
+          try {
+            gwMusicMasterGain.gain.setTargetAtTime(0.0001, gwAudioCtx.currentTime, 0.25);
+          } catch (_) {}
+        }
+        updatePortalVoiceUi();
+      }
+
       function decodeBase64ToBytes(b64) {
         try {
-          let clean = String(b64 || '')
+          const clean = String(b64 || '')
             .replace(/^data:audio\/[^;]+;base64,/i, '')
             .replace(/[\r\n\s]+/g, '')
             .replace(/-/g, '+')
             .replace(/_/g, '/');
-          while (clean.length % 4 !== 0) clean += '=';
-          const bin = window.atob(clean);
+          const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+          const bin = window.atob(padded);
           const raw = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
           return raw;
@@ -1510,42 +1592,180 @@
         return buf;
       }
 
-      async function decodeGwBufferSafe(ctx, ab) {
-        if (!ctx || !ab || ab.byteLength < 64) return null;
-        return await new Promise(function (resolve) {
+      function openPortalAudioDb() {
+        return new Promise(function (resolve) {
           try {
-            const p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
-            if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
+            if (!window.indexedDB || !window.location.origin || window.location.origin === 'null') { resolve(null); return; }
+            let done = false;
+            const fin = function (v) { if (!done) { done = true; resolve(v); } };
+            const tm = setTimeout(function () { fin(null); }, 450);
+            const req = indexedDB.open('rjcloud_portal_audio_v2', 1);
+            req.onupgradeneeded = function (ev) {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
+            };
+            req.onsuccess = function () { clearTimeout(tm); fin(req.result); };
+            req.onerror = function () { clearTimeout(tm); fin(null); };
+            req.onblocked = function () { clearTimeout(tm); fin(null); };
           } catch (_) {
             resolve(null);
           }
         });
       }
 
-      async function tryFetchPortalEdgeAudio(edgeFile, ctx) {
-        if (!edgeFile || !ctx || !window.__COERJ_IS_REAL_HOST || gwMissingEdge[edgeFile]) return null;
+      async function idbGetPortalAudio(key) {
+        const db = await openPortalAudioDb();
+        if (!db) return null;
+        return await new Promise(function (resolve) {
+          let done = false;
+          const fin = function (v) { if (!done) { done = true; resolve(v); } };
+          const tm = setTimeout(function () { fin(null); }, 420);
+          try {
+            const req = db.transaction('clips', 'readonly').objectStore('clips').get(key);
+            req.onsuccess = function () {
+              clearTimeout(tm);
+              const res = req.result;
+              if (res instanceof ArrayBuffer && res.byteLength >= MIN_AUDIO_BYTES) fin(res);
+              else if (res instanceof Blob && res.size >= MIN_AUDIO_BYTES) res.arrayBuffer().then(fin).catch(function () { fin(null); });
+              else fin(null);
+            };
+            req.onerror = function () { clearTimeout(tm); fin(null); };
+          } catch (_) {
+            clearTimeout(tm);
+            fin(null);
+          }
+        });
+      }
+
+      async function idbPutPortalAudio(key, ab) {
+        if (!ab || ab.byteLength < MIN_AUDIO_BYTES) return;
+        const db = await openPortalAudioDb();
+        if (!db) return;
+        try {
+          db.transaction('clips', 'readwrite').objectStore('clips').put(ab.slice(0), key);
+        } catch (_) {}
+      }
+
+      function trimGwAudioSilence(ctx, audioBuf) {
+        if (!ctx || !audioBuf || audioBuf.duration < 0.35) return audioBuf;
+        try {
+          const ch0 = audioBuf.getChannelData(0);
+          const sr = audioBuf.sampleRate;
+          let st = 0, en = ch0.length - 1;
+          while (st < ch0.length && Math.abs(ch0[st]) < 0.005) st++;
+          while (en > st && Math.abs(ch0[en]) < 0.005) en--;
+          const safeSt = Math.max(0, st - Math.floor(sr * 0.025));
+          const safeEn = Math.min(ch0.length - 1, en + Math.floor(sr * 0.05));
+          const nLen = safeEn - safeSt + 1;
+          if (nLen <= Math.floor(sr * 0.25) || nLen >= ch0.length - Math.floor(sr * 0.08)) return audioBuf;
+          const tr = ctx.createBuffer(audioBuf.numberOfChannels, nLen, sr);
+          const fLen = Math.min(Math.floor(sr * 0.01), Math.floor(nLen * 0.15));
+          for (let c = 0; c < audioBuf.numberOfChannels; c++) {
+            const src = audioBuf.getChannelData(c);
+            const dst = tr.getChannelData(c);
+            for (let i = 0; i < nLen; i++) {
+              let val = src[safeSt + i];
+              if (i < fLen) val *= (i / fLen);
+              else if (i >= nLen - fLen) val *= ((nLen - 1 - i) / fLen);
+              dst[i] = val;
+            }
+          }
+          return tr;
+        } catch (_) {
+          return audioBuf;
+        }
+      }
+
+      async function decodeGwBufferSafe(ctx, ab) {
+        if (!ctx || !ab || ab.byteLength < 64) return null;
+        let decoded = null;
+        // Direct RIFF/WAVE PCM16 parser for 100% iOS Safari 24kHz WAV reliability
+        try {
+          const v = new DataView(ab);
+          if (ab.byteLength > 44 && v.getUint32(0, false) === 0x52494646 && v.getUint32(8, false) === 0x57415645) {
+            let off = 12, ch = 1, sr = 24000, bps = 16, fmt = 1, dOff = -1, dSz = 0;
+            while (off + 8 <= ab.byteLength) {
+              const id = v.getUint32(off, false);
+              const sz = v.getUint32(off + 4, true);
+              if (id === 0x666D7420) {
+                fmt = v.getUint16(off + 8, true);
+                ch = Math.max(1, v.getUint16(off + 10, true));
+                sr = Math.max(8000, v.getUint32(off + 12, true));
+                bps = v.getUint16(off + 22, true);
+              } else if (id === 0x64617461) {
+                dOff = off + 8;
+                const rem = ab.byteLength - dOff;
+                dSz = (sz === 0 || sz === 0xFFFFFFFF) ? rem : Math.min(sz, rem);
+                break;
+              }
+              off += 8 + sz + (sz % 2);
+            }
+            if (fmt === 1 && bps === 16 && dOff >= 0 && dSz >= 4) {
+              const frames = Math.floor(dSz / (ch * 2));
+              const buf = ctx.createBuffer(ch, frames, sr);
+              for (let c = 0; c < ch; c++) {
+                const out = buf.getChannelData(c);
+                for (let i = 0; i < frames; i++) {
+                  const s = v.getInt16(dOff + i * ch * 2 + c * 2, true);
+                  out[i] = s < 0 ? s / 32768 : s / 32767;
+                }
+              }
+              decoded = buf;
+            }
+          }
+        } catch (_) {}
+
+        if (!decoded) {
+          decoded = await new Promise(function (resolve) {
+            try {
+              const p = ctx.decodeAudioData(ab.slice(0), function (d) { resolve(d); }, function () { resolve(null); });
+              if (p && typeof p.then === 'function') p.then(resolve).catch(function () { resolve(null); });
+            } catch (_) {
+              resolve(null);
+            }
+          });
+        }
+        if (!decoded || decoded.duration < 0.15) return null;
+        return trimGwAudioSilence(ctx, decoded);
+      }
+
+      async function fetchRawEdgeAudioBytes(edgeFile) {
+        if (!edgeFile || !window.__COERJ_IS_REAL_HOST || gwMissingEdge[edgeFile]) return null;
+        if (gwRawAudioCache[edgeFile]) return gwRawAudioCache[edgeFile];
         const exts = ['wav', 'mp3'];
         for (let i = 0; i < exts.length; i++) {
           const url = './audio/' + encodeURIComponent(edgeFile) + '.' + exts[i] + '?v=' + PORTAL_AUDIO_CACHE_VER;
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 4200) : null;
           try {
-            const res = await fetch(url, { cache: 'default' });
+            const res = await fetch(url, { cache: 'default', signal: ctrl ? ctrl.signal : undefined });
+            if (tm) clearTimeout(tm);
             if (!res.ok) continue;
             const ct = String(res.headers.get('content-type') || '').toLowerCase();
             if (ct.indexOf('text/html') !== -1 || ct.indexOf('application/json') !== -1) continue;
             const ab = await res.arrayBuffer();
-            if (ab && ab.byteLength >= 2400) {
-              const decoded = await decodeGwBufferSafe(ctx, ab);
-              if (decoded) return decoded;
+            if (ab && ab.byteLength >= MIN_AUDIO_BYTES) {
+              gwRawAudioCache[edgeFile] = ab;
+              return ab;
             }
-          } catch (_) {}
+          } catch (_) {
+            if (tm) clearTimeout(tm);
+          }
         }
         gwMissingEdge[edgeFile] = true;
         return null;
       }
 
+      async function tryFetchPortalEdgeAudio(edgeFile, ctx) {
+        if (!edgeFile || !ctx) return null;
+        const ab = await fetchRawEdgeAudioBytes(edgeFile);
+        if (!ab) return null;
+        return await decodeGwBufferSafe(ctx, ab);
+      }
+
       function extractGasAudio(data, depth) {
         if (!data || typeof data !== 'object' || (depth || 0) > 3) return { b64: '', sr: 24000 };
-        const keys = ['audioBase64', 'audio', 'audioContent', 'base64'];
+        const keys = ['audioBase64', 'audio', 'audioContent', 'base64', 'audioUrl'];
         for (let i = 0; i < keys.length; i++) {
           if (typeof data[keys[i]] === 'string' && data[keys[i]].length > 64) {
             return { b64: data[keys[i]], sr: 24000 };
@@ -1570,60 +1790,93 @@
         return { b64: '', sr: 24000 };
       }
 
-      async function resolvePortalSegmentBuffer(seg, ctx) {
-        if (!seg || !ctx) return null;
-        if (gwBufferCache[seg.key]) return gwBufferCache[seg.key];
-        let buf = await tryFetchPortalEdgeAudio(seg.edgeFile, ctx);
-        if (!buf && window.__COERJ_IS_REAL_HOST && GAS_TTS_ENDPOINT) {
+      function resolvePortalSegmentBuffer(seg, ctx) {
+        if (!seg || !ctx) return Promise.resolve(null);
+        if (gwBufferCache[seg.key]) return Promise.resolve(gwBufferCache[seg.key]);
+        if (gwInflightMap[seg.key]) return gwInflightMap[seg.key];
+
+        const job = (async function () {
           try {
-            const res = await fetch(GAS_TTS_ENDPOINT, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'callGeminiTTS', text: seg.text, style: '', voiceName: AI_VOICE_NAME })
-            });
-            if (res.ok) {
-              const payload = extractGasAudio(JSON.parse((await res.text()) || '{}'), 0);
-              if (payload.b64) {
-                const raw = decodeBase64ToBytes(payload.b64);
-                if (raw && raw.byteLength > 128) {
-                  const isRiff = raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46;
-                  const isMp3 = (raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) || (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0);
-                  const ab = (isRiff || isMp3)
-                    ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
-                    : wrapPcm16ToWav(raw, payload.sr);
-                  buf = await decodeGwBufferSafe(ctx, ab);
-                }
+            let buf = await tryFetchPortalEdgeAudio(seg.edgeFile, ctx);
+            if (!buf) {
+              const idbKey = PORTAL_AUDIO_CACHE_VER + '_' + seg.key;
+              const cachedAb = await idbGetPortalAudio(idbKey);
+              if (cachedAb) {
+                buf = await decodeGwBufferSafe(ctx, cachedAb);
               }
             }
-          } catch (_) {}
-        }
-        if (buf) gwBufferCache[seg.key] = buf;
-        return buf;
+            if (!buf && window.__COERJ_IS_REAL_HOST && GAS_TTS_ENDPOINT) {
+              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+              const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
+              try {
+                const res = await fetch(GAS_TTS_ENDPOINT, {
+                  method: 'POST',
+                  redirect: 'follow',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action: 'callGeminiTTS', text: seg.text, style: '', voiceName: AI_VOICE_NAME }),
+                  signal: ctrl ? ctrl.signal : undefined
+                });
+                if (tm) clearTimeout(tm);
+                if (res.ok) {
+                  const payload = extractGasAudio(JSON.parse((await res.text()) || '{}'), 0);
+                  if (payload.b64) {
+                    const raw = decodeBase64ToBytes(payload.b64);
+                    if (raw && raw.byteLength > 128) {
+                      const isRiff = raw[0] === 0x52 && raw[1] === 0x49 && raw[2] === 0x46 && raw[3] === 0x46;
+                      const isMp3 = (raw[0] === 0x49 && raw[1] === 0x44 && raw[2] === 0x33) || (raw[0] === 0xFF && (raw[1] & 0xE0) === 0xE0);
+                      const ab = (isRiff || isMp3)
+                        ? raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
+                        : wrapPcm16ToWav(raw, payload.sr);
+                      buf = await decodeGwBufferSafe(ctx, ab);
+                      if (buf) idbPutPortalAudio(idbKey, ab);
+                    }
+                  }
+                }
+              } catch (_) {
+                if (tm) clearTimeout(tm);
+              }
+            }
+            if (buf) gwBufferCache[seg.key] = buf;
+            return buf || null;
+          } finally {
+            delete gwInflightMap[seg.key];
+          }
+        })();
+
+        gwInflightMap[seg.key] = job;
+        return job;
       }
 
+      // Pre-fetch raw edge audio bytes WITHOUT creating a suspended AudioContext before user gesture
       function warmPortalWelcomeAudioPipeline() {
         if (!window.__COERJ_IS_REAL_HOST) return;
-        const ctx = ensureGwAudioCtx();
-        if (ctx && PORTAL_WELCOME_SEGMENTS[0]) {
-          tryFetchPortalEdgeAudio(PORTAL_WELCOME_SEGMENTS[0].edgeFile, ctx).then(function (b) {
-            if (b) gwBufferCache[PORTAL_WELCOME_SEGMENTS[0].key] = b;
-          }).catch(function () {});
+        if (PORTAL_WELCOME_SEGMENTS[0]) {
+          fetchRawEdgeAudioBytes(PORTAL_WELCOME_SEGMENTS[0].edgeFile).catch(function () {});
         }
       }
 
       function speakPortalFallback(seg, token) {
         return new Promise(function (resolve) {
           if (gwVoiceToken !== token || typeof window.speechSynthesis === 'undefined') { resolve(false); return; }
+          let settled = false;
+          const fin = function (ok) { if (!settled) { settled = true; resolve(ok); } };
+          const guardTm = setTimeout(function () { fin(gwVoiceToken === token); }, 16000);
           try {
             const utt = new SpeechSynthesisUtterance(seg.text);
             utt.lang = seg.lang || 'th-TH';
             utt.rate = 0.98;
-            utt.onend = function () { resolve(gwVoiceToken === token); };
-            utt.onerror = function () { resolve(false); };
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            if (voices && voices.length) {
+              const prefix = String(utt.lang).slice(0, 2).toLowerCase();
+              const match = voices.find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(prefix) === 0; });
+              if (match) utt.voice = match;
+            }
+            utt.onend = function () { clearTimeout(guardTm); fin(gwVoiceToken === token); };
+            utt.onerror = function () { clearTimeout(guardTm); fin(false); };
             window.speechSynthesis.speak(utt);
           } catch (_) {
-            resolve(false);
+            clearTimeout(guardTm);
+            fin(false);
           }
         });
       }
@@ -1631,18 +1884,28 @@
       function playGwBuffer(ctx, buf, token) {
         return new Promise(function (resolve) {
           if (!ctx || !buf || gwVoiceToken !== token) { resolve(false); return; }
+          let settled = false;
+          const fin = function (ok) { if (!settled) { settled = true; resolve(ok); } };
           try {
             const src = ctx.createBufferSource();
             src.buffer = buf;
             src.connect(gwVoiceMaster || ctx.destination);
             gwActiveVoiceSrc = src;
-            src.onended = function () {
+            const guardMs = Math.ceil(buf.duration * 1000) + 1200;
+            const guardTm = setTimeout(function () {
               if (gwActiveVoiceSrc === src) gwActiveVoiceSrc = null;
-              resolve(gwVoiceToken === token);
+              try { src.disconnect(); } catch (_) {}
+              fin(gwVoiceToken === token);
+            }, guardMs);
+            src.onended = function () {
+              clearTimeout(guardTm);
+              if (gwActiveVoiceSrc === src) gwActiveVoiceSrc = null;
+              try { src.disconnect(); } catch (_) {}
+              fin(gwVoiceToken === token);
             };
             src.start(0);
           } catch (_) {
-            resolve(false);
+            fin(false);
           }
         });
       }
@@ -1654,22 +1917,24 @@
         gwVoicePlaying = true;
         updatePortalVoiceUi();
 
-        const ctx = ensureGwAudioCtx();
+        const ctx = unlockGwAudioGesture();
+        const ctxRunning = ctx ? await safeResumeGwAudioCtx(ctx, 450) : false;
+
         for (let i = 0; i < PORTAL_WELCOME_SEGMENTS.length; i++) {
           if (gwVoiceToken !== myToken) return;
           const seg = PORTAL_WELCOME_SEGMENTS[i];
-          const buf = ctx ? await resolvePortalSegmentBuffer(seg, ctx) : null;
+          const buf = (ctx && ctxRunning) ? await resolvePortalSegmentBuffer(seg, ctx) : null;
           if (gwVoiceToken !== myToken) return;
 
           gwVoiceLoading = false;
           updatePortalVoiceUi();
 
-          // Lookahead pre-fetch next clip
-          if (ctx && i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
+          // Lookahead pre-fetch next clip so there are zero dead-air gaps between segments
+          if (ctx && ctxRunning && i + 1 < PORTAL_WELCOME_SEGMENTS.length) {
             resolvePortalSegmentBuffer(PORTAL_WELCOME_SEGMENTS[i + 1], ctx).catch(function () {});
           }
 
-          const ok = (buf && ctx)
+          const ok = (buf && ctx && ctxRunning)
             ? await playGwBuffer(ctx, buf, myToken)
             : await speakPortalFallback(seg, myToken);
           if (!ok || gwVoiceToken !== myToken) break;
@@ -1797,8 +2062,11 @@
         welcomeCard.addEventListener('click', function (ev) {
           unlockGwAudioGesture();
           spawnWelcomeRipple(welcomeCard, ev);
-          if (!gwMusicEnabled) startGwMusic(false);
-          startPortalWelcomeNarration();
+          if (gwVoicePlaying || gwVoiceLoading) {
+            stopGwVoice();
+          } else {
+            startPortalWelcomeNarration();
+          }
         });
       }
 
@@ -1808,7 +2076,6 @@
           if (gwVoicePlaying || gwVoiceLoading) {
             stopGwVoice();
           } else {
-            if (!gwMusicEnabled) startGwMusic(false);
             startPortalWelcomeNarration();
           }
         });
@@ -2230,13 +2497,13 @@
           return false;
         }
 
-        // Wide Lounge Fallback Scene (Panoramic Left Window + Victory Monument + Nicha)
+        // Wide Lounge Fallback Scene (Panoramic Left Window + Victory Monument + Right-Aligned Nicha)
         function startNichaRoomFallback() {
           if (mountedNicha || fallbackRunning) return;
           fallbackRunning = true;
           host.innerHTML = '';
           const cv = document.createElement('canvas');
-          cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+          cv.style.cssText = 'position:absolute;top:0;left:0;height:100%;display:block;';
           host.appendChild(cv);
           const ctx = cv.getContext('2d');
           if (!ctx) return;
@@ -2245,6 +2512,7 @@
             const w = Math.max(300, Math.round(stage.offsetWidth || 720));
             const h = Math.max(420, Math.round(stage.offsetHeight || 520));
             const dpr = IS_MOBILE_VIEW ? 1.25 : Math.min(window.devicePixelRatio || 1, 1.75);
+            cv.style.width = w + 'px';
             cv.width = Math.round(w * dpr);
             cv.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2262,14 +2530,14 @@
 
             const wallGrad = ctx.createLinearGradient(0, 0, W, H);
             wallGrad.addColorStop(0, '#5a7899');
-            wallGrad.addColorStop(0.28, '#8d7d70');
-            wallGrad.addColorStop(0.68, '#4a3c32');
+            wallGrad.addColorStop(0.32, '#8d7d70');
+            wallGrad.addColorStop(0.70, '#4a3c32');
             wallGrad.addColorStop(1, '#1b1613');
             ctx.fillStyle = wallGrad;
             ctx.fillRect(0, 0, W, H);
 
-            // Panoramic Left Window View (Victory Monument Skyline)
-            const winW = W * 0.34, winH = H * 0.64;
+            // Panoramic Left Window View (Victory Monument Skyline — Expanded Left View)
+            const winW = W * 0.42, winH = H * 0.64;
             const skyWin = ctx.createLinearGradient(0, 0, winW, winH);
             skyWin.addColorStop(0, '#78a8d8');
             skyWin.addColorStop(0.55, '#c8dff2');
@@ -2293,7 +2561,7 @@
             ctx.moveTo(winW * 0.5, 0); ctx.lineTo(winW * 0.5, winH);
             ctx.stroke();
 
-            const sunRay = ctx.createLinearGradient(winW * 0.3, H * 0.12, W * 0.78, H * 0.72);
+            const sunRay = ctx.createLinearGradient(winW * 0.3, H * 0.12, W * 0.84, H * 0.72);
             sunRay.addColorStop(0, 'rgba(255, 246, 224, 0.38)');
             sunRay.addColorStop(0.6, 'rgba(255, 232, 198, 0.10)');
             sunRay.addColorStop(1, 'rgba(255, 232, 198, 0)');
@@ -2305,10 +2573,11 @@
             ctx.fillStyle = 'rgba(84, 64, 48, 0.14)';
             for (let y = 14; y < H * 0.68; y += 16) ctx.fillRect(winW, y, W - winW, 2);
             ctx.fillStyle = '#473327';
-            ctx.fillRect(W * 0.36, H * 0.42, W * 0.46, H * 0.34);
+            ctx.fillRect(W * 0.44, H * 0.42, W * 0.48, H * 0.34);
 
+            // Right-Aligned Nicha Silhouette (Matches Live 3D Right-Shifted Framing)
             const breath = Math.sin(t * 1.4) * 2.5;
-            const cx = W * 0.60, cy = H * 0.40 + breath;
+            const cx = W * 0.74, cy = H * 0.40 + breath;
             const sc = Math.min(W, H) * 0.00175;
 
             const halo = ctx.createRadialGradient(cx, cy - 10 * sc, 12 * sc, cx, cy, 175 * sc);
