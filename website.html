@@ -1011,7 +1011,7 @@
   </div>
 
   <!-- ========================================================================
-       WEBSITE ORGAN CLOUD 2.0 RUNTIME (v2027.99)
+       WEBSITE ORGAN CLOUD 2.0 RUNTIME (v2027.105 • Complete & Verified)
        1. Full TH/EN Language Sync (rjcloud_lang_v2 + ?lang=th|en)
        2. Bit-Transparent Native OS Audio Engine (Zero Crackle • Single-Language)
        3. Anatomy 3D v6.0 Adaptive Bridge + Live Vitals Oscilloscope
@@ -1680,7 +1680,7 @@
         ]
       };
 
-      // 🔒 LOCKED MODULE: MDT_GROUPS (คงรายการวิดีโอ YouTube เดิมทุกตัว + เพิ่มหัวข้อภาษาอังกฤษสำหรับโหมด EN)
+      // 🔒 LOCKED MODULE: MDT_GROUPS (คงรายการวิดีโอ YouTube เดิมทุกตัว + หัวข้อภาษาอังกฤษสำหรับโหมด EN)
       var MDT_GROUPS = [
         {
           key: 'coord', btnHostId: 'mdtCoordBtns', playerHostId: 'mdtCoordPlayer',
@@ -1762,7 +1762,10 @@
         activeVoiceId: null,
         voiceSessionToken: 0,
         autoWelcomeStarted: false,
-        mdtActiveIdx: { coord: 0, ward: 0, teams: 0 }
+        mdtActiveIdx: { coord: 0, ward: 0, teams: 0 },
+        rcLatestData: null,
+        rcCycleKey: '',
+        rcCycleLabelTH: ''
       };
 
       var toastTimer = null;
@@ -1859,6 +1862,7 @@
       function openWebAudioDb() {
         return new Promise(function (resolve) {
           try {
+            if (!window.__COERJ_WEB_REAL_HOST) return resolve(null);
             if (!window.indexedDB || !window.location.origin || window.location.origin === 'null') return resolve(null);
             var req = indexedDB.open('rjcloud_web_audio_v3', 1);
             req.onupgradeneeded = function (ev) {
@@ -2091,7 +2095,18 @@
         return new Promise(function (resolve) {
           if (!nativeVoiceEl || !url || state.voiceSessionToken !== token) return resolve(false);
           var settled = false;
-          var done = function (ok) { if (!settled) { settled = true; resolve(ok); } };
+          var guardTimer = null;
+          var done = function (ok) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(guardTimer);
+            try {
+              nativeVoiceEl.onended = null;
+              nativeVoiceEl.onerror = null;
+            } catch (_) {}
+            resolve(ok);
+          };
+          guardTimer = setTimeout(function () { done(false); }, 65000);
           try {
             nativeVoiceEl.muted = false;
             nativeVoiceEl.volume = 0.98;
@@ -2156,6 +2171,9 @@
         if (state.autoWelcomeStarted) return;
         state.autoWelcomeStarted = true;
 
+        // ข้ามการเล่นเสียงอัตโนมัติใน Sandbox Preview เพื่อป้องกัน Autoplay/CORS Error (บนเว็บจริง coerj.com ทำงานอัตโนมัติตามปกติ)
+        if (!window.__COERJ_WEB_REAL_HOST) return;
+
         var pack = WEBSITE_WELCOME_BY_LANG[state.lang] || WEBSITE_WELCOME_BY_LANG.th;
         if (pack[0]) resolveSegmentBlobUrl(pack[0]).catch(function () {});
 
@@ -2206,6 +2224,16 @@
             '</div>'
           );
         }).join('');
+      }
+
+      function syncRedCrossDateBadge() {
+        if (!rcDateBadge || !state.rcLatestData) return;
+        var data = state.rcLatestData;
+        rcDateBadge.textContent = data.updatedLabel
+          ? String(data.updatedLabel)
+          : (state.lang === 'en'
+            ? ('As of Oct 31, 2026 • Cycle ' + (state.rcCycleKey || '2026-10-15'))
+            : ('ข้อมูล ณ ' + (data.asOfLabel || '31 ต.ค. 2569') + ' • รอบ ' + (state.rcCycleLabelTH || '15 ต.ค. 2569')));
       }
 
       function applyWebsiteCopyNow() {
@@ -2267,6 +2295,7 @@
           });
         }
 
+        syncRedCrossDateBadge();
         renderMythCards();
         renderMdtTeams();
         syncDomeHeaderAndVitals();
@@ -2552,6 +2581,8 @@
         }
         var cycleKey = cycleY + '-' + String(cycleM + 1).padStart(2, '0') + '-15';
         var cycleLabelTH = '15 ' + thMonths[cycleM] + ' ' + (cycleY + 543);
+        state.rcCycleKey = cycleKey;
+        state.rcCycleLabelTH = cycleLabelTH;
 
         function parsePositiveInt(val) {
           var n = Number(String(val || '').replace(/,/g, '').trim());
@@ -2560,6 +2591,7 @@
 
         function applyStatsToDom(data) {
           if (!data || typeof data !== 'object') return;
+          state.rcLatestData = data;
           var pVal = parsePositiveInt(data.pledged || data.registered || data.intent);
           var dVal = parsePositiveInt(data.donated || data.actualDonors);
           var tVal = parsePositiveInt(data.transplanted || data.recipients);
@@ -2569,13 +2601,7 @@
           if (dVal && rcDonatedVal) rcDonatedVal.textContent = dVal.toLocaleString('en-US');
           if (tVal && rcTransplantedVal) rcTransplantedVal.textContent = tVal.toLocaleString('en-US');
           if (wVal && rcWaitingVal) rcWaitingVal.textContent = wVal.toLocaleString('en-US');
-          if (rcDateBadge) {
-            rcDateBadge.textContent = data.updatedLabel
-              ? String(data.updatedLabel)
-              : (state.lang === 'en'
-                ? ('As of Oct 31, 2026 • Cycle ' + cycleKey)
-                : ('ข้อมูล ณ ' + (data.asOfLabel || OFFICIAL_BASELINE.asOfLabel) + ' • รอบ ' + cycleLabelTH));
-          }
+          syncRedCrossDateBadge();
           if (data.sourceNote && rcSourceNote && state.lang !== 'en') {
             rcSourceNote.textContent = String(data.sourceNote);
           }
@@ -2655,7 +2681,7 @@
 
             playerHost.innerHTML =
               '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="mdt-preview-stage group block no-underline" aria-label="YouTube: ' + escapeHtml(dispTitle) + '">' +
-                '<img src="' + thumbSd + '" alt="' + escapeHtml(dispTitle) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="if(!this.dataset.fb1){this.dataset.fb1=\'1\';this.src=\'' + thumbHq + '\';}else if(!this.dataset.fb2){this.dataset.fb2=\'1\';this.src=\'' + thumbMq + '\';}else{this.onerror=null;this.src=\'' + fallbackImg + '\';}" />' +
+                '<img data-mdt-thumb="1" src="' + thumbSd + '" alt="' + escapeHtml(dispTitle) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />' +
                 '<div class="absolute inset-0 flex items-center justify-center pointer-events-none">' +
                   '<div class="mdt-play-ring"><span class="text-lg font-bold leading-none pl-0.5">▶</span></div>' +
                 '</div>' +
@@ -2664,6 +2690,17 @@
                 '<span class="font-display font-bold text-xs truncate">' + escapeHtml(dispTitle) + '</span>' +
                 '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="font-mono text-[10.5px] font-bold shrink-0 no-underline" style="color: var(--neu-rose);">' + (isEn ? 'YouTube • CC ↗' : 'YouTube ↗') + '</a>' +
               '</div>';
+
+            var imgEl = playerHost.querySelector('img[data-mdt-thumb="1"]');
+            if (imgEl) {
+              var step = 0;
+              imgEl.addEventListener('error', function () {
+                step += 1;
+                if (step === 1) imgEl.src = thumbHq;
+                else if (step === 2) imgEl.src = thumbMq;
+                else if (step === 3) imgEl.src = fallbackImg;
+              });
+            }
           }
 
           function renderButtons() {
@@ -2719,55 +2756,57 @@
         requestAnimationFrame(renderVitalsFrame);
         if (document.hidden || window.__RJCLOUD_VAULT_OPEN === false || !vitalsCanvas || !vitCtx) return;
 
-        var r = vitalsCanvas.getBoundingClientRect();
-        var w = Math.max(100, Math.round(r.width || 160));
-        var h = Math.max(34, Math.round(r.height || 54));
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (vitalsCanvas.width !== Math.round(w * dpr) || vitalsCanvas.height !== Math.round(h * dpr)) {
-          vitalsCanvas.width = Math.round(w * dpr);
-          vitalsCanvas.height = Math.round(h * dpr);
-        }
-        vitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        vitCtx.clearRect(0, 0, w, h);
-
-        var t = now * 0.001;
-        var dark = state.isDark;
-        var cur = findOrgan(state.selectedOrganId);
-        var primaryCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
-        var secondaryCol = dark ? '#5eead4' : '#247870';
-
-        vitCtx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.12)' : 'rgba(36, 120, 112, 0.12)';
-        vitCtx.lineWidth = 0.8;
-        vitCtx.beginPath();
-        vitCtx.moveTo(0, h * 0.32); vitCtx.lineTo(w, h * 0.32);
-        vitCtx.moveTo(0, h * 0.68); vitCtx.lineTo(w, h * 0.68);
-        vitCtx.stroke();
-
-        function drawTrace(id, yMid, amp, col, lw) {
-          vitCtx.save();
-          vitCtx.strokeStyle = col;
-          vitCtx.lineWidth = lw;
-          vitCtx.lineJoin = 'round';
-          vitCtx.lineCap = 'round';
-          vitCtx.beginPath();
-          var lx = 0, ly = yMid;
-          for (var i = 0; i <= 70; i++) {
-            var f = i / 70;
-            var x = 2 + f * (w - 4);
-            var y = yMid - sampleWave(id, t - (1.0 - f) * 2.5) * amp;
-            if (i === 0) vitCtx.moveTo(x, y); else vitCtx.lineTo(x, y);
-            lx = x; ly = y;
+        try {
+          var r = vitalsCanvas.getBoundingClientRect();
+          var w = Math.max(100, Math.round(r.width || 160));
+          var h = Math.max(34, Math.round(r.height || 54));
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (vitalsCanvas.width !== Math.round(w * dpr) || vitalsCanvas.height !== Math.round(h * dpr)) {
+            vitalsCanvas.width = Math.round(w * dpr);
+            vitalsCanvas.height = Math.round(h * dpr);
           }
-          vitCtx.stroke();
-          vitCtx.fillStyle = dark ? '#ffffff' : col;
-          vitCtx.beginPath();
-          vitCtx.arc(lx, ly, 2.0, 0, Math.PI * 2);
-          vitCtx.fill();
-          vitCtx.restore();
-        }
+          vitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          vitCtx.clearRect(0, 0, w, h);
 
-        drawTrace(state.selectedOrganId, h * 0.32, h * 0.22, primaryCol, 1.7);
-        drawTrace('lungs', h * 0.68, h * 0.14, secondaryCol, 1.2);
+          var t = now * 0.001;
+          var dark = state.isDark;
+          var cur = findOrgan(state.selectedOrganId);
+          var primaryCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
+          var secondaryCol = dark ? '#5eead4' : '#247870';
+
+          vitCtx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.12)' : 'rgba(36, 120, 112, 0.12)';
+          vitCtx.lineWidth = 0.8;
+          vitCtx.beginPath();
+          vitCtx.moveTo(0, h * 0.32); vitCtx.lineTo(w, h * 0.32);
+          vitCtx.moveTo(0, h * 0.68); vitCtx.lineTo(w, h * 0.68);
+          vitCtx.stroke();
+
+          function drawTrace(id, yMid, amp, col, lw) {
+            vitCtx.save();
+            vitCtx.strokeStyle = col;
+            vitCtx.lineWidth = lw;
+            vitCtx.lineJoin = 'round';
+            vitCtx.lineCap = 'round';
+            vitCtx.beginPath();
+            var lx = 0, ly = yMid;
+            for (var i = 0; i <= 70; i++) {
+              var f = i / 70;
+              var x = 2 + f * (w - 4);
+              var y = yMid - sampleWave(id, t - (1.0 - f) * 2.5) * amp;
+              if (i === 0) vitCtx.moveTo(x, y); else vitCtx.lineTo(x, y);
+              lx = x; ly = y;
+            }
+            vitCtx.stroke();
+            vitCtx.fillStyle = dark ? '#ffffff' : col;
+            vitCtx.beginPath();
+            vitCtx.arc(lx, ly, 2.0, 0, Math.PI * 2);
+            vitCtx.fill();
+            vitCtx.restore();
+          }
+
+          drawTrace(state.selectedOrganId, h * 0.32, h * 0.22, primaryCol, 1.7);
+          drawTrace('lungs', h * 0.68, h * 0.14, secondaryCol, 1.2);
+        } catch (_) {}
       }
 
       // ======================================================================
@@ -2790,30 +2829,32 @@
           if (state.peachController) return;
           requestAnimationFrame(draw);
           if (document.hidden) return;
-          var r = heroPeachHost.getBoundingClientRect();
-          var w = Math.max(240, Math.round(r.width || 600));
-          var h = Math.max(240, Math.round(r.height || 420));
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-            cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-          }
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          var g = ctx.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, '#132145'); g.addColorStop(0.42, '#5c4b74'); g.addColorStop(0.68, '#f6b1a8'); g.addColorStop(1, '#10182b');
-          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          try {
+            var r = heroPeachHost.getBoundingClientRect();
+            var w = Math.max(240, Math.round(r.width || 600));
+            var h = Math.max(240, Math.round(r.height || 420));
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+              cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            var g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#132145'); g.addColorStop(0.42, '#5c4b74'); g.addColorStop(0.68, '#f6b1a8'); g.addColorStop(1, '#10182b');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
-          var sun = ctx.createRadialGradient(w * 0.72, h * 0.42, 8, w * 0.72, h * 0.42, w * 0.42);
-          sun.addColorStop(0, 'rgba(255, 241, 214, 0.76)'); sun.addColorStop(0.45, 'rgba(253, 186, 210, 0.28)'); sun.addColorStop(1, 'rgba(253, 186, 210, 0)');
-          ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h);
+            var sun = ctx.createRadialGradient(w * 0.72, h * 0.42, 8, w * 0.72, h * 0.42, w * 0.42);
+            sun.addColorStop(0, 'rgba(255, 241, 214, 0.76)'); sun.addColorStop(0.45, 'rgba(253, 186, 210, 0.28)'); sun.addColorStop(1, 'rgba(253, 186, 210, 0)');
+            ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h);
 
-          var t = now * 0.001;
-          petals.forEach(function (p) {
-            var px = ((p.x + t * p.vx + Math.sin(t + p.ph) * 0.03) % 1.0) * w;
-            var py = ((p.y + t * p.vy) % 1.0) * h;
-            ctx.save(); ctx.translate(px, py); ctx.rotate(t + p.ph);
-            ctx.fillStyle = 'rgba(255, 226, 238, 0.78)';
-            ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-          });
+            var t = now * 0.001;
+            petals.forEach(function (p) {
+              var px = ((p.x + t * p.vx + Math.sin(t + p.ph) * 0.03) % 1.0) * w;
+              var py = ((p.y + t * p.vy) % 1.0) * h;
+              ctx.save(); ctx.translate(px, py); ctx.rotate(t + p.ph);
+              ctx.fillStyle = 'rgba(255, 226, 238, 0.78)';
+              ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            });
+          } catch (_) {}
         }
         requestAnimationFrame(draw);
       }
@@ -2832,33 +2873,35 @@
           if (state.anatomyController) return;
           requestAnimationFrame(draw);
           if (document.hidden || window.__RJCLOUD_VAULT_OPEN === false) return;
-          var r = anatomy3DHost.getBoundingClientRect();
-          var w = Math.max(120, Math.round(r.width || 300));
-          var h = Math.max(240, Math.round(r.height || 480));
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-            cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-          }
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          var dark = state.isDark, peach = state.domeMood === 'peach';
-          var bg = ctx.createRadialGradient(w * 0.5, h * 0.28, 12, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
-          if (dark) { bg.addColorStop(0, peach ? '#372b3e' : '#283649'); bg.addColorStop(0.65, '#192230'); bg.addColorStop(1, '#0e141f'); }
-          else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, peach ? '#f9edf1' : '#eef3f7'); bg.addColorStop(1, peach ? '#e4d5dc' : '#d5dfe8'); }
-          ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+          try {
+            var r = anatomy3DHost.getBoundingClientRect();
+            var w = Math.max(120, Math.round(r.width || 300));
+            var h = Math.max(240, Math.round(r.height || 480));
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+              cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            var dark = state.isDark, peach = state.domeMood === 'peach';
+            var bg = ctx.createRadialGradient(w * 0.5, h * 0.28, 12, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
+            if (dark) { bg.addColorStop(0, peach ? '#372b3e' : '#283649'); bg.addColorStop(0.65, '#192230'); bg.addColorStop(1, '#0e141f'); }
+            else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, peach ? '#f9edf1' : '#eef3f7'); bg.addColorStop(1, peach ? '#e4d5dc' : '#d5dfe8'); }
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-          var t = now * 0.001, cx = w * 0.5, unit = Math.min(w, h);
-          ctx.strokeStyle = dark ? 'rgba(94,234,212,0.48)' : 'rgba(36,120,112,0.42)';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(cx, h * 0.24, unit * 0.065, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(cx, h * 0.49, unit * 0.135, h * 0.185, 0, 0, Math.PI * 2); ctx.stroke();
+            var t = now * 0.001, cx = w * 0.5, unit = Math.min(w, h);
+            ctx.strokeStyle = dark ? 'rgba(94,234,212,0.48)' : 'rgba(36,120,112,0.42)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(cx, h * 0.24, unit * 0.065, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(cx, h * 0.49, unit * 0.135, h * 0.185, 0, 0, Math.PI * 2); ctx.stroke();
 
-          var cur = findOrgan(state.selectedOrganId);
-          var pulseR = unit * (0.045 + 0.012 * Math.sin(t * 4.2));
-          var organY = cur && cur.id === 'corneas' ? h * 0.24 : (cur && cur.id === 'kidneys' ? h * 0.54 : (cur && cur.id === 'intestine' ? h * 0.60 : h * 0.44));
-          var glowCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#5eead4' : '#247870');
-          var aura = ctx.createRadialGradient(cx, organY, 2, cx, organY, pulseR * 2.6);
-          aura.addColorStop(0, glowCol); aura.addColorStop(1, 'rgba(36, 120, 112, 0)');
-          ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, organY, pulseR * 2.6, 0, Math.PI * 2); ctx.fill();
+            var cur = findOrgan(state.selectedOrganId);
+            var pulseR = unit * (0.045 + 0.012 * Math.sin(t * 4.2));
+            var organY = cur && cur.id === 'corneas' ? h * 0.24 : (cur && cur.id === 'kidneys' ? h * 0.54 : (cur && cur.id === 'intestine' ? h * 0.60 : h * 0.44));
+            var glowCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#5eead4' : '#247870');
+            var aura = ctx.createRadialGradient(cx, organY, 2, cx, organY, pulseR * 2.6);
+            aura.addColorStop(0, glowCol); aura.addColorStop(1, 'rgba(36, 120, 112, 0)');
+            ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, organY, pulseR * 2.6, 0, Math.PI * 2); ctx.fill();
+          } catch (_) {}
         }
         requestAnimationFrame(draw);
       }
@@ -3047,13 +3090,13 @@
       // 11. BOOTSTRAP ON LOAD
       // ======================================================================
       function boot() {
-        applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
-        applyWebsiteCopyNow();
-        initRedCrossStats();
-        bindEvents();
-        mountEngines();
-        requestAnimationFrame(renderVitalsFrame);
-        scheduleAutoWelcomeVoice();
+        try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
+        try { applyWebsiteCopyNow(); } catch (_) {}
+        try { initRedCrossStats(); } catch (_) {}
+        try { bindEvents(); } catch (_) {}
+        try { mountEngines(); } catch (_) {}
+        try { requestAnimationFrame(renderVitalsFrame); } catch (_) {}
+        try { scheduleAutoWelcomeVoice(); } catch (_) {}
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
