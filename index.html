@@ -40,10 +40,11 @@
 
       try {
         var loc = window.location;
+        var host = String(loc.hostname || '').toLowerCase();
         var isRealHost =
           (loc.protocol === 'https:' || loc.protocol === 'http:') &&
           loc.origin !== 'null' &&
-          !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(loc.href);
+          /(^|\.)(coerj\.com|github\.io)$|^(localhost|127\.0\.0\.1)$/i.test(host);
 
         window.__COERJ_IS_REAL_HOST = isRealHost;
         window.__COERJ_ENGINE_FAILED = false;
@@ -52,6 +53,7 @@
           var pt = document.createElement('script');
           pt.src = './page-transition.js?v=202780';
           pt.async = true;
+          pt.onerror = function () {};
           document.head.appendChild(pt);
 
           var s = document.createElement('script');
@@ -175,6 +177,37 @@
     }
     .neu-pill-btn:hover { transform: translateY(-1px); border-color: var(--card-border-hover); }
     .neu-pill-btn:active { transform: scale(0.96); box-shadow: var(--btn-shadow-pressed); }
+
+    /* Flagship Floating Ceramic Glass Top Bar (v2027.102) */
+    .portal-glass-nav {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(232, 237, 243, 0.88) 100%);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 9999px;
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    html[data-theme="dark"] .portal-glass-nav {
+      background: linear-gradient(145deg, rgba(22, 30, 46, 0.82) 0%, rgba(12, 18, 30, 0.88) 100%);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .portal-micro-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      background: rgba(8, 14, 28, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: 'Anuphan', 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: rgba(248, 250, 252, 0.92);
+    }
 
     /* ========================================================================
      * 1B. ALWAYS-AVAILABLE USER-FRIENDLY HEADER LANGUAGE SWITCHER (TH | EN)
@@ -1060,8 +1093,8 @@
        ======================================================================== -->
   <div class="relative min-h-screen max-w-[1440px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
 
-    <!-- Top Portal Bar (z-100) -->
-    <header id="portalTopHeader" class="relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1">
+    <!-- Top Portal Bar (z-100 • Flagship Floating Ceramic Glass Bar) -->
+    <header id="portalTopHeader" class="portal-glass-nav relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-5 py-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="rj-glass-crest rj-glass-crest-sm shrink-0">
           <span class="rj-glass-orb">
@@ -1158,68 +1191,84 @@
             <p id="welcomeCardOrg" class="i18n-swap font-sans font-medium text-xs sm:text-sm text-white m-0">
               โรงพยาบาลราชวิถี กรมการแพทย์ กระทรวงสาธารณสุข
             </p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
+              <span class="portal-micro-chip"><span class="text-amber-300">✦</span><span id="welcomeChip1" class="i18n-swap">ผู้บุกเบิกตั้งแต่ปี 1989</span></span>
+              <span class="portal-micro-chip"><span class="text-teal-300">✦</span><span id="welcomeChip2" class="i18n-swap">กายวิภาค 3 มิติ 8 อวัยวะ</span></span>
+              <span class="portal-micro-chip"><span class="text-cyan-300">✦</span><span id="welcomeChip3" class="i18n-swap">AI Skill Lab • Gemini 4</span></span>
+            </div>
           </div>
         </div>
 
-        <!-- Right: Living ECG Pulse + Mission Pill -->
-        <div class="relative z-20 flex flex-col items-center md:items-end gap-2.5 shrink-0">
-          <svg viewBox="0 0 260 28" class="w-56 sm:w-64 h-6 overflow-visible" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="ecgGradDock" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
-                <stop offset="28%" stop-color="#5eead4" stop-opacity="0.95" />
-                <stop offset="52%" stop-color="#ffffff" stop-opacity="1" />
-                <stop offset="75%" stop-color="#fda4af" stop-opacity="0.95" />
-                <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
-              </linearGradient>
-            </defs>
-            <path d="M0 14 L88 14 L100 14 L108 3 L118 25 L128 2 L139 21 L148 14 L260 14" stroke="rgba(255,255,255,0.18)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-            <path class="ecg-stroke" d="M0 14 L88 14 L100 14 L108 3 L118 25 L128 2 L139 21 L148 14 L260 14" stroke="url(#ecgGradDock)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 border border-amber-200/45 text-xs font-display font-semibold text-amber-50">
+        <!-- Right: Animated ECG Pulse + 1 Donor = 8 Lives Mission + Tap-to-Listen Hint -->
+        <div class="relative z-20 flex flex-col items-center md:items-end justify-center gap-2.5 shrink-0">
+          <div class="w-44 sm:w-52">
+            <svg viewBox="0 0 260 28" class="w-full h-6 overflow-visible" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="ecgGradCard" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#fde68a" stop-opacity="0" />
+                  <stop offset="28%" stop-color="#5eead4" stop-opacity="0.95" />
+                  <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="72%" stop-color="#fda4af" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="ecg-stroke" d="M0 14 L92 14 L102 14 L110 4 L120 25 L130 2 L140 20 L149 14 L260 14" stroke="url(#ecgGradCard)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 border border-amber-200/50 text-xs font-display font-semibold text-amber-50">
             <span class="text-amber-300">✦</span>
             <span id="welcomeMissionPill" class="i18n-swap">1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต</span>
           </div>
-          <span id="welcomeVoiceHint" class="text-[11px] font-mono text-teal-200">🔊 แตะการ์ดเพื่อฟังเสียงแนะนำ (ไทย)</span>
+          <span id="welcomeVoiceHint" class="i18n-swap font-sans text-[11.5px] font-semibold text-amber-100/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+            🔊 แตะการ์ดเพื่อฟังเสียงแนะนำ (ภาษาไทย)
+          </span>
         </div>
       </section>
 
-      <!-- CARD 2 (BOTTOM-LEFT • 5 COLS): DAWN PEACH TREE -> WEBSITE ORGAN CLOUD 2.0 -->
+      <!-- CARD 2 (BOTTOM-LEFT • 5 COLS): OFFICIAL WEBSITE — DAWN PEACH SANCTUARY 3D -->
       <a
         id="videoPortalCard"
-        href="./website.html?lang=th"
-        aria-label="เข้าสู่เว็บไซต์ organ cloud 2.0"
-        class="bento-tile is-clickable-card video-portal-card group lg:col-span-5 min-h-[430px] sm:min-h-[480px] lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-6 no-underline text-white"
+        href="./website.html"
+        class="bento-tile is-clickable-card video-portal-card lg:col-span-5 min-h-[430px] sm:min-h-[480px] p-6 sm:p-7 flex flex-col justify-between text-white no-underline"
+        aria-label="Enter website organ cloud 2.0"
       >
-        <canvas id="moonlitPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></canvas>
-        <canvas id="portalPetals3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[14]" aria-hidden="true"></canvas>
+        <canvas id="moonlitPortalCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[2]" aria-hidden="true"></canvas>
+        <canvas id="portalPetals3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[8]" aria-hidden="true"></canvas>
         <div class="peach-portal-vignette" aria-hidden="true"></div>
         <div class="welcome-glow-orb" aria-hidden="true"></div>
-        <span class="absolute inset-0 z-[15] cursor-pointer" aria-hidden="true"></span>
 
+        <!-- Top Badges -->
         <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           <span class="badge-chip">
             <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
             <span id="webCardTopBadge" class="i18n-swap">เว็บไซต์หลัก • ORGAN CLOUD 2.0</span>
           </span>
-          <span id="webCardTopPill" class="i18n-swap px-2.5 py-1 rounded-full bg-white/12 border border-white/25 font-mono text-[9.5px] font-bold text-amber-100">
+          <span id="webCardTopPill" class="i18n-swap badge-chip text-amber-100">
             กายวิภาค 3 มิติ • 8 อวัยวะ
           </span>
         </div>
 
-        <div class="relative z-20 floating-hud-dock px-0.5 pt-2 pb-0.5 flex flex-col gap-3 pointer-events-none">
-          <div class="space-y-1 text-left">
-            <span id="webCardKicker" class="i18n-swap font-mono text-[10px] font-bold tracking-widest uppercase text-pink-200 block">พอร์ทัลสาธารณะและข้อมูลคลินิก</span>
-            <h2 id="webCardHeading" class="i18n-swap font-display font-bold text-xl sm:text-2xl text-white m-0 leading-tight">website organ cloud 2.0</h2>
-            <p id="webCardDesc" class="i18n-swap font-sans text-xs text-amber-50/95 m-0 leading-relaxed">
+        <!-- Bottom Floating HUD -->
+        <div class="floating-hud-dock relative z-20 mt-auto space-y-3 pointer-events-none">
+          <div class="space-y-1.5">
+            <span id="webCardKicker" class="i18n-swap font-mono text-[10.5px] font-bold tracking-[0.20em] uppercase text-amber-200 block">
+              พอร์ทัลสาธารณะและข้อมูลคลินิก
+            </span>
+            <h2 id="webCardHeading" class="i18n-swap font-display font-extrabold text-2xl sm:text-3xl text-white m-0 leading-tight">
+              เว็บไซต์ organ cloud 2.0
+            </h2>
+            <p id="webCardDesc" class="i18n-swap text-xs sm:text-sm text-slate-100/95 leading-relaxed m-0">
               สถิติสภากาชาดไทยสด • หอสังเกตการณ์กายวิภาค 3 มิติ 8 อวัยวะ • NOED • MDT 2027
             </p>
           </div>
-          <div class="flex items-center justify-between gap-3 pt-1">
-            <div id="webCardFootMeta" class="i18n-swap flex items-center gap-2 text-[11px] font-mono text-teal-200">
-              <span>1 ผู้ให้ = 8 ชีวิต • ภาษาไทย</span>
-            </div>
-            <span class="cta-crystal-pill shrink-0">
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/20">
+            <span id="webCardFootMeta" class="i18n-swap font-mono text-[11px] font-semibold text-teal-200">
+              1 ผู้ให้ = 8 ชีวิต • ภาษาไทย
+            </span>
+            <span class="cta-crystal-pill min-w-[152px]" aria-hidden="true">
+              <span class="cta-halo-ring" aria-hidden="true"></span>
               <span id="webCardCtaText" class="i18n-swap">เข้าสู่เว็บไซต์</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
@@ -1229,96 +1278,52 @@
         </div>
       </a>
 
-      <!-- CARD 3 (BOTTOM-RIGHT • 7 COLS): AI SKILL LAB RECESSED PIT + ATOM COLLISION -->
+      <!-- CARD 3 (BOTTOM-RIGHT • 7 COLS): E-LEARNING & AI SKILL LAB — QUANTUM ATOM RECESSED PIT -->
       <a
         id="moonlitBentoCard"
-        href="https://learn.coerj.com/?lang=th"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="เข้าสู่ระบบ e-Learning organ cloud 2.0 — AI SKILL LAB"
-        class="bento-tile is-clickable-card quantum-lab-card group lg:col-span-7 min-h-[450px] sm:min-h-[500px] lg:min-h-[520px] flex flex-col justify-between p-5 sm:p-6 text-white select-none no-underline"
+        href="https://learn.coerj.com/"
+        class="bento-tile is-clickable-card quantum-lab-card lg:col-span-7 min-h-[430px] sm:min-h-[480px] p-6 sm:p-7 flex flex-col justify-between text-white no-underline"
+        aria-label="Enter e-Learning and AI Skill Lab organ cloud 2.0"
       >
         <div id="quantumAtomHost" class="quantum-canvas-host" aria-hidden="true"></div>
         <div class="quantum-vignette" aria-hidden="true"></div>
         <div class="welcome-glow-orb" aria-hidden="true"></div>
-        <span class="absolute inset-0 z-[18] cursor-pointer" aria-hidden="true"></span>
 
+        <!-- Top Badges -->
         <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           <span class="badge-chip">
             <span class="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"></span>
             <span id="elearnTopBadge" class="i18n-swap">ห้องเรียนออนไลน์ • LEARN.COERJ.COM</span>
           </span>
-          <span class="px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/40 font-mono text-[10px] font-bold text-cyan-100">
-            CLOUD AI • 2027
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/45 font-mono text-[10px] font-bold text-cyan-100 shadow-[0_0_16px_rgba(56,189,248,0.22)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span>GEMINI 4 • 24kHz • 2027</span>
           </span>
         </div>
 
-        <!-- Center Recessed / Debossed Pit: "AI SKILL LAB" -->
-        <div class="relative z-20 my-auto py-3 flex items-center justify-center pointer-events-none">
+        <!-- Center Recessed AI SKILL LAB Pit Well -->
+        <div class="relative z-20 my-auto py-4 flex items-center justify-center pointer-events-none">
           <div id="aiPitWell" class="ai-pit-well">
             <span class="pit-ambient-beam pit-beam-top" aria-hidden="true"></span>
             <span class="pit-ambient-beam pit-beam-bottom" aria-hidden="true"></span>
-
-            <svg viewBox="0 0 620 96" class="w-full h-auto max-h-[82px] overflow-visible" role="img" aria-label="AI SKILL LAB">
-              <defs>
-                <filter id="aiPitDeboss" x="-10%" y="-20%" width="120%" height="150%">
-                  <feOffset dx="0" dy="3" in="SourceAlpha" result="offShadow" />
-                  <feGaussianBlur stdDeviation="3.2" in="offShadow" result="blurShadow" />
-                  <feComposite operator="out" in="SourceAlpha" in2="blurShadow" result="inverse" />
-                  <feFlood flood-color="#000000" flood-opacity="0.96" result="blackColor" />
-                  <feComposite operator="in" in="blackColor" in2="inverse" result="innerShadow" />
-                  <feComposite operator="over" in="innerShadow" in2="SourceGraphic" />
-                </filter>
-
-                <linearGradient id="aiPitFill" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#020612" />
-                  <stop offset="55%" stop-color="#071329" />
-                  <stop offset="100%" stop-color="#0f294d" />
-                </linearGradient>
-
-                <linearGradient id="aiPitAmbientStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
-                  <stop offset="35%" stop-color="#a5f3fc" stop-opacity="0.95">
-                    <animate attributeName="offset" values="-0.3;1.3;-0.3" dur="4.2s" repeatCount="indefinite" />
-                  </stop>
-                  <stop offset="50%" stop-color="#ffffff" stop-opacity="1">
-                    <animate attributeName="offset" values="-0.15;1.45;-0.15" dur="4.2s" repeatCount="indefinite" />
-                  </stop>
-                  <stop offset="65%" stop-color="#5eead4" stop-opacity="0.92">
-                    <animate attributeName="offset" values="0;1.6;0" dur="4.2s" repeatCount="indefinite" />
-                  </stop>
-                  <stop offset="100%" stop-color="#818cf8" stop-opacity="0.35" />
-                </linearGradient>
-              </defs>
-
-              <text
-                x="310" y="72" text-anchor="middle"
-                font-family="Prompt, Inter, sans-serif" font-weight="800" font-size="74" letter-spacing="5"
-                fill="none" stroke="rgba(165, 243, 252, 0.36)" stroke-width="1.6"
-                transform="translate(0, 1.5)"
-              >AI SKILL LAB</text>
-
-              <text
-                x="310" y="72" text-anchor="middle"
-                font-family="Prompt, Inter, sans-serif" font-weight="800" font-size="74" letter-spacing="5"
-                fill="url(#aiPitFill)" stroke="url(#aiPitAmbientStroke)" stroke-width="1.35"
-                filter="url(#aiPitDeboss)"
-              >AI SKILL LAB</text>
-            </svg>
-
+            <span class="font-mono text-[10px] font-bold tracking-[0.26em] uppercase text-cyan-200/90 mb-1">
+              INTERACTIVE 3D SIMULATION
+            </span>
+            <div class="font-display font-extrabold text-3xl sm:text-4xl xl:text-[46px] tracking-tight text-white leading-none drop-shadow-[0_4px_20px_rgba(56,189,248,0.45)]">
+              AI <span class="key-message-luminous">SKILL LAB</span>
+            </div>
+            <p id="elearnSubTag" class="i18n-swap font-sans text-xs sm:text-sm font-medium text-cyan-100/90 mt-2 mb-0 text-center">
+              หลักสูตรฝึกอบรมการรับบริจาคอวัยวะออนไลน์
+            </p>
             <div class="pit-groove-track" aria-hidden="true">
               <span class="pit-groove-runner"></span>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Key Message & Single-Language CTA -->
-        <div class="relative z-20 floating-hud-dock px-0.5 pt-2 pb-0.5 flex flex-col md:flex-row md:items-center justify-between gap-4 pointer-events-none">
-          <div id="cliffTextZone" class="space-y-1 text-left min-w-0">
-            <div class="inline-flex items-center gap-2 text-[11px] font-semibold text-cyan-200">
-              <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9]"></span>
-              <span id="elearnSubTag" class="i18n-swap">หลักสูตรฝึกอบรมการรับบริจาคอวัยวะออนไลน์</span>
-            </div>
+        <!-- Bottom Floating HUD -->
+        <div class="floating-hud-dock relative z-20 mt-auto flex flex-col md:flex-row md:items-end justify-between gap-4 pointer-events-none">
+          <div class="space-y-1 min-w-0">
             <h2 id="fitCliffHeadline" class="i18n-swap font-display font-bold text-lg sm:text-xl xl:text-[22px] text-white m-0 leading-snug">
               <span id="elearnHeadlineTop">ยกระดับทักษะการรับบริจาคและปลูกถ่ายอวัยวะ</span>
               <span id="fitCliffYear" class="key-message-luminous font-display font-extrabold block mt-0.5 text-2xl sm:text-3xl xl:text-[36px] leading-tight">สู่มาตรฐานปี 2027</span>
@@ -1412,6 +1417,9 @@
           welcomeCardBadge: 'โรงพยาบาลราชวิถี • ศูนย์ความเป็นเลิศฯ',
           welcomeCardSub: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ',
           welcomeCardOrg: 'โรงพยาบาลราชวิถี กรมการแพทย์ กระทรวงสาธารณสุข',
+          welcomeChip1: 'ผู้บุกเบิกตั้งแต่ปี 1989',
+          welcomeChip2: 'กายวิภาค 3 มิติ 8 อวัยวะ',
+          welcomeChip3: 'AI Skill Lab • Gemini 4',
           welcomeMissionPill: '1 ชีวิตของผู้ให้ • ต่อลมหายใจได้ถึง 8 ชีวิต',
           welcomeHintIdle: '🔊 แตะการ์ดเพื่อฟังเสียงแนะนำ (ภาษาไทย)',
           welcomeHintPlaying: '🔊 กำลังเล่นเสียงแนะนำ (ภาษาไทย) • แตะเพื่อหยุด',
@@ -1448,6 +1456,9 @@
           welcomeCardBadge: 'RAJAVITHI HOSPITAL • COE',
           welcomeCardSub: 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION',
           welcomeCardOrg: 'Rajavithi Hospital, Department of Medical Services, Thailand',
+          welcomeChip1: 'Pioneer Since 1989',
+          welcomeChip2: '3D 8-Organ Anatomy',
+          welcomeChip3: 'AI Skill Lab • Gemini 4',
           welcomeMissionPill: '1 Donor • Saves Up to 8 Lives',
           welcomeHintIdle: '🔊 Tap card to play English intro voice',
           welcomeHintPlaying: '🔊 Playing English intro voice • Tap to pause',
@@ -1577,6 +1588,9 @@
         setText('welcomeCardBadge', t.welcomeCardBadge);
         setText('welcomeCardSub', t.welcomeCardSub);
         setText('welcomeCardOrg', t.welcomeCardOrg);
+        setText('welcomeChip1', t.welcomeChip1);
+        setText('welcomeChip2', t.welcomeChip2);
+        setText('welcomeChip3', t.welcomeChip3);
         setText('welcomeMissionPill', t.welcomeMissionPill);
         setText('webCardTopBadge', t.webCardTopBadge);
         setText('webCardTopPill', t.webCardTopPill);
@@ -1899,7 +1913,7 @@
       }
 
       function fetchTrackBlobUrlByName(fname) {
-        if (!fname) return Promise.resolve('');
+        if (!fname || !window.__COERJ_IS_REAL_HOST) return Promise.resolve('');
         if (blobUrlMap[fname]) return Promise.resolve(blobUrlMap[fname]);
         if (!blobPromiseMap[fname]) {
           blobPromiseMap[fname] = fetch(getPortalAudioUrl(fname), { cache: 'force-cache' })
@@ -1919,6 +1933,7 @@
       }
 
       function warmPortalWelcomeAudioPipeline(langOverride) {
+        if (!window.__COERJ_IS_REAL_HOST) return;
         var pack = PORTAL_AUDIO_BY_LANG[langOverride || currentLang] || PORTAL_AUDIO_BY_LANG.th;
         if (pack.files[0]) fetchTrackBlobUrlByName(pack.files[0]);
         if (pack.files[1]) fetchTrackBlobUrlByName(pack.files[1]);
@@ -2649,13 +2664,18 @@
         function tryMountExternal() {
           if (mountedExternal) return true;
           if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
-            mountedExternal = true;
-            if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
-            if (petalsRaf) cancelAnimationFrame(petalsRaf);
-            if (pCanvas) pCanvas.style.display = 'none';
-            var gpuCanvas = acquireFreshBgCanvas();
-            window.RJCLOUD_HERO_PEACH.mount({ stage: stage, canvas: gpuCanvas, bgCanvas: gpuCanvas, autoCycle: true, windPower: 0.9 });
-            return true;
+            try {
+              mountedExternal = true;
+              if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
+              if (petalsRaf) cancelAnimationFrame(petalsRaf);
+              if (pCanvas) pCanvas.style.display = 'none';
+              var gpuCanvas = acquireFreshBgCanvas();
+              window.RJCLOUD_HERO_PEACH.mount({ stage: stage, canvas: gpuCanvas, bgCanvas: gpuCanvas, autoCycle: true, windPower: 0.9 });
+              return true;
+            } catch (_) {
+              mountedExternal = false;
+              return false;
+            }
           }
           return false;
         }
