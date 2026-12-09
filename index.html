@@ -40,10 +40,11 @@
 
       try {
         var loc = window.location;
+        var host = String(loc.hostname || '').toLowerCase();
         var isRealHost =
           (loc.protocol === 'https:' || loc.protocol === 'http:') &&
           loc.origin !== 'null' &&
-          !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(loc.href);
+          /(^|\.)(coerj\.com|github\.io)$|^(localhost|127\.0\.0\.1)$/i.test(host);
 
         window.__COERJ_IS_REAL_HOST = isRealHost;
         window.__COERJ_ENGINE_FAILED = false;
@@ -52,6 +53,7 @@
           var pt = document.createElement('script');
           pt.src = './page-transition.js?v=202780';
           pt.async = true;
+          pt.onerror = function () {};
           document.head.appendChild(pt);
 
           var s = document.createElement('script');
@@ -1899,7 +1901,7 @@
       }
 
       function fetchTrackBlobUrlByName(fname) {
-        if (!fname) return Promise.resolve('');
+        if (!fname || !window.__COERJ_IS_REAL_HOST) return Promise.resolve('');
         if (blobUrlMap[fname]) return Promise.resolve(blobUrlMap[fname]);
         if (!blobPromiseMap[fname]) {
           blobPromiseMap[fname] = fetch(getPortalAudioUrl(fname), { cache: 'force-cache' })
@@ -1919,6 +1921,7 @@
       }
 
       function warmPortalWelcomeAudioPipeline(langOverride) {
+        if (!window.__COERJ_IS_REAL_HOST) return;
         var pack = PORTAL_AUDIO_BY_LANG[langOverride || currentLang] || PORTAL_AUDIO_BY_LANG.th;
         if (pack.files[0]) fetchTrackBlobUrlByName(pack.files[0]);
         if (pack.files[1]) fetchTrackBlobUrlByName(pack.files[1]);
@@ -2649,13 +2652,18 @@
         function tryMountExternal() {
           if (mountedExternal) return true;
           if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
-            mountedExternal = true;
-            if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
-            if (petalsRaf) cancelAnimationFrame(petalsRaf);
-            if (pCanvas) pCanvas.style.display = 'none';
-            var gpuCanvas = acquireFreshBgCanvas();
-            window.RJCLOUD_HERO_PEACH.mount({ stage: stage, canvas: gpuCanvas, bgCanvas: gpuCanvas, autoCycle: true, windPower: 0.9 });
-            return true;
+            try {
+              mountedExternal = true;
+              if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
+              if (petalsRaf) cancelAnimationFrame(petalsRaf);
+              if (pCanvas) pCanvas.style.display = 'none';
+              var gpuCanvas = acquireFreshBgCanvas();
+              window.RJCLOUD_HERO_PEACH.mount({ stage: stage, canvas: gpuCanvas, bgCanvas: gpuCanvas, autoCycle: true, windPower: 0.9 });
+              return true;
+            } catch (_) {
+              mountedExternal = false;
+              return false;
+            }
           }
           return false;
         }
