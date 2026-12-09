@@ -1442,7 +1442,7 @@
           themeLight: 'Light',
           musicOn: '🎵 Music: On',
           musicOff: '🔇 Music: Off',
-          voicePlay: '▶ Intro Voice (1/2)',
+          voicePlay: '▶ Intro Voice (1/3)',
           voicePause: '⏸ Intro Voice',
           voiceLoading: '⏳ Preparing Voice',
           welcomeCardBadge: 'RAJAVITHI HOSPITAL • COE',
@@ -1473,15 +1473,15 @@
         }
       };
 
-      // แยกชุดไฟล์เสียงชัดเจนตามภาษา (เลือกไทยเล่นเฉพาะไทย 3 คลิป • เลือก EN เล่นเฉพาะ EN 2 คลิป)
+      // แยกชุดไฟล์เสียงชัดเจนตามภาษาตั้งแต่คลิปแรก (ไทยล้วน 3 คลิป • อังกฤษล้วน 3 คลิป)
       var PORTAL_AUDIO_BY_LANG = {
         th: {
           files: ['welcome-p1.wav', 'welcome-p2a-th.wav', 'welcome-p2b-th.wav'],
           gaps: [520, 260, 0]
         },
         en: {
-          files: ['welcome-p3a-en.wav', 'welcome-p3b-en.wav'],
-          gaps: [320, 0]
+          files: ['welcome-p1-en.wav', 'welcome-p3a-en.wav', 'welcome-p3b-en.wav'],
+          gaps: [520, 260, 0]
         }
       };
 
