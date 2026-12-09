@@ -41,10 +41,11 @@
 
       try {
         var loc = window.location;
+        var host = String(loc.hostname || '').toLowerCase();
         var isRealHost =
           (loc.protocol === 'https:' || loc.protocol === 'http:') &&
           loc.origin !== 'null' &&
-          !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(loc.href);
+          /(^|\.)(coerj\.com|github\.io)$|^(localhost|127\.0\.0\.1)$/i.test(host);
 
         window.__COERJ_WEB_REAL_HOST = isRealHost;
         window.__COERJ_WEB_ENGINE_FAILED = false;
@@ -1679,30 +1680,30 @@
         ]
       };
 
-      // 🔒 LOCKED MODULE: MDT_GROUPS (คงรายการวิดีโอ YouTube เดิมทุกตัว)
+      // 🔒 LOCKED MODULE: MDT_GROUPS (คงรายการวิดีโอ YouTube เดิมทุกตัว + เพิ่มหัวข้อภาษาอังกฤษสำหรับโหมด EN)
       var MDT_GROUPS = [
         {
           key: 'coord', btnHostId: 'mdtCoordBtns', playerHostId: 'mdtCoordPlayer',
           videos: [
-            { title: 'Brain Death', ytId: 'hVPPGyFDTfc', url: 'https://www.youtube.com/watch?v=hVPPGyFDTfc' },
-            { title: 'การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย', ytId: 'W-4eLqVt6as', url: 'https://www.youtube.com/watch?v=W-4eLqVt6as' }
+            { title: 'Brain Death', titleEN: 'Brain Death', ytId: 'hVPPGyFDTfc', url: 'https://www.youtube.com/watch?v=hVPPGyFDTfc' },
+            { title: 'การเจรจาขอรับบริจาคอวัยวะจากครอบครัวผู้เสียชีวิตสมองตาย', titleEN: 'Family Approach for Brain-Dead Organ Donation', ytId: 'W-4eLqVt6as', url: 'https://www.youtube.com/watch?v=W-4eLqVt6as' }
           ]
         },
         {
           key: 'ward', btnHostId: 'mdtWardBtns', playerHostId: 'mdtWardPlayer',
           videos: [
-            { title: 'EP 1 การปฏิบัติตัวหลังผ่าตัด', ytId: '9W1sKQpNoAM', url: 'https://www.youtube.com/watch?v=9W1sKQpNoAM' },
-            { title: 'EP 2 ภาพรวมการปลูกถ่ายไต', ytId: 'wGWDa7Y7Dwo', url: 'https://www.youtube.com/watch?v=wGWDa7Y7Dwo' },
-            { title: 'EP 3 การปฏิบัติตัวหลังปลูกถ่าย ยา', ytId: 'zxDkx_Akqbg', url: 'https://www.youtube.com/watch?v=zxDkx_Akqbg' },
-            { title: 'EP 4 โภชนาการอาหาร', ytId: 'sAFiLzBC1Ho', url: 'https://www.youtube.com/watch?v=sAFiLzBC1Ho' },
-            { title: 'EP 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต', ytId: 'D9VFbB8DkQQ', url: 'https://youtu.be/D9VFbB8DkQQ?si=W_Hyedz4IWmhtMRK' },
-            { title: 'EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่างๆ', ytId: 'CwE-xwgVbOc', url: 'https://youtu.be/CwE-xwgVbOc?si=VnwkVNcz0r5Kt5cD' }
+            { title: 'EP 1 การปฏิบัติตัวหลังผ่าตัด', titleEN: 'EP 1 Post-Operative Care After Surgery', ytId: '9W1sKQpNoAM', url: 'https://www.youtube.com/watch?v=9W1sKQpNoAM' },
+            { title: 'EP 2 ภาพรวมการปลูกถ่ายไต', titleEN: 'EP 2 Overview of Kidney Transplantation', ytId: 'wGWDa7Y7Dwo', url: 'https://www.youtube.com/watch?v=wGWDa7Y7Dwo' },
+            { title: 'EP 3 การปฏิบัติตัวหลังปลูกถ่าย ยา', titleEN: 'EP 3 Post-Transplant Care: Medications', ytId: 'zxDkx_Akqbg', url: 'https://www.youtube.com/watch?v=zxDkx_Akqbg' },
+            { title: 'EP 4 โภชนาการอาหาร', titleEN: 'EP 4 Post-Transplant Nutrition & Diet', ytId: 'sAFiLzBC1Ho', url: 'https://www.youtube.com/watch?v=sAFiLzBC1Ho' },
+            { title: 'EP 5 ขั้นตอนการเข้ารับบริการคลินิกปลูกถ่ายไต', titleEN: 'EP 5 Kidney Transplant Clinic Service Guide', ytId: 'D9VFbB8DkQQ', url: 'https://youtu.be/D9VFbB8DkQQ?si=W_Hyedz4IWmhtMRK' },
+            { title: 'EP 6 ขั้นตอนการดูแลผู้ป่วยปลูกถ่ายไตในระยะต่างๆ', titleEN: 'EP 6 Phased Care for Kidney Transplant Recipients', ytId: 'CwE-xwgVbOc', url: 'https://youtu.be/CwE-xwgVbOc?si=VnwkVNcz0r5Kt5cD' }
           ]
         },
         {
           key: 'teams', btnHostId: 'mdtTeamBtns', playerHostId: 'mdtTeamPlayer',
           videos: [
-            { title: 'Kidney Procurement', ytId: 'wQeQI8wCKHk', url: 'https://youtu.be/wQeQI8wCKHk?si=OZ94GMnQ-oVKUP2Y' }
+            { title: 'Kidney Procurement', titleEN: 'Kidney Procurement', ytId: 'wQeQI8wCKHk', url: 'https://youtu.be/wQeQI8wCKHk?si=OZ94GMnQ-oVKUP2Y' }
           ]
         }
       ];
@@ -1760,7 +1761,8 @@
         anatomyController: null,
         activeVoiceId: null,
         voiceSessionToken: 0,
-        autoWelcomeStarted: false
+        autoWelcomeStarted: false,
+        mdtActiveIdx: { coord: 0, ward: 0, teams: 0 }
       };
 
       var toastTimer = null;
@@ -1942,9 +1944,8 @@
       }
 
       async function tryFetchEdgeAudioBlob(edgeFile) {
-        if (!edgeFile || edgeMissingFiles[edgeFile]) return null;
-        var baseDir = window.__COERJ_WEB_REAL_HOST ? './audio/' : 'https://www.coerj.com/audio/';
-        var url = baseDir + encodeURIComponent(edgeFile) + '.wav?v=' + AUDIO_CACHE_VER;
+        if (!edgeFile || edgeMissingFiles[edgeFile] || !window.__COERJ_WEB_REAL_HOST) return null;
+        var url = './audio/' + encodeURIComponent(edgeFile) + '.wav?v=' + AUDIO_CACHE_VER;
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 4500) : null;
         try {
@@ -1999,6 +2000,9 @@
 
       function resolveSegmentBlobUrl(seg) {
         if (!seg) return Promise.resolve('');
+        if (!window.__COERJ_WEB_REAL_HOST && seg.edgeFile) {
+          return Promise.resolve('https://www.coerj.com/audio/' + encodeURIComponent(seg.edgeFile) + '.wav?v=' + AUDIO_CACHE_VER);
+        }
         if (blobUrlCache[seg.key]) return Promise.resolve(blobUrlCache[seg.key]);
         if (inflightBlobJobs[seg.key]) return inflightBlobJobs[seg.key];
 
@@ -2264,6 +2268,7 @@
         }
 
         renderMythCards();
+        renderMdtTeams();
         syncDomeHeaderAndVitals();
         renderOrganMap();
         syncVoiceButtonsUi();
@@ -2318,7 +2323,7 @@
       }
 
       // ======================================================================
-      // 6. 8 ORGANS INTERACTIVE MAP, 3-PART GUIDE & DOME HUD
+      // 6. 8 ORGANS INTERACTIVE MAP, 3-PART GUIDE & DOME HUD (BILINGUAL TH/EN)
       // ======================================================================
       function syncDomeHeaderAndVitals() {
         var cur = findOrgan(state.selectedOrganId);
@@ -2335,7 +2340,9 @@
           vitUnit.textContent = cur ? cur.tele.unit : 'BPM';
           vitUnit.style.color = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
         }
-        if (vitColdVal) vitColdVal.textContent = cur ? (isEn ? cur.tele.coldEN : cur.tele.coldTH) : '2–4 °C • LIVE';
+        if (vitColdVal) {
+          vitColdVal.textContent = cur ? (isEn ? cur.tele.coldEN : cur.tele.coldTH) : '2–4 °C • LIVE';
+        }
         if (domePulseDot) {
           var dc = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#5eead4' : '#247870');
           domePulseDot.style.background = dc;
@@ -2364,59 +2371,80 @@
         if (!organDetailBox) return;
 
         if (!cur) {
+          var quickPills = EIGHT_ORGANS.map(function (org) {
+            return '<button type="button" data-quick-organ="' + org.id + '" class="neu-btn px-3 py-1.5 text-[11px] font-display font-bold">' +
+              '<span>' + org.icon + '</span><span>' + escapeHtml(isEn ? org.nameEN.split(' ')[0] : org.shortTH) + '</span></button>';
+          }).join('');
+
           organDetailBox.innerHTML =
             '<div class="space-y-3">' +
               '<div class="flex flex-wrap items-center justify-between gap-2">' +
                 '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">' +
                   (isEn ? 'ANATOMY 3D • 1 DONOR = 8 NEW LIVES' : 'ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่') +
                 '</span>' +
-                '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">ULTRA 65.5K / SMOOTH • ' + (isEn ? 'EN' : 'TH') + '</span>' +
+                '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">3D GUIDE • TH / EN</span>' +
               '</div>' +
               '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">' +
                 (isEn
-                  ? 'Select any organ from the glass buttons or tap directly on the 3D model to explore'
-                  : 'แตะเลือกอวัยวะจากปุ่มกระจกใสซ้าย–ขวา หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก') +
+                  ? 'Select any organ below or tap directly on the 3D model to explore'
+                  : 'แตะเลือกอวัยวะด้านล่าง หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก') +
               '</h3>' +
-              '<p class="text-xs leading-relaxed m-0" style="color: var(--neu-text-sub);">' +
-                (isEn
-                  ? 'Each organ opens a complete 3-part medical guide so patients, families, and learners understand the full journey of organ transplantation:'
-                  : 'เมื่อเลือกแต่ละอวัยวะ ระบบจะอธิบายข้อมูลทางการแพทย์เข้าใจง่ายครบทั้ง 3 มิติสำคัญ ดังนี้ค่ะ:') +
-              '</p>' +
+              '<div class="flex flex-wrap gap-1.5 pt-0.5">' + quickPills + '</div>' +
               '<div class="space-y-2 pt-1">' +
                 '<div class="organ-guide-card flex items-start gap-2.5">' +
                   '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
                   '<div class="min-w-0">' +
-                    '<div class="font-display font-bold text-xs" style="color: var(--neu-teal);">' + (isEn ? 'How It Works & Why It Matters' : 'อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') + '</div>' +
-                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' + (isEn ? 'Core physiological role keeping the human body alive every day.' : 'บทบาทหน้าที่หลักทางสรีรวิทยาที่คอยหล่อเลี้ยงร่างกายตลอด 24 ชั่วโมง') + '</p>' +
+                    '<div class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
+                      (isEn ? 'How It Works & Why It Matters' : 'อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
+                    '</div>' +
+                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
+                      (isEn ? 'Core physiological role keeping the human body alive every day.' : 'บทบาทหน้าที่หลักทางสรีรวิทยาที่คอยหล่อเลี้ยงร่างกายตลอด 24 ชั่วโมง') +
+                    '</p>' +
                   '</div>' +
                 '</div>' +
                 '<div class="organ-guide-card flex items-start gap-2.5">' +
                   '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
                   '<div class="min-w-0">' +
-                    '<div class="font-display font-bold text-xs" style="color: var(--neu-rose);">' + (isEn ? 'Symptoms When the Organ Fails' : 'อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') + '</div>' +
-                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' + (isEn ? 'Warning signs and daily hardships faced by patients with end-stage organ failure.' : 'สัญญาณเตือนและผลกระทบที่ผู้ป่วยต้องเผชิญเมื่ออวัยวะเสื่อมระยะสุดท้าย') + '</p>' +
+                    '<div class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
+                      (isEn ? 'Symptoms When the Organ Fails' : 'อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
+                    '</div>' +
+                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
+                      (isEn ? 'Warning signs and daily hardships faced by patients with end-stage organ failure.' : 'สัญญาณเตือนและผลกระทบที่ผู้ป่วยต้องเผชิญเมื่ออวัยวะเสื่อมระยะสุดท้าย') +
+                    '</p>' +
                   '</div>' +
                 '</div>' +
                 '<div class="organ-guide-card flex items-start gap-2.5">' +
                   '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
                   '<div class="min-w-0">' +
-                    '<div class="font-display font-bold text-xs" style="color: var(--neu-sky);">' + (isEn ? 'Life After Transplant & Long-Term Organ Care' : 'สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') + '</div>' +
-                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' + (isEn ? 'New quality of life gained and essential daily habits to protect the transplanted organ.' : 'ชีวิตใหม่ที่ผู้ป่วยได้รับและวิธีดูแลตนเองเพื่อรักษาอวัยวะใหม่ให้อยู่ด้วยกันไปนานๆ') + '</p>' +
+                    '<div class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
+                      (isEn ? 'Life After Transplant & Long-Term Organ Care' : 'สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
+                    '</div>' +
+                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
+                      (isEn ? 'New quality of life gained and essential daily habits to protect the transplanted organ.' : 'ชีวิตใหม่ที่ผู้ป่วยได้รับและวิธีดูแลตนเองเพื่อรักษาอวัยวะใหม่ให้อยู่ด้วยกันไปนานๆ') +
+                    '</p>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
             '</div>';
+
+          organDetailBox.querySelectorAll('[data-quick-organ]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              selectOrganEverywhere(btn.getAttribute('data-quick-organ'), false);
+            });
+          });
         } else {
           var voiceKey = 'organ_' + cur.id + '_' + (isEn ? 'en' : 'th');
           var activeOrganClips = isEn ? cur.voiceClipsEN : cur.voiceClipsTH;
           var g = isEn ? cur.guideEN : cur.guideTH;
-          var tagList = isEn ? cur.anatomyTagsEN : cur.anatomyTagsTH;
-          var tagsHtml = tagList.map(function (tg) {
+          var tagsArr = isEn ? (cur.anatomyTagsEN || cur.anatomyTagsTH || []) : (cur.anatomyTagsTH || []);
+          var tagsHtml = tagsArr.map(function (tg) {
             return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
           }).join('');
           var renderList = function (items) {
             if (!Array.isArray(items) || items.length === 0) return '';
-            return '<ul class="organ-guide-list">' + items.map(function (it) { return '<li>' + escapeHtml(it) + '</li>'; }).join('') + '</ul>';
+            return '<ul class="organ-guide-list">' + items.map(function (it) {
+              return '<li>' + escapeHtml(it) + '</li>';
+            }).join('') + '</ul>';
           };
 
           organDetailBox.innerHTML =
@@ -2437,7 +2465,9 @@
                 '<div class="organ-guide-card space-y-1">' +
                   '<div class="flex items-center gap-2">' +
                     '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
-                    '<span class="font-display font-bold text-xs" style="color: var(--neu-teal);">' + (isEn ? 'How It Works & Why It Matters' : '1. อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') + '</span>' +
+                    '<span class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
+                      (isEn ? 'How It Works & Why It Matters' : '1. อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
+                    '</span>' +
                   '</div>' +
                   '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.how) + '</p>' +
                   renderList(g.howPoints) +
@@ -2445,16 +2475,22 @@
                 '<div class="organ-guide-card space-y-1">' +
                   '<div class="flex items-center gap-2">' +
                     '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
-                    '<span class="font-display font-bold text-xs" style="color: var(--neu-rose);">' + (isEn ? 'Symptoms When This Organ Fails' : '2. อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') + '</span>' +
+                    '<span class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
+                      (isEn ? 'Symptoms When This Organ Fails' : '2. อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
+                    '</span>' +
                   '</div>' +
-                  (g.causes ? '<p class="text-[10.5px] leading-relaxed m-0" style="color: var(--neu-text-muted);"><strong style="color: var(--neu-rose);">' + (isEn ? 'Common causes: ' : 'โรค/สาเหตุที่พบบ่อย: ') + '</strong>' + escapeHtml(g.causes) + '</p>' : '') +
+                  (g.causes
+                    ? '<p class="text-[10.5px] leading-relaxed m-0" style="color: var(--neu-text-muted);"><strong style="color: var(--neu-rose);">' + (isEn ? 'Common causes: ' : 'โรค/สาเหตุที่พบบ่อย: ') + '</strong>' + escapeHtml(g.causes) + '</p>'
+                    : '') +
                   '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.symptoms) + '</p>' +
                   renderList(g.symptomsPoints) +
                 '</div>' +
                 '<div class="organ-guide-card space-y-1">' +
                   '<div class="flex items-center gap-2">' +
                     '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
-                    '<span class="font-display font-bold text-xs" style="color: var(--neu-sky);">' + (isEn ? 'After Transplant: Life Gained & Organ Care' : '3. สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') + '</span>' +
+                    '<span class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
+                      (isEn ? 'After Transplant: Life Gained & Organ Care' : '3. สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
+                    '</span>' +
                   '</div>' +
                   '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);"><strong style="color: var(--neu-teal);">' + (isEn ? 'New life gained: ' : 'สิ่งที่ได้รับ: ') + '</strong>' + escapeHtml(g.gained) + '</p>' +
                   renderList(g.carePoints) +
@@ -2475,12 +2511,18 @@
           var organVoiceBtn = organDetailBox.querySelector('[data-organ-voice-btn]');
           if (organVoiceBtn) {
             organVoiceBtn.addEventListener('click', function () {
-              playVoiceSequence(voiceKey, activeOrganClips, isEn ? (cur.nameEN + ' (English)') : (cur.nameTH + ' (ภาษาไทย)'));
+              playVoiceSequence(
+                voiceKey,
+                activeOrganClips,
+                isEn ? (cur.nameEN + ' (English • 3 Topics)') : (cur.nameTH + ' (ภาษาไทย • ครบ 3 หัวข้อ)')
+              );
             });
           }
           var backAllBtn = document.getElementById('btnBackAllOrgan');
           if (backAllBtn) {
-            backAllBtn.addEventListener('click', function () { selectOrganEverywhere(null, false); });
+            backAllBtn.addEventListener('click', function () {
+              selectOrganEverywhere(null, false);
+            });
           }
         }
         syncVoiceButtonsUi();
@@ -2492,14 +2534,22 @@
       function initRedCrossStats() {
         var RC_STORAGE_KEY = 'rjcloud_redcross_official_stats_v2';
         var OFFICIAL_BASELINE = {
-          pledged: 148218, donated: 526, transplanted: 1168, waiting: 8100,
+          pledged: 148218,
+          donated: 526,
+          transplanted: 1168,
+          waiting: 8100,
           asOfLabel: '31 ต.ค. 2569',
           sourceNote: 'แหล่งข้อมูลจริง: ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย (organdonate.redcross.or.th) • อัปเดตอัตโนมัติทุกวันที่ 15 ของทุกเดือน'
         };
+
         var thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
         var now = new Date();
-        var cycleM = now.getMonth(), cycleY = now.getFullYear();
-        if (now.getDate() < 15) { cycleM -= 1; if (cycleM < 0) { cycleM = 11; cycleY -= 1; } }
+        var cycleM = now.getMonth();
+        var cycleY = now.getFullYear();
+        if (now.getDate() < 15) {
+          cycleM -= 1;
+          if (cycleM < 0) { cycleM = 11; cycleY -= 1; }
+        }
         var cycleKey = cycleY + '-' + String(cycleM + 1).padStart(2, '0') + '-15';
         var cycleLabelTH = '15 ' + thMonths[cycleM] + ' ' + (cycleY + 543);
 
@@ -2514,6 +2564,7 @@
           var dVal = parsePositiveInt(data.donated || data.actualDonors);
           var tVal = parsePositiveInt(data.transplanted || data.recipients);
           var wVal = parsePositiveInt(data.waiting || data.waitingList);
+
           if (pVal && rcPledgedVal) rcPledgedVal.textContent = pVal.toLocaleString('en-US');
           if (dVal && rcDonatedVal) rcDonatedVal.textContent = dVal.toLocaleString('en-US');
           if (tVal && rcTransplantedVal) rcTransplantedVal.textContent = tVal.toLocaleString('en-US');
@@ -2521,7 +2572,12 @@
           if (rcDateBadge) {
             rcDateBadge.textContent = data.updatedLabel
               ? String(data.updatedLabel)
-              : (state.lang === 'en' ? ('As of 31 Oct 2026 • Cycle ' + cycleKey) : ('ข้อมูล ณ ' + (data.asOfLabel || OFFICIAL_BASELINE.asOfLabel) + ' • รอบ ' + cycleLabelTH));
+              : (state.lang === 'en'
+                ? ('As of Oct 31, 2026 • Cycle ' + cycleKey)
+                : ('ข้อมูล ณ ' + (data.asOfLabel || OFFICIAL_BASELINE.asOfLabel) + ' • รอบ ' + cycleLabelTH));
+          }
+          if (data.sourceNote && rcSourceNote && state.lang !== 'en') {
+            rcSourceNote.textContent = String(data.sourceNote);
           }
         }
 
@@ -2540,6 +2596,7 @@
         } catch (_) {}
 
         if (cachedForThisCycle || !window.__COERJ_WEB_REAL_HOST || !GAS_TTS_ENDPOINT) return;
+
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
         fetch(GAS_TTS_ENDPOINT, {
@@ -2560,7 +2617,8 @@
               transplanted: parsePositiveInt(stats.transplanted || stats.recipients) || OFFICIAL_BASELINE.transplanted,
               waiting: parsePositiveInt(stats.waiting || stats.waitingList) || OFFICIAL_BASELINE.waiting,
               asOfLabel: stats.asOfLabel ? String(stats.asOfLabel) : OFFICIAL_BASELINE.asOfLabel,
-              updatedLabel: stats.updatedLabel ? String(stats.updatedLabel) : ''
+              updatedLabel: stats.updatedLabel ? String(stats.updatedLabel) : '',
+              sourceNote: stats.sourceNote ? String(stats.sourceNote) : OFFICIAL_BASELINE.sourceNote
             };
             applyStatsToDom(merged);
             try { localStorage.setItem(RC_STORAGE_KEY, JSON.stringify({ cycleKey: cycleKey, savedAt: Date.now(), stats: merged })); } catch (_) {}
@@ -2569,44 +2627,53 @@
       }
 
       // ======================================================================
-      // 8. 🔒 LOCKED MODULE: CLEAN RETINA MDT VIDEO PREVIEW PLAYER
+      // 8. 🔒 LOCKED MODULE: CLEAN RETINA MDT VIDEO PREVIEW PLAYER (BILINGUAL TH/EN TITLES)
       // ======================================================================
       function renderMdtTeams() {
+        var isEn = state.lang === 'en';
         MDT_GROUPS.forEach(function (grp) {
           var btnHost = document.getElementById(grp.btnHostId);
           var playerHost = document.getElementById(grp.playerHostId);
           if (!btnHost || !playerHost) return;
-          var activeIdx = 0;
+          var activeIdx = (state.mdtActiveIdx && typeof state.mdtActiveIdx[grp.key] === 'number')
+            ? state.mdtActiveIdx[grp.key]
+            : 0;
+
+          function getVideoTitle(v) {
+            return isEn ? (v.titleEN || v.title) : v.title;
+          }
 
           function renderPlayer(idx) {
             var v = grp.videos[idx];
             if (!v) return;
+            var dispTitle = getVideoTitle(v);
             var ytUrl = v.url || ('https://www.youtube.com/watch?v=' + encodeURIComponent(v.ytId));
             var thumbSd = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/sddefault.jpg';
             var thumbHq = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/hqdefault.jpg';
             var thumbMq = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.ytId) + '/mqdefault.jpg';
-            var fallbackImg = 'https://placehold.co/640x360/0c1322/5eead4?text=' + encodeURIComponent(v.title);
+            var fallbackImg = 'https://placehold.co/640x360/0c1322/5eead4?text=' + encodeURIComponent(dispTitle);
 
             playerHost.innerHTML =
-              '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="mdt-preview-stage group block no-underline" aria-label="YouTube: ' + escapeHtml(v.title) + '">' +
-                '<img src="' + thumbSd + '" alt="' + escapeHtml(v.title) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="if(!this.dataset.fb1){this.dataset.fb1=\'1\';this.src=\'' + thumbHq + '\';}else if(!this.dataset.fb2){this.dataset.fb2=\'1\';this.src=\'' + thumbMq + '\';}else{this.onerror=null;this.src=\'' + fallbackImg + '\';}" />' +
+              '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="mdt-preview-stage group block no-underline" aria-label="YouTube: ' + escapeHtml(dispTitle) + '">' +
+                '<img src="' + thumbSd + '" alt="' + escapeHtml(dispTitle) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="if(!this.dataset.fb1){this.dataset.fb1=\'1\';this.src=\'' + thumbHq + '\';}else if(!this.dataset.fb2){this.dataset.fb2=\'1\';this.src=\'' + thumbMq + '\';}else{this.onerror=null;this.src=\'' + fallbackImg + '\';}" />' +
                 '<div class="absolute inset-0 flex items-center justify-center pointer-events-none">' +
                   '<div class="mdt-play-ring"><span class="text-lg font-bold leading-none pl-0.5">▶</span></div>' +
                 '</div>' +
               '</a>' +
               '<div class="flex items-center justify-between gap-2 px-1">' +
-                '<span class="font-display font-bold text-xs truncate">' + escapeHtml(v.title) + '</span>' +
-                '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="font-mono text-[10.5px] font-bold shrink-0 no-underline" style="color: var(--neu-rose);">YouTube ↗</a>' +
+                '<span class="font-display font-bold text-xs truncate">' + escapeHtml(dispTitle) + '</span>' +
+                '<a href="' + ytUrl + '" target="_blank" rel="noopener noreferrer" class="font-mono text-[10.5px] font-bold shrink-0 no-underline" style="color: var(--neu-rose);">' + (isEn ? 'YouTube • CC ↗' : 'YouTube ↗') + '</a>' +
               '</div>';
           }
 
           function renderButtons() {
             btnHost.innerHTML = grp.videos.map(function (v, i) {
-              return '<button type="button" data-mdt-idx="' + i + '" class="mdt-vdo-btn touch-target' + (i === activeIdx ? ' is-active' : '') + '"><span class="min-w-0">' + escapeHtml(v.title) + '</span></button>';
+              return '<button type="button" data-mdt-idx="' + i + '" class="mdt-vdo-btn touch-target' + (i === activeIdx ? ' is-active' : '') + '"><span class="min-w-0">' + escapeHtml(getVideoTitle(v)) + '</span></button>';
             }).join('');
             btnHost.querySelectorAll('[data-mdt-idx]').forEach(function (btn) {
               btn.addEventListener('click', function () {
                 activeIdx = parseInt(btn.getAttribute('data-mdt-idx'), 10) || 0;
+                if (state.mdtActiveIdx) state.mdtActiveIdx[grp.key] = activeIdx;
                 renderButtons();
                 renderPlayer(activeIdx);
               });
@@ -2982,7 +3049,6 @@
       function boot() {
         applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
         applyWebsiteCopyNow();
-        renderMdtTeams();
         initRedCrossStats();
         bindEvents();
         mountEngines();
