@@ -905,6 +905,13 @@
           <div class="key-message-luminous font-display text-sm sm:text-base">
             <span id="welcomeMissionText" class="i18n-swap">1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต</span>
           </div>
+
+          <div id="welcomeVisitorBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-teal-100/95 backdrop-blur-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+            <span id="welcomeVisitLabel" class="i18n-swap text-white/85">ยอดผู้เข้าชม organ cloud 2.0</span>
+            <span id="welcomeVisitTotal" class="font-semibold text-amber-200 tabular-nums">—</span>
+            <span id="welcomeVisitToday" class="text-[10px] text-teal-200/90 tabular-nums"></span>
+          </div>
         </div>
 
         <div class="relative z-20 flex items-center justify-between gap-2 pt-2 border-t border-white/15">
@@ -938,6 +945,7 @@
               <div class="flex items-center gap-2 mt-0.5">
                 <span id="dashLivePill" class="font-mono text-[9.5px] text-amber-200">⏳ CONNECTING LIVE...</span>
                 <span class="font-mono text-[9.5px] text-slate-400 hidden sm:inline">• 13 HEALTH REGIONS + GLOBAL</span>
+                <span id="dashHeaderVisitPill" class="font-mono text-[9.5px] text-teal-200 hidden sm:inline"></span>
               </div>
             </div>
           </div>
@@ -1271,6 +1279,7 @@
           welcomeOrgEn: 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION',
           welcomeOrgTh: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
           welcomeMission: '1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต',
+          welcomeVisitLabel: 'ยอดผู้เข้าชม organ cloud 2.0',
           welcomeVoiceHint: 'ฟังเสียงต้อนรับ (24kHz)',
           welcomeVoiceStop: 'หยุดเสียงต้อนรับ',
           dashFullBtn: 'เปิดแดชบอร์ดเต็มจอ',
@@ -1301,6 +1310,7 @@
           welcomeOrgEn: 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION',
           welcomeOrgTh: 'Rajavithi Hospital • Department of Medical Services, Thailand',
           welcomeMission: '1 Donor Saves Up to 8 New Lives',
+          welcomeVisitLabel: 'organ cloud 2.0 Visits',
           welcomeVoiceHint: 'Listen Welcome (24kHz)',
           welcomeVoiceStop: 'Stop Welcome Audio',
           dashFullBtn: 'Full Dashboard',
@@ -1382,12 +1392,76 @@
         users: [],
         onsiteCount: 0,
         summaryDoc: null,
-        recentEvents: []
+        recentEvents: [],
+        siteVisits: { total: 0, today: 0, loaded: false }
       };
+      var portalFirestoreRef = null;
+      var welcomeVisitRecorded = false;
+      var VISIT_SESSION_KEY = 'rjcloud_portal_welcome_counted_v1';
 
       function getT() { return PORTAL_I18N[currentLang] || PORTAL_I18N.th; }
       function escapeHtml(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getBangkokDayKey() {
+        var bkk = new Date(Date.now() + 7 * 3600 * 1000);
+        var y = bkk.getUTCFullYear();
+        var m = String(bkk.getUTCMonth() + 1).padStart(2, '0');
+        var d = String(bkk.getUTCDate()).padStart(2, '0');
+        return y + '_' + m + '_' + d;
+      }
+
+      function syncVisitCountersUi() {
+        var v = liveData.siteVisits;
+        var en = currentLang === 'en';
+        var totalStr = v.loaded ? v.total.toLocaleString('en-US') : '—';
+        var todayStr = (v.loaded && v.today > 0)
+          ? ('(+' + v.today.toLocaleString('en-US') + (en ? ' today)' : ' วันนี้)'))
+          : '';
+
+        var elTotal = document.getElementById('welcomeVisitTotal');
+        var elToday = document.getElementById('welcomeVisitToday');
+        var elDashHdr = document.getElementById('dashHeaderVisitPill');
+        if (elTotal) elTotal.textContent = totalStr;
+        if (elToday) elToday.textContent = todayStr;
+        if (elDashHdr) {
+          elDashHdr.textContent = v.loaded
+            ? ('• 👁️ ' + totalStr + (en ? ' visits' : ' เข้าชม'))
+            : '';
+        }
+      }
+
+      async function recordWelcomeVisitOnce(chosenLang) {
+        if (welcomeVisitRecorded || !window.__COERJ_IS_REAL_HOST || !portalFirestoreRef) return;
+        try {
+          if (sessionStorage.getItem(VISIT_SESSION_KEY) === '1') {
+            welcomeVisitRecorded = true;
+            return;
+          }
+        } catch (_) {}
+        welcomeVisitRecorded = true;
+        try { sessionStorage.setItem(VISIT_SESSION_KEY, '1'); } catch (_) {}
+
+        try {
+          var db = portalFirestoreRef.db;
+          var fs = portalFirestoreRef.fs;
+          if (!db || !fs || typeof fs.increment !== 'function') return;
+          var dayKey = 'day_' + getBangkokDayKey();
+          var payload = {
+            totalVisits: fs.increment(1),
+            lastVisitAt: new Date().toISOString()
+          };
+          payload[dayKey] = fs.increment(1);
+          if (chosenLang === 'en') payload.enVisits = fs.increment(1);
+          else if (chosenLang === 'th') payload.thVisits = fs.increment(1);
+
+          await fs.setDoc(
+            fs.doc(db, 'artifacts', APP_ID, 'public', 'data', 'site_analytics', 'portal_welcome'),
+            payload,
+            { merge: true }
+          );
+        } catch (_) {}
       }
 
       // Safe Fallback for Rajavithi Emblem Images (Never broken icon)
@@ -1578,6 +1652,7 @@
         setText('welcomeOrgEn', t.welcomeOrgEn);
         setText('welcomeOrgTh', t.welcomeOrgTh);
         setText('welcomeMissionText', t.welcomeMission);
+        setText('welcomeVisitLabel', t.welcomeVisitLabel);
         setText('dashFullBtnText', t.dashFullBtn);
         setText('confCardDatePill', t.confDatePill);
         setText('confCardHeading', t.confHeading);
@@ -1605,6 +1680,7 @@
           });
         }
         syncAudioButtonsUi();
+        syncVisitCountersUi();
         updateCrossDomainLinks();
         renderDashFrame1(true);
         renderDashFrame2(false);
@@ -1759,6 +1835,21 @@
           var auth = mods[1].getAuth(app);
           if (!auth.currentUser) await mods[1].signInAnonymously(auth).catch(function () {});
           var db = mods[2].getFirestore(app);
+          portalFirestoreRef = { db: db, fs: mods[2] };
+
+          mods[2].onSnapshot(mods[2].doc(db, 'artifacts', APP_ID, 'public', 'data', 'site_analytics', 'portal_welcome'), function (snap) {
+            var d = snap.exists() ? (snap.data() || {}) : {};
+            var dayKey = 'day_' + getBangkokDayKey();
+            liveData.siteVisits = {
+              total: Number(d.totalVisits || 0),
+              today: Number(d[dayKey] || 0),
+              loaded: true
+            };
+            syncVisitCountersUi();
+            renderDashFrame2(false);
+          }, function () {});
+
+          recordWelcomeVisitOnce(currentLang);
 
           mods[2].onSnapshot(mods[2].collection(db, 'artifacts', APP_ID, 'public', 'data', 'elearning_users'), function (snap) {
             var arr = [];
@@ -2266,16 +2357,30 @@
         var html = '';
 
         if (tp.id === 'overview') {
+          var vTotal = liveData.siteVisits.loaded ? liveData.siteVisits.total.toLocaleString('en-US') : '—';
+          var vTodayBadge = (liveData.siteVisits.loaded && liveData.siteVisits.today > 0)
+            ? '<span class="font-mono text-[9.5px] text-teal-200">+' + liveData.siteVisits.today.toLocaleString('en-US') + (en ? ' today' : ' วันนี้') + '</span>'
+            : '';
           html =
-            '<div class="space-y-3">' +
+            '<div class="space-y-2.5">' +
               '<div class="flex items-center justify-between text-[10px] font-mono text-teal-200">' +
                 '<span>REAL-TIME NATIONAL TELEMETRY</span><span>FY 2027</span>' +
               '</div>' +
+              '<div class="dash-kpi-tile !py-2 flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>' +
+                  '<span class="text-[11px] text-slate-200 truncate">' + (en ? 'organ cloud 2.0 Visits' : 'ยอดผู้เข้าชม organ cloud 2.0') + '</span>' +
+                '</div>' +
+                '<div class="flex items-baseline gap-2 shrink-0">' +
+                  '<span class="apple-thin-num text-xl text-amber-200">' + vTotal + '</span>' +
+                  vTodayBadge +
+                '</div>' +
+              '</div>' +
               '<div class="grid grid-cols-2 gap-2.5">' +
-                '<div class="dash-kpi-tile"><div class="text-[10.5px] text-slate-300">' + (en ? 'Enrolled Clinicians' : 'ผู้เรียนในระบบทั้งหมด') + '</div><div class="apple-thin-num text-3xl text-teal-200 mt-1">' + m.total.toLocaleString('en-US') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">' + m.passed.toLocaleString('en-US') + (en ? ' certified' : ' รับประกาศฯ แล้ว') + '</div></div>' +
-                '<div class="dash-kpi-tile"><div class="text-[10.5px] text-slate-300">' + (en ? 'Pass Rate (≥80%)' : 'อัตราผ่านเกณฑ์') + '</div><div class="apple-thin-num text-3xl text-sky-200 mt-1">' + (m.total > 0 ? (m.passPct + '%') : '-') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">Post-test ≥ 80%</div></div>' +
-                '<div class="dash-kpi-tile"><div class="text-[10.5px] text-slate-300">' + (en ? 'AI Skill Lab OSCE' : 'คะแนน AI Skill Lab') + '</div><div class="apple-thin-num text-3xl text-rose-200 mt-1">' + (m.avgSl !== null ? (m.avgSl + '/100') : '-') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">' + m.slCount + (en ? ' sessions' : ' รายที่ฝึกแล้ว') + '</div></div>' +
-                '<div class="dash-kpi-tile"><div class="text-[10.5px] text-slate-300">' + (en ? 'Onsite & MDT Passes' : 'ลงทะเบียน Onsite') + '</div><div class="apple-thin-num text-3xl text-amber-200 mt-1">' + m.onsite.toLocaleString('en-US') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">QR Digital Pass</div></div>' +
+                '<div class="dash-kpi-tile !py-2.5"><div class="text-[10.5px] text-slate-300">' + (en ? 'Enrolled Clinicians' : 'ผู้เรียนในระบบทั้งหมด') + '</div><div class="apple-thin-num text-2xl sm:text-3xl text-teal-200 mt-0.5">' + m.total.toLocaleString('en-US') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">' + m.passed.toLocaleString('en-US') + (en ? ' certified' : ' รับประกาศฯ แล้ว') + '</div></div>' +
+                '<div class="dash-kpi-tile !py-2.5"><div class="text-[10.5px] text-slate-300">' + (en ? 'Pass Rate (≥80%)' : 'อัตราผ่านเกณฑ์') + '</div><div class="apple-thin-num text-2xl sm:text-3xl text-sky-200 mt-0.5">' + (m.total > 0 ? (m.passPct + '%') : '-') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">Post-test ≥ 80%</div></div>' +
+                '<div class="dash-kpi-tile !py-2.5"><div class="text-[10.5px] text-slate-300">' + (en ? 'AI Skill Lab OSCE' : 'คะแนน AI Skill Lab') + '</div><div class="apple-thin-num text-2xl sm:text-3xl text-rose-200 mt-0.5">' + (m.avgSl !== null ? (m.avgSl + '/100') : '-') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">' + m.slCount + (en ? ' sessions' : ' รายที่ฝึกแล้ว') + '</div></div>' +
+                '<div class="dash-kpi-tile !py-2.5"><div class="text-[10.5px] text-slate-300">' + (en ? 'Onsite & MDT Passes' : 'ลงทะเบียน Onsite') + '</div><div class="apple-thin-num text-2xl sm:text-3xl text-amber-200 mt-0.5">' + m.onsite.toLocaleString('en-US') + '</div><div class="font-mono text-[9.5px] text-slate-400 mt-0.5">QR Digital Pass</div></div>' +
               '</div>' +
             '</div>' +
             '<div class="text-[11px] text-slate-300/85 pt-2 border-t border-white/10">' +
@@ -2659,6 +2764,7 @@
         }
         autoCycleStartMs = performance.now();
         requestAnimationFrame(function () { positionActiveTopicPill(true); });
+        recordWelcomeVisitOnce(nextL);
         if (window.__COERJ_IS_REAL_HOST) {
           playCrystalChime(nextL === 'en');
           startAmbientMusic();
