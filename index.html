@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#e8edf3" />
-  <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal 4 การ์ด พร้อม Organ Cloud 2.0 DASHBOARD ข้อมูลจริงแบบ Real-Time แผนที่ประเทศไทย 3 มิติ WebGPU, website organ cloud 2.0 และ e-Learning AI Skill Lab (2 ภาษา TH / EN)" />
-  <title>Organ Transplantation Center — organ cloud 2.0 Portal (v2027.111 Live)</title>
+  <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — Gateway Portal 4 การ์ด สไตล์ Apple Spatial Glass ฟอนต์บางโปร่ง รองรับมือถือ 100% พร้อม Organ Cloud 2.0 DASHBOARD ข้อมูลจริงแบบ Real-Time แผนที่ประเทศไทย 3 มิติ WebGPU, website organ cloud 2.0 และ e-Learning AI Skill Lab" />
+  <title>Organ Transplantation Center — organ cloud 2.0 Portal (v2027.116 Live)</title>
 
   <!-- 1. Instant Theme & Language Sync (rjcloud_lang_v2) + Real-Host Modules Loader -->
   <script>
@@ -66,12 +66,12 @@
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Retina-Crisp Medical Luxury Typography -->
+  <!-- 2. Tailwind CSS & Apple-Style Thin/Light Typography (SF Pro + Inter + Anuphan 200-500) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
     rel="stylesheet"
   />
   <script>
@@ -81,9 +81,9 @@
           extend: {
             fontFamily: {
               serifRoyal: ['Cormorant Garamond', 'Georgia', 'serif'],
-              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Prompt', 'Anuphan', 'Inter', 'sans-serif'],
-              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Anuphan', 'Inter', 'sans-serif'],
-              mono: ['JetBrains Mono', 'SF Mono', 'ui-monospace', 'monospace']
+              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'Anuphan', 'sans-serif'],
+              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Anuphan', 'sans-serif'],
+              mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace']
             }
           }
         }
@@ -132,13 +132,116 @@
       margin: 0; padding: 0; min-height: 100vh;
       background-color: var(--shell-bg);
       color: var(--shell-text);
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
+      font-weight: 300;
+      letter-spacing: -0.008em;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       transition: background-color 0.32s ease, color 0.32s ease;
     }
+    h1, h2, h3, .font-display {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
+      letter-spacing: -0.022em;
+    }
+    .font-extrabold { font-weight: 400 !important; }
+    .font-bold { font-weight: 400 !important; }
+    .font-semibold { font-weight: 300 !important; }
+    .apple-thin-num {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      font-weight: 200 !important;
+      letter-spacing: -0.036em;
+      font-variant-numeric: tabular-nums;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+
+    /* ========================================================================
+     * SCROLL-REACTIVE 3D AURORA, PROGRESS BEAM & DIRECTIONAL GLASS SHEEN
+     * ======================================================================== */
+    :root {
+      --scroll-p: 0;
+      --scroll-vel: 0;
+      --scroll-energy: 0;
+      --scroll-dir: 1;
+    }
+    .scroll-progress-rail {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      z-index: 80;
+      pointer-events: none;
+      background: transparent;
+    }
+    .scroll-progress-beam {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.35) 0%, #2dd4bf 50%, #38bdf8 80%, #fde68a 96%, #ffffff 100%);
+      box-shadow:
+        0 0 calc(5px + var(--scroll-energy) * 10px) rgba(45, 212, 191, 0.55),
+        0 1px calc(7px + var(--scroll-energy) * 10px) rgba(56, 189, 248, 0.32);
+      will-change: width;
+    }
+    .scroll-progress-beam::after {
+      content: "";
+      position: absolute;
+      right: -2px; top: 50%;
+      width: 7px; height: 7px;
+      border-radius: 9999px;
+      transform: translateY(-50%) scale(calc(0.85 + var(--scroll-energy) * 0.45));
+      background: radial-gradient(circle, #ffffff 24%, #fde68a 64%, transparent 100%);
+      box-shadow: 0 0 8px rgba(253, 230, 138, 0.72), 0 0 12px rgba(94, 234, 212, 0.55);
+      opacity: calc(0.38 + var(--scroll-energy) * 0.45);
+    }
+    .scroll-light-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .scroll-orb {
+      position: absolute;
+      border-radius: 9999px;
+      will-change: transform, opacity;
+      filter: blur(56px);
+      transition: opacity 0.4s ease;
+    }
+    .scroll-orb-jade {
+      top: -12%; left: -8%;
+      width: 46vw; height: 46vw; max-width: 560px; max-height: 560px;
+      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.20) 0%, rgba(14, 165, 233, 0.09) 48%, transparent 72%);
+      animation: portalOrbFloat 15s ease-in-out infinite alternate;
+    }
+    .scroll-orb-gold {
+      top: 28%; right: -12%;
+      width: 42vw; height: 42vw; max-width: 520px; max-height: 520px;
+      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.18) 0%, rgba(251, 146, 60, 0.08) 46%, transparent 72%);
+      animation: portalOrbFloat 18s ease-in-out -4s infinite alternate-reverse;
+    }
+    .scroll-orb-sky {
+      bottom: -16%; left: 22%;
+      width: 50vw; height: 38vw; max-width: 600px; max-height: 440px;
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 74%);
+      animation: portalOrbFloat 20s ease-in-out -8s infinite alternate;
+    }
+    .scroll-kinetic-wave {
+      position: absolute;
+      left: -10%; right: -10%;
+      height: 30vh; top: 32vh;
+      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.09) 36%, rgba(253, 230, 138, 0.10) 52%, rgba(56, 189, 248, 0.08) 68%, transparent 100%);
+      filter: blur(34px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    @keyframes portalOrbFloat {
+      0% { margin-top: 0px; margin-left: 0px; }
+      100% { margin-top: 20px; margin-left: 16px; }
+    }
 
     .shell-bg-grid {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -264,10 +367,10 @@
     }
     .portal-intro-card {
       position: relative; z-index: 2;
-      width: min(100%, 760px); min-height: min(565px, calc(100vh - 36px)); max-height: calc(100vh - 32px);
-      border-radius: 34px; border: 1px solid rgba(253, 230, 138, 0.38);
+      width: min(100%, 760px); min-height: min(540px, calc(100dvh - 36px)); max-height: calc(100dvh - 28px);
+      border-radius: 30px; border: 1px solid rgba(253, 230, 138, 0.38);
       box-shadow: 0 40px 100px -20px rgba(2, 6, 20, 0.85), 0 0 60px -15px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      user-select: none; -webkit-tap-highlight-color: transparent; overflow: hidden;
+      user-select: none; -webkit-tap-highlight-color: transparent; overflow-x: hidden; overflow-y: auto;
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
     }
     .portal-intro-overlay.is-docking .portal-intro-card { transform: translate3d(0, -28px, 0) scale(0.94); opacity: 0; }
@@ -392,6 +495,27 @@
       pointer-events: none; z-index: 30; opacity: 0.82; transition: opacity 0.3s ease;
     }
     .bento-tile:hover::before { opacity: 1; }
+    .bento-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 29;
+      background: linear-gradient(
+        118deg,
+        transparent calc(var(--sheen-pos, 50%) - 20%),
+        rgba(255, 255, 255, 0.14) calc(var(--sheen-pos, 50%) - 4%),
+        rgba(94, 234, 212, 0.12) var(--sheen-pos, 50%),
+        rgba(253, 230, 138, 0.10) calc(var(--sheen-pos, 50%) + 4%),
+        transparent calc(var(--sheen-pos, 50%) + 20%)
+      );
+      opacity: var(--sheen-o, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(94, 234, 212, var(--rim-top, 0.12)),
+        inset 0 -1px 0 rgba(253, 230, 138, var(--rim-bot, 0.10));
+      transition: opacity 0.26s ease, box-shadow 0.22s ease;
+    }
     .bento-tile.is-clickable-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .bento-tile.is-clickable-card:hover { border-color: var(--card-border-hover); transform: translate3d(0, -4px, 0); }
     .bento-tile.is-clickable-card:active { transform: scale(0.992); }
@@ -530,57 +654,86 @@
       -webkit-backdrop-filter: blur(28px) saturate(180%);
     }
 
+    /* Hardware-Accelerated VisionOS Sliding Active Highlight Pill */
+    .dash-active-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      border-radius: 17px;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(45, 212, 191, 0.24) 56%, rgba(253, 230, 138, 0.16) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 14px 30px -10px rgba(8, 16, 32, 0.68),
+        0 0 22px -6px rgba(94, 234, 212, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.46);
+      will-change: transform, width, height, opacity;
+      opacity: 0;
+      transition:
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease;
+    }
+    .dash-active-pill::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fffbeb, #fde68a, #5eead4);
+      box-shadow: 0 0 10px rgba(253, 230, 138, 0.65);
+    }
+    .dash-active-pill.is-instant { transition: none !important; }
+
     .dash-topic-btn {
       position: relative;
+      z-index: 2;
       width: 100%;
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 10px 12px;
       border-radius: 17px;
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      background: rgba(255, 255, 255, 0.04);
-      color: rgba(226, 232, 240, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(226, 232, 240, 0.84);
       text-align: left;
       cursor: pointer;
       touch-action: manipulation;
       overflow: hidden;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.26s ease, border-color 0.26s ease, color 0.22s ease, box-shadow 0.26s ease;
-    }
-    .dash-topic-btn::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 20%; bottom: 20%; width: 3px; border-radius: 999px;
-      background: linear-gradient(180deg, #fffbeb, #fde68a, #5eead4);
-      transform: scaleY(0);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background 0.32s ease, border-color 0.32s ease, color 0.32s ease;
     }
     .dash-topic-btn:hover:not(.is-active) {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.16);
       color: #ffffff;
-      transform: translateX(3px);
+      transform: translate3d(2px, 0, 0);
     }
     .dash-topic-btn.is-active {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(45, 212, 191, 0.20) 56%, rgba(253, 230, 138, 0.14) 100%);
-      border-color: rgba(255, 255, 255, 0.38);
+      background: transparent;
+      border-color: transparent;
       color: #ffffff;
-      box-shadow:
-        0 12px 28px -10px rgba(8, 16, 32, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.42);
-      transform: translateX(3px);
     }
-    .dash-topic-btn.is-active::before { transform: scaleY(1); }
+    .dash-topic-arrow {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), color 0.32s ease;
+    }
+    .dash-topic-btn.is-active .dash-topic-arrow {
+      transform: translate3d(2px, 0, 0);
+    }
 
     .dash-topic-icon {
       width: 34px; height: 34px; border-radius: 12px;
       display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
       background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16);
-      flex-shrink: 0; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+      flex-shrink: 0; transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease;
     }
     .dash-topic-btn.is-active .dash-topic-icon {
-      background: linear-gradient(135deg, rgba(255, 251, 235, 0.26), rgba(94, 234, 212, 0.24));
-      border-color: rgba(253, 230, 138, 0.62);
+      background: linear-gradient(135deg, rgba(255, 251, 235, 0.28), rgba(94, 234, 212, 0.24));
+      border-color: rgba(253, 230, 138, 0.65);
       transform: scale(1.06);
     }
 
@@ -600,7 +753,7 @@
       backdrop-filter: blur(30px) saturate(185%);
       -webkit-backdrop-filter: blur(30px) saturate(185%);
       overflow: hidden;
-      min-height: 315px;
+      min-height: 332px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -617,13 +770,38 @@
       -webkit-mask-image: radial-gradient(ellipse 76% 76% at 50% 50%, black 26%, transparent 88%);
     }
 
-    /* Panel Enter Animation (Ultra-Smooth GPU Blur-Glide) */
+    /* Ultra-Smooth 2-Phase Cross-Glide (Silky Exit -> Spring Blur-Glide Enter) */
+    #dashFrame2Stage {
+      will-change: transform, opacity, filter;
+      transition:
+        opacity 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+        filter 0.26s ease;
+    }
+    #dashFrame2Stage.is-exiting {
+      opacity: 0;
+      transform: translate3d(-12px, 2px, 0) scale(0.988);
+      filter: blur(5px);
+    }
+
     .dash-stage-enter {
-      animation: dashPanelReveal 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: dashPanelReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     @keyframes dashPanelReveal {
-      0% { opacity: 0; transform: translate3d(14px, 6px, 0) scale(0.985); filter: blur(4px); }
+      0% { opacity: 0; transform: translate3d(16px, 4px, 0) scale(0.988); filter: blur(5px); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+    }
+
+    .dash-stage-enter .dash-kpi-tile {
+      animation: dashTileCascade 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .dash-stage-enter .dash-kpi-tile:nth-child(1) { animation-delay: 0.04s; }
+    .dash-stage-enter .dash-kpi-tile:nth-child(2) { animation-delay: 0.09s; }
+    .dash-stage-enter .dash-kpi-tile:nth-child(3) { animation-delay: 0.14s; }
+    .dash-stage-enter .dash-kpi-tile:nth-child(4) { animation-delay: 0.19s; }
+    @keyframes dashTileCascade {
+      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.975); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     /* Medical Luxury Frosted Glass KPI Tile inside Frame 2 */
@@ -648,7 +826,7 @@
     .mini-th-gpu-stage {
       position: relative;
       width: 100%;
-      height: 278px;
+      height: clamp(248px, 40vh, 286px);
       border-radius: 20px;
       overflow: hidden;
       background: radial-gradient(ellipse 80% 70% at 50% 42%, #0e2438 0%, #071222 65%, #040913 100%);
@@ -677,49 +855,51 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.20);
       color: #f8fafc;
-      font-family: 'JetBrains Mono', 'Prompt', sans-serif;
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
       font-size: 8.5px;
-      font-weight: 700;
+      font-weight: 400;
     }
     .mini-th-mood-btn {
-      padding: 3px 7px;
+      padding: 4px 8px;
       border-radius: 9999px;
       border: 1px solid rgba(255, 255, 255, 0.20);
       background: rgba(8, 16, 30, 0.62);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: rgba(241, 245, 249, 0.85);
-      font-family: 'Prompt', 'Inter', sans-serif;
       font-size: 9.5px;
-      font-weight: 700;
+      font-weight: 400;
       cursor: pointer;
+      touch-action: manipulation;
       transition: all 0.18s ease;
     }
     .mini-th-mood-btn:hover { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
     .mini-th-mood-btn.is-active {
-      background: linear-gradient(135deg, rgba(253, 230, 138, 0.34), rgba(45, 212, 191, 0.32));
-      border-color: rgba(253, 230, 138, 0.78);
+      background: linear-gradient(135deg, rgba(253, 230, 138, 0.32), rgba(45, 212, 191, 0.30));
+      border-color: rgba(253, 230, 138, 0.72);
       color: #fffbeb;
     }
 
-    /* Animated Fill Bars */
+    /* Animated Subtle Ambient Fill Bars */
     .dash-bar-anim {
       width: 0%;
-      transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: width 0.88s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 8px rgba(94, 234, 212, 0.32);
     }
 
-    /* Auto-Cycle Progress Line */
+    /* 1:1 Synchronized Auto-Cycle Progress Line (GPU scaleX) */
     .dash-auto-track {
-      height: 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden;
+      height: 2.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden;
     }
     .dash-auto-fill {
-      height: 100%; width: 0%;
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
       background: linear-gradient(90deg, #5eead4, #fffbeb, #fde68a);
+      box-shadow: 0 0 8px rgba(94, 234, 212, 0.45);
     }
-    .dash-auto-fill.is-running {
-      animation: dashAutoBar 6.5s linear infinite;
-    }
-    @keyframes dashAutoBar { 0% { width: 0%; } 100% { width: 100%; } }
 
     /* ========================================================================
      * 6. SHARED BADGES, FLOATING HUD, CARD 3 (WEBSITE) & CARD 4 (E-LEARNING)
@@ -820,10 +1000,10 @@
 
     @media (max-width: 1023px), (pointer: coarse) {
       .shell-bg-grid { display: none; }
-      .bento-tile { box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.24); }
+      .bento-tile { box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.24); border-radius: 26px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .peach-emblem-wrap, .ecg-stroke, .cta-halo-ring, .rj-glint,
+      .peach-emblem-wrap, .ecg-stroke, .cta-halo-ring, .rj-glint, .scroll-orb,
       .key-message-luminous, .royal-gold-title, .pit-ambient-beam, .pit-groove-runner,
       .lang-split-capsule::after, .dash-top-beam, .mini-pulse, .dash-auto-fill {
         animation: none !important;
@@ -832,6 +1012,19 @@
   </style>
 </head>
 <body>
+  <!-- TOP LUMINOUS SCROLL PROGRESS FILAMENT -->
+  <div id="scrollProgressRail" class="scroll-progress-rail" aria-hidden="true">
+    <div id="scrollProgressBeam" class="scroll-progress-beam"></div>
+  </div>
+
+  <!-- FIXED SCROLL-REACTIVE 3D AURORA & KINETIC LIGHT STAGE -->
+  <div id="scrollLightStage" class="scroll-light-stage" aria-hidden="true">
+    <div id="scrollOrbJade" class="scroll-orb scroll-orb-jade"></div>
+    <div id="scrollOrbGold" class="scroll-orb scroll-orb-gold"></div>
+    <div id="scrollOrbSky" class="scroll-orb scroll-orb-sky"></div>
+    <div id="scrollKineticWave" class="scroll-kinetic-wave"></div>
+  </div>
+
   <div class="shell-bg-grid" aria-hidden="true"></div>
 
   <!-- ========================================================================
@@ -1111,13 +1304,13 @@
               <span class="font-mono text-[9.5px] text-slate-400">5 VIEWS</span>
             </div>
 
-            <div id="dashTopicsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5 flex-1" role="tablist" aria-label="หัวข้อแดชบอร์ดสถิติทั่วประเทศ">
-              <!-- Populated dynamically with localized 5 interactive topics -->
+            <div id="dashTopicsList" class="relative grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5 flex-1" role="tablist" aria-label="หัวข้อแดชบอร์ดสถิติทั่วประเทศ">
+              <!-- Populated dynamically with localized 5 interactive topics + gliding glass pill -->
             </div>
 
             <div class="px-1 pt-1 space-y-1">
               <div class="dash-auto-track">
-                <div id="dashAutoFillBar" class="dash-auto-fill is-running"></div>
+                <div id="dashAutoFillBar" class="dash-auto-fill"></div>
               </div>
               <div class="flex items-center justify-between font-mono text-[9px] text-slate-400">
                 <span>PDPA ZERO-PII</span>
@@ -1489,12 +1682,19 @@
       });
 
       // Live Firestore Store (Starts Empty — Zero Hardcoded Demo Data)
+      var DASH_AUTO_DURATION_MS = 6500;
       var dashState = {
         activeTopic: 'overview',
         pickedRegionId: 'R13',
         mapMood: 'dawn',
         autoCycle: true,
         autoTimer: null,
+        autoPausedByHover: false,
+        autoRemainingMs: DASH_AUTO_DURATION_MS,
+        autoStartTs: 0,
+        transitionToken: 0,
+        isTransitioning: false,
+        renderedLang: '',
         syncStatus: 'connecting', // connecting | live_users | live_summary | offline
         lastSyncIso: '',
         liveUsers: [],
@@ -2275,31 +2475,26 @@
       }
 
       function refreshDashCurrentViewLive() {
+        if (dashState.isTransitioning) return;
         if (dashState.activeTopic === 'regions' && activeMiniMapEngine && document.getElementById('dashRegionStatsPane')) {
           renderRegionStatsPaneOnly();
         } else {
-          renderDashFrame2();
+          renderDashFrame2(false);
         }
       }
 
-      var currentLang = (window.__COERJ_INIT_LANG === 'en') ? 'en' : 'th';
-      // Logo safe loader (Cloudinary primary with graceful fallbacks)
-      var LOGO_SOURCES = [
-        'https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png',
-        './loko-rachw-th-s-chmph.png',
-        'https://www.coerj.com/loko-rachw-th-s-chmph.png',
-        'https://placehold.co/160x160/ffffff/c83357?text=RJ'
-      ];
+      // ======================================================================
+      // 2B. GLOBAL STATE, SAFE LOGO FALLBACK & DOM REFERENCES
+      // ======================================================================
+      var currentLang = window.__COERJ_INIT_LANG === 'en' ? 'en' : 'th';
 
       function bindSafeRajavithiLogos() {
-        document.querySelectorAll('img[data-rj-logo="1"]').forEach(function (img) {
-          var idx = 0;
-          img.onerror = function () {
-            idx += 1;
-            if (idx < LOGO_SOURCES.length) img.src = LOGO_SOURCES[idx];
-            else img.onerror = null;
-          };
-          img.src = LOGO_SOURCES[0];
+        document.querySelectorAll('img[data-rj-logo]').forEach(function (img) {
+          img.addEventListener('error', function () {
+            if (img.dataset.fallbackApplied === '1') return;
+            img.dataset.fallbackApplied = '1';
+            img.src = 'https://placehold.co/120x120/ffffff/be123c?text=RJ';
+          });
         });
       }
       bindSafeRajavithiLogos();
@@ -2394,34 +2589,109 @@
         } catch (_) {}
       }
 
-      function renderDashFrame1() {
+      function syncDashActivePill(instant) {
         if (!dashTopicsList) return;
-        dashTopicsList.innerHTML = DASH_TOPICS.map(function (tp) {
-          var active = tp.id === dashState.activeTopic;
-          return (
-            '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" data-dash-topic="' + tp.id + '" class="dash-topic-btn ' + (active ? 'is-active' : '') + '">' +
-              '<span class="dash-topic-icon">' + tp.icon + '</span>' +
-              '<span class="min-w-0 flex-1 leading-tight">' +
-                '<span class="font-display font-bold text-xs sm:text-[12.5px] block truncate">' + escapeHtml(isEn() ? tp.en : tp.th) + '</span>' +
-                '<span class="text-[10px] text-slate-300/80 block truncate mt-0.5">' + escapeHtml(isEn() ? tp.subEN : tp.subTH) + '</span>' +
-              '</span>' +
-              '<span class="text-[11px] font-bold ' + (active ? 'text-amber-200' : 'text-slate-500') + '">›</span>' +
-            '</button>'
-          );
-        }).join('');
+        var pill = document.getElementById('dashActiveGlassPill');
+        var activeBtn = dashTopicsList.querySelector('.dash-topic-btn[data-dash-topic="' + dashState.activeTopic + '"]');
+        if (!pill || !activeBtn) return;
+
+        var x = activeBtn.offsetLeft;
+        var y = activeBtn.offsetTop;
+        var w = activeBtn.offsetWidth;
+        var h = activeBtn.offsetHeight;
+        if (w <= 0 || h <= 0) return;
+
+        if (instant) pill.classList.add('is-instant');
+        pill.style.width = w + 'px';
+        pill.style.height = h + 'px';
+        pill.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
+        pill.style.opacity = '1';
+        if (instant) {
+          void pill.offsetWidth;
+          pill.classList.remove('is-instant');
+        }
+      }
+
+      function updateDashFrame1ActiveState(instantPill) {
+        if (!dashTopicsList) return;
+        dashTopicsList.querySelectorAll('[data-dash-topic]').forEach(function (btn) {
+          var active = btn.getAttribute('data-dash-topic') === dashState.activeTopic;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          var arrow = btn.querySelector('.dash-topic-arrow');
+          if (arrow) {
+            arrow.className = 'dash-topic-arrow text-[11px] font-normal ' + (active ? 'text-amber-200' : 'text-slate-500');
+          }
+        });
+        requestAnimationFrame(function () { syncDashActivePill(instantPill); });
+      }
+
+      function switchDashTopicSmooth(nextId, opts) {
+        var o = opts || {};
+        if (!nextId || nextId === dashState.activeTopic) return;
+        var myToken = ++dashState.transitionToken;
+        dashState.activeTopic = nextId;
+        dashState.isTransitioning = true;
+
+        updateDashFrame1ActiveState(false);
+
+        if (dashFrame2Stage) {
+          dashFrame2Stage.classList.add('is-exiting');
+          setTimeout(function () {
+            if (dashState.transitionToken !== myToken) return;
+            dashFrame2Stage.classList.remove('is-exiting');
+            renderDashFrame2(true);
+            dashState.isTransitioning = false;
+            if (o.fromAuto && dashState.autoCycle) {
+              scheduleNextAutoTick(DASH_AUTO_DURATION_MS);
+            }
+          }, 235);
+        } else {
+          renderDashFrame2(true);
+          dashState.isTransitioning = false;
+          if (o.fromAuto && dashState.autoCycle) {
+            scheduleNextAutoTick(DASH_AUTO_DURATION_MS);
+          }
+        }
+      }
+
+      function renderDashFrame1(forceRebuild) {
+        if (!dashTopicsList) return;
+        var needBuild = forceRebuild || dashState.renderedLang !== currentLang || !dashTopicsList.querySelector('.dash-topic-btn');
+        if (!needBuild) {
+          updateDashFrame1ActiveState(false);
+          return;
+        }
+        dashState.renderedLang = currentLang;
+
+        dashTopicsList.innerHTML =
+          '<div id="dashActiveGlassPill" class="dash-active-pill" aria-hidden="true"></div>' +
+          DASH_TOPICS.map(function (tp) {
+            var active = tp.id === dashState.activeTopic;
+            return (
+              '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" data-dash-topic="' + tp.id + '" class="dash-topic-btn ' + (active ? 'is-active' : '') + '">' +
+                '<span class="dash-topic-icon">' + tp.icon + '</span>' +
+                '<span class="min-w-0 flex-1 leading-tight">' +
+                  '<span class="font-display font-normal text-xs sm:text-[12.5px] block truncate">' + escapeHtml(isEn() ? tp.en : tp.th) + '</span>' +
+                  '<span class="text-[10px] font-light text-slate-300/80 block truncate mt-0.5">' + escapeHtml(isEn() ? tp.subEN : tp.subTH) + '</span>' +
+                '</span>' +
+                '<span class="dash-topic-arrow text-[11px] font-normal ' + (active ? 'text-amber-200' : 'text-slate-500') + '">›</span>' +
+              '</button>'
+            );
+          }).join('');
 
         dashTopicsList.querySelectorAll('[data-dash-topic]').forEach(function (btn) {
           btn.addEventListener('click', function (ev) {
             ev.stopPropagation();
             var nextId = btn.getAttribute('data-dash-topic');
             if (nextId === dashState.activeTopic) return;
-            dashState.activeTopic = nextId;
             if (dashState.autoCycle) setDashAutoCycle(false);
             playDashTickChime();
-            renderDashFrame1();
-            renderDashFrame2();
+            switchDashTopicSmooth(nextId, { fromAuto: false });
           });
         });
+
+        requestAnimationFrame(function () { syncDashActivePill(true); });
       }
 
       function renderRegionStatsPaneOnly() {
@@ -2435,25 +2705,27 @@
         pane.innerHTML =
           '<div>' +
             '<div class="flex items-center gap-2">' +
-              '<span class="font-mono text-[9.5px] font-bold px-2.5 py-0.5 rounded-full bg-amber-200/18 text-amber-100 border border-amber-200/45">' + picked.id + ' • LIVE</span>' +
-              '<span class="font-mono text-[9.5px] text-teal-200/85">ORGAN CLOUD 2.0</span>' +
+              '<span class="font-mono text-[9.5px] font-normal px-2.5 py-0.5 rounded-full bg-amber-200/18 text-amber-100 border border-amber-200/45">' + picked.id + ' • LIVE</span>' +
+              '<span class="font-mono text-[9.5px] font-light text-teal-200/85">ORGAN CLOUD 2.0</span>' +
             '</div>' +
-            '<h3 class="font-display font-extrabold text-base sm:text-lg text-white m-0 mt-1.5 tracking-tight">' + escapeHtml(en ? picked.en : picked.th) + '</h3>' +
-            '<p class="text-[11px] text-slate-300/90 m-0 mt-0.5">' + (en ? ('Active Hospitals in Region: ' + (rm.hospCount || 0) + ' sites') : ('โรงพยาบาลที่มีผู้เรียนในเขต: ' + (rm.hospCount || 0) + ' แห่ง')) + '</p>' +
+            '<h3 class="font-display font-normal text-base sm:text-lg text-white m-0 mt-1.5 tracking-tight">' + escapeHtml(en ? picked.en : picked.th) + '</h3>' +
+            '<p class="text-[11px] font-light text-slate-300/90 m-0 mt-0.5">' + (en ? ('Active Hospitals in Region: ' + (rm.hospCount || 0) + ' sites') : ('โรงพยาบาลที่มีผู้เรียนในเขต: ' + (rm.hospCount || 0) + ' แห่ง')) + '</p>' +
           '</div>' +
           '<div class="grid grid-cols-2 gap-2.5">' +
-            '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300">' + (en ? 'Learners' : 'ผู้เรียนจริง') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-teal-200 tabular-nums" data-count-to="' + rm.learners + '">0</div></div>' +
-            '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300">' + (en ? 'Certified' : 'สอบผ่านแล้ว') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-sky-200 tabular-nums" data-count-to="' + rm.passed + '">0</div></div>' +
-            '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300">' + (en ? 'Pass Rate' : 'อัตราผ่านเกณฑ์') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-amber-200 tabular-nums">' + (rm.learners > 0 ? (rm.passPct + '%') : '-') + '</div></div>' +
-            '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300">' + (en ? 'AI Lab Avg' : 'เฉลี่ย AI Lab') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-rose-200 tabular-nums">' + (rm.osceAvg !== null ? (rm.osceAvg + '/100') : '-') + '</div></div>' +
+            '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Learners' : 'ผู้เรียนจริง') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-teal-200" data-count-to="' + rm.learners + '">0</div></div>' +
+            '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Certified' : 'สอบผ่านแล้ว') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-sky-200" data-count-to="' + rm.passed + '">0</div></div>' +
+            '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Pass Rate' : 'อัตราผ่านเกณฑ์') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-amber-200">' + (rm.learners > 0 ? (rm.passPct + '%') : '-') + '</div></div>' +
+            '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'AI Lab Avg' : 'เฉลี่ย AI Lab') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-rose-200">' + (rm.osceAvg !== null ? (rm.osceAvg + '/100') : '-') + '</div></div>' +
           '</div>';
         animateCountUps(pane);
       }
 
-      function renderDashFrame2() {
+      function renderDashFrame2(animateEnter) {
         if (!dashFrame2Stage) return;
         destroyActiveMiniMap();
 
+        var useAnim = animateEnter !== false;
+        var animCls = useAnim ? 'dash-stage-enter ' : '';
         var topic = dashState.activeTopic;
         var en = isEn();
         var m = computeLiveDashMetrics();
@@ -2477,41 +2749,41 @@
           var enArea = enPts.length ? (enLine + ' L' + enPts[enPts.length - 1][0] + ',' + (H - padY) + ' L' + enPts[0][0] + ',' + (H - padY) + ' Z') : '';
           var paLine = paPts.length ? paPts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]; }).join(' ') : 'M16,64 L404,64';
           var xLbls = enPts.map(function (p) {
-            return '<text x="' + p[0] + '" y="' + (H - 1) + '" text-anchor="middle" font-size="8.5" fill="rgba(226,232,240,0.70)">' + (en ? p[2].en : p[2].th) + '</text>';
+            return '<text x="' + p[0] + '" y="' + (H - 1) + '" text-anchor="middle" font-size="8.5" font-weight="300" fill="rgba(226,232,240,0.70)">' + (en ? p[2].en : p[2].th) + '</text>';
           }).join('');
 
           html =
-            '<div class="dash-stage-enter flex-1 flex flex-col justify-between gap-3">' +
+            '<div class="' + animCls + 'flex-1 flex flex-col justify-between gap-3">' +
               '<div class="flex flex-wrap items-center justify-between gap-2">' +
                 '<div>' +
-                  '<span class="font-mono text-[9.5px] font-bold uppercase text-teal-300 tracking-wider">02 • LIVE FIRESTORE NATIONAL TELEMETRY</span>' +
-                  '<h3 class="font-display font-extrabold text-sm sm:text-base text-white m-0">' + (en ? 'Live National Usage & Learning Overview' : 'ภาพรวมสถิติการเรียนรู้จริงทั่วประเทศ (Live)') + '</h3>' +
+                  '<span class="font-mono text-[9.5px] font-light uppercase text-teal-300 tracking-wider">02 • LIVE FIRESTORE NATIONAL TELEMETRY</span>' +
+                  '<h3 class="font-display font-normal text-sm sm:text-base text-white m-0">' + (en ? 'Live National Usage & Learning Overview' : 'ภาพรวมสถิติการเรียนรู้จริงทั่วประเทศ (Live)') + '</h3>' +
                 '</div>' +
-                '<span class="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-300/30">' + (m.total > 0 ? (m.passRate + '% PASS') : 'REAL-TIME') + '</span>' +
+                '<span class="font-mono text-[10px] font-normal px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-300/30">' + (m.total > 0 ? (m.passRate + '% PASS') : 'REAL-TIME') + '</span>' +
               '</div>' +
               '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' +
-                '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300 font-display font-semibold">' + (en ? 'Enrolled' : 'ผู้เรียนจริง') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-teal-300 tabular-nums mt-0.5" data-count-to="' + m.total + '">0</div><div class="text-[9.5px] text-slate-400 mt-0.5">elearning_users</div></div>' +
-                '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300 font-display font-semibold">' + (en ? 'Certified' : 'สอบผ่าน / QR') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-amber-200 tabular-nums mt-0.5" data-count-to="' + m.passed + '">0</div><div class="text-[9.5px] text-emerald-300 mt-0.5">' + (m.total > 0 ? (m.passRate + '% pass') : '-') + '</div></div>' +
-                '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300 font-display font-semibold">' + (en ? 'AI Skill Lab' : 'เฉลี่ย AI Lab') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-rose-300 tabular-nums mt-0.5">' + (m.avgOsce !== null ? (m.avgOsce.toFixed(1) + '/100') : '-') + '</div><div class="text-[9.5px] text-slate-400 mt-0.5">5-Axis OSCE</div></div>' +
-                '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300 font-display font-semibold">' + (en ? 'Onsite / MDT' : 'Onsite / MDT') + '</div><div class="font-mono font-extrabold text-lg sm:text-xl text-sky-300 tabular-nums mt-0.5" data-count-to="' + m.onsiteCount + '">0</div><div class="text-[9.5px] text-slate-400 mt-0.5">onsite_registrations</div></div>' +
+                '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Enrolled' : 'ผู้เรียนจริง') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-teal-300 mt-0.5" data-count-to="' + m.total + '">0</div><div class="text-[9.5px] font-light text-slate-400 mt-0.5">elearning_users</div></div>' +
+                '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Certified' : 'สอบผ่าน / QR') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-amber-200 mt-0.5" data-count-to="' + m.passed + '">0</div><div class="text-[9.5px] font-light text-emerald-300 mt-0.5">' + (m.total > 0 ? (m.passRate + '% pass') : '-') + '</div></div>' +
+                '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'AI Skill Lab' : 'เฉลี่ย AI Lab') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-rose-300 mt-0.5">' + (m.avgOsce !== null ? (m.avgOsce.toFixed(1) + '/100') : '-') + '</div><div class="text-[9.5px] font-light text-slate-400 mt-0.5">5-Axis OSCE</div></div>' +
+                '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Onsite / MDT' : 'Onsite / MDT') + '</div><div class="apple-thin-num text-xl sm:text-2xl text-sky-300 mt-0.5" data-count-to="' + m.onsiteCount + '">0</div><div class="text-[9.5px] font-light text-slate-400 mt-0.5">onsite_registrations</div></div>' +
               '</div>' +
               '<div class="rounded-2xl bg-black/35 border border-white/10 p-3 space-y-1.5">' +
                 '<div class="flex items-center justify-between text-[10.5px]">' +
-                  '<span class="font-display font-bold text-slate-200">' + (en ? 'Real 6-Month Velocity: Enrolled vs. Certified' : 'กราฟจริง 6 เดือนล่าสุด: ผู้ลงทะเบียน เทียบกับ ผู้สอบผ่าน') + '</span>' +
-                  '<span class="font-mono text-[10px] text-teal-300">LIVE FIRESTORE</span>' +
+                  '<span class="font-display font-light text-slate-200">' + (en ? 'Real 6-Month Velocity: Enrolled vs. Certified' : 'กราฟจริง 6 เดือนล่าสุด: ผู้ลงทะเบียน เทียบกับ ผู้สอบผ่าน') + '</span>' +
+                  '<span class="font-mono text-[10px] font-light text-teal-300">LIVE FIRESTORE</span>' +
                 '</div>' +
                 '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full h-[74px] block">' +
-                  '<defs><linearGradient id="ovSkyLive" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>' +
+                  '<defs><linearGradient id="ovSkyLive" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>' +
                   (enArea ? '<path d="' + enArea + '" fill="url(#ovSkyLive)"/>' : '') +
-                  '<path d="' + enLine + '" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>' +
-                  '<path d="' + paLine + '" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round"/>' +
+                  '<path d="' + enLine + '" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round"/>' +
+                  '<path d="' + paLine + '" fill="none" stroke="#5eead4" stroke-width="2.1" stroke-linecap="round"/>' +
                   xLbls +
                 '</svg>' +
               '</div>' +
             '</div>';
         } else if (topic === 'regions') {
           html =
-            '<div class="dash-stage-enter flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">' +
+            '<div class="' + animCls + 'flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">' +
               '<div class="sm:col-span-5">' +
                 '<div id="miniThGpuStage" class="mini-th-gpu-stage">' +
                   '<canvas id="miniThTerrainCv" class="mini-th-canvas"></canvas>' +
@@ -2542,30 +2814,30 @@
             { s: 'STEP 5', th: 'รับใบประกาศฯ QR & CNEU', en: 'QR Bilingual Certificate', val: m.funnel.cert, pct: pctOf(m.funnel.cert), grad: 'from-rose-400 to-amber-300' }
           ];
           html =
-            '<div class="dash-stage-enter flex-1 flex flex-col justify-between gap-2.5">' +
+            '<div class="' + animCls + 'flex-1 flex flex-col justify-between gap-2.5">' +
               '<div class="flex items-center justify-between gap-2">' +
                 '<div>' +
-                  '<span class="font-mono text-[9.5px] font-bold uppercase text-cyan-300">02 • LIVE CONVERSION FUNNEL</span>' +
-                  '<h3 class="font-display font-extrabold text-sm sm:text-base text-white m-0">' + (en ? 'Live 5-Step Clinical Learning Path' : 'เส้นทางความสำเร็จการเรียนรู้ 5 ขั้นตอน (ข้อมูลจริง)') + '</h3>' +
+                  '<span class="font-mono text-[9.5px] font-light uppercase text-cyan-300">02 • LIVE CONVERSION FUNNEL</span>' +
+                  '<h3 class="font-display font-normal text-sm sm:text-base text-white m-0">' + (en ? 'Live 5-Step Clinical Learning Path' : 'เส้นทางความสำเร็จการเรียนรู้ 5 ขั้นตอน (ข้อมูลจริง)') + '</h3>' +
                 '</div>' +
-                '<span class="font-mono text-xs font-extrabold text-emerald-300">' + (m.total > 0 ? (m.passRate + '%') : '-') + '</span>' +
+                '<span class="apple-thin-num text-base text-emerald-300">' + (m.total > 0 ? (m.passRate + '%') : '-') + '</span>' +
               '</div>' +
               '<div class="space-y-2">' +
                 steps.map(function (st) {
                   return (
                     '<div class="space-y-1">' +
                       '<div class="flex items-center justify-between text-[11px]">' +
-                        '<span class="font-display font-semibold text-slate-100 truncate"><span class="font-mono text-[9.5px] text-teal-300 mr-1.5">' + st.s + '</span>' + escapeHtml(en ? st.en : st.th) + '</span>' +
-                        '<span class="font-mono text-[10.5px] text-amber-100 shrink-0 tabular-nums">' + st.val.toLocaleString('en-US') + ' <span class="text-slate-400">(' + st.pct + '%)</span></span>' +
+                        '<span class="font-display font-light text-slate-100 truncate"><span class="font-mono text-[9.5px] text-teal-300 mr-1.5">' + st.s + '</span>' + escapeHtml(en ? st.en : st.th) + '</span>' +
+                        '<span class="font-mono text-[10.5px] font-light text-amber-100 shrink-0 tabular-nums">' + st.val.toLocaleString('en-US') + ' <span class="text-slate-400">(' + st.pct + '%)</span></span>' +
                       '</div>' +
-                      '<div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="dash-bar-anim h-full rounded-full bg-gradient-to-r ' + st.grad + '" data-bar-w="' + st.pct + '%"></div></div>' +
+                      '<div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="dash-bar-anim h-full rounded-full bg-gradient-to-r ' + st.grad + '" data-bar-w="' + st.pct + '%"></div></div>' +
                     '</div>'
                   );
                 }).join('') +
               '</div>' +
               '<div class="rounded-xl bg-white/6 border border-white/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">' +
-                '<span class="text-teal-200 font-bold">📊 ' + (en ? 'Live Breakdown:' : 'สัดส่วนจริง:') + '</span>' +
-                '<span class="font-mono text-slate-200">TH: ' + m.counts.thai + ' • INTL: ' + m.counts.intl + ' • Exempt: ' + m.counts.exempt + '</span>' +
+                '<span class="text-teal-200 font-normal">📊 ' + (en ? 'Live Breakdown:' : 'สัดส่วนจริง:') + '</span>' +
+                '<span class="font-mono font-light text-slate-200">TH: ' + m.counts.thai + ' • INTL: ' + m.counts.intl + ' • Exempt: ' + m.counts.exempt + '</span>' +
               '</div>' +
             '</div>';
         } else if (topic === 'skilllab') {
@@ -2577,35 +2849,35 @@
             return [(cx + Math.cos(a) * rm * r).toFixed(1), (cy + Math.sin(a) * rm * r).toFixed(1)];
           };
           var rings = [0.33, 0.66, 1].map(function (lv) {
-            return '<polygon points="' + axes.map(function (_, i) { return pt(i, lv).join(','); }).join(' ') + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>';
+            return '<polygon points="' + axes.map(function (_, i) { return pt(i, lv).join(','); }).join(' ') + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9"/>';
           }).join('');
           var labelsSvg = axes.map(function (ax, i) {
             var p = pt(i, 1.28);
-            return '<text x="' + p[0] + '" y="' + p[1] + '" text-anchor="middle" dominant-baseline="middle" fill="#e2e8f0" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700">' + ax.k + '</text>';
+            return '<text x="' + p[0] + '" y="' + p[1] + '" text-anchor="middle" dominant-baseline="middle" fill="#e2e8f0" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="400">' + ax.k + '</text>';
           }).join('');
           var polyPts = hasAxis ? axes.map(function (ax, i) { return pt(i, (ax.v || 0) / 100).join(','); }).join(' ') : '';
 
           html =
-            '<div class="dash-stage-enter flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">' +
+            '<div class="' + animCls + 'flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">' +
               '<div class="sm:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-black/35 border border-white/10 p-2">' +
                 '<svg viewBox="0 0 184 176" class="w-full max-w-[180px] h-auto block">' +
                   rings + labelsSvg +
-                  (polyPts ? '<polygon points="' + polyPts + '" fill="rgba(94,234,212,0.28)" stroke="#5eead4" stroke-width="2.2"/>' : '') +
+                  (polyPts ? '<polygon points="' + polyPts + '" fill="rgba(94,234,212,0.24)" stroke="#5eead4" stroke-width="1.8"/>' : '') +
                 '</svg>' +
-                '<span class="font-mono text-[10px] font-bold text-rose-300">AVG OSCE: ' + (m.avgOsce !== null ? (m.avgOsce.toFixed(1) + ' / 100') : '-') + '</span>' +
+                '<span class="font-mono text-[10px] font-light text-rose-300">AVG OSCE: ' + (m.avgOsce !== null ? (m.avgOsce.toFixed(1) + ' / 100') : '-') + '</span>' +
               '</div>' +
               '<div class="sm:col-span-7 flex flex-col justify-between gap-2.5">' +
                 '<div>' +
-                  '<span class="font-mono text-[9.5px] font-bold uppercase text-rose-300">02 • LIVE 3D AI SKILL LAB (NICHA)</span>' +
-                  '<h3 class="font-display font-extrabold text-sm sm:text-base text-white m-0">' + (en ? 'Live 5-Axis Empathy & Confidence Impact' : 'ผลสมรรถนะสื่อสาร 5 แกน (ข้อมูลจริง)') + '</h3>' +
+                  '<span class="font-mono text-[9.5px] font-light uppercase text-rose-300">02 • LIVE 3D AI SKILL LAB (NICHA)</span>' +
+                  '<h3 class="font-display font-normal text-sm sm:text-base text-white m-0">' + (en ? 'Live 5-Axis Empathy & Confidence Impact' : 'ผลสมรรถนะสื่อสาร 5 แกน (ข้อมูลจริง)') + '</h3>' +
                 '</div>' +
                 '<div class="grid grid-cols-2 gap-2">' +
-                  '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300">' + (en ? 'Pre → Post Lift' : 'ความมั่นใจเปลี่ยน') + '</div><div class="font-mono font-extrabold text-lg text-emerald-300">' + (m.growth !== null ? ((m.growth >= 0 ? '+' : '') + m.growth.toFixed(2)) : '-') + '</div><div class="text-[9.5px] text-slate-400">' + (m.avgPre !== null && m.avgPost !== null ? (m.avgPre.toFixed(1) + ' → ' + m.avgPost.toFixed(1) + ' / 5.0') : 'Pre → Post') + '</div></div>' +
-                  '<div class="dash-kpi-tile"><div class="text-[10px] text-slate-300">' + (en ? 'Peaceful Consent' : 'ครอบครัวยินยอม') + '</div><div class="font-mono font-extrabold text-lg text-amber-200">' + (m.consentPct !== null ? (m.consentPct + '%') : '-') + '</div><div class="text-[9.5px] text-slate-400">SPIKES &amp; Decoupling</div></div>' +
+                  '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Pre → Post Lift' : 'ความมั่นใจเปลี่ยน') + '</div><div class="apple-thin-num text-xl text-emerald-300">' + (m.growth !== null ? ((m.growth >= 0 ? '+' : '') + m.growth.toFixed(2)) : '-') + '</div><div class="text-[9.5px] font-light text-slate-400">' + (m.avgPre !== null && m.avgPost !== null ? (m.avgPre.toFixed(1) + ' → ' + m.avgPost.toFixed(1) + ' / 5.0') : 'Pre → Post') + '</div></div>' +
+                  '<div class="dash-kpi-tile"><div class="text-[10px] font-light text-slate-300">' + (en ? 'Peaceful Consent' : 'ครอบครัวยินยอม') + '</div><div class="apple-thin-num text-xl text-amber-200">' + (m.consentPct !== null ? (m.consentPct + '%') : '-') + '</div><div class="text-[9.5px] font-light text-slate-400">SPIKES &amp; Decoupling</div></div>' +
                 '</div>' +
                 '<div class="space-y-1.5">' +
                   axes.slice(0, 3).map(function (ax) {
-                    return '<div class="flex items-center gap-2 text-[10.5px]"><span class="w-20 font-mono text-slate-300">' + ax.k + '</span><div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="dash-bar-anim h-full rounded-full bg-gradient-to-r from-rose-400 to-teal-300" data-bar-w="' + (ax.v || 0) + '%"></div></div><b class="font-mono text-teal-200">' + (ax.v !== null ? (ax.v + '%') : '-') + '</b></div>';
+                    return '<div class="flex items-center gap-2 text-[10.5px]"><span class="w-20 font-mono font-light text-slate-300">' + ax.k + '</span><div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="dash-bar-anim h-full rounded-full bg-gradient-to-r from-rose-400 to-teal-300" data-bar-w="' + (ax.v || 0) + '%"></div></div><span class="font-mono font-normal text-teal-200">' + (ax.v !== null ? (ax.v + '%') : '-') + '</span></div>';
                   }).join('') +
                 '</div>' +
               '</div>' +
@@ -2613,94 +2885,148 @@
         } else {
           var events = m.recentEvents || [];
           html =
-            '<div class="dash-stage-enter flex-1 flex flex-col justify-between gap-2.5">' +
+            '<div class="' + animCls + 'flex-1 flex flex-col justify-between gap-2.5">' +
               '<div class="flex items-center justify-between gap-2">' +
                 '<div>' +
-                  '<span class="font-mono text-[9.5px] font-bold uppercase text-amber-200">02 • LIVE ANONYMIZED TELEMETRY</span>' +
-                  '<h3 class="font-display font-extrabold text-sm sm:text-base text-white m-0">' + (en ? 'Recent Real-Time Hospital Activity' : 'ความเคลื่อนไหวจริงล่าสุดทั่วประเทศ (Zero-PII)') + '</h3>' +
+                  '<span class="font-mono text-[9.5px] font-light uppercase text-amber-200">02 • LIVE ANONYMIZED TELEMETRY</span>' +
+                  '<h3 class="font-display font-normal text-sm sm:text-base text-white m-0">' + (en ? 'Recent Real-Time Hospital Activity' : 'ความเคลื่อนไหวจริงล่าสุดทั่วประเทศ (Zero-PII)') + '</h3>' +
                 '</div>' +
-                '<span class="font-mono text-[10px] text-emerald-300">● REAL-TIME</span>' +
+                '<span class="font-mono text-[10px] font-light text-emerald-300">● REAL-TIME</span>' +
               '</div>' +
-              '<div class="space-y-1.5 max-h-[215px] overflow-y-auto custom-scrollbar pr-1">' +
+              '<div class="space-y-1.5 max-h-[215px] overflow-y-auto no-scrollbar pr-1">' +
                 (events.length > 0
                   ? events.map(function (ev) {
                       var dt = new Date(ev.ts);
                       var tStr = isNaN(dt.getTime()) ? '-' : dt.toLocaleDateString(en ? 'en-GB' : 'th-TH', { day: 'numeric', month: 'short' });
                       return (
-                        '<div class="flex items-center justify-between gap-2 rounded-xl bg-white/6 border border-white/10 px-3 py-2 text-[11px]">' +
+                        '<div class="rounded-xl bg-white/6 border border-white/10 px-3 py-2 flex items-center justify-between gap-2 text-[11px]">' +
                           '<div class="flex items-center gap-2 min-w-0">' +
-                            '<span class="font-mono text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-black/40 shrink-0" style="color:' + ev.col + ';">' + ev.tag + '</span>' +
-                            '<span class="font-mono text-[9.5px] text-teal-300 shrink-0">' + ev.reg + '</span>' +
-                            '<span class="text-slate-100 truncate">' + escapeHtml(en ? ev.en : ev.th) + '</span>' +
+                            '<span class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-white/10 shrink-0" style="color:' + ev.col + ';">' + ev.tag + '</span>' +
+                            '<span class="font-mono text-[9.5px] text-teal-200 shrink-0">' + ev.reg + '</span>' +
+                            '<span class="font-light text-slate-100 truncate">' + escapeHtml(en ? ev.en : ev.th) + '</span>' +
                           '</div>' +
-                          '<span class="font-mono text-[9.5px] text-slate-400 shrink-0">' + escapeHtml(tStr) + '</span>' +
+                          '<span class="font-mono text-[9.5px] font-light text-slate-400 shrink-0">' + escapeHtml(tStr) + '</span>' +
                         '</div>'
                       );
                     }).join('')
-                  : '<div class="rounded-xl bg-white/5 border border-white/10 p-6 text-center text-xs text-slate-300">' +
-                      (dashState.syncStatus === 'connecting'
-                        ? (en ? '⏳ Connecting to live Firestore stream...' : '⏳ กำลังเชื่อมต่อข้อมูลสดจาก Firestore...')
-                        : (en ? 'No recent live activity records yet.' : 'ยังไม่มีรายการความเคลื่อนไหวล่าสุดในฐานข้อมูลค่ะ')) +
+                  : '<div class="rounded-2xl bg-white/5 border border-white/10 p-6 text-center text-xs font-light text-slate-300">' +
+                      (en ? 'Connected to Firestore Live — waiting for the next anonymized learner activity.' : 'เชื่อมต่อข้อมูลสด Firestore เรียบร้อย — รอความเคลื่อนไหวล่าสุดจากผู้เรียนทั่วประเทศค่ะ') +
                     '</div>') +
+              '</div>' +
+              '<div class="rounded-xl bg-white/6 border border-white/10 px-3 py-2 flex items-center justify-between text-[10px] font-mono font-light text-slate-300">' +
+                '<span>🔒 ZERO-PII STREAM</span>' +
+                '<span class="text-teal-200">' + m.total.toLocaleString('en-US') + ' LIVE RECORDS</span>' +
               '</div>' +
             '</div>';
         }
 
         dashFrame2Stage.innerHTML = html;
+        animateCountUps(dashFrame2Stage);
+        animateFillBars(dashFrame2Stage);
 
         if (topic === 'regions') {
           renderRegionStatsPaneOnly();
-          var stEl = document.getElementById('miniThGpuStage');
-          var tCv = document.getElementById('miniThTerrainCv');
-          var oCv = document.getElementById('miniThOverlayCv');
-          var bEl = document.getElementById('miniGpuBadge');
-          if (stEl && tCv && oCv) {
-            activeMiniMapEngine = mountMiniThailandWebGPU(stEl, tCv, oCv, bEl, function (regId) {
-              if (regId === dashState.pickedRegionId) return;
-              dashState.pickedRegionId = regId;
-              if (dashState.autoCycle) setDashAutoCycle(false);
+          var mStage = document.getElementById('miniThGpuStage');
+          var mTer = document.getElementById('miniThTerrainCv');
+          var mOvr = document.getElementById('miniThOverlayCv');
+          var mBadge = document.getElementById('miniGpuBadge');
+          if (mStage && mTer && mOvr) {
+            activeMiniMapEngine = mountMiniThailandWebGPU(mStage, mTer, mOvr, mBadge, function (pickedId) {
+              dashState.pickedRegionId = pickedId;
+              if (activeMiniMapEngine) activeMiniMapEngine.setSelectedId(pickedId);
               playDashTickChime();
-              if (activeMiniMapEngine) activeMiniMapEngine.setSelectedId(regId);
               renderRegionStatsPaneOnly();
             });
-            stEl.querySelectorAll('[data-mini-mood]').forEach(function (mb) {
-              mb.addEventListener('click', function (ev) {
-                ev.stopPropagation();
-                var md = mb.getAttribute('data-mini-mood') || 'dawn';
-                dashState.mapMood = md;
-                stEl.querySelectorAll('[data-mini-mood]').forEach(function (b) { b.classList.toggle('is-active', b === mb); });
-                if (activeMiniMapEngine) activeMiniMapEngine.setMood(md);
-              });
-            });
           }
-        } else {
-          animateCountUps(dashFrame2Stage);
-          animateFillBars(dashFrame2Stage);
+          dashFrame2Stage.querySelectorAll('[data-mini-mood]').forEach(function (btn) {
+            btn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              var nextMood = btn.getAttribute('data-mini-mood') || 'dawn';
+              dashState.mapMood = nextMood;
+              dashFrame2Stage.querySelectorAll('[data-mini-mood]').forEach(function (b) {
+                b.classList.toggle('is-active', b === btn);
+              });
+              if (activeMiniMapEngine) activeMiniMapEngine.setMood(nextMood);
+            });
+          });
         }
+      }
+
+      function setAutoBarProgress(ratio, durationMs) {
+        if (!dashAutoFillBar) return;
+        var clamped = Math.max(0, Math.min(1, ratio));
+        if (!durationMs || durationMs <= 0) {
+          dashAutoFillBar.style.transition = 'none';
+          dashAutoFillBar.style.transform = 'scaleX(' + clamped.toFixed(4) + ')';
+          return;
+        }
+        dashAutoFillBar.style.transition = 'none';
+        dashAutoFillBar.style.transform = 'scaleX(' + clamped.toFixed(4) + ')';
+        void dashAutoFillBar.offsetWidth;
+        requestAnimationFrame(function () {
+          if (!dashAutoFillBar) return;
+          dashAutoFillBar.style.transition = 'transform ' + Math.round(durationMs) + 'ms linear';
+          dashAutoFillBar.style.transform = 'scaleX(1)';
+        });
+      }
+
+      function scheduleNextAutoTick(durationMs) {
+        clearTimeout(dashState.autoTimer);
+        dashState.autoTimer = null;
+        if (!dashState.autoCycle || dashState.autoPausedByHover) return;
+
+        var waitMs = Math.max(400, Math.round(durationMs || DASH_AUTO_DURATION_MS));
+        var startRatio = Math.max(0, Math.min(0.98, 1 - (waitMs / DASH_AUTO_DURATION_MS)));
+        dashState.autoRemainingMs = waitMs;
+        dashState.autoStartTs = performance.now();
+        setAutoBarProgress(startRatio, waitMs);
+
+        dashState.autoTimer = setTimeout(function () {
+          dashState.autoTimer = null;
+          if (!dashState.autoCycle || dashState.autoPausedByHover) return;
+          if (document.hidden || !introDismissed) {
+            scheduleNextAutoTick(DASH_AUTO_DURATION_MS);
+            return;
+          }
+          var idx = DASH_TOPICS.findIndex(function (t) { return t.id === dashState.activeTopic; });
+          var next = DASH_TOPICS[(idx + 1) % DASH_TOPICS.length];
+          switchDashTopicSmooth(next.id, { fromAuto: true });
+        }, waitMs);
       }
 
       function setDashAutoCycle(enable) {
         dashState.autoCycle = Boolean(enable);
-        clearInterval(dashState.autoTimer);
+        dashState.autoPausedByHover = false;
+        clearTimeout(dashState.autoTimer);
+        dashState.autoTimer = null;
         if (dashAutoToggleBtn) {
           dashAutoToggleBtn.textContent = dashState.autoCycle ? '⏯ AUTO: ON' : '⏸ AUTO: OFF';
           dashAutoToggleBtn.style.color = dashState.autoCycle ? '#5eead4' : '#cbd5e1';
         }
-        if (dashAutoFillBar) {
-          dashAutoFillBar.classList.remove('is-running');
-          void dashAutoFillBar.offsetWidth;
-          if (dashState.autoCycle) dashAutoFillBar.classList.add('is-running');
-        }
         if (dashState.autoCycle) {
-          dashState.autoTimer = setInterval(function () {
-            if (document.hidden || !introDismissed) return;
-            var idx = DASH_TOPICS.findIndex(function (t) { return t.id === dashState.activeTopic; });
-            var next = DASH_TOPICS[(idx + 1) % DASH_TOPICS.length];
-            dashState.activeTopic = next.id;
-            renderDashFrame1();
-            renderDashFrame2();
-          }, 6500);
+          dashState.autoRemainingMs = DASH_AUTO_DURATION_MS;
+          scheduleNextAutoTick(DASH_AUTO_DURATION_MS);
+        } else {
+          setAutoBarProgress(0, 0);
         }
+      }
+
+      if (dashboardBentoCard) {
+        dashboardBentoCard.addEventListener('pointerenter', function () {
+          if (!dashState.autoCycle || dashState.autoPausedByHover) return;
+          dashState.autoPausedByHover = true;
+          clearTimeout(dashState.autoTimer);
+          dashState.autoTimer = null;
+          var elapsed = Math.max(0, performance.now() - (dashState.autoStartTs || performance.now()));
+          dashState.autoRemainingMs = Math.max(500, dashState.autoRemainingMs - elapsed);
+          var frozenRatio = Math.max(0, Math.min(1, 1 - (dashState.autoRemainingMs / DASH_AUTO_DURATION_MS)));
+          setAutoBarProgress(frozenRatio, 0);
+        });
+        dashboardBentoCard.addEventListener('pointerleave', function () {
+          if (!dashState.autoCycle || !dashState.autoPausedByHover) return;
+          dashState.autoPausedByHover = false;
+          scheduleNextAutoTick(dashState.autoRemainingMs || DASH_AUTO_DURATION_MS);
+        });
       }
 
       if (dashAutoToggleBtn) {
@@ -2717,14 +3043,95 @@
       }
 
       // ======================================================================
-      // 3. LANGUAGE & THEME APPLICATION ACROSS ALL 4 CARDS
+      // 8B. SCROLL-REACTIVE 3D AURORA & DIRECTIONAL GLASS SHEEN ENGINE
+      // ======================================================================
+      function initPortalScrollLights() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var orbJade = document.getElementById('scrollOrbJade');
+        var orbGold = document.getElementById('scrollOrbGold');
+        var orbSky = document.getElementById('scrollOrbSky');
+        var kineticWave = document.getElementById('scrollKineticWave');
+        var progressBeam = document.getElementById('scrollProgressBeam');
+        var rootStyle = document.documentElement.style;
+        var tiles = Array.prototype.slice.call(document.querySelectorAll('.bento-tile'));
+
+        var lastY = window.scrollY || 0, smoothY = lastY, velocity = 0, smoothVel = 0, energy = 0, rafId = 0;
+
+        function tick() {
+          rafId = 0;
+          var curY = window.scrollY || 0;
+          var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var progress = Math.max(0, Math.min(1, curY / maxScroll));
+
+          var delta = curY - lastY; lastY = curY;
+          velocity = velocity * 0.78 + delta * 0.55;
+          smoothY += (curY - smoothY) * 0.14;
+          smoothVel += (velocity - smoothVel) * 0.18;
+
+          var normEnergy = Math.min(1, Math.min(60, Math.abs(smoothVel)) / 26);
+          energy += (normEnergy - energy) * 0.14;
+          var dir = smoothVel >= 0 ? 1 : -1;
+
+          rootStyle.setProperty('--scroll-p', progress.toFixed(4));
+          rootStyle.setProperty('--scroll-vel', smoothVel.toFixed(2));
+          rootStyle.setProperty('--scroll-energy', energy.toFixed(3));
+          rootStyle.setProperty('--scroll-dir', String(dir));
+
+          if (progressBeam) progressBeam.style.width = (progress * 100).toFixed(2) + '%';
+
+          var pShift = progress * 140;
+          if (orbJade) {
+            orbJade.style.transform = 'translate3d(' + (Math.sin(progress * Math.PI * 1.8) * 70 + smoothVel * 0.6).toFixed(1) + 'px,' + (pShift * 0.78 - smoothVel * 1.1).toFixed(1) + 'px,0) scale(' + (1 + energy * 0.10).toFixed(3) + ')';
+            orbJade.style.opacity = (0.56 + energy * 0.22).toFixed(2);
+          }
+          if (orbGold) {
+            orbGold.style.transform = 'translate3d(' + (-Math.sin(progress * Math.PI * 1.5) * 66 - smoothVel * 0.65).toFixed(1) + 'px,' + (-pShift * 0.58 + smoothVel * 1.2).toFixed(1) + 'px,0) scale(' + (1 + energy * 0.12).toFixed(3) + ')';
+            orbGold.style.opacity = (0.52 + energy * 0.22).toFixed(2);
+          }
+          if (orbSky) {
+            orbSky.style.transform = 'translate3d(' + (Math.cos(progress * Math.PI * 2.0) * 84 + smoothVel * 0.45).toFixed(1) + 'px,' + (-pShift * 0.48 - smoothVel * 0.95).toFixed(1) + 'px,0) scale(' + (1 + energy * 0.12).toFixed(3) + ')';
+          }
+          if (kineticWave) {
+            kineticWave.style.transform = 'translate3d(0,' + ((progress - 0.5) * 320 + smoothVel * 2.0).toFixed(1) + 'px,0) scaleY(' + (0.85 + energy * 0.55).toFixed(3) + ')';
+            kineticWave.style.opacity = (energy * 0.40).toFixed(3);
+          }
+
+          var vh = window.innerHeight || 800;
+          for (var i = 0; i < tiles.length; i++) {
+            var card = tiles[i], rect = card.getBoundingClientRect();
+            if (rect.bottom < -120 || rect.top > vh + 120) continue;
+            var ratio = (vh - rect.top) / (vh + rect.height);
+            var sheenPct = Math.max(0, Math.min(100, ratio * 110 - 5 + smoothVel * 0.35));
+            card.style.setProperty('--sheen-pos', sheenPct.toFixed(1) + '%');
+            card.style.setProperty('--sheen-o', (0.14 + energy * 0.40).toFixed(2));
+            card.style.setProperty('--rim-top', (dir > 0 ? (0.12 + energy * 0.36) : (0.06 + energy * 0.10)).toFixed(2));
+            card.style.setProperty('--rim-bot', (dir < 0 ? (0.12 + energy * 0.38) : (0.05 + energy * 0.10)).toFixed(2));
+          }
+
+          if (Math.abs(curY - smoothY) > 0.35 || Math.abs(smoothVel) > 0.12 || energy > 0.015) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            velocity = 0; smoothVel = 0; energy = 0;
+            rootStyle.setProperty('--scroll-energy', '0');
+            if (kineticWave) kineticWave.style.opacity = '0';
+          }
+        }
+
+        function wake() { if (!rafId) rafId = requestAnimationFrame(tick); }
+        window.addEventListener('scroll', wake, { passive: true });
+        window.addEventListener('resize', wake, { passive: true });
+        wake();
+      }
+
+      // ======================================================================
+      // 3. LANGUAGE SWITCHING, CROSS-DOMAIN LINKS & THEME SYNC
       // ======================================================================
       function updateCrossDomainLinks() {
         var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
         var q = '?lang=' + encodeURIComponent(currentLang) + '&theme=' + encodeURIComponent(curTheme);
-        if (videoPortalCard) videoPortalCard.setAttribute('href', WEBSITE_ORGAN_CLOUD_URL + q);
-        if (moonlitBentoCard) moonlitBentoCard.setAttribute('href', ELEARNING_URL + q);
-        if (dashFullViewLink) dashFullViewLink.setAttribute('href', FULL_DASHBOARD_URL + q);
+        if (videoPortalCard) videoPortalCard.href = WEBSITE_ORGAN_CLOUD_URL + q;
+        if (moonlitBentoCard) moonlitBentoCard.href = ELEARNING_URL + q;
+        if (dashFullViewLink) dashFullViewLink.href = FULL_DASHBOARD_URL + q;
       }
 
       function applyLanguageCopyNow() {
@@ -2732,59 +3139,59 @@
         document.title = t.docTitle;
         document.documentElement.setAttribute('lang', currentLang);
 
-        var setText = function (id, val) {
+        var setTxt = function (id, val) {
           var el = document.getElementById(id);
-          if (el) el.textContent = val;
+          if (el && typeof val === 'string') el.textContent = val;
         };
-        setText('headerSubBrand', t.headerSubBrand);
-        setText('welcomeCardBadge', t.welcomeCardBadge);
-        setText('welcomeCardSub', t.welcomeCardSub);
-        setText('welcomeCardOrg', t.welcomeCardOrg);
-        setText('welcomeMissionPill', t.welcomeMissionPill);
-        setText('dashCardTopBadge', t.dashCardTopBadge);
-        setText('dashFullViewLabel', t.dashFullViewLabel);
-        setText('dashFrame1Label', t.dashFrame1Label);
-        setText('webCardTopBadge', t.webCardTopBadge);
-        setText('webCardTopPill', t.webCardTopPill);
-        setText('webCardKicker', t.webCardKicker);
-        setText('webCardHeading', t.webCardHeading);
-        setText('webCardDesc', t.webCardDesc);
-        setText('webCardFootMeta', t.webCardFootMeta);
-        setText('webCardCtaText', t.webCardCtaText);
-        setText('elearnTopBadge', t.elearnTopBadge);
-        setText('elearnSubTag', t.elearnSubTag);
-        setText('elearnHeadlineTop', t.elearnHeadlineTop);
-        setText('fitCliffYear', t.elearnYear2027);
-        setText('elearnCtaText', t.elearnCtaText);
-        setText('portalFooter', t.portalFooter);
-        setText('seamlessVeilTitle', t.veilEntering);
-        setText('seamlessSandboxDesc', t.veilSandboxDesc);
-        setText('seamlessBackPortalBtn', t.veilBackBtn);
-
-        var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        if (themeLabel) themeLabel.textContent = curTheme === 'dark' ? t.themeLight : t.themeDark;
+        setTxt('welcomeCardBadge', t.welcomeCardBadge);
+        setTxt('welcomeCardSub', t.welcomeCardSub);
+        setTxt('welcomeCardOrg', t.welcomeCardOrg);
+        setTxt('welcomeMissionPill', t.welcomeMissionPill);
+        setTxt('dashCardTopBadge', t.dashCardTopBadge);
+        setTxt('dashFullViewLabel', t.dashFullViewLabel);
+        setTxt('dashFrame1Label', t.dashFrame1Label);
+        setTxt('webCardTopBadge', t.webCardTopBadge);
+        setTxt('webCardTopPill', t.webCardTopPill);
+        setTxt('webCardKicker', t.webCardKicker);
+        setTxt('webCardHeading', t.webCardHeading);
+        setTxt('webCardDesc', t.webCardDesc);
+        setTxt('webCardFootMeta', t.webCardFootMeta);
+        setTxt('webCardCtaText', t.webCardCtaText);
+        setTxt('elearnTopBadge', t.elearnTopBadge);
+        setTxt('elearnSubTag', t.elearnSubTag);
+        setTxt('elearnHeadlineTop', t.elearnHeadlineTop);
+        setTxt('fitCliffYear', t.elearnYear2027);
+        setTxt('elearnCtaText', t.elearnCtaText);
+        setTxt('portalFooter', t.portalFooter);
+        setTxt('seamlessSandboxDesc', t.veilSandboxDesc);
+        setTxt('seamlessBackPortalBtn', t.veilBackBtn);
 
         if (headerLangSwitch) {
           headerLangSwitch.setAttribute('data-lang', currentLang);
-          headerLangSwitch.querySelectorAll('[data-switch-lang]').forEach(function (b) {
-            var active = b.getAttribute('data-switch-lang') === currentLang;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          headerLangSwitch.querySelectorAll('[data-switch-lang]').forEach(function (btn) {
+            var active = btn.getAttribute('data-switch-lang') === currentLang;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
           });
         }
         if (introLangCapsule) {
           introLangCapsule.setAttribute('data-active-lang', currentLang);
-          introLangCapsule.querySelectorAll('[data-intro-lang]').forEach(function (b) {
-            b.classList.toggle('is-selected', b.getAttribute('data-intro-lang') === currentLang);
+          introLangCapsule.querySelectorAll('[data-intro-lang]').forEach(function (btn) {
+            btn.classList.toggle('is-selected', btn.getAttribute('data-intro-lang') === currentLang);
           });
         }
+        if (themeLabel) {
+          var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          themeLabel.textContent = isDark ? t.themeLight : t.themeDark;
+        }
 
-        renderDashFrame1();
-        renderDashFrame2();
-        updateCrossDomainLinks();
         updatePortalClocks();
         updatePortalMusicUi();
         updatePortalVoiceUi();
+        updateCrossDomainLinks();
+        syncDashLiveBadge();
+        renderDashFrame1(true);
+        renderDashFrame2(false);
       }
 
       function setPortalLanguage(nextLang, opts) {
@@ -2795,15 +3202,15 @@
         try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
 
         if (o.animate && changed) {
-          var swapNodes = document.querySelectorAll('.i18n-swap');
-          swapNodes.forEach(function (el) { el.classList.add('is-swapping'); });
+          var nodes = document.querySelectorAll('.i18n-swap');
+          nodes.forEach(function (n) { n.classList.add('is-swapping'); });
           clearTimeout(langSwapTimer);
           langSwapTimer = setTimeout(function () {
             applyLanguageCopyNow();
             requestAnimationFrame(function () {
-              swapNodes.forEach(function (el) { el.classList.remove('is-swapping'); });
+              nodes.forEach(function (n) { n.classList.remove('is-swapping'); });
             });
-          }, 140);
+          }, 130);
         } else {
           applyLanguageCopyNow();
         }
@@ -3808,6 +4215,7 @@
 
         applyPortalTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
         applyLanguageCopyNow();
+        initPortalScrollLights();
 
         var skipIntroForCards = false;
         try {
@@ -3846,6 +4254,7 @@
         window.addEventListener('resize', function () {
           if (!introDismissed) { introFxCtrl.resize(); dockFxCtrl.renderOnce(); }
           else dockFxCtrl.resize();
+          syncDashActivePill(true);
         });
       }
 
