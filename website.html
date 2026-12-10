@@ -107,12 +107,12 @@
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Retina-Crisp Typography -->
+  <!-- 2. Tailwind CSS & Apple-Style Thin/Light Typography (SF Pro + Inter + Anuphan 200-500) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
     rel="stylesheet"
   />
   <script>
@@ -121,9 +121,9 @@
         theme: {
           extend: {
             fontFamily: {
-              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Prompt', 'Anuphan', 'Inter', 'sans-serif'],
-              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Anuphan', 'Inter', 'sans-serif'],
-              mono: ['JetBrains Mono', 'SF Mono', 'ui-monospace', 'monospace']
+              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'Anuphan', 'sans-serif'],
+              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Anuphan', 'sans-serif'],
+              mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace']
             }
           }
         }
@@ -189,22 +189,123 @@
 
     @view-transition { navigation: auto; }
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    html { scroll-behavior: smooth; overflow-x: clip; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       min-height: 100%;
       background-color: var(--neu-bg);
       color: var(--neu-text);
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Anuphan', 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
+      font-weight: 300;
+      letter-spacing: -0.008em;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       transition: background-color 0.32s ease, color 0.32s ease;
     }
 
-    h1, h2, h3, h4, .font-display { letter-spacing: -0.012em; }
+    h1, h2, h3, h4, .font-display {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
+      letter-spacing: -0.022em;
+    }
+    .font-extrabold { font-weight: 400 !important; }
+    .font-bold { font-weight: 400 !important; }
+    .font-semibold { font-weight: 300 !important; }
+    b, strong { font-weight: 500; }
     .font-mono { font-variant-numeric: tabular-nums; }
+    #rcPledgedVal, #rcDonatedVal, #rcTransplantedVal, #rcWaitingVal, #vitVal {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      font-weight: 200 !important;
+      letter-spacing: -0.036em;
+      font-variant-numeric: tabular-nums;
+    }
     .touch-target { min-height: 44px; touch-action: manipulation; }
+
+    /* ========================================================================
+     * SCROLL-REACTIVE 3D AURORA, PROGRESS BEAM & DIRECTIONAL GLASS SHEEN
+     * ======================================================================== */
+    :root {
+      --scroll-p: 0;
+      --scroll-vel: 0;
+      --scroll-energy: 0;
+      --scroll-dir: 1;
+    }
+    .scroll-progress-rail {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      z-index: 80;
+      pointer-events: none;
+      background: transparent;
+    }
+    .scroll-progress-beam {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.35) 0%, #2dd4bf 50%, #38bdf8 80%, #fde68a 96%, #ffffff 100%);
+      box-shadow:
+        0 0 calc(5px + var(--scroll-energy) * 10px) rgba(45, 212, 191, 0.55),
+        0 1px calc(7px + var(--scroll-energy) * 10px) rgba(56, 189, 248, 0.32);
+      will-change: width;
+    }
+    .scroll-progress-beam::after {
+      content: "";
+      position: absolute;
+      right: -2px; top: 50%;
+      width: 7px; height: 7px;
+      border-radius: 9999px;
+      transform: translateY(-50%) scale(calc(0.85 + var(--scroll-energy) * 0.45));
+      background: radial-gradient(circle, #ffffff 24%, #fde68a 64%, transparent 100%);
+      box-shadow: 0 0 8px rgba(253, 230, 138, 0.72), 0 0 12px rgba(94, 234, 212, 0.55);
+      opacity: calc(0.38 + var(--scroll-energy) * 0.45);
+    }
+    .scroll-light-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .scroll-orb {
+      position: absolute;
+      border-radius: 9999px;
+      will-change: transform, opacity;
+      filter: blur(56px);
+      transition: opacity 0.4s ease;
+    }
+    .scroll-orb-jade {
+      top: -12%; left: -8%;
+      width: 46vw; height: 46vw; max-width: 560px; max-height: 560px;
+      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.20) 0%, rgba(14, 165, 233, 0.09) 48%, transparent 72%);
+      animation: webOrbFloat 15s ease-in-out infinite alternate;
+    }
+    .scroll-orb-gold {
+      top: 28%; right: -12%;
+      width: 42vw; height: 42vw; max-width: 520px; max-height: 520px;
+      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.18) 0%, rgba(251, 146, 60, 0.08) 46%, transparent 72%);
+      animation: webOrbFloat 18s ease-in-out -4s infinite alternate-reverse;
+    }
+    .scroll-orb-sky {
+      bottom: -16%; left: 22%;
+      width: 50vw; height: 38vw; max-width: 600px; max-height: 440px;
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 74%);
+      animation: webOrbFloat 20s ease-in-out -8s infinite alternate;
+    }
+    .scroll-kinetic-wave {
+      position: absolute;
+      left: -10%; right: -10%;
+      height: 30vh; top: 32vh;
+      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.09) 36%, rgba(253, 230, 138, 0.10) 52%, rgba(56, 189, 248, 0.08) 68%, transparent 100%);
+      filter: blur(34px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    @keyframes webOrbFloat {
+      0% { margin-top: 0px; margin-left: 0px; }
+      100% { margin-top: 20px; margin-left: 16px; }
+    }
 
     /* ========================================================================
      * 2. HEADER, NEUMORPHIC LANGUAGE SWITCHER (TH | EN) & GLASS BUTTONS
@@ -217,11 +318,56 @@
       box-shadow: var(--shadow-raised);
     }
     .neu-card {
+      position: relative;
+      overflow: hidden;
       background: var(--neu-bg);
-      border-radius: 28px;
+      border-radius: 26px;
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-lg);
       transition: box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .neu-card > * { position: relative; z-index: 2; }
+    .neu-card::before,
+    .hero-peach-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 15;
+      background:
+        linear-gradient(
+          118deg,
+          transparent calc(var(--sheen-pos, 50%) - 20%),
+          rgba(255, 255, 255, 0.14) calc(var(--sheen-pos, 50%) - 4%),
+          rgba(94, 234, 212, 0.11) var(--sheen-pos, 50%),
+          rgba(253, 230, 138, 0.09) calc(var(--sheen-pos, 50%) + 4%),
+          transparent calc(var(--sheen-pos, 50%) + 20%)
+        ),
+        radial-gradient(
+          280px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(94, 234, 212, 0.09) 0%,
+          rgba(253, 230, 138, 0.04) 42%,
+          transparent 72%
+        );
+      opacity: var(--sheen-o, 0.16);
+      transition: opacity 0.26s ease;
+    }
+    .neu-card::after,
+    .hero-peach-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 16;
+      box-shadow:
+        inset 0 1px 0 rgba(94, 234, 212, var(--rim-top, 0.10)),
+        inset 0 -1px 0 rgba(253, 230, 138, var(--rim-bot, 0.08));
+      transition: box-shadow 0.22s ease;
+    }
+    @media (min-width: 640px) {
+      .neu-card { border-radius: 28px; }
     }
     .neu-inset {
       background: var(--neu-bg);
@@ -458,13 +604,16 @@
      * ======================================================================== */
     .hero-peach-stage {
       position: relative;
-      min-height: min(76svh, 660px);
-      border-radius: 34px;
+      min-height: clamp(390px, 60svh, 640px);
+      border-radius: 28px;
       overflow: hidden;
       isolation: isolate;
       background: linear-gradient(180deg, #16254c 0%, #6c5276 38%, #fab8ae 56%, #22304b 78%, #0b1020 100%);
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-lg);
+    }
+    @media (min-width: 640px) {
+      .hero-peach-stage { border-radius: 34px; }
     }
     .hero-scrim {
       position: absolute;
@@ -538,8 +687,8 @@
     .vita-3d-viewport {
       position: relative;
       width: 100%;
-      height: clamp(460px, 68svh, 660px);
-      min-height: 440px;
+      height: clamp(370px, 58svh, 640px);
+      min-height: 360px;
       border-radius: 26px 26px 20px 20px / 32px 32px 20px 20px;
       border: none;
       overflow: hidden;
@@ -626,9 +775,25 @@
       transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .web-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-orb, .dome-dot, .is-mdt-register::after { animation: none !important; }
+    }
   </style>
 </head>
 <body>
+  <!-- TOP LUMINOUS SCROLL PROGRESS FILAMENT -->
+  <div id="scrollProgressRail" class="scroll-progress-rail" aria-hidden="true">
+    <div id="scrollProgressBeam" class="scroll-progress-beam"></div>
+  </div>
+
+  <!-- FIXED SCROLL-REACTIVE 3D AURORA & KINETIC LIGHT STAGE -->
+  <div id="scrollLightStage" class="scroll-light-stage" aria-hidden="true">
+    <div id="scrollOrbJade" class="scroll-orb scroll-orb-jade"></div>
+    <div id="scrollOrbGold" class="scroll-orb scroll-orb-gold"></div>
+    <div id="scrollOrbSky" class="scroll-orb scroll-orb-sky"></div>
+    <div id="scrollKineticWave" class="scroll-kinetic-wave"></div>
+  </div>
 
   <!-- ========================================================================
        STICKY NEUMORPHIC HEADER (WITH ALWAYS-AVAILABLE TH | EN SWITCH & AI VOICE)
@@ -676,7 +841,7 @@
   <!-- ========================================================================
        MAIN CONTENT CONTAINER
        ======================================================================== -->
-  <main id="top" class="max-w-[1440px] mx-auto px-2.5 sm:px-6 py-4 sm:py-6 space-y-6 pb-16">
+  <main id="top" class="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6 pb-16">
 
     <!-- HERO DAWN PEACH SANCTUARY -->
     <section class="hero-peach-stage flex flex-col justify-end" aria-label="ส่วนต้อนรับ organ cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี">
@@ -3087,6 +3252,99 @@
       }
 
       // ======================================================================
+      // 10B. SCROLL-REACTIVE 3D AURORA & DIRECTIONAL GLASS SHEEN ENGINE
+      // ======================================================================
+      function initWebsiteScrollLights() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var orbJade = document.getElementById('scrollOrbJade');
+        var orbGold = document.getElementById('scrollOrbGold');
+        var orbSky = document.getElementById('scrollOrbSky');
+        var kineticWave = document.getElementById('scrollKineticWave');
+        var progressBeam = document.getElementById('scrollProgressBeam');
+        var rootStyle = document.documentElement.style;
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.neu-card, .hero-peach-stage'));
+        var isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+        if (!isTouch) {
+          cards.forEach(function (card) {
+            card.addEventListener('pointermove', function (ev) {
+              var r = card.getBoundingClientRect();
+              if (!r.width || !r.height) return;
+              card.style.setProperty('--mx', (((ev.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+              card.style.setProperty('--my', (((ev.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+            }, { passive: true });
+          });
+        }
+
+        var lastY = window.scrollY || 0, smoothY = lastY, velocity = 0, smoothVel = 0, energy = 0, rafId = 0;
+
+        function tick() {
+          rafId = 0;
+          var curY = window.scrollY || 0;
+          var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var progress = Math.max(0, Math.min(1, curY / maxScroll));
+
+          var delta = curY - lastY; lastY = curY;
+          velocity = velocity * 0.78 + delta * 0.55;
+          smoothY += (curY - smoothY) * 0.14;
+          smoothVel += (velocity - smoothVel) * 0.18;
+
+          var normEnergy = Math.min(1, Math.min(60, Math.abs(smoothVel)) / 26);
+          energy += (normEnergy - energy) * 0.14;
+          var dir = smoothVel >= 0 ? 1 : -1;
+
+          rootStyle.setProperty('--scroll-p', progress.toFixed(4));
+          rootStyle.setProperty('--scroll-vel', smoothVel.toFixed(2));
+          rootStyle.setProperty('--scroll-energy', energy.toFixed(3));
+          rootStyle.setProperty('--scroll-dir', String(dir));
+
+          if (progressBeam) progressBeam.style.width = (progress * 100).toFixed(2) + '%';
+
+          var pShift = progress * 140;
+          if (orbJade) {
+            orbJade.style.transform = 'translate3d(' + (Math.sin(progress * Math.PI * 1.8) * 70 + smoothVel * 0.6).toFixed(1) + 'px,' + (pShift * 0.78 - smoothVel * 1.1).toFixed(1) + 'px,0) scale(' + (1 + energy * 0.10).toFixed(3) + ')';
+            orbJade.style.opacity = (0.56 + energy * 0.22).toFixed(2);
+          }
+          if (orbGold) {
+            orbGold.style.transform = 'translate3d(' + (-Math.sin(progress * Math.PI * 1.5) * 66 - smoothVel * 0.65).toFixed(1) + 'px,' + (-pShift * 0.58 + smoothVel * 1.2).toFixed(1) + 'px,0) scale(' + (1 + energy * 0.12).toFixed(3) + ')';
+            orbGold.style.opacity = (0.52 + energy * 0.22).toFixed(2);
+          }
+          if (orbSky) {
+            orbSky.style.transform = 'translate3d(' + (Math.cos(progress * Math.PI * 2.0) * 84 + smoothVel * 0.45).toFixed(1) + 'px,' + (-pShift * 0.48 - smoothVel * 0.95).toFixed(1) + 'px,0) scale(' + (1 + energy * 0.12).toFixed(3) + ')';
+          }
+          if (kineticWave) {
+            kineticWave.style.transform = 'translate3d(0,' + ((progress - 0.5) * 320 + smoothVel * 2.0).toFixed(1) + 'px,0) scaleY(' + (0.85 + energy * 0.55).toFixed(3) + ')';
+            kineticWave.style.opacity = (energy * 0.40).toFixed(3);
+          }
+
+          var vh = window.innerHeight || 800;
+          for (var i = 0; i < cards.length; i++) {
+            var card = cards[i], rect = card.getBoundingClientRect();
+            if (rect.bottom < -120 || rect.top > vh + 120) continue;
+            var ratio = (vh - rect.top) / (vh + rect.height);
+            var sheenPct = Math.max(0, Math.min(100, ratio * 110 - 5 + smoothVel * 0.35));
+            card.style.setProperty('--sheen-pos', sheenPct.toFixed(1) + '%');
+            card.style.setProperty('--sheen-o', (0.14 + energy * 0.40).toFixed(2));
+            card.style.setProperty('--rim-top', (dir > 0 ? (0.12 + energy * 0.36) : (0.06 + energy * 0.10)).toFixed(2));
+            card.style.setProperty('--rim-bot', (dir < 0 ? (0.12 + energy * 0.38) : (0.05 + energy * 0.10)).toFixed(2));
+          }
+
+          if (Math.abs(curY - smoothY) > 0.35 || Math.abs(smoothVel) > 0.12 || energy > 0.015) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            velocity = 0; smoothVel = 0; energy = 0;
+            rootStyle.setProperty('--scroll-energy', '0');
+            if (kineticWave) kineticWave.style.opacity = '0';
+          }
+        }
+
+        function wake() { if (!rafId) rafId = requestAnimationFrame(tick); }
+        window.addEventListener('scroll', wake, { passive: true });
+        window.addEventListener('resize', wake, { passive: true });
+        wake();
+      }
+
+      // ======================================================================
       // 11. BOOTSTRAP ON LOAD
       // ======================================================================
       function boot() {
@@ -3095,6 +3353,7 @@
         try { initRedCrossStats(); } catch (_) {}
         try { bindEvents(); } catch (_) {}
         try { mountEngines(); } catch (_) {}
+        try { initWebsiteScrollLights(); } catch (_) {}
         try { requestAnimationFrame(renderVitalsFrame); } catch (_) {}
         try { scheduleAutoWelcomeVoice(); } catch (_) {}
       }
