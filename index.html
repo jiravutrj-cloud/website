@@ -164,19 +164,55 @@
     .neu-pill-btn:hover { transform: translateY(-1px); border-color: var(--card-border-hover); }
     .neu-pill-btn:active { transform: scale(0.96); box-shadow: var(--btn-shadow-pressed); }
 
-    .portal-glass-nav {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(232, 237, 243, 0.90) 100%);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 9999px;
-      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    /* Completely Frameless, Compact Header (Hidden on Welcome Gate Overlay) */
+    body.is-intro-active #portalTopHeader {
+      display: none !important;
     }
+    .portal-glass-nav,
     html[data-theme="dark"] .portal-glass-nav {
-      background: linear-gradient(145deg, rgba(22, 30, 46, 0.84) 0%, rgba(12, 18, 30, 0.90) 100%);
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transition: color 0.3s ease;
+    }
+    #portalTopHeader .rj-glass-crest-sm {
+      width: 34px;
+      height: 34px;
+    }
+    #portalTopHeader .rj-glass-crest-sm .rj-glass-orb {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    #portalTopHeader .rj-glass-crest-sm .rj-glass-logo {
+      width: 100%;
+      height: 100%;
+    }
+    #portalTopHeader .neu-pill-btn {
+      min-height: 32px;
+      border-color: rgba(148, 163, 184, 0.24);
+      box-shadow: none;
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    html[data-theme="dark"] #portalTopHeader .neu-pill-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    #portalTopHeader .header-lang-switch {
+      min-height: 32px;
+      min-width: 78px;
+      box-shadow: none;
+      border-color: rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.52);
+    }
+    html[data-theme="dark"] #portalTopHeader .header-lang-switch {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     .header-lang-switch {
@@ -216,7 +252,7 @@
     .portal-intro-overlay {
       position: fixed; inset: 0; z-index: 95;
       display: flex; align-items: center; justify-content: center;
-      padding: 68px 14px 18px; pointer-events: auto; opacity: 1;
+      padding: 16px 14px; pointer-events: auto; opacity: 1;
       transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .portal-intro-overlay.is-docking { opacity: 0; pointer-events: none; }
@@ -228,7 +264,7 @@
     }
     .portal-intro-card {
       position: relative; z-index: 2;
-      width: min(100%, 760px); min-height: min(565px, calc(100vh - 96px)); max-height: calc(100vh - 88px);
+      width: min(100%, 760px); min-height: min(565px, calc(100vh - 36px)); max-height: calc(100vh - 32px);
       border-radius: 34px; border: 1px solid rgba(253, 230, 138, 0.38);
       box-shadow: 0 40px 100px -20px rgba(2, 6, 20, 0.85), 0 0 60px -15px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       user-select: none; -webkit-tap-highlight-color: transparent; overflow: hidden;
@@ -390,17 +426,19 @@
       background: linear-gradient(100deg, #ffffff 0%, #fffbeb 24%, #fef08a 48%, #fbcfe8 72%, #ffffff 100%);
       background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
       color: transparent; -webkit-text-fill-color: transparent;
+      text-shadow: none !important;
       font-weight: 700; letter-spacing: -0.02em; line-height: 0.96;
-      filter: drop-shadow(0 4px 22px rgba(254, 240, 138, 0.28));
+      filter: drop-shadow(0 4px 22px rgba(254, 240, 138, 0.34));
       animation: royalShimmer 6.5s ease-in-out infinite alternate;
     }
     @keyframes royalShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
 
     .key-message-luminous {
       display: inline-block; color: #ffffff;
-      background: linear-gradient(96deg, #ffffff 0%, #fef08a 22%, #ffffff 46%, #67e8f9 72%, #a7f3d0 100%);
+      background: linear-gradient(96deg, #ffffff 0%, #fef08a 26%, #ffffff 52%, #67e8f9 78%, #a7f3d0 100%);
       background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.42)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.58)) drop-shadow(0 2px 4px rgba(2, 8, 22, 0.85));
+      text-shadow: none !important;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.50)) drop-shadow(0 0 24px rgba(56, 189, 248, 0.58));
       padding-top: 2px; padding-bottom: 3px; letter-spacing: -0.012em;
       animation: keyMsgRadiant 5.5s ease-in-out infinite alternate;
     }
@@ -887,35 +925,27 @@
   <!-- ========================================================================
        MAIN 4-CARD PORTAL WRAPPER (100% LOCALIZED TH / EN)
        ======================================================================== -->
-  <div class="relative min-h-screen max-w-[1440px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
+  <div class="relative min-h-screen max-w-[1440px] mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-col gap-3.5 sm:gap-4">
 
-    <!-- Top Floating Ceramic Glass Header -->
-    <header id="portalTopHeader" class="portal-glass-nav relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-5 py-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <!-- Clean Frameless Slim Header (Auto-hidden during Welcome Gate) -->
+    <header id="portalTopHeader" class="portal-glass-nav relative z-30 flex flex-wrap items-center justify-between gap-2 px-0.5 py-0.5">
+      <div class="flex items-center gap-2 min-w-0">
         <span class="rj-glass-crest rj-glass-crest-sm shrink-0">
           <span class="rj-glass-orb">
             <img data-rj-logo="1" src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png" alt="Rajavithi Hospital Emblem" class="rj-glass-logo" referrerpolicy="no-referrer" loading="eager" />
           </span>
-          <svg class="rj-glint rj-glint-1" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 0 L14.4 9.6 L24 12 L14.4 14.4 L12 24 L9.6 14.4 L0 12 L9.6 9.6 Z" fill="#ffffff" />
-          </svg>
         </span>
-        <div class="leading-tight min-w-0">
-          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block truncate">
-            organ <span style="color: var(--accent-teal);">cloud</span> <span class="font-mono text-[10.5px] font-bold" style="color: var(--accent-rose);">2.0</span>
-          </span>
-          <span id="headerSubBrand" class="font-mono text-[10px] font-semibold tracking-wider uppercase block truncate" style="color: var(--shell-muted);">
-            รพ.ราชวิถี • พอร์ทัลศูนย์ความเป็นเลิศฯ
-          </span>
-        </div>
+        <span class="font-display font-extrabold text-sm sm:text-base tracking-tight truncate">
+          organ <span style="color: var(--accent-teal);">cloud</span> <span class="font-mono text-[10.5px] font-bold" style="color: var(--accent-rose);">2.0</span>
+        </span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
         <div id="portalAudioBar" class="portal-audio-bar">
-          <button id="portalMusicBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold" aria-label="Toggle ambient music">
+          <button id="portalMusicBtn" type="button" class="neu-pill-btn px-2.5 py-1 text-[10.5px] font-display font-bold" aria-label="Toggle ambient music">
             <span id="portalMusicLabel">🔇 ดนตรี: ปิด</span>
           </button>
-          <button id="portalVoiceBtn" type="button" class="neu-pill-btn px-3 py-1.5 text-[11px] font-display font-bold" aria-label="Play or pause welcome narration">
+          <button id="portalVoiceBtn" type="button" class="neu-pill-btn px-2.5 py-1 text-[10.5px] font-display font-bold" aria-label="Play or pause welcome narration">
             <span id="portalVoiceLabel">▶ เสียงแนะนำ (1/3)</span>
           </button>
         </div>
@@ -926,7 +956,7 @@
           <button type="button" data-switch-lang="en" class="header-lang-opt" aria-pressed="false">EN</button>
         </div>
 
-        <button id="themeToggleBtn" type="button" class="neu-pill-btn px-3.5 py-1.5 text-[11.5px] font-display font-bold" aria-label="Toggle light or dark mode">
+        <button id="themeToggleBtn" type="button" class="neu-pill-btn px-2.5 py-1 text-[11px] font-display font-bold" aria-label="Toggle light or dark mode">
           <span id="themeIcon">🌙</span>
           <span id="themeLabel" class="hidden sm:inline">โหมดมืด</span>
         </button>
@@ -1060,6 +1090,7 @@
             <a
               id="dashFullViewLink"
               href="https://learn.coerj.com/executive.html"
+              data-no-transition="true"
               class="px-3 py-1 rounded-full bg-gradient-to-r from-teal-500/30 to-sky-500/30 hover:from-teal-500/45 hover:to-sky-500/45 border border-teal-300/45 font-display text-[11px] font-bold text-white no-underline inline-flex items-center gap-1 transition"
             >
               <span id="dashFullViewLabel" class="i18n-swap">แดชบอร์ดเต็มจอ</span>
@@ -1162,7 +1193,8 @@
            ==================================================================== -->
       <a
         id="moonlitBentoCard"
-        href="https://learn.coerj.com/"
+        href="https://learn.coerj.com/index.html"
+        data-no-transition="true"
         class="bento-tile is-clickable-card quantum-lab-card min-h-[380px] sm:min-h-[430px] p-6 sm:p-7 flex flex-col justify-between text-white no-underline"
         aria-label="Enter e-Learning and AI Skill Lab organ cloud 2.0"
       >
@@ -1266,7 +1298,7 @@
 
       var PORTAL_AUDIO_VER = '2027112';
       var WEBSITE_ORGAN_CLOUD_URL = './website.html';
-      var ELEARNING_URL = 'https://learn.coerj.com/';
+      var ELEARNING_URL = 'https://learn.coerj.com/index.html';
       var FULL_DASHBOARD_URL = 'https://learn.coerj.com/executive.html';
       var LANG_STORAGE_KEY = 'rjcloud_lang_v2';
       var IS_MOBILE_VIEW = Boolean(
@@ -3303,7 +3335,7 @@
 
         setPortalLanguage(nextLang, { animate: false, syncVoice: false });
         introDismissed = true;
-
+        document.body.classList.remove('is-intro-active');
         var glideWait = changed ? 250 : 40;
         setTimeout(function () {
           introFxCtrl.stop();
@@ -3369,15 +3401,33 @@
         });
       }
       if (moonlitBentoCard) {
-        moonlitBentoCard.addEventListener('click', function () {
+        moonlitBentoCard.addEventListener('click', function (ev) {
+          if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0)) return;
+          if (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+          }
           stopGwVoice(); stopDawnAmbientMusic(false);
-          updateCrossDomainLinks();
           var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          var targetUrl = ELEARNING_URL + '?lang=' + encodeURIComponent(currentLang) + '&theme=' + encodeURIComponent(curTheme);
           try {
             localStorage.setItem(LANG_STORAGE_KEY, currentLang);
             localStorage.setItem('rjcloud_theme_v3', curTheme);
             localStorage.setItem('rjcloud_theme_v2', curTheme);
           } catch (_) {}
+          window.location.href = targetUrl;
+        });
+      }
+      if (dashFullViewLink) {
+        dashFullViewLink.addEventListener('click', function (ev) {
+          if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0)) return;
+          if (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+          }
+          stopGwVoice(); stopDawnAmbientMusic(false);
+          var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          window.location.href = FULL_DASHBOARD_URL + '?lang=' + encodeURIComponent(currentLang) + '&theme=' + encodeURIComponent(curTheme);
         });
       }
 
@@ -3778,8 +3828,10 @@
         try { dockFxCtrl.renderOnce(); } catch (_) {}
 
         if (!introDismissed) {
+          document.body.classList.add('is-intro-active');
           try { introFxCtrl.start(); } catch (_) {}
         } else {
+          document.body.classList.remove('is-intro-active');
           try { dockFxCtrl.start(); } catch (_) {}
           stageBootCards(true);
           setDashAutoCycle(true);
