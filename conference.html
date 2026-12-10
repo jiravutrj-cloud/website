@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e6ebf0" />
+  <meta name="description" content="Program Conference Training — ศูนย์รวมโครงการประชุมวิชาการและฝึกอบรม ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี (organ cloud 2.0)" />
+  <title>Program Conference Training — organ cloud 2.0 | โรงพยาบาลราชวิถี</title>
+
+  <!-- 1. Instant Theme & Language Sync (?theme= & ?lang=th|en & localStorage) -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var savedTheme = params.get('theme') || localStorage.getItem('rjcloud_theme_v2') || localStorage.getItem('rjcloud_theme_v3');
+        var mode = savedTheme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', mode);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#121824' : '#e6ebf0');
+
+        var pLang = String(params.get('lang') || '').toLowerCase();
+        var lang = (pLang === 'en' || pLang === 'th') ? pLang : (localStorage.getItem('rjcloud_lang_v2') || 'th');
+        document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'th');
+        window.__CONF_INIT_LANG = lang === 'en' ? 'en' : 'th';
+        window.__CONF_INIT_TAB = String(params.get('tab') || 'invitation').toLowerCase();
+        window.__CONF_INIT_ID = String(params.get('id') || '').trim();
+      } catch (_) {
+        window.__CONF_INIT_LANG = 'th';
+        window.__CONF_INIT_TAB = 'invitation';
+        window.__CONF_INIT_ID = '';
+      }
+    })();
+  </script>
+
+  <!-- 2. Tailwind CSS & Apple-Style Thin/Light Typography (SF Pro + Inter + Anuphan 200-500) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&family=Sarabun:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'Anuphan', 'sans-serif'],
+              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Anuphan', 'Sarabun', 'sans-serif'],
+              mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* ========================================================================
+       1. APPLE SPATIAL GLASS & NEUMORPHIC TOKENS (organ cloud 2.0 • v2027.116)
+       ======================================================================== */
+    :root, html[data-theme="light"] {
+      --bg: #e6ebf0;
+      --card: rgba(255, 255, 255, 0.84);
+      --card-end: rgba(232, 238, 244, 0.94);
+      --nav-bg: rgba(242, 246, 250, 0.88);
+      --border: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --text: #1b2735;
+      --sub: #47586b;
+      --muted: #64768a;
+      --teal: #17665f;
+      --rose: #c83357;
+      --gold: #a67622;
+      --sky: #0369a1;
+      --neu-light: #ffffff;
+      --neu-dark: #c5ced9;
+      --shadow-in: inset 4px 4px 9px var(--neu-dark), inset -4px -4px 9px var(--neu-light);
+      --shadow-out: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #121824;
+      --card: rgba(29, 38, 52, 0.90);
+      --card-end: rgba(19, 25, 36, 0.96);
+      --nav-bg: rgba(20, 27, 39, 0.88);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --text: #f4f7fb;
+      --sub: #cbd5e1;
+      --muted: #94a3b8;
+      --teal: #5eead4;
+      --rose: #fda4af;
+      --gold: #fde68a;
+      --sky: #7dd3fc;
+      --neu-light: #242f40;
+      --neu-dark: #090c12;
+      --shadow-in: inset 4px 4px 9px var(--neu-dark), inset -3px -3px 8px var(--neu-light);
+      --shadow-out: 6px 6px 14px var(--neu-dark), -4px -4px 12px var(--neu-light);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 68% 54% at 12% 8%, rgba(20, 184, 166, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse 64% 52% at 88% 86%, rgba(197, 160, 89, 0.11) 0%, transparent 58%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
+      font-weight: 300;
+      letter-spacing: -0.008em;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
+      letter-spacing: -0.022em;
+    }
+    .font-extrabold, .font-bold { font-weight: 400 !important; }
+    .font-semibold { font-weight: 300 !important; }
+    b, strong { font-weight: 500; }
+    .font-mono { font-variant-numeric: tabular-nums; }
+    .apple-thin-num {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      font-weight: 200 !important;
+      letter-spacing: -0.036em;
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    html[data-theme="dark"] select option { background-color: #121824; color: #f4f7fb; }
+    @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
+
+    /* ========================================================================
+       2. SCROLL-REACTIVE 3D AURORA, PROGRESS BEAM & DIRECTIONAL GLASS SHEEN
+       ======================================================================== */
+    :root { --scroll-p: 0; --scroll-vel: 0; --scroll-energy: 0; --scroll-dir: 1; }
+    .scroll-progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 80; pointer-events: none; }
+    .scroll-progress-beam {
+      position: relative; height: 100%; width: 0%; border-radius: 0 999px 999px 0;
+      background: linear-gradient(90deg, rgba(20, 184, 166, 0.35) 0%, #2dd4bf 50%, #38bdf8 80%, #fde68a 96%, #ffffff 100%);
+      box-shadow: 0 0 calc(5px + var(--scroll-energy) * 10px) rgba(45, 212, 191, 0.55);
+      will-change: width;
+    }
+    .scroll-light-stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .scroll-orb { position: absolute; border-radius: 9999px; will-change: transform, opacity; filter: blur(56px); transition: opacity 0.4s ease; }
+    .scroll-orb-jade { top: -12%; left: -8%; width: 46vw; height: 46vw; max-width: 560px; max-height: 560px; background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.20) 0%, rgba(14, 165, 233, 0.09) 48%, transparent 72%); }
+    .scroll-orb-gold { top: 28%; right: -12%; width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.18) 0%, rgba(251, 146, 60, 0.08) 46%, transparent 72%); }
+    .scroll-orb-sky { bottom: -16%; left: 22%; width: 50vw; height: 38vw; max-width: 600px; max-height: 440px; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 74%); }
+    .scroll-kinetic-wave {
+      position: absolute; left: -10%; right: -10%; height: 30vh; top: 32vh;
+      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.09) 36%, rgba(253, 230, 138, 0.10) 52%, rgba(56, 189, 248, 0.08) 68%, transparent 100%);
+      filter: blur(34px); opacity: 0; will-change: transform, opacity;
+    }
+
+    /* ========================================================================
+       3. NAVIGATION, PROGRAM CATALOG CARDS & OFFICIAL A4 DOCUMENT PAPER
+       ======================================================================== */
+    .floating-nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    @media (min-width: 640px) { .floating-nav { border-radius: 9999px; } }
+
+    .ceramic-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--card) 0%, var(--card-end) 100%);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: 0 24px 56px -20px rgba(15, 23, 42, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+    }
+    @media (min-width: 640px) { .ceramic-card { border-radius: 30px; } }
+    .ceramic-card > * { position: relative; z-index: 2; }
+    .ceramic-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 15;
+      background:
+        linear-gradient(118deg, transparent calc(var(--sheen-pos, 50%) - 20%), rgba(255, 255, 255, 0.15) calc(var(--sheen-pos, 50%) - 4%), rgba(94, 234, 212, 0.11) var(--sheen-pos, 50%), rgba(253, 230, 138, 0.09) calc(var(--sheen-pos, 50%) + 4%), transparent calc(var(--sheen-pos, 50%) + 20%)),
+        radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(94, 234, 212, 0.09) 0%, rgba(253, 230, 138, 0.04) 42%, transparent 72%);
+      opacity: var(--sheen-o, 0.16); transition: opacity 0.26s ease;
+    }
+    .ceramic-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 16;
+      box-shadow: inset 0 1px 0 rgba(94, 234, 212, var(--rim-top, 0.10)), inset 0 -1px 0 rgba(253, 230, 138, var(--rim-bot, 0.08));
+      transition: box-shadow 0.22s ease;
+    }
+
+    .program-catalog-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 18px 20px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-soft);
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .program-catalog-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--teal);
+    }
+    .program-catalog-card.is-selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18), var(--shadow-out);
+    }
+
+    .conference-hero-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse 72% 78% at 10% 12%, rgba(94, 234, 212, 0.24) 0%, transparent 56%),
+        radial-gradient(ellipse 66% 74% at 90% 88%, rgba(253, 230, 138, 0.20) 0%, transparent 56%),
+        linear-gradient(148deg, #0b192e 0%, #103946 52%, #17233b 100%);
+      border: 1px solid rgba(253, 230, 138, 0.36);
+      color: #f8fafc;
+      box-shadow: 0 28px 66px -18px rgba(4, 10, 24, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .neu-inset {
+      background: var(--bg);
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-in);
+    }
+    .neu-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 42px; padding: 8px 15px; border-radius: 9999px;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-out);
+      cursor: pointer; text-decoration: none; user-select: none; touch-action: manipulation;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, border-color 0.18s ease;
+    }
+    .neu-btn:hover { transform: translateY(-1px); color: var(--teal); border-color: var(--teal); }
+    .neu-btn:active { transform: scale(0.97); box-shadow: var(--shadow-in); }
+
+    .cta-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 46px; padding: 10px 22px; border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, #1b7d74 0%, #0284c7 100%);
+      color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
+      font-weight: 400; text-decoration: none; cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 12px 28px -8px rgba(15, 118, 110, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+    }
+    .cta-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .cta-primary:active { transform: scale(0.97); }
+
+    .lang-pill {
+      position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; min-width: 78px;
+      border-radius: 9999px; background: var(--bg); box-shadow: var(--shadow-in); border: 1px solid var(--border);
+    }
+    .lang-pill-thumb {
+      position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9999px;
+      background: linear-gradient(135deg, #1b7d74, #0284c7);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
+    }
+    .lang-pill[data-lang="en"] .lang-pill-thumb { transform: translate3d(100%, 0, 0); }
+    .lang-pill button {
+      position: relative; z-index: 2; border: none; background: transparent; padding: 4px 8px;
+      font-family: 'SF Mono', 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); cursor: pointer;
+    }
+    .lang-pill button.is-active { color: #ffffff; font-weight: 500; }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      header, footer, .no-print, #scrollLightStage, #scrollProgressRail, #confToast { display: none !important; }
+      .ceramic-card { box-shadow: none !important; border: none !important; background: #ffffff !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="px-3 sm:px-6 py-3.5 sm:py-6 flex flex-col items-center justify-between gap-5">
+  <!-- TOP LUMINOUS SCROLL PROGRESS FILAMENT -->
+  <div id="scrollProgressRail" class="scroll-progress-rail" aria-hidden="true">
+    <div id="scrollProgressBeam" class="scroll-progress-beam"></div>
+  </div>
+
+  <!-- FIXED SCROLL-REACTIVE 3D AURORA & KINETIC LIGHT STAGE -->
+  <div id="scrollLightStage" class="scroll-light-stage" aria-hidden="true">
+    <div id="scrollOrbJade" class="scroll-orb scroll-orb-jade"></div>
+    <div id="scrollOrbGold" class="scroll-orb scroll-orb-gold"></div>
+    <div id="scrollOrbSky" class="scroll-orb scroll-orb-sky"></div>
+    <div id="scrollKineticWave" class="scroll-kinetic-wave"></div>
+  </div>
+
+  <!-- ========================================================================
+       1. FLOATING GLASS NAVIGATION BAR (MOBILE-FIRST)
+       ======================================================================== -->
+  <header class="relative z-40 w-full max-w-5xl floating-nav px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-2.5">
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <a id="backWelcomeLink" href="./index.html?view=cards" class="neu-btn !min-h-[36px] !py-1.5 !px-3 text-xs font-display" style="color: var(--teal);">
+        🏠 <span data-i18n="backWelcome">หน้า Welcome</span>
+      </a>
+      <a id="backWebsiteLink" href="./website.html" class="neu-btn !min-h-[36px] !py-1.5 !px-3 text-xs font-display hidden sm:inline-flex">
+        🌸 <span data-i18n="backWebsite">เว็บไซต์หลัก</span>
+      </a>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btnToggleAdminPanel" type="button" class="neu-btn !min-h-[36px] !py-1.5 !px-3.5 text-xs font-display" style="color: var(--gold);">
+        🛡️ <span data-i18n="adminToggle">Admin โครงการ</span>
+      </button>
+      <div id="langSwitch" data-lang="th" class="lang-pill" role="group" aria-label="Language switch">
+        <span class="lang-pill-thumb"></span>
+        <button type="button" data-set-lang="th" class="is-active">TH</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
+      <button id="themeBtn" type="button" class="neu-btn !min-h-[36px] !w-[36px] !p-0 text-xs" aria-label="Toggle theme">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. MAIN PROGRAM CONFERENCE TRAINING CATALOG & DETAIL WORKSPACE
+       ======================================================================== -->
+  <main class="relative z-10 w-full max-w-5xl space-y-5 my-auto">
+
+    <!-- STEP 1: MULTI-PROJECT CATALOG SELECTOR (ผู้เรียนเลือกโครงการตามที่สนใจ) -->
+    <section id="catalogDirectorySection" class="no-print ceramic-card p-5 sm:p-7 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-wider" style="color: var(--teal);">PROGRAM CONFERENCE TRAINING • SELECT YOUR PROGRAM</span>
+          <h1 class="font-display text-xl sm:text-2xl m-0 mt-0.5" data-i18n="catalogHeading">
+            เลือกโครงการประชุมวิชาการและฝึกอบรมตามความสนใจ
+          </h1>
+        </div>
+        <span id="programCountPill" class="font-mono text-[11px] px-3 py-1 rounded-full neu-inset shrink-0" style="color: var(--gold);">
+          1 โครงการที่เปิดรับ
+        </span>
+      </div>
+
+      <div id="programCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- STEP 2: SELECTED PROGRAM HERO & UNIFIED ONSITE REGISTRATION + PDF ATTACHMENTS -->
+    <section id="selectedProgramHero" class="conference-hero-banner p-5 sm:p-8 space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-2 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/40 font-mono text-[10px] text-teal-200 tracking-wider uppercase">
+              SELECTED PROGRAM DETAILS
+            </span>
+            <span id="heroProgramCode" class="px-2.5 py-0.5 rounded-full bg-amber-300/15 border border-amber-200/35 font-mono text-[10px] text-amber-200">
+              CONF-2570-ODT01
+            </span>
+          </div>
+          <h2 id="heroProgramTitle" class="font-display text-xl sm:text-3xl text-white m-0 leading-snug"></h2>
+          <p id="heroProgramSub" class="text-xs sm:text-sm text-slate-200/90 m-0 leading-relaxed"></p>
+        </div>
+
+        <!-- Unified Onsite Registration Box (ลงทะเบียนผ่านระบบ Onsite เดียวกันทั้งระบบ) -->
+        <div class="rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 p-4 sm:p-5 min-w-[235px] shrink-0 space-y-3">
+          <div class="flex items-center justify-between text-[11px] font-mono text-teal-200">
+            <span data-i18n="seatLabel">ที่นั่งเปิดรับ</span>
+            <span id="heroSeatCapacity" class="text-amber-200">150 ที่นั่ง</span>
+          </div>
+          <a id="btnRegisterViaOnsite" href="https://learn.coerj.com/onsite.html" class="cta-primary w-full text-xs sm:text-sm">
+            <span>🎫</span><span data-i18n="regViaOnsiteBtn">ลงทะเบียนผ่านระบบ Onsite ↗</span>
+          </a>
+          <div class="text-[10.5px] text-center text-slate-200/85" data-i18n="onsiteUnifiedNote">
+            ออกบัตร QR Pass &amp; ซิงค์สิทธิ์เทียบโอนอัตโนมัติในระบบ Onsite
+          </div>
+        </div>
+      </div>
+
+      <!-- Date/Time & Venue Metadata -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-white/15 text-xs sm:text-sm">
+        <div class="flex items-start gap-2.5">
+          <span class="text-base shrink-0">📅</span>
+          <div>
+            <div class="font-mono text-[10px] text-teal-200 uppercase" data-i18n="metaDateLbl">วันและเวลาอบรม (DATE &amp; TIME)</div>
+            <div id="heroProgramDateTime" class="text-white mt-0.5"></div>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="text-base shrink-0">📍</span>
+          <div>
+            <div class="font-mono text-[10px] text-amber-200 uppercase" data-i18n="metaVenueLbl">สถานที่จัดโครงการ (VENUE)</div>
+            <div id="heroProgramVenue" class="text-white mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attached PDF Links Bar (หนังสือเชิญ PDF & กำหนดการ PDF) -->
+      <div class="no-print flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/15">
+        <span class="font-mono text-[10px] text-slate-300 uppercase mr-1" data-i18n="pdfAttachLbl">เอกสารแนบ PDF:</span>
+        <a id="btnOpenInvPdf" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/22 border border-white/25 text-white text-xs font-display no-underline inline-flex items-center gap-1.5 transition">
+          <span>📄</span><span id="invPdfBtnLabel">หนังสือเชิญ (PDF) ↗</span>
+        </a>
+        <a id="btnOpenSchPdf" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/22 border border-white/25 text-white text-xs font-display no-underline inline-flex items-center gap-1.5 transition">
+          <span>🗓️</span><span id="schPdfBtnLabel">กำหนดการ (PDF) ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- STEP 3: PROGRAM SCHEDULE / AGENDA (กำหนดการอบรม) -->
+    <section id="paneSchedule" class="ceramic-card p-5 sm:p-8 space-y-5">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="font-mono text-[10px] uppercase" style="color: var(--sky);">CONFERENCE &amp; TRAINING AGENDA</span>
+          <h2 class="font-display text-lg sm:text-xl m-0" data-i18n="schHeading">กำหนดการโครงการอบรม</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a id="externalSchLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden neu-btn !min-h-[40px] text-xs font-display" style="color: var(--sky);">
+            📎 เปิดไฟล์กำหนดการ PDF ↗
+          </a>
+          <a id="btnOnsiteFromSchedule" href="https://learn.coerj.com/onsite.html" class="cta-primary !min-h-[40px] text-xs">
+            🎫 <span data-i18n="goRegFromSch">ลงทะเบียนผ่านระบบ Onsite ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="scheduleTimelineHost" class="space-y-3"></div>
+    </section>
+
+    <!-- ======================================================================
+         ADMIN CONTROL PANEL (เพิ่มชื่อโครงการ วันเวลา สถานที่ ลิงก์ PDF หนังสือเชิญ & กำหนดการ)
+         ====================================================================== -->
+    <section id="paneAdmin" class="hidden ceramic-card p-5 sm:p-8 space-y-6 border-amber-400/40">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-soft);">
+        <div>
+          <span class="font-mono text-[10px] uppercase" style="color: var(--gold);">ADMIN CONFERENCE CONTROL • SYNCED WITH ONSITE.HTML</span>
+          <h2 class="font-display text-lg sm:text-xl m-0">ศูนย์จัดการโครงการอบรม (Admin)</h2>
+        </div>
+        <button type="button" id="btnCloseAdmin" class="neu-btn !min-h-[36px] !py-1 !px-3.5 text-xs font-display">
+          ← กลับหน้าโครงการ
+        </button>
+      </div>
+
+      <!-- Admin Unlock Gate -->
+      <form id="adminUnlockForm" class="neu-inset p-5 max-w-md mx-auto space-y-3 text-center">
+        <div class="font-display text-base" style="color: var(--teal);">🔐 ยืนยันสิทธิ์ผู้ดูแลระบบ (Admin)</div>
+        <p class="text-xs m-0" style="color: var(--sub);">กรอกรหัสปฏิบัติการผู้ดูแลระบบ (รหัสเริ่มต้น: <code class="font-mono">2027</code>) เพื่อเพิ่มหรือแก้ไขโครงการอบรม</p>
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="กรอกรหัส Admin (2027)" class="neu-inset w-full px-4 py-2.5 text-center font-mono text-base outline-none" style="color: var(--text);" />
+        <button type="submit" class="cta-primary w-full text-xs sm:text-sm">ปลดล็อกศูนย์จัดการโครงการ</button>
+      </form>
+
+      <!-- Admin Workspace -->
+      <div id="adminWorkspace" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btnNewProgramMode" class="cta-primary !min-h-[38px] !py-1.5 !px-4 text-xs">+ เพิ่มโครงการใหม่</button>
+            <button type="button" id="btnEditCurrentProgram" class="neu-btn !min-h-[38px] !py-1.5 !px-4 text-xs font-display" style="color: var(--teal);">✏️ แก้ไขโครงการที่เลือกอยู่</button>
+          </div>
+          <a href="https://learn.coerj.com/onsite.html?mode=lookup" class="neu-btn !min-h-[38px] !py-1.5 !px-4 text-xs font-display" style="color: var(--sky);">
+            🎫 เปิดระบบจัดการรายชื่อใน Onsite ↗
+          </a>
+        </div>
+
+        <!-- Program Form (Add / Edit) -->
+        <form id="adminProgramForm" class="neu-inset p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="adminFormModeTitle" class="font-display text-base m-0" style="color: var(--teal);">เพิ่ม / แก้ไขข้อมูลโครงการอบรม</h3>
+            <span id="adminEditingIdBadge" class="font-mono text-[10.5px]" style="color: var(--muted);"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+            <div class="sm:col-span-2">
+              <label class="block text-xs mb-1" style="color: var(--sub);">ชื่อโครงการอบรม (ภาษาไทย) *</label>
+              <input id="admTitleTH" type="text" required placeholder="เช่น โครงการอบรมเชิงปฏิบัติการการรับบริจาคอวัยวะและดวงตา โรงพยาบาลราชวิถี" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs mb-1" style="color: var(--sub);">ชื่อโครงการอบรม (ภาษาอังกฤษ - English Title)</label>
+              <input id="admTitleEN" type="text" placeholder="e.g. Organ and Eye Donation Training Workshop — Rajavithi Hospital" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--sub);">วันและเวลาอบรม (ไทย) *</label>
+              <input id="admDateTH" type="text" required placeholder="เช่น เดือนมิถุนายน 2570" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--sub);">วันและเวลาอบรม (English)</label>
+              <input id="admDateEN" type="text" placeholder="e.g. June 2027" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--sub);">สถานที่จัดโครงการ (ไทย) *</label>
+              <input id="admVenueTH" type="text" required placeholder="เช่น โรงพยาบาลราชวิถี" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--sub);">สถานที่จัดโครงการ (English)</label>
+              <input id="admVenueEN" type="text" placeholder="e.g. Rajavithi Hospital" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs mb-1" style="color: var(--sub);">จำนวนที่นั่งเปิดรับ *</label>
+              <input id="admSeats" type="number" min="10" max="2000" value="150" required class="neu-inset w-full px-3.5 py-2.5 font-mono text-sm outline-none" style="color: var(--text);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--teal);">📄 ลิงก์ไฟล์หนังสือเชิญ PDF (Google Drive / PDF URL)</label>
+              <input id="admInvUrl" type="url" placeholder="https://drive.google.com/file/d/.../view" class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--sky);">🗓️ ลิงก์ไฟล์กำหนดการ PDF (Google Drive / PDF URL)</label>
+              <input id="admSchUrl" type="url" placeholder="https://drive.google.com/file/d/.../view" class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
+            </div>
+          </div>
+
+          <!-- Dynamic Schedule Builder -->
+          <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-soft);">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-xs" style="color: var(--teal);">🗓️ รายการกำหนดการ (Schedule Items)</span>
+              <button type="button" id="btnAddScheduleRow" class="neu-btn !min-h-[34px] !py-1 !px-3 text-[11px] font-display" style="color: var(--teal);">
+                + เพิ่มช่วงเวลา
+              </button>
+            </div>
+            <div id="adminScheduleRowsHost" class="space-y-2"></div>
+          </div>
+
+          <button type="submit" class="cta-primary w-full text-sm">
+            💾 บันทึกโครงการขึ้นระบบ (ซิงค์เข้า Onsite อัตโนมัติ)
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 text-center text-[11px] max-w-xl px-2 pb-3" style="color: var(--muted);" data-i18n="footer">
+    © 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0 • Program Conference Training
+  </footer>
+
+  <!-- Toast Banner (Zero alert()/confirm()) -->
+  <div id="confToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="ceramic-card px-5 py-2.5 rounded-full text-xs font-display" style="color: var(--teal);">
+      <span id="confToastText"></span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. MULTI-PROGRAM CATALOG & UNIFIED ONSITE BRIDGE RUNTIME
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const APP_ID = 'rjcloud-organ-2027';
+    const PROGRAMS_STORAGE_KEY = 'rjcloud_conference_programs_v3';
+    const FB_CONFIG = {
+      apiKey: 'AIzaSyCpvK0FCVVk9dt0ylHn_VzUStl7540UsbY',
+      authDomain: 'rj-cloud-organ.firebaseapp.com',
+      projectId: 'rj-cloud-organ',
+      storageBucket: 'rj-cloud-organ.firebasestorage.app',
+      messagingSenderId: '1030088973707',
+      appId: '1:1030088973707:web:8104bb1d90ac6a58f8e38e'
+    };
+
+    const IS_REAL_HOST =
+      (location.protocol === 'https:' || location.protocol === 'http:') &&
+      location.origin !== 'null' &&
+      !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(location.href);
+
+    let db = null;
+    if (IS_REAL_HOST) {
+      try {
+        const app = getApps().length === 0 ? initializeApp(FB_CONFIG) : getApp();
+        const auth = getAuth(app);
+        signInAnonymously(auth).catch(() => {});
+        db = getFirestore(app);
+      } catch (_) {}
+    }
+
+    // ========================================================================
+    // OFFICIAL PROGRAM CATALOG (โครงการจริงตั้งต้น 1 โครงการ — Admin เพิ่มเพิ่มได้ไม่จำกัด)
+    // ========================================================================
+    const SAMPLE_PROGRAMS = [
+      {
+        id: 'CONF-2570-ODT01',
+        tagTH: 'โครงการหลัก • รพ.ราชวิถี',
+        tagEN: 'FLAGSHIP WORKSHOP',
+        titleTH: 'โครงการอบรมเชิงปฏิบัติการการรับบริจาคอวัยวะและดวงตา โรงพยาบาลราชวิถี ประจำปี 2570',
+        titleEN: 'Organ and Eye Donation Clinical Training Workshop 2027 — Rajavithi Hospital',
+        subtitleTH: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • ยกระดับสมรรถนะทีมสหวิชาชีพและเครือข่ายรับบริจาคอวัยวะและดวงตาสู่มาตรฐานปี 2027',
+        subtitleEN: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital • Advancing Multidisciplinary Organ & Eye Donation Excellence Toward 2027',
+        dateTimeTH: 'เดือนมิถุนายน 2570',
+        dateTimeEN: 'June 2027',
+        venueTH: 'โรงพยาบาลราชวิถี',
+        venueEN: 'Rajavithi Hospital',
+        seatsTotal: 150,
+        invitationUrl: '',
+        scheduleUrl: '',
+        schedule: [
+          { time: 'วันที่ 1 • 08:30 – 09:00 น.', topicTH: 'ลงทะเบียนเข้าร่วมโครงการอบรม และทำแบบประเมินความรู้พื้นฐาน (Pre-test)', topicEN: 'Registration & Baseline Assessment (Pre-test)', speaker: 'ทีมศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี' },
+          { time: 'วันที่ 1 • 09:00 – 10:30 น.', topicTH: 'ยุทธศาสตร์ Service Plan การรับบริจาคอวัยวะและดวงตา สู่มาตรฐานปี 2027', topicEN: 'National Service Plan Strategy for Organ & Eye Donation 2027', speaker: 'คณะผู้บริหารศูนย์ความเป็นเลิศทางการแพทย์ฯ รพ.ราชวิถี' },
+          { time: 'วันที่ 1 • 10:45 – 12:00 น.', topicTH: 'เกณฑ์การวินิจฉัยภาวะสมองตาย (Brain Death Diagnosis) และการทดสอบ Apnea Test', topicEN: 'Brain Death Diagnosis Criteria & Clinical Apnea Testing', speaker: 'ทีมอายุรแพทย์ระบบประสาทและศัลยแพทย์ รพ.ราชวิถี' },
+          { time: 'วันที่ 1 • 13:00 – 16:30 น.', topicTH: 'การดูแลผู้บริจาคอวัยวะใน ICU (Hemodynamic & DDAVP) และการบรรจุขนส่ง 2–4°C', topicEN: 'ICU Donor Management & 2–4°C Cold-Chain Organ Packaging', speaker: 'ทีมวิสัญญีแพทย์และพยาบาลผู้เชี่ยวชาญ ICU' },
+          { time: 'วันที่ 2 • 09:00 – 10:30 น.', topicTH: 'แนวทางการประเมินผู้เสียชีวิตและการจัดเก็บดวงตาอย่างมีคุณภาพ (ภายใน 6–8 ชม.)', topicEN: 'Deceased Eye Donation Assessment & Quality Corneal Recovery (6–8 hrs)', speaker: 'ทีมจักษุแพทย์และศูนย์ดวงตาสภากาชาดไทย' },
+          { time: 'วันที่ 2 • 10:45 – 12:00 น.', topicTH: 'ศิลปะการสื่อสารกับครอบครัวผู้เสียชีวิตสมองตาย (SPIKES & Decoupling)', topicEN: 'Compassionate Family Approach (SPIKES & Decoupling Principles)', speaker: 'ทีม Transplant Coordinators โรงพยาบาลราชวิถี' },
+          { time: 'วันที่ 2 • 13:00 – 16:30 น.', topicTH: 'ฝึกปฏิบัติสถานการณ์จำลอง 3 มิติ AI Skill Lab (กรณีศึกษาคุณฌิชา) & มอบประกาศนียบัตร', topicEN: '3D AI Skill Lab Simulation (Nicha Case) & Digital Certification', speaker: 'วิทยากรสหวิชาชีพ organ cloud 2.0' }
+        ]
+      }
+    ];
+
+    const COPY = {
+      th: {
+        backWelcome: 'หน้า Welcome',
+        backWebsite: 'เว็บไซต์หลัก',
+        adminToggle: 'Admin โครงการ',
+        catalogHeading: 'เลือกโครงการประชุมวิชาการและฝึกอบรมตามความสนใจ',
+        seatLabel: 'ที่นั่งเปิดรับ',
+        regViaOnsiteBtn: 'ลงทะเบียนผ่านระบบ Onsite ↗',
+        onsiteUnifiedNote: 'ออกบัตร QR Pass & ซิงค์สิทธิ์เทียบโอนอัตโนมัติในระบบ Onsite',
+        metaDateLbl: 'วันและเวลาอบรม (DATE & TIME)',
+        metaVenueLbl: 'สถานที่จัดโครงการ (VENUE)',
+        pdfAttachLbl: 'เอกสารแนบ PDF:',
+        schHeading: 'กำหนดการโครงการอบรม',
+        goRegFromSch: 'ลงทะเบียนผ่านระบบ Onsite ↗',
+        footer: '© 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0 • Program Conference Training'
+      },
+      en: {
+        backWelcome: 'Welcome',
+        backWebsite: 'Main Website',
+        adminToggle: 'Admin Control',
+        catalogHeading: 'Select a Conference or Training Program of Interest',
+        seatLabel: 'Seat Capacity',
+        regViaOnsiteBtn: 'Register via Onsite System ↗',
+        onsiteUnifiedNote: 'Instant QR Pass & automatic hour exemption via unified Onsite portal',
+        metaDateLbl: 'DATE & TIME',
+        metaVenueLbl: 'CONFERENCE VENUE',
+        pdfAttachLbl: 'PDF ATTACHMENTS:',
+        schHeading: 'Program Schedule & Agenda',
+        goRegFromSch: 'Register via Onsite System ↗',
+        footer: '© 2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • organ cloud 2.0'
+      }
+    };
+
+    let currentLang = window.__CONF_INIT_LANG === 'en' ? 'en' : 'th';
+    let programs = [];
+    let selectedProgramId = '';
+    let adminOpen = false;
+    let adminUnlocked = false;
+    let editingProgramId = '';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const toastEl = document.getElementById('confToast');
+      const textEl = document.getElementById('confToastText');
+      if (!toastEl || !textEl) return;
+      textEl.textContent = String(msg || '');
+      toastEl.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.style.opacity = '0';
+      }, 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function resolveOnsiteUrlForProgram(prog) {
+      const p = (typeof prog === 'object' && prog)
+        ? prog
+        : (programs.find(x => x.id === prog) || getActiveProgram());
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const qs = new URLSearchParams();
+      if (p && p.id) qs.set('eventId', p.id);
+      qs.set('lang', currentLang);
+      qs.set('theme', curTheme);
+      if (p && p.invitationUrl) qs.set('invUrl', p.invitationUrl);
+      if (p && p.scheduleUrl) qs.set('schUrl', p.scheduleUrl);
+      const isLearnHost = /learn\.coerj\.com/i.test(location.hostname || '');
+      return `${isLearnHost ? './onsite.html' : 'https://learn.coerj.com/onsite.html'}?${qs.toString()}`;
+    }
+
+    function loadLocalData() {
+      try {
+        const savedP = JSON.parse(localStorage.getItem(PROGRAMS_STORAGE_KEY) || 'null');
+        programs = (Array.isArray(savedP) && savedP.length > 0) ? savedP : JSON.parse(JSON.stringify(SAMPLE_PROGRAMS));
+      } catch (_) {
+        programs = JSON.parse(JSON.stringify(SAMPLE_PROGRAMS));
+      }
+      if (window.__CONF_INIT_ID && programs.some(p => p.id === window.__CONF_INIT_ID)) {
+        selectedProgramId = window.__CONF_INIT_ID;
+      } else {
+        selectedProgramId = programs[0]?.id || 'CONF-2570-ODT01';
+      }
+    }
+
+    function saveLocalData() {
+      try { localStorage.setItem(PROGRAMS_STORAGE_KEY, JSON.stringify(programs)); } catch (_) {}
+    }
+
+    function getActiveProgram() {
+      return programs.find(p => p.id === selectedProgramId) || programs[0] || SAMPLE_PROGRAMS[0];
+    }
+
+    function renderProgramCatalogGrid() {
+      const host = document.getElementById('programCatalogGrid');
+      const countPill = document.getElementById('programCountPill');
+      if (!host) return;
+      const en = currentLang === 'en';
+      if (countPill) {
+        countPill.textContent = en ? `${programs.length} Active Programs` : `${programs.length} โครงการที่เปิดรับ`;
+      }
+
+      host.innerHTML = programs.map(p => {
+        const isSel = p.id === selectedProgramId;
+        const badgeTxt = en ? (p.tagEN || 'CONFERENCE') : (p.tagTH || 'โครงการอบรม');
+        return `
+          <article data-pick-prog="${escapeHtml(p.id)}" class="program-catalog-card ${isSel ? 'is-selected' : ''} flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[9.5px] px-2.5 py-0.5 rounded-full bg-teal-500/15" style="color: var(--teal);">
+                  ${escapeHtml(badgeTxt)}
+                </span>
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${isSel ? 'bg-teal-600 text-white' : 'border border-slate-400/40'}">
+                  ${isSel ? '✓' : ''}
+                </span>
+              </div>
+              <h3 class="font-display text-sm sm:text-[15px] m-0 leading-snug">
+                ${escapeHtml(en ? (p.titleEN || p.titleTH) : p.titleTH)}
+              </h3>
+            </div>
+            <div class="space-y-1 pt-2 border-t text-[11px]" style="border-color: var(--border-soft); color: var(--sub);">
+              <div class="truncate">📅 ${escapeHtml(en ? (p.dateTimeEN || p.dateTimeTH) : p.dateTimeTH)}</div>
+              <div class="truncate">📍 ${escapeHtml(en ? (p.venueEN || p.venueTH) : p.venueTH)}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      host.querySelectorAll('[data-pick-prog]').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedProgramId = card.getAttribute('data-pick-prog');
+          renderAll();
+          document.getElementById('selectedProgramHero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+    }
+
+    function renderHeroAndContent() {
+      const p = getActiveProgram();
+      const en = currentLang === 'en';
+      const onsiteHref = resolveOnsiteUrlForProgram(p);
+
+      document.getElementById('heroProgramCode').textContent = p.id;
+      document.getElementById('heroProgramTitle').textContent = en ? (p.titleEN || p.titleTH) : p.titleTH;
+      document.getElementById('heroProgramSub').textContent = en ? (p.subtitleEN || p.subtitleTH || '') : (p.subtitleTH || '');
+      document.getElementById('heroProgramDateTime').textContent = en ? (p.dateTimeEN || p.dateTimeTH) : p.dateTimeTH;
+      document.getElementById('heroProgramVenue').textContent = en ? (p.venueEN || p.venueTH) : p.venueTH;
+      document.getElementById('heroSeatCapacity').textContent = en ? `${p.seatsTotal || 150} Seats` : `${p.seatsTotal || 150} ที่นั่ง`;
+
+      // Point all registration CTAs directly to unified onsite.html with selected eventId & PDF links
+      ['btnRegisterViaOnsite', 'btnOnsiteFromSchedule'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = onsiteHref;
+      });
+
+      // PDF Attachment Buttons (หนังสือเชิญ PDF & กำหนดการ PDF)
+      const btnInvPdf = document.getElementById('btnOpenInvPdf');
+      const invPdfLbl = document.getElementById('invPdfBtnLabel');
+      if (btnInvPdf) {
+        if (p.invitationUrl) {
+          btnInvPdf.href = p.invitationUrl;
+          btnInvPdf.dataset.hasPdf = '1';
+          if (invPdfLbl) invPdfLbl.textContent = en ? 'Invitation Letter (PDF) ↗' : 'หนังสือเชิญ (PDF) ↗';
+        } else {
+          btnInvPdf.href = '#';
+          btnInvPdf.dataset.hasPdf = '0';
+          if (invPdfLbl) invPdfLbl.textContent = en ? 'Invitation PDF (Pending Link)' : 'หนังสือเชิญ (รอแนบลิงก์ PDF)';
+        }
+      }
+
+      const btnSchPdf = document.getElementById('btnOpenSchPdf');
+      const schPdfLbl = document.getElementById('schPdfBtnLabel');
+      const extSch = document.getElementById('externalSchLink');
+      if (btnSchPdf) {
+        if (p.scheduleUrl) {
+          btnSchPdf.href = p.scheduleUrl;
+          btnSchPdf.dataset.hasPdf = '1';
+          if (schPdfLbl) schPdfLbl.textContent = en ? 'Schedule (PDF) ↗' : 'กำหนดการ (PDF) ↗';
+        } else {
+          btnSchPdf.href = '#';
+          btnSchPdf.dataset.hasPdf = '0';
+          if (schPdfLbl) schPdfLbl.textContent = en ? 'Schedule PDF (Pending Link)' : 'กำหนดการ (รอแนบลิงก์ PDF)';
+        }
+      }
+      if (extSch) {
+        if (p.scheduleUrl) { extSch.href = p.scheduleUrl; extSch.classList.remove('hidden'); }
+        else extSch.classList.add('hidden');
+      }
+
+      // Render Schedule Timeline
+      const schHost = document.getElementById('scheduleTimelineHost');
+      if (schHost) {
+        const items = Array.isArray(p.schedule) ? p.schedule : [];
+        schHost.innerHTML = items.map((item, idx) => `
+          <div class="neu-inset p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-teal-500/15" style="color: var(--teal);">
+                  ${escapeHtml(item.time)}
+                </span>
+                <span class="font-mono text-[10px]" style="color: var(--muted);">SESSION ${String(idx + 1).padStart(2, '0')}</span>
+              </div>
+              <div class="font-display text-sm sm:text-base">${escapeHtml(en ? (item.topicEN || item.topicTH) : item.topicTH)}</div>
+              ${item.speaker ? `<div class="text-xs" style="color: var(--sub);">🎙️ ${escapeHtml(item.speaker)}</div>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function closeAdminPanel() {
+      adminOpen = false;
+      document.getElementById('paneAdmin').classList.add('hidden');
+      document.getElementById('paneSchedule').classList.remove('hidden');
+    }
+
+    function openAdminPanel() {
+      adminOpen = true;
+      document.getElementById('paneSchedule').classList.add('hidden');
+      document.getElementById('paneAdmin').classList.remove('hidden');
+      if (adminUnlocked) populateAdminFormWithProgram(getActiveProgram());
+    }
+
+    function populateAdminFormWithProgram(p) {
+      editingProgramId = p ? p.id : '';
+      document.getElementById('adminFormModeTitle').textContent = p ? '✏️ แก้ไขข้อมูลโครงการอบรม' : '➕ สร้างโครงการอบรมใหม่';
+      document.getElementById('adminEditingIdBadge').textContent = p ? p.id : 'NEW PROGRAM';
+      document.getElementById('admTitleTH').value = p ? (p.titleTH || '') : '';
+      document.getElementById('admTitleEN').value = p ? (p.titleEN || '') : '';
+      document.getElementById('admDateTH').value = p ? (p.dateTimeTH || '') : '';
+      document.getElementById('admDateEN').value = p ? (p.dateTimeEN || '') : '';
+      document.getElementById('admVenueTH').value = p ? (p.venueTH || '') : '';
+      document.getElementById('admVenueEN').value = p ? (p.venueEN || '') : '';
+      document.getElementById('admSeats').value = p ? (p.seatsTotal || 150) : 150;
+      document.getElementById('admInvUrl').value = p ? (p.invitationUrl || '') : '';
+      document.getElementById('admSchUrl').value = p ? (p.scheduleUrl || '') : '';
+
+      const rowsHost = document.getElementById('adminScheduleRowsHost');
+      const items = (p && Array.isArray(p.schedule) && p.schedule.length > 0)
+        ? p.schedule
+        : [{ time: '08:30 – 09:00 น.', topicTH: 'ลงทะเบียนเข้าร่วมการอบรม', speaker: 'ทีมงานศูนย์ความเป็นเลิศฯ' }];
+      rowsHost.innerHTML = '';
+      items.forEach(it => appendScheduleEditorRow(it));
+    }
+
+    function appendScheduleEditorRow(item = { time: '', topicTH: '', speaker: '' }) {
+      const rowsHost = document.getElementById('adminScheduleRowsHost');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]';
+      row.innerHTML = `
+        <input type="text" data-sch-time value="${escapeHtml(item.time || '')}" placeholder="เวลา เช่น 09:00 – 10:30 น." class="sm:col-span-3 neu-inset px-3 py-2 text-xs outline-none" style="color: var(--text);" />
+        <input type="text" data-sch-topic value="${escapeHtml(item.topicTH || '')}" placeholder="หัวข้อการบรรยาย / ฝึกปฏิบัติ" class="sm:col-span-5 neu-inset px-3 py-2 text-xs outline-none" style="color: var(--text);" />
+        <input type="text" data-sch-speaker value="${escapeHtml(item.speaker || '')}" placeholder="วิทยากร" class="sm:col-span-3 neu-inset px-3 py-2 text-xs outline-none" style="color: var(--text);" />
+        <button type="button" class="sm:col-span-1 neu-btn !min-h-[34px] !p-0 text-xs" style="color: var(--rose);" title="ลบรายการ">✕</button>
+      `;
+      row.querySelector('button').addEventListener('click', () => row.remove());
+      rowsHost.appendChild(row);
+    }
+
+    function applyLanguage() {
+      const t = COPY[currentLang];
+      document.documentElement.setAttribute('lang', currentLang);
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      });
+      const langSwitch = document.getElementById('langSwitch');
+      if (langSwitch) {
+        langSwitch.setAttribute('data-lang', currentLang);
+        langSwitch.querySelectorAll('[data-set-lang]').forEach(b => {
+          b.classList.toggle('is-active', b.getAttribute('data-set-lang') === currentLang);
+        });
+      }
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const q = `?view=cards&lang=${encodeURIComponent(currentLang)}&theme=${encodeURIComponent(curTheme)}`;
+      const wLink = document.getElementById('backWelcomeLink');
+      const sLink = document.getElementById('backWebsiteLink');
+      if (wLink) wLink.href = `./index.html${q}`;
+      if (sLink) sLink.href = `./website.html?lang=${encodeURIComponent(currentLang)}&theme=${encodeURIComponent(curTheme)}`;
+      renderProgramCatalogGrid();
+      renderHeroAndContent();
+    }
+
+    function renderAll() {
+      applyLanguage();
+    }
+
+    function initScrollLights() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const orbJade = document.getElementById('scrollOrbJade');
+      const orbGold = document.getElementById('scrollOrbGold');
+      const orbSky = document.getElementById('scrollOrbSky');
+      const kineticWave = document.getElementById('scrollKineticWave');
+      const progressBeam = document.getElementById('scrollProgressBeam');
+      const rootStyle = document.documentElement.style;
+      const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+      if (!isTouch) {
+        document.querySelectorAll('.ceramic-card').forEach(card => {
+          card.addEventListener('pointermove', ev => {
+            const r = card.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            card.style.setProperty('--mx', (((ev.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+            card.style.setProperty('--my', (((ev.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+          }, { passive: true });
+        });
+      }
+
+      let lastY = window.scrollY || 0, smoothY = lastY, velocity = 0, smoothVel = 0, energy = 0, rafId = 0;
+      function tick() {
+        rafId = 0;
+        const curY = window.scrollY || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.max(0, Math.min(1, curY / maxScroll));
+        const delta = curY - lastY; lastY = curY;
+        velocity = velocity * 0.78 + delta * 0.55;
+        smoothY += (curY - smoothY) * 0.14;
+        smoothVel += (velocity - smoothVel) * 0.18;
+        const normEnergy = Math.min(1, Math.min(60, Math.abs(smoothVel)) / 26);
+        energy += (normEnergy - energy) * 0.14;
+        const dir = smoothVel >= 0 ? 1 : -1;
+
+        rootStyle.setProperty('--scroll-energy', energy.toFixed(3));
+        if (progressBeam) progressBeam.style.width = (progress * 100).toFixed(2) + '%';
+
+        const pShift = progress * 140;
+        if (orbJade) orbJade.style.transform = `translate3d(${(Math.sin(progress * Math.PI * 1.8) * 70 + smoothVel * 0.6).toFixed(1)}px,${(pShift * 0.78 - smoothVel * 1.1).toFixed(1)}px,0)`;
+        if (orbGold) orbGold.style.transform = `translate3d(${(-Math.sin(progress * Math.PI * 1.5) * 66 - smoothVel * 0.65).toFixed(1)}px,${(-pShift * 0.58 + smoothVel * 1.2).toFixed(1)}px,0)`;
+        if (orbSky) orbSky.style.transform = `translate3d(${(Math.cos(progress * Math.PI * 2.0) * 84 + smoothVel * 0.45).toFixed(1)}px,${(-pShift * 0.48 - smoothVel * 0.95).toFixed(1)}px,0)`;
+        if (kineticWave) {
+          kineticWave.style.transform = `translate3d(0,${((progress - 0.5) * 320 + smoothVel * 2.0).toFixed(1)}px,0) scaleY(${(0.85 + energy * 0.55).toFixed(3)})`;
+          kineticWave.style.opacity = (energy * 0.40).toFixed(3);
+        }
+
+        const vh = window.innerHeight || 800;
+        document.querySelectorAll('.ceramic-card').forEach(card => {
+          const rect = card.getBoundingClientRect();
+          if (rect.bottom < -120 || rect.top > vh + 120) return;
+          const ratio = (vh - rect.top) / (vh + rect.height);
+          const sheenPct = Math.max(0, Math.min(100, ratio * 110 - 5 + smoothVel * 0.35));
+          card.style.setProperty('--sheen-pos', sheenPct.toFixed(1) + '%');
+          card.style.setProperty('--sheen-o', (0.14 + energy * 0.40).toFixed(2));
+          card.style.setProperty('--rim-top', (dir > 0 ? (0.12 + energy * 0.36) : (0.06 + energy * 0.10)).toFixed(2));
+          card.style.setProperty('--rim-bot', (dir < 0 ? (0.12 + energy * 0.38) : (0.05 + energy * 0.10)).toFixed(2));
+        });
+
+        if (Math.abs(curY - smoothY) > 0.35 || Math.abs(smoothVel) > 0.12 || energy > 0.015) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          velocity = 0; smoothVel = 0; energy = 0;
+          rootStyle.setProperty('--scroll-energy', '0');
+          if (kineticWave) kineticWave.style.opacity = '0';
+        }
+      }
+      function wake() { if (!rafId) rafId = requestAnimationFrame(tick); }
+      window.addEventListener('scroll', wake, { passive: true });
+      window.addEventListener('resize', wake, { passive: true });
+      wake();
+    }
+
+    function boot() {
+      loadLocalData();
+      document.getElementById('themeIcon').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+
+      document.getElementById('btnOpenInvPdf').addEventListener('click', e => {
+        if (e.currentTarget.dataset.hasPdf !== '1') {
+          e.preventDefault();
+          showToast('ยังไม่ได้แนบลิงก์หนังสือเชิญ PDF — ผู้ดูแลระบบสามารถแนบลิงก์ได้ในปุ่ม 🛡️ Admin โครงการ ค่ะ');
+        }
+      });
+      document.getElementById('btnOpenSchPdf').addEventListener('click', e => {
+        if (e.currentTarget.dataset.hasPdf !== '1') {
+          e.preventDefault();
+          showToast('ยังไม่ได้แนบลิงก์กำหนดการ PDF — ผู้ดูแลระบบสามารถแนบลิงก์ได้ในปุ่ม 🛡️ Admin โครงการ ค่ะ');
+        }
+      });
+
+      document.getElementById('btnToggleAdminPanel').addEventListener('click', () => {
+        if (adminOpen) closeAdminPanel();
+        else openAdminPanel();
+      });
+      document.getElementById('btnCloseAdmin').addEventListener('click', closeAdminPanel);
+
+      document.getElementById('adminUnlockForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const pin = document.getElementById('adminPinInput').value.trim();
+        if (pin !== '2027') {
+          showToast('รหัส Admin ไม่ถูกต้อง (รหัสเริ่มต้นคือ 2027 ค่ะ)');
+          return;
+        }
+        adminUnlocked = true;
+        document.getElementById('adminUnlockForm').classList.add('hidden');
+        document.getElementById('adminWorkspace').classList.remove('hidden');
+        populateAdminFormWithProgram(getActiveProgram());
+        showToast('เปิดสิทธิ์ Admin จัดการโครงการเรียบร้อยค่ะ');
+      });
+
+      document.getElementById('btnNewProgramMode').addEventListener('click', () => populateAdminFormWithProgram(null));
+      document.getElementById('btnEditCurrentProgram').addEventListener('click', () => populateAdminFormWithProgram(getActiveProgram()));
+      document.getElementById('btnAddScheduleRow').addEventListener('click', () => appendScheduleEditorRow());
+
+      document.getElementById('adminProgramForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const schRows = Array.from(document.querySelectorAll('#adminScheduleRowsHost > div')).map(div => ({
+          time: div.querySelector('[data-sch-time]').value.trim(),
+          topicTH: div.querySelector('[data-sch-topic]').value.trim(),
+          topicEN: div.querySelector('[data-sch-topic]').value.trim(),
+          speaker: div.querySelector('[data-sch-speaker]').value.trim()
+        })).filter(x => x.time || x.topicTH);
+
+        const id = editingProgramId || `CONF-${new Date().getFullYear() + 543}-${Math.floor(10 + Math.random() * 89)}`;
+        const existing = programs.find(x => x.id === id);
+        const progObj = {
+          id,
+          tagTH: existing ? (existing.tagTH || 'โครงการอบรม') : 'โครงการอบรมใหม่',
+          tagEN: existing ? (existing.tagEN || 'TRAINING') : 'NEW PROGRAM',
+          titleTH: document.getElementById('admTitleTH').value.trim(),
+          titleEN: document.getElementById('admTitleEN').value.trim() || document.getElementById('admTitleTH').value.trim(),
+          subtitleTH: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+          subtitleEN: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital',
+          dateTimeTH: document.getElementById('admDateTH').value.trim(),
+          dateTimeEN: document.getElementById('admDateEN').value.trim() || document.getElementById('admDateTH').value.trim(),
+          venueTH: document.getElementById('admVenueTH').value.trim(),
+          venueEN: document.getElementById('admVenueEN').value.trim() || document.getElementById('admVenueTH').value.trim(),
+          seatsTotal: Number(document.getElementById('admSeats').value) || 150,
+          invitationUrl: document.getElementById('admInvUrl').value.trim(),
+          scheduleUrl: document.getElementById('admSchUrl').value.trim(),
+          schedule: schRows
+        };
+
+        if (existing) {
+          programs = programs.map(x => (x.id === id ? progObj : x));
+        } else {
+          programs.unshift(progObj);
+        }
+        selectedProgramId = id;
+        saveLocalData();
+
+        if (db) {
+          try {
+            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'conference_programs', id), progObj, { merge: true });
+          } catch (_) {}
+        }
+
+        renderAll();
+        showToast('บันทึกโครงการอบรมและซิงค์เข้า Onsite เรียบร้อยแล้วค่ะ');
+      });
+
+      document.getElementById('langSwitch').querySelectorAll('[data-set-lang]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentLang = btn.getAttribute('data-set-lang') === 'en' ? 'en' : 'th';
+          try { localStorage.setItem('rjcloud_lang_v2', currentLang); } catch (_) {}
+          applyLanguage();
+        });
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+        try { localStorage.setItem('rjcloud_theme_v2', next); } catch (_) {}
+        applyLanguage();
+      });
+
+      if (db) {
+        try {
+          onSnapshot(collection(db, 'artifacts', APP_ID, 'public', 'data', 'conference_programs'), snap => {
+            if (!snap.empty) {
+              const cloudProgs = [];
+              snap.forEach(d => cloudProgs.push(d.data()));
+              if (cloudProgs.length > 0) {
+                programs = cloudProgs;
+                if (!programs.some(x => x.id === selectedProgramId)) selectedProgramId = programs[0].id;
+                saveLocalData();
+                renderAll();
+              }
+            }
+          }, () => {});
+        } catch (_) {}
+      }
+
+      closeAdminPanel();
+      renderAll();
+      initScrollLights();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+  </script>
+</body>
+</html>
