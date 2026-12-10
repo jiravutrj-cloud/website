@@ -165,34 +165,18 @@
     .neu-pill-btn:active { transform: scale(0.96); box-shadow: var(--btn-shadow-pressed); }
 
     .portal-glass-nav {
-      background: transparent;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      transition: color 0.3s ease;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(232, 237, 243, 0.90) 100%);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 9999px;
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
     html[data-theme="dark"] .portal-glass-nav {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-    }
-    #portalTopHeader .rj-glass-crest-sm .rj-glass-orb {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-    }
-    #portalTopHeader .rj-glass-crest-sm .rj-glass-logo {
-      width: 100%;
-      height: 100%;
-    }
-    #portalTopHeader .neu-pill-btn,
-    #portalTopHeader .header-lang-switch {
-      border-color: transparent;
-    }
-    body.is-intro-active #portalTopHeader {
-      display: none !important;
+      background: linear-gradient(145deg, rgba(22, 30, 46, 0.84) 0%, rgba(12, 18, 30, 0.90) 100%);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .header-lang-switch {
@@ -232,7 +216,7 @@
     .portal-intro-overlay {
       position: fixed; inset: 0; z-index: 95;
       display: flex; align-items: center; justify-content: center;
-      padding: 18px 14px; pointer-events: auto; opacity: 1;
+      padding: 68px 14px 18px; pointer-events: auto; opacity: 1;
       transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .portal-intro-overlay.is-docking { opacity: 0; pointer-events: none; }
@@ -905,11 +889,8 @@
        ======================================================================== -->
   <div class="relative min-h-screen max-w-[1440px] mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col gap-4 sm:gap-5">
 
-    <!-- Top Floating Clean Frameless Header (แสดงเฉพาะหลังเข้าหน้า 4 การ์ด) -->
-    <header id="portalTopHeader" class="portal-glass-nav relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-1 sm:px-2 py-1.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-    <!-- Top Floating Clean Frameless Header -->
-    <header id="portalTopHeader" class="portal-glass-nav relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-1 sm:px-2 py-1.5">
+    <!-- Top Floating Ceramic Glass Header -->
+    <header id="portalTopHeader" class="portal-glass-nav relative z-[100] flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-5 py-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="rj-glass-crest rj-glass-crest-sm shrink-0">
           <span class="rj-glass-orb">
@@ -922,6 +903,9 @@
         <div class="leading-tight min-w-0">
           <span class="font-display font-extrabold text-sm sm:text-base tracking-tight block truncate">
             organ <span style="color: var(--accent-teal);">cloud</span> <span class="font-mono text-[10.5px] font-bold" style="color: var(--accent-rose);">2.0</span>
+          </span>
+          <span id="headerSubBrand" class="font-mono text-[10px] font-semibold tracking-wider uppercase block truncate" style="color: var(--shell-muted);">
+            รพ.ราชวิถี • พอร์ทัลศูนย์ความเป็นเลิศฯ
           </span>
         </div>
       </div>
@@ -3319,7 +3303,7 @@
 
         setPortalLanguage(nextLang, { animate: false, syncVoice: false });
         introDismissed = true;
-        document.body.classList.remove('is-intro-active');
+
         var glideWait = changed ? 250 : 40;
         setTimeout(function () {
           introFxCtrl.stop();
@@ -3794,10 +3778,8 @@
         try { dockFxCtrl.renderOnce(); } catch (_) {}
 
         if (!introDismissed) {
-          document.body.classList.add('is-intro-active');
           try { introFxCtrl.start(); } catch (_) {}
         } else {
-          document.body.classList.remove('is-intro-active');
           try { dockFxCtrl.start(); } catch (_) {}
           stageBootCards(true);
           setDashAutoCycle(true);
