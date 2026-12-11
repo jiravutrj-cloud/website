@@ -4040,6 +4040,51 @@
       // ======================================================================
       // 11. BOOTSTRAP ON LOAD
       // ======================================================================
+      async function recordWebsiteVisitOnce() {
+        if (!window.__COERJ_WEB_REAL_HOST) return;
+        var KEY = 'rjcloud_website_visit_counted_v1';
+        try {
+          if (sessionStorage.getItem(KEY) === '1') return;
+          sessionStorage.setItem(KEY, '1');
+        } catch (_) {}
+
+        try {
+          var mods = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+          var fbCfg = {
+            apiKey: 'AIzaSyCpvK0FCVVk9dt0ylHn_VzUStl7540UsbY',
+            authDomain: 'rj-cloud-organ.firebaseapp.com',
+            projectId: 'rj-cloud-organ',
+            storageBucket: 'rj-cloud-organ.firebasestorage.app',
+            messagingSenderId: '1030088973707',
+            appId: '1:1030088973707:web:8104bb1d90ac6a58f8e38e'
+          };
+          var app = mods[0].getApps().length === 0 ? mods[0].initializeApp(fbCfg) : mods[0].getApp();
+          var auth = mods[1].getAuth(app);
+          if (!auth.currentUser) await mods[1].signInAnonymously(auth).catch(function () {});
+          var db = mods[2].getFirestore(app);
+          var bkk = new Date(Date.now() + 7 * 3600 * 1000);
+          var dayKey = 'day_' + bkk.getUTCFullYear() + '_' + String(bkk.getUTCMonth() + 1).padStart(2, '0') + '_' + String(bkk.getUTCDate()).padStart(2, '0');
+          var payload = {
+            totalVisits: mods[2].increment(1),
+            websiteVisits: mods[2].increment(1),
+            lastVisitAt: new Date().toISOString()
+          };
+          payload[dayKey] = mods[2].increment(1);
+          if (state.lang === 'en') payload.enVisits = mods[2].increment(1);
+          else payload.thVisits = mods[2].increment(1);
+
+          await mods[2].setDoc(
+            mods[2].doc(db, 'artifacts', 'rjcloud-organ-2027', 'public', 'data', 'site_analytics', 'portal_welcome'),
+            payload,
+            { merge: true }
+          );
+        } catch (_) {}
+      }
+
       function boot() {
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
@@ -4050,6 +4095,7 @@
         try { initWebsiteArcDock(); } catch (_) {}
         try { requestAnimationFrame(renderVitalsFrame); } catch (_) {}
         try { scheduleAutoWelcomeVoice(); } catch (_) {}
+        try { recordWebsiteVisitOnce(); } catch (_) {}
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
