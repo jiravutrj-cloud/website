@@ -343,7 +343,8 @@
       .bento-stage-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
       #welcomeCard { grid-column: span 4 / span 4; }
       #dashboardBentoCard { grid-column: span 8 / span 8; }
-      #conferenceBentoCard { grid-column: span 12 / span 12; }
+      #conferenceBentoCard { grid-column: span 7 / span 7; }
+      #ecosystemStatsShowcase { grid-column: span 5 / span 5; }
       #videoPortalCard { grid-column: span 5 / span 5; }
       #moonlitBentoCard { grid-column: span 7 / span 7; }
     }
@@ -562,7 +563,7 @@
     .editorial-headline-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
     .editorial-headline {
       position: relative; font-family: 'Anton', 'Cinzel', sans-serif; font-weight: 400 !important;
-      font-size: clamp(54px, 8.8vw, 96px); letter-spacing: 0.05em; line-height: 0.90; text-transform: uppercase;
+      font-size: clamp(46px, 6.2vw, 76px); letter-spacing: 0.05em; line-height: 0.90; text-transform: uppercase;
       background: linear-gradient(180deg, #fffdf7 0%, #f3d98b 38%, #c99b32 76%, #8f6814 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       -webkit-text-stroke: 1.5px rgba(8, 12, 20, 0.85); paint-order: stroke fill;
@@ -580,10 +581,10 @@
     }
     .editorial-cta-btn {
       position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      min-height: 50px; padding: 12px 26px; border-radius: 9999px;
+      min-height: 46px; padding: 11px 22px; border-radius: 9999px;
       background: linear-gradient(145deg, #0b121e 0%, #162234 52%, #090e17 100%);
       color: #fffbeb !important; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
-      font-weight: 500 !important; font-size: 14px; text-decoration: none;
+      font-weight: 500 !important; font-size: 13.5px; text-decoration: none;
       border: 1.5px solid rgba(232, 201, 135, 0.72);
       box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.78), 0 0 22px -4px rgba(212, 175, 55, 0.34), inset 0 1px 0 rgba(255, 250, 230, 0.42);
       overflow: hidden; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
@@ -595,6 +596,96 @@
     }
     @keyframes goldBtnSheen { 0%, 28% { transform: translateX(-160%); } 64%, 100% { transform: translateX(360%); } }
     .bento-tile:hover .editorial-cta-btn { transform: translateY(-2px) scale(1.025); border-color: #fde68a; }
+
+    /* ========================================================================
+     * 8B. FRAMELESS ECOSYSTEM USAGE SHOWCASE (NO BOX / NO BORDER)
+     * ======================================================================== */
+    .frameless-stats-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.15rem 1.25rem;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible;
+      isolation: isolate;
+      transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), transform 0.70s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bento-stage-grid.is-intro-waiting .frameless-stats-stage {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.978);
+      pointer-events: none;
+    }
+    .bento-stage-grid.is-intro-revealing .frameless-stats-stage {
+      opacity: 1;
+      transform: none;
+    }
+    .frameless-aura-glow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 92%;
+      height: 86%;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background:
+        radial-gradient(ellipse 56% 52% at 32% 46%, rgba(20, 184, 166, 0.20) 0%, transparent 72%),
+        radial-gradient(ellipse 54% 50% at 72% 54%, rgba(2, 132, 199, 0.16) 0%, transparent 72%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+      animation: showcaseAuraBreath 6.5s ease-in-out infinite alternate;
+    }
+    html[data-theme="dark"] .frameless-aura-glow {
+      background:
+        radial-gradient(ellipse 56% 52% at 32% 46%, rgba(94, 234, 212, 0.22) 0%, transparent 72%),
+        radial-gradient(ellipse 54% 50% at 72% 54%, rgba(253, 230, 138, 0.14) 0%, transparent 72%);
+    }
+    @keyframes showcaseAuraBreath {
+      0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.78; }
+      100% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+    }
+    .showcase-hero-number {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      font-weight: 200 !important;
+      font-size: clamp(46px, 5.2vw, 72px);
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(115deg, #0f172a 0%, #0f766e 42%, #0284c7 76%, #0f172a 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(15, 118, 110, 0.16));
+      animation: royalShimmer 7s ease-in-out infinite alternate;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .showcase-hero-number:hover {
+      transform: scale(1.03);
+    }
+    html[data-theme="dark"] .showcase-hero-number {
+      background: linear-gradient(115deg, #ffffff 0%, #5eead4 38%, #fde68a 72%, #7dd3fc 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(94, 234, 212, 0.34));
+    }
+    .showcase-hairline {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(20, 184, 166, 0.34) 24%, rgba(2, 132, 199, 0.34) 76%, transparent 100%);
+    }
+    html[data-theme="dark"] .showcase-hairline {
+      background: linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.32) 24%, rgba(253, 230, 138, 0.28) 76%, transparent 100%);
+    }
 
     /* ========================================================================
      * 9. CARD 3 (WEBSITE DAWN PEACH) & CARD 4 (E-LEARNING QUANTUM LAB)
@@ -1249,11 +1340,11 @@
       </section>
 
       <!-- ====================================================================
-           HORIZONTAL CARD (12 COLS • BETWEEN WELCOME & WEBSITE): GOLD-LEAF × MIDNIGHT NAVY STREET EDITORIAL PROGRAM
+           HORIZONTAL CARD (7 COLS • LEFT): GOLD-LEAF × MIDNIGHT NAVY STREET EDITORIAL PROGRAM
            ==================================================================== -->
       <section
         id="conferenceBentoCard"
-        class="bento-tile is-clickable-card conference-bento-card px-6 py-7 sm:px-9 sm:py-9 lg:px-11 lg:py-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6 text-white"
+        class="bento-tile is-clickable-card conference-bento-card px-5 py-6 sm:px-7 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white"
         aria-label="Program Conference Training — โรงพยาบาลราชวิถี"
       >
         <!-- Midnight Navy × Metallic Gold Leaf × Sumi-e Ink × Ukiyo-e Gold Waves Artwork SVG -->
@@ -1389,7 +1480,7 @@
         </div>
 
         <div class="relative z-20 flex items-center shrink-0">
-          <a id="confRegisterLink" href="./conference.html" class="editorial-cta-btn min-w-[206px]">
+          <a id="confRegisterLink" href="./conference.html" class="editorial-cta-btn min-w-[178px]">
             <span id="confRegBtnText" class="i18n-swap">เลือกโครงการอบรม</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f3d98b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
@@ -1399,42 +1490,91 @@
       </section>
 
       <!-- ====================================================================
-           CARD 3 (BOTTOM-LEFT • 5 COLS): OFFICIAL WEBSITE — DAWN PEACH 3D
+           FRAMELESS ECOSYSTEM USAGE SHOWCASE (5 COLS • RIGHT): NO BORDER / NO BOX
+           ==================================================================== -->
+      <section
+        id="ecosystemStatsShowcase"
+        class="frameless-stats-stage justify-between gap-3"
+        aria-label="สถิติผู้ใช้งาน organ cloud 2.0 รวมทุกช่องทาง"
+      >
+        <div class="frameless-aura-glow" aria-hidden="true"></div>
+
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <div class="inline-flex items-center gap-2">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span id="showcaseEyebrow" class="i18n-swap font-display text-xs sm:text-[13px] tracking-tight" style="color: var(--shell-text);">
+              สถิติผู้ใช้งาน <span style="color: var(--accent-teal);">organ cloud</span> 2.0
+            </span>
+          </div>
+          <span id="showcaseTodayChip" class="font-mono text-[10.5px] tabular-nums" style="color: var(--accent-teal);">
+            LIVE 3 CHANNELS
+          </span>
+        </div>
+
+        <div class="relative z-10 my-auto py-0.5 flex items-baseline justify-between gap-3">
+          <div class="min-w-0">
+            <div id="showcaseTotalNumber" class="showcase-hero-number" title="แตะเพื่อเล่นอนิเมชั่นตัวเลขอีกครั้ง">—</div>
+            <div id="showcaseCaptionText" class="i18n-swap text-[11.5px] mt-1" style="color: var(--shell-muted);">
+              ยอดผู้เข้าใช้งานรวมทุกช่องทาง (Portal • Website • e-Learning)
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-hairline relative z-10" aria-hidden="true"></div>
+
+        <div class="relative z-10 grid grid-cols-3 gap-2 pt-0.5 text-left">
+          <div class="min-w-0">
+            <div class="font-mono text-[9.5px] uppercase tracking-wider" style="color: var(--shell-muted);">PORTAL</div>
+            <div id="showcasePortalCount" class="font-mono text-sm sm:text-base tabular-nums mt-0.5" style="color: var(--shell-text);">—</div>
+          </div>
+          <div class="min-w-0">
+            <div class="font-mono text-[9.5px] uppercase tracking-wider" style="color: var(--shell-muted);">WEBSITE</div>
+            <div id="showcaseWebsiteCount" class="font-mono text-sm sm:text-base tabular-nums mt-0.5" style="color: var(--accent-teal);">—</div>
+          </div>
+          <div class="min-w-0">
+            <div class="font-mono text-[9.5px] uppercase tracking-wider" style="color: var(--shell-muted);">E-LEARNING</div>
+            <div id="showcaseLearningCount" class="font-mono text-sm sm:text-base tabular-nums mt-0.5" style="color: var(--accent-rose);">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           CARD 3 (BOTTOM-LEFT • 5 COLS): OFFICIAL WEBSITE (DAWN PEACH TREE 3D)
            ==================================================================== -->
       <section
         id="videoPortalCard"
         class="bento-tile is-clickable-card video-portal-card p-5 sm:p-6 flex flex-col justify-between gap-4 text-white"
-        aria-label="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ"
+        aria-label="website organ cloud 2.0 — หอสังเกตการณ์กายวิภาค 3 มิติ 8 อวัยวะ"
       >
-        <div id="portalPeachHost" class="absolute inset-0 z-0 pointer-events-none"></div>
+        <div id="portalPeachHost" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
         <div class="peach-portal-vignette" aria-hidden="true"></div>
         <div class="welcome-glow-orb" aria-hidden="true"></div>
 
-        <div class="relative z-20 flex items-center justify-between gap-2">
+        <div class="relative z-20 flex flex-wrap items-center justify-between gap-2">
           <span class="badge-chip">
-            <span class="w-1.5 h-1.5 rounded-full bg-pink-300 shadow-[0_0_8px_#f9a8d4]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-300 shadow-[0_0_8px_#fda4af]"></span>
             <span>OFFICIAL PORTAL • COERJ.COM</span>
           </span>
-          <span class="badge-chip text-amber-200">ANATOMY 3D</span>
+          <span class="badge-chip text-amber-100">ANATOMY 3D • 8 ORGANS</span>
         </div>
 
-        <div class="relative z-20 mt-auto floating-hud-dock space-y-3">
+        <div class="relative z-20 floating-hud-dock mt-auto space-y-3">
           <div class="space-y-1">
-            <h2 id="webCardTitle" class="i18n-swap font-display text-2xl sm:text-3xl text-white m-0 leading-tight">
+            <h2 id="webCardTitle" class="i18n-swap font-display text-xl sm:text-2xl text-white m-0 leading-tight">
               website organ cloud 2.0
             </h2>
-            <p id="webCardDesc" class="i18n-swap text-xs sm:text-[13px] text-white/90 m-0 leading-relaxed max-w-md">
+            <p id="webCardDesc" class="i18n-swap text-xs text-slate-100/90 m-0 leading-relaxed">
               หอสังเกตการณ์กายวิภาค 3 มิติ 8 อวัยวะ สถิติสภากาชาดไทย NOED Dashboard และคลังวิดีโอทีม MDT โรงพยาบาลราชวิถี
             </p>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <a id="websiteEnterLink" href="./website.html" class="cta-crystal-pill">
-              <span class="cta-halo-ring" aria-hidden="true"></span>
-              <span id="webCardCta" class="i18n-swap">เข้าสู่เว็บไซต์หลัก</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
+          <a id="websiteEnterLink" href="./website.html" class="cta-crystal-pill">
+            <span class="cta-halo-ring" aria-hidden="true"></span>
+            <span id="webCardCta" class="i18n-swap">เข้าสู่เว็บไซต์หลัก</span>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
       </section>
 
@@ -1617,6 +1757,7 @@
           welcomeOrgTh: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
           welcomeMission: '1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต',
           welcomeVisitLabel: 'ยอดผู้เข้าชม organ cloud 2.0',
+          showcaseCaption: 'ยอดผู้เข้าใช้งานรวมทุกช่องทาง (Portal • Website • e-Learning)',
           welcomeVoiceHint: 'ฟังเสียงต้อนรับ (24kHz)',
           welcomeVoiceStop: 'หยุดเสียงต้อนรับ',
           dashFullBtn: 'เปิดแดชบอร์ดเต็มจอ',
@@ -1648,6 +1789,7 @@
           welcomeOrgTh: 'Rajavithi Hospital • Department of Medical Services, Thailand',
           welcomeMission: '1 Donor Saves Up to 8 New Lives',
           welcomeVisitLabel: 'organ cloud 2.0 Visits',
+          showcaseCaption: 'Unified Ecosystem Traffic (Portal • Website • e-Learning)',
           welcomeVoiceHint: 'Listen Welcome (24kHz)',
           welcomeVoiceStop: 'Stop Welcome Audio',
           dashFullBtn: 'Full Dashboard',
@@ -1730,11 +1872,13 @@
         onsiteCount: 0,
         summaryDoc: null,
         recentEvents: [],
-        siteVisits: { total: 0, today: 0, loaded: false }
+        siteVisits: { total: 0, today: 0, portal: 0, website: 0, learning: 0, loaded: false }
       };
       var portalFirestoreRef = null;
       var welcomeVisitRecorded = false;
       var VISIT_SESSION_KEY = 'rjcloud_portal_welcome_counted_v1';
+      var animatedVisitState = { total: 0, portal: 0, website: 0, learning: 0 };
+      var showcaseAnimRaf = 0;
 
       function getT() { return PORTAL_I18N[currentLang] || PORTAL_I18N.th; }
       function escapeHtml(s) {
@@ -1749,7 +1893,57 @@
         return y + '_' + m + '_' + d;
       }
 
-      function syncVisitCountersUi() {
+      function animateShowcaseCounters(targets, forceReplay) {
+        cancelAnimationFrame(showcaseAnimRaf);
+        var elMain = document.getElementById('showcaseTotalNumber');
+        var elP = document.getElementById('showcasePortalCount');
+        var elW = document.getElementById('showcaseWebsiteCount');
+        var elL = document.getElementById('showcaseLearningCount');
+        if (!elMain) return;
+
+        var startVals = forceReplay
+          ? { total: 0, portal: 0, website: 0, learning: 0 }
+          : {
+              total: animatedVisitState.total || 0,
+              portal: animatedVisitState.portal || 0,
+              website: animatedVisitState.website || 0,
+              learning: animatedVisitState.learning || 0
+            };
+
+        var t0 = performance.now();
+        var duration = 1150;
+
+        function tick(now) {
+          var p = Math.min(1, (now - t0) / duration);
+          var ease = 1 - Math.pow(1 - p, 4);
+
+          var curTotal = Math.round(startVals.total + (targets.total - startVals.total) * ease);
+          var curP = Math.round(startVals.portal + (targets.portal - startVals.portal) * ease);
+          var curW = Math.round(startVals.website + (targets.website - startVals.website) * ease);
+          var curL = Math.round(startVals.learning + (targets.learning - startVals.learning) * ease);
+
+          animatedVisitState = { total: curTotal, portal: curP, website: curW, learning: curL };
+
+          elMain.textContent = curTotal.toLocaleString('en-US');
+          if (elP) elP.textContent = curP.toLocaleString('en-US');
+          if (elW) elW.textContent = curW.toLocaleString('en-US');
+          if (elL) elL.textContent = curL.toLocaleString('en-US');
+
+          if (p < 1) {
+            showcaseAnimRaf = requestAnimationFrame(tick);
+          } else {
+            animatedVisitState = {
+              total: targets.total,
+              portal: targets.portal,
+              website: targets.website,
+              learning: targets.learning
+            };
+          }
+        }
+        showcaseAnimRaf = requestAnimationFrame(tick);
+      }
+
+      function syncVisitCountersUi(forceReplay) {
         var v = liveData.siteVisits;
         var en = currentLang === 'en';
         var totalStr = v.loaded ? v.total.toLocaleString('en-US') : '—';
@@ -1760,12 +1954,38 @@
         var elTotal = document.getElementById('welcomeVisitTotal');
         var elToday = document.getElementById('welcomeVisitToday');
         var elDashHdr = document.getElementById('dashHeaderVisitPill');
+        var elShowcaseToday = document.getElementById('showcaseTodayChip');
+
         if (elTotal) elTotal.textContent = totalStr;
         if (elToday) elToday.textContent = todayStr;
         if (elDashHdr) {
           elDashHdr.textContent = v.loaded
             ? ('• 👁️ ' + totalStr + (en ? ' visits' : ' เข้าชม'))
             : '';
+        }
+        if (elShowcaseToday) {
+          if (v.loaded && v.today > 0) {
+            elShowcaseToday.textContent = '+' + v.today.toLocaleString('en-US') + (en ? ' TODAY' : ' วันนี้');
+          } else {
+            elShowcaseToday.textContent = en ? '3 CHANNELS LIVE' : 'รวม 3 ช่องทาง';
+          }
+        }
+
+        if (v.loaded) {
+          animateShowcaseCounters({
+            total: v.total,
+            portal: v.portal,
+            website: v.website,
+            learning: v.learning
+          }, Boolean(forceReplay));
+        } else if (!window.__COERJ_IS_REAL_HOST) {
+          animateShowcaseCounters({
+            total: 12840,
+            portal: 5420,
+            website: 4310,
+            learning: 3110
+          }, Boolean(forceReplay));
+          if (elShowcaseToday) elShowcaseToday.textContent = en ? '+148 TODAY' : '+148 วันนี้';
         }
       }
 
@@ -1787,6 +2007,7 @@
           var dayKey = 'day_' + getBangkokDayKey();
           var payload = {
             totalVisits: fs.increment(1),
+            portalVisits: fs.increment(1),
             lastVisitAt: new Date().toISOString()
           };
           payload[dayKey] = fs.increment(1);
@@ -1990,6 +2211,7 @@
         setText('welcomeOrgTh', t.welcomeOrgTh);
         setText('welcomeMissionText', t.welcomeMission);
         setText('welcomeVisitLabel', t.welcomeVisitLabel);
+        setText('showcaseCaptionText', t.showcaseCaption);
         setText('dashFullBtnText', t.dashFullBtn);
         setText('confCardDatePill', t.confDatePill);
         setText('confCardHeading', t.confHeading);
@@ -2208,12 +2430,19 @@
           mods[2].onSnapshot(mods[2].doc(db, 'artifacts', APP_ID, 'public', 'data', 'site_analytics', 'portal_welcome'), function (snap) {
             var d = snap.exists() ? (snap.data() || {}) : {};
             var dayKey = 'day_' + getBangkokDayKey();
+            var tot = Number(d.totalVisits || 0);
+            var wCnt = Number(d.websiteVisits || 0);
+            var lCnt = Number(d.learningVisits || 0);
+            var pCnt = d.portalVisits !== undefined ? Number(d.portalVisits || 0) : Math.max(0, tot - wCnt - lCnt);
             liveData.siteVisits = {
-              total: Number(d.totalVisits || 0),
+              total: tot,
               today: Number(d[dayKey] || 0),
+              portal: pCnt,
+              website: wCnt,
+              learning: lCnt,
               loaded: true
             };
-            syncVisitCountersUi();
+            syncVisitCountersUi(false);
             renderDashFrame2(false);
           }, function () {});
 
@@ -3478,6 +3707,7 @@
           portalArcSyncLayout();
         });
         recordWelcomeVisitOnce(nextL);
+        syncVisitCountersUi(true);
         if (window.__COERJ_IS_REAL_HOST) {
           playCrystalChime(nextL === 'en');
           startAmbientMusic();
@@ -3595,36 +3825,36 @@
             }
           });
         }
+
+        var showcaseNum = document.getElementById('showcaseTotalNumber');
+        if (showcaseNum) {
+          showcaseNum.addEventListener('click', function () {
+            syncVisitCountersUi(true);
+          });
+        }
       }
 
       function bootPortal() {
         try {
           bindSafeRajavithiLogos();
-          var qp = new URLSearchParams(window.location.search);
-          var skipGate = qp.get('view') === 'cards';
-          if (skipGate) {
-            introDismissed = true;
-            var ov = document.getElementById('portalIntroOverlay');
-            var gr = document.getElementById('bentoGrid');
-            var ab = document.getElementById('portalAudioBar');
-            if (ov) ov.classList.add('is-done');
-            if (ab) ab.classList.add('is-visible');
-            if (gr) { gr.classList.remove('is-intro-waiting'); gr.classList.add('is-intro-revealing'); }
-          } else {
-            document.body.classList.add('is-intro-active');
-          }
-
-          applyTheme(isDark ? 'dark' : 'light', false);
+          applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
           applyLanguageCopyNow();
-          startClocks();
           bindPortalEvents();
-          initPortalArcDock();
-          initScrollLights();
+          startClocks();
           startDashAutoCycleLoop();
-          if (!skipGate) mountIntroFxCanvas();
+          initScrollLights();
+          initPortalArcDock();
           mountPortalPeachSmart(document.getElementById('portalPeachHost'));
           mountQuantumAtomCanvas(document.getElementById('quantumAtomHost'));
           attachPortalLiveFirestore();
+
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('view') === 'cards') {
+            dismissWelcomeGate(currentLang);
+          } else {
+            document.body.classList.add('is-intro-active');
+            mountIntroFxCanvas();
+          }
         } catch (err) {
           console.error('Portal boot error:', err);
         }
