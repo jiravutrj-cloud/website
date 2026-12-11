@@ -157,34 +157,71 @@
     .i18n-swap.is-swapping { opacity: 0; transform: translate3d(0, 4px, 0); }
 
     /* ========================================================================
-       2. SCROLL-REACTIVE 3D AURORA, PROGRESS BEAM & DIRECTIONAL GLASS SHEEN
+       2. 3D AURORA STAGE, KINETIC LIGHT CURTAIN & SCROLL PROGRESS FILAMENT
        ======================================================================== */
     :root { --scroll-p: 0; --scroll-vel: 0; --scroll-energy: 0; --scroll-dir: 1; }
     .scroll-progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 80; pointer-events: none; }
     .scroll-progress-beam {
       position: relative; height: 100%; width: 0%; border-radius: 0 999px 999px 0;
       background: linear-gradient(90deg, rgba(20, 184, 166, 0.35) 0%, #2dd4bf 50%, #38bdf8 80%, #fde68a 96%, #ffffff 100%);
-      box-shadow: 0 0 calc(5px + var(--scroll-energy) * 10px) rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 calc(5px + var(--scroll-energy) * 12px) rgba(45, 212, 191, 0.62);
       will-change: width;
     }
     .scroll-progress-beam::after {
       content: ""; position: absolute; right: -2px; top: 50%; width: 7px; height: 7px; border-radius: 9999px;
-      transform: translateY(-50%) scale(calc(0.85 + var(--scroll-energy) * 0.45));
+      transform: translateY(-50%) scale(calc(0.85 + var(--scroll-energy) * 0.50));
       background: radial-gradient(circle, #ffffff 24%, #fde68a 64%, transparent 100%);
-      box-shadow: 0 0 8px rgba(253, 230, 138, 0.72), 0 0 12px rgba(94, 234, 212, 0.55);
-      opacity: calc(0.38 + var(--scroll-energy) * 0.45);
+      box-shadow: 0 0 8px rgba(253, 230, 138, 0.78), 0 0 14px rgba(94, 234, 212, 0.62);
+      opacity: calc(0.42 + var(--scroll-energy) * 0.48);
     }
-    .scroll-light-stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-    .scroll-orb { position: absolute; border-radius: 9999px; will-change: transform, opacity; filter: blur(60px); transition: opacity 0.4s ease; }
-    .scroll-orb-jade { top: -12%; left: -8%; width: 46vw; height: 46vw; max-width: 560px; max-height: 560px; background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.18) 0%, rgba(14, 165, 233, 0.08) 48%, transparent 72%); animation: portalOrbFloat 15s ease-in-out infinite alternate; }
-    .scroll-orb-gold { top: 28%; right: -12%; width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.16) 0%, rgba(251, 146, 60, 0.07) 46%, transparent 72%); animation: portalOrbFloat 18s ease-in-out -4s infinite alternate-reverse; }
-    .scroll-orb-sky { bottom: -16%; left: 22%; width: 50vw; height: 38vw; max-width: 600px; max-height: 440px; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.15) 0%, rgba(139, 92, 246, 0.07) 48%, transparent 74%); animation: portalOrbFloat 20s ease-in-out -8s infinite alternate; }
+
+    /* 3D Perspective Stage for Depth-Reactive Aurora Orbs & Kinetic Curtain */
+    .scroll-light-stage {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    }
+    .scroll-orb {
+      position: absolute; border-radius: 9999px; will-change: transform, opacity;
+      filter: blur(62px); transition: opacity 0.35s ease;
+    }
+    .scroll-orb-jade {
+      top: -12%; left: -8%; width: 48vw; height: 48vw; max-width: 580px; max-height: 580px;
+      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.24) 0%, rgba(14, 165, 233, 0.11) 48%, transparent 72%);
+      animation: portalOrbFloat 15s ease-in-out infinite alternate;
+    }
+    .scroll-orb-gold {
+      top: 26%; right: -12%; width: 44vw; height: 44vw; max-width: 540px; max-height: 540px;
+      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.22) 0%, rgba(251, 146, 60, 0.09) 46%, transparent 72%);
+      animation: portalOrbFloat 18s ease-in-out -4s infinite alternate-reverse;
+    }
+    .scroll-orb-sky {
+      bottom: -16%; left: 22%; width: 52vw; height: 40vw; max-width: 620px; max-height: 460px;
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.20) 0%, rgba(139, 92, 246, 0.10) 48%, transparent 74%);
+      animation: portalOrbFloat 20s ease-in-out -8s infinite alternate;
+    }
+    html[data-theme="dark"] .scroll-orb-jade {
+      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.30) 0%, rgba(14, 165, 233, 0.14) 50%, transparent 74%);
+    }
+    html[data-theme="dark"] .scroll-orb-gold {
+      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.24) 0%, rgba(251, 146, 60, 0.11) 48%, transparent 74%);
+    }
+    html[data-theme="dark"] .scroll-orb-sky {
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.26) 0%, rgba(167, 139, 250, 0.14) 50%, transparent 75%);
+    }
+
+    /* Inertia-Driven Kinetic Light Curtain + Fine Prismatic Sweep Ribbon */
     .scroll-kinetic-wave {
-      position: absolute; left: -10%; right: -10%; height: 30vh; top: 32vh;
-      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.09) 36%, rgba(253, 230, 138, 0.10) 52%, rgba(56, 189, 248, 0.08) 68%, transparent 100%);
-      filter: blur(34px); opacity: 0; will-change: transform, opacity;
+      position: absolute; left: -12%; right: -12%; height: 34vh; top: 30vh;
+      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.13) 34%, rgba(253, 230, 138, 0.14) 52%, rgba(56, 189, 248, 0.12) 70%, transparent 100%);
+      filter: blur(38px); opacity: 0; will-change: transform, opacity;
     }
-    @keyframes portalOrbFloat { 0% { margin-top: 0px; margin-left: 0px; } 100% { margin-top: 20px; margin-left: 16px; } }
+    .scroll-kinetic-ribbon {
+      position: absolute; left: -6%; right: -6%; height: 2px; top: 48vh;
+      background: linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.65) 28%, rgba(255, 255, 255, 0.90) 50%, rgba(253, 230, 138, 0.72) 72%, transparent 100%);
+      filter: blur(1.2px); opacity: 0; will-change: transform, opacity;
+    }
+    @keyframes portalOrbFloat { 0% { margin-top: 0px; margin-left: 0px; } 100% { margin-top: 22px; margin-left: 18px; } }
 
     /* ========================================================================
        3. WELCOME INTRO CURTAIN OVERLAY (LANGUAGE-FIRST + AUDIO UNLOCK)
@@ -327,7 +364,7 @@
     @keyframes swSparkFly { 0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.1); } 100% { opacity: 0; transform: translate3d(var(--tx, 0px), var(--ty, -32px), 0) scale(0.15); } }
 
     /* ========================================================================
-       5. APPLE KEYNOTE BENTO GRID (PRESET 01 — 12 COLUMNS FROM 768PX+)
+       5. APPLE KEYNOTE BENTO GRID (PRESET 01) + SPECULAR POINTER GLASS RIM
        ======================================================================== */
     .bento-stage-grid {
       display: grid;
@@ -344,7 +381,7 @@
       #videoPortalCard        { grid-column: 1 / span 7;  grid-row: 2 / span 2; min-height: 410px; }
       #ecosystemStatsShowcase { grid-column: 8 / span 5;  grid-row: 2; }
       #conferenceBentoCard    { grid-column: 8 / span 5;  grid-row: 3; }
-      #moonlitBentoCard       { grid-column: 1 / span 12; grid-row: 4; min-height: 220px; }
+      #moonlitBentoCard       { grid-column: 1 / span 12; grid-row: 4; min-height: 320px; }
     }
 
     .bento-tile {
@@ -353,6 +390,13 @@
       border: 1px solid var(--shell-border);
       overflow: hidden;
       isolation: isolate;
+      --mx: 50%;
+      --my: 50%;
+      --ptr-o: 0;
+      --sheen-pos: 50%;
+      --sheen-o: 0.14;
+      --rim-top: 0.10;
+      --rim-bot: 0.08;
       transition:
         transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
@@ -361,13 +405,39 @@
     }
     .bento-tile:hover { transform: translateY(-3px); }
     .bento-tile.is-clickable-card { cursor: pointer; }
+
+    /* Layer 1: Scroll-Reactive Directional Sheen & Soft Pointer Halo */
     .bento-tile::before {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 14;
       background:
-        linear-gradient(118deg, transparent calc(var(--sheen-pos, 50%) - 20%), rgba(255, 255, 255, 0.14) calc(var(--sheen-pos, 50%) - 4%), rgba(94, 234, 212, 0.10) var(--sheen-pos, 50%), rgba(253, 230, 138, 0.08) calc(var(--sheen-pos, 50%) + 4%), transparent calc(var(--sheen-pos, 50%) + 20%)),
-        radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(94, 234, 212, 0.10) 0%, rgba(253, 230, 138, 0.04) 42%, transparent 72%);
-      opacity: var(--sheen-o, 0.14); transition: opacity 0.25s ease;
+        linear-gradient(118deg, transparent calc(var(--sheen-pos) - 20%), rgba(255, 255, 255, 0.16) calc(var(--sheen-pos) - 4%), rgba(94, 234, 212, 0.12) var(--sheen-pos), rgba(253, 230, 138, 0.10) calc(var(--sheen-pos) + 4%), transparent calc(var(--sheen-pos) + 20%)),
+        radial-gradient(280px circle at var(--mx) var(--my), rgba(94, 234, 212, 0.12) 0%, rgba(253, 230, 138, 0.05) 42%, transparent 72%);
+      opacity: calc(var(--sheen-o) + var(--ptr-o) * 0.25);
+      box-shadow:
+        inset 0 1.5px 0 rgba(94, 234, 212, var(--rim-top)),
+        inset 0 -1.5px 0 rgba(253, 230, 138, var(--rim-bot));
+      transition: opacity 0.25s ease;
     }
+
+    /* Layer 2: Specular Pointer-Tracking Glass-Edge Rim (1.5px Prismatic Border Mask) */
+    .bento-tile::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 16;
+      background: radial-gradient(
+        240px circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(94, 234, 212, 0.85) 26%,
+        rgba(253, 230, 138, 0.60) 52%,
+        rgba(56, 189, 248, 0.35) 72%,
+        transparent 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: var(--ptr-o);
+      transition: opacity 0.28s ease;
+    }
+
     .bento-tile.is-arc-focused {
       box-shadow: 0 0 0 2.5px rgba(94, 234, 212, 0.72), 0 28px 64px -20px rgba(4, 10, 24, 0.38) !important;
     }
@@ -458,7 +528,7 @@
 
     /* ========================================================================
        7. CARD 3 (WEBSITE DAWN PEACH), CARD 4 (RECESSED STATS WELL),
-          CARD 5 (PROGRAM EDITORIAL) & CARD 6 (E-LEARNING QUANTUM BANNER)
+          CARD 5 (PROGRAM EDITORIAL) & CARD 6 (CLASSIC AI SKILL LAB RAINBOW PIT)
        ======================================================================== */
     .peach-website-card {
       background: linear-gradient(165deg, #152348 0%, #5e4772 38%, #e9a39b 62%, #131c31 100%);
@@ -544,15 +614,89 @@
     }
     .conference-bento-card:hover .editorial-cta-btn { transform: scale(1.03); background: rgba(255, 255, 255, 0.22); }
 
-    /* Card 6: E-Learning Quantum Banner */
-    .elearn-banner-card {
+    /* Card 6: Classic E-Learning & 3D AI Skill Lab (Iridescent Rainbow Smoked-Glass Pit) */
+    .moonlit-lab-card {
       background:
-        radial-gradient(ellipse 65% 75% at 15% 20%, rgba(20, 184, 166, 0.22) 0%, transparent 56%),
-        radial-gradient(ellipse 60% 70% at 85% 70%, rgba(56, 189, 248, 0.20) 0%, transparent 56%),
-        linear-gradient(155deg, #0d1626 0%, #070d18 100%);
+        radial-gradient(ellipse 68% 65% at 50% 42%, rgba(28, 56, 98, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 52% 60% at 15% 15%, rgba(20, 184, 166, 0.16) 0%, transparent 56%),
+        linear-gradient(180deg, #060b16 0%, #091224 52%, #040812 100%);
       border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 28px 64px -20px rgba(4, 10, 24, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      box-shadow: 0 30px 68px -20px rgba(2, 6, 18, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       color: #f8fafc;
+    }
+    .lab-top-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 14px; border-radius: 9999px;
+      background: rgba(8, 15, 29, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #e2e8f0;
+    }
+    .lab-center-pit {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.55rem 1.4rem 1.25rem;
+      border-radius: 26px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(6, 13, 26, 0.80) 0%, rgba(10, 21, 38, 0.68) 100%);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        0 20px 44px -14px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(125, 211, 252, 0.28);
+      isolation: isolate;
+    }
+    /* Iridescent Prismatic Rainbow Rim around the Center Pit */
+    .lab-center-pit::before {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+      background: linear-gradient(
+        130deg,
+        rgba(56, 189, 248, 0.22) 0%,
+        rgba(148, 163, 184, 0.14) 26%,
+        rgba(56, 189, 248, 0.90) 48%,
+        rgba(192, 132, 252, 0.86) 62%,
+        rgba(253, 230, 138, 0.92) 78%,
+        rgba(45, 212, 191, 0.90) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+    }
+    .lab-pit-title {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: clamp(26px, 4.4vw, 46px);
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 4px 22px rgba(56, 189, 248, 0.34);
+    }
+    .lab-pit-slot {
+      width: min(72%, 440px);
+      height: 5px;
+      margin: 14px auto 0;
+      border-radius: 9999px;
+      background: rgba(2, 6, 14, 0.85);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .lab-cta-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border-radius: 9999px;
+      background: linear-gradient(145deg, rgba(28, 48, 72, 0.78) 0%, rgba(16, 28, 44, 0.88) 100%);
+      border: 1px solid rgba(203, 213, 225, 0.42);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      color: #ffffff !important; text-decoration: none; font-size: 13px; font-weight: 500;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .moonlit-lab-card:hover .lab-cta-pill {
+      transform: translateY(-1px) scale(1.02);
+      border-color: rgba(125, 211, 252, 0.75);
+      background: linear-gradient(145deg, rgba(32, 62, 92, 0.88) 0%, rgba(18, 34, 54, 0.94) 100%);
     }
 
     /* ========================================================================
@@ -634,16 +778,17 @@
     <div id="scrollProgressBeam" class="scroll-progress-beam"></div>
   </div>
 
-  <!-- FIXED SCROLL-REACTIVE 3D AURORA & KINETIC LIGHT STAGE -->
+  <!-- FIXED 3D AURORA & INERTIA-DRIVEN KINETIC LIGHT CURTAIN STAGE -->
   <div id="scrollLightStage" class="scroll-light-stage" aria-hidden="true">
     <div id="scrollOrbJade" class="scroll-orb scroll-orb-jade"></div>
     <div id="scrollOrbGold" class="scroll-orb scroll-orb-gold"></div>
     <div id="scrollOrbSky" class="scroll-orb scroll-orb-sky"></div>
     <div id="scrollKineticWave" class="scroll-kinetic-wave"></div>
+    <div id="scrollKineticRibbon" class="scroll-kinetic-ribbon"></div>
   </div>
 
   <!-- ========================================================================
-       1. WELCOME INTRO GATE OVERLAY (SHOWN ON INITIAL ARRIVAL, SKIPPED ON ?view=cards)
+       1. WELCOME INTRO GATE OVERLAY (LIVE HOST ARRIVAL • SKIPPED IN PREVIEW/?view=cards)
        ======================================================================== -->
   <div id="welcomeGateOverlay" role="dialog" aria-modal="true" aria-label="ยินดีต้อนรับสู่ organ cloud 2.0">
     <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
@@ -948,37 +1093,52 @@
       </div>
     </section>
 
-    <!-- CARD 6 (BOTTOM FULL-WIDTH • 12 COLS): E-LEARNING & 3D AI SKILL LAB -->
+    <!-- CARD 6 (BOTTOM FULL-WIDTH • 12 COLS): CLASSIC E-LEARNING & 3D AI SKILL LAB -->
     <section
       id="moonlitBentoCard"
-      class="bento-tile is-clickable-card elearn-banner-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5"
+      class="bento-tile is-clickable-card moonlit-lab-card p-6 sm:p-8 flex flex-col justify-between gap-6"
       aria-label="e-Learning & 3D AI Skill Lab — learn.coerj.com"
     >
-      <div id="quantumAtomHost" class="absolute inset-0 z-0 pointer-events-none opacity-80" aria-hidden="true"></div>
+      <!-- Centered Quantum 3D Orbital Canvas behind the Smoked Rainbow Glass Pit -->
+      <div id="quantumAtomHost" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
 
-      <div class="relative z-20 space-y-2 max-w-2xl">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 font-mono text-[10px] text-cyan-200">
-            E-LEARNING • LEARN.COERJ.COM
-          </span>
-          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 font-mono text-[10px] text-teal-200">
-            GEMINI 4 • 3D OSCE
-          </span>
-        </div>
-        <h2 id="learnCardTitle" class="i18n-swap font-display text-2xl sm:text-3xl text-white m-0">
-          e-Learning &amp; 3D AI Skill Lab
-        </h2>
-        <p id="learnCardDesc" class="i18n-swap text-xs sm:text-sm text-slate-300 m-0 leading-relaxed">
-          เส้นทางเรียนรู้ 5 ขั้นตอน 20 บทเรียนออนไลน์ ห้องฝึกสื่อสาร 3 มิติคุณฌิชา 10 สเต็ป พร้อมใบประกาศฯ QR 2 ภาษา และเสียงสตูดิโอ 24kHz
-        </p>
+      <!-- Top Row Badges -->
+      <div class="relative z-20 flex flex-wrap items-center justify-between gap-2">
+        <span class="lab-top-pill">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+          <span>E-LEARNING • LEARN.COERJ.COM</span>
+        </span>
+        <span class="lab-top-pill text-teal-200">
+          <span>GEMINI 4 • 3D OSCE</span>
+        </span>
       </div>
 
-      <div class="relative z-20 flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
-        <div class="px-4 py-2.5 rounded-2xl bg-white/[0.06] border border-white/14 text-center backdrop-blur-md">
-          <div class="font-mono text-[9.5px] text-cyan-200 uppercase">CLINICAL SIMULATION</div>
-          <div id="labPitSub" class="i18n-swap font-display text-sm text-white mt-0.5">AI SKILL LAB • 10 STEPS</div>
+      <!-- Centerpiece Smoked-Glass Iridescent Rainbow Panel -->
+      <div class="relative z-20 my-auto py-1">
+        <div class="lab-center-pit">
+          <div class="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-cyan-200/90 mb-2">
+            INTERACTIVE CLINICAL SIMULATION
+          </div>
+          <div class="lab-pit-title">AI SKILL LAB</div>
+          <div id="labPitSub" class="i18n-swap text-xs sm:text-sm text-slate-300 mt-2">
+            20 บทเรียนคลินิก • ห้องฝึก 3 มิติคุณฌิชา 10 สเต็ป • ใบประกาศฯ QR 2 ภาษา
+          </div>
+          <div class="lab-pit-slot" aria-hidden="true"></div>
         </div>
-        <a id="elearnEnterLink" href="https://learn.coerj.com/" class="apple-pill-cta text-xs sm:text-sm" style="background: linear-gradient(135deg, rgba(20, 184, 166, 0.50), rgba(56, 189, 248, 0.50)); border-color: rgba(125, 211, 252, 0.65);">
+      </div>
+
+      <!-- Bottom Row Title, Description & Frosted CTA -->
+      <div class="relative z-20 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1 max-w-xl">
+          <h2 id="learnCardTitle" class="i18n-swap font-display text-2xl sm:text-3xl text-white m-0 leading-tight">
+            e-Learning &amp; 3D AI Skill Lab
+          </h2>
+          <p id="learnCardDesc" class="i18n-swap text-xs sm:text-sm text-slate-300/90 m-0 leading-relaxed">
+            เส้นทางเรียนรู้ 5 ขั้นตอนสำหรับบุคลากรไทยและนานาชาติ (INT-2027) พร้อมเสียงบรรยายสตูดิโอ 24kHz
+          </p>
+        </div>
+
+        <a id="elearnEnterLink" href="https://learn.coerj.com/" class="lab-cta-pill shrink-0">
           <span id="learnCardCta" class="i18n-swap">เข้าสู่ห้องเรียน e-Learning</span>
           <span aria-hidden="true">→</span>
         </a>
@@ -1069,14 +1229,13 @@
   </div>
 
   <!-- ========================================================================
-       5. PORTAL RUNTIME (COMPLETE • FIRESTORE LIVE • AUDIO 24kHz • ARC DOCK)
+       5. PORTAL RUNTIME (COMPLETE • 3D AURORA + SPECULAR RIM + FIRESTORE + ARC)
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       var APP_ID = 'rjcloud-organ-2027';
-      var WORKER_URL = 'https://organ-cloud-api.jiravut-rj.workers.dev';
       var FB_CONFIG = {
         apiKey: 'AIzaSyCpvK0FCVVk9dt0ylHn_VzUStl7540UsbY',
         authDomain: 'rj-cloud-organ.firebaseapp.com',
@@ -1112,9 +1271,9 @@
           webCardTitle: 'website organ cloud 2.0',
           webCardDesc: 'หอสังเกตการณ์กายวิภาค 3 มิติ 8 อวัยวะ สถิติสภากาชาดไทย NOED Dashboard และคลังวิดีโอทีม MDT โรงพยาบาลราชวิถี',
           webCardCta: 'เข้าสู่เว็บไซต์หลัก',
-          labPitSub: 'AI SKILL LAB • 10 STEPS',
+          labPitSub: '20 บทเรียนคลินิก • ห้องฝึก 3 มิติคุณฌิชา 10 สเต็ป • ใบประกาศฯ QR 2 ภาษา',
           learnCardTitle: 'e-Learning & 3D AI Skill Lab',
-          learnCardDesc: 'เส้นทางเรียนรู้ 5 ขั้นตอน 20 บทเรียนออนไลน์ ห้องฝึกสื่อสาร 3 มิติคุณฌิชา 10 สเต็ป พร้อมใบประกาศฯ QR 2 ภาษา และเสียงสตูดิโอ 24kHz',
+          learnCardDesc: 'เส้นทางเรียนรู้ 5 ขั้นตอนสำหรับบุคลากรไทยและนานาชาติ (INT-2027) พร้อมเสียงบรรยายสตูดิโอ 24kHz',
           learnCardCta: 'เข้าสู่ห้องเรียน e-Learning',
           footer: '© 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • organ cloud 2.0',
           todaySuffix: 'วันนี้',
@@ -1146,9 +1305,9 @@
           webCardTitle: 'website organ cloud 2.0',
           webCardDesc: 'Interactive 8-Organ 3D Anatomy Sanctuary, Thai Red Cross statistics, NOED Dashboard, and Rajavithi MDT clinical library.',
           webCardCta: 'Enter Official Website',
-          labPitSub: 'AI SKILL LAB • 10 STEPS',
+          labPitSub: '20 Clinical Modules • 10-Step 3D Nicha AI Skill Lab • Bilingual QR Certificate',
           learnCardTitle: 'e-Learning & 3D AI Skill Lab',
-          learnCardDesc: '5-Step clinical pathway, 20 online modules, 10-step 3D Nicha communication simulation, QR bilingual certificates, and 24kHz studio audio.',
+          learnCardDesc: '5-step clinical learning journey for Thai & International clinicians (INT-2027) with 24kHz studio voice briefings.',
           learnCardCta: 'Enter e-Learning Academy',
           footer: '© 2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • organ cloud 2.0',
           todaySuffix: 'today',
@@ -1198,18 +1357,20 @@
       }
 
       // ======================================================================
-      // A. SAFE LOGO FALLBACK (INLINE SVG ON ERROR — ZERO BROKEN IMAGES)
+      // A. SAFE LOGO FALLBACK (HANDLES BOTH ERROR EVENT & ALREADY-BROKEN IMGS)
       // ======================================================================
       function bindSafeRajavithiLogos() {
         var fallbackSvg = 'data:image/svg+xml;utf8,' + encodeURIComponent(
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fce7f3"/><path d="M32 14c4 7 10 9 14 15-4 6-10 10-14 19-4-9-10-13-14-19 4-6 10-8 14-15z" fill="#ec4899"/><circle cx="32" cy="30" r="5" fill="#fff1f2"/></svg>'
         );
         document.querySelectorAll('img[data-rj-logo="1"]').forEach(function (img) {
-          img.addEventListener('error', function () {
+          var applyFb = function () {
             if (img.dataset.fbDone === '1') return;
             img.dataset.fbDone = '1';
             img.src = fallbackSvg;
-          });
+          };
+          img.addEventListener('error', applyFb);
+          if (img.complete && img.naturalWidth === 0) applyFb();
         });
       }
 
@@ -1304,7 +1465,7 @@
           var ok = await new Promise(function (resolve) {
             voiceEl.onended = function () { resolve(true); };
             voiceEl.onerror = function () { resolve(false); };
-            voiceEl.src = './audio/' + files[i] + '?v=2027127';
+            voiceEl.src = './audio/' + files[i] + '?v=2027130';
             voiceEl.load();
             var p = voiceEl.play();
             if (p && typeof p.catch === 'function') p.catch(function () { resolve(false); });
@@ -1421,7 +1582,11 @@
         if (!u || typeof u !== 'object') return null;
         var postPct = Number(u.posttestPercent || 0);
         var passed = Boolean(u.passed === true || u.status === 'ผ่าน' || postPct >= 80 || u.certificateCode);
-        var sl = u.skillLabLastScore ?? u.skillLabBestScore ?? (u.skillLabLatest && u.skillLabLatest.score) ?? null;
+        var sl = u.skillLabLastScore !== undefined && u.skillLabLastScore !== null
+          ? u.skillLabLastScore
+          : (u.skillLabBestScore !== undefined && u.skillLabBestScore !== null
+            ? u.skillLabBestScore
+            : (u.skillLabLatest && u.skillLabLatest.score !== undefined ? u.skillLabLatest.score : null));
         var slScore = (sl !== null && sl !== undefined && sl !== '' && Number.isFinite(Number(sl))) ? Math.round(Number(sl)) : null;
         return { passed: passed, slScore: slScore };
       }
@@ -1553,8 +1718,38 @@
       }
 
       // ======================================================================
-      // E. AMBIENT CANVASES (DAWN PEACH CARD + QUANTUM ORBITS + INTRO FX)
+      // E. AMBIENT CANVASES (DAWN PEACH CARD + CENTERED QUANTUM ORBITS + INTRO FX)
       // ======================================================================
+      function startIntroFxCanvas() {
+        var cv = document.getElementById('introFxCanvas');
+        if (!cv) return;
+        var ctx = cv.getContext('2d');
+        if (!ctx) return;
+        var dots = Array.from({ length: 34 }, function () {
+          return { x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, vy: 0.008 + Math.random() * 0.015, ph: Math.random() * 6.28 };
+        });
+        function loop(now) {
+          if (introDismissed) return;
+          requestAnimationFrame(loop);
+          if (document.hidden) return;
+          var w = window.innerWidth || 800, h = window.innerHeight || 600;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+            cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          var t = now * 0.001;
+          dots.forEach(function (d) {
+            var x = ((d.x + Math.sin(t * 0.4 + d.ph) * 0.02 + 1) % 1) * w;
+            var y = ((d.y - t * d.vy + 10) % 1) * h;
+            ctx.fillStyle = 'rgba(253, 230, 138, ' + (0.25 + 0.35 * Math.sin(t * 2 + d.ph)).toFixed(2) + ')';
+            ctx.beginPath(); ctx.arc(x, y, d.r, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        requestAnimationFrame(loop);
+      }
+
       function mountPortalPeachSmart(host) {
         if (!host) return;
         var mountedExt = false;
@@ -1623,20 +1818,38 @@
           requestAnimationFrame(frame);
           if (document.hidden || !ctx) return;
           var r = host.getBoundingClientRect();
-          var w = Math.max(240, Math.round(r.width || 680)), h = Math.max(160, Math.round(r.height || 220));
+          var w = Math.max(240, Math.round(r.width || 680)), h = Math.max(220, Math.round(r.height || 320));
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
             cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
           }
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, w, h);
-          var t = now * 0.001, cx = w * 0.78, cy = h * 0.50, base = Math.min(w, h);
-          [0.35, -0.45, 1.15].forEach(function (rot, i) {
-            ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot + Math.sin(t * 0.28 + i) * 0.08);
-            ctx.strokeStyle = i === 0 ? 'rgba(56, 189, 248, 0.30)' : 'rgba(94, 234, 212, 0.24)';
-            ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(0, 0, base * 0.56, base * 0.19, 0, 0, Math.PI * 2); ctx.stroke();
-            var a = t * (i % 2 === 0 ? 0.52 : -0.44) + i * 2.1;
-            ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(Math.cos(a) * base * 0.56, Math.sin(a) * base * 0.19, 2.6, 0, Math.PI * 2); ctx.fill();
+          var t = now * 0.001, cx = w * 0.50, cy = h * 0.48;
+          var rx = Math.min(w * 0.34, 245), ry = Math.min(h * 0.44, 148);
+          [
+            { rot: 1.48, aSpd: 0.44, col: 'rgba(56, 189, 248, 0.36)', rxS: 1.0, ryS: 0.34 },
+            { rot: -0.32, aSpd: -0.38, col: 'rgba(139, 92, 246, 0.30)', rxS: 0.96, ryS: 0.42 },
+            { rot: 0.42, aSpd: 0.34, col: 'rgba(45, 212, 191, 0.24)', rxS: 0.88, ryS: 0.32 }
+          ].forEach(function (orb, i) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(orb.rot + Math.sin(t * 0.22 + i) * 0.06);
+            ctx.strokeStyle = orb.col;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx * orb.rxS, ry * orb.ryS, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            var a = t * orb.aSpd + i * 2.2;
+            var ex = Math.cos(a) * rx * orb.rxS;
+            var ey = Math.sin(a) * ry * orb.ryS;
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#7dd3fc';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(ex, ey, 3.0, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
           });
         }
@@ -1644,7 +1857,7 @@
       }
 
       // ======================================================================
-      // F. LANGUAGE, THEME SPARKLE SWITCH, SCROLL LIGHTS & LIQUID GLASS ARC DOCK
+      // F. LANGUAGE, THEME SPARKLE SWITCH, 3D AURORA + SPECULAR RIM & ARC DOCK
       // ======================================================================
       function updateCrossDomainLinks() {
         var mode = isDark ? 'dark' : 'light';
@@ -1740,47 +1953,107 @@
 
       function initScrollLights() {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var orbJade = document.getElementById('scrollOrbJade'), orbGold = document.getElementById('scrollOrbGold'), orbSky = document.getElementById('scrollOrbSky');
-        var kineticWave = document.getElementById('scrollKineticWave'), progressBeam = document.getElementById('scrollProgressBeam');
+        var orbJade = document.getElementById('scrollOrbJade');
+        var orbGold = document.getElementById('scrollOrbGold');
+        var orbSky = document.getElementById('scrollOrbSky');
+        var kineticWave = document.getElementById('scrollKineticWave');
+        var kineticRibbon = document.getElementById('scrollKineticRibbon');
+        var progressBeam = document.getElementById('scrollProgressBeam');
         var rootStyle = document.documentElement.style;
         var isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        var tiles = Array.prototype.slice.call(document.querySelectorAll('.bento-tile'));
 
+        // Pointer-Tracking Specular Glass-Edge Rim & Halo
         if (!isTouch) {
-          document.querySelectorAll('.bento-tile').forEach(function (card) {
+          tiles.forEach(function (card) {
+            card.addEventListener('pointerenter', function () {
+              card.style.setProperty('--ptr-o', '1');
+            }, { passive: true });
             card.addEventListener('pointermove', function (ev) {
               var r = card.getBoundingClientRect();
               if (!r.width || !r.height) return;
               card.style.setProperty('--mx', (((ev.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
               card.style.setProperty('--my', (((ev.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+              card.style.setProperty('--ptr-o', '1');
+            }, { passive: true });
+            card.addEventListener('pointerleave', function () {
+              card.style.setProperty('--ptr-o', '0');
             }, { passive: true });
           });
         }
 
+        // 3D Aurora + Inertia Kinetic Light Curtain Physics (Auto-Sleep at Rest)
         var lastY = window.scrollY || 0, smoothY = lastY, velocity = 0, smoothVel = 0, energy = 0, rafId = 0;
+
         function tick() {
           rafId = 0;
-          var curY = window.scrollY || 0, maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          var progress = Math.max(0, Math.min(1, curY / maxScroll)), delta = curY - lastY; lastY = curY;
-          velocity = velocity * 0.78 + delta * 0.55; smoothY += (curY - smoothY) * 0.14; smoothVel += (velocity - smoothVel) * 0.18;
-          energy += (Math.min(1, Math.min(60, Math.abs(smoothVel)) / 26) - energy) * 0.14;
+          var curY = window.scrollY || 0;
+          var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var progress = Math.max(0, Math.min(1, curY / maxScroll));
+          var delta = curY - lastY;
+          lastY = curY;
+
+          velocity = velocity * 0.78 + delta * 0.56;
+          smoothY += (curY - smoothY) * 0.14;
+          smoothVel += (velocity - smoothVel) * 0.18;
+          energy += (Math.min(1, Math.min(60, Math.abs(smoothVel)) / 24) - energy) * 0.15;
+          var dir = smoothVel >= 0 ? 1 : -1;
+
+          rootStyle.setProperty('--scroll-p', progress.toFixed(4));
+          rootStyle.setProperty('--scroll-vel', smoothVel.toFixed(2));
           rootStyle.setProperty('--scroll-energy', energy.toFixed(3));
+          rootStyle.setProperty('--scroll-dir', String(dir));
+
           if (progressBeam) progressBeam.style.width = (progress * 100).toFixed(2) + '%';
-          var pShift = progress * 140;
-          if (orbJade) orbJade.style.transform = 'translate3d(' + (Math.sin(progress * Math.PI * 1.8) * 70 + smoothVel * 0.6).toFixed(1) + 'px,' + (pShift * 0.78 - smoothVel * 1.1).toFixed(1) + 'px,0)';
-          if (orbGold) orbGold.style.transform = 'translate3d(' + (-Math.sin(progress * Math.PI * 1.5) * 66 - smoothVel * 0.65).toFixed(1) + 'px,' + (-pShift * 0.58 + smoothVel * 1.2).toFixed(1) + 'px,0)';
-          if (orbSky) orbSky.style.transform = 'translate3d(' + (Math.cos(progress * Math.PI * 2.0) * 84 + smoothVel * 0.45).toFixed(1) + 'px,' + (-pShift * 0.48 - smoothVel * 0.95).toFixed(1) + 'px,0)';
-          if (kineticWave) { kineticWave.style.transform = 'translate3d(0,' + ((progress - 0.5) * 320 + smoothVel * 2.0).toFixed(1) + 'px,0)'; kineticWave.style.opacity = (energy * 0.40).toFixed(3); }
+
+          // 3D Depth Parallax (X, Y, Z + Scale)
+          var pShift = progress * 155;
+          var zBoost = energy * 90;
+          if (orbJade) {
+            orbJade.style.transform = 'translate3d(' + (Math.sin(progress * Math.PI * 1.8) * 76 + smoothVel * 0.65).toFixed(1) + 'px,' + (pShift * 0.80 - smoothVel * 1.15).toFixed(1) + 'px,' + zBoost.toFixed(1) + 'px) scale(' + (1 + energy * 0.12).toFixed(3) + ')';
+            orbJade.style.opacity = (0.62 + energy * 0.28).toFixed(2);
+          }
+          if (orbGold) {
+            orbGold.style.transform = 'translate3d(' + (-Math.sin(progress * Math.PI * 1.5) * 72 - smoothVel * 0.70).toFixed(1) + 'px,' + (-pShift * 0.60 + smoothVel * 1.25).toFixed(1) + 'px,' + (zBoost * 0.75).toFixed(1) + 'px) scale(' + (1 + energy * 0.14).toFixed(3) + ')';
+            orbGold.style.opacity = (0.58 + energy * 0.28).toFixed(2);
+          }
+          if (orbSky) {
+            orbSky.style.transform = 'translate3d(' + (Math.cos(progress * Math.PI * 2.0) * 88 + smoothVel * 0.50).toFixed(1) + 'px,' + (-pShift * 0.50 - smoothVel * 1.0).toFixed(1) + 'px,' + (zBoost * 0.90).toFixed(1) + 'px) scale(' + (1 + energy * 0.14).toFixed(3) + ')';
+          }
+
+          // Kinetic Light Curtain & Prismatic Ribbon Sweep
+          var waveY = (progress - 0.5) * 340 + smoothVel * 2.4;
+          if (kineticWave) {
+            kineticWave.style.transform = 'translate3d(0,' + waveY.toFixed(1) + 'px,0) scaleY(' + (0.85 + energy * 0.62).toFixed(3) + ')';
+            kineticWave.style.opacity = (energy * 0.50).toFixed(3);
+          }
+          if (kineticRibbon) {
+            kineticRibbon.style.transform = 'translate3d(0,' + (waveY * 1.12).toFixed(1) + 'px,0) rotate(' + (smoothVel * 0.06).toFixed(2) + 'deg)';
+            kineticRibbon.style.opacity = (energy * 0.62).toFixed(3);
+          }
+
+          // Directional Rim & Sheen Sweep on Visible Bento Cards
           var vh = window.innerHeight || 800;
-          document.querySelectorAll('.bento-tile').forEach(function (card) {
-            var rect = card.getBoundingClientRect();
-            if (rect.bottom < -120 || rect.top > vh + 120) return;
+          for (var i = 0; i < tiles.length; i++) {
+            var card = tiles[i], rect = card.getBoundingClientRect();
+            if (rect.bottom < -120 || rect.top > vh + 120) continue;
             var ratio = (vh - rect.top) / (vh + rect.height);
-            card.style.setProperty('--sheen-pos', Math.max(0, Math.min(100, ratio * 110 - 5 + smoothVel * 0.35)).toFixed(1) + '%');
-            card.style.setProperty('--sheen-o', (0.12 + energy * 0.36).toFixed(2));
-          });
-          if (Math.abs(curY - smoothY) > 0.35 || Math.abs(smoothVel) > 0.12 || energy > 0.015) rafId = requestAnimationFrame(tick);
-          else { velocity = 0; smoothVel = 0; energy = 0; if (kineticWave) kineticWave.style.opacity = '0'; }
+            card.style.setProperty('--sheen-pos', Math.max(0, Math.min(100, ratio * 110 - 5 + smoothVel * 0.38)).toFixed(1) + '%');
+            card.style.setProperty('--sheen-o', (0.14 + energy * 0.42).toFixed(2));
+            card.style.setProperty('--rim-top', (dir > 0 ? (0.14 + energy * 0.44) : (0.06 + energy * 0.12)).toFixed(2));
+            card.style.setProperty('--rim-bot', (dir < 0 ? (0.14 + energy * 0.46) : (0.06 + energy * 0.12)).toFixed(2));
+          }
+
+          if (Math.abs(curY - smoothY) > 0.35 || Math.abs(smoothVel) > 0.12 || energy > 0.015) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            velocity = 0; smoothVel = 0; energy = 0;
+            rootStyle.setProperty('--scroll-energy', '0');
+            if (kineticWave) kineticWave.style.opacity = '0';
+            if (kineticRibbon) kineticRibbon.style.opacity = '0';
+          }
         }
+
         var wake = function () { if (!rafId) rafId = requestAnimationFrame(tick); };
         window.addEventListener('scroll', wake, { passive: true });
         window.addEventListener('resize', wake, { passive: true });
@@ -1883,7 +2156,8 @@
         function endP(e) {
           if (!isDown || (e && e.pointerId !== pId)) return;
           var wd = isDrag; isDown = false; isDrag = false; pId = null; dock.classList.remove('is-dragging');
-          var t = nearest(e.clientX);
+          var cx = (e && typeof e.clientX === 'number') ? e.clientX : (dock.getBoundingClientRect().left + curX);
+          var t = nearest(cx);
           if (wd) { dragX = getC(t).x; setAct(t); if (!dragRaf) dragRaf = requestAnimationFrame(dragTick); pulse(); focusCard(t); }
           else jump(activeIdx, t);
         }
@@ -2019,12 +2293,12 @@
 
           var params = new URLSearchParams(window.location.search);
           if (params.get('view') === 'cards' || !window.__COERJ_IS_REAL_HOST) {
-            // แสดงการ์ด Bento ทันทีในหน้า Preview และเมื่อมี ?view=cards (บนเว็บจริง coerj.com เปิดม่านต้อนรับก่อนตามปกติ)
             dismissWelcomeGate(currentLang, false);
           } else {
             document.body.classList.add('is-intro-active');
             var grid = document.getElementById('bentoGrid');
             if (grid) grid.classList.add('is-intro-waiting');
+            startIntroFxCanvas();
           }
         } catch (err) {
           console.error('Portal boot error:', err);
