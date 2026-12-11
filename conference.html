@@ -4,38 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#e6ebf0" />
-  <meta name="description" content="Program Conference Training — ศูนย์รวมโครงการประชุมวิชาการและฝึกอบรม ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี (organ cloud 2.0)" />
+  <meta name="description" content="Program Conference Training — ศูนย์รวมโครงการประชุมวิชาการ อบรมเชิงปฏิบัติการ เอกสารหนังสือเชิญและกำหนดการ PDF และลิงก์ลงทะเบียน Onsite | โรงพยาบาลราชวิถี (organ cloud 2.0)" />
   <title>Program Conference Training — organ cloud 2.0 | โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme & Language Sync (?theme= & ?lang=th|en & localStorage) -->
+  <!-- 1. Instant Theme & Language Sync (?theme=, ?lang=th|en & localStorage) -->
   <script>
     (function () {
       try {
         var params = new URLSearchParams(window.location.search);
-        var savedTheme = params.get('theme') || localStorage.getItem('rjcloud_theme_v2') || localStorage.getItem('rjcloud_theme_v3');
+        var paramTheme = params.get('theme');
+        var savedTheme = paramTheme || localStorage.getItem('rjcloud_theme_v2') || localStorage.getItem('rjcloud_theme_v3');
         var mode = savedTheme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', mode === 'dark' ? '#121824' : '#e6ebf0');
+        if (paramTheme === 'light' || paramTheme === 'dark') {
+          localStorage.setItem('rjcloud_theme_v2', mode);
+          localStorage.setItem('rjcloud_theme_v3', mode);
+        }
 
         var pLang = String(params.get('lang') || '').toLowerCase();
         var lang = (pLang === 'en' || pLang === 'th') ? pLang : (localStorage.getItem('rjcloud_lang_v2') || 'th');
         document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'th');
         window.__CONF_INIT_LANG = lang === 'en' ? 'en' : 'th';
-        window.__CONF_INIT_ID = String(params.get('id') || '').trim();
+        if (pLang === 'en' || pLang === 'th') {
+          localStorage.setItem('rjcloud_lang_v2', window.__CONF_INIT_LANG);
+        }
       } catch (_) {
         window.__CONF_INIT_LANG = 'th';
-        window.__CONF_INIT_ID = '';
       }
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Apple-Style Thin/Light Typography (SF Pro + Inter + Anuphan 200-500) -->
+  <!-- 2. Tailwind CSS & Apple-Style Thin/Light Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&family=Sarabun:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
     rel="stylesheet"
   />
   <script>
@@ -45,7 +51,7 @@
           extend: {
             fontFamily: {
               display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'Anuphan', 'sans-serif'],
-              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Anuphan', 'Sarabun', 'sans-serif'],
+              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Anuphan', 'sans-serif'],
               mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace']
             }
           }
@@ -56,16 +62,16 @@
 
   <style>
     /* ========================================================================
-       1. APPLE SPATIAL GLASS & NEUMORPHIC TOKENS (organ cloud 2.0 • v2027.117)
+       1. ORGAN CLOUD 2.0 — SPATIAL GLASS & MEDICAL LUXURY TOKENS (LIGHT & DARK)
        ======================================================================== */
     :root, html[data-theme="light"] {
       --bg: #e6ebf0;
       --card: rgba(255, 255, 255, 0.84);
       --card-end: rgba(232, 238, 244, 0.94);
-      --nav-bg: rgba(242, 246, 250, 0.88);
+      --nav-bg: rgba(242, 246, 250, 0.86);
       --border: rgba(255, 255, 255, 0.92);
-      --border-soft: rgba(148, 163, 184, 0.22);
-      --text: #1b2735;
+      --border-soft: rgba(148, 163, 184, 0.24);
+      --text: #141e2c;
       --sub: #47586b;
       --muted: #64768a;
       --teal: #17665f;
@@ -80,9 +86,9 @@
 
     html[data-theme="dark"] {
       --bg: #121824;
-      --card: rgba(29, 38, 52, 0.90);
-      --card-end: rgba(19, 25, 36, 0.96);
-      --nav-bg: rgba(20, 27, 39, 0.88);
+      --card: rgba(28, 37, 52, 0.90);
+      --card-end: rgba(18, 24, 35, 0.96);
+      --nav-bg: rgba(19, 26, 38, 0.88);
       --border: rgba(255, 255, 255, 0.11);
       --border-soft: rgba(255, 255, 255, 0.08);
       --text: #f4f7fb;
@@ -92,8 +98,8 @@
       --rose: #fda4af;
       --gold: #fde68a;
       --sky: #7dd3fc;
-      --neu-light: #242f40;
-      --neu-dark: #090c12;
+      --neu-light: #243044;
+      --neu-dark: #080c13;
       --shadow-in: inset 4px 4px 9px var(--neu-dark), inset -3px -3px 8px var(--neu-light);
       --shadow-out: 6px 6px 14px var(--neu-dark), -4px -4px 12px var(--neu-light);
     }
@@ -105,7 +111,7 @@
       min-height: 100vh;
       background:
         radial-gradient(ellipse 68% 54% at 12% 8%, rgba(20, 184, 166, 0.14) 0%, transparent 56%),
-        radial-gradient(ellipse 64% 52% at 88% 86%, rgba(197, 160, 89, 0.11) 0%, transparent 58%),
+        radial-gradient(ellipse 64% 52% at 88% 86%, rgba(197, 160, 89, 0.12) 0%, transparent 58%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
@@ -114,6 +120,7 @@
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       transition: background-color 0.3s ease, color 0.3s ease;
     }
 
@@ -125,45 +132,54 @@
     .font-semibold { font-weight: 300 !important; }
     b, strong { font-weight: 500; }
     .font-mono { font-variant-numeric: tabular-nums; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    html[data-theme="dark"] select option { background-color: #121824; color: #f4f7fb; }
     @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
 
     /* ========================================================================
        2. SCROLL-REACTIVE 3D AURORA, PROGRESS BEAM & DIRECTIONAL GLASS SHEEN
        ======================================================================== */
     :root { --scroll-p: 0; --scroll-vel: 0; --scroll-energy: 0; --scroll-dir: 1; }
-    .scroll-progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 80; pointer-events: none; }
+    .scroll-progress-rail {
+      position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 80; pointer-events: none;
+    }
     .scroll-progress-beam {
       position: relative; height: 100%; width: 0%; border-radius: 0 999px 999px 0;
       background: linear-gradient(90deg, rgba(20, 184, 166, 0.35) 0%, #2dd4bf 50%, #38bdf8 80%, #fde68a 96%, #ffffff 100%);
       box-shadow: 0 0 calc(5px + var(--scroll-energy) * 10px) rgba(45, 212, 191, 0.55);
       will-change: width;
     }
+    .scroll-progress-beam::after {
+      content: ""; position: absolute; right: -2px; top: 50%; width: 7px; height: 7px; border-radius: 9999px;
+      transform: translateY(-50%) scale(calc(0.85 + var(--scroll-energy) * 0.45));
+      background: radial-gradient(circle, #ffffff 24%, #fde68a 64%, transparent 100%);
+      box-shadow: 0 0 8px rgba(253, 230, 138, 0.72), 0 0 12px rgba(94, 234, 212, 0.55);
+      opacity: calc(0.38 + var(--scroll-energy) * 0.45);
+    }
     .scroll-light-stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .scroll-orb { position: absolute; border-radius: 9999px; will-change: transform, opacity; filter: blur(56px); transition: opacity 0.4s ease; }
-    .scroll-orb-jade { top: -12%; left: -8%; width: 46vw; height: 46vw; max-width: 560px; max-height: 560px; background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.20) 0%, rgba(14, 165, 233, 0.09) 48%, transparent 72%); }
-    .scroll-orb-gold { top: 28%; right: -12%; width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.18) 0%, rgba(251, 146, 60, 0.08) 46%, transparent 72%); }
-    .scroll-orb-sky { bottom: -16%; left: 22%; width: 50vw; height: 38vw; max-width: 600px; max-height: 440px; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 74%); }
+    .scroll-orb-jade { top: -12%; left: -8%; width: 46vw; height: 46vw; max-width: 560px; max-height: 560px; background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.20) 0%, rgba(14, 165, 233, 0.09) 48%, transparent 72%); animation: confOrbFloat 15s ease-in-out infinite alternate; }
+    .scroll-orb-gold { top: 28%; right: -12%; width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.18) 0%, rgba(251, 146, 60, 0.08) 46%, transparent 72%); animation: confOrbFloat 18s ease-in-out -4s infinite alternate-reverse; }
+    .scroll-orb-sky { bottom: -16%; left: 22%; width: 50vw; height: 38vw; max-width: 600px; max-height: 440px; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 74%); animation: confOrbFloat 20s ease-in-out -8s infinite alternate; }
     .scroll-kinetic-wave {
       position: absolute; left: -10%; right: -10%; height: 30vh; top: 32vh;
       background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.09) 36%, rgba(253, 230, 138, 0.10) 52%, rgba(56, 189, 248, 0.08) 68%, transparent 100%);
       filter: blur(34px); opacity: 0; will-change: transform, opacity;
     }
+    @keyframes confOrbFloat { 0% { margin-top: 0px; margin-left: 0px; } 100% { margin-top: 20px; margin-left: 16px; } }
 
     /* ========================================================================
-       3. NAVIGATION, PROGRAM CATALOG CARDS & HERO BANNER
+       3. SURFACES, NAVIGATION, PROGRAM CARDS & LANGUAGE PILL
        ======================================================================== */
     .floating-nav {
       background: var(--nav-bg);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      backdrop-filter: blur(22px) saturate(165%); -webkit-backdrop-filter: blur(22px) saturate(165%);
       border: 1px solid var(--border);
       border-radius: 24px;
       box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     @media (min-width: 640px) { .floating-nav { border-radius: 9999px; } }
+    html[data-theme="dark"] .floating-nav {
+      box-shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
 
     .ceramic-card {
       position: relative;
@@ -171,11 +187,14 @@
       background: linear-gradient(155deg, var(--card) 0%, var(--card-end) 100%);
       border: 1px solid var(--border);
       border-radius: 26px;
-      box-shadow: 0 24px 56px -20px rgba(15, 23, 42, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 24px 56px -18px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+      transition: box-shadow 0.24s ease, border-color 0.24s ease;
     }
     @media (min-width: 640px) { .ceramic-card { border-radius: 30px; } }
+    html[data-theme="dark"] .ceramic-card {
+      box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
     .ceramic-card > * { position: relative; z-index: 2; }
     .ceramic-card::before {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 15;
@@ -190,90 +209,202 @@
       transition: box-shadow 0.22s ease;
     }
 
-    .program-catalog-card {
-      position: relative;
-      border-radius: 24px;
-      padding: 18px 20px;
-      background: var(--bg);
-      border: 1.5px solid var(--border-soft);
-      cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-    .program-catalog-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--teal);
-    }
-    .program-catalog-card.is-selected {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18), var(--shadow-out);
-    }
-
-    .conference-hero-banner {
+    .program-hero-dark {
       position: relative;
       overflow: hidden;
-      border-radius: 28px;
-      background:
-        radial-gradient(ellipse 72% 78% at 10% 12%, rgba(94, 234, 212, 0.24) 0%, transparent 56%),
-        radial-gradient(ellipse 66% 74% at 90% 88%, rgba(253, 230, 138, 0.20) 0%, transparent 56%),
-        linear-gradient(148deg, #0b192e 0%, #103946 52%, #17233b 100%);
-      border: 1px solid rgba(253, 230, 138, 0.36);
+      border-radius: 30px;
       color: #f8fafc;
-      box-shadow: 0 28px 66px -18px rgba(4, 10, 24, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      background:
+        radial-gradient(ellipse 68% 82% at 12% 14%, rgba(212, 175, 55, 0.24) 0%, transparent 58%),
+        radial-gradient(ellipse 60% 76% at 88% 84%, rgba(45, 212, 191, 0.22) 0%, transparent 56%),
+        linear-gradient(142deg, #070d18 0%, #102438 52%, #091322 100%);
+      border: 1px solid rgba(232, 201, 135, 0.34);
+      box-shadow: 0 30px 70px -20px rgba(4, 10, 24, 0.72), inset 0 1.5px 0 rgba(255, 255, 255, 0.24);
     }
 
     .neu-inset {
-      background: var(--bg);
-      border-radius: 16px;
-      border: 1px solid var(--border-soft);
-      box-shadow: var(--shadow-in);
+      background: var(--bg); border-radius: 18px; border: 1px solid var(--border-soft); box-shadow: var(--shadow-in);
     }
     .neu-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 42px; padding: 8px 15px; border-radius: 9999px;
-      background: var(--bg); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-out);
-      cursor: pointer; text-decoration: none; user-select: none; touch-action: manipulation;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 7px 15px;
+      border-radius: 9999px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      box-shadow: var(--shadow-out); cursor: pointer; text-decoration: none; user-select: none; touch-action: manipulation;
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, border-color 0.18s ease;
     }
     .neu-btn:hover { transform: translateY(-1px); color: var(--teal); border-color: var(--teal); }
     .neu-btn:active { transform: scale(0.97); box-shadow: var(--shadow-in); }
 
     .cta-primary {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 46px; padding: 10px 22px; border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: linear-gradient(135deg, #1b7d74 0%, #0284c7 100%);
-      color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
-      font-weight: 400; text-decoration: none; cursor: pointer; touch-action: manipulation;
-      box-shadow: 0 12px 28px -8px rgba(15, 118, 110, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 11px 22px;
+      border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, #1b7d74 0%, #0284c7 100%); color: #ffffff !important; text-decoration: none;
+      cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 12px 28px -8px rgba(15, 118, 110, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.36);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
     }
     .cta-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
     .cta-primary:active { transform: scale(0.97); }
 
+    .pdf-glass-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 18px;
+      border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      color: #ffffff; text-decoration: none; cursor: pointer; touch-action: manipulation;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .pdf-glass-btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.22); border-color: rgba(253, 230, 138, 0.72); }
+    .pdf-glass-btn.is-empty { opacity: 0.62; border-style: dashed; }
+
+    .program-select-card {
+      border-radius: 22px; border: 1.5px solid var(--border-soft); background: var(--bg);
+      padding: 15px 17px; cursor: pointer; text-align: left; width: 100%;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .program-select-card:hover { transform: translateY(-2px); border-color: var(--teal); }
+    .program-select-card.is-selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18), var(--shadow-out);
+    }
+
     .lang-pill {
-      position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; min-width: 78px;
+      position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; min-width: 80px;
       border-radius: 9999px; background: var(--bg); box-shadow: var(--shadow-in); border: 1px solid var(--border);
     }
     .lang-pill-thumb {
       position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9999px;
-      background: linear-gradient(135deg, #1b7d74, #0284c7);
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
+      background: linear-gradient(135deg, #1b7d74, #0284c7); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
     }
     .lang-pill[data-lang="en"] .lang-pill-thumb { transform: translate3d(100%, 0, 0); }
     .lang-pill button {
-      position: relative; z-index: 2; border: none; background: transparent; padding: 4px 8px;
+      position: relative; z-index: 2; border: none; background: transparent; padding: 4px 9px;
       font-family: 'SF Mono', 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); cursor: pointer;
     }
     .lang-pill button.is-active { color: #ffffff; font-weight: 500; }
 
+    /* ========================================================================
+       4. SPARKLE SUN–MOON THEME SWITCH (HEADER COMPACT VARIANT)
+       ======================================================================== */
+    .sparkle-switch {
+      --sw-w: 64px; --sw-h: 34px; --sw-pad: 3.5px;
+      position: relative; width: var(--sw-w); height: var(--sw-h); padding: 0; border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92); background: linear-gradient(180deg, #dde4ed 0%, #eef2f7 100%);
+      box-shadow: inset 0 3px 8px rgba(15, 23, 42, 0.12), 0 8px 20px -6px rgba(245, 158, 11, 0.34);
+      cursor: pointer; outline: none; overflow: visible; flex-shrink: 0; touch-action: manipulation;
+      transition: background 0.42s ease, border-color 0.42s ease, box-shadow 0.42s ease, transform 0.18s ease;
+    }
+    .sparkle-switch:active { transform: scale(0.96); }
+    html[data-theme="dark"] .sparkle-switch {
+      border-color: rgba(148, 163, 184, 0.28); background: linear-gradient(180deg, #0b101d 0%, #151e32 100%);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.72), 0 10px 24px -6px rgba(99, 102, 241, 0.46);
+    }
+    .sw-aura {
+      position: absolute; top: 50%; left: calc(var(--sw-w) - var(--sw-h) * 0.5);
+      width: calc(var(--sw-h) * 1.55); height: calc(var(--sw-h) * 1.55); transform: translate(-50%, -50%);
+      border-radius: 9999px; background: radial-gradient(circle, rgba(251, 191, 36, 0.55) 0%, rgba(251, 146, 60, 0.16) 50%, transparent 74%);
+      filter: blur(8px); pointer-events: none; z-index: 0; transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1), background 0.42s ease;
+    }
+    html[data-theme="dark"] .sw-aura { left: calc(var(--sw-h) * 0.5); background: radial-gradient(circle, rgba(129, 140, 248, 0.62) 0%, rgba(56, 189, 248, 0.22) 50%, transparent 74%); }
+    .sw-thumb {
+      position: absolute; top: var(--sw-pad); left: var(--sw-pad);
+      width: calc(var(--sw-h) - var(--sw-pad) * 2); height: calc(var(--sw-h) - var(--sw-pad) * 2);
+      border-radius: 9px; display: flex; align-items: center; justify-content: center; z-index: 2;
+      background: linear-gradient(145deg, #fffdf7 0%, #fef3c7 52%, #fde68a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 5px 12px -3px rgba(217, 119, 6, 0.42), 0 0 14px rgba(251, 191, 36, 0.36), inset 0 1px 0 #ffffff;
+      transform: translate3d(calc(var(--sw-w) - var(--sw-h)), 0, 0);
+      transition: transform 0.50s cubic-bezier(0.22, 1, 0.36, 1), background 0.42s ease, box-shadow 0.42s ease, border-color 0.42s ease;
+    }
+    html[data-theme="dark"] .sw-thumb {
+      transform: translate3d(0, 0, 0); background: linear-gradient(145deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+      border-color: rgba(165, 180, 252, 0.55); box-shadow: 0 6px 14px -3px rgba(0, 0, 0, 0.78), 0 0 16px rgba(129, 140, 248, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .sw-icon-sun, .sw-icon-moon { position: absolute; display: flex; align-items: center; justify-content: center; transition: opacity 0.34s ease, transform 0.50s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sw-icon-sun { color: #b45309; opacity: 1; transform: rotate(0deg) scale(1); }
+    .sw-icon-moon { color: #e0e7ff; opacity: 0; transform: rotate(-80deg) scale(0.45); }
+    html[data-theme="dark"] .sw-icon-sun { opacity: 0; transform: rotate(80deg) scale(0.45); }
+    html[data-theme="dark"] .sw-icon-moon { opacity: 1; transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 6px rgba(165, 180, 252, 0.85)); }
+    .sw-spark-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 6; }
+    .sw-spark-dot { position: absolute; border-radius: 9999px; pointer-events: none; will-change: transform, opacity; animation: swSparkFly var(--dur, 0.62s) cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes swSparkFly { 0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.1); } 100% { opacity: 0; transform: translate3d(var(--tx, 0px), var(--ty, -32px), 0) scale(0.15); } }
+
+    /* ========================================================================
+       5. FLOATING LIQUID GLASS PARABOLIC ARC LIGHT-JUMP DOCK (5 CONF SECTIONS)
+       ======================================================================== */
+    .conf-arc-float {
+      position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translate3d(-50%, 0, 0); z-index: 65; width: min(94vw, 468px); overflow: visible;
+    }
+    .conf-arc-flight-svg { position: absolute; inset: -105px 0 0 0; width: 100%; height: calc(100% + 105px); pointer-events: none; overflow: visible; z-index: 8; }
+    .conf-arc-orb {
+      position: absolute; top: 0; left: 0; width: 13px; height: 13px; margin-left: -6.5px; margin-top: -6.5px; border-radius: 9999px;
+      background: radial-gradient(circle, #ffffff 20%, var(--arc-color, #2dd4bf) 66%, transparent 100%);
+      box-shadow: 0 0 11px 3px #ffffff, 0 0 22px 6px var(--arc-color, #2dd4bf), 0 0 38px 9px var(--arc-cone-top, rgba(45, 212, 191, 0.45));
+      pointer-events: none; z-index: 12; opacity: 0; will-change: transform, opacity;
+    }
+    .conf-arc-dock {
+      position: relative; z-index: 4; width: 100%; padding: 10px 6px 9px; border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(244, 248, 253, 0.30) 100%);
+      backdrop-filter: blur(28px) saturate(195%); -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.18), 0 4px 14px -4px rgba(15, 23, 42, 0.08), inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.34);
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; user-select: none; touch-action: none; cursor: grab;
+      transition: background 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease;
+    }
+    html[data-theme="dark"] .conf-arc-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 46px -12px rgba(0, 0, 0, 0.52), inset 0 1.5px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .conf-arc-dock.is-dragging { cursor: grabbing; }
+    .conf-arc-ring-holder {
+      position: absolute; top: 0; left: 0; width: 42px; height: 42px; margin-left: -21px; margin-top: -21px;
+      pointer-events: none; z-index: 2; will-change: transform, opacity; transition: opacity 0.2s ease;
+    }
+    .conf-arc-ring-circle {
+      position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid var(--arc-color, #14b8a6);
+      background: radial-gradient(circle, var(--arc-cone-mid, rgba(45, 212, 191, 0.24)) 0%, rgba(255, 255, 255, 0.42) 74%);
+      box-shadow: 0 0 16px -2px var(--arc-cone-top, rgba(45, 212, 191, 0.48)), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="dark"] .conf-arc-ring-circle {
+      border-color: var(--arc-ring, rgba(94, 234, 212, 0.82));
+      background: radial-gradient(circle, var(--arc-cone-mid, rgba(45, 212, 191, 0.24)) 0%, rgba(255, 255, 255, 0.06) 72%);
+      box-shadow: 0 0 18px -2px var(--arc-cone-top, rgba(45, 212, 191, 0.55)), inset 0 0 10px var(--arc-cone-mid, rgba(45, 212, 191, 0.28));
+    }
+    .conf-arc-ring-holder.is-in-flight { opacity: 0.14; }
+    .conf-arc-ring-holder.is-in-flight .conf-arc-ring-circle { transform: scale(0.75); }
+    .conf-arc-dock.is-dragging .conf-arc-ring-circle { transform: scale(1.08); }
+    .conf-arc-icon-bloom { position: absolute; inset: -12px; border-radius: 9999px; background: radial-gradient(circle, var(--arc-cone-top, rgba(45, 212, 191, 0.36)) 0%, transparent 68%); filter: blur(8px); opacity: 0.85; pointer-events: none; }
+    .conf-arc-land-ripple { position: absolute; inset: 0; border-radius: 9999px; border: 2px solid var(--arc-color, #2dd4bf); opacity: 0; pointer-events: none; }
+    .conf-arc-land-ripple.is-pulsing { animation: confArcLand 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes confArcLand { 0% { transform: scale(0.75); opacity: 0.95; } 100% { transform: scale(1.65); opacity: 0; } }
+    .conf-arc-btn {
+      position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 2px 2px; border: none; background: transparent; color: rgba(15, 23, 42, 0.62); cursor: pointer; outline: none;
+      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.72); transition: color 0.22s ease;
+    }
+    html[data-theme="dark"] .conf-arc-btn { color: rgba(226, 232, 240, 0.70); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+    .conf-arc-btn .arc-ico { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease; }
+    .conf-arc-btn .arc-lbl { font-size: 9.5px; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap; }
+    .conf-arc-btn.is-active { color: #0f172a; font-weight: 600; }
+    .conf-arc-btn.is-active .arc-ico { color: #0f172a; transform: scale(1.1); filter: drop-shadow(0 0 8px var(--arc-color, #2dd4bf)); }
+    html[data-theme="dark"] .conf-arc-btn.is-active { color: #ffffff; }
+    html[data-theme="dark"] .conf-arc-btn.is-active .arc-ico { color: #ffffff; filter: drop-shadow(0 0 8px var(--arc-color, #2dd4bf)); }
+    .is-arc-focused {
+      box-shadow: 0 0 0 2.5px rgba(94, 234, 212, 0.68), 0 24px 56px -20px rgba(15, 23, 42, 0.24) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-orb, .conf-arc-land-ripple.is-pulsing, .sw-spark-dot { animation: none !important; }
+    }
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
-      header, footer, .no-print, #scrollLightStage, #scrollProgressRail, #confToast { display: none !important; }
+      header, footer, .no-print, #scrollLightStage, #scrollProgressRail, #confToast, #confArcDockFloat { display: none !important; }
       .ceramic-card { box-shadow: none !important; border: none !important; background: #ffffff !important; padding: 0 !important; }
     }
   </style>
 </head>
-<body class="px-3 sm:px-6 py-3.5 sm:py-6 flex flex-col items-center justify-between gap-5">
+<body class="px-3 sm:px-6 py-3.5 sm:py-6 pb-24 sm:pb-28 flex flex-col items-center justify-between gap-5">
   <!-- TOP LUMINOUS SCROLL PROGRESS FILAMENT -->
   <div id="scrollProgressRail" class="scroll-progress-rail" aria-hidden="true">
     <div id="scrollProgressBeam" class="scroll-progress-beam"></div>
@@ -287,200 +418,206 @@
     <div id="scrollKineticWave" class="scroll-kinetic-wave"></div>
   </div>
 
-  <!-- ========================================================================
-       1. FLOATING GLASS NAVIGATION BAR (MOBILE-FIRST)
-       ======================================================================== -->
+  <!-- TOP FLOATING NAVIGATION -->
   <header class="relative z-40 w-full max-w-5xl floating-nav px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-2.5">
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <a id="backWelcomeLink" href="./index.html?view=cards" class="neu-btn !min-h-[36px] !py-1.5 !px-3 text-xs font-display" style="color: var(--teal);">
-        🏠 <span data-i18n="backWelcome">หน้า Welcome</span>
+    <div class="flex items-center gap-2 min-w-0">
+      <a id="backWelcomeLink" href="./index.html?view=cards" class="neu-btn !min-h-[36px] !py-1.5 !px-3.5 text-xs font-display" style="color: var(--teal);">
+        ← <span data-i18n="backHome">หน้าหลัก</span>
       </a>
-      <a id="backWebsiteLink" href="./website.html" class="neu-btn !min-h-[36px] !py-1.5 !px-3 text-xs font-display hidden sm:inline-flex">
-        🌸 <span data-i18n="backWebsite">เว็บไซต์หลัก</span>
-      </a>
+      <div class="hidden sm:flex items-center gap-2 min-w-0 pl-1">
+        <span class="font-display text-sm truncate">
+          organ <span style="color: var(--teal);">cloud</span> <span class="font-mono text-[10px]" style="color: var(--gold);">PROGRAM</span>
+        </span>
+      </div>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="btnToggleAdminPanel" type="button" class="neu-btn !min-h-[36px] !py-1.5 !px-3.5 text-xs font-display" style="color: var(--gold);">
-        🛡️ <span data-i18n="adminToggle">Admin โครงการ</span>
+    <div class="flex items-center gap-2">
+      <button id="btnHeaderAdmin" type="button" class="neu-btn !min-h-[36px] !py-1.5 !px-3 text-xs font-display" style="color: var(--gold);">
+        <span>🛡️</span><span class="hidden sm:inline" data-i18n="adminBtn">จัดการโครงการ</span>
       </button>
       <div id="langSwitch" data-lang="th" class="lang-pill" role="group" aria-label="Language switch">
         <span class="lang-pill-thumb"></span>
         <button type="button" data-set-lang="th" class="is-active">TH</button>
         <button type="button" data-set-lang="en">EN</button>
       </div>
-      <button id="themeBtn" type="button" class="neu-btn !min-h-[36px] !w-[36px] !p-0 text-xs" aria-label="Toggle theme">
-        <span id="themeIcon">🌙</span>
+      <button id="themeBtn" type="button" class="sparkle-switch" aria-label="สลับโหมดสว่างหรือมืด">
+        <span class="sw-aura" aria-hidden="true"></span>
+        <span class="sw-thumb" aria-hidden="true">
+          <span class="sw-icon-sun">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </span>
+          <span class="sw-icon-moon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </span>
+        </span>
+        <span class="sw-spark-layer" aria-hidden="true"></span>
       </button>
     </div>
   </header>
 
-  <!-- ========================================================================
-       2. MAIN PROGRAM CONFERENCE TRAINING CATALOG & PDF DOWNLOAD HUB
-       ======================================================================== -->
-  <main class="relative z-10 w-full max-w-5xl space-y-5 my-auto">
+  <!-- MAIN WORKSPACE -->
+  <main class="relative z-10 w-full max-w-5xl space-y-5 flex-1">
 
-    <!-- STEP 1: MULTI-PROJECT CATALOG SELECTOR (ผู้เรียนเลือกโครงการตามที่สนใจ) -->
-    <section id="catalogDirectorySection" class="no-print ceramic-card p-5 sm:p-7 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <!-- 1. PROGRAM DIRECTORY / CATALOG SELECTOR -->
+    <section id="catalogDirectorySection" class="ceramic-card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="font-mono text-[10px] uppercase tracking-wider" style="color: var(--teal);">PROGRAM CONFERENCE TRAINING • SELECT YOUR PROGRAM</span>
-          <h1 class="font-display text-xl sm:text-2xl m-0 mt-0.5" data-i18n="catalogHeading">
-            เลือกโครงการประชุมวิชาการและฝึกอบรมตามความสนใจ
-          </h1>
+          <span class="font-mono text-[10px] uppercase tracking-wider block" style="color: var(--gold);">RAJAVITHI COE • CONFERENCE &amp; TRAINING CATALOG</span>
+          <h1 class="font-display text-lg sm:text-2xl m-0" data-i18n="catalogHeading">โครงการประชุมวิชาการและฝึกอบรม (Program Conference Training)</h1>
         </div>
-        <span id="programCountPill" class="font-mono text-[11px] px-3 py-1 rounded-full neu-inset shrink-0" style="color: var(--gold);">
-          1 โครงการที่เปิดรับ
-        </span>
+        <span id="cloudSyncBadge" class="font-mono text-[10px] px-3 py-1 rounded-full neu-inset" style="color: var(--teal);">● LIVE CATALOG</span>
       </div>
 
-      <div id="programCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      <div id="programCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- STEP 2: SELECTED PROGRAM HERO, UNIFIED ONSITE REGISTRATION & PDF DOWNLOADS -->
-    <section id="selectedProgramHero" class="conference-hero-banner p-5 sm:p-8 space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-2 max-w-3xl">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/40 font-mono text-[10px] text-teal-200 tracking-wider uppercase">
-              SELECTED PROGRAM DETAILS
-            </span>
-            <span id="heroProgramCode" class="px-2.5 py-0.5 rounded-full bg-amber-300/15 border border-amber-200/35 font-mono text-[10px] text-amber-200">
-              CONF-2570-ODT01
-            </span>
-          </div>
-          <h2 id="heroProgramTitle" class="font-display text-xl sm:text-3xl text-white m-0 leading-snug"></h2>
-          <p id="heroProgramSub" class="text-xs sm:text-sm text-slate-200/90 m-0 leading-relaxed"></p>
+    <!-- 2. SELECTED PROGRAM HERO, PDF DOCUMENTS & ONSITE REGISTRATION CTA -->
+    <section id="selectedProgramHero" class="program-hero-dark p-6 sm:p-8 lg:p-10 space-y-6">
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="heroProgramCode" class="font-mono text-[10.5px] px-3 py-1 rounded-full bg-white/10 border border-amber-200/35 text-amber-200">CONF-2570-ODT01</span>
+          <span class="font-mono text-[10.5px] px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/35 text-emerald-200" data-i18n="exemptChip">✓ เทียบโอนชั่วโมง e-Learning 100%</span>
         </div>
-
-        <!-- Unified Onsite Registration Box (ลงทะเบียนผ่านระบบ Onsite เดียวกันทั้งระบบ) -->
-        <div class="rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 p-4 sm:p-5 min-w-[235px] shrink-0 space-y-3">
-          <div class="flex items-center justify-between text-[11px] font-mono text-teal-200">
-            <span data-i18n="seatLabel">ที่นั่งเปิดรับ</span>
-            <span id="heroSeatCapacity" class="text-amber-200">150 ที่นั่ง</span>
-          </div>
-          <a id="btnRegisterViaOnsite" href="https://learn.coerj.com/onsite.html" class="cta-primary w-full text-xs sm:text-sm">
-            <span>🎫</span><span data-i18n="regViaOnsiteBtn">ลงทะเบียนผ่านระบบ Onsite ↗</span>
-          </a>
-          <div class="text-[10.5px] text-center text-slate-200/85" data-i18n="onsiteUnifiedNote">
-            ออกบัตร QR Pass &amp; ซิงค์สิทธิ์เทียบโอนอัตโนมัติในระบบ Onsite
-          </div>
-        </div>
+        <span id="heroSeatBadge" class="font-mono text-xs text-teal-200">150 ที่นั่ง</span>
       </div>
 
-      <!-- Date/Time & Venue Metadata -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-white/15 text-xs sm:text-sm">
-        <div class="flex items-start gap-2.5">
-          <span class="text-base shrink-0">📅</span>
+      <div class="relative z-10 space-y-2.5">
+        <h2 id="heroProgramTitle" class="font-display text-2xl sm:text-3xl lg:text-4xl text-white m-0 leading-snug"></h2>
+        <p id="heroProgramDesc" class="text-xs sm:text-sm lg:text-base text-slate-200/90 leading-relaxed m-0 max-w-3xl"></p>
+      </div>
+
+      <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="rounded-2xl bg-white/8 border border-white/15 px-4 py-3.5 flex items-center gap-3">
+          <span class="text-xl shrink-0">🗓️</span>
           <div>
-            <div class="font-mono text-[10px] text-teal-200 uppercase" data-i18n="metaDateLbl">วันและเวลาอบรม (DATE &amp; TIME)</div>
-            <div id="heroProgramDateTime" class="text-white mt-0.5"></div>
+            <div class="font-mono text-[10px] uppercase text-amber-200/80" data-i18n="lblDateTime">วัน–เวลาจัดอบรม</div>
+            <div id="heroProgramDate" class="text-white mt-0.5"></div>
           </div>
         </div>
-        <div class="flex items-start gap-2.5">
-          <span class="text-base shrink-0">📍</span>
+        <div class="rounded-2xl bg-white/8 border border-white/15 px-4 py-3.5 flex items-center gap-3">
+          <span class="text-xl shrink-0">📍</span>
           <div>
-            <div class="font-mono text-[10px] text-amber-200 uppercase" data-i18n="metaVenueLbl">สถานที่จัดโครงการ (VENUE)</div>
+            <div class="font-mono text-[10px] uppercase text-teal-200/80" data-i18n="lblVenue">สถานที่จัดโครงการ</div>
             <div id="heroProgramVenue" class="text-white mt-0.5"></div>
           </div>
         </div>
       </div>
 
-      <!-- Attached PDF Download Bar (ดาวน์โหลดหนังสือเชิญ PDF & กำหนดการ PDF) -->
-      <div class="no-print flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/15">
-        <span class="font-mono text-[10px] text-slate-300 uppercase mr-1" data-i18n="pdfAttachLbl">ดาวน์โหลดเอกสาร PDF:</span>
-        <a id="btnOpenInvPdf" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/22 border border-white/25 text-white text-xs font-display no-underline inline-flex items-center gap-1.5 transition">
-          <span>📄</span><span id="invPdfBtnLabel">หนังสือเชิญ (PDF) ↗</span>
-        </a>
-        <a id="btnOpenSchPdf" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/22 border border-white/25 text-white text-xs font-display no-underline inline-flex items-center gap-1.5 transition">
-          <span>🗓️</span><span id="schPdfBtnLabel">กำหนดการ (PDF) ↗</span>
+      <!-- PDF DOWNLOADS + ONSITE REGISTRATION ACTIONS (NO SCHEDULE TABLE) -->
+      <div class="relative z-10 pt-2 border-t border-white/15 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a id="btnOpenInvPdf" href="#" target="_blank" rel="noopener noreferrer" class="pdf-glass-btn text-xs sm:text-sm font-display">
+            <span>📄</span><span data-i18n="btnInvPdf">หนังสือเชิญ (PDF)</span>
+          </a>
+          <a id="btnOpenSchPdf" href="#" target="_blank" rel="noopener noreferrer" class="pdf-glass-btn text-xs sm:text-sm font-display">
+            <span>🗓️</span><span data-i18n="btnSchPdf">กำหนดการ (PDF)</span>
+          </a>
+          <button id="btnCopyProgLink" type="button" class="pdf-glass-btn text-xs font-display">
+            <span>🔗</span><span data-i18n="btnShareLink">คัดลอกลิงก์โครงการ</span>
+          </button>
+        </div>
+
+        <a id="btnRegisterViaOnsite" href="https://learn.coerj.com/onsite.html" class="cta-primary text-xs sm:text-sm font-display shrink-0">
+          <span>🎫</span><span data-i18n="btnRegisterOnsite">ลงทะเบียนผ่านระบบ Onsite</span><span>↗</span>
         </a>
       </div>
     </section>
 
-    <!-- ======================================================================
-         ADMIN CONTROL PANEL (เพิ่มชื่อโครงการ วันเวลา สถานที่ ลิงก์ PDF หนังสือเชิญ & กำหนดการ)
-         ====================================================================== -->
-    <section id="paneAdmin" class="hidden ceramic-card p-5 sm:p-8 space-y-6 border-amber-400/40">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-soft);">
+    <!-- 3. ADMIN PANEL (ADD / EDIT PROGRAMS & ATTACH PDF LINKS ONLY) -->
+    <section id="paneAdmin" class="hidden ceramic-card p-5 sm:p-7 space-y-5 border-amber-400/40">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-soft);">
         <div>
-          <span class="font-mono text-[10px] uppercase" style="color: var(--gold);">ADMIN CONFERENCE CONTROL • SYNCED WITH ONSITE.HTML</span>
-          <h2 class="font-display text-lg sm:text-xl m-0">ศูนย์จัดการโครงการอบรม (Admin)</h2>
+          <span class="font-mono text-[10px] uppercase block" style="color: var(--gold);">ADMIN PROGRAM STUDIO • SYNCED WITH ONSITE.HTML</span>
+          <h2 class="font-display text-lg sm:text-xl m-0" data-i18n="adminHeading">จัดการโครงการอบรมและแนบไฟล์เอกสาร PDF</h2>
         </div>
-        <button type="button" id="btnCloseAdmin" class="neu-btn !min-h-[36px] !py-1 !px-3.5 text-xs font-display">
-          ← กลับหน้าโครงการ
-        </button>
+        <button id="btnCloseAdmin" type="button" class="neu-btn !min-h-[34px] !w-9 !p-0 text-xs">✕</button>
       </div>
 
-      <!-- Admin Unlock Gate -->
-      <form id="adminUnlockForm" class="neu-inset p-5 max-w-md mx-auto space-y-3 text-center">
-        <div class="font-display text-base" style="color: var(--teal);">🔐 ยืนยันสิทธิ์ผู้ดูแลระบบ (Admin)</div>
-        <p class="text-xs m-0" style="color: var(--sub);">กรอกรหัสปฏิบัติการผู้ดูแลระบบ (รหัสเริ่มต้น: <code class="font-mono">2027</code>) เพื่อเพิ่มหรือแก้ไขโครงการอบรม</p>
-        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="กรอกรหัส Admin (2027)" class="neu-inset w-full px-4 py-2.5 text-center font-mono text-base outline-none" style="color: var(--text);" />
-        <button type="submit" class="cta-primary w-full text-xs sm:text-sm">ปลดล็อกศูนย์จัดการโครงการ</button>
-      </form>
+      <!-- PIN Unlock Gate -->
+      <div id="adminPinGate" class="neu-inset p-5 max-w-md mx-auto text-center space-y-3">
+        <div class="text-2xl">🔐</div>
+        <div class="font-display text-sm" data-i18n="pinPrompt">กรุณากรอกรหัสผ่าน Admin เพื่อแก้ไขหรือเพิ่มโครงการ</div>
+        <form id="adminPinForm" class="flex gap-2">
+          <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="รหัส Admin (2027)" class="neu-inset flex-1 px-4 py-2.5 font-mono text-sm outline-none" style="color: var(--text);" />
+          <button type="submit" class="cta-primary !min-h-[42px] !py-2 !px-5 text-xs shrink-0">ปลดล็อก</button>
+        </form>
+      </div>
 
-      <!-- Admin Workspace -->
-      <div id="adminWorkspace" class="hidden space-y-6">
+      <!-- Admin Editor Body -->
+      <div id="adminEditorBody" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs" style="color: var(--sub);">กำลังแก้ไขโครงการ: <strong id="admEditingLabel" class="font-mono" style="color: var(--teal);"></strong></span>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="btnNewProgramMode" class="cta-primary !min-h-[38px] !py-1.5 !px-4 text-xs">+ เพิ่มโครงการใหม่</button>
-            <button type="button" id="btnEditCurrentProgram" class="neu-btn !min-h-[38px] !py-1.5 !px-4 text-xs font-display" style="color: var(--teal);">✏️ แก้ไขโครงการที่เลือกอยู่</button>
+            <button id="btnNewProgram" type="button" class="neu-btn !min-h-[36px] !py-1.5 !px-3.5 text-xs font-display" style="color: var(--teal);">+ เพิ่มโครงการใหม่</button>
+            <button id="btnDeleteProgram" type="button" class="neu-btn !min-h-[36px] !py-1.5 !px-3.5 text-xs font-display" style="color: var(--rose);">🗑️ ลบโครงการนี้</button>
           </div>
-          <a href="https://learn.coerj.com/onsite.html?mode=lookup" class="neu-btn !min-h-[38px] !py-1.5 !px-4 text-xs font-display" style="color: var(--sky);">
-            🎫 เปิดระบบจัดการรายชื่อใน Onsite ↗
-          </a>
         </div>
 
-        <!-- Program Form (Add / Edit • PDF Links Only) -->
-        <form id="adminProgramForm" class="neu-inset p-4 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 id="adminFormModeTitle" class="font-display text-base m-0" style="color: var(--teal);">เพิ่ม / แก้ไขข้อมูลโครงการอบรม</h3>
-            <span id="adminEditingIdBadge" class="font-mono text-[10.5px]" style="color: var(--muted);"></span>
+        <form id="adminProgramForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--sub);">รหัสโครงการ (Event ID) *</label>
+            <input id="admId" type="text" required placeholder="เช่น CONF-2570-ODT01" class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--sub);">จำนวนที่นั่ง (Seats)</label>
+            <input id="admSeats" type="number" min="10" max="5000" value="150" class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
-            <div class="sm:col-span-2">
-              <label class="block text-xs mb-1" style="color: var(--sub);">ชื่อโครงการอบรม (ภาษาไทย) *</label>
-              <input id="admTitleTH" type="text" required placeholder="เช่น โครงการอบรมเชิงปฏิบัติการการรับบริจาคอวัยวะและดวงตา โรงพยาบาลราชวิถี" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs mb-1" style="color: var(--sub);">ชื่อโครงการอบรม (ภาษาอังกฤษ - English Title)</label>
-              <input id="admTitleEN" type="text" placeholder="e.g. Organ and Eye Donation Training Workshop — Rajavithi Hospital" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
-            </div>
-            <div>
-              <label class="block text-xs mb-1" style="color: var(--sub);">วันและเวลาอบรม (ไทย) *</label>
-              <input id="admDateTH" type="text" required placeholder="เช่น เดือนมิถุนายน 2570" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
-            </div>
-            <div>
-              <label class="block text-xs mb-1" style="color: var(--sub);">วันและเวลาอบรม (English)</label>
-              <input id="admDateEN" type="text" placeholder="e.g. June 2027" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
-            </div>
-            <div>
-              <label class="block text-xs mb-1" style="color: var(--sub);">สถานที่จัดโครงการ (ไทย) *</label>
-              <input id="admVenueTH" type="text" required placeholder="เช่น โรงพยาบาลราชวิถี" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
-            </div>
-            <div>
-              <label class="block text-xs mb-1" style="color: var(--sub);">สถานที่จัดโครงการ (English)</label>
-              <input id="admVenueEN" type="text" placeholder="e.g. Rajavithi Hospital" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs mb-1" style="color: var(--sub);">จำนวนที่นั่งเปิดรับ *</label>
-              <input id="admSeats" type="number" min="10" max="2000" value="150" required class="neu-inset w-full px-3.5 py-2.5 font-mono text-sm outline-none" style="color: var(--text);" />
-            </div>
-            <div>
-              <label class="block text-xs mb-1" style="color: var(--teal);">📄 ลิงก์ไฟล์หนังสือเชิญ PDF (Google Drive / PDF URL)</label>
-              <input id="admInvUrl" type="url" placeholder="https://drive.google.com/file/d/.../view" class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
-            </div>
-            <div>
-              <label class="block text-xs mb-1" style="color: var(--sky);">🗓️ ลิงก์ไฟล์กำหนดการ PDF (Google Drive / PDF URL)</label>
-              <input id="admSchUrl" type="url" placeholder="https://drive.google.com/file/d/.../view" class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
-            </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs mb-1" style="color: var(--sub);">ชื่อโครงการ (ภาษาไทย) *</label>
+            <input id="admTitleTH" type="text" required class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs mb-1" style="color: var(--sub);">Program Title (English)</label>
+            <input id="admTitleEN" type="text" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
           </div>
 
-          <button type="submit" class="cta-primary w-full text-sm">
-            💾 บันทึกโครงการขึ้นระบบ (ซิงค์เข้า Onsite อัตโนมัติ)
-          </button>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--sub);">วัน–เวลาจัดอบรม (ไทย)</label>
+            <input id="admDateTH" type="text" placeholder="เช่น เดือนมิถุนายน 2570" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--sub);">Date &amp; Time (English)</label>
+            <input id="admDateEN" type="text" placeholder="e.g. June 2027" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+          </div>
+
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--sub);">สถานที่จัดอบรม (ไทย)</label>
+            <input id="admVenueTH" type="text" placeholder="เช่น โรงพยาบาลราชวิถี" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--sub);">Venue (English)</label>
+            <input id="admVenueEN" type="text" placeholder="e.g. Rajavithi Hospital" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs mb-1" style="color: var(--sub);">รายละเอียดโครงการ (ไทย)</label>
+            <textarea id="admDescTH" rows="2" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs mb-1" style="color: var(--sub);">Program Description (English)</label>
+            <textarea id="admDescEN" rows="2" class="neu-inset w-full px-3.5 py-2.5 text-sm outline-none" style="color: var(--text);"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--teal);">📄 ลิงก์ไฟล์ PDF หนังสือเชิญ (Google Drive / URL)</label>
+            <input id="admInvUrl" type="url" placeholder="https://drive.google.com/..." class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
+          </div>
+          <div>
+            <label class="block text-xs mb-1" style="color: var(--sky);">🗓️ ลิงก์ไฟล์ PDF กำหนดการ (Google Drive / URL)</label>
+            <input id="admSchUrl" type="url" placeholder="https://drive.google.com/..." class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
+          </div>
+
+          <div class="sm:col-span-2 flex justify-end pt-2">
+            <button type="submit" class="cta-primary text-xs sm:text-sm">
+              <span>💾</span><span>บันทึกโครงการและซิงก์ Cloud</span>
+            </button>
+          </div>
         </form>
       </div>
     </section>
@@ -491,23 +628,107 @@
     © 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0 • Program Conference Training
   </footer>
 
+  <!-- Floating Liquid Glass Parabolic ARC Light-Jump Dock (5 Conference Actions) -->
+  <nav id="confArcDockFloat" class="conf-arc-float no-print" aria-label="แถบนำทางลัด Program Conference Training">
+    <svg id="confArcFlightSvg" class="conf-arc-flight-svg" aria-hidden="true">
+      <defs>
+        <filter id="confArcTrailGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <path id="confArcTrailHalo" d="" fill="none" stroke="var(--arc-color, #2dd4bf)" stroke-width="5.5" stroke-linecap="round" opacity="0" filter="url(#confArcTrailGlow)" />
+      <path id="confArcTrailCore" d="" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0" />
+    </svg>
+    <div id="confArcOrb" class="conf-arc-orb" aria-hidden="true"></div>
+    <div id="confArcDock" class="conf-arc-dock" role="tablist">
+      <div id="confArcRingHolder" class="conf-arc-ring-holder" aria-hidden="true">
+        <div class="conf-arc-icon-bloom"></div>
+        <div class="conf-arc-ring-circle"></div>
+        <div id="confArcLandRipple" class="conf-arc-land-ripple"></div>
+      </div>
+
+      <button type="button" class="conf-arc-btn is-active" data-conf-arc="0" role="tab" aria-selected="true">
+        <span class="arc-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="arc-lbl">Programs</span>
+      </button>
+
+      <button type="button" class="conf-arc-btn" data-conf-arc="1" role="tab" aria-selected="false">
+        <span class="arc-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="17" rx="2.5" /><path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        </span>
+        <span class="arc-lbl">Details</span>
+      </button>
+
+      <button type="button" class="conf-arc-btn" data-conf-arc="2" role="tab" aria-selected="false">
+        <span class="arc-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+        </span>
+        <span class="arc-lbl">PDFs</span>
+      </button>
+
+      <button type="button" class="conf-arc-btn" data-conf-arc="3" role="tab" aria-selected="false">
+        <span class="arc-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+            <path d="M13 5v2M13 17v2M13 11v2" />
+          </svg>
+        </span>
+        <span class="arc-lbl">Onsite</span>
+      </button>
+
+      <button type="button" class="conf-arc-btn" data-conf-arc="4" role="tab" aria-selected="false">
+        <span class="arc-ico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </span>
+        <span class="arc-lbl">Admin</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom Delete Confirmation Modal (Zero confirm()) -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="ceramic-card max-w-sm w-full p-6 text-center space-y-4">
+      <div class="text-3xl">⚠️</div>
+      <h3 class="font-display text-lg m-0">ยืนยันการลบโครงการ</h3>
+      <p id="deleteConfirmText" class="text-xs leading-relaxed m-0" style="color: var(--sub);"></p>
+      <div class="flex gap-2.5 pt-1">
+        <button id="btnCancelDel" type="button" class="neu-btn flex-1 text-xs">ยกเลิก</button>
+        <button id="btnConfirmDel" type="button" class="cta-primary flex-1 text-xs" style="background: linear-gradient(135deg, #be123c, #e11d48);">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner (Zero alert()/confirm()) -->
-  <div id="confToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-300">
+  <div id="confToast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-300">
     <div class="ceramic-card px-5 py-2.5 rounded-full text-xs font-display" style="color: var(--teal);">
       <span id="confToastText"></span>
     </div>
   </div>
 
   <!-- ========================================================================
-       3. MULTI-PROGRAM CATALOG & UNIFIED ONSITE BRIDGE RUNTIME
+       PROGRAM CONFERENCE TRAINING RUNTIME (COMPLETE + CLOUD SYNC + ARC DOCK)
        ======================================================================== -->
   <script type="module">
-    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-
     const APP_ID = 'rjcloud-organ-2027';
-    const PROGRAMS_STORAGE_KEY = 'rjcloud_conference_programs_v3';
+    const STORAGE_KEY = 'rjcloud_conference_programs_v3';
+    const ADMIN_PIN_CODE = '2027';
+    const ONSITE_BASE_URL = 'https://learn.coerj.com/onsite.html';
     const FB_CONFIG = {
       apiKey: 'AIzaSyCpvK0FCVVk9dt0ylHn_VzUStl7540UsbY',
       authDomain: 'rj-cloud-organ.firebaseapp.com',
@@ -522,32 +743,17 @@
       location.origin !== 'null' &&
       !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(location.href);
 
-    let db = null;
-    if (IS_REAL_HOST) {
-      try {
-        const app = getApps().length === 0 ? initializeApp(FB_CONFIG) : getApp();
-        const auth = getAuth(app);
-        signInAnonymously(auth).catch(() => {});
-        db = getFirestore(app);
-      } catch (_) {}
-    }
-
-    // ========================================================================
-    // OFFICIAL PROGRAM CATALOG (โครงการจริงตั้งต้น 1 โครงการ — Admin เพิ่มเพิ่มได้ไม่จำกัด)
-    // ========================================================================
-    const SAMPLE_PROGRAMS = [
+    const DEFAULT_PROGRAMS = [
       {
         id: 'CONF-2570-ODT01',
-        tagTH: 'โครงการหลัก • รพ.ราชวิถี',
-        tagEN: 'FLAGSHIP WORKSHOP',
         titleTH: 'โครงการอบรมเชิงปฏิบัติการการรับบริจาคอวัยวะและดวงตา โรงพยาบาลราชวิถี ประจำปี 2570',
         titleEN: 'Organ and Eye Donation Clinical Training Workshop 2027 — Rajavithi Hospital',
-        subtitleTH: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • ยกระดับสมรรถนะทีมสหวิชาชีพและเครือข่ายรับบริจาคอวัยวะและดวงตาสู่มาตรฐานปี 2027',
-        subtitleEN: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital • Advancing Multidisciplinary Organ & Eye Donation Excellence Toward 2027',
         dateTimeTH: 'เดือนมิถุนายน 2570',
         dateTimeEN: 'June 2027',
-        venueTH: 'โรงพยาบาลราชวิถี',
-        venueEN: 'Rajavithi Hospital',
+        venueTH: 'โรงพยาบาลราชวิถี กรมการแพทย์',
+        venueEN: 'Rajavithi Hospital, Department of Medical Services',
+        descTH: 'เสริมสร้างสมรรถนะบุคลากรสหวิชาชีพด้านการคัดกรองผู้บริจาค ภาวะสมองตาย การดูแลผู้บริจาคใน ICU และการสื่อสารกับครอบครัวด้วยหลัก SPIKES & Decoupling พร้อมสิทธิ์เทียบโอนชั่วโมง e-Learning 100%',
+        descEN: 'Comprehensive multidisciplinary workshop covering donor identification, brain death criteria, ICU donor care, and compassionate SPIKES & Decoupling family communication with 100% e-Learning hour exemption.',
         seatsTotal: 150,
         invitationUrl: '',
         scheduleUrl: ''
@@ -556,237 +762,275 @@
 
     const COPY = {
       th: {
-        backWelcome: 'หน้า Welcome',
-        backWebsite: 'เว็บไซต์หลัก',
-        adminToggle: 'Admin โครงการ',
-        catalogHeading: 'เลือกโครงการประชุมวิชาการและฝึกอบรมตามความสนใจ',
-        seatLabel: 'ที่นั่งเปิดรับ',
-        regViaOnsiteBtn: 'ลงทะเบียนผ่านระบบ Onsite ↗',
-        onsiteUnifiedNote: 'ออกบัตร QR Pass & ซิงค์สิทธิ์เทียบโอนอัตโนมัติในระบบ Onsite',
-        metaDateLbl: 'วันและเวลาอบรม (DATE & TIME)',
-        metaVenueLbl: 'สถานที่จัดโครงการ (VENUE)',
-        pdfAttachLbl: 'ดาวน์โหลดเอกสาร PDF:',
-        footer: '© 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0 • Program Conference Training'
+        backHome: 'หน้าหลัก',
+        adminBtn: 'จัดการโครงการ',
+        catalogHeading: 'โครงการประชุมวิชาการและฝึกอบรม (Program Conference Training)',
+        exemptChip: '✓ เทียบโอนชั่วโมง e-Learning 100%',
+        lblDateTime: 'วัน–เวลาจัดอบรม',
+        lblVenue: 'สถานที่จัดโครงการ',
+        btnInvPdf: 'หนังสือเชิญ (PDF)',
+        btnSchPdf: 'กำหนดการ (PDF)',
+        btnShareLink: 'คัดลอกลิงก์โครงการ',
+        btnRegisterOnsite: 'ลงทะเบียนผ่านระบบ Onsite',
+        adminHeading: 'จัดการโครงการอบรมและแนบไฟล์เอกสาร PDF',
+        pinPrompt: 'กรุณากรอกรหัสผ่าน Admin เพื่อแก้ไขหรือเพิ่มโครงการ',
+        footer: '© 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0 • Program Conference Training',
+        seatsUnit: 'ที่นั่ง',
+        noPdfAttached: 'ยังไม่ได้แนบลิงก์ไฟล์ PDF สำหรับโครงการนี้ (ผู้ดูแลระบบสามารถแนบได้ที่ปุ่ม 🛡️ จัดการโครงการ)',
+        copiedLink: 'คัดลอกลิงก์โครงการอบรมเรียบร้อยค่ะ'
       },
       en: {
-        backWelcome: 'Welcome',
-        backWebsite: 'Main Website',
-        adminToggle: 'Admin Control',
-        catalogHeading: 'Select a Conference or Training Program of Interest',
-        seatLabel: 'Seat Capacity',
-        regViaOnsiteBtn: 'Register via Onsite System ↗',
-        onsiteUnifiedNote: 'Instant QR Pass & automatic hour exemption via unified Onsite portal',
-        metaDateLbl: 'DATE & TIME',
-        metaVenueLbl: 'CONFERENCE VENUE',
-        pdfAttachLbl: 'PDF DOWNLOADS:',
-        footer: '© 2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • organ cloud 2.0'
+        backHome: 'Home',
+        adminBtn: 'Manage',
+        catalogHeading: 'Conference & Clinical Training Programs',
+        exemptChip: '✓ 100% e-Learning Hour Exemption',
+        lblDateTime: 'Date & Schedule Window',
+        lblVenue: 'Venue & Host',
+        btnInvPdf: 'Invitation Letter (PDF)',
+        btnSchPdf: 'Program Schedule (PDF)',
+        btnShareLink: 'Copy Program Link',
+        btnRegisterOnsite: 'Register via Onsite',
+        adminHeading: 'Manage Training Programs & PDF Attachments',
+        pinPrompt: 'Enter Admin PIN to add or edit conference programs',
+        footer: '© 2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • organ cloud 2.0 • Program Conference Training',
+        seatsUnit: 'seats',
+        noPdfAttached: 'No PDF link attached for this program yet (Admins can attach via 🛡️ Manage).',
+        copiedLink: 'Program link copied to clipboard!'
       }
     };
 
     let currentLang = window.__CONF_INIT_LANG === 'en' ? 'en' : 'th';
     let programs = [];
-    let selectedProgramId = '';
+    let selectedId = DEFAULT_PROGRAMS[0].id;
     let adminOpen = false;
     let adminUnlocked = false;
-    let editingProgramId = '';
+    let isCreatingNew = false;
+    let fbDb = null;
+    let fsMod = null;
     let toastTimer = null;
-
-    function showToast(msg) {
-      const toastEl = document.getElementById('confToast');
-      const textEl = document.getElementById('confToastText');
-      if (!toastEl || !textEl) return;
-      textEl.textContent = String(msg || '');
-      toastEl.style.opacity = '1';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.style.opacity = '0';
-      }, 3000);
-    }
 
     function escapeHtml(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function resolveOnsiteUrlForProgram(prog) {
-      const p = (typeof prog === 'object' && prog)
-        ? prog
-        : (programs.find(x => x.id === prog) || getActiveProgram());
-      const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
-      const qs = new URLSearchParams();
-      if (p && p.id) qs.set('eventId', p.id);
-      qs.set('lang', currentLang);
-      qs.set('theme', curTheme);
-      if (p && p.invitationUrl) qs.set('invUrl', p.invitationUrl);
-      if (p && p.scheduleUrl) qs.set('schUrl', p.scheduleUrl);
-      const isLearnHost = /learn\.coerj\.com/i.test(location.hostname || '');
-      return `${isLearnHost ? './onsite.html' : 'https://learn.coerj.com/onsite.html'}?${qs.toString()}`;
+    function showToast(msg) {
+      const el = document.getElementById('confToast');
+      const txt = document.getElementById('confToastText');
+      if (!el || !txt) return;
+      txt.textContent = String(msg || '');
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+    }
+
+    function getSelectedProgram() {
+      return programs.find(p => p.id === selectedId) || programs[0] || DEFAULT_PROGRAMS[0];
     }
 
     function loadLocalData() {
       try {
-        const savedP = JSON.parse(localStorage.getItem(PROGRAMS_STORAGE_KEY) || 'null');
-        programs = (Array.isArray(savedP) && savedP.length > 0) ? savedP : JSON.parse(JSON.stringify(SAMPLE_PROGRAMS));
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (Array.isArray(raw) && raw.length > 0) {
+          programs = raw;
+        } else {
+          programs = DEFAULT_PROGRAMS.map(p => ({ ...p }));
+        }
       } catch (_) {
-        programs = JSON.parse(JSON.stringify(SAMPLE_PROGRAMS));
+        programs = DEFAULT_PROGRAMS.map(p => ({ ...p }));
       }
-      if (window.__CONF_INIT_ID && programs.some(p => p.id === window.__CONF_INIT_ID)) {
-        selectedProgramId = window.__CONF_INIT_ID;
-      } else {
-        selectedProgramId = programs[0]?.id || 'CONF-2570-ODT01';
-      }
+      const qp = new URLSearchParams(window.location.search);
+      const qId = qp.get('eventId') || qp.get('program');
+      if (qId && programs.some(p => p.id === qId)) selectedId = qId;
+      else if (programs[0]) selectedId = programs[0].id;
     }
 
     function saveLocalData() {
-      try { localStorage.setItem(PROGRAMS_STORAGE_KEY, JSON.stringify(programs)); } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(programs)); } catch (_) {}
     }
 
-    function getActiveProgram() {
-      return programs.find(p => p.id === selectedProgramId) || programs[0] || SAMPLE_PROGRAMS[0];
-    }
-
-    function renderProgramCatalogGrid() {
-      const host = document.getElementById('programCatalogGrid');
-      const countPill = document.getElementById('programCountPill');
-      if (!host) return;
-      const en = currentLang === 'en';
-      if (countPill) {
-        countPill.textContent = en ? `${programs.length} Active Programs` : `${programs.length} โครงการที่เปิดรับ`;
+    async function initCloudSync() {
+      const badge = document.getElementById('cloudSyncBadge');
+      if (!IS_REAL_HOST) {
+        if (badge) badge.textContent = '● PREVIEW MODE';
+        return;
       }
+      try {
+        const [appMod, authMod, firestoreMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        fsMod = firestoreMod;
+        const app = appMod.getApps().length === 0 ? appMod.initializeApp(FB_CONFIG) : appMod.getApp();
+        const auth = authMod.getAuth(app);
+        if (!auth.currentUser) await authMod.signInAnonymously(auth).catch(() => {});
+        fbDb = firestoreMod.getFirestore(app);
 
-      host.innerHTML = programs.map(p => {
-        const isSel = p.id === selectedProgramId;
-        const badgeTxt = en ? (p.tagEN || 'CONFERENCE') : (p.tagTH || 'โครงการอบรม');
-        return `
-          <article data-pick-prog="${escapeHtml(p.id)}" class="program-catalog-card ${isSel ? 'is-selected' : ''} flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-[9.5px] px-2.5 py-0.5 rounded-full bg-teal-500/15" style="color: var(--teal);">
-                  ${escapeHtml(badgeTxt)}
-                </span>
-                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${isSel ? 'bg-teal-600 text-white' : 'border border-slate-400/40'}">
-                  ${isSel ? '✓' : ''}
-                </span>
-              </div>
-              <h3 class="font-display text-sm sm:text-[15px] m-0 leading-snug">
-                ${escapeHtml(en ? (p.titleEN || p.titleTH) : p.titleTH)}
-              </h3>
-            </div>
-            <div class="space-y-1 pt-2 border-t text-[11px]" style="border-color: var(--border-soft); color: var(--sub);">
-              <div class="truncate">📅 ${escapeHtml(en ? (p.dateTimeEN || p.dateTimeTH) : p.dateTimeTH)}</div>
-              <div class="truncate">📍 ${escapeHtml(en ? (p.venueEN || p.venueTH) : p.venueTH)}</div>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      host.querySelectorAll('[data-pick-prog]').forEach(card => {
-        card.addEventListener('click', () => {
-          selectedProgramId = card.getAttribute('data-pick-prog');
-          renderAll();
-          document.getElementById('selectedProgramHero')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      });
-    }
-
-    function renderHeroAndContent() {
-      const p = getActiveProgram();
-      const en = currentLang === 'en';
-      const onsiteHref = resolveOnsiteUrlForProgram(p);
-
-      document.getElementById('heroProgramCode').textContent = p.id;
-      document.getElementById('heroProgramTitle').textContent = en ? (p.titleEN || p.titleTH) : p.titleTH;
-      document.getElementById('heroProgramSub').textContent = en ? (p.subtitleEN || p.subtitleTH || '') : (p.subtitleTH || '');
-      document.getElementById('heroProgramDateTime').textContent = en ? (p.dateTimeEN || p.dateTimeTH) : p.dateTimeTH;
-      document.getElementById('heroProgramVenue').textContent = en ? (p.venueEN || p.venueTH) : p.venueTH;
-      document.getElementById('heroSeatCapacity').textContent = en ? `${p.seatsTotal || 150} Seats` : `${p.seatsTotal || 150} ที่นั่ง`;
-
-      const regBtn = document.getElementById('btnRegisterViaOnsite');
-      if (regBtn) regBtn.href = onsiteHref;
-
-      const btnInvPdf = document.getElementById('btnOpenInvPdf');
-      const invPdfLbl = document.getElementById('invPdfBtnLabel');
-      if (btnInvPdf) {
-        if (p.invitationUrl) {
-          btnInvPdf.href = p.invitationUrl;
-          btnInvPdf.dataset.hasPdf = '1';
-          if (invPdfLbl) invPdfLbl.textContent = en ? 'Invitation Letter (PDF) ↗' : 'หนังสือเชิญ (PDF) ↗';
-        } else {
-          btnInvPdf.href = '#';
-          btnInvPdf.dataset.hasPdf = '0';
-          if (invPdfLbl) invPdfLbl.textContent = en ? 'Invitation PDF (Pending Link)' : 'หนังสือเชิญ (รอแนบลิงก์ PDF)';
-        }
-      }
-
-      const btnSchPdf = document.getElementById('btnOpenSchPdf');
-      const schPdfLbl = document.getElementById('schPdfBtnLabel');
-      if (btnSchPdf) {
-        if (p.scheduleUrl) {
-          btnSchPdf.href = p.scheduleUrl;
-          btnSchPdf.dataset.hasPdf = '1';
-          if (schPdfLbl) schPdfLbl.textContent = en ? 'Schedule (PDF) ↗' : 'กำหนดการ (PDF) ↗';
-        } else {
-          btnSchPdf.href = '#';
-          btnSchPdf.dataset.hasPdf = '0';
-          if (schPdfLbl) schPdfLbl.textContent = en ? 'Schedule PDF (Pending Link)' : 'กำหนดการ (รอแนบลิงก์ PDF)';
-        }
+        firestoreMod.onSnapshot(
+          firestoreMod.collection(fbDb, 'artifacts', APP_ID, 'public', 'data', 'conference_programs'),
+          (snap) => {
+            if (!snap.empty) {
+              const cloudList = [];
+              snap.forEach(d => {
+                const v = d.data();
+                if (v && (v.id || d.id)) cloudList.push({ id: d.id, ...v });
+              });
+              if (cloudList.length > 0) {
+                programs = cloudList;
+                if (!programs.some(p => p.id === selectedId)) selectedId = programs[0].id;
+                saveLocalData();
+                renderAll();
+              }
+            }
+            if (badge) badge.textContent = '● FIRESTORE LIVE';
+          },
+          () => {
+            if (badge) badge.textContent = '● LOCAL READY';
+          }
+        );
+      } catch (_) {
+        if (badge) badge.textContent = '● LOCAL READY';
       }
     }
 
-    function closeAdminPanel() {
-      adminOpen = false;
-      document.getElementById('paneAdmin').classList.add('hidden');
-      document.getElementById('selectedProgramHero').classList.remove('hidden');
-    }
-
-    function openAdminPanel() {
-      adminOpen = true;
-      document.getElementById('selectedProgramHero').classList.add('hidden');
-      document.getElementById('paneAdmin').classList.remove('hidden');
-      if (adminUnlocked) populateAdminFormWithProgram(getActiveProgram());
-      document.getElementById('paneAdmin')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function populateAdminFormWithProgram(p) {
-      editingProgramId = p ? p.id : '';
-      document.getElementById('adminFormModeTitle').textContent = p ? '✏️ แก้ไขข้อมูลโครงการอบรม' : '➕ สร้างโครงการอบรมใหม่';
-      document.getElementById('adminEditingIdBadge').textContent = p ? p.id : 'NEW PROGRAM';
-      document.getElementById('admTitleTH').value = p ? (p.titleTH || '') : '';
-      document.getElementById('admTitleEN').value = p ? (p.titleEN || '') : '';
-      document.getElementById('admDateTH').value = p ? (p.dateTimeTH || '') : '';
-      document.getElementById('admDateEN').value = p ? (p.dateTimeEN || '') : '';
-      document.getElementById('admVenueTH').value = p ? (p.venueTH || '') : '';
-      document.getElementById('admVenueEN').value = p ? (p.venueEN || '') : '';
-      document.getElementById('admSeats').value = p ? (p.seatsTotal || 150) : 150;
-      document.getElementById('admInvUrl').value = p ? (p.invitationUrl || '') : '';
-      document.getElementById('admSchUrl').value = p ? (p.scheduleUrl || '') : '';
+    function updateNavLinks() {
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      const back = document.getElementById('backWelcomeLink');
+      if (back) {
+        const q = `?view=cards&lang=${encodeURIComponent(currentLang)}&theme=${encodeURIComponent(curTheme)}`;
+        back.href = IS_REAL_HOST ? (`./index.html${q}`) : (`https://coerj.com/${q}`);
+      }
     }
 
     function applyLanguage() {
-      const t = COPY[currentLang];
+      const t = COPY[currentLang] || COPY.th;
       document.documentElement.setAttribute('lang', currentLang);
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
         if (t[k]) el.textContent = t[k];
       });
-      const langSwitch = document.getElementById('langSwitch');
-      if (langSwitch) {
-        langSwitch.setAttribute('data-lang', currentLang);
-        langSwitch.querySelectorAll('[data-set-lang]').forEach(b => {
+      const sw = document.getElementById('langSwitch');
+      if (sw) {
+        sw.setAttribute('data-lang', currentLang);
+        sw.querySelectorAll('[data-set-lang]').forEach(b => {
           b.classList.toggle('is-active', b.getAttribute('data-set-lang') === currentLang);
         });
       }
+      updateNavLinks();
+      renderAll();
+    }
+
+    function renderCatalogGrid() {
+      const grid = document.getElementById('programCardsGrid');
+      if (!grid) return;
+      const isEn = currentLang === 'en';
+      grid.innerHTML = programs.map(p => {
+        const active = p.id === selectedId;
+        const title = isEn ? (p.titleEN || p.titleTH) : (p.titleTH || p.titleEN);
+        const dateTxt = isEn ? (p.dateTimeEN || p.dateTimeTH) : (p.dateTimeTH || p.dateTimeEN);
+        const venueTxt = isEn ? (p.venueEN || p.venueTH) : (p.venueTH || p.venueEN);
+        return `
+          <button type="button" data-pick-prog="${escapeHtml(p.id)}" class="program-select-card ${active ? 'is-selected' : ''} space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px]" style="color: var(--teal);">${escapeHtml(p.id)}</span>
+              <span class="font-mono text-[10px]" style="color: var(--gold);">${Number(p.seatsTotal || 150)} ${COPY[currentLang].seatsUnit}</span>
+            </div>
+            <div class="font-display text-sm sm:text-base leading-snug" style="color: var(--text);">${escapeHtml(title)}</div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" style="color: var(--muted);">
+              <span>🗓️ ${escapeHtml(dateTxt || '-')}</span>
+              <span>📍 ${escapeHtml(venueTxt || '-')}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-pick-prog]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedId = btn.getAttribute('data-pick-prog');
+          isCreatingNew = false;
+          renderAll();
+        });
+      });
+    }
+
+    function renderSelectedProgramHero() {
+      const p = getSelectedProgram();
+      if (!p) return;
+      const isEn = currentLang === 'en';
       const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
-      const q = `?view=cards&lang=${encodeURIComponent(currentLang)}&theme=${encodeURIComponent(curTheme)}`;
-      const wLink = document.getElementById('backWelcomeLink');
-      const sLink = document.getElementById('backWebsiteLink');
-      if (wLink) wLink.href = `./index.html${q}`;
-      if (sLink) sLink.href = `./website.html?lang=${encodeURIComponent(currentLang)}&theme=${encodeURIComponent(curTheme)}`;
-      renderProgramCatalogGrid();
-      renderHeroAndContent();
+
+      document.getElementById('heroProgramCode').textContent = p.id;
+      document.getElementById('heroSeatBadge').textContent = `${Number(p.seatsTotal || 150)} ${COPY[currentLang].seatsUnit}`;
+      document.getElementById('heroProgramTitle').textContent = isEn ? (p.titleEN || p.titleTH) : (p.titleTH || p.titleEN);
+      document.getElementById('heroProgramDesc').textContent = isEn ? (p.descEN || p.descTH || '') : (p.descTH || p.descEN || '');
+      document.getElementById('heroProgramDate').textContent = isEn ? (p.dateTimeEN || p.dateTimeTH || '-') : (p.dateTimeTH || p.dateTimeEN || '-');
+      document.getElementById('heroProgramVenue').textContent = isEn ? (p.venueEN || p.venueTH || '-') : (p.venueTH || p.venueEN || '-');
+
+      const invBtn = document.getElementById('btnOpenInvPdf');
+      const schBtn = document.getElementById('btnOpenSchPdf');
+      const regBtn = document.getElementById('btnRegisterViaOnsite');
+
+      const hasInv = Boolean(p.invitationUrl && /^https?:\/\//i.test(p.invitationUrl.trim()));
+      const hasSch = Boolean(p.scheduleUrl && /^https?:\/\//i.test(p.scheduleUrl.trim()));
+
+      invBtn.href = hasInv ? p.invitationUrl.trim() : '#';
+      invBtn.classList.toggle('is-empty', !hasInv);
+      schBtn.href = hasSch ? p.scheduleUrl.trim() : '#';
+      schBtn.classList.toggle('is-empty', !hasSch);
+
+      const onsiteParams = new URLSearchParams();
+      onsiteParams.set('eventId', p.id);
+      onsiteParams.set('lang', currentLang);
+      onsiteParams.set('theme', curTheme);
+      if (hasInv) onsiteParams.set('invUrl', p.invitationUrl.trim());
+      if (hasSch) onsiteParams.set('schUrl', p.scheduleUrl.trim());
+      regBtn.href = `${ONSITE_BASE_URL}?${onsiteParams.toString()}`;
+    }
+
+    function fillAdminFormFromSelected() {
+      const p = getSelectedProgram();
+      if (!p) return;
+      document.getElementById('admEditingLabel').textContent = isCreatingNew ? 'NEW PROGRAM' : p.id;
+      document.getElementById('admId').value = isCreatingNew ? `CONF-2570-${String(programs.length + 1).padStart(2, '0')}` : (p.id || '');
+      document.getElementById('admSeats').value = isCreatingNew ? 150 : Number(p.seatsTotal || 150);
+      document.getElementById('admTitleTH').value = isCreatingNew ? '' : (p.titleTH || '');
+      document.getElementById('admTitleEN').value = isCreatingNew ? '' : (p.titleEN || '');
+      document.getElementById('admDateTH').value = isCreatingNew ? '' : (p.dateTimeTH || '');
+      document.getElementById('admDateEN').value = isCreatingNew ? '' : (p.dateTimeEN || '');
+      document.getElementById('admVenueTH').value = isCreatingNew ? 'โรงพยาบาลราชวิถี' : (p.venueTH || '');
+      document.getElementById('admVenueEN').value = isCreatingNew ? 'Rajavithi Hospital' : (p.venueEN || '');
+      document.getElementById('admDescTH').value = isCreatingNew ? '' : (p.descTH || '');
+      document.getElementById('admDescEN').value = isCreatingNew ? '' : (p.descEN || '');
+      document.getElementById('admInvUrl').value = isCreatingNew ? '' : (p.invitationUrl || '');
+      document.getElementById('admSchUrl').value = isCreatingNew ? '' : (p.scheduleUrl || '');
+      document.getElementById('btnDeleteProgram').classList.toggle('hidden', isCreatingNew || programs.length <= 1);
+    }
+
+    function openAdminPanel() {
+      adminOpen = true;
+      const pane = document.getElementById('paneAdmin');
+      pane.classList.remove('hidden');
+      if (adminUnlocked) {
+        document.getElementById('adminPinGate').classList.add('hidden');
+        document.getElementById('adminEditorBody').classList.remove('hidden');
+        fillAdminFormFromSelected();
+      } else {
+        document.getElementById('adminPinGate').classList.remove('hidden');
+        document.getElementById('adminEditorBody').classList.add('hidden');
+      }
+      pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeAdminPanel() {
+      adminOpen = false;
+      isCreatingNew = false;
+      document.getElementById('paneAdmin').classList.add('hidden');
     }
 
     function renderAll() {
-      applyLanguage();
+      renderCatalogGrid();
+      renderSelectedProgramHero();
+      if (adminOpen && adminUnlocked) fillAdminFormFromSelected();
     }
 
     function initScrollLights() {
@@ -798,9 +1042,10 @@
       const progressBeam = document.getElementById('scrollProgressBeam');
       const rootStyle = document.documentElement.style;
       const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const cards = Array.prototype.slice.call(document.querySelectorAll('.ceramic-card'));
 
       if (!isTouch) {
-        document.querySelectorAll('.ceramic-card').forEach(card => {
+        cards.forEach(card => {
           card.addEventListener('pointermove', ev => {
             const r = card.getBoundingClientRect();
             if (!r.width || !r.height) return;
@@ -811,6 +1056,7 @@
       }
 
       let lastY = window.scrollY || 0, smoothY = lastY, velocity = 0, smoothVel = 0, energy = 0, rafId = 0;
+
       function tick() {
         rafId = 0;
         const curY = window.scrollY || 0;
@@ -824,13 +1070,24 @@
         energy += (normEnergy - energy) * 0.14;
         const dir = smoothVel >= 0 ? 1 : -1;
 
+        rootStyle.setProperty('--scroll-p', progress.toFixed(4));
+        rootStyle.setProperty('--scroll-vel', smoothVel.toFixed(2));
         rootStyle.setProperty('--scroll-energy', energy.toFixed(3));
+        rootStyle.setProperty('--scroll-dir', String(dir));
         if (progressBeam) progressBeam.style.width = (progress * 100).toFixed(2) + '%';
 
         const pShift = progress * 140;
-        if (orbJade) orbJade.style.transform = `translate3d(${(Math.sin(progress * Math.PI * 1.8) * 70 + smoothVel * 0.6).toFixed(1)}px,${(pShift * 0.78 - smoothVel * 1.1).toFixed(1)}px,0)`;
-        if (orbGold) orbGold.style.transform = `translate3d(${(-Math.sin(progress * Math.PI * 1.5) * 66 - smoothVel * 0.65).toFixed(1)}px,${(-pShift * 0.58 + smoothVel * 1.2).toFixed(1)}px,0)`;
-        if (orbSky) orbSky.style.transform = `translate3d(${(Math.cos(progress * Math.PI * 2.0) * 84 + smoothVel * 0.45).toFixed(1)}px,${(-pShift * 0.48 - smoothVel * 0.95).toFixed(1)}px,0)`;
+        if (orbJade) {
+          orbJade.style.transform = `translate3d(${(Math.sin(progress * Math.PI * 1.8) * 70 + smoothVel * 0.6).toFixed(1)}px,${(pShift * 0.78 - smoothVel * 1.1).toFixed(1)}px,0) scale(${(1 + energy * 0.10).toFixed(3)})`;
+          orbJade.style.opacity = (0.56 + energy * 0.22).toFixed(2);
+        }
+        if (orbGold) {
+          orbGold.style.transform = `translate3d(${(-Math.sin(progress * Math.PI * 1.5) * 66 - smoothVel * 0.65).toFixed(1)}px,${(-pShift * 0.58 + smoothVel * 1.2).toFixed(1)}px,0) scale(${(1 + energy * 0.12).toFixed(3)})`;
+          orbGold.style.opacity = (0.52 + energy * 0.22).toFixed(2);
+        }
+        if (orbSky) {
+          orbSky.style.transform = `translate3d(${(Math.cos(progress * Math.PI * 2.0) * 84 + smoothVel * 0.45).toFixed(1)}px,${(-pShift * 0.48 - smoothVel * 0.95).toFixed(1)}px,0) scale(${(1 + energy * 0.12).toFixed(3)})`;
+        }
         if (kineticWave) {
           kineticWave.style.transform = `translate3d(0,${((progress - 0.5) * 320 + smoothVel * 2.0).toFixed(1)}px,0) scaleY(${(0.85 + energy * 0.55).toFixed(3)})`;
           kineticWave.style.opacity = (energy * 0.40).toFixed(3);
@@ -856,131 +1113,419 @@
           if (kineticWave) kineticWave.style.opacity = '0';
         }
       }
-      function wake() { if (!rafId) rafId = requestAnimationFrame(tick); }
+
+      const wake = () => { if (!rafId) rafId = requestAnimationFrame(tick); };
       window.addEventListener('scroll', wake, { passive: true });
       window.addEventListener('resize', wake, { passive: true });
       wake();
     }
 
-    function boot() {
-      loadLocalData();
-      document.getElementById('themeIcon').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
-
-      document.getElementById('btnOpenInvPdf').addEventListener('click', e => {
-        if (e.currentTarget.dataset.hasPdf !== '1') {
-          e.preventDefault();
-          showToast('ยังไม่ได้แนบลิงก์หนังสือเชิญ PDF — ผู้ดูแลระบบสามารถแนบลิงก์ได้ในปุ่ม 🛡️ Admin โครงการ ค่ะ');
-        }
-      });
-      document.getElementById('btnOpenSchPdf').addEventListener('click', e => {
-        if (e.currentTarget.dataset.hasPdf !== '1') {
-          e.preventDefault();
-          showToast('ยังไม่ได้แนบลิงก์กำหนดการ PDF — ผู้ดูแลระบบสามารถแนบลิงก์ได้ในปุ่ม 🛡️ Admin โครงการ ค่ะ');
-        }
-      });
-
-      document.getElementById('btnToggleAdminPanel').addEventListener('click', () => {
-        if (adminOpen) closeAdminPanel();
-        else openAdminPanel();
-      });
-      document.getElementById('btnCloseAdmin').addEventListener('click', closeAdminPanel);
-
-      document.getElementById('adminUnlockForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const pin = document.getElementById('adminPinInput').value.trim();
-        if (pin !== '2027') {
-          showToast('รหัส Admin ไม่ถูกต้อง (รหัสเริ่มต้นคือ 2027 ค่ะ)');
-          return;
-        }
-        adminUnlocked = true;
-        document.getElementById('adminUnlockForm').classList.add('hidden');
-        document.getElementById('adminWorkspace').classList.remove('hidden');
-        populateAdminFormWithProgram(getActiveProgram());
-        showToast('เปิดสิทธิ์ Admin จัดการโครงการเรียบร้อยค่ะ');
-      });
-
-      document.getElementById('btnNewProgramMode').addEventListener('click', () => populateAdminFormWithProgram(null));
-      document.getElementById('btnEditCurrentProgram').addEventListener('click', () => populateAdminFormWithProgram(getActiveProgram()));
-
-      document.getElementById('adminProgramForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const id = editingProgramId || `CONF-${new Date().getFullYear() + 543}-${Math.floor(10 + Math.random() * 89)}`;
-        const existing = programs.find(x => x.id === id);
-        const progObj = {
-          id,
-          tagTH: existing ? (existing.tagTH || 'โครงการอบรม') : 'โครงการอบรมใหม่',
-          tagEN: existing ? (existing.tagEN || 'TRAINING') : 'NEW PROGRAM',
-          titleTH: document.getElementById('admTitleTH').value.trim(),
-          titleEN: document.getElementById('admTitleEN').value.trim() || document.getElementById('admTitleTH').value.trim(),
-          subtitleTH: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
-          subtitleEN: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital',
-          dateTimeTH: document.getElementById('admDateTH').value.trim(),
-          dateTimeEN: document.getElementById('admDateEN').value.trim() || document.getElementById('admDateTH').value.trim(),
-          venueTH: document.getElementById('admVenueTH').value.trim(),
-          venueEN: document.getElementById('admVenueEN').value.trim() || document.getElementById('admVenueTH').value.trim(),
-          seatsTotal: Number(document.getElementById('admSeats').value) || 150,
-          invitationUrl: document.getElementById('admInvUrl').value.trim(),
-          scheduleUrl: document.getElementById('admSchUrl').value.trim()
-        };
-
-        if (existing) {
-          programs = programs.map(x => (x.id === id ? progObj : x));
-        } else {
-          programs.unshift(progObj);
-        }
-        selectedProgramId = id;
-        saveLocalData();
-
-        if (db) {
-          try {
-            await setDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'conference_programs', id), progObj, { merge: true });
-          } catch (_) {}
-        }
-
-        renderAll();
-        closeAdminPanel();
-        showToast('บันทึกโครงการอบรมและลิงก์ PDF ซิงค์เข้า Onsite เรียบร้อยแล้วค่ะ');
-      });
-
-      document.getElementById('langSwitch').querySelectorAll('[data-set-lang]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentLang = btn.getAttribute('data-set-lang') === 'en' ? 'en' : 'th';
-          try { localStorage.setItem('rjcloud_lang_v2', currentLang); } catch (_) {}
-          applyLanguage();
-        });
-      });
-
-      document.getElementById('themeBtn').addEventListener('click', () => {
-        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
-        try { localStorage.setItem('rjcloud_theme_v2', next); } catch (_) {}
-        applyLanguage();
-      });
-
-      if (db) {
-        try {
-          onSnapshot(collection(db, 'artifacts', APP_ID, 'public', 'data', 'conference_programs'), snap => {
-            if (!snap.empty) {
-              const cloudProgs = [];
-              snap.forEach(d => cloudProgs.push(d.data()));
-              if (cloudProgs.length > 0) {
-                programs = cloudProgs;
-                if (!programs.some(x => x.id === selectedProgramId)) selectedProgramId = programs[0].id;
-                saveLocalData();
-                renderAll();
-              }
-            }
-          }, () => {});
-        } catch (_) {}
+    function spawnThemeSparkleBurst(btnEl, toDark) {
+      if (!btnEl) return;
+      const layer = btnEl.querySelector('.sw-spark-layer');
+      if (!layer) return;
+      const rect = btnEl.getBoundingClientRect();
+      const originX = toDark ? (rect.height * 0.5) : (rect.width - rect.height * 0.5);
+      const originY = rect.height * 0.5;
+      const palette = toDark
+        ? ['#e0e7ff', '#a5b4fc', '#7dd3fc', '#ffffff']
+        : ['#fef08a', '#fbbf24', '#fb923c', '#ffffff'];
+      for (let i = 0; i < 11; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'sw-spark-dot';
+        const angle = (Math.PI * 2 * i) / 11 + (Math.random() - 0.5) * 0.45;
+        const dist = 22 + Math.random() * 22;
+        const size = 2.8 + Math.random() * 2.4;
+        const col = palette[i % palette.length];
+        dot.style.left = `${originX}px`;
+        dot.style.top = `${originY}px`;
+        dot.style.width = `${size.toFixed(1)}px`;
+        dot.style.height = `${size.toFixed(1)}px`;
+        dot.style.background = col;
+        dot.style.boxShadow = `0 0 8px ${col}`;
+        dot.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--ty', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+        dot.style.setProperty('--dur', `${(0.46 + Math.random() * 0.30).toFixed(2)}s`);
+        layer.appendChild(dot);
+        setTimeout(() => { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 850);
       }
-
-      closeAdminPanel();
-      renderAll();
-      initScrollLights();
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    function initConferenceArcDock() {
+      const wrap = document.getElementById('confArcDockFloat');
+      const dock = document.getElementById('confArcDock');
+      const ringHolder = document.getElementById('confArcRingHolder');
+      const landRipple = document.getElementById('confArcLandRipple');
+      const orb = document.getElementById('confArcOrb');
+      const trailHalo = document.getElementById('confArcTrailHalo');
+      const trailCore = document.getElementById('confArcTrailCore');
+      if (!wrap || !dock || !ringHolder) return;
+
+      const ARC_META = [
+        { action: 'catalog', color: '#2dd4bf', coneTop: 'rgba(45, 212, 191, 0.50)', coneMid: 'rgba(45, 212, 191, 0.22)', ring: 'rgba(94, 234, 212, 0.80)' },
+        { action: 'details', color: '#38bdf8', coneTop: 'rgba(56, 189, 248, 0.52)', coneMid: 'rgba(56, 189, 248, 0.22)', ring: 'rgba(125, 211, 252, 0.82)' },
+        { action: 'pdfs',    color: '#fb7185', coneTop: 'rgba(251, 113, 133, 0.52)', coneMid: 'rgba(251, 113, 133, 0.22)', ring: 'rgba(253, 164, 175, 0.84)' },
+        { action: 'onsite',  color: '#fbbf24', coneTop: 'rgba(251, 191, 36, 0.52)', coneMid: 'rgba(251, 191, 36, 0.22)', ring: 'rgba(253, 230, 138, 0.86)' },
+        { action: 'admin',   color: '#a78bfa', coneTop: 'rgba(167, 139, 250, 0.54)', coneMid: 'rgba(167, 139, 250, 0.22)', ring: 'rgba(196, 181, 253, 0.86)' }
+      ];
+
+      const tabs = Array.prototype.slice.call(dock.querySelectorAll('.conf-arc-btn'));
+      const SVG_TOP_OFFSET = 105;
+      let activeIdx = 0, currentX = 0, baseY = 26;
+      let isPointerDown = false, isDragging = false, pointerId = null, downClientX = 0, dragTargetX = 0, dragRaf = 0, flightRaf = 0, focusTimer = null;
+
+      const getIconCenter = (idx) => {
+        const btn = tabs[idx];
+        if (!btn) return { x: 40, y: 26 };
+        const dr = dock.getBoundingClientRect();
+        const ico = btn.querySelector('.arc-ico') || btn;
+        const ir = ico.getBoundingClientRect();
+        return { x: ir.left - dr.left + ir.width * 0.5, y: ir.top - dr.top + ir.height * 0.5 };
+      };
+
+      const applyColors = (idx) => {
+        const it = ARC_META[idx] || ARC_META[0];
+        wrap.style.setProperty('--arc-color', it.color);
+        wrap.style.setProperty('--arc-cone-top', it.coneTop);
+        wrap.style.setProperty('--arc-cone-mid', it.coneMid);
+        wrap.style.setProperty('--arc-ring', it.ring);
+      };
+
+      const setActiveVisual = (idx) => {
+        activeIdx = Math.max(0, Math.min(ARC_META.length - 1, idx));
+        applyColors(activeIdx);
+        tabs.forEach((btn, i) => {
+          const act = i === activeIdx;
+          btn.classList.toggle('is-active', act);
+          btn.setAttribute('aria-selected', act ? 'true' : 'false');
+        });
+      };
+
+      const placeRingAt = (x, y) => {
+        currentX = x; baseY = y;
+        ringHolder.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      };
+
+      const triggerLandingRipple = () => {
+        if (!landRipple) return;
+        landRipple.classList.remove('is-pulsing');
+        void landRipple.offsetWidth;
+        landRipple.classList.add('is-pulsing');
+      };
+
+      const clearFlight = () => {
+        if (flightRaf) { cancelAnimationFrame(flightRaf); flightRaf = 0; }
+        orb.style.opacity = '0';
+        trailHalo.setAttribute('opacity', '0');
+        trailCore.setAttribute('opacity', '0');
+        ringHolder.classList.remove('is-in-flight');
+      };
+
+      const pulseFocus = (el) => {
+        if (!el) return;
+        document.querySelectorAll('.is-arc-focused').forEach(c => c.classList.remove('is-arc-focused'));
+        el.classList.add('is-arc-focused');
+        clearTimeout(focusTimer);
+        focusTimer = setTimeout(() => el.classList.remove('is-arc-focused'), 1100);
+      };
+
+      const runArcAction = (idx, isRepeatTap) => {
+        const meta = ARC_META[idx];
+        if (!meta) return;
+        if (meta.action === 'admin') {
+          openAdminPanel();
+          pulseFocus(document.getElementById('paneAdmin'));
+          return;
+        }
+        if (adminOpen) closeAdminPanel();
+        if (meta.action === 'catalog') {
+          const el = document.getElementById('catalogDirectorySection');
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          pulseFocus(el);
+        } else if (meta.action === 'details') {
+          const el = document.getElementById('selectedProgramHero');
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          pulseFocus(el);
+        } else if (meta.action === 'pdfs') {
+          const el = document.getElementById('btnOpenInvPdf');
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          pulseFocus(document.getElementById('selectedProgramHero'));
+          showToast(currentLang === 'en' ? 'Tap Invitation or Schedule PDF buttons to download.' : 'แตะปุ่ม 📄 หนังสือเชิญ (PDF) หรือ 🗓️ กำหนดการ (PDF) เพื่อดาวน์โหลดค่ะ');
+        } else if (meta.action === 'onsite') {
+          const regLink = document.getElementById('btnRegisterViaOnsite');
+          if (isRepeatTap && regLink && regLink.href) {
+            window.location.href = regLink.href;
+          } else {
+            regLink?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            pulseFocus(regLink);
+            showToast(currentLang === 'en' ? 'Tap Onsite again to open registration.' : 'แตะปุ่ม Onsite ซ้ำอีกครั้ง หรือกดปุ่มด้านบนเพื่อลงทะเบียนค่ะ');
+          }
+        }
+      };
+
+      const launchArcJump = (fromIdx, toIdx) => {
+        clearFlight();
+        const fromPt = getIconCenter(fromIdx);
+        const toPt = getIconCenter(toIdx);
+        const hops = Math.abs(toIdx - fromIdx);
+        if (hops === 0) {
+          placeRingAt(toPt.x, toPt.y);
+          triggerLandingRipple();
+          runArcAction(toIdx, true);
+          return;
+        }
+        applyColors(toIdx);
+        ringHolder.classList.add('is-in-flight');
+        const sx = fromPt.x, ex = toPt.x, y0 = fromPt.y, mx = (sx + ex) * 0.5, cy = y0 - (34 + hops * 16) * 2;
+        const d = `M ${sx.toFixed(1)} ${(y0 + SVG_TOP_OFFSET).toFixed(1)} Q ${mx.toFixed(1)} ${(cy + SVG_TOP_OFFSET).toFixed(1)} ${ex.toFixed(1)} ${(y0 + SVG_TOP_OFFSET).toFixed(1)}`;
+        trailHalo.setAttribute('d', d);
+        trailCore.setAttribute('d', d);
+        let totalLen = Math.abs(ex - sx) * 1.4;
+        try { totalLen = trailCore.getTotalLength(); } catch (_) {}
+        const tailLen = Math.max(32, totalLen * 0.44);
+        trailHalo.style.strokeDasharray = `${tailLen.toFixed(1)} ${(totalLen + tailLen).toFixed(1)}`;
+        trailCore.style.strokeDasharray = `${(tailLen * 0.82).toFixed(1)} ${(totalLen + tailLen).toFixed(1)}`;
+        const dur = 340 + hops * 50, t0 = performance.now();
+        let swapped = false;
+
+        const step = (now) => {
+          const rawT = Math.min(1, (now - t0) / dur);
+          const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+          const inv = 1 - t;
+          const px = inv * inv * sx + 2 * inv * t * mx + t * t * ex;
+          const py = inv * inv * y0 + 2 * inv * t * cy + t * t * y0;
+          const dx = 2 * inv * (mx - sx) + 2 * t * (ex - mx), dy = 2 * inv * (cy - y0) + 2 * t * (y0 - cy);
+          const ang = Math.atan2(dy, dx) * (180 / Math.PI), st = 1 + Math.sin(rawT * Math.PI) * 0.40;
+          const al = rawT < 0.08 ? (rawT / 0.08) : (rawT > 0.88 ? (1 - rawT) / 0.12 : 1);
+          orb.style.opacity = al.toFixed(3);
+          orb.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) rotate(${ang.toFixed(1)}deg) scale(${st.toFixed(3)}, ${(1 / Math.sqrt(st)).toFixed(3)})`;
+          const dashOff = tailLen - t * (totalLen + tailLen * 0.45), tOp = Math.sin(rawT * Math.PI);
+          trailHalo.style.strokeDashoffset = dashOff.toFixed(1);
+          trailCore.style.strokeDashoffset = (dashOff - tailLen * 0.12).toFixed(1);
+          trailHalo.setAttribute('opacity', (tOp * 0.72).toFixed(3));
+          trailCore.setAttribute('opacity', (tOp * 0.92).toFixed(3));
+          if (!swapped && rawT >= 0.55) { swapped = true; placeRingAt(ex, y0); setActiveVisual(toIdx); }
+          if (rawT < 1) { flightRaf = requestAnimationFrame(step); }
+          else {
+            flightRaf = 0; orb.style.opacity = '0'; trailHalo.setAttribute('opacity', '0'); trailCore.setAttribute('opacity', '0');
+            placeRingAt(ex, y0); ringHolder.classList.remove('is-in-flight');
+            if (!swapped) setActiveVisual(toIdx);
+            triggerLandingRipple();
+            runArcAction(toIdx, false);
+          }
+        };
+        flightRaf = requestAnimationFrame(step);
+      };
+
+      const nearestTab = (clientX) => {
+        const dr = dock.getBoundingClientRect(), x = clientX - dr.left;
+        let best = 0, bestD = Infinity;
+        for (let i = 0; i < tabs.length; i++) {
+          const d = Math.abs(x - getIconCenter(i).x);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        return best;
+      };
+
+      const dragTick = () => {
+        dragRaf = 0;
+        currentX += (dragTargetX - currentX) * 0.34;
+        placeRingAt(currentX, baseY);
+        orb.style.opacity = '0.92';
+        orb.style.transform = `translate3d(${currentX.toFixed(2)}px, ${baseY.toFixed(2)}px, 0) scale(0.95)`;
+        const near = nearestTab(dock.getBoundingClientRect().left + currentX);
+        if (near !== activeIdx) setActiveVisual(near);
+        if (isDragging || Math.abs(dragTargetX - currentX) > 0.4) dragRaf = requestAnimationFrame(dragTick);
+        else orb.style.opacity = '0';
+      };
+
+      dock.addEventListener('pointerdown', (ev) => {
+        isPointerDown = true; isDragging = false; pointerId = ev.pointerId; downClientX = ev.clientX;
+        try { dock.setPointerCapture(ev.pointerId); } catch (_) {}
+      });
+      dock.addEventListener('pointermove', (ev) => {
+        if (!isPointerDown || ev.pointerId !== pointerId) return;
+        if (!isDragging && Math.abs(ev.clientX - downClientX) > 7) { isDragging = true; clearFlight(); dock.classList.add('is-dragging'); }
+        if (isDragging) {
+          const dr = dock.getBoundingClientRect();
+          dragTargetX = Math.max(getIconCenter(0).x, Math.min(getIconCenter(tabs.length - 1).x, ev.clientX - dr.left));
+          if (!dragRaf) dragRaf = requestAnimationFrame(dragTick);
+        }
+      });
+      const finishPointer = (ev) => {
+        if (!isPointerDown || (ev && ev.pointerId !== pointerId)) return;
+        const wasDrag = isDragging; isPointerDown = false; isDragging = false; pointerId = null; dock.classList.remove('is-dragging');
+        const target = nearestTab(ev.clientX);
+        if (wasDrag) {
+          dragTargetX = getIconCenter(target).x; setActiveVisual(target);
+          if (!dragRaf) dragRaf = requestAnimationFrame(dragTick);
+          triggerLandingRipple(); runArcAction(target, false);
+        } else {
+          launchArcJump(activeIdx, target);
+        }
+      };
+      dock.addEventListener('pointerup', finishPointer);
+      dock.addEventListener('pointercancel', finishPointer);
+
+      const syncLayout = () => { const c = getIconCenter(activeIdx); placeRingAt(c.x, c.y); };
+      window.addEventListener('resize', syncLayout, { passive: true });
+      setActiveVisual(0);
+      requestAnimationFrame(syncLayout);
+    }
+
+    function boot() {
+      try {
+        loadLocalData();
+        const themeBtn = document.getElementById('themeBtn');
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-pressed', document.documentElement.getAttribute('data-theme') === 'dark' ? 'true' : 'false');
+          themeBtn.addEventListener('click', () => {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', next === 'dark' ? '#121824' : '#e6ebf0');
+            themeBtn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+            spawnThemeSparkleBurst(themeBtn, next === 'dark');
+            try {
+              localStorage.setItem('rjcloud_theme_v2', next);
+              localStorage.setItem('rjcloud_theme_v3', next);
+            } catch (_) {}
+            applyLanguage();
+          });
+        }
+
+        document.querySelectorAll('#langSwitch [data-set-lang]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentLang = btn.getAttribute('data-set-lang') === 'en' ? 'en' : 'th';
+            try { localStorage.setItem('rjcloud_lang_v2', currentLang); } catch (_) {}
+            applyLanguage();
+          });
+        });
+
+        document.getElementById('btnOpenInvPdf').addEventListener('click', e => {
+          const p = getSelectedProgram();
+          if (!p?.invitationUrl || !/^https?:\/\//i.test(p.invitationUrl.trim())) {
+            e.preventDefault();
+            showToast(COPY[currentLang].noPdfAttached);
+          }
+        });
+        document.getElementById('btnOpenSchPdf').addEventListener('click', e => {
+          const p = getSelectedProgram();
+          if (!p?.scheduleUrl || !/^https?:\/\//i.test(p.scheduleUrl.trim())) {
+            e.preventDefault();
+            showToast(COPY[currentLang].noPdfAttached);
+          }
+        });
+
+        document.getElementById('btnCopyProgLink').addEventListener('click', () => {
+          const p = getSelectedProgram();
+          const url = `${location.origin}${location.pathname}?eventId=${encodeURIComponent(p.id)}&lang=${encodeURIComponent(currentLang)}`;
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            showToast(COPY[currentLang].copiedLink);
+          } catch (_) {}
+        });
+
+        document.getElementById('btnHeaderAdmin').addEventListener('click', () => {
+          if (adminOpen) closeAdminPanel();
+          else openAdminPanel();
+        });
+        document.getElementById('btnCloseAdmin').addEventListener('click', closeAdminPanel);
+
+        document.getElementById('adminPinForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const val = document.getElementById('adminPinInput').value.trim();
+          if (val === ADMIN_PIN_CODE) {
+            adminUnlocked = true;
+            document.getElementById('adminPinInput').value = '';
+            document.getElementById('adminPinGate').classList.add('hidden');
+            document.getElementById('adminEditorBody').classList.remove('hidden');
+            fillAdminFormFromSelected();
+            showToast('ปลดล็อกโหมดจัดการโครงการเรียบร้อยค่ะ');
+          } else {
+            showToast('รหัสผ่าน Admin ไม่ถูกต้องค่ะ');
+          }
+        });
+
+        document.getElementById('btnNewProgram').addEventListener('click', () => {
+          isCreatingNew = true;
+          fillAdminFormFromSelected();
+          showToast('กรอกข้อมูลโครงการใหม่แล้วกดบันทึกได้เลยค่ะ');
+        });
+
+        document.getElementById('adminProgramForm').addEventListener('submit', async e => {
+          e.preventDefault();
+          const id = document.getElementById('admId').value.trim().toUpperCase().replace(/\s+/g, '-');
+          if (!id) return;
+          const record = {
+            id,
+            seatsTotal: Number(document.getElementById('admSeats').value || 150),
+            titleTH: document.getElementById('admTitleTH').value.trim(),
+            titleEN: document.getElementById('admTitleEN').value.trim(),
+            dateTimeTH: document.getElementById('admDateTH').value.trim(),
+            dateTimeEN: document.getElementById('admDateEN').value.trim(),
+            venueTH: document.getElementById('admVenueTH').value.trim(),
+            venueEN: document.getElementById('admVenueEN').value.trim(),
+            descTH: document.getElementById('admDescTH').value.trim(),
+            descEN: document.getElementById('admDescEN').value.trim(),
+            invitationUrl: document.getElementById('admInvUrl').value.trim(),
+            scheduleUrl: document.getElementById('admSchUrl').value.trim(),
+            updatedAt: new Date().toISOString()
+          };
+
+          const idx = programs.findIndex(p => p.id === id);
+          if (idx >= 0) programs[idx] = record;
+          else programs.unshift(record);
+          selectedId = id;
+          isCreatingNew = false;
+          saveLocalData();
+
+          if (fbDb && fsMod && IS_REAL_HOST) {
+            try {
+              await fsMod.setDoc(fsMod.doc(fbDb, 'artifacts', APP_ID, 'public', 'data', 'conference_programs', id), record, { merge: true });
+            } catch (_) {}
+          }
+          renderAll();
+          showToast('บันทึกข้อมูลโครงการและลิงก์ PDF เรียบร้อยค่ะ');
+        });
+
+        const delModal = document.getElementById('deleteConfirmModal');
+        document.getElementById('btnDeleteProgram').addEventListener('click', () => {
+          if (programs.length <= 1) return;
+          const p = getSelectedProgram();
+          document.getElementById('deleteConfirmText').textContent = `ต้องการลบโครงการ "${p.titleTH}" (${p.id}) ออกจากรายการใช่หรือไม่?`;
+          delModal.classList.remove('hidden');
+        });
+        document.getElementById('btnCancelDel').addEventListener('click', () => delModal.classList.add('hidden'));
+        document.getElementById('btnConfirmDel').addEventListener('click', async () => {
+          delModal.classList.add('hidden');
+          const delId = selectedId;
+          programs = programs.filter(p => p.id !== delId);
+          if (programs.length === 0) programs = DEFAULT_PROGRAMS.map(p => ({ ...p }));
+          selectedId = programs[0].id;
+          saveLocalData();
+          if (fbDb && fsMod && IS_REAL_HOST) {
+            try {
+              await fsMod.deleteDoc(fsMod.doc(fbDb, 'artifacts', APP_ID, 'public', 'data', 'conference_programs', delId));
+            } catch (_) {}
+          }
+          renderAll();
+          showToast('ลบโครงการเรียบร้อยแล้วค่ะ');
+        });
+
+        closeAdminPanel();
+        applyLanguage();
+        initScrollLights();
+        initConferenceArcDock();
+        initCloudSync();
+      } catch (err) {
+        console.error('Conference boot error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
   </script>
 </body>
