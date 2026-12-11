@@ -22,11 +22,9 @@
         var lang = (pLang === 'en' || pLang === 'th') ? pLang : (localStorage.getItem('rjcloud_lang_v2') || 'th');
         document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'th');
         window.__CONF_INIT_LANG = lang === 'en' ? 'en' : 'th';
-        window.__CONF_INIT_TAB = String(params.get('tab') || 'invitation').toLowerCase();
         window.__CONF_INIT_ID = String(params.get('id') || '').trim();
       } catch (_) {
         window.__CONF_INIT_LANG = 'th';
-        window.__CONF_INIT_TAB = 'invitation';
         window.__CONF_INIT_ID = '';
       }
     })();
@@ -58,7 +56,7 @@
 
   <style>
     /* ========================================================================
-       1. APPLE SPATIAL GLASS & NEUMORPHIC TOKENS (organ cloud 2.0 • v2027.116)
+       1. APPLE SPATIAL GLASS & NEUMORPHIC TOKENS (organ cloud 2.0 • v2027.117)
        ======================================================================== */
     :root, html[data-theme="light"] {
       --bg: #e6ebf0;
@@ -127,12 +125,6 @@
     .font-semibold { font-weight: 300 !important; }
     b, strong { font-weight: 500; }
     .font-mono { font-variant-numeric: tabular-nums; }
-    .apple-thin-num {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-      font-weight: 200 !important;
-      letter-spacing: -0.036em;
-      font-variant-numeric: tabular-nums;
-    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     html[data-theme="dark"] select option { background-color: #121824; color: #f4f7fb; }
@@ -161,7 +153,7 @@
     }
 
     /* ========================================================================
-       3. NAVIGATION, PROGRAM CATALOG CARDS & OFFICIAL A4 DOCUMENT PAPER
+       3. NAVIGATION, PROGRAM CATALOG CARDS & HERO BANNER
        ======================================================================== */
     .floating-nav {
       background: var(--nav-bg);
@@ -324,7 +316,7 @@
   </header>
 
   <!-- ========================================================================
-       2. MAIN PROGRAM CONFERENCE TRAINING CATALOG & DETAIL WORKSPACE
+       2. MAIN PROGRAM CONFERENCE TRAINING CATALOG & PDF DOWNLOAD HUB
        ======================================================================== -->
   <main class="relative z-10 w-full max-w-5xl space-y-5 my-auto">
 
@@ -345,7 +337,7 @@
       <div id="programCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
 
-    <!-- STEP 2: SELECTED PROGRAM HERO & UNIFIED ONSITE REGISTRATION + PDF ATTACHMENTS -->
+    <!-- STEP 2: SELECTED PROGRAM HERO, UNIFIED ONSITE REGISTRATION & PDF DOWNLOADS -->
     <section id="selectedProgramHero" class="conference-hero-banner p-5 sm:p-8 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="space-y-2 max-w-3xl">
@@ -394,9 +386,9 @@
         </div>
       </div>
 
-      <!-- Attached PDF Links Bar (หนังสือเชิญ PDF & กำหนดการ PDF) -->
+      <!-- Attached PDF Download Bar (ดาวน์โหลดหนังสือเชิญ PDF & กำหนดการ PDF) -->
       <div class="no-print flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/15">
-        <span class="font-mono text-[10px] text-slate-300 uppercase mr-1" data-i18n="pdfAttachLbl">เอกสารแนบ PDF:</span>
+        <span class="font-mono text-[10px] text-slate-300 uppercase mr-1" data-i18n="pdfAttachLbl">ดาวน์โหลดเอกสาร PDF:</span>
         <a id="btnOpenInvPdf" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/22 border border-white/25 text-white text-xs font-display no-underline inline-flex items-center gap-1.5 transition">
           <span>📄</span><span id="invPdfBtnLabel">หนังสือเชิญ (PDF) ↗</span>
         </a>
@@ -404,26 +396,6 @@
           <span>🗓️</span><span id="schPdfBtnLabel">กำหนดการ (PDF) ↗</span>
         </a>
       </div>
-    </section>
-
-    <!-- STEP 3: PROGRAM SCHEDULE / AGENDA (กำหนดการอบรม) -->
-    <section id="paneSchedule" class="ceramic-card p-5 sm:p-8 space-y-5">
-      <div class="no-print flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono text-[10px] uppercase" style="color: var(--sky);">CONFERENCE &amp; TRAINING AGENDA</span>
-          <h2 class="font-display text-lg sm:text-xl m-0" data-i18n="schHeading">กำหนดการโครงการอบรม</h2>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <a id="externalSchLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden neu-btn !min-h-[40px] text-xs font-display" style="color: var(--sky);">
-            📎 เปิดไฟล์กำหนดการ PDF ↗
-          </a>
-          <a id="btnOnsiteFromSchedule" href="https://learn.coerj.com/onsite.html" class="cta-primary !min-h-[40px] text-xs">
-            🎫 <span data-i18n="goRegFromSch">ลงทะเบียนผ่านระบบ Onsite ↗</span>
-          </a>
-        </div>
-      </div>
-
-      <div id="scheduleTimelineHost" class="space-y-3"></div>
     </section>
 
     <!-- ======================================================================
@@ -460,7 +432,7 @@
           </a>
         </div>
 
-        <!-- Program Form (Add / Edit) -->
+        <!-- Program Form (Add / Edit • PDF Links Only) -->
         <form id="adminProgramForm" class="neu-inset p-4 sm:p-6 space-y-4">
           <div class="flex items-center justify-between">
             <h3 id="adminFormModeTitle" class="font-display text-base m-0" style="color: var(--teal);">เพิ่ม / แก้ไขข้อมูลโครงการอบรม</h3>
@@ -504,17 +476,6 @@
               <label class="block text-xs mb-1" style="color: var(--sky);">🗓️ ลิงก์ไฟล์กำหนดการ PDF (Google Drive / PDF URL)</label>
               <input id="admSchUrl" type="url" placeholder="https://drive.google.com/file/d/.../view" class="neu-inset w-full px-3.5 py-2.5 font-mono text-xs outline-none" style="color: var(--text);" />
             </div>
-          </div>
-
-          <!-- Dynamic Schedule Builder -->
-          <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-soft);">
-            <div class="flex items-center justify-between">
-              <span class="font-display text-xs" style="color: var(--teal);">🗓️ รายการกำหนดการ (Schedule Items)</span>
-              <button type="button" id="btnAddScheduleRow" class="neu-btn !min-h-[34px] !py-1 !px-3 text-[11px] font-display" style="color: var(--teal);">
-                + เพิ่มช่วงเวลา
-              </button>
-            </div>
-            <div id="adminScheduleRowsHost" class="space-y-2"></div>
           </div>
 
           <button type="submit" class="cta-primary w-full text-sm">
@@ -589,16 +550,7 @@
         venueEN: 'Rajavithi Hospital',
         seatsTotal: 150,
         invitationUrl: '',
-        scheduleUrl: '',
-        schedule: [
-          { time: 'วันที่ 1 • 08:30 – 09:00 น.', topicTH: 'ลงทะเบียนเข้าร่วมโครงการอบรม และทำแบบประเมินความรู้พื้นฐาน (Pre-test)', topicEN: 'Registration & Baseline Assessment (Pre-test)', speaker: 'ทีมศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี' },
-          { time: 'วันที่ 1 • 09:00 – 10:30 น.', topicTH: 'ยุทธศาสตร์ Service Plan การรับบริจาคอวัยวะและดวงตา สู่มาตรฐานปี 2027', topicEN: 'National Service Plan Strategy for Organ & Eye Donation 2027', speaker: 'คณะผู้บริหารศูนย์ความเป็นเลิศทางการแพทย์ฯ รพ.ราชวิถี' },
-          { time: 'วันที่ 1 • 10:45 – 12:00 น.', topicTH: 'เกณฑ์การวินิจฉัยภาวะสมองตาย (Brain Death Diagnosis) และการทดสอบ Apnea Test', topicEN: 'Brain Death Diagnosis Criteria & Clinical Apnea Testing', speaker: 'ทีมอายุรแพทย์ระบบประสาทและศัลยแพทย์ รพ.ราชวิถี' },
-          { time: 'วันที่ 1 • 13:00 – 16:30 น.', topicTH: 'การดูแลผู้บริจาคอวัยวะใน ICU (Hemodynamic & DDAVP) และการบรรจุขนส่ง 2–4°C', topicEN: 'ICU Donor Management & 2–4°C Cold-Chain Organ Packaging', speaker: 'ทีมวิสัญญีแพทย์และพยาบาลผู้เชี่ยวชาญ ICU' },
-          { time: 'วันที่ 2 • 09:00 – 10:30 น.', topicTH: 'แนวทางการประเมินผู้เสียชีวิตและการจัดเก็บดวงตาอย่างมีคุณภาพ (ภายใน 6–8 ชม.)', topicEN: 'Deceased Eye Donation Assessment & Quality Corneal Recovery (6–8 hrs)', speaker: 'ทีมจักษุแพทย์และศูนย์ดวงตาสภากาชาดไทย' },
-          { time: 'วันที่ 2 • 10:45 – 12:00 น.', topicTH: 'ศิลปะการสื่อสารกับครอบครัวผู้เสียชีวิตสมองตาย (SPIKES & Decoupling)', topicEN: 'Compassionate Family Approach (SPIKES & Decoupling Principles)', speaker: 'ทีม Transplant Coordinators โรงพยาบาลราชวิถี' },
-          { time: 'วันที่ 2 • 13:00 – 16:30 น.', topicTH: 'ฝึกปฏิบัติสถานการณ์จำลอง 3 มิติ AI Skill Lab (กรณีศึกษาคุณฌิชา) & มอบประกาศนียบัตร', topicEN: '3D AI Skill Lab Simulation (Nicha Case) & Digital Certification', speaker: 'วิทยากรสหวิชาชีพ organ cloud 2.0' }
-        ]
+        scheduleUrl: ''
       }
     ];
 
@@ -613,9 +565,7 @@
         onsiteUnifiedNote: 'ออกบัตร QR Pass & ซิงค์สิทธิ์เทียบโอนอัตโนมัติในระบบ Onsite',
         metaDateLbl: 'วันและเวลาอบรม (DATE & TIME)',
         metaVenueLbl: 'สถานที่จัดโครงการ (VENUE)',
-        pdfAttachLbl: 'เอกสารแนบ PDF:',
-        schHeading: 'กำหนดการโครงการอบรม',
-        goRegFromSch: 'ลงทะเบียนผ่านระบบ Onsite ↗',
+        pdfAttachLbl: 'ดาวน์โหลดเอกสาร PDF:',
         footer: '© 2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี • organ cloud 2.0 • Program Conference Training'
       },
       en: {
@@ -628,9 +578,7 @@
         onsiteUnifiedNote: 'Instant QR Pass & automatic hour exemption via unified Onsite portal',
         metaDateLbl: 'DATE & TIME',
         metaVenueLbl: 'CONFERENCE VENUE',
-        pdfAttachLbl: 'PDF ATTACHMENTS:',
-        schHeading: 'Program Schedule & Agenda',
-        goRegFromSch: 'Register via Onsite System ↗',
+        pdfAttachLbl: 'PDF DOWNLOADS:',
         footer: '© 2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • organ cloud 2.0'
       }
     };
@@ -752,13 +700,9 @@
       document.getElementById('heroProgramVenue').textContent = en ? (p.venueEN || p.venueTH) : p.venueTH;
       document.getElementById('heroSeatCapacity').textContent = en ? `${p.seatsTotal || 150} Seats` : `${p.seatsTotal || 150} ที่นั่ง`;
 
-      // Point all registration CTAs directly to unified onsite.html with selected eventId & PDF links
-      ['btnRegisterViaOnsite', 'btnOnsiteFromSchedule'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.href = onsiteHref;
-      });
+      const regBtn = document.getElementById('btnRegisterViaOnsite');
+      if (regBtn) regBtn.href = onsiteHref;
 
-      // PDF Attachment Buttons (หนังสือเชิญ PDF & กำหนดการ PDF)
       const btnInvPdf = document.getElementById('btnOpenInvPdf');
       const invPdfLbl = document.getElementById('invPdfBtnLabel');
       if (btnInvPdf) {
@@ -775,7 +719,6 @@
 
       const btnSchPdf = document.getElementById('btnOpenSchPdf');
       const schPdfLbl = document.getElementById('schPdfBtnLabel');
-      const extSch = document.getElementById('externalSchLink');
       if (btnSchPdf) {
         if (p.scheduleUrl) {
           btnSchPdf.href = p.scheduleUrl;
@@ -787,43 +730,20 @@
           if (schPdfLbl) schPdfLbl.textContent = en ? 'Schedule PDF (Pending Link)' : 'กำหนดการ (รอแนบลิงก์ PDF)';
         }
       }
-      if (extSch) {
-        if (p.scheduleUrl) { extSch.href = p.scheduleUrl; extSch.classList.remove('hidden'); }
-        else extSch.classList.add('hidden');
-      }
-
-      // Render Schedule Timeline
-      const schHost = document.getElementById('scheduleTimelineHost');
-      if (schHost) {
-        const items = Array.isArray(p.schedule) ? p.schedule : [];
-        schHost.innerHTML = items.map((item, idx) => `
-          <div class="neu-inset p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-teal-500/15" style="color: var(--teal);">
-                  ${escapeHtml(item.time)}
-                </span>
-                <span class="font-mono text-[10px]" style="color: var(--muted);">SESSION ${String(idx + 1).padStart(2, '0')}</span>
-              </div>
-              <div class="font-display text-sm sm:text-base">${escapeHtml(en ? (item.topicEN || item.topicTH) : item.topicTH)}</div>
-              ${item.speaker ? `<div class="text-xs" style="color: var(--sub);">🎙️ ${escapeHtml(item.speaker)}</div>` : ''}
-            </div>
-          </div>
-        `).join('');
-      }
     }
 
     function closeAdminPanel() {
       adminOpen = false;
       document.getElementById('paneAdmin').classList.add('hidden');
-      document.getElementById('paneSchedule').classList.remove('hidden');
+      document.getElementById('selectedProgramHero').classList.remove('hidden');
     }
 
     function openAdminPanel() {
       adminOpen = true;
-      document.getElementById('paneSchedule').classList.add('hidden');
+      document.getElementById('selectedProgramHero').classList.add('hidden');
       document.getElementById('paneAdmin').classList.remove('hidden');
       if (adminUnlocked) populateAdminFormWithProgram(getActiveProgram());
+      document.getElementById('paneAdmin')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function populateAdminFormWithProgram(p) {
@@ -839,27 +759,6 @@
       document.getElementById('admSeats').value = p ? (p.seatsTotal || 150) : 150;
       document.getElementById('admInvUrl').value = p ? (p.invitationUrl || '') : '';
       document.getElementById('admSchUrl').value = p ? (p.scheduleUrl || '') : '';
-
-      const rowsHost = document.getElementById('adminScheduleRowsHost');
-      const items = (p && Array.isArray(p.schedule) && p.schedule.length > 0)
-        ? p.schedule
-        : [{ time: '08:30 – 09:00 น.', topicTH: 'ลงทะเบียนเข้าร่วมการอบรม', speaker: 'ทีมงานศูนย์ความเป็นเลิศฯ' }];
-      rowsHost.innerHTML = '';
-      items.forEach(it => appendScheduleEditorRow(it));
-    }
-
-    function appendScheduleEditorRow(item = { time: '', topicTH: '', speaker: '' }) {
-      const rowsHost = document.getElementById('adminScheduleRowsHost');
-      const row = document.createElement('div');
-      row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]';
-      row.innerHTML = `
-        <input type="text" data-sch-time value="${escapeHtml(item.time || '')}" placeholder="เวลา เช่น 09:00 – 10:30 น." class="sm:col-span-3 neu-inset px-3 py-2 text-xs outline-none" style="color: var(--text);" />
-        <input type="text" data-sch-topic value="${escapeHtml(item.topicTH || '')}" placeholder="หัวข้อการบรรยาย / ฝึกปฏิบัติ" class="sm:col-span-5 neu-inset px-3 py-2 text-xs outline-none" style="color: var(--text);" />
-        <input type="text" data-sch-speaker value="${escapeHtml(item.speaker || '')}" placeholder="วิทยากร" class="sm:col-span-3 neu-inset px-3 py-2 text-xs outline-none" style="color: var(--text);" />
-        <button type="button" class="sm:col-span-1 neu-btn !min-h-[34px] !p-0 text-xs" style="color: var(--rose);" title="ลบรายการ">✕</button>
-      `;
-      row.querySelector('button').addEventListener('click', () => row.remove());
-      rowsHost.appendChild(row);
     }
 
     function applyLanguage() {
@@ -1002,17 +901,9 @@
 
       document.getElementById('btnNewProgramMode').addEventListener('click', () => populateAdminFormWithProgram(null));
       document.getElementById('btnEditCurrentProgram').addEventListener('click', () => populateAdminFormWithProgram(getActiveProgram()));
-      document.getElementById('btnAddScheduleRow').addEventListener('click', () => appendScheduleEditorRow());
 
       document.getElementById('adminProgramForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const schRows = Array.from(document.querySelectorAll('#adminScheduleRowsHost > div')).map(div => ({
-          time: div.querySelector('[data-sch-time]').value.trim(),
-          topicTH: div.querySelector('[data-sch-topic]').value.trim(),
-          topicEN: div.querySelector('[data-sch-topic]').value.trim(),
-          speaker: div.querySelector('[data-sch-speaker]').value.trim()
-        })).filter(x => x.time || x.topicTH);
-
         const id = editingProgramId || `CONF-${new Date().getFullYear() + 543}-${Math.floor(10 + Math.random() * 89)}`;
         const existing = programs.find(x => x.id === id);
         const progObj = {
@@ -1029,8 +920,7 @@
           venueEN: document.getElementById('admVenueEN').value.trim() || document.getElementById('admVenueTH').value.trim(),
           seatsTotal: Number(document.getElementById('admSeats').value) || 150,
           invitationUrl: document.getElementById('admInvUrl').value.trim(),
-          scheduleUrl: document.getElementById('admSchUrl').value.trim(),
-          schedule: schRows
+          scheduleUrl: document.getElementById('admSchUrl').value.trim()
         };
 
         if (existing) {
@@ -1048,7 +938,8 @@
         }
 
         renderAll();
-        showToast('บันทึกโครงการอบรมและซิงค์เข้า Onsite เรียบร้อยแล้วค่ะ');
+        closeAdminPanel();
+        showToast('บันทึกโครงการอบรมและลิงก์ PDF ซิงค์เข้า Onsite เรียบร้อยแล้วค่ะ');
       });
 
       document.getElementById('langSwitch').querySelectorAll('[data-set-lang]').forEach(btn => {
