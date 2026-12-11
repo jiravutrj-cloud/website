@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#eef2f6" />
-  <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — organ cloud 2.0 Gateway Portal สไตล์ Apple Keynote Bento พร้อม Organ Cloud 2.0 DASHBOARD, Program Conference Training, website organ cloud 2.0 และ e-Learning AI Skill Lab" />
+  <meta name="description" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี — organ cloud 2.0 Gateway Portal สไตล์ Apple Keynote Bento พร้อมระบบแสงออโรรา 3 มิติ ม่านแสงตามแรงเฉื่อย และแสงสะท้อนขอบกระจกตามปลายเมาส์" />
   <title>organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme & Language Sync (No Flash) + Real-Host Detection -->
+  <!-- 1. Instant Theme & Language Sync (Zero Flash) + Real-Host Detection -->
   <script>
     (function () {
       try {
@@ -104,6 +104,9 @@
       --accent-gold: #a16207;
       --neu-dark: #c5ced9;
       --neu-light: #ffffff;
+      --well-bg: #e7edf3;
+      --well-shadow: inset 8px 8px 16px #c5ced9, inset -8px -8px 16px #ffffff;
+      --well-dark-shadow: inset 8px 10px 22px rgba(2, 6, 18, 0.78), inset -5px -5px 14px rgba(255, 255, 255, 0.10), 0 1px 0 rgba(255, 255, 255, 0.85);
       --shadow-in: inset 5px 5px 11px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
       --shadow-out: 5px 5px 11px var(--neu-dark), -5px -5px 11px var(--neu-light);
     }
@@ -122,6 +125,9 @@
       --accent-gold: #fde68a;
       --neu-dark: #03050a;
       --neu-light: #182336;
+      --well-bg: #0b101b;
+      --well-shadow: inset 8px 8px 18px #020409, inset -6px -6px 14px #172236;
+      --well-dark-shadow: inset 9px 10px 22px #020409, inset -5px -5px 14px #1b283f;
       --shadow-in: inset 5px 5px 12px var(--neu-dark), inset -4px -4px 10px var(--neu-light);
       --shadow-out: 5px 5px 12px var(--neu-dark), -4px -4px 10px var(--neu-light);
     }
@@ -157,10 +163,11 @@
     .i18n-swap.is-swapping { opacity: 0; transform: translate3d(0, 4px, 0); }
 
     /* ========================================================================
-       2. 3D AURORA STAGE, KINETIC LIGHT CURTAIN & SCROLL PROGRESS FILAMENT
+       2. 3D AURORA STAGE, INERTIA KINETIC LIGHT CURTAIN & PROGRESS FILAMENT
+          (SHARED BY BOTH WELCOME GATE & BENTO CARDS PAGE)
        ======================================================================== */
     :root { --scroll-p: 0; --scroll-vel: 0; --scroll-energy: 0; --scroll-dir: 1; }
-    .scroll-progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 80; pointer-events: none; }
+    .scroll-progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 98; pointer-events: none; }
     .scroll-progress-beam {
       position: relative; height: 100%; width: 0%; border-radius: 0 999px 999px 0;
       background: linear-gradient(90deg, rgba(20, 184, 166, 0.35) 0%, #2dd4bf 50%, #38bdf8 80%, #fde68a 96%, #ffffff 100%);
@@ -176,119 +183,294 @@
     }
 
     /* 3D Perspective Stage for Depth-Reactive Aurora Orbs & Kinetic Curtain */
-    .scroll-light-stage {
+    .aurora-3d-stage {
       position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    }
+    .gate-aurora-stage {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
       perspective: 1200px;
       transform-style: preserve-3d;
     }
     .scroll-orb {
       position: absolute; border-radius: 9999px; will-change: transform, opacity;
-      filter: blur(62px); transition: opacity 0.35s ease;
+      filter: blur(60px); transition: opacity 0.35s ease;
     }
     .scroll-orb-jade {
       top: -12%; left: -8%; width: 48vw; height: 48vw; max-width: 580px; max-height: 580px;
-      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.24) 0%, rgba(14, 165, 233, 0.11) 48%, transparent 72%);
+      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.28) 0%, rgba(14, 165, 233, 0.12) 48%, transparent 72%);
       animation: portalOrbFloat 15s ease-in-out infinite alternate;
     }
     .scroll-orb-gold {
       top: 26%; right: -12%; width: 44vw; height: 44vw; max-width: 540px; max-height: 540px;
-      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.22) 0%, rgba(251, 146, 60, 0.09) 46%, transparent 72%);
+      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.25) 0%, rgba(251, 146, 60, 0.10) 46%, transparent 72%);
       animation: portalOrbFloat 18s ease-in-out -4s infinite alternate-reverse;
     }
     .scroll-orb-sky {
       bottom: -16%; left: 22%; width: 52vw; height: 40vw; max-width: 620px; max-height: 460px;
-      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.20) 0%, rgba(139, 92, 246, 0.10) 48%, transparent 74%);
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.22) 0%, rgba(139, 92, 246, 0.11) 48%, transparent 74%);
       animation: portalOrbFloat 20s ease-in-out -8s infinite alternate;
     }
     html[data-theme="dark"] .scroll-orb-jade {
-      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.30) 0%, rgba(14, 165, 233, 0.14) 50%, transparent 74%);
+      background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.32) 0%, rgba(14, 165, 233, 0.15) 50%, transparent 74%);
     }
     html[data-theme="dark"] .scroll-orb-gold {
-      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.24) 0%, rgba(251, 146, 60, 0.11) 48%, transparent 74%);
+      background: radial-gradient(circle at 50% 50%, rgba(253, 230, 138, 0.26) 0%, rgba(251, 146, 60, 0.12) 48%, transparent 74%);
     }
     html[data-theme="dark"] .scroll-orb-sky {
-      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.26) 0%, rgba(167, 139, 250, 0.14) 50%, transparent 75%);
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(167, 139, 250, 0.15) 50%, transparent 75%);
     }
 
     /* Inertia-Driven Kinetic Light Curtain + Fine Prismatic Sweep Ribbon */
     .scroll-kinetic-wave {
       position: absolute; left: -12%; right: -12%; height: 34vh; top: 30vh;
-      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.13) 34%, rgba(253, 230, 138, 0.14) 52%, rgba(56, 189, 248, 0.12) 70%, transparent 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(94, 234, 212, 0.15) 34%, rgba(253, 230, 138, 0.16) 52%, rgba(56, 189, 248, 0.13) 70%, transparent 100%);
       filter: blur(38px); opacity: 0; will-change: transform, opacity;
     }
     .scroll-kinetic-ribbon {
       position: absolute; left: -6%; right: -6%; height: 2px; top: 48vh;
-      background: linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.65) 28%, rgba(255, 255, 255, 0.90) 50%, rgba(253, 230, 138, 0.72) 72%, transparent 100%);
+      background: linear-gradient(90deg, transparent 0%, rgba(94, 234, 212, 0.68) 28%, rgba(255, 255, 255, 0.92) 50%, rgba(253, 230, 138, 0.74) 72%, transparent 100%);
       filter: blur(1.2px); opacity: 0; will-change: transform, opacity;
     }
     @keyframes portalOrbFloat { 0% { margin-top: 0px; margin-left: 0px; } 100% { margin-top: 22px; margin-left: 18px; } }
 
     /* ========================================================================
-       3. WELCOME INTRO CURTAIN OVERLAY (LANGUAGE-FIRST + AUDIO UNLOCK)
+       3. SPECULAR POINTER-TRACKING GLASS-EDGE RIM UTILITY (WELCOME + CARDS)
+       ======================================================================== */
+    .specular-glass {
+      --mx: 50%;
+      --my: 50%;
+      --ptr-o: 0;
+      --sheen-pos: 50%;
+      --sheen-o: 0.14;
+      --rim-top: 0.10;
+      --rim-bot: 0.08;
+    }
+    .specular-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      pointer-events: none;
+      z-index: 22;
+      background: radial-gradient(
+        220px circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(94, 234, 212, 0.88) 26%,
+        rgba(253, 230, 138, 0.66) 52%,
+        rgba(56, 189, 248, 0.38) 72%,
+        transparent 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: var(--ptr-o);
+      transition: opacity 0.28s ease;
+    }
+
+    /* ========================================================================
+       4. WELCOME INTRO CURTAIN OVERLAY (APPLE CERAMIC FRAMELESS • STYLE 3B)
        ======================================================================== */
     #welcomeGateOverlay {
       position: fixed; inset: 0; z-index: 95;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      display: flex; align-items: center; justify-content: center; padding: 24px 18px;
       background:
-        radial-gradient(ellipse 80% 70% at 50% 35%, rgba(22, 37, 74, 0.86) 0%, rgba(7, 11, 22, 0.96) 100%);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        radial-gradient(ellipse 66% 52% at 50% 42%, rgba(255, 255, 255, 0.94) 0%, transparent 62%),
+        radial-gradient(ellipse 58% 48% at 14% 16%, rgba(45, 212, 191, 0.18) 0%, transparent 56%),
+        radial-gradient(ellipse 56% 48% at 86% 82%, rgba(251, 191, 36, 0.16) 0%, transparent 56%),
+        radial-gradient(ellipse 46% 42% at 78% 16%, rgba(251, 113, 133, 0.12) 0%, transparent 58%),
+        linear-gradient(160deg, #f7f9fc 0%, #e9eff5 54%, #eef2f7 100%);
+      color: #1d1d1f;
+      overflow: hidden;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #welcomeGateOverlay.is-docking { opacity: 0; transform: scale(1.035); pointer-events: none; }
+    html[data-theme="dark"] #welcomeGateOverlay {
+      background:
+        radial-gradient(ellipse 64% 52% at 50% 42%, rgba(20, 32, 54, 0.85) 0%, transparent 64%),
+        radial-gradient(ellipse 58% 48% at 14% 16%, rgba(45, 212, 191, 0.18) 0%, transparent 56%),
+        radial-gradient(ellipse 56% 48% at 86% 82%, rgba(251, 191, 36, 0.14) 0%, transparent 56%),
+        linear-gradient(160deg, #070b14 0%, #0d1526 54%, #060912 100%);
+      color: #f8fafc;
+    }
+    #welcomeGateOverlay.is-docking { opacity: 0; transform: scale(1.04); pointer-events: none; }
     #welcomeGateOverlay.is-done { display: none !important; }
 
-    .intro-glass-card {
-      position: relative; z-index: 2; width: min(92vw, 480px);
-      border-radius: 34px; padding: 34px 26px 28px; text-align: center; color: #ffffff;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 244, 248, 0.07) 48%, rgba(12, 20, 38, 0.62) 100%);
-      border: 1px solid rgba(253, 230, 138, 0.42);
-      box-shadow: 0 36px 88px -20px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+    .intro-frameless-vessel {
+      position: relative; z-index: 4; width: min(94vw, 660px);
+      padding: 20px 14px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
     }
-    .intro-welcome-word {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(48px, 10vw, 66px);
-      line-height: 0.95; font-weight: 500;
-      background: linear-gradient(100deg, #ffffff 0%, #fffbeb 34%, #fde68a 60%, #fbcfe8 86%, #ffffff 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 6px 22px rgba(8, 12, 32, 0.55));
+    .intro-skip-pill {
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); right: 20px; z-index: 6;
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 16px; border-radius: 9999px;
+      font-size: 11.5px; font-weight: 500; cursor: pointer;
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.10); color: #475569;
+      box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      transition: all 0.22s ease;
+    }
+    .intro-skip-pill:hover { background: #ffffff; color: #0f172a; transform: translateX(2px); }
+    html[data-theme="dark"] .intro-skip-pill {
+      background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.22); color: rgba(241, 245, 249, 0.88);
     }
 
-    /* Champagne Split Language Capsule */
-    .champagne-capsule {
-      position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch;
-      width: min(86vw, 326px); margin: 0 auto; padding: 4px; border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(255, 250, 242, 0.22) 0%, rgba(22, 20, 34, 0.56) 50%, rgba(255, 244, 224, 0.16) 100%);
-      border: 1px solid rgba(253, 230, 138, 0.56);
-      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    .intro-org-pill {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 9999px;
+      font-family: 'SF Mono', 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+      background: #e9eff5; border: 1px solid #ffffff; color: #0f766e;
+      box-shadow: inset 3px 3px 7px #cdd5e0, inset -3px -3px 7px #ffffff;
       overflow: hidden;
     }
+    html[data-theme="dark"] .intro-org-pill {
+      background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); box-shadow: none; color: #5eead4;
+    }
+
+    /* Rotating Emblem Crest (Shared by Welcome Gate & Welcome Bento Card Style 2) */
+    .intro-crest {
+      position: relative; width: 82px; height: 82px;
+      display: flex; align-items: center; justify-content: center; margin: 2px 0; flex-shrink: 0;
+    }
+    .intro-crest.is-card-size { width: 68px; height: 68px; margin: 0; }
+    .intro-crest-outer {
+      position: absolute; inset: -10px; border-radius: 9999px;
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      animation: introCrestPulse 3.6s ease-in-out infinite;
+    }
+    .intro-crest.is-card-size .intro-crest-outer { inset: -8px; }
+    html[data-theme="dark"] .intro-crest-outer { border-color: rgba(253, 230, 138, 0.32); }
+    .intro-crest-spin {
+      position: absolute; inset: -4px; border-radius: 9999px;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(94, 234, 212, 0.78) 25%, rgba(253, 230, 138, 0.84) 50%, rgba(251, 113, 133, 0.58) 75%, transparent 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+      animation: introCrestSpin 9s linear infinite;
+    }
+    .intro-crest-disc {
+      position: relative; z-index: 2; width: 72px; height: 72px; border-radius: 9999px; padding: 9px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 7px 7px 16px #cbd4df, -7px -7px 16px #ffffff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .intro-crest.is-card-size .intro-crest-disc { width: 60px; height: 60px; padding: 7px; }
+    html[data-theme="dark"] .intro-crest-disc {
+      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 #ffffff;
+    }
+    @keyframes introCrestPulse { 0%, 100% { transform: scale(0.96); opacity: 0.44; } 50% { transform: scale(1.06); opacity: 0.90; } }
+    @keyframes introCrestSpin { to { transform: rotate(360deg); } }
+
+    .intro-welcome-word {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(64px, 13vw, 108px);
+      line-height: 0.9; font-weight: 500; letter-spacing: -0.02em; margin: 0;
+      background: linear-gradient(110deg, #0f172a 0%, #0f766e 48%, #a16207 95%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 12px 26px rgba(15, 118, 110, 0.12));
+    }
+    html[data-theme="dark"] .intro-welcome-word {
+      background: linear-gradient(102deg, #ffffff 0%, #fffbeb 32%, #fde68a 58%, #fbcfe8 82%, #ffffff 100%);
+      -webkit-background-clip: text; background-clip: text;
+      filter: drop-shadow(0 8px 24px rgba(4, 10, 26, 0.52));
+    }
+    .intro-subtitle-en {
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+      font-size: clamp(9.5px, 1.8vw, 11px); letter-spacing: 0.24em; text-transform: uppercase;
+      color: #0f766e; margin: 6px 0 0;
+    }
+    html[data-theme="dark"] .intro-subtitle-en { color: rgba(253, 230, 138, 0.92); }
+    .intro-org-th {
+      font-size: clamp(13.5px, 2.2vw, 15.5px); line-height: 1.6; color: #334155; margin: 0; max-width: 440px;
+    }
+    html[data-theme="dark"] .intro-org-th { color: rgba(241, 245, 249, 0.90); }
+    .intro-mission-ribbon {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 9999px;
+      font-size: 12px; font-weight: 500;
+      background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 118, 110, 0.22); color: #0f766e;
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+    html[data-theme="dark"] .intro-mission-ribbon {
+      background: rgba(45, 212, 191, 0.14); border-color: rgba(94, 234, 212, 0.30); color: #ccfbf1;
+    }
+
+    /* Ceramic Recessed Language Capsule with Warm Ivory Thai Button */
+    .champagne-capsule {
+      position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch;
+      width: min(88vw, 356px); margin: 0 auto; padding: 5px; border-radius: 9999px;
+      background: #e5ebf2;
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: inset 6px 6px 12px #c6cfd9, inset -6px -6px 12px #ffffff;
+      overflow: hidden;
+    }
+    html[data-theme="dark"] .champagne-capsule {
+      background: #0d1422; border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 6px 6px 14px #04070e, inset -5px -5px 12px #182338;
+    }
+    .champagne-capsule::before {
+      content: ""; position: absolute; inset: 0; width: 42%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+      transform: translateX(-140%); animation: introCapSweep 5.5s cubic-bezier(0.35, 0, 0.2, 1) infinite;
+      pointer-events: none; z-index: 3;
+    }
+    @keyframes introCapSweep { 0%, 28% { transform: translateX(-140%); } 64%, 100% { transform: translateX(350%); } }
+
     .champagne-thumb {
-      position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 9999px;
-      background: linear-gradient(180deg, #fffdf8 0%, #f7ebd7 100%);
-      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 #ffffff;
-      transform: translate3d(0%, 0, 0); transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; z-index: 1;
+      position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 9999px;
+      background: linear-gradient(145deg, #1d1d1f 0%, #0f172a 100%);
+      box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.42);
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.50s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
+      pointer-events: none; z-index: 1;
+    }
+    .champagne-capsule[data-lang="th"] .champagne-thumb {
+      background: linear-gradient(180deg, #fffdf7 0%, #fbf0df 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 8px 18px -6px rgba(133, 77, 14, 0.24), 0 4px 10px -2px rgba(15, 23, 42, 0.08), inset 0 1.5px 0 #ffffff;
     }
     .champagne-capsule[data-lang="en"] .champagne-thumb { transform: translate3d(100%, 0, 0); }
+
     .champagne-btn {
-      position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 52px; padding: 7px 12px; border: none; border-radius: 9999px; background: transparent;
-      color: rgba(255, 255, 255, 0.94); cursor: pointer; transition: color 0.34s ease, transform 0.2s ease;
+      position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-height: 56px; padding: 8px 14px; border: none; border-radius: 9999px; background: transparent;
+      color: #475569; cursor: pointer; transition: color 0.34s ease, transform 0.2s ease;
     }
+    html[data-theme="dark"] .champagne-btn { color: #cbd5e1; }
     .champagne-btn:active { transform: scale(0.97); }
-    .champagne-btn.is-selected { color: #1c1917; }
-    .champagne-btn .cap-sub { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.78; }
-    .champagne-btn.is-selected .cap-sub { color: #854d0e; opacity: 0.95; }
+    .champagne-btn.is-selected { color: #ffffff; }
+    .champagne-btn .cap-sub { font-family: 'SF Mono', 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; opacity: 0.78; }
+    .champagne-btn.is-selected .cap-sub { color: #5eead4; opacity: 0.96; }
+    .champagne-btn[data-intro-lang="th"].is-selected { color: #1c1917; }
+    .champagne-btn[data-intro-lang="th"].is-selected .cap-sub { color: #854d0e; opacity: 0.96; }
+
+    .intro-eq-hint {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: #64748b;
+    }
+    html[data-theme="dark"] .intro-eq-hint { color: rgba(203, 213, 225, 0.80); }
+    .intro-eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .intro-eq-bars span { width: 2.2px; border-radius: 999px; background: #14b8a6; animation: introEqPulse 1.1s ease-in-out infinite; }
+    .intro-eq-bars span:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .intro-eq-bars span:nth-child(2) { height: 11px; animation-delay: 0.22s; }
+    .intro-eq-bars span:nth-child(3) { height: 7px; animation-delay: 0.44s; }
+    @keyframes introEqPulse { 0%, 100% { transform: scaleY(0.45); opacity: 0.65; } 50% { transform: scaleY(1); opacity: 1; } }
 
     /* ========================================================================
-       4. TOP FLOATING HEADER, LANGUAGE PILL & SPARKLE THEME SWITCH
+       5. TOP FLOATING HEADER, LANGUAGE PILL & SPARKLE THEME SWITCH
        ======================================================================== */
     .portal-header {
+      position: relative;
       background: var(--shell-nav);
       backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
       border: 1px solid var(--shell-border);
       border-radius: 9999px;
       box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      overflow: hidden;
     }
     html[data-theme="dark"] .portal-header {
       box-shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);
@@ -364,24 +546,24 @@
     @keyframes swSparkFly { 0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.1); } 100% { opacity: 0; transform: translate3d(var(--tx, 0px), var(--ty, -32px), 0) scale(0.15); } }
 
     /* ========================================================================
-       5. APPLE KEYNOTE BENTO GRID (PRESET 01) + SPECULAR POINTER GLASS RIM
+       6. APPLE KEYNOTE BENTO GRID (PRESET 01) — ALL 6 RECESSED CARDS
        ======================================================================== */
     .bento-stage-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.1rem;
+      gap: 1.15rem;
     }
     @media (min-width: 768px) {
       .bento-stage-grid {
         grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: 1.2rem;
+        gap: 1.25rem;
       }
       #welcomeCard            { grid-column: 1 / span 4;  grid-row: 1; }
       #dashboardBentoCard     { grid-column: 5 / span 8;  grid-row: 1; }
-      #videoPortalCard        { grid-column: 1 / span 7;  grid-row: 2 / span 2; min-height: 410px; }
+      #videoPortalCard        { grid-column: 1 / span 7;  grid-row: 2 / span 2; min-height: 416px; }
       #ecosystemStatsShowcase { grid-column: 8 / span 5;  grid-row: 2; }
       #conferenceBentoCard    { grid-column: 8 / span 5;  grid-row: 3; }
-      #moonlitBentoCard       { grid-column: 1 / span 12; grid-row: 4; min-height: 320px; }
+      #moonlitBentoCard       { grid-column: 1 / span 12; grid-row: 4; min-height: 316px; }
     }
 
     .bento-tile {
@@ -390,27 +572,20 @@
       border: 1px solid var(--shell-border);
       overflow: hidden;
       isolation: isolate;
-      --mx: 50%;
-      --my: 50%;
-      --ptr-o: 0;
-      --sheen-pos: 50%;
-      --sheen-o: 0.14;
-      --rim-top: 0.10;
-      --rim-bot: 0.08;
       transition:
         transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.3s ease,
         opacity 0.55s ease;
     }
-    .bento-tile:hover { transform: translateY(-3px); }
+    .bento-tile:hover { transform: translateY(-2px); }
     .bento-tile.is-clickable-card { cursor: pointer; }
 
-    /* Layer 1: Scroll-Reactive Directional Sheen & Soft Pointer Halo */
+    /* Scroll-Reactive Directional Sheen & Soft Pointer Halo inside every Bento Card */
     .bento-tile::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 14;
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 18;
       background:
-        linear-gradient(118deg, transparent calc(var(--sheen-pos) - 20%), rgba(255, 255, 255, 0.16) calc(var(--sheen-pos) - 4%), rgba(94, 234, 212, 0.12) var(--sheen-pos), rgba(253, 230, 138, 0.10) calc(var(--sheen-pos) + 4%), transparent calc(var(--sheen-pos) + 20%)),
+        linear-gradient(118deg, transparent calc(var(--sheen-pos) - 20%), rgba(255, 255, 255, 0.16) calc(var(--sheen-pos) - 4%), rgba(94, 234, 212, 0.13) var(--sheen-pos), rgba(253, 230, 138, 0.11) calc(var(--sheen-pos) + 4%), transparent calc(var(--sheen-pos) + 20%)),
         radial-gradient(280px circle at var(--mx) var(--my), rgba(94, 234, 212, 0.12) 0%, rgba(253, 230, 138, 0.05) 42%, transparent 72%);
       opacity: calc(var(--sheen-o) + var(--ptr-o) * 0.25);
       box-shadow:
@@ -419,88 +594,116 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Layer 2: Specular Pointer-Tracking Glass-Edge Rim (1.5px Prismatic Border Mask) */
-    .bento-tile::after {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 16;
-      background: radial-gradient(
-        240px circle at var(--mx) var(--my),
-        rgba(255, 255, 255, 0.92) 0%,
-        rgba(94, 234, 212, 0.85) 26%,
-        rgba(253, 230, 138, 0.60) 52%,
-        rgba(56, 189, 248, 0.35) 72%,
-        transparent 100%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-      opacity: var(--ptr-o);
-      transition: opacity 0.28s ease;
-    }
-
     .bento-tile.is-arc-focused {
-      box-shadow: 0 0 0 2.5px rgba(94, 234, 212, 0.72), 0 28px 64px -20px rgba(4, 10, 24, 0.38) !important;
+      box-shadow: 0 0 0 2.5px rgba(94, 234, 212, 0.72), var(--well-shadow) !important;
     }
 
     /* Intro reveal transition */
-    .bento-stage-grid.is-intro-waiting .bento-tile,
-    .bento-stage-grid.is-intro-waiting .frameless-stats-stage {
+    .bento-stage-grid.is-intro-waiting .bento-tile {
       opacity: 0;
       transform: translate3d(0, 20px, 0) scale(0.982);
     }
 
     /* ========================================================================
-       6. CARD 1 (WELCOME CERAMIC) & CARD 2 (OBSIDIAN 4-KPI DASHBOARD)
+       7. CARD 1 (WELCOME STYLE 2 • RECESSED) & CARD 2 (OBSIDIAN DASHBOARD • RECESSED)
        ======================================================================== */
     .welcome-ceramic-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 249, 252, 0.96) 100%);
-      border-color: rgba(255, 255, 255, 0.98);
-      box-shadow: 0 20px 48px -22px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.04);
-      backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%);
+      background:
+        radial-gradient(ellipse 74% 62% at 50% 34%, rgba(255, 255, 255, 0.65) 0%, transparent 66%),
+        radial-gradient(ellipse 56% 52% at 14% 16%, rgba(45, 212, 191, 0.10) 0%, transparent 56%),
+        radial-gradient(ellipse 52% 48% at 86% 84%, rgba(251, 191, 36, 0.10) 0%, transparent 56%),
+        var(--well-bg);
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--well-shadow);
       color: var(--shell-text);
     }
     html[data-theme="dark"] .welcome-ceramic-card {
-      background: linear-gradient(160deg, rgba(22, 29, 42, 0.88) 0%, rgba(14, 19, 30, 0.95) 100%);
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 28px 64px -22px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 30%, rgba(24, 38, 62, 0.52) 0%, transparent 64%),
+        var(--well-bg);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: var(--well-shadow);
       color: #f8fafc;
     }
-    .welcome-emblem-disc {
-      width: 48px; height: 48px; border-radius: 9999px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: linear-gradient(145deg, #ffffff 0%, #e5ebf3 100%);
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      box-shadow: inset 2px 2px 5px rgba(148, 163, 184, 0.25), 0 4px 10px rgba(15, 23, 42, 0.08);
-      overflow: hidden; flex-shrink: 0;
+
+    .welcome-style2-word {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(46px, 5.2vw, 60px);
+      line-height: 0.90;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0;
+      background: linear-gradient(110deg, #0f172a 0%, #0f766e 48%, #a16207 95%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    html[data-theme="dark"] .welcome-emblem-disc {
-      background: linear-gradient(145deg, #243045 0%, #151e2e 100%);
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.45);
+    html[data-theme="dark"] .welcome-style2-word {
+      background: linear-gradient(102deg, #ffffff 0%, #fffbeb 32%, #fde68a 58%, #fbcfe8 82%, #ffffff 100%);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .welcome-style2-en {
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.21em;
+      text-transform: uppercase;
+      color: var(--accent-teal);
     }
     .welcome-mission-pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 9999px;
-      font-size: 11.5px; font-weight: 500; background: rgba(15, 118, 110, 0.09); color: var(--accent-teal);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9999px;
+      font-size: 11px; font-weight: 500;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      box-shadow: 3px 3px 8px rgba(197, 206, 217, 0.65), -3px -3px 8px rgba(255, 255, 255, 0.90);
+      color: var(--accent-teal);
     }
-    html[data-theme="dark"] .welcome-mission-pill { background: rgba(94, 234, 212, 0.13); color: #5eead4; }
+    html[data-theme="dark"] .welcome-mission-pill {
+      background: rgba(45, 212, 191, 0.12);
+      border-color: rgba(94, 234, 212, 0.30);
+      box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.55);
+      color: #ccfbf1;
+    }
+
+    /* Subtle floating peach petals inside Welcome Card (matching Style 2) */
+    .card-petal {
+      position: absolute; pointer-events: none; z-index: 4;
+      width: 11px; height: 8px; border-radius: 70% 30% 65% 35%;
+      background: linear-gradient(135deg, #ffe4e6 0%, #f9a8d4 65%, #f472b6 100%);
+      opacity: 0.58;
+      animation: cardPetalDrift 9s ease-in-out infinite alternate;
+    }
+    .card-petal-1 { top: 44%; left: 10%; transform: rotate(-22deg); }
+    .card-petal-2 { top: 64%; right: 12%; width: 9px; height: 6px; opacity: 0.45; animation-delay: -3.5s; transform: rotate(28deg); }
+    @keyframes cardPetalDrift {
+      0% { transform: translate3d(0, 0, 0) rotate(-18deg); }
+      100% { transform: translate3d(8px, 10px, 0) rotate(22deg); }
+    }
 
     .apple-pill-dark {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 8px 16px; border-radius: 9999px; font-size: 11.5px; font-weight: 500;
-      background: #1d1d1f; color: #ffffff; border: none; cursor: pointer;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 15px; border-radius: 9999px; font-size: 11px; font-weight: 500;
+      background: linear-gradient(180deg, #fffdf7 0%, #fbf0df 100%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 4px 4px 10px #c5ced9, -4px -4px 10px #ffffff;
+      color: #1c1917; cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    html[data-theme="dark"] .apple-pill-dark { background: #f5f5f7; color: #0f172a; }
-    .apple-pill-dark:hover { transform: scale(1.03); opacity: 0.92; }
+    .apple-pill-dark .v-sub { color: #854d0e; }
+    html[data-theme="dark"] .apple-pill-dark {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 4px 4px 12px #020409, -3px -3px 8px #182336;
+      color: #f8fafc;
+    }
+    .apple-pill-dark:hover { transform: translateY(-1px); }
     .apple-pill-dark:active { transform: scale(0.97); }
 
+    /* Card 2: Recessed Obsidian 4-KPI Dashboard */
     .dashboard-bento-card {
       background:
         radial-gradient(ellipse 68% 68% at 14% 12%, rgba(45, 212, 191, 0.18) 0%, transparent 56%),
         radial-gradient(ellipse 58% 62% at 88% 88%, rgba(56, 189, 248, 0.15) 0%, transparent 58%),
-        linear-gradient(155deg, #101827 0%, #090e18 100%);
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 28px 64px -20px rgba(4, 10, 24, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        linear-gradient(155deg, #0d1524 0%, #070c16 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: var(--well-dark-shadow);
       color: #f5f5f7;
     }
     .dash-top-beam {
@@ -510,11 +713,27 @@
     }
     @keyframes dashTopSlide { 0% { left: -35%; } 100% { left: 105%; } }
     .dash-kpi-tile {
-      border-radius: 18px; padding: 14px 15px;
-      background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.10);
-      transition: background-color 0.22s ease, border-color 0.22s ease;
+      border-radius: 36px;
+      padding: 15px 16px;
+      text-align: center;
+      background: linear-gradient(148deg, #131f33 0%, #0a1220 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        7px 8px 16px rgba(2, 5, 14, 0.90),
+        -5px -5px 13px rgba(46, 70, 106, 0.36),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.20),
+        inset 0 -1px 0 rgba(2, 6, 18, 0.55);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
     }
-    .dash-kpi-tile:hover { background: rgba(255, 255, 255, 0.085); border-color: rgba(255, 255, 255, 0.18); }
+    .dash-kpi-tile:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(148deg, #182740 0%, #0d1729 100%);
+      border-color: rgba(94, 234, 212, 0.42);
+      box-shadow:
+        9px 11px 20px rgba(2, 5, 14, 0.94),
+        -6px -6px 15px rgba(56, 86, 128, 0.42),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.28);
+    }
 
     .apple-pill-cta {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -527,32 +746,30 @@
     .apple-pill-cta:hover { transform: scale(1.03); background: rgba(255, 255, 255, 0.22); }
 
     /* ========================================================================
-       7. CARD 3 (WEBSITE DAWN PEACH), CARD 4 (RECESSED STATS WELL),
-          CARD 5 (PROGRAM EDITORIAL) & CARD 6 (CLASSIC AI SKILL LAB RAINBOW PIT)
+       8. CARD 3 (WEBSITE DAWN PEACH • RECESSED), CARD 4 (STATS WELL • RECESSED),
+          CARD 5 (PROGRAM • RECESSED) & CARD 6 (FRAMELESS AI SKILL LAB • RECESSED)
        ======================================================================== */
     .peach-website-card {
       background: linear-gradient(165deg, #152348 0%, #5e4772 38%, #e9a39b 62%, #131c31 100%);
-      border-color: rgba(255, 255, 255, 0.22);
-      box-shadow: 0 26px 58px -20px rgba(21, 35, 72, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: var(--well-dark-shadow);
       color: #ffffff;
     }
+    .peach-recessed-bezel {
+      position: absolute; inset: 0; border-radius: inherit; z-index: 12; pointer-events: none;
+      box-shadow: inset 10px 12px 26px rgba(6, 12, 28, 0.62), inset -8px -8px 18px rgba(255, 255, 255, 0.16);
+    }
 
-    /* Recessed Neumorphic Well (หลุมบุ๋มสถิติผู้ใช้งาน) */
+    /* Card 4: Recessed Neumorphic Well (หลุมบุ๋มสถิติผู้ใช้งาน) */
     .frameless-stats-stage {
-      position: relative;
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 1.45rem 1.55rem;
-      border-radius: 30px;
-      background: #e8edf3;
-      border: 1px solid rgba(255, 255, 255, 0.86);
-      box-shadow: inset 8px 8px 16px #c5ced9, inset -8px -8px 16px #ffffff;
-      overflow: hidden; isolation: isolate;
-      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.32s ease, box-shadow 0.32s ease;
+      background: var(--well-bg);
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--well-shadow);
     }
     html[data-theme="dark"] .frameless-stats-stage {
-      background: #0b101b;
       border-color: rgba(255, 255, 255, 0.08);
-      box-shadow: inset 8px 8px 18px #03050a, inset -6px -6px 14px #172235;
     }
     .showcase-hero-number {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
@@ -565,7 +782,7 @@
     .showcase-hero-number:hover { transform: scale(1.02); }
     .showcase-today-pill {
       padding: 4px 12px; border-radius: 9999px;
-      background: #e8edf3; border: 1px solid rgba(255, 255, 255, 0.94);
+      background: var(--well-bg); border: 1px solid rgba(255, 255, 255, 0.94);
       box-shadow: 4px 4px 9px #c5ced9, -4px -4px 9px #ffffff;
     }
     html[data-theme="dark"] .showcase-today-pill {
@@ -574,7 +791,7 @@
     }
     .showcase-channel-pill {
       border-radius: 9999px; padding: 0.52rem 0.65rem; text-align: center;
-      background: #e8edf3; border: 1px solid rgba(255, 255, 255, 0.94);
+      background: var(--well-bg); border: 1px solid rgba(255, 255, 255, 0.94);
       box-shadow: 5px 5px 11px #c5ced9, -5px -5px 11px #ffffff;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
@@ -584,14 +801,14 @@
       box-shadow: 5px 5px 12px #03050a, -4px -4px 10px #182336;
     }
 
-    /* Card 5: PROGRAM Editorial */
+    /* Card 5: PROGRAM Editorial (Recessed Cavity) */
     .conference-bento-card {
       position: relative; min-height: 205px;
       background:
-        radial-gradient(ellipse 75% 80% at 86% 18%, rgba(232, 201, 135, 0.26) 0%, transparent 58%),
-        linear-gradient(140deg, #0b1424 0%, #152842 52%, #0a101c 100%);
-      border-color: rgba(232, 201, 135, 0.36);
-      box-shadow: 0 24px 54px -20px rgba(8, 15, 30, 0.44), inset 0 1px 0 rgba(253, 230, 138, 0.30);
+        radial-gradient(ellipse 75% 80% at 86% 18%, rgba(232, 201, 135, 0.24) 0%, transparent 58%),
+        linear-gradient(140deg, #091222 0%, #12243c 52%, #080e1a 100%);
+      border-color: rgba(232, 201, 135, 0.34);
+      box-shadow: var(--well-dark-shadow);
       color: #ffffff;
     }
     .editorial-headline {
@@ -614,93 +831,192 @@
     }
     .conference-bento-card:hover .editorial-cta-btn { transform: scale(1.03); background: rgba(255, 255, 255, 0.22); }
 
-    /* Card 6: Classic E-Learning & 3D AI Skill Lab (Iridescent Rainbow Smoked-Glass Pit) */
+    /* Card 6: E-Learning & 3D AI Skill Lab (Recessed Well + FRAMELESS Center + Ultra-Smooth Ambient Gradient Bar) */
     .moonlit-lab-card {
       background:
-        radial-gradient(ellipse 68% 65% at 50% 42%, rgba(28, 56, 98, 0.34) 0%, transparent 64%),
-        radial-gradient(ellipse 52% 60% at 15% 15%, rgba(20, 184, 166, 0.16) 0%, transparent 56%),
-        linear-gradient(180deg, #060b16 0%, #091224 52%, #040812 100%);
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 30px 68px -20px rgba(2, 6, 18, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        radial-gradient(ellipse 68% 62% at 50% 42%, rgba(255, 255, 255, 0.72) 0%, transparent 64%),
+        radial-gradient(ellipse 54% 58% at 14% 16%, rgba(45, 212, 191, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse 52% 54% at 86% 82%, rgba(251, 191, 36, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse 46% 48% at 80% 18%, rgba(251, 113, 133, 0.10) 0%, transparent 58%),
+        var(--well-bg);
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--well-shadow);
+      color: var(--shell-text);
+    }
+    html[data-theme="dark"] .moonlit-lab-card {
+      background:
+        radial-gradient(ellipse 68% 65% at 50% 42%, rgba(24, 48, 84, 0.34) 0%, transparent 64%),
+        radial-gradient(ellipse 52% 60% at 15% 15%, rgba(20, 184, 166, 0.14) 0%, transparent 56%),
+        var(--well-bg);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: var(--well-shadow);
       color: #f8fafc;
     }
+
     .lab-top-pill {
       display: inline-flex; align-items: center; gap: 7px;
       padding: 5px 14px; border-radius: 9999px;
-      background: rgba(8, 15, 29, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: var(--well-bg);
+      border: 1px solid #ffffff;
+      box-shadow: 4px 4px 9px #c5ced9, -4px -4px 9px #ffffff;
       font-family: 'SF Mono', 'JetBrains Mono', monospace;
       font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #0f766e;
+    }
+    html[data-theme="dark"] .lab-top-pill {
+      background: rgba(8, 15, 29, 0.68);
+      border-color: rgba(148, 163, 184, 0.24);
+      box-shadow: 4px 4px 10px #020409, -3px -3px 8px #182336;
       color: #e2e8f0;
     }
-    .lab-center-pit {
+
+    /* FRAMELESS Centerpiece — Zero Ivory Box, Floating Pure Typography */
+    .lab-center-frameless {
       position: relative;
       width: 100%;
       max-width: 780px;
       margin: 0 auto;
-      padding: 1.55rem 1.4rem 1.25rem;
-      border-radius: 26px;
+      padding: 0.85rem 1rem 0.65rem;
       text-align: center;
-      background: linear-gradient(180deg, rgba(6, 13, 26, 0.80) 0%, rgba(10, 21, 38, 0.68) 100%);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      box-shadow:
-        0 20px 44px -14px rgba(0, 0, 0, 0.72),
-        inset 0 1px 0 rgba(125, 211, 252, 0.28);
-      isolation: isolate;
+      background: transparent;
+      border: none;
+      box-shadow: none;
     }
-    /* Iridescent Prismatic Rainbow Rim around the Center Pit */
-    .lab-center-pit::before {
-      content: "";
-      position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-      background: linear-gradient(
-        130deg,
-        rgba(56, 189, 248, 0.22) 0%,
-        rgba(148, 163, 184, 0.14) 26%,
-        rgba(56, 189, 248, 0.90) 48%,
-        rgba(192, 132, 252, 0.86) 62%,
-        rgba(253, 230, 138, 0.92) 78%,
-        rgba(45, 212, 191, 0.90) 100%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask-composite: exclude;
+
+    .lab-pit-eyebrow {
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+      font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase;
+      color: #0f766e; margin-bottom: 8px;
     }
+    html[data-theme="dark"] .lab-pit-eyebrow { color: rgba(165, 243, 252, 0.90); }
+
     .lab-pit-title {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
       font-weight: 300;
-      font-size: clamp(26px, 4.4vw, 46px);
+      font-size: clamp(28px, 4.6vw, 48px);
       letter-spacing: 0.24em;
       padding-left: 0.24em;
       line-height: 1.15;
-      color: #ffffff;
-      text-shadow: 0 4px 22px rgba(56, 189, 248, 0.34);
+      background: linear-gradient(
+        90deg,
+        #0f766e 0%,
+        #0284c7 20%,
+        #7c3aed 40%,
+        #e11d48 60%,
+        #d97706 80%,
+        #0f766e 100%
+      );
+      background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: ambientLineFlow 7.5s linear infinite;
+      filter: drop-shadow(0 4px 14px rgba(20, 184, 166, 0.16));
     }
-    .lab-pit-slot {
-      width: min(72%, 440px);
-      height: 5px;
-      margin: 14px auto 0;
+    html[data-theme="dark"] .lab-pit-title {
+      background: linear-gradient(
+        90deg,
+        #2dd4bf 0%,
+        #38bdf8 20%,
+        #a78bfa 40%,
+        #fb7185 60%,
+        #fbbf24 80%,
+        #2dd4bf 100%
+      );
+      background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: ambientLineFlow 7.5s linear infinite;
+      filter: drop-shadow(0 4px 20px rgba(56, 189, 248, 0.28));
+    }
+
+    .lab-pit-sub {
+      font-size: 13px; color: #475569; margin-top: 8px;
+    }
+    html[data-theme="dark"] .lab-pit-sub { color: #cbd5e1; }
+
+    /* Ultra-Smooth Flowing Ambient Gradient Filament under 20 บทเรียน */
+    .lab-ambient-line {
+      position: relative;
+      width: min(82%, 480px);
+      height: 4px;
+      margin: 18px auto 0;
       border-radius: 9999px;
-      background: rgba(2, 6, 14, 0.85);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: linear-gradient(
+        90deg,
+        #14b8a6 0%,
+        #38bdf8 20%,
+        #a78bfa 40%,
+        #fb7185 60%,
+        #fbbf24 80%,
+        #14b8a6 100%
+      );
+      background-size: 300% 100%;
+      animation: ambientLineFlow 7.5s linear infinite;
+      overflow: visible;
     }
+    /* Diffused Ambient Aura Bloom beneath the line */
+    .lab-ambient-line::before {
+      content: "";
+      position: absolute;
+      inset: -5px -10px;
+      border-radius: 9999px;
+      background: inherit;
+      background-size: 300% 100%;
+      animation: ambientLineFlow 7.5s linear infinite;
+      filter: blur(10px);
+      opacity: 0.62;
+      pointer-events: none;
+    }
+    /* Silky White Specular Pulse gliding across the filament */
+    .lab-ambient-line::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.92) 50%, transparent 100%);
+      background-size: 32% 100%;
+      background-repeat: no-repeat;
+      animation: ambientGlintSweep 3.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes ambientLineFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+    @keyframes ambientGlintSweep {
+      0% { background-position: -45% 50%; opacity: 0.15; }
+      50% { opacity: 0.95; }
+      100% { background-position: 145% 50%; opacity: 0.15; }
+    }
+
+    .lab-bottom-title { color: #1d1d1f; }
+    .lab-bottom-desc { color: #475569; }
+    html[data-theme="dark"] .lab-bottom-title { color: #ffffff; }
+    html[data-theme="dark"] .lab-bottom-desc { color: rgba(203, 213, 225, 0.90); }
+
+    /* Warm Ivory Cream CTA Pill */
     .lab-cta-pill {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 24px; border-radius: 9999px;
-      background: linear-gradient(145deg, rgba(28, 48, 72, 0.78) 0%, rgba(16, 28, 44, 0.88) 100%);
-      border: 1px solid rgba(203, 213, 225, 0.42);
-      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.30);
-      color: #ffffff !important; text-decoration: none; font-size: 13px; font-weight: 500;
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      background: linear-gradient(180deg, #fffdf7 0%, #fbf0df 100%);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 5px 5px 12px #c5ced9, -5px -5px 12px #ffffff, inset 0 1.5px 0 #ffffff;
+      color: #1c1917 !important; text-decoration: none; font-size: 13px; font-weight: 500;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
+    .lab-cta-pill .lab-cta-arrow { color: #854d0e; font-weight: 600; }
     .moonlit-lab-card:hover .lab-cta-pill {
-      transform: translateY(-1px) scale(1.02);
-      border-color: rgba(125, 211, 252, 0.75);
-      background: linear-gradient(145deg, rgba(32, 62, 92, 0.88) 0%, rgba(18, 34, 54, 0.94) 100%);
+      transform: translateY(-1.5px) scale(1.02);
+      box-shadow: 0 12px 26px -8px rgba(133, 77, 14, 0.30), 5px 5px 12px #c5ced9, -5px -5px 12px #ffffff;
     }
+    html[data-theme="dark"] .lab-cta-pill {
+      background: linear-gradient(145deg, rgba(28, 48, 72, 0.82) 0%, rgba(16, 28, 44, 0.92) 100%);
+      border-color: rgba(203, 213, 225, 0.36);
+      box-shadow: 6px 6px 16px #020409, -4px -4px 12px #182336, inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: #ffffff !important;
+    }
+    html[data-theme="dark"] .lab-cta-pill .lab-cta-arrow { color: #5eead4; }
 
     /* ========================================================================
-       8. FLOATING LIQUID GLASS PARABOLIC ARC LIGHT-JUMP DOCK (5 PORTAL TABS)
+       9. FLOATING LIQUID GLASS PARABOLIC ARC LIGHT-JUMP DOCK (5 PORTAL TABS)
        ======================================================================== */
     .portal-arc-float {
       position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -764,7 +1080,7 @@
     html[data-theme="dark"] .portal-arc-btn.is-active .arc-ico { color: #ffffff; filter: drop-shadow(0 0 8px var(--arc-color, #2dd4bf)); }
 
     @media (prefers-reduced-motion: reduce) {
-      .scroll-orb, .dash-top-beam, .portal-arc-land-ripple.is-pulsing, .sw-spark-dot { animation: none !important; }
+      .scroll-orb, .dash-top-beam, .portal-arc-land-ripple.is-pulsing, .sw-spark-dot, .lab-pit-title, .lab-ambient-line, .lab-ambient-line::before, .lab-ambient-line::after, .card-petal { animation: none !important; }
     }
     @media print {
       #scrollProgressRail, #scrollLightStage, #portalArcDockFloat, #welcomeGateOverlay, #portalToast { display: none !important; }
@@ -778,8 +1094,8 @@
     <div id="scrollProgressBeam" class="scroll-progress-beam"></div>
   </div>
 
-  <!-- FIXED 3D AURORA & INERTIA-DRIVEN KINETIC LIGHT CURTAIN STAGE -->
-  <div id="scrollLightStage" class="scroll-light-stage" aria-hidden="true">
+  <!-- FIXED 3D AURORA & INERTIA-DRIVEN KINETIC LIGHT CURTAIN STAGE (BENTO CARDS PAGE) -->
+  <div id="scrollLightStage" class="aurora-3d-stage" aria-hidden="true">
     <div id="scrollOrbJade" class="scroll-orb scroll-orb-jade"></div>
     <div id="scrollOrbGold" class="scroll-orb scroll-orb-gold"></div>
     <div id="scrollOrbSky" class="scroll-orb scroll-orb-sky"></div>
@@ -788,54 +1104,83 @@
   </div>
 
   <!-- ========================================================================
-       1. WELCOME INTRO GATE OVERLAY (LIVE HOST ARRIVAL • SKIPPED IN PREVIEW/?view=cards)
+       1. WELCOME INTRO GATE OVERLAY (APPLE CERAMIC FRAMELESS • WITH 3D AURORA
+          + POINTER-INERTIA KINETIC CURTAIN + SPECULAR GLASS-EDGE RIM)
        ======================================================================== -->
   <div id="welcomeGateOverlay" role="dialog" aria-modal="true" aria-label="ยินดีต้อนรับสู่ organ cloud 2.0">
-    <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
-    <div class="intro-glass-card space-y-4">
-      <button id="btnSkipGate" type="button" class="absolute top-4 right-4 px-3 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/25 text-[11px] text-white/85 cursor-pointer">
-        เข้าสู่พอร์ทัล →
-      </button>
+    <!-- Dedicated 3D Aurora & Inertia Kinetic Curtain Layer on Welcome Screen -->
+    <div id="gateAuroraStage" class="gate-aurora-stage" aria-hidden="true">
+      <div id="gateOrbJade" class="scroll-orb scroll-orb-jade"></div>
+      <div id="gateOrbGold" class="scroll-orb scroll-orb-gold"></div>
+      <div id="gateOrbSky" class="scroll-orb scroll-orb-sky"></div>
+      <div id="gateKineticWave" class="scroll-kinetic-wave"></div>
+      <div id="gateKineticRibbon" class="scroll-kinetic-ribbon"></div>
+    </div>
 
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/12 border border-white/25 font-mono text-[10px] tracking-wider text-amber-100">
+    <!-- Floating 3D Notched Peach Petals & Starlight Canvas -->
+    <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[2]" aria-hidden="true"></canvas>
+
+    <button id="btnSkipGate" type="button" class="intro-skip-pill specular-glass">
+      <span>เข้าสู่พอร์ทัล</span>
+      <span aria-hidden="true">→</span>
+    </button>
+
+    <div class="intro-frameless-vessel">
+      <div class="intro-org-pill specular-glass">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
         <span>ORGAN CLOUD 2.0 • RAJAVITHI HOSPITAL</span>
       </div>
 
-      <div class="w-16 h-16 mx-auto rounded-full bg-white/95 p-2 shadow-xl flex items-center justify-center">
-        <img data-rj-logo="1" src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png" alt="Rajavithi Hospital Emblem" class="w-full h-full object-contain" referrerpolicy="no-referrer" />
+      <div class="intro-crest">
+        <span class="intro-crest-outer" aria-hidden="true"></span>
+        <span class="intro-crest-spin" aria-hidden="true"></span>
+        <div class="intro-crest-disc">
+          <img data-rj-logo="1" src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png" alt="Rajavithi Hospital Emblem" class="w-full h-full object-contain" referrerpolicy="no-referrer" />
+        </div>
       </div>
 
-      <div class="space-y-1">
-        <div class="intro-welcome-word">welcome</div>
-        <div class="font-mono text-[10.5px] tracking-[0.20em] uppercase text-amber-100/90">
-          CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
-        </div>
-        <p class="text-xs sm:text-[13px] text-white/88 m-0 pt-1 leading-relaxed">
-          ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี<br />
-          1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต • แตะเลือกภาษาเพื่อเข้าสู่ระบบ
+      <div class="space-y-1.5">
+        <h1 class="intro-welcome-word">welcome</h1>
+        <p class="intro-subtitle-en">CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION</p>
+        <p class="intro-org-th pt-1">
+          ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
         </p>
       </div>
 
-      <div id="introLangCapsule" data-lang="th" class="champagne-capsule" role="group" aria-label="เลือกภาษาเพื่อเข้าสู่พอร์ทัล">
-        <span class="champagne-thumb" aria-hidden="true"></span>
-        <button type="button" data-intro-lang="th" class="champagne-btn is-selected">
-          <span class="font-display text-sm font-semibold">ภาษาไทย</span>
-          <span class="cap-sub">เสียง AI ไทย</span>
-        </button>
-        <button type="button" data-intro-lang="en" class="champagne-btn">
-          <span class="font-display text-sm font-semibold">English</span>
-          <span class="cap-sub">English Voice</span>
-        </button>
+      <div class="intro-mission-ribbon specular-glass">
+        <span>✦</span>
+        <span>1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต • มาตรฐานปี 2027</span>
+      </div>
+
+      <div class="w-full flex flex-col items-center gap-2.5 pt-1">
+        <span class="font-mono text-[9.5px] tracking-[0.20em] uppercase" style="color: var(--shell-muted);">
+          SELECT LANGUAGE • เลือกภาษาเพื่อเข้าสู่ระบบ
+        </span>
+        <div id="introLangCapsule" data-lang="th" class="champagne-capsule specular-glass" role="group" aria-label="เลือกภาษาเพื่อเข้าสู่พอร์ทัล">
+          <span class="champagne-thumb" aria-hidden="true"></span>
+          <button type="button" data-intro-lang="th" class="champagne-btn is-selected">
+            <span class="font-display text-[15px] font-medium">ภาษาไทย</span>
+            <span class="cap-sub">เสียง AI ไทย 24kHz</span>
+          </button>
+          <button type="button" data-intro-lang="en" class="champagne-btn">
+            <span class="font-display text-[15px] font-medium">English</span>
+            <span class="cap-sub">English Voice 24kHz</span>
+          </button>
+        </div>
+
+        <div class="intro-eq-hint pt-0.5">
+          <span class="intro-eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>แตะเลือกภาษาเพื่อเปิดม่านเข้าสู่ระบบพร้อมเสียงต้อนรับสตูดิโอ</span>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================================
-       2. TOP FLOATING PORTAL HEADER
+       2. TOP FLOATING PORTAL HEADER (WITH SPECULAR GLASS-EDGE RIM)
        ======================================================================== -->
   <header class="relative z-40 w-full max-w-[1360px] mx-auto mb-4 sm:mb-5 sticky top-2.5">
-    <nav class="portal-header px-3.5 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+    <nav class="portal-header specular-glass px-3.5 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="w-9 h-9 rounded-2xl flex items-center justify-center font-mono text-xs font-medium text-white shrink-0 shadow-sm" style="background: linear-gradient(135deg, #0f766e, #0284c7);">
           2.0
@@ -881,54 +1226,59 @@
   </header>
 
   <!-- ========================================================================
-       3. APPLE KEYNOTE BENTO GRID (PRESET 01 • ALL 6 CARDS)
+       3. APPLE KEYNOTE BENTO GRID (ALL 6 RECESSED CARDS + SPECULAR GLASS RIM)
        ======================================================================== -->
   <main id="bentoGrid" class="relative z-10 w-full max-w-[1360px] mx-auto bento-stage-grid flex-1 items-stretch">
 
-    <!-- CARD 1 (TOP-LEFT • 4 COLS): APPLE LIGHT CERAMIC WELCOME -->
+    <!-- CARD 1 (TOP-LEFT • 4 COLS): WELCOME STYLE 2 (RECESSED CAVITY + CREST + PETALS) -->
     <section
       id="welcomeCard"
-      class="bento-tile welcome-ceramic-card p-6 sm:p-7 flex flex-col justify-center items-center text-center gap-4"
+      class="bento-tile specular-glass welcome-ceramic-card p-5 sm:p-6 flex flex-col justify-center items-center text-center gap-3"
       aria-label="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี"
     >
-      <div class="relative z-20 flex flex-col items-center gap-3.5 w-full">
-        <div class="flex items-center justify-center gap-3">
-          <div class="welcome-emblem-disc">
-            <img data-rj-logo="1" src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png" alt="Rajavithi Hospital Emblem" class="w-9 h-9 object-contain" referrerpolicy="no-referrer" />
-          </div>
-          <div class="text-left leading-none">
-            <div id="welcomeOrgEn" class="i18n-swap font-mono text-[9.5px] tracking-[0.18em] uppercase" style="color: var(--accent-teal);">
-              RAJAVITHI HOSPITAL • EST. 1989
-            </div>
-            <div class="font-serifRoyal text-3xl sm:text-4xl leading-none mt-1" style="color: var(--shell-text);">
-              welcome
-            </div>
+      <span class="card-petal card-petal-1" aria-hidden="true"></span>
+      <span class="card-petal card-petal-2" aria-hidden="true"></span>
+
+      <div class="relative z-20 flex flex-col items-center gap-2.5 w-full">
+        <!-- Rotating Luminous Crest matching Image 2 -->
+        <div class="intro-crest is-card-size">
+          <span class="intro-crest-outer" aria-hidden="true"></span>
+          <span class="intro-crest-spin" aria-hidden="true"></span>
+          <div class="intro-crest-disc">
+            <img data-rj-logo="1" src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png" alt="Rajavithi Hospital Emblem" class="w-full h-full object-contain" referrerpolicy="no-referrer" />
           </div>
         </div>
 
-        <p id="welcomeOrgTh" class="i18n-swap text-xs sm:text-[13px] m-0 leading-relaxed max-w-xs" style="color: var(--shell-muted);">
+        <div class="space-y-1">
+          <div class="welcome-style2-word">welcome</div>
+          <div id="welcomeOrgEn" class="i18n-swap welcome-style2-en">
+            CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
+          </div>
+        </div>
+
+        <p id="welcomeOrgTh" class="i18n-swap text-xs m-0 leading-relaxed max-w-[290px]" style="color: var(--shell-sub);">
           ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
         </p>
 
         <div class="welcome-mission-pill">
           <span>✦</span>
-          <span id="welcomeMissionText" class="i18n-swap">1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต</span>
+          <span id="welcomeMissionText" class="i18n-swap">1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต • มาตรฐานปี 2027</span>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
           <button id="welcomeReplayVoiceBtn" type="button" class="apple-pill-dark">
             <span>🔊</span>
             <span id="welcomeVoiceHint" class="i18n-swap">ฟังเสียงต้อนรับ 24kHz</span>
           </button>
-          <span id="cardLiveClock" class="font-mono text-[11px] tabular-nums" style="color: var(--shell-muted);">--:--:--</span>
+          <span id="cardLiveClock" class="font-mono text-[10.5px] tabular-nums" style="color: var(--shell-muted);">--:--:--</span>
         </div>
       </div>
     </section>
 
-    <!-- CARD 2 (TOP-RIGHT • 8 COLS): APPLE PRO OBSIDIAN 4-KPI DASHBOARD -->
+    <!-- CARD 2 (TOP-RIGHT • 8 COLS): APPLE PRO OBSIDIAN 4-KPI DASHBOARD (RECESSED) -->
     <section
       id="dashboardBentoCard"
-      class="bento-tile is-clickable-card dashboard-bento-card p-6 sm:p-7 flex flex-col justify-between gap-5"
+      class="bento-tile specular-glass is-clickable-card dashboard-bento-card p-6 sm:p-7 flex flex-col justify-between gap-5"
       aria-label="Organ Cloud 2.0 DASHBOARD — ข้อมูลจริงแบบเรียลไทม์ 13 เขตสุขภาพ"
     >
       <div class="dash-top-beam" aria-hidden="true"></div>
@@ -981,14 +1331,15 @@
       </div>
     </section>
 
-    <!-- CARD 3 (MIDDLE-LEFT • 7 COLS • 2 ROWS): OFFICIAL WEBSITE (DAWN PEACH 3D) -->
+    <!-- CARD 3 (MIDDLE-LEFT • 7 COLS • 2 ROWS): OFFICIAL WEBSITE (DAWN PEACH 3D • RECESSED) -->
     <section
       id="videoPortalCard"
-      class="bento-tile is-clickable-card peach-website-card p-6 sm:p-7 flex flex-col justify-between gap-5"
+      class="bento-tile specular-glass is-clickable-card peach-website-card p-6 sm:p-7 flex flex-col justify-between gap-5"
       aria-label="website organ cloud 2.0 — หอสังเกตการณ์กายวิภาค 3 มิติ"
     >
       <div id="portalPeachHost" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
       <div class="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-slate-950/15 pointer-events-none"></div>
+      <div class="peach-recessed-bezel" aria-hidden="true"></div>
 
       <div class="relative z-20 flex flex-wrap items-center justify-between gap-2">
         <span class="px-3 py-1 rounded-full bg-slate-950/45 backdrop-blur-md border border-white/20 font-mono text-[10px] text-white">
@@ -1019,10 +1370,10 @@
     <!-- CARD 4 (MIDDLE-RIGHT-TOP • 5 COLS): RECESSED NEUMORPHIC ECOSYSTEM STATS WELL -->
     <section
       id="ecosystemStatsShowcase"
-      class="frameless-stats-stage gap-4"
+      class="bento-tile specular-glass frameless-stats-stage gap-4"
       aria-label="สถิติผู้ใช้งาน organ cloud 2.0 รวมทุกช่องทาง"
     >
-      <div class="relative z-10 flex items-center justify-between gap-2">
+      <div class="relative z-20 flex items-center justify-between gap-2">
         <div class="inline-flex items-center gap-2 min-w-0">
           <span class="relative flex h-2 w-2 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -1037,14 +1388,14 @@
         </span>
       </div>
 
-      <div class="relative z-10 my-auto py-0.5">
+      <div class="relative z-20 my-auto py-0.5">
         <div id="showcaseTotalNumber" class="showcase-hero-number" title="แตะเพื่อเล่นอนิเมชั่นตัวเลขอีกครั้ง">—</div>
         <div id="showcaseCaptionText" class="i18n-swap text-xs mt-1.5" style="color: var(--shell-muted);">
           ยอดผู้เข้าใช้งานรวมทุกช่องทาง (Portal • Website • e-Learning)
         </div>
       </div>
 
-      <div class="relative z-10 grid grid-cols-3 gap-2.5">
+      <div class="relative z-20 grid grid-cols-3 gap-2.5">
         <div class="showcase-channel-pill min-w-0">
           <div class="font-mono text-[9px] uppercase tracking-wider" style="color: var(--shell-muted);">PORTAL</div>
           <div id="showcasePortalCount" class="font-mono text-sm tabular-nums mt-0.5" style="color: var(--shell-text);">—</div>
@@ -1060,10 +1411,10 @@
       </div>
     </section>
 
-    <!-- CARD 5 (MIDDLE-RIGHT-BOTTOM • 5 COLS): PROGRAM CONFERENCE TRAINING -->
+    <!-- CARD 5 (MIDDLE-RIGHT-BOTTOM • 5 COLS): PROGRAM CONFERENCE TRAINING (RECESSED) -->
     <section
       id="conferenceBentoCard"
-      class="bento-tile is-clickable-card conference-bento-card p-6 flex flex-col justify-between gap-4 text-white"
+      class="bento-tile specular-glass is-clickable-card conference-bento-card p-6 flex flex-col justify-between gap-4 text-white"
       aria-label="Program Conference Training — โรงพยาบาลราชวิถี"
     >
       <div class="relative z-20 flex items-center justify-between gap-2">
@@ -1093,54 +1444,55 @@
       </div>
     </section>
 
-    <!-- CARD 6 (BOTTOM FULL-WIDTH • 12 COLS): CLASSIC E-LEARNING & 3D AI SKILL LAB -->
+    <!-- CARD 6 (BOTTOM FULL-WIDTH • 12 COLS): RECESSED + FRAMELESS AI SKILL LAB + ULTRA-SMOOTH AMBIENT BAR -->
     <section
       id="moonlitBentoCard"
-      class="bento-tile is-clickable-card moonlit-lab-card p-6 sm:p-8 flex flex-col justify-between gap-6"
+      class="bento-tile specular-glass is-clickable-card moonlit-lab-card p-6 sm:p-8 flex flex-col justify-between gap-5"
       aria-label="e-Learning & 3D AI Skill Lab — learn.coerj.com"
     >
-      <!-- Centered Quantum 3D Orbital Canvas behind the Smoked Rainbow Glass Pit -->
+      <!-- Centered Quantum 3D Orbital Canvas -->
       <div id="quantumAtomHost" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
 
       <!-- Top Row Badges -->
       <div class="relative z-20 flex flex-wrap items-center justify-between gap-2">
         <span class="lab-top-pill">
-          <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
           <span>E-LEARNING • LEARN.COERJ.COM</span>
         </span>
-        <span class="lab-top-pill text-teal-200">
+        <span class="lab-top-pill">
           <span>GEMINI 4 • 3D OSCE</span>
         </span>
       </div>
 
-      <!-- Centerpiece Smoked-Glass Iridescent Rainbow Panel -->
-      <div class="relative z-20 my-auto py-1">
-        <div class="lab-center-pit">
-          <div class="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-cyan-200/90 mb-2">
+      <!-- FRAMELESS Centerpiece + Ultra-Smooth Ambient Gradient Bar -->
+      <div class="relative z-20 my-auto py-2">
+        <div class="lab-center-frameless">
+          <div class="lab-pit-eyebrow">
             INTERACTIVE CLINICAL SIMULATION
           </div>
           <div class="lab-pit-title">AI SKILL LAB</div>
-          <div id="labPitSub" class="i18n-swap text-xs sm:text-sm text-slate-300 mt-2">
+          <div id="labPitSub" class="i18n-swap lab-pit-sub">
             20 บทเรียนคลินิก • ห้องฝึก 3 มิติคุณฌิชา 10 สเต็ป • ใบประกาศฯ QR 2 ภาษา
           </div>
-          <div class="lab-pit-slot" aria-hidden="true"></div>
+          <!-- Ultra-Smooth Flowing Ambient Gradient Light Bar -->
+          <div class="lab-ambient-line" aria-hidden="true"></div>
         </div>
       </div>
 
-      <!-- Bottom Row Title, Description & Frosted CTA -->
+      <!-- Bottom Row Title, Description & Warm Ivory CTA -->
       <div class="relative z-20 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div class="space-y-1 max-w-xl">
-          <h2 id="learnCardTitle" class="i18n-swap font-display text-2xl sm:text-3xl text-white m-0 leading-tight">
+          <h2 id="learnCardTitle" class="i18n-swap lab-bottom-title font-display text-2xl sm:text-3xl m-0 leading-tight">
             e-Learning &amp; 3D AI Skill Lab
           </h2>
-          <p id="learnCardDesc" class="i18n-swap text-xs sm:text-sm text-slate-300/90 m-0 leading-relaxed">
+          <p id="learnCardDesc" class="i18n-swap lab-bottom-desc text-xs sm:text-sm m-0 leading-relaxed">
             เส้นทางเรียนรู้ 5 ขั้นตอนสำหรับบุคลากรไทยและนานาชาติ (INT-2027) พร้อมเสียงบรรยายสตูดิโอ 24kHz
           </p>
         </div>
 
         <a id="elearnEnterLink" href="https://learn.coerj.com/" class="lab-cta-pill shrink-0">
           <span id="learnCardCta" class="i18n-swap">เข้าสู่ห้องเรียน e-Learning</span>
-          <span aria-hidden="true">→</span>
+          <span class="lab-cta-arrow" aria-hidden="true">→</span>
         </a>
       </div>
     </section>
@@ -1229,7 +1581,8 @@
   </div>
 
   <!-- ========================================================================
-       5. PORTAL RUNTIME (COMPLETE • 3D AURORA + SPECULAR RIM + FIRESTORE + ARC)
+       5. PORTAL RUNTIME (VERIFIED • FULL-JOURNEY 3D AURORA + KINETIC CURTAIN
+          + SPECULAR GLASS RIM + LIVE FIRESTORE + ARC DOCK)
        ======================================================================== -->
   <script>
     (function () {
@@ -1251,9 +1604,9 @@
           musicOff: '♪ ดนตรี: ปิด',
           voicePlay: '▶ เสียงแนะนำ',
           voiceStop: '❚❚ หยุดเสียง',
-          welcomeOrgEn: 'RAJAVITHI HOSPITAL • EST. 1989',
+          welcomeOrgEn: 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION',
           welcomeOrgTh: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
-          welcomeMission: '1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต',
+          welcomeMission: '1 ผู้ให้ = ต่อชีวิตใหม่ได้ถึง 8 ชีวิต • มาตรฐานปี 2027',
           showcaseCaption: 'ยอดผู้เข้าใช้งานรวมทุกช่องทาง (Portal • Website • e-Learning)',
           welcomeVoiceHint: 'ฟังเสียงต้อนรับ 24kHz',
           welcomeVoiceStop: 'หยุดเสียงต้อนรับ',
@@ -1285,9 +1638,9 @@
           musicOff: '♪ Score: Off',
           voicePlay: '▶ Welcome Voice',
           voiceStop: '❚❚ Stop Voice',
-          welcomeOrgEn: 'RAJAVITHI HOSPITAL • EST. 1989',
+          welcomeOrgEn: 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION',
           welcomeOrgTh: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital',
-          welcomeMission: '1 Donor = Saves Up to 8 Lives',
+          welcomeMission: '1 Donor = Saves Up to 8 Lives • Standard 2027',
           showcaseCaption: 'Unified Ecosystem Traffic (Portal • Website • e-Learning)',
           welcomeVoiceHint: 'Welcome Voice 24kHz',
           welcomeVoiceStop: 'Stop Welcome Audio',
@@ -1327,6 +1680,7 @@
       var portalFirestoreRef = null;
       var toastTimer = null;
       var portalArcSyncLayout = function () {};
+      var wakeLightEngine = function () {};
 
       var liveData = {
         status: 'connecting',
@@ -1465,7 +1819,7 @@
           var ok = await new Promise(function (resolve) {
             voiceEl.onended = function () { resolve(true); };
             voiceEl.onerror = function () { resolve(false); };
-            voiceEl.src = './audio/' + files[i] + '?v=2027130';
+            voiceEl.src = './audio/' + files[i] + '?v=2027133';
             voiceEl.load();
             var p = voiceEl.play();
             if (p && typeof p.catch === 'function') p.catch(function () { resolve(false); });
@@ -1718,16 +2072,44 @@
       }
 
       // ======================================================================
-      // E. AMBIENT CANVASES (DAWN PEACH CARD + CENTERED QUANTUM ORBITS + INTRO FX)
+      // E. AMBIENT CANVASES (WELCOME GATE PETALS + DAWN PEACH + QUANTUM ORBITS)
       // ======================================================================
       function startIntroFxCanvas() {
         var cv = document.getElementById('introFxCanvas');
         if (!cv) return;
         var ctx = cv.getContext('2d');
         if (!ctx) return;
-        var dots = Array.from({ length: 34 }, function () {
-          return { x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, vy: 0.008 + Math.random() * 0.015, ph: Math.random() * 6.28 };
+
+        var dots = Array.from({ length: 42 }, function () {
+          return { x: Math.random(), y: Math.random(), r: 0.9 + Math.random() * 1.7, vy: 0.004 + Math.random() * 0.010, ph: Math.random() * 6.28 };
         });
+        var petals = Array.from({ length: 30 }, function () {
+          return {
+            x: Math.random(), y: Math.random(), z: 0.38 + Math.random() * 1.1,
+            vx: 0.008 + Math.random() * 0.014, vy: 0.014 + Math.random() * 0.020,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 1.25,
+            sz: 5 + Math.random() * 5.8, ph: Math.random() * Math.PI * 2
+          };
+        });
+
+        function drawNotchedPetal(c, sz, alpha, darkMode) {
+          c.globalAlpha = alpha;
+          var grad = c.createRadialGradient(-sz * 0.15, -sz * 0.15, sz * 0.08, 0, 0, sz);
+          if (darkMode) {
+            grad.addColorStop(0, '#fff5f8'); grad.addColorStop(0.6, '#fbcfe8'); grad.addColorStop(1, '#f472b6');
+          } else {
+            grad.addColorStop(0, '#ffe4e6'); grad.addColorStop(0.65, '#f9a8d4'); grad.addColorStop(1, '#f472b6');
+          }
+          c.fillStyle = grad;
+          c.beginPath();
+          c.moveTo(0, sz * 0.85);
+          c.bezierCurveTo(-sz * 0.82, sz * 0.42, -sz * 0.88, -sz * 0.52, -sz * 0.22, -sz * 0.80);
+          c.quadraticCurveTo(0, -sz * 0.48, sz * 0.22, -sz * 0.80);
+          c.bezierCurveTo(sz * 0.88, -sz * 0.52, sz * 0.82, sz * 0.42, 0, sz * 0.85);
+          c.closePath();
+          c.fill();
+        }
+
         function loop(now) {
           if (introDismissed) return;
           requestAnimationFrame(loop);
@@ -1740,12 +2122,27 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, w, h);
           var t = now * 0.001;
+
           dots.forEach(function (d) {
-            var x = ((d.x + Math.sin(t * 0.4 + d.ph) * 0.02 + 1) % 1) * w;
+            var x = ((d.x + Math.sin(t * 0.35 + d.ph) * 0.015 + 1) % 1) * w;
             var y = ((d.y - t * d.vy + 10) % 1) * h;
-            ctx.fillStyle = 'rgba(253, 230, 138, ' + (0.25 + 0.35 * Math.sin(t * 2 + d.ph)).toFixed(2) + ')';
+            var al = (isDark ? 0.42 : 0.24) * (0.45 + 0.55 * Math.sin(t * 1.8 + d.ph));
+            ctx.globalAlpha = al;
+            ctx.fillStyle = isDark ? '#fde68a' : '#0f766e';
             ctx.beginPath(); ctx.arc(x, y, d.r, 0, Math.PI * 2); ctx.fill();
           });
+
+          petals.forEach(function (pt) {
+            var px = ((pt.x + t * pt.vx + Math.sin(t * 0.9 + pt.ph) * 0.024 + 10) % 1) * w;
+            var py = ((pt.y + t * pt.vy + 10) % 1) * h;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(pt.rot + t * pt.vrot);
+            ctx.scale(Math.max(0.35, Math.abs(Math.cos(t * 1.1 + pt.ph))), 1);
+            drawNotchedPetal(ctx, pt.sz * (1 / pt.z) * 0.72, isDark ? 0.58 : 0.48, isDark);
+            ctx.restore();
+          });
+          ctx.globalAlpha = 1;
         }
         requestAnimationFrame(loop);
       }
@@ -1827,16 +2224,23 @@
           ctx.clearRect(0, 0, w, h);
           var t = now * 0.001, cx = w * 0.50, cy = h * 0.48;
           var rx = Math.min(w * 0.34, 245), ry = Math.min(h * 0.44, 148);
-          [
-            { rot: 1.48, aSpd: 0.44, col: 'rgba(56, 189, 248, 0.36)', rxS: 1.0, ryS: 0.34 },
-            { rot: -0.32, aSpd: -0.38, col: 'rgba(139, 92, 246, 0.30)', rxS: 0.96, ryS: 0.42 },
-            { rot: 0.42, aSpd: 0.34, col: 'rgba(45, 212, 191, 0.24)', rxS: 0.88, ryS: 0.32 }
-          ].forEach(function (orb, i) {
+          var orbits = isDark
+            ? [
+                { rot: 1.48, aSpd: 0.44, col: 'rgba(56, 189, 248, 0.34)', dot: '#ffffff', glow: '#7dd3fc', rxS: 1.0, ryS: 0.34 },
+                { rot: -0.32, aSpd: -0.38, col: 'rgba(139, 92, 246, 0.28)', dot: '#ffffff', glow: '#c4b5fd', rxS: 0.96, ryS: 0.42 },
+                { rot: 0.42, aSpd: 0.34, col: 'rgba(45, 212, 191, 0.22)', dot: '#ffffff', glow: '#5eead4', rxS: 0.88, ryS: 0.32 }
+              ]
+            : [
+                { rot: 1.48, aSpd: 0.44, col: 'rgba(15, 118, 110, 0.18)', dot: '#0f766e', glow: '#2dd4bf', rxS: 1.0, ryS: 0.34 },
+                { rot: -0.32, aSpd: -0.38, col: 'rgba(161, 98, 7, 0.16)', dot: '#b45309', glow: '#fbbf24', rxS: 0.96, ryS: 0.42 },
+                { rot: 0.42, aSpd: 0.34, col: 'rgba(2, 132, 199, 0.15)', dot: '#0284c7', glow: '#38bdf8', rxS: 0.88, ryS: 0.32 }
+              ];
+          orbits.forEach(function (orb, i) {
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(orb.rot + Math.sin(t * 0.22 + i) * 0.06);
             ctx.strokeStyle = orb.col;
-            ctx.lineWidth = 1.25;
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.ellipse(0, 0, rx * orb.rxS, ry * orb.ryS, 0, 0, Math.PI * 2);
             ctx.stroke();
@@ -1844,11 +2248,11 @@
             var a = t * orb.aSpd + i * 2.2;
             var ex = Math.cos(a) * rx * orb.rxS;
             var ey = Math.sin(a) * ry * orb.ryS;
-            ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = '#7dd3fc';
-            ctx.shadowBlur = 10;
+            ctx.fillStyle = orb.dot;
+            ctx.shadowColor = orb.glow;
+            ctx.shadowBlur = 9;
             ctx.beginPath();
-            ctx.arc(ex, ey, 3.0, 0, Math.PI * 2);
+            ctx.arc(ex, ey, 2.8, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
           });
@@ -1857,7 +2261,203 @@
       }
 
       // ======================================================================
-      // F. LANGUAGE, THEME SPARKLE SWITCH, 3D AURORA + SPECULAR RIM & ARC DOCK
+      // F. UNIFIED FULL-JOURNEY 3D AURORA + KINETIC CURTAIN + SPECULAR RIM
+      //    (WORKS SEAMLESSLY FROM WELCOME GATE THROUGH ALL 6 BENTO CARDS)
+      // ======================================================================
+      function initUnifiedLightEngine() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        // Main page 3D Aurora & Kinetic Curtain nodes
+        var orbJade = document.getElementById('scrollOrbJade');
+        var orbGold = document.getElementById('scrollOrbGold');
+        var orbSky = document.getElementById('scrollOrbSky');
+        var kineticWave = document.getElementById('scrollKineticWave');
+        var kineticRibbon = document.getElementById('scrollKineticRibbon');
+        var progressBeam = document.getElementById('scrollProgressBeam');
+
+        // Welcome Gate 3D Aurora & Kinetic Curtain nodes
+        var gateJade = document.getElementById('gateOrbJade');
+        var gateGold = document.getElementById('gateOrbGold');
+        var gateSky = document.getElementById('gateOrbSky');
+        var gateWave = document.getElementById('gateKineticWave');
+        var gateRibbon = document.getElementById('gateKineticRibbon');
+
+        var rootStyle = document.documentElement.style;
+        var isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        var tiles = Array.prototype.slice.call(document.querySelectorAll('.bento-tile'));
+        var specularEls = Array.prototype.slice.call(document.querySelectorAll('.specular-glass'));
+
+        // 1. Specular Pointer-Tracking Glass-Edge Rim on Welcome Gate Elements, Header & ALL 6 Bento Cards
+        if (!isTouch) {
+          specularEls.forEach(function (el) {
+            el.addEventListener('pointerenter', function () {
+              el.style.setProperty('--ptr-o', '1');
+            }, { passive: true });
+            el.addEventListener('pointermove', function (ev) {
+              var r = el.getBoundingClientRect();
+              if (!r.width || !r.height) return;
+              el.style.setProperty('--mx', (((ev.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+              el.style.setProperty('--my', (((ev.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+              el.style.setProperty('--ptr-o', '1');
+            }, { passive: true });
+            el.addEventListener('pointerleave', function () {
+              el.style.setProperty('--ptr-o', '0');
+            }, { passive: true });
+          });
+        }
+
+        // 2. Unified Physics State (Scroll Inertia + Pointer Inertia on Welcome Gate & Cards)
+        var lastY = window.scrollY || 0, smoothY = lastY, velocity = 0, smoothVel = 0, energy = 0;
+        var ptrNormX = 0, ptrNormY = 0, smoothPtrX = 0, smoothPtrY = 0;
+        var lastClientY = null, ptrVelY = 0, smoothPtrVelY = 0, gateEnergy = 0;
+        var rafId = 0;
+
+        function tick() {
+          rafId = 0;
+          var curY = window.scrollY || 0;
+          var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          var progress = Math.max(0, Math.min(1, curY / maxScroll));
+          var delta = curY - lastY;
+          lastY = curY;
+
+          velocity = velocity * 0.78 + delta * 0.56;
+          smoothY += (curY - smoothY) * 0.14;
+          smoothVel += (velocity - smoothVel) * 0.18;
+
+          smoothPtrX += (ptrNormX - smoothPtrX) * 0.09;
+          smoothPtrY += (ptrNormY - smoothPtrY) * 0.09;
+          ptrVelY *= 0.80;
+          smoothPtrVelY += (ptrVelY - smoothPtrVelY) * 0.18;
+
+          var scrollE = Math.min(1, Math.min(60, Math.abs(smoothVel)) / 24);
+          var ptrE = Math.min(1, Math.min(48, Math.abs(smoothPtrVelY)) / 22);
+          energy += (Math.max(scrollE, ptrE * 0.55) - energy) * 0.15;
+          gateEnergy += (ptrE - gateEnergy) * 0.15;
+          var dir = smoothVel >= 0 ? 1 : -1;
+
+          rootStyle.setProperty('--scroll-p', progress.toFixed(4));
+          rootStyle.setProperty('--scroll-vel', smoothVel.toFixed(2));
+          rootStyle.setProperty('--scroll-energy', energy.toFixed(3));
+          rootStyle.setProperty('--scroll-dir', String(dir));
+
+          if (progressBeam) progressBeam.style.width = (progress * 100).toFixed(2) + '%';
+
+          // A. While Welcome Gate is visible: drive 3D Aurora + Pointer/Wheel Inertia Curtain
+          if (!introDismissed) {
+            var gx = smoothPtrX * 58, gy = smoothPtrY * 44, gz = gateEnergy * 95;
+            if (gateJade) {
+              gateJade.style.transform = 'translate3d(' + (gx * 1.15).toFixed(1) + 'px,' + (gy * 1.10 - smoothPtrVelY * 0.9).toFixed(1) + 'px,' + gz.toFixed(1) + 'px) scale(' + (1 + gateEnergy * 0.14).toFixed(3) + ')';
+              gateJade.style.opacity = (0.66 + gateEnergy * 0.26).toFixed(2);
+            }
+            if (gateGold) {
+              gateGold.style.transform = 'translate3d(' + (-gx * 1.05).toFixed(1) + 'px,' + (-gy * 0.95 + smoothPtrVelY * 1.0).toFixed(1) + 'px,' + (gz * 0.80).toFixed(1) + 'px) scale(' + (1 + gateEnergy * 0.14).toFixed(3) + ')';
+              gateGold.style.opacity = (0.62 + gateEnergy * 0.26).toFixed(2);
+            }
+            if (gateSky) {
+              gateSky.style.transform = 'translate3d(' + (gx * 0.85).toFixed(1) + 'px,' + (-gy * 1.15 - smoothPtrVelY * 0.7).toFixed(1) + 'px,' + (gz * 0.90).toFixed(1) + 'px) scale(' + (1 + gateEnergy * 0.12).toFixed(3) + ')';
+            }
+            var gwY = smoothPtrY * 180 + smoothPtrVelY * 2.4;
+            if (gateWave) {
+              gateWave.style.transform = 'translate3d(0,' + gwY.toFixed(1) + 'px,0) scaleY(' + (0.85 + gateEnergy * 0.65).toFixed(3) + ')';
+              gateWave.style.opacity = (gateEnergy * 0.52).toFixed(3);
+            }
+            if (gateRibbon) {
+              gateRibbon.style.transform = 'translate3d(0,' + (gwY * 1.12).toFixed(1) + 'px,0) rotate(' + (smoothPtrVelY * 0.07).toFixed(2) + 'deg)';
+              gateRibbon.style.opacity = (gateEnergy * 0.64).toFixed(3);
+            }
+          }
+
+          // B. On Bento Cards Page: drive 3D Aurora + Scroll/Pointer Inertia Curtain + Card Sheen
+          if (introDismissed) {
+            var pShift = progress * 155;
+            var zBoost = energy * 92;
+            var pxOff = smoothPtrX * 36, pyOff = smoothPtrY * 24;
+
+            if (orbJade) {
+              orbJade.style.transform = 'translate3d(' + (Math.sin(progress * Math.PI * 1.8) * 76 + smoothVel * 0.65 + pxOff).toFixed(1) + 'px,' + (pShift * 0.80 - smoothVel * 1.15 + pyOff).toFixed(1) + 'px,' + zBoost.toFixed(1) + 'px) scale(' + (1 + energy * 0.12).toFixed(3) + ')';
+              orbJade.style.opacity = (0.64 + energy * 0.28).toFixed(2);
+            }
+            if (orbGold) {
+              orbGold.style.transform = 'translate3d(' + (-Math.sin(progress * Math.PI * 1.5) * 72 - smoothVel * 0.70 - pxOff).toFixed(1) + 'px,' + (-pShift * 0.60 + smoothVel * 1.25 - pyOff).toFixed(1) + 'px,' + (zBoost * 0.75).toFixed(1) + 'px) scale(' + (1 + energy * 0.14).toFixed(3) + ')';
+              orbGold.style.opacity = (0.60 + energy * 0.28).toFixed(2);
+            }
+            if (orbSky) {
+              orbSky.style.transform = 'translate3d(' + (Math.cos(progress * Math.PI * 2.0) * 88 + smoothVel * 0.50 + pxOff * 0.7).toFixed(1) + 'px,' + (-pShift * 0.50 - smoothVel * 1.0 - pyOff * 0.7).toFixed(1) + 'px,' + (zBoost * 0.90).toFixed(1) + 'px) scale(' + (1 + energy * 0.14).toFixed(3) + ')';
+            }
+
+            var waveY = (progress - 0.5) * 340 + smoothVel * 2.4;
+            if (kineticWave) {
+              kineticWave.style.transform = 'translate3d(0,' + waveY.toFixed(1) + 'px,0) scaleY(' + (0.85 + energy * 0.62).toFixed(3) + ')';
+              kineticWave.style.opacity = (energy * 0.52).toFixed(3);
+            }
+            if (kineticRibbon) {
+              kineticRibbon.style.transform = 'translate3d(0,' + (waveY * 1.12).toFixed(1) + 'px,0) rotate(' + (smoothVel * 0.06).toFixed(2) + 'deg)';
+              kineticRibbon.style.opacity = (energy * 0.64).toFixed(3);
+            }
+
+            var vh = window.innerHeight || 800;
+            for (var i = 0; i < tiles.length; i++) {
+              var card = tiles[i], rect = card.getBoundingClientRect();
+              if (rect.bottom < -120 || rect.top > vh + 120) continue;
+              var ratio = (vh - rect.top) / (vh + rect.height);
+              card.style.setProperty('--sheen-pos', Math.max(0, Math.min(100, ratio * 110 - 5 + smoothVel * 0.38)).toFixed(1) + '%');
+              card.style.setProperty('--sheen-o', (0.14 + energy * 0.42).toFixed(2));
+              card.style.setProperty('--rim-top', (dir > 0 ? (0.14 + energy * 0.44) : (0.06 + energy * 0.12)).toFixed(2));
+              card.style.setProperty('--rim-bot', (dir < 0 ? (0.14 + energy * 0.46) : (0.06 + energy * 0.12)).toFixed(2));
+            }
+          }
+
+          var keepAlive =
+            Math.abs(curY - smoothY) > 0.35 ||
+            Math.abs(smoothVel) > 0.12 ||
+            energy > 0.015 ||
+            gateEnergy > 0.015 ||
+            Math.abs(ptrNormX - smoothPtrX) > 0.004 ||
+            Math.abs(ptrNormY - smoothPtrY) > 0.004 ||
+            Math.abs(smoothPtrVelY) > 0.12;
+
+          if (keepAlive) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            velocity = 0; smoothVel = 0; energy = 0; gateEnergy = 0; ptrVelY = 0; smoothPtrVelY = 0;
+            rootStyle.setProperty('--scroll-energy', '0');
+            if (kineticWave) kineticWave.style.opacity = '0';
+            if (kineticRibbon) kineticRibbon.style.opacity = '0';
+            if (gateWave) gateWave.style.opacity = '0';
+            if (gateRibbon) gateRibbon.style.opacity = '0';
+          }
+        }
+
+        wakeLightEngine = function () { if (!rafId) rafId = requestAnimationFrame(tick); };
+
+        window.addEventListener('scroll', wakeLightEngine, { passive: true });
+        window.addEventListener('resize', wakeLightEngine, { passive: true });
+
+        // Pointer & Wheel Inertia Driver (gives full kinetic curtain & 3D Aurora response on Welcome Gate + Bento Page)
+        window.addEventListener('pointermove', function (ev) {
+          var w = window.innerWidth || 1, h = window.innerHeight || 1;
+          ptrNormX = (ev.clientX / w - 0.5) * 2;
+          ptrNormY = (ev.clientY / h - 0.5) * 2;
+          if (lastClientY !== null) {
+            var dy = ev.clientY - lastClientY;
+            ptrVelY = Math.max(-45, Math.min(45, ptrVelY * 0.65 + dy * 0.65));
+          }
+          lastClientY = ev.clientY;
+          wakeLightEngine();
+        }, { passive: true });
+
+        window.addEventListener('wheel', function (ev) {
+          if (!introDismissed && typeof ev.deltaY === 'number') {
+            ptrVelY = Math.max(-45, Math.min(45, ptrVelY * 0.55 + ev.deltaY * 0.18));
+            wakeLightEngine();
+          }
+        }, { passive: true });
+
+        wakeLightEngine();
+      }
+
+      // ======================================================================
+      // G. LANGUAGE, THEME SPARKLE SWITCH & PARABOLIC ARC DOCK
       // ======================================================================
       function updateCrossDomainLinks() {
         var mode = isDark ? 'dark' : 'light';
@@ -1949,115 +2549,6 @@
           layer.appendChild(dot);
           (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 850); })(dot);
         }
-      }
-
-      function initScrollLights() {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var orbJade = document.getElementById('scrollOrbJade');
-        var orbGold = document.getElementById('scrollOrbGold');
-        var orbSky = document.getElementById('scrollOrbSky');
-        var kineticWave = document.getElementById('scrollKineticWave');
-        var kineticRibbon = document.getElementById('scrollKineticRibbon');
-        var progressBeam = document.getElementById('scrollProgressBeam');
-        var rootStyle = document.documentElement.style;
-        var isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-        var tiles = Array.prototype.slice.call(document.querySelectorAll('.bento-tile'));
-
-        // Pointer-Tracking Specular Glass-Edge Rim & Halo
-        if (!isTouch) {
-          tiles.forEach(function (card) {
-            card.addEventListener('pointerenter', function () {
-              card.style.setProperty('--ptr-o', '1');
-            }, { passive: true });
-            card.addEventListener('pointermove', function (ev) {
-              var r = card.getBoundingClientRect();
-              if (!r.width || !r.height) return;
-              card.style.setProperty('--mx', (((ev.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
-              card.style.setProperty('--my', (((ev.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
-              card.style.setProperty('--ptr-o', '1');
-            }, { passive: true });
-            card.addEventListener('pointerleave', function () {
-              card.style.setProperty('--ptr-o', '0');
-            }, { passive: true });
-          });
-        }
-
-        // 3D Aurora + Inertia Kinetic Light Curtain Physics (Auto-Sleep at Rest)
-        var lastY = window.scrollY || 0, smoothY = lastY, velocity = 0, smoothVel = 0, energy = 0, rafId = 0;
-
-        function tick() {
-          rafId = 0;
-          var curY = window.scrollY || 0;
-          var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          var progress = Math.max(0, Math.min(1, curY / maxScroll));
-          var delta = curY - lastY;
-          lastY = curY;
-
-          velocity = velocity * 0.78 + delta * 0.56;
-          smoothY += (curY - smoothY) * 0.14;
-          smoothVel += (velocity - smoothVel) * 0.18;
-          energy += (Math.min(1, Math.min(60, Math.abs(smoothVel)) / 24) - energy) * 0.15;
-          var dir = smoothVel >= 0 ? 1 : -1;
-
-          rootStyle.setProperty('--scroll-p', progress.toFixed(4));
-          rootStyle.setProperty('--scroll-vel', smoothVel.toFixed(2));
-          rootStyle.setProperty('--scroll-energy', energy.toFixed(3));
-          rootStyle.setProperty('--scroll-dir', String(dir));
-
-          if (progressBeam) progressBeam.style.width = (progress * 100).toFixed(2) + '%';
-
-          // 3D Depth Parallax (X, Y, Z + Scale)
-          var pShift = progress * 155;
-          var zBoost = energy * 90;
-          if (orbJade) {
-            orbJade.style.transform = 'translate3d(' + (Math.sin(progress * Math.PI * 1.8) * 76 + smoothVel * 0.65).toFixed(1) + 'px,' + (pShift * 0.80 - smoothVel * 1.15).toFixed(1) + 'px,' + zBoost.toFixed(1) + 'px) scale(' + (1 + energy * 0.12).toFixed(3) + ')';
-            orbJade.style.opacity = (0.62 + energy * 0.28).toFixed(2);
-          }
-          if (orbGold) {
-            orbGold.style.transform = 'translate3d(' + (-Math.sin(progress * Math.PI * 1.5) * 72 - smoothVel * 0.70).toFixed(1) + 'px,' + (-pShift * 0.60 + smoothVel * 1.25).toFixed(1) + 'px,' + (zBoost * 0.75).toFixed(1) + 'px) scale(' + (1 + energy * 0.14).toFixed(3) + ')';
-            orbGold.style.opacity = (0.58 + energy * 0.28).toFixed(2);
-          }
-          if (orbSky) {
-            orbSky.style.transform = 'translate3d(' + (Math.cos(progress * Math.PI * 2.0) * 88 + smoothVel * 0.50).toFixed(1) + 'px,' + (-pShift * 0.50 - smoothVel * 1.0).toFixed(1) + 'px,' + (zBoost * 0.90).toFixed(1) + 'px) scale(' + (1 + energy * 0.14).toFixed(3) + ')';
-          }
-
-          // Kinetic Light Curtain & Prismatic Ribbon Sweep
-          var waveY = (progress - 0.5) * 340 + smoothVel * 2.4;
-          if (kineticWave) {
-            kineticWave.style.transform = 'translate3d(0,' + waveY.toFixed(1) + 'px,0) scaleY(' + (0.85 + energy * 0.62).toFixed(3) + ')';
-            kineticWave.style.opacity = (energy * 0.50).toFixed(3);
-          }
-          if (kineticRibbon) {
-            kineticRibbon.style.transform = 'translate3d(0,' + (waveY * 1.12).toFixed(1) + 'px,0) rotate(' + (smoothVel * 0.06).toFixed(2) + 'deg)';
-            kineticRibbon.style.opacity = (energy * 0.62).toFixed(3);
-          }
-
-          // Directional Rim & Sheen Sweep on Visible Bento Cards
-          var vh = window.innerHeight || 800;
-          for (var i = 0; i < tiles.length; i++) {
-            var card = tiles[i], rect = card.getBoundingClientRect();
-            if (rect.bottom < -120 || rect.top > vh + 120) continue;
-            var ratio = (vh - rect.top) / (vh + rect.height);
-            card.style.setProperty('--sheen-pos', Math.max(0, Math.min(100, ratio * 110 - 5 + smoothVel * 0.38)).toFixed(1) + '%');
-            card.style.setProperty('--sheen-o', (0.14 + energy * 0.42).toFixed(2));
-            card.style.setProperty('--rim-top', (dir > 0 ? (0.14 + energy * 0.44) : (0.06 + energy * 0.12)).toFixed(2));
-            card.style.setProperty('--rim-bot', (dir < 0 ? (0.14 + energy * 0.46) : (0.06 + energy * 0.12)).toFixed(2));
-          }
-
-          if (Math.abs(curY - smoothY) > 0.35 || Math.abs(smoothVel) > 0.12 || energy > 0.015) {
-            rafId = requestAnimationFrame(tick);
-          } else {
-            velocity = 0; smoothVel = 0; energy = 0;
-            rootStyle.setProperty('--scroll-energy', '0');
-            if (kineticWave) kineticWave.style.opacity = '0';
-            if (kineticRibbon) kineticRibbon.style.opacity = '0';
-          }
-        }
-
-        var wake = function () { if (!rafId) rafId = requestAnimationFrame(tick); };
-        window.addEventListener('scroll', wake, { passive: true });
-        window.addEventListener('resize', wake, { passive: true });
-        wake();
       }
 
       function initPortalArcDock() {
@@ -2169,7 +2660,7 @@
       }
 
       // ======================================================================
-      // G. WELCOME GATE DISMISSAL, EVENTS & BOOTSTRAP
+      // H. WELCOME GATE DISMISSAL, EVENTS & BOOTSTRAP
       // ======================================================================
       function dismissWelcomeGate(chosenLang, withAudio) {
         if (introDismissed) return;
@@ -2189,13 +2680,18 @@
           setTimeout(function () { overlay.classList.add('is-done'); }, 520);
         }
 
-        requestAnimationFrame(portalArcSyncLayout);
+        requestAnimationFrame(function () {
+          portalArcSyncLayout();
+          wakeLightEngine();
+        });
         recordWelcomeVisitOnce(currentLang);
         syncVisitCountersUi(true);
-        if (withAudio && window.__COERJ_IS_REAL_HOST) {
+        if (withAudio) {
           playCrystalChime(currentLang === 'en');
-          startAmbientMusic();
-          playWelcomeVoice(currentLang);
+          if (window.__COERJ_IS_REAL_HOST) {
+            startAmbientMusic();
+            playWelcomeVoice(currentLang);
+          }
         }
       }
 
@@ -2285,14 +2781,14 @@
           applyLanguageCopyNow();
           bindPortalEvents();
           startClocks();
-          initScrollLights();
+          initUnifiedLightEngine();
           initPortalArcDock();
           mountPortalPeachSmart(document.getElementById('portalPeachHost'));
           mountQuantumAtomCanvas(document.getElementById('quantumAtomHost'));
           attachPortalLiveFirestore();
 
           var params = new URLSearchParams(window.location.search);
-          if (params.get('view') === 'cards' || !window.__COERJ_IS_REAL_HOST) {
+          if (params.get('view') === 'cards') {
             dismissWelcomeGate(currentLang, false);
           } else {
             document.body.classList.add('is-intro-active');
