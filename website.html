@@ -1029,6 +1029,9 @@
     @media (prefers-reduced-motion: reduce) {
       .scroll-orb, .dome-dot, .is-mdt-register::after, .web-arc-land-ripple.is-pulsing, .sw-spark-dot { animation: none !important; }
     }
+    @media print {
+      #scrollProgressRail, #scrollLightStage, #webArcDockFloat, #webToast { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -4086,6 +4089,8 @@
       }
 
       function boot() {
+        window.__COERJ_WEB_VERSION = '2027.122';
+        if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
         try { initRedCrossStats(); } catch (_) {}
