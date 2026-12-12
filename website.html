@@ -4045,12 +4045,7 @@
       // ======================================================================
       async function recordWebsiteVisitOnce() {
         if (!window.__COERJ_WEB_REAL_HOST) return;
-        var KEY = 'rjcloud_website_visit_counted_v1';
-        try {
-          if (sessionStorage.getItem(KEY) === '1') return;
-          sessionStorage.setItem(KEY, '1');
-        } catch (_) {}
-
+        // Count every single website visit immediately (no device/session restriction)
         try {
           var mods = await Promise.all([
             import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
@@ -4089,7 +4084,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.122';
+        window.__COERJ_WEB_VERSION = '2027.123';
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
