@@ -58,6 +58,11 @@
         window.__COERJ_WEB_ANATOMY_FAILED = false;
 
         if (isRealHost) {
+          var sSfx = document.createElement('script');
+          sSfx.src = './keynote-sound-fx.js?v=2027142';
+          sSfx.async = true;
+          document.head.appendChild(sSfx);
+
           var sTrans = document.createElement('script');
           sTrans.src = './page-transition.js?v=202780';
           sTrans.async = false;
@@ -4397,7 +4402,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.127';
+        window.__COERJ_WEB_VERSION = '2027.128';
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
