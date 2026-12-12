@@ -791,9 +791,110 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none;
     }
     .dome-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 9999px;
-      background: var(--dome-pill-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      color: var(--neu-text); font-size: 10px; font-weight: 700; text-shadow: var(--dome-halo); max-width: 100%;
+      display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 0;
+      background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      border: none !important; box-shadow: none !important;
+      color: var(--neu-text); font-size: 11px; font-weight: 600;
+      text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased;
+      text-shadow: var(--dome-halo); max-width: 100%;
+    }
+    .dome-dot {
+      width: 7px; height: 7px; border-radius: 9999px; background: var(--neu-teal);
+      box-shadow: 0 0 8px var(--neu-teal); flex-shrink: 0; animation: domePulse 1.5s ease-in-out infinite;
+    }
+    @keyframes domePulse { 0%, 100% { transform: scale(0.86); opacity: 0.72; } 50% { transform: scale(1.24); opacity: 1; } }
+
+    /* 100% Frameless Transparent Vitals Waveform Overlay (Never Covers 3D Organs) */
+    .vitals-frameless-card {
+      position: absolute; right: 12px; bottom: 42px; z-index: 12;
+      width: clamp(148px, 36%, 220px); padding: 4px 6px; border-radius: 0;
+      background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      border: none !important; box-shadow: none !important;
+      color: var(--neu-text);
+      text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased;
+      text-shadow: var(--dome-halo); pointer-events: none;
+    }
+    @media (max-width: 767px) {
+      .vitals-frameless-card { left: 8px; right: 8px; bottom: 38px; width: auto; padding: 2px 4px; border-radius: 0; }
+      .vitals-wave-canvas { height: 32px !important; }
+    }
+    .vitals-wave-canvas { display: block; width: 100%; height: 48px; }
+
+    /* Frameless Retina-Crisp Overlay Controls Inside #anatomy3DHost (Injected by anatomy-3d-engine.js) */
+    #anatomy3DHost button,
+    #anatomy3DHost [role="button"] {
+      background: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      color: var(--neu-text) !important;
+      font-weight: 600 !important;
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
+      text-shadow: var(--dome-halo) !important;
+      transition: transform 0.16s ease, color 0.18s ease, opacity 0.18s ease !important;
+    }
+    #anatomy3DHost button:hover,
+    #anatomy3DHost [role="button"]:hover {
+      color: var(--neu-teal) !important;
+      transform: translateY(-1px);
+    }
+    #anatomy3DHost button.is-active,
+    #anatomy3DHost button.active,
+    #anatomy3DHost button[aria-pressed="true"],
+    #anatomy3DHost button[data-active="true"] {
+      color: var(--neu-teal) !important;
+      font-weight: 700 !important;
+      border-bottom: 2px solid var(--neu-teal) !important;
+    }
+    /* Remove solid white boxes on floating callout / hint pills inside 3D stage */
+    #anatomy3DHost [class*="pill"],
+    #anatomy3DHost [class*="badge"],
+    #anatomy3DHost [class*="chip"],
+    #anatomy3DHost [class*="caption"],
+    #anatomy3DHost [class*="toast"],
+    #anatomy3DHost [class*="callout"],
+    #anatomy3DHost [class*="overlay"] > div {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      text-shadow: var(--dome-halo) !important;
+    }
+    /* Hide duplicate language switcher inside Anatomy 3D dome (Header already has TH | EN) */
+    #anatomy3DHost [data-anatomy-lang-hidden="true"],
+    #anatomy3DHost [class*="lang-switch"],
+    #anatomy3DHost [class*="langSwitch"],
+    #anatomy3DHost [id*="langSwitch"],
+    #anatomy3DHost [data-lang-toggle] {
+      display: none !important;
+    }
+
+    /* Frameless Bottom Control Strip */
+    .dome-ctrl-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 4px 2px 0; }
+    .dome-ctrl-btn {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 0;
+      border: none; background: transparent; box-shadow: none;
+      color: var(--neu-text-sub); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
+      font-size: 11.5px; font-weight: 500;
+      text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased;
+      cursor: pointer; user-select: none; transition: transform 0.16s ease, color 0.18s ease;
+    }
+    .dome-ctrl-btn:hover { color: var(--neu-teal); transform: translateY(-1px); }
+    .dome-ctrl-btn.is-active {
+      box-shadow: none; color: var(--neu-teal); font-weight: 600;
+      border-bottom: 2px solid var(--neu-teal);
+    }
+    .dome-ctrl-btn.is-rose {
+      box-shadow: none; color: var(--neu-rose); font-weight: 600;
+      border-bottom: 2px solid var(--neu-rose);
     }
     .dome-dot {
       width: 7px; height: 7px; border-radius: 9999px; background: var(--neu-teal);
@@ -3700,6 +3801,40 @@
         else domeBackendBadge.textContent = '✨ 3D Ready';
       }
 
+      /* Remove duplicate TH/EN language toggle inside Anatomy 3D dome & keep overlays frameless */
+      function pruneDuplicateAnatomyLangSwitch() {
+        if (!anatomy3DHost) return;
+        try {
+          var btns = anatomy3DHost.querySelectorAll('button, [role="button"]');
+          btns.forEach(function (btn) {
+            var txt = String(btn.textContent || '').trim().toUpperCase();
+            if (txt === 'ไทย' || txt === 'TH' || txt === 'EN') {
+              var parent = btn.parentElement;
+              if (parent && parent !== anatomy3DHost) {
+                var pTxt = String(parent.textContent || '').replace(/\s+/g, '').toUpperCase();
+                if (pTxt === 'ไทยEN' || pTxt === 'ENไทย' || pTxt === 'THEN' || pTxt === 'ENTH') {
+                  parent.setAttribute('data-anatomy-lang-hidden', 'true');
+                  parent.style.setProperty('display', 'none', 'important');
+                  return;
+                }
+              }
+              btn.setAttribute('data-anatomy-lang-hidden', 'true');
+              btn.style.setProperty('display', 'none', 'important');
+            }
+          });
+        } catch (_) {}
+      }
+
+      function observeAnatomyDomeOverlays() {
+        if (!anatomy3DHost || anatomy3DHost.dataset.langObserverBound === '1') return;
+        anatomy3DHost.dataset.langObserverBound = '1';
+        pruneDuplicateAnatomyLangSwitch();
+        if (typeof MutationObserver !== 'undefined') {
+          var mo = new MutationObserver(function () { pruneDuplicateAnatomyLangSwitch(); });
+          mo.observe(anatomy3DHost, { childList: true, subtree: true });
+        }
+      }
+
       function tryMountAnatomy3D() {
         if (state.anatomyController || !anatomy3DHost) return Boolean(state.anatomyController);
         if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function') {
@@ -3708,14 +3843,19 @@
               hostEl: anatomy3DHost, isDark: state.isDark, initialLang: state.lang,
               performanceMode: 'auto', scanEnabled: state.scanEnabled, photonsEnabled: state.photonsEnabled,
               domeMood: state.domeMood, showMuseumEnv: true, showOrganOverlay: true, showCallouts: true,
+              showLangToggle: false, showLangSwitch: false,
               onSelectOrgan: function (organId) { selectOrganEverywhere(organId, true); },
               onLanguageChange: function (lang) {
                 var nextLang = lang === 'en' ? 'en' : 'th';
                 if (state.lang !== nextLang) setWebsiteLanguage(nextLang, { animate: true, syncVoice: true });
               },
-              onEngineReady: updateAnatomyStatusBadge,
+              onEngineReady: function (info) {
+                updateAnatomyStatusBadge(info);
+                pruneDuplicateAnatomyLangSwitch();
+              },
               onPerformanceChange: updateAnatomyStatusBadge
             });
+            observeAnatomyDomeOverlays();
             return true;
           } catch (_) { state.anatomyController = null; }
         }
@@ -4235,7 +4375,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.124';
+        window.__COERJ_WEB_VERSION = '2027.125';
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
