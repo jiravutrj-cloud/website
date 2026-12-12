@@ -47,6 +47,11 @@
         window.__COERJ_PEACH_FAILED = false;
 
         if (isRealHost) {
+          var sSfx = document.createElement('script');
+          sSfx.src = './keynote-sound-fx.js?v=2027142';
+          sSfx.async = true;
+          document.head.appendChild(sSfx);
+
           var sPeach = document.createElement('script');
           sPeach.src = './hero-peach-engine.js?v=202744';
           sPeach.async = false;
@@ -2340,7 +2345,7 @@
          ====================================================================== */
       function boot() {
         try {
-          window.__COERJ_PORTAL_VERSION = '2027.141';
+          window.__COERJ_PORTAL_VERSION = '2027.142';
           bindSafeLogos();
           applyLanguage(state.lang);
 
