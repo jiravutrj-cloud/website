@@ -30,6 +30,13 @@
         if (pLang === 'en' || pLang === 'th') {
           localStorage.setItem('rjcloud_lang_v2', window.__CONF_INIT_LANG);
         }
+
+        if ((window.location.protocol === 'https:' || window.location.protocol === 'http:') && !/(googleusercontent|usercontent\.goog|webcontainer|stackblitz|sandbox|srcdoc|blob:)/i.test(window.location.href)) {
+          var sSfx = document.createElement('script');
+          sSfx.src = './keynote-sound-fx.js?v=2027142';
+          sSfx.async = true;
+          document.head.appendChild(sSfx);
+        }
       } catch (_) {
         window.__CONF_INIT_LANG = 'th';
       }
