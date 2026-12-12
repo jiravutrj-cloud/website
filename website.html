@@ -42,10 +42,16 @@
       try {
         var loc = window.location;
         var host = String(loc.hostname || '').toLowerCase();
-        var isRealHost =
-          (loc.protocol === 'https:' || loc.protocol === 'http:') &&
-          loc.origin !== 'null' &&
-          /(^|\.)(coerj\.com|github\.io)$|^(localhost|127\.0\.0\.1)$/i.test(host);
+        var proto = String(loc.protocol || '').toLowerCase();
+        var isSandboxHost =
+          !host ||
+          loc.origin === 'null' ||
+          proto === 'about:' ||
+          proto === 'blob:' ||
+          proto === 'data:' ||
+          proto === 'file:' ||
+          /(googleusercontent|scf\.usercontent|webcontainer|stackblitz|codesandbox|srcdoc)/i.test(host + loc.href);
+        var isRealHost = (proto === 'https:' || proto === 'http:') && !isSandboxHost;
 
         window.__COERJ_WEB_REAL_HOST = isRealHost;
         window.__COERJ_WEB_ENGINE_FAILED = false;
@@ -4353,7 +4359,9 @@
           };
           var app = mods[0].getApps().length === 0 ? mods[0].initializeApp(fbCfg) : mods[0].getApp();
           var auth = mods[1].getAuth(app);
-          if (!auth.currentUser) await mods[1].signInAnonymously(auth).catch(function () {});
+          if (!auth.currentUser) {
+            await mods[1].signInAnonymously(auth);
+          }
           var db = mods[2].getFirestore(app);
           var bkk = new Date(Date.now() + 7 * 3600 * 1000);
           var dayKey = 'day_' + bkk.getUTCFullYear() + '_' + String(bkk.getUTCMonth() + 1).padStart(2, '0') + '_' + String(bkk.getUTCDate()).padStart(2, '0');
@@ -4371,11 +4379,16 @@
             payload,
             { merge: true }
           );
-        } catch (_) {}
+          window.__RJCLOUD_LAST_VISIT_WRITE = { ok: true, at: new Date().toISOString(), dayKey: dayKey };
+        } catch (err) {
+          var code = (err && (err.code || err.message)) || 'firestore_error';
+          window.__RJCLOUD_LAST_VISIT_WRITE = { ok: false, error: String(code) };
+          showToast('⚠️ นับยอดเข้าชมไม่สำเร็จ: ' + String(code).slice(0, 60));
+        }
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.125';
+        window.__COERJ_WEB_VERSION = '2027.126';
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
