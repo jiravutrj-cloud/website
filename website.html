@@ -4359,8 +4359,13 @@
           };
           var app = mods[0].getApps().length === 0 ? mods[0].initializeApp(fbCfg) : mods[0].getApp();
           var auth = mods[1].getAuth(app);
+          var authErrCode = '';
           if (!auth.currentUser) {
-            await mods[1].signInAnonymously(auth);
+            try {
+              await mods[1].signInAnonymously(auth);
+            } catch (authErr) {
+              authErrCode = (authErr && (authErr.code || authErr.message)) || 'auth_error';
+            }
           }
           var db = mods[2].getFirestore(app);
           var bkk = new Date(Date.now() + 7 * 3600 * 1000);
@@ -4381,14 +4386,18 @@
           );
           window.__RJCLOUD_LAST_VISIT_WRITE = { ok: true, at: new Date().toISOString(), dayKey: dayKey };
         } catch (err) {
-          var code = (err && (err.code || err.message)) || 'firestore_error';
-          window.__RJCLOUD_LAST_VISIT_WRITE = { ok: false, error: String(code) };
-          showToast('⚠️ นับยอดเข้าชมไม่สำเร็จ: ' + String(code).slice(0, 60));
+          var code = (err && (err.code || err.message)) || authErrCode || 'firestore_error';
+          window.__RJCLOUD_LAST_VISIT_WRITE = { ok: false, error: String(code), authError: authErrCode };
+          if (String(code).indexOf('admin-restricted-operation') !== -1 || String(authErrCode).indexOf('auth/') !== -1) {
+            showToast('⚠️ เปิด Anonymous Auth ใน Firebase Console ก่อนนะคะ');
+          } else {
+            showToast('⚠️ นับยอดเข้าชมไม่สำเร็จ: ' + String(code).slice(0, 56));
+          }
         }
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.126';
+        window.__COERJ_WEB_VERSION = '2027.127';
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
