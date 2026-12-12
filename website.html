@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#e6ebf0" />
+  <meta name="theme-color" content="#eef2f7" />
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
@@ -17,7 +17,7 @@
         var mode = savedTheme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'dark' ? '#1c222b' : '#e6ebf0');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#070b14' : '#eef2f7');
         if (paramTheme === 'light' || paramTheme === 'dark') {
           localStorage.setItem('rjcloud_theme_v3', mode);
           localStorage.setItem('rjcloud_theme_v2', mode);
@@ -107,12 +107,12 @@
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Apple-Style Thin/Light Typography (SF Pro + Inter + Anuphan 200-500) -->
+  <!-- 2. Tailwind CSS & Apple-Style Thin/Light + Cormorant Garamond Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
     rel="stylesheet"
   />
   <script>
@@ -121,6 +121,7 @@
         theme: {
           extend: {
             fontFamily: {
+              serifRoyal: ['Cormorant Garamond', 'Georgia', 'serif'],
               display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'Anuphan', 'sans-serif'],
               sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Anuphan', 'sans-serif'],
               mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace']
@@ -133,41 +134,43 @@
 
   <style>
     /* ========================================================================
-     * 1. ORGAN CLOUD 2.0 — RETINA HIGH-CONTRAST NEUMORPHIC TOKENS
+     * 1. ORGAN CLOUD 2.0 — APPLE CERAMIC FRAMELESS & RETINA DISPLAY TOKENS
      * ======================================================================== */
     :root, html[data-theme="light"] {
-      --neu-bg: #e6ebf0;
-      --neu-nav-bg: rgba(230, 235, 240, 0.90);
+      --neu-bg: #eef2f7;
+      --neu-nav-bg: rgba(244, 248, 252, 0.86);
       --neu-light: #ffffff;
       --neu-dark: #c5ced9;
-      --neu-border: rgba(255, 255, 255, 0.88);
-      --neu-border-soft: rgba(255, 255, 255, 0.62);
+      --neu-border: rgba(255, 255, 255, 0.92);
+      --neu-border-soft: rgba(15, 23, 42, 0.09);
+      --hairline: rgba(15, 23, 42, 0.10);
       --neu-text: #0f172a;
       --neu-text-sub: #263548;
       --neu-text-muted: #475569;
-      --neu-teal: #17665f;
-      --neu-teal-soft: rgba(23, 102, 95, 0.30);
-      --neu-rose: #c83357;
-      --neu-rose-soft: rgba(200, 51, 87, 0.30);
-      --neu-amber: #a14607;
-      --neu-sky: #03598a;
-      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -12px -12px 26px var(--neu-light);
-      --shadow-raised: 7px 7px 15px var(--neu-dark), -7px -7px 15px var(--neu-light);
-      --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
-      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light);
-      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
-      --dome-halo: 0 1px 8px rgba(255, 255, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.85);
-      --vitals-glass: rgba(255, 255, 255, 0.24);
-      --dome-pill-bg: rgba(255, 255, 255, 0.46);
+      --neu-teal: #0f766e;
+      --neu-teal-soft: rgba(15, 118, 110, 0.28);
+      --neu-rose: #be123c;
+      --neu-rose-soft: rgba(190, 18, 60, 0.28);
+      --neu-amber: #a16207;
+      --neu-sky: #0369a1;
+      --shadow-raised-lg: 10px 10px 24px rgba(197, 206, 217, 0.55), -10px -10px 24px #ffffff;
+      --shadow-raised: 6px 6px 14px rgba(197, 206, 217, 0.65), -6px -6px 14px #ffffff;
+      --shadow-raised-sm: 4px 4px 9px rgba(197, 206, 217, 0.65), -4px -4px 9px #ffffff;
+      --shadow-pressed: inset 5px 5px 10px #c7d0db, inset -5px -5px 10px #ffffff;
+      --shadow-pressed-sm: inset 3px 3px 6px #c7d0db, inset -3px -3px 6px #ffffff;
+      --dome-halo: 0 1px 8px rgba(255, 255, 255, 0.96), 0 0 2px rgba(255, 255, 255, 0.92);
+      --vitals-glass: rgba(255, 255, 255, 0.58);
+      --dome-pill-bg: rgba(255, 255, 255, 0.72);
     }
 
     html[data-theme="dark"] {
-      --neu-bg: #1c222b;
-      --neu-nav-bg: rgba(22, 28, 38, 0.92);
-      --neu-light: #2d3746;
-      --neu-dark: #0e1218;
-      --neu-border: rgba(255, 255, 255, 0.11);
-      --neu-border-soft: rgba(255, 255, 255, 0.07);
+      --neu-bg: #070b14;
+      --neu-nav-bg: rgba(9, 14, 24, 0.88);
+      --neu-light: #1b2538;
+      --neu-dark: #03050a;
+      --neu-border: rgba(255, 255, 255, 0.12);
+      --neu-border-soft: rgba(255, 255, 255, 0.09);
+      --hairline: rgba(255, 255, 255, 0.11);
       --neu-text: #f8fafc;
       --neu-text-sub: #e2e8f0;
       --neu-text-muted: #cbd5e1;
@@ -177,14 +180,14 @@
       --neu-rose-soft: rgba(253, 164, 175, 0.34);
       --neu-amber: #fde68a;
       --neu-sky: #7dd3fc;
-      --shadow-raised-lg: 12px 12px 26px var(--neu-dark), -10px -10px 22px var(--neu-light);
-      --shadow-raised: 7px 7px 15px var(--neu-dark), -6px -6px 14px var(--neu-light);
-      --shadow-raised-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
-      --shadow-pressed: inset 6px 6px 12px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
-      --shadow-pressed-sm: inset 4px 4px 8px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
-      --dome-halo: 0 1px 10px rgba(8, 12, 20, 0.94), 0 0 2px rgba(0, 0, 0, 0.86);
-      --vitals-glass: rgba(18, 26, 38, 0.32);
-      --dome-pill-bg: rgba(20, 28, 40, 0.54);
+      --shadow-raised-lg: 12px 12px 28px rgba(0, 0, 0, 0.72), -8px -8px 20px rgba(32, 46, 70, 0.25);
+      --shadow-raised: 7px 7px 15px rgba(0, 0, 0, 0.65), -5px -5px 12px rgba(32, 46, 70, 0.24);
+      --shadow-raised-sm: 4px 4px 9px rgba(0, 0, 0, 0.62), -3px -3px 8px rgba(32, 46, 70, 0.22);
+      --shadow-pressed: inset 5px 5px 12px #03060d, inset -4px -4px 10px #172338;
+      --shadow-pressed-sm: inset 3px 3px 7px #03060d, inset -3px -3px 7px #172338;
+      --dome-halo: 0 1px 10px rgba(4, 8, 16, 0.96), 0 0 2px rgba(0, 0, 0, 0.90);
+      --vitals-glass: rgba(12, 19, 32, 0.66);
+      --dome-pill-bg: rgba(14, 22, 36, 0.72);
     }
 
     @view-transition { navigation: auto; }
@@ -193,32 +196,83 @@
     body {
       margin: 0;
       min-height: 100%;
-      background-color: var(--neu-bg);
+      background:
+        radial-gradient(ellipse 68% 52% at 50% 4%, rgba(255, 255, 255, 0.94) 0%, transparent 60%),
+        radial-gradient(ellipse 58% 46% at 12% 18%, rgba(45, 212, 191, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse 56% 46% at 88% 48%, rgba(251, 191, 36, 0.13) 0%, transparent 58%),
+        radial-gradient(ellipse 52% 48% at 24% 86%, rgba(251, 113, 133, 0.09) 0%, transparent 58%),
+        linear-gradient(175deg, #f7f9fc 0%, #eaf0f6 52%, #eef3f8 100%);
       color: var(--neu-text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
-      font-weight: 300;
+      font-weight: 400;
       letter-spacing: -0.008em;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-      transition: background-color 0.32s ease, color 0.32s ease;
+      text-rendering: geometricPrecision;
+      transition: background 0.35s ease, color 0.32s ease;
+    }
+    html[data-theme="dark"] body {
+      background:
+        radial-gradient(ellipse 64% 48% at 50% 6%, rgba(20, 34, 58, 0.85) 0%, transparent 64%),
+        radial-gradient(ellipse 56% 46% at 14% 20%, rgba(45, 212, 191, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse 54% 46% at 86% 62%, rgba(251, 191, 36, 0.10) 0%, transparent 58%),
+        linear-gradient(175deg, #070b14 0%, #0c1424 55%, #060912 100%);
     }
 
     h1, h2, h3, h4, .font-display {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
-      letter-spacing: -0.022em;
+      letter-spacing: -0.02em;
+      text-rendering: geometricPrecision;
     }
-    .font-extrabold { font-weight: 400 !important; }
-    .font-bold { font-weight: 400 !important; }
-    .font-semibold { font-weight: 300 !important; }
-    b, strong { font-weight: 500; }
-    .font-mono { font-variant-numeric: tabular-nums; }
+    .font-extrabold { font-weight: 500 !important; }
+    .font-bold { font-weight: 500 !important; }
+    .font-semibold { font-weight: 400 !important; }
+    b, strong { font-weight: 600; }
+    .font-mono { font-variant-numeric: tabular-nums lining-nums; }
+
+    /* Cormorant Garamond Emerald-to-Gold Editorial Wordmark (Text-Only — NEVER wrap Emojis!) */
+    .serif-emerald-gold {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600 !important;
+      letter-spacing: -0.015em;
+      background: linear-gradient(108deg, #0f172a 0%, #0f766e 48%, #a16207 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      text-rendering: geometricPrecision;
+    }
+    html[data-theme="dark"] .serif-emerald-gold {
+      background: linear-gradient(102deg, #ffffff 0%, #fffbeb 28%, #fde68a 58%, #5eead4 86%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    /* True-Color Emoji Guard — Prevents Emojis from EVER clipping to black/dark gradient */
+    .emoji-true-color {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      -webkit-text-fill-color: initial !important;
+      color: initial !important;
+      font-style: normal;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Normal Clean Sans-Serif Stat Numbers (Retina Crisp & Easy to Read) */
     #rcPledgedVal, #rcDonatedVal, #rcTransplantedVal, #rcWaitingVal, #vitVal {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-      font-weight: 200 !important;
-      letter-spacing: -0.036em;
-      font-variant-numeric: tabular-nums;
+      font-weight: 300 !important;
+      letter-spacing: -0.032em;
+      font-variant-numeric: tabular-nums lining-nums;
+      text-rendering: geometricPrecision;
     }
     .touch-target { min-height: 44px; touch-action: manipulation; }
 
@@ -308,26 +362,37 @@
     }
 
     /* ========================================================================
-     * 2. HEADER, NEUMORPHIC LANGUAGE SWITCHER (TH | EN) & GLASS BUTTONS
+     * 2. HEADER, APPLE CERAMIC FRAMELESS SECTIONS & GLASS BUTTONS
      * ======================================================================== */
     .neu-nav {
       background: var(--neu-nav-bg);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
       border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised);
+      box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72);
     }
+    html[data-theme="dark"] .neu-nav {
+      box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    /* Apple Ceramic Frameless Section Container (No Heavy Outer Box) */
     .neu-card {
       position: relative;
-      overflow: hidden;
-      background: var(--neu-bg);
-      border-radius: 26px;
-      border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised-lg);
-      transition: box-shadow 0.24s ease, border-color 0.24s ease;
+      overflow: visible;
+      background: transparent;
+      border-radius: 0;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      box-shadow: none;
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+      transition: border-color 0.24s ease;
     }
     .neu-card > * { position: relative; z-index: 2; }
     .neu-card::before,
+    .neu-card::after {
+      display: none !important;
+    }
     .hero-peach-stage::before {
       content: "";
       position: absolute;
@@ -353,7 +418,6 @@
       opacity: var(--sheen-o, 0.16);
       transition: opacity 0.26s ease;
     }
-    .neu-card::after,
     .hero-peach-stage::after {
       content: "";
       position: absolute;
@@ -366,14 +430,30 @@
         inset 0 -1px 0 rgba(253, 230, 138, var(--rim-bot, 0.08));
       transition: box-shadow 0.22s ease;
     }
-    @media (min-width: 640px) {
-      .neu-card { border-radius: 28px; }
-    }
+
+    /* Frameless Architectural Inset (Clean Editorial Left Rule, Zero Heavy Box) */
     .neu-inset {
-      background: var(--neu-bg);
-      border-radius: 20px;
-      border: 1px solid var(--neu-border-soft);
-      box-shadow: var(--shadow-pressed);
+      background: transparent;
+      border-radius: 0;
+      border: none;
+      border-left: 1.5px solid var(--hairline);
+      box-shadow: none;
+    }
+    #sec-redcross .neu-inset {
+      text-align: left;
+      padding-left: 1rem !important;
+      padding-right: 0.5rem !important;
+    }
+    #organDetailBox.neu-inset {
+      border-left: none;
+      padding-left: 0.25rem !important;
+      padding-right: 0.25rem !important;
+    }
+    @media (min-width: 1024px) {
+      #organDetailBox.neu-inset {
+        border-left: 1px solid var(--hairline);
+        padding-left: 1.5rem !important;
+      }
     }
     .neu-btn {
       display: inline-flex;
@@ -381,7 +461,7 @@
       justify-content: center;
       gap: 0.45rem;
       border-radius: 9999px;
-      background: var(--neu-bg);
+      background: rgba(255, 255, 255, 0.78);
       color: var(--neu-text);
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-sm);
@@ -389,6 +469,9 @@
       user-select: none;
       text-decoration: none;
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    html[data-theme="dark"] .neu-btn {
+      background: rgba(18, 27, 44, 0.78);
     }
     .neu-btn:hover { transform: translateY(-1.5px); color: var(--neu-teal); border-color: var(--neu-teal-soft); }
     .neu-btn:active, .neu-btn.is-active, .neu-btn.is-playing {
@@ -659,46 +742,47 @@
     .organ-guide-scroll::-webkit-scrollbar-thumb { background: var(--neu-teal-soft); border-radius: 9999px; }
 
     .organ-guide-card {
-      background: var(--neu-bg);
-      border-radius: 16px;
-      border: 1px solid var(--neu-border);
-      box-shadow: var(--shadow-raised-sm);
-      padding: 0.78rem 0.92rem;
+      background: transparent;
+      border-radius: 0;
+      border: none;
+      border-left: 2px solid var(--hairline);
+      box-shadow: none;
+      padding: 0.35rem 0 0.35rem 0.9rem;
     }
     .organ-guide-list { margin: 0.35rem 0 0; padding-left: 1.05rem; list-style-type: disc; display: flex; flex-direction: column; gap: 0.22rem; }
-    .organ-guide-list li { font-size: 11.5px; line-height: 1.54; color: var(--neu-text-sub); }
+    .organ-guide-list li { font-size: 12px; line-height: 1.58; color: var(--neu-text-sub); }
     .organ-redflag-box {
       margin-top: 0.45rem;
-      padding: 0.50rem 0.72rem;
-      border-radius: 12px;
-      background: rgba(200, 51, 87, 0.08);
+      padding: 0.52rem 0.75rem;
+      border-radius: 14px;
+      background: rgba(190, 18, 60, 0.08);
       border: 1px solid var(--neu-rose-soft);
-      font-size: 11px;
-      line-height: 1.5;
+      font-size: 11.5px;
+      line-height: 1.52;
       color: var(--neu-text-sub);
     }
     .organ-step-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 20px; height: 20px; border-radius: 9999px;
-      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800;
+      width: 22px; height: 22px; border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
       flex-shrink: 0; box-shadow: var(--shadow-pressed-sm); background: var(--neu-bg);
     }
 
     .vita-3d-viewport {
       position: relative;
       width: 100%;
-      height: clamp(370px, 58svh, 640px);
-      min-height: 360px;
-      border-radius: 26px 26px 20px 20px / 32px 32px 20px 20px;
+      height: clamp(350px, 54svh, 600px);
+      min-height: 340px;
+      border-radius: 30px;
       border: none;
       overflow: hidden;
-      background: radial-gradient(ellipse 88% 72% at 50% 34%, #ffffff 0%, #eff3f7 56%, #d9e1ea 100%);
-      box-shadow: inset 0 10px 28px rgba(148, 163, 184, 0.22), inset 0 -8px 22px rgba(148, 163, 184, 0.16);
+      background: radial-gradient(ellipse 84% 72% at 50% 38%, rgba(255, 255, 255, 0.86) 0%, rgba(232, 239, 246, 0.56) 62%, transparent 100%);
+      box-shadow: none;
       transition: background 0.35s ease;
     }
     html[data-theme="dark"] .vita-3d-viewport {
-      background: radial-gradient(ellipse 88% 72% at 50% 34%, #2c3748 0%, #1d2532 58%, #111722 100%);
-      box-shadow: inset 0 12px 34px rgba(4, 8, 16, 0.56), inset 0 -10px 26px rgba(4, 8, 16, 0.44);
+      background: radial-gradient(ellipse 84% 72% at 50% 38%, rgba(24, 38, 62, 0.66) 0%, rgba(12, 18, 32, 0.36) 64%, transparent 100%);
+      box-shadow: none;
     }
     .anatomy-3d-host { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -741,8 +825,60 @@
     .dome-ctrl-btn.is-rose { box-shadow: var(--shadow-pressed-sm); color: var(--neu-rose); border-color: var(--neu-rose-soft); }
 
     .mdt-bento-sub {
-      background: var(--neu-bg); border-radius: 22px; border: 1px solid var(--neu-border-soft);
-      box-shadow: var(--shadow-raised-sm); padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;
+      background: transparent; border-radius: 0; border: none; border-left: 1.5px solid var(--hairline);
+      box-shadow: none; padding: 0.25rem 0 0.25rem 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;
+    }
+    .mdt-vdo-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; width: 100%;
+      padding: 0.55rem 0.75rem; border-radius: 14px; background: transparent; border: none; border-bottom: 1px solid transparent;
+      box-shadow: none; color: var(--neu-text-sub); text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif; font-size: 12.5px; font-weight: 500; line-height: 1.42; cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .mdt-vdo-btn:hover { color: var(--neu-teal); background: rgba(15, 118, 110, 0.06); }
+    .mdt-vdo-btn.is-active {
+      background: rgba(15, 118, 110, 0.09);
+      color: var(--neu-teal);
+      font-weight: 600;
+      border-bottom-color: var(--neu-teal);
+    }
+
+    .mdt-preview-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px;
+      overflow: hidden; background: #0c1322; cursor: pointer;
+      box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.28);
+    }
+    .mdt-preview-stage:hover .mdt-play-ring { transform: scale(1.08); background: rgba(15, 118, 110, 0.92); }
+    .mdt-play-ring {
+      width: 54px; height: 54px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.64); backdrop-filter: blur(10px); border: 1.5px solid rgba(255, 255, 255, 0.52);
+      color: #ffffff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .myth-card {
+      background: transparent; border-radius: 0; border: none; border-left: 1.5px solid var(--hairline);
+      box-shadow: none; padding: 0.4rem 0 0.4rem 1rem;
+    }
+
+    /* ========================================================================
+     * 3B. 100% MOBILE RESPONSIVE POLISH (360px - 640px RETINA OPTIMIZATION)
+     * ======================================================================== */
+    @media (max-width: 640px) {
+      header.sticky { padding-left: 0.5rem; padding-right: 0.5rem; }
+      .neu-nav { padding: 0.4rem 0.6rem; gap: 0.35rem; }
+      .web-lang-switch { min-width: 76px; min-height: 36px; }
+      .web-lang-opt { padding: 3px 7px; font-size: 10.5px; }
+      .sparkle-switch { --sw-w: 58px; --sw-h: 34px; }
+      .hero-peach-stage { min-height: 360px; padding: 1.25rem !important; border-radius: 24px; }
+      #rcPledgedVal, #rcDonatedVal, #rcTransplantedVal, #rcWaitingVal {
+        font-size: clamp(1.5rem, 6.8vw, 2.15rem) !important;
+      }
+      .neu-card { padding-top: 1.25rem !important; padding-bottom: 1.5rem !important; }
+      .mdt-bento-sub { padding-left: 0.75rem; }
+      .vita-3d-viewport { height: 390px; min-height: 350px; border-radius: 22px; }
+      .dome-ctrl-strip { gap: 5px; }
+      .dome-ctrl-btn { padding: 6px 10px; font-size: 11px; min-height: 36px; }
+      .web-arc-float { width: min(95vw, 420px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
     }
     .mdt-vdo-btn {
       display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; width: 100%;
@@ -1016,7 +1152,8 @@
       filter: drop-shadow(0 0 8px var(--arc-color, #2dd4bf));
     }
     .neu-card.is-arc-focused {
-      box-shadow: 0 0 0 2.5px rgba(94, 234, 212, 0.65), var(--shadow-raised-lg) !important;
+      border-bottom-color: var(--neu-teal) !important;
+      box-shadow: none !important;
     }
 
     .web-toast {
@@ -1125,9 +1262,9 @@
       </div>
 
       <div class="relative z-20 mt-auto space-y-3 sm:space-y-4">
-        <h1 class="hero-title-grad font-display text-3xl sm:text-5xl lg:text-6xl leading-tight m-0">
+        <h1 class="hero-title-grad font-serifRoyal text-5xl sm:text-6xl lg:text-7xl leading-[0.94] m-0">
           organ cloud 2.0<br />
-          <span id="heroTitleSub" class="i18n-swap text-xl sm:text-3xl lg:text-4xl">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ</span>
+          <span id="heroTitleSub" class="i18n-swap font-display text-lg sm:text-3xl lg:text-4xl block mt-1.5">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ</span>
         </h1>
 
         <p id="heroDescText" class="i18n-swap text-xs sm:text-sm lg:text-base text-white/95 leading-relaxed m-0 max-w-2xl" style="text-shadow: 0 2px 12px rgba(4, 10, 26, 0.9);">
@@ -1152,7 +1289,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-rose);">01 • THAI RED CROSS LIVE STATS</span>
-              <h2 id="rcTitleHeading" class="i18n-swap font-display font-extrabold text-base sm:text-xl m-0">สถิติศูนย์รับบริจาคอวัยวะ สภากาชาดไทย</h2>
+              <div class="serif-emerald-gold text-3xl sm:text-4xl leading-none mt-0.5">Thai Red Cross Registry</div>
+              <h2 id="rcTitleHeading" class="i18n-swap font-display font-medium text-sm sm:text-base m-0 mt-1" style="color: var(--neu-text-sub);">สถิติศูนย์รับบริจาคอวัยวะ สภากาชาดไทย</h2>
             </div>
             <span id="rcDateBadge" class="font-mono text-[9.5px] font-bold px-2.5 py-1 rounded-full" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">ข้อมูล ณ 31 ต.ค. 2569 • อัปเดตทุกวันที่ 15</span>
           </div>
@@ -1196,7 +1334,8 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">02 • EVIDENCE-BASED CLARITY</span>
-            <h2 id="mythTitleHeading" class="i18n-swap font-display font-extrabold text-base sm:text-xl m-0">ไข 4 ข้อข้องใจยอดฮิต (Myth vs. Fact)</h2>
+            <div class="serif-emerald-gold text-3xl sm:text-4xl leading-none mt-0.5">Myth vs. Fact</div>
+            <h2 id="mythTitleHeading" class="i18n-swap font-display font-medium text-sm sm:text-base m-0 mt-1" style="color: var(--neu-text-sub);">ไข 4 ข้อข้องใจยอดฮิต (Myth vs. Fact)</h2>
           </div>
           <button id="btnPlayMythVoice" type="button" class="neu-btn touch-target px-3.5 py-2 text-[11.5px] font-display font-bold" style="color: var(--neu-teal);">
             <span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -1204,11 +1343,20 @@
           </button>
         </div>
 
-        <div id="mythCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+        <div id="mythCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs"></div>
       </section>
 
       <!-- UNIFIED SINGLE CARD: ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%) -->
-      <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 anatomy-unified-card" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
+      <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 space-y-4" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">03 • INTERACTIVE ANATOMY 3D • 1 DONOR = 8 LIVES</span>
+            <h2 class="serif-emerald-gold text-3xl sm:text-5xl leading-none m-0 mt-0.5">Anatomy 3D</h2>
+          </div>
+          <span class="font-mono text-[10px]" style="color: var(--neu-text-muted);">8 ORGANS • LIVE VITALS • TH / EN</span>
+        </div>
+
+        <div class="anatomy-unified-card">
         <div class="anatomy-left-pane">
           <div class="vita-3d-viewport">
             <div id="anatomy3DHost" class="anatomy-3d-host"></div>
@@ -1258,11 +1406,12 @@
         </div>
 
         <div id="organDetailBox" class="anatomy-right-pane neu-inset p-4 sm:p-5 space-y-3"></div>
+        </div>
       </section>
 
       <!-- 🔒 LOCKED SECTION: #sec-performance -->
       <section id="sec-performance" data-locked="true" class="neu-card bento-span-8 p-5 sm:p-6 flex flex-col justify-between gap-4" aria-label="ผลการดำเนินงาน อวัยวะและดวงตา และ NOED Dashboard">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 items-stretch">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 items-stretch">
           <div class="neu-inset p-4 sm:p-5 flex flex-col justify-between gap-4">
             <div class="space-y-1">
               <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">ORGAN &amp; EYE PERFORMANCE</span>
@@ -1285,7 +1434,7 @@
           <div class="neu-inset p-4 sm:p-5 flex flex-col justify-between gap-4">
             <div class="space-y-1">
               <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-sky);">PROACTIVE DONOR SYSTEM</span>
-              <h2 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">NOED Dashboard</h2>
+              <h2 class="serif-emerald-gold text-2xl sm:text-3xl m-0 leading-none">NOED Dashboard</h2>
               <p id="perfSub2" class="i18n-swap text-xs font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">(โปรแกรมบันทึกข้อมูลผู้บริจาคเชิงรุก)</p>
             </div>
             <div class="space-y-2.5 pt-1">
@@ -1331,8 +1480,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           <div class="lg:col-span-7">
             <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">05 • MULTIDISCIPLINARY TEAM : MDT</span>
-            <h2 class="font-display font-extrabold text-base sm:text-xl m-0">Multidisciplinary Team : MDT</h2>
-            <p id="mdtIntroDesc" class="i18n-swap text-xs sm:text-[13px] m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
+            <h2 class="serif-emerald-gold text-3xl sm:text-5xl m-0 leading-none mt-0.5">Multidisciplinary Team : MDT</h2>
+            <p id="mdtIntroDesc" class="i18n-swap text-xs sm:text-[13px] m-0 mt-1.5 leading-relaxed" style="color: var(--neu-text-sub);">
               พลังความร่วมมือของทีมสหวิชาชีพด้านการรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมคลังวิดีโอองค์ความรู้เฉพาะทาง
             </p>
           </div>
@@ -1363,44 +1512,44 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           <div class="mdt-bento-sub">
             <div class="space-y-2.5">
               <div>
-                <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Coordinators</h3>
-                <p id="mdtDescCoord" class="i18n-swap text-xs m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                <h3 class="serif-emerald-gold text-2xl sm:text-3xl m-0 leading-none">Transplant Coordinators</h3>
+                <p id="mdtDescCoord" class="i18n-swap text-xs m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
                   ให้คำปรึกษาแนะนำแก่ผู้ป่วยก่อนและหลังปลูกถ่ายอวัยวะแบบองค์รวม และการรับบริจาคอวัยวะจากญาติผู้เสียชีวิตสมองตาย
                 </p>
               </div>
-              <div id="mdtCoordBtns" class="space-y-2"></div>
+              <div id="mdtCoordBtns" class="space-y-1"></div>
             </div>
-            <div id="mdtCoordPlayer" class="neu-inset p-3 space-y-2"></div>
+            <div id="mdtCoordPlayer" class="pt-2 space-y-2"></div>
           </div>
 
           <div class="mdt-bento-sub">
             <div class="space-y-2.5">
               <div>
-                <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Ward</h3>
-                <p id="mdtDescWard" class="i18n-swap text-xs m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                <h3 class="serif-emerald-gold text-2xl sm:text-3xl m-0 leading-none">Transplant Ward</h3>
+                <p id="mdtDescWard" class="i18n-swap text-xs m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
                   บริการดูแลผู้ป่วยโดยพยาบาลเชี่ยวชาญเฉพาะทาง หอผู้ป่วยปลูกถ่ายอวัยวะ และผู้ป่วยปลูกถ่ายไขกระดูก
                 </p>
               </div>
-              <div id="mdtWardBtns" class="space-y-2"></div>
+              <div id="mdtWardBtns" class="space-y-1"></div>
             </div>
-            <div id="mdtWardPlayer" class="neu-inset p-3 space-y-2"></div>
+            <div id="mdtWardPlayer" class="pt-2 space-y-2"></div>
           </div>
 
           <div class="mdt-bento-sub">
             <div class="space-y-2.5">
               <div>
-                <h3 class="font-display font-extrabold text-sm sm:text-base m-0" style="color: var(--neu-teal);">Transplant Teams</h3>
-                <p id="mdtDescTeams" class="i18n-swap text-xs m-0 mt-0.5 leading-relaxed" style="color: var(--neu-text-sub);">
+                <h3 class="serif-emerald-gold text-2xl sm:text-3xl m-0 leading-none">Transplant Teams</h3>
+                <p id="mdtDescTeams" class="i18n-swap text-xs m-0 mt-1 leading-relaxed" style="color: var(--neu-text-sub);">
                   ทีมศัลยแพทย์ วิสัญญีแพทย์ อายุรแพทย์ และผู้เชี่ยวชาญสหสาขาในการผ่าตัดและดูแลผู้ป่วยปลูกถ่ายอวัยวะ
                 </p>
               </div>
-              <div id="mdtTeamBtns" class="space-y-2"></div>
+              <div id="mdtTeamBtns" class="space-y-1"></div>
             </div>
-            <div id="mdtTeamPlayer" class="neu-inset p-3 space-y-2"></div>
+            <div id="mdtTeamPlayer" class="pt-2 space-y-2"></div>
           </div>
         </div>
       </section>
@@ -1410,7 +1559,7 @@
       <section id="sec-hall-of-fame" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="Hall of fame">
         <div class="space-y-1.5 min-w-0">
           <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-amber);">06 • HALL OF FAME</span>
-          <h2 class="font-display font-extrabold text-lg sm:text-xl m-0 leading-snug">Hall of fame</h2>
+          <h2 class="serif-emerald-gold text-3xl sm:text-4xl m-0 leading-none">Hall of fame</h2>
           <p id="hofSubText" class="i18n-swap text-xs sm:text-sm font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">ให้ความงามที่แท้จริง ของคุณเปล่งประกาย</p>
         </div>
         <div class="shrink-0">
@@ -1425,7 +1574,7 @@
       <section id="sec-about-us" data-locked="true" class="neu-card bento-span-6 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="about us">
         <div class="space-y-1.5 min-w-0">
           <span class="font-mono text-[10px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">07 • ABOUT US</span>
-          <h2 class="font-display font-extrabold text-lg sm:text-xl m-0 leading-snug">about us</h2>
+          <h2 class="serif-emerald-gold text-3xl sm:text-4xl m-0 leading-none">about us</h2>
           <p id="aboutSubText" class="i18n-swap text-xs sm:text-sm font-medium m-0 leading-relaxed" style="color: var(--neu-text-sub);">สวัสดี, เรา ราชวิถี!</p>
         </div>
         <div class="shrink-0">
@@ -2908,8 +3057,8 @@
 
         if (!cur) {
           var quickPills = EIGHT_ORGANS.map(function (org) {
-            return '<button type="button" data-quick-organ="' + org.id + '" class="neu-btn px-3 py-1.5 text-[11px] font-display font-bold">' +
-              '<span>' + org.icon + '</span><span>' + escapeHtml(isEn ? org.nameEN.split(' ')[0] : org.shortTH) + '</span></button>';
+            return '<button type="button" data-quick-organ="' + org.id + '" class="neu-btn px-3 py-1.5 text-[11.5px] font-display font-medium">' +
+              '<span class="emoji-true-color">' + org.icon + '</span><span>' + escapeHtml(isEn ? org.nameEN.split(' ')[0] : org.shortTH) + '</span></button>';
           }).join('');
 
           organDetailBox.innerHTML =
@@ -2987,10 +3136,12 @@
             '<div class="organ-guide-scroll flex-1 space-y-2.5">' +
               '<div class="flex items-center justify-between gap-2">' +
                 '<div class="flex items-center gap-2.5 min-w-0">' +
-                  '<span class="text-3xl shrink-0">' + cur.icon + '</span>' +
+                  '<span class="emoji-true-color text-3xl shrink-0">' + cur.icon + '</span>' +
                   '<div class="min-w-0 leading-tight">' +
                     '<span class="font-mono text-[10px] font-bold block" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.livesEN : cur.lives) + '</span>' +
-                    '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 truncate">' + escapeHtml(isEn ? cur.nameEN : cur.nameTH) + '</h3>' +
+                    (isEn
+                      ? '<h3 class="serif-emerald-gold text-2xl sm:text-3xl m-0 truncate">' + escapeHtml(cur.nameEN) + '</h3>'
+                      : '<h3 class="font-display font-medium text-lg sm:text-xl m-0 truncate" style="color: var(--neu-text);">' + escapeHtml(cur.shortTH) + ' <span class="serif-emerald-gold text-xl sm:text-2xl ml-1">' + escapeHtml(cur.nameEN) + '</span></h3>') +
                   '</div>' +
                 '</div>' +
                 '<span class="font-mono text-[10.5px] font-bold shrink-0 px-2.5 py-0.5 rounded-full" style="color: var(--neu-rose); background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">' + escapeHtml(isEn ? cur.citEN : cur.cit) + '</span>' +
@@ -3471,7 +3622,7 @@
         state.isDark = dark;
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', dark ? '#1c222b' : '#e6ebf0');
+        if (meta) meta.setAttribute('content', dark ? '#070b14' : '#eef2f7');
         if (themeToggleBtn) themeToggleBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
         if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
         if (themeLabel) themeLabel.textContent = dark ? getT().themeLight : getT().themeDark;
@@ -4084,7 +4235,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.123';
+        window.__COERJ_WEB_VERSION = '2027.124';
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
