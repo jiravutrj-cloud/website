@@ -1,30 +1,67 @@
 /**
- * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.1 — Module 3/3: Core Runtime)
- * Center of Excellence in Organ Transplantation, Rajavithi Hospital
+ * ============================================================================
+ * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
+ * Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
+ * All Rights Reserved.
  *
- * Key v6.1 Upgrades:
- *  1. 2-Tier Adaptive Auto-Performance Governor:
+ * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.2 — Module 3/3: Core Runtime)
+ * File: anatomy-3d-engine.js (Protected Production Module • Zero Placeholders)
+ * License: Educational & Public Health Information Use Only. Unauthorized copying,
+ *          3D canvas scraping, shader extraction, reverse engineering, or commercial use is prohibited.
+ *
+ * Key v6.2 Upgrades:
+ *  1. Official Rajavithi Hospital IP Protection Layer:
+ *     - Embedded COPYRIGHT_META + Authorized Domain Check (`GEO.verifyAuthorizedHost()`)
+ *     - Anti-Ripping Right-Click / Drag-Save Guard on 3D WebGPU / WebGL2 / 2D Canvas
+ *     - Official Institutional Console Attribution & Layer-3 2D Safe Watermark
+ *  2. 2-Tier Adaptive Auto-Performance Governor:
  *     - Ultra Tier  : 65,536 WebGPU Compute Particles + 3D Divergence-Free Curl Noise + WBOIT
  *     - Smooth Tier : 4,096 WebGPU Compute Particles OR 640 WebGL2 Instanced Particles
  *     - Real-time rolling FPS monitor with hysteresis auto-downgrade / auto-upgrade + manual toggle
- *  2. 3-Layer Anti-Black-Screen Failsafe Architecture (Automatic Runtime Hot-Swap):
+ *  3. 3-Layer Anti-Black-Screen Failsafe Architecture (Automatic Runtime Hot-Swap):
  *     - Layer 1: Native WebGPU with Validation / OOM Error Scope, Device-Lost & Frame-Error Guard
  *     - Layer 2: WebGL2 (GLSL ES 3.00) with Compile/Link Guard & `webglcontextlost` Recovery
  *     - Layer 3: Retina 2D Holographic 360° Interactive Fallback (Zero Black-Screen Guarantee)
- *  3. On-Demand Power Management (`pause()` / `resume()` / `isPaused()`):
+ *  4. On-Demand Power Management (`pause()` / `resume()` / `isPaused()`):
  *     - True 0% CPU/GPU idle standby when paused (cancels requestAnimationFrame across all 3 layers)
  *     - Instant warm resume without recompiling shaders or rebuilding meshes
- *  4. Frameless Retina Display Presentation & Full Bilingual Support (Thai / English)
+ *  5. Frameless Retina Display Presentation & Full Bilingual Support (Thai / English)
  *
  * Requires Module 1 & Module 2 loaded beforehand (async = false):
  *   1. ./anatomy-3d-geometry.js  -> window.__RJA3D_GEO
  *   2. ./anatomy-3d-shaders.js   -> window.__RJA3D_SHADERS
  *   3. ./anatomy-3d-engine.js    -> window.RJCLOUD_ANATOMY_3D
+ * ============================================================================
  */
 (function (global) {
   'use strict';
 
   var STYLE_ID = 'rjcloud-anatomy-3d-style-v6-retina';
+  var ipBannerLogged = false;
+
+  var COPYRIGHT_META = Object.freeze({
+    ownerTH: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    ownerEN: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital, Thailand',
+    shortTH: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D',
+    shortEN: '© 2026–2027 Rajavithi Hospital COE in Organ Transplantation • Anatomy 3D',
+    license: 'Educational & Public Health Use Only — All Rights Reserved (Copyright Act B.E. 2537)',
+    module: 'anatomy-3d-engine.js',
+    version: '6.2.0-ip-protected'
+  });
+
+  function logIpNoticeOnce() {
+    if (ipBannerLogged) return;
+    ipBannerLogged = true;
+    try {
+      if (typeof console !== 'undefined' && console.log) {
+        console.log(
+          '%c © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี %c Vita-Lumina Anatomy 3D v6.2 — สงวนลิขสิทธิ์ ',
+          'background:#0f766e;color:#fff;font-weight:700;padding:3px 7px;border-radius:4px 0 0 4px;',
+          'background:#0f172a;color:#5eead4;padding:3px 7px;border-radius:0 4px 4px 0;'
+        );
+      }
+    } catch (_) {}
+  }
 
   function getGeo() { return global.__RJA3D_GEO || null; }
   function getShaders() { return global.__RJA3D_SHADERS || null; }
@@ -150,7 +187,7 @@
   }
 
   // ==========================================================================
-  // 2. ENGINE MOUNT CONTROLLER (v6.0 ADAPTIVE 2-TIER + 3-LAYER FAILSAFE)
+  // 2. ENGINE MOUNT CONTROLLER (v6.2 IP-PROTECTED + ADAPTIVE 2-TIER + 3-LAYER)
   // ==========================================================================
   function mount(options) {
     options = options || {};
@@ -162,12 +199,17 @@
       throw new Error('RJCLOUD_ANATOMY_3D.mount requires options.hostEl');
     }
 
+    logIpNoticeOnce();
     injectEngineStyles();
 
     if (!GEO) {
       console.warn('[RJCLOUD_ANATOMY_3D] Missing anatomy-3d-geometry.js.');
       hostEl.innerHTML = '<div class="rja3d-wrap"><div class="rja3d-fallback">กรุณาโหลดไฟล์ anatomy-3d-geometry.js ก่อนเริ่มต้นระบบค่ะ</div></div>';
       return { destroy: function () { hostEl.innerHTML = ''; } };
+    }
+
+    if (typeof GEO.verifyAuthorizedHost === 'function') {
+      GEO.verifyAuthorizedHost();
     }
 
     var EIGHT_ORGANS = GEO.EIGHT_ORGANS;
@@ -193,6 +235,7 @@
     hostEl.innerHTML = '';
     var wrapEl = document.createElement('div');
     wrapEl.className = 'rja3d-wrap' + (options.isDark ? ' rja3d-dark' : '');
+    wrapEl.setAttribute('data-copyright', COPYRIGHT_META.shortEN);
 
     var canvasHost = document.createElement('div');
     canvasHost.className = 'rja3d-canvas-host';
@@ -262,6 +305,7 @@
 
     // Top Center: Bilingual Switcher + Adaptive Performance Live Pill
     var showOverlay = options.showOrganOverlay !== undefined ? Boolean(options.showOrganOverlay) : true;
+    var showLangSwitch = options.showLangSwitch !== undefined ? Boolean(options.showLangSwitch) : (options.showLangToggle !== undefined ? Boolean(options.showLangToggle) : true);
     var topCenterBar = document.createElement('div');
     topCenterBar.className = 'rja3d-top-center';
 
@@ -276,6 +320,7 @@
     btnLangEn.type = 'button'; btnLangEn.className = 'rja3d-lang-btn'; btnLangEn.textContent = 'EN';
     langBar.appendChild(btnLangTh);
     langBar.appendChild(btnLangEn);
+    if (!showLangSwitch) langBar.style.display = 'none';
 
     var perfPill = document.createElement('button');
     perfPill.type = 'button';
@@ -398,7 +443,6 @@
     var initCallouts = options.showCallouts !== undefined ? Boolean(options.showCallouts) : true;
     var initPerfMode = (options.performanceMode === 'ultra' || options.performanceMode === 'smooth') ? options.performanceMode : 'auto';
 
-    // Heuristic: start desktop/high-core devices on Ultra 65K, compact/low-core on Smooth 4K (auto-upgrades if fast!)
     function pickInitialWebGpuTier() {
       if (initPerfMode === 'ultra') return 'ultra';
       if (initPerfMode === 'smooth') return 'smooth_gpu';
@@ -450,13 +494,12 @@
       organAnimBlend: {},
       destroyed: false,
       paused: Boolean(options.startPaused),
-      // 3-Layer Backend & 2-Tier Adaptive Performance State
-      backend: 'pending',      // 'webgpu' | 'webgl2' | 'canvas2d'
-      failoverLayer: 0,        // 1 = WebGPU, 2 = WebGL2, 3 = Retina 2D Safe Fallback
+      backend: 'pending',
+      failoverLayer: 0,
       usesCompute: false,
       usesWboit: false,
-      perfMode: initPerfMode,  // 'auto' | 'ultra' | 'smooth'
-      perfTier: pickInitialWebGpuTier(), // 'ultra' | 'smooth_gpu' | 'smooth_gl' | 'fallback_2d'
+      perfMode: initPerfMode,
+      perfTier: pickInitialWebGpuTier(),
       maxGpuParticles: ULTRA_PHOTON_COUNT,
       activeParticleCount: SMOOTH_PHOTON_COUNT,
       curlStrength: 0.42,
@@ -474,7 +517,6 @@
     var domSize = { w: 480, h: 580, dirty: true };
     var lastAnchorPositions = [];
 
-    // Rolling FPS Governor with Anti-Oscillation Hysteresis
     var perfGov = {
       winFrames: 0,
       winStart: 0,
@@ -552,7 +594,6 @@
       perfGov.winFrames = 0;
       perfGov.winStart = now;
 
-      // Auto-governor only switches between Ultra (65K) and Smooth (4K) on WebGPU when perfMode === 'auto'
       if (state.backend === 'webgpu' && state.perfMode === 'auto' && now >= perfGov.cooldownUntil) {
         if (state.perfTier === 'ultra') {
           if (fps < 34) {
@@ -892,7 +933,6 @@
         state.lookAt[k] += (state.targetLookAt[k] - state.lookAt[k]) * ease;
       }
 
-      // Critically-damped spring physics for 3D Exploded View
       var springK = 56.0, damping = 13.5;
       var acc = (state.targetExplode - state.explodeBlend) * springK - state.explodeVel * damping;
       state.explodeVel += acc * dt;
@@ -1075,7 +1115,7 @@
     }
 
     // ------------------------------------------------------------------------
-    // F. POINTER ORBIT, WHEEL ZOOM, 2-FINGER PINCH & CONTROLS BINDING
+    // F. POINTER ORBIT, WHEEL ZOOM, 2-FINGER PINCH & ANTI-RIP GUARD
     // ------------------------------------------------------------------------
     var ptr = { active: false, id: null, type: 'mouse', sx: 0, sy: 0, lx: 0, ly: 0, moved: 0, captured: false, dragging: false };
     var activeTouches = {};
@@ -1086,6 +1126,10 @@
     function computePinchDist(ids) {
       var a = activeTouches[ids[0]], b = activeTouches[ids[1]];
       return (a && b) ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    }
+
+    function onPreventCanvasSave(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
     }
 
     function onPointerDown(e) {
@@ -1225,6 +1269,8 @@
       if (typeof options.onSelectOrgan === 'function') options.onSelectOrgan(nextId);
     }
 
+    canvasHost.addEventListener('contextmenu', onPreventCanvasSave);
+    canvasHost.addEventListener('dragstart', onPreventCanvasSave);
     canvasHost.addEventListener('pointerdown', onPointerDown);
     canvasHost.addEventListener('pointermove', onPointerMove);
     canvasHost.addEventListener('pointerup', onPointerEnd);
@@ -1252,9 +1298,6 @@
 
     // ------------------------------------------------------------------------
     // G. 3-LAYER ANTI-BLACK-SCREEN RENDERER ORCHESTRATION
-    //    Layer 1: WebGPU (Validation + OOM + Device-Lost Guard)
-    //    Layer 2: WebGL2 (GLSL ES 3.00 + Context-Lost Guard)
-    //    Layer 3: Retina 2D Interactive Holographic Fallback (Zero Black Screen)
     // ------------------------------------------------------------------------
     var rafId = null;
     var backendDestroy = null;
@@ -1280,7 +1323,6 @@
       }
     }
 
-    // Shared loop registrar: guarantees 0% CPU/GPU when paused and instant warm resume across all 3 layers
     function registerAndStartLoop(loopId, frameFn, resetTsFn) {
       activeResumeLoop = function () {
         if (state.destroyed || state.paused || activeLoopId !== loopId || rafId) return;
@@ -1296,6 +1338,7 @@
       canvasHost.innerHTML = '';
       var cv = document.createElement('canvas');
       cv.style.cssText = 'display:block;width:100%;height:100%;border:none;outline:none;background:transparent;';
+      cv.setAttribute('data-owner', COPYRIGHT_META.ownerEN);
       canvasHost.appendChild(cv);
       return cv;
     }
@@ -1309,7 +1352,6 @@
       }
     }
 
-    // Seamless Runtime Hot-Swap if a GPU Layer fails after boot
     function escalateToNextLayer(failedLayer, reason) {
       if (state.destroyed) return;
       console.warn('[RJCLOUD_ANATOMY_3D] Layer ' + failedLayer + ' failover triggered:', reason || 'runtime guard');
@@ -1351,7 +1393,6 @@
         return false;
       }
 
-      // Check device storage buffer limits before allocating 65,536-particle buffers (2.1 MB each)
       var maxStorage = (device.limits && device.limits.maxStorageBufferBindingSize) ? device.limits.maxStorageBufferBindingSize : (128 * 1024 * 1024);
       var maxBuf = (device.limits && device.limits.maxBufferSize) ? device.limits.maxBufferSize : (256 * 1024 * 1024);
       var ultraBytes = ULTRA_PHOTON_COUNT * 32;
@@ -1462,7 +1503,6 @@
       var oomErr = await device.popErrorScope();
       if (valErr || oomErr || state.destroyed) return false;
 
-      // Optional WBOIT Transparency Pass (Isolated Validation Scope)
       var wboitEnabled = false;
       var wboitPipe = null, wboitCompBgl = null, wboitCompPipe = null;
       if (compMod) {
@@ -1515,7 +1555,6 @@
         }
       }
 
-      // Allocate GPU Uniform, Spline LUT & Up-To-65,536 Particle Buffers
       device.pushErrorScope('out-of-memory');
       var sceneBuf = device.createBuffer({ size: 192, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       var sceneBg = device.createBindGroup({ layout: sceneBgl, entries: [{ binding: 0, resource: { buffer: sceneBuf } }] });
@@ -1719,7 +1758,6 @@
           var dView = depthTex.createView();
           var enc = device.createCommandEncoder();
 
-          // Compute Pass: Adaptive 65,536 (Ultra) or 4,096 (Smooth) Bio-Photons + 3D Curl Noise
           if (state.photonsEnabled) {
             var cPass = enc.beginComputePass();
             cPass.setPipeline(computePipe);
@@ -1728,7 +1766,6 @@
             cPass.end();
           }
 
-          // Render Pass A: Museum Environment + Opaque Multi-Part Organs
           var passA = enc.beginRenderPass({
             colorAttachments: [{
               view: cView, loadOp: 'clear', storeOp: 'store',
@@ -2057,8 +2094,6 @@
 
     // ========================================================================
     // LAYER 3: RETINA 2D INTERACTIVE HOLOGRAPHIC FALLBACK (ZERO BLACK SCREEN!)
-    //   Supports 360° Orbit, Zoom, Ray Picking, Explode, MRI Line, Cold/Reperf,
-    //   Transplant Kidney, 160 Curl Photons & Projected Clinical Callouts!
     // ========================================================================
     function bootCanvas2DFallback() {
       var cv = createFreshCanvas();
@@ -2111,7 +2146,6 @@
         var dark = state.isDark;
         var peach = state.domeMood === 'peach';
 
-        // 1. Museum Dome Ambient Background (Retina Crisp)
         if (state.showMuseumEnv) {
           var bg = ctx2d.createRadialGradient(w * 0.5, h * 0.30, 12, w * 0.5, h * 0.48, Math.max(w, h) * 0.80);
           if (dark) {
@@ -2129,7 +2163,6 @@
           ctx2d.clearRect(0, 0, w, h);
         }
 
-        // 2. Projected Museum Pedestal Ring
         ctx2d.save();
         ctx2d.strokeStyle = dark ? 'rgba(94, 234, 212, 0.42)' : 'rgba(23, 102, 95, 0.34)';
         ctx2d.lineWidth = 1.6;
@@ -2141,7 +2174,6 @@
         }
         ctx2d.stroke();
 
-        // 3. Projected Holographic Torso Contour Rings (360° True Perspective)
         var bodyFade = Math.max(0.18, 1.0 - state.explodeBlend * 0.65);
         ctx2d.strokeStyle = dark
           ? ('rgba(125, 211, 252,' + (0.28 * bodyFade).toFixed(3) + ')')
@@ -2158,7 +2190,6 @@
           ctx2d.stroke();
         }
 
-        // 4. Depth-Sorted 8 Organs + Transplant Kidney as Luminous Volumetric Spheres
         var drawList = [];
         var isSlicing = state.sliceMode !== 'off';
         var isCoronal = state.sliceMode === 'coronal';
@@ -2221,7 +2252,6 @@
           }
         }
 
-        // 5. Projected 160 Curl-Noise Bio-Photons
         if (state.photonsEnabled) {
           var pMax = Math.min(CANVAS2D_PHOTON_COUNT, GL_PHOTON_COUNT);
           for (var pi = 0; pi < pMax; pi++) {
@@ -2239,7 +2269,6 @@
           }
         }
 
-        // 6. Active MRI Scan / Cross-Section Slicer Laser Plane
         if (isSlicing || state.scanBlend > 0.02) {
           var scanPt = GEO.projectToScreen([0, isSlicing ? state.slicePosY : state.scanY, isCoronal ? state.slicePosZ : 0], vp, w, h);
           if (scanPt.visible) {
@@ -2250,6 +2279,12 @@
             ctx2d.stroke();
           }
         }
+
+        // Subtle Institutional Watermark on Layer-3 2D Safe Fallback
+        ctx2d.fillStyle = dark ? 'rgba(203, 213, 225, 0.36)' : 'rgba(15, 23, 42, 0.30)';
+        ctx2d.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('© RAJAVITHI HOSPITAL COE • ANATOMY 3D', w * 0.5, Math.max(22, h - 22));
         ctx2d.restore();
       }
 
@@ -2261,7 +2296,7 @@
     }
 
     // ------------------------------------------------------------------------
-    // H. PUBLIC CONTROLLER API (100% BACKWARD COMPATIBLE + v6.0 ADAPTIVE API)
+    // H. PUBLIC CONTROLLER API (100% BACKWARD COMPATIBLE + v6.2 IP METADATA)
     // ------------------------------------------------------------------------
     var controller = {
       selectOrgan: function (id, alignCamera) {
@@ -2390,7 +2425,6 @@
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-        // Reset FPS window & active drag state for true 0% CPU/GPU standby
         perfGov.winStart = 0;
         perfGov.winFrames = 0;
         perfGov.lowStreak = 0;
@@ -2433,6 +2467,8 @@
         teardownActiveBackend();
         if (resizeObserver) { try { resizeObserver.disconnect(); } catch (_) {} resizeObserver = null; }
         global.removeEventListener('resize', onWindowResize);
+        canvasHost.removeEventListener('contextmenu', onPreventCanvasSave);
+        canvasHost.removeEventListener('dragstart', onPreventCanvasSave);
         canvasHost.removeEventListener('pointerdown', onPointerDown);
         canvasHost.removeEventListener('pointermove', onPointerMove);
         canvasHost.removeEventListener('pointerup', onPointerEnd);
@@ -2472,15 +2508,12 @@
       activeMeshes = GEO.buildAllMeshes();
       var started = false;
 
-      // Layer 1: Native WebGPU with Validation, OOM & Device-Lost Guard
       try { started = await bootWebGPU(activeMeshes); } catch (_) { started = false; }
 
-      // Layer 2: Automatic WebGL2 (GLSL ES 3.00) with Context-Lost Guard
       if (!started && !state.destroyed) {
         try { started = bootWebGL2(activeMeshes); } catch (_) { started = false; }
       }
 
-      // Layer 3: Retina 2D Interactive Holographic Safe Fallback (Zero Black Screen)
       if (!started && !state.destroyed) {
         started = bootCanvas2DFallback();
       }
@@ -2490,7 +2523,8 @@
   }
 
   global.RJCLOUD_ANATOMY_3D = {
-    version: '6.1.0-adaptive-ultra65k-ondemand-pause',
+    version: '6.2.0-adaptive-ultra65k-ondemand-pause-ip',
+    COPYRIGHT_META: COPYRIGHT_META,
     mount: mount,
     getOrgansData: function () { var g = getGeo(); return g ? g.cloneOrgansData() : []; },
     evalTelemetryWave: function (id, t) { var g = getGeo(); return g ? g.evalTelemetryWave(id, t) : 0; }
