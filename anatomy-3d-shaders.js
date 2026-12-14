@@ -1,19 +1,27 @@
 /**
- * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.0 — Module 2/3: GPU Shaders)
- * Center of Excellence in Organ Transplantation, Rajavithi Hospital
+ * ============================================================================
+ * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
+ * Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
+ * All Rights Reserved.
+ *
+ * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.2 — Module 2/3: GPU Shaders)
+ * File: anatomy-3d-shaders.js (Protected Production Module • Zero Placeholders)
+ * License: Educational & Public Health Information Use Only. Unauthorized copying,
+ *          WGSL/GLSL shader extraction, reverse engineering, or commercial use is prohibited.
  *
  * Responsibilities of Module 2 (`window.__RJA3D_SHADERS`):
- *  1. WGSL_MUSEUM_ENV         : Full-GPU 3D World-Class Science Museum Rotunda (Pearl / Peach + Cryo)
- *  2. WGSL_ANATOMY            : Dual-Entry Fragment Shader (`fs_main` Opaque + `fs_wboit` Transparency)
+ *  1. Official Rajavithi Hospital IP Attribution (`COPYRIGHT_META`)
+ *  2. WGSL_MUSEUM_ENV         : Full-GPU 3D World-Class Science Museum Rotunda (Pearl / Peach + Cryo)
+ *  3. WGSL_ANATOMY            : Dual-Entry Fragment Shader (`fs_main` Opaque + `fs_wboit` Transparency)
  *                               Wet Tissue Dual-Lobe PBR (GGX + Clearcoat), dpdx/dpdy Micro-Normal,
  *                               Analytical Soft AO, SSS, Axial/Coronal MRI Cross-Section Slicer,
  *                               Split-Liver Couinaud Plane & Cold Chain (4°C) -> Reperfusion (37°C)
- *  3. WGSL_WBOIT_COMPOSITE    : Order-Independent Transparency Fullscreen Resolve Pass (`textureLoad`)
- *  4. WGSL_COMPUTE_PHOTONS    : Adaptive WebGPU Compute Shader (`@workgroup_size(64)`) supporting
+ *  4. WGSL_WBOIT_COMPOSITE    : Order-Independent Transparency Fullscreen Resolve Pass (`textureLoad`)
+ *  5. WGSL_COMPUTE_PHOTONS    : Adaptive WebGPU Compute Shader (`@workgroup_size(64)`) supporting
  *                               Ultra Tier (65,536 Particles + 2-Octave 3D Curl Noise) &
  *                               Smooth Tier (4,096 Particles) with Auto Density Alpha Calibration
- *  5. WGSL_PARTICLES          : Retina-Crisp Instanced Bokeh Renderer w/ Vertex-Stage Zero-Cull
- *  6. GLSL_ENV / GLSL_VS / FS : Complete WebGL2 (GLSL ES 3.00) Layer-2 Fallback Shaders
+ *  6. WGSL_PARTICLES          : Retina-Crisp Instanced Bokeh Renderer w/ Vertex-Stage Zero-Cull
+ *  7. GLSL_ENV / GLSL_VS / FS : Complete WebGL2 (GLSL ES 3.00) Layer-2 Fallback Shaders
  *
  * Strictly Mobile-GPU NaN-safe: ascending smoothstep bounds, safePow, safeNorm,
  * uniform control-flow derivatives computed prior to any discard, and premultiplied alpha.
@@ -22,14 +30,26 @@
  *   1. ./anatomy-3d-geometry.js
  *   2. ./anatomy-3d-shaders.js
  *   3. ./anatomy-3d-engine.js
+ * ============================================================================
  */
 (function (global) {
   'use strict';
+
+  var COPYRIGHT_META = Object.freeze({
+    ownerTH: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    ownerEN: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital, Thailand',
+    shortTH: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D Shaders',
+    shortEN: '© 2026–2027 Rajavithi Hospital COE in Organ Transplantation • Anatomy 3D Shaders',
+    license: 'Educational & Public Health Use Only — All Rights Reserved (Copyright Act B.E. 2537)',
+    module: 'anatomy-3d-shaders.js',
+    version: '6.2.0-ip-protected'
+  });
 
   // ==========================================================================
   // 1. WEBGPU WGSL — PASS 0: 3D WORLD-CLASS SCIENCE MUSEUM ROTUNDA ENVIRONMENT
   // ==========================================================================
   var WGSL_MUSEUM_ENV = /* wgsl */`
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     struct SceneUniforms {
       viewProj      : mat4x4<f32>,
       camPos_time   : vec4<f32>, // xyz = camPos, w = time
@@ -330,6 +350,7 @@
   // 2. WEBGPU WGSL — ANATOMY PBR + MICRO-NORMAL + MRI SLICER + WBOIT PASS
   // ==========================================================================
   var WGSL_ANATOMY = /* wgsl */`
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     struct SceneUniforms {
       viewProj      : mat4x4<f32>,
       camPos_time   : vec4<f32>,
@@ -685,6 +706,7 @@
   // 3. WEBGPU WGSL — WBOIT ORDER-INDEPENDENT TRANSPARENCY COMPOSITE PASS
   // ==========================================================================
   var WGSL_WBOIT_COMPOSITE = /* wgsl */`
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     @group(0) @binding(0) var accumTex  : texture_2d<f32>;
     @group(0) @binding(1) var revealTex : texture_2d<f32>;
 
@@ -716,6 +738,7 @@
   // 4. WEBGPU WGSL — ADAPTIVE COMPUTE SHADER (ULTRA 65,536 + 3D CURL / SMOOTH 4,096)
   // ==========================================================================
   var WGSL_COMPUTE_PHOTONS = /* wgsl */`
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     struct ComputeParams {
       timeParams    : vec4<f32>, // x = timeSec, y = physioTime, z = organIdx (0..8), w = isDark
       fxParams      : vec4<f32>, // x = enabled, y = coldBlend, z = reperfActive, w = txBlend
@@ -937,6 +960,7 @@
   // 5. WEBGPU WGSL — RETINA INSTANCED BOKEH BIO-PHOTON RENDERER (UP TO 65,536)
   // ==========================================================================
   var WGSL_PARTICLES = /* wgsl */`
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     struct SceneUniforms {
       viewProj      : mat4x4<f32>,
       camPos_time   : vec4<f32>,
@@ -995,6 +1019,7 @@
   // 6. WEBGL2 (GLSL ES 3.00) LAYER-2 FALLBACK SHADERS (IDENTICAL CLINICAL FX)
   // ==========================================================================
   var GLSL_ENV_VS = `#version 300 es
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     out vec2 vNdc;
     void main() {
       vec2 pts[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
@@ -1004,6 +1029,7 @@
     }`;
 
   var GLSL_ENV_FS = `#version 300 es
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     precision highp float;
     in vec2 vNdc;
     out vec4 fragColor;
@@ -1255,6 +1281,7 @@
     }`;
 
   var GLSL_VS = `#version 300 es
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     layout(location = 0) in vec3 aPos;
     layout(location = 1) in vec3 aNorm;
     layout(location = 2) in vec2 aUv;
@@ -1327,6 +1354,7 @@
     }`;
 
   var GLSL_FS = `#version 300 es
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     precision highp float;
     in vec3 vWorldPos;
     in vec3 vWorldNorm;
@@ -1543,6 +1571,7 @@
     }`;
 
   var GLSL_P_VS = `#version 300 es
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     layout(location = 0) in vec2 aCorner;
     layout(location = 1) in vec4 aPosSize;
     layout(location = 2) in vec4 aColAlpha;
@@ -1565,6 +1594,7 @@
     }`;
 
   var GLSL_P_FS = `#version 300 es
+    // Copyright (c) 2026-2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     precision highp float;
     in vec2 vUv;
     in vec4 vColAlpha;
@@ -1579,9 +1609,10 @@
       fragColor = vec4(rgb * alpha, alpha);
     }`;
 
-  // Export clean namespace for Module 3 (Engine v6.0)
+  // Export clean namespace for Module 3 (Engine v6.2)
   global.__RJA3D_SHADERS = {
-    version: '6.0.0-adaptive-ultra65k-curl-wboit-shaders',
+    version: '6.2.0-adaptive-ultra65k-curl-wboit-shaders-ip',
+    COPYRIGHT_META: COPYRIGHT_META,
     WGSL_MUSEUM_ENV: WGSL_MUSEUM_ENV,
     WGSL_ANATOMY: WGSL_ANATOMY,
     WGSL_WBOIT_COMPOSITE: WGSL_WBOIT_COMPOSITE,
