@@ -63,6 +63,13 @@
           sSfx.async = true;
           document.head.appendChild(sSfx);
 
+          // Omnipresent AI Master Ultra 6.0 (Cross-Domain Clinical Co-Pilot)
+          var sMentor = document.createElement('script');
+          sMentor.src = 'https://learn.coerj.com/clinical-mentor-master.js?v=2027148';
+          sMentor.async = true;
+          sMentor.onerror = function () {};
+          document.head.appendChild(sMentor);
+
           var sTrans = document.createElement('script');
           sTrans.src = './page-transition.js?v=202780';
           sTrans.async = false;
@@ -3080,6 +3087,7 @@
         state.lang = lang;
 
         try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
+        try { window.dispatchEvent(new CustomEvent('rjcloud:lang-change', { detail: { lang: lang, source: 'website' } })); } catch (_) {}
 
         if (state.anatomyController && typeof state.anatomyController.setLanguage === 'function') {
           try { state.anatomyController.setLanguage(lang); } catch (_) {}
@@ -4402,7 +4410,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.128';
+        window.__COERJ_WEB_VERSION = '2027.148';
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
