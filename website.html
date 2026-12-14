@@ -1,9 +1,22 @@
 <!DOCTYPE html>
+<!--
+  ============================================================================
+  © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
+  Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
+  All Rights Reserved.
+
+  Project: website organ cloud 2.0 — Interactive 3D Anatomy Observatory (8 Organs)
+  License: Educational & Public Health Information Use Only. Unauthorized copying,
+           3D geometry/shader extraction, reverse engineering, or commercial use is prohibited.
+  ============================================================================
+-->
 <html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#eef2f7" />
+  <meta name="author" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์" />
+  <meta name="copyright" content="© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital. All Rights Reserved." />
   <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
@@ -1230,11 +1243,64 @@
     }
     .web-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
+    /* Non-Intrusive Translucent Copyright Watermark Inside Anatomy 3D Viewport */
+    .anatomy-ip-watermark {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      z-index: 13;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: var(--neu-text-muted);
+      opacity: 0.86;
+      text-shadow: var(--dome-halo);
+      max-width: calc(100% - 20px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Official Copyright & IP Terms Glass Modal (Light & Dark Adaptive) */
+    #webIpModal {
+      position: fixed;
+      inset: 0;
+      z-index: 165;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 11, 20, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    #webIpModal.hidden { display: none !important; }
+    .web-ip-modal-card {
+      width: min(94vw, 540px);
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 28px;
+      padding: 24px 22px;
+      background: linear-gradient(168deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 245, 251, 0.96) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 32px 72px -18px rgba(15, 23, 42, 0.36);
+      color: var(--neu-text);
+    }
+    html[data-theme="dark"] .web-ip-modal-card {
+      background: linear-gradient(168deg, rgba(20, 29, 46, 0.96) 0%, rgba(10, 15, 26, 0.98) 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 36px 84px -18px rgba(0, 0, 0, 0.82);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .scroll-orb, .dome-dot, .is-mdt-register::after, .web-arc-land-ripple.is-pulsing, .sw-spark-dot { animation: none !important; }
     }
     @media print {
-      #scrollProgressRail, #scrollLightStage, #webArcDockFloat, #webToast { display: none !important; }
+      #scrollProgressRail, #scrollLightStage, #webArcDockFloat, #webToast, #webIpModal { display: none !important; }
     }
   </style>
 </head>
@@ -1459,6 +1525,10 @@
                 <span id="vitColdVal" style="color: var(--neu-teal);">2–4 °C • LIVE</span>
               </div>
             </div>
+
+            <div id="anatomyIpWatermark" class="anatomy-ip-watermark" aria-hidden="true">
+              © ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D
+            </div>
           </div>
 
           <div class="dome-ctrl-strip">
@@ -1653,6 +1723,21 @@
       <!-- 🔒 END LOCKED SECTION: #sec-about-us -->
 
     </div>
+
+    <!-- Official Copyright & Intellectual Property Footer (Bilingual TH / EN) -->
+    <footer id="webCopyrightFooter" class="pt-5 mt-2 border-t text-center space-y-1.5" style="border-color: var(--hairline);">
+      <div id="ipFooterShortText" class="i18n-swap text-xs font-medium" style="color: var(--neu-text-sub);">
+        © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
+      </div>
+      <p id="ipFooterSubText" class="i18n-swap text-[11px] leading-relaxed max-w-2xl mx-auto m-0" style="color: var(--neu-text-muted);">
+        หอสังเกตการณ์กายวิภาค 3 มิติ (Anatomy 3D 8 อวัยวะ), ฉาก Dawn Peach Tree 3D และระบบเสียงบรรยาย AI 2 ภาษา เป็นทรัพย์สินทางปัญญาของโรงพยาบาลราชวิถี จัดทำเพื่อการศึกษาและสาธารณประโยชน์
+      </p>
+      <div class="pt-0.5">
+        <button id="btnOpenWebIpModal" type="button" class="i18n-swap bg-transparent border-0 text-[11.5px] font-medium underline cursor-pointer" style="color: var(--neu-teal);">
+          © รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน
+        </button>
+      </div>
+    </footer>
   </main>
 
   <!-- Floating Parabolic ARC Light-Jump Navigation Dock (5 Website Sections) -->
@@ -1723,8 +1808,8 @@
         </span>
         <span class="arc-lbl">About</span>
       </button>
-    </div>
-  </nav>
+  <!-- Official Copyright & IP Notice Modal (Zero alert()) -->
+  <div id="webIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ข้อมูลลิขสิทธิ์และข้อกำหนดการใช้งาน"></div>
 
   <!-- Floating Toast (Zero alert()) -->
   <div id="webToast" class="web-toast" role="status" aria-live="polite">
@@ -1803,6 +1888,10 @@
           mdtDescTeams: 'ทีมศัลยแพทย์ วิสัญญีแพทย์ อายุรแพทย์ และผู้เชี่ยวชาญสหสาขาในการผ่าตัดและดูแลผู้ป่วยปลูกถ่ายอวัยวะ',
           hofSub: 'ให้ความงามที่แท้จริง ของคุณเปล่งประกาย',
           aboutSub: 'สวัสดี, เรา ราชวิถี!',
+          anatomyWatermark: '© ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D',
+          ipFooterShort: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์',
+          ipFooterSub: 'หอสังเกตการณ์กายวิภาค 3 มิติ (Anatomy 3D 8 อวัยวะ), ฉาก Dawn Peach Tree 3D และระบบเสียงบรรยาย AI 2 ภาษา เป็นทรัพย์สินทางปัญญาของโรงพยาบาลราชวิถี จัดทำเพื่อการศึกษาและสาธารณประโยชน์',
+          ipFooterBtn: '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน',
           toastStopped: 'หยุดเสียงบรรยายแล้วค่ะ',
           toastPlaying: '🔊 กำลังเล่นเสียงสตูดิโอ 24kHz: ',
           toastBackView: 'หมุนสู่มุมด้านหลัง — ชมไตคู่ ต่อมหมวกไต และกระดูกสันหลังค่ะ',
@@ -1860,6 +1949,10 @@
           mdtDescTeams: 'Surgeons, anesthesiologists, physicians, and allied specialists dedicated to transplant surgery and long-term patient care.',
           hofSub: 'Let your true beauty shine bright',
           aboutSub: 'Hello, we are Rajavithi!',
+          anatomyWatermark: '© Rajavithi Hospital COE in Organ Transplantation • Anatomy 3D',
+          ipFooterShort: '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved',
+          ipFooterSub: 'Interactive 3D Anatomy Observatory (8 Organs), Dawn Peach Tree 3D, and bilingual 24kHz AI audio guides are intellectual property of Rajavithi Hospital for education and public benefit.',
+          ipFooterBtn: '© Intellectual Property & Terms of Use',
           toastStopped: 'Narration stopped',
           toastPlaying: '🔊 Playing 24kHz Studio Audio: ',
           toastBackView: 'Rotated to Posterior View — Kidneys, Adrenals & Spine',
@@ -2998,6 +3091,10 @@
         setText('mdtDescTeams', t.mdtDescTeams);
         setText('hofSubText', t.hofSub);
         setText('aboutSubText', t.aboutSub);
+        setText('anatomyIpWatermark', t.anatomyWatermark);
+        setText('ipFooterShortText', t.ipFooterShort);
+        setText('ipFooterSubText', t.ipFooterSub);
+        setText('btnOpenWebIpModal', t.ipFooterBtn);
 
         if (btnAllOrgans) btnAllOrgans.textContent = t.domeAllBtn;
         if (btnToggleSolo) btnToggleSolo.textContent = t.domeSoloBtn;
@@ -3958,6 +4055,18 @@
           });
         }
 
+        // Anti-ripping right-click & drag-save guard on 3D Anatomy & Hero Peach viewports
+        [anatomy3DHost, heroPeachHost].forEach(function (el) {
+          if (!el) return;
+          el.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+          el.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+        });
+
+        var btnOpenIp = document.getElementById('btnOpenWebIpModal');
+        if (btnOpenIp) {
+          btnOpenIp.addEventListener('click', openWebIpModal);
+        }
+
         // Spatial 3D Anatomy Co-Pilot Bridge: Receive Live Commands from AI Master Ultra 7.0
         window.addEventListener('rjcloud:anatomy-command', function (ev) {
           var detail = (ev && ev.detail) || {};
@@ -4362,6 +4471,43 @@
       // ======================================================================
       // 11. BOOTSTRAP ON LOAD
       // ======================================================================
+      function openWebIpModal() {
+        var modal = document.getElementById('webIpModal');
+        if (!modal) return;
+        var isEn = state.lang === 'en';
+        modal.classList.remove('hidden');
+        modal.innerHTML =
+          '<div class="web-ip-modal-card space-y-4">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div>' +
+                '<div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--neu-teal);">INTELLECTUAL PROPERTY &amp; COPYRIGHT NOTICE</div>' +
+                '<h2 class="serif-emerald-gold text-3xl leading-tight m-0 mt-0.5">' + (isEn ? 'Copyright &amp; Usage Terms' : 'ลิขสิทธิ์และข้อกำหนดการใช้งาน') + '</h2>' +
+              '</div>' +
+              '<button id="btnCloseWebIp" type="button" class="neu-btn w-9 h-9 p-0 text-sm" aria-label="Close">✕</button>' +
+            '</div>' +
+            '<div class="neu-inset pl-4 space-y-2 text-xs sm:text-sm leading-relaxed" style="border-left-color:var(--neu-teal);color:var(--neu-text-sub);">' +
+              '<p class="m-0 font-semibold" style="color:var(--neu-text);">' + escapeHtml(getT().ipFooterShort) + '</p>' +
+              '<p class="m-0">' + (isEn
+                ? 'The Organ Cloud 2.0 website, Interactive 3D Anatomy Observatory (8 organs, custom WebGPU/WebGL shaders & vitals visualizer), Dawn Peach Tree 3D sanctuary, and bilingual 24kHz narration scripts are the exclusive intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.'
+                : 'เว็บไซต์ organ cloud 2.0, หอสังเกตการณ์กายวิภาค 3 มิติ (Anatomy 3D ครบ 8 อวัยวะ พร้อมเอนจิน WebGPU/WebGL และจอมอนิเตอร์สัญญาณชีพ), ฉากต้นดอกท้อ 3 มิติ และชุดบทบรรยายเสียง AI 24kHz สองภาษา เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์') + '</p>' +
+            '</div>' +
+            '<ul class="m-0 pl-5 space-y-1.5 text-xs leading-relaxed" style="color:var(--neu-text-sub);">' +
+              '<li>' + (isEn ? 'Provided strictly for medical education, public health awareness, and non-commercial academic reference.' : 'จัดทำขึ้นเพื่อการศึกษาทางการแพทย์ การเผยแพร่ความรู้ด้านการบริจาคอวัยวะ และสาธารณประโยชน์เท่านั้น') + '</li>' +
+              '<li>' + (isEn ? 'Copying, extracting 3D organ geometry/shaders, scraping audio assets, or commercial redistribution without written consent is prohibited.' : 'ห้ามคัดลอก ดึงโครงสร้างโมเดล/เชดเดอร์อวัยวะ 3 มิติ ดาวน์โหลดชุดเสียงไปดัดแปลง หรือนำไปใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร') + '</li>' +
+              '<li>' + (isEn ? 'Protected under the Copyright Act B.E. 2537 (Thailand). Official Thai Red Cross statistics are credited to organdonate.redcross.or.th.' : 'ได้รับความคุ้มครองตาม พ.ร.บ. ลิขสิทธิ์ พ.ศ. 2537 ทั้งนี้สถิติการบริจาคอวัยวะอ้างอิงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย') + '</li>' +
+            '</ul>' +
+            '<div class="pt-1 text-right">' +
+              '<button id="btnOkWebIp" type="button" class="is-teal-glass px-5 py-2 text-xs">' + (isEn ? 'Understood' : 'รับทราบและปิดหน้าต่าง') + '</button>' +
+            '</div>' +
+          '</div>';
+        var closeFn = function () { modal.classList.add('hidden'); };
+        var b1 = document.getElementById('btnCloseWebIp');
+        var b2 = document.getElementById('btnOkWebIp');
+        if (b1) b1.addEventListener('click', closeFn);
+        if (b2) b2.addEventListener('click', closeFn);
+        modal.onclick = function (ev) { if (ev.target === modal) closeFn(); };
+      }
+
       async function recordWebsiteVisitOnce() {
         if (!window.__COERJ_WEB_REAL_HOST) return;
         // Count every single website visit immediately (no device/session restriction)
@@ -4419,7 +4565,14 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.149';
+        window.__COERJ_WEB_VERSION = '2027.182';
+        try {
+          console.log(
+            '%c © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี %c website organ cloud 2.0 (Anatomy 3D) — สงวนลิขสิทธิ์ ',
+            'background:#0f766e;color:#fff;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px;',
+            'background:#0f172a;color:#5eead4;padding:4px 8px;border-radius:0 4px 4px 0;'
+          );
+        } catch (_) {}
         if (document.body) document.body.dataset.mounted = 'true';
         try { applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false); } catch (_) {}
         try { applyWebsiteCopyNow(); } catch (_) {}
