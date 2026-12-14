@@ -1,24 +1,69 @@
 /**
- * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.0 — Module 1/3: Geometry, 65K Seeds & I18N)
- * Center of Excellence in Organ Transplantation, Rajavithi Hospital
+ * ============================================================================
+ * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
+ * Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
+ * All Rights Reserved.
+ *
+ * organ cloud 2.0 — Vita-Lumina 3D Anatomy Engine (v6.2 — Module 1/3: Geometry, 65K Seeds & I18N)
+ * File: anatomy-3d-geometry.js (Protected Production Module • Zero Placeholders)
+ * License: Educational & Public Health Information Use Only. Unauthorized copying,
+ *          3D procedural organ geometry extraction, reverse engineering, or commercial use is prohibited.
  *
  * Responsibilities of Module 1 (`window.__RJA3D_GEO`):
- *  1. 2-Tier Adaptive Performance Profiles:
- *     - Ultra Tier  : 65,536 WebGPU Compute Particles + 3D Divergence-Free Curl Noise + WBOIT
- *     - Smooth Tier : 4,096 WebGPU Compute Particles OR 640 WebGL2 Instanced Particles
- *     - Tier-3 Safe : 160-Particle Retina 2D Holographic Fallback (Zero Black-Screen Guarantee)
- *  2. Full Bilingual (TH / EN) Organ Metadata, Clinical Callout Anchors & Frameless HUD Dictionary
- *  3. Zero-Dependency 3D Vector, Mat4, Projection, Ray-Sphere Picking & 3D Curl Noise Evaluators
- *  4. Pre-Sampled GPU Spline Lookup Table (LUT) & Deterministic 65,536-Particle Seed Generator
- *  5. Outward-Verified CCW Multi-Part Mesh Builder & All 14 Anatomical / Museum Meshes
+ *  1. Official Rajavithi Hospital IP Attribution (`COPYRIGHT_META`) & Soft Domain Guard
+ *  2. 2-Tier Adaptive Performance Profiles (Ultra 65K + Curl / Smooth 4K / WebGL2 640 / 2D Safe)
+ *  3. Full Bilingual (TH / EN) Organ Metadata, Clinical Callout Anchors & Frameless HUD Dictionary
+ *  4. Zero-Dependency 3D Vector, Mat4, Projection, Ray-Sphere Picking & 3D Curl Noise Evaluators
+ *  5. Pre-Sampled GPU Spline Lookup Table (LUT) & Deterministic 65,536-Particle Seed Generator
+ *  6. Outward-Verified CCW Multi-Part Mesh Builder & All 14 Anatomical / Museum Meshes
  *
  * Load order (async = false):
  *   1. ./anatomy-3d-geometry.js
  *   2. ./anatomy-3d-shaders.js
  *   3. ./anatomy-3d-engine.js
+ * ============================================================================
  */
 (function (global) {
   'use strict';
+
+  var COPYRIGHT_META = Object.freeze({
+    ownerTH: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    ownerEN: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital, Thailand',
+    shortTH: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D',
+    shortEN: '© 2026–2027 Rajavithi Hospital COE in Organ Transplantation • Anatomy 3D',
+    license: 'Educational & Public Health Use Only — All Rights Reserved (Copyright Act B.E. 2537)',
+    module: 'anatomy-3d-geometry.js',
+    version: '6.2.0-ip-protected'
+  });
+
+  /**
+   * Verify whether the current runtime host is an authorized Rajavithi / Organ Cloud domain.
+   * Allows production domains, GitHub Pages, localhost, and sandbox previews cleanly;
+   * logs an official copyright notice if hotlinked or embedded on an unauthorized domain.
+   */
+  function verifyAuthorizedHost() {
+    try {
+      var loc = global.location;
+      if (!loc) return { authorized: true, host: '' };
+      var host = String(loc.hostname || '').toLowerCase();
+      var proto = String(loc.protocol || '').toLowerCase();
+      var isAllowed =
+        !host ||
+        loc.origin === 'null' ||
+        proto === 'file:' ||
+        proto === 'about:' ||
+        proto === 'blob:' ||
+        /(^|\.)(coerj\.com|github\.io|pages\.dev|googleusercontent\.com|usercontent\.goog|webcontainer|stackblitz)$/i.test(host) ||
+        host === 'localhost' ||
+        host === '127.0.0.1';
+      if (!isAllowed && typeof console !== 'undefined' && console.warn) {
+        console.warn('[RJCLOUD IP GUARD] Unauthorized host detected (' + host + '). ' + COPYRIGHT_META.shortEN);
+      }
+      return { authorized: isAllowed, host: host };
+    } catch (_) {
+      return { authorized: true, host: '' };
+    }
+  }
 
   var FOV_RAD = 39 * Math.PI / 180;
   var TAN_HALF_Y = Math.tan(FOV_RAD * 0.5);
@@ -577,9 +622,6 @@
   }
 
   // Deterministic GPU Compute Seed Buffer supporting up to 65,536 Particles (Ultra Tier)
-  // Layout per particle (32 bytes = 8 floats):
-  //   seedA = [phase, speed, lane, sizeBase]
-  //   seedB = [jitterA, jitterB, randA, sideSign]
   function buildComputeSeedData(count) {
     var n = count || ULTRA_PHOTON_COUNT;
     var buf = new Float32Array(n * 8);
@@ -722,7 +764,6 @@
         r = isDark ? 0.36 : 0.12; g = isDark ? 0.96 : 0.64; b = isDark ? 0.88 : 0.58;
       }
 
-      // Apply organic 3D Curl Noise turbulence on WebGL2 / 2D fallback too
       if (curlAmp > 0.01) {
         var curl = evalCurlNoise3D(x, y, zPos, timeSec * flowRate);
         var swirlScale = 0.036 * curlAmp * (1.0 - coldBlend * 0.75);
@@ -954,6 +995,7 @@
   var cachedMeshes = null;
   function buildAllMeshes() {
     if (cachedMeshes) return cachedMeshes;
+    verifyAuthorizedHost();
     var meshes = {};
 
     // A. Seamless Holographic Glass Human Sculpture
@@ -1211,7 +1253,9 @@
   }
 
   global.__RJA3D_GEO = {
-    version: '6.0.0-adaptive-ultra65k-curl-3tier',
+    version: '6.2.0-adaptive-ultra65k-curl-3tier-ip',
+    COPYRIGHT_META: COPYRIGHT_META,
+    verifyAuthorizedHost: verifyAuthorizedHost,
     FOV_RAD: FOV_RAD,
     TAN_HALF_Y: TAN_HALF_Y,
     QUAD_CORNERS: QUAD_CORNERS,
