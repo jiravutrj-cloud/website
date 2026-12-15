@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <!--
   ============================================================================
@@ -78,7 +79,7 @@
 
           // Omnipresent AI Master Ultra 7.0 (Spatial 3D Anatomy Co-Pilot)
           var sMentor = document.createElement('script');
-          sMentor.src = 'https://learn.coerj.com/clinical-mentor-master.js?v=2027149';
+          sMentor.src = 'https://learn.coerj.com/clinical-mentor-master.js?v=2027155';
           sMentor.async = true;
           sMentor.onerror = function () {};
           document.head.appendChild(sMentor);
@@ -103,7 +104,7 @@
           };
           document.head.appendChild(sPeach);
 
-          var ANATOMY_VER = '202791';
+          var ANATOMY_VER = '2027188';
           var anatomyModules = [
             './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
             './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
@@ -1808,6 +1809,9 @@
         </span>
         <span class="arc-lbl">About</span>
       </button>
+    </div>
+  </nav>
+
   <!-- Official Copyright & IP Notice Modal (Zero alert()) -->
   <div id="webIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ข้อมูลลิขสิทธิ์และข้อกำหนดการใช้งาน"></div>
 
@@ -1829,7 +1833,7 @@
     (function () {
       'use strict';
 
-      var AUDIO_CACHE_VER = '202799';
+      var AUDIO_CACHE_VER = '2027188';
       var LANG_STORAGE_KEY = 'rjcloud_lang_v2';
       var WORKER_TTS_ENDPOINT = 'https://organ-cloud-api.jiravut-rj.workers.dev';
       var GAS_TTS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec';
@@ -2475,15 +2479,16 @@
       ];
 
       // แยกชุดไฟล์เสียงชัดเจนตามภาษา (เลือกไทยเล่นเฉพาะไทย • เลือก EN เล่นเฉพาะ EN)
+      // อัปเดตบทเสียงให้ตรงกับไฟล์ audio/website-b1..b5-en.wav รุ่นใหม่ (Anatomy 3D + AI Master 7.0 + ลิขสิทธิ์ รพ.ราชวิถี)
       var WEBSITE_WELCOME_BY_LANG = {
         th: [
-          { key: 'web_b1', edgeFile: 'website-b1', lang: 'th-TH', gapAfterMs: 220, text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... จากจุดเริ่มต้นของโรงพยาบาลแห่งแรกในประเทศไทย ที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียว ในปี ค.ศ. 1989... สู่มาตรฐานการดูแลระดับสากลในปี 2027 ค่ะ' },
-          { key: 'web_b2', edgeFile: 'website-b2', lang: 'th-TH', gapAfterMs: 220, text: 'บนเว็บไซต์นี้ ท่านสามารถเรียนรู้เรื่องราวของอวัยวะทั้ง 8 ชนิด ผ่านภาพจำลองร่างกายสามมิติที่หมุนดูได้รอบทิศทาง... พร้อมคำอธิบายและเสียงบรรยายภาษาไทยและภาษาอังกฤษที่เข้าใจง่าย ครบทั้งการทำงานของอวัยวะ อาการเมื่ออวัยวะเสื่อม และวิธีดูแลตนเองหลังปลูกถ่าย... เพื่อสะท้อนความจริงว่า หนึ่งผู้บริจาค สามารถต่อชีวิตใหม่ได้ถึงแปดชีวิตค่ะ... พร้อมสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ที่อัปเดตทุกวันที่ 15 ของทุกเดือน... และไขสี่ข้อข้องใจยอดฮิตด้วยข้อเท็จจริงทางการแพทย์ค่ะ' },
-          { key: 'web_b3', edgeFile: 'website-b3', lang: 'th-TH', gapAfterMs: 0, text: 'นอกจากนี้ เรายังรวบรวมผลการดำเนินงานด้านอวัยวะและดวงตา... โปรแกรม NOED Dashboard บันทึกข้อมูลผู้บริจาคเชิงรุก... ศูนย์การเรียนย้อนหลังทั้งวิดีโอ สไลด์ และภาพการอบรม... คลังความรู้จากทีมสหวิชาชีพ Multidisciplinary Team และการลงทะเบียน MDT Conference 2027... รวมถึงคอลัมน์ Hall of Fame และ About Us ของโรงพยาบาลราชวิถีค่ะ... เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต... ขอบคุณค่ะ' }
+          { key: 'web_b1', edgeFile: 'website-b1', lang: 'th-TH', gapAfterMs: 220, text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... จากจุดเริ่มต้นของโรงพยาบาลแห่งแรกในประเทศไทย ที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียว ในปี ค.ศ. 1989... สู่แพลตฟอร์มความรู้และสาธารณประโยชน์มาตรฐานปี 2027 ค่ะ' },
+          { key: 'web_b2', edgeFile: 'website-b2', lang: 'th-TH', gapAfterMs: 220, text: 'ในรุ่นอัปเดตล่าสุด ท่านสามารถสำรวจหอสังเกตการณ์กายวิภาคสามมิติ อะนาโตมี ทรีดี ครบทั้งแปดอวัยวะที่หมุนซูมดูได้รอบทิศทาง พร้อมจอมอนิเตอร์สัญญาณชีพ และคำอธิบายสองภาษาที่เข้าใจง่ายค่ะ... อีกทั้งยังเชื่อมต่อพี่เลี้ยงอัจฉริยะ เอไอ มาสเตอร์ อัลตรา เจ็ดจุดศูนย์ ที่ช่วยไขข้อข้องใจเรื่องการบริจาคอวัยวะและสั่งควบคุมมุมมองสามมิติได้ทันที... ควบคู่กับสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และไขสี่ข้อข้องใจยอดฮิต เพื่อสะท้อนความจริงว่า หนึ่งผู้บริจาค สามารถต่อชีวิตใหม่ได้ถึงแปดชีวิตค่ะ' },
+          { key: 'web_b3', edgeFile: 'website-b3', lang: 'th-TH', gapAfterMs: 0, text: 'นอกจากนี้ เรายังรวบรวมผลการดำเนินงานด้านอวัยวะและดวงตา โปรแกรมเอ็นโออีดี แดชบอร์ด ศูนย์การเรียนย้อนหลัง คลังวิดีโอทีมสหวิชาชีพ เอ็มดีที คอนเฟอเรนซ์ 2027 รวมถึงหน้าฮอลล์ ออฟ เฟม และอะเบาท์ อัส ค่ะ... ทั้งนี้ เว็บไซต์ อะนาโตมี ทรีดี และชุดเสียงบรรยายทั้งหมด เป็นลิขสิทธิ์ของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ จัดทำเพื่อการศึกษาและสาธารณประโยชน์ ขอสงวนสิทธิ์ห้ามคัดลอกหรือนำไปใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาต... เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต... ขอบคุณค่ะ' }
         ],
         en: [
-          { key: 'web_b4_en', edgeFile: 'website-b4-en', lang: 'en-US', gapAfterMs: 240, text: "Welcome to Organ Cloud 2.0... the Center of Excellence in Organ Transplantation at Rajavithi Hospital. Having pioneered Thailand's first combined heart-lung and single-lung transplants in 1989, we invite you to explore our interactive 3D body guide. Select any of the eight organs to learn how it works, the symptoms when it fails, and how recipients care for their new organ—showing how one donor can save up to eight lives, alongside live Thai Red Cross statistics and clear Myth versus Fact insights." },
-          { key: 'web_b5_en', edgeFile: 'website-b5-en', lang: 'en-US', gapAfterMs: 0, text: 'You can also explore our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, our Learning Archive of training videos, slides, and photos, educational videos from our Multidisciplinary Team, registration for MDT Conference 2027, plus our Hall of Fame and About Us pages. Because the greatest gift we can offer is the gift of life... toward the 2027 standard. Thank you.' }
+          { key: 'web_b4_en', edgeFile: 'website-b4-en', lang: 'en-US', gapAfterMs: 240, text: 'Welcome to Organ Cloud 2.0, by the Center of Excellence in Organ Transplantation at Rajavithi Hospital, Department of Medical Services. Having pioneered Thailand’s first combined heart-lung and single-lung transplants in 1989, our newly updated platform invites you to explore the interactive 3D Anatomy Observatory across all eight organs with live vitals and bilingual guides—now paired with AI Master Ultra 7.0, your spatial 3D co-pilot, alongside live Thai Red Cross statistics and clear Myth versus Fact insights showing how one donor can save up to eight lives.' },
+          { key: 'web_b5_en', edgeFile: 'website-b5-en', lang: 'en-US', gapAfterMs: 0, text: 'You can also access our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, the Learning Archive, Multidisciplinary Team videos, MDT Conference 2027 registration, and our Hall of Fame and About Us pages. Please note that this website, our 3D Anatomy Observatory, and all bilingual audio guides are copyrighted intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, reserved strictly for medical education and public health awareness. Because the greatest gift of all is the gift of life... thank you.' }
         ]
       };
 
@@ -4565,7 +4570,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.182';
+        window.__COERJ_WEB_VERSION = '2027.188';
         try {
           console.log(
             '%c © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี %c website organ cloud 2.0 (Anatomy 3D) — สงวนลิขสิทธิ์ ',
@@ -4592,3 +4597,4 @@
   </script>
 </body>
 </html>
+```
