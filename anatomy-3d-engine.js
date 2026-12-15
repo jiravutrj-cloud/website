@@ -46,7 +46,7 @@
     shortEN: '© 2026–2027 Rajavithi Hospital COE in Organ Transplantation • Anatomy 3D',
     license: 'Educational & Public Health Use Only — All Rights Reserved (Copyright Act B.E. 2537)',
     module: 'anatomy-3d-engine.js',
-    version: '6.2.0-ip-protected'
+    version: '6.2.1-ip-protected-layout-fix'
   });
 
   function logIpNoticeOnce() {
@@ -78,8 +78,8 @@
       '.rja3d-canvas-host{position:absolute;inset:0;z-index:2;width:100%;height:100%;cursor:grab;background:transparent;border:none;touch-action:pan-y;}',
       '.rja3d-canvas-host.rja3d-dragging{cursor:grabbing;}',
       '.rja3d-canvas-host canvas{display:block;width:100%;height:100%;border:none;outline:none;background:transparent !important;}',
-      /* Frameless Bottom Orbit Hint */
-      '.rja3d-hud-bottom{position:absolute;left:0;right:0;bottom:6px;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:none;}',
+      /* Frameless Orbit Hint — lifted cleanly above bottom controls dock */
+      '.rja3d-hud-bottom{position:absolute;left:0;right:0;bottom:38px;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:none;}',
       '.rja3d-orbit-hint{display:inline-flex;align-items:center;gap:5px;color:#17665f;opacity:0.86;font-size:10.5px;font-weight:700;letter-spacing:0.01em;text-shadow:0 1px 8px rgba(255,255,255,0.94);transition:opacity 0.25s ease;}',
       '.rja3d-wrap.rja3d-dark .rja3d-orbit-hint{color:#5eead4;text-shadow:0 1px 10px rgba(8,12,20,0.96);}',
       '.rja3d-wrap.rja3d-interacted .rja3d-orbit-hint{opacity:0.54;}',
@@ -89,10 +89,10 @@
       '.rja3d-reset-btn:active{transform:scale(0.94);}',
       '.rja3d-wrap.rja3d-dark .rja3d-reset-btn{background:rgba(16,24,36,0.56);color:#5eead4;text-shadow:0 1px 8px rgba(8,12,20,0.95);}',
       '.rja3d-wrap.rja3d-dark .rja3d-reset-btn:hover{color:#fda4af;background:rgba(28,40,56,0.82);}',
-      /* Clinical & Adaptive Performance Controls Dock */
-      '.rja3d-phase2-dock{position:absolute;left:8px;bottom:5px;z-index:12;display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100% - 94px);pointer-events:none;}',
-      '.rja3d-p2-btn{height:28px;padding:0 9px;border-radius:9999px;border:1px solid rgba(255,255,255,0.54);background:rgba(255,255,255,0.46);backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);color:#133e3a;opacity:0.95;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer;pointer-events:auto;text-shadow:0 1px 6px rgba(255,255,255,0.94);box-shadow:0 3px 10px rgba(15,30,50,0.07);transition:opacity 0.18s ease,transform 0.16s ease,color 0.18s ease,background-color 0.18s ease,border-color 0.18s ease;}',
-      '.rja3d-p2-btn:hover{opacity:1;color:#c83357;background:rgba(255,255,255,0.84);transform:translateY(-1px);}',
+      /* Clinical & Adaptive Performance Controls Dock (Single Non-Wrapping Row) */
+      '.rja3d-phase2-dock{position:absolute;left:8px;bottom:5px;z-index:12;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;max-width:calc(100% - 50px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;pointer-events:auto;}',
+      '.rja3d-phase2-dock::-webkit-scrollbar{display:none;}',
+      '.rja3d-p2-btn{flex-shrink:0;white-space:nowrap;height:28px;padding:0 9px;border-radius:9999px;border:1px solid rgba(255,255,255,0.54);background:rgba(255,255,255,0.46);backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);color:#133e3a;opacity:0.95;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer;pointer-events:auto;text-shadow:0 1px 6px rgba(255,255,255,0.94);box-shadow:0 3px 10px rgba(15,30,50,0.07);transition:opacity 0.18s ease,transform 0.16s ease,color 0.18s ease,background-color 0.18s ease,border-color 0.18s ease;}',
       '.rja3d-p2-btn:active{transform:scale(0.95);}',
       '.rja3d-p2-btn.rja3d-is-exploded,.rja3d-p2-btn.rja3d-p2-rose{background:rgba(200,51,87,0.20);border-color:rgba(200,51,87,0.58);color:#a61b3f;}',
       '.rja3d-p2-btn.rja3d-p2-teal{background:rgba(23,102,95,0.20);border-color:rgba(23,102,95,0.62);color:#0f4c46;}',
@@ -163,6 +163,7 @@
       /* Responsive Compact & Micro Breakpoints */
       '.rja3d-wrap.rja3d-compact .rja3d-top-center{top:38px;}',
       '.rja3d-wrap.rja3d-compact .rja3d-perf-pill{display:none;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-hud-bottom{top:34px;bottom:auto;}',
       '.rja3d-wrap.rja3d-compact .rja3d-organ-col{top:68px;gap:5px;width:clamp(88px,26%,118px);}',
       '.rja3d-wrap.rja3d-compact .rja3d-organ-col-left{left:6px;}',
       '.rja3d-wrap.rja3d-compact .rja3d-organ-col-right{right:6px;}',
@@ -171,7 +172,7 @@
       '.rja3d-wrap.rja3d-compact .rja3d-glass-name{font-size:9.5px;}',
       '.rja3d-wrap.rja3d-compact .rja3d-glass-sub{display:none;}',
       '.rja3d-wrap.rja3d-compact .rja3d-p2-btn{height:26px;padding:0 7px;font-size:9.5px;}',
-      '.rja3d-wrap.rja3d-compact .rja3d-slice-panel{bottom:70px;padding:4px 8px;}',
+      '.rja3d-wrap.rja3d-compact .rja3d-slice-panel{bottom:38px;z-index:15;padding:4px 8px;}',
       '.rja3d-wrap.rja3d-compact .rja3d-slice-range{width:84px;}',
       '.rja3d-wrap.rja3d-compact .rja3d-callout-card{max-width:128px;padding:3px 6px;}',
       '.rja3d-wrap.rja3d-compact .rja3d-callout-sub{display:none;}',
@@ -2278,13 +2279,13 @@
             ctx2d.ellipse(scanPt.x, scanPt.y, Math.min(w * 0.24, 130), 16, 0, 0, Math.PI * 2);
             ctx2d.stroke();
           }
+        // Subtle Institutional Watermark on Layer-3 2D Safe Fallback (Clear of bottom dock & orbit hint)
+        if (w >= 540) {
+          ctx2d.fillStyle = dark ? 'rgba(203, 213, 225, 0.34)' : 'rgba(15, 23, 42, 0.28)';
+          ctx2d.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText('© RAJAVITHI HOSPITAL COE • ANATOMY 3D', w * 0.5, Math.max(26, h - 58));
         }
-
-        // Subtle Institutional Watermark on Layer-3 2D Safe Fallback
-        ctx2d.fillStyle = dark ? 'rgba(203, 213, 225, 0.36)' : 'rgba(15, 23, 42, 0.30)';
-        ctx2d.font = '600 9.5px "JetBrains Mono", monospace';
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText('© RAJAVITHI HOSPITAL COE • ANATOMY 3D', w * 0.5, Math.max(22, h - 22));
         ctx2d.restore();
       }
 
@@ -2523,7 +2524,7 @@
   }
 
   global.RJCLOUD_ANATOMY_3D = {
-    version: '6.2.0-adaptive-ultra65k-ondemand-pause-ip',
+    version: '6.2.1-adaptive-ultra65k-ondemand-pause-ip',
     COPYRIGHT_META: COPYRIGHT_META,
     mount: mount,
     getOrgansData: function () { var g = getGeo(); return g ? g.cloneOrgansData() : []; },
