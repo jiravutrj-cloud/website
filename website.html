@@ -103,12 +103,16 @@
           };
           document.head.appendChild(sPeach);
 
-          var ANATOMY_VER = '2027191';
+          var ANATOMY_VER = '2027194';
           var anatomyModules = [
+            './website-content-data.js?v=' + ANATOMY_VER,
             './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
             './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
-            './anatomy-3d-engine.js?v=' + ANATOMY_VER
-          ];
+            './anatomy-3d-ui.js?v=' + ANATOMY_VER,
+            './anatomy-3d-renderers.js?v=' + ANATOMY_VER,
+            './anatomy-3d-engine.js?v=' + ANATOMY_VER,
+            './website-anatomy-v7-bridge.js?v=' + ANATOMY_VER
+           ];
           var anatomyFailedOnce = false;
           var onAnatomyModError = function () {
             if (anatomyFailedOnce) return;
