@@ -103,7 +103,7 @@
           };
           document.head.appendChild(sPeach);
 
-          var ANATOMY_VER = '2027188';
+          var ANATOMY_VER = '2027191';
           var anatomyModules = [
             './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
             './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
@@ -1243,26 +1243,21 @@
     }
     .web-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
-    /* Non-Intrusive Translucent Copyright Watermark Inside Anatomy 3D Viewport */
+    /* Clean Non-Overlapping Copyright Caption Directly Below Anatomy 3D Controls */
     .anatomy-ip-watermark {
-      position: absolute;
-      left: 10px;
-      bottom: 8px;
-      z-index: 13;
-      pointer-events: none;
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 2px 8px 0;
       user-select: none;
       -webkit-user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 500;
       letter-spacing: 0.015em;
       color: var(--neu-text-muted);
-      opacity: 0.86;
-      text-shadow: var(--dome-halo);
-      max-width: calc(100% - 20px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      opacity: 0.84;
+      line-height: 1.4;
     }
 
     /* Official Copyright & IP Terms Glass Modal (Light & Dark Adaptive) */
@@ -1525,10 +1520,6 @@
                 <span id="vitColdVal" style="color: var(--neu-teal);">2–4 °C • LIVE</span>
               </div>
             </div>
-
-            <div id="anatomyIpWatermark" class="anatomy-ip-watermark" aria-hidden="true">
-              © ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D
-            </div>
           </div>
 
           <div class="dome-ctrl-strip">
@@ -1539,6 +1530,10 @@
             <button id="btnToggleSolo" type="button" class="dome-ctrl-btn" aria-pressed="false">🔬 แยกเดี่ยว</button>
             <button id="btnBackView" type="button" class="dome-ctrl-btn">🔄 หลัง</button>
             <button id="btnResetView" type="button" class="dome-ctrl-btn" title="กลับมุมหน้าตรง">↺</button>
+          </div>
+
+          <div id="anatomyIpWatermark" class="anatomy-ip-watermark" aria-hidden="true">
+            © ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D
           </div>
         </div>
 
@@ -4569,7 +4564,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.188';
+        window.__COERJ_WEB_VERSION = '2027.191';
         try {
           console.log(
             '%c © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี %c website organ cloud 2.0 (Anatomy 3D) — สงวนลิขสิทธิ์ ',
