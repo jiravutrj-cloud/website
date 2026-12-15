@@ -19,8 +19,8 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2027.196-v7-bridge-audio-sync';
-  var AUDIO_CACHE_VER = '2027196';
+  var VERSION = '2027.197-v7-bridge-all-audio-sync';
+  var AUDIO_CACHE_VER = '2027197';
   var AUDIO_PURGE_KEY = 'rjcloud_web_audio_purged_ver';
   var BRIDGE_STYLE_ID = 'rjcloud-v7-liquid-glass-bridge-style';
   var activeController = null;
@@ -103,9 +103,9 @@
           return origFetch(cleanUrl, freshInit);
         }
 
-        // 2. If website.html falls back to Worker/GAS callGeminiTTS with old hardcoded text,
-        //    automatically upgrade to the new v2027.196 script from website-content-data.js
-        //    and pass bypassCache: true to skip stale Cloudflare 30-day Edge Cache.
+        // 2. If website.html falls back to Worker/GAS callGeminiTTS,
+        //    upgrade Welcome/Myth scripts to latest version and ALWAYS set bypassCache: true
+        //    so stale Cloudflare 30-day Edge Cache is never served for any audio (Welcome/Myth/Organs).
         if (
           init &&
           typeof init.body === 'string' &&
@@ -117,10 +117,10 @@
             var updatedText = resolveUpdatedTtsScript(payload.text);
             if (updatedText) {
               payload.text = updatedText;
-              payload.bypassCache = true;
-              var nextInit = Object.assign({}, init, { body: JSON.stringify(payload) });
-              return origFetch(input, nextInit);
             }
+            payload.bypassCache = true;
+            var nextInit = Object.assign({}, init, { body: JSON.stringify(payload) });
+            return origFetch(input, nextInit);
           }
         }
       } catch (_) {}
