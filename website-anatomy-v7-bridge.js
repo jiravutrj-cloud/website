@@ -19,11 +19,114 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '2027.194-v7-bridge';
+  var VERSION = '2027.196-v7-bridge-audio-sync';
+  var AUDIO_CACHE_VER = '2027196';
+  var AUDIO_PURGE_KEY = 'rjcloud_web_audio_purged_ver';
   var BRIDGE_STYLE_ID = 'rjcloud-v7-liquid-glass-bridge-style';
   var activeController = null;
   var mountHooked = false;
   var domEnhanced = false;
+  var fetchHooked = false;
+
+  // ==========================================================================
+  // 0. AUTO AUDIO CACHE PURGE & FRESH AUDIO FETCH INTERCEPTOR (ZERO STALE VOICE)
+  //    Solves old voice persisting in IndexedDB, Browser HTTP Cache & Edge Cache
+  // ==========================================================================
+  function purgeStaleWebsiteAudioCaches(force) {
+    try {
+      var lastPurged = localStorage.getItem(AUDIO_PURGE_KEY) || '';
+      if (!force && lastPurged === AUDIO_CACHE_VER) return;
+
+      // 1. Delete old IndexedDB audio blob stores so stale voices never replay
+      if (global.indexedDB && typeof global.indexedDB.deleteDatabase === 'function') {
+        ['rjcloud_web_audio_v3', 'rjcloud_web_audio_v2', 'rjcloud_audio_cache_v1'].forEach(function (dbName) {
+          try { global.indexedDB.deleteDatabase(dbName); } catch (_) {}
+        });
+      }
+
+      // 2. Purge any cached /audio/*.wav entries from PWA Cache Storage
+      if (global.caches && typeof global.caches.keys === 'function') {
+        global.caches.keys().then(function (names) {
+          names.forEach(function (cacheName) {
+            global.caches.open(cacheName).then(function (cache) {
+              cache.keys().then(function (reqs) {
+                reqs.forEach(function (req) {
+                  if (/\/audio\/.*\.wav/i.test(req.url)) {
+                    cache.delete(req).catch(function () {});
+                  }
+                });
+              }).catch(function () {});
+            }).catch(function () {});
+          });
+        }).catch(function () {});
+      }
+
+      localStorage.setItem(AUDIO_PURGE_KEY, AUDIO_CACHE_VER);
+    } catch (_) {}
+  }
+
+  function resolveUpdatedTtsScript(oldText) {
+    var data = global.RJCLOUD_WEBSITE_DATA;
+    if (!data || !oldText) return null;
+    var s = String(oldText);
+    var welTH = (data.WEBSITE_WELCOME_BY_LANG && data.WEBSITE_WELCOME_BY_LANG.th) || [];
+    var welEN = (data.WEBSITE_WELCOME_BY_LANG && data.WEBSITE_WELCOME_BY_LANG.en) || [];
+    var mythTH = (data.MYTH_BY_LANG && data.MYTH_BY_LANG.th) || [];
+    var mythEN = (data.MYTH_BY_LANG && data.MYTH_BY_LANG.en) || [];
+
+    if (/สวัสดีค่ะ.*ออร์แกน\s*คลาวด์/i.test(s) && welTH[0]) return welTH[0].text;
+    if (/(หอสังเกตการณ์กายวิภาค|อะนาโตมี\s*ทรีดี).*สภากาชาดไทย/i.test(s) && welTH[1]) return welTH[1].text;
+    if (/ผลการดำเนินงานด้านอวัยวะและดวงตา.*เอ็นโออีดี/i.test(s) && welTH[2]) return welTH[2].text;
+    if (/Welcome to Organ Cloud 2\.0/i.test(s) && welEN[0]) return welEN[0].text;
+    if (/Organ and Eye Performance.*NOED Dashboard/i.test(s) && welEN[1]) return welEN[1].text;
+    if (/ข้อเท็จจริงสำคัญของการบริจาคอวัยวะทั้งสี่ข้อ/i.test(s) && mythTH[0]) return mythTH[0].text;
+    if (/Here are four .*facts about organ donation/i.test(s) && mythEN[0]) return mythEN[0].text;
+    return null;
+  }
+
+  function installFreshAudioFetchInterceptor() {
+    if (fetchHooked || typeof global.fetch !== 'function') return;
+    fetchHooked = true;
+    var origFetch = global.fetch.bind(global);
+
+    global.fetch = function (input, init) {
+      try {
+        var urlStr = typeof input === 'string' ? input : (input && input.url ? String(input.url) : '');
+
+        // 1. Always bust browser/GitHub HTTP cache on static ./audio/*.wav fetches
+        if (/\/audio\/[a-z0-9._-]+\.wav/i.test(urlStr)) {
+          var cleanUrl = urlStr.replace(/([?&])v=[^&]*/i, '$1v=' + AUDIO_CACHE_VER);
+          if (cleanUrl.indexOf('v=' + AUDIO_CACHE_VER) === -1) {
+            cleanUrl += (cleanUrl.indexOf('?') === -1 ? '?' : '&') + 'v=' + AUDIO_CACHE_VER;
+          }
+          var freshInit = Object.assign({}, init || {}, { cache: 'no-cache' });
+          return origFetch(cleanUrl, freshInit);
+        }
+
+        // 2. If website.html falls back to Worker/GAS callGeminiTTS with old hardcoded text,
+        //    automatically upgrade to the new v2027.196 script from website-content-data.js
+        //    and pass bypassCache: true to skip stale Cloudflare 30-day Edge Cache.
+        if (
+          init &&
+          typeof init.body === 'string' &&
+          init.body.indexOf('"callGeminiTTS"') !== -1 &&
+          /(workers\.dev|script\.google\.com)/i.test(urlStr)
+        ) {
+          var payload = JSON.parse(init.body);
+          if (payload && payload.action === 'callGeminiTTS' && typeof payload.text === 'string') {
+            var updatedText = resolveUpdatedTtsScript(payload.text);
+            if (updatedText) {
+              payload.text = updatedText;
+              payload.bypassCache = true;
+              var nextInit = Object.assign({}, init, { body: JSON.stringify(payload) });
+              return origFetch(input, nextInit);
+            }
+          }
+        }
+      } catch (_) {}
+      return origFetch(input, init);
+    };
+  }
 
   // ==========================================================================
   // 1. RESTORE APPLE LIQUID GLASS 7.0 OVER ORIGINAL WEBSITE.HTML `!important`
@@ -285,6 +388,8 @@
   // ==========================================================================
   function boot() {
     try {
+      purgeStaleWebsiteAudioCaches(false);
+      installFreshAudioFetchInterceptor();
       injectLiquidGlassOverrideStyles();
       hookAnatomyMount();
       bindDirectorBridgeEvents();
@@ -302,12 +407,14 @@
 
   global.RJCLOUD_WEBSITE_V7_BRIDGE = {
     version: VERSION,
+    audioCacheVer: AUDIO_CACHE_VER,
     getController: function () { return activeController; },
     applyDirectorPreset: function (preset) {
       return activeController && typeof activeController.applyDirectorPreset === 'function'
         ? activeController.applyDirectorPreset(preset)
         : false;
     },
+    purgeAudioCache: function () { purgeStaleWebsiteAudioCaches(true); },
     syncBranding: syncSectionBrandingAndData
   };
 
