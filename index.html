@@ -6,7 +6,7 @@
   All Rights Reserved.
 
   Project: organ cloud 2.0 — Official Gateway Bento Portal (coerj.com/index.html)
-  Version: v2027.306 (100% Complete Full File • Zero Diff / Zero Truncation)
+  Version: v2027.307 (Static Three.js 0.170 ImportMap + Direct Root RJ3D + Real 3D Backup)
            - Welcome Gate matching Welcome e-Learning (3D 4-Arm Spiral Galaxy,
              Auto Cosmos Tier, TH/EN Switch, Light/Dark Switch, Orbital WELCOME
              Card, 24kHz AI Auto-Welcome & Copyright Notice Modal)
@@ -25,10 +25,20 @@
   <meta name="description" content="organ cloud 2.0 — Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services | Gateway Portal พร้อมฉาก 3 มิติคุณฌิชาและเสียงต้อนรับ AI 24kHz" />
   <title>organ cloud 2.0 — Center of Excellence in Organ Transplantation | Rajavithi Hospital</title>
 
+  <!-- Static Three.js 0.170.0 Import Map (Guaranteed browser support for OrbitControls/GLTFLoader) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
   <!-- 1. Instant Theme, Language Sync & Safe Real-Host Module Loader (Zero Error in Preview) -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027306';
+      window.__COERJ_PORTAL_VER = '2027307';
       try {
         var params = new URLSearchParams(window.location.search);
         var pTheme = params.get('theme');
@@ -67,19 +77,8 @@
         window.__COERJ_NICHA_FX_READY = false;
 
         if (isRealHost) {
-          // Inject Three.js 0.170.0 Import Map ONLY on real host so Sandbox Preview never throws
-          var im = document.createElement('script');
-          im.type = 'importmap';
-          im.textContent = JSON.stringify({
-            imports: {
-              'three': 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
-              'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/'
-            }
-          });
-          document.head.appendChild(im);
-
           var sSfx = document.createElement('script');
-          sSfx.src = './keynote-sound-fx.js?v=2027306';
+          sSfx.src = './keynote-sound-fx.js?v=2027307';
           sSfx.async = true;
           document.head.appendChild(sSfx);
 
@@ -93,13 +92,13 @@
           };
           document.head.appendChild(sPeach);
 
-          // Load 3D Room Environment & Nicha Engine directly from learn.coerj.com (Zero iframe!)
+          // Load fixed 3D Room Environment (v2027.316) & Nicha Engine (v2027.315) from learn.coerj.com
           var sEnv = document.createElement('script');
-          sEnv.src = 'https://learn.coerj.com/skilllab-room-env.js?v=2027306';
+          sEnv.src = 'https://learn.coerj.com/skilllab-room-env.js?v=2027317';
           sEnv.async = false;
           sEnv.onload = function () {
             var sFx = document.createElement('script');
-            sFx.src = 'https://learn.coerj.com/skilllab-fx-engine.js?v=2027306';
+            sFx.src = 'https://learn.coerj.com/skilllab-fx-engine.js?v=2027317';
             sFx.async = false;
             sFx.onload = function () {
               window.__COERJ_NICHA_FX_READY = true;
@@ -2339,66 +2338,61 @@
           requestAnimationFrame(drawSandboxNicha);
         }
 
-        function probeRemoteModelUrl(candidates) {
-          return (function tryIdx(i) {
-            if (i >= candidates.length) return Promise.resolve(candidates[0]);
-            return fetch(candidates[i], { method: 'HEAD', cache: 'force-cache' })
-              .then(function (r) {
-                var ct = String((r && r.headers && r.headers.get('content-type')) || '').toLowerCase();
-                if (r && r.ok && ct.indexOf('text/html') === -1) return candidates[i];
-                return tryIdx(i + 1);
-              })
-              .catch(function () { return tryIdx(i + 1); });
-          })(0);
+        // Tier-2 Real 3D Silent Iframe Backup on coerj.com (ensures real 3D Nicha even if direct WebGL init fails)
+        var real3dBackupMounted = false;
+        function mountReal3DIframeBackup() {
+          if (real3dBackupMounted || state.nichaCtrl) return;
+          real3dBackupMounted = true;
+          host.innerHTML = '';
+          var ifr = document.createElement('iframe');
+          ifr.src = 'https://learn.coerj.com/aiskilllab.html?embed=card&cam=card&v=2027317';
+          ifr.loading = 'eager';
+          ifr.tabIndex = -1;
+          ifr.title = 'Nicha AI Skill Lab 3D Live Lounge';
+          ifr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;';
+          host.appendChild(ifr);
         }
 
         function mountDirect3DNichaLounge() {
-          if (state.nichaCtrl) return true;
+          if (state.nichaCtrl || real3dBackupMounted) return true;
           var fxApi = window.RJCLOUD_SKILLLAB_FX || window.RJSkillLabFX || null;
-          if (!fxApi || typeof fxApi.mount !== 'function') return false;
+          var envApi = window.RJCLOUD_SKILLLAB_ENV || null;
+          if (!fxApi || typeof fxApi.mount !== 'function' || !envApi) return false;
 
-          var rj3dCandidates = [
-            'https://learn.coerj.com/assets/models/nicha_secure.rj3d',
-            'https://learn.coerj.com/nicha_secure.rj3d',
-            'https://learn.coerj.com/assets/nicha_secure.rj3d',
-            'https://learn.coerj.com/models/nicha_secure.rj3d'
-          ];
-          var glbFallback = 'https://learn.coerj.com/assets/models/Tia_Nicha_CasualSit_BlackHair_20MB.glb';
-
-          probeRemoteModelUrl(rj3dCandidates).then(function (resolvedRj3d) {
-            if (state.nichaCtrl) return;
-            try {
-              host.innerHTML = '';
-              state.nichaCtrl = fxApi.mount({
-                hostEl: host,
-                isDark: state.isDark,
-                lang: state.lang,
-                initialEmotion: 'CALM',
-                initialCam: 'card',
-                gpuQuality: 'high',
-                rj3dUrl: resolvedRj3d,
-                modelUrl: glbFallback,
-                onModelLoaded: function (ok) {
-                  if (state.nichaCtrl) {
-                    try { if (typeof state.nichaCtrl.setEmotion === 'function') state.nichaCtrl.setEmotion('CALM'); } catch (_) {}
-                    try { if (typeof state.nichaCtrl.setTrust === 'function') state.nichaCtrl.setTrust(72); } catch (_) {}
-                    try { if (typeof state.nichaCtrl.setSpeaking === 'function') state.nichaCtrl.setSpeaking(false); } catch (_) {}
-                    try { if (typeof state.nichaCtrl.setCameraPreset === 'function') state.nichaCtrl.setCameraPreset('card'); } catch (_) {}
-                  }
-                  if (!ok) {
-                    state.nichaCtrl = null;
-                    mountFallbackCanvas();
-                  }
+          try {
+            host.innerHTML = '';
+            state.nichaCtrl = fxApi.mount({
+              hostEl: host,
+              isDark: state.isDark,
+              lang: state.lang,
+              initialEmotion: 'CALM',
+              initialCam: 'card',
+              gpuQuality: 'high',
+              // Direct verified root path on learn.coerj.com (eliminates 404 HEAD probe delay)
+              rj3dUrl: 'https://learn.coerj.com/nicha_secure.rj3d',
+              modelUrl: 'https://learn.coerj.com/Tia_Nicha_CasualSit_BlackHair_20MB.glb',
+              onModelLoaded: function (ok) {
+                if (state.nichaCtrl) {
+                  try { if (typeof state.nichaCtrl.setEmotion === 'function') state.nichaCtrl.setEmotion('CALM'); } catch (_) {}
+                  try { if (typeof state.nichaCtrl.setTrust === 'function') state.nichaCtrl.setTrust(72); } catch (_) {}
+                  try { if (typeof state.nichaCtrl.setSpeaking === 'function') state.nichaCtrl.setSpeaking(false); } catch (_) {}
+                  try { if (typeof state.nichaCtrl.setCameraPreset === 'function') state.nichaCtrl.setCameraPreset('card'); } catch (_) {}
                 }
-              });
-            } catch (_) {
-              state.nichaCtrl = null;
-              mountFallbackCanvas();
-            }
-          }).catch(function () {
-            mountFallbackCanvas();
-          });
-          return true;
+                if (!ok) {
+                  if (state.nichaCtrl && typeof state.nichaCtrl.destroy === 'function') {
+                    try { state.nichaCtrl.destroy(); } catch (_) {}
+                  }
+                  state.nichaCtrl = null;
+                  mountReal3DIframeBackup();
+                }
+              }
+            });
+            return true;
+          } catch (_) {
+            state.nichaCtrl = null;
+            mountReal3DIframeBackup();
+            return true;
+          }
         }
 
         if (!window.__COERJ_IS_REAL_HOST) {
@@ -2408,12 +2402,14 @@
 
         if (!mountDirect3DNichaLounge()) {
           window.addEventListener('coerj:nicha-fx-ready', function () {
-            if (!mountDirect3DNichaLounge()) mountFallbackCanvas();
+            if (!mountDirect3DNichaLounge()) mountReal3DIframeBackup();
           }, { once: true });
-          window.addEventListener('coerj:nicha-fx-failed', mountFallbackCanvas, { once: true });
+          window.addEventListener('coerj:nicha-fx-failed', mountReal3DIframeBackup, { once: true });
           setTimeout(function () {
-            if (!state.nichaCtrl && !mountDirect3DNichaLounge()) mountFallbackCanvas();
-          }, 5000);
+            if (!state.nichaCtrl && !real3dBackupMounted && !mountDirect3DNichaLounge()) {
+              mountReal3DIframeBackup();
+            }
+          }, 8500);
         }
       }
 
@@ -2682,7 +2678,7 @@
          ====================================================================== */
       function boot() {
         try {
-          window.__COERJ_PORTAL_VERSION = '2027.306';
+          window.__COERJ_PORTAL_VERSION = '2027.307';
           bindSafeLogos();
           applyLanguage(state.lang);
 
