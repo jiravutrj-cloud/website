@@ -6,12 +6,13 @@
   All Rights Reserved.
 
   Project: organ cloud 2.0 — Official Gateway Portal (Deploy as `index.html` on coerj.com)
-  Version: v2027.301
-           - Welcome Gate Card (Pearl Glass + Spinning Orbital Rings + Ocean Bar
-             + 24kHz Auto-Welcome CTA + Silent Entry + TH/EN Switch)
-           - Bento Card 6 Replaced with "Nicha AI Skill Lab e-learning"
-             (Silent Live-3D Embed `learn.coerj.com/aiskilllab.html?embed=card&cam=sit`
-              + Real-Time 24h Clock Pill + Animated Sandbox Preview Fallback)
+  Version: v2027.303
+           - Welcome Gate 100% Matched to e-Learning Edition:
+             * 3D 4-Arm Spiral Galaxy WebGL Engine (Auto 22K / 32K Ultra / 7K Eco + Warp)
+             * Top Control Row (`⚡ Auto Cosmos` + Sliding `TH | EN` + Sparkle `☀/☾`)
+             * Pearl Glass Orbital `WELCOME` Card + 24kHz Voice CTA + Silent Entry
+             * Official Rajavithi COE Copyright Footer & IP Notice Modal
+           - Bento Card 6: "Nicha AI Skill Lab e-learning" (Silent Live-3D `cam=card`)
            - Preserves 100% of Original Bento Grid, Dawn Peach 3D, Live Firestore
              Telemetry (Count Every Visit), Parabolic Arc Dock & Sparkle Theme Switch
   ============================================================================
@@ -263,101 +264,184 @@
     }
 
     /* ========================================================================
-       4. WELCOME GATE ENTRY CARD (MATCHING SCREENSHOT 2 — PEARL ORBITAL GLASS)
+       4. WELCOME GATE ENTRY CARD (100% MATCHED TO E-LEARNING SPIRAL GALAXY)
        ======================================================================== */
     #welcomeGateOverlay {
       position: fixed; inset: 0; z-index: 95;
       display: flex; align-items: center; justify-content: center; padding: 20px 16px;
-      background:
-        radial-gradient(ellipse 68% 52% at 14% 12%, rgba(125, 211, 252, 0.34) 0%, transparent 60%),
-        radial-gradient(ellipse 66% 52% at 88% 18%, rgba(153, 246, 228, 0.30) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 48% at 50% 92%, rgba(254, 243, 199, 0.42) 0%, transparent 62%),
-        linear-gradient(160deg, #f8fbff 0%, #edf4fa 50%, #e4eff8 100%);
+      background-color: #eef4fa;
+      background-image:
+        radial-gradient(ellipse 68% 52% at 12% 10%, rgba(125, 211, 252, 0.34) 0%, transparent 60%),
+        radial-gradient(ellipse 66% 52% at 88% 18%, rgba(153, 246, 228, 0.32) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 48% at 52% 92%, rgba(254, 243, 199, 0.44) 0%, transparent 62%),
+        radial-gradient(ellipse 50% 44% at 84% 82%, rgba(196, 181, 253, 0.18) 0%, transparent 60%),
+        linear-gradient(160deg, #f7fafe 0%, #edf4fa 48%, #e4eff8 100%);
       color: #0f172a;
-      overflow: hidden;
+      overflow-y: auto;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-theme="dark"] #welcomeGateOverlay {
-      background:
-        radial-gradient(ellipse 64% 52% at 50% 42%, rgba(20, 36, 62, 0.85) 0%, transparent 64%),
-        radial-gradient(ellipse 58% 48% at 14% 16%, rgba(14, 165, 233, 0.20) 0%, transparent 56%),
-        radial-gradient(ellipse 56% 48% at 86% 82%, rgba(20, 184, 166, 0.16) 0%, transparent 56%),
-        linear-gradient(160deg, #070b14 0%, #0d1526 54%, #060912 100%);
+      background-color: #0c121a;
+      background-image:
+        radial-gradient(ellipse 70% 56% at 18% 14%, rgba(14, 165, 233, 0.18) 0%, transparent 62%),
+        radial-gradient(ellipse 64% 52% at 84% 24%, rgba(20, 184, 166, 0.16) 0%, transparent 60%),
+        linear-gradient(165deg, #111923 0%, #0f1721 52%, #0c121a 100%);
       color: #f8fafc;
     }
     #welcomeGateOverlay.is-docking { opacity: 0; transform: scale(1.04); pointer-events: none; }
     #welcomeGateOverlay.is-done { display: none !important; }
 
-    .welcome-gate-card {
+    .gate-center-stack {
       position: relative;
       z-index: 4;
-      width: min(94vw, 570px);
-      border-radius: 30px;
-      padding: 28px 24px 28px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(244, 250, 255, 0.62) 100%);
+      width: min(94vw, 576px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .gate-top-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 5px 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border: 1.25px solid rgba(14, 116, 144, 0.18);
+      box-shadow: 0 4px 14px -6px rgba(14, 52, 88, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .gate-top-pill:hover { transform: translateY(-1px); color: #0284c7; border-color: rgba(2, 132, 199, 0.58); }
+    html[data-theme="dark"] .gate-top-pill {
+      background: rgba(20, 34, 52, 0.62);
+      border-color: rgba(224, 242, 254, 0.22);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+
+    .gate-lang-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 3px;
+      min-height: 34px;
+      min-width: 80px;
+      border-radius: 9999px;
+      background: rgba(212, 228, 244, 0.66);
+      border: 1.25px solid rgba(14, 116, 144, 0.20);
+      box-shadow: inset 0 1.5px 4px rgba(15, 35, 65, 0.08), 0 1px 0 rgba(255, 255, 255, 0.96);
+      user-select: none;
+    }
+    html[data-theme="dark"] .gate-lang-switch {
+      background: rgba(14, 24, 38, 0.62);
+      border-color: rgba(186, 230, 253, 0.20);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42);
+    }
+    .gate-lang-thumb {
+      position: absolute;
+      top: 3px; bottom: 3px; left: 3px;
+      width: calc(50% - 3px);
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #0284c7 0%, #14b8a6 100%);
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+    html[data-theme="dark"] .gate-lang-thumb {
+      background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+    }
+    .gate-lang-switch[data-lang="en"] .gate-lang-thumb { transform: translate3d(100%, 0, 0); }
+    .gate-lang-switch button {
+      position: relative; z-index: 2; border: none; background: transparent;
+      padding: 3px 8px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600;
+      color: #52647a; cursor: pointer;
+    }
+    html[data-theme="dark"] .gate-lang-switch button { color: #94a3b8; }
+    .gate-lang-switch button.is-selected { color: #ffffff; }
+    html[data-theme="dark"] .gate-lang-switch button.is-selected { color: #0f172a; }
+
+    .welcome-gate-card {
+      position: relative;
+      width: 100%;
+      border-radius: 28px;
+      padding: 32px 24px 30px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 251, 255, 0.50) 100%);
       backdrop-filter: blur(22px) saturate(195%);
       -webkit-backdrop-filter: blur(22px) saturate(195%);
-      border: 1.25px solid rgba(14, 116, 144, 0.20);
-      box-shadow: 0 24px 56px -18px rgba(14, 52, 88, 0.20), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+      border: 1.25px solid rgba(14, 116, 144, 0.18);
+      box-shadow: 0 18px 44px -16px rgba(14, 52, 88, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
       text-align: center;
       overflow: hidden;
       isolation: isolate;
     }
     @media (min-width: 640px) {
-      .welcome-gate-card { padding: 38px 42px 36px; }
+      .welcome-gate-card { padding: 40px 42px 38px; }
     }
     html[data-theme="dark"] .welcome-gate-card {
-      background: linear-gradient(155deg, rgba(24, 38, 60, 0.72) 0%, rgba(12, 20, 34, 0.56) 100%);
-      border-color: rgba(186, 230, 253, 0.22);
-      box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.78), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+      background: linear-gradient(155deg, rgba(30, 46, 68, 0.54) 0%, rgba(14, 24, 38, 0.38) 100%);
+      border-color: rgba(224, 242, 254, 0.22);
+      box-shadow: 0 24px 54px -14px rgba(0, 0, 0, 0.62), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
     }
 
     .gate-orbit-svg {
       position: absolute;
       left: 50%;
-      top: 46%;
-      width: min(96vw, 560px);
-      height: min(68vw, 330px);
+      top: 44%;
+      width: min(94vw, 560px);
+      height: min(64vw, 320px);
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 0;
-      opacity: 0.88;
+      opacity: 0.85;
     }
-    .gate-orb-r1 { transform-origin: 280px 165px; animation: gateOrbCW 26s linear infinite; }
-    .gate-orb-r2 { transform-origin: 280px 165px; animation: gateOrbCCW 32s linear infinite; }
-    .gate-orb-r3 { transform-origin: 280px 165px; animation: gateOrbCW 40s linear infinite; }
+    .gate-orb-r1 { transform-origin: 280px 160px; animation: gateOrbCW 28s linear infinite; }
+    .gate-orb-r2 { transform-origin: 280px 160px; animation: gateOrbCCW 34s linear infinite; }
+    .gate-orb-r3 { transform-origin: 280px 160px; animation: gateOrbCW 42s linear infinite; }
     @keyframes gateOrbCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes gateOrbCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
     .gate-welcome-title {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Anuphan", sans-serif;
-      font-size: clamp(44px, 10vw, 66px);
+      font-size: clamp(42px, 9.5vw, 62px);
       font-weight: 500;
       line-height: 1.02;
       letter-spacing: 0.14em;
       padding-left: 0.14em;
       text-transform: uppercase;
       margin: 0;
-      background: linear-gradient(96deg, #0369a1 0%, #0284c7 44%, #06b6d4 76%, #14b8a6 100%);
+      background: linear-gradient(96deg, #0369a1 0%, #0284c7 42%, #06b6d4 78%, #14b8a6 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 6px 20px rgba(6, 182, 212, 0.22));
+      filter: drop-shadow(0 6px 22px rgba(6, 182, 212, 0.22));
     }
     html[data-theme="dark"] .gate-welcome-title {
-      background: linear-gradient(96deg, #7dd3fc 0%, #38bdf8 44%, #22d3ee 76%, #5eead4 100%);
+      background: linear-gradient(96deg, #7dd3fc 0%, #38bdf8 45%, #22d3ee 80%, #5eead4 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .gate-ambient-bar {
-      width: min(86%, 430px);
+      width: min(86%, 450px);
       height: 5px;
       margin: 0 auto;
       border-radius: 9999px;
-      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 36%, #06b6d4 70%, #14b8a6 100%);
-      box-shadow: 0 0 18px 2px rgba(6, 182, 212, 0.42), 0 0 34px 4px rgba(20, 184, 166, 0.20);
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 34%, #06b6d4 66%, #14b8a6 100%);
+      background-size: 200% 100%;
+      box-shadow: 0 0 18px 2px rgba(6, 182, 212, 0.42), 0 0 38px 6px rgba(20, 184, 166, 0.22);
     }
 
     .gate-prism-cta {
@@ -366,49 +450,53 @@
       justify-content: center;
       gap: 9px;
       width: 100%;
-      min-height: 54px;
-      padding: 13px 22px;
+      min-height: 52px;
+      padding: 12px 24px;
       border-radius: 9999px;
-      background: linear-gradient(110deg, #00a8cc 0%, #06b6d4 48%, #0d9488 100%);
+      background: linear-gradient(125deg, #0284c7 0%, #06b6d4 46%, #14b8a6 84%, #0284c7 100%);
+      background-size: 220% 220%;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 14px 30px -8px rgba(2, 132, 199, 0.48), 0 0 22px -4px rgba(6, 182, 212, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
-      transition: transform 0.16s ease, filter 0.18s ease;
+      box-shadow: 0 14px 32px -8px rgba(2, 132, 199, 0.48), 0 0 22px -4px rgba(6, 182, 212, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
     .gate-prism-cta:hover { transform: translateY(-1.5px); filter: brightness(1.05); }
     .gate-prism-cta:active { transform: scale(0.98); }
 
-    .gate-lang-mini {
-      display: inline-grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 3px;
-      border-radius: 9999px;
-      background: rgba(212, 228, 244, 0.65);
-      border: 1px solid rgba(14, 116, 144, 0.18);
+    .gate-footer-ip {
+      width: 100%;
+      padding-top: 12px;
+      border-top: 1px solid rgba(15, 35, 65, 0.10);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
-    html[data-theme="dark"] .gate-lang-mini {
-      background: rgba(14, 24, 38, 0.65);
-      border-color: rgba(186, 230, 253, 0.20);
+    html[data-theme="dark"] .gate-footer-ip { border-top-color: rgba(186, 230, 253, 0.12); }
+
+    #portalIpModal {
+      position: fixed; inset: 0; z-index: 190;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(7, 11, 20, 0.56);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     }
-    .gate-lang-mini button {
-      border: none;
-      background: transparent;
-      padding: 4px 12px;
-      border-radius: 9999px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--shell-muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
+    #portalIpModal.hidden { display: none !important; }
+    .portal-ip-card {
+      width: min(94vw, 520px); max-height: 86vh; overflow-y: auto;
+      border-radius: 28px; padding: 24px 22px;
+      background: rgba(250, 253, 255, 0.94);
+      border: 1.5px solid rgba(14, 116, 144, 0.22);
+      box-shadow: 0 24px 56px -16px rgba(14, 52, 88, 0.28);
+      color: #0f172a;
     }
-    .gate-lang-mini button.is-selected {
-      background: linear-gradient(135deg, #0284c7, #0d9488);
-      color: #ffffff;
-      box-shadow: 0 4px 12px -4px rgba(2, 132, 199, 0.48);
+    html[data-theme="dark"] .portal-ip-card {
+      background: rgba(14, 24, 38, 0.92);
+      border-color: rgba(224, 242, 254, 0.22);
+      color: #f8fafc;
     }
 
     /* Welcome Card Crest & Typography (Card 1 in Bento) */
@@ -905,7 +993,7 @@
   </div>
 
   <!-- ========================================================================
-       WELCOME ENTRY CARD GATE (MATCHING SCREENSHOT 2 • ORBITAL GLASS + 24kHz)
+       WELCOME ENTRY CARD GATE (100% MATCHED TO E-LEARNING SPIRAL GALAXY)
        ======================================================================== -->
   <div id="welcomeGateOverlay" role="dialog" aria-modal="true" aria-label="ยินดีต้อนรับสู่ organ cloud 2.0 โรงพยาบาลราชวิถี">
     <div id="gateAuroraStage" class="gate-aurora-stage" aria-hidden="true">
@@ -916,60 +1004,94 @@
       <div id="gateKineticRibbon" class="scroll-kinetic-ribbon"></div>
     </div>
 
-    <!-- Subtle Stardust Particle Canvas behind Welcome Card -->
-    <canvas id="introFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[2]" aria-hidden="true"></canvas>
+    <!-- 3D 4-Arm Spiral Galaxy Canvas (WebGL 22K/32K/7K + 2D Spiral Fallback) -->
+    <canvas id="introFxCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-[2]" aria-hidden="true"></canvas>
 
-    <!-- Pearl Liquid Glass Welcome Card -->
-    <div class="welcome-gate-card specular-glass space-y-6">
-      <!-- Spinning 3-Ring Orbital SVG -->
-      <svg class="gate-orbit-svg" viewBox="0 0 560 330" fill="none" aria-hidden="true">
-        <g class="gate-orb-r1">
-          <ellipse cx="280" cy="165" rx="232" ry="72" transform="rotate(-18 280 165)" stroke="rgba(180,138,62,0.32)" stroke-width="1.2" />
-          <circle cx="492" cy="100" r="4.4" fill="#d97706" />
-        </g>
-        <g class="gate-orb-r2">
-          <ellipse cx="280" cy="165" rx="220" ry="70" transform="rotate(24 280 165)" stroke="rgba(15,118,110,0.28)" stroke-width="1.2" />
-          <circle cx="344" cy="128" r="4.0" fill="#0284c7" />
-        </g>
-        <g class="gate-orb-r3">
-          <ellipse cx="280" cy="165" rx="184" ry="62" transform="rotate(82 280 165)" stroke="rgba(15,118,110,0.22)" stroke-width="1.05" />
-          <circle cx="280" cy="36" r="3.4" fill="#a855f7" />
-        </g>
-      </svg>
-
-      <!-- Compact TH / EN Switch at Top-Right of Entry Card -->
-      <div class="relative z-10 flex items-center justify-end">
-        <div id="introLangCapsule" data-lang="th" class="gate-lang-mini" role="group" aria-label="เลือกภาษา">
-          <button type="button" data-intro-lang="th" class="is-selected">TH</button>
-          <button type="button" data-intro-lang="en">EN</button>
-        </div>
-      </div>
-
-      <!-- Center Title, Hospital Subtitle & Ambient Ocean Bar -->
-      <div class="relative z-10 space-y-3">
-        <div class="font-mono text-[11px] font-semibold tracking-[0.26em] uppercase" style="color: var(--accent-teal);">
-          ORGAN CLOUD 2.0
-        </div>
-        <h1 class="gate-welcome-title">WELCOME</h1>
-        <p class="text-sm sm:text-base font-medium leading-relaxed max-w-md mx-auto m-0" style="color: var(--shell-sub);" data-i18n="gateSubtitle">
-          ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
-        </p>
-        <div class="pt-2">
-          <div class="gate-ambient-bar"></div>
-        </div>
-      </div>
-
-      <!-- Primary 24kHz Voice Entry CTA & Silent Entry Link -->
-      <div class="relative z-10 space-y-3 pt-1">
-        <button id="btnGateEnterVoice" type="button" class="gate-prism-cta">
-          <span>✦</span>
-          <span data-i18n="gateVoiceCta">แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →</span>
+    <!-- Centered Stack: Top Controls + Pearl Welcome Card + Copyright Footer -->
+    <div class="gate-center-stack">
+      <!-- Top Bar Above Card (Exact Match to Welcome e-Learning) -->
+      <div class="w-full flex items-center justify-between gap-2 px-1">
+        <button id="btnGateGpuTier" type="button" class="gate-top-pill" title="คลิกสลับระดับกราฟิกกาแล็กซี 3 มิติ">
+          <span id="gateGpuTierLabel">⚡ Auto Cosmos</span>
         </button>
-        <div>
-          <button id="btnSkipWelcome" type="button" class="bg-transparent border-0 text-xs font-medium underline cursor-pointer" style="color: var(--shell-muted);" data-i18n="gateSilentCta">
-            เข้าสู่ระบบแบบปิดเสียง
+
+        <div class="flex items-center gap-2">
+          <div id="introLangCapsule" data-lang="th" class="gate-lang-switch" role="group" aria-label="เลือกภาษา">
+            <span class="gate-lang-thumb" aria-hidden="true"></span>
+            <button type="button" data-intro-lang="th" class="is-selected">TH</button>
+            <button type="button" data-intro-lang="en">EN</button>
+          </div>
+          <button id="gateThemeToggleBtn" type="button" class="sparkle-switch" aria-label="สลับโหมดสว่างหรือมืด">
+            <span class="sw-aura" aria-hidden="true"></span>
+            <span class="sw-thumb" aria-hidden="true">
+              <span class="sw-icon-sun">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              </span>
+              <span class="sw-icon-moon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+              </span>
+            </span>
+            <span class="sw-spark-layer" aria-hidden="true"></span>
           </button>
         </div>
+      </div>
+
+      <!-- Pearl Liquid Glass Welcome Card -->
+      <div class="welcome-gate-card specular-glass space-y-6">
+        <!-- Spinning 3-Ring Orbital SVG -->
+        <svg class="gate-orbit-svg" viewBox="0 0 560 320" fill="none" aria-hidden="true">
+          <g class="gate-orb-r1">
+            <ellipse cx="280" cy="160" rx="236" ry="74" transform="rotate(-18 280 160)" stroke="rgba(180,138,62,0.28)" stroke-width="1.15" />
+            <circle cx="496" cy="96" r="4.2" fill="#d97706" />
+          </g>
+          <g class="gate-orb-r2">
+            <ellipse cx="280" cy="160" rx="224" ry="72" transform="rotate(24 280 160)" stroke="rgba(15,118,110,0.24)" stroke-width="1.15" />
+            <circle cx="348" cy="128" r="3.8" fill="#0284c7" />
+          </g>
+          <g class="gate-orb-r3">
+            <ellipse cx="280" cy="160" rx="186" ry="64" transform="rotate(84 280 160)" stroke="rgba(15,118,110,0.22)" stroke-width="1.0" />
+            <circle cx="280" cy="34" r="3.2" fill="#a855f7" />
+          </g>
+        </svg>
+
+        <!-- Center Title, Hospital Subtitle & Ambient Ocean Bar -->
+        <div class="relative z-10 space-y-3 pt-1">
+          <div class="font-mono text-[10.5px] sm:text-[11px] font-semibold tracking-[0.26em] uppercase" style="color: var(--accent-sky);">
+            ORGAN CLOUD 2.0
+          </div>
+          <h1 class="gate-welcome-title">WELCOME</h1>
+          <p class="text-xs sm:text-sm font-medium leading-relaxed max-w-md mx-auto m-0" style="color: var(--shell-sub);" data-i18n="gateSubtitle">
+            ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
+          </p>
+          <div class="pt-2">
+            <div class="gate-ambient-bar"></div>
+          </div>
+        </div>
+
+        <!-- Primary 24kHz Voice Entry CTA & Silent Entry Link -->
+        <div class="relative z-10 space-y-3 pt-1">
+          <button id="btnGateEnterVoice" type="button" class="gate-prism-cta">
+            <span>✦</span>
+            <span data-i18n="gateVoiceCta">แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →</span>
+          </button>
+          <div>
+            <button id="btnSkipWelcome" type="button" class="bg-transparent border-0 text-xs font-medium underline cursor-pointer" style="color: var(--shell-muted);" data-i18n="gateSilentCta">
+              เข้าสู่ระบบแบบปิดเสียง
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright & IP Footer Below Welcome Card (Exact Match to e-Learning) -->
+      <div class="gate-footer-ip">
+        <div class="text-[11px] font-medium" style="color: var(--shell-sub);" data-i18n="gateCopyright">
+          © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
+        </div>
+        <button id="btnGateIpNotice" type="button" class="bg-transparent border-0 text-[11px] font-medium underline cursor-pointer" style="color: var(--accent-sky);" data-i18n="gateIpLink">
+          © รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน
+        </button>
       </div>
     </div>
   </div>
@@ -1322,11 +1444,11 @@
     </div>
   </div>
 
+  <!-- Official Copyright & IP Modal (Zero alert()) -->
+  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ลิขสิทธิ์และข้อกำหนดการใช้งาน"></div>
+
   <!-- ========================================================================
-       PORTAL RUNTIME (v2027.301 • COMPLETE ZERO-PLACEHOLDER RUNTIME)
-       ======================================================================== -->
-  <script>
-    (function () {
+       PORTAL RUNTIME (v2027.303 • COMPLETE ZERO-PLACEHOLDER RUNTIME)
       'use strict';
 
       var APP_ID = 'rjcloud-organ-2027';
@@ -1347,6 +1469,8 @@
           gateSubtitle: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
           gateVoiceCta: 'แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →',
           gateSilentCta: 'เข้าสู่ระบบแบบปิดเสียง',
+          gateCopyright: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์',
+          gateIpLink: '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน',
           missionPill: 'Rajavithi Hospital, Department of Medical Services',
           voiceIdle: 'เสียง AI',
           voiceStop: 'หยุดเสียง',
@@ -1371,6 +1495,8 @@
           gateSubtitle: 'Center of Excellence in Organ Transplantation • Rajavithi Hospital, Department of Medical Services',
           gateVoiceCta: 'Enter with Automatic AI Welcome Voice (24kHz) →',
           gateSilentCta: 'Enter without audio',
+          gateCopyright: '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved',
+          gateIpLink: '© Intellectual Property & Terms of Use',
           missionPill: 'Rajavithi Hospital, Department of Medical Services',
           voiceIdle: 'AI Voice',
           voiceStop: 'Stop Voice',
@@ -1450,287 +1576,18 @@
               img.dataset.fbApplied = '1';
               img.src = fb;
             }
-          };
-          img.addEventListener('error', applyFb);
-          if (img.complete && img.naturalWidth === 0) applyFb();
-        });
-      }
-
-      /* ======================================================================
-         1. SYNCHRONOUS CLICK-GESTURE AUDIO UNLOCK + 24kHz AUTO-SPEAK ENGINE
-         ====================================================================== */
-      function playCrystalChime(isEn) {
-        try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          if (!chimeCtx) chimeCtx = new AC();
-          if (chimeCtx.state === 'suspended') chimeCtx.resume().catch(function () {});
-          var t0 = chimeCtx.currentTime + 0.01;
-          var notes = isEn ? [523.25, 659.25, 783.99] : [466.16, 587.33, 698.46];
-          notes.forEach(function (freq, idx) {
-            var osc = chimeCtx.createOscillator();
-            var gain = chimeCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, t0 + idx * 0.055);
-            gain.gain.setValueAtTime(0.0001, t0 + idx * 0.055);
-            gain.gain.linearRampToValueAtTime(0.048, t0 + idx * 0.055 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.055 + 1.15);
-            osc.connect(gain);
-            gain.connect(chimeCtx.destination);
-            osc.start(t0 + idx * 0.055);
-            osc.stop(t0 + idx * 0.055 + 1.2);
-          });
-        } catch (_) {}
-      }
-
-      function unlockVoiceSynchronously() {
-        if (!voiceEl || voiceUnlocked) return;
-        try {
-          voiceEl.muted = true;
-          voiceEl.src = SILENT_WAV;
-          var p = voiceEl.play();
-          if (p && typeof p.then === 'function') {
-            p.then(function () {
-              voiceUnlocked = true;
-              try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (_) {}
-              voiceEl.muted = false;
-            }).catch(function () {
-              try { voiceEl.muted = false; } catch (_) {}
-            });
-          } else {
-            voiceUnlocked = true;
-            voiceEl.muted = false;
-          }
-        } catch (_) {
-          try { voiceEl.muted = false; } catch (__) {}
-        }
-      }
-
-      function syncVoiceButtons() {
-        var t = COPY[state.lang] || COPY.th;
-        var hBtn = document.getElementById('hdrVoiceBtn');
-        var hLbl = document.getElementById('hdrVoiceLabel');
-        var wBtn = document.getElementById('welcomeVoiceBtn');
-        if (hBtn) hBtn.classList.toggle('is-on', state.voicePlaying);
-        if (hLbl) hLbl.textContent = state.voicePlaying ? t.voiceStop : t.voiceIdle;
-        if (wBtn) {
-          var sp = wBtn.querySelector('[data-i18n]');
-          if (sp) sp.textContent = state.voicePlaying ? t.stopWelcomeBtn : t.playWelcomeBtn;
-        }
-      }
-
-      function stopWelcomeVoice() {
-        state.voiceToken += 1;
-        state.voicePlaying = false;
-        if (voiceEl) {
-          try {
-            voiceEl.onended = null;
-            voiceEl.onerror = null;
-            voiceEl.pause();
-            voiceEl.currentTime = 0;
-          } catch (_) {}
-        }
-        syncVoiceButtons();
-      }
-
-      function resolveClipUrl(clip) {
-        if (!clip) return Promise.resolve('');
-        if (audioUrlCache[clip.file]) return Promise.resolve(audioUrlCache[clip.file]);
-
-        var baseStatic = window.__COERJ_IS_REAL_HOST
-          ? ('./audio/' + encodeURIComponent(clip.file) + '?v=' + AUDIO_VER)
-          : ('https://www.coerj.com/audio/' + encodeURIComponent(clip.file) + '?v=' + AUDIO_VER);
-
-        if (!window.__COERJ_IS_REAL_HOST) {
-          audioUrlCache[clip.file] = baseStatic;
-          return Promise.resolve(baseStatic);
-        }
-
-        return fetch(baseStatic, { cache: 'force-cache' })
-          .then(function (r) {
-            if (r && r.ok && String(r.headers.get('content-type') || '').indexOf('text/html') === -1) {
-              return r.blob();
-            }
-            return null;
-          })
-          .then(function (blob) {
-            if (blob && blob.size > 2400) {
-              var u = URL.createObjectURL(blob);
-              audioUrlCache[clip.file] = u;
-              return u;
-            }
-            return fetch(WORKER_URL, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'callGeminiTTS', text: clip.text, voiceName: 'Sulafat' })
-            })
-              .then(function (wr) { return wr.ok ? wr.text() : ''; })
-              .then(function (txt) {
-                if (!txt) return '';
-                var d = JSON.parse(txt);
-                var b64 = (d.inlineData && d.inlineData.data) || d.audioBase64 || '';
-                if (!b64) return '';
-                var dataUrl = 'data:audio/wav;base64,' + b64;
-                audioUrlCache[clip.file] = dataUrl;
-                return dataUrl;
-              })
-              .catch(function () { return ''; });
-          })
-          .catch(function () { return ''; });
-      }
-
-      function playSingleUrl(url, tok) {
-        return new Promise(function (resolve) {
-          if (!voiceEl || !url || state.voiceToken !== tok) return resolve(false);
-          var doneCalled = false;
-          var finish = function (ok) {
-            if (doneCalled) return;
-            doneCalled = true;
-            try { voiceEl.onended = null; voiceEl.onerror = null; } catch (_) {}
-            resolve(ok);
-          };
-          try {
-            voiceEl.muted = false;
-            voiceEl.volume = 0.98;
-            voiceEl.onended = function () { finish(state.voiceToken === tok); };
-            voiceEl.onerror = function () { finish(false); };
-            voiceEl.src = url;
-            voiceEl.load();
-            var p = voiceEl.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(function () { finish(false); });
-            }
-          } catch (_) {
-            finish(false);
-          }
-        });
-      }
-
-      function startWelcomeVoice(langOverride) {
-        var lang = langOverride === 'en' ? 'en' : (langOverride === 'th' ? 'th' : state.lang);
-        var pack = VOICE_PACKS[lang] || VOICE_PACKS.th;
-
-        stopWelcomeVoice();
-        unlockVoiceSynchronously();
-
-        var myTok = ++state.voiceToken;
-        state.voicePlaying = true;
-        syncVoiceButtons();
-
-        (function runIndex(idx) {
-          if (state.voiceToken !== myTok) return;
-          if (idx >= pack.length) {
-            state.voicePlaying = false;
-            syncVoiceButtons();
-            return;
-          }
-          if (idx + 1 < pack.length) resolveClipUrl(pack[idx + 1]).catch(function () {});
-          resolveClipUrl(pack[idx])
-            .then(function (url) {
-              if (!url || state.voiceToken !== myTok) return false;
-              return playSingleUrl(url, myTok);
-            })
-            .then(function (ok) {
-              if (state.voiceToken !== myTok) return;
-              if (!ok) {
-                state.voicePlaying = false;
-                syncVoiceButtons();
-                return;
-              }
-              setTimeout(function () { runIndex(idx + 1); }, 200);
-            })
-            .catch(function () {
-              if (state.voiceToken === myTok) {
-                state.voicePlaying = false;
-                syncVoiceButtons();
-              }
-            });
-        })(0);
-      }
-
-      /* ======================================================================
-         2. LANGUAGE & THEME MANAGEMENT + SPARKLE BURST
-         ====================================================================== */
-      function syncNavLinks() {
-        var q = '?lang=' + encodeURIComponent(state.lang) + '&theme=' + encodeURIComponent(state.isDark ? 'dark' : 'light');
-        document.querySelectorAll('a[data-sync-link="1"]').forEach(function (a) {
-          var base = (a.getAttribute('href') || '').split('?')[0];
-          if (base) a.setAttribute('href', base + q);
-        });
-        document.querySelectorAll('[data-nav-href]').forEach(function (card) {
-          var base = (card.getAttribute('data-nav-href') || '').split('?')[0];
-          if (base) card.setAttribute('data-nav-href', base + q);
-        });
-      }
-
-      function applyLanguage(nextLang) {
-        state.lang = nextLang === 'en' ? 'en' : 'th';
-        try { localStorage.setItem('rjcloud_lang_v2', state.lang); } catch (_) {}
-        document.documentElement.setAttribute('lang', state.lang);
-
-        var t = COPY[state.lang];
-        document.querySelectorAll('[data-i18n]').forEach(function (el) {
-          var k = el.getAttribute('data-i18n');
-          if (t[k]) el.textContent = t[k];
-        });
-
-        var hSw = document.getElementById('hdrLangSwitch');
-        if (hSw) {
-          hSw.setAttribute('data-lang', state.lang);
-          hSw.querySelectorAll('[data-hdr-lang]').forEach(function (b) {
-            b.classList.toggle('is-active', b.getAttribute('data-hdr-lang') === state.lang);
-          });
-        }
-        var iCap = document.getElementById('introLangCapsule');
-        if (iCap) {
-          iCap.setAttribute('data-lang', state.lang);
-          iCap.querySelectorAll('[data-intro-lang]').forEach(function (b) {
-            b.classList.toggle('is-selected', b.getAttribute('data-intro-lang') === state.lang);
-          });
-        }
-
-        syncVoiceButtons();
-        syncNavLinks();
-      }
-
-      function spawnThemeSparkleBurst(btnEl, toDark) {
-        if (!btnEl) return;
-        var layer = btnEl.querySelector('.sw-spark-layer');
-        if (!layer) return;
-        var rect = btnEl.getBoundingClientRect();
-        var ox = toDark ? (rect.height * 0.5) : (rect.width - rect.height * 0.5);
-        var oy = rect.height * 0.5;
-        var pal = toDark ? ['#e0e7ff', '#a5b4fc', '#7dd3fc', '#ffffff'] : ['#fef08a', '#fbbf24', '#fb923c', '#ffffff'];
-        for (var i = 0; i < 11; i++) {
-          var dot = document.createElement('span');
-          dot.className = 'sw-spark-dot';
-          var ang = (Math.PI * 2 * i) / 11 + (Math.random() - 0.5) * 0.45;
-          var dist = 22 + Math.random() * 22;
-          var sz = 2.8 + Math.random() * 2.4;
-          var col = pal[i % pal.length];
-          dot.style.left = ox + 'px'; dot.style.top = oy + 'px';
-          dot.style.width = sz.toFixed(1) + 'px'; dot.style.height = sz.toFixed(1) + 'px';
-          dot.style.background = col; dot.style.boxShadow = '0 0 8px ' + col;
-          dot.style.setProperty('--tx', (Math.cos(ang) * dist).toFixed(1) + 'px');
-          dot.style.setProperty('--ty', (Math.sin(ang) * dist).toFixed(1) + 'px');
-          dot.style.setProperty('--dur', (0.46 + Math.random() * 0.30).toFixed(2) + 's');
-          layer.appendChild(dot);
-          (function (d) { setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 850); })(dot);
-        }
-      }
-
-      function toggleTheme() {
+      function toggleTheme(sourceBtn) {
         state.isDark = !state.isDark;
         var mode = state.isDark ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', state.isDark ? '#070b13' : '#eef2f6');
-        var btn = document.getElementById('themeToggleBtn');
-        if (btn) {
-          btn.setAttribute('aria-pressed', state.isDark ? 'true' : 'false');
-          spawnThemeSparkleBurst(btn, state.isDark);
-        }
+        ['themeToggleBtn', 'gateThemeToggleBtn'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b) b.setAttribute('aria-pressed', state.isDark ? 'true' : 'false');
+        });
+        var burstTarget = (sourceBtn && sourceBtn.querySelector) ? sourceBtn : document.getElementById('themeToggleBtn');
+        if (burstTarget) spawnThemeSparkleBurst(burstTarget, state.isDark);
         try {
           localStorage.setItem('rjcloud_theme_v3', mode);
           localStorage.setItem('rjcloud_theme_v2', mode);
@@ -1739,8 +1596,297 @@
       }
 
       /* ======================================================================
-         3. WELCOME GATE CONTROLLER + STARDUST PARTICLE FX (SCREENSHOT 2 STYLE)
+         3. WELCOME GATE CONTROLLER + 3D SPIRAL GALAXY ENGINE (E-LEARNING MATCH)
          ====================================================================== */
+      function openPortalIpModal() {
+        var modal = document.getElementById('portalIpModal');
+        if (!modal) return;
+        var isEn = state.lang === 'en';
+        modal.classList.remove('hidden');
+        modal.innerHTML =
+          '<div class="portal-ip-card space-y-4">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div>' +
+                '<div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--accent-sky);">INTELLECTUAL PROPERTY &amp; COPYRIGHT NOTICE</div>' +
+                '<h2 class="font-display text-2xl font-semibold m-0 mt-0.5">' + (isEn ? 'Copyright &amp; Terms of Use' : 'ลิขสิทธิ์และข้อกำหนดการใช้งาน') + '</h2>' +
+              '</div>' +
+              '<button id="btnClosePortalIp" type="button" class="gate-top-pill !min-h-[32px] !w-8 !p-0 text-sm" aria-label="Close">✕</button>' +
+            '</div>' +
+            '<div class="space-y-2 text-xs sm:text-sm leading-relaxed" style="color:var(--shell-sub);">' +
+              '<p class="m-0 font-semibold" style="color:var(--shell-text);">' +
+                (isEn
+                  ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved'
+                  : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์') +
+              '</p>' +
+              '<p class="m-0">' +
+                (isEn
+                  ? 'This Gateway Portal (coerj.com), Vita-Lumina 3D Anatomy, Nicha 3D AI Skill Lab, e-Learning Academy, and all 24kHz audio guides are copyrighted intellectual property of Rajavithi Hospital, authorized strictly for medical education, public health awareness, and clinical research.'
+                  : 'พอร์ทัลหลัก coerj.com, ระบบกายวิภาค 3 มิติ, ห้องฝึกสื่อสาร 3 มิติคุณฌิชา (Nicha AI Skill Lab), สถาบันเรียนรู้ออนไลน์ และชุดเสียงบรรยาย 24kHz ทั้งหมด เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี จัดทำเพื่อการศึกษา สาธารณประโยชน์ และงานวิจัยเท่านั้น') +
+              '</p>' +
+            '</div>' +
+            '<div class="pt-1 text-right">' +
+              '<button id="btnOkPortalIp" type="button" class="gate-prism-cta !w-auto !min-h-[40px] !py-1.5 !px-5 text-xs">' + (isEn ? 'Understood' : 'รับทราบและปิดหน้าต่าง') + '</button>' +
+            '</div>' +
+          '</div>';
+        var closeFn = function () { modal.classList.add('hidden'); };
+        document.getElementById('btnClosePortalIp').addEventListener('click', closeFn);
+        document.getElementById('btnOkPortalIp').addEventListener('click', closeFn);
+        modal.onclick = function (ev) { if (ev.target === modal) closeFn(); };
+      }
+
+      function createGateSpiralGalaxy(cv) {
+        if (!cv) return null;
+        var isMobile = typeof window.innerWidth === 'number' && window.innerWidth < 768;
+        var tiers = [
+          { id: 'auto',  glCount: isMobile ? 12000 : 22000, c2dCount: isMobile ? 900 : 1600, label: '⚡ Auto Cosmos' },
+          { id: 'ultra', glCount: isMobile ? 20000 : 32000, c2dCount: isMobile ? 1300 : 2400, label: '✦ GALAXY 3D • 32K' },
+          { id: 'eco',   glCount: 7000,                     c2dCount: 600,                    label: '✦ GALAXY 3D • 7K ECO' }
+        ];
+        var tierIdx = 0;
+        var warpBoost = 0;
+        var targetTiltX = 0, targetTiltY = 0, tiltX = 0, tiltY = 0;
+
+        window.addEventListener('pointermove', function (ev) {
+          if (!state.gateOpen) return;
+          targetTiltX = ((ev.clientX / Math.max(1, window.innerWidth)) - 0.5) * 0.26;
+          targetTiltY = ((ev.clientY / Math.max(1, window.innerHeight)) - 0.5) * 0.20;
+        }, { passive: true });
+
+        function buildGalaxyData(count, darkMode) {
+          var pos = new Float32Array(count * 3);
+          var col = new Float32Array(count * 3);
+          var sz = new Float32Array(count);
+          var sd = new Float32Array(count);
+          var kind = new Float32Array(count);
+
+          var palLight = [
+            [0.01, 0.36, 0.68], [0.02, 0.54, 0.66], [0.24, 0.22, 0.78],
+            [0.44, 0.16, 0.76], [0.74, 0.14, 0.46], [0.80, 0.46, 0.04], [0.04, 0.48, 0.52]
+          ];
+          var palDark = [
+            [0.42, 0.82, 1.00], [0.14, 0.86, 0.94], [0.62, 0.68, 1.00],
+            [0.78, 0.48, 1.00], [0.98, 0.52, 0.74], [1.00, 0.88, 0.52], [0.34, 0.94, 0.84]
+          ];
+          var pal = darkMode ? palDark : palLight;
+          var arms = 4;
+
+          for (var i = 0; i < count; i++) {
+            var isNebula = (i % 9 === 0);
+            var roll = Math.random();
+            var isCore = roll < 0.18;
+            var isHalo = !isCore && !isNebula && roll > 0.88;
+            var r, angle, x, y, z, cPick;
+
+            if (isCore) {
+              r = Math.pow(Math.random(), 1.9) * 0.48;
+              angle = Math.random() * Math.PI * 2;
+              x = Math.cos(angle) * r; z = Math.sin(angle) * r;
+              y = (Math.random() - 0.5) * 0.20 * (1.0 - r * 1.1);
+              cPick = pal[Math.random() < 0.52 ? 5 : 0];
+              kind[i] = isNebula ? 1.0 : 0.0;
+              sz[i] = isNebula ? (24.0 + Math.random() * 28.0) : (2.2 + Math.random() * 4.4);
+            } else if (isHalo) {
+              var hr = 1.05 + Math.random() * 2.15;
+              var theta = Math.random() * Math.PI * 2;
+              var phi = Math.acos(2 * Math.random() - 1);
+              x = hr * Math.sin(phi) * Math.cos(theta);
+              y = hr * Math.cos(phi) * 0.62;
+              z = hr * Math.sin(phi) * Math.sin(theta);
+              cPick = pal[i % pal.length];
+              kind[i] = 0.0;
+              sz[i] = 1.6 + Math.random() * 2.8;
+            } else {
+              r = 0.16 + Math.pow(Math.random(), 0.74) * 2.15;
+              var armIdx = i % arms;
+              var spread = (isNebula ? 0.22 : 0.34) * (0.55 + r * 0.36);
+              var gauss = ((Math.random() + Math.random() + Math.random()) / 3.0 - 0.5) * 2.2;
+              angle = (armIdx / arms) * Math.PI * 2 + r * 2.85 + gauss * spread;
+              x = Math.cos(angle) * r + (Math.random() - 0.5) * 0.08;
+              z = Math.sin(angle) * r + (Math.random() - 0.5) * 0.08;
+              y = (Math.random() - 0.5) * (0.16 / (0.35 + r * 0.65));
+              cPick = pal[(armIdx + (r > 1.25 && Math.random() < 0.45 ? 3 : 0)) % pal.length];
+              kind[i] = isNebula ? 1.0 : 0.0;
+              sz[i] = isNebula ? ((20.0 + Math.random() * 30.0) * (1.15 - r * 0.22)) : ((1.8 + Math.random() * 4.2) * (1.18 - r * 0.22));
+            }
+            pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+            col[i * 3] = cPick[0]; col[i * 3 + 1] = cPick[1]; col[i * 3 + 2] = cPick[2];
+            sd[i] = Math.random() * 6.28318;
+          }
+          return { pos: pos, col: col, sz: sz, sd: sd, kind: kind, count: count };
+        }
+
+        function setTierLbl(txt) {
+          var el = document.getElementById('gateGpuTierLabel');
+          if (el) el.textContent = txt;
+        }
+
+        var gl = null;
+        try {
+          gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' })
+            || cv.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+        } catch (_) { gl = null; }
+
+        if (gl) {
+          var vsSrc = [
+            'attribute vec3 aPos; attribute vec3 aColor; attribute float aSize; attribute float aSeed; attribute float aKind;',
+            'uniform float uTime, uWarp, uAspect, uDpr; uniform vec2 uTilt;',
+            'varying vec3 vColor; varying float vAlpha, vKind;',
+            'void main() {',
+            '  float r = length(aPos.xz);',
+            '  float ang = uTime * (0.075 + 0.14 / (0.40 + r)) + uWarp * 1.55;',
+            '  float cs = cos(ang), sn = sin(ang);',
+            '  vec3 p = vec3(aPos.x * cs - aPos.z * sn, aPos.y, aPos.x * sn + aPos.z * cs);',
+            '  float tx = 0.72 + uTilt.y, ty = uTilt.x, tz = -0.24;',
+            '  float cx = cos(tx), sx = sin(tx); p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx);',
+            '  float cy = cos(ty), sy = sin(ty); p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);',
+            '  float cz = cos(tz), sz = sin(tz); p = vec3(p.x * cz - p.y * sz, p.x * sz + p.y * cz, p.z);',
+            '  float dz = max(0.45, (2.75 - uWarp * 0.90) - p.z);',
+            '  float scale = 1.95 / dz;',
+            '  float xScale = uAspect > 1.0 ? (1.0 / (uAspect * 0.76)) : (1.0 / max(0.62, uAspect));',
+            '  gl_Position = vec4(p.x * scale * xScale, p.y * scale, p.z * 0.20, 1.0);',
+            '  float tw = 0.76 + 0.24 * sin(uTime * 2.1 + aSeed);',
+            '  gl_PointSize = clamp(aSize * scale * uDpr * (1.0 + uWarp * 0.45), 1.5, aKind > 0.5 ? 58.0 : 14.0);',
+            '  vColor = aColor; vKind = aKind; vAlpha = clamp((1.42 - dz * 0.28) * tw, 0.20, 1.0);',
+            '}'
+          ].join('\n');
+
+          var fsSrc = [
+            'precision mediump float; uniform float uIsDark;',
+            'varying vec3 vColor; varying float vAlpha, vKind;',
+            'void main() {',
+            '  vec2 uv = gl_PointCoord - vec2(0.5); float d = length(uv); if (d > 0.5) discard;',
+            '  float core = smoothstep(0.5, 0.03, d); float a = 0.0; vec3 col = vColor;',
+            '  if (vKind > 0.5) { a = pow(core, 2.2) * vAlpha * (uIsDark > 0.5 ? 0.14 : 0.085); }',
+            '  else {',
+            '    float star = pow(core, 1.55);',
+            '    if (uIsDark > 0.5) { col = mix(vColor, vec3(1.0), pow(core, 3.2) * 0.65); a = star * vAlpha * 0.92; }',
+            '    else { a = star * vAlpha * 0.76; }',
+            '  }',
+            '  gl_FragColor = vec4(col * a, a);',
+            '}'
+          ].join('\n');
+
+          var compile = function (type, src) {
+            var sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+            return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+          };
+          var vs = compile(gl.VERTEX_SHADER, vsSrc), fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+          var prog = (vs && fs) ? gl.createProgram() : null;
+          if (prog) {
+            gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
+          }
+
+          if (prog) {
+            gl.useProgram(prog);
+            var aPos = gl.getAttribLocation(prog, 'aPos'), aColor = gl.getAttribLocation(prog, 'aColor');
+            var aSize = gl.getAttribLocation(prog, 'aSize'), aSeed = gl.getAttribLocation(prog, 'aSeed'), aKind = gl.getAttribLocation(prog, 'aKind');
+            var uTime = gl.getUniformLocation(prog, 'uTime'), uWarp = gl.getUniformLocation(prog, 'uWarp');
+            var uAspect = gl.getUniformLocation(prog, 'uAspect'), uDpr = gl.getUniformLocation(prog, 'uDpr');
+            var uTilt = gl.getUniformLocation(prog, 'uTilt'), uIsDark = gl.getUniformLocation(prog, 'uIsDark');
+            var bufPos = gl.createBuffer(), bufCol = gl.createBuffer(), bufSz = gl.createBuffer(), bufSd = gl.createBuffer(), bufKind = gl.createBuffer();
+            var starCount = 0, lastDark = state.isDark;
+
+            var uploadTier = function (idx, dk) {
+              var g = buildGalaxyData(tiers[idx].glCount, dk);
+              starCount = g.count;
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, g.pos, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.bufferData(gl.ARRAY_BUFFER, g.col, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufSz); gl.bufferData(gl.ARRAY_BUFFER, g.sz, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufSd); gl.bufferData(gl.ARRAY_BUFFER, g.sd, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufKind); gl.bufferData(gl.ARRAY_BUFFER, g.kind, gl.STATIC_DRAW);
+              setTierLbl(tiers[idx].label);
+            };
+            uploadTier(tierIdx, lastDark);
+
+            var drawGL = function (now) {
+              if (!state.gateOpen && warpBoost < 0.05) return;
+              requestAnimationFrame(drawGL);
+              if (document.hidden) return;
+              if (state.isDark !== lastDark) { lastDark = state.isDark; uploadTier(tierIdx, lastDark); }
+
+              var dpr = Math.min(window.devicePixelRatio || 1, 2);
+              var w = window.innerWidth || 1024, h = window.innerHeight || 768;
+              var rw = Math.round(w * dpr), rh = Math.round(h * dpr);
+              if (cv.width !== rw || cv.height !== rh) { cv.width = rw; cv.height = rh; }
+              gl.viewport(0, 0, rw, rh);
+              gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+              gl.enable(gl.BLEND);
+              if (state.isDark) gl.blendFunc(gl.ONE, gl.ONE);
+              else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+              tiltX += (targetTiltX - tiltX) * 0.05; tiltY += (targetTiltY - tiltY) * 0.05;
+              warpBoost *= 0.93;
+
+              gl.useProgram(prog);
+              gl.uniform1f(uTime, (now || 0) * 0.001);
+              gl.uniform1f(uWarp, warpBoost);
+              gl.uniform1f(uAspect, w / Math.max(1, h));
+              gl.uniform1f(uDpr, dpr);
+              gl.uniform2f(uTilt, tiltX, tiltY);
+              gl.uniform1f(uIsDark, state.isDark ? 1.0 : 0.0);
+
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.enableVertexAttribArray(aColor); gl.vertexAttribPointer(aColor, 3, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufSz); gl.enableVertexAttribArray(aSize); gl.vertexAttribPointer(aSize, 1, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufSd); gl.enableVertexAttribArray(aSeed); gl.vertexAttribPointer(aSeed, 1, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bufKind); gl.enableVertexAttribArray(aKind); gl.vertexAttribPointer(aKind, 1, gl.FLOAT, false, 0, 0);
+              gl.drawArrays(gl.POINTS, 0, starCount);
+            };
+            requestAnimationFrame(drawGL);
+
+            return {
+              triggerWarp: function () { warpBoost = 1.0; },
+              cycleTier: function () { tierIdx = (tierIdx + 1) % tiers.length; uploadTier(tierIdx, state.isDark); }
+            };
+          }
+        }
+
+        // Graceful 2D 4-Arm Spiral Galaxy Fallback
+        var ctx = cv.getContext('2d');
+        if (!ctx) return null;
+        var stars2d = [];
+        var palLight2d = ['#0369a1', '#0891b2', '#0f766e', '#4338ca', '#7c3aed', '#b45309', '#be185d'];
+        var palDark2d  = ['#7dd3fc', '#22d3ee', '#5eead4', '#a5b4fc', '#c084fc', '#fde68a', '#ffffff'];
+        var seed2d = function (cnt) {
+          stars2d = [];
+          for (var i = 0; i < cnt; i++) {
+            var arm = i % 4, r = 0.05 + Math.pow(Math.random(), 0.78) * 1.28;
+            stars2d.push({ r: r, a: (arm / 4) * Math.PI * 2 + r * 3.25 + (Math.random() - 0.5) * (0.30 + r * 0.24), y: (Math.random() - 0.5) * 0.14, rad: 1.0 + Math.random() * 2.8, cIdx: (arm + (Math.random() < 0.3 ? 4 : 0)) % palLight2d.length, tw: Math.random() * 6.28 });
+          }
+        };
+        seed2d(tiers[0].c2dCount);
+        setTierLbl(tiers[0].label);
+
+        var draw2d = function (now) {
+          if (!state.gateOpen && warpBoost < 0.05) return;
+          requestAnimationFrame(draw2d);
+          if (document.hidden) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var w = window.innerWidth || 1024, h = window.innerHeight || 768;
+          if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          var t = (now || 0) * 0.001; warpBoost *= 0.93;
+          var pal = state.isDark ? palDark2d : palLight2d;
+          var cx = w * 0.5, cy = h * 0.5, sc = Math.max(w, h) * 0.48;
+          for (var i = 0; i < stars2d.length; i++) {
+            var s = stars2d[i], ang = s.a + t * (0.09 + 0.10 / (0.35 + s.r)) + warpBoost * 1.4;
+            var gx = Math.cos(ang) * s.r, gz = Math.sin(ang) * s.r;
+            ctx.fillStyle = pal[s.cIdx];
+            ctx.globalAlpha = Math.max(0.18, Math.min(state.isDark ? 0.88 : 0.72, (0.82 - s.r * 0.28) * (0.74 + 0.26 * Math.sin(t * 2.1 + s.tw))));
+            ctx.beginPath(); ctx.arc(cx + gx * sc, cy + (gz * 0.52 + s.y) * sc, Math.max(0.8, s.rad * (1.0 + gz * 0.25)), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        };
+        requestAnimationFrame(draw2d);
+
+        return {
+          triggerWarp: function () { warpBoost = 1.0; },
+          cycleTier: function () { tierIdx = (tierIdx + 1) % tiers.length; seed2d(tiers[tierIdx].c2dCount); setTierLbl(tiers[tierIdx].label); }
+        };
+      }
+
       function initWelcomeGate() {
         var gate = document.getElementById('welcomeGateOverlay');
         var grid = document.getElementById('bentoStageGrid');
@@ -1765,9 +1911,30 @@
         resolveClipUrl(VOICE_PACKS.th[0]).catch(function () {});
         resolveClipUrl(VOICE_PACKS.en[0]).catch(function () {});
 
+        var gateGalaxy = createGateSpiralGalaxy(document.getElementById('introFxCanvas'));
+
+        var gpuBtn = document.getElementById('btnGateGpuTier');
+        if (gpuBtn && gateGalaxy) {
+          gpuBtn.addEventListener('click', function () {
+            gateGalaxy.cycleTier();
+          });
+        }
+
+        var gateThemeBtn = document.getElementById('gateThemeToggleBtn');
+        if (gateThemeBtn) {
+          gateThemeBtn.setAttribute('aria-pressed', state.isDark ? 'true' : 'false');
+          gateThemeBtn.addEventListener('click', function () { toggleTheme(gateThemeBtn); });
+        }
+
+        var ipBtn = document.getElementById('btnGateIpNotice');
+        if (ipBtn) {
+          ipBtn.addEventListener('click', openPortalIpModal);
+        }
+
         function enterPortalFromGesture(chosenLang, withVoice) {
           if (!state.gateOpen) return;
           state.gateOpen = false;
+          if (gateGalaxy && typeof gateGalaxy.triggerWarp === 'function') gateGalaxy.triggerWarp();
 
           applyLanguage(chosenLang);
           if (withVoice) {
@@ -1785,7 +1952,6 @@
           }, 560);
         }
 
-        // Language toggle inside Welcome Gate Card (stays on gate so user picks Voice or Silent)
         var cap = document.getElementById('introLangCapsule');
         if (cap) {
           cap.querySelectorAll('[data-intro-lang]').forEach(function (btn) {
@@ -1808,46 +1974,6 @@
           skipBtn.addEventListener('click', function () {
             enterPortalFromGesture(state.lang, false);
           });
-        }
-
-        // Pearl Stardust Galaxy Canvas behind Welcome Entry Card (Auto-stops when dismissed)
-        var cv = document.getElementById('introFxCanvas');
-        var ctx = cv ? cv.getContext('2d') : null;
-        if (cv && ctx) {
-          var dots = [];
-          var pal = ['#0284c7', '#06b6d4', '#14b8a6', '#7c3aed', '#d97706'];
-          for (var i = 0; i < 180; i++) {
-            dots.push({
-              x: Math.random(), y: Math.random(),
-              vx: (Math.random() - 0.5) * 0.008, vy: (Math.random() - 0.5) * 0.008,
-              r: 0.9 + Math.random() * 1.9, col: pal[i % pal.length], ph: Math.random() * 6.28
-            });
-          }
-          function drawIntroFx(now) {
-            if (!state.gateOpen) return;
-            requestAnimationFrame(drawIntroFx);
-            if (document.hidden) return;
-            var w = window.innerWidth || 1000, h = window.innerHeight || 700;
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-              cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-            }
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, w, h);
-            var t = (now || 0) * 0.001;
-            for (var j = 0; j < dots.length; j++) {
-              var d = dots[j];
-              d.x = (d.x + d.vx * 0.016 + 1) % 1;
-              d.y = (d.y + d.vy * 0.016 + 1) % 1;
-              ctx.globalAlpha = (state.isDark ? 0.35 : 0.24) + 0.30 * Math.abs(Math.sin(t * 1.4 + d.ph));
-              ctx.fillStyle = d.col;
-              ctx.beginPath();
-              ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.globalAlpha = 1;
-          }
-          requestAnimationFrame(drawIntroFx);
         }
       }
 
@@ -2085,8 +2211,10 @@
 
         if (window.__COERJ_IS_REAL_HOST) {
           var iframe = document.createElement('iframe');
-          iframe.src = 'https://learn.coerj.com/aiskilllab.html?embed=card&cam=sit';
+          iframe.src = 'https://learn.coerj.com/aiskilllab.html?embed=card&cam=card&v=2027302';
           iframe.loading = 'lazy';
+          iframe.scrolling = 'no';
+          iframe.setAttribute('scrolling', 'no');
           iframe.tabIndex = -1;
           iframe.title = 'Nicha AI Skill Lab e-learning 3D Live Lounge (Silent)';
           host.innerHTML = '';
@@ -2483,14 +2611,14 @@
          ====================================================================== */
       function boot() {
         try {
-          window.__COERJ_PORTAL_VERSION = '2027.301';
+          window.__COERJ_PORTAL_VERSION = '2027.303';
           bindSafeLogos();
           applyLanguage(state.lang);
 
           var themeBtn = document.getElementById('themeToggleBtn');
           if (themeBtn) {
             themeBtn.setAttribute('aria-pressed', state.isDark ? 'true' : 'false');
-            themeBtn.addEventListener('click', toggleTheme);
+            themeBtn.addEventListener('click', function () { toggleTheme(themeBtn); });
           }
 
           var hSw = document.getElementById('hdrLangSwitch');
