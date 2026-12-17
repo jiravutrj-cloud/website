@@ -38,7 +38,7 @@
   <!-- 1. Instant Theme, Language Sync & Safe Real-Host Module Loader (Zero Error in Preview) -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027307';
+      window.__COERJ_PORTAL_VER = '2027321';
       try {
         var params = new URLSearchParams(window.location.search);
         var pTheme = params.get('theme');
@@ -92,13 +92,13 @@
           };
           document.head.appendChild(sPeach);
 
-          // Load fixed 3D Room Environment (v2027.316) & Nicha Engine (v2027.315) from learn.coerj.com
+          // Load fixed 3D Room Environment (v2027.316) & Nicha Engine (v2027.321 with 3/4 Card Framing) from learn.coerj.com
           var sEnv = document.createElement('script');
           sEnv.src = 'https://learn.coerj.com/skilllab-room-env.js?v=2027317';
           sEnv.async = false;
           sEnv.onload = function () {
             var sFx = document.createElement('script');
-            sFx.src = 'https://learn.coerj.com/skilllab-fx-engine.js?v=2027317';
+            sFx.src = 'https://learn.coerj.com/skilllab-fx-engine.js?v=2027321';
             sFx.async = false;
             sFx.onload = function () {
               window.__COERJ_NICHA_FX_READY = true;
@@ -726,8 +726,8 @@
     .nicha-bento-scrim {
       position: absolute; inset: 0; z-index: 2; pointer-events: none;
       background:
-        linear-gradient(95deg, rgba(10, 18, 32, 0.76) 0%, rgba(10, 18, 32, 0.36) 40%, rgba(10, 18, 32, 0.04) 68%, rgba(10, 18, 32, 0.16) 100%),
-        linear-gradient(0deg, rgba(8, 15, 28, 0.72) 0%, rgba(8, 15, 28, 0.18) 44%, transparent 72%);
+        linear-gradient(95deg, rgba(10, 18, 32, 0.56) 0%, rgba(10, 18, 32, 0.22) 38%, rgba(10, 18, 32, 0.02) 66%, rgba(10, 18, 32, 0.10) 100%),
+        linear-gradient(0deg, rgba(8, 15, 28, 0.78) 0%, rgba(8, 15, 28, 0.22) 42%, transparent 68%);
     }
     .nicha-top-pill {
       display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 9999px;
@@ -2345,7 +2345,7 @@
           real3dBackupMounted = true;
           host.innerHTML = '';
           var ifr = document.createElement('iframe');
-          ifr.src = 'https://learn.coerj.com/aiskilllab.html?embed=card&cam=card&v=2027317';
+          ifr.src = 'https://learn.coerj.com/aiskilllab.html?embed=card&cam=card&v=2027321';
           ifr.loading = 'eager';
           ifr.tabIndex = -1;
           ifr.title = 'Nicha AI Skill Lab 3D Live Lounge';
@@ -2678,7 +2678,7 @@
          ====================================================================== */
       function boot() {
         try {
-          window.__COERJ_PORTAL_VERSION = '2027.307';
+          window.__COERJ_PORTAL_VERSION = '2027.321';
           bindSafeLogos();
           applyLanguage(state.lang);
 
