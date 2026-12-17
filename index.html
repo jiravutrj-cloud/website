@@ -1448,7 +1448,10 @@
   <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ลิขสิทธิ์และข้อกำหนดการใช้งาน"></div>
 
   <!-- ========================================================================
-       PORTAL RUNTIME (v2027.303 • COMPLETE ZERO-PLACEHOLDER RUNTIME)
+       PORTAL RUNTIME (v2027.304 • COMPLETE ZERO-PLACEHOLDER RUNTIME)
+       ======================================================================== -->
+  <script>
+    (function () {
       'use strict';
 
       var APP_ID = 'rjcloud-organ-2027';
@@ -1576,6 +1579,276 @@
               img.dataset.fbApplied = '1';
               img.src = fb;
             }
+          };
+          img.addEventListener('error', applyFb);
+          if (img.complete && img.naturalWidth === 0) applyFb();
+        });
+      }
+
+      /* ======================================================================
+         1. SYNCHRONOUS CLICK-GESTURE AUDIO UNLOCK + 24kHz AUTO-SPEAK ENGINE
+         ====================================================================== */
+      function playCrystalChime(isEn) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!chimeCtx) chimeCtx = new AC();
+          if (chimeCtx.state === 'suspended') chimeCtx.resume().catch(function () {});
+          var t0 = chimeCtx.currentTime + 0.01;
+          var notes = isEn ? [523.25, 659.25, 783.99] : [466.16, 587.33, 698.46];
+          notes.forEach(function (freq, idx) {
+            var osc = chimeCtx.createOscillator();
+            var gain = chimeCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t0 + idx * 0.055);
+            gain.gain.setValueAtTime(0.0001, t0 + idx * 0.055);
+            gain.gain.linearRampToValueAtTime(0.048, t0 + idx * 0.055 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.055 + 1.15);
+            osc.connect(gain);
+            gain.connect(chimeCtx.destination);
+            osc.start(t0 + idx * 0.055);
+            osc.stop(t0 + idx * 0.055 + 1.2);
+          });
+        } catch (_) {}
+      }
+
+      function unlockVoiceSynchronously() {
+        if (!voiceEl || voiceUnlocked) return;
+        try {
+          voiceEl.muted = true;
+          voiceEl.src = SILENT_WAV;
+          var p = voiceEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              voiceUnlocked = true;
+              try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (_) {}
+              voiceEl.muted = false;
+            }).catch(function () {
+              try { voiceEl.muted = false; } catch (_) {}
+            });
+          } else {
+            voiceUnlocked = true;
+            voiceEl.muted = false;
+          }
+        } catch (_) {
+          try { voiceEl.muted = false; } catch (__) {}
+        }
+      }
+
+      function syncVoiceButtons() {
+        var t = COPY[state.lang] || COPY.th;
+        var hBtn = document.getElementById('hdrVoiceBtn');
+        var hLbl = document.getElementById('hdrVoiceLabel');
+        var wBtn = document.getElementById('welcomeVoiceBtn');
+        if (hBtn) hBtn.classList.toggle('is-on', state.voicePlaying);
+        if (hLbl) hLbl.textContent = state.voicePlaying ? t.voiceStop : t.voiceIdle;
+        if (wBtn) {
+          var sp = wBtn.querySelector('[data-i18n]');
+          if (sp) sp.textContent = state.voicePlaying ? t.stopWelcomeBtn : t.playWelcomeBtn;
+        }
+      }
+
+      function stopWelcomeVoice() {
+        state.voiceToken += 1;
+        state.voicePlaying = false;
+        if (voiceEl) {
+          try {
+            voiceEl.onended = null;
+            voiceEl.onerror = null;
+            voiceEl.pause();
+            voiceEl.currentTime = 0;
+          } catch (_) {}
+        }
+        syncVoiceButtons();
+      }
+
+      function resolveClipUrl(clip) {
+        if (!clip) return Promise.resolve('');
+        if (audioUrlCache[clip.file]) return Promise.resolve(audioUrlCache[clip.file]);
+
+        var baseStatic = window.__COERJ_IS_REAL_HOST
+          ? ('./audio/' + encodeURIComponent(clip.file) + '?v=' + AUDIO_VER)
+          : ('https://www.coerj.com/audio/' + encodeURIComponent(clip.file) + '?v=' + AUDIO_VER);
+
+        if (!window.__COERJ_IS_REAL_HOST) {
+          audioUrlCache[clip.file] = baseStatic;
+          return Promise.resolve(baseStatic);
+        }
+
+        return fetch(baseStatic, { cache: 'force-cache' })
+          .then(function (r) {
+            if (r && r.ok && String(r.headers.get('content-type') || '').indexOf('text/html') === -1) {
+              return r.blob();
+            }
+            return null;
+          })
+          .then(function (blob) {
+            if (blob && blob.size > 2400) {
+              var u = URL.createObjectURL(blob);
+              audioUrlCache[clip.file] = u;
+              return u;
+            }
+            return fetch(WORKER_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'callGeminiTTS', text: clip.text, voiceName: 'Sulafat' })
+            })
+              .then(function (wr) { return wr.ok ? wr.text() : ''; })
+              .then(function (txt) {
+                if (!txt) return '';
+                var d = JSON.parse(txt);
+                var b64 = (d.inlineData && d.inlineData.data) || d.audioBase64 || '';
+                if (!b64) return '';
+                var dataUrl = 'data:audio/wav;base64,' + b64;
+                audioUrlCache[clip.file] = dataUrl;
+                return dataUrl;
+              })
+              .catch(function () { return ''; });
+          })
+          .catch(function () { return ''; });
+      }
+
+      function playSingleUrl(url, tok) {
+        return new Promise(function (resolve) {
+          if (!voiceEl || !url || state.voiceToken !== tok) return resolve(false);
+          var doneCalled = false;
+          var finish = function (ok) {
+            if (doneCalled) return;
+            doneCalled = true;
+            try { voiceEl.onended = null; voiceEl.onerror = null; } catch (_) {}
+            resolve(ok);
+          };
+          try {
+            voiceEl.muted = false;
+            voiceEl.volume = 0.98;
+            voiceEl.onended = function () { finish(state.voiceToken === tok); };
+            voiceEl.onerror = function () { finish(false); };
+            voiceEl.src = url;
+            voiceEl.load();
+            var p = voiceEl.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () { finish(false); });
+            }
+          } catch (_) {
+            finish(false);
+          }
+        });
+      }
+
+      function startWelcomeVoice(langOverride) {
+        var lang = langOverride === 'en' ? 'en' : (langOverride === 'th' ? 'th' : state.lang);
+        var pack = VOICE_PACKS[lang] || VOICE_PACKS.th;
+
+        stopWelcomeVoice();
+        unlockVoiceSynchronously();
+
+        var myTok = ++state.voiceToken;
+        state.voicePlaying = true;
+        syncVoiceButtons();
+
+        (function runIndex(idx) {
+          if (state.voiceToken !== myTok) return;
+          if (idx >= pack.length) {
+            state.voicePlaying = false;
+            syncVoiceButtons();
+            return;
+          }
+          if (idx + 1 < pack.length) resolveClipUrl(pack[idx + 1]).catch(function () {});
+          resolveClipUrl(pack[idx])
+            .then(function (url) {
+              if (!url || state.voiceToken !== myTok) return false;
+              return playSingleUrl(url, myTok);
+            })
+            .then(function (ok) {
+              if (state.voiceToken !== myTok) return;
+              if (!ok) {
+                state.voicePlaying = false;
+                syncVoiceButtons();
+                return;
+              }
+              setTimeout(function () { runIndex(idx + 1); }, 200);
+            })
+            .catch(function () {
+              if (state.voiceToken === myTok) {
+                state.voicePlaying = false;
+                syncVoiceButtons();
+              }
+            });
+        })(0);
+      }
+
+      /* ======================================================================
+         2. LANGUAGE & THEME MANAGEMENT + SPARKLE BURST
+         ====================================================================== */
+      function syncNavLinks() {
+        var q = '?lang=' + encodeURIComponent(state.lang) + '&theme=' + encodeURIComponent(state.isDark ? 'dark' : 'light');
+        document.querySelectorAll('a[data-sync-link="1"]').forEach(function (a) {
+          var base = (a.getAttribute('href') || '').split('?')[0];
+          if (base) a.setAttribute('href', base + q);
+        });
+        document.querySelectorAll('[data-nav-href]').forEach(function (card) {
+          var base = (card.getAttribute('data-nav-href') || '').split('?')[0];
+          if (base) card.setAttribute('data-nav-href', base + q);
+        });
+      }
+
+      function applyLanguage(nextLang) {
+        state.lang = nextLang === 'en' ? 'en' : 'th';
+        try { localStorage.setItem('rjcloud_lang_v2', state.lang); } catch (_) {}
+        document.documentElement.setAttribute('lang', state.lang);
+
+        var t = COPY[state.lang];
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var k = el.getAttribute('data-i18n');
+          if (t[k]) el.textContent = t[k];
+        });
+
+        var hSw = document.getElementById('hdrLangSwitch');
+        if (hSw) {
+          hSw.setAttribute('data-lang', state.lang);
+          hSw.querySelectorAll('[data-hdr-lang]').forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-hdr-lang') === state.lang);
+          });
+        }
+        var iCap = document.getElementById('introLangCapsule');
+        if (iCap) {
+          iCap.setAttribute('data-lang', state.lang);
+          iCap.querySelectorAll('[data-intro-lang]').forEach(function (b) {
+            b.classList.toggle('is-selected', b.getAttribute('data-intro-lang') === state.lang);
+          });
+        }
+
+        syncVoiceButtons();
+        syncNavLinks();
+      }
+
+      function spawnThemeSparkleBurst(btnEl, toDark) {
+        if (!btnEl) return;
+        var layer = btnEl.querySelector('.sw-spark-layer');
+        if (!layer) return;
+        var rect = btnEl.getBoundingClientRect();
+        var ox = toDark ? (rect.height * 0.5) : (rect.width - rect.height * 0.5);
+        var oy = rect.height * 0.5;
+        var pal = toDark ? ['#e0e7ff', '#a5b4fc', '#7dd3fc', '#ffffff'] : ['#fef08a', '#fbbf24', '#fb923c', '#ffffff'];
+        for (var i = 0; i < 11; i++) {
+          var dot = document.createElement('span');
+          dot.className = 'sw-spark-dot';
+          var ang = (Math.PI * 2 * i) / 11 + (Math.random() - 0.5) * 0.45;
+          var dist = 22 + Math.random() * 22;
+          var sz = 2.8 + Math.random() * 2.4;
+          var col = pal[i % pal.length];
+          dot.style.left = ox + 'px'; dot.style.top = oy + 'px';
+          dot.style.width = sz.toFixed(1) + 'px'; dot.style.height = sz.toFixed(1) + 'px';
+          dot.style.background = col; dot.style.boxShadow = '0 0 8px ' + col;
+          dot.style.setProperty('--tx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+          dot.style.setProperty('--ty', (Math.sin(ang) * dist).toFixed(1) + 'px');
+          dot.style.setProperty('--dur', (0.46 + Math.random() * 0.30).toFixed(2) + 's');
+          layer.appendChild(dot);
+          (function (d) { setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 850); })(dot);
+        }
+      }
+
       function toggleTheme(sourceBtn) {
         state.isDark = !state.isDark;
         var mode = state.isDark ? 'dark' : 'light';
