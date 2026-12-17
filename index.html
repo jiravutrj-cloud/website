@@ -5,16 +5,16 @@
   Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
   All Rights Reserved.
 
-  Project: organ cloud 2.0 — Official Gateway Portal (Deploy as `index.html` on coerj.com)
-  Version: v2027.303
-           - Welcome Gate 100% Matched to e-Learning Edition:
-             * 3D 4-Arm Spiral Galaxy WebGL Engine (Auto 22K / 32K Ultra / 7K Eco + Warp)
-             * Top Control Row (`⚡ Auto Cosmos` + Sliding `TH | EN` + Sparkle `☀/☾`)
-             * Pearl Glass Orbital `WELCOME` Card + 24kHz Voice CTA + Silent Entry
-             * Official Rajavithi COE Copyright Footer & IP Notice Modal
-           - Bento Card 6: "Nicha AI Skill Lab e-learning" (Silent Live-3D `cam=card`)
-           - Preserves 100% of Original Bento Grid, Dawn Peach 3D, Live Firestore
-             Telemetry (Count Every Visit), Parabolic Arc Dock & Sparkle Theme Switch
+  Project: organ cloud 2.0 — Official Gateway Bento Portal (coerj.com/index.html)
+  Version: v2027.306 (100% Complete Full File • Zero Diff / Zero Truncation)
+           - Welcome Gate matching Welcome e-Learning (3D 4-Arm Spiral Galaxy,
+             Auto Cosmos Tier, TH/EN Switch, Light/Dark Switch, Orbital WELCOME
+             Card, 24kHz AI Auto-Welcome & Copyright Notice Modal)
+           - Direct 3D Nicha AI Skill Lab e-learning Bento Card (Zero iframe:
+             mounts skilllab-room-env.js + skilllab-fx-engine.js with cam:'card'
+             directly on coerj.com, plus animated 24h lounge fallback in Preview)
+           - Full Original Portal Suite: Live Firestore Telemetry (Count Every Visit),
+             Dawn Peach 3D Card, Recessed Stats Well, Program Card & Parabolic Arc Dock
   ============================================================================
 -->
 <html lang="th" data-theme="light">
@@ -22,12 +22,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#eef2f6" />
-  <meta name="description" content="organ cloud 2.0 — Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services | Gateway Portal พร้อมการ์ดคุณฌิชา 3 มิติขยับสดแบบเงียบ, แสงออโรรา 3 มิติ และเสียงต้อนรับ AI 24kHz" />
+  <meta name="description" content="organ cloud 2.0 — Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services | Gateway Portal พร้อมฉาก 3 มิติคุณฌิชาและเสียงต้อนรับ AI 24kHz" />
   <title>organ cloud 2.0 — Center of Excellence in Organ Transplantation | Rajavithi Hospital</title>
 
-  <!-- 1. Instant Theme & Language Sync + Safe Real-Host Detection -->
+  <!-- 1. Instant Theme, Language Sync & Safe Real-Host Module Loader (Zero Error in Preview) -->
   <script>
     (function () {
+      window.__COERJ_PORTAL_VER = '2027306';
       try {
         var params = new URLSearchParams(window.location.search);
         var pTheme = params.get('theme');
@@ -63,10 +64,22 @@
 
         window.__COERJ_IS_REAL_HOST = isRealHost;
         window.__COERJ_PEACH_FAILED = false;
+        window.__COERJ_NICHA_FX_READY = false;
 
         if (isRealHost) {
+          // Inject Three.js 0.170.0 Import Map ONLY on real host so Sandbox Preview never throws
+          var im = document.createElement('script');
+          im.type = 'importmap';
+          im.textContent = JSON.stringify({
+            imports: {
+              'three': 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+              'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/'
+            }
+          });
+          document.head.appendChild(im);
+
           var sSfx = document.createElement('script');
-          sSfx.src = './keynote-sound-fx.js?v=2027142';
+          sSfx.src = './keynote-sound-fx.js?v=2027306';
           sSfx.async = true;
           document.head.appendChild(sSfx);
 
@@ -79,6 +92,24 @@
             window.dispatchEvent(new CustomEvent('coerj:portal-peach-failed'));
           };
           document.head.appendChild(sPeach);
+
+          // Load 3D Room Environment & Nicha Engine directly from learn.coerj.com (Zero iframe!)
+          var sEnv = document.createElement('script');
+          sEnv.src = 'https://learn.coerj.com/skilllab-room-env.js?v=2027306';
+          sEnv.async = false;
+          sEnv.onload = function () {
+            var sFx = document.createElement('script');
+            sFx.src = 'https://learn.coerj.com/skilllab-fx-engine.js?v=2027306';
+            sFx.async = false;
+            sFx.onload = function () {
+              window.__COERJ_NICHA_FX_READY = true;
+              window.dispatchEvent(new CustomEvent('coerj:nicha-fx-ready'));
+            };
+            sFx.onerror = function () { window.dispatchEvent(new CustomEvent('coerj:nicha-fx-failed')); };
+            document.head.appendChild(sFx);
+          };
+          sEnv.onerror = function () { window.dispatchEvent(new CustomEvent('coerj:nicha-fx-failed')); };
+          document.head.appendChild(sEnv);
         }
       } catch (_) {
         window.__COERJ_IS_REAL_HOST = false;
@@ -86,7 +117,7 @@
     })();
   </script>
 
-  <!-- 2. Tailwind CSS & Apple-Style Typography -->
+  <!-- 2. Tailwind CSS & Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,7 +144,7 @@
 
   <style>
     /* ========================================================================
-       1. DESIGN TOKENS — APPLE KEYNOTE BENTO & RECESSED CAVITY SYSTEM
+       1. DESIGN TOKENS — APPLE KEYNOTE BENTO & PEARL LIQUID GLASS
        ======================================================================== */
     :root, html[data-theme="light"] {
       --shell-bg: #eef2f6;
@@ -156,6 +187,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    .hidden { display: none !important; }
     html { scroll-behavior: smooth; overflow-x: clip; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
@@ -182,7 +214,7 @@
     }
 
     /* ========================================================================
-       2. 3D AURORA STAGE, INERTIA KINETIC LIGHT CURTAIN & PROGRESS FILAMENT
+       2. 3D AURORA STAGE & SCROLL PROGRESS FILAMENT
        ======================================================================== */
     :root { --scroll-energy: 0; }
     .scroll-progress-rail { position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 98; pointer-events: none; }
@@ -192,20 +224,8 @@
       box-shadow: 0 0 calc(5px + var(--scroll-energy) * 12px) rgba(45, 212, 191, 0.62);
       will-change: width;
     }
-    .scroll-progress-beam::after {
-      content: ""; position: absolute; right: -2px; top: 50%; width: 7px; height: 7px; border-radius: 9999px;
-      transform: translateY(-50%) scale(calc(0.85 + var(--scroll-energy) * 0.50));
-      background: radial-gradient(circle, #ffffff 24%, #fde68a 64%, transparent 100%);
-      box-shadow: 0 0 8px rgba(253, 230, 138, 0.78), 0 0 14px rgba(94, 234, 212, 0.62);
-      opacity: calc(0.42 + var(--scroll-energy) * 0.48);
-    }
-
     .aurora-3d-stage {
       position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-      perspective: 1200px; transform-style: preserve-3d;
-    }
-    .gate-aurora-stage {
-      position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
       perspective: 1200px; transform-style: preserve-3d;
     }
     .scroll-orb {
@@ -239,22 +259,12 @@
     }
     @keyframes portalOrbFloat { 0% { margin-top: 0px; margin-left: 0px; } 100% { margin-top: 22px; margin-left: 18px; } }
 
-    /* ========================================================================
-       3. SPECULAR POINTER-TRACKING GLASS-EDGE RIM
-       ======================================================================== */
     .specular-glass {
       --mx: 50%; --my: 50%; --ptr-o: 0; --sheen-pos: 50%; --sheen-o: 0.14; --rim-top: 0.10; --rim-bot: 0.08;
     }
     .specular-glass::after {
       content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 22;
-      background: radial-gradient(
-        220px circle at var(--mx) var(--my),
-        rgba(255, 255, 255, 0.95) 0%,
-        rgba(94, 234, 212, 0.88) 26%,
-        rgba(253, 230, 138, 0.66) 52%,
-        rgba(56, 189, 248, 0.38) 72%,
-        transparent 100%
-      );
+      background: radial-gradient(220px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.95) 0%, rgba(94, 234, 212, 0.88) 26%, rgba(253, 230, 138, 0.66) 52%, rgba(56, 189, 248, 0.38) 72%, transparent 100%);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -264,14 +274,14 @@
     }
 
     /* ========================================================================
-       4. WELCOME GATE ENTRY CARD (100% MATCHED TO E-LEARNING SPIRAL GALAXY)
+       3. WELCOME GATE OVERLAY (EXACT WELCOME E-LEARNING STYLE + 3D SPIRAL GALAXY)
        ======================================================================== */
     #welcomeGateOverlay {
       position: fixed; inset: 0; z-index: 95;
-      display: flex; align-items: center; justify-content: center; padding: 20px 16px;
+      display: flex; align-items: center; justify-content: center; padding: 24px 16px;
       background-color: #eef4fa;
       background-image:
-        radial-gradient(ellipse 68% 52% at 12% 10%, rgba(125, 211, 252, 0.34) 0%, transparent 60%),
+        radial-gradient(ellipse 68% 52% at 12% 10%, rgba(125, 211, 252, 0.36) 0%, transparent 60%),
         radial-gradient(ellipse 66% 52% at 88% 18%, rgba(153, 246, 228, 0.32) 0%, transparent 60%),
         radial-gradient(ellipse 60% 48% at 52% 92%, rgba(254, 243, 199, 0.44) 0%, transparent 62%),
         radial-gradient(ellipse 50% 44% at 84% 82%, rgba(196, 181, 253, 0.18) 0%, transparent 60%),
@@ -291,262 +301,112 @@
     #welcomeGateOverlay.is-docking { opacity: 0; transform: scale(1.04); pointer-events: none; }
     #welcomeGateOverlay.is-done { display: none !important; }
 
-    .gate-center-stack {
-      position: relative;
-      z-index: 4;
-      width: min(94vw, 576px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
+    #gateCosmosCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; display: block;
     }
 
-    .gate-top-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 5px 13px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
+    .gate-vessel {
+      position: relative; z-index: 5; width: min(94vw, 576px);
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+      margin: auto;
+    }
+
+    .gate-cosmos-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 34px; padding: 5px 13px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1.25px solid rgba(14, 116, 144, 0.18);
-      box-shadow: 0 4px 14px -6px rgba(14, 52, 88, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-      color: #0f172a;
-      font-family: 'SF Mono', 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.18s ease, color 0.18s ease;
+      box-shadow: 0 4px 14px -6px rgba(14, 52, 88, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      color: #0f172a; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; transition: transform 0.16s ease, border-color 0.2s ease, color 0.2s ease;
     }
-    .gate-top-pill:hover { transform: translateY(-1px); color: #0284c7; border-color: rgba(2, 132, 199, 0.58); }
-    html[data-theme="dark"] .gate-top-pill {
-      background: rgba(20, 34, 52, 0.62);
-      border-color: rgba(224, 242, 254, 0.22);
-      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      color: #f8fafc;
+    .gate-cosmos-pill:hover { transform: translateY(-1px); border-color: rgba(2, 132, 199, 0.62); color: #0284c7; }
+    html[data-theme="dark"] .gate-cosmos-pill {
+      background: rgba(20, 34, 52, 0.56); border-color: rgba(224, 242, 254, 0.22);
+      color: #e2e8f0; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.52);
     }
 
-    .gate-lang-switch {
-      position: relative;
-      display: inline-grid;
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      padding: 3px;
-      min-height: 34px;
-      min-width: 80px;
-      border-radius: 9999px;
-      background: rgba(212, 228, 244, 0.66);
-      border: 1.25px solid rgba(14, 116, 144, 0.20);
-      box-shadow: inset 0 1.5px 4px rgba(15, 35, 65, 0.08), 0 1px 0 rgba(255, 255, 255, 0.96);
-      user-select: none;
-    }
-    html[data-theme="dark"] .gate-lang-switch {
-      background: rgba(14, 24, 38, 0.62);
-      border-color: rgba(186, 230, 253, 0.20);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.42);
-    }
-    .gate-lang-thumb {
-      position: absolute;
-      top: 3px; bottom: 3px; left: 3px;
-      width: calc(50% - 3px);
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #0284c7 0%, #14b8a6 100%);
-      transform: translate3d(0%, 0, 0);
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 1;
-    }
-    html[data-theme="dark"] .gate-lang-thumb {
-      background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
-    }
-    .gate-lang-switch[data-lang="en"] .gate-lang-thumb { transform: translate3d(100%, 0, 0); }
-    .gate-lang-switch button {
-      position: relative; z-index: 2; border: none; background: transparent;
-      padding: 3px 8px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600;
-      color: #52647a; cursor: pointer;
-    }
-    html[data-theme="dark"] .gate-lang-switch button { color: #94a3b8; }
-    .gate-lang-switch button.is-selected { color: #ffffff; }
-    html[data-theme="dark"] .gate-lang-switch button.is-selected { color: #0f172a; }
-
-    .welcome-gate-card {
-      position: relative;
-      width: 100%;
-      border-radius: 28px;
-      padding: 32px 24px 30px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 251, 255, 0.50) 100%);
-      backdrop-filter: blur(22px) saturate(195%);
-      -webkit-backdrop-filter: blur(22px) saturate(195%);
+    .gate-welcome-card {
+      position: relative; width: 100%; border-radius: 28px;
+      padding: 36px 26px 30px; text-align: center;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(246, 251, 255, 0.48) 100%);
+      backdrop-filter: blur(22px) saturate(195%); -webkit-backdrop-filter: blur(22px) saturate(195%);
       border: 1.25px solid rgba(14, 116, 144, 0.18);
-      box-shadow: 0 18px 44px -16px rgba(14, 52, 88, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
-      text-align: center;
-      overflow: hidden;
-      isolation: isolate;
+      box-shadow: 0 18px 42px -16px rgba(14, 52, 88, 0.16), 0 3px 10px -4px rgba(14, 52, 88, 0.08), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+      overflow: hidden; isolation: isolate;
     }
-    @media (min-width: 640px) {
-      .welcome-gate-card { padding: 40px 42px 38px; }
-    }
-    html[data-theme="dark"] .welcome-gate-card {
-      background: linear-gradient(155deg, rgba(30, 46, 68, 0.54) 0%, rgba(14, 24, 38, 0.38) 100%);
+    @media (min-width: 640px) { .gate-welcome-card { padding: 42px 38px 34px; } }
+    html[data-theme="dark"] .gate-welcome-card {
+      background: linear-gradient(155deg, rgba(30, 46, 68, 0.52) 0%, rgba(14, 24, 38, 0.36) 100%);
       border-color: rgba(224, 242, 254, 0.22);
-      box-shadow: 0 24px 54px -14px rgba(0, 0, 0, 0.62), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.62), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
     }
 
     .gate-orbit-svg {
-      position: absolute;
-      left: 50%;
-      top: 44%;
-      width: min(94vw, 560px);
-      height: min(64vw, 320px);
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.85;
+      position: absolute; left: 50%; top: 44%;
+      width: min(92vw, 560px); height: min(62vw, 320px);
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 0; overflow: visible; opacity: 0.85;
     }
-    .gate-orb-r1 { transform-origin: 280px 160px; animation: gateOrbCW 28s linear infinite; }
-    .gate-orb-r2 { transform-origin: 280px 160px; animation: gateOrbCCW 34s linear infinite; }
-    .gate-orb-r3 { transform-origin: 280px 160px; animation: gateOrbCW 42s linear infinite; }
+    .gate-orbit-r1 { transform-origin: 280px 160px; animation: gateOrbCW 28s linear infinite; }
+    .gate-orbit-r2 { transform-origin: 280px 160px; animation: gateOrbCCW 34s linear infinite; }
+    .gate-orbit-r3 { transform-origin: 280px 160px; animation: gateOrbCW 42s linear infinite; }
     @keyframes gateOrbCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes gateOrbCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
     .gate-welcome-title {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Anuphan", sans-serif;
-      font-size: clamp(42px, 9.5vw, 62px);
-      font-weight: 500;
-      line-height: 1.02;
-      letter-spacing: 0.14em;
-      padding-left: 0.14em;
-      text-transform: uppercase;
-      margin: 0;
+      position: relative; z-index: 2;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Anuphan', sans-serif;
+      font-weight: 500; letter-spacing: 0.14em; padding-left: 0.14em; text-transform: uppercase;
       background: linear-gradient(96deg, #0369a1 0%, #0284c7 42%, #06b6d4 78%, #14b8a6 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
       filter: drop-shadow(0 6px 22px rgba(6, 182, 212, 0.22));
+      margin: 0;
     }
     html[data-theme="dark"] .gate-welcome-title {
       background: linear-gradient(96deg, #7dd3fc 0%, #38bdf8 45%, #22d3ee 80%, #5eead4 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     }
 
     .gate-ambient-bar {
-      width: min(86%, 450px);
-      height: 5px;
-      margin: 0 auto;
-      border-radius: 9999px;
+      position: relative; z-index: 2;
+      width: min(88%, 450px); height: 5px; margin: 0 auto; border-radius: 9999px;
       background: linear-gradient(90deg, #0284c7 0%, #38bdf8 34%, #06b6d4 66%, #14b8a6 100%);
-      background-size: 200% 100%;
+      background-size: 200% 100%; animation: glowBarSlide 5.5s ease-in-out infinite;
       box-shadow: 0 0 18px 2px rgba(6, 182, 212, 0.42), 0 0 38px 6px rgba(20, 184, 166, 0.22);
     }
+    @keyframes glowBarSlide { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
     .gate-prism-cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      width: 100%;
-      min-height: 52px;
-      padding: 12px 24px;
-      border-radius: 9999px;
-      background: linear-gradient(125deg, #0284c7 0%, #06b6d4 46%, #14b8a6 84%, #0284c7 100%);
-      background-size: 220% 220%;
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      font-size: 14.5px;
-      font-weight: 600;
-      cursor: pointer;
+      position: relative; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      width: 100%; min-height: 52px; padding: 12px 24px; border-radius: 9999px;
+      background: linear-gradient(125deg, #0284c7 0%, #06b6d4 45%, #14b8a6 82%, #0284c7 100%);
+      background-size: 220% 220%; animation: gatePrismFlow 5s ease infinite;
+      color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.55);
+      font-size: 14px; font-weight: 600; cursor: pointer;
       box-shadow: 0 14px 32px -8px rgba(2, 132, 199, 0.48), 0 0 22px -4px rgba(6, 182, 212, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
-      transition: transform 0.18s ease, filter 0.18s ease;
+      transition: transform 0.16s ease, filter 0.18s ease;
     }
     .gate-prism-cta:hover { transform: translateY(-1.5px); filter: brightness(1.05); }
     .gate-prism-cta:active { transform: scale(0.98); }
-
-    .gate-footer-ip {
-      width: 100%;
-      padding-top: 12px;
-      border-top: 1px solid rgba(15, 35, 65, 0.10);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    html[data-theme="dark"] .gate-footer-ip { border-top-color: rgba(186, 230, 253, 0.12); }
+    @keyframes gatePrismFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
     #portalIpModal {
       position: fixed; inset: 0; z-index: 190;
       display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: rgba(7, 11, 20, 0.56);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 11, 20, 0.56); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     }
-    #portalIpModal.hidden { display: none !important; }
     .portal-ip-card {
-      width: min(94vw, 520px); max-height: 86vh; overflow-y: auto;
-      border-radius: 28px; padding: 24px 22px;
-      background: rgba(250, 253, 255, 0.94);
-      border: 1.5px solid rgba(14, 116, 144, 0.22);
-      box-shadow: 0 24px 56px -16px rgba(14, 52, 88, 0.28);
-      color: #0f172a;
+      width: min(94vw, 520px); max-height: 86vh; overflow-y: auto; border-radius: 28px; padding: 24px 22px;
+      background: rgba(250, 253, 255, 0.94); border: 1.5px solid rgba(14, 116, 144, 0.22);
+      box-shadow: 0 24px 60px -14px rgba(15, 23, 42, 0.28); color: #0f172a;
     }
     html[data-theme="dark"] .portal-ip-card {
-      background: rgba(14, 24, 38, 0.92);
-      border-color: rgba(224, 242, 254, 0.22);
-      color: #f8fafc;
-    }
-
-    /* Welcome Card Crest & Typography (Card 1 in Bento) */
-    .intro-crest {
-      position: relative; width: 82px; height: 82px;
-      display: flex; align-items: center; justify-content: center; margin: 2px 0; flex-shrink: 0;
-    }
-    .intro-crest.is-card-size { width: 68px; height: 68px; margin: 0; }
-    .intro-crest-outer {
-      position: absolute; inset: -10px; border-radius: 9999px;
-      border: 1px solid rgba(15, 118, 110, 0.22); animation: introCrestPulse 3.6s ease-in-out infinite;
-    }
-    .intro-crest.is-card-size .intro-crest-outer { inset: -8px; }
-    html[data-theme="dark"] .intro-crest-outer { border-color: rgba(253, 230, 138, 0.32); }
-    .intro-crest-spin {
-      position: absolute; inset: -4px; border-radius: 9999px;
-      background: conic-gradient(from 0deg, transparent 0%, rgba(94, 234, 212, 0.78) 25%, rgba(253, 230, 138, 0.84) 50%, rgba(251, 113, 133, 0.58) 75%, transparent 100%);
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-      animation: introCrestSpin 9s linear infinite;
-    }
-    .intro-crest-disc {
-      position: relative; z-index: 2; width: 72px; height: 72px; border-radius: 9999px; padding: 9px;
-      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
-      box-shadow: 7px 7px 16px #cbd4df, -7px -7px 16px #ffffff;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .intro-crest.is-card-size .intro-crest-disc { width: 60px; height: 60px; padding: 7px; }
-    html[data-theme="dark"] .intro-crest-disc {
-      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
-      box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 #ffffff;
-    }
-    @keyframes introCrestPulse { 0%, 100% { transform: scale(0.96); opacity: 0.44; } 50% { transform: scale(1.06); opacity: 0.90; } }
-    @keyframes introCrestSpin { to { transform: rotate(360deg); } }
-
-    .coe-org-subtitle {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-      font-weight: 500;
-      letter-spacing: 0.015em;
-      line-height: 1.38;
-      background: linear-gradient(95deg, #0f172a 0%, #0f766e 48%, #a16207 96%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    html[data-theme="dark"] .coe-org-subtitle {
-      background: linear-gradient(95deg, #ffffff 0%, #5eead4 52%, #fde68a 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+      background: rgba(14, 24, 38, 0.92); border-color: rgba(224, 242, 254, 0.22); color: #f8fafc;
     }
 
     /* ========================================================================
-       5. TOP FLOATING HEADER, LANGUAGE SWITCH & SPARKLE THEME SWITCH
+       4. TOP FLOATING HEADER, LANGUAGE SWITCH & SPARKLE THEME SWITCH
        ======================================================================== */
     .portal-header {
       position: relative; background: var(--shell-nav);
@@ -573,16 +433,15 @@
     }
     .hdr-lang-thumb {
       position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9999px;
-      background: linear-gradient(135deg, #0f766e, #0284c7); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
+      background: linear-gradient(135deg, #0284c7, #14b8a6); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
     }
     .hdr-lang-switch[data-lang="en"] .hdr-lang-thumb { transform: translate3d(100%, 0, 0); }
     .hdr-lang-switch button {
       position: relative; z-index: 2; border: none; background: transparent; padding: 4px 8px;
       font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--shell-muted); cursor: pointer;
     }
-    .hdr-lang-switch button.is-active { color: #ffffff; font-weight: 500; }
+    .hdr-lang-switch button.is-active { color: #ffffff; font-weight: 600; }
 
-    /* Sparkle Sun–Moon Switch */
     .sparkle-switch {
       --sw-w: 62px; --sw-h: 34px; --sw-pad: 3.5px;
       position: relative; width: var(--sw-w); height: var(--sw-h); padding: 0; border-radius: 12px;
@@ -627,7 +486,7 @@
     @keyframes swSparkFly { 0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.1); } 100% { opacity: 0; transform: translate3d(var(--tx, 0px), var(--ty, -32px), 0) scale(0.15); } }
 
     /* ========================================================================
-       6. APPLE KEYNOTE BENTO GRID (ALL 6 RECESSED CARDS)
+       5. APPLE KEYNOTE BENTO GRID (ALL 6 RECESSED CARDS + NICHA 3D CARD)
        ======================================================================== */
     .bento-stage-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
     @media (min-width: 768px) {
@@ -637,7 +496,7 @@
       #videoPortalCard        { grid-column: 1 / span 7;  grid-row: 2 / span 2; min-height: 416px; }
       #ecosystemStatsShowcase { grid-column: 8 / span 5;  grid-row: 2; }
       #conferenceBentoCard    { grid-column: 8 / span 5;  grid-row: 3; }
-      #moonlitBentoCard       { grid-column: 1 / span 12; grid-row: 4; min-height: 320px; }
+      #moonlitBentoCard       { grid-column: 1 / span 12; grid-row: 4; min-height: 336px; }
     }
 
     .bento-tile {
@@ -672,6 +531,35 @@
       background: radial-gradient(ellipse 70% 60% at 50% 30%, rgba(24, 38, 62, 0.52) 0%, transparent 64%), var(--well-bg);
       border-color: rgba(255, 255, 255, 0.08); color: #f8fafc;
     }
+    .intro-crest {
+      position: relative; width: 68px; height: 68px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .intro-crest-outer {
+      position: absolute; inset: -8px; border-radius: 9999px;
+      border: 1px solid rgba(15, 118, 110, 0.22); animation: introCrestPulse 3.6s ease-in-out infinite;
+    }
+    html[data-theme="dark"] .intro-crest-outer { border-color: rgba(253, 230, 138, 0.32); }
+    .intro-crest-spin {
+      position: absolute; inset: -4px; border-radius: 9999px;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(94, 234, 212, 0.78) 25%, rgba(253, 230, 138, 0.84) 50%, rgba(251, 113, 133, 0.58) 75%, transparent 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+      animation: introCrestSpin 9s linear infinite;
+    }
+    .intro-crest-disc {
+      position: relative; z-index: 2; width: 60px; height: 60px; border-radius: 9999px; padding: 7px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 7px 7px 16px #cbd4df, -7px -7px 16px #ffffff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    html[data-theme="dark"] .intro-crest-disc {
+      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+      box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 #ffffff;
+    }
+    @keyframes introCrestPulse { 0%, 100% { transform: scale(0.96); opacity: 0.44; } 50% { transform: scale(1.06); opacity: 0.90; } }
+    @keyframes introCrestSpin { to { transform: rotate(360deg); } }
+
     .welcome-style2-word {
       font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(46px, 5.2vw, 60px);
       line-height: 0.90; font-weight: 500; letter-spacing: -0.02em; margin: 0;
@@ -681,6 +569,16 @@
     html[data-theme="dark"] .welcome-style2-word {
       background: linear-gradient(102deg, #ffffff 0%, #fffbeb 32%, #fde68a 58%, #fbcfe8 82%, #ffffff 100%);
       -webkit-background-clip: text; background-clip: text;
+    }
+    .coe-org-subtitle {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      font-weight: 500; letter-spacing: 0.015em; line-height: 1.38;
+      background: linear-gradient(95deg, #0f172a 0%, #0f766e 48%, #a16207 96%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    html[data-theme="dark"] .coe-org-subtitle {
+      background: linear-gradient(95deg, #ffffff 0%, #5eead4 52%, #fde68a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .welcome-mission-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 18px; border-radius: 9999px;
@@ -717,7 +615,7 @@
     }
     .apple-pill-ivory:hover { transform: translateY(-1px); }
 
-    /* Card 2: Recessed Obsidian Dashboard with Raised Neumorphic Pills */
+    /* Card 2: Recessed Obsidian Dashboard */
     .dashboard-bento-card {
       background:
         radial-gradient(ellipse 68% 68% at 14% 12%, rgba(45, 212, 191, 0.18) 0%, transparent 56%),
@@ -735,18 +633,10 @@
       border-radius: 36px; padding: 15px 16px; text-align: center;
       background: linear-gradient(148deg, #131f33 0%, #0a1220 100%);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        7px 8px 16px rgba(2, 5, 14, 0.90),
-        -5px -5px 13px rgba(46, 70, 106, 0.36),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.20),
-        inset 0 -1px 0 rgba(2, 6, 18, 0.55);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+      box-shadow: 7px 8px 16px rgba(2, 5, 14, 0.90), -5px -5px 13px rgba(46, 70, 106, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(2, 6, 18, 0.55);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
     }
-    .dash-kpi-tile:hover {
-      transform: translateY(-2px); border-color: rgba(94, 234, 212, 0.42);
-      box-shadow: 9px 11px 20px rgba(2, 5, 14, 0.94), -6px -6px 15px rgba(56, 86, 128, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.28);
-    }
-
+    .dash-kpi-tile:hover { transform: translateY(-2px); border-color: rgba(94, 234, 212, 0.42); }
     .apple-pill-cta {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 16px; border-radius: 9999px; font-size: 12px; font-weight: 500;
@@ -767,7 +657,7 @@
       box-shadow: inset 10px 12px 26px rgba(6, 12, 28, 0.62), inset -8px -8px 18px rgba(255, 255, 255, 0.16);
     }
 
-    /* Card 4: Recessed Neumorphic Stats Well */
+    /* Card 4: Recessed Stats Well */
     .frameless-stats-stage {
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 1.45rem 1.55rem; background: var(--well-bg);
@@ -820,87 +710,50 @@
     }
     .conference-bento-card:hover .editorial-cta-btn { transform: scale(1.03); background: rgba(255, 255, 255, 0.22); }
 
-    /* Card 6: NICHA AI SKILL LAB E-LEARNING (SILENT LIVE-3D KHUN NICHA LOUNGE) */
-    .nicha-bento-card {
-      background: #1a2434;
-      border-color: rgba(255, 255, 255, 0.90);
+    /* Card 6: NICHA AI SKILL LAB E-LEARNING (DIRECT LIVE 3D LOUNGE • ZERO IFRAME) */
+    .nicha-live-bento-card {
+      background: #172130;
+      border-color: rgba(255, 255, 255, 0.26);
       box-shadow: var(--well-dark-shadow);
       color: #ffffff;
-      min-height: 320px;
+      min-height: 336px;
     }
-    html[data-theme="dark"] .nicha-bento-card {
-      border-color: rgba(255, 255, 255, 0.16);
+    .nicha-bento-3d-host {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden;
     }
-    .nicha-bento-stage {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .nicha-bento-stage iframe,
-    .nicha-bento-stage canvas {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      pointer-events: none;
+    .nicha-bento-3d-host canvas {
+      width: 100% !important; height: 100% !important; display: block; pointer-events: none !important;
     }
     .nicha-bento-scrim {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
       background:
-        linear-gradient(95deg, rgba(12, 22, 38, 0.72) 0%, rgba(12, 22, 38, 0.36) 40%, rgba(12, 22, 38, 0.04) 68%, rgba(12, 22, 38, 0.14) 100%),
-        linear-gradient(0deg, rgba(10, 18, 32, 0.70) 0%, rgba(10, 18, 32, 0.18) 45%, transparent 74%);
+        linear-gradient(95deg, rgba(10, 18, 32, 0.76) 0%, rgba(10, 18, 32, 0.36) 40%, rgba(10, 18, 32, 0.04) 68%, rgba(10, 18, 32, 0.16) 100%),
+        linear-gradient(0deg, rgba(8, 15, 28, 0.72) 0%, rgba(8, 15, 28, 0.18) 44%, transparent 72%);
     }
-    .nicha-bento-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(16px) saturate(190%);
-      -webkit-backdrop-filter: blur(16px) saturate(190%);
+    .nicha-top-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.96);
-      color: #0f172a;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.24);
+      font-family: 'SF Mono', 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase; color: #0f172a;
+      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.28);
     }
-    .nicha-bento-pill-dark {
-      background: rgba(15, 23, 42, 0.62);
-      color: #e0f2fe;
-      border-color: rgba(255, 255, 255, 0.22);
+    .nicha-top-pill-dark {
+      background: rgba(12, 22, 38, 0.66); border-color: rgba(255, 255, 255, 0.24); color: #e0f2fe;
     }
-    .nicha-bento-cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 44px;
-      padding: 10px 22px;
-      border-radius: 9999px;
-      background: linear-gradient(180deg, #fffdf9 0%, #f6ebda 100%);
-      color: #1c1917 !important;
+    .nicha-ivory-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 24px; border-radius: 9999px;
+      background: linear-gradient(180deg, #fffdf7 0%, #f6ebda 100%);
       border: 1px solid rgba(255, 255, 255, 0.98);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.38), inset 0 1.5px 0 #ffffff;
-      transition: transform 0.16s ease, filter 0.16s ease;
+      box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.44), inset 0 1.5px 0 #ffffff;
+      color: #1c1917 !important; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap;
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
-    .nicha-bento-cta:hover { transform: translateY(-1.5px); filter: brightness(1.03); }
-    .nicha-bento-cta:active { transform: scale(0.97); }
+    .nicha-ivory-cta:hover { transform: translateY(-1.5px) scale(1.02); filter: brightness(1.03); }
 
     /* ========================================================================
-       7. FLOATING LIQUID GLASS PARABOLIC ARC LIGHT-JUMP DOCK (5 BUTTONS)
+       6. FLOATING LIQUID GLASS PARABOLIC ARC LIGHT-JUMP DOCK (5 BUTTONS)
        ======================================================================== */
     .portal-arc-float {
       position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -961,7 +814,6 @@
     html[data-theme="dark"] .portal-arc-btn.is-active { color: #ffffff; }
     html[data-theme="dark"] .portal-arc-btn.is-active .arc-ico { color: #ffffff; filter: drop-shadow(0 0 8px var(--arc-color, #2dd4bf)); }
 
-    /* Toast */
     .portal-toast {
       position: fixed; bottom: 86px; left: 50%; transform: translate(-50%, 14px); z-index: 120;
       opacity: 0; pointer-events: none; transition: opacity 0.24s ease, transform 0.24s ease;
@@ -969,10 +821,10 @@
     .portal-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
     @media (prefers-reduced-motion: reduce) {
-      .scroll-orb, .dash-top-beam, .portal-arc-land-ripple.is-pulsing, .sw-spark-dot, .intro-crest-outer, .intro-crest-spin, .card-petal, .gate-orb-r1, .gate-orb-r2, .gate-orb-r3 { animation: none !important; }
+      .scroll-orb, .dash-top-beam, .portal-arc-land-ripple.is-pulsing, .sw-spark-dot, .intro-crest-outer, .intro-crest-spin, .card-petal, .gate-orbit-r1, .gate-orbit-r2, .gate-orbit-r3, .gate-ambient-bar, .gate-prism-cta { animation: none !important; }
     }
     @media print {
-      #scrollProgressRail, #scrollLightStage, #portalArcDockFloat, #welcomeGateOverlay, #portalToast { display: none !important; }
+      #scrollProgressRail, #scrollLightStage, #portalArcDockFloat, #welcomeGateOverlay, #portalToast, #portalIpModal { display: none !important; }
     }
   </style>
 </head>
@@ -993,33 +845,23 @@
   </div>
 
   <!-- ========================================================================
-       WELCOME ENTRY CARD GATE (100% MATCHED TO E-LEARNING SPIRAL GALAXY)
+       WELCOME GATE OVERLAY (EXACT WELCOME E-LEARNING STYLE + 3D SPIRAL GALAXY)
        ======================================================================== -->
   <div id="welcomeGateOverlay" role="dialog" aria-modal="true" aria-label="ยินดีต้อนรับสู่ organ cloud 2.0 โรงพยาบาลราชวิถี">
-    <div id="gateAuroraStage" class="gate-aurora-stage" aria-hidden="true">
-      <div id="gateOrbJade" class="scroll-orb scroll-orb-jade"></div>
-      <div id="gateOrbGold" class="scroll-orb scroll-orb-gold"></div>
-      <div id="gateOrbSky" class="scroll-orb scroll-orb-sky"></div>
-      <div id="gateKineticWave" class="scroll-kinetic-wave"></div>
-      <div id="gateKineticRibbon" class="scroll-kinetic-ribbon"></div>
-    </div>
+    <canvas id="gateCosmosCanvas" aria-hidden="true"></canvas>
 
-    <!-- 3D 4-Arm Spiral Galaxy Canvas (WebGL 22K/32K/7K + 2D Spiral Fallback) -->
-    <canvas id="introFxCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-[2]" aria-hidden="true"></canvas>
-
-    <!-- Centered Stack: Top Controls + Pearl Welcome Card + Copyright Footer -->
-    <div class="gate-center-stack">
-      <!-- Top Bar Above Card (Exact Match to Welcome e-Learning) -->
+    <div class="gate-vessel">
+      <!-- Top Control Row: Auto Cosmos + TH|EN + Theme Toggle -->
       <div class="w-full flex items-center justify-between gap-2 px-1">
-        <button id="btnGateGpuTier" type="button" class="gate-top-pill" title="คลิกสลับระดับกราฟิกกาแล็กซี 3 มิติ">
-          <span id="gateGpuTierLabel">⚡ Auto Cosmos</span>
+        <button id="btnGateCosmosTier" type="button" class="gate-cosmos-pill">
+          <span id="gateCosmosTierLabel">⚡ Auto Cosmos</span>
         </button>
 
         <div class="flex items-center gap-2">
-          <div id="introLangCapsule" data-lang="th" class="gate-lang-switch" role="group" aria-label="เลือกภาษา">
-            <span class="gate-lang-thumb" aria-hidden="true"></span>
-            <button type="button" data-intro-lang="th" class="is-selected">TH</button>
-            <button type="button" data-intro-lang="en">EN</button>
+          <div id="gateLangSwitch" data-lang="th" class="hdr-lang-switch" role="group" aria-label="เลือกภาษา">
+            <span class="hdr-lang-thumb" aria-hidden="true"></span>
+            <button type="button" data-gate-lang="th" class="is-active">TH</button>
+            <button type="button" data-gate-lang="en">EN</button>
           </div>
           <button id="gateThemeToggleBtn" type="button" class="sparkle-switch" aria-label="สลับโหมดสว่างหรือมืด">
             <span class="sw-aura" aria-hidden="true"></span>
@@ -1038,31 +880,29 @@
         </div>
       </div>
 
-      <!-- Pearl Liquid Glass Welcome Card -->
-      <div class="welcome-gate-card specular-glass space-y-6">
-        <!-- Spinning 3-Ring Orbital SVG -->
+      <!-- Pearl Crystal Glass WELCOME Card with Spinning Orbital Rings -->
+      <div class="gate-welcome-card specular-glass space-y-6">
         <svg class="gate-orbit-svg" viewBox="0 0 560 320" fill="none" aria-hidden="true">
-          <g class="gate-orb-r1">
-            <ellipse cx="280" cy="160" rx="236" ry="74" transform="rotate(-18 280 160)" stroke="rgba(180,138,62,0.28)" stroke-width="1.15" />
+          <g class="gate-orbit-r1">
+            <ellipse cx="280" cy="160" rx="236" ry="74" transform="rotate(-18 280 160)" stroke="rgba(180,138,62,0.30)" stroke-width="1.2" />
             <circle cx="496" cy="96" r="4.2" fill="#d97706" />
           </g>
-          <g class="gate-orb-r2">
-            <ellipse cx="280" cy="160" rx="224" ry="72" transform="rotate(24 280 160)" stroke="rgba(15,118,110,0.24)" stroke-width="1.15" />
+          <g class="gate-orbit-r2">
+            <ellipse cx="280" cy="160" rx="224" ry="72" transform="rotate(24 280 160)" stroke="rgba(15,118,110,0.26)" stroke-width="1.2" />
             <circle cx="348" cy="128" r="3.8" fill="#0284c7" />
           </g>
-          <g class="gate-orb-r3">
-            <ellipse cx="280" cy="160" rx="186" ry="64" transform="rotate(84 280 160)" stroke="rgba(15,118,110,0.22)" stroke-width="1.0" />
+          <g class="gate-orbit-r3">
+            <ellipse cx="280" cy="160" rx="186" ry="64" transform="rotate(84 280 160)" stroke="rgba(15,118,110,0.22)" stroke-width="1.05" />
             <circle cx="280" cy="34" r="3.2" fill="#a855f7" />
           </g>
         </svg>
 
-        <!-- Center Title, Hospital Subtitle & Ambient Ocean Bar -->
         <div class="relative z-10 space-y-3 pt-1">
-          <div class="font-mono text-[10.5px] sm:text-[11px] font-semibold tracking-[0.26em] uppercase" style="color: var(--accent-sky);">
+          <div class="font-mono text-[10.5px] sm:text-[11px] font-semibold tracking-[0.26em] uppercase" style="color:#0284c7;">
             ORGAN CLOUD 2.0
           </div>
-          <h1 class="gate-welcome-title">WELCOME</h1>
-          <p class="text-xs sm:text-sm font-medium leading-relaxed max-w-md mx-auto m-0" style="color: var(--shell-sub);" data-i18n="gateSubtitle">
+          <h1 class="gate-welcome-title text-4xl sm:text-6xl leading-none">WELCOME</h1>
+          <p class="text-xs sm:text-sm font-medium leading-relaxed max-w-md mx-auto m-0" style="color:var(--shell-sub);" data-i18n="gateOrgName">
             ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
           </p>
           <div class="pt-2">
@@ -1070,28 +910,53 @@
           </div>
         </div>
 
-        <!-- Primary 24kHz Voice Entry CTA & Silent Entry Link -->
         <div class="relative z-10 space-y-3 pt-1">
           <button id="btnGateEnterVoice" type="button" class="gate-prism-cta">
             <span>✦</span>
-            <span data-i18n="gateVoiceCta">แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →</span>
+            <span data-i18n="gateEnterVoice">แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →</span>
           </button>
           <div>
-            <button id="btnSkipWelcome" type="button" class="bg-transparent border-0 text-xs font-medium underline cursor-pointer" style="color: var(--shell-muted);" data-i18n="gateSilentCta">
+            <button id="btnGateEnterSilent" type="button" class="bg-transparent border-0 text-xs font-medium underline cursor-pointer" style="color:var(--shell-muted);" data-i18n="gateEnterSilent">
               เข้าสู่ระบบแบบปิดเสียง
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Copyright & IP Footer Below Welcome Card (Exact Match to e-Learning) -->
-      <div class="gate-footer-ip">
-        <div class="text-[11px] font-medium" style="color: var(--shell-sub);" data-i18n="gateCopyright">
+      <!-- Copyright Footer Below Card (Matching Welcome e-Learning) -->
+      <div class="w-full pt-2 text-center space-y-1.5">
+        <div class="text-[11px] font-medium" style="color:var(--shell-sub);" data-i18n="gateCopyright">
           © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
         </div>
-        <button id="btnGateIpNotice" type="button" class="bg-transparent border-0 text-[11px] font-medium underline cursor-pointer" style="color: var(--accent-sky);" data-i18n="gateIpLink">
-          © รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน
-        </button>
+        <div>
+          <button id="btnGateIpNotice" type="button" class="bg-transparent border-0 text-[11px] font-medium underline cursor-pointer" style="color:var(--accent-sky);" data-i18n="gateIpLink">
+            © รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright & Intellectual Property Modal -->
+  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ข้อมูลลิขสิทธิ์และข้อกำหนดการใช้งาน">
+    <div class="portal-ip-card space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:#0284c7;">INTELLECTUAL PROPERTY &amp; COPYRIGHT NOTICE</div>
+          <h2 class="font-display text-xl sm:text-2xl font-semibold m-0 mt-1" data-i18n="ipModalTitle">ลิขสิทธิ์และข้อกำหนดการใช้งาน</h2>
+        </div>
+        <button id="btnClosePortalIp" type="button" class="hdr-pill-btn !w-8 !h-8 !p-0">✕</button>
+      </div>
+      <div class="text-xs sm:text-sm leading-relaxed space-y-2" style="color:var(--shell-sub);">
+        <p class="m-0 font-semibold" style="color:var(--shell-text);" data-i18n="gateCopyright">
+          © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
+        </p>
+        <p class="m-0" data-i18n="ipModalBody">
+          แพลตฟอร์ม organ cloud 2.0, หอสังเกตการณ์กายวิภาค 3 มิติ Vita-Lumina 7.0, สถาบัน e-Learning 20 บทเรียน, ห้องฝึกสื่อสาร 3 มิติ AI Skill Lab คุณฌิชา และผู้ช่วย AI น้องน้ำ เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ จัดทำเพื่อการศึกษา พัฒนาสมรรถนะบุคลากรทางการแพทย์ และงานวิจัยเท่านั้น
+        </p>
+      </div>
+      <div class="text-right pt-1">
+        <button id="btnOkPortalIp" type="button" class="gate-prism-cta !w-auto !min-h-[40px] !py-1.5 !px-6 text-xs" data-i18n="ipModalOk">รับทราบและปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -1149,17 +1014,17 @@
   </header>
 
   <!-- ========================================================================
-       APPLE KEYNOTE BENTO GRID (ALL 6 CARDS)
+       APPLE KEYNOTE BENTO GRID (ALL 6 RECESSED CARDS + DIRECT 3D NICHA CARD)
        ======================================================================== -->
   <main id="bentoStageGrid" class="bento-stage-grid relative z-10 max-w-[1360px] mx-auto">
 
-    <!-- 1. CARD WELCOME (COL 1-4, ROW 1 • STYLE 2 RECESSED • COE RAJAVITHI) -->
+    <!-- 1. CARD WELCOME (COL 1-4, ROW 1) -->
     <section id="welcomeCard" class="bento-tile specular-glass welcome-ceramic-card p-6 sm:p-7 flex flex-col items-center justify-center text-center gap-3.5">
       <span class="card-petal card-petal-1" aria-hidden="true"></span>
       <span class="card-petal card-petal-2" aria-hidden="true"></span>
 
       <div class="relative z-10 flex flex-col items-center gap-3 w-full">
-        <div class="intro-crest is-card-size">
+        <div class="intro-crest">
           <span class="intro-crest-outer" aria-hidden="true"></span>
           <span class="intro-crest-spin" aria-hidden="true"></span>
           <div class="intro-crest-disc">
@@ -1192,7 +1057,7 @@
       </div>
     </section>
 
-    <!-- 2. CARD DASHBOARD (COL 5-12, ROW 1 • RECESSED OBSIDIAN + 4 RAISED PILL KPIS) -->
+    <!-- 2. CARD DASHBOARD (COL 5-12, ROW 1) -->
     <section id="dashboardBentoCard" class="bento-tile specular-glass dashboard-bento-card is-clickable-card p-6 sm:p-7 flex flex-col justify-between gap-5" data-nav-href="https://learn.coerj.com/executive.html">
       <div class="dash-top-beam" aria-hidden="true"></div>
 
@@ -1240,7 +1105,7 @@
       </div>
     </section>
 
-    <!-- 3. CARD OFFICIAL WEBSITE (COL 1-7, ROW 2-3 • RECESSED DAWN PEACH 3D) -->
+    <!-- 3. CARD OFFICIAL WEBSITE (COL 1-7, ROW 2-3 • DAWN PEACH 3D) -->
     <section id="videoPortalCard" class="bento-tile specular-glass peach-website-card is-clickable-card p-6 sm:p-7 flex flex-col justify-between gap-5" data-nav-href="./website.html">
       <div id="portalPeachHost" class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
       <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/82 via-slate-950/18 to-slate-950/12 pointer-events-none"></div>
@@ -1298,7 +1163,7 @@
       </div>
     </section>
 
-    <!-- 5. CARD PROGRAM CONFERENCE TRAINING (COL 8-12, ROW 3 • RECESSED GOLD EDITORIAL) -->
+    <!-- 5. CARD PROGRAM CONFERENCE TRAINING (COL 8-12, ROW 3) -->
     <section id="conferenceBentoCard" class="bento-tile specular-glass conference-bento-card is-clickable-card p-6 flex flex-col justify-between gap-4" data-nav-href="./conference.html">
       <div class="relative z-10 flex items-center justify-between gap-2">
         <span class="font-mono text-[10px] tracking-[0.20em] uppercase text-amber-200/90">⚡ RAJAVITHI COE • 2570</span>
@@ -1318,46 +1183,39 @@
       </div>
     </section>
 
-    <!-- 6. CARD NICHA AI SKILL LAB E-LEARNING (COL 1-12, ROW 4 • SILENT LIVE-3D KHUN NICHA) -->
-    <section id="moonlitBentoCard" class="bento-tile specular-glass nicha-bento-card is-clickable-card p-5 sm:p-7 flex flex-col justify-between gap-5" data-nav-href="https://learn.coerj.com/" aria-label="Nicha AI Skill Lab e-learning">
-      <!-- Real Silent Live-3D iframe on coerj.com OR Animated Live Lounge Canvas in Sandbox Preview -->
-      <div id="nichaCard3DStage" class="nicha-bento-stage" aria-hidden="true"></div>
-
-      <!-- Soft Cinematic Left/Bottom Scrim keeping text crisp while Nicha stays bright & unobstructed -->
+    <!-- 6. CARD NICHA AI SKILL LAB E-LEARNING (COL 1-12, ROW 4 • DIRECT 3D LOUNGE • SILENT) -->
+    <section id="moonlitBentoCard" class="bento-tile specular-glass nicha-live-bento-card is-clickable-card p-6 sm:p-7 flex flex-col justify-between gap-5" data-nav-href="https://learn.coerj.com/">
+      <!-- Direct 3D Stage (Zero iframe! Renders Khun Nicha + Consultation Room + 24h Bangkok Sky directly!) -->
+      <div id="nichaCard3DStage" class="nicha-bento-3d-host" aria-hidden="true"></div>
       <div class="nicha-bento-scrim" aria-hidden="true"></div>
 
-      <!-- Top Pills Row -->
       <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-        <span class="nicha-bento-pill">
+        <span class="nicha-top-pill">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>E-LEARNING • LEARN.COERJ.COM</span>
         </span>
-        <span class="nicha-bento-pill nicha-bento-pill-dark">
+        <span class="nicha-top-pill nicha-top-pill-dark">
           <span>🎭 LIVE 3D • SILENT</span>
           <span class="opacity-50">|</span>
-          <span id="nichaBentoLiveClock">--:--</span>
+          <span id="nichaBentoClock">--:--</span>
         </span>
       </div>
 
-      <!-- Bottom Content Row: Nicha AI Skill Lab e-learning + CTA -->
-      <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-16 sm:pt-24">
-        <div class="max-w-xl space-y-1.5 text-white">
-          <div class="font-mono text-[10.5px] font-semibold tracking-[0.20em] uppercase text-sky-300">
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-24 sm:pt-28">
+        <div class="space-y-1.5 max-w-xl text-white">
+          <div class="font-mono text-[10px] font-semibold tracking-[0.22em] uppercase text-sky-300">
             INTERACTIVE 3D CLINICAL SIMULATION • GEN 9.0
           </div>
-          <h2 class="font-display text-2xl sm:text-4xl font-semibold leading-tight m-0 tracking-tight" style="text-shadow: 0 4px 20px rgba(0,0,0,0.48);">
+          <h2 class="font-display text-2xl sm:text-4xl font-semibold m-0 leading-tight tracking-tight" style="text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);">
             Nicha AI Skill Lab e-learning
           </h2>
-          <p class="text-xs sm:text-sm text-slate-200/95 leading-relaxed m-0" data-i18n="labDesc">
+          <p class="text-xs sm:text-sm text-slate-200/95 m-0 leading-relaxed" data-i18n="labDesc">
             เส้นทางเรียนรู้ 5 ขั้นตอน 20 บทเรียนคลินิก พร้อมห้องฝึกสื่อสาร 3 มิติคุณฌิชา 10 สเต็ป, เสียงสตูดิโอ 24kHz และใบประกาศฯ QR 2 ภาษา
           </p>
         </div>
-
-        <div class="shrink-0">
-          <a href="https://learn.coerj.com/" class="nicha-bento-cta" data-sync-link="1">
-            <span data-i18n="labBtn">เข้าสู่ห้องเรียน e-Learning</span><span>→</span>
-          </a>
-        </div>
+        <a href="https://learn.coerj.com/" class="nicha-ivory-cta shrink-0" data-sync-link="1">
+          <span data-i18n="labBtn">เข้าสู่ห้องเรียน e-Learning</span><span>→</span>
+        </a>
       </div>
     </section>
 
@@ -1432,7 +1290,7 @@
             <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
           </svg>
         </span>
-        <span class="arc-lbl">Nicha Lab</span>
+        <span class="arc-lbl">AI Lab</span>
       </button>
     </div>
   </nav>
@@ -1444,11 +1302,8 @@
     </div>
   </div>
 
-  <!-- Official Copyright & IP Modal (Zero alert()) -->
-  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ลิขสิทธิ์และข้อกำหนดการใช้งาน"></div>
-
   <!-- ========================================================================
-       PORTAL RUNTIME (v2027.304 • COMPLETE ZERO-PLACEHOLDER RUNTIME)
+       PORTAL COMPLETE RUNTIME (WELCOME GALAXY + VOICE 24kHz + DIRECT 3D NICHA)
        ======================================================================== -->
   <script>
     (function () {
@@ -1469,11 +1324,14 @@
 
       var COPY = {
         th: {
-          gateSubtitle: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
-          gateVoiceCta: 'แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →',
-          gateSilentCta: 'เข้าสู่ระบบแบบปิดเสียง',
+          gateOrgName: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+          gateEnterVoice: 'แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →',
+          gateEnterSilent: 'เข้าสู่ระบบแบบปิดเสียง',
           gateCopyright: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์',
           gateIpLink: '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน',
+          ipModalTitle: 'ลิขสิทธิ์และข้อกำหนดการใช้งาน',
+          ipModalBody: 'แพลตฟอร์ม organ cloud 2.0, หอสังเกตการณ์กายวิภาค 3 มิติ Vita-Lumina 7.0, สถาบัน e-Learning 20 บทเรียน, ห้องฝึกสื่อสาร 3 มิติ AI Skill Lab คุณฌิชา และผู้ช่วย AI น้องน้ำ เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ จัดทำเพื่อการศึกษา พัฒนาสมรรถนะบุคลากรทางการแพทย์ และงานวิจัยเท่านั้น',
+          ipModalOk: 'รับทราบและปิดหน้าต่าง',
           missionPill: 'Rajavithi Hospital, Department of Medical Services',
           voiceIdle: 'เสียง AI',
           voiceStop: 'หยุดเสียง',
@@ -1495,11 +1353,14 @@
           labBtn: 'เข้าสู่ห้องเรียน e-Learning'
         },
         en: {
-          gateSubtitle: 'Center of Excellence in Organ Transplantation • Rajavithi Hospital, Department of Medical Services',
-          gateVoiceCta: 'Enter with Automatic AI Welcome Voice (24kHz) →',
-          gateSilentCta: 'Enter without audio',
+          gateOrgName: 'Center of Excellence in Organ Transplantation • Rajavithi Hospital',
+          gateEnterVoice: 'Enter with Automatic AI Welcome Voice (24kHz) →',
+          gateEnterSilent: 'Enter without audio',
           gateCopyright: '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved',
           gateIpLink: '© Intellectual Property & Terms of Use',
+          ipModalTitle: 'Copyright & Terms of Use',
+          ipModalBody: 'The organ cloud 2.0 platform, Vita-Lumina 7.0 3D Anatomy Observatory, 20-module e-Learning Academy, 3D Khun Nicha AI Skill Lab, and Nong Nam AI Assistant are copyrighted intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, strictly for medical education and research.',
+          ipModalOk: 'Understood',
           missionPill: 'Rajavithi Hospital, Department of Medical Services',
           voiceIdle: 'AI Voice',
           voiceStop: 'Stop Voice',
@@ -1517,7 +1378,7 @@
           statsSub: 'Combined visits across Portal • Website • e-Learning',
           progDesc: 'Workshops • Invitation PDF • Schedule',
           progBtn: 'Browse Programs',
-          labDesc: '5-step clinical learning journey (20 modules), 10-step 3D Khun Nicha AI Skill Lab, 24kHz studio narration & bilingual QR certificate.',
+          labDesc: '5-step clinical learning journey with 20 modules, 10-step 3D Khun Nicha Skill Lab, 24kHz studio audio, and bilingual QR certificate.',
           labBtn: 'Enter e-Learning Academy'
         }
       };
@@ -1525,12 +1386,12 @@
       var VOICE_PACKS = {
         th: [
           { file: 'welcome-p1.wav', text: 'สวัสดีค่ะ ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถีค่ะ' },
-          { file: 'welcome-p2a-th.wav', text: 'จากประตูพอร์ทัลแห่งนี้ ท่านสามารถติดตามแดชบอร์ด 13 เขตสุขภาพ เข้าร่วมโครงการอบรม สำรวจเว็บไซต์กายวิภาค 3 มิติ และเข้าสู่ห้องเรียนออนไลน์ นิชา เอไอ สกิล แล็บ ได้ทันทีค่ะ' },
+          { file: 'welcome-p2a-th.wav', text: 'จากประตูพอร์ทัลแห่งนี้ ท่านสามารถติดตามแดชบอร์ด 13 เขตสุขภาพ เข้าร่วมโครงการอบรม สำรวจเว็บไซต์กายวิภาค 3 มิติ และเข้าสู่ห้องเรียนออนไลน์ เอไอ สกิล แล็บ ได้ทันทีค่ะ' },
           { file: 'welcome-p2b-th.wav', text: 'เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต หนึ่งชีวิตของผู้ให้ สามารถต่อลมหายใจใหม่ให้ผู้รับได้มากถึงแปดชีวิต ขอบคุณค่ะ' }
         ],
         en: [
-          { file: 'welcome-p1-en.wav', text: 'Welcome to Organ Cloud 2.0, Nicha AI Skill Lab and e-Learning Gateway by the Center of Excellence in Organ Transplantation at Rajavithi Hospital, Thailand.' },
-          { file: 'welcome-p3a-en.wav', text: 'From this gateway, explore the live national dashboard across thirteen health regions, browse upcoming clinical training workshops, visit our 3D anatomy portal, and enter the Nicha AI Skill Lab academy.' },
+          { file: 'welcome-p1-en.wav', text: 'Welcome to Organ Cloud 2.0, AI Skill Lab and e-Learning Gateway by the Center of Excellence in Organ Transplantation at Rajavithi Hospital, Thailand.' },
+          { file: 'welcome-p3a-en.wav', text: 'From this gateway, explore the live national dashboard across thirteen health regions, browse upcoming clinical training workshops, visit our 3D anatomy portal, and enter the AI Skill Lab academy.' },
           { file: 'welcome-p3b-en.wav', text: 'Because the greatest gift of all is the gift of life, where one donor can save up to eight lives. Thank you.' }
         ]
       };
@@ -1542,7 +1403,9 @@
         voicePlaying: false,
         voiceToken: 0,
         statsData: { total: 12840, portal: 5420, website: 4310, learn: 3110, today: 148, isLive: false },
-        peachCtrl: null
+        peachCtrl: null,
+        nichaCtrl: null,
+        cosmosCtrl: null
       };
 
       var toastTimer = null;
@@ -1586,7 +1449,7 @@
       }
 
       /* ======================================================================
-         1. SYNCHRONOUS CLICK-GESTURE AUDIO UNLOCK + 24kHz AUTO-SPEAK ENGINE
+         1. CRYSTAL CHIME & 24kHz AUTO-SPEAK ENGINE
          ====================================================================== */
       function playCrystalChime(isEn) {
         try {
@@ -1677,9 +1540,7 @@
 
         return fetch(baseStatic, { cache: 'force-cache' })
           .then(function (r) {
-            if (r && r.ok && String(r.headers.get('content-type') || '').indexOf('text/html') === -1) {
-              return r.blob();
-            }
+            if (r && r.ok && String(r.headers.get('content-type') || '').indexOf('text/html') === -1) return r.blob();
             return null;
           })
           .then(function (blob) {
@@ -1689,8 +1550,7 @@
               return u;
             }
             return fetch(WORKER_URL, {
-              method: 'POST',
-              redirect: 'follow',
+              method: 'POST', redirect: 'follow',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ action: 'callGeminiTTS', text: clip.text, voiceName: 'Sulafat' })
             })
@@ -1727,12 +1587,8 @@
             voiceEl.src = url;
             voiceEl.load();
             var p = voiceEl.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(function () { finish(false); });
-            }
-          } catch (_) {
-            finish(false);
-          }
+            if (p && typeof p.catch === 'function') p.catch(function () { finish(false); });
+          } catch (_) { finish(false); }
         });
       }
 
@@ -1798,26 +1654,21 @@
         try { localStorage.setItem('rjcloud_lang_v2', state.lang); } catch (_) {}
         document.documentElement.setAttribute('lang', state.lang);
 
-        var t = COPY[state.lang];
+        var t = COPY[state.lang] || COPY.th;
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
           var k = el.getAttribute('data-i18n');
           if (t[k]) el.textContent = t[k];
         });
 
-        var hSw = document.getElementById('hdrLangSwitch');
-        if (hSw) {
-          hSw.setAttribute('data-lang', state.lang);
-          hSw.querySelectorAll('[data-hdr-lang]').forEach(function (b) {
-            b.classList.toggle('is-active', b.getAttribute('data-hdr-lang') === state.lang);
+        ['hdrLangSwitch', 'gateLangSwitch'].forEach(function (id) {
+          var sw = document.getElementById(id);
+          if (!sw) return;
+          sw.setAttribute('data-lang', state.lang);
+          sw.querySelectorAll('button').forEach(function (b) {
+            var bl = b.getAttribute('data-hdr-lang') || b.getAttribute('data-gate-lang');
+            b.classList.toggle('is-active', bl === state.lang);
           });
-        }
-        var iCap = document.getElementById('introLangCapsule');
-        if (iCap) {
-          iCap.setAttribute('data-lang', state.lang);
-          iCap.querySelectorAll('[data-intro-lang]').forEach(function (b) {
-            b.classList.toggle('is-selected', b.getAttribute('data-intro-lang') === state.lang);
-          });
-        }
+        });
 
         syncVoiceButtons();
         syncNavLinks();
@@ -1859,8 +1710,7 @@
           var b = document.getElementById(id);
           if (b) b.setAttribute('aria-pressed', state.isDark ? 'true' : 'false');
         });
-        var burstTarget = (sourceBtn && sourceBtn.querySelector) ? sourceBtn : document.getElementById('themeToggleBtn');
-        if (burstTarget) spawnThemeSparkleBurst(burstTarget, state.isDark);
+        if (sourceBtn) spawnThemeSparkleBurst(sourceBtn, state.isDark);
         try {
           localStorage.setItem('rjcloud_theme_v3', mode);
           localStorage.setItem('rjcloud_theme_v2', mode);
@@ -1869,60 +1719,25 @@
       }
 
       /* ======================================================================
-         3. WELCOME GATE CONTROLLER + 3D SPIRAL GALAXY ENGINE (E-LEARNING MATCH)
+         3. 3D 4-ARM SPIRAL GALAXY ENGINE FOR WELCOME GATE (WEBGL + 2D FALLBACK)
          ====================================================================== */
-      function openPortalIpModal() {
-        var modal = document.getElementById('portalIpModal');
-        if (!modal) return;
-        var isEn = state.lang === 'en';
-        modal.classList.remove('hidden');
-        modal.innerHTML =
-          '<div class="portal-ip-card space-y-4">' +
-            '<div class="flex items-start justify-between gap-3">' +
-              '<div>' +
-                '<div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--accent-sky);">INTELLECTUAL PROPERTY &amp; COPYRIGHT NOTICE</div>' +
-                '<h2 class="font-display text-2xl font-semibold m-0 mt-0.5">' + (isEn ? 'Copyright &amp; Terms of Use' : 'ลิขสิทธิ์และข้อกำหนดการใช้งาน') + '</h2>' +
-              '</div>' +
-              '<button id="btnClosePortalIp" type="button" class="gate-top-pill !min-h-[32px] !w-8 !p-0 text-sm" aria-label="Close">✕</button>' +
-            '</div>' +
-            '<div class="space-y-2 text-xs sm:text-sm leading-relaxed" style="color:var(--shell-sub);">' +
-              '<p class="m-0 font-semibold" style="color:var(--shell-text);">' +
-                (isEn
-                  ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved'
-                  : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์') +
-              '</p>' +
-              '<p class="m-0">' +
-                (isEn
-                  ? 'This Gateway Portal (coerj.com), Vita-Lumina 3D Anatomy, Nicha 3D AI Skill Lab, e-Learning Academy, and all 24kHz audio guides are copyrighted intellectual property of Rajavithi Hospital, authorized strictly for medical education, public health awareness, and clinical research.'
-                  : 'พอร์ทัลหลัก coerj.com, ระบบกายวิภาค 3 มิติ, ห้องฝึกสื่อสาร 3 มิติคุณฌิชา (Nicha AI Skill Lab), สถาบันเรียนรู้ออนไลน์ และชุดเสียงบรรยาย 24kHz ทั้งหมด เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี จัดทำเพื่อการศึกษา สาธารณประโยชน์ และงานวิจัยเท่านั้น') +
-              '</p>' +
-            '</div>' +
-            '<div class="pt-1 text-right">' +
-              '<button id="btnOkPortalIp" type="button" class="gate-prism-cta !w-auto !min-h-[40px] !py-1.5 !px-5 text-xs">' + (isEn ? 'Understood' : 'รับทราบและปิดหน้าต่าง') + '</button>' +
-            '</div>' +
-          '</div>';
-        var closeFn = function () { modal.classList.add('hidden'); };
-        document.getElementById('btnClosePortalIp').addEventListener('click', closeFn);
-        document.getElementById('btnOkPortalIp').addEventListener('click', closeFn);
-        modal.onclick = function (ev) { if (ev.target === modal) closeFn(); };
-      }
-
-      function createGateSpiralGalaxy(cv) {
+      function initGateSpiralGalaxy() {
+        var cv = document.getElementById('gateCosmosCanvas');
         if (!cv) return null;
-        var isMobile = typeof window.innerWidth === 'number' && window.innerWidth < 768;
+
+        var isMobile = window.innerWidth < 768;
         var tiers = [
-          { id: 'auto',  glCount: isMobile ? 12000 : 22000, c2dCount: isMobile ? 900 : 1600, label: '⚡ Auto Cosmos' },
-          { id: 'ultra', glCount: isMobile ? 20000 : 32000, c2dCount: isMobile ? 1300 : 2400, label: '✦ GALAXY 3D • 32K' },
-          { id: 'eco',   glCount: 7000,                     c2dCount: 600,                    label: '✦ GALAXY 3D • 7K ECO' }
+          { glCount: isMobile ? 12000 : 22000, c2dCount: isMobile ? 700 : 1400, label: '⚡ Auto Cosmos' },
+          { glCount: isMobile ? 18000 : 32000, c2dCount: isMobile ? 1100 : 2000, label: '✦ GALAXY 32K ULTRA' },
+          { glCount: 7000,                     c2dCount: 550,                    label: '✦ GALAXY 7K ECO' }
         ];
-        var tierIdx = 0;
-        var warpBoost = 0;
+        var tierIdx = 0, paused = false, warpBoost = 0;
         var targetTiltX = 0, targetTiltY = 0, tiltX = 0, tiltY = 0;
 
         window.addEventListener('pointermove', function (ev) {
-          if (!state.gateOpen) return;
-          targetTiltX = ((ev.clientX / Math.max(1, window.innerWidth)) - 0.5) * 0.26;
-          targetTiltY = ((ev.clientY / Math.max(1, window.innerHeight)) - 0.5) * 0.20;
+          if (paused || !state.gateOpen) return;
+          targetTiltX = ((ev.clientX / Math.max(1, window.innerWidth)) - 0.5) * 0.24;
+          targetTiltY = ((ev.clientY / Math.max(1, window.innerHeight)) - 0.5) * 0.18;
         }, { passive: true });
 
         function buildGalaxyData(count, darkMode) {
@@ -1946,40 +1761,32 @@
           for (var i = 0; i < count; i++) {
             var isNebula = (i % 9 === 0);
             var roll = Math.random();
-            var isCore = roll < 0.18;
-            var isHalo = !isCore && !isNebula && roll > 0.88;
             var r, angle, x, y, z, cPick;
-
-            if (isCore) {
+            if (roll < 0.18) {
               r = Math.pow(Math.random(), 1.9) * 0.48;
               angle = Math.random() * Math.PI * 2;
               x = Math.cos(angle) * r; z = Math.sin(angle) * r;
               y = (Math.random() - 0.5) * 0.20 * (1.0 - r * 1.1);
               cPick = pal[Math.random() < 0.52 ? 5 : 0];
               kind[i] = isNebula ? 1.0 : 0.0;
-              sz[i] = isNebula ? (24.0 + Math.random() * 28.0) : (2.2 + Math.random() * 4.4);
-            } else if (isHalo) {
+              sz[i] = isNebula ? (22 + Math.random() * 26) : (2.2 + Math.random() * 4.2);
+            } else if (!isNebula && roll > 0.88) {
               var hr = 1.05 + Math.random() * 2.15;
-              var theta = Math.random() * Math.PI * 2;
-              var phi = Math.acos(2 * Math.random() - 1);
-              x = hr * Math.sin(phi) * Math.cos(theta);
-              y = hr * Math.cos(phi) * 0.62;
-              z = hr * Math.sin(phi) * Math.sin(theta);
-              cPick = pal[i % pal.length];
-              kind[i] = 0.0;
-              sz[i] = 1.6 + Math.random() * 2.8;
+              var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+              x = hr * Math.sin(ph) * Math.cos(th); y = hr * Math.cos(ph) * 0.62; z = hr * Math.sin(ph) * Math.sin(th);
+              cPick = pal[i % pal.length]; kind[i] = 0.0; sz[i] = 1.6 + Math.random() * 2.6;
             } else {
               r = 0.16 + Math.pow(Math.random(), 0.74) * 2.15;
               var armIdx = i % arms;
               var spread = (isNebula ? 0.22 : 0.34) * (0.55 + r * 0.36);
-              var gauss = ((Math.random() + Math.random() + Math.random()) / 3.0 - 0.5) * 2.2;
+              var gauss = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.2;
               angle = (armIdx / arms) * Math.PI * 2 + r * 2.85 + gauss * spread;
               x = Math.cos(angle) * r + (Math.random() - 0.5) * 0.08;
               z = Math.sin(angle) * r + (Math.random() - 0.5) * 0.08;
               y = (Math.random() - 0.5) * (0.16 / (0.35 + r * 0.65));
               cPick = pal[(armIdx + (r > 1.25 && Math.random() < 0.45 ? 3 : 0)) % pal.length];
               kind[i] = isNebula ? 1.0 : 0.0;
-              sz[i] = isNebula ? ((20.0 + Math.random() * 30.0) * (1.15 - r * 0.22)) : ((1.8 + Math.random() * 4.2) * (1.18 - r * 0.22));
+              sz[i] = isNebula ? ((18 + Math.random() * 28) * (1.15 - r * 0.22)) : ((1.8 + Math.random() * 4.0) * (1.18 - r * 0.22));
             }
             pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
             col[i * 3] = cPick[0]; col[i * 3 + 1] = cPick[1]; col[i * 3 + 2] = cPick[2];
@@ -1988,15 +1795,9 @@
           return { pos: pos, col: col, sz: sz, sd: sd, kind: kind, count: count };
         }
 
-        function setTierLbl(txt) {
-          var el = document.getElementById('gateGpuTierLabel');
-          if (el) el.textContent = txt;
-        }
-
         var gl = null;
         try {
-          gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' })
-            || cv.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+          gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
         } catch (_) { gl = null; }
 
         if (gl) {
@@ -2004,80 +1805,71 @@
             'attribute vec3 aPos; attribute vec3 aColor; attribute float aSize; attribute float aSeed; attribute float aKind;',
             'uniform float uTime, uWarp, uAspect, uDpr; uniform vec2 uTilt;',
             'varying vec3 vColor; varying float vAlpha, vKind;',
-            'void main() {',
+            'void main(){',
             '  float r = length(aPos.xz);',
             '  float ang = uTime * (0.075 + 0.14 / (0.40 + r)) + uWarp * 1.55;',
             '  float cs = cos(ang), sn = sin(ang);',
             '  vec3 p = vec3(aPos.x * cs - aPos.z * sn, aPos.y, aPos.x * sn + aPos.z * cs);',
             '  float tx = 0.72 + uTilt.y, ty = uTilt.x, tz = -0.24;',
-            '  float cx = cos(tx), sx = sin(tx); p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx);',
-            '  float cy = cos(ty), sy = sin(ty); p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);',
-            '  float cz = cos(tz), sz = sin(tz); p = vec3(p.x * cz - p.y * sz, p.x * sz + p.y * cz, p.z);',
-            '  float dz = max(0.45, (2.75 - uWarp * 0.90) - p.z);',
-            '  float scale = 1.95 / dz;',
-            '  float xScale = uAspect > 1.0 ? (1.0 / (uAspect * 0.76)) : (1.0 / max(0.62, uAspect));',
-            '  gl_Position = vec4(p.x * scale * xScale, p.y * scale, p.z * 0.20, 1.0);',
+            '  float cx = cos(tx), sx = sin(tx); p = vec3(p.x, p.y*cx - p.z*sx, p.y*sx + p.z*cx);',
+            '  float cy = cos(ty), sy = sin(ty); p = vec3(p.x*cy + p.z*sy, p.y, -p.x*sy + p.z*cy);',
+            '  float cz = cos(tz), sz = sin(tz); p = vec3(p.x*cz - p.y*sz, p.x*sz + p.y*cz, p.z);',
+            '  float dz = max(0.45, 2.75 - uWarp * 0.90 - p.z);',
+            '  float sc = 1.95 / dz;',
+            '  float xSc = uAspect > 1.0 ? (1.0 / (uAspect * 0.76)) : (1.0 / max(0.62, uAspect));',
+            '  gl_Position = vec4(p.x * sc * xSc, p.y * sc, p.z * 0.20, 1.0);',
             '  float tw = 0.76 + 0.24 * sin(uTime * 2.1 + aSeed);',
-            '  gl_PointSize = clamp(aSize * scale * uDpr * (1.0 + uWarp * 0.45), 1.5, aKind > 0.5 ? 58.0 : 14.0);',
+            '  gl_PointSize = clamp(aSize * sc * uDpr * (1.0 + uWarp * 0.45), 1.5, aKind > 0.5 ? 54.0 : 13.0);',
             '  vColor = aColor; vKind = aKind; vAlpha = clamp((1.42 - dz * 0.28) * tw, 0.20, 1.0);',
             '}'
           ].join('\n');
-
           var fsSrc = [
-            'precision mediump float; uniform float uIsDark;',
-            'varying vec3 vColor; varying float vAlpha, vKind;',
-            'void main() {',
-            '  vec2 uv = gl_PointCoord - vec2(0.5); float d = length(uv); if (d > 0.5) discard;',
+            'precision mediump float; uniform float uIsDark; varying vec3 vColor; varying float vAlpha, vKind;',
+            'void main(){',
+            '  float d = length(gl_PointCoord - vec2(0.5)); if(d > 0.5) discard;',
             '  float core = smoothstep(0.5, 0.03, d); float a = 0.0; vec3 col = vColor;',
-            '  if (vKind > 0.5) { a = pow(core, 2.2) * vAlpha * (uIsDark > 0.5 ? 0.14 : 0.085); }',
-            '  else {',
-            '    float star = pow(core, 1.55);',
-            '    if (uIsDark > 0.5) { col = mix(vColor, vec3(1.0), pow(core, 3.2) * 0.65); a = star * vAlpha * 0.92; }',
-            '    else { a = star * vAlpha * 0.76; }',
-            '  }',
+            '  if(vKind > 0.5){ a = pow(core, 2.2) * vAlpha * (uIsDark > 0.5 ? 0.14 : 0.085); }',
+            '  else { float st = pow(core, 1.55); if(uIsDark > 0.5){ col = mix(vColor, vec3(1.0), pow(core, 3.2)*0.65); a = st*vAlpha*0.92; } else { a = st*vAlpha*0.76; } }',
             '  gl_FragColor = vec4(col * a, a);',
             '}'
           ].join('\n');
 
-          var compile = function (type, src) {
-            var sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
-            return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
-          };
-          var vs = compile(gl.VERTEX_SHADER, vsSrc), fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-          var prog = (vs && fs) ? gl.createProgram() : null;
-          if (prog) {
-            gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+          var comp = function (tp, s) { var sh = gl.createShader(tp); gl.shaderSource(sh, s); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
+          var vs = comp(gl.VERTEX_SHADER, vsSrc), fs = comp(gl.FRAGMENT_SHADER, fsSrc);
+          var prog = null;
+          if (vs && fs) {
+            prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
             if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
           }
 
           if (prog) {
             gl.useProgram(prog);
-            var aPos = gl.getAttribLocation(prog, 'aPos'), aColor = gl.getAttribLocation(prog, 'aColor');
-            var aSize = gl.getAttribLocation(prog, 'aSize'), aSeed = gl.getAttribLocation(prog, 'aSeed'), aKind = gl.getAttribLocation(prog, 'aKind');
+            var aPos = gl.getAttribLocation(prog, 'aPos'), aCol = gl.getAttribLocation(prog, 'aColor');
+            var aSz = gl.getAttribLocation(prog, 'aSize'), aSd = gl.getAttribLocation(prog, 'aSeed'), aKd = gl.getAttribLocation(prog, 'aKind');
             var uTime = gl.getUniformLocation(prog, 'uTime'), uWarp = gl.getUniformLocation(prog, 'uWarp');
-            var uAspect = gl.getUniformLocation(prog, 'uAspect'), uDpr = gl.getUniformLocation(prog, 'uDpr');
-            var uTilt = gl.getUniformLocation(prog, 'uTilt'), uIsDark = gl.getUniformLocation(prog, 'uIsDark');
-            var bufPos = gl.createBuffer(), bufCol = gl.createBuffer(), bufSz = gl.createBuffer(), bufSd = gl.createBuffer(), bufKind = gl.createBuffer();
+            var uAsp = gl.getUniformLocation(prog, 'uAspect'), uDpr = gl.getUniformLocation(prog, 'uDpr');
+            var uTilt = gl.getUniformLocation(prog, 'uTilt'), uDark = gl.getUniformLocation(prog, 'uIsDark');
+            var bP = gl.createBuffer(), bC = gl.createBuffer(), bS = gl.createBuffer(), bD = gl.createBuffer(), bK = gl.createBuffer();
             var starCount = 0, lastDark = state.isDark;
 
-            var uploadTier = function (idx, dk) {
-              var g = buildGalaxyData(tiers[idx].glCount, dk);
+            var upload = function (ti, df) {
+              var g = buildGalaxyData(tiers[ti].glCount, df);
               starCount = g.count;
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, g.pos, gl.STATIC_DRAW);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.bufferData(gl.ARRAY_BUFFER, g.col, gl.STATIC_DRAW);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufSz); gl.bufferData(gl.ARRAY_BUFFER, g.sz, gl.STATIC_DRAW);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufSd); gl.bufferData(gl.ARRAY_BUFFER, g.sd, gl.STATIC_DRAW);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufKind); gl.bufferData(gl.ARRAY_BUFFER, g.kind, gl.STATIC_DRAW);
-              setTierLbl(tiers[idx].label);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, g.pos, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.bufferData(gl.ARRAY_BUFFER, g.col, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.bufferData(gl.ARRAY_BUFFER, g.sz, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bD); gl.bufferData(gl.ARRAY_BUFFER, g.sd, gl.STATIC_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bK); gl.bufferData(gl.ARRAY_BUFFER, g.kind, gl.STATIC_DRAW);
+              var lbl = document.getElementById('gateCosmosTierLabel');
+              if (lbl) lbl.textContent = tiers[ti].label;
             };
-            uploadTier(tierIdx, lastDark);
+            upload(tierIdx, lastDark);
 
-            var drawGL = function (now) {
-              if (!state.gateOpen && warpBoost < 0.05) return;
+            function drawGL(now) {
+              if (paused) return;
               requestAnimationFrame(drawGL);
               if (document.hidden) return;
-              if (state.isDark !== lastDark) { lastDark = state.isDark; uploadTier(tierIdx, lastDark); }
-
+              if (state.isDark !== lastDark) { lastDark = state.isDark; upload(tierIdx, lastDark); }
               var dpr = Math.min(window.devicePixelRatio || 1, 2);
               var w = window.innerWidth || 1024, h = window.innerHeight || 768;
               var rw = Math.round(w * dpr), rh = Math.round(h * dpr);
@@ -2085,78 +1877,72 @@
               gl.viewport(0, 0, rw, rh);
               gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
               gl.enable(gl.BLEND);
-              if (state.isDark) gl.blendFunc(gl.ONE, gl.ONE);
-              else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-              tiltX += (targetTiltX - tiltX) * 0.05; tiltY += (targetTiltY - tiltY) * 0.05;
-              warpBoost *= 0.93;
-
+              if (state.isDark) gl.blendFunc(gl.ONE, gl.ONE); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+              tiltX += (targetTiltX - tiltX) * 0.05; tiltY += (targetTiltY - tiltY) * 0.05; warpBoost *= 0.93;
               gl.useProgram(prog);
-              gl.uniform1f(uTime, (now || 0) * 0.001);
-              gl.uniform1f(uWarp, warpBoost);
-              gl.uniform1f(uAspect, w / Math.max(1, h));
-              gl.uniform1f(uDpr, dpr);
-              gl.uniform2f(uTilt, tiltX, tiltY);
-              gl.uniform1f(uIsDark, state.isDark ? 1.0 : 0.0);
-
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.enableVertexAttribArray(aColor); gl.vertexAttribPointer(aColor, 3, gl.FLOAT, false, 0, 0);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufSz); gl.enableVertexAttribArray(aSize); gl.vertexAttribPointer(aSize, 1, gl.FLOAT, false, 0, 0);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufSd); gl.enableVertexAttribArray(aSeed); gl.vertexAttribPointer(aSeed, 1, gl.FLOAT, false, 0, 0);
-              gl.bindBuffer(gl.ARRAY_BUFFER, bufKind); gl.enableVertexAttribArray(aKind); gl.vertexAttribPointer(aKind, 1, gl.FLOAT, false, 0, 0);
+              gl.uniform1f(uTime, (now || 0) * 0.001); gl.uniform1f(uWarp, warpBoost);
+              gl.uniform1f(uAsp, w / Math.max(1, h)); gl.uniform1f(uDpr, dpr);
+              gl.uniform2f(uTilt, tiltX, tiltY); gl.uniform1f(uDark, state.isDark ? 1.0 : 0.0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bS); gl.enableVertexAttribArray(aSz);  gl.vertexAttribPointer(aSz, 1, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bD); gl.enableVertexAttribArray(aSd);  gl.vertexAttribPointer(aSd, 1, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, bK); gl.enableVertexAttribArray(aKd);  gl.vertexAttribPointer(aKd, 1, gl.FLOAT, false, 0, 0);
               gl.drawArrays(gl.POINTS, 0, starCount);
-            };
+            }
             requestAnimationFrame(drawGL);
 
             return {
+              setPaused: function (p) { paused = Boolean(p); },
               triggerWarp: function () { warpBoost = 1.0; },
-              cycleTier: function () { tierIdx = (tierIdx + 1) % tiers.length; uploadTier(tierIdx, state.isDark); }
+              cycleTier: function () { tierIdx = (tierIdx + 1) % tiers.length; upload(tierIdx, state.isDark); }
             };
           }
         }
 
-        // Graceful 2D 4-Arm Spiral Galaxy Fallback
+        // 2D Spiral Galaxy Fallback
         var ctx = cv.getContext('2d');
         if (!ctx) return null;
         var stars2d = [];
-        var palLight2d = ['#0369a1', '#0891b2', '#0f766e', '#4338ca', '#7c3aed', '#b45309', '#be185d'];
-        var palDark2d  = ['#7dd3fc', '#22d3ee', '#5eead4', '#a5b4fc', '#c084fc', '#fde68a', '#ffffff'];
+        var palL = ['#0369a1', '#0891b2', '#0f766e', '#4338ca', '#7c3aed', '#b45309', '#be185d'];
+        var palD = ['#7dd3fc', '#22d3ee', '#5eead4', '#a5b4fc', '#c084fc', '#fde68a', '#ffffff'];
         var seed2d = function (cnt) {
           stars2d = [];
           for (var i = 0; i < cnt; i++) {
             var arm = i % 4, r = 0.05 + Math.pow(Math.random(), 0.78) * 1.28;
-            stars2d.push({ r: r, a: (arm / 4) * Math.PI * 2 + r * 3.25 + (Math.random() - 0.5) * (0.30 + r * 0.24), y: (Math.random() - 0.5) * 0.14, rad: 1.0 + Math.random() * 2.8, cIdx: (arm + (Math.random() < 0.3 ? 4 : 0)) % palLight2d.length, tw: Math.random() * 6.28 });
+            stars2d.push({ r: r, a: (arm / 4) * Math.PI * 2 + r * 3.25 + (Math.random() - 0.5) * (0.30 + r * 0.24), y: (Math.random() - 0.5) * 0.14, rad: 1.0 + Math.random() * 2.6, cIdx: (arm + (Math.random() < 0.3 ? 4 : 0)) % palL.length, tw: Math.random() * 6.28 });
           }
         };
         seed2d(tiers[0].c2dCount);
-        setTierLbl(tiers[0].label);
 
-        var draw2d = function (now) {
-          if (!state.gateOpen && warpBoost < 0.05) return;
+        function draw2d(now) {
+          if (paused) return;
           requestAnimationFrame(draw2d);
           if (document.hidden) return;
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           var w = window.innerWidth || 1024, h = window.innerHeight || 768;
           if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.clearRect(0, 0, w, h);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
           var t = (now || 0) * 0.001; warpBoost *= 0.93;
-          var pal = state.isDark ? palDark2d : palLight2d;
-          var cx = w * 0.5, cy = h * 0.5, sc = Math.max(w, h) * 0.48;
+          var pal = state.isDark ? palD : palL, cx = w * 0.5, cy = h * 0.5, sc = Math.max(w, h) * 0.48;
           for (var i = 0; i < stars2d.length; i++) {
             var s = stars2d[i], ang = s.a + t * (0.09 + 0.10 / (0.35 + s.r)) + warpBoost * 1.4;
-            var gx = Math.cos(ang) * s.r, gz = Math.sin(ang) * s.r;
+            var px = cx + Math.cos(ang) * s.r * sc, py = cy + (Math.sin(ang) * s.r * 0.52 + s.y) * sc;
             ctx.fillStyle = pal[s.cIdx];
-            ctx.globalAlpha = Math.max(0.18, Math.min(state.isDark ? 0.88 : 0.72, (0.82 - s.r * 0.28) * (0.74 + 0.26 * Math.sin(t * 2.1 + s.tw))));
-            ctx.beginPath(); ctx.arc(cx + gx * sc, cy + (gz * 0.52 + s.y) * sc, Math.max(0.8, s.rad * (1.0 + gz * 0.25)), 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = Math.max(0.18, Math.min(state.isDark ? 0.88 : 0.70, (0.82 - s.r * 0.28) * (0.74 + 0.26 * Math.sin(t * 2.1 + s.tw))));
+            ctx.beginPath(); ctx.arc(px, py, Math.max(0.8, s.rad * (1 + Math.sin(ang) * s.r * 0.2)), 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
-        };
+        }
         requestAnimationFrame(draw2d);
-
         return {
+          setPaused: function (p) { paused = Boolean(p); },
           triggerWarp: function () { warpBoost = 1.0; },
-          cycleTier: function () { tierIdx = (tierIdx + 1) % tiers.length; seed2d(tiers[tierIdx].c2dCount); setTierLbl(tiers[tierIdx].label); }
+          cycleTier: function () {
+            tierIdx = (tierIdx + 1) % tiers.length; seed2d(tiers[tierIdx].c2dCount);
+            var lbl = document.getElementById('gateCosmosTierLabel');
+            if (lbl) lbl.textContent = tiers[tierIdx].label;
+          }
         };
       }
 
@@ -2180,74 +1966,69 @@
         state.gateOpen = true;
         document.body.classList.add('is-intro-active');
         grid.classList.add('is-intro-waiting');
+        state.cosmosCtrl = initGateSpiralGalaxy();
 
         resolveClipUrl(VOICE_PACKS.th[0]).catch(function () {});
         resolveClipUrl(VOICE_PACKS.en[0]).catch(function () {});
 
-        var gateGalaxy = createGateSpiralGalaxy(document.getElementById('introFxCanvas'));
-
-        var gpuBtn = document.getElementById('btnGateGpuTier');
-        if (gpuBtn && gateGalaxy) {
-          gpuBtn.addEventListener('click', function () {
-            gateGalaxy.cycleTier();
-          });
-        }
-
-        var gateThemeBtn = document.getElementById('gateThemeToggleBtn');
-        if (gateThemeBtn) {
-          gateThemeBtn.setAttribute('aria-pressed', state.isDark ? 'true' : 'false');
-          gateThemeBtn.addEventListener('click', function () { toggleTheme(gateThemeBtn); });
-        }
-
-        var ipBtn = document.getElementById('btnGateIpNotice');
-        if (ipBtn) {
-          ipBtn.addEventListener('click', openPortalIpModal);
-        }
-
-        function enterPortalFromGesture(chosenLang, withVoice) {
+        function enterPortal(withAudio) {
           if (!state.gateOpen) return;
           state.gateOpen = false;
-          if (gateGalaxy && typeof gateGalaxy.triggerWarp === 'function') gateGalaxy.triggerWarp();
-
-          applyLanguage(chosenLang);
-          if (withVoice) {
-            playCrystalChime(chosenLang === 'en');
-            startWelcomeVoice(chosenLang);
+          if (state.cosmosCtrl && typeof state.cosmosCtrl.triggerWarp === 'function') state.cosmosCtrl.triggerWarp();
+          if (withAudio) {
+            playCrystalChime(state.lang === 'en');
+            startWelcomeVoice(state.lang);
+          } else {
+            stopWelcomeVoice();
           }
-
           gate.classList.add('is-docking');
           document.body.classList.remove('is-intro-active');
           grid.classList.remove('is-intro-waiting');
           animateStatsRollup();
-
           setTimeout(function () {
             gate.classList.add('is-done');
+            if (state.cosmosCtrl && typeof state.cosmosCtrl.setPaused === 'function') state.cosmosCtrl.setPaused(true);
           }, 560);
         }
 
-        var cap = document.getElementById('introLangCapsule');
-        if (cap) {
-          cap.querySelectorAll('[data-intro-lang]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              var lang = btn.getAttribute('data-intro-lang') === 'en' ? 'en' : 'th';
-              applyLanguage(lang);
+        var btnVoice = document.getElementById('btnGateEnterVoice');
+        if (btnVoice) btnVoice.addEventListener('click', function () { enterPortal(true); });
+
+        var btnSilent = document.getElementById('btnGateEnterSilent');
+        if (btnSilent) btnSilent.addEventListener('click', function () { enterPortal(false); });
+
+        var btnTier = document.getElementById('btnGateCosmosTier');
+        if (btnTier) btnTier.addEventListener('click', function () {
+          if (state.cosmosCtrl && typeof state.cosmosCtrl.cycleTier === 'function') state.cosmosCtrl.cycleTier();
+        });
+
+        var gSw = document.getElementById('gateLangSwitch');
+        if (gSw) {
+          gSw.querySelectorAll('[data-gate-lang]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              var nl = b.getAttribute('data-gate-lang') === 'en' ? 'en' : 'th';
+              if (nl === state.lang) return;
+              playCrystalChime(nl === 'en');
+              applyLanguage(nl);
             });
           });
         }
 
-        var voiceBtn = document.getElementById('btnGateEnterVoice');
-        if (voiceBtn) {
-          voiceBtn.addEventListener('click', function () {
-            enterPortalFromGesture(state.lang, true);
-          });
+        var gTheme = document.getElementById('gateThemeToggleBtn');
+        if (gTheme) {
+          gTheme.setAttribute('aria-pressed', state.isDark ? 'true' : 'false');
+          gTheme.addEventListener('click', function () { toggleTheme(gTheme); });
         }
 
-        var skipBtn = document.getElementById('btnSkipWelcome');
-        if (skipBtn) {
-          skipBtn.addEventListener('click', function () {
-            enterPortalFromGesture(state.lang, false);
-          });
-        }
+        // Copyright modal wiring
+        var ipModal = document.getElementById('portalIpModal');
+        var openIp = document.getElementById('btnGateIpNotice');
+        var closeIp1 = document.getElementById('btnClosePortalIp');
+        var closeIp2 = document.getElementById('btnOkPortalIp');
+        if (openIp && ipModal) openIp.addEventListener('click', function () { ipModal.classList.remove('hidden'); });
+        if (closeIp1 && ipModal) closeIp1.addEventListener('click', function () { ipModal.classList.add('hidden'); });
+        if (closeIp2 && ipModal) closeIp2.addEventListener('click', function () { ipModal.classList.add('hidden'); });
+        if (ipModal) ipModal.addEventListener('click', function (ev) { if (ev.target === ipModal) ipModal.classList.add('hidden'); });
       }
 
       /* ======================================================================
@@ -2255,7 +2036,6 @@
          ====================================================================== */
       function initContinuousLightSystem() {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
         var isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         if (!isTouch) {
           document.querySelectorAll('.specular-glass').forEach(function (el) {
@@ -2271,55 +2051,6 @@
           });
         }
 
-        var gJade = document.getElementById('gateOrbJade');
-        var gGold = document.getElementById('gateOrbGold');
-        var gSky = document.getElementById('gateOrbSky');
-        var gWave = document.getElementById('gateKineticWave');
-        var gRib = document.getElementById('gateKineticRibbon');
-
-        var gPtrX = 0, gPtrY = 0, gSmX = 0, gSmY = 0, gLastY = null, gVel = 0, gSmVel = 0, gEnergy = 0, gRaf = 0;
-
-        function gateTick() {
-          gRaf = 0;
-          if (!state.gateOpen) return;
-          gSmX += (gPtrX - gSmX) * 0.09;
-          gSmY += (gPtrY - gSmY) * 0.09;
-          gVel *= 0.80;
-          gSmVel += (gVel - gSmVel) * 0.18;
-          gEnergy += (Math.min(1, Math.min(48, Math.abs(gSmVel)) / 22) - gEnergy) * 0.15;
-
-          var gx = gSmX * 54, gy = gSmY * 42, gz = gEnergy * 88;
-          if (gJade) gJade.style.transform = 'translate3d(' + (gx * 1.15).toFixed(1) + 'px,' + (gy * 1.1 - gSmVel * 0.9).toFixed(1) + 'px,' + gz.toFixed(1) + 'px) scale(' + (1 + gEnergy * 0.14).toFixed(3) + ')';
-          if (gGold) gGold.style.transform = 'translate3d(' + (-gx * 1.05).toFixed(1) + 'px,' + (-gy * 0.95 + gSmVel * 1.0).toFixed(1) + 'px,' + (gz * 0.8).toFixed(1) + 'px) scale(' + (1 + gEnergy * 0.14).toFixed(3) + ')';
-          if (gSky) gSky.style.transform = 'translate3d(' + (gx * 0.85).toFixed(1) + 'px,' + (-gy * 1.15 - gSmVel * 0.7).toFixed(1) + 'px,' + (gz * 0.9).toFixed(1) + 'px) scale(' + (1 + gEnergy * 0.12).toFixed(3) + ')';
-          var wy = gSmY * 165 + gSmVel * 2.2;
-          if (gWave) { gWave.style.transform = 'translate3d(0,' + wy.toFixed(1) + 'px,0) scaleY(' + (0.85 + gEnergy * 0.6).toFixed(3) + ')'; gWave.style.opacity = (gEnergy * 0.48).toFixed(3); }
-          if (gRib) { gRib.style.transform = 'translate3d(0,' + (wy * 1.12).toFixed(1) + 'px,0) rotate(' + (gSmVel * 0.07).toFixed(2) + 'deg)'; gRib.style.opacity = (gEnergy * 0.60).toFixed(3); }
-
-          if (Math.abs(gPtrX - gSmX) > 0.004 || Math.abs(gPtrY - gSmY) > 0.004 || Math.abs(gSmVel) > 0.12 || gEnergy > 0.015) {
-            gRaf = requestAnimationFrame(gateTick);
-          } else {
-            gVel = 0; gSmVel = 0; gEnergy = 0;
-            if (gWave) gWave.style.opacity = '0';
-            if (gRib) gRib.style.opacity = '0';
-          }
-        }
-        var wakeGate = function () { if (state.gateOpen && !gRaf) gRaf = requestAnimationFrame(gateTick); };
-        window.addEventListener('pointermove', function (ev) {
-          if (!state.gateOpen) return;
-          gPtrX = (ev.clientX / (window.innerWidth || 1) - 0.5) * 2;
-          gPtrY = (ev.clientY / (window.innerHeight || 1) - 0.5) * 2;
-          if (gLastY !== null) gVel = Math.max(-45, Math.min(45, gVel * 0.65 + (ev.clientY - gLastY) * 0.65));
-          gLastY = ev.clientY;
-          wakeGate();
-        }, { passive: true });
-        window.addEventListener('wheel', function (ev) {
-          if (state.gateOpen && typeof ev.deltaY === 'number') {
-            gVel = Math.max(-45, Math.min(45, gVel * 0.55 + ev.deltaY * 0.18));
-            wakeGate();
-          }
-        }, { passive: true });
-
         var orbJade = document.getElementById('scrollOrbJade');
         var orbGold = document.getElementById('scrollOrbGold');
         var orbSky = document.getElementById('scrollOrbSky');
@@ -2328,7 +2059,6 @@
         var progressBeam = document.getElementById('scrollProgressBeam');
         var rootStyle = document.documentElement.style;
         var cards = Array.prototype.slice.call(document.querySelectorAll('.bento-tile'));
-
         var lastY = window.scrollY || 0, smoothY = lastY, vel = 0, smoothVel = 0, energy = 0, rafId = 0;
 
         function scrollTick() {
@@ -2388,7 +2118,6 @@
             if (kineticRibbon) kineticRibbon.style.opacity = '0';
           }
         }
-
         var wakeScroll = function () { if (!rafId) rafId = requestAnimationFrame(scrollTick); };
         window.addEventListener('scroll', wakeScroll, { passive: true });
         window.addEventListener('resize', wakeScroll, { passive: true });
@@ -2396,7 +2125,7 @@
       }
 
       /* ======================================================================
-         5. AMBIENT CARD ENGINES: DAWN PEACH 3D + SILENT LIVE-3D NICHA CARD
+         5. AMBIENT CARD STAGES: DAWN PEACH 3D + DIRECT 3D NICHA LOUNGE (ZERO IFRAME)
          ====================================================================== */
       function initPortalPeachCard() {
         var host = document.getElementById('portalPeachHost');
@@ -2459,164 +2188,233 @@
         }
       }
 
-      /**
-       * Card 6: Silent Live-3D Nicha AI Skill Lab e-learning Stage
-       * - Production (`coerj.com`): embeds `https://learn.coerj.com/aiskilllab.html?embed=card&cam=sit`
-       * - Sandbox Preview: renders animated 24h consultation lounge + breathing/blinking silent Nicha
-       */
       function initNichaBentoLiveStage() {
         var host = document.getElementById('nichaCard3DStage');
-        var clockEl = document.getElementById('nichaBentoLiveClock');
+        var clockBadge = document.getElementById('nichaBentoClock');
+        if (!host) return;
 
         function updateCardClock() {
-          if (!clockEl) return;
+          if (!clockBadge) return;
           var now = new Date();
           var hh = String(now.getHours()).padStart(2, '0');
           var mm = String(now.getMinutes()).padStart(2, '0');
           var hr = now.getHours() + now.getMinutes() / 60;
-          var icon = (hr >= 19.2 || hr < 5.8) ? '🌃' : (hr >= 16.8 ? '🌇' : '☀️');
-          clockEl.textContent = hh + ':' + mm + ' ' + icon;
+          var ico = (hr >= 19.2 || hr < 5.8) ? '🌃' : (hr >= 16.8 ? '🌇' : '☀️');
+          clockBadge.textContent = hh + ':' + mm + ' ' + ico;
         }
         updateCardClock();
         setInterval(updateCardClock, 15000);
 
-        if (!host) return;
-
-        if (window.__COERJ_IS_REAL_HOST) {
-          var iframe = document.createElement('iframe');
-          iframe.src = 'https://learn.coerj.com/aiskilllab.html?embed=card&cam=card&v=2027302';
-          iframe.loading = 'lazy';
-          iframe.scrolling = 'no';
-          iframe.setAttribute('scrolling', 'no');
-          iframe.tabIndex = -1;
-          iframe.title = 'Nicha AI Skill Lab e-learning 3D Live Lounge (Silent)';
+        // Animated 24h Consultation Room + Silent Breathing/Blinking Nicha Canvas (Preview & Safe Fallback)
+        function mountFallbackCanvas() {
+          if (state.nichaCtrl) return;
           host.innerHTML = '';
-          host.appendChild(iframe);
+          var cv = document.createElement('canvas');
+          cv.style.cssText = 'display:block;width:100%;height:100%;';
+          host.appendChild(cv);
+          var ctx = cv.getContext('2d');
+          if (!ctx) return;
+
+          function drawSandboxNicha(now) {
+            if (state.nichaCtrl) return;
+            requestAnimationFrame(drawSandboxNicha);
+            if (document.hidden) return;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var w = host.clientWidth || 920, h = host.clientHeight || 336;
+            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+              cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            var t = (now || 0) * 0.001;
+            var dt = new Date();
+            var hr = dt.getHours() + dt.getMinutes() / 60;
+            var isNight = (hr >= 19.2 || hr < 5.8);
+            var isSunset = (hr >= 16.8 && hr < 19.2);
+
+            // Warm interior plaster wall
+            var wallG = ctx.createLinearGradient(0, 0, w, h);
+            if (isNight) {
+              wallG.addColorStop(0, '#2a221d'); wallG.addColorStop(0.55, '#46382d'); wallG.addColorStop(1, '#30251e');
+            } else if (isSunset) {
+              wallG.addColorStop(0, '#8d7261'); wallG.addColorStop(0.55, '#b6977d'); wallG.addColorStop(1, '#7a5d48');
+            } else {
+              wallG.addColorStop(0, '#b5a898'); wallG.addColorStop(0.55, '#d5ccc0'); wallG.addColorStop(1, '#9c8a79');
+            }
+            ctx.fillStyle = wallG; ctx.fillRect(0, 0, w, h);
+
+            // Oak floor
+            var floorY = h * 0.76;
+            var flG = ctx.createLinearGradient(0, floorY, 0, h);
+            flG.addColorStop(0, isNight ? '#443225' : '#8d6c4d');
+            flG.addColorStop(1, isNight ? '#2a1d15' : '#654a32');
+            ctx.fillStyle = flG; ctx.fillRect(0, floorY, w, h - floorY);
+
+            // Left Bangkok Window + Moving BTS Train
+            var winW = w * 0.36, winH = floorY + 8;
+            var skyG = ctx.createLinearGradient(0, 0, 0, winH);
+            if (isNight) { skyG.addColorStop(0, '#071024'); skyG.addColorStop(1, '#1b2b4a'); }
+            else if (isSunset) { skyG.addColorStop(0, '#3a558c'); skyG.addColorStop(0.55, '#d67e61'); skyG.addColorStop(1, '#f5c27a'); }
+            else { skyG.addColorStop(0, '#5a9be6'); skyG.addColorStop(0.65, '#b8d9f5'); skyG.addColorStop(1, '#e8edf2'); }
+            ctx.fillStyle = skyG; ctx.fillRect(0, 0, winW, winH);
+
+            [
+              { x: winW * 0.06, bw: winW * 0.24, bh: winH * 0.72 },
+              { x: winW * 0.34, bw: winW * 0.28, bh: winH * 0.84 },
+              { x: winW * 0.66, bw: winW * 0.26, bh: winH * 0.65 }
+            ].forEach(function (b, bi) {
+              ctx.fillStyle = isNight ? '#1b273b' : (isSunset ? '#6d6268' : '#7b8c9d');
+              ctx.fillRect(b.x, winH - b.bh, b.bw, b.bh);
+              for (var r = 0; r < 8; r++) {
+                for (var c = 0; c < 4; c++) {
+                  var lit = ((r * 7 + c * 13 + bi * 5) % 5) > 1;
+                  ctx.fillStyle = isNight
+                    ? (lit ? 'rgba(253,224,142,0.88)' : 'rgba(15,23,42,0.65)')
+                    : (lit ? 'rgba(240,248,255,0.45)' : 'rgba(51,65,85,0.38)');
+                  ctx.fillRect(b.x + 5 + c * (b.bw / 4.4), winH - b.bh + 10 + r * (b.bh / 9), b.bw / 6, b.bh / 14);
+                }
+              }
+            });
+
+            var btsY = winH * 0.70;
+            ctx.fillStyle = isNight ? '#334155' : '#94a3b8';
+            ctx.fillRect(0, btsY + 9, winW, 6);
+            var trainX = ((t * 42) % (winW + 140)) - 110;
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(trainX, btsY, 96, 10);
+            ctx.fillStyle = '#1d4ed8'; ctx.fillRect(trainX, btsY + 6, 96, 2);
+            ctx.fillStyle = isNight ? '#fde68a' : '#38bdf8'; ctx.fillRect(trainX + 6, btsY + 2, 84, 3.5);
+
+            ctx.fillStyle = '#262320';
+            ctx.fillRect(winW - 5, 0, 7, winH);
+            ctx.fillRect(winW * 0.5, 0, 5, winH);
+            ctx.fillRect(0, winH * 0.56, winW, 5);
+
+            // Warm Floor Lamp + IES Wall Wash
+            var lampX = w * 0.86, lampY = h * 0.42;
+            var iesG = ctx.createRadialGradient(lampX, lampY, 8, lampX, lampY, h * 0.62);
+            iesG.addColorStop(0, isNight ? 'rgba(255,212,138,0.58)' : 'rgba(255,228,175,0.28)');
+            iesG.addColorStop(1, 'rgba(255,205,130,0)');
+            ctx.fillStyle = iesG; ctx.fillRect(w * 0.52, 0, w * 0.48, floorY);
+
+            ctx.strokeStyle = '#d4af68'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(lampX, lampY + 18); ctx.lineTo(lampX, floorY + 6); ctx.stroke();
+            ctx.fillStyle = isNight ? '#fff2d2' : '#f4ece0';
+            ctx.beginPath();
+            ctx.moveTo(lampX - 16, lampY - 22); ctx.lineTo(lampX + 16, lampY - 22);
+            ctx.lineTo(lampX + 24, lampY + 18); ctx.lineTo(lampX - 24, lampY + 18);
+            ctx.closePath(); ctx.fill();
+
+            // Silent Breathing & Blinking Khun Nicha (Right-Center)
+            var nx = w * 0.65, ny = h * 0.54;
+            var breath = Math.sin(t * 1.95), headTilt = Math.sin(t * 0.72) * 0.045;
+            var isBlink = (t % 3.8) > 3.64;
+
+            ctx.fillStyle = isNight ? '#3a2920' : '#5e4435';
+            ctx.beginPath(); ctx.roundRect(nx - 42, ny - 26, 84, 96, 18); ctx.fill();
+
+            ctx.save();
+            ctx.translate(nx, ny + 18 + breath * 1.8);
+            ctx.fillStyle = '#f1ede8'; ctx.beginPath(); ctx.ellipse(0, 14, 24, 34, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#233b5c'; ctx.beginPath(); ctx.roundRect(-22, 34, 44, 38, 12); ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(nx, ny - 16 + breath * 1.4);
+            ctx.rotate(headTilt);
+            ctx.fillStyle = '#181c24'; ctx.beginPath(); ctx.ellipse(0, -2, 23, 25, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f3d2c1'; ctx.beginPath(); ctx.ellipse(0, 0, 17, 20, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#141820'; ctx.beginPath(); ctx.arc(0, -6, 18.5, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            if (isBlink) {
+              ctx.fillRect(-10, 0, 6, 1.5); ctx.fillRect(4, 0, 6, 1.5);
+            } else {
+              ctx.beginPath(); ctx.arc(-7, 0, 2.4, 0, Math.PI * 2); ctx.arc(7, 0, 2.4, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath(); ctx.arc(-7.6, -0.7, 0.8, 0, Math.PI * 2); ctx.arc(6.4, -0.7, 0.8, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.strokeStyle = '#c07a72'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(0, 7.5, 4.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+            ctx.restore();
+          }
+          requestAnimationFrame(drawSandboxNicha);
+        }
+
+        function probeRemoteModelUrl(candidates) {
+          return (function tryIdx(i) {
+            if (i >= candidates.length) return Promise.resolve(candidates[0]);
+            return fetch(candidates[i], { method: 'HEAD', cache: 'force-cache' })
+              .then(function (r) {
+                var ct = String((r && r.headers && r.headers.get('content-type')) || '').toLowerCase();
+                if (r && r.ok && ct.indexOf('text/html') === -1) return candidates[i];
+                return tryIdx(i + 1);
+              })
+              .catch(function () { return tryIdx(i + 1); });
+          })(0);
+        }
+
+        function mountDirect3DNichaLounge() {
+          if (state.nichaCtrl) return true;
+          var fxApi = window.RJCLOUD_SKILLLAB_FX || window.RJSkillLabFX || null;
+          if (!fxApi || typeof fxApi.mount !== 'function') return false;
+
+          var rj3dCandidates = [
+            'https://learn.coerj.com/assets/models/nicha_secure.rj3d',
+            'https://learn.coerj.com/nicha_secure.rj3d',
+            'https://learn.coerj.com/assets/nicha_secure.rj3d',
+            'https://learn.coerj.com/models/nicha_secure.rj3d'
+          ];
+          var glbFallback = 'https://learn.coerj.com/assets/models/Tia_Nicha_CasualSit_BlackHair_20MB.glb';
+
+          probeRemoteModelUrl(rj3dCandidates).then(function (resolvedRj3d) {
+            if (state.nichaCtrl) return;
+            try {
+              host.innerHTML = '';
+              state.nichaCtrl = fxApi.mount({
+                hostEl: host,
+                isDark: state.isDark,
+                lang: state.lang,
+                initialEmotion: 'CALM',
+                initialCam: 'card',
+                gpuQuality: 'high',
+                rj3dUrl: resolvedRj3d,
+                modelUrl: glbFallback,
+                onModelLoaded: function (ok) {
+                  if (state.nichaCtrl) {
+                    try { if (typeof state.nichaCtrl.setEmotion === 'function') state.nichaCtrl.setEmotion('CALM'); } catch (_) {}
+                    try { if (typeof state.nichaCtrl.setTrust === 'function') state.nichaCtrl.setTrust(72); } catch (_) {}
+                    try { if (typeof state.nichaCtrl.setSpeaking === 'function') state.nichaCtrl.setSpeaking(false); } catch (_) {}
+                    try { if (typeof state.nichaCtrl.setCameraPreset === 'function') state.nichaCtrl.setCameraPreset('card'); } catch (_) {}
+                  }
+                  if (!ok) {
+                    state.nichaCtrl = null;
+                    mountFallbackCanvas();
+                  }
+                }
+              });
+            } catch (_) {
+              state.nichaCtrl = null;
+              mountFallbackCanvas();
+            }
+          }).catch(function () {
+            mountFallbackCanvas();
+          });
+          return true;
+        }
+
+        if (!window.__COERJ_IS_REAL_HOST) {
+          mountFallbackCanvas();
           return;
         }
 
-        // Sandbox Preview Fallback Canvas (Animated Silent Nicha + 24h Sky + BTS)
-        var cv = document.createElement('canvas');
-        host.innerHTML = '';
-        host.appendChild(cv);
-        var ctx = cv.getContext('2d');
-        if (!ctx) return;
-
-        function drawSandboxNicha(now) {
-          requestAnimationFrame(drawSandboxNicha);
-          if (document.hidden) return;
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          var w = host.clientWidth || 920, h = host.clientHeight || 320;
-          if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-            cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-          }
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          var t = (now || 0) * 0.001;
-          var dt = new Date();
-          var hr = dt.getHours() + dt.getMinutes() / 60;
-          var isNight = (hr >= 19.2 || hr < 5.8);
-          var isSunset = (hr >= 16.8 && hr < 19.2);
-
-          // Interior Venetian plaster wall
-          var wallG = ctx.createLinearGradient(0, 0, w, h);
-          if (isNight) {
-            wallG.addColorStop(0, '#2a221d'); wallG.addColorStop(0.55, '#46382d'); wallG.addColorStop(1, '#30251e');
-          } else if (isSunset) {
-            wallG.addColorStop(0, '#8d7261'); wallG.addColorStop(0.55, '#b6977d'); wallG.addColorStop(1, '#7a5d48');
-          } else {
-            wallG.addColorStop(0, '#b5a898'); wallG.addColorStop(0.55, '#d5ccc0'); wallG.addColorStop(1, '#9c8a79');
-          }
-          ctx.fillStyle = wallG; ctx.fillRect(0, 0, w, h);
-
-          // Oak Floor
-          var floorY = h * 0.76;
-          var flG = ctx.createLinearGradient(0, floorY, 0, h);
-          flG.addColorStop(0, isNight ? '#443225' : '#8d6c4d');
-          flG.addColorStop(1, isNight ? '#2a1d15' : '#654a32');
-          ctx.fillStyle = flG; ctx.fillRect(0, floorY, w, h - floorY);
-
-          // Left Window (Real-Time 24h Sky + Bangkok Towers + Moving BTS)
-          var winW = w * 0.36, winH = floorY + 8;
-          var skyG = ctx.createLinearGradient(0, 0, 0, winH);
-          if (isNight) { skyG.addColorStop(0, '#071024'); skyG.addColorStop(1, '#1b2b4a'); }
-          else if (isSunset) { skyG.addColorStop(0, '#3a558c'); skyG.addColorStop(0.55, '#d67e61'); skyG.addColorStop(1, '#f5c27a'); }
-          else { skyG.addColorStop(0, '#5a9be6'); skyG.addColorStop(0.65, '#b8d9f5'); skyG.addColorStop(1, '#e8edf2'); }
-          ctx.fillStyle = skyG; ctx.fillRect(0, 0, winW, winH);
-
-          [{ x: winW * 0.06, bw: winW * 0.24, bh: winH * 0.72 },
-           { x: winW * 0.34, bw: winW * 0.28, bh: winH * 0.84 },
-           { x: winW * 0.66, bw: winW * 0.26, bh: winH * 0.65 }].forEach(function (b, bi) {
-            ctx.fillStyle = isNight ? '#1b273b' : (isSunset ? '#6d6268' : '#7b8c9d');
-            ctx.fillRect(b.x, winH - b.bh, b.bw, b.bh);
-            for (var r = 0; r < 8; r++) {
-              for (var c = 0; c < 4; c++) {
-                var lit = ((r * 7 + c * 13 + bi * 5) % 5) > 1;
-                ctx.fillStyle = isNight ? (lit ? 'rgba(253,224,142,0.88)' : 'rgba(15,23,42,0.65)') : (lit ? 'rgba(240,248,255,0.45)' : 'rgba(51,65,85,0.38)');
-                ctx.fillRect(b.x + 5 + c * (b.bw / 4.4), winH - b.bh + 10 + r * (b.bh / 9), b.bw / 6, b.bh / 14);
-              }
-            }
-          });
-
-          // Moving BTS Train
-          var btsY = winH * 0.70;
-          ctx.fillStyle = isNight ? '#334155' : '#94a3b8'; ctx.fillRect(0, btsY + 9, winW, 6);
-          var trainX = ((t * 42) % (winW + 140)) - 110;
-          ctx.fillStyle = '#f8fafc'; ctx.fillRect(trainX, btsY, 96, 10);
-          ctx.fillStyle = '#1d4ed8'; ctx.fillRect(trainX, btsY + 6, 96, 2);
-          ctx.fillStyle = isNight ? '#fde68a' : '#38bdf8'; ctx.fillRect(trainX + 6, btsY + 2, 84, 3.5);
-
-          // Window Mullions
-          ctx.fillStyle = '#262320';
-          ctx.fillRect(winW - 5, 0, 7, winH);
-          ctx.fillRect(winW * 0.5, 0, 5, winH);
-          ctx.fillRect(0, winH * 0.56, winW, 5);
-
-          // Warm Floor Lamp + IES Wall Wash
-          var lampX = w * 0.86, lampY = h * 0.42;
-          var iesG = ctx.createRadialGradient(lampX, lampY, 8, lampX, lampY, h * 0.62);
-          iesG.addColorStop(0, isNight ? 'rgba(255,212,138,0.58)' : 'rgba(255,228,175,0.28)');
-          iesG.addColorStop(1, 'rgba(255,205,130,0)');
-          ctx.fillStyle = iesG; ctx.fillRect(w * 0.52, 0, w * 0.48, floorY);
-          ctx.strokeStyle = '#d4af68'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(lampX, lampY + 18); ctx.lineTo(lampX, floorY + 6); ctx.stroke();
-          ctx.fillStyle = isNight ? '#fff2d2' : '#f4ece0';
-          ctx.beginPath();
-          ctx.moveTo(lampX - 16, lampY - 22); ctx.lineTo(lampX + 16, lampY - 22);
-          ctx.lineTo(lampX + 24, lampY + 18); ctx.lineTo(lampX - 24, lampY + 18);
-          ctx.closePath(); ctx.fill();
-
-          // Silent Animated Khun Nicha (Breathing + Blinking + Calm Gentle Tilt)
-          var nx = w * 0.64, ny = h * 0.54;
-          var breath = Math.sin(t * 1.95), headTilt = Math.sin(t * 0.72) * 0.045;
-          var isBlink = (t % 3.8) > 3.64;
-
-          ctx.fillStyle = isNight ? '#3a2920' : '#5e4435';
-          ctx.beginPath(); ctx.roundRect(nx - 42, ny - 26, 84, 96, 18); ctx.fill();
-
-          ctx.save();
-          ctx.translate(nx, ny + 18 + breath * 1.8);
-          ctx.fillStyle = '#f1ede8'; ctx.beginPath(); ctx.ellipse(0, 14, 24, 34, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#233b5c'; ctx.beginPath(); ctx.roundRect(-22, 34, 44, 38, 12); ctx.fill();
-          ctx.restore();
-
-          ctx.save();
-          ctx.translate(nx, ny - 16 + breath * 1.4); ctx.rotate(headTilt);
-          ctx.fillStyle = '#181c24'; ctx.beginPath(); ctx.ellipse(0, -2, 23, 25, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f3d2c1'; ctx.beginPath(); ctx.ellipse(0, 0, 17, 20, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#141820'; ctx.beginPath(); ctx.arc(0, -6, 18.5, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
-          ctx.fillStyle = '#1e293b';
-          if (isBlink) {
-            ctx.fillRect(-10, 0, 6, 1.5); ctx.fillRect(4, 0, 6, 1.5);
-          } else {
-            ctx.beginPath(); ctx.arc(-7, 0, 2.4, 0, Math.PI * 2); ctx.arc(7, 0, 2.4, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-7.6, -0.7, 0.8, 0, Math.PI * 2); ctx.arc(6.4, -0.7, 0.8, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.strokeStyle = '#c07a72'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(0, 7.5, 4.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-          ctx.restore();
+        if (!mountDirect3DNichaLounge()) {
+          window.addEventListener('coerj:nicha-fx-ready', function () {
+            if (!mountDirect3DNichaLounge()) mountFallbackCanvas();
+          }, { once: true });
+          window.addEventListener('coerj:nicha-fx-failed', mountFallbackCanvas, { once: true });
+          setTimeout(function () {
+            if (!state.nichaCtrl && !mountDirect3DNichaLounge()) mountFallbackCanvas();
+          }, 5000);
         }
-        requestAnimationFrame(drawSandboxNicha);
       }
 
       /* ======================================================================
@@ -2884,7 +2682,7 @@
          ====================================================================== */
       function boot() {
         try {
-          window.__COERJ_PORTAL_VERSION = '2027.303';
+          window.__COERJ_PORTAL_VERSION = '2027.306';
           bindSafeLogos();
           applyLanguage(state.lang);
 
