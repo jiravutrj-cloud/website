@@ -29,7 +29,7 @@
   <!-- 1. Instant Theme, Language, Config & Preview-Safe Real-Host ImportMap Injection -->
   <script>
     (function () {
-      window.__RJ_UI_VER = '2027300';
+      window.__RJ_UI_VER = '2027302';
       window.RJCLOUD_CONFIG = window.RJCLOUD_CONFIG || {
         appName: 'organ cloud',
         appId: 'rjcloud-organ-2027',
@@ -49,7 +49,7 @@
       try {
         var qp = new URLSearchParams(window.location.search);
         window.__RJ_EMBED_CARD = String(qp.get('embed') || '').toLowerCase() === 'card';
-        window.__RJ_EMBED_CAM = String(qp.get('cam') || 'sit').toLowerCase();
+        window.__RJ_EMBED_CAM = String(qp.get('cam') || (window.__RJ_EMBED_CARD ? 'card' : 'sit')).toLowerCase();
         if (window.__RJ_EMBED_CARD) {
           document.documentElement.classList.add('is-embed-card');
         }
@@ -65,8 +65,6 @@
         lang = lang === 'en' ? 'en' : 'th';
         document.documentElement.setAttribute('lang', lang);
         window.__RJ_INIT_LANG = lang;
-        window.__RJ_EMBED_CARD = String(qp.get('embed') || '').toLowerCase() === 'card';
-        window.__RJ_EMBED_CAM = String(qp.get('cam') || 'sit').toLowerCase();
         window.__RJ_EMBED_INTERACTIVE = String(qp.get('interactive') || '') === '1';
       } catch (_) {
         window.__RJ_INIT_LANG = 'th';
@@ -548,6 +546,10 @@
     /* Silent Live-3D Bento Card Embed Mode (?embed=card) */
     html.is-embed-card, html.is-embed-card body {
       overflow: hidden !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
       background: #141c28 !important;
     }
     html.is-embed-card #briefingView,
@@ -1343,7 +1345,7 @@
             };
             if (window.__RJ_EMBED_CARD) {
               mountOpts.initialEmotion = 'CALM';
-              mountOpts.initialCam = window.__RJ_EMBED_CAM || 'sit';
+              mountOpts.initialCam = window.__RJ_EMBED_CAM || 'card';
               mountOpts.gpuQuality = 'high';
             }
             state.fxController = fxApi.mount(mountOpts);
