@@ -6,13 +6,12 @@
   All Rights Reserved.
 
   Project: organ cloud 2.0 — Official Portal Gateway (coerj.com/index.html)
-  Version: v2027.329 (Frameless Boundless Cinema 3D Galaxy + Official Rajavithi Logo
-                      + Apple Keynote World Live Stage & 24kHz Bilingual Voice)
-  Concept: Zero enclosing frames or rigid boxes on the Welcome Experience —
-           symbolizing next-generation boundless clinical technology.
+  Version: v2027.332 (Fixed WebGL Shader Syntax, Restored Keynote Tone.js & 24kHz Audio,
+                      Fixed Program Card Tag & Floating Header CSS)
+  Concept: Boundless cosmic Milky Way sanctuary symbolizing next-generation clinical innovation.
   ============================================================================
 -->
-<html lang="th" data-theme="light">
+<html lang="th" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -27,12 +26,12 @@
   <!-- 1. Instant Theme, Language Sync & Safe Real-Host Companion Loader -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027329';
+      window.__COERJ_PORTAL_VER = '2027332';
       try {
         var qp = new URLSearchParams(window.location.search);
         var pTheme = qp.get('theme');
-        var savedTheme = pTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2') || 'light';
-        var mode = savedTheme === 'dark' ? 'dark' : 'light';
+        var savedTheme = pTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2') || 'dark';
+        var mode = savedTheme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', mode);
 
         var pLang = String(qp.get('lang') || '').toLowerCase();
@@ -100,40 +99,16 @@
 
   <style>
     /* ========================================================================
-     * 1. DESIGN TOKENS — BOUNDLESS COSMIC WELCOME + ADAPTIVE PORTAL
+     * 1. DESIGN TOKENS — SEAMLESS COSMIC MILKY WAY + SPATIAL GLASS BENTO
      * ======================================================================== */
-    :root, html[data-theme="light"] {
-      --bg-page: #edf3f9;
-      --bg-1: #f8fbff;
-      --bg-2: #edf4fa;
-      --bg-3: #e5eef8;
-      --nav-bg: rgba(8, 14, 28, 0.46);
-      --glass-card: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(246, 251, 255, 0.68) 100%);
-      --well: rgba(226, 236, 246, 0.72);
-      --border: rgba(255, 255, 255, 0.94);
-      --hairline: rgba(15, 23, 42, 0.10);
-      --text: #0f172a;
-      --sub: #334155;
-      --muted: #52647a;
-      --teal: #0f766e;
-      --ocean: #0284c7;
-      --gold: #a16207;
-      --rose: #be123c;
-      --shadow-card: 0 22px 50px -18px rgba(14, 52, 88, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
-      --shadow-pill: 0 8px 20px -10px rgba(14, 52, 88, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      --modal-bg: rgba(252, 254, 255, 0.96);
-    }
-
-    html[data-theme="dark"] {
-      --bg-page: #050812;
-      --bg-1: #070b14;
-      --bg-2: #090f1d;
-      --bg-3: #04070f;
-      --nav-bg: rgba(7, 12, 24, 0.56);
-      --glass-card: linear-gradient(155deg, rgba(20, 30, 50, 0.78) 0%, rgba(10, 16, 30, 0.66) 100%);
-      --well: rgba(15, 24, 42, 0.72);
-      --border: rgba(255, 255, 255, 0.14);
-      --hairline: rgba(255, 255, 255, 0.10);
+    :root, html[data-theme="dark"] {
+      --bg-page: #020510;
+      --nav-bg: rgba(4, 9, 22, 0.62);
+      --glass-card: linear-gradient(155deg, rgba(14, 23, 46, 0.56) 0%, rgba(6, 11, 24, 0.44) 100%);
+      --well: rgba(15, 26, 52, 0.62);
+      --border: rgba(186, 230, 253, 0.18);
+      --border-hover: rgba(125, 211, 252, 0.46);
+      --hairline: rgba(186, 230, 253, 0.12);
       --text: #f8fafc;
       --sub: #cbd5e1;
       --muted: #94a3b8;
@@ -141,14 +116,35 @@
       --ocean: #38bdf8;
       --gold: #fde68a;
       --rose: #fda4af;
-      --shadow-card: 0 26px 56px -18px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      --shadow-pill: 0 10px 24px -10px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      --modal-bg: rgba(11, 18, 32, 0.96);
+      --shadow-card: 0 28px 64px -22px rgba(0, 0, 0, 0.82), 0 0 36px -14px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --shadow-pill: 0 10px 24px -10px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --modal-bg: rgba(9, 15, 30, 0.94);
+    }
+
+    /* Twilight-Cosmic Light Variant: stays seamlessly blended with Milky Way cosmos */
+    html[data-theme="light"] {
+      --bg-page: #050a18;
+      --nav-bg: rgba(8, 16, 36, 0.56);
+      --glass-card: linear-gradient(155deg, rgba(24, 38, 72, 0.50) 0%, rgba(12, 20, 42, 0.38) 100%);
+      --well: rgba(24, 40, 74, 0.54);
+      --border: rgba(224, 242, 254, 0.24);
+      --border-hover: rgba(253, 230, 138, 0.56);
+      --hairline: rgba(224, 242, 254, 0.14);
+      --text: #f8fafc;
+      --sub: #dbeafe;
+      --muted: #94a3b8;
+      --teal: #5eead4;
+      --ocean: #7dd3fc;
+      --gold: #fde68a;
+      --rose: #fbcfe8;
+      --shadow-card: 0 26px 60px -20px rgba(2, 6, 20, 0.72), 0 0 40px -14px rgba(125, 211, 252, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      --shadow-pill: 0 10px 24px -10px rgba(2, 6, 20, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --modal-bg: rgba(12, 20, 40, 0.94);
     }
 
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     .hidden { display: none !important; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
+    html { scroll-behavior: smooth; overflow-x: clip; background: #020510; }
 
     body {
       margin: 0;
@@ -157,26 +153,32 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Anuphan", sans-serif;
       background-color: var(--bg-page);
       background-image:
-        radial-gradient(ellipse 68% 48% at 14% 48%, rgba(125, 211, 252, 0.22) 0%, transparent 60%),
-        radial-gradient(ellipse 64% 46% at 86% 62%, rgba(153, 246, 228, 0.20) 0%, transparent 60%),
-        linear-gradient(180deg, #03060f 0%, #03060f 340px, var(--bg-1) 560px, var(--bg-2) 82%, var(--bg-3) 100%);
+        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(14, 28, 64, 0.42) 0%, transparent 66%),
+        radial-gradient(ellipse 68% 52% at 15% 78%, rgba(56, 189, 248, 0.10) 0%, transparent 62%),
+        radial-gradient(ellipse 68% 52% at 85% 68%, rgba(168, 85, 247, 0.10) 0%, transparent 62%),
+        linear-gradient(180deg, #02040c 0%, #030714 48%, #04091a 100%);
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
       transition: background-color 0.35s ease, color 0.3s ease;
     }
-    html[data-theme="dark"] body {
-      background-image:
-        radial-gradient(ellipse 68% 48% at 14% 48%, rgba(14, 165, 233, 0.12) 0%, transparent 60%),
-        radial-gradient(ellipse 64% 46% at 86% 62%, rgba(139, 92, 246, 0.10) 0%, transparent 60%),
-        linear-gradient(180deg, #02040a 0%, #03060f 460px, #050914 78%, #03060e 100%);
-    }
     body.is-intro-active { overflow: hidden; }
+
+    /* Persistent Full-Page IMAX Milky Way Cosmic Layer behind Hero & Bento Cards */
+    #pageMilkyWayBackdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
 
     .serif-emerald-gold {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-weight: 600;
-      letter-spacing: -0.018em;
-      background: linear-gradient(108deg, #0f172a 0%, #0f766e 48%, #a16207 95%);
+      letter-spacing: -0.014em;
+      background: linear-gradient(102deg, #ffffff 0%, #fffbeb 26%, #fde68a 56%, #5eead4 86%, #ffffff 100%);
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
     }
     html[data-theme="dark"] .serif-emerald-gold {
@@ -255,15 +257,28 @@
       font-weight: 500;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      background: linear-gradient(96deg, #ffffff 0%, #e0f2fe 26%, #c4b5fd 56%, #fbcfe8 80%, #fde68a 100%);
+      background: linear-gradient(
+        102deg,
+        #fffbeb 0%,
+        #fde68a 18%,
+        #f59e0b 32%,
+        #ffffff 48%,
+        #bae6fd 66%,
+        #fbcfe8 82%,
+        #fde68a 100%
+      );
+      background-size: 240% 100%;
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 8px 34px rgba(56, 189, 248, 0.45));
+      animation: solarTextFlow 6.5s ease-in-out infinite;
+      filter:
+        drop-shadow(0 0 26px rgba(251, 191, 36, 0.52))
+        drop-shadow(0 8px 34px rgba(56, 189, 248, 0.42));
     }
 
     .welcome-horizon-beam {
       width: min(82vw, 440px); height: 2px; margin: 0 auto; border-radius: 9999px;
-      background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.85) 26%, rgba(255, 255, 255, 0.98) 50%, rgba(244, 114, 182, 0.85) 74%, transparent 100%);
-      box-shadow: 0 0 22px 2px rgba(56, 189, 248, 0.55);
+      background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.88) 24%, rgba(255, 255, 255, 1) 50%, rgba(56, 189, 248, 0.88) 76%, transparent 100%);
+      box-shadow: 0 0 24px 3px rgba(251, 191, 36, 0.55), 0 0 36px 4px rgba(56, 189, 248, 0.35);
     }
 
     .welcome-prism-cta {
@@ -280,104 +295,109 @@
     .welcome-prism-cta:active { transform: scale(0.98); }
 
     /* ========================================================================
-     * 3. FRAMELESS FLOATING HEADER CONTROLS
+     * 3. FRAMELESS FLOATING TOP HEADER, LANG SWITCH, THEME SWITCH & PILLS
      * ======================================================================== */
     .floating-top-bar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 45;
       padding: max(10px, env(safe-area-inset-top, 10px)) 16px 10px;
-      pointer-events: none;
-      transition: background 0.32s ease, backdrop-filter 0.32s ease;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background 0.32s ease, backdrop-filter 0.32s ease, border-color 0.32s ease;
     }
     .floating-top-bar.is-scrolled {
       background: var(--nav-bg);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom-color: var(--hairline);
     }
     .floating-top-inner {
-      pointer-events: auto;
       max-width: 72rem; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
 
-    .cosmic-pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    .cosmic-pill, .neu-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       min-height: 36px; padding: 6px 14px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
-      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      background: rgba(12, 22, 44, 0.62);
+      backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      color: #f0f9ff; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none; touch-action: manipulation;
+      box-shadow: var(--shadow-pill);
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    .cosmic-pill:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.16); border-color: rgba(125, 211, 252, 0.6); color: #ffffff; }
+    .cosmic-pill:hover, .neu-pill:hover {
+      transform: translateY(-1px);
+      border-color: rgba(125, 211, 252, 0.62);
+      background: rgba(20, 36, 70, 0.78);
+    }
     .cosmic-pill.is-playing {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(236, 72, 153, 0.30));
-      border-color: rgba(125, 211, 252, 0.78); color: #ffffff;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.85), rgba(190, 18, 60, 0.85));
+      border-color: rgba(253, 164, 175, 0.65);
+      color: #ffffff;
     }
-
-    .neu-pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 36px; padding: 6px 14px; border-radius: 9999px;
-      background: var(--glass-card); color: var(--text);
-      border: 1.25px solid var(--border); box-shadow: var(--shadow-pill);
-      font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
-      transition: transform 0.15s ease, color 0.16s ease, border-color 0.18s ease;
-    }
-    .neu-pill:hover { transform: translateY(-1px); color: var(--ocean); border-color: rgba(56, 189, 248, 0.55); }
 
     .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
     .eq-bars span { width: 2.2px; height: 4px; border-radius: 999px; background: currentColor; }
-    .is-playing .eq-bars span { animation: eqBounce 0.68s ease-in-out infinite; }
-    .is-playing .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
-    .is-playing .eq-bars span:nth-child(3) { animation-delay: 0.30s; }
-    @keyframes eqBounce { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+    .is-playing .eq-bars span { animation: eqJump 0.66s ease-in-out infinite; }
+    .is-playing .eq-bars span:nth-child(2) { animation-delay: 0.14s; }
+    .is-playing .eq-bars span:nth-child(3) { animation-delay: 0.28s; }
+    @keyframes eqJump { 0%, 100% { height: 4px; } 50% { height: 12px; } }
 
     .lang-switch {
       position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
-      padding: 3px; min-height: 36px; min-width: 80px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(12px); user-select: none;
+      padding: 3px; min-height: 36px; min-width: 78px; border-radius: 9999px;
+      background: rgba(10, 18, 38, 0.66);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      user-select: none;
     }
     .lang-thumb {
       position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9999px;
-      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
-      transform: translate3d(0%, 0, 0); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; z-index: 1;
+      background: linear-gradient(135deg, #0284c7 0%, #14b8a6 100%);
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none; z-index: 1;
     }
     .lang-switch[data-lang="en"] .lang-thumb { transform: translate3d(100%, 0, 0); }
     .lang-opt {
       position: relative; z-index: 2; border: none; background: transparent; padding: 3px 8px;
-      font-family: "JetBrains Mono", sans-serif; font-size: 11px; font-weight: 700; color: rgba(226, 232, 240, 0.72); cursor: pointer;
+      font-size: 11px; font-weight: 600; color: rgba(203, 213, 225, 0.76); cursor: pointer;
     }
     .lang-opt.is-active { color: #ffffff; }
 
     .theme-switch {
-      position: relative; width: 56px; height: 34px; padding: 0; border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.20); background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px); cursor: pointer; flex-shrink: 0;
+      position: relative; width: 54px; height: 34px; padding: 3px; border-radius: 9999px;
+      background: rgba(10, 18, 38, 0.66);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      cursor: pointer; flex-shrink: 0;
     }
     .theme-thumb {
       position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 9999px;
       display: flex; align-items: center; justify-content: center; font-size: 13px;
-      background: linear-gradient(145deg, #fffdf7 0%, #fde68a 100%); color: #b45309;
-      transform: translate3d(22px, 0, 0); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+      background: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%); color: #b45309;
+      transform: translate3d(20px, 0, 0);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
     }
     html[data-theme="dark"] .theme-thumb {
-      transform: translate3d(0, 0, 0); background: linear-gradient(145deg, #312e81 0%, #0f172a 100%); color: #e0e7ff;
+      transform: translate3d(0, 0, 0);
+      background: linear-gradient(145deg, #312e81 0%, #0f172a 100%);
+      color: #e0e7ff;
     }
 
     /* ========================================================================
-     * 4. FULL-BLEED FRAMELESS WELCOME STAGE (#welcomeCard) — EDGE-TO-EDGE COSMOS
-     *    Zero rounded frame, zero border, zero box-shadow: dissolves seamlessly
+     * 4. FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard) — PURE OPEN MILKY WAY
      * ======================================================================== */
     #welcomeCard {
       position: relative;
+      z-index: 5;
       width: 100%;
-      min-height: clamp(500px, 76dvh, 720px);
+      min-height: clamp(510px, 78dvh, 740px);
       overflow: hidden;
       isolation: isolate;
       color: #f8fafc;
-      background:
-        radial-gradient(ellipse 80% 66% at 50% 44%, rgba(16, 28, 60, 0.46) 0%, rgba(3, 6, 15, 0.96) 72%, #020308 100%);
+      background: transparent;
       border: none;
       border-radius: 0;
       box-shadow: none;
@@ -388,31 +408,168 @@
     #welcomePrismCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: block;
     }
-    /* Seamless atmospheric dissolution at the bottom into the page below (no hard cut line!) */
+    /* Gentle radial vignette only at outer edges so the Milky Way flows seamlessly into Bento cards */
     .welcome-bottom-dissolve {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: 2; pointer-events: none;
-      background: linear-gradient(180deg, rgba(3, 6, 15, 0) 0%, rgba(3, 6, 15, 0.45) 48%, var(--bg-page) 100%);
-    }
-    html[data-theme="dark"] .welcome-bottom-dissolve {
-      background: linear-gradient(180deg, rgba(2, 4, 10, 0) 0%, rgba(3, 6, 14, 0.65) 54%, #050812 100%);
+      position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 2; pointer-events: none;
+      background: linear-gradient(180deg, rgba(2, 5, 16, 0) 0%, rgba(2, 5, 16, 0.36) 100%);
     }
 
     .welcome-boundless-content {
       position: relative; z-index: 3;
       max-width: 64rem; margin: 0 auto;
-      min-height: clamp(500px, 76dvh, 720px);
-      padding: 88px 20px 84px;
+      min-height: clamp(510px, 78dvh, 740px);
+      padding: 96px 20px 68px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 18px;
+      text-align: center; gap: 20px;
     }
 
+    /* ========================================================================
+     * SOLAR CORONA WORDMARK STAGE ("welcome" — ZERO OVERLAP COMPOSITOR-SAFE)
+     * Fixed Chromium nested background-clip:text ghosting bug by using sibling spans!
+     * ======================================================================== */
+    .solar-wordmark-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 26px 14px;
+      isolation: isolate;
+    }
+
+    .solar-corona-glow {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 148%; height: 185%;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 46% 52% at 44% 48%, rgba(255, 251, 235, 0.34) 0%, rgba(251, 191, 36, 0.26) 32%, rgba(245, 158, 11, 0.12) 56%, rgba(56, 189, 248, 0.08) 76%, transparent 100%);
+      filter: blur(20px);
+      animation: solarCoronaPulse 4.6s ease-in-out infinite;
+    }
+
+    .solar-ray-beam {
+      position: absolute;
+      left: 50%; top: 54%;
+      width: min(92vw, 520px); height: 2px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: -1;
+      background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.55) 26%, rgba(255, 255, 255, 0.96) 46%, rgba(253, 224, 71, 0.85) 56%, rgba(56, 189, 248, 0.45) 76%, transparent 100%);
+      box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.52);
+      opacity: 0.78;
+      animation: solarRayBreathe 4.6s ease-in-out infinite;
+    }
+
+    /* Parent h2 intentionally has NO background-clip:text so children never double-paint! */
     .keynote-prism-word {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-weight: 600;
-      letter-spacing: -0.02em;
-      background: linear-gradient(96deg, #ffffff 0%, #bae6fd 26%, #c4b5fd 56%, #fbcfe8 80%, #fde68a 100%);
+      letter-spacing: -0.012em;
+      animation: solarFloat 5.2s ease-in-out infinite;
+    }
+
+    .solar-word-seg {
+      display: inline-block;
+      background: linear-gradient(
+        100deg,
+        #fffbeb 0%,
+        #fde68a 20%,
+        #f59e0b 38%,
+        #ffffff 54%,
+        #bae6fd 76%,
+        #fbcfe8 92%,
+        #fffbeb 100%
+      );
+      background-size: 240% 100%;
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
-      filter: drop-shadow(0 8px 30px rgba(56, 189, 248, 0.34));
+      animation: solarTextFlow 5.8s ease-in-out infinite;
+      filter:
+        drop-shadow(0 0 16px rgba(251, 191, 36, 0.52))
+        drop-shadow(0 8px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Non-clipped wrapper around "l" so the starburst flare & gradient stay 100% crisp & aligned */
+    .solar-one-wrap {
+      position: relative;
+      display: inline-block;
+      margin: 0 0.01em;
+    }
+
+    .solar-one-l {
+      display: inline-block;
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 32%, #fbbf24 68%, #f59e0b 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+      filter:
+        drop-shadow(0 0 14px rgba(255, 255, 255, 0.92))
+        drop-shadow(0 0 28px rgba(251, 191, 36, 0.96));
+      animation: solarOnePulse 3.2s ease-in-out infinite;
+    }
+
+    /* Dedicated 4-Point Solar Starburst Flare perched cleanly at top of "l" */
+    .solar-l-flare {
+      position: absolute;
+      left: 52%;
+      top: 12%;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .solar-l-flare::before,
+    .solar-l-flare::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%);
+      animation: solarStarFlare 3.2s ease-in-out infinite;
+    }
+    .solar-l-flare::before {
+      width: 34px;
+      height: 2.2px;
+      background: linear-gradient(90deg, transparent 0%, #fef08a 30%, #ffffff 50%, #fef08a 70%, transparent 100%);
+      box-shadow: 0 0 12px 2px rgba(253, 224, 71, 0.92);
+    }
+    .solar-l-flare::after {
+      width: 2.2px;
+      height: 34px;
+      background: linear-gradient(180deg, transparent 0%, #fef08a 30%, #ffffff 50%, #fef08a 70%, transparent 100%);
+      box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.96);
+    }
+
+    @keyframes solarTextFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes solarFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%      { transform: translateY(-3px) scale(1.012); }
+    }
+    @keyframes solarCoronaPulse {
+      0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.96); }
+      50%      { opacity: 1.00; transform: translate(-50%, -50%) scale(1.08); }
+    }
+    @keyframes solarRayBreathe {
+      0%, 100% { opacity: 0.56; width: min(84vw, 440px); }
+      50%      { opacity: 0.95; width: min(94vw, 560px); }
+    }
+    @keyframes solarOnePulse {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 24px rgba(251, 191, 36, 0.82)); }
+      50%      { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 1.00)) drop-shadow(0 0 38px rgba(251, 191, 36, 1.00)); }
+    }
+    @keyframes solarStarFlare {
+      0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.78) rotate(0deg); }
+      50%      { opacity: 1.00; transform: translate(-50%, -50%) scale(1.18) rotate(12deg); }
     }
 
     .keynote-cta-btn {
@@ -443,11 +600,11 @@
     }
 
     /* ========================================================================
-     * 5. PORTAL DESTINATION BENTO CARDS BELOW THE BOUNDLESS WELCOME HERO
+     * 5. SEAMLESS COSMIC SPATIAL GLASS BENTO CARDS (HARMONIZED WITH MILKY WAY)
      * ======================================================================== */
     .portal-body-shell {
       position: relative; z-index: 10;
-      margin-top: -36px;
+      margin-top: -18px;
       transition: opacity 0.48s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .portal-body-shell.is-intro-waiting {
@@ -474,63 +631,87 @@
       position: relative;
       border-radius: 30px;
       overflow: hidden;
-      border: 1.25px solid var(--border);
+      border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
       isolation: isolate;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, box-shadow 0.26s ease;
     }
-    .bento-card:hover { transform: translateY(-2px); }
+    /* Delicate starlight top highlight rim connecting cards with the Milky Way */
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 4;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(125, 211, 252, 0.06) 24%, transparent 55%, rgba(253, 230, 138, 0.08) 100%);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 1px;
+    }
+    .bento-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.88), 0 0 42px -10px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
 
     .website-peach-card {
       min-height: 320px;
-      background: linear-gradient(175deg, #17254b 0%, #6b5276 42%, #f4b2a9 70%, #172038 100%);
+      background: linear-gradient(175deg, rgba(14, 24, 54, 0.72) 0%, rgba(68, 46, 88, 0.56) 46%, rgba(16, 20, 42, 0.78) 100%);
       color: #ffffff;
     }
-    .nicha-bento-card { min-height: 320px; background: #1a2434; color: #ffffff; }
+    .nicha-bento-card {
+      min-height: 320px;
+      background: rgba(10, 17, 34, 0.66);
+      color: #ffffff;
+    }
     .card-backdrop-stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     .card-backdrop-stage iframe, .card-backdrop-stage canvas { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
     .card-scrim-peach {
       position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background: linear-gradient(180deg, rgba(11, 17, 34, 0.22) 0%, rgba(11, 17, 34, 0.14) 44%, rgba(9, 14, 28, 0.84) 100%);
+      background: linear-gradient(180deg, rgba(4, 8, 22, 0.28) 0%, rgba(6, 10, 26, 0.16) 42%, rgba(3, 6, 18, 0.88) 100%);
     }
     .card-scrim-nicha {
       position: absolute; inset: 0; z-index: 2; pointer-events: none;
       background:
-        linear-gradient(95deg, rgba(12, 22, 38, 0.74) 0%, rgba(12, 22, 38, 0.36) 42%, rgba(12, 22, 38, 0.04) 68%, rgba(12, 22, 38, 0.16) 100%),
-        linear-gradient(0deg, rgba(10, 18, 32, 0.72) 0%, rgba(10, 18, 32, 0.16) 44%, transparent 72%);
+        linear-gradient(95deg, rgba(4, 9, 24, 0.80) 0%, rgba(5, 11, 28, 0.42) 44%, rgba(5, 11, 28, 0.06) 70%, rgba(4, 9, 24, 0.22) 100%),
+        linear-gradient(0deg, rgba(3, 7, 18, 0.78) 0%, rgba(3, 7, 18, 0.18) 44%, transparent 72%);
     }
 
     .conference-gold-card {
-      min-height: 210px;
+      min-height: 196px;
       background:
-        radial-gradient(ellipse 66% 58% at 88% 12%, rgba(251, 191, 36, 0.24) 0%, transparent 62%),
-        radial-gradient(ellipse 56% 54% at 14% 88%, rgba(20, 184, 166, 0.18) 0%, transparent 62%),
+        radial-gradient(ellipse 56% 78% at 88% 18%, rgba(251, 191, 36, 0.18) 0%, transparent 66%),
+        radial-gradient(ellipse 54% 72% at 12% 86%, rgba(56, 189, 248, 0.16) 0%, transparent 66%),
         var(--glass-card);
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      color: #f8fafc;
     }
 
     .ivory-portal-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      min-height: 44px; padding: 10px 22px; border-radius: 9999px;
-      background: linear-gradient(180deg, #fffdf9 0%, #f6ebda 100%);
-      color: #1c1917; border: 1px solid rgba(255, 255, 255, 0.98);
+      min-height: 44px; padding: 10px 24px; border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(255, 253, 248, 0.96) 0%, rgba(247, 234, 212, 0.94) 100%);
+      color: #0f172a; border: 1px solid rgba(255, 255, 255, 0.92);
       font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer;
-      box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.32), inset 0 1.5px 0 #ffffff;
-      transition: transform 0.16s ease, filter 0.16s ease;
+      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.48), 0 0 22px -6px rgba(253, 230, 138, 0.42), inset 0 1.5px 0 #ffffff;
+      transition: transform 0.16s ease, filter 0.18s ease, box-shadow 0.2s ease;
     }
-    .ivory-portal-btn:hover { transform: translateY(-1.5px); filter: brightness(1.03); }
+    .ivory-portal-btn:hover { transform: translateY(-1.5px); filter: brightness(1.04); box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.56), 0 0 28px -4px rgba(253, 230, 138, 0.58); }
 
     .bento-pill-light {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.96); color: #0f172a;
+      background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(16px);
+      border: 1px solid rgba(186, 230, 253, 0.30); color: #f0f9ff;
       font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
     }
     .bento-pill-dark {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.20); color: #e0f2fe;
+      background: rgba(6, 12, 28, 0.62); backdrop-filter: blur(16px);
+      border: 1px solid rgba(253, 230, 138, 0.24); color: #fde68a;
       font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
     }
 
@@ -553,6 +734,9 @@
   </style>
 </head>
 <body>
+  <!-- PERSISTENT FULL-PAGE CINEMA MILKY WAY BACKDROP (HERO + BENTO HARMONY) -->
+  <canvas id="pageMilkyWayBackdrop" aria-hidden="true"></canvas>
+
   <!-- PRISMATIC SPEAKING EDGE AURA -->
   <div class="ai-edge-aura" aria-hidden="true"></div>
 
@@ -682,7 +866,7 @@
       </div>
 
       <!-- Floating Rajavithi Emblem inside Prism Equalizer Ring -->
-      <div class="emblem-halo-free my-1">
+      <div id="welcomeEmblemHalo" class="emblem-halo-free my-1">
         <img
           data-rj-logo="1"
           src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png"
@@ -692,7 +876,13 @@
       </div>
 
       <div class="space-y-2.5">
-        <h2 class="keynote-prism-word text-6xl sm:text-7xl leading-[0.92] m-0">welcome</h2>
+        <div class="solar-wordmark-stage">
+          <div class="solar-corona-glow" aria-hidden="true"></div>
+          <div class="solar-ray-beam" aria-hidden="true"></div>
+          <h2 class="keynote-prism-word text-6xl sm:text-8xl leading-[0.92] m-0" aria-label="welcome">
+            <span class="solar-word-seg">we</span><span class="solar-one-wrap"><span class="solar-one-l">l</span><span class="solar-l-flare" aria-hidden="true"></span></span><span class="solar-word-seg">come</span>
+          </h2>
+        </div>
         <p id="welcomeCardTitleSub" class="text-base sm:text-xl font-normal text-sky-100/95 m-0" style="text-shadow:0 2px 18px rgba(0,0,0,0.8);">
           Center of Excellence in Organ Transplantation
         </p>
@@ -799,21 +989,21 @@
       <article id="conferenceCard" class="bento-card conference-gold-card span-12 p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div class="space-y-1.5 max-w-2xl">
           <div class="font-mono text-[10px] font-bold uppercase tracking-[0.18em]" style="color:var(--gold);">
-            PROGRAM • MDT CONFERENCE 2027 &amp; ONSITE WORKSHOP
+      <!-- DESTINATION 3: PROGRAM (SINGLE REGISTRATION CTA) -->
+      <article id="conferenceCard" class="bento-card conference-gold-card span-12 p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-[0.20em]" style="color:var(--gold);">
+            PROGRAM • ORGAN CLOUD 2.0 • RAJAVITHI HOSPITAL COE
           </div>
-          <h2 class="serif-emerald-gold text-3xl sm:text-4xl leading-none m-0">MDT Conference &amp; Onsite Program</h2>
+          <h2 id="confCardTitle" class="serif-emerald-gold text-3xl sm:text-4xl leading-none m-0">Program</h2>
           <p id="confCardDesc" class="text-xs sm:text-sm leading-relaxed m-0" style="color:var(--sub);">
-            กำหนดการประชุมวิชาการ โครงการอบรมเครือข่ายรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมระบบลงทะเบียน Onsite Pass
+            โครงการอบรมและประชุมวิชาการเครือข่ายรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex items-center shrink-0">
           <a id="linkOpenConference" href="./conference.html" class="ivory-portal-btn">
-            <span id="confCardCta">ดูกำหนดการ Conference</span>
+            <span id="confCardCta">ลงทะเบียน</span>
             <span>→</span>
-          </a>
-          <a href="https://learn.coerj.com/onsite.html" class="neu-pill !min-h-[44px] px-4 text-xs">
-            <span>🎫</span>
-            <span id="confOnsiteCta">ลงทะเบียน Onsite ↗</span>
           </a>
         </div>
       </article>
@@ -851,10 +1041,10 @@
       'use strict';
 
       var WORKER_URL = 'https://organ-cloud-api.jiravut-rj.workers.dev';
-      var AUDIO_VER = '2027329';
+      var AUDIO_VER = '2027332';
       var SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-
-      // ======================================================================
+      var LOGO_URL = 'https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png';
+      var LOGO_FALLBACK_URL = 'https://placehold.co/96x96/ffffff/db2777?text=RJ';
       // 1. BILINGUAL COPY & KEYNOTE VOICE SCRIPTS (TH 3 CLIPS + EN 3 CLIPS)
       // ======================================================================
       var PORTAL_I18N = {
@@ -873,9 +1063,8 @@
           webCta: 'เข้าสู่หน้าเว็บไซต์หลัก',
           nichaDesc: 'สถาบันเรียนรู้ออนไลน์ 20 บทเรียนคลินิก พร้อมห้องฝึกสื่อสาร 3 มิติคุณฌิชา 10 สเต็ป, ผู้ช่วย AI น้องน้ำ 3D และใบประกาศฯ QR 2 ภาษา',
           nichaCta: 'เข้าสู่ห้องเรียน e-Learning',
-          confDesc: 'กำหนดการประชุมวิชาการ โครงการอบรมเครือข่ายรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมระบบลงทะเบียน Onsite Pass',
-          confCta: 'ดูกำหนดการ Conference',
-          confOnsiteCta: 'ลงทะเบียน Onsite ↗',
+          confDesc: 'โครงการอบรมและประชุมวิชาการเครือข่ายรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+          confCta: 'ลงทะเบียน',
           footerShort: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์',
           footerBtn: '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน',
           toastStopped: 'หยุดเสียงต้อนรับและดนตรี Keynote แล้วค่ะ',
@@ -896,9 +1085,8 @@
           webCta: 'Open Main Website',
           nichaDesc: '20-module e-Learning Academy featuring the 10-step 3D Khun Nicha Skill Lab, Nong Nam 3D AI, and bilingual QR certification.',
           nichaCta: 'Enter e-Learning Academy',
-          confDesc: 'Conference schedule, national organ donation training workshops, and Digital Onsite Pass registration.',
-          confCta: 'View Conference Program',
-          confOnsiteCta: 'Onsite Registration ↗',
+          confDesc: 'National organ donation and transplantation training program and academic conference by Rajavithi Hospital COE.',
+          confCta: 'Register',
           footerShort: '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved',
           footerBtn: '© Intellectual Property & Terms of Use',
           toastStopped: 'Keynote narration and music stopped.',
@@ -956,48 +1144,33 @@
       };
 
       // ======================================================================
-      // 2. RUNTIME STATE & CORE HELPERS
+      // 2. RUNTIME STATE, SAFE HELPERS & CRYSTAL CHIME
       // ======================================================================
       var state = {
         lang: window.__COERJ_PORTAL_INIT_LANG === 'en' ? 'en' : 'th',
-        isDark: (document.documentElement.getAttribute('data-theme') || 'light') === 'dark',
+        isDark: (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark',
         gateOpen: !window.__COERJ_PORTAL_SKIP_GATE,
         voicePlaying: false,
-        voiceToken: 0,
         bgmEnabled: true,
         bgmActive: false,
         bgmStandalone: false,
-        keynoteScene: 'CUPERTINO DAWN',
         visualPulse: 0
       };
 
       var voiceEl = null;
-      var chimeCtx = null;
+      try { voiceEl = new Audio(); voiceEl.playsInline = true; } catch (_) {}
+      var voiceToken = 0;
+      var audioCache = {};
       var toastTimer = null;
-      var audioUrlCache = {};
-      var keynoteRig = null;
-      var keynoteFft = null;
-      var keynoteRepeatId = null;
-      var keynoteStepIdx = 0;
-      var keynoteBarCount = 0;
-      var keynoteOutroTimer = null;
       var gateGalaxyCtrl = null;
       var cardGalaxyCtrl = null;
-
-      try {
-        voiceEl = new Audio();
-        voiceEl.playsInline = true;
-        voiceEl.setAttribute('playsinline', '');
-        voiceEl.preload = 'auto';
-        voiceEl.volume = 0.98;
-      } catch (_) {
-        voiceEl = null;
-      }
+      var sfxCtx = null;
 
       function getT() { return PORTAL_I18N[state.lang] || PORTAL_I18N.th; }
 
       function escapeHtml(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function showToast(msg) {
@@ -1011,203 +1184,163 @@
       }
 
       function bindSafeLogos() {
-        var officialLogoUrl = 'https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png';
-        var localLogoUrl = './assets/rajavithi-logo.png';
-        var finalPlaceholder = 'https://placehold.co/128x128/fdf2f8/be185d?text=RJ';
-
-        document.querySelectorAll('img[data-rj-logo="1"]').forEach(function (img) {
-          img.src = officialLogoUrl;
-          img.addEventListener('error', function () {
-            var stage = Number(img.dataset.logoErrStage || 0);
-            if (stage === 0 && window.__COERJ_IS_REAL_HOST) {
-              img.dataset.logoErrStage = '1';
-              img.src = localLogoUrl;
-            } else if (stage < 2) {
-              img.dataset.logoErrStage = '2';
-              img.src = finalPlaceholder;
-            }
-          });
+        document.querySelectorAll('img[data-rj-logo]').forEach(function (img) {
+          img.onerror = function () {
+            if (img.dataset.logoFbApplied === '1') return;
+            img.dataset.logoFbApplied = '1';
+            img.src = LOGO_FALLBACK_URL;
+          };
+          if (!img.getAttribute('src')) img.src = LOGO_URL;
         });
       }
 
-      function playCrystalChime(isEn) {
+      function playCrystalChime(high) {
         try {
           var AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
-          if (!chimeCtx) chimeCtx = new AC();
-          if (chimeCtx.state === 'suspended') chimeCtx.resume().catch(function () {});
-          var t0 = chimeCtx.currentTime + 0.01;
-          var freqs = isEn ? [523.25, 659.25, 783.99] : [466.16, 698.46, 783.99];
-          freqs.forEach(function (f, idx) {
-            var osc = chimeCtx.createOscillator(), g = chimeCtx.createGain();
+          if (!sfxCtx) sfxCtx = new AC();
+          if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(function () {});
+          var t0 = sfxCtx.currentTime + 0.01;
+          var notes = high ? [659.25, 987.77] : [523.25, 783.99];
+          notes.forEach(function (hz, idx) {
+            var osc = sfxCtx.createOscillator(), g = sfxCtx.createGain();
+            var st = t0 + idx * 0.06;
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(f, t0 + idx * 0.055);
-            g.gain.setValueAtTime(0.0001, t0 + idx * 0.055);
-            g.gain.linearRampToValueAtTime(0.05, t0 + idx * 0.055 + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + idx * 0.055 + 1.05);
-            osc.connect(g); g.connect(chimeCtx.destination);
-            osc.start(t0 + idx * 0.055); osc.stop(t0 + idx * 0.055 + 1.1);
+            osc.frequency.setValueAtTime(hz, st);
+            g.gain.setValueAtTime(0.0001, st);
+            g.gain.linearRampToValueAtTime(0.025, st + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, st + 0.26);
+            osc.connect(g); g.connect(sfxCtx.destination);
+            osc.start(st); osc.stop(st + 0.28);
           });
         } catch (_) {}
       }
 
       // ======================================================================
-      // 3. APPLE KEYNOTE WORLD PROCEDURAL SOUNDTRACK (TONE.JS 116 BPM)
-      //    Chords: Cmaj9 -> Gadd9/B -> Am9 -> Fmaj9 + Auto-Ducking
+      // 3. APPLE KEYNOTE WORLD SYNTH (TONE.JS 116 BPM + AUTO-DUCKING)
       // ======================================================================
-      var KEYNOTE_CHORDS = [
-        { pad: ['C3', 'G3', 'B3', 'D4', 'E4'], piano: ['C4', 'E4', 'G4', 'B4', 'D5'], bass: 'C2' },
-        { pad: ['B2', 'G3', 'A3', 'D4', 'G4'], piano: ['B3', 'D4', 'G4', 'A4', 'D5'], bass: 'B1' },
-        { pad: ['A2', 'E3', 'G3', 'B3', 'C4'], piano: ['A3', 'C4', 'E4', 'G4', 'B4'], bass: 'A1' },
-        { pad: ['F2', 'C3', 'E3', 'G3', 'A3'], piano: ['F3', 'A3', 'C4', 'E4', 'G4'], bass: 'F1' }
-      ];
-      var KEYNOTE_ARP_NOTES = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'G6'];
-      var KEYNOTE_BELL_NOTES = ['G5', 'B5', 'D6', 'E6', 'G6'];
-      var KEYNOTE_SCENES = {
-        'CUPERTINO DAWN': { arp: [0, null, 2, null, 3, null, 5, null, 6, null, 3, null, 2, null, 1, null], kick: 0.42 },
-        'SILICON PULSE':  { arp: [0, 3, 2, 5, 0, 3, 6, 3, 2, 5, 3, 7, 5, 3, 2, 1],                       kick: 0.85 },
-        'ONE MORE THING': { arp: [3, 6, 5, 7, 8, 6, 5, 3, 6, 7, 8, 9, 8, 7, 6, 5],                       kick: 0.94 }
-      };
+      var keynoteRig = null;
+      var keynoteFft = null;
+      var keynoteMasterGain = null;
+      var keynoteSeqId = null;
+      var keynoteStep = 0;
+      var keynoteBar = 0;
 
-      function ensureKeynoteSynthRig() {
+      var KEYNOTE_CHORDS = [
+        { name: 'Cmaj9',   pad: ['C3', 'G3', 'B3', 'D4', 'E4'], piano: ['C4', 'E4', 'G4', 'B4', 'D5'], bass: 'C2' },
+        { name: 'Gadd9/B', pad: ['B2', 'G3', 'A3', 'D4', 'G4'], piano: ['B3', 'D4', 'G4', 'A4', 'D5'], bass: 'B1' },
+        { name: 'Am9',     pad: ['A2', 'E3', 'G3', 'B3', 'C4'], piano: ['A3', 'C4', 'E4', 'G4', 'B4'], bass: 'A1' },
+        { name: 'Fmaj9',   pad: ['F2', 'C3', 'E3', 'G3', 'A3'], piano: ['F3', 'A3', 'C4', 'E4', 'G4'], bass: 'F1' }
+      ];
+      var KEYNOTE_ARP_NOTES = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6'];
+      var KEYNOTE_ARP_STEPS = [0, null, 2, 3, 5, null, 3, 2, 6, null, 5, 3, 2, null, 1, null];
+
+      function ensureKeynoteSynth() {
         if (keynoteRig) return true;
         if (typeof Tone === 'undefined') return false;
         try {
-          var masterGain = new Tone.Gain(0.001).toDestination();
-          var limiter = new Tone.Limiter(-1.5).connect(masterGain);
-          var reverb = new Tone.JCReverb({ roomSize: 0.58, wet: 0.30 }).connect(limiter);
-          var delay = new Tone.PingPongDelay({ delayTime: '8n.', feedback: 0.26, wet: 0.22 }).connect(reverb);
+          keynoteMasterGain = new Tone.Gain(0.001).toDestination();
+          var limiter = new Tone.Limiter(-1.5).connect(keynoteMasterGain);
+          keynoteFft = new Tone.Analyser('fft', 64);
+          limiter.connect(keynoteFft);
+
+          var reverb = new Tone.JCReverb({ roomSize: 0.60, wet: 0.30 }).connect(limiter);
+          var delay = new Tone.PingPongDelay({ delayTime: '8n.', feedback: 0.26, wet: 0.24 }).connect(reverb);
 
           var pluck = new Tone.PolySynth(Tone.FMSynth, {
             maxPolyphony: 6, harmonicity: 2.0, modulationIndex: 1.6,
             oscillator: { type: 'sine' }, modulation: { type: 'triangle' },
-            envelope: { attack: 0.004, decay: 0.28, sustain: 0.02, release: 0.36 }
-          }).connect(new Tone.Filter({ frequency: 4200, type: 'lowpass' }).connect(delay));
+            envelope: { attack: 0.005, decay: 0.28, sustain: 0.02, release: 0.35 }
+          }).connect(delay);
 
           var piano = new Tone.PolySynth(Tone.Synth, {
             maxPolyphony: 6, oscillator: { type: 'triangle' },
-            envelope: { attack: 0.018, decay: 0.72, sustain: 0.16, release: 1.1 }
-          }).connect(new Tone.Filter({ frequency: 1900, type: 'lowpass' }).connect(reverb));
+            envelope: { attack: 0.02, decay: 0.72, sustain: 0.16, release: 1.0 }
+          }).connect(reverb);
 
           var pad = new Tone.PolySynth(Tone.Synth, {
-            maxPolyphony: 6, oscillator: { type: 'fatsawtooth', count: 3, spread: 22 },
-            envelope: { attack: 0.7, decay: 0.5, sustain: 0.65, release: 1.5 }
+            maxPolyphony: 6, oscillator: { type: 'fatsawtooth', count: 2, spread: 18 },
+            envelope: { attack: 0.65, decay: 0.55, sustain: 0.65, release: 1.4 }
           }).connect(new Tone.Filter({ frequency: 1350, type: 'lowpass' }).connect(reverb));
-
-          var bell = new Tone.PolySynth(Tone.FMSynth, {
-            maxPolyphony: 4, harmonicity: 3.01, modulationIndex: 2.0,
-            oscillator: { type: 'sine' }, modulation: { type: 'sine' },
-            envelope: { attack: 0.012, decay: 0.85, sustain: 0.04, release: 1.1 }
-          }).connect(delay);
 
           var bass = new Tone.MonoSynth({
             oscillator: { type: 'triangle' },
-            envelope: { attack: 0.01, decay: 0.24, sustain: 0.52, release: 0.22 },
-            filter: { type: 'lowpass', Q: 1.2 },
-            filterEnvelope: { attack: 0.01, decay: 0.16, sustain: 0.22, baseFrequency: 90, octaves: 1.7 }
+            envelope: { attack: 0.015, decay: 0.26, sustain: 0.48, release: 0.25 }
           }).connect(limiter);
 
           var kick = new Tone.MembraneSynth({
-            pitchDecay: 0.042, octaves: 4.8,
+            pitchDecay: 0.04, octaves: 4.5, oscillator: { type: 'sine' },
             envelope: { attack: 0.002, decay: 0.22, sustain: 0.01, release: 0.12 }
           }).connect(limiter);
 
-          var rim = new Tone.NoiseSynth({
-            noise: { type: 'white' },
-            envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }
-          }).connect(new Tone.Filter({ frequency: 2400, type: 'bandpass', Q: 2.6 }).connect(limiter));
-
-          keynoteFft = new Tone.Analyser('fft', 64);
-          limiter.connect(keynoteFft);
-
-          keynoteRig = {
-            masterGain: masterGain,
-            pluck: pluck, piano: piano, pad: pad, bell: bell, bass: bass, kick: kick, rim: rim
-          };
+          keynoteRig = { pluck: pluck, piano: piano, pad: pad, bass: bass, kick: kick };
           return true;
         } catch (_) {
+          keynoteRig = null;
           return false;
         }
       }
 
+      function updateKeynoteSceneBadge(sceneName) {
+        var el = document.getElementById('keynoteSceneText');
+        if (el && sceneName) el.textContent = 'KEYNOTE WORLD • ' + sceneName;
+      }
+
       function duckKeynoteBgm(targetVol, rampSec) {
-        if (!keynoteRig || !keynoteRig.masterGain) return;
+        if (!keynoteMasterGain || !state.bgmActive) return;
         try {
-          keynoteRig.masterGain.gain.rampTo(Math.max(0.0001, Number(targetVol) || 0.0001), rampSec || 0.45);
+          keynoteMasterGain.gain.rampTo(Math.max(0.001, Number(targetVol) || 0.14), rampSec || 0.45);
         } catch (_) {}
       }
 
       async function startKeynoteBgm(initialVol) {
         if (!state.bgmEnabled || typeof Tone === 'undefined') return;
-        clearTimeout(keynoteOutroTimer); keynoteOutroTimer = null;
         try {
           await Tone.start();
-          if (!ensureKeynoteSynthRig()) return;
-          if (state.bgmActive) {
-            duckKeynoteBgm(initialVol !== undefined ? initialVol : 0.24, 0.35);
-            return;
-          }
+          if (!ensureKeynoteSynth()) return;
+
           Tone.Transport.bpm.value = 116;
-          Tone.Transport.swing = 0.03;
-          keynoteStepIdx = 0;
-          keynoteBarCount = 0;
-          state.bgmActive = true;
-
-          if (keynoteRepeatId !== null) {
-            Tone.Transport.clear(keynoteRepeatId);
-            keynoteRepeatId = null;
+          if (keynoteSeqId === null) {
+            keynoteStep = 0;
+            keynoteBar = 0;
+            keynoteSeqId = Tone.Transport.scheduleRepeat(function (time) {
+              var s = keynoteStep;
+              var b = keynoteBar;
+              var ch = KEYNOTE_CHORDS[b % KEYNOTE_CHORDS.length];
+              if (s === 0) {
+                keynoteRig.pad.triggerAttackRelease(ch.pad, '1m', time, 0.20);
+                keynoteRig.piano.triggerAttackRelease(ch.piano.slice(0, 4), '2n.', time, 0.40);
+                keynoteRig.bass.triggerAttackRelease(ch.bass, '2n', time, 0.56);
+              }
+              if (s === 8) {
+                keynoteRig.piano.triggerAttackRelease([ch.piano[1], ch.piano[3], ch.piano[4]], '4n', time, 0.28);
+                keynoteRig.bass.triggerAttackRelease(ch.bass, '4n', time, 0.44);
+              }
+              var deg = KEYNOTE_ARP_STEPS[s];
+              if (deg !== null && KEYNOTE_ARP_NOTES[deg]) {
+                keynoteRig.pluck.triggerAttackRelease(KEYNOTE_ARP_NOTES[deg], '16n', time, s % 4 === 0 ? 0.56 : 0.38);
+              }
+              if (s % 4 === 0) {
+                keynoteRig.kick.triggerAttackRelease('C1', '8n', time, 0.48);
+              }
+              keynoteStep = (s + 1) % 16;
+              if (keynoteStep === 0) keynoteBar += 1;
+            }, '16n');
           }
-
-          keynoteRepeatId = Tone.Transport.scheduleRepeat(function (time) {
-            var s = keynoteStepIdx;
-            var b = keynoteBarCount;
-            var ch = KEYNOTE_CHORDS[b % KEYNOTE_CHORDS.length];
-            var sc = KEYNOTE_SCENES[state.keynoteScene] || KEYNOTE_SCENES['CUPERTINO DAWN'];
-
-            if (s === 0) {
-              keynoteRig.pad.triggerAttackRelease(ch.pad, '1m', time, 0.24);
-              keynoteRig.piano.triggerAttackRelease(ch.piano.slice(0, 4), '2n.', time, 0.50);
-              keynoteRig.bass.triggerAttackRelease(ch.bass, '2n', time, 0.72);
-            } else if (s === 8) {
-              keynoteRig.piano.triggerAttackRelease([ch.piano[1], ch.piano[3], ch.piano[4]], '4n', time, 0.34);
-              keynoteRig.bass.triggerAttackRelease(ch.bass, '4n', time, 0.56);
-            }
-
-            var deg = sc.arp[s];
-            if (deg !== null && deg !== undefined && KEYNOTE_ARP_NOTES[deg]) {
-              keynoteRig.pluck.triggerAttackRelease(KEYNOTE_ARP_NOTES[deg], '16n', time, s % 4 === 0 ? 0.66 : 0.46);
-            }
-            if (s === 0 || s === 10) {
-              keynoteRig.bell.triggerAttackRelease(KEYNOTE_BELL_NOTES[(b + s) % KEYNOTE_BELL_NOTES.length], '4n', time, 0.28);
-            }
-            if (s % 4 === 0) {
-              keynoteRig.kick.triggerAttackRelease('C1', '8n', time, 0.78 * sc.kick);
-            }
-            if (s === 4 || s === 12) {
-              keynoteRig.rim.triggerAttackRelease('32n', time, 0.32);
-            }
-
-            keynoteStepIdx = (s + 1) % 16;
-            if (keynoteStepIdx === 0) keynoteBarCount += 1;
-          }, '16n');
-
-          keynoteRig.masterGain.gain.rampTo(initialVol !== undefined ? initialVol : 0.22, 0.65);
-          Tone.Transport.start('+0.04');
+          if (Tone.Transport.state !== 'started') Tone.Transport.start('+0.05');
+          state.bgmActive = true;
+          duckKeynoteBgm(initialVol !== undefined ? initialVol : 0.28, 0.6);
           syncAudioUi();
         } catch (_) {}
       }
 
       function stopKeynoteBgm() {
-        clearTimeout(keynoteOutroTimer); keynoteOutroTimer = null;
         state.bgmActive = false;
         state.bgmStandalone = false;
         try {
-          if (keynoteRig && keynoteRig.masterGain) keynoteRig.masterGain.gain.rampTo(0.0001, 0.25);
-          if (keynoteRepeatId !== null && typeof Tone !== 'undefined') {
-            Tone.Transport.clear(keynoteRepeatId);
-            keynoteRepeatId = null;
-          }
-          if (typeof Tone !== 'undefined' && Tone.Transport) {
+          if (keynoteMasterGain) keynoteMasterGain.gain.rampTo(0.0001, 0.25);
+          if (typeof Tone !== 'undefined') {
+            if (keynoteSeqId !== null) { Tone.Transport.clear(keynoteSeqId); keynoteSeqId = null; }
             Tone.Transport.stop();
             Tone.Transport.position = 0;
           }
@@ -1216,15 +1349,14 @@
       }
 
       // ======================================================================
-      // 4. 24kHz KEYNOTE VOICE NARRATION ENGINE (PCM16 -> WAV SAFE WRAPPER)
+      // 4. 24kHz KEYNOTE VOICE ENGINE (STATIC WAV + WORKER + PCM16 -> WAV)
       // ======================================================================
       function pcmBase64ToWavUrl(b64, sr) {
         try {
           var clean = String(b64 || '')
             .replace(/^data:audio\/[^;]+;base64,/i, '')
             .replace(/[\r\n\s]+/g, '')
-            .replace(/-/g, '+')
-            .replace(/_/g, '/');
+            .replace(/-/g, '+').replace(/_/g, '/');
           while (clean.length % 4 !== 0) clean += '=';
           var bin = atob(clean);
           var raw = new Uint8Array(bin.length);
@@ -1236,7 +1368,7 @@
           var dataLen = raw.byteLength - (raw.byteLength % 2);
           var buf = new ArrayBuffer(44 + dataLen);
           var dv = new DataView(buf);
-          var ws = function (o, str) { for (var j = 0; j < str.length; j++) dv.setUint8(o + j, str.charCodeAt(j)); };
+          var ws = function (o, s) { for (var j = 0; j < s.length; j++) dv.setUint8(o + j, s.charCodeAt(j)); };
           ws(0, 'RIFF'); dv.setUint32(4, 36 + dataLen, true); ws(8, 'WAVE'); ws(12, 'fmt ');
           dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
           dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate * 2, true);
@@ -1244,92 +1376,81 @@
           ws(36, 'data'); dv.setUint32(40, dataLen, true);
           new Uint8Array(buf, 44).set(raw.subarray(0, dataLen));
           return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-        } catch (_) {
-          return '';
-        }
+        } catch (_) { return ''; }
       }
 
-      async function fetchVoiceClipUrl(clip) {
-        if (!clip) return '';
-        var cacheKey = (clip.file || '') + '|' + (clip.text || '').slice(0, 40);
-        if (audioUrlCache[cacheKey]) return audioUrlCache[cacheKey];
+      async function fetchVoiceUrl(seg) {
+        if (!seg) return '';
+        var key = seg.file || ('tts_' + seg.text.slice(0, 48));
+        if (audioCache[key]) return audioCache[key];
 
-        // 1. Fast static .wav on production host (coerj.com/audio/)
-        if (clip.file && window.__COERJ_IS_REAL_HOST) {
+        if (seg.file && window.__COERJ_IS_REAL_HOST) {
           try {
-            var r = await fetch('./audio/' + encodeURIComponent(clip.file) + '?v=' + AUDIO_VER, { cache: 'force-cache' });
+            var r = await fetch('./audio/' + encodeURIComponent(seg.file) + '?v=' + AUDIO_VER, { cache: 'force-cache' });
             if (r.ok && String(r.headers.get('content-type') || '').toLowerCase().indexOf('text/html') === -1) {
               var b = await r.blob();
               if (b && b.size > 2000) {
                 var u = URL.createObjectURL(b);
-                audioUrlCache[cacheKey] = u;
+                audioCache[key] = u;
                 return u;
               }
             }
           } catch (_) {}
         }
 
-        // 2. Live 24kHz TTS synthesis from Cloudflare Edge Worker
-        if (clip.text) {
-          try {
-            var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 12000) : null;
-            var res = await fetch(WORKER_URL, {
-              method: 'POST', redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'callGeminiTTS',
-                text: clip.text,
-                style: clip.style || '',
-                voiceName: 'Sulafat'
-              }),
-              signal: ctrl ? ctrl.signal : undefined
-            });
-            if (tm) clearTimeout(tm);
-            if (res.ok) {
-              var d = JSON.parse((await res.text()) || '{}');
-              var b64 = (d.inlineData && d.inlineData.data) || d.audioBase64 || '';
-              if (b64) {
-                var srMatch = String((d.inlineData && d.inlineData.mimeType) || '').match(/rate=(\d+)/i);
-                var sr = srMatch && srMatch[1] ? (parseInt(srMatch[1], 10) || 24000) : 24000;
-                var wavUrl = pcmBase64ToWavUrl(b64, sr);
-                if (wavUrl) {
-                  audioUrlCache[cacheKey] = wavUrl;
-                  return wavUrl;
-                }
-              }
+        if (!seg.text) return '';
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 9000) : null;
+        try {
+          var res = await fetch(WORKER_URL, {
+            method: 'POST', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'callGeminiTTS',
+              text: seg.text,
+              style: seg.style || '',
+              voiceName: 'Sulafat'
+            }),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (res.ok) {
+            var d = JSON.parse((await res.text()) || '{}');
+            var b64 = (d.inlineData && d.inlineData.data) || d.audioBase64 || '';
+            if (b64) {
+              var srMatch = String((d.inlineData && d.inlineData.mimeType) || '').match(/rate=(\d+)/i);
+              var sr = srMatch && srMatch[1] ? (parseInt(srMatch[1], 10) || 24000) : 24000;
+              var wav = pcmBase64ToWavUrl(b64, sr);
+              if (wav) { audioCache[key] = wav; return wav; }
             }
-          } catch (_) {}
-        }
+          }
+        } catch (_) {}
+        finally { if (tm) clearTimeout(tm); }
         return '';
       }
 
       function syncAudioUi() {
         var t = getT();
-        var isLive = Boolean(state.voicePlaying || state.bgmActive);
-        document.body.classList.toggle('is-ai-speaking', Boolean(state.voicePlaying));
+        var live = Boolean(state.voicePlaying || state.bgmActive);
+        document.body.classList.toggle('is-ai-speaking', live);
 
         var hBtn = document.getElementById('btnHeaderVoice');
         var hLbl = document.getElementById('headerVoiceLbl');
-        if (hBtn) hBtn.classList.toggle('is-playing', isLive);
-        if (hLbl) hLbl.textContent = isLive ? t.headerVoiceStop : t.headerVoiceIdle;
+        if (hBtn) hBtn.classList.toggle('is-playing', live);
+        if (hLbl) hLbl.textContent = live ? t.headerVoiceStop : t.headerVoiceIdle;
 
         var wBtn = document.getElementById('btnWelcomeKeynotePlay');
         var wLbl = document.getElementById('welcomeKeynotePlayLbl');
-        if (wBtn) wBtn.classList.toggle('is-playing', isLive);
-        if (wLbl) wLbl.textContent = isLive ? t.welcomePlayStop : t.welcomePlayIdle;
+        if (wBtn) wBtn.classList.toggle('is-playing', live);
+        if (wLbl) wLbl.textContent = live ? t.welcomePlayStop : t.welcomePlayIdle;
 
-        var bgmBtn = document.getElementById('btnToggleBgmOnly');
-        var bgmLbl = document.getElementById('bgmToggleLabel');
-        if (bgmBtn) bgmBtn.classList.toggle('is-on', state.bgmEnabled);
-        if (bgmLbl) bgmLbl.textContent = t.bgmLabel;
-
-        var scEl = document.getElementById('keynoteSceneText');
-        if (scEl) scEl.textContent = 'KEYNOTE WORLD • ' + (state.keynoteScene || 'CUPERTINO DAWN');
+        var bBtn = document.getElementById('btnToggleBgmOnly');
+        var bLbl = document.getElementById('bgmToggleLabel');
+        if (bBtn) bBtn.classList.toggle('is-on', state.bgmEnabled);
+        if (bLbl) bLbl.textContent = t.bgmLabel;
       }
 
       function stopAllAudio(showMsg) {
-        state.voiceToken += 1;
+        voiceToken += 1;
         state.voicePlaying = false;
         if (voiceEl) {
           try { voiceEl.onended = null; voiceEl.onerror = null; voiceEl.pause(); voiceEl.currentTime = 0; } catch (_) {}
@@ -1344,41 +1465,26 @@
 
       async function startKeynoteWelcomeExperience() {
         stopAllAudio(false);
-        var myTok = ++state.voiceToken;
+        var myTok = ++voiceToken;
         state.voicePlaying = true;
         state.bgmStandalone = false;
-        state.keynoteScene = 'CUPERTINO DAWN';
         state.visualPulse = 1.0;
+        if (voiceEl) { try { voiceEl.src = SILENT_WAV; voiceEl.play().catch(function () {}); } catch (_) {} }
+        if (state.bgmEnabled) startKeynoteBgm(0.11);
         syncAudioUi();
 
-        // Unlock mobile audio element immediately inside user gesture
-        if (voiceEl) {
-          try { voiceEl.src = SILENT_WAV; voiceEl.play().catch(function () {}); } catch (_) {}
-        }
-
-        // Start Apple Keynote 116 BPM BGM softly, ready to swell between scenes
-        if (state.bgmEnabled) {
-          await startKeynoteBgm(0.30);
-        }
-
-        var clips = VOICE_PACKS[state.lang] || VOICE_PACKS.th;
-        // Prefetch first 2 clips concurrently
-        var p0 = fetchVoiceClipUrl(clips[0]);
-        if (clips[1]) fetchVoiceClipUrl(clips[1]).catch(function () {});
-
-        for (var i = 0; i < clips.length; i++) {
-          if (state.voiceToken !== myTok) return;
-          var clip = clips[i];
-          state.keynoteScene = clip.scene || 'CUPERTINO DAWN';
+        var pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
+        for (var i = 0; i < pack.length; i++) {
+          if (voiceToken !== myTok) return;
+          var seg = pack[i];
+          updateKeynoteSceneBadge(seg.scene);
           state.visualPulse = 0.85;
-          syncAudioUi();
+          if (i + 1 < pack.length) fetchVoiceUrl(pack[i + 1]).catch(function () {});
 
-          var url = (i === 0) ? await p0 : await fetchVoiceClipUrl(clip);
-          if (state.voiceToken !== myTok) return;
-          if (i + 1 < clips.length) fetchVoiceClipUrl(clips[i + 1]).catch(function () {});
+          var url = await fetchVoiceUrl(seg);
+          if (voiceToken !== myTok) return;
 
-          // Auto-Duck Keynote music cleanly underneath voice narration
-          if (state.bgmActive) duckKeynoteBgm(0.11, 0.35);
+          if (state.bgmActive) duckKeynoteBgm(0.10, 0.35);
 
           if (url && voiceEl) {
             await new Promise(function (resolve) {
@@ -1387,42 +1493,303 @@
               voiceEl.src = url;
               voiceEl.play().catch(resolve);
             });
-          } else if ('speechSynthesis' in window && clip.text) {
+          } else if ('speechSynthesis' in window) {
             await new Promise(function (resolve) {
               try {
-                var u = new SpeechSynthesisUtterance(clip.text);
+                var u = new SpeechSynthesisUtterance(seg.text);
                 u.lang = state.lang === 'en' ? 'en-US' : 'th-TH';
                 u.rate = 0.96;
                 u.onend = u.onerror = resolve;
                 window.speechSynthesis.speak(u);
-              } catch (_) { resolve(); }
+              } catch (_) { setTimeout(resolve, 2600); }
             });
+          } else {
+            await new Promise(function (r) { setTimeout(r, 2600); });
           }
 
-          if (state.voiceToken !== myTok) return;
-          // Brief cinematic musical lift between narration scenes
-          if (clip.pauseAfterMs > 0) {
-            if (state.bgmActive) duckKeynoteBgm(0.28, 0.30);
-            await new Promise(function (r) { setTimeout(r, clip.pauseAfterMs); });
+          if (voiceToken !== myTok) return;
+          if (seg.pauseAfterMs > 0) {
+            if (state.bgmActive) duckKeynoteBgm(0.24, 0.35);
+            await new Promise(function (r) { setTimeout(r, seg.pauseAfterMs); });
           }
         }
 
-        if (state.voiceToken === myTok) {
+        if (voiceToken === myTok) {
           state.voicePlaying = false;
-          syncAudioUi();
-          // Graceful One More Thing musical outro swell, then fade out cleanly
-          if (state.bgmActive && !state.bgmStandalone) {
+          // One More Thing Finale Swell before graceful fade-out
+          if (state.bgmActive) {
             duckKeynoteBgm(0.32, 0.55);
-            keynoteOutroTimer = setTimeout(function () {
-              if (!state.voicePlaying && !state.bgmStandalone) stopKeynoteBgm();
+            setTimeout(function () {
+              if (voiceToken === myTok && !state.voicePlaying && !state.bgmStandalone) {
+                stopKeynoteBgm();
+              }
             }, 3400);
           }
+          syncAudioUi();
         }
       }
 
       // ======================================================================
-      // 5. CINEMA 3D WEBGL GALAXY ENGINE (IMAX / INTERSTELLAR 2-PASS SHADERS)
+      // 5. ULTIMATE IMAX CINEMA MILKY WAY & 3D WEBGL GALAXY ENGINE
+      //    Layer A: Full-page sweeping Milky Way band (Volumetric Nebulae +
+      //             Golden Sagittarius Core + Organic Dark Rift Dust Lanes +
+      //             Distant Spiral Galaxy + Twinkling Deep-Space Star Clusters)
+      //    Layer B: Real-time 3D WebGL Rotating Spiral Galaxy + Hyperspace Warp
+      //    Layer C: Shooting Stars + Emblem-Locked Prism Equalizer Ring
       // ======================================================================
+      function startPageMilkyWayCosmos() {
+        var cv = document.getElementById('pageMilkyWayBackdrop');
+        if (!cv) return null;
+        var ctx = cv.getContext('2d');
+        if (!ctx) return null;
+
+        // Pre-render the ultra-detailed IMAX Milky Way Band to an offscreen texture once per resize
+        // so 60 FPS animation stays butter-smooth while delivering movie-grade volumetric depth!
+        var offCv = document.createElement('canvas');
+        var offCtx = offCv.getContext('2d');
+        var builtW = 0, builtH = 0;
+
+        // Deterministic PRNG for rich consistent starfields & dust rifts
+        function makeRng(seed) {
+          var s = seed >>> 0;
+          return function () {
+            s = (s * 1664525 + 1013904223) >>> 0;
+            return s / 4294967296;
+          };
+        }
+
+        function bakeMilkyWayLayer(w, h) {
+          offCv.width = w;
+          offCv.height = h;
+          builtW = w;
+          builtH = h;
+          var rng = makeRng(20270331);
+          var g = offCtx;
+
+          // 1. Deep IMAX Space Canvas Gradient
+          var bg = g.createRadialGradient(w * 0.52, h * 0.36, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.92);
+          bg.addColorStop(0.00, '#0a1430');
+          bg.addColorStop(0.35, '#050b1c');
+          bg.addColorStop(0.72, '#020510');
+          bg.addColorStop(1.00, '#010207');
+          g.fillStyle = bg;
+          g.fillRect(0, 0, w, h);
+
+          // 2. Diagonal Sweeping Milky Way Galactic Plane (bottom-left -> center -> top-right)
+          g.save();
+          g.translate(w * 0.50, h * 0.44);
+          g.rotate(-0.42); // Cinematic ~24-degree sweeping Milky Way diagonal
+          var span = Math.hypot(w, h) * 1.18;
+          var bandH = Math.min(w, h) * 0.48;
+
+          // 2a. Broad Outer Galactic Glow (Sapphire -> Indigo -> Amethyst)
+          var outerBand = g.createLinearGradient(0, -bandH * 0.95, 0, bandH * 0.95);
+          outerBand.addColorStop(0.00, 'rgba(14, 30, 74, 0)');
+          outerBand.addColorStop(0.24, 'rgba(38, 72, 148, 0.22)');
+          outerBand.addColorStop(0.44, 'rgba(72, 128, 212, 0.34)');
+          outerBand.addColorStop(0.50, 'rgba(218, 198, 255, 0.38)');
+          outerBand.addColorStop(0.56, 'rgba(56, 152, 224, 0.30)');
+          outerBand.addColorStop(0.78, 'rgba(46, 36, 108, 0.18)');
+          outerBand.addColorStop(1.00, 'rgba(10, 18, 44, 0)');
+          g.fillStyle = outerBand;
+          g.fillRect(-span * 0.55, -bandH * 0.95, span * 1.1, bandH * 1.9);
+
+          // 2b. Volumetric Star-Cloud & Multi-Hue Nebula Knots along the Milky Way Spine
+          var nebColors = [
+            'rgba(255, 226, 168, ', // Warm Sagittarius Gold
+            'rgba(253, 186, 116, ', // Amber Dust Glow
+            'rgba(125, 211, 252, ', // Ionized Sky Cyan
+            'rgba(167, 139, 250, ', // Amethyst Nebula
+            'rgba(244, 114, 182, ', // H-II Emission Rose/Magenta
+            'rgba(94, 234, 212, '   // Lagoon Teal
+          ];
+          g.globalCompositeOperation = 'lighter';
+          for (var c = 0; c < 115; c++) {
+            var u = (rng() - 0.5) * 2.0; // -1..1 along band
+            var cx = u * span * 0.48;
+            var cy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * (0.78 - Math.abs(u) * 0.22);
+            var rx = (48 + rng() * 145) * (1.15 - Math.abs(u) * 0.35);
+            var ry = (22 + rng() * 68);
+            var nearCore = Math.exp(-u * u * 3.4);
+            var colIdx = nearCore > 0.55 && rng() < 0.62 ? (rng() < 0.65 ? 0 : 1) : (2 + Math.floor(rng() * 4));
+            var alpha = (0.045 + rng() * 0.085) * (0.55 + nearCore * 0.75);
+
+            g.save();
+            g.translate(cx, cy);
+            g.rotate((rng() - 0.5) * 0.5);
+            g.scale(1, ry / rx);
+            var cg = g.createRadialGradient(0, 0, rx * 0.05, 0, 0, rx);
+            cg.addColorStop(0.0, nebColors[colIdx] + alpha.toFixed(3) + ')');
+            cg.addColorStop(0.45, nebColors[colIdx] + (alpha * 0.45).toFixed(3) + ')');
+            cg.addColorStop(1.0, nebColors[colIdx] + '0)');
+            g.fillStyle = cg;
+            g.beginPath();
+            g.arc(0, 0, rx, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+          }
+
+          // 2c. Incandescent Galactic Core Bulge (Sagittarius A* Region)
+          var coreRad = Math.min(w, h) * 0.34;
+          var coreG = g.createRadialGradient(-span * 0.04, 0, coreRad * 0.02, -span * 0.04, 0, coreRad);
+          coreG.addColorStop(0.00, 'rgba(255, 250, 232, 0.56)');
+          coreG.addColorStop(0.18, 'rgba(253, 224, 146, 0.34)');
+          coreG.addColorStop(0.46, 'rgba(245, 158, 11, 0.14)');
+          coreG.addColorStop(0.76, 'rgba(99, 102, 241, 0.06)');
+          coreG.addColorStop(1.00, 'rgba(2, 5, 16, 0)');
+          g.fillStyle = coreG;
+          g.beginPath();
+          g.ellipse(-span * 0.04, 0, coreRad * 1.45, coreRad * 0.72, 0, 0, Math.PI * 2);
+          g.fill();
+
+          // 2d. Authentic Dark "Great Rift" Interstellar Dust Lanes carving realistic silhouettes!
+          g.globalCompositeOperation = 'source-over';
+          for (var d = 0; d < 78; d++) {
+            var du = (rng() - 0.5) * 1.85;
+            var dx = du * span * 0.46;
+            var riftCurve = Math.sin(du * 4.2) * bandH * 0.09;
+            var dy = riftCurve + (rng() - 0.5) * bandH * 0.24;
+            var drx = 34 + rng() * 110;
+            var dry = 10 + rng() * 28;
+            var da = 0.22 + rng() * 0.34;
+
+            g.save();
+            g.translate(dx, dy);
+            g.rotate((rng() - 0.5) * 0.35);
+            g.scale(1, dry / drx);
+            var dg = g.createRadialGradient(0, 0, drx * 0.08, 0, 0, drx);
+            dg.addColorStop(0.0, 'rgba(3, 5, 14, ' + da.toFixed(3) + ')');
+            dg.addColorStop(0.55, 'rgba(5, 7, 18, ' + (da * 0.52).toFixed(3) + ')');
+            dg.addColorStop(1.0, 'rgba(3, 5, 14, 0)');
+            g.fillStyle = dg;
+            g.beginPath();
+            g.arc(0, 0, drx, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+          }
+
+          // 2e. Dense Milky Way Micro-Star Dust (2,400 pin-sharp stars concentrated in the band)
+          var sPal = ['#ffffff', '#fffbeb', '#fde68a', '#bae6fd', '#93c5fd', '#e9d5ff', '#fbcfe8'];
+          for (var s = 0; s < 2400; s++) {
+            var inBand = s < 1750;
+            var sx, sy;
+            if (inBand) {
+              var su = (rng() - 0.5) * 2.0;
+              sx = su * span * 0.52;
+              sy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * 1.15;
+            } else {
+              sx = (rng() - 0.5) * span;
+              sy = (rng() - 0.5) * span * 0.85;
+            }
+            var sr = 0.35 + Math.pow(rng(), 2.8) * 1.65;
+            g.fillStyle = sPal[Math.floor(rng() * sPal.length)];
+            g.globalAlpha = 0.28 + rng() * 0.72;
+            g.beginPath();
+            g.arc(sx, sy, sr, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.globalAlpha = 1;
+          g.restore();
+
+          // 3. Distant Companion Spiral Galaxy (Andromeda-style jewel in upper-left cosmos)
+          g.save();
+          g.translate(w * 0.16, h * 0.24);
+          g.rotate(-0.48);
+          g.scale(1, 0.36);
+          var andG = g.createRadialGradient(0, 0, 2, 0, 0, 72);
+          andG.addColorStop(0.0, 'rgba(255, 250, 232, 0.72)');
+          andG.addColorStop(0.22, 'rgba(253, 224, 146, 0.32)');
+          andG.addColorStop(0.55, 'rgba(125, 211, 252, 0.16)');
+          andG.addColorStop(1.0, 'rgba(2, 5, 16, 0)');
+          g.fillStyle = andG;
+          g.beginPath(); g.arc(0, 0, 72, 0, Math.PI * 2); g.fill();
+          g.restore();
+        }
+
+        // Foreground Twinkling Hero Stars (4-Point Hubble Diffraction Spikes) & Parallax Drift
+        var rngHero = makeRng(998877);
+        var heroStars = [];
+        var hCols = ['#ffffff', '#bae6fd', '#fde68a', '#fbcfe8', '#a5b4fc'];
+        for (var hs = 0; hs < 64; hs++) {
+          heroStars.push({
+            x: rngHero(), y: rngHero(),
+            r: hs < 18 ? (1.4 + rngHero() * 1.4) : (0.7 + rngHero() * 0.9),
+            spike: hs < 18,
+            col: hCols[hs % hCols.length],
+            ph: rngHero() * 6.283,
+            spd: 1.2 + rngHero() * 2.0,
+            depth: 0.3 + rngHero() * 0.7
+          });
+        }
+
+        var ptrX = 0, ptrY = 0, curX = 0, curY = 0;
+        window.addEventListener('pointermove', function (ev) {
+          var w = Math.max(1, window.innerWidth || 1024);
+          var h = Math.max(1, window.innerHeight || 768);
+          ptrX = ((ev.clientX / w) - 0.5) * 18;
+          ptrY = ((ev.clientY / h) - 0.5) * 14;
+        }, { passive: true });
+
+        function renderBackdrop(now) {
+          requestAnimationFrame(renderBackdrop);
+          if (document.hidden) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+          var w = Math.max(320, window.innerWidth || 1024);
+          var h = Math.max(320, window.innerHeight || 768);
+          var rw = Math.round(w * dpr), rh = Math.round(h * dpr);
+          if (cv.width !== rw || cv.height !== rh) {
+            cv.width = rw; cv.height = rh;
+          }
+          if (Math.abs(builtW - w) > 24 || Math.abs(builtH - h) > 24) {
+            bakeMilkyWayLayer(w, h);
+          }
+
+          curX += (ptrX - curX) * 0.04;
+          curY += (ptrY - curY) * 0.04;
+          var t = (now || 0) * 0.001;
+          var scrollShift = Math.min(80, (window.scrollY || 0) * 0.06);
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          // Draw baked IMAX Milky Way with ultra-gentle breathing & mouse parallax
+          var breathScale = 1.035 + Math.sin(t * 0.22) * 0.01;
+          ctx.save();
+          ctx.translate(w * 0.5 - curX * 0.65, h * 0.5 - curY * 0.65 - scrollShift * 0.35);
+          ctx.scale(breathScale, breathScale);
+          ctx.drawImage(offCv, -w * 0.5, -h * 0.5, w, h);
+          ctx.restore();
+
+          // Twinkling Hero Stars with 4-point Hubble Diffraction Spikes
+          for (var i = 0; i < heroStars.length; i++) {
+            var st = heroStars[i];
+            var sx = st.x * w - curX * st.depth;
+            var sy = ((st.y * h - scrollShift * st.depth * 0.4) % h + h) % h - curY * st.depth;
+            var tw = 0.52 + 0.48 * Math.sin(t * st.spd + st.ph);
+
+            ctx.save();
+            ctx.globalAlpha = tw;
+            ctx.fillStyle = st.col;
+            ctx.beginPath();
+            ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (st.spike) {
+              var spLen = st.r * (6.2 + tw * 3.8);
+              ctx.strokeStyle = st.col;
+              ctx.lineWidth = 0.85;
+              ctx.globalAlpha = tw * 0.65;
+              ctx.beginPath();
+              ctx.moveTo(sx - spLen, sy); ctx.lineTo(sx + spLen, sy);
+              ctx.moveTo(sx, sy - spLen); ctx.lineTo(sx, sy + spLen);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(renderBackdrop);
+      }
+
       function createCinematicGalaxyGL(canvasEl, options) {
         if (!canvasEl) return null;
         var opts = options || {};
@@ -1618,12 +1985,12 @@
           '  float fovScale = 2.08 / dz;',
           '  float xScale = uAspect >= 1.0 ? (1.0 / (uAspect * 0.72)) : (1.0 / max(0.58, uAspect));',
           '  gl_Position = vec4(p.x * fovScale * xScale, p.y * fovScale + uYOffset, clamp(p.z * 0.12, -0.95, 0.95), 1.0);',
-          '  float tw = 0.74 + 0.26 * sin(uTime * (2.2 + mod(aSeed, 1.8)) + aSeed);',
-          '  float energyBoost = 1.0 + uEnergy * (aKind > 0.5 && aKind < 1.5 ? 0.30 : 0.16);',
-          '  float maxPt = aKind > 2.5 ? 92.0 : (aKind > 0.5 && aKind < 1.5 ? 86.0 : (aKind > 1.5 ? 36.0 : 12.0));',
-          '  gl_PointSize = clamp(aSize * fovScale * uDpr * energyBoost * (1.0 + uWarp * 0.65), 1.2, maxPt);',
-          '  vColor = aColor; vKind = aKind;',
-          '  vAlpha = clamp((1.55 - dz * 0.25) * tw, 0.14, 1.0);',
+          '  float twinkle = 0.74 + 0.26 * sin(uTime * 2.4 + aSeed);',
+          '  float maxPt = aKind > 2.5 ? 92.0 : (aKind > 1.5 ? 36.0 : (aKind > 0.5 ? 86.0 : 12.0));',
+          '  gl_PointSize = clamp(aSize * fovScale * uDpr * (1.0 + uWarp * 0.52 + uEnergy * 0.16), 1.2, maxPt);',
+          '  vColor = aColor;',
+          '  vKind = aKind;',
+          '  vAlpha = clamp((1.38 - dz * 0.24) * twinkle, 0.16, 1.0);',
           '}'
         ].join('\n');
 
@@ -1758,9 +2125,9 @@
         var latestCardEnergy = 0;
         if (glCv) {
           cardGalaxyCtrl = createCinematicGalaxyGL(glCv, {
-            starCount: (window.innerWidth || 1024) < 768 ? 7000 : 15000,
-            dustCount: (window.innerWidth || 1024) < 768 ? 480 : 1100,
-            pitchRad: 0.94, rollRad: -0.25, camDist: 2.42, yOffset: 0.04, parallax: 0.24,
+            starCount: (window.innerWidth || 1024) < 768 ? 8000 : 16500,
+            dustCount: (window.innerWidth || 1024) < 768 ? 500 : 1150,
+            pitchRad: 0.96, rollRad: -0.34, camDist: 2.38, yOffset: 0.02, parallax: 0.24,
             getEnergy: function () { return latestCardEnergy; }
           });
         }
@@ -1772,7 +2139,7 @@
 
         var smoothRing = new Float32Array(56);
         var shootingStars = [];
-        var nextMeteorTs = performance.now() + 2200;
+        var nextMeteorTs = performance.now() + 1800;
 
         function frame(now) {
           requestAnimationFrame(frame);
@@ -1798,16 +2165,25 @@
           var energy = Math.min(1, bass + (state.voicePlaying ? (0.24 + 0.16 * Math.abs(Math.sin(t * 7.2))) : 0) + state.visualPulse * 0.45);
           latestCardEnergy = energy;
 
-          var cx = w * 0.5, cy = h * 0.36;
+          // Lock Prism Equalizer Ring dynamically to the EXACT center of Rajavithi Hospital Emblem!
+          var cx = w * 0.5, cy = h * 0.28;
+          var emblemEl = document.getElementById('welcomeEmblemHalo');
+          if (emblemEl) {
+            var er = emblemEl.getBoundingClientRect();
+            if (er.width > 10 && er.height > 10) {
+              cx = (er.left - rect.left) + er.width * 0.5;
+              cy = (er.top - rect.top) + er.height * 0.5;
+            }
+          }
 
-          // Shooting Stars gliding freely across the boundless cosmos
+          // Shooting Stars gliding across the Milky Way
           if (now >= nextMeteorTs && shootingStars.length < 2) {
-            nextMeteorTs = now + 3800 + Math.random() * 5200;
+            nextMeteorTs = now + 3200 + Math.random() * 4600;
             shootingStars.push({
-              x: w * (0.08 + Math.random() * 0.62),
-              y: h * (0.06 + Math.random() * 0.32),
-              vx: 280 + Math.random() * 210,
-              vy: 82 + Math.random() * 74,
+              x: w * (0.06 + Math.random() * 0.65),
+              y: h * (0.05 + Math.random() * 0.34),
+              vx: 290 + Math.random() * 220,
+              vy: 86 + Math.random() * 78,
               life: 1.0
             });
           }
@@ -1815,27 +2191,27 @@
             var mt = shootingStars[m];
             mt.x += mt.vx * 0.016; mt.y += mt.vy * 0.016; mt.life -= 0.022;
             if (mt.life <= 0 || mt.x > w + 90 || mt.y > h + 40) { shootingStars.splice(m, 1); continue; }
-            var tx = mt.x - mt.vx * 0.25, ty = mt.y - mt.vy * 0.25;
+            var tx = mt.x - mt.vx * 0.26, ty = mt.y - mt.vy * 0.26;
             var mg = ctx.createLinearGradient(mt.x, mt.y, tx, ty);
-            mg.addColorStop(0, 'rgba(255, 255, 255, ' + (mt.life * 0.95).toFixed(2) + ')');
-            mg.addColorStop(0.35, 'rgba(186, 230, 253, ' + (mt.life * 0.60).toFixed(2) + ')');
+            mg.addColorStop(0, 'rgba(255, 255, 255, ' + (mt.life * 0.98).toFixed(2) + ')');
+            mg.addColorStop(0.35, 'rgba(186, 230, 253, ' + (mt.life * 0.65).toFixed(2) + ')');
             mg.addColorStop(1, 'rgba(56, 189, 248, 0)');
-            ctx.strokeStyle = mg; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+            ctx.strokeStyle = mg; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(tx, ty); ctx.stroke();
           }
 
-          // Subtle Cinema Anamorphic Lens Streak
-          var flareAlpha = isLive ? (0.24 + energy * 0.28) : 0.14;
-          var flareG = ctx.createLinearGradient(cx - w * 0.40, cy, cx + w * 0.40, cy);
+          // Subtle Cinema Anamorphic Lens Streak centered cleanly on the Emblem
+          var flareAlpha = isLive ? (0.26 + energy * 0.28) : 0.14;
+          var flareG = ctx.createLinearGradient(cx - w * 0.36, cy, cx + w * 0.36, cy);
           flareG.addColorStop(0, 'rgba(56, 189, 248, 0)');
           flareG.addColorStop(0.35, 'rgba(125, 211, 252, ' + (flareAlpha * 0.6).toFixed(2) + ')');
           flareG.addColorStop(0.5, 'rgba(255, 251, 235, ' + flareAlpha.toFixed(2) + ')');
           flareG.addColorStop(0.65, 'rgba(244, 114, 182, ' + (flareAlpha * 0.5).toFixed(2) + ')');
           flareG.addColorStop(1, 'rgba(168, 85, 247, 0)');
           ctx.fillStyle = flareG;
-          ctx.fillRect(cx - w * 0.40, cy - 1.5, w * 0.80, 3);
+          ctx.fillRect(cx - w * 0.36, cy - 1.2, w * 0.72, 2.4);
 
-          // Apple Park Radial Prism Equalizer Ring hovering behind Rajavithi Emblem
+          // Apple Park Radial Prism Equalizer Ring perfectly framing Rajavithi Emblem
           var segs = 56;
           ctx.save();
           ctx.translate(cx, cy);
@@ -1848,10 +2224,10 @@
             smoothRing[i] += (targetV - smoothRing[i]) * 0.22;
 
             var ang = (i / segs) * Math.PI * 2 - Math.PI * 0.5 + t * 0.10;
-            var rIn = 52 + energy * 6;
-            var rOut = rIn + smoothRing[i] * 28;
+            var rIn = 48 + energy * 5;
+            var rOut = rIn + smoothRing[i] * 24;
             var hue = (192 + (i / segs) * 180 + t * 18) % 360;
-            ctx.strokeStyle = 'hsla(' + hue.toFixed(0) + ', 92%, 76%, ' + (isLive ? '0.90' : '0.42') + ')';
+            ctx.strokeStyle = 'hsla(' + hue.toFixed(0) + ', 92%, 76%, ' + (isLive ? '0.92' : '0.46') + ')';
             ctx.lineWidth = 2.0; ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(Math.cos(ang) * rIn, Math.sin(ang) * rIn);
@@ -2002,7 +2378,6 @@
         setTxt('nichaCardCta', t.nichaCta);
         setTxt('confCardDesc', t.confDesc);
         setTxt('confCardCta', t.confCta);
-        setTxt('confOnsiteCta', t.confOnsiteCta);
         setTxt('footerCopyrightShort', t.footerShort);
         setTxt('btnOpenIpModal', t.footerBtn);
 
@@ -2145,13 +2520,14 @@
 
       function boot() {
         try {
-          window.__COERJ_PORTAL_VERSION = '2027.329';
+          window.__COERJ_PORTAL_VERSION = '2027.332';
           bindSafeLogos();
           applyTheme(state.isDark);
           applyLanguage(state.lang);
           bindEvents();
           updateClocks();
           setInterval(updateClocks, 1000);
+          startPageMilkyWayCosmos();
 
           var gate = document.getElementById('welcomeGateOverlay');
           var shell = document.getElementById('portalBodyShell');
