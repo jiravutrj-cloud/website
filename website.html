@@ -2834,7 +2834,7 @@
             var res = await fetch(endpoints[e], {
               method: 'POST', redirect: 'follow',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'callGeminiTTS', text: seg.text, style: '', voiceName: AI_VOICE_NAME }),
+              body: JSON.stringify({ action: 'callGeminiTTS', text: seg.text, style: '', voiceName: AI_VOICE_NAME, bypassCache: Boolean(seg.bypassCache) }),
               signal: ctrl ? ctrl.signal : undefined
             });
             if (tm) clearTimeout(tm);
