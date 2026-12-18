@@ -6,9 +6,9 @@
   All Rights Reserved.
 
   Project: organ cloud 2.0 — Official Portal Gateway (coerj.com/index.html)
-  Version: v2027.350 (Dual Full-Screen Cosmic Engine: Milky Way + 3D Spiral Galaxy
-                      Seamless Blend & Switcher + Unified Solar Wordmark "welcome"
-                      on Welcome Gate & Main Stage + EDM Apple Keynote 124 BPM)
+  Version: v2027.351 (Updated Official TH & EN Portal Welcome Scripts +
+                      Dual Full-Screen Cosmic Engine: Milky Way + 3D Spiral Galaxy
+                      + Unified Solar Wordmark "welcome" + EDM Apple Keynote 124 BPM)
   Concept: Boundless cosmic sanctuary uniting 3D Spiral Galaxy & IMAX Milky Way.
   ============================================================================
 -->
@@ -27,7 +27,7 @@
   <!-- 1. Instant Theme, Language, Cosmos Mode Sync & Safe Real-Host Companion Loader -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027350';
+      window.__COERJ_PORTAL_VER = '2027351';
       try {
         var qp = new URLSearchParams(window.location.search);
         var pTheme = qp.get('theme');
@@ -61,7 +61,7 @@
         window.__COERJ_IS_REAL_HOST = isRealHost;
 
         if (isRealHost) {
-          ['./hero-peach-engine.js?v=2027335', './keynote-sound-fx.js?v=2027335'].forEach(function (src) {
+          ['./hero-peach-engine.js?v=2027351', './keynote-sound-fx.js?v=2027351'].forEach(function (src) {
             var s = document.createElement('script');
             s.src = src;
             s.async = true;
@@ -1105,14 +1105,14 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL RUNTIME (v2027.350 — DUAL COSMIC BACKDROP + ZERO-ERROR RUNTIME)
+       PORTAL RUNTIME (v2027.351 — UPDATED OFFICIAL SCRIPTS + DUAL COSMOS)
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       var WORKER_URL = 'https://organ-cloud-api.jiravut-rj.workers.dev';
-      var AUDIO_VER = '2027350';
+      var AUDIO_VER = '2027351';
       var SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
       var LOGO_URL = 'https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png';
       var LOGO_FALLBACK_URL = 'https://placehold.co/96x96/ffffff/db2777?text=RJ';
@@ -1183,47 +1183,53 @@
         th: [
           {
             file: 'portal-edm-1-th.wav',
+            bypassCache: true,
             scene: 'CUPERTINO EDM DAWN',
             pauseAfterMs: 420,
             style: 'Energetic, uplifting, warm Thai female Apple Keynote host, crisp 24kHz studio brightness',
-            text: 'สวัสดีค่ะ... ยินดีต้อนรับสู่ ออร์แกน คลาวด์ สองจุดศูนย์... พอร์ทัลนวัตกรรมด้านการปลูกถ่ายอวัยวะแห่งอนาคต โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ'
+            text: 'สวัสดีค่ะ... ยินดีต้อนรับสู่ ออร์แกน คลาวด์ สองจุดศูนย์... พอร์ทัลนวัตกรรมด้านการบริจาคและการปลูกถ่ายอวัยวะแห่งอนาคต โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ'
           },
           {
             file: 'portal-edm-2-th.wav',
+            bypassCache: true,
             scene: 'SILICON EDM PULSE',
             pauseAfterMs: 440,
             style: 'Dynamic, confident, enthusiastic Thai female keynote presenter with vibrant modern momentum',
-            text: 'สืบสานความเป็นที่หนึ่งแห่งแรกในประเทศไทยตั้งแต่ปี ค.ศ. 1989... วันนี้ทุกประสบการณ์รวมอยู่ในมือคุณ... ทั้งเว็บไซต์ความรู้ประชาชนพร้อมกายวิภาคสามมิติครบแปดอวัยวะ... สถาบันอีเลิร์นนิงยี่สิบบทเรียนพร้อมผู้ช่วยเอไอน้องน้ำสามมิติ... และห้องฝึกสื่อสารระดับภาพยนตร์คุณฌิชาค่ะ'
+            text: 'สืบสานความเป็นที่หนึ่งแห่งแรกในประเทศไทยตั้งแต่ปี ค.ศ. 1989 เมื่อโรงพยาบาลราชวิถี สามารถทำการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน... วันนี้ทุกประสบการณ์รวมอยู่ในมือคุณ... ทั้งเว็บไซต์ความรู้พร้อมกายวิภาคสามมิติครบแปดอวัยวะ... ระบบอีเลิร์นนิงยี่สิบบทเรียนพร้อมผู้ช่วยเอไอน้องน้ำ... และห้องฝึกสื่อสาร เอไอ สกิล แล็บค่ะ'
           },
           {
             file: 'portal-edm-3-th.wav',
+            bypassCache: true,
             scene: 'ONE MORE THING',
             pauseAfterMs: 0,
             style: 'Luminous, heartfelt, inspiring Thai female Apple Keynote finale narrator with radiant warmth',
-            text: 'แพลตฟอร์มและนวัตกรรมทั้งหมดเป็นทรัพย์สินทางปัญญาของโรงพยาบาลราชวิถี จัดทำเพื่อการศึกษาและสาธารณประโยชน์ค่ะ... และสิ่งสำคัญที่สุด... เพราะหนึ่งผู้บริจาค สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิต... พร้อมแล้ว ก้าวเข้าสู่โลกแห่งการให้ชีวิตได้เลยค่ะ ขอบคุณค่ะ'
+            text: 'แพลตฟอร์มและนวัตกรรมทั้งหมดเป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ จัดทำเพื่อการศึกษาและสาธารณประโยชน์ค่ะ... และสิ่งสำคัญที่สุด... เพราะหนึ่งผู้บริจาค สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิต... พร้อมแล้ว ก้าวเข้าสู่โลกแห่งการให้ชีวิตได้เลยค่ะ ขอบคุณค่ะ'
           }
         ],
         en: [
           {
             file: 'portal-edm-1-en.wav',
+            bypassCache: true,
             scene: 'CUPERTINO EDM DAWN',
             pauseAfterMs: 420,
             style: 'Energetic, uplifting, modern English female Apple Keynote host, crisp studio 24kHz clarity',
-            text: 'Hello... and welcome to Organ Cloud 2.0... the next-generation transplantation gateway by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Thailand.'
+            text: 'Hello... and welcome to Organ Cloud 2.0... the next-generation innovation portal for organ donation and transplantation, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.'
           },
           {
             file: 'portal-edm-2-en.wav',
+            bypassCache: true,
             scene: 'SILICON EDM PULSE',
             pauseAfterMs: 440,
             style: 'Dynamic, inspiring, confident English female keynote presenter with vibrant modern momentum',
-            text: 'Building on our 1989 legacy as Thailand’s number-one pioneer in heart and lung transplantation... everything comes together right here... Explore our interactive 3D anatomy observatory across all eight organs... our twenty-module e-Learning Academy with Nong Nam 3D... and the cinematic Khun Nicha AI Skill Lab.'
+            text: 'Continuing our pioneering legacy as Thailand’s first since 1989, when Rajavithi Hospital successfully performed combined heart and lung transplantation... today, every experience comes together in your hands... from our knowledge website featuring 3D anatomy across all eight organs... our twenty-module e-Learning system with Nong Nam AI Assistant... to our interactive AI Skill Lab.'
           },
           {
             file: 'portal-edm-3-en.wav',
+            bypassCache: true,
             scene: 'ONE MORE THING',
             pauseAfterMs: 0,
             style: 'Luminous, heartfelt, inspiring English female keynote finale narrator delivering a warm One More Thing close',
-            text: 'Crafted as proud intellectual property of Rajavithi Hospital strictly for medical education and public health... And one more thing... Because one donor can save up to eight lives... let’s begin this journey together. Thank you.'
+            text: 'This platform and all its innovations are the intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services, created strictly for education and public benefit... And most importantly... because one donor can save up to eight lives... whenever you are ready, step into the world of giving life. Thank you.'
           }
         ]
       };
@@ -1509,7 +1515,7 @@
 
         if (seg.file && window.__COERJ_IS_REAL_HOST) {
           try {
-            var r = await fetch('./audio/' + encodeURIComponent(seg.file) + '?v=' + AUDIO_VER, { cache: 'force-cache' });
+            var r = await fetch('./audio/' + encodeURIComponent(seg.file) + '?v=' + AUDIO_VER, { cache: 'no-cache' });
             if (r.ok && String(r.headers.get('content-type') || '').toLowerCase().indexOf('text/html') === -1) {
               var b = await r.blob();
               if (b && b.size > 2000) {
@@ -1532,7 +1538,8 @@
               action: 'callGeminiTTS',
               text: seg.text,
               style: seg.style || '',
-              voiceName: 'Sulafat'
+              voiceName: 'Sulafat',
+              bypassCache: Boolean(seg.bypassCache)
             }),
             signal: ctrl ? ctrl.signal : undefined
           });
@@ -2713,7 +2720,7 @@
       }
 
       function boot() {
-        window.__COERJ_PORTAL_VERSION = '2027.350';
+        window.__COERJ_PORTAL_VERSION = '2027.351';
         safeRun(bindSafeLogos);
         safeRun(function () { applyTheme(state.isDark); });
         safeRun(function () { applyLanguage(state.lang); });
