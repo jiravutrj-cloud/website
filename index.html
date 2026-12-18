@@ -6,10 +6,8 @@
   All Rights Reserved.
 
   Project: organ cloud 2.0 — Official Portal Gateway (coerj.com/index.html)
-  Version: v2027.335 (Full Clean Rebuild: Fixed Blank Screen & Duplicate Tags,
-                      WebGL1 mediump Precision Sync + 2D Fallback, Zero-Ghost
-                      Solar Wordmark, VisionOS Liquid Glass Buttons, Single
-                      Program Card CTA, Full IMAX Milky Way & Keynote 24kHz)
+  Version: v2027.342 (Full-Screen Unified Cinema Milky Way: Removed Outer
+                      Viewport Ambient Edge Glow for 100% Boundless Frame)
   Concept: Boundless cosmic Milky Way sanctuary symbolizing next-generation clinical innovation.
   ============================================================================
 -->
@@ -28,7 +26,7 @@
   <!-- 1. Instant Theme, Language Sync & Safe Real-Host Companion Loader -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027335';
+      window.__COERJ_PORTAL_VER = '2027342';
       try {
         var qp = new URLSearchParams(window.location.search);
         var pTheme = qp.get('theme');
@@ -186,19 +184,6 @@
       -webkit-text-fill-color: transparent;
       color: transparent;
     }
-
-    /* Speaking Edge Prismatic Aura */
-    .ai-edge-aura {
-      position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0; padding: 3.5px;
-      background: linear-gradient(120deg, #38bdf8, #818cf8, #ec4899, #fbbf24, #2dd4bf, #38bdf8);
-      background-size: 300% 300%;
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      transition: opacity 0.45s ease;
-    }
-    body.is-ai-speaking .ai-edge-aura { opacity: 0.92; animation: edgeFlow 4s ease infinite; }
-    @keyframes edgeFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
     /* ========================================================================
      * 2. FRAMELESS BOUNDLESS CINEMA 3D GALAXY WELCOME GATE
@@ -514,14 +499,14 @@
     }
 
     /* ========================================================================
-     * 5. FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard)
+     * 5. FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard — 100% TRANSPARENT)
      * ======================================================================== */
     #welcomeCard {
       position: relative;
       z-index: 5;
       width: 100%;
       min-height: clamp(520px, 78dvh, 740px);
-      overflow: hidden;
+      overflow: visible;
       isolation: isolate;
       color: #f8fafc;
       background: transparent;
@@ -529,15 +514,8 @@
       border-radius: 0;
       box-shadow: none;
     }
-    #welcomeGalaxyGL {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: block;
-    }
     #welcomePrismCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: block;
-    }
-    .welcome-bottom-dissolve {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 2; pointer-events: none;
-      background: linear-gradient(180deg, rgba(2, 5, 16, 0) 0%, rgba(2, 5, 16, 0.36) 100%);
     }
 
     .welcome-boundless-content {
@@ -570,8 +548,8 @@
       border-radius: 9999px;
       pointer-events: none;
       z-index: 0;
-      background: radial-gradient(ellipse 46% 52% at 46% 48%, rgba(255, 251, 235, 0.30) 0%, rgba(251, 191, 36, 0.24) 32%, rgba(245, 158, 11, 0.10) 56%, rgba(56, 189, 248, 0.08) 76%, transparent 100%);
-      filter: blur(22px);
+      background: radial-gradient(ellipse 46% 52% at 46% 48%, rgba(255, 251, 235, 0.28) 0%, rgba(251, 191, 36, 0.20) 28%, rgba(245, 158, 11, 0.08) 50%, transparent 72%);
+      filter: blur(24px);
       animation: solarCoronaPulse 4.6s ease-in-out infinite;
     }
 
@@ -835,9 +813,6 @@
   <!-- PERSISTENT FULL-PAGE CINEMA MILKY WAY BACKDROP (HERO + BENTO HARMONY) -->
   <canvas id="pageMilkyWayBackdrop" aria-hidden="true"></canvas>
 
-  <!-- PRISMATIC SPEAKING EDGE AURA -->
-  <div class="ai-edge-aura" aria-hidden="true"></div>
-
   <!-- ========================================================================
        FRAMELESS CINEMA 3D GALAXY WELCOME GATE (NO BOX • PURE OPEN COSMOS)
        ======================================================================== -->
@@ -945,12 +920,10 @@
 
   <!-- ========================================================================
        FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard)
-       Edge-to-Edge Cinema 3D Galaxy + Floating Prism Equalizer + Keynote Audio
+       100% Transparent Stage Floating Directly Over Full-Screen Milky Way
        ======================================================================== -->
   <section id="welcomeCard" aria-label="Welcome Boundless Cinema Galaxy Stage">
-    <canvas id="welcomeGalaxyGL" aria-hidden="true"></canvas>
     <canvas id="welcomePrismCanvas" aria-hidden="true"></canvas>
-    <div class="welcome-bottom-dissolve" aria-hidden="true"></div>
 
     <div class="welcome-boundless-content">
       <div class="flex flex-wrap items-center justify-center gap-3 font-mono text-[10.5px] tracking-[0.20em] uppercase text-sky-200/85">
@@ -1258,7 +1231,6 @@
       var audioCache = {};
       var toastTimer = null;
       var gateGalaxyCtrl = null;
-      var cardGalaxyCtrl = null;
       var sfxCtx = null;
 
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -1669,33 +1641,33 @@
           offCv.height = h;
           builtW = w;
           builtH = h;
-          var rng = makeRng(20270335);
+          var rng = makeRng(20270341);
           var g = offCtx;
 
-          var bg = g.createRadialGradient(w * 0.52, h * 0.36, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.92);
-          bg.addColorStop(0.00, '#0a1430');
-          bg.addColorStop(0.35, '#050b1c');
+          var bg = g.createRadialGradient(w * 0.52, h * 0.42, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.96);
+          bg.addColorStop(0.00, '#0b1634');
+          bg.addColorStop(0.36, '#050c1e');
           bg.addColorStop(0.72, '#020510');
           bg.addColorStop(1.00, '#010207');
           g.fillStyle = bg;
           g.fillRect(0, 0, w, h);
 
           g.save();
-          g.translate(w * 0.50, h * 0.44);
+          g.translate(w * 0.50, h * 0.48);
           g.rotate(-0.42);
-          var span = Math.sqrt(w * w + h * h) * 1.18;
-          var bandH = Math.min(w, h) * 0.48;
+          var span = Math.sqrt(w * w + h * h) * 1.28;
+          var bandH = Math.min(w, h) * 0.54;
 
-          var outerBand = g.createLinearGradient(0, -bandH * 0.95, 0, bandH * 0.95);
+          var outerBand = g.createLinearGradient(0, -bandH, 0, bandH);
           outerBand.addColorStop(0.00, 'rgba(14, 30, 74, 0)');
-          outerBand.addColorStop(0.24, 'rgba(38, 72, 148, 0.22)');
-          outerBand.addColorStop(0.44, 'rgba(72, 128, 212, 0.34)');
-          outerBand.addColorStop(0.50, 'rgba(218, 198, 255, 0.38)');
-          outerBand.addColorStop(0.56, 'rgba(56, 152, 224, 0.30)');
-          outerBand.addColorStop(0.78, 'rgba(46, 36, 108, 0.18)');
+          outerBand.addColorStop(0.22, 'rgba(38, 72, 148, 0.24)');
+          outerBand.addColorStop(0.43, 'rgba(72, 128, 212, 0.38)');
+          outerBand.addColorStop(0.50, 'rgba(222, 204, 255, 0.42)');
+          outerBand.addColorStop(0.57, 'rgba(56, 152, 224, 0.34)');
+          outerBand.addColorStop(0.78, 'rgba(46, 36, 108, 0.20)');
           outerBand.addColorStop(1.00, 'rgba(10, 18, 44, 0)');
           g.fillStyle = outerBand;
-          g.fillRect(-span * 0.55, -bandH * 0.95, span * 1.1, bandH * 1.9);
+          g.fillRect(-span * 0.55, -bandH, span * 1.1, bandH * 2.0);
 
           var nebColors = [
             'rgba(255, 226, 168, ',
@@ -1706,15 +1678,15 @@
             'rgba(94, 234, 212, '
           ];
           g.globalCompositeOperation = 'lighter';
-          for (var c = 0; c < 115; c++) {
+          for (var c = 0; c < 165; c++) {
             var u = (rng() - 0.5) * 2.0;
             var cx = u * span * 0.48;
-            var cy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * (0.78 - Math.abs(u) * 0.22);
-            var rx = (48 + rng() * 145) * (1.15 - Math.abs(u) * 0.35);
-            var ry = (22 + rng() * 68);
-            var nearCore = Math.exp(-u * u * 3.4);
-            var colIdx = nearCore > 0.55 && rng() < 0.62 ? (rng() < 0.65 ? 0 : 1) : (2 + Math.floor(rng() * 4));
-            var alpha = (0.045 + rng() * 0.085) * (0.55 + nearCore * 0.75);
+            var cy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * (0.82 - Math.abs(u) * 0.20);
+            var rx = (52 + rng() * 165) * (1.15 - Math.abs(u) * 0.32);
+            var ry = (24 + rng() * 76);
+            var nearCore = Math.exp(-u * u * 3.2);
+            var colIdx = nearCore > 0.52 && rng() < 0.62 ? (rng() < 0.65 ? 0 : 1) : (2 + Math.floor(rng() * 4));
+            var alpha = (0.048 + rng() * 0.088) * (0.55 + nearCore * 0.78);
 
             g.save();
             g.translate(cx, cy);
@@ -1731,26 +1703,31 @@
             g.restore();
           }
 
-          var coreRad = Math.min(w, h) * 0.34;
-          var coreG = g.createRadialGradient(-span * 0.04, 0, coreRad * 0.02, -span * 0.04, 0, coreRad);
-          coreG.addColorStop(0.00, 'rgba(255, 250, 232, 0.56)');
-          coreG.addColorStop(0.18, 'rgba(253, 224, 146, 0.34)');
+          /* Smooth feathered Galactic Core (scaled circle so alpha hits 0.0 cleanly with zero oval edge) */
+          var coreRad = Math.min(w, h) * 0.40;
+          g.save();
+          g.translate(-span * 0.03, 0);
+          g.scale(1.48, 0.72);
+          var coreG = g.createRadialGradient(0, 0, coreRad * 0.02, 0, 0, coreRad);
+          coreG.addColorStop(0.00, 'rgba(255, 250, 232, 0.58)');
+          coreG.addColorStop(0.20, 'rgba(253, 224, 146, 0.34)');
           coreG.addColorStop(0.46, 'rgba(245, 158, 11, 0.14)');
-          coreG.addColorStop(0.76, 'rgba(99, 102, 241, 0.06)');
+          coreG.addColorStop(0.74, 'rgba(99, 102, 241, 0.05)');
           coreG.addColorStop(1.00, 'rgba(2, 5, 16, 0)');
           g.fillStyle = coreG;
           g.beginPath();
-          g.ellipse(-span * 0.04, 0, coreRad * 1.45, coreRad * 0.72, 0, 0, Math.PI * 2);
+          g.arc(0, 0, coreRad, 0, Math.PI * 2);
           g.fill();
+          g.restore();
 
           g.globalCompositeOperation = 'source-over';
-          for (var d = 0; d < 78; d++) {
-            var du = (rng() - 0.5) * 1.85;
-            var dx = du * span * 0.46;
+          for (var d = 0; d < 105; d++) {
+            var du = (rng() - 0.5) * 1.90;
+            var dx = du * span * 0.47;
             var riftCurve = Math.sin(du * 4.2) * bandH * 0.09;
-            var dy = riftCurve + (rng() - 0.5) * bandH * 0.24;
-            var drx = 34 + rng() * 110;
-            var dry = 10 + rng() * 28;
+            var dy = riftCurve + (rng() - 0.5) * bandH * 0.25;
+            var drx = 36 + rng() * 120;
+            var dry = 11 + rng() * 30;
             var da = 0.22 + rng() * 0.34;
 
             g.save();
@@ -1769,20 +1746,20 @@
           }
 
           var sPal = ['#ffffff', '#fffbeb', '#fde68a', '#bae6fd', '#93c5fd', '#e9d5ff', '#fbcfe8'];
-          for (var s = 0; s < 2400; s++) {
-            var inBand = s < 1750;
+          for (var s = 0; s < 3800; s++) {
+            var inBand = s < 2700;
             var sx, sy;
             if (inBand) {
               var su = (rng() - 0.5) * 2.0;
               sx = su * span * 0.52;
-              sy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * 1.15;
+              sy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * 1.18;
             } else {
               sx = (rng() - 0.5) * span;
-              sy = (rng() - 0.5) * span * 0.85;
+              sy = (rng() - 0.5) * span * 0.88;
             }
-            var sr = 0.35 + Math.pow(rng(), 2.8) * 1.65;
+            var sr = 0.35 + Math.pow(rng(), 2.8) * 1.75;
             g.fillStyle = sPal[Math.floor(rng() * sPal.length)];
-            g.globalAlpha = 0.28 + rng() * 0.72;
+            g.globalAlpha = 0.30 + rng() * 0.70;
             g.beginPath();
             g.arc(sx, sy, sr, 0, Math.PI * 2);
             g.fill();
@@ -1794,30 +1771,33 @@
           g.translate(w * 0.16, h * 0.24);
           g.rotate(-0.48);
           g.scale(1, 0.36);
-          var andG = g.createRadialGradient(0, 0, 2, 0, 0, 72);
-          andG.addColorStop(0.0, 'rgba(255, 250, 232, 0.72)');
-          andG.addColorStop(0.22, 'rgba(253, 224, 146, 0.32)');
-          andG.addColorStop(0.55, 'rgba(125, 211, 252, 0.16)');
+          var andG = g.createRadialGradient(0, 0, 2, 0, 0, 78);
+          andG.addColorStop(0.0, 'rgba(255, 250, 232, 0.76)');
+          andG.addColorStop(0.22, 'rgba(253, 224, 146, 0.34)');
+          andG.addColorStop(0.55, 'rgba(125, 211, 252, 0.18)');
           andG.addColorStop(1.0, 'rgba(2, 5, 16, 0)');
           g.fillStyle = andG;
-          g.beginPath(); g.arc(0, 0, 72, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(0, 0, 78, 0, Math.PI * 2); g.fill();
           g.restore();
         }
 
         var rngHero = makeRng(998877);
         var heroStars = [];
         var hCols = ['#ffffff', '#bae6fd', '#fde68a', '#fbcfe8', '#a5b4fc'];
-        for (var hs = 0; hs < 64; hs++) {
+        for (var hs = 0; hs < 88; hs++) {
           heroStars.push({
             x: rngHero(), y: rngHero(),
-            r: hs < 18 ? (1.4 + rngHero() * 1.4) : (0.7 + rngHero() * 0.9),
-            spike: hs < 18,
+            r: hs < 24 ? (1.4 + rngHero() * 1.5) : (0.7 + rngHero() * 0.9),
+            spike: hs < 24,
             col: hCols[hs % hCols.length],
             ph: rngHero() * 6.283,
             spd: 1.2 + rngHero() * 2.0,
             depth: 0.3 + rngHero() * 0.7
           });
         }
+
+        var skyMeteors = [];
+        var nextSkyMeteorTs = performance.now() + 2000;
 
         var ptrX = 0, ptrY = 0, curX = 0, curY = 0;
         window.addEventListener('pointermove', function (ev) {
@@ -1849,7 +1829,7 @@
             ctx.clearRect(0, 0, w, h);
 
             if (offCtx && builtW > 0) {
-              var breathScale = 1.035 + Math.sin(t * 0.22) * 0.01;
+              var breathScale = 1.038 + Math.sin(t * 0.22) * 0.01 + state.visualPulse * 0.012;
               ctx.save();
               ctx.translate(w * 0.5 - curX * 0.65, h * 0.5 - curY * 0.65 - scrollShift * 0.35);
               ctx.scale(breathScale, breathScale);
@@ -1881,6 +1861,30 @@
                 ctx.stroke();
               }
               ctx.restore();
+            }
+
+            /* Full-screen cinematic shooting stars across the entire Milky Way */
+            if (now >= nextSkyMeteorTs && skyMeteors.length < 2) {
+              nextSkyMeteorTs = now + 3200 + Math.random() * 4400;
+              skyMeteors.push({
+                x: w * (0.06 + Math.random() * 0.68),
+                y: h * (0.05 + Math.random() * 0.46),
+                vx: 300 + Math.random() * 240,
+                vy: 90 + Math.random() * 82,
+                life: 1.0
+              });
+            }
+            for (var m = skyMeteors.length - 1; m >= 0; m--) {
+              var mt = skyMeteors[m];
+              mt.x += mt.vx * 0.016; mt.y += mt.vy * 0.016; mt.life -= 0.020;
+              if (mt.life <= 0 || mt.x > w + 100 || mt.y > h + 60) { skyMeteors.splice(m, 1); continue; }
+              var tx = mt.x - mt.vx * 0.28, ty = mt.y - mt.vy * 0.28;
+              var mg = ctx.createLinearGradient(mt.x, mt.y, tx, ty);
+              mg.addColorStop(0, 'rgba(255, 255, 255, ' + (mt.life * 0.98).toFixed(2) + ')');
+              mg.addColorStop(0.35, 'rgba(186, 230, 253, ' + (mt.life * 0.65).toFixed(2) + ')');
+              mg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+              ctx.strokeStyle = mg; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(tx, ty); ctx.stroke();
             }
           } catch (_) {}
         }
@@ -2251,17 +2255,6 @@
       }
 
       function startWelcomePrismVisualizer() {
-        var glCv = document.getElementById('welcomeGalaxyGL');
-        var latestCardEnergy = 0;
-        if (glCv) {
-          cardGalaxyCtrl = createCinematicGalaxyGL(glCv, {
-            starCount: (window.innerWidth || 1024) < 768 ? 8000 : 16500,
-            dustCount: (window.innerWidth || 1024) < 768 ? 500 : 1150,
-            pitchRad: 0.96, rollRad: -0.34, camDist: 2.38, yOffset: 0.02, parallax: 0.24,
-            getEnergy: function () { return latestCardEnergy; }
-          });
-        }
-
         var cv = document.getElementById('welcomePrismCanvas');
         if (!cv) return;
         var ctx = null;
@@ -2269,8 +2262,6 @@
         if (!ctx) return;
 
         var smoothRing = new Float32Array(56);
-        var shootingStars = [];
-        var nextMeteorTs = performance.now() + 1800;
 
         function frame(now) {
           requestAnimationFrame(frame);
@@ -2297,7 +2288,6 @@
             }
             state.visualPulse *= 0.93;
             var energy = Math.min(1, bass + (state.voicePlaying ? (0.24 + 0.16 * Math.abs(Math.sin(t * 7.2))) : 0) + state.visualPulse * 0.45);
-            latestCardEnergy = energy;
 
             var cx = w * 0.5, cy = h * 0.28;
             var emblemEl = document.getElementById('welcomeEmblemHalo');
@@ -2307,29 +2297,6 @@
                 cx = (er.left - rect.left) + er.width * 0.5;
                 cy = (er.top - rect.top) + er.height * 0.5;
               }
-            }
-
-            if (now >= nextMeteorTs && shootingStars.length < 2) {
-              nextMeteorTs = now + 3200 + Math.random() * 4600;
-              shootingStars.push({
-                x: w * (0.06 + Math.random() * 0.65),
-                y: h * (0.05 + Math.random() * 0.34),
-                vx: 290 + Math.random() * 220,
-                vy: 86 + Math.random() * 78,
-                life: 1.0
-              });
-            }
-            for (var m = shootingStars.length - 1; m >= 0; m--) {
-              var mt = shootingStars[m];
-              mt.x += mt.vx * 0.016; mt.y += mt.vy * 0.016; mt.life -= 0.022;
-              if (mt.life <= 0 || mt.x > w + 90 || mt.y > h + 40) { shootingStars.splice(m, 1); continue; }
-              var tx = mt.x - mt.vx * 0.26, ty = mt.y - mt.vy * 0.26;
-              var mg = ctx.createLinearGradient(mt.x, mt.y, tx, ty);
-              mg.addColorStop(0, 'rgba(255, 255, 255, ' + (mt.life * 0.98).toFixed(2) + ')');
-              mg.addColorStop(0.35, 'rgba(186, 230, 253, ' + (mt.life * 0.65).toFixed(2) + ')');
-              mg.addColorStop(1, 'rgba(56, 189, 248, 0)');
-              ctx.strokeStyle = mg; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
-              ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(tx, ty); ctx.stroke();
             }
 
             var flareAlpha = isLive ? (0.26 + energy * 0.28) : 0.14;
@@ -2662,7 +2629,7 @@
       }
 
       function boot() {
-        window.__COERJ_PORTAL_VERSION = '2027.335';
+        window.__COERJ_PORTAL_VERSION = '2027.342';
         safeRun(bindSafeLogos);
         safeRun(function () { applyTheme(state.isDark); });
         safeRun(function () { applyLanguage(state.lang); });
