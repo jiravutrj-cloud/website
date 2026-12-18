@@ -6,9 +6,10 @@
   All Rights Reserved.
 
   Project: organ cloud 2.0 — Official Portal Gateway (coerj.com/index.html)
-  Version: v2027.342 (Full-Screen Unified Cinema Milky Way: Removed Outer
-                      Viewport Ambient Edge Glow for 100% Boundless Frame)
-  Concept: Boundless cosmic Milky Way sanctuary symbolizing next-generation clinical innovation.
+  Version: v2027.350 (Dual Full-Screen Cosmic Engine: Milky Way + 3D Spiral Galaxy
+                      Seamless Blend & Switcher + Unified Solar Wordmark "welcome"
+                      on Welcome Gate & Main Stage + EDM Apple Keynote 124 BPM)
+  Concept: Boundless cosmic sanctuary uniting 3D Spiral Galaxy & IMAX Milky Way.
   ============================================================================
 -->
 <html lang="th" data-theme="dark">
@@ -23,10 +24,10 @@
   <meta name="description" content="organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ (เว็บไซต์ประชาชน, กายวิภาค 3 มิติ 8 อวัยวะ, สถาบันเรียนรู้ออนไลน์ 20 บทเรียน และห้องฝึก 3 มิติคุณฌิชา)" />
   <title>organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme, Language Sync & Safe Real-Host Companion Loader -->
+  <!-- 1. Instant Theme, Language, Cosmos Mode Sync & Safe Real-Host Companion Loader -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027345';
+      window.__COERJ_PORTAL_VER = '2027350';
       try {
         var qp = new URLSearchParams(window.location.search);
         var pTheme = qp.get('theme');
@@ -40,9 +41,13 @@
         document.documentElement.setAttribute('lang', lang);
         window.__COERJ_PORTAL_INIT_LANG = lang;
         window.__COERJ_PORTAL_SKIP_GATE = qp.get('view') === 'cards';
+
+        var savedCosmos = localStorage.getItem('rjcloud_portal_cosmos_v1') || 'dual';
+        window.__COERJ_PORTAL_COSMOS_MODE = (savedCosmos === 'milkyway' || savedCosmos === 'spiral' || savedCosmos === 'dual') ? savedCosmos : 'dual';
       } catch (_) {
         window.__COERJ_PORTAL_INIT_LANG = 'th';
         window.__COERJ_PORTAL_SKIP_GATE = false;
+        window.__COERJ_PORTAL_COSMOS_MODE = 'dual';
       }
 
       try {
@@ -99,7 +104,7 @@
 
   <style>
     /* ========================================================================
-     * 1. DESIGN TOKENS — SEAMLESS COSMIC MILKY WAY + SPATIAL LIQUID GLASS
+     * 1. DESIGN TOKENS — DUAL COSMIC BACKDROP + SPATIAL LIQUID GLASS
      * ======================================================================== */
     :root, html[data-theme="dark"] {
       --bg-page: #020510;
@@ -121,7 +126,6 @@
       --modal-bg: rgba(9, 15, 30, 0.90);
     }
 
-    /* Twilight-Cosmic Light Variant: stays seamlessly blended with Milky Way cosmos */
     html[data-theme="light"] {
       --bg-page: #050a18;
       --nav-bg: rgba(8, 16, 36, 0.52);
@@ -153,17 +157,22 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Anuphan", sans-serif;
       background-color: var(--bg-page);
       background-image:
-        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(14, 28, 64, 0.42) 0%, transparent 66%),
-        radial-gradient(ellipse 68% 52% at 15% 78%, rgba(56, 189, 248, 0.12) 0%, transparent 62%),
-        radial-gradient(ellipse 68% 52% at 85% 68%, rgba(168, 85, 247, 0.12) 0%, transparent 62%),
+        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(14, 28, 64, 0.36) 0%, transparent 66%),
         linear-gradient(180deg, #02040c 0%, #030714 48%, #04091a 100%);
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
       transition: background-color 0.35s ease, color 0.3s ease;
     }
     body.is-intro-active { overflow: hidden; }
+    body.is-intro-active #portalTopBar,
+    body.is-intro-active #welcomeCard,
+    body.is-intro-active #portalBodyShell {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-    /* Persistent Full-Page IMAX Milky Way Cosmic Layer behind Hero & Bento Cards */
+    /* Unified Full-Viewport Dual Cosmic Layers (Zero Split Line, Shared by Gate & Portal) */
     #pageMilkyWayBackdrop {
       position: fixed;
       inset: 0;
@@ -172,6 +181,18 @@
       z-index: 0;
       pointer-events: none;
       display: block;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #pageSpiralGalaxyGL {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+      mix-blend-mode: screen;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .serif-emerald-gold {
@@ -186,30 +207,25 @@
     }
 
     /* ========================================================================
-     * 2. FRAMELESS BOUNDLESS CINEMA 3D GALAXY WELCOME GATE
+     * 2. FRAMELESS BOUNDLESS WELCOME GATE (SHARES UNIFIED DUAL COSMOS BACKDROP)
      * ======================================================================== */
     #welcomeGateOverlay {
       position: fixed; inset: 0; z-index: 80;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: max(18px, env(safe-area-inset-top, 18px)) 20px max(26px, env(safe-area-inset-bottom, 26px));
       overflow-y: auto;
-      background:
-        radial-gradient(ellipse 76% 62% at 50% 48%, rgba(18, 32, 68, 0.34) 0%, rgba(3, 6, 15, 0.88) 70%, #010207 100%),
-        #010207;
+      background: transparent;
       color: #f8fafc;
       transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #welcomeGateOverlay.is-closing {
       opacity: 0;
-      transform: scale(1.07);
+      transform: scale(1.06);
       pointer-events: none;
     }
-    #gateGalaxyCanvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: block;
-    }
     .gate-cinema-vignette {
-      position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background: radial-gradient(ellipse 78% 72% at 50% 48%, transparent 38%, rgba(1, 3, 9, 0.72) 100%);
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse 80% 74% at 50% 48%, transparent 38%, rgba(1, 3, 9, 0.54) 100%);
     }
 
     .gate-boundless-stage {
@@ -217,7 +233,7 @@
       width: min(94vw, 680px);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center;
-      gap: 20px;
+      gap: 18px;
       padding: 16px 0;
       background: transparent;
       border: none;
@@ -236,28 +252,6 @@
     @keyframes floatEmblem {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
-    }
-
-    .welcome-title-grad {
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      background: linear-gradient(
-        102deg,
-        #fffbeb 0%,
-        #fde68a 18%,
-        #f59e0b 32%,
-        #ffffff 48%,
-        #bae6fd 66%,
-        #fbcfe8 82%,
-        #fde68a 100%
-      );
-      background-size: 240% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-      animation: solarTextFlow 6.5s ease-in-out infinite;
     }
 
     .welcome-horizon-beam {
@@ -324,7 +318,6 @@
       border-color: rgba(255, 255, 255, 0.52);
     }
 
-    /* Specular glass light sheen sweeping smoothly across button surface */
     .liquid-glass-btn::before,
     .ivory-portal-btn::before,
     .welcome-prism-cta::before,
@@ -413,7 +406,7 @@
       padding: max(10px, env(safe-area-inset-top, 10px)) 16px 10px;
       background: transparent;
       border-bottom: 1px solid transparent;
-      transition: background 0.32s ease, backdrop-filter 0.32s ease, border-color 0.32s ease;
+      transition: background 0.32s ease, backdrop-filter 0.32s ease, border-color 0.32s ease, opacity 0.45s ease;
     }
     .floating-top-bar.is-scrolled {
       background: var(--nav-bg);
@@ -513,6 +506,7 @@
       border: none;
       border-radius: 0;
       box-shadow: none;
+      transition: opacity 0.45s ease;
     }
     #welcomePrismCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: block;
@@ -528,7 +522,7 @@
     }
 
     /* ========================================================================
-     * 6. SOLAR CORONA WORDMARK ("welcome" — ZERO GHOSTING / NO OVERLAP)
+     * 6. SOLAR CORONA WORDMARK ("welcome" — UNIFIED ON BOTH GATE & STAGE)
      *    Uses zero CSS filter on clipped text spans to avoid Chromium ghosting!
      * ======================================================================== */
     .solar-wordmark-stage {
@@ -688,7 +682,7 @@
     }
 
     /* ========================================================================
-     * 7. SEAMLESS COSMIC SPATIAL GLASS BENTO CARDS (HARMONIZED WITH MILKY WAY)
+     * 7. SEAMLESS COSMIC SPATIAL GLASS BENTO CARDS
      * ======================================================================== */
     .portal-body-shell {
       position: relative; z-index: 10;
@@ -810,14 +804,14 @@
   </style>
 </head>
 <body>
-  <!-- PERSISTENT FULL-PAGE CINEMA MILKY WAY BACKDROP (HERO + BENTO HARMONY) -->
+  <!-- UNIFIED FULL-VIEWPORT DUAL COSMIC BACKDROP (MILKY WAY + 3D SPIRAL GALAXY) -->
   <canvas id="pageMilkyWayBackdrop" aria-hidden="true"></canvas>
+  <canvas id="pageSpiralGalaxyGL" aria-hidden="true"></canvas>
 
   <!-- ========================================================================
-       FRAMELESS CINEMA 3D GALAXY WELCOME GATE (NO BOX • PURE OPEN COSMOS)
+       FRAMELESS CINEMA WELCOME GATE (UNIFIED SOLAR "welcome" + DUAL COSMOS)
        ======================================================================== -->
   <div id="welcomeGateOverlay" role="dialog" aria-modal="true" aria-label="Welcome to organ cloud 2.0">
-    <canvas id="gateGalaxyCanvas" aria-hidden="true"></canvas>
     <div class="gate-cinema-vignette" aria-hidden="true"></div>
 
     <!-- Top Floating Edge Controls -->
@@ -825,7 +819,10 @@
       <div class="font-mono text-[10.5px] font-semibold tracking-[0.24em] uppercase text-sky-200/85">
         ✦ ORGAN CLOUD 2.0 • BOUNDLESS
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnGateCosmos" type="button" class="cosmic-pill !px-3 text-[11px]" title="สลับฉากหลังอวกาศ (ทั้งคู่ / ทางช้างเผือก / กาแล็กซี 3D)">
+          <span data-cosmos-lbl="1">✨ ผสานทั้งคู่</span>
+        </button>
         <div id="gateLangSwitch" class="lang-switch" data-lang="th">
           <span class="lang-thumb" aria-hidden="true"></span>
           <button type="button" data-set-lang="th" class="lang-opt is-active">TH</button>
@@ -837,7 +834,7 @@
       </div>
     </div>
 
-    <!-- Center Floating Frameless Welcome Typography -->
+    <!-- Center Floating Frameless Welcome Typography (Matched to Solar Wordmark Stage) -->
     <div class="gate-boundless-stage">
       <div class="emblem-halo-free">
         <img
@@ -848,12 +845,18 @@
         />
       </div>
 
-      <div class="space-y-3">
+      <div class="space-y-2.5">
         <div class="font-mono text-[11px] font-semibold tracking-[0.34em] uppercase text-sky-300/90">
           BEYOND BOUNDARIES • STANDARD 2027
         </div>
-        <h1 class="welcome-title-grad font-display text-5xl sm:text-7xl leading-none m-0">WELCOME</h1>
-        <p id="gateSubText" class="text-sm sm:text-lg font-normal leading-relaxed max-w-xl mx-auto m-0 text-slate-200/90 whitespace-pre-line" style="text-shadow:0 2px 18px rgba(0,0,0,0.85);">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ
+        <div class="solar-wordmark-stage">
+          <div class="solar-corona-glow" aria-hidden="true"></div>
+          <div class="solar-ray-beam" aria-hidden="true"></div>
+          <h1 class="keynote-prism-word text-6xl sm:text-8xl leading-[0.95] m-0" aria-label="welcome">
+            <span class="solar-word-seg">we</span><span class="solar-one-wrap"><span class="solar-one-halo" aria-hidden="true"></span><span class="solar-one-l">l</span><span class="solar-l-flare" aria-hidden="true"></span></span><span class="solar-word-seg">come</span>
+          </h1>
+        </div>
+        <p id="gateSubText" class="text-sm sm:text-lg font-normal leading-relaxed max-w-xl mx-auto m-0 text-slate-200/95 whitespace-pre-line" style="text-shadow:0 2px 18px rgba(0,0,0,0.85);">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ
 โรงพยาบาลราชวิถี กรมการแพทย์</p>
       </div>
 
@@ -899,6 +902,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnPortalCosmos" type="button" class="cosmic-pill !px-3 text-[11px]" title="สลับฉากหลังอวกาศ (ทั้งคู่ / ทางช้างเผือก / กาแล็กซี 3D)">
+          <span data-cosmos-lbl="1">✨ ผสานทั้งคู่</span>
+        </button>
+
         <button id="btnHeaderVoice" type="button" class="cosmic-pill">
           <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
           <span id="headerVoiceLbl" class="hidden sm:inline">เสียง Keynote</span>
@@ -918,8 +925,7 @@
   </header>
 
   <!-- ========================================================================
-       FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard)
-       100% Transparent Stage Floating Directly Over Full-Screen Milky Way
+       FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard — 100% TRANSPARENT)
        ======================================================================== -->
   <section id="welcomeCard" aria-label="Welcome Boundless Cinema Galaxy Stage">
     <canvas id="welcomePrismCanvas" aria-hidden="true"></canvas>
@@ -1099,14 +1105,14 @@
   </div>
 
   <!-- ========================================================================
-       PORTAL RUNTIME (v2027.335 — FULL SELF-CONTAINED ZERO-ERROR RUNTIME)
+       PORTAL RUNTIME (v2027.350 — DUAL COSMIC BACKDROP + ZERO-ERROR RUNTIME)
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       var WORKER_URL = 'https://organ-cloud-api.jiravut-rj.workers.dev';
-      var AUDIO_VER = '2027345';
+      var AUDIO_VER = '2027350';
       var SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
       var LOGO_URL = 'https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png';
       var LOGO_FALLBACK_URL = 'https://placehold.co/96x96/ffffff/db2777?text=RJ';
@@ -1126,6 +1132,12 @@
           welcomePlayIdle: 'เปิดเสียงต้อนรับ Keynote (24kHz)',
           welcomePlayStop: 'หยุดเสียงต้อนรับ Keynote',
           bgmLabel: 'ดนตรี Keynote',
+          cosmosDual: '✨ ผสานทั้งคู่',
+          cosmosMilky: '🌌 ทางช้างเผือก',
+          cosmosSpiral: '🌀 กาแล็กซี 3D',
+          cosmosToastDual: '✨ ฉากหลัง: ผสานทางช้างเผือก + กาแล็กซีเกลียว 3 มิติ',
+          cosmosToastMilky: '🌌 ฉากหลัง: ทางช้างเผือก IMAX เต็มจอ',
+          cosmosToastSpiral: '🌀 ฉากหลัง: กาแล็กซีเกลียว 3 มิติ (WebGL)',
           webDesc: 'หอสังเกตการณ์กายวิภาค 3 มิติครบ 8 อวัยวะ, สถิติสภากาชาดไทย, ไข 4 ข้อข้องใจ และคลังวิดีโอทีมสหวิชาชีพ MDT',
           webCta: 'เข้าสู่หน้าเว็บไซต์หลัก',
           nichaDesc: 'สถาบันเรียนรู้ออนไลน์ 20 บทเรียนคลินิก พร้อมห้องฝึกสื่อสาร 3 มิติคุณฌิชา 10 สเต็ป, ผู้ช่วย AI น้องน้ำ 3D และใบประกาศฯ QR 2 ภาษา',
@@ -1148,6 +1160,12 @@
           welcomePlayIdle: 'Play Keynote Welcome (24kHz)',
           welcomePlayStop: 'Stop Keynote Welcome',
           bgmLabel: 'Keynote Music',
+          cosmosDual: '✨ Dual Cosmos',
+          cosmosMilky: '🌌 Milky Way',
+          cosmosSpiral: '🌀 3D Spiral',
+          cosmosToastDual: '✨ Backdrop: Milky Way + 3D Spiral Galaxy Blend',
+          cosmosToastMilky: '🌌 Backdrop: Full-Screen IMAX Milky Way',
+          cosmosToastSpiral: '🌀 Backdrop: 3D WebGL Spiral Galaxy',
           webDesc: 'Interactive 3D Anatomy Observatory across all 8 organs, Thai Red Cross live stats, Myth vs. Fact, and MDT clinical videos.',
           webCta: 'Open Main Website',
           nichaDesc: '20-module e-Learning Academy featuring the 10-step 3D Khun Nicha Skill Lab, Nong Nam 3D AI, and bilingual QR certification.',
@@ -1217,6 +1235,7 @@
         lang: window.__COERJ_PORTAL_INIT_LANG === 'en' ? 'en' : 'th',
         isDark: (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark',
         gateOpen: !window.__COERJ_PORTAL_SKIP_GATE,
+        cosmosMode: window.__COERJ_PORTAL_COSMOS_MODE || 'dual', // 'dual' | 'milkyway' | 'spiral'
         voicePlaying: false,
         bgmEnabled: true,
         bgmActive: false,
@@ -1229,7 +1248,8 @@
       var voiceToken = 0;
       var audioCache = {};
       var toastTimer = null;
-      var gateGalaxyCtrl = null;
+      var milkyWayCtrl = null;
+      var spiralGalaxyCtrl = null;
       var sfxCtx = null;
 
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -1240,7 +1260,6 @@
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      // Cross-browser rounded rect helper (safe on all mobile WebViews)
       function drawRoundedRect(ctx, x, y, w, h, r) {
         var rad = Math.min(r, w * 0.5, h * 0.5);
         ctx.beginPath();
@@ -1633,7 +1652,7 @@
       }
 
       // ======================================================================
-      // 5. ULTIMATE IMAX CINEMA MILKY WAY & 3D WEBGL GALAXY ENGINE
+      // 5. UNIFIED DUAL FULL-SCREEN COSMIC ENGINE (MILKY WAY + 3D SPIRAL GALAXY)
       // ======================================================================
       function startPageMilkyWayCosmos() {
         var cv = document.getElementById('pageMilkyWayBackdrop');
@@ -1642,6 +1661,7 @@
         try { ctx = cv.getContext('2d'); } catch (_) { ctx = null; }
         if (!ctx) return null;
 
+        var paused = false;
         var offCv = document.createElement('canvas');
         var offCtx = null;
         try { offCtx = offCv.getContext('2d'); } catch (_) { offCtx = null; }
@@ -1661,7 +1681,7 @@
           offCv.height = h;
           builtW = w;
           builtH = h;
-          var rng = makeRng(20270341);
+          var rng = makeRng(20270350);
           var g = offCtx;
 
           var bg = g.createRadialGradient(w * 0.52, h * 0.42, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.96);
@@ -1723,15 +1743,14 @@
             g.restore();
           }
 
-          /* Smooth feathered Galactic Core (scaled circle so alpha hits 0.0 cleanly with zero oval edge) */
           var coreRad = Math.min(w, h) * 0.40;
           g.save();
           g.translate(-span * 0.03, 0);
           g.scale(1.48, 0.72);
           var coreG = g.createRadialGradient(0, 0, coreRad * 0.02, 0, 0, coreRad);
-          coreG.addColorStop(0.00, 'rgba(255, 250, 232, 0.58)');
-          coreG.addColorStop(0.20, 'rgba(253, 224, 146, 0.34)');
-          coreG.addColorStop(0.46, 'rgba(245, 158, 11, 0.14)');
+          coreG.addColorStop(0.00, 'rgba(255, 250, 232, 0.56)');
+          coreG.addColorStop(0.20, 'rgba(253, 224, 146, 0.32)');
+          coreG.addColorStop(0.46, 'rgba(245, 158, 11, 0.13)');
           coreG.addColorStop(0.74, 'rgba(99, 102, 241, 0.05)');
           coreG.addColorStop(1.00, 'rgba(2, 5, 16, 0)');
           g.fillStyle = coreG;
@@ -1766,8 +1785,8 @@
           }
 
           var sPal = ['#ffffff', '#fffbeb', '#fde68a', '#bae6fd', '#93c5fd', '#e9d5ff', '#fbcfe8'];
-          for (var s = 0; s < 3800; s++) {
-            var inBand = s < 2700;
+          for (var s = 0; s < 3600; s++) {
+            var inBand = s < 2550;
             var sx, sy;
             if (inBand) {
               var su = (rng() - 0.5) * 2.0;
@@ -1804,11 +1823,11 @@
         var rngHero = makeRng(998877);
         var heroStars = [];
         var hCols = ['#ffffff', '#bae6fd', '#fde68a', '#fbcfe8', '#a5b4fc'];
-        for (var hs = 0; hs < 88; hs++) {
+        for (var hs = 0; hs < 84; hs++) {
           heroStars.push({
             x: rngHero(), y: rngHero(),
-            r: hs < 24 ? (1.4 + rngHero() * 1.5) : (0.7 + rngHero() * 0.9),
-            spike: hs < 24,
+            r: hs < 22 ? (1.4 + rngHero() * 1.5) : (0.7 + rngHero() * 0.9),
+            spike: hs < 22,
             col: hCols[hs % hCols.length],
             ph: rngHero() * 6.283,
             spd: 1.2 + rngHero() * 2.0,
@@ -1829,7 +1848,7 @@
 
         function renderBackdrop(now) {
           requestAnimationFrame(renderBackdrop);
-          if (document.hidden) return;
+          if (paused || document.hidden) return;
           try {
             var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
             var w = Math.max(320, window.innerWidth || 1024);
@@ -1883,7 +1902,6 @@
               ctx.restore();
             }
 
-            /* Full-screen cinematic shooting stars across the entire Milky Way */
             if (now >= nextSkyMeteorTs && skyMeteors.length < 2) {
               nextSkyMeteorTs = now + 3200 + Math.random() * 4400;
               skyMeteors.push({
@@ -1909,6 +1927,10 @@
           } catch (_) {}
         }
         requestAnimationFrame(renderBackdrop);
+
+        return {
+          setPaused: function (p) { paused = Boolean(p); }
+        };
       }
 
       function createCinematicGalaxyGL(canvasEl, options) {
@@ -1916,26 +1938,32 @@
         var opts = options || {};
         var active = true;
         var paused = Boolean(opts.startPaused);
-        var warp = 0, warpTarget = 0;
+        var warp = 0, warpTarget = 0, warpResetTimer = null;
         var tiltX = 0, tiltY = 0, targetTiltX = 0, targetTiltY = 0;
         var energySmooth = 0;
 
         var isMobile = (window.innerWidth || 1024) < 768;
-        var starCount = opts.starCount || (isMobile ? 6000 : 14000);
-        var dustCount = opts.dustCount || (isMobile ? 450 : 1050);
-        var pitchRad = opts.pitchRad !== undefined ? opts.pitchRad : 0.94;
-        var rollRad = opts.rollRad !== undefined ? opts.rollRad : -0.24;
-        var camDistBase = opts.camDist !== undefined ? opts.camDist : 2.52;
-        var yOffset = opts.yOffset !== undefined ? opts.yOffset : 0.0;
+        var starCount = opts.starCount || (isMobile ? 7500 : 16500);
+        var dustCount = opts.dustCount || (isMobile ? 480 : 1150);
+        var pitchRad = opts.pitchRad !== undefined ? opts.pitchRad : 0.90;
+        var rollRad = opts.rollRad !== undefined ? opts.rollRad : -0.22;
+        var camDistBase = opts.camDist !== undefined ? opts.camDist : 2.48;
+        var yOffset = opts.yOffset !== undefined ? opts.yOffset : 0.02;
 
         var onPtrMove = function (ev) {
           if (paused || !active) return;
           var w = Math.max(1, window.innerWidth || 1024);
           var h = Math.max(1, window.innerHeight || 768);
-          targetTiltX = ((ev.clientX / w) - 0.5) * (opts.parallax || 0.24);
-          targetTiltY = ((ev.clientY / h) - 0.5) * (opts.parallax || 0.18);
+          targetTiltX = ((ev.clientX / w) - 0.5) * (opts.parallax || 0.26);
+          targetTiltY = ((ev.clientY / h) - 0.5) * (opts.parallax || 0.20);
         };
         window.addEventListener('pointermove', onPtrMove, { passive: true });
+
+        function pulseWarp() {
+          warpTarget = 1.0;
+          clearTimeout(warpResetTimer);
+          warpResetTimer = setTimeout(function () { warpTarget = 0.0; }, 680);
+        }
 
         function start2DFallback() {
           var ctx2d = null;
@@ -1959,23 +1987,22 @@
             requestAnimationFrame(frame2d);
             if (paused || document.hidden) return;
             try {
-              var rect = canvasEl.parentElement ? canvasEl.parentElement.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
               var dpr = Math.min(window.devicePixelRatio || 1, 2);
-              var w = Math.max(240, Math.round(rect.width || 640));
-              var h = Math.max(200, Math.round(rect.height || 360));
+              var w = Math.max(320, Math.round(window.innerWidth || 1024));
+              var h = Math.max(320, Math.round(window.innerHeight || 768));
               if (canvasEl.width !== Math.round(w * dpr) || canvasEl.height !== Math.round(h * dpr)) {
                 canvasEl.width = Math.round(w * dpr); canvasEl.height = Math.round(h * dpr);
               }
               ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
               ctx2d.clearRect(0, 0, w, h);
               var t = (now || 0) * 0.001;
-              warp += (warpTarget - warp) * 0.08;
+              warp += (warpTarget - warp) * 0.075;
               var cx = w * 0.5, cy = h * (0.5 + yOffset * 0.5), sc = Math.max(w, h) * (0.50 + warp * 0.35);
-              var coreG = ctx2d.createRadialGradient(cx, cy, 4, cx, cy, sc * 0.58);
-              coreG.addColorStop(0.0, 'rgba(255, 248, 224, 0.80)');
-              coreG.addColorStop(0.24, 'rgba(251, 191, 36, 0.32)');
-              coreG.addColorStop(0.54, 'rgba(56, 189, 248, 0.16)');
-              coreG.addColorStop(0.80, 'rgba(139, 92, 246, 0.08)');
+              var coreG = ctx2d.createRadialGradient(cx, cy, 4, cx, cy, sc * 0.56);
+              coreG.addColorStop(0.0, 'rgba(255, 248, 224, 0.72)');
+              coreG.addColorStop(0.24, 'rgba(251, 191, 36, 0.28)');
+              coreG.addColorStop(0.54, 'rgba(56, 189, 248, 0.14)');
+              coreG.addColorStop(0.80, 'rgba(139, 92, 246, 0.06)');
               coreG.addColorStop(1.0, 'rgba(2, 4, 12, 0)');
               ctx2d.fillStyle = coreG; ctx2d.fillRect(0, 0, w, h);
               for (var k = 0; k < fallbackStars.length; k++) {
@@ -1993,7 +2020,7 @@
           requestAnimationFrame(frame2d);
           return {
             setPaused: function (p) { paused = Boolean(p); },
-            triggerWarp: function () { warpTarget = 1.0; },
+            triggerWarp: pulseWarp,
             stop: function () { active = false; window.removeEventListener('pointermove', onPtrMove); }
           };
         }
@@ -2092,7 +2119,6 @@
           return { lum: lum, dust: dust };
         }
 
-        // Strict WebGL1 Precision Matching: uEnergy & varyings use mediump in BOTH VS & FS
         var vsSrc = [
           'precision highp float;',
           'attribute vec3 aPos;',
@@ -2218,10 +2244,9 @@
           requestAnimationFrame(renderGL);
           if (paused || document.hidden) return;
           try {
-            var rect = canvasEl.parentElement ? canvasEl.parentElement.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
             var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var w = Math.max(240, Math.round(rect.width || window.innerWidth || 960));
-            var h = Math.max(200, Math.round(rect.height || window.innerHeight || 600));
+            var w = Math.max(320, Math.round(window.innerWidth || 1024));
+            var h = Math.max(320, Math.round(window.innerHeight || 768));
             var rw = Math.round(w * dpr), rh = Math.round(h * dpr);
             if (canvasEl.width !== rw || canvasEl.height !== rh) { canvasEl.width = rw; canvasEl.height = rh; }
 
@@ -2229,7 +2254,7 @@
             energySmooth += (rawEnergy - energySmooth) * 0.14;
             tiltX += (targetTiltX - tiltX) * 0.055;
             tiltY += (targetTiltY - tiltY) * 0.055;
-            warp += (warpTarget - warp) * 0.075;
+            warp += (warpTarget - warp) * 0.068;
 
             gl.viewport(0, 0, rw, rh);
             gl.clearColor(0, 0, 0, 0);
@@ -2258,20 +2283,56 @@
 
         return {
           setPaused: function (p) { paused = Boolean(p); },
-          triggerWarp: function () { warpTarget = 1.0; },
+          triggerWarp: pulseWarp,
           stop: function () { active = false; window.removeEventListener('pointermove', onPtrMove); }
         };
       }
 
-      function initGateSpiralGalaxy() {
-        var cv = document.getElementById('gateGalaxyCanvas');
-        if (!cv) return null;
-        return createCinematicGalaxyGL(cv, {
-          starCount: (window.innerWidth || 1024) < 768 ? 8000 : 17000,
-          dustCount: (window.innerWidth || 1024) < 768 ? 550 : 1250,
-          pitchRad: 0.90, rollRad: -0.22, camDist: 2.48, yOffset: 0.02, parallax: 0.30,
-          getEnergy: function () { return state.visualPulse * 0.6; }
+      function applyCosmosMode(mode, notify) {
+        var next = (mode === 'milkyway' || mode === 'spiral' || mode === 'dual') ? mode : 'dual';
+        state.cosmosMode = next;
+        try { localStorage.setItem('rjcloud_portal_cosmos_v1', next); } catch (_) {}
+
+        var mwEl = document.getElementById('pageMilkyWayBackdrop');
+        var spEl = document.getElementById('pageSpiralGalaxyGL');
+
+        if (next === 'dual') {
+          if (mwEl) mwEl.style.opacity = '1';
+          if (spEl) { spEl.style.opacity = '0.78'; spEl.style.mixBlendMode = 'screen'; }
+          if (milkyWayCtrl) milkyWayCtrl.setPaused(false);
+          if (spiralGalaxyCtrl) spiralGalaxyCtrl.setPaused(false);
+        } else if (next === 'milkyway') {
+          if (mwEl) mwEl.style.opacity = '1';
+          if (spEl) { spEl.style.opacity = '0'; }
+          if (milkyWayCtrl) milkyWayCtrl.setPaused(false);
+          if (spiralGalaxyCtrl) spiralGalaxyCtrl.setPaused(true);
+        } else {
+          if (mwEl) mwEl.style.opacity = '0';
+          if (spEl) { spEl.style.opacity = '1'; spEl.style.mixBlendMode = 'normal'; }
+          if (milkyWayCtrl) milkyWayCtrl.setPaused(true);
+          if (spiralGalaxyCtrl) spiralGalaxyCtrl.setPaused(false);
+        }
+
+        syncCosmosLabels();
+        if (notify) {
+          var t = getT();
+          playCrystalChime(next === 'dual');
+          showToast(next === 'dual' ? t.cosmosToastDual : (next === 'milkyway' ? t.cosmosToastMilky : t.cosmosToastSpiral));
+        }
+      }
+
+      function syncCosmosLabels() {
+        var t = getT();
+        var lbl = state.cosmosMode === 'dual' ? t.cosmosDual : (state.cosmosMode === 'milkyway' ? t.cosmosMilky : t.cosmosSpiral);
+        document.querySelectorAll('[data-cosmos-lbl]').forEach(function (el) {
+          el.textContent = lbl;
         });
+      }
+
+      function cycleCosmosMode() {
+        var order = ['dual', 'milkyway', 'spiral'];
+        var idx = (order.indexOf(state.cosmosMode) + 1) % order.length;
+        applyCosmosMode(order[idx], true);
       }
 
       function startWelcomePrismVisualizer() {
@@ -2285,7 +2346,7 @@
 
         function frame(now) {
           requestAnimationFrame(frame);
-          if (document.hidden) return;
+          if (document.hidden || state.gateOpen) return;
           try {
             var parent = cv.parentElement;
             if (!parent) return;
@@ -2523,6 +2584,7 @@
         var lConf = document.getElementById('linkOpenConference');
         if (lConf) lConf.href = window.__COERJ_IS_REAL_HOST ? ('./conference.html' + q) : ('https://www.coerj.com/conference.html' + q);
 
+        syncCosmosLabels();
         syncAudioUi();
         if (changed && opts && opts.fromUser) {
           playCrystalChime(lang === 'en');
@@ -2580,17 +2642,14 @@
         var shell = document.getElementById('portalBodyShell');
         state.gateOpen = false;
         state.visualPulse = 1.0;
-        if (gateGalaxyCtrl && typeof gateGalaxyCtrl.triggerWarp === 'function') {
-          gateGalaxyCtrl.triggerWarp();
+        if (spiralGalaxyCtrl && typeof spiralGalaxyCtrl.triggerWarp === 'function') {
+          spiralGalaxyCtrl.triggerWarp();
         }
         document.body.classList.remove('is-intro-active');
         if (shell) shell.classList.remove('is-intro-waiting');
         if (gate) {
           gate.classList.add('is-closing');
-          setTimeout(function () {
-            gate.classList.add('hidden');
-            if (gateGalaxyCtrl) gateGalaxyCtrl.stop();
-          }, 620);
+          setTimeout(function () { gate.classList.add('hidden'); }, 620);
         }
         if (withAudio) startKeynoteWelcomeExperience();
       }
@@ -2605,6 +2664,11 @@
         ['btnPortalTheme', 'btnGateTheme'].forEach(function (id) {
           var b = document.getElementById(id);
           if (b) b.addEventListener('click', function () { applyTheme(!state.isDark); });
+        });
+
+        ['btnGateCosmos', 'btnPortalCosmos'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b) b.addEventListener('click', cycleCosmosMode);
         });
 
         var gAud = document.getElementById('btnGateEnterAudio');
@@ -2649,13 +2713,26 @@
       }
 
       function boot() {
-        window.__COERJ_PORTAL_VERSION = '2027.345';
+        window.__COERJ_PORTAL_VERSION = '2027.350';
         safeRun(bindSafeLogos);
         safeRun(function () { applyTheme(state.isDark); });
         safeRun(function () { applyLanguage(state.lang); });
         safeRun(bindEvents);
         safeRun(function () { updateClocks(); setInterval(updateClocks, 1000); });
-        safeRun(startPageMilkyWayCosmos);
+
+        safeRun(function () { milkyWayCtrl = startPageMilkyWayCosmos(); });
+        safeRun(function () {
+          var glCv = document.getElementById('pageSpiralGalaxyGL');
+          if (glCv) {
+            spiralGalaxyCtrl = createCinematicGalaxyGL(glCv, {
+              starCount: (window.innerWidth || 1024) < 768 ? 7500 : 16500,
+              dustCount: (window.innerWidth || 1024) < 768 ? 480 : 1150,
+              pitchRad: 0.90, rollRad: -0.22, camDist: 2.48, yOffset: 0.02, parallax: 0.26,
+              getEnergy: function () { return state.visualPulse * 0.65; }
+            });
+          }
+        });
+        safeRun(function () { applyCosmosMode(state.cosmosMode, false); });
 
         safeRun(function () {
           var gate = document.getElementById('welcomeGateOverlay');
@@ -2663,7 +2740,6 @@
           if (state.gateOpen) {
             document.body.classList.add('is-intro-active');
             if (shell) shell.classList.add('is-intro-waiting');
-            gateGalaxyCtrl = initGateSpiralGalaxy();
           } else {
             if (gate) gate.classList.add('hidden');
           }
