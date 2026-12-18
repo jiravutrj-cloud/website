@@ -2472,16 +2472,59 @@
       // แยกชุดไฟล์เสียงชัดเจนตามภาษา (เลือกไทยเล่นเฉพาะไทย • เลือก EN เล่นเฉพาะ EN)
       // อัปเดตบทเสียงให้ตรงกับไฟล์ audio/website-b1..b5-en.wav รุ่นใหม่ (Anatomy 3D + AI Master 7.0 + ลิขสิทธิ์ รพ.ราชวิถี)
       var WEBSITE_WELCOME_BY_LANG = {
-        th: [
-          { key: 'web_b1', edgeFile: 'website-b1', lang: 'th-TH', gapAfterMs: 220, text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์... โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... จากจุดเริ่มต้นของโรงพยาบาลแห่งแรกในประเทศไทย ที่ประสบความสำเร็จในการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียว ในปี ค.ศ. 1989... สู่แพลตฟอร์มความรู้และสาธารณประโยชน์มาตรฐานปี 2027 ค่ะ' },
-          { key: 'web_b2', edgeFile: 'website-b2-v2', lang: 'th-TH', gapAfterMs: 220, text: 'ในรุ่นอัปเดตล่าสุด ท่านสามารถสำรวจหอสังเกตการณ์กายวิภาคสามมิติ อะนาโตมี ทรีดี ครบทั้งแปดอวัยวะที่หมุนซูมดูได้รอบทิศทาง พร้อมจอมอนิเตอร์สัญญาณชีพ และคำอธิบายสองภาษาที่เข้าใจง่ายค่ะ... ควบคู่กับสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และไขสี่ข้อข้องใจยอดฮิต เพื่อสะท้อนความจริงว่า หนึ่งผู้บริจาค สามารถต่อชีวิตใหม่ได้ถึงแปดชีวิตค่ะ' },
-          { key: 'web_b3', edgeFile: 'website-b3', lang: 'th-TH', gapAfterMs: 0, text: 'นอกจากนี้ เรายังรวบรวมผลการดำเนินงานด้านอวัยวะและดวงตา โปรแกรมเอ็นโออีดี แดชบอร์ด ศูนย์การเรียนย้อนหลัง คลังวิดีโอทีมสหวิชาชีพ เอ็มดีที คอนเฟอเรนซ์ 2027 รวมถึงหน้าฮอลล์ ออฟ เฟม และอะเบาท์ อัส ค่ะ... ทั้งนี้ เว็บไซต์ อะนาโตมี ทรีดี และชุดเสียงบรรยายทั้งหมด เป็นลิขสิทธิ์ของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ จัดทำเพื่อการศึกษาและสาธารณประโยชน์ ขอสงวนสิทธิ์ห้ามคัดลอกหรือนำไปใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาต... เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต... ขอบคุณค่ะ' }
-        ],
-        en: [
-          { key: 'web_b4_en', edgeFile: 'website-b4-en-v2', lang: 'en-US', gapAfterMs: 240, text: 'Welcome to Organ Cloud 2.0, by the Center of Excellence in Organ Transplantation at Rajavithi Hospital, Department of Medical Services. Having pioneered Thailand’s first combined heart-lung and single-lung transplants in 1989, our newly updated platform invites you to explore the interactive 3D Anatomy Observatory across all eight organs with live vitals and bilingual guides, alongside live Thai Red Cross statistics and clear Myth versus Fact insights showing how one donor can save up to eight lives.' },
-          { key: 'web_b5_en', edgeFile: 'website-b5-en', lang: 'en-US', gapAfterMs: 0, text: 'You can also access our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, the Learning Archive, Multidisciplinary Team videos, MDT Conference 2027 registration, and our Hall of Fame and About Us pages. Please note that this website, our 3D Anatomy Observatory, and all bilingual audio guides are copyrighted intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, reserved strictly for medical education and public health awareness. Because the greatest gift of all is the gift of life... thank you.' }
-        ]
-      };
+  th: [
+    {
+      key: 'web_b1_v3',
+      edgeFile: 'website-b1-v3',
+      lang: 'th-TH',
+      gapAfterMs: 220,
+      bypassCache: true,
+      text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่เว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์... โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... นับตั้งแต่กระทรวงสาธารณสุข ได้บรรจุ service plan สาขาปลูกถ่ายอวัยวะ เข้าในแผนงานของกระทรวงสาธารณสุข และมีการรณรงค์การบริจาคอวัยวะ ร่วมกับสภากาชาดไทย และส่วนหนึ่งของตัวชี้วัด คือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตายทำให้ได้รับอวัยวะ โดยเฉพาะไตจากผู้บริจาคสมองตายมากขึ้น และทำให้การผ่าตัดปลูกถ่ายอวัยวะแก่ผู้ป่วยอวัยวะวาย มีปริมาณเพิ่มขึ้น โดยโรงพยาบาลราชวิถี เป็นโรงพยาบาลแห่งแรกของประเทศไทยที่ได้ทำการผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกัน ในปี ค.ศ. 1989 และยังได้ทำการผ่าตัดเปลี่ยนปอดข้างเดียว เป็นรายแรกของประเทศไทยในปีเดียวกัน สู่ศูนย์กลางความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะมาตรฐานปี 2027 ค่ะ'
+    },
+    {
+      key: 'web_b2_v3',
+      edgeFile: 'website-b2-v3',
+      lang: 'th-TH',
+      gapAfterMs: 220,
+      bypassCache: true,
+      text: 'ภายในเว็บไซต์นี้ ท่านสามารถสำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะที่หมุนซูมดูได้รอบทิศทาง พร้อมจอมอนิเตอร์สัญญาณชีพและคำอธิบายหน้าที่ อาการเมื่ออวัยวะเสื่อม และการดูแลตนเองหลังปลูกถ่ายอย่างเข้าใจง่าย... ควบคู่กับสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และไขสี่ข้อข้องใจยอดฮิต เพื่อให้เห็นคุณค่าว่าหนึ่งผู้บริจาคสามารถต่อชีวิตใหม่ได้ถึงแปดชีวิตค่ะ'
+    },
+    {
+      key: 'web_b3_v3',
+      edgeFile: 'website-b3-v3',
+      lang: 'th-TH',
+      gapAfterMs: 0,
+      bypassCache: true,
+      text: 'นอกจากนี้ยังมีผลการดำเนินงานด้านอวัยวะและดวงตา โปรแกรมเอ็นโออีดี แดชบอร์ด คลังวิดีโอทีมสหวิชาชีพ เอ็มดีที คอนเฟอเรนซ์ 2027 รวมถึงหน้าฮอลล์ ออฟ เฟม และอะเบาท์ อัส ครบจบในหน้าเดียวค่ะ เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต ขอบคุณค่ะ'
+    }
+  ],
+  en: [
+    {
+      key: 'web_b4_en_v3',
+      edgeFile: 'website-b4-en-v3',
+      lang: 'en-US',
+      gapAfterMs: 220,
+      bypassCache: true,
+      text: 'Hello... and welcome to the Organ Cloud 2.0 website... by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services... Since the Ministry of Public Health integrated the Organ Transplantation Service Plan into its national health agenda and partnered with the Thai Red Cross Society to promote organ donation, tracking brain-dead organ donors as a key indicator has increased organ availability—especially kidneys—enabling more life-saving transplants for patients with end-stage organ failure. As Thailand’s first hospital to perform combined heart-lung transplantation and single-lung transplantation in 1989, Rajavithi Hospital now advances into a 2027 standard hub for organ donation and transplantation knowledge.'
+    },
+    {
+      key: 'web_b5_en_v3',
+      edgeFile: 'website-b5-en-v3',
+      lang: 'en-US',
+      gapAfterMs: 220,
+      bypassCache: true,
+      text: 'Inside this website, you can explore interactive 3D anatomy across all eight vital organs with full rotation and zoom, complete with a live vitals monitor and clear explanations of organ functions, symptoms of organ failure, and post-transplant self-care... alongside real-time statistics from the Thai Red Cross Organ Donation Center and four Myth versus Fact insights showing how one donor can save up to eight lives.'
+    },
+    {
+      key: 'web_b6_en_v3',
+      edgeFile: 'website-b6-en-v3',
+      lang: 'en-US',
+      gapAfterMs: 0,
+      bypassCache: true,
+      text: 'You will also find our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, our Multidisciplinary Team video library, MDT Conference 2027, as well as our Hall of Fame and About Us pages—all in one place. Because the greatest gift of all is the gift of life... thank you.'
+    }
+  ]
+};
 
       var MYTH_BY_LANG = {
         th: [
