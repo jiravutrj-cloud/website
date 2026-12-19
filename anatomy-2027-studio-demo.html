@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vita-Lumina 3D Anatomy 9.5 — Organ Cloud 2.0 | Rajavithi Hospital COE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-clear: linear-gradient(145deg, rgba(255, 255, 255, 0.52), rgba(240, 247, 254, 0.28));
+      --glass-clear-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.68), rgba(238, 245, 252, 0.44));
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-shadow: 0 20px 50px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --ink-primary: #0b1524;
+      --ink-secondary: #334155;
+      --ink-muted: #526277;
+      --teal: #0d9488;
+      --teal-bright: #14b8a6;
+      --cyan: #0891b2;
+      --rose: #e11d48;
+      --font-sans: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #9aa7b8;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "kern" 1, "liga" 1;
+      user-select: none;
+    }
+
+    #canvas-host {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
+    }
+    #canvas-host canvas { display: block; width: 100%; height: 100%; }
+
+    /* Brand Header Top-Left */
+    .brand-bar {
+      position: fixed; top: 14px; left: 18px; z-index: 20;
+      pointer-events: none;
+    }
+    .brand-eyebrow {
+      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(15, 23, 42, 0.72);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .brand-title {
+      font-family: var(--font-serif); font-size: 26px; font-weight: 700;
+      color: #0b1524; line-height: 1.05; letter-spacing: -0.01em;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    }
+    .fps-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      color: #0f766e; font-weight: 600; font-size: 9.5px;
+    }
+
+    /* Apple-Style Clear Frosted Glass Dynamic Island (Retina Display) */
+    .island-wrap {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 40; width: min(640px, calc(100vw - 28px));
+      display: flex; flex-direction: column; align-items: center;
+      pointer-events: none;
+    }
+    .dynamic-island {
+      pointer-events: auto;
+      background: var(--glass-clear);
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      color: var(--ink-primary);
+      border-radius: 999px;
+      padding: 8px 16px;
+      transition: all 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .dynamic-island.expanded {
+      width: 100%;
+      border-radius: 26px;
+      padding: 14px 18px 16px;
+      background: var(--glass-clear-strong);
+    }
+    .island-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; cursor: pointer; min-height: 28px;
+    }
+    .island-pill-left {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+      flex-shrink: 0; animation: pulseDot 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+
+    .island-phase-tag {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      color: #0f766e; white-space: nowrap;
+    }
+    .island-chevron {
+      font-size: 10px; color: var(--ink-secondary);
+      transition: transform 0.3s ease;
+    }
+    .dynamic-island.expanded .island-chevron { transform: rotate(180deg); }
+
+    .island-body {
+      display: none; margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid rgba(15, 23, 42, 0.1);
+    }
+    .dynamic-island.expanded .island-body { display: block; animation: fadeIn 0.28s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .island-head-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+    }
+    .island-organ-title {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .island-organ-title .icon { font-size: 22px; }
+    .island-organ-title h2 {
+      font-size: 16.5px; font-weight: 700; color: var(--ink-primary); line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    .island-organ-title p {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); margin-top: 2px;
+    }
+    .btn-glass-close {
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--ink-primary); font-family: var(--font-sans);
+      font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .btn-glass-close:hover { background: rgba(255, 255, 255, 0.9); }
+
+    .vitals-strip {
+      display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 8px;
+      align-items: center; padding: 8px 10px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      margin-bottom: 10px;
+    }
+    #island-ecg { width: 100%; height: 34px; display: block; }
+    .metric-cell { text-align: center; }
+    .metric-cell .k { font-size: 9.5px; color: var(--ink-muted); font-weight: 500; }
+    .metric-cell .v { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--ink-primary); margin-top: 1px; }
+
+    .island-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .island-tab {
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.36);
+      color: var(--ink-secondary); font-family: var(--font-sans);
+      font-size: 11.5px; font-weight: 600; padding: 7px 8px; border-radius: 999px;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .island-tab.active {
+      background: linear-gradient(135deg, #0d9488, #0891b2);
+      color: #ffffff; border-color: transparent;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+
+    .island-text-box {
+      background: rgba(255, 255, 255, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 16px; padding: 11px 14px; margin-bottom: 10px;
+    }
+    .island-text-box h3 {
+      font-size: 12.5px; font-weight: 700; color: #0f766e; margin-bottom: 4px;
+    }
+    .island-text-box p {
+      font-size: 13px; line-height: 1.62; color: var(--ink-primary); font-weight: 400;
+    }
+
+    .island-actions {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .action-chip {
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--ink-primary); font-family: var(--font-sans);
+      font-size: 11.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .action-chip:hover { background: rgba(255, 255, 255, 0.85); }
+    .action-chip.active {
+      background: linear-gradient(135deg, #0d9488, #0891b2);
+      color: #ffffff; border-color: transparent;
+    }
+
+    /* Side Organ Cards (Clear Glass Retina) */
+    .organ-rail {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      z-index: 25; display: flex; flex-direction: column; gap: 8px;
+      width: 168px;
+    }
+    .organ-rail.left { left: 18px; }
+    .organ-rail.right { right: 18px; }
+    .organ-card {
+      background: var(--glass-clear);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255,255,255,0.85);
+      border-radius: 16px; padding: 9px 12px;
+      display: flex; align-items: center; gap: 9px;
+      cursor: pointer; transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: left; color: var(--ink-primary); font-family: var(--font-sans);
+    }
+    .organ-card:hover {
+      transform: translateY(-2px);
+      background: var(--glass-clear-strong);
+    }
+    .organ-card.active {
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.88), rgba(8, 145, 178, 0.88));
+      color: #ffffff; border-color: rgba(255,255,255,0.8);
+      box-shadow: 0 12px 28px rgba(13, 148, 136, 0.3);
+    }
+    .organ-card .oc-ico { font-size: 17px; flex-shrink: 0; }
+    .organ-card .oc-name { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+    .organ-card .oc-cit {
+      font-family: var(--font-mono); font-size: 9.5px;
+      color: var(--ink-muted); margin-top: 2px;
+    }
+    .organ-card.active .oc-cit { color: rgba(255,255,255,0.88); }
+
+    /* Unified Bottom Control Dock (Zero Overlap) */
+    .bottom-dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 7px;
+      width: min(860px, calc(100vw - 24px)); pointer-events: none;
+    }
+    .dock-row {
+      pointer-events: auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+      background: var(--glass-clear);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      padding: 6px 10px; border-radius: 999px;
+    }
+    .dock-btn {
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.48);
+      color: var(--ink-primary); font-family: var(--font-sans);
+      font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.2s ease; white-space: nowrap;
+    }
+    .dock-btn:hover { background: rgba(255, 255, 255, 0.88); }
+    .dock-btn.active {
+      background: #0f172a; color: #ffffff; border-color: #0f172a;
+    }
+    .dock-btn.teal-active {
+      background: linear-gradient(135deg, #0d9488, #0891b2);
+      color: #ffffff; border-color: transparent;
+    }
+    .mri-slider-wrap {
+      display: inline-flex; align-items: center; gap: 8px; padding: 0 6px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink-primary);
+    }
+    .mri-slider-wrap input[type="range"] {
+      width: 110px; accent-color: #0d9488; cursor: pointer;
+    }
+
+    /* Calibrate Panel (Clear Frosted Glass, Hidden by Default) */
+    .cal-panel {
+      position: fixed; top: 68px; right: 18px; z-index: 45;
+      width: 286px; max-height: calc(100vh - 140px); overflow-y: auto;
+      background: var(--glass-clear-strong);
+      backdrop-filter: blur(30px) saturate(195%);
+      -webkit-backdrop-filter: blur(30px) saturate(195%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 22px; padding: 14px 16px;
+      color: var(--ink-primary); display: none;
+    }
+    .cal-panel.open { display: block; animation: fadeIn 0.22s ease; }
+    .cal-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .cal-head span {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    }
+    .cal-lock-btn {
+      width: 100%; padding: 7px 10px; border-radius: 12px; border: 1px solid rgba(15,23,42,0.12);
+      background: rgba(255,255,255,0.68); color: var(--ink-primary);
+      font-family: var(--font-sans); font-size: 11.5px; font-weight: 700;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .cal-lock-btn.locked { background: rgba(13, 148, 136, 0.16); color: #0f766e; border-color: rgba(13, 148, 136, 0.35); }
+    .cal-row {
+      display: grid; grid-template-columns: 74px 1fr 48px; align-items: center; gap: 6px;
+      margin-bottom: 7px; font-size: 11px; font-weight: 600;
+    }
+    .cal-row input[type="range"] { width: 100%; accent-color: #0d9488; }
+    .cal-row .val { font-family: var(--font-mono); text-align: right; font-size: 10.5px; color: var(--ink-secondary); }
+    .cal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .mesh-list {
+      margin-top: 10px; max-height: 130px; overflow-y: auto;
+      background: rgba(255,255,255,0.42); border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 12px; padding: 6px 8px; font-family: var(--font-mono); font-size: 10px;
+    }
+    .mesh-list label { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+
+    /* Anatomical 3D Landmark Pin Labels */
+    #pin-layer { position: fixed; inset: 0; pointer-events: none; z-index: 22; overflow: hidden; }
+    .pin-tag {
+      position: absolute; transform: translate(-50%, -100%);
+      background: var(--glass-clear-strong);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 8px 20px rgba(15,23,42,0.14);
+      border-radius: 999px; padding: 3px 10px 3px 5px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; color: var(--ink-primary); white-space: nowrap;
+    }
+    .pin-num {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: linear-gradient(135deg, #0d9488, #0891b2); color: #fff;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Hidden file input */
+    #glb-file-input { display: none; }
+
+    /* Loading Toast */
+    .status-toast {
+      position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%);
+      z-index: 50; background: var(--glass-clear-strong);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border); border-radius: 999px;
+      padding: 6px 14px; font-size: 11.5px; font-weight: 600; color: var(--ink-primary);
+      box-shadow: 0 10px 26px rgba(15,23,42,0.12);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .status-toast.show { opacity: 1; }
+
+    @media (max-width: 900px) {
+      .organ-rail { width: 132px; gap: 6px; }
+      .organ-card { padding: 7px 9px; }
+      .organ-card .oc-name { font-size: 11px; }
+      .brand-title { font-size: 20px; }
+      .vitals-strip { grid-template-columns: repeat(3, 1fr); }
+      #island-ecg { display: none; }
+    }
+    @media (max-width: 640px) {
+      .organ-rail { display: none; }
+      .brand-bar { top: 8px; left: 10px; }
+      .island-wrap { top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-host"></div>
+  <div id="pin-layer"></div>
+
+  <!-- Brand -->
+  <div class="brand-bar">
+    <div class="brand-eyebrow">
+      <span>ORGAN CLOUD 2.0 • RAJAVITHI HOSPITAL COE • 1.65M</span>
+      <span class="fps-badge" id="fps-badge">⚡ Studio • 60 FPS</span>
+    </div>
+    <div class="brand-title">Vita-Lumina 3D Anatomy 9.5</div>
+  </div>
+
+  <!-- Apple-Style Clear Frosted Glass Dynamic Island -->
+  <div class="island-wrap">
+    <div class="dynamic-island" id="dynamic-island">
+      <div class="island-pill" id="island-pill">
+        <div class="island-pill-left">
+          <span class="live-dot"></span>
+          <span id="island-pill-text">3.0T MRI • T2-W • สแกนทั้งร่างกาย 1.65 ม.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="island-phase-tag" id="island-phase-tag">1. B₀ Alignment</span>
+          <span class="island-chevron">▼</span>
+        </div>
+      </div>
+
+      <div class="island-body" id="island-body">
+        <div class="island-head-row">
+          <div class="island-organ-title">
+            <span class="icon" id="isl-icon">🧲</span>
+            <div>
+              <h2 id="isl-title">3.0T MRI Bio-Lab — คุณฌิชา (1.65 ม.)</h2>
+              <p id="isl-sub">B₀ = 3.0 Tesla • Larmor 127.7 MHz • 1 Donor = 8 Lives</p>
+            </div>
+          </div>
+          <button class="btn-glass-close" id="btn-back-overview">✕ กลับหน้ารวม</button>
+        </div>
+
+        <div class="vitals-strip">
+          <canvas id="island-ecg" width="220" height="44"></canvas>
+          <div class="metric-cell"><div class="k" id="m1-k">น้ำหนัก</div><div class="v" id="m1-v">52 kg</div></div>
+          <div class="metric-cell"><div class="k" id="m2-k">สนามแม่เหล็ก</div><div class="v" id="m2-v">3.0 Tesla</div></div>
+          <div class="metric-cell"><div class="k" id="m3-k">ชีพจรสด</div><div class="v" id="m3-v">72 BPM</div></div>
+        </div>
+
+        <div class="island-tabs" id="island-tabs">
+          <button class="island-tab active" data-tab="0">1. หน้าที่สำคัญ</button>
+          <button class="island-tab" data-tab="1">2. อาการเมื่อเสื่อม</button>
+          <button class="island-tab" data-tab="2">3. หลังปลูกถ่าย & ดูแล</button>
+        </div>
+
+        <div class="island-text-box">
+          <h3 id="isl-tab-heading">หลักการทำงานของเครื่อง MRI 3.0 Tesla</h3>
+          <p id="isl-tab-body">ใช้สนามแม่เหล็กกำลังสูงจัดเรียงโปรตอนไฮโดรเจน (¹H) แล้วกระตุ้นด้วยคลื่นวิทยุ RF 127.7 MHz เพื่อวัดเวลาการคลายตัว T₁ และ T₂ สร้างภาพตัดขวางอวัยวะภายในที่คมชัดโดยไม่มีรังสีเอกซ์</p>
+        </div>
+
+        <div class="island-actions">
+          <button class="action-chip" id="btn-voice">🔊 ฟังบรรยาย AI</button>
+          <button class="action-chip active" id="btn-pins">📍 หมุดกายวิภาค</button>
+          <button class="action-chip" id="btn-cold">❄️ Cold 2–4°C</button>
+          <button class="action-chip" id="btn-slice">🔪 ผ่าขวาง MRI</button>
+          <button class="action-chip" id="btn-mri-guide">🧲 หลักการ MRI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Left Organ Rail -->
+  <div class="organ-rail left" id="rail-left"></div>
+  <!-- Right Organ Rail -->
+  <div class="organ-rail right" id="rail-right"></div>
+
+  <!-- Calibrate Panel (Locked by Default to Screenshot 14 Values) -->
+  <div class="cal-panel" id="cal-panel">
+    <div class="cal-head">
+      <span>🎯 CALIBRATE NICHA (1.65M)</span>
+      <button class="btn-glass-close" id="btn-cal-close" style="padding:2px 8px;">✕</button>
+    </div>
+    <button class="cal-lock-btn locked" id="btn-cal-lock">🔒 ล็อกค่าแล้ว (คลิกเพื่อปลดล็อก)</button>
+    <div class="cal-row"><span>สเกล</span><input type="range" id="cal-scale" min="0.50" max="1.50" step="0.01" value="1.04" disabled><span class="val" id="val-scale">1.04×</span></div>
+    <div class="cal-row"><span>สูง-ต่ำ Y</span><input type="range" id="cal-y" min="-40" max="40" step="1" value="0" disabled><span class="val" id="val-y">0cm</span></div>
+    <div class="cal-row"><span>หน้า-หลัง Z</span><input type="range" id="cal-z" min="-40" max="40" step="1" value="-9" disabled><span class="val" id="val-z">-9cm</span></div>
+    <div class="cal-row"><span>หมุน Y</span><input type="range" id="cal-rot" min="-30" max="30" step="1" value="1" disabled><span class="val" id="val-rot">1°</span></div>
+    <div class="cal-row"><span>ระยะตา</span><input type="range" id="cal-ipd" min="3.5" max="8.5" step="0.1" value="5.3" disabled><span class="val" id="val-ipd">5.3cm</span></div>
+    <div class="cal-row"><span>สูง-ต่ำตา</span><input type="range" id="cal-eyey" min="-6.0" max="6.0" step="0.2" value="-0.8" disabled><span class="val" id="val-eyey">-0.8cm</span></div>
+    <div class="cal-row"><span>ผมสูง-ต่ำ</span><input type="range" id="cal-hairy" min="-15" max="15" step="0.5" value="0" disabled><span class="val" id="val-hairy">0.0cm</span></div>
+    <div class="cal-row"><span>ผมหน้า-หลัง</span><input type="range" id="cal-hairz" min="-15" max="15" step="0.5" value="0" disabled><span class="val" id="val-hairz">0.0cm</span></div>
+    <div class="cal-btns">
+      <button class="dock-btn" id="btn-cal-reset" style="justify-content:center;">↺ ค่ามาตรฐาน</button>
+      <button class="dock-btn" id="btn-cal-clear" style="justify-content:center;color:#be123c;">🗑 ล้างไฟล์บันทึก</button>
+    </div>
+    <div class="mesh-list" id="mesh-list">กำลังโหลด Nicha_Anatomy_Only.glb...</div>
+  </div>
+
+  <!-- Unified Bottom Dock (2 Clean Rows, Zero Overlap) -->
+  <div class="bottom-dock">
+    <div class="dock-row">
+      <button class="dock-btn" id="btn-upload">📦 โหลด .GLB</button>
+      <button class="dock-btn" id="btn-cal-toggle">🎯 จูนตำแหน่งร่าง</button>
+      <button class="dock-btn active" id="btn-skeleton">🦴 กระดูก</button>
+      <button class="dock-btn active" id="btn-vessels">🩸 หลอดเลือด</button>
+      <button class="dock-btn active" id="btn-nerves">⚡ ประสาท</button>
+      <button class="dock-btn teal-active" id="btn-mri">🧲 3.0T MRI</button>
+      <button class="dock-btn" id="btn-explode">✨ แยกชิ้น</button>
+      <button class="dock-btn" id="btn-lang">TH / EN</button>
+    </div>
+    <div class="dock-row" id="mri-control-row">
+      <button class="dock-btn" data-seq="T1">T1-W</button>
+      <button class="dock-btn teal-active" data-seq="T2">T2-W</button>
+      <button class="dock-btn" data-seq="FLAIR">FLAIR</button>
+      <button class="dock-btn teal-active" id="btn-mri-slow">🐢 ช้า</button>
+      <button class="dock-btn" id="btn-mri-norm">⚡ ปกติ</button>
+      <button class="dock-btn" id="btn-mri-pause">⏸ หยุด</button>
+      <div class="mri-slider-wrap">
+        <span>Y</span>
+        <input type="range" id="mri-y-slider" min="0" max="165" step="1" value="121" />
+        <span id="mri-y-val">121cm</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-toast" id="status-toast"></div>
+  <input type="file" id="glb-file-input" accept=".glb,.gltf,.rj3d" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // ==================== 1. CALIBRATION LOCKED TO SCREENSHOT 14 ====================
+    const CAL_STORAGE_KEY = 'vitalumina_nicha_cal_v8';
+    const DEFAULT_CAL = {
+      scale: 1.04,
+      y: 0,
+      z: -9,
+      rot: 1,
+      ipd: 5.3,
+      eyey: -0.8,
+      hairy: 0.0,
+      hairz: 0.0,
+      locked: true
+    };
+    let cal = { ...DEFAULT_CAL };
+    try {
+      const saved = JSON.parse(localStorage.getItem(CAL_STORAGE_KEY) || 'null');
+      if (saved && typeof saved.scale === 'number') cal = { ...DEFAULT_CAL, ...saved };
+    } catch (_) {}
+
+    // ==================== 2. MEDICAL DATA (8 ORGANS, 1.65M THAI FEMALE) ====================
+    let lang = 'th';
+    const ORGANS = [
+      {
+        id: 'corneas', side: 'left', icon: '👁️', color: 0x38bdf8,
+        name: { th: 'กระจกตา 2 ดวง', en: 'Corneas (Bilateral)' },
+        cit: { th: 'CIT: 7–14 วัน', en: 'CIT: 7–14 days' },
+        y: 1.542, pos: [0, 1.542, 0.088], explode: [-0.34, 1.56, 0.25], camDist: 0.68,
+        metrics: [['ความหนา', '0.55 mm'], ['กำลังหักเห', '43.2 D'], ['สถานะ', 'Avascular']],
+        audio: { th: './audio/organ-corneas-th.wav', en: './audio/organ-corneas-en.wav' },
+        tabs: [
+          { h: { th: 'หน้าที่สำคัญของกระจกตา', en: 'Core Function of the Cornea' },
+            b: { th: 'เนื้อเยื่อใสไร้หลอดเลือดด้านหน้าสุดของดวงตา ทำหน้าที่หักเหแสงกว่า 70% เข้าสู่จอประสาทตาเพื่อให้มองเห็นภาพคมชัดระดับ HD', en: 'Avascular transparent anterior dome providing ~70% of the eye’s refractive power for sharp vision.' } },
+          { h: { th: 'อาการเมื่อกระจกตาเสื่อม', en: 'Signs of Corneal Failure' },
+            b: { th: 'กระจกตาขุ่นขาว เป็นแผลเป็น หรือบวมน้ำจากโรคกระจกตาเสื่อม ทำให้ตามัวรุนแรงจนสูญเสียการมองเห็น', en: 'Corneal opacity, scarring, or edema causing severe visual impairment or blindness.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'คืนการมองเห็นให้ผู้ป่วยได้ถึง 2 ชีวิตต่อผู้บริจาค 1 ราย หยอดยาลดการอักเสบสม่ำเสมอและหลีกเลี่ยงการขยี้ตา', en: 'Restores sight to 2 recipients per donor. Requires regular anti-inflammatory drops and eye protection.' } }
+        ],
+        pins: [
+          { th: 'เยื่อบุผิวกระจกตา (Epithelium)', en: 'Corneal Epithelium', off: [-0.03, 0.014, 0.015] },
+          { th: 'ชั้นสโตรมา (Stroma)', en: 'Corneal Stroma', off: [0.03, 0.014, 0.015] },
+          { th: 'ขอบกระจกตา (Limbus)', en: 'Corneal Limbus', off: [0, -0.015, 0.01] }
+        ]
+      },
+      {
+        id: 'heart', side: 'left', icon: '❤️', color: 0xe11d48,
+        name: { th: 'หัวใจ', en: 'Heart' },
+        cit: { th: 'CIT: 4–6 ชม.', en: 'CIT: 4–6 hrs' },
+        y: 1.215, pos: [0.018, 1.215, 0.025], explode: [-0.36, 1.24, 0.24], camDist: 0.78,
+        metrics: [['น้ำหนัก', '250–310 g'], ['เลือดเลี้ยง', '5.0 L/min CO'], ['ชีพจรสด', '72 BPM']],
+        audio: { th: './audio/organ-heart-th.wav', en: './audio/organ-heart-en.wav' },
+        tabs: [
+          { h: { th: 'หน้าที่สำคัญของหัวใจ', en: 'Core Function of the Heart' },
+            b: { th: 'กล้ามเนื้อ 4 ห้องวางเอียงซ้ายในช่องอก (Y = 121.5 ซม.) สูบฉีดเลือดกว่า 7,000 ลิตร/วัน เลี้ยงอวัยวะทั่วร่างกายผ่านโค้งเอออร์ตาและหลอดเลือดโคโรนารี LAD/RCA', en: 'Four-chamber muscular pump tilted left in the mediastinum, circulating 7,000+ L/day via the aortic arch and LAD/RCA coronaries.' } },
+          { h: { th: 'อาการเมื่อหัวใจล้มเหลว', en: 'Signs of Heart Failure' },
+            b: { th: 'เหนื่อยหอบง่าย นอนราบไม่ได้ ขาบวม น้ำท่วมปอด และอ่อนเพลียรุนแรงจากแรงบีบตัวของกล้ามเนื้อหัวใจลดลง', en: 'Dyspnea, orthopnea, peripheral edema, and severe fatigue from reduced ejection fraction.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'ต้องรับประทานยากดภูมิคุ้มกันตรงเวลาทุกวัน ตรวจชิ้นเนื้อหัวใจตามนัด และออกกำลังกายฟื้นฟูสมรรถภาพหัวใจ', en: 'Strict daily immunosuppression, scheduled surveillance biopsies, and cardiac rehabilitation.' } }
+        ],
+        pins: [
+          { th: 'โค้งหลอดเลือดแดงใหญ่ (Aortic Arch)', en: 'Aortic Arch', off: [0.004, 0.062, 0.004] },
+          { th: 'หลอดเลือดโคโรนารีซ้าย (LAD)', en: 'Left Anterior Descending (LAD)', off: [0.018, 0.008, 0.036] },
+          { th: 'หัวใจห้องล่างซ้าย (Left Ventricle)', en: 'Left Ventricle', off: [0.028, -0.024, 0.02] },
+          { th: 'ยอดหัวใจ (Apex)', en: 'Cardiac Apex', off: [0.032, -0.048, 0.018] }
+        ]
+      },
+      {
+        id: 'lungs', side: 'left', icon: '🫁', color: 0xf472b6,
+        name: { th: 'ปอด 2 ข้าง', en: 'Lungs (Bilateral)' },
+        cit: { th: 'CIT: 4–6 ชม.', en: 'CIT: 4–6 hrs' },
+        y: 1.24, pos: [0, 1.24, -0.006], explode: [-0.42, 1.28, 0.12], camDist: 0.92,
+        metrics: [['ความจุปอด', '4.2–4.8 L'], ['SpO₂', '99%'], ['อัตราหายใจ', '14 /min']],
+        audio: { th: './audio/organ-lungs-th.wav', en: './audio/organ-lungs-en.wav' },
+        tabs: [
+          { h: { th: 'หน้าที่สำคัญของปอด', en: 'Core Function of the Lungs' },
+            b: { th: 'ปอดขวา 3 กลีบ และปอดซ้าย 2 กลีบเว้าหลบหัวใจ (Cardiac Notch) ทำหน้าที่แลกเปลี่ยนออกซิเจนและคาร์บอนไดออกไซด์ผ่านถุงลมกว่า 300 ล้านถุง', en: 'Right 3-lobed and left 2-lobed lungs with cardiac notch, exchanging O₂ and CO₂ across 300M+ alveoli.' } },
+          { h: { th: 'อาการเมื่อปอดเสื่อมระยะท้าย', en: 'End-Stage Lung Disease' },
+            b: { th: 'หายใจลำบากแม้ขณะพัก ต้องพึ่งออกซิเจนตลอดเวลา เกิดพังผืดในปอดหรือความดันหลอดเลือดปอดสูง', en: 'Severe resting dyspnea, oxygen dependency, pulmonary fibrosis, or pulmonary hypertension.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'ฝึกกายภาพบำบัดปอด หลีกเลี่ยงฝุ่น PM2.5 และควันบุหรี่ ตรวจสมรรถภาพปอด (Spirometry) ต่อเนื่อง', en: 'Pulmonary rehab, strict avoidance of PM2.5/smoke, and routine spirometry monitoring.' } }
+        ],
+        pins: [
+          { th: 'หลอดลมหลัก (Trachea)', en: 'Trachea', off: [0, 0.11, 0.0] },
+          { th: 'ปอดขวา 3 กลีบ (Right Lung)', en: 'Right Lung (3 Lobes)', off: [-0.075, 0.02, 0.02] },
+          { th: 'รอยเว้าหัวใจ (Cardiac Notch)', en: 'Cardiac Notch', off: [0.052, -0.032, 0.025] }
+        ]
+      },
+      {
+        id: 'liver', side: 'left', icon: '🤎', color: 0xb45309,
+        name: { th: 'ตับ & ถุงน้ำดี', en: 'Liver & Gallbladder' },
+        cit: { th: 'CIT: 8–12 ชม.', en: 'CIT: 8–12 hrs' },
+        y: 1.095, pos: [-0.038, 1.095, 0.018], explode: [-0.36, 1.08, 0.22], camDist: 0.80,
+        metrics: [['น้ำหนัก', '1,150–1,350 g'], ['เลือดเลี้ยง', '1.4 L/min'], ['การฟื้นตัว', 'Regenerative']],
+        audio: { th: './audio/organ-liver-th.wav', en: './audio/organ-liver-en.wav' },
+        tabs: [
+          { h: { th: 'หน้าที่สำคัญของตับและถุงน้ำดี', en: 'Liver & Gallbladder Function' },
+            b: { th: 'วางตัวกระชับใต้ชายโครงขวา (Y = 109.5 ซม.) แบ่งกลีบขวา–ซ้ายด้วยเอ็น Falciform ทำหน้าที่กรองสารพิษ สังเคราะห์โปรตีนการแข็งตัวของเลือด และผลิตน้ำดี', en: 'Nestled beneath the right costal margin, divided by the falciform ligament; detoxifies blood, synthesizes clotting factors, and produces bile.' } },
+          { h: { th: 'อาการเมื่อตับวายระยะท้าย', en: 'End-Stage Liver Failure' },
+            b: { th: 'ตัวเหลืองตาเหลือง ท้องมาน ขาบวม เลือดออกง่าย และภาวะสมองเสื่อมจากสารพิษแอมโมเนียคั่ง', en: 'Jaundice, ascites, coagulopathy, and hepatic encephalopathy from toxin accumulation.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'งดแอลกอฮอล์ 100% ควบคุมอาหารสะอาดปรุงสุก ทานยากดภูมิสม่ำเสมอ และตรวจค่าการทำงานของตับ LFT ตามนัด', en: 'Complete alcohol abstinence, cooked safe diet, regular immunosuppression, and routine LFTs.' } }
+        ],
+        pins: [
+          { th: 'ตับกลีบขวา (Right Lobe)', en: 'Right Hepatic Lobe', off: [-0.032, 0.012, 0.022] },
+          { th: 'เอ็นฟาลซิฟอร์ม (Falciform Lig.)', en: 'Falciform Ligament', off: [0.014, 0.016, 0.028] },
+          { th: 'ถุงน้ำดี (Gallbladder)', en: 'Gallbladder', off: [-0.022, -0.028, 0.024] }
+        ]
+      },
+      {
+        id: 'pancreas', side: 'right', icon: '🧬', color: 0xeab308,
+        name: { th: 'ตับอ่อน', en: 'Pancreas' },
+        cit: { th: 'CIT: 12–18 ชม.', en: 'CIT: 12–18 hrs' },
+        y: 1.032, pos: [0.012, 1.032, -0.008], explode: [0.34, 1.08, 0.2], camDist: 0.76,
+        metrics: [['ความยาว', '14–16 cm'], ['ฮอร์โมน', 'Insulin'], ['ท่อหลัก', 'Wirsung Duct']],
+        audio: { th: './audio/organ-pancreas-th.wav', en: './audio/organ-pancreas-en.wav' },
+        tabs: [
+          { h: { th: 'หน้าที่สำคัญของตับอ่อน', en: 'Core Function of the Pancreas' },
+            b: { th: 'วางขวางหลังกระเพาะอาหารระดับ L1–L2 ผลิตอินซูลินควบคุมระดับน้ำตาลในเลือด และหลั่งเอนไซม์ย่อยอาหารผ่านท่อ Wirsung', en: 'Retroperitoneal gland at L1–L2 secreting insulin for glucose control and digestive enzymes via the Wirsung duct.' } },
+          { h: { th: 'อาการเมื่อตับอ่อนเสื่อม', en: 'Pancreatic Failure' },
+            b: { th: 'โรคเบาหวานชนิดที่ 1 ที่คุมน้ำตาลยากมาก เกิดภาวะน้ำตาลตกเฉียบพลันหรือภาวะแทรกซ้อนทางไตและหลอดเลือด', en: 'Brittle type 1 diabetes with severe hypoglycemia unawareness and microvascular complications.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'ผู้ป่วยส่วนใหญ่หยุดฉีดอินซูลินได้ทันที ตรวจติดตามระดับน้ำตาล เอนไซม์อะไมเลส และยากดภูมิตามนัด', en: 'Restores insulin independence; monitor blood glucose, serum amylase, and immunosuppression.' } }
+        ],
+        pins: [
+          { th: 'ส่วนหัวตับอ่อน (Head)', en: 'Pancreatic Head', off: [-0.036, -0.006, 0.012] },
+          { th: 'ท่อตับอ่อน (Wirsung Duct)', en: 'Wirsung Duct', off: [0.0, 0.004, 0.014] },
+          { th: 'ส่วนหาง (Tail)', en: 'Pancreatic Tail', off: [0.048, 0.014, 0.006] }
+        ]
+      },
+      {
+        id: 'kidneys', side: 'right', icon: '🫘', color: 0x9f1239,
+        name: { th: 'ไต 2 ข้าง', en: 'Kidneys (Bilateral)' },
+        cit: { th: 'CIT: 24–36 ชม.', en: 'CIT: 24–36 hrs' },
+        y: 1.015, pos: [0, 1.015, -0.032], explode: [0.38, 1.00, 0.16], camDist: 0.82,
+        metrics: [['น้ำหนัก', '130–150 g/ข้าง'], ['อัตราการกรอง', '120 mL/min'], ['ตำแหน่ง', 'ขวาต่ำกว่าซ้าย']],
+        audio: { th: './audio/organ-kidneys-th.wav', en: './audio/organ-kidneys-en.wav' },
+        tabs: [
+          { h: { th: 'หน้าที่สำคัญของไตทั้ง 2 ข้าง', en: 'Core Function of the Kidneys' },
+            b: { th: 'ไตขวาอยู่ต่ำกว่าไตซ้ายเล็กน้อยเพราะหลบตับ ทำหน้าที่กรองของเสีย รักษาสมดุลน้ำ–เกลือแร่ และควบคุมความดันโลหิตตลอด 24 ชม.', en: 'Right kidney sits slightly lower beneath the liver; filters metabolic waste, balances electrolytes, and regulates blood pressure.' } },
+          { h: { th: 'อาการเมื่อไตวายเรื้อรังระยะสุดท้าย', en: 'End-Stage Renal Disease' },
+            b: { th: 'ปัสสาวะน้อยลง ตัวบวม ซีด อ่อนเพลีย คลื่นไส้ และต้องฟอกเลือดด้วยเครื่องไตเทียมหรือล้างไตทางช่องท้อง', en: 'Oliguria, edema, anemia, uremia, requiring hemodialysis or peritoneal dialysis.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'ผู้บริจาค 1 รายช่วยผู้ป่วยไตวายได้ถึง 2 ชีวิต ดื่มน้ำสะอาดให้เพียงพอ วัดความดันและตรวจค่า Cr/eGFR สม่ำเสมอ', en: 'One donor saves 2 ESRD patients. Stay hydrated and monitor BP, Creatinine, and eGFR regularly.' } }
+        ],
+        pins: [
+          { th: 'ต่อมหมวกไต (Adrenal Gland)', en: 'Adrenal Gland', off: [-0.056, 0.038, 0.008] },
+          { th: 'ไตขวา (Right Kidney)', en: 'Right Kidney (Lower)', off: [-0.058, -0.006, 0.015] },
+          { th: 'ไตซ้าย (Left Kidney)', en: 'Left Kidney', off: [0.058, 0.014, 0.015] }
+        ]
+      },
+      {
+        id: 'intestine', side: 'right', icon: '🌀', color: 0xd97706,
+        name: { th: 'ลำไส้เล็ก', en: 'Small Intestine' },
+        cit: { th: 'CIT: 6–8 ชม.', en: 'CIT: 6–8 hrs' },
+        y: 0.948, pos: [0, 0.948, 0.018], explode: [0.36, 0.88, 0.22], camDist: 0.80,
+        metrics: [['ความยาว', '5.5–6.0 m'], ['ตำแหน่ง', 'Y = 94.8 cm'], ['ดูดซึม', '90% สารอาหาร']],
+        audio: { th: './audio/organ-intestine-th.wav', en: './audio/organ-intestine-en.wav' },
+        tabs: [
+          { h: { th: 'หน้าที่สำคัญของลำไส้เล็ก', en: 'Small Intestine Function' },
+            b: { th: 'ขดตัวอยู่ในช่องท้องส่วนกลางเหนืออุ้งเชิงกราน (Y = 94.8 ซม.) ดูดซึมสารอาหาร วิตามิน และน้ำกว่า 90% ผ่านวิลไลนับล้าน', en: 'Coiled in the central abdomen above the pelvis (Y = 94.8 cm), absorbing 90%+ of nutrients and fluids via millions of villi.' } },
+          { h: { th: 'อาการเมื่อลำไส้เล็กล้มเหลว', en: 'Intestinal Failure' },
+            b: { th: 'กลุ่มอาการลำไส้สั้น ไม่สามารถดูดซึมสารอาหารได้เพียงพอ ต้องพึ่งสารอาหารทางหลอดเลือดดำ (TPN) ระยะยาว', en: 'Short bowel syndrome causing severe malabsorption and long-term TPN dependence.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'ช่วยให้กลับมาทานอาหารทางปากได้ปกติ ต้องดูแลสุขอนามัยอาหารอย่างเคร่งครัดและติดตามการดูดซึมอย่างใกล้ชิด', en: 'Restores oral nutrition; requires strict food hygiene and close graft surveillance.' } }
+        ],
+        pins: [
+          { th: 'ลำไส้เล็กส่วนกลาง (Jejunum)', en: 'Jejunum', off: [0.036, 0.032, 0.025] },
+          { th: { th: 'ลำไส้เล็กส่วนปลาย (Ileum)' }.th, en: 'Ileum', off: [-0.032, -0.028, 0.025] }
+        ]
+      },
+      {
+        id: 'tissues', side: 'right', icon: '✨', color: 0x0ea5e9,
+        name: { th: 'เนื้อเยื่อ & ลิ้นหัวใจ', en: 'Tissues & Valves' },
+        cit: { th: 'เก็บรักษาได้นาน 5 ปี', en: 'Cryo up to 5 yrs' },
+        y: 1.21, pos: [0.005, 1.21, 0.032], explode: [0.34, 1.32, 0.24], camDist: 0.76,
+        metrics: [['ลิ้นหัวใจ', '4 ลิ้น'], ['อุณหภูมิเก็บ', '-196°C LN₂'], ['ช่วยชีวิต', 'หลายสิบราย']],
+        audio: { th: './audio/organ-tissues-th.wav', en: './audio/organ-tissues-en.wav' },
+        tabs: [
+          { h: { th: 'คุณค่าของเนื้อเยื่อและลิ้นหัวใจ', en: 'Value of Tissues & Heart Valves' },
+            b: { th: 'ลิ้นหัวใจ ผิวหนัง กระดูก และเส้นเอ็น สามารถเก็บรักษาแบบแช่แข็งในธนาคารเนื้อเยื่อได้นานหลายปี ช่วยซ่อมแซมหัวใจพิการแต่กำเนิดและแผลไฟไหม้รุนแรง', en: 'Heart valves, skin, bone, and tendons can be cryopreserved for years to repair congenital heart defects and severe burns.' } },
+          { h: { th: 'ภาวะที่ต้องใช้ลิ้นหัวใจบริจาค', en: 'When Homograft Valves Are Needed' },
+            b: { th: 'โรคลิ้นหัวใจตีบ รั่ว ติดเชื้อ หรือเด็กหัวใจพิการแต่กำเนิดที่ต้องการลิ้นหัวใจธรรมชาติซึ่งไม่ต้องทานยาละลายลิ่มเลือดตลอดชีวิต', en: 'Valvular stenosis, endocarditis, or pediatric congenital defects needing natural valves without lifelong anticoagulation.' } },
+          { h: { th: 'หลังปลูกถ่ายและการดูแล', en: 'Post-Transplant Care' },
+            b: { th: 'ลิ้นหัวใจธรรมชาติเข้ากับร่างกายได้ดี ลดความเสี่ยงลิ่มเลือดอุดตัน ตรวจอัลตราซาวนด์หัวใจ (Echo) ตามนัดปีละครั้ง', en: 'Excellent hemodynamics with low thrombosis risk; routine annual echocardiography follow-up.' } }
+        ],
+        pins: [
+          { th: 'ลิ้นเอออร์ติก (Aortic Valve)', en: 'Aortic Valve', off: [0.0, 0.018, 0.018] },
+          { th: 'ลิ้นไมทรัล (Mitral Valve)', en: 'Mitral Valve', off: [0.018, -0.006, 0.018] }
+        ]
+      }
+    ];
+
+    const MRI_PHASES = [
+      { th: '1. B₀ Alignment (3.0T)', en: '1. B₀ Alignment (3.0T)',
+        desc: { th: 'สนามแม่เหล็กกำลังสูง 3.0 Tesla จัดเรียงแกนหมุนของโปรตอนไฮโดรเจน (¹H) ในน้ำและไขมันทั่วร่างกายให้ขนานกัน', en: '3.0 Tesla static magnetic field aligns hydrogen (¹H) proton spins throughout body tissues.' } },
+      { th: '2. RF Excitation (127.7 MHz)', en: '2. RF Excitation (127.7 MHz)',
+        desc: { th: 'ปล่อยคลื่นวิทยุ RF ความถี่ Larmor 127.7 MHz กระตุ้นให้โปรตอนดูดซับพลังงานและเอียงแกนหมุนออกจากแนว B₀', en: '127.7 MHz Larmor RF pulse excites protons, tipping their net magnetization vector off axis.' } },
+      { th: '3. T₁ / T₂ Relaxation', en: '3. T₁ / T₂ Relaxation',
+        desc: { th: 'เมื่อหยุด RF โปรตอนจะคลายตัวกลับแนวเดิมและคายสัญญาณคลื่นวิทยุ โดยน้ำ ไขมัน และกล้ามเนื้อมีเวลา T₁/T₂ แตกต่างกันชัดเจน', en: 'Protons relax back to equilibrium emitting RF signals; water, fat, and organs exhibit distinct T₁/T₂ decay.' } },
+      { th: '4. Fourier Slice (DICOM)', en: '4. Fourier Slice (DICOM)',
+        desc: { th: 'ขดลวด Gradient ระบุพิกัด X-Y-Z แล้วคำนวณด้วย 2D Fourier Transform สร้างภาพตัดขวาง Axial MRI คมชัดไร้รังสีเอกซ์', en: 'Gradient coils encode spatial X-Y-Z coordinates and 2D Fourier Transform reconstructs radiation-free DICOM slices.' } }
+    ];
+
+    // ==================== 3. THREE.JS SCENE & CINEMATIC STUDIO ====================
+    const host = document.getElementById('canvas-host');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.92;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.localClippingEnabled = true;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9fb0c3);
+    scene.fog = new THREE.FogExp2(0x9fb0c3, 0.048);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.52;
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.05, 50);
+    camera.position.set(0, 1.12, 3.15);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0.94, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.45;
+    controls.maxDistance = 6.2;
+    controls.maxPolarAngle = Math.PI * 0.51;
+    controls.update();
+
+    // 3-Point Studio Lighting (AI Skill Lab Grade)
+    const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x475569, 0.72);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(2.4, 4.2, 3.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 12;
+    const sc = 2.6;
+    keyLight.shadow.camera.left = -sc; keyLight.shadow.camera.right = sc;
+    keyLight.shadow.camera.top = sc; keyLight.shadow.camera.bottom = -sc;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.95);
+    rimLight.position.set(-2.6, 2.8, -2.6);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.45);
+    fillLight.position.set(-2.2, 1.4, 2.2);
+    scene.add(fillLight);
+
+    // Architectural Bio-Lab Floor & Static Scanner Pedestal (Zero Rotation!)
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ec, roughness: 0.36, metalness: 0.08 });
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 72), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const pedestalGroup = new THREE.Group();
+    const baseOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.92, 0.98, 0.024, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.7 })
+    );
+    baseOuter.position.y = 0.012; baseOuter.receiveShadow = true;
+    pedestalGroup.add(baseOuter);
+
+    const baseInner = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.72, 0.72, 0.028, 64),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.2 })
+    );
+    baseInner.position.y = 0.014; baseInner.receiveShadow = true;
+    pedestalGroup.add(baseInner);
+
+    const glowRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.725, 0.76, 64),
+      new THREE.MeshBasicMaterial({ color: 0x14b8a6, side: THREE.DoubleSide })
+    );
+    glowRing.rotation.x = -Math.PI / 2; glowRing.position.y = 0.03;
+    pedestalGroup.add(glowRing);
+    scene.add(pedestalGroup);
+
+    // Architectural Pillars
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.25 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.4, 0.16), pillarMat);
+      p.position.set(Math.cos(a) * 4.2, 2.2, Math.sin(a) * 4.2);
+      p.lookAt(0, 2.2, 0);
+      scene.add(p);
+    }
+
+    // ==================== 4. THREE LIVE HOLOGRAPHIC LAB SCREENS ====================
+    function createCurvedScreen(w, h, radius, angleOffset, yPos) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 768; canvas.height = 440;
+      const ctx = canvas.getContext('2d');
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const geo = new THREE.PlaneGeometry(w, h, 24, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const theta = x / radius;
+        pos.setX(i, Math.sin(theta) * radius);
+        pos.setZ(i, -(radius - Math.cos(theta) * radius));
+      }
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.94 });
+      const mesh = new THREE.Mesh(geo, mat);
+      const grp = new THREE.Group();
+      mesh.position.set(0, yPos, -radius);
+      grp.add(mesh);
+      grp.rotation.y = angleOffset;
+      scene.add(grp);
+      return { canvas, ctx, tex, mesh };
+    }
+
+    const screenCenter = createCurvedScreen(1.85, 1.06, 2.35, 0, 1.30);
+    const screenLeft   = createCurvedScreen(1.62, 0.96, 2.35, 0.78, 1.30);
+    const screenRight  = createCurvedScreen(1.62, 0.96, 2.35, -0.78, 1.30);
+
+    // ==================== 5. ANATOMY RIG (1.65M THAI FEMALE) ====================
+    const anatomyRoot = new THREE.Group();
+    scene.add(anatomyRoot);
+
+    const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 5.0);
+    let sliceActive = false;
+    let coldActive = false;
+    let explodeActive = false;
+
+    // 5.1 Skeleton (12 Pairs of Ribs, Spine, Pelvis)
+    const skeletonGroup = new THREE.Group();
+    anatomyRoot.add(skeletonGroup);
+    const boneMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0, roughness: 0.48, metalness: 0.05, transparent: true, opacity: 0.42
+    });
+    // Spine
+    for (let i = 0; i < 22; i++) {
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.015, 0.018, 10), boneMat);
+      v.position.set(0, 0.88 + i * 0.025, -0.048);
+      skeletonGroup.add(v);
+    }
+    // 12 Pairs of Ribs (Tight 1.65m Female Thorax)
+    for (let i = 0; i < 12; i++) {
+      const t = i / 11;
+      const y = 1.355 - i * 0.022;
+      const rx = 0.078 + Math.sin(t * Math.PI) * 0.036;
+      const rz = 0.055 + Math.sin(t * Math.PI) * 0.022;
+      const span = i < 7 ? 0.92 : i < 10 ? 0.72 : 0.48;
+      [-1, 1].forEach(side => {
+        const pts = [];
+        for (let k = 0; k <= 12; k++) {
+          const a = (k / 12) * Math.PI * span;
+          pts.push(new THREE.Vector3(
+            side * Math.sin(a) * rx,
+            y - (k / 12) * 0.018,
+            -0.045 + (1 - Math.cos(a)) * rz
+          ));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        skeletonGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.0042, 6, false), boneMat));
+      });
+    }
+    // Sternum
+    const sternum = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.14, 0.008), boneMat);
+    sternum.position.set(0, 1.26, 0.068);
+    skeletonGroup.add(sternum);
+
+    // 5.2 Vessels (Aorta, Vena Cava, Carotid, Femoral)
+    const vesselsGroup = new THREE.Group();
+    anatomyRoot.add(vesselsGroup);
+    const artMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.1 });
+    const veinMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3, metalness: 0.1 });
+    const makeTube = (pts, r, mat) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, r, 8, false), mat);
+    vesselsGroup.add(makeTube([new THREE.Vector3(0.012, 1.50, 0.002), new THREE.Vector3(0.010, 1.24, -0.012), new THREE.Vector3(0.008, 0.88, -0.018)], 0.007, artMat));
+    vesselsGroup.add(makeTube([new THREE.Vector3(-0.014, 1.50, 0.002), new THREE.Vector3(-0.016, 1.24, -0.012), new THREE.Vector3(-0.014, 0.88, -0.018)], 0.0075, veinMat));
+    [-1, 1].forEach(s => {
+      vesselsGroup.add(makeTube([new THREE.Vector3(s * 0.01, 0.88, -0.018), new THREE.Vector3(s * 0.062, 0.72, -0.008), new THREE.Vector3(s * 0.056, 0.12, 0.0)], 0.0055, artMat));
+      vesselsGroup.add(makeTube([new THREE.Vector3(s * 0.014, 0.88, -0.018), new THREE.Vector3(s * 0.072, 0.72, -0.008), new THREE.Vector3(s * 0.066, 0.12, 0.0)], 0.0055, veinMat));
+    });
+
+    // 5.3 Nerves (Spinal Cord & Sciatic)
+    const nervesGroup = new THREE.Group();
+    anatomyRoot.add(nervesGroup);
+    const nerveMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.25, roughness: 0.4 });
+    nervesGroup.add(makeTube([new THREE.Vector3(0, 1.54, -0.036), new THREE.Vector3(0, 0.90, -0.044)], 0.0042, nerveMat));
+    [-1, 1].forEach(s => {
+      nervesGroup.add(makeTube([new THREE.Vector3(0, 0.90, -0.042), new THREE.Vector3(s * 0.055, 0.74, -0.025), new THREE.Vector3(s * 0.052, 0.22, -0.012)], 0.0032, nerveMat));
+    });
+
+    // 5.4 Build 8 High-Precision Organs (1.65m Scale, Smaller Liver, Raised Small Intestine)
+    const organMeshes = {};
+    const organMaterials = [];
+
+    function makeOrganMat(color, rough = 0.24, extra = {}) {
+      const m = new THREE.MeshPhysicalMaterial({
+        color, roughness: rough, metalness: 0.04, clearcoat: 0.55, clearcoatRoughness: 0.22,
+        clippingPlanes: [clipPlane], clipShadows: true, ...extra
+      });
+      organMaterials.push({ mat: m, baseColor: new THREE.Color(color) });
+      return m;
+    }
+
+    function buildOrgans() {
+      // 1. Corneas (Bilateral, calibrated via IPD & eyeY)
+      const gCornea = new THREE.Group();
+      const corneaMat = makeOrganMat(0x7dd3fc, 0.08, { transmission: 0.55, opacity: 0.92, transparent: true });
+      const irisMat = makeOrganMat(0x1e293b, 0.2);
+      const eyeL = new THREE.Group(), eyeR = new THREE.Group();
+      [eyeL, eyeR].forEach(e => {
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 24, 18), corneaMat);
+        const iris = new THREE.Mesh(new THREE.CircleGeometry(0.0062, 20), irisMat);
+        iris.position.z = 0.0098;
+        e.add(dome, iris);
+      });
+      gCornea.add(eyeL, eyeR);
+      gCornea.userData = { eyeL, eyeR };
+      organMeshes.corneas = gCornea;
+
+      // 2. Heart (4-Chamber + Aortic Arch + LAD)
+      const gHeart = new THREE.Group();
+      const hMat = makeOrganMat(0xc81e3a, 0.22);
+      const lv = new THREE.Mesh(new THREE.SphereGeometry(0.036, 28, 22), hMat);
+      lv.scale.set(0.88, 1.22, 0.85); lv.rotation.z = -0.26;
+      const rv = new THREE.Mesh(new THREE.SphereGeometry(0.028, 24, 20), hMat);
+      rv.position.set(-0.016, 0.008, 0.012); rv.scale.set(0.9, 1.05, 0.82);
+      const arch = makeTube([
+        new THREE.Vector3(0.0, 0.028, 0.0), new THREE.Vector3(-0.008, 0.062, 0.004),
+        new THREE.Vector3(0.014, 0.066, -0.006), new THREE.Vector3(0.018, 0.032, -0.016)
+      ], 0.0085, makeOrganMat(0xdc2626, 0.25));
+      const lad = makeTube([
+        new THREE.Vector3(0.0, 0.028, 0.026), new THREE.Vector3(0.012, 0.0, 0.033), new THREE.Vector3(0.022, -0.034, 0.024)
+      ], 0.0024, makeOrganMat(0xef4444, 0.2));
+      gHeart.add(lv, rv, arch, lad);
+      organMeshes.heart = gHeart;
+
+      // 3. Lungs (Right 3 lobes, Left 2 lobes + Cardiac Notch + Trachea)
+      const gLungs = new THREE.Group();
+      const lungMat = makeOrganMat(0xf48fb1, 0.34, { transparent: true, opacity: 0.86 });
+      const rLung = new THREE.Mesh(new THREE.SphereGeometry(0.056, 28, 22), lungMat);
+      rLung.scale.set(0.82, 1.65, 0.92); rLung.position.set(-0.064, 0, 0);
+      const lLung = new THREE.Mesh(new THREE.SphereGeometry(0.053, 28, 22), lungMat);
+      lLung.scale.set(0.76, 1.60, 0.88); lLung.position.set(0.064, 0.004, 0);
+      const trach = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.0085, 0.11, 14), makeOrganMat(0xe2e8f0, 0.4));
+      trach.position.set(0, 0.088, -0.004);
+      gLungs.add(rLung, lLung, trach);
+      organMeshes.lungs = gLungs;
+
+      // 4. Liver & Gallbladder (Reduced size to fit 1.65m right costal margin)
+      const gLiver = new THREE.Group();
+      const livMat = makeOrganMat(0x9a3412, 0.20);
+      const rLobe = new THREE.Mesh(new THREE.SphereGeometry(0.044, 28, 22), livMat);
+      rLobe.scale.set(1.22, 0.72, 0.82); rLobe.position.set(-0.016, 0.002, 0); rLobe.rotation.z = 0.22;
+      const lLobe = new THREE.Mesh(new THREE.SphereGeometry(0.030, 22, 18), livMat);
+      lLobe.scale.set(1.15, 0.56, 0.68); lLobe.position.set(0.032, 0.010, 0.008); lLobe.rotation.z = -0.18;
+      const gb = new THREE.Mesh(new THREE.SphereGeometry(0.010, 16, 14), makeOrganMat(0x15803d, 0.18));
+      gb.scale.set(0.85, 1.35, 0.85); gb.position.set(-0.016, -0.024, 0.016);
+      gLiver.add(rLobe, lLobe, gb);
+      organMeshes.liver = gLiver;
+
+      // 5. Pancreas + Wirsung Duct
+      const gPanc = new THREE.Group();
+      const pPts = [
+        new THREE.Vector3(-0.040, -0.008, 0.006), new THREE.Vector3(-0.012, -0.002, 0.010),
+        new THREE.Vector3(0.022, 0.006, 0.006), new THREE.Vector3(0.052, 0.014, -0.004)
+      ];
+      gPanc.add(makeTube(pPts, 0.0125, makeOrganMat(0xeab308, 0.34)));
+      gPanc.add(makeTube(pPts, 0.0026, makeOrganMat(0xfef08a, 0.2)));
+      organMeshes.pancreas = gPanc;
+
+      // 6. Kidneys (Right lower than Left + Adrenal Glands)
+      const gKid = new THREE.Group();
+      const kMat = makeOrganMat(0x881337, 0.24);
+      const adrMat = makeOrganMat(0xf59e0b, 0.35);
+      const kR = new THREE.Mesh(new THREE.SphereGeometry(0.024, 22, 18), kMat);
+      kR.scale.set(0.76, 1.32, 0.66); kR.position.set(-0.052, -0.010, 0);
+      const kL = new THREE.Mesh(new THREE.SphereGeometry(0.024, 22, 18), kMat);
+      kL.scale.set(0.76, 1.32, 0.66); kL.position.set(0.052, 0.008, 0);
+      const aR = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.014, 12), adrMat);
+      aR.position.set(-0.052, 0.024, 0);
+      const aL = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.014, 12), adrMat);
+      aL.position.set(0.052, 0.042, 0);
+      gKid.add(kR, kL, aR, aL);
+      organMeshes.kidneys = gKid;
+
+      // 7. Small Intestine (Raised into mid-abdomen Y = 0.948m)
+      const gInt = new THREE.Group();
+      const intPts = [];
+      const loops = 5;
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48;
+        const x = Math.sin(t * Math.PI * loops) * 0.046 * (1 - 0.15 * Math.abs(t - 0.5));
+        const y = (0.5 - t) * 0.092;
+        const z = Math.cos(t * Math.PI * loops * 2) * 0.012;
+        intPts.push(new THREE.Vector3(x, y, z));
+      }
+      gInt.add(makeTube(intPts, 0.0095, makeOrganMat(0xd97706, 0.28)));
+      organMeshes.intestine = gInt;
+
+      // 8. Tissues & Heart Valves (Precision Valve Ring)
+      const gTis = new THREE.Group();
+      const vMat = makeOrganMat(0x38bdf8, 0.16, { emissive: 0x0284c7, emissiveIntensity: 0.25 });
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.015, 0.0032, 14, 32), vMat);
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0028, 14, 32), vMat);
+      ring2.position.set(0.018, -0.016, 0.004); ring2.rotation.y = 0.4;
+      gTis.add(ring1, ring2);
+      organMeshes.tissues = gTis;
+
+      ORGANS.forEach(o => {
+        const g = organMeshes[o.id];
+        g.position.set(...o.pos);
+        g.userData.organId = o.id;
+        g.traverse(c => { if (c.isMesh) { c.userData.organId = o.id; c.castShadow = true; } });
+        anatomyRoot.add(g);
+      });
+    }
+    buildOrgans();
+
+    // ==================== 6. REAL 3.0T MRI PHYSICS VISUALIZATION ====================
+    const mriGroup = new THREE.Group();
+    scene.add(mriGroup);
+    let mriEnabled = true;
+    let mriSeq = 'T2';
+    let mriSpeed = 0.14; // Slow clinical sweep
+    let mriPaused = false;
+    let mriY = 1.21;
+
+    const scanRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.006, 14, 64),
+      new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.9 })
+    );
+    scanRing.rotation.x = Math.PI / 2;
+    mriGroup.add(scanRing);
+
+    const rfPulseRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.18, 0.34, 48),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+    );
+    rfPulseRing.rotation.x = -Math.PI / 2;
+    mriGroup.add(rfPulseRing);
+
+    // B0 Magnetic Field Lines
+    const b0Mat = new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.22 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const g = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(Math.cos(a) * 0.36, 0.06, Math.sin(a) * 0.36),
+        new THREE.Vector3(Math.cos(a) * 0.36, 1.72, Math.sin(a) * 0.36)
+      ]);
+      mriGroup.add(new THREE.Line(g, b0Mat));
+    }
+
+    // Hydrogen 1H Precession Protons
+    const protonCount = 18;
+    const protons = [];
+    const pGeo = new THREE.SphereGeometry(0.0065, 10, 10);
+    const pMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
+    for (let i = 0; i < protonCount; i++) {
+      const m = new THREE.Mesh(pGeo, pMat);
+      m.userData.angle = (i / protonCount) * Math.PI * 2;
+      m.userData.radius = 0.22 + (i % 3) * 0.045;
+      mriGroup.add(m);
+      protons.push(m);
+    }
+
+    // ==================== 7. NICHA AUTO-LOAD (./Nicha_Anatomy_Only.glb + IndexedDB) ====================
+    let nichaRoot = null;
+    let nichaMeshes = [];
+    let nichaHairGroup = null;
+    let nichaBaseScale = 1;
+    let nichaBaseOffset = new THREE.Vector3();
+
+    const nichaGlassShaderMat = new THREE.MeshPhysicalMaterial({
+      color: 0x10b981, emissive: 0x0f766e, emissiveIntensity: 0.18,
+      roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.30,
+      depthWrite: false, side: THREE.DoubleSide
+    });
+    const nichaHairMat = new THREE.MeshPhysicalMaterial({
+      color: 0x065f46, emissive: 0x047857, emissiveIntensity: 0.15,
+      roughness: 0.4, transparent: true, opacity: 0.56, depthWrite: false, side: THREE.DoubleSide
+    });
+
+    function showToast(msg, ms = 3200) {
+      const t = document.getElementById('status-toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), ms);
+    }
+
+    // IndexedDB helpers
+    function openDB() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open('VitaLuminaNichaDB', 2);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('models')) db.createObjectStore('models');
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function saveModelDB(buf, name) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction('models', 'readwrite');
+        tx.objectStore('models').put({ buf, name }, 'nicha_current');
+      } catch (_) {}
+    }
+    async function loadModelDB() {
+      try {
+        const db = await openDB();
+        return await new Promise(res => {
+          const tx = db.transaction('models', 'readonly');
+          const r = tx.objectStore('models').get('nicha_current');
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => res(null);
+        });
+      } catch (_) { return null; }
+    }
+    async function clearModelDB() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction('models', 'readwrite');
+        tx.objectStore('models').delete('nicha_current');
+      } catch (_) {}
+    }
+
+    const gltfLoader = new GLTFLoader();
+    function mountNichaGLB(arrayBuffer, sourceLabel) {
+      gltfLoader.parse(arrayBuffer, '', gltf => {
+        if (nichaRoot) scene.remove(nichaRoot);
+        nichaRoot = new THREE.Group();
+        const model = gltf.scene;
+        nichaRoot.add(model);
+        nichaMeshes = [];
+
+        model.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        nichaBaseScale = size.y > 0.01 ? (1.65 / size.y) : 1.0;
+        nichaBaseOffset.set(-center.x, -box.min.y, -center.z);
+        model.position.copy(nichaBaseOffset);
+
+        nichaHairGroup = new THREE.Group();
+        const listEl = document.getElementById('mesh-list');
+        listEl.innerHTML = '';
+
+        model.traverse(obj => {
+          if (!obj.isMesh) return;
+          const nm = (obj.name || 'Mesh').toLowerCase();
+          const isHair = /hair|ponytail|bangs|scalp/.test(nm);
+          obj.material = isHair ? nichaHairMat.clone() : nichaGlassShaderMat.clone();
+          obj.renderOrder = isHair ? 4 : 2;
+          obj.userData.isHair = isHair;
+          obj.userData.origPos = obj.position.clone();
+          nichaMeshes.push(obj);
+
+          const lbl = document.createElement('label');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.checked = obj.visible;
+          cb.onchange = () => { obj.visible = cb.checked; };
+          lbl.append(cb, document.createTextNode(obj.name || 'Unnamed'));
+          listEl.appendChild(lbl);
+        });
+
+        scene.add(nichaRoot);
+        applyCalibration();
+        showToast(`✅ โหลดคุณฌิชา 1.65 ม. สำเร็จ (${sourceLabel})`);
+      }, err => {
+        console.error(err);
+        showToast('❌ อ่านไฟล์ .GLB ไม่สำเร็จ');
+      });
+    }
+
+    async function autoBootNicha() {
+      // Priority 1: Auto-load ./Nicha_Anatomy_Only.glb directly from website server
+      const candidates = ['./Nicha_Anatomy_Only.glb', './models/Nicha_Anatomy_Only.glb'];
+      for (const url of candidates) {
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            const buf = await resp.arrayBuffer();
+            if (buf.byteLength > 1000) {
+              mountNichaGLB(buf, 'Nicha_Anatomy_Only.glb');
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+      // Priority 2: Fallback to IndexedDB saved file
+      const cached = await loadModelDB();
+      if (cached && cached.buf) {
+        mountNichaGLB(cached.buf, cached.name || 'Saved Model');
+      } else {
+        document.getElementById('mesh-list').textContent = 'วางไฟล์ Nicha_Anatomy_Only.glb ในโฟลเดอร์เว็บ หรือกดปุ่ม โหลด .GLB';
+      }
+    }
+
+    function applyCalibration() {
+      if (nichaRoot) {
+        const s = nichaBaseScale * cal.scale;
+        nichaRoot.scale.setScalar(s);
+        nichaRoot.position.set(0, cal.y / 100, cal.z / 100);
+        nichaRoot.rotation.y = THREE.MathUtils.degToRad(cal.rot);
+        nichaMeshes.forEach(m => {
+          if (m.userData.isHair && m.userData.origPos) {
+            m.position.y = m.userData.origPos.y + (cal.hairy / 100) / s;
+            m.position.z = m.userData.origPos.z + (cal.hairz / 100) / s;
+          }
+        });
+      }
+      // Apply Cornea IPD & Eye Y
+      const cg = organMeshes.corneas;
+      if (cg && cg.userData.eyeL) {
+        const half = (cal.ipd / 100) / 2;
+        cg.userData.eyeL.position.set(-half, cal.eyey / 100, 0);
+        cg.userData.eyeR.position.set(half, cal.eyey / 100, 0);
+      }
+      // Sync UI labels
+      document.getElementById('cal-scale').value = cal.scale;
+      document.getElementById('val-scale').textContent = `${cal.scale.toFixed(2)}×`;
+      document.getElementById('cal-y').value = cal.y;
+      document.getElementById('val-y').textContent = `${cal.y}cm`;
+      document.getElementById('cal-z').value = cal.z;
+      document.getElementById('val-z').textContent = `${cal.z}cm`;
+      document.getElementById('cal-rot').value = cal.rot;
+      document.getElementById('val-rot').textContent = `${cal.rot}°`;
+      document.getElementById('cal-ipd').value = cal.ipd;
+      document.getElementById('val-ipd').textContent = `${cal.ipd.toFixed(1)}cm`;
+      document.getElementById('cal-eyey').value = cal.eyey;
+      document.getElementById('val-eyey').textContent = `${cal.eyey.toFixed(1)}cm`;
+      document.getElementById('cal-hairy').value = cal.hairy;
+      document.getElementById('val-hairy').textContent = `${cal.hairy.toFixed(1)}cm`;
+      document.getElementById('cal-hairz').value = cal.hairz;
+      document.getElementById('val-hairz').textContent = `${cal.hairz.toFixed(1)}cm`;
+
+      const sliders = document.querySelectorAll('#cal-panel input[type="range"]');
+      sliders.forEach(sl => sl.disabled = cal.locked);
+      const lockBtn = document.getElementById('btn-cal-lock');
+      lockBtn.classList.toggle('locked', cal.locked);
+      lockBtn.textContent = cal.locked ? '🔒 ล็อกค่าแล้ว (คลิกเพื่อปลดล็อก)' : '🔓 ปลดล็อกเพื่อปรับ (คลิกเพื่อล็อก)';
+
+      try { localStorage.setItem(CAL_STORAGE_KEY, JSON.stringify(cal)); } catch (_) {}
+    }
+
+    // ==================== 8. INTERACTION, CAMERA FOCUS (FIXED ZOOM) & DYNAMIC ISLAND ====================
+    let activeOrganId = null;
+    let activeTab = 0;
+    let showPins = true;
+    let mriGuideMode = false;
+    let camTargetPos = new THREE.Vector3(0, 1.12, 3.15);
+    let camTargetLook = new THREE.Vector3(0, 0.94, 0);
+    let isLerpingCam = false;
+    let currentAudio = null;
+
+    const islandEl = document.getElementById('dynamic-island');
+    const pinLayer = document.getElementById('pin-layer');
+    let activePinNodes = [];
+
+    function stopAudio() {
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('btn-voice').classList.remove('active');
+    }
+
+    function playVoice() {
+      stopAudio();
+      const organ = ORGANS.find(o => o.id === activeOrganId);
+      const btn = document.getElementById('btn-voice');
+      btn.classList.add('active');
+      if (organ && organ.audio && organ.audio[lang]) {
+        const a = new Audio(organ.audio[lang]);
+        currentAudio = a;
+        a.onended = () => btn.classList.remove('active');
+        a.onerror = () => speakFallback(document.getElementById('isl-tab-body').textContent);
+        a.play().catch(() => speakFallback(document.getElementById('isl-tab-body').textContent));
+      } else {
+        speakFallback(document.getElementById('isl-tab-body').textContent);
+      }
+    }
+
+    function speakFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'th' ? 'th-TH' : 'en-US';
+      u.onend = () => document.getElementById('btn-voice').classList.remove('active');
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderRails() {
+      const left = document.getElementById('rail-left');
+      const right = document.getElementById('rail-right');
+      left.innerHTML = ''; right.innerHTML = '';
+      ORGANS.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'organ-card' + (activeOrganId === o.id ? ' active' : '');
+        btn.innerHTML = `<span class="oc-ico">${o.icon}</span><div><div class="oc-name">${o.name[lang]}</div><div class="oc-cit">${o.cit[lang]}</div></div>`;
+        btn.onclick = () => selectOrgan(o.id);
+        (o.side === 'left' ? left : right).appendChild(btn);
+      });
+    }
+
+    function updateIslandContent() {
+      const organ = ORGANS.find(o => o.id === activeOrganId);
+      const pillText = document.getElementById('island-pill-text');
+      if (mriGuideMode || !organ) {
+        const ph = MRI_PHASES[Math.floor((performance.now() / 3200) % 4)];
+        pillText.textContent = `3.0T MRI • ${mriSeq}-W • Y=${Math.round(mriY * 100)} cm`;
+        document.getElementById('isl-icon').textContent = '🧲';
+        document.getElementById('isl-title').textContent = lang === 'th' ? 'หลักการทำงานของ 3.0T MRI (Magnetic Resonance Imaging)' : '3.0T MRI Physics & Real-Time DICOM';
+        document.getElementById('isl-sub').textContent = `B₀ = 3.0 Tesla • Larmor 127.7 MHz • Sequence: ${mriSeq}-Weighted`;
+        document.getElementById('m1-k').textContent = 'สนามแม่เหล็ก'; document.getElementById('m1-v').textContent = '3.0 Tesla';
+        document.getElementById('m2-k').textContent = 'ความถี่ RF'; document.getElementById('m2-v').textContent = '127.7 MHz';
+        document.getElementById('m3-k').textContent = 'รังสีเอกซ์'; document.getElementById('m3-v').textContent = '0 mSv (ปลอดภัย)';
+        document.getElementById('isl-tab-heading').textContent = ph[lang];
+        document.getElementById('isl-tab-body').textContent = ph.desc[lang];
+      } else {
+        pillText.textContent = `${organ.icon} ${organ.name[lang]} • ${organ.cit[lang]}`;
+        document.getElementById('isl-icon').textContent = organ.icon;
+        document.getElementById('isl-title').textContent = `${organ.name.th} (${organ.name.en})`;
+        document.getElementById('isl-sub').textContent = `${organ.cit[lang]} • Cold Chain 2–4 °C (UW/HTK)`;
+        organ.metrics.forEach((m, idx) => {
+          document.getElementById(`m${idx + 1}-k`).textContent = m[0];
+          document.getElementById(`m${idx + 1}-v`).textContent = m[1];
+        });
+        const t = organ.tabs[activeTab] || organ.tabs[0];
+        document.getElementById('isl-tab-heading').textContent = t.h[lang];
+        document.getElementById('isl-tab-body').textContent = t.b[lang];
+      }
+      document.querySelectorAll('.island-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.tab) === activeTab));
+    }
+
+    function rebuildPins() {
+      pinLayer.innerHTML = '';
+      activePinNodes = [];
+      if (!showPins || !activeOrganId) return;
+      const organ = ORGANS.find(o => o.id === activeOrganId);
+      if (!organ) return;
+      organ.pins.forEach((p, idx) => {
+        const el = document.createElement('div');
+        el.className = 'pin-tag';
+        el.innerHTML = `<span class="pin-num">${idx + 1}</span><span>${lang === 'th' ? p.th : p.en}</span>`;
+        pinLayer.appendChild(el);
+        activePinNodes.push({ el, organId: organ.id, off: new THREE.Vector3(...p.off) });
+      });
+    }
+
+    function selectOrgan(id) {
+      activeOrganId = id;
+      mriGuideMode = false;
+      activeTab = 0;
+      const organ = ORGANS.find(o => o.id === id);
+      if (!organ) return;
+      const targetPos = new THREE.Vector3(...(explodeActive ? organ.explode : organ.pos));
+      // Refined camera distance (Not too close! Organ sits cleanly below Dynamic Island)
+      const dist = organ.camDist || 0.82;
+      camTargetLook.set(targetPos.x, targetPos.y + 0.055, targetPos.z);
+      camTargetPos.set(targetPos.x + dist * 0.24, targetPos.y + 0.08, targetPos.z + dist);
+      isLerpingCam = true;
+      islandEl.classList.add('expanded');
+      renderRails();
+      updateIslandContent();
+      rebuildPins();
+    }
+
+    function resetOverview() {
+      activeOrganId = null;
+      mriGuideMode = false;
+      stopAudio();
+      camTargetLook.set(0, 0.94, 0);
+      camTargetPos.set(0, 1.12, 3.15);
+      isLerpingCam = true;
+      islandEl.classList.remove('expanded');
+      renderRails();
+      updateIslandContent();
+      rebuildPins();
+    }
+
+    // Raycaster for clicking organs directly in 3D
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPt = { x: 0, y: 0 };
+    renderer.domElement.addEventListener('pointerdown', e => { downPt = { x: e.clientX, y: e.clientY }; isLerpingCam = false; });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(Object.values(organMeshes), true);
+      if (hits.length && hits[0].object.userData.organId) selectOrgan(hits[0].object.userData.organId);
+    });
+
+    // ==================== 9. UI BINDINGS ====================
+    document.getElementById('island-pill').onclick = () => islandEl.classList.toggle('expanded');
+    document.getElementById('btn-back-overview').onclick = resetOverview;
+    document.querySelectorAll('.island-tab').forEach(b => b.onclick = () => { activeTab = Number(b.dataset.tab); updateIslandContent(); });
+    document.getElementById('btn-voice').onclick = playVoice;
+    document.getElementById('btn-pins').onclick = e => { showPins = !showPins; e.currentTarget.classList.toggle('active', showPins); rebuildPins(); };
+    document.getElementById('btn-cold').onclick = e => {
+      coldActive = !coldActive;
+      e.currentTarget.classList.toggle('active', coldActive);
+      organMaterials.forEach(({ mat, baseColor }) => {
+        mat.color.copy(coldActive ? baseColor.clone().lerp(new THREE.Color(0x38bdf8), 0.52) : baseColor);
+      });
+    };
+    document.getElementById('btn-slice').onclick = e => {
+      sliceActive = !sliceActive;
+      e.currentTarget.classList.toggle('active', sliceActive);
+      if (!sliceActive) clipPlane.constant = 5.0;
+    };
+    document.getElementById('btn-mri-guide').onclick = () => { mriGuideMode = !mriGuideMode; updateIslandContent(); };
+
+    // Bottom Dock Controls
+    document.getElementById('btn-upload').onclick = () => document.getElementById('glb-file-input').click();
+    document.getElementById('glb-file-input').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const buf = await f.arrayBuffer();
+      await saveModelDB(buf, f.name);
+      mountNichaGLB(buf, f.name);
+    };
+    document.getElementById('btn-cal-toggle').onclick = () => document.getElementById('cal-panel').classList.toggle('open');
+    document.getElementById('btn-cal-close').onclick = () => document.getElementById('cal-panel').classList.remove('open');
+    document.getElementById('btn-cal-lock').onclick = () => { cal.locked = !cal.locked; applyCalibration(); };
+    document.getElementById('btn-cal-reset').onclick = () => { cal = { ...DEFAULT_CAL }; applyCalibration(); showToast('↺ คืนค่ามาตรฐาน 1.65 ม. แล้ว'); };
+    document.getElementById('btn-cal-clear').onclick = async () => { await clearModelDB(); showToast('🗑 ล้างไฟล์บันทึกในเครื่องแล้ว'); };
+
+    const bindCal = (id, key, isFloat = false) => {
+      document.getElementById(id).oninput = e => { cal[key] = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10); applyCalibration(); };
+    };
+    bindCal('cal-scale', 'scale', true); bindCal('cal-y', 'y'); bindCal('cal-z', 'z'); bindCal('cal-rot', 'rot');
+    bindCal('cal-ipd', 'ipd', true); bindCal('cal-eyey', 'eyey', true); bindCal('cal-hairy', 'hairy', true); bindCal('cal-hairz', 'hairz', true);
+
+    document.getElementById('btn-skeleton').onclick = e => { skeletonGroup.visible = !skeletonGroup.visible; e.currentTarget.classList.toggle('active', skeletonGroup.visible); };
+    document.getElementById('btn-vessels').onclick = e => { vesselsGroup.visible = !vesselsGroup.visible; e.currentTarget.classList.toggle('active', vesselsGroup.visible); };
+    document.getElementById('btn-nerves').onclick = e => { nervesGroup.visible = !nervesGroup.visible; e.currentTarget.classList.toggle('active', nervesGroup.visible); };
+    document.getElementById('btn-mri').onclick = e => { mriEnabled = !mriEnabled; mriGroup.visible = mriEnabled; e.currentTarget.classList.toggle('teal-active', mriEnabled); };
+    document.getElementById('btn-explode').onclick = e => { explodeActive = !explodeActive; e.currentTarget.classList.toggle('teal-active', explodeActive); };
+    document.getElementById('btn-lang').onclick = () => { lang = lang === 'th' ? 'en' : 'th'; renderRails(); updateIslandContent(); rebuildPins(); };
+
+    document.querySelectorAll('[data-seq]').forEach(b => b.onclick = () => {
+      mriSeq = b.dataset.seq;
+      document.querySelectorAll('[data-seq]').forEach(x => x.classList.toggle('teal-active', x === b));
+      updateIslandContent();
+    });
+    document.getElementById('btn-mri-slow').onclick = () => { mriPaused = false; mriSpeed = 0.14; syncSpeedBtns('btn-mri-slow'); };
+    document.getElementById('btn-mri-norm').onclick = () => { mriPaused = false; mriSpeed = 0.38; syncSpeedBtns('btn-mri-norm'); };
+    document.getElementById('btn-mri-pause').onclick = () => { mriPaused = true; syncSpeedBtns('btn-mri-pause'); };
+    function syncSpeedBtns(activeId) {
+      ['btn-mri-slow', 'btn-mri-norm', 'btn-mri-pause'].forEach(id => document.getElementById(id).classList.toggle('teal-active', id === activeId));
+    }
+    document.getElementById('mri-y-slider').oninput = e => { mriPaused = true; syncSpeedBtns('btn-mri-pause'); mriY = parseFloat(e.target.value) / 100; };
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') resetOverview(); });
+
+    // ==================== 10. LIVE TELEMETRY & 3.0T DICOM RENDERERS ====================
+    const ecgCanvas = document.getElementById('island-ecg');
+    const ecgCtx = ecgCanvas.getContext('2d');
+
+    function drawScreens(t) {
+      const yCm = Math.round(mriY * 100);
+      const phaseIdx = Math.floor((t / 3.2) % 4);
+      document.getElementById('island-phase-tag').textContent = MRI_PHASES[phaseIdx][lang].split(' (')[0];
+
+      // Center Screen: Real-Time 3.0T Axial DICOM + T1/T2 Curves
+      const c = screenCenter.ctx;
+      c.fillStyle = 'rgba(10, 20, 32, 0.94)'; c.fillRect(0, 0, 768, 440);
+      c.strokeStyle = 'rgba(20, 184, 166, 0.35)'; c.lineWidth = 2; c.strokeRect(8, 8, 752, 424);
+      c.fillStyle = '#5eead4'; c.font = '600 18px JetBrains Mono';
+      c.fillText(`3.0T MRI AXIAL DICOM // ${mriSeq}-W • 127.7 MHz`, 26, 38);
+      c.fillStyle = '#e2e8f0'; c.fillText(`Y = ${yCm} CM`, 620, 38);
+
+      // Axial Slice Circle
+      const cx = 215, cy = 235;
+      c.save();
+      c.fillStyle = mriSeq === 'T2' ? '#1e293b' : '#0f172a';
+      c.beginPath(); c.ellipse(cx, cy, 132, 112, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#38bdf8'; c.lineWidth = 2; c.stroke();
+      // Dynamic anatomical cross-section by height Y
+      const bright = mriSeq === 'T2' ? '#cbd5e1' : mriSeq === 'T1' ? '#94a3b8' : '#64748b';
+      c.fillStyle = bright;
+      if (yCm > 142) { // Cranial / Orbits
+        c.beginPath(); c.ellipse(cx - 32, cy - 28, 20, 24, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(cx + 32, cy - 28, 20, 24, 0, 0, Math.PI * 2); c.fill();
+      } else if (yCm > 114) { // Thorax (Lungs + Heart)
+        c.fillStyle = '#0b1524';
+        c.beginPath(); c.ellipse(cx - 48, cy, 38, 62, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(cx + 48, cy, 38, 62, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#f43f5e';
+        c.beginPath(); c.ellipse(cx + 12, cy - 8, 30, 34, -0.2, 0, Math.PI * 2); c.fill();
+      } else { // Abdomen (Liver / Kidneys / Intestine)
+        c.fillStyle = '#b45309';
+        c.beginPath(); c.ellipse(cx - 34, cy - 16, 46, 32, 0.2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#e11d48';
+        c.beginPath(); c.ellipse(cx - 44, cy + 40, 18, 24, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(cx + 44, cy + 34, 18, 24, 0, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+
+      // T1 / T2 Relaxation Curves
+      c.fillStyle = '#94a3b8'; c.font = '600 15px JetBrains Mono';
+      c.fillText('T₁ RECOVERY & T₂ DECAY CURVES', 410, 96);
+      c.strokeStyle = '#38bdf8'; c.lineWidth = 2.5; c.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const px = 410 + i * 5.2;
+        const py = 225 - (1 - Math.exp(-i / 18)) * 96;
+        i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
+      }
+      c.stroke();
+      c.strokeStyle = '#2dd4bf'; c.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const px = 410 + i * 5.2;
+        const py = 225 - Math.exp(-i / 20) * 96;
+        i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
+      }
+      c.stroke();
+
+      c.fillStyle = '#e2e8f0'; c.font = '500 14px JetBrains Mono';
+      c.fillText(`B₀ FIELD : 3.0 TESLA`, 410, 278);
+      c.fillText(`LARMOR ω₀: 127.7 MHz`, 410, 304);
+      c.fillText(`TR / TE  : ${mriSeq === 'T2' ? '4000 / 90 ms' : mriSeq === 'T1' ? '500 / 15 ms' : '9000 / 110 ms'}`, 410, 330);
+      c.fillStyle = '#2dd4bf';
+      c.fillText(`PHASE    : ${MRI_PHASES[phaseIdx].en}`, 410, 358);
+      screenCenter.tex.needsUpdate = true;
+
+      // Left Screen: Live Hemodynamics
+      const l = screenLeft.ctx;
+      l.fillStyle = 'rgba(10, 20, 32, 0.94)'; l.fillRect(0, 0, 768, 440);
+      l.strokeStyle = 'rgba(20, 184, 166, 0.35)'; l.lineWidth = 2; l.strokeRect(8, 8, 752, 424);
+      l.fillStyle = '#5eead4'; l.font = '600 18px JetBrains Mono';
+      l.fillText('VITALS & HEMODYNAMICS // LIVE', 26, 38);
+      l.fillStyle = '#ffffff'; l.font = '700 32px JetBrains Mono';
+      l.fillText(coldActive ? '4.0°C' : '37.0°C', 560, 225);
+      l.strokeStyle = coldActive ? '#38bdf8' : '#2dd4bf'; l.lineWidth = 8;
+      l.beginPath(); l.arc(615, 215, 76, 0, Math.PI * 2); l.stroke();
+
+      l.strokeStyle = '#10b981'; l.lineWidth = 2.5; l.beginPath();
+      for (let x = 26; x < 480; x += 4) {
+        const ph = ((x * 0.045) + t * 2.4) % (Math.PI * 2);
+        const spike = Math.exp(-Math.pow(ph - 3.1, 2) * 45) * 44 - Math.exp(-Math.pow(ph - 2.8, 2) * 80) * 14;
+        const y = 148 - spike;
+        x === 26 ? l.moveTo(x, y) : l.lineTo(x, y);
+      }
+      l.stroke();
+      screenLeft.tex.needsUpdate = true;
+
+      // Right Screen: 8-Organ Viability Matrix
+      const r = screenRight.ctx;
+      r.fillStyle = 'rgba(10, 20, 32, 0.94)'; r.fillRect(0, 0, 768, 440);
+      r.strokeStyle = 'rgba(20, 184, 166, 0.35)'; r.lineWidth = 2; r.strokeRect(8, 8, 752, 424);
+      r.fillStyle = '#5eead4'; r.font = '600 18px JetBrains Mono';
+      r.fillText('ORGAN CLOUD 2.0 // 8-ORGAN MATRIX', 26, 38);
+      ORGANS.forEach((o, i) => {
+        const y = 96 + i * 40;
+        r.fillStyle = activeOrganId === o.id ? '#2dd4bf' : '#cbd5e1';
+        r.font = '600 15px JetBrains Mono';
+        r.fillText(o.name.en.toUpperCase(), 28, y);
+        r.fillStyle = 'rgba(255,255,255,0.1)'; r.fillRect(280, y - 14, 420, 16);
+        r.fillStyle = `#${o.color.toString(16).padStart(6, '0')}`;
+        r.fillRect(280, y - 14, 340 + Math.sin(t + i) * 28, 16);
+      });
+      screenRight.tex.needsUpdate = true;
+
+      // Mini ECG in Dynamic Island
+      ecgCtx.clearRect(0, 0, 220, 44);
+      ecgCtx.strokeStyle = '#0d9488'; ecgCtx.lineWidth = 2; ecgCtx.beginPath();
+      for (let x = 0; x < 220; x += 2) {
+        const ph = ((x * 0.08) + t * 3.2) % (Math.PI * 2);
+        const s = Math.exp(-Math.pow(ph - 3.1, 2) * 48) * 16 - Math.exp(-Math.pow(ph - 2.8, 2) * 80) * 6;
+        const y = 26 - s;
+        x === 0 ? ecgCtx.moveTo(x, y) : ecgCtx.lineTo(x, y);
+      }
+      ecgCtx.stroke();
+    }
+
+    // ==================== 11. ANIMATION LOOP + ZERO-GPU PAUSE HOOK ====================
+    let pausedByParent = false;
+    window.addEventListener('message', e => {
+      if (e.data === 'PAUSE_ANATOMY' || e.data?.type === 'PAUSE_ANATOMY') pausedByParent = true;
+      if (e.data === 'RESUME_ANATOMY' || e.data?.type === 'RESUME_ANATOMY') pausedByParent = false;
+    });
+
+    const clock = new THREE.Clock();
+    let frameCounter = 0, lastFpsTime = performance.now(), lastScreenDraw = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (pausedByParent || document.hidden) return;
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Heartbeat animation
+      if (organMeshes.heart) {
+        const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 4.2)), 6) * 0.045;
+        organMeshes.heart.scale.setScalar(beat);
+      }
+
+      // Explode / Assemble lerp
+      ORGANS.forEach(o => {
+        const g = organMeshes[o.id];
+        const target = explodeActive ? o.explode : o.pos;
+        g.position.lerp(new THREE.Vector3(...target), 0.1);
+      });
+
+      // MRI Sweep & Protons
+      if (mriEnabled) {
+        if (!mriPaused) {
+          mriY += mriSpeed * dt;
+          if (mriY > 1.64) mriY = 0.06;
+          document.getElementById('mri-y-slider').value = Math.round(mriY * 100);
+          document.getElementById('mri-y-val').textContent = `${Math.round(mriY * 100)}cm`;
+        }
+        scanRing.position.y = mriY;
+        rfPulseRing.position.y = mriY;
+        const pulse = 0.85 + Math.sin(t * 6) * 0.15;
+        rfPulseRing.scale.setScalar(pulse);
+        protons.forEach(p => {
+          const a = p.userData.angle + t * 2.2;
+          p.position.set(Math.cos(a) * p.userData.radius, mriY + Math.sin(a * 3) * 0.015, Math.sin(a) * p.userData.radius);
+        });
+        if (sliceActive) clipPlane.constant = mriY;
+      }
+
+      // Smooth Camera Focus
+      if (isLerpingCam) {
+        camera.position.lerp(camTargetPos, 0.085);
+        controls.target.lerp(camTargetLook, 0.085);
+        if (camera.position.distanceTo(camTargetPos) < 0.008) isLerpingCam = false;
+      }
+      controls.update();
+
+      // Update 2D Pin Projections
+      if (activePinNodes.length) {
+        activePinNodes.forEach(pn => {
+          const g = organMeshes[pn.organId];
+          const wp = g.position.clone().add(pn.off).project(camera);
+          const x = (wp.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-wp.y * 0.5 + 0.5) * window.innerHeight;
+          pn.el.style.left = `${x}px`;
+          pn.el.style.top = `${y}px`;
+          pn.el.style.display = wp.z < 1 ? 'flex' : 'none';
+        });
+      }
+
+      // Draw holographic screens at ~24 FPS for smooth GPU usage
+      if (performance.now() - lastScreenDraw > 42) {
+        drawScreens(t);
+        lastScreenDraw = performance.now();
+      }
+
+      renderer.render(scene, camera);
+
+      frameCounter++;
+      if (performance.now() - lastFpsTime >= 1000) {
+        document.getElementById('fps-badge').textContent = `⚡ Studio • ${frameCounter} FPS`;
+        frameCounter = 0; lastFpsTime = performance.now();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Boot
+    renderRails();
+    applyCalibration();
+    updateIslandContent();
+    autoBootNicha();
+    animate();
+  </script>
+</body>
+</html>
