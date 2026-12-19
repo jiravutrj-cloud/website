@@ -5,7 +5,9 @@
   Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
   All Rights Reserved.
 
-  Project: website organ cloud 2.0 — Interactive 3D Anatomy Observatory (8 Organs)
+  Project: website organ cloud 2.0 — Vita-Lumina 3D Anatomy 9.5 Observatory (8 Organs)
+  Version: v2027.356 (Based 100% on original website.html — Upgraded #sec-organs to
+                      Full-Bleed Vita-Lumina 3D Anatomy 9.5 Architectural Bio-Lab 1.65m)
   License: Educational & Public Health Information Use Only. Unauthorized copying,
            3D geometry/shader extraction, reverse engineering, or commercial use is prohibited.
   ============================================================================
@@ -17,10 +19,10 @@
   <meta name="theme-color" content="#eef2f7" />
   <meta name="author" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์" />
   <meta name="copyright" content="© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital. All Rights Reserved." />
-  <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
+  <meta name="description" content="website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี หอสังเกตการณ์กายวิภาค 3 มิติ Vita-Lumina 3D Anatomy 9.5 ครบ 8 อวัยวะ สถิติสภากาชาดไทย 1 ผู้บริจาค = 8 ชีวิต และระบบเสียงบรรยาย AI 2 ภาษา (ไทย / EN)" />
   <title>website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme & Language Sync (rjcloud_lang_v2) + 3-Module Anatomy 3D Loader -->
+  <!-- 1. Instant Theme & Language Sync (rjcloud_lang_v2) + Core Companion Loader -->
   <script>
     (function () {
       try {
@@ -68,7 +70,6 @@
 
         window.__COERJ_WEB_REAL_HOST = isRealHost;
         window.__COERJ_WEB_ENGINE_FAILED = false;
-        window.__COERJ_WEB_ANATOMY_FAILED = false;
 
         if (isRealHost) {
           var sSfx = document.createElement('script');
@@ -81,11 +82,6 @@
           sTrans.async = false;
           document.head.appendChild(sTrans);
 
-          var sVault = document.createElement('script');
-          sVault.src = './anatomy-glass-vault.js?v=202791';
-          sVault.async = false;
-          document.head.appendChild(sVault);
-
           var sPeach = document.createElement('script');
           sPeach.src = './hero-peach-engine.js?v=202744';
           sPeach.async = false;
@@ -95,41 +91,6 @@
             window.dispatchEvent(new CustomEvent('coerj:peach-failed'));
           };
           document.head.appendChild(sPeach);
-
-          var ANATOMY_VER = '2027194';
-          var anatomyModules = [
-            './website-content-data.js?v=' + ANATOMY_VER,
-            './anatomy-3d-geometry.js?v=' + ANATOMY_VER,
-            './anatomy-3d-shaders.js?v=' + ANATOMY_VER,
-            './anatomy-3d-ui.js?v=' + ANATOMY_VER,
-            './anatomy-3d-renderers.js?v=' + ANATOMY_VER,
-            './anatomy-3d-engine.js?v=' + ANATOMY_VER,
-            './website-anatomy-v7-bridge.js?v=' + ANATOMY_VER
-           ];
-          var anatomyFailedOnce = false;
-          var onAnatomyModError = function () {
-            if (anatomyFailedOnce) return;
-            anatomyFailedOnce = true;
-            window.__COERJ_WEB_ANATOMY_FAILED = true;
-            window.dispatchEvent(new CustomEvent('coerj:anatomy-failed'));
-          };
-
-          anatomyModules.forEach(function (src, idx) {
-            var sc = document.createElement('script');
-            sc.src = src;
-            sc.async = false;
-            sc.onerror = onAnatomyModError;
-            if (idx === anatomyModules.length - 1) {
-              sc.onload = function () {
-                if (!anatomyFailedOnce && window.RJCLOUD_ANATOMY_3D) {
-                  window.dispatchEvent(new CustomEvent('coerj:anatomy-ready'));
-                } else {
-                  onAnatomyModError();
-                }
-              };
-            }
-            document.head.appendChild(sc);
-          });
         }
       } catch (_) {}
     })();
@@ -186,9 +147,6 @@
       --shadow-raised-sm: 4px 4px 9px rgba(197, 206, 217, 0.65), -4px -4px 9px #ffffff;
       --shadow-pressed: inset 5px 5px 10px #c7d0db, inset -5px -5px 10px #ffffff;
       --shadow-pressed-sm: inset 3px 3px 6px #c7d0db, inset -3px -3px 6px #ffffff;
-      --dome-halo: 0 1px 8px rgba(255, 255, 255, 0.96), 0 0 2px rgba(255, 255, 255, 0.92);
-      --vitals-glass: rgba(255, 255, 255, 0.58);
-      --dome-pill-bg: rgba(255, 255, 255, 0.72);
     }
 
     html[data-theme="dark"] {
@@ -213,9 +171,6 @@
       --shadow-raised-sm: 4px 4px 9px rgba(0, 0, 0, 0.62), -3px -3px 8px rgba(32, 46, 70, 0.22);
       --shadow-pressed: inset 5px 5px 12px #03060d, inset -4px -4px 10px #172338;
       --shadow-pressed-sm: inset 3px 3px 7px #03060d, inset -3px -3px 7px #172338;
-      --dome-halo: 0 1px 10px rgba(4, 8, 16, 0.96), 0 0 2px rgba(0, 0, 0, 0.90);
-      --vitals-glass: rgba(12, 19, 32, 0.66);
-      --dome-pill-bg: rgba(14, 22, 36, 0.72);
     }
 
     @view-transition { navigation: auto; }
@@ -259,7 +214,7 @@
     b, strong { font-weight: 600; }
     .font-mono { font-variant-numeric: tabular-nums lining-nums; }
 
-    /* Cormorant Garamond Emerald-to-Gold Editorial Wordmark (Text-Only — NEVER wrap Emojis!) */
+    /* Cormorant Garamond Emerald-to-Gold Editorial Wordmark */
     .serif-emerald-gold {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-weight: 600 !important;
@@ -279,23 +234,7 @@
       color: transparent;
     }
 
-    /* True-Color Emoji Guard — Prevents Emojis from EVER clipping to black/dark gradient */
-    .emoji-true-color {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: none !important;
-      -webkit-background-clip: border-box !important;
-      background-clip: border-box !important;
-      -webkit-text-fill-color: initial !important;
-      color: initial !important;
-      font-style: normal;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    /* Normal Clean Sans-Serif Stat Numbers (Retina Crisp & Easy to Read) */
-    #rcPledgedVal, #rcDonatedVal, #rcTransplantedVal, #rcWaitingVal, #vitVal {
+    #rcPledgedVal, #rcDonatedVal, #rcTransplantedVal, #rcWaitingVal {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
       font-weight: 300 !important;
       letter-spacing: -0.032em;
@@ -403,7 +342,6 @@
       box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
 
-    /* Apple Ceramic Frameless Section Container (No Heavy Outer Box) */
     .neu-card {
       position: relative;
       overflow: visible;
@@ -418,9 +356,8 @@
     }
     .neu-card > * { position: relative; z-index: 2; }
     .neu-card::before,
-    .neu-card::after {
-      display: none !important;
-    }
+    .neu-card::after { display: none !important; }
+
     .hero-peach-stage::before {
       content: "";
       position: absolute;
@@ -459,7 +396,6 @@
       transition: box-shadow 0.22s ease;
     }
 
-    /* Frameless Architectural Inset (Clean Editorial Left Rule, Zero Heavy Box) */
     .neu-inset {
       background: transparent;
       border-radius: 0;
@@ -471,17 +407,6 @@
       text-align: left;
       padding-left: 1rem !important;
       padding-right: 0.5rem !important;
-    }
-    #organDetailBox.neu-inset {
-      border-left: none;
-      padding-left: 0.25rem !important;
-      padding-right: 0.25rem !important;
-    }
-    @media (min-width: 1024px) {
-      #organDetailBox.neu-inset {
-        border-left: 1px solid var(--hairline);
-        padding-left: 1.5rem !important;
-      }
     }
     .neu-btn {
       display: inline-flex;
@@ -498,9 +423,7 @@
       text-decoration: none;
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
-    html[data-theme="dark"] .neu-btn {
-      background: rgba(18, 27, 44, 0.78);
-    }
+    html[data-theme="dark"] .neu-btn { background: rgba(18, 27, 44, 0.78); }
     .neu-btn:hover { transform: translateY(-1.5px); color: var(--neu-teal); border-color: var(--neu-teal-soft); }
     .neu-btn:active, .neu-btn.is-active, .neu-btn.is-playing {
       transform: scale(0.97);
@@ -526,9 +449,7 @@
     }
     .web-lang-thumb {
       position: absolute;
-      top: 3px;
-      bottom: 3px;
-      left: 3px;
+      top: 3px; bottom: 3px; left: 3px;
       width: calc(50% - 3px);
       border-radius: 9999px;
       background: linear-gradient(135deg, #1b7c73 0%, #0f4c52 100%);
@@ -543,9 +464,7 @@
       background: linear-gradient(135deg, #5eead4 0%, #38bdf8 100%);
       box-shadow: 0 4px 14px rgba(94, 234, 212, 0.38);
     }
-    .web-lang-switch[data-lang="en"] .web-lang-thumb {
-      transform: translate3d(100%, 0, 0);
-    }
+    .web-lang-switch[data-lang="en"] .web-lang-thumb { transform: translate3d(100%, 0, 0); }
     .web-lang-opt {
       position: relative;
       z-index: 2;
@@ -723,9 +642,7 @@
       border: 1px solid var(--neu-border);
       box-shadow: var(--shadow-raised-lg);
     }
-    @media (min-width: 640px) {
-      .hero-peach-stage { border-radius: 34px; }
-    }
+    @media (min-width: 640px) { .hero-peach-stage { border-radius: 34px; } }
     .hero-scrim {
       position: absolute;
       inset: 0;
@@ -757,172 +674,64 @@
       .bento-span-4  { grid-column: span 4 / span 4; }
     }
 
-    .anatomy-unified-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: stretch; }
-    @media (min-width: 1024px) {
-      .anatomy-unified-card { grid-template-columns: minmax(0, 60%) minmax(0, 40%); gap: 1.25rem; }
+    /* ========================================================================
+     * 3A. VITA-LUMINA 3D ANATOMY 9.5 — FULL-BLEED 100VW ARCHITECTURAL BIO-LAB
+     * ======================================================================== */
+    .anatomy95-bleed-section {
+      position: relative;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      padding: 0.75rem clamp(8px, 1.5vw, 22px) 1.25rem !important;
+      border-bottom: 1px solid var(--hairline);
     }
-    .anatomy-left-pane { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; }
-    .anatomy-right-pane { display: flex; flex-direction: column; min-width: 0; }
-    @media (min-width: 1024px) { .anatomy-right-pane { max-height: clamp(505px, 74svh, 710px); } }
-
-    .organ-guide-scroll { overflow-y: auto; padding-right: 3px; scrollbar-width: thin; scrollbar-color: var(--neu-teal-soft) transparent; }
-    .organ-guide-scroll::-webkit-scrollbar { width: 5px; }
-    .organ-guide-scroll::-webkit-scrollbar-thumb { background: var(--neu-teal-soft); border-radius: 9999px; }
-
-    .organ-guide-card {
-      background: transparent;
-      border-radius: 0;
-      border: none;
-      border-left: 2px solid var(--hairline);
-      box-shadow: none;
-      padding: 0.35rem 0 0.35rem 0.9rem;
-    }
-    .organ-guide-list { margin: 0.35rem 0 0; padding-left: 1.05rem; list-style-type: disc; display: flex; flex-direction: column; gap: 0.22rem; }
-    .organ-guide-list li { font-size: 12px; line-height: 1.58; color: var(--neu-text-sub); }
-    .organ-redflag-box {
-      margin-top: 0.45rem;
-      padding: 0.52rem 0.75rem;
-      border-radius: 14px;
-      background: rgba(190, 18, 60, 0.08);
-      border: 1px solid var(--neu-rose-soft);
-      font-size: 11.5px;
-      line-height: 1.52;
-      color: var(--neu-text-sub);
-    }
-    .organ-step-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 22px; height: 22px; border-radius: 9999px;
-      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
-      flex-shrink: 0; box-shadow: var(--shadow-pressed-sm); background: var(--neu-bg);
-    }
-
-    .vita-3d-viewport {
+    .anatomy95-shell {
       position: relative;
       width: 100%;
-      height: clamp(350px, 54svh, 600px);
-      min-height: 340px;
       border-radius: 30px;
-      border: none;
       overflow: hidden;
-      background: radial-gradient(ellipse 84% 72% at 50% 38%, rgba(255, 255, 255, 0.86) 0%, rgba(232, 239, 246, 0.56) 62%, transparent 100%);
-      box-shadow: none;
-      transition: background 0.35s ease;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(235, 244, 252, 0.42) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1.5px solid var(--neu-border);
+      box-shadow: var(--shadow-raised-lg);
     }
-    html[data-theme="dark"] .vita-3d-viewport {
-      background: radial-gradient(ellipse 84% 72% at 50% 38%, rgba(24, 38, 62, 0.66) 0%, rgba(12, 18, 32, 0.36) 64%, transparent 100%);
-      box-shadow: none;
+    html[data-theme="dark"] .anatomy95-shell {
+      background: linear-gradient(155deg, rgba(16, 26, 42, 0.78) 0%, rgba(10, 18, 30, 0.68) 100%);
     }
-    .anatomy-3d-host { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-    .dome-top-hud {
-      position: absolute; top: 10px; left: 10px; right: 10px; z-index: 12;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none;
+    .anatomy95-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--hairline);
     }
-    .dome-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 0;
-      background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-      border: none !important; box-shadow: none !important;
-      color: var(--neu-text); font-size: 11px; font-weight: 600;
-      text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased;
-      text-shadow: var(--dome-halo); max-width: 100%;
-    }
-    .dome-dot {
-      width: 7px; height: 7px; border-radius: 9999px; background: var(--neu-teal);
-      box-shadow: 0 0 8px var(--neu-teal); flex-shrink: 0; animation: domePulse 1.5s ease-in-out infinite;
-    }
-    @keyframes domePulse { 0%, 100% { transform: scale(0.86); opacity: 0.72; } 50% { transform: scale(1.24); opacity: 1; } }
-
-    /* 100% Frameless Transparent Vitals Waveform Overlay (Never Covers 3D Organs) */
-    .vitals-frameless-card {
-      position: absolute; right: 12px; bottom: 42px; z-index: 12;
-      width: clamp(148px, 36%, 220px); padding: 4px 6px; border-radius: 0;
-      background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-      border: none !important; box-shadow: none !important;
-      color: var(--neu-text);
-      text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased;
-      text-shadow: var(--dome-halo); pointer-events: none;
-    }
-    @media (max-width: 767px) {
-      .vitals-frameless-card { left: 8px; right: 8px; bottom: 38px; width: auto; padding: 2px 4px; border-radius: 0; }
-      .vitals-wave-canvas { height: 32px !important; }
-    }
-    .vitals-wave-canvas { display: block; width: 100%; height: 48px; }
-
-    /* Frameless Retina-Crisp Overlay Controls Inside #anatomy3DHost (Injected by anatomy-3d-engine.js) */
-    #anatomy3DHost button,
-    #anatomy3DHost [role="button"] {
-      background: transparent !important;
-      background-image: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      border: none !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      padding-top: 4px !important;
-      padding-bottom: 4px !important;
-      color: var(--neu-text) !important;
-      font-weight: 600 !important;
-      text-rendering: geometricPrecision;
-      -webkit-font-smoothing: antialiased;
-      text-shadow: var(--dome-halo) !important;
-      transition: transform 0.16s ease, color 0.18s ease, opacity 0.18s ease !important;
-    }
-    #anatomy3DHost button:hover,
-    #anatomy3DHost [role="button"]:hover {
-      color: var(--neu-teal) !important;
-      transform: translateY(-1px);
-    }
-    #anatomy3DHost button.is-active,
-    #anatomy3DHost button.active,
-    #anatomy3DHost button[aria-pressed="true"],
-    #anatomy3DHost button[data-active="true"] {
-      color: var(--neu-teal) !important;
-      font-weight: 700 !important;
-      border-bottom: 2px solid var(--neu-teal) !important;
-    }
-    /* Remove solid white boxes on floating callout / hint pills inside 3D stage */
-    #anatomy3DHost [class*="pill"],
-    #anatomy3DHost [class*="badge"],
-    #anatomy3DHost [class*="chip"],
-    #anatomy3DHost [class*="caption"],
-    #anatomy3DHost [class*="toast"],
-    #anatomy3DHost [class*="callout"],
-    #anatomy3DHost [class*="overlay"] > div {
-      background: transparent !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      border-color: transparent !important;
-      box-shadow: none !important;
-      text-shadow: var(--dome-halo) !important;
-    }
-    /* Hide duplicate language switcher inside Anatomy 3D dome (Header already has TH | EN) */
-    #anatomy3DHost [data-anatomy-lang-hidden="true"],
-    #anatomy3DHost [class*="lang-switch"],
-    #anatomy3DHost [class*="langSwitch"],
-    #anatomy3DHost [id*="langSwitch"],
-    #anatomy3DHost [data-lang-toggle] {
-      display: none !important;
-    }
-
-    /* Frameless Bottom Control Strip */
-    .dome-ctrl-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 4px 2px 0; }
-    .dome-ctrl-btn {
+    .anatomy95-viewport {
       position: relative;
-      display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 0;
-      border: none; background: transparent; box-shadow: none;
-      color: var(--neu-text-sub); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
-      font-size: 11.5px; font-weight: 500;
-      text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased;
-      cursor: pointer; user-select: none; transition: transform 0.16s ease, color 0.18s ease;
+      width: 100%;
+      height: clamp(600px, 84svh, 880px);
+      background: #9fb0c3;
     }
-    .dome-ctrl-btn:hover { color: var(--neu-teal); transform: translateY(-1px); }
-    .dome-ctrl-btn.is-active {
-      box-shadow: none; color: var(--neu-teal); font-weight: 600;
-      border-bottom: 2px solid var(--neu-teal);
+    .anatomy95-viewport iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
-    .dome-ctrl-btn.is-rose {
-      box-shadow: none; color: var(--neu-rose); font-weight: 600;
-      border-bottom: 2px solid var(--neu-rose);
+    .anatomy95-shell:fullscreen,
+    .anatomy95-shell:-webkit-full-screen {
+      border-radius: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .anatomy95-shell:fullscreen .anatomy95-viewport,
+    .anatomy95-shell:-webkit-full-screen .anatomy95-viewport {
+      flex: 1;
+      height: auto;
     }
 
     .mdt-bento-sub {
@@ -976,9 +785,9 @@
       }
       .neu-card { padding-top: 1.25rem !important; padding-bottom: 1.5rem !important; }
       .mdt-bento-sub { padding-left: 0.75rem; }
-      .vita-3d-viewport { height: 390px; min-height: 350px; border-radius: 22px; }
-      .dome-ctrl-strip { gap: 5px; }
-      .dome-ctrl-btn { padding: 6px 10px; font-size: 11px; min-height: 36px; }
+      .anatomy95-bleed-section { padding: 0.5rem 6px 1rem !important; }
+      .anatomy95-shell { border-radius: 22px; }
+      .anatomy95-viewport { height: clamp(540px, 78svh, 720px); }
       .web-arc-float { width: min(95vw, 420px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
     }
 
@@ -1075,9 +884,7 @@
       opacity: 1; transform: rotate(0deg) scale(1);
       filter: drop-shadow(0 0 6px rgba(165, 180, 252, 0.85));
     }
-    .sw-spark-layer {
-      position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 6;
-    }
+    .sw-spark-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 6; }
     .sw-spark-dot {
       position: absolute; border-radius: 9999px; pointer-events: none; will-change: transform, opacity;
       animation: swSparkFly var(--dur, 0.62s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1194,9 +1001,7 @@
       position: absolute; inset: 0; border-radius: 9999px;
       border: 2px solid var(--arc-color, #2dd4bf); opacity: 0; pointer-events: none;
     }
-    .web-arc-land-ripple.is-pulsing {
-      animation: webArcLand 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .web-arc-land-ripple.is-pulsing { animation: webArcLand 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes webArcLand {
       0% { transform: scale(0.75); opacity: 0.95; }
       100% { transform: scale(1.65); opacity: 0; }
@@ -1240,12 +1045,11 @@
     }
     .web-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 
-    /* Clean Non-Overlapping Copyright Caption Directly Below Anatomy 3D Controls */
     .anatomy-ip-watermark {
       display: block;
       width: 100%;
       text-align: center;
-      padding: 2px 8px 0;
+      padding: 8px 8px 0;
       user-select: none;
       -webkit-user-select: none;
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Anuphan', sans-serif;
@@ -1257,7 +1061,6 @@
       line-height: 1.4;
     }
 
-    /* Official Copyright & IP Terms Glass Modal (Light & Dark Adaptive) */
     #webIpModal {
       position: fixed;
       inset: 0;
@@ -1289,7 +1092,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .scroll-orb, .dome-dot, .is-mdt-register::after, .web-arc-land-ripple.is-pulsing, .sw-spark-dot { animation: none !important; }
+      .scroll-orb, .is-mdt-register::after, .web-arc-land-ripple.is-pulsing, .sw-spark-dot { animation: none !important; }
     }
     @media print {
       #scrollProgressRail, #scrollLightStage, #webArcDockFloat, #webToast, #webIpModal { display: none !important; }
@@ -1471,70 +1274,47 @@
         <div id="mythCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs"></div>
       </section>
 
-      <!-- UNIFIED SINGLE CARD: ANATOMY 3D (LEFT 60%) + EXPLANATION (RIGHT 40%) -->
-      <section id="sec-organs" class="neu-card bento-span-12 p-3 sm:p-5 space-y-4" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Anatomy 3D และคำอธิบาย">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">03 • INTERACTIVE ANATOMY 3D • 1 DONOR = 8 LIVES</span>
-            <h2 class="serif-emerald-gold text-3xl sm:text-5xl leading-none m-0 mt-0.5">Anatomy 3D</h2>
-          </div>
-          <span class="font-mono text-[10px]" style="color: var(--neu-text-muted);">8 ORGANS • LIVE VITALS • TH / EN</span>
-        </div>
-
-        <div class="anatomy-unified-card">
-        <div class="anatomy-left-pane">
-          <div class="vita-3d-viewport">
-            <div id="anatomy3DHost" class="anatomy-3d-host"></div>
-
-            <div class="dome-top-hud">
-              <div class="dome-pill">
-                <span id="domePulseDot" class="dome-dot"></span>
-                <span id="domeOrganBadge" class="truncate">✨ รวมทั้ง 8 อวัยวะ</span>
-              </div>
-              <div class="dome-pill font-mono text-[9.5px]" style="color: var(--neu-rose);">
-                <span id="domeBackendBadge">⚡ Loading 3D...</span>
-              </div>
+      <!-- 03. FULL-BLEED VITA-LUMINA 3D ANATOMY 9.5 — ARCHITECTURAL BIO-LAB (NICHA DIRECT 1.65M) -->
+      <section id="sec-organs" class="bento-span-12 anatomy95-bleed-section" aria-label="หอสังเกตการณ์กายวิภาค 3 มิติ Vita-Lumina 3D Anatomy 9.5">
+        <div id="anatomy95Shell" class="anatomy95-shell">
+          <div class="anatomy95-header">
+            <div>
+              <span class="font-mono text-[9.5px] font-bold uppercase tracking-wider block" style="color: var(--neu-teal);">
+                03 • VITA-LUMINA 3D ANATOMY 9.5 • ARCHITECTURAL BIO-LAB 1.65M • 3.0T MRI • 1 DONOR = 8 LIVES
+              </span>
+              <h2 class="serif-emerald-gold text-2xl sm:text-4xl leading-none m-0 mt-0.5">
+                Vita-Lumina 3D Anatomy 9.5
+              </h2>
             </div>
 
-            <div class="vitals-frameless-card" aria-label="จอมอนิเตอร์สัญญาณชีพแบบการ์ดโปร่งใสไร้ขอบ">
-              <div class="flex items-start justify-between gap-1 mb-0.5">
-                <div class="min-w-0 leading-tight">
-                  <span id="vitTitle" class="font-mono text-[8px] sm:text-[8.5px] font-bold tracking-wider uppercase block truncate" style="color: var(--neu-teal);">
-                    ECG • RESP • PERF
-                  </span>
-                  <span class="font-mono text-[8px] sm:text-[9px] font-extrabold block" style="color: var(--neu-text-sub);">
-                    VITALS STABLE
-                  </span>
-                </div>
-                <div class="text-right leading-none shrink-0">
-                  <span id="vitVal" class="font-mono text-sm sm:text-lg font-extrabold" style="color: var(--neu-text);">72</span>
-                  <span id="vitUnit" class="font-mono text-[7.5px] sm:text-[8px] block uppercase font-bold" style="color: var(--neu-rose);">BPM</span>
-                </div>
-              </div>
-              <canvas id="vitalsCanvas" class="vitals-wave-canvas"></canvas>
-              <div class="mt-0.5 flex items-center justify-between font-mono text-[7.5px] sm:text-[8px] font-bold" style="color: var(--neu-text-muted);">
-                <span>COLD CHAIN</span>
-                <span id="vitColdVal" style="color: var(--neu-teal);">2–4 °C • LIVE</span>
-              </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[10px] font-bold px-3 py-1 rounded-full hidden sm:inline-flex items-center gap-1.5" style="background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm); color: var(--neu-teal);">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>3.0T MRI • NICHA 1.65M LIVE</span>
+              </span>
+              <button id="btnAnatomyFullscreen" type="button" class="neu-btn touch-target !min-h-[36px] px-3.5 py-1.5 text-xs font-display font-bold">
+                <span>⛶</span><span id="anatomyFullscreenLbl">เต็มหน้าจอ</span>
+              </button>
+              <a href="./anatomy-2027-studio-demo.html" target="_blank" rel="noopener noreferrer" class="is-teal-glass touch-target !min-h-[36px] px-4 py-1.5 text-xs font-display">
+                <span id="anatomyOpenTabLbl">เปิดห้องแล็บเต็มจอ ↗</span>
+              </a>
             </div>
           </div>
 
-          <div class="dome-ctrl-strip">
-            <button id="btnAllOrgans" type="button" class="dome-ctrl-btn is-active">✨ รวม 8</button>
-            <button id="btnDomeMood" type="button" class="dome-ctrl-btn" title="สลับโทนแสงห้องโดม">☀️ Pearl</button>
-            <button id="btnToggleScan" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">◎ MRI</button>
-            <button id="btnTogglePhotons" type="button" class="dome-ctrl-btn is-active" aria-pressed="true">✦ Photons</button>
-            <button id="btnToggleSolo" type="button" class="dome-ctrl-btn" aria-pressed="false">🔬 แยกเดี่ยว</button>
-            <button id="btnBackView" type="button" class="dome-ctrl-btn">🔄 หลัง</button>
-            <button id="btnResetView" type="button" class="dome-ctrl-btn" title="กลับมุมหน้าตรง">↺</button>
-          </div>
-
-          <div id="anatomyIpWatermark" class="anatomy-ip-watermark" aria-hidden="true">
-            © ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D
+          <div class="anatomy95-viewport">
+            <iframe
+              id="anatomy95Frame"
+              src="./anatomy-2027-studio-demo.html?v=2027356"
+              title="Vita-Lumina 3D Anatomy 9.5 — Architectural Bio-Lab 1.65m"
+              loading="lazy"
+              allow="fullscreen; autoplay"
+              allowfullscreen
+            ></iframe>
           </div>
         </div>
 
-        <div id="organDetailBox" class="anatomy-right-pane neu-inset p-4 sm:p-5 space-y-3"></div>
+        <div id="anatomyIpWatermark" class="anatomy-ip-watermark" aria-hidden="true">
+          © ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Vita-Lumina 3D Anatomy 9.5
         </div>
       </section>
 
@@ -1722,7 +1502,7 @@
         © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
       </div>
       <p id="ipFooterSubText" class="i18n-swap text-[11px] leading-relaxed max-w-2xl mx-auto m-0" style="color: var(--neu-text-muted);">
-        หอสังเกตการณ์กายวิภาค 3 มิติ (Anatomy 3D 8 อวัยวะ), ฉาก Dawn Peach Tree 3D และระบบเสียงบรรยาย AI 2 ภาษา เป็นทรัพย์สินทางปัญญาของโรงพยาบาลราชวิถี จัดทำเพื่อการศึกษาและสาธารณประโยชน์
+        หอสังเกตการณ์กายวิภาค 3 มิติ (Vita-Lumina 3D Anatomy 9.5 ครบ 8 อวัยวะ), ฉาก Dawn Peach Tree 3D และระบบเสียงบรรยาย AI 2 ภาษา เป็นทรัพย์สินทางปัญญาของโรงพยาบาลราชวิถี จัดทำเพื่อการศึกษาและสาธารณประโยชน์
       </p>
       <div class="pt-0.5">
         <button id="btnOpenWebIpModal" type="button" class="i18n-swap bg-transparent border-0 text-[11.5px] font-medium underline cursor-pointer" style="color: var(--neu-teal);">
@@ -1770,7 +1550,7 @@
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
           </svg>
         </span>
-        <span class="arc-lbl">3D Body</span>
+        <span class="arc-lbl">3D 9.5</span>
       </button>
 
       <button type="button" class="web-arc-btn" data-web-arc="2" role="tab" aria-selected="false">
@@ -1814,11 +1594,11 @@
   </div>
 
   <!-- ========================================================================
-       WEBSITE ORGAN CLOUD 2.0 RUNTIME (v2027.105 • Complete & Verified)
+       WEBSITE ORGAN CLOUD 2.0 RUNTIME (v2027.356 • Original Base + Anatomy 9.5)
        1. Full TH/EN Language Sync (rjcloud_lang_v2 + ?lang=th|en)
        2. Bit-Transparent Native OS Audio Engine (Zero Crackle • Single-Language)
-       3. Anatomy 3D v6.0 Adaptive Bridge + Live Vitals Oscilloscope
-       4. 🔒 LOCKED Red Cross Live Stats + 🔒 LOCKED MDT Video Catalog
+       3. Full-Bleed Vita-Lumina 3D Anatomy 9.5 Bridge (Zero-GPU Pause + Fullscreen)
+       4. 🔒 LOCKED Red Cross Live Stats + 🔒 LOCKED MDT Video Catalog + Firebase Visits
        ======================================================================== -->
   <script>
     (function () {
@@ -1831,16 +1611,11 @@
       var AI_VOICE_NAME = 'Sulafat';
       var SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
-      // ======================================================================
-      // 1. FULL WEBSITE I18N DICTIONARY (100% THAI OR 100% ENGLISH)
-      // ======================================================================
       var WEB_I18N = {
         th: {
           docTitle: 'website organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
           headerVoiceIdle: 'เสียง AI',
           headerVoiceStop: '❚❚ หยุดเสียง',
-          themeDark: 'โหมดมืด',
-          themeLight: 'โหมดสว่าง',
           heroBadge: 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL',
           heroTitleSub: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ',
           heroDesc: 'โรงพยาบาลราชวิถี กรมการแพทย์ — ผู้บุกเบิกการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน รวมถึงการผ่าตัดเปลี่ยนปอดข้างเดียวแห่งแรกของประเทศไทยในปี ค.ศ. 1989 สู่มาตรฐาน 2027 เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต',
@@ -1866,9 +1641,9 @@
             { m: 'ความเชื่อ: อวัยวะอาจถูกนำไปซื้อขายหรือเลือกให้เฉพาะผู้มีฐานะ', f: 'การจัดสรรอวัยวะทุกชิ้นอยู่ภายใต้ศูนย์รับบริจาคอวัยวะ สภากาชาดไทย ตามเกณฑ์ความเข้ากันได้ของเนื้อเยื่อและความเร่งด่วนทางการแพทย์อย่างโปร่งใส ตรวจสอบได้ 100% ค่ะ', fLbl: 'ความจริง:' },
             { m: 'ความเชื่อ: ภาวะสมองตายยังมีโอกาสฟื้นคืนมาได้', f: 'ภาวะสมองตายคือการเสียชีวิตอย่างถาวรทั้งทางการแพทย์และกฎหมาย ซึ่งวินิจฉัยโดยคณะแพทย์ตามเกณฑ์แพทยสภาอย่างเคร่งครัด 2 ครั้งห่างกันอย่างน้อย 6 ชั่วโมงค่ะ', fLbl: 'ความจริง:' }
           ],
-          domeAllBtn: '✨ รวม 8',
-          domeSoloBtn: '🔬 แยกเดี่ยว',
-          domeBackBtn: '🔄 หลัง',
+          anatomyFullscreen: 'เต็มหน้าจอ',
+          anatomyExitFullscreen: 'ออกจากเต็มจอ',
+          anatomyOpenTab: 'เปิดห้องแล็บเต็มจอ ↗',
           perfTitle1: 'ผลการดำเนินงาน อวัยวะ&ดวงตา',
           perfSub1: '(ข้อมูลจากศูนย์รับบริจาค สภากาชาดไทย)',
           perfSub2: '(โปรแกรมบันทึกข้อมูลผู้บริจาคเชิงรุก)',
@@ -1883,15 +1658,12 @@
           mdtDescTeams: 'ทีมศัลยแพทย์ วิสัญญีแพทย์ อายุรแพทย์ และผู้เชี่ยวชาญสหสาขาในการผ่าตัดและดูแลผู้ป่วยปลูกถ่ายอวัยวะ',
           hofSub: 'ให้ความงามที่แท้จริง ของคุณเปล่งประกาย',
           aboutSub: 'สวัสดี, เรา ราชวิถี!',
-          anatomyWatermark: '© ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Anatomy 3D',
+          anatomyWatermark: '© ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี • Vita-Lumina 3D Anatomy 9.5',
           ipFooterShort: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์',
-          ipFooterSub: 'หอสังเกตการณ์กายวิภาค 3 มิติ (Anatomy 3D 8 อวัยวะ), ฉาก Dawn Peach Tree 3D และระบบเสียงบรรยาย AI 2 ภาษา เป็นทรัพย์สินทางปัญญาของโรงพยาบาลราชวิถี จัดทำเพื่อการศึกษาและสาธารณประโยชน์',
+          ipFooterSub: 'หอสังเกตการณ์กายวิภาค 3 มิติ (Vita-Lumina 3D Anatomy 9.5 ครบ 8 อวัยวะ), ฉาก Dawn Peach Tree 3D และระบบเสียงบรรยาย AI 2 ภาษา เป็นทรัพย์สินทางปัญญาของโรงพยาบาลราชวิถี จัดทำเพื่อการศึกษาและสาธารณประโยชน์',
           ipFooterBtn: '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน',
           toastStopped: 'หยุดเสียงบรรยายแล้วค่ะ',
           toastPlaying: '🔊 กำลังเล่นเสียงสตูดิโอ 24kHz: ',
-          toastBackView: 'หมุนสู่มุมด้านหลัง — ชมไตคู่ ต่อมหมวกไต และกระดูกสันหลังค่ะ',
-          toastPeachMood: 'สลับแสงห้องโดมเป็นโทน Peach Horizon ค่ะ',
-          toastPearlMood: 'สลับแสงห้องโดมเป็นโทน Gallery Pearl ค่ะ',
           toastLangSwitched: 'เปลี่ยนเป็นภาษาไทยทั้งเว็บไซต์เรียบร้อยค่ะ',
           welcomeLabel: 'แนะนำเว็บไซต์ organ cloud 2.0 (ภาษาไทย)',
           mythLabel: 'ไข 4 ข้อข้องใจ Myth vs. Fact (ภาษาไทย)'
@@ -1900,8 +1672,6 @@
           docTitle: 'website organ cloud 2.0 — Center of Excellence in Organ Transplantation, Rajavithi Hospital',
           headerVoiceIdle: 'AI Voice',
           headerVoiceStop: '❚❚ Stop Voice',
-          themeDark: 'Dark',
-          themeLight: 'Light',
           heroBadge: 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL',
           heroTitleSub: 'Center of Excellence in Organ Transplantation',
           heroDesc: "Rajavithi Hospital, Department of Medical Services — Pioneer of Thailand's first combined heart-lung and single-lung transplants in 1989, advancing toward the 2027 standard. Because the greatest gift of all is the gift of life.",
@@ -1927,9 +1697,9 @@
             { m: 'Myth: Organs may be bought, sold, or prioritized for the wealthy.', f: 'All allocations are managed strictly and transparently by the Thai Red Cross Organ Donation Center based solely on tissue compatibility and medical urgency.', fLbl: 'Fact:' },
             { m: 'Myth: Someone declared brain dead can still recover.', f: 'Brain death is medically and legally permanent death, strictly confirmed by a panel of physicians across 2 separate exams at least 6 hours apart.', fLbl: 'Fact:' }
           ],
-          domeAllBtn: '✨ All 8',
-          domeSoloBtn: '🔬 Solo',
-          domeBackBtn: '🔄 Back',
+          anatomyFullscreen: 'Fullscreen',
+          anatomyExitFullscreen: 'Exit Fullscreen',
+          anatomyOpenTab: 'Open Full Lab ↗',
           perfTitle1: 'Organ & Eye Performance Reports',
           perfSub1: '(Official Data from Thai Red Cross Center)',
           perfSub2: '(Proactive Organ Donor Registration System)',
@@ -1944,587 +1714,72 @@
           mdtDescTeams: 'Surgeons, anesthesiologists, physicians, and allied specialists dedicated to transplant surgery and long-term patient care.',
           hofSub: 'Let your true beauty shine bright',
           aboutSub: 'Hello, we are Rajavithi!',
-          anatomyWatermark: '© Rajavithi Hospital COE in Organ Transplantation • Anatomy 3D',
+          anatomyWatermark: '© Rajavithi Hospital COE in Organ Transplantation • Vita-Lumina 3D Anatomy 9.5',
           ipFooterShort: '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved',
-          ipFooterSub: 'Interactive 3D Anatomy Observatory (8 Organs), Dawn Peach Tree 3D, and bilingual 24kHz AI audio guides are intellectual property of Rajavithi Hospital for education and public benefit.',
+          ipFooterSub: 'Interactive 3D Anatomy Observatory (Vita-Lumina 3D Anatomy 9.5), Dawn Peach Tree 3D, and bilingual 24kHz AI audio guides are intellectual property of Rajavithi Hospital for education and public benefit.',
           ipFooterBtn: '© Intellectual Property & Terms of Use',
           toastStopped: 'Narration stopped',
           toastPlaying: '🔊 Playing 24kHz Studio Audio: ',
-          toastBackView: 'Rotated to Posterior View — Kidneys, Adrenals & Spine',
-          toastPeachMood: 'Dome lighting switched to Peach Horizon',
-          toastPearlMood: 'Dome lighting switched to Gallery Pearl',
           toastLangSwitched: 'Switched website language to English',
           welcomeLabel: 'Website Guide (English)',
           mythLabel: 'Myth vs. Fact (English)'
         }
       };
 
-      // ======================================================================
-      // 2. ALL 8 ORGANS DATA (FULL 3-TOPIC BILINGUAL GUIDE & VOICE CLIPS)
-      // ======================================================================
-      var EIGHT_ORGANS = [
-        {
-          id: 'heart', icon: '❤️', shortTH: 'หัวใจ', nameTH: 'หัวใจ (Heart)', nameEN: 'Heart',
-          lives: '1 ชีวิตใหม่', livesEN: '1 New Life', cit: '4 – 6 ชม.', citEN: '4 – 6 hrs',
-          anatomyTagsTH: ['4 ห้องหัวใจ', 'เอออร์ตา 3 แขนง', 'หลอดเลือดโคโรนารี'],
-          anatomyTagsEN: ['4 Chambers', 'Aortic Arch', 'Coronary Arteries'],
-          animLabelTH: '💓 สูบฉีดโลหิต Lub-Dub 72 BPM + คลื่นความดันเอออร์ตาและโคโรนารี',
-          animLabelEN: '💓 72 BPM Lub-Dub Pumping + Aortic & Coronary Pressure Wave',
-          guideTH: {
-            how: 'หัวใจเป็นกล้ามเนื้อ 4 ห้องที่ทำงานสูบฉีดเลือดที่มีออกซิเจนและสารอาหารไปเลี้ยงสมองและทุกเซลล์ทั่วร่างกายตลอด 24 ชั่วโมงโดยไม่หยุดพัก',
-            howPoints: [
-              'เต้นเฉลี่ย 60–100 ครั้ง/นาที หรือกว่า 100,000 ครั้ง/วัน สูบฉีดเลือดราว 5 ลิตร/นาที (กว่า 7,000 ลิตร/วัน)',
-              'ห้องล่างซ้ายส่งเลือดแดงผ่านหลอดเลือดแดงใหญ่ (Aorta) ขณะที่ห้องขวาผลักเลือดดำไปฟอกออกซิเจนที่ปอด',
-              'หลอดเลือดโคโรนารี (Coronary Arteries) หล่อเลี้ยงกล้ามเนื้อหัวใจโดยตรง หากขาดเลือดเพียงไม่กี่นาทีเซลล์จะเสียหายถาวร'
-            ],
-            causes: 'โรคกล้ามเนื้อหัวใจเสื่อมระยะสุดท้าย, หลอดเลือดหัวใจตีบรุนแรง, ลิ้นหัวใจพิการ หรือหัวใจพิการแต่กำเนิด',
-            symptoms: 'เมื่อหัวใจสูบฉีดเลือดไม่เพียงพอ (หัวใจล้มเหลวระยะสุดท้าย) ผู้ป่วยจะมีอาการเด่นดังนี้:',
-            symptomsPoints: [
-              'เหนื่อยหอบง่ายแม้ทำกิจวัตรเบาๆ นอนราบไม่ได้ต้องหนุนหมอนสูง (Orthopnea) และตื่นหอบกลางดึก',
-              'ขา ข้อเท้า และท้องบวมน้ำจากภาวะน้ำคั่ง น้ำหนักตัวขึ้นเร็วผิดปกติ',
-              'อ่อนเพลียรุนแรง ใจสั่น หน้ามืดเป็นลม และเสี่ยงหัวใจหยุดเต้นเฉียบพลัน'
-            ],
-            gained: 'ผู้ป่วยกลับมาหายใจได้โล่ง นอนราบได้ เดินเหิน ทำงาน และใช้ชีวิตกับครอบครัวได้ใกล้เคียงปกติ (รพ.ราชวิถีบุกเบิกเปลี่ยนหัวใจ–ปอดแห่งแรกของไทยปี ค.ศ. 1989)',
-            carePoints: [
-              'รับประทานยากดภูมิคุ้มกันตรงเวลาทุกวัน ห้ามหยุดหรือปรับขนาดยาเอง',
-              'คุมอาหารลดเค็ม ลดไขมันอิ่มตัว งดอาหารดิบ บุหรี่ และแอลกอฮอล์โดยเด็ดขาด',
-              'ฟื้นฟูสมรรถภาพหัวใจ สวมหน้ากากในที่แออัด และตรวจ Echo/เจาะเลือดตามนัดสม่ำเสมอ'
-            ],
-            redFlags: 'สัญญาณเตือน: มีไข้สูง เหนื่อยหอบเพิ่มขึ้นเร็ว น้ำหนักขึ้นเกิน 1–2 กก. ใน 2 วัน ขาบวม ใจสั่น หรือเจ็บแน่นหน้าอก'
-          },
-          guideEN: {
-            how: 'A four-chambered muscular pump delivering oxygen- and nutrient-rich blood to the brain and every cell 24/7 without rest.',
-            howPoints: [
-              'Beats over 100,000 times/day, pumping ~5 liters/minute (over 7,000 liters daily).',
-              'Left ventricle drives oxygenated blood through the aorta while the right side sends venous blood to the lungs.',
-              'Coronary arteries supply the myocardium itself; even minutes of interruption can cause permanent damage.'
-            ],
-            causes: 'End-stage cardiomyopathy, severe coronary artery disease, refractory valvular disease, or complex congenital heart defects.',
-            symptoms: 'When pumping output fails (end-stage heart failure), patients face daily life-limiting signs:',
-            symptomsPoints: [
-              'Severe shortness of breath even at rest, inability to lie flat (orthopnea), and waking up gasping at night.',
-              'Fluid retention causing swollen ankles, legs, and abdomen with sudden weight gain.',
-              'Profound fatigue, irregular heartbeats, dizziness, and risk of sudden cardiac arrest.'
-            ],
-            gained: 'Restores comfortable breathing, active daily living, and renewed time with family (pioneered in Thailand at Rajavithi Hospital in 1989).',
-            carePoints: [
-              'Take immunosuppressant medications strictly on schedule every day—never skip or self-adjust doses.',
-              'Follow a low-sodium, heart-healthy cooked diet; strictly avoid raw foods, tobacco, and alcohol.',
-              'Attend cardiac rehabilitation, prevent infections in crowded spaces, and keep routine blood and echo check-ups.'
-            ],
-            redFlags: 'Seek urgent care if: fever, sudden breathlessness, weight gain >1–2 kg in 2 days, leg swelling, or chest tightness.'
-          },
-          tele: { title: 'ECG LEAD II • P-QRS-T', val: '72', unit: 'BPM', colL: '#d9486b', colD: '#fda4af', coldTH: '4–6 ชม. • 4°C', coldEN: '4–6 hrs • 4°C' },
-          voiceClipsTH: [
-            { key: 'organ_heart_th_1', edgeFile: 'organ-heart-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'หัวใจ... หนึ่งดวงสามารถช่วยชีวิตใหม่ได้หนึ่งชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... หัวใจเป็นกล้ามเนื้อสี่ห้องที่คอยสูบฉีดเลือดซึ่งมีออกซิเจนและสารอาหารไปเลี้ยงสมองและทุกส่วนของร่างกายตลอดยี่สิบสี่ชั่วโมง... โดยเต้นมากกว่าหนึ่งแสนครั้งต่อวัน สูบฉีดเลือดกว่าเจ็ดพันลิตรทุกวันค่ะ' },
-            { key: 'organ_heart_th_2', edgeFile: 'organ-heart-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อหัวใจเสื่อมระยะสุดท้าย... เมื่อหัวใจสูบฉีดเลือดไม่เพียงพอ ผู้ป่วยจะเหนื่อยหอบง่ายแม้ทำกิจวัตรเบาๆ นอนราบไม่ได้ต้องหนุนหมอนสูง ตื่นหอบกลางดึก ขาและท้องบวมน้ำ อ่อนเพลียมาก ใจสั่น หน้ามืด และเสี่ยงภาวะหัวใจหยุดเต้นเฉียบพลันค่ะ' },
-            { key: 'organ_heart_th_3', edgeFile: 'organ-heart-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... หลังได้รับหัวใจใหม่ ผู้ป่วยจะกลับมาหายใจได้โล่ง นอนราบได้ และใช้ชีวิตกับครอบครัวได้ใกล้เคียงปกติค่ะ... การดูแลสำคัญคือทานยากดภูมิคุ้มกันตรงเวลาทุกวัน คุมอาหารลดเค็ม งดของดิบ บุหรี่ และแอลกอฮอล์ ออกกำลังกายฟื้นฟูหัวใจตามแพทย์แนะนำ และหากมีไข้ เหนื่อยเพิ่ม ขาบวม หรือแน่นหน้าอก ต้องรีบพบแพทย์ทันทีค่ะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_heart_en_1', edgeFile: 'organ-heart-en-1', lang: 'en-US', gapAfterMs: 140, text: 'The heart... one donated heart can save one new life. First, how it works and why it matters. Your heart is a four-chambered muscle that pumps oxygen-rich blood and nutrients to the brain and every cell twenty-four hours a day, beating over one hundred thousand times and moving more than seven thousand liters of blood daily.' },
-            { key: 'organ_heart_en_2', edgeFile: 'organ-heart-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when the heart fails. In end-stage heart failure, patients experience severe shortness of breath even at rest, cannot lie flat without extra pillows, wake up gasping at night, develop swollen legs and abdomen from fluid buildup, feel extreme fatigue, and face a high risk of sudden cardiac arrest.' },
-            { key: 'organ_heart_en_3', edgeFile: 'organ-heart-en-3', lang: 'en-US', gapAfterMs: 0, text: 'Third, life after transplant and long-term care. A heart transplant restores comfortable breathing and active daily living with loved ones. Recipients protect their new heart by taking immunosuppressants strictly on schedule, eating freshly cooked low-sodium meals, avoiding raw food, tobacco, and alcohol, attending cardiac rehab, and seeking urgent care for fever, sudden breathlessness, rapid weight gain, or chest tightness. Thank you.' }
-          ]
-        },
-        {
-          id: 'lungs', icon: '🫁', shortTH: 'ปอด 2 ข้าง', nameTH: 'ปอด 2 ข้าง (Lungs)', nameEN: 'Lungs (Bilateral)',
-          lives: 'สูงสุด 2 ชีวิต', livesEN: 'Up to 2 Lives', cit: '4 – 6 ชม.', citEN: '4 – 6 hrs',
-          anatomyTagsTH: ['ปอดขวา 3 กลีบ', 'ปอดซ้าย 2 กลีบ', 'แขนงหลอดลมภายใน'],
-          anatomyTagsEN: ['Right 3 Lobes', 'Left 2 Lobes', 'Bronchial Tree'],
-          animLabelTH: '🌬️ ขยายตัวหายใจเข้า–ออก 15 ครั้ง/นาที + คลื่นออกซิเจนจากหลอดลม',
-          animLabelEN: '🌬️ 15 Breaths/min Expansion + Bronchial Oxygen Wave',
-          guideTH: {
-            how: 'ปอดทั้งสองข้าง (ขวา 3 กลีบ ซ้าย 2 กลีบ) ทำหน้าที่แลกเปลี่ยนก๊าซรับออกซิเจนเข้าสู่เลือดและขับคาร์บอนไดออกไซด์ออกจากร่างกายทุกลมหายใจ',
-            howPoints: [
-              'หายใจเฉลี่ย 12–20 ครั้ง/นาที หรือกว่า 20,000 ครั้ง/วัน ผ่านถุงลมขนาดเล็กกว่า 300 ล้านถุง',
-              'รักษาระดับออกซิเจนในเลือด (SpO₂) ให้อยู่ที่ 95–100% เพื่อหล่อเลี้ยงสมอง หัวใจ และทุกเซลล์',
-              'ทำงานคู่กับกล้ามเนื้อกระบังลมและแขนงหลอดลม พร้อมระบบดักจับฝุ่นและเชื้อโรคในทางเดินหายใจ'
-            ],
-            causes: 'โรคพังผืดในปอด (Pulmonary Fibrosis), โรคถุงลมโป่งพอง/COPD ระยะสุดท้าย, ความดันหลอดเลือดปอดสูง (PAH)',
-            symptoms: 'เมื่อเนื้อปอดถูกทำลายหรือแข็งตัวจนแลกเปลี่ยนออกซิเจนไม่ได้ ผู้ป่วยจะมีอาการ:',
-            symptomsPoints: [
-              'หายใจลำบาก เหนื่อยหอบตลอดเวลา แม้เดินเพียงไม่กี่ก้าว อาบน้ำ หรือพูดประโยคยาวก็หมดแรง',
-              'ไอแห้งเรื้อรัง แน่นหน้าอก ค่าออกซิเจนต่ำจนปลายนิ้วหรือริมฝีปากคล้ำ',
-              'ต้องพึ่งพาถังหรือเครื่องผลิตออกซิเจนตลอด 24 ชั่วโมง และเสี่ยงภาวะหายใจล้มเหลวเฉียบพลัน'
-            ],
-            gained: 'ช่วยได้สูงสุด 2 ชีวิต คืนอิสรภาพแห่งลมหายใจให้กลับมาสูดอากาศได้ลึกโดยไม่ต้องพึ่งถังออกซิเจน',
-            carePoints: [
-              'รับประทานยากดภูมิคุ้มกันและยาป้องกันการติดเชื้อตามแพทย์สั่งอย่างเคร่งครัดทุกวัน',
-              'หลีกเลี่ยงฝุ่น PM2.5 ควันบุหรี่ ควันธูป เชื้อรา และสวมหน้ากากอนามัยในที่สาธารณะ',
-              'ฝึกหายใจและกายภาพบำบัดปอด เป่าเครื่องวัดแรงเป่าปอดที่บ้าน และมาตรวจสมรรถภาพปอดตามนัด'
-            ],
-            redFlags: 'สัญญาณเตือน: เหนื่อยหอบเพิ่มขึ้น ไอมีเสมหะสีเปลี่ยน มีไข้ หรือค่าออกซิเจนปลายนิ้วต่ำกว่าเกณฑ์'
-          },
-          guideEN: {
-            how: 'Both lungs (3 right lobes, 2 left lobes) deliver life-giving oxygen into the blood and expel carbon dioxide on every breath.',
-            howPoints: [
-              'Breathes ~20,000 times/day across more than 300 million microscopic alveoli.',
-              'Maintains healthy blood oxygen saturation (SpO₂ 95–100%) to power the brain, heart, and muscles.',
-              'Filters inhaled air particles while working seamlessly with the bronchial tree and diaphragm.'
-            ],
-            causes: 'End-stage pulmonary fibrosis, severe COPD/emphysema, pulmonary arterial hypertension, or advanced bronchiectasis.',
-            symptoms: 'As lung tissue scars or loses elasticity, oxygen exchange drops sharply:',
-            symptomsPoints: [
-              'Relentless breathlessness even during light dressing, walking a few steps, or speaking.',
-              'Chronic cough, chest tightness, and low oxygen levels causing bluish lips or fingertips.',
-              '24/7 dependence on supplemental oxygen and high risk of acute respiratory failure.'
-            ],
-            gained: 'Saves up to 2 lives (single or bilateral transplant), restoring deep, independent breathing free from oxygen tanks.',
-            carePoints: [
-              'Take immunosuppressants and prophylactic anti-infection medicines strictly on schedule.',
-              'Avoid tobacco smoke, PM2.5 dust, mold, and crowded unmasked environments.',
-              'Practice daily pulmonary rehab, track home spirometry values, and attend scheduled lung-function checks.'
-            ],
-            redFlags: 'Seek urgent care if: worsening shortness of breath, fever, productive/colored cough, or declining home spirometry.'
-          },
-          tele: { title: 'CAPNOGRAPHY • SpO2 99%', val: '15', unit: 'BR/M', colL: '#0284c7', colD: '#7dd3fc', coldTH: '4–6 ชม. • 4°C', coldEN: '4–6 hrs • 4°C' },
-          voiceClipsTH: [
-            { key: 'organ_lungs_th_1', edgeFile: 'organ-lungs-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'ปอดทั้งสองข้าง... สามารถช่วยชีวิตผู้ป่วยได้สูงสุดถึงสองชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ปอดทำหน้าที่รับออกซิเจนเข้าสู่เลือดและขับคาร์บอนไดออกไซด์ออกจากร่างกายในทุกลมหายใจ โดยเราหายใจมากกว่าสองหมื่นครั้งต่อวัน เพื่อส่งออกซิเจนไปหล่อเลี้ยงสมอง หัวใจ และทุกเซลล์ในร่างกายค่ะ' },
-            { key: 'organ_lungs_th_2', edgeFile: 'organ-lungs-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อปอดเสื่อมระยะสุดท้าย... เช่น โรคพังผืดในปอดหรือถุงลมโป่งพองรุนแรง ผู้ป่วยจะหายใจลำบากและเหนื่อยหอบตลอดเวลา แม้เดินเพียงไม่กี่ก้าวหรืออาบน้ำก็หมดแรง ไอแห้งเรื้อรัง ออกซิเจนในเลือดต่ำจนปลายนิ้วหรือริมฝีปากคล้ำ และต้องพึ่งเครื่องผลิตออกซิเจนตลอดยี่สิบสี่ชั่วโมงค่ะ' },
-            { key: 'organ_lungs_th_3', edgeFile: 'organ-lungs-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... การปลูกถ่ายปอดช่วยคืนอิสรภาพแห่งลมหายใจให้ผู้ป่วยกลับมาสูดอากาศได้ลึกโดยไม่ต้องพึ่งถังออกซิเจนค่ะ... การดูแลสำคัญคือทานยากดภูมิคุ้มกันและยาป้องกันการติดเชื้อทุกวัน หลีกเลี่ยงฝุ่นพีเอ็มสองจุดห้า ควันบุหรี่ เชื้อรา สวมหน้ากากในที่สาธารณะ ฝึกหายใจและตรวจสมรรถภาพปอดตามนัดค่ะ... หากเหนื่อยเพิ่ม ไอมีเสมหะ หรือมีไข้ ควรรีบพบแพทย์ทันทีนะคะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_lungs_en_1', edgeFile: 'organ-lungs-en-1', lang: 'en-US', gapAfterMs: 140, text: 'The lungs... two donated lungs can save up to two lives. First, how they work and why they matter. Both lungs deliver life-giving oxygen into the bloodstream and expel carbon dioxide on every breath—breathing around twenty thousand times a day to keep the brain, heart, and muscles energized.' },
-            { key: 'organ_lungs_en_2', edgeFile: 'organ-lungs-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when the lungs fail. In severe pulmonary fibrosis or end-stage lung disease, patients suffer relentless breathlessness even when walking a few steps or speaking, along with chronic cough, low oxygen levels, bluish lips or fingertips, and round-the-clock dependence on oxygen tanks.' },
-            { key: 'organ_lungs_en_3', edgeFile: 'organ-lungs-en-3', lang: 'en-US', gapAfterMs: 0, text: 'Third, life after transplant and long-term care. A single or double lung transplant restores deep, independent breathing free from oxygen tubes. Recipients protect their new lungs by taking daily immunosuppressants and infection-prevention medicines, avoiding smoke, dust, and mold, practicing pulmonary rehab, monitoring home breathing tests, and seeking prompt care for fever, cough, or worsening breathlessness. Thank you.' }
-          ]
-        },
-        {
-          id: 'liver', icon: '🫀', shortTH: 'ตับ', nameTH: 'ตับ & ถุงน้ำดี (Liver)', nameEN: 'Liver & Gallbladder',
-          lives: '1 – 2 ชีวิต', livesEN: '1 – 2 Lives', cit: '8 – 12 ชม.', citEN: '8 – 12 hrs',
-          anatomyTagsTH: ['กลีบตับขวา–ซ้าย', 'ถุงน้ำดีสีมรกต', 'เมตาบอลิซึมสีอำพัน'],
-          anatomyTagsEN: ['Right & Left Lobes', 'Gallbladder', 'Portal Metabolism'],
-          animLabelTH: '✨ การไหลเวียน Portal Vein + เมตาบอลิซึมสีทองอำพันทั่วกลีบตับ',
-          animLabelEN: '✨ Portal Vein Perfusion + Hepatic Metabolic Flux',
-          guideTH: {
-            how: 'ตับเป็นศูนย์กลางเมตาบอลิซึมและโรงงานกำจัดสารพิษที่ใหญ่ที่สุดในร่างกาย มีหน้าที่สำคัญกว่า 500 กระบวนการที่เครื่องจักรใดยังทดแทนไม่ได้สมบูรณ์',
-            howPoints: [
-              'กรองสารพิษ ยา และของเสียจากเลือดที่ไหลผ่าน Portal Vein ประมาณ 1.45 ลิตร/นาที',
-              'ผลิตน้ำดีช่วยย่อยไขมัน และสังเคราะห์โปรตีนอัลบูมินกับสารช่วยการแข็งตัวของเลือด',
-              'สะสมพลังงานในรูปไกลโคเจน วิตามิน และมีคุณสมบัติพิเศษที่สามารถงอกขยายฟื้นตัวได้'
-            ],
-            causes: 'ภาวะตับแข็งระยะสุดท้าย, ตับวายเฉียบพลัน, มะเร็งตับระยะเริ่มต้น หรือท่อน้ำดีตีบตันในเด็ก',
-            symptoms: 'เมื่อเซลล์ตับเสื่อมสภาพจนไม่สามารถกรองสารพิษและสร้างโปรตีนได้ ผู้ป่วยจะเกิดอาการ:',
-            symptomsPoints: [
-              'ตัวเหลือง ตาเหลือง (ดีซ่าน) ปัสสาวะสีชาเข้ม และคันตามผิวหนัง',
-              'ท้องมานบวมน้ำ ขาบวม และเสี่ยงหลอดเลือดขอดในหลอดอาหารแตกจนอาเจียนเป็นเลือด',
-              'เลือดออกง่าย ฟกช้ำง่าย อ่อนเพลียเรื้อรัง และอาจซึมหรือสับสนจากของเสียคั่งในสมอง'
-            ],
-            gained: 'แบ่งกลีบตับ (Split-Liver) ช่วยได้ 1–2 ชีวิตทั้งผู้ใหญ่และเด็ก อาการดีซ่านและท้องมานหายไป ร่างกายกลับมาแข็งแรง',
-            carePoints: [
-              'ทานยากดภูมิคุ้มกันตรงเวลาทุกวัน ห้ามซื้อยา สมุนไพร หรืออาหารเสริมทานเองเด็ดขาด',
-              'งดแอลกอฮอล์ 100% ตลอดชีวิต ทานอาหารปรุงสุกใหม่สะอาด ลดหวาน–มัน–เค็ม',
-              'ฉีดวัคซีนตามคำแนะนำแพทย์ และเจาะเลือดตรวจค่าเอนไซม์ตับตามนัดอย่างสม่ำเสมอ'
-            ],
-            redFlags: 'สัญญาณเตือน: ตัวหรือตาเริ่มกลับมาเหลือง ปัสสาวะสีเข้ม อุจจาระสีซีด ปวดแน่นชายโครงขวา หรือมีไข้หนาวสั่น'
-          },
-          guideEN: {
-            how: "The body's largest metabolic hub, performing over 500 essential biochemical roles that no machine can fully replace.",
-            howPoints: [
-              'Filters toxins and processes ~1.45 liters/minute of nutrient-rich blood via the portal vein.',
-              'Produces bile (stored in the gallbladder) to digest fats and synthesizes albumin and blood-clotting factors.',
-              'Stores glycogen, vitamins, and iron, with a remarkable natural ability to regenerate tissue.'
-            ],
-            causes: 'End-stage cirrhosis (viral hepatitis B/C, fatty liver, alcohol), acute liver failure, early-stage liver cancer, or pediatric biliary atresia.',
-            symptoms: 'When hepatic filtering and protein synthesis fail, systemic complications emerge:',
-            symptomsPoints: [
-              'Jaundice (yellow eyes/skin), dark tea-colored urine, and persistent itching from bilirubin buildup.',
-              'Fluid buildup in the abdomen (ascites), leg swelling, and risk of internal variceal bleeding.',
-              'Easy bruising, extreme fatigue, and confusion or drowsiness (hepatic encephalopathy).'
-            ],
-            gained: 'Split-liver transplantation saves 1 to 2 lives (adult and child), clearing jaundice and ascites while restoring full metabolic health.',
-            carePoints: [
-              'Take immunosuppressants strictly on time; never take unprescribed herbs, supplements, or over-the-counter drugs.',
-              'Maintain 100% lifelong alcohol abstinence and eat freshly cooked, balanced meals to prevent fatty liver.',
-              'Keep routine blood tests for liver enzymes and drug levels to protect the graft early.'
-            ],
-            redFlags: 'Seek urgent care if: yellowing skin/eyes, dark urine, pale stools, right upper abdominal pain, or fever.'
-          },
-          tele: { title: 'HEPATIC PORTAL FLUX', val: '1.45', unit: 'L/MIN', colL: '#b45309', colD: '#fbbf24', coldTH: '8–12 ชม. • 4°C', coldEN: '8–12 hrs • 4°C' },
-          voiceClipsTH: [
-            { key: 'organ_liver_th_1', edgeFile: 'organ-liver-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'ตับ... หนึ่งอวัยวะสามารถช่วยผู้ป่วยได้หนึ่งถึงสองชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ตับเป็นศูนย์กลางการกำจัดสารพิษและสร้างพลังงานที่สำคัญที่สุดในร่างกาย ทำหน้าที่มากกว่าห้าร้อยกระบวนการ ทั้งกรองของเสีย ผลิตน้ำดีช่วยย่อยไขมัน สร้างสารช่วยการแข็งตัวของเลือด และยังมีความพิเศษที่สามารถงอกฟื้นตัวได้ค่ะ' },
-            { key: 'organ_liver_th_2', edgeFile: 'organ-liver-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อตับเสื่อมระยะสุดท้าย... เช่น ภาวะตับแข็ง ตับวาย หรือท่อน้ำดีตีบตันในเด็ก ผู้ป่วยจะมีอาการตัวเหลือง ตาเหลือง ปัสสาวะสีชาเข้ม ท้องมานบวมน้ำ ขาบวม เลือดออกง่าย ฟกช้ำง่าย เสี่ยงอาเจียนเป็นเลือด และอาจซึมหรือสับสนจากของเสียคั่งในสมองค่ะ' },
-            { key: 'organ_liver_th_3', edgeFile: 'organ-liver-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... ด้วยเทคนิคการแบ่งกลีบตับ สามารถช่วยได้ทั้งผู้ใหญ่และเด็ก อาการตัวเหลืองและท้องมานจะหายไป ร่างกายกลับมาแข็งแรงอีกครั้งค่ะ... การดูแลสำคัญคือทานยากดภูมิตรงเวลาทุกวัน ห้ามซื้อยาหรือสมุนไพรทานเอง งดแอลกอฮอล์ตลอดชีวิต ทานอาหารปรุงสุกสะอาด ตรวจค่าตับตามนัด และหากตัวเหลือง ปัสสาวะเข้ม ปวดชายโครงขวา หรือมีไข้ ต้องรีบพบแพทย์ค่ะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_liver_en_1', edgeFile: 'organ-liver-en-1', lang: 'en-US', gapAfterMs: 140, text: "The liver... one donated liver can save one to two lives. First, how it works and why it matters. The liver is the body's largest metabolic center, performing over five hundred vital tasks—from filtering toxins and making bile for digestion to producing blood-clotting proteins—and it can even regenerate naturally." },
-            { key: 'organ_liver_en_2', edgeFile: 'organ-liver-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when the liver fails. In end-stage cirrhosis, acute liver failure, or pediatric biliary atresia, patients develop yellow skin and eyes, dark urine, severe abdominal fluid swelling, easy bruising, internal bleeding risks, and confusion from toxin buildup.' },
-            { key: 'organ_liver_en_3', edgeFile: 'organ-liver-en-3', lang: 'en-US', gapAfterMs: 0, text: 'Third, life after transplant and long-term care. Split-liver transplantation can save both an adult and a child, clearing jaundice and restoring healthy metabolism. Recipients protect their new liver by taking immunosuppressants strictly on time, avoiding unprescribed herbs or supplements, staying completely alcohol-free for life, eating balanced cooked meals, and seeing a doctor promptly for yellowing skin, dark urine, right abdominal pain, or fever. Thank you.' }
-          ]
-        },
-        {
-          id: 'kidneys', icon: '🫘', shortTH: 'ไต 2 ข้าง', nameTH: 'ไต 2 ข้าง (Kidneys)', nameEN: 'Kidneys (Bilateral)',
-          lives: '2 ชีวิตใหม่', livesEN: '2 New Lives', cit: '24 – 36 ชม.', citEN: '24 – 36 hrs',
-          anatomyTagsTH: ['ต่อมหมวกไต', 'หลอดเลือดไต', 'ท่อไตด้านหลัง'],
-          anatomyTagsEN: ['Adrenal Glands', 'Renal Vessels', 'Bilateral Ureters'],
-          animLabelTH: '💧 กรองของเสียด้านหลังช่องท้อง + คลื่นลำเลียงลงท่อไตทั้ง 2 ข้าง',
-          animLabelEN: '💧 Retroperitoneal Filtration + Bilateral Ureter Flow',
-          guideTH: {
-            how: 'ไตคู่ด้านหลังช่องท้องทำหน้าที่กรองของเสียและน้ำส่วนเกินออกจากกระแสเลือดตลอด 24 ชั่วโมง พร้อมรักษาสมดุลเกลือแร่และฮอร์โมนสำคัญ',
-            howPoints: [
-              'กรองเลือดได้ราว 180 ลิตร/วัน ผ่านหน่วยไตกว่า 2 ล้านหน่วย เพื่อขับของเสียออกเป็นปัสสาวะ',
-              'ควบคุมความดันโลหิตและสมดุลโซเดียม โพแทสเซียม และความเป็นกรด–ด่างในเลือดให้คงที่',
-              'สร้างฮอร์โมน Erythropoietin กระตุ้นการสร้างเม็ดเลือดแดง และกระตุ้นวิตามินดีช่วยบำรุงกระดูก'
-            ],
-            causes: 'โรคไตเรื้อรังระยะสุดท้าย (ระยะ 5) จากเบาหวาน ความดันโลหิตสูง ไตอักเสบเรื้อรัง หรือยาแก้ปวดกลุ่ม NSAIDs',
-            symptoms: 'เมื่อไตเสื่อมจนเหลือการทำงานต่ำกว่า 15% ของเสียและน้ำจะคั่งสะสมทั่วร่างกาย:',
-            symptomsPoints: [
-              'ปัสสาวะออกน้อยลงหรือมีฟอง บวมที่เปลือกตา ใบหน้า และขา ความดันโลหิตสูงควบคุมยาก',
-              'ซีด อ่อนเพลีย เหนื่อยง่าย คลื่นไส้ เบื่ออาหาร ผิวแห้งคัน และเป็นตะคริวบ่อย',
-              'ต้องพึ่งการฟอกเลือดด้วยเครื่องไตเทียม (2–3 ครั้ง/สัปดาห์) หรือล้างไตทางช่องท้องตลอดชีวิต'
-            ],
-            gained: 'ช่วยได้ถึง 2 ชีวิต หลุดพ้นจากการฟอกเลือด กลับไปทำงาน ท่องเที่ยว ทานอาหารได้หลากหลาย และมีอายุยืนยาวขึ้นมาก',
-            carePoints: [
-              'ทานยากดภูมิคุ้มกันตรงเวลาทุกวัน ห้ามขาดยาเด็ดขาด และดื่มน้ำสะอาดให้เพียงพอตามแพทย์แนะนำ',
-              'เลี่ยงอาหารเค็มจัด หมักดอง ของดิบ และห้ามใช้ยาแก้ปวดกลุ่ม NSAIDs หรือสมุนไพรที่มีพิษต่อไต',
-              'วัดความดันโลหิต คุมน้ำตาล และเจาะเลือดตรวจค่าไต (Creatinine/eGFR) ตามนัดสม่ำเสมอ'
-            ],
-            redFlags: 'สัญญาณเตือน: ปัสสาวะออกน้อยลง ปวดหรือบวมตึงบริเวณแผลวางไตใหม่ มีไข้ หรือปัสสาวะแสบขัด/ขุ่น'
-          },
-          guideEN: {
-            how: 'Positioned behind the abdomen, both kidneys filter metabolic waste and excess water 24/7 while balancing vital electrolytes and hormones.',
-            howPoints: [
-              'Filters ~180 liters of blood plasma daily through over 2 million nephrons to form urine.',
-              'Regulates blood pressure, sodium/potassium balance, and healthy blood pH.',
-              'Produces erythropoietin for red blood cell creation and activates vitamin D for strong bones.'
-            ],
-            causes: 'End-stage renal disease (Stage 5 CKD) from diabetes, hypertension, chronic glomerulonephritis, polycystic kidney disease, or nephrotoxic drugs.',
-            symptoms: 'When kidney function falls below 15%, fluid and uremic toxins build up:',
-            symptomsPoints: [
-              'Decreased or foamy urination, facial/leg swelling, and difficult-to-control high blood pressure.',
-              'Anemia, persistent fatigue, nausea, loss of appetite, itchy skin, and muscle cramps.',
-              'Lifelong need for hemodialysis (2–3 times/week) or daily peritoneal dialysis.'
-            ],
-            gained: 'Transforms 2 lives, freeing recipients from dialysis with vastly improved energy, freedom, and longevity.',
-            carePoints: [
-              'Take immunosuppressants strictly on schedule and stay well-hydrated as guided by your transplant nephrologist.',
-              'Limit sodium, avoid raw/unhygienic foods, and strictly avoid NSAID painkillers or unverified herbal remedies.',
-              'Monitor blood pressure, blood sugar, and attend regular Creatinine/eGFR and drug-level checks.'
-            ],
-            redFlags: 'Seek urgent care if: reduced urine output, tenderness or swelling over the transplant graft, fever, or painful/cloudy urination.'
-          },
-          tele: { title: 'RENAL FILTRATION WAVE', val: '108', unit: 'eGFR', colL: '#7c3aed', colD: '#c4b5fd', coldTH: '24–36 ชม. • 4°C', coldEN: '24–36 hrs • 4°C' },
-          voiceClipsTH: [
-            { key: 'organ_kidneys_th_1', edgeFile: 'organ-kidneys-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'ไตทั้งสองข้าง... สามารถมอบชีวิตใหม่ให้ผู้ป่วยได้ถึงสองชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ไตทั้งสองข้างคอยกรองของเสียและน้ำส่วนเกินออกจากเลือดตลอดยี่สิบสี่ชั่วโมง ควบคุมความดันโลหิต สมดุลเกลือแร่ และสร้างฮอร์โมนช่วยสร้างเม็ดเลือดแดงกับบำรุงกระดูกให้แข็งแรงค่ะ' },
-            { key: 'organ_kidneys_th_2', edgeFile: 'organ-kidneys-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อไตเสื่อมระยะสุดท้าย... เมื่อไตทำงานเหลือต่ำกว่าสิบห้าเปอร์เซ็นต์ ของเสียและน้ำจะคั่งในร่างกาย ทำให้ปัสสาวะน้อยลง หน้าและขาบวม ความดันสูง ซีด อ่อนเพลีย คลื่นไส้ คันตามผิวหนัง และต้องพึ่งการฟอกเลือดหรือล้างไตทางช่องท้องไปตลอดชีวิตค่ะ' },
-            { key: 'organ_kidneys_th_3', edgeFile: 'organ-kidneys-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... การปลูกถ่ายไตช่วยให้ผู้ป่วยหลุดพ้นจากการฟอกเลือด กลับไปทำงาน ท่องเที่ยว และมีคุณภาพชีวิตที่ดีขึ้นมากค่ะ... การดูแลสำคัญคือทานยากดภูมิตรงเวลาทุกวัน ดื่มน้ำสะอาดให้เพียงพอ เลี่ยงอาหารเค็มจัด ของดิบ ห้ามซื้อยาแก้ปวดหรือสมุนไพรที่ทำร้ายไตทานเอง ตรวจค่าไตตามนัด และหากปัสสาวะน้อยลง มีไข้ หรือปวดตึงบริเวณแผลปลูกถ่าย ต้องรีบพบแพทย์ค่ะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_kidneys_en_1', edgeFile: 'organ-kidneys-en-1', lang: 'en-US', gapAfterMs: 140, text: 'The kidneys... two donated kidneys can transform two lives. First, how they work and why they matter. Both kidneys filter waste and excess fluid from your blood around the clock, regulate blood pressure and minerals, and help produce red blood cells and strong bones.' },
-            { key: 'organ_kidneys_en_2', edgeFile: 'organ-kidneys-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when the kidneys fail. When kidney function drops below fifteen percent, waste and fluid build up—causing reduced urine, swollen eyes and legs, high blood pressure, fatigue, nausea, itchy skin, and lifelong dependence on regular dialysis.' },
-            { key: 'organ_kidneys_en_3', edgeFile: 'organ-kidneys-en-3', lang: 'en-US', gapAfterMs: 0, text: 'Third, life after transplant and long-term care. A kidney transplant frees recipients from dialysis, restoring energy, freedom, and longevity. Daily care includes taking immunosuppressants strictly on schedule, staying well-hydrated, limiting salt, avoiding raw foods and kidney-harming painkillers or unverified herbs, keeping regular kidney checks, and seeking prompt care for reduced urine, fever, or graft tenderness. Thank you.' }
-          ]
-        },
-        {
-          id: 'pancreas', icon: '🧬', shortTH: 'ตับอ่อน', nameTH: 'ตับอ่อน (Pancreas)', nameEN: 'Pancreas',
-          lives: '1 ชีวิตใหม่', livesEN: '1 New Life', cit: '12 – 18 ชม.', citEN: '12 – 18 hrs',
-          anatomyTagsTH: ['กลุ่มเซลล์ไอส์เล็ต', 'ท่อตับอ่อน', 'ส่วนโค้งดูโอดีนัม'],
-          anatomyTagsEN: ['Islets of Langerhans', 'Pancreatic Duct', 'Duodenal Loop'],
-          animLabelTH: '🧬 กะพริบหลั่งอินซูลินจากกลุ่มเซลล์ไอส์เล็ตตามท่อตับอ่อนสู่ดูโอดีนัม',
-          animLabelEN: '🧬 Islet Insulin Secretion Along Pancreatic Duct',
-          guideTH: {
-            how: 'ตับอ่อนโอบรับอยู่ใต้กระเพาะอาหาร ทำหน้าที่สองระบบพร้อมกันคือควบคุมน้ำตาลในเลือดและสร้างน้ำย่อยอาหารหลัก',
-            howPoints: [
-              'ระบบต่อมไร้ท่อ: กลุ่มเซลล์ไอส์เล็ตหลั่งอินซูลินและกลูคากอนรักษาน้ำตาลในเลือดให้สมดุลตลอดวัน',
-              'ระบบต่อมมีท่อ: หลั่งเอนไซม์ช่วยย่อยแป้ง ไขมัน และโปรตีนผ่านท่อตับอ่อน',
-              'ป้องกันไม่ให้น้ำตาลสูงทำลายหลอดเลือดฝอยที่ไต จอประสาทตา หัวใจ และปลายประสาท'
-            ],
-            causes: 'โรคเบาหวานชนิดที่ 1 รุนแรงที่ควบคุมน้ำตาลไม่ได้แม้ฉีดอินซูลิน (มักปลูกถ่ายร่วมกับไตในผู้ป่วยเบาหวานลงไต)',
-            symptoms: 'เมื่อตับอ่อนหยุดสร้างอินซูลินอย่างถาวร ผู้ป่วยจะเผชิญภาวะแทรกซ้อนที่อันตราย:',
-            symptomsPoints: [
-              'ระดับน้ำตาลเหวี่ยงรุนแรง เสี่ยงน้ำตาลต่ำเฉียบพลันจนหมดสติโดยไม่มีอาการเตือนล่วงหน้า',
-              'เกิดภาวะเลือดเป็นกรด (DKA) เข้าห้องฉุกเฉินซ้ำๆ กระหายน้ำมาก ปัสสาวะบ่อย และน้ำหนักลด',
-              'เกิดโรคแทรกซ้อนลุกลามที่ไต ดวงตา และปลายประสาท'
-            ],
-            gained: 'ร่างกายกลับมาผลิตอินซูลินได้เองตามธรรมชาติ ระดับน้ำตาลคงที่โดยไม่ต้องฉีดอินซูลิน และช่วยชะลอโรคแทรกซ้อนจากเบาหวาน',
-            carePoints: [
-              'ทานยากดภูมิคุ้มกันตรงเวลาทุกวันเพื่อป้องกันภาวะสลัดตับอ่อน',
-              'ทานอาหารครบ 5 หมู่ ลดหวานจัด–ไขมันสูง ควบคุมน้ำหนัก และงดบุหรี่–แอลกอฮอล์เด็ดขาด',
-              'ตรวจระดับน้ำตาลและค่าเอนไซม์ตับอ่อน (Amylase/Lipase) กับ HbA1c ตามนัด'
-            ],
-            redFlags: 'สัญญาณเตือน: ค่าน้ำตาลพุ่งสูงผิดปกติ ปวดท้องรุนแรง มีไข้ หรือคลื่นไส้อาเจียน'
-          },
-          guideEN: {
-            how: 'Nestled along the duodenal C-loop, the pancreas performs two essential roles: blood-sugar regulation and nutrient digestion.',
-            howPoints: [
-              'Endocrine role: Islets of Langerhans secrete insulin and glucagon to maintain steady blood glucose.',
-              'Exocrine role: Releases digestive enzymes via the pancreatic duct to break down carbs, fats, and proteins.',
-              'Shields delicate blood vessels in the kidneys, retinas, heart, and nerves from glucose injury.'
-            ],
-            causes: 'Severe, brittle type 1 diabetes—often performed as a simultaneous pancreas-kidney transplant when diabetic kidney failure develops.',
-            symptoms: 'Without natural insulin regulation, patients face unpredictable daily dangers:',
-            symptomsPoints: [
-              'Wild glucose swings and life-threatening hypoglycemia unawareness (sudden loss of consciousness).',
-              'Recurrent diabetic ketoacidosis (DKA), intense thirst, frequent urination, and fatigue.',
-              'Progressive complications affecting kidneys, vision (retinopathy), nerves, and circulation.'
-            ],
-            gained: 'Restores natural insulin production, stabilizes blood glucose without daily injections, and helps halt diabetic organ damage.',
-            carePoints: [
-              'Take immunosuppressants strictly on schedule to prevent graft rejection.',
-              'Follow balanced nutrition, maintain healthy weight, and strictly avoid alcohol and smoking.',
-              'Monitor glucose trends and attend routine HbA1c and pancreatic enzyme follow-ups.'
-            ],
-            redFlags: 'Seek urgent care if: rising blood sugar readings, sharp abdominal pain, fever, or persistent nausea/vomiting.'
-          },
-          tele: { title: 'ISLET INSULIN PULSE', val: '88', unit: 'mg/dL', colL: '#b45309', colD: '#fde68a', coldTH: '12–18 ชม. • 4°C', coldEN: '12–18 hrs • 4°C' },
-          voiceClipsTH: [
-            { key: 'organ_pancreas_th_1', edgeFile: 'organ-pancreas-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'ตับอ่อน... หนึ่งอวัยวะสามารถช่วยชีวิตใหม่ได้หนึ่งชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ตับอ่อนทำหน้าที่สำคัญสองอย่างพร้อมกัน คือผลิตฮอร์โมนอินซูลินเพื่อควบคุมระดับน้ำตาลในเลือดให้สมดุล และสร้างน้ำย่อยช่วยย่อยอาหาร พร้อมช่วยปกป้องไต ดวงตา และเส้นประสาทจากพิษของน้ำตาลสูงค่ะ' },
-            { key: 'organ_pancreas_th_2', edgeFile: 'organ-pancreas-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อตับอ่อนเสื่อม... ในผู้ป่วยเบาหวานชนิดที่หนึ่งรุนแรงที่ร่างกายหยุดสร้างอินซูลิน ระดับน้ำตาลจะเหวี่ยงรุนแรง เสี่ยงน้ำตาลต่ำเฉียบพลันจนหมดสติโดยไม่มีอาการเตือน เกิดภาวะเลือดเป็นกรดเข้าโรงพยาบาลซ้ำๆ และลุกลามเป็นไตวายหรือเบาหวานขึ้นตาจนเสี่ยงตาบอดค่ะ' },
-            { key: 'organ_pancreas_th_3', edgeFile: 'organ-pancreas-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... หลังปลูกถ่าย ร่างกายจะกลับมาผลิตอินซูลินได้เองตามธรรมชาติ น้ำตาลคงที่โดยไม่ต้องฉีดยา และช่วยชะลอโรคแทรกซ้อนจากเบาหวานค่ะ... การดูแลสำคัญคือทานยากดภูมิตรงเวลาทุกวัน ทานอาหารครบห้าหมู่ลดหวานและมัน งดบุหรี่และแอลกอฮอล์ ตรวจน้ำตาลและค่าตับอ่อนตามนัด และหากน้ำตาลพุ่งสูง ปวดท้องมาก หรือมีไข้ ต้องรีบพบแพทย์ค่ะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_pancreas_en_1', edgeFile: 'organ-pancreas-en-1', lang: 'en-US', gapAfterMs: 140, text: 'The pancreas... one donated pancreas can restore one new life. First, how it works and why it matters. The pancreas performs two vital roles at once—producing insulin to keep blood sugar steady and releasing digestive enzymes—while protecting delicate vessels in the kidneys, eyes, and nerves.' },
-            { key: 'organ_pancreas_en_2', edgeFile: 'organ-pancreas-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when the pancreas fails. In severe type one diabetes, patients suffer dangerous blood sugar swings, sudden loss of consciousness from low sugar without warning, repeated emergency admissions, and progressive kidney, eye, and nerve complications.' },
-            { key: 'organ_pancreas_en_3', edgeFile: 'organ-pancreas-en-3', lang: 'en-US', gapAfterMs: 0, text: 'Third, life after transplant and long-term care. A pancreas transplant restores natural insulin production, stabilizes blood sugar without daily injections, and helps halt diabetic organ damage. Recipients protect their new organ by taking immunosuppressants strictly on time, eating balanced meals, avoiding alcohol and smoking, keeping routine check-ups, and seeking prompt care for rising blood sugar, sharp abdominal pain, or fever. Thank you.' }
-          ]
-        },
-        {
-          id: 'intestine', icon: '🩹', shortTH: 'ลำไส้เล็ก', nameTH: 'ลำไส้เล็ก (Small Intestine)', nameEN: 'Small Intestine',
-          lives: '1 ชีวิตใหม่', livesEN: '1 New Life', cit: '6 – 8 ชม.', citEN: '6 – 8 hrs',
-          anatomyTagsTH: ['ขดลำไส้ 3 มิติ', 'คลื่น Peristalsis', 'การดูดซึมสารอาหาร'],
-          anatomyTagsEN: ['3D Coiled Loops', 'Peristalsis Wave', 'Nutrient Absorption'],
-          animLabelTH: '〰️ คลื่นบีบตัว 3 มิติ (Peristalsis) เคลื่อนตัวต่อเนื่องตลอดขดลำไส้',
-          animLabelEN: '〰️ 3D Enteric Peristalsis Wave Along Coiled Loops',
-          guideTH: {
-            how: 'ลำไส้เล็กยาวประมาณ 6 เมตร มีขนวิลไลนับล้านเป็นพื้นที่หลักในการย่อยและดูดซึมสารอาหาร น้ำ วิตามิน และเกลือแร่กว่า 90% เข้าสู่กระแสเลือด',
-            howPoints: [
-              'เคลื่อนไหวบีบตัวเป็นคลื่น (Peristalsis) ต่อเนื่องเพื่อคลุกเคล้าและลำเลียงสารอาหาร',
-              'ส่งมอบพลังงาน โปรตีน และเกลือแร่เพื่อการเจริญเติบโตและซ่อมแซมเซลล์ทั่วร่างกาย',
-              'มีเนื้อเยื่อน้ำเหลืองจำนวนมากทำหน้าที่เป็นด่านภูมิคุ้มกันสำคัญของระบบทางเดินอาหาร'
-            ],
-            causes: 'ภาวะลำไส้สั้นรุนแรง (Short Bowel Syndrome), ลำไส้ขาดเลือด หรือความผิดปกติของการบีบตัวแต่กำเนิด',
-            symptoms: 'เมื่อลำไส้เล็กล้มเหลวถาวรจนไม่สามารถดูดซึมสารอาหารทางปากได้:',
-            symptomsPoints: [
-              'ท้องเสียถ่ายเหลวรุนแรง ขาดน้ำ ขาดสารอาหารจนน้ำหนักลดฮวบ',
-              'ต้องพึ่งการให้สารอาหารทางหลอดเลือดดำ (TPN) ตลอดชีวิต วันละหลายชั่วโมง',
-              'เสี่ยงติดเชื้อในกระแสเลือดจากสายสวน หลอดเลือดอุดตัน และภาวะตับวายระยะยาว'
-            ],
-            gained: 'ผู้ป่วยกลับมารับประทานอาหารทางปากและดูดซึมสารอาหารได้เอง ลดหรือเลิกการพึ่งพาสายอาหารทางหลอดเลือด',
-            carePoints: [
-              'รับประทานยากดภูมิคุ้มกันอย่างเคร่งครัดตรงเวลาทุกวัน',
-              'ทานอาหารปรุงสุกใหม่สะอาด แบ่งมื้อย่อย ดื่มน้ำและเกลือแร่ชดเชยให้เพียงพอ',
-              'ล้างมือก่อนทานอาหารทุกครั้ง เลี่ยงอาหารดิบ และติดตามตรวจส่องกล้องตามนัด'
-            ],
-            redFlags: 'สัญญาณเตือน: ถ่ายเหลวบ่อยผิดปกติ มีไข้ ปวดบิดท้อง ท้องอืดแน่น หรือถ่ายมีมูกเลือด'
-          },
-          guideEN: {
-            how: 'Measuring ~6 meters and lined with millions of villi, the small intestine absorbs over 90% of daily nutrients, vitamins, minerals, and water.',
-            howPoints: [
-              'Continuous peristalsis waves mix food with digestive enzymes and propel nutrients smoothly.',
-              'Fuels body growth, energy, and cellular repair across every organ system.',
-              'Houses extensive lymphoid tissue serving as a major immune barrier.'
-            ],
-            causes: 'Severe short bowel syndrome, mesenteric ischemia, volvulus, or congenital motility disorders causing irreversible intestinal failure.',
-            symptoms: 'When oral absorption fails permanently, life-threatening complications arise:',
-            symptomsPoints: [
-              'Severe diarrhea, dehydration, electrolyte imbalance, and profound malnutrition.',
-              'Lifelong dependence on intravenous nutrition (TPN) for many hours each day.',
-              'High risk of catheter bloodstream infections, venous thrombosis, and TPN-induced liver injury.'
-            ],
-            gained: 'Enables oral eating and natural nutrient absorption again, freeing patients from IV feeding lines and restoring everyday independence.',
-            carePoints: [
-              'Maintain strict daily immunosuppressant timing due to high intestinal immune sensitivity.',
-              'Eat freshly cooked, hygienic small meals as guided by a clinical dietitian and stay well-hydrated.',
-              'Practice rigorous hand hygiene and attend scheduled endoscopic graft monitoring.'
-            ],
-            redFlags: 'Seek urgent care if: sudden watery diarrhea, fever, abdominal cramping/bloating, or blood/mucus in stool.'
-          },
-          tele: { title: 'ENTERIC PERISTALSIS', val: '11.4', unit: 'CPM', colL: '#c2410c', colD: '#fdba74', coldTH: '6–8 ชม. • 4°C', coldEN: '6–8 hrs • 4°C' },
-          voiceClipsTH: [
-            { key: 'organ_intestine_th_1', edgeFile: 'organ-intestine-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'ลำไส้เล็ก... สามารถช่วยชีวิตใหม่ได้หนึ่งชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ลำไส้เล็กมีความยาวราวหกเมตร เป็นพื้นที่หลักในการย่อยและดูดซึมสารอาหาร น้ำ วิตามิน และเกลือแร่มากกว่าเก้าสิบเปอร์เซ็นต์เข้าสู่ร่างกาย เพื่อมอบพลังงานและการเจริญเติบโต พร้อมเป็นด่านภูมิคุ้มกันสำคัญของระบบทางเดินอาหารค่ะ' },
-            { key: 'organ_intestine_th_2', edgeFile: 'organ-intestine-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อลำไส้เล็กเสื่อมถาวร... ผู้ป่วยจะท้องเสียถ่ายเหลวรุนแรง ขาดน้ำและสารอาหารจนน้ำหนักลดฮวบ ต้องพึ่งการให้สารอาหารทางหลอดเลือดดำวันละหลายชั่วโมงตลอดชีวิต และเสี่ยงติดเชื้อในกระแสเลือดหรือตับวายจากสายสวนระยะยาวค่ะ' },
-            { key: 'organ_intestine_th_3', edgeFile: 'organ-intestine-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... ผู้ป่วยจะกลับมารับประทานอาหารทางปากและดูดซึมสารอาหารได้เอง ไม่ต้องพึ่งสายอาหารทางหลอดเลือด และกลับมามีชีวิตอิสระค่ะ... การดูแลสำคัญคือทานยากดภูมิอย่างเคร่งครัดตรงเวลา ทานอาหารปรุงสุกใหม่สะอาด แบ่งมื้อย่อย ล้างมือก่อนทานทุกครั้ง มาตรวจติดตามตามนัด และหากถ่ายเหลวบ่อย มีไข้ ปวดบิดท้อง หรือถ่ายมีมูกเลือด ต้องรีบพบแพทย์ทันทีค่ะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_intestine_en_1', edgeFile: 'organ-intestine-en-1', lang: 'en-US', gapAfterMs: 140, text: 'The small intestine... one donated small intestine can give one patient a new life. First, how it works and why it matters. Measuring about six meters long, it absorbs over ninety percent of our daily nutrients, vitamins, minerals, and water to fuel energy, growth, and immune defense.' },
-            { key: 'organ_intestine_en_2', edgeFile: 'organ-intestine-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when the small intestine fails. Patients suffer severe diarrhea, dehydration, and profound malnutrition, requiring lifelong intravenous nutrition for many hours each day with high risks of bloodstream infections and liver injury.' },
-            { key: 'organ_intestine_en_3', edgeFile: 'organ-intestine-en-3', lang: 'en-US', gapAfterMs: 0, text: 'Third, life after transplant and long-term care. Transplantation enables patients to eat by mouth and absorb nutrients naturally again, restoring everyday freedom beyond feeding lines. Care requires strict daily immunosuppressant timing, freshly cooked hygienic small meals, careful hand washing, routine monitoring, and urgent care for sudden watery diarrhea, fever, abdominal cramps, or blood in the stool. Thank you.' }
-          ]
-        },
-        {
-          id: 'corneas', icon: '👁️', shortTH: 'กระจกตา', nameTH: 'กระจกตา 2 ดวง (Corneas)', nameEN: 'Corneas (Bilateral)',
-          lives: 'คืนแสงสว่าง 2 ราย', livesEN: 'Sight for 2 People', cit: '7 – 14 วัน', citEN: '7 – 14 days',
-          anatomyTagsTH: ['กระจกตาใส', 'ม่านตาสีฟ้าคราม', 'เส้นประสาทตา'],
-          anatomyTagsEN: ['Clear Cornea', 'Iris Aperture', 'Optic Nerve'],
-          animLabelTH: '👁️ ปรับโฟกัสการหักเหแสงผ่านกระจกตาใสส่งสัญญาณสู่เส้นประสาทตา',
-          animLabelEN: '👁️ Optical Refraction Focus to Optic Nerve',
-          guideTH: {
-            how: 'กระจกตาคือเนื้อเยื่อใสไร้หลอดเลือดทรงโดมอยู่ด้านหน้าสุดของลูกตา เป็นหน้าต่างบานแรกที่เปิดรับโลกกว้างและโฟกัสภาพให้คมชัด',
-            howPoints: [
-              'รับผิดชอบกำลังการหักเหแสงราว 65–75% ของดวงตา (ประมาณ 43 ไดออปเตอร์)',
-              'ทำหน้าที่เป็นเกราะใสป้องกันฝุ่นละออง รังสี UV และเชื้อโรคไม่ให้เข้าสู่ภายในลูกตา',
-              'ไม่มีเส้นเลือดหล่อเลี้ยงโดยตรง จึงมีโอกาสเกิดภาวะต่อต้านต่ำและเก็บรักษาได้นาน 7–14 วัน'
-            ],
-            causes: 'แผลเป็นกระจกตาจากการติดเชื้อหรือสารเคมี, กระจกตาเสื่อมบวมน้ำ หรือกระจกตาโก่งรุนแรง',
-            symptoms: 'เมื่อกระจกตาสูญเสียความใส เกิดฝ้าขาว หรือโค้งผิดรูป ผู้ป่วยจะมีอาการ:',
-            symptomsPoints: [
-              'ตามัวลงเรื่อยๆ มองเห็นภาพเป็นหมอกฝ้าหรือภาพซ้อน ไม่สามารถแก้ไขด้วยแว่นสายตาได้',
-              'แพ้แสงจ้า แสบตา น้ำตาไหล หรือปวดตาเรื้อรัง',
-              'สูญเสียการมองเห็นจนไม่สามารถอ่านหนังสือ ทำงาน หรือเดินทางด้วยตนเองได้'
-            ],
-            gained: 'คืนแสงสว่างและการมองเห็นให้ผู้ป่วยได้ถึง 2 ท่าน ให้กลับมาเห็นใบหน้าคนรักและพึ่งพาตนเองได้อีกครั้ง',
-            carePoints: [
-              'หยอดยาต้านการอักเสบและยาป้องกันการปฏิเสธกระจกตาตามเวลาที่จักษุแพทย์สั่งอย่างเคร่งครัด',
-              'ห้ามขยี้ตาเด็ดขาด สวมแว่นกันแดดกันลม/ฝุ่น และระวังไม่ให้น้ำไม่สะอาดเข้าตา',
-              'หลีกเลี่ยงการยกของหนัก ก้มศีรษะแรง และตรวจตาตามนัดอย่างสม่ำเสมอ'
-            ],
-            redFlags: 'จำหลัก RSVP ที่ต้องรีบพบจักษุแพทย์ทันที: Redness (ตาแดง) • Sensitivity to light (แพ้แสง) • Vision loss (ตามัวลง) • Pain (ปวดตา)'
-          },
-          guideEN: {
-            how: 'The clear, avascular dome at the very front of the eye—our primary optical window for crisp sight and eye protection.',
-            howPoints: [
-              "Provides ~65–75% of the eye's total focusing power (~43 diopters) to project sharp images onto the retina.",
-              'Shields inner eye structures from dust, UV light, and microbes.',
-              'Lacking direct blood vessels, corneas have lower rejection rates and stay viable 7–14 days in Eye Bank media.'
-            ],
-            causes: 'Infectious or traumatic corneal scarring, corneal edema/dystrophy, advanced keratoconus, or chemical eye burns.',
-            symptoms: 'Clouding, scarring, or distortion of the cornea steadily dims vision:',
-            symptomsPoints: [
-              'Progressive cloudy, foggy, or distorted sight that glasses cannot correct.',
-              'Severe glare/light sensitivity, tearing, and aching from swollen corneal layers.',
-              'Corneal blindness that restricts reading, work, and independent mobility.'
-            ],
-            gained: 'Restores clear sight for up to 2 recipients, allowing them to see loved ones, read, and regain full independence.',
-            carePoints: [
-              'Use prescribed anti-rejection and steroid eye drops faithfully—never stop without ophthalmologist guidance.',
-              'Never rub the eye; wear protective eyewear/sunglasses outdoors and keep unclean water out of the eye.',
-              'Avoid heavy lifting or eye impact during healing and attend all scheduled eye exams.'
-            ],
-            redFlags: 'Remember RSVP—seek urgent eye care for: Redness, Sensitivity to light, Vision drop, or Pain.'
-          },
-          tele: { title: 'OPTICAL REFRACTION', val: '43.2', unit: 'DIOPT', colL: '#0369a1', colD: '#7dd3fc', coldTH: '7–14 วัน • EYE', coldEN: '7–14 days • EYE' },
-          voiceClipsTH: [
-            { key: 'organ_corneas_th_1', edgeFile: 'organ-corneas-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'กระจกตาทั้งสองดวง... สามารถคืนแสงสว่างและการมองเห็นได้ถึงสองท่านค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... กระจกตาคือเนื้อเยื่อใสที่อยู่ด้านหน้าสุดของลูกตา เป็นเหมือนหน้าต่างบานแรกที่คอยรวมแสงให้เรามองเห็นภาพคมชัด พร้อมเป็นเกราะป้องกันฝุ่นและเชื้อโรคไม่ให้เข้าสู่ดวงตาค่ะ' },
-            { key: 'organ_corneas_th_2', edgeFile: 'organ-corneas-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อกระจกตาเสื่อมหรือเกิดฝ้าขาว... ผู้ป่วยจะตามัวลงเรื่อยๆ มองเห็นภาพเป็นหมอกฝ้าหรือภาพซ้อนที่ไม่สามารถแก้ด้วยแว่นตาได้ แพ้แสงจ้า แสบตา ปวดตา จนไม่สามารถอ่านหนังสือ ทำงาน หรือเดินทางด้วยตนเองได้ค่ะ' },
-            { key: 'organ_corneas_th_3', edgeFile: 'organ-corneas-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... การเปลี่ยนกระจกตาช่วยให้ผู้ป่วยกลับมามองเห็นใบหน้าคนรัก อ่านหนังสือ และพึ่งพาตนเองได้อีกครั้งค่ะ... การดูแลสำคัญคือหยอดยาตามเวลาที่จักษุแพทย์สั่งอย่างเคร่งครัด ห้ามขยี้ตาเด็ดขาด สวมแว่นกันลมและฝุ่น ระวังน้ำไม่สะอาดเข้าตา เลี่ยงการยกของหนัก และหากตาแดง แพ้แสง ตามัวลง หรือปวดตา ต้องรีบพบจักษุแพทย์ทันทีค่ะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_corneas_en_1', edgeFile: 'organ-corneas-en-1', lang: 'en-US', gapAfterMs: 140, text: "The corneas... two donated corneas can restore sight to two people. First, how they work and why they matter. The cornea is the crystal-clear dome at the very front of the eye, providing most of the eye's focusing power for sharp vision while shielding the inner eye from dust and microbes." },
-            { key: 'organ_corneas_en_2', edgeFile: 'organ-corneas-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when the cornea is damaged. Scarring, swelling, or distortion causes progressive cloudy or foggy vision that glasses cannot fix, along with painful glare, tearing, and corneal blindness that limits reading and independent daily life.' },
-            { key: 'organ_corneas_en_3', edgeFile: 'organ-corneas-en-3', lang: 'en-US', gapAfterMs: 0, text: 'Third, life after transplant and long-term care. A corneal transplant brings back clear sight so recipients can see loved ones and regain independence. Care includes using prescribed eye drops faithfully, never rubbing the eye, wearing protective sunglasses outdoors, avoiding heavy lifting during recovery, and seeking immediate eye care for redness, light sensitivity, vision loss, or eye pain. Thank you.' }
-          ]
-        },
-        {
-          id: 'tissues', icon: '✨', shortTH: 'เนื้อเยื่อ', nameTH: 'ลิ้นหัวใจ กระดูก & ผิวหนัง', nameEN: 'Heart Valves, Bone & Skin',
-          lives: 'ช่วยได้อีกหลายสิบราย', livesEN: 'Dozens More Lives', cit: 'ธนาคารเนื้อเยื่อ', citEN: 'Tissue Bank',
-          anatomyTagsTH: ['ลิ้นหัวใจ 3 แฉก', 'ซี่โครง 7 คู่', 'โครงกระดูกและเนื้อเยื่อ'],
-          anatomyTagsEN: ['Tri-Leaflet Valves', 'Skeletal Matrix', 'Tissue Grafts'],
-          animLabelTH: '⚡ จังหวะเปิด–ปิดลิ้นหัวใจ 3 แฉก + คลื่นฟื้นฟูโครงสร้างซี่โครงและกระดูก',
-          animLabelEN: '⚡ Tri-Leaflet Valve Motion + Skeletal Regeneration',
-          guideTH: {
-            how: 'เนื้อเยื่อมนุษย์ (ลิ้นหัวใจ กระดูก เส้นเอ็น และผิวหนัง) เป็นโครงสร้างชีวภาพสำคัญที่ค้ำจุนการไหลเวียน การเคลื่อนไหว และเกราะป้องกันร่างกาย',
-            howPoints: [
-              'ลิ้นหัวใจ: เปิด–ปิดควบคุมทิศทางการไหลของเลือดไม่ให้ไหลย้อนกลับ ทำงานเข้ากับร่างกายได้ดีโดยเฉพาะในเด็ก',
-              'กระดูกและเส้นเอ็น: ค้ำจุนน้ำหนักร่างกาย ปกป้องอวัยวะภายใน และช่วยให้แขนขาเคลื่อนไหวได้อย่างมั่นคง',
-              'ผิวหนัง: เกราะป้องกันการติดเชื้อ รักษาสมดุลน้ำ เกลือแร่ และอุณหภูมิของร่างกาย'
-            ],
-            causes: 'เด็กโรคหัวใจพิการแต่กำเนิด, มะเร็ง/เนื้องอกกระดูก, อุบัติเหตุกระดูกแตกละเอียด และแผลไฟไหม้–น้ำร้อนลวกรุนแรง',
-            symptoms: 'เมื่อเนื้อเยื่อเหล่านี้เสียหายรุนแรงจะคุกคามทั้งชีวิตและคุณภาพการเคลื่อนไหว:',
-            symptomsPoints: [
-              'ลิ้นหัวใจพิการ: เด็กตัวเขียว เหนื่อยง่าย เลี้ยงไม่โต และเสี่ยงหัวใจวายตั้งแต่เยาว์วัย',
-              'เนื้องอก/ความเสียหายกระดูก: ปวดรุนแรง กระดูกหักง่าย และอาจจำเป็นต้องตัดแขนขาหากไม่มีกระดูกทดแทน',
-              'แผลไฟไหม้รุนแรง: สูญเสียน้ำและโปรตีนปริมาณมาก เจ็บปวดทรมาน และเสี่ยงติดเชื้อในกระแสเลือดถึงชีวิต'
-            ],
-            gained: 'ผู้บริจาค 1 ท่านช่วยซ่อมแซมหัวใจเด็ก รักษาแขนขาให้กลับมาเดินได้ และปิดแผลไฟไหม้ช่วยชีวิตได้อีกหลายสิบราย (ส่วนใหญ่ไม่ต้องทานยากดภูมิระยะยาว)',
-            carePoints: [
-              'ดูแลความสะอาดแผลผ่าตัดตามแผนแพทย์ และหลีกเลี่ยงการลงน้ำหนักก่อนกระดูกเชื่อมติดสมบูรณ์',
-              'ฝึกกายภาพบำบัดอย่างสม่ำเสมอเพื่อฟื้นฟูช่วงการเคลื่อนไหวและความแข็งแรงของกล้ามเนื้อ',
-              'รับประทานอาหารโปรตีนสูง แคลเซียม และวิตามินช่วยสมานเนื้อเยื่อ และมาตรวจตามนัดแพทย์'
-            ],
-            redFlags: 'สัญญาณเตือน: แผลผ่าตัดบวมแดงร้อนหรือมีหนอง มีไข้ ปวดบริเวณข้อ/กระดูกมากขึ้น หรือเหนื่อยหอบผิดปกติ'
-          },
-          guideEN: {
-            how: 'Human tissues—heart valves, bone, tendons, and skin—provide vital biological structure for circulation, mobility, and protective defense.',
-            howPoints: [
-              'Heart valves ensure one-way blood flow and offer superior compatibility, especially for children.',
-              'Bone and tendons support body weight, protect organs, and enable stable limb movement.',
-              'Skin serves as an indispensable barrier against infection, dehydration, and heat loss.'
-            ],
-            causes: 'Congenital heart valve defects, bone tumors/sarcomas, severe orthopedic trauma, and extensive deep burns.',
-            symptoms: 'Severe tissue loss threatens both survival and lifelong mobility:',
-            symptomsPoints: [
-              'Defective valves: cyanosis, fatigue, and poor growth in young children.',
-              'Bone tumors/loss: severe pain, fractures, and risk of limb amputation without bone grafts.',
-              'Severe burns: critical fluid/protein loss, intense pain, and life-threatening bloodstream infection.'
-            ],
-            gained: "One donor's tissues repair children's hearts, save limbs from amputation, and cover critical burns for dozens of patients (often without lifelong immunosuppressants).",
-            carePoints: [
-              'Keep surgical or graft wounds clean and dry; follow weight-bearing limits until bone healing is confirmed.',
-              'Commit to guided physiotherapy to restore joint range of motion and muscle strength.',
-              'Eat protein-, calcium-, and vitamin-rich nutrition to support healing and attend specialist follow-ups.'
-            ],
-            redFlags: 'Seek urgent care if: wound redness/warmth/discharge, fever, worsening limb pain, or unusual breathlessness (valve recipients).'
-          },
-          tele: { title: 'VALVE DOPPLER • REGEN', val: '3.4', unit: 'cm²', colL: '#247870', colD: '#5eead4', coldTH: 'TISSUE BANK', coldEN: 'TISSUE BANK' },
-          voiceClipsTH: [
-            { key: 'organ_tissues_th_1', edgeFile: 'organ-tissues-th-1', lang: 'th-TH', gapAfterMs: 140, text: 'เนื้อเยื่อ... ได้แก่ ลิ้นหัวใจ กระดูก เส้นเอ็น และผิวหนัง สามารถช่วยผู้ป่วยได้อีกหลายสิบชีวิตค่ะ... หัวข้อที่หนึ่ง การทำงานและความสำคัญ... ลิ้นหัวใจช่วยควบคุมเลือดไม่ให้ไหลย้อนกลับ กระดูกและเส้นเอ็นช่วยค้ำจุนการเคลื่อนไหว และผิวหนังเป็นเกราะป้องกันการติดเชื้อของร่างกายค่ะ' },
-            { key: 'organ_tissues_th_2', edgeFile: 'organ-tissues-th-2', lang: 'th-TH', gapAfterMs: 140, text: 'หัวข้อที่สอง อาการเมื่อเนื้อเยื่อเสียหายรุนแรง... เด็กที่ลิ้นหัวใจพิการจะตัวเขียว เหนื่อยง่าย และเสี่ยงหัวใจวาย ผู้ป่วยเนื้องอกกระดูกจะปวดมากและอาจต้องตัดแขนขาหากไม่มีกระดูกทดแทน ส่วนผู้ป่วยแผลไฟไหม้รุนแรงจะสูญเสียน้ำและเสี่ยงติดเชื้อในกระแสเลือดถึงชีวิตค่ะ' },
-            { key: 'organ_tissues_th_3', edgeFile: 'organ-tissues-th-3', lang: 'th-TH', gapAfterMs: 0, text: 'หัวข้อที่สาม สิ่งที่ได้รับหลังปลูกถ่ายและการดูแลตนเอง... เนื้อเยื่อจากผู้บริจาคหนึ่งท่านช่วยซ่อมหัวใจเด็ก รักษาแขนขาให้กลับมาเดินได้ และปิดแผลไฟไหม้ช่วยชีวิตได้อีกหลายสิบราย โดยส่วนใหญ่ไม่ต้องทานยากดภูมิระยะยาวค่ะ... การดูแลสำคัญคือรักษาความสะอาดแผล ฝึกกายภาพบำบัดสม่ำเสมอ ทานอาหารโปรตีนและแคลเซียมสูง และหากแผลบวมแดง มีไข้ ปวดมากขึ้น หรือเหนื่อยผิดปกติ ควรรีบพบแพทย์ค่ะ... ขอบคุณค่ะ' }
-          ],
-          voiceClipsEN: [
-            { key: 'organ_tissues_en_1', edgeFile: 'organ-tissues-en-1', lang: 'en-US', gapAfterMs: 140, text: 'Human tissues... including heart valves, bone, tendons, and skin, can heal dozens more lives. First, how they work and why they matter. Heart valves keep blood flowing in one direction, bone and tendons support safe movement, and skin acts as a vital barrier against infection.' },
-            { key: 'organ_tissues_en_2', edgeFile: 'organ-tissues-en-2', lang: 'en-US', gapAfterMs: 140, text: 'Second, symptoms when tissues are severely damaged. Children with valve defects struggle with fatigue and heart failure, bone tumor patients face severe pain and risk of limb amputation, and extensive burn survivors face life-threatening fluid loss and infection.' },
-            { key: 'organ_tissues_en_3', edgeFile: 'organ-tissues-en-3', lang: 'en-US', gapAfterMs: 0, text: "Third, life after transplant and long-term care. One donor's tissues repair children's hearts, save limbs, and cover critical burns for dozens of patients, often without lifelong immunosuppressants. Care focuses on keeping wounds clean, following physiotherapy and weight-bearing guidance, eating protein- and calcium-rich foods, and seeing a doctor promptly for wound redness, fever, rising pain, or unusual breathlessness. Thank you." }
-          ]
-        }
-      ];
-
-      // แยกชุดไฟล์เสียงชัดเจนตามภาษา (เลือกไทยเล่นเฉพาะไทย • เลือก EN เล่นเฉพาะ EN)
-      // อัปเดตบทเสียงให้ตรงกับไฟล์ audio/website-b1..b5-en.wav รุ่นใหม่ (Anatomy 3D + AI Master 7.0 + ลิขสิทธิ์ รพ.ราชวิถี)
       var WEBSITE_WELCOME_BY_LANG = {
-  th: [
-    {
-      key: 'web_b1_v3',
-      edgeFile: 'website-b1-v3',
-      lang: 'th-TH',
-      gapAfterMs: 220,
-      bypassCache: true,
-      text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่เว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์... โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... นับตั้งแต่กระทรวงสาธารณสุข ได้บรรจุ service plan สาขาปลูกถ่ายอวัยวะ เข้าในแผนงานของกระทรวงสาธารณสุข และมีการรณรงค์การบริจาคอวัยวะ ร่วมกับสภากาชาดไทย และส่วนหนึ่งของตัวชี้วัด คือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตายทำให้ได้รับอวัยวะ โดยเฉพาะไตจากผู้บริจาคสมองตายมากขึ้น และทำให้การผ่าตัดปลูกถ่ายอวัยวะแก่ผู้ป่วยอวัยวะวาย มีปริมาณเพิ่มขึ้น โดยโรงพยาบาลราชวิถี เป็นโรงพยาบาลแห่งแรกของประเทศไทยที่ได้ทำการผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกัน ในปี ค.ศ. 1989 และยังได้ทำการผ่าตัดเปลี่ยนปอดข้างเดียว เป็นรายแรกของประเทศไทยในปีเดียวกัน สู่ศูนย์กลางความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะมาตรฐานปี 2027 ค่ะ'
-    },
-    {
-      key: 'web_b2_v3',
-      edgeFile: 'website-b2-v3',
-      lang: 'th-TH',
-      gapAfterMs: 220,
-      bypassCache: true,
-      text: 'ภายในเว็บไซต์นี้ ท่านสามารถสำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะที่หมุนซูมดูได้รอบทิศทาง พร้อมจอมอนิเตอร์สัญญาณชีพและคำอธิบายหน้าที่ อาการเมื่ออวัยวะเสื่อม และการดูแลตนเองหลังปลูกถ่ายอย่างเข้าใจง่าย... ควบคู่กับสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และไขสี่ข้อข้องใจยอดฮิต เพื่อให้เห็นคุณค่าว่าหนึ่งผู้บริจาคสามารถต่อชีวิตใหม่ได้ถึงแปดชีวิตค่ะ'
-    },
-    {
-      key: 'web_b3_v3',
-      edgeFile: 'website-b3-v3',
-      lang: 'th-TH',
-      gapAfterMs: 0,
-      bypassCache: true,
-      text: 'นอกจากนี้ยังมีผลการดำเนินงานด้านอวัยวะและดวงตา โปรแกรมเอ็นโออีดี แดชบอร์ด คลังวิดีโอทีมสหวิชาชีพ เอ็มดีที คอนเฟอเรนซ์ 2027 รวมถึงหน้าฮอลล์ ออฟ เฟม และอะเบาท์ อัส ครบจบในหน้าเดียวค่ะ เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต ขอบคุณค่ะ'
-    }
-  ],
-  en: [
-    {
-      key: 'web_b4_en_v3',
-      edgeFile: 'website-b4-en-v3',
-      lang: 'en-US',
-      gapAfterMs: 220,
-      bypassCache: true,
-      text: 'Hello... and welcome to the Organ Cloud 2.0 website... by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services... Since the Ministry of Public Health integrated the Organ Transplantation Service Plan into its national health agenda and partnered with the Thai Red Cross Society to promote organ donation, tracking brain-dead organ donors as a key indicator has increased organ availability—especially kidneys—enabling more life-saving transplants for patients with end-stage organ failure. As Thailand’s first hospital to perform combined heart-lung transplantation and single-lung transplantation in 1989, Rajavithi Hospital now advances into a 2027 standard hub for organ donation and transplantation knowledge.'
-    },
-    {
-      key: 'web_b5_en_v3',
-      edgeFile: 'website-b5-en-v3',
-      lang: 'en-US',
-      gapAfterMs: 220,
-      bypassCache: true,
-      text: 'Inside this website, you can explore interactive 3D anatomy across all eight vital organs with full rotation and zoom, complete with a live vitals monitor and clear explanations of organ functions, symptoms of organ failure, and post-transplant self-care... alongside real-time statistics from the Thai Red Cross Organ Donation Center and four Myth versus Fact insights showing how one donor can save up to eight lives.'
-    },
-    {
-      key: 'web_b6_en_v3',
-      edgeFile: 'website-b6-en-v3',
-      lang: 'en-US',
-      gapAfterMs: 0,
-      bypassCache: true,
-      text: 'You will also find our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, our Multidisciplinary Team video library, MDT Conference 2027, as well as our Hall of Fame and About Us pages—all in one place. Because the greatest gift of all is the gift of life... thank you.'
-    }
-  ]
-};
+        th: [
+          {
+            key: 'web_b1_v3',
+            edgeFile: 'website-b1-v3',
+            lang: 'th-TH',
+            gapAfterMs: 220,
+            bypassCache: true,
+            text: 'สวัสดีค่ะ... ยินดีต้อนรับเข้าสู่เว็บไซต์ ออร์แกน คลาวด์ สองจุดศูนย์... โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ... นับตั้งแต่กระทรวงสาธารณสุข ได้บรรจุ service plan สาขาปลูกถ่ายอวัยวะ เข้าในแผนงานของกระทรวงสาธารณสุข และมีการรณรงค์การบริจาคอวัยวะ ร่วมกับสภากาชาดไทย และส่วนหนึ่งของตัวชี้วัด คือจำนวนการได้รับบริจาคอวัยวะจากผู้บริจาคสมองตายทำให้ได้รับอวัยวะ โดยเฉพาะไตจากผู้บริจาคสมองตายมากขึ้น และทำให้การผ่าตัดปลูกถ่ายอวัยวะแก่ผู้ป่วยอวัยวะวาย มีปริมาณเพิ่มขึ้น โดยโรงพยาบาลราชวิถี เป็นโรงพยาบาลแห่งแรกของประเทศไทยที่ได้ทำการผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกัน ในปี ค.ศ. 1989 และยังได้ทำการผ่าตัดเปลี่ยนปอดข้างเดียว เป็นรายแรกของประเทศไทยในปีเดียวกัน สู่ศูนย์กลางความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะมาตรฐานปี 2027 ค่ะ'
+          },
+          {
+            key: 'web_b2_v3',
+            edgeFile: 'website-b2-v3',
+            lang: 'th-TH',
+            gapAfterMs: 220,
+            bypassCache: true,
+            text: 'ภายในเว็บไซต์นี้ ท่านสามารถสำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะที่หมุนซูมดูได้รอบทิศทาง พร้อมจอมอนิเตอร์สัญญาณชีพและคำอธิบายหน้าที่ อาการเมื่ออวัยวะเสื่อม และการดูแลตนเองหลังปลูกถ่ายอย่างเข้าใจง่าย... ควบคู่กับสถิติจริงจากศูนย์รับบริจาคอวัยวะ สภากาชาดไทย และไขสี่ข้อข้องใจยอดฮิต เพื่อให้เห็นคุณค่าว่าหนึ่งผู้บริจาคสามารถต่อชีวิตใหม่ได้ถึงแปดชีวิตค่ะ'
+          },
+          {
+            key: 'web_b3_v3',
+            edgeFile: 'website-b3-v3',
+            lang: 'th-TH',
+            gapAfterMs: 0,
+            bypassCache: true,
+            text: 'นอกจากนี้ยังมีผลการดำเนินงานด้านอวัยวะและดวงตา โปรแกรมเอ็นโออีดี แดชบอร์ด คลังวิดีโอทีมสหวิชาชีพ เอ็มดีที คอนเฟอเรนซ์ 2027 รวมถึงหน้าฮอลล์ ออฟ เฟม และอะเบาท์ อัส ครบจบในหน้าเดียวค่ะ เพราะการให้ที่ยิ่งใหญ่ที่สุด คือการให้ชีวิต ขอบคุณค่ะ'
+          }
+        ],
+        en: [
+          {
+            key: 'web_b4_en_v3',
+            edgeFile: 'website-b4-en-v3',
+            lang: 'en-US',
+            gapAfterMs: 220,
+            bypassCache: true,
+            text: 'Hello... and welcome to the Organ Cloud 2.0 website... by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services... Since the Ministry of Public Health integrated the Organ Transplantation Service Plan into its national health agenda and partnered with the Thai Red Cross Society to promote organ donation, tracking brain-dead organ donors as a key indicator has increased organ availability—especially kidneys—enabling more life-saving transplants for patients with end-stage organ failure. As Thailand’s first hospital to perform combined heart-lung transplantation and single-lung transplantation in 1989, Rajavithi Hospital now advances into a 2027 standard hub for organ donation and transplantation knowledge.'
+          },
+          {
+            key: 'web_b5_en_v3',
+            edgeFile: 'website-b5-en-v3',
+            lang: 'en-US',
+            gapAfterMs: 220,
+            bypassCache: true,
+            text: 'Inside this website, you can explore interactive 3D anatomy across all eight vital organs with full rotation and zoom, complete with a live vitals monitor and clear explanations of organ functions, symptoms of organ failure, and post-transplant self-care... alongside real-time statistics from the Thai Red Cross Organ Donation Center and four Myth versus Fact insights showing how one donor can save up to eight lives.'
+          },
+          {
+            key: 'web_b6_en_v3',
+            edgeFile: 'website-b6-en-v3',
+            lang: 'en-US',
+            gapAfterMs: 0,
+            bypassCache: true,
+            text: 'You will also find our Organ and Eye Performance records, the Proactive Donor NOED Dashboard, our Multidisciplinary Team video library, MDT Conference 2027, as well as our Hall of Fame and About Us pages—all in one place. Because the greatest gift of all is the gift of life... thank you.'
+          }
+        ]
+      };
 
       var MYTH_BY_LANG = {
         th: [
@@ -2535,7 +1790,7 @@
         ]
       };
 
-      // 🔒 LOCKED MODULE: MDT_GROUPS (คงรายการวิดีโอ YouTube เดิมทุกตัว + หัวข้อภาษาอังกฤษสำหรับโหมด EN)
+      // 🔒 LOCKED MODULE: MDT_GROUPS
       var MDT_GROUPS = [
         {
           key: 'coord', btnHostId: 'mdtCoordBtns', playerHostId: 'mdtCoordPlayer',
@@ -2563,36 +1818,15 @@
         }
       ];
 
-      // ======================================================================
-      // 3. DOM REFERENCES, STATE & TOAST HELPER
-      // ======================================================================
+      // DOM REFERENCES & STATE
       var homePortalLink = document.getElementById('homePortalLink');
       var webLangSwitch = document.getElementById('webLangSwitch');
       var themeToggleBtn = document.getElementById('themeToggleBtn');
-      var themeIcon = document.getElementById('themeIcon');
-      var themeLabel = document.getElementById('themeLabel');
       var headerVoiceBtn = document.getElementById('headerVoiceBtn');
       var headerVoiceLabel = document.getElementById('headerVoiceLabel');
       var heroPeachHost = document.getElementById('heroPeachHost');
       var heroVoiceBtn = document.getElementById('heroVoiceBtn');
       var heroVoiceLabel = document.getElementById('heroVoiceLabel');
-      var anatomy3DHost = document.getElementById('anatomy3DHost');
-      var domePulseDot = document.getElementById('domePulseDot');
-      var domeOrganBadge = document.getElementById('domeOrganBadge');
-      var domeBackendBadge = document.getElementById('domeBackendBadge');
-      var vitTitle = document.getElementById('vitTitle');
-      var vitVal = document.getElementById('vitVal');
-      var vitUnit = document.getElementById('vitUnit');
-      var vitColdVal = document.getElementById('vitColdVal');
-      var vitalsCanvas = document.getElementById('vitalsCanvas');
-      var btnAllOrgans = document.getElementById('btnAllOrgans');
-      var btnDomeMood = document.getElementById('btnDomeMood');
-      var btnToggleScan = document.getElementById('btnToggleScan');
-      var btnTogglePhotons = document.getElementById('btnTogglePhotons');
-      var btnToggleSolo = document.getElementById('btnToggleSolo');
-      var btnBackView = document.getElementById('btnBackView');
-      var btnResetView = document.getElementById('btnResetView');
-      var organDetailBox = document.getElementById('organDetailBox');
       var mythCardsGrid = document.getElementById('mythCardsGrid');
       var rcDateBadge = document.getElementById('rcDateBadge');
       var rcPledgedVal = document.getElementById('rcPledgedVal');
@@ -2607,13 +1841,7 @@
       var state = {
         isDark: (document.documentElement.getAttribute('data-theme') || 'light') === 'dark',
         lang: window.__COERJ_WEB_INIT_LANG === 'en' ? 'en' : 'th',
-        selectedOrganId: null,
-        isSoloMode: false,
-        scanEnabled: true,
-        photonsEnabled: true,
-        domeMood: 'gallery',
         peachController: null,
-        anatomyController: null,
         activeVoiceId: null,
         voiceSessionToken: 0,
         autoWelcomeStarted: false,
@@ -2641,15 +1869,6 @@
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
-      function findOrgan(id) {
-        if (!id) return null;
-        for (var i = 0; i < EIGHT_ORGANS.length; i++) {
-          if (EIGHT_ORGANS[i].id === id) return EIGHT_ORGANS[i];
-        }
-        return null;
-      }
-
-      // Soft Spatial Crystal Chime when toggling language (Pure Sine, Zero External URL)
       function playLangSwitchChime(isEn) {
         try {
           var AC = window.AudioContext || window.webkitAudioContext;
@@ -2673,9 +1892,7 @@
       }
 
       // ======================================================================
-      // 4. BIT-TRANSPARENT NATIVE OS AUDIO ENGINE (ZERO CRACKLE / ZERO LOW-PASS)
-      //    เล่นไฟล์ .WAV ตรงผ่านเอนจินเสียงแท้ของเครื่อง (CoreAudio / WASAPI)
-      //    ไม่ผ่าน WebAudio Low-Pass และไม่แปลงความถี่หยาบ -> เสียงใส 100% เท่าต้นฉบับ
+      // BIT-TRANSPARENT NATIVE OS AUDIO ENGINE (ZERO CRACKLE / ZERO LOW-PASS)
       // ======================================================================
       var nativeVoiceEl = null;
       var nativeUnlocked = false;
@@ -2888,7 +2105,6 @@
         var anyPlaying = Boolean(state.activeVoiceId);
         var welcomePlaying = state.activeVoiceId === 'welcome';
         var mythPlaying = state.activeVoiceId === 'myth';
-        var isEn = state.lang === 'en';
 
         if (headerVoiceBtn) {
           headerVoiceBtn.classList.toggle('is-playing', anyPlaying);
@@ -2903,21 +2119,6 @@
         if (btnPlayMythVoice) btnPlayMythVoice.classList.toggle('is-playing', mythPlaying);
         var mythTxt = document.getElementById('mythVoiceBtnText');
         if (mythTxt) mythTxt.textContent = mythPlaying ? t.mythVoiceStop : t.mythVoiceIdle;
-
-        if (organDetailBox) {
-          organDetailBox.querySelectorAll('[data-organ-voice-btn]').forEach(function (btn) {
-            var vid = btn.getAttribute('data-organ-voice-btn');
-            var active = Boolean(vid && state.activeVoiceId === vid);
-            btn.classList.toggle('is-playing', active);
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            var lbl = btn.querySelector('[data-organ-voice-label]');
-            if (lbl) {
-              lbl.textContent = active
-                ? (isEn ? '❚❚ Stop Organ Narration (EN)' : '❚❚ หยุดเสียงบรรยาย (ภาษาไทย)')
-                : (isEn ? '🔊 Listen: Full 3-Topic Guide (EN)' : '🔊 ฟังบรรยายครบ 3 หัวข้อ (ภาษาไทย)');
-            }
-          });
-        }
       }
 
       function stopVoicePlayback() {
@@ -2955,10 +2156,7 @@
             if (settled) return;
             settled = true;
             clearTimeout(guardTimer);
-            try {
-              nativeVoiceEl.onended = null;
-              nativeVoiceEl.onerror = null;
-            } catch (_) {}
+            try { nativeVoiceEl.onended = null; nativeVoiceEl.onerror = null; } catch (_) {}
             resolve(ok);
           };
           guardTimer = setTimeout(function () { done(false); }, 65000);
@@ -3025,8 +2223,6 @@
       function scheduleAutoWelcomeVoice() {
         if (state.autoWelcomeStarted) return;
         state.autoWelcomeStarted = true;
-
-        // ข้ามการเล่นเสียงอัตโนมัติใน Sandbox Preview เพื่อป้องกัน Autoplay/CORS Error (บนเว็บจริง coerj.com ทำงานอัตโนมัติตามปกติ)
         if (!window.__COERJ_WEB_REAL_HOST) return;
 
         var pack = WEBSITE_WELCOME_BY_LANG[state.lang] || WEBSITE_WELCOME_BY_LANG.th;
@@ -3038,7 +2234,7 @@
           var onTap = function (ev) {
             if (state.activeVoiceId) { detach(); return; }
             var trg = ev && ev.target;
-            if (trg && trg.closest && trg.closest('#headerVoiceBtn, #heroVoiceBtn, #btnPlayMythVoice, #webLangSwitch, [data-organ-voice-btn], a[target="_blank"]')) {
+            if (trg && trg.closest && trg.closest('#headerVoiceBtn, #heroVoiceBtn, #btnPlayMythVoice, #webLangSwitch, a[target="_blank"]')) {
               detach(); return;
             }
             detach();
@@ -3059,7 +2255,51 @@
       }
 
       // ======================================================================
-      // 5. FULL-PAGE LANGUAGE SWITCHER & COPY SYNC
+      // VITA-LUMINA 3D ANATOMY 9.5 BRIDGE (ZERO-GPU PAUSE + FULLSCREEN)
+      // ======================================================================
+      function initAnatomy95Bridge() {
+        var frame = document.getElementById('anatomy95Frame');
+        var shell = document.getElementById('anatomy95Shell');
+        var fsBtn = document.getElementById('btnAnatomyFullscreen');
+        var fsLbl = document.getElementById('anatomyFullscreenLbl');
+
+        // Zero-GPU Pause/Resume when scrolled off-screen to keep page 60 FPS
+        if (frame && 'IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              try {
+                if (frame.contentWindow) {
+                  frame.contentWindow.postMessage(entry.isIntersecting ? 'RESUME_ANATOMY' : 'PAUSE_ANATOMY', '*');
+                }
+              } catch (_) {}
+            });
+          }, { threshold: 0.08 });
+          io.observe(frame);
+        }
+
+        if (fsBtn && shell) {
+          fsBtn.addEventListener('click', function () {
+            var isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!isFs) {
+              if (shell.requestFullscreen) shell.requestFullscreen().catch(function () {});
+              else if (shell.webkitRequestFullscreen) shell.webkitRequestFullscreen();
+            } else {
+              if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+          });
+          var syncFsLbl = function () {
+            var isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            var t = getT();
+            if (fsLbl) fsLbl.textContent = isFs ? t.anatomyExitFullscreen : t.anatomyFullscreen;
+          };
+          document.addEventListener('fullscreenchange', syncFsLbl);
+          document.addEventListener('webkitfullscreenchange', syncFsLbl);
+        }
+      }
+
+      // ======================================================================
+      // FULL-PAGE LANGUAGE SWITCHER & COPY SYNC
       // ======================================================================
       function updateHomePortalHref() {
         if (!homePortalLink) return;
@@ -3116,6 +2356,8 @@
         setText('rcSourceNote', t.rcSourceNote);
         setText('rcDonateBtnText', t.rcDonateBtn);
         setText('mythTitleHeading', t.mythTitle);
+        setText('anatomyFullscreenLbl', (document.fullscreenElement || document.webkitFullscreenElement) ? t.anatomyExitFullscreen : t.anatomyFullscreen);
+        setText('anatomyOpenTabLbl', t.anatomyOpenTab);
         setText('perfTitle1', t.perfTitle1);
         setText('perfSub1', t.perfSub1);
         setText('perfSub2', t.perfSub2);
@@ -3135,12 +2377,6 @@
         setText('ipFooterSubText', t.ipFooterSub);
         setText('btnOpenWebIpModal', t.ipFooterBtn);
 
-        if (btnAllOrgans) btnAllOrgans.textContent = t.domeAllBtn;
-        if (btnToggleSolo) btnToggleSolo.textContent = t.domeSoloBtn;
-        if (btnBackView) btnBackView.textContent = t.domeBackBtn;
-        if (themeLabel) themeLabel.textContent = state.isDark ? t.themeLight : t.themeDark;
-
-        // ปรับปี พ.ศ. 2568-2570 <-> ค.ศ. 2025-2027 ตามภาษา
         document.querySelectorAll('[data-year-be]').forEach(function (el) {
           el.textContent = isEn ? el.getAttribute('data-year-ad') : el.getAttribute('data-year-be');
         });
@@ -3157,8 +2393,6 @@
         syncRedCrossDateBadge();
         renderMythCards();
         renderMdtTeams();
-        syncDomeHeaderAndVitals();
-        renderOrganMap();
         syncVoiceButtonsUi();
         updateHomePortalHref();
       }
@@ -3172,10 +2406,6 @@
 
         try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
         try { window.dispatchEvent(new CustomEvent('rjcloud:lang-change', { detail: { lang: lang, source: 'website' } })); } catch (_) {}
-
-        if (state.anatomyController && typeof state.anatomyController.setLanguage === 'function') {
-          try { state.anatomyController.setLanguage(lang); } catch (_) {}
-        }
 
         if (o.animate && changed) {
           var nodes = document.querySelectorAll('.i18n-swap');
@@ -3191,251 +2421,20 @@
           applyWebsiteCopyNow();
         }
 
-        // พรีโหลดเสียงแรกของภาษาที่เลือก
         var welcomePack = WEBSITE_WELCOME_BY_LANG[lang] || WEBSITE_WELCOME_BY_LANG.th;
         if (welcomePack[0]) resolveSegmentBlobUrl(welcomePack[0]).catch(function () {});
 
-        // หากกำลังเล่นเสียงอยู่แล้วสลับภาษา ให้สลับเสียงบรรยายเป็นภาษาใหม่ทันที
         if (changed && prevVoiceId && o.syncVoice !== false) {
           if (prevVoiceId === 'welcome') {
             playVoiceSequence('welcome', WEBSITE_WELCOME_BY_LANG[lang], getT().welcomeLabel);
           } else if (prevVoiceId === 'myth') {
             playVoiceSequence('myth', MYTH_BY_LANG[lang], getT().mythLabel);
-          } else if (prevVoiceId.indexOf('organ_') === 0 && state.selectedOrganId) {
-            var curOrg = findOrgan(state.selectedOrganId);
-            if (curOrg) {
-              var newKey = 'organ_' + curOrg.id + '_' + lang;
-              playVoiceSequence(newKey, lang === 'en' ? curOrg.voiceClipsEN : curOrg.voiceClipsTH, lang === 'en' ? curOrg.nameEN : curOrg.nameTH);
-            }
           }
         }
       }
 
       // ======================================================================
-      // 6. 8 ORGANS INTERACTIVE MAP, 3-PART GUIDE & DOME HUD (BILINGUAL TH/EN)
-      // ======================================================================
-      function syncDomeHeaderAndVitals() {
-        var cur = findOrgan(state.selectedOrganId);
-        var dark = state.isDark;
-        var isEn = state.lang === 'en';
-        if (domeOrganBadge) {
-          domeOrganBadge.textContent = cur
-            ? (cur.icon + ' ' + (isEn ? cur.nameEN : cur.nameTH))
-            : (isEn ? '✨ All 8 Organs' : '✨ รวมทั้ง 8 อวัยวะ');
-        }
-        if (vitTitle) vitTitle.textContent = cur ? cur.tele.title : 'ECG • RESP • PERF';
-        if (vitVal) vitVal.textContent = cur ? cur.tele.val : '72';
-        if (vitUnit) {
-          vitUnit.textContent = cur ? cur.tele.unit : 'BPM';
-          vitUnit.style.color = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
-        }
-        if (vitColdVal) {
-          vitColdVal.textContent = cur ? (isEn ? cur.tele.coldEN : cur.tele.coldTH) : '2–4 °C • LIVE';
-        }
-        if (domePulseDot) {
-          var dc = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#5eead4' : '#247870');
-          domePulseDot.style.background = dc;
-          domePulseDot.style.boxShadow = '0 0 10px ' + dc;
-        }
-        if (btnAllOrgans) btnAllOrgans.classList.toggle('is-active', !cur);
-        if (btnToggleSolo) {
-          btnToggleSolo.classList.toggle('is-rose', state.isSoloMode);
-          btnToggleSolo.setAttribute('aria-pressed', state.isSoloMode ? 'true' : 'false');
-        }
-      }
-
-      function selectOrganEverywhere(organId, from3DModel) {
-        var found = findOrgan(organId);
-        state.selectedOrganId = found ? found.id : null;
-        if (!from3DModel && state.anatomyController && typeof state.anatomyController.selectOrgan === 'function') {
-          state.anatomyController.selectOrgan(state.selectedOrganId, true);
-        }
-        try {
-          window.dispatchEvent(new CustomEvent('rjcloud:anatomy-context', {
-            detail: found
-              ? {
-                  organId: found.id,
-                  organTH: found.nameTH,
-                  organEN: found.nameEN,
-                  citTH: found.cit,
-                  citEN: found.citEN,
-                  livesTH: found.lives,
-                  livesEN: found.livesEN
-                }
-              : { organId: null }
-          }));
-        } catch (_) {}
-        syncDomeHeaderAndVitals();
-        renderOrganMap();
-      }
-
-      function renderOrganMap() {
-        var cur = findOrgan(state.selectedOrganId);
-        var isEn = state.lang === 'en';
-        if (!organDetailBox) return;
-
-        if (!cur) {
-          var quickPills = EIGHT_ORGANS.map(function (org) {
-            return '<button type="button" data-quick-organ="' + org.id + '" class="neu-btn px-3 py-1.5 text-[11.5px] font-display font-medium">' +
-              '<span class="emoji-true-color">' + org.icon + '</span><span>' + escapeHtml(isEn ? org.nameEN.split(' ')[0] : org.shortTH) + '</span></button>';
-          }).join('');
-
-          organDetailBox.innerHTML =
-            '<div class="space-y-3">' +
-              '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                '<span class="font-mono text-[10px] font-bold uppercase" style="color: var(--neu-rose);">' +
-                  (isEn ? 'ANATOMY 3D • 1 DONOR = 8 NEW LIVES' : 'ANATOMY 3D • 1 ผู้บริจาค = 8 ชีวิตใหม่') +
-                '</span>' +
-                '<span class="font-mono text-[10px] font-bold" style="color: var(--neu-teal);">3D GUIDE • TH / EN</span>' +
-              '</div>' +
-              '<h3 class="font-display font-extrabold text-base sm:text-lg m-0 leading-snug">' +
-                (isEn
-                  ? 'Select any organ below or tap directly on the 3D model to explore'
-                  : 'แตะเลือกอวัยวะด้านล่าง หรือแตะบนตัวโมเดล 3 มิติในห้องโดมเพื่อสำรวจแบบเจาะลึก') +
-              '</h3>' +
-              '<div class="flex flex-wrap gap-1.5 pt-0.5">' + quickPills + '</div>' +
-              '<div class="space-y-2 pt-1">' +
-                '<div class="organ-guide-card flex items-start gap-2.5">' +
-                  '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
-                  '<div class="min-w-0">' +
-                    '<div class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
-                      (isEn ? 'How It Works & Why It Matters' : 'อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
-                    '</div>' +
-                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
-                      (isEn ? 'Core physiological role keeping the human body alive every day.' : 'บทบาทหน้าที่หลักทางสรีรวิทยาที่คอยหล่อเลี้ยงร่างกายตลอด 24 ชั่วโมง') +
-                    '</p>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="organ-guide-card flex items-start gap-2.5">' +
-                  '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
-                  '<div class="min-w-0">' +
-                    '<div class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
-                      (isEn ? 'Symptoms When the Organ Fails' : 'อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
-                    '</div>' +
-                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
-                      (isEn ? 'Warning signs and daily hardships faced by patients with end-stage organ failure.' : 'สัญญาณเตือนและผลกระทบที่ผู้ป่วยต้องเผชิญเมื่ออวัยวะเสื่อมระยะสุดท้าย') +
-                    '</p>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="organ-guide-card flex items-start gap-2.5">' +
-                  '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
-                  '<div class="min-w-0">' +
-                    '<div class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
-                      (isEn ? 'Life After Transplant & Long-Term Organ Care' : 'สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
-                    '</div>' +
-                    '<p class="text-[11px] leading-relaxed m-0 mt-0.5" style="color: var(--neu-text-sub);">' +
-                      (isEn ? 'New quality of life gained and essential daily habits to protect the transplanted organ.' : 'ชีวิตใหม่ที่ผู้ป่วยได้รับและวิธีดูแลตนเองเพื่อรักษาอวัยวะใหม่ให้อยู่ด้วยกันไปนานๆ') +
-                    '</p>' +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-            '</div>';
-
-          organDetailBox.querySelectorAll('[data-quick-organ]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              selectOrganEverywhere(btn.getAttribute('data-quick-organ'), false);
-            });
-          });
-        } else {
-          var voiceKey = 'organ_' + cur.id + '_' + (isEn ? 'en' : 'th');
-          var activeOrganClips = isEn ? cur.voiceClipsEN : cur.voiceClipsTH;
-          var g = isEn ? cur.guideEN : cur.guideTH;
-          var tagsArr = isEn ? (cur.anatomyTagsEN || cur.anatomyTagsTH || []) : (cur.anatomyTagsTH || []);
-          var tagsHtml = tagsArr.map(function (tg) {
-            return '<span class="px-2.5 py-0.5 rounded-full font-display text-[10px] font-bold" style="background: var(--neu-bg); box-shadow: var(--shadow-raised-sm); color: var(--neu-teal);">• ' + escapeHtml(tg) + '</span>';
-          }).join('');
-          var renderList = function (items) {
-            if (!Array.isArray(items) || items.length === 0) return '';
-            return '<ul class="organ-guide-list">' + items.map(function (it) {
-              return '<li>' + escapeHtml(it) + '</li>';
-            }).join('') + '</ul>';
-          };
-
-          organDetailBox.innerHTML =
-            '<div class="organ-guide-scroll flex-1 space-y-2.5">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<div class="flex items-center gap-2.5 min-w-0">' +
-                  '<span class="emoji-true-color text-3xl shrink-0">' + cur.icon + '</span>' +
-                  '<div class="min-w-0 leading-tight">' +
-                    '<span class="font-mono text-[10px] font-bold block" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.livesEN : cur.lives) + '</span>' +
-                    (isEn
-                      ? '<h3 class="serif-emerald-gold text-2xl sm:text-3xl m-0 truncate">' + escapeHtml(cur.nameEN) + '</h3>'
-                      : '<h3 class="font-display font-medium text-lg sm:text-xl m-0 truncate" style="color: var(--neu-text);">' + escapeHtml(cur.shortTH) + ' <span class="serif-emerald-gold text-xl sm:text-2xl ml-1">' + escapeHtml(cur.nameEN) + '</span></h3>') +
-                  '</div>' +
-                '</div>' +
-                '<span class="font-mono text-[10.5px] font-bold shrink-0 px-2.5 py-0.5 rounded-full" style="color: var(--neu-rose); background: var(--neu-bg); box-shadow: var(--shadow-pressed-sm);">' + escapeHtml(isEn ? cur.citEN : cur.cit) + '</span>' +
-              '</div>' +
-              '<div class="flex flex-wrap gap-1.5">' + tagsHtml + '</div>' +
-              '<div class="text-[11px] font-display font-bold leading-snug" style="color: var(--neu-teal);">' + escapeHtml(isEn ? cur.animLabelEN : cur.animLabelTH) + '</div>' +
-              '<div class="space-y-2.5 pt-0.5">' +
-                '<div class="organ-guide-card space-y-1">' +
-                  '<div class="flex items-center gap-2">' +
-                    '<span class="organ-step-badge" style="color: var(--neu-teal);">1</span>' +
-                    '<span class="font-display font-bold text-xs" style="color: var(--neu-teal);">' +
-                      (isEn ? 'How It Works & Why It Matters' : '1. อวัยวะนี้ทำงานอย่างไร และสำคัญอย่างไรต่อร่างกาย') +
-                    '</span>' +
-                  '</div>' +
-                  '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.how) + '</p>' +
-                  renderList(g.howPoints) +
-                '</div>' +
-                '<div class="organ-guide-card space-y-1">' +
-                  '<div class="flex items-center gap-2">' +
-                    '<span class="organ-step-badge" style="color: var(--neu-rose);">2</span>' +
-                    '<span class="font-display font-bold text-xs" style="color: var(--neu-rose);">' +
-                      (isEn ? 'Symptoms When This Organ Fails' : '2. อาการที่ผู้ป่วยเป็นเมื่ออวัยวะนี้เสื่อม') +
-                    '</span>' +
-                  '</div>' +
-                  (g.causes
-                    ? '<p class="text-[10.5px] leading-relaxed m-0" style="color: var(--neu-text-muted);"><strong style="color: var(--neu-rose);">' + (isEn ? 'Common causes: ' : 'โรค/สาเหตุที่พบบ่อย: ') + '</strong>' + escapeHtml(g.causes) + '</p>'
-                    : '') +
-                  '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);">' + escapeHtml(g.symptoms) + '</p>' +
-                  renderList(g.symptomsPoints) +
-                '</div>' +
-                '<div class="organ-guide-card space-y-1">' +
-                  '<div class="flex items-center gap-2">' +
-                    '<span class="organ-step-badge" style="color: var(--neu-sky);">3</span>' +
-                    '<span class="font-display font-bold text-xs" style="color: var(--neu-sky);">' +
-                      (isEn ? 'After Transplant: Life Gained & Organ Care' : '3. สิ่งที่ได้รับหลังปลูกถ่าย & การดูแลร่างกายเพื่อถนอมอวัยวะ') +
-                    '</span>' +
-                  '</div>' +
-                  '<p class="text-[11.5px] leading-relaxed m-0" style="color: var(--neu-text);"><strong style="color: var(--neu-teal);">' + (isEn ? 'New life gained: ' : 'สิ่งที่ได้รับ: ') + '</strong>' + escapeHtml(g.gained) + '</p>' +
-                  renderList(g.carePoints) +
-                  (g.redFlags ? '<div class="organ-redflag-box">⚠️ ' + escapeHtml(g.redFlags) + '</div>' : '') +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t shrink-0" style="border-color: var(--neu-border-soft);">' +
-              '<button type="button" data-organ-voice-btn="' + voiceKey + '" class="neu-btn touch-target px-4 py-2 text-xs font-display font-bold" style="color: var(--neu-teal);">' +
-                '<span class="web-eq" aria-hidden="true"><span></span><span></span><span></span></span>' +
-                '<span data-organ-voice-label="true">🔊 ' + (isEn ? 'Listen: Full 3-Topic Guide (EN)' : 'ฟังบรรยายครบ 3 หัวข้อ (ภาษาไทย)') + '</span>' +
-              '</button>' +
-              '<button type="button" id="btnBackAllOrgan" class="neu-btn px-3.5 py-2 text-[11px] font-display font-bold">' +
-                (isEn ? '← All 8 Organs' : '← รวมทั้ง 8') +
-              '</button>' +
-            '</div>';
-
-          var organVoiceBtn = organDetailBox.querySelector('[data-organ-voice-btn]');
-          if (organVoiceBtn) {
-            organVoiceBtn.addEventListener('click', function () {
-              playVoiceSequence(
-                voiceKey,
-                activeOrganClips,
-                isEn ? (cur.nameEN + ' (English • 3 Topics)') : (cur.nameTH + ' (ภาษาไทย • ครบ 3 หัวข้อ)')
-              );
-            });
-          }
-          var backAllBtn = document.getElementById('btnBackAllOrgan');
-          if (backAllBtn) {
-            backAllBtn.addEventListener('click', function () {
-              selectOrganEverywhere(null, false);
-            });
-          }
-        }
-        syncVoiceButtonsUi();
-      }
-
-      // ======================================================================
-      // 7. 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
+      // 🔒 LOCKED MODULE: THAI RED CROSS OFFICIAL STATS (AUTO-UPDATE EVERY 15TH)
       // ======================================================================
       function initRedCrossStats() {
         var RC_STORAGE_KEY = 'rjcloud_redcross_official_stats_v2';
@@ -3530,7 +2529,7 @@
       }
 
       // ======================================================================
-      // 8. 🔒 LOCKED MODULE: CLEAN RETINA MDT VIDEO PREVIEW PLAYER (BILINGUAL TH/EN TITLES)
+      // 🔒 LOCKED MODULE: CLEAN RETINA MDT VIDEO PREVIEW PLAYER
       // ======================================================================
       function renderMdtTeams() {
         var isEn = state.lang === 'en';
@@ -3542,9 +2541,7 @@
             ? state.mdtActiveIdx[grp.key]
             : 0;
 
-          function getVideoTitle(v) {
-            return isEn ? (v.titleEN || v.title) : v.title;
-          }
+          function getVideoTitle(v) { return isEn ? (v.titleEN || v.title) : v.title; }
 
           function renderPlayer(idx) {
             var v = grp.videos[idx];
@@ -3600,94 +2597,7 @@
       }
 
       // ======================================================================
-      // 9. BORDERLESS TRANSPARENT VITALS MONITOR OSCILLOSCOPE
-      // ======================================================================
-      var vitCtx = vitalsCanvas ? vitalsCanvas.getContext('2d') : null;
-
-      function fallbackTelemetryWave(organId, t) {
-        if (!organId || organId === 'heart') {
-          var cyc = ((t * 1.20) % 1.0 + 1.0) % 1.0;
-          return 0.16 * Math.exp(-Math.pow((cyc - 0.12) / 0.032, 2))
-            - 0.18 * Math.exp(-Math.pow((cyc - 0.20) / 0.012, 2))
-            + 0.96 * Math.exp(-Math.pow((cyc - 0.225) / 0.013, 2))
-            - 0.28 * Math.exp(-Math.pow((cyc - 0.25) / 0.014, 2))
-            + 0.28 * Math.exp(-Math.pow((cyc - 0.42) / 0.055, 2)) - 0.12;
-        }
-        if (organId === 'lungs') {
-          var cL = ((t * 0.26) % 1.0 + 1.0) % 1.0;
-          var rise = 1.0 / (1.0 + Math.exp(-(cL - 0.16) * 32.0));
-          var fall = 1.0 / (1.0 + Math.exp((cL - 0.64) * 36.0));
-          return (rise * fall * (0.82 + 0.18 * cL)) * 1.45 - 0.68;
-        }
-        return 0.50 * Math.sin(t * 3.2) + 0.22 * Math.cos(t * 6.4);
-      }
-
-      function sampleWave(organId, t) {
-        if (state.anatomyController && typeof state.anatomyController.evalTelemetryWave === 'function') {
-          return state.anatomyController.evalTelemetryWave(organId, t);
-        }
-        return fallbackTelemetryWave(organId, t);
-      }
-
-      function renderVitalsFrame(now) {
-        requestAnimationFrame(renderVitalsFrame);
-        if (document.hidden || window.__RJCLOUD_VAULT_OPEN === false || !vitalsCanvas || !vitCtx) return;
-
-        try {
-          var r = vitalsCanvas.getBoundingClientRect();
-          var w = Math.max(100, Math.round(r.width || 160));
-          var h = Math.max(34, Math.round(r.height || 54));
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (vitalsCanvas.width !== Math.round(w * dpr) || vitalsCanvas.height !== Math.round(h * dpr)) {
-            vitalsCanvas.width = Math.round(w * dpr);
-            vitalsCanvas.height = Math.round(h * dpr);
-          }
-          vitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          vitCtx.clearRect(0, 0, w, h);
-
-          var t = now * 0.001;
-          var dark = state.isDark;
-          var cur = findOrgan(state.selectedOrganId);
-          var primaryCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#fda4af' : '#d9486b');
-          var secondaryCol = dark ? '#5eead4' : '#247870';
-
-          vitCtx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.12)' : 'rgba(36, 120, 112, 0.12)';
-          vitCtx.lineWidth = 0.8;
-          vitCtx.beginPath();
-          vitCtx.moveTo(0, h * 0.32); vitCtx.lineTo(w, h * 0.32);
-          vitCtx.moveTo(0, h * 0.68); vitCtx.lineTo(w, h * 0.68);
-          vitCtx.stroke();
-
-          function drawTrace(id, yMid, amp, col, lw) {
-            vitCtx.save();
-            vitCtx.strokeStyle = col;
-            vitCtx.lineWidth = lw;
-            vitCtx.lineJoin = 'round';
-            vitCtx.lineCap = 'round';
-            vitCtx.beginPath();
-            var lx = 0, ly = yMid;
-            for (var i = 0; i <= 70; i++) {
-              var f = i / 70;
-              var x = 2 + f * (w - 4);
-              var y = yMid - sampleWave(id, t - (1.0 - f) * 2.5) * amp;
-              if (i === 0) vitCtx.moveTo(x, y); else vitCtx.lineTo(x, y);
-              lx = x; ly = y;
-            }
-            vitCtx.stroke();
-            vitCtx.fillStyle = dark ? '#ffffff' : col;
-            vitCtx.beginPath();
-            vitCtx.arc(lx, ly, 2.0, 0, Math.PI * 2);
-            vitCtx.fill();
-            vitCtx.restore();
-          }
-
-          drawTrace(state.selectedOrganId, h * 0.32, h * 0.22, primaryCol, 1.7);
-          drawTrace('lungs', h * 0.68, h * 0.14, secondaryCol, 1.2);
-        } catch (_) {}
-      }
-
-      // ======================================================================
-      // 10. SANDBOX FALLBACK CANVASES & GPU ENGINE MOUNTING
+      // HERO PEACH SANDBOX FALLBACK & ENGINE MOUNTING
       // ======================================================================
       function mountFallbackHeroPeach() {
         if (!heroPeachHost) return;
@@ -3724,8 +2634,6 @@
             ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h);
 
             var t = now * 0.001;
-
-            // Horizon reflection & cliff silhouette for Dawn Peach Tree Preview
             var hy = h * 0.62;
             var water = ctx.createLinearGradient(0, hy, 0, h);
             water.addColorStop(0, 'rgba(196, 162, 174, 0.34)');
@@ -3752,9 +2660,7 @@
             ctx.quadraticCurveTo(tx - 10 + sway * 0.4, ty - h * 0.16, tx - 6 + sway, ty - h * 0.30);
             ctx.stroke();
 
-            var canopy = [
-              [-115, -145, 58], [-65, -185, 64], [0, -200, 68], [62, -178, 60], [108, -135, 52]
-            ];
+            var canopy = [[-115, -145, 58], [-65, -185, 64], [0, -200, 68], [62, -178, 60], [108, -135, 52]];
             canopy.forEach(function (b, idx) {
               var scale = Math.min(1.15, Math.max(0.62, w / 960));
               var ex = tx + b[0] * scale + sway;
@@ -3789,53 +2695,6 @@
         requestAnimationFrame(draw);
       }
 
-      function mountFallbackDomePreview() {
-        if (!anatomy3DHost) return;
-        var cv = document.createElement('canvas');
-        cv.style.cssText = 'display:block;width:100%;height:100%;';
-        anatomy3DHost.innerHTML = '';
-        anatomy3DHost.appendChild(cv);
-        var ctx = cv.getContext('2d');
-        if (!ctx) return;
-        if (domeBackendBadge) domeBackendBadge.textContent = '🛡️ Retina 2D Preview';
-
-        function draw(now) {
-          if (state.anatomyController) return;
-          requestAnimationFrame(draw);
-          if (document.hidden || window.__RJCLOUD_VAULT_OPEN === false) return;
-          try {
-            var r = anatomy3DHost.getBoundingClientRect();
-            var w = Math.max(120, Math.round(r.width || 300));
-            var h = Math.max(240, Math.round(r.height || 480));
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-              cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-            }
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var dark = state.isDark, peach = state.domeMood === 'peach';
-            var bg = ctx.createRadialGradient(w * 0.5, h * 0.28, 12, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
-            if (dark) { bg.addColorStop(0, peach ? '#372b3e' : '#283649'); bg.addColorStop(0.65, '#192230'); bg.addColorStop(1, '#0e141f'); }
-            else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.55, peach ? '#f9edf1' : '#eef3f7'); bg.addColorStop(1, peach ? '#e4d5dc' : '#d5dfe8'); }
-            ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-
-            var t = now * 0.001, cx = w * 0.5, unit = Math.min(w, h);
-            ctx.strokeStyle = dark ? 'rgba(94,234,212,0.48)' : 'rgba(36,120,112,0.42)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.arc(cx, h * 0.24, unit * 0.065, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.ellipse(cx, h * 0.49, unit * 0.135, h * 0.185, 0, 0, Math.PI * 2); ctx.stroke();
-
-            var cur = findOrgan(state.selectedOrganId);
-            var pulseR = unit * (0.045 + 0.012 * Math.sin(t * 4.2));
-            var organY = cur && cur.id === 'corneas' ? h * 0.24 : (cur && cur.id === 'kidneys' ? h * 0.54 : (cur && cur.id === 'intestine' ? h * 0.60 : h * 0.44));
-            var glowCol = cur ? (dark ? cur.tele.colD : cur.tele.colL) : (dark ? '#5eead4' : '#247870');
-            var aura = ctx.createRadialGradient(cx, organY, 2, cx, organY, pulseR * 2.6);
-            aura.addColorStop(0, glowCol); aura.addColorStop(1, 'rgba(36, 120, 112, 0)');
-            ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, organY, pulseR * 2.6, 0, Math.PI * 2); ctx.fill();
-          } catch (_) {}
-        }
-        requestAnimationFrame(draw);
-      }
-
       function applyTheme(mode, persist) {
         var dark = mode === 'dark';
         state.isDark = dark;
@@ -3843,16 +2702,9 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', dark ? '#070b14' : '#eef2f7');
         if (themeToggleBtn) themeToggleBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-        if (themeIcon) themeIcon.textContent = dark ? '☀️' : '🌙';
-        if (themeLabel) themeLabel.textContent = dark ? getT().themeLight : getT().themeDark;
         if (window.RJCLOUD_TRANSITION && typeof window.RJCLOUD_TRANSITION.setTheme === 'function') {
           window.RJCLOUD_TRANSITION.setTheme(dark ? 'dark' : 'light');
         }
-        if (state.anatomyController && typeof state.anatomyController.setTheme === 'function') {
-          state.anatomyController.setTheme(dark);
-        }
-        syncDomeHeaderAndVitals();
-        renderOrganMap();
         updateHomePortalHref();
         if (persist) {
           try {
@@ -3911,75 +2763,6 @@
         return false;
       }
 
-      function updateAnatomyStatusBadge(info) {
-        if (!domeBackendBadge || !info) return;
-        if (info.backend === 'webgpu') domeBackendBadge.textContent = info.isUltra ? '⚡ Ultra 65.5K • WebGPU' : '✨ Smooth 4K • WebGPU';
-        else if (info.backend === 'webgl2') domeBackendBadge.textContent = '✨ Smooth 640 • WebGL2';
-        else if (info.backend === 'canvas2d') domeBackendBadge.textContent = '🛡️ Retina 2D Safe';
-        else domeBackendBadge.textContent = '✨ 3D Ready';
-      }
-
-      /* Remove duplicate TH/EN language toggle inside Anatomy 3D dome & keep overlays frameless */
-      function pruneDuplicateAnatomyLangSwitch() {
-        if (!anatomy3DHost) return;
-        try {
-          var btns = anatomy3DHost.querySelectorAll('button, [role="button"]');
-          btns.forEach(function (btn) {
-            var txt = String(btn.textContent || '').trim().toUpperCase();
-            if (txt === 'ไทย' || txt === 'TH' || txt === 'EN') {
-              var parent = btn.parentElement;
-              if (parent && parent !== anatomy3DHost) {
-                var pTxt = String(parent.textContent || '').replace(/\s+/g, '').toUpperCase();
-                if (pTxt === 'ไทยEN' || pTxt === 'ENไทย' || pTxt === 'THEN' || pTxt === 'ENTH') {
-                  parent.setAttribute('data-anatomy-lang-hidden', 'true');
-                  parent.style.setProperty('display', 'none', 'important');
-                  return;
-                }
-              }
-              btn.setAttribute('data-anatomy-lang-hidden', 'true');
-              btn.style.setProperty('display', 'none', 'important');
-            }
-          });
-        } catch (_) {}
-      }
-
-      function observeAnatomyDomeOverlays() {
-        if (!anatomy3DHost || anatomy3DHost.dataset.langObserverBound === '1') return;
-        anatomy3DHost.dataset.langObserverBound = '1';
-        pruneDuplicateAnatomyLangSwitch();
-        if (typeof MutationObserver !== 'undefined') {
-          var mo = new MutationObserver(function () { pruneDuplicateAnatomyLangSwitch(); });
-          mo.observe(anatomy3DHost, { childList: true, subtree: true });
-        }
-      }
-
-      function tryMountAnatomy3D() {
-        if (state.anatomyController || !anatomy3DHost) return Boolean(state.anatomyController);
-        if (window.RJCLOUD_ANATOMY_3D && typeof window.RJCLOUD_ANATOMY_3D.mount === 'function') {
-          try {
-            state.anatomyController = window.RJCLOUD_ANATOMY_3D.mount({
-              hostEl: anatomy3DHost, isDark: state.isDark, initialLang: state.lang,
-              performanceMode: 'auto', scanEnabled: state.scanEnabled, photonsEnabled: state.photonsEnabled,
-              domeMood: state.domeMood, showMuseumEnv: true, showOrganOverlay: true, showCallouts: true,
-              showLangToggle: false, showLangSwitch: false,
-              onSelectOrgan: function (organId) { selectOrganEverywhere(organId, true); },
-              onLanguageChange: function (lang) {
-                var nextLang = lang === 'en' ? 'en' : 'th';
-                if (state.lang !== nextLang) setWebsiteLanguage(nextLang, { animate: true, syncVoice: true });
-              },
-              onEngineReady: function (info) {
-                updateAnatomyStatusBadge(info);
-                pruneDuplicateAnatomyLangSwitch();
-              },
-              onPerformanceChange: updateAnatomyStatusBadge
-            });
-            observeAnatomyDomeOverlays();
-            return true;
-          } catch (_) { state.anatomyController = null; }
-        }
-        return false;
-      }
-
       function mountEngines() {
         if (!tryMountHeroPeach()) {
           if (!window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ENGINE_FAILED) mountFallbackHeroPeach();
@@ -3989,18 +2772,9 @@
             setTimeout(function () { if (!state.peachController && !tryMountHeroPeach()) mountFallbackHeroPeach(); }, 4500);
           }
         }
-        if (!tryMountAnatomy3D()) {
-          if (!window.__COERJ_WEB_REAL_HOST || window.__COERJ_WEB_ANATOMY_FAILED) mountFallbackDomePreview();
-          else {
-            window.addEventListener('coerj:anatomy-ready', function () { if (!tryMountAnatomy3D()) mountFallbackDomePreview(); }, { once: true });
-            window.addEventListener('coerj:anatomy-failed', function () { if (!state.anatomyController) mountFallbackDomePreview(); }, { once: true });
-            setTimeout(function () { if (!state.anatomyController && !tryMountAnatomy3D()) mountFallbackDomePreview(); }, 4500);
-          }
-        }
       }
 
       function bindEvents() {
-        // ปุ่มสลับภาษา TH | EN บนแถบด้านบน (สลับได้ตลอดเวลา)
         if (webLangSwitch) {
           webLangSwitch.querySelectorAll('[data-web-lang]').forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -4041,120 +2815,17 @@
             playVoiceSequence('myth', MYTH_BY_LANG[state.lang], getT().mythLabel);
           });
         }
-        if (btnAllOrgans) {
-          btnAllOrgans.addEventListener('click', function () {
-            state.isSoloMode = false;
-            if (state.anatomyController && state.anatomyController.setSoloMode) state.anatomyController.setSoloMode(false);
-            selectOrganEverywhere(null, false);
-          });
+        if (heroPeachHost) {
+          heroPeachHost.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+          heroPeachHost.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
         }
-        if (btnDomeMood) {
-          btnDomeMood.addEventListener('click', function () {
-            state.domeMood = state.domeMood === 'gallery' ? 'peach' : 'gallery';
-            btnDomeMood.textContent = state.domeMood === 'peach' ? '🌸 Peach' : '☀️ Pearl';
-            btnDomeMood.classList.toggle('is-rose', state.domeMood === 'peach');
-            if (state.anatomyController && state.anatomyController.setDomeMood) state.anatomyController.setDomeMood(state.domeMood);
-            showToast(state.domeMood === 'peach' ? getT().toastPeachMood : getT().toastPearlMood);
-          });
-        }
-        if (btnToggleScan) {
-          btnToggleScan.addEventListener('click', function () {
-            state.scanEnabled = !state.scanEnabled;
-            btnToggleScan.classList.toggle('is-active', state.scanEnabled);
-            btnToggleScan.setAttribute('aria-pressed', state.scanEnabled ? 'true' : 'false');
-            if (state.anatomyController && state.anatomyController.setScanRing) state.anatomyController.setScanRing(state.scanEnabled);
-          });
-        }
-        if (btnTogglePhotons) {
-          btnTogglePhotons.addEventListener('click', function () {
-            state.photonsEnabled = !state.photonsEnabled;
-            btnTogglePhotons.classList.toggle('is-active', state.photonsEnabled);
-            btnTogglePhotons.setAttribute('aria-pressed', state.photonsEnabled ? 'true' : 'false');
-            if (state.anatomyController && state.anatomyController.setPhotons) state.anatomyController.setPhotons(state.photonsEnabled);
-          });
-        }
-        if (btnToggleSolo) {
-          btnToggleSolo.addEventListener('click', function () {
-            state.isSoloMode = !state.isSoloMode;
-            if (state.isSoloMode && !state.selectedOrganId) state.selectedOrganId = 'heart';
-            if (state.anatomyController && state.anatomyController.setSoloMode) state.anatomyController.setSoloMode(state.isSoloMode);
-            syncDomeHeaderAndVitals();
-            renderOrganMap();
-          });
-        }
-        if (btnBackView) {
-          btnBackView.addEventListener('click', function () {
-            if (state.anatomyController && state.anatomyController.rotateToBack) state.anatomyController.rotateToBack();
-            showToast(getT().toastBackView);
-          });
-        }
-        if (btnResetView) {
-          btnResetView.addEventListener('click', function () {
-            if (state.anatomyController && state.anatomyController.resetCamera) state.anatomyController.resetCamera();
-          });
-        }
-
-        // Anti-ripping right-click & drag-save guard on 3D Anatomy & Hero Peach viewports
-        [anatomy3DHost, heroPeachHost].forEach(function (el) {
-          if (!el) return;
-          el.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-          el.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
-        });
 
         var btnOpenIp = document.getElementById('btnOpenWebIpModal');
-        if (btnOpenIp) {
-          btnOpenIp.addEventListener('click', openWebIpModal);
-        }
-
-        // Spatial 3D Anatomy Co-Pilot Bridge: Receive Live Commands from AI Master Ultra 7.0
-        window.addEventListener('rjcloud:anatomy-command', function (ev) {
-          var detail = (ev && ev.detail) || {};
-          var cmd = String(detail.command || '');
-          var val = detail.value;
-          var organsSec = document.getElementById('sec-organs');
-          if (organsSec && cmd) {
-            var r = organsSec.getBoundingClientRect();
-            if (r.bottom < 80 || r.top > (window.innerHeight || 800) - 80) {
-              organsSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-          }
-          if (cmd === 'selectOrgan') {
-            selectOrganEverywhere(val || null, false);
-          } else if (cmd === 'rotateBack') {
-            if (state.anatomyController && state.anatomyController.rotateToBack) state.anatomyController.rotateToBack();
-            showToast(getT().toastBackView);
-          } else if (cmd === 'resetView') {
-            state.isSoloMode = false;
-            if (state.anatomyController && state.anatomyController.setSoloMode) state.anatomyController.setSoloMode(false);
-            selectOrganEverywhere(null, false);
-            if (state.anatomyController && state.anatomyController.resetCamera) state.anatomyController.resetCamera();
-          } else if (cmd === 'setSolo') {
-            state.isSoloMode = val === undefined ? true : Boolean(val);
-            if (state.isSoloMode && !state.selectedOrganId) selectOrganEverywhere('heart', false);
-            if (state.anatomyController && state.anatomyController.setSoloMode) state.anatomyController.setSoloMode(state.isSoloMode);
-            syncDomeHeaderAndVitals();
-            renderOrganMap();
-          } else if (cmd === 'setMood') {
-            state.domeMood = val === 'peach' ? 'peach' : 'gallery';
-            if (btnDomeMood) {
-              btnDomeMood.textContent = state.domeMood === 'peach' ? '🌸 Peach' : '☀️ Pearl';
-              btnDomeMood.classList.toggle('is-rose', state.domeMood === 'peach');
-            }
-            if (state.anatomyController && state.anatomyController.setDomeMood) state.anatomyController.setDomeMood(state.domeMood);
-            showToast(state.domeMood === 'peach' ? getT().toastPeachMood : getT().toastPearlMood);
-          } else if (cmd === 'setScan') {
-            state.scanEnabled = val === undefined ? true : Boolean(val);
-            if (btnToggleScan) {
-              btnToggleScan.classList.toggle('is-active', state.scanEnabled);
-              btnToggleScan.setAttribute('aria-pressed', state.scanEnabled ? 'true' : 'false');
-            }
-            if (state.anatomyController && state.anatomyController.setScanRing) state.anatomyController.setScanRing(state.scanEnabled);
-          }
-        });
+        if (btnOpenIp) btnOpenIp.addEventListener('click', openWebIpModal);
       }
 
       // ======================================================================
-      // 10B. SCROLL-REACTIVE 3D AURORA, PROGRESS BEAM & DIRECTIONAL GLASS SHEEN
+      // SCROLL-REACTIVE 3D AURORA, PROGRESS BEAM & DIRECTIONAL GLASS SHEEN
       // ======================================================================
       function initWebsiteScrollLights() {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -4248,7 +2919,7 @@
       }
 
       // ======================================================================
-      // 10C. FLOATING PARABOLIC ARC LIGHT-JUMP DOCK ENGINE (5 WEBSITE SECTIONS)
+      // FLOATING PARABOLIC ARC LIGHT-JUMP DOCK ENGINE (5 WEBSITE SECTIONS)
       // ======================================================================
       function initWebsiteArcDock() {
         var wrap = document.getElementById('webArcDockFloat');
@@ -4270,17 +2941,9 @@
 
         var tabs = Array.prototype.slice.call(dock.querySelectorAll('.web-arc-btn'));
         var SVG_TOP_OFFSET = 105;
-        var activeIdx = 0;
-        var currentX = 0;
-        var baseY = 26;
-        var isPointerDown = false;
-        var isDragging = false;
-        var pointerId = null;
-        var downClientX = 0;
-        var dragTargetX = 0;
-        var dragRaf = 0;
-        var flightRaf = 0;
-        var focusTimer = null;
+        var activeIdx = 0, currentX = 0, baseY = 26;
+        var isPointerDown = false, isDragging = false, pointerId = null;
+        var downClientX = 0, dragTargetX = 0, dragRaf = 0, flightRaf = 0, focusTimer = null;
 
         function getIconCenter(idx) {
           var btn = tabs[idx];
@@ -4313,8 +2976,7 @@
         }
 
         function placeRingAt(x, y) {
-          currentX = x;
-          baseY = y;
+          currentX = x; baseY = y;
           ringHolder.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0)';
         }
 
@@ -4455,19 +3117,15 @@
         }
 
         dock.addEventListener('pointerdown', function (ev) {
-          isPointerDown = true;
-          isDragging = false;
-          pointerId = ev.pointerId;
-          downClientX = ev.clientX;
+          isPointerDown = true; isDragging = false;
+          pointerId = ev.pointerId; downClientX = ev.clientX;
           try { dock.setPointerCapture(ev.pointerId); } catch (_) {}
         });
 
         dock.addEventListener('pointermove', function (ev) {
           if (!isPointerDown || ev.pointerId !== pointerId) return;
           if (!isDragging && Math.abs(ev.clientX - downClientX) > 7) {
-            isDragging = true;
-            clearFlight();
-            dock.classList.add('is-dragging');
+            isDragging = true; clearFlight(); dock.classList.add('is-dragging');
           }
           if (isDragging) {
             var dockRect = dock.getBoundingClientRect();
@@ -4479,9 +3137,7 @@
         function finishPointer(ev) {
           if (!isPointerDown || (ev && ev.pointerId !== pointerId)) return;
           var wasDragging = isDragging;
-          isPointerDown = false;
-          isDragging = false;
-          pointerId = null;
+          isPointerDown = false; isDragging = false; pointerId = null;
           dock.classList.remove('is-dragging');
           var targetIdx = nearestTab(ev.clientX);
           if (wasDragging) {
@@ -4508,7 +3164,7 @@
       }
 
       // ======================================================================
-      // 11. BOOTSTRAP ON LOAD
+      // COPYRIGHT MODAL, FIREBASE VISIT COUNTER & BOOTSTRAP
       // ======================================================================
       function openWebIpModal() {
         var modal = document.getElementById('webIpModal');
@@ -4527,8 +3183,8 @@
             '<div class="neu-inset pl-4 space-y-2 text-xs sm:text-sm leading-relaxed" style="border-left-color:var(--neu-teal);color:var(--neu-text-sub);">' +
               '<p class="m-0 font-semibold" style="color:var(--neu-text);">' + escapeHtml(getT().ipFooterShort) + '</p>' +
               '<p class="m-0">' + (isEn
-                ? 'The Organ Cloud 2.0 website, Interactive 3D Anatomy Observatory (8 organs, custom WebGPU/WebGL shaders & vitals visualizer), Dawn Peach Tree 3D sanctuary, and bilingual 24kHz narration scripts are the exclusive intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.'
-                : 'เว็บไซต์ organ cloud 2.0, หอสังเกตการณ์กายวิภาค 3 มิติ (Anatomy 3D ครบ 8 อวัยวะ พร้อมเอนจิน WebGPU/WebGL และจอมอนิเตอร์สัญญาณชีพ), ฉากต้นดอกท้อ 3 มิติ และชุดบทบรรยายเสียง AI 24kHz สองภาษา เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์') + '</p>' +
+                ? 'The Organ Cloud 2.0 website, Interactive 3D Anatomy Observatory (Vita-Lumina 3D Anatomy 9.5 across 8 organs), Dawn Peach Tree 3D sanctuary, and bilingual 24kHz narration scripts are the exclusive intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.'
+                : 'เว็บไซต์ organ cloud 2.0, หอสังเกตการณ์กายวิภาค 3 มิติ (Vita-Lumina 3D Anatomy 9.5 ครบ 8 อวัยวะ), ฉากต้นดอกท้อ 3 มิติ และชุดบทบรรยายเสียง AI 24kHz สองภาษา เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์') + '</p>' +
             '</div>' +
             '<ul class="m-0 pl-5 space-y-1.5 text-xs leading-relaxed" style="color:var(--neu-text-sub);">' +
               '<li>' + (isEn ? 'Provided strictly for medical education, public health awareness, and non-commercial academic reference.' : 'จัดทำขึ้นเพื่อการศึกษาทางการแพทย์ การเผยแพร่ความรู้ด้านการบริจาคอวัยวะ และสาธารณประโยชน์เท่านั้น') + '</li>' +
@@ -4549,7 +3205,7 @@
 
       async function recordWebsiteVisitOnce() {
         if (!window.__COERJ_WEB_REAL_HOST) return;
-        // Count every single website visit immediately (no device/session restriction)
+        var authErrCode = '';
         try {
           var mods = await Promise.all([
             import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
@@ -4566,13 +3222,9 @@
           };
           var app = mods[0].getApps().length === 0 ? mods[0].initializeApp(fbCfg) : mods[0].getApp();
           var auth = mods[1].getAuth(app);
-          var authErrCode = '';
           if (!auth.currentUser) {
-            try {
-              await mods[1].signInAnonymously(auth);
-            } catch (authErr) {
-              authErrCode = (authErr && (authErr.code || authErr.message)) || 'auth_error';
-            }
+            try { await mods[1].signInAnonymously(auth); }
+            catch (authErr) { authErrCode = (authErr && (authErr.code || authErr.message)) || 'auth_error'; }
           }
           var db = mods[2].getFirestore(app);
           var bkk = new Date(Date.now() + 7 * 3600 * 1000);
@@ -4595,19 +3247,14 @@
         } catch (err) {
           var code = (err && (err.code || err.message)) || authErrCode || 'firestore_error';
           window.__RJCLOUD_LAST_VISIT_WRITE = { ok: false, error: String(code), authError: authErrCode };
-          if (String(code).indexOf('admin-restricted-operation') !== -1 || String(authErrCode).indexOf('auth/') !== -1) {
-            showToast('⚠️ เปิด Anonymous Auth ใน Firebase Console ก่อนนะคะ');
-          } else {
-            showToast('⚠️ นับยอดเข้าชมไม่สำเร็จ: ' + String(code).slice(0, 56));
-          }
         }
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.191';
+        window.__COERJ_WEB_VERSION = '2027.356';
         try {
           console.log(
-            '%c © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี %c website organ cloud 2.0 (Anatomy 3D) — สงวนลิขสิทธิ์ ',
+            '%c © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี %c website organ cloud 2.0 (Vita-Lumina 3D Anatomy 9.5) ',
             'background:#0f766e;color:#fff;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px;',
             'background:#0f172a;color:#5eead4;padding:4px 8px;border-radius:0 4px 4px 0;'
           );
@@ -4618,9 +3265,9 @@
         try { initRedCrossStats(); } catch (_) {}
         try { bindEvents(); } catch (_) {}
         try { mountEngines(); } catch (_) {}
+        try { initAnatomy95Bridge(); } catch (_) {}
         try { initWebsiteScrollLights(); } catch (_) {}
         try { initWebsiteArcDock(); } catch (_) {}
-        try { requestAnimationFrame(renderVitalsFrame); } catch (_) {}
         try { scheduleAutoWelcomeVoice(); } catch (_) {}
         try { recordWebsiteVisitOnce(); } catch (_) {}
       }
