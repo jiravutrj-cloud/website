@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <!--
   ============================================================================
@@ -644,10 +645,107 @@
 
     @media (max-width: 960px) {
       .brand-corner { display: none; }
-      .tools-corner { top: auto; bottom: 86px; right: 10px; max-width: 94vw; }
-      .organ-flank { width: 132px; gap: 5px; }
-      .organ-pill-btn { padding: 5px 8px; }
+
+      /* Dynamic Island กะทัดรัดด้านบนสุด */
+      .island-anchor {
+        top: max(8px, env(safe-area-inset-top, 8px));
+        width: 100%;
+      }
+      .dynamic-island {
+        width: calc(100vw - 16px);
+        max-width: 440px;
+        max-height: 40px;
+      }
+      .island-compact-bar {
+        height: 40px;
+        padding: 0 12px;
+      }
+
+      /* ย้ายแถบปุ่มเครื่องมือขึ้นไปใต้ Dynamic Island แบบเลื่อนซ้าย-ขวาได้แถวเดียว ไม่ชนแผง MRI ด้านล่าง */
+      .tools-corner {
+        top: max(54px, calc(env(safe-area-inset-top, 8px) + 46px));
+        bottom: auto;
+        left: 8px;
+        right: 8px;
+        max-width: none;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 2px 2px 4px;
+        gap: 5px;
+        transition: opacity 0.28s ease, transform 0.3s var(--spring);
+      }
+      .tools-corner::-webkit-scrollbar { display: none; }
+      .tools-corner .tool-pill {
+        flex-shrink: 0;
+        min-height: 28px;
+        padding: 4px 10px;
+        font-size: 10px;
+      }
+      .studio-shell.has-selection .tools-corner {
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-8px);
+      }
+
+      /* ปุ่มอวัยวะซ้าย-ขวา กะทัดรัดอยู่ช่วงกลางจอ ไม่บังตัวโมเดลและไม่ชนแถบล่าง */
+      .organ-flank {
+        top: 47%;
+        width: 112px;
+        gap: 5px;
+      }
+      .organ-flank.is-left { left: 8px; }
+      .organ-flank.is-right { right: 8px; }
+      .organ-pill-btn {
+        padding: 5px 8px;
+        gap: 5px;
+        border-radius: 12px;
+      }
+      .organ-pill-btn .text-base { font-size: 13px; }
+      .organ-pill-btn .text-\[11\.5px\] { font-size: 10px; }
       .organ-pill-btn .sub-cit { display: none; }
+      .studio-shell.has-selection .organ-flank {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* แผง MRI ด้านล่าง เปลี่ยนจากทรงวงรี (9999px) เป็นกล่องโค้ง 2 แถวที่เป็นระเบียบ ไม่ซ้อนกัน */
+      .mri-dock {
+        bottom: max(10px, env(safe-area-inset-bottom, 10px));
+        width: calc(100vw - 16px);
+        max-width: 440px;
+        border-radius: 18px;
+        padding: 7px 9px;
+        gap: 5px 6px;
+      }
+      .seg-group {
+        padding: 2px;
+        gap: 2px;
+      }
+      .seg-btn {
+        padding: 3.5px 7px;
+        font-size: 9.5px;
+      }
+      input[type="range"].mri-slider {
+        width: 78px;
+      }
+
+      /* แผงจูนตำแหน่งร่างบนมือถือ ไม่บัง Dynamic Island */
+      .cal-panel {
+        top: max(92px, calc(env(safe-area-inset-top, 8px) + 84px));
+        right: 8px;
+        width: min(272px, calc(100vw - 16px));
+        max-height: 62dvh;
+      }
+
+      /* ปุ่มกลับหน้ารวมมุมขวาล่าง แสดงเฉพาะตอนซูมดูอวัยวะ */
+      .back-overview-frameless {
+        right: 14px;
+        bottom: max(16px, env(safe-area-inset-bottom, 16px));
+        font-size: 13px;
+      }
     }
   </style>
 </head>
@@ -3161,3 +3259,4 @@
   </script>
 </body>
 </html>
+```
