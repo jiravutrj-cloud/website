@@ -1316,7 +1316,7 @@
     let mriRigGroup = null, mriAmbientDiscMat = null, mriRingMat = null, rfWaveRing = null, rfWaveMat = null, mriAmbientLight = null;
     let mriRigGroup2 = null, mriAmbientDiscMat2 = null, mriRingMat2 = null, rfWaveRing2 = null, rfWaveMat2 = null, mriAmbientLight2 = null;
     let protonRigGroup = null, gradientGridGroup = null, gradientGridMat = null;
-    const protonNodes = [];
+    let quantumProtonRig = null;
     const overviewCamPos = new THREE.Vector3(0, 1.02, 2.55);
     const overviewTarget = new THREE.Vector3(0, 0.90, 0);
     const focusCenterPos = new THREE.Vector3(0, 0.96, 0.16);
@@ -1695,58 +1695,163 @@
       mriRigGroup2.position.y = state.mriY2;
       scene.add(mriRigGroup2);
 
-      // --- 3D HYDROGEN PROTON (¹H) SPIN VECTORS & GRADIENT X-Y-Z ENCODING RIG ---
+      // --- 3D QUANTUM HYDROGEN PROTON (¹H) — CONVERGING BLUE BEAMS + GOLDEN CORE + 6 RF SINE WAVES ---
+      const makeGlowTex = (c0, c1, c2) => {
+        const cvs = document.createElement('canvas');
+        cvs.width = 128; cvs.height = 128;
+        const g = cvs.getContext('2d');
+        const gr = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+        gr.addColorStop(0.0, c0);
+        gr.addColorStop(0.32, c1);
+        gr.addColorStop(0.72, c2);
+        gr.addColorStop(1.0, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 128, 128);
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      };
+
+      const goldGlowTex = makeGlowTex('rgba(255,255,245,1)', 'rgba(255,204,77,0.88)', 'rgba(245,130,11,0.22)');
+      const blueSparkTex = makeGlowTex('rgba(255,255,255,1)', 'rgba(125,211,252,0.85)', 'rgba(37,99,235,0.18)');
+
       protonRigGroup = new THREE.Group();
-      const protonCount = 16;
-      const nucleusGeo = new THREE.SphereGeometry(0.0105, 14, 12);
-      const shaftGeo = new THREE.CylinderGeometry(0.0022, 0.0022, 0.044, 8);
-      const tipGeo = new THREE.ConeGeometry(0.0062, 0.015, 10);
-      const emitRingGeo = new THREE.TorusGeometry(0.018, 0.0018, 8, 24);
 
-      for (let i = 0; i < protonCount; i++) {
-        const angle = (i / protonCount) * Math.PI * 2;
-        const radius = i % 2 === 0 ? 0.255 : 0.345;
-        const yJitter = (i % 3 - 1) * 0.022;
+      // 1. Radiant Golden-White Hydrogen Proton Core + Soft Halo Sprite
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff8e1, transparent: true, opacity: 0.96 });
+      const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.028, 22, 18), coreMat);
+      protonRigGroup.add(coreMesh);
 
-        const anchor = new THREE.Group();
-        anchor.position.set(Math.cos(angle) * radius, yJitter, Math.sin(angle) * radius);
+      const coreRingMat = new THREE.MeshBasicMaterial({
+        color: 0xfbbf24, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.0045, 12, 48), coreRingMat);
+      protonRigGroup.add(coreRing);
 
-        const spinPivot = new THREE.Group();
-        const nucMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.94 });
-        const arrowMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.92 });
-        const emitMat = new THREE.MeshBasicMaterial({
-          color: 0xfde047, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+      const coreHaloMat = new THREE.SpriteMaterial({
+        map: goldGlowTex, color: 0xffc857, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const coreHalo = new THREE.Sprite(coreHaloMat);
+      coreHalo.scale.set(0.24, 0.24, 1);
+      protonRigGroup.add(coreHalo);
+
+      // 2. Organic Rippling Golden Quantum Aura Contours (4 concentric undulating wave shells)
+      const auraRings = [];
+      for (let r = 0; r < 4; r++) {
+        const segs = 64;
+        const posArr = new Float32Array((segs + 1) * 3);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        const mat = new THREE.LineBasicMaterial({
+          color: r % 2 === 0 ? 0xf59e0b : 0xfde68a,
+          transparent: true,
+          opacity: 0.50 - r * 0.09,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
         });
+        const line = new THREE.Line(geo, mat);
+        protonRigGroup.add(line);
+        auraRings.push({ line, geo, mat, baseR: 0.056 + r * 0.028, freq: 5 + r, phase: r * 1.35, idx: r });
+      }
 
-        const nucleus = new THREE.Mesh(nucleusGeo, nucMat);
-        const shaft = new THREE.Mesh(shaftGeo, arrowMat);
-        shaft.position.y = 0.014;
-        const tip = new THREE.Mesh(tipGeo, arrowMat);
-        tip.position.y = 0.040;
+      // 3. Left Side: Two Converging Ice-Blue Particle-Stream Beams (B0 / RF Excitation Input)
+      const beamSpecs = [
+        { slopeY: 0.34, slopeZ: 0.06 },
+        { slopeY: -0.34, slopeZ: -0.06 }
+      ];
+      const beamRays = [];
+      beamSpecs.forEach((bs, bi) => {
+        const rayCount = 5;
+        for (let k = 0; k < rayCount; k++) {
+          const spread = (k - (rayCount - 1) * 0.5) * 0.055;
+          const pts = [
+            new THREE.Vector3(-0.74, (bs.slopeY + spread) * 0.74, (bs.slopeZ + spread * 0.35) * 0.74),
+            new THREE.Vector3(-0.02, 0, 0)
+          ];
+          const rGeo = new THREE.BufferGeometry().setFromPoints(pts);
+          const isCenterRay = k === 2;
+          const rMat = new THREE.LineBasicMaterial({
+            color: isCenterRay ? 0xe0f2fe : 0x38bdf8,
+            transparent: true,
+            opacity: isCenterRay ? 0.78 : 0.24,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const rLine = new THREE.Line(rGeo, rMat);
+          protonRigGroup.add(rLine);
+          beamRays.push({ mat: rMat, baseOp: isCenterRay ? 0.78 : 0.24, bi });
+        }
+      });
 
-        spinPivot.add(nucleus, shaft, tip);
-        anchor.add(spinPivot);
+      const blueCount = 120;
+      const bluePos = new Float32Array(blueCount * 3);
+      const blueMeta = [];
+      for (let i = 0; i < blueCount; i++) {
+        const beamIdx = i % 2;
+        const u = Math.random(); // 0 = far left, 1 = proton core
+        const spreadY = (Math.random() - 0.5) * 0.17;
+        const spreadZ = (Math.random() - 0.5) * 0.10;
+        const speed = 0.26 + Math.random() * 0.34;
+        blueMeta.push({ beamIdx, u, spreadY, spreadZ, speed });
+      }
+      const blueGeo = new THREE.BufferGeometry();
+      blueGeo.setAttribute('position', new THREE.BufferAttribute(bluePos, 3));
+      const bluePointsMat = new THREE.PointsMaterial({
+        map: blueSparkTex,
+        color: 0x7dd3fc,
+        size: 0.030,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const bluePoints = new THREE.Points(blueGeo, bluePointsMat);
+      protonRigGroup.add(bluePoints);
 
-        const emitRing = new THREE.Mesh(emitRingGeo, emitMat);
-        emitRing.rotation.x = Math.PI / 2;
-        anchor.add(emitRing);
+      // 4. Right Side: 6 Fanned-Out Golden Sinusoidal RF Emission Waves + Glowing Photon Tips
+      const rfWaves = [];
+      const waveCount = 6;
+      const waveSegs = 56;
+      const fanAngles = [0.46, 0.28, 0.10, -0.10, -0.28, -0.46];
+      const waveLengths = [0.64, 0.72, 0.70, 0.68, 0.70, 0.66];
+      for (let w = 0; w < waveCount; w++) {
+        const posArr = new Float32Array((waveSegs + 1) * 3);
+        const wGeo = new THREE.BufferGeometry();
+        wGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        const wMat = new THREE.LineBasicMaterial({
+          color: 0xfbbf24,
+          transparent: true,
+          opacity: 0.86,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const wLine = new THREE.Line(wGeo, wMat);
+        protonRigGroup.add(wLine);
 
-        protonRigGroup.add(anchor);
-        protonNodes.push({
-          anchor,
-          spinPivot,
-          nucMat,
-          arrowMat,
-          emitRing,
-          emitMat,
-          baseAngle: angle,
-          radius,
-          yJitter,
-          antiParallel: i % 5 === 0, // Realistic Boltzmann distribution (mostly parallel, few anti-parallel)
-          tissueRate: 0.72 + (i % 4) * 0.18, // Simulates differing T1/T2 relaxation rates across tissues
-          chaosTiltX: (Math.sin(i * 3.1) * 1.1),
-          chaosTiltZ: (Math.cos(i * 2.7) * 1.1),
-          phaseSeed: i * 0.78
+        const tipMat = new THREE.SpriteMaterial({
+          map: goldGlowTex,
+          color: 0xffe082,
+          transparent: true,
+          opacity: 0.96,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const tipSprite = new THREE.Sprite(tipMat);
+        tipSprite.scale.set(0.068, 0.068, 1);
+        protonRigGroup.add(tipSprite);
+
+        rfWaves.push({
+          line: wLine,
+          geo: wGeo,
+          mat: wMat,
+          tip: tipSprite,
+          tipMat,
+          angle: fanAngles[w],
+          len: waveLengths[w],
+          zFan: (w - 2.5) * 0.024,
+          freq: 7.5 + (w % 3) * 0.85,
+          phase: w * 0.95,
+          tissueRate: 0.78 + (w % 3) * 0.16
         });
       }
 
@@ -1755,15 +1860,21 @@
       gradientGridMat = new THREE.MeshBasicMaterial({
         color: 0x2dd4bf, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
       });
-      const xBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.002, 0.002), gradientGridMat);
-      const zBar = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.002, 0.76), gradientGridMat);
-      const yBar = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.22, 0.002), gradientGridMat);
-      const gradRing = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.0022, 8, 64), gradientGridMat);
+      const xBar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.002, 0.002), gradientGridMat);
+      const zBar = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.002, 0.86), gradientGridMat);
+      const yBar = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.24, 0.002), gradientGridMat);
+      const gradRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.0022, 8, 64), gradientGridMat);
       gradRing.rotation.x = Math.PI / 2;
       gradientGridGroup.add(xBar, zBar, yBar, gradRing);
       protonRigGroup.add(gradientGridGroup);
 
-      protonRigGroup.position.y = state.mriY;
+      quantumProtonRig = {
+        coreMesh, coreMat, coreRing, coreRingMat, coreHalo, coreHaloMat,
+        auraRings, beamSpecs, beamRays, blueGeo, blueMeta, bluePointsMat,
+        rfWaves, waveSegs
+      };
+
+      protonRigGroup.position.set(0, state.mriY, 0.04);
       scene.add(protonRigGroup);
     }
 
@@ -3017,182 +3128,309 @@
     const clock = new THREE.Clock();
     const tmpProj = new THREE.Vector3();
     const coldTint = new THREE.Color(0x38bdf8);
+    const resonanceTint = new THREE.Color(0x38bdf8);
+
+    // ========================================================================
+    // PRO-GRADE CONTINUOUS MOTION & SPRING CHOREOGRAPHY STATE
+    // (Eliminates all hard linear bounces, abrupt phase snaps & rigid motion)
+    // ========================================================================
+    const motion = {
+      mriPhase: 0.92,           // Continuous harmonic phase for smooth ease-in/out MRI sweep
+      mriY1Smooth: 1.21,        // Critically-damped Ring 1 height
+      mriY2Smooth: 0.52,        // Critically-damped Ring 2 height
+      protonY: 1.21,            // Spring-lagged Quantum Proton height
+      protonVelY: 0.0,
+      syncGlow: 0.0,            // Smooth harmonic glow when Ring 1 & Ring 2 cross
+      // Smoothly interpolated MRI 4-phase weights (zero abrupt jumps!)
+      pBlueBoost: 0.95,
+      pCoreBoost: 1.0,
+      pWaveBoost: 0.65,
+      pBlueSpeed: 1.1,
+      pWaveSpeed: 4.5,
+      pGradAlpha: 0.0,
+      // Subtle cinema steadicam idle drift (pauses on user drag)
+      userInteracting: false,
+      idleBlend: 1.0,
+      // Organ staggered transition progress
+      focusBlend: 0.0
+    };
+
+    // Ease-out cubic & smoothstep helpers for film-grade curves
+    const easeOutCubic = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+    const damp = (cur, target, lambda, dt) => cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+
+    // Track user orbit interaction so subtle Steadicam breathing never fights manual rotation
+    function attachMotionControlListeners() {
+      if (!controls || controls.__proMotionBound) return;
+      controls.__proMotionBound = true;
+      controls.addEventListener('start', () => { motion.userInteracting = true; });
+      controls.addEventListener('end', () => { motion.userInteracting = false; });
+    }
 
     function animateLoop() {
       if (state.paused) return;
       rafId = requestAnimationFrame(animateLoop);
       if (!renderer || !scene || !camera) return;
 
+      attachMotionControlListeners();
+
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
       const isFocus = state.selectedIndex >= 0;
 
-      // 1. Smooth Camera Focus & OrbitControls
+      // 1. Cinema Camera Choreography (Smooth Exponential Damping + Subtle Steadicam Breathing)
+      motion.focusBlend = damp(motion.focusBlend, isFocus ? 1.0 : 0.0, 5.2, dt);
+      motion.idleBlend = damp(motion.idleBlend, (!camLerpActive && !motion.userInteracting && !isFocus) ? 1.0 : 0.0, 3.0, dt);
+
       if (camLerpActive) {
-        const k = 1 - Math.exp(-6.2 * dt);
+        const k = 1 - Math.exp(-5.4 * dt);
         camera.position.lerp(camGoalPos, k);
         controls.target.lerp(camGoalTarget, k);
-        if (camera.position.distanceTo(camGoalPos) < 0.008 && controls.target.distanceTo(camGoalTarget) < 0.008) {
+        if (camera.position.distanceTo(camGoalPos) < 0.006 && controls.target.distanceTo(camGoalTarget) < 0.006) {
           camLerpActive = false;
         }
+      } else if (motion.idleBlend > 0.01) {
+        // Gentle museum-grade camera breathing around overview (never fights user drag)
+        const driftX = Math.sin(t * 0.28) * 0.09 * motion.idleBlend;
+        const driftY = Math.sin(t * 0.42) * 0.018 * motion.idleBlend;
+        camera.position.x = damp(camera.position.x, overviewCamPos.x + driftX, 1.4, dt);
+        camera.position.y = damp(camera.position.y, overviewCamPos.y + driftY, 1.4, dt);
       }
       controls.update();
 
-      // 2. Dual Harmonized 3.0T MRI Scan Sweep (Ring 1 & Ring 2 Counter-Phase Sync)
+      // 2. Harmonized Sinusoidal Dual-Ring MRI Sweep (Zero Stiff Linear Bounce!)
       if (state.scanEnabled && !isFocus && state.mriSpeed !== 'pause') {
-        const spd = state.mriSpeed === 'slow' ? 0.14 : 0.34;
-        state.mriY += state.mriDir * spd * dt;
-        if (state.mriY <= 0.08) { state.mriY = 0.08; state.mriDir = 1; }
-        if (state.mriY >= BODY_HEIGHT) { state.mriY = BODY_HEIGHT; state.mriDir = -1; }
+        const omega = state.mriSpeed === 'slow' ? 0.36 : 0.82;
+        motion.mriPhase += omega * dt;
+        // Smooth cosine wave with soft deceleration at cranial (1.62m) & ankle (0.10m) apexes
+        const u = 0.5 + 0.5 * Math.cos(motion.mriPhase);
+        state.mriY = 0.10 + u * (BODY_HEIGHT - 0.12);
         mriSliderEl.value = String(Math.round(state.mriY * 100));
         mriReadoutEl.textContent = Math.round(state.mriY * 100) + 'cm';
+      } else if (state.mriSpeed === 'pause') {
+        // Keep harmonic phase aligned to manual slider so resuming has zero jump
+        const norm = Math.max(0, Math.min(1, (state.mriY - 0.10) / (BODY_HEIGHT - 0.12)));
+        motion.mriPhase = Math.acos(Math.max(-1, Math.min(1, norm * 2 - 1)));
       }
-      // Ring 2 glides smoothly in harmonic counter-phase with Ring 1 (crossing at mid-body)
-      state.mriY2 = Math.max(0.06, Math.min(BODY_HEIGHT, (BODY_HEIGHT + 0.08) - state.mriY));
-      const crossDist = Math.abs(state.mriY - state.mriY2);
-      const syncPulse = Math.exp(-Math.pow(crossDist / 0.16, 2.0));
 
+      // Smoothly damp Ring 1 & Counter-Phase Ring 2 with graceful phase lag
+      const targetY2 = Math.max(0.08, Math.min(BODY_HEIGHT, (BODY_HEIGHT + 0.08) - state.mriY));
+      motion.mriY1Smooth = damp(motion.mriY1Smooth, state.mriY, 9.5, dt);
+      motion.mriY2Smooth = damp(motion.mriY2Smooth, targetY2, 7.2, dt);
+      state.mriY2 = motion.mriY2Smooth;
+
+      // Harmonic Resonance Pulse when the two Ocean-Blue MRI rings cross each other
+      const crossDist = Math.abs(motion.mriY1Smooth - motion.mriY2Smooth);
+      const targetSync = Math.exp(-Math.pow(crossDist / 0.18, 2.0));
+      motion.syncGlow = damp(motion.syncGlow, targetSync, 8.0, dt);
+      const syncPulse = motion.syncGlow;
+
+      // 4-Stage MRI Physics Cycle with Smooth Crossfaded Weights (Zero Abrupt Jumps!)
       const prevPhaseIdx = state.physicsPhaseIdx;
-      const cycleDur = 4.6; // 4.6 seconds per MRI physics phase
+      const cycleDur = 5.0;
       const rawPhaseTime = (t % (cycleDur * 4)) / cycleDur;
-      const phaseProgress = state.lockedPhaseIdx >= 0 ? ((t % cycleDur) / cycleDur) : (rawPhaseTime % 1);
       state.physicsPhaseIdx = state.lockedPhaseIdx >= 0 ? state.lockedPhaseIdx : (Math.floor(rawPhaseTime) % 4);
       if (prevPhaseIdx !== state.physicsPhaseIdx && state.islandExpanded && state.islandMode === 'mri_physics') {
         renderDynamicIslandBody();
       }
+      const phIdx = state.physicsPhaseIdx;
+
+      const tBlueBoost = phIdx === 0 ? 1.00 : (phIdx === 1 ? 1.32 : (phIdx === 2 ? 0.56 : 0.80));
+      const tCoreBoost = phIdx === 1 ? 1.18 : (phIdx === 2 ? 1.08 : 0.96);
+      const tWaveBoost = phIdx === 2 ? 1.18 : (phIdx === 3 ? 1.04 : (phIdx === 1 ? 0.62 : 0.34));
+      const tBlueSpeed = phIdx === 1 ? 1.65 : (phIdx === 0 ? 1.12 : 0.76);
+      const tWaveSpeed = phIdx === 2 ? 6.8 : (phIdx === 3 ? 5.2 : 3.4);
+      const tGradAlpha = phIdx === 3 ? 0.42 : 0.0;
+
+      motion.pBlueBoost = damp(motion.pBlueBoost, tBlueBoost, 3.2, dt);
+      motion.pCoreBoost = damp(motion.pCoreBoost, tCoreBoost, 3.4, dt);
+      motion.pWaveBoost = damp(motion.pWaveBoost, tWaveBoost, 2.8, dt);
+      motion.pBlueSpeed = damp(motion.pBlueSpeed, tBlueSpeed, 3.0, dt);
+      motion.pWaveSpeed = damp(motion.pWaveSpeed, tWaveSpeed, 2.6, dt);
+      motion.pGradAlpha = damp(motion.pGradAlpha, tGradAlpha, 3.6, dt);
+
       const seq = MRI_SEQUENCES[state.mriSeq] || MRI_SEQUENCES['T2-W'];
       const activeLaserHex = state.coldMode ? 0x38bdf8 : seq.color;
 
-      mriUniforms.uMriY.value = state.mriY;
-      mriUniforms.uMriY2.value = state.mriY2;
+      mriUniforms.uMriY.value = motion.mriY1Smooth;
+      mriUniforms.uMriY2.value = motion.mriY2Smooth;
       mriUniforms.uMriSyncPulse.value = syncPulse;
-      mriUniforms.uMriActive.value = (state.scanEnabled && !isFocus) ? 1.0 : 0.0;
+      mriUniforms.uMriActive.value = damp(mriUniforms.uMriActive.value, (state.scanEnabled && !isFocus) ? 1.0 : 0.0, 6.0, dt);
       mriUniforms.uMriMode.value = state.mriMode === 'peel' ? 1.0 : 0.0;
-      mriUniforms.uBodyAlpha.value += ((isFocus ? 0.0 : 1.0) - mriUniforms.uBodyAlpha.value) * (1 - Math.exp(-6 * dt));
-      mriUniforms.uLaserColor.value.setHex(activeLaserHex);
+      mriUniforms.uBodyAlpha.value = damp(mriUniforms.uBodyAlpha.value, isFocus ? 0.0 : 1.0, 5.5, dt);
+      mriUniforms.uLaserColor.value.lerp(new THREE.Color(activeLaserHex), 1 - Math.exp(-5.0 * dt));
 
+      // Ring 1: Gyroscopic micro-tilt + smooth cubic-eased RF ripple
       if (mriRigGroup) {
-        mriRigGroup.visible = state.scanEnabled && !isFocus;
-        mriRigGroup.position.y = state.mriY;
-        mriRigGroup.scale.setScalar(1.0 + syncPulse * 0.06);
-        mriRingMat.color.setHex(activeLaserHex);
+        mriRigGroup.visible = state.scanEnabled && mriUniforms.uMriActive.value > 0.02;
+        mriRigGroup.position.y = motion.mriY1Smooth;
+        mriRigGroup.rotation.x = Math.sin(t * 0.9) * 0.032;
+        mriRigGroup.rotation.z = Math.cos(t * 0.75) * 0.028;
+        mriRigGroup.scale.setScalar(1.0 + syncPulse * 0.075 + Math.sin(t * 2.2) * 0.012);
+        mriRingMat.color.copy(mriUniforms.uLaserColor.value);
         if (mriAmbientDiscMat) {
           mriAmbientDiscMat.uniforms.uTime.value = t;
           mriAmbientDiscMat.uniforms.uSyncBoost.value = syncPulse;
-          mriAmbientDiscMat.uniforms.uColorRim.value.setHex(activeLaserHex);
+          mriAmbientDiscMat.uniforms.uColorRim.value.copy(mriUniforms.uLaserColor.value);
         }
         if (mriAmbientLight) {
-          mriAmbientLight.color.setHex(activeLaserHex);
-          mriAmbientLight.intensity = 1.30 + syncPulse * 0.65 + Math.sin(t * 3.0) * 0.22;
+          mriAmbientLight.color.copy(mriUniforms.uLaserColor.value);
+          mriAmbientLight.intensity = 1.25 + syncPulse * 0.75 + Math.sin(t * 2.4) * 0.16;
         }
-        const rfPhase = (t * 0.72) % 1;
-        rfWaveRing.scale.setScalar(1 + rfPhase * 0.56);
-        rfWaveMat.opacity = (1 - rfPhase) * (0.36 + syncPulse * 0.22);
-        rfWaveMat.color.setHex(activeLaserHex);
+        if (rfWaveRing && rfWaveMat) {
+          const u1 = (t * 0.55) % 1.0;
+          const e1 = easeOutCubic(u1);
+          rfWaveRing.scale.setScalar(0.96 + e1 * 0.58);
+          rfWaveMat.color.copy(mriUniforms.uLaserColor.value);
+          rfWaveMat.opacity = Math.sin(u1 * Math.PI) * (0.36 + syncPulse * 0.18);
+        }
       }
 
+      // Ring 2: Counter-phase gyroscopic harmony
       if (mriRigGroup2) {
-        mriRigGroup2.visible = state.scanEnabled && !isFocus;
-        mriRigGroup2.position.y = state.mriY2;
-        mriRigGroup2.scale.setScalar(1.0 + syncPulse * 0.08);
-        mriRingMat2.color.setHex(0x38bdf8);
+        mriRigGroup2.visible = state.scanEnabled && mriUniforms.uMriActive.value > 0.02;
+        mriRigGroup2.position.y = motion.mriY2Smooth;
+        mriRigGroup2.rotation.x = -Math.sin(t * 0.9 + 0.6) * 0.030;
+        mriRigGroup2.rotation.z = -Math.cos(t * 0.75 + 0.6) * 0.026;
+        mriRigGroup2.scale.setScalar(1.0 + syncPulse * 0.075 + Math.cos(t * 2.2) * 0.012);
+        mriRingMat2.color.copy(mriUniforms.uLaserColor.value);
         if (mriAmbientDiscMat2) {
-          mriAmbientDiscMat2.uniforms.uTime.value = t + 1.57;
+          mriAmbientDiscMat2.uniforms.uTime.value = t + 1.5;
           mriAmbientDiscMat2.uniforms.uSyncBoost.value = syncPulse;
-          mriAmbientDiscMat2.uniforms.uColorRim.value.setHex(0x38bdf8);
+          mriAmbientDiscMat2.uniforms.uColorRim.value.copy(mriUniforms.uLaserColor.value);
         }
         if (mriAmbientLight2) {
-          mriAmbientLight2.color.setHex(0x0ea5e9);
-          mriAmbientLight2.intensity = 1.15 + syncPulse * 0.60 + Math.cos(t * 3.0) * 0.20;
+          mriAmbientLight2.color.copy(mriUniforms.uLaserColor.value);
+          mriAmbientLight2.intensity = 1.15 + syncPulse * 0.70 + Math.cos(t * 2.4) * 0.16;
         }
-        const rfPhase2 = ((t * 0.72) + 0.5) % 1;
-        rfWaveRing2.scale.setScalar(1 + rfPhase2 * 0.52);
-        rfWaveMat2.opacity = (1 - rfPhase2) * (0.32 + syncPulse * 0.20);
+        if (rfWaveRing2 && rfWaveMat2) {
+          const u2 = (t * 0.55 + 0.5) % 1.0;
+          const e2 = easeOutCubic(u2);
+          rfWaveRing2.scale.setScalar(0.96 + e2 * 0.58);
+          rfWaveMat2.color.copy(mriUniforms.uLaserColor.value);
+          rfWaveMat2.opacity = Math.sin(u2 * Math.PI) * (0.32 + syncPulse * 0.18);
+        }
       }
 
-      // 2B. Animate 3D Hydrogen Protons (¹H) across the 4 Authentic MRI Physics Phases
-      if (protonRigGroup) {
+      // 2B. Pro-Grade Quantum Hydrogen Proton (¹H) with Critically-Damped Spring Inertia
+      if (protonRigGroup && quantumProtonRig) {
         const showP = state.scanEnabled && state.showProtons && !isFocus;
         protonRigGroup.visible = showP;
         if (showP) {
-          protonRigGroup.position.y = state.mriY;
-          const phIdx = state.physicsPhaseIdx;
-          const pProg = phaseProgress;
+          // Critically damped spring follows Ring 1 with silky weightless inertia
+          const springK = 34.0, springDamp = 10.5;
+          const force = (motion.mriY1Smooth - motion.protonY) * springK;
+          motion.protonVelY += (force - motion.protonVelY * springDamp) * dt;
+          motion.protonY += motion.protonVelY * dt;
 
-          for (let i = 0; i < protonNodes.length; i++) {
-            const pn = protonNodes[i];
-            const orbAng = pn.baseAngle + t * 0.28;
-            pn.anchor.position.set(
-              Math.cos(orbAng) * pn.radius,
-              pn.yJitter + Math.sin(t * 2.2 + pn.phaseSeed) * 0.008,
-              Math.sin(orbAng) * pn.radius
-            );
+          // Subtle floating figure-8 micro-drift in space
+          protonRigGroup.position.set(
+            Math.sin(t * 0.85) * 0.012,
+            motion.protonY + Math.cos(t * 1.15) * 0.008,
+            0.045 + Math.sin(t * 0.65) * 0.008
+          );
+          // Slight tilt driven by vertical velocity (gives physical momentum!)
+          protonRigGroup.rotation.z = THREE.MathUtils.clamp(-motion.protonVelY * 0.14, -0.14, 0.14);
 
-            let tiltAngle = 0;
-            let precAngle = t * 4.5 + pn.phaseSeed;
-            let emitAlpha = 0;
-            let emitScale = 1.0;
+          const qr = quantumProtonRig;
+          const coreScale = motion.pCoreBoost * (1.0 + Math.sin(t * 3.6) * 0.035 + syncPulse * 0.08);
+          qr.coreMesh.scale.setScalar(coreScale);
+          qr.coreRing.scale.setScalar(coreScale * (1.0 + Math.sin(t * 2.8) * 0.04));
+          qr.coreRing.rotation.z = t * 0.85;
+          qr.coreRing.rotation.x = Math.sin(t * 1.1) * 0.28;
+          qr.coreHalo.scale.setScalar(0.22 * coreScale + Math.sin(t * 3.2) * 0.018);
+          qr.coreHaloMat.opacity = Math.min(1.0, (0.76 + syncPulse * 0.18) * motion.pCoreBoost);
 
-            if (phIdx === 0) {
-              // Phase 1: Alignment (Random spin smoothly pulled parallel/anti-parallel to B0)
-              const chaosDecay = Math.max(0, 1.0 - pProg * 1.45);
-              const baseTarget = pn.antiParallel ? Math.PI : 0.0;
-              tiltAngle = baseTarget + pn.chaosTiltX * chaosDecay * 0.95;
-              pn.nucMat.color.setHex(0x38bdf8);
-              pn.arrowMat.color.setHex(0xe0f2fe);
-            } else if (phIdx === 1) {
-              // Phase 2: RF Excitation (Larmor 127.7 MHz flips protons ~85 deg & locks coherent phase)
-              const flipAmt = Math.min(1, pProg * 1.8);
-              tiltAngle = flipAmt * (Math.PI * 0.46);
-              precAngle = t * 9.5; // Coherent in-phase Larmor precession!
-              pn.nucMat.color.setHex(0x2dd4bf);
-              pn.arrowMat.color.setHex(0x99f6e4);
-              emitAlpha = Math.sin(pProg * Math.PI) * 0.28;
-              emitScale = 1.0 + (1.0 - (t * 1.4) % 1) * 0.8;
-              pn.emitMat.color.setHex(0x38bdf8);
-            } else if (phIdx === 2) {
-              // Phase 3: T1 / T2 Relaxation (Protons spring back to B0 at distinct tissue rates, emitting RF signal)
-              const t1Rec = Math.min(1, pProg * pn.tissueRate * 1.35);
-              tiltAngle = (1.0 - t1Rec) * (Math.PI * 0.46);
-              precAngle = t * (6.2 + pn.tissueRate * 3.0) + pn.phaseSeed * t1Rec * 2.2; // T2 dephasing
-              pn.nucMat.color.setHex(0x0ea5e9);
-              pn.arrowMat.color.setHex(0xfef08a);
-              const sigWave = ((t * 1.35 + pn.phaseSeed * 0.2) % 1);
-              emitScale = 1.0 + sigWave * 1.65;
-              emitAlpha = (1.0 - sigWave) * (1.0 - t1Rec * 0.45) * 0.72;
-              pn.emitMat.color.setHex(0xfde047);
-            } else {
-              // Phase 4: Image Reconstruction (Gradient X,Y,Z spatial encoding & Fourier slice capture)
-              tiltAngle = 0.14 * Math.sin(t * 5.0 + pn.baseAngle);
-              precAngle = t * 5.0 + pn.baseAngle;
-              pn.nucMat.color.setHex(0x22d3ee);
-              pn.arrowMat.color.setHex(0xffffff);
-              const scanPing = Math.max(0, Math.sin(t * 6.0 - pn.baseAngle * 2.0));
-              emitAlpha = scanPing * 0.45;
-              emitScale = 1.0 + scanPing * 0.75;
-              pn.emitMat.color.setHex(0x2dd4bf);
+          // Organic Flowing Golden Quantum Aura Shells (slow, silky harmonic morph)
+          for (let r = 0; r < qr.auraRings.length; r++) {
+            const ar = qr.auraRings[r];
+            const pos = ar.geo.attributes.position;
+            const segs = pos.count - 1;
+            const rippleAmp = (0.007 + r * 0.004) * (0.85 + (motion.pCoreBoost - 0.9) * 1.6);
+            for (let s = 0; s <= segs; s++) {
+              const ang = (s / segs) * Math.PI * 2;
+              const rad = ar.baseR * (1.0 + syncPulse * 0.08)
+                + Math.sin(ang * ar.freq + t * 1.9 + ar.phase) * rippleAmp
+                + Math.cos(ang * (ar.freq - 2) - t * 1.35 + ar.phase) * (rippleAmp * 0.55);
+              pos.setXYZ(s, Math.cos(ang) * rad, Math.sin(ang) * rad, Math.sin(ang * 3 + t * 1.4 + r) * 0.016);
             }
+            pos.needsUpdate = true;
+            ar.mat.opacity = Math.min(0.76, (0.46 - r * 0.085) * motion.pCoreBoost);
+          }
 
-            pn.spinPivot.rotation.set(tiltAngle, precAngle, 0, 'YXZ');
-            pn.emitRing.scale.setScalar(emitScale);
-            pn.emitMat.opacity = emitAlpha;
+          // Left: Accelerating Magnetic-Funnel Ice-Blue Particle Beams
+          for (let i = 0; i < qr.beamRays.length; i++) {
+            qr.beamRays[i].mat.opacity = Math.min(0.92, qr.beamRays[i].baseOp * motion.pBlueBoost);
+          }
+          const bPos = qr.blueGeo.attributes.position;
+          for (let i = 0; i < qr.blueMeta.length; i++) {
+            const pm = qr.blueMeta[i];
+            // Particles accelerate smoothly as they near the core (quadratic gravity pull)
+            const accel = 0.65 + pm.u * pm.u * 1.15;
+            pm.u += pm.speed * motion.pBlueSpeed * accel * dt;
+            if (pm.u >= 1.0) pm.u -= 1.0;
+            const bs = qr.beamSpecs[pm.beamIdx];
+            const distFromCore = Math.pow(1.0 - pm.u, 1.12) * 0.74;
+            const x = -0.02 - distFromCore;
+            const funnelTight = Math.pow(1.0 - pm.u, 1.35);
+            const y = bs.slopeY * distFromCore + pm.spreadY * 0.74 * funnelTight + Math.sin(t * 2.6 + i * 0.7) * 0.005 * funnelTight;
+            const z = bs.slopeZ * distFromCore + pm.spreadZ * 0.74 * funnelTight;
+            bPos.setXYZ(i, x, y, z);
+          }
+          bPos.needsUpdate = true;
+          qr.bluePointsMat.opacity = Math.min(1.0, 0.84 * motion.pBlueBoost);
+
+          // Right: 6 Fanned-Out Golden Sinusoidal RF Wave Packets + Synchronized Photon Tips
+          for (let w = 0; w < qr.rfWaves.length; w++) {
+            const rw = qr.rfWaves[w];
+            const pos = rw.geo.attributes.position;
+            const cosA = Math.cos(rw.angle);
+            const sinA = Math.sin(rw.angle);
+            const perpX = -sinA;
+            const perpY = cosA;
+            const smoothLen = rw.len * (0.48 + 0.52 * Math.min(1.0, motion.pWaveBoost));
+            const ampBase = 0.0145 * (0.52 + 0.62 * Math.min(1.0, motion.pWaveBoost));
+            // Traveling Gaussian energy packet gliding from core to tip
+            const packetCenter = ((t * 0.52 * rw.tissueRate + w * 0.17) % 1.25) - 0.1;
+
+            let tipX = 0, tipY = 0, tipZ = 0;
+            for (let s = 0; s <= qr.waveSegs; s++) {
+              const f = s / qr.waveSegs;
+              const d = 0.036 + f * smoothLen;
+              const env = Math.sin(Math.min(1.0, f * 1.12) * Math.PI * 0.88);
+              const packetBoost = 1.0 + Math.exp(-Math.pow((f - packetCenter) / 0.18, 2.0)) * 0.55;
+              const phaseArg = f * Math.PI * 2 * rw.freq - t * motion.pWaveSpeed * rw.tissueRate + rw.phase;
+              const waveOff = Math.sin(phaseArg) * ampBase * env * packetBoost;
+              const wx = d * cosA + perpX * waveOff;
+              const wy = d * sinA + perpY * waveOff;
+              const wz = f * rw.zFan + Math.cos(phaseArg) * 0.0045 * env;
+              pos.setXYZ(s, wx, wy, wz);
+              if (s === qr.waveSegs) { tipX = wx; tipY = wy; tipZ = wz; }
+            }
+            pos.needsUpdate = true;
+            rw.mat.opacity = Math.min(0.95, 0.78 * motion.pWaveBoost);
+            rw.tip.position.set(tipX, tipY, tipZ);
+            // Tip flares gently when the traveling wave packet arrives at f ≈ 1.0
+            const arrivalFlare = Math.exp(-Math.pow((1.0 - packetCenter) / 0.22, 2.0));
+            const tipSize = (0.054 + arrivalFlare * 0.028) * Math.min(1.15, motion.pWaveBoost + 0.22);
+            rw.tip.scale.set(tipSize, tipSize, 1);
+            rw.tipMat.opacity = Math.min(1.0, (0.82 + arrivalFlare * 0.18) * motion.pWaveBoost);
           }
 
           if (gradientGridGroup && gradientGridMat) {
-            const gradTargetOp = phIdx === 3 ? (0.48 + Math.sin(t * 6.0) * 0.18) : 0.0;
-            gradientGridMat.opacity += (gradTargetOp - gradientGridMat.opacity) * (1 - Math.exp(-8 * dt));
-            gradientGridGroup.rotation.y = t * 0.35;
+            gradientGridMat.opacity = motion.pGradAlpha * (0.86 + Math.sin(t * 3.8) * 0.14);
+            gradientGridGroup.rotation.y = t * 0.28;
           }
         }
       }
 
-      const cm = Math.round(state.mriY * 100);
+      const cm = Math.round(motion.mriY1Smooth * 100);
       const isTH = state.lang === 'th';
       let mriHitIdx = -1;
       if (state.scanEnabled && !isFocus) {
-        let bestDist = 0.085;
+        let bestDist = 0.095;
         for (let i = 0; i < EIGHT_ORGANS.length; i++) {
-          const d = Math.abs(EIGHT_ORGANS[i].yPos - state.mriY);
+          const d = Math.abs(EIGHT_ORGANS[i].yPos - motion.mriY1Smooth);
           if (d < bestDist) { bestDist = d; mriHitIdx = i; }
         }
       }
@@ -3209,52 +3447,99 @@
       islandDotEl.style.background = state.coldMode ? '#38bdf8' : seq.hex;
       if (!isFocus) updateOrganHighlights(mriHitIdx);
 
-      // 4. Systems Fade in Focus Mode
-      const sysAlpha = isFocus ? 0.0 : 1.0;
-      skeletalMats.forEach((m) => { m.opacity += (0.40 * sysAlpha - m.opacity) * 0.12; });
-      vascularMats.forEach((m) => { m.opacity += (0.72 * sysAlpha - m.opacity) * 0.12; });
-      nervousMats.forEach((m) => { m.opacity += (0.68 * sysAlpha - m.opacity) * 0.12; });
+      // 4. Systems Smooth Fade in Focus Mode
+      const sysAlpha = 1.0 - motion.focusBlend;
+      skeletalMats.forEach((m) => { m.opacity = damp(m.opacity, 0.40 * sysAlpha, 7.0, dt); });
+      vascularMats.forEach((m) => { m.opacity = damp(m.opacity, 0.72 * sysAlpha, 7.0, dt); });
+      nervousMats.forEach((m) => { m.opacity = damp(m.opacity, 0.68 * sysAlpha, 7.0, dt); });
 
-      // 5. Organs Animation (Heartbeat, Breathing, Focus Isolation, Clipping)
-      const beat = 1.0 + Math.pow(Math.max(0, Math.sin(t * (state.coldMode ? 2.2 : 5.2))), 6) * 0.055;
-      const breath = 1.0 + Math.sin(t * 1.55) * 0.024;
-      if (state.mriSliceCut && isFocus) clipPlane.constant = focusCenterPos.y + Math.sin(t * 0.85) * 0.24;
+      // 5. Physiological Synchronized Organ Choreography (Lub-Dub Heart + Asymmetric Breathing + Diaphragm Coupling)
+      // True Lub-Dub (S1-S2) double-peak cardiac cycle
+      const hrHz = state.coldMode ? 0.54 : 1.20; // 72 BPM normal, ~32 BPM cold chain
+      const cPhase = (t * hrHz) % 1.0;
+      const lub = Math.exp(-Math.pow((cPhase - 0.14) / 0.042, 2.0));
+      const dub = Math.exp(-Math.pow((cPhase - 0.34) / 0.055, 2.0)) * 0.48;
+      const beatScale = 1.0 + (lub + dub) * 0.052;
+      const heartTwist = (lub - dub * 0.5) * 0.045;
+
+      // True asymmetric respiratory cycle (1.8s smooth inspiration, 2.5s passive expiration)
+      const rPhase = (t * (state.coldMode ? 0.14 : 0.24)) % 1.0;
+      const breathAmt = rPhase < 0.42
+        ? Math.sin((rPhase / 0.42) * Math.PI * 0.5)
+        : Math.pow(Math.cos(((rPhase - 0.42) / 0.58) * Math.PI * 0.5), 1.45);
+      const diaphShift = -breathAmt * 0.0045; // Diaphragm gently pushes liver/kidneys downward on inspiration
+
+      if (state.mriSliceCut && isFocus) clipPlane.constant = focusCenterPos.y + Math.sin(t * 0.72) * 0.22;
 
       organEntries.forEach((en) => {
         const isSel = en.index === state.selectedIndex;
         const targetPos = isSel ? focusCenterPos : (state.exploded ? en.explodePos : en.anatPos);
         const targetScale = isSel ? en.org.focusScale : en.org.scale;
+
+        // Proximity resonance with BOTH Ocean-Blue MRI rings
+        const dRing1 = Math.abs(en.org.yPos - motion.mriY1Smooth);
+        const dRing2 = Math.abs(en.org.yPos - motion.mriY2Smooth);
+        const mriProximity = (state.scanEnabled && !isFocus)
+          ? Math.max(Math.exp(-Math.pow(dRing1 / 0.11, 2.0)), Math.exp(-Math.pow(dRing2 / 0.12, 2.0)) * 0.85)
+          : 0.0;
+
         let targetOp = 1.0;
         if (isFocus && !isSel) targetOp = 0.0;
-        else if (!isFocus && state.scanEnabled && mriHitIdx >= 0 && mriHitIdx !== en.index) targetOp = 0.54;
+        else if (!isFocus && state.scanEnabled && mriHitIdx >= 0 && mriHitIdx !== en.index) targetOp = 0.62 + mriProximity * 0.38;
 
-        en.curPos.lerp(targetPos, 1 - Math.exp(-6.5 * dt));
-        en.curScale += (targetScale - en.curScale) * (1 - Math.exp(-6.5 * dt));
-        en.opacity += (targetOp - en.opacity) * (1 - Math.exp(-7.0 * dt));
+        // Staggered smooth exponential damping per organ (Apple keynote choreography)
+        const posLambda = isSel ? 6.8 : (5.4 + (en.index % 3) * 0.55);
+        en.curPos.lerp(targetPos, 1 - Math.exp(-posLambda * dt));
+        en.curScale = damp(en.curScale, targetScale, 6.2, dt);
+        en.opacity = damp(en.opacity, targetOp, 7.2, dt);
 
-        en.group.position.copy(en.curPos);
-        let dynScale = en.curScale;
-        if (en.id === 'heart') dynScale *= beat;
-        else if (en.id === 'lungs') dynScale *= breath;
-        en.group.scale.setScalar(dynScale);
-        en.group.visible = en.opacity > 0.02;
+        // Apply subtle physiological motion coupled to diaphragm/breathing
+        const subDiaph = (en.id === 'liver' || en.id === 'kidneys' || en.id === 'pancreas' || en.id === 'intestine') && !isFocus;
+        en.group.position.set(en.curPos.x, en.curPos.y + (subDiaph ? diaphShift : 0), en.curPos.z);
 
-        en.mats.forEach((m) => { m.opacity = en.opacity; });
+        // Gentle showcase micro-oscillation in focus mode
+        const targetRotY = isSel ? Math.sin(t * 0.45) * 0.14 : (en.id === 'heart' ? heartTwist : 0);
+        en.root.rotation.y = damp(en.root.rotation.y, targetRotY, 4.5, dt);
+
+        let sx = en.curScale, sy = en.curScale, sz = en.curScale;
+        const mriPop = 1.0 + mriProximity * 0.055;
+        if (en.id === 'heart') {
+          sx *= beatScale * mriPop; sy *= (1.0 + (lub + dub) * 0.036) * mriPop; sz *= beatScale * mriPop;
+        } else if (en.id === 'lungs') {
+          sx *= (1.0 + breathAmt * 0.042) * mriPop;
+          sy *= (1.0 + breathAmt * 0.026) * mriPop;
+          sz *= (1.0 + breathAmt * 0.038) * mriPop;
+        } else {
+          sx *= mriPop; sy *= mriPop; sz *= mriPop;
+        }
+        en.group.scale.set(sx, sy, sz);
+        en.group.visible = en.opacity > 0.015;
+
+        en.mats.forEach((m) => {
+          m.opacity = en.opacity;
+          if ('emissiveIntensity' in m) {
+            const baseEm = 0.28 + mriProximity * 0.42;
+            m.emissiveIntensity = damp(m.emissiveIntensity, baseEm, 8.0, dt);
+          }
+        });
         en.colorPairs.forEach((cp) => {
           cp.mat.color.copy(cp.base);
           if (state.coldMode) cp.mat.color.lerp(coldTint, 0.42);
+          if (mriProximity > 0.05) cp.mat.color.lerp(resonanceTint, mriProximity * 0.26);
         });
       });
 
-      const vOpen = (Math.sin(t * (state.coldMode ? 2.0 : 4.8)) * 0.5 + 0.5) * 0.42;
-      valveLeaflets.forEach((piv) => { piv.rotation.y = vOpen; });
+      // Heart valves synchronized directly to the Lub-Dub systolic beat!
+      const vOpen = lub * 0.46;
+      valveLeaflets.forEach((piv) => { piv.rotation.y = damp(piv.rotation.y, vOpen, 14.0, dt); });
 
-      // 6. Blood & Nerve Flow (Floor Pedestal remains 100% STATIC)
+      // 6. Pulsatile Blood Flow (Accelerates during Systole!) & Nerve Impulses
       if (bloodFlowPoints && state.showVascular && !isFocus) {
         const pos = bloodFlowPoints.geometry.attributes.position;
         const spd = bloodFlowPoints.geometry.attributes.aSpeed;
+        const systolicBoost = 0.68 + lub * 0.95;
         for (let i = 0; i < pos.count; i++) {
-          let y = pos.getY(i) + spd.getX(i) * dt * (state.coldMode ? 0.35 : 1.0);
+          let y = pos.getY(i) + spd.getX(i) * dt * systolicBoost * (state.coldMode ? 0.35 : 1.0);
           if (y < 0.93) y = 1.28; if (y > 1.28) y = 0.93;
           pos.setY(i, y);
         }
@@ -3263,7 +3548,7 @@
       if (nervePulsePoints && state.showNervous && !isFocus) {
         const pos = nervePulsePoints.geometry.attributes.position;
         for (let i = 0; i < pos.count; i++) {
-          let y = pos.getY(i) - dt * 0.45;
+          let y = pos.getY(i) - dt * (0.36 + 0.14 * Math.sin(t * 2.5 + i));
           if (y < 0.88) y = 1.52;
           pos.setY(i, y);
         }
@@ -3275,7 +3560,7 @@
         lastHoloDrawTime = t;
         const activeIdx = isFocus ? state.selectedIndex : (state.hoveredIndex >= 0 ? state.hoveredIndex : mriHitIdx);
         drawLeftVitalsWall(liveHoloWalls.left, t, activeIdx);
-        drawCenterMriDicomWall(liveHoloWalls.center, t, state.mriY);
+        drawCenterMriDicomWall(liveHoloWalls.center, t, motion.mriY1Smooth);
         drawRightMatrixWall(liveHoloWalls.right, t, activeIdx);
       }
 
