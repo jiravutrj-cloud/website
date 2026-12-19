@@ -757,8 +757,8 @@
       </div>
       <div class="cal-row">
         <span class="w-16">💪 แนบแขน</span>
-        <input id="calArmTuck" type="range" min="0" max="100" step="1" value="82" disabled />
-        <span id="calArmTuckVal" class="font-mono text-[10px] w-11 text-right">82%</span>
+        <input id="calArmTuck" type="range" min="0" max="100" step="1" value="92" disabled />
+        <span id="calArmTuckVal" class="font-mono text-[10px] w-11 text-right">92%</span>
       </div>
 
       <div class="flex items-center gap-1.5 pt-1">
@@ -782,6 +782,11 @@
         <button id="btnSeqT1" type="button" class="seg-btn seq-t1">T1-W</button>
         <button id="btnSeqT2" type="button" class="seg-btn seq-t2 is-active">T2-W</button>
         <button id="btnSeqFlair" type="button" class="seg-btn seq-flair">FLAIR</button>
+      </div>
+
+      <!-- Hydrogen Proton 1H Visualization Toggle -->
+      <div class="seg-group" title="เปิด/ปิดการแสดงผลโปรตอนไฮโดรเจน ¹H">
+        <button id="btnToggleProtons" type="button" class="seg-btn is-active">⚛ โปรตอน ¹H</button>
       </div>
 
       <!-- Scan Mode -->
@@ -835,7 +840,7 @@
     const RJ3D_MAGIC = [0x52, 0x4A, 0x33, 0x44]; // "RJ3D"
     const GLTF_MAGIC = [0x67, 0x6C, 0x54, 0x46]; // "glTF"
 
-    const CAL_STORAGE_KEY = 'vitalumina_nicha_cal_v8';
+    const CAL_STORAGE_KEY = 'vitalumina_nicha_cal_v9';
     const DEFAULT_CAL = {
       scale: 1.04,
       offsetY: 0,
@@ -845,7 +850,7 @@
       eyeOffsetY: -0.8,
       hairOffsetY: 0.0,
       hairOffsetZ: 0.0,
-      armTuck: 82,
+      armTuck: 92,
       locked: true
     };
     const calState = (() => {
@@ -918,10 +923,30 @@
     };
 
     const MRI_PHYSICS_PHASES = [
-      { short: '1. B₀ Alignment', th: 'สนามแม่เหล็ก 3.0T จัดเรียงแกนหมุนโปรตอนไฮโดรเจน (¹H) ให้ขนานกัน', en: '3.0T static field aligns ¹H proton spins parallel to B₀.' },
-      { short: '2. RF Excitation', th: 'ส่งคลื่นวิทยุ RF 127.7 MHz กระตุ้นให้โปรตอนดูดซับพลังงานและเอียงแกน', en: '127.7 MHz Larmor RF pulse tips net magnetization.' },
-      { short: '3. T₁/T₂ Relaxation', th: 'โปรตอนคลายตัวคายสัญญาณคลื่นวิทยุตามค่า T₁/T₂ เฉพาะของแต่ละเนื้อเยื่อ', en: 'Protons relax emitting tissue-specific T₁/T₂ RF signals.' },
-      { short: '4. Fourier Slice', th: 'ขดลวด Gradient ระบุพิกัด 3D แปลงด้วย Fourier Transform เป็นภาพ Axial', en: 'Gradient encoding + 2D Fourier Transform builds Axial DICOM.' }
+      {
+        short: '1. Alignment (B₀)',
+        titleTH: '1. การจัดเรียงตัวในสนามแม่เหล็ก (Alignment)',
+        th: 'เมื่อร่างกายอยู่ในอุโมงค์แม่เหล็ก 1.5–3.0 Tesla โปรตอนไฮโดรเจน (¹H) ที่หมุนสะเปะสะปะจะถูกดึงให้เรียงตัวขนานแนวสนามแม่เหล็กหลัก (B₀)',
+        en: 'Inside the 1.5–3.0T magnet, randomly spinning ¹H protons align parallel to the main static magnetic field (B₀).'
+      },
+      {
+        short: '2. RF Excitation',
+        titleTH: '2. การกระตุ้นด้วยคลื่นวิทยุ (Excitation)',
+        th: 'ปล่อยคลื่นวิทยุ (RF Pulse) ความถี่ Larmor (127.7 MHz) กระตุ้นให้โปรตอนดูดซับพลังงานและเอียงแกนการหมุนออกจากแนวเดิม',
+        en: 'An RF pulse at Larmor frequency (127.7 MHz) excites protons, tipping their spin axis off B₀ into synchronized precession.'
+      },
+      {
+        short: '3. T₁/T₂ Relaxation',
+        titleTH: '3. การคลายตัวและปล่อยสัญญาณ (Relaxation)',
+        th: 'เมื่อหยุด RF โปรตอนจะค่อยๆ ดีดตัวกลับแนวเดิมพร้อมคายสัญญาณคลื่นวิทยุอ่อนๆ โดยน้ำ ไขมัน ตับ หัวใจ มีเวลา T₁/T₂ ต่างกันชัดเจน',
+        en: 'After RF stops, protons relax back to B₀ releasing weak RF signals with distinct tissue T₁/T₂ relaxation times.'
+      },
+      {
+        short: '4. Reconstruction',
+        titleTH: '4. การระบุพิกัดและสร้างภาพ (Image Reconstruction)',
+        th: 'ขดลวด Gradient ระบุพิกัด 3 มิติ (X, Y, Z) แล้วคอมพิวเตอร์คำนวณด้วย Fourier Transform สร้างภาพตัดขวาง Axial / Sagittal / Coronal ไร้รังสี',
+        en: 'Gradient coils encode 3D (X, Y, Z) coordinates and Fourier Transform reconstructs radiation-free Axial/Sagittal/Coronal slices.'
+      }
     ];
 
     const EIGHT_ORGANS = [
@@ -1144,6 +1169,7 @@
       showVascular: true,
       showNervous: true,
       scanEnabled: true,
+      showProtons: true,
       exploded: false,
       calPanelOpen: false,
       mriSeq: 'T2-W',
@@ -1153,6 +1179,7 @@
       mriY2: 0.52,
       mriDir: -1,
       physicsPhaseIdx: 0,
+      lockedPhaseIdx: -1,
       hasNichaModel: false,
       paused: false
     };
@@ -1288,8 +1315,9 @@
     let liveHoloWalls = null;
     let mriRigGroup = null, mriAmbientDiscMat = null, mriRingMat = null, rfWaveRing = null, rfWaveMat = null, mriAmbientLight = null;
     let mriRigGroup2 = null, mriAmbientDiscMat2 = null, mriRingMat2 = null, rfWaveRing2 = null, rfWaveMat2 = null, mriAmbientLight2 = null;
-
-    const overviewCamPos = new THREE.Vector3(0, 1.08, 2.86);
+    let protonRigGroup = null, gradientGridGroup = null, gradientGridMat = null;
+    const protonNodes = [];
+    const overviewCamPos = new THREE.Vector3(0, 1.02, 2.55);
     const overviewTarget = new THREE.Vector3(0, 0.90, 0);
     const focusCenterPos = new THREE.Vector3(0, 0.96, 0.16);
     const camGoalPos = overviewCamPos.clone();
@@ -1666,6 +1694,77 @@
 
       mriRigGroup2.position.y = state.mriY2;
       scene.add(mriRigGroup2);
+
+      // --- 3D HYDROGEN PROTON (¹H) SPIN VECTORS & GRADIENT X-Y-Z ENCODING RIG ---
+      protonRigGroup = new THREE.Group();
+      const protonCount = 16;
+      const nucleusGeo = new THREE.SphereGeometry(0.0105, 14, 12);
+      const shaftGeo = new THREE.CylinderGeometry(0.0022, 0.0022, 0.044, 8);
+      const tipGeo = new THREE.ConeGeometry(0.0062, 0.015, 10);
+      const emitRingGeo = new THREE.TorusGeometry(0.018, 0.0018, 8, 24);
+
+      for (let i = 0; i < protonCount; i++) {
+        const angle = (i / protonCount) * Math.PI * 2;
+        const radius = i % 2 === 0 ? 0.255 : 0.345;
+        const yJitter = (i % 3 - 1) * 0.022;
+
+        const anchor = new THREE.Group();
+        anchor.position.set(Math.cos(angle) * radius, yJitter, Math.sin(angle) * radius);
+
+        const spinPivot = new THREE.Group();
+        const nucMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.94 });
+        const arrowMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.92 });
+        const emitMat = new THREE.MeshBasicMaterial({
+          color: 0xfde047, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+
+        const nucleus = new THREE.Mesh(nucleusGeo, nucMat);
+        const shaft = new THREE.Mesh(shaftGeo, arrowMat);
+        shaft.position.y = 0.014;
+        const tip = new THREE.Mesh(tipGeo, arrowMat);
+        tip.position.y = 0.040;
+
+        spinPivot.add(nucleus, shaft, tip);
+        anchor.add(spinPivot);
+
+        const emitRing = new THREE.Mesh(emitRingGeo, emitMat);
+        emitRing.rotation.x = Math.PI / 2;
+        anchor.add(emitRing);
+
+        protonRigGroup.add(anchor);
+        protonNodes.push({
+          anchor,
+          spinPivot,
+          nucMat,
+          arrowMat,
+          emitRing,
+          emitMat,
+          baseAngle: angle,
+          radius,
+          yJitter,
+          antiParallel: i % 5 === 0, // Realistic Boltzmann distribution (mostly parallel, few anti-parallel)
+          tissueRate: 0.72 + (i % 4) * 0.18, // Simulates differing T1/T2 relaxation rates across tissues
+          chaosTiltX: (Math.sin(i * 3.1) * 1.1),
+          chaosTiltZ: (Math.cos(i * 2.7) * 1.1),
+          phaseSeed: i * 0.78
+        });
+      }
+
+      // Subtle X-Y-Z Gradient Encoding Ring & Axes (Visible during Phase 4: Image Reconstruction)
+      gradientGridGroup = new THREE.Group();
+      gradientGridMat = new THREE.MeshBasicMaterial({
+        color: 0x2dd4bf, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const xBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.002, 0.002), gradientGridMat);
+      const zBar = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.002, 0.76), gradientGridMat);
+      const yBar = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.22, 0.002), gradientGridMat);
+      const gradRing = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.0022, 8, 64), gradientGridMat);
+      gradRing.rotation.x = Math.PI / 2;
+      gradientGridGroup.add(xBar, zBar, yBar, gradRing);
+      protonRigGroup.add(gradientGridGroup);
+
+      protonRigGroup.position.y = state.mriY;
+      scene.add(protonRigGroup);
     }
 
     // ========================================================================
@@ -2152,7 +2251,10 @@
       const qSlerp = new THREE.Quaternion();
       const qParentW = new THREE.Quaternion();
       const qLocalDelta = new THREE.Quaternion();
+      const qPivotW = new THREE.Quaternion();
       const qId = new THREE.Quaternion();
+
+      if (nichaRig.pivot) nichaRig.pivot.getWorldQuaternion(qPivotW);
 
       nichaRig.armBones.forEach((ab) => {
         const b = ab.bone;
@@ -2167,9 +2269,9 @@
         if (vArm.lengthSq() < 1e-6) return;
         vArm.normalize();
 
-        // Natural relaxed arms-by-sides direction (slight 9° outward clearance so hands clear skirt/hips)
+        // Natural relaxed arms-by-sides direction aligned to character facing (slight outward clearance for skirt/hips)
         const side = ab.side;
-        vTarget.set(side * 0.16, -0.985, 0.03).normalize();
+        vTarget.set(side * 0.12, -0.99, 0.03).normalize().applyQuaternion(qPivotW);
         qDeltaWorld.setFromUnitVectors(vArm, vTarget);
         qSlerp.copy(qId).slerp(qDeltaWorld, ratio);
 
@@ -2284,23 +2386,23 @@
 
         const hideRe = /lash|brow|teeth|tooth|tongue|gum|eye_?ball|cornea|chair|sofa|stool/i;
         const hairRe = /hair|ponytail|bangs|scalp/i;
-        const upperArmRe = /(upper[._-]?arm|arm[._-]?stretch|c_arm_stretch|leftarm|rightarm|arm[._-]?[lr]$|[lr][._-]?arm$)/i;
-        const skipArmRe = /(forearm|lower|twist|ik|ctrl|wgt|pole|target|hand|wrist|finger|shoulder|clavicle)/i;
+        const upperArmRe = /(upper[._-]?arm|arm[._-]?stretch|c_arm_stretch|leftarm|rightarm|b_l_upperarm|b_r_upperarm|arm[._-]?0?1|arm[._-]?[lr](?:$|[._-])|[lr][._-]?arm(?:$|[._-]))/i;
+        const skipArmRe = /(forearm|lower|twist|ik|ctrl|wgt|pole|target|hand|wrist|finger|shoulder|clavicle|collar|ref)/i;
+        const elbowRe = /(forearm|lower[._-]?arm|elbow|hand|wrist)/i;
+
+        const allBones = [];
+        const boneSet = new Set();
+        const collectBone = (b) => {
+          if (b && b.isBone && !boneSet.has(b)) {
+            boneSet.add(b);
+            allBones.push(b);
+          }
+        };
 
         loaded.traverse((o) => {
-          if (o.isBone) {
-            const bn = o.name || '';
-            if (upperArmRe.test(bn) && !skipArmRe.test(bn)) {
-              const childBone = (o.children || []).find((ch) => ch && ch.isBone);
-              if (childBone) {
-                nichaRig.armBones.push({
-                  bone: o,
-                  childBone,
-                  restQ: o.quaternion.clone(),
-                  side: 1
-                });
-              }
-            }
+          if (o.isBone) collectBone(o);
+          if (o.isSkinnedMesh && o.skeleton && Array.isArray(o.skeleton.bones)) {
+            o.skeleton.bones.forEach(collectBone);
           }
           if (!o.isMesh) return;
           o.frustumCulled = false;
@@ -2323,13 +2425,71 @@
         box.getCenter(nichaRig.baseCenter);
         nichaRig.baseMinY = box.min.y;
 
-        // Detect exact world-space side (+1 / -1) for each upper arm bone
+        // Helper: find actual elbow/forearm descendant (never a zero-length twist bone)
         const pTmpA = new THREE.Vector3(), pTmpB = new THREE.Vector3();
-        nichaRig.armBones.forEach((ab) => {
-          ab.bone.getWorldPosition(pTmpA);
-          ab.childBone.getWorldPosition(pTmpB);
-          ab.side = pTmpB.x >= pTmpA.x ? 1 : -1;
+        const findBestElbowChild = (bone) => {
+          bone.getWorldPosition(pTmpA);
+          let best = null, bestScore = 0;
+          const scan = (node, depth) => {
+            if (depth > 3) return;
+            for (const ch of (node.children || [])) {
+              if (!ch || !ch.isBone) continue;
+              ch.getWorldPosition(pTmpB);
+              const dist = pTmpA.distanceTo(pTmpB);
+              if (dist > rawH * 0.04) {
+                const isElbowName = elbowRe.test(ch.name || '');
+                const score = dist + (isElbowName ? rawH * 0.5 : 0) - depth * 0.01;
+                if (score > bestScore) { bestScore = score; best = ch; }
+              }
+              scan(ch, depth + 1);
+            }
+          };
+          scan(bone, 1);
+          return best;
+        };
+
+        // Pass 1: Match upper arm bones by name (Auto-Rig Pro, Rigify, Mixamo, VRM, etc.)
+        allBones.forEach((b) => {
+          const bn = b.name || '';
+          if (upperArmRe.test(bn) && !skipArmRe.test(bn)) {
+            const elbow = findBestElbowChild(b);
+            if (elbow) {
+              b.getWorldPosition(pTmpA);
+              elbow.getWorldPosition(pTmpB);
+              const side = (pTmpB.x - pTmpA.x) >= 0 ? 1 : -1;
+              nichaRig.armBones.push({ bone: b, childBone: elbow, restQ: b.quaternion.clone(), side });
+            }
+          }
         });
+
+        // Pass 2: Spatial Humanoid Fallback (if custom rig uses non-standard bone names)
+        if (nichaRig.armBones.length < 2) {
+          nichaRig.armBones = [];
+          let bestLeft = null, bestRight = null;
+          const minShY = box.min.y + rawH * 0.68;
+          const maxShY = box.min.y + rawH * 0.88;
+          allBones.forEach((b) => {
+            if (skipArmRe.test(b.name || '')) return;
+            b.getWorldPosition(pTmpA);
+            const relX = pTmpA.x - nichaRig.baseCenter.x;
+            if (pTmpA.y < minShY || pTmpA.y > maxShY || Math.abs(relX) < rawH * 0.04 || Math.abs(relX) > rawH * 0.16) return;
+            const elbow = findBestElbowChild(b);
+            if (!elbow) return;
+            elbow.getWorldPosition(pTmpB);
+            const dx = pTmpB.x - pTmpA.x;
+            if (relX > 0 && dx > rawH * 0.05) {
+              if (!bestLeft || Math.abs(relX) < bestLeft.absX) {
+                bestLeft = { bone: b, childBone: elbow, restQ: b.quaternion.clone(), side: 1, absX: Math.abs(relX) };
+              }
+            } else if (relX < 0 && dx < -rawH * 0.05) {
+              if (!bestRight || Math.abs(relX) < bestRight.absX) {
+                bestRight = { bone: b, childBone: elbow, restQ: b.quaternion.clone(), side: -1, absX: Math.abs(relX) };
+              }
+            }
+          });
+          if (bestLeft) nichaRig.armBones.push(bestLeft);
+          if (bestRight) nichaRig.armBones.push(bestRight);
+        }
 
         applyCalibrationToScene();
         renderMeshVisibilityList();
@@ -2454,16 +2614,22 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               ${MRI_PHYSICS_PHASES.map((ph, i) => `
-                <div class="p-2 rounded-xl border ${i === state.physicsPhaseIdx ? 'bg-teal-500/15 border-teal-600/45' : 'bg-white/50 border-white/75'}">
-                  <div class="font-mono text-[10px] font-bold text-teal-800">${ph.short}</div>
-                  <div class="text-[11px] text-slate-800 mt-0.5">${isTH ? ph.th : ph.en}</div>
-                </div>
+                <button type="button" data-phase-pick="${i}" class="text-left p-2 rounded-xl border transition-all cursor-pointer ${i === state.physicsPhaseIdx ? 'bg-teal-500/20 border-teal-600/60 shadow-sm' : 'bg-white/50 border-white/75 hover:bg-white/80'}">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-mono text-[10px] font-bold text-teal-800">${ph.short}</span>
+                    ${state.lockedPhaseIdx === i ? '<span class="font-mono text-[9px] text-sky-700">📌</span>' : ''}
+                  </div>
+                  <div class="text-[10.5px] leading-snug text-slate-800 mt-0.5">${isTH ? ph.th : ph.en}</div>
+                </button>
               `).join('')}
             </div>
             <div class="p-2.5 rounded-xl bg-white/55 border border-white/80 text-[11.5px] text-slate-800">
               <strong class="text-teal-800">${seq.label} (TR ${seq.tr} / TE ${seq.te}):</strong> ${seq.descTH}
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnIslandAutoPhase" type="button" class="island-action-pill ${state.lockedPhaseIdx < 0 ? 'is-active' : ''}">
+                ${state.lockedPhaseIdx < 0 ? '🔄 เล่นครบ 4 ขั้นอัตโนมัติ' : '▶ กลับสู่โหมดอัตโนมัติ'}
+              </button>
               <button id="btnIslandVoice" type="button" class="island-action-pill ${state.voicePlaying ? 'is-voice-playing' : ''}">
                 ${state.voicePlaying ? '⏹ หยุดเสียงบรรยาย' : '🔊 ฟังบรรยายหลักการ MRI'}
               </button>
@@ -2471,6 +2637,18 @@
             </div>
           </div>
         `;
+        islandBodyEl.querySelectorAll('[data-phase-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.phasePick);
+            state.lockedPhaseIdx = state.lockedPhaseIdx === idx ? -1 : idx;
+            if (state.lockedPhaseIdx >= 0) state.physicsPhaseIdx = state.lockedPhaseIdx;
+            renderDynamicIslandBody();
+          });
+        });
+        document.getElementById('btnIslandAutoPhase').addEventListener('click', () => {
+          state.lockedPhaseIdx = -1;
+          renderDynamicIslandBody();
+        });
         document.getElementById('btnIslandClose').addEventListener('click', () => { state.islandExpanded = false; renderDynamicIslandBody(); });
         document.getElementById('btnIslandVoice').addEventListener('click', toggleAiVoice);
         const backOrg = document.getElementById('btnIslandBackOrgan');
@@ -2682,6 +2860,7 @@
       document.getElementById('btnSeqT1').classList.toggle('is-active', state.mriSeq === 'T1-W');
       document.getElementById('btnSeqT2').classList.toggle('is-active', state.mriSeq === 'T2-W');
       document.getElementById('btnSeqFlair').classList.toggle('is-active', state.mriSeq === 'FLAIR');
+      document.getElementById('btnToggleProtons').classList.toggle('is-active', state.showProtons);
 
       document.getElementById('btnMriWin').classList.toggle('is-active', state.mriMode === 'window');
       document.getElementById('btnMriPeel').classList.toggle('is-active', state.mriMode === 'peel');
@@ -2873,7 +3052,14 @@
       const crossDist = Math.abs(state.mriY - state.mriY2);
       const syncPulse = Math.exp(-Math.pow(crossDist / 0.16, 2.0));
 
-      state.physicsPhaseIdx = Math.floor(t * 0.45) % 4;
+      const prevPhaseIdx = state.physicsPhaseIdx;
+      const cycleDur = 4.6; // 4.6 seconds per MRI physics phase
+      const rawPhaseTime = (t % (cycleDur * 4)) / cycleDur;
+      const phaseProgress = state.lockedPhaseIdx >= 0 ? ((t % cycleDur) / cycleDur) : (rawPhaseTime % 1);
+      state.physicsPhaseIdx = state.lockedPhaseIdx >= 0 ? state.lockedPhaseIdx : (Math.floor(rawPhaseTime) % 4);
+      if (prevPhaseIdx !== state.physicsPhaseIdx && state.islandExpanded && state.islandMode === 'mri_physics') {
+        renderDynamicIslandBody();
+      }
       const seq = MRI_SEQUENCES[state.mriSeq] || MRI_SEQUENCES['T2-W'];
       const activeLaserHex = state.coldMode ? 0x38bdf8 : seq.color;
 
@@ -2924,18 +3110,92 @@
         rfWaveMat2.opacity = (1 - rfPhase2) * (0.32 + syncPulse * 0.20);
       }
 
-      // 3. Active Organ Detection & Dynamic Island Compact Status Update
-      let mriHitIdx = -1;
-      let bestDist = 0.10;
-      if (state.scanEnabled && !isFocus) {
-        EIGHT_ORGANS.forEach((org, idx) => {
-          const d = Math.abs(org.yPos - state.mriY);
-          if (d < bestDist) { bestDist = d; mriHitIdx = idx; }
-        });
+      // 2B. Animate 3D Hydrogen Protons (¹H) across the 4 Authentic MRI Physics Phases
+      if (protonRigGroup) {
+        const showP = state.scanEnabled && state.showProtons && !isFocus;
+        protonRigGroup.visible = showP;
+        if (showP) {
+          protonRigGroup.position.y = state.mriY;
+          const phIdx = state.physicsPhaseIdx;
+          const pProg = phaseProgress;
+
+          for (let i = 0; i < protonNodes.length; i++) {
+            const pn = protonNodes[i];
+            const orbAng = pn.baseAngle + t * 0.28;
+            pn.anchor.position.set(
+              Math.cos(orbAng) * pn.radius,
+              pn.yJitter + Math.sin(t * 2.2 + pn.phaseSeed) * 0.008,
+              Math.sin(orbAng) * pn.radius
+            );
+
+            let tiltAngle = 0;
+            let precAngle = t * 4.5 + pn.phaseSeed;
+            let emitAlpha = 0;
+            let emitScale = 1.0;
+
+            if (phIdx === 0) {
+              // Phase 1: Alignment (Random spin smoothly pulled parallel/anti-parallel to B0)
+              const chaosDecay = Math.max(0, 1.0 - pProg * 1.45);
+              const baseTarget = pn.antiParallel ? Math.PI : 0.0;
+              tiltAngle = baseTarget + pn.chaosTiltX * chaosDecay * 0.95;
+              pn.nucMat.color.setHex(0x38bdf8);
+              pn.arrowMat.color.setHex(0xe0f2fe);
+            } else if (phIdx === 1) {
+              // Phase 2: RF Excitation (Larmor 127.7 MHz flips protons ~85 deg & locks coherent phase)
+              const flipAmt = Math.min(1, pProg * 1.8);
+              tiltAngle = flipAmt * (Math.PI * 0.46);
+              precAngle = t * 9.5; // Coherent in-phase Larmor precession!
+              pn.nucMat.color.setHex(0x2dd4bf);
+              pn.arrowMat.color.setHex(0x99f6e4);
+              emitAlpha = Math.sin(pProg * Math.PI) * 0.28;
+              emitScale = 1.0 + (1.0 - (t * 1.4) % 1) * 0.8;
+              pn.emitMat.color.setHex(0x38bdf8);
+            } else if (phIdx === 2) {
+              // Phase 3: T1 / T2 Relaxation (Protons spring back to B0 at distinct tissue rates, emitting RF signal)
+              const t1Rec = Math.min(1, pProg * pn.tissueRate * 1.35);
+              tiltAngle = (1.0 - t1Rec) * (Math.PI * 0.46);
+              precAngle = t * (6.2 + pn.tissueRate * 3.0) + pn.phaseSeed * t1Rec * 2.2; // T2 dephasing
+              pn.nucMat.color.setHex(0x0ea5e9);
+              pn.arrowMat.color.setHex(0xfef08a);
+              const sigWave = ((t * 1.35 + pn.phaseSeed * 0.2) % 1);
+              emitScale = 1.0 + sigWave * 1.65;
+              emitAlpha = (1.0 - sigWave) * (1.0 - t1Rec * 0.45) * 0.72;
+              pn.emitMat.color.setHex(0xfde047);
+            } else {
+              // Phase 4: Image Reconstruction (Gradient X,Y,Z spatial encoding & Fourier slice capture)
+              tiltAngle = 0.14 * Math.sin(t * 5.0 + pn.baseAngle);
+              precAngle = t * 5.0 + pn.baseAngle;
+              pn.nucMat.color.setHex(0x22d3ee);
+              pn.arrowMat.color.setHex(0xffffff);
+              const scanPing = Math.max(0, Math.sin(t * 6.0 - pn.baseAngle * 2.0));
+              emitAlpha = scanPing * 0.45;
+              emitScale = 1.0 + scanPing * 0.75;
+              pn.emitMat.color.setHex(0x2dd4bf);
+            }
+
+            pn.spinPivot.rotation.set(tiltAngle, precAngle, 0, 'YXZ');
+            pn.emitRing.scale.setScalar(emitScale);
+            pn.emitMat.opacity = emitAlpha;
+          }
+
+          if (gradientGridGroup && gradientGridMat) {
+            const gradTargetOp = phIdx === 3 ? (0.48 + Math.sin(t * 6.0) * 0.18) : 0.0;
+            gradientGridMat.opacity += (gradTargetOp - gradientGridMat.opacity) * (1 - Math.exp(-8 * dt));
+            gradientGridGroup.rotation.y = t * 0.35;
+          }
+        }
       }
 
       const cm = Math.round(state.mriY * 100);
       const isTH = state.lang === 'th';
+      let mriHitIdx = -1;
+      if (state.scanEnabled && !isFocus) {
+        let bestDist = 0.085;
+        for (let i = 0; i < EIGHT_ORGANS.length; i++) {
+          const d = Math.abs(EIGHT_ORGANS[i].yPos - state.mriY);
+          if (d < bestDist) { bestDist = d; mriHitIdx = i; }
+        }
+      }
       if (isFocus) {
         const o = EIGHT_ORGANS[state.selectedIndex];
         islandPrimaryEl.textContent = `${o.icon} ${isTH ? o.shortTH : o.shortEN} • CIT ${isTH ? o.citTH : o.citEN}`;
@@ -3112,7 +3372,11 @@
       document.getElementById('btnSeqT1').addEventListener('click', () => { state.mriSeq = 'T1-W'; syncToolbarUI(); if (state.islandExpanded && state.islandMode === 'mri_physics') renderDynamicIslandBody(); });
       document.getElementById('btnSeqT2').addEventListener('click', () => { state.mriSeq = 'T2-W'; syncToolbarUI(); if (state.islandExpanded && state.islandMode === 'mri_physics') renderDynamicIslandBody(); });
       document.getElementById('btnSeqFlair').addEventListener('click', () => { state.mriSeq = 'FLAIR'; syncToolbarUI(); if (state.islandExpanded && state.islandMode === 'mri_physics') renderDynamicIslandBody(); });
-
+      document.getElementById('btnToggleProtons').addEventListener('click', () => {
+        state.showProtons = !state.showProtons;
+        syncToolbarUI();
+        showToast(state.showProtons ? '⚛ เปิดการแสดงผลโปรตอนไฮโดรเจน ¹H (4 ขั้นตอน MRI)' : 'ปิดการแสดงผลโปรตอนไฮโดรเจน ¹H');
+      });
       document.getElementById('btnMriWin').addEventListener('click', () => { state.mriMode = 'window'; syncToolbarUI(); });
       document.getElementById('btnMriPeel').addEventListener('click', () => { state.mriMode = 'peel'; syncToolbarUI(); });
       document.getElementById('btnSpeedSlow').addEventListener('click', () => { state.mriSpeed = 'slow'; syncToolbarUI(); });
@@ -3120,8 +3384,8 @@
       document.getElementById('btnSpeedPause').addEventListener('click', () => { state.mriSpeed = 'pause'; syncToolbarUI(); });
       mriSliderEl.addEventListener('input', (e) => {
         state.mriSpeed = 'pause';
-        state.mriY = parseFloat(e.target.value) / 100;
-        mriReadoutEl.textContent = e.target.value + 'cm';
+        state.mriY = Math.max(0.06, Math.min(BODY_HEIGHT, parseInt(e.target.value, 10) / 100));
+        mriReadoutEl.textContent = Math.round(state.mriY * 100) + 'cm';
         syncToolbarUI();
       });
 
