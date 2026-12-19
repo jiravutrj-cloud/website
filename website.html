@@ -675,20 +675,19 @@
     }
 
     /* ========================================================================
-     * 3A. VITA-LUMINA 3D ANATOMY 9.5 — FULL-BLEED 100VW ARCHITECTURAL BIO-LAB
+     * 3A. VITA-LUMINA 3D ANATOMY 9.5 — ALIGNED ARCHITECTURAL BIO-LAB STAGE
      * ======================================================================== */
     .anatomy95-bleed-section {
       position: relative;
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
-      margin-right: calc(50% - 50vw);
-      padding: 0.75rem clamp(8px, 1.5vw, 22px) 1.25rem !important;
+      width: 100%;
+      margin: 0;
+      padding: 0.75rem 0 1.25rem !important;
       border-bottom: 1px solid var(--hairline);
     }
     .anatomy95-shell {
       position: relative;
       width: 100%;
-      border-radius: 30px;
+      border-radius: 28px;
       overflow: hidden;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(235, 244, 252, 0.42) 100%);
       backdrop-filter: blur(22px) saturate(185%);
@@ -711,7 +710,7 @@
     .anatomy95-viewport {
       position: relative;
       width: 100%;
-      height: clamp(600px, 84svh, 880px);
+      height: clamp(580px, 78svh, 820px);
       background: #9fb0c3;
     }
     .anatomy95-viewport iframe {
@@ -785,9 +784,9 @@
       }
       .neu-card { padding-top: 1.25rem !important; padding-bottom: 1.5rem !important; }
       .mdt-bento-sub { padding-left: 0.75rem; }
-      .anatomy95-bleed-section { padding: 0.5rem 6px 1rem !important; }
+      .anatomy95-bleed-section { padding: 0.5rem 0 1rem !important; }
       .anatomy95-shell { border-radius: 22px; }
-      .anatomy95-viewport { height: clamp(540px, 78svh, 720px); }
+      .anatomy95-viewport { height: clamp(540px, 74svh, 680px); }
       .web-arc-float { width: min(95vw, 420px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
     }
 
@@ -1304,7 +1303,7 @@
           <div class="anatomy95-viewport">
             <iframe
               id="anatomy95Frame"
-              src="./anatomy-2027-studio-demo.html?v=2027356"
+              src="./anatomy-2027-studio-demo.html?v=2027359&embed=1"
               title="Vita-Lumina 3D Anatomy 9.5 — Architectural Bio-Lab 1.65m"
               loading="lazy"
               allow="fullscreen; autoplay"
@@ -3251,7 +3250,7 @@
       }
 
       function boot() {
-        window.__COERJ_WEB_VERSION = '2027.356';
+        window.__COERJ_WEB_VERSION = '2027.357';
         try {
           console.log(
             '%c © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี %c website organ cloud 2.0 (Vita-Lumina 3D Anatomy 9.5) ',
