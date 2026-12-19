@@ -400,6 +400,50 @@
       transform: translateX(-50%) translateY(18px);
     }
 
+    /* Frameless Corner "Return to Overview" Button (Bottom-Right in Focus Mode) */
+    .back-overview-frameless {
+      position: absolute;
+      right: clamp(16px, 2.6vw, 32px);
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      z-index: 26;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: #0b1524;
+      font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      user-select: none;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.92), 0 0 4px rgba(255, 255, 255, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.32s var(--spring), transform 0.36s var(--spring), color 0.2s ease;
+    }
+    .studio-shell.has-selection .back-overview-frameless {
+      opacity: 0.92;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .back-overview-frameless:hover {
+      opacity: 1;
+      color: #0d9488;
+      transform: translateY(-2px);
+    }
+    .back-overview-frameless:active {
+      transform: scale(0.96);
+    }
+    .back-overview-frameless .back-ico {
+      font-size: 16px;
+      line-height: 1;
+      color: #0d9488;
+    }
+
     .seg-group {
       display: inline-flex;
       align-items: center;
@@ -760,6 +804,12 @@
         <span id="mriHeightReadout" class="font-mono text-[10px] w-10 text-right text-slate-200">121cm</span>
       </div>
     </div>
+
+    <!-- Frameless Bottom-Right Return-to-Overview Button (Visible when Organ Focused) -->
+    <button id="btnCornerBackOverview" type="button" class="back-overview-frameless" aria-label="กลับหน้ารวม">
+      <span class="back-ico" aria-hidden="true">↺</span>
+      <span id="cornerBackLbl">กลับหน้ารวม</span>
+    </button>
 
     <!-- Toast Notification -->
     <div id="studioToast" role="status" aria-live="polite">
@@ -2642,6 +2692,9 @@
       if (skeletalGroup) skeletalGroup.visible = state.showSkeletal;
       if (vascularGroup) vascularGroup.visible = state.showVascular;
       if (nervousGroup) nervousGroup.visible = state.showNervous;
+
+      const cornerBackLbl = document.getElementById('cornerBackLbl');
+      if (cornerBackLbl) cornerBackLbl.textContent = isTH ? 'กลับหน้ารวม' : 'Back to Overview';
     }
 
     // ========================================================================
@@ -2725,6 +2778,7 @@
       raycaster = new THREE.Raycaster();
       pointer = new THREE.Vector2();
       let downX = 0, downY = 0;
+      let lastEmptyTapTime = 0, lastEmptyTapX = 0, lastEmptyTapY = 0;
 
       renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
       renderer.domElement.addEventListener('pointermove', (e) => {
@@ -2741,12 +2795,30 @@
         updateOrganHighlights();
       });
       renderer.domElement.addEventListener('pointerup', (e) => {
-        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
-        if (state.selectedIndex >= 0) return;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
         const rect = renderer.domElement.getBoundingClientRect();
         pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
+
+        // In Focus Mode: Double-tap / double-click on empty background space returns to full-body overview
+        if (state.selectedIndex >= 0) {
+          const selEntry = organEntries[state.selectedIndex];
+          const hitOrgan = selEntry ? raycaster.intersectObjects([selEntry.root], true) : [];
+          if (hitOrgan.length === 0) {
+            const now = performance.now();
+            if (now - lastEmptyTapTime < 380 && Math.hypot(e.clientX - lastEmptyTapX, e.clientY - lastEmptyTapY) < 38) {
+              lastEmptyTapTime = 0;
+              clearSelection();
+            } else {
+              lastEmptyTapTime = now;
+              lastEmptyTapX = e.clientX;
+              lastEmptyTapY = e.clientY;
+            }
+          }
+          return;
+        }
+
         const hits = raycaster.intersectObjects(organEntries.map((en) => en.root), true);
         if (hits.length > 0 && typeof hits[0].object.userData.organIndex === 'number') {
           selectOrgan(hits[0].object.userData.organIndex);
@@ -2986,6 +3058,9 @@
         if (state.selectedIndex < 0) state.islandMode = 'mri_physics';
         renderDynamicIslandBody();
       });
+
+      // Frameless Bottom-Right Return-to-Overview Button
+      document.getElementById('btnCornerBackOverview').addEventListener('click', clearSelection);
 
       // Calibrate Panel
       document.getElementById('btnCalibrateRig').addEventListener('click', () => { state.calPanelOpen = !state.calPanelOpen; syncToolbarUI(); });
