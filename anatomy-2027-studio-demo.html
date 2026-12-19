@@ -615,16 +615,6 @@
     <!-- 3D Projected Anatomical Landmark Pins -->
     <div id="pinOverlayLayer" aria-live="polite"></div>
 
-    <!-- Hidden File Input & Drag-Drop Overlay -->
-    <input id="inpModel3dFile" type="file" accept=".rj3d,.glb,.gltf" class="hidden" />
-    <div id="dropZoneOverlay" aria-hidden="true">
-      <div class="space-y-2 px-6">
-        <div class="text-4xl">🧊</div>
-        <div class="text-lg font-semibold text-teal-300">วางไฟล์ .GLB หรือ .RJ3D คุณฌิชาเพื่อโหลดเข้าสู่ Architectural Bio-Lab 9.5</div>
-        <div class="text-xs text-slate-300">ระบบจะบันทึกไฟล์ใน IndexedDB อัตโนมัติและจัดวางตามมาตรฐาน 1.65 ม.</div>
-      </div>
-    </div>
-
     <!-- Minimal Top-Left Brand Corner -->
     <div class="brand-corner">
       <div class="font-mono text-[9px] font-semibold tracking-[0.14em] uppercase text-slate-700">
@@ -657,15 +647,8 @@
       </section>
     </div>
 
-    <!-- Prompt Pill when Nicha model is not yet loaded -->
-    <div id="nichaPromptPill" role="button" tabindex="0">
-      <span>🧊</span>
-      <span>คลิกหรือลากไฟล์ <strong>Nicha_Anatomy_Only.glb / .rj3d</strong> มาวางเพื่อสวมร่าง X-Ray 1.65 ม.</span>
-    </div>
-
     <!-- Compact Top-Right Tool Pills -->
     <div class="tools-corner">
-      <button id="btnLoadModel3d" type="button" class="tool-pill">🧊 โหลด .RJ3D/.GLB</button>
       <button id="btnCalibrateRig" type="button" class="tool-pill">🎯 จูนตำแหน่งร่าง</button>
       <button id="btnSysSkeletal" type="button" class="tool-pill is-active">🦴 กระดูก</button>
       <button id="btnSysVascular" type="button" class="tool-pill is-active">🩸 หลอดเลือด</button>
@@ -727,6 +710,11 @@
         <span class="w-16">💇 ผมหน้า-หลัง</span>
         <input id="calHairZ" type="range" min="-20" max="20" step="0.5" value="0.0" disabled />
         <span id="calHairZVal" class="font-mono text-[10px] w-11 text-right">0.0cm</span>
+      </div>
+      <div class="cal-row">
+        <span class="w-16">💪 แนบแขน</span>
+        <input id="calArmTuck" type="range" min="0" max="100" step="1" value="82" disabled />
+        <span id="calArmTuckVal" class="font-mono text-[10px] w-11 text-right">82%</span>
       </div>
 
       <div class="flex items-center gap-1.5 pt-1">
@@ -807,6 +795,7 @@
       eyeOffsetY: -0.8,
       hairOffsetY: 0.0,
       hairOffsetZ: 0.0,
+      armTuck: 82,
       locked: true
     };
     const calState = (() => {
@@ -1111,6 +1100,7 @@
       mriMode: 'window',
       mriSpeed: 'slow',
       mriY: 1.21,
+      mriY2: 0.52,
       mriDir: -1,
       physicsPhaseIdx: 0,
       hasNichaModel: false,
@@ -1142,10 +1132,12 @@
     }
 
     // ========================================================================
-    // 4. CRYSTAL FRESNEL X-RAY SHADER + OCEAN-BLUE AMBIENT MRI ILLUMINATION
+    // 4. CRYSTAL FRESNEL X-RAY SHADER + DUAL OCEAN-BLUE AMBIENT MRI ILLUMINATION
     // ========================================================================
     const mriUniforms = {
       uMriY: { value: 1.21 },
+      uMriY2: { value: 0.52 },
+      uMriSyncPulse: { value: 0.0 },
       uMriActive: { value: 1.0 },
       uMriMode: { value: 0.0 },
       uBodyAlpha: { value: 1.0 },
@@ -1159,6 +1151,8 @@
         side: THREE.DoubleSide,
         uniforms: {
           uMriY: mriUniforms.uMriY,
+          uMriY2: mriUniforms.uMriY2,
+          uMriSyncPulse: mriUniforms.uMriSyncPulse,
           uMriActive: mriUniforms.uMriActive,
           uMriMode: mriUniforms.uMriMode,
           uBodyAlpha: mriUniforms.uBodyAlpha,
@@ -1178,6 +1172,8 @@
         `,
         fragmentShader: `
           uniform float uMriY;
+          uniform float uMriY2;
+          uniform float uMriSyncPulse;
           uniform float uMriActive;
           uniform float uMriMode;
           uniform float uBodyAlpha;
@@ -1189,28 +1185,34 @@
             float ndv = abs(dot(normalize(vNormalW), normalize(vViewDir)));
             float fresnel = pow(1.0 - clamp(ndv, 0.0, 1.0), 2.15);
 
-            // Crystal-clear silvery-slate X-Ray base (matches Screenshot 2, never solid green)
+            // Crystal-clear silvery-slate X-Ray base
             vec3 baseColor = mix(vec3(0.76, 0.84, 0.88), vec3(0.08, 0.42, 0.46), fresnel);
             float alpha = (0.045 + fresnel * 0.48) * uBodyAlpha;
 
-            // Soft Ocean-Blue Ambient Light Illumination where MRI scan hits the model
-            float distY = abs(vWorldPos.y - uMriY);
-            float ambientBand = exp(-pow(distY / 0.14, 2.0)) * uMriActive;
-            float coreBeam = exp(-pow(distY / 0.022, 2.0)) * uMriActive;
+            // Dual Harmonized Ocean-Blue Ambient Light Bands (Ring 1 + Ring 2)
+            float distY1 = abs(vWorldPos.y - uMriY);
+            float distY2 = abs(vWorldPos.y - uMriY2);
+            float ambientBand1 = exp(-pow(distY1 / 0.145, 2.0)) * uMriActive;
+            float ambientBand2 = exp(-pow(distY2 / 0.155, 2.0)) * uMriActive * 0.92;
+            float coreBeam1 = exp(-pow(distY1 / 0.022, 2.0)) * uMriActive;
+            float coreBeam2 = exp(-pow(distY2 / 0.024, 2.0)) * uMriActive * 0.88;
+
+            float ambientBand = clamp(ambientBand1 + ambientBand2, 0.0, 1.30);
+            float coreBeam = clamp(coreBeam1 + coreBeam2, 0.0, 1.25);
             vec3 oceanGlow = mix(vec3(0.02, 0.56, 0.84), uLaserColor, 0.55);
 
             // Window / Peel transparency behavior
             if (uMriActive > 0.5) {
               if (uMriMode > 0.5 && vWorldPos.y < uMriY - 0.03) {
                 alpha *= 0.22;
-              } else if (uMriMode <= 0.5 && distY < 0.10) {
+              } else if (uMriMode <= 0.5 && min(distY1, distY2) < 0.10) {
                 alpha *= 0.65;
               }
             }
 
-            vec3 finalCol = mix(baseColor, oceanGlow, clamp(ambientBand * 0.85, 0.0, 0.92));
-            finalCol += vec3(0.22, 0.84, 0.98) * (ambientBand * 0.48 + coreBeam * 0.72);
-            alpha = clamp(alpha + ambientBand * 0.24 + coreBeam * 0.28, 0.0, 0.88) * uBodyAlpha;
+            vec3 finalCol = mix(baseColor, oceanGlow, clamp(ambientBand * 0.86, 0.0, 0.94));
+            finalCol += vec3(0.24, 0.86, 1.0) * (ambientBand * (0.48 + uMriSyncPulse * 0.22) + coreBeam * 0.72);
+            alpha = clamp(alpha + ambientBand * 0.24 + coreBeam * 0.26, 0.0, 0.90) * uBodyAlpha;
 
             if (alpha < 0.01) discard;
             gl_FragColor = vec4(finalCol, alpha);
@@ -1235,6 +1237,17 @@
     let leftEyeGroup = null, rightEyeGroup = null;
     let liveHoloWalls = null;
     let mriRigGroup = null, mriAmbientDiscMat = null, mriRingMat = null, rfWaveRing = null, rfWaveMat = null, mriAmbientLight = null;
+    let mriRigGroup2 = null, mriAmbientDiscMat2 = null, mriRingMat2 = null, rfWaveRing2 = null, rfWaveMat2 = null, mriAmbientLight2 = null;
+
+    const overviewCamPos = new THREE.Vector3(0, 1.08, 2.86);
+    const overviewTarget = new THREE.Vector3(0, 0.90, 0);
+    const focusCenterPos = new THREE.Vector3(0, 0.96, 0.16);
+    const camGoalPos = overviewCamPos.clone();
+    const camGoalTarget = overviewTarget.clone();
+    let camLerpActive = false;
+    const pinDomNodes = [];
+    let lastHoloDrawTime = -1;
+    let rafId = null;
 
     const nichaRig = {
       pivot: null,
@@ -1243,25 +1256,14 @@
       baseCenter: new THREE.Vector3(),
       baseMinY: 0,
       meshEntries: [],
-      hairMeshes: []
+      hairMeshes: [],
+      armBones: []
     };
 
-    const overviewCamPos = new THREE.Vector3(0, 1.06, 2.95);
-    const overviewTarget = new THREE.Vector3(0, 0.92, 0);
-    const focusCenterPos = new THREE.Vector3(0, 0.94, 0);
-    const camGoalPos = overviewCamPos.clone();
-    const camGoalTarget = overviewTarget.clone();
-    let camLerpActive = false;
-
-    const pinDomNodes = [];
-    let rafId = null;
-    let lastHoloDrawTime = -1;
-    let labTempCur = 37.0;
-
     // ========================================================================
-    // 6. SMOKED-GLASS CURVED HOLOGRAPHIC WALLS (NON-MIRRORED UV)
+    // 6. CURVED SMOKED-GLASS HOLOGRAPHIC WALLS (VITALS, 3.0T DICOM, MATRIX)
     // ========================================================================
-    function createSmokedGlassWall(w, h, radius, thetaLength, panelH, yCenter, centerAngle) {
+    function createSmokedGlassWall(w, h, radius, arcRad, heightM, yCenter, thetaCenter) {
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
@@ -1269,15 +1271,9 @@
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
 
-      const geo = new THREE.CylinderGeometry(
-        radius, radius, panelH, 32, 1, true,
-        centerAngle - thetaLength * 0.5, thetaLength
-      );
-      // Flip U coordinate so text reads left-to-right from inside the curved screen
+      const geo = new THREE.CylinderGeometry(radius, radius, heightM, 28, 1, true, thetaCenter - arcRad * 0.5, arcRad);
       const uv = geo.attributes.uv;
-      for (let i = 0; i < uv.count; i++) {
-        uv.setX(i, 1.0 - uv.getX(i));
-      }
+      for (let i = 0; i < uv.count; i++) uv.setX(i, 1.0 - uv.getX(i));
       uv.needsUpdate = true;
 
       const mat = new THREE.MeshBasicMaterial({
@@ -1292,22 +1288,250 @@
       return { canvas, ctx, texture, mesh, w, h };
     }
 
-    // ========================================================================
-    // 8. BUILD OCEAN-BLUE AMBIENT MRI LIGHT RIG (ZERO VERTICAL LINES)
-    // ========================================================================
-    function buildMriPhysicsRig() {
-      mriRigGroup = new THREE.Group();
+    function drawLeftVitalsWall(wall, t) {
+      const { ctx, w, h, texture } = wall;
+      ctx.fillStyle = 'rgba(7, 16, 28, 0.94)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
 
-      // Soft Feathered Ocean-Blue Ambient Light Halo Disc (Shader-based, no hard edges)
-      mriAmbientDiscMat = new THREE.ShaderMaterial({
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '700 15px JetBrains Mono, monospace';
+      ctx.fillText('VITALS & HEMODYNAMICS // LIVE', 18, 30);
+      ctx.fillStyle = state.coldMode ? '#7dd3fc' : '#2dd4bf';
+      ctx.font = '600 12px JetBrains Mono, monospace';
+      ctx.fillText(state.coldMode ? 'HYPOTHERMIC 2–4°C' : 'NORMOTHERMIC 37°C', w - 160, 30);
+
+      // ECG Lead II
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px JetBrains Mono, monospace';
+      ctx.fillText('ECG LEAD II', 18, 66);
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = '700 22px JetBrains Mono, monospace';
+      ctx.fillText(state.coldMode ? '32 BPM' : '72 BPM', 225, 68);
+
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      const rate = state.coldMode ? 0.42 : 1.0;
+      for (let x = 18; x < 310; x += 3) {
+        const cyc = (((x * 0.015 - t * 1.15 * rate) % 1) + 1) % 1;
+        const val = 0.14 * Math.exp(-Math.pow((cyc - 0.16) / 0.03, 2))
+          + 0.95 * Math.exp(-Math.pow((cyc - 0.28) / 0.014, 2))
+          - 0.22 * Math.exp(-Math.pow((cyc - 0.31) / 0.014, 2))
+          + 0.24 * Math.exp(-Math.pow((cyc - 0.50) / 0.05, 2));
+        const y = 122 - val * 38;
+        if (x === 18) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Arterial Pressure
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '600 12px JetBrains Mono, monospace';
+      ctx.fillText('ABP ARTERIAL', 18, 174);
+      ctx.fillText(state.coldMode ? '68/42 mmHg' : '120/80 mmHg', 206, 174);
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = 18; x < 310; x += 3) {
+        const ph = (x * 0.05 - t * 4.2 * rate);
+        const y = 216 - (Math.sin(ph) * 14 + Math.sin(ph * 2) * 5);
+        if (x === 18) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Capnography
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '600 12px JetBrains Mono, monospace';
+      ctx.fillText('CAPNOGRAPHY EtCO2', 18, 266);
+      ctx.fillText('38 mmHg', 238, 266);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let x = 18; x < 310; x += 4) {
+        const cyc = (((x * 0.012 - t * 0.45) % 1) + 1) % 1;
+        const y = cyc < 0.52 ? 286 : 314;
+        if (x === 18) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Temperature & Perfusion Gauge
+      const gx = 415, gy = 182, gr = 68;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = state.coldMode ? '#38bdf8' : '#2dd4bf';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(gx, gy, gr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.92); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 26px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.coldMode ? '3.2°C' : '37.0°C', gx, gy + 6);
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.fillText('PERFUSION 99%', gx, gy + 28);
+      ctx.textAlign = 'left';
+
+      texture.needsUpdate = true;
+    }
+
+    function drawCenterMriDicomWall(wall, t, yMeters) {
+      const { ctx, w, h, texture } = wall;
+      const yCm = Math.round(yMeters * 100);
+      const seq = MRI_SEQUENCES[state.mriSeq] || MRI_SEQUENCES['T2-W'];
+      const phase = MRI_PHYSICS_PHASES[state.physicsPhaseIdx];
+
+      ctx.fillStyle = 'rgba(7, 16, 28, 0.94)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '700 14px JetBrains Mono, monospace';
+      ctx.fillText(`3.0T MRI AXIAL DICOM // ${seq.label} • 127.7 MHz`, 18, 28);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`Y = ${yCm} CM`, w - 98, 28);
+
+      // Axial Cross-Section Viewport
+      const cx = 148, cy = 172;
+      ctx.fillStyle = '#050b14';
+      ctx.beginPath(); ctx.ellipse(cx, cy, 98, 82, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = seq.hex;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      let sliceName = 'ABDOMINAL / PELVIC CROSS-SECTION';
+      const bright = state.mriSeq === 'T2-W' ? '#e2e8f0' : (state.mriSeq === 'T1-W' ? '#94a3b8' : '#7dd3fc');
+      if (yCm >= 142) {
+        sliceName = 'CRANIAL / ORBITS & OPTIC NERVE';
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.ellipse(cx, cy, 70, 62, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = bright;
+        ctx.beginPath(); ctx.ellipse(cx - 24, cy - 20, 14, 16, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 24, cy - 20, 14, 16, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (yCm >= 115) {
+        sliceName = 'THORAX: HEART CHAMBERS & BILATERAL LUNGS';
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.ellipse(cx - 38, cy, 28, 48, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 38, cy, 28, 48, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.ellipse(cx + 8, cy - 4, 24, 26, -0.2, 0, Math.PI * 2); ctx.fill();
+      } else if (yCm >= 100) {
+        sliceName = 'UPPER ABDOMEN: LIVER, PANCREAS & KIDNEYS';
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.ellipse(cx - 28, cy - 12, 38, 24, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.ellipse(cx - 32, cy + 32, 14, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 32, cy + 28, 14, 18, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        sliceName = 'MID-ABDOMEN: SMALL INTESTINE & ILIAC';
+        ctx.fillStyle = bright;
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath(); ctx.arc(cx + k * 24, cy - 10, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + k * 24, cy + 16, 11, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // T1 / T2 Relaxation Curves
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.fillText('T₁ / T₂ RELAXATION CURVES', 274, 72);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const px = 274 + i * 5.2;
+        const py = 172 - (1 - Math.exp(-i / 13)) * 82;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const px = 274 + i * 5.2;
+        const py = 172 - Math.exp(-i / 14) * 82;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 11.5px JetBrains Mono, monospace';
+      ctx.fillText('B₀ FIELD  : 3.0 TESLA', 274, 212);
+      ctx.fillText('LARMOR ω₀ : 127.7 MHz', 274, 232);
+      ctx.fillText(`TR / TE   : ${seq.tr} / ${seq.te}`, 274, 252);
+      ctx.fillStyle = '#5eead4';
+      ctx.fillText(`PHASE: ${phase.short}`, 274, 274);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.fillText(`SLICE: ${sliceName}`, 18, h - 18);
+
+      texture.needsUpdate = true;
+    }
+
+    function drawRightMatrixWall(wall, t, activeIdx) {
+      const { ctx, w, h, texture } = wall;
+      ctx.fillStyle = 'rgba(7, 16, 28, 0.94)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '700 15px JetBrains Mono, monospace';
+      ctx.fillText('ORGAN CLOUD 2.0 // 8-ORGAN MATRIX', 18, 30);
+
+      // DNA Helix Accent
+      for (let i = 0; i < 24; i++) {
+        const x = 26 + i * 11;
+        const y1 = 68 + Math.sin(i * 0.45 + t * 2.2) * 14;
+        const y2 = 68 - Math.sin(i * 0.45 + t * 2.2) * 14;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(x, y1, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2dd4bf'; ctx.beginPath(); ctx.arc(x, y2, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      EIGHT_ORGANS.forEach((org, idx) => {
+        const y = 122 + idx * 26;
+        const isAct = idx === activeIdx;
+        ctx.fillStyle = isAct ? '#2dd4bf' : '#cbd5e1';
+        ctx.font = isAct ? '700 12px JetBrains Mono, monospace' : '500 11px JetBrains Mono, monospace';
+        ctx.fillText(org.shortEN.toUpperCase(), 18, y);
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.fillRect(156, y - 10, 260, 10);
+        const fillW = 195 + Math.sin(t * 1.4 + idx) * 24 + (isAct ? 28 : 0);
+        ctx.fillStyle = org.tele.col;
+        ctx.fillRect(156, y - 10, Math.min(260, fillW), 10);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 10px JetBrains Mono, monospace';
+        ctx.fillText(org.citEN, 428, y);
+      });
+
+      texture.needsUpdate = true;
+    }
+
+    // ========================================================================
+    // 8. BUILD DUAL HARMONIZED OCEAN-BLUE AMBIENT MRI RINGS (RING 1 + RING 2)
+    // ========================================================================
+    function createOceanAmbientDiscMat(innerHex, rimHex) {
+      return new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         uniforms: {
-          uColorInner: { value: new THREE.Color(0x0284c7) },
-          uColorRim:   { value: new THREE.Color(0x22d3ee) },
-          uTime:       { value: 0.0 }
+          uColorInner: { value: new THREE.Color(innerHex) },
+          uColorRim:   { value: new THREE.Color(rimHex) },
+          uTime:       { value: 0.0 },
+          uSyncBoost:  { value: 0.0 }
         },
         vertexShader: `
           varying vec2 vUv;
@@ -1320,356 +1544,82 @@
           uniform vec3 uColorInner;
           uniform vec3 uColorRim;
           uniform float uTime;
+          uniform float uSyncBoost;
           varying vec2 vUv;
           void main() {
             float r = length(vUv - vec2(0.5)) * 2.0;
             if (r > 1.0) discard;
-            float softFill = smoothstep(1.0, 0.0, r) * 0.22;
-            float ringGlow = exp(-pow((r - 0.74) / 0.14, 2.0)) * 0.68;
+            float softFill = smoothstep(1.0, 0.0, r) * (0.20 + uSyncBoost * 0.14);
+            float ringGlow = exp(-pow((r - 0.76) / 0.14, 2.0)) * (0.68 + uSyncBoost * 0.30);
             float pulse = 0.92 + 0.08 * sin(uTime * 3.2);
             vec3 col = mix(uColorInner, uColorRim, clamp(ringGlow * 1.2, 0.0, 1.0));
             float alpha = (softFill + ringGlow) * smoothstep(1.0, 0.86, r) * pulse;
-            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.78));
+            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.84));
           }
         `
       });
+    }
+
+    function buildMriPhysicsRig() {
+      // --- RING 1: Primary Upper/Axial Ocean-Blue Ambient MRI Ring ---
+      mriRigGroup = new THREE.Group();
+      mriAmbientDiscMat = createOceanAmbientDiscMat(0x0284c7, 0x22d3ee);
       const ambientDisc = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), mriAmbientDiscMat);
       ambientDisc.rotation.x = -Math.PI / 2;
       mriRigGroup.add(ambientDisc);
 
-      // Subtle Luminous Ocean-Blue Core Ring
       mriRingMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+        color: 0x38bdf8, transparent: true, opacity: 0.74, blending: THREE.AdditiveBlending, depthWrite: false
       });
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.0036, 12, 64), mriRingMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.0038, 12, 64), mriRingMat);
       ring.rotation.x = Math.PI / 2;
       mriRigGroup.add(ring);
 
-      // Soft Expanding Ocean-Blue Ambient Ripple Wave
       rfWaveMat = new THREE.MeshBasicMaterial({
         color: 0x06b6d4, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false
       });
-      rfWaveRing = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.0024, 10, 48), rfWaveMat);
+      rfWaveRing = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.0024, 10, 48), rfWaveMat);
       rfWaveRing.rotation.x = Math.PI / 2;
       mriRigGroup.add(rfWaveRing);
 
-      // Dynamic Ocean-Blue Point Light casting real ambient light onto organs & pedestal
-      mriAmbientLight = new THREE.PointLight(0x06b6d4, 1.45, 1.65, 1.8);
+      mriAmbientLight = new THREE.PointLight(0x06b6d4, 1.35, 1.65, 1.8);
       mriAmbientLight.position.set(0, 0.02, 0.18);
       mriRigGroup.add(mriAmbientLight);
 
       mriRigGroup.position.y = state.mriY;
       scene.add(mriRigGroup);
-    }
 
-    function drawLeftVitalsWall(wall, t, activeIdx) {
-      const { ctx: g, w, h } = wall;
-      const isCold = state.coldMode;
-      const accent = isCold ? '#38bdf8' : '#2dd4bf';
-      const bpm = isCold ? 28 : (activeIdx === 1 ? 82 : 72);
-      labTempCur += ((isCold ? 3.2 : 37.0) - labTempCur) * 0.08;
+      // --- RING 2: Secondary Counter-Phase Ocean-Blue Ambient MRI Ring (Replaces Dark Floor Pedestal) ---
+      mriRigGroup2 = new THREE.Group();
+      mriAmbientDiscMat2 = createOceanAmbientDiscMat(0x0369a1, 0x38bdf8);
+      const ambientDisc2 = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08), mriAmbientDiscMat2);
+      ambientDisc2.rotation.x = -Math.PI / 2;
+      mriRigGroup2.add(ambientDisc2);
 
-      g.clearRect(0, 0, w, h);
-      g.fillStyle = 'rgba(10, 18, 30, 0.88)';
-      g.fillRect(0, 0, w, h);
-      g.strokeStyle = isCold ? 'rgba(56,189,248,0.5)' : 'rgba(45,212,191,0.45)';
-      g.lineWidth = 2;
-      g.strokeRect(8, 8, w - 16, h - 16);
-
-      g.fillStyle = 'rgba(20, 184, 166, 0.16)';
-      g.fillRect(14, 14, w - 28, 34);
-      g.fillStyle = '#f8fafc'; g.font = 'bold 14px monospace';
-      g.fillText('VITALS & HEMODYNAMICS // LIVE', 22, 36);
-      g.fillStyle = accent; g.font = 'bold 11.5px monospace';
-      g.fillText(isCold ? 'HYPOTHERMIC 2-4°C' : 'NORMOTHERMIC 37°C', w - 168, 36);
-
-      const waveW = w - 204;
-      const rate = isCold ? 0.42 : 1.0;
-
-      // ECG Lead II
-      g.fillStyle = '#2dd4bf'; g.font = 'bold 12px monospace';
-      g.fillText('ECG LEAD II', 22, 76);
-      g.font = 'bold 19px monospace';
-      g.fillText(bpm + ' BPM', waveW - 76, 78);
-      g.strokeStyle = isCold ? '#38bdf8' : '#2dd4bf'; g.lineWidth = 2.5;
-      g.beginPath();
-      for (let i = 0; i <= 84; i++) {
-        const f = i / 84, x = 22 + f * (waveW - 22);
-        const cyc = (((t * rate - (1 - f) * 2.4) * 1.2) % 1 + 1) % 1;
-        const ecg = 0.16 * Math.exp(-Math.pow((cyc - 0.12) / 0.03, 2))
-          + 0.96 * Math.exp(-Math.pow((cyc - 0.22) / 0.015, 2))
-          - 0.26 * Math.exp(-Math.pow((cyc - 0.25) / 0.014, 2))
-          + 0.24 * Math.exp(-Math.pow((cyc - 0.42) / 0.05, 2));
-        const y = 122 - ecg * 36;
-        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.stroke();
-
-      // Arterial BP
-      g.fillStyle = '#fb7185'; g.font = 'bold 12px monospace';
-      g.fillText('ABP ARTERIAL', 22, 166);
-      g.fillText(isCold ? '65/42 mmHg' : '120/80 mmHg', waveW - 96, 166);
-      g.strokeStyle = '#fb7185'; g.lineWidth = 2.2;
-      g.beginPath();
-      for (let i = 0; i <= 84; i++) {
-        const f = i / 84, x = 22 + f * (waveW - 22);
-        const cyc = (((t * rate - (1 - f) * 2.4) * 1.2) % 1 + 1) % 1;
-        const abp = Math.exp(-Math.pow((cyc - 0.24) / 0.09, 2)) * 0.85
-          + Math.exp(-Math.pow((cyc - 0.44) / 0.11, 2)) * 0.36;
-        const y = 212 - abp * 32;
-        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.stroke();
-
-      // Capnography EtCO2
-      g.fillStyle = '#fde047'; g.font = 'bold 12px monospace';
-      g.fillText('CAPNOGRAPHY EtCO2', 22, 254);
-      g.fillText(isCold ? '24 mmHg' : '38 mmHg', waveW - 72, 254);
-      g.strokeStyle = '#fde047'; g.lineWidth = 2.0;
-      g.beginPath();
-      for (let i = 0; i <= 84; i++) {
-        const f = i / 84, x = 22 + f * (waveW - 22);
-        const cyc = (((t * rate - (1 - f) * 3.6) * 0.35) % 1 + 1) % 1;
-        const cap = cyc < 0.45 ? 0.05 : (cyc < 0.88 ? 0.84 : 0.05);
-        const y = 300 - cap * 32;
-        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.stroke();
-
-      // Perfusion Thermal Ring
-      const gx = w - 96, gy = 172, gr = 60;
-      g.strokeStyle = 'rgba(148,163,184,0.22)'; g.lineWidth = 8;
-      g.beginPath(); g.arc(gx, gy, gr, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = accent; g.lineWidth = 8;
-      g.beginPath(); g.arc(gx, gy, gr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.08, labTempCur / 40)); g.stroke();
-      g.fillStyle = '#f8fafc'; g.font = 'bold 23px monospace'; g.textAlign = 'center';
-      g.fillText(labTempCur.toFixed(1) + '°C', gx, gy + 6);
-      g.fillStyle = accent; g.font = '10.5px monospace';
-      g.fillText(isCold ? 'COLD CHAIN' : 'PERFUSION 99%', gx, gy + 24);
-      g.textAlign = 'left';
-      wall.texture.needsUpdate = true;
-    }
-
-    // CENTER PANEL: REAL 3.0T MRI AXIAL DICOM CROSS-SECTION & T1/T2 RELAXATION CURVES
-    function drawCenterMriDicomWall(wall, t, scanY) {
-      const { ctx: g, w, h } = wall;
-      const seq = MRI_SEQUENCES[state.mriSeq] || MRI_SEQUENCES['T2-W'];
-      const cm = Math.max(0, Math.min(165, Math.round(scanY * 100)));
-      const isT1 = state.mriSeq === 'T1-W';
-      const isT2 = state.mriSeq === 'T2-W';
-
-      g.clearRect(0, 0, w, h);
-      g.fillStyle = 'rgba(8, 15, 26, 0.92)';
-      g.fillRect(0, 0, w, h);
-      g.strokeStyle = seq.hex; g.lineWidth = 2;
-      g.strokeRect(8, 8, w - 16, h - 16);
-
-      // Header
-      g.fillStyle = 'rgba(255,255,255,0.06)';
-      g.fillRect(14, 14, w - 28, 34);
-      g.fillStyle = '#f8fafc'; g.font = 'bold 13px monospace';
-      g.fillText('3.0T MRI AXIAL DICOM // ' + seq.label + ' • 127.7 MHz', 22, 35);
-      g.fillStyle = seq.hex;
-      g.fillText('Y = ' + cm + ' CM', w - 98, 35);
-
-      // Left half: Procedural Grayscale Axial MRI Cross-Section
-      const cx = 148, cy = 176;
-      g.fillStyle = '#020408';
-      g.fillRect(22, 58, 252, 232);
-      g.strokeStyle = 'rgba(148,163,184,0.28)'; g.lineWidth = 1;
-      g.strokeRect(22, 58, 252, 232);
-
-      // Grayscale tissue contrast palette per sequence (T1-W vs T2-W vs FLAIR)
-      const fatCol   = isT1 ? '#e2e8f0' : (isT2 ? '#cbd5e1' : '#94a3b8');
-      const fluidCol = isT1 ? '#1e293b' : (isT2 ? '#f8fafc' : '#0f172a');
-      const organCol = isT1 ? '#94a3b8' : (isT2 ? '#64748b' : '#7c8ea6');
-      const boneCol  = '#090d14';
-
-      // Body contour ellipse
-      const isHead = cm >= 140;
-      const rx = isHead ? 54 : 92;
-      const ry = isHead ? 68 : 62;
-      g.fillStyle = fatCol;
-      g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#334155';
-      g.beginPath(); g.ellipse(cx, cy, rx - 7, ry - 7, 0, 0, Math.PI * 2); g.fill();
-
-      let sliceLabel = 'PELVIC / LOWER LIMB';
-      if (cm >= 145) {
-        sliceLabel = 'CRANIAL / ORBITS & OPTIC NERVE';
-        // Skull cortical dark ring + brain parenchyma + ventricles + eyeballs
-        g.fillStyle = boneCol;
-        g.beginPath(); g.ellipse(cx, cy + 4, 46, 56, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = organCol;
-        g.beginPath(); g.ellipse(cx, cy + 4, 40, 50, 0, 0, Math.PI * 2); g.fill();
-        // Ventricles (CSF)
-        g.fillStyle = fluidCol;
-        g.beginPath(); g.ellipse(cx - 8, cy + 4, 5, 14, -0.2, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.ellipse(cx + 8, cy + 4, 5, 14, 0.2, 0, Math.PI * 2); g.fill();
-        // Bilateral Orbits (Vitreous humor)
-        g.fillStyle = fluidCol;
-        g.beginPath(); g.arc(cx - 20, cy - 42, 11, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(cx + 20, cy - 42, 11, 0, Math.PI * 2); g.fill();
-      } else if (cm >= 114) {
-        sliceLabel = 'THORAX: HEART, LUNGS & VERTEBRA';
-        // Lungs (air = dark)
-        g.fillStyle = '#070b12';
-        g.beginPath(); g.ellipse(cx - 38, cy, 34, 44, 0.12, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.ellipse(cx + 38, cy, 30, 42, -0.12, 0, Math.PI * 2); g.fill();
-        // Heart (anterior-left)
-        g.fillStyle = organCol;
-        g.beginPath(); g.ellipse(cx + 12, cy - 12, 24, 28, -0.3, 0, Math.PI * 2); g.fill();
-        g.fillStyle = fluidCol;
-        g.beginPath(); g.arc(cx + 14, cy - 10, 9, 0, Math.PI * 2); g.fill();
-        // Descending Aorta & Spine
-        g.fillStyle = fluidCol; g.beginPath(); g.arc(cx + 6, cy + 20, 7, 0, Math.PI * 2); g.fill();
-        g.fillStyle = boneCol; g.beginPath(); g.arc(cx, cy + 38, 13, 0, Math.PI * 2); g.fill();
-      } else if (cm >= 106) {
-        sliceLabel = 'UPPER ABDOMEN: LIVER, SPLEEN & AORTA';
-        // Liver (right side = left of DICOM image)
-        g.fillStyle = organCol;
-        g.beginPath(); g.ellipse(cx - 34, cy - 4, 42, 34, -0.2, 0, Math.PI * 2); g.fill();
-        // Gallbladder
-        g.fillStyle = fluidCol;
-        g.beginPath(); g.arc(cx - 18, cy - 28, 7, 0, Math.PI * 2); g.fill();
-        // Spleen
-        g.fillStyle = '#7c8ea6';
-        g.beginPath(); g.ellipse(cx + 52, cy + 12, 18, 24, 0.3, 0, Math.PI * 2); g.fill();
-        // Aorta + Vertebra
-        g.fillStyle = fluidCol; g.beginPath(); g.arc(cx + 6, cy + 16, 7, 0, Math.PI * 2); g.fill();
-        g.fillStyle = boneCol; g.beginPath(); g.arc(cx, cy + 36, 13, 0, Math.PI * 2); g.fill();
-      } else if (cm >= 98) {
-        sliceLabel = 'RETROPERITONEAL: PANCREAS & KIDNEYS';
-        // Kidneys
-        g.fillStyle = organCol;
-        g.beginPath(); g.ellipse(cx - 36, cy + 20, 18, 22, 0.3, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.ellipse(cx + 36, cy + 18, 18, 22, -0.3, 0, Math.PI * 2); g.fill();
-        // Pancreas
-        g.fillStyle = '#cbd5e1';
-        g.beginPath(); g.ellipse(cx + 4, cy - 8, 36, 10, -0.15, 0, Math.PI * 2); g.fill();
-        // Aorta + IVC + Vertebra
-        g.fillStyle = fluidCol; g.beginPath(); g.arc(cx + 6, cy + 12, 6, 0, Math.PI * 2); g.fill();
-        g.fillStyle = boneCol; g.beginPath(); g.arc(cx, cy + 34, 13, 0, Math.PI * 2); g.fill();
-      } else {
-        sliceLabel = 'MID-ABDOMEN: SMALL INTESTINE & ILIAC';
-        // Small intestine coils
-        for (let k = 0; k < 7; k++) {
-          const bx = cx - 44 + (k % 4) * 28;
-          const by = cy - 20 + Math.floor(k / 4) * 24;
-          g.fillStyle = k % 2 === 0 ? organCol : fluidCol;
-          g.beginPath(); g.arc(bx, by, 12, 0, Math.PI * 2); g.fill();
-        }
-        g.fillStyle = boneCol; g.beginPath(); g.arc(cx, cy + 34, 14, 0, Math.PI * 2); g.fill();
-      }
-
-      // DICOM orientation markers
-      g.fillStyle = seq.hex; g.font = 'bold 10px monospace';
-      g.fillText('A', cx - 3, 72); g.fillText('P', cx - 3, 284);
-      g.fillText('R', 30, cy + 3); g.fillText('L', 260, cy + 3);
-
-      // Right half: Live T1 Recovery & T2 Decay Physics Curves
-      const gx0 = 290, gy0 = 64, gw = 200, gh = 112;
-      g.fillStyle = 'rgba(255,255,255,0.04)';
-      g.fillRect(gx0, gy0, gw, gh);
-      g.fillStyle = '#cbd5e1'; g.font = 'bold 10.5px monospace';
-      g.fillText('T₁ / T₂ RELAXATION CURVES', gx0 + 8, gy0 + 16);
-
-      // T1 Recovery: Mz(t) = 1 - e^(-t/T1)
-      g.strokeStyle = '#38bdf8'; g.lineWidth = 2;
-      g.beginPath();
-      for (let i = 0; i <= 40; i++) {
-        const u = i / 40;
-        const px = gx0 + 10 + u * (gw - 20);
-        const py = (gy0 + gh - 14) - (1 - Math.exp(-u * 3.2)) * 72;
-        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-      }
-      g.stroke();
-
-      // T2 Decay: Mxy(t) = e^(-t/T2)
-      g.strokeStyle = '#2dd4bf'; g.lineWidth = 2;
-      g.beginPath();
-      for (let i = 0; i <= 40; i++) {
-        const u = i / 40;
-        const px = gx0 + 10 + u * (gw - 20);
-        const py = (gy0 + gh - 14) - Math.exp(-u * 3.6) * 72;
-        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-      }
-      g.stroke();
-
-      // Animated sampling cursor
-      const curU = (t * 0.45) % 1;
-      const curX = gx0 + 10 + curU * (gw - 20);
-      g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(curX, gy0 + 24); g.lineTo(curX, gy0 + gh - 10); g.stroke();
-
-      // Physics Readout Box
-      g.fillStyle = 'rgba(255,255,255,0.04)';
-      g.fillRect(gx0, 186, gw, 104);
-      g.fillStyle = seq.hex; g.font = 'bold 11px monospace';
-      g.fillText('B₀ FIELD   : 3.0 TESLA', gx0 + 10, 206);
-      g.fillStyle = '#e2e8f0'; g.font = '10.5px monospace';
-      g.fillText('LARMOR ω₀  : 127.7 MHz', gx0 + 10, 226);
-      g.fillText('TR / TE    : ' + seq.tr + ' / ' + seq.te, gx0 + 10, 246);
-      g.fillStyle = '#2dd4bf';
-      g.fillText('PHASE: ' + MRI_PHYSICS_PHASES[state.physicsPhaseIdx].short.slice(0, 20), gx0 + 10, 270);
-
-      // Footer slice banner
-      g.fillStyle = 'rgba(4, 12, 22, 0.9)'; g.fillRect(14, h - 38, w - 28, 24);
-      g.fillStyle = seq.hex; g.font = 'bold 11.5px monospace';
-      g.fillText('SLICE: ' + sliceLabel, 22, h - 22);
-
-      wall.texture.needsUpdate = true;
-    }
-
-    function drawRightMatrixWall(wall, t, activeIdx) {
-      const { ctx: g, w, h } = wall;
-      const accent = state.coldMode ? '#38bdf8' : '#2dd4bf';
-      g.clearRect(0, 0, w, h);
-      g.fillStyle = 'rgba(10, 18, 30, 0.88)';
-      g.fillRect(0, 0, w, h);
-      g.strokeStyle = 'rgba(56,189,248,0.45)'; g.lineWidth = 2;
-      g.strokeRect(8, 8, w - 16, h - 16);
-
-      g.fillStyle = 'rgba(56,189,248,0.16)'; g.fillRect(14, 14, w - 28, 34);
-      g.fillStyle = '#f8fafc'; g.font = 'bold 14px monospace';
-      g.fillText('ORGAN CLOUD 2.0 // 8-ORGAN MATRIX', 22, 36);
-
-      // DNA Double Helix + Bio-spectrum
-      const dnaY = 98;
-      for (let i = 0; i < 24; i++) {
-        const x = 26 + i * 11, ph = t * 2.2 + i * 0.42;
-        const y1 = dnaY + Math.sin(ph) * 24, y2 = dnaY - Math.sin(ph) * 24;
-        g.strokeStyle = 'rgba(148,163,184,0.28)'; g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke();
-        g.fillStyle = '#2dd4bf'; g.beginPath(); g.arc(x, y1, 3, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#38bdf8'; g.beginPath(); g.arc(x, y2, 3, 0, Math.PI * 2); g.fill();
-      }
-      for (let b = 0; b < 14; b++) {
-        const bh = 10 + Math.abs(Math.sin(t * 3.6 + b * 0.55)) * 44;
-        g.fillStyle = b % 2 === 0 ? '#2dd4bf' : '#38bdf8';
-        g.fillRect(w - 204 + b * 13, 126 - bh, 8, bh);
-      }
-
-      g.fillStyle = '#cbd5e1'; g.font = 'bold 10.5px monospace';
-      g.fillText('8-ORGAN VIABILITY & CIT STATUS', 24, 158);
-      EIGHT_ORGANS.forEach((org, idx) => {
-        const ry = 176 + idx * 20;
-        const isHit = idx === activeIdx;
-        const pct = Math.min(99, Math.round((0.86 + Math.sin(t * 2.2 + idx * 0.9) * 0.06 + (isHit ? 0.06 : 0)) * 100));
-        if (isHit) { g.fillStyle = 'rgba(45,212,191,0.18)'; g.fillRect(18, ry - 12, w - 36, 18); }
-        g.fillStyle = isHit ? '#ffffff' : '#cbd5e1'; g.font = isHit ? 'bold 10.5px monospace' : '10.5px monospace';
-        g.fillText(org.shortEN.slice(0, 11).toUpperCase(), 24, ry);
-        g.fillStyle = 'rgba(148,163,184,0.2)'; g.fillRect(122, ry - 9, w - 220, 8);
-        g.fillStyle = isHit ? accent : org.tele.col;
-        g.fillRect(122, ry - 9, (w - 220) * (pct / 100), 8);
-        g.fillStyle = isHit ? accent : '#cbd5e1';
-        g.fillText(pct + '% • ' + org.citEN, w - 92, ry);
+      mriRingMat2 = new THREE.MeshBasicMaterial({
+        color: 0x0ea5e9, transparent: true, opacity: 0.70, blending: THREE.AdditiveBlending, depthWrite: false
       });
-      wall.texture.needsUpdate = true;
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.0042, 12, 64), mriRingMat2);
+      ring2.rotation.x = Math.PI / 2;
+      mriRigGroup2.add(ring2);
+
+      rfWaveMat2 = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      rfWaveRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.0024, 10, 48), rfWaveMat2);
+      rfWaveRing2.rotation.x = Math.PI / 2;
+      mriRigGroup2.add(rfWaveRing2);
+
+      mriAmbientLight2 = new THREE.PointLight(0x0284c7, 1.25, 1.75, 1.8);
+      mriAmbientLight2.position.set(0, 0.02, -0.18);
+      mriRigGroup2.add(mriAmbientLight2);
+
+      mriRigGroup2.position.y = state.mriY2;
+      scene.add(mriRigGroup2);
     }
 
     // ========================================================================
-    // 7. BUILD AI SKILL LAB GEN 9.5 ARCHITECTURAL BIO-LAB (STATIC PEDESTAL)
+    // 7. BUILD AI SKILL LAB GEN 9.5 ARCHITECTURAL BIO-LAB (OCEAN-BLUE AMBIENT FLOOR)
     // ========================================================================
     function buildArchitecturalBioLab() {
       const grp = new THREE.Group();
@@ -1683,34 +1633,22 @@
       floor.receiveShadow = true;
       grp.add(floor);
 
-      // STATIONARY Dark-Obsidian & Cyan-Rimmed Floor Scanner Ring (ZERO rotation!)
-      const pedOuter = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.84, 0.92, 0.026, 64),
-        new THREE.MeshStandardMaterial({ color: 0x0b1522, roughness: 0.32, metalness: 0.78 })
+      // Subtle Frosted Ocean-Blue Ambient Floor Pad (Replaces Black Pedestal Ring)
+      const floorGlowPad = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.75, 1.75),
+        createOceanAmbientDiscMat(0x0284c7, 0x38bdf8)
       );
-      pedOuter.position.y = -0.011;
-      pedOuter.receiveShadow = true;
-      grp.add(pedOuter);
+      floorGlowPad.rotation.x = -Math.PI / 2;
+      floorGlowPad.position.y = 0.004;
+      grp.add(floorGlowPad);
 
-      const pedInner = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.60, 0.64, 0.014, 64),
-        new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.44, metalness: 0.14 })
+      const floorRingSoft = new THREE.Mesh(
+        new THREE.TorusGeometry(0.66, 0.004, 10, 64),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false })
       );
-      pedInner.position.y = 0.002;
-      pedInner.receiveShadow = true;
-      grp.add(pedInner);
-
-      const ringOuter = new THREE.Mesh(
-        new THREE.TorusGeometry(0.85, 0.008, 12, 64),
-        new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.88 })
-      );
-      ringOuter.rotation.x = Math.PI / 2; ringOuter.position.y = 0.004; grp.add(ringOuter);
-
-      const ringInner = new THREE.Mesh(
-        new THREE.TorusGeometry(0.62, 0.009, 12, 64),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82 })
-      );
-      ringInner.rotation.x = Math.PI / 2; ringInner.position.y = 0.010; grp.add(ringInner);
+      floorRingSoft.rotation.x = Math.PI / 2;
+      floorRingSoft.position.y = 0.006;
+      grp.add(floorRingSoft);
 
       // 4 Sleek Architectural Slate-Titanium Pillars with Recessed Soft LED Light Strips
       const pillarMat = new THREE.MeshStandardMaterial({ color: 0x5c6b7e, roughness: 0.38, metalness: 0.52 });
@@ -2153,6 +2091,49 @@
       return await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
     }
 
+    function applyArmTuckToBody(tuckPercent) {
+      if (!nichaRig.armBones || nichaRig.armBones.length === 0) return;
+      const ratio = Math.max(0, Math.min(1, (Number(tuckPercent) || 0) / 100));
+      const pShoulder = new THREE.Vector3();
+      const pElbow = new THREE.Vector3();
+      const vArm = new THREE.Vector3();
+      const vTarget = new THREE.Vector3();
+      const qDeltaWorld = new THREE.Quaternion();
+      const qSlerp = new THREE.Quaternion();
+      const qParentW = new THREE.Quaternion();
+      const qLocalDelta = new THREE.Quaternion();
+      const qId = new THREE.Quaternion();
+
+      nichaRig.armBones.forEach((ab) => {
+        const b = ab.bone;
+        const child = ab.childBone;
+        if (!b || !child || !ab.restQ) return;
+
+        b.quaternion.copy(ab.restQ);
+        b.updateMatrixWorld(true);
+        b.getWorldPosition(pShoulder);
+        child.getWorldPosition(pElbow);
+        vArm.subVectors(pElbow, pShoulder);
+        if (vArm.lengthSq() < 1e-6) return;
+        vArm.normalize();
+
+        // Natural relaxed arms-by-sides direction (slight 9° outward clearance so hands clear skirt/hips)
+        const side = ab.side;
+        vTarget.set(side * 0.16, -0.985, 0.03).normalize();
+        qDeltaWorld.setFromUnitVectors(vArm, vTarget);
+        qSlerp.copy(qId).slerp(qDeltaWorld, ratio);
+
+        if (b.parent) {
+          b.parent.getWorldQuaternion(qParentW);
+          qLocalDelta.copy(qParentW).invert().multiply(qSlerp).multiply(qParentW);
+          b.quaternion.premultiply(qLocalDelta);
+        } else {
+          b.quaternion.premultiply(qSlerp);
+        }
+        b.updateMatrixWorld(true);
+      });
+    }
+
     function applyCalibrationToScene() {
       const corneasEntry = organEntries.find((e) => e.id === 'corneas');
       if (corneasEntry && leftEyeGroup && rightEyeGroup) {
@@ -2171,6 +2152,8 @@
           -nichaRig.baseMinY * s + calState.offsetY / 100,
           -nichaRig.baseCenter.z * s + calState.offsetZ / 100
         );
+        nichaRig.pivot.updateMatrixWorld(true);
+        applyArmTuckToBody(calState.armTuck);
         nichaRig.hairMeshes.forEach((hm) => {
           if (hm.userData.origPos) {
             hm.position.set(
@@ -2199,11 +2182,13 @@
       document.getElementById('calHairYVal').textContent = calState.hairOffsetY.toFixed(1) + 'cm';
       document.getElementById('calHairZ').value = String(calState.hairOffsetZ);
       document.getElementById('calHairZVal').textContent = calState.hairOffsetZ.toFixed(1) + 'cm';
+      document.getElementById('calArmTuck').value = String(calState.armTuck);
+      document.getElementById('calArmTuckVal').textContent = calState.armTuck + '%';
 
       const lockBtn = document.getElementById('btnLockCal');
       lockBtn.textContent = calState.locked ? '🔒 ล็อกค่าแล้ว (คลิกเพื่อปลดล็อก)' : '🔓 ปลดล็อกเพื่อปรับ (คลิกเพื่อล็อก)';
       lockBtn.classList.toggle('is-active', calState.locked);
-      ['calScale', 'calOffsetY', 'calOffsetZ', 'calRotY', 'calEyeIpd', 'calEyeY', 'calHairY', 'calHairZ'].forEach((id) => {
+      ['calScale', 'calOffsetY', 'calOffsetZ', 'calRotY', 'calEyeIpd', 'calEyeY', 'calHairY', 'calHairZ', 'calArmTuck'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.disabled = calState.locked;
       });
@@ -2245,11 +2230,28 @@
         nichaRig.pivot.scale.set(1, 1, 1);
         nichaRig.meshEntries = [];
         nichaRig.hairMeshes = [];
+        nichaRig.armBones = [];
 
         const hideRe = /lash|brow|teeth|tooth|tongue|gum|eye_?ball|cornea|chair|sofa|stool/i;
         const hairRe = /hair|ponytail|bangs|scalp/i;
+        const upperArmRe = /(upper[._-]?arm|arm[._-]?stretch|c_arm_stretch|leftarm|rightarm|arm[._-]?[lr]$|[lr][._-]?arm$)/i;
+        const skipArmRe = /(forearm|lower|twist|ik|ctrl|wgt|pole|target|hand|wrist|finger|shoulder|clavicle)/i;
 
         loaded.traverse((o) => {
+          if (o.isBone) {
+            const bn = o.name || '';
+            if (upperArmRe.test(bn) && !skipArmRe.test(bn)) {
+              const childBone = (o.children || []).find((ch) => ch && ch.isBone);
+              if (childBone) {
+                nichaRig.armBones.push({
+                  bone: o,
+                  childBone,
+                  restQ: o.quaternion.clone(),
+                  side: 1
+                });
+              }
+            }
+          }
           if (!o.isMesh) return;
           o.frustumCulled = false;
           o.material = sharedXrayMat;
@@ -2271,34 +2273,24 @@
         box.getCenter(nichaRig.baseCenter);
         nichaRig.baseMinY = box.min.y;
 
+        // Detect exact world-space side (+1 / -1) for each upper arm bone
+        const pTmpA = new THREE.Vector3(), pTmpB = new THREE.Vector3();
+        nichaRig.armBones.forEach((ab) => {
+          ab.bone.getWorldPosition(pTmpA);
+          ab.childBone.getWorldPosition(pTmpB);
+          ab.side = pTmpB.x >= pTmpA.x ? 1 : -1;
+        });
+
         applyCalibrationToScene();
         renderMeshVisibilityList();
-
         state.hasNichaModel = true;
-        document.getElementById('nichaPromptPill').classList.add('is-hidden');
-        showToast('✅ โหลดคุณฌิชา 1.65 ม. (' + fname + ') เรียบร้อยแล้วค่ะ');
+        showToast(`✅ โหลดร่างคุณฌิชา 1.65 ม. สำเร็จ (${fname})`);
+        draco.dispose();
       }, (err) => {
         console.error('[GLTF Parse Error]', err);
-        showToast('⚠️ อ่านไฟล์ 3D ไม่สำเร็จ');
+        showToast('⚠️ ไม่สามารถอ่านไฟล์ 3D นี้ได้');
+        draco.dispose();
       });
-    }
-
-    async function load3dModelFile(file) {
-      if (!file) return;
-      const fname = file.name || 'Nicha_Anatomy_Only.glb';
-      showToast('⏳ กำลังโหลดไฟล์ 3D: ' + fname + ' ...');
-      try {
-        const rawBuf = await file.arrayBuffer();
-        let parseBuf = rawBuf;
-        if (!isMagicMatch(rawBuf, GLTF_MAGIC) && (isMagicMatch(rawBuf, RJ3D_MAGIC) || fname.toLowerCase().endsWith('.rj3d'))) {
-          parseBuf = await decryptRj3dBuffer(rawBuf);
-        }
-        await saveNichaToDB(fname, parseBuf.slice(0));
-        parseAndMountNichaBuffer(parseBuf, fname);
-      } catch (err) {
-        console.error('[3D Load Error]', err);
-        showToast('⚠️ ไม่สามารถถอดรหัสหรือเปิดไฟล์นี้ได้');
-      }
     }
 
     async function tryAutoLoadNicha() {
@@ -2765,7 +2757,7 @@
         if (!renderer || !camera) return;
         const nw = hostEl.clientWidth || window.innerWidth;
         const nh = hostEl.clientHeight || window.innerHeight;
-        camera.aspect = nw / nh;
+        camera.aspect = nw / Math.max(1, nh);
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh);
       });
@@ -2776,21 +2768,26 @@
     const coldTint = new THREE.Color(0x38bdf8);
 
     function animateLoop() {
-      if (state.paused) { rafId = null; return; }
+      if (state.paused) return;
       rafId = requestAnimationFrame(animateLoop);
-      const dt = Math.min(clock.getDelta(), 0.05);
+      if (!renderer || !scene || !camera) return;
+
+      const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
       const isFocus = state.selectedIndex >= 0;
 
-      // 1. Camera Lerp
+      // 1. Smooth Camera Focus & OrbitControls
       if (camLerpActive) {
-        camera.position.lerp(camGoalPos, 1 - Math.exp(-5.5 * dt));
-        controls.target.lerp(camGoalTarget, 1 - Math.exp(-6.0 * dt));
-        if (camera.position.distanceTo(camGoalPos) < 0.01) camLerpActive = false;
+        const k = 1 - Math.exp(-6.2 * dt);
+        camera.position.lerp(camGoalPos, k);
+        controls.target.lerp(camGoalTarget, k);
+        if (camera.position.distanceTo(camGoalPos) < 0.008 && controls.target.distanceTo(camGoalTarget) < 0.008) {
+          camLerpActive = false;
+        }
       }
       controls.update();
 
-      // 2. Real 3.0T MRI Scan Sweep & Physics Phase Cycle
+      // 2. Dual Harmonized 3.0T MRI Scan Sweep (Ring 1 & Ring 2 Counter-Phase Sync)
       if (state.scanEnabled && !isFocus && state.mriSpeed !== 'pause') {
         const spd = state.mriSpeed === 'slow' ? 0.14 : 0.34;
         state.mriY += state.mriDir * spd * dt;
@@ -2799,12 +2796,18 @@
         mriSliderEl.value = String(Math.round(state.mriY * 100));
         mriReadoutEl.textContent = Math.round(state.mriY * 100) + 'cm';
       }
+      // Ring 2 glides smoothly in harmonic counter-phase with Ring 1 (crossing at mid-body)
+      state.mriY2 = Math.max(0.06, Math.min(BODY_HEIGHT, (BODY_HEIGHT + 0.08) - state.mriY));
+      const crossDist = Math.abs(state.mriY - state.mriY2);
+      const syncPulse = Math.exp(-Math.pow(crossDist / 0.16, 2.0));
 
       state.physicsPhaseIdx = Math.floor(t * 0.45) % 4;
       const seq = MRI_SEQUENCES[state.mriSeq] || MRI_SEQUENCES['T2-W'];
       const activeLaserHex = state.coldMode ? 0x38bdf8 : seq.color;
 
       mriUniforms.uMriY.value = state.mriY;
+      mriUniforms.uMriY2.value = state.mriY2;
+      mriUniforms.uMriSyncPulse.value = syncPulse;
       mriUniforms.uMriActive.value = (state.scanEnabled && !isFocus) ? 1.0 : 0.0;
       mriUniforms.uMriMode.value = state.mriMode === 'peel' ? 1.0 : 0.0;
       mriUniforms.uBodyAlpha.value += ((isFocus ? 0.0 : 1.0) - mriUniforms.uBodyAlpha.value) * (1 - Math.exp(-6 * dt));
@@ -2813,20 +2816,40 @@
       if (mriRigGroup) {
         mriRigGroup.visible = state.scanEnabled && !isFocus;
         mriRigGroup.position.y = state.mriY;
+        mriRigGroup.scale.setScalar(1.0 + syncPulse * 0.06);
         mriRingMat.color.setHex(activeLaserHex);
         if (mriAmbientDiscMat) {
           mriAmbientDiscMat.uniforms.uTime.value = t;
+          mriAmbientDiscMat.uniforms.uSyncBoost.value = syncPulse;
           mriAmbientDiscMat.uniforms.uColorRim.value.setHex(activeLaserHex);
         }
         if (mriAmbientLight) {
           mriAmbientLight.color.setHex(activeLaserHex);
-          mriAmbientLight.intensity = 1.35 + Math.sin(t * 3.0) * 0.25;
+          mriAmbientLight.intensity = 1.30 + syncPulse * 0.65 + Math.sin(t * 3.0) * 0.22;
         }
-        // Soft Expanding Ocean-Blue Ambient Ripple
         const rfPhase = (t * 0.72) % 1;
-        rfWaveRing.scale.setScalar(1 + rfPhase * 0.58);
-        rfWaveMat.opacity = (1 - rfPhase) * 0.38;
+        rfWaveRing.scale.setScalar(1 + rfPhase * 0.56);
+        rfWaveMat.opacity = (1 - rfPhase) * (0.36 + syncPulse * 0.22);
         rfWaveMat.color.setHex(activeLaserHex);
+      }
+
+      if (mriRigGroup2) {
+        mriRigGroup2.visible = state.scanEnabled && !isFocus;
+        mriRigGroup2.position.y = state.mriY2;
+        mriRigGroup2.scale.setScalar(1.0 + syncPulse * 0.08);
+        mriRingMat2.color.setHex(0x38bdf8);
+        if (mriAmbientDiscMat2) {
+          mriAmbientDiscMat2.uniforms.uTime.value = t + 1.57;
+          mriAmbientDiscMat2.uniforms.uSyncBoost.value = syncPulse;
+          mriAmbientDiscMat2.uniforms.uColorRim.value.setHex(0x38bdf8);
+        }
+        if (mriAmbientLight2) {
+          mriAmbientLight2.color.setHex(0x0ea5e9);
+          mriAmbientLight2.intensity = 1.15 + syncPulse * 0.60 + Math.cos(t * 3.0) * 0.20;
+        }
+        const rfPhase2 = ((t * 0.72) + 0.5) % 1;
+        rfWaveRing2.scale.setScalar(1 + rfPhase2 * 0.52);
+        rfWaveMat2.opacity = (1 - rfPhase2) * (0.32 + syncPulse * 0.20);
       }
 
       // 3. Active Organ Detection & Dynamic Island Compact Status Update
@@ -2964,23 +2987,6 @@
         renderDynamicIslandBody();
       });
 
-      // File Load & Drag-Drop
-      const inpFile = document.getElementById('inpModel3dFile');
-      document.getElementById('btnLoadModel3d').addEventListener('click', () => inpFile.click());
-      document.getElementById('nichaPromptPill').addEventListener('click', () => inpFile.click());
-      inpFile.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) load3dModelFile(e.target.files[0]);
-        e.target.value = '';
-      });
-
-      const dropEl = document.getElementById('dropZoneOverlay');
-      window.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.classList.add('is-active'); });
-      window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) dropEl.classList.remove('is-active'); });
-      window.addEventListener('drop', (e) => {
-        e.preventDefault(); dropEl.classList.remove('is-active');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) load3dModelFile(e.dataTransfer.files[0]);
-      });
-
       // Calibrate Panel
       document.getElementById('btnCalibrateRig').addEventListener('click', () => { state.calPanelOpen = !state.calPanelOpen; syncToolbarUI(); });
       document.getElementById('btnCloseCal').addEventListener('click', () => { state.calPanelOpen = false; syncToolbarUI(); });
@@ -3001,6 +3007,7 @@
       bindCal('calEyeY', 'eyeOffsetY', true);
       bindCal('calHairY', 'hairOffsetY', true);
       bindCal('calHairZ', 'hairOffsetZ', true);
+      bindCal('calArmTuck', 'armTuck', false);
 
       document.getElementById('btnResetCalDefaults').addEventListener('click', () => {
         Object.assign(calState, { ...DEFAULT_CAL, locked: calState.locked });
@@ -3012,7 +3019,6 @@
         while (nichaRig.pivot.children.length) nichaRig.pivot.remove(nichaRig.pivot.children[0]);
         nichaRig.model = null; nichaRig.meshEntries = []; state.hasNichaModel = false;
         renderMeshVisibilityList();
-        document.getElementById('nichaPromptPill').classList.remove('is-hidden');
         showToast('🗑 ล้างไฟล์คุณฌิชาที่บันทึกไว้แล้วค่ะ');
       });
 
