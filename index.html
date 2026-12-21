@@ -5,83 +5,99 @@
   Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
   All Rights Reserved.
 
-  Project: organ cloud 2.0 — Official Portal Gateway (coerj.com/index.html)
-  Version: v2027.351 (Updated Official TH & EN Portal Welcome Scripts +
-                      Dual Full-Screen Cosmic Engine: Milky Way + 3D Spiral Galaxy
-                      + Unified Solar Wordmark "welcome" + EDM Apple Keynote 124 BPM)
-  Concept: Boundless cosmic sanctuary uniting 3D Spiral Galaxy & IMAX Milky Way.
+  Project: organ cloud 2.0 — e-Learning Academy & AI Skill Lab (learn.coerj.com)
+  File   : index.html (Modular Set A Shell • v2027.341 • Nong Nam 3D + Clean Frameless Edge)
   ============================================================================
 -->
-<html lang="th" data-theme="dark">
+<html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#03060f" />
+  <meta name="theme-color" content="#eef4fa" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="author" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์" />
   <meta name="copyright" content="© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital. All Rights Reserved." />
-  <meta name="description" content="organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ (เว็บไซต์ประชาชน, กายวิภาค 3 มิติ 8 อวัยวะ, สถาบันเรียนรู้ออนไลน์ 20 บทเรียน และห้องฝึก 3 มิติคุณฌิชา)" />
-  <title>organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
+  <meta name="description" content="organ cloud 2.0 e-Learning Academy & AI Skill Lab — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี ครบ 5 ขั้นตอน 20 บทเรียน ข้อสอบมาตรฐาน 40 ข้อ ใบประกาศนียบัตรดิจิทัล QR และหนังสือรับรองการผ่านการอบรม A4" />
+  <title>organ cloud 2.0 — AI Skill Lab &amp; e-Learning Academy | โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Theme, Language, Cosmos Mode Sync & Safe Real-Host Companion Loader -->
+  <!-- 1. Instant Theme, Language & Real-Host Environment Detection (Zero-Flash Boot) -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027351';
+      window.__RJ_KEYNOTE_AUDIO_VER = '2027351';
+      window.__RJ_LEARN_VER = '2027351';
+
+      // Auto-unregister any legacy Service Worker (sw.js) & clear Cache Storage that may serve stale learn-screens.js
+      try {
+        if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            if (!regs || !regs.length) return;
+            Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+              if (window.caches && typeof window.caches.keys === 'function') {
+                window.caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+                }).catch(function () {});
+              }
+            }).catch(function () {});
+          }).catch(function () {});
+        }
+      } catch (_) {}
+
+      window.RJCLOUD_CONFIG = window.RJCLOUD_CONFIG || {
+        appName: 'organ cloud',
+        appId: 'rjcloud-organ-2027',
+        contactEmail: 'rjcloud.organ@gmail.com',
+        gatewayUrl: 'https://organ-cloud-api.jiravut-rj.workers.dev',
+        appsScriptUrl: 'https://script.google.com/macros/s/AKfycbwuN8MeZhhhomEhpkfXtpoTP341cugDqw1DbQPK_6NSHun2pGZCE0Kfc3eH4YYJ6aWQIg/exec',
+        firebaseConfig: {
+          apiKey: 'AIzaSyCpvK0FCVVk9dt0ylHn_VzUStl7540UsbY',
+          authDomain: 'rj-cloud-organ.firebaseapp.com',
+          projectId: 'rj-cloud-organ',
+          storageBucket: 'rj-cloud-organ.firebasestorage.app',
+          messagingSenderId: '1030088973707',
+          appId: '1:1030088973707:web:8104bb1d90ac6a58f8e38e'
+        }
+      };
+
       try {
         var qp = new URLSearchParams(window.location.search);
         var pTheme = qp.get('theme');
-        var savedTheme = pTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2') || 'dark';
-        var mode = savedTheme === 'light' ? 'light' : 'dark';
+        var savedTheme = pTheme || localStorage.getItem('rjcloud_theme_v3') || localStorage.getItem('rjcloud_theme_v2') || 'light';
+        var mode = savedTheme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', mode);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0c121a' : '#eef4fa');
 
         var pLang = String(qp.get('lang') || '').toLowerCase();
         var lang = (pLang === 'en' || pLang === 'th') ? pLang : (localStorage.getItem('rjcloud_lang_v2') || 'th');
         lang = lang === 'en' ? 'en' : 'th';
         document.documentElement.setAttribute('lang', lang);
-        window.__COERJ_PORTAL_INIT_LANG = lang;
-        window.__COERJ_PORTAL_SKIP_GATE = qp.get('view') === 'cards';
-
-        var savedCosmos = localStorage.getItem('rjcloud_portal_cosmos_v1') || 'dual';
-        window.__COERJ_PORTAL_COSMOS_MODE = (savedCosmos === 'milkyway' || savedCosmos === 'spiral' || savedCosmos === 'dual') ? savedCosmos : 'dual';
+        window.__RJ_INIT_LANG = lang;
       } catch (_) {
-        window.__COERJ_PORTAL_INIT_LANG = 'th';
-        window.__COERJ_PORTAL_SKIP_GATE = false;
-        window.__COERJ_PORTAL_COSMOS_MODE = 'dual';
+        window.__RJ_INIT_LANG = 'th';
       }
 
       try {
         var loc = window.location;
         var host = String(loc.hostname || '').toLowerCase();
         var proto = String(loc.protocol || '').toLowerCase();
-        var isRealHost =
+        window.__RJ_IS_REAL_HOST =
           (proto === 'https:' || proto === 'http:') &&
           loc.origin !== 'null' &&
           /(^|\.)(coerj\.com|github\.io)$|^(localhost|127\.0\.0\.1)$/i.test(host);
-        window.__COERJ_IS_REAL_HOST = isRealHost;
-
-        if (isRealHost) {
-          ['./hero-peach-engine.js?v=2027351', './keynote-sound-fx.js?v=2027351'].forEach(function (src) {
-            var s = document.createElement('script');
-            s.src = src;
-            s.async = true;
-            s.onerror = function () {};
-            document.head.appendChild(s);
-          });
-        }
       } catch (_) {
-        window.__COERJ_IS_REAL_HOST = false;
+        window.__RJ_IS_REAL_HOST = false;
       }
     })();
   </script>
 
-  <!-- 2. Tailwind CSS, Typography & Tone.js Procedural Keynote Synth -->
+  <!-- 2. Tailwind CSS & Native System Font Stack -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@200;300;400;500;600&family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sarabun:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   />
   <script>
@@ -92,8 +108,8 @@
           extend: {
             fontFamily: {
               serifRoyal: ['Cormorant Garamond', 'Georgia', 'serif'],
-              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'Anuphan', 'sans-serif'],
-              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Anuphan', 'sans-serif'],
+              display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Thonburi', 'SamsungOne', 'Samsung Sans', 'Inter', 'Anuphan', 'sans-serif'],
+              sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Thonburi', 'SamsungOne', 'Samsung Sans', 'Inter', 'Anuphan', 'Sarabun', 'sans-serif'],
               mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace']
             }
           }
@@ -102,2663 +118,704 @@
     }
   </script>
 
+  <!-- 3. Embedded Pearl White + Ultra-Clear Crystal Liquid Glass Theme -->
   <style>
-    /* ========================================================================
-     * 1. DESIGN TOKENS — DUAL COSMIC BACKDROP + SPATIAL LIQUID GLASS
-     * ======================================================================== */
-    :root, html[data-theme="dark"] {
-      --bg-page: #020510;
-      --nav-bg: rgba(4, 9, 22, 0.60);
-      --glass-card: linear-gradient(155deg, rgba(14, 23, 46, 0.50) 0%, rgba(6, 11, 24, 0.38) 100%);
-      --well: rgba(15, 26, 52, 0.58);
-      --border: rgba(186, 230, 253, 0.18);
-      --border-hover: rgba(125, 211, 252, 0.50);
+    :root, html[data-theme="light"] {
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Thonburi", "SamsungOne", "Samsung Sans", "Inter", "Anuphan", sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Thonburi", "SamsungOne", "Samsung Sans", "Inter", "Anuphan", "Sarabun", sans-serif;
+      --bg: #eef4fa;
+      --bg-pearl-1: #f7fafe;
+      --bg-pearl-2: #edf4fa;
+      --bg-pearl-3: #e4eff8;
+      --well: rgba(212, 228, 244, 0.62);
+      --glass: rgba(255, 255, 255, 0.56);
+      --glass-grad: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 251, 255, 0.44) 100%);
+      --glass-strong: rgba(255, 255, 255, 0.76);
+      --glass-box: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(238, 247, 254, 0.54) 100%);
+      --glass-pill: rgba(255, 255, 255, 0.72);
+      --nav-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 250, 255, 0.56) 100%);
+      --modal-glass: rgba(250, 253, 255, 0.92);
+      --hairline: rgba(15, 35, 65, 0.11);
+      --border: rgba(14, 116, 144, 0.18);
+      --border-outer: rgba(14, 116, 144, 0.20);
+      --border-soft: rgba(14, 116, 144, 0.14);
+      --text: #0f172a;
+      --sub: #334155;
+      --muted: #52647a;
+      --teal: #0284c7;
+      --ocean-primary: #0284c7;
+      --ocean-cyan: #06b6d4;
+      --ocean-teal: #0d9488;
+      --ocean-tint: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(20, 184, 166, 0.18) 100%);
+      --ocean-border: rgba(2, 132, 199, 0.64);
+      --ocean-glow: 0 0 0 2px rgba(56, 189, 248, 0.26), 0 10px 26px -6px rgba(2, 132, 199, 0.30), 0 0 20px rgba(6, 182, 212, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --sky: #0284c7;
+      --gold: #a16207;
+      --rose: #be123c;
+      --shadow-in-sm: inset 0 1.5px 4px rgba(15, 35, 65, 0.08), 0 1px 0 rgba(255, 255, 255, 0.96);
+      --shadow-glass: 0 16px 38px -16px rgba(14, 52, 88, 0.15), 0 3px 10px -4px rgba(14, 52, 88, 0.07), inset 0 1.5px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(14, 116, 144, 0.07);
+      --shadow-pill: 0 4px 14px -6px rgba(14, 52, 88, 0.13), 0 1px 3px rgba(14, 52, 88, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-btn: 0 10px 24px -6px rgba(2, 132, 199, 0.44), 0 0 16px rgba(6, 182, 212, 0.26);
+      --scroll-thumb: rgba(100, 116, 139, 0.36);
+      --scroll-track: rgba(203, 213, 225, 0.32);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0c121a;
+      --bg-pearl-1: #111923;
+      --bg-pearl-2: #0f1721;
+      --bg-pearl-3: #0c121a;
+      --well: rgba(14, 24, 38, 0.42);
+      --glass: rgba(18, 30, 46, 0.44);
+      --glass-grad: linear-gradient(155deg, rgba(30, 46, 68, 0.50) 0%, rgba(14, 24, 38, 0.34) 100%);
+      --glass-strong: rgba(22, 36, 54, 0.58);
+      --glass-box: rgba(22, 36, 54, 0.58);
+      --glass-pill: rgba(20, 34, 52, 0.48);
+      --nav-bg: linear-gradient(180deg, rgba(24, 38, 56, 0.58) 0%, rgba(14, 24, 38, 0.40) 100%);
+      --modal-glass: rgba(14, 24, 38, 0.86);
       --hairline: rgba(186, 230, 253, 0.12);
+      --border: rgba(224, 242, 254, 0.22);
+      --border-outer: rgba(186, 230, 253, 0.16);
+      --border-soft: rgba(186, 230, 253, 0.16);
       --text: #f8fafc;
       --sub: #cbd5e1;
       --muted: #94a3b8;
-      --teal: #5eead4;
-      --ocean: #38bdf8;
+      --teal: #38bdf8;
+      --ocean-primary: #38bdf8;
+      --ocean-cyan: #22d3ee;
+      --ocean-teal: #2dd4bf;
+      --ocean-tint: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(20, 184, 166, 0.22) 100%);
+      --ocean-border: rgba(34, 211, 238, 0.72);
+      --ocean-glow: 0 0 0 3px rgba(34, 211, 238, 0.26), 0 10px 28px -4px rgba(14, 165, 233, 0.42), 0 0 22px rgba(34, 211, 238, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --sky: #7dd3fc;
       --gold: #fde68a;
       --rose: #fda4af;
-      --shadow-card: 0 28px 64px -22px rgba(0, 0, 0, 0.82), 0 0 36px -14px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.20);
-      --shadow-pill: 0 10px 24px -10px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      --modal-bg: rgba(9, 15, 30, 0.90);
+      --shadow-in-sm: inset 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --shadow-glass: 0 20px 44px -14px rgba(0, 0, 0, 0.56), inset 0 1.5px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-pill: 0 10px 24px -10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --shadow-btn: 0 12px 26px -6px rgba(14, 165, 233, 0.46);
+      --scroll-thumb: rgba(148, 163, 184, 0.34);
+      --scroll-track: rgba(15, 23, 42, 0.40);
     }
 
-    html[data-theme="light"] {
-      --bg-page: #050a18;
-      --nav-bg: rgba(8, 16, 36, 0.52);
-      --glass-card: linear-gradient(155deg, rgba(24, 38, 72, 0.44) 0%, rgba(12, 20, 42, 0.32) 100%);
-      --well: rgba(24, 40, 74, 0.50);
-      --border: rgba(224, 242, 254, 0.24);
-      --border-hover: rgba(253, 230, 138, 0.58);
-      --hairline: rgba(224, 242, 254, 0.14);
-      --text: #f8fafc;
-      --sub: #dbeafe;
-      --muted: #94a3b8;
-      --teal: #5eead4;
-      --ocean: #7dd3fc;
-      --gold: #fde68a;
-      --rose: #fbcfe8;
-      --shadow-card: 0 26px 60px -20px rgba(2, 6, 20, 0.72), 0 0 40px -14px rgba(125, 211, 252, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.26);
-      --shadow-pill: 0 10px 24px -10px rgba(2, 6, 20, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      --modal-bg: rgba(12, 20, 40, 0.90);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    #rjKeynoteCurtain, #rjKeynoteFloatBar, .rj-keynote-bar, .rj-keynote-curtain { display: none !important; }
     .hidden { display: none !important; }
-    html { scroll-behavior: smooth; overflow-x: clip; background: #020510; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; overflow-x: clip; -webkit-text-size-adjust: 100%; }
 
     body {
-      margin: 0;
-      min-height: 100dvh;
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Anuphan", sans-serif;
-      background-color: var(--bg-page);
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      color: var(--text); font-family: var(--font-body); font-weight: 400; letter-spacing: -0.008em;
+      background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(14, 28, 64, 0.36) 0%, transparent 66%),
-        linear-gradient(180deg, #02040c 0%, #030714 48%, #04091a 100%);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: clip;
-      transition: background-color 0.35s ease, color 0.3s ease;
+        radial-gradient(ellipse 68% 52% at 12% 10%, rgba(125, 211, 252, 0.34) 0%, transparent 60%),
+        radial-gradient(ellipse 66% 52% at 88% 18%, rgba(153, 246, 228, 0.32) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 48% at 52% 92%, rgba(254, 243, 199, 0.44) 0%, transparent 62%),
+        radial-gradient(ellipse 50% 44% at 84% 82%, rgba(196, 181, 253, 0.18) 0%, transparent 60%),
+        linear-gradient(160deg, var(--bg-pearl-1) 0%, var(--bg-pearl-2) 48%, var(--bg-pearl-3) 100%);
+      -webkit-font-smoothing: antialiased; transition: background-color 0.35s ease, color 0.3s ease;
     }
-    body.is-intro-active { overflow: hidden; }
-    body.is-intro-active #portalTopBar,
-    body.is-intro-active #welcomeCard,
-    body.is-intro-active #portalBodyShell {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+    html[data-theme="dark"] body {
+      background-image:
+        radial-gradient(ellipse 70% 56% at 18% 14%, rgba(14, 165, 233, 0.18) 0%, transparent 62%),
+        radial-gradient(ellipse 64% 52% at 84% 24%, rgba(20, 184, 166, 0.16) 0%, transparent 60%),
+        linear-gradient(165deg, var(--bg-pearl-1) 0%, var(--bg-pearl-2) 52%, var(--bg-pearl-3) 100%);
     }
+    body.is-calm-mode #cosmosCanvas, body.is-calm-mode .aurora-stage { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 
-    /* Unified Full-Viewport Dual Cosmic Layers (Zero Split Line, Shared by Gate & Portal) */
-    #pageMilkyWayBackdrop {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 0;
-      pointer-events: none;
-      display: block;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #pageSpiralGalaxyGL {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 1;
-      pointer-events: none;
-      display: block;
-      mix-blend-mode: screen;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    #classroomModulesAnchor::-webkit-scrollbar { width: 6px; }
+    #classroomModulesAnchor::-webkit-scrollbar-track { background: var(--scroll-track); border-radius: 999px; margin: 10px 0; }
+    #classroomModulesAnchor::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+    #classroomModulesAnchor::-webkit-scrollbar-thumb:hover { background: var(--ocean-cyan); }
 
-    .serif-emerald-gold {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-weight: 600;
-      letter-spacing: -0.014em;
-      background: linear-gradient(102deg, #ffffff 0%, #fffbeb 26%, #fde68a 56%, #5eead4 86%, #ffffff 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-    }
+    h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.018em; }
+    .stat-num { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "SamsungOne", "JetBrains Mono", system-ui, sans-serif !important; font-variant-numeric: tabular-nums lining-nums; font-weight: 600; letter-spacing: 0.015em; }
+    @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
 
-    /* ========================================================================
-     * 2. FRAMELESS BOUNDLESS WELCOME GATE (SHARES UNIFIED DUAL COSMOS BACKDROP)
-     * ======================================================================== */
-    #welcomeGateOverlay {
-      position: fixed; inset: 0; z-index: 80;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: max(18px, env(safe-area-inset-top, 18px)) 20px max(26px, env(safe-area-inset-bottom, 26px));
-      overflow-y: auto;
-      background: transparent;
-      color: #f8fafc;
-      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #welcomeGateOverlay.is-closing {
-      opacity: 0;
-      transform: scale(1.06);
-      pointer-events: none;
-    }
-    .gate-cinema-vignette {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background: radial-gradient(ellipse 80% 74% at 50% 48%, transparent 38%, rgba(1, 3, 9, 0.54) 100%);
-    }
+    #cosmosCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; display: block; transition: opacity 0.45s ease; }
+    .aurora-stage { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .aurora-orb { position: absolute; border-radius: 9999px; filter: blur(64px); transition: opacity 0.45s ease; }
+    .orb-jade { top: -14%; left: -10%; width: 46vw; height: 46vw; max-width: 560px; max-height: 560px; background: radial-gradient(circle, rgba(186, 230, 253, 0.48) 0%, transparent 72%); }
+    .orb-gold { top: 28%; right: -12%; width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: radial-gradient(circle, rgba(204, 251, 241, 0.42) 0%, transparent 72%); }
+    .orb-violet { top: 18%; right: -8%; width: 44vw; height: 44vw; max-width: 540px; max-height: 540px; background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, transparent 72%); }
+    .orb-rose { bottom: -14%; left: 24%; width: 44vw; height: 36vw; max-width: 520px; max-height: 420px; background: radial-gradient(circle, rgba(20, 184, 166, 0.14) 0%, transparent 74%); }
 
-    .gate-boundless-stage {
-      position: relative; z-index: 2;
-      width: min(94vw, 680px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center;
-      gap: 18px;
-      padding: 16px 0;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-    }
+    @keyframes prismEdgeFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
-    .emblem-halo-free {
-      position: relative;
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 84px; height: 84px;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 245, 250, 0.88) 58%, rgba(56, 189, 248, 0.0) 74%);
-      box-shadow: 0 0 32px rgba(56, 189, 248, 0.45), 0 0 18px rgba(244, 114, 182, 0.36);
-      animation: floatEmblem 6s ease-in-out infinite;
+    .ocean-ripple-core {
+      position: absolute; border-radius: 9999px; pointer-events: none; will-change: transform, opacity;
+      background: radial-gradient(circle, rgba(224, 249, 255, 0.88) 0%, rgba(56, 189, 248, 0.50) 34%, rgba(20, 184, 166, 0.24) 64%, transparent 76%);
+      transform: translate3d(-50%, -50%, 0) scale(0.08); animation: rippleCoreUltra 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards; z-index: 1;
     }
-    @keyframes floatEmblem {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
+    .ocean-ripple-wash {
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none; will-change: opacity;
+      background: radial-gradient(circle at var(--rx, 50%) var(--ry, 50%), rgba(56, 189, 248, 0.20) 0%, rgba(20, 184, 166, 0.10) 55%, transparent 100%);
+      animation: rippleWashUltra 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards; z-index: 0;
     }
+    @keyframes rippleCoreUltra { 0% { transform: translate3d(-50%, -50%, 0) scale(0.08); opacity: 0.96; } 45% { opacity: 0.64; } 100% { transform: translate3d(-50%, -50%, 0) scale(2.85); opacity: 0; } }
+    @keyframes rippleWashUltra { 0% { opacity: 0.95; } 100% { opacity: 0; } }
 
-    .welcome-horizon-beam {
-      width: min(82vw, 440px); height: 2px; margin: 0 auto; border-radius: 9999px;
-      background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.88) 24%, rgba(255, 255, 255, 1) 50%, rgba(56, 189, 248, 0.88) 76%, transparent 100%);
-      box-shadow: 0 0 24px 3px rgba(251, 191, 36, 0.55), 0 0 36px 4px rgba(56, 189, 248, 0.35);
-    }
+    .ai-hero-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 0.75rem 1rem; isolation: isolate; }
+    .ai-orbit-svg { position: absolute; left: 50%; top: 50%; width: min(92vw, 560px); height: min(62vw, 320px); transform: translate(-50%, -50%); pointer-events: none; z-index: 0; overflow: visible; opacity: 0.85; }
+    .ai-orbit-ring-1 { transform-origin: 280px 160px; animation: orbitSpinCW 28s linear infinite; }
+    .ai-orbit-ring-2 { transform-origin: 280px 160px; animation: orbitSpinCCW 34s linear infinite; }
+    .ai-orbit-ring-3 { transform-origin: 280px 160px; animation: orbitSpinCW 42s linear infinite; }
+    @keyframes orbitSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbitSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
-    /* ========================================================================
-     * 3. ULTRA-CLEAR LIQUID GLASS BUTTONS (VISIONOS CRYSTAL GLASS — ALL CTAS)
-     * ======================================================================== */
-    .liquid-glass-btn,
-    .ivory-portal-btn,
-    .welcome-prism-cta,
-    .keynote-cta-btn {
-      position: relative;
-      overflow: hidden;
-      isolation: isolate;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 46px;
-      padding: 11px 26px;
-      border-radius: 9999px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(186, 230, 253, 0.13) 48%,
-        rgba(255, 255, 255, 0.08) 100%
-      );
-      backdrop-filter: blur(22px) saturate(195%);
-      -webkit-backdrop-filter: blur(22px) saturate(195%);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.44);
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      text-decoration: none;
-      cursor: pointer;
-      touch-action: manipulation;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
-      box-shadow:
-        0 14px 32px -10px rgba(2, 6, 23, 0.66),
-        0 0 26px -8px rgba(125, 211, 252, 0.38),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.14);
-      transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1),
-                  background 0.22s ease,
-                  border-color 0.22s ease,
-                  box-shadow 0.24s ease;
+    .ai-intel-title, .serif-emerald-gold {
+      font-family: var(--font-display);
+      background: linear-gradient(96deg, #0369a1 0%, #0284c7 42%, #06b6d4 78%, #14b8a6 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
     }
+    .ai-intel-title { position: relative; z-index: 2; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; filter: drop-shadow(0 6px 22px rgba(6, 182, 212, 0.22)); }
+    .serif-emerald-gold { font-weight: 600 !important; letter-spacing: -0.02em; }
+    html[data-theme="dark"] .ai-intel-title, html[data-theme="dark"] .serif-emerald-gold {
+      background: linear-gradient(96deg, #7dd3fc 0%, #38bdf8 45%, #22d3ee 80%, #5eead4 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .ai-ambient-bar {
+      position: relative; z-index: 2; width: min(84vw, 460px); height: 5px; border-radius: 9999px;
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 34%, #06b6d4 66%, #14b8a6 100%); background-size: 200% 100%;
+      animation: glowBarSlide 5.5s ease-in-out infinite; box-shadow: 0 0 18px 2px rgba(6, 182, 212, 0.42), 0 0 38px 6px rgba(20, 184, 166, 0.22);
+    }
+    @keyframes glowBarSlide { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
-    .welcome-prism-cta {
-      min-height: 52px;
-      padding: 13px 32px;
-      font-size: 14px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.24) 0%,
-        rgba(56, 189, 248, 0.20) 50%,
-        rgba(167, 139, 250, 0.16) 100%
-      );
-      border-color: rgba(255, 255, 255, 0.52);
+    .glass-nav { background: var(--nav-bg); backdrop-filter: blur(20px) saturate(195%); -webkit-backdrop-filter: blur(20px) saturate(195%); border: 1.25px solid var(--border); box-shadow: var(--shadow-glass); }
+    .liquid-card {
+      position: relative; border-radius: 26px; background: var(--glass-grad);
+      backdrop-filter: blur(20px) saturate(195%); -webkit-backdrop-filter: blur(20px) saturate(195%);
+      border: 1.25px solid var(--border); box-shadow: var(--shadow-glass); isolation: isolate;
+      transition: background 0.3s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
+    .liquid-step-pill { display: inline-flex; align-items: center; justify-content: center; padding: 6px 13px; border-radius: 9999px; background: var(--glass-pill); border: 1.25px solid var(--border); box-shadow: var(--shadow-pill); color: var(--sub); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .editorial-block { border-left: 2px solid var(--hairline); padding-left: 1rem; }
 
-    .liquid-glass-btn::before,
-    .ivory-portal-btn::before,
-    .welcome-prism-cta::before,
-    .keynote-cta-btn::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(
-        110deg,
-        transparent 20%,
-        rgba(255, 255, 255, 0.44) 48%,
-        rgba(186, 230, 253, 0.26) 56%,
-        transparent 80%
-      );
-      transform: translateX(-130%) skewX(-18deg);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    .well-input {
+      width: 100%; min-height: 48px; padding: 11px 14px; border-radius: 16px;
+      background: var(--glass-strong); border: 1.25px solid var(--border-outer); box-shadow: var(--shadow-in-sm);
+      color: var(--text); outline: none; transition: border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
     }
+    .well-input:focus { border-color: var(--ocean-border); background: var(--ocean-tint); box-shadow: var(--ocean-glow); }
+    html[data-theme="dark"] select option { background-color: #0f172a; color: #f8fafc; }
 
-    .liquid-glass-btn:hover::before,
-    .ivory-portal-btn:hover::before,
-    .welcome-prism-cta:hover::before,
-    .keynote-cta-btn:hover::before {
-      transform: translateX(130%) skewX(-18deg);
+    .ivory-cta {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 50px; padding: 12px 24px; border-radius: 18px;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 60%, #14b8a6 100%);
+      color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.55);
+      font-size: 14.5px; font-weight: 600; cursor: pointer; text-decoration: none; touch-action: manipulation;
+      box-shadow: var(--shadow-btn); transition: transform 0.16s ease, filter 0.16s ease;
     }
+    .ivory-cta:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.04); }
+    .ivory-cta:active:not(:disabled) { transform: scale(0.975); }
+    .ivory-cta:disabled { opacity: 0.46; cursor: not-allowed; }
 
-    .liquid-glass-btn:hover,
-    .ivory-portal-btn:hover,
-    .welcome-prism-cta:hover,
-    .keynote-cta-btn:hover {
-      transform: translateY(-2px) scale(1.015);
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.30) 0%,
-        rgba(125, 211, 252, 0.22) 52%,
-        rgba(253, 230, 138, 0.16) 100%
-      );
-      border-color: rgba(255, 255, 255, 0.78);
-      box-shadow:
-        0 18px 38px -10px rgba(2, 6, 23, 0.72),
-        0 0 32px -4px rgba(125, 211, 252, 0.56),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.90),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+    .ai-prism-cta {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 52px; padding: 12px 28px; border-radius: 18px;
+      background: linear-gradient(125deg, #0284c7 0%, #06b6d4 45%, #14b8a6 82%, #0284c7 100%); background-size: 220% 220%;
+      animation: prismEdgeFlow 5s ease infinite; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.55);
+      font-size: 14.5px; font-weight: 600; cursor: pointer; text-decoration: none; touch-action: manipulation;
+      box-shadow: 0 14px 32px -8px rgba(2, 132, 199, 0.48), 0 0 22px -4px rgba(6, 182, 212, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
+    .ai-prism-cta:hover { transform: translateY(-1.5px); filter: brightness(1.05); }
 
-    .liquid-glass-btn:active,
-    .ivory-portal-btn:active,
-    .welcome-prism-cta:active,
-    .keynote-cta-btn:active {
-      transform: scale(0.975);
+    .neu-pill {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 38px; padding: 6px 14px; border-radius: 16px;
+      background: var(--glass-pill); color: var(--text); border: 1.25px solid var(--border); box-shadow: var(--shadow-pill);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; touch-action: manipulation;
+      transition: transform 0.16s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, background 0.18s ease;
     }
+    .neu-pill:hover:not(:disabled) { transform: translateY(-1px); color: var(--ocean-primary); border-color: var(--ocean-border); }
+    .neu-pill:active:not(:disabled) { transform: scale(0.97); border-color: var(--ocean-border); box-shadow: var(--ocean-glow); }
+    .neu-pill:disabled { opacity: 0.45; cursor: not-allowed; }
+    .neu-pill.is-active { background: var(--ocean-tint); color: var(--ocean-primary) !important; border-color: var(--ocean-border); box-shadow: var(--ocean-glow); }
 
-    .keynote-cta-btn.is-playing {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.42) 0%, rgba(190, 18, 60, 0.34) 100%);
-      border-color: rgba(253, 164, 175, 0.78);
-      box-shadow:
-        0 14px 32px -8px rgba(225, 29, 72, 0.46),
-        0 0 28px -6px rgba(251, 113, 133, 0.52),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.60);
+    .exam-opt-btn, .mod-list-btn {
+      position: relative; overflow: hidden; min-height: 48px;
+      background: var(--glass-strong); border: 1.25px solid var(--border-outer); box-shadow: var(--shadow-pill); color: var(--text);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
     }
+    .exam-opt-btn:hover, .mod-list-btn:hover { border-color: var(--ocean-border); background: rgba(240, 249, 255, 0.94); }
+    html[data-theme="dark"] .exam-opt-btn:hover, html[data-theme="dark"] .mod-list-btn:hover { background: rgba(28, 46, 68, 0.72); }
+    .exam-opt-btn.is-selected, .mod-list-btn.is-selected { background: var(--ocean-tint) !important; border-color: var(--ocean-border) !important; box-shadow: var(--ocean-glow) !important; }
 
-    .keynote-mini-pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 46px; padding: 0 18px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      color: #f1f5f9; font-size: 12px; font-weight: 600; cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 24px -10px rgba(0, 0, 0, 0.5);
-      transition: all 0.18s ease;
-    }
-    .keynote-mini-pill:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.55); color: #ffffff; }
-    .keynote-mini-pill.is-on {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(45, 212, 191, 0.16));
-      border-color: rgba(125, 211, 252, 0.66);
-      color: #ffffff;
-    }
-
-    /* ========================================================================
-     * 4. FRAMELESS FLOATING TOP HEADER BAR
-     * ======================================================================== */
-    .floating-top-bar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 45;
-      padding: max(10px, env(safe-area-inset-top, 10px)) 16px 10px;
-      background: transparent;
-      border-bottom: 1px solid transparent;
-      transition: background 0.32s ease, backdrop-filter 0.32s ease, border-color 0.32s ease, opacity 0.45s ease;
-    }
-    .floating-top-bar.is-scrolled {
-      background: var(--nav-bg);
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
-      border-bottom-color: var(--hairline);
-    }
-    .floating-top-inner {
-      max-width: 72rem; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-
-    .cosmic-pill, .neu-pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    .voice-pill {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 36px; padding: 6px 14px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.10);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #f8fafc; font-size: 12px; font-weight: 600;
-      cursor: pointer; text-decoration: none; touch-action: manipulation;
-      box-shadow: var(--shadow-pill);
-      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+      background: var(--glass-pill); color: var(--ocean-primary); border: 1.25px solid var(--border-outer); box-shadow: var(--shadow-pill);
+      font-size: 12px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.2s ease;
     }
-    .cosmic-pill:hover, .neu-pill:hover {
-      transform: translateY(-1px);
-      border-color: rgba(125, 211, 252, 0.68);
-      background: rgba(255, 255, 255, 0.18);
-    }
-    .cosmic-pill.is-playing {
-      background: linear-gradient(135deg, rgba(225, 29, 72, 0.56), rgba(190, 18, 60, 0.44));
-      border-color: rgba(253, 164, 175, 0.72);
-      color: #ffffff;
-    }
-
+    .voice-pill:hover { border-color: var(--ocean-border); transform: translateY(-1px); }
+    .voice-pill.is-playing { background: var(--ocean-tint); border-color: var(--ocean-border); box-shadow: var(--ocean-glow); }
     .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
     .eq-bars span { width: 2.2px; height: 4px; border-radius: 999px; background: currentColor; }
-    .is-playing .eq-bars span { animation: eqJump 0.66s ease-in-out infinite; }
-    .is-playing .eq-bars span:nth-child(2) { animation-delay: 0.14s; }
-    .is-playing .eq-bars span:nth-child(3) { animation-delay: 0.28s; }
+    .voice-pill.is-playing .eq-bars span { animation: eqJump 0.68s ease-in-out infinite; }
+    .voice-pill.is-playing .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .voice-pill.is-playing .eq-bars span:nth-child(3) { animation-delay: 0.30s; }
     @keyframes eqJump { 0%, 100% { height: 4px; } 50% { height: 12px; } }
 
-    .lang-switch {
+    .web-lang-switch {
       position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
-      padding: 3px; min-height: 36px; min-width: 78px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      user-select: none;
+      padding: 3px; min-height: 36px; min-width: 82px; border-radius: 9999px;
+      background: var(--well); border: 1.25px solid var(--border-outer); box-shadow: var(--shadow-in-sm); user-select: none;
     }
-    .lang-thumb {
+    .web-lang-thumb {
       position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.85) 0%, rgba(20, 184, 166, 0.85) 100%);
-      transform: translate3d(0%, 0, 0);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none; z-index: 1;
+      background: linear-gradient(135deg, #0284c7 0%, #14b8a6 100%);
+      transform: translate3d(0%, 0, 0); transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; z-index: 1;
     }
-    .lang-switch[data-lang="en"] .lang-thumb { transform: translate3d(100%, 0, 0); }
-    .lang-opt {
-      position: relative; z-index: 2; border: none; background: transparent; padding: 3px 8px;
-      font-size: 11px; font-weight: 600; color: rgba(226, 232, 240, 0.78); cursor: pointer;
-    }
-    .lang-opt.is-active { color: #ffffff; }
+    html[data-theme="dark"] .web-lang-thumb { background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%); }
+    .web-lang-switch[data-lang="en"] .web-lang-thumb { transform: translate3d(100%, 0, 0); }
+    .web-lang-opt { position: relative; z-index: 2; border: none; background: transparent; padding: 3px 8px; font-family: var(--font-display); font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .web-lang-opt.is-active { color: #ffffff; }
+    html[data-theme="dark"] .web-lang-opt.is-active { color: #0f172a; }
 
-    .theme-switch {
-      position: relative; width: 54px; height: 34px; padding: 3px; border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      cursor: pointer; flex-shrink: 0;
+    .sparkle-switch {
+      --sw-w: 58px; --sw-h: 34px; --sw-pad: 3px; position: relative; width: var(--sw-w); height: var(--sw-h); padding: 0; border-radius: 11px;
+      border: 1.25px solid var(--border-outer); background: var(--well); box-shadow: var(--shadow-in-sm); cursor: pointer; outline: none; flex-shrink: 0;
     }
-    .theme-thumb {
-      position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 9999px;
-      display: flex; align-items: center; justify-content: center; font-size: 13px;
-      background: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%); color: #b45309;
-      transform: translate3d(20px, 0, 0);
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    .sw-thumb {
+      position: absolute; top: var(--sw-pad); left: var(--sw-pad);
+      width: calc(var(--sw-h) - var(--sw-pad) * 2); height: calc(var(--sw-h) - var(--sw-pad) * 2);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center; z-index: 2;
+      background: linear-gradient(145deg, #fffdf7 0%, #fef3c7 52%, #fde68a 100%); border: 1px solid rgba(217, 119, 6, 0.28);
+      box-shadow: 0 3px 8px -2px rgba(217, 119, 6, 0.34);
+      transform: translate3d(calc(var(--sw-w) - var(--sw-h)), 0, 0); transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), background 0.38s ease;
     }
-    html[data-theme="dark"] .theme-thumb {
-      transform: translate3d(0, 0, 0);
-      background: linear-gradient(145deg, #312e81 0%, #0f172a 100%);
-      color: #e0e7ff;
+    html[data-theme="dark"] .sw-thumb { transform: translate3d(0, 0, 0); background: linear-gradient(145deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%); border-color: rgba(165, 180, 252, 0.55); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); }
+    .sw-icon-sun, .sw-icon-moon { position: absolute; display: flex; align-items: center; justify-content: center; transition: opacity 0.28s ease; }
+    .sw-icon-sun { color: #b45309; opacity: 1; }
+    .sw-icon-moon { color: #e0e7ff; opacity: 0; }
+    html[data-theme="dark"] .sw-icon-sun { opacity: 0; }
+    html[data-theme="dark"] .sw-icon-moon { opacity: 1; }
+
+    .study-section-box { border-radius: 20px; padding: 14px 16px; background: var(--glass-box); border: 1.25px solid var(--border-soft); box-shadow: var(--shadow-pill); }
+
+    .is-ocean-lit {
+      background-image:
+        radial-gradient(155px circle at var(--tx, 50%) var(--ty, 50%), rgba(6, 182, 212, var(--oa1, 0)) 0%, rgba(2, 132, 199, var(--oa2, 0)) 38%, rgba(13, 148, 136, var(--oa3, 0)) 64%, rgba(13, 148, 136, 0) 90%),
+        linear-gradient(var(--ocean-base, var(--text)), var(--ocean-base, var(--text))) !important;
+      -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important;
+    }
+    .is-ocean-lit * { -webkit-text-fill-color: inherit !important; }
+    html[data-theme="dark"] .is-ocean-lit {
+      background-image:
+        radial-gradient(165px circle at var(--tx, 50%) var(--ty, 50%), rgba(34, 211, 238, var(--oa1, 0)) 0%, rgba(56, 189, 248, var(--oa2, 0)) 38%, rgba(45, 212, 191, var(--oa3, 0)) 64%, rgba(45, 212, 191, 0) 90%),
+        linear-gradient(var(--ocean-base, var(--text)), var(--ocean-base, var(--text))) !important;
     }
 
-    /* ========================================================================
-     * 5. FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard — 100% TRANSPARENT)
-     * ======================================================================== */
-    #welcomeCard {
+    .admin-footer-link {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 15px; border-radius: 9999px; background: var(--glass-pill); border: 1.25px solid var(--border); box-shadow: var(--shadow-pill);
+      color: var(--sub); font-size: 11.5px; font-weight: 600; text-decoration: none; transition: all 0.2s ease;
+    }
+    .admin-footer-link:hover { color: var(--ocean-primary); border-color: var(--ocean-border); box-shadow: var(--ocean-glow); transform: translateY(-1px); }
+
+    #learnIpModal { position: fixed; inset: 0; z-index: 190; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(7, 11, 20, 0.56); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    #learnIpModal.hidden { display: none !important; }
+    .learn-ip-card { width: min(94vw, 540px); max-height: 86vh; overflow-y: auto; border-radius: 28px; padding: 24px 22px; background: var(--modal-glass); backdrop-filter: blur(28px) saturate(195%); border: 1.5px solid var(--border); box-shadow: var(--shadow-glass); color: var(--text); }
+
+    .screen-enter { animation: screenFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes screenFadeUp { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    #appToast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 16px); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.24s ease, transform 0.24s ease; }
+    #appToast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+    #rjmFab, .rjm-fab { z-index: 148 !important; }
+    #rjmLauncher, .rjm-launcher, #rjMentorFab, .rj-mentor-fab, #clinicalMentorFab, .clinical-mentor-fab, #rjMentorLauncher, .rj-mentor-launcher, #rjmEdgeAura, .rjm-edge-aura, .ai-edge-aura { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+    #rjmFxStage { z-index: 146 !important; pointer-events: none !important; }
+    #rjmWhisper { z-index: 147 !important; }
+    #rjmLiquidChat, #rjmModal, .rjm-modal, #rjmBackdrop, .rjm-backdrop, #rjMentorModal, .rj-mentor-modal { z-index: 196 !important; }
+    #rjmMiniToast { z-index: 210 !important; }
+
+    #rjAiMasterOrb {
+      position: fixed;
+      left: max(16px, env(safe-area-inset-left, 16px));
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      z-index: 145;
+      display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 15px 6px 7px;
+      border-radius: 9999px; border: 1.25px solid rgba(255, 255, 255, 0.94);
+      background: linear-gradient(145deg, rgba(245, 252, 255, 0.88) 0%, rgba(214, 242, 255, 0.76) 100%);
+      backdrop-filter: blur(24px) saturate(210%); -webkit-backdrop-filter: blur(24px) saturate(210%);
+      color: var(--text); box-shadow: 0 14px 32px -10px rgba(2, 132, 199, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+      font-family: var(--font-display); font-size: 12.5px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    html[data-theme="dark"] #rjAiMasterOrb {
+      background: linear-gradient(145deg, rgba(16, 44, 78, 0.86) 0%, rgba(8, 26, 48, 0.78) 100%);
+      border-color: rgba(125, 211, 252, 0.42);
+      box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.74), 0 0 24px rgba(56, 189, 248, 0.30), inset 0 1px 0 rgba(186, 230, 253, 0.24);
+    }
+    #rjAiMasterOrb:hover { transform: translateY(-2px) scale(1.03); border-color: var(--ocean-border); box-shadow: var(--ocean-glow); }
+    .rjam-orb-icon {
+      width: 32px; height: 32px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 30% 28%, #f0fdff 0%, #38bdf8 46%, #0284c7 100%);
+      color: #ffffff; font-size: 15px; box-shadow: 0 4px 12px -2px rgba(2, 132, 199, 0.52), inset 0 1px 3px rgba(255, 255, 255, 0.92); flex-shrink: 0;
+    }
+    .rjam-orb-title { font-size: 12.5px; font-weight: 700; color: var(--ocean-primary); }
+
+    #rjAiMasterBackdrop {
+      position: fixed; inset: 0; z-index: 195; display: flex; align-items: flex-end; justify-content: flex-start; padding: 16px;
+      background: rgba(7, 11, 20, 0.44); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    @media (min-width: 640px) { #rjAiMasterBackdrop { padding: 24px; } }
+    .rjam-panel {
+      width: min(94vw, 430px); max-height: min(84vh, 640px); display: flex; flex-direction: column; border-radius: 28px; overflow: hidden;
+      background: var(--modal-glass); backdrop-filter: blur(26px) saturate(195%); -webkit-backdrop-filter: blur(26px) saturate(195%);
+      border: 1.5px solid var(--border); box-shadow: 0 28px 64px -16px rgba(14, 52, 88, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+      color: var(--text); animation: screenFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html[data-theme="dark"] .rjam-panel { box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+
+    /* Profession Group Selectable Cards (Registration Form TH & EN) */
+    .prof-card-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    @media (min-width: 640px) {
+      .prof-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .prof-card-btn {
       position: relative;
-      z-index: 5;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
       width: 100%;
-      min-height: clamp(520px, 78dvh, 740px);
-      overflow: visible;
-      isolation: isolate;
-      color: #f8fafc;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      transition: opacity 0.45s ease;
+      min-height: 78px;
+      padding: 12px 13px;
+      border-radius: 18px;
+      text-align: left;
+      background: var(--glass-strong);
+      border: 1.5px solid var(--border-outer);
+      box-shadow: var(--shadow-pill);
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.22s ease, background 0.2s ease;
     }
-    #welcomePrismCanvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; display: block;
+    .prof-card-btn:hover {
+      transform: translateY(-1.5px);
+      border-color: var(--ocean-border);
     }
-
-    .welcome-boundless-content {
-      position: relative; z-index: 3;
-      max-width: 64rem; margin: 0 auto;
-      min-height: clamp(520px, 78dvh, 740px);
-      padding: 96px 20px 68px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 20px;
+    .prof-card-btn.is-selected {
+      background: var(--ocean-tint);
+      border-color: var(--ocean-border);
+      box-shadow: var(--ocean-glow);
     }
-
-    /* ========================================================================
-     * 6. SOLAR CORONA WORDMARK ("welcome" — UNIFIED ON BOTH GATE & STAGE)
-     *    Uses zero CSS filter on clipped text spans to avoid Chromium ghosting!
-     * ======================================================================== */
-    .solar-wordmark-stage {
-      position: relative;
+    .prof-card-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 28px 14px;
-      animation: solarFloat 5.4s ease-in-out infinite;
-    }
-
-    .solar-corona-glow {
-      position: absolute;
-      left: 50%; top: 50%;
-      width: 146%; height: 185%;
-      transform: translate(-50%, -50%);
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 0;
-      background: radial-gradient(ellipse 46% 52% at 46% 48%, rgba(255, 251, 235, 0.28) 0%, rgba(251, 191, 36, 0.20) 28%, rgba(245, 158, 11, 0.08) 50%, transparent 72%);
-      filter: blur(24px);
-      animation: solarCoronaPulse 4.6s ease-in-out infinite;
-    }
-
-    .solar-ray-beam {
-      position: absolute;
-      left: 50%; top: 56%;
-      width: min(92vw, 520px); height: 2px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 0;
-      background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.55) 26%, rgba(255, 255, 255, 0.96) 46%, rgba(253, 224, 71, 0.85) 56%, rgba(56, 189, 248, 0.45) 76%, transparent 100%);
-      box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.52);
-      opacity: 0.78;
-      animation: solarRayBreathe 4.6s ease-in-out infinite;
-    }
-
-    .keynote-prism-word {
-      position: relative;
-      z-index: 1;
-      display: inline-flex;
-      align-items: baseline;
-      justify-content: center;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .solar-word-seg {
-      display: inline-block;
-      padding: 0 0.02em;
-      background-image: linear-gradient(
-        100deg,
-        #fffbeb 0%,
-        #fde68a 20%,
-        #f59e0b 38%,
-        #ffffff 54%,
-        #bae6fd 76%,
-        #fbcfe8 92%,
-        #fffbeb 100%
-      );
-      background-size: 240% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid var(--border-outer);
       color: transparent;
-      animation: solarTextFlow 6.0s ease-in-out infinite;
+      background: transparent;
+      transition: all 0.18s ease;
     }
-
-    .solar-one-wrap {
-      position: relative;
-      display: inline-block;
-      padding: 0 0.02em;
-    }
-
-    .solar-one-halo {
-      position: absolute;
-      left: 50%; top: 50%;
-      width: 0.95em; height: 1.25em;
-      transform: translate(-50%, -50%);
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 0;
-      background: radial-gradient(circle, rgba(255, 251, 235, 0.56) 0%, rgba(251, 191, 36, 0.34) 45%, transparent 74%);
-      filter: blur(10px);
-      animation: solarOneGlow 3.2s ease-in-out infinite;
-    }
-
-    .solar-one-l {
-      position: relative;
-      z-index: 1;
-      display: inline-block;
-      background-image: linear-gradient(180deg, #ffffff 0%, #fef9c3 34%, #fbbf24 70%, #f59e0b 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-    }
-
-    /* Dedicated 4-Point Solar Starburst Flare perched cleanly at top of "l" */
-    .solar-l-flare {
-      position: absolute;
-      left: 52%;
-      top: 13%;
-      width: 0;
-      height: 0;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .solar-l-flare::before,
-    .solar-l-flare::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      border-radius: 9999px;
-      transform: translate(-50%, -50%);
-      animation: solarStarFlare 3.2s ease-in-out infinite;
-    }
-    .solar-l-flare::before {
-      width: 34px;
-      height: 2.2px;
-      background: linear-gradient(90deg, transparent 0%, #fef08a 30%, #ffffff 50%, #fef08a 70%, transparent 100%);
-      box-shadow: 0 0 12px 2px rgba(253, 224, 71, 0.90);
-    }
-    .solar-l-flare::after {
-      width: 2.2px;
-      height: 34px;
-      background: linear-gradient(180deg, transparent 0%, #fef08a 30%, #ffffff 50%, #fef08a 70%, transparent 100%);
-      box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.96);
-    }
-
-    @keyframes solarTextFlow {
-      0%   { background-position: 0% 50%; }
-      50%  { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes solarFloat {
-      0%, 100% { transform: translateY(0px); }
-      50%      { transform: translateY(-4px); }
-    }
-    @keyframes solarCoronaPulse {
-      0%, 100% { opacity: 0.70; transform: translate(-50%, -50%) scale(0.96); }
-      50%      { opacity: 1.00; transform: translate(-50%, -50%) scale(1.08); }
-    }
-    @keyframes solarRayBreathe {
-      0%, 100% { opacity: 0.56; width: min(84vw, 440px); }
-      50%      { opacity: 0.95; width: min(94vw, 560px); }
-    }
-    @keyframes solarOneGlow {
-      0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.92); }
-      50%      { opacity: 1.00; transform: translate(-50%, -50%) scale(1.16); }
-    }
-    @keyframes solarStarFlare {
-      0%, 100% { opacity: 0.68; transform: translate(-50%, -50%) scale(0.80) rotate(0deg); }
-      50%      { opacity: 1.00; transform: translate(-50%, -50%) scale(1.18) rotate(12deg); }
-    }
-
-    /* ========================================================================
-     * 7. SEAMLESS COSMIC SPATIAL GLASS BENTO CARDS
-     * ======================================================================== */
-    .portal-body-shell {
-      position: relative; z-index: 10;
-      margin-top: -18px;
-      transition: opacity 0.48s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .portal-body-shell.is-intro-waiting {
-      opacity: 0;
-      transform: translateY(18px);
-    }
-
-    .bento-portal-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.25rem;
-    }
-    @media (min-width: 1024px) {
-      .bento-portal-grid {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: 1.35rem;
-      }
-      .span-5 { grid-column: span 5 / span 5; }
-      .span-7 { grid-column: span 7 / span 7; }
-      .span-12 { grid-column: span 12 / span 12; }
-    }
-
-    .bento-card {
-      position: relative;
-      border-radius: 30px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-card);
-      backdrop-filter: blur(24px) saturate(165%);
-      -webkit-backdrop-filter: blur(24px) saturate(165%);
-      isolation: isolate;
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, box-shadow 0.26s ease;
-    }
-    .bento-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      z-index: 4;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(125, 211, 252, 0.06) 24%, transparent 55%, rgba(253, 230, 138, 0.08) 100%);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      padding: 1px;
-    }
-    .bento-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-hover);
-      box-shadow: 0 32px 72px -20px rgba(0, 0, 0, 0.88), 0 0 42px -10px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26);
-    }
-
-    .website-peach-card {
-      min-height: 320px;
-      background: linear-gradient(175deg, rgba(14, 24, 54, 0.68) 0%, rgba(68, 46, 88, 0.50) 46%, rgba(16, 20, 42, 0.72) 100%);
+    .prof-card-btn.is-selected .prof-card-check {
+      border-color: var(--ocean-primary);
+      background: linear-gradient(135deg, #0284c7, #14b8a6);
       color: #ffffff;
     }
-    .nicha-bento-card {
-      min-height: 320px;
-      background: rgba(10, 17, 34, 0.62);
-      color: #ffffff;
+
+    /* Auto-Generated International Learner ID Pill & Live OTP Connection Badge */
+    .auto-id-box {
+      border-radius: 16px;
+      padding: 10px 14px;
+      background: var(--ocean-tint);
+      border: 1.25px solid var(--ocean-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .card-backdrop-stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-    .card-backdrop-stage iframe, .card-backdrop-stage canvas { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
-    .card-scrim-peach {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background: linear-gradient(180deg, rgba(4, 8, 22, 0.28) 0%, rgba(6, 10, 26, 0.14) 42%, rgba(3, 6, 18, 0.86) 100%);
-    }
-    .card-scrim-nicha {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background:
-        linear-gradient(95deg, rgba(4, 9, 24, 0.80) 0%, rgba(5, 11, 28, 0.42) 44%, rgba(5, 11, 28, 0.06) 70%, rgba(4, 9, 24, 0.22) 100%),
-        linear-gradient(0deg, rgba(3, 7, 18, 0.78) 0%, rgba(3, 7, 18, 0.18) 44%, transparent 72%);
+    .otp-conn-badge {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: 16px;
+      background: var(--glass-strong);
+      border: 1.25px solid var(--border-soft);
+      font-size: 11.5px;
     }
 
-    .conference-gold-card {
-      min-height: 196px;
-      background:
-        radial-gradient(ellipse 56% 78% at 88% 18%, rgba(251, 191, 36, 0.16) 0%, transparent 66%),
-        radial-gradient(ellipse 54% 72% at 12% 86%, rgba(56, 189, 248, 0.14) 0%, transparent 66%),
-        var(--glass-card);
-      color: #f8fafc;
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      .no-print, #cosmosCanvas, .aurora-stage, #appToast, #learnIpModal, #rjAiMasterOrb, #rjAiMasterBackdrop, #rjmFxStage, #rjmFab, #rjmWhisper, #rjmLiquidChat, #rjmMiniToast { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .liquid-card { background: #ffffff !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
     }
-
-    .bento-pill-light {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(16px);
-      border: 1px solid rgba(186, 230, 253, 0.30); color: #f0f9ff;
-      font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
-    }
-    .bento-pill-dark {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px;
-      background: rgba(6, 12, 28, 0.62); backdrop-filter: blur(16px);
-      border: 1px solid rgba(253, 230, 138, 0.24); color: #fde68a;
-      font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
-    }
-
-    /* Copyright Modal & Toast (Zero alert()) */
-    #portalIpModal {
-      position: fixed; inset: 0; z-index: 160;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      background: rgba(5, 9, 18, 0.62); backdrop-filter: blur(16px);
-    }
-    .portal-ip-card {
-      width: min(94vw, 520px); max-height: 86vh; overflow-y: auto; border-radius: 28px; padding: 24px 22px;
-      background: var(--modal-bg); border: 1.5px solid var(--border); box-shadow: var(--shadow-card); color: var(--text);
-    }
-
-    #portalToast {
-      position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 16px); z-index: 180;
-      opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
-    }
-    #portalToast.is-show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
-<body>
-  <!-- UNIFIED FULL-VIEWPORT DUAL COSMIC BACKDROP (MILKY WAY + 3D SPIRAL GALAXY) -->
-  <canvas id="pageMilkyWayBackdrop" aria-hidden="true"></canvas>
-  <canvas id="pageSpiralGalaxyGL" aria-hidden="true"></canvas>
+<body class="min-h-screen">
+  <canvas id="cosmosCanvas" aria-hidden="true"></canvas>
 
-  <!-- ========================================================================
-       FRAMELESS CINEMA WELCOME GATE (UNIFIED SOLAR "welcome" + DUAL COSMOS)
-       ======================================================================== -->
-  <div id="welcomeGateOverlay" role="dialog" aria-modal="true" aria-label="Welcome to organ cloud 2.0">
-    <div class="gate-cinema-vignette" aria-hidden="true"></div>
+  <div class="aurora-stage" aria-hidden="true">
+    <div class="aurora-orb orb-jade"></div>
+    <div class="aurora-orb orb-gold"></div>
+    <div class="aurora-orb orb-violet"></div>
+    <div class="aurora-orb orb-rose"></div>
+  </div>
 
-    <!-- Top Floating Edge Controls -->
-    <div class="relative z-10 w-full max-w-5xl flex items-center justify-between gap-2">
-      <div class="font-mono text-[10.5px] font-semibold tracking-[0.24em] uppercase text-sky-200/85">
-        ✦ ORGAN CLOUD 2.0 • BOUNDLESS
-      </div>
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="btnGateCosmos" type="button" class="cosmic-pill !px-3 text-[11px]" title="สลับฉากหลังอวกาศ (ทั้งคู่ / ทางช้างเผือก / กาแล็กซี 3D)">
-          <span data-cosmos-lbl="1">✨ ผสานทั้งคู่</span>
-        </button>
-        <div id="gateLangSwitch" class="lang-switch" data-lang="th">
-          <span class="lang-thumb" aria-hidden="true"></span>
-          <button type="button" data-set-lang="th" class="lang-opt is-active">TH</button>
-          <button type="button" data-set-lang="en" class="lang-opt">EN</button>
-        </div>
-        <button id="btnGateTheme" type="button" class="theme-switch" aria-label="สลับโหมดสว่างหรือมืด">
-          <span class="theme-thumb" aria-hidden="true"><span data-theme-ico="1">☀</span></span>
-        </button>
-      </div>
-    </div>
+  <div id="appRoot" class="relative z-10 flex-1 flex flex-col min-h-screen"></div>
+  <div id="learnIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ข้อมูลลิขสิทธิ์และข้อกำหนดการใช้งาน"></div>
 
-    <!-- Center Floating Frameless Welcome Typography (Matched to Solar Wordmark Stage) -->
-    <div class="gate-boundless-stage">
-      <div class="emblem-halo-free">
-        <img
-          data-rj-logo="1"
-          src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png"
-          alt="Rajavithi Hospital"
-          class="w-16 h-16 rounded-full object-contain"
-        />
-      </div>
-
-      <div class="space-y-2.5">
-        <div class="font-mono text-[11px] font-semibold tracking-[0.34em] uppercase text-sky-300/90">
-          BEYOND BOUNDARIES • STANDARD 2027
-        </div>
-        <div class="solar-wordmark-stage">
-          <div class="solar-corona-glow" aria-hidden="true"></div>
-          <div class="solar-ray-beam" aria-hidden="true"></div>
-          <h1 class="keynote-prism-word text-6xl sm:text-8xl leading-[0.95] m-0" aria-label="welcome">
-            <span class="solar-word-seg">we</span><span class="solar-one-wrap"><span class="solar-one-halo" aria-hidden="true"></span><span class="solar-one-l">l</span><span class="solar-l-flare" aria-hidden="true"></span></span><span class="solar-word-seg">come</span>
-          </h1>
-        </div>
-        <p id="gateSubText" class="text-sm sm:text-lg font-normal leading-relaxed max-w-xl mx-auto m-0 text-slate-200/95 whitespace-pre-line" style="text-shadow:0 2px 18px rgba(0,0,0,0.85);">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ
-โรงพยาบาลราชวิถี กรมการแพทย์</p>
-      </div>
-
-      <div class="welcome-horizon-beam" aria-hidden="true"></div>
-
-      <div class="flex flex-col items-center gap-3.5 pt-2">
-        <button id="btnGateEnterAudio" type="button" class="welcome-prism-cta">
-          <span>✦</span>
-          <span id="gateEnterAudioLabel">แตะเข้าสู่ระบบพร้อมเสียง Keynote &amp; AI ต้อนรับ (24kHz) →</span>
-        </button>
-        <button id="btnGateEnterSilent" type="button" class="bg-transparent border-0 text-xs font-medium tracking-wide cursor-pointer text-slate-300/85 hover:text-white underline underline-offset-4">
-          เข้าสู่ระบบแบบปิดเสียง
-        </button>
-      </div>
-    </div>
-
-    <!-- Subtle Bottom Horizon Attribution -->
-    <div class="relative z-10 font-mono text-[10px] tracking-[0.20em] uppercase text-slate-300/65 text-center">
-      1 DONOR SAVES UP TO 8 LIVES • RAJAVITHI HOSPITAL COE
+  <div id="appToast" role="status" aria-live="polite">
+    <div class="neu-pill px-5 py-2.5 text-xs font-medium" style="color:var(--ocean-primary);">
+      <span id="appToastText"></span>
     </div>
   </div>
 
-  <!-- ========================================================================
-       FRAMELESS FLOATING TOP HEADER BAR
-       ======================================================================== -->
-  <header id="portalTopBar" class="floating-top-bar">
-    <nav class="floating-top-inner">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img
-          data-rj-logo="1"
-          src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png"
-          alt="Rajavithi Hospital"
-          class="w-9 h-9 rounded-full object-contain bg-white/95 p-0.5 shadow-[0_0_16px_rgba(56,189,248,0.4)] shrink-0"
-        />
-        <div class="leading-tight min-w-0 text-white" style="text-shadow:0 2px 10px rgba(0,0,0,0.65);">
-          <div class="font-display font-semibold text-sm sm:text-base truncate">
-            organ <span class="text-teal-300">cloud</span> <span class="font-mono text-[10.5px] text-rose-300">2.0</span>
-          </div>
-          <div class="font-mono text-[9px] tracking-[0.14em] uppercase text-slate-300/90 truncate">
-            CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION
-          </div>
-        </div>
-      </div>
+  <!-- Layer A: Data, Core, MOPH 13-Region Hospitals & Clinical Examination Bank (3 Sets x 40 = 120 Questions KPI Paired + 20 Modules) -->
+  <script src="./data.js?v=2027251"></script>
+  <script src="./thailand-hospitals-moph.js?v=2027315"></script>
+  <script src="./learning-core.js?v=2027272"></script>
+  <script src="./learning-curriculum-20.js?v=2027281"></script>
+  <script src="./learning-exam-bank.js?v=2027317"></script>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btnPortalCosmos" type="button" class="cosmic-pill !px-3 text-[11px]" title="สลับฉากหลังอวกาศ (ทั้งคู่ / ทางช้างเผือก / กาแล็กซี 3D)">
-          <span data-cosmos-lbl="1">✨ ผสานทั้งคู่</span>
-        </button>
+  <!-- Layer B: Media (Galaxy + 24kHz Audio with Faculty Attribution), Cloud Auth/OTP & Certification/A4 Letter Suite -->
+  <script src="./learn-cosmos-audio.js?v=2027351"></script>
+  <script src="./learn-auth-cloud.js?v=2027253"></script>
+  <script src="./cert-letter-suite.js?v=2027253"></script>
 
-        <button id="btnHeaderVoice" type="button" class="cosmic-pill">
-          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span id="headerVoiceLbl" class="hidden sm:inline">เสียง Keynote</span>
-        </button>
+  <!-- Global Fallback for renderWelcomeGateScreen (Prevents crash if CDN/Browser still serves an older cached learn-screens.js) -->
+  <script>
+    if (typeof window.renderWelcomeGateScreen !== 'function') {
+      window.renderWelcomeGateScreen = function () {
+        var isEn = document.documentElement.getAttribute('lang') === 'en';
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var strokeCol = isDark ? 'rgba(148, 163, 184, 0.30)' : 'rgba(15, 118, 110, 0.24)';
+        var strokeGold = isDark ? 'rgba(253, 230, 138, 0.26)' : 'rgba(180, 138, 62, 0.28)';
+        return (
+          '<section class="screen-enter flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-8 text-center">' +
+            '<div class="w-full max-w-xl flex flex-col items-center gap-4">' +
+              '<div class="w-full flex items-center justify-between gap-2 px-1">' +
+                '<button id="btnGpuTier" type="button" class="neu-pill !min-h-[34px] !px-3 font-mono text-[10.5px]"><span id="gpuTierLabel">⚡ Auto Cosmos</span></button>' +
+                '<div class="flex items-center gap-2">' +
+                  '<div class="web-lang-switch" data-lang="' + (isEn ? 'en' : 'th') + '">' +
+                    '<span class="web-lang-thumb" aria-hidden="true"></span>' +
+                    '<button type="button" data-set-lang="th" class="web-lang-opt ' + (!isEn ? 'is-active' : '') + '">TH</button>' +
+                    '<button type="button" data-set-lang="en" class="web-lang-opt ' + (isEn ? 'is-active' : '') + '">EN</button>' +
+                  '</div>' +
+                  '<button id="btnThemeSwitch" type="button" class="sparkle-switch" aria-label="สลับโหมดสว่างหรือมืด"><span class="sw-thumb" aria-hidden="true"><span class="sw-icon-sun">☀</span><span class="sw-icon-moon">☾</span></span></button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="w-full liquid-card p-6 sm:p-9 space-y-5 overflow-hidden">' +
+                '<div class="ai-hero-stage w-full !py-2">' +
+                  '<svg class="ai-orbit-svg" viewBox="0 0 560 320" fill="none" aria-hidden="true">' +
+                    '<g class="ai-orbit-ring-1"><ellipse cx="280" cy="160" rx="236" ry="74" transform="rotate(-18 280 160)" stroke="' + strokeGold + '" stroke-width="1.15" /><circle cx="496" cy="96" r="4.2" fill="#d97706" /></g>' +
+                    '<g class="ai-orbit-ring-2"><ellipse cx="280" cy="160" rx="224" ry="72" transform="rotate(24 280 160)" stroke="' + strokeCol + '" stroke-width="1.15" /><circle cx="348" cy="128" r="3.8" fill="#0284c7" /></g>' +
+                    '<g class="ai-orbit-ring-3"><ellipse cx="280" cy="160" rx="186" ry="64" transform="rotate(84 280 160)" stroke="' + strokeCol + '" stroke-width="1.0" /><circle cx="280" cy="34" r="3.2" fill="#a855f7" /></g>' +
+                  '</svg>' +
+                  '<div class="relative z-10 font-mono text-[10.5px] font-semibold tracking-[0.26em] uppercase mb-2" style="color:var(--teal);">ORGAN CLOUD 2.0</div>' +
+                  '<h1 class="ai-intel-title text-4xl sm:text-6xl leading-none m-0">WELCOME</h1>' +
+                  '<p class="relative z-10 text-xs sm:text-sm font-medium mt-3 mb-4 max-w-md leading-relaxed" style="color:var(--sub);">' +
+                    (isEn ? 'Center of Excellence in Organ Transplantation<br />Rajavithi Hospital' : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ<br />โรงพยาบาลราชวิถี กรมการแพทย์') +
+                  '</p>' +
+                  '<div class="ai-ambient-bar"></div>' +
+                '</div>' +
+                '<div class="relative z-10 space-y-3 pt-1">' +
+                  '<button id="btnGateEnterVoice" type="button" class="ai-prism-cta w-full !rounded-full text-xs sm:text-sm">' +
+                    '<span>✦</span><span>' + (isEn ? 'Enter with Automatic AI Welcome Voice (24kHz) →' : 'แตะเข้าสู่ระบบพร้อมเสียง AI ต้อนรับอัตโนมัติ (24kHz) →') + '</span>' +
+                  '</button>' +
+                  '<div><button id="btnGateEnterSilent" type="button" class="bg-transparent border-0 text-xs font-medium underline cursor-pointer" style="color:var(--muted);">' +
+                    (isEn ? 'Enter without audio' : 'เข้าสู่ระบบแบบปิดเสียง') +
+                  '</button></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>'
+        );
+      };
+    }
+  </script>
 
-        <div id="portalLangSwitch" class="lang-switch" data-lang="th" role="group" aria-label="สลับภาษา">
-          <span class="lang-thumb" aria-hidden="true"></span>
-          <button type="button" data-set-lang="th" class="lang-opt is-active">TH</button>
-          <button type="button" data-set-lang="en" class="lang-opt">EN</button>
-        </div>
+  <!-- Layer C: Main Screen Renderer & App Controller -->
+  <script src="./learn-screens.js?v=2027346"></script>
 
-        <button id="btnPortalTheme" type="button" class="theme-switch" aria-label="สลับโหมดสว่างหรือมืด">
-          <span class="theme-thumb" aria-hidden="true"><span data-theme-ico="1">☀</span></span>
-        </button>
-      </div>
-    </nav>
-  </header>
+  <!-- Layer D: Tactile Sound FX & Nong Nam 3D Living Companion (360° Spin, Water Spray & Free-Roaming) -->
+  <script src="./keynote-sound-fx.js?v=2027272"></script>
+  <script src="./clinical-mentor-master.js?v=2027356"></script>
 
-  <!-- ========================================================================
-       FULL-BLEED FRAMELESS WELCOME HERO (#welcomeCard — 100% TRANSPARENT)
-       ======================================================================== -->
-  <section id="welcomeCard" aria-label="Welcome Boundless Cinema Galaxy Stage">
-    <canvas id="welcomePrismCanvas" aria-hidden="true"></canvas>
-
-    <div class="welcome-boundless-content">
-      <div class="flex flex-wrap items-center justify-center gap-3 font-mono text-[10.5px] tracking-[0.20em] uppercase text-sky-200/85">
-        <span class="inline-flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
-          <span id="keynoteSceneText">KEYNOTE WORLD • CUPERTINO DAWN</span>
-        </span>
-        <span class="opacity-40">•</span>
-        <span id="welcomeLiveClock" class="text-slate-200/85">--:--:--</span>
-      </div>
-
-      <!-- Floating Rajavithi Emblem inside Prism Equalizer Ring -->
-      <div id="welcomeEmblemHalo" class="emblem-halo-free my-1">
-        <img
-          data-rj-logo="1"
-          src="https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png"
-          alt="Rajavithi Hospital"
-          class="w-16 h-16 rounded-full object-contain"
-        />
-      </div>
-
-      <div class="space-y-2.5">
-        <div class="solar-wordmark-stage">
-          <div class="solar-corona-glow" aria-hidden="true"></div>
-          <div class="solar-ray-beam" aria-hidden="true"></div>
-          <h2 class="keynote-prism-word text-6xl sm:text-8xl leading-[0.95] m-0" aria-label="welcome">
-            <span class="solar-word-seg">we</span><span class="solar-one-wrap"><span class="solar-one-halo" aria-hidden="true"></span><span class="solar-one-l">l</span><span class="solar-l-flare" aria-hidden="true"></span></span><span class="solar-word-seg">come</span>
-          </h2>
-        </div>
-        <p id="welcomeCardTitleSub" class="text-base sm:text-xl font-normal text-sky-100/95 m-0" style="text-shadow:0 2px 18px rgba(0,0,0,0.8);">
-          Center of Excellence in Organ Transplantation
-        </p>
-        <div class="text-xs sm:text-sm font-medium tracking-wide text-teal-200/90" style="text-shadow:0 2px 14px rgba(0,0,0,0.75);">
-          ✦ <span id="welcomeCardHospLine">โรงพยาบาลราชวิถี กรมการแพทย์</span>
-        </div>
-      </div>
-
-      <div class="welcome-horizon-beam" aria-hidden="true"></div>
-
-      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-        <button id="btnWelcomeKeynotePlay" type="button" class="keynote-cta-btn">
-          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span id="welcomeKeynotePlayLbl">เปิดเสียงต้อนรับ Keynote (24kHz)</span>
-        </button>
-        <button id="btnToggleBgmOnly" type="button" class="keynote-mini-pill is-on" title="เปิดหรือปิดดนตรีประกอบ Apple Keynote">
-          <span id="bgmToggleIcon">♪</span>
-          <span id="bgmToggleLabel">ดนตรี Keynote</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
-       DESTINATION BENTO PORTAL BELOW THE BOUNDLESS WELCOME GALAXY
-       ======================================================================== -->
-  <main id="portalBodyShell" class="portal-body-shell max-w-6xl mx-auto px-3.5 sm:px-6 pb-16 space-y-6">
-    <div id="bentoPortalGrid" class="bento-portal-grid">
-
-      <!-- DESTINATION 1: WEBSITE ORGAN CLOUD 2.0 (DAWN PEACH TREE 3D) -->
-      <article id="websiteCard" class="bento-card website-peach-card span-5 flex flex-col justify-between">
-        <div id="portalPeachBackdrop" class="card-backdrop-stage" aria-hidden="true"></div>
-        <div class="card-scrim-peach" aria-hidden="true"></div>
-
-        <div class="relative z-10 min-h-[320px] p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="bento-pill-light">🌐 WEBSITE • COERJ.COM</span>
-            <span class="bento-pill-dark">🌸 EST. 1989 → 2027</span>
-          </div>
-
-          <div class="space-y-3 pt-12">
-            <div class="space-y-1">
-              <div class="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-amber-200">
-                PUBLIC OBSERVATORY • 8 ORGANS 3D
-              </div>
-              <h2 id="webCardTitle" class="font-display text-2xl sm:text-3xl font-semibold m-0 leading-tight text-white">
-                website organ cloud 2.0
-              </h2>
-              <p id="webCardDesc" class="text-xs sm:text-sm text-white/90 leading-relaxed m-0">
-                หอสังเกตการณ์กายวิภาค 3 มิติครบ 8 อวัยวะ, สถิติสภากาชาดไทย, ไข 4 ข้อข้องใจ และคลังวิดีโอทีมสหวิชาชีพ MDT
-              </p>
-            </div>
-            <div>
-              <a id="linkOpenWebsite" href="./website.html" class="liquid-glass-btn">
-                <span id="webCardCta">เข้าสู่หน้าเว็บไซต์หลัก</span>
-                <span>→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- DESTINATION 2: NICHA AI SKILL LAB E-LEARNING (SILENT LIVE-3D) -->
-      <article id="nichaCard" class="bento-card nicha-bento-card span-7" aria-label="Nicha AI Skill Lab e-learning">
-        <div id="portalNichaBackdrop" class="card-backdrop-stage" aria-hidden="true"></div>
-        <div class="card-scrim-nicha" aria-hidden="true"></div>
-
-        <div class="relative z-10 min-h-[320px] p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="bento-pill-light">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>E-LEARNING • LEARN.COERJ.COM</span>
-            </span>
-            <span class="bento-pill-dark">
-              <span>🎭 LIVE 3D • SILENT</span>
-              <span class="opacity-50">|</span>
-              <span id="nichaCardClockBadge">--:--</span>
-            </span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-14 sm:pt-20">
-            <div class="max-w-md space-y-1.5">
-              <div class="font-mono text-[10.5px] font-semibold tracking-[0.20em] uppercase text-sky-300">
-                INTERACTIVE 3D CLINICAL SIMULATION • GEN 9.0
-              </div>
-              <h2 class="font-display text-2xl sm:text-3xl font-semibold leading-tight m-0 text-white" style="text-shadow:0 4px 20px rgba(0,0,0,0.45);">
-                Nicha AI Skill Lab e-learning
-              </h2>
-              <p id="nichaCardDesc" class="text-xs sm:text-sm text-slate-200/95 leading-relaxed m-0">
-                สถาบันเรียนรู้ออนไลน์ 20 บทเรียนคลินิก พร้อมห้องฝึกสื่อสาร 3 มิติคุณฌิชา 10 สเต็ป, ผู้ช่วย AI น้องน้ำ 3D และใบประกาศฯ QR 2 ภาษา
-              </p>
-            </div>
-            <div class="shrink-0">
-              <a id="linkOpenElearning" href="https://learn.coerj.com/" class="liquid-glass-btn">
-                <span id="nichaCardCta">เข้าสู่ห้องเรียน e-Learning</span>
-                <span>→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- DESTINATION 3: PROGRAM (CLEAN SINGLE FRAME • SINGLE REGISTRATION CTA) -->
-      <article id="conferenceCard" class="bento-card conference-gold-card span-12 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div class="space-y-2 max-w-2xl">
-          <div class="font-mono text-[10px] font-bold uppercase tracking-[0.20em]" style="color:var(--gold);">
-            PROGRAM • ORGAN CLOUD 2.0 • RAJAVITHI HOSPITAL COE
-          </div>
-          <h2 id="confCardTitle" class="serif-emerald-gold text-3xl sm:text-4xl leading-none m-0">PROGRAM</h2>
-          <p id="confCardDesc" class="text-xs sm:text-sm leading-relaxed m-0" style="color:var(--sub);">
-            โครงการอบรมและประชุมวิชาการเครือข่ายรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
-          </p>
-        </div>
-        <div class="flex items-center shrink-0">
-          <a id="linkOpenConference" href="./conference.html" class="liquid-glass-btn">
-            <span id="confCardCta">ลงทะเบียน</span>
-            <span>→</span>
-          </a>
-        </div>
-      </article>
-
-    </div>
-
-    <!-- COPYRIGHT FOOTER -->
-    <footer class="pt-6 border-t text-center space-y-1.5" style="border-color:var(--hairline);">
-      <div id="footerCopyrightShort" class="text-xs font-medium" style="color:var(--sub);">
-        © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
-      </div>
-      <div>
-        <button id="btnOpenIpModal" type="button" class="bg-transparent border-0 text-[11.5px] font-medium underline cursor-pointer" style="color:var(--teal);">
-          © รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน
-        </button>
-      </div>
-    </footer>
-  </main>
-
-  <!-- OFFICIAL COPYRIGHT MODAL (ZERO alert()) -->
-  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="ลิขสิทธิ์และข้อกำหนดการใช้งาน"></div>
-
-  <!-- TOAST -->
-  <div id="portalToast" role="status" aria-live="polite">
-    <div class="neu-pill px-5 py-2.5 text-xs" style="color:var(--ocean);">
-      <span id="portalToastText"></span>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       PORTAL RUNTIME (v2027.351 — UPDATED OFFICIAL SCRIPTS + DUAL COSMOS)
-       ======================================================================== -->
+  <!-- Smart Nong Nam 3D Watchdog & Built-in Crystal Co-Pilot Fallback -->
   <script>
     (function () {
       'use strict';
 
       var WORKER_URL = 'https://organ-cloud-api.jiravut-rj.workers.dev';
-      var AUDIO_VER = '2027351';
-      var SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      var LOGO_URL = 'https://res.cloudinary.com/djwclucoz/image/upload/v1796870258/loko-rachw-th-s-chmph_krpflo.png';
-      var LOGO_FALLBACK_URL = 'https://placehold.co/96x96/ffffff/db2777?text=RJ';
+      var mentorHistory = [];
+      var mentorBusy = false;
 
-      // ======================================================================
-      // 1. BILINGUAL COPY & KEYNOTE VOICE SCRIPTS (TH 3 CLIPS + EN 3 CLIPS)
-      // ======================================================================
-      var PORTAL_I18N = {
-        th: {
-          gateSub: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ\nโรงพยาบาลราชวิถี กรมการแพทย์',
-          gateEnterAudio: 'แตะเข้าสู่ระบบพร้อมเสียง Keynote & AI ต้อนรับ (24kHz) →',
-          gateEnterSilent: 'เข้าสู่ระบบแบบปิดเสียง',
-          headerVoiceIdle: 'เสียง Keynote',
-          headerVoiceStop: 'หยุดเสียง Keynote',
-          welcomeSub: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ',
-          welcomeHosp: 'โรงพยาบาลราชวิถี กรมการแพทย์',
-          welcomePlayIdle: 'เปิดเสียงต้อนรับ Keynote (24kHz)',
-          welcomePlayStop: 'หยุดเสียงต้อนรับ Keynote',
-          bgmLabel: 'ดนตรี Keynote',
-          cosmosDual: '✨ ผสานทั้งคู่',
-          cosmosMilky: '🌌 ทางช้างเผือก',
-          cosmosSpiral: '🌀 กาแล็กซี 3D',
-          cosmosToastDual: '✨ ฉากหลัง: ผสานทางช้างเผือก + กาแล็กซีเกลียว 3 มิติ',
-          cosmosToastMilky: '🌌 ฉากหลัง: ทางช้างเผือก IMAX เต็มจอ',
-          cosmosToastSpiral: '🌀 ฉากหลัง: กาแล็กซีเกลียว 3 มิติ (WebGL)',
-          webDesc: 'หอสังเกตการณ์กายวิภาค 3 มิติครบ 8 อวัยวะ, สถิติสภากาชาดไทย, ไข 4 ข้อข้องใจ และคลังวิดีโอทีมสหวิชาชีพ MDT',
-          webCta: 'เข้าสู่หน้าเว็บไซต์หลัก',
-          nichaDesc: 'สถาบันเรียนรู้ออนไลน์ 20 บทเรียนคลินิก พร้อมห้องฝึกสื่อสาร 3 มิติคุณฌิชา 10 สเต็ป, ผู้ช่วย AI น้องน้ำ 3D และใบประกาศฯ QR 2 ภาษา',
-          nichaCta: 'เข้าสู่ห้องเรียน e-Learning',
-          confDesc: 'โครงการอบรมและประชุมวิชาการเครือข่ายรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
-          confCta: 'ลงทะเบียน',
-          footerShort: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์',
-          footerBtn: '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน',
-          toastStopped: 'หยุดเสียงต้อนรับและดนตรี Keynote แล้วค่ะ',
-          toastLang: 'เปลี่ยนภาษาเป็นภาษาไทยเรียบร้อยค่ะ'
-        },
-        en: {
-          gateSub: 'Center of Excellence in Organ Transplantation\nRajavithi Hospital, Thailand',
-          gateEnterAudio: 'Enter with Keynote Music & 24kHz AI Welcome →',
-          gateEnterSilent: 'Enter without audio',
-          headerVoiceIdle: 'Keynote Audio',
-          headerVoiceStop: 'Stop Keynote',
-          welcomeSub: 'Center of Excellence in Organ Transplantation',
-          welcomeHosp: 'Rajavithi Hospital, Department of Medical Services',
-          welcomePlayIdle: 'Play Keynote Welcome (24kHz)',
-          welcomePlayStop: 'Stop Keynote Welcome',
-          bgmLabel: 'Keynote Music',
-          cosmosDual: '✨ Dual Cosmos',
-          cosmosMilky: '🌌 Milky Way',
-          cosmosSpiral: '🌀 3D Spiral',
-          cosmosToastDual: '✨ Backdrop: Milky Way + 3D Spiral Galaxy Blend',
-          cosmosToastMilky: '🌌 Backdrop: Full-Screen IMAX Milky Way',
-          cosmosToastSpiral: '🌀 Backdrop: 3D WebGL Spiral Galaxy',
-          webDesc: 'Interactive 3D Anatomy Observatory across all 8 organs, Thai Red Cross live stats, Myth vs. Fact, and MDT clinical videos.',
-          webCta: 'Open Main Website',
-          nichaDesc: '20-module e-Learning Academy featuring the 10-step 3D Khun Nicha Skill Lab, Nong Nam 3D AI, and bilingual QR certification.',
-          nichaCta: 'Enter e-Learning Academy',
-          confDesc: 'National organ donation and transplantation training program and academic conference by Rajavithi Hospital COE.',
-          confCta: 'Register',
-          footerShort: '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved',
-          footerBtn: '© Intellectual Property & Terms of Use',
-          toastStopped: 'Keynote narration and music stopped.',
-          toastLang: 'Switched language to English.'
-        }
-      };
+      function getLang() {
+        return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'th';
+      }
 
-      var VOICE_PACKS = {
-        th: [
-          {
-            file: 'portal-edm-1-th.wav',
-            bypassCache: true,
-            scene: 'CUPERTINO EDM DAWN',
-            pauseAfterMs: 420,
-            style: 'Energetic, uplifting, warm Thai female Apple Keynote host, crisp 24kHz studio brightness',
-            text: 'สวัสดีค่ะ... ยินดีต้อนรับสู่ ออร์แกน คลาวด์ สองจุดศูนย์... พอร์ทัลนวัตกรรมด้านการบริจาคและการปลูกถ่ายอวัยวะแห่งอนาคต โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ'
-          },
-          {
-            file: 'portal-edm-2-th.wav',
-            bypassCache: true,
-            scene: 'SILICON EDM PULSE',
-            pauseAfterMs: 440,
-            style: 'Dynamic, confident, enthusiastic Thai female keynote presenter with vibrant modern momentum',
-            text: 'สืบสานความเป็นที่หนึ่งแห่งแรกในประเทศไทยตั้งแต่ปี ค.ศ. 1989 เมื่อโรงพยาบาลราชวิถี สามารถทำการผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน... วันนี้ทุกประสบการณ์รวมอยู่ในมือคุณ... ทั้งเว็บไซต์ความรู้พร้อมกายวิภาคสามมิติครบแปดอวัยวะ... ระบบอีเลิร์นนิงยี่สิบบทเรียนพร้อมผู้ช่วยเอไอน้องน้ำ... และห้องฝึกสื่อสาร เอไอ สกิล แล็บค่ะ'
-          },
-          {
-            file: 'portal-edm-3-th.wav',
-            bypassCache: true,
-            scene: 'ONE MORE THING',
-            pauseAfterMs: 0,
-            style: 'Luminous, heartfelt, inspiring Thai female Apple Keynote finale narrator with radiant warmth',
-            text: 'แพลตฟอร์มและนวัตกรรมทั้งหมดเป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ จัดทำเพื่อการศึกษาและสาธารณประโยชน์ค่ะ... และสิ่งสำคัญที่สุด... เพราะหนึ่งผู้บริจาค สามารถต่อลมหายใจใหม่ได้ถึงแปดชีวิต... พร้อมแล้ว ก้าวเข้าสู่โลกแห่งการให้ชีวิตได้เลยค่ะ ขอบคุณค่ะ'
-          }
-        ],
-        en: [
-          {
-            file: 'portal-edm-1-en.wav',
-            bypassCache: true,
-            scene: 'CUPERTINO EDM DAWN',
-            pauseAfterMs: 420,
-            style: 'Energetic, uplifting, modern English female Apple Keynote host, crisp studio 24kHz clarity',
-            text: 'Hello... and welcome to Organ Cloud 2.0... the next-generation innovation portal for organ donation and transplantation, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.'
-          },
-          {
-            file: 'portal-edm-2-en.wav',
-            bypassCache: true,
-            scene: 'SILICON EDM PULSE',
-            pauseAfterMs: 440,
-            style: 'Dynamic, inspiring, confident English female keynote presenter with vibrant modern momentum',
-            text: 'Continuing our pioneering legacy as Thailand’s first since 1989, when Rajavithi Hospital successfully performed combined heart and lung transplantation... today, every experience comes together in your hands... from our knowledge website featuring 3D anatomy across all eight organs... our twenty-module e-Learning system with Nong Nam AI Assistant... to our interactive AI Skill Lab.'
-          },
-          {
-            file: 'portal-edm-3-en.wav',
-            bypassCache: true,
-            scene: 'ONE MORE THING',
-            pauseAfterMs: 0,
-            style: 'Luminous, heartfelt, inspiring English female keynote finale narrator delivering a warm One More Thing close',
-            text: 'This platform and all its innovations are the intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services, created strictly for education and public benefit... And most importantly... because one donor can save up to eight lives... whenever you are ready, step into the world of giving life. Thank you.'
-          }
-        ]
-      };
-
-      // ======================================================================
-      // 2. RUNTIME STATE, SAFE HELPERS & CRYSTAL CHIME
-      // ======================================================================
-      var state = {
-        lang: window.__COERJ_PORTAL_INIT_LANG === 'en' ? 'en' : 'th',
-        isDark: (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark',
-        gateOpen: !window.__COERJ_PORTAL_SKIP_GATE,
-        cosmosMode: window.__COERJ_PORTAL_COSMOS_MODE || 'dual', // 'dual' | 'milkyway' | 'spiral'
-        voicePlaying: false,
-        bgmEnabled: true,
-        bgmActive: false,
-        bgmStandalone: false,
-        visualPulse: 0
-      };
-
-      var voiceEl = null;
-      try { voiceEl = new Audio(); voiceEl.playsInline = true; } catch (_) {}
-      var voiceToken = 0;
-      var audioCache = {};
-      var toastTimer = null;
-      var milkyWayCtrl = null;
-      var spiralGalaxyCtrl = null;
-      var sfxCtx = null;
-
-      function pad2(n) { return (n < 10 ? '0' : '') + n; }
-      function getT() { return PORTAL_I18N[state.lang] || PORTAL_I18N.th; }
-
-      function escapeHtml(s) {
+      function escHtml(s) {
         return String(s == null ? '' : s)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      function drawRoundedRect(ctx, x, y, w, h, r) {
-        var rad = Math.min(r, w * 0.5, h * 0.5);
-        ctx.beginPath();
-        ctx.moveTo(x + rad, y);
-        ctx.lineTo(x + w - rad, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-        ctx.lineTo(x + w, y + h - rad);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-        ctx.lineTo(x + rad, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-        ctx.lineTo(x, y + rad);
-        ctx.quadraticCurveTo(x, y, x + rad, y);
-        ctx.closePath();
+      function findVisibleNativeFab() {
+        try {
+          if (
+            window.__RJ_AI_MASTER_SLIME_V356 ||
+            window.__RJ_AI_MASTER_SLIME_V355 ||
+            window.__RJ_AI_MASTER_SLIME_V354 ||
+            window.__RJ_AI_MASTER_SLIME_V353 ||
+            window.__RJ_AI_MASTER_SLIME_V347 ||
+            window.__RJ_AI_MASTER_SLIME_V342 ||
+            window.__RJ_AI_MASTER_SLIME_V341 ||
+            window.__RJ_AI_MASTER_SLIME_V340 ||
+            window.__RJ_AI_MASTER_SLIME_V330 ||
+            window.__RJ_AI_MASTER_SLIME_V272
+          ) {
+            return document.getElementById('rjmFab') || true;
+          }
+          var sels = ['#rjmFab', '.rjm-fab'];
+          for (var i = 0; i < sels.length; i++) {
+            var el = document.querySelector(sels[i]);
+            if (el) return el;
+          }
+        } catch (_) {}
+        return null;
       }
 
-      function showToast(msg) {
-        var el = document.getElementById('portalToast');
-        var tx = document.getElementById('portalToastText');
-        if (!el || !tx) return;
-        tx.textContent = String(msg || '');
-        el.classList.add('is-show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.remove('is-show'); }, 3000);
+      function removeFallbackOrb() {
+        var orb = document.getElementById('rjAiMasterOrb');
+        if (orb && orb.parentNode) orb.parentNode.removeChild(orb);
+        var bd = document.getElementById('rjAiMasterBackdrop');
+        if (bd && bd.parentNode) bd.parentNode.removeChild(bd);
       }
 
-      function bindSafeLogos() {
-        document.querySelectorAll('img[data-rj-logo]').forEach(function (img) {
-          img.onerror = function () {
-            if (img.dataset.logoFbApplied === '1') return;
-            img.dataset.logoFbApplied = '1';
-            img.src = LOGO_FALLBACK_URL;
-          };
-          if (!img.getAttribute('src')) img.src = LOGO_URL;
+      function openFallbackModal() {
+        var isEn = getLang() === 'en';
+        if (mentorHistory.length === 0) {
+          mentorHistory.push({
+            role: 'ai',
+            text: isEn
+              ? 'Hello! I am Nong Nam AI Co-Pilot. Ask me about any of the 20 clinical modules, Cold Chain 2–4°C, or SPIKES.'
+              : 'สวัสดีค่ะ น้องน้ำ AI พร้อมช่วยตอบคำถามบทเรียนคลินิกทั้ง 20 บท, มาตรฐาน Cold Chain 2–4°C และแนวทาง SPIKES ค่ะ'
+          });
+        }
+        var bd = document.getElementById('rjAiMasterBackdrop');
+        if (!bd) {
+          bd = document.createElement('div');
+          bd.id = 'rjAiMasterBackdrop';
+          bd.className = 'no-print';
+          document.body.appendChild(bd);
+        }
+        renderFallbackModal(bd);
+      }
+
+      function renderFallbackModal(bd) {
+        var isEn = getLang() === 'en';
+        bd.innerHTML =
+          '<div class="rjam-panel">' +
+            '<div class="flex items-center justify-between px-4 py-3 border-b" style="border-color:var(--hairline);">' +
+              '<div class="text-xs font-bold" style="color:var(--ocean-primary);">💧 ' + (isEn ? 'Nong Nam AI Co-Pilot' : 'ผู้ช่วย AI น้องน้ำ') + '</div>' +
+              '<button id="rjamCloseBtn" type="button" class="neu-pill !min-h-[30px] !w-8 !p-0 text-xs">✕</button>' +
+            '</div>' +
+            '<div id="rjamMsgs" class="flex-1 overflow-y-auto p-3.5 space-y-2 text-xs">' +
+              mentorHistory.map(function (m) {
+                var isUser = m.role === 'user';
+                return '<div class="p-2.5 rounded-2xl ' + (isUser ? 'ml-8 text-white' : 'mr-8') + '" style="' +
+                  (isUser ? 'background:linear-gradient(135deg,#0284c7,#0d9488);' : 'background:var(--glass-strong);border:1px solid var(--border);') +
+                '">' + escHtml(m.text) + '</div>';
+              }).join('') +
+              (mentorBusy ? '<div class="text-[11px]" style="color:var(--ocean-primary);">💧 ' + (isEn ? 'Thinking...' : 'น้องน้ำกำลังคิดคำตอบให้ค่ะ...') + '</div>' : '') +
+            '</div>' +
+            '<form id="rjamForm" class="flex items-center gap-2 p-3 border-t" style="border-color:var(--hairline);">' +
+              '<input id="rjamInput" type="text" class="well-input !min-h-[38px] !py-1.5 text-xs flex-1" placeholder="' + (isEn ? 'Ask a clinical question...' : 'พิมพ์คำถามคลินิกหรือบทเรียน...') + '" autocomplete="off" />' +
+              '<button type="submit" class="ivory-cta !min-h-[38px] !px-4 !py-1.5 text-xs" ' + (mentorBusy ? 'disabled' : '') + '>➤</button>' +
+            '</form>' +
+          '</div>';
+
+        bd.onclick = function (ev) { if (ev.target === bd) bd.remove(); };
+        var closeBtn = bd.querySelector('#rjamCloseBtn');
+        if (closeBtn) closeBtn.addEventListener('click', function () { bd.remove(); });
+        var list = bd.querySelector('#rjamMsgs');
+        if (list) list.scrollTop = list.scrollHeight;
+
+        var form = bd.querySelector('#rjamForm');
+        if (form) form.addEventListener('submit', async function (ev) {
+          ev.preventDefault();
+          var inp = bd.querySelector('#rjamInput');
+          var q = inp ? inp.value.trim() : '';
+          if (!q || mentorBusy) return;
+          mentorHistory.push({ role: 'user', text: q });
+          mentorBusy = true;
+          renderFallbackModal(bd);
+
+          var reply = '';
+          try {
+            var res = await fetch(WORKER_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'callGemini',
+                task: 'mentor_fast',
+                fast: true,
+                prompt: q,
+                systemInstruction: getLang() === 'en'
+                  ? 'You are Nong Nam, a warm female clinical assistant at Rajavithi Hospital Organ Transplantation COE.'
+                  : 'คุณคือน้องน้ำ ผู้ช่วย AI หญิง ศูนย์ปลูกถ่ายอวัยวะ รพ.ราชวิถี ตอบกระชับ สุภาพ ลงท้ายค่ะ/นะคะ'
+              })
+            });
+            if (res.ok) {
+              var d = JSON.parse((await res.text()) || '{}');
+              reply = String(d.reply || d.text || '').trim();
+            }
+          } catch (_) {}
+
+          mentorHistory.push({
+            role: 'ai',
+            text: reply || (getLang() === 'en'
+              ? 'Unable to connect right now. Remember: MAP ≥ 65 mmHg, Cold Chain 2–4°C, and SPIKES Decoupling.'
+              : 'เชื่อมต่อเซิร์ฟเวอร์ชั่วคราวไม่ได้ค่ะ ขอฝากหลักสำคัญ: MAP ≥ 65 mmHg, Cold Chain 2–4°C และหลัก SPIKES & Decoupling ค่ะ')
+          });
+          mentorBusy = false;
+          renderFallbackModal(bd);
         });
       }
 
-      function playCrystalChime(high) {
-        try {
-          var AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          if (!sfxCtx) sfxCtx = new AC();
-          if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(function () {});
-          var t0 = sfxCtx.currentTime + 0.01;
-          var notes = high ? [659.25, 987.77] : [523.25, 783.99];
-          notes.forEach(function (hz, idx) {
-            var osc = sfxCtx.createOscillator(), g = sfxCtx.createGain();
-            var st = t0 + idx * 0.06;
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(hz, st);
-            g.gain.setValueAtTime(0.0001, st);
-            g.gain.linearRampToValueAtTime(0.025, st + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.0001, st + 0.26);
-            osc.connect(g); g.connect(sfxCtx.destination);
-            osc.start(st); osc.stop(st + 0.28);
-          });
-        } catch (_) {}
-      }
-
-      // ======================================================================
-      // 3. EDM APPLE KEYNOTE WORLD SYNTH (TONE.JS 124 BPM + AUTO-DUCKING)
-      // ======================================================================
-      var keynoteRig = null;
-      var keynoteFft = null;
-      var keynoteMasterGain = null;
-      var keynoteSeqId = null;
-      var keynoteStep = 0;
-      var keynoteBar = 0;
-
-      var KEYNOTE_CHORDS = [
-        { name: 'Cmaj9',   pad: ['C3', 'G3', 'B3', 'D4', 'E4'], piano: ['C4', 'E4', 'G4', 'B4', 'D5'], bass: 'C2', bassHi: 'C3' },
-        { name: 'Gadd9/B', pad: ['B2', 'G3', 'A3', 'D4', 'G4'], piano: ['B3', 'D4', 'G4', 'A4', 'D5'], bass: 'B1', bassHi: 'B2' },
-        { name: 'Am9',     pad: ['A2', 'E3', 'G3', 'B3', 'C4'], piano: ['A3', 'C4', 'E4', 'G4', 'B4'], bass: 'A1', bassHi: 'A2' },
-        { name: 'Fmaj9',   pad: ['F2', 'C3', 'E3', 'G3', 'A3'], piano: ['F3', 'A3', 'C4', 'E4', 'G4'], bass: 'F1', bassHi: 'F2' }
-      ];
-      var KEYNOTE_ARP_NOTES = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'G6'];
-      var KEYNOTE_ARP_STEPS_A = [0, 2, 3, null, 5, 3, 2, null, 6, 5, 3, null, 7, 6, 5, 3];
-      var KEYNOTE_ARP_STEPS_B = [3, 5, 6, null, 8, 6, 5, 3, 7, null, 6, 5, 3, 2, 5, null];
-
-      function ensureKeynoteSynth() {
-        if (keynoteRig) return true;
-        if (typeof Tone === 'undefined') return false;
-        try {
-          keynoteMasterGain = new Tone.Gain(0.001).toDestination();
-          var limiter = new Tone.Limiter(-1.2).connect(keynoteMasterGain);
-          keynoteFft = new Tone.Analyser('fft', 64);
-          limiter.connect(keynoteFft);
-
-          var reverb = new Tone.JCReverb({ roomSize: 0.56, wet: 0.28 }).connect(limiter);
-          var delay = new Tone.PingPongDelay({ delayTime: '8n.', feedback: 0.28, wet: 0.24 }).connect(reverb);
-
-          var pluck = new Tone.PolySynth(Tone.FMSynth, {
-            maxPolyphony: 8, harmonicity: 2.0, modulationIndex: 2.2,
-            oscillator: { type: 'sine' }, modulation: { type: 'triangle' },
-            envelope: { attack: 0.004, decay: 0.22, sustain: 0.02, release: 0.28 }
-          }).connect(delay);
-
-          var piano = new Tone.PolySynth(Tone.Synth, {
-            maxPolyphony: 6, oscillator: { type: 'triangle' },
-            envelope: { attack: 0.015, decay: 0.56, sustain: 0.14, release: 0.85 }
-          }).connect(reverb);
-
-          var pad = new Tone.PolySynth(Tone.Synth, {
-            maxPolyphony: 6, oscillator: { type: 'fatsawtooth', count: 3, spread: 24 },
-            envelope: { attack: 0.14, decay: 0.36, sustain: 0.52, release: 0.85 }
-          }).connect(new Tone.Filter({ frequency: 1900, type: 'lowpass', Q: 1.1 }).connect(reverb));
-
-          var bass = new Tone.MonoSynth({
-            oscillator: { type: 'sawtooth' },
-            filter: { type: 'lowpass', Q: 2.0 },
-            filterEnvelope: { attack: 0.005, decay: 0.14, sustain: 0.20, baseFrequency: 110, octaves: 2.6 },
-            envelope: { attack: 0.006, decay: 0.18, sustain: 0.42, release: 0.14 }
-          }).connect(limiter);
-
-          var kick = new Tone.MembraneSynth({
-            pitchDecay: 0.042, octaves: 5.4, oscillator: { type: 'sine' },
-            envelope: { attack: 0.002, decay: 0.24, sustain: 0.01, release: 0.12 }
-          }).connect(limiter);
-
-          var clap = new Tone.NoiseSynth({
-            noise: { type: 'pink' },
-            envelope: { attack: 0.002, decay: 0.12, sustain: 0, release: 0.06 }
-          }).connect(new Tone.Filter({ frequency: 1650, type: 'bandpass', Q: 1.2 }).connect(reverb));
-
-          var hat = new Tone.NoiseSynth({
-            noise: { type: 'white' },
-            envelope: { attack: 0.001, decay: 0.042, sustain: 0, release: 0.02 }
-          }).connect(new Tone.Filter({ frequency: 8200, type: 'highpass' }).connect(limiter));
-
-          keynoteRig = { pluck: pluck, piano: piano, pad: pad, bass: bass, kick: kick, clap: clap, hat: hat };
-          return true;
-        } catch (_) {
-          keynoteRig = null;
-          return false;
-        }
-      }
-
-      function updateKeynoteSceneBadge(sceneName) {
-        var el = document.getElementById('keynoteSceneText');
-        if (el && sceneName) el.textContent = 'KEYNOTE WORLD • ' + sceneName;
-      }
-
-      function duckKeynoteBgm(targetVol, rampSec) {
-        if (!keynoteMasterGain || !state.bgmActive) return;
-        try {
-          keynoteMasterGain.gain.rampTo(Math.max(0.001, Number(targetVol) || 0.14), rampSec || 0.35);
-        } catch (_) {}
-      }
-
-      async function startKeynoteBgm(initialVol) {
-        if (!state.bgmEnabled || typeof Tone === 'undefined') return;
-        try {
-          await Tone.start();
-          if (!ensureKeynoteSynth()) return;
-
-          Tone.Transport.bpm.value = 124;
-          if (keynoteSeqId === null) {
-            keynoteStep = 0;
-            keynoteBar = 0;
-            keynoteSeqId = Tone.Transport.scheduleRepeat(function (time) {
-              var s = keynoteStep;
-              var b = keynoteBar;
-              var ch = KEYNOTE_CHORDS[b % KEYNOTE_CHORDS.length];
-              var isAltBar = (b % 2 === 1);
-
-              if (s === 0 || s === 8) {
-                keynoteRig.pad.triggerAttackRelease(ch.pad, '2n', time, s === 0 ? 0.22 : 0.17);
-                keynoteRig.piano.triggerAttackRelease(ch.piano.slice(0, 4), '4n', time, s === 0 ? 0.34 : 0.24);
-              }
-              if (s === 0 || s === 3 || s === 6 || s === 8 || s === 11 || s === 14) {
-                var bNote = (s === 3 || s === 11) ? ch.bassHi : ch.bass;
-                keynoteRig.bass.triggerAttackRelease(bNote, '16n', time, s % 4 === 0 ? 0.62 : 0.46);
-              }
-              var arpPat = isAltBar ? KEYNOTE_ARP_STEPS_B : KEYNOTE_ARP_STEPS_A;
-              var deg = arpPat[s];
-              if (deg !== null && KEYNOTE_ARP_NOTES[deg]) {
-                keynoteRig.pluck.triggerAttackRelease(KEYNOTE_ARP_NOTES[deg], '16n', time, s % 4 === 0 ? 0.60 : 0.44);
-              }
-              if (s % 4 === 0) {
-                keynoteRig.kick.triggerAttackRelease('C1', '8n', time, 0.72);
-              }
-              if (s === 4 || s === 12) {
-                keynoteRig.clap.triggerAttackRelease('16n', time, 0.48);
-              }
-              if (s % 2 === 1 || s === 14) {
-                keynoteRig.hat.triggerAttackRelease('32n', time, (s === 2 || s === 6 || s === 10 || s === 14) ? 0.28 : 0.14);
-              }
-              keynoteStep = (s + 1) % 16;
-              if (keynoteStep === 0) keynoteBar += 1;
-            }, '16n');
-          }
-          if (Tone.Transport.state !== 'started') Tone.Transport.start('+0.04');
-          state.bgmActive = true;
-          duckKeynoteBgm(initialVol !== undefined ? initialVol : 0.30, 0.45);
-          syncAudioUi();
-        } catch (_) {}
-      }
-
-      function stopKeynoteBgm() {
-        state.bgmActive = false;
-        state.bgmStandalone = false;
-        try {
-          if (keynoteMasterGain) keynoteMasterGain.gain.rampTo(0.0001, 0.25);
-          if (typeof Tone !== 'undefined') {
-            if (keynoteSeqId !== null) { Tone.Transport.clear(keynoteSeqId); keynoteSeqId = null; }
-            Tone.Transport.stop();
-            Tone.Transport.position = 0;
-          }
-        } catch (_) {}
-        syncAudioUi();
-      }
-
-      // ======================================================================
-      // 4. 24kHz KEYNOTE VOICE ENGINE (STATIC WAV + WORKER + PCM16 -> WAV)
-      // ======================================================================
-      function pcmBase64ToWavUrl(b64, sr) {
-        try {
-          var clean = String(b64 || '')
-            .replace(/^data:audio\/[^;]+;base64,/i, '')
-            .replace(/[\r\n\s]+/g, '')
-            .replace(/-/g, '+').replace(/_/g, '/');
-          while (clean.length % 4 !== 0) clean += '=';
-          var bin = atob(clean);
-          var raw = new Uint8Array(bin.length);
-          for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
-          if (raw.length > 44 && raw[0] === 0x52 && raw[1] === 0x49 && raw[8] === 0x57 && raw[9] === 0x41) {
-            return URL.createObjectURL(new Blob([raw], { type: 'audio/wav' }));
-          }
-          var sampleRate = sr || 24000;
-          var dataLen = raw.byteLength - (raw.byteLength % 2);
-          var buf = new ArrayBuffer(44 + dataLen);
-          var dv = new DataView(buf);
-          var ws = function (o, s) { for (var j = 0; j < s.length; j++) dv.setUint8(o + j, s.charCodeAt(j)); };
-          ws(0, 'RIFF'); dv.setUint32(4, 36 + dataLen, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-          dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-          dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate * 2, true);
-          dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-          ws(36, 'data'); dv.setUint32(40, dataLen, true);
-          new Uint8Array(buf, 44).set(raw.subarray(0, dataLen));
-          return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-        } catch (_) { return ''; }
-      }
-
-      async function fetchVoiceUrl(seg) {
-        if (!seg) return '';
-        var key = seg.file || ('tts_' + seg.text.slice(0, 48));
-        if (audioCache[key]) return audioCache[key];
-
-        if (seg.file && window.__COERJ_IS_REAL_HOST) {
-          try {
-            var r = await fetch('./audio/' + encodeURIComponent(seg.file) + '?v=' + AUDIO_VER, { cache: 'no-cache' });
-            if (r.ok && String(r.headers.get('content-type') || '').toLowerCase().indexOf('text/html') === -1) {
-              var b = await r.blob();
-              if (b && b.size > 2000) {
-                var u = URL.createObjectURL(b);
-                audioCache[key] = u;
-                return u;
-              }
-            }
-          } catch (_) {}
-        }
-
-        if (!seg.text) return '';
-        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 9000) : null;
-        try {
-          var res = await fetch(WORKER_URL, {
-            method: 'POST', redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'callGeminiTTS',
-              text: seg.text,
-              style: seg.style || '',
-              voiceName: 'Sulafat',
-              bypassCache: Boolean(seg.bypassCache)
-            }),
-            signal: ctrl ? ctrl.signal : undefined
-          });
-          if (res.ok) {
-            var d = JSON.parse((await res.text()) || '{}');
-            var b64 = (d.inlineData && d.inlineData.data) || d.audioBase64 || '';
-            if (b64) {
-              var srMatch = String((d.inlineData && d.inlineData.mimeType) || '').match(/rate=(\d+)/i);
-              var sr = srMatch && srMatch[1] ? (parseInt(srMatch[1], 10) || 24000) : 24000;
-              var wav = pcmBase64ToWavUrl(b64, sr);
-              if (wav) { audioCache[key] = wav; return wav; }
-            }
-          }
-        } catch (_) {}
-        finally { if (tm) clearTimeout(tm); }
-        return '';
-      }
-
-      function syncAudioUi() {
-        var t = getT();
-        var live = Boolean(state.voicePlaying || state.bgmActive);
-        document.body.classList.toggle('is-ai-speaking', live);
-
-        var hBtn = document.getElementById('btnHeaderVoice');
-        var hLbl = document.getElementById('headerVoiceLbl');
-        if (hBtn) hBtn.classList.toggle('is-playing', live);
-        if (hLbl) hLbl.textContent = live ? t.headerVoiceStop : t.headerVoiceIdle;
-
-        var wBtn = document.getElementById('btnWelcomeKeynotePlay');
-        var wLbl = document.getElementById('welcomeKeynotePlayLbl');
-        if (wBtn) wBtn.classList.toggle('is-playing', live);
-        if (wLbl) wLbl.textContent = live ? t.welcomePlayStop : t.welcomePlayIdle;
-
-        var bBtn = document.getElementById('btnToggleBgmOnly');
-        var bLbl = document.getElementById('bgmToggleLabel');
-        if (bBtn) bBtn.classList.toggle('is-on', state.bgmEnabled);
-        if (bLbl) bLbl.textContent = t.bgmLabel;
-      }
-
-      function stopAllAudio(showMsg) {
-        voiceToken += 1;
-        state.voicePlaying = false;
-        if (voiceEl) {
-          try { voiceEl.onended = null; voiceEl.onerror = null; voiceEl.pause(); voiceEl.currentTime = 0; } catch (_) {}
-        }
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
-        stopKeynoteBgm();
-        syncAudioUi();
-        if (showMsg) showToast(getT().toastStopped);
-      }
-
-      async function startKeynoteWelcomeExperience() {
-        stopAllAudio(false);
-        var myTok = ++voiceToken;
-        state.voicePlaying = true;
-        state.bgmStandalone = false;
-        state.visualPulse = 1.0;
-        if (voiceEl) { try { voiceEl.src = SILENT_WAV; voiceEl.play().catch(function () {}); } catch (_) {} }
-        if (state.bgmEnabled) startKeynoteBgm(0.11);
-        syncAudioUi();
-
-        var pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
-        for (var i = 0; i < pack.length; i++) {
-          if (voiceToken !== myTok) return;
-          var seg = pack[i];
-          updateKeynoteSceneBadge(seg.scene);
-          state.visualPulse = 0.85;
-          if (i + 1 < pack.length) fetchVoiceUrl(pack[i + 1]).catch(function () {});
-
-          var url = await fetchVoiceUrl(seg);
-          if (voiceToken !== myTok) return;
-
-          if (state.bgmActive) duckKeynoteBgm(0.10, 0.35);
-
-          if (url && voiceEl) {
-            await new Promise(function (resolve) {
-              voiceEl.onended = resolve;
-              voiceEl.onerror = resolve;
-              voiceEl.src = url;
-              voiceEl.play().catch(resolve);
-            });
-          } else if ('speechSynthesis' in window) {
-            await new Promise(function (resolve) {
-              try {
-                var u = new SpeechSynthesisUtterance(seg.text);
-                u.lang = state.lang === 'en' ? 'en-US' : 'th-TH';
-                u.rate = 0.96;
-                u.onend = u.onerror = resolve;
-                window.speechSynthesis.speak(u);
-              } catch (_) { setTimeout(resolve, 2600); }
-            });
-          } else {
-            await new Promise(function (r) { setTimeout(r, 2600); });
-          }
-
-          if (voiceToken !== myTok) return;
-          if (seg.pauseAfterMs > 0) {
-            if (state.bgmActive) duckKeynoteBgm(0.24, 0.35);
-            await new Promise(function (r) { setTimeout(r, seg.pauseAfterMs); });
-          }
-        }
-
-        if (voiceToken === myTok) {
-          state.voicePlaying = false;
-          if (state.bgmActive) {
-            duckKeynoteBgm(0.32, 0.55);
-            setTimeout(function () {
-              if (voiceToken === myTok && !state.voicePlaying && !state.bgmStandalone) {
-                stopKeynoteBgm();
-              }
-            }, 3400);
-          }
-          syncAudioUi();
-        }
-      }
-
-      // ======================================================================
-      // 5. UNIFIED DUAL FULL-SCREEN COSMIC ENGINE (MILKY WAY + 3D SPIRAL GALAXY)
-      // ======================================================================
-      function startPageMilkyWayCosmos() {
-        var cv = document.getElementById('pageMilkyWayBackdrop');
-        if (!cv) return null;
-        var ctx = null;
-        try { ctx = cv.getContext('2d'); } catch (_) { ctx = null; }
-        if (!ctx) return null;
-
-        var paused = false;
-        var offCv = document.createElement('canvas');
-        var offCtx = null;
-        try { offCtx = offCv.getContext('2d'); } catch (_) { offCtx = null; }
-        var builtW = 0, builtH = 0;
-
-        function makeRng(seed) {
-          var s = seed >>> 0;
-          return function () {
-            s = (s * 1664525 + 1013904223) >>> 0;
-            return s / 4294967296;
-          };
-        }
-
-        function bakeMilkyWayLayer(w, h) {
-          if (!offCtx) return;
-          offCv.width = w;
-          offCv.height = h;
-          builtW = w;
-          builtH = h;
-          var rng = makeRng(20270350);
-          var g = offCtx;
-
-          var bg = g.createRadialGradient(w * 0.52, h * 0.42, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.96);
-          bg.addColorStop(0.00, '#0b1634');
-          bg.addColorStop(0.36, '#050c1e');
-          bg.addColorStop(0.72, '#020510');
-          bg.addColorStop(1.00, '#010207');
-          g.fillStyle = bg;
-          g.fillRect(0, 0, w, h);
-
-          g.save();
-          g.translate(w * 0.50, h * 0.48);
-          g.rotate(-0.42);
-          var span = Math.sqrt(w * w + h * h) * 1.28;
-          var bandH = Math.min(w, h) * 0.54;
-
-          var outerBand = g.createLinearGradient(0, -bandH, 0, bandH);
-          outerBand.addColorStop(0.00, 'rgba(14, 30, 74, 0)');
-          outerBand.addColorStop(0.22, 'rgba(38, 72, 148, 0.24)');
-          outerBand.addColorStop(0.43, 'rgba(72, 128, 212, 0.38)');
-          outerBand.addColorStop(0.50, 'rgba(222, 204, 255, 0.42)');
-          outerBand.addColorStop(0.57, 'rgba(56, 152, 224, 0.34)');
-          outerBand.addColorStop(0.78, 'rgba(46, 36, 108, 0.20)');
-          outerBand.addColorStop(1.00, 'rgba(10, 18, 44, 0)');
-          g.fillStyle = outerBand;
-          g.fillRect(-span * 0.55, -bandH, span * 1.1, bandH * 2.0);
-
-          var nebColors = [
-            'rgba(255, 226, 168, ',
-            'rgba(253, 186, 116, ',
-            'rgba(125, 211, 252, ',
-            'rgba(167, 139, 250, ',
-            'rgba(244, 114, 182, ',
-            'rgba(94, 234, 212, '
-          ];
-          g.globalCompositeOperation = 'lighter';
-          for (var c = 0; c < 165; c++) {
-            var u = (rng() - 0.5) * 2.0;
-            var cx = u * span * 0.48;
-            var cy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * (0.82 - Math.abs(u) * 0.20);
-            var rx = (52 + rng() * 165) * (1.15 - Math.abs(u) * 0.32);
-            var ry = (24 + rng() * 76);
-            var nearCore = Math.exp(-u * u * 3.2);
-            var colIdx = nearCore > 0.52 && rng() < 0.62 ? (rng() < 0.65 ? 0 : 1) : (2 + Math.floor(rng() * 4));
-            var alpha = (0.048 + rng() * 0.088) * (0.55 + nearCore * 0.78);
-
-            g.save();
-            g.translate(cx, cy);
-            g.rotate((rng() - 0.5) * 0.5);
-            g.scale(1, ry / rx);
-            var cg = g.createRadialGradient(0, 0, rx * 0.05, 0, 0, rx);
-            cg.addColorStop(0.0, nebColors[colIdx] + alpha.toFixed(3) + ')');
-            cg.addColorStop(0.45, nebColors[colIdx] + (alpha * 0.45).toFixed(3) + ')');
-            cg.addColorStop(1.0, nebColors[colIdx] + '0)');
-            g.fillStyle = cg;
-            g.beginPath();
-            g.arc(0, 0, rx, 0, Math.PI * 2);
-            g.fill();
-            g.restore();
-          }
-
-          var coreRad = Math.min(w, h) * 0.40;
-          g.save();
-          g.translate(-span * 0.03, 0);
-          g.scale(1.48, 0.72);
-          var coreG = g.createRadialGradient(0, 0, coreRad * 0.02, 0, 0, coreRad);
-          coreG.addColorStop(0.00, 'rgba(255, 250, 232, 0.56)');
-          coreG.addColorStop(0.20, 'rgba(253, 224, 146, 0.32)');
-          coreG.addColorStop(0.46, 'rgba(245, 158, 11, 0.13)');
-          coreG.addColorStop(0.74, 'rgba(99, 102, 241, 0.05)');
-          coreG.addColorStop(1.00, 'rgba(2, 5, 16, 0)');
-          g.fillStyle = coreG;
-          g.beginPath();
-          g.arc(0, 0, coreRad, 0, Math.PI * 2);
-          g.fill();
-          g.restore();
-
-          g.globalCompositeOperation = 'source-over';
-          for (var d = 0; d < 105; d++) {
-            var du = (rng() - 0.5) * 1.90;
-            var dx = du * span * 0.47;
-            var riftCurve = Math.sin(du * 4.2) * bandH * 0.09;
-            var dy = riftCurve + (rng() - 0.5) * bandH * 0.25;
-            var drx = 36 + rng() * 120;
-            var dry = 11 + rng() * 30;
-            var da = 0.22 + rng() * 0.34;
-
-            g.save();
-            g.translate(dx, dy);
-            g.rotate((rng() - 0.5) * 0.35);
-            g.scale(1, dry / drx);
-            var dg = g.createRadialGradient(0, 0, drx * 0.08, 0, 0, drx);
-            dg.addColorStop(0.0, 'rgba(3, 5, 14, ' + da.toFixed(3) + ')');
-            dg.addColorStop(0.55, 'rgba(5, 7, 18, ' + (da * 0.52).toFixed(3) + ')');
-            dg.addColorStop(1.0, 'rgba(3, 5, 14, 0)');
-            g.fillStyle = dg;
-            g.beginPath();
-            g.arc(0, 0, drx, 0, Math.PI * 2);
-            g.fill();
-            g.restore();
-          }
-
-          var sPal = ['#ffffff', '#fffbeb', '#fde68a', '#bae6fd', '#93c5fd', '#e9d5ff', '#fbcfe8'];
-          for (var s = 0; s < 3600; s++) {
-            var inBand = s < 2550;
-            var sx, sy;
-            if (inBand) {
-              var su = (rng() - 0.5) * 2.0;
-              sx = su * span * 0.52;
-              sy = ((rng() + rng() + rng()) / 3 - 0.5) * bandH * 1.18;
-            } else {
-              sx = (rng() - 0.5) * span;
-              sy = (rng() - 0.5) * span * 0.88;
-            }
-            var sr = 0.35 + Math.pow(rng(), 2.8) * 1.75;
-            g.fillStyle = sPal[Math.floor(rng() * sPal.length)];
-            g.globalAlpha = 0.30 + rng() * 0.70;
-            g.beginPath();
-            g.arc(sx, sy, sr, 0, Math.PI * 2);
-            g.fill();
-          }
-          g.globalAlpha = 1;
-          g.restore();
-
-          g.save();
-          g.translate(w * 0.16, h * 0.24);
-          g.rotate(-0.48);
-          g.scale(1, 0.36);
-          var andG = g.createRadialGradient(0, 0, 2, 0, 0, 78);
-          andG.addColorStop(0.0, 'rgba(255, 250, 232, 0.76)');
-          andG.addColorStop(0.22, 'rgba(253, 224, 146, 0.34)');
-          andG.addColorStop(0.55, 'rgba(125, 211, 252, 0.18)');
-          andG.addColorStop(1.0, 'rgba(2, 5, 16, 0)');
-          g.fillStyle = andG;
-          g.beginPath(); g.arc(0, 0, 78, 0, Math.PI * 2); g.fill();
-          g.restore();
-        }
-
-        var rngHero = makeRng(998877);
-        var heroStars = [];
-        var hCols = ['#ffffff', '#bae6fd', '#fde68a', '#fbcfe8', '#a5b4fc'];
-        for (var hs = 0; hs < 84; hs++) {
-          heroStars.push({
-            x: rngHero(), y: rngHero(),
-            r: hs < 22 ? (1.4 + rngHero() * 1.5) : (0.7 + rngHero() * 0.9),
-            spike: hs < 22,
-            col: hCols[hs % hCols.length],
-            ph: rngHero() * 6.283,
-            spd: 1.2 + rngHero() * 2.0,
-            depth: 0.3 + rngHero() * 0.7
-          });
-        }
-
-        var skyMeteors = [];
-        var nextSkyMeteorTs = performance.now() + 2000;
-
-        var ptrX = 0, ptrY = 0, curX = 0, curY = 0;
-        window.addEventListener('pointermove', function (ev) {
-          var w = Math.max(1, window.innerWidth || 1024);
-          var h = Math.max(1, window.innerHeight || 768);
-          ptrX = ((ev.clientX / w) - 0.5) * 18;
-          ptrY = ((ev.clientY / h) - 0.5) * 14;
-        }, { passive: true });
-
-        function renderBackdrop(now) {
-          requestAnimationFrame(renderBackdrop);
-          if (paused || document.hidden) return;
-          try {
-            var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-            var w = Math.max(320, window.innerWidth || 1024);
-            var h = Math.max(320, window.innerHeight || 768);
-            var rw = Math.round(w * dpr), rh = Math.round(h * dpr);
-            if (cv.width !== rw || cv.height !== rh) { cv.width = rw; cv.height = rh; }
-            if (offCtx && (Math.abs(builtW - w) > 24 || Math.abs(builtH - h) > 24)) {
-              bakeMilkyWayLayer(w, h);
-            }
-
-            curX += (ptrX - curX) * 0.04;
-            curY += (ptrY - curY) * 0.04;
-            var t = (now || 0) * 0.001;
-            var scrollShift = Math.min(80, (window.scrollY || 0) * 0.06);
-
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, w, h);
-
-            if (offCtx && builtW > 0) {
-              var breathScale = 1.038 + Math.sin(t * 0.22) * 0.01 + state.visualPulse * 0.012;
-              ctx.save();
-              ctx.translate(w * 0.5 - curX * 0.65, h * 0.5 - curY * 0.65 - scrollShift * 0.35);
-              ctx.scale(breathScale, breathScale);
-              ctx.drawImage(offCv, -w * 0.5, -h * 0.5, w, h);
-              ctx.restore();
-            }
-
-            for (var i = 0; i < heroStars.length; i++) {
-              var st = heroStars[i];
-              var sx = st.x * w - curX * st.depth;
-              var sy = ((st.y * h - scrollShift * st.depth * 0.4) % h + h) % h - curY * st.depth;
-              var tw = 0.52 + 0.48 * Math.sin(t * st.spd + st.ph);
-
-              ctx.save();
-              ctx.globalAlpha = tw;
-              ctx.fillStyle = st.col;
-              ctx.beginPath();
-              ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
-              ctx.fill();
-
-              if (st.spike) {
-                var spLen = st.r * (6.2 + tw * 3.8);
-                ctx.strokeStyle = st.col;
-                ctx.lineWidth = 0.85;
-                ctx.globalAlpha = tw * 0.65;
-                ctx.beginPath();
-                ctx.moveTo(sx - spLen, sy); ctx.lineTo(sx + spLen, sy);
-                ctx.moveTo(sx, sy - spLen); ctx.lineTo(sx, sy + spLen);
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-
-            if (now >= nextSkyMeteorTs && skyMeteors.length < 2) {
-              nextSkyMeteorTs = now + 3200 + Math.random() * 4400;
-              skyMeteors.push({
-                x: w * (0.06 + Math.random() * 0.68),
-                y: h * (0.05 + Math.random() * 0.46),
-                vx: 300 + Math.random() * 240,
-                vy: 90 + Math.random() * 82,
-                life: 1.0
-              });
-            }
-            for (var m = skyMeteors.length - 1; m >= 0; m--) {
-              var mt = skyMeteors[m];
-              mt.x += mt.vx * 0.016; mt.y += mt.vy * 0.016; mt.life -= 0.020;
-              if (mt.life <= 0 || mt.x > w + 100 || mt.y > h + 60) { skyMeteors.splice(m, 1); continue; }
-              var tx = mt.x - mt.vx * 0.28, ty = mt.y - mt.vy * 0.28;
-              var mg = ctx.createLinearGradient(mt.x, mt.y, tx, ty);
-              mg.addColorStop(0, 'rgba(255, 255, 255, ' + (mt.life * 0.98).toFixed(2) + ')');
-              mg.addColorStop(0.35, 'rgba(186, 230, 253, ' + (mt.life * 0.65).toFixed(2) + ')');
-              mg.addColorStop(1, 'rgba(56, 189, 248, 0)');
-              ctx.strokeStyle = mg; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
-              ctx.beginPath(); ctx.moveTo(mt.x, mt.y); ctx.lineTo(tx, ty); ctx.stroke();
-            }
-          } catch (_) {}
-        }
-        requestAnimationFrame(renderBackdrop);
-
-        return {
-          setPaused: function (p) { paused = Boolean(p); }
-        };
-      }
-
-      function createCinematicGalaxyGL(canvasEl, options) {
-        if (!canvasEl) return null;
-        var opts = options || {};
-        var active = true;
-        var paused = Boolean(opts.startPaused);
-        var warp = 0, warpTarget = 0, warpResetTimer = null;
-        var tiltX = 0, tiltY = 0, targetTiltX = 0, targetTiltY = 0;
-        var energySmooth = 0;
-
-        var isMobile = (window.innerWidth || 1024) < 768;
-        var starCount = opts.starCount || (isMobile ? 7500 : 16500);
-        var dustCount = opts.dustCount || (isMobile ? 480 : 1150);
-        var pitchRad = opts.pitchRad !== undefined ? opts.pitchRad : 0.90;
-        var rollRad = opts.rollRad !== undefined ? opts.rollRad : -0.22;
-        var camDistBase = opts.camDist !== undefined ? opts.camDist : 2.48;
-        var yOffset = opts.yOffset !== undefined ? opts.yOffset : 0.02;
-
-        var onPtrMove = function (ev) {
-          if (paused || !active) return;
-          var w = Math.max(1, window.innerWidth || 1024);
-          var h = Math.max(1, window.innerHeight || 768);
-          targetTiltX = ((ev.clientX / w) - 0.5) * (opts.parallax || 0.26);
-          targetTiltY = ((ev.clientY / h) - 0.5) * (opts.parallax || 0.20);
-        };
-        window.addEventListener('pointermove', onPtrMove, { passive: true });
-
-        function pulseWarp() {
-          warpTarget = 1.0;
-          clearTimeout(warpResetTimer);
-          warpResetTimer = setTimeout(function () { warpTarget = 0.0; }, 680);
-        }
-
-        function start2DFallback() {
-          var ctx2d = null;
-          try { ctx2d = canvasEl.getContext('2d'); } catch (_) { ctx2d = null; }
-          if (!ctx2d) return null;
-          var fallbackStars = [];
-          var fPal = ['#fff8e7', '#fde68a', '#bae6fd', '#38bdf8', '#c4b5fd', '#f9a8d4', '#5eead4'];
-          for (var fi = 0; fi < 560; fi++) {
-            var fa = fi % 4;
-            var fr = Math.pow(Math.random(), 0.78) * 1.08;
-            fallbackStars.push({
-              r: fr,
-              a: (fa / 4) * Math.PI * 2 + fr * 3.8 + (Math.random() - 0.5) * (0.28 + fr * 0.25),
-              sz: 0.7 + Math.random() * 2.1,
-              col: fr < 0.20 ? fPal[fi % 2] : fPal[2 + (fi % 5)],
-              tw: Math.random() * 6.28
-            });
-          }
-          function frame2d(now) {
-            if (!active) return;
-            requestAnimationFrame(frame2d);
-            if (paused || document.hidden) return;
-            try {
-              var dpr = Math.min(window.devicePixelRatio || 1, 2);
-              var w = Math.max(320, Math.round(window.innerWidth || 1024));
-              var h = Math.max(320, Math.round(window.innerHeight || 768));
-              if (canvasEl.width !== Math.round(w * dpr) || canvasEl.height !== Math.round(h * dpr)) {
-                canvasEl.width = Math.round(w * dpr); canvasEl.height = Math.round(h * dpr);
-              }
-              ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx2d.clearRect(0, 0, w, h);
-              var t = (now || 0) * 0.001;
-              warp += (warpTarget - warp) * 0.075;
-              var cx = w * 0.5, cy = h * (0.5 + yOffset * 0.5), sc = Math.max(w, h) * (0.50 + warp * 0.35);
-              var coreG = ctx2d.createRadialGradient(cx, cy, 4, cx, cy, sc * 0.56);
-              coreG.addColorStop(0.0, 'rgba(255, 248, 224, 0.72)');
-              coreG.addColorStop(0.24, 'rgba(251, 191, 36, 0.28)');
-              coreG.addColorStop(0.54, 'rgba(56, 189, 248, 0.14)');
-              coreG.addColorStop(0.80, 'rgba(139, 92, 246, 0.06)');
-              coreG.addColorStop(1.0, 'rgba(2, 4, 12, 0)');
-              ctx2d.fillStyle = coreG; ctx2d.fillRect(0, 0, w, h);
-              for (var k = 0; k < fallbackStars.length; k++) {
-                var s = fallbackStars[k];
-                var ang = s.a + t * (0.06 + 0.09 / (0.28 + s.r)) + warp * 2.2;
-                var px = cx + Math.cos(ang) * s.r * sc;
-                var py = cy + Math.sin(ang) * s.r * sc * 0.44;
-                ctx2d.globalAlpha = 0.40 + 0.42 * Math.abs(Math.sin(t * 1.7 + s.tw));
-                ctx2d.fillStyle = s.col;
-                ctx2d.beginPath(); ctx2d.arc(px, py, s.sz, 0, Math.PI * 2); ctx2d.fill();
-              }
-              ctx2d.globalAlpha = 1;
-            } catch (_) {}
-          }
-          requestAnimationFrame(frame2d);
-          return {
-            setPaused: function (p) { paused = Boolean(p); },
-            triggerWarp: pulseWarp,
-            stop: function () { active = false; window.removeEventListener('pointermove', onPtrMove); }
-          };
-        }
-
-        var gl = null;
-        try {
-          gl = canvasEl.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'high-performance' })
-            || canvasEl.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
-        } catch (_) { gl = null; }
-
-        if (!gl) return start2DFallback();
-
-        function generateGalaxyBuffers(totalLum, totalDust) {
-          var arms = 4;
-          var makeBlock = function (n) {
-            return { pos: new Float32Array(n * 3), col: new Float32Array(n * 3), sz: new Float32Array(n), sd: new Float32Array(n), kind: new Float32Array(n), count: n };
-          };
-          var lum = makeBlock(totalLum);
-          var dust = makeBlock(totalDust);
-
-          for (var d = 0; d < totalDust; d++) {
-            var dArm = d % arms;
-            var dr = 0.24 + Math.pow(Math.random(), 0.78) * 1.98;
-            var dAng = (dArm / arms) * Math.PI * 2 + dr * 3.15 - 0.16 + (Math.random() - 0.5) * (0.24 + dr * 0.14);
-            dust.pos[d * 3]     = Math.cos(dAng) * dr;
-            dust.pos[d * 3 + 1] = (Math.random() - 0.5) * 0.065;
-            dust.pos[d * 3 + 2] = Math.sin(dAng) * dr;
-            dust.col[d * 3]     = 0.03; dust.col[d * 3 + 1] = 0.02; dust.col[d * 3 + 2] = 0.05;
-            dust.sz[d]          = 34.0 + Math.random() * 46.0;
-            dust.sd[d]          = Math.random() * 6.283;
-            dust.kind[d]        = 3.0;
-          }
-
-          for (var i = 0; i < totalLum; i++) {
-            var roll = Math.random();
-            var x = 0, y = 0, z = 0, rCol = 1, gCol = 1, bCol = 1, size = 2.0, kind = 0.0;
-            if (roll < 0.16) {
-              var cr = Math.pow(Math.random(), 2.2) * 0.54;
-              var ca = Math.random() * Math.PI * 2;
-              var isCoreGlow = (i % 7 === 0);
-              x = Math.cos(ca) * cr; z = Math.sin(ca) * cr;
-              y = (Math.random() - 0.5) * 0.24 * (1.0 - cr * 1.15);
-              var mixGold = Math.min(1.0, cr / 0.48);
-              rCol = 1.0; gCol = 0.96 - mixGold * 0.20; bCol = 0.88 - mixGold * 0.44;
-              kind = isCoreGlow ? 1.0 : 0.0;
-              size = isCoreGlow ? (32.0 + Math.random() * 44.0) : (1.5 + Math.random() * 3.4);
-            } else if (roll < 0.84) {
-              var arm = i % arms;
-              var sr = 0.20 + Math.pow(Math.random(), 0.72) * 2.42;
-              var isNeb = (i % 13 === 0);
-              var isHero = !isNeb && (i % 89 === 0);
-              var gauss = ((Math.random() + Math.random() + Math.random()) / 3.0 - 0.5) * 2.1;
-              var spread = (isNeb ? 0.24 : 0.34) * (0.48 + sr * 0.34);
-              var sa = (arm / arms) * Math.PI * 2 + sr * 3.15 + gauss * spread;
-              x = Math.cos(sa) * sr + (Math.random() - 0.5) * 0.07;
-              z = Math.sin(sa) * sr + (Math.random() - 0.5) * 0.07;
-              y = (Math.random() - 0.5) * (0.14 / (0.35 + sr * 0.72));
-              var outerF = Math.min(1.0, Math.max(0.0, (sr - 0.25) / 2.0));
-              if (isNeb) {
-                var nebPick = (arm + Math.floor(sr * 2)) % 4;
-                if (nebPick === 0) { rCol = 0.20; gCol = 0.64; bCol = 1.00; }
-                else if (nebPick === 1) { rCol = 0.56; gCol = 0.34; bCol = 0.98; }
-                else if (nebPick === 2) { rCol = 0.94; gCol = 0.34; bCol = 0.68; }
-                else { rCol = 0.14; gCol = 0.82; bCol = 0.86; }
-                kind = 1.0;
-                size = (26.0 + Math.random() * 44.0) * (1.15 - outerF * 0.25);
-              } else if (isHero) {
-                rCol = 0.86 + Math.random() * 0.14; gCol = 0.92 + Math.random() * 0.08; bCol = 1.00;
-                kind = 2.0;
-                size = 14.0 + Math.random() * 14.0;
-              } else {
-                var starVar = Math.random();
-                if (starVar < 0.22 * (1.0 - outerF)) { rCol = 1.00; gCol = 0.86; bCol = 0.62; }
-                else if (starVar < 0.74) { rCol = 0.62 + (1.0 - outerF) * 0.34; gCol = 0.84; bCol = 1.00; }
-                else if (starVar < 0.88) { rCol = 0.78; gCol = 0.66; bCol = 1.00; }
-                else { rCol = 0.98; gCol = 0.70; bCol = 0.88; }
-                kind = 0.0;
-                size = (1.1 + Math.random() * 3.1) * (1.12 - outerF * 0.24);
-              }
-            } else {
-              var hr = 1.65 + Math.random() * 3.2;
-              var th = Math.random() * Math.PI * 2;
-              var ph = Math.acos(2.0 * Math.random() - 1.0);
-              x = hr * Math.sin(ph) * Math.cos(th);
-              y = hr * Math.cos(ph) * 0.68;
-              z = hr * Math.sin(ph) * Math.sin(th);
-              var isBgHero = (i % 73 === 0);
-              rCol = 0.76 + Math.random() * 0.24; gCol = 0.84 + Math.random() * 0.16; bCol = 0.96 + Math.random() * 0.04;
-              kind = isBgHero ? 2.0 : 0.0;
-              size = isBgHero ? (12.0 + Math.random() * 10.0) : (0.9 + Math.random() * 2.1);
-            }
-            lum.pos[i * 3] = x; lum.pos[i * 3 + 1] = y; lum.pos[i * 3 + 2] = z;
-            lum.col[i * 3] = rCol; lum.col[i * 3 + 1] = gCol; lum.col[i * 3 + 2] = bCol;
-            lum.sz[i] = size; lum.sd[i] = Math.random() * 6.283; lum.kind[i] = kind;
-          }
-          return { lum: lum, dust: dust };
-        }
-
-        var vsSrc = [
-          'precision highp float;',
-          'attribute vec3 aPos;',
-          'attribute vec3 aColor;',
-          'attribute float aSize;',
-          'attribute float aSeed;',
-          'attribute float aKind;',
-          'uniform float uTime, uWarp, uAspect, uDpr, uPitch, uRoll, uCamDist, uYOffset;',
-          'uniform mediump float uEnergy;',
-          'uniform vec2 uTilt;',
-          'varying mediump vec3 vColor;',
-          'varying mediump float vAlpha, vKind;',
-          'void main() {',
-          '  float r = length(aPos.xz);',
-          '  float ang = uTime * (0.045 + 0.125 / (0.36 + r)) + uWarp * 2.35;',
-          '  float cs = cos(ang), sn = sin(ang);',
-          '  vec3 p = vec3(aPos.x * cs - aPos.z * sn, aPos.y, aPos.x * sn + aPos.z * cs);',
-          '  float tx = uPitch + uTilt.y, ty = uTilt.x, tz = uRoll;',
-          '  float cx = cos(tx), sx = sin(tx); p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx);',
-          '  float cy = cos(ty), sy = sin(ty); p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);',
-          '  float cz = cos(tz), sz = sin(tz); p = vec3(p.x * cz - p.y * sz, p.x * sz + p.y * cz, p.z);',
-          '  float camZ = max(0.75, uCamDist - uWarp * 1.45 - uEnergy * 0.14);',
-          '  float dz = max(0.35, camZ - p.z);',
-          '  float fovScale = 2.08 / dz;',
-          '  float xScale = uAspect >= 1.0 ? (1.0 / (uAspect * 0.72)) : (1.0 / max(0.58, uAspect));',
-          '  gl_Position = vec4(p.x * fovScale * xScale, p.y * fovScale + uYOffset, clamp(p.z * 0.12, -0.95, 0.95), 1.0);',
-          '  float twinkle = 0.74 + 0.26 * sin(uTime * 2.4 + aSeed);',
-          '  float maxPt = aKind > 2.5 ? 92.0 : (aKind > 1.5 ? 36.0 : (aKind > 0.5 ? 86.0 : 12.0));',
-          '  gl_PointSize = clamp(aSize * fovScale * uDpr * (1.0 + uWarp * 0.52 + uEnergy * 0.16), 1.2, maxPt);',
-          '  vColor = aColor;',
-          '  vKind = aKind;',
-          '  vAlpha = clamp((1.38 - dz * 0.24) * twinkle, 0.16, 1.0);',
-          '}'
-        ].join('\n');
-
-        var fsSrc = [
-          'precision mediump float;',
-          'uniform mediump float uEnergy;',
-          'varying mediump vec3 vColor;',
-          'varying mediump float vAlpha, vKind;',
-          'void main() {',
-          '  vec2 uv = gl_PointCoord - vec2(0.5);',
-          '  float d = length(uv);',
-          '  if (d > 0.5) discard;',
-          '  if (vKind > 2.5) {',
-          '    float dustSoft = pow(max(0.0001, 1.0 - d * 2.0), 2.1);',
-          '    gl_FragColor = vec4(vColor, dustSoft * 0.44);',
-          '    return;',
-          '  }',
-          '  if (vKind > 1.5) {',
-          '    float core = exp(-d * 13.5);',
-          '    float halo = pow(max(0.0001, 1.0 - d * 2.0), 3.4) * 0.42;',
-          '    float sx = exp(-abs(uv.y) * 34.0) * max(0.0, 1.0 - abs(uv.x) * 2.05);',
-          '    float sy = exp(-abs(uv.x) * 34.0) * max(0.0, 1.0 - abs(uv.y) * 2.05);',
-          '    float lum = clamp(core + halo + (sx + sy) * (0.62 + uEnergy * 0.35), 0.0, 1.0);',
-          '    gl_FragColor = vec4(mix(vColor, vec3(1.0), clamp(core * 1.4, 0.0, 1.0)), lum * vAlpha * 0.95);',
-          '    return;',
-          '  }',
-          '  if (vKind > 0.5) {',
-          '    float cloud = pow(max(0.0001, 1.0 - d * 2.0), 2.35);',
-          '    gl_FragColor = vec4(vColor, cloud * vAlpha * (0.145 + uEnergy * 0.07));',
-          '    return;',
-          '  }',
-          '  float starCore = exp(-d * 9.5);',
-          '  float corona = pow(max(0.0001, 1.0 - d * 2.0), 2.4) * 0.58;',
-          '  gl_FragColor = vec4(mix(vColor, vec3(1.0), clamp(starCore * 0.9, 0.0, 1.0)), clamp(starCore + corona, 0.0, 1.0) * vAlpha * 0.94);',
-          '}'
-        ].join('\n');
-
-        function compileSh(type, src) {
-          try {
-            var s = gl.createShader(type);
-            gl.shaderSource(s, src);
-            gl.compileShader(s);
-            return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
-          } catch (_) { return null; }
-        }
-
-        var prog = null;
-        try {
-          var vs = compileSh(gl.VERTEX_SHADER, vsSrc);
-          var fs = compileSh(gl.FRAGMENT_SHADER, fsSrc);
-          if (vs && fs) {
-            prog = gl.createProgram();
-            gl.attachShader(prog, vs);
-            gl.attachShader(prog, fs);
-            gl.linkProgram(prog);
-            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
-          }
-        } catch (_) { prog = null; }
-
-        if (!prog) return start2DFallback();
-
-        gl.useProgram(prog);
-        var loc = {
-          aPos: gl.getAttribLocation(prog, 'aPos'), aColor: gl.getAttribLocation(prog, 'aColor'),
-          aSize: gl.getAttribLocation(prog, 'aSize'), aSeed: gl.getAttribLocation(prog, 'aSeed'), aKind: gl.getAttribLocation(prog, 'aKind'),
-          uTime: gl.getUniformLocation(prog, 'uTime'), uWarp: gl.getUniformLocation(prog, 'uWarp'), uEnergy: gl.getUniformLocation(prog, 'uEnergy'),
-          uAspect: gl.getUniformLocation(prog, 'uAspect'), uDpr: gl.getUniformLocation(prog, 'uDpr'),
-          uPitch: gl.getUniformLocation(prog, 'uPitch'), uRoll: gl.getUniformLocation(prog, 'uRoll'),
-          uCamDist: gl.getUniformLocation(prog, 'uCamDist'), uYOffset: gl.getUniformLocation(prog, 'uYOffset'), uTilt: gl.getUniformLocation(prog, 'uTilt')
-        };
-
-        var data = generateGalaxyBuffers(starCount, dustCount);
-        function uploadBlock(blk) {
-          var mk = function (arr) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; };
-          return { pos: mk(blk.pos), col: mk(blk.col), sz: mk(blk.sz), sd: mk(blk.sd), kind: mk(blk.kind), count: blk.count };
-        }
-        var lumBufs = uploadBlock(data.lum);
-        var dustBufs = uploadBlock(data.dust);
-
-        function bindAndDraw(bufs) {
-          gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos);  gl.enableVertexAttribArray(loc.aPos);   gl.vertexAttribPointer(loc.aPos,   3, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, bufs.col);  gl.enableVertexAttribArray(loc.aColor); gl.vertexAttribPointer(loc.aColor, 3, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, bufs.sz);   gl.enableVertexAttribArray(loc.aSize);  gl.vertexAttribPointer(loc.aSize,  1, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, bufs.sd);   gl.enableVertexAttribArray(loc.aSeed);  gl.vertexAttribPointer(loc.aSeed,  1, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, bufs.kind); gl.enableVertexAttribArray(loc.aKind);  gl.vertexAttribPointer(loc.aKind,  1, gl.FLOAT, false, 0, 0);
-          gl.drawArrays(gl.POINTS, 0, bufs.count);
-        }
-
-        function renderGL(now) {
-          if (!active) return;
-          requestAnimationFrame(renderGL);
-          if (paused || document.hidden) return;
-          try {
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var w = Math.max(320, Math.round(window.innerWidth || 1024));
-            var h = Math.max(320, Math.round(window.innerHeight || 768));
-            var rw = Math.round(w * dpr), rh = Math.round(h * dpr);
-            if (canvasEl.width !== rw || canvasEl.height !== rh) { canvasEl.width = rw; canvasEl.height = rh; }
-
-            var rawEnergy = typeof opts.getEnergy === 'function' ? Number(opts.getEnergy() || 0) : 0;
-            energySmooth += (rawEnergy - energySmooth) * 0.14;
-            tiltX += (targetTiltX - tiltX) * 0.055;
-            tiltY += (targetTiltY - tiltY) * 0.055;
-            warp += (warpTarget - warp) * 0.068;
-
-            gl.viewport(0, 0, rw, rh);
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-            gl.enable(gl.BLEND);
-            gl.useProgram(prog);
-
-            gl.uniform1f(loc.uTime, (now || 0) * 0.001);
-            gl.uniform1f(loc.uWarp, warp);
-            gl.uniform1f(loc.uEnergy, energySmooth);
-            gl.uniform1f(loc.uAspect, w / Math.max(1, h));
-            gl.uniform1f(loc.uDpr, dpr);
-            gl.uniform1f(loc.uPitch, pitchRad);
-            gl.uniform1f(loc.uRoll, rollRad);
-            gl.uniform1f(loc.uCamDist, camDistBase);
-            gl.uniform1f(loc.uYOffset, yOffset);
-            gl.uniform2f(loc.uTilt, tiltX, tiltY);
-
-            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-            bindAndDraw(dustBufs);
-            gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-            bindAndDraw(lumBufs);
-          } catch (_) {}
-        }
-        requestAnimationFrame(renderGL);
-
-        return {
-          setPaused: function (p) { paused = Boolean(p); },
-          triggerWarp: pulseWarp,
-          stop: function () { active = false; window.removeEventListener('pointermove', onPtrMove); }
-        };
-      }
-
-      function applyCosmosMode(mode, notify) {
-        var next = (mode === 'milkyway' || mode === 'spiral' || mode === 'dual') ? mode : 'dual';
-        state.cosmosMode = next;
-        try { localStorage.setItem('rjcloud_portal_cosmos_v1', next); } catch (_) {}
-
-        var mwEl = document.getElementById('pageMilkyWayBackdrop');
-        var spEl = document.getElementById('pageSpiralGalaxyGL');
-
-        if (next === 'dual') {
-          if (mwEl) mwEl.style.opacity = '1';
-          if (spEl) { spEl.style.opacity = '0.78'; spEl.style.mixBlendMode = 'screen'; }
-          if (milkyWayCtrl) milkyWayCtrl.setPaused(false);
-          if (spiralGalaxyCtrl) spiralGalaxyCtrl.setPaused(false);
-        } else if (next === 'milkyway') {
-          if (mwEl) mwEl.style.opacity = '1';
-          if (spEl) { spEl.style.opacity = '0'; }
-          if (milkyWayCtrl) milkyWayCtrl.setPaused(false);
-          if (spiralGalaxyCtrl) spiralGalaxyCtrl.setPaused(true);
-        } else {
-          if (mwEl) mwEl.style.opacity = '0';
-          if (spEl) { spEl.style.opacity = '1'; spEl.style.mixBlendMode = 'normal'; }
-          if (milkyWayCtrl) milkyWayCtrl.setPaused(true);
-          if (spiralGalaxyCtrl) spiralGalaxyCtrl.setPaused(false);
-        }
-
-        syncCosmosLabels();
-        if (notify) {
-          var t = getT();
-          playCrystalChime(next === 'dual');
-          showToast(next === 'dual' ? t.cosmosToastDual : (next === 'milkyway' ? t.cosmosToastMilky : t.cosmosToastSpiral));
-        }
-      }
-
-      function syncCosmosLabels() {
-        var t = getT();
-        var lbl = state.cosmosMode === 'dual' ? t.cosmosDual : (state.cosmosMode === 'milkyway' ? t.cosmosMilky : t.cosmosSpiral);
-        document.querySelectorAll('[data-cosmos-lbl]').forEach(function (el) {
-          el.textContent = lbl;
-        });
-      }
-
-      function cycleCosmosMode() {
-        var order = ['dual', 'milkyway', 'spiral'];
-        var idx = (order.indexOf(state.cosmosMode) + 1) % order.length;
-        applyCosmosMode(order[idx], true);
-      }
-
-      function startWelcomePrismVisualizer() {
-        var cv = document.getElementById('welcomePrismCanvas');
-        if (!cv) return;
-        var ctx = null;
-        try { ctx = cv.getContext('2d'); } catch (_) { ctx = null; }
-        if (!ctx) return;
-
-        var smoothRing = new Float32Array(56);
-
-        function frame(now) {
-          requestAnimationFrame(frame);
-          if (document.hidden || state.gateOpen) return;
-          try {
-            var parent = cv.parentElement;
-            if (!parent) return;
-            var rect = parent.getBoundingClientRect();
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var w = Math.max(240, Math.round(rect.width || window.innerWidth || 960));
-            var h = Math.max(320, Math.round(rect.height || 560));
-            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-              cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-            }
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, w, h);
-
-            var t = (now || 0) * 0.001;
-            var isLive = Boolean(state.voicePlaying || state.bgmActive);
-            var fftVals = (keynoteFft && state.bgmActive) ? keynoteFft.getValue() : null;
-            var bass = 0;
-            if (fftVals && fftVals.length > 4) {
-              bass = Math.max(0, Math.min(1, ((fftVals[1] + fftVals[2] + fftVals[3]) / 3 + 92) / 68));
-            }
-            state.visualPulse *= 0.93;
-            var energy = Math.min(1, bass + (state.voicePlaying ? (0.24 + 0.16 * Math.abs(Math.sin(t * 7.2))) : 0) + state.visualPulse * 0.45);
-
-            var cx = w * 0.5, cy = h * 0.28;
-            var emblemEl = document.getElementById('welcomeEmblemHalo');
-            if (emblemEl) {
-              var er = emblemEl.getBoundingClientRect();
-              if (er.width > 10 && er.height > 10) {
-                cx = (er.left - rect.left) + er.width * 0.5;
-                cy = (er.top - rect.top) + er.height * 0.5;
-              }
-            }
-
-            var flareAlpha = isLive ? (0.26 + energy * 0.28) : 0.14;
-            var flareG = ctx.createLinearGradient(cx - w * 0.36, cy, cx + w * 0.36, cy);
-            flareG.addColorStop(0, 'rgba(56, 189, 248, 0)');
-            flareG.addColorStop(0.35, 'rgba(125, 211, 252, ' + (flareAlpha * 0.6).toFixed(2) + ')');
-            flareG.addColorStop(0.5, 'rgba(255, 251, 235, ' + flareAlpha.toFixed(2) + ')');
-            flareG.addColorStop(0.65, 'rgba(244, 114, 182, ' + (flareAlpha * 0.5).toFixed(2) + ')');
-            flareG.addColorStop(1, 'rgba(168, 85, 247, 0)');
-            ctx.fillStyle = flareG;
-            ctx.fillRect(cx - w * 0.36, cy - 1.2, w * 0.72, 2.4);
-
-            var segs = 56;
-            ctx.save();
-            ctx.translate(cx, cy);
-            for (var i = 0; i < segs; i++) {
-              var targetV = 0.06 + Math.abs(Math.sin(t * 1.8 + i * 0.28)) * 0.08 + energy * 0.30;
-              if (fftVals && state.bgmActive) {
-                var bin = Math.min(fftVals.length - 1, Math.floor((i / segs) * 34) + 1);
-                targetV = Math.max(0.08, Math.min(1, (fftVals[bin] + 95) / 72)) + (state.voicePlaying ? 0.18 : 0);
-              }
-              smoothRing[i] += (targetV - smoothRing[i]) * 0.22;
-
-              var ang = (i / segs) * Math.PI * 2 - Math.PI * 0.5 + t * 0.10;
-              var rIn = 48 + energy * 5;
-              var rOut = rIn + smoothRing[i] * 24;
-              var hue = (192 + (i / segs) * 180 + t * 18) % 360;
-              ctx.strokeStyle = 'hsla(' + hue.toFixed(0) + ', 92%, 76%, ' + (isLive ? '0.92' : '0.46') + ')';
-              ctx.lineWidth = 2.0; ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(Math.cos(ang) * rIn, Math.sin(ang) * rIn);
-              ctx.lineTo(Math.cos(ang) * rOut, Math.sin(ang) * rOut);
-              ctx.stroke();
-            }
-            ctx.restore();
-          } catch (_) {}
-        }
-        requestAnimationFrame(frame);
-      }
-
-      // ======================================================================
-      // 6. DESTINATION CARD BACKDROPS (DAWN PEACH 3D & SILENT LIVE-3D NICHA)
-      // ======================================================================
-      function mountPeachCardBackdrop() {
-        var host = document.getElementById('portalPeachBackdrop');
-        if (!host) return;
-        var cv = document.createElement('canvas');
-        host.innerHTML = ''; host.appendChild(cv);
-        if (window.RJCLOUD_HERO_PEACH && typeof window.RJCLOUD_HERO_PEACH.mount === 'function') {
-          try { window.RJCLOUD_HERO_PEACH.mount({ stage: host, canvas: cv, autoCycle: true, windPower: 0.85 }); return; } catch (_) {}
-        }
-        var ctx = null;
-        try { ctx = cv.getContext('2d'); } catch (_) { ctx = null; }
-        if (!ctx) return;
-        var petals = [];
-        for (var pi = 0; pi < 24; pi++) {
-          petals.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 2.8, vx: 0.012 + Math.random() * 0.014, vy: 0.018 + Math.random() * 0.02, ph: Math.random() * 6.28 });
-        }
-        function draw(now) {
-          requestAnimationFrame(draw);
-          if (document.hidden) return;
-          try {
-            var r = host.getBoundingClientRect();
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var w = Math.max(220, Math.round(r.width || 420)), h = Math.max(220, Math.round(r.height || 320));
-            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var t = (now || 0) * 0.001;
-            var g = ctx.createLinearGradient(0, 0, 0, h);
-            g.addColorStop(0, '#142246'); g.addColorStop(0.46, '#644d76'); g.addColorStop(0.72, '#f6b1a8'); g.addColorStop(1, '#10182b');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            var sun = ctx.createRadialGradient(w * 0.75, h * 0.38, 6, w * 0.75, h * 0.38, w * 0.45);
-            sun.addColorStop(0, 'rgba(255, 241, 214, 0.78)'); sun.addColorStop(1, 'rgba(253, 186, 210, 0)');
-            ctx.fillStyle = sun; ctx.fillRect(0, 0, w, h);
-            for (var i = 0; i < petals.length; i++) {
-              var p = petals[i];
-              var px = ((p.x + t * p.vx + Math.sin(t + p.ph) * 0.03) % 1) * w;
-              var py = ((p.y + t * p.vy) % 1) * h;
-              ctx.save(); ctx.translate(px, py); ctx.rotate(t + p.ph);
-              ctx.fillStyle = 'rgba(255, 226, 238, 0.80)';
-              ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.restore();
-            }
-          } catch (_) {}
-        }
-        requestAnimationFrame(draw);
-      }
-
-      function mountNichaCardBackdrop() {
-        var host = document.getElementById('portalNichaBackdrop');
-        if (!host) return;
-        if (window.__COERJ_IS_REAL_HOST) {
-          var iframe = document.createElement('iframe');
-          iframe.src = 'https://learn.coerj.com/aiskilllab.html?embed=card&cam=card';
-          iframe.loading = 'lazy';
-          iframe.title = 'Khun Nicha Live 3D Ambient Preview';
-          iframe.setAttribute('tabindex', '-1');
-          host.appendChild(iframe);
+      function ensureFallbackIfNeeded() {
+        if (findVisibleNativeFab()) {
+          removeFallbackOrb();
           return;
         }
-        var cv = document.createElement('canvas');
-        host.appendChild(cv);
-        var ctx = null;
-        try { ctx = cv.getContext('2d'); } catch (_) { ctx = null; }
-        if (!ctx) return;
-        function draw(now) {
-          requestAnimationFrame(draw);
-          if (document.hidden) return;
-          try {
-            var r = host.getBoundingClientRect();
-            var dpr = Math.min(window.devicePixelRatio || 1, 2);
-            var w = Math.max(240, Math.round(r.width || 620)), h = Math.max(240, Math.round(r.height || 320));
-            if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var t = (now || 0) * 0.001;
-            var hr = new Date().getHours() + new Date().getMinutes() / 60;
-            var isNight = (hr >= 19.2 || hr < 5.8);
-            var wallG = ctx.createLinearGradient(0, 0, w, h);
-            wallG.addColorStop(0, isNight ? '#261f1b' : '#b8ab9a');
-            wallG.addColorStop(1, isNight ? '#1b1512' : '#968574');
-            ctx.fillStyle = wallG; ctx.fillRect(0, 0, w, h);
-
-            var winW = w * 0.34, floorY = h * 0.76;
-            var skyG = ctx.createLinearGradient(0, 0, 0, floorY);
-            skyG.addColorStop(0, isNight ? '#071024' : '#589ae6');
-            skyG.addColorStop(1, isNight ? '#1b2b4a' : '#dceaf7');
-            ctx.fillStyle = skyG; ctx.fillRect(0, 0, winW, floorY);
-
-            var trainX = ((t * 38) % (winW + 120)) - 90;
-            ctx.fillStyle = '#f8fafc'; ctx.fillRect(trainX, floorY * 0.70, 82, 9);
-            ctx.fillStyle = '#1d4ed8'; ctx.fillRect(trainX, floorY * 0.70 + 6, 82, 2);
-            ctx.fillStyle = '#262320'; ctx.fillRect(winW - 5, 0, 6, floorY);
-
-            ctx.fillStyle = isNight ? '#3c2c21' : '#856547';
-            ctx.fillRect(0, floorY, w, h - floorY);
-
-            var nx = w * 0.70, ny = h * 0.56, breath = Math.sin(t * 1.9);
-            ctx.fillStyle = isNight ? '#3a2920' : '#5e4435';
-            drawRoundedRect(ctx, nx - 42, ny - 26, 84, 96, 18);
-            ctx.fill();
-            ctx.fillStyle = '#f1ede8';
-            ctx.beginPath(); ctx.ellipse(nx, ny + 32 + breath * 1.6, 24, 34, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#181c24';
-            ctx.beginPath(); ctx.ellipse(nx, ny - 18 + breath * 1.3, 23, 25, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#f3d2c1';
-            ctx.beginPath(); ctx.ellipse(nx, ny - 16 + breath * 1.3, 17, 20, 0, 0, Math.PI * 2); ctx.fill();
-          } catch (_) {}
-        }
-        requestAnimationFrame(draw);
+        if (document.getElementById('rjAiMasterOrb')) return;
+        var btn = document.createElement('button');
+        btn.id = 'rjAiMasterOrb';
+        btn.type = 'button';
+        btn.className = 'no-print';
+        btn.innerHTML = '<span class="rjam-orb-icon">💧</span><span class="rjam-orb-title">' + (getLang() === 'en' ? 'Nong Nam AI' : 'น้องน้ำ AI') + '</span>';
+        btn.addEventListener('click', openFallbackModal);
+        document.body.appendChild(btn);
       }
 
-      // ======================================================================
-      // 7. LANGUAGE, THEME, CLOCKS, SCROLL BAR & IP MODAL
-      // ======================================================================
-      function updateClocks() {
-        var now = new Date();
-        var hh = pad2(now.getHours());
-        var mm = pad2(now.getMinutes());
-        var ss = pad2(now.getSeconds());
-        var wClk = document.getElementById('welcomeLiveClock');
-        if (wClk) wClk.textContent = hh + ':' + mm + ':' + ss;
-        var nClk = document.getElementById('nichaCardClockBadge');
-        if (nClk) {
-          var hr = now.getHours() + now.getMinutes() / 60;
-          nClk.textContent = hh + ':' + mm + ((hr >= 19.2 || hr < 5.8) ? ' 🌃' : (hr >= 16.8 ? ' 🌇' : ' ☀️'));
-        }
-      }
-
-      function applyLanguage(nextLang, opts) {
-        var lang = nextLang === 'en' ? 'en' : 'th';
-        var changed = lang !== state.lang;
-        state.lang = lang;
-        document.documentElement.setAttribute('lang', lang);
-        try { localStorage.setItem('rjcloud_lang_v2', lang); } catch (_) {}
-
-        var t = getT();
-        var setTxt = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
-        setTxt('gateSubText', t.gateSub);
-        setTxt('gateEnterAudioLabel', t.gateEnterAudio);
-        setTxt('btnGateEnterSilent', t.gateEnterSilent);
-        setTxt('welcomeCardTitleSub', t.welcomeSub);
-        setTxt('welcomeCardHospLine', t.welcomeHosp);
-        setTxt('webCardDesc', t.webDesc);
-        setTxt('webCardCta', t.webCta);
-        setTxt('nichaCardDesc', t.nichaDesc);
-        setTxt('nichaCardCta', t.nichaCta);
-        setTxt('confCardDesc', t.confDesc);
-        setTxt('confCardCta', t.confCta);
-        setTxt('footerCopyrightShort', t.footerShort);
-        setTxt('btnOpenIpModal', t.footerBtn);
-
-        document.querySelectorAll('.lang-switch').forEach(function (sw) {
-          sw.setAttribute('data-lang', lang);
-          sw.querySelectorAll('[data-set-lang]').forEach(function (b) {
-            b.classList.toggle('is-active', b.getAttribute('data-set-lang') === lang);
-          });
-        });
-
-        var q = '?lang=' + encodeURIComponent(lang) + '&theme=' + encodeURIComponent(state.isDark ? 'dark' : 'light');
-        var lWeb = document.getElementById('linkOpenWebsite');
-        if (lWeb) lWeb.href = window.__COERJ_IS_REAL_HOST ? ('./website.html' + q) : ('https://www.coerj.com/website.html' + q);
-        var lLearn = document.getElementById('linkOpenElearning');
-        if (lLearn) lLearn.href = 'https://learn.coerj.com/' + q;
-        var lConf = document.getElementById('linkOpenConference');
-        if (lConf) lConf.href = window.__COERJ_IS_REAL_HOST ? ('./conference.html' + q) : ('https://www.coerj.com/conference.html' + q);
-
-        syncCosmosLabels();
-        syncAudioUi();
-        if (changed && opts && opts.fromUser) {
-          playCrystalChime(lang === 'en');
-          showToast(t.toastLang);
-          if (state.voicePlaying) startKeynoteWelcomeExperience();
-        }
-      }
-
-      function applyTheme(dark) {
-        state.isDark = Boolean(dark);
-        var mode = state.isDark ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', mode);
-        document.querySelectorAll('[data-theme-ico]').forEach(function (el) {
-          el.textContent = state.isDark ? '☾' : '☀';
-        });
-        try {
-          localStorage.setItem('rjcloud_theme_v3', mode);
-          localStorage.setItem('rjcloud_theme_v2', mode);
-        } catch (_) {}
-      }
-
-      function openIpModal() {
-        var modal = document.getElementById('portalIpModal');
-        if (!modal) return;
-        var isEn = state.lang === 'en';
-        modal.classList.remove('hidden');
-        modal.innerHTML =
-          '<div class="portal-ip-card space-y-4">' +
-            '<div class="flex items-start justify-between gap-3">' +
-              '<div>' +
-                '<div class="font-mono text-[10px] uppercase tracking-wider" style="color:var(--teal);">INTELLECTUAL PROPERTY &amp; COPYRIGHT NOTICE</div>' +
-                '<h2 class="serif-emerald-gold text-3xl leading-tight m-0 mt-0.5">' + (isEn ? 'Copyright &amp; Terms of Use' : 'ลิขสิทธิ์และข้อกำหนดการใช้งาน') + '</h2>' +
-              '</div>' +
-              '<button id="btnCloseIp" type="button" class="neu-pill !min-h-[34px] !w-9 !p-0 text-sm">✕</button>' +
-            '</div>' +
-            '<p class="text-xs sm:text-sm leading-relaxed m-0" style="color:var(--sub);">' +
-              escapeHtml(getT().footerShort) + '<br/><br/>' +
-              (isEn
-                ? 'The Organ Cloud 2.0 Portal, Interactive 3D Anatomy Observatory, Dawn Peach Tree 3D sanctuary, Keynote soundtrack, and bilingual 24kHz audio guides are proprietary intellectual property of the Center of Excellence in Organ Transplantation, Rajavithi Hospital, provided strictly for education and public health awareness.'
-                : 'พอร์ทัล organ cloud 2.0, หอสังเกตการณ์กายวิภาค 3 มิติ, ฉากต้นดอกท้อ 3 มิติ, ดนตรีประกอบ Keynote และชุดเสียงบรรยาย 24kHz สองภาษา เป็นทรัพย์สินทางปัญญาของศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ จัดทำเพื่อการศึกษาและสาธารณประโยชน์เท่านั้น') +
-            '</p>' +
-            '<div class="text-right pt-1"><button id="btnOkIp" type="button" class="liquid-glass-btn !min-h-[40px] !py-1.5 text-xs">' + (isEn ? 'Understood' : 'รับทราบและปิดหน้าต่าง') + '</button></div>' +
-          '</div>';
-        var closeFn = function () { modal.classList.add('hidden'); };
-        document.getElementById('btnCloseIp').addEventListener('click', closeFn);
-        document.getElementById('btnOkIp').addEventListener('click', closeFn);
-        modal.onclick = function (ev) { if (ev.target === modal) closeFn(); };
-      }
-
-      // ======================================================================
-      // 8. GATE DISMISSAL & SAFE BOOTSTRAP
-      // ======================================================================
-      function enterPortal(withAudio) {
-        var gate = document.getElementById('welcomeGateOverlay');
-        var shell = document.getElementById('portalBodyShell');
-        state.gateOpen = false;
-        state.visualPulse = 1.0;
-        if (spiralGalaxyCtrl && typeof spiralGalaxyCtrl.triggerWarp === 'function') {
-          spiralGalaxyCtrl.triggerWarp();
-        }
-        document.body.classList.remove('is-intro-active');
-        if (shell) shell.classList.remove('is-intro-waiting');
-        if (gate) {
-          gate.classList.add('is-closing');
-          setTimeout(function () { gate.classList.add('hidden'); }, 620);
-        }
-        if (withAudio) startKeynoteWelcomeExperience();
-      }
-
-      function bindEvents() {
-        document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            applyLanguage(btn.getAttribute('data-set-lang'), { fromUser: true });
-          });
-        });
-
-        ['btnPortalTheme', 'btnGateTheme'].forEach(function (id) {
-          var b = document.getElementById(id);
-          if (b) b.addEventListener('click', function () { applyTheme(!state.isDark); });
-        });
-
-        ['btnGateCosmos', 'btnPortalCosmos'].forEach(function (id) {
-          var b = document.getElementById(id);
-          if (b) b.addEventListener('click', cycleCosmosMode);
-        });
-
-        var gAud = document.getElementById('btnGateEnterAudio');
-        if (gAud) gAud.addEventListener('click', function () { enterPortal(true); });
-        var gSil = document.getElementById('btnGateEnterSilent');
-        if (gSil) gSil.addEventListener('click', function () { enterPortal(false); });
-
-        var toggleKeynoteFn = function () {
-          if (state.voicePlaying || state.bgmActive) stopAllAudio(true);
-          else startKeynoteWelcomeExperience();
-        };
-        var hV = document.getElementById('btnHeaderVoice');
-        if (hV) hV.addEventListener('click', toggleKeynoteFn);
-        var wV = document.getElementById('btnWelcomeKeynotePlay');
-        if (wV) wV.addEventListener('click', toggleKeynoteFn);
-
-        var bgmBtn = document.getElementById('btnToggleBgmOnly');
-        if (bgmBtn) bgmBtn.addEventListener('click', function () {
-          state.bgmEnabled = !state.bgmEnabled;
-          if (!state.bgmEnabled) {
-            stopKeynoteBgm();
-          } else if (state.voicePlaying) {
-            startKeynoteBgm(0.11);
-          } else {
-            state.bgmStandalone = true;
-            startKeynoteBgm(0.32);
-          }
-          syncAudioUi();
-        });
-
-        var ipBtn = document.getElementById('btnOpenIpModal');
-        if (ipBtn) ipBtn.addEventListener('click', openIpModal);
-
-        var topBar = document.getElementById('portalTopBar');
-        window.addEventListener('scroll', function () {
-          if (topBar) topBar.classList.toggle('is-scrolled', (window.scrollY || 0) > 48);
-        }, { passive: true });
-      }
-
-      function safeRun(fn) {
-        try { fn(); } catch (err) { console.warn('Portal subsystem warning:', err); }
-      }
-
-      function boot() {
-        window.__COERJ_PORTAL_VERSION = '2027.351';
-        safeRun(bindSafeLogos);
-        safeRun(function () { applyTheme(state.isDark); });
-        safeRun(function () { applyLanguage(state.lang); });
-        safeRun(bindEvents);
-        safeRun(function () { updateClocks(); setInterval(updateClocks, 1000); });
-
-        safeRun(function () { milkyWayCtrl = startPageMilkyWayCosmos(); });
-        safeRun(function () {
-          var glCv = document.getElementById('pageSpiralGalaxyGL');
-          if (glCv) {
-            spiralGalaxyCtrl = createCinematicGalaxyGL(glCv, {
-              starCount: (window.innerWidth || 1024) < 768 ? 7500 : 16500,
-              dustCount: (window.innerWidth || 1024) < 768 ? 480 : 1150,
-              pitchRad: 0.90, rollRad: -0.22, camDist: 2.48, yOffset: 0.02, parallax: 0.26,
-              getEnergy: function () { return state.visualPulse * 0.65; }
-            });
-          }
-        });
-        safeRun(function () { applyCosmosMode(state.cosmosMode, false); });
-
-        safeRun(function () {
-          var gate = document.getElementById('welcomeGateOverlay');
-          var shell = document.getElementById('portalBodyShell');
-          if (state.gateOpen) {
-            document.body.classList.add('is-intro-active');
-            if (shell) shell.classList.add('is-intro-waiting');
-          } else {
-            if (gate) gate.classList.add('hidden');
-          }
-        });
-
-        safeRun(startWelcomePrismVisualizer);
-        safeRun(mountPeachCardBackdrop);
-        safeRun(mountNichaCardBackdrop);
-      }
-
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-      else boot();
+      window.addEventListener('load', function () {
+        setTimeout(ensureFallbackIfNeeded, 1800);
+        setTimeout(function () { if (findVisibleNativeFab()) removeFallbackOrb(); }, 3200);
+      });
     })();
   </script>
 </body>
