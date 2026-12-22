@@ -313,6 +313,105 @@
       bottom: clamp(26px, 5.6vh, 56px);
     }
 
+    /* Bottom-Right Auto-Director Camera Badge (Tap to Cycle AUTO / CHASE / FLY-BY / FPV) */
+    #camDirectorChip {
+      position: fixed;
+      right: clamp(14px, 3vw, 34px);
+      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      z-index: 47;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease, bottom 0.6s var(--ease-cinema), transform 0.25s var(--ease-cinema);
+    }
+    body.cinema-active #camDirectorChip.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    body.cinema-active.letterbox-on #camDirectorChip {
+      bottom: clamp(24px, 5.2vh, 52px);
+    }
+    body.portals-open #camDirectorChip {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Ultra-Clean AERO-AI X1 Optical FPV Reticle HUD (Visible ONLY during Drone FPV Shot) */
+    #fpvHudOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      transition: opacity 0.35s var(--ease-cinema);
+    }
+    #fpvHudOverlay.is-live { opacity: 1; }
+    .fpv-bracket {
+      position: absolute;
+      width: clamp(22px, 3.6vw, 42px);
+      height: clamp(22px, 3.6vw, 42px);
+      border-color: rgba(125, 211, 252, 0.58);
+      border-style: solid;
+      border-width: 0;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+    }
+    .fpv-bracket.tl { top: clamp(74px, 12vh, 118px); left: clamp(18px, 5vw, 68px); border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 8px; }
+    .fpv-bracket.tr { top: clamp(74px, 12vh, 118px); right: clamp(18px, 5vw, 68px); border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 8px; }
+    .fpv-bracket.bl { bottom: clamp(64px, 11vh, 108px); left: clamp(18px, 5vw, 68px); border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 8px; }
+    .fpv-bracket.br { bottom: clamp(64px, 11vh, 108px); right: clamp(18px, 5vw, 68px); border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 8px; }
+    .fpv-horizon-rig {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(140px, 24vw, 240px);
+      height: 2px;
+      margin-left: calc(clamp(140px, 24vw, 240px) * -0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      will-change: transform;
+    }
+    .fpv-horizon-wing {
+      width: 34%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.72), transparent);
+    }
+    .fpv-horizon-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(186, 230, 253, 0.9);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+    .fpv-cam-tag {
+      position: absolute;
+      top: clamp(78px, 12.6vh, 122px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(6, 14, 28, 0.76);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      color: #e0f2fe;
+    }
+
+    /* Subtle Cinema Cut Flash Overlay (Ultra-clean 0.16s lens blink on FPV / Impact cuts) */
+    #cinemaCutFlash {
+      position: fixed;
+      inset: 0;
+      z-index: 27;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.42) 0%, rgba(14, 165, 233, 0.16) 52%, rgba(2, 6, 23, 0.35) 100%);
+      will-change: opacity;
+    }
+
     /* Floating Tap-for-Voice Chip during Flight if Audio Not Yet Active */
     #flightVoiceChip {
       position: fixed;
@@ -610,14 +709,22 @@
       }
       .lens-telemetry {
         left: 12px;
-        right: 12px;
-        justify-content: space-between;
+        right: auto;
+        max-width: calc(100vw - 134px);
         white-space: nowrap;
         font-size: 8.5px;
-        gap: 6px;
+        gap: 5px;
       }
       .lens-telemetry .telemetry-mid {
         display: none;
+      }
+      #camDirectorChip {
+        right: 10px;
+      }
+      #camDirectorChip .hud-pill {
+        min-height: 24px;
+        padding: 2px 8px;
+        font-size: 8.5px;
       }
       body.portals-open .lens-telemetry {
         opacity: 0 !important;
@@ -656,6 +763,24 @@
 
   <!-- ATMOSPHERIC TRANSITION VEIL -->
   <div id="whiteMistVeil" aria-hidden="true"></div>
+  <div id="cinemaCutFlash" aria-hidden="true"></div>
+
+  <!-- AERO-AI X1 OPTICAL FPV HUD OVERLAY (SHOWN AUTOMATICALLY DURING SHOT 03 FPV) -->
+  <div id="fpvHudOverlay" aria-hidden="true">
+    <div class="fpv-bracket tl"></div>
+    <div class="fpv-bracket tr"></div>
+    <div class="fpv-bracket bl"></div>
+    <div class="fpv-bracket br"></div>
+    <div class="fpv-cam-tag">
+      <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+      <span>AERO-AI X1 • LIVE FPV CAM</span>
+    </div>
+    <div id="fpvHorizonRig" class="fpv-horizon-rig">
+      <span class="fpv-horizon-wing"></span>
+      <span class="fpv-horizon-dot"></span>
+      <span class="fpv-horizon-wing"></span>
+    </div>
+  </div>
 
   <!-- ANAMORPHIC 2.39:1 CINEMA LETTERBOX BARS -->
   <div class="cinema-bar top" aria-hidden="true"></div>
@@ -721,6 +846,13 @@
     <span id="altReadout" class="telemetry-mid">ALT 7,920M • SUNSET RIDGE</span>
     <span>•</span>
     <span id="fpsReadout" class="shrink-0">60 FPS</span>
+  </div>
+
+  <!-- BOTTOM-RIGHT AUTO-DIRECTOR CAMERA INDICATOR (TAP TO SWITCH AUTO / MANUAL ANGLES) -->
+  <div id="camDirectorChip">
+    <button id="btnCamDirector" type="button" class="hud-pill font-mono-clean !text-[10px]">
+      🎬 AUTO • CHASE
+    </button>
   </div>
 
   <!-- FLOATING FORCE-AI-VOICE CHIP DURING FLIGHT (SHOWN IF AUDIO NOT YET PLAYING) -->
@@ -923,10 +1055,18 @@
         smoothMouseY: 0,
         fpsFrames: 0,
         fpsAccum: 0,
-        fpsDisplay: 60
+        fpsDisplay: 60,
+        camMode: 'auto',      // 'auto' (4-shot sequence) | 'chase' | 'flyby' | 'fpv'
+        activeShot: 'chase',  // 'chase' | 'flyby' | 'fpv' | 'impact' | 'diamond'
+        lastShot: 'chase',
+        fpvBlend: 0.0,
+        impactTriggered: false,
+        impactPulse: 0.0,
+        impactShock: 0.0,
+        cutFlash: 0.0
       };
 
-      var uiCache = { chapter: -1, lens: '', alt: '', portalsInteractive: false };
+      var uiCache = { chapter: -1, lens: '', alt: '', portalsInteractive: false, camChipText: '', fpvLive: false };
       var appBooted = false;
 
       // ======================================================================
@@ -1371,6 +1511,39 @@
         } catch (_) {}
       }
 
+      // Crystalline Harmonic Fusion Impact Chime when AERO-AI X1 Merges into the Diamond Heart
+      function playHeartImpactSfx() {
+        if (!state.audioOn) return;
+        var ac = ensureAudioCtx();
+        if (!ac) return;
+        try {
+          var now = ac.currentTime;
+          // 1. Deep Heartbeat Sub-Impact Boom
+          var sub = ac.createOscillator(), subG = ac.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(118, now);
+          sub.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+          subG.gain.setValueAtTime(0.0001, now);
+          subG.gain.linearRampToValueAtTime(0.28, now + 0.018);
+          subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+          sub.connect(subG); subG.connect(ac.destination);
+          sub.start(now); sub.stop(now + 0.75);
+
+          // 2. Shimmering Diamond Prism Harmonic Chord (C5 - G5 - B5 - E6)
+          [523.25, 783.99, 987.77, 1318.51].forEach(function (hz, idx) {
+            var osc = ac.createOscillator(), g = ac.createGain();
+            var st = now + idx * 0.028;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(hz, st);
+            g.gain.setValueAtTime(0.0001, st);
+            g.gain.linearRampToValueAtTime(0.065 / (1 + idx * 0.18), st + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, st + 1.45);
+            osc.connect(g); g.connect(ac.destination);
+            osc.start(st); osc.stop(st + 1.5);
+          });
+        } catch (_) {}
+      }
+
       function stopAllAudio(keepDrone) {
         clearCrossfadeTimers();
         voiceToken += 1;
@@ -1556,7 +1729,7 @@
       // Scene 4: Brilliant-Cut Diamond Crystal Heart
       var diamondGroup = null, diamondOuterMesh = null, diamondInnerMesh = null;
       var diamondCoreMesh = null, diamondEdges = null, diamondGlints = [], ecgRings = [], diamondDust = null;
-
+      var heartImpactRing = null, heartImpactRing2 = null;
       // Scene 5: Spatial Portal Chamber
       var portal3DGroup = null, portalRings = [], portalStars = null;
 
@@ -2375,7 +2548,8 @@
           new THREE.Vector3(0, -4.5, -6)
         );
         himalayaGroup.add(panoramaMesh);
-        panoramaTextMesh = createImaxQuotePlane('“BREATHTAKING”', '', 'CENTER OF EXCELLENCE  •  EST. 1989 → 2027', 28, 8.8, new THREE.Vector3(-0.8, 22.8, -10.0));
+        // Positioned ahead along the Cloud Sea so it frames cleanly right as Camera cuts into Drone FPV
+        panoramaTextMesh = createImaxQuotePlane('“BREATHTAKING”', '', 'CENTER OF EXCELLENCE  •  EST. 1989 → 2027', 26, 8.2, new THREE.Vector3(-1.4, 23.2, -32.0));
         himalayaGroup.add(panoramaTextMesh);
 
         everestMesh = buildTerrainMeshFromEval(
@@ -2687,6 +2861,22 @@
         heartLight = new THREE.PointLight(0x7dd3fc, 2.2, 42);
         diamondGroup.add(heartLight);
 
+        // Dual 3D Shockwave Rings triggered when AERO-AI X1 Fuses with the Crystal Diamond Heart
+        heartImpactRing = new THREE.Mesh(
+          new THREE.TorusGeometry(3.2, 0.14, 12, 72),
+          new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        heartImpactRing.visible = false;
+        diamondGroup.add(heartImpactRing);
+
+        heartImpactRing2 = new THREE.Mesh(
+          new THREE.TorusGeometry(2.6, 0.09, 12, 72),
+          new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        heartImpactRing2.rotation.x = Math.PI * 0.38;
+        heartImpactRing2.visible = false;
+        diamondGroup.add(heartImpactRing2);
+
         diamondGroup.position.set(0.0, 14.2, -148.0);
         diamondGroup.visible = false;
         scene.add(diamondGroup);
@@ -2954,6 +3144,27 @@
           .addScaledVector(camUpTmp, -0.35 + exitBoost * 0.85);
       }
 
+      // Single Unified Continuous Flight Path for AERO-AI X1 (Zero Jumps Across ALL 4 Camera Angles!)
+      function evalHeroDronePose(p, t, outPos, outLook) {
+        var asp = getViewportAspect();
+        var portraitT = asp < 1.0 ? Math.max(0, Math.min(1, (1.0 - asp) / 0.58)) : 0.0;
+        var titleClear = 1.0 - Math.max(0, Math.min(1, (p - 0.055) / 0.055));
+        var dP = Math.max(0.005, Math.min(0.68, p + 0.030 + portraitT * 0.011));
+        var lP = Math.min(0.715, dP + 0.032);
+
+        camSpline.getPointAt(dP, outPos);
+        camSpline.getPointAt(lP, outLook);
+
+        var weaveAmp = 1.12 * (1.0 - portraitT * 0.50);
+        var weave = Math.sin(p * Math.PI * 4.4) * weaveAmp * (1.0 - titleClear * 0.80);
+        var vOff = -1.25 - portraitT * 0.36 - titleClear * 0.46 + Math.sin(t * 1.45) * 0.08;
+
+        outPos.x += weave;
+        outPos.y += vOff;
+        outLook.x += weave * 0.65;
+        outLook.y += vOff - 0.22;
+      }
+
       function initThreeWorld() {
         var host = document.getElementById('stageHost');
         var w = host.clientWidth || window.innerWidth || 1024;
@@ -3080,11 +3291,19 @@
           droneTrailPoints.geometry.attributes.position.needsUpdate = true;
         }
 
+        // Carry forward momentum seamlessly out of takeoff -> ZERO pause or stall at "ORGAN CLOUD 2.0"!
         state.progress = 0.0;
-        state.midProgress = 0.0;
-        state.targetProgress = 0.0;
+        state.midProgress = 0.002;
+        state.targetProgress = 0.005;
         state.cinemaElapsed = 0.0;
         state.autoFly = true;
+        state.activeShot = 'chase';
+        state.lastShot = 'chase';
+        state.fpvBlend = 0.0;
+        state.impactTriggered = false;
+        state.impactPulse = 0.0;
+        state.impactShock = 0.0;
+        state.cutFlash = 0.0;
 
         camSpline.getPointAt(0.0, currentCamPos);
         lookSpline.getPointAt(0.0, currentLookPos);
@@ -3093,7 +3312,9 @@
         camera.fov = getResponsiveFov(40);
         camera.updateProjectionMatrix();
 
-        computeProDronePoseForCamera(camera, 0.0, clock ? clock.elapsedTime : 0, droneAnchorTarget, droneSmoothLook);
+        evalHeroDronePose(0.0, clock ? clock.elapsedTime : 0, droneAnchorTarget, droneSmoothLook);
+        droneSmoothPos.copy(droneRig.position);
+        droneLastTrailPos.copy(droneRig.position);
 
         var tapZone = document.getElementById('droneTapZone');
         if (tapZone) tapZone.classList.add('is-done');
@@ -3247,10 +3468,11 @@
           for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('is-active', i === chIdx);
         }
 
-        var lensStr = p < 0.20 ? '28MM RIDGE SUNSET DRONE'
-          : (p < 0.43 ? '35MM COBALT TWILIGHT PANORAMA'
-          : (p < 0.60 ? '50MM EVEREST NORTH FACE'
-          : (p < 0.72 ? '35MM AURORA STRATOSPHERE BRIDGE'
+        var shot = state.activeShot;
+        var lensStr = shot === 'chase' ? '28MM REAR CHASE • AERO-AI X1'
+          : (shot === 'flyby' ? '35MM OVERTAKE FLY-BY • REVERSE PAN'
+          : (shot === 'fpv' ? '18MM DRONE FPV • OPTICAL POD'
+          : (shot === 'impact' ? '40MM AURORA • HEART IMPACT'
           : (p < 0.90 ? '85MM MACRO DIAMOND' : '28MM SPATIAL PORTALS'))));
         if (lensStr !== uiCache.lens) {
           uiCache.lens = lensStr;
@@ -3258,15 +3480,38 @@
           if (lEl) lEl.textContent = lensStr;
         }
 
-        var altStr = p < 0.20 ? 'ALT 7,920M • SUNSET RIDGE'
-          : (p < 0.43 ? 'ALT 8,450M • CLOUD SEA'
-          : (p < 0.60 ? 'ALT 8,848.86M • SUMMIT'
-          : (p < 0.72 ? 'ALT 12,400M • AURORA CORRIDOR'
+        var altStr = shot === 'chase' ? 'ALT 7,920M • SUNSET RIDGE'
+          : (shot === 'flyby' ? 'ALT 8,450M • DRONE FLY-BY'
+          : (shot === 'fpv' ? 'ALT 8,848.86M • EVEREST FPV'
+          : (shot === 'impact' ? 'ALT 12,400M • FUSION TRAJECTORY'
           : (p < 0.90 ? 'REFRACTION n=2.417' : 'ORGAN CLOUD 2.0'))));
         if (altStr !== uiCache.alt) {
           uiCache.alt = altStr;
           var aEl = document.getElementById('altReadout');
           if (aEl) aEl.textContent = altStr;
+        }
+
+        // Update Floating Auto-Director Camera Chip (Visible during flight p < 0.74)
+        var camChip = document.getElementById('camDirectorChip');
+        var camBtn = document.getElementById('btnCamDirector');
+        if (camChip && camBtn) {
+          var showChip = state.phase === 'cinema' && p < 0.74;
+          camChip.classList.toggle('is-visible', showChip);
+          var shotLbl = shot === 'chase' ? 'CHASE' : (shot === 'flyby' ? 'FLY-BY' : (shot === 'fpv' ? 'FPV' : 'IMPACT'));
+          var chipTxt = state.camMode === 'auto' ? ('🎬 AUTO • ' + shotLbl) : ('🎥 LOCK • ' + shotLbl);
+          if (chipTxt !== uiCache.camChipText) {
+            uiCache.camChipText = chipTxt;
+            camBtn.textContent = chipTxt;
+            camBtn.classList.toggle('is-active', state.camMode === 'auto');
+          }
+        }
+
+        // Toggle Drone Optical FPV HUD Overlay smoothly with fpvBlend
+        var fpvLive = state.phase === 'cinema' && state.fpvBlend > 0.55 && p < 0.72;
+        if (fpvLive !== uiCache.fpvLive) {
+          uiCache.fpvLive = fpvLive;
+          var fpvEl = document.getElementById('fpvHudOverlay');
+          if (fpvEl) fpvEl.classList.toggle('is-live', fpvLive);
         }
       }
 
@@ -3275,8 +3520,8 @@
         if (!renderer || !scene || !camera || !clock) return;
 
         try {
-          var rawDt = Math.min(0.05, clock.getDelta());
-          smoothDt += (rawDt - smoothDt) * 0.18;
+          var rawDt = Math.min(0.033, clock.getDelta());
+          smoothDt += (rawDt - smoothDt) * 0.22;
           var dt = smoothDt;
           var t = clock.elapsedTime;
 
@@ -3369,10 +3614,15 @@
               return;
             }
 
-            // Takeoff Sequence (0 -> 2.95s): Exact handoff into Cinema Frame 0 -> ZERO stutter!
+            // Takeoff Sequence (0 -> 2.95s): Forward-momentum ease-in-glide -> ZERO stall at "ORGAN CLOUD 2.0"!
             var smoother = function (x) {
               var c = Math.max(0, Math.min(1, x));
               return c * c * c * (c * (c * 6 - 15) + 10);
+            };
+            // Positive exit velocity at x = 1.0 keeps drone & camera cruising forward seamlessly into cinema!
+            var easeInGlide = function (x) {
+              var c = Math.max(0, Math.min(1, x));
+              return c * c * (1.42 - 0.42 * c);
             };
             state.takeoffClock += dt;
             var u = Math.min(1.0, state.takeoffClock / state.takeoffDuration);
@@ -3386,13 +3636,11 @@
 
             var endCamPos = tmpV2.copy(camSpline.getPointAt(0.0));
             var endLookPos = lookSpline.getPointAt(0.0);
-            dummyLookObj.position.copy(endCamPos);
-            dummyLookObj.lookAt(endLookPos);
-            computeProDronePoseForCamera(dummyLookObj, 0.0, t, droneAnchorTarget, droneLookTarget);
+            evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
 
-            var moveEase = smoother((u - 0.18) / 0.82);
-            var turnEase = smoother((u - 0.08) / 0.48);
-            var hoverArcY = Math.sin(smoother(u) * Math.PI) * 0.46;
+            var moveEase = easeInGlide((u - 0.14) / 0.86);
+            var turnEase = smoother((u - 0.06) / 0.46);
+            var hoverArcY = Math.sin(smoother(u) * Math.PI) * 0.42;
 
             droneRig.rotation.order = 'YXZ';
             droneRig.position.lerpVectors(takeoffStartDronePos, droneAnchorTarget, moveEase);
@@ -3403,8 +3651,8 @@
             droneDummy.rotateX(0.14);
             var yawRad = 0.08 + turnEase * (Math.PI - 0.08);
             droneRig.rotation.set(0.04 * (1 - turnEase) + 0.14 * moveEase, yawRad, Math.sin(turnEase * Math.PI) * 0.10);
-            if (u > 0.55) {
-              droneRig.quaternion.slerp(droneDummy.quaternion, smoother((u - 0.55) / 0.45));
+            if (u > 0.52) {
+              droneRig.quaternion.slerp(droneDummy.quaternion, smoother((u - 0.52) / 0.48));
             }
 
             var cloudRushEnv = Math.sin(Math.max(0, (u - 0.34) / 0.66) * Math.PI);
@@ -3416,10 +3664,10 @@
               rp.material.uniforms.uOpacity.value = cloudRushEnv * Math.max(0.04, 0.20 - rc * 0.03);
             }
 
-            camera.position.lerpVectors(takeoffStartCamPos, endCamPos, smoother(u));
+            camera.position.lerpVectors(takeoffStartCamPos, endCamPos, easeInGlide(u));
             currentLookPos.lerpVectors(takeoffStartLookPos, endLookPos, smoother(u));
             camera.lookAt(currentLookPos);
-            if (mistVeil) mistVeil.style.opacity = (Math.sin(u * Math.PI) * 0.12).toFixed(3);
+            if (mistVeil) mistVeil.style.opacity = (Math.sin(u * Math.PI) * 0.10).toFixed(3);
 
             renderSceneWithPost(t, 0.0, 0.0, 1.0);
             if (u >= 1.0) enterHimalayanCinemaSeamless();
@@ -3431,47 +3679,218 @@
           // ==================================================================
           state.cinemaElapsed += dt;
           var mistVeilB = document.getElementById('whiteMistVeil');
-          if (mistVeilB) mistVeilB.style.opacity = Math.max(0, 0.12 * (1.0 - state.cinemaElapsed / 0.65)).toFixed(3);
+          if (mistVeilB) mistVeilB.style.opacity = Math.max(0, 0.10 * (1.0 - state.cinemaElapsed / 0.65)).toFixed(3);
 
-          // Director-Paced Smooth Auto-Fly
+          // Director-Paced Smooth Auto-Fly (Starts at 82% Cruise Speed -> Zero Stall at ORGAN CLOUD 2.0!)
           if (state.autoFly && state.targetProgress < 0.998) {
-            var ramp = Math.min(1.0, state.cinemaElapsed / 1.4);
-            var speed = 0.028;
-            if (state.progress < 0.14) speed = 0.021;
-            else if (state.progress > 0.23 && state.progress < 0.36) speed = 0.022;
-            else if (state.progress > 0.46 && state.progress < 0.58) speed = 0.023;
-            else if (state.progress >= 0.58 && state.progress <= 0.73) speed = 0.034; // Brisk Aurora Bridge flow!
-            else if (state.progress > 0.73 && state.progress < 0.86) speed = 0.020; // Hold Macro Diamond Heart
+            var ramp = 0.82 + 0.18 * Math.min(1.0, state.cinemaElapsed / 0.55);
+            var speed = 0.025;
+            if (state.progress < 0.165) speed = 0.023;                              // Act 1: Rear Chase + Title (Steady!)
+            else if (state.progress >= 0.165 && state.progress < 0.425) speed = 0.024; // Act 2: Overtake & Fly-by
+            else if (state.progress >= 0.425 && state.progress < 0.585) speed = 0.024; // Act 3: Drone FPV Everest
+            else if (state.progress >= 0.585 && state.progress < 0.735) speed = 0.028; // Act 4: Watch Drone Hit Heart!
+            else if (state.progress >= 0.735 && state.progress < 0.865) speed = 0.020; // Hold Macro Diamond Heart
             state.targetProgress = Math.min(1.0, state.targetProgress + dt * speed * ramp);
           }
 
           var prevP = state.progress;
-          state.midProgress += (state.targetProgress - state.midProgress) * (1 - Math.exp(-dt * 4.8));
-          state.progress += (state.midProgress - state.progress) * (1 - Math.exp(-dt * 6.0));
+          state.midProgress += (state.targetProgress - state.midProgress) * (1 - Math.exp(-dt * 6.8));
+          state.progress += (state.midProgress - state.progress) * (1 - Math.exp(-dt * 7.8));
           var instVel = Math.abs(state.progress - prevP) / Math.max(0.001, dt);
           state.scrollVel += (instVel - state.scrollVel) * Math.min(1, dt * 8.0);
           var p = Math.max(0, Math.min(1, state.progress));
 
-          // Camera Position & Quaternion Slerp (Zero 180° flip!)
+          // ==================================================================
+          // ZERO-STUTTER CONTINUOUS 4-SHOT AUTO-DIRECTOR CHOREOGRAPHY
+          //   0.000 -> 0.165 : CHASE   (เริ่มกล้องตามหลังโดรน ต่อเนื่องไร้ชงัก)
+          //   0.165 -> 0.425 : FLY-BY  (พุ่งแซงออกขวา หมุนมองหน้าโดรน ปล่อยบินผ่านหน้าเลนส์)
+          //   0.425 -> 0.585 : FPV     (เลื่อนเนียนเข้าสู่เลนส์กล้องหน้าโดรน ไม่มีภาพกระตุก)
+          //   0.585 -> 0.735 : IMPACT  (ถอยกล้องมองดูโดรนพุ่งชนรวมร่างกับหัวใจเพชร)
+          //   0.735 -> 1.000 : DIAMOND -> 05 PORTALS
+          // ==================================================================
+          var activeShot = 'diamond';
+          if (p < 0.735) {
+            if (state.camMode === 'auto') {
+              if (p < 0.165) activeShot = 'chase';
+              else if (p < 0.425) activeShot = 'flyby';
+              else if (p < 0.585) activeShot = 'fpv';
+              else activeShot = 'impact';
+            } else if (p >= 0.585) {
+              activeShot = 'impact';
+            } else {
+              activeShot = state.camMode;
+            }
+          }
+          state.activeShot = activeShot;
+          state.lastShot = activeShot;
+
+          // Reset impact trigger if user rewinds before impact
+          if (p < 0.65) {
+            state.impactTriggered = false;
+            state.impactShock = 0.0;
+          }
+
+          var aspNow = getViewportAspect();
+          var portraitT = aspNow < 1.0 ? Math.max(0, Math.min(1, (1.0 - aspNow) / 0.58)) : 0.0;
+          var breathRamp = Math.min(1.0, state.cinemaElapsed / 1.4);
+          var smooth01 = function (x) { var c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+          var smoother01 = function (x) { var c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
+
+          // 1) Always Compute Unified Continuous Drone Pose First (Zero Teleport Between Shots!)
+          evalHeroDronePose(p, t, droneWorldPos, droneLookTarget);
+
+          // 2) Smooth FPV Blend Factor (Glides smoothly into & out of drone's optical lens — ZERO hard cut!)
+          var goalFpvBlend = 0.0;
+          if (activeShot === 'fpv') {
+            if (state.camMode === 'fpv') {
+              goalFpvBlend = 1.0 - smoother01((p - 0.562) / 0.026);
+            } else {
+              goalFpvBlend = smoother01((p - 0.422) / 0.028) * (1.0 - smoother01((p - 0.562) / 0.026));
+            }
+          }
+          state.fpvBlend += (goalFpvBlend - state.fpvBlend) * (1 - Math.exp(-dt * 8.5));
+
+          // 3) Compute Smooth Continuous Camera Target (tmpV1) & Gaze Target (tmpV2)
+          var baseGoalFov = 40;
+          var camRollTarget = 0.0;
+          var showFlyingDrone = p < 0.710;
+          var droneScaleTarget = 0.88;
+
+          // Base Chase Pose (always valid fallback & blend anchor)
           camSpline.getPointAt(p, tmpV1);
           lookSpline.getPointAt(p, tmpV2);
 
-          var breathRamp = Math.min(1.0, state.cinemaElapsed / 1.6);
-          tmpV1.x += (Math.sin(t * 0.42) * 0.22 + state.smoothMouseX * 0.95) * breathRamp;
-          tmpV1.y += (Math.cos(t * 0.34) * 0.16 - state.smoothMouseY * 0.55) * breathRamp;
+          if (activeShot === 'chase') {
+            tmpV1.x += (Math.sin(t * 0.42) * 0.20 + state.smoothMouseX * 0.85) * breathRamp;
+            tmpV1.y += (Math.cos(t * 0.34) * 0.14 - state.smoothMouseY * 0.48) * breathRamp;
+            baseGoalFov = 40;
+          } else if (activeShot === 'flyby') {
+            // C2-Continuous Overtake Arc -> Reverse Front Hero Shot -> Dramatic Fly-By Past Lens!
+            var s2 = state.camMode === 'flyby'
+              ? ((p % 0.26) / 0.26)
+              : Math.max(0, Math.min(1, (p - 0.165) / 0.26));
+            var sin1 = Math.sin(s2 * Math.PI);
+            // Zero velocity at s2 = 0 and s2 = 1 -> zero lateral snap!
+            var overtakeEnv = Math.pow(sin1, 1.55);
+            var flankSwing = Math.sin(s2 * Math.PI * 2.0) * sin1;
 
-          var camLerp = 1 - Math.exp(-dt * 6.5);
-          currentCamPos.lerp(tmpV1, camLerp);
-          currentLookPos.lerp(tmpV2, camLerp);
+            var overtakeDelta = (0.058 + portraitT * 0.012) * overtakeEnv;
+            var camP2 = Math.max(0.0, Math.min(0.70, p + overtakeDelta));
+            camSpline.getPointAt(camP2, tmpV1);
+            tmpV1.x += flankSwing * (4.1 - portraitT * 1.35) + state.smoothMouseX * 0.40;
+            tmpV1.y += (-0.42 + overtakeEnv * 0.50) * sin1 - state.smoothMouseY * 0.24;
+
+            var trackBlend = smoother01(s2 / 0.18) * smoother01((1.0 - s2) / 0.18);
+            tmpV2.lerpVectors(tmpV2, droneWorldPos, trackBlend);
+            tmpV2.y += 0.08 * trackBlend;
+            baseGoalFov = 40 + overtakeEnv * 2.6;
+            camRollTarget = -flankSwing * 0.055;
+          } else if (activeShot === 'fpv') {
+            // Smoothly Glide Camera RIGHT INTO the Drone's Optical Lens & Back Out Before Impact!
+            var fb = state.fpvBlend;
+            tmpV3.copy(droneWorldPos);
+            tmpV3.y -= 0.18;
+            tmpV1.lerp(tmpV3, fb);
+            tmpV1.x += state.smoothMouseX * 0.42;
+            tmpV1.y -= state.smoothMouseY * 0.26;
+            tmpV2.lerp(droneLookTarget, fb);
+
+            baseGoalFov = 40 + fb * (9.5 + Math.min(4.0, state.scrollVel * 60.0));
+            camRollTarget = -Math.cos(p * Math.PI * 4.4) * 0.095 * fb;
+
+            // Smoothly shrink drone hull away as lens enters optical pod (Zero pop!)
+            var hullFade = smoother01((fb - 0.50) / 0.24);
+            droneScaleTarget = 0.88 * (1.0 - hullFade);
+            showFlyingDrone = droneScaleTarget > 0.03;
+          } else if (activeShot === 'impact') {
+            // Smooth Pull-Out Observatory Shot: Watch AERO-AI X1 Streak Straight into the Crystal Diamond Heart!
+            var s4 = Math.max(0, Math.min(1, (p - 0.585) / (0.708 - 0.585)));
+            var impactIn = smoother01((p - 0.585) / 0.042);
+            var centerEase = smoother01((p - 0.692) / 0.046);
+
+            // Smooth camera pull-out from FPV lens position to left-flank observatory view
+            tmpV1.x += (-2.3 * (1.0 - portraitT * 0.45)) * impactIn * (1.0 - centerEase) + state.smoothMouseX * 0.55;
+            tmpV1.y += -0.52 * impactIn * (1.0 - centerEase) - state.smoothMouseY * 0.32;
+
+            // Smoothly lock gaze onto the Crystal Diamond Heart at (0, 14.2, -148.0)
+            tmpV4.set(0.0, 14.2, -148.0);
+            tmpV2.lerp(tmpV4, impactIn * (1.0 - centerEase * 0.18));
+
+            // Drone launches seamlessly from continuous pose at p = 0.585 and dives straight into Heart center!
+            if (p < 0.710) {
+              showFlyingDrone = true;
+              evalHeroDronePose(0.585, t, tmpV3, droneLookTarget);
+              var diveT = Math.pow(s4, 1.30);
+              var arcX = Math.sin(s4 * Math.PI) * (3.0 * (1.0 - portraitT * 0.45));
+              var arcY = Math.sin(s4 * Math.PI) * 1.9;
+              droneWorldPos.lerpVectors(tmpV3, tmpV4, diveT);
+              droneWorldPos.x += arcX;
+              droneWorldPos.y += arcY;
+              droneLookTarget.copy(tmpV4);
+
+              var fuseShrink = smooth01((s4 - 0.88) / 0.12);
+              droneScaleTarget = 0.88 * (1.0 - fuseShrink * 0.92);
+            } else {
+              showFlyingDrone = false;
+            }
+
+            // Trigger Diamond Heart Fusion Shockwave + Crystal Sound on Exact Impact (p >= 0.706)!
+            if (p >= 0.706 && !state.impactTriggered) {
+              state.impactTriggered = true;
+              state.impactPulse = 1.0;
+              state.impactShock = 0.001;
+              state.cutFlash = 0.58;
+              playHeartImpactSfx();
+            }
+
+            baseGoalFov = 40 + impactIn * 2.0 - centerEase * 6.0;
+          } else {
+            // Act 5: Macro Diamond Heart Showcase -> 05 PORTALS
+            tmpV1.x += (Math.sin(t * 0.42) * 0.22 + state.smoothMouseX * 0.95) * breathRamp;
+            tmpV1.y += (Math.cos(t * 0.34) * 0.16 - state.smoothMouseY * 0.55) * breathRamp;
+            baseGoalFov = p < 0.89 ? 31 : 42;
+            showFlyingDrone = false;
+          }
+
+          // Decay Impact Recoil Shake & Impact Prism Flash smoothly
+          state.impactPulse = Math.max(0, state.impactPulse - dt * 1.45);
+          state.cutFlash = Math.max(0, state.cutFlash - dt * 3.8);
+          if (state.impactShock > 0) {
+            state.impactShock += dt * 0.72;
+            if (state.impactShock >= 1.0) state.impactShock = 0.0;
+          }
+          var cutFlashEl = document.getElementById('cinemaCutFlash');
+          if (cutFlashEl) cutFlashEl.style.opacity = (state.cutFlash * 0.62).toFixed(3);
+
+          // Add subtle physical camera recoil shake on Heart Impact
+          if (state.impactPulse > 0.02) {
+            var recoil = state.impactPulse * state.impactPulse * 0.40;
+            tmpV1.x += Math.sin(t * 46.0) * recoil;
+            tmpV1.y += Math.cos(t * 39.0) * recoil * 0.75;
+          }
+
+          // Apply Camera Transform via Direct Quaternion Slerp (Zero Gimbal Whip & Zero Stutter!)
+          var camPosLerp = 1 - Math.exp(-dt * 7.8);
+          var camQuatLerp = 1 - Math.exp(-dt * 7.2);
+          currentCamPos.lerp(tmpV1, camPosLerp);
           camera.position.copy(currentCamPos);
 
           dummyLookObj.position.copy(currentCamPos);
-          dummyLookObj.lookAt(currentLookPos);
-          camera.quaternion.slerp(dummyLookObj.quaternion, 1 - Math.exp(-dt * 7.2));
-          var baseGoalFov = p < 0.20 ? 40 : (p < 0.43 ? 36 : (p < 0.60 ? 38 : (p < 0.72 ? 42 : (p < 0.89 ? 31 : 42))));
+          dummyLookObj.lookAt(tmpV2);
+          if (Math.abs(camRollTarget) > 0.001) {
+            dummyLookObj.rotateZ(camRollTarget);
+          }
+          camera.quaternion.slerp(dummyLookObj.quaternion, camQuatLerp);
+
           var goalFov = getResponsiveFov(baseGoalFov);
-          camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 3.5));
+          camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 5.2));
           camera.updateProjectionMatrix();
+
+          // Tilt FPV Artificial Horizon smoothly with Drone Bank
+          if (state.fpvBlend > 0.25) {
+            var horRig = document.getElementById('fpvHorizonRig');
+            if (horRig) horRig.style.transform = 'rotate(' + (-camRollTarget * 57.3).toFixed(2) + 'deg)';
+          }
 
           // Atmospheric Transitions
           var sunsetStr = 1.0 - Math.max(0, Math.min(1, (p - 0.14) / 0.11));
@@ -3523,34 +3942,39 @@
             else droneAmbientLight.color.setHex(0x5eead4);
           }
 
-          // Pro Rule-of-Thirds Aerial Drone Flight (p: 0.00 -> 0.73)
-          var showFlyingDrone = p < 0.73;
+          // Pro Aerial Drone Pose & Trail Animation (Always Continuous Along Unified Path!)
           droneRig.visible = showFlyingDrone;
-          if (droneTrailPoints) droneTrailPoints.visible = showFlyingDrone;
-          updateDroneFlightAudio(p, state.scrollVel, showFlyingDrone);
+          if (droneTrailPoints) droneTrailPoints.visible = showFlyingDrone && state.fpvBlend < 0.45;
+          updateDroneFlightAudio(p, state.scrollVel, p < 0.71);
 
           if (showFlyingDrone) {
             for (var dp = 0; dp < droneProps.length; dp++) {
-              droneProps[dp].angle += dt * 72.0 * droneProps[dp].spinDir;
+              droneProps[dp].angle += dt * (activeShot === 'impact' ? 92.0 : 72.0) * droneProps[dp].spinDir;
               droneProps[dp].hub.rotation.y = droneProps[dp].angle;
               droneProps[dp].blurMat.opacity = 0.86;
             }
-            computeProDronePoseForCamera(camera, p, t, droneWorldPos, droneLookTarget);
-            droneSmoothPos.lerp(droneWorldPos, 1 - Math.exp(-dt * 7.8));
-            droneSmoothLook.lerp(droneLookTarget, 1 - Math.exp(-dt * 6.8));
+            var dronePosLerp = droneSmoothPos.distanceTo(droneWorldPos) > 22.0 ? 1.0 : (1 - Math.exp(-dt * 10.5));
+            droneSmoothPos.lerp(droneWorldPos, dronePosLerp);
+            droneSmoothLook.lerp(droneLookTarget, dronePosLerp);
 
-            var exitRawD = Math.max(0, Math.min(1, (p - 0.66) / 0.08));
-            var lateralBank = -Math.cos(p * Math.PI * 4.6) * 0.22 * (1.0 - exitRawD);
-            var targetPitch = 0.14 + Math.min(0.10, state.scrollVel * 1.6) - exitRawD * 0.10;
-            droneSmoothBank += (lateralBank - droneSmoothBank) * (1 - Math.exp(-dt * 4.8));
-            droneSmoothPitch += (targetPitch - droneSmoothPitch) * (1 - Math.exp(-dt * 4.8));
+            var lateralBank = activeShot === 'impact'
+              ? -Math.cos(Math.max(0, Math.min(1, (p - 0.585) / 0.123)) * Math.PI) * 0.34
+              : -Math.cos(p * Math.PI * 4.4) * 0.20;
+            var targetPitch = activeShot === 'impact' ? 0.24 : (0.14 + Math.min(0.10, state.scrollVel * 1.6));
+            droneSmoothBank += (lateralBank - droneSmoothBank) * (1 - Math.exp(-dt * 5.4));
+            droneSmoothPitch += (targetPitch - droneSmoothPitch) * (1 - Math.exp(-dt * 5.4));
 
             droneRig.position.copy(droneSmoothPos);
+            droneRig.scale.setScalar(droneScaleTarget);
             droneDummy.position.copy(droneSmoothPos);
             droneDummy.lookAt(droneSmoothLook);
             droneDummy.rotateX(droneSmoothPitch);
             droneDummy.rotateZ(droneSmoothBank);
-            droneRig.quaternion.slerp(droneDummy.quaternion, 1 - Math.exp(-dt * 7.2));
+            if (dronePosLerp >= 0.99) {
+              droneRig.quaternion.copy(droneDummy.quaternion);
+            } else {
+              droneRig.quaternion.slerp(droneDummy.quaternion, 1 - Math.exp(-dt * 8.2));
+            }
 
             if (droneTrailPoints && droneTrailPositions) {
               droneLastTrailDist += droneSmoothPos.distanceTo(droneLastTrailPos);
@@ -3590,44 +4014,60 @@
             bridgeBeacon.visible = beaconFade > 0.01;
           }
 
-          // Director-Paced Typography Cues (Zero Overlap • Zero Edge Clipping!)
+          // Director-Paced Typography Cues (Zero Overlap • Synced to 4-Shot Auto-Director!)
           if (ridgeTextMesh) {
             var rtF = Math.max(0, Math.min(1, (p - 0.095) / 0.028)) * (1.0 - Math.max(0, Math.min(1, (p - 0.140) / 0.025)));
             ridgeTextMesh.material.opacity = 0.94 * rtF; ridgeTextMesh.visible = rtF > 0.02;
           }
           if (panoramaTextMesh) {
-            var ptF = Math.max(0, Math.min(1, (p - 0.205) / 0.035)) * (1.0 - Math.max(0, Math.min(1, (p - 0.285) / 0.042)));
+            var ptF = Math.max(0, Math.min(1, (p - 0.425) / 0.022)) * (1.0 - Math.max(0, Math.min(1, (p - 0.468) / 0.024)));
             panoramaTextMesh.material.opacity = 0.94 * ptF; panoramaTextMesh.visible = ptF > 0.02;
           }
           if (inCloudTextMesh) {
-            var etF = Math.max(0, Math.min(1, (p - 0.455) / 0.035)) * (1.0 - Math.max(0, Math.min(1, (p - 0.520) / 0.035)));
+            var etF = Math.max(0, Math.min(1, (p - 0.492) / 0.026)) * (1.0 - Math.max(0, Math.min(1, (p - 0.558) / 0.026)));
             inCloudTextMesh.material.opacity = 0.94 * etF; inCloudTextMesh.visible = etF > 0.02;
           }
           if (bridgeTextMesh) {
-            var btF = Math.max(0, Math.min(1, (p - 0.605) / 0.035)) * (1.0 - Math.max(0, Math.min(1, (p - 0.668) / 0.032)));
+            var btF = Math.max(0, Math.min(1, (p - 0.602) / 0.028)) * (1.0 - Math.max(0, Math.min(1, (p - 0.668) / 0.030)));
             bridgeTextMesh.material.opacity = 0.94 * btF; bridgeTextMesh.visible = btF > 0.02;
           }
 
           // Brilliant-Cut Diamond Crystal Heart (Locked >= 14.5 units ahead of lens -> ZERO Lens Collision!)
           var lub = Math.pow(Math.max(0, Math.sin(t * 2.8)), 10.0);
           var dub = Math.pow(Math.max(0, Math.sin(t * 2.8 - 0.52)), 14.0) * 0.65;
-          var pulse = lub + dub;
+          var pulse = lub + dub + state.impactPulse * 1.45;
 
           diamondGroup.visible = p > 0.55;
           var portalCarry = Math.max(0, Math.min(1, (p - 0.805) / 0.175));
           var carryEase = portalCarry * portalCarry * (3 - 2 * portalCarry);
           var targetHeartZ = Math.min(currentCamPos.z - 14.5, -148.0 + (-202.0 - (-148.0)) * carryEase);
           diamondGroup.position.set(0.0, 14.2 + (11.4 - 14.2) * carryEase, targetHeartZ);
-          diamondGroup.rotation.y = t * 0.38 + state.smoothMouseX * 0.32;
+          diamondGroup.rotation.y = t * 0.38 + state.impactPulse * 0.85 + state.smoothMouseX * 0.32;
           diamondGroup.rotation.x = Math.sin(t * 0.55) * 0.08 - state.smoothMouseY * 0.16;
           var heartMobileScale = getViewportAspect() < 0.85 ? 0.78 : 1.0;
-          diamondGroup.scale.setScalar(heartMobileScale * (1.0 + carryEase * 0.12) * (1.0 + pulse * 0.042));
+          diamondGroup.scale.setScalar(heartMobileScale * (1.0 + carryEase * 0.12) * (1.0 + pulse * 0.048));
           diamondOuterMesh.material.uniforms.uTime.value = t;
           diamondOuterMesh.material.uniforms.uPulse.value = pulse;
           diamondInnerMesh.material.uniforms.uTime.value = t;
           diamondInnerMesh.material.uniforms.uPulse.value = pulse;
-          diamondCoreMesh.material.opacity = 0.24 + pulse * 0.34;
-          heartLight.intensity = 1.8 + pulse * 1.6;
+          diamondCoreMesh.material.opacity = Math.min(0.88, 0.24 + pulse * 0.34);
+          heartLight.intensity = 1.8 + pulse * 1.75;
+
+          // Expand Dual 3D Shockwave Rings Outward on Drone -> Diamond Heart Fusion!
+          if (heartImpactRing && heartImpactRing2) {
+            var shockOn = state.impactShock > 0.001 && state.impactShock < 1.0;
+            heartImpactRing.visible = shockOn;
+            heartImpactRing2.visible = shockOn;
+            if (shockOn) {
+              var se = 1.0 - Math.pow(1.0 - state.impactShock, 3.0);
+              var sOp = Math.sin(state.impactShock * Math.PI) * (1.0 - state.impactShock * 0.58);
+              heartImpactRing.scale.setScalar(0.8 + se * 9.5);
+              heartImpactRing.material.opacity = sOp * 0.90;
+              heartImpactRing2.scale.setScalar(0.65 + se * 7.6);
+              heartImpactRing2.rotation.z = t * 1.6;
+              heartImpactRing2.material.opacity = sOp * 0.78;
+            }
+          }
 
           for (var g = 0; g < diamondGlints.length; g++) {
             var tw = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 2.4 + diamondGlints[g].phase)), 4.0);
@@ -3754,10 +4194,29 @@
         document.getElementById('btnAutoFly').addEventListener('click', function () {
           if (state.progress >= 0.99) {
             state.targetProgress = 0; state.midProgress = 0; state.progress = 0;
+            state.impactTriggered = false; state.impactShock = 0; state.impactPulse = 0;
+            state.activeShot = 'chase'; state.lastShot = 'chase';
           }
           state.autoFly = !state.autoFly;
           syncAutoFlyBtn();
         });
+
+        var camDirBtn = document.getElementById('btnCamDirector');
+        if (camDirBtn) {
+          camDirBtn.addEventListener('click', function () {
+            var modes = ['auto', 'chase', 'flyby', 'fpv'];
+            state.camMode = modes[(modes.indexOf(state.camMode) + 1) % modes.length];
+            uiCache.camChipText = '';
+            var isEn = state.lang === 'en';
+            var labels = {
+              auto:  isEn ? '🎬 Auto-Director: Chase → Fly-By → FPV → Heart Impact' : '🎬 โหมดสลับมุมกล้องอัตโนมัติ (ตามหลัง → แซงผ่านหน้า → FPV → ชนหัวใจ)',
+              chase: isEn ? '🎥 Locked: Rear Chase View' : '🎥 ล็อกมุมกล้อง: ตามหลังโดรน (Chase)',
+              flyby: isEn ? '🎥 Locked: Overtake & Front Fly-By View' : '🎥 ล็อกมุมกล้อง: พุ่งแซงมองหน้าโดรน (Fly-By)',
+              fpv:   isEn ? '🎥 Locked: AERO-AI X1 Optical FPV' : '🎥 ล็อกมุมกล้อง: ภาพจากเลนส์โดรน (FPV)'
+            };
+            showToast(labels[state.camMode]);
+          });
+        }
 
         document.getElementById('btnLetterbox').addEventListener('click', function () {
           state.letterbox = !state.letterbox;
