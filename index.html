@@ -5,15 +5,16 @@
   Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
   All Rights Reserved.
 
-  Project : organ cloud 2.0 — IMAX Everest & AERO-AI X1 Cinematic Pro 60 FPS
-  File    : index_pro.html (Clean Full-File Edition • v2027.460)
+  Project : organ cloud 2.0 — IMAX Everest Glacier & AERO-AI X1 Cinematic Pro 60 FPS
+  File    : index_pro.html (Complete Verified Full-File Edition • v2027.480)
   Features:
-    1. Live Mountain Sunset Backdrop Behind AERO-AI X1 Pearl Ceramic Drone (Zero White Screen)
-    2. Tap Anywhere to Launch Auto-Fly + 24kHz Studio AI Welcome Voice (Zero Robot TTS) + 124 BPM Keynote
-    3. Unified 60 FPS Post-Processing Pipeline (Zero 00:03 -> 00:04 Hitch, Filmic Snow Roll-Off)
-    4. Pro Rule-of-Thirds Aerial Drone Framing (Zero Edge Clipping, Dorsal Pearl Showcase)
-    5. Sharp Himalayan Granite & Snow Shader + 640 Alpine Parallax Particles + Safe Terrain Clearance
-    6. Stratosphere Polar Aurora Bridge -> Brilliant-Cut Diamond Heart (Zero Lens Collision) -> 3 Liquid-Glass Portals
+    1. Ambient Battery Charge-to-GO Launch Capsule + Live Himalayan Sunset Backdrop
+    2. Retractable 4-Point Landing Skids Folding Flush on Takeoff
+    3. Real Everest North Face Geology (Tilted Dark Granite Strata + 8,400m Yellow Band
+       + High-Altitude Cobalt Contrast + North Col Seracs & Crevasses + Camp 2/3 Scale Tents)
+    4. C2-Continuous 4-Shot Auto-Director (Chase -> Fly-By -> Optical FPV -> Diamond Heart Impact)
+    5. Safe Depth Layering (Zero Dark Floating Triangles Behind Aurora) + Zero-NaN Mobile Shaders
+    6. 24kHz Studio AI Welcome Voice + 124 BPM Apple Keynote Synth + Mobile-First 05 Portals UI
   ============================================================================
 -->
 <html lang="th">
@@ -31,7 +32,7 @@
   <!-- Instant Language, ?view=cards Sync & Real-Host Detection -->
   <script>
     (function () {
-      window.__COERJ_PORTAL_VER = '2027460';
+      window.__COERJ_PORTAL_VER = '2027470';
       try {
         var qp = new URLSearchParams(window.location.search);
         var pLang = String(qp.get('lang') || '').toLowerCase();
@@ -58,7 +59,7 @@
     })();
   </script>
 
-  <!-- Tailwind CSS, Three.js r128 (with jsDelivr Fallback), Tone.js & Fonts -->
+  <!-- Tailwind CSS, Three.js r128 (with jsDelivr Fallback), Tone.js & Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
@@ -114,7 +115,7 @@
       height: 100%;
     }
 
-    /* Soft Atmospheric Veil (Zero White Flash) */
+    /* Soft Atmospheric Transition Veil */
     #whiteMistVeil {
       position: fixed;
       inset: 0;
@@ -125,7 +126,7 @@
       will-change: opacity;
     }
 
-    /* 2.39:1 Anamorphic Cinema Bars */
+    /* 2.39:1 Anamorphic Cinema Letterbox Bars */
     .cinema-bar {
       position: fixed;
       left: 0;
@@ -142,7 +143,7 @@
       height: clamp(20px, 4.6vh, 46px);
     }
 
-    /* Tap-to-Launch Fullscreen Zone on Opening Mountain Backdrop */
+    /* Opening Mountain Backdrop Tap Zone */
     #droneTapZone {
       position: fixed;
       inset: 0;
@@ -161,7 +162,7 @@
       pointer-events: none;
     }
 
-    /* Ambient Battery Charging -> Glowing GO Launch Capsule */
+    /* Ambient Battery Charge -> Glowing GO Launch Capsule */
     .ambient-charge-wrap {
       position: relative;
       display: flex;
@@ -312,7 +313,7 @@
       font-size: 10px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(226, 232, 240, 0.82);
+      color: rgba(226, 232, 240, 0.88);
       text-shadow: 0 2px 12px rgba(2, 6, 23, 0.85);
     }
 
@@ -401,7 +402,7 @@
       gap: 9px;
       border: none;
       background: transparent;
-      color: rgba(226, 232, 240, 0.56);
+      color: rgba(226, 232, 240, 0.64);
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
       letter-spacing: 0.12em;
@@ -435,18 +436,18 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
       letter-spacing: 0.13em;
-      color: rgba(226, 232, 240, 0.76);
+      color: rgba(226, 232, 240, 0.82);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.7s ease, bottom 0.6s var(--ease-cinema);
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
     }
     body.cinema-active .lens-telemetry { opacity: 1; }
     body.cinema-active.letterbox-on .lens-telemetry {
       bottom: clamp(26px, 5.6vh, 56px);
     }
 
-    /* Bottom-Right Auto-Director Camera Badge (Tap to Cycle AUTO / CHASE / FLY-BY / FPV) */
+    /* Bottom-Right Auto-Director Camera Badge */
     #camDirectorChip {
       position: fixed;
       right: clamp(14px, 3vw, 34px);
@@ -468,7 +469,7 @@
       pointer-events: none !important;
     }
 
-    /* Ultra-Clean AERO-AI X1 Optical FPV Reticle HUD (Visible ONLY during Drone FPV Shot) */
+    /* Ultra-Clean AERO-AI X1 Optical FPV Reticle HUD (Zero backdrop-filter for 60 FPS!) */
     #fpvHudOverlay {
       position: fixed;
       inset: 0;
@@ -483,7 +484,7 @@
       position: absolute;
       width: clamp(22px, 3.6vw, 42px);
       height: clamp(22px, 3.6vw, 42px);
-      border-color: rgba(125, 211, 252, 0.58);
+      border-color: rgba(125, 211, 252, 0.64);
       border-style: solid;
       border-width: 0;
       filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
@@ -507,14 +508,14 @@
     .fpv-horizon-wing {
       width: 34%;
       height: 1.5px;
-      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.72), transparent);
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.78), transparent);
     }
     .fpv-horizon-dot {
       width: 6px;
       height: 6px;
       border-radius: 9999px;
-      border: 1.5px solid rgba(186, 230, 253, 0.9);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      border: 1.5px solid rgba(186, 230, 253, 0.92);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
     }
     .fpv-cam-tag {
       position: absolute;
@@ -526,22 +527,22 @@
       gap: 7px;
       padding: 4px 12px;
       border-radius: 9999px;
-      background: rgba(6, 14, 28, 0.76);
-      border: 1px solid rgba(125, 211, 252, 0.38);
+      background: rgba(6, 14, 28, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.42);
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
       letter-spacing: 0.16em;
       color: #e0f2fe;
     }
 
-    /* Subtle Cinema Cut Flash Overlay (Ultra-clean 0.16s lens blink on FPV / Impact cuts) */
+    /* Impact Prism Flash Overlay */
     #cinemaCutFlash {
       position: fixed;
       inset: 0;
       z-index: 27;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.42) 0%, rgba(14, 165, 233, 0.16) 52%, rgba(2, 6, 23, 0.35) 100%);
+      background: radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.44) 0%, rgba(14, 165, 233, 0.18) 52%, rgba(2, 6, 23, 0.32) 100%);
       will-change: opacity;
     }
 
@@ -591,9 +592,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      padding: clamp(74px, 13vh, 134px) clamp(20px, 6vw, 72px) 0;
       text-align: center;
-      padding: 0 clamp(20px, 6vw, 72px);
       pointer-events: none;
       opacity: 0;
       transform: translateY(10px) scale(0.985);
@@ -610,9 +611,9 @@
       max-width: min(90vw, 1020px);
       margin: 0 auto;
       text-shadow:
-        0 8px 34px rgba(6, 14, 30, 0.58),
-        0 2px 12px rgba(6, 14, 30, 0.44),
-        0 0 38px rgba(186, 230, 253, 0.32);
+        0 8px 34px rgba(6, 14, 30, 0.62),
+        0 2px 12px rgba(6, 14, 30, 0.46),
+        0 0 38px rgba(186, 230, 253, 0.34);
     }
     .ridge-hero-sub {
       margin-top: 14px;
@@ -622,8 +623,8 @@
       font-weight: 400;
       letter-spacing: 0.15em;
       line-height: 1.5;
-      color: rgba(248, 250, 252, 0.94);
-      text-shadow: 0 2px 16px rgba(6, 14, 30, 0.72);
+      color: rgba(248, 250, 252, 0.95);
+      text-shadow: 0 2px 16px rgba(6, 14, 30, 0.78);
     }
 
     /* 2026 Liquid-Glass 3-Portal Showcase (Scene 05) */
@@ -674,7 +675,7 @@
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      color: rgba(226, 232, 240, 0.76);
+      color: rgba(226, 232, 240, 0.78);
       text-align: left;
       cursor: pointer;
       transition: all 0.25s var(--ease-cinema);
@@ -697,7 +698,7 @@
       position: relative;
       border-radius: 30px;
       padding: clamp(22px, 3.4vw, 38px);
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(148, 197, 255, 0.06) 50%, rgba(12, 22, 42, 0.54) 100%);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(148, 197, 255, 0.06) 50%, rgba(12, 22, 42, 0.56) 100%);
       backdrop-filter: blur(26px) saturate(190%);
       -webkit-backdrop-filter: blur(26px) saturate(190%);
       border: 1.25px solid rgba(255, 255, 255, 0.28);
@@ -897,13 +898,13 @@
 </head>
 <body class="letterbox-on">
   <!-- FULLSCREEN THREE.JS CINEMA STAGE -->
-  <div id="stageHost" aria-label="ฉากโดรน AERO-AI X1 บินข้ามหิมาลัย แสงเหนือ และหัวใจคริสตัลเพชร"></div>
+  <div id="stageHost" aria-label="ฉากโดรน AERO-AI X1 บินข้ามหิมาลัย ธารน้ำแข็ง แสงเหนือ และหัวใจคริสตัลเพชร"></div>
 
-  <!-- ATMOSPHERIC TRANSITION VEIL -->
+  <!-- ATMOSPHERIC TRANSITION VEILS -->
   <div id="whiteMistVeil" aria-hidden="true"></div>
   <div id="cinemaCutFlash" aria-hidden="true"></div>
 
-  <!-- AERO-AI X1 OPTICAL FPV HUD OVERLAY (SHOWN AUTOMATICALLY DURING SHOT 03 FPV) -->
+  <!-- AERO-AI X1 OPTICAL FPV HUD OVERLAY -->
   <div id="fpvHudOverlay" aria-hidden="true">
     <div class="fpv-bracket tl"></div>
     <div class="fpv-bracket tr"></div>
@@ -924,7 +925,7 @@
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bot" aria-hidden="true"></div>
 
-  <!-- OPENING MOUNTAIN BACKDROP TAP ZONE (AMBIENT BATTERY CHARGE -> GO) -->
+  <!-- OPENING BACKDROP TAP ZONE (AMBIENT BATTERY CHARGE -> GO) -->
   <div id="droneTapZone" role="button" tabindex="0" aria-label="ชาร์จพลังงานโดรน AERO-AI X1 และกด GO เพื่อทะยานขึ้นบิน">
     <div id="ambientChargeWrap" class="ambient-charge-wrap" style="--chg: 0;">
       <div class="ambient-charge-aura" aria-hidden="true"></div>
@@ -964,7 +965,7 @@
           ORGAN <span class="text-sky-300">CLOUD</span> <span class="font-mono-clean text-[10px] text-teal-300">2.0</span>
         </div>
         <div class="font-mono-clean text-[8.5px] tracking-[0.16em] uppercase text-slate-300/75 hidden sm:block">
-          RAJAVITHI HOSPITAL COE • IMAX EVEREST PRO 60 FPS
+          RAJAVITHI HOSPITAL COE • EVEREST GLACIER PRO 60 FPS
         </div>
       </div>
     </div>
@@ -1000,21 +1001,21 @@
 
   <!-- BOTTOM-LEFT CINEMA LENS TELEMETRY -->
   <div class="lens-telemetry" aria-hidden="true">
-    <span id="lensReadout" class="truncate">28MM RIDGE SUNSET DRONE</span>
+    <span id="lensReadout" class="truncate">28MM REAR CHASE • AERO-AI X1</span>
     <span class="telemetry-mid">•</span>
-    <span id="altReadout" class="telemetry-mid">ALT 7,920M • SUNSET RIDGE</span>
+    <span id="altReadout" class="telemetry-mid">ALT 7,920M • KHUMBU GLACIER</span>
     <span>•</span>
     <span id="fpsReadout" class="shrink-0">60 FPS</span>
   </div>
 
-  <!-- BOTTOM-RIGHT AUTO-DIRECTOR CAMERA INDICATOR (TAP TO SWITCH AUTO / MANUAL ANGLES) -->
+  <!-- BOTTOM-RIGHT AUTO-DIRECTOR CAMERA INDICATOR -->
   <div id="camDirectorChip">
     <button id="btnCamDirector" type="button" class="hud-pill font-mono-clean !text-[10px]">
       🎬 AUTO • CHASE
     </button>
   </div>
 
-  <!-- FLOATING FORCE-AI-VOICE CHIP DURING FLIGHT (SHOWN IF AUDIO NOT YET PLAYING) -->
+  <!-- FLOATING FORCE-AI-VOICE CHIP -->
   <div id="flightVoiceChip">
     <button id="btnForceVoiceChip" type="button" class="hud-pill !px-4 !py-1.5 text-[11px]">
       🔊 แตะหน้าจอเพื่อเปิดเสียง AI ต้อนรับ (24kHz)
@@ -1077,14 +1078,14 @@
   </div>
 
   <!-- ========================================================================
-       COMPLETE CINEMATIC PRO 60 FPS RUNTIME (v2027.460)
+       COMPLETE VERIFIED CINEMATIC PRO 60 FPS RUNTIME (v2027.470)
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       // ======================================================================
-      // 1. CONFIGURATION, VOICE PACKS (24kHz STUDIO — ZERO ROBOT TTS) & PORTALS
+      // 1. CONFIGURATION, 24kHz STUDIO VOICE PACKS & OFFICIAL PORTALS
       // ======================================================================
       var WORKER_URL = 'https://organ-cloud-api.jiravut-rj.workers.dev';
       var REMOTE_AUDIO_BASE = 'https://www.coerj.com/audio/';
@@ -1191,6 +1192,7 @@
         }
       ];
 
+      // All runtime state fields explicitly initialized (zero undefined -> NaN!)
       var state = {
         phase: 'studio_idle', // 'studio_idle' | 'takeoff' | 'cinema'
         takeoffClock: 0,
@@ -1215,11 +1217,13 @@
         fpsFrames: 0,
         fpsAccum: 0,
         fpsDisplay: 60,
-        camMode: 'auto',      // 'auto' (4-shot sequence) | 'chase' | 'flyby' | 'fpv'
+        camMode: 'auto',      // 'auto' | 'chase' | 'flyby' | 'fpv'
         activeShot: 'chase',  // 'chase' | 'flyby' | 'fpv' | 'impact' | 'diamond'
         lastShot: 'chase',
         fpvBlend: 0.0,
         impactTriggered: false,
+        impactPulse: 0.0,
+        impactShock: 0.0,
         cutFlash: 0.0,
         chargeProgress: 0.0,
         chargeReady: false
@@ -1229,7 +1233,7 @@
       var appBooted = false;
 
       // ======================================================================
-      // 2. AUDIO ENGINE: 24kHz STUDIO AI VOICE (NO ROBOT TTS) + 124 BPM KEYNOTE + DRONE
+      // 2. AUDIO ENGINE: 24kHz STUDIO AI VOICE + 124 BPM KEYNOTE + DRONE SFX
       // ======================================================================
       var toastTimer = null;
       var audioCtx = null;
@@ -1247,7 +1251,6 @@
         }
       }
 
-      // Unlock all 3 audio engines synchronously inside the tap gesture (Chrome / iOS Safari safe)
       function unlockAllAudioOnGesture() {
         ensureAudioCtx();
         if (typeof Tone !== 'undefined' && typeof Tone.start === 'function') {
@@ -1463,19 +1466,14 @@
         var key = seg.file || ('tts_' + seg.text.slice(0, 48));
         if (audioCache[key]) return audioCache[key];
 
-        // 1. Local static 24kHz WAV on real host
         if (seg.file && window.__COERJ_IS_REAL_HOST) {
           var localUrl = await tryFetchStaticAudio('./audio/' + encodeURIComponent(seg.file) + '?v=' + AUDIO_VER);
           if (localUrl) { audioCache[key] = localUrl; return localUrl; }
         }
-
-        // 2. Official coerj.com 24kHz WAV CDN
         if (seg.file) {
           var cdnUrl = await tryFetchStaticAudio(REMOTE_AUDIO_BASE + encodeURIComponent(seg.file) + '?v=' + AUDIO_VER);
           if (cdnUrl) { audioCache[key] = cdnUrl; return cdnUrl; }
         }
-
-        // 3. Cloudflare Worker 24kHz Sulafat TTS (Edge-cached, 18s timeout + 1 retry)
         if (!seg.text) return '';
         for (var attempt = 0; attempt < 2; attempt++) {
           var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1533,14 +1531,12 @@
         } catch (_) {}
       }
 
-      // Authentic 4-Rotor Brushless Motor + Blade-Passing Chop Air-Wash with Scheduled Crossfade Envelope
       function playDroneSpoolSfx(useFadeSequence) {
         stopDroneRotorSfx();
         var ac = ensureAudioCtx();
         if (!ac) return;
         try {
           var now = ac.currentTime;
-          // 1. 3-Tone Brushless ESC Armed Chime (0.00s -> 0.21s)
           [1174.66, 1479.98, 1760.0].forEach(function (hz, idx) {
             var bo = ac.createOscillator(), bg = ac.createGain(), st = now + idx * 0.068;
             bo.type = 'sine'; bo.frequency.setValueAtTime(hz, st);
@@ -1551,7 +1547,6 @@
             bo.start(st); bo.stop(st + 0.07);
           });
 
-          // 2. Master Gain Envelope: Solo Spool-Up (0.12->1.85s) -> Smooth Fade Down to Keynote Bed (1.85->3.85s)
           var master = ac.createGain();
           master.gain.setValueAtTime(0.0001, now);
           master.gain.setValueAtTime(0.0001, now + 0.12);
@@ -1565,7 +1560,6 @@
           }
           master.connect(ac.destination);
 
-          // 3. Filtered Pink/White Air-Wash Noise + Blade-Passing Chop LFO (Real Quadcopter Flutter)
           var bufLen = Math.floor(ac.sampleRate * 2.0);
           var noiseBuf = ac.createBuffer(1, bufLen, ac.sampleRate);
           var chData = noiseBuf.getChannelData(0);
@@ -1605,7 +1599,6 @@
           airFilter.connect(chopGain);
           chopGain.connect(master);
 
-          // 4. Four Slightly Detuned Brushless Motor Harmonics (Doppler ease as drone pulls away)
           var rotorFilter = ac.createBiquadFilter();
           rotorFilter.type = 'bandpass';
           rotorFilter.frequency.setValueAtTime(220, now + 0.12);
@@ -1659,7 +1652,6 @@
             droneRotorEngine.master.gain.setTargetAtTime(0.0001, now, 0.25);
             return;
           }
-          // Let scheduled spool-up -> Keynote crossfade finish smoothly without override
           if (now < (droneRotorEngine.fadeDoneAt || 0)) return;
           var exitFade = 1.0 - Math.max(0, Math.min(1, (p - 0.58) / 0.10));
           var voiceDuck = state.voicePlaying ? 0.55 : 1.0;
@@ -1670,14 +1662,12 @@
         } catch (_) {}
       }
 
-      // Crystalline Harmonic Fusion Impact Chime when AERO-AI X1 Merges into the Diamond Heart
       function playHeartImpactSfx() {
         if (!state.audioOn) return;
         var ac = ensureAudioCtx();
         if (!ac) return;
         try {
           var now = ac.currentTime;
-          // 1. Deep Heartbeat Sub-Impact Boom
           var sub = ac.createOscillator(), subG = ac.createGain();
           sub.type = 'sine';
           sub.frequency.setValueAtTime(118, now);
@@ -1688,7 +1678,6 @@
           sub.connect(subG); subG.connect(ac.destination);
           sub.start(now); sub.stop(now + 0.75);
 
-          // 2. Shimmering Diamond Prism Harmonic Chord (C5 - G5 - B5 - E6)
           [523.25, 783.99, 987.77, 1318.51].forEach(function (hz, idx) {
             var osc = ac.createOscillator(), g = ac.createGain();
             var st = now + idx * 0.028;
@@ -1754,7 +1743,6 @@
               voiceAudioEl.play().catch(resolve);
             });
           } else {
-            // Zero robot speechSynthesis fallback — gracefully hold Keynote music instead!
             if (state.bgmActive) duckKeynoteBgm(0.24, 0.35);
           }
 
@@ -1785,10 +1773,6 @@
         }
       }
 
-      // 3-Stage Cinema Tap Sequence:
-      // 0.00s: Drone ESC Chime & 4-Rotor Spool-Up Solo
-      // 1.85s: Smooth Crossfade -> Apple Keynote 124 BPM Music Fades In while Drone Fades Down
-      // 2.90s: AI Welcome Voice (24kHz) Enters Right as Camera Reveals "ORGAN CLOUD 2.0"
       function playDroneThenFadeToKeynote() {
         stopAllAudio(false);
         unlockAllAudioOnGesture();
@@ -1798,21 +1782,17 @@
         syncAudioBtn();
         syncTapVoiceHint();
 
-        // Pre-fetch AI voice clips silently while the drone spools up
         var pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
         if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(function () {});
         if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(function () {});
 
-        // Stage 1: Drone Propeller Start & Takeoff
         playDroneSpoolSfx(true);
 
-        // Stage 2 (1.85s): Fade IN Apple Keynote 124 BPM Music as drone fades DOWN
         crossfadeTimers.push(setTimeout(function () {
           if (voiceToken !== myTok) return;
           startKeynoteBgm(0.001, 1.35, 0.28);
         }, 1850));
 
-        // Stage 3 (2.90s): Duck Keynote slightly & play 24kHz AI Welcome Voice on "ORGAN CLOUD 2.0"
         crossfadeTimers.push(setTimeout(function () {
           if (voiceToken !== myTok) return;
           startKeynoteWelcomeExperience({ keepDrone: true, keepBgm: true, existingToken: myTok });
@@ -1837,7 +1817,7 @@
       }
 
       // ======================================================================
-      // 3. GLSL NOISE CHUNK (60 FPS OPTIMIZED fbm3 / ridged3) & SCENE GLOBALS
+      // 3. GLSL NOISE CHUNK (ZERO-NaN MOBILE WEBGL1 SAFE) & SCENE GLOBALS
       // ======================================================================
       var GLSL_NOISE_CHUNK = [
         'float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
@@ -1856,11 +1836,6 @@
         '  float v = 0.0; float a = 0.56; mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);',
         '  for(int i=0;i<3;i++){ float n = 1.0 - abs(vnoise(p)*2.0 - 1.0); v += n*n*a; p = rot*p*2.14 + vec2(7.1, 13.4); a *= 0.46; }',
         '  return v;',
-        '}',
-        'float fbm(vec2 p){',
-        '  float v = 0.0; float a = 0.52; mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);',
-        '  for(int i=0;i<4;i++){ v += a * vnoise(p); p = rot * p * 2.03 + vec2(11.7, 5.3); a *= 0.5; }',
-        '  return v;',
         '}'
       ].join('\n');
 
@@ -1876,9 +1851,9 @@
       var droneAmbientLight = null, droneFrontLight = null, droneTailLight = null;
       var droneTrailPoints = null, droneTrailPositions = null, droneTrailIdx = 0;
 
-      // Scene 1-3: Himalayan Worlds
+      // Scene 1-3: Everest Glacier & 360° Himalayan World
       var himalayaGroup = null, skyDome = null, ridgeMesh = null, panoramaMesh = null, everestMesh = null;
-      var horizonRingInner = null, horizonRingOuter = null, cloudSeaMesh = null;
+      var horizonRingInner = null, horizonRingOuter = null, glacierSnowMesh = null;
       var cloudPlanes = [], ridgeTextMesh = null, panoramaTextMesh = null, inCloudTextMesh = null;
       var snowPlumePoints = null, alpineParallaxPoints = null;
 
@@ -1890,10 +1865,12 @@
       var diamondGroup = null, diamondOuterMesh = null, diamondInnerMesh = null;
       var diamondCoreMesh = null, diamondEdges = null, diamondGlints = [], ecgRings = [], diamondDust = null;
       var heartImpactRing = null, heartImpactRing2 = null;
+
       // Scene 5: Spatial Portal Chamber
       var portal3DGroup = null, portalRings = [], portalStars = null;
 
-      var sunLight = null, fillLight = null, heartLight = null;
+      var hemiLight = null, sunLight = null, fillLight = null, heartLight = null;
+      var activeSunDir = null;
       var camSpline = null, lookSpline = null;
       var currentCamPos = null, currentLookPos = null, dummyLookObj = null;
       var droneSmoothPos = null, droneSmoothLook = null, droneLastTrailPos = null;
@@ -1905,29 +1882,42 @@
       var smoothDt = 0.016;
 
       // ======================================================================
-      // 4. PROCEDURAL TEXTURES & AERO-AI X1 PEARL CERAMIC DRONE (RETRACTABLE SKIDS)
+      // 4. PROCEDURAL HIMALAYAN ENV, AERO-AI X1 DRONE, RETRACTABLE SKIDS & 3D CLOUDS
       // ======================================================================
-      function createAutomotiveStudioEnvMap(targetRenderer) {
+      // Realistic Himalayan Sky, Sunset Horizon & Glacier Bounce EnvMap (Eliminates Fake White-Studio Glow on Drone!)
+      function createHimalayanEnvMap(targetRenderer) {
         var cv = document.createElement('canvas');
         cv.width = 512; cv.height = 256;
         var ctx = cv.getContext('2d');
-        var grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.00, '#ffffff');
-        grad.addColorStop(0.32, '#e4eef8');
-        grad.addColorStop(0.54, '#8fa6c2');
-        grad.addColorStop(0.76, '#36465d');
-        grad.addColorStop(1.00, '#162030');
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 256);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(42, 20, 165, 36);
-        ctx.fillRect(280, 18, 180, 42);
-        var accent = ctx.createLinearGradient(0, 100, 512, 100);
-        accent.addColorStop(0, 'rgba(56,189,248,0)');
-        accent.addColorStop(0.3, 'rgba(56,189,248,0.68)');
-        accent.addColorStop(0.5, 'rgba(255,255,255,0.92)');
-        accent.addColorStop(0.7, 'rgba(45,212,191,0.68)');
-        accent.addColorStop(1, 'rgba(56,189,248,0)');
-        ctx.fillStyle = accent; ctx.fillRect(0, 96, 512, 18);
+
+        // Vertical atmosphere: deep stratospheric indigo -> twilight sky -> glacier blue-slate ground
+        var bg = ctx.createLinearGradient(0, 0, 0, 256);
+        bg.addColorStop(0.00, '#091836');
+        bg.addColorStop(0.28, '#1e3e72');
+        bg.addColorStop(0.46, '#587aa6');
+        bg.addColorStop(0.52, '#8faec9');
+        bg.addColorStop(0.62, '#425d82');
+        bg.addColorStop(0.82, '#1f324d');
+        bg.addColorStop(1.00, '#0f1b2e');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Warm Everest Sunset Alpenglow along right horizon (+X)
+        var sunGlow = ctx.createRadialGradient(384, 118, 6, 384, 118, 128);
+        sunGlow.addColorStop(0.00, 'rgba(255, 228, 198, 0.96)');
+        sunGlow.addColorStop(0.28, 'rgba(246, 172, 126, 0.72)');
+        sunGlow.addColorStop(0.65, 'rgba(182, 128, 134, 0.25)');
+        sunGlow.addColorStop(1.00, 'rgba(30, 62, 114, 0.0)');
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Soft snowy glacier upward bounce reflection on lower hemisphere
+        var snowBounce = ctx.createLinearGradient(0, 148, 0, 256);
+        snowBounce.addColorStop(0.0, 'rgba(148, 188, 224, 0.42)');
+        snowBounce.addColorStop(0.5, 'rgba(84, 124, 168, 0.24)');
+        snowBounce.addColorStop(1.0, 'rgba(18, 34, 58, 0.0)');
+        ctx.fillStyle = snowBounce;
+        ctx.fillRect(0, 148, 512, 108);
 
         var rawTex = new THREE.CanvasTexture(cv);
         rawTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -1937,7 +1927,8 @@
             var pmrem = new THREE.PMREMGenerator(targetRenderer);
             pmrem.compileEquirectangularShader();
             var rt = pmrem.fromEquirectangular(rawTex);
-            rawTex.dispose(); pmrem.dispose();
+            rawTex.dispose();
+            pmrem.dispose();
             return rt.texture;
           }
         } catch (_) {}
@@ -1948,16 +1939,23 @@
         var cv = document.createElement('canvas');
         cv.width = 128; cv.height = 128;
         var ctx = cv.getContext('2d');
-        ctx.fillStyle = '#161c26'; ctx.fillRect(0, 0, 128, 128);
-        ctx.strokeStyle = 'rgba(255,255,255,0.085)'; ctx.lineWidth = 1.2;
+        ctx.fillStyle = '#151b26';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.085)';
+        ctx.lineWidth = 1.2;
         var step = 16;
         for (var y = 0; y < 128; y += step) {
           for (var x = 0; x < 128; x += step) {
             var ox = (Math.floor(y / step) % 2) * (step * 0.5);
             ctx.beginPath();
-            ctx.moveTo(x + ox, y + 3); ctx.lineTo(x + ox + 6, y); ctx.lineTo(x + ox + 12, y + 3);
-            ctx.lineTo(x + ox + 12, y + 10); ctx.lineTo(x + ox + 6, y + 13); ctx.lineTo(x + ox, y + 10);
-            ctx.closePath(); ctx.stroke();
+            ctx.moveTo(x + ox, y + 3);
+            ctx.lineTo(x + ox + 6, y);
+            ctx.lineTo(x + ox + 12, y + 3);
+            ctx.lineTo(x + ox + 12, y + 10);
+            ctx.lineTo(x + ox + 6, y + 13);
+            ctx.lineTo(x + ox, y + 10);
+            ctx.closePath();
+            ctx.stroke();
           }
         }
         var tex = new THREE.CanvasTexture(cv);
@@ -1971,11 +1969,12 @@
         cv.width = 128; cv.height = 128;
         var ctx = cv.getContext('2d');
         var g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
-        g.addColorStop(0.00, 'rgba(255,255,255,1.0)');
-        g.addColorStop(0.24, 'rgba(255,255,255,0.65)');
-        g.addColorStop(0.58, 'rgba(255,255,255,0.16)');
-        g.addColorStop(1.00, 'rgba(255,255,255,0.0)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+        g.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
+        g.addColorStop(0.24, 'rgba(255, 255, 255, 0.65)');
+        g.addColorStop(0.58, 'rgba(255, 255, 255, 0.16)');
+        g.addColorStop(1.00, 'rgba(255, 255, 255, 0.0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 128, 128);
         return new THREE.CanvasTexture(cv);
       }
 
@@ -1984,12 +1983,13 @@
         cv.width = 256; cv.height = 256;
         var ctx = cv.getContext('2d');
         var g = ctx.createRadialGradient(128, 128, 18, 128, 128, 122);
-        g.addColorStop(0.00, 'rgba(56,189,248,0.0)');
-        g.addColorStop(0.32, 'rgba(15,23,42,0.08)');
-        g.addColorStop(0.76, 'rgba(15,23,42,0.18)');
-        g.addColorStop(0.92, 'rgba(56,189,248,0.36)');
-        g.addColorStop(1.00, 'rgba(56,189,248,0.0)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+        g.addColorStop(0.00, 'rgba(56, 189, 248, 0.0)');
+        g.addColorStop(0.32, 'rgba(15, 23, 42, 0.08)');
+        g.addColorStop(0.76, 'rgba(15, 23, 42, 0.18)');
+        g.addColorStop(0.92, 'rgba(56, 189, 248, 0.36)');
+        g.addColorStop(1.00, 'rgba(56, 189, 248, 0.0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 256);
         return new THREE.CanvasTexture(cv);
       }
 
@@ -2045,7 +2045,9 @@
           var t = i / segs;
           var pt = curve.getPointAt(t);
           var tan = curve.getTangentAt(t).normalize();
-          var right = new THREE.Vector3().crossVectors(upRef, tan).normalize();
+          var right = new THREE.Vector3().crossVectors(upRef, tan);
+          if (right.lengthSq() < 0.0001) right.set(1, 0, 0);
+          right.normalize();
           var up = new THREE.Vector3().crossVectors(tan, right).normalize();
           var hw = wStart + (wEnd - wStart) * Math.pow(t, 0.75);
           var hh = hStart + (hEnd - hStart) * Math.pow(t, 0.75);
@@ -2076,12 +2078,12 @@
 
       function createAeroDuctShroudGeo() {
         var pts = [
-          new THREE.Vector2(0.455, 0.088), new THREE.Vector2(0.488, 0.082),
-          new THREE.Vector2(0.515, 0.056), new THREE.Vector2(0.522, 0.008),
+          new THREE.Vector2(0.455,  0.088), new THREE.Vector2(0.488,  0.082),
+          new THREE.Vector2(0.515,  0.056), new THREE.Vector2(0.522,  0.008),
           new THREE.Vector2(0.506, -0.052), new THREE.Vector2(0.476, -0.088),
           new THREE.Vector2(0.450, -0.086), new THREE.Vector2(0.436, -0.045),
-          new THREE.Vector2(0.432, 0.025), new THREE.Vector2(0.440, 0.074),
-          new THREE.Vector2(0.455, 0.088)
+          new THREE.Vector2(0.432,  0.025), new THREE.Vector2(0.440,  0.074),
+          new THREE.Vector2(0.455,  0.088)
         ];
         var geo = new THREE.LatheGeometry(pts, 40);
         geo.computeVertexNormals();
@@ -2096,7 +2098,7 @@
         sh.quadraticCurveTo(0.35, 0.046, 0.21, 0.036);
         sh.quadraticCurveTo(0.10, 0.028, 0.04, 0.018);
         sh.closePath();
-        var geo = new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 10 });
+        var geo = new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 8 });
         geo.rotateX(-Math.PI / 2);
         var pos = geo.attributes.position;
         for (var i = 0; i < pos.count; i++) {
@@ -2110,64 +2112,105 @@
         return geo;
       }
 
-      // OLED-Clean Volumetric Cloud Plane (pow(..., 2.2) removes all rectangular ghost borders)
-      function createVolumetricCloudPlane(w, h, opacity, tintHex, seedVal) {
+      // Volumetric Alpine Cloud Plane (Depth-Safe & Mobile Zero-NaN)
+      function createVolumetricCloudPlane(w, h, op, tintHex, seed) {
         var mat = new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, side: THREE.DoubleSide,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
           uniforms: {
             uTime: { value: 0 },
-            uOpacity: { value: opacity },
-            uSeed: { value: seedVal },
-            uLightCol: { value: new THREE.Color(tintHex || 0xd4e2f2) },
-            uShadowCol: { value: new THREE.Color(0x2d4363) }
+            uOpacity: { value: op !== undefined ? op : 0.48 },
+            uColor: { value: new THREE.Color(tintHex !== undefined ? tintHex : 0xdce6f2) },
+            uSeed: { value: seed !== undefined ? seed : 1.0 }
           },
-          vertexShader: [
-            'varying vec2 vUv; varying float vCamDist;',
-            'void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.0); vCamDist = length(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }'
-          ].join('\n'),
+          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
           fragmentShader: [
-            'uniform float uTime, uOpacity, uSeed; uniform vec3 uLightCol, uShadowCol; varying vec2 vUv; varying float vCamDist;',
+            'uniform float uTime, uOpacity, uSeed; uniform vec3 uColor; varying vec2 vUv;',
             GLSL_NOISE_CHUNK,
             'void main(){',
-            '  vec2 p = vUv * 2.0 - 1.0;',
-            '  float edgeFade = smoothstep(0.98, 0.46, abs(p.x)) * smoothstep(0.98, 0.46, abs(p.y));',
-            '  float radial = pow(clamp((1.0 - smoothstep(0.12, 0.90, length(p * vec2(1.06, 1.12)))) * edgeFade, 0.0, 1.0), 2.2);',
-            '  vec2 drift = vec2(uTime * 0.042 + uSeed * 3.1, -uTime * 0.015 + uSeed * 1.7);',
-            '  float n1 = fbm3(vUv * 3.1 + drift);',
-            '  float n2 = fbm3(vUv * 5.6 - drift * 0.65);',
-            '  float density = smoothstep(0.32, 0.86, n1 * 0.66 + n2 * 0.34) * radial;',
-            '  float nearFade = smoothstep(2.4, 12.0, vCamDist);',
-            '  float alpha = density * uOpacity * nearFade;',
-            '  if (alpha < 0.014) discard;',
-            '  vec3 col = mix(uShadowCol, uLightCol, clamp(vUv.y * 0.72 + n2 * 0.38, 0.0, 1.0));',
-            '  gl_FragColor = vec4(col, alpha);',
+            '  vec2 c = (vUv - 0.5) * vec2(1.0, 1.12);',
+            '  float radial = smoothstep(0.50, 0.08, length(c));',
+            '  float n = fbm3(vUv * 3.8 + vec2(uTime * 0.08 + uSeed * 3.1, -uTime * 0.025 + uSeed));',
+            '  float alpha = radial * smoothstep(0.24, 0.78, n) * uOpacity;',
+            '  if(alpha < 0.008) discard;',
+            '  gl_FragColor = vec4(uColor, alpha);',
             '}'
           ].join('\n')
         });
         var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
         mesh.frustumCulled = false;
+        mesh.renderOrder = 2;
         return mesh;
       }
 
-      // Smoothly retracts all 4 landing skids flush into the rotor ducts when turning to fly (0 = deployed, 1 = stowed)
+      // 3D Depth-Occluded IMAX Quote Plane Floating Behind Mountain Peaks
+      function createImaxQuotePlane(line1, line2, subLine, w, h, posVec) {
+        var cv = document.createElement('canvas');
+        cv.width = 2048; cv.height = 640;
+        var ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, 2048, 640);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(4, 12, 28, 0.78)';
+        ctx.shadowBlur = 24;
+
+        var fitText = function (txt, y, maxPx, weight, color) {
+          var px = maxPx;
+          ctx.font = weight + ' ' + px + 'px Montserrat, Inter, sans-serif';
+          while (ctx.measureText(txt).width > 1900 && px > 36) {
+            px -= 6;
+            ctx.font = weight + ' ' + px + 'px Montserrat, Inter, sans-serif';
+          }
+          ctx.fillStyle = color;
+          ctx.fillText(txt, 1024, y);
+        };
+
+        fitText(line1, line2 ? 198 : 280, line2 ? 148 : 186, '600', '#ffffff');
+        if (line2) fitText(line2, 362, 134, '500', 'rgba(232, 242, 255, 0.94)');
+        if (subLine) fitText(subLine, 488, 44, '500', 'rgba(186, 230, 253, 0.88)');
+
+        var tex = new THREE.CanvasTexture(cv);
+        tex.encoding = THREE.sRGBEncoding;
+        var mat = new THREE.MeshBasicMaterial({
+          map: tex, transparent: true, opacity: 0.0, depthTest: true, depthWrite: false
+        });
+        var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+        if (posVec) mesh.position.copy(posVec);
+        mesh.visible = false;
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 3;
+        return mesh;
+      }
+
+      // Smoothly Retract All 4 Landing Skids Flush Into Ducts When Launching Into Flight
       function setDroneSkidsRetract(retract01) {
-        if (!droneSkids || !droneSkids.length) return;
         var r = Math.max(0, Math.min(1, retract01));
         for (var i = 0; i < droneSkids.length; i++) {
           var sk = droneSkids[i];
-          sk.pivot.rotation.x = -r * 1.56;
-          sk.pivot.position.y = -0.075 + r * 0.052;
-          var sc = 1.0 - r * 0.68;
-          sk.pivot.scale.set(sc, sc, sc);
-          sk.pivot.visible = r < 0.97;
+          sk.pivot.rotation.z = -sk.sx * r * 1.48;
+          sk.pivot.rotation.x = sk.sz * r * 0.35;
+          sk.pivot.position.y = -0.072 + r * 0.044;
+          sk.pivot.scale.setScalar(1.0 - r * 0.56);
+          sk.pivot.visible = r < 0.96;
         }
       }
 
+      // Build AERO-AI X1 Pearl Ceramic Drone + Retractable Skids + Launch Cloud Rush Planes
       function createDroneStudio() {
         studioGroup = new THREE.Group();
-        studioEnvTex = createAutomotiveStudioEnvMap(renderer);
-        scene.environment = studioEnvTex;
         scene.add(studioGroup);
+
+        studioEnvTex = createHimalayanEnvMap(renderer);
+        scene.environment = studioEnvTex;
+
+        droneCloudRushPlanes = [];
+        for (var cr = 0; cr < 5; cr++) {
+          var cp = createVolumetricCloudPlane(14 + cr * 2.5, 8 + cr * 1.6, 0.0, 0xeef5fc, cr * 1.3 + 0.5);
+          cp.visible = false;
+          studioGroup.add(cp);
+          droneCloudRushPlanes.push(cp);
+        }
 
         droneRig = new THREE.Group();
         scene.add(droneRig);
@@ -2176,60 +2219,68 @@
         var glowTex = createSoftGlowTex();
         var blurTex = createPropBlurTex();
 
+        // Physically-Grounded Aerospace Ceramic Materials (Captures Real Everest Sunset, Cobalt Sky & Self-Shadows!)
         var matPearlShell = new THREE.MeshPhysicalMaterial({
-          color: 0xf4f7fb, roughness: 0.14, metalness: 0.14,
-          clearcoat: 1.0, clearcoatRoughness: 0.07, envMapIntensity: 1.35
+          color: 0xd9e2ec, roughness: 0.25, metalness: 0.16,
+          clearcoat: 0.82, clearcoatRoughness: 0.15, envMapIntensity: 0.92
         });
         var matCarbonBelly = new THREE.MeshStandardMaterial({
-          color: 0x161c26, map: hexTex, bumpMap: hexTex, bumpScale: 0.004,
-          roughness: 0.42, metalness: 0.48, envMapIntensity: 1.15
+          color: 0x151d2b, map: hexTex, bumpMap: hexTex, bumpScale: 0.005,
+          roughness: 0.46, metalness: 0.42, envMapIntensity: 0.82
         });
         var matPearlArm = new THREE.MeshPhysicalMaterial({
-          color: 0xe8eef6, roughness: 0.18, metalness: 0.25,
-          clearcoat: 0.92, clearcoatRoughness: 0.10, envMapIntensity: 1.30
+          color: 0xcbd6e4, roughness: 0.28, metalness: 0.22,
+          clearcoat: 0.72, clearcoatRoughness: 0.18, envMapIntensity: 0.88
         });
         var matTitaniumTrim = new THREE.MeshStandardMaterial({
-          color: 0x334155, roughness: 0.26, metalness: 0.84, envMapIntensity: 1.45
+          color: 0x2c394d, roughness: 0.30, metalness: 0.80, envMapIntensity: 1.05
         });
         var matDuctOuter = new THREE.MeshPhysicalMaterial({
-          color: 0xf1f5f9, roughness: 0.15, metalness: 0.20,
-          clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.35
+          color: 0xd5dfe9, roughness: 0.24, metalness: 0.18,
+          clearcoat: 0.80, clearcoatRoughness: 0.16, envMapIntensity: 0.90
         });
         var matVisorGlass = new THREE.MeshPhysicalMaterial({
-          color: 0x050810, roughness: 0.04, metalness: 0.88,
-          clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 2.2
+          color: 0x050912, roughness: 0.06, metalness: 0.86,
+          clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.45
         });
         var matSapphireLens = new THREE.MeshPhysicalMaterial({
-          color: 0x082238, emissive: 0x0c3456, emissiveIntensity: 0.45,
-          roughness: 0.02, metalness: 0.96, clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 2.5
+          color: 0x082238, emissive: 0x0c3456, emissiveIntensity: 0.38,
+          roughness: 0.03, metalness: 0.94, clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 1.65
         });
         var matAiCyan = new THREE.MeshStandardMaterial({
-          color: 0xe0f2fe, emissive: 0x22d3ee, emissiveIntensity: 2.5, roughness: 0.15
+          color: 0xd0f0ff, emissive: 0x22d3ee, emissiveIntensity: 1.85, roughness: 0.18
         });
         var matTailLed = new THREE.MeshStandardMaterial({
-          color: 0xffd5de, emissive: 0xf43f5e, emissiveIntensity: 2.4, roughness: 0.18
+          color: 0xffd5de, emissive: 0xf43f5e, emissiveIntensity: 1.85, roughness: 0.20
         });
         var matImpeller = new THREE.MeshStandardMaterial({
-          color: 0x161c26, roughness: 0.24, metalness: 0.52, envMapIntensity: 1.3
+          color: 0x161c26, roughness: 0.28, metalness: 0.48, envMapIntensity: 0.90
         });
-        droneAiMats = [matAiCyan];
 
+        droneAiMats = [matAiCyan];
         droneGlowSprites = [];
+        droneProps = [];
+        droneSkids = [];
+
         var addHalo = function (parent, x, y, z, sx, sy, baseOp, isTail) {
           var sp = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: glowTex, color: isTail ? 0xf43f5e : 0x06b6d4,
-            transparent: true, opacity: baseOp, blending: THREE.AdditiveBlending, depthWrite: false
+            map: glowTex,
+            color: isTail ? 0xf43f5e : 0x06b6d4,
+            transparent: true,
+            opacity: baseOp,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
           }));
-          sp.position.set(x, y, z); sp.scale.set(sx, sy, 1);
+          sp.position.set(x, y, z);
+          sp.scale.set(sx, sy, 1);
           parent.add(sp);
-          droneGlowSprites.push({ sprite: sp, baseOp: baseOp, baseSx: sx, baseSy: sy, isTail: Boolean(isTail), phase: Math.random() * 6.28 });
+          droneGlowSprites.push({ sprite: sp, baseOp: baseOp, baseSx: sx, baseSy: sy, phase: Math.random() * 6.28 });
         };
 
-        // 1. Manta Sculpted Unibody
+        // 1. Manta Sculpted Unibody Fuselage
         droneRig.add(new THREE.Mesh(createSculptedFuselageGeo(true), matPearlShell));
         droneRig.add(new THREE.Mesh(createSculptedFuselageGeo(false), matCarbonBelly));
 
-        // Smoked Visor + Cyan Fiber-Optic Strip + Moving Neural Sweep
         var visorCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(-0.34, 0.075, 0.62), new THREE.Vector3(-0.18, 0.078, 0.90),
           new THREE.Vector3( 0.00, 0.078, 1.02), new THREE.Vector3( 0.18, 0.078, 0.90),
@@ -2245,27 +2296,28 @@
           new THREE.Vector3( 0.31, 0.074, 0.66)
         ]);
         droneRig.add(new THREE.Mesh(new THREE.TubeGeometry(aiVisorCurve, 26, 0.011, 8, false), matAiCyan));
-        addHalo(droneRig, 0, 0.076, 1.09, 0.78, 0.22, 0.50, false);
+        addHalo(droneRig, 0, 0.076, 1.09, 0.85, 0.24, 0.52, false);
 
         droneVisorSweep = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), matAiCyan);
         droneVisorSweep.userData.curve = aiVisorCurve;
         droneRig.add(droneVisorSweep);
 
-        // Dorsal AI Spine + Neural Core Dome
         var spineCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, 0.265, 0.46), new THREE.Vector3(0, 0.295, 0.04),
           new THREE.Vector3(0, 0.245, -0.48), new THREE.Vector3(0, 0.160, -0.86)
         ]);
-        droneRig.add(new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 20, 0.008, 6, false), matAiCyan));
+        droneRig.add(new THREE.Mesh(new THREE.TubeGeometry(spineCurve, 18, 0.008, 6, false), matAiCyan));
 
-        var coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.010, 10, 28), matTitaniumTrim);
-        coreRing.rotation.x = Math.PI / 2; coreRing.position.set(0, 0.282, 0.05); droneRig.add(coreRing);
-        var coreGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.112, 0.018, 22), matVisorGlass);
-        coreGlass.position.set(0, 0.278, 0.05); droneRig.add(coreGlass);
-        var coreGlow = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.007, 8, 26), matAiCyan);
-        coreGlow.rotation.x = Math.PI / 2; coreGlow.position.set(0, 0.289, 0.05); droneRig.add(coreGlow);
+        var coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.010, 10, 32), matTitaniumTrim);
+        coreRing.rotation.x = Math.PI / 2; coreRing.position.set(0, 0.282, 0.05);
+        droneRig.add(coreRing);
+        var coreGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.112, 0.018, 24), matVisorGlass);
+        coreGlass.position.set(0, 0.278, 0.05);
+        droneRig.add(coreGlass);
+        var coreGlow = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.007, 8, 28), matAiCyan);
+        coreGlow.rotation.x = Math.PI / 2; coreGlow.position.set(0, 0.289, 0.05);
+        droneRig.add(coreGlow);
 
-        // Twin Rear Aero Tail Fins & Luminous Brake Light
         [-1, 1].forEach(function (sd) {
           var fc = new THREE.CatmullRomCurve3([
             new THREE.Vector3(sd * 0.14, 0.14, -0.68),
@@ -2274,11 +2326,12 @@
           ]);
           droneRig.add(new THREE.Mesh(createAirfoilArmGeo(fc, 10, 0.016, 0.007, 0.055, 0.018), matPearlShell));
         });
-        var tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.020, 0.026), matTailLed);
-        tailLight.position.set(0, 0.105, -1.03); droneRig.add(tailLight);
-        addHalo(droneRig, 0, 0.105, -1.09, 0.78, 0.26, 0.58, true);
+        var tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.018, 0.025), matTailLed);
+        tailLight.position.set(0, 0.105, -1.03);
+        droneRig.add(tailLight);
+        addHalo(droneRig, 0, 0.105, -1.08, 0.72, 0.24, 0.55, true);
 
-        // 2. Four Gull-Wing Arms + 4 Shrouded Ducted Thrusters + Retractable Landing Skids
+        // 2. Four Swept Gull-Wing Arms + Shrouded Ducted Thrusters + Retractable Landing Skids
         var ductGeo = createAeroDuctShroudGeo();
         var bladeCW = createScimitarBladeGeo(1);
         var bladeCCW = createScimitarBladeGeo(-1);
@@ -2288,8 +2341,6 @@
           { sx: -1, sz: -1, ex: -1.22, ey:  0.19, ez: -0.84, spin: -1 },
           { sx:  1, sz: -1, ex:  1.22, ey:  0.19, ez: -0.84, spin:  1 }
         ];
-        droneProps = [];
-        droneSkids = [];
         for (var n = 0; n < specs.length; n++) {
           var sp = specs[n];
           var ac = new THREE.CatmullRomCurve3([
@@ -2299,8 +2350,9 @@
             new THREE.Vector3(sp.ex - sp.sx * 0.44, sp.ey, sp.ez - sp.sz * 0.24)
           ]);
           droneRig.add(new THREE.Mesh(createAirfoilArmGeo(ac, 16, 0.088, 0.048, 0.044, 0.024), matPearlArm));
-          var armLed = new THREE.Mesh(new THREE.TubeGeometry(ac, 14, 0.007, 6, false), matAiCyan);
-          armLed.position.y = 0.032; droneRig.add(armLed);
+          var armLed = new THREE.Mesh(new THREE.TubeGeometry(ac, 12, 0.007, 6, false), matAiCyan);
+          armLed.position.y = 0.032;
+          droneRig.add(armLed);
 
           var dg = new THREE.Group();
           dg.position.set(sp.ex, sp.ey, sp.ez);
@@ -2309,7 +2361,8 @@
           droneRig.add(dg);
 
           dg.add(new THREE.Mesh(ductGeo, matDuctOuter));
-          var linerMat = matCarbonBelly.clone(); linerMat.side = THREE.BackSide;
+          var linerMat = matCarbonBelly.clone();
+          linerMat.side = THREE.BackSide;
           dg.add(new THREE.Mesh(new THREE.CylinderGeometry(0.431, 0.436, 0.145, 32, 1, true), linerMat));
 
           var topHalo = new THREE.Mesh(new THREE.TorusGeometry(0.436, 0.010, 8, 36), matAiCyan);
@@ -2321,147 +2374,202 @@
             var sa = (st / 3) * Math.PI * 2 + 0.4;
             var strut = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.016, 0.028), matTitaniumTrim);
             strut.position.set(Math.cos(sa) * 0.215, -0.045, Math.sin(sa) * 0.215);
-            strut.rotation.y = -sa; dg.add(strut);
+            strut.rotation.y = -sa;
+            dg.add(strut);
           }
           var mCore = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.10, 18), matTitaniumTrim);
           mCore.position.y = -0.01; dg.add(mCore);
 
-          // Retractable Aero Landing Skid mounted on pivot hinge under each thruster duct
+          // Retractable Landing Skid (Folds Flush Into Duct Upon Takeoff!)
           var skidPivot = new THREE.Group();
-          skidPivot.position.set(0, -0.075, 0.14);
+          skidPivot.position.set(0, -0.072, 0);
           var skidC = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(0, 0.00, 0.00),
-            new THREE.Vector3(0, -0.19, -0.10),
-            new THREE.Vector3(0, -0.20, -0.28)
+            new THREE.Vector3(0, 0.0, 0.14),
+            new THREE.Vector3(0, -0.195, 0.04),
+            new THREE.Vector3(0, -0.205, -0.14)
           ]);
-          skidPivot.add(new THREE.Mesh(createAirfoilArmGeo(skidC, 8, 0.022, 0.015, 0.024, 0.016), matCarbonBelly));
+          skidPivot.add(new THREE.Mesh(createAirfoilArmGeo(skidC, 10, 0.022, 0.015, 0.024, 0.016), matCarbonBelly));
           dg.add(skidPivot);
           droneSkids.push({ pivot: skidPivot, sx: sp.sx, sz: sp.sz });
 
-          var hub = new THREE.Group(); hub.position.y = 0.022;
-          var cap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), matPearlShell);
+          var hub = new THREE.Group();
+          hub.position.y = 0.022;
+          var cap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), matPearlShell);
           cap.position.y = 0.01; hub.add(cap);
           var bGeo = sp.spin > 0 ? bladeCW : bladeCCW;
           for (var b = 0; b < 3; b++) {
             var bm = new THREE.Mesh(bGeo, matImpeller);
-            bm.rotation.y = (b / 3) * Math.PI * 2; hub.add(bm);
+            bm.rotation.y = (b / 3) * Math.PI * 2;
+            hub.add(bm);
           }
-          var blurMat = new THREE.MeshBasicMaterial({ map: blurTex, transparent: true, opacity: 0.56, side: THREE.DoubleSide, depthWrite: false });
+          var blurMat = new THREE.MeshBasicMaterial({ map: blurTex, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false });
           var blurDisc = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), blurMat);
-          blurDisc.rotation.x = -Math.PI / 2; blurDisc.position.y = 0.015; hub.add(blurDisc);
+          blurDisc.rotation.x = -Math.PI / 2; blurDisc.position.y = 0.015;
+          hub.add(blurDisc);
           dg.add(hub);
           droneProps.push({ hub: hub, blurMat: blurMat, spinDir: sp.spin, angle: Math.random() * 6.28 });
-          addHalo(dg, 0, -0.04, 0, 0.88, 0.32, 0.30, false);
+          addHalo(dg, 0, -0.04, 0, 0.92, 0.34, 0.34, false);
         }
 
-        // 3. Spherical AI Optical Pod (Zero Z-Fighting on Mobile GPUs)
-        var podMount = new THREE.Group(); podMount.position.set(0, -0.10, 0.42); droneRig.add(podMount);
-        podMount.add(new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.075, 18), matTitaniumTrim));
+        // 3. Spherical AI Optical Cinema Pod Under-Chin
+        var podMount = new THREE.Group();
+        podMount.position.set(0, -0.10, 0.42);
+        droneRig.add(podMount);
+        podMount.add(new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.075, 20), matTitaniumTrim));
         var yokeC = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0, -0.02, -0.02), new THREE.Vector3(-0.15, -0.06, -0.06),
           new THREE.Vector3(-0.17, -0.17, 0.02), new THREE.Vector3(-0.12, -0.17, 0.04)
         ]);
-        podMount.add(new THREE.Mesh(new THREE.TubeGeometry(yokeC, 12, 0.020, 8, false), matTitaniumTrim));
+        podMount.add(new THREE.Mesh(new THREE.TubeGeometry(yokeC, 14, 0.020, 8, false), matTitaniumTrim));
 
-        droneOpticalPod = new THREE.Group(); droneOpticalPod.position.set(0, -0.17, 0.04); podMount.add(droneOpticalPod);
-        var podBody = new THREE.Mesh(new THREE.SphereGeometry(0.144, 24, 18), matCarbonBelly);
-        podBody.scale.set(1.04, 0.92, 1.22); droneOpticalPod.add(podBody);
-        var podBrow = new THREE.Mesh(new THREE.SphereGeometry(0.153, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.41), matPearlShell);
-        podBrow.scale.set(1.06, 0.96, 1.26); podBrow.position.y = 0.004; droneOpticalPod.add(podBrow);
-        var lensBezel = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 10, 28), matTitaniumTrim);
+        droneOpticalPod = new THREE.Group();
+        droneOpticalPod.position.set(0, -0.17, 0.04);
+        podMount.add(droneOpticalPod);
+
+        var podBody = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 18), matCarbonBelly);
+        podBody.scale.set(1.04, 0.92, 1.24); droneOpticalPod.add(podBody);
+        var podBrow = new THREE.Mesh(new THREE.SphereGeometry(0.149, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), matPearlShell);
+        podBrow.scale.set(1.04, 0.92, 1.22); droneOpticalPod.add(podBrow);
+        var lensBezel = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 12, 28), matTitaniumTrim);
         lensBezel.position.set(0, 0, 0.165); droneOpticalPod.add(lensBezel);
         var lensAiRing = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.0045, 8, 28), matAiCyan);
         lensAiRing.position.set(0, 0, 0.162); droneOpticalPod.add(lensAiRing);
         var mainGlass = new THREE.Mesh(new THREE.SphereGeometry(0.084, 22, 14), matSapphireLens);
         mainGlass.scale.set(1.0, 1.0, 0.34); mainGlass.position.set(0, 0, 0.158); droneOpticalPod.add(mainGlass);
 
-        // Ambient Drone Lights
-        droneFrontLight = new THREE.PointLight(0x38bdf8, 0.78, 4.2, 2.0);
-        droneFrontLight.position.set(0, 0.04, 0.95); droneRig.add(droneFrontLight);
-        droneTailLight = new THREE.PointLight(0xf43f5e, 0.85, 3.8, 2.0);
-        droneTailLight.position.set(0, 0.10, -1.10); droneRig.add(droneTailLight);
-        droneAmbientLight = new THREE.PointLight(0xfdba74, 0.62, 5.4, 2.0);
-        droneAmbientLight.position.set(0, -0.22, 0.0); droneRig.add(droneAmbientLight);
+        // Drone Local Accent Lights: Subtle Underside Glacier Snow Bounce + Navigation Glow (No Artificial Studio Wash!)
+        droneAmbientLight = new THREE.PointLight(0x7cb2e8, 0.42, 5.5, 2.0);
+        droneAmbientLight.position.set(0, -0.68, 0.10);
+        droneRig.add(droneAmbientLight);
+        droneFrontLight = new THREE.PointLight(0x22d3ee, 0.55, 3.6, 2.0);
+        droneFrontLight.position.set(0, 0.08, 1.18);
+        droneRig.add(droneFrontLight);
+        droneTailLight = new THREE.PointLight(0xf43f5e, 0.52, 3.5, 2.0);
+        droneTailLight.position.set(0, 0.11, -1.16);
+        droneRig.add(droneTailLight);
 
-        // Takeoff Cloud Rush Wisps
-        droneCloudRushPlanes = [];
-        for (var rc = 0; rc < 5; rc++) {
-          var rPlane = createVolumetricCloudPlane(14 + rc * 3.5, 9 + rc * 2.0, 0.0, 0xe8f1fa, 11.2 + rc * 1.9);
-          rPlane.visible = false;
-          scene.add(rPlane);
-          droneCloudRushPlanes.push(rPlane);
+        // Enable Real-Time Self-Shadowing Across Hull, Arms, Shrouds & Optical Pod
+        droneRig.traverse(function (obj) {
+          if (obj && obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
+        });
+
+        // Camera-Safe Alpine Vapor Trail Behind Rotor Ducts (Clamped Size & Near-Lens Fade -> Zero Giant White Dots!)
+        var tCount = 72;
+        droneTrailPositions = new Float32Array(tCount * 3);
+        for (var ti0 = 0; ti0 < droneTrailPositions.length; ti0 += 3) {
+          droneTrailPositions[ti0] = 0;
+          droneTrailPositions[ti0 + 1] = -9999;
+          droneTrailPositions[ti0 + 2] = 0;
         }
-
-        // Subtle Aerodynamic Cold-Air Mist Trail Behind Drone
-        var trailCnt = 90;
-        droneTrailPositions = new Float32Array(trailCnt * 3);
-        var trailGeo = new THREE.BufferGeometry();
-        trailGeo.setAttribute('position', new THREE.BufferAttribute(droneTrailPositions, 3));
-        droneTrailPoints = new THREE.Points(trailGeo, new THREE.PointsMaterial({
-          map: glowTex, color: 0xdbeafe, size: 0.42, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false
-        }));
-        droneTrailPoints.frustumCulled = false;
+        var tGeo = new THREE.BufferGeometry();
+        tGeo.setAttribute('position', new THREE.BufferAttribute(droneTrailPositions, 3));
+        var trailMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uMap: { value: glowTex },
+            uColor: { value: new THREE.Color(0xcfe4ff) },
+            uOpacity: { value: 0.30 }
+          },
+          vertexShader: [
+            'varying float vAlpha;',
+            'void main(){',
+            '  vec4 mv = modelViewMatrix * vec4(position, 1.0);',
+            '  float dist = -mv.z;',
+            '  vAlpha = smoothstep(2.6, 6.2, dist) * smoothstep(85.0, 18.0, dist);',
+            '  gl_PointSize = clamp(82.0 / max(dist, 1.0), 1.5, 14.0);',
+            '  gl_Position = projectionMatrix * mv;',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform sampler2D uMap; uniform vec3 uColor; uniform float uOpacity; varying float vAlpha;',
+            'void main(){',
+            '  vec4 tex = texture2D(uMap, gl_PointCoord);',
+            '  float a = tex.a * vAlpha * uOpacity;',
+            '  if(a < 0.01) discard;',
+            '  gl_FragColor = vec4(uColor * tex.rgb, a);',
+            '}'
+          ].join('\n')
+        });
+        droneTrailPoints = new THREE.Points(tGeo, trailMat);
         droneTrailPoints.visible = false;
+        droneTrailPoints.frustumCulled = false;
         scene.add(droneTrailPoints);
 
-        // Hover directly in front of the Himalayan sunset ridge on boot
         droneRig.position.set(1.12, 16.15, 96.6);
         droneRig.rotation.set(0.04, 0.08, 0);
         droneRig.scale.setScalar(0.88);
       }
 
       // ======================================================================
-      // 5. HIMALAYAN IMAX WORLDS (INFINITE 360° EVEREST RANGE + CLOUD SEA — ZERO TOY BOX!)
+      // 5. EVEREST GLACIER SNOWFIELD & 360° HIMALAYAN MOUNTAINS (REAL NORTH FACE)
       // ======================================================================
       function createImaxSkyDome() {
-        var geo = new THREE.SphereGeometry(680, 40, 26);
+        var geo = new THREE.SphereGeometry(720, 40, 26);
         var mat = new THREE.ShaderMaterial({
           side: THREE.BackSide, depthWrite: false,
           uniforms: {
             uTime: { value: 0 },
-            uTopColor: { value: new THREE.Color(0x0b1a3d) },
-            uMidColor: { value: new THREE.Color(0x1b3460) },
-            uHorColor: { value: new THREE.Color(0x4c6382) },
-            uMistGlow: { value: new THREE.Color(0x94aecb) },
-            uTwilightViolet: { value: new THREE.Color(0x5b467a) },
+            uTopColor: { value: new THREE.Color(0x05102b) },
+            uMidColor: { value: new THREE.Color(0x143366) },
+            uHorColor: { value: new THREE.Color(0x7d9ab8) },
+            uMistGlow: { value: new THREE.Color(0xd2e2f2) },
+            uTwilightViolet: { value: new THREE.Color(0x4b3f74) },
             uSunsetStrength: { value: 1.0 },
             uCobaltStrength: { value: 0.0 },
+            uAuroraGlow: { value: 0.0 },
             uDarken: { value: 0.0 }
           },
           vertexShader: 'varying vec3 vWorldDir; void main(){ vWorldDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
           fragmentShader: [
-            'uniform float uTime, uSunsetStrength, uCobaltStrength, uDarken;',
+            'uniform float uTime, uSunsetStrength, uCobaltStrength, uAuroraGlow, uDarken;',
             'uniform vec3 uTopColor, uMidColor, uHorColor, uMistGlow, uTwilightViolet;',
             'varying vec3 vWorldDir;',
             GLSL_NOISE_CHUNK,
             'void main(){',
             '  vec3 d = normalize(vWorldDir);',
             '  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);',
-            '  vec3 topC = mix(uTopColor, vec3(0.05, 0.14, 0.40), uCobaltStrength);',
-            '  vec3 midC = mix(uMidColor, vec3(0.08, 0.24, 0.56), uCobaltStrength);',
-            '  vec3 horC = mix(uHorColor, vec3(0.22, 0.34, 0.60), uCobaltStrength);',
-            '  vec3 col = mix(horC, midC, smoothstep(0.45, 0.64, h));',
-            '  col = mix(col, topC, smoothstep(0.60, 0.90, h));',
-            '  float sunsetBand = exp(-pow((d.y - 0.055) / 0.105, 2.0));',
+            '  // High-Altitude Thin Air: Deep Stratospheric Indigo zenith -> crisp pale-blue horizon',
+            '  vec3 topC = mix(uTopColor, vec3(0.022, 0.068, 0.23), uCobaltStrength);',
+            '  vec3 midC = mix(uMidColor, vec3(0.075, 0.22, 0.54), uCobaltStrength);',
+            '  vec3 horC = mix(uHorColor, vec3(0.54, 0.69, 0.85), uCobaltStrength);',
+            '  vec3 col = mix(horC, midC, smoothstep(0.47, 0.65, h));',
+            '  col = mix(col, topC, smoothstep(0.62, 0.90, h));',
+            '  // Crisp thin-air horizon atmospheric scatter',
+            '  float horBand = exp(-pow((d.y - 0.015) / 0.075, 2.0));',
+            '  col = mix(col, vec3(0.84, 0.91, 0.98), horBand * 0.34 * (1.0 - uDarken));',
+            '  float sb = (d.y - 0.055) / 0.105; float sunsetBand = exp(-sb * sb);',
             '  float rightSide = smoothstep(-0.20, 0.72, d.x);',
-            '  col = mix(col, vec3(0.95, 0.62, 0.48), sunsetBand * rightSide * 0.72 * uSunsetStrength);',
-            '  col += vec3(0.96, 0.78, 0.64) * exp(-pow((d.y - 0.03) / 0.048, 2.0)) * smoothstep(0.05, 0.85, d.x) * 0.34 * uSunsetStrength;',
-            '  float violetBand = exp(-pow((d.y - 0.045) / 0.085, 2.0));',
-            '  col = mix(col, uTwilightViolet, violetBand * 0.62 * uCobaltStrength);',
+            '  col = mix(col, vec3(0.96, 0.68, 0.54), sunsetBand * rightSide * 0.66 * uSunsetStrength);',
+            '  float sb2 = (d.y - 0.03) / 0.048;',
+            '  col += vec3(0.99, 0.86, 0.72) * exp(-sb2 * sb2) * smoothstep(0.05, 0.85, d.x) * 0.32 * uSunsetStrength;',
+            '  // High-altitude crisp solar scatter (left-high directional Everest daylight)',
+            '  float sunDot = max(0.0, dot(d, normalize(vec3(-0.62, 0.34, 0.70))));',
+            '  col += vec3(0.96, 0.98, 1.0) * pow(sunDot, 24.0) * 0.38 * (1.0 - uSunsetStrength * 0.5) * (1.0 - uDarken);',
+            '  float vb = (d.y - 0.045) / 0.085; float violetBand = exp(-vb * vb);',
+            '  col = mix(col, uTwilightViolet, violetBand * 0.42 * uCobaltStrength);',
+            '  float ab = (d.y - 0.08) / 0.18;',
+            '  col = mix(col, vec3(0.09, 0.34, 0.48), exp(-ab * ab) * uAuroraGlow * 0.55);',
             '  vec2 uv = d.xz / (abs(d.y) + 0.34);',
             '  float c1 = fbm3(uv * 1.45 + vec2(uTime * 0.018, -uTime * 0.008));',
             '  float c2 = fbm3(uv * 2.85 - vec2(uTime * 0.025, 0.0));',
-            '  float wisp = smoothstep(0.36, 0.82, c1 * 0.65 + c2 * 0.35) * smoothstep(0.34, 0.66, h) * (1.0 - smoothstep(0.75, 0.98, h));',
-            '  col = mix(col, mix(uMistGlow, vec3(0.96, 0.78, 0.68), rightSide * 0.5 * uSunsetStrength), wisp * 0.30);',
-            '  col = mix(col, vec3(0.018, 0.030, 0.058), uDarken);',
+            '  float wisp = smoothstep(0.42, 0.84, c1 * 0.65 + c2 * 0.35) * smoothstep(0.36, 0.64, h) * (1.0 - smoothstep(0.72, 0.96, h));',
+            '  col = mix(col, mix(uMistGlow, vec3(0.96, 0.80, 0.70), rightSide * 0.45 * uSunsetStrength), wisp * 0.24);',
+            '  col = mix(col, vec3(0.018, 0.032, 0.062), uDarken);',
             '  gl_FragColor = vec4(col, 1.0);',
             '}'
           ].join('\n')
         });
-        return new THREE.Mesh(geo, mat);
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.renderOrder = -10;
+        return mesh;
       }
 
-      // 60 FPS Sharp-Granite & Sky-Matched Aerial Perspective Shader (Zero Mismatched Fog Box!)
+      // Classic IMAX Himalayan Granite & Crisp Snow-Flute Shader (Matched Smoothly with Snowy Glacier Floor)
       function createHimalayanTerrainMaterial(sunDirVec, fogHex, snowBias, rockDarkness, warmRimStrength) {
         return new THREE.ShaderMaterial({
           uniforms: {
@@ -2472,6 +2580,7 @@
             uWarmRim: { value: warmRimStrength },
             uSunsetStrength: { value: 1.0 },
             uCobaltStrength: { value: 0.0 },
+            uAuroraGlow: { value: 0.0 },
             uDarken: { value: 0.0 },
             uTime: { value: 0 }
           },
@@ -2490,7 +2599,7 @@
           ].join('\n'),
           fragmentShader: [
             'uniform vec3 uSunDir, uFogColor;',
-            'uniform float uSnowBias, uRockDark, uWarmRim, uSunsetStrength, uCobaltStrength, uDarken, uTime;',
+            'uniform float uSnowBias, uRockDark, uWarmRim, uSunsetStrength, uCobaltStrength, uAuroraGlow, uDarken, uTime;',
             'varying vec3 vWorldPos, vNormalW;',
             'varying float vCavity, vDistCam;',
             GLSL_NOISE_CHUNK,
@@ -2498,62 +2607,70 @@
             '  vec3 N = normalize(vNormalW);',
             '  vec3 V = normalize(cameraPosition - vWorldPos);',
             '  vec3 viewDir = -V;',
+            '  // Restored Classic IMAX Alpine Rock & Snow-Flute Micro-Detail (Sharp Granite vs. Crisp Snow)',
             '  float nBase = fbm3(vWorldPos.xz * 0.14);',
             '  float rockDetail = ridged3(vWorldPos.xz * 0.34 + vec2(vWorldPos.y * 0.16, -vWorldPos.y * 0.12));',
             '  float cragFine = ridged3(vWorldPos.xz * 0.85 + vec2(vWorldPos.y * 0.42));',
             '  float strata = sin(vWorldPos.y * 2.15 + nBase * 6.4) * 0.5 + 0.5;',
-            '  vec3 bump = vec3((rockDetail - 0.5) * 0.68 + (cragFine - 0.5) * 0.34, 0.0, (strata - 0.5) * 0.55);',
-            '  N = normalize(N + bump * (0.70 - clamp(N.y, 0.0, 1.0) * 0.32));',
-            '  vec3 graniteDark = vec3(0.055, 0.080, 0.130);',
-            '  vec3 graniteMid  = vec3(0.175, 0.220, 0.300);',
+            '  vec3 bump = vec3((rockDetail - 0.5) * 0.65 + (cragFine - 0.5) * 0.32, 0.0, (strata - 0.5) * 0.52);',
+            '  N = normalize(N + bump * (0.68 - clamp(N.y, 0.0, 1.0) * 0.32));',
+            '  // Classic Deep Slate-Blue Himalayan Granite & Subtle Natural Mineral Band',
+            '  vec3 graniteDark = vec3(0.06, 0.085, 0.135);',
+            '  vec3 graniteMid  = vec3(0.18, 0.225, 0.305);',
             '  vec3 darkRock = mix(graniteDark, graniteMid, strata * 0.55 + rockDetail * 0.45) * uRockDark;',
-            '  float yellowBand = exp(-pow((vWorldPos.y - 21.5) / 2.2, 2.0)) * 0.26;',
+            '  float yb = (vWorldPos.y - 21.5) / 2.2;',
+            '  float yellowBand = exp(-yb * yb) * 0.26;',
             '  darkRock = mix(darkRock, vec3(0.38, 0.35, 0.31), yellowBand);',
+            '  // Smooth Snow Accumulation on Ledges, Gullies & Sunlit Ridges (Original Prettier Balance)',
             '  float slope = clamp(N.y, 0.0, 1.0);',
             '  float snowAccum = slope * 0.92 + (nBase - 0.48) * 0.28 + (vCavity - 0.5) * 0.42 - cragFine * 0.16;',
             '  float snowMask = smoothstep(0.58 - uSnowBias, 0.84 - uSnowBias * 0.6, snowAccum + smoothstep(14.0, 32.0, vWorldPos.y) * 0.08);',
             '  vec3 snowSun = mix(vec3(0.90, 0.94, 1.0), vec3(0.98, 0.88, 0.80), uWarmRim * 0.42);',
-            '  vec3 snowShadow = vec3(0.16, 0.27, 0.45);',
+            '  vec3 snowShadow = vec3(0.17, 0.28, 0.46);',
             '  float ndl = dot(N, uSunDir);',
             '  float diff = smoothstep(-0.14, 0.88, ndl);',
             '  vec3 skyAmbient = mix(vec3(0.12, 0.20, 0.35), vec3(0.38, 0.52, 0.72), clamp(N.y * 0.5 + 0.5, 0.0, 1.0));',
-            '  vec3 litSnow = mix(snowShadow, snowSun * 0.95, diff);',
+            '  vec3 litSnow = mix(snowShadow, snowSun * 0.94, diff);',
             '  vec3 litRock = darkRock * (skyAmbient * 0.82 + vec3(0.86, 0.90, 0.98) * max(ndl, 0.0) * 1.05);',
             '  vec3 col = mix(litRock, litSnow, snowMask);',
-            '  col *= mix(0.64, 1.05, clamp(vCavity + 0.18, 0.0, 1.0));',
-            '  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);',
+            '  // Ambient Occlusion in Deep Crevices & Couloirs',
+            '  col *= mix(0.66, 1.04, clamp(vCavity + 0.18, 0.0, 1.0));',
+            '  // Soft Polar Aurora Reflection on Snow Peaks Entering Stratosphere',
+            '  col += mix(vec3(0.14, 0.60, 0.68), vec3(0.36, 0.80, 0.96), nBase) * uAuroraGlow * (0.18 + snowMask * 0.42) * (0.45 + slope * 0.55);',
+            '  // Dramatic Sunset Alpenglow / Arctic Rim Light (NaN-safe pow)',
+            '  float fres = pow(max(0.0, 1.0 - max(dot(N, V), 0.0)), 3.2);',
             '  vec3 rimCol = mix(vec3(0.42, 0.66, 0.94), vec3(1.0, 0.68, 0.52), uWarmRim * smoothstep(-0.2, 0.8, N.x));',
-            '  col += rimCol * fres * (0.18 + snowMask * 0.26);',
-            '  // Sky-matched aerial perspective: mountains dissolve naturally into Sunset/Cobalt horizon',
-            '  vec3 aerialFog = mix(vec3(0.28, 0.39, 0.56), vec3(0.17, 0.29, 0.54), uCobaltStrength);',
-            '  aerialFog = mix(aerialFog, vec3(0.86, 0.58, 0.47), smoothstep(-0.15, 0.78, viewDir.x) * 0.58 * uSunsetStrength);',
-            '  vec3 valleyMist = mix(vec3(0.34, 0.45, 0.62), vec3(0.72, 0.56, 0.52), smoothstep(-0.1, 0.8, viewDir.x) * 0.36 * uSunsetStrength);',
-            '  float lowMist = (1.0 - smoothstep(-2.5, 9.5, vWorldPos.y)) * 0.92;',
-            '  float distFog = smoothstep(55.0, 210.0, vDistCam) * 0.82;',
-            '  col = mix(col, valleyMist, clamp(lowMist, 0.0, 0.94));',
-            '  col = mix(col, aerialFog, clamp(distFog, 0.0, 0.92));',
-            '  col = mix(col, vec3(0.018, 0.030, 0.058), uDarken);',
+            '  col += rimCol * fres * (0.18 + snowMask * 0.24);',
+            '  // Seamless Frosty Glacier Mist & Aerial Haze Blending Into the Snowy Glacier Floor (Zero Ocean!)',
+            '  vec3 aerialFog = mix(uFogColor, vec3(0.44, 0.58, 0.80), uCobaltStrength * 0.55);',
+            '  aerialFog = mix(aerialFog, vec3(0.92, 0.68, 0.58), smoothstep(-0.15, 0.78, viewDir.x) * 0.46 * uSunsetStrength);',
+            '  aerialFog = mix(aerialFog, vec3(0.14, 0.44, 0.58), uAuroraGlow * 0.50);',
+            '  vec3 glacierMist = mix(vec3(0.76, 0.84, 0.94), vec3(0.88, 0.78, 0.72), smoothstep(-0.1, 0.8, viewDir.x) * 0.34 * uSunsetStrength);',
+            '  glacierMist = mix(glacierMist, vec3(0.38, 0.72, 0.86), uAuroraGlow * 0.55);',
+            '  float lowMist = (1.0 - smoothstep(-2.4, 5.2, vWorldPos.y)) * 0.72;',
+            '  float distFog = smoothstep(72.0, 260.0, vDistCam) * 0.74;',
+            '  col = mix(col, glacierMist, clamp(lowMist, 0.0, 0.78));',
+            '  col = mix(col, aerialFog, clamp(distFog, 0.0, 0.82));',
+            '  col = mix(col, vec3(0.018, 0.032, 0.062), smoothstep(0.18, 1.0, uDarken));',
             '  gl_FragColor = vec4(col, 1.0);',
             '}'
           ].join('\n')
         });
       }
 
-      // 360° Endless Distant Himalayan Massif Ring (Eliminates "Toy Box" Horizon in Every Direction!)
-      function createInfiniteHimalayanHorizonRing(radius, baseY, peakScale, seedOff, hazeWeight) {
+      // 360° Distant Multi-Layered Himalayan Massifs (Crisp Aerial Perspective -> Zero Toy-Box Horizon!)
+      function createInfiniteHimalayanHorizonRing(radius, baseY, peakScale, seedOff, hazeWeight, orderVal) {
         var segU = 144, segV = 12;
         var geo = new THREE.CylinderGeometry(radius, radius * 1.18, 86, segU, segV, true);
         var pos = geo.attributes.position;
         for (var i = 0; i < pos.count; i++) {
           var vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
           var ang = Math.atan2(vz, vx);
-          var vNorm = (vy + 43.0) / 86.0; // 0 = base below cloud sea, 1 = summit silhouette
-          // Sculpt continuous 360° jagged Himalayan peaks (Lhotse, Nuptse, Makalu, Cho Oyu silhouettes)
+          var vNorm = (vy + 43.0) / 86.0;
           var p1 = cpuRidged(Math.cos(ang) * 3.2 + seedOff, Math.sin(ang) * 3.2 - seedOff, 4);
           var p2 = cpuRidged(Math.cos(ang) * 7.8 - seedOff * 1.3, Math.sin(ang) * 7.8 + seedOff, 3);
           var peakH = (p1 * 0.68 + p2 * 0.32) * peakScale;
-          var newY = baseY - 22.0 + vNorm * (26.0 + peakH);
-          // Slope mountain faces realistically outward from ridge to valley
+          var newY = baseY - 24.0 + vNorm * (26.0 + peakH);
           var radialPush = 1.0 + (1.0 - vNorm) * 0.24 + (p2 - 0.5) * 0.05 * (1.0 - vNorm);
           pos.setXYZ(i, vx * radialPush, newY, vz * radialPush);
         }
@@ -2561,10 +2678,12 @@
 
         var mat = new THREE.ShaderMaterial({
           side: THREE.BackSide,
-          depthWrite: true,
+          transparent: true,
+          depthWrite: false,
           uniforms: {
             uSunsetStrength: { value: 1.0 },
             uCobaltStrength: { value: 0.0 },
+            uAuroraGlow: { value: 0.0 },
             uDarken: { value: 0.0 },
             uHazeWeight: { value: hazeWeight }
           },
@@ -2578,44 +2697,60 @@
             '}'
           ].join('\n'),
           fragmentShader: [
-            'uniform float uSunsetStrength, uCobaltStrength, uDarken, uHazeWeight;',
+            'uniform float uSunsetStrength, uCobaltStrength, uAuroraGlow, uDarken, uHazeWeight;',
             'varying vec3 vWorldPos, vNormalW;',
             GLSL_NOISE_CHUNK,
             'void main(){',
-            '  vec3 N = normalize(vNormalW);',
             '  vec3 viewDir = normalize(vWorldPos - cameraPosition);',
-            '  float ridgeTex = ridged3(vec2(atan(vWorldPos.z, vWorldPos.x) * 14.0, vWorldPos.y * 0.08));',
-            '  float snowBand = smoothstep(8.0, 34.0, vWorldPos.y) * smoothstep(0.32, 0.78, ridgeTex);',
-            '  vec3 rockCol = mix(vec3(0.08, 0.13, 0.24), vec3(0.18, 0.26, 0.42), ridgeTex);',
-            '  vec3 snowCol = mix(vec3(0.58, 0.72, 0.90), vec3(0.96, 0.74, 0.62), smoothstep(-0.1, 0.85, viewDir.x) * 0.65 * uSunsetStrength);',
-            '  vec3 col = mix(rockCol, snowCol, snowBand * 0.78);',
-            '  // Blend smoothly into live atmospheric sky haze',
-            '  vec3 skyHaze = mix(vec3(0.28, 0.39, 0.56), vec3(0.16, 0.28, 0.52), uCobaltStrength);',
-            '  skyHaze = mix(skyHaze, vec3(0.90, 0.60, 0.48), smoothstep(-0.18, 0.76, viewDir.x) * 0.68 * uSunsetStrength);',
-            '  float lowFog = 1.0 - smoothstep(-6.0, 14.0, vWorldPos.y);',
-            '  col = mix(col, skyHaze, clamp(uHazeWeight + lowFog * 0.55, 0.0, 0.92));',
-            '  col = mix(col, vec3(0.018, 0.030, 0.058), uDarken);',
-            '  gl_FragColor = vec4(col, 1.0);',
+            '  float ridgeTex = ridged3(vec2(atan(vWorldPos.z, vWorldPos.x + 0.0001) * 16.0, vWorldPos.y * 0.09));',
+            '  float snowBand = smoothstep(2.0, 26.0, vWorldPos.y) * smoothstep(0.24, 0.74, ridgeTex);',
+            '  vec3 rockCol = mix(vec3(0.18, 0.27, 0.42), vec3(0.36, 0.48, 0.66), ridgeTex);',
+            '  vec3 snowCol = mix(vec3(0.88, 0.94, 1.00), vec3(0.98, 0.84, 0.72), smoothstep(-0.1, 0.85, viewDir.x) * 0.58 * uSunsetStrength);',
+            '  snowCol = mix(snowCol, vec3(0.56, 0.88, 0.96), uAuroraGlow * 0.50);',
+            '  vec3 col = mix(rockCol, snowCol, clamp(snowBand * 0.82 + 0.18, 0.0, 1.0));',
+            '  vec3 skyHaze = mix(vec3(0.58, 0.70, 0.86), vec3(0.46, 0.62, 0.84), uCobaltStrength);',
+            '  skyHaze = mix(skyHaze, vec3(0.92, 0.68, 0.56), smoothstep(-0.18, 0.76, viewDir.x) * 0.58 * uSunsetStrength);',
+            '  skyHaze = mix(skyHaze, vec3(0.20, 0.58, 0.74), uAuroraGlow * 0.52);',
+            '  float lowFog = 1.0 - smoothstep(-6.0, 12.0, vWorldPos.y);',
+            '  col = mix(col, skyHaze, clamp(uHazeWeight + lowFog * 0.58, 0.0, 0.92));',
+            '  float baseFade = smoothstep(-10.0, 2.0, vWorldPos.y);',
+            '  float auroraFade = 1.0 - smoothstep(0.18, 0.88, uAuroraGlow) * 0.78;',
+            '  float spaceFade = 1.0 - smoothstep(0.08, 0.68, uDarken);',
+            '  float alpha = baseFade * auroraFade * spaceFade;',
+            '  if (alpha < 0.01) discard;',
+            '  gl_FragColor = vec4(col, alpha);',
             '}'
           ].join('\n')
         });
 
         var mesh = new THREE.Mesh(geo, mat);
         mesh.frustumCulled = false;
+        mesh.renderOrder = orderVal;
         return mesh;
       }
 
-      // Infinite Horizon-to-Horizon Volumetric Sea of Clouds (Hides All Terrain Borders 100%!)
-      function createInfiniteCloudSea() {
-        var geo = new THREE.CircleGeometry(620, 64);
+      // World-Locked Bright Everest Glacier Snowfield (Matches Reference Ice-White & Glacial-Blue Texture — Smooth & Zero Pixel Blocks!)
+      function createInfiniteGlacierSnowfield() {
+        var geo = new THREE.PlaneGeometry(1400, 1400, 72, 72);
         geo.rotateX(-Math.PI / 2);
+        var pos = geo.attributes.position;
+        for (var i = 0; i < pos.count; i++) {
+          var vx = pos.getX(i), vz = pos.getZ(i);
+          // Subtle flat glacier snowfield undulation (stays a true valley floor, never rises into dark hills)
+          var gentleWave = (cpuNoise(vx * 0.014, vz * 0.014) - 0.5) * 0.75;
+          pos.setY(i, gentleWave);
+        }
+        geo.computeVertexNormals();
+
         var mat = new THREE.ShaderMaterial({
           transparent: true,
+          depthTest: true,
           depthWrite: false,
           uniforms: {
             uTime: { value: 0 },
             uSunsetStrength: { value: 1.0 },
             uCobaltStrength: { value: 0.0 },
+            uAuroraGlow: { value: 0.0 },
             uDarken: { value: 0.0 }
           },
           vertexShader: [
@@ -2623,39 +2758,56 @@
             'void main(){',
             '  vec4 wp = modelMatrix * vec4(position, 1.0);',
             '  vWorldPos = wp.xyz;',
-            '  vRadial = length(position.xz) / 620.0;',
+            '  vRadial = length(position.xz) / 700.0;',
             '  gl_Position = projectionMatrix * viewMatrix * wp;',
             '}'
           ].join('\n'),
           fragmentShader: [
-            'uniform float uTime, uSunsetStrength, uCobaltStrength, uDarken;',
+            'uniform float uTime, uSunsetStrength, uCobaltStrength, uAuroraGlow, uDarken;',
             'varying vec3 vWorldPos; varying float vRadial;',
             GLSL_NOISE_CHUNK,
             'void main(){',
             '  vec3 viewDir = normalize(vWorldPos - cameraPosition);',
-            '  vec2 uv = vWorldPos.xz * 0.011;',
-            '  float c1 = fbm3(uv + vec2(uTime * 0.014, -uTime * 0.008));',
-            '  float c2 = fbm3(uv * 2.35 - vec2(uTime * 0.018, uTime * 0.006));',
-            '  float billow = smoothstep(0.24, 0.82, c1 * 0.65 + c2 * 0.35);',
-            '  vec3 troughCol = mix(vec3(0.14, 0.22, 0.37), vec3(0.09, 0.18, 0.38), uCobaltStrength);',
-            '  vec3 crestCol  = mix(vec3(0.68, 0.78, 0.90), vec3(0.56, 0.68, 0.88), uCobaltStrength);',
-            '  float sunSide = smoothstep(-0.15, 0.80, viewDir.x) * uSunsetStrength;',
-            '  crestCol = mix(crestCol, vec3(0.96, 0.72, 0.60), sunSide * 0.64);',
-            '  vec3 col = mix(troughCol, crestCol, billow);',
-            '  // Dissolve cleanly into horizon mist at far distance',
-            '  vec3 horCol = mix(vec3(0.28, 0.39, 0.56), vec3(0.18, 0.30, 0.56), uCobaltStrength);',
-            '  horCol = mix(horCol, vec3(0.92, 0.62, 0.49), sunSide * 0.68);',
-            '  col = mix(col, horCol, smoothstep(0.28, 0.88, vRadial));',
-            '  col = mix(col, vec3(0.018, 0.030, 0.058), uDarken);',
-            '  float alpha = (1.0 - smoothstep(0.84, 1.0, vRadial)) * (1.0 - smoothstep(0.45, 0.92, uDarken)) * 0.96;',
+            '  vec2 wz = vWorldPos.xz;',
+            '  // Reference-Matched Crisp Icy-White Snowdrifts & Glacial Sky-Blue Streaks (Zero Ocean, Zero Blocky Pixels!)',
+            '  float basin = fbm3(wz * 0.016);',
+            '  float snowWaves = ridged3(wz * vec2(0.11, 0.20) + vec2(basin * 2.1, -basin * 1.4));',
+            '  float crevMacro = ridged3(wz * 0.048 + vec2(basin * 2.3, -basin * 1.6));',
+            '  float crevFine = ridged3(wz * 0.13 + vec2(wz.y * 0.028, -wz.x * 0.022));',
+            '  float detailFade = 1.0 - smoothstep(0.14, 0.62, vRadial);',
+            '  float iceStreak = pow(clamp(crevMacro * 0.60 + crevFine * 0.40 * detailFade, 0.0, 1.0), 2.5);',
+            '  float waveDX = ridged3((wz + vec2(1.6, 0.0)) * vec2(0.11, 0.20) + vec2(basin * 2.1, -basin * 1.4)) - snowWaves;',
+            '  float diff = clamp(0.56 + waveDX * 1.55 * detailFade + (snowWaves - 0.45) * 0.44, 0.0, 1.0);',
+            '  vec3 snowShadow = mix(vec3(0.46, 0.64, 0.88), vec3(0.36, 0.55, 0.82), uCobaltStrength);',
+            '  vec3 snowLit    = mix(vec3(0.96, 0.99, 1.00), vec3(0.92, 0.96, 1.00), uCobaltStrength);',
+            '  float sunSide = smoothstep(-0.15, 0.82, viewDir.x) * uSunsetStrength;',
+            '  snowLit = mix(snowLit, vec3(0.99, 0.90, 0.84), sunSide * 0.36);',
+            '  vec3 snowCol = mix(snowShadow, snowLit, diff);',
+            '  // Luminous sapphire-ice glacier streaks matching Screenshot 215411',
+            '  vec3 glacierIce = mix(vec3(0.24, 0.50, 0.82), vec3(0.56, 0.82, 0.98), diff * 0.60 + 0.30);',
+            '  vec3 col = mix(snowCol, glacierIce, iceStreak * 0.62);',
+            '  // Smooth crystalline snow sheen (smooth vnoise instead of blocky floor() squares!)',
+            '  float sheen = pow(max(0.0, vnoise(wz * 0.52 + vec2(0.3, -0.4))), 5.0) * diff * detailFade;',
+            '  col += vec3(0.94, 0.98, 1.0) * sheen * 0.32;',
+            '  float spindrift = fbm3(wz * 0.024 + vec2(uTime * 0.022, -uTime * 0.009));',
+            '  col = mix(col, mix(vec3(0.94, 0.97, 1.0), vec3(0.98, 0.89, 0.82), sunSide * 0.35), smoothstep(0.54, 0.88, spindrift) * 0.22);',
+            '  col += mix(vec3(0.14, 0.58, 0.68), vec3(0.36, 0.80, 0.96), snowWaves) * uAuroraGlow * (0.28 + 0.34 * diff);',
+            '  vec3 horCol = mix(vec3(0.72, 0.82, 0.93), vec3(0.54, 0.68, 0.86), uCobaltStrength);',
+            '  horCol = mix(horCol, vec3(0.93, 0.76, 0.68), sunSide * 0.44);',
+            '  horCol = mix(horCol, vec3(0.20, 0.56, 0.72), uAuroraGlow * 0.52);',
+            '  col = mix(col, horCol, smoothstep(0.24, 0.84, vRadial));',
+            '  col = mix(col, vec3(0.018, 0.032, 0.062), smoothstep(0.28, 1.0, uDarken));',
+            '  float alpha = (1.0 - smoothstep(0.74, 1.0, vRadial)) * (1.0 - smoothstep(0.22, 0.88, uDarken));',
             '  if (alpha < 0.01) discard;',
             '  gl_FragColor = vec4(col, alpha);',
             '}'
           ].join('\n')
         });
+
         var mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(0, -1.6, 0);
+        mesh.position.set(0, -2.0, -50);
         mesh.frustumCulled = false;
+        mesh.renderOrder = 1;
         return mesh;
       }
 
@@ -2694,6 +2846,7 @@
         var mesh = new THREE.Mesh(geo, mat);
         mesh.position.copy(worldPos);
         mesh.frustumCulled = false;
+        mesh.renderOrder = 0;
         return mesh;
       }
 
@@ -2715,74 +2868,51 @@
       }
 
       function evalPanoramicTwilightHeight(x, z) {
-        var px = x + 2.0, pz = z + 12.0;
-        var mainSummit = 31.0 * Math.exp(-Math.pow(Math.hypot(px * 0.72, pz * 0.92) / 23.0, 1.42));
-        var leftWing = px < 0 ? 18.5 * Math.exp(-Math.pow(Math.abs(pz - px * 0.14) / 9.5, 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 56.0, 1.6)) : 0;
-        var farLeftPeak = 24.5 * Math.exp(-Math.pow(Math.hypot((x + 54.0) * 0.78, (z + 8.0) * 0.85) / 17.5, 1.55));
-        var rightSaddle = px > 0 ? 14.5 * Math.exp(-Math.pow(Math.abs(pz + px * 0.08) / 9.2, 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 58.0, 1.5)) : 0;
-        var rightTwinPeak = 24.5 * Math.exp(-Math.pow(Math.hypot((x - 46.0) * 0.76, (z + 6.0) * 0.85) / 17.5, 1.48));
-        var fgSpire = 17.8 * Math.exp(-Math.pow(Math.hypot((x + 13.5) * 1.08, (z - 8.5) * 1.05) / 7.8, 1.45));
-        var baseH = Math.max(mainSummit, leftWing, farLeftPeak, rightSaddle, rightTwinPeak, fgSpire);
+        // Dramatic Himalayan Windy Pass & Camp 2 (7,790m) Ridge Saddle with Towering Flanking Massifs
+        var passFloor = 10.5 * Math.exp(-Math.pow(x / 18.0, 2.0)) * Math.exp(-Math.pow(z / 42.0, 2.0));
+        var camp2Shoulder = 22.8 * Math.exp(-Math.pow(Math.hypot((x + 12.5) * 0.85, (z - 5.5) * 0.92) / 14.5, 1.55));
+        var leftMassif = 38.5 * Math.exp(-Math.pow(Math.hypot((x + 36.0) * 0.78, (z + 8.0) * 0.76) / 24.0, 1.52));
+        var farLeftPeak = 31.0 * Math.exp(-Math.pow(Math.hypot((x + 76.0) * 0.68, (z - 4.0) * 0.80) / 25.0, 1.55));
+        var rightNorthWall = 40.5 * Math.exp(-Math.pow(Math.hypot((x - 32.0) * 0.80, (z + 12.0) * 0.78) / 23.5, 1.48));
+        var farRightPeak = 32.5 * Math.exp(-Math.pow(Math.hypot((x - 74.0) * 0.68, (z - 2.0) * 0.82) / 26.0, 1.55));
+        var midSpur = 18.8 * Math.exp(-Math.pow(Math.hypot((x - 14.0) * 0.95, (z - 18.0) * 0.95) / 13.0, 1.50));
+        var baseH = Math.max(passFloor, camp2Shoulder, leftMassif, farLeftPeak, rightNorthWall, farRightPeak, midSpur);
         var dm = Math.min(1.0, baseH / 9.5);
-        var h = baseH + cpuRidged(x * 0.078, z * 0.078, 5) * (5.8 * dm) + cpuRidged(x * 0.22, z * 0.22, 3) * (1.7 * dm);
-        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.68, z * 0.92) - 68.0) / 32.0));
+        var h = baseH + cpuRidged(x * 0.082, z * 0.082, 5) * (5.6 * dm) + cpuRidged(x * 0.22, z * 0.22, 3) * (1.7 * dm);
+        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.66, z * 0.92) - 70.0) / 32.0));
         return h * skirt - 11.5;
       }
 
       function evalEverestNorthFaceHeight(x, z) {
+        // Iconic Mount Qomolangma (Everest 8,848.86m) North Face Pyramid, Yellow Band & North-East Ridge
         var px = x + 3.5, pz = z;
-        var dMain = Math.sqrt(Math.pow(px > 0 ? px * 0.62 : px * 0.94, 2) + Math.pow(pz * 0.84, 2));
-        var mainPeak = 31.5 * Math.exp(-Math.pow(dMain / 26.5, 1.48)) - 1.1 * Math.exp(-Math.pow(dMain / 7.5, 2.0)) + 2.8 * Math.exp(-Math.pow((dMain - 3.6) / 4.2, 2.0));
-        var neRidge = px > 0 ? 17.5 * Math.exp(-Math.pow(Math.abs(pz - px * 0.24) / (8.5 + px * 0.22), 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 54.0, 1.5)) : 0;
-        var westShoulder = px < 0 ? 15.0 * Math.exp(-Math.pow(Math.abs(pz + px * 0.18) / (7.5 - px * 0.16), 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 38.0, 1.7)) : 0;
-        var changtse = 24.5 * Math.exp(-Math.pow(Math.hypot((x + 52.0) * 0.78, (z + 8.0) * 0.85) / 18.0, 1.65));
-        var eastWall = 23.0 * Math.exp(-Math.pow(Math.hypot((x - 58.0) * 0.75, (z + 12.0) * 0.85) / 19.0, 1.60));
-        var couloir1 = Math.exp(-Math.pow(((px - 5.0) - pz * 0.45) / 2.2, 2.0)) * Math.exp(-Math.pow(dMain / 22.0, 2.0));
-        var couloir2 = Math.exp(-Math.pow(((px - 14.0) - pz * 0.32) / 2.6, 2.0)) * Math.exp(-Math.pow(dMain / 26.0, 2.0));
-        var warpX = (cpuNoise(x * 0.06, z * 0.06) - 0.5) * 4.5, warpZ = (cpuNoise(x * 0.06 + 9.2, z * 0.06 + 4.1) - 0.5) * 4.5;
-        var baseH = Math.max(mainPeak, neRidge, westShoulder, changtse, eastWall);
-        var dm = Math.min(1.0, baseH / 10.0);
-        var h = baseH + cpuRidged((x + warpX) * 0.075, (z + warpZ) * 0.075, 5) * (6.2 * dm) + cpuRidged(x * 0.22, z * 0.22, 3) * (1.85 * dm) - (couloir1 * 2.4 + couloir2 * 2.1);
-        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.70, z * 0.90) - 70.0) / 32.0));
+        var pyramidCore = 37.5 * Math.exp(-Math.pow(Math.hypot(px * 0.92, pz * 0.96) / 23.5, 1.32));
+        var northEastRidge = 29.5 * Math.exp(-Math.pow(Math.abs(pz - px * 0.58) / 8.8, 1.45)) * Math.exp(-Math.pow((px - 14.0) / 24.0, 2.0));
+        var westRidge = 31.0 * Math.exp(-Math.pow(Math.abs(pz + px * 0.42) / 9.5, 1.45)) * Math.exp(-Math.pow((px + 22.0) / 26.0, 2.0));
+        var camp3Shoulder = 24.2 * Math.exp(-Math.pow(Math.hypot((x - 5.2) * 0.85, (z - 11.6) * 0.88) / 12.5, 1.55));
+        var westShoulderPeak = 34.5 * Math.exp(-Math.pow(Math.hypot((x + 54.0) * 0.74, (z - 12.0) * 0.82) / 24.5, 1.50));
+        var eastFlankPeak = 33.0 * Math.exp(-Math.pow(Math.hypot((x - 56.0) * 0.72, (z + 10.0) * 0.80) / 25.0, 1.50));
+        var farLeft = 26.5 * Math.exp(-Math.pow(Math.hypot((x + 86.0) * 0.68, (z + 6.0) * 0.84) / 24.0, 1.55));
+        var farRight = 27.0 * Math.exp(-Math.pow(Math.hypot((x - 86.0) * 0.68, (z - 4.0) * 0.84) / 24.0, 1.55));
+        var baseH = Math.max(pyramidCore, northEastRidge, westRidge, camp3Shoulder, westShoulderPeak, eastFlankPeak, farLeft, farRight);
+        var dm = Math.min(1.0, baseH / 9.5);
+        var h = baseH + cpuRidged(x * 0.088, z * 0.088, 5) * (5.2 * dm) + cpuRidged(x * 0.25, z * 0.25, 3) * (1.8 * dm);
+        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.68, z * 0.90) - 70.0) / 32.0));
         return h * skirt - 11.5;
       }
 
-      function createImaxQuotePlane(line1, line2, credit, width, height, posVec) {
-        var cv = document.createElement('canvas');
-        cv.width = 2048; cv.height = 640;
-        var ctx = cv.getContext('2d');
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(8, 16, 32, 0.65)'; ctx.shadowBlur = 24;
-        if (line2) {
-          ctx.fillStyle = 'rgba(255,255,255,0.98)'; ctx.font = '500 104px Montserrat, Inter, sans-serif';
-          ctx.fillText(line1, 1024, 215);
-          ctx.fillStyle = 'rgba(235,242,252,0.90)'; ctx.font = '400 94px Montserrat, Inter, sans-serif';
-          ctx.fillText(line2, 1024, 345);
-          ctx.shadowBlur = 10; ctx.fillStyle = 'rgba(220,232,246,0.82)'; ctx.font = '500 30px Montserrat, Inter, sans-serif';
-          ctx.fillText(credit, 1024, 444);
-        } else {
-          ctx.fillStyle = 'rgba(255,255,255,0.98)'; ctx.font = '600 128px Montserrat, Inter, sans-serif';
-          ctx.fillText(line1, 1024, 275);
-          ctx.shadowBlur = 12; ctx.fillStyle = 'rgba(226,236,248,0.86)'; ctx.font = '500 32px Montserrat, Inter, sans-serif';
-          ctx.fillText(credit, 1024, 385);
-        }
-        var tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
-        var mesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(width, height),
-          new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.0, depthWrite: false })
-        );
-        mesh.position.copy(posVec);
-        mesh.visible = false;
-        mesh.frustumCulled = false;
-        return mesh;
-      }
-
+      // Iconic High-Altitude Everest Jet-Stream Snow Plume whipping off the True Pyramid Peak
       function createSummitSnowPlume() {
-        var count = 640;
+        var count = 960;
         var pos = new Float32Array(count * 3), seeds = new Float32Array(count * 3);
+        var summitWorldY = evalEverestNorthFaceHeight(-3.5, 0.0) - 1.5;
         for (var i = 0; i < count; i++) {
-          pos[i * 3] = -3.5; pos[i * 3 + 1] = 24.0; pos[i * 3 + 2] = -72.0;
-          seeds[i * 3] = Math.random(); seeds[i * 3 + 1] = Math.random(); seeds[i * 3 + 2] = 0.5 + Math.random();
+          pos[i * 3] = -3.5 + (Math.random() - 0.5) * 1.4;
+          pos[i * 3 + 1] = summitWorldY - 0.4 + Math.random() * 1.0;
+          pos[i * 3 + 2] = -72.0 + (Math.random() - 0.5) * 1.6;
+          seeds[i * 3] = Math.random();
+          seeds[i * 3 + 1] = Math.random();
+          seeds[i * 3 + 2] = 0.65 + Math.random() * 0.85;
         }
         var geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -2792,18 +2922,21 @@
           vertexShader: [
             'attribute vec3 aSeed; uniform float uTime; varying float vAlpha;',
             'void main(){',
-            '  float life = fract(aSeed.x + uTime * (0.14 * aSeed.z));',
-            '  vec3 p = position + vec3(life * 28.0 + sin(life * 5.0 + aSeed.y * 6.28) * 1.4, sin(life * 3.14) * 3.8 - life * 2.2 + (aSeed.y - 0.5) * 2.2, (aSeed.y - 0.5) * (2.0 + life * 12.0));',
-            '  vAlpha = sin(life * 3.14159) * 0.42;',
+            '  float life = fract(aSeed.x + uTime * (0.20 * aSeed.z));',
+            '  // Sharp Jet Stream banner plume whipping fast rightward & slightly upward off the 8,848m crest',
+            '  float spread = 0.7 + life * life * 11.5;',
+            '  vec3 p = position + vec3(life * 44.0 + sin(life * 7.0 + aSeed.y * 6.28) * 1.2, life * 4.2 + sin(life * 3.14) * 2.2 + (aSeed.y - 0.5) * spread * 0.45, (aSeed.y - 0.5) * spread * 0.85);',
+            '  vAlpha = smoothstep(0.0, 0.14, life) * (1.0 - smoothstep(0.45, 1.0, life)) * 0.54;',
             '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
-            '  gl_PointSize = clamp((180.0 * (0.6 + life * 1.4)) / max(-mv.z, 1.0), 2.0, 24.0);',
+            '  gl_PointSize = clamp((210.0 * (0.45 + life * 1.75)) / max(-mv.z, 1.0), 2.4, 30.0);',
             '  gl_Position = projectionMatrix * mv;',
             '}'
           ].join('\n'),
-          fragmentShader: 'varying float vAlpha; void main(){ float d = length(gl_PointCoord - 0.5); if(d > 0.5) discard; gl_FragColor = vec4(0.88, 0.94, 1.0, smoothstep(0.5, 0.05, d) * vAlpha); }'
+          fragmentShader: 'varying float vAlpha; void main(){ float d = length(gl_PointCoord - 0.5); if(d > 0.5) discard; gl_FragColor = vec4(0.95, 0.98, 1.0, pow(smoothstep(0.5, 0.04, d), 1.4) * vAlpha); }'
         });
         var pts = new THREE.Points(geo, mat);
         pts.frustumCulled = false;
+        pts.renderOrder = 2;
         return pts;
       }
 
@@ -2834,10 +2967,11 @@
             '  gl_Position = projectionMatrix * mv;',
             '}'
           ].join('\n'),
-          fragmentShader: 'uniform float uOpacity; varying float vAlpha; void main(){ float r = length(gl_PointCoord - 0.5); if(r > 0.5) discard; gl_FragColor = vec4(0.90, 0.96, 1.0, pow(1.0 - r * 2.0, 1.8) * vAlpha * uOpacity); }'
+          fragmentShader: 'uniform float uOpacity; varying float vAlpha; void main(){ float r = length(gl_PointCoord - 0.5); if(r > 0.5) discard; gl_FragColor = vec4(0.92, 0.97, 1.0, pow(max(0.0, 1.0 - r * 2.0), 1.8) * vAlpha * uOpacity); }'
         });
         var pts = new THREE.Points(geo, mat);
         pts.frustumCulled = false;
+        pts.renderOrder = 2;
         return pts;
       }
 
@@ -2846,17 +2980,20 @@
         skyDome = createImaxSkyDome();
         himalayaGroup.add(skyDome);
 
-        // 360° Two-Tier Distant Himalayan Horizon Ranges + Infinite Sea of Clouds (Zero Toy-Box Edges!)
-        horizonRingInner = createInfiniteHimalayanHorizonRing(235, -2.0, 44.0, 1.7, 0.38);
-        himalayaGroup.add(horizonRingInner);
-        horizonRingOuter = createInfiniteHimalayanHorizonRing(375, 4.0, 62.0, 5.3, 0.68);
+        // 360° Two-Tier Distant Snow-Capped Himalayan Rings (Proper Back-to-Front Transparent Fade)
+        horizonRingOuter = createInfiniteHimalayanHorizonRing(375, -2.0, 46.0, 5.3, 0.65, -3);
         himalayaGroup.add(horizonRingOuter);
-        cloudSeaMesh = createInfiniteCloudSea();
-        himalayaGroup.add(cloudSeaMesh);
+        horizonRingInner = createInfiniteHimalayanHorizonRing(235, -6.0, 34.0, 1.7, 0.36, -2);
+        himalayaGroup.add(horizonRingInner);
 
+        // World-Locked North Col & Rongbuk Glacier Floor (ZERO Ocean Waves!)
+        glacierSnowMesh = createInfiniteGlacierSnowfield();
+        himalayaGroup.add(glacierSnowMesh);
+
+        // Classic IMAX Mountain Material Presets (Original Look + Frosty Glacier Mist Matching Snowfield)
         ridgeMesh = buildTerrainMeshFromEval(
           260, 176, 154, 118, evalKnifeEdgeSunsetHeight,
-          createHimalayanTerrainMaterial(new THREE.Vector3(0.64, 0.44, -0.62), 0x3c4d66, -0.05, 0.92, 0.95),
+          createHimalayanTerrainMaterial(new THREE.Vector3(0.64, 0.44, -0.62), 0x6c84a2, -0.05, 0.92, 0.95),
           new THREE.Vector3(0, -1.5, 65)
         );
         himalayaGroup.add(ridgeMesh);
@@ -2865,36 +3002,34 @@
 
         panoramaMesh = buildTerrainMeshFromEval(
           284, 180, 156, 118, evalPanoramicTwilightHeight,
-          createHimalayanTerrainMaterial(new THREE.Vector3(-0.62, 0.54, 0.56), 0x1e355e, 0.02, 0.88, 0.22),
+          createHimalayanTerrainMaterial(new THREE.Vector3(-0.62, 0.54, 0.56), 0x4c6e9c, 0.02, 0.88, 0.22),
           new THREE.Vector3(0, -1.5, -6)
         );
         himalayaGroup.add(panoramaMesh);
-        // Positioned ahead along the Cloud Sea so it frames cleanly right as Camera cuts into Drone FPV
         panoramaTextMesh = createImaxQuotePlane('“BREATHTAKING”', '', 'CENTER OF EXCELLENCE  •  EST. 1989 → 2027', 26, 8.2, new THREE.Vector3(-1.4, 23.2, -32.0));
         himalayaGroup.add(panoramaTextMesh);
 
         everestMesh = buildTerrainMeshFromEval(
           272, 186, 166, 128, evalEverestNorthFaceHeight,
-          createHimalayanTerrainMaterial(new THREE.Vector3(-0.66, 0.52, 0.54), 0x2e476b, -0.08, 0.96, 0.14),
+          createHimalayanTerrainMaterial(new THREE.Vector3(-0.66, 0.52, 0.54), 0x5576a0, -0.08, 0.96, 0.14),
           new THREE.Vector3(0, -1.5, -72)
         );
         himalayaGroup.add(everestMesh);
-        // Positioned cleanly above Everest North Face with generous clearance below top HUD pills
         inCloudTextMesh = createImaxQuotePlane('“ORGAN CLOUD 2.0', 'ONE DONOR. EIGHT LIVES.”', 'RAJAVITHI HOSPITAL  •  MOUNT EVEREST 8,848.86M', 24, 7.6, new THREE.Vector3(-2.0, 23.2, -72.0));
         himalayaGroup.add(inCloudTextMesh);
 
         cloudPlanes = [];
         var cloudSpecs = [
-          { x: -12, y:  6.2, z:  72, w: 48, h: 22, op: 0.72, tint: 0xcbd8e8, seed: 0.4 },
-          { x:  14, y:  5.2, z:  69, w: 50, h: 24, op: 0.68, tint: 0xdcccd4, seed: 0.9 },
-          { x:   0, y:  8.5, z:  56, w: 66, h: 22, op: 0.65, tint: 0xd8dfe8, seed: 1.5 },
-          { x:   2, y: 19.5, z:  38, w: 66, h: 32, op: 0.64, tint: 0xc0d4ec, seed: 2.1 },
-          { x: -16, y:  2.2, z:  14, w: 56, h: 26, op: 0.78, tint: 0xaec2de, seed: 2.8 },
-          { x:  16, y:  2.8, z:  12, w: 58, h: 28, op: 0.75, tint: 0x9eb4d6, seed: 3.3 },
-          { x:  -2, y: 22.0, z: -34, w: 68, h: 32, op: 0.62, tint: 0xc8daf0, seed: 5.1 },
-          { x: -16, y:  3.2, z: -55, w: 46, h: 28, op: 0.72, tint: 0xc2d4e8, seed: 5.8 },
-          { x:  21, y:  4.5, z: -58, w: 48, h: 28, op: 0.64, tint: 0xb5c9e0, seed: 7.1 },
-          { x:  -2, y: 29.0, z: -96, w: 64, h: 30, op: 0.46, tint: 0x99d6ea, seed: 8.4 }
+          { x: -12, y:  6.2, z:  72, w: 48, h: 22, op: 0.62, tint: 0xdce6f2, seed: 0.4 },
+          { x:  14, y:  5.2, z:  69, w: 50, h: 24, op: 0.58, tint: 0xe8d8dc, seed: 0.9 },
+          { x:   0, y:  8.5, z:  56, w: 66, h: 22, op: 0.56, tint: 0xe2eaf2, seed: 1.5 },
+          { x:   2, y: 19.5, z:  38, w: 66, h: 32, op: 0.54, tint: 0xd0e0f2, seed: 2.1 },
+          { x: -16, y:  2.2, z:  14, w: 56, h: 26, op: 0.64, tint: 0xc8daf0, seed: 2.8 },
+          { x:  16, y:  2.8, z:  12, w: 58, h: 28, op: 0.62, tint: 0xbcd0e8, seed: 3.3 },
+          { x:  -2, y: 22.0, z: -34, w: 68, h: 32, op: 0.54, tint: 0xd4e4f6, seed: 5.1 },
+          { x: -16, y:  3.2, z: -55, w: 46, h: 28, op: 0.58, tint: 0xd0e0f2, seed: 5.8 },
+          { x:  21, y:  4.5, z: -58, w: 48, h: 28, op: 0.52, tint: 0xc4d6ea, seed: 7.1 },
+          { x:  -2, y: 29.0, z: -96, w: 64, h: 30, op: 0.42, tint: 0xaadcee, seed: 8.4 }
         ];
         for (var c = 0; c < cloudSpecs.length; c++) {
           var cs = cloudSpecs[c];
@@ -2914,10 +3049,11 @@
       }
 
       // ======================================================================
-      // 6. STRATOSPHERE AURORA BRIDGE (SEAMLESS EMOTIONAL LINK EVEREST -> HEART)
+      // 6. STRATOSPHERE POLAR AURORA BRIDGE
       // ======================================================================
       function buildStratosphereAuroraBridge() {
         bridgeGroup = new THREE.Group();
+        bridgeGroup.renderOrder = 3;
         auroraRibbons = [];
 
         var auroraVert = [
@@ -2933,8 +3069,8 @@
         var auroraFrag = [
           'uniform float uTime, uOpacity, uSeed; uniform vec3 uColA, uColB; varying vec2 vUv;',
           'void main(){',
-          '  float rays = pow(0.5 + 0.5 * sin(vUv.x * 26.0 + uTime * 0.9 + uSeed * 4.0), 3.0);',
-          '  float rays2 = pow(0.5 + 0.5 * sin(vUv.x * 44.0 - uTime * 0.65 + uSeed), 4.0);',
+          '  float rays = pow(max(0.0, 0.5 + 0.5 * sin(vUv.x * 26.0 + uTime * 0.9 + uSeed * 4.0)), 3.0);',
+          '  float rays2 = pow(max(0.0, 0.5 + 0.5 * sin(vUv.x * 44.0 - uTime * 0.65 + uSeed)), 4.0);',
           '  float vertFade = smoothstep(0.0, 0.28, vUv.y) * (1.0 - smoothstep(0.52, 1.0, vUv.y));',
           '  float edgeFade = smoothstep(0.0, 0.16, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));',
           '  vec3 col = mix(uColA, uColB, clamp(vUv.y * 1.15 + rays2 * 0.35, 0.0, 1.0));',
@@ -2962,11 +3098,11 @@
           var rMesh = new THREE.Mesh(new THREE.PlaneGeometry(rs.w, rs.h, 28, 6), rMat);
           rMesh.position.set(rs.x, rs.y, rs.z); rMesh.rotation.y = rs.ry;
           rMesh.frustumCulled = false;
+          rMesh.renderOrder = 3;
           bridgeGroup.add(rMesh);
           auroraRibbons.push(rMat);
         }
 
-        // 5 Concentric Luminous Prism Corridor Rings
         bridgeRings = [];
         for (var g = 0; g < 5; g++) {
           var gMat = new THREE.MeshBasicMaterial({
@@ -2975,11 +3111,11 @@
           });
           var gMesh = new THREE.Mesh(new THREE.TorusGeometry(11.5 - g * 0.9, 0.045, 10, 64), gMat);
           gMesh.position.set(0, 26.5 - g * 2.5, -96.0 - g * 9.8);
+          gMesh.renderOrder = 3;
           bridgeGroup.add(gMesh);
           bridgeRings.push({ mesh: gMesh, mat: gMat, idx: g });
         }
 
-        // Stratosphere Starfield (900 Stars)
         var stCnt = 900;
         var stPos = new Float32Array(stCnt * 3);
         for (var s = 0; s < stCnt; s++) {
@@ -2992,9 +3128,9 @@
         bridgeStars = new THREE.Points(stGeo, new THREE.PointsMaterial({
           color: 0xe0f2fe, size: 0.22, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
         }));
+        bridgeStars.renderOrder = 3;
         bridgeGroup.add(bridgeStars);
 
-        // 480 Streaming Stardust Motes
         var strCnt = 480;
         var strPos = new Float32Array(strCnt * 3);
         for (var k = 0; k < strCnt; k++) {
@@ -3008,17 +3144,17 @@
         bridgeStreamPoints = new THREE.Points(strGeo, new THREE.PointsMaterial({
           map: createSoftGlowTex(), color: 0x7dd3fc, size: 0.45, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
         }));
+        bridgeStreamPoints.renderOrder = 3;
         bridgeGroup.add(bridgeStreamPoints);
 
-        // Pulsing Heart Beacon Ahead
         bridgeBeacon = new THREE.Sprite(new THREE.SpriteMaterial({
           map: createSoftGlowTex(), color: 0x7dd3fc, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
         }));
         bridgeBeacon.position.set(0, 14.2, -148.0);
         bridgeBeacon.scale.set(22, 22, 1);
+        bridgeBeacon.renderOrder = 3;
         bridgeGroup.add(bridgeBeacon);
 
-        // Sized cleanly so it never clips screen edges
         bridgeTextMesh = createImaxQuotePlane('“FROM THE SUMMIT', 'TO THE GIFT OF LIFE”', '1 DONOR  =  8 LIVES  •  RAJAVITHI HOSPITAL', 22, 6.9, new THREE.Vector3(0.0, 23.2, -114.0));
         bridgeGroup.add(bridgeTextMesh);
 
@@ -3027,7 +3163,7 @@
       }
 
       // ======================================================================
-      // 7. BRILLIANT-CUT DIAMOND CRYSTAL HEART & 2026 SPATIAL PORTAL CHAMBER
+      // 7. BRILLIANT-CUT DIAMOND CRYSTAL HEART & SPATIAL PORTAL CHAMBER
       // ======================================================================
       function createBrilliantDiamondHeartGeo() {
         var outline = [], segs = 32;
@@ -3088,7 +3224,7 @@
             '  vec3 N = normalize(vNormalW) * (gl_FrontFacing ? 1.0 : -1.0);',
             '  vec3 V = normalize(cameraPosition - vWorldPos);',
             '  float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);',
-            '  float fresnel = pow(1.0 - ndv, 2.8);',
+            '  float fresnel = pow(max(0.0, 1.0 - ndv), 2.8);',
             '  vec3 dispCol = vec3(envSample(refract(-V, N, 1.0/2.38)).r, envSample(refract(-V, N, 1.0/2.42)).g, envSample(refract(-V, N, 1.0/2.47)).b);',
             '  vec3 reflDir = reflect(-V, N);',
             '  float facetAngle = dot(N, normalize(vec3(sin(uTime * 0.6), 0.7, cos(uTime * 0.6))));',
@@ -3120,6 +3256,7 @@
 
       function buildDiamondCrystalHeart() {
         diamondGroup = new THREE.Group();
+        diamondGroup.renderOrder = 4;
         var heartGeo = createBrilliantDiamondHeartGeo();
 
         diamondInnerMesh = new THREE.Mesh(heartGeo, createDiamondShaderMat(true));
@@ -3182,7 +3319,6 @@
         heartLight = new THREE.PointLight(0x7dd3fc, 2.2, 42);
         diamondGroup.add(heartLight);
 
-        // Dual 3D Shockwave Rings triggered when AERO-AI X1 Fuses with the Crystal Diamond Heart
         heartImpactRing = new THREE.Mesh(
           new THREE.TorusGeometry(3.2, 0.14, 12, 72),
           new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
@@ -3205,6 +3341,7 @@
 
       function buildSpatialPortalChamber() {
         portal3DGroup = new THREE.Group();
+        portal3DGroup.renderOrder = 5;
         portalRings = [];
         [
           { r: 8.6, tube: 0.095, hex: PORTALS[0].accentHex, op: 0.72 },
@@ -3237,7 +3374,7 @@
       }
 
       // ======================================================================
-      // 8. 60 FPS UNIFIED POST-PROCESSING PIPELINE (ACTIVE FROM FRAME 00:00!)
+      // 8. 60 FPS UNIFIED POST-PROCESSING PIPELINE
       // ======================================================================
       function initPostPipeline(w, h) {
         var pr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -3334,7 +3471,6 @@
 
           postQuad.material = matExtract;
           matExtract.uniforms.tDiffuse.value = rtScene.texture;
-          // Keep highlight threshold balanced so Aurora -> Diamond Heart never blows out to white
           matExtract.uniforms.uThreshold.value = 0.90 - darkFactor * 0.18;
           renderer.setRenderTarget(rtBright);
           renderer.render(postScene, postCam);
@@ -3352,7 +3488,6 @@
           postQuad.material = matComposite;
           matComposite.uniforms.tScene.value = rtScene.texture;
           matComposite.uniforms.tBloom.value = rtBlurV.texture;
-          // Cap combined Bloom strength cleanly during Aurora -> Diamond Heart handoff
           matComposite.uniforms.uBloomStrength.value = Math.min(0.36, 0.14 + auroraEnv * 0.12 + darkFactor * 0.18);
           matComposite.uniforms.uChromatic.value = 0.0006 + Math.min(0.0036, state.scrollVel * 0.011);
           matComposite.uniforms.uWarmGrade.value = warmGrade;
@@ -3368,21 +3503,21 @@
       }
 
       // ======================================================================
-      // 9. SAFE HIGH-CLEARANCE CAMERA SPLINES & RESPONSIVE MOBILE FRAMING
+      // 9. CAMERA SPLINES, RESPONSIVE MOBILE FRAMING & UNIFIED FLIGHT PATH
       // ======================================================================
       function initCameraPaths() {
         camSpline = new THREE.CatmullRomCurve3([
-          new THREE.Vector3( 1.2, 16.6,   92.0), // 0.00: Seamless handoff behind AERO-AI X1 over sunset ridge
-          new THREE.Vector3( 0.8, 19.8,   74.0), // 0.11: Climb over Knife-Edge Sunset Ridge
-          new THREE.Vector3(-0.6, 26.2,   48.0), // 0.22: Pass "A VISION OF LIFE BEYOND LIMITS" into Twilight
-          new THREE.Vector3(-1.4, 31.5,   12.0), // 0.34: High clearance over Cobalt Panorama (Zero terrain clip)
-          new THREE.Vector3(-1.8, 30.8,  -18.0), // 0.45: Glide past "BREATHTAKING" above cloud sea
-          new THREE.Vector3(-1.6, 25.4,  -46.0), // 0.56: Dramatic low-sweep approach toward Everest North Face
-          new THREE.Vector3(-1.2, 34.6,  -73.0), // 0.66: Crest safely over Mount Everest summit & snow plume
-          new THREE.Vector3( 0.0, 27.5,  -98.0), // 0.74: Enter Stratosphere Polar Aurora Corridor
-          new THREE.Vector3( 0.0, 21.0, -118.0), // 0.81: Glide through Prism Rings & Aurora Bridge Quote
-          new THREE.Vector3( 0.0, 15.2, -133.5), // 0.89: 85mm Macro Diamond Crystal Heart Showcase
-          new THREE.Vector3( 0.0, 11.4, -182.0)  // 1.00: 2026 Liquid-Glass 3-Portal Chamber (Heart spins at z=-202)
+          new THREE.Vector3( 1.2, 16.6,   92.0),
+          new THREE.Vector3( 0.8, 19.8,   74.0),
+          new THREE.Vector3(-0.6, 26.2,   48.0),
+          new THREE.Vector3(-1.4, 31.5,   12.0),
+          new THREE.Vector3(-1.8, 30.8,  -18.0),
+          new THREE.Vector3(-1.6, 25.4,  -46.0),
+          new THREE.Vector3(-1.2, 34.6,  -73.0),
+          new THREE.Vector3( 0.0, 27.5,  -98.0),
+          new THREE.Vector3( 0.0, 21.0, -118.0),
+          new THREE.Vector3( 0.0, 15.2, -133.5),
+          new THREE.Vector3( 0.0, 11.4, -182.0)
         ]);
 
         lookSpline = new THREE.CatmullRomCurve3([
@@ -3407,7 +3542,6 @@
         return w / Math.max(1, h);
       }
 
-      // Keeps desktop FOV 100% unchanged while widening portrait mobile FOV cleanly so scenes never crop
       function getResponsiveFov(baseFov) {
         var asp = getViewportAspect();
         if (asp >= 1.05) return baseFov;
@@ -3415,7 +3549,6 @@
         return Math.min(62, baseFov + portraitT * 17.0);
       }
 
-      // Mathematically fits the full AERO-AI X1 wingspan with balanced left/right breathing margins on every phone width
       function getIdleCamZ() {
         var asp = getViewportAspect();
         var fovRad = (getResponsiveFov(40) * Math.PI) / 180;
@@ -3425,7 +3558,6 @@
         return 96.6 + dist;
       }
 
-      // Adjusts 3D in-mist quote planes on narrow portrait phones so typography never clips off left/right edges
       function syncResponsiveSceneScale() {
         var asp = getViewportAspect();
         var textScale = asp < 0.95 ? Math.max(0.56, Math.min(0.92, asp * 1.12)) : 1.0;
@@ -3434,38 +3566,6 @@
         });
       }
 
-      function computeProDronePoseForCamera(camObj, p, t, outPos, outLook) {
-        camObj.updateMatrixWorld();
-        camFwdTmp.set(0, 0, -1).transformDirection(camObj.matrixWorld).normalize();
-        camRightTmp.set(1, 0, 0).transformDirection(camObj.matrixWorld).normalize();
-        camUpTmp.set(0, 1, 0).transformDirection(camObj.matrixWorld).normalize();
-
-        var asp = getViewportAspect();
-        var portraitT = asp < 1.0 ? Math.max(0, Math.min(1, (1.0 - asp) / 0.58)) : 0.0;
-
-        // Dip gently lower during p < 0.085 so drone frames cleanly BELOW "ORGAN CLOUD 2.0"
-        var titleClear = 1.0 - Math.max(0, Math.min(1, (p - 0.055) / 0.05));
-        var exitRaw = Math.max(0, Math.min(1, (p - 0.66) / 0.08));
-        var exitBoost = exitRaw * exitRaw * (3 - 2 * exitRaw);
-
-        var aheadDist = 8.4 + portraitT * 3.6 + Math.sin(p * Math.PI * 3.0) * 0.55 + exitBoost * 11.0;
-        var weaveAmp = 1.28 * (1.0 - portraitT * 0.58);
-        var lateralWeave = Math.sin(p * Math.PI * 4.6) * (weaveAmp * (1.0 - titleClear * 0.85) * (1.0 - exitBoost * 0.7));
-        var vertOffset = -1.28 - portraitT * 0.45 - titleClear * 0.52 + Math.sin(t * 1.45) * 0.09 + exitBoost * 1.5;
-
-        outPos.copy(camObj.position)
-          .addScaledVector(camFwdTmp, aheadDist)
-          .addScaledVector(camRightTmp, lateralWeave)
-          .addScaledVector(camUpTmp, vertOffset);
-
-        var leadWeave = Math.cos(p * Math.PI * 4.6) * (0.45 * (1.0 - portraitT * 0.55)) * (1.0 - titleClear * 0.85);
-        outLook.copy(outPos)
-          .addScaledVector(camFwdTmp, 14.0)
-          .addScaledVector(camRightTmp, leadWeave)
-          .addScaledVector(camUpTmp, -0.35 + exitBoost * 0.85);
-      }
-
-      // Single Unified Continuous Flight Path for AERO-AI X1 (Zero Jumps Across ALL 4 Camera Angles!)
       function evalHeroDronePose(p, t, outPos, outLook) {
         var asp = getViewportAspect();
         var portraitT = asp < 1.0 ? Math.max(0, Math.min(1, (1.0 - asp) / 0.58)) : 0.0;
@@ -3496,9 +3596,8 @@
         scene.background = new THREE.Color(0x0b1a3d);
 
         var initFov = getResponsiveFov(40);
-        camera = new THREE.PerspectiveCamera(initFov, w / Math.max(1, h), 0.1, 950);
-        // PerspectiveCamera dummy ensures lookAt() faces -Z identically to main camera (NEVER flips 180°!)
-        dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 950);
+        camera = new THREE.PerspectiveCamera(initFov, w / Math.max(1, h), 0.1, 1050);
+        dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 1050);
 
         var initIdleZ = getIdleCamZ();
         currentCamPos = new THREE.Vector3(1.2, 16.6, initIdleZ);
@@ -3517,6 +3616,7 @@
         tmpV2 = new THREE.Vector3();
         tmpV3 = new THREE.Vector3();
         tmpV4 = new THREE.Vector3();
+        activeSunDir = new THREE.Vector3(0.74, 0.44, -0.34).normalize();
         camFwdTmp = new THREE.Vector3();
         camRightTmp = new THREE.Vector3();
         camUpTmp = new THREE.Vector3();
@@ -3527,17 +3627,35 @@
         renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setSize(w, h);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.02;
+        renderer.toneMappingExposure = 0.96;
         host.innerHTML = '';
         host.appendChild(renderer.domElement);
 
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.12));
-        sunLight = new THREE.DirectionalLight(0xffebd6, 1.32);
-        sunLight.position.set(6.0, 8.2, 5.5);
+        // Environmentally-Matched Alpine Lighting (Cool Sky Top, Deep Glacier Shadow Bottom, Dynamic Directional Sun with Self-Shadows)
+        hemiLight = new THREE.HemisphereLight(0x7ca6d8, 0x1c3152, 0.72);
+        scene.add(hemiLight);
+
+        sunLight = new THREE.DirectionalLight(0xffcb9c, 1.78);
+        sunLight.position.set(8.0, 20.0, 92.0);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 512;
+        sunLight.shadow.mapSize.height = 512;
+        sunLight.shadow.camera.near = 1.0;
+        sunLight.shadow.camera.far = 22.0;
+        sunLight.shadow.camera.left = -2.8;
+        sunLight.shadow.camera.right = 2.8;
+        sunLight.shadow.camera.top = 2.8;
+        sunLight.shadow.camera.bottom = -2.8;
+        sunLight.shadow.bias = -0.0012;
+        sunLight.shadow.normalBias = 0.018;
         scene.add(sunLight);
-        fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.65);
-        fillLight.position.set(-5.0, 3.0, 4.0);
+        scene.add(sunLight.target);
+
+        fillLight = new THREE.DirectionalLight(0x5288c4, 0.52);
+        fillLight.position.set(-7.0, 3.0, 6.0);
         scene.add(fillLight);
 
         createDroneStudio();
@@ -3549,7 +3667,6 @@
         initPostPipeline(w, h);
         syncResponsiveSceneScale();
 
-        // Pre-compile all shaders + post-processing during boot -> zero stutter on launch!
         try {
           himalayaGroup.visible = true;
           bridgeGroup.visible = true;
@@ -3564,7 +3681,7 @@
       }
 
       // ======================================================================
-      // 10. TAKEOFF TRIGGER & SEAMLESS CINEMA HANDOFF
+      // 10. AMBIENT BATTERY CHARGE-TO-GO & SEAMLESS TAKEOFF HANDOFF
       // ======================================================================
       function updateAmbientChargeUI(pct01) {
         var wrap = document.getElementById('ambientChargeWrap');
@@ -3598,7 +3715,6 @@
 
       function triggerDroneTakeoff(withVoice) {
         if (state.phase !== 'studio_idle') return;
-        // Snap battery indicator to 100% GO immediately if tapped while still charging
         if (!state.chargeReady) {
           state.chargeProgress = 1.0;
           updateAmbientChargeUI(1.0);
@@ -3640,14 +3756,13 @@
         if (droneTrailPoints) {
           droneTrailPoints.visible = true;
           for (var ti = 0; ti < droneTrailPositions.length; ti += 3) {
-            droneTrailPositions[ti] = droneRig.position.x;
-            droneTrailPositions[ti + 1] = droneRig.position.y;
-            droneTrailPositions[ti + 2] = droneRig.position.z;
+            droneTrailPositions[ti] = 0;
+            droneTrailPositions[ti + 1] = -9999;
+            droneTrailPositions[ti + 2] = 0;
           }
           droneTrailPoints.geometry.attributes.position.needsUpdate = true;
         }
 
-        // Carry forward momentum seamlessly out of takeoff -> ZERO pause or stall at "ORGAN CLOUD 2.0"!
         state.progress = 0.0;
         state.midProgress = 0.002;
         state.targetProgress = 0.005;
@@ -3784,7 +3899,6 @@
       // 12. STORY OVERLAY & 60 FPS CINEMA ANIMATION LOOP
       // ======================================================================
       function updateStoryUI(p) {
-        // Scene 01 Monumental Title fades out completely by p = 0.085 (Zero overlap with 3D ridge quote!)
         var capRidge = document.getElementById('captionRidgeHero');
         if (capRidge) {
           var rIn = Math.min(1.0, state.cinemaElapsed / 0.72);
@@ -3795,7 +3909,6 @@
           capRidge.style.transform = 'translateY(' + ((1 - rOp) * 14).toFixed(1) + 'px) scale(' + rScale.toFixed(4) + ')';
         }
 
-        // Diamond Heart Caption (0.72 -> 0.88)
         var capH = document.getElementById('captionHeart');
         if (capH) {
           var hOp = (p > 0.72 && p < 0.88) ? Math.min((p - 0.72) / 0.045, (0.88 - p) / 0.045, 1.0) : 0;
@@ -3803,7 +3916,6 @@
           capH.style.transform = 'translateY(' + ((1 - hOp) * 16).toFixed(1) + 'px)';
         }
 
-        // 2026 Liquid-Glass 3-Portal Showcase (0.91 -> 1.00)
         var po = document.getElementById('portalsOverlay');
         if (po) {
           var pOp = Math.max(0, Math.min(1, (p - 0.91) / 0.07));
@@ -3835,19 +3947,18 @@
           var lEl = document.getElementById('lensReadout');
           if (lEl) lEl.textContent = lensStr;
         }
-
-        var altStr = shot === 'chase' ? 'ALT 7,920M • SUNSET RIDGE'
-          : (shot === 'flyby' ? 'ALT 8,450M • DRONE FLY-BY'
-          : (shot === 'fpv' ? 'ALT 8,848.86M • EVEREST FPV'
-          : (shot === 'impact' ? 'ALT 12,400M • FUSION TRAJECTORY'
-          : (p < 0.90 ? 'REFRACTION n=2.417' : 'ORGAN CLOUD 2.0'))));
+        var altStr = p < 0.165 ? 'ALT 7,028M • NORTH COL GLACIER'
+          : (p < 0.36 ? 'ALT 7,790M • CAMP 2 RIDGE'
+          : (p < 0.50 ? 'ALT 8,400M • YELLOW BAND'
+          : (p < 0.595 ? 'ALT 8,848.86M • SUMMIT TRAVERSE'
+          : (p < 0.735 ? 'ALT 12,400M • AURORA FUSION'
+          : (p < 0.90 ? 'REFRACTION n=2.417' : 'ORGAN CLOUD 2.0')))));
         if (altStr !== uiCache.alt) {
           uiCache.alt = altStr;
           var aEl = document.getElementById('altReadout');
           if (aEl) aEl.textContent = altStr;
         }
 
-        // Update Floating Auto-Director Camera Chip (Visible during flight p < 0.74)
         var camChip = document.getElementById('camDirectorChip');
         var camBtn = document.getElementById('btnCamDirector');
         if (camChip && camBtn) {
@@ -3862,12 +3973,15 @@
           }
         }
 
-        // Toggle Drone Optical FPV HUD Overlay smoothly with fpvBlend
         var fpvLive = state.phase === 'cinema' && state.fpvBlend > 0.55 && p < 0.72;
         if (fpvLive !== uiCache.fpvLive) {
           uiCache.fpvLive = fpvLive;
           var fpvEl = document.getElementById('fpvHudOverlay');
           if (fpvEl) fpvEl.classList.toggle('is-live', fpvLive);
+        }
+        var fpvHoriz = document.getElementById('fpvHorizonRig');
+        if (fpvHoriz && fpvLive) {
+          fpvHoriz.style.transform = 'rotate(' + (droneSmoothBank * 46.0).toFixed(2) + 'deg) translateY(' + ((droneSmoothPitch - 0.14) * -90.0).toFixed(1) + 'px)';
         }
       }
 
@@ -3881,7 +3995,6 @@
           var dt = smoothDt;
           var t = clock.elapsedTime;
 
-          // Live FPS Counter
           state.fpsFrames++;
           state.fpsAccum += rawDt;
           if (state.fpsAccum >= 0.65) {
@@ -3894,7 +4007,6 @@
           state.smoothMouseX += (state.mouseX - state.smoothMouseX) * Math.min(1, dt * 4.5);
           state.smoothMouseY += (state.mouseY - state.smoothMouseY) * Math.min(1, dt * 4.5);
 
-          // Shared AERO-AI X1 Neural Visor Sweep & Ambient Glow
           if (droneVisorSweep && droneVisorSweep.userData.curve) {
             droneVisorSweep.userData.curve.getPointAt(0.5 + 0.44 * Math.sin(t * 2.4), droneVisorSweep.position);
           }
@@ -3909,7 +4021,7 @@
           }
 
           // ==================================================================
-          // PHASE A: OPENING MOUNTAIN BACKDROP (IDLE OR TAKEOFF)
+          // PHASE A: OPENING EVEREST GLACIER BACKDROP (IDLE OR TAKEOFF)
           // ==================================================================
           if (state.phase === 'studio_idle' || state.phase === 'takeoff') {
             var mistVeil = document.getElementById('whiteMistVeil');
@@ -3919,37 +4031,61 @@
             skyDome.material.uniforms.uTime.value = t;
             skyDome.material.uniforms.uSunsetStrength.value = 1.0;
             skyDome.material.uniforms.uCobaltStrength.value = 0.0;
+            skyDome.material.uniforms.uAuroraGlow.value = 0.0;
             skyDome.material.uniforms.uDarken.value = 0.0;
             skyDome.position.copy(camera.position);
 
-            if (horizonRingInner && horizonRingOuter && cloudSeaMesh) {
+            if (horizonRingInner && horizonRingOuter) {
               horizonRingInner.visible = true;
               horizonRingInner.position.set(camera.position.x, 0, camera.position.z);
               horizonRingInner.material.uniforms.uSunsetStrength.value = 1.0;
               horizonRingInner.material.uniforms.uCobaltStrength.value = 0.0;
+              horizonRingInner.material.uniforms.uAuroraGlow.value = 0.0;
               horizonRingInner.material.uniforms.uDarken.value = 0.0;
 
               horizonRingOuter.visible = true;
               horizonRingOuter.position.set(camera.position.x, 0, camera.position.z);
               horizonRingOuter.material.uniforms.uSunsetStrength.value = 1.0;
               horizonRingOuter.material.uniforms.uCobaltStrength.value = 0.0;
+              horizonRingOuter.material.uniforms.uAuroraGlow.value = 0.0;
               horizonRingOuter.material.uniforms.uDarken.value = 0.0;
-
-              cloudSeaMesh.visible = true;
-              cloudSeaMesh.position.set(camera.position.x, -1.6, camera.position.z);
-              cloudSeaMesh.material.uniforms.uTime.value = t;
-              cloudSeaMesh.material.uniforms.uSunsetStrength.value = 1.0;
-              cloudSeaMesh.material.uniforms.uCobaltStrength.value = 0.0;
-              cloudSeaMesh.material.uniforms.uDarken.value = 0.0;
+            }
+            if (glacierSnowMesh) {
+              glacierSnowMesh.visible = true;
+              glacierSnowMesh.material.uniforms.uTime.value = t;
+              glacierSnowMesh.material.uniforms.uSunsetStrength.value = 1.0;
+              glacierSnowMesh.material.uniforms.uCobaltStrength.value = 0.0;
+              glacierSnowMesh.material.uniforms.uAuroraGlow.value = 0.0;
+              glacierSnowMesh.material.uniforms.uDarken.value = 0.0;
             }
 
             ridgeMesh.visible = true; ridgeMesh.material.uniforms.uTime.value = t; ridgeMesh.material.uniforms.uDarken.value = 0.0;
-            ridgeMesh.material.uniforms.uSunsetStrength.value = 1.0; ridgeMesh.material.uniforms.uCobaltStrength.value = 0.0;
+            ridgeMesh.material.uniforms.uSunsetStrength.value = 1.0; ridgeMesh.material.uniforms.uCobaltStrength.value = 0.0; ridgeMesh.material.uniforms.uAuroraGlow.value = 0.0;
             panoramaMesh.visible = true; panoramaMesh.material.uniforms.uTime.value = t; panoramaMesh.material.uniforms.uDarken.value = 0.0;
-            panoramaMesh.material.uniforms.uSunsetStrength.value = 1.0; panoramaMesh.material.uniforms.uCobaltStrength.value = 0.0;
+            panoramaMesh.material.uniforms.uSunsetStrength.value = 1.0; panoramaMesh.material.uniforms.uCobaltStrength.value = 0.0; panoramaMesh.material.uniforms.uAuroraGlow.value = 0.0;
             everestMesh.visible = true; everestMesh.material.uniforms.uTime.value = t; everestMesh.material.uniforms.uDarken.value = 0.0;
-            everestMesh.material.uniforms.uSunsetStrength.value = 1.0; everestMesh.material.uniforms.uCobaltStrength.value = 0.0;
+            everestMesh.material.uniforms.uSunsetStrength.value = 1.0; everestMesh.material.uniforms.uCobaltStrength.value = 0.0; everestMesh.material.uniforms.uAuroraGlow.value = 0.0;
             snowPlumePoints.visible = true; snowPlumePoints.material.uniforms.uTime.value = t;
+
+            // Sync Drone Directional Sun, Self-Shadow Frustum & Alpine Sky Bounce with Opening Sunset Ridge
+            if (sunLight && hemiLight && fillLight && droneRig) {
+              activeSunDir.set(0.74, 0.44, -0.34).normalize();
+              sunLight.color.setHex(0xffc999);
+              sunLight.intensity = 1.78;
+              sunLight.target.position.copy(droneRig.position);
+              sunLight.position.copy(droneRig.position).addScaledVector(activeSunDir, 9.0);
+              sunLight.target.updateMatrixWorld();
+              hemiLight.color.setHex(0x7ca6d8);
+              hemiLight.groundColor.setHex(0x20385c);
+              hemiLight.intensity = 0.72;
+              fillLight.color.setHex(0x5a8ec8);
+              fillLight.intensity = 0.52;
+              fillLight.position.set(droneRig.position.x - 6.0, droneRig.position.y + 2.5, droneRig.position.z + 6.0);
+            }
+            if (droneAmbientLight) {
+              droneAmbientLight.color.setHex(0x88bce8);
+              droneAmbientLight.intensity = 0.42;
+            }
 
             if (alpineParallaxPoints) {
               alpineParallaxPoints.visible = true;
@@ -3962,10 +4098,8 @@
               cloudPlanes[mc].material.uniforms.uTime.value = t;
               cloudPlanes[mc].lookAt(camera.position.x * 0.35, cloudPlanes[mc].position.y, camera.position.z);
             }
-            if (droneAmbientLight) droneAmbientLight.color.setHex(0xfdba74);
 
             if (state.phase === 'studio_idle') {
-              // Smooth Ambient Battery Charging (0% -> 100% -> Transforms into Glowing "GO")
               if (!state.chargeReady) {
                 state.chargeProgress = Math.min(1.0, state.chargeProgress + dt * 0.42);
                 updateAmbientChargeUI(state.chargeProgress);
@@ -4005,12 +4139,10 @@
               return;
             }
 
-            // Takeoff Sequence (0 -> 2.95s): Forward-momentum ease-in-glide -> ZERO stall at "ORGAN CLOUD 2.0"!
             var smoother = function (x) {
               var c = Math.max(0, Math.min(1, x));
               return c * c * c * (c * (c * 6 - 15) + 10);
             };
-            // Positive exit velocity at x = 1.0 keeps drone & camera cruising forward seamlessly into cinema!
             var easeInGlide = function (x) {
               var c = Math.max(0, Math.min(1, x));
               return c * c * (1.42 - 0.42 * c);
@@ -4042,7 +4174,6 @@
             droneDummy.rotateX(0.14);
             var yawRad = 0.08 + turnEase * (Math.PI - 0.08);
             droneRig.rotation.set(0.04 * (1 - turnEase) + 0.14 * moveEase, yawRad, Math.sin(turnEase * Math.PI) * 0.10);
-            // Smoothly fold all 4 landing skids flush into the ducts right as AERO-AI X1 turns to fly!
             setDroneSkidsRetract(smoother((u - 0.08) / 0.44));
             if (u > 0.52) {
               droneRig.quaternion.slerp(droneDummy.quaternion, smoother((u - 0.52) / 0.48));
@@ -4068,21 +4199,20 @@
           }
 
           // ==================================================================
-          // PHASE B: HIMALAYAN IMAX CINEMA -> AURORA BRIDGE -> DIAMOND -> PORTALS
+          // PHASE B: EVEREST GLACIER CINEMA -> AURORA -> DIAMOND -> 05 PORTALS
           // ==================================================================
           state.cinemaElapsed += dt;
           var mistVeilB = document.getElementById('whiteMistVeil');
           if (mistVeilB) mistVeilB.style.opacity = Math.max(0, 0.10 * (1.0 - state.cinemaElapsed / 0.65)).toFixed(3);
 
-          // Director-Paced Smooth Auto-Fly (Starts at 82% Cruise Speed -> Zero Stall at ORGAN CLOUD 2.0!)
           if (state.autoFly && state.targetProgress < 0.998) {
             var ramp = 0.82 + 0.18 * Math.min(1.0, state.cinemaElapsed / 0.55);
             var speed = 0.025;
-            if (state.progress < 0.165) speed = 0.023;                              // Act 1: Rear Chase + Title (Steady!)
-            else if (state.progress >= 0.165 && state.progress < 0.425) speed = 0.024; // Act 2: Overtake & Fly-by
-            else if (state.progress >= 0.425 && state.progress < 0.585) speed = 0.024; // Act 3: Drone FPV Everest
-            else if (state.progress >= 0.585 && state.progress < 0.735) speed = 0.028; // Act 4: Watch Drone Hit Heart!
-            else if (state.progress >= 0.735 && state.progress < 0.865) speed = 0.020; // Hold Macro Diamond Heart
+            if (state.progress < 0.165) speed = 0.023;
+            else if (state.progress >= 0.165 && state.progress < 0.425) speed = 0.024;
+            else if (state.progress >= 0.425 && state.progress < 0.585) speed = 0.024;
+            else if (state.progress >= 0.585 && state.progress < 0.735) speed = 0.028;
+            else if (state.progress >= 0.735 && state.progress < 0.865) speed = 0.020;
             state.targetProgress = Math.min(1.0, state.targetProgress + dt * speed * ramp);
           }
 
@@ -4093,14 +4223,6 @@
           state.scrollVel += (instVel - state.scrollVel) * Math.min(1, dt * 8.0);
           var p = Math.max(0, Math.min(1, state.progress));
 
-          // ==================================================================
-          // ZERO-STUTTER CONTINUOUS 4-SHOT AUTO-DIRECTOR CHOREOGRAPHY
-          //   0.000 -> 0.165 : CHASE   (เริ่มกล้องตามหลังโดรน ต่อเนื่องไร้ชงัก)
-          //   0.165 -> 0.425 : FLY-BY  (พุ่งแซงออกขวา หมุนมองหน้าโดรน ปล่อยบินผ่านหน้าเลนส์)
-          //   0.425 -> 0.585 : FPV     (เลื่อนเนียนเข้าสู่เลนส์กล้องหน้าโดรน ไม่มีภาพกระตุก)
-          //   0.585 -> 0.735 : IMPACT  (ถอยกล้องมองดูโดรนพุ่งชนรวมร่างกับหัวใจเพชร)
-          //   0.735 -> 1.000 : DIAMOND -> 05 PORTALS
-          // ==================================================================
           var activeShot = 'diamond';
           if (p < 0.735) {
             if (state.camMode === 'auto') {
@@ -4117,7 +4239,6 @@
           state.activeShot = activeShot;
           state.lastShot = activeShot;
 
-          // Reset impact trigger if user rewinds before impact
           if (p < 0.65) {
             state.impactTriggered = false;
             state.impactShock = 0.0;
@@ -4129,10 +4250,8 @@
           var smooth01 = function (x) { var c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
           var smoother01 = function (x) { var c = Math.max(0, Math.min(1, x)); return c * c * c * (c * (c * 6 - 15) + 10); };
 
-          // 1) Always Compute Unified Continuous Drone Pose First (Zero Teleport Between Shots!)
           evalHeroDronePose(p, t, droneWorldPos, droneLookTarget);
 
-          // 2) Smooth FPV Blend Factor (Glides smoothly into & out of drone's optical lens — ZERO hard cut!)
           var goalFpvBlend = 0.0;
           if (activeShot === 'fpv') {
             if (state.camMode === 'fpv') {
@@ -4143,13 +4262,11 @@
           }
           state.fpvBlend += (goalFpvBlend - state.fpvBlend) * (1 - Math.exp(-dt * 8.5));
 
-          // 3) Compute Smooth Continuous Camera Target (tmpV1) & Gaze Target (tmpV2)
           var baseGoalFov = 40;
           var camRollTarget = 0.0;
           var showFlyingDrone = p < 0.710;
           var droneScaleTarget = 0.88;
 
-          // Base Chase Pose (always valid fallback & blend anchor)
           camSpline.getPointAt(p, tmpV1);
           lookSpline.getPointAt(p, tmpV2);
 
@@ -4158,23 +4275,19 @@
             tmpV1.y += (Math.cos(t * 0.34) * 0.14 - state.smoothMouseY * 0.48) * breathRamp;
             baseGoalFov = 40;
           } else if (activeShot === 'flyby') {
-            // C2-Continuous Overtake Arc -> Spacious Front Hero Shot -> Dramatic Fly-By Past Lens!
             var s2 = state.camMode === 'flyby'
               ? ((p % 0.26) / 0.26)
               : Math.max(0, Math.min(1, (p - 0.165) / 0.26));
             var sin1 = Math.sin(s2 * Math.PI);
-            // Zero velocity at s2 = 0 and s2 = 1 -> zero lateral snap!
             var overtakeEnv = Math.pow(sin1, 1.55);
             var flankSwing = Math.sin(s2 * Math.PI * 2.0) * sin1;
 
-            // Generous cinema clearance ahead & to the side so drone never clips lens and Everest peaks frame behind it!
             var overtakeDelta = (0.072 + portraitT * 0.016) * overtakeEnv;
             var camP2 = Math.max(0.0, Math.min(0.70, p + overtakeDelta));
             camSpline.getPointAt(camP2, tmpV1);
             tmpV1.x += flankSwing * (5.8 - portraitT * 1.65) + state.smoothMouseX * 0.40;
             tmpV1.y += (-1.35 + overtakeEnv * 0.35) * sin1 - state.smoothMouseY * 0.22;
 
-            // Enforce safe minimum separation >= 6.4 units from drone center so rotors never crowd the frame
             tmpV3.subVectors(tmpV1, droneWorldPos);
             var sep = tmpV3.length();
             if (sep < 6.4 && sep > 0.01) {
@@ -4187,7 +4300,6 @@
             baseGoalFov = 40 + overtakeEnv * 3.0;
             camRollTarget = -flankSwing * 0.045;
           } else if (activeShot === 'fpv') {
-            // Smoothly Glide Camera RIGHT INTO the Drone's Optical Lens & Back Out Before Impact!
             var fb = state.fpvBlend;
             tmpV3.copy(droneWorldPos);
             tmpV3.y -= 0.18;
@@ -4199,25 +4311,20 @@
             baseGoalFov = 40 + fb * (9.5 + Math.min(4.0, state.scrollVel * 60.0));
             camRollTarget = -Math.cos(p * Math.PI * 4.4) * 0.095 * fb;
 
-            // Smoothly shrink drone hull away as lens enters optical pod (Zero pop!)
             var hullFade = smoother01((fb - 0.50) / 0.24);
             droneScaleTarget = 0.88 * (1.0 - hullFade);
             showFlyingDrone = droneScaleTarget > 0.03;
           } else if (activeShot === 'impact') {
-            // Smooth Pull-Out Observatory Shot: Watch AERO-AI X1 Streak Straight into the Crystal Diamond Heart!
             var s4 = Math.max(0, Math.min(1, (p - 0.585) / (0.708 - 0.585)));
             var impactIn = smoother01((p - 0.585) / 0.042);
             var centerEase = smoother01((p - 0.692) / 0.046);
 
-            // Smooth camera pull-out from FPV lens position to left-flank observatory view
             tmpV1.x += (-2.3 * (1.0 - portraitT * 0.45)) * impactIn * (1.0 - centerEase) + state.smoothMouseX * 0.55;
             tmpV1.y += -0.52 * impactIn * (1.0 - centerEase) - state.smoothMouseY * 0.32;
 
-            // Smoothly lock gaze onto the Crystal Diamond Heart at (0, 14.2, -148.0)
             tmpV4.set(0.0, 14.2, -148.0);
             tmpV2.lerp(tmpV4, impactIn * (1.0 - centerEase * 0.18));
 
-            // Drone launches seamlessly from continuous pose at p = 0.585 and dives straight into Heart center!
             if (p < 0.710) {
               showFlyingDrone = true;
               evalHeroDronePose(0.585, t, tmpV3, droneLookTarget);
@@ -4235,7 +4342,6 @@
               showFlyingDrone = false;
             }
 
-            // Trigger Diamond Heart Fusion Shockwave + Crystal Sound on Exact Impact (p >= 0.706)!
             if (p >= 0.706 && !state.impactTriggered) {
               state.impactTriggered = true;
               state.impactPulse = 1.0;
@@ -4246,14 +4352,12 @@
 
             baseGoalFov = 40 + impactIn * 2.0 - centerEase * 6.0;
           } else {
-            // Act 5: Macro Diamond Heart Showcase -> 05 PORTALS
             tmpV1.x += (Math.sin(t * 0.42) * 0.22 + state.smoothMouseX * 0.95) * breathRamp;
             tmpV1.y += (Math.cos(t * 0.34) * 0.16 - state.smoothMouseY * 0.55) * breathRamp;
             baseGoalFov = p < 0.89 ? 31 : 42;
             showFlyingDrone = false;
           }
 
-          // Decay Impact Recoil Shake & Impact Prism Flash smoothly
           state.impactPulse = Math.max(0, state.impactPulse - dt * 1.45);
           state.cutFlash = Math.max(0, state.cutFlash - dt * 3.8);
           if (state.impactShock > 0) {
@@ -4263,14 +4367,12 @@
           var cutFlashEl = document.getElementById('cinemaCutFlash');
           if (cutFlashEl) cutFlashEl.style.opacity = (state.cutFlash * 0.62).toFixed(3);
 
-          // Add subtle physical camera recoil shake on Heart Impact
           if (state.impactPulse > 0.02) {
             var recoil = state.impactPulse * state.impactPulse * 0.40;
             tmpV1.x += Math.sin(t * 46.0) * recoil;
             tmpV1.y += Math.cos(t * 39.0) * recoil * 0.75;
           }
 
-          // Apply Camera Transform via Direct Quaternion Slerp (Zero Gimbal Whip & Zero Stutter!)
           var camPosLerp = 1 - Math.exp(-dt * 7.8);
           var camQuatLerp = 1 - Math.exp(-dt * 7.2);
           currentCamPos.lerp(tmpV1, camPosLerp);
@@ -4287,10 +4389,9 @@
           camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 4.5));
           camera.updateProjectionMatrix();
 
-          // Keep landing skids fully stowed flush during entire flight
           setDroneSkidsRetract(1.0);
 
-          // Atmospheric Transitions
+          // Atmospheric Transitions (Synced Across Sky, Horizon Rings, Everest Peaks & Glacier Snowfield!)
           var sunsetStr = 1.0 - Math.max(0, Math.min(1, (p - 0.14) / 0.11));
           var cobaltStr = Math.max(0, Math.min(1, (p - 0.16) / 0.09)) * (1.0 - Math.max(0, Math.min(1, (p - 0.40) / 0.10)));
           var darkFactor = Math.max(0, Math.min(1, (p - 0.60) / 0.14));
@@ -4301,41 +4402,46 @@
           skyDome.material.uniforms.uTime.value = t;
           skyDome.material.uniforms.uSunsetStrength.value = sunsetStr;
           skyDome.material.uniforms.uCobaltStrength.value = cobaltStr;
+          skyDome.material.uniforms.uAuroraGlow.value = auroraEnv;
           skyDome.material.uniforms.uDarken.value = darkFactor;
           skyDome.position.copy(camera.position);
 
-          // Mountains, 360° Distant Himalayan Ranges & Infinite Cloud Sea
           var showMountains = p < 0.74;
-          if (horizonRingInner && horizonRingOuter && cloudSeaMesh) {
-            horizonRingInner.visible = showMountains;
+          if (horizonRingInner && horizonRingOuter) {
+            var showHorizon = showMountains && darkFactor < 0.75;
+            horizonRingInner.visible = showHorizon;
             horizonRingInner.position.set(camera.position.x, 0, camera.position.z);
             horizonRingInner.material.uniforms.uSunsetStrength.value = sunsetStr;
             horizonRingInner.material.uniforms.uCobaltStrength.value = cobaltStr;
+            horizonRingInner.material.uniforms.uAuroraGlow.value = auroraEnv;
             horizonRingInner.material.uniforms.uDarken.value = darkFactor;
 
-            horizonRingOuter.visible = showMountains;
+            horizonRingOuter.visible = showHorizon;
             horizonRingOuter.position.set(camera.position.x, 0, camera.position.z);
             horizonRingOuter.material.uniforms.uSunsetStrength.value = sunsetStr;
             horizonRingOuter.material.uniforms.uCobaltStrength.value = cobaltStr;
+            horizonRingOuter.material.uniforms.uAuroraGlow.value = auroraEnv;
             horizonRingOuter.material.uniforms.uDarken.value = darkFactor;
-
-            cloudSeaMesh.visible = showMountains;
-            cloudSeaMesh.position.set(camera.position.x, -1.6, camera.position.z);
-            cloudSeaMesh.material.uniforms.uTime.value = t;
-            cloudSeaMesh.material.uniforms.uSunsetStrength.value = sunsetStr;
-            cloudSeaMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
-            cloudSeaMesh.material.uniforms.uDarken.value = darkFactor;
+          }
+          if (glacierSnowMesh) {
+            // World-locked Everest Glacier Snowfield (NEVER moves with camera!)
+            glacierSnowMesh.visible = showMountains;
+            glacierSnowMesh.material.uniforms.uTime.value = t;
+            glacierSnowMesh.material.uniforms.uSunsetStrength.value = sunsetStr;
+            glacierSnowMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
+            glacierSnowMesh.material.uniforms.uAuroraGlow.value = auroraEnv;
+            glacierSnowMesh.material.uniforms.uDarken.value = darkFactor;
           }
 
           ridgeMesh.visible = p < 0.44;
           ridgeMesh.material.uniforms.uTime.value = t; ridgeMesh.material.uniforms.uDarken.value = darkFactor;
-          ridgeMesh.material.uniforms.uSunsetStrength.value = sunsetStr; ridgeMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
+          ridgeMesh.material.uniforms.uSunsetStrength.value = sunsetStr; ridgeMesh.material.uniforms.uCobaltStrength.value = cobaltStr; ridgeMesh.material.uniforms.uAuroraGlow.value = auroraEnv;
           panoramaMesh.visible = p > 0.06 && p < 0.68;
           panoramaMesh.material.uniforms.uTime.value = t; panoramaMesh.material.uniforms.uDarken.value = darkFactor;
-          panoramaMesh.material.uniforms.uSunsetStrength.value = sunsetStr; panoramaMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
+          panoramaMesh.material.uniforms.uSunsetStrength.value = sunsetStr; panoramaMesh.material.uniforms.uCobaltStrength.value = cobaltStr; panoramaMesh.material.uniforms.uAuroraGlow.value = auroraEnv;
           everestMesh.visible = showMountains;
           everestMesh.material.uniforms.uTime.value = t; everestMesh.material.uniforms.uDarken.value = darkFactor;
-          everestMesh.material.uniforms.uSunsetStrength.value = sunsetStr; everestMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
+          everestMesh.material.uniforms.uSunsetStrength.value = sunsetStr; everestMesh.material.uniforms.uCobaltStrength.value = cobaltStr; everestMesh.material.uniforms.uAuroraGlow.value = auroraEnv;
           snowPlumePoints.visible = showMountains; snowPlumePoints.material.uniforms.uTime.value = t;
 
           if (alpineParallaxPoints) {
@@ -4351,42 +4457,73 @@
             cloudPlanes[c].lookAt(camera.position.x * 0.35, cloudPlanes[c].position.y, camera.position.z);
           }
 
-          // Dynamic Act Key/Fill Lighting
-          if (sunLight && fillLight) {
-            if (sunsetStr > 0.35) { sunLight.color.setHex(0xffebd6); fillLight.color.setHex(0x7dd3fc); }
-            else if (cobaltStr > 0.35) { sunLight.color.setHex(0xdbeafe); fillLight.color.setHex(0x60a5fa); }
-            else { sunLight.color.setHex(0xe0f2fe); fillLight.color.setHex(0x5eead4); }
+          // Physically-Matched Act Lighting + Tight Self-Shadow Frustum Tracking Drone Position
+          if (sunLight && hemiLight && fillLight) {
+            var sx = 0.72 * sunsetStr + (-0.64) * (1.0 - sunsetStr);
+            var sy = 0.44 * sunsetStr + 0.54 * (1.0 - sunsetStr);
+            var sz = (-0.36) * sunsetStr + 0.54 * (1.0 - sunsetStr);
+            activeSunDir.set(sx, sy, sz).normalize();
+
+            if (sunsetStr > 0.35) {
+              sunLight.color.setHex(0xffc999);
+              sunLight.intensity = 1.75;
+              hemiLight.color.setHex(0x7ca6d8);
+              hemiLight.groundColor.setHex(0x20385c);
+              hemiLight.intensity = 0.70;
+              fillLight.color.setHex(0x5a8ec8);
+              fillLight.intensity = 0.50;
+            } else if (auroraEnv > 0.25) {
+              sunLight.color.setHex(0x88f0e8);
+              sunLight.intensity = 1.55;
+              hemiLight.color.setHex(0x3898b8);
+              hemiLight.groundColor.setHex(0x0c243c);
+              hemiLight.intensity = 0.65;
+              fillLight.color.setHex(0x38bdf8);
+              fillLight.intensity = 0.68;
+            } else {
+              sunLight.color.setHex(0xe8f3ff);
+              sunLight.intensity = 1.68;
+              hemiLight.color.setHex(0x6b9ad4);
+              hemiLight.groundColor.setHex(0x233c62);
+              hemiLight.intensity = 0.68;
+              fillLight.color.setHex(0x5084c4);
+              fillLight.intensity = 0.52;
+            }
           }
           if (droneAmbientLight) {
-            if (sunsetStr > 0.35) droneAmbientLight.color.setHex(0xfdba74);
-            else if (cobaltStr > 0.35) droneAmbientLight.color.setHex(0x60a5fa);
-            else droneAmbientLight.color.setHex(0x5eead4);
+            if (auroraEnv > 0.25) {
+              droneAmbientLight.color.setHex(0x5eead4);
+              droneAmbientLight.intensity = 0.62;
+            } else {
+              droneAmbientLight.color.setHex(0x88bce8);
+              droneAmbientLight.intensity = 0.44;
+            }
           }
 
-          // Pro Aerial Drone Pose & Trail Animation (Always Continuous Along Unified Path!)
+          // Update Flying AERO-AI X1 Drone Pose, Self-Shadow Tracking & Camera-Safe Vapor Trail
           droneRig.visible = showFlyingDrone;
-          if (droneTrailPoints) droneTrailPoints.visible = showFlyingDrone && state.fpvBlend < 0.45;
-          updateDroneFlightAudio(p, state.scrollVel, p < 0.71);
+          if (droneTrailPoints) droneTrailPoints.visible = showFlyingDrone && activeShot !== 'fpv';
+          updateDroneFlightAudio(p, state.scrollVel, showFlyingDrone);
 
           if (showFlyingDrone) {
             for (var dp = 0; dp < droneProps.length; dp++) {
-              droneProps[dp].angle += dt * (activeShot === 'impact' ? 92.0 : 72.0) * droneProps[dp].spinDir;
+              droneProps[dp].angle += dt * 74.0 * droneProps[dp].spinDir;
               droneProps[dp].hub.rotation.y = droneProps[dp].angle;
               droneProps[dp].blurMat.opacity = 0.86;
             }
-            var dronePosLerp = droneSmoothPos.distanceTo(droneWorldPos) > 22.0 ? 1.0 : (1 - Math.exp(-dt * 10.5));
-            droneSmoothPos.lerp(droneWorldPos, dronePosLerp);
-            droneSmoothLook.lerp(droneLookTarget, dronePosLerp);
 
-            var lateralBank = activeShot === 'impact'
-              ? -Math.cos(Math.max(0, Math.min(1, (p - 0.585) / 0.123)) * Math.PI) * 0.34
-              : -Math.cos(p * Math.PI * 4.4) * 0.20;
+            droneRig.scale.setScalar(droneScaleTarget);
+            var dronePosLerp = droneSmoothPos.distanceTo(droneWorldPos) > 14.0 ? 1.0 : (1 - Math.exp(-dt * 8.5));
+            droneSmoothPos.lerp(droneWorldPos, dronePosLerp);
+            droneSmoothLook.lerp(droneLookTarget, dronePosLerp >= 0.99 ? 1.0 : (1 - Math.exp(-dt * 7.8)));
+
+            var rawTurn = droneLookTarget.x - droneWorldPos.x;
+            var targetBank = Math.max(-0.34, Math.min(0.34, -rawTurn * 0.14));
             var targetPitch = activeShot === 'impact' ? 0.24 : (0.14 + Math.min(0.10, state.scrollVel * 1.6));
-            droneSmoothBank += (lateralBank - droneSmoothBank) * (1 - Math.exp(-dt * 5.4));
-            droneSmoothPitch += (targetPitch - droneSmoothPitch) * (1 - Math.exp(-dt * 5.4));
+            droneSmoothBank += (targetBank - droneSmoothBank) * (1 - Math.exp(-dt * 5.2));
+            droneSmoothPitch += (targetPitch - droneSmoothPitch) * (1 - Math.exp(-dt * 5.2));
 
             droneRig.position.copy(droneSmoothPos);
-            droneRig.scale.setScalar(droneScaleTarget);
             droneDummy.position.copy(droneSmoothPos);
             droneDummy.lookAt(droneSmoothLook);
             droneDummy.rotateX(droneSmoothPitch);
@@ -4396,25 +4533,38 @@
             } else {
               droneRig.quaternion.slerp(droneDummy.quaternion, 1 - Math.exp(-dt * 8.2));
             }
+            if (droneOpticalPod) {
+              droneOpticalPod.rotation.x = -droneSmoothPitch * 0.78;
+              droneOpticalPod.rotation.z = -droneSmoothBank * 0.78;
+            }
 
-            if (droneTrailPoints && droneTrailPositions) {
+            if (sunLight && sunLight.target) {
+              sunLight.target.position.copy(droneSmoothPos);
+              sunLight.position.copy(droneSmoothPos).addScaledVector(activeSunDir, 9.0);
+              sunLight.target.updateMatrixWorld();
+            }
+            if (fillLight) {
+              fillLight.position.set(droneSmoothPos.x - 6.0, droneSmoothPos.y + 2.5, droneSmoothPos.z + 6.0);
+            }
+
+            if (droneTrailPoints && droneTrailPositions && activeShot !== 'fpv') {
               droneLastTrailDist += droneSmoothPos.distanceTo(droneLastTrailPos);
               droneLastTrailPos.copy(droneSmoothPos);
-              if (droneLastTrailDist >= 0.18) {
+              if (droneLastTrailDist >= 0.22) {
                 droneLastTrailDist = 0;
                 droneTrailIdx = (droneTrailIdx + 1) % (droneTrailPositions.length / 3);
                 var ti3 = droneTrailIdx * 3;
-                droneTrailPositions[ti3] = droneSmoothPos.x + (Math.random() - 0.5) * 0.48;
-                droneTrailPositions[ti3 + 1] = droneSmoothPos.y + (Math.random() - 0.5) * 0.14;
-                droneTrailPositions[ti3 + 2] = droneSmoothPos.z + (Math.random() - 0.5) * 0.35;
+                droneTrailPositions[ti3]     = droneSmoothPos.x + (Math.random() - 0.5) * 0.42;
+                droneTrailPositions[ti3 + 1] = droneSmoothPos.y + (Math.random() - 0.5) * 0.12;
+                droneTrailPositions[ti3 + 2] = droneSmoothPos.z + (Math.random() - 0.5) * 0.30;
                 droneTrailPoints.geometry.attributes.position.needsUpdate = true;
               }
             }
           }
 
-          // Animate Stratosphere Polar Aurora Bridge
-          if (bridgeGroup) {
-            bridgeGroup.visible = auroraEnv > 0.01 || p > 0.56;
+          // Update Stratosphere Polar Aurora Bridge (Properly Scoped Inside `if (bridgeGroup.visible)`)
+          bridgeGroup.visible = auroraEnv > 0.01 || p > 0.54;
+          if (bridgeGroup.visible) {
             for (var ar = 0; ar < auroraRibbons.length; ar++) {
               auroraRibbons[ar].uniforms.uTime.value = t;
               auroraRibbons[ar].uniforms.uOpacity.value = auroraEnv * 0.72;
@@ -4427,7 +4577,6 @@
             bridgeStars.material.opacity = Math.max(auroraEnv * 0.75, darkFactor * 0.65);
             bridgeStreamPoints.material.opacity = auroraEnv * 0.78;
             bridgeStreamPoints.rotation.z = t * 0.06;
-            // Fade beacon smoothly before reaching Diamond Heart so facets & "THE GIFT OF LIFE" stay crisp
             var lubB = Math.pow(Math.max(0, Math.sin(t * 2.8)), 10.0);
             var beaconFade = auroraIn * (1.0 - Math.max(0, Math.min(1, (p - 0.645) / 0.065)));
             bridgeBeacon.material.opacity = beaconFade * (0.24 + lubB * 0.20);
@@ -4435,7 +4584,6 @@
             bridgeBeacon.visible = beaconFade > 0.01;
           }
 
-          // Director-Paced Typography Cues (Zero Overlap • Synced to 4-Shot Auto-Director!)
           if (ridgeTextMesh) {
             var rtF = Math.max(0, Math.min(1, (p - 0.095) / 0.028)) * (1.0 - Math.max(0, Math.min(1, (p - 0.140) / 0.025)));
             ridgeTextMesh.material.opacity = 0.94 * rtF; ridgeTextMesh.visible = rtF > 0.02;
@@ -4453,7 +4601,6 @@
             bridgeTextMesh.material.opacity = 0.94 * btF; bridgeTextMesh.visible = btF > 0.02;
           }
 
-          // Brilliant-Cut Diamond Crystal Heart (Locked >= 14.5 units ahead of lens -> ZERO Lens Collision!)
           var lub = Math.pow(Math.max(0, Math.sin(t * 2.8)), 10.0);
           var dub = Math.pow(Math.max(0, Math.sin(t * 2.8 - 0.52)), 14.0) * 0.65;
           var pulse = lub + dub + state.impactPulse * 1.45;
@@ -4474,7 +4621,6 @@
           diamondCoreMesh.material.opacity = Math.min(0.88, 0.24 + pulse * 0.34);
           heartLight.intensity = 1.8 + pulse * 1.75;
 
-          // Expand Dual 3D Shockwave Rings Outward on Drone -> Diamond Heart Fusion!
           if (heartImpactRing && heartImpactRing2) {
             var shockOn = state.impactShock > 0.001 && state.impactShock < 1.0;
             heartImpactRing.visible = shockOn;
@@ -4502,7 +4648,6 @@
           }
           diamondDust.rotation.y = -t * 0.05;
 
-          // 2026 Spatial Portal Rings
           portal3DGroup.visible = p > 0.78;
           for (var pr = 0; pr < portalRings.length; pr++) {
             portalRings[pr].mesh.rotation.z = t * (0.14 + pr * 0.06) * (pr % 2 === 0 ? 1 : -1);
@@ -4541,7 +4686,6 @@
       }
 
       function bindEvents() {
-        // Tap anywhere on opening mountain backdrop -> Takeoff + Auto-Fly + 24kHz AI Voice!
         var tapZone = document.getElementById('droneTapZone');
         if (tapZone) {
           tapZone.addEventListener('click', function () { triggerDroneTakeoff(true); });
@@ -4550,7 +4694,6 @@
           });
         }
 
-        // Tap empty stage during cinema flight -> force 24kHz AI Welcome Voice if silent
         var stageHost = document.getElementById('stageHost');
         if (stageHost) {
           stageHost.addEventListener('click', function () {
@@ -4605,22 +4748,28 @@
           if (Math.abs(dx) > 48) selectPortalCard((state.activePortalIdx + (dx < 0 ? 1 : PORTALS.length - 1)) % PORTALS.length);
         }, { passive: true });
 
-        document.getElementById('btnQuality').addEventListener('click', function () {
-          state.ultra = !state.ultra;
-          this.classList.toggle('is-active', state.ultra);
-          this.textContent = state.ultra ? '⚡ ULTRA' : '✨ HIGH';
-          showToast(state.ultra ? '⚡ เปิดโหมด Cinema Ultra Bloom 60 FPS' : '✨ สลับเป็นโหมด High Performance');
-        });
+        var btnQuality = document.getElementById('btnQuality');
+        if (btnQuality) {
+          btnQuality.addEventListener('click', function () {
+            state.ultra = !state.ultra;
+            this.classList.toggle('is-active', state.ultra);
+            this.textContent = state.ultra ? '⚡ ULTRA' : '✨ HIGH';
+            showToast(state.ultra ? '⚡ เปิดโหมด Cinema Ultra Bloom 60 FPS' : '✨ สลับเป็นโหมด High Performance');
+          });
+        }
 
-        document.getElementById('btnAutoFly').addEventListener('click', function () {
-          if (state.progress >= 0.99) {
-            state.targetProgress = 0; state.midProgress = 0; state.progress = 0;
-            state.impactTriggered = false; state.impactShock = 0; state.impactPulse = 0;
-            state.activeShot = 'chase'; state.lastShot = 'chase';
-          }
-          state.autoFly = !state.autoFly;
-          syncAutoFlyBtn();
-        });
+        var btnAutoFly = document.getElementById('btnAutoFly');
+        if (btnAutoFly) {
+          btnAutoFly.addEventListener('click', function () {
+            if (state.progress >= 0.99) {
+              state.targetProgress = 0; state.midProgress = 0; state.progress = 0;
+              state.impactTriggered = false; state.impactShock = 0; state.impactPulse = 0;
+              state.activeShot = 'chase'; state.lastShot = 'chase';
+            }
+            state.autoFly = !state.autoFly;
+            syncAutoFlyBtn();
+          });
+        }
 
         var camDirBtn = document.getElementById('btnCamDirector');
         if (camDirBtn) {
@@ -4639,50 +4788,63 @@
           });
         }
 
-        document.getElementById('btnLetterbox').addEventListener('click', function () {
-          state.letterbox = !state.letterbox;
-          document.body.classList.toggle('letterbox-on', state.letterbox);
-          this.classList.toggle('is-active', state.letterbox);
-        });
+        var btnLetterbox = document.getElementById('btnLetterbox');
+        if (btnLetterbox) {
+          btnLetterbox.addEventListener('click', function () {
+            state.letterbox = !state.letterbox;
+            document.body.classList.toggle('letterbox-on', state.letterbox);
+            this.classList.toggle('is-active', state.letterbox);
+          });
+        }
 
-        document.getElementById('btnAudio').addEventListener('click', function () {
-          if (state.audioOn || state.voicePlaying || state.bgmActive) {
-            stopAllAudio(false);
-            showToast(state.lang === 'en' ? 'Keynote narration stopped.' : 'หยุดเสียงต้อนรับและดนตรี Keynote แล้วค่ะ');
-          } else {
-            startKeynoteWelcomeExperience({ keepDrone: false });
-          }
-        });
+        var btnAudio = document.getElementById('btnAudio');
+        if (btnAudio) {
+          btnAudio.addEventListener('click', function () {
+            if (state.audioOn || state.voicePlaying || state.bgmActive) {
+              stopAllAudio(false);
+              showToast(state.lang === 'en' ? 'Keynote narration stopped.' : 'หยุดเสียงต้อนรับและดนตรี Keynote แล้วค่ะ');
+            } else {
+              startKeynoteWelcomeExperience({ keepDrone: false });
+            }
+          });
+        }
 
-        document.getElementById('btnLang').addEventListener('click', function () {
-          state.lang = state.lang === 'th' ? 'en' : 'th';
-          document.documentElement.setAttribute('lang', state.lang);
-          try { localStorage.setItem('rjcloud_lang_v2', state.lang); } catch (_) {}
-          var isEn = state.lang === 'en';
-          var setT = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
-          setT('tapLaunchLabel', state.chargeReady
-            ? (isEn ? 'BATTERY 100% • TAP GO TO LAUNCH' : 'พลังงานเต็ม 100% • แตะ GO เพื่อทะยานขึ้นบิน')
-            : (isEn ? 'CHARGING AERO-AI X1 • 100% READY' : 'กำลังชาร์จพลังงาน AERO-AI X1 • 100% READY'));
-          setT('btnForceVoiceChip', isEn ? '🔊 Tap to play 24kHz AI Welcome Voice' : '🔊 แตะหน้าจอเพื่อเปิดเสียง AI ต้อนรับ (24kHz)');
-          setT('ridgeHeroSub', isEn ? 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL' : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ • โรงพยาบาลราชวิถี');
-          setT('heartCaptionSub', isEn ? 'One donor can save up to eight lives — advancing organ transplantation excellence from 1989 to 2027.' : 'หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต — สืบสานความหวังแห่งการปลูกถ่ายอวัยวะตั้งแต่ ค.ศ. 1989 สู่ 2027');
-          var jpBtn = document.getElementById('btnJumpPortals');
-          if (jpBtn) {
-            jpBtn.innerHTML = '<span class="hud-lbl-full">' + (isEn ? 'Portals ↓' : 'ไปหน้าปลายทาง ↓') + '</span><span class="hud-lbl-short">' + (isEn ? 'Skip ↓' : 'ข้าม ↓') + '</span>';
-          }
-          setT('portalFooterShort', isEn ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved' : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์');
-          setT('btnOpenIpModal', isEn ? '© Intellectual Property & Terms of Use' : '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน');
-          syncAutoFlyBtn();
-          syncAudioBtn();
-          renderPortals2026();
-          if (state.voicePlaying) startKeynoteWelcomeExperience({ keepDrone: true });
-        });
+        var btnLang = document.getElementById('btnLang');
+        if (btnLang) {
+          btnLang.addEventListener('click', function () {
+            state.lang = state.lang === 'th' ? 'en' : 'th';
+            document.documentElement.setAttribute('lang', state.lang);
+            try { localStorage.setItem('rjcloud_lang_v2', state.lang); } catch (_) {}
+            var isEn = state.lang === 'en';
+            var setT = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+            setT('tapLaunchLabel', state.chargeReady
+              ? (isEn ? 'BATTERY 100% • TAP GO TO LAUNCH' : 'พลังงานเต็ม 100% • แตะ GO เพื่อทะยานขึ้นบิน')
+              : (isEn ? 'CHARGING AERO-AI X1 • 100% READY' : 'กำลังชาร์จพลังงาน AERO-AI X1 • 100% READY'));
+            setT('btnForceVoiceChip', isEn ? '🔊 Tap to play 24kHz AI Welcome Voice' : '🔊 แตะหน้าจอเพื่อเปิดเสียง AI ต้อนรับ (24kHz)');
+            setT('ridgeHeroSub', isEn ? 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL' : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ • โรงพยาบาลราชวิถี');
+            setT('heartCaptionSub', isEn ? 'One donor can save up to eight lives — advancing organ transplantation excellence from 1989 to 2027.' : 'หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต — สืบสานความหวังแห่งการปลูกถ่ายอวัยวะตั้งแต่ ค.ศ. 1989 สู่ 2027');
+            var jpBtn = document.getElementById('btnJumpPortals');
+            if (jpBtn) {
+              jpBtn.innerHTML = '<span class="hud-lbl-full">' + (isEn ? 'Portals ↓' : 'ไปหน้าปลายทาง ↓') + '</span><span class="hud-lbl-short">' + (isEn ? 'Skip ↓' : 'ข้าม ↓') + '</span>';
+            }
+            setT('portalFooterShort', isEn ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved' : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์');
+            setT('btnOpenIpModal', isEn ? '© Intellectual Property & Terms of Use' : '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน');
+            syncAutoFlyBtn();
+            syncAudioBtn();
+            renderPortals2026();
+            if (state.voicePlaying) startKeynoteWelcomeExperience({ keepDrone: true });
+          });
+        }
 
-        document.getElementById('btnOpenIpModal').addEventListener('click', openIpModal);
-        document.getElementById('btnJumpPortals').addEventListener('click', function () {
-          state.autoFly = false; syncAutoFlyBtn();
-          state.targetProgress = 0.99;
-        });
+        var btnOpenIp = document.getElementById('btnOpenIpModal');
+        if (btnOpenIp) btnOpenIp.addEventListener('click', openIpModal);
+        var btnJump = document.getElementById('btnJumpPortals');
+        if (btnJump) {
+          btnJump.addEventListener('click', function () {
+            state.autoFly = false; syncAutoFlyBtn();
+            state.targetProgress = 0.99;
+          });
+        }
 
         document.querySelectorAll('.chapter-dot-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -4706,7 +4868,7 @@
       }
 
       // ======================================================================
-      // 14. SAFE BOOTSTRAP
+      // 14. BULLETPROOF BOOTSTRAP (DOMCONTENTLOADED + WINDOW.LOAD + READYSTATE)
       // ======================================================================
       function bootApp() {
         if (appBooted) return;
@@ -4738,10 +4900,9 @@
         }
       }
 
-      window.onload = function () {
-        bootApp();
-      };
-      if (document.readyState === 'complete') {
+      window.onload = function () { bootApp(); };
+      document.addEventListener('DOMContentLoaded', function () { bootApp(); });
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
         bootApp();
       }
     })();
