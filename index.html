@@ -161,26 +161,159 @@
       pointer-events: none;
     }
 
-    .tap-voice-pill {
-      display: inline-flex;
+    /* Ambient Battery Charging -> Glowing GO Launch Capsule */
+    .ambient-charge-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       gap: 8px;
-      padding: 10px 20px;
-      border-radius: 9999px;
-      background: rgba(8, 17, 34, 0.56);
-      backdrop-filter: blur(18px) saturate(175%);
-      -webkit-backdrop-filter: blur(18px) saturate(175%);
-      border: 1px solid rgba(186, 230, 253, 0.34);
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      box-shadow: 0 14px 36px -10px rgba(2, 6, 23, 0.68);
-      animation: tapPulse 2.4s ease-in-out infinite;
     }
-    @keyframes tapPulse {
-      0%, 100% { transform: translateY(0px); opacity: 0.84; }
-      50% { transform: translateY(-4px); opacity: 1; }
+    .ambient-charge-aura {
+      position: absolute;
+      inset: -16px -26px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(56, 189, 248, 0.42) 0%, rgba(45, 212, 191, 0.22) 45%, transparent 74%);
+      filter: blur(18px);
+      opacity: calc(0.32 + var(--chg, 0) * 0.68);
+      transform: scale(calc(0.92 + var(--chg, 0) * 0.14));
+      transition: background 0.55s ease, transform 0.35s var(--ease-cinema);
+      pointer-events: none;
+      animation: ambientBreath 2.6s ease-in-out infinite;
+    }
+    .ambient-charge-wrap.is-ready .ambient-charge-aura {
+      background: radial-gradient(ellipse at 50% 50%, rgba(45, 212, 191, 0.68) 0%, rgba(56, 189, 248, 0.36) 48%, transparent 75%);
+      animation: goAuraPulse 1.7s ease-in-out infinite;
+    }
+    @keyframes ambientBreath {
+      0%, 100% { opacity: 0.48; transform: scale(0.96); }
+      50% { opacity: 0.85; transform: scale(1.06); }
+    }
+    @keyframes goAuraPulse {
+      0%, 100% { opacity: 0.72; transform: scale(1.00); }
+      50% { opacity: 1.0; transform: scale(1.14); }
+    }
+
+    .charge-launch-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 248px;
+      height: 52px;
+      padding: 0 22px;
+      border-radius: 9999px;
+      background: rgba(7, 15, 30, 0.68);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1.5px solid rgba(125, 211, 252, 0.38);
+      color: #f8fafc;
+      overflow: hidden;
+      box-shadow:
+        0 18px 44px -12px rgba(2, 6, 23, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 0 26px rgba(56, 189, 248, 0.24);
+      transition: all 0.45s var(--ease-cinema);
+    }
+    .charge-fill-bar {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.44) 0%, rgba(56, 189, 248, 0.62) 55%, rgba(45, 212, 191, 0.86) 100%);
+      box-shadow: 0 0 26px rgba(45, 212, 191, 0.65);
+      transition: width 0.08s linear;
+    }
+    .charge-fill-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 36px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85));
+      filter: blur(2px);
+    }
+    .charge-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+    .charge-battery-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.5px;
+      padding: 3px 4px;
+      border-radius: 5px;
+      border: 1.4px solid rgba(186, 230, 253, 0.85);
+      position: relative;
+    }
+    .charge-battery-icon::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.5px;
+      height: 7px;
+      border-radius: 0 2px 2px 0;
+      background: rgba(186, 230, 253, 0.85);
+    }
+    .bat-cell {
+      width: 5px;
+      height: 9px;
+      border-radius: 1.5px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bat-cell.is-lit {
+      background: #5eead4;
+      box-shadow: 0 0 8px #2dd4bf;
+    }
+
+    .charge-go-face {
+      position: relative;
+      z-index: 2;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+    }
+    .ambient-charge-wrap.is-ready .charge-launch-btn {
+      min-width: 186px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.94) 0%, rgba(45, 212, 191, 0.94) 100%);
+      border-color: rgba(255, 255, 255, 0.85);
+      color: #03111c;
+      box-shadow:
+        0 18px 46px -8px rgba(45, 212, 191, 0.65),
+        0 0 38px rgba(56, 189, 248, 0.62),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+      transform: scale(1.04);
+    }
+    .ambient-charge-wrap.is-ready .charge-launch-btn:hover {
+      transform: scale(1.08) translateY(-2px);
+    }
+    .ambient-charge-wrap.is-ready .charge-fill-bar {
+      width: 100% !important;
+      opacity: 0;
+    }
+    .ambient-charge-wrap.is-ready .charge-content {
+      display: none;
+    }
+    .ambient-charge-wrap.is-ready .charge-go-face {
+      display: flex;
+    }
+    .charge-sub-hint {
+      font-family: 'JetBrains Mono', 'Anuphan', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.82);
+      text-shadow: 0 2px 12px rgba(2, 6, 23, 0.85);
     }
 
     /* Top Cinema HUD */
@@ -673,11 +806,16 @@
       .hud-lbl-full { display: none; }
       .hud-lbl-short { display: inline; }
 
-      .tap-voice-pill {
-        max-width: calc(100vw - 28px);
-        padding: 9px 15px;
-        font-size: 11px;
-        text-align: center;
+      .charge-launch-btn {
+        min-width: 224px;
+        height: 46px;
+        padding: 0 18px;
+      }
+      .ambient-charge-wrap.is-ready .charge-launch-btn {
+        min-width: 168px;
+      }
+      .charge-sub-hint {
+        font-size: 9px;
       }
       .top-hud {
         padding: max(8px, env(safe-area-inset-top, 8px)) 10px 8px;
@@ -786,11 +924,32 @@
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bot" aria-hidden="true"></div>
 
-  <!-- OPENING MOUNTAIN BACKDROP TAP ZONE (TAP TO LAUNCH AUTO-FLY + 24kHz AI VOICE) -->
-  <div id="droneTapZone" role="button" tabindex="0" aria-label="แตะหน้าจอเพื่อทะยานขึ้นบินพร้อมเสียง AI">
-    <div class="tap-voice-pill">
-      <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
-      <span id="tapLaunchLabel">👆 แตะหน้าจอเพื่อเริ่มเสียงใบพัดโดรน &amp; เปิดตัว Keynote AI</span>
+  <!-- OPENING MOUNTAIN BACKDROP TAP ZONE (AMBIENT BATTERY CHARGE -> GO) -->
+  <div id="droneTapZone" role="button" tabindex="0" aria-label="ชาร์จพลังงานโดรน AERO-AI X1 และกด GO เพื่อทะยานขึ้นบิน">
+    <div id="ambientChargeWrap" class="ambient-charge-wrap" style="--chg: 0;">
+      <div class="ambient-charge-aura" aria-hidden="true"></div>
+      <div class="charge-launch-btn">
+        <div id="chargeFillBar" class="charge-fill-bar"></div>
+        <div class="charge-content">
+          <div class="flex items-center gap-2.5">
+            <span class="charge-battery-icon" aria-hidden="true">
+              <span class="bat-cell" data-cell="1"></span>
+              <span class="bat-cell" data-cell="2"></span>
+              <span class="bat-cell" data-cell="3"></span>
+              <span class="bat-cell" data-cell="4"></span>
+            </span>
+            <span id="chargeStateLabel" class="font-mono-clean text-[10.5px] font-medium tracking-[0.14em] uppercase text-sky-100">
+              CHARGING X1
+            </span>
+          </div>
+          <span id="chargePct" class="font-mono-clean text-xs font-semibold text-teal-200">0%</span>
+        </div>
+        <div class="charge-go-face">
+          <span class="font-imax text-lg sm:text-xl font-bold tracking-[0.22em]">GO</span>
+          <span class="text-base font-bold">→</span>
+        </div>
+      </div>
+      <div id="tapLaunchLabel" class="charge-sub-hint">กำลังชาร์จพลังงาน AERO-AI X1 • 100% READY</div>
     </div>
   </div>
 
@@ -1061,9 +1220,9 @@
         lastShot: 'chase',
         fpvBlend: 0.0,
         impactTriggered: false,
-        impactPulse: 0.0,
-        impactShock: 0.0,
-        cutFlash: 0.0
+        cutFlash: 0.0,
+        chargeProgress: 0.0,
+        chargeReady: false
       };
 
       var uiCache = { chapter: -1, lens: '', alt: '', portalsInteractive: false, camChipText: '', fpvLive: false };
@@ -1713,12 +1872,13 @@
       // Scene 0: AERO-AI X1 Pearl Ceramic Drone
       var studioGroup = null, studioEnvTex = null;
       var droneRig = null, droneOpticalPod = null, droneVisorSweep = null;
-      var droneProps = [], droneAiMats = [], droneGlowSprites = [], droneCloudRushPlanes = [];
+      var droneProps = [], droneSkids = [], droneAiMats = [], droneGlowSprites = [], droneCloudRushPlanes = [];
       var droneAmbientLight = null, droneFrontLight = null, droneTailLight = null;
       var droneTrailPoints = null, droneTrailPositions = null, droneTrailIdx = 0;
 
       // Scene 1-3: Himalayan Worlds
       var himalayaGroup = null, skyDome = null, ridgeMesh = null, panoramaMesh = null, everestMesh = null;
+      var horizonRingInner = null, horizonRingOuter = null, cloudSeaMesh = null;
       var cloudPlanes = [], ridgeTextMesh = null, panoramaTextMesh = null, inCloudTextMesh = null;
       var snowPlumePoints = null, alpineParallaxPoints = null;
 
@@ -1745,7 +1905,7 @@
       var smoothDt = 0.016;
 
       // ======================================================================
-      // 4. PROCEDURAL TEXTURES & AERO-AI X1 PEARL CERAMIC DRONE BUILDER
+      // 4. PROCEDURAL TEXTURES & AERO-AI X1 PEARL CERAMIC DRONE (RETRACTABLE SKIDS)
       // ======================================================================
       function createAutomotiveStudioEnvMap(targetRenderer) {
         var cv = document.createElement('canvas');
@@ -1950,6 +2110,7 @@
         return geo;
       }
 
+      // OLED-Clean Volumetric Cloud Plane (pow(..., 2.2) removes all rectangular ghost borders)
       function createVolumetricCloudPlane(w, h, opacity, tintHex, seedVal) {
         var mat = new THREE.ShaderMaterial({
           transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -1969,8 +2130,8 @@
             GLSL_NOISE_CHUNK,
             'void main(){',
             '  vec2 p = vUv * 2.0 - 1.0;',
-            '  float edgeFade = smoothstep(0.96, 0.42, abs(p.x)) * smoothstep(0.96, 0.42, abs(p.y));',
-            '  float radial = pow(max(0.0, (1.0 - smoothstep(0.12, 0.86, length(p * vec2(1.08, 1.12)))) * edgeFade), 2.2);',
+            '  float edgeFade = smoothstep(0.98, 0.46, abs(p.x)) * smoothstep(0.98, 0.46, abs(p.y));',
+            '  float radial = pow(clamp((1.0 - smoothstep(0.12, 0.90, length(p * vec2(1.06, 1.12)))) * edgeFade, 0.0, 1.0), 2.2);',
             '  vec2 drift = vec2(uTime * 0.042 + uSeed * 3.1, -uTime * 0.015 + uSeed * 1.7);',
             '  float n1 = fbm3(vUv * 3.1 + drift);',
             '  float n2 = fbm3(vUv * 5.6 - drift * 0.65);',
@@ -1986,6 +2147,20 @@
         var mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
         mesh.frustumCulled = false;
         return mesh;
+      }
+
+      // Smoothly retracts all 4 landing skids flush into the rotor ducts when turning to fly (0 = deployed, 1 = stowed)
+      function setDroneSkidsRetract(retract01) {
+        if (!droneSkids || !droneSkids.length) return;
+        var r = Math.max(0, Math.min(1, retract01));
+        for (var i = 0; i < droneSkids.length; i++) {
+          var sk = droneSkids[i];
+          sk.pivot.rotation.x = -r * 1.56;
+          sk.pivot.position.y = -0.075 + r * 0.052;
+          var sc = 1.0 - r * 0.68;
+          sk.pivot.scale.set(sc, sc, sc);
+          sk.pivot.visible = r < 0.97;
+        }
       }
 
       function createDroneStudio() {
@@ -2103,7 +2278,7 @@
         tailLight.position.set(0, 0.105, -1.03); droneRig.add(tailLight);
         addHalo(droneRig, 0, 0.105, -1.09, 0.78, 0.26, 0.58, true);
 
-        // 2. Four Gull-Wing Arms + 4 Shrouded Ducted Thrusters
+        // 2. Four Gull-Wing Arms + 4 Shrouded Ducted Thrusters + Retractable Landing Skids
         var ductGeo = createAeroDuctShroudGeo();
         var bladeCW = createScimitarBladeGeo(1);
         var bladeCCW = createScimitarBladeGeo(-1);
@@ -2114,6 +2289,7 @@
           { sx:  1, sz: -1, ex:  1.22, ey:  0.19, ez: -0.84, spin:  1 }
         ];
         droneProps = [];
+        droneSkids = [];
         for (var n = 0; n < specs.length; n++) {
           var sp = specs[n];
           var ac = new THREE.CatmullRomCurve3([
@@ -2150,10 +2326,17 @@
           var mCore = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.10, 18), matTitaniumTrim);
           mCore.position.y = -0.01; dg.add(mCore);
 
+          // Retractable Aero Landing Skid mounted on pivot hinge under each thruster duct
+          var skidPivot = new THREE.Group();
+          skidPivot.position.set(0, -0.075, 0.14);
           var skidC = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(0, -0.075, 0.14), new THREE.Vector3(0, -0.265, 0.04), new THREE.Vector3(0, -0.275, -0.14)
+            new THREE.Vector3(0, 0.00, 0.00),
+            new THREE.Vector3(0, -0.19, -0.10),
+            new THREE.Vector3(0, -0.20, -0.28)
           ]);
-          dg.add(new THREE.Mesh(createAirfoilArmGeo(skidC, 8, 0.022, 0.015, 0.024, 0.016), matCarbonBelly));
+          skidPivot.add(new THREE.Mesh(createAirfoilArmGeo(skidC, 8, 0.022, 0.015, 0.024, 0.016), matCarbonBelly));
+          dg.add(skidPivot);
+          droneSkids.push({ pivot: skidPivot, sx: sp.sx, sz: sp.sz });
 
           var hub = new THREE.Group(); hub.position.y = 0.022;
           var cap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), matPearlShell);
@@ -2171,7 +2354,7 @@
           addHalo(dg, 0, -0.04, 0, 0.88, 0.32, 0.30, false);
         }
 
-        // 3. Spherical AI Optical Pod
+        // 3. Spherical AI Optical Pod (Zero Z-Fighting on Mobile GPUs)
         var podMount = new THREE.Group(); podMount.position.set(0, -0.10, 0.42); droneRig.add(podMount);
         podMount.add(new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.064, 0.075, 18), matTitaniumTrim));
         var yokeC = new THREE.CatmullRomCurve3([
@@ -2183,7 +2366,6 @@
         droneOpticalPod = new THREE.Group(); droneOpticalPod.position.set(0, -0.17, 0.04); podMount.add(droneOpticalPod);
         var podBody = new THREE.Mesh(new THREE.SphereGeometry(0.144, 24, 18), matCarbonBelly);
         podBody.scale.set(1.04, 0.92, 1.22); droneOpticalPod.add(podBody);
-        // Clean outer clearance & matching tessellation prevents mobile 16-bit depth Z-fighting on camera brow
         var podBrow = new THREE.Mesh(new THREE.SphereGeometry(0.153, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.41), matPearlShell);
         podBrow.scale.set(1.06, 0.96, 1.26); podBrow.position.y = 0.004; droneOpticalPod.add(podBrow);
         var lensBezel = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 10, 28), matTitaniumTrim);
@@ -2229,10 +2411,10 @@
       }
 
       // ======================================================================
-      // 5. HIMALAYAN IMAX WORLDS (SHARP GRANITE SHADER + SAFE ALTITUDE + PARALLAX)
+      // 5. HIMALAYAN IMAX WORLDS (INFINITE 360° EVEREST RANGE + CLOUD SEA — ZERO TOY BOX!)
       // ======================================================================
       function createImaxSkyDome() {
-        var geo = new THREE.SphereGeometry(320, 36, 24);
+        var geo = new THREE.SphereGeometry(680, 40, 26);
         var mat = new THREE.ShaderMaterial({
           side: THREE.BackSide, depthWrite: false,
           uniforms: {
@@ -2279,7 +2461,7 @@
         return new THREE.Mesh(geo, mat);
       }
 
-      // 60 FPS Fast Sharp-Granite & Alpine Snow-Flute Shader (Eliminates Smooth Clay Look!)
+      // 60 FPS Sharp-Granite & Sky-Matched Aerial Perspective Shader (Zero Mismatched Fog Box!)
       function createHimalayanTerrainMaterial(sunDirVec, fogHex, snowBias, rockDarkness, warmRimStrength) {
         return new THREE.ShaderMaterial({
           uniforms: {
@@ -2288,6 +2470,8 @@
             uSnowBias: { value: snowBias },
             uRockDark: { value: rockDarkness },
             uWarmRim: { value: warmRimStrength },
+            uSunsetStrength: { value: 1.0 },
+            uCobaltStrength: { value: 0.0 },
             uDarken: { value: 0.0 },
             uTime: { value: 0 }
           },
@@ -2306,21 +2490,22 @@
           ].join('\n'),
           fragmentShader: [
             'uniform vec3 uSunDir, uFogColor;',
-            'uniform float uSnowBias, uRockDark, uWarmRim, uDarken, uTime;',
+            'uniform float uSnowBias, uRockDark, uWarmRim, uSunsetStrength, uCobaltStrength, uDarken, uTime;',
             'varying vec3 vWorldPos, vNormalW;',
             'varying float vCavity, vDistCam;',
             GLSL_NOISE_CHUNK,
             'void main(){',
             '  vec3 N = normalize(vNormalW);',
             '  vec3 V = normalize(cameraPosition - vWorldPos);',
+            '  vec3 viewDir = -V;',
             '  float nBase = fbm3(vWorldPos.xz * 0.14);',
             '  float rockDetail = ridged3(vWorldPos.xz * 0.34 + vec2(vWorldPos.y * 0.16, -vWorldPos.y * 0.12));',
             '  float cragFine = ridged3(vWorldPos.xz * 0.85 + vec2(vWorldPos.y * 0.42));',
             '  float strata = sin(vWorldPos.y * 2.15 + nBase * 6.4) * 0.5 + 0.5;',
-            '  vec3 bump = vec3((rockDetail - 0.5) * 0.65 + (cragFine - 0.5) * 0.32, 0.0, (strata - 0.5) * 0.52);',
-            '  N = normalize(N + bump * (0.68 - clamp(N.y, 0.0, 1.0) * 0.32));',
-            '  vec3 graniteDark = vec3(0.06, 0.085, 0.135);',
-            '  vec3 graniteMid  = vec3(0.18, 0.225, 0.305);',
+            '  vec3 bump = vec3((rockDetail - 0.5) * 0.68 + (cragFine - 0.5) * 0.34, 0.0, (strata - 0.5) * 0.55);',
+            '  N = normalize(N + bump * (0.70 - clamp(N.y, 0.0, 1.0) * 0.32));',
+            '  vec3 graniteDark = vec3(0.055, 0.080, 0.130);',
+            '  vec3 graniteMid  = vec3(0.175, 0.220, 0.300);',
             '  vec3 darkRock = mix(graniteDark, graniteMid, strata * 0.55 + rockDetail * 0.45) * uRockDark;',
             '  float yellowBand = exp(-pow((vWorldPos.y - 21.5) / 2.2, 2.0)) * 0.26;',
             '  darkRock = mix(darkRock, vec3(0.38, 0.35, 0.31), yellowBand);',
@@ -2328,25 +2513,150 @@
             '  float snowAccum = slope * 0.92 + (nBase - 0.48) * 0.28 + (vCavity - 0.5) * 0.42 - cragFine * 0.16;',
             '  float snowMask = smoothstep(0.58 - uSnowBias, 0.84 - uSnowBias * 0.6, snowAccum + smoothstep(14.0, 32.0, vWorldPos.y) * 0.08);',
             '  vec3 snowSun = mix(vec3(0.90, 0.94, 1.0), vec3(0.98, 0.88, 0.80), uWarmRim * 0.42);',
-            '  vec3 snowShadow = vec3(0.17, 0.28, 0.46);',
+            '  vec3 snowShadow = vec3(0.16, 0.27, 0.45);',
             '  float ndl = dot(N, uSunDir);',
             '  float diff = smoothstep(-0.14, 0.88, ndl);',
             '  vec3 skyAmbient = mix(vec3(0.12, 0.20, 0.35), vec3(0.38, 0.52, 0.72), clamp(N.y * 0.5 + 0.5, 0.0, 1.0));',
-            '  vec3 litSnow = mix(snowShadow, snowSun * 0.94, diff);',
+            '  vec3 litSnow = mix(snowShadow, snowSun * 0.95, diff);',
             '  vec3 litRock = darkRock * (skyAmbient * 0.82 + vec3(0.86, 0.90, 0.98) * max(ndl, 0.0) * 1.05);',
             '  vec3 col = mix(litRock, litSnow, snowMask);',
-            '  col *= mix(0.66, 1.04, clamp(vCavity + 0.18, 0.0, 1.0));',
+            '  col *= mix(0.64, 1.05, clamp(vCavity + 0.18, 0.0, 1.0));',
             '  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);',
             '  vec3 rimCol = mix(vec3(0.42, 0.66, 0.94), vec3(1.0, 0.68, 0.52), uWarmRim * smoothstep(-0.2, 0.8, N.x));',
-            '  col += rimCol * fres * (0.18 + snowMask * 0.24);',
-            '  float lowMist = (1.0 - smoothstep(-3.5, 11.5, vWorldPos.y)) * 0.88;',
-            '  float distFog = smoothstep(42.0, 142.0, vDistCam) * 0.76;',
-            '  col = mix(col, uFogColor, clamp(lowMist + distFog, 0.0, 0.96));',
+            '  col += rimCol * fres * (0.18 + snowMask * 0.26);',
+            '  // Sky-matched aerial perspective: mountains dissolve naturally into Sunset/Cobalt horizon',
+            '  vec3 aerialFog = mix(vec3(0.28, 0.39, 0.56), vec3(0.17, 0.29, 0.54), uCobaltStrength);',
+            '  aerialFog = mix(aerialFog, vec3(0.86, 0.58, 0.47), smoothstep(-0.15, 0.78, viewDir.x) * 0.58 * uSunsetStrength);',
+            '  vec3 valleyMist = mix(vec3(0.34, 0.45, 0.62), vec3(0.72, 0.56, 0.52), smoothstep(-0.1, 0.8, viewDir.x) * 0.36 * uSunsetStrength);',
+            '  float lowMist = (1.0 - smoothstep(-2.5, 9.5, vWorldPos.y)) * 0.92;',
+            '  float distFog = smoothstep(55.0, 210.0, vDistCam) * 0.82;',
+            '  col = mix(col, valleyMist, clamp(lowMist, 0.0, 0.94));',
+            '  col = mix(col, aerialFog, clamp(distFog, 0.0, 0.92));',
             '  col = mix(col, vec3(0.018, 0.030, 0.058), uDarken);',
             '  gl_FragColor = vec4(col, 1.0);',
             '}'
           ].join('\n')
         });
+      }
+
+      // 360° Endless Distant Himalayan Massif Ring (Eliminates "Toy Box" Horizon in Every Direction!)
+      function createInfiniteHimalayanHorizonRing(radius, baseY, peakScale, seedOff, hazeWeight) {
+        var segU = 144, segV = 12;
+        var geo = new THREE.CylinderGeometry(radius, radius * 1.18, 86, segU, segV, true);
+        var pos = geo.attributes.position;
+        for (var i = 0; i < pos.count; i++) {
+          var vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+          var ang = Math.atan2(vz, vx);
+          var vNorm = (vy + 43.0) / 86.0; // 0 = base below cloud sea, 1 = summit silhouette
+          // Sculpt continuous 360° jagged Himalayan peaks (Lhotse, Nuptse, Makalu, Cho Oyu silhouettes)
+          var p1 = cpuRidged(Math.cos(ang) * 3.2 + seedOff, Math.sin(ang) * 3.2 - seedOff, 4);
+          var p2 = cpuRidged(Math.cos(ang) * 7.8 - seedOff * 1.3, Math.sin(ang) * 7.8 + seedOff, 3);
+          var peakH = (p1 * 0.68 + p2 * 0.32) * peakScale;
+          var newY = baseY - 22.0 + vNorm * (26.0 + peakH);
+          // Slope mountain faces realistically outward from ridge to valley
+          var radialPush = 1.0 + (1.0 - vNorm) * 0.24 + (p2 - 0.5) * 0.05 * (1.0 - vNorm);
+          pos.setXYZ(i, vx * radialPush, newY, vz * radialPush);
+        }
+        geo.computeVertexNormals();
+
+        var mat = new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          depthWrite: true,
+          uniforms: {
+            uSunsetStrength: { value: 1.0 },
+            uCobaltStrength: { value: 0.0 },
+            uDarken: { value: 0.0 },
+            uHazeWeight: { value: hazeWeight }
+          },
+          vertexShader: [
+            'varying vec3 vWorldPos, vNormalW;',
+            'void main(){',
+            '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+            '  vWorldPos = wp.xyz;',
+            '  vNormalW = normalize(mat3(modelMatrix) * normal);',
+            '  gl_Position = projectionMatrix * viewMatrix * wp;',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform float uSunsetStrength, uCobaltStrength, uDarken, uHazeWeight;',
+            'varying vec3 vWorldPos, vNormalW;',
+            GLSL_NOISE_CHUNK,
+            'void main(){',
+            '  vec3 N = normalize(vNormalW);',
+            '  vec3 viewDir = normalize(vWorldPos - cameraPosition);',
+            '  float ridgeTex = ridged3(vec2(atan(vWorldPos.z, vWorldPos.x) * 14.0, vWorldPos.y * 0.08));',
+            '  float snowBand = smoothstep(8.0, 34.0, vWorldPos.y) * smoothstep(0.32, 0.78, ridgeTex);',
+            '  vec3 rockCol = mix(vec3(0.08, 0.13, 0.24), vec3(0.18, 0.26, 0.42), ridgeTex);',
+            '  vec3 snowCol = mix(vec3(0.58, 0.72, 0.90), vec3(0.96, 0.74, 0.62), smoothstep(-0.1, 0.85, viewDir.x) * 0.65 * uSunsetStrength);',
+            '  vec3 col = mix(rockCol, snowCol, snowBand * 0.78);',
+            '  // Blend smoothly into live atmospheric sky haze',
+            '  vec3 skyHaze = mix(vec3(0.28, 0.39, 0.56), vec3(0.16, 0.28, 0.52), uCobaltStrength);',
+            '  skyHaze = mix(skyHaze, vec3(0.90, 0.60, 0.48), smoothstep(-0.18, 0.76, viewDir.x) * 0.68 * uSunsetStrength);',
+            '  float lowFog = 1.0 - smoothstep(-6.0, 14.0, vWorldPos.y);',
+            '  col = mix(col, skyHaze, clamp(uHazeWeight + lowFog * 0.55, 0.0, 0.92));',
+            '  col = mix(col, vec3(0.018, 0.030, 0.058), uDarken);',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '}'
+          ].join('\n')
+        });
+
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.frustumCulled = false;
+        return mesh;
+      }
+
+      // Infinite Horizon-to-Horizon Volumetric Sea of Clouds (Hides All Terrain Borders 100%!)
+      function createInfiniteCloudSea() {
+        var geo = new THREE.CircleGeometry(620, 64);
+        geo.rotateX(-Math.PI / 2);
+        var mat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          uniforms: {
+            uTime: { value: 0 },
+            uSunsetStrength: { value: 1.0 },
+            uCobaltStrength: { value: 0.0 },
+            uDarken: { value: 0.0 }
+          },
+          vertexShader: [
+            'varying vec3 vWorldPos; varying float vRadial;',
+            'void main(){',
+            '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+            '  vWorldPos = wp.xyz;',
+            '  vRadial = length(position.xz) / 620.0;',
+            '  gl_Position = projectionMatrix * viewMatrix * wp;',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform float uTime, uSunsetStrength, uCobaltStrength, uDarken;',
+            'varying vec3 vWorldPos; varying float vRadial;',
+            GLSL_NOISE_CHUNK,
+            'void main(){',
+            '  vec3 viewDir = normalize(vWorldPos - cameraPosition);',
+            '  vec2 uv = vWorldPos.xz * 0.011;',
+            '  float c1 = fbm3(uv + vec2(uTime * 0.014, -uTime * 0.008));',
+            '  float c2 = fbm3(uv * 2.35 - vec2(uTime * 0.018, uTime * 0.006));',
+            '  float billow = smoothstep(0.24, 0.82, c1 * 0.65 + c2 * 0.35);',
+            '  vec3 troughCol = mix(vec3(0.14, 0.22, 0.37), vec3(0.09, 0.18, 0.38), uCobaltStrength);',
+            '  vec3 crestCol  = mix(vec3(0.68, 0.78, 0.90), vec3(0.56, 0.68, 0.88), uCobaltStrength);',
+            '  float sunSide = smoothstep(-0.15, 0.80, viewDir.x) * uSunsetStrength;',
+            '  crestCol = mix(crestCol, vec3(0.96, 0.72, 0.60), sunSide * 0.64);',
+            '  vec3 col = mix(troughCol, crestCol, billow);',
+            '  // Dissolve cleanly into horizon mist at far distance',
+            '  vec3 horCol = mix(vec3(0.28, 0.39, 0.56), vec3(0.18, 0.30, 0.56), uCobaltStrength);',
+            '  horCol = mix(horCol, vec3(0.92, 0.62, 0.49), sunSide * 0.68);',
+            '  col = mix(col, horCol, smoothstep(0.28, 0.88, vRadial));',
+            '  col = mix(col, vec3(0.018, 0.030, 0.058), uDarken);',
+            '  float alpha = (1.0 - smoothstep(0.84, 1.0, vRadial)) * (1.0 - smoothstep(0.45, 0.92, uDarken)) * 0.96;',
+            '  if (alpha < 0.01) discard;',
+            '  gl_FragColor = vec4(col, alpha);',
+            '}'
+          ].join('\n')
+        });
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(0, -1.6, 0);
+        mesh.frustumCulled = false;
+        return mesh;
       }
 
       function cpuHash21(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123; return n - Math.floor(n); }
@@ -2394,44 +2704,47 @@
         var leftDome = 33.5 * Math.exp(-Math.pow(Math.hypot((x + 28.0) * 0.82, (z + 4.0) * 0.78) / 20.5, 1.68));
         var centerPyramid = 37.5 * Math.exp(-Math.pow(Math.hypot((x + 11.0) * 0.90, (z + 22.0) * 0.85) / 19.0, 1.38));
         var midRightPeak = 18.0 * Math.exp(-Math.pow(Math.hypot((x - 10.0) * 0.95, (z + 24.0) * 1.15) / 11.0, 1.45));
-        var farRightRange = 17.5 * Math.exp(-Math.pow(Math.hypot((x - 42.0) * 0.55, (z + 32.0) * 1.1) / 16.0, 1.5));
-        var baseH = Math.max(knifeRidge, cragR, leftDome, centerPyramid, midRightPeak, farRightRange);
+        var farRightRange = 22.5 * Math.exp(-Math.pow(Math.hypot((x - 44.0) * 0.55, (z + 30.0) * 1.0) / 19.0, 1.5));
+        var outerLeftPeak = 27.0 * Math.exp(-Math.pow(Math.hypot((x + 68.0) * 0.72, (z - 4.0) * 0.85) / 22.0, 1.55));
+        var outerRightPeak = 25.0 * Math.exp(-Math.pow(Math.hypot((x - 74.0) * 0.70, (z - 2.0) * 0.82) / 23.0, 1.55));
+        var baseH = Math.max(knifeRidge, cragR, leftDome, centerPyramid, midRightPeak, farRightRange, outerLeftPeak, outerRightPeak);
         var dm = Math.min(1.0, baseH / 9.5);
-        var h = baseH + cpuRidged(x * 0.085, z * 0.085, 5) * (5.2 * dm) + cpuRidged(x * 0.24, z * 0.24, 3) * (1.55 * dm);
-        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.85, z) - 58.0) / 24.0));
-        return h * skirt - 6.5;
+        var h = baseH + cpuRidged(x * 0.085, z * 0.085, 5) * (5.4 * dm) + cpuRidged(x * 0.24, z * 0.24, 3) * (1.6 * dm);
+        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.72, z * 0.95) - 66.0) / 30.0));
+        return h * skirt - 11.5;
       }
 
       function evalPanoramicTwilightHeight(x, z) {
         var px = x + 2.0, pz = z + 12.0;
         var mainSummit = 31.0 * Math.exp(-Math.pow(Math.hypot(px * 0.72, pz * 0.92) / 23.0, 1.42));
-        var leftWing = px < 0 ? 18.5 * Math.exp(-Math.pow(Math.abs(pz - px * 0.14) / 9.5, 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 44.0, 1.6)) : 0;
-        var farLeftPeak = 19.5 * Math.exp(-Math.pow(Math.hypot((x + 42.0) * 0.9, (z + 10.0) * 0.95) / 11.5, 1.55));
-        var rightSaddle = px > 0 ? 14.5 * Math.exp(-Math.pow(Math.abs(pz + px * 0.08) / 9.2, 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 48.0, 1.5)) : 0;
-        var rightTwinPeak = 20.5 * Math.exp(-Math.pow(Math.hypot((x - 35.0) * 0.85, (z + 8.0) * 0.95) / 11.5, 1.48));
+        var leftWing = px < 0 ? 18.5 * Math.exp(-Math.pow(Math.abs(pz - px * 0.14) / 9.5, 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 56.0, 1.6)) : 0;
+        var farLeftPeak = 24.5 * Math.exp(-Math.pow(Math.hypot((x + 54.0) * 0.78, (z + 8.0) * 0.85) / 17.5, 1.55));
+        var rightSaddle = px > 0 ? 14.5 * Math.exp(-Math.pow(Math.abs(pz + px * 0.08) / 9.2, 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 58.0, 1.5)) : 0;
+        var rightTwinPeak = 24.5 * Math.exp(-Math.pow(Math.hypot((x - 46.0) * 0.76, (z + 6.0) * 0.85) / 17.5, 1.48));
         var fgSpire = 17.8 * Math.exp(-Math.pow(Math.hypot((x + 13.5) * 1.08, (z - 8.5) * 1.05) / 7.8, 1.45));
         var baseH = Math.max(mainSummit, leftWing, farLeftPeak, rightSaddle, rightTwinPeak, fgSpire);
         var dm = Math.min(1.0, baseH / 9.5);
-        var h = baseH + cpuRidged(x * 0.078, z * 0.078, 5) * (5.6 * dm) + cpuRidged(x * 0.22, z * 0.22, 3) * (1.65 * dm);
-        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.76, z) - 58.0) / 24.0));
-        return h * skirt - 6.5;
+        var h = baseH + cpuRidged(x * 0.078, z * 0.078, 5) * (5.8 * dm) + cpuRidged(x * 0.22, z * 0.22, 3) * (1.7 * dm);
+        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.68, z * 0.92) - 68.0) / 32.0));
+        return h * skirt - 11.5;
       }
 
       function evalEverestNorthFaceHeight(x, z) {
         var px = x + 3.5, pz = z;
         var dMain = Math.sqrt(Math.pow(px > 0 ? px * 0.62 : px * 0.94, 2) + Math.pow(pz * 0.84, 2));
         var mainPeak = 31.5 * Math.exp(-Math.pow(dMain / 26.5, 1.48)) - 1.1 * Math.exp(-Math.pow(dMain / 7.5, 2.0)) + 2.8 * Math.exp(-Math.pow((dMain - 3.6) / 4.2, 2.0));
-        var neRidge = px > 0 ? 16.0 * Math.exp(-Math.pow(Math.abs(pz - px * 0.24) / (7.5 + px * 0.22), 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 38.0, 1.5)) : 0;
-        var westShoulder = px < 0 ? 13.5 * Math.exp(-Math.pow(Math.abs(pz + px * 0.18) / (6.8 - px * 0.16), 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 24.0, 1.7)) : 0;
-        var changtse = 22.0 * Math.exp(-Math.pow(Math.hypot((x + 42.0) * 0.9, (z + 8.0) * 0.9) / 12.5, 1.65));
+        var neRidge = px > 0 ? 17.5 * Math.exp(-Math.pow(Math.abs(pz - px * 0.24) / (8.5 + px * 0.22), 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 54.0, 1.5)) : 0;
+        var westShoulder = px < 0 ? 15.0 * Math.exp(-Math.pow(Math.abs(pz + px * 0.18) / (7.5 - px * 0.16), 2.0)) * Math.exp(-Math.pow(Math.abs(px) / 38.0, 1.7)) : 0;
+        var changtse = 24.5 * Math.exp(-Math.pow(Math.hypot((x + 52.0) * 0.78, (z + 8.0) * 0.85) / 18.0, 1.65));
+        var eastWall = 23.0 * Math.exp(-Math.pow(Math.hypot((x - 58.0) * 0.75, (z + 12.0) * 0.85) / 19.0, 1.60));
         var couloir1 = Math.exp(-Math.pow(((px - 5.0) - pz * 0.45) / 2.2, 2.0)) * Math.exp(-Math.pow(dMain / 22.0, 2.0));
         var couloir2 = Math.exp(-Math.pow(((px - 14.0) - pz * 0.32) / 2.6, 2.0)) * Math.exp(-Math.pow(dMain / 26.0, 2.0));
         var warpX = (cpuNoise(x * 0.06, z * 0.06) - 0.5) * 4.5, warpZ = (cpuNoise(x * 0.06 + 9.2, z * 0.06 + 4.1) - 0.5) * 4.5;
-        var baseH = Math.max(mainPeak, neRidge, westShoulder, changtse);
+        var baseH = Math.max(mainPeak, neRidge, westShoulder, changtse, eastWall);
         var dm = Math.min(1.0, baseH / 10.0);
         var h = baseH + cpuRidged((x + warpX) * 0.075, (z + warpZ) * 0.075, 5) * (6.2 * dm) + cpuRidged(x * 0.22, z * 0.22, 3) * (1.85 * dm) - (couloir1 * 2.4 + couloir2 * 2.1);
-        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x, z) - 58.0) / 24.0));
-        return h * skirt - 6.0;
+        var skirt = 1.0 - Math.max(0, Math.min(1, (Math.hypot(x * 0.70, z * 0.90) - 70.0) / 32.0));
+        return h * skirt - 11.5;
       }
 
       function createImaxQuotePlane(line1, line2, credit, width, height, posVec) {
@@ -2533,19 +2846,27 @@
         skyDome = createImaxSkyDome();
         himalayaGroup.add(skyDome);
 
+        // 360° Two-Tier Distant Himalayan Horizon Ranges + Infinite Sea of Clouds (Zero Toy-Box Edges!)
+        horizonRingInner = createInfiniteHimalayanHorizonRing(235, -2.0, 44.0, 1.7, 0.38);
+        himalayaGroup.add(horizonRingInner);
+        horizonRingOuter = createInfiniteHimalayanHorizonRing(375, 4.0, 62.0, 5.3, 0.68);
+        himalayaGroup.add(horizonRingOuter);
+        cloudSeaMesh = createInfiniteCloudSea();
+        himalayaGroup.add(cloudSeaMesh);
+
         ridgeMesh = buildTerrainMeshFromEval(
-          176, 128, 148, 114, evalKnifeEdgeSunsetHeight,
+          260, 176, 154, 118, evalKnifeEdgeSunsetHeight,
           createHimalayanTerrainMaterial(new THREE.Vector3(0.64, 0.44, -0.62), 0x3c4d66, -0.05, 0.92, 0.95),
-          new THREE.Vector3(0, -4.5, 65)
+          new THREE.Vector3(0, -1.5, 65)
         );
         himalayaGroup.add(ridgeMesh);
         ridgeTextMesh = createImaxQuotePlane('“A VISION OF', 'LIFE BEYOND LIMITS”', 'ORGAN CLOUD 2.0  •  RAJAVITHI HOSPITAL', 26, 8.2, new THREE.Vector3(0.0, 21.5, 48.0));
         himalayaGroup.add(ridgeTextMesh);
 
         panoramaMesh = buildTerrainMeshFromEval(
-          196, 128, 152, 114, evalPanoramicTwilightHeight,
+          284, 180, 156, 118, evalPanoramicTwilightHeight,
           createHimalayanTerrainMaterial(new THREE.Vector3(-0.62, 0.54, 0.56), 0x1e355e, 0.02, 0.88, 0.22),
-          new THREE.Vector3(0, -4.5, -6)
+          new THREE.Vector3(0, -1.5, -6)
         );
         himalayaGroup.add(panoramaMesh);
         // Positioned ahead along the Cloud Sea so it frames cleanly right as Camera cuts into Drone FPV
@@ -2553,9 +2874,9 @@
         himalayaGroup.add(panoramaTextMesh);
 
         everestMesh = buildTerrainMeshFromEval(
-          188, 138, 164, 128, evalEverestNorthFaceHeight,
+          272, 186, 166, 128, evalEverestNorthFaceHeight,
           createHimalayanTerrainMaterial(new THREE.Vector3(-0.66, 0.52, 0.54), 0x2e476b, -0.08, 0.96, 0.14),
-          new THREE.Vector3(0, -4.5, -72)
+          new THREE.Vector3(0, -1.5, -72)
         );
         himalayaGroup.add(everestMesh);
         // Positioned cleanly above Everest North Face with generous clearance below top HUD pills
@@ -3175,9 +3496,9 @@
         scene.background = new THREE.Color(0x0b1a3d);
 
         var initFov = getResponsiveFov(40);
-        camera = new THREE.PerspectiveCamera(initFov, w / Math.max(1, h), 0.1, 560);
+        camera = new THREE.PerspectiveCamera(initFov, w / Math.max(1, h), 0.1, 950);
         // PerspectiveCamera dummy ensures lookAt() faces -Z identically to main camera (NEVER flips 180°!)
-        dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 560);
+        dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 950);
 
         var initIdleZ = getIdleCamZ();
         currentCamPos = new THREE.Vector3(1.2, 16.6, initIdleZ);
@@ -3245,8 +3566,43 @@
       // ======================================================================
       // 10. TAKEOFF TRIGGER & SEAMLESS CINEMA HANDOFF
       // ======================================================================
+      function updateAmbientChargeUI(pct01) {
+        var wrap = document.getElementById('ambientChargeWrap');
+        var bar = document.getElementById('chargeFillBar');
+        var pctEl = document.getElementById('chargePct');
+        var lblEl = document.getElementById('tapLaunchLabel');
+        var stEl = document.getElementById('chargeStateLabel');
+        if (!wrap) return;
+        var p = Math.max(0, Math.min(1, pct01));
+        wrap.style.setProperty('--chg', p.toFixed(3));
+        if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+        if (pctEl) pctEl.textContent = Math.round(p * 100) + '%';
+
+        var cells = wrap.querySelectorAll('.bat-cell');
+        for (var i = 0; i < cells.length; i++) {
+          cells[i].classList.toggle('is-lit', p >= (i + 1) * 0.24);
+        }
+
+        if (p >= 1.0 && !state.chargeReady) {
+          state.chargeReady = true;
+          wrap.classList.add('is-ready');
+          if (lblEl) {
+            lblEl.textContent = state.lang === 'en'
+              ? 'BATTERY 100% • TAP GO TO LAUNCH'
+              : 'พลังงานเต็ม 100% • แตะ GO เพื่อทะยานขึ้นบิน';
+          }
+        } else if (p < 1.0 && stEl) {
+          stEl.textContent = state.lang === 'en' ? 'CHARGING X1' : 'กำลังชาร์จ X1';
+        }
+      }
+
       function triggerDroneTakeoff(withVoice) {
         if (state.phase !== 'studio_idle') return;
+        // Snap battery indicator to 100% GO immediately if tapped while still charging
+        if (!state.chargeReady) {
+          state.chargeProgress = 1.0;
+          updateAmbientChargeUI(1.0);
+        }
         state.phase = 'takeoff';
         state.takeoffClock = 0;
 
@@ -3566,9 +3922,33 @@
             skyDome.material.uniforms.uDarken.value = 0.0;
             skyDome.position.copy(camera.position);
 
+            if (horizonRingInner && horizonRingOuter && cloudSeaMesh) {
+              horizonRingInner.visible = true;
+              horizonRingInner.position.set(camera.position.x, 0, camera.position.z);
+              horizonRingInner.material.uniforms.uSunsetStrength.value = 1.0;
+              horizonRingInner.material.uniforms.uCobaltStrength.value = 0.0;
+              horizonRingInner.material.uniforms.uDarken.value = 0.0;
+
+              horizonRingOuter.visible = true;
+              horizonRingOuter.position.set(camera.position.x, 0, camera.position.z);
+              horizonRingOuter.material.uniforms.uSunsetStrength.value = 1.0;
+              horizonRingOuter.material.uniforms.uCobaltStrength.value = 0.0;
+              horizonRingOuter.material.uniforms.uDarken.value = 0.0;
+
+              cloudSeaMesh.visible = true;
+              cloudSeaMesh.position.set(camera.position.x, -1.6, camera.position.z);
+              cloudSeaMesh.material.uniforms.uTime.value = t;
+              cloudSeaMesh.material.uniforms.uSunsetStrength.value = 1.0;
+              cloudSeaMesh.material.uniforms.uCobaltStrength.value = 0.0;
+              cloudSeaMesh.material.uniforms.uDarken.value = 0.0;
+            }
+
             ridgeMesh.visible = true; ridgeMesh.material.uniforms.uTime.value = t; ridgeMesh.material.uniforms.uDarken.value = 0.0;
+            ridgeMesh.material.uniforms.uSunsetStrength.value = 1.0; ridgeMesh.material.uniforms.uCobaltStrength.value = 0.0;
             panoramaMesh.visible = true; panoramaMesh.material.uniforms.uTime.value = t; panoramaMesh.material.uniforms.uDarken.value = 0.0;
+            panoramaMesh.material.uniforms.uSunsetStrength.value = 1.0; panoramaMesh.material.uniforms.uCobaltStrength.value = 0.0;
             everestMesh.visible = true; everestMesh.material.uniforms.uTime.value = t; everestMesh.material.uniforms.uDarken.value = 0.0;
+            everestMesh.material.uniforms.uSunsetStrength.value = 1.0; everestMesh.material.uniforms.uCobaltStrength.value = 0.0;
             snowPlumePoints.visible = true; snowPlumePoints.material.uniforms.uTime.value = t;
 
             if (alpineParallaxPoints) {
@@ -3585,10 +3965,21 @@
             if (droneAmbientLight) droneAmbientLight.color.setHex(0xfdba74);
 
             if (state.phase === 'studio_idle') {
+              // Smooth Ambient Battery Charging (0% -> 100% -> Transforms into Glowing "GO")
+              if (!state.chargeReady) {
+                state.chargeProgress = Math.min(1.0, state.chargeProgress + dt * 0.42);
+                updateAmbientChargeUI(state.chargeProgress);
+              }
+              var chg = state.chargeProgress;
+              setDroneSkidsRetract(0.0);
+              var idleSpin = 18.0 + chg * 28.0;
               for (var ip = 0; ip < droneProps.length; ip++) {
-                droneProps[ip].angle += dt * 40.0 * droneProps[ip].spinDir;
+                droneProps[ip].angle += dt * idleSpin * droneProps[ip].spinDir;
                 droneProps[ip].hub.rotation.y = droneProps[ip].angle;
-                droneProps[ip].blurMat.opacity = 0.50;
+                droneProps[ip].blurMat.opacity = 0.24 + chg * 0.30;
+              }
+              for (var amC = 0; amC < droneAiMats.length; amC++) {
+                droneAiMats[amC].emissiveIntensity = 0.85 + chg * (1.35 + ledBreath * 0.85);
               }
               var isPortrait = getViewportAspect() < 0.95;
               var idleCamX = isPortrait ? 1.12 : 1.2;
@@ -3651,6 +4042,8 @@
             droneDummy.rotateX(0.14);
             var yawRad = 0.08 + turnEase * (Math.PI - 0.08);
             droneRig.rotation.set(0.04 * (1 - turnEase) + 0.14 * moveEase, yawRad, Math.sin(turnEase * Math.PI) * 0.10);
+            // Smoothly fold all 4 landing skids flush into the ducts right as AERO-AI X1 turns to fly!
+            setDroneSkidsRetract(smoother((u - 0.08) / 0.44));
             if (u > 0.52) {
               droneRig.quaternion.slerp(droneDummy.quaternion, smoother((u - 0.52) / 0.48));
             }
@@ -3765,7 +4158,7 @@
             tmpV1.y += (Math.cos(t * 0.34) * 0.14 - state.smoothMouseY * 0.48) * breathRamp;
             baseGoalFov = 40;
           } else if (activeShot === 'flyby') {
-            // C2-Continuous Overtake Arc -> Reverse Front Hero Shot -> Dramatic Fly-By Past Lens!
+            // C2-Continuous Overtake Arc -> Spacious Front Hero Shot -> Dramatic Fly-By Past Lens!
             var s2 = state.camMode === 'flyby'
               ? ((p % 0.26) / 0.26)
               : Math.max(0, Math.min(1, (p - 0.165) / 0.26));
@@ -3774,17 +4167,25 @@
             var overtakeEnv = Math.pow(sin1, 1.55);
             var flankSwing = Math.sin(s2 * Math.PI * 2.0) * sin1;
 
-            var overtakeDelta = (0.058 + portraitT * 0.012) * overtakeEnv;
+            // Generous cinema clearance ahead & to the side so drone never clips lens and Everest peaks frame behind it!
+            var overtakeDelta = (0.072 + portraitT * 0.016) * overtakeEnv;
             var camP2 = Math.max(0.0, Math.min(0.70, p + overtakeDelta));
             camSpline.getPointAt(camP2, tmpV1);
-            tmpV1.x += flankSwing * (4.1 - portraitT * 1.35) + state.smoothMouseX * 0.40;
-            tmpV1.y += (-0.42 + overtakeEnv * 0.50) * sin1 - state.smoothMouseY * 0.24;
+            tmpV1.x += flankSwing * (5.8 - portraitT * 1.65) + state.smoothMouseX * 0.40;
+            tmpV1.y += (-1.35 + overtakeEnv * 0.35) * sin1 - state.smoothMouseY * 0.22;
+
+            // Enforce safe minimum separation >= 6.4 units from drone center so rotors never crowd the frame
+            tmpV3.subVectors(tmpV1, droneWorldPos);
+            var sep = tmpV3.length();
+            if (sep < 6.4 && sep > 0.01) {
+              tmpV1.copy(droneWorldPos).addScaledVector(tmpV3.normalize(), 6.4);
+            }
 
             var trackBlend = smoother01(s2 / 0.18) * smoother01((1.0 - s2) / 0.18);
             tmpV2.lerpVectors(tmpV2, droneWorldPos, trackBlend);
-            tmpV2.y += 0.08 * trackBlend;
-            baseGoalFov = 40 + overtakeEnv * 2.6;
-            camRollTarget = -flankSwing * 0.055;
+            tmpV2.y += 0.25 * trackBlend;
+            baseGoalFov = 40 + overtakeEnv * 3.0;
+            camRollTarget = -flankSwing * 0.045;
           } else if (activeShot === 'fpv') {
             // Smoothly Glide Camera RIGHT INTO the Drone's Optical Lens & Back Out Before Impact!
             var fb = state.fpvBlend;
@@ -3883,21 +4284,17 @@
           camera.quaternion.slerp(dummyLookObj.quaternion, camQuatLerp);
 
           var goalFov = getResponsiveFov(baseGoalFov);
-          camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 5.2));
+          camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 4.5));
           camera.updateProjectionMatrix();
 
-          // Tilt FPV Artificial Horizon smoothly with Drone Bank
-          if (state.fpvBlend > 0.25) {
-            var horRig = document.getElementById('fpvHorizonRig');
-            if (horRig) horRig.style.transform = 'rotate(' + (-camRollTarget * 57.3).toFixed(2) + 'deg)';
-          }
+          // Keep landing skids fully stowed flush during entire flight
+          setDroneSkidsRetract(1.0);
 
           // Atmospheric Transitions
           var sunsetStr = 1.0 - Math.max(0, Math.min(1, (p - 0.14) / 0.11));
           var cobaltStr = Math.max(0, Math.min(1, (p - 0.16) / 0.09)) * (1.0 - Math.max(0, Math.min(1, (p - 0.40) / 0.10)));
           var darkFactor = Math.max(0, Math.min(1, (p - 0.60) / 0.14));
           var auroraIn = Math.max(0, Math.min(1, (p - 0.55) / 0.08));
-          // Crossfade Aurora out gently before 85mm Macro Diamond reveal for crystal-sharp facets
           var auroraOut = 1.0 - Math.max(0, Math.min(1, (p - 0.71) / 0.09));
           var auroraEnv = auroraIn * auroraOut;
 
@@ -3907,14 +4304,38 @@
           skyDome.material.uniforms.uDarken.value = darkFactor;
           skyDome.position.copy(camera.position);
 
-          // Mountains & Alpine Snow Parallax
+          // Mountains, 360° Distant Himalayan Ranges & Infinite Cloud Sea
           var showMountains = p < 0.74;
+          if (horizonRingInner && horizonRingOuter && cloudSeaMesh) {
+            horizonRingInner.visible = showMountains;
+            horizonRingInner.position.set(camera.position.x, 0, camera.position.z);
+            horizonRingInner.material.uniforms.uSunsetStrength.value = sunsetStr;
+            horizonRingInner.material.uniforms.uCobaltStrength.value = cobaltStr;
+            horizonRingInner.material.uniforms.uDarken.value = darkFactor;
+
+            horizonRingOuter.visible = showMountains;
+            horizonRingOuter.position.set(camera.position.x, 0, camera.position.z);
+            horizonRingOuter.material.uniforms.uSunsetStrength.value = sunsetStr;
+            horizonRingOuter.material.uniforms.uCobaltStrength.value = cobaltStr;
+            horizonRingOuter.material.uniforms.uDarken.value = darkFactor;
+
+            cloudSeaMesh.visible = showMountains;
+            cloudSeaMesh.position.set(camera.position.x, -1.6, camera.position.z);
+            cloudSeaMesh.material.uniforms.uTime.value = t;
+            cloudSeaMesh.material.uniforms.uSunsetStrength.value = sunsetStr;
+            cloudSeaMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
+            cloudSeaMesh.material.uniforms.uDarken.value = darkFactor;
+          }
+
           ridgeMesh.visible = p < 0.44;
           ridgeMesh.material.uniforms.uTime.value = t; ridgeMesh.material.uniforms.uDarken.value = darkFactor;
+          ridgeMesh.material.uniforms.uSunsetStrength.value = sunsetStr; ridgeMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
           panoramaMesh.visible = p > 0.06 && p < 0.68;
           panoramaMesh.material.uniforms.uTime.value = t; panoramaMesh.material.uniforms.uDarken.value = darkFactor;
+          panoramaMesh.material.uniforms.uSunsetStrength.value = sunsetStr; panoramaMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
           everestMesh.visible = showMountains;
           everestMesh.material.uniforms.uTime.value = t; everestMesh.material.uniforms.uDarken.value = darkFactor;
+          everestMesh.material.uniforms.uSunsetStrength.value = sunsetStr; everestMesh.material.uniforms.uCobaltStrength.value = cobaltStr;
           snowPlumePoints.visible = showMountains; snowPlumePoints.material.uniforms.uTime.value = t;
 
           if (alpineParallaxPoints) {
@@ -4239,7 +4660,9 @@
           try { localStorage.setItem('rjcloud_lang_v2', state.lang); } catch (_) {}
           var isEn = state.lang === 'en';
           var setT = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
-          setT('tapLaunchLabel', isEn ? '👆 Tap anywhere for drone launch, Keynote music & AI Voice' : '👆 แตะหน้าจอเพื่อเริ่มเสียงใบพัดโดรน & เปิดตัว Keynote AI');
+          setT('tapLaunchLabel', state.chargeReady
+            ? (isEn ? 'BATTERY 100% • TAP GO TO LAUNCH' : 'พลังงานเต็ม 100% • แตะ GO เพื่อทะยานขึ้นบิน')
+            : (isEn ? 'CHARGING AERO-AI X1 • 100% READY' : 'กำลังชาร์จพลังงาน AERO-AI X1 • 100% READY'));
           setT('btnForceVoiceChip', isEn ? '🔊 Tap to play 24kHz AI Welcome Voice' : '🔊 แตะหน้าจอเพื่อเปิดเสียง AI ต้อนรับ (24kHz)');
           setT('ridgeHeroSub', isEn ? 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL' : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ • โรงพยาบาลราชวิถี');
           setT('heartCaptionSub', isEn ? 'One donor can save up to eight lives — advancing organ transplantation excellence from 1989 to 2027.' : 'หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต — สืบสานความหวังแห่งการปลูกถ่ายอวัยวะตั้งแต่ ค.ศ. 1989 สู่ 2027');
