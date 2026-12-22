@@ -550,6 +550,8 @@
       transform: translate(-50%, 0);
     }
 
+    .hud-lbl-short { display: none; }
+
     @media (max-width: 899px) {
       .portal-index-col {
         display: grid;
@@ -569,6 +571,9 @@
     }
 
     @media (max-width: 640px) {
+      .hud-lbl-full { display: none; }
+      .hud-lbl-short { display: inline; }
+
       .tap-voice-pill {
         max-width: calc(100vw - 28px);
         padding: 9px 15px;
@@ -577,15 +582,15 @@
       }
       .top-hud {
         padding: max(8px, env(safe-area-inset-top, 8px)) 10px 8px;
-        gap: 6px;
+        gap: 4px;
         flex-wrap: nowrap;
       }
       body.cinema-active.letterbox-on .top-hud {
         top: clamp(18px, 3.8vh, 32px);
       }
       .top-hud .brand-title-line {
-        font-size: 11px;
-        letter-spacing: 0.08em;
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
         white-space: nowrap;
       }
       .top-hud .hud-actions-wrap {
@@ -593,8 +598,8 @@
         gap: 4px;
       }
       .hud-pill {
-        min-height: 28px;
-        padding: 4px 8px;
+        min-height: 27px;
+        padding: 3px 8px;
         font-size: 9.5px;
       }
       #btnQuality {
@@ -604,23 +609,43 @@
         display: none;
       }
       .lens-telemetry {
+        left: 12px;
+        right: 12px;
+        justify-content: space-between;
+        white-space: nowrap;
         font-size: 8.5px;
         gap: 6px;
+      }
+      .lens-telemetry .telemetry-mid {
+        display: none;
+      }
+      body.portals-open .lens-telemetry {
+        opacity: 0 !important;
+        pointer-events: none;
       }
       #portalsOverlay {
         align-items: flex-start;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        padding: clamp(92px, 13.5vh, 126px) 14px clamp(68px, 10vh, 96px);
+        padding: clamp(66px, 9.5vh, 88px) 12px max(16px, env(safe-area-inset-bottom, 16px));
       }
       .portal-shell-2026 {
-        gap: 12px;
+        gap: 10px;
+      }
+      .portal-index-btn {
+        padding: 8px 8px;
+        border-radius: 12px;
       }
       .liquid-card-2026 {
-        padding: 20px 18px;
-        border-radius: 24px;
-        background: linear-gradient(155deg, rgba(14, 24, 44, 0.72) 0%, rgba(10, 18, 36, 0.62) 55%, rgba(6, 12, 26, 0.76) 100%);
+        padding: 16px 15px;
+        border-radius: 22px;
+        background: linear-gradient(155deg, rgba(14, 24, 44, 0.74) 0%, rgba(10, 18, 36, 0.64) 55%, rgba(6, 12, 26, 0.78) 100%);
         text-shadow: 0 1px 8px rgba(2, 6, 23, 0.72);
+      }
+      .portal-cta-btn {
+        min-height: 38px;
+        padding: 8px 16px;
+        font-size: 12px;
       }
     }
   </style>
@@ -662,11 +687,11 @@
 
     <div class="hud-actions-wrap flex items-center gap-1.5 flex-wrap justify-end">
       <button id="btnQuality" type="button" class="hud-pill is-active">⚡ ULTRA</button>
-      <button id="btnAutoFly" type="button" class="hud-pill is-active">❚❚ หยุดบิน</button>
+      <button id="btnAutoFly" type="button" class="hud-pill is-active"><span class="hud-lbl-full">❚❚ หยุดบิน</span><span class="hud-lbl-short">❚❚</span></button>
       <button id="btnLetterbox" type="button" class="hud-pill is-active hidden sm:inline-flex">🎞️ 2.39:1</button>
-      <button id="btnAudio" type="button" class="hud-pill">🔊 เสียง</button>
-      <button id="btnLang" type="button" class="hud-pill font-mono-clean">TH / EN</button>
-      <button id="btnJumpPortals" type="button" class="hud-pill">ไปหน้าปลายทาง ↓</button>
+      <button id="btnAudio" type="button" class="hud-pill"><span class="hud-lbl-full">🔊 เสียง</span><span class="hud-lbl-short">🔊</span></button>
+      <button id="btnLang" type="button" class="hud-pill font-mono-clean">TH/EN</button>
+      <button id="btnJumpPortals" type="button" class="hud-pill"><span class="hud-lbl-full">ไปหน้าปลายทาง ↓</span><span class="hud-lbl-short">ข้าม ↓</span></button>
     </div>
   </header>
 
@@ -691,11 +716,11 @@
 
   <!-- BOTTOM-LEFT CINEMA LENS TELEMETRY -->
   <div class="lens-telemetry" aria-hidden="true">
-    <span id="lensReadout">28MM RIDGE SUNSET DRONE</span>
+    <span id="lensReadout" class="truncate">28MM RIDGE SUNSET DRONE</span>
+    <span class="telemetry-mid">•</span>
+    <span id="altReadout" class="telemetry-mid">ALT 7,920M • SUNSET RIDGE</span>
     <span>•</span>
-    <span id="altReadout">ALT 7,920M • SUNSET RIDGE</span>
-    <span>•</span>
-    <span id="fpsReadout">60 FPS</span>
+    <span id="fpsReadout" class="shrink-0">60 FPS</span>
   </div>
 
   <!-- FLOATING FORCE-AI-VOICE CHIP DURING FLIGHT (SHOWN IF AUDIO NOT YET PLAYING) -->
@@ -1467,9 +1492,9 @@
         if (!b) return;
         var live = Boolean(state.audioOn || state.voicePlaying || state.bgmActive);
         b.classList.toggle('is-active', live);
-        b.textContent = live
-          ? (state.lang === 'en' ? '🔊 Keynote ON' : '🔊 เสียง Keynote')
-          : (state.lang === 'en' ? '🔇 Sound' : '🔇 เสียง');
+        b.innerHTML = live
+          ? '<span class="hud-lbl-full">' + (state.lang === 'en' ? '🔊 Keynote ON' : '🔊 เสียง Keynote') + '</span><span class="hud-lbl-short">🔊</span>'
+          : '<span class="hud-lbl-full">' + (state.lang === 'en' ? '🔇 Sound' : '🔇 เสียง') + '</span><span class="hud-lbl-short">🔇</span>';
       }
 
       function syncTapVoiceHint() {
@@ -1771,15 +1796,15 @@
             GLSL_NOISE_CHUNK,
             'void main(){',
             '  vec2 p = vUv * 2.0 - 1.0;',
-            '  float edgeFade = smoothstep(1.0, 0.62, abs(p.x)) * smoothstep(1.0, 0.62, abs(p.y));',
-            '  float radial = (1.0 - smoothstep(0.16, 0.94, length(p * vec2(1.04, 1.08)))) * edgeFade;',
+            '  float edgeFade = smoothstep(0.96, 0.42, abs(p.x)) * smoothstep(0.96, 0.42, abs(p.y));',
+            '  float radial = pow(max(0.0, (1.0 - smoothstep(0.12, 0.86, length(p * vec2(1.08, 1.12)))) * edgeFade), 2.2);',
             '  vec2 drift = vec2(uTime * 0.042 + uSeed * 3.1, -uTime * 0.015 + uSeed * 1.7);',
             '  float n1 = fbm3(vUv * 3.1 + drift);',
             '  float n2 = fbm3(vUv * 5.6 - drift * 0.65);',
-            '  float density = smoothstep(0.28, 0.84, n1 * 0.66 + n2 * 0.34) * radial;',
+            '  float density = smoothstep(0.32, 0.86, n1 * 0.66 + n2 * 0.34) * radial;',
             '  float nearFade = smoothstep(2.4, 12.0, vCamDist);',
             '  float alpha = density * uOpacity * nearFade;',
-            '  if (alpha < 0.008) discard;',
+            '  if (alpha < 0.014) discard;',
             '  vec3 col = mix(uShadowCol, uLightCol, clamp(vUv.y * 0.72 + n2 * 0.38, 0.0, 1.0));',
             '  gl_FragColor = vec4(col, alpha);',
             '}'
@@ -3113,20 +3138,20 @@
         var targetAttr = window.__COERJ_IS_REAL_HOST ? '' : ' target="_blank" rel="noopener noreferrer"';
 
         cardBody.innerHTML =
-          '<div class="space-y-5">' +
+          '<div class="space-y-3 sm:space-y-5">' +
             '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<span class="font-mono-clean text-[10px] tracking-[0.18em] uppercase text-sky-300">' + cur.tag + '</span>' +
+              '<span class="font-mono-clean text-[9.5px] sm:text-[10px] tracking-[0.16em] uppercase text-sky-300">' + cur.tag + '</span>' +
               '<span class="font-mono-clean text-[10px] px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-200">' + cur.num + ' / 03</span>' +
             '</div>' +
             '<div>' +
-              '<h2 class="font-imax text-3xl sm:text-5xl font-semibold tracking-tight text-white m-0">' + cur.title + '</h2>' +
-              '<p class="text-sm sm:text-base font-medium text-sky-200/90 mt-1.5 mb-0">' + (isEn ? cur.subEN : cur.subTH) + '</p>' +
+              '<h2 class="font-imax text-2xl sm:text-5xl font-semibold tracking-tight text-white m-0">' + cur.title + '</h2>' +
+              '<p class="text-[13px] sm:text-base font-medium text-sky-200/90 mt-1 mb-0">' + (isEn ? cur.subEN : cur.subTH) + '</p>' +
             '</div>' +
-            '<p class="text-xs sm:text-sm text-slate-200/85 leading-relaxed m-0 max-w-xl">' + (isEn ? cur.descEN : cur.descTH) + '</p>' +
-            '<div class="flex flex-wrap gap-2">' +
-              hiList.map(function (h) { return '<span class="px-3 py-1 rounded-full text-[11px] font-medium bg-white/10 border border-white/15 text-slate-100">✦ ' + h + '</span>'; }).join('') +
+            '<p class="text-[11.5px] sm:text-sm text-slate-200/85 leading-relaxed m-0 max-w-xl">' + (isEn ? cur.descEN : cur.descTH) + '</p>' +
+            '<div class="flex flex-wrap gap-1.5 sm:gap-2">' +
+              hiList.map(function (h) { return '<span class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-white/10 border border-white/15 text-slate-100">✦ ' + h + '</span>'; }).join('') +
             '</div>' +
-            '<div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/15">' +
+            '<div class="pt-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-t border-white/15">' +
               '<a href="' + resolvedUrl + '"' + targetAttr + ' class="portal-cta-btn">' + (isEn ? cur.ctaEN : cur.ctaTH) + '</a>' +
               '<div class="flex items-center gap-1.5">' +
                 '<button id="btnCardPrev" type="button" class="hud-pill !px-3">←</button>' +
@@ -3639,9 +3664,9 @@
         var b = document.getElementById('btnAutoFly');
         if (!b) return;
         b.classList.toggle('is-active', state.autoFly);
-        b.textContent = state.autoFly
-          ? (state.lang === 'en' ? '❚❚ Pause Fly' : '❚❚ หยุดบิน')
-          : (state.lang === 'en' ? '▶ Auto-Fly' : '▶ บินอัตโนมัติ');
+        b.innerHTML = state.autoFly
+          ? '<span class="hud-lbl-full">' + (state.lang === 'en' ? '❚❚ Pause Fly' : '❚❚ หยุดบิน') + '</span><span class="hud-lbl-short">❚❚</span>'
+          : '<span class="hud-lbl-full">' + (state.lang === 'en' ? '▶ Auto-Fly' : '▶ บินอัตโนมัติ') + '</span><span class="hud-lbl-short">▶</span>';
       }
 
       function forceWelcomeVoiceByTap() {
@@ -3759,7 +3784,10 @@
           setT('btnForceVoiceChip', isEn ? '🔊 Tap to play 24kHz AI Welcome Voice' : '🔊 แตะหน้าจอเพื่อเปิดเสียง AI ต้อนรับ (24kHz)');
           setT('ridgeHeroSub', isEn ? 'CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL' : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ • โรงพยาบาลราชวิถี');
           setT('heartCaptionSub', isEn ? 'One donor can save up to eight lives — advancing organ transplantation excellence from 1989 to 2027.' : 'หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต — สืบสานความหวังแห่งการปลูกถ่ายอวัยวะตั้งแต่ ค.ศ. 1989 สู่ 2027');
-          setT('btnJumpPortals', isEn ? 'Portals ↓' : 'ไปหน้าปลายทาง ↓');
+          var jpBtn = document.getElementById('btnJumpPortals');
+          if (jpBtn) {
+            jpBtn.innerHTML = '<span class="hud-lbl-full">' + (isEn ? 'Portals ↓' : 'ไปหน้าปลายทาง ↓') + '</span><span class="hud-lbl-short">' + (isEn ? 'Skip ↓' : 'ข้าม ↓') + '</span>';
+          }
           setT('portalFooterShort', isEn ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved' : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์');
           setT('btnOpenIpModal', isEn ? '© Intellectual Property & Terms of Use' : '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน');
           syncAutoFlyBtn();
