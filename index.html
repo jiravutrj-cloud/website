@@ -2152,7 +2152,8 @@
           new THREE.Vector3(0, -4.5, -72)
         );
         himalayaGroup.add(everestMesh);
-        inCloudTextMesh = createImaxQuotePlane('“ORGAN CLOUD 2.0', 'ONE DONOR. EIGHT LIVES.”', 'RAJAVITHI HOSPITAL  •  MOUNT EVEREST 8,848.86M', 26, 8.2, new THREE.Vector3(-2.0, 25.8, -68.0));
+        // Positioned cleanly above Everest North Face with generous clearance below top HUD pills
+        inCloudTextMesh = createImaxQuotePlane('“ORGAN CLOUD 2.0', 'ONE DONOR. EIGHT LIVES.”', 'RAJAVITHI HOSPITAL  •  MOUNT EVEREST 8,848.86M', 24, 7.6, new THREE.Vector3(-2.0, 23.2, -72.0));
         himalayaGroup.add(inCloudTextMesh);
 
         cloudPlanes = [];
@@ -2590,7 +2591,8 @@
 
           postQuad.material = matExtract;
           matExtract.uniforms.tDiffuse.value = rtScene.texture;
-          matExtract.uniforms.uThreshold.value = 0.90 - darkFactor * 0.24;
+          // Keep highlight threshold balanced so Aurora -> Diamond Heart never blows out to white
+          matExtract.uniforms.uThreshold.value = 0.90 - darkFactor * 0.18;
           renderer.setRenderTarget(rtBright);
           renderer.render(postScene, postCam);
 
@@ -2607,7 +2609,8 @@
           postQuad.material = matComposite;
           matComposite.uniforms.tScene.value = rtScene.texture;
           matComposite.uniforms.tBloom.value = rtBlurV.texture;
-          matComposite.uniforms.uBloomStrength.value = 0.14 + auroraEnv * 0.18 + darkFactor * 0.24;
+          // Cap combined Bloom strength cleanly during Aurora -> Diamond Heart handoff
+          matComposite.uniforms.uBloomStrength.value = Math.min(0.36, 0.14 + auroraEnv * 0.12 + darkFactor * 0.18);
           matComposite.uniforms.uChromatic.value = 0.0006 + Math.min(0.0036, state.scrollVel * 0.011);
           matComposite.uniforms.uWarmGrade.value = warmGrade;
           matComposite.uniforms.uAuroraGrade.value = auroraEnv;
@@ -3201,7 +3204,8 @@
           var cobaltStr = Math.max(0, Math.min(1, (p - 0.16) / 0.09)) * (1.0 - Math.max(0, Math.min(1, (p - 0.40) / 0.10)));
           var darkFactor = Math.max(0, Math.min(1, (p - 0.60) / 0.14));
           var auroraIn = Math.max(0, Math.min(1, (p - 0.55) / 0.08));
-          var auroraOut = 1.0 - Math.max(0, Math.min(1, (p - 0.76) / 0.12));
+          // Crossfade Aurora out gently before 85mm Macro Diamond reveal for crystal-sharp facets
+          var auroraOut = 1.0 - Math.max(0, Math.min(1, (p - 0.71) / 0.09));
           var auroraEnv = auroraIn * auroraOut;
 
           skyDome.material.uniforms.uTime.value = t;
@@ -3304,9 +3308,12 @@
             bridgeStars.material.opacity = Math.max(auroraEnv * 0.75, darkFactor * 0.65);
             bridgeStreamPoints.material.opacity = auroraEnv * 0.78;
             bridgeStreamPoints.rotation.z = t * 0.06;
+            // Fade beacon smoothly before reaching Diamond Heart so facets & "THE GIFT OF LIFE" stay crisp
             var lubB = Math.pow(Math.max(0, Math.sin(t * 2.8)), 10.0);
-            bridgeBeacon.material.opacity = auroraEnv * (0.45 + lubB * 0.45);
-            bridgeBeacon.scale.setScalar(18 + lubB * 8);
+            var beaconFade = auroraIn * (1.0 - Math.max(0, Math.min(1, (p - 0.645) / 0.065)));
+            bridgeBeacon.material.opacity = beaconFade * (0.24 + lubB * 0.20);
+            bridgeBeacon.scale.setScalar(13.5 + lubB * 4.5);
+            bridgeBeacon.visible = beaconFade > 0.01;
           }
 
           // Director-Paced Typography Cues (Zero Overlap • Zero Edge Clipping!)
