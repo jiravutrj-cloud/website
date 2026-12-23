@@ -18,12 +18,9 @@ import {
   uniform,
   uv,
   vec2,
-  vec3,
   float,
   length,
   smoothstep,
-  sin,
-  cos,
   dot,
   fract,
   floor,
@@ -34,18 +31,12 @@ import {
 // 1. PROCEDURAL HIMALAYAN ENV MAP & SHARED MICRO-TECH TEXTURES
 // ============================================================================
 
-/**
- * Generates an equirectangular Himalayan sunset, stratospheric cobalt & glacier
- * bounce reflection map. WebGPURenderer auto-caches PMREM internally.
- * @returns {THREE.CanvasTexture}
- */
 export function createHimalayanEnvMap() {
   const cv = document.createElement('canvas');
   cv.width = 1024;
   cv.height = 512;
   const ctx = cv.getContext('2d');
 
-  // Vertical sky-to-glacier atmosphere gradient
   const bg = ctx.createLinearGradient(0, 0, 0, 512);
   bg.addColorStop(0.00, '#091836');
   bg.addColorStop(0.28, '#1e3e72');
@@ -57,7 +48,6 @@ export function createHimalayanEnvMap() {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Warm Everest Sunset Alpenglow along +X horizon
   const sunGlow = ctx.createRadialGradient(768, 236, 12, 768, 236, 256);
   sunGlow.addColorStop(0.00, 'rgba(255, 228, 198, 0.96)');
   sunGlow.addColorStop(0.28, 'rgba(246, 172, 126, 0.72)');
@@ -66,7 +56,6 @@ export function createHimalayanEnvMap() {
   ctx.fillStyle = sunGlow;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Cool glacier snow upward bounce light on lower hemisphere
   const snowBounce = ctx.createLinearGradient(0, 296, 0, 512);
   snowBounce.addColorStop(0.0, 'rgba(148, 188, 224, 0.44)');
   snowBounce.addColorStop(0.5, 'rgba(84, 124, 168, 0.24)');
@@ -81,10 +70,6 @@ export function createHimalayanEnvMap() {
   return tex;
 }
 
-/**
- * Generates a radial soft glow texture (exported for reuse across world modules).
- * @returns {THREE.CanvasTexture}
- */
 export function createSoftGlowTex() {
   const cv = document.createElement('canvas');
   cv.width = 128;
@@ -181,7 +166,6 @@ function createLaunchCloudRushPlane(w, h, tintHex, seedVal) {
 
   const pUv = uv();
   const centered = pUv.sub(vec2(0.5, 0.5)).mul(vec2(1.0, 1.15));
-  // Ascending smoothstep + 1.0 - ... guarantees 0.0 alpha cleanly before edges on ALL GPUs
   const radialFade = float(1.0).sub(smoothstep(0.06, 0.46, length(centered)));
 
   const flow1 = pUv.mul(3.6).add(vec2(uTime.mul(0.11).add(uSeed.mul(2.3)), uTime.mul(-0.03)));
@@ -367,20 +351,13 @@ function createScimitarBladeGeo(spinDir) {
 // 4. AERO-AI X1 DRONE CONTROLLER FACTORY
 // ============================================================================
 
-/**
- * Builds and attaches the AERO-AI X1 drone, launch cloud rush planes, and
- * WebGPU-safe volumetric rotor vapor wake into the active scene.
- * @param {{ scene: THREE.Scene }} params
- */
 export function createAeroDrone({ scene }) {
-  // Attach physically-grounded Himalayan environment reflection map
   const envTex = createHimalayanEnvMap();
   scene.environment = envTex;
 
   const studioGroup = new THREE.Group();
   scene.add(studioGroup);
 
-  // Launch cloud rush planes (WebGPU TSL radial fade)
   const cloudRushPlanes = [];
   for (let cr = 0; cr < 5; cr++) {
     const cp = createLaunchCloudRushPlane(14 + cr * 2.5, 8 + cr * 1.6, 0xeef5fc, cr * 1.3 + 0.5);
@@ -388,7 +365,6 @@ export function createAeroDrone({ scene }) {
     cloudRushPlanes.push(cp);
   }
 
-  // Main AERO-AI X1 Rig
   const droneRig = new THREE.Group();
   scene.add(droneRig);
 
@@ -396,7 +372,6 @@ export function createAeroDrone({ scene }) {
   const glowTex = createSoftGlowTex();
   const blurTex = createPropBlurTex();
 
-  // Aerospace Pearl Ceramic & Carbon PBR Materials
   const matPearlShell = new THREE.MeshPhysicalMaterial({
     color: 0xd9e2ec,
     roughness: 0.25,
@@ -501,9 +476,7 @@ export function createAeroDrone({ scene }) {
     });
   }
 
-  // --------------------------------------------------------------------------
   // 4A. Manta Sculpted Unibody Fuselage & Neural Visor
-  // --------------------------------------------------------------------------
   droneRig.add(new THREE.Mesh(createSculptedFuselageGeo(true), matPearlShell));
   droneRig.add(new THREE.Mesh(createSculptedFuselageGeo(false), matCarbonBelly));
 
@@ -532,7 +505,6 @@ export function createAeroDrone({ scene }) {
   droneVisorSweep.userData.curve = aiVisorCurve;
   droneRig.add(droneVisorSweep);
 
-  // Dorsal AI Spine & Neural Core Dome
   const spineCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0.265,  0.46),
     new THREE.Vector3(0, 0.295,  0.04),
@@ -555,7 +527,6 @@ export function createAeroDrone({ scene }) {
   coreGlow.position.set(0, 0.289, 0.05);
   droneRig.add(coreGlow);
 
-  // Twin Rear Tail Fins & Luminous Brake Light
   [-1, 1].forEach((sd) => {
     const fc = new THREE.CatmullRomCurve3([
       new THREE.Vector3(sd * 0.14, 0.14, -0.68),
@@ -569,9 +540,7 @@ export function createAeroDrone({ scene }) {
   droneRig.add(tailLight);
   addHalo(droneRig, 0, 0.105, -1.08, 0.72, 0.24, 0.55, true);
 
-  // --------------------------------------------------------------------------
   // 4B. Four Gull-Wing Arms + Shrouded Ducted Thrusters + Retractable Skids
-  // --------------------------------------------------------------------------
   const ductGeo = createAeroDuctShroudGeo();
   const bladeCW = createScimitarBladeGeo(1);
   const bladeCCW = createScimitarBladeGeo(-1);
@@ -630,7 +599,6 @@ export function createAeroDrone({ scene }) {
     mCore.position.y = -0.01;
     dg.add(mCore);
 
-    // Retractable Landing Skid (Folds Flush Into Duct Upon Takeoff)
     const skidPivot = new THREE.Group();
     skidPivot.position.set(0, -0.072, 0);
     const skidC = new THREE.CatmullRomCurve3([
@@ -642,7 +610,6 @@ export function createAeroDrone({ scene }) {
     dg.add(skidPivot);
     droneSkids.push({ pivot: skidPivot, sx: sp.sx, sz: sp.sz });
 
-    // 3-Blade Scimitar Impeller + Motion-Blur Disc
     const hub = new THREE.Group();
     hub.position.y = 0.022;
     const cap = new THREE.Mesh(
@@ -676,9 +643,7 @@ export function createAeroDrone({ scene }) {
     addHalo(dg, 0, -0.04, 0, 0.92, 0.34, 0.34, false);
   }
 
-  // --------------------------------------------------------------------------
   // 4C. Spherical AI Optical Cinema Pod Under-Chin
-  // --------------------------------------------------------------------------
   const podMount = new THREE.Group();
   podMount.position.set(0, -0.10, 0.42);
   droneRig.add(podMount);
@@ -720,7 +685,6 @@ export function createAeroDrone({ scene }) {
   mainGlass.position.set(0, 0, 0.158);
   droneOpticalPod.add(mainGlass);
 
-  // Local Glacier Bounce & Navigation Accent Lights
   const droneAmbientLight = new THREE.PointLight(0x7cb2e8, 0.44, 5.5, 2.0);
   droneAmbientLight.position.set(0, -0.68, 0.10);
   droneRig.add(droneAmbientLight);
@@ -733,7 +697,6 @@ export function createAeroDrone({ scene }) {
   droneTailLight.position.set(0, 0.11, -1.16);
   droneRig.add(droneTailLight);
 
-  // Enable Real-Time 2048px Self-Shadowing Across Hull, Arms, Shrouds & Pod
   droneRig.traverse((obj) => {
     if (obj && obj.isMesh) {
       obj.castShadow = true;
@@ -741,9 +704,7 @@ export function createAeroDrone({ scene }) {
     }
   });
 
-  // --------------------------------------------------------------------------
-  // 4D. WebGPU-Safe Rotor Vapor Wake (Sprite Pool — Avoids WebGPU 1px Point Cap)
-  // --------------------------------------------------------------------------
+  // 4D. WebGPU-Safe Rotor Vapor Wake (Sprite Pool)
   const trailGroup = new THREE.Group();
   trailGroup.visible = false;
   scene.add(trailGroup);
@@ -768,7 +729,6 @@ export function createAeroDrone({ scene }) {
     trailSprites.push({ sprite: sp, mat: spMat, life: 0.0, maxLife: 0.95 });
   }
 
-  // Smooth Kinematics State
   const droneSmoothPos = new THREE.Vector3(1.12, 16.15, 96.6);
   const droneSmoothLook = new THREE.Vector3(0, 14, 70);
   const droneLastTrailPos = droneSmoothPos.clone();
@@ -781,9 +741,7 @@ export function createAeroDrone({ scene }) {
   droneRig.rotation.set(0.04, 0.08, 0);
   droneRig.scale.setScalar(0.88);
 
-  // --------------------------------------------------------------------------
   // 4E. Drone Kinematics & Animation Helpers
-  // --------------------------------------------------------------------------
   function setSkidsRetract(retract01) {
     const r = Math.max(0, Math.min(1, retract01));
     for (let i = 0; i < droneSkids.length; i++) {
@@ -927,16 +885,40 @@ export function createAeroDrone({ scene }) {
   }) {
     setSkidsRetract(1.0);
     droneRig.visible = showFlyingDrone;
-    const trailActive = showFlyingDrone && activeShot !== 'fpv';
-    trailGroup.visible = trailActive;
 
-    // Adapt under-hull bounce glow during Polar Aurora act
     if (auroraEnv > 0.25) {
       droneAmbientLight.color.setHex(0x5eead4);
       droneAmbientLight.intensity = 0.64;
     } else {
       droneAmbientLight.color.setHex(0x88bce8);
       droneAmbientLight.intensity = 0.44;
+    }
+
+    // ALWAYS keep droneSmoothPos & orientation tracking continuously (even when hidden during FPV!)
+    // Prevents the 45-unit teleport snap when returning from FPV to Chase/Impact!
+    const jumpReset = droneSmoothPos.distanceTo(droneWorldPos) > 18.0;
+    const dronePosLerp = jumpReset ? 1.0 : 1 - Math.exp(-dt * 8.5);
+    droneSmoothPos.lerp(droneWorldPos, dronePosLerp);
+    droneSmoothLook.lerp(droneLookTarget, jumpReset ? 1.0 : 1 - Math.exp(-dt * 7.8));
+
+    const rawTurn = droneLookTarget.x - droneWorldPos.x;
+    const targetBank = Math.max(-0.34, Math.min(0.34, -rawTurn * 0.14));
+    const targetPitch =
+      activeShot === 'impact' ? 0.24 : 0.14 + Math.min(0.10, scrollVel * 1.6);
+
+    droneSmoothBank += (targetBank - droneSmoothBank) * (1 - Math.exp(-dt * 5.2));
+    droneSmoothPitch += (targetPitch - droneSmoothPitch) * (1 - Math.exp(-dt * 5.2));
+
+    droneRig.position.copy(droneSmoothPos);
+    droneDummy.position.copy(droneSmoothPos);
+    droneDummy.lookAt(droneSmoothLook);
+    droneDummy.rotateX(droneSmoothPitch);
+    droneDummy.rotateZ(droneSmoothBank);
+
+    if (jumpReset) {
+      droneRig.quaternion.copy(droneDummy.quaternion);
+    } else {
+      droneRig.quaternion.slerp(droneDummy.quaternion, 1 - Math.exp(-dt * 8.2));
     }
 
     if (showFlyingDrone) {
@@ -947,77 +929,56 @@ export function createAeroDrone({ scene }) {
       }
 
       droneRig.scale.setScalar(droneScaleTarget);
-      const jumpReset = droneSmoothPos.distanceTo(droneWorldPos) > 14.0;
-      const dronePosLerp = jumpReset ? 1.0 : 1 - Math.exp(-dt * 8.5);
-      droneSmoothPos.lerp(droneWorldPos, dronePosLerp);
-      droneSmoothLook.lerp(droneLookTarget, jumpReset ? 1.0 : 1 - Math.exp(-dt * 7.8));
-
-      const rawTurn = droneLookTarget.x - droneWorldPos.x;
-      const targetBank = Math.max(-0.34, Math.min(0.34, -rawTurn * 0.14));
-      const targetPitch =
-        activeShot === 'impact' ? 0.24 : 0.14 + Math.min(0.10, scrollVel * 1.6);
-
-      droneSmoothBank += (targetBank - droneSmoothBank) * (1 - Math.exp(-dt * 5.2));
-      droneSmoothPitch += (targetPitch - droneSmoothPitch) * (1 - Math.exp(-dt * 5.2));
-
-      droneRig.position.copy(droneSmoothPos);
-      droneDummy.position.copy(droneSmoothPos);
-      droneDummy.lookAt(droneSmoothLook);
-      droneDummy.rotateX(droneSmoothPitch);
-      droneDummy.rotateZ(droneSmoothBank);
-
-      if (jumpReset) {
-        droneRig.quaternion.copy(droneDummy.quaternion);
-      } else {
-        droneRig.quaternion.slerp(droneDummy.quaternion, 1 - Math.exp(-dt * 8.2));
-      }
 
       if (droneOpticalPod) {
         droneOpticalPod.rotation.x = -droneSmoothPitch * 0.78;
         droneOpticalPod.rotation.z = -droneSmoothBank * 0.78;
       }
-
-      // Spawn WebGPU-safe soft vapor wake sprites behind the twin rotor pairs
-      if (trailActive) {
-        droneLastTrailDist += droneSmoothPos.distanceTo(droneLastTrailPos);
-        droneLastTrailPos.copy(droneSmoothPos);
-        if (droneLastTrailDist >= 0.26) {
-          droneLastTrailDist = 0;
-          const slot = trailSprites[trailCursor];
-          trailCursor = (trailCursor + 1) % TRAIL_POOL_SIZE;
-          slot.life = slot.maxLife;
-          slot.sprite.visible = true;
-          slot.sprite.position.set(
-            droneSmoothPos.x + (Math.random() - 0.5) * 0.44,
-            droneSmoothPos.y + (Math.random() - 0.5) * 0.12,
-            droneSmoothPos.z + (Math.random() - 0.5) * 0.30
-          );
-          slot.sprite.scale.setScalar(0.32);
-        }
-      }
     }
 
-    // Update & camera-fade active vapor wake sprites (zero giant near-lens dots!)
-    if (trailGroup.visible) {
-      for (let i = 0; i < TRAIL_POOL_SIZE; i++) {
-        const slot = trailSprites[i];
-        if (slot.life <= 0) continue;
-        slot.life -= dt;
-        if (slot.life <= 0) {
-          slot.sprite.visible = false;
-          slot.mat.opacity = 0;
-          continue;
-        }
-        const age01 = 1.0 - slot.life / slot.maxLife;
-        const distCam = camPos ? slot.sprite.position.distanceTo(camPos) : 12.0;
-        // Fade cleanly if camera flies close to wake
-        const nearFade = Math.max(0, Math.min(1, (distCam - 2.6) / 3.8));
-        const farFade = 1.0 - Math.max(0, Math.min(1, (distCam - 22.0) / 55.0));
-        const lifeAlpha = Math.sin(age01 * Math.PI) * 0.28;
-        slot.mat.opacity = lifeAlpha * nearFade * farFade;
-        slot.sprite.scale.setScalar(0.28 + age01 * 0.62);
+    // Spawn new vapor sprites only when visible & outside FPV, while letting existing ones fade naturally
+    const canSpawnTrail = showFlyingDrone && activeShot !== 'fpv';
+    if (canSpawnTrail) {
+      droneLastTrailDist += droneSmoothPos.distanceTo(droneLastTrailPos);
+      droneLastTrailPos.copy(droneSmoothPos);
+      if (droneLastTrailDist >= 0.26) {
+        droneLastTrailDist = 0;
+        const slot = trailSprites[trailCursor];
+        trailCursor = (trailCursor + 1) % TRAIL_POOL_SIZE;
+        slot.life = slot.maxLife;
+        slot.sprite.visible = true;
+        slot.sprite.position.set(
+          droneSmoothPos.x + (Math.random() - 0.5) * 0.44,
+          droneSmoothPos.y + (Math.random() - 0.5) * 0.12,
+          droneSmoothPos.z + (Math.random() - 0.5) * 0.30
+        );
+        slot.sprite.scale.setScalar(0.32);
       }
+    } else {
+      droneLastTrailPos.copy(droneSmoothPos);
+      droneLastTrailDist = 0;
     }
+
+    let anyTrailAlive = false;
+    for (let i = 0; i < TRAIL_POOL_SIZE; i++) {
+      const slot = trailSprites[i];
+      if (slot.life <= 0) continue;
+      slot.life -= dt;
+      if (slot.life <= 0) {
+        slot.sprite.visible = false;
+        slot.mat.opacity = 0;
+        continue;
+      }
+      anyTrailAlive = true;
+      const age01 = 1.0 - slot.life / slot.maxLife;
+      const distCam = camPos ? slot.sprite.position.distanceTo(camPos) : 12.0;
+      const nearFade = Math.max(0, Math.min(1, (distCam - 2.6) / 3.8));
+      const farFade = 1.0 - Math.max(0, Math.min(1, (distCam - 22.0) / 55.0));
+      const lifeAlpha = Math.sin(age01 * Math.PI) * 0.28;
+      slot.mat.opacity = lifeAlpha * nearFade * farFade;
+      slot.sprite.scale.setScalar(0.28 + age01 * 0.62);
+    }
+    trailGroup.visible = anyTrailAlive;
 
     updateAmbientPulse({ t, chargeProgress: 1.0, isIdle: false });
   }
