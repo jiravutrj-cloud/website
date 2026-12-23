@@ -6,13 +6,14 @@
   All Rights Reserved.
 
   Project : Vita-Lumina 3D Anatomy 9.5 — Architectural Bio-Lab (Nicha Direct Edition • 1.65m Thai Female)
-  File    : anatomy-2027-studio-demo.html
+  File    : anatomy-2027-studio-demo.html (Full Bilingual TH/EN Edition)
   Engine  : Three.js 0.169.0 ES Modules (OrbitControls, GLTFLoader, DRACOLoader, RoomEnvironment)
             + AI Skill Lab Gen 9.5 Silver-Slate Architectural Bio-Lab (Static Non-Spinning Pedestal)
             + Nicha Direct Edition (.GLB / .RJ3D + IndexedDB Auto-Persistence + Auto-Fetch Fallback)
-            + Locked 1.65m Thai Female Calibration (vitalumina_nicha_cal_v7)
+            + Locked 1.65m Thai Female Calibration (vitalumina_nicha_cal_v8)
             + Authentic 3.0T MRI Physics (B0 Flux, 1H Precession Spins, RF 127.7 MHz Pulse, Live T1/T2/FLAIR Axial DICOM)
-            + Apple-Style Obsidian Liquid Glass Dynamic Island (Compact <-> Expanded Spring Morph)
+            + Apple-Style Liquid Glass Dynamic Island (Compact <-> Expanded Spring Morph)
+            + 100% Complete Bilingual TH/EN Sync (URL ?lang=, localStorage, postMessage & Toggle)
             + Zero-GPU Pause Hook (postMessage PAUSE_ANATOMY / RESUME_ANATOMY + visibilitychange)
   ============================================================================
 -->
@@ -547,13 +548,13 @@
     .anat-pin:hover .anat-pin-tip,
     .anat-pin.is-open .anat-pin-tip { display: block; }
 
-    /* Floating Calibrate Nicha Panel (Hidden by default, Locked v7) */
+    /* Floating Calibrate Nicha Panel (Hidden by default, Locked v8) */
     .cal-panel {
       position: absolute;
       right: clamp(12px, 2vw, 24px);
       top: max(56px, calc(env(safe-area-inset-top, 12px) + 42px));
       z-index: 30;
-      width: 276px;
+      width: 282px;
       max-height: 76dvh;
       overflow-y: auto;
       padding: 13px 14px;
@@ -590,46 +591,6 @@
       gap: 4px;
     }
 
-    /* Prompt Pill when Nicha model not loaded yet */
-    #nichaPromptPill {
-      position: absolute;
-      top: max(62px, calc(env(safe-area-inset-top, 10px) + 52px));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 14px;
-      border-radius: 9999px;
-      background: var(--obsidian);
-      border: 1px solid var(--border-teal);
-      color: #e2e8f0;
-      font-size: 11px;
-      cursor: pointer;
-      box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.45);
-    }
-    #nichaPromptPill.is-hidden { display: none; }
-    .studio-shell.has-selection #nichaPromptPill { display: none; }
-
-    /* Drag-Drop Overlay & Toast */
-    #dropZoneOverlay {
-      position: fixed;
-      inset: 14px;
-      z-index: 110;
-      border-radius: 28px;
-      border: 2px dashed #2dd4bf;
-      background: rgba(7, 15, 26, 0.92);
-      backdrop-filter: blur(14px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      color: #f8fafc;
-      text-align: center;
-    }
-    #dropZoneOverlay.is-active { display: flex; }
-
     #studioToast {
       position: fixed;
       bottom: 76px;
@@ -645,7 +606,6 @@
     @media (max-width: 960px) {
       .brand-corner { display: none; }
 
-      /* Dynamic Island กะทัดรัดด้านบนสุด */
       .island-anchor {
         top: max(8px, env(safe-area-inset-top, 8px));
         width: 100%;
@@ -660,7 +620,6 @@
         padding: 0 12px;
       }
 
-      /* ย้ายแถบปุ่มเครื่องมือขึ้นไปใต้ Dynamic Island แบบเลื่อนซ้าย-ขวาได้แถวเดียว ไม่ชนแผง MRI ด้านล่าง */
       .tools-corner {
         top: max(54px, calc(env(safe-area-inset-top, 8px) + 46px));
         bottom: auto;
@@ -689,7 +648,6 @@
         transform: translateY(-8px);
       }
 
-      /* ปุ่มอวัยวะซ้าย-ขวา กะทัดรัดอยู่ช่วงกลางจอ ไม่บังตัวโมเดลและไม่ชนแถบล่าง */
       .organ-flank {
         top: 47%;
         width: 112px;
@@ -710,7 +668,6 @@
         pointer-events: none;
       }
 
-      /* แผง MRI ด้านล่าง เปลี่ยนจากทรงวงรี (9999px) เป็นกล่องโค้ง 2 แถวที่เป็นระเบียบ ไม่ซ้อนกัน */
       .mri-dock {
         bottom: max(10px, env(safe-area-inset-bottom, 10px));
         width: calc(100vw - 16px);
@@ -731,15 +688,13 @@
         width: 78px;
       }
 
-      /* แผงจูนตำแหน่งร่างบนมือถือ ไม่บัง Dynamic Island */
       .cal-panel {
         top: max(92px, calc(env(safe-area-inset-top, 8px) + 84px));
         right: 8px;
-        width: min(272px, calc(100vw - 16px));
+        width: min(278px, calc(100vw - 16px));
         max-height: 62dvh;
       }
 
-      /* ปุ่มกลับหน้ารวมมุมขวาล่าง แสดงเฉพาะตอนซูมดูอวัยวะ */
       .back-overview-frameless {
         right: 14px;
         bottom: max(16px, env(safe-area-inset-bottom, 16px));
@@ -764,10 +719,9 @@
       <div class="brand-title">Vita-Lumina 3D Anatomy 9.5</div>
     </div>
 
-    <!-- APPLE-STYLE OBSIDIAN LIQUID GLASS DYNAMIC ISLAND -->
+    <!-- APPLE-STYLE FROSTED LIQUID GLASS DYNAMIC ISLAND -->
     <div class="island-anchor">
       <section id="dynamicIsland" class="dynamic-island" aria-live="polite">
-        <!-- Compact Always-Visible Header Bar -->
         <div id="islandCompactBar" class="island-compact-bar" role="button" tabindex="0">
           <div class="flex items-center gap-2.5 min-w-0">
             <span id="islandPulseDot" class="pulse-dot"></span>
@@ -782,13 +736,11 @@
             <span class="island-chevron">▼</span>
           </div>
         </div>
-
-        <!-- Expanded Dynamic Island Content (Auto-populated for Selected Organ or MRI Physics Guide) -->
         <div id="islandBody" class="island-body"></div>
       </section>
     </div>
 
-    <!-- Compact Top-Right Tool Pills -->
+    <!-- Compact Top-Right Tool Pills (100% Bilingual TH/EN) -->
     <div class="tools-corner">
       <button id="btnCalibrateRig" type="button" class="tool-pill">🎯 จูนตำแหน่งร่าง</button>
       <button id="btnSysSkeletal" type="button" class="tool-pill is-active">🦴 กระดูก</button>
@@ -800,10 +752,10 @@
     </div>
 
     <!-- Slim Left & Right Organ Quick-Select Pills (4 Left, 4 Right) -->
-    <nav id="leftOrganPills" class="organ-flank is-left" aria-label="อวัยวะชุดซ้าย"></nav>
-    <nav id="rightOrganPills" class="organ-flank is-right" aria-label="อวัยวะชุดขวา"></nav>
+    <nav id="leftOrganPills" class="organ-flank is-left" aria-label="Left Organ Selector"></nav>
+    <nav id="rightOrganPills" class="organ-flank is-right" aria-label="Right Organ Selector"></nav>
 
-    <!-- Floating Calibrate Nicha Panel (Hidden by Default, Locked v7) -->
+    <!-- Floating Calibrate Nicha Panel (Hidden by Default, Locked v8, 100% Bilingual) -->
     <aside id="calPanel" class="cal-panel" aria-label="Calibrate Nicha 1.65m">
       <div class="flex items-center justify-between">
         <span class="font-mono text-[10px] font-semibold tracking-wider uppercase text-teal-300">🎯 CALIBRATE NICHA (1.65M)</span>
@@ -813,47 +765,47 @@
       <button id="btnLockCal" type="button" class="tool-pill is-active w-full !min-h-[28px]">🔒 ล็อกค่าแล้ว (คลิกเพื่อปลดล็อก)</button>
 
       <div class="cal-row">
-        <span class="w-16">สเกล</span>
+        <span id="calLblScale" class="w-20">สเกล</span>
         <input id="calScale" type="range" min="0.50" max="1.50" step="0.01" value="1.04" disabled />
         <span id="calScaleVal" class="font-mono text-[10px] w-11 text-right">1.04×</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">สูง-ต่ำ Y</span>
+        <span id="calLblOffsetY" class="w-20">สูง-ต่ำ Y</span>
         <input id="calOffsetY" type="range" min="-40" max="40" step="1" value="0" disabled />
         <span id="calOffsetYVal" class="font-mono text-[10px] w-11 text-right">0cm</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">หน้า-หลัง Z</span>
+        <span id="calLblOffsetZ" class="w-20">หน้า-หลัง Z</span>
         <input id="calOffsetZ" type="range" min="-40" max="40" step="1" value="-9" disabled />
         <span id="calOffsetZVal" class="font-mono text-[10px] w-11 text-right">-9cm</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">หมุน Y</span>
+        <span id="calLblRotY" class="w-20">หมุน Y</span>
         <input id="calRotY" type="range" min="-45" max="45" step="1" value="1" disabled />
         <span id="calRotYVal" class="font-mono text-[10px] w-11 text-right">1°</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">👁 ระยะตา</span>
+        <span id="calLblEyeIpd" class="w-20">👁 ระยะตา</span>
         <input id="calEyeIpd" type="range" min="4.8" max="8.0" step="0.1" value="5.3" disabled />
         <span id="calEyeIpdVal" class="font-mono text-[10px] w-11 text-right">5.3cm</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">👁 สูง-ต่ำตา</span>
+        <span id="calLblEyeY" class="w-20">👁 สูง-ต่ำตา</span>
         <input id="calEyeY" type="range" min="-6.0" max="6.0" step="0.2" value="-0.8" disabled />
         <span id="calEyeYVal" class="font-mono text-[10px] w-11 text-right">-0.8cm</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">💇 ผมสูง-ต่ำ</span>
+        <span id="calLblHairY" class="w-20">💇 ผมสูง-ต่ำ</span>
         <input id="calHairY" type="range" min="-20" max="20" step="0.5" value="0.0" disabled />
         <span id="calHairYVal" class="font-mono text-[10px] w-11 text-right">0.0cm</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">💇 ผมหน้า-หลัง</span>
+        <span id="calLblHairZ" class="w-20">💇 ผมหน้า-หลัง</span>
         <input id="calHairZ" type="range" min="-20" max="20" step="0.5" value="0.0" disabled />
         <span id="calHairZVal" class="font-mono text-[10px] w-11 text-right">0.0cm</span>
       </div>
       <div class="cal-row">
-        <span class="w-16">💪 แนบแขน</span>
+        <span id="calLblArmTuck" class="w-20">💪 แนบแขน</span>
         <input id="calArmTuck" type="range" min="0" max="100" step="1" value="82" disabled />
         <span id="calArmTuckVal" class="font-mono text-[10px] w-11 text-right">82%</span>
       </div>
@@ -872,37 +824,33 @@
       </div>
     </aside>
 
-    <!-- Bottom Sleek Frosted Glass 3.0T MRI Control Dock -->
-    <div id="mriDock" class="mri-dock" role="toolbar" aria-label="ควบคุมเครื่องสแกน 3.0T MRI">
-      <!-- Contrast Sequence Selector -->
-      <div class="seg-group" title="เลือก Contrast Sequence">
+    <!-- Bottom Sleek Frosted Glass 3.0T MRI Control Dock (100% Bilingual TH/EN) -->
+    <div id="mriDock" class="mri-dock" role="toolbar" aria-label="3.0T MRI Scanner Controls">
+      <div id="mriSeqGroup" class="seg-group" title="Select MRI Contrast Sequence">
         <button id="btnSeqT1" type="button" class="seg-btn seq-t1">T1-W</button>
         <button id="btnSeqT2" type="button" class="seg-btn seq-t2 is-active">T2-W</button>
         <button id="btnSeqFlair" type="button" class="seg-btn seq-flair">FLAIR</button>
       </div>
 
-      <!-- Scan Mode -->
       <div class="seg-group">
         <button id="btnMriWin" type="button" class="seg-btn is-active">🪟 หน้าต่างสแกน</button>
         <button id="btnMriPeel" type="button" class="seg-btn">🔓 เปิดค้าง</button>
       </div>
 
-      <!-- Speed Controls -->
       <div class="seg-group">
         <button id="btnSpeedSlow" type="button" class="seg-btn is-active">🐢 ช้า</button>
         <button id="btnSpeedNorm" type="button" class="seg-btn">⚡ ปกติ</button>
         <button id="btnSpeedPause" type="button" class="seg-btn">⏸ หยุด</button>
       </div>
 
-      <!-- Manual Y Height Slider (0–165 cm) -->
       <div class="flex items-center gap-1.5 px-1">
         <span class="font-mono text-[10px] font-semibold text-teal-300">Y</span>
-        <input id="mriHeightSlider" type="range" min="0" max="165" value="121" class="mri-slider" aria-label="ความสูงตัดขวาง MRI (0–165 ซม.)" />
+        <input id="mriHeightSlider" type="range" min="0" max="165" value="121" class="mri-slider" aria-label="MRI Cross-Section Height (0–165 cm)" />
         <span id="mriHeightReadout" class="font-mono text-[10px] w-10 text-right text-slate-200">121cm</span>
       </div>
     </div>
 
-    <!-- Frameless Bottom-Right Return-to-Overview Button (Visible when Organ Focused) -->
+    <!-- Frameless Bottom-Right Return-to-Overview Button -->
     <button id="btnCornerBackOverview" type="button" class="back-overview-frameless" aria-label="กลับหน้ารวม">
       <span class="back-ico" aria-hidden="true">↺</span>
       <span id="cornerBackLbl">กลับหน้ารวม</span>
@@ -924,13 +872,27 @@
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     // ========================================================================
-    // 1. CONSTANTS, LOCKED CALIBRATION (v8) & INDEXEDDB PERSISTENCE
+    // 1. CONSTANTS, INITIAL LANGUAGE DETECTION & INDEXEDDB PERSISTENCE
     // ========================================================================
     const BODY_HEIGHT = 1.65;
     const WORKER_URL = 'https://organ-cloud-api.jiravut-rj.workers.dev';
     const RJ3D_DEFAULT_SEED = 'ORGAN-CLOUD-2.0::RAJAVITHI::NICHA-3D-SHIELD';
     const RJ3D_MAGIC = [0x52, 0x4A, 0x33, 0x44]; // "RJ3D"
     const GLTF_MAGIC = [0x67, 0x6C, 0x54, 0x46]; // "glTF"
+    const LANG_STORAGE_KEY = 'rjcloud_lang_v2';
+
+    function detectInitialLang() {
+      try {
+        const qp = new URLSearchParams(window.location.search);
+        const qLang = String(qp.get('lang') || '').toLowerCase();
+        if (qLang === 'en' || qLang === 'th') return qLang;
+      } catch (_) {}
+      try {
+        const saved = String(localStorage.getItem(LANG_STORAGE_KEY) || '').toLowerCase();
+        if (saved === 'en' || saved === 'th') return saved;
+      } catch (_) {}
+      return 'th';
+    }
 
     const CAL_STORAGE_KEY = 'vitalumina_nicha_cal_v8';
     const DEFAULT_CAL = {
@@ -997,20 +959,132 @@
     }
 
     // ========================================================================
-    // 2. 3.0T MRI SEQUENCES, PHYSICS PHASES & 8-ORGAN 1.65M ANATOMICAL DATA
+    // 2. COMPLETE BILINGUAL UI DICTIONARY (TH / EN) + 3.0T MRI & 8 ORGANS DATA
     // ========================================================================
+    const UI_I18N = {
+      th: {
+        btnCalibrate: '🎯 จูนตำแหน่งร่าง',
+        btnSkeletal: '🦴 กระดูก',
+        btnVascular: '🩸 หลอดเลือด',
+        btnNervous: '⚡ ประสาท',
+        btnMri: '◎ MRI',
+        btnExplode: '🫧 แยกชิ้น',
+        btnAssemble: '🧬 รวมร่าง',
+        btnMriWin: '🪟 หน้าต่างสแกน',
+        btnMriPeel: '🔓 เปิดค้าง',
+        btnSpeedSlow: '🐢 ช้า',
+        btnSpeedNorm: '⚡ ปกติ',
+        btnSpeedPause: '⏸ หยุด',
+        mriSeqTitle: 'เลือก Contrast Sequence',
+        backOverview: 'กลับหน้ารวม',
+        calLocked: '🔒 ล็อกค่าแล้ว (คลิกเพื่อปลดล็อก)',
+        calUnlocked: '🔓 ปลดล็อกเพื่อปรับ (คลิกเพื่อล็อก)',
+        calScale: 'สเกล',
+        calOffsetY: 'สูง-ต่ำ Y',
+        calOffsetZ: 'หน้า-หลัง Z',
+        calRotY: 'หมุน Y',
+        calEyeIpd: '👁 ระยะตา',
+        calEyeY: '👁 สูง-ต่ำตา',
+        calHairY: '💇 ผมสูง-ต่ำ',
+        calHairZ: '💇 ผมหน้า-หลัง',
+        calArmTuck: '💪 แนบแขน',
+        btnResetCal: '↺ ค่ามาตรฐาน',
+        btnClearNicha: '🗑 ล้างไฟล์บันทึก',
+        meshEmpty: 'ยังไม่ได้โหลดไฟล์คุณฌิชา',
+        islandCollapse: '✕ ย่อเก็บ',
+        islandExitOrgan: '✕ กลับหน้ารวม',
+        islandBackOrgan: '← กลับไปดูข้อมูลอวัยวะ',
+        mriPhysicsTitle: '⚛ หลักการทำงานของเครื่อง MRI (Magnetic Resonance Imaging)',
+        voiceStopMri: '⏹ หยุดเสียงบรรยาย',
+        voicePlayMri: '🔊 ฟังบรรยายหลักการ MRI',
+        voiceStopOrgan: '⏹ หยุดบรรยาย',
+        voicePlayOrgan: '🔊 ฟังบรรยาย AI',
+        btnPins: '📍 หมุดกายวิภาค',
+        btnCold: '❄️ Cold 2–4°C',
+        btnCut: '🔪 ผ่าขวาง MRI',
+        btnPhysics: '⚛ หลักการ MRI',
+        lblWeight: 'น้ำหนัก',
+        lblFlow: 'เลือดเลี้ยง',
+        lblLive: 'ค่าสด',
+        toastNoSpeech: '⚠️ เบราว์เซอร์นี้ไม่รองรับเสียงบรรยาย Web Speech API',
+        toastColdOn: '❄️ เปิดโหมด Cold Chain 2–4°C',
+        toastColdOff: '🌡️ กลับสู่อุณหภูมิปกติ 37.0°C',
+        toastResetCal: '↺ คืนค่ามาตรฐาน Calibrate Nicha แล้วค่ะ',
+        toastClearNicha: '🗑 ล้างไฟล์คุณฌิชาที่บันทึกไว้แล้วค่ะ',
+        toastLoadedNicha: (f) => `✅ โหลดร่างคุณฌิชา 1.65 ม. สำเร็จ (${f})`,
+        toastNoModel: '⚠️ ไม่พบโมเดล 3D ในไฟล์นี้',
+        toastParseErr: '⚠️ ไม่สามารถอ่านไฟล์ 3D นี้ได้'
+      },
+      en: {
+        btnCalibrate: '🎯 Calibrate Body',
+        btnSkeletal: '🦴 Skeletal',
+        btnVascular: '🩸 Vascular',
+        btnNervous: '⚡ Nervous',
+        btnMri: '◎ MRI',
+        btnExplode: '🫧 Explode',
+        btnAssemble: '🧬 Assemble',
+        btnMriWin: '🪟 Scan Window',
+        btnMriPeel: '🔓 Peel Open',
+        btnSpeedSlow: '🐢 Slow',
+        btnSpeedNorm: '⚡ Normal',
+        btnSpeedPause: '⏸ Pause',
+        mriSeqTitle: 'Select MRI Contrast Sequence',
+        backOverview: 'Back to Overview',
+        calLocked: '🔒 Locked (Click to Unlock)',
+        calUnlocked: '🔓 Unlocked (Click to Lock)',
+        calScale: 'Scale',
+        calOffsetY: 'Height Y',
+        calOffsetZ: 'Depth Z',
+        calRotY: 'Rotate Y',
+        calEyeIpd: '👁 Eye IPD',
+        calEyeY: '👁 Eye Y',
+        calHairY: '💇 Hair Y',
+        calHairZ: '💇 Hair Z',
+        calArmTuck: '💪 Arm Tuck',
+        btnResetCal: '↺ Defaults',
+        btnClearNicha: '🗑 Clear Saved',
+        meshEmpty: 'Nicha 3D model not loaded yet',
+        islandCollapse: '✕ Collapse',
+        islandExitOrgan: '✕ Overview',
+        islandBackOrgan: '← Back to Organ Info',
+        mriPhysicsTitle: '⚛ 3.0T MRI Physics Principles (Magnetic Resonance Imaging)',
+        voiceStopMri: '⏹ Stop Narration',
+        voicePlayMri: '🔊 Listen to MRI Physics',
+        voiceStopOrgan: '⏹ Stop Voice',
+        voicePlayOrgan: '🔊 AI Narration',
+        btnPins: '📍 Anatomy Pins',
+        btnCold: '❄️ Cold 2–4°C',
+        btnCut: '🔪 MRI Cross-Cut',
+        btnPhysics: '⚛ MRI Physics',
+        lblWeight: 'WEIGHT',
+        lblFlow: 'FLOW',
+        lblLive: 'LIVE',
+        toastNoSpeech: '⚠️ Web Speech API voice narration is not supported on this browser.',
+        toastColdOn: '❄️ Cold Chain 2–4°C mode enabled',
+        toastColdOff: '🌡️ Normothermic 37.0°C mode restored',
+        toastResetCal: '↺ Restored default Nicha calibration',
+        toastClearNicha: '🗑 Cleared saved Nicha 3D model',
+        toastLoadedNicha: (f) => `✅ Loaded Nicha 1.65m model (${f})`,
+        toastNoModel: '⚠️ No 3D model found in this file',
+        toastParseErr: '⚠️ Unable to parse this 3D file'
+      }
+    };
+
     const MRI_SEQUENCES = {
       'T1-W': {
         label: 'T1-W', hex: '#38bdf8', color: 0x38bdf8, tr: '500 ms', te: '15 ms',
-        descTH: 'ไขมันสว่าง น้ำ/ของเหลวสีเข้ม เหมาะสำหรับดูโครงสร้างกายวิภาคของตับ กล้ามเนื้อหัวใจ และไขกระดูก'
+        descTH: 'ไขมันสว่าง น้ำ/ของเหลวสีเข้ม เหมาะสำหรับดูโครงสร้างกายวิภาคของตับ กล้ามเนื้อหัวใจ และไขกระดูก',
+        descEN: 'Fat appears bright while fluids appear dark — ideal for structural anatomy of the liver, myocardium, and bone marrow.'
       },
       'T2-W': {
         label: 'T2-W', hex: '#06b6d4', color: 0x06b6d4, tr: '4000 ms', te: '90 ms',
-        descTH: 'น้ำและของเหลวสว่างชัด เหมาะสำหรับตรวจพยาธิสภาพ ภาวะบวมน้ำ ถุงน้ำดี ท่อน้ำดี และระบบประสาท'
+        descTH: 'น้ำและของเหลวสว่างชัด เหมาะสำหรับตรวจพยาธิสภาพ ภาวะบวมน้ำ ถุงน้ำดี ท่อน้ำดี และระบบประสาท',
+        descEN: 'Water and fluids appear bright — ideal for evaluating pathology, edema, gallbladder, biliary tract, and nervous system.'
       },
       'FLAIR': {
         label: 'FLAIR', hex: '#0ea5e9', color: 0x0ea5e9, tr: '9000 ms', te: '110 ms',
-        descTH: 'กดสัญญาณน้ำไขสันหลัง (CSF) ให้มืดลง เพื่อขับรอยโรคในเนื้อสมองและรอบโพรงสมองให้เด่นชัด'
+        descTH: 'กดสัญญาณน้ำไขสันหลัง (CSF) ให้มืดลง เพื่อขับรอยโรคในเนื้อสมองและรอบโพรงสมองให้เด่นชัด',
+        descEN: 'Suppresses cerebrospinal fluid (CSF) signal to clearly highlight brain parenchyma and periventricular lesions.'
       }
     };
 
@@ -1026,11 +1100,11 @@
         id: 'corneas', side: 'left', icon: '👁️',
         shortTH: 'กระจกตา 2 ดวง', shortEN: 'Corneas',
         nameTH: 'กระจกตา 2 ดวง (Bilateral Corneas)', nameEN: 'Bilateral Corneas',
-        citTH: '7–14 วัน', citEN: '7-14d',
+        citTH: '7–14 วัน', citEN: '7–14d',
         color: 0x38bdf8, emissive: 0x0369a1,
         yPos: 1.535, pos: [0, 1.535, 0.068], explode: [-0.26, 1.56, 0.22], scale: 0.145, focusScale: 1.48,
         tele: { col: '#38bdf8', val: '43.2 D' },
-        metrics: { weight: '0.55 mm', flow: 'Avascular', temp: '2–8 °C (Optisol-GS)' },
+        metrics: { weightTH: '0.55 mm', weightEN: '0.55 mm', flow: 'Avascular', temp: '2–8 °C (Optisol-GS)' },
         tabsTH: [
           { title: 'หน้าที่สำคัญของกระจกตา', body: 'เนื้อเยื่อใสไร้หลอดเลือดด้านหน้าสุดของดวงตา ทำหน้าที่หักเหแสงกว่า 70% เข้าสู่จอประสาทตาเพื่อให้มองเห็นภาพคมชัด' },
           { title: 'อาการเมื่อกระจกตาเสื่อม', body: 'กระจกตาขุ่นขาว เป็นแผลเป็น หรือบวมน้ำจากโรคกระจกตาเสื่อม ทำให้ตามัวรุนแรงจนสูญเสียการมองเห็น' },
@@ -1051,11 +1125,11 @@
         id: 'heart', side: 'left', icon: '❤️',
         shortTH: 'หัวใจ', shortEN: 'Heart',
         nameTH: 'หัวใจ (Heart)', nameEN: 'Heart',
-        citTH: '4–6 ชม.', citEN: '4-6h',
+        citTH: '4–6 ชม.', citEN: '4–6h',
         color: 0xe11d48, emissive: 0x881337,
         yPos: 1.21, pos: [0.016, 1.21, 0.016], explode: [-0.30, 1.24, 0.22], scale: 0.23, focusScale: 1.35,
         tele: { col: '#fb7185', val: '72 BPM' },
-        metrics: { weight: '250–310 g', flow: '5.0 L/min', temp: '2–4 °C (UW/HTK)' },
+        metrics: { weightTH: '250–310 g', weightEN: '250–310 g', flow: '5.0 L/min', temp: '2–4 °C (UW/HTK)' },
         tabsTH: [
           { title: 'หน้าที่สำคัญของหัวใจ', body: 'กล้ามเนื้อ 4 ห้องวางเอียงซ้ายในช่องอก (Y = 121 ซม.) สูบฉีดเลือดกว่า 7,000 ลิตร/วัน เลี้ยงอวัยวะทั่วร่างกายผ่านโค้งเอออร์ตาและหลอดเลือดโคโรนารี LAD/RCA' },
           { title: 'อาการเมื่อหัวใจล้มเหลว', body: 'เหนื่อยหอบง่าย นอนราบไม่ได้ ขาบวม น้ำท่วมปอด และอ่อนเพลียรุนแรงจากแรงบีบตัวของกล้ามเนื้อหัวใจลดลง' },
@@ -1076,11 +1150,11 @@
         id: 'lungs', side: 'left', icon: '🫁',
         shortTH: 'ปอด 2 ข้าง', shortEN: 'Lungs',
         nameTH: 'ปอด 2 ข้าง (Bilateral Lungs)', nameEN: 'Bilateral Lungs',
-        citTH: '4–6 ชม.', citEN: '4-6h',
+        citTH: '4–6 ชม.', citEN: '4–6h',
         color: 0xf472b6, emissive: 0x831843,
         yPos: 1.245, pos: [0, 1.245, -0.008], explode: [-0.36, 1.28, 0.10], scale: 0.33, focusScale: 1.22,
         tele: { col: '#f472b6', val: 'SpO2 99%' },
-        metrics: { weight: '900–1100 g', flow: '4.5 L/min', temp: '2–4 °C (Perfadex)' },
+        metrics: { weightTH: '900–1100 g', weightEN: '900–1100 g', flow: '4.5 L/min', temp: '2–4 °C (Perfadex)' },
         tabsTH: [
           { title: 'หน้าที่สำคัญของปอด', body: 'ปอดขวา 3 กลีบ และปอดซ้าย 2 กลีบเว้าหลบหัวใจ (Cardiac Notch) ทำหน้าที่แลกเปลี่ยนออกซิเจนและคาร์บอนไดออกไซด์ผ่านถุงลมกว่า 300 ล้านถุง' },
           { title: 'อาการเมื่อปอดเสื่อมระยะท้าย', body: 'หายใจลำบากแม้ขณะพัก ต้องพึ่งออกซิเจนตลอดเวลา เกิดพังผืดในปอดหรือความดันหลอดเลือดปอดสูง' },
@@ -1101,11 +1175,11 @@
         id: 'liver', side: 'left', icon: '🤎',
         shortTH: 'ตับ & ถุงน้ำดี', shortEN: 'Liver & GB',
         nameTH: 'ตับ & ถุงน้ำดี (Liver & Gallbladder)', nameEN: 'Liver & Gallbladder',
-        citTH: '8–12 ชม.', citEN: '8-12h',
+        citTH: '8–12 ชม.', citEN: '8–12h',
         color: 0xb45309, emissive: 0x78350f,
         yPos: 1.095, pos: [-0.036, 1.095, 0.020], explode: [-0.30, 1.08, 0.22], scale: 0.24, focusScale: 1.38,
         tele: { col: '#f59e0b', val: '1.4 L/min' },
-        metrics: { weight: '1.2–1.4 kg', flow: '1.4 L/min', temp: '2–4 °C (UW/HTK)' },
+        metrics: { weightTH: '1.2–1.4 kg', weightEN: '1.2–1.4 kg', flow: '1.4 L/min', temp: '2–4 °C (UW/HTK)' },
         tabsTH: [
           { title: 'หน้าที่สำคัญของตับและถุงน้ำดี', body: 'วางตัวกระชับใต้ชายโครงขวา (Y = 109.5 ซม.) แบ่งกลีบขวา–ซ้ายด้วยเอ็น Falciform กรองสารพิษ สังเคราะห์โปรตีนการแข็งตัวของเลือด และผลิตน้ำดี' },
           { title: 'อาการเมื่อตับวายระยะท้าย', body: 'ตัวเหลืองตาเหลือง ท้องมาน ขาบวม เลือดออกง่าย และภาวะสมองเสื่อมจากสารพิษแอมโมเนียคั่ง' },
@@ -1126,11 +1200,11 @@
         id: 'pancreas', side: 'right', icon: '🧬',
         shortTH: 'ตับอ่อน', shortEN: 'Pancreas',
         nameTH: 'ตับอ่อน (Pancreas)', nameEN: 'Pancreas',
-        citTH: '12–18 ชม.', citEN: '12-18h',
+        citTH: '12–18 ชม.', citEN: '12–18h',
         color: 0xeab308, emissive: 0x854d0e,
         yPos: 1.035, pos: [0.010, 1.035, -0.008], explode: [0.28, 1.08, 0.20], scale: 0.21, focusScale: 1.48,
         tele: { col: '#fde047', val: '92 mg/dL' },
-        metrics: { weight: '80–100 g', flow: 'Celiac/SMA', temp: '2–4 °C (UW)' },
+        metrics: { weightTH: '80–100 g', weightEN: '80–100 g', flow: 'Celiac/SMA', temp: '2–4 °C (UW)' },
         tabsTH: [
           { title: 'หน้าที่สำคัญของตับอ่อน', body: 'วางขวางหลังกระเพาะอาหารระดับ L1–L2 ผลิตอินซูลินควบคุมระดับน้ำตาลในเลือด และหลั่งเอนไซม์ย่อยอาหารผ่านท่อ Wirsung' },
           { title: 'อาการเมื่อตับอ่อนเสื่อม', body: 'เบาหวานชนิดที่ 1 ที่คุมน้ำตาลยากมาก เกิดภาวะน้ำตาลตกเฉียบพลันหรือภาวะแทรกซ้อนทางไตและหลอดเลือด' },
@@ -1151,11 +1225,11 @@
         id: 'kidneys', side: 'right', icon: '🫘',
         shortTH: 'ไต 2 ข้าง', shortEN: 'Kidneys',
         nameTH: 'ไต 2 ข้าง (Bilateral Kidneys)', nameEN: 'Bilateral Kidneys',
-        citTH: '24–36 ชม.', citEN: '24-36h',
+        citTH: '24–36 ชม.', citEN: '24–36h',
         color: 0x9f1239, emissive: 0x4c0519,
         yPos: 1.018, pos: [0, 1.018, -0.032], explode: [0.34, 1.00, 0.14], scale: 0.25, focusScale: 1.38,
         tele: { col: '#f43f5e', val: '118 mL/m' },
-        metrics: { weight: '140 g/ข้าง', flow: '1.1 L/min', temp: '2–4 °C (UW/HTK)' },
+        metrics: { weightTH: '140 g/ข้าง', weightEN: '140 g/each', flow: '1.1 L/min', temp: '2–4 °C (UW/HTK)' },
         tabsTH: [
           { title: 'หน้าที่สำคัญของไตทั้ง 2 ข้าง', body: 'ไตขวาอยู่ต่ำกว่าไตซ้ายเล็กน้อยเพราะหลบตับ ทำหน้าที่กรองของเสีย รักษาสมดุลน้ำ–เกลือแร่ และควบคุมความดันโลหิตตลอด 24 ชม.' },
           { title: 'อาการเมื่อไตวายเรื้อรังระยะสุดท้าย', body: 'ปัสสาวะน้อยลง ตัวบวม ซีด อ่อนเพลีย คลื่นไส้ และต้องฟอกเลือดด้วยเครื่องไตเทียมหรือล้างไตทางช่องท้อง' },
@@ -1176,11 +1250,11 @@
         id: 'intestine', side: 'right', icon: '🌀',
         shortTH: 'ลำไส้เล็ก', shortEN: 'Small Intestine',
         nameTH: 'ลำไส้เล็ก (Small Intestine)', nameEN: 'Small Intestine',
-        citTH: '6–8 ชม.', citEN: '6-8h',
+        citTH: '6–8 ชม.', citEN: '6–8h',
         color: 0xd97706, emissive: 0x78350f,
         yPos: 0.952, pos: [0, 0.952, 0.020], explode: [0.32, 0.90, 0.22], scale: 0.245, focusScale: 1.38,
         tele: { col: '#fb923c', val: '90% Abs' },
-        metrics: { weight: '5.5–6.0 m', flow: 'SMA 600mL', temp: '2–4 °C (UW)' },
+        metrics: { weightTH: '5.5–6.0 m', weightEN: '5.5–6.0 m', flow: 'SMA 600mL', temp: '2–4 °C (UW)' },
         tabsTH: [
           { title: 'หน้าที่สำคัญของลำไส้เล็ก', body: 'ขดตัวอยู่ในช่องท้องส่วนกลางเหนืออุ้งเชิงกราน (Y = 95.2 ซม.) ดูดซึมสารอาหาร วิตามิน และน้ำกว่า 90% ผ่านวิลไลนับล้าน' },
           { title: 'อาการเมื่อลำไส้เล็กล้มเหลว', body: 'กลุ่มอาการลำไส้สั้น ไม่สามารถดูดซึมสารอาหารได้เพียงพอ ต้องพึ่งสารอาหารทางหลอดเลือดดำ (TPN) ระยะยาว' },
@@ -1204,7 +1278,7 @@
         color: 0x0ea5e9, emissive: 0x0369a1,
         yPos: 1.21, pos: [0.008, 1.21, 0.042], explode: [0.30, 1.34, 0.24], scale: 0.145, focusScale: 1.55,
         tele: { col: '#2dd4bf', val: '-196 °C' },
-        metrics: { weight: '4 Valves', flow: 'Homograft', temp: '-196 °C LN₂' },
+        metrics: { weightTH: '4 Valves', weightEN: '4 Valves', flow: 'Homograft', temp: '-196 °C LN₂' },
         tabsTH: [
           { title: 'คุณค่าของเนื้อเยื่อและลิ้นหัวใจ', body: 'ลิ้นหัวใจ ผิวหนัง กระดูก และเส้นเอ็น เก็บรักษาแบบแช่แข็งในธนาคารเนื้อเยื่อได้นานหลายปี ช่วยซ่อมแซมหัวใจพิการแต่กำเนิดและแผลไฟไหม้รุนแรง' },
           { title: 'ภาวะที่ต้องใช้ลิ้นหัวใจบริจาค', body: 'โรคลิ้นหัวใจตีบ รั่ว ติดเชื้อ หรือเด็กหัวใจพิการแต่กำเนิดที่ต้องการลิ้นหัวใจธรรมชาติซึ่งไม่ต้องทานยาละลายลิ่มเลือดตลอดชีวิต' },
@@ -1226,7 +1300,7 @@
     // 3. RUNTIME STATE, DOM REFS & TOAST
     // ========================================================================
     const state = {
-      lang: 'th',
+      lang: detectInitialLang(),
       selectedIndex: -1,
       hoveredIndex: -1,
       activeTab: 0,
@@ -1253,6 +1327,29 @@
       hasNichaModel: false,
       paused: false
     };
+
+    function tUI() {
+      return state.lang === 'en' ? UI_I18N.en : UI_I18N.th;
+    }
+
+    function setLanguage(nextLang, persist = true) {
+      const normalized = String(nextLang || '').toLowerCase() === 'en' ? 'en' : 'th';
+      if (state.lang === normalized && document.documentElement.getAttribute('lang') === normalized) {
+        return;
+      }
+      state.lang = normalized;
+      document.documentElement.setAttribute('lang', normalized);
+      if (persist) {
+        try { localStorage.setItem(LANG_STORAGE_KEY, normalized); } catch (_) {}
+      }
+      stopVoice();
+      renderOrganSidePills();
+      renderDynamicIslandBody();
+      rebuildAnatomicalPins();
+      renderMeshVisibilityList();
+      applyCalibrationToScene();
+      syncToolbarUI();
+    }
 
     const shellEl = document.getElementById('studioShell');
     const hostEl = document.getElementById('canvas3dHost');
@@ -1332,11 +1429,9 @@
             float ndv = abs(dot(normalize(vNormalW), normalize(vViewDir)));
             float fresnel = pow(1.0 - clamp(ndv, 0.0, 1.0), 2.15);
 
-            // Crystal-clear silvery-slate X-Ray base
             vec3 baseColor = mix(vec3(0.76, 0.84, 0.88), vec3(0.08, 0.42, 0.46), fresnel);
             float alpha = (0.045 + fresnel * 0.48) * uBodyAlpha;
 
-            // Dual Harmonized Ocean-Blue Ambient Light Bands (Ring 1 + Ring 2)
             float distY1 = abs(vWorldPos.y - uMriY);
             float distY2 = abs(vWorldPos.y - uMriY2);
             float ambientBand1 = exp(-pow(distY1 / 0.145, 2.0)) * uMriActive;
@@ -1348,7 +1443,6 @@
             float coreBeam = clamp(coreBeam1 + coreBeam2, 0.0, 1.25);
             vec3 oceanGlow = mix(vec3(0.02, 0.56, 0.84), uLaserColor, 0.55);
 
-            // Window / Peel transparency behavior
             if (uMriActive > 0.5) {
               if (uMriMode > 0.5 && vWorldPos.y < uMriY - 0.03) {
                 alpha *= 0.22;
@@ -1450,7 +1544,6 @@
       ctx.font = '600 12px JetBrains Mono, monospace';
       ctx.fillText(state.coldMode ? 'HYPOTHERMIC 2–4°C' : 'NORMOTHERMIC 37°C', w - 160, 30);
 
-      // ECG Lead II
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 12px JetBrains Mono, monospace';
       ctx.fillText('ECG LEAD II', 18, 66);
@@ -1473,7 +1566,6 @@
       }
       ctx.stroke();
 
-      // Arterial Pressure
       ctx.fillStyle = '#fda4af';
       ctx.font = '600 12px JetBrains Mono, monospace';
       ctx.fillText('ABP ARTERIAL', 18, 174);
@@ -1488,7 +1580,6 @@
       }
       ctx.stroke();
 
-      // Capnography
       ctx.fillStyle = '#fde68a';
       ctx.font = '600 12px JetBrains Mono, monospace';
       ctx.fillText('CAPNOGRAPHY EtCO2', 18, 266);
@@ -1503,7 +1594,6 @@
       }
       ctx.stroke();
 
-      // Temperature & Perfusion Gauge
       const gx = 415, gy = 182, gr = 68;
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
       ctx.lineWidth = 10;
@@ -1541,7 +1631,6 @@
       ctx.fillStyle = '#e2e8f0';
       ctx.fillText(`Y = ${yCm} CM`, w - 98, 28);
 
-      // Axial Cross-Section Viewport
       const cx = 148, cy = 172;
       ctx.fillStyle = '#050b14';
       ctx.beginPath(); ctx.ellipse(cx, cy, 98, 82, 0, 0, Math.PI * 2); ctx.fill();
@@ -1581,7 +1670,6 @@
         }
       }
 
-      // T1 / T2 Relaxation Curves
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 11px JetBrains Mono, monospace';
       ctx.fillText('T₁ / T₂ RELAXATION CURVES', 274, 72);
@@ -1632,7 +1720,6 @@
       ctx.font = '700 15px JetBrains Mono, monospace';
       ctx.fillText('ORGAN CLOUD 2.0 // 8-ORGAN MATRIX', 18, 30);
 
-      // DNA Helix Accent
       for (let i = 0; i < 24; i++) {
         const x = 26 + i * 11;
         const y1 = 68 + Math.sin(i * 0.45 + t * 2.2) * 14;
@@ -1666,7 +1753,7 @@
     }
 
     // ========================================================================
-    // 8. BUILD DUAL HARMONIZED OCEAN-BLUE AMBIENT MRI RINGS (RING 1 + RING 2)
+    // 7. BUILD DUAL HARMONIZED OCEAN-BLUE AMBIENT MRI RINGS & BIO-LAB STAGE
     // ========================================================================
     function createOceanAmbientDiscMat(innerHex, rimHex) {
       return new THREE.ShaderMaterial({
@@ -1708,7 +1795,6 @@
     }
 
     function buildMriPhysicsRig() {
-      // --- RING 1: Primary Upper/Axial Ocean-Blue Ambient MRI Ring ---
       mriRigGroup = new THREE.Group();
       mriAmbientDiscMat = createOceanAmbientDiscMat(0x0284c7, 0x22d3ee);
       const ambientDisc = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.84), mriAmbientDiscMat);
@@ -1736,7 +1822,6 @@
       mriRigGroup.position.y = state.mriY;
       scene.add(mriRigGroup);
 
-      // --- RING 2: Secondary Counter-Phase Ocean-Blue Ambient MRI Ring (Replaces Dark Floor Pedestal) ---
       mriRigGroup2 = new THREE.Group();
       mriAmbientDiscMat2 = createOceanAmbientDiscMat(0x0369a1, 0x38bdf8);
       const ambientDisc2 = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.08), mriAmbientDiscMat2);
@@ -1765,13 +1850,9 @@
       scene.add(mriRigGroup2);
     }
 
-    // ========================================================================
-    // 7. BUILD AI SKILL LAB GEN 9.5 ARCHITECTURAL BIO-LAB (OCEAN-BLUE AMBIENT FLOOR)
-    // ========================================================================
     function buildArchitecturalBioLab() {
       const grp = new THREE.Group();
 
-      // Matte architectural terrazzo/ceramic floor receiving soft shadows
       const floor = new THREE.Mesh(
         new THREE.CircleGeometry(10.0, 64),
         new THREE.MeshStandardMaterial({ color: 0xbac6d4, roughness: 0.70, metalness: 0.08 })
@@ -1780,7 +1861,6 @@
       floor.receiveShadow = true;
       grp.add(floor);
 
-      // Subtle Frosted Ocean-Blue Ambient Floor Pad (Replaces Black Pedestal Ring)
       const floorGlowPad = new THREE.Mesh(
         new THREE.PlaneGeometry(1.75, 1.75),
         createOceanAmbientDiscMat(0x0284c7, 0x38bdf8)
@@ -1797,7 +1877,6 @@
       floorRingSoft.position.y = 0.006;
       grp.add(floorRingSoft);
 
-      // 4 Sleek Architectural Slate-Titanium Pillars with Recessed Soft LED Light Strips
       const pillarMat = new THREE.MeshStandardMaterial({ color: 0x5c6b7e, roughness: 0.38, metalness: 0.52 });
       const ledMat = new THREE.MeshBasicMaterial({ color: 0xdffaf7, transparent: true, opacity: 0.85 });
       [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75].forEach((ang) => {
@@ -1813,7 +1892,6 @@
         grp.add(pGrp);
       });
 
-      // Overhead Surgical Softbox Halo Ring
       const halo = new THREE.Mesh(
         new THREE.TorusGeometry(1.46, 0.044, 16, 64),
         new THREE.MeshStandardMaterial({ color: 0x162232, roughness: 0.28, metalness: 0.78 })
@@ -1826,7 +1904,6 @@
       );
       haloLed.rotation.x = Math.PI / 2; haloLed.position.y = 2.62; grp.add(haloLed);
 
-      // 3 Curved Smoked-Glass Live Holographic Panels (Non-Mirrored UV)
       const holoLeft   = createSmokedGlassWall(512, 340, 3.16, 0.62, 1.24, 1.24, Math.PI + 0.68);
       const holoCenter = createSmokedGlassWall(512, 340, 3.22, 0.66, 1.30, 1.24, Math.PI);
       const holoRight  = createSmokedGlassWall(512, 340, 3.16, 0.62, 1.24, 1.24, Math.PI - 0.68);
@@ -1837,12 +1914,11 @@
     }
 
     // ========================================================================
-    // 9. BUILD 1.65M THAI FEMALE MEDICAL SYSTEMS (BONES, VESSELS, NERVES)
+    // 8. BUILD 1.65M THAI FEMALE MEDICAL SYSTEMS (BONES, VESSELS, NERVES)
     // ========================================================================
     function buildMedicalSystems() {
       const grp = new THREE.Group();
 
-      // 1. Skeletal System
       skeletalGroup = new THREE.Group();
       const boneMat = new THREE.MeshPhysicalMaterial({
         color: 0xe2e8f0, emissive: 0x0f766e, emissiveIntensity: 0.22,
@@ -1898,7 +1974,6 @@
       });
       grp.add(skeletalGroup);
 
-      // 2. Vascular System
       vascularGroup = new THREE.Group();
       const artMat = new THREE.MeshPhysicalMaterial({
         color: 0xe11d48, emissive: 0x881337, emissiveIntensity: 0.65, roughness: 0.25, transparent: true, opacity: 0.72, depthWrite: false
@@ -1955,7 +2030,6 @@
       vascularGroup.add(bloodFlowPoints);
       grp.add(vascularGroup);
 
-      // 3. Nervous System
       nervousGroup = new THREE.Group();
       const nerveMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.68, depthWrite: false });
       nervousMats.push(nerveMat);
@@ -2000,7 +2074,7 @@
     }
 
     // ========================================================================
-    // 10. BUILD 8 SURGICAL-GRADE ORGANS (VERIFIED 1.65M PROPORTIONS)
+    // 9. BUILD 8 SURGICAL-GRADE ORGANS (VERIFIED 1.65M PROPORTIONS)
     // ========================================================================
     function makeIrisTex() {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
@@ -2088,7 +2162,6 @@
         const l2 = new THREE.Mesh(new THREE.SphereGeometry(0.122, 22, 18), mkPhys(0xe06d9a, 0.24, 0.85, true, 0x45102a));
         l2.scale.set(0.92, 1.02, 0.90); l2.position.set(0.164, -0.135, -0.016); spec.add(l2);
       } else if (org.id === 'liver') {
-        // Sleek anatomical wedge tucked cleanly under right lower ribcage
         const rL = new THREE.Mesh(new THREE.SphereGeometry(0.195, 26, 20), mainMat);
         rL.scale.set(1.16, 0.86, 0.76); rL.position.set(-0.072, 0.012, 0); rL.rotation.z = -0.18; spec.add(rL);
         const lL = new THREE.Mesh(new THREE.SphereGeometry(0.135, 22, 18), mainMat);
@@ -2102,7 +2175,6 @@
         aK.position.set(0.022, 0, -0.015); spec.add(aK);
         const vK = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.42, 12), veinMat);
         vK.position.set(-0.024, 0, -0.015); spec.add(vK);
-        // Right kidney slightly lower (-0.055), Left kidney slightly higher (+0.055)
         [{ kx: -0.155, ky: -0.055, sd: -1 }, { kx: 0.155, ky: 0.055, sd: 1 }].forEach((kp) => {
           const kdG = new THREE.Group();
           kdG.position.set(kp.kx, kp.ky, 0); kdG.rotation.z = -kp.sd * 0.14;
@@ -2198,7 +2270,7 @@
     }
 
     // ========================================================================
-    // 11. NICHA DIRECT LOADER (.GLB / .RJ3D + INDEXEDDB + AUTO-FETCH)
+    // 10. NICHA DIRECT LOADER (.GLB / .RJ3D + INDEXEDDB + AUTO-FETCH)
     // ========================================================================
     function isMagicMatch(buf, magic) {
       if (!buf || buf.byteLength < 16) return false;
@@ -2264,7 +2336,6 @@
         if (vArm.lengthSq() < 1e-6) return;
         vArm.normalize();
 
-        // Natural relaxed arms-by-sides direction (slight 9° outward clearance so hands clear skirt/hips)
         const side = ab.side;
         vTarget.set(side * 0.16, -0.985, 0.03).normalize();
         qDeltaWorld.setFromUnitVectors(vArm, vTarget);
@@ -2282,6 +2353,7 @@
     }
 
     function applyCalibrationToScene() {
+      const ui = tUI();
       const corneasEntry = organEntries.find((e) => e.id === 'corneas');
       if (corneasEntry && leftEyeGroup && rightEyeGroup) {
         const localHalf = ((calState.eyeIpd / 100) * 0.5) / corneasEntry.org.scale;
@@ -2312,7 +2384,6 @@
         });
       }
 
-      // Sync UI
       document.getElementById('calScale').value = String(calState.scale);
       document.getElementById('calScaleVal').textContent = calState.scale.toFixed(2) + '×';
       document.getElementById('calOffsetY').value = String(calState.offsetY);
@@ -2333,7 +2404,7 @@
       document.getElementById('calArmTuckVal').textContent = calState.armTuck + '%';
 
       const lockBtn = document.getElementById('btnLockCal');
-      lockBtn.textContent = calState.locked ? '🔒 ล็อกค่าแล้ว (คลิกเพื่อปลดล็อก)' : '🔓 ปลดล็อกเพื่อปรับ (คลิกเพื่อล็อก)';
+      lockBtn.textContent = calState.locked ? ui.calLocked : ui.calUnlocked;
       lockBtn.classList.toggle('is-active', calState.locked);
       ['calScale', 'calOffsetY', 'calOffsetZ', 'calRotY', 'calEyeIpd', 'calEyeY', 'calHairY', 'calHairZ', 'calArmTuck'].forEach((id) => {
         const el = document.getElementById(id);
@@ -2344,9 +2415,10 @@
 
     function renderMeshVisibilityList() {
       const box = document.getElementById('meshListBox');
+      const ui = tUI();
       document.getElementById('meshCountLbl').textContent = nichaRig.meshEntries.length + ' meshes';
       if (nichaRig.meshEntries.length === 0) {
-        box.innerHTML = '<div class="text-[10px] text-slate-400 text-center py-2">ยังไม่ได้โหลดไฟล์คุณฌิชา</div>';
+        box.innerHTML = `<div class="text-[10px] text-slate-400 text-center py-2">${ui.meshEmpty}</div>`;
         return;
       }
       box.innerHTML = '';
@@ -2369,7 +2441,7 @@
 
       loader.parse(parseBuf, '', (gltf) => {
         const loaded = gltf.scene || (gltf.scenes && gltf.scenes[0]);
-        if (!loaded) { showToast('⚠️ ไม่พบโมเดล 3D ในไฟล์นี้'); return; }
+        if (!loaded) { showToast(tUI().toastNoModel); return; }
 
         while (nichaRig.pivot.children.length) nichaRig.pivot.remove(nichaRig.pivot.children[0]);
         nichaRig.pivot.position.set(0, 0, 0);
@@ -2420,7 +2492,6 @@
         box.getCenter(nichaRig.baseCenter);
         nichaRig.baseMinY = box.min.y;
 
-        // Detect exact world-space side (+1 / -1) for each upper arm bone
         const pTmpA = new THREE.Vector3(), pTmpB = new THREE.Vector3();
         nichaRig.armBones.forEach((ab) => {
           ab.bone.getWorldPosition(pTmpA);
@@ -2431,17 +2502,16 @@
         applyCalibrationToScene();
         renderMeshVisibilityList();
         state.hasNichaModel = true;
-        showToast(`✅ โหลดร่างคุณฌิชา 1.65 ม. สำเร็จ (${fname})`);
+        showToast(tUI().toastLoadedNicha(fname));
         draco.dispose();
       }, (err) => {
         console.error('[GLTF Parse Error]', err);
-        showToast('⚠️ ไม่สามารถอ่านไฟล์ 3D นี้ได้');
+        showToast(tUI().toastParseErr);
         draco.dispose();
       });
     }
 
     async function tryAutoLoadNicha() {
-      // Priority 1: Auto-load ./Nicha_Anatomy_Only.glb directly from website server
       for (const url of ['./Nicha_Anatomy_Only.glb', './models/Nicha_Anatomy_Only.glb', './nicha_secure.rj3d']) {
         try {
           const res = await fetch(url);
@@ -2456,7 +2526,6 @@
           return;
         } catch (_) {}
       }
-      // Priority 2: Fallback to IndexedDB saved file
       const saved = await loadNichaFromDB();
       if (saved && saved.buffer) {
         parseAndMountNichaBuffer(saved.buffer, saved.name || 'Nicha_Anatomy_Only.glb');
@@ -2464,7 +2533,7 @@
     }
 
     // ========================================================================
-    // 12. APPLE-STYLE DYNAMIC ISLAND RENDERING & AI VOICE
+    // 11. APPLE-STYLE DYNAMIC ISLAND RENDERING & AI VOICE (100% BILINGUAL)
     // ========================================================================
     function renderOrganSidePills() {
       const isTH = state.lang === 'th';
@@ -2503,7 +2572,7 @@
 
     function toggleAiVoice() {
       if (!('speechSynthesis' in window)) {
-        showToast('⚠️ เบราว์เซอร์นี้ไม่รองรับเสียงบรรยาย Web Speech API');
+        showToast(tUI().toastNoSpeech);
         return;
       }
       if (state.voicePlaying) {
@@ -2535,6 +2604,7 @@
 
     function renderDynamicIslandBody() {
       const isTH = state.lang === 'th';
+      const ui = tUI();
       islandEl.classList.toggle('is-expanded', state.islandExpanded);
       if (!state.islandExpanded) return;
 
@@ -2545,9 +2615,9 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-700">MAGNETIC RESONANCE IMAGING • 3.0 TESLA</div>
-                <div class="text-sm font-bold text-slate-900">${isTH ? '⚛ หลักการทำงานของเครื่อง MRI (Magnetic Resonance Imaging)' : '⚛ 3.0T MRI Physics Principles'}</div>
+                <div class="text-sm font-bold text-slate-900">${ui.mriPhysicsTitle}</div>
               </div>
-              <button id="btnIslandClose" type="button" class="island-action-pill">✕ ย่อเก็บ</button>
+              <button id="btnIslandClose" type="button" class="island-action-pill">${ui.islandCollapse}</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
               ${MRI_PHYSICS_PHASES.map((ph, i) => `
@@ -2558,13 +2628,13 @@
               `).join('')}
             </div>
             <div class="p-2.5 rounded-xl bg-white/55 border border-white/80 text-[11.5px] text-slate-800">
-              <strong class="text-teal-800">${seq.label} (TR ${seq.tr} / TE ${seq.te}):</strong> ${seq.descTH}
+              <strong class="text-teal-800">${seq.label} (TR ${seq.tr} / TE ${seq.te}):</strong> ${isTH ? seq.descTH : seq.descEN}
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button id="btnIslandVoice" type="button" class="island-action-pill ${state.voicePlaying ? 'is-voice-playing' : ''}">
-                ${state.voicePlaying ? '⏹ หยุดเสียงบรรยาย' : '🔊 ฟังบรรยายหลักการ MRI'}
+                ${state.voicePlaying ? ui.voiceStopMri : ui.voicePlayMri}
               </button>
-              ${state.selectedIndex >= 0 ? `<button id="btnIslandBackOrgan" type="button" class="island-action-pill is-active">← กลับไปดูข้อมูลอวัยวะ</button>` : ''}
+              ${state.selectedIndex >= 0 ? `<button id="btnIslandBackOrgan" type="button" class="island-action-pill is-active">${ui.islandBackOrgan}</button>` : ''}
             </div>
           </div>
         `;
@@ -2575,7 +2645,6 @@
         return;
       }
 
-      // Expanded Organ Medical Education View inside Clear Frosted Liquid Glass Dynamic Island
       const org = EIGHT_ORGANS[state.selectedIndex];
       const tabs = isTH ? org.tabsTH : org.tabsEN;
       const curTab = tabs[state.activeTab] || tabs[0];
@@ -2585,7 +2654,6 @@
 
       islandBodyEl.innerHTML = `
         <div class="space-y-2.5 pt-1">
-          <!-- Header -->
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xl">${org.icon}</span>
@@ -2594,31 +2662,29 @@
                 <div class="font-mono text-[10px] font-semibold text-teal-800">CIT: ${isTH ? org.citTH : org.citEN} • ${org.metrics.temp}</div>
               </div>
             </div>
-            <button id="btnIslandExitOrgan" type="button" class="island-action-pill">✕ กลับหน้ารวม</button>
+            <button id="btnIslandExitOrgan" type="button" class="island-action-pill">${ui.islandExitOrgan}</button>
           </div>
 
-          <!-- Live Mini Vitals Sparkline + Biometrics Strip -->
           <div class="grid grid-cols-12 gap-2 items-center p-2 rounded-2xl bg-white/52 border border-white/80">
             <div class="col-span-5">
               <canvas id="islandSparkline" class="block w-full h-9"></canvas>
             </div>
             <div class="col-span-7 grid grid-cols-3 gap-1.5 text-center">
               <div class="p-1 rounded-lg bg-white/60 border border-slate-900/5">
-                <div class="text-[9px] text-slate-500 font-medium">${isTH ? 'น้ำหนัก' : 'WEIGHT'}</div>
-                <div class="font-mono text-[10px] font-bold text-slate-900 truncate">${org.metrics.weight}</div>
+                <div class="text-[9px] text-slate-500 font-medium">${ui.lblWeight}</div>
+                <div class="font-mono text-[10px] font-bold text-slate-900 truncate">${isTH ? org.metrics.weightTH : org.metrics.weightEN}</div>
               </div>
               <div class="p-1 rounded-lg bg-white/60 border border-slate-900/5">
-                <div class="text-[9px] text-slate-500 font-medium">${isTH ? 'เลือดเลี้ยง' : 'FLOW'}</div>
+                <div class="text-[9px] text-slate-500 font-medium">${ui.lblFlow}</div>
                 <div class="font-mono text-[10px] font-bold text-teal-800 truncate">${org.metrics.flow}</div>
               </div>
               <div class="p-1 rounded-lg bg-white/60 border border-slate-900/5">
-                <div class="text-[9px] text-slate-500 font-medium">${isTH ? 'ค่าสด' : 'LIVE'}</div>
+                <div class="text-[9px] text-slate-500 font-medium">${ui.lblLive}</div>
                 <div class="font-mono text-[10px] font-bold text-sky-700">${state.coldMode ? '3.2 °C' : org.tele.val}</div>
               </div>
             </div>
           </div>
 
-          <!-- 3 Medical Education Tabs -->
           <div class="island-tabs" role="tablist">
             ${tabNames.map((lbl, i) => `
               <button type="button" class="island-tab ${i === state.activeTab ? 'is-active' : ''}" data-tab="${i}">${lbl}</button>
@@ -2630,15 +2696,14 @@
             <p class="text-[12.5px] leading-relaxed text-slate-900 m-0">${curTab.body}</p>
           </div>
 
-          <!-- Action Pills Row -->
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="btnIslandVoice" type="button" class="island-action-pill ${state.voicePlaying ? 'is-voice-playing' : ''}">
-              ${state.voicePlaying ? '⏹ หยุดบรรยาย' : '🔊 ฟังบรรยาย AI'}
+              ${state.voicePlaying ? ui.voiceStopOrgan : ui.voicePlayOrgan}
             </button>
-            <button id="btnIslandPins" type="button" class="island-action-pill ${state.showPins ? 'is-active' : ''}">📍 หมุดกายวิภาค</button>
-            <button id="btnIslandCold" type="button" class="island-action-pill ${state.coldMode ? 'is-cold' : ''}">❄️ Cold 2–4°C</button>
-            <button id="btnIslandCut" type="button" class="island-action-pill ${state.mriSliceCut ? 'is-active' : ''}">🔪 ผ่าขวาง MRI</button>
-            <button id="btnIslandPhysics" type="button" class="island-action-pill">⚛ หลักการ MRI</button>
+            <button id="btnIslandPins" type="button" class="island-action-pill ${state.showPins ? 'is-active' : ''}">${ui.btnPins}</button>
+            <button id="btnIslandCold" type="button" class="island-action-pill ${state.coldMode ? 'is-cold' : ''}">${ui.btnCold}</button>
+            <button id="btnIslandCut" type="button" class="island-action-pill ${state.mriSliceCut ? 'is-active' : ''}">${ui.btnCut}</button>
+            <button id="btnIslandPhysics" type="button" class="island-action-pill">${ui.btnPhysics}</button>
           </div>
         </div>
       `;
@@ -2657,7 +2722,7 @@
       });
       document.getElementById('btnIslandCold').addEventListener('click', () => {
         state.coldMode = !state.coldMode; renderDynamicIslandBody();
-        showToast(state.coldMode ? '❄️ เปิดโหมด Cold Chain 2–4°C' : '🌡️ กลับสู่อุณหภูมิปกติ 37.0°C');
+        showToast(state.coldMode ? tUI().toastColdOn : tUI().toastColdOff);
       });
       document.getElementById('btnIslandCut').addEventListener('click', () => {
         state.mriSliceCut = !state.mriSliceCut;
@@ -2734,7 +2799,6 @@
       state.islandExpanded = true;
       shellEl.classList.add('has-selection');
 
-      // Refined Zoom Distance (Not too close! Organ sits cleanly below Dynamic Island)
       camGoalTarget.set(focusCenterPos.x, focusCenterPos.y + 0.08, focusCenterPos.z);
       camGoalPos.set(0.18, 1.06, 1.88);
       camLerpActive = true;
@@ -2764,17 +2828,51 @@
     }
 
     function syncToolbarUI() {
-      const isTH = state.lang === 'th';
+      const ui = tUI();
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      // Top-Right Tools (100% Bilingual)
+      setText('btnCalibrateRig', ui.btnCalibrate);
+      setText('btnSysSkeletal', ui.btnSkeletal);
+      setText('btnSysVascular', ui.btnVascular);
+      setText('btnSysNervous', ui.btnNervous);
+      setText('btnGlobalScan', ui.btnMri);
+      setText('btnBodyExplode', state.exploded ? ui.btnAssemble : ui.btnExplode);
+      setText('btnLangToggle', state.lang === 'en' ? 'EN / TH' : 'TH / EN');
+
       document.getElementById('btnSysSkeletal').classList.toggle('is-active', state.showSkeletal);
       document.getElementById('btnSysVascular').classList.toggle('is-active', state.showVascular);
       document.getElementById('btnSysNervous').classList.toggle('is-active', state.showNervous);
       document.getElementById('btnGlobalScan').classList.toggle('is-active', state.scanEnabled);
       document.getElementById('btnBodyExplode').classList.toggle('is-active', state.exploded);
-      document.getElementById('btnBodyExplode').textContent = state.exploded
-        ? (isTH ? '🧬 รวมร่าง' : '🧬 Assemble') : (isTH ? '🫧 แยกชิ้น' : '🫧 Explode');
 
       document.getElementById('btnCalibrateRig').classList.toggle('is-active', state.calPanelOpen);
       document.getElementById('calPanel').classList.toggle('is-open', state.calPanelOpen);
+
+      // Calibrate Panel Labels (100% Bilingual)
+      setText('calLblScale', ui.calScale);
+      setText('calLblOffsetY', ui.calOffsetY);
+      setText('calLblOffsetZ', ui.calOffsetZ);
+      setText('calLblRotY', ui.calRotY);
+      setText('calLblEyeIpd', ui.calEyeIpd);
+      setText('calLblEyeY', ui.calEyeY);
+      setText('calLblHairY', ui.calHairY);
+      setText('calLblHairZ', ui.calHairZ);
+      setText('calLblArmTuck', ui.calArmTuck);
+      setText('btnResetCalDefaults', ui.btnResetCal);
+      setText('btnClearSavedNicha', ui.btnClearNicha);
+
+      // Bottom 3.0T MRI Control Dock (100% Bilingual)
+      setText('btnMriWin', ui.btnMriWin);
+      setText('btnMriPeel', ui.btnMriPeel);
+      setText('btnSpeedSlow', ui.btnSpeedSlow);
+      setText('btnSpeedNorm', ui.btnSpeedNorm);
+      setText('btnSpeedPause', ui.btnSpeedPause);
+      const seqGrp = document.getElementById('mriSeqGroup');
+      if (seqGrp) seqGrp.setAttribute('title', ui.mriSeqTitle);
 
       document.getElementById('btnSeqT1').classList.toggle('is-active', state.mriSeq === 'T1-W');
       document.getElementById('btnSeqT2').classList.toggle('is-active', state.mriSeq === 'T2-W');
@@ -2790,12 +2888,13 @@
       if (vascularGroup) vascularGroup.visible = state.showVascular;
       if (nervousGroup) nervousGroup.visible = state.showNervous;
 
-      const cornerBackLbl = document.getElementById('cornerBackLbl');
-      if (cornerBackLbl) cornerBackLbl.textContent = isTH ? 'กลับหน้ารวม' : 'Back to Overview';
+      setText('cornerBackLbl', ui.backOverview);
+      const cornerBtn = document.getElementById('btnCornerBackOverview');
+      if (cornerBtn) cornerBtn.setAttribute('aria-label', ui.backOverview);
     }
 
     // ========================================================================
-    // 13. INITIALIZE THREE.JS STUDIO & ANIMATION LOOP
+    // 12. INITIALIZE THREE.JS STUDIO & ANIMATION LOOP
     // ========================================================================
     function initThreeStudio() {
       scene = new THREE.Scene();
@@ -2822,7 +2921,6 @@
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       pmrem.dispose();
 
-      // 3-Point Architectural Studio Lighting
       scene.add(new THREE.HemisphereLight(0xe6eff9, 0x475569, 0.75));
       const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
       keyLight.position.set(2.4, 3.8, 2.8);
@@ -2898,7 +2996,6 @@
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
 
-        // In Focus Mode: Double-tap / double-click on empty background space returns to full-body overview
         if (state.selectedIndex >= 0) {
           const selEntry = organEntries[state.selectedIndex];
           const hitOrgan = selEntry ? raycaster.intersectObjects([selEntry.root], true) : [];
@@ -2945,7 +3042,6 @@
       const t = clock.elapsedTime;
       const isFocus = state.selectedIndex >= 0;
 
-      // 1. Smooth Camera Focus & OrbitControls
       if (camLerpActive) {
         const k = 1 - Math.exp(-6.2 * dt);
         camera.position.lerp(camGoalPos, k);
@@ -2956,7 +3052,6 @@
       }
       controls.update();
 
-      // 2. Dual Harmonized 3.0T MRI Scan Sweep (Ring 1 & Ring 2 Counter-Phase Sync)
       if (state.scanEnabled && !isFocus && state.mriSpeed !== 'pause') {
         const spd = state.mriSpeed === 'slow' ? 0.14 : 0.34;
         state.mriY += state.mriDir * spd * dt;
@@ -2965,7 +3060,6 @@
         mriSliderEl.value = String(Math.round(state.mriY * 100));
         mriReadoutEl.textContent = Math.round(state.mriY * 100) + 'cm';
       }
-      // Ring 2 glides smoothly in harmonic counter-phase with Ring 1 (crossing at mid-body)
       state.mriY2 = Math.max(0.06, Math.min(BODY_HEIGHT, (BODY_HEIGHT + 0.08) - state.mriY));
       const crossDist = Math.abs(state.mriY - state.mriY2);
       const syncPulse = Math.exp(-Math.pow(crossDist / 0.16, 2.0));
@@ -3021,7 +3115,6 @@
         rfWaveMat2.opacity = (1 - rfPhase2) * (0.32 + syncPulse * 0.20);
       }
 
-      // 3. Active Organ Detection & Dynamic Island Compact Status Update
       let mriHitIdx = -1;
       let bestDist = 0.10;
       if (state.scanEnabled && !isFocus) {
@@ -3046,13 +3139,11 @@
       islandDotEl.style.background = state.coldMode ? '#38bdf8' : seq.hex;
       if (!isFocus) updateOrganHighlights(mriHitIdx);
 
-      // 4. Systems Fade in Focus Mode
       const sysAlpha = isFocus ? 0.0 : 1.0;
       skeletalMats.forEach((m) => { m.opacity += (0.40 * sysAlpha - m.opacity) * 0.12; });
       vascularMats.forEach((m) => { m.opacity += (0.72 * sysAlpha - m.opacity) * 0.12; });
       nervousMats.forEach((m) => { m.opacity += (0.68 * sysAlpha - m.opacity) * 0.12; });
 
-      // 5. Organs Animation (Heartbeat, Breathing, Focus Isolation, Clipping)
       const beat = 1.0 + Math.pow(Math.max(0, Math.sin(t * (state.coldMode ? 2.2 : 5.2))), 6) * 0.055;
       const breath = 1.0 + Math.sin(t * 1.55) * 0.024;
       if (state.mriSliceCut && isFocus) clipPlane.constant = focusCenterPos.y + Math.sin(t * 0.85) * 0.24;
@@ -3086,7 +3177,6 @@
       const vOpen = (Math.sin(t * (state.coldMode ? 2.0 : 4.8)) * 0.5 + 0.5) * 0.42;
       valveLeaflets.forEach((piv) => { piv.rotation.y = vOpen; });
 
-      // 6. Blood & Nerve Flow (Floor Pedestal remains 100% STATIC)
       if (bloodFlowPoints && state.showVascular && !isFocus) {
         const pos = bloodFlowPoints.geometry.attributes.position;
         const spd = bloodFlowPoints.geometry.attributes.aSpeed;
@@ -3107,7 +3197,6 @@
         pos.needsUpdate = true;
       }
 
-      // 7. Update 3 Live Holographic Walls (~30 FPS)
       if (liveHoloWalls && (t - lastHoloDrawTime) > 0.033) {
         lastHoloDrawTime = t;
         const activeIdx = isFocus ? state.selectedIndex : (state.hoveredIndex >= 0 ? state.hoveredIndex : mriHitIdx);
@@ -3116,7 +3205,6 @@
         drawRightMatrixWall(liveHoloWalls.right, t, activeIdx);
       }
 
-      // 8. Project 3D Landmark Pins + Island Sparkline
       if (isFocus && state.showPins && pinDomNodes.length > 0) {
         const selEntry = organEntries[state.selectedIndex];
         const w = hostEl.clientWidth || window.innerWidth;
@@ -3146,20 +3234,17 @@
     }
 
     // ========================================================================
-    // 14. WIRE CONTROLS, ZERO-GPU PAUSE HOOKS & BOOT
+    // 13. WIRE CONTROLS, PARENT LANGUAGE SYNC, ZERO-GPU PAUSE HOOKS & BOOT
     // ========================================================================
     function bindControls() {
-      // Dynamic Island toggle
       document.getElementById('islandCompactBar').addEventListener('click', () => {
         state.islandExpanded = !state.islandExpanded;
         if (state.selectedIndex < 0) state.islandMode = 'mri_physics';
         renderDynamicIslandBody();
       });
 
-      // Frameless Bottom-Right Return-to-Overview Button
       document.getElementById('btnCornerBackOverview').addEventListener('click', clearSelection);
 
-      // Calibrate Panel
       document.getElementById('btnCalibrateRig').addEventListener('click', () => { state.calPanelOpen = !state.calPanelOpen; syncToolbarUI(); });
       document.getElementById('btnCloseCal').addEventListener('click', () => { state.calPanelOpen = false; syncToolbarUI(); });
       document.getElementById('btnLockCal').addEventListener('click', () => { calState.locked = !calState.locked; applyCalibrationToScene(); });
@@ -3184,28 +3269,25 @@
       document.getElementById('btnResetCalDefaults').addEventListener('click', () => {
         Object.assign(calState, { ...DEFAULT_CAL, locked: calState.locked });
         applyCalibrationToScene();
-        showToast('↺ คืนค่ามาตรฐาน Calibrate Nicha v7 แล้วค่ะ');
+        showToast(tUI().toastResetCal);
       });
       document.getElementById('btnClearSavedNicha').addEventListener('click', async () => {
         await clearNichaDB();
         while (nichaRig.pivot.children.length) nichaRig.pivot.remove(nichaRig.pivot.children[0]);
         nichaRig.model = null; nichaRig.meshEntries = []; state.hasNichaModel = false;
         renderMeshVisibilityList();
-        showToast('🗑 ล้างไฟล์คุณฌิชาที่บันทึกไว้แล้วค่ะ');
+        showToast(tUI().toastClearNicha);
       });
 
-      // Top-Right Tools
       document.getElementById('btnSysSkeletal').addEventListener('click', () => { state.showSkeletal = !state.showSkeletal; syncToolbarUI(); });
       document.getElementById('btnSysVascular').addEventListener('click', () => { state.showVascular = !state.showVascular; syncToolbarUI(); });
       document.getElementById('btnSysNervous').addEventListener('click', () => { state.showNervous = !state.showNervous; syncToolbarUI(); });
       document.getElementById('btnGlobalScan').addEventListener('click', () => { state.scanEnabled = !state.scanEnabled; syncToolbarUI(); });
       document.getElementById('btnBodyExplode').addEventListener('click', () => { state.exploded = !state.exploded; syncToolbarUI(); });
       document.getElementById('btnLangToggle').addEventListener('click', () => {
-        state.lang = state.lang === 'th' ? 'en' : 'th';
-        stopVoice(); renderOrganSidePills(); renderDynamicIslandBody(); rebuildAnatomicalPins(); syncToolbarUI();
+        setLanguage(state.lang === 'th' ? 'en' : 'th', true);
       });
 
-      // Bottom 3.0T MRI Dock
       document.getElementById('btnSeqT1').addEventListener('click', () => { state.mriSeq = 'T1-W'; syncToolbarUI(); if (state.islandExpanded && state.islandMode === 'mri_physics') renderDynamicIslandBody(); });
       document.getElementById('btnSeqT2').addEventListener('click', () => { state.mriSeq = 'T2-W'; syncToolbarUI(); if (state.islandExpanded && state.islandMode === 'mri_physics') renderDynamicIslandBody(); });
       document.getElementById('btnSeqFlair').addEventListener('click', () => { state.mriSeq = 'FLAIR'; syncToolbarUI(); if (state.islandExpanded && state.islandMode === 'mri_physics') renderDynamicIslandBody(); });
@@ -3222,7 +3304,6 @@
         syncToolbarUI();
       });
 
-      // ESC to return to full-body view
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           if (state.selectedIndex >= 0) clearSelection();
@@ -3230,11 +3311,25 @@
         }
       });
 
-      // Zero-GPU Pause Hook (for Glass Vault Door / Embedded iframe)
+      // Zero-GPU Pause Hook + Automatic Parent Website TH/EN Language Sync
       window.addEventListener('message', (ev) => {
-        if (ev.data === 'PAUSE_ANATOMY' || (ev.data && ev.data.type === 'PAUSE_ANATOMY')) pauseEngine();
-        if (ev.data === 'RESUME_ANATOMY' || (ev.data && ev.data.type === 'RESUME_ANATOMY')) resumeEngine();
+        const d = ev.data;
+        if (d === 'PAUSE_ANATOMY' || (d && d.type === 'PAUSE_ANATOMY')) pauseEngine();
+        if (d === 'RESUME_ANATOMY' || (d && d.type === 'RESUME_ANATOMY')) resumeEngine();
+        if (d === 'SET_LANG_EN' || d === 'LANG_EN') setLanguage('en', false);
+        else if (d === 'SET_LANG_TH' || d === 'LANG_TH') setLanguage('th', false);
+        else if (d && typeof d === 'object' && (d.lang === 'en' || d.lang === 'th')) {
+          setLanguage(d.lang, false);
+        }
       });
+
+      // Sync automatically when parent website updates rjcloud_lang_v2 in localStorage
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === LANG_STORAGE_KEY && (ev.newValue === 'en' || ev.newValue === 'th')) {
+          setLanguage(ev.newValue, false);
+        }
+      });
+
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) pauseEngine(); else resumeEngine();
       });
@@ -3247,6 +3342,7 @@
           shellEl.classList.add('is-embedded');
         }
       } catch (_) {}
+      document.documentElement.setAttribute('lang', state.lang);
       initThreeStudio();
       renderOrganSidePills();
       bindControls();
