@@ -107,14 +107,12 @@ export function createCameraDirector({
   const tmpV3 = new THREE.Vector3();
   const tmpV4 = new THREE.Vector3();
 
+  // Smoothly damped camera roll (prevents 1-frame horizon snaps between shots)
+  let smoothCamRoll = 0.0;
+
   // --------------------------------------------------------------------------
   // 2B. Portrait-Safe Idle Camera Distance & Rule-of-Thirds Drone Anchor
   // --------------------------------------------------------------------------
-
-  /**
-   * Computes camera Z during opening hover so the AERO-AI X1 wingspan fits
-   * cleanly inside both ultrawide desktop monitors and narrow portrait phones.
-   */
   function getIdleCamZ() {
     const asp = getViewportAspect();
     const fovRad = (getResponsiveFov(40) * Math.PI) / 180;
@@ -124,9 +122,6 @@ export function createCameraDirector({
     return IDLE_DRONE_BASE.z + dist;
   }
 
-  /**
-   * Evaluates smooth Rule-of-Thirds drone position & look target ahead of camera.
-   */
   function evalHeroDronePose(p, t, outPos = droneWorldPos, outLook = droneLookTarget) {
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
@@ -149,7 +144,6 @@ export function createCameraDirector({
     return { pos: outPos, look: outLook };
   }
 
-  // Initialize camera directly in front of the hovering AERO-AI X1 drone
   currentCamPos.set(1.2, 16.6, getIdleCamZ());
   takeoffStartCamPos.copy(currentCamPos);
   camera.position.copy(currentCamPos);
@@ -244,6 +238,7 @@ export function createCameraDirector({
     state.impactPulse = 0.0;
     state.impactShock = 0.0;
     state.cutFlash = 0.0;
+    smoothCamRoll = 0.0;
 
     camSpline.getPointAt(0.0, currentCamPos);
     lookSpline.getPointAt(0.0, currentLookPos);
@@ -264,6 +259,7 @@ export function createCameraDirector({
     state.activeShot = 'diamond';
     state.lastShot = 'diamond';
     state.fpvBlend = 0.0;
+    smoothCamRoll = 0.0;
 
     camSpline.getPointAt(1.0, currentCamPos);
     lookSpline.getPointAt(1.0, currentLookPos);
@@ -274,7 +270,7 @@ export function createCameraDirector({
   }
 
   // --------------------------------------------------------------------------
-  // 2D. Phase B — C2-Continuous 4-Shot Auto-Director + Heart Impact Choreography
+  // 2D. Phase B — C2-Continuous 4-Shot Auto-Director (Zero Boundary Snaps!)
   // --------------------------------------------------------------------------
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
     // 1. Determine active director shot
@@ -297,6 +293,8 @@ export function createCameraDirector({
     if (p < 0.65) {
       state.impactTriggered = false;
       state.impactShock = 0.0;
+      state.impactPulse = 0.0;
+      state.cutFlash = 0.0;
     }
 
     const aspNow = getViewportAspect();
@@ -305,15 +303,18 @@ export function createCameraDirector({
 
     evalHeroDronePose(p, t, droneWorldPos, droneLookTarget);
 
-    // Smooth FPV lens transition weight
+    // C2-Smooth FPV Envelope: starts cleanly at 0.0 (p=0.425) and finishes at 0.0 BEFORE p=0.585!
     let goalFpvBlend = 0.0;
     if (activeShot === 'fpv') {
-      goalFpvBlend =
-        state.camMode === 'fpv'
-          ? 1.0 - smoother01((p - 0.562) / 0.026)
-          : smoother01((p - 0.422) / 0.028) * (1.0 - smoother01((p - 0.562) / 0.026));
+      if (state.camMode === 'fpv') {
+        goalFpvBlend = 1.0 - smoother01((p - 0.545) / 0.036);
+      } else {
+        const fpvIn = smoother01((p - 0.425) / 0.038);
+        const fpvOut = 1.0 - smoother01((p - 0.542) / 0.038);
+        goalFpvBlend = fpvIn * fpvOut;
+      }
     }
-    state.fpvBlend += (goalFpvBlend - state.fpvBlend) * (1 - Math.exp(-dt * 8.5));
+    state.fpvBlend += (goalFpvBlend - state.fpvBlend) * (1 - Math.exp(-dt * 6.8));
 
     let baseGoalFov = 40;
     let camRollTarget = 0.0;
@@ -323,13 +324,12 @@ export function createCameraDirector({
     camSpline.getPointAt(p, tmpV1);
     lookSpline.getPointAt(p, tmpV2);
 
-    // 2. Shot-Specific Camera Framing
+    // 2. Shot-Specific Camera Framing (C2-Continuous Across All Boundaries)
     if (activeShot === 'chase') {
       tmpV1.x += (Math.sin(t * 0.42) * 0.20 + state.smoothMouseX * 0.85) * breathRamp;
       tmpV1.y += (Math.cos(t * 0.34) * 0.14 - state.smoothMouseY * 0.48) * breathRamp;
       baseGoalFov = 40;
     } else if (activeShot === 'flyby') {
-      // Shot 2: Overtake drone smoothly & reverse-pan to showcase front Neural Visor
       const s2 =
         state.camMode === 'flyby'
           ? (p % 0.26) / 0.26
@@ -344,7 +344,6 @@ export function createCameraDirector({
       tmpV1.x += flankSwing * (5.8 - portraitT * 1.65) + state.smoothMouseX * 0.40;
       tmpV1.y += (-1.35 + overtakeEnv * 0.35) * sin1 - state.smoothMouseY * 0.22;
 
-      // Guarantee minimum clearance >= 6.4 units so wings never clip camera near-plane
       tmpV3.subVectors(tmpV1, droneWorldPos);
       const sep = tmpV3.length();
       if (sep < 6.4 && sep > 0.01) {
@@ -357,7 +356,7 @@ export function createCameraDirector({
       baseGoalFov = 40 + overtakeEnv * 3.0;
       camRollTarget = -flankSwing * 0.045;
     } else if (activeShot === 'fpv') {
-      // Shot 3: Live Optical Pod First-Person View over Everest Summit
+      // Shot 3: Smoothly glide into Optical Pod FPV & glide back out to Rear Chase before 0.585
       const fb = state.fpvBlend;
       tmpV3.copy(droneWorldPos);
       tmpV3.y -= 0.18;
@@ -367,16 +366,24 @@ export function createCameraDirector({
       tmpV2.lerp(droneLookTarget, fb);
 
       baseGoalFov = 40 + fb * (9.5 + Math.min(4.0, state.scrollVel * 60.0));
-      camRollTarget = -Math.cos(p * Math.PI * 4.4) * 0.095 * fb;
+      camRollTarget = -Math.cos(p * Math.PI * 4.4) * 0.085 * fb;
 
-      const hullFade = smoother01((fb - 0.50) / 0.24);
+      // Gently scale hull down to 0 while inside lens, then scale smoothly back up when exiting
+      const hullFade = smoother01((fb - 0.52) / 0.24);
       droneScaleTarget = 0.88 * (1.0 - hullFade);
-      showFlyingDrone = droneScaleTarget > 0.03;
+      showFlyingDrone = droneScaleTarget > 0.025;
     } else if (activeShot === 'impact') {
       // Shot 4: Stratosphere Aurora Dive -> AERO-AI X1 Fuses Into Diamond Crystal Heart
       const s4 = clamp01((p - 0.585) / (0.708 - 0.585));
-      const impactIn = smoother01((p - 0.585) / 0.042);
-      const centerEase = smoother01((p - 0.692) / 0.046);
+      const impactIn = smoother01((p - 0.585) / 0.046);
+      const centerEase = smoother01((p - 0.692) / 0.048);
+
+      // Keep any tiny residual FPV blend smoothly decaying without a 1-frame snap
+      if (state.fpvBlend > 0.001) {
+        tmpV3.copy(droneWorldPos);
+        tmpV3.y -= 0.18;
+        tmpV1.lerp(tmpV3, state.fpvBlend);
+      }
 
       tmpV1.x +=
         -2.3 * (1.0 - portraitT * 0.45) * impactIn * (1.0 - centerEase) +
@@ -395,17 +402,15 @@ export function createCameraDirector({
         droneWorldPos.y += arcY;
         droneLookTarget.copy(DIAMOND_ANCHOR);
 
-        const fuseShrink = smooth01((s4 - 0.88) / 0.12);
-        droneScaleTarget = 0.88 * (1.0 - fuseShrink * 0.92);
+        const fuseShrink = smooth01((s4 - 0.85) / 0.15);
+        droneScaleTarget = 0.88 * (1.0 - fuseShrink * 0.96);
       } else {
         showFlyingDrone = false;
       }
 
       if (p >= 0.706 && !state.impactTriggered) {
         state.impactTriggered = true;
-        state.impactPulse = 1.0;
         state.impactShock = 0.001;
-        state.cutFlash = 0.58;
         if (typeof onHeartImpact === 'function') onHeartImpact();
       }
 
@@ -418,30 +423,42 @@ export function createCameraDirector({
       showFlyingDrone = false;
     }
 
-    // 3. Impact Recoil, Shockwave Decay & Smooth Camera Quaternion Slerp
-    state.impactPulse = Math.max(0, state.impactPulse - dt * 1.45);
-    state.cutFlash = Math.max(0, state.cutFlash - dt * 3.8);
+    // 3. Smooth Attack-Decay Heart Impact Wave (Replaces Harsh 1-Frame Step & Jitter Shake!)
     if (state.impactShock > 0) {
-      state.impactShock += dt * 0.72;
-      if (state.impactShock >= 1.0) state.impactShock = 0.0;
+      state.impactShock += dt * 0.68;
+      if (state.impactShock >= 1.0) {
+        state.impactShock = 0.0;
+        state.impactPulse = 0.0;
+        state.cutFlash = 0.0;
+      } else {
+        const s = state.impactShock;
+        // Smooth rise over first 14% (~0.2s) then silky exponential decay — zero frame stutter!
+        const attack = Math.sin(Math.min(1, s / 0.14) * Math.PI * 0.5);
+        const decay = Math.pow(1.0 - s, 1.75);
+        state.impactPulse = attack * decay;
+        state.cutFlash = Math.sin(Math.min(1, s / 0.28) * Math.PI) * 0.34 * (1.0 - s);
+
+        // Gentle cinematic shockwave lens push-back along Z (instead of jagged jitter)
+        const pushBack = Math.sin(s * Math.PI) * (1.0 - s) * 0.55;
+        tmpV1.z += pushBack;
+      }
+    } else {
+      state.impactPulse = Math.max(0, state.impactPulse - dt * 2.2);
+      state.cutFlash = Math.max(0, state.cutFlash - dt * 3.0);
     }
 
-    if (state.impactPulse > 0.02) {
-      const recoil = state.impactPulse * state.impactPulse * 0.40;
-      tmpV1.x += Math.sin(t * 46.0) * recoil;
-      tmpV1.y += Math.cos(t * 39.0) * recoil * 0.75;
-    }
-
-    const camPosLerp = 1 - Math.exp(-dt * 7.8);
-    const camQuatLerp = 1 - Math.exp(-dt * 7.2);
+    // 4. Smooth Camera Position, LookAt Quaternion & Roll Damping
+    const camPosLerp = 1 - Math.exp(-dt * 6.8);
+    const camQuatLerp = 1 - Math.exp(-dt * 6.5);
     currentCamPos.lerp(tmpV1, camPosLerp);
-    currentLookPos.copy(tmpV2);
+    currentLookPos.lerp(tmpV2, camQuatLerp);
     camera.position.copy(currentCamPos);
 
+    smoothCamRoll += (camRollTarget - smoothCamRoll) * (1 - Math.exp(-dt * 6.2));
     dummyLookObj.position.copy(currentCamPos);
-    dummyLookObj.lookAt(tmpV2);
-    if (Math.abs(camRollTarget) > 0.001) {
-      dummyLookObj.rotateZ(camRollTarget);
+    dummyLookObj.lookAt(currentLookPos);
+    if (Math.abs(smoothCamRoll) > 0.0005) {
+      dummyLookObj.rotateZ(smoothCamRoll);
     }
     camera.quaternion.slerp(dummyLookObj.quaternion, camQuatLerp);
 
@@ -459,17 +476,10 @@ export function createCameraDirector({
     };
   }
 
-  /**
-   * Computes Diamond Heart Z coordinate ensuring >= 14.5 units lens clearance
-   * during the 04 DIAMOND -> 05 PORTALS dolly transition (zero lens collision).
-   */
   function getSafeDiamondZ(carryEase) {
     return Math.min(currentCamPos.z - 14.5, -148.0 + (-202.0 - -148.0) * carryEase);
   }
 
-  /**
-   * Cycles camera director override mode: auto -> chase -> flyby -> fpv.
-   */
   function cycleCamMode() {
     const order = ['auto', 'chase', 'flyby', 'fpv'];
     const nextIdx = (order.indexOf(state.camMode) + 1) % order.length;
