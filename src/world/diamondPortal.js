@@ -600,6 +600,9 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   // ==========================================================================
   // PART D: PUBLIC UPDATE & INTERACTION CONTROLLERS
   // ==========================================================================
+  let lastHeartTime = 0;
+  let impactSpinAccum = 0;
+
   function syncResponsiveScale(aspect) {
     const textScale = aspect < 0.95 ? Math.max(0.56, Math.min(0.92, aspect * 1.12)) : 1.0;
     bridgeTextMesh.scale.setScalar(textScale);
@@ -668,6 +671,13 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     bridgeTextMesh.visible = btF > 0.02;
 
     // 2. Update Brilliant-Cut Diamond Crystal Heart (Lub-Dub Beat + Rainbow Fire)
+    const dtHeart = lastHeartTime > 0 ? Math.min(0.05, Math.max(0, t - lastHeartTime)) : 0.016;
+    lastHeartTime = t;
+    if (impactPulse > 0.001) {
+      // Smoothly accelerate diamond spin momentum on impact (zero 49-degree teleport snap!)
+      impactSpinAccum += impactPulse * dtHeart * 2.4;
+    }
+
     const lub = Math.pow(Math.max(0, Math.sin(t * 2.8)), 10.0);
     const dub = Math.pow(Math.max(0, Math.sin(t * 2.8 - 0.52)), 14.0) * 0.65;
     const pulse = lub + dub + impactPulse * 1.45;
@@ -683,7 +693,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
         14.2 + (11.4 - 14.2) * carryEase,
         safeDiamondZ
       );
-      diamondGroup.rotation.y = t * 0.38 + impactPulse * 0.85 + smoothMouseX * 0.32;
+      diamondGroup.rotation.y = t * 0.38 + impactSpinAccum + smoothMouseX * 0.32;
       diamondGroup.rotation.x = Math.sin(t * 0.55) * 0.08 - smoothMouseY * 0.16;
 
       const heartMobileScale = aspect < 0.85 ? 0.78 : 1.0;
