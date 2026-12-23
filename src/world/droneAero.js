@@ -9,7 +9,8 @@
  * Purpose : Builds the sculpted Pearl Ceramic AERO-AI X1 drone, retractable
  *           4-point landing skids, Himalayan HDR-like environment reflection,
  *           TSL radial-soft launch cloud planes (zero rectangular edges), and
- *           a WebGPU-safe camera-faded rotor vapor wake pool.
+ *           a WebGPU-safe camera-faded rotor vapor wake pool with zero mid-flight
+ *           render-list visibility churn.
  * ============================================================================
  */
 
@@ -704,9 +705,9 @@ export function createAeroDrone({ scene }) {
     }
   });
 
-  // 4D. WebGPU-Safe Rotor Vapor Wake (Sprite Pool)
+  // 4D. WebGPU-Safe Rotor Vapor Wake (Sprite Pool Kept Mounted — Zero Render-List Rebuild!)
   const trailGroup = new THREE.Group();
-  trailGroup.visible = false;
+  trailGroup.visible = true;
   scene.add(trailGroup);
 
   const TRAIL_POOL_SIZE = 44;
@@ -723,8 +724,9 @@ export function createAeroDrone({ scene }) {
       depthWrite: false
     });
     const sp = new THREE.Sprite(spMat);
-    sp.visible = false;
+    sp.visible = true;
     sp.position.set(0, -9999, 0);
+    sp.scale.setScalar(0.0001);
     trailGroup.add(sp);
     trailSprites.push({ sprite: sp, mat: spMat, life: 0.0, maxLife: 0.95 });
   }
@@ -749,8 +751,7 @@ export function createAeroDrone({ scene }) {
       sk.pivot.rotation.z = -sk.sx * r * 1.48;
       sk.pivot.rotation.x = sk.sz * r * 0.35;
       sk.pivot.position.y = -0.072 + r * 0.044;
-      sk.pivot.scale.setScalar(1.0 - r * 0.56);
-      sk.pivot.visible = r < 0.96;
+      sk.pivot.scale.setScalar(Math.max(0.0001, 1.0 - r * 0.99));
     }
   }
 
@@ -758,12 +759,13 @@ export function createAeroDrone({ scene }) {
     droneLastTrailDist = 0;
     for (let i = 0; i < trailSprites.length; i++) {
       trailSprites[i].life = 0;
-      trailSprites[i].sprite.visible = false;
+      trailSprites[i].sprite.position.set(0, -9999, 0);
+      trailSprites[i].sprite.scale.setScalar(0.0001);
       trailSprites[i].mat.opacity = 0;
     }
   }
 
-  function updateAmbientPulse({ t, chargeProgress = 1.0, isIdle = false }) {
+  function updateAmbientPulse({ t, chargeProgress = 1.0, isIdle = false, visFactor = 1.0 }) {
     if (droneVisorSweep && droneVisorSweep.userData.curve) {
       droneVisorSweep.userData.curve.getPointAt(
         0.5 + 0.44 * Math.sin(t * 2.4),
@@ -775,22 +777,23 @@ export function createAeroDrone({ scene }) {
       ? 0.85 + chargeProgress * (1.35 + ledBreath * 0.85)
       : 1.95 + ledBreath * 0.85;
     for (let am = 0; am < droneAiMats.length; am++) {
-      droneAiMats[am].emissiveIntensity = emissiveGoal;
+      droneAiMats[am].emissiveIntensity = emissiveGoal * visFactor;
     }
     for (let gi = 0; gi < droneGlowSprites.length; gi++) {
       const gs = droneGlowSprites[gi];
       const pulseK = 0.74 + 0.26 * Math.sin(t * 3.2 + gs.phase);
-      gs.sprite.material.opacity = gs.baseOp * pulseK;
-      const scK = 0.92 + pulseK * 0.20;
+      gs.sprite.material.opacity = gs.baseOp * pulseK * visFactor;
+      const scK = (0.92 + pulseK * 0.20) * Math.max(0.001, visFactor);
       gs.sprite.scale.set(gs.baseSx * scK, gs.baseSy * scK, 1);
     }
+    droneFrontLight.intensity = 0.56 * visFactor;
+    droneTailLight.intensity = 0.52 * visFactor;
   }
 
   function updateIdlePose({ dt, t, idlePose, chargeProgress }) {
     studioGroup.visible = true;
     droneRig.visible = true;
     droneRig.scale.setScalar(0.88);
-    trailGroup.visible = false;
     setSkidsRetract(0.0);
 
     const idleSpin = 18.0 + chargeProgress * 28.0;
@@ -810,13 +813,12 @@ export function createAeroDrone({ scene }) {
     for (let rc = 0; rc < cloudRushPlanes.length; rc++) {
       cloudRushPlanes[rc].visible = false;
     }
-    updateAmbientPulse({ t, chargeProgress, isIdle: true });
+    updateAmbientPulse({ t, chargeProgress, isIdle: true, visFactor: 1.0 });
   }
 
   function updateTakeoffPose({ dt, t, takeoffData }) {
     studioGroup.visible = true;
     droneRig.visible = true;
-    trailGroup.visible = false;
 
     const spinSpeed = takeoffData.rpm * 72.0;
     for (let pIdx = 0; pIdx < droneProps.length; pIdx++) {
@@ -851,7 +853,7 @@ export function createAeroDrone({ scene }) {
       rp.userData.uOpacity.value = takeoffData.cloudRushEnv * Math.max(0.04, 0.20 - rc * 0.03);
     }
 
-    updateAmbientPulse({ t, chargeProgress: 1.0, isIdle: false });
+    updateAmbientPulse({ t, chargeProgress: 1.0, isIdle: false, visFactor: 1.0 });
   }
 
   function handoffToCinema(initialLook) {
@@ -868,7 +870,6 @@ export function createAeroDrone({ scene }) {
     droneSmoothPitch = 0.14;
     setSkidsRetract(1.0);
     resetTrail();
-    trailGroup.visible = true;
   }
 
   function updateCinemaPose({
@@ -876,6 +877,7 @@ export function createAeroDrone({ scene }) {
     t,
     activeShot,
     showFlyingDrone,
+    droneVisibleFactor = 1.0,
     droneWorldPos,
     droneLookTarget,
     droneScaleTarget,
@@ -884,22 +886,23 @@ export function createAeroDrone({ scene }) {
     auroraEnv
   }) {
     setSkidsRetract(1.0);
+    // Only unmount well after impact (p >= 0.76) -> ZERO WebGPU render-list rebuild during FPV or impact!
     droneRig.visible = showFlyingDrone;
+    const visFactor = showFlyingDrone ? Math.max(0, Math.min(1, droneVisibleFactor)) : 0.0;
 
     if (auroraEnv > 0.25) {
       droneAmbientLight.color.setHex(0x5eead4);
-      droneAmbientLight.intensity = 0.64;
+      droneAmbientLight.intensity = 0.64 * visFactor;
     } else {
       droneAmbientLight.color.setHex(0x88bce8);
-      droneAmbientLight.intensity = 0.44;
+      droneAmbientLight.intensity = 0.44 * visFactor;
     }
 
-    // ALWAYS keep droneSmoothPos & orientation tracking continuously (even when hidden during FPV!)
-    // Prevents the 45-unit teleport snap when returning from FPV to Chase/Impact!
+    // Continuous smooth position & attitude tracking (even when scaled to 0.0001 inside FPV)
     const jumpReset = droneSmoothPos.distanceTo(droneWorldPos) > 18.0;
-    const dronePosLerp = jumpReset ? 1.0 : 1 - Math.exp(-dt * 8.5);
+    const dronePosLerp = jumpReset ? 1.0 : 1 - Math.exp(-dt * 8.2);
     droneSmoothPos.lerp(droneWorldPos, dronePosLerp);
-    droneSmoothLook.lerp(droneLookTarget, jumpReset ? 1.0 : 1 - Math.exp(-dt * 7.8));
+    droneSmoothLook.lerp(droneLookTarget, jumpReset ? 1.0 : 1 - Math.exp(-dt * 7.5));
 
     const rawTurn = droneLookTarget.x - droneWorldPos.x;
     const targetBank = Math.max(-0.34, Math.min(0.34, -rawTurn * 0.14));
@@ -918,26 +921,26 @@ export function createAeroDrone({ scene }) {
     if (jumpReset) {
       droneRig.quaternion.copy(droneDummy.quaternion);
     } else {
-      droneRig.quaternion.slerp(droneDummy.quaternion, 1 - Math.exp(-dt * 8.2));
+      droneRig.quaternion.slerp(droneDummy.quaternion, 1 - Math.exp(-dt * 8.0));
     }
 
-    if (showFlyingDrone) {
+    // Scale smoothly down to 0.0001 instead of toggling .visible during FPV or fusion
+    droneRig.scale.setScalar(Math.max(0.0001, droneScaleTarget));
+
+    if (visFactor > 0.01) {
       for (let dp = 0; dp < droneProps.length; dp++) {
         droneProps[dp].angle += dt * 76.0 * droneProps[dp].spinDir;
         droneProps[dp].hub.rotation.y = droneProps[dp].angle;
-        droneProps[dp].blurMat.opacity = 0.86;
+        droneProps[dp].blurMat.opacity = 0.86 * visFactor;
       }
-
-      droneRig.scale.setScalar(droneScaleTarget);
-
       if (droneOpticalPod) {
         droneOpticalPod.rotation.x = -droneSmoothPitch * 0.78;
         droneOpticalPod.rotation.z = -droneSmoothBank * 0.78;
       }
     }
 
-    // Spawn new vapor sprites only when visible & outside FPV, while letting existing ones fade naturally
-    const canSpawnTrail = showFlyingDrone && activeShot !== 'fpv';
+    // Spawn rotor vapor sprites only when visibly flying outside FPV, keeping pool mounted permanently
+    const canSpawnTrail = visFactor > 0.35 && activeShot !== 'fpv';
     if (canSpawnTrail) {
       droneLastTrailDist += droneSmoothPos.distanceTo(droneLastTrailPos);
       droneLastTrailPos.copy(droneSmoothPos);
@@ -946,7 +949,6 @@ export function createAeroDrone({ scene }) {
         const slot = trailSprites[trailCursor];
         trailCursor = (trailCursor + 1) % TRAIL_POOL_SIZE;
         slot.life = slot.maxLife;
-        slot.sprite.visible = true;
         slot.sprite.position.set(
           droneSmoothPos.x + (Math.random() - 0.5) * 0.44,
           droneSmoothPos.y + (Math.random() - 0.5) * 0.12,
@@ -959,17 +961,16 @@ export function createAeroDrone({ scene }) {
       droneLastTrailDist = 0;
     }
 
-    let anyTrailAlive = false;
     for (let i = 0; i < TRAIL_POOL_SIZE; i++) {
       const slot = trailSprites[i];
       if (slot.life <= 0) continue;
       slot.life -= dt;
       if (slot.life <= 0) {
-        slot.sprite.visible = false;
+        slot.sprite.position.set(0, -9999, 0);
+        slot.sprite.scale.setScalar(0.0001);
         slot.mat.opacity = 0;
         continue;
       }
-      anyTrailAlive = true;
       const age01 = 1.0 - slot.life / slot.maxLife;
       const distCam = camPos ? slot.sprite.position.distanceTo(camPos) : 12.0;
       const nearFade = Math.max(0, Math.min(1, (distCam - 2.6) / 3.8));
@@ -978,9 +979,8 @@ export function createAeroDrone({ scene }) {
       slot.mat.opacity = lifeAlpha * nearFade * farFade;
       slot.sprite.scale.setScalar(0.28 + age01 * 0.62);
     }
-    trailGroup.visible = anyTrailAlive;
 
-    updateAmbientPulse({ t, chargeProgress: 1.0, isIdle: false });
+    updateAmbientPulse({ t, chargeProgress: 1.0, isIdle: false, visFactor });
   }
 
   function getTelemetryState() {
