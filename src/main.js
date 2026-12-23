@@ -926,17 +926,21 @@ function bindEvents() {
 // ============================================================================
 // 8. ASYNC WEBGPU ULTRA BOOTSTRAP WITH ERROR BOUNDARY
 // ============================================================================
-async function precompileAllWebGPUPipelines(renderer, scene, camera) {
-  if (!renderer || typeof renderer.compileAsync !== 'function') return;
+async function precompileAllWebGPUPipelines(targetEngine) {
+  if (!targetEngine || !targetEngine.renderer) return;
+  const { renderer, scene, camera } = targetEngine;
   const savedVisibility = [];
   try {
     // Temporarily unhide every scene object (Aurora, Diamond, Impact Rings, Quotes, Portals)
-    // so WebGPU compiles all WGSL pipelines upfront before launch (zero mid-flight stutter!)
+    // and run 1 warm-up PostProcessing frame so WebGPU compiles all WGSL pipelines upfront!
     scene.traverse((obj) => {
       savedVisibility.push([obj, obj.visible]);
       obj.visible = true;
     });
-    await renderer.compileAsync(scene, camera);
+    if (typeof renderer.compileAsync === 'function') {
+      await renderer.compileAsync(scene, camera);
+    }
+    targetEngine.renderFrame({ darkFactor: 0.0, auroraEnv: 0.0, warmGrade: 1.0 });
   } catch (err) {
     console.warn('[organ cloud 2.0] WebGPU precompile notice:', err);
   } finally {
@@ -982,8 +986,8 @@ async function bootPortalEngine() {
     everest.syncResponsiveScale(aspect);
     diamondPortal.syncResponsiveScale(aspect);
 
-    // Pre-compile all WebGPU WGSL shaders & render pipelines before user taps GO
-    await precompileAllWebGPUPipelines(engine.renderer, engine.scene, engine.camera);
+    // Pre-compile all WebGPU WGSL shaders & PostProcessing render pipelines before user taps GO
+    await precompileAllWebGPUPipelines(engine);
 
     // 3. Initialize 24kHz Studio AI Voice & 124 BPM Keynote Audio Engine
     audioEngine = createKeynoteAudioEngine({
