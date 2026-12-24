@@ -16,8 +16,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 21:25';
-const MODULE_CACHE_VER = `?v=20261224-2125-${Date.now()}`;
+const BUILD_TAG = 'BUILD 21:40';
+const MODULE_CACHE_VER = `?v=20261224-2140-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.2;
 
 let THREE = null;
@@ -116,12 +116,13 @@ let ORBITAL_TAKEOFF_DURATION = 28.0;
 const state = {
   lang: 'th',
   ultra: true,
-  phase: 'paper_prologue',
+  phase: 'pearl_gate',
   autoFly: true,
   letterbox: false,
   audioOn: false,
   voicePlaying: false,
   bgmActive: false,
+  engineReady: false,
   chargeProgress: 0.0,
   chargeReady: false,
   takeoffClock: 0.0,
@@ -209,13 +210,40 @@ function updateAmbientChargeUI(progIn) {
   const pct = Math.round(prog * 100);
   const c = getCopy();
 
-  const pctEl = document.getElementById('chargePctLabel') || document.getElementById('chargePct');
-  if (pctEl) pctEl.textContent = `${pct}%`;
-
-  const readyNow = prog >= 0.999;
+  const readyNow = prog >= 0.999 && state.engineReady;
   if (readyNow && !state.chargeReady) {
     state.chargeReady = true;
   }
+
+  // Update Pearl Ceramic First-Screen Charge Button & Luminous Light Bar
+  const pearlBtn = document.getElementById('pearlChargeBtn');
+  const pearlFill = document.getElementById('pearlChargeFill');
+  const pearlLabel = document.getElementById('pearlChargeText');
+  const pearlHint = document.getElementById('pearlChargeHint');
+
+  if (pearlFill) {
+    pearlFill.style.width = `${pct}%`;
+  }
+  if (pearlBtn) {
+    pearlBtn.classList.toggle('is-ready', state.chargeReady);
+    pearlBtn.disabled = !state.chargeReady;
+  }
+  if (pearlLabel) {
+    pearlLabel.textContent = state.chargeReady ? 'GO' : `${pct}%`;
+  }
+  if (pearlHint) {
+    pearlHint.textContent = state.chargeReady
+      ? (state.lang === 'en'
+          ? 'TAP GO TO LAUNCH EXPERIENCE WITH FULL AUDIO'
+          : 'แตะ GO เพื่อเปิดระบบเสียงและเริ่มการเดินทาง')
+      : (state.lang === 'en'
+          ? 'CHARGING VALKYRIE X1 • PREPARING IMAX AUDIO & 3D WORLD'
+          : 'กำลังชาร์จพลังงาน VALKYRIE X1 • เตรียมฉาก 3 มิติและระบบเสียง');
+  }
+
+  // Keep legacy HUD labels synced safely in background
+  const pctEl = document.getElementById('chargePctLabel') || document.getElementById('chargePct');
+  if (pctEl) pctEl.textContent = `${pct}%`;
 
   const tapZone = document.getElementById('droneTapZone');
   if (tapZone) {
@@ -224,7 +252,7 @@ function updateAmbientChargeUI(progIn) {
 
   const stateEl = document.getElementById('chargeStateLabel');
   if (stateEl) {
-    stateEl.textContent = state.chargeReady ? 'GO →' : (c.chargeState || 'CHARGING X1');
+    stateEl.textContent = state.chargeReady ? 'GO' : (c.chargeState || 'CHARGING X1');
   }
 
   const hintEl = document.getElementById('tapLaunchLabel');
@@ -233,15 +261,80 @@ function updateAmbientChargeUI(progIn) {
   }
 }
 
+function startPearlGateChargeLoop() {
+  let lastTs = performance.now();
+  const tick = (now) => {
+    if (state.phase !== 'pearl_gate') return;
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastTs) * 0.001));
+    lastTs = now;
+
+    // Glide smoothly up to 86% while WebGPU initializes, then sweep to 100% once ready
+    const cap = state.engineReady ? 1.0 : 0.86;
+    const rate = state.engineReady ? 0.62 : 0.34;
+    if (state.chargeProgress < cap) {
+      state.chargeProgress = Math.min(cap, state.chargeProgress + dt * rate);
+    }
+    updateAmbientChargeUI(state.chargeProgress);
+
+    if (!state.chargeReady) {
+      requestAnimationFrame(tick);
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+function beginContinuousJourneyFromPearlGate() {
+  if (state.phase !== 'pearl_gate' || !state.engineReady) return;
+  if (!state.chargeReady) {
+    state.chargeProgress = 1.0;
+    state.chargeReady = true;
+    updateAmbientChargeUI(1.0);
+  }
+
+  // 1. Synchronously unlock ALL audio (Web Audio, Tone.js, HTMLAudioElement) inside GO click!
+  audio?.unlockAllAudioOnGesture?.();
+  state.audioOn = true;
+
+  // 2. Smoothly dissolve the Pearl Ceramic Gate into the Paper Airplane Prologue
+  const gate = document.getElementById('pearlCeramicGate');
+  if (gate) {
+    gate.classList.add('is-exiting');
+    setTimeout(() => {
+      if (state.phase !== 'pearl_gate') gate.classList.add('is-gone');
+    }, 760);
+  }
+
+  document.body.classList.remove('pearl-gate-active');
+  document.body.classList.add('prologue-active');
+
+  // 3. Begin Opening 1989 Paper Airplane Prologue with guaranteed full narration & score!
+  state.phase = 'paper_prologue';
+  state.prologueClock = 0.0;
+  state.prologueVoiceStarted = true;
+  state.prologueAutoplayBlocked = false;
+  state.pendingEverestWelcome = true;
+  state.everestBgmStarted = false;
+  state.everestWelcomeStarted = false;
+  setPrologueSoundHintVisible(false);
+
+  audio?.playPrologueNarration?.({
+    fromGesture: true,
+    onPlaying: () => setPrologueSoundHintVisible(false),
+    onBlocked: () => {
+      state.prologueAutoplayBlocked = true;
+      setPrologueSoundHintVisible(true);
+    }
+  });
+}
+
 function setupMinimalLaunchControls() {
   try {
-    // Immediately arm prologue-active on line 1 so the "กำลังชาร์จ X1 0%" pill
-    // NEVER flashes on the blank navy background before the paper airplane starts!
+    // Immediately arm Pearl Ceramic Gate on line 1 so legacy dark screen / battery never flashes!
     if (!window.__COERJ_PORTAL_SKIP_GATE && document.body) {
-      document.body.classList.add('prologue-active');
+      document.body.classList.add('pearl-gate-active');
     }
 
-    // 1. Inject minimal CSS: remove battery icon + hide tapZone during boot/prologue + frameless SKIP
+    // 1. Inject Pearl Ceramic Gate CSS, light-bar GO button, battery purge & frameless SKIP
     if (!document.getElementById('minimalLaunchStyle')) {
       const st = document.createElement('style');
       st.id = 'minimalLaunchStyle';
@@ -249,16 +342,89 @@ function setupMinimalLaunchControls() {
         '.bat-cell, .battery-icon, .bat-shell, .charge-bat, .charge-battery, #chargeBattery, [data-battery-hidden="1"] {',
         '  display: none !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; pointer-events: none !important;',
         '}',
-        'body.prologue-active #droneTapZone, body.prologue-active #ambientChargeWrap {',
+        '#droneTapZone, #ambientChargeWrap {',
         '  display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;',
         '}',
-        '#btnFramelessSkip {',
-        '  position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 95;',
-        '  background: transparent; border: none; outline: none; padding: 8px 10px; cursor: pointer;',
-        '  color: rgba(241, 248, 255, 0.78); font-size: 12.5px; font-weight: 500; letter-spacing: 0.14em;',
-        '  text-transform: uppercase; text-shadow: 0 2px 12px rgba(2, 8, 22, 0.85);',
-        '  transition: color 0.2s ease, opacity 0.35s ease, transform 0.2s ease;',
+        /* Full-Screen Satin Pearl Ceramic Opening Gate */
+        '#pearlCeramicGate {',
+        '  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;',
+        '  align-items: center; justify-content: center; padding: 28px; text-align: center;',
+        '  background:',
+        '    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.98) 0%, rgba(244, 248, 253, 0.92) 38%, rgba(226, 235, 245, 0.96) 100%),',
+        '    linear-gradient(135deg, #fbfdff 0%, #eef3f9 48%, #f8f6f2 78%, #e2ebf4 100%);',
+        '  color: #0f172a; transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);',
         '}',
+        '#pearlCeramicGate::before {',
+        '  content: ""; position: absolute; inset: 0; pointer-events: none;',
+        '  background: radial-gradient(ellipse 68% 48% at 68% 30%, rgba(186, 230, 253, 0.34) 0%, rgba(255, 244, 234, 0.24) 45%, rgba(255, 255, 255, 0) 78%);',
+        '}',
+        '#pearlCeramicGate.is-exiting { opacity: 0; transform: scale(1.03); pointer-events: none; }',
+        '#pearlCeramicGate.is-gone { display: none !important; }',
+        '.pearl-gate-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 540px; }',
+        '.pearl-kicker {',
+        '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 600;',
+        '  letter-spacing: 0.24em; text-transform: uppercase; color: #0284c7;',
+        '}',
+        '.pearl-title {',
+        '  font-family: Montserrat, "SF Pro Display", -apple-system, sans-serif; font-size: clamp(28px, 5.2vw, 48px);',
+        '  font-weight: 600; letter-spacing: 0.10em; margin: 0; color: #0f172a;',
+        '  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.9);',
+        '}',
+        '.pearl-sub {',
+        '  font-size: clamp(12px, 1.8vw, 14px); color: #475569; margin: -8px 0 6px; letter-spacing: 0.04em; line-height: 1.55;',
+        '}',
+        /* Sleek Luminous Light-Bar Charge Pill -> Morphs cleanly into GO at 100% */
+        '#pearlChargeBtn {',
+        '  position: relative; width: min(296px, 80vw); height: 58px; border-radius: 9999px; overflow: hidden;',
+        '  background: rgba(255, 255, 255, 0.78); border: 1.5px solid rgba(148, 178, 208, 0.55);',
+        '  box-shadow: 0 18px 42px -14px rgba(15, 39, 72, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);',
+        '  cursor: default; outline: none; padding: 0; display: flex; align-items: center; justify-content: center;',
+        '  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;',
+        '}',
+        '#pearlChargeFill {',
+        '  position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 9999px;',
+        '  background: linear-gradient(90deg, rgba(186, 230, 253, 0.55) 0%, rgba(56, 189, 248, 0.72) 55%, rgba(45, 212, 191, 0.84) 100%);',
+        '  box-shadow: 0 0 26px rgba(56, 189, 248, 0.55);',
+        '  transition: width 0.12s linear, opacity 0.35s ease;',
+        '}',
+        '#pearlChargeText {',
+        '  position: relative; z-index: 2; font-family: Montserrat, "JetBrains Mono", sans-serif;',
+        '  font-size: 15px; font-weight: 700; letter-spacing: 0.24em; color: #0f172a;',
+        '  transition: color 0.3s ease, transform 0.3s ease, font-size 0.3s ease;',
+        '}',
+        '#pearlChargeBtn.is-ready {',
+        '  cursor: pointer; border-color: rgba(14, 165, 233, 0.85);',
+        '  box-shadow: 0 20px 48px -10px rgba(2, 132, 199, 0.36), 0 0 0 6px rgba(56, 189, 248, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);',
+        '  animation: pearlGoPulse 2.2s ease-in-out infinite;',
+        '}',
+        '#pearlChargeBtn.is-ready #pearlChargeFill {',
+        '  background: linear-gradient(125deg, #0284c7 0%, #0ea5e9 52%, #14b8a6 100%);',
+        '}',
+        '#pearlChargeBtn.is-ready #pearlChargeText {',
+        '  color: #ffffff; font-size: 18px; letter-spacing: 0.34em; text-shadow: 0 2px 12px rgba(3, 105, 161, 0.55);',
+        '}',
+        '#pearlChargeBtn.is-ready:hover { transform: translateY(-2px) scale(1.025); }',
+        '#pearlChargeBtn.is-ready:active { transform: scale(0.985); }',
+        '@keyframes pearlGoPulse {',
+        '  0%, 100% { box-shadow: 0 20px 46px -10px rgba(2, 132, 199, 0.34), 0 0 0 5px rgba(56, 189, 248, 0.14); }',
+        '  50% { box-shadow: 0 24px 54px -10px rgba(2, 132, 199, 0.48), 0 0 0 11px rgba(56, 189, 248, 0.22); }',
+        '}',
+        '#pearlChargeHint {',
+        '  font-family: "JetBrains Mono", "Anuphan", sans-serif; font-size: 11px; letter-spacing: 0.10em;',
+        '  color: #64748b; min-height: 18px;',
+        '}',
+        /* Frameless ข้าม / SKIP button — dark slate on bright Pearl Gate, icy white over 3D scenes */
+        '#btnFramelessSkip {',
+        '  position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 96;',
+        '  background: transparent; border: none; outline: none; padding: 8px 10px; cursor: pointer;',
+        '  color: rgba(241, 248, 255, 0.82); font-size: 12.5px; font-weight: 500; letter-spacing: 0.14em;',
+        '  text-transform: uppercase; text-shadow: 0 2px 12px rgba(2, 8, 22, 0.85);',
+        '  transition: color 0.28s ease, opacity 0.35s ease, transform 0.2s ease;',
+        '}',
+        'body.pearl-gate-active #btnFramelessSkip {',
+        '  color: rgba(30, 41, 59, 0.72); text-shadow: none;',
+        '}',
+        'body.pearl-gate-active #btnFramelessSkip:hover { color: #0f172a; transform: translateX(2px); }',
         '#btnFramelessSkip:hover { color: #ffffff; transform: translateX(2px); }',
         'body.cinema-active #btnFramelessSkip {',
         '  top: auto; right: auto; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));',
@@ -278,38 +444,29 @@ function setupMinimalLaunchControls() {
       document.head.appendChild(st);
     }
 
-    // 2. Locate and hide any battery shell / SVG inside #droneTapZone & #ambientChargeWrap
-    const zone = document.getElementById('ambientChargeWrap') || document.getElementById('droneTapZone');
-    if (zone) {
-      const cells = zone.querySelectorAll('.bat-cell');
-      cells.forEach((cell) => {
-        cell.setAttribute('data-battery-hidden', '1');
-        const p = cell.parentElement;
-        if (
-          p &&
-          p !== zone &&
-          p.id !== 'droneTapZone' &&
-          p.id !== 'ambientChargeWrap' &&
-          !p.querySelector('#chargeStateLabel, #chargePctLabel, #chargePct, #tapLaunchLabel')
-        ) {
-          p.setAttribute('data-battery-hidden', '1');
-          const gp = p.parentElement;
-          if (
-            gp &&
-            gp !== zone &&
-            gp.id !== 'droneTapZone' &&
-            gp.id !== 'ambientChargeWrap' &&
-            gp.children.length <= 2 &&
-            !gp.querySelector('#chargeStateLabel, #chargePctLabel, #chargePct, #tapLaunchLabel')
-          ) {
-            gp.setAttribute('data-battery-hidden', '1');
-          }
-        }
-      });
+    // 2. Mount Pearl Ceramic First-Screen Gate with Light-Bar Charge -> GO Button
+    if (!document.getElementById('pearlCeramicGate') && document.body && !window.__COERJ_PORTAL_SKIP_GATE) {
+      const gate = document.createElement('div');
+      gate.id = 'pearlCeramicGate';
+      gate.innerHTML = `
+        <div class="pearl-gate-inner">
+          <div class="pearl-kicker">RAJAVITHI HOSPITAL COE • SINCE 1989</div>
+          <h1 class="pearl-title">ORGAN CLOUD 2.0</h1>
+          <p class="pearl-sub">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</p>
+          <button id="pearlChargeBtn" type="button" disabled aria-label="Charging to GO">
+            <span id="pearlChargeFill"></span>
+            <span id="pearlChargeText">0%</span>
+          </button>
+          <div id="pearlChargeHint">กำลังชาร์จพลังงาน VALKYRIE X1 • เตรียมฉาก 3 มิติและระบบเสียง</div>
+        </div>
+      `;
+      document.body.appendChild(gate);
 
-      zone.querySelectorAll('svg').forEach((svg) => {
-        svg.setAttribute('data-battery-hidden', '1');
-      });
+      const pBtn = gate.querySelector('#pearlChargeBtn');
+      if (pBtn) {
+        pBtn.addEventListener('click', () => beginContinuousJourneyFromPearlGate());
+      }
+      startPearlGateChargeLoop();
     }
 
     // 3. Mount frameless ข้าม / SKIP button
@@ -326,7 +483,7 @@ function setupMinimalLaunchControls() {
       document.body.appendChild(skipBtn);
     }
 
-    // 4. Mount frameless prologue tap-to-unmute hint
+    // 4. Mount fallback frameless prologue tap-to-unmute hint (stays hidden once GO unlocks audio)
     if (!document.getElementById('prologueSoundHint') && document.body) {
       const soundHint = document.createElement('button');
       soundHint.id = 'prologueSoundHint';
@@ -565,20 +722,8 @@ function openIpModal() {
         </button>
       </div>
     </div>
-  `;
-  const closeFn = () => modal.classList.add('hidden');
-  document.getElementById('btnCloseIp')?.addEventListener('click', closeFn);
-  document.getElementById('btnOkIp')?.addEventListener('click', closeFn);
-  modal.onclick = (ev) => {
-    if (ev.target === modal) closeFn();
-  };
-}
-
-// ============================================================================
-// 4. PHASE TRANSITIONS (ORBITAL IDLE -> LAUNCH & RE-ENTRY -> EVEREST CINEMA)
-// ============================================================================
-function triggerDroneTakeoff(withVoice = true) {
-  if (state.phase !== 'studio_idle') return;
+function triggerDroneTakeoff(withVoice = true, fromPrologueCut = false) {
+  if (!fromPrologueCut && state.phase !== 'studio_idle') return;
   if (!state.chargeReady) {
     state.chargeProgress = 1.0;
     updateAmbientChargeUI(1.0);
@@ -593,14 +738,26 @@ function triggerDroneTakeoff(withVoice = true) {
   state.everestWelcomeStarted = false;
 
   if (camDirector && drone) {
-    camDirector.captureTakeoffStart(drone.droneRig.position);
+    if (fromPrologueCut) {
+      // Align Valkyrie cleanly inside Launch Bay 01 right behind the whiteout Match-Cut
+      const initDockPose = camDirector.updateIdleFrame(clock ? clock.elapsedTime : 0);
+      drone.updateIdlePose({
+        dt: 0.016,
+        t: clock ? clock.elapsedTime : 0,
+        idlePose: initDockPose,
+        chargeProgress: 1.0
+      });
+      camDirector.captureTakeoffStart(drone.droneRig.position, true);
+    } else {
+      camDirector.captureTakeoffStart(drone.droneRig.position, false);
+    }
   }
 
   const tapZone = document.getElementById('droneTapZone');
   if (tapZone) tapZone.classList.add('is-done');
 
-  // Play orbital catapult, jet & re-entry SFX first; defer opening welcome voice
-  // and Keynote BGM until the spacecraft glides down into the Everest mountains!
+  // Play Orbital Cinema Score + Catapult/Plasma/Re-Entry SFX; defer original Keynote BGM
+  // & Opening Welcome Voice until Valkyrie descends into the Everest mountains!
   if (withVoice && audio) {
     audio.playOrbitalLaunchSfxOnly();
   }
@@ -653,7 +810,10 @@ function skipDirectlyToPortals() {
   state.kioskIdleSec = 0;
   state.cutMistFade = 0.0;
   state.pendingEverestWelcome = false;
+  document.body.classList.remove('pearl-gate-active');
   document.body.classList.remove('prologue-active');
+  const gate = document.getElementById('pearlCeramicGate');
+  if (gate) gate.classList.add('is-gone');
   setPrologueSoundHintVisible(false);
   paperPrologue?.hide();
   audio?.stopAllAudio(false);
@@ -1099,6 +1259,11 @@ function createPaperPrologueController({
     outVec.set(
       tmpBase.x + calmSwayX + stormSpiralX,
       tmpBase.y + 1.65 + calmBobY + stormClimbY,
+      tmpBase.z
+    );
+    return outVec;
+  }
+
   function update(uIn, t, dt = 0.016) {
     const u = clamp01(uIn);
     const stepDt = Math.max(0.004, Math.min(0.04, dt || 0.016));
@@ -1300,8 +1465,22 @@ function animateLoop() {
     state.smoothMouseY += (state.mouseY - state.smoothMouseY) * Math.min(1, dt * 4.5);
 
     // ========================================================================
+    // PHASE -1: PEARL CERAMIC OPENING GATE (CHARGE LIGHT BAR 0% -> 100% -> GO)
+    //           Keeps GPU warm & ready while waiting for the mandatory GO tap
+    // ========================================================================
+    if (state.phase === 'pearl_gate') {
+      if (window.__COERJ_KIOSK_MODE && state.chargeReady) {
+        state.kioskIdleSec += dt;
+        if (state.kioskIdleSec > 2.2) {
+          beginContinuousJourneyFromPearlGate();
+        }
+      }
+      return;
+    }
+
+    // ========================================================================
     // PHASE 0: OPENING PAPER AIRPLANE MOUNTAIN GLIDE -> BLIZZARD UPDRAFT
-    //          -> SOARING INTO THE SKY -> MATCH-CUT TO ORBITAL DATA CENTER
+    //          -> SOARING INTO THE SKY -> AUTO CUT TO VALKYRIE ROLL & DESCENT
     // ========================================================================
     if (state.phase === 'paper_prologue') {
       const mistVeil0 = document.getElementById('whiteMistVeil');
@@ -1361,29 +1540,26 @@ function animateLoop() {
         });
 
         if (uP >= 1.0) {
+          // Seamless uninterrupted Match-Cut: Paper Airplane -> Auto Valkyrie Orbital Launch!
           paperPrologue.hide();
           audio?.stopPrologueWindAudio?.();
+          audio?.stopPrologueCinemaBed?.(0.55);
           setPrologueSoundHintVisible(false);
-          state.phase = 'studio_idle';
-          state.cutMistFade = 0.96;
-          if (!state.chargeReady) {
-            state.chargeProgress = 1.0;
-            updateAmbientChargeUI(1.0);
-          }
           document.body.classList.remove('prologue-active');
-          // Gently begin ambient orbital music in Launch Bay if user unlocked audio
-          audio?.startOrbitalAmbientIfUnlocked?.();
+          state.cutMistFade = 0.94;
+          triggerDroneTakeoff(true, true);
         }
         return;
       } catch (prologueErr) {
-        console.warn('[organ cloud 2.0] Prologue fallback -> Orbital Data Center:', prologueErr);
+        console.warn('[organ cloud 2.0] Prologue fallback -> Auto Orbital Launch:', prologueErr);
         paperPrologue?.hide();
         audio?.stopPrologueWindAudio?.();
+        audio?.stopPrologueCinemaBed?.(0.35);
         setPrologueSoundHintVisible(false);
-        state.phase = 'studio_idle';
         state.cutMistFade = 0.0;
         if (mistVeil0) mistVeil0.style.opacity = '0';
         document.body.classList.remove('prologue-active');
+        triggerDroneTakeoff(true, true);
       }
     }
 
@@ -1499,13 +1675,13 @@ function animateLoop() {
           !state.everestWelcomeStarted &&
           (takeoffData.takeoffStage === 'everest_entry' || u >= 0.89)
         ) {
-          state.everestWelcomeStarted = true;
-          state.pendingEverestWelcome = false;
-          audio.startEverestWelcomeNarration();
+      if (mistVeil) {
+        if (state.cutMistFade > 0.001) {
+          state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.45);
         }
+        const combinedMist = Math.max(takeoffData.mistOpacity, state.cutMistFade);
+        mistVeil.style.opacity = combinedMist.toFixed(3);
       }
-
-      if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
       engine.renderFrame({
         darkFactor: spaceLightWeight * 0.22,
         auroraEnv: 0.0,
@@ -1956,7 +2132,8 @@ async function bootPortalEngine() {
 
     if (typeof configMod.createInitialState === 'function') {
       Object.assign(state, configMod.createInitialState(), {
-        phase: 'paper_prologue',
+        phase: window.__COERJ_PORTAL_SKIP_GATE ? 'cinema' : 'pearl_gate',
+        engineReady: false,
         prologueClock: 0.0,
         prologueDuration: PAPER_PROLOGUE_DURATION,
         cutMistFade: 0.0,
@@ -2080,6 +2257,7 @@ async function bootPortalEngine() {
 
     bootStep = 'init:startLoop';
     clock = new THREE.Clock();
+    state.engineReady = true;
 
     const btnQuality = document.getElementById('btnQuality');
     if (btnQuality) {
@@ -2087,25 +2265,18 @@ async function bootPortalEngine() {
     }
 
     if (window.__COERJ_PORTAL_SKIP_GATE) {
+      document.body.classList.remove('pearl-gate-active');
       document.body.classList.remove('prologue-active');
+      const gateEl = document.getElementById('pearlCeramicGate');
+      if (gateEl) gateEl.classList.add('is-gone');
       paperPrologue?.hide();
       enterHimalayanCinemaSeamless();
       camDirector.snapToPortals();
       syncAutoFlyBtn();
       updateStoryUI(1.0, drone.getTelemetryState());
-    } else if (state.phase === 'paper_prologue') {
-      document.body.classList.add('prologue-active');
-      if (audio && !state.prologueVoiceStarted) {
-        state.prologueVoiceStarted = true;
-        audio.playPrologueNarration?.({
-          fromGesture: false,
-          onPlaying: () => setPrologueSoundHintVisible(false),
-          onBlocked: () => {
-            state.prologueAutoplayBlocked = true;
-            setPrologueSoundHintVisible(true);
-          }
-        });
-      }
+    } else {
+      // Allow Pearl Ceramic charge bar to complete cleanly to 100% -> GO
+      updateAmbientChargeUI(state.chargeProgress);
     }
 
     animateLoop();
