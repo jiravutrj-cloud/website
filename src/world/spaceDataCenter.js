@@ -58,6 +58,337 @@ export const SPACE_CONSTANTS = Object.freeze({
 const revSmoothstep = (low, high, x) => float(1.0).sub(smoothstep(low, high, x));
 
 // ============================================================================
+// 1. DETERMINISTIC NOISE, 4K ESRI REAL-SATELLITE EARTH & CLOUD DECK HELPERS
+// ============================================================================
+function spaceHash2D(x, y) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function spaceNoise2D(x, y) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3.0 - 2.0 * fx);
+  const uy = fy * fy * (3.0 - 2.0 * fy);
+  const a = spaceHash2D(ix, iy);
+  const b = spaceHash2D(ix + 1, iy);
+  const c = spaceHash2D(ix, iy + 1);
+  const d = spaceHash2D(ix + 1, iy + 1);
+  return a + (b - a) * ux + (c - a) * uy * (1.0 - ux) + (d - b) * ux * uy;
+}
+
+function spaceFbm2D(xIn, yIn, octaves = 4) {
+  let x = xIn;
+  let y = yIn;
+  let val = 0.0;
+  let amp = 0.52;
+  for (let i = 0; i < octaves; i++) {
+    val += spaceNoise2D(x, y) * amp;
+    const nx = x * 1.92 - y * 0.72 + 4.3;
+    const ny = x * 0.72 + y * 1.92 + 7.1;
+    x = nx;
+    y = ny;
+    amp *= 0.48;
+  }
+  return val;
+}
+
+function loadSpaceCorsImage(url, timeoutMs = 14000) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error(`Earth tile timeout: ${url}`));
+      }
+    }, timeoutMs);
+
+    img.onload = () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        resolve(img);
+      }
+    };
+    img.onerror = () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error(`Earth tile error: ${url}`));
+      }
+    };
+    img.src = url;
+  });
+}
+
+function createSatelliteEarthTextures(isMobile = false) {
+  const dayW = isMobile ? 2048 : 4096;
+  const dayH = isMobile ? 1024 : 2048;
+
+  const dayCv = document.createElement('canvas');
+  dayCv.width = dayW;
+  dayCv.height = dayH;
+  const ctxD = dayCv.getContext('2d');
+
+  // Instant Frame-0 rich deep-ocean & continent fallback painted at 512x256 and upscaled cleanly
+  const lowW = 512;
+  const lowH = 256;
+  const tmp = document.createElement('canvas');
+  tmp.width = lowW;
+  tmp.height = lowH;
+  const tctx = tmp.getContext('2d');
+  const imgD = tctx.createImageData(lowW, lowH);
+  const dd = imgD.data;
+
+  for (let py = 0; py < lowH; py++) {
+    const v = py / (lowH - 1);
+    const lat = (0.5 - v) * 180.0;
+    const absLat = Math.abs(lat);
+    for (let px = 0; px < lowW; px++) {
+      const u = px / (lowW - 1);
+      const lon = u * 360.0 - 180.0;
+
+      const cont = spaceFbm2D(u * 6.4 + 1.3, v * 3.8 + 0.7, 4);
+      const detail = spaceFbm2D(u * 18.0 - 2.1, v * 9.5 + 3.4, 3);
+      const polarIce = Math.max(0.0, Math.min(1.0, (absLat - 72.0) / 10.0));
+      const isLand = cont > 0.52 && absLat < 78.0;
+
+      let r, g, b;
+      if (polarIce > 0.45) {
+        r = 224 + detail * 24;
+        g = 234 + detail * 18;
+        b = 246 + detail * 9;
+      } else if (isLand) {
+        const arid = Math.max(0.0, 1.0 - Math.abs(absLat - 26.0) / 18.0) * detail;
+        r = 56 + arid * 92 + detail * 32;
+        g = 86 + arid * 68 + detail * 28;
+        b = 54 + arid * 38 + detail * 22;
+      } else {
+        const shelf = Math.max(0.0, Math.min(1.0, (cont - 0.40) / 0.12));
+        r = 10 + shelf * 16 + detail * 8;
+        g = 34 + shelf * 44 + detail * 14;
+        b = 76 + shelf * 52 + detail * 22;
+      }
+
+      const idx = (py * lowW + px) * 4;
+      dd[idx] = Math.round(Math.min(255, r));
+      dd[idx + 1] = Math.round(Math.min(255, g));
+      dd[idx + 2] = Math.round(Math.min(255, b));
+      dd[idx + 3] = 255;
+      void lon;
+    }
+  }
+  tctx.putImageData(imgD, 0, 0);
+  ctxD.imageSmoothingEnabled = true;
+  ctxD.drawImage(tmp, 0, 0, dayW, dayH);
+
+  const dayTex = new THREE.CanvasTexture(dayCv);
+  dayTex.colorSpace = THREE.SRGBColorSpace;
+  dayTex.wrapS = THREE.RepeatWrapping;
+  dayTex.wrapT = THREE.ClampToEdgeWrapping;
+  dayTex.anisotropy = isMobile ? 4 : 12;
+  dayTex.needsUpdate = true;
+
+  // Ocean Specular / Land Matte Roughness Map (updated automatically when ESRI arrives)
+  const roughCv = document.createElement('canvas');
+  roughCv.width = 512;
+  roughCv.height = 256;
+  const ctxR = roughCv.getContext('2d');
+  ctxR.fillStyle = '#888888';
+  ctxR.fillRect(0, 0, 512, 256);
+
+  const roughTex = new THREE.CanvasTexture(roughCv);
+  roughTex.wrapS = THREE.RepeatWrapping;
+  roughTex.wrapT = THREE.ClampToEdgeWrapping;
+  roughTex.needsUpdate = true;
+
+  // High-Altitude Swirling Atmospheric Cloud Deck (Domain-Warped FBM Cyclones)
+  const clW = isMobile ? 512 : 1024;
+  const clH = isMobile ? 256 : 512;
+  const cloudCv = document.createElement('canvas');
+  cloudCv.width = clW;
+  cloudCv.height = clH;
+  const ctxC = cloudCv.getContext('2d');
+  const imgC = ctxC.createImageData(clW, clH);
+  const cd = imgC.data;
+
+  for (let py = 0; py < clH; py++) {
+    const v = py / (clH - 1);
+    const poleFade = Math.sin(v * Math.PI);
+    for (let px = 0; px < clW; px++) {
+      const u = px / (clW - 1);
+      const wx = spaceFbm2D(u * 7.5 + 1.4, v * 4.2 - 0.8, 3) - 0.5;
+      const wy = spaceFbm2D(u * 7.5 - 2.3, v * 4.2 + 3.1, 3) - 0.5;
+      const band = spaceFbm2D((u + wx * 0.14) * 11.0, (v + wy * 0.14) * 6.5, 4);
+      const wisp = spaceFbm2D(u * 24.0 + wx * 2.2, v * 12.0 + wy * 2.2, 3);
+      const raw = (band * 0.72 + wisp * 0.28 - 0.45) / 0.42;
+      const alpha = Math.max(0.0, Math.min(1.0, raw)) * (0.35 + 0.65 * poleFade);
+
+      const idx = (py * clW + px) * 4;
+      cd[idx] = 244;
+      cd[idx + 1] = 249;
+      cd[idx + 2] = 255;
+      cd[idx + 3] = Math.round(Math.pow(alpha, 1.15) * 235);
+    }
+  }
+  ctxC.putImageData(imgC, 0, 0);
+
+  const cloudTex = new THREE.CanvasTexture(cloudCv);
+  cloudTex.colorSpace = THREE.SRGBColorSpace;
+  cloudTex.wrapS = THREE.RepeatWrapping;
+  cloudTex.wrapT = THREE.ClampToEdgeWrapping;
+  cloudTex.needsUpdate = true;
+
+  return { dayCv, dayTex, roughCv, roughTex, cloudTex };
+}
+
+async function streamEsriEarthZoom(
+  dayCv,
+  dayTex,
+  zoom,
+  isDisposedFn,
+  lonRange = [-180, 180],
+  latRange = [-85.0511, 85.0511]
+) {
+  const nTiles = Math.pow(2, zoom);
+  const lonToTx = (lon) => ((lon + 180.0) / 360.0) * nTiles;
+  const latToTy = (lat) => {
+    const clamped = Math.max(-85.0511, Math.min(85.0511, lat));
+    const rad = (clamped * Math.PI) / 180.0;
+    return ((1.0 - Math.log(Math.tan(rad) + 1.0 / Math.cos(rad)) / Math.PI) / 2.0) * nTiles;
+  };
+  const tyToLat = (ty) => {
+    const n = Math.PI - (2.0 * Math.PI * ty) / nTiles;
+    return (180.0 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  };
+
+  const txMin = Math.max(0, Math.min(nTiles - 1, Math.floor(lonToTx(lonRange[0]))));
+  const txMax = Math.max(0, Math.min(nTiles - 1, Math.floor(lonToTx(lonRange[1] - 0.0001))));
+  const tyMin = Math.max(0, Math.min(nTiles - 1, Math.floor(latToTy(latRange[1]))));
+  const tyMax = Math.max(0, Math.min(nTiles - 1, Math.floor(latToTy(latRange[0]))));
+
+  const tasks = [];
+  for (let ty = tyMin; ty <= tyMax; ty++) {
+    for (let tx = txMin; tx <= txMax; tx++) {
+      const tX = tx;
+      const tY = ty;
+      const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${tY}/${tX}`;
+      tasks.push(() =>
+        loadSpaceCorsImage(url, 14000).then((img) => ({ tx: tX, ty: tY, img }))
+      );
+    }
+  }
+
+  let cursor = 0;
+  const results = new Array(tasks.length);
+  const workerCount = Math.min(8, tasks.length);
+  const workers = [];
+  for (let w = 0; w < workerCount; w++) {
+    workers.push(
+      (async () => {
+        while (cursor < tasks.length) {
+          if (isDisposedFn && isDisposedFn()) return;
+          const idx = cursor++;
+          try {
+            results[idx] = { status: 'fulfilled', value: await tasks[idx]() };
+          } catch (err) {
+            results[idx] = { status: 'rejected', reason: err };
+          }
+        }
+      })()
+    );
+  }
+  await Promise.all(workers);
+  if (isDisposedFn && isDisposedFn()) return 0;
+
+  const cw = dayCv.width;
+  const ch = dayCv.height;
+  const ctx = dayCv.getContext('2d');
+  let loaded = 0;
+
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i];
+    if (!r || r.status !== 'fulfilled' || !r.value) continue;
+    const { tx, ty, img } = r.value;
+
+    const lonW = (tx / nTiles) * 360.0 - 180.0;
+    const lonE = ((tx + 1) / nTiles) * 360.0 - 180.0;
+    const latN = tyToLat(ty);
+    const latS = tyToLat(ty + 1);
+
+    const x0 = ((lonW + 180.0) / 360.0) * cw;
+    const x1 = ((lonE + 180.0) / 360.0) * cw;
+    const y0 = ((90.0 - latN) / 180.0) * ch;
+    const y1 = ((90.0 - latS) / 180.0) * ch;
+
+    ctx.drawImage(img, x0 - 0.5, y0 - 0.5, x1 - x0 + 1.0, y1 - y0 + 1.0);
+    loaded++;
+  }
+
+  // Smooth Web Mercator polar-cap closure (> +85° Arctic ocean & < -85° Antarctic ice)
+  if (loaded > 0 && lonRange[0] <= -179 && lonRange[1] >= 179) {
+    const northCapH = Math.ceil(((90.0 - 85.0) / 180.0) * ch);
+    const southCapY = Math.floor(((90.0 + 85.0) / 180.0) * ch);
+    const gNorth = ctx.createLinearGradient(0, 0, 0, northCapH);
+    gNorth.addColorStop(0.0, '#102442');
+    gNorth.addColorStop(1.0, '#163056');
+    ctx.fillStyle = gNorth;
+    ctx.fillRect(0, 0, cw, northCapH);
+
+    const gSouth = ctx.createLinearGradient(0, southCapY, 0, ch);
+    gSouth.addColorStop(0.0, '#dce8f5');
+    gSouth.addColorStop(1.0, '#edf4fc');
+    ctx.fillStyle = gSouth;
+    ctx.fillRect(0, southCapY, cw, ch - southCapY);
+  }
+
+  if (loaded > 0) {
+    dayTex.needsUpdate = true;
+  }
+  return loaded;
+}
+
+function updateEarthRoughnessFromSatellite(dayCv, roughCv, roughTex) {
+  try {
+    const w = 256;
+    const h = 128;
+    const probe = document.createElement('canvas');
+    probe.width = w;
+    probe.height = h;
+    const pctx = probe.getContext('2d', { willReadFrequently: true });
+    pctx.drawImage(dayCv, 0, 0, w, h);
+    const src = pctx.getImageData(0, 0, w, h).data;
+
+    const out = pctx.createImageData(w, h);
+    const dst = out.data;
+    for (let i = 0; i < w * h; i++) {
+      const o = i * 4;
+      const r = src[o];
+      const g = src[o + 1];
+      const b = src[o + 2];
+      const isOcean = b > r * 1.14 && b > g * 1.02 && r < 92;
+      const roughVal = isOcean ? 92 : 226;
+      dst[o] = roughVal;
+      dst[o + 1] = roughVal;
+      dst[o + 2] = roughVal;
+      dst[o + 3] = 255;
+    }
+    pctx.putImageData(out, 0, 0);
+
+    const rctx = roughCv.getContext('2d');
+    rctx.imageSmoothingEnabled = true;
+    rctx.drawImage(probe, 0, 0, roughCv.width, roughCv.height);
+    roughTex.needsUpdate = true;
+  } catch (_) {}
+}
+
+// ============================================================================
 // 2. PROCEDURAL PBR TEXTURES: IMAX QUANTUM SERVER VAULTS, REFLECTIVE DECK,
 //    FRAMELESS HOLOGRAPHIC HEADER, AIRFLOW & RAYLEIGH
 // ============================================================================
