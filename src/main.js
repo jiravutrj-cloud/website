@@ -377,15 +377,18 @@ function updateOrbitalTelemetryUI(takeoffData) {
   let altStr = 'ALT 408 KM • LOW EARTH ORBIT';
 
   if (stage === 'orbital_wide') {
-    lensStr = '36MM TELEPHOTO • DE-ORBIT BURN';
+    lensStr = '35MM IMAX WIDE • 4K EARTH & DE-ORBIT';
     altStr = temp > 80
-      ? `ALT 118 KM • AOA +${aoa}° • TPS ${temp}°C`
-      : `ALT 240 KM • NASA AOA +${aoa}°`;
-  } else if (stage === 'hero_orbit') {
-    lensStr = '50MM HERO ARC • RCC HEAT SHIELD';
-    altStr = `TPS ${temp.toLocaleString()}°C • MACH 18.4 • AOA +${aoa}°`;
+      ? `ALT 142 KM • AOA +${aoa}° • TPS ${temp}°C`
+      : `ALT 260 KM • NASA AOA +${aoa}°`;
+  } else if (stage === 'wing_hardmount') {
+    lensStr = '18MM HARD-MOUNT • STARBOARD WING CAM';
+    altStr = `PLASMA SHEATH ${temp.toLocaleString()}°C • MACH 18.4`;
+  } else if (stage === 'telephoto_meteor') {
+    lensStr = '135MM TELEPHOTO • METEOR FIRE WAKE';
+    altStr = `TPS ${temp.toLocaleString()}°C • AOA +${aoa}° • ION WAKE`;
   } else if (stage === 'aerobrake_flare') {
-    lensStr = '35MM LOW-G FLARE • STEALTH AIRBRAKE';
+    lensStr = '35MM LOW-G FLARE • MACH CONE & BRAKE';
     altStr = `LOAD ${gLoad}G • AIRBRAKE ${brakePct}% • SNOW SHEAR`;
   } else if (stage === 'everest_entry') {
     lensStr = '28MM ALPINE APPROACH • WINGS DEPLOYED';
