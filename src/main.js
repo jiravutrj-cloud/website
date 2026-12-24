@@ -32,7 +32,8 @@ import {
 } from './engine/renderer.js';
 import {
   createCameraDirector,
-  ORBITAL_TAKEOFF_DURATION
+  ORBITAL_TAKEOFF_DURATION,
+  PAPER_PROLOGUE_DURATION
 } from './engine/cameraDirector.js';
 import { createSpaceDataCenter } from './world/spaceDataCenter.js';
 import { createAeroDrone } from './world/droneAero.js';
@@ -45,6 +46,10 @@ import { createKeynoteAudioEngine } from './audio/keynoteAudio.js';
 // ============================================================================
 const state = createInitialState();
 state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
+state.phase = 'paper_prologue';
+state.prologueClock = 0.0;
+state.prologueDuration = PAPER_PROLOGUE_DURATION;
+state.cutMistFade = 0.0;
 
 const uiCache = {
   chapter: -1,
@@ -214,6 +219,11 @@ function setupMinimalLaunchControls() {
         body.portals-open #btnFramelessSkip {
           opacity: 0;
           pointer-events: none;
+        }
+        body.prologue-active #droneTapZone {
+          opacity: 0 !important;
+          pointer-events: none !important;
+          transition: opacity 0.45s ease;
         }
       `;
       document.head.appendChild(style);
@@ -478,6 +488,8 @@ function replayEverestFlight() {
 
 function skipDirectlyToPortals() {
   state.kioskIdleSec = 0;
+  state.cutMistFade = 0.0;
+  document.body.classList.remove('prologue-active');
   audio?.stopAllAudio(false);
 
   // If clicked during initial GPU boot before scenes are ready, arm instant skip
@@ -672,6 +684,67 @@ function animateLoop() {
     state.smoothMouseY += (state.mouseY - state.smoothMouseY) * Math.min(1, dt * 4.5);
 
     // ========================================================================
+    // PHASE 0: OPENING PAPER AIRPLANE MOUNTAIN GLIDE -> BLIZZARD UPDRAFT
+    //          -> SOARING INTO THE SKY -> MATCH-CUT TO ORBITAL DATA CENTER
+    // ========================================================================
+    if (state.phase === 'paper_prologue') {
+      const mistVeil0 = document.getElementById('whiteMistVeil');
+      state.prologueClock += dt;
+      const uP = Math.min(1.0, state.prologueClock / state.prologueDuration);
+
+      // Quietly charge battery to 100% during prologue so GO → is ready immediately on cut!
+      if (!state.chargeReady) {
+        state.chargeProgress = Math.min(1.0, state.chargeProgress + dt * 0.42);
+        updateAmbientChargeUI(state.chargeProgress);
+      }
+
+      const prologueData = camDirector.updatePaperPrologueFrame(uP, t);
+
+      // Tuck spacecraft, orbital bay & diamond portal cleanly via scale(0.0001)
+      drone.droneRig.scale.setScalar(0.0001);
+      spaceWorld.updateCinema();
+      diamondPortal.updateIdle();
+
+      everest.updatePaperPrologue({
+        dt,
+        t,
+        prologueData,
+        cameraPos: engine.camera.position
+      });
+
+      engine.updateActLighting({
+        dronePos: prologueData.paperPos,
+        sunsetStr: Math.max(0.15, 1.0 - prologueData.blizzardIntensity * 0.75),
+        auroraEnv: 0.0,
+        spaceMode: 0.0,
+        reentryHeat: 0.0,
+        darkFactor: 0.0
+      });
+
+      if (mistVeil0) {
+        mistVeil0.style.opacity = prologueData.stormWhiteout.toFixed(3);
+      }
+
+      engine.renderFrame({
+        darkFactor: 0.0,
+        auroraEnv: 0.0,
+        warmGrade: 1.0 - prologueData.blizzardIntensity * 0.85
+      });
+
+      // Seamless Storm-Whiteout Match-Cut straight to VALKYRIE X1 in Orbital Data Center!
+      if (uP >= 1.0) {
+        state.phase = 'studio_idle';
+        state.cutMistFade = 0.96;
+        if (!state.chargeReady) {
+          state.chargeProgress = 1.0;
+          updateAmbientChargeUI(1.0);
+        }
+        document.body.classList.remove('prologue-active');
+      }
+      return;
+    }
+
+    // ========================================================================
     // PHASE A: ORBITAL SPACE DATA CENTER -> NASA RE-ENTRY -> AEROBRAKE FLARE
     // ========================================================================
     if (state.phase === 'studio_idle' || state.phase === 'takeoff') {
@@ -714,7 +787,11 @@ function animateLoop() {
           darkFactor: 0.0
         });
 
-        if (mistVeil) mistVeil.style.opacity = '0';
+        // Smoothly dissolve the storm whiteout veil after Match-Cut into Launch Bay 01
+        if (state.cutMistFade > 0.001) {
+          state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.75);
+        }
+        if (mistVeil) mistVeil.style.opacity = state.cutMistFade.toFixed(3);
         engine.renderFrame({ darkFactor: 0.24, auroraEnv: 0.0, warmGrade: 0.08 });
         return;
       }
@@ -1201,6 +1278,9 @@ async function bootPortalEngine() {
 
   // Bind all UI controls and language text FIRST (never blocked by GPU/Audio init!)
   setupMinimalLaunchControls();
+  if (!window.__COERJ_PORTAL_SKIP_GATE) {
+    document.body.classList.add('prologue-active');
+  }
   applyLanguageTexts();
   bindEvents();
 
@@ -1272,6 +1352,7 @@ async function bootPortalEngine() {
     }
 
     if (window.__COERJ_PORTAL_SKIP_GATE) {
+      document.body.classList.remove('prologue-active');
       enterHimalayanCinemaSeamless();
       camDirector.snapToPortals();
       syncAutoFlyBtn();
