@@ -43,7 +43,7 @@ import { createKeynoteAudioEngine } from './audio/keynoteAudio.js';
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES & UI CACHE
 // ============================================================================
-const PAPER_PROLOGUE_DURATION = 9.4;
+const PAPER_PROLOGUE_DURATION = 11.2;
 
 const state = createInitialState();
 state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
@@ -51,6 +51,11 @@ state.phase = 'paper_prologue';
 state.prologueClock = 0.0;
 state.prologueDuration = PAPER_PROLOGUE_DURATION;
 state.cutMistFade = 0.0;
+state.prologueVoiceStarted = false;
+state.prologueAutoplayBlocked = false;
+state.pendingEverestWelcome = false;
+state.everestBgmStarted = false;
+state.everestWelcomeStarted = false;
 
 const uiCache = {
   chapter: -1,
@@ -227,6 +232,36 @@ function setupMinimalLaunchControls() {
           pointer-events: none !important;
           transition: opacity 0.45s ease;
         }
+        #prologueSoundHint {
+          position: fixed;
+          left: 50%;
+          bottom: max(28px, env(safe-area-inset-bottom, 28px));
+          transform: translateX(-50%);
+          z-index: 95;
+          background: transparent !important;
+          border: none !important;
+          outline: none;
+          box-shadow: none !important;
+          padding: 8px 12px;
+          color: rgba(242, 250, 255, 0.92);
+          font-family: "Anuphan", "JetBrains Mono", -apple-system, BlinkMacSystemFont, sans-serif;
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.06em;
+          cursor: pointer;
+          opacity: 0;
+          pointer-events: none;
+          text-shadow: 0 2px 14px rgba(2, 10, 24, 0.85);
+          transition: opacity 0.32s ease, transform 0.22s ease;
+        }
+        #prologueSoundHint.is-show {
+          opacity: 1;
+          pointer-events: auto;
+        }
+        #prologueSoundHint:hover {
+          color: #ffffff;
+          transform: translateX(-50%) translateY(-1px);
+        }
       `;
       document.head.appendChild(style);
     }
@@ -271,7 +306,48 @@ function setupMinimalLaunchControls() {
       });
       document.body.appendChild(skipBtn);
     }
+
+    // 4. Mount frameless tap-for-sound hint shown ONLY if browser blocks prologue autoplay
+    if (!document.getElementById('prologueSoundHint')) {
+      const hintBtn = document.createElement('button');
+      hintBtn.id = 'prologueSoundHint';
+      hintBtn.type = 'button';
+      hintBtn.textContent =
+        state.lang === 'en' ? '🔊 Tap for Narration' : '🔊 แตะเพื่อเปิดเสียงเล่าเรื่อง';
+      hintBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        unlockAndStartPrologueNarration();
+      });
+      document.body.appendChild(hintBtn);
+    }
   } catch (_) {}
+}
+
+function setPrologueSoundHintVisible(visible) {
+  const el = document.getElementById('prologueSoundHint');
+  if (!el) return;
+  el.textContent =
+    state.lang === 'en' ? '🔊 Tap for Narration' : '🔊 แตะเพื่อเปิดเสียงเล่าเรื่อง';
+  el.classList.toggle('is-show', Boolean(visible && state.phase === 'paper_prologue'));
+}
+
+function unlockAndStartPrologueNarration() {
+  if (!audio || state.phase !== 'paper_prologue') {
+    setPrologueSoundHintVisible(false);
+    return;
+  }
+  state.prologueAutoplayBlocked = false;
+  state.prologueVoiceStarted = true;
+  setPrologueSoundHintVisible(false);
+  audio.playPrologueNarration({
+    fromGesture: true,
+    onPlaying: () => setPrologueSoundHintVisible(false),
+    onBlocked: () => {
+      state.prologueAutoplayBlocked = true;
+      setPrologueSoundHintVisible(true);
+    }
+  });
 }
 
 function applyLanguageTexts() {
@@ -444,6 +520,9 @@ function triggerDroneTakeoff(withVoice = true) {
   state.takeoffClock = 0;
   state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
   state.kioskIdleSec = 0;
+  state.pendingEverestWelcome = Boolean(withVoice);
+  state.everestBgmStarted = false;
+  state.everestWelcomeStarted = false;
 
   if (camDirector && drone) {
     camDirector.captureTakeoffStart(drone.droneRig.position);
@@ -452,8 +531,10 @@ function triggerDroneTakeoff(withVoice = true) {
   const tapZone = document.getElementById('droneTapZone');
   if (tapZone) tapZone.classList.add('is-done');
 
+  // Play orbital catapult, jet & re-entry SFX first; defer opening welcome voice
+  // and Keynote BGM until the spacecraft glides down into the Everest mountains!
   if (withVoice && audio) {
-    audio.playDroneThenFadeToKeynote();
+    audio.playOrbitalLaunchSfxOnly();
   }
 }
 
@@ -462,11 +543,21 @@ function enterHimalayanCinemaSeamless() {
   state.autoFly = true;
   smoothCruiseSpeed = 0.023;
   document.body.classList.remove('prologue-active');
+  setPrologueSoundHintVisible(false);
   paperPrologue?.hide();
+  audio?.stopPrologueWindAudio?.();
 
   const initPose = camDirector.snapToCinemaStart(clock ? clock.elapsedTime : 0);
   drone.handoffToCinema(initPose.look);
   spaceWorld?.updateCinema();
+
+  // Safety cue: ensure deferred Everest welcome voice starts if not yet triggered
+  if (state.pendingEverestWelcome && !state.everestWelcomeStarted && state.audioOn && audio) {
+    state.pendingEverestWelcome = false;
+    state.everestBgmStarted = true;
+    state.everestWelcomeStarted = true;
+    audio.startEverestWelcomeNarration();
+  }
 
   const tapZone = document.getElementById('droneTapZone');
   if (tapZone) tapZone.classList.add('is-done');
@@ -493,7 +584,9 @@ function replayEverestFlight() {
 function skipDirectlyToPortals() {
   state.kioskIdleSec = 0;
   state.cutMistFade = 0.0;
+  state.pendingEverestWelcome = false;
   document.body.classList.remove('prologue-active');
+  setPrologueSoundHintVisible(false);
   paperPrologue?.hide();
   audio?.stopAllAudio(false);
 
@@ -1169,6 +1262,9 @@ function animateLoop() {
           reveal01: 1.0
         });
 
+        // Drive alpine breeze -> howling blizzard gust synced to paper airplane updraft
+        audio?.updatePrologueWindAudio?.(pData.blizzardIntensity, true);
+
         // Blend Everest atmosphere smoothly into howling Himalayan blizzard fog
         if (pData.blizzardIntensity > 0.005) {
           if (engine.scene.background && engine.scene.background.isColor) {
@@ -1202,6 +1298,8 @@ function animateLoop() {
         // Seamless Storm-Whiteout Match-Cut straight to VALKYRIE X1 in Orbital Data Center!
         if (uP >= 1.0) {
           paperPrologue.hide();
+          audio?.stopPrologueWindAudio?.();
+          setPrologueSoundHintVisible(false);
           state.phase = 'studio_idle';
           state.cutMistFade = 0.96;
           if (!state.chargeReady) {
@@ -1214,6 +1312,8 @@ function animateLoop() {
       } catch (prologueErr) {
         console.warn('[organ cloud 2.0] Prologue fallback -> Orbital Data Center:', prologueErr);
         paperPrologue?.hide();
+        audio?.stopPrologueWindAudio?.();
+        setPrologueSoundHintVisible(false);
         state.phase = 'studio_idle';
         state.cutMistFade = 0.0;
         if (mistVeil0) mistVeil0.style.opacity = '0';
@@ -1227,52 +1327,6 @@ function animateLoop() {
     if (state.phase === 'studio_idle' || state.phase === 'takeoff') {
       const mistVeil = document.getElementById('whiteMistVeil');
       paperPrologue?.hide();
-      diamondPortal.updateIdle();
-
-      everest.updatePaperPrologue({
-        dt,
-        t,
-        prologueData,
-        cameraPos: engine.camera.position
-      });
-
-      engine.updateActLighting({
-        dronePos: prologueData.paperPos,
-        sunsetStr: Math.max(0.15, 1.0 - prologueData.blizzardIntensity * 0.75),
-        auroraEnv: 0.0,
-        spaceMode: 0.0,
-        reentryHeat: 0.0,
-        darkFactor: 0.0
-      });
-
-      if (mistVeil0) {
-        mistVeil0.style.opacity = prologueData.stormWhiteout.toFixed(3);
-      }
-
-      engine.renderFrame({
-        darkFactor: 0.0,
-        auroraEnv: 0.0,
-        warmGrade: 1.0 - prologueData.blizzardIntensity * 0.85
-      });
-
-      // Seamless Storm-Whiteout Match-Cut straight to VALKYRIE X1 in Orbital Data Center!
-      if (uP >= 1.0) {
-        state.phase = 'studio_idle';
-        state.cutMistFade = 0.96;
-        if (!state.chargeReady) {
-          state.chargeProgress = 1.0;
-          updateAmbientChargeUI(1.0);
-        }
-        document.body.classList.remove('prologue-active');
-      }
-      return;
-    }
-
-    // ========================================================================
-    // PHASE A: ORBITAL SPACE DATA CENTER -> NASA RE-ENTRY -> AEROBRAKE FLARE
-    // ========================================================================
-    if (state.phase === 'studio_idle' || state.phase === 'takeoff') {
-      const mistVeil = document.getElementById('whiteMistVeil');
       diamondPortal.updateIdle();
 
       if (state.phase === 'studio_idle') {
@@ -1368,6 +1422,23 @@ function animateLoop() {
 
       updateOrbitalTelemetryUI(takeoffData);
       audio?.updateOrbitalLaunchAudio?.(takeoffData);
+
+      // Start original Keynote BGM & Opening Welcome Voice right as Valkyrie
+      // descends from aerobraking flare into the Mount Everest mountain range!
+      if (state.pendingEverestWelcome && state.audioOn && audio) {
+        if (!state.everestBgmStarted && u >= 0.84) {
+          state.everestBgmStarted = true;
+          audio.startEverestKeynoteBgm();
+        }
+        if (
+          !state.everestWelcomeStarted &&
+          (takeoffData.takeoffStage === 'everest_entry' || u >= 0.89)
+        ) {
+          state.everestWelcomeStarted = true;
+          state.pendingEverestWelcome = false;
+          audio.startEverestWelcomeNarration();
+        }
+      }
 
       if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
       engine.renderFrame({
@@ -1542,6 +1613,10 @@ function bindEvents() {
   if (stageHost) {
     stageHost.addEventListener('click', () => {
       state.kioskIdleSec = 0;
+      if (state.phase === 'paper_prologue' && state.prologueAutoplayBlocked) {
+        unlockAndStartPrologueNarration();
+        return;
+      }
       if (
         state.phase === 'cinema' &&
         !state.voicePlaying &&
@@ -1668,6 +1743,7 @@ function bindEvents() {
   document.getElementById('btnAudio')?.addEventListener('click', () => {
     state.kioskIdleSec = 0;
     if (state.audioOn || state.voicePlaying || state.bgmActive) {
+      state.pendingEverestWelcome = false;
       audio?.stopAllAudio(false);
       showToast(getCopy().audioStoppedToast);
     } else {
@@ -1871,6 +1947,7 @@ async function bootPortalEngine() {
           syncTapVoiceHint();
         }
       });
+      audio.prewarmPrologueVoice();
       audio.prewarmWelcomeVoice();
     } catch (audioErr) {
       console.warn('[organ cloud 2.0] Non-fatal audio init warning:', audioErr);
@@ -1894,6 +1971,18 @@ async function bootPortalEngine() {
       updateStoryUI(1.0, drone.getTelemetryState());
     } else if (state.phase === 'paper_prologue') {
       document.body.classList.add('prologue-active');
+      // Attempt automatic 1989 prologue narration immediately (with tap-to-unlock fallback if browser blocks autoplay)
+      if (audio && !state.prologueVoiceStarted) {
+        state.prologueVoiceStarted = true;
+        audio.playPrologueNarration({
+          fromGesture: false,
+          onPlaying: () => setPrologueSoundHintVisible(false),
+          onBlocked: () => {
+            state.prologueAutoplayBlocked = true;
+            setPrologueSoundHintVisible(true);
+          }
+        });
+      }
     }
 
     animateLoop();
