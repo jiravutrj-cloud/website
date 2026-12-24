@@ -136,10 +136,10 @@ function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0) {
     altStr = 'MACH 18.4 • REAR -Z PLASMA BURN';
   } else if (stage === 'reentry') {
     lensStr = '50MM PLASMA • BLAZING DESCENT';
-    altStr = `SHIELD ${Math.max(699, plasmaTempC).toLocaleString('en-US')}°C • MACH 18.4`;
+    altStr = `TPS SHIELD ${Math.max(699, plasmaTempC).toLocaleString('en-US')}°C • MACH 18.4`;
   } else if (stage === 'prop_morph') {
-    lensStr = '44MM STRATOSPHERE • ROTOR DEPLOY';
-    altStr = `SHIELD ${Math.max(420, plasmaTempC).toLocaleString('en-US')}°C • JET → ROTORS`;
+    lensStr = '44MM STRATOSPHERE • VARIABLE-SWEEP DEPLOY';
+    altStr = `TPS ${Math.max(420, plasmaTempC).toLocaleString('en-US')}°C • PLASMA → SCRAMJET`;
   } else if (stage === 'everest_entry') {
     lensStr = '28MM SATELLITE • EVEREST ENTRY';
     altStr = 'ALT 7,400M • MOUNT EVEREST APPROACH';
