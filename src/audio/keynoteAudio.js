@@ -468,10 +468,25 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       const feltPiano = new ToneLib.PolySynth(ToneLib.Synth, {
         maxPolyphony: 6,
         oscillator: { type: 'triangle' },
-        envelope: { attack: 0.035, decay: 0.95, sustain: 0.14, release: 1.4 }
-      }).connect(new ToneLib.Filter({ frequency: 1450, type: 'lowpass', Q: 0.7 }).connect(reverb));
+        envelope: { attack: 0.025, decay: 1.05, sustain: 0.18, release: 1.45 }
+      }).connect(new ToneLib.Filter({ frequency: 1750, type: 'lowpass', Q: 0.7 }).connect(reverb));
 
-      prologueScoreRig = { softPad, feltPiano };
+      const warmStrings = new ToneLib.PolySynth(ToneLib.Synth, {
+        maxPolyphony: 6,
+        oscillator: { type: 'fatsawtooth', count: 3, spread: 22 },
+        envelope: { attack: 0.85, decay: 0.55, sustain: 0.65, release: 1.9 }
+      }).connect(new ToneLib.Filter({ frequency: 980, type: 'lowpass', Q: 0.8 }).connect(reverb));
+
+      const chimeBell = new ToneLib.PolySynth(ToneLib.FMSynth, {
+        maxPolyphony: 4,
+        harmonicity: 2.0,
+        modulationIndex: 1.1,
+        oscillator: { type: 'sine' },
+        modulation: { type: 'triangle' },
+        envelope: { attack: 0.015, decay: 0.72, sustain: 0.04, release: 1.1 }
+      }).connect(reverb);
+
+      prologueScoreRig = { softPad, feltPiano, warmStrings, chimeBell };
       return true;
     } catch (_) {
       prologueScoreRig = null;
@@ -497,7 +512,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       state.bgmActive = false;
       orbitalScoreActive = false;
 
-      ToneLib.Transport.bpm.value = 68;
+      ToneLib.Transport.bpm.value = 74;
       if (prologueSeqId === null) {
         prologueStep = 0;
         prologueBar = 0;
@@ -507,24 +522,31 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           const ch = PROLOGUE_SCORE_CHORDS[b % PROLOGUE_SCORE_CHORDS.length];
 
           if (s === 0) {
-            prologueScoreRig.softPad.triggerAttackRelease(ch.pad, '1m', time, 0.24);
+            prologueScoreRig.softPad.triggerAttackRelease(ch.pad, '1m', time, 0.28);
+            prologueScoreRig.warmStrings.triggerAttackRelease(ch.pad, '1m', time, 0.16);
           }
           const note = ch.notes[s % ch.notes.length];
-          if (note && (s === 0 || s === 2 || s === 3 || s === 5 || s === 6)) {
-            prologueScoreRig.feltPiano.triggerAttackRelease(note, '2n', time, s === 0 ? 0.28 : 0.18);
+          if (note && (s === 0 || s === 2 || s === 3 || s === 5 || s === 6 || s === 7)) {
+            prologueScoreRig.feltPiano.triggerAttackRelease(note, '2n', time, s === 0 ? 0.36 : 0.24);
+          }
+          if (s === 0 || s === 4) {
+            const hiNote = ch.notes[(s / 2 + 2) % ch.notes.length];
+            if (hiNote) {
+              prologueScoreRig.chimeBell.triggerAttackRelease(hiNote, '2n', time, 0.16);
+            }
           }
 
           prologueStep = (s + 1) % 8;
           if (prologueStep === 0) prologueBar += 1;
-        }, '4n');
+        }, '8n');
       }
 
       if (prologueScoreGain) {
         try {
           prologueScoreGain.gain.cancelScheduledValues(ToneLib.now());
           prologueScoreGain.gain.setValueAtTime(0.0001, ToneLib.now());
-          // Gentle volume ducked beneath 24kHz Thai/English documentary narration
-          prologueScoreGain.gain.rampTo(0.20, 1.25);
+          // Warm audible poetic underscore from the exact moment GO is pressed
+          prologueScoreGain.gain.rampTo(0.30, 0.95);
         } catch (_) {}
       }
 
@@ -613,6 +635,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   async function startOrbitalCinemaScore(ambientOnly = false) {
     const ToneLib = window.Tone;
+    if (!ToneLib) return;
+    try {
+      await ToneLib.start();
+      if (!ensureOrbitalScoreSynth()) return;
+
       // Clear any previous Keynote or Prologue loop before starting Orbital Score
       if (keynoteSeqId !== null) {
         ToneLib.Transport.clear(keynoteSeqId);
@@ -911,7 +938,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       state.voicePlaying = true;
       if (prologueScoreGain && prologueScoreActive) {
         try {
-          prologueScoreGain.gain.rampTo(0.14, 0.35);
+          prologueScoreGain.gain.rampTo(0.20, 0.35);
         } catch (_) {}
       }
       notifyChange();
@@ -923,7 +950,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           state.voicePlaying = false;
           if (prologueScoreGain && prologueScoreActive) {
             try {
-              prologueScoreGain.gain.rampTo(0.24, 0.65);
+              prologueScoreGain.gain.rampTo(0.34, 0.65);
             } catch (_) {}
           }
           notifyChange();
