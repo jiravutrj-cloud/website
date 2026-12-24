@@ -16,9 +16,9 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 22:05';
-const MODULE_CACHE_VER = `?v=20261224-2205-${Date.now()}`;
-const PAPER_PROLOGUE_DURATION = 11.2;
+const BUILD_TAG = 'BUILD 22:35';
+const MODULE_CACHE_VER = `?v=20261224-2235-${Date.now()}`;
+const PAPER_PROLOGUE_DURATION = 11.4;
 
 let THREE = null;
 let engine = null;
@@ -132,7 +132,9 @@ const state = {
   cutMistFade: 0.0,
   prologueVoiceStarted: false,
   prologueAutoplayBlocked: false,
+  prologueWaitGrace: 0.0,
   pendingEverestWelcome: false,
+  orbitalWelcomeStarted: false,
   everestBgmStarted: false,
   everestWelcomeStarted: false,
   progress: 0.0,
@@ -246,6 +248,9 @@ function updateAmbientChargeUI(progIn) {
           : 'กำลังชาร์จพลังงาน VALKYRIE X1 • เตรียมฉาก 3 มิติและระบบเสียง');
   }
 
+  // Keep Pearl Gate bilingual strings & language toggle pill synchronized
+  syncPearlGateLanguageUI();
+
   // Keep legacy HUD labels synced safely in background
   const pctEl = document.getElementById('chargePctLabel') || document.getElementById('chargePct');
   if (pctEl) pctEl.textContent = `${pct}%`;
@@ -318,12 +323,17 @@ function beginContinuousJourneyFromPearlGate() {
   // 3. Begin Opening 1989 Paper Airplane Prologue with guaranteed full narration & score!
   state.phase = 'paper_prologue';
   state.prologueClock = 0.0;
+  state.prologueWaitGrace = 0.0;
   state.prologueVoiceStarted = true;
   state.prologueAutoplayBlocked = false;
   state.pendingEverestWelcome = true;
+  state.orbitalWelcomeStarted = false;
   state.everestBgmStarted = false;
   state.everestWelcomeStarted = false;
   setPrologueSoundHintVisible(false);
+
+  // Pre-cache 2027 Orbital Welcome + "สืบสานความเป็นที่ 1" right away for zero-delay playback
+  audio?.prewarmAllJourneyVoices?.();
 
   audio?.playPrologueNarration?.({
     fromGesture: true,
@@ -460,6 +470,26 @@ function setupMinimalLaunchControls() {
         '  font-family: "JetBrains Mono", "Anuphan", sans-serif; font-size: clamp(10.5px, 1.4vmin, 12.5px); letter-spacing: 0.10em;',
         '  color: #64748b; min-height: 18px; position: relative; z-index: 2;',
         '}',
+        /* Sleek Bilingual TH / EN Pill on Pearl Ceramic GO Opening Gate */
+        '#pearlGateLangBar {',
+        '  position: fixed; top: max(16px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); z-index: 96;',
+        '  display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 9999px;',
+        '  background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(148, 178, 208, 0.45);',
+        '  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
+        '  box-shadow: 0 8px 22px -10px rgba(15, 39, 72, 0.18);',
+        '  transition: opacity 0.45s ease, transform 0.45s ease;',
+        '}',
+        'body:not(.pearl-gate-active) #pearlGateLangBar { opacity: 0; pointer-events: none; transform: translateY(-6px); }',
+        '.pearl-lang-opt {',
+        '  background: transparent; border: none; outline: none; border-radius: 9999px; cursor: pointer;',
+        '  padding: 5px 12px; font-family: "JetBrains Mono", ui-monospace, sans-serif; font-size: 11px; font-weight: 600;',
+        '  letter-spacing: 0.10em; color: #475569; transition: background 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;',
+        '}',
+        '.pearl-lang-opt:hover { color: #0f172a; }',
+        '.pearl-lang-opt.is-active {',
+        '  background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 55%, #14b8a6 100%);',
+        '  color: #ffffff; box-shadow: 0 4px 12px -3px rgba(2, 132, 199, 0.45);',
+        '}',
         /* Frameless ข้าม / SKIP button — dark slate on bright Pearl Gate, icy white over 3D scenes */
         '#btnFramelessSkip {',
         '  position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 96;',
@@ -496,10 +526,14 @@ function setupMinimalLaunchControls() {
       const gate = document.createElement('div');
       gate.id = 'pearlCeramicGate';
       gate.innerHTML = `
+        <div id="pearlGateLangBar" role="group" aria-label="Language / ภาษา">
+          <button type="button" class="pearl-lang-opt ${state.lang === 'th' ? 'is-active' : ''}" data-pearl-lang="th">ไทย</button>
+          <button type="button" class="pearl-lang-opt ${state.lang === 'en' ? 'is-active' : ''}" data-pearl-lang="en">EN</button>
+        </div>
         <div id="pearlGateInner" class="pearl-gate-inner">
-          <div class="pearl-kicker">RAJAVITHI HOSPITAL COE • SINCE 1989</div>
+          <div id="pearlKicker" class="pearl-kicker">RAJAVITHI HOSPITAL COE • SINCE 1989</div>
           <h1 class="pearl-title">ORGAN CLOUD 2.0</h1>
-          <p class="pearl-sub">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</p>
+          <p id="pearlSub" class="pearl-sub">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</p>
           <button id="pearlChargeBtn" type="button" disabled aria-label="Charging to GO">
             <span class="pearl-charge-clip"><span id="pearlChargeFill"></span></span>
             <span id="pearlChargeText">0%</span>
@@ -509,10 +543,23 @@ function setupMinimalLaunchControls() {
       `;
       document.body.appendChild(gate);
 
+      gate.querySelectorAll('[data-pearl-lang]').forEach((langBtn) => {
+        langBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const nextLang = langBtn.getAttribute('data-pearl-lang') === 'en' ? 'en' : 'th';
+          if (state.lang !== nextLang) {
+            state.lang = nextLang;
+            applyLanguageTexts();
+            audio?.prewarmAllJourneyVoices?.();
+          }
+        });
+      });
+
       const pBtn = gate.querySelector('#pearlChargeBtn');
       if (pBtn) {
         pBtn.addEventListener('click', () => beginContinuousJourneyFromPearlGate());
       }
+      syncPearlGateLanguageUI();
       startPearlGateChargeLoop();
     }
 
@@ -545,6 +592,39 @@ function setupMinimalLaunchControls() {
   } catch (err) {
     console.warn('[organ cloud 2.0] setupMinimalLaunchControls notice:', err);
   }
+}
+
+function syncPearlGateLanguageUI() {
+  const isEn = state.lang === 'en';
+  const kicker = document.getElementById('pearlKicker');
+  if (kicker) {
+    kicker.textContent = isEn
+      ? 'RAJAVITHI HOSPITAL COE • SINCE 1989'
+      : 'ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี • ตั้งแต่ปี 1989';
+  }
+  const sub = document.getElementById('pearlSub');
+  if (sub) {
+    sub.textContent = isEn
+      ? 'Center of Excellence in Organ Transplantation, Rajavithi Hospital'
+      : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี';
+  }
+  const skipBtn = document.getElementById('btnFramelessSkip');
+  if (skipBtn) {
+    skipBtn.textContent = isEn ? 'SKIP →' : 'ข้าม / SKIP';
+  }
+  const hint = document.getElementById('pearlChargeHint');
+  if (hint) {
+    hint.textContent = state.chargeReady
+      ? (isEn
+          ? 'TAP GO TO LAUNCH EXPERIENCE WITH FULL AUDIO'
+          : 'แตะ GO เพื่อเปิดระบบเสียงและเริ่มการเดินทาง')
+      : (isEn
+          ? 'CHARGING VALKYRIE X1 • PREPARING IMAX AUDIO & 3D WORLD'
+          : 'กำลังชาร์จพลังงาน VALKYRIE X1 • เตรียมฉาก 3 มิติและระบบเสียง');
+  }
+  document.querySelectorAll('[data-pearl-lang]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-pearl-lang') === state.lang);
+  });
 }
 
 function showInlineBootError(title, detail, lang = 'th', techReason = '') {
@@ -647,6 +727,7 @@ function applyLanguageTexts() {
     jpBtn.innerHTML = `<span class="hud-lbl-full">${c.jumpFull}</span><span class="hud-lbl-short">${c.jumpShort}</span>`;
   }
 
+  syncPearlGateLanguageUI();
   syncAutoFlyBtn();
   syncAudioBtn();
   renderPortals2026();
@@ -787,6 +868,7 @@ function triggerDroneTakeoff(withVoice = true, fromPrologueCut = false) {
   state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
   state.kioskIdleSec = 0;
   state.pendingEverestWelcome = Boolean(withVoice);
+  state.orbitalWelcomeStarted = false;
   state.everestBgmStarted = false;
   state.everestWelcomeStarted = false;
 
@@ -829,13 +911,12 @@ function enterHimalayanCinemaSeamless() {
   drone.handoffToCinema(initPose.look);
   spaceWorld?.updateCinema();
 
-  // Safety cue: ensure deferred Everest welcome voice starts if not yet triggered
-  if (state.pendingEverestWelcome && !state.everestWelcomeStarted && state.audioOn && audio) {
-    state.pendingEverestWelcome = false;
+  // Safety cue: ensure Everest Keynote BGM is active seamlessly upon entering Everest
+  if (state.pendingEverestWelcome && !state.everestBgmStarted && state.audioOn && audio) {
     state.everestBgmStarted = true;
-    state.everestWelcomeStarted = true;
-    audio.startEverestWelcomeNarration();
+    audio.startEverestKeynoteBgm();
   }
+  state.pendingEverestWelcome = false;
 
   const tapZone = document.getElementById('droneTapZone');
   if (tapZone) tapZone.classList.add('is-done');
@@ -1296,10 +1377,12 @@ function createPaperPrologueController({
   let initialized = false;
 
   function evalPaperPos(uVal, portraitT, outVec) {
-    const uC = clamp01(uVal);
-    const soarT = smoother01((uC - 0.50) / 0.45);
+    // Allow smooth overshoot (uVal > 1.0) for look-ahead tangent so there is ZERO kink!
+    const uC = Math.max(0.0, Math.min(1.06, Number.isFinite(uVal) ? uVal : 0.0));
+    const uSpline = Math.min(0.999, 0.04 + uC * 0.23);
+    const soarT = smoother01((Math.min(1.0, uC) - 0.50) / 0.45);
     if (camSpline && typeof camSpline.getPointAt === 'function') {
-      camSpline.getPointAt(0.04 + uC * 0.23, tmpBase);
+      camSpline.getPointAt(uSpline, tmpBase);
     } else {
       tmpBase.set(1.0 - uC * 1.4, 19.8 + uC * 9.5, 84.0 - uC * 54.0);
     }
@@ -1307,7 +1390,8 @@ function createPaperPrologueController({
     const calmSwayX = Math.sin(uC * Math.PI * 3.4) * (3.1 - portraitT * 0.9) * (1.0 - soarT * 0.62);
     const stormSpiralX = Math.sin(soarT * Math.PI * 2.1) * (3.2 + soarT * 2.3) * soarT;
     const calmBobY = Math.sin(uC * Math.PI * 5.6) * 0.55 * (1.0 - soarT * 0.8);
-    const stormClimbY = Math.pow(soarT, 1.48) * 42.0;
+    const extraClimb = Math.max(0.0, uC - 1.0) * 62.0;
+    const stormClimbY = Math.pow(soarT, 1.48) * 42.0 + extraClimb;
 
     outVec.set(
       tmpBase.x + calmSwayX + stormSpiralX,
@@ -1329,13 +1413,7 @@ function createPaperPrologueController({
 
     root.scale.setScalar(1.0);
     evalPaperPos(u, portraitT, paperPos);
-
-    if (u < 0.98) {
-      evalPaperPos(u + 0.02, portraitT, paperLook);
-    } else {
-      evalPaperPos(0.96, portraitT, tmpPrev);
-      paperLook.copy(paperPos).addScaledVector(tmpPrev.subVectors(paperPos, tmpPrev), 1.0);
-    }
+    evalPaperPos(u + 0.02, portraitT, paperLook);
 
     const latSlope = (paperLook.x - paperPos.x) / 0.02;
     const calmBank = Math.max(-0.52, Math.min(0.52, -latSlope * 0.036));
@@ -1399,9 +1477,7 @@ function createPaperPrologueController({
     if (Math.abs(camera.fov - targetFov) > 0.02) {
       camera.fov += (targetFov - camera.fov) * (1.0 - Math.exp(-stepDt * 5.5));
       camera.updateProjectionMatrix();
-    }
-
-    if (blz > 0.01) {
+    if (blz > 0.002) {
       for (let b = 0; b < puffCount; b++) {
         const bp = blizzardPuffs[b];
         const life = (bp.phase + t * bp.speed * (0.75 + blz * 1.15)) % 1.0;
@@ -1449,9 +1525,11 @@ function createPaperPrologueController({
       }
       gustMesh.instanceMatrix.needsUpdate = true;
     } else {
-      gustMesh.scale.setScalar(0.0001);
+      // Keep scale at 1.0 with 0 opacity so GPU pipeline stays warm with ZERO mid-soar hitch!
+      gustMesh.scale.setScalar(1.0);
       gustMat.opacity = 0.0;
       for (let b = 0; b < puffCount; b++) {
+        blizzardPuffs[b].sprite.scale.setScalar(0.0001);
         blizzardPuffs[b].mat.opacity = 0.0;
       }
     }
@@ -1593,6 +1671,13 @@ function animateLoop() {
         });
 
         if (uP >= 1.0) {
+          // Wait gracefully for "...แห่งแรกของประเทศไทย" to finish cleanly before cutting to Valkyrie!
+          const stillNarrating = Boolean(audio?.isPrologueVoicePlaying?.());
+          if (stillNarrating && state.prologueWaitGrace < 3.6) {
+            state.prologueWaitGrace += dt;
+            return;
+          }
+
           // Seamless uninterrupted Match-Cut: Paper Airplane -> Auto Valkyrie Orbital Launch!
           paperPrologue.hide();
           audio?.stopPrologueWindAudio?.();
@@ -1717,20 +1802,19 @@ function animateLoop() {
       updateOrbitalTelemetryUI(takeoffData);
       audio?.updateOrbitalLaunchAudio?.(takeoffData);
 
-      // Start original Keynote BGM & Opening Welcome Voice right as Valkyrie
-      // descends from aerobraking flare into the Mount Everest mountain range!
+      // 1. Trigger 2027 Welcome + "สืบสานความเป็นที่ 1" right as Valkyrie performs its 360° barrel roll!
       if (state.pendingEverestWelcome && state.audioOn && audio) {
+        if (
+          !state.orbitalWelcomeStarted &&
+          (takeoffData.takeoffStage === 'orbital_wide' || u >= 0.145)
+        ) {
+          state.orbitalWelcomeStarted = true;
+          audio.startOrbital2027AndLegacyNarration();
+        }
+        // 2. Crossfade from Orbital Cinema Score into original 124 BPM Apple Keynote BGM over Mount Everest!
         if (!state.everestBgmStarted && u >= 0.84) {
           state.everestBgmStarted = true;
           audio.startEverestKeynoteBgm();
-        }
-        if (
-          !state.everestWelcomeStarted &&
-          (takeoffData.takeoffStage === 'everest_entry' || u >= 0.89)
-        ) {
-          state.everestWelcomeStarted = true;
-          state.pendingEverestWelcome = false;
-          audio.startEverestWelcomeNarration();
         }
       }
 
@@ -2195,10 +2279,12 @@ async function bootPortalEngine() {
         engineReady: false,
         prologueClock: 0.0,
         prologueDuration: PAPER_PROLOGUE_DURATION,
+        prologueWaitGrace: 0.0,
         cutMistFade: 0.0,
         prologueVoiceStarted: false,
         prologueAutoplayBlocked: false,
         pendingEverestWelcome: false,
+        orbitalWelcomeStarted: false,
         everestBgmStarted: false,
         everestWelcomeStarted: false
       });
@@ -2306,7 +2392,7 @@ async function bootPortalEngine() {
             syncTapVoiceHint();
           }
         });
-        audio.prewarmPrologueVoice?.();
+        audio.prewarmAllJourneyVoices?.();
         audio.prewarmWelcomeVoice?.();
       } catch (audioErr) {
         console.warn('[organ cloud 2.0] Non-fatal audio init warning:', audioErr);
