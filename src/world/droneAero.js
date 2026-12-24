@@ -1555,6 +1555,54 @@ export function createAeroDrone({ scene }) {
   });
 
   // --------------------------------------------------------------------------
+  // 4I. WebGPU-Safe Wingtip Contrail / Ion Wake Pool & Kinematics State
+  //     (Permanently Mounted — Zero Mid-Flight Render-List Rebuilds!)
+  // --------------------------------------------------------------------------
+  const trailGroup = new THREE.Group();
+  trailGroup.visible = true;
+  scene.add(trailGroup);
+
+  const TRAIL_POOL_SIZE = 48;
+  const trailSprites = [];
+  let trailCursor = 0;
+  let wingtipToggle = 0;
+
+  for (let i = 0; i < TRAIL_POOL_SIZE; i++) {
+    const spMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xd6ecff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(spMat);
+    sp.visible = true;
+    sp.position.set(0, -9999, 0);
+    sp.scale.setScalar(0.0001);
+    trailGroup.add(sp);
+    trailSprites.push({ sprite: sp, mat: spMat, life: 0.0, maxLife: 0.95 });
+  }
+
+  // Initialize Valkyrie directly at Orbital Launch Bay 01 coordinates
+  const droneSmoothPos = new THREE.Vector3(0.0, 260.0, 260.0);
+  const droneSmoothLook = new THREE.Vector3(0.0, 259.5, 232.0);
+  const droneLastTrailPos = droneSmoothPos.clone();
+  const droneDummy = new THREE.Object3D();
+  const tmpTrailSpawn = new THREE.Vector3();
+  const tmpBackDir = new THREE.Vector3();
+
+  let droneSmoothBank = 0.0;
+  let droneSmoothPitch = 0.10;
+  let droneLastTrailDist = 0.0;
+  let currentJetPower = 0.0;
+  let currentPropBlend = 0.0;
+
+  droneRig.position.copy(droneSmoothPos);
+  droneRig.rotation.set(0.03, 0.12, 0.0);
+  droneRig.scale.setScalar(0.88);
+
+  // --------------------------------------------------------------------------
   // 4J. Aerospace Actuators: Gear, Variable-Sweep Stealth Wings, TPS Heat & 2D Jets
   // --------------------------------------------------------------------------
   function setSkidsRetract(retract01) {
