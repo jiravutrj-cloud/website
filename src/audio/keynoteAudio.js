@@ -35,6 +35,20 @@ const KEYNOTE_ARP = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'G6']
 const ARP_A = [0, 2, 3, null, 5, 3, 2, null, 6, 5, 3, null, 7, 6, 5, 3];
 const ARP_B = [3, 5, 6, null, 8, 6, 5, 3, 7, null, 6, 5, 3, 2, 5, null];
 
+// Opening Paper Airplane Prologue 24kHz Studio AI Narration (1989 Rajavithi Milestone)
+const PROLOGUE_VOICE = {
+  th: {
+    file: '',
+    text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
+    style: 'Warm, poetic, calm Thai female documentary narrator voice, unhurried cinematic storytelling with gentle reverence and pride'
+  },
+  en: {
+    file: '',
+    text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
+    style: 'Warm, poetic, calm female documentary narrator voice, unhurried cinematic storytelling with gentle reverence and pride'
+  }
+};
+
 // ============================================================================
 // 2. 24kHz PCM BASE64 TO WAV BLOB CONVERTER
 // ============================================================================
@@ -147,11 +161,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let audioCtx = null;
   let noiseBuffers = null;
   let propulsionEngine = null;
+  let prologueWindEngine = null;
   let sonicBoomTriggered = false;
 
   let voiceAudioEl = null;
   let voiceToken = 0;
   let voiceUnlocked = false;
+  let prologuePlaying = false;
+  let everestWelcomeTok = 0;
   const audioCache = Object.create(null);
   const crossfadeTimers = [];
 
@@ -487,6 +504,140 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         fetchVoiceUrl(pack[0]).catch(() => {});
       }
     } catch (_) {}
+  }
+
+  function prewarmPrologueVoice() {
+    try {
+      const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+      if (seg) {
+        fetchVoiceUrl(seg).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  // --------------------------------------------------------------------------
+  // 4B-PROLOGUE. 1989 PAPER AIRPLANE NARRATION & ALPINE BLIZZARD WIND ENGINE
+  // --------------------------------------------------------------------------
+  function stopPrologueWindAudio() {
+    if (!prologueWindEngine) return;
+    const eng = prologueWindEngine;
+    prologueWindEngine = null;
+    try {
+      const ac = eng.ctx;
+      const now = ac.currentTime;
+      eng.master.gain.cancelScheduledValues(now);
+      eng.master.gain.setValueAtTime(Math.max(0.0001, eng.master.gain.value), now);
+      eng.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+      setTimeout(() => {
+        try {
+          eng.src.stop();
+          eng.src.disconnect();
+          eng.master.disconnect();
+        } catch (_) {}
+      }, 540);
+    } catch (_) {}
+  }
+
+  function updatePrologueWindAudio(blizzard01 = 0.0, active = true) {
+    if (!active) {
+      stopPrologueWindAudio();
+      return;
+    }
+    if (!audioCtx || audioCtx.state !== 'running' || !noiseBuffers) return;
+
+    try {
+      const ac = audioCtx;
+      const now = ac.currentTime;
+      if (!prologueWindEngine) {
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.connect(ac.destination);
+
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffers.pinkBuf;
+        src.loop = true;
+
+        const filt = ac.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(520, now);
+        filt.Q.value = 1.65;
+
+        src.connect(filt);
+        filt.connect(master);
+        src.start(now);
+
+        prologueWindEngine = { ctx: ac, master, src, filt };
+      }
+
+      const blz = Math.max(0.0, Math.min(1.0, blizzard01));
+      const voiceDuck = prologuePlaying ? 0.55 : 1.0;
+      const targetGain = (0.018 + blz * 0.145) * voiceDuck;
+      const targetFreq = 480 + blz * 640;
+
+      prologueWindEngine.master.gain.setTargetAtTime(Math.max(0.0001, targetGain), now, 0.16);
+      prologueWindEngine.filt.frequency.setTargetAtTime(targetFreq, now, 0.16);
+    } catch (_) {}
+  }
+
+  async function playPrologueNarration({ fromGesture = false, onBlocked, onPlaying, onEnded } = {}) {
+    if (fromGesture) {
+      unlockAllAudioOnGesture();
+    }
+    const myTok = ++voiceToken;
+    const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+
+    const url = await fetchVoiceUrl(seg);
+    if (voiceToken !== myTok || !url || !voiceAudioEl) {
+      return 'unavailable';
+    }
+
+    try {
+      voiceAudioEl.onended = null;
+      voiceAudioEl.onerror = null;
+      voiceAudioEl.muted = false;
+      voiceAudioEl.volume = 1.0;
+      voiceAudioEl.src = url;
+
+      const playPromise = voiceAudioEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        await playPromise;
+      }
+
+      if (voiceToken !== myTok) {
+        try {
+          voiceAudioEl.pause();
+        } catch (_) {}
+        return 'cancelled';
+      }
+
+      voiceUnlocked = true;
+      prologuePlaying = true;
+      state.voicePlaying = true;
+      notifyChange();
+      if (typeof onPlaying === 'function') onPlaying();
+
+      voiceAudioEl.onended = () => {
+        if (voiceToken === myTok) {
+          prologuePlaying = false;
+          state.voicePlaying = false;
+          notifyChange();
+          if (typeof onEnded === 'function') onEnded();
+        }
+      };
+      voiceAudioEl.onerror = () => {
+        if (voiceToken === myTok) {
+          prologuePlaying = false;
+          state.voicePlaying = false;
+          notifyChange();
+        }
+      };
+      return 'playing';
+    } catch (_) {
+      // Browser autoplay policy blocked unmuted playback before user gesture
+      prologuePlaying = false;
+      if (typeof onBlocked === 'function') onBlocked();
+      return 'blocked';
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -1066,8 +1217,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   function stopAllAudio(keepDrone = false) {
     clearCrossfadeTimers();
     voiceToken += 1;
+    everestWelcomeTok = 0;
+    prologuePlaying = false;
     state.voicePlaying = false;
     state.audioOn = false;
+    stopPrologueWindAudio();
     if (!keepDrone) stopDroneRotorSfx();
 
     if (voiceAudioEl) {
@@ -1149,16 +1303,15 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Choreographed Orbital Launch Audio Sequence:
-   * 0.00s: Magnetic catapult release + Twin 2D Stealth Plasma-Aerospike ignition
-   * 2.10s: Apple Keynote 124 BPM soundtrack rises softly underneath orbital flight
-   * 3.20s: 24kHz Studio AI Welcome Voice begins while soundtrack & jet auto-duck
-   * (Live Re-Entry sub-bass, Dual Sonic Boom & Airbrake wind track 28s telemetry!)
+   * Starts ONLY the Orbital Launch & Re-Entry aerospace SFX on GO → click,
+   * deferring the 124 BPM Apple Keynote BGM & Welcome Voice until Valkyrie
+   * descends into the Himalayan mountain range!
    */
-  function playDroneThenFadeToKeynote() {
+  function playOrbitalLaunchSfxOnly() {
     stopAllAudio(false);
     unlockAllAudioOnGesture();
     const myTok = ++voiceToken;
+    everestWelcomeTok = myTok;
     state.audioOn = true;
     state.voicePlaying = false;
     notifyChange();
@@ -1167,42 +1320,50 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
     if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
 
-    playDroneSpoolSfx(true);
-
-    crossfadeTimers.push(
-      setTimeout(() => {
-        if (voiceToken !== myTok) return;
-        startKeynoteBgm(0.001, 1.45, 0.26);
-      }, 2100)
-    );
-
-    crossfadeTimers.push(
-      setTimeout(() => {
-        if (voiceToken !== myTok) return;
-        startKeynoteWelcomeExperience({
-          keepDrone: true,
-          keepBgm: true,
-          existingToken: myTok
-        });
-      }, 3200)
-    );
+    playDroneSpoolSfx(false);
   }
 
-  function dispose() {
-    stopAllAudio(false);
-    try {
-      Object.keys(audioCache).forEach((k) => {
-        if (audioCache[k]) URL.revokeObjectURL(audioCache[k]);
-      });
-    } catch (_) {}
-    if (audioCtx && typeof audioCtx.close === 'function') {
-      audioCtx.close().catch(() => {});
+  /**
+   * Fades in the original 124 BPM Apple Keynote BGM as Valkyrie descends
+   * toward Mount Everest (deferred from orbital launch).
+   */
+  function startEverestKeynoteBgm() {
+    if (!state.audioOn || state.bgmActive) return;
+    startKeynoteBgm(0.001, 1.45, 0.26);
+  }
+
+  /**
+   * Begins the original 24kHz Studio AI Welcome Narration right as the
+   * spacecraft glides down into the Mount Everest mountain corridor.
+   */
+  function startEverestWelcomeNarration() {
+    if (!state.audioOn || state.voicePlaying) return;
+    const tok = everestWelcomeTok || ++voiceToken;
+    if (!state.bgmActive) {
+      startKeynoteBgm(0.001, 1.10, 0.14);
+    }
+    startKeynoteWelcomeExperience({
+      keepDrone: true,
+      keepBgm: true,
+      existingToken: tok
+    });
+  }
+
+  /**
+   * Choreographed Orbital Launch Audio Sequence (legacy immediate mode):
     }
   }
 
   return {
     unlockAllAudioOnGesture,
     prewarmWelcomeVoice,
+    prewarmPrologueVoice,
+    playPrologueNarration,
+    updatePrologueWindAudio,
+    stopPrologueWindAudio,
+    playOrbitalLaunchSfxOnly,
+    startEverestKeynoteBgm,
+    startEverestWelcomeNarration,
     playDroneSpoolSfx,
     playSonicBoomSfx,
     updateOrbitalLaunchAudio,
