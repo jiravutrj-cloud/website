@@ -16,8 +16,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 22:35';
-const MODULE_CACHE_VER = `?v=20261224-2235-${Date.now()}`;
+const BUILD_TAG = 'BUILD 22:45';
+const MODULE_CACHE_VER = `?v=20261224-2245-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.4;
 
 let THREE = null;
@@ -1477,6 +1477,8 @@ function createPaperPrologueController({
     if (Math.abs(camera.fov - targetFov) > 0.02) {
       camera.fov += (targetFov - camera.fov) * (1.0 - Math.exp(-stepDt * 5.5));
       camera.updateProjectionMatrix();
+    }
+
     if (blz > 0.002) {
       for (let b = 0; b < puffCount; b++) {
         const bp = blizzardPuffs[b];
