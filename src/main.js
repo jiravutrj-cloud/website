@@ -14,9 +14,10 @@
  */
 
 // ============================================================================
-// 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & CACHE-BUST VERSION
+// 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const MODULE_CACHE_VER = '?v=20261224-2110';
+const BUILD_TAG = 'BUILD 21:20';
+const MODULE_CACHE_VER = `?v=20261224-2120-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.2;
 
 let THREE = null;
@@ -127,7 +128,7 @@ function showInlineBootError(title, detail, lang = 'th', techReason = '') {
         <div style="display:flex;align-items:center;gap:8px;">
           <span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>
           <span style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;">
-            ORGAN CLOUD 2.0 • BOOT DIAGNOSTIC
+            ORGAN CLOUD 2.0 • BOOT DIAGNOSTIC (${BUILD_TAG})
           </span>
         </div>
         <h2 style="font-size:20px;font-weight:600;margin:0;color:#ffffff;">${title}</h2>
@@ -144,273 +145,12 @@ function showInlineBootError(title, detail, lang = 'th', techReason = '') {
       </div>
     `;
     const rb = document.getElementById('btnRetryInlineBoot');
-    if (rb) rb.addEventListener('click', () => window.location.reload());
-  } catch (_) {}
-}
-
-const uiCache = {
-  chapter: -1,
-  lens: '',
-  alt: '',
-  portalsInteractive: false,
-  camChipText: '',
-  fpvOpacity: -1
-};
-
-let engine = null;
-let camDirector = null;
-let drone = null;
-let spaceWorld = null;
-let everest = null;
-let diamondPortal = null;
-let paperPrologue = null;
-let audio = null;
-let clock = null;
-let smoothDt = 0.016;
-let smoothCruiseSpeed = 0.024;
-let toastTimer = null;
-let rafId = null;
-
-// ============================================================================
-// 2. NON-BLOCKING TOAST & BILINGUAL UI HELPERS
-// ============================================================================
-function getCopy() {
-  return state.lang === 'en' ? UI_COPY.en : UI_COPY.th;
-}
-
-function showToast(msg) {
-  try {
-    const el = document.getElementById('cinemaToast');
-    const tx = document.getElementById('cinemaToastText');
-    if (!el || !tx) return;
-    tx.textContent = String(msg || '');
-    el.classList.add('is-show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2500);
-  } catch (_) {}
-}
-
-function syncAudioBtn() {
-  const b = document.getElementById('btnAudio');
-  if (!b) return;
-  const c = getCopy();
-  const live = Boolean(state.audioOn || state.voicePlaying || state.bgmActive);
-  b.classList.toggle('is-active', live);
-  b.innerHTML = live
-    ? `<span class="hud-lbl-full">${c.audioOnFull}</span><span class="hud-lbl-short">🔊</span>`
-    : `<span class="hud-lbl-full">${c.audioOffFull}</span><span class="hud-lbl-short">🔇</span>`;
-}
-
-function syncAutoFlyBtn() {
-  const b = document.getElementById('btnAutoFly');
-  if (!b) return;
-  const c = getCopy();
-  b.classList.toggle('is-active', state.autoFly);
-  b.innerHTML = state.autoFly
-    ? `<span class="hud-lbl-full">${c.pauseFull}</span><span class="hud-lbl-short">❚❚</span>`
-    : `<span class="hud-lbl-full">${c.flyFull}</span><span class="hud-lbl-short">▶</span>`;
-}
-
-function syncTapVoiceHint() {
-  const chip = document.getElementById('flightVoiceChip');
-  if (!chip) return;
-  const show =
-    state.phase === 'cinema' &&
-    !state.audioOn &&
-    !state.voicePlaying &&
-    !state.bgmActive &&
-    state.progress < 0.88;
-  chip.classList.toggle('is-visible', show);
-}
-
-function updateAmbientChargeUI(pct01) {
-  const wrap = document.getElementById('ambientChargeWrap');
-  const bar = document.getElementById('chargeFillBar');
-  const pctEl = document.getElementById('chargePct');
-  const lblEl = document.getElementById('tapLaunchLabel');
-  const stEl = document.getElementById('chargeStateLabel');
-  if (!wrap) return;
-
-  const p = Math.max(0, Math.min(1, pct01));
-  wrap.style.setProperty('--chg', p.toFixed(3));
-  if (bar) bar.style.width = `${(p * 100).toFixed(1)}%`;
-  if (pctEl) pctEl.textContent = `${Math.round(p * 100)}%`;
-
-  const c = getCopy();
-  if (p >= 1.0 && !state.chargeReady) {
-    state.chargeReady = true;
-    wrap.classList.add('is-ready');
-    if (lblEl) lblEl.textContent = c.chargeHintReady;
-  } else if (p < 1.0 && stEl) {
-    stEl.textContent = c.chargeState;
-  }
-}
-
-/**
- * Removes the legacy battery icon from #ambientChargeWrap and mounts a
- * borderless, frameless "ข้าม / SKIP" button visible until Portals open.
- */
-function setupMinimalLaunchControls() {
-  try {
-    // 1. Inject CSS to suppress the battery icon immediately & style frameless ข้าม / SKIP
-    if (!document.getElementById('coerjFramelessSkipCss')) {
-      const style = document.createElement('style');
-      style.id = 'coerjFramelessSkipCss';
-      style.textContent = `
-        #ambientChargeWrap .bat-cell,
-        #ambientChargeWrap .bat-icon,
-        #ambientChargeWrap .bat-shell,
-        #ambientChargeWrap .bat-body,
-        #ambientChargeWrap .bat-cap,
-        #ambientChargeWrap .bat-nub,
-        #ambientChargeWrap .battery-icon,
-        #ambientChargeWrap .battery-shell,
-        #ambientChargeWrap [class*="bat"],
-        #ambientChargeWrap svg {
-          display: none !important;
-          width: 0 !important;
-          margin: 0 !important;
-          padding: 0 !important;
-        }
-        #btnFramelessSkip {
-          position: fixed;
-          top: max(18px, env(safe-area-inset-top, 18px));
-          right: max(20px, env(safe-area-inset-right, 20px));
-          z-index: 95;
-          background: transparent !important;
-          border: none !important;
-          outline: none;
-          box-shadow: none !important;
-          padding: 6px 8px;
-          margin: 0;
-          color: rgba(236, 248, 255, 0.84);
-          font-family: "JetBrains Mono", "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
-          font-size: 12px;
-          font-weight: 500;
-          letter-spacing: 0.14em;
-          line-height: 1;
-          cursor: pointer;
-          user-select: none;
-          -webkit-tap-highlight-color: transparent;
-          text-shadow: 0 2px 12px rgba(2, 8, 22, 0.88);
-          transition: opacity 0.28s ease, color 0.2s ease, transform 0.22s ease;
-        }
-        #btnFramelessSkip:hover,
-        #btnFramelessSkip:focus-visible {
-          color: #ffffff;
-          transform: translateX(2px);
-        }
-        #btnFramelessSkip:active {
-          transform: scale(0.96);
-        }
-        body.cinema-active #btnFramelessSkip {
-          top: auto;
-          right: auto;
-          left: 50%;
-          bottom: max(16px, env(safe-area-inset-bottom, 16px));
-          transform: translateX(-50%);
-        }
-        body.cinema-active #btnFramelessSkip:hover,
-        body.cinema-active #btnFramelessSkip:focus-visible {
-          transform: translateX(-50%) translateY(-1px);
-        }
-        body.portals-open #btnFramelessSkip {
-          opacity: 0;
-          pointer-events: none;
-        }
-        body.prologue-active #droneTapZone {
-          opacity: 0 !important;
-          pointer-events: none !important;
-          transition: opacity 0.45s ease;
-        }
-        #prologueSoundHint {
-          position: fixed;
-          left: 50%;
-          bottom: max(28px, env(safe-area-inset-bottom, 28px));
-          transform: translateX(-50%);
-          z-index: 95;
-          background: transparent !important;
-          border: none !important;
-          outline: none;
-          box-shadow: none !important;
-          padding: 8px 12px;
-          color: rgba(242, 250, 255, 0.92);
-          font-family: "Anuphan", "JetBrains Mono", -apple-system, BlinkMacSystemFont, sans-serif;
-          font-size: 13px;
-          font-weight: 500;
-          letter-spacing: 0.06em;
-          cursor: pointer;
-          opacity: 0;
-          pointer-events: none;
-          text-shadow: 0 2px 14px rgba(2, 10, 24, 0.85);
-          transition: opacity 0.32s ease, transform 0.22s ease;
-        }
-        #prologueSoundHint.is-show {
-          opacity: 1;
-          pointer-events: auto;
-        }
-        #prologueSoundHint:hover {
-          color: #ffffff;
-          transform: translateX(-50%) translateY(-1px);
-        }
-      `;
-      document.head.appendChild(style);
-    }
-
-    // 2. Remove the battery icon container cleanly from #ambientChargeWrap DOM
-    const wrap = document.getElementById('ambientChargeWrap');
-    if (wrap) {
-      const firstCell = wrap.querySelector('.bat-cell');
-      if (firstCell) {
-        let batNode = firstCell;
-        while (
-          batNode.parentElement &&
-          batNode.parentElement !== wrap &&
-          !batNode.parentElement.querySelector(
-            '#chargeStateLabel, #chargePct, #chargeFillBar, #tapLaunchLabel'
-          )
-        ) {
-          batNode = batNode.parentElement;
-        }
-        if (batNode !== wrap) {
-          batNode.remove();
-        }
-      }
-      wrap
-        .querySelectorAll(
-          '.bat-cell, .bat-icon, .bat-shell, .bat-body, .bat-cap, .bat-nub, .battery-icon, .battery-shell, [class*="bat"], svg'
-        )
-        .forEach((el) => el.remove());
-    }
-
-    // 3. Mount frameless (ไร้กรอบ) ข้าม / SKIP button
-    if (!document.getElementById('btnFramelessSkip')) {
-      const skipBtn = document.createElement('button');
-      skipBtn.id = 'btnFramelessSkip';
-      skipBtn.type = 'button';
-      skipBtn.setAttribute('aria-label', 'ข้ามไปยังหน้าพอร์ทัล / Skip to Portals');
-      skipBtn.textContent = 'ข้าม / SKIP';
-      skipBtn.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        skipDirectlyToPortals();
+    if (rb) {
+      rb.addEventListener('click', () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('_cb', String(Date.now()));
+        window.location.replace(u.toString());
       });
-      document.body.appendChild(skipBtn);
-    }
-
-    // 4. Mount frameless tap-for-sound hint shown ONLY if browser blocks prologue autoplay
-    if (!document.getElementById('prologueSoundHint')) {
-      const hintBtn = document.createElement('button');
-      hintBtn.id = 'prologueSoundHint';
-      hintBtn.type = 'button';
-      hintBtn.textContent =
-        state.lang === 'en' ? '🔊 Tap for Narration' : '🔊 แตะเพื่อเปิดเสียงเล่าเรื่อง';
-      hintBtn.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        unlockAndStartPrologueNarration();
-      });
-      document.body.appendChild(hintBtn);
     }
   } catch (_) {}
 }
@@ -2149,7 +1889,15 @@ async function bootPortalEngine() {
   } catch (err) {
     console.error(`[organ cloud 2.0] WebGPU Ultra boot failed at [${bootStep}]:`, err);
     const isEn = state.lang === 'en';
-    const techReason = `[${bootStep}] ${(err && (err.message || String(err))) || 'Unknown initialization error'}`;
+    const rawMsg = (err && (err.message || String(err))) || 'Unknown initialization error';
+    const stackLine =
+      err && err.stack
+        ? String(err.stack)
+            .split('\n')
+            .slice(0, 3)
+            .join(' | ')
+        : '';
+    const techReason = `[${BUILD_TAG} | ${bootStep}] ${rawMsg}${stackLine ? ' — ' + stackLine : ''}`;
     showBoundaryFn(
       isEn ? 'Unable to start 3D WebGPU Engine' : 'ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้',
       isEn
