@@ -1699,8 +1699,65 @@ export function createEverestWorld({ scene, glowTex, state }) {
     inCloudTextMesh.scale.setScalar(textScale);
   }
 
+  /**
+   * WebGPU-safe Orbital -> Everest atmosphere crossfade controller.
+   * Keeps the entire Himalayan massif cleanly tucked (scale = 0.0001, zero fog)
+   * while AERO-AI X1 is inside the Orbital Space Data Center, then smoothly
+   * reveals real-DEM Everest beneath the Stratosphere Cloud Breach deck.
+   */
+  function updateOrbitalReveal({ t, cameraPos, reveal01 }) {
+    const rev = Math.max(0.0, Math.min(1.0, reveal01));
+
+    if (rev <= 0.004) {
+      himalayaGroup.scale.setScalar(0.0001);
+      sceneFog.density = 0.0;
+      sunLensRig.update(t, cameraPos, 0.0, 1.0);
+      summitPlume.update(t, 0.0, 0.0);
+      alpineSnow.update(t, cameraPos, 0.0);
+      return;
+    }
+
+    himalayaGroup.visible = true;
+    himalayaGroup.scale.setScalar(1.0);
+    everestTerrainMesh.visible = true;
+    horizonInner.mesh.visible = true;
+    horizonOuter.mesh.visible = true;
+    basinMesh.visible = true;
+
+    const fadeDark = 1.0 - rev;
+    syncAtmosphereAndMaterials({
+      sunsetStr: 1.0,
+      cobaltStr: 0.0,
+      auroraEnv: 0.0,
+      darkFactor: fadeDark
+    });
+    // Ramp Aerial Perspective depth fog smoothly in as we descend into the troposphere
+    sceneFog.density = 0.00237 * rev;
+
+    skyDomeRig.mesh.position.copy(cameraPos);
+    horizonInner.mesh.position.set(cameraPos.x, 0, cameraPos.z);
+    horizonOuter.mesh.position.set(cameraPos.x, 0, cameraPos.z);
+
+    ridgeTextMesh.visible = false;
+    panoramaTextMesh.visible = false;
+    inCloudTextMesh.visible = false;
+
+    cloudGroup.scale.setScalar(1.0);
+    for (let i = 0; i < cloudPlanes.length; i++) {
+      const cp = cloudPlanes[i];
+      cp.mesh.position.x = cp.baseX + Math.sin(t * 0.14 + cp.driftPhase) * 2.4;
+      cp.mat.opacity = cp.baseOp * rev;
+      cp.mesh.lookAt(cameraPos.x * 0.35, cp.mesh.position.y, cameraPos.z);
+    }
+
+    sunLensRig.update(t, cameraPos, 1.0, fadeDark);
+    summitPlume.update(t, rev, 1.0);
+    alpineSnow.update(t, cameraPos, rev * 0.42);
+  }
+
   function updateIdle({ t, cameraPos }) {
     himalayaGroup.visible = true;
+    himalayaGroup.scale.setScalar(1.0);
     everestTerrainMesh.visible = true;
     horizonInner.mesh.visible = true;
     horizonOuter.mesh.visible = true;
@@ -1736,6 +1793,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
   function updateCinema({ t, p, cameraPos, sunsetStr, cobaltStr, auroraEnv, darkFactor }) {
     himalayaGroup.visible = true;
+    himalayaGroup.scale.setScalar(1.0);
 
     syncAtmosphereAndMaterials({ sunsetStr, cobaltStr, auroraEnv, darkFactor });
 
@@ -1815,6 +1873,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
   return {
     himalayaGroup,
     syncResponsiveScale,
+    updateOrbitalReveal,
     updateIdle,
     updateCinema,
     dispose
