@@ -16,8 +16,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 21:40';
-const MODULE_CACHE_VER = `?v=20261224-2140-${Date.now()}`;
+const BUILD_TAG = 'BUILD 21:50';
+const MODULE_CACHE_VER = `?v=20261224-2150-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.2;
 
 let THREE = null;
@@ -294,6 +294,9 @@ function beginContinuousJourneyFromPearlGate() {
   // 1. Synchronously unlock ALL audio (Web Audio, Tone.js, HTMLAudioElement) inside GO click!
   audio?.unlockAllAudioOnGesture?.();
   state.audioOn = true;
+
+  // Start the poetic Paper Airplane Piano & Warm Strings score immediately on GO tap!
+  audio?.startPrologueCinemaBed?.();
 
   // 2. Smoothly dissolve the Pearl Ceramic Gate into the Paper Airplane Prologue
   const gate = document.getElementById('pearlCeramicGate');
@@ -722,6 +725,12 @@ function openIpModal() {
         </button>
       </div>
     </div>
+  `;
+  const closeModal = () => modal.classList.add('hidden');
+  document.getElementById('btnCloseIp')?.addEventListener('click', closeModal);
+  document.getElementById('btnOkIp')?.addEventListener('click', closeModal);
+}
+
 function triggerDroneTakeoff(withVoice = true, fromPrologueCut = false) {
   if (!fromPrologueCut && state.phase !== 'studio_idle') return;
   if (!state.chargeReady) {
@@ -1675,6 +1684,12 @@ function animateLoop() {
           !state.everestWelcomeStarted &&
           (takeoffData.takeoffStage === 'everest_entry' || u >= 0.89)
         ) {
+          state.everestWelcomeStarted = true;
+          state.pendingEverestWelcome = false;
+          audio.startEverestWelcomeNarration();
+        }
+      }
+
       if (mistVeil) {
         if (state.cutMistFade > 0.001) {
           state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.45);
