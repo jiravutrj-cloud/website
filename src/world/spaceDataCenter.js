@@ -902,7 +902,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   let isDisposed = false;
   const dockBase = SPACE_CONSTANTS.DOCK_BASE;
-  void state;
 
   const spaceGroup = new THREE.Group();
   spaceGroup.visible = true;
@@ -1024,6 +1023,18 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   (async () => {
     try {
+      // Defer 4K Earth tile streaming until the final moments of the paper prologue
+      // (u > 0.72) or studio_idle so the paper airplane glide never stutters!
+      while (
+        !isDisposed &&
+        state &&
+        state.phase === 'paper_prologue' &&
+        (state.prologueClock || 0) < (state.prologueDuration || 11.2) * 0.72
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 220));
+      }
+      if (isDisposed) return;
+
       const z2 = await streamEsriEarthZoom(
         earthTexBundle.dayCv,
         earthTexBundle.dayTex,
@@ -1038,6 +1049,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
           earthTexBundle.roughTex
         );
       }
+
+      // Pause briefly between zoom passes to keep Launch Bay locked at 60 FPS
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      if (isDisposed) return;
 
       const z3 = await streamEsriEarthZoom(
         earthTexBundle.dayCv,
@@ -1055,6 +1070,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       }
 
       if (!isMobile) {
+        await new Promise((resolve) => setTimeout(resolve, 220));
+        if (isDisposed) return;
         await streamEsriEarthZoom(
           earthTexBundle.dayCv,
           earthTexBundle.dayTex,
