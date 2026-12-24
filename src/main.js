@@ -16,8 +16,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 22:55';
-const MODULE_CACHE_VER = `?v=20261224-2255-${Date.now()}`;
+const BUILD_TAG = 'BUILD 23:15';
+const MODULE_CACHE_VER = `?v=20261224-2315-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.4;
 
 let THREE = null;
@@ -880,7 +880,8 @@ function triggerDroneTakeoff(withVoice = true, fromPrologueCut = false) {
         dt: 0.016,
         t: clock ? clock.elapsedTime : 0,
         idlePose: initDockPose,
-        chargeProgress: 1.0
+        chargeProgress: 1.0,
+        camPos: engine ? engine.camera.position : null
       });
       camDirector.captureTakeoffStart(drone.droneRig.position, true);
     } else {
@@ -1725,7 +1726,8 @@ function animateLoop() {
           dt,
           t,
           idlePose,
-          chargeProgress: state.chargeProgress
+          chargeProgress: state.chargeProgress,
+          camPos: engine.camera.position
         });
         spaceWorld.updateIdle({
           dt,
