@@ -1351,7 +1351,63 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   /**
    * Choreographed Orbital Launch Audio Sequence (legacy immediate mode):
-    }
+   *   t = 0.00s : Magnetic Catapult Release + Twin 2D Stealth Plasma Jet ignition
+   *   t = 2.00s : Fade in 124 BPM Apple Keynote BGM cleanly beneath propulsion
+   *   t = 3.20s : Duck BGM & propulsion -> Launch 24kHz Studio AI Welcome Voice
+   */
+  function playDroneThenFadeToKeynote() {
+    stopAllAudio(false);
+    unlockAllAudioOnGesture();
+    const myTok = ++voiceToken;
+    state.audioOn = true;
+    notifyChange();
+
+    const pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
+    if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
+    if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
+
+    playDroneSpoolSfx(true);
+
+    crossfadeTimers.push(
+      setTimeout(() => {
+        if (voiceToken !== myTok || !state.audioOn) return;
+        startKeynoteBgm(0.001, 1.5, 0.28);
+      }, 2000)
+    );
+
+    crossfadeTimers.push(
+      setTimeout(() => {
+        if (voiceToken !== myTok || !state.audioOn) return;
+        startKeynoteWelcomeExperience({
+          keepDrone: true,
+          keepBgm: true,
+          existingToken: myTok
+        });
+      }, 3200)
+    );
+  }
+
+  /**
+   * Cleanly stops all active audio buses, timers, Web Audio contexts, and
+   * revokes cached Blob URLs on page teardown.
+   */
+  function dispose() {
+    stopAllAudio(false);
+    try {
+      const keys = Object.keys(audioCache);
+      for (let i = 0; i < keys.length; i++) {
+        const u = audioCache[keys[i]];
+        if (u && u.startsWith('blob:')) {
+          URL.revokeObjectURL(u);
+        }
+        delete audioCache[keys[i]];
+      }
+    } catch (_) {}
+    try {
+      if (audioCtx && typeof audioCtx.close === 'function') {
+        audioCtx.close().catch(() => {});
+      }
+    } catch (_) {}
   }
 
   return {
