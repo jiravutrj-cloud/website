@@ -1506,6 +1506,9 @@ function createInstancedAlpineSnow(count, glowTex) {
  */
 export function createEverestWorld({ scene, glowTex, state }) {
   let isDisposed = false;
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
   const himalayaGroup = new THREE.Group();
   scene.add(himalayaGroup);
 
@@ -1553,12 +1556,12 @@ export function createEverestWorld({ scene, glowTex, state }) {
   himalayaGroup.add(horizonInner.mesh);
 
   // 3. Pre-Allocated Unified Real-DEM Everest Massif (Zero Mid-Flight Buffer Allocation!)
-  const segX = state.ultra ? 288 : 196;
-  const segZ = state.ultra ? 288 : 196;
+  //    Desktop Ultra: 288x288 + 4K satellite atlas | Mobile: 160x160 + 2K atlas (zero OOM!)
+  const segX = isMobile ? 160 : state.ultra ? 288 : 196;
+  const segZ = isMobile ? 160 : state.ultra ? 288 : 196;
 
   const everestGeo = createPreallocatedEverestGeometry(segX, segZ);
-  // 4096px Satellite Atlas in Ultra mode gives crisp Zoom 13/14 Google Earth FPV detail!
-  const satBundle = createInitialSatelliteCanvas(state.ultra ? 4096 : 2048);
+  const satBundle = createInitialSatelliteCanvas(!isMobile && state.ultra ? 4096 : 2048);
   const detailNormalTex = createAlpineDetailNormalTexture();
 
   // Stable PBR Material: Real ESRI Satellite Albedo + Baked Raymarched Shadow/AO Vertex Colors + Micro-Grain Normals
