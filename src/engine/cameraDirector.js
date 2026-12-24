@@ -18,8 +18,8 @@
 import * as THREE from 'three/webgpu';
 import { SPACE_CONSTANTS } from '../world/spaceDataCenter.js';
 
-// Recommended cinematic duration (seconds) for full Orbital -> Everest descent
-export const ORBITAL_TAKEOFF_DURATION = 9.6;
+// Recommended cinematic duration (seconds) for full Orbital -> Earth Plunge -> Blazing Descent -> Everest
+export const ORBITAL_TAKEOFF_DURATION = 14.5;
 
 // ============================================================================
 // 1. SMOOTH CINEMA EASING HELPERS (ZERO-NaN CLAMPED)
@@ -145,6 +145,7 @@ export function createCameraDirector({
   const tmpV5 = new THREE.Vector3();
 
   let smoothCamRoll = 0.0;
+  let lastTakeoffBand = -1;
 
   // --------------------------------------------------------------------------
   // 2C. Portrait-Safe Orbital Idle Camera Distance & Hero Drone Anchor
@@ -240,16 +241,21 @@ export function createCameraDirector({
     takeoffStartDronePos.copy(droneCurrentPos || DOCK_BASE);
     takeoffStartCamPos.copy(camera.position);
     takeoffStartLookPos.copy(currentLookPos);
+    lastTakeoffBand = -1;
   }
 
   // --------------------------------------------------------------------------
-  // 2E. Phase A2 — Rock-Steady Orbital Release -> Plasma Dive -> Propeller Morph
-  //     Timeline u ∈ [0.0 -> 1.0] (ZERO camera shake, ZERO drone vibration!)
-  //     • 0.00–0.16 : Docking clamps release, skids fold, drone pivots 180° to Earth
-  //     • 0.16–0.34 : Catapult exit past Orbital Ring + twin rear (-Z) plasma ignition
-  //     • 0.34–0.72 : Hypersonic Sci-Fi atmospheric re-entry dive (bow-shock + slipstream)
-  //     • 0.72–0.88 : Stratosphere cloud breach -> plasma off, 4 Scimitar rotors morph on
-  //     • 0.88–1.00 : Level-out & exact C2 handoff into camSpline(0.0) over Everest
+  // 2E. Phase A2 — Reference-Clip Orbital Plunge & Blazing Descent Choreography
+  //     Timeline u ∈ [0.0 -> 1.0] (14.5s — ZERO camera shake, ZERO vibration!)
+  //     • 0.00–0.14 : Space Data Center dock release, skids fold, 180° pivot
+  //     • 0.14–0.40 : [35MM ORBIT TO EARTH] Catapult launch + rear (-Z) plasma
+  //                   burn diving straight toward Earth as clouds fill screen
+  //     • 0.40–0.82 : [50MM BLAZING DESCENT] Front-low belly-up hero tracking
+  //                   inside fiery 1,800°C golden plasma sheath with 2 dramatic
+  //                   macro close-up sweeps across nose/pod & ducted shrouds
+  //     • 0.82–1.00 : [28MM EVEREST ENTRY] Cool stratosphere cloud breach,
+  //                   plasma cutoff -> 4 Scimitar rotors spool up -> seamless
+  //                   C2 handoff into Everest camSpline(0.0)
   // --------------------------------------------------------------------------
   function updateTakeoffFrame(uIn, t) {
     const u = clamp01(uIn);
@@ -261,46 +267,61 @@ export function createCameraDirector({
     const endLookPos = lookSpline.getPointAt(0.0, tmpV3);
     evalHeroDronePose(0.0, t, droneAnchorTarget, tmpV4);
 
-    // 1. Sub-Stage Mechanical & Visual Envelopes (All C2-Smooth!)
-    const clampRetract = smoother01(u / 0.12);
-    const skidsRetract = smoother01((u - 0.03) / 0.14);
-    const turnEase = smoother01((u - 0.03) / 0.14);
+    // 1. Sub-Stage Mechanical & Atmospheric Envelopes
+    const clampRetract = smoother01(u / 0.10);
+    const skidsRetract = smoother01((u - 0.02) / 0.12);
+    const turnEase = smoother01((u - 0.02) / 0.12);
 
-    // Rear (-Z) Twin Plasma Jet Burn: ignites at airlock exit -> cuts cleanly after cloud breach
-    const jetIgnite = smoother01((u - 0.17) / 0.09);
-    const jetCutoff = 1.0 - smoother01((u - 0.69) / 0.09);
+    // Earth Plunge progression (drives Planet Earth swelling to fill screen 00:05-00:15)
+    const plungeProgress = smoother01((u - 0.13) / 0.27);
+
+    // Twin Rear (-Z) Plasma Jet Thrusters: ignite at airlock exit -> extinguish on cloud breach
+    const jetIgnite = smoother01((u - 0.14) / 0.07);
+    const jetCutoff = 1.0 - smoother01((u - 0.77) / 0.08);
     const jetPower = jetIgnite * jetCutoff;
 
-    // Aero-Iris Shutters Open & 4 Scimitar Propellers Deploy smoothly after atmospheric braking
-    const propBlend = smoother01((u - 0.72) / 0.14);
-    const rpm = smoother01((u - 0.73) / 0.16);
+    // Aero-Iris Shutters Open & 4 Scimitar Propellers Deploy smoothly after re-entry cools
+    const propBlend = smoother01((u - 0.77) / 0.11);
+    const rpm = smoother01((u - 0.78) / 0.12);
 
-    // Sci-Fi Atmospheric Re-Entry Bow-Shock & Hypersonic Slipstream envelope
-    const reentryIn = sineInOut01((u - 0.35) / 0.12);
-    const reentryOut = 1.0 - sineInOut01((u - 0.62) / 0.11);
+    // Blazing Descent Fiery Golden Plasma Sheath & Warm Backdrop (u: 0.40 -> 0.82)
+    const rNorm = clamp01((u - 0.40) / 0.42);
+    const reentryIn = sineInOut01((u - 0.39) / 0.05);
+    const reentryOut = 1.0 - sineInOut01((u - 0.74) / 0.09);
     const reentryHeat = reentryIn * reentryOut;
+    const reentryBackdrop =
+      sineInOut01((u - 0.39) / 0.04) * (1.0 - sineInOut01((u - 0.77) / 0.07));
 
-    // Upper-Stratosphere Cloud Breach Deck (conceals Space -> Everest horizon crossfade)
-    const breachIn = sineInOut01((u - 0.61) / 0.09);
-    const breachOut = 1.0 - sineInOut01((u - 0.78) / 0.10);
-    const cloudBreach = breachIn * breachOut;
+    // Realistic Plasma Shield Temperature Curve matching clip (1,021°C -> 1,800°C -> 699°C)
+    let plasmaTempC = 0;
+    if (u >= 0.39 && u <= 0.85) {
+      const rampUp = smoother01((u - 0.39) / 0.09);
+      const coolDown = 1.0 - smoother01((u - 0.72) / 0.13);
+      plasmaTempC = Math.round(1800 * rampUp * (0.28 + 0.72 * coolDown));
+    }
 
-    // Deep Space / Curved Earth -> Real-DEM Everest Sky Crossfade
-    const spaceFade = 1.0 - smoother01((u - 0.62) / 0.16);
-    const everestReveal = 1.0 - spaceFade;
+    // Two clean cloud transition veils matching clip cuts:
+    // (1) Upper cloud-entry veil at u = 0.40 (00:15 -> 00:16)
+    // (2) Stratosphere cool mist veil at u = 0.82 (00:26 -> 00:28)
+    const entryVeil = Math.exp(-Math.pow((u - 0.40) / 0.026, 2.0));
+    const breachVeil = Math.exp(-Math.pow((u - 0.825) / 0.036, 2.0));
+    const cloudBreach =
+      sineInOut01((u - 0.75) / 0.07) * (1.0 - sineInOut01((u - 0.87) / 0.08));
+
+    // Space/Earth visible through u = 0.41 -> Golden Re-Entry -> Real-DEM Everest unveiled at u >= 0.80
+    const spaceFade = 1.0 - smoother01((u - 0.39) / 0.05);
+    const everestReveal = smoother01((u - 0.79) / 0.11);
 
     // 2. Drone World Trajectory along Rock-Steady Orbital Descent Spline
-    const moveProgress = clamp01((u - 0.14) / 0.86);
-    // Smooth acceleration out of launch bay, steady hypersonic dive, graceful deceleration over Everest
-    const splineS = sineInOut01(moveProgress) * 0.55 + easeInGlide(moveProgress) * 0.45;
+    const moveProgress = clamp01((u - 0.12) / 0.88);
+    const splineS = sineInOut01(moveProgress) * 0.50 + easeInGlide(moveProgress) * 0.50;
     const clampedS = clamp01(splineS);
 
     let useTangentAlign = false;
     let divePitchOffset = 0.0;
 
-    if (u < 0.15) {
-      // Levitate gently in place inside Launch Bay 01 while clamps retract & drone pivots 180°
-      const hoverLift = smoother01(u / 0.14) * 0.34;
+    if (u < 0.13) {
+      const hoverLift = smoother01(u / 0.12) * 0.34;
       droneWorldPos.set(
         takeoffStartDronePos.x,
         takeoffStartDronePos.y + hoverLift,
@@ -314,8 +335,8 @@ export function createCameraDirector({
       const lookS = Math.min(1.0, clampedS + 0.024);
       orbitalDroneSpline.getPointAt(lookS, droneLookTarget);
 
-      // Blend final 16% smoothly onto exact dynamic evalHeroDronePose(0.0, t) for zero-snap handoff
-      const handoffBlend = smoother01((u - 0.84) / 0.16);
+      // Blend final 14% smoothly onto exact dynamic evalHeroDronePose(0.0, t)
+      const handoffBlend = smoother01((u - 0.86) / 0.14);
       if (handoffBlend > 0.0001) {
         droneWorldPos.lerp(droneAnchorTarget, handoffBlend);
         droneLookTarget.lerp(tmpV4, handoffBlend);
@@ -323,72 +344,143 @@ export function createCameraDirector({
       }
     }
 
-    // 3. Rock-Steady Cinema Chase Camera Rail (Zero Shake, Zero Vibration!)
-    //    Follows cleanly behind and slightly offset from the diving drone so both
-    //    the twin rear (-Z) plasma jets AND the nose re-entry bow-shock are hero-framed!
-    if (u < 0.15) {
-      // Subtle push-in & pull-back anticipation inside the Space Data Center launch bay
-      const bayK = smoother01(u / 0.15);
+    // Build orthonormal flight basis along dive trajectory
+    orbitalDroneSpline.getTangentAt(clampedS, diveTangent).normalize();
+    diveRight.crossVectors(diveTangent, worldUp);
+    if (diveRight.lengthSq() < 0.0001) {
+      diveRight.set(1, 0, 0);
+    } else {
+      diveRight.normalize();
+    }
+    diveUp.crossVectors(diveRight, diveTangent).normalize();
+
+    // 3. Multi-Beat Reference-Clip Camera Choreography (Zero Shake, Zero Clip!)
+    let desiredFov = 40.0;
+    let band = 0; // 0 = Space/Earth Plunge, 1 = Blazing Descent Front-Low, 2 = Everest Emergence
+
+    if (u < 0.13) {
+      // Beat 1: Inside Space Data Center Launch Bay 01
+      band = 0;
+      const bayK = smoother01(u / 0.13);
       orbitalDiveCamPos.set(
         takeoffStartCamPos.x * (1.0 - bayK * 0.35),
         takeoffStartCamPos.y + bayK * 0.35,
-        takeoffStartCamPos.z + bayK * 0.85
+        takeoffStartCamPos.z + bayK * 0.75
       );
       orbitalDiveLookPos.lerpVectors(
         takeoffStartLookPos,
         tmpV5.set(DOCK_BASE.x, DOCK_BASE.y - 2.0, DOCK_BASE.z - 38.0),
         bayK
       );
-    } else {
-      orbitalDroneSpline.getTangentAt(clampedS, diveTangent).normalize();
-      diveRight.crossVectors(diveTangent, worldUp);
-      if (diveRight.lengthSq() < 0.0001) {
-        diveRight.set(1, 0, 0);
-      } else {
-        diveRight.normalize();
-      }
-      diveUp.crossVectors(diveRight, diveTangent).normalize();
-
-      // Gentle cinematic flank arc during atmospheric dive to showcase plasma jets + bow-shock
-      const diveArcEnv = Math.sin(clamp01((u - 0.22) / 0.56) * Math.PI);
-      const flankOffset = (2.35 - portraitT * 1.15) * diveArcEnv;
-      const followBack = 6.2 + portraitT * 2.4 + diveArcEnv * 1.45;
-      const followUp = 1.45 + diveArcEnv * 0.55;
+      desiredFov = 40.0;
+    } else if (u < 0.40) {
+      // Beat 2 (Clip 00:01–00:15): 35MM ORBIT TO EARTH — High trailing orbital angle
+      // framing the luminous drone streaking straight into swelling Planet Earth!
+      band = 0;
+      const pK = smoother01((u - 0.13) / 0.27);
+      const backDist = 6.2 + pK * 5.8 + portraitT * 1.8;
+      const upDist = 2.0 + pK * 3.4;
+      const sideDist = (-1.6 + pK * 2.2) * (1.0 - portraitT * 0.35);
 
       orbitalDiveCamPos
         .copy(droneWorldPos)
-        .addScaledVector(diveTangent, -followBack)
-        .addScaledVector(diveUp, followUp)
-        .addScaledVector(diveRight, flankOffset);
+        .addScaledVector(diveTangent, -backDist)
+        .addScaledVector(diveUp, upDist)
+        .addScaledVector(diveRight, sideDist);
 
-      // Keep camera gaze locked calmly slightly ahead of the drone nose toward Earth/Everest
+      // Gaze slightly ahead of the drone straight into Planet Earth's glowing cloud limb
       orbitalDiveLookPos
         .copy(droneWorldPos)
-        .addScaledVector(diveTangent, 10.5);
+        .addScaledVector(diveTangent, 16.0 + pK * 28.0);
+      desiredFov = 36.0 + pK * 6.0;
+    } else if (u < 0.825) {
+      // Beat 3 (Clip 00:16–00:26): 50MM BLAZING DESCENT — Front-Low Belly-Up Hero Shot
+      // with 2 dramatic rock-steady macro close-up sweeps across nose/pod & ducts!
+      band = 1;
+
+      // Two smooth Gaussian close-up sweep envelopes matching 00:17-00:18 and 00:24-00:25
+      const macroSweep1 = Math.exp(-Math.pow((rNorm - 0.22) / 0.095, 2.0));
+      const macroSweep2 = Math.exp(-Math.pow((rNorm - 0.72) / 0.095, 2.0));
+      const macroAmt = Math.max(macroSweep1, macroSweep2);
+
+      // Portrait-safe hero framing distance: pulls wide (~5.4u) for full X1 silhouette (00:16, 00:20-00:23, 00:26)
+      // and sweeps cleanly in (~2.35u) for dramatic macro hull/pod/duct close-ups (00:17-00:18, 00:24-00:25)
+      const heroFwd = 3.55 + portraitT * 1.55;
+      const heroBelow = -2.85 - portraitT * 0.95;
+
+      // Subtle lateral drift: right-front during Sweep 1 -> centered/left-front for Hero -> left-front for Sweep 2
+      const baseSide = Math.sin(rNorm * Math.PI * 1.65 - 0.45) * (1.35 - portraitT * 0.45);
+      const sweepSide = macroSweep1 * 0.75 - macroSweep2 * 1.15;
+
+      const fwdDist = heroFwd * (1.0 - macroAmt * 0.52) + macroAmt * 0.35;
+      const belowDist = heroBelow * (1.0 - macroAmt * 0.56);
+      const sideDist = baseSide * (1.0 - macroAmt * 0.45) + sweepSide;
+
+      orbitalDiveCamPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, fwdDist)
+        .addScaledVector(diveUp, belowDist)
+        .addScaledVector(diveRight, sideDist);
+
+      // Look steadily up at the drone's center/nose (shifts subtly onto front optical pod during macro sweeps)
+      orbitalDiveLookPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, 0.25 + macroSweep1 * 0.45 - macroSweep2 * 0.15)
+        .addScaledVector(diveRight, -macroSweep2 * 0.38);
+
+      // Crisp 50mm cinema telephoto look widening subtly to 44mm on macro sweeps
+      desiredFov = 46.0 - (1.0 - macroAmt) * 8.0 + macroAmt * 4.0;
+    } else {
+      // Beat 4 (Clip 00:27–00:30): 28MM EVEREST EMERGENCE — Rear chase emerging out of
+      // cool stratosphere mist above the snow-capped Mount Everest massif!
+      band = 2;
+      const emK = smoother01((u - 0.825) / 0.175);
+      orbitalDiveCamPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, -(6.8 + portraitT * 1.8))
+        .addScaledVector(diveUp, 1.85);
+      orbitalDiveLookPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, 14.0);
+
+      orbitalDiveCamPos.lerp(endCamPos, emK);
+      orbitalDiveLookPos.lerp(endLookPos, emK);
+      desiredFov = 42.0 - emK * 2.0;
     }
 
-    // Smooth entry blend from idle camera and smooth exit blend into Everest camSpline(0.0)
-    const exitBlend = smoother01((u - 0.84) / 0.16);
-    currentCamPos.lerpVectors(orbitalDiveCamPos, endCamPos, exitBlend);
-    currentLookPos.lerpVectors(orbitalDiveLookPos, endLookPos, exitBlend);
+    // Snap cleanly across the 2 cloud-veil cinematic cuts (zero awkward swing through hull!)
+    const isBandCut = lastTakeoffBand !== -1 && lastTakeoffBand !== band;
+    lastTakeoffBand = band;
+
+    if (isBandCut) {
+      currentCamPos.copy(orbitalDiveCamPos);
+      currentLookPos.copy(orbitalDiveLookPos);
+    } else {
+      currentCamPos.lerp(orbitalDiveCamPos, 0.28);
+      currentLookPos.lerp(orbitalDiveLookPos, 0.28);
+    }
 
     camera.position.copy(currentCamPos);
     camera.lookAt(currentLookPos);
 
-    // Subtle speed-responsive FOV breathing (40° -> 48° hypersonic dive -> 40° Everest entry)
-    const speedFovBoost = sineInOut01((u - 0.20) / 0.18) * (1.0 - sineInOut01((u - 0.68) / 0.22)) * 8.0;
-    const targetFov = getResponsiveFov(40.0 + speedFovBoost);
-    if (Math.abs(camera.fov - targetFov) > 0.02) {
+    const targetFov = getResponsiveFov(desiredFov);
+    if (isBandCut) {
+      camera.fov = targetFov;
+      camera.updateProjectionMatrix();
+    } else if (Math.abs(camera.fov - targetFov) > 0.02) {
       camera.fov += (targetFov - camera.fov) * 0.18;
       camera.updateProjectionMatrix();
     }
 
-    // Classify current orbital launch phase for telemetry HUD
+    // Classify active phase for Cinema Telemetry HUD
     let takeoffStage = 'dock_release';
-    if (u >= 0.86) takeoffStage = 'everest_entry';
-    else if (u >= 0.70) takeoffStage = 'prop_morph';
-    else if (u >= 0.36) takeoffStage = 'reentry';
-    else if (u >= 0.16) takeoffStage = 'plasma_burn';
+    if (u >= 0.83) takeoffStage = 'everest_entry';
+    else if (u >= 0.76) takeoffStage = 'prop_morph';
+    else if (u >= 0.40) takeoffStage = 'reentry';
+    else if (u >= 0.14) takeoffStage = 'earth_plunge';
+
+    // Controlled mist opacity: gentle white-gold cloud flash at u=0.40 & cool mist at u=0.825 (never whiteout)
+    const mistOpacity = Math.min(0.42, entryVeil * 0.36 + breachVeil * 0.34);
 
     return {
       dronePos: droneWorldPos,
@@ -407,13 +499,15 @@ export function createCameraDirector({
       jetPower,
       propBlend,
       rpm,
+      plungeProgress,
       reentryHeat,
+      reentryBackdrop,
+      plasmaTempC,
       cloudBreach,
       spaceFade,
       everestReveal,
       cloudRushEnv: cloudBreach,
-      // Subtle translucent white mist flash only at peak stratosphere cloud breach (never whiteout)
-      mistOpacity: Math.pow(cloudBreach, 1.4) * 0.14,
+      mistOpacity,
       takeoffStage
     };
   }
