@@ -161,7 +161,9 @@ function setupMinimalLaunchControls() {
         #ambientChargeWrap .bat-cap,
         #ambientChargeWrap .bat-nub,
         #ambientChargeWrap .battery-icon,
-        #ambientChargeWrap .battery-shell {
+        #ambientChargeWrap .battery-shell,
+        #ambientChargeWrap [class*="bat"],
+        #ambientChargeWrap svg {
           display: none !important;
           width: 0 !important;
           margin: 0 !important;
@@ -238,7 +240,7 @@ function setupMinimalLaunchControls() {
       }
       wrap
         .querySelectorAll(
-          '.bat-cell, .bat-icon, .bat-shell, .bat-body, .bat-cap, .bat-nub, .battery-icon, .battery-shell'
+          '.bat-cell, .bat-icon, .bat-shell, .bat-body, .bat-cap, .bat-nub, .battery-icon, .battery-shell, [class*="bat"], svg'
         )
         .forEach((el) => el.remove());
     }
@@ -258,16 +260,6 @@ function setupMinimalLaunchControls() {
       document.body.appendChild(skipBtn);
     }
   } catch (_) {}
-}
-
-  const c = getCopy();
-  if (p >= 1.0 && !state.chargeReady) {
-    state.chargeReady = true;
-    wrap.classList.add('is-ready');
-    if (lblEl) lblEl.textContent = c.chargeHintReady;
-  } else if (p < 1.0 && stEl) {
-    stEl.textContent = c.chargeState;
-  }
 }
 
 function applyLanguageTexts() {
@@ -510,6 +502,38 @@ function skipDirectlyToPortals() {
   syncTapVoiceHint();
   updateStoryUI(1.0, drone.getTelemetryState());
 }
+
+// ============================================================================
+// 5. ORBITAL LAUNCH TELEMETRY & EVEREST STORY HUD UPDATERS
+// ============================================================================
+function updateOrbitalTelemetryUI(takeoffData) {
+  if (!takeoffData) return;
+
+  const stage = takeoffData.takeoffStage || 'dock_release';
+  const tempC = Math.max(0, Math.round(takeoffData.plasmaTempC || 0));
+  const aoaDeg = Math.max(0, Math.round(takeoffData.aoaDegrees || 0));
+  const gLoad = Number(takeoffData.aeroLoadG || 1.0).toFixed(1);
+  const plunge = Math.max(0, Math.min(1, takeoffData.plungeProgress || 0));
+
+  let lensStr = '40MM CATAPULT • LAUNCH BAY 01';
+  let altStr = 'ALT 408 KM • LEO ORBITAL DATA CENTER';
+
+  if (stage === 'orbital_wide') {
+    lensStr = `35MM IMAX WIDE • DE-ORBIT BURN • AOA +${aoaDeg}°`;
+    altStr = `ALT ${Math.round(408 - plunge * 260)} KM • HIGH-AOA ATTITUDE`;
+  } else if (stage === 'wing_hardmount') {
+    lensStr = `45MM WING HARD-MOUNT • TPS ${tempC}°C`;
+    altStr = `ALT ${Math.round(148 - plunge * 92)} KM • MACH 18 PLASMA SHEATH`;
+  } else if (stage === 'telephoto_meteor') {
+    lensStr = `135MM TELEPHOTO • METEOR WAKE • ${tempC}°C`;
+    altStr = `ALT ${Math.round(62 - plunge * 38)} KM • HYPERSONIC DESCENT`;
+  } else if (stage === 'aerobrake_flare') {
+    lensStr = `35MM FLARE • AIRBRAKE DEPLOY • ${gLoad}G`;
+    altStr = 'ALT 14.2 KM • SONIC TRANSITION • HIMALAYAS';
+  } else if (stage === 'everest_entry') {
+    lensStr = '40MM APPROACH • EVEREST NORTH CORRIDOR';
+    altStr = 'ALT 7,450M • RONGBUK GLACIER';
+  }
 
   if (lensStr !== uiCache.lens) {
     uiCache.lens = lensStr;
