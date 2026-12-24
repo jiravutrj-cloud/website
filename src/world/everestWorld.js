@@ -936,25 +936,6 @@ async function bakeEverestTerrainAsync(
       if (isDisposedFn && isDisposedFn()) return;
     }
     const wx = posAttr.getX(i) + cx;
-    const wz = posAttr.getZ(i) + cz;
-    const wy = metersToWorldY(sampleMetersFn(wx, wz), wx, wz);
-    posAttr.setY(i, wy);
-  }
-
-  posAttr.needsUpdate = true;
-  geo.computeVertexNormals();
-  geo.computeBoundingSphere();
-
-  if (isDisposedFn && isDisposedFn()) return;
-  const normAttr = geo.attributes.normal;
-
-  // Pass 2: Soft Unified-Sun Raymarched Valley Shadows + Alpenglow Summit Lift
-  for (let i = 0; i < count; i++) {
-    if (i % chunkSize === 0 && i > 0) {
-      await yieldToMainThread();
-      if (isDisposedFn && isDisposedFn()) return;
-    }
-    const wx = posAttr.getX(i) + cx;
     const wy = posAttr.getY(i);
     const wz = posAttr.getZ(i) + cz;
     const nx = normAttr.getX(i);
@@ -1769,6 +1750,21 @@ export function createEverestWorld({ scene, glowTex, state }) {
       const [dem12, dem13] = await Promise.all([dem12Promise, dem13Promise]);
       if (isDisposed) return;
       await waitWhilePrologueActive();
+
+      const fallbackSampler = (wx, wz) =>
+        dem12 ? dem12.sampleMeters(wx, wz) : evalFallbackEverestMeters(wx, wz);
+
+      const sampleRawMeters = (wx, wz) => {
+        if (dem13) {
+          const margin = 12.0;
+          const dLeft = wx - HERO_RECT.wxMin;
+          const dRight = HERO_RECT.wxMax - wx;
+          const dTop = wz - HERO_RECT.wzMin;
+          const dBot = HERO_RECT.wzMax - wz;
+          const minEdge = Math.min(dLeft, dRight, dTop, dBot);
+          if (minEdge >= margin) {
+            return dem13.sampleMeters(wx, wz);
+          }
           if (minEdge > 0.0) {
             const t = minEdge / margin;
             const s = t * t * (3.0 - 2.0 * t);
