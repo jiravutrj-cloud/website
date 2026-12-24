@@ -1041,12 +1041,14 @@ function createContinuousWakeTubeGeo(lengthZ = 30.0, startRad = 0.72, endRad = 2
 
 /**
  * TSL Continuous Volumetric Supersonic Re-Entry Fire-Wake Shader:
- *   • pow(|N·V|, 2.1) dissolves silhouette edges cleanly to 0.000 from ALL angles
- *   • Multi-octave domain-warped FBM races continuously aft along -Z (zero gaps!)
- *   • Physically accurate thermal cooling gradient along tail length:
- *     White-Gold Trailing Core -> Roaring Amber-Orange -> Crimson -> Ionized Violet Mist
+ *   • pow(|N·V|, exp) dissolves silhouette edges cleanly to 0.000 from ALL angles
+ *   • Multi-octave domain-warped FBM races continuously aft along -Z (zero beads!)
+ *   • 3-tier thermal spectrum:
+ *       tier 0 (Inner Core)  : White-Gold -> Bright Orange laminar core
+ *       tier 1 (Mid Flame)   : Roaring turbulent Amber-Orange -> Crimson licking flames
+ *       tier 2 (Outer Plume) : Wide wispy Crimson -> Ionized Violet slipstream haze
  */
-function createTslContinuousWakeMaterial(uTime, uWakeStr, isInnerCore = false, isMobile = false) {
+function createTslContinuousWakeMaterial(uTime, uWakeStr, tier = 0, isMobile = false) {
   if (!isMobile) {
     try {
       const pUv = uv(); // pUv.y = 1 near trailing edge, 0 at far aft tail
@@ -1054,44 +1056,63 @@ function createTslContinuousWakeMaterial(uTime, uWakeStr, isInnerCore = false, i
       const V = normalize(cameraPosition.sub(positionWorld));
 
       const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      const softTubeMask = pow(max(float(0.0001), ndv), float(isInnerCore ? 1.85 : 2.35));
+      const edgePow = tier === 0 ? 1.85 : tier === 1 ? 2.15 : 2.65;
+      const softTubeMask = pow(max(float(0.0001), ndv), float(edgePow));
 
-      const flowSpeed = float(isInnerCore ? 8.2 : 6.4);
-      const uvBase = vec2(pUv.x.mul(isInnerCore ? 7.0 : 9.0), pUv.y.mul(8.5).add(uTime.mul(flowSpeed)));
-      const wX = tslFireFbm(uvBase.mul(0.85)).sub(0.5).mul(1.25);
-      const wY = tslFireFbm(uvBase.add(vec2(5.1, -3.4))).sub(0.5).mul(1.10);
+      const flowSpeed = float(tier === 0 ? 8.8 : tier === 1 ? 6.8 : 5.2);
+      const freqX = float(tier === 0 ? 6.0 : tier === 1 ? 9.5 : 12.0);
+      const freqY = float(tier === 0 ? 6.5 : tier === 1 ? 9.5 : 7.5);
+      const seedOff = vec2(float(tier * 3.7), float(-tier * 2.3));
 
-      const n1 = tslFireFbm(uvBase.add(vec2(wX.mul(0.65), wY.mul(0.45))));
-      const n2 = tslFireFbm(
-        vec2(pUv.x.mul(14.0).add(wX), pUv.y.mul(14.0).add(uTime.mul(flowSpeed.mul(1.32))).add(wY))
+      const uvBase = vec2(
+        pUv.x.mul(freqX).add(seedOff.x),
+        pUv.y.mul(freqY).add(uTime.mul(flowSpeed)).add(seedOff.y)
       );
-      const turb = n1.mul(0.62).add(n2.mul(0.38));
+      const wX = tslFireFbm(uvBase.mul(0.82)).sub(0.5).mul(tier === 1 ? 1.65 : 1.25);
+      const wY = tslFireFbm(uvBase.add(vec2(5.1, -3.4))).sub(0.5).mul(tier === 1 ? 1.45 : 1.05);
 
-      // Seamless head attachment & ragged flame-lick dissipation at far tail
-      const headFade = smoothstep(1.0, 0.87, pUv.y);
-      const tailCutoff = smoothstep(0.03, 0.44, pUv.y.add(turb.sub(0.46).mul(0.32)));
+      const n1 = tslFireFbm(uvBase.add(vec2(wX.mul(0.70), wY.mul(0.50))));
+      const n2 = tslFireFbm(
+        vec2(
+          pUv.x.mul(freqX.mul(1.85)).add(wX),
+          pUv.y.mul(freqY.mul(1.75)).add(uTime.mul(flowSpeed.mul(1.36))).add(wY)
+        )
+      );
+      const turb = n1.mul(0.58).add(n2.mul(0.42));
+
+      // Seamless head attachment & ragged turbulent flame-lick dissipation at far tail
+      const headFade = smoothstep(1.0, 0.86, pUv.y);
+      const tailCutoff = smoothstep(
+        tier === 0 ? 0.14 : 0.02,
+        tier === 0 ? 0.54 : 0.42,
+        pUv.y.add(turb.sub(0.45).mul(0.38))
+      );
       const longitudinal = headFade.mul(tailCutoff);
 
       // Authentic blackbody cooling + ionized plasma ionization along wake length
-      const heatAlong = clamp(pUv.y.mul(0.92).add(turb.mul(0.42)).sub(0.16), 0.0, 1.0);
+      const heatAlong = clamp(
+        pUv.y.mul(tier === 0 ? 1.05 : 0.88).add(turb.mul(0.46)).sub(tier === 2 ? 0.28 : 0.14),
+        0.0,
+        1.0
+      );
 
-      const cIonViolet = vec3(0.42, 0.14, 0.30);
-      const cCrimson = vec3(0.82, 0.11, 0.03);
-      const cOrange = vec3(1.00, 0.40, 0.06);
-      const cGoldWhite = vec3(1.00, 0.86, 0.56);
+      const cIonViolet = vec3(0.44, 0.14, 0.34);
+      const cCrimson = vec3(0.84, 0.10, 0.02);
+      const cOrange = vec3(1.00, 0.38, 0.05);
+      const cGoldWhite = vec3(1.00, 0.88, 0.58);
 
-      let col = mix(cIonViolet, cCrimson, smoothstep(0.06, 0.32, heatAlong));
-      col = mix(col, cOrange, smoothstep(0.28, 0.64, heatAlong));
-      col = mix(col, cGoldWhite, smoothstep(0.62, 0.94, heatAlong));
+      let col = mix(cIonViolet, cCrimson, smoothstep(0.05, 0.30, heatAlong));
+      col = mix(col, cOrange, smoothstep(0.26, 0.62, heatAlong));
+      col = mix(col, cGoldWhite, smoothstep(0.60, 0.92, heatAlong));
 
-      const pulse = float(0.92).add(sin(uTime.mul(22.0).add(pUv.y.mul(16.0))).mul(0.08));
-      const baseOp = float(isInnerCore ? 0.46 : 0.30);
-      const density = smoothstep(0.18, 0.80, turb.add(pUv.y.mul(0.26)));
+      const pulse = float(0.92).add(sin(uTime.mul(21.0 + tier * 5.0).add(pUv.y.mul(15.0))).mul(0.08));
+      const baseOp = float(tier === 0 ? 0.44 : tier === 1 ? 0.36 : 0.22);
+      const density = smoothstep(0.16, 0.78, turb.add(pUv.y.mul(0.24)));
 
       const alpha = clamp(
         softTubeMask.mul(longitudinal).mul(density).mul(uWakeStr).mul(pulse).mul(baseOp),
         0.0,
-        isInnerCore ? 0.46 : 0.30
+        tier === 0 ? 0.44 : tier === 1 ? 0.36 : 0.22
       );
 
       const mat = new THREE.MeshBasicNodeMaterial({
@@ -1101,7 +1122,7 @@ function createTslContinuousWakeMaterial(uTime, uWakeStr, isInnerCore = false, i
         blending: THREE.AdditiveBlending,
         fog: false
       });
-      mat.colorNode = col.mul(isInnerCore ? 1.18 : 0.98);
+      mat.colorNode = col.mul(tier === 0 ? 1.20 : tier === 1 ? 1.06 : 0.92);
       mat.opacityNode = alpha;
       return { mat, isTsl: true };
     } catch (err) {
