@@ -16,8 +16,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 23:40';
-const MODULE_CACHE_VER = `?v=20261224-2340-${Date.now()}`;
+const BUILD_TAG = 'BUILD 23:45';
+const MODULE_CACHE_VER = `?v=20261224-2345-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.4;
 
 let THREE = null;
