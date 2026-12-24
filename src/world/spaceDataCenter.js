@@ -428,6 +428,103 @@ function createStratosphereCloudTexture(seed) {
   return tex;
 }
 
+/**
+ * Generates crisp translucent Supersonic / Ultrasonic Mach Shockwave Cone &
+ * Prandtl-Glauert atmospheric pressure condensation texture (radial shock rings
+ * + vapor shear streaks — zero hard polygonal edges!).
+ */
+function createMachShockConeTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 512;
+  cv.height = 512;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 512, 512);
+
+  // Leading crisp white-cyan compression front (v=0) -> trailing expanding vapor wave (v=1)
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.00, 'rgba(235, 250, 255, 0.00)');
+  g.addColorStop(0.08, 'rgba(255, 255, 255, 0.92)');
+  g.addColorStop(0.18, 'rgba(186, 236, 255, 0.68)');
+  g.addColorStop(0.42, 'rgba(140, 214, 255, 0.28)');
+  g.addColorStop(0.76, 'rgba(165, 224, 255, 0.10)');
+  g.addColorStop(1.00, 'rgba(165, 224, 255, 0.00)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Fine supersonic acoustic compression ripple bands
+  for (let r = 0; r < 5; r++) {
+    const ry = 42 + r * 58;
+    const band = ctx.createLinearGradient(0, ry - 14, 0, ry + 14);
+    band.addColorStop(0.0, 'rgba(255, 255, 255, 0.0)');
+    band.addColorStop(0.5, `rgba(232, 248, 255, ${(0.34 - r * 0.05).toFixed(2)})`);
+    band.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(0, ry - 14, 512, 28);
+  }
+
+  // Aerodynamic shear vapor filaments streaming aft
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 48; i++) {
+    const x = (i / 48) * 512 + (hash2D(i, 6.1) - 0.5) * 10;
+    const w = 2 + hash2D(i, 2.9) * 8;
+    const sg = ctx.createLinearGradient(0, 18, 0, 470);
+    sg.addColorStop(0.0, 'rgba(255, 255, 255, 0.0)');
+    sg.addColorStop(0.16, 'rgba(240, 252, 255, 0.24)');
+    sg.addColorStop(0.65, 'rgba(186, 232, 255, 0.08)');
+    sg.addColorStop(1.0, 'rgba(186, 232, 255, 0.0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(x, 18, w, 452);
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates radial Prandtl-Glauert transonic condensation disc texture wrapping
+ * cleanly around the Stealth wings during high-speed atmospheric punch.
+ */
+function createVaporDiscTexture() {
+  const size = 256;
+  const cv = document.createElement('canvas');
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+
+  for (let py = 0; py < size; py++) {
+    const ny = (py / (size - 1)) * 2.0 - 1.0;
+    for (let px = 0; px < size; px++) {
+      const nx = (px / (size - 1)) * 2.0 - 1.0;
+      const r = Math.hypot(nx, ny);
+      const ang = Math.atan2(ny, nx);
+
+      // Donut pressure ring around fuselage (inner clear ~0.24, bright peak ~0.52, soft outer fade 0.94)
+      const innerCut = Math.max(0, Math.min(1, (r - 0.22) / 0.16));
+      const outerFade = Math.max(0, Math.min(1, 1.0 - (r - 0.44) / 0.50));
+      const ringEnv = innerCut * outerFade * outerFade;
+      const wisps = 0.62 + 0.38 * fbm2D(Math.cos(ang) * 3.5 + 4.1, Math.sin(ang) * 3.5 + r * 4.0, 3);
+
+      const idx = (py * size + px) * 4;
+      d[idx] = 236;
+      d[idx + 1] = 248;
+      d[idx + 2] = 255;
+      d[idx + 3] = Math.round(ringEnv * wisps * 220);
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 // ============================================================================
 // 3. RAYLEIGH EARTH ATMOSPHERE LIMB SHELL (SAFE TSL + AUTOMATIC FALLBACK)
 // ============================================================================
@@ -496,6 +593,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const earthTex = createOrbitalEarthTexture();
   const bowShockTex = createPlasmaBowShockTexture();
   const blazingSkyTex = createBlazingDescentSkyTexture();
+  const machConeTex = createMachShockConeTexture();
+  const vaporDiscTex = createVaporDiscTexture();
   const cloudTexA = createStratosphereCloudTexture(2.1);
   const cloudTexB = createStratosphereCloudTexture(6.7);
 
@@ -952,10 +1051,137 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const noseHeatSprite = new THREE.Sprite(noseHeatMat);
-  noseHeatSprite.position.set(0, 0.04, 1.56);
-  noseHeatSprite.scale.set(3.2, 2.2, 1);
+  noseHeatSprite.position.set(0, -0.18, 1.62);
+  noseHeatSprite.scale.set(3.4, 2.3, 1);
   noseHeatSprite.renderOrder = 5;
   reentryRig.add(noseHeatSprite);
+
+  // Long Blazing Meteor Fire Wake (18-unit glowing plasma stream trailing behind
+  // Valkyrie along -velocity so the Distant Sky-Plunge shot looks epic from afar!)
+  const meteorWakePts = [
+    new THREE.Vector2(1.45,   0.60),
+    new THREE.Vector2(1.92,  -1.80),
+    new THREE.Vector2(1.65,  -5.60),
+    new THREE.Vector2(1.12, -10.80),
+    new THREE.Vector2(0.45, -16.50),
+    new THREE.Vector2(0.05, -21.00)
+  ];
+  const meteorWakeGeo = new THREE.LatheGeometry(meteorWakePts, 28);
+  meteorWakeGeo.rotateX(Math.PI / 2);
+
+  const meteorWakeMat = new THREE.MeshBasicMaterial({
+    map: bowShockTex,
+    color: 0xff9b44,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    fog: false,
+    depthWrite: false
+  });
+  const meteorWakeMesh = new THREE.Mesh(meteorWakeGeo, meteorWakeMat);
+  meteorWakeMesh.scale.setScalar(0.0001);
+  meteorWakeMesh.renderOrder = 4;
+  reentryRig.add(meteorWakeMesh);
+
+  const meteorCoreMat = new THREE.MeshBasicMaterial({
+    map: bowShockTex,
+    color: 0xffe4a8,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    fog: false,
+    depthWrite: false
+  });
+  const meteorCoreMesh = new THREE.Mesh(meteorWakeGeo, meteorCoreMat);
+  meteorCoreMesh.scale.setScalar(0.0001);
+  meteorCoreMesh.renderOrder = 4;
+  reentryRig.add(meteorCoreMesh);
+
+  // Supersonic / Ultrasonic Mach Shockwave Cone + Prandtl-Glauert Vapor Disc
+  // (Permanently mounted — scaled cleanly from 0.0001 during Shot 4 Sky Plunge!)
+  const sonicGroup = new THREE.Group();
+  sonicGroup.visible = true;
+  sonicGroup.scale.setScalar(0.0001);
+  reentryRig.add(sonicGroup);
+
+  // 1. Primary Supersonic Mach Cone angled back from Stealth nose & leading edges
+  const machConePts = [
+    new THREE.Vector2(0.08,  2.25),
+    new THREE.Vector2(1.45,  0.85),
+    new THREE.Vector2(3.15, -1.10),
+    new THREE.Vector2(5.10, -3.55),
+    new THREE.Vector2(6.95, -6.10)
+  ];
+  const machConeGeo = new THREE.LatheGeometry(machConePts, 48);
+  machConeGeo.rotateX(Math.PI / 2);
+
+  const machConeMat = new THREE.MeshBasicMaterial({
+    map: machConeTex,
+    color: 0xdff5ff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    fog: false,
+    depthWrite: false
+  });
+  const machConeMesh = new THREE.Mesh(machConeGeo, machConeMat);
+  machConeMesh.renderOrder = 5;
+  sonicGroup.add(machConeMesh);
+
+  // 2. Secondary Wing-Leading-Edge Mach Compression Cone
+  const machCone2Mat = new THREE.MeshBasicMaterial({
+    map: machConeTex,
+    color: 0xa5e4ff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    fog: false,
+    depthWrite: false
+  });
+  const machCone2Mesh = new THREE.Mesh(machConeGeo, machCone2Mat);
+  machCone2Mesh.position.set(0, 0, -1.25);
+  machCone2Mesh.scale.set(0.82, 0.82, 0.85);
+  machCone2Mesh.renderOrder = 5;
+  sonicGroup.add(machCone2Mesh);
+
+  // 3. Prandtl-Glauert Transonic Vapor Condensation Disc wrapping the Stealth wings
+  const vaporDiscMat = new THREE.MeshBasicMaterial({
+    map: vaporDiscTex,
+    color: 0xf0f9ff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.NormalBlending,
+    side: THREE.DoubleSide,
+    fog: false,
+    depthWrite: false
+  });
+  const vaporDiscMesh = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 8.8), vaporDiscMat);
+  vaporDiscMesh.position.set(0, 0, -0.35);
+  vaporDiscMesh.renderOrder = 5;
+  sonicGroup.add(vaporDiscMesh);
+
+  // 4. Three Pulsing Ultrasonic Acoustic Shockwave Rings Slamming Aft
+  const sonicRings = [];
+  for (let sr = 0; sr < 3; sr++) {
+    const srMat = new THREE.MeshBasicMaterial({
+      color: sr === 0 ? 0xffffff : 0x7dd3fc,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      fog: false,
+      depthWrite: false
+    });
+    const srMesh = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.065, 10, 56), srMat);
+    srMesh.renderOrder = 5;
+    sonicGroup.add(srMesh);
+    sonicRings.push({ mesh: srMesh, mat: srMat, offset: sr / 3.0 });
+  }
+
+  const tmpLookTarget = new THREE.Vector3();
 
   // Hypersonic Fiery Amber-Gold Atmospheric Slipstream & Glowing Embers (InstancedMesh)
   const streakCount = state.ultra ? 120 : 68;
@@ -1087,12 +1313,14 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     blazingSkyDome.scale.setScalar(0.0001);
     blazingSkyMat.opacity = 0.0;
     reentryRig.scale.setScalar(0.0001);
+    sonicGroup.scale.setScalar(0.0001);
     breachCloudGroup.scale.setScalar(0.0001);
   }
 
   /**
-   * Updates all orbital, atmospheric re-entry, and stratosphere cloud breach
-   * elements during Phase A (`takeoff`: Space Data Center -> Earth Plunge -> Blazing Descent -> Everest).
+   * Updates all orbital, NASA High-AoA atmospheric re-entry, blazing meteor
+   * fire wake, supersonic Mach shockwave cone, and stratosphere cloud elements
+   * during Phase A (`takeoff`).
    */
   function updateLaunch({
     dt,
@@ -1100,16 +1328,30 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     cameraPos,
     dronePos,
     droneQuat,
+    velDir = null,
     clampRetract = 1.0,
     plungeProgress = 0.0,
     reentryHeat = 0.0,
+    meteorTail = 0.0,
+    sonicShock = 0.0,
     reentryBackdrop = 0.0,
     cloudBreach = 0.0,
     spaceFade = 1.0
   }) {
     const sf = Math.max(0.0, Math.min(1.0, spaceFade));
     const rb = Math.max(0.0, Math.min(1.0, reentryBackdrop));
-    if (sf <= 0.004 && rb <= 0.004 && cloudBreach <= 0.004 && reentryHeat <= 0.004) {
+    const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
+    const mTail = Math.max(0.0, Math.min(1.0, meteorTail));
+    const sShock = Math.max(0.0, Math.min(1.0, sonicShock));
+
+    if (
+      sf <= 0.004 &&
+      rb <= 0.004 &&
+      cloudBreach <= 0.004 &&
+      heat <= 0.004 &&
+      mTail <= 0.004 &&
+      sShock <= 0.004
+    ) {
       hideForEverest();
       return;
     }
@@ -1167,42 +1409,117 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const stationVis = Math.max(0.0, Math.min(1.0, 1.0 - (stationDist - 120.0) / 85.0)) * sf;
     updateStationDetails(t, clampRetract, 1.0, stationVis);
 
-    // 4. Fiery Golden-Amber Blazing Descent Plasma Heat Shield & Slipstream
-    const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
-    if (heat > 0.01 && dronePos && droneQuat) {
+    // 4. Velocity-Aligned NASA Bow-Shock, Blazing Meteor Fire Wake & Mach Shock Cone
+    //    Aligning reentryRig to TRUE flight velocity (velDir) ensures plasma & Mach
+    //    cones stream physically opposite the flight path even during NASA 38° High-AoA!
+    const fxActive = heat > 0.01 || mTail > 0.01 || sShock > 0.01;
+    if (fxActive && dronePos) {
       reentryRig.scale.setScalar(1.0);
       reentryRig.position.copy(dronePos);
-      reentryRig.quaternion.copy(droneQuat);
-
-      // Smooth plasma flow texture scroll rearward (-Z) with zero jitter
-      bowShockTex.offset.y = (t * 2.8) % 1.0;
-      shockOuterMesh.rotation.z = t * 0.85;
-      shockInnerMesh.rotation.z = -t * 1.15;
-
-      // Balanced glowing plasma dome opacities: rich fiery drama with crisp drone silhouette!
-      const pulse = 0.93 + 0.07 * Math.sin(t * 8.0);
-      shockOuterMat.opacity = 0.44 * heat * pulse;
-      shockInnerMat.opacity = 0.30 * heat;
-      noseHeatMat.opacity = 0.36 * heat * pulse;
-      streakMat.opacity = 0.36 * heat;
-
-      for (let i = 0; i < streakCount; i++) {
-        const st = streakSeeds[i];
-        const zCycle = (st.phase + t * st.speed) % 1.0;
-        // Streaks & glowing embers flow strictly past the drone from nose (+Z) to tail (-Z)
-        const lz = 11.0 - zCycle * 28.0;
-        streakDummy.position.set(st.x, st.y, lz);
-        streakDummy.scale.set(1.0, 1.0, st.lenScale * (0.6 + heat * 1.5));
-        streakDummy.updateMatrix();
-        streakMesh.setMatrixAt(i, streakDummy.matrix);
+      if (velDir && velDir.lengthSq() > 0.001) {
+        tmpLookTarget.copy(dronePos).add(velDir);
+        reentryRig.lookAt(tmpLookTarget);
+      } else if (droneQuat) {
+        reentryRig.quaternion.copy(droneQuat);
       }
-      streakMesh.instanceMatrix.needsUpdate = true;
+
+      // 4A. Detached Blunt-Body Plasma Bow-Shock & Fiery Slipstream Embers
+      if (heat > 0.01) {
+        bowShockTex.offset.y = (t * 3.1) % 1.0;
+        shockOuterMesh.rotation.z = t * 0.85;
+        shockInnerMesh.rotation.z = -t * 1.15;
+
+        const pulse = 0.92 + 0.08 * Math.sin(t * 9.0);
+        shockOuterMesh.scale.set(1.05, 0.96, 1.05);
+        shockInnerMesh.scale.set(0.88, 0.84, 0.94);
+        shockOuterMat.opacity = 0.42 * heat * pulse;
+        shockInnerMat.opacity = 0.28 * heat;
+        noseHeatMat.opacity = 0.34 * heat * pulse;
+        streakMat.opacity = 0.34 * heat;
+
+        for (let i = 0; i < streakCount; i++) {
+          const st = streakSeeds[i];
+          const zCycle = (st.phase + t * st.speed) % 1.0;
+          const lz = 10.5 - zCycle * 30.0;
+          streakDummy.position.set(st.x, st.y, lz);
+          streakDummy.scale.set(1.0, 1.0, st.lenScale * (0.65 + heat * 1.65));
+          streakDummy.updateMatrix();
+          streakMesh.setMatrixAt(i, streakDummy.matrix);
+        }
+        streakMesh.instanceMatrix.needsUpdate = true;
+      } else {
+        shockOuterMat.opacity = 0.0;
+        shockInnerMat.opacity = 0.0;
+        noseHeatMat.opacity = 0.0;
+        streakMat.opacity = 0.0;
+      }
+
+      // 4B. Long Blazing Meteor Fire Wake (dramatically visible in Distant Sky Plunge!)
+      if (mTail > 0.01) {
+        const flicker = 0.92 + 0.08 * Math.sin(t * 14.0);
+        meteorWakeMesh.scale.set(1.0 + mTail * 0.35, 1.0 + mTail * 0.35, (0.45 + mTail * 0.72) * flicker);
+        meteorWakeMesh.rotation.z = t * 1.25;
+        meteorWakeMat.opacity = 0.38 * mTail * flicker;
+
+        meteorCoreMesh.scale.set(0.55 + mTail * 0.20, 0.55 + mTail * 0.20, (0.35 + mTail * 0.60) * flicker);
+        meteorCoreMesh.rotation.z = -t * 1.65;
+        meteorCoreMat.opacity = 0.32 * mTail;
+      } else {
+        meteorWakeMesh.scale.setScalar(0.0001);
+        meteorCoreMesh.scale.setScalar(0.0001);
+        meteorWakeMat.opacity = 0.0;
+        meteorCoreMat.opacity = 0.0;
+      }
+
+      // 4C. Supersonic / Ultrasonic Mach Shockwave Cone + Prandtl-Glauert Vapor Disc
+      if (sShock > 0.01) {
+        sonicGroup.scale.setScalar(1.0);
+        machConeTex.offset.y = (t * 2.8) % 1.0;
+
+        const conePulse = 0.94 + 0.06 * Math.sin(t * 16.0);
+        machConeMesh.scale.set(0.88 + sShock * 0.24, 0.88 + sShock * 0.24, 1.0);
+        machConeMesh.rotation.z = t * 0.75;
+        machConeMat.opacity = 0.44 * sShock * conePulse;
+
+        machCone2Mesh.rotation.z = -t * 1.1;
+        machCone2Mat.opacity = 0.30 * sShock;
+
+        // Prandtl-Glauert condensation collar around the Stealth wings
+        vaporDiscMesh.scale.setScalar((0.72 + sShock * 0.42) * conePulse);
+        vaporDiscMesh.rotation.z = t * 0.45;
+        vaporDiscMat.opacity = 0.56 * sShock;
+
+        // Ultrasonic compression rings rippling rapidly rearward across fuselage
+        for (let sr = 0; sr < sonicRings.length; sr++) {
+          const ring = sonicRings[sr];
+          const cyc = (t * 2.2 + ring.offset) % 1.0;
+          ring.mesh.position.set(0, 0, 1.6 - cyc * 7.8);
+          ring.mesh.scale.setScalar(0.32 + cyc * 2.15);
+          ring.mat.opacity = Math.sin(cyc * Math.PI) * 0.46 * sShock;
+        }
+      } else {
+        sonicGroup.scale.setScalar(0.0001);
+        machConeMat.opacity = 0.0;
+        machCone2Mat.opacity = 0.0;
+        vaporDiscMat.opacity = 0.0;
+        for (let sr = 0; sr < sonicRings.length; sr++) {
+          sonicRings[sr].mat.opacity = 0.0;
+        }
+      }
     } else {
       reentryRig.scale.setScalar(0.0001);
+      meteorWakeMesh.scale.setScalar(0.0001);
+      meteorCoreMesh.scale.setScalar(0.0001);
+      sonicGroup.scale.setScalar(0.0001);
       shockOuterMat.opacity = 0.0;
       shockInnerMat.opacity = 0.0;
       noseHeatMat.opacity = 0.0;
       streakMat.opacity = 0.0;
+      meteorWakeMat.opacity = 0.0;
+      meteorCoreMat.opacity = 0.0;
+      machConeMat.opacity = 0.0;
+      machCone2Mat.opacity = 0.0;
+      vaporDiscMat.opacity = 0.0;
     }
 
     // 5. Stratosphere Cloud Breach Deck (drone punches through into Everest sunset)
@@ -1241,6 +1558,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       earthTex.dispose();
       bowShockTex.dispose();
       blazingSkyTex.dispose();
+      machConeTex.dispose();
+      vaporDiscTex.dispose();
       cloudTexA.dispose();
       cloudTexB.dispose();
       spaceRoot.traverse((obj) => {
