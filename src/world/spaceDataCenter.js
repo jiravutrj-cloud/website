@@ -11,16 +11,9 @@
  *           server-rack walls, overhead strip lighting & magnetic catapult deck;
  *           a towering 4K/2K Real-Satellite Earth streamed live from ESRI World
  *           Imagery (with Web Mercator polar-cap closure, ocean specular map,
- *           3D rotating cloud deck, and Unified Single-Sun Rayleigh limb); and
- *           the NASA High-AoA +36° Windward Volumetric Real Fire system:
- *             • Edge-dissolved TSL Bow-Shock Sheath (pow(|N·V|, 2.55), ZERO hard
- *               dome edges) masked to the windward RCC belly so the dorsal Pearl
- *               Ceramic hull stays razor-sharp
- *             • 3-Layer Continuous TSL Volumetric Fire-Wake (ZERO beaded spheres)
- *               flowing aft from nose/tail with real blackbody fire spectrum
- *             • 110 Velocity-Aligned 3D Cross-Ribbon Ablation Ember Streaks
- *             • 28 Soft Cloud-Cluster Prandtl-Glauert Vapor Rings (ZERO hard cone)
- *           100% WebGPU & Mobile safe (scale(0.0001) tuck, try/catch TSL fallbacks).
+ *           3D rotating cloud deck, and Analytical Perspective Rayleigh Halo
+ *           that stays smooth on both mobile & desktop); and the NASA High-AoA
+ *           +36° Windward Volumetric Real Fire + 3-Layer Continuous Fire-Wake.
  * ============================================================================
  */
 
@@ -47,7 +40,7 @@ import {
   max
 } from 'three/tsl';
 
-// Exact local copy of UNIFIED_SUN_DIR (+0.76, +0.27, -0.34) — zero cross-module cache risk
+// Exact local copy of UNIFIED_SUN_DIR (+0.76, +0.27, -0.34)
 const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
 export const SPACE_CONSTANTS = Object.freeze({
@@ -117,15 +110,10 @@ async function runBatchedSettled(tasks, concurrency = 8, isDisposedFn = null) {
   return results;
 }
 
-/**
- * Pre-allocates the 4K/2K Equirectangular Earth canvas, Ocean Specular Roughness
- * canvas, and 3D Trade-Wind Cloud Deck canvas before live ESRI tiles stream in.
- */
 function createSatelliteEarthTextures(isMobile = false) {
   const w = isMobile ? 2048 : 4096;
   const h = isMobile ? 1024 : 2048;
 
-  // 1. Day/Surface Satellite Canvas
   const dayCv = document.createElement('canvas');
   dayCv.width = w;
   dayCv.height = h;
@@ -147,7 +135,6 @@ function createSatelliteEarthTextures(isMobile = false) {
   dayTex.anisotropy = isMobile ? 4 : 12;
   dayTex.needsUpdate = true;
 
-  // 2. Ocean vs Land Specular Roughness Canvas (updated automatically from ESRI pixels)
   const roughW = isMobile ? 512 : 1024;
   const roughH = isMobile ? 256 : 512;
   const roughCv = document.createElement('canvas');
@@ -162,7 +149,6 @@ function createSatelliteEarthTextures(isMobile = false) {
   roughTex.wrapT = THREE.ClampToEdgeWrapping;
   roughTex.needsUpdate = true;
 
-  // 3. 3D Rotating Atmospheric Cloud Deck Canvas
   const cloudW = isMobile ? 1024 : 2048;
   const cloudH = isMobile ? 512 : 1024;
   const cloudCv = document.createElement('canvas');
@@ -198,10 +184,6 @@ function createSatelliteEarthTextures(isMobile = false) {
   return { dayCv, dayTex, roughCv, roughTex, cloudTex };
 }
 
-/**
- * Extracts a smooth water-vs-land roughness map from streamed ESRI satellite pixels
- * so deep oceans catch realistic orbital sunlight glints while continents stay matte.
- */
 function updateEarthRoughnessFromSatellite(dayCv, roughCv, roughTex) {
   try {
     const rw = roughCv.width;
@@ -215,11 +197,9 @@ function updateEarthRoughnessFromSatellite(dayCv, roughCv, roughTex) {
       const r = d[i];
       const g = d[i + 1];
       const b = d[i + 2];
-      // Deep ocean pixels have dominant blue channel and lower red reflectance
       const oceanScore = Math.max(0.0, Math.min(1.0, (b - r - 8) / 38.0));
       const darkWater = r < 68 && g < 92 && b > 40 ? 1.0 : 0.0;
       const waterMask = Math.max(oceanScore * 0.85, darkWater * 0.72);
-      // Water roughness ≈ 0.34 (glossy sun glint), Land roughness ≈ 0.88 (matte rock/forest)
       const roughByte = Math.round((0.88 - waterMask * 0.54) * 255);
       d[i] = roughByte;
       d[i + 1] = roughByte;
@@ -232,11 +212,6 @@ function updateEarthRoughnessFromSatellite(dayCv, roughCv, roughTex) {
   } catch (_) {}
 }
 
-/**
- * Streams live ESRI World Imagery satellite tiles into the Equirectangular Earth
- * canvas, seamlessly closing the Web Mercator polar caps (±85.05° -> ±90°) so
- * zero white/grey polar circle ever appears!
- */
 async function streamEsriEarthZoom(
   canvas,
   texture,
@@ -327,13 +302,8 @@ async function streamEsriEarthZoom(
 }
 
 // ============================================================================
-// 2. PROCEDURAL TEXTURES: LAUNCH BAY SERVER WALLS, REAL FIRE & EMBER STREAKS
+// 2. PROCEDURAL TEXTURES: LAUNCH BAY SERVER WALLS, REAL FIRE & RAYLEIGH HALO
 // ============================================================================
-
-/**
- * Generates high-density Space Data Center server rack LED wall texture for
- * Launch Bay 01 (glowing cyan/teal blade activity strips on matte obsidian).
- */
 function createServerRackWallTexture() {
   const w = 1024;
   const h = 512;
@@ -352,7 +322,6 @@ function createServerRackWallTexture() {
     ctx.fillStyle = '#071122';
     ctx.fillRect(xBase + 3, 12, colW - 6, h - 24);
 
-    // Blade servers stacked vertically
     for (let row = 0; row < 32; row++) {
       const y = 20 + row * 15;
       const active = spaceHash2D(c * 3.1, row * 7.3);
@@ -378,11 +347,6 @@ function createServerRackWallTexture() {
   return tex;
 }
 
-/**
- * Generates an edge-safe photorealistic Blackbody Fire Flame texture with
- * generous 28px transparent margin and NO mipmaps so sprites never clip into
- * hard rectangular boxes!
- */
 function createRealFireFlameTexture() {
   const size = 256;
   const cv = document.createElement('canvas');
@@ -399,7 +363,6 @@ function createRealFireFlameTexture() {
       const u = px / (size - 1);
       const nx = u * 2.0 - 1.0;
 
-      // Strict circular edge-safe fade leaving >=28px pure zero-alpha border
       const rawR = Math.hypot(nx, ny);
       const edgeT = Math.max(0.0, Math.min(1.0, (0.76 - rawR) / 0.36));
       const edgeSafe = edgeT * edgeT * (3.0 - 2.0 * edgeT);
@@ -420,7 +383,6 @@ function createRealFireFlameTexture() {
         Math.min(1.0, coreMask * (0.64 + wisp * 0.44) * edgeSafe)
       );
 
-      // Authentic Blackbody Fire Palette: crimson -> amber -> gold -> white-hot
       const r = Math.round(Math.min(255, 198 + heat * 57));
       const g = Math.round(Math.min(255, heat * heat * 238));
       const b = Math.round(Math.min(255, Math.pow(heat, 3.2) * 185));
@@ -443,10 +405,6 @@ function createRealFireFlameTexture() {
   return tex;
 }
 
-/**
- * Generates a fine needle-sharp Ablation Ember Streak texture (white-hot head,
- * fading amber tail) mapped onto velocity-aligned 3D crossed ribbon meshes.
- */
 function createMicroEmberStreakTexture() {
   const cv = document.createElement('canvas');
   cv.width = 64;
@@ -474,10 +432,6 @@ function createMicroEmberStreakTexture() {
   return tex;
 }
 
-/**
- * Generates a soft translucent cloud-puff texture for Prandtl-Glauert vapor
- * shock clusters (replaces hard triangular ConeGeometry skirts completely!).
- */
 function createVaporClusterTexture() {
   const size = 128;
   const cv = document.createElement('canvas');
@@ -497,15 +451,56 @@ function createVaporClusterTexture() {
   return tex;
 }
 
-/**
- * Generates a high-precision 1024×1024 Analytical Rayleigh Atmospheric Limb
- * Halo texture with true exponential altitude falloff + solar crescent glow:
- *   • +X (right) = Sunlit limb (MASTER_SUN_VEC) with luminous sky-cyan & subtle
- *     golden terminator scattering
- *   • -X (left)  = Night limb fading smoothly to whisper-thin dark airglow
- *   • r = 0.76   = Exact perspective horizon circle of Earth -> decays smoothly
- *     to pure 0.0 alpha before r = 0.98 (ZERO hard edges on mobile or desktop!)
- */
+function createContinuousWakeFallbackTex() {
+  const w = 256;
+  const h = 512;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+
+  for (let py = 0; py < h; py++) {
+    const v = 1.0 - py / (h - 1);
+    const headFade = Math.max(0.0, Math.min(1.0, (1.0 - v) / 0.12));
+    const tailFade = Math.pow(Math.max(0.0, Math.min(1.0, v / 0.85)), 1.35);
+    const env = headFade * tailFade;
+
+    for (let px = 0; px < w; px++) {
+      const u = px / w;
+      const theta = u * Math.PI * 2.0;
+      const streak =
+        0.58 +
+        0.24 * Math.sin(theta * 3.0 + v * 14.0) +
+        0.18 * Math.cos(theta * 5.0 - v * 22.0 + Math.sin(v * 9.0));
+      const heat = Math.max(0.0, Math.min(1.0, Math.pow(v, 0.72) * streak));
+
+      const r = Math.round(Math.min(255, 195 + heat * 60));
+      const g = Math.round(Math.min(255, heat * 148 + Math.pow(heat, 2.2) * 92));
+      const b = Math.round(Math.min(255, Math.pow(heat, 3.0) * 185));
+      const a = Math.round(Math.max(0.0, Math.min(1.0, env * streak)) * 225);
+
+      const idx = (py * w + px) * 4;
+      d[idx] = r;
+      d[idx + 1] = g;
+      d[idx + 2] = b;
+      d[idx + 3] = a;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function createEarthRayleighHaloTexture() {
   const size = 1024;
   const cv = document.createElement('canvas');
@@ -538,18 +533,15 @@ function createEarthRayleighHaloTexture() {
         continue;
       }
 
-      // Directional sunlight factor aligned to +X (rotated dynamically toward MASTER_SUN_VEC)
       const cosSun = nx / Math.max(0.0001, r);
       const sunDay = smoothstep01(-0.34, 0.56, cosSun);
       const terminator = Math.exp(-Math.pow((cosSun + 0.04) / 0.25, 2.0));
       const sunWeight = 0.14 + 0.86 * sunDay;
 
-      // Normalized altitude above Earth's geometric horizon (0 at limb -> 1 in deep space)
       const h = Math.max(0.0, (r - rEdge) / (rOuter - rEdge));
       const innerGuard = smoothstep01(0.68, 0.745, r);
       const outerZero = smoothstep01(rOuter, 0.89, r);
 
-      // True multi-layer exponential Rayleigh density profile (NASA ISS / Interstellar curve)
       const innerRim = Math.exp(-h * 11.8);
       const midGlow = Math.exp(-h * 4.5);
       const outerHalo = Math.exp(-h * 2.15) * (1.0 - h) * (1.0 - h);
@@ -560,7 +552,6 @@ function createEarthRayleighHaloTexture() {
         outerZero *
         sunWeight;
 
-      // Color blend: pale ice-cyan horizon -> rich Rayleigh azure -> deep cobalt -> black space
       const wInner = innerRim * 0.62;
       const wMid = midGlow * 0.52;
       const wOuter = outerHalo * 0.28;
@@ -570,7 +561,6 @@ function createEarthRayleighHaloTexture() {
       let cg = (239 * wInner + 162 * wMid + 74 * wOuter) / wSum;
       let cb = (255 * wInner + 255 * wMid + 196 * wOuter) / wSum;
 
-      // Subtle warm golden atmospheric scatter right at the day/night terminator arc
       const termMix = terminator * innerRim * 0.34;
       cr = cr * (1.0 - termMix) + 255 * termMix;
       cg = cg * (1.0 - termMix) + 196 * termMix;
@@ -622,12 +612,8 @@ function tslFireFbm(coord) {
   return n1.mul(0.64).add(n2.mul(0.36));
 }
 
-/**
- * Creates a lightweight FrontSide Fresnel inner-surface Rayleigh veil hugging
- * Earth's curved horizon. Wrapped in try/catch and returns null on fallback
- * so a flat solid blue sphere is NEVER rendered on mobile!
- */
-function createInnerSurfaceLimbMaterial(uSpaceFade) {
+function createInnerSurfaceLimbMaterial(uSpaceFade, isMobile = false) {
+  if (isMobile) return null;
   try {
     const N = normalize(normalWorld);
     const V = normalize(cameraPosition.sub(positionWorld));
@@ -664,28 +650,7 @@ function createInnerSurfaceLimbMaterial(uSpaceFade) {
     return null;
   }
 }
-  }
 
-  return {
-    mat: new THREE.MeshBasicMaterial({
-      color: 0x4ea8ff,
-      transparent: true,
-      opacity: 0.22,
-      blending: THREE.AdditiveBlending,
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false
-    }),
-    isTsl: false
-  };
-}
-
-/**
- * Edge-Dissolved Windward Volumetric Bow-Flame Shader:
- *   • Multiplies grazing angles by pow(|N·V|, 2.55) so silhouette edges vanish
- *   • Masks strictly to the windward underside/nose (sin(u*2π) <= 0.15) so the
- *     dorsal Pearl Ceramic spine stays completely clean and crisp!
- */
 function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
   if (!isMobile) {
     try {
@@ -695,12 +660,10 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
       const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
       const edgeDissolve = pow(max(float(0.0001), ndv), float(2.55));
 
-      // pUv.y = 1.0 at nose tip -> 0.0 aft; flows smoothly rearward as uTime grows
       const flowUv = vec2(pUv.x.mul(5.5), pUv.y.mul(5.2).add(uTime.mul(8.2)));
       const warpX = tslFireFbm(flowUv).sub(0.5).mul(1.35);
       const turb = tslFireFbm(flowUv.add(vec2(warpX, uTime.mul(2.4))));
 
-      // Circumferential windward mask: sin(u*2π) < 0 is belly/windward, > 0 is dorsal
       const sinTheta = sin(pUv.x.mul(6.283185));
       const bellyMask = smoothstep(0.38, -0.35, sinTheta);
       const noseFull = smoothstep(0.68, 0.96, pUv.y);
@@ -738,13 +701,6 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
   return { mat: null, isTsl: false };
 }
 
-/**
- * 3-Layer Continuous TSL Volumetric Fire-Wake Shader (ZERO Beaded Spheres!):
- *   • pUv.y = 1.0 at spacecraft tail (z = 0) -> 0.0 far aft (z = -lengthZ)
- *   • Adding uTime * flowSpeed scrolls turbulent fire filaments smoothly aftward!
- *   • Tier 0: white-gold incandescent core | Tier 1: turbulent amber flame
- *     | Tier 2: crimson smoke & outer ionized violet plasma halo
- */
 function createTslContinuousWakeMaterial(uTime, uWakeStr, tier = 0, isMobile = false) {
   if (!isMobile) {
     try {
@@ -777,7 +733,6 @@ function createTslContinuousWakeMaterial(uTime, uWakeStr, tier = 0, isMobile = f
       );
       const turb = n1.mul(0.58).add(n2.mul(0.42));
 
-      // Smooth fade right behind hull (uv.y = 1.0) & organic turbulent fade at tail (uv.y = 0.0)
       const headFade = smoothstep(1.0, 0.88, pUv.y);
       const tailCutoff = smoothstep(
         tier === 0 ? 0.16 : 0.02,
@@ -841,7 +796,7 @@ function createParabolicBowShockGeo(noseZ, lengthZ, flareX, flareY) {
   const indices = [];
 
   for (let i = 0; i <= segsZ; i++) {
-    const t = i / segsZ; // 0 = nose tip (uv.y = 1.0), 1 = aft edge (uv.y = 0.0)
+    const t = i / segsZ;
     const z = noseZ - t * lengthZ;
     const env = Math.pow(t, 0.62);
     const rx = 0.20 + env * flareX;
@@ -874,11 +829,6 @@ function createParabolicBowShockGeo(noseZ, lengthZ, flareX, flareY) {
   return geo;
 }
 
-/**
- * Creates a continuous aftward-flaring fire-wake tube where:
- *   • z = 0        -> uv.y = 1.0 (hot incandescent head right behind aircraft)
- *   • z = -lengthZ -> uv.y = 0.0 (fading turbulent tail far aft)
- */
 function createContinuousWakeTubeGeo(lengthZ, radius, flare) {
   const segsZ = 28;
   const segsR = 20;
@@ -887,7 +837,7 @@ function createContinuousWakeTubeGeo(lengthZ, radius, flare) {
   const indices = [];
 
   for (let i = 0; i <= segsZ; i++) {
-    const s = i / segsZ; // 0 = head at z=0 (uv.y=1), 1 = far aft tail at z=-lengthZ (uv.y=0)
+    const s = i / segsZ;
     const z = -s * lengthZ;
     const r = radius * (0.58 + Math.pow(s, 0.72) * flare);
 
@@ -918,19 +868,11 @@ function createContinuousWakeTubeGeo(lengthZ, radius, flare) {
   return geo;
 }
 
-/**
- * Creates a velocity-aligned crossed-ribbon geometry along local Z so ablation
- * ember streaks always align strictly parallel to the hypersonic flight path
- * from every camera angle (Wing Hard-Mount, Wide Earth & 135mm Telephoto!).
- */
 function createCrossedEmberGeo() {
   const w = 0.055;
   const halfL = 0.5;
-  // Two orthogonal quads intersecting along the Z axis (length 1.0 along Z)
   const positions = new Float32Array([
-    // Horizontal quad (XZ plane)
     -w, 0, -halfL,   w, 0, -halfL,   w, 0,  halfL,  -w, 0,  halfL,
-    // Vertical quad (YZ plane)
      0, -w, -halfL,  0, w, -halfL,   0, w,  halfL,   0, -w, halfL
   ]);
   const uvs = new Float32Array([
@@ -1019,7 +961,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     dockBase.y - earthRadius - 24.0,
     dockBase.z - 255.0
   );
-  // Tilted to frame Asia / South Asia / Himalayan plateau cleanly across the horizon
   earthGroup.rotation.set(0.54, 0.28, 0.0);
   spaceGroup.add(earthGroup);
 
@@ -1054,8 +995,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   const uSpaceFade = uniform(1.0);
 
-  // Inner FrontSide Fresnel atmospheric haze across Earth's curved surface (zero solid ring!)
-  const innerLimbMat = createInnerSurfaceLimbMaterial(uSpaceFade);
+  const innerLimbMat = createInnerSurfaceLimbMaterial(uSpaceFade, isMobile);
   if (innerLimbMat) {
     const innerLimbMesh = new THREE.Mesh(
       new THREE.SphereGeometry(earthRadius + 1.15, isMobile ? 72 : 96, isMobile ? 48 : 72),
@@ -1065,7 +1005,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     earthGroup.add(innerLimbMesh);
   }
 
-  // Exact Analytical Perspective Outer Rayleigh Horizon Halo (100% Mobile & Desktop Safe!)
   const atmoHaloTex = createEarthRayleighHaloTexture();
   const atmoHaloMat = new THREE.MeshBasicMaterial({
     map: atmoHaloTex,
@@ -1082,6 +1021,29 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   atmoHaloMesh.frustumCulled = false;
   atmoHaloMesh.renderOrder = 2;
   spaceGroup.add(atmoHaloMesh);
+
+  (async () => {
+    try {
+      const z2 = await streamEsriEarthZoom(
+        earthTexBundle.dayCv,
+        earthTexBundle.dayTex,
+        2,
+        () => isDisposed
+      );
+      if (isDisposed) return;
+      if (z2 > 0) {
+        updateEarthRoughnessFromSatellite(
+          earthTexBundle.dayCv,
+          earthTexBundle.roughCv,
+          earthTexBundle.roughTex
+        );
+      }
+
+      const z3 = await streamEsriEarthZoom(
+        earthTexBundle.dayCv,
+        earthTexBundle.dayTex,
+        3,
+        () => isDisposed
       );
       if (isDisposed) return;
       if (z3 > 0) {
@@ -1132,14 +1094,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const railCyanMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
   const railTealMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
 
-  // Towering Glowing Server Rack Walls (Port & Starboard)
   [-1, 1].forEach((side) => {
     const wall = new THREE.Mesh(new THREE.BoxGeometry(0.65, 8.6, 36.0), serverWallMat);
     wall.position.set(side * 8.4, 0.8, -6.0);
     bayGroup.add(wall);
   });
 
-  // Floor & Overhead Ceiling Shell
   const floorDeck = new THREE.Mesh(new THREE.BoxGeometry(17.4, 0.4, 36.0), deckDarkMat);
   floorDeck.position.set(0, -2.78, -6.0);
   bayGroup.add(floorDeck);
@@ -1148,14 +1108,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   ceilingDeck.position.set(0, 5.2, -6.0);
   bayGroup.add(ceilingDeck);
 
-  // Overhead Cyan Lighting Strips
   for (let cl = 0; cl < 5; cl++) {
     const lightBar = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 0.18), railCyanMat);
     lightBar.position.set(0, 4.92, 5.0 - cl * 5.4);
     bayGroup.add(lightBar);
   }
 
-  // Twin Magnetic Catapult Rails + Crossbars
   [-2.55, 2.55].forEach((rx) => {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 32.0), railCyanMat);
     rail.position.set(rx, -2.54, -5.0);
@@ -1171,7 +1129,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     bayGroup.add(bar);
   }
 
-  // Retractable Magnetic Launch Clamps flanking Valkyrie
   const launchClamps = [];
   [-1, 1].forEach((side) => {
     const clampArm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.26, 0.52), railCyanMat);
@@ -1180,7 +1137,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     launchClamps.push({ mesh: clampArm, side });
   });
 
-  // Launch Bay HUD Banner
   const bannerCv = document.createElement('canvas');
   bannerCv.width = 1024;
   bannerCv.height = 192;
@@ -1221,7 +1177,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   reentryRig.scale.setScalar(0.0001);
   scene.add(reentryRig);
 
-  // Child group locked to Valkyrie's +36° High-AoA hull attitude
   const hullFireGroup = new THREE.Group();
   reentryRig.add(hullFireGroup);
 
@@ -1246,7 +1201,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
 
-  // Edge-dissolved parabolic windward bow-shock sheath hugging RCC nose & belly
   let fireBowSheathMesh = null;
   if (tslFireBundle.isTsl && tslFireBundle.mat) {
     fireBowSheathMesh = new THREE.Mesh(
@@ -1259,7 +1213,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     hullFireGroup.add(fireBowSheathMesh);
   }
 
-  // 3-Layer Continuous TSL Volumetric Fire-Wake (ZERO beaded spheres!)
   let wakeCoreInnerMesh = null;
   let wakeCoreMidMesh = null;
   let wakeCoreOuterMesh = null;
@@ -1303,7 +1256,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     reentryRig.add(wakeMobileFallbackMesh);
   }
 
-  // Tight stagnation heat glow hugging the RCC nose cap (never floats ahead!)
   const noseHeatMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0xffd79a,
@@ -1319,7 +1271,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   noseHeatSprite.renderOrder = 4;
   hullFireGroup.add(noseHeatSprite);
 
-  // Subtle under-belly orange thermal bloom
   const atmoHeatBloomMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0xff7b29,
@@ -1334,7 +1285,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   atmoHeatBloom.renderOrder = 3;
   hullFireGroup.add(atmoHeatBloom);
 
-  // 36 Windward Real-Fire Flame Tongues licking the underside & leading edges
   const flameTex = createRealFireFlameTexture();
   const flameTongueCount = isMobile ? 20 : 36;
   const flameTongues = [];
@@ -1361,7 +1311,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     });
   }
 
-  // 110 Velocity-Aligned 3D Crossed-Ribbon Ablation Ember Streaks (Single Draw Call!)
   const emberTex = createMicroEmberStreakTexture();
   const emberCount = isMobile ? 56 : 110;
   const emberGeo = createCrossedEmberGeo();
@@ -1394,7 +1343,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   }
   const emberDummy = new THREE.Object3D();
 
-  // 28 Soft Cloud-Cluster Prandtl-Glauert Vapor Rings (NO hard ConeGeometry skirt!)
   const vaporTex = createVaporClusterTexture();
   const vaporCount = isMobile ? 16 : 28;
   const vaporClusters = [];
@@ -1415,7 +1363,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     vaporClusters.push({ sprite: sp, mat: vMat, ang });
   }
 
-  // Reusable scratch objects (ZERO per-frame GC allocations)
   const alignDummy = new THREE.Object3D();
   const tmpVelNorm = new THREE.Vector3();
   const tmpDroneQuat = new THREE.Quaternion();
@@ -1424,11 +1371,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const tmpHaloUp = new THREE.Vector3();
   const tmpHaloBasis = new THREE.Matrix4();
 
-  /**
-   * Places the 1024×1024 exponential Rayleigh Halo onto Earth's exact analytical
-   * perspective horizon plane facing the camera, rotated so its sunlit arc tracks
-   * MASTER_SUN_VEC cleanly on both mobile portrait and desktop widescreen!
-   */
   function updateEarthAtmosphere(cameraPos, sf) {
     if (!cameraPos || sf <= 0.01) {
       atmoHaloMesh.scale.setScalar(0.0001);
@@ -1444,16 +1386,15 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       return;
     }
 
-    tmpCamToEarth.divideScalar(dist); // unit vector u from Earth center -> camera
+    tmpCamToEarth.divideScalar(dist);
     const rRatio = earthRadius / dist;
-    const planeDistFromCenter = earthRadius * rRatio; // R^2 / d
+    const planeDistFromCenter = earthRadius * rRatio;
     const horizonRadius = earthRadius * Math.sqrt(Math.max(0.0001, 1.0 - rRatio * rRatio));
 
     atmoHaloMesh.position
       .copy(earthGroup.position)
       .addScaledVector(tmpCamToEarth, planeDistFromCenter);
 
-    // Align halo's local +X axis toward projected MASTER_SUN_VEC and +Z toward camera
     const sunDotU = MASTER_SUN_VEC.dot(tmpCamToEarth);
     tmpSunProj.copy(MASTER_SUN_VEC).addScaledVector(tmpCamToEarth, -sunDotU);
     if (tmpSunProj.lengthSq() < 0.0001) {
@@ -1465,7 +1406,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     tmpHaloBasis.makeBasis(tmpSunProj, tmpHaloUp, tmpCamToEarth);
     atmoHaloMesh.quaternion.setFromRotationMatrix(tmpHaloBasis);
 
-    // Horizon circle sits at rEdge = 0.76 of texture half-size -> exact scale = r_h / 0.76
     const planeHalfSize = horizonRadius / 0.76;
     atmoHaloMesh.scale.set(planeHalfSize, planeHalfSize, 1.0);
     atmoHaloMat.opacity = 0.92 * sf;
@@ -1542,7 +1482,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       reentryRig.scale.setScalar(1.0);
       reentryRig.position.copy(dronePos);
 
-      // Twist-free deterministic velocity alignment (+Z = velDir, -Z = aft fire wake)
       if (velDir && velDir.lengthSq() > 0.0001) {
         tmpVelNorm.copy(velDir).normalize();
         alignDummy.position.set(0, 0, 0);
@@ -1553,7 +1492,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         reentryRig.quaternion.copy(droneQuat);
       }
 
-      // Lock windward hull fire group cleanly to Valkyrie's +36° High-AoA attitude
       if (droneQuat) {
         tmpDroneQuat.copy(droneQuat);
         hullFireGroup.quaternion
@@ -1586,7 +1524,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       );
       atmoHeatBloomMat.opacity = Math.min(0.16, 0.15 * hSq);
 
-      // Windward flame tongues stay strictly beneath belly/leading edges (dorsal stays crisp)
       for (let i = 0; i < flameTongueCount; i++) {
         const ft = flameTongues[i];
         const lp = (ft.phase + t * ft.speed) % 1.0;
@@ -1619,7 +1556,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
           wakeFallbackMat.opacity = Math.min(0.48, wakeStrength * 0.44);
         }
 
-        // 110 Velocity-Aligned 3D Ember Streaks streaming straight aft along -Z
         emberInstancedMesh.scale.setScalar(1.0);
         emberMat.opacity = Math.min(0.80, wakeStrength * 0.76);
         const wakeSpanZ = 22.0 + mTail * 14.0;
@@ -1653,7 +1589,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         emberMat.opacity = 0.0;
       }
 
-      // Soft Prandtl-Glauert Vapor Cloud Cluster Ring (ZERO hard cone skirt!)
       if (shock > 0.02) {
         const ringRad = 3.6 + shock * 4.2;
         for (let v = 0; v < vaporCount; v++) {
