@@ -220,7 +220,8 @@ function createPreallocatedRealEarthTextures(isMobile = false) {
     const v = py / (tmpH - 1);
     const lat = (0.5 - v) * Math.PI;
     const cosLat = Math.max(0.06, Math.cos(lat));
-    const polarCap = Math.max(0.0, (Math.abs(v - 0.5) - 0.41) / 0.09);
+    // Only Antarctica (South Pole, v > 0.89) has a solid ice sheet; North Pole is dark Arctic Ocean!
+    const southPolarIce = Math.max(0.0, (v - 0.89) / 0.11);
 
     for (let px = 0; px < tmpW; px++) {
       const u = px / (tmpW - 1);
@@ -253,11 +254,11 @@ function createPreallocatedRealEarthTextures(isMobile = false) {
         }
       }
 
-      if (polarCap > 0.01) {
-        const pc = Math.min(1.0, polarCap * 1.35);
-        r = r * (1 - pc) + 235 * pc;
-        g = g * (1 - pc) + 242 * pc;
-        b = b * (1 - pc) + 252 * pc;
+      if (southPolarIce > 0.01) {
+        const pc = Math.min(1.0, southPolarIce * 1.2);
+        r = r * (1 - pc) + 226 * pc;
+        g = g * (1 - pc) + 236 * pc;
+        b = b * (1 - pc) + 248 * pc;
       }
 
       const idx = (py * tmpW + px) * 4;
@@ -400,8 +401,9 @@ async function streamEsriEarthTilesIntoEquirectangular(
 
     const px0 = (tx / n) * cw;
     const px1 = ((tx + 1) / n) * cw;
-    const py0 = ((90.0 - latNorth) / 180.0) * ch;
-    const py1 = ((90.0 - latSouth) / 180.0) * ch;
+    // Extend polar-most Web Mercator rows seamlessly to ±90° so ZERO white polar circle appears!
+    const py0 = ty === 0 ? 0.0 : ((90.0 - latNorth) / 180.0) * ch;
+    const py1 = ty === n - 1 ? ch : ((90.0 - latSouth) / 180.0) * ch;
 
     const pw = px1 - px0;
     const ph = py1 - py0;
@@ -847,31 +849,36 @@ function createRealFireFlameTexture(seedVal = 1.0, elongated = false) {
       const ridge = 1.0 - Math.abs(fbm2 * 2.0 - 1.0);
       const flameField = baseMask * (0.48 + fbm1 * 0.62 + ridge * 0.28);
 
-      const temp = Math.max(0.0, Math.min(1.0, (flameField - 0.24) / 0.70));
+      // Strict unwarped circular vignette guarantees ZERO visible square sprite borders at close range!
+      const rawR = Math.hypot(nx, ny);
+      const edgeT = Math.max(0.0, Math.min(1.0, (0.94 - rawR) / 0.44));
+      const edgeSafe = edgeT * edgeT * (3.0 - 2.0 * edgeT);
+
+      const temp = Math.max(0.0, Math.min(1.0, ((flameField - 0.26) / 0.68) * edgeSafe));
 
       let r = 0;
       let g = 0;
       let b = 0;
       if (temp > 0.001) {
-        if (temp < 0.30) {
-          const k = temp / 0.30;
-          r = 95 + k * 145;
-          g = 12 + k * 42;
+        if (temp < 0.34) {
+          const k = temp / 0.34;
+          r = 92 + k * 146;
+          g = 10 + k * 42;
           b = 2 + k * 6;
-        } else if (temp < 0.64) {
-          const k = (temp - 0.30) / 0.34;
-          r = 240 + k * 15;
-          g = 54 + k * 126;
-          b = 8 + k * 34;
+        } else if (temp < 0.68) {
+          const k = (temp - 0.34) / 0.34;
+          r = 238 + k * 17;
+          g = 52 + k * 124;
+          b = 8 + k * 32;
         } else {
-          const k = (temp - 0.64) / 0.36;
+          const k = (temp - 0.68) / 0.32;
           r = 255;
-          g = 180 + k * 70;
-          b = 42 + k * 185;
+          g = 176 + k * 74;
+          b = 40 + k * 188;
         }
       }
 
-      const alpha = Math.max(0.0, Math.min(1.0, Math.pow(temp, 0.85) * 1.12));
+      const alpha = Math.max(0.0, Math.min(1.0, Math.pow(temp, 0.92) * edgeSafe * 1.05));
 
       const idx = (py * size + px) * 4;
       d[idx] = Math.round(r);
@@ -978,38 +985,37 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
       );
 
       const nMain = tslFireFbm(flowUv1.add(vec2(warpX.mul(0.6), 0.0)));
-      const nFine = tslFireFbm(flowUv2);
-      const turb = clamp(nMain.mul(0.62).add(nFine.mul(0.46)), 0.0, 1.0);
-
-      // Ragged flame-lick trailing cutoff (zero straight line at the rear!)
-      const raggedAft = smoothstep(0.04, 0.56, pUv.y.add(turb.sub(0.45).mul(0.42)));
-      const noseStag = smoothstep(0.18, 0.96, pUv.y);
+      // Ragged flame-lick trailing cutoff + smooth nose-tip fade (ZERO lathe apex pinch dot!)
+      const raggedAft = smoothstep(0.06, 0.54, pUv.y.add(turb.sub(0.45).mul(0.40)));
+      const poleClear = float(1.0).sub(smoothstep(0.92, 0.995, pUv.y));
+      const noseStag = smoothstep(0.18, 0.90, pUv.y);
       const heatField = clamp(
-        noseStag.mul(0.72).add(turb.mul(0.56)).sub(0.16),
+        noseStag.mul(0.72).add(turb.mul(0.56)).sub(0.18),
         0.0,
         1.0
       );
 
       // True Blackbody Fire Ramp (Crimson -> Fiery Orange -> Gold -> White-Hot)
-      const cCrimson = vec3(0.78, 0.08, 0.02);
-      const cOrange = vec3(1.00, 0.34, 0.04);
-      const cGold = vec3(1.00, 0.78, 0.24);
-      const cWhite = vec3(1.00, 0.97, 0.88);
+      const cCrimson = vec3(0.74, 0.07, 0.02);
+      const cOrange = vec3(1.00, 0.32, 0.03);
+      const cGold = vec3(1.00, 0.74, 0.22);
+      const cWhite = vec3(1.00, 0.96, 0.86);
 
       let fireCol = mix(cCrimson, cOrange, smoothstep(0.12, 0.45, heatField));
       fireCol = mix(fireCol, cGold, smoothstep(0.42, 0.74, heatField));
       fireCol = mix(fireCol, cWhite, smoothstep(0.72, 0.96, heatField));
 
-      const flicker = float(0.88).add(sin(uTime.mul(27.0).add(pUv.x.mul(12.0))).mul(0.12));
+      const flicker = float(0.90).add(sin(uTime.mul(27.0).add(pUv.x.mul(12.0))).mul(0.10));
       const alpha = clamp(
         softCoreMask
           .mul(raggedAft)
-          .mul(smoothstep(0.18, 0.82, turb.add(noseStag.mul(0.32))))
+          .mul(poleClear)
+          .mul(smoothstep(0.20, 0.84, turb.add(noseStag.mul(0.30))))
           .mul(uHeat)
           .mul(flicker)
-          .mul(0.72),
+          .mul(0.48),
         0.0,
-        0.74
+        0.48
       );
 
       const mat = new THREE.MeshBasicNodeMaterial({
@@ -1019,7 +1025,7 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
         blending: THREE.AdditiveBlending,
         fog: false
       });
-      mat.colorNode = fireCol.mul(1.25);
+      mat.colorNode = fireCol.mul(1.08);
       mat.opacityNode = alpha;
       return { mat, isTsl: true };
     } catch (err) {
@@ -1030,13 +1036,14 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
   return { mat: null, isTsl: false };
 }
 
-function createParabolicBowShockGeo(lenBack = 2.8, lenFront = 2.24, maxRad = 1.92, expCurve = 0.60) {
+function createParabolicBowShockGeo(lenBack = 2.45, lenFront = 2.18, maxRad = 1.62, expCurve = 0.58) {
   const pts = [];
   const steps = 20;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const z = -lenBack + t * (lenBack + lenFront);
-    const rad = Math.pow(Math.max(0.001, 1.0 - t), expCurve) * maxRad;
+    // Keep slight open radius at nose apex (0.14) to eliminate dark lathe normal pinch dot!
+    const rad = Math.max(0.14, Math.pow(Math.max(0.001, 1.0 - t), expCurve) * maxRad);
     pts.push(new THREE.Vector2(rad, z));
   }
   const geo = new THREE.LatheGeometry(pts, 40);
@@ -1274,8 +1281,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   // --------------------------------------------------------------------------
   const earthGroup = new THREE.Group();
   earthGroup.position.copy(SPACE_CONSTANTS.EARTH_CENTER);
-  // Subtle axial tilt places the Himalayas (28°N) squarely beneath orbital descent!
-  earthGroup.rotation.x = 0.14;
+  // Tilt Earth cleanly toward camera so mid-latitude Eurasia/Himalayas fill the Launch Bay view
+  // and the North Pole sits cleanly over the far back horizon!
+  earthGroup.rotation.x = 0.54;
   spaceGroup.add(earthGroup);
 
   const earthSegW = isMobile ? 48 : 80;
@@ -1466,17 +1474,27 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   // --------------------------------------------------------------------------
   // 6D. PHOTOREALISTIC IMAX VOLUMETRIC REAL-FIRE RE-ENTRY RIG
-  //     • TSL Edge-Dissolved Volumetric Bow-Flame Core (pow(|N·V|, 2.55) -> zero rim!)
-  //     • 36 Turbulent Blackbody Real-Fire Nose & Wing-Edge Licking Flame Tongues
-  //     • 64 Layered Volumetric Supersonic Fire-Plume & Dark Ember Wake Billows
-  //     • 110 Razor-Fine Photographic Incandescent Ablation Micro-Embers
-  //     • Organic Volumetric Prandtl-Glauert Vapor Cloud Collar (zero hard cone!)
-  //     • High-Altitude Blowing Alpine Snow-Mist Aerobraking Shear
+  //     • hullFireGroup (locked to Valkyrie's exact +36° pitched airframe!):
+  //         - Windward RCC belly & nose stagnation glow (TRUE impact point!)
+  //         - TSL Edge-Dissolved Windward Bow-Flame hugging underside & nose
+  //         - 36 Windward Real-Fire Flame Tongues licking under RCC belly &
+  //           swept wing leading edges — keeping dorsal Pearl Ceramic clean!
+  //     • reentryRig (aligned to flight velocity vector velDir):
+  //         - 64 Cohesive Supersonic Fire-Plume & Dark Ember Wake Billows
+  //         - 110 Razor-Fine Photographic Incandescent Ablation Micro-Embers
+  //         - Organic Volumetric Prandtl-Glauert Vapor Cloud Collar
+  //         - High-Altitude Blowing Alpine Snow-Mist Aerobraking Shear
   // --------------------------------------------------------------------------
   const reentryRig = new THREE.Group();
   reentryRig.visible = true;
   reentryRig.scale.setScalar(0.0001);
   spaceGroup.add(reentryRig);
+
+  // Airframe-locked Windward Fire Group (hugs the actual +36° pitched RCC nose, belly & wing edges!)
+  const hullFireGroup = new THREE.Group();
+  hullFireGroup.visible = true;
+  hullFireGroup.scale.setScalar(0.0001);
+  spaceGroup.add(hullFireGroup);
 
   const uFireTime = uniform(0.0);
   const uFireHeat = uniform(0.0);
@@ -1485,18 +1503,20 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   let fireBowSheathMesh = null;
   if (tslFireBundle.isTsl && tslFireBundle.mat) {
     fireBowSheathMesh = new THREE.Mesh(
-      createParabolicBowShockGeo(2.8, 2.24, 1.92, 0.60),
+      createParabolicBowShockGeo(2.45, 2.18, 1.62, 0.58),
       tslFireBundle.mat
     );
-    fireBowSheathMesh.position.set(0, -0.15, 0.16);
+    // Hugs the windward lower RCC belly & nose tip — flattened vertically so dorsal spine stays clear!
+    fireBowSheathMesh.position.set(0, -0.22, 0.14);
+    fireBowSheathMesh.rotation.x = 0.24;
     fireBowSheathMesh.renderOrder = 4;
-    reentryRig.add(fireBowSheathMesh);
+    hullFireGroup.add(fireBowSheathMesh);
   }
 
-  // Soft Stagnation Core Glow & Atmospheric Heat Bloom (ZERO sharp borders!)
+  // Exact Windward Stagnation Core Glow locked onto RCC Nose Tip (+2.04) & Forward Belly!
   const noseHeatMat = new THREE.SpriteMaterial({
     map: glowTex,
-    color: 0xffc878,
+    color: 0xffd28a,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -1504,10 +1524,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const noseHeatSprite = new THREE.Sprite(noseHeatMat);
-  noseHeatSprite.position.set(0, -0.26, 2.02);
-  noseHeatSprite.scale.set(3.2, 2.0, 1);
+  noseHeatSprite.position.set(0, -0.10, 2.02);
+  noseHeatSprite.scale.set(1.85, 1.05, 1);
   noseHeatSprite.renderOrder = 4;
-  reentryRig.add(noseHeatSprite);
+  hullFireGroup.add(noseHeatSprite);
 
   const atmoHeatBloomMat = new THREE.SpriteMaterial({
     map: glowTex,
@@ -1519,18 +1539,19 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const atmoHeatBloom = new THREE.Sprite(atmoHeatBloomMat);
-  atmoHeatBloom.position.set(0, -0.22, 0.45);
-  atmoHeatBloom.scale.set(6.8, 4.8, 1);
+  atmoHeatBloom.position.set(0, -0.34, 0.72);
+  atmoHeatBloom.scale.set(4.4, 2.4, 1);
   atmoHeatBloom.renderOrder = 3;
-  reentryRig.add(atmoHeatBloom);
+  hullFireGroup.add(atmoHeatBloom);
 
-  // 1. 36 Close-In Licking Real-Fire Flame Tongues hugging Nose, Belly & Wing Leading Edges
+  // 1. 36 Close-In Windward Real-Fire Flame Tongues hugging RCC Nose, Belly & Wing Leading Edges
+  //    (Streams strictly underneath & around wing edges — dorsal Pearl Ceramic hull stays razor-sharp!)
   const hullFlameCount = isMobile ? 18 : state.ultra ? 36 : 24;
   const hullFlames = [];
   for (let hf = 0; hf < hullFlameCount; hf++) {
     const fMat = new THREE.SpriteMaterial({
       map: fireTextures[hf % fireTextures.length],
-      color: hf % 3 === 0 ? 0xfff0d0 : hf % 3 === 1 ? 0xffb255 : 0xff6b22,
+      color: hf % 3 === 0 ? 0xffebc2 : hf % 3 === 1 ? 0xff9c38 : 0xe84a12,
       transparent: true,
       opacity: 0.0,
       blending: THREE.AdditiveBlending,
@@ -1540,31 +1561,37 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const sp = new THREE.Sprite(fMat);
     sp.scale.setScalar(0.0001);
     sp.renderOrder = 4;
-    reentryRig.add(sp);
+    hullFireGroup.add(sp);
 
     const side = hf % 2 === 0 ? 1 : -1;
+    const isBellyCore = hf % 3 === 0;
     const spanT = hash2D(hf, 1.7);
-    const startZ = 2.06 - spanT * 2.15;
-    const startX = side * (spanT * 1.48 + (hash2D(hf, 3.9) - 0.5) * 0.28);
-    const startY = -0.24 + spanT * 0.14 + (hash2D(hf, 5.3) - 0.5) * 0.22;
+    // Nose/belly core (spanT near 0) vs swept cranked-kite wing leading edges (spanT up to 1)
+    const startZ = isBellyCore ? (2.00 - spanT * 1.65) : (1.55 - spanT * 2.15);
+    const startX = isBellyCore
+      ? side * (spanT * 0.48 + (hash2D(hf, 3.9) - 0.5) * 0.16)
+      : side * (0.28 + spanT * 1.48);
+    const startY = isBellyCore
+      ? (-0.12 - (1.0 - spanT) * 0.08)
+      : (-0.08 - (1.0 - spanT) * 0.06);
 
     hullFlames.push({
       sprite: sp,
       mat: fMat,
+      isBellyCore,
       startX,
       startY,
       startZ,
       phase: hf / hullFlameCount,
-      speed: 2.8 + hash2D(hf, 8.1) * 2.2,
-      travelZ: 2.2 + hash2D(hf, 2.9) * 2.6,
-      driftX: side * (0.28 + hash2D(hf, 6.7) * 0.55),
-      driftY: 0.22 + hash2D(hf, 4.4) * 0.55,
-      baseSize: 0.72 + hash2D(hf, 9.2) * 0.92,
-      rotSeed: (hash2D(hf, 7.5) - 0.5) * 1.4
+      speed: 3.1 + hash2D(hf, 8.1) * 2.1,
+      travelDist: 1.55 + hash2D(hf, 2.9) * 1.95,
+      driftX: side * (isBellyCore ? 0.16 : 0.34 + hash2D(hf, 6.7) * 0.32),
+      baseSize: isBellyCore ? (0.48 + hash2D(hf, 9.2) * 0.42) : (0.38 + hash2D(hf, 9.2) * 0.44),
+      rotSeed: (hash2D(hf, 7.5) - 0.5) * 1.2
     });
   }
 
-  // 2. 64 Volumetric Supersonic Real-Fire Wake Tongues (Tightly-focused blazing tail -> dark ember smoke)
+  // 2. 64 Volumetric Supersonic Real-Fire Wake Tongues (Starts behind trailing edge -> blazing meteor tail)
   const wakePuffCount = isMobile ? 28 : state.ultra ? 64 : 40;
   const wakePuffs = [];
   for (let w = 0; w < wakePuffCount; w++) {
@@ -1572,12 +1599,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const wMat = new THREE.SpriteMaterial({
       map: isSmokeTier ? (w % 2 === 0 ? cloudTexA : cloudTexB) : fireTextures[w % fireTextures.length],
       color: isSmokeTier
-        ? 0x7c2210
+        ? 0x6b1d0d
         : w % 4 === 0
-          ? 0xffe4a8
+          ? 0xffdca0
           : w % 4 === 1
-            ? 0xff8c2b
-            : 0xe6390c,
+            ? 0xff8224
+            : 0xd9320a,
       transparent: true,
       opacity: 0.0,
       blending: isSmokeTier ? THREE.NormalBlending : THREE.AdditiveBlending,
@@ -1595,8 +1622,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       phase: w / wakePuffCount,
       seedX: (hash2D(w, 2.7) - 0.5) * 2.0,
       seedY: (hash2D(w, 6.1) - 0.5) * 2.0,
-      speed: 2.2 + hash2D(w, 9.3) * 1.35,
-      baseSize: isSmokeTier ? (1.6 + hash2D(w, 3.8) * 1.8) : (0.95 + hash2D(w, 3.8) * 1.55),
+      speed: 2.35 + hash2D(w, 9.3) * 1.35,
+      baseSize: isSmokeTier ? (1.35 + hash2D(w, 3.8) * 1.45) : (0.72 + hash2D(w, 3.8) * 1.05),
       rotSeed: hash2D(w, 5.1) * Math.PI * 2.0
     });
   }
@@ -1755,6 +1782,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const tmpVelDir = new THREE.Vector3();
   const tmpSunPos = new THREE.Vector3();
   const tmpDummyObj = new THREE.Object3D();
+  const tmpInvDroneQuat = new THREE.Quaternion();
+  const tmpLocalFlowDir = new THREE.Vector3(0, 0.35, -0.94);
 
   // --------------------------------------------------------------------------
   // 6F. PUBLIC LIFECYCLE CONTROLLERS (100% COMPATIBLE WITH main.js)
@@ -1801,6 +1830,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     bayLight.intensity = 1.0 + chargeProgress * 0.35;
 
     reentryRig.scale.setScalar(0.0001);
+    hullFireGroup.scale.setScalar(0.0001);
     sonicGroup.scale.setScalar(0.0001);
     breachDeckGroup.scale.setScalar(0.0001);
   }
@@ -1884,59 +1914,58 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       earthGroup.scale.setScalar(0.0001);
       orbitalSunGroup.scale.setScalar(0.0001);
       starMat.opacity = 0.0;
-    }
-
-    // 3. Position & Aerodynamically Align Volumetric Real-Fire Re-Entry Rig
-    const anyReentryFx = (heat > 0.005 || mTail > 0.005 || sShock > 0.005 || sw > 0.005) && dronePos;
-    if (anyReentryFx) {
-      reentryRig.scale.setScalar(1.0);
-      reentryRig.position.copy(dronePos);
-
-      if (velDir && velDir.lengthSq() > 0.0001) {
-        tmpVelDir.copy(velDir).normalize();
-        tmpAlignTarget.copy(dronePos).add(tmpVelDir);
-        tmpDummyObj.position.copy(dronePos);
-        tmpDummyObj.lookAt(tmpAlignTarget);
-        reentryRig.quaternion.copy(tmpDummyObj.quaternion);
-      } else if (droneQuat) {
-        reentryRig.quaternion.copy(droneQuat);
-      }
-
-      // 3A. Photorealistic Volumetric Real-Fire Bow Core + 36 Licking Hull Flame Tongues
-      if (heat > 0.01) {
+      // 3A. Airframe-Locked Windward Stagnation Core + 36 Belly & Leading-Edge Fire Tongues
+      if (heat > 0.01 && droneQuat) {
         const flicker = 0.90 + 0.10 * Math.sin(t * 27.0);
-        const hSq = Math.pow(heat, 1.12);
+        const hSq = Math.pow(heat, 1.15);
+
+        hullFireGroup.scale.setScalar(1.0);
+        hullFireGroup.position.copy(dronePos);
+        hullFireGroup.quaternion.copy(droneQuat);
+
+        // Compute true aerodynamic airflow vector (-velDir) in Valkyrie's pitched local space
+        if (velDir && velDir.lengthSq() > 0.0001) {
+          tmpInvDroneQuat.copy(droneQuat).invert();
+          tmpLocalFlowDir.copy(tmpVelDir).negate().applyQuaternion(tmpInvDroneQuat).normalize();
+        } else {
+          tmpLocalFlowDir.set(0, 0.32, -0.95).normalize();
+        }
 
         uFireTime.value = t;
         uFireHeat.value = heat;
         if (fireBowSheathMesh) {
-          fireBowSheathMesh.scale.set(0.94 + heat * 0.14, 0.92 + heat * 0.12, 0.96 + heat * 0.14);
+          // Flat broad windward cushion directly beneath the RCC belly & nose (never blocks dorsal top!)
+          fireBowSheathMesh.scale.set(0.92 + heat * 0.14, 0.56 + heat * 0.08, 0.96 + heat * 0.10);
         }
 
-        noseHeatSprite.scale.set((2.4 + heat * 1.6) * flicker, (1.5 + heat * 1.1) * flicker, 1);
-        noseHeatMat.opacity = Math.min(0.42, 0.40 * hSq * flicker);
+        noseHeatSprite.scale.set((1.45 + heat * 0.85) * flicker, (0.85 + heat * 0.50) * flicker, 1);
+        noseHeatMat.opacity = Math.min(0.46, 0.44 * hSq * flicker);
 
-        atmoHeatBloom.scale.set((5.4 + heat * 3.4) * flicker, (3.8 + heat * 2.4) * flicker, 1);
+        atmoHeatBloom.scale.set((3.6 + heat * 1.8) * flicker, (2.1 + heat * 1.1) * flicker, 1);
         atmoHeatBloomMat.opacity = Math.min(0.24, 0.22 * hSq);
 
         for (let hf = 0; hf < hullFlameCount; hf++) {
           const fl = hullFlames[hf];
           const life = (fl.phase + t * fl.speed) % 1.0;
-          const easeOut = 1.0 - Math.pow(1.0 - life, 1.6);
+          const easeOut = 1.0 - Math.pow(1.0 - life, 1.55);
+          const dist = life * fl.travelDist;
 
+          // Flames hug underside belly while under the hull, then curl smoothly aft along true airflow!
+          const underBellyHold = fl.isBellyCore ? Math.min(0.18, Math.max(-0.22, tmpLocalFlowDir.y * 0.25)) : tmpLocalFlowDir.y * 0.52;
           fl.sprite.position.set(
-            fl.startX + fl.driftX * easeOut + Math.sin(t * 14.0 + hf) * 0.08 * life,
-            fl.startY + fl.driftY * easeOut + life * 0.14,
-            fl.startZ - life * fl.travelZ
+            fl.startX + fl.driftX * easeOut + Math.sin(t * 15.0 + hf) * 0.05 * life,
+            fl.startY + underBellyHold * dist - (fl.isBellyCore ? 0.08 * (1.0 - life) : 0.0),
+            fl.startZ + tmpLocalFlowDir.z * dist
           );
-          const sz = fl.baseSize * (0.48 + Math.sin(life * Math.PI) * 0.95) * (0.72 + heat * 0.48);
-          fl.sprite.scale.set(sz * 0.92, sz * 1.48, 1);
-          fl.mat.rotation = fl.rotSeed + life * 0.65;
+          const sz = fl.baseSize * (0.48 + Math.sin(life * Math.PI) * 0.78) * (0.74 + heat * 0.36);
+          fl.sprite.scale.set(sz * 0.88, sz * 1.38, 1);
+          fl.mat.rotation = fl.rotSeed + life * 0.55;
 
-          const env = Math.sin(life * Math.PI) * (1.0 - life * 0.25);
-          fl.mat.opacity = Math.min(0.68, env * 0.62 * heat * flicker);
+          const env = Math.sin(life * Math.PI) * (1.0 - life * 0.28);
+          fl.mat.opacity = Math.min(0.44, env * 0.40 * heat * flicker);
         }
       } else {
+        hullFireGroup.scale.setScalar(0.0001);
         uFireHeat.value = 0.0;
         if (fireBowSheathMesh) fireBowSheathMesh.scale.setScalar(0.0001);
         noseHeatMat.opacity = 0.0;
@@ -1948,27 +1977,28 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       }
 
       // 3B. Cohesive Volumetric Supersonic Real-Fire Wake & 110 Fine Micro-Embers
+      //     (Spawns strictly aft of trailing edge so Wing Hard-Mount Cam stays crystal clear!)
       const wakeStrength = Math.max(heat * 0.92, mTail);
       if (wakeStrength > 0.01) {
-        const tailLen = 14.0 + mTail * 16.0;
+        const tailLen = 15.0 + mTail * 18.0;
         for (let w = 0; w < wakePuffCount; w++) {
           const pf = wakePuffs[w];
           const life = (pf.phase + t * pf.speed) % 1.0;
-          const zBack = 0.95 - Math.pow(life, 1.25) * tailLen;
-          const spread = 0.26 + life * life * (pf.isSmoke ? 2.6 : 1.75);
-          const turbSwirl = Math.sin(t * 9.0 + w * 1.7 + life * 6.0) * (0.14 + life * 0.42);
+          const zBack = -1.15 - Math.pow(life, 1.22) * tailLen;
+          const spread = 0.34 + life * life * (pf.isSmoke ? 2.4 : 1.55);
+          const turbSwirl = Math.sin(t * 9.0 + w * 1.7 + life * 6.0) * (0.12 + life * 0.36);
 
           pf.sprite.position.set(
             pf.seedX * spread + turbSwirl,
-            pf.seedY * spread * 0.65 + life * 0.48,
+            pf.seedY * spread * 0.58 - 0.25 + life * 0.42,
             zBack
           );
-          const sz = pf.baseSize * (0.52 + life * (pf.isSmoke ? 2.6 : 1.85));
-          pf.sprite.scale.set(sz * 0.95, sz * 1.45, 1);
+          const sz = pf.baseSize * (0.50 + life * (pf.isSmoke ? 2.3 : 1.55));
+          pf.sprite.scale.set(sz * 0.92, sz * 1.38, 1);
           pf.mat.rotation = pf.rotSeed + life * (w % 2 === 0 ? 1.4 : -1.4);
 
-          const env = Math.sin(life * Math.PI) * Math.pow(1.0 - life, pf.isSmoke ? 0.45 : 0.75);
-          pf.mat.opacity = env * (pf.isSmoke ? 0.24 : 0.42) * wakeStrength;
+          const env = Math.sin(life * Math.PI) * Math.pow(1.0 - life, pf.isSmoke ? 0.45 : 0.78);
+          pf.mat.opacity = env * (pf.isSmoke ? 0.22 : 0.30) * wakeStrength;
         }
 
         emberMat.opacity = Math.min(0.84, 0.78 * wakeStrength);
@@ -2056,6 +2086,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       }
     } else {
       reentryRig.scale.setScalar(0.0001);
+      hullFireGroup.scale.setScalar(0.0001);
       sonicGroup.scale.setScalar(0.0001);
       uFireHeat.value = 0.0;
       if (fireBowSheathMesh) fireBowSheathMesh.scale.setScalar(0.0001);
