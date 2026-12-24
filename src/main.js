@@ -6,10 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60 FPS Loop)
- * Purpose : Wires config, WebGPU Ultra renderer, Camera Director, AERO-AI X1,
+ * Purpose : Wires config, WebGPU Ultra renderer, Orbital-to-Everest Camera
+ *           Director, AERO-AI X1 (Plasma Jet -> Quad-Rotor Morph), Orbital
+ *           Space Data Center & Re-Entry Corridor, Google Earth Real-DEM
  *           Everest World, Aurora/Diamond/Portals, 24kHz Keynote Audio, UI HUD,
- *           dual-viewpoint WebGPU pre-compilation, and Kiosk mode into one clean
- *           frame loop with zero mid-flight stutters.
+ *           tri-viewpoint WebGPU pre-compilation, and Kiosk mode into one
+ *           rock-steady 60 FPS loop with zero mid-flight stutters.
  * ============================================================================
  */
 
@@ -28,8 +30,15 @@ import {
   createWebGPUUltraEngine,
   showEngineErrorBoundary
 } from './engine/renderer.js';
-import { createCameraDirector } from './engine/cameraDirector.js';
+import {
+  createCameraDirector,
+  ORBITAL_TAKEOFF_DURATION
+} from './engine/cameraDirector.js';
 import { createAeroDrone } from './world/droneAero.js';
+import {
+  createSpaceDataCenter,
+  SPACE_CONSTANTS
+} from './world/spaceDataCenter.js';
 import { createEverestWorld } from './world/everestWorld.js';
 import { createDiamondAndPortalWorld } from './world/diamondPortal.js';
 import { createKeynoteAudioEngine } from './audio/keynoteAudio.js';
@@ -38,6 +47,8 @@ import { createKeynoteAudioEngine } from './audio/keynoteAudio.js';
 // 1. GLOBAL RUNTIME REFERENCES & UI CACHE
 // ============================================================================
 const state = createInitialState();
+// Extend Phase A takeoff duration for full Space Data Center -> Re-Entry -> Everest descent
+state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
 
 const uiCache = {
   chapter: -1,
@@ -51,6 +62,7 @@ const uiCache = {
 let engine = null;
 let camDirector = null;
 let drone = null;
+let spaceStation = null;
 let everest = null;
 let diamondPortal = null;
 let audio = null;
@@ -110,6 +122,39 @@ function syncTapVoiceHint() {
     !state.bgmActive &&
     state.progress < 0.88;
   chip.classList.toggle('is-visible', show);
+}
+
+function updateOrbitalTelemetryHUD(stage) {
+  let lensStr = '40MM ORBITAL BAY • LAUNCH READY';
+  let altStr = 'ALT 408 KM • SPACE DATA CENTER';
+
+  if (stage === 'dock_release') {
+    lensStr = '40MM LAUNCH BAY 01 • CLAMPS RELEASE';
+    altStr = 'ALT 408 KM • ORBITAL CATAPULT';
+  } else if (stage === 'plasma_burn') {
+    lensStr = '44MM ORBITAL CHASE • PLASMA IGNITION';
+    altStr = 'MACH 18 • REAR -Z ION THRUSTERS';
+  } else if (stage === 'reentry') {
+    lensStr = '48MM HYPERSONIC • ATMOSPHERIC RE-ENTRY';
+    altStr = 'ALT 68 KM • PLASMA BOW-SHOCK';
+  } else if (stage === 'prop_morph') {
+    lensStr = '44MM STRATOSPHERE • ROTOR DEPLOYMENT';
+    altStr = 'ALT 14 KM • JET → SCIMITAR ROTORS';
+  } else if (stage === 'everest_entry') {
+    lensStr = '40MM HIMALAYAN ENTRY • AERO-AI X1';
+    altStr = 'ALT 7,400M • MOUNT EVEREST APPROACH';
+  }
+
+  if (lensStr !== uiCache.lens) {
+    uiCache.lens = lensStr;
+    const lEl = document.getElementById('lensReadout');
+    if (lEl) lEl.textContent = lensStr;
+  }
+  if (altStr !== uiCache.alt) {
+    uiCache.alt = altStr;
+    const aEl = document.getElementById('altReadout');
+    if (aEl) aEl.textContent = altStr;
+  }
 }
 
 function updateAmbientChargeUI(pct01) {
@@ -297,10 +342,10 @@ function openIpModal() {
 }
 
 // ============================================================================
-// 4. PHASE TRANSITIONS (IDLE -> TAKEOFF -> CINEMA -> REPLAY)
+// 4. PHASE TRANSITIONS (ORBITAL BAY -> PLASMA RE-ENTRY -> EVEREST -> REPLAY)
 // ============================================================================
 function triggerDroneTakeoff(withVoice = true) {
-  if (state.phase !== 'studio_idle') return;
+  if (state.phase !== 'studio_idle' || !camDirector || !drone) return;
   if (!state.chargeReady) {
     state.chargeProgress = 1.0;
     updateAmbientChargeUI(1.0);
@@ -321,9 +366,13 @@ function triggerDroneTakeoff(withVoice = true) {
 }
 
 function enterHimalayanCinemaSeamless() {
+  if (!camDirector || !drone) return;
   state.phase = 'cinema';
   state.autoFly = true;
   smoothCruiseSpeed = 0.023;
+
+  // Hide Orbital Space Data Center via scale(0.0001) without toggling .visible
+  spaceStation?.hideForEverest();
 
   const initPose = camDirector.snapToCinemaStart(clock ? clock.elapsedTime : 0);
   drone.handoffToCinema(initPose.look);
@@ -337,10 +386,13 @@ function enterHimalayanCinemaSeamless() {
 }
 
 function replayEverestFlight() {
+  if (!camDirector || !drone) return;
   state.kioskIdleSec = 0;
   state.phase = 'cinema';
   state.autoFly = true;
   smoothCruiseSpeed = 0.023;
+  spaceStation?.hideForEverest();
+
   const initPose = camDirector.snapToCinemaStart(clock ? clock.elapsedTime : 0);
   drone.handoffToCinema(initPose.look);
   document.body.classList.remove('portals-open');
@@ -454,7 +506,9 @@ function updateStoryUI(p, droneTelemetry) {
 // ============================================================================
 function animateLoop() {
   rafId = requestAnimationFrame(animateLoop);
-  if (!engine || !camDirector || !drone || !everest || !diamondPortal || !clock) return;
+  if (!engine || !camDirector || !drone || !spaceStation || !everest || !diamondPortal || !clock) {
+    return;
+  }
 
   try {
     const rawDt = Math.min(0.033, clock.getDelta());
@@ -476,13 +530,11 @@ function animateLoop() {
     state.smoothMouseY += (state.mouseY - state.smoothMouseY) * Math.min(1, dt * 4.5);
 
     // ========================================================================
-    // PHASE A: OPENING EVEREST SUNSET BACKDROP (IDLE CHARGE OR TAKEOFF)
+    // PHASE A: ORBITAL SPACE DATA CENTER (IDLE CHARGE -> PLASMA RE-ENTRY DIVE)
     // ========================================================================
     if (state.phase === 'studio_idle' || state.phase === 'takeoff') {
       const mistVeil = document.getElementById('whiteMistVeil');
-
       diamondPortal.updateIdle();
-      everest.updateIdle({ t, cameraPos: engine.camera.position });
 
       if (state.phase === 'studio_idle') {
         if (!state.chargeReady) {
@@ -494,36 +546,86 @@ function animateLoop() {
         }
 
         const idlePose = camDirector.updateIdleFrame(t);
+
+        // Keep Everest terrain tucked cleanly while in Low Earth Orbit (zero fog bleed)
+        everest.updateOrbitalReveal({
+          t,
+          cameraPos: engine.camera.position,
+          reveal01: 0.0
+        });
+        spaceStation.updateIdle({
+          t,
+          cameraPos: engine.camera.position,
+          chargeProgress: state.chargeProgress
+        });
         drone.updateIdlePose({
           dt,
           t,
           idlePose,
           chargeProgress: state.chargeProgress
         });
+
+        // Crisp Sci-Fi Orbital Launch Bay lighting (cool cyan fill + solar rim)
         engine.updateActLighting({
           dronePos: drone.droneRig.position,
-          sunsetStr: 1.0,
-          auroraEnv: 0.0
+          sunsetStr: 0.22,
+          auroraEnv: 0.42
         });
 
+        updateOrbitalTelemetryHUD('idle');
         if (mistVeil) mistVeil.style.opacity = '0';
-        engine.renderFrame({ darkFactor: 0.0, auroraEnv: 0.0, warmGrade: 1.0 });
+        engine.renderFrame({ darkFactor: 0.34, auroraEnv: 0.24, warmGrade: 0.14 });
         return;
       }
 
+      // Phase A2: Rock-Steady Orbital Release -> Rear -Z Plasma Burn -> Re-Entry -> Rotor Morph
       state.takeoffClock += dt;
       const u = Math.min(1.0, state.takeoffClock / state.takeoffDuration);
       const takeoffData = camDirector.updateTakeoffFrame(u, t);
 
-      drone.updateTakeoffPose({ dt, t, takeoffData });
-      engine.updateActLighting({
-        dronePos: drone.droneRig.position,
-        sunsetStr: 1.0,
-        auroraEnv: 0.0
+      drone.updateTakeoffPose({
+        dt,
+        t,
+        takeoffData,
+        camPos: engine.camera.position
       });
 
+      spaceStation.updateLaunch({
+        dt,
+        t,
+        cameraPos: engine.camera.position,
+        dronePos: drone.droneRig.position,
+        droneQuat: drone.droneRig.quaternion,
+        clampRetract: takeoffData.clampRetract,
+        reentryHeat: takeoffData.reentryHeat,
+        cloudBreach: takeoffData.cloudBreach,
+        spaceFade: takeoffData.spaceFade
+      });
+
+      // Smoothly unveil Google Earth Real-DEM Everest beneath Stratosphere Cloud Breach
+      everest.updateOrbitalReveal({
+        t,
+        cameraPos: engine.camera.position,
+        reveal01: takeoffData.everestReveal
+      });
+
+      // Blend lighting seamlessly: Orbital Cyan -> Re-Entry Warmth -> Everest Golden Alpenglow
+      const litSunset = Math.min(1.0, takeoffData.everestReveal + takeoffData.reentryHeat * 0.45);
+      const litAurora = takeoffData.spaceFade * 0.42;
+      engine.updateActLighting({
+        dronePos: drone.droneRig.position,
+        sunsetStr: litSunset,
+        auroraEnv: litAurora
+      });
+
+      updateOrbitalTelemetryHUD(takeoffData.takeoffStage);
       if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
-      engine.renderFrame({ darkFactor: 0.0, auroraEnv: 0.0, warmGrade: 1.0 });
+
+      engine.renderFrame({
+        darkFactor: takeoffData.spaceFade * 0.36,
+        auroraEnv: takeoffData.reentryHeat * 0.28 + takeoffData.spaceFade * 0.18,
+        warmGrade: takeoffData.everestReveal * 0.92 + takeoffData.reentryHeat * 0.45
+      });
 
       if (u >= 1.0) {
         enterHimalayanCinemaSeamless();
@@ -532,7 +634,7 @@ function animateLoop() {
     }
 
     // ========================================================================
-    // PHASE B: EVEREST GLACIER -> AURORA -> DIAMOND HEART -> 05 PORTALS
+    // PHASE B: GOOGLE EARTH EVEREST -> AURORA -> DIAMOND HEART -> 05 PORTALS
     // ========================================================================
     state.cinemaElapsed += dt;
     const mistVeilB = document.getElementById('whiteMistVeil');
@@ -549,7 +651,6 @@ function animateLoop() {
       else if (state.progress < 0.865) targetSpeed = 0.021;
       else targetSpeed = 0.024;
 
-      // Smoothly damp cruise speed transitions so there are zero pace jolts
       smoothCruiseSpeed += (targetSpeed - smoothCruiseSpeed) * Math.min(1, dt * 3.2);
       state.targetProgress = Math.min(1.0, state.targetProgress + dt * smoothCruiseSpeed * ramp);
     } else if (window.__COERJ_KIOSK_MODE && state.progress >= 0.99) {
@@ -652,7 +753,7 @@ function animateLoop() {
 }
 
 // ============================================================================
-// 7. INPUT, TOUCH SWIPE, SCROLL & HUD CONTROLS BINDING
+// 7. INPUT, TOUCH SWIPE, SCROLL & HUD CONTROLS BINDING (BOUND BEFORE WEBGPU!)
 // ============================================================================
 function forceWelcomeVoiceByTap() {
   state.kioskIdleSec = 0;
@@ -764,6 +865,7 @@ function bindEvents() {
   const btnQuality = document.getElementById('btnQuality');
   if (btnQuality) {
     btnQuality.addEventListener('click', () => {
+      if (!engine) return;
       const nextProfile = engine.applyQualityProfile(!state.ultra);
       btnQuality.classList.toggle('is-active', state.ultra);
       btnQuality.textContent = nextProfile.label;
@@ -774,6 +876,10 @@ function bindEvents() {
 
   document.getElementById('btnAutoFly')?.addEventListener('click', () => {
     state.kioskIdleSec = 0;
+    if (state.phase === 'studio_idle') {
+      triggerDroneTakeoff(true);
+      return;
+    }
     if (state.progress >= 0.99) {
       replayEverestFlight();
       return;
@@ -783,6 +889,7 @@ function bindEvents() {
   });
 
   document.getElementById('btnCamDirector')?.addEventListener('click', () => {
+    if (!camDirector) return;
     state.kioskIdleSec = 0;
     const mode = camDirector.cycleCamMode();
     uiCache.camChipText = '';
@@ -820,6 +927,9 @@ function bindEvents() {
 
   document.getElementById('btnJumpPortals')?.addEventListener('click', () => {
     state.kioskIdleSec = 0;
+    if (state.phase !== 'cinema') {
+      enterHimalayanCinemaSeamless();
+    }
     state.autoFly = false;
     syncAutoFlyBtn();
     state.targetProgress = 0.99;
@@ -831,6 +941,9 @@ function bindEvents() {
   document.querySelectorAll('.chapter-dot-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.kioskIdleSec = 0;
+      if (state.phase !== 'cinema') {
+        enterHimalayanCinemaSeamless();
+      }
       state.autoFly = false;
       syncAutoFlyBtn();
       state.targetProgress = parseFloat(btn.getAttribute('data-jump')) || 0;
@@ -853,6 +966,7 @@ function bindEvents() {
     if (rafId) cancelAnimationFrame(rafId);
     audio?.dispose();
     drone?.dispose();
+    spaceStation?.dispose();
     everest?.dispose();
     diamondPortal?.dispose();
     engine?.dispose();
@@ -860,7 +974,7 @@ function bindEvents() {
 }
 
 // ============================================================================
-// 8. DUAL-VIEWPOINT WEBGPU PIPELINE PRE-COMPILER (ZERO MID-FLIGHT HITCHES!)
+// 8. TRI-VIEWPOINT WEBGPU PIPELINE PRE-COMPILER (ZERO MID-FLIGHT HITCHES!)
 // ============================================================================
 async function precompileAllWebGPUPipelines(targetEngine) {
   if (!targetEngine || !targetEngine.renderer) return;
@@ -879,11 +993,27 @@ async function precompileAllWebGPUPipelines(targetEngine) {
       await renderer.compileAsync(scene, camera);
     }
 
-    // Warm-up Pass 1: Opening Everest Ridge + Drone + TSL Clouds + 2048px Shadows
+    // Warm-up Pass 1: Orbital Space Data Center + Curved Earth + Plasma Thrusters
+    camera.position.set(
+      SPACE_CONSTANTS.DOCK_POS.x,
+      SPACE_CONSTANTS.DOCK_POS.y + 0.5,
+      SPACE_CONSTANTS.DOCK_POS.z + 6.5
+    );
+    camera.lookAt(
+      SPACE_CONSTANTS.DOCK_POS.x,
+      SPACE_CONSTANTS.DOCK_POS.y - 0.3,
+      SPACE_CONSTANTS.DOCK_POS.z - 28.0
+    );
+    camera.updateMatrixWorld();
+    targetEngine.renderFrame({ darkFactor: 0.34, auroraEnv: 0.24, warmGrade: 0.14 });
+
+    // Warm-up Pass 2: Google Earth Real-DEM Everest Ridge + God-Rays + Clouds + 2048px Shadows
+    camera.position.set(1.2, 16.6, 92.0);
+    camera.lookAt(0.0, 13.8, 56.0);
+    camera.updateMatrixWorld();
     targetEngine.renderFrame({ darkFactor: 0.0, auroraEnv: 0.0, warmGrade: 1.0 });
 
-    // Warm-up Pass 2: Aurora Corridor + Diamond Heart + Impact Rings + 05 Portals
-    // Ensures every WGSL shader & texture in deep space is uploaded to GPU VRAM before GO!
+    // Warm-up Pass 3: Aurora Corridor + Diamond Heart + Impact Rings + 05 Portals
     camera.position.set(0.0, 15.2, -130.0);
     camera.lookAt(0.0, 14.2, -148.0);
     camera.updateMatrixWorld();
@@ -910,6 +1040,10 @@ async function bootPortalEngine() {
     document.body.classList.add('kiosk-mode');
   }
 
+  // Bind all UI controls and apply initial copy BEFORE async WebGPU/Audio init
+  applyLanguageTexts();
+  bindEvents();
+
   try {
     engine = await createWebGPUUltraEngine({ hostEl, state });
 
@@ -922,6 +1056,11 @@ async function bootPortalEngine() {
     });
 
     drone = createAeroDrone({ scene: engine.scene });
+    spaceStation = createSpaceDataCenter({
+      scene: engine.scene,
+      glowTex: drone.glowTex,
+      state
+    });
     everest = createEverestWorld({
       scene: engine.scene,
       glowTex: drone.glowTex,
@@ -937,7 +1076,7 @@ async function bootPortalEngine() {
     everest.syncResponsiveScale(aspect);
     diamondPortal.syncResponsiveScale(aspect);
 
-    // Pre-compile all WebGPU shaders & upload all textures across both Everest & Diamond acts
+    // Pre-compile all WebGPU shaders & upload all textures across Orbit, Everest & Diamond acts
     await precompileAllWebGPUPipelines(engine);
 
     audio = createKeynoteAudioEngine({
@@ -954,8 +1093,6 @@ async function bootPortalEngine() {
     if (btnQuality) {
       btnQuality.textContent = QUALITY_PROFILES.ultra.label;
     }
-    applyLanguageTexts();
-    bindEvents();
     audio.prewarmWelcomeVoice();
 
     if (window.__COERJ_PORTAL_SKIP_GATE) {
