@@ -6,56 +6,147 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60 FPS Loop)
- * Purpose : Wires config, WebGPU Ultra renderer (Unified Single-Sun IMAX Rig),
- *           Camera Director (Orbital Release -> NASA Low-G Aerobraking Flare ->
- *           Everest 4-Shot Auto-Director -> Close-Up Diamond Heart Collision),
- *           Space Data Center, Stealth Valkyrie X1, Google Earth Real-DEM
- *           Everest World, Aurora/Diamond/Portals, 24kHz Keynote Audio, UI HUD,
- *           and mobile-safe WebGPU pre-compilation into one zero-hitch loop.
+ * Purpose : Zero-deadlock dynamic module bootstrapper (cache-busted per-module
+ *           imports + immediate UI setup & diagnostic guard) orchestrating the
+ *           1989 Paper Airplane Prologue, Space Data Center, Stealth Valkyrie X1,
+ *           Google Earth Real-DEM Everest World, Diamond Heart & 05 Portals.
  * ============================================================================
  */
 
-import * as THREE from 'three/webgpu';
-import {
-  ENGINE_CONFIG,
-  PORTALS,
-  UI_COPY,
-  QUALITY_PROFILES,
-  createInitialState,
-  resolvePortalUrl,
-  getLensReadout,
-  getAltitudeReadout
-} from './config.js';
-import {
-  createWebGPUUltraEngine,
-  showEngineErrorBoundary
-} from './engine/renderer.js';
-import {
-  createCameraDirector,
-  ORBITAL_TAKEOFF_DURATION
-} from './engine/cameraDirector.js';
-import { createSpaceDataCenter } from './world/spaceDataCenter.js';
-import { createAeroDrone } from './world/droneAero.js';
-import { createEverestWorld } from './world/everestWorld.js';
-import { createDiamondAndPortalWorld } from './world/diamondPortal.js';
-import { createKeynoteAudioEngine } from './audio/keynoteAudio.js';
-
 // ============================================================================
-// 1. GLOBAL RUNTIME REFERENCES & UI CACHE
+// 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & CACHE-BUST VERSION
 // ============================================================================
+const MODULE_CACHE_VER = '?v=20261224-2110';
 const PAPER_PROLOGUE_DURATION = 11.2;
 
-const state = createInitialState();
-state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
-state.phase = 'paper_prologue';
-state.prologueClock = 0.0;
-state.prologueDuration = PAPER_PROLOGUE_DURATION;
-state.cutMistFade = 0.0;
-state.prologueVoiceStarted = false;
-state.prologueAutoplayBlocked = false;
-state.pendingEverestWelcome = false;
-state.everestBgmStarted = false;
-state.everestWelcomeStarted = false;
+let THREE = null;
+let ENGINE_CONFIG = { STORAGE_LANG_KEY: 'coerj_lang' };
+let PORTALS = [];
+let UI_COPY = {
+  th: {
+    chargeState: 'CHARGING X1',
+    chargeHintReady: 'แตะเพื่อปล่อยยาน VALKYRIE X1',
+    chargeHintLoading: 'กำลังชาร์จพลังงาน AERO-AI X1 • WEBGPU ULTRA',
+    audioOnFull: '🔊 เสียงเปิด',
+    audioOffFull: '🔇 เสียงปิด',
+    pauseFull: '❚❚ พักการบิน',
+    flyFull: '▶ บินอัตโนมัติ',
+    jumpFull: 'ข้ามไปพอร์ทัล →',
+    jumpShort: 'พอร์ทัล',
+    camToasts: { auto: '🎬 AUTO DIRECTOR' },
+    qualityToasts: { ultra: '⚡ ULTRA', high: 'HIGH' },
+    audioStoppedToast: '🔇 ปิดเสียงแล้ว'
+  },
+  en: {
+    chargeState: 'CHARGING X1',
+    chargeHintReady: 'TAP TO LAUNCH VALKYRIE X1',
+    chargeHintLoading: 'CHARGING AERO-AI X1 • WEBGPU ULTRA',
+    audioOnFull: '🔊 Audio ON',
+    audioOffFull: '🔇 Audio OFF',
+    pauseFull: '❚❚ Pause Fly',
+    flyFull: '▶ Auto Fly',
+    jumpFull: 'Portals →',
+    jumpShort: 'Portals',
+    camToasts: { auto: '🎬 AUTO DIRECTOR' },
+    qualityToasts: { ultra: '⚡ ULTRA', high: 'HIGH' },
+    audioStoppedToast: '🔇 Audio muted'
+  }
+};
+let QUALITY_PROFILES = {
+  ultra: { label: '⚡ WEBGPU ULTRA' },
+  high: { label: 'HIGH' }
+};
+let resolvePortalUrl = () => './website.html';
+let getLensReadout = () => '';
+let getAltitudeReadout = () => '';
+let ORBITAL_TAKEOFF_DURATION = 28.0;
+
+const state = {
+  lang: 'th',
+  ultra: true,
+  phase: 'paper_prologue',
+  autoFly: true,
+  letterbox: false,
+  audioOn: false,
+  voicePlaying: false,
+  bgmActive: false,
+  chargeProgress: 0.0,
+  chargeReady: false,
+  takeoffClock: 0.0,
+  takeoffDuration: ORBITAL_TAKEOFF_DURATION,
+  prologueClock: 0.0,
+  prologueDuration: PAPER_PROLOGUE_DURATION,
+  cutMistFade: 0.0,
+  prologueVoiceStarted: false,
+  prologueAutoplayBlocked: false,
+  pendingEverestWelcome: false,
+  everestBgmStarted: false,
+  everestWelcomeStarted: false,
+  progress: 0.0,
+  midProgress: 0.0,
+  targetProgress: 0.0,
+  scrollVel: 0.0,
+  cinemaElapsed: 0.0,
+  activeShot: 'chase',
+  lastShot: 'chase',
+  camMode: 'auto',
+  fpvBlend: 0.0,
+  impactTriggered: false,
+  impactPulse: 0.0,
+  impactShock: 0.0,
+  cutFlash: 0.0,
+  activePortalIdx: 0,
+  kioskIdleSec: 0.0,
+  mouseX: 0.0,
+  mouseY: 0.0,
+  smoothMouseX: 0.0,
+  smoothMouseY: 0.0,
+  fpsFrames: 0,
+  fpsAccum: 0.0,
+  fpsDisplay: 60
+};
+
+function showInlineBootError(title, detail, lang = 'th', techReason = '') {
+  try {
+    let host = document.getElementById('engineFatalNotice');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'engineFatalNotice';
+      host.style.cssText =
+        'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.88);backdrop-filter:blur(12px);';
+      document.body.appendChild(host);
+    }
+    const isEn = lang === 'en';
+    const safeReason = String(techReason || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    host.classList.remove('hidden');
+    host.innerHTML = `
+      <div class="engine-fatal-card space-y-4" style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.92);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>
+          <span style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;">
+            ORGAN CLOUD 2.0 • BOOT DIAGNOSTIC
+          </span>
+        </div>
+        <h2 style="font-size:20px;font-weight:600;margin:0;color:#ffffff;">${title}</h2>
+        <p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0;">${detail}</p>
+        ${safeReason ? `<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;">${safeReason}</div>` : ''}
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);">
+          <a href="./website.html?lang=${encodeURIComponent(lang)}" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">
+            ${isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →'}
+          </a>
+          <button id="btnRetryInlineBoot" type="button" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.1);color:#f8fafc;border:1px solid rgba(255,255,255,0.2);font-size:12px;cursor:pointer;">
+            ${isEn ? '↺ Reload' : '↺ โหลดใหม่'}
+          </button>
+        </div>
+      </div>
+    `;
+    const rb = document.getElementById('btnRetryInlineBoot');
+    if (rb) rb.addEventListener('click', () => window.location.reload());
+  } catch (_) {}
+}
 
 const uiCache = {
   chapter: -1,
@@ -1870,6 +1961,8 @@ async function precompileAllWebGPUPipelines(targetEngine) {
 // ============================================================================
 // 9. ASYNC WEBGPU ULTRA BOOTSTRAP
 // ============================================================================
+// 9. ASYNC WEBGPU ULTRA BOOTSTRAP (ZERO STATIC-IMPORT DEADLOCK)
+// ============================================================================
 async function bootPortalEngine() {
   const hostEl = document.getElementById('stageHost');
 
@@ -1877,17 +1970,82 @@ async function bootPortalEngine() {
     document.body.classList.add('kiosk-mode');
   }
 
-  // Bind all UI controls and language text FIRST (never blocked by GPU/Audio init!)
+  // Run minimal launch UI setup IMMEDIATELY on ms 0 (removes battery icon & mounts ข้าม / SKIP!)
   setupMinimalLaunchControls();
-  applyLanguageTexts();
-  bindEvents();
 
-  let bootStep = 'renderer';
+  let bootStep = 'import:three/webgpu';
+  let showBoundaryFn = showInlineBootError;
+
   try {
-    engine = await createWebGPUUltraEngine({ hostEl, state });
+    THREE = await import('three/webgpu');
 
-    bootStep = 'camDirector';
-    camDirector = createCameraDirector({
+    bootStep = 'import:config.js';
+    const configMod = await import(`./config.js${MODULE_CACHE_VER}`);
+    ENGINE_CONFIG = configMod.ENGINE_CONFIG || ENGINE_CONFIG;
+    PORTALS = configMod.PORTALS || PORTALS;
+    UI_COPY = configMod.UI_COPY || UI_COPY;
+    QUALITY_PROFILES = configMod.QUALITY_PROFILES || QUALITY_PROFILES;
+    resolvePortalUrl = configMod.resolvePortalUrl || resolvePortalUrl;
+    getLensReadout = configMod.getLensReadout || getLensReadout;
+    getAltitudeReadout = configMod.getAltitudeReadout || getAltitudeReadout;
+
+    if (typeof configMod.createInitialState === 'function') {
+      Object.assign(state, configMod.createInitialState(), {
+        phase: 'paper_prologue',
+        prologueClock: 0.0,
+        prologueDuration: PAPER_PROLOGUE_DURATION,
+        cutMistFade: 0.0,
+        prologueVoiceStarted: false,
+        prologueAutoplayBlocked: false,
+        pendingEverestWelcome: false,
+        everestBgmStarted: false,
+        everestWelcomeStarted: false
+      });
+    }
+
+    // Bind language text & interactive controls immediately once config is ready
+    applyLanguageTexts();
+    bindEvents();
+
+    bootStep = 'import:engine/renderer.js';
+    const rendererMod = await import(`./engine/renderer.js${MODULE_CACHE_VER}`);
+    if (typeof rendererMod.showEngineErrorBoundary === 'function') {
+      showBoundaryFn = rendererMod.showEngineErrorBoundary;
+    }
+
+    bootStep = 'import:engine/cameraDirector.js';
+    const camDirMod = await import(`./engine/cameraDirector.js${MODULE_CACHE_VER}`);
+    if (typeof camDirMod.ORBITAL_TAKEOFF_DURATION === 'number') {
+      ORBITAL_TAKEOFF_DURATION = camDirMod.ORBITAL_TAKEOFF_DURATION;
+      state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
+    }
+
+    bootStep = 'import:world/spaceDataCenter.js';
+    const spaceMod = await import(`./world/spaceDataCenter.js${MODULE_CACHE_VER}`);
+
+    bootStep = 'import:world/droneAero.js';
+    const droneMod = await import(`./world/droneAero.js${MODULE_CACHE_VER}`);
+
+    bootStep = 'import:world/everestWorld.js';
+    const everestMod = await import(`./world/everestWorld.js${MODULE_CACHE_VER}`);
+
+    bootStep = 'import:world/diamondPortal.js';
+    const diamondMod = await import(`./world/diamondPortal.js${MODULE_CACHE_VER}`);
+
+    let audioMod = null;
+    try {
+      bootStep = 'import:audio/keynoteAudio.js';
+      audioMod = await import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`);
+    } catch (audioImportErr) {
+      console.warn('[organ cloud 2.0] Non-fatal audio module import warning:', audioImportErr);
+      audioMod = null;
+    }
+
+    bootStep = 'init:renderer';
+    engine = await rendererMod.createWebGPUUltraEngine({ hostEl, state });
+
+    bootStep = 'init:camDirector';
+    camDirector = camDirMod.createCameraDirector({
       camera: engine.camera,
       dummyLookObj: engine.dummyLookObj,
       getViewportAspect: engine.getViewportAspect,
@@ -1895,31 +2053,31 @@ async function bootPortalEngine() {
       state
     });
 
-    bootStep = 'drone';
-    drone = createAeroDrone({ scene: engine.scene });
+    bootStep = 'init:drone';
+    drone = droneMod.createAeroDrone({ scene: engine.scene });
 
-    bootStep = 'spaceWorld';
-    spaceWorld = createSpaceDataCenter({
+    bootStep = 'init:spaceWorld';
+    spaceWorld = spaceMod.createSpaceDataCenter({
       scene: engine.scene,
       glowTex: drone.glowTex,
       state
     });
 
-    bootStep = 'everest';
-    everest = createEverestWorld({
+    bootStep = 'init:everest';
+    everest = everestMod.createEverestWorld({
       scene: engine.scene,
       glowTex: drone.glowTex,
       state
     });
 
-    bootStep = 'diamondPortal';
-    diamondPortal = createDiamondAndPortalWorld({
+    bootStep = 'init:diamondPortal';
+    diamondPortal = diamondMod.createDiamondAndPortalWorld({
       scene: engine.scene,
       glowTex: drone.glowTex,
       state
     });
 
-    bootStep = 'paperPrologue';
+    bootStep = 'init:paperPrologue';
     paperPrologue = createPaperPrologueController({
       scene: engine.scene,
       camera: engine.camera,
@@ -1935,26 +2093,28 @@ async function bootPortalEngine() {
     everest.syncResponsiveScale(aspect);
     diamondPortal.syncResponsiveScale(aspect);
 
-    bootStep = 'precompile';
+    bootStep = 'init:precompile';
     await precompileAllWebGPUPipelines(engine);
 
-    bootStep = 'audio';
-    try {
-      audio = createKeynoteAudioEngine({
-        state,
-        onStateChange: () => {
-          syncAudioBtn();
-          syncTapVoiceHint();
-        }
-      });
-      audio.prewarmPrologueVoice();
-      audio.prewarmWelcomeVoice();
-    } catch (audioErr) {
-      console.warn('[organ cloud 2.0] Non-fatal audio init warning:', audioErr);
-      audio = null;
+    bootStep = 'init:audio';
+    if (audioMod && typeof audioMod.createKeynoteAudioEngine === 'function') {
+      try {
+        audio = audioMod.createKeynoteAudioEngine({
+          state,
+          onStateChange: () => {
+            syncAudioBtn();
+            syncTapVoiceHint();
+          }
+        });
+        audio.prewarmPrologueVoice?.();
+        audio.prewarmWelcomeVoice?.();
+      } catch (audioErr) {
+        console.warn('[organ cloud 2.0] Non-fatal audio init warning:', audioErr);
+        audio = null;
+      }
     }
 
-    bootStep = 'startLoop';
+    bootStep = 'init:startLoop';
     clock = new THREE.Clock();
 
     const btnQuality = document.getElementById('btnQuality');
@@ -1974,7 +2134,7 @@ async function bootPortalEngine() {
       // Attempt automatic 1989 prologue narration immediately (with tap-to-unlock fallback if browser blocks autoplay)
       if (audio && !state.prologueVoiceStarted) {
         state.prologueVoiceStarted = true;
-        audio.playPrologueNarration({
+        audio.playPrologueNarration?.({
           fromGesture: false,
           onPlaying: () => setPrologueSoundHintVisible(false),
           onBlocked: () => {
@@ -1990,11 +2150,11 @@ async function bootPortalEngine() {
     console.error(`[organ cloud 2.0] WebGPU Ultra boot failed at [${bootStep}]:`, err);
     const isEn = state.lang === 'en';
     const techReason = `[${bootStep}] ${(err && (err.message || String(err))) || 'Unknown initialization error'}`;
-    showEngineErrorBoundary(
+    showBoundaryFn(
       isEn ? 'Unable to start 3D WebGPU Engine' : 'ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้',
       isEn
-        ? 'Your browser or graphics driver blocked WebGPU/WebGL2 initialization. You can still access all Organ Cloud 2.0 platforms directly below.'
-        : 'เบราว์เซอร์หรือการ์ดจอของอุปกรณ์นี้ยังไม่เปิดใช้งาน WebGPU/WebGL2 พี่ยังสามารถกดเข้าสู่หน้า Website หลักของ organ cloud 2.0 ได้ทันทีจากปุ่มด้านล่างค่ะ',
+        ? 'A module or graphics backend failed during startup. See the diagnostic line below or access Organ Cloud 2.0 directly.'
+        : 'พบข้อผิดพลาดระหว่างโหลดโมดูลหรือเริ่มการ์ดจอ ดูชื่อไฟล์ที่บรรทัดสีเหลืองด้านล่าง หรือกดเข้าสู่หน้า Website หลักได้ทันทีค่ะ',
       state.lang,
       techReason
     );
