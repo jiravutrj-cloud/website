@@ -48,6 +48,44 @@ export function easeInGlide(x) {
   return c * c * (1.42 - 0.42 * c);
 }
 
+/**
+ * Strictly-monotonic C1 Hermite time-warp mapping normalized story progress p
+ * onto camSpline arc-length u so that:
+ *   • p = 0.00..0.56 : Sweeps smoothly over Rongbuk Glacier & tall Everest Summit
+ *   • p = 0.60..0.706: Advances past the massif right up to z = -128.5 (only 19.5u
+ *                      from DIAMOND_ANCHOR) for a crystal-clear close-up impact!
+ *   • p = 0.71..0.87 : Lingers gracefully at Macro Diamond range (z = -129 -> -137)
+ *   • p = 0.87..1.00 : Glides smoothly into 05 Portals chamber (z = -182)
+ */
+const SPLINE_TIME_KNOTS = [
+  { p: 0.00, u: 0.000, m: 1.00 },
+  { p: 0.42, u: 0.420, m: 1.05 },
+  { p: 0.58, u: 0.612, m: 1.32 },
+  { p: 0.71, u: 0.786, m: 0.65 },
+  { p: 0.87, u: 0.846, m: 0.58 },
+  { p: 1.00, u: 1.000, m: 1.28 }
+];
+
+function mapProgressToSplineU(pIn) {
+  const p = clamp01(pIn);
+  for (let i = 0; i < SPLINE_TIME_KNOTS.length - 1; i++) {
+    const k0 = SPLINE_TIME_KNOTS[i];
+    const k1 = SPLINE_TIME_KNOTS[i + 1];
+    if (p <= k1.p || i === SPLINE_TIME_KNOTS.length - 2) {
+      const h = Math.max(0.0001, k1.p - k0.p);
+      const t = clamp01((p - k0.p) / h);
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const h00 = 2 * t3 - 3 * t2 + 1;
+      const h10 = t3 - 2 * t2 + t;
+      const h01 = -2 * t3 + 3 * t2;
+      const h11 = t3 - t2;
+      return clamp01(h00 * k0.u + h10 * h * k0.m + h01 * k1.u + h11 * h * k1.m);
+    }
+  }
+  return p;
+}
+
 // ============================================================================
 // 2. CAMERA DIRECTOR & MULTI-SHOT CHOREOGRAPHY FACTORY
 // ============================================================================
@@ -71,32 +109,34 @@ export function createCameraDirector({
 }) {
   // --------------------------------------------------------------------------
   // 2A. Phase B Splines — Everest -> Stratosphere Aurora -> Diamond -> Portals
+  //     Calibrated for taller, razor-sharp Real-DEM Himalayan relief & unobstructed
+  //     close-up Diamond Heart collision at z = -128.5 (19.5u from anchor).
   // --------------------------------------------------------------------------
   const camSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 1.2, 16.6,   92.0),
-    new THREE.Vector3( 0.8, 19.8,   74.0),
-    new THREE.Vector3(-0.6, 26.2,   48.0),
-    new THREE.Vector3(-1.4, 31.5,   12.0),
-    new THREE.Vector3(-1.8, 30.8,  -18.0),
-    new THREE.Vector3(-1.6, 25.4,  -46.0),
-    new THREE.Vector3(-1.2, 34.6,  -73.0),
-    new THREE.Vector3( 0.0, 27.5,  -98.0),
-    new THREE.Vector3( 0.0, 21.0, -118.0),
-    new THREE.Vector3( 0.0, 15.2, -133.5),
+    new THREE.Vector3( 1.2, 18.2,   92.0),
+    new THREE.Vector3( 0.8, 22.8,   68.0),
+    new THREE.Vector3(-0.6, 29.0,   38.0),
+    new THREE.Vector3(-1.4, 34.8,    2.0),
+    new THREE.Vector3(-1.8, 36.2,  -34.0),
+    new THREE.Vector3(-1.4, 39.2,  -70.0),
+    new THREE.Vector3(-0.4, 28.5, -102.0),
+    new THREE.Vector3( 0.0, 17.8, -128.0),
+    new THREE.Vector3( 0.0, 15.0, -135.5),
+    new THREE.Vector3( 0.0, 13.4, -150.0),
     new THREE.Vector3( 0.0, 11.4, -182.0)
   ]);
 
   const lookSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 0.0, 13.8,   56.0),
-    new THREE.Vector3( 0.0, 18.2,   40.0),
-    new THREE.Vector3(-0.8, 22.8,   -6.0),
-    new THREE.Vector3(-1.2, 23.6,  -28.0),
-    new THREE.Vector3(-1.8, 22.4,  -64.0),
-    new THREE.Vector3(-1.6, 23.8,  -78.0),
-    new THREE.Vector3( 0.0, 23.2, -112.0),
-    new THREE.Vector3( 0.0, 18.4, -132.0),
-    new THREE.Vector3( 0.0, 14.4, -148.0),
-    new THREE.Vector3( 0.0, 14.0, -152.0),
+    new THREE.Vector3( 0.0, 14.8,   56.0),
+    new THREE.Vector3( 0.0, 20.4,   34.0),
+    new THREE.Vector3(-0.8, 26.2,   -6.0),
+    new THREE.Vector3(-1.2, 29.4,  -38.0),
+    new THREE.Vector3(-2.4, 32.2,  -72.0),
+    new THREE.Vector3(-1.2, 26.0,  -98.0),
+    new THREE.Vector3( 0.0, 18.2, -132.0),
+    new THREE.Vector3( 0.0, 14.2, -148.0),
+    new THREE.Vector3( 0.0, 14.2, -148.0),
+    new THREE.Vector3( 0.0, 12.6, -172.0),
     new THREE.Vector3( 0.0, 11.2, -204.0)
   ]);
 
@@ -105,7 +145,7 @@ export function createCameraDirector({
   //     Precision rock-steady Catmull-Rom corridor (ZERO shake, ZERO jitter!)
   // --------------------------------------------------------------------------
   const DOCK_BASE = SPACE_CONSTANTS.DOCK_POS;
-  const EVEREST_START_DRONE_EST = new THREE.Vector3(0.95, 16.45, 84.8);
+  const EVEREST_START_DRONE_EST = new THREE.Vector3(0.95, 18.1, 83.8);
 
   const orbitalDroneSpline = new THREE.CatmullRomCurve3([
     DOCK_BASE.clone().add(new THREE.Vector3(0.0, 0.34,  0.0)),
@@ -163,7 +203,7 @@ export function createCameraDirector({
   }
 
   function evalHeroDronePose(
-    p,
+    splineU,
     t,
     outPos = droneWorldPos,
     outLook = droneLookTarget,
@@ -171,22 +211,22 @@ export function createCameraDirector({
   ) {
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
-    const titleClear = 1.0 - clamp01((p - 0.055) / 0.055);
+    const titleClear = 1.0 - clamp01((splineU - 0.055) / 0.055);
     const baseLead = (0.030 + portraitT * 0.011) * leadScale;
-    const dP = Math.max(0.005, Math.min(0.68, p + baseLead));
-    const lP = Math.min(0.715, dP + 0.032);
+    const dP = Math.max(0.005, Math.min(0.76, splineU + baseLead));
+    const lP = Math.min(0.80, dP + 0.032);
 
     camSpline.getPointAt(dP, outPos);
     camSpline.getPointAt(lP, outLook);
 
     const weaveAmp = 1.12 * (1.0 - portraitT * 0.50);
-    const weave = Math.sin(p * Math.PI * 4.4) * weaveAmp * (1.0 - titleClear * 0.80);
-    const vOff = -1.25 - portraitT * 0.36 - titleClear * 0.46 + Math.sin(t * 1.45) * 0.08;
+    const weave = Math.sin(splineU * Math.PI * 4.4) * weaveAmp * (1.0 - titleClear * 0.80);
+    const vOff = -1.35 - portraitT * 0.36 - titleClear * 0.42 + Math.sin(t * 1.45) * 0.06;
 
     outPos.x += weave;
     outPos.y += vOff;
     outLook.x += weave * 0.65;
-    outLook.y += vOff - 0.22;
+    outLook.y += vOff - 0.20;
 
     return { pos: outPos, look: outLook };
   }
@@ -374,13 +414,16 @@ export function createCameraDirector({
       );
       desiredFov = 40.0;
     } else if (u < 0.40) {
-      // Beat 2 (Clip 00:01–00:15): 35MM ORBIT TO EARTH — High trailing orbital angle
-      // framing the luminous drone streaking straight into swelling Planet Earth!
+      // Beat 2 (Clip 00:01–00:15): 35MM ORBIT TO EARTH — Clean tunnel clearance (ZERO
+      // ceiling/floor clip at 00:05!) before climbing to high trailing orbital angle!
       band = 0;
       const pK = smoother01((u - 0.13) / 0.27);
-      const backDist = 6.2 + pK * 5.8 + portraitT * 1.8;
-      const upDist = 2.0 + pK * 3.4;
-      const sideDist = (-1.6 + pK * 2.2) * (1.0 - portraitT * 0.35);
+      // Smoothly ramp vertical & lateral chase offsets ONLY after Valkyrie exits Launch Bay mouth (z < 238)
+      const outOfBay = smoother01((242.0 - droneWorldPos.z) / 16.0);
+
+      const backDist = 6.0 + pK * 6.4 + portraitT * 1.8;
+      const upDist = 0.45 + outOfBay * (1.85 + pK * 3.4);
+      const sideDist = outOfBay * (-1.5 + pK * 2.1) * (1.0 - portraitT * 0.35);
 
       orbitalDiveCamPos
         .copy(droneWorldPos)
@@ -388,33 +431,33 @@ export function createCameraDirector({
         .addScaledVector(diveUp, upDist)
         .addScaledVector(diveRight, sideDist);
 
-      // Gaze slightly ahead of the drone straight into Planet Earth's glowing cloud limb
+      // Strictly guard camera inside Launch Bay vertical corridor while still inside tunnel (z > 236)
+      if (orbitalDiveCamPos.z > 235.0) {
+        const bayGuard = clamp01((orbitalDiveCamPos.z - 235.0) / 8.0);
+        const safeY = Math.max(DOCK_BASE.y - 0.8, Math.min(DOCK_BASE.y + 0.95, orbitalDiveCamPos.y));
+        orbitalDiveCamPos.y = orbitalDiveCamPos.y * (1.0 - bayGuard) + safeY * bayGuard;
+      }
+
+      // Gaze cleanly out of the launch bay straight into Planet Earth's glowing cloud limb
       orbitalDiveLookPos
         .copy(droneWorldPos)
         .addScaledVector(diveTangent, 16.0 + pK * 28.0);
-      desiredFov = 36.0 + pK * 6.0;
+      desiredFov = 37.0 + pK * 5.0;
     } else if (u < 0.825) {
-      // Beat 3 (Clip 00:16–00:26): 50MM BLAZING DESCENT — Front-Low Belly-Up Hero Shot
-      // with 2 dramatic rock-steady macro close-up sweeps across nose/pod & ducts!
+      // Beat 3 (Clip 00:16–00:26): 50MM BLAZING DESCENT — Stately front-low stealth
+      // belly tracking showing incandescent Hexagonal RCC heat-shield & diamond nose!
       band = 1;
 
-      // Two smooth Gaussian close-up sweep envelopes matching 00:17-00:18 and 00:24-00:25
-      const macroSweep1 = Math.exp(-Math.pow((rNorm - 0.22) / 0.095, 2.0));
-      const macroSweep2 = Math.exp(-Math.pow((rNorm - 0.72) / 0.095, 2.0));
-      const macroAmt = Math.max(macroSweep1, macroSweep2);
+      // Single graceful mid-descent closer pass (never cramps stealth wings or swings wildly!)
+      const heroPass = Math.exp(-Math.pow((rNorm - 0.48) / 0.18, 2.0));
 
-      // Portrait-safe hero framing distance: pulls wide (~5.4u) for full X1 silhouette (00:16, 00:20-00:23, 00:26)
-      // and sweeps cleanly in (~2.35u) for dramatic macro hull/pod/duct close-ups (00:17-00:18, 00:24-00:25)
-      const heroFwd = 3.55 + portraitT * 1.55;
-      const heroBelow = -2.85 - portraitT * 0.95;
+      const heroFwd = 5.4 + portraitT * 1.95;
+      const heroBelow = -3.15 - portraitT * 1.10;
+      const gentleArc = Math.sin((rNorm - 0.18) * Math.PI * 1.15) * (1.75 - portraitT * 0.55);
 
-      // Subtle lateral drift: right-front during Sweep 1 -> centered/left-front for Hero -> left-front for Sweep 2
-      const baseSide = Math.sin(rNorm * Math.PI * 1.65 - 0.45) * (1.35 - portraitT * 0.45);
-      const sweepSide = macroSweep1 * 0.75 - macroSweep2 * 1.15;
-
-      const fwdDist = heroFwd * (1.0 - macroAmt * 0.52) + macroAmt * 0.35;
-      const belowDist = heroBelow * (1.0 - macroAmt * 0.56);
-      const sideDist = baseSide * (1.0 - macroAmt * 0.45) + sweepSide;
+      const fwdDist = heroFwd * (1.0 - heroPass * 0.30);
+      const belowDist = heroBelow * (1.0 - heroPass * 0.28);
+      const sideDist = gentleArc * (1.0 - heroPass * 0.22);
 
       orbitalDiveCamPos
         .copy(droneWorldPos)
@@ -422,14 +465,11 @@ export function createCameraDirector({
         .addScaledVector(diveUp, belowDist)
         .addScaledVector(diveRight, sideDist);
 
-      // Look steadily up at the drone's center/nose (shifts subtly onto front optical pod during macro sweeps)
       orbitalDiveLookPos
         .copy(droneWorldPos)
-        .addScaledVector(diveTangent, 0.25 + macroSweep1 * 0.45 - macroSweep2 * 0.15)
-        .addScaledVector(diveRight, -macroSweep2 * 0.38);
+        .addScaledVector(diveTangent, 0.22);
 
-      // Crisp 50mm cinema telephoto look widening subtly to 44mm on macro sweeps
-      desiredFov = 46.0 - (1.0 - macroAmt) * 8.0 + macroAmt * 4.0;
+      desiredFov = 42.0 + heroPass * 3.0;
     } else {
       // Beat 4 (Clip 00:27–00:30): 28MM EVEREST EMERGENCE — Rear chase emerging out of
       // cool stratosphere mist above the snow-capped Mount Everest massif!
@@ -437,11 +477,11 @@ export function createCameraDirector({
       const emK = smoother01((u - 0.825) / 0.175);
       orbitalDiveCamPos
         .copy(droneWorldPos)
-        .addScaledVector(diveTangent, -(6.8 + portraitT * 1.8))
-        .addScaledVector(diveUp, 1.85);
+        .addScaledVector(diveTangent, -(7.2 + portraitT * 1.8))
+        .addScaledVector(diveUp, 1.95);
       orbitalDiveLookPos
         .copy(droneWorldPos)
-        .addScaledVector(diveTangent, 14.0);
+        .addScaledVector(diveTangent, 16.0);
 
       orbitalDiveCamPos.lerp(endCamPos, emK);
       orbitalDiveLookPos.lerp(endLookPos, emK);
@@ -557,18 +597,21 @@ export function createCameraDirector({
 
   // --------------------------------------------------------------------------
   // 2F. Phase B — Monotonically-Forward C2-Continuous 4-Shot Auto-Director
-  //     Guaranteed: ZERO camera backward reversals, ZERO FOV jumps, ZERO snaps!
+  //     Guaranteed: ZERO camera backward reversals, ZERO top-edge clip, and a
+  //     dramatic unobstructed close-up Valkyrie -> Diamond Heart Core collision!
   // --------------------------------------------------------------------------
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
+    const splineU = mapProgressToSplineU(p);
+
     // 1. Determine active director shot label
     let activeShot = 'diamond';
-    if (p < 0.735) {
+    if (p < 0.728) {
       if (state.camMode === 'auto') {
         if (p < 0.165) activeShot = 'chase';
         else if (p < 0.425) activeShot = 'flyby';
-        else if (p < 0.585) activeShot = 'fpv';
+        else if (p < 0.578) activeShot = 'fpv';
         else activeShot = 'impact';
-      } else if (p >= 0.585) {
+      } else if (p >= 0.578) {
         activeShot = 'impact';
       } else {
         activeShot = state.camMode;
@@ -588,27 +631,25 @@ export function createCameraDirector({
     const portraitT = aspNow < 1.0 ? clamp01((1.0 - aspNow) / 0.58) : 0.0;
     const breathRamp = Math.min(1.0, state.cinemaElapsed / 1.4);
 
-    // 2. Smooth FPV Envelope (Sine-In-Out over wide windows so camera NEVER surges or reverses!)
+    // 2. Smooth FPV Envelope (exits cleanly over Everest Summit before impact dive!)
     let goalFpvBlend = 0.0;
-    if (state.camMode === 'fpv' && p < 0.585) {
-      goalFpvBlend = 1.0 - sineInOut01((p - 0.530) / 0.052);
-    } else if (state.camMode === 'auto' && p >= 0.425 && p < 0.585) {
+    if (state.camMode === 'fpv' && p < 0.578) {
+      goalFpvBlend = 1.0 - sineInOut01((p - 0.525) / 0.050);
+    } else if (state.camMode === 'auto' && p >= 0.425 && p < 0.578) {
       const fpvIn = sineInOut01((p - 0.425) / 0.048);
-      const fpvOut = 1.0 - sineInOut01((p - 0.532) / 0.050);
+      const fpvOut = 1.0 - sineInOut01((p - 0.528) / 0.048);
       goalFpvBlend = fpvIn * fpvOut;
     }
     state.fpvBlend += (goalFpvBlend - state.fpvBlend) * (1 - Math.exp(-dt * 5.8));
     const fb = state.fpvBlend;
 
-    // 3. Key Trick for Zero-Stutter FPV Entry & Exit:
-    //    Camera cruises steadily on camSpline(p) while drone slides gently
-    //    under the lens on entry and accelerates forward out into frame on exit!
+    // 3. Evaluate Valkyrie pose cleanly along arc-length warped splineU
     const droneLeadScale = 1.0 - fb * 0.88;
-    evalHeroDronePose(p, t, droneWorldPos, droneLookTarget, droneLeadScale);
+    evalHeroDronePose(splineU, t, droneWorldPos, droneLookTarget, droneLeadScale);
 
     // Base steady forward rail
-    camSpline.getPointAt(p, tmpV1);
-    lookSpline.getPointAt(p, tmpV2);
+    camSpline.getPointAt(splineU, tmpV1);
+    lookSpline.getPointAt(splineU, tmpV2);
 
     let baseGoalFov = 40.0;
     let camRollTarget = 0.0;
@@ -629,67 +670,78 @@ export function createCameraDirector({
       const flankSwing = Math.sin(s2 * Math.PI * 2.0) * sin1;
 
       const overtakeDelta = (0.072 + portraitT * 0.016) * overtakeEnv;
-      const camP2 = Math.max(0.0, Math.min(0.70, p + overtakeDelta));
-      camSpline.getPointAt(camP2, tmpV1);
-      tmpV1.x += flankSwing * (5.8 - portraitT * 1.65) + state.smoothMouseX * 0.40;
-      tmpV1.y += (-1.35 + overtakeEnv * 0.35) * sin1 - state.smoothMouseY * 0.22;
+      const camU2 = Math.max(0.0, Math.min(0.72, splineU + overtakeDelta));
+      camSpline.getPointAt(camU2, tmpV1);
+      tmpV1.x += flankSwing * (6.2 - portraitT * 1.65) + state.smoothMouseX * 0.40;
+      tmpV1.y += (-1.10 + overtakeEnv * 0.35) * sin1 - state.smoothMouseY * 0.22;
 
       tmpV3.subVectors(tmpV1, droneWorldPos);
       const sep = tmpV3.length();
-      if (sep < 6.4 && sep > 0.01) {
-        tmpV1.copy(droneWorldPos).addScaledVector(tmpV3.normalize(), 6.4);
+      if (sep < 6.8 && sep > 0.01) {
+        tmpV1.copy(droneWorldPos).addScaledVector(tmpV3.normalize(), 6.8);
       }
 
       const trackBlend = smoother01(s2 / 0.18) * smoother01((1.0 - s2) / 0.18);
       tmpV2.lerpVectors(tmpV2, droneWorldPos, trackBlend);
-      tmpV2.y += 0.25 * trackBlend;
+      tmpV2.y += 0.20 * trackBlend;
       baseGoalFov = 40.0 + overtakeEnv * 3.0;
       camRollTarget = -flankSwing * 0.045;
     } else if (activeShot === 'fpv') {
       tmpV1.x += state.smoothMouseX * 0.42;
-      tmpV1.y += -1.05 * fb - state.smoothMouseY * 0.26;
-      tmpV2.lerp(droneLookTarget, fb * 0.65);
+      tmpV1.y += -0.65 * fb - state.smoothMouseY * 0.26;
+      // Keep FPV horizon lifted slightly toward Everest North Face & summit pyramid!
+      tmpV2.lerp(droneLookTarget, fb * 0.52);
+      tmpV2.y += 1.45 * fb;
 
-      baseGoalFov = 40.0 + fb * (8.5 + Math.min(3.5, state.scrollVel * 48.0));
-      camRollTarget = -Math.cos(p * Math.PI * 4.4) * 0.078 * fb;
+      baseGoalFov = 40.0 + fb * (7.5 + Math.min(3.0, state.scrollVel * 42.0));
+      camRollTarget = -Math.cos(splineU * Math.PI * 4.4) * 0.068 * fb;
 
       const hullHide = sineInOut01((fb - 0.18) / 0.34);
-      droneWorldPos.y -= hullHide * 1.45;
+      droneWorldPos.y -= hullHide * 1.65;
       droneScaleTarget = 0.88 * (1.0 - hullHide);
     } else {
-      // Continuous Unified Aurora Impact -> Macro Diamond -> 05 Portals (p: 0.585 -> 1.0)
+      // Unified Close-Up Aurora Dive -> Direct Heart Core Collision -> Macro Diamond -> 05 Portals
       const impactEnv =
-        sineInOut01((p - 0.585) / 0.055) * (1.0 - sineInOut01((p - 0.695) / 0.065));
+        sineInOut01((p - 0.578) / 0.048) * (1.0 - sineInOut01((p - 0.708) / 0.055));
       const macroEnv =
-        sineInOut01((p - 0.690) / 0.075) * (1.0 - sineInOut01((p - 0.875) / 0.070));
+        sineInOut01((p - 0.704) / 0.060) * (1.0 - sineInOut01((p - 0.870) / 0.065));
       const portalEnv = sineInOut01((p - 0.885) / 0.075);
 
+      // Keep camera slightly higher & cleanly offset behind-left of Valkyrie's dive
+      // so Valkyrie enters in the lower-center frame (NEVER clipped at top edge!)
       tmpV1.x +=
-        -2.1 * (1.0 - portraitT * 0.45) * impactEnv +
-        (Math.sin(t * 0.42) * 0.20 + state.smoothMouseX * 0.75) * (1.0 - impactEnv * 0.45);
+        -1.65 * (1.0 - portraitT * 0.45) * impactEnv +
+        (Math.sin(t * 0.42) * 0.18 + state.smoothMouseX * 0.70) * (1.0 - impactEnv * 0.55);
       tmpV1.y +=
-        -0.46 * impactEnv +
-        (Math.cos(t * 0.34) * 0.14 - state.smoothMouseY * 0.42) * (1.0 - impactEnv * 0.45);
+        1.15 * impactEnv +
+        (Math.cos(t * 0.34) * 0.12 - state.smoothMouseY * 0.38) * (1.0 - impactEnv * 0.55);
 
-      tmpV2.lerp(DIAMOND_ANCHOR, impactEnv * 0.85);
+      // Lock gaze cleanly onto the Diamond Heart core ahead during the collision approach
+      tmpV2.lerp(DIAMOND_ANCHOR, Math.min(1.0, impactEnv * 0.96 + macroEnv * 0.92));
 
+      // Smooth continuous FOV: 40° -> 41.5° (impact dive) -> 33° (macro diamond) -> 42° (portals)
       baseGoalFov =
-        40.0 + impactEnv * 1.5 - macroEnv * 8.5 + portalEnv * 2.0;
+        40.0 + impactEnv * 1.5 - macroEnv * 7.0 + portalEnv * 2.0;
 
-      if (p < 0.715) {
-        const s4 = clamp01((p - 0.585) / (0.708 - 0.585));
+      // Dramatic C2-Continuous Stealth Valkyrie Dive STRAIGHT into Diamond Heart Core!
+      if (p < 0.714) {
+        const s4 = clamp01((p - 0.578) / (0.708 - 0.578));
         const diveBlend = smoother01(s4);
         tmpV3.copy(droneWorldPos);
         tmpV5.copy(droneLookTarget);
 
-        const arcX = Math.sin(s4 * Math.PI) * (2.6 * (1.0 - portraitT * 0.45));
-        const arcY = Math.sin(s4 * Math.PI) * 1.65;
+        // Sweeping lower-right banking approach curving dead-center into DIAMOND_ANCHOR
+        const arcX = Math.sin(s4 * Math.PI) * (2.4 * (1.0 - portraitT * 0.42));
+        const arcY = -Math.sin(s4 * Math.PI) * 1.15;
         droneWorldPos.lerpVectors(tmpV3, DIAMOND_ANCHOR, diveBlend);
         droneWorldPos.x += arcX;
         droneWorldPos.y += arcY;
-        droneLookTarget.lerpVectors(tmpV5, DIAMOND_ANCHOR, smoother01(s4 / 0.35));
 
-        const fuseShrink = sineInOut01((s4 - 0.80) / 0.20);
+        // Keep nose pointed directly at the Diamond Heart core for unmistakable impact trajectory
+        droneLookTarget.lerpVectors(tmpV5, DIAMOND_ANCHOR, smoother01(s4 / 0.28));
+
+        // Keep Valkyrie at full crisp size right up until piercing the core (s4: 0.91 -> 1.00)!
+        const fuseShrink = sineInOut01((s4 - 0.91) / 0.09);
         droneScaleTarget = 0.88 * (1.0 - fuseShrink);
       } else {
         droneScaleTarget = 0.0;
