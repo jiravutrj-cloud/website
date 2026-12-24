@@ -43,6 +43,14 @@ const ORBITAL_SCORE_CHORDS = [
   { organ: ['A1', 'E2', 'A2', 'C3', 'E3'], arp: ['E4', 'A4', 'B4', 'C5', 'E5', 'C5', 'B4', 'A4'], bass: 'A1' }
 ];
 
+// Gentle Poetic Piano & Warm Pad Progression for 1989 Paper Airplane Prologue
+const PROLOGUE_SCORE_CHORDS = [
+  { pad: ['C3', 'G3', 'B3', 'E4'], notes: ['E4', 'G4', 'B4', 'D5'] },
+  { pad: ['A2', 'E3', 'G3', 'C4'], notes: ['C4', 'E4', 'G4', 'B4'] },
+  { pad: ['F2', 'C3', 'E3', 'A3'], notes: ['A3', 'C4', 'E4', 'G4'] },
+  { pad: ['G2', 'D3', 'F#3', 'B3'], notes: ['B3', 'D4', 'G4', 'A4'] }
+];
+
 // Opening Paper Airplane Prologue 24kHz Studio AI Narration (1989 Rajavithi Milestone)
 const PROLOGUE_VOICE = {
   th: {
@@ -194,6 +202,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let orbitalStep = 0;
   let orbitalBar = 0;
   let orbitalScoreActive = false;
+
+  // Poetic 1989 Paper Airplane Prologue Underscore State
+  let prologueScoreRig = null;
+  let prologueScoreGain = null;
+  let prologueSeqId = null;
+  let prologueStep = 0;
+  let prologueBar = 0;
+  let prologueScoreActive = false;
 
   try {
     voiceAudioEl = new Audio();
@@ -423,10 +439,125 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           ToneLib.Transport.clear(keynoteSeqId);
           keynoteSeqId = null;
         }
-        if (!orbitalScoreActive) {
+        if (!orbitalScoreActive && !prologueScoreActive) {
           ToneLib.Transport.stop();
           ToneLib.Transport.position = 0;
         }
+      }
+    } catch (_) {}
+  }
+
+  // --------------------------------------------------------------------------
+  // 4A-PROLOGUE. POETIC 1989 PAPER AIRPLANE PIANO & WARM PAD UNDERSCORE
+  // --------------------------------------------------------------------------
+  function ensurePrologueScoreSynth() {
+    if (prologueScoreRig) return true;
+    const ToneLib = window.Tone;
+    if (!ToneLib) return false;
+    try {
+      prologueScoreGain = new ToneLib.Gain(0.0001).toDestination();
+      const limiter = new ToneLib.Limiter(-2.0).connect(prologueScoreGain);
+      const reverb = new ToneLib.JCReverb({ roomSize: 0.82, wet: 0.48 }).connect(limiter);
+
+      const softPad = new ToneLib.PolySynth(ToneLib.Synth, {
+        maxPolyphony: 6,
+        oscillator: { type: 'sine' },
+        envelope: { attack: 0.9, decay: 0.6, sustain: 0.68, release: 2.2 }
+      }).connect(reverb);
+
+      const feltPiano = new ToneLib.PolySynth(ToneLib.Synth, {
+        maxPolyphony: 6,
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.035, decay: 0.95, sustain: 0.14, release: 1.4 }
+      }).connect(new ToneLib.Filter({ frequency: 1450, type: 'lowpass', Q: 0.7 }).connect(reverb));
+
+      prologueScoreRig = { softPad, feltPiano };
+      return true;
+    } catch (_) {
+      prologueScoreRig = null;
+      return false;
+    }
+  }
+
+  async function startPrologueCinemaBed() {
+    const ToneLib = window.Tone;
+    if (!ToneLib) return;
+    try {
+      await ToneLib.start();
+      if (!ensurePrologueScoreSynth()) return;
+
+      if (keynoteSeqId !== null) {
+        ToneLib.Transport.clear(keynoteSeqId);
+        keynoteSeqId = null;
+      }
+      if (orbitalSeqId !== null) {
+        ToneLib.Transport.clear(orbitalSeqId);
+        orbitalSeqId = null;
+      }
+      state.bgmActive = false;
+      orbitalScoreActive = false;
+
+      ToneLib.Transport.bpm.value = 68;
+      if (prologueSeqId === null) {
+        prologueStep = 0;
+        prologueBar = 0;
+        prologueSeqId = ToneLib.Transport.scheduleRepeat((time) => {
+          const s = prologueStep;
+          const b = prologueBar;
+          const ch = PROLOGUE_SCORE_CHORDS[b % PROLOGUE_SCORE_CHORDS.length];
+
+          if (s === 0) {
+            prologueScoreRig.softPad.triggerAttackRelease(ch.pad, '1m', time, 0.24);
+          }
+          const note = ch.notes[s % ch.notes.length];
+          if (note && (s === 0 || s === 2 || s === 3 || s === 5 || s === 6)) {
+            prologueScoreRig.feltPiano.triggerAttackRelease(note, '2n', time, s === 0 ? 0.28 : 0.18);
+          }
+
+          prologueStep = (s + 1) % 8;
+          if (prologueStep === 0) prologueBar += 1;
+        }, '4n');
+      }
+
+      if (prologueScoreGain) {
+        try {
+          prologueScoreGain.gain.cancelScheduledValues(ToneLib.now());
+          prologueScoreGain.gain.setValueAtTime(0.0001, ToneLib.now());
+          // Gentle volume ducked beneath 24kHz Thai/English documentary narration
+          prologueScoreGain.gain.rampTo(0.20, 1.25);
+        } catch (_) {}
+      }
+
+      if (ToneLib.Transport.state !== 'started') {
+        ToneLib.Transport.start('+0.04');
+      }
+
+      prologueScoreActive = true;
+      state.audioOn = true;
+      notifyChange();
+    } catch (_) {}
+  }
+
+  function stopPrologueCinemaBed(fadeSec = 0.75) {
+    prologueScoreActive = false;
+    try {
+      const ToneLib = window.Tone;
+      if (prologueScoreGain) {
+        prologueScoreGain.gain.rampTo(0.0001, Math.max(0.05, fadeSec));
+      }
+      if (ToneLib && prologueSeqId !== null) {
+        ToneLib.Transport.clear(prologueSeqId);
+        prologueSeqId = null;
+      }
+      if (ToneLib && !orbitalScoreActive && !state.bgmActive && keynoteSeqId === null) {
+        setTimeout(() => {
+          if (!prologueScoreActive && !orbitalScoreActive && !state.bgmActive) {
+            try {
+              ToneLib.Transport.stop();
+              ToneLib.Transport.position = 0;
+            } catch (_) {}
+          }
+        }, Math.round(fadeSec * 1000) + 80);
       }
     } catch (_) {}
   }
@@ -482,17 +613,17 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   async function startOrbitalCinemaScore(ambientOnly = false) {
     const ToneLib = window.Tone;
-    if (!ToneLib) return;
-    try {
-      await ToneLib.start();
-      if (!ensureOrbitalScoreSynth()) return;
-
-      // Clear any previous Keynote loop before starting Orbital Score
+      // Clear any previous Keynote or Prologue loop before starting Orbital Score
       if (keynoteSeqId !== null) {
         ToneLib.Transport.clear(keynoteSeqId);
         keynoteSeqId = null;
       }
+      if (prologueSeqId !== null) {
+        ToneLib.Transport.clear(prologueSeqId);
+        prologueSeqId = null;
+      }
       state.bgmActive = false;
+      prologueScoreActive = false;
 
       ToneLib.Transport.bpm.value = ambientOnly ? 78 : 98;
 
@@ -557,9 +688,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         ToneLib.Transport.clear(orbitalSeqId);
         orbitalSeqId = null;
       }
-      if (ToneLib && !state.bgmActive && keynoteSeqId === null) {
+      if (ToneLib && !state.bgmActive && !prologueScoreActive && keynoteSeqId === null) {
         setTimeout(() => {
-          if (!orbitalScoreActive && !state.bgmActive) {
+          if (!orbitalScoreActive && !state.bgmActive && !prologueScoreActive) {
             try {
               ToneLib.Transport.stop();
               ToneLib.Transport.position = 0;
@@ -745,6 +876,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   async function playPrologueNarration({ fromGesture = false, onBlocked, onPlaying, onEnded } = {}) {
     if (fromGesture) {
       unlockAllAudioOnGesture();
+      state.audioOn = true;
+      startPrologueCinemaBed();
     }
     const myTok = ++voiceToken;
     const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
@@ -776,6 +909,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       voiceUnlocked = true;
       prologuePlaying = true;
       state.voicePlaying = true;
+      if (prologueScoreGain && prologueScoreActive) {
+        try {
+          prologueScoreGain.gain.rampTo(0.14, 0.35);
+        } catch (_) {}
+      }
       notifyChange();
       if (typeof onPlaying === 'function') onPlaying();
 
@@ -783,6 +921,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         if (voiceToken === myTok) {
           prologuePlaying = false;
           state.voicePlaying = false;
+          if (prologueScoreGain && prologueScoreActive) {
+            try {
+              prologueScoreGain.gain.rampTo(0.24, 0.65);
+            } catch (_) {}
+          }
           notifyChange();
           if (typeof onEnded === 'function') onEnded();
         }
@@ -1385,6 +1528,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     state.voicePlaying = false;
     state.audioOn = false;
     stopPrologueWindAudio();
+    stopPrologueCinemaBed(0.25);
     stopOrbitalCinemaScore(0.25);
     if (!keepDrone) stopDroneRotorSfx();
 
@@ -1468,8 +1612,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   /**
    * Starts the Orbital Launch & Re-Entry aerospace SFX + Epic IMAX Orbital
-   * Cinema Score on GO → click, deferring the 124 BPM Apple Keynote BGM &
-   * Welcome Voice until Valkyrie descends into the Himalayan mountain range!
+   * Cinema Score on automatic Match-Cut from Paper Airplane (or GO click),
+   * deferring the 124 BPM Apple Keynote BGM & Welcome Voice until Valkyrie
+   * descends into the Himalayan mountain range!
    */
   function playOrbitalLaunchSfxOnly() {
     stopAllAudio(false);
@@ -1582,6 +1727,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     prewarmWelcomeVoice,
     prewarmPrologueVoice,
     playPrologueNarration,
+    startPrologueCinemaBed,
+    stopPrologueCinemaBed,
     updatePrologueWindAudio,
     stopPrologueWindAudio,
     startOrbitalCinemaScore,
