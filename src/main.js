@@ -626,6 +626,7 @@ function animateLoop() {
       });
 
       updateOrbitalTelemetryUI(takeoffData);
+      audio?.updateOrbitalLaunchAudio?.(takeoffData);
 
       if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
       engine.renderFrame({
@@ -732,13 +733,13 @@ function animateLoop() {
     engine.updateActLighting({
       dronePos: camFrame.showFlyingDrone ? droneTel.position : null,
       sunsetStr,
-      auroraEnv,
-      spaceMode: 0.0,
-      reentryHeat: 0.0,
-      darkFactor
-    });
-
-    audio?.updateDroneFlightAudio(p, state.scrollVel, camFrame.droneVisibleFactor > 0.05);
+    audio?.updateDroneFlightAudio(
+      p,
+      state.scrollVel,
+      camFrame.droneVisibleFactor > 0.05,
+      camFrame.airbrakeDeploy,
+      camFrame.snowWindIntensity
+    );
 
     // 4. Update Aurora Corridor, Diamond Crystal Heart & 05 Portals Chamber
     const portalCarry = Math.max(0, Math.min(1, (p - 0.805) / 0.175));
