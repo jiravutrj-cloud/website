@@ -145,6 +145,179 @@ export function createCameraDirector({
   state
 }) {
   // --------------------------------------------------------------------------
+  // 2A. Orbital Launch Bay -> Everest North Face -> Diamond Heart -> Portals
+  // --------------------------------------------------------------------------
+  const DOCK_BASE = (
+    SPACE_CONSTANTS && SPACE_CONSTANTS.DOCK_BASE
+      ? SPACE_CONSTANTS.DOCK_BASE
+      : new THREE.Vector3(0.0, 125.0, 250.0)
+  ).clone();
+
+  const camSpline = new THREE.CatmullRomCurve3([
+    new THREE.Vector3( 1.2, 18.2,   92.0),
+    new THREE.Vector3( 0.8, 22.4,   72.0),
+    new THREE.Vector3(-0.6, 29.2,   44.0),
+    new THREE.Vector3(-1.4, 35.0,   10.0),
+    new THREE.Vector3(-1.8, 36.2,  -22.0),
+    new THREE.Vector3(-1.6, 37.8,  -50.0),
+    new THREE.Vector3(-1.0, 39.2,  -74.0),
+    new THREE.Vector3( 0.0, 28.5, -104.0),
+    new THREE.Vector3( 0.0, 17.4, -126.0),
+    new THREE.Vector3( 0.0, 15.0, -133.5),
+    new THREE.Vector3( 0.0, 11.4, -182.0)
+  ]);
+
+  const lookSpline = new THREE.CatmullRomCurve3([
+    new THREE.Vector3( 0.0, 15.6,   54.0),
+    new THREE.Vector3( 0.0, 21.0,   36.0),
+    new THREE.Vector3(-0.8, 26.8,   -6.0),
+    new THREE.Vector3(-1.2, 30.2,  -30.0),
+    new THREE.Vector3(-1.8, 32.0,  -64.0),
+    new THREE.Vector3(-1.6, 34.4,  -78.0),
+    new THREE.Vector3( 0.0, 25.0, -114.0),
+    new THREE.Vector3( 0.0, 16.2, -138.0),
+    new THREE.Vector3( 0.0, 14.3, -148.0),
+    new THREE.Vector3( 0.0, 14.0, -152.0),
+    new THREE.Vector3( 0.0, 11.2, -204.0)
+  ]);
+
+  // Shallow orbital glide corridor from Launch Bay 01 (408km LEO) -> Everest North Corridor
+  const orbitalDroneSpline = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.34, DOCK_BASE.z),
+    new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.20, DOCK_BASE.z - 16.0),
+    new THREE.Vector3(DOCK_BASE.x + 0.4, DOCK_BASE.y - 6.5,  DOCK_BASE.z - 42.0),
+    new THREE.Vector3(DOCK_BASE.x + 0.9, DOCK_BASE.y - 26.0, DOCK_BASE.z - 76.0),
+    new THREE.Vector3(DOCK_BASE.x + 1.1, DOCK_BASE.y - 56.0, DOCK_BASE.z - 108.0),
+    new THREE.Vector3(1.18,              40.0,               122.0),
+    new THREE.Vector3(1.12,              17.8,                96.6)
+  ]);
+
+  const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
+  const IDLE_DRONE_BASE = DOCK_BASE.clone();
+
+  // Reusable Scratch Vectors (Zero Per-Frame GC Allocations)
+  const currentCamPos = new THREE.Vector3();
+  const currentLookPos = new THREE.Vector3(DOCK_BASE.x, DOCK_BASE.y - 0.3, DOCK_BASE.z - 32.0);
+  const takeoffStartDronePos = IDLE_DRONE_BASE.clone();
+  const takeoffStartCamPos = new THREE.Vector3();
+  const takeoffStartLookPos = currentLookPos.clone();
+
+  const droneWorldPos = new THREE.Vector3();
+  const droneLookTarget = new THREE.Vector3();
+  const droneAnchorTarget = new THREE.Vector3();
+  const tmpV1 = new THREE.Vector3();
+  const tmpV2 = new THREE.Vector3();
+  const tmpV3 = new THREE.Vector3();
+  const tmpV4 = new THREE.Vector3();
+  const tmpV5 = new THREE.Vector3();
+
+  const orbitalDiveCamPos = new THREE.Vector3();
+  const orbitalDiveLookPos = new THREE.Vector3();
+  const diveTangent = new THREE.Vector3(0, -0.25, -1).normalize();
+  const diveRight = new THREE.Vector3(1, 0, 0);
+  const diveUp = new THREE.Vector3(0, 1, 0);
+  const worldUp = new THREE.Vector3(0, 1, 0);
+
+  let smoothCamRoll = 0.0;
+  let lastTakeoffBand = -1;
+
+  // --------------------------------------------------------------------------
+  // 2B. Portrait-Safe Idle Camera Distance inside Orbital Launch Bay 01
+  // --------------------------------------------------------------------------
+  function getIdleCamZ() {
+    const asp = getViewportAspect();
+    const fovRad = (getResponsiveFov(40) * Math.PI) / 180;
+    const tanHalfV = Math.tan(fovRad * 0.5);
+    const neededDistForWidth = 2.38 / Math.max(0.11, tanHalfV * asp);
+    const dist = Math.max(5.4, Math.min(11.6, neededDistForWidth));
+    return IDLE_DRONE_BASE.z + dist;
+  }
+
+  // --------------------------------------------------------------------------
+  // 2C. Rule-of-Thirds Hero Spacecraft Pose Along Everest Flight Spline
+  // --------------------------------------------------------------------------
+  function evalHeroDronePose(
+    p,
+    t,
+    outPos = droneWorldPos,
+    outLook = droneLookTarget,
+    leadScale = 1.0
+  ) {
+    const asp = getViewportAspect();
+    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
+    const titleClear = 1.0 - clamp01((p - 0.055) / 0.055);
+    const baseLead = (0.030 + portraitT * 0.011) * leadScale;
+    const dP = Math.max(0.005, Math.min(0.72, p + baseLead));
+    const lP = Math.min(0.76, dP + 0.032);
+
+    camSpline.getPointAt(dP, outPos);
+    camSpline.getPointAt(lP, outLook);
+
+    const weaveAmp = 1.12 * (1.0 - portraitT * 0.50);
+    const weave = Math.sin(p * Math.PI * 4.4) * weaveAmp * (1.0 - titleClear * 0.80);
+    const vOff = -1.25 - portraitT * 0.36 - titleClear * 0.46 + Math.sin(t * 1.45) * 0.06;
+
+    outPos.x += weave;
+    outPos.y += vOff;
+    outLook.x += weave * 0.65;
+    outLook.y += vOff - 0.18;
+
+    return { pos: outPos, look: outLook };
+  }
+
+  // Initialize camera immediately inside Orbital Launch Bay 01 facing Valkyrie & Earth
+  currentCamPos.set(DOCK_BASE.x, DOCK_BASE.y + 0.18, getIdleCamZ());
+  takeoffStartCamPos.copy(currentCamPos);
+  camera.position.copy(currentCamPos);
+  camera.lookAt(currentLookPos);
+
+  // --------------------------------------------------------------------------
+  // 2D. Phase A1 — Space Data Center Idle Hover & Takeoff Capture
+  // --------------------------------------------------------------------------
+  function updateIdleFrame(t) {
+    const idleCamZ = getIdleCamZ();
+
+    currentCamPos.set(
+      DOCK_BASE.x + state.smoothMouseX * 0.28,
+      DOCK_BASE.y + 0.18 - state.smoothMouseY * 0.14,
+      idleCamZ
+    );
+    currentLookPos.set(
+      DOCK_BASE.x,
+      DOCK_BASE.y - 0.26,
+      DOCK_BASE.z - 34.0
+    );
+
+    camera.position.copy(currentCamPos);
+    camera.lookAt(currentLookPos);
+
+    const targetIdleFov = getResponsiveFov(40);
+    if (Math.abs(camera.fov - targetIdleFov) > 0.05) {
+      camera.fov = targetIdleFov;
+      camera.updateProjectionMatrix();
+    }
+
+    return {
+      inSpace: true,
+      dronePos: tmpV1.set(
+        IDLE_DRONE_BASE.x,
+        IDLE_DRONE_BASE.y + Math.sin(t * 1.85) * 0.035,
+        IDLE_DRONE_BASE.z
+      ),
+      droneRotX: 0.03 - state.smoothMouseY * 0.035,
+      droneRotY: 0.12 + Math.sin(t * 0.42) * 0.05 + state.smoothMouseX * 0.12,
+      droneRotZ: -state.smoothMouseX * 0.02
+    };
+  }
+
+  function captureTakeoffStart(droneCurrentPos) {
+    takeoffStartDronePos.copy(droneCurrentPos || IDLE_DRONE_BASE);
+    takeoffStartCamPos.copy(camera.position);
+    takeoffStartLookPos.copy(currentLookPos);
+    lastTakeoffBand = -1;
+  }
+
+  // --------------------------------------------------------------------------
   // 2E. Phase A2 — Realistic NASA Shallow Atmospheric Glide & Low-G Flare
   //     (ZERO unrealistic vertical plunge or high-G snap pull-up!)
   //     Timeline u ∈ [0.0 -> 1.0] (26.0s):
