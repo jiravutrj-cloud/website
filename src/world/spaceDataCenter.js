@@ -1545,8 +1545,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const uFireHeat = uniform(0.0);
   const uWakeStr = uniform(0.0);
   const tslFireBundle = createTslVolumetricFireSheathMaterial(uFireTime, uFireHeat, isMobile);
-  const tslWakeInner = createTslContinuousWakeMaterial(uFireTime, uWakeStr, true, isMobile);
-  const tslWakeOuter = createTslContinuousWakeMaterial(uFireTime, uWakeStr, false, isMobile);
+  const tslWakeInner = createTslContinuousWakeMaterial(uFireTime, uWakeStr, 0, isMobile);
+  const tslWakeMid = createTslContinuousWakeMaterial(uFireTime, uWakeStr, 1, isMobile);
+  const tslWakeOuter = createTslContinuousWakeMaterial(uFireTime, uWakeStr, 2, isMobile);
 
   // Sleek, flush windward compression blanket hugging RCC nose & flat belly (NO hanging cone!)
   let fireBowSheathMesh = null;
@@ -1561,31 +1562,42 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     hullFireGroup.add(fireBowSheathMesh);
   }
 
-  // Continuous 2-Layer Volumetric Supersonic Fire-Wake Stream (ZERO gaps from any angle!)
+  // Continuous 3-Layer Volumetric Supersonic Fire-Wake Stream (ZERO beaded spheres, ZERO gaps!)
   let wakeCoreInnerMesh = null;
+  let wakeCoreMidMesh = null;
   let wakeCoreOuterMesh = null;
   if (tslWakeInner.isTsl && tslWakeInner.mat) {
     wakeCoreInnerMesh = new THREE.Mesh(
-      createContinuousWakeTubeGeo(24.0, 0.54, 1.42),
+      createContinuousWakeTubeGeo(22.0, 0.48, 1.25),
       tslWakeInner.mat
     );
-    wakeCoreInnerMesh.position.set(0, -0.08, -0.25);
-    wakeCoreInnerMesh.scale.set(1.25, 0.74, 1.0);
+    wakeCoreInnerMesh.position.set(0, -0.06, -0.22);
+    wakeCoreInnerMesh.scale.set(1.22, 0.72, 1.0);
     wakeCoreInnerMesh.renderOrder = 4;
     reentryRig.add(wakeCoreInnerMesh);
   }
+  if (tslWakeMid.isTsl && tslWakeMid.mat) {
+    wakeCoreMidMesh = new THREE.Mesh(
+      createContinuousWakeTubeGeo(30.0, 0.76, 2.05),
+      tslWakeMid.mat
+    );
+    wakeCoreMidMesh.position.set(0, -0.06, -0.35);
+    wakeCoreMidMesh.scale.set(1.26, 0.78, 1.0);
+    wakeCoreMidMesh.renderOrder = 4;
+    reentryRig.add(wakeCoreMidMesh);
+  }
   if (tslWakeOuter.isTsl && tslWakeOuter.mat) {
     wakeCoreOuterMesh = new THREE.Mesh(
-      createContinuousWakeTubeGeo(32.0, 0.92, 2.55),
+      createContinuousWakeTubeGeo(36.0, 1.08, 3.05),
       tslWakeOuter.mat
     );
-    wakeCoreOuterMesh.position.set(0, -0.06, -0.45);
-    wakeCoreOuterMesh.scale.set(1.22, 0.80, 1.0);
+    wakeCoreOuterMesh.position.set(0, -0.05, -0.52);
+    wakeCoreOuterMesh.scale.set(1.24, 0.84, 1.0);
     wakeCoreOuterMesh.renderOrder = 3;
     reentryRig.add(wakeCoreOuterMesh);
   }
 
-  // Tight incandescent nose-cap stagnation pinch locked right onto RCC nose tip (NO detached blob!)
+  // Tight incandescent nose-cap stagnation pinch tucked flush onto RCC nose tip (NO floating oval!)
   const noseHeatMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0xffd79a,
@@ -1596,8 +1608,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const noseHeatSprite = new THREE.Sprite(noseHeatMat);
-  noseHeatSprite.position.set(0, -0.05, 1.86);
-  noseHeatSprite.scale.set(1.12, 0.58, 1);
+  noseHeatSprite.position.set(0, -0.05, 1.72);
+  noseHeatSprite.scale.set(0.72, 0.40, 1);
   noseHeatSprite.renderOrder = 4;
   hullFireGroup.add(noseHeatSprite);
 
