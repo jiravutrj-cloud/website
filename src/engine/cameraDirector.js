@@ -8,7 +8,7 @@
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
  * Purpose : Manages the Opening Paper Airplane Prologue, rock-steady Sci-Fi
  *           Orbital Launch sequence (Space Data Center Launch Bay -> Catapult
- *           Exit -> Rear -Z Plasma Ignition -> Hypersonic Atmospheric Re-Entry
+ *           Exit -> 360° Orbital Roll -> Hypersonic Atmospheric Re-Entry
  *           -> Aerobraking Flare -> Seamless Everest Handoff), plus the
  *           monotonically-forward C2-continuous 4-shot Everest Auto-Director
  *           (Chase -> Fly-By -> FPV -> Heart Impact -> Macro Diamond -> Portals).
@@ -57,15 +57,6 @@ export function easeInGlide(x) {
   return c * c * (1.42 - 0.42 * c);
 }
 
-/**
- * Strictly-monotonic C1 Hermite time-warp mapping normalized story progress p
- * onto camSpline arc-length u so that:
- *   • p = 0.00..0.56 : Sweeps smoothly over Rongbuk Glacier & tall Everest Summit
- *   • p = 0.60..0.706: Advances past the massif right up to z = -128.5 (only 19.5u
- *                      from DIAMOND_ANCHOR) for a crystal-clear close-up impact!
- *   • p = 0.71..0.87 : Lingers gracefully at Macro Diamond range (z = -129 -> -137)
- *   • p = 0.87..1.00 : Glides smoothly into 05 Portals chamber (z = -182)
- */
 const SPLINE_TIME_KNOTS = [
   { p: 0.00, u: 0.000, m: 1.00 },
   { p: 0.42, u: 0.420, m: 1.05 },
@@ -95,12 +86,6 @@ function mapProgressToSplineU(pIn) {
   return p;
 }
 
-/**
- * Strictly-monotonic C1 Hermite descent speed profile calibrated to IMAX beats:
- *   • Clears Launch Bay 01 mouth (z=234) right at u≈0.175 -> Towering 4K Earth cut
- *   • Holds high over real 4K Satellite Himalayas during Wing-Mount & Meteor cuts
- *   • Smooth sustained-G shallow aerobraking flare into Everest alpine cruise
- */
 const ORBITAL_DESCENT_KNOTS = [
   { m: 0.00, s: 0.000, d: 0.72 },
   { m: 0.12, s: 0.168, d: 1.05 },
@@ -134,17 +119,6 @@ function mapOrbitalDescentS(mIn) {
 // ============================================================================
 // 2. CAMERA DIRECTOR & MULTI-SHOT CHOREOGRAPHY FACTORY
 // ============================================================================
-
-/**
- * Creates the 3D Cinema Camera Director controller.
- * @param {{
- *   camera: THREE.PerspectiveCamera,
- *   dummyLookObj: THREE.PerspectiveCamera,
- *   getViewportAspect: () => number,
- *   getResponsiveFov: (baseFov: number) => number,
- *   state: ReturnType<import('../config.js').createInitialState>
- * }} params
- */
 export function createCameraDirector({
   camera,
   dummyLookObj,
@@ -152,9 +126,6 @@ export function createCameraDirector({
   getResponsiveFov,
   state
 }) {
-  // --------------------------------------------------------------------------
-  // 2A. Orbital Launch Bay -> Everest North Face -> Diamond Heart -> Portals
-  // --------------------------------------------------------------------------
   const DOCK_BASE = LAUNCH_BAY_DOCK_BASE.clone();
 
   const camSpline = new THREE.CatmullRomCurve3([
@@ -185,7 +156,6 @@ export function createCameraDirector({
     new THREE.Vector3( 0.0, 11.2, -204.0)
   ]);
 
-  // Shallow orbital glide corridor from Launch Bay 01 (408km LEO) -> Everest North Corridor
   const orbitalDroneSpline = new THREE.CatmullRomCurve3([
     new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.34, DOCK_BASE.z),
     new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.20, DOCK_BASE.z - 16.0),
@@ -199,7 +169,6 @@ export function createCameraDirector({
   const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
   const IDLE_DRONE_BASE = DOCK_BASE.clone();
 
-  // Reusable Scratch Vectors (Zero Per-Frame GC Allocations)
   const currentCamPos = new THREE.Vector3();
   const currentLookPos = new THREE.Vector3(DOCK_BASE.x, DOCK_BASE.y - 0.3, DOCK_BASE.z - 32.0);
   const takeoffStartDronePos = IDLE_DRONE_BASE.clone();
@@ -212,7 +181,6 @@ export function createCameraDirector({
   const tmpV1 = new THREE.Vector3();
   const tmpV2 = new THREE.Vector3();
   const tmpV3 = new THREE.Vector3();
-  const tmpV4 = new THREE.Vector3();
   const tmpV5 = new THREE.Vector3();
 
   const orbitalDiveCamPos = new THREE.Vector3();
@@ -222,13 +190,10 @@ export function createCameraDirector({
   const diveUp = new THREE.Vector3(0, 1, 0);
   const worldUp = new THREE.Vector3(0, 1, 0);
 
-  // Scratch transform objects for zero-lag Wing-Mounted Hard-Mount camera lock
   const tmpAirframeObj = new THREE.Object3D();
-  const targetDroneQuat = new THREE.Quaternion();
   const tmpLocalOff = new THREE.Vector3();
   const tmpLocalLook = new THREE.Vector3();
 
-  // Scratch vectors for the Opening Paper Airplane & Blizzard Prologue
   const paperWorldPos = new THREE.Vector3();
   const paperLookPos = new THREE.Vector3();
   const paperCamPos = new THREE.Vector3();
@@ -237,18 +202,12 @@ export function createCameraDirector({
   let smoothCamRoll = 0.0;
   let lastTakeoffBand = -1;
 
-  // --------------------------------------------------------------------------
-  // 2B. Portrait-Safe Idle Camera Distance inside Orbital Launch Bay 01
-  // --------------------------------------------------------------------------
   function getIdleCamZ() {
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
     return Math.min(DOCK_BASE.z + 7.15, DOCK_BASE.z + 5.8 + portraitT * 1.55);
   }
 
-  // --------------------------------------------------------------------------
-  // 2C. Hero Everest Flight Path Evaluator (Chase / Fly-By / FPV / Handoff)
-  // --------------------------------------------------------------------------
   function evalHeroDronePose(u, t, outPos, outLook, leadScale = 1.0) {
     const uClamped = clamp01(u);
     const aheadU = clamp01(uClamped + 0.034 * leadScale);
@@ -269,22 +228,16 @@ export function createCameraDirector({
     return { pos: outPos, look: outLook };
   }
 
-  // --------------------------------------------------------------------------
-  // 2C-PROLOGUE. Opening Paper Airplane Mountain Glide -> Blizzard Updraft
-  //              -> Soaring Into The Sky -> Match-Cut to Orbital Data Center
-  // --------------------------------------------------------------------------
   function evalPaperTrajectory(uVal, portraitT, outVec) {
     const uC = clamp01(uVal);
     const soarT = smoother01((uC - 0.50) / 0.45);
     const splineT = 0.04 + uC * 0.23;
     camSpline.getPointAt(splineT, tmpV1);
 
-    // Gentle side-to-side alpine glide sway fading into blizzard updraft spiral
     const swayPhase = uC * Math.PI * 3.4;
     const calmSwayX = Math.sin(swayPhase) * (3.2 - portraitT * 0.95) * (1.0 - soarT * 0.62);
     const stormSpiralX = Math.sin(soarT * Math.PI * 2.1) * (3.2 + soarT * 2.4) * soarT;
 
-    // Gentle thermal buoyancy in valley -> dramatic blizzard updraft soaring skyward
     const calmBobY = Math.sin(uC * Math.PI * 5.8) * 0.58 * (1.0 - soarT * 0.8);
     const stormClimbY = Math.pow(soarT, 1.52) * 44.0;
 
@@ -305,23 +258,18 @@ export function createCameraDirector({
     const soarT = smoother01((u - 0.50) / 0.45);
     const stormWhiteout = smoother01((u - 0.85) / 0.12) * 0.96;
 
-    // Evaluate paper airplane position & analytical tangent ahead
     evalPaperTrajectory(u, portraitT, paperWorldPos);
     const uAhead = Math.min(1.0, u + 0.018);
     evalPaperTrajectory(uAhead, portraitT, paperLookPos);
 
-    // Natural aerodynamic banking roll from lateral curve + blizzard gust flutter
     const latSlope = (paperLookPos.x - paperWorldPos.x) / Math.max(0.01, uAhead - u);
     const calmBank = Math.max(-0.52, Math.min(0.52, -latSlope * 0.036));
     const gustFlutterRoll =
       blizzardIn * (Math.sin(t * 9.5) * 0.14 + Math.cos(t * 14.2) * 0.08 + soarT * 0.42);
     const paperRoll = calmBank * (1.0 - soarT * 0.35) + gustFlutterRoll;
-
-    // Extra aerodynamic nose-up angle-of-attack as blizzard updraft lifts plane skyward
     const paperPitch =
       0.04 + Math.sin(t * 2.4) * 0.03 * (1.0 - blizzardIn) + soarT * 0.30;
 
-    // Camera choreography: serene valley glide tracking -> low skyward tilt on updraft
     const sideSweep = Math.cos(u * Math.PI * 2.2) * (1.85 - portraitT * 0.55) * (1.0 - soarT * 0.7);
     const trailBack = 4.6 + portraitT * 1.45 + soarT * 5.8;
     const camElevOffset = (0.72 - soarT * 5.8) + Math.sin(t * 0.9) * 0.12;
@@ -374,9 +322,6 @@ export function createCameraDirector({
     };
   }
 
-  // --------------------------------------------------------------------------
-  // 2D. Phase A1 — Space Data Center Launch Bay Idle Camera & Takeoff Snapshot
-  // --------------------------------------------------------------------------
   function updateIdleFrame(t) {
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
@@ -425,6 +370,276 @@ export function createCameraDirector({
   }
 
   function captureTakeoffStart(curDronePos, fromPrologueCut = false) {
+    if (curDronePos) {
+      takeoffStartDronePos.copy(curDronePos);
+    } else {
+      takeoffStartDronePos.copy(IDLE_DRONE_BASE);
+    }
+
+    if (fromPrologueCut) {
+      const idleZ = getIdleCamZ();
+      currentCamPos.set(DOCK_BASE.x, DOCK_BASE.y + 0.34, idleZ);
+      currentLookPos.set(DOCK_BASE.x, DOCK_BASE.y - 0.14, DOCK_BASE.z - 14.0);
+    }
+
+    takeoffStartCamPos.copy(currentCamPos);
+    takeoffStartLookPos.copy(currentLookPos);
+    smoothCamRoll = 0.0;
+    lastTakeoffBand = -1;
+  }
+
+  function updateTakeoffFrame(uIn, t) {
+    const u = clamp01(uIn);
+    const asp = getViewportAspect();
+    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
+
+    const s = mapOrbitalDescentS(u);
+    orbitalDroneSpline.getPointAt(s, droneWorldPos);
+
+    const dockBlend = smoother01(u / 0.06);
+    droneWorldPos.lerpVectors(takeoffStartDronePos, droneWorldPos, dockBlend);
+
+    const sAhead = Math.min(1.0, s + 0.025);
+    if (s < 0.992) {
+      orbitalDroneSpline.getPointAt(sAhead, droneLookTarget);
+      diveTangent.subVectors(droneLookTarget, droneWorldPos);
+    } else {
+      evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
+      diveTangent.subVectors(droneLookTarget, droneWorldPos);
+    }
+    if (diveTangent.lengthSq() < 0.0001) {
+      diveTangent.set(0, -0.25, -1);
+    }
+    diveTangent.normalize();
+
+    diveRight.crossVectors(diveTangent, worldUp);
+    if (diveRight.lengthSq() < 0.0001) diveRight.set(1, 0, 0);
+    diveRight.normalize();
+    diveUp.crossVectors(diveRight, diveTangent).normalize();
+
+    let takeoffStage = 'dock_release';
+    let bandIdx = 0;
+    if (u < 0.14) {
+      takeoffStage = 'dock_release';
+      bandIdx = 0;
+    } else if (u < 0.34) {
+      takeoffStage = 'orbital_wide';
+      bandIdx = 1;
+    } else if (u < 0.55) {
+      takeoffStage = 'wing_hardmount';
+      bandIdx = 2;
+    } else if (u < 0.72) {
+      takeoffStage = 'telephoto_meteor';
+      bandIdx = 3;
+    } else if (u < 0.88) {
+      takeoffStage = 'aerobrake_flare';
+      bandIdx = 4;
+    } else {
+      takeoffStage = 'everest_entry';
+      bandIdx = 5;
+    }
+
+    const isHardCut = lastTakeoffBand !== -1 && lastTakeoffBand !== bandIdx && bandIdx <= 4;
+    lastTakeoffBand = bandIdx;
+
+    const clampRetract = smoother01(u / 0.075);
+    const plungeProgress = smoother01((u - 0.12) / 0.78);
+
+    const jetRampIn = smoother01((u - 0.03) / 0.055);
+    const jetShutdown = 1.0 - smoother01((u - 0.205) / 0.050);
+    const jetPower = clamp01(jetRampIn * jetShutdown);
+
+    const rollT = smoother01((u - 0.145) / 0.140);
+    const orbitalBarrelRoll = rollT * Math.PI * 2.0;
+
+    const aoaIn = smoother01((u - 0.23) / 0.085);
+    const aoaOut = 1.0 - smoother01((u - 0.71) / 0.125);
+    const aoaFactor = clamp01(aoaIn * aoaOut);
+    const aoaDegrees = aoaFactor * 36.0;
+    const divePitchOffset = -((aoaDegrees * Math.PI) / 180.0) + (1.0 - aoaFactor) * 0.06;
+
+    const flareBank = Math.sin(clamp01((u - 0.74) / 0.18) * Math.PI) * -0.14;
+    const rollRad = orbitalBarrelRoll + flareBank;
+
+    const heatIn = smoother01((u - 0.27) / 0.09);
+    const heatOut = 1.0 - smoother01((u - 0.69) / 0.11);
+    const reentryHeat = clamp01(heatIn * heatOut);
+    const meteorTail = clamp01(
+      smoother01((u - 0.30) / 0.10) * (1.0 - smoother01((u - 0.71) / 0.10))
+    );
+    const plasmaTempC = reentryHeat * 1840.0;
+
+    const sonicShock =
+      sineInOut01((u - 0.72) / 0.045) * (1.0 - sineInOut01((u - 0.79) / 0.055));
+    const propBlend = smoother01((u - 0.70) / 0.16);
+    const airbrakeDeploy = clamp01(
+      sineInOut01((u - 0.73) / 0.06) * (1.0 - sineInOut01((u - 0.88) / 0.09)) * 0.92
+    );
+    const snowWindIntensity = clamp01(smoother01((u - 0.74) / 0.14) * 0.85);
+    const cloudBreach =
+      sineInOut01((u - 0.76) / 0.05) * (1.0 - sineInOut01((u - 0.84) / 0.06));
+    const cloudRushEnv = cloudBreach * 0.78;
+    const aeroLoadG = 1.0 + reentryHeat * 2.4 + airbrakeDeploy * 1.1;
+
+    const spaceFade = 1.0 - smoother01((u - 0.72) / 0.15);
+    const everestReveal = smoother01((u - 0.70) / 0.18);
+    const reentryBackdrop = reentryHeat;
+    const mistOpacity = cloudBreach * 0.36;
+
+    let goalFov = 40.0;
+    let camRollGoal = 0.0;
+
+    if (takeoffStage === 'dock_release') {
+      const subU = clamp01(u / 0.14);
+      orbitalDiveCamPos.set(
+        takeoffStartCamPos.x * (1.0 - subU * 0.35),
+        takeoffStartCamPos.y + subU * 0.25,
+        takeoffStartCamPos.z - subU * 4.5
+      );
+      orbitalDiveLookPos.copy(droneWorldPos);
+      orbitalDiveLookPos.z -= 2.5;
+      goalFov = 40.0 + subU * 4.0;
+    } else if (takeoffStage === 'orbital_wide') {
+      const subU = clamp01((u - 0.14) / 0.20);
+      const distOut = 9.2 + portraitT * 2.4 + subU * 2.8;
+      orbitalDiveCamPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveRight, distOut * 0.82)
+        .addScaledVector(diveUp, 2.2 + subU * 1.4)
+        .addScaledVector(diveTangent, -4.4 + subU * 2.2);
+      orbitalDiveLookPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveRight, -1.6)
+        .addScaledVector(diveUp, -0.35);
+      goalFov = 35.0;
+    } else if (takeoffStage === 'wing_hardmount') {
+      const subU = clamp01((u - 0.34) / 0.21);
+      tmpAirframeObj.position.copy(droneWorldPos);
+      tmpAirframeObj.lookAt(droneLookTarget);
+      tmpAirframeObj.rotateX(divePitchOffset);
+      tmpAirframeObj.rotateZ(rollRad);
+      tmpAirframeObj.updateMatrixWorld();
+
+      tmpLocalOff.set(
+        2.35 + portraitT * 0.45 - subU * 0.18,
+        0.64 + subU * 0.10,
+        -1.58 + subU * 0.16
+      );
+      tmpLocalLook.set(-0.48, -0.04, 2.15);
+
+      orbitalDiveCamPos.copy(tmpLocalOff).applyMatrix4(tmpAirframeObj.matrixWorld);
+      orbitalDiveLookPos.copy(tmpLocalLook).applyMatrix4(tmpAirframeObj.matrixWorld);
+
+      const vibe = reentryHeat * 0.014;
+      orbitalDiveCamPos.x += Math.sin(t * 42.0) * vibe;
+      orbitalDiveCamPos.y += Math.cos(t * 53.0) * vibe;
+      goalFov = 45.0;
+    } else if (takeoffStage === 'telephoto_meteor') {
+      const subU = clamp01((u - 0.55) / 0.17);
+      const panOffset = (subU - 0.5) * 14.0;
+      orbitalDiveCamPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveRight, 26.0 + portraitT * 6.0)
+        .addScaledVector(diveUp, 4.5 - subU * 3.0)
+        .addScaledVector(diveTangent, 8.0 - panOffset);
+      orbitalDiveLookPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, -3.2);
+      goalFov = 19.5;
+    } else if (takeoffStage === 'aerobrake_flare') {
+      const subU = clamp01((u - 0.72) / 0.16);
+      orbitalDiveCamPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveRight, (6.4 - subU * 4.6) * (1.0 - portraitT * 0.25))
+        .addScaledVector(diveUp, 2.1 - subU * 0.6)
+        .addScaledVector(diveTangent, -7.2 - subU * 1.4);
+      orbitalDiveLookPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, 2.8);
+      goalFov = 36.0 + subU * 4.0;
+      camRollGoal = -flareBank * 0.25;
+    } else {
+      const subU = smoother01((u - 0.88) / 0.12);
+      camSpline.getPointAt(0.0, tmpV1);
+      lookSpline.getPointAt(0.0, tmpV2);
+      evalHeroDronePose(0.0, t, droneAnchorTarget, tmpV3);
+
+      droneWorldPos.lerp(droneAnchorTarget, subU);
+      droneLookTarget.lerp(tmpV3, subU);
+
+      orbitalDiveCamPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveRight, 1.8 * (1.0 - subU))
+        .addScaledVector(diveUp, 1.5)
+        .addScaledVector(diveTangent, -8.6);
+      orbitalDiveCamPos.lerp(tmpV1, subU);
+
+      orbitalDiveLookPos
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, 4.0);
+      orbitalDiveLookPos.lerp(tmpV2, subU);
+      goalFov = 40.0;
+    }
+
+    if (isHardCut || takeoffStage === 'wing_hardmount') {
+      currentCamPos.copy(orbitalDiveCamPos);
+      currentLookPos.copy(orbitalDiveLookPos);
+      smoothCamRoll = camRollGoal;
+      camera.fov = getResponsiveFov(goalFov);
+      camera.updateProjectionMatrix();
+    } else {
+      currentCamPos.lerp(orbitalDiveCamPos, 0.14);
+      currentLookPos.lerp(orbitalDiveLookPos, 0.18);
+      smoothCamRoll += (camRollGoal - smoothCamRoll) * 0.12;
+      const targetFov = getResponsiveFov(goalFov);
+      if (Math.abs(camera.fov - targetFov) > 0.02) {
+        camera.fov += (targetFov - camera.fov) * 0.12;
+        camera.updateProjectionMatrix();
+      }
+    }
+
+    camera.position.copy(currentCamPos);
+    dummyLookObj.position.copy(currentCamPos);
+    dummyLookObj.lookAt(currentLookPos);
+    if (Math.abs(smoothCamRoll) > 0.0005) {
+      dummyLookObj.rotateZ(smoothCamRoll);
+    }
+    camera.quaternion.copy(dummyLookObj.quaternion);
+
+    return {
+      takeoffStage,
+      dronePos: droneWorldPos,
+      droneLookTarget,
+      droneAnchorTarget,
+      velDir: diveTangent,
+      useTangentAlign: true,
+      divePitchOffset,
+      pitchRad: divePitchOffset,
+      yawRad: 0.0,
+      rollRad,
+      alignK: 1.0,
+      skidsRetract: 1.0,
+      clampRetract,
+      plungeProgress,
+      jetPower,
+      propBlend,
+      reentryHeat,
+      meteorTail,
+      plasmaTempC,
+      aoaDegrees,
+      aeroLoadG,
+      sonicShock,
+      reentryBackdrop,
+      airbrakeDeploy,
+      snowWindIntensity,
+      cloudBreach,
+      cloudRushEnv,
+      spaceFade,
+      everestReveal,
+      mistOpacity
+    };
+  }
+
   function snapToCinemaStart(t) {
     state.progress = 0.0;
     state.midProgress = 0.002;
@@ -468,15 +683,9 @@ export function createCameraDirector({
     camera.updateProjectionMatrix();
   }
 
-  // --------------------------------------------------------------------------
-  // 2F. Phase B — Monotonically-Forward C2-Continuous 4-Shot Auto-Director
-  //     Guaranteed: ZERO camera backward reversals, ZERO top-edge clip, and a
-  //     dramatic unobstructed close-up Valkyrie -> Diamond Heart Core collision!
-  // --------------------------------------------------------------------------
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
     const splineU = mapProgressToSplineU(p);
 
-    // 1. Determine active director shot label
     let activeShot = 'diamond';
     if (p < 0.728) {
       if (state.camMode === 'auto') {
@@ -504,7 +713,6 @@ export function createCameraDirector({
     const portraitT = aspNow < 1.0 ? clamp01((1.0 - aspNow) / 0.58) : 0.0;
     const breathRamp = Math.min(1.0, state.cinemaElapsed / 1.4);
 
-    // 2. Smooth FPV Envelope (exits cleanly over Everest Summit before impact dive!)
     let goalFpvBlend = 0.0;
     if (state.camMode === 'fpv' && p < 0.578) {
       goalFpvBlend = 1.0 - sineInOut01((p - 0.525) / 0.050);
@@ -516,11 +724,9 @@ export function createCameraDirector({
     state.fpvBlend += (goalFpvBlend - state.fpvBlend) * (1 - Math.exp(-dt * 5.8));
     const fb = state.fpvBlend;
 
-    // 3. Evaluate Valkyrie pose cleanly along arc-length warped splineU
     const droneLeadScale = 1.0 - fb * 0.88;
     evalHeroDronePose(splineU, t, droneWorldPos, droneLookTarget, droneLeadScale);
 
-    // Base steady forward rail
     camSpline.getPointAt(splineU, tmpV1);
     lookSpline.getPointAt(splineU, tmpV2);
 
@@ -528,7 +734,6 @@ export function createCameraDirector({
     let camRollTarget = 0.0;
     let droneScaleTarget = 0.88;
 
-    // 4. Shot Framing Layers (All C2-Continuous Across Boundaries!)
     if (activeShot === 'chase') {
       tmpV1.x += (Math.sin(t * 0.42) * 0.20 + state.smoothMouseX * 0.85) * breathRamp;
       tmpV1.y += (Math.cos(t * 0.34) * 0.14 - state.smoothMouseY * 0.48) * breathRamp;
@@ -572,7 +777,6 @@ export function createCameraDirector({
       droneWorldPos.y -= hullHide * 1.65;
       droneScaleTarget = 0.88 * (1.0 - hullHide);
     } else {
-      // Unified Close-Up Aurora Dive -> Direct Heart Core Collision -> Macro Diamond -> 05 Portals
       const impactEnv =
         sineInOut01((p - 0.578) / 0.048) * (1.0 - sineInOut01((p - 0.708) / 0.055));
       const macroEnv =
@@ -618,7 +822,6 @@ export function createCameraDirector({
       }
     }
 
-    // 5. Silky Heart Impact Shockwave (Purely Optical Pulse + Gentle FOV Breath)
     let impactFovBreath = 0.0;
     if (state.impactShock > 0) {
       state.impactShock += dt * 0.65;
@@ -639,7 +842,6 @@ export function createCameraDirector({
       state.cutFlash = Math.max(0, state.cutFlash - dt * 3.0);
     }
 
-    // 6. Smooth Exponential Camera Damping
     const camPosLerp = 1 - Math.exp(-dt * 6.5);
     const camQuatLerp = 1 - Math.exp(-dt * 6.2);
     currentCamPos.lerp(tmpV1, camPosLerp);
