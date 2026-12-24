@@ -1676,43 +1676,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     });
   }
 
-  // 2. 64 Volumetric Supersonic Real-Fire Wake Tongues (Starts aft of trailing edge)
-  const wakePuffCount = isMobile ? 28 : state.ultra ? 64 : 40;
-  const wakePuffs = [];
-  for (let w = 0; w < wakePuffCount; w++) {
-    const isSmokeTier = w % 5 === 4;
-    const wMat = new THREE.SpriteMaterial({
-      map: isSmokeTier ? (w % 2 === 0 ? cloudTexA : cloudTexB) : fireTextures[w % fireTextures.length],
-      color: isSmokeTier
-        ? 0x6b1d0d
-        : w % 4 === 0
-          ? 0xffdca0
-          : w % 4 === 1
-            ? 0xff8224
-            : 0xd9320a,
-      transparent: true,
-      opacity: 0.0,
-      blending: isSmokeTier ? THREE.NormalBlending : THREE.AdditiveBlending,
-      fog: false,
-      depthWrite: false
-    });
-    const sp = new THREE.Sprite(wMat);
-    sp.scale.setScalar(0.0001);
-    sp.renderOrder = isSmokeTier ? 3 : 4;
-    reentryRig.add(sp);
-    wakePuffs.push({
-      sprite: sp,
-      mat: wMat,
-      isSmoke: isSmokeTier,
-      phase: w / wakePuffCount,
-      seedX: (hash2D(w, 2.7) - 0.5) * 2.0,
-      seedY: (hash2D(w, 6.1) - 0.5) * 2.0,
-      speed: 2.35 + hash2D(w, 9.3) * 1.35,
-      baseSize: isSmokeTier ? (1.35 + hash2D(w, 3.8) * 1.45) : (0.72 + hash2D(w, 3.8) * 1.05),
-      rotSeed: hash2D(w, 5.1) * Math.PI * 2.0
-    });
-  }
-
   // 3. 110 Razor-Fine Photographic Incandescent Ablation Micro-Embers
   const emberCount = isMobile ? 48 : state.ultra ? 110 : 68;
   const emberGeo = new THREE.PlaneGeometry(0.038, 0.52);
@@ -2000,6 +1963,22 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       orbitalSunGroup.scale.setScalar(0.0001);
       starMat.opacity = 0.0;
     }
+
+    // 3. Re-Entry Real-Fire Rig + Continuous Wake + Micro-Embers + Prandtl-Glauert Vapor + Snow Shear
+    const activeReentry = (heat > 0.01 || mTail > 0.01 || sShock > 0.01 || sw > 0.01) && dronePos;
+    if (activeReentry) {
+      reentryRig.scale.setScalar(1.0);
+      reentryRig.position.copy(dronePos);
+
+      if (velDir && velDir.lengthSq() > 0.0001) {
+        tmpVelDir.copy(velDir).normalize();
+        tmpAlignTarget.copy(dronePos).add(tmpVelDir);
+        tmpDummyObj.position.copy(dronePos);
+        tmpDummyObj.lookAt(tmpAlignTarget);
+        reentryRig.quaternion.copy(tmpDummyObj.quaternion);
+      } else if (droneQuat) {
+        reentryRig.quaternion.copy(droneQuat);
+      }
 
       // 3A. Airframe-Locked Windward Stagnation Core + 28 Belly & Leading-Edge Fire Tongues
       if (heat > 0.01 && droneQuat) {
