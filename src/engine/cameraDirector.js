@@ -355,10 +355,11 @@ export function createCameraDirector({
     const plungeProgress = smoother01((u - 0.14) / 0.56);
 
     // Rear (-Z) 2D Stealth Plasma Thrusters:
-    //   Ignite for catapult exit & de-orbit burn (Shots 1–2), then shut off
-    //   during high-drag atmospheric aerobraking (Shots 5–6).
-    const deorbitBurn = smoother01((u - 0.065) / 0.055) * (1.0 - smoother01((u - 0.36) / 0.12));
-    const idleStab = 0.16 * (1.0 - smoother01((u - 0.68) / 0.08));
+    //   Fire cleanly during catapult exit & orbital de-orbit burn (u: 0.065 -> 0.24),
+    //   then shut down completely BEFORE atmospheric plasma ignition (u >= 0.25) so
+    //   blue thruster beams never fork awkwardly against the +36° orange re-entry wake!
+    const deorbitBurn = smoother01((u - 0.065) / 0.050) * (1.0 - smoother01((u - 0.205) / 0.045));
+    const idleStab = 0.14 * (1.0 - smoother01((u - 0.230) / 0.035));
     const jetPower = clamp01(Math.max(deorbitBurn * 0.92, idleStab));
 
     // Variable-Sweep Stealth Wings unfold early prior to Low-G Flare (u: 0.74 -> 0.87)
