@@ -35,6 +35,14 @@ const KEYNOTE_ARP = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'G6']
 const ARP_A = [0, 2, 3, null, 5, 3, 2, null, 6, 5, 3, null, 7, 6, 5, 3];
 const ARP_B = [3, 5, 6, null, 8, 6, 5, 3, 7, null, 6, 5, 3, 2, 5, null];
 
+// Epic IMAX Orbital Cinema Score (Interstellar / First Man Sci-Fi Progression)
+const ORBITAL_SCORE_CHORDS = [
+  { organ: ['D2', 'A2', 'D3', 'F3', 'A3'], arp: ['A4', 'D5', 'E5', 'F5', 'A5', 'E5', 'D5', 'A4'], bass: 'D1' },
+  { organ: ['Bb1', 'F2', 'Bb2', 'D3', 'F3'], arp: ['F4', 'Bb4', 'C5', 'D5', 'F5', 'D5', 'C5', 'Bb4'], bass: 'Bb1' },
+  { organ: ['C2', 'G2', 'C3', 'E3', 'G3'], arp: ['G4', 'C5', 'D5', 'E5', 'G5', 'E5', 'D5', 'C5'], bass: 'C2' },
+  { organ: ['A1', 'E2', 'A2', 'C3', 'E3'], arp: ['E4', 'A4', 'B4', 'C5', 'E5', 'C5', 'B4', 'A4'], bass: 'A1' }
+];
+
 // Opening Paper Airplane Prologue 24kHz Studio AI Narration (1989 Rajavithi Milestone)
 const PROLOGUE_VOICE = {
   th: {
@@ -178,6 +186,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let keynoteSeqId = null;
   let keynoteStep = 0;
   let keynoteBar = 0;
+
+  // Epic IMAX Orbital Cinema Score State (plays during Launch Bay, Orbit & Re-Entry)
+  let orbitalScoreRig = null;
+  let orbitalScoreGain = null;
+  let orbitalSeqId = null;
+  let orbitalStep = 0;
+  let orbitalBar = 0;
+  let orbitalScoreActive = false;
 
   try {
     voiceAudioEl = new Audio();
@@ -407,10 +423,157 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           ToneLib.Transport.clear(keynoteSeqId);
           keynoteSeqId = null;
         }
-        ToneLib.Transport.stop();
-        ToneLib.Transport.position = 0;
+        if (!orbitalScoreActive) {
+          ToneLib.Transport.stop();
+          ToneLib.Transport.position = 0;
+        }
       }
     } catch (_) {}
+  }
+
+  // --------------------------------------------------------------------------
+  // 4A-ORBITAL. EPIC IMAX ORBITAL CINEMA SCORE (LAUNCH BAY -> 4K EARTH -> RE-ENTRY)
+  // --------------------------------------------------------------------------
+  function ensureOrbitalScoreSynth() {
+    if (orbitalScoreRig) return true;
+    const ToneLib = window.Tone;
+    if (!ToneLib) return false;
+    try {
+      orbitalScoreGain = new ToneLib.Gain(0.0001).toDestination();
+      const limiter = new ToneLib.Limiter(-1.5).connect(orbitalScoreGain);
+      const reverb = new ToneLib.JCReverb({ roomSize: 0.78, wet: 0.44 }).connect(limiter);
+      const delay = new ToneLib.PingPongDelay({
+        delayTime: '8n.',
+        feedback: 0.34,
+        wet: 0.28
+      }).connect(reverb);
+
+      // Warm Interstellar-style orchestral organ / string swell
+      const organPad = new ToneLib.PolySynth(ToneLib.Synth, {
+        maxPolyphony: 8,
+        oscillator: { type: 'fatsawtooth', count: 3, spread: 20 },
+        envelope: { attack: 0.65, decay: 0.45, sustain: 0.72, release: 1.8 }
+      }).connect(new ToneLib.Filter({ frequency: 1350, type: 'lowpass', Q: 0.9 }).connect(reverb));
+
+      // Shimmering crystalline orbital ostinato arpeggio
+      const cosmicArp = new ToneLib.PolySynth(ToneLib.FMSynth, {
+        maxPolyphony: 8,
+        harmonicity: 2.0,
+        modulationIndex: 1.4,
+        oscillator: { type: 'sine' },
+        modulation: { type: 'triangle' },
+        envelope: { attack: 0.012, decay: 0.34, sustain: 0.06, release: 0.55 }
+      }).connect(delay);
+
+      // Deep cinematic sub-bass pulse
+      const subPulse = new ToneLib.MonoSynth({
+        oscillator: { type: 'triangle' },
+        filter: { type: 'lowpass', frequency: 180, Q: 1.2 },
+        envelope: { attack: 0.08, decay: 0.35, sustain: 0.55, release: 0.75 }
+      }).connect(limiter);
+
+      orbitalScoreRig = { organPad, cosmicArp, subPulse };
+      return true;
+    } catch (_) {
+      orbitalScoreRig = null;
+      return false;
+    }
+  }
+
+  async function startOrbitalCinemaScore(ambientOnly = false) {
+    const ToneLib = window.Tone;
+    if (!ToneLib) return;
+    try {
+      await ToneLib.start();
+      if (!ensureOrbitalScoreSynth()) return;
+
+      // Clear any previous Keynote loop before starting Orbital Score
+      if (keynoteSeqId !== null) {
+        ToneLib.Transport.clear(keynoteSeqId);
+        keynoteSeqId = null;
+      }
+      state.bgmActive = false;
+
+      ToneLib.Transport.bpm.value = ambientOnly ? 78 : 98;
+
+      if (orbitalSeqId === null) {
+        orbitalStep = 0;
+        orbitalBar = 0;
+        orbitalSeqId = ToneLib.Transport.scheduleRepeat((time) => {
+          const s = orbitalStep;
+          const b = orbitalBar;
+          const ch = ORBITAL_SCORE_CHORDS[b % ORBITAL_SCORE_CHORDS.length];
+
+          // Majestic wide organ-string swell at start of every bar
+          if (s === 0) {
+            orbitalScoreRig.organPad.triggerAttackRelease(ch.organ, '1m', time, 0.28);
+            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '2n', time, 0.54);
+          } else if (s === 4 && !ambientOnly) {
+            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '4n', time, 0.36);
+          }
+
+          // Crystalline Hans Zimmer-style pulsing orbital arpeggio
+          const note = ch.arp[s % ch.arp.length];
+          if (note && (!ambientOnly || s % 2 === 0)) {
+            const vel = s % 4 === 0 ? 0.38 : 0.24;
+            orbitalScoreRig.cosmicArp.triggerAttackRelease(note, '8n', time, vel);
+          }
+
+          orbitalStep = (s + 1) % 8;
+          if (orbitalStep === 0) orbitalBar += 1;
+        }, '8n');
+      }
+
+      const goalVol = ambientOnly ? 0.16 : 0.32;
+      if (orbitalScoreGain) {
+        try {
+          orbitalScoreGain.gain.cancelScheduledValues(ToneLib.now());
+          orbitalScoreGain.gain.setValueAtTime(
+            Math.max(0.0001, orbitalScoreGain.gain.value || 0.0001),
+            ToneLib.now()
+          );
+          orbitalScoreGain.gain.rampTo(goalVol, ambientOnly ? 1.8 : 1.15);
+        } catch (_) {}
+      }
+
+      if (ToneLib.Transport.state !== 'started') {
+        ToneLib.Transport.start('+0.04');
+      }
+
+      orbitalScoreActive = true;
+      state.audioOn = true;
+      notifyChange();
+    } catch (_) {}
+  }
+
+  function stopOrbitalCinemaScore(fadeSec = 0.65) {
+    orbitalScoreActive = false;
+    try {
+      const ToneLib = window.Tone;
+      if (orbitalScoreGain) {
+        orbitalScoreGain.gain.rampTo(0.0001, Math.max(0.05, fadeSec));
+      }
+      if (ToneLib && orbitalSeqId !== null) {
+        ToneLib.Transport.clear(orbitalSeqId);
+        orbitalSeqId = null;
+      }
+      if (ToneLib && !state.bgmActive && keynoteSeqId === null) {
+        setTimeout(() => {
+          if (!orbitalScoreActive && !state.bgmActive) {
+            try {
+              ToneLib.Transport.stop();
+              ToneLib.Transport.position = 0;
+            } catch (_) {}
+          }
+        }, Math.round(fadeSec * 1000) + 80);
+      }
+    } catch (_) {}
+  }
+
+  function startOrbitalAmbientIfUnlocked() {
+    if (!voiceUnlocked) return;
+    if (orbitalScoreActive || state.bgmActive) return;
+    startOrbitalCinemaScore(true);
   }
 
   // --------------------------------------------------------------------------
@@ -1222,6 +1385,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     state.voicePlaying = false;
     state.audioOn = false;
     stopPrologueWindAudio();
+    stopOrbitalCinemaScore(0.25);
     if (!keepDrone) stopDroneRotorSfx();
 
     if (voiceAudioEl) {
@@ -1303,9 +1467,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Starts ONLY the Orbital Launch & Re-Entry aerospace SFX on GO → click,
-   * deferring the 124 BPM Apple Keynote BGM & Welcome Voice until Valkyrie
-   * descends into the Himalayan mountain range!
+   * Starts the Orbital Launch & Re-Entry aerospace SFX + Epic IMAX Orbital
+   * Cinema Score on GO → click, deferring the 124 BPM Apple Keynote BGM &
+   * Welcome Voice until Valkyrie descends into the Himalayan mountain range!
    */
   function playOrbitalLaunchSfxOnly() {
     stopAllAudio(false);
@@ -1321,14 +1485,17 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
 
     playDroneSpoolSfx(false);
+    // Launch inspiring Interstellar-style Orbital Cinema Score during Space & Re-Entry!
+    startOrbitalCinemaScore(false);
   }
 
   /**
-   * Fades in the original 124 BPM Apple Keynote BGM as Valkyrie descends
-   * toward Mount Everest (deferred from orbital launch).
+   * Smoothly crossfades out the Orbital Cinema Score and fades in the original
+   * 124 BPM Apple Keynote BGM as Valkyrie descends toward Mount Everest.
    */
   function startEverestKeynoteBgm() {
     if (!state.audioOn || state.bgmActive) return;
+    stopOrbitalCinemaScore(0.95);
     startKeynoteBgm(0.001, 1.45, 0.26);
   }
 
@@ -1417,6 +1584,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     playPrologueNarration,
     updatePrologueWindAudio,
     stopPrologueWindAudio,
+    startOrbitalCinemaScore,
+    stopOrbitalCinemaScore,
+    startOrbitalAmbientIfUnlocked,
     playOrbitalLaunchSfxOnly,
     startEverestKeynoteBgm,
     startEverestWelcomeNarration,
