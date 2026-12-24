@@ -59,10 +59,14 @@ export function getResponsiveFov(baseFov, hostEl) {
 // 3. NON-BLOCKING LIQUID-GLASS ERROR BOUNDARY (ZERO alert())
 // ============================================================================
 
-export function showEngineErrorBoundary(title, detail, lang = 'th') {
+export function showEngineErrorBoundary(title, detail, lang = 'th', techReason = '') {
   const host = document.getElementById('engineFatalNotice');
   if (!host) return;
   const isEn = lang === 'en';
+  const safeReason = String(techReason || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
   host.classList.remove('hidden');
   host.innerHTML = `
     <div class="engine-fatal-card space-y-4">
@@ -74,6 +78,7 @@ export function showEngineErrorBoundary(title, detail, lang = 'th') {
       </div>
       <h2 class="font-imax text-xl font-semibold text-white m-0">${title}</h2>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed m-0">${detail}</p>
+      ${safeReason ? `<div class="font-mono-clean text-[10px] text-amber-200/90 bg-black/40 border border-white/10 rounded-lg px-3 py-2 break-words">${safeReason}</div>` : ''}
       <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/15">
         <a href="./website.html?lang=${encodeURIComponent(lang)}" class="portal-cta-btn !min-h-[38px] !py-2 !px-4 text-xs">
           ${isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →'}
@@ -121,18 +126,39 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.1, 1200);
   const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 1200);
 
-  const renderer = new THREE.WebGPURenderer({
-    antialias: true,
-    powerPreference: 'high-performance'
-  });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, effectiveDprCap));
-  renderer.setSize(width, height);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.98;
+  const configureRenderer = (r) => {
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, effectiveDprCap));
+    r.setSize(width, height);
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 0.98;
+    return r;
+  };
 
-  await renderer.init();
+  let renderer = configureRenderer(
+    new THREE.WebGPURenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    })
+  );
+
+  try {
+    await renderer.init();
+  } catch (gpuInitErr) {
+    console.warn('[renderer] WebGPU init failed, retrying with WebGL2 backend:', gpuInitErr);
+    try {
+      renderer.dispose();
+    } catch (_) {}
+    renderer = configureRenderer(
+      new THREE.WebGPURenderer({
+        antialias: true,
+        forceWebGL: true,
+        powerPreference: 'high-performance'
+      })
+    );
+    await renderer.init();
+  }
 
   hostEl.innerHTML = '';
   hostEl.appendChild(renderer.domElement);
