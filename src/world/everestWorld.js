@@ -681,7 +681,8 @@ async function bakeHighPassDemNormalMapAsync(
   targetRect,
   sampleMetersFn,
   isDisposedFn,
-  strength = 0.85
+  strength = 0.85,
+  pauseCheckFn = null
 ) {
   const size = canvas.width;
   const hGrid = new Float32Array(size * size);
@@ -695,6 +696,7 @@ async function bakeHighPassDemNormalMapAsync(
   // Pass 1: Sample world heights into flat Float32Array cooperatively
   for (let py = 0; py < size; py++) {
     if (py % 16 === 0 && py > 0) {
+      if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
     }
@@ -719,6 +721,7 @@ async function bakeHighPassDemNormalMapAsync(
 
   for (let py = 0; py < size; py++) {
     if (py % 12 === 0 && py > 0) {
+      if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
     }
@@ -889,7 +892,8 @@ async function bakeEverestTerrainAsync(
   targetRect,
   sampleMetersFn,
   isDisposedFn,
-  isMobile = false
+  isMobile = false,
+  pauseCheckFn = null
 ) {
   const posAttr = geo.attributes.position;
   const colAttr = geo.attributes.color;
@@ -906,6 +910,28 @@ async function bakeEverestTerrainAsync(
   // Pass 1: Update vertex Y positions from smoothed Real-DEM
   for (let i = 0; i < count; i++) {
     if (i % chunkSize === 0 && i > 0) {
+      if (pauseCheckFn) await pauseCheckFn();
+      await yieldToMainThread();
+      if (isDisposedFn && isDisposedFn()) return;
+    }
+    const wx = posAttr.getX(i) + cx;
+    const wz = posAttr.getZ(i) + cz;
+    const wy = metersToWorldY(sampleMetersFn(wx, wz), wx, wz);
+    posAttr.setY(i, wy);
+  }
+
+  if (pauseCheckFn) await pauseCheckFn();
+  posAttr.needsUpdate = true;
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+
+  if (isDisposedFn && isDisposedFn()) return;
+  const normAttr = geo.attributes.normal;
+
+  // Pass 2: Soft Unified-Sun Raymarched Valley Shadows + Alpenglow Summit Lift
+  for (let i = 0; i < count; i++) {
+    if (i % chunkSize === 0 && i > 0) {
+      if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
     }
@@ -1689,11 +1715,21 @@ export function createEverestWorld({ scene, glowTex, state }) {
   //          -> Pass 5 (Desktop Ultra): Hero North Face FPV z16 (~1.5m/px!)
   // --------------------------------------------------------------------------
   async function hydrateGoogleEarthLevelB() {
-    try {
-      // Wait cleanly while the 11.2s Paper Airplane Prologue plays so CPU & GPU
-      // stay locked at butter-smooth 60-120 FPS (ZERO DEM/4K-upload stutter!).
-      // Full 4K DEM + ESRI z15/z16 hydrates silently during Launch Bay & Orbit!
+    const waitWhilePrologueActive = async () => {
       while (!isDisposed && state && state.phase === 'paper_prologue') {
+        await new Promise((resolve) => setTimeout(resolve, 220));
+      }
+    };
+
+    try {
+      // Wait cleanly while Pearl Gate or the Paper Airplane Prologue is active so
+      // zero 4K canvas uploads or DEM shadow bakes compete with the soaring glide!
+      // Full 4K DEM + ESRI z15/z16 hydrates smoothly during the 28s Orbital Launch.
+      while (
+        !isDisposed &&
+        state &&
+        (state.phase === 'pearl_gate' || state.phase === 'paper_prologue')
+      ) {
         await new Promise((resolve) => setTimeout(resolve, 240));
       }
       if (isDisposed) return;
@@ -1706,6 +1742,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       const dem12Promise = loadAwsTerrariumDem(12, OUTER_RECT, () => isDisposed).catch(() => null);
       const dem13Promise = loadAwsTerrariumDem(13, HERO_RECT, () => isDisposed).catch(() => null);
 
+      await waitWhilePrologueActive();
       await streamEsriSatelliteIntoCanvas(
         satBundle.canvas,
         satBundle.texture,
@@ -1717,6 +1754,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       );
       if (isDisposed) return;
 
+      await waitWhilePrologueActive();
       await streamEsriSatelliteIntoCanvas(
         heroSatBundle.canvas,
         heroSatBundle.texture,
@@ -1730,19 +1768,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
       const [dem12, dem13] = await Promise.all([dem12Promise, dem13Promise]);
       if (isDisposed) return;
-
-      // Build unified seamless DEM sampler with 5-tap Gaussian anti-aliasing kernel
-      // to eliminate square DEM bilinear facets while keeping Himalayan peaks sharp!
-      const fallbackSampler = dem12 ? dem12.sampleMeters : evalFallbackEverestMeters;
-      const sampleRawMeters = (wx, wz) => {
-        if (dem13) {
-          const margin = 16.0;
-          const dx = Math.min(wx - HERO_RECT.wxMin, HERO_RECT.wxMax - wx);
-          const dz = Math.min(wz - HERO_RECT.wzMin, HERO_RECT.wzMax - wz);
-          const minEdge = Math.min(dx, dz);
-          if (minEdge >= margin) {
-            return dem13.sampleMeters(wx, wz);
-          }
+      await waitWhilePrologueActive();
           if (minEdge > 0.0) {
             const t = minEdge / margin;
             const s = t * t * (3.0 - 2.0 * t);
@@ -1770,7 +1796,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
         HERO_RECT,
         sampleBestMeters,
         () => isDisposed,
-        isMobile
+        isMobile,
+        waitWhilePrologueActive
       );
       if (isDisposed) return;
 
@@ -1779,7 +1806,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
         OUTER_RECT,
         sampleBestMeters,
         () => isDisposed,
-        isMobile
+        isMobile,
+        waitWhilePrologueActive
       );
       if (isDisposed) return;
 
@@ -1790,7 +1818,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
         HERO_RECT,
         sampleBestMeters,
         () => isDisposed,
-        0.92
+        0.92,
+        waitWhilePrologueActive
       );
       if (isDisposed) return;
 
@@ -1800,11 +1829,13 @@ export function createEverestWorld({ scene, glowTex, state }) {
         OUTER_RECT,
         sampleBestMeters,
         () => isDisposed,
-        0.78
+        0.78,
+        waitWhilePrologueActive
       );
       if (isDisposed) return;
 
       // Pass 3: Crisp Outer Massif ESRI Satellite Zoom 13 (full 24.64km panorama)
+      await waitWhilePrologueActive();
       await streamEsriSatelliteIntoCanvas(
         satBundle.canvas,
         satBundle.texture,
@@ -1822,6 +1853,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
         ? { wxMin: -36.0, wxMax: 34.0, wzMin: -96.0, wzMax: 84.0 }
         : { wxMin: -52.0, wxMax: 50.0, wzMin: -102.0, wzMax: 108.0 };
 
+      await waitWhilePrologueActive();
       await streamEsriSatelliteIntoCanvas(
         heroSatBundle.canvas,
         heroSatBundle.texture,
@@ -1835,6 +1867,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
       // Pass 5 (Desktop Ultra): Ultra-Crisp Everest North Face FPV Focus Zoom 16 (~1.5m/pixel!)
       if (!isMobile && state.ultra) {
+        await waitWhilePrologueActive();
         const z16FpvRect = {
           wxMin: -22.0,
           wxMax: 20.0,
