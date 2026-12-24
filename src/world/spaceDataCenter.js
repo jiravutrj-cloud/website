@@ -907,8 +907,8 @@ function tslVolumetricFireGyroid3D(p) {
 function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile = false) {
   if (isMobile) return { mat: null, isTsl: false };
   try {
-    const boxMin = vec3(-2.55, -1.05, -2.15);
-    const boxMax = vec3(2.55, 0.30, 2.65);
+    const boxMin = vec3(-2.65, -1.15, -2.25);
+    const boxMax = vec3(2.65, 0.36, 2.75);
 
     const ro = uCamLocal;
     const rayVec = positionLocal.sub(ro);
@@ -928,60 +928,82 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
     const tStart = max(float(0.0), tNear);
     const marchLen = max(float(0.0001), tEnd.sub(tStart));
 
-    const STEPS = 12;
+    // 16 smooth volumetric steps + subtle low-amplitude jitter -> silky IMAX plasma, ZERO sandy grain!
+    const STEPS = 16;
     const ds = marchLen.div(float(STEPS));
 
     const dither = fract(
-      sin(dot(positionLocal.xy.add(vec2(positionLocal.z, uTime.mul(0.23))), vec2(12.9898, 78.233))).mul(
+      sin(dot(positionLocal.xy.add(vec2(positionLocal.z, uTime.mul(0.07))), vec2(12.9898, 78.233))).mul(
         43758.5453
       )
     );
 
-    const cDarkSmoke = vec3(0.26, 0.035, 0.01);
-    const cCrimson = vec3(0.96, 0.14, 0.015);
-    const cOrange = vec3(1.25, 0.48, 0.05);
-    const cWhiteGold = vec3(1.58, 1.24, 0.72);
+    const cDarkSmoke = vec3(0.32, 0.04, 0.01);
+    const cCrimson = vec3(1.02, 0.16, 0.015);
+    const cOrange = vec3(1.32, 0.52, 0.06);
+    const cWhiteGold = vec3(1.62, 1.28, 0.78);
 
     let accCol = vec3(0.0, 0.0, 0.0);
     let trans = float(1.0);
 
     for (let i = 0; i < STEPS; i++) {
-      const frac = float(i).add(float(0.20).add(dither.mul(0.60))).div(float(STEPS));
+      const frac = float(i).add(float(0.40).add(dither.mul(0.20))).div(float(STEPS));
       const p = ro.add(rd.mul(tStart.add(marchLen.mul(frac))));
 
-      const zNorm = clamp(float(2.22).sub(p.z).div(4.00), 0.0, 1.25);
-      const zMask = smoothstep(-0.08, 0.08, zNorm).mul(revSmoothstep(0.78, 1.12, zNorm));
+      // True Aerodynamic Parabolic Bow-Shock Surface hugging nose (+2.32) & swept delta leading edges!
+      const yOff = p.y.add(0.08);
+      const bowFrontZ = float(2.32)
+        .sub(abs(p.x).mul(0.95))
+        .sub(p.x.mul(p.x).mul(0.14))
+        .sub(yOff.mul(yOff).mul(1.85));
 
-      const wingSpan = float(0.18).add(
-        pow(max(float(0.0001), min(zNorm, float(1.0))), float(0.72)).mul(1.92)
+      const distBehindShock = bowFrontZ.sub(p.z);
+      const frontShockMask = smoothstep(0.0, 0.28, distBehindShock);
+
+      const zNorm = clamp(float(2.26).sub(p.z).div(4.15), 0.0, 1.0);
+      const aftMask = smoothstep(-2.18, -1.35, p.z);
+
+      // Strict 6-Face Bounding-Box Margin Guard -> mathematically impossible to show rectangular cut!
+      const boxSafe = revSmoothstep(2.05, 2.60, abs(p.x))
+        .mul(smoothstep(-1.12, -0.74, p.y))
+        .mul(revSmoothstep(0.08, 0.34, p.y))
+        .mul(revSmoothstep(2.22, 2.70, p.z))
+        .mul(aftMask);
+
+      const wingSpan = float(0.24).add(
+        pow(max(float(0.0001), zNorm), float(0.74)).mul(1.98)
       );
       const spanRatio = abs(p.x).div(wingSpan);
 
-      const bellyCenterY = float(-0.15).sub(zNorm.mul(0.08));
-      const shellThickY = float(0.22).add(zNorm.mul(0.24));
+      const bellyCenterY = float(-0.18).sub(zNorm.mul(0.12));
+      const shellThickY = float(0.24).add(zNorm.mul(0.26));
       const yDist = abs(p.y.sub(bellyCenterY)).div(shellThickY);
 
-      const dorsalGuard = revSmoothstep(-0.06, 0.14, p.y.sub(spanRatio.mul(0.16)));
-      const radialEnv = revSmoothstep(0.42, 1.24, spanRatio).mul(revSmoothstep(0.18, 1.35, yDist));
+      // Keep dorsal Pearl Ceramic fuselage & canopy 100% clean above the chine line
+      const dorsalGuard = revSmoothstep(-0.08, 0.12, p.y.sub(spanRatio.mul(0.14)));
+      const radialEnv = revSmoothstep(0.40, 1.24, spanRatio).mul(revSmoothstep(0.16, 1.32, yDist));
 
-      const flowP = vec3(p.x.mul(2.85), p.y.mul(4.10), p.z.mul(2.15).add(uTime.mul(17.5)));
+      const flowP = vec3(p.x.mul(2.75), p.y.mul(3.95), p.z.mul(2.15).add(uTime.mul(18.5)));
       const turb = tslVolumetricFireGyroid3D(flowP);
+      const flameFilaments = pow(max(float(0.0001), turb), float(1.32));
 
-      const noseStag = exp(zNorm.mul(-4.0)).mul(revSmoothstep(0.0, 0.85, spanRatio));
-      const leadEdgeGlow = smoothstep(0.65, 0.96, spanRatio).mul(revSmoothstep(0.94, 1.18, spanRatio));
+      // Intense white-gold bow-shock stagnation ridge right behind the curved shock wave
+      const bowCompression = exp(max(float(0.0), distBehindShock).mul(-2.6)).mul(frontShockMask);
+      const leadEdgeGlow = smoothstep(0.62, 0.96, spanRatio).mul(revSmoothstep(0.94, 1.18, spanRatio));
 
       const rawDens = radialEnv
-        .mul(zMask)
+        .mul(frontShockMask)
+        .mul(boxSafe)
         .mul(dorsalGuard)
-        .mul(smoothstep(0.20, 0.80, turb.add(noseStag.mul(0.48)).add(leadEdgeGlow.mul(0.35))));
-      const stepDens = max(float(0.0), rawDens.mul(uHeat).mul(2.75));
+        .mul(smoothstep(0.16, 0.78, flameFilaments.add(bowCompression.mul(0.58)).add(leadEdgeGlow.mul(0.36))));
+      const stepDens = max(float(0.0), rawDens.mul(uHeat).mul(2.65));
 
       const temp = clamp(
-        noseStag
-          .mul(1.05)
-          .add(leadEdgeGlow.mul(0.55))
-          .add(turb.mul(0.68))
-          .add(float(1.0).sub(min(zNorm, float(1.0))).mul(0.22)),
+        bowCompression
+          .mul(1.08)
+          .add(leadEdgeGlow.mul(0.52))
+          .add(flameFilaments.mul(0.74))
+          .add(float(1.0).sub(zNorm).mul(0.18)),
         0.0,
         1.0
       );
@@ -995,7 +1017,7 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
       trans = trans.mul(float(1.0).sub(stepAlpha));
     }
 
-    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.92);
+    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.90);
     const finalCol = accCol.div(max(finalAlpha, float(0.001)));
 
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -1016,9 +1038,9 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
 
 /**
  * IMAX 3D Raymarched Volumetric Real Fire-Wake (WGSL-Safe):
- *   • 14 volumetric steps inside an AoA-tracked tail-anchored 3D box
- *   • Billowing 3D Gyroid fire curls + Beer-Lambert self-absorption
- *   • Zero flat tubes, zero washed-out white laser beam!
+ *   • 16 volumetric steps inside an AoA-tracked tail-anchored 3D box
+ *   • Billowing 3D Gyroid fire curls + 6-face soft margin + Beer-Lambert Self-Absorption
+ *   • Zero flat tubes, zero grainy noise, zero washed-out white laser beam!
  */
 function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLocal, isMobile = false) {
   if (isMobile) return { mat: null, isTsl: false };
@@ -1044,70 +1066,76 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
     const tStart = max(float(0.0), tNear);
     const marchLen = max(float(0.0001), tEnd.sub(tStart));
 
-    const STEPS = 14;
+    const STEPS = 16;
     const ds = marchLen.div(float(STEPS));
 
     const dither = fract(
-      sin(dot(positionLocal.xy.add(vec2(positionLocal.z, uTime.mul(0.31))), vec2(12.9898, 78.233))).mul(
+      sin(dot(positionLocal.xy.add(vec2(positionLocal.z, uTime.mul(0.09))), vec2(12.9898, 78.233))).mul(
         43758.5453
       )
     );
 
     const wakeLen = float(14.5).add(uWakeTail.mul(12.0));
-    const cIonMagenta = vec3(0.46, 0.09, 0.28);
-    const cCrimson = vec3(0.92, 0.12, 0.015);
-    const cAmber = vec3(1.18, 0.44, 0.04);
+    const cIonMagenta = vec3(0.44, 0.08, 0.24);
+    const cCrimson = vec3(0.95, 0.13, 0.015);
+    const cAmber = vec3(1.22, 0.46, 0.045);
     const cWhiteGold = vec3(1.52, 1.18, 0.64);
 
     let accCol = vec3(0.0, 0.0, 0.0);
     let trans = float(1.0);
 
     for (let i = 0; i < STEPS; i++) {
-      const frac = float(i).add(float(0.18).add(dither.mul(0.64))).div(float(STEPS));
+      const frac = float(i).add(float(0.40).add(dither.mul(0.20))).div(float(STEPS));
       const p = ro.add(rd.mul(tStart.add(marchLen.mul(frac))));
 
-      const zDist = float(0.55).sub(p.z);
+      const zDist = float(0.45).sub(p.z);
       const s = clamp(zDist.div(wakeLen), 0.0, 1.35);
       const sSafe = max(float(0.0001), min(s, float(1.0)));
 
-      const headMask = smoothstep(-0.25, 0.85, zDist);
-      const tailFade = revSmoothstep(0.22, 1.05, s);
+      const headMask = smoothstep(-0.15, 0.95, zDist);
+      const tailFade = revSmoothstep(0.24, 1.02, s);
+      const boxSafe = revSmoothstep(3.55, 4.72, abs(p.x))
+        .mul(smoothstep(-3.38, -2.15, p.y))
+        .mul(revSmoothstep(3.35, 4.68, p.y))
+        .mul(smoothstep(-27.0, -23.0, p.z));
 
       const swayX = sin(uTime.mul(8.5).sub(s.mul(9.2))).mul(sSafe).mul(sSafe).mul(0.92);
       const swayY = pow(sSafe, float(1.25))
-        .mul(0.82)
-        .add(cos(uTime.mul(7.4).sub(s.mul(7.8))).mul(sSafe).mul(sSafe).mul(0.58));
+        .mul(0.75)
+        .add(cos(uTime.mul(7.4).sub(s.mul(7.8))).mul(sSafe).mul(sSafe).mul(0.55));
 
-      const rx = float(1.08).add(pow(sSafe, float(0.76)).mul(2.35));
-      const ry = float(0.58).add(pow(sSafe, float(0.70)).mul(2.15));
+      const rx = float(1.05).add(pow(sSafe, float(0.76)).mul(2.35));
+      const ry = float(0.56).add(pow(sSafe, float(0.70)).mul(2.15));
 
       const flowP = vec3(
-        p.x.sub(swayX).mul(1.18),
-        p.y.sub(swayY).mul(1.32),
-        p.z.mul(0.48).add(uTime.mul(15.2))
+        p.x.sub(swayX).mul(1.22),
+        p.y.sub(swayY).mul(1.36),
+        p.z.mul(0.50).add(uTime.mul(16.0))
       );
       const turb = tslVolumetricFireGyroid3D(flowP);
+      const flameFilaments = pow(max(float(0.0001), turb), float(1.35));
 
       const warp = turb.sub(0.5).mul(float(0.32).add(sSafe.mul(0.68)));
       const rNorm = length(vec2(p.x.sub(swayX).div(rx), p.y.sub(swayY).div(ry))).add(warp);
 
-      const coreDens = exp(rNorm.mul(rNorm).mul(-2.15));
-      const billowMask = revSmoothstep(0.16, 1.18, rNorm).mul(smoothstep(0.24, 0.82, turb));
+      const coreDens = exp(rNorm.mul(rNorm).mul(-2.25));
+      const billowMask = revSmoothstep(0.14, 1.18, rNorm).mul(smoothstep(0.22, 0.80, flameFilaments));
 
       const rawDens = coreDens
-        .mul(0.65)
-        .add(billowMask.mul(0.78))
+        .mul(0.62)
+        .add(billowMask.mul(0.84))
         .mul(headMask)
-        .mul(tailFade);
-      const stepDens = max(float(0.0), rawDens.mul(uWakeStr).mul(0.52));
+        .mul(tailFade)
+        .mul(boxSafe);
+      const stepDens = max(float(0.0), rawDens.mul(uWakeStr).mul(0.50));
 
       const temp = clamp(
         float(1.0)
           .sub(sSafe.mul(0.84))
-          .mul(0.72)
-          .add(coreDens.mul(0.42))
-          .add(turb.mul(0.34))
-          .sub(0.24),
+          .mul(0.70)
+          .add(coreDens.mul(0.40))
+          .add(flameFilaments.mul(0.38))
+          .sub(0.22),
         0.0,
         1.0
       );
@@ -1121,7 +1149,7 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
       trans = trans.mul(float(1.0).sub(stepAlpha));
     }
 
-    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.92);
+    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.90);
     const finalCol = accCol.div(max(finalAlpha, float(0.001)));
 
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -1844,8 +1872,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   let volWakeFireMesh = null;
 
   if (volBellyBundle.isTsl && volBellyBundle.mat) {
-    const bellyBoxGeo = new THREE.BoxGeometry(5.10, 1.35, 4.80);
-    bellyBoxGeo.translate(0.0, -0.375, 0.25);
+    const bellyBoxGeo = new THREE.BoxGeometry(5.30, 1.51, 5.00);
+    bellyBoxGeo.translate(0.0, -0.395, 0.25);
     volBellyFireMesh = new THREE.Mesh(bellyBoxGeo, volBellyBundle.mat);
     volBellyFireMesh.frustumCulled = false;
     volBellyFireMesh.renderOrder = 4;
@@ -1915,8 +1943,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const noseHeatSprite = new THREE.Sprite(noseHeatMat);
-  noseHeatSprite.position.set(0, -0.05, 1.88);
-  noseHeatSprite.scale.set(0.60, 0.32, 1);
+  noseHeatSprite.position.set(0, -0.10, 1.98);
+  noseHeatSprite.scale.set(0.46, 0.24, 1);
   noseHeatSprite.renderOrder = 4;
   hullFireGroup.add(noseHeatSprite);
 
@@ -1930,7 +1958,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const atmoHeatBloom = new THREE.Sprite(atmoHeatBloomMat);
-  atmoHeatBloom.position.set(0, -0.26, 0.15);
+  atmoHeatBloom.position.set(0, -0.46, -0.25);
   atmoHeatBloom.renderOrder = 3;
   hullFireGroup.add(atmoHeatBloom);
 
@@ -1961,12 +1989,13 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     flameRibbonSeeds.push({
       phase: i / flameRibbonCount,
       speed: 2.6 + spaceHash2D(i, 4.7) * 1.9,
-      shipX: side * (0.10 + spanT * 1.62),
-      shipY: -0.10 - spaceHash2D(i, 6.3) * 0.14,
-      shipZ: 1.65 - spanT * 2.55,
-      len: 1.85 + spaceHash2D(i, 8.9) * 2.55,
-      width: 0.58 + spaceHash2D(i, 2.3) * 0.72,
-      driftOut: side * (0.18 + spaceHash2D(i, 7.1) * 0.42),
+      // Spawn strictly from windward outer wing edges & underside belly (never slicing over canopy!)
+      shipX: side * (0.48 + spanT * 1.38),
+      shipY: -0.18 - spaceHash2D(i, 6.3) * 0.16,
+      shipZ: 0.72 - spanT * 2.15,
+      len: 1.75 + spaceHash2D(i, 8.9) * 2.45,
+      width: 0.52 + spaceHash2D(i, 2.3) * 0.65,
+      driftOut: side * (0.34 + spaceHash2D(i, 7.1) * 0.52),
       roll: spaceHash2D(i, 5.9) * Math.PI
     });
   }
@@ -1998,13 +2027,14 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     emberSeeds.push({
       phase: e / emberCount,
       speed: 1.55 + spaceHash2D(e, 3.7) * 1.75,
-      shipX: side * (0.12 + spanT * 1.75),
-      shipY: -0.12 - spaceHash2D(e, 7.3) * 0.16,
-      shipZ: 1.55 - spanT * 2.65,
-      spreadX: (spaceHash2D(e, 4.1) - 0.5) * 3.8,
-      spreadY: (spaceHash2D(e, 8.3) - 0.42) * 2.6,
-      len: 1.5 + spaceHash2D(e, 9.7) * 2.9,
-      width: 0.58 + spaceHash2D(e, 2.1) * 0.68,
+      // Spawn from windward belly & swept wing flanks so sparks sweep around & below the hull!
+      shipX: side * (0.42 + spanT * 1.48),
+      shipY: -0.20 - spaceHash2D(e, 7.3) * 0.18,
+      shipZ: 0.68 - spanT * 2.25,
+      spreadX: side * (0.55 + spaceHash2D(e, 4.1) * 2.35),
+      spreadY: -0.35 + (spaceHash2D(e, 8.3) - 0.55) * 1.8,
+      len: 1.4 + spaceHash2D(e, 9.7) * 2.6,
+      width: 0.52 + spaceHash2D(e, 2.1) * 0.62,
       ang: spaceHash2D(e, 5.1) * Math.PI * 2.0
     });
   }
@@ -2267,24 +2297,24 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       }
 
       noseHeatSprite.scale.set(
-        (0.54 + heat * 0.22) * flicker,
-        (0.28 + heat * 0.14) * flicker,
+        (0.42 + heat * 0.16) * flicker,
+        (0.22 + heat * 0.10) * flicker,
         1
       );
-      noseHeatMat.opacity = Math.min(0.24, 0.22 * hSq * flicker);
+      noseHeatMat.opacity = Math.min(0.18, 0.16 * hSq * flicker);
 
       atmoHeatBloom.scale.set(
-        (2.1 + heat * 0.85) * flicker,
-        (0.86 + heat * 0.36) * flicker,
+        (1.65 + heat * 0.65) * flicker,
+        (0.68 + heat * 0.28) * flicker,
         1
       );
-      atmoHeatBloomMat.opacity = Math.min(0.14, 0.13 * hSq);
+      atmoHeatBloomMat.opacity = Math.min(0.09, 0.085 * hSq);
 
       if (heat > 0.02) {
         bellyFlameMesh.scale.setScalar(1.0);
         flameRibbonMat.opacity = Math.min(
-          useVolumetricFire ? 0.30 : 0.56,
-          hSq * (useVolumetricFire ? 0.28 : 0.54)
+          useVolumetricFire ? 0.24 : 0.52,
+          hSq * (useVolumetricFire ? 0.22 : 0.50)
         );
         for (let i = 0; i < flameRibbonCount; i++) {
           const fr = flameRibbonSeeds[i];
@@ -2295,10 +2325,11 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
             .set(fr.shipX, fr.shipY, fr.shipZ)
             .applyQuaternion(hullFireGroup.quaternion);
 
+          // Deflect windward slipstream downward & outward around the wings (ZERO dorsal canopy clip!)
           const trailDist = lp * (4.4 + heat * 3.8);
           instDummy.position.set(
             tmpSpawnVel.x + fr.driftOut * lp,
-            tmpSpawnVel.y + Math.sin(lp * Math.PI) * 0.12,
+            Math.min(-0.14, tmpSpawnVel.y) - lp * 0.26,
             tmpSpawnVel.z - trailDist
           );
           instDummy.rotation.set(0, 0, fr.roll + lp * 0.8);
@@ -2324,7 +2355,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         }
 
         emberInstancedMesh.scale.setScalar(1.0);
-        emberMat.opacity = Math.min(0.76, wakeStrength * 0.72);
+        emberMat.opacity = Math.min(0.72, wakeStrength * 0.68);
         const wakeSpanZ = 20.0 + mTail * 14.0;
 
         for (let e = 0; e < emberCount; e++) {
@@ -2338,8 +2369,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
           const turbSway = Math.sin(t * 9.0 - lp * 8.0 + em.ang) * lp * 0.55;
           instDummy.position.set(
-            tmpSpawnVel.x + em.spreadX * lp * lp + turbSway,
-            tmpSpawnVel.y + em.spreadY * lp * lp + Math.pow(lp, 1.3) * 0.45,
+            tmpSpawnVel.x + em.spreadX * lp + turbSway,
+            Math.min(-0.12, tmpSpawnVel.y) + em.spreadY * lp * lp,
             tmpSpawnVel.z - lp * wakeSpanZ
           );
           instDummy.rotation.set(0, 0, em.ang);
