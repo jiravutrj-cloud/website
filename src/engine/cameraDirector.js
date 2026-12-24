@@ -16,7 +16,9 @@
  */
 
 import * as THREE from 'three/webgpu';
-import { SPACE_CONSTANTS } from '../world/spaceDataCenter.js';
+
+// Exact orbital launch bay anchor (decoupled from spaceDataCenter.js to prevent stale cache cascading)
+const LAUNCH_BAY_DOCK_BASE = new THREE.Vector3(0.0, 125.0, 250.0);
 
 // Unhurried, stately Pro IMAX 65mm Director Cut (28.0s — zero dizziness, pure awe):
 // Catapult Silhouette -> Towering 4K Earth Wide -> Wing-Mounted Hard-Mount Re-Entry
@@ -153,11 +155,7 @@ export function createCameraDirector({
   // --------------------------------------------------------------------------
   // 2A. Orbital Launch Bay -> Everest North Face -> Diamond Heart -> Portals
   // --------------------------------------------------------------------------
-  const DOCK_BASE = (
-    SPACE_CONSTANTS && SPACE_CONSTANTS.DOCK_BASE
-      ? SPACE_CONSTANTS.DOCK_BASE
-      : new THREE.Vector3(0.0, 125.0, 250.0)
-  ).clone();
+  const DOCK_BASE = LAUNCH_BAY_DOCK_BASE.clone();
 
   const camSpline = new THREE.CatmullRomCurve3([
     new THREE.Vector3( 1.2, 18.2,   92.0),
