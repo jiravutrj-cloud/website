@@ -143,7 +143,7 @@ function createAerospaceNoiseBuffers(ac) {
  *   onStateChange?: () => void
  * }} params
  */
-export function createKeynoteAudioEngine({ state, onStateChange, onNongNamCue } = {}) {
+export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let audioCtx = null;
   let noiseBuffers = null;
   let propulsionEngine = null;
@@ -1062,70 +1062,6 @@ export function createKeynoteAudioEngine({ state, onStateChange, onNongNamCue } 
     } catch (_) {}
   }
 
-  /**
-   * Playful crystalline water-splat & glass-contact bubble chime fired the
-   * instant Nong Nam slams against the inside of the viewer's screen glass!
-   */
-  function playNongNamSplatSfx() {
-    if (!state.audioOn) return;
-    const ac = ensureAudioCtx();
-    if (!ac || !noiseBuffers) return;
-    try {
-      const now = ac.currentTime;
-      const duck = state.voicePlaying ? 0.55 : 1.0;
-
-      // Soft elastic jelly-droplet glass-contact thump
-      const boing = ac.createOscillator();
-      const boingG = ac.createGain();
-      boing.type = 'sine';
-      boing.frequency.setValueAtTime(220, now);
-      boing.frequency.exponentialRampToValueAtTime(86, now + 0.14);
-      boing.frequency.exponentialRampToValueAtTime(148, now + 0.24);
-      boingG.gain.setValueAtTime(0.0001, now);
-      boingG.gain.linearRampToValueAtTime(0.22 * duck, now + 0.012);
-      boingG.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-      boing.connect(boingG);
-      boingG.connect(ac.destination);
-      boing.start(now);
-      boing.stop(now + 0.38);
-
-      // Crisp splash spray burst
-      const splash = ac.createBufferSource();
-      splash.buffer = noiseBuffers.pinkBuf;
-      const sFilt = ac.createBiquadFilter();
-      sFilt.type = 'bandpass';
-      sFilt.frequency.setValueAtTime(2400, now);
-      sFilt.frequency.exponentialRampToValueAtTime(920, now + 0.36);
-      sFilt.Q.value = 1.4;
-      const sGain = ac.createGain();
-      sGain.gain.setValueAtTime(0.0001, now);
-      sGain.gain.linearRampToValueAtTime(0.14 * duck, now + 0.015);
-      sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-      splash.connect(sFilt);
-      sFilt.connect(sGain);
-      sGain.connect(ac.destination);
-      splash.start(now);
-      splash.stop(now + 0.46);
-
-      // Cute sparkling crystal water-drop arpeggio (E6-G6-B6-C7)
-      [1318.5, 1568.0, 1975.5, 2093.0].forEach((hz, idx) => {
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        const st = now + 0.04 + idx * 0.055;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(hz * 0.92, st);
-        osc.frequency.exponentialRampToValueAtTime(hz, st + 0.04);
-        g.gain.setValueAtTime(0.0001, st);
-        g.gain.linearRampToValueAtTime(0.042 * duck, st + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.28);
-        osc.connect(g);
-        g.connect(ac.destination);
-        osc.start(st);
-        osc.stop(st + 0.32);
-      });
-    } catch (_) {}
-  }
-
   // --------------------------------------------------------------------------
   function stopAllAudio(keepDrone = false) {
     clearCrossfadeTimers();
@@ -1175,28 +1111,12 @@ export function createKeynoteAudioEngine({ state, onStateChange, onNongNamCue } 
 
       if (url && voiceAudioEl) {
         if (state.bgmActive) duckKeynoteBgm(0.10, 0.42);
-
-        // Detect exact segment mentioning "น้องน้ำ" / "Nong Nam" and cue Nong Nam FX!
-        let cueTimerId = null;
-        const segText = String(seg.text || '');
-        const nnMatch = segText.match(/(น้องน้ำ|nong\s*nam|nongnam)/i);
-        if (nnMatch && typeof onNongNamCue === 'function') {
-          const ratio = Math.max(0, Math.min(0.85, (nnMatch.index || 0) / Math.max(1, segText.length)));
-          const delayMs = Math.round(350 + ratio * 2400);
-          cueTimerId = setTimeout(() => {
-            if (voiceToken !== myTok) return;
-            try { onNongNamCue({ source: 'voice', segIndex: i }); } catch (_) {}
-          }, delayMs);
-          crossfadeTimers.push(cueTimerId);
-        }
-
         await new Promise((resolve) => {
           voiceAudioEl.onended = resolve;
           voiceAudioEl.onerror = resolve;
           voiceAudioEl.src = url;
           voiceAudioEl.play().catch(resolve);
         });
-        if (cueTimerId) clearTimeout(cueTimerId);
       } else if (state.bgmActive) {
         duckKeynoteBgm(0.24, 0.35);
       }
@@ -1285,7 +1205,6 @@ export function createKeynoteAudioEngine({ state, onStateChange, onNongNamCue } 
     prewarmWelcomeVoice,
     playDroneSpoolSfx,
     playSonicBoomSfx,
-    playNongNamSplatSfx,
     updateOrbitalLaunchAudio,
     updateDroneFlightAudio,
     stopDroneRotorSfx,
