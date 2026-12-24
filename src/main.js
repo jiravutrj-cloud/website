@@ -32,8 +32,7 @@ import {
 } from './engine/renderer.js';
 import {
   createCameraDirector,
-  ORBITAL_TAKEOFF_DURATION,
-  PAPER_PROLOGUE_DURATION
+  ORBITAL_TAKEOFF_DURATION
 } from './engine/cameraDirector.js';
 import { createSpaceDataCenter } from './world/spaceDataCenter.js';
 import { createAeroDrone } from './world/droneAero.js';
@@ -44,6 +43,8 @@ import { createKeynoteAudioEngine } from './audio/keynoteAudio.js';
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES & UI CACHE
 // ============================================================================
+const PAPER_PROLOGUE_DURATION = 9.4;
+
 const state = createInitialState();
 state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
 state.phase = 'paper_prologue';
@@ -66,6 +67,7 @@ let drone = null;
 let spaceWorld = null;
 let everest = null;
 let diamondPortal = null;
+let paperPrologue = null;
 let audio = null;
 let clock = null;
 let smoothDt = 0.016;
@@ -459,6 +461,8 @@ function enterHimalayanCinemaSeamless() {
   state.phase = 'cinema';
   state.autoFly = true;
   smoothCruiseSpeed = 0.023;
+  document.body.classList.remove('prologue-active');
+  paperPrologue?.hide();
 
   const initPose = camDirector.snapToCinemaStart(clock ? clock.elapsedTime : 0);
   drone.handoffToCinema(initPose.look);
@@ -490,6 +494,7 @@ function skipDirectlyToPortals() {
   state.kioskIdleSec = 0;
   state.cutMistFade = 0.0;
   document.body.classList.remove('prologue-active');
+  paperPrologue?.hide();
   audio?.stopAllAudio(false);
 
   // If clicked during initial GPU boot before scenes are ready, arm instant skip
@@ -656,6 +661,454 @@ function updateStoryUI(p, droneTelemetry) {
 }
 
 // ============================================================================
+// 5B. SELF-CONTAINED OPENING PROLOGUE: 3D ORIGAMI PAPER AIRPLANE & BLIZZARD
+//     Zero cross-module export dependency — works reliably even with browser
+//     cache on other world modules!
+// ============================================================================
+function createPaperPrologueController({
+  scene,
+  camera,
+  dummyLookObj,
+  glowTex,
+  camSpline,
+  getViewportAspect,
+  getResponsiveFov,
+  stateRef
+}) {
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
+
+  const clamp01 = (x) => Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0));
+  const smoother01 = (x) => {
+    const c = clamp01(x);
+    return c * c * c * (c * (c * 6 - 15) + 10);
+  };
+  const hash2 = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  };
+  const noise2 = (x, y) => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3.0 - 2.0 * fx);
+    const uy = fy * fy * (3.0 - 2.0 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy * (1.0 - ux) + (d - b) * ux * uy;
+  };
+  const fbm2 = (xIn, yIn, oct = 3) => {
+    let x = xIn;
+    let y = yIn;
+    let v = 0;
+    let amp = 0.55;
+    for (let i = 0; i < oct; i++) {
+      v += noise2(x, y) * amp;
+      const nx = x * 1.9 - y * 0.7 + 3.1;
+      const ny = x * 0.7 + y * 1.9 + 5.7;
+      x = nx;
+      y = ny;
+      amp *= 0.45;
+    }
+    return v;
+  };
+
+  // 1. Crisp Cotton-Paper Fold Texture
+  const paperCv = document.createElement('canvas');
+  paperCv.width = 256;
+  paperCv.height = 256;
+  const pCtx = paperCv.getContext('2d');
+  const pg = pCtx.createLinearGradient(0, 0, 256, 0);
+  pg.addColorStop(0.0, '#edf3f9');
+  pg.addColorStop(0.18, '#fdfcf8');
+  pg.addColorStop(0.46, '#ffffff');
+  pg.addColorStop(0.50, '#d5e1ee');
+  pg.addColorStop(0.54, '#ffffff');
+  pg.addColorStop(0.82, '#faf9f5');
+  pg.addColorStop(1.0, '#e8eff6');
+  pCtx.fillStyle = pg;
+  pCtx.fillRect(0, 0, 256, 256);
+  pCtx.strokeStyle = 'rgba(136, 164, 196, 0.40)';
+  pCtx.lineWidth = 2;
+  pCtx.beginPath();
+  pCtx.moveTo(128, 0);
+  pCtx.lineTo(128, 256);
+  pCtx.stroke();
+  const paperTex = new THREE.CanvasTexture(paperCv);
+  paperTex.colorSpace = THREE.SRGBColorSpace;
+  paperTex.needsUpdate = true;
+
+  // 2. Fast 128×128 Edge-Safe FBM Blizzard Wisp Texture (zero boot stall!)
+  const wispSize = 128;
+  const wispCv = document.createElement('canvas');
+  wispCv.width = wispSize;
+  wispCv.height = wispSize;
+  const wCtx = wispCv.getContext('2d');
+  const wImg = wCtx.createImageData(wispSize, wispSize);
+  const wd = wImg.data;
+  for (let py = 0; py < wispSize; py++) {
+    const ny = (py / (wispSize - 1)) * 2.0 - 1.0;
+    for (let px = 0; px < wispSize; px++) {
+      const nx = (px / (wispSize - 1)) * 2.0 - 1.0;
+      const rawR = Math.hypot(nx, ny);
+      const et = clamp01((0.92 - rawR) / 0.44);
+      const edgeSafe = et * et * (3.0 - 2.0 * et);
+      const n = fbm2(nx * 2.8 + 2.3, ny * 2.2 - 1.4, 3);
+      const radial = Math.max(0.0, 1.0 - Math.pow(Math.hypot(nx * 0.85, ny * 1.1), 1.45));
+      const dens = clamp01(radial * (0.42 + n * 0.72) * edgeSafe);
+      const idx = (py * wispSize + px) * 4;
+      wd[idx] = 232;
+      wd[idx + 1] = 242;
+      wd[idx + 2] = 254;
+      wd[idx + 3] = Math.round(dens * 212);
+    }
+  }
+  wCtx.putImageData(wImg, 0, 0);
+  const wispTex = new THREE.CanvasTexture(wispCv);
+  wispTex.colorSpace = THREE.SRGBColorSpace;
+  wispTex.needsUpdate = true;
+
+  // 3. Root Group & 3D Origami Classic Dart Paper Airplane
+  const root = new THREE.Group();
+  root.visible = true;
+  root.scale.setScalar(0.0001);
+  scene.add(root);
+
+  const paperRig = new THREE.Group();
+  root.add(paperRig);
+
+  const matPaperTop = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: paperTex,
+    roughness: 0.58,
+    metalness: 0.04,
+    side: THREE.DoubleSide
+  });
+  const matPaperKeel = new THREE.MeshStandardMaterial({
+    color: 0xe4eef8,
+    map: paperTex,
+    roughness: 0.72,
+    metalness: 0.04,
+    side: THREE.DoubleSide
+  });
+
+  const makeTriGeo = (verts) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    const uvs = [];
+    for (let i = 0; i < verts.length; i += 3) {
+      uvs.push(clamp01(verts[i] * 0.75 + 0.5), clamp01((verts[i + 2] + 0.85) / 1.85));
+    }
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.computeVertexNormals();
+    return g;
+  };
+
+  // Central V-fold grip keel (+Z = Nose, -Z = Tail, +Y = Up)
+  const keelMesh = new THREE.Mesh(
+    makeTriGeo([
+      0.0, 0.0, 0.98,   0.0, -0.22, -0.78,   -0.05, 0.015, -0.84,
+      0.0, 0.0, 0.98,   0.05, 0.015, -0.84,   0.0, -0.22, -0.78,
+      0.0, 0.008, 0.94, -0.05, 0.015, -0.84,  0.05, 0.015, -0.84
+    ]),
+    matPaperKeel
+  );
+  keelMesh.castShadow = true;
+  keelMesh.receiveShadow = true;
+  paperRig.add(keelMesh);
+
+  // Twin flexing dihedral delta wings with upturned paper wingtips
+  const wingPivots = [];
+  [-1, 1].forEach((side) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.05, 0.015, 0.0);
+    paperRig.add(pivot);
+
+    const wVerts =
+      side > 0
+        ? [
+            -0.05, -0.015, 0.98,   0.0, 0.0, -0.84,    0.58, 0.082, -0.86,
+            -0.05, -0.010, 0.96,   0.0, 0.006, -0.82,  0.27, 0.044, -0.84,
+             0.35,  0.048, 0.06,   0.58, 0.082, -0.86, 0.66, 0.142, -0.84
+          ]
+        : [
+             0.05, -0.015, 0.98,  -0.58, 0.082, -0.86, 0.0, 0.0, -0.84,
+             0.05, -0.010, 0.96,  -0.27, 0.044, -0.84, 0.0, 0.006, -0.82,
+            -0.35,  0.048, 0.06,  -0.66, 0.142, -0.84,-0.58, 0.082, -0.86
+          ];
+    const wMesh = new THREE.Mesh(makeTriGeo(wVerts), matPaperTop);
+    wMesh.castShadow = true;
+    wMesh.receiveShadow = true;
+    pivot.add(wMesh);
+    wingPivots.push({ pivot, side });
+  });
+
+  // 4. Volumetric Blizzard Gust Clouds & Swirling Updraft Snow Particles
+  const puffCount = isMobile ? 16 : 28;
+  const blizzardPuffs = [];
+  for (let b = 0; b < puffCount; b++) {
+    const bMat = new THREE.SpriteMaterial({
+      map: wispTex,
+      color: b % 3 === 0 ? 0xdbeeff : 0xf4faff,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(bMat);
+    sp.renderOrder = 5;
+    root.add(sp);
+    blizzardPuffs.push({
+      sprite: sp,
+      mat: bMat,
+      isVortex: b < 10,
+      phase: b / puffCount,
+      ox: (hash2(b, 1.9) - 0.5) * 32.0,
+      oy: (hash2(b, 4.3) - 0.5) * 16.0,
+      oz: (hash2(b, 7.7) - 0.5) * 26.0,
+      speed: 0.55 + hash2(b, 3.1) * 0.65,
+      size: 4.2 + hash2(b, 8.3) * 7.2,
+      rotSeed: hash2(b, 5.2) * 6.28
+    });
+  }
+
+  const gustCount = isMobile ? 96 : 180;
+  const gustMat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xf4faff,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const gustMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.24, 0.24), gustMat, gustCount);
+  gustMesh.frustumCulled = false;
+  gustMesh.renderOrder = 5;
+  root.add(gustMesh);
+
+  const gustSeeds = [];
+  for (let i = 0; i < gustCount; i++) {
+    gustSeeds.push({
+      ox: (hash2(i, 2.1) - 0.5) * 40.0,
+      oy: (hash2(i, 5.3) - 0.5) * 24.0,
+      oz: (hash2(i, 8.7) - 0.5) * 38.0,
+      spd: 6.5 + hash2(i, 3.9) * 8.5,
+      sc: 0.55 + hash2(i, 6.4) * 1.15,
+      ph: hash2(i, 9.1) * 6.28
+    });
+  }
+
+  // Reusable scratch vectors (zero per-frame GC allocations)
+  const tmpBase = new THREE.Vector3();
+  const paperPos = new THREE.Vector3();
+  const paperLook = new THREE.Vector3();
+  const tmpPrev = new THREE.Vector3();
+  const camGoal = new THREE.Vector3();
+  const lookGoal = new THREE.Vector3();
+  const camCur = new THREE.Vector3();
+  const lookCur = new THREE.Vector3();
+  const paperDummy = new THREE.Object3D();
+  const gustDummy = new THREE.Object3D();
+  const cFogBlizzard = new THREE.Color(0xbcd0e4);
+  let smoothRoll = 0.0;
+  let initialized = false;
+
+  function evalPaperPos(uVal, portraitT, outVec) {
+    const uC = clamp01(uVal);
+    const soarT = smoother01((uC - 0.50) / 0.45);
+    if (camSpline && typeof camSpline.getPointAt === 'function') {
+      camSpline.getPointAt(0.04 + uC * 0.23, tmpBase);
+    } else {
+      tmpBase.set(1.0 - uC * 1.4, 19.8 + uC * 9.5, 84.0 - uC * 54.0);
+    }
+
+    const calmSwayX = Math.sin(uC * Math.PI * 3.4) * (3.1 - portraitT * 0.9) * (1.0 - soarT * 0.62);
+    const stormSpiralX = Math.sin(soarT * Math.PI * 2.1) * (3.2 + soarT * 2.3) * soarT;
+    const calmBobY = Math.sin(uC * Math.PI * 5.6) * 0.55 * (1.0 - soarT * 0.8);
+    const stormClimbY = Math.pow(soarT, 1.48) * 42.0;
+
+    outVec.set(
+      tmpBase.x + calmSwayX + stormSpiralX,
+      tmpBase.y + 1.65 + calmBobY + stormClimbY,
+      tmpBase.z
+    );
+    return outVec;
+  }
+
+  function update(uIn, t) {
+    const u = clamp01(uIn);
+    const asp = getViewportAspect();
+    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
+
+    const blz = smoother01((u - 0.44) / 0.18);
+    const soar = smoother01((u - 0.50) / 0.45);
+    const stormWhiteout = smoother01((u - 0.85) / 0.12) * 0.96;
+
+    root.scale.setScalar(1.0);
+    evalPaperPos(u, portraitT, paperPos);
+
+    if (u < 0.98) {
+      evalPaperPos(u + 0.02, portraitT, paperLook);
+    } else {
+      evalPaperPos(0.96, portraitT, tmpPrev);
+      paperLook.copy(paperPos).addScaledVector(tmpPrev.subVectors(paperPos, tmpPrev), 1.0);
+    }
+
+    const latSlope = (paperLook.x - paperPos.x) / 0.02;
+    const calmBank = Math.max(-0.52, Math.min(0.52, -latSlope * 0.036));
+    const gustFlutter =
+      blz * (Math.sin(t * 9.5) * 0.14 + Math.cos(t * 14.2) * 0.08 + soar * 0.40);
+    const paperRoll = calmBank * (1.0 - soar * 0.35) + gustFlutter;
+    const paperPitch = 0.04 + Math.sin(t * 2.4) * 0.03 * (1.0 - blz) + soar * 0.32;
+
+    // Position & flex 3D Origami Paper Airplane
+    paperRig.position.copy(paperPos);
+    paperDummy.position.copy(paperPos);
+    paperDummy.lookAt(paperLook);
+    paperDummy.rotateX(-paperPitch);
+    paperDummy.rotateZ(paperRoll);
+    paperRig.quaternion.copy(paperDummy.quaternion);
+
+    for (let w = 0; w < wingPivots.length; w++) {
+      const wp = wingPivots[w];
+      const flutter = (0.012 + blz * 0.085) * Math.sin(t * (6.5 + blz * 18.0) + wp.side * 0.6);
+      wp.pivot.rotation.z = wp.side * (0.04 + soar * 0.06 + flutter);
+    }
+
+    // Camera choreography: serene tracking alongside valley glide -> low skyward tilt on storm lift
+    const sideSweep = Math.cos(u * Math.PI * 2.2) * (1.85 - portraitT * 0.55) * (1.0 - soar * 0.7);
+    const trailBack = 4.6 + portraitT * 1.45 + soar * 5.8;
+    const camElevOffset = 0.72 - soar * 5.8 + Math.sin(t * 0.9) * 0.12;
+
+    camGoal.set(
+      paperPos.x * (0.68 - soar * 0.30) + sideSweep + stateRef.smoothMouseX * 0.55,
+      Math.max(19.2, paperPos.y + camElevOffset - stateRef.smoothMouseY * 0.28),
+      paperPos.z + trailBack
+    );
+    lookGoal.set(
+      paperPos.x * 0.88 + (paperLook.x - paperPos.x) * 1.2,
+      paperPos.y + 0.12 + soar * 1.35,
+      paperPos.z - 1.6 * (1.0 - soar * 0.6)
+    );
+
+    if (!initialized || u <= 0.012) {
+      initialized = true;
+      camCur.copy(camGoal);
+      lookCur.copy(lookGoal);
+      smoothRoll = 0.0;
+    } else {
+      camCur.lerp(camGoal, 0.14);
+      lookCur.lerp(lookGoal, 0.18);
+      smoothRoll += (-paperRoll * 0.06 - smoothRoll) * 0.10;
+    }
+
+    camera.position.copy(camCur);
+    dummyLookObj.position.copy(camCur);
+    dummyLookObj.lookAt(lookCur);
+    if (Math.abs(smoothRoll) > 0.0005) {
+      dummyLookObj.rotateZ(smoothRoll);
+    }
+    camera.quaternion.copy(dummyLookObj.quaternion);
+
+    const targetFov = getResponsiveFov(38.0 + soar * 8.0);
+    if (Math.abs(camera.fov - targetFov) > 0.02) {
+      camera.fov += (targetFov - camera.fov) * 0.10;
+      camera.updateProjectionMatrix();
+    }
+
+    // Update Blizzard Gust Clouds & Updraft Snow Particles
+    if (blz > 0.01) {
+      for (let b = 0; b < puffCount; b++) {
+        const bp = blizzardPuffs[b];
+        const life = (bp.phase + t * bp.speed * (0.75 + blz * 1.15)) % 1.0;
+        const env = Math.sin(life * Math.PI);
+        if (bp.isVortex) {
+          const ang = life * 7.5 + b * 0.85 + t * 2.8;
+          const rad = 1.5 + life * (3.6 + soar * 3.4);
+          bp.sprite.position.set(
+            paperPos.x + Math.cos(ang) * rad,
+            paperPos.y - 2.2 + life * 9.2,
+            paperPos.z + Math.sin(ang) * rad * 0.85
+          );
+          const sc = (2.4 + life * 4.5) * (0.75 + blz * 0.55);
+          bp.sprite.scale.set(sc * 1.35, sc * 0.92, 1.0);
+          bp.mat.rotation = bp.rotSeed + life * 2.8;
+          bp.mat.opacity = Math.min(0.45, env * 0.40 * blz);
+        } else {
+          const gx = camCur.x + bp.ox + (0.5 - life) * 36.0;
+          const gy = camCur.y + bp.oy - 4.0 + life * 16.0;
+          const gz = camCur.z - 6.0 + bp.oz * 0.55;
+          const distCam = Math.hypot(gx - camCur.x, gy - camCur.y, gz - camCur.z);
+          const nearGuard = clamp01((distCam - 3.0) / 4.2);
+          bp.sprite.position.set(gx, gy, gz);
+          const sc = bp.size * (0.75 + life * 0.75);
+          bp.sprite.scale.set(sc * 1.55, sc * 0.95, 1.0);
+          bp.mat.rotation = bp.rotSeed - life * 1.4;
+          bp.mat.opacity = Math.min(0.40, env * 0.34 * blz * nearGuard);
+        }
+      }
+
+      gustMesh.scale.setScalar(1.0);
+      gustMat.opacity = Math.min(0.86, blz * 0.82);
+      for (let i = 0; i < gustCount; i++) {
+        const gs = gustSeeds[i];
+        const dx = (((gs.ox - t * gs.spd * 1.45) % 40.0) + 40.0) % 40.0 - 20.0;
+        const dy = (((gs.oy + t * gs.spd * 1.15) % 24.0) + 24.0) % 24.0 - 12.0;
+        const dz = (((gs.oz + t * gs.spd * 0.55) % 38.0) + 38.0) % 38.0 - 19.0;
+        const dSq = dx * dx + dy * dy + dz * dz;
+        const clear = dSq < 12.25 ? Math.max(0.001, Math.sqrt(dSq) / 3.5) : 1.0;
+        gustDummy.position.set(camCur.x + dx, camCur.y + dy, camCur.z + dz);
+        gustDummy.rotation.set(0, 0, t * 4.5 + gs.ph);
+        gustDummy.scale.set(gs.sc * clear * (1.2 + blz * 1.6), gs.sc * clear * 0.65, 1.0);
+        gustDummy.updateMatrix();
+        gustMesh.setMatrixAt(i, gustDummy.matrix);
+      }
+      gustMesh.instanceMatrix.needsUpdate = true;
+    } else {
+      gustMesh.scale.setScalar(0.0001);
+      gustMat.opacity = 0.0;
+      for (let b = 0; b < puffCount; b++) {
+        blizzardPuffs[b].mat.opacity = 0.0;
+      }
+    }
+
+    return {
+      paperPos,
+      blizzardIntensity: blz,
+      soarProgress: soar,
+      stormWhiteout,
+      cFogBlizzard
+    };
+  }
+
+  function hide() {
+    initialized = false;
+    root.scale.setScalar(0.0001);
+    gustMesh.scale.setScalar(0.0001);
+    gustMat.opacity = 0.0;
+    for (let b = 0; b < puffCount; b++) {
+      blizzardPuffs[b].mat.opacity = 0.0;
+    }
+  }
+
+  function dispose() {
+    try {
+      paperTex.dispose();
+      wispTex.dispose();
+      root.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      });
+    } catch (_) {}
+  }
+
+  return { update, hide, dispose };
+}
+
+// ============================================================================
 // 6. MASTER 60–120 FPS WEBGPU ULTRA RENDER LOOP
 // ============================================================================
 function animateLoop() {
@@ -689,20 +1142,91 @@ function animateLoop() {
     // ========================================================================
     if (state.phase === 'paper_prologue') {
       const mistVeil0 = document.getElementById('whiteMistVeil');
-      state.prologueClock += dt;
-      const uP = Math.min(1.0, state.prologueClock / state.prologueDuration);
+      try {
+        if (!paperPrologue) {
+          throw new Error('Prologue controller unavailable');
+        }
+        state.prologueClock += dt;
+        const uP = Math.min(1.0, state.prologueClock / state.prologueDuration);
 
-      // Quietly charge battery to 100% during prologue so GO → is ready immediately on cut!
-      if (!state.chargeReady) {
-        state.chargeProgress = Math.min(1.0, state.chargeProgress + dt * 0.42);
-        updateAmbientChargeUI(state.chargeProgress);
+        // Quietly charge battery to 100% during prologue so GO → is ready immediately on cut!
+        if (!state.chargeReady) {
+          state.chargeProgress = Math.min(1.0, state.chargeProgress + dt * 0.42);
+          updateAmbientChargeUI(state.chargeProgress);
+        }
+
+        const pData = paperPrologue.update(uP, t);
+
+        // Tuck spacecraft, orbital bay & diamond portal cleanly via scale(0.0001)
+        drone.droneRig.scale.setScalar(0.0001);
+        spaceWorld.updateCinema();
+        diamondPortal.updateIdle();
+
+        // Render full Mount Everest landscape & sky behind the paper airplane
+        everest.updateOrbitalReveal({
+          t,
+          cameraPos: engine.camera.position,
+          reveal01: 1.0
+        });
+
+        // Blend Everest atmosphere smoothly into howling Himalayan blizzard fog
+        if (pData.blizzardIntensity > 0.005) {
+          if (engine.scene.background && engine.scene.background.isColor) {
+            engine.scene.background.lerp(pData.cFogBlizzard, pData.blizzardIntensity * 0.85);
+          }
+          if (engine.scene.fog) {
+            engine.scene.fog.color.lerp(pData.cFogBlizzard, pData.blizzardIntensity * 0.85);
+            engine.scene.fog.density = 0.0031 + pData.blizzardIntensity * 0.0076;
+          }
+        }
+
+        engine.updateActLighting({
+          dronePos: pData.paperPos,
+          sunsetStr: Math.max(0.15, 1.0 - pData.blizzardIntensity * 0.75),
+          auroraEnv: 0.0,
+          spaceMode: 0.0,
+          reentryHeat: 0.0,
+          darkFactor: 0.0
+        });
+
+        if (mistVeil0) {
+          mistVeil0.style.opacity = pData.stormWhiteout.toFixed(3);
+        }
+
+        engine.renderFrame({
+          darkFactor: 0.0,
+          auroraEnv: 0.0,
+          warmGrade: 1.0 - pData.blizzardIntensity * 0.85
+        });
+
+        // Seamless Storm-Whiteout Match-Cut straight to VALKYRIE X1 in Orbital Data Center!
+        if (uP >= 1.0) {
+          paperPrologue.hide();
+          state.phase = 'studio_idle';
+          state.cutMistFade = 0.96;
+          if (!state.chargeReady) {
+            state.chargeProgress = 1.0;
+            updateAmbientChargeUI(1.0);
+          }
+          document.body.classList.remove('prologue-active');
+        }
+        return;
+      } catch (prologueErr) {
+        console.warn('[organ cloud 2.0] Prologue fallback -> Orbital Data Center:', prologueErr);
+        paperPrologue?.hide();
+        state.phase = 'studio_idle';
+        state.cutMistFade = 0.0;
+        if (mistVeil0) mistVeil0.style.opacity = '0';
+        document.body.classList.remove('prologue-active');
       }
+    }
 
-      const prologueData = camDirector.updatePaperPrologueFrame(uP, t);
-
-      // Tuck spacecraft, orbital bay & diamond portal cleanly via scale(0.0001)
-      drone.droneRig.scale.setScalar(0.0001);
-      spaceWorld.updateCinema();
+    // ========================================================================
+    // PHASE A: ORBITAL SPACE DATA CENTER -> NASA RE-ENTRY -> AEROBRAKE FLARE
+    // ========================================================================
+    if (state.phase === 'studio_idle' || state.phase === 'takeoff') {
+      const mistVeil = document.getElementById('whiteMistVeil');
+      paperPrologue?.hide();
       diamondPortal.updateIdle();
 
       everest.updatePaperPrologue({
@@ -1199,6 +1723,7 @@ function bindEvents() {
 
   window.addEventListener('beforeunload', () => {
     if (rafId) cancelAnimationFrame(rafId);
+    paperPrologue?.dispose();
     audio?.dispose();
     drone?.dispose();
     spaceWorld?.dispose();
@@ -1278,9 +1803,6 @@ async function bootPortalEngine() {
 
   // Bind all UI controls and language text FIRST (never blocked by GPU/Audio init!)
   setupMinimalLaunchControls();
-  if (!window.__COERJ_PORTAL_SKIP_GATE) {
-    document.body.classList.add('prologue-active');
-  }
   applyLanguageTexts();
   bindEvents();
 
@@ -1321,6 +1843,18 @@ async function bootPortalEngine() {
       state
     });
 
+    bootStep = 'paperPrologue';
+    paperPrologue = createPaperPrologueController({
+      scene: engine.scene,
+      camera: engine.camera,
+      dummyLookObj: engine.dummyLookObj,
+      glowTex: drone.glowTex,
+      camSpline: camDirector.camSpline,
+      getViewportAspect: engine.getViewportAspect,
+      getResponsiveFov: engine.getResponsiveFov,
+      stateRef: state
+    });
+
     const aspect = engine.getViewportAspect();
     everest.syncResponsiveScale(aspect);
     diamondPortal.syncResponsiveScale(aspect);
@@ -1353,10 +1887,13 @@ async function bootPortalEngine() {
 
     if (window.__COERJ_PORTAL_SKIP_GATE) {
       document.body.classList.remove('prologue-active');
+      paperPrologue?.hide();
       enterHimalayanCinemaSeamless();
       camDirector.snapToPortals();
       syncAutoFlyBtn();
       updateStoryUI(1.0, drone.getTelemetryState());
+    } else if (state.phase === 'paper_prologue') {
+      document.body.classList.add('prologue-active');
     }
 
     animateLoop();
