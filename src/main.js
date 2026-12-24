@@ -22,8 +22,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 00:05';
-const MODULE_CACHE_VER = '?v=20261225-0005';
+const BUILD_TAG = 'BUILD 05:15';
+const MODULE_CACHE_VER = '?v=20261225-0515';
 const PAPER_PROLOGUE_DURATION = 11.4;
 
 let THREE = null;
@@ -1025,6 +1025,7 @@ function enterOrbitalLaunchFromPrologue() {
 
   state.phase = 'orbital_takeoff';
   state.takeoffClock = 0.0;
+  state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
   state.cutMistFade = 0.94;
   state.orbitalWelcomeStarted = false;
   state.everestBgmStarted = false;
@@ -1434,7 +1435,7 @@ function animateLoop() {
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
 
     // Trigger 2027 Orbital Welcome + Full Original VOICE_PACKS right as Valkyrie begins 360° barrel roll!
-    if (u >= 0.145 && !state.orbitalWelcomeStarted && state.audioOn) {
+    if (u >= 0.165 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
@@ -1760,6 +1761,7 @@ async function bootPortalEngine() {
     if (typeof configMod.createInitialState === 'function') {
       Object.assign(state, configMod.createInitialState(), {
         phase: window.__COERJ_PORTAL_SKIP_GATE ? 'cinema' : 'pearl_gate',
+        takeoffDuration: ORBITAL_TAKEOFF_DURATION,
         engineReady: false,
         bootTargetProgress: 0.48,
         prologueClock: 0.0,
