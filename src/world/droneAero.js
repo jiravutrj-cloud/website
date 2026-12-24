@@ -33,6 +33,400 @@ const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 // ============================================================================
 // 1. UNIFIED-SUN EQUIRECTANGULAR ENV MAP & AEROSPACE PBR TEXTURES
 // ============================================================================
+
+/**
+ * Generates an HDR-style equirectangular Himalayan + Orbital reflection map
+ * whose primary solar highlight is mathematically aligned to MASTER_SUN_VEC
+ * (+0.76, +0.27, -0.34) so specular glints on Valkyrie's wings always match
+ * the real sun and Mount Everest DEM shadows!
+ */
+export function createHimalayanEnvMap() {
+  const w = 1024;
+  const h = 512;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+
+  // Stratospheric Cobalt Sky -> Alpine Horizon -> Deep Glacial Snow Bounce
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.00, '#061128');
+  bg.addColorStop(0.26, '#183768');
+  bg.addColorStop(0.45, '#5b7ea8');
+  bg.addColorStop(0.51, '#98b4d0');
+  bg.addColorStop(0.60, '#4a688f');
+  bg.addColorStop(0.80, '#223856');
+  bg.addColorStop(1.00, '#0f1c30');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Exact Three.js Equirectangular UV projection of MASTER_SUN_VEC:
+  //   u = 0.5 + atan2(z, x) / (2*PI), v = 0.5 - asin(y) / PI
+  const sunLon = Math.atan2(MASTER_SUN_VEC.z, MASTER_SUN_VEC.x);
+  const sunLat = Math.asin(Math.max(-1, Math.min(1, MASTER_SUN_VEC.y)));
+  const sunU = (((0.5 + sunLon / (Math.PI * 2.0)) % 1.0) + 1.0) % 1.0;
+  const sunV = 0.5 - sunLat / Math.PI;
+  const sunPx = sunU * w;
+  const sunPy = sunV * h;
+
+  // Draw main solar specular disc & golden alpenglow aureole (wrap-safe)
+  const drawSunAt = (cx, cy) => {
+    const outerGlow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 240);
+    outerGlow.addColorStop(0.00, 'rgba(255, 246, 232, 0.98)');
+    outerGlow.addColorStop(0.14, 'rgba(255, 212, 168, 0.85)');
+    outerGlow.addColorStop(0.42, 'rgba(242, 168, 122, 0.42)');
+    outerGlow.addColorStop(1.00, 'rgba(30, 62, 114, 0.0)');
+    ctx.fillStyle = outerGlow;
+    ctx.fillRect(0, 0, w, h);
+  };
+  drawSunAt(sunPx, sunPy);
+  if (sunPx < 250) drawSunAt(sunPx + w, sunPy);
+  if (sunPx > w - 250) drawSunAt(sunPx - w, sunPy);
+
+  // Cool opposite sapphire skylight fill (-MASTER_SUN_VEC azimuth)
+  const oppPx = ((sunU + 0.5) % 1.0) * w;
+  const oppGlow = ctx.createRadialGradient(oppPx, h * 0.44, 16, oppPx, h * 0.44, 280);
+  oppGlow.addColorStop(0.0, 'rgba(130, 184, 242, 0.36)');
+  oppGlow.addColorStop(1.0, 'rgba(24, 55, 104, 0.0)');
+  ctx.fillStyle = oppGlow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle upward glacial snow & Earthshine lower-hemisphere bounce
+  const snowBounce = ctx.createLinearGradient(0, h * 0.56, 0, h);
+  snowBounce.addColorStop(0.0, 'rgba(156, 198, 238, 0.44)');
+  snowBounce.addColorStop(0.5, 'rgba(84, 128, 178, 0.24)');
+  snowBounce.addColorStop(1.0, 'rgba(18, 34, 58, 0.0)');
+  ctx.fillStyle = snowBounce;
+  ctx.fillRect(0, h * 0.56, w, h * 0.44);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createSoftGlowTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
+  g.addColorStop(0.24, 'rgba(255, 255, 255, 0.65)');
+  g.addColorStop(0.58, 'rgba(255, 255, 255, 0.16)');
+  g.addColorStop(1.00, 'rgba(255, 255, 255, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Generates Satin Stealth RAM Titanium-Graphite upper fuselage albedo & bump
+ * textures with low-observable sawtooth access hatches and crisp technical markings.
+ */
+function createAerospaceHullTextures() {
+  const size = 512;
+  const cvA = document.createElement('canvas');
+  cvA.width = size;
+  cvA.height = size;
+  const ctxA = cvA.getContext('2d');
+
+  const cvB = document.createElement('canvas');
+  cvB.width = size;
+  cvB.height = size;
+  const ctxB = cvB.getContext('2d');
+
+  // Satin stealth pearl-titanium base gradient
+  const grad = ctxA.createLinearGradient(0, 0, 0, size);
+  grad.addColorStop(0.00, '#8d9bae');
+  grad.addColorStop(0.45, '#b6c3d4');
+  grad.addColorStop(0.85, '#99a8bc');
+  grad.addColorStop(1.00, '#6e7c90');
+  ctxA.fillStyle = grad;
+  ctxA.fillRect(0, 0, size, size);
+
+  ctxB.fillStyle = '#808080';
+  ctxB.fillRect(0, 0, size, size);
+
+  // Subtle darker RAM composite side-chine panels
+  ctxA.fillStyle = 'rgba(22, 32, 48, 0.22)';
+  ctxA.fillRect(0, 0, 62, size);
+  ctxA.fillRect(size - 62, 0, 62, size);
+
+  // Sawtooth stealth maintenance seams (deflect radar waves)
+  ctxA.strokeStyle = 'rgba(18, 28, 44, 0.42)';
+  ctxA.lineWidth = 2;
+  ctxB.strokeStyle = '#383838';
+  ctxB.lineWidth = 3;
+
+  const drawSawtoothSeam = (yPos) => {
+    [ctxA, ctxB].forEach((ctx) => {
+      ctx.beginPath();
+      for (let x = 0; x <= size; x += 32) {
+        const yOff = (x / 32) % 2 === 0 ? -9 : 9;
+        if (x === 0) ctx.moveTo(x, yPos + yOff);
+        else ctx.lineTo(x, yPos + yOff);
+      }
+      ctx.stroke();
+    });
+  };
+  drawSawtoothSeam(112);
+  drawSawtoothSeam(248);
+  drawSawtoothSeam(376);
+
+  // Longitudinal chine panel lines
+  [128, 256, 384].forEach((xPos) => {
+    ctxA.beginPath();
+    ctxA.moveTo(xPos, 0);
+    ctxA.lineTo(xPos, size);
+    ctxA.stroke();
+    ctxB.beginPath();
+    ctxB.moveTo(xPos, 0);
+    ctxB.lineTo(xPos, size);
+    ctxB.stroke();
+  });
+
+  // Subtle aerospace stealth stencil marking along dorsal spine
+  ctxA.save();
+  ctxA.fillStyle = 'rgba(26, 40, 60, 0.55)';
+  ctxA.font = '700 16px monospace';
+  ctxA.textAlign = 'center';
+  ctxA.fillText('VALKYRIE X1 // STEALTH', size * 0.5, 198);
+  ctxA.restore();
+
+  const albedoTex = new THREE.CanvasTexture(cvA);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.anisotropy = 8;
+  albedoTex.needsUpdate = true;
+
+  const bumpTex = new THREE.CanvasTexture(cvB);
+  bumpTex.anisotropy = 8;
+  bumpTex.needsUpdate = true;
+
+  return { albedoTex, bumpTex };
+}
+
+/**
+ * Generates Hexagonal Reinforced Carbon-Carbon (RCC) Thermal Protection System
+ * (TPS) heat-shield belly albedo, bump & incandescent stagnation emissive map.
+ */
+function createThermalTileTextures() {
+  const size = 512;
+  const cvA = document.createElement('canvas');
+  cvA.width = size;
+  cvA.height = size;
+  const ctxA = cvA.getContext('2d');
+
+  const cvB = document.createElement('canvas');
+  cvB.width = size;
+  cvB.height = size;
+  const ctxB = cvB.getContext('2d');
+
+  const cvE = document.createElement('canvas');
+  cvE.width = size;
+  cvE.height = size;
+  const ctxE = cvE.getContext('2d');
+
+  ctxA.fillStyle = '#111621';
+  ctxA.fillRect(0, 0, size, size);
+  ctxB.fillStyle = '#909090';
+  ctxB.fillRect(0, 0, size, size);
+  ctxE.fillStyle = '#000000';
+  ctxE.fillRect(0, 0, size, size);
+
+  const hexR = 14;
+  const dx = hexR * 1.732;
+  const dy = hexR * 1.5;
+
+  for (let row = -1; row < size / dy + 2; row++) {
+    for (let col = -1; col < size / dx + 2; col++) {
+      const cx = col * dx + (row % 2 === 0 ? 0 : dx * 0.5);
+      const cy = row * dy;
+      const vNorm = Math.max(0, Math.min(1, cy / size)); // nose = high vNorm in belly UV
+      const heatZone = Math.pow(vNorm, 1.35);
+
+      const drawHex = (ctx, rScale) => {
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
+          const px = cx + Math.cos(a) * hexR * rScale;
+          const py = cy + Math.sin(a) * hexR * rScale;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      };
+
+      const shade = 20 + ((row * 7 + col * 13) % 11);
+      ctxA.fillStyle = `rgb(${shade}, ${shade + 4}, ${shade + 11})`;
+      drawHex(ctxA, 0.90);
+      ctxA.fill();
+      ctxA.strokeStyle = '#070a10';
+      ctxA.lineWidth = 1.6;
+      ctxA.stroke();
+
+      ctxB.fillStyle = '#c8c8c8';
+      drawHex(ctxB, 0.88);
+      ctxB.fill();
+      ctxB.strokeStyle = '#202020';
+      ctxB.lineWidth = 2.0;
+      ctxB.stroke();
+
+      // Stagnation heat concentrates toward the forward nose & tile seams
+      const seamBright = Math.round(60 + heatZone * 195);
+      const faceBright = Math.round(18 + heatZone * 165);
+      ctxE.fillStyle = `rgb(${faceBright}, ${Math.round(faceBright * 0.72)}, ${Math.round(faceBright * 0.35)})`;
+      drawHex(ctxE, 0.88);
+      ctxE.fill();
+      ctxE.strokeStyle = `rgb(${seamBright}, ${Math.round(seamBright * 0.82)}, ${Math.round(seamBright * 0.45)})`;
+      ctxE.lineWidth = 2.2;
+      ctxE.stroke();
+    }
+  }
+
+  const albedoTex = new THREE.CanvasTexture(cvA);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.ClampToEdgeWrapping;
+  albedoTex.needsUpdate = true;
+
+  const bumpTex = new THREE.CanvasTexture(cvB);
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.ClampToEdgeWrapping;
+  bumpTex.needsUpdate = true;
+
+  const emissiveTex = new THREE.CanvasTexture(cvE);
+  emissiveTex.colorSpace = THREE.SRGBColorSpace;
+  emissiveTex.wrapS = THREE.RepeatWrapping;
+  emissiveTex.wrapT = THREE.ClampToEdgeWrapping;
+  emissiveTex.needsUpdate = true;
+
+  return { albedoTex, bumpTex, emissiveTex };
+}
+
+function createCompressorFanTexture() {
+  const size = 256;
+  const cv = document.createElement('canvas');
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext('2d');
+
+  ctx.fillStyle = '#0c1320';
+  ctx.fillRect(0, 0, size, size);
+
+  const cx = size * 0.5;
+  const cy = size * 0.5;
+  const blades = 18;
+  for (let i = 0; i < blades; i++) {
+    const a = (i / blades) * Math.PI * 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a);
+    ctx.fillStyle = i % 2 === 0 ? '#556882' : '#3a4a60';
+    ctx.beginPath();
+    ctx.moveTo(14, -5);
+    ctx.lineTo(118, -14);
+    ctx.lineTo(118, 6);
+    ctx.lineTo(14, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createPlasmaJetPlumeTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 256;
+  const ctx = cv.getContext('2d');
+
+  // Vertical fade: t=0 (nozzle exit) -> bright cyan-white, t=1 (tail tip) -> transparent
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0.00, 'rgba(240, 252, 255, 1.0)');
+  g.addColorStop(0.22, 'rgba(125, 211, 252, 0.88)');
+  g.addColorStop(0.58, 'rgba(56, 189, 248, 0.42)');
+  g.addColorStop(1.00, 'rgba(56, 189, 248, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 256);
+
+  // Subtle horizontal Mach diamond bands
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+  for (let y = 26; y < 210; y += 44) {
+    ctx.fillRect(0, y, 128, 10);
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createAeroWindStreakTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 64;
+  cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 64, 256);
+
+  const gVert = ctx.createLinearGradient(0, 0, 0, 256);
+  gVert.addColorStop(0.00, 'rgba(230, 244, 255, 0.0)');
+  gVert.addColorStop(0.24, 'rgba(235, 247, 255, 0.68)');
+  gVert.addColorStop(0.65, 'rgba(220, 238, 255, 0.34)');
+  gVert.addColorStop(1.00, 'rgba(220, 238, 255, 0.0)');
+  ctx.fillStyle = gVert;
+  ctx.fillRect(0, 0, 64, 256);
+
+  ctx.globalCompositeOperation = 'destination-in';
+  const gHoriz = ctx.createLinearGradient(0, 0, 64, 0);
+  gHoriz.addColorStop(0.0, 'rgba(255,255,255,0.0)');
+  gHoriz.addColorStop(0.5, 'rgba(255,255,255,1.0)');
+  gHoriz.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = gHoriz;
+  ctx.fillRect(0, 0, 64, 256);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createAeroVaporSheetTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+
+  const g = ctx.createRadialGradient(128, 118, 12, 128, 128, 116);
+  g.addColorStop(0.00, 'rgba(244, 250, 255, 0.82)');
+  g.addColorStop(0.42, 'rgba(224, 240, 255, 0.42)');
+  g.addColorStop(0.78, 'rgba(204, 228, 250, 0.12)');
+  g.addColorStop(1.00, 'rgba(204, 228, 250, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// ============================================================================
 // 2. RADIAL-SOFT LAUNCH CLOUD RUSH PLANE (100% WEBGPU/WEBGL2 MOBILE-SAFE)
 // ============================================================================
 function createLaunchCloudRushPlane(w, h, tintHex, seedVal, fallbackGlowTex) {
