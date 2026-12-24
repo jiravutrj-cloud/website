@@ -65,36 +65,20 @@ const PROLOGUE_VOICE = {
   }
 };
 
-// Orbital Barrel-Roll Scene 2027 Welcome + Seamless "สืบสานความเป็นที่ 1" Continuation
-const ORBITAL_2027_VOICE = {
-  th: [
-    {
-      file: '',
-      text: 'วันนี้ 2027 ขอต้อนรับทุกท่านเข้าสู่ Organ Cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
-      style: 'Prestigious, warm, inspiring Thai female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
-      pauseAfterMs: 700
-    },
-    {
-      file: '',
-      text: 'สืบสานความเป็นที่ 1 แห่งการปลูกถ่ายอวัยวะของประเทศไทย สู่นวัตกรรมดิจิทัลแห่งอนาคต เพื่อต่อชีวิตใหม่ให้ผู้ป่วยทุกคน',
-      style: 'Confident, heartfelt, visionary Thai female keynote narrator voice, proud and soaring cinematic delivery',
-      pauseAfterMs: 0
-    }
-  ],
-  en: [
-    {
-      file: '',
-      text: 'Today, in 2027, welcome to Organ Cloud 2.0, Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
-      style: 'Prestigious, warm, inspiring female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
-      pauseAfterMs: 700
-    },
-    {
-      file: '',
-      text: 'Continuing our legacy as number one in organ transplantation in Thailand, pioneering digital innovation to renew every life.',
-      style: 'Confident, heartfelt, visionary female keynote narrator voice, proud and soaring cinematic delivery',
-      pauseAfterMs: 0
-    }
-  ]
+// Orbital Barrel-Roll Scene 2027 Welcome Intro (chains directly into full original VOICE_PACKS)
+const ORBITAL_2027_INTRO = {
+  th: {
+    file: '',
+    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด ขอต้อนรับทุกท่านเข้าสู่ Organ Cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
+    style: 'Prestigious, warm, inspiring Thai female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
+    pauseAfterMs: 600
+  },
+  en: {
+    file: '',
+    text: 'And today, in 2027, welcome to Organ Cloud 2.0, Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
+    style: 'Prestigious, warm, inspiring female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
+    pauseAfterMs: 600
+  }
 };
 
 // ============================================================================
@@ -869,17 +853,19 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Pre-caches all 3 journey voice cues (1989 Prologue, 2027 Barrel-Roll Welcome,
-   * and "สืบสานความเป็นที่ 1" continuation) for the currently selected language.
+   * Pre-caches the 1989 Prologue, 2027 Barrel-Roll Welcome, and the full
+   * original VOICE_PACKS (Website, Anatomy, AI Skill Lab, IP) for instant playback.
    */
   function prewarmAllJourneyVoices() {
     try {
       prewarmPrologueVoice();
-      const orbPack = state.lang === 'en' ? ORBITAL_2027_VOICE.en : ORBITAL_2027_VOICE.th;
-      if (Array.isArray(orbPack)) {
-        for (let i = 0; i < orbPack.length; i++) {
-          fetchVoiceUrl(orbPack[i]).catch(() => {});
-        }
+      const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
+      if (introSeg) fetchVoiceUrl(introSeg).catch(() => {});
+
+      const legacyPack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
+      if (Array.isArray(legacyPack)) {
+        if (legacyPack[0]) fetchVoiceUrl(legacyPack[0]).catch(() => {});
+        if (legacyPack[1]) fetchVoiceUrl(legacyPack[1]).catch(() => {});
       }
     } catch (_) {}
   }
@@ -1711,6 +1697,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     state.voicePlaying = false;
     notifyChange();
 
+    const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
+    if (introSeg) fetchVoiceUrl(introSeg).catch(() => {});
+
     const pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
     if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
     if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
@@ -1727,13 +1716,13 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   function startEverestKeynoteBgm() {
     if (!state.audioOn || state.bgmActive) return;
     stopOrbitalCinemaScore(0.95);
-    startKeynoteBgm(0.001, 1.45, state.voicePlaying ? 0.12 : 0.26);
+    startKeynoteBgm(0.001, 1.45, state.voicePlaying ? 0.11 : 0.26);
   }
 
   /**
-   * Plays the 2027 Welcome narration right as VALKYRIE X1 performs its 360°
-   * orbital barrel roll above Earth, followed seamlessly by the "สืบสานความเป็นที่ 1"
-   * continuation while auto-ducking the Orbital Cinema Score & Everest Keynote BGM.
+   * Plays the 2027 Welcome Intro right as VALKYRIE X1 performs its 360° orbital
+   * barrel roll above Earth, then seamlessly chains ALL original VOICE_PACKS
+   * segments (สืบสานความเป็นที่ 1, Website, Anatomy, AI Skill Lab & ทรัพย์สินทางปัญญา).
    */
   async function startOrbital2027AndLegacyNarration() {
     if (!state.audioOn) return;
@@ -1743,12 +1732,17 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     state.voicePlaying = true;
     notifyChange();
 
-    const pack = state.lang === 'en' ? ORBITAL_2027_VOICE.en : ORBITAL_2027_VOICE.th;
-    for (let i = 0; i < pack.length; i++) {
+    const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
+    const legacyPack = (state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th) || [];
+    const fullQueue = introSeg ? [introSeg, ...legacyPack] : [...legacyPack];
+
+    for (let i = 0; i < fullQueue.length; i++) {
       if (voiceToken !== myTok || !state.audioOn) return;
-      const seg = pack[i];
-      if (i + 1 < pack.length) {
-        fetchVoiceUrl(pack[i + 1]).catch(() => {});
+      const seg = fullQueue[i];
+      if (!seg) continue;
+
+      if (i + 1 < fullQueue.length && fullQueue[i + 1]) {
+        fetchVoiceUrl(fullQueue[i + 1]).catch(() => {});
       }
 
       const url = await fetchVoiceUrl(seg);
@@ -1769,8 +1763,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       if (voiceToken !== myTok || !state.audioOn) return;
       if (seg.pauseAfterMs > 0) {
-        if (orbitalScoreActive) duckOrbitalScore(0.26, 0.35);
-        if (state.bgmActive) duckKeynoteBgm(0.22, 0.35);
+        if (orbitalScoreActive) duckOrbitalScore(0.24, 0.35);
+        if (state.bgmActive) duckKeynoteBgm(0.20, 0.35);
         await new Promise((resolve) => setTimeout(resolve, seg.pauseAfterMs));
       }
     }
@@ -1778,7 +1772,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (voiceToken === myTok) {
       state.voicePlaying = false;
       if (orbitalScoreActive) duckOrbitalScore(0.32, 0.55);
-      if (state.bgmActive) duckKeynoteBgm(0.28, 0.55);
+      if (state.bgmActive) duckKeynoteBgm(0.26, 0.55);
       notifyChange();
     }
   }
