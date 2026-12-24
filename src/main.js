@@ -648,8 +648,9 @@ function animateLoop() {
       const ramp = 0.82 + 0.18 * Math.min(1.0, state.cinemaElapsed / 0.55);
       let targetSpeed = 0.024;
       if (state.progress < 0.165) targetSpeed = 0.023;
-      else if (state.progress < 0.585) targetSpeed = 0.024;
-      else if (state.progress < 0.735) targetSpeed = 0.027;
+      else if (state.progress < 0.578) targetSpeed = 0.024;
+      else if (state.progress < 0.665) targetSpeed = 0.025;
+      else if (state.progress < 0.745) targetSpeed = 0.019; // Cinematic savor on Valkyrie -> Diamond Heart impact!
       else if (state.progress < 0.865) targetSpeed = 0.021;
       else targetSpeed = 0.024;
 
@@ -683,14 +684,14 @@ function animateLoop() {
       cutFlashEl.style.opacity = (state.cutFlash * 0.55).toFixed(3);
     }
 
-    // 2. Act Atmosphere Factors
+    // 2. Act Atmosphere Factors (synced for crisp deep-space contrast during Heart Collision!)
     const sunsetStr = 1.0 - Math.max(0, Math.min(1, (p - 0.14) / 0.11));
     const cobaltStr =
       Math.max(0, Math.min(1, (p - 0.16) / 0.09)) *
       (1.0 - Math.max(0, Math.min(1, (p - 0.40) / 0.10)));
-    const darkFactor = Math.max(0, Math.min(1, (p - 0.60) / 0.14));
-    const auroraIn = Math.max(0, Math.min(1, (p - 0.55) / 0.08));
-    const auroraOut = 1.0 - Math.max(0, Math.min(1, (p - 0.71) / 0.09));
+    const darkFactor = Math.max(0, Math.min(1, (p - 0.545) / 0.115));
+    const auroraIn = Math.max(0, Math.min(1, (p - 0.525) / 0.065));
+    const auroraOut = 1.0 - Math.max(0, Math.min(1, (p - 0.715) / 0.075));
     const auroraEnv = auroraIn * auroraOut;
 
     // 3. Update Everest World, Drone Kinematics, Lighting & Audio
