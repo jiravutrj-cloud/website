@@ -124,7 +124,14 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
 
   const width = hostEl.clientWidth || window.innerWidth || 1024;
   const height = hostEl.clientHeight || window.innerHeight || 768;
+  const isMobileDevice =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
   const profile = state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
+  const effectiveDprCap = isMobileDevice ? Math.min(1.5, profile.dprCap) : profile.dprCap;
+  const effectiveShadowSize = isMobileDevice
+    ? Math.min(1024, profile.shadowMapSize)
+    : profile.shadowMapSize;
 
   // --------------------------------------------------------------------------
   // 4A. Scene, Cameras & WebGPURenderer Initialization
@@ -140,7 +147,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     antialias: true,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.dprCap));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, effectiveDprCap));
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -185,7 +192,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const sunLight = new THREE.DirectionalLight(0xffcfa0, 2.05);
   sunLight.position.copy(UNIFIED_SUN_DIR).multiplyScalar(12.0);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
+  sunLight.shadow.mapSize.set(effectiveShadowSize, effectiveShadowSize);
   sunLight.shadow.camera.near = 1.0;
   sunLight.shadow.camera.far = 28.0;
   // Expanded ±3.8 shadow frustum covers Stealth Valkyrie's wide cranked-kite wings,
@@ -235,61 +242,26 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const tmpFillOffset = new THREE.Vector3();
 
   // --------------------------------------------------------------------------
-  // 4C. TSL Post-Processing Graph (Bloom + Act Color Grading + Filmic Vignette)
+  // 4F. Unified Frame Render (Self-Healing PostProcessing -> Direct Render)
   // --------------------------------------------------------------------------
-  let postProcessing = null;
-  let bloomPass = null;
-  const uWarmGrade = uniform(1.0);
-  const uAuroraGrade = uniform(0.0);
-  const uDarkFactor = uniform(0.0);
+  function renderFrame({ darkFactor = 0.0, auroraEnv = 0.0, warmGrade = 1.0 } = {}) {
+    if (state.ultra && postProcessing && bloomPass && !isMobileDevice) {
+      try {
+        uWarmGrade.value = warmGrade;
+        uAuroraGrade.value = auroraEnv;
+        uDarkFactor.value = darkFactor;
 
-  try {
-    postProcessing = new THREE.PostProcessing(renderer);
-    const scenePass = pass(scene, camera);
-    const sceneColor = scenePass.getTextureNode('output');
-
-    bloomPass = bloom(
-      sceneColor,
-      profile.bloomStrength,
-      profile.bloomRadius,
-      profile.bloomThreshold
-    );
-
-    const combined = sceneColor.rgb.add(bloomPass.rgb);
-
-    // Subtle IMAX S-Curve Vibrance & Per-Act Atmospheric Grading
-    const luma = dot(combined, vec3(0.2126, 0.7152, 0.0722));
-    const vibrant = mix(vec3(luma), combined, float(1.09));
-
-    const actTint = mix(
-      vec3(0.975, 1.00, 1.035),
-      vec3(1.03, 0.992, 0.962),
-      uWarmGrade.mul(0.65)
-    );
-    let graded = vibrant.mul(actTint);
-
-    // Subtle emerald-cyan shadow lift during Stratosphere Polar Aurora act
-    const safeLuma = min(float(1.0), max(float(0.0), luma));
-    graded = graded.add(
-      vec3(-0.005, 0.013, 0.019).mul(uAuroraGrade).mul(float(1.0).sub(safeLuma))
-    );
-
-    // Soft filmic highlight roll-off to keep Everest snow & solar glints crisp without whiteout
-    const safeCol = max(vec3(0.0), graded);
-    const softRoll = safeCol.div(
-      vec3(1.0).add(max(safeCol.sub(vec3(0.86)), vec3(0.0)).mul(0.42))
-    );
-
-    // Gentle Anamorphic Edge Vignette
-    const centeredUv = uv().sub(vec2(0.5, 0.5)).mul(vec2(1.14, 1.0));
-    const vig = float(1.0).sub(smoothstep(0.56, 1.28, length(centeredUv)));
-    const finalRgb = softRoll.mul(mix(float(0.84), float(1.0), vig));
-
-    postProcessing.outputNode = vec4(finalRgb, float(1.0));
-  } catch (postErr) {
-    console.warn('[organ cloud 2.0] TSL PostProcessing unavailable, falling back to direct render:', postErr);
-    postProcessing = null;
-    bloomPass = null;
+        bloomPass.threshold.value = 0.88 - darkFactor * 0.20;
+        bloomPass.strength.value = Math.min(0.42, 0.16 + auroraEnv * 0.14 + darkFactor * 0.20);
+        postProcessing.render();
+        return;
+      } catch (postRenderErr) {
+        console.warn('[renderer] PostProcessing runtime fallback -> direct render:', postRenderErr);
+        postProcessing = null;
+        bloomPass = null;
+      }
+    }
+    renderer.render(scene, camera);
   }
 
   // --------------------------------------------------------------------------
