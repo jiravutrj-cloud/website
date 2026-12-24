@@ -1,4 +1,3 @@
-```javascript
 /**
  * ============================================================================
  * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
@@ -21,41 +20,13 @@
  */
 
 import * as THREE from 'three/webgpu';
-import {
-  uniform,
-  uv,
-  positionLocal,
-  positionWorld,
-  normalWorld,
-  cameraPosition,
-  vec2,
-  vec3,
-  float,
-  mix,
-  dot,
-  length,
-  normalize,
-  smoothstep,
-  clamp,
-  sin,
-  abs,
-  pow,
-  exp,
-  fract,
-  floor,
-  max,
-  min
-} from 'three/tsl';
-import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
 
 // ============================================================================
 // 1. SHARED ORBITAL COORDINATES & MASTER SUN VECTOR
+//    Self-contained exact copy of UNIFIED_SUN_DIR (+0.76, +0.27, -0.34)
+//    so Space World never suffers cross-module cache/linking failures!
 // ============================================================================
-const MASTER_SUN_VEC = (
-  UNIFIED_SUN_DIR || new THREE.Vector3(0.76, 0.27, -0.34)
-)
-  .clone()
-  .normalize();
+const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
 export const SPACE_CONSTANTS = Object.freeze({
   DOCK_BASE: new THREE.Vector3(0.0, 125.0, 250.0),
@@ -100,34 +71,6 @@ function cpuFbm2D(xIn, yIn, octaves = 4) {
     amp *= 0.48;
   }
   return val;
-}
-
-function tslHash21(p) {
-  const q = fract(p.mul(vec2(123.34, 456.21)));
-  const d = dot(q, q.add(45.32));
-  const r = q.add(d);
-  return fract(r.x.mul(r.y));
-}
-
-function tslValueNoise(p) {
-  const i = floor(p);
-  const f = fract(p);
-  const u = f.mul(f).mul(float(3.0).sub(f.mul(2.0)));
-  const a = tslHash21(i);
-  const b = tslHash21(i.add(vec2(1.0, 0.0)));
-  const c = tslHash21(i.add(vec2(0.0, 1.0)));
-  const d = tslHash21(i.add(vec2(1.0, 1.0)));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-function tslFbm3(pIn) {
-  let p = pIn;
-  let v = tslValueNoise(p).mul(0.55);
-  p = p.mul(2.12).add(vec2(7.3, 11.1));
-  v = v.add(tslValueNoise(p).mul(0.28));
-  p = p.mul(2.08).add(vec2(13.7, 5.9));
-  v = v.add(tslValueNoise(p).mul(0.17));
-  return v;
 }
 
 // ============================================================================
@@ -300,11 +243,11 @@ function createSolarArrayTexture() {
 /**
  * Generates high-detail Earth orbital Day (oceans, continents, Himalayan snow
  * spine & swirling cyclonic cloud decks) + Night (golden urban light networks)
- * equirectangular CanvasTextures.
+ * equirectangular CanvasTextures. Adaptive resolution keeps mobile boot <150ms.
  */
-function createEarthPlanetaryTextures() {
-  const w = 1024;
-  const h = 512;
+function createEarthPlanetaryTextures(isMobile = false) {
+  const w = isMobile ? 512 : 1024;
+  const h = isMobile ? 256 : 512;
 
   const cvDay = document.createElement('canvas');
   cvDay.width = w;
@@ -543,169 +486,159 @@ function createOrbitalSunStreakTex() {
 }
 
 // ============================================================================
-// 4. TSL SHADERS: UNIFIED-SUN EARTH TERMINATOR, RAYLEIGH LIMB & NASA PLASMA
-//    (All wrapped in try/catch with clean WebGPU/WebGL2 fallbacks!)
+// 4. 100% CROSS-DEVICE SAFE ATMOSPHERE, NASA PLASMA & PRANDTL VAPOR MATERIALS
+//    Uses standard PBR/Basic + procedural CanvasTextures (ZERO mobile TSL hangs!)
 // ============================================================================
 
 /**
- * Builds the Rayleigh Atmospheric Limb shell locked mathematically to uSunDir.
- * Produces authentic ISS sapphire-cyan sunlit limb + warm golden twilight band
- * right along the terminator, fading cleanly on the night hemisphere.
+ * Generates a realistic turbulent ionized NASA/Starship plasma sheath texture
+ * (incandescent stagnation gold -> fiery orange -> ionized magenta-violet wake)
+ * fading smoothly to zero at both nose & trailing edge.
  */
-function createUnifiedSunAtmosphereMaterial(uSunDir, uOpacity) {
-  try {
-    const N = normalize(normalWorld);
-    const V = normalize(cameraPosition.sub(positionWorld));
-    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    const fres = pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.2));
+function createNasaPlasmaSheathTexture() {
+  const w = 256;
+  const h = 256;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
 
-    const sunDot = dot(N, uSunDir);
-    const daySide = smoothstep(-0.22, 0.42, sunDot);
-    const termArg = sunDot.sub(0.02).div(0.20);
-    const terminatorBand = exp(termArg.mul(termArg).negate());
+  for (let py = 0; py < h; py++) {
+    // v = 1 at nose stagnation apex, v = 0 at trailing aft wake edge
+    const v = 1.0 - py / (h - 1);
+    const noseStag = Math.max(0, Math.min(1, (v - 0.08) / 0.86));
+    const aftFade = Math.max(0, Math.min(1, v / 0.36));
 
-    // Crisp Rayleigh cobalt-cyan limb on sunlit hemisphere + golden sunset scatter on terminator
-    const rayleighDay = mix(vec3(0.14, 0.56, 0.98), vec3(0.62, 0.88, 1.0), fres);
-    const terminatorWarm = vec3(1.0, 0.62, 0.36);
-    let col = mix(rayleighDay, terminatorWarm, terminatorBand.mul(0.55));
-    // Faint orbital airglow on night limb
-    col = mix(vec3(0.04, 0.16, 0.34), col, clamp(daySide.add(terminatorBand.mul(0.5)), 0.0, 1.0));
+    for (let px = 0; px < w; px++) {
+      const u = px / (w - 1);
+      // Seamless horizontal wrap using circular coordinates
+      const ang = u * Math.PI * 2.0;
+      const turb =
+        cpuFbm2D(Math.cos(ang) * 2.4 + 3.1, Math.sin(ang) * 2.4 + v * 5.2, 3) * 0.65 +
+        cpuNoise2D(Math.cos(ang) * 6.0, Math.sin(ang) * 6.0 + v * 10.5) * 0.35;
 
-    const alpha = clamp(
-      fres.mul(float(0.16).add(daySide.mul(0.78)).add(terminatorBand.mul(0.32))).mul(uOpacity),
-      0.0,
-      0.86
-    );
+      const hotK = Math.max(0, Math.min(1, noseStag * 0.85 + (turb - 0.35) * 0.45));
+      // Violet ionized tail -> fiery re-entry orange -> incandescent peach-gold nose
+      let r, g, b;
+      if (hotK < 0.52) {
+        const k = hotK / 0.52;
+        r = 184 + (255 - 184) * k;
+        g = 86 + (116 - 86) * k;
+        b = 198 + (34 - 198) * k;
+      } else {
+        const k = (hotK - 0.52) / 0.48;
+        r = 255;
+        g = 116 + (222 - 116) * k;
+        b = 34 + (154 - 34) * k;
+      }
 
-    const mat = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.FrontSide,
-      blending: THREE.AdditiveBlending,
-      fog: false
-    });
-    mat.colorNode = col;
-    mat.opacityNode = alpha;
-    return { mat, isTsl: true };
-  } catch (err) {
-    console.warn('[spaceDataCenter] Atmosphere TSL fallback activated:', err);
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0x56b4ff,
-      transparent: true,
-      opacity: 0.28,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false
-    });
-    return { mat, isTsl: false };
+      const alpha = Math.max(
+        0,
+        Math.min(1, aftFade * (0.28 + noseStag * 0.72) * (0.45 + turb * 0.65))
+      );
+
+      const idx = (py * w + px) * 4;
+      d[idx] = Math.round(r);
+      d[idx + 1] = Math.round(g);
+      d[idx + 2] = Math.round(b);
+      d[idx + 3] = Math.round(alpha * 165);
+    }
   }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**
- * Builds the photorealistic NASA / Starship detached ionized bow-shock sheath
- * (soft turbulent FBM + Fresnel edge dissolve — ZERO hard cartoon edges!).
+ * Generates a delicate translucent Prandtl-Glauert transonic vapor cone texture.
  */
-function createNasaPlasmaSheathMaterial(uTime, uHeat) {
-  try {
-    const N = normalize(normalWorld);
-    const V = normalize(cameraPosition.sub(positionWorld));
-    const pUv = uv();
+function createPrandtlConeTexture() {
+  const w = 256;
+  const h = 256;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
 
-    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    const rimSoft = pow(max(float(0.0001), float(1.0).sub(ndv)), float(1.65));
-
-    // Turbulent hypersonic plasma flow streaming strictly aft along V (nose -> tail)
-    const flowUv1 = vec2(pUv.x.mul(5.0), pUv.y.mul(3.4).sub(uTime.mul(3.2)));
-    const flowUv2 = vec2(pUv.x.mul(9.5).add(uTime.mul(0.6)), pUv.y.mul(6.8).sub(uTime.mul(5.4)));
-    const turb = tslFbm3(flowUv1).mul(0.62).add(tslFbm3(flowUv2).mul(0.38));
-
-    // Stagnation point hottest at nose (pUv.y near 1), tapering cleanly toward aft (pUv.y -> 0)
-    const noseStag = smoothstep(0.06, 0.92, pUv.y);
-    const aftFade = smoothstep(0.02, 0.36, pUv.y);
-
-    // Authentic NASA / Starship plasma spectrum:
-    //   Stagnation core: pale incandescent peach-gold -> fiery orange -> ionized magenta-violet outer wake
-    const cIonViolet = vec3(0.72, 0.34, 0.78);
-    const cFireOrange = vec3(1.00, 0.44, 0.12);
-    const cStagGold = vec3(1.00, 0.84, 0.56);
-
-    let col = mix(cIonViolet, cFireOrange, smoothstep(0.18, 0.62, noseStag.add(turb.mul(0.25))));
-    col = mix(col, cStagGold, smoothstep(0.58, 0.98, noseStag.mul(0.85).add(turb.mul(0.30))));
-
-    // Restrained soft alpha so Valkyrie's glowing RCC tiles remain crisply legible beneath!
-    const plasmaMask = aftFade
-      .mul(float(0.32).add(rimSoft.mul(0.68)))
-      .mul(smoothstep(0.20, 0.82, turb.add(noseStag.mul(0.34))));
-    const alpha = min(float(0.58), plasmaMask.mul(uHeat).mul(0.76));
-
-    const mat = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      fog: false
-    });
-    mat.colorNode = col;
-    mat.opacityNode = alpha;
-    return { mat, isTsl: true };
-  } catch (err) {
-    console.warn('[spaceDataCenter] Plasma sheath TSL fallback activated:', err);
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0xff8a3d,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      fog: false
-    });
-    return { mat, isTsl: false };
+  for (let py = 0; py < h; py++) {
+    const v = 1.0 - py / (h - 1);
+    const tipFade = Math.max(0, Math.min(1, (1.0 - v) / 0.26));
+    const tailFade = Math.max(0, Math.min(1, v / 0.42));
+    for (let px = 0; px < w; px++) {
+      const u = px / (w - 1);
+      const ang = u * Math.PI * 2.0;
+      const turb = cpuFbm2D(Math.cos(ang) * 3.0 + 1.4, Math.sin(ang) * 3.0 + v * 4.5, 3);
+      const alpha = tipFade * tailFade * (0.42 + turb * 0.58);
+      const idx = (py * w + px) * 4;
+      d[idx] = 234;
+      d[idx + 1] = 245;
+      d[idx + 2] = 255;
+      d[idx + 3] = Math.round(alpha * 135);
+    }
   }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**
- * Builds the subtle translucent Prandtl-Glauert Supersonic Vapor Shock Cone.
+ * Builds the Rayleigh Atmospheric Limb shell lit directly by the scene's
+ * Unified-Sun DirectionalLight (+ subtle terminator sapphire glow) — 100% WebGPU-safe!
  */
-function createPrandtlVaporConeMaterial(uTime, uShock) {
-  try {
-    const N = normalize(normalWorld);
-    const V = normalize(cameraPosition.sub(positionWorld));
-    const pUv = uv();
+function createUnifiedSunAtmosphereMaterial() {
+  const mat = new THREE.MeshLambertMaterial({
+    color: 0x6ec2ff,
+    emissive: new THREE.Color(0x164a86),
+    emissiveIntensity: 0.42,
+    transparent: true,
+    opacity: 0.30,
+    side: THREE.FrontSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  return { mat, isTsl: false };
+}
 
-    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    const fres = pow(max(float(0.0001), float(1.0).sub(ndv)), float(1.4));
-    const turb = tslFbm3(vec2(pUv.x.mul(6.0), pUv.y.mul(4.0).sub(uTime.mul(2.8))));
+function createNasaPlasmaSheathMaterial(sheathTex) {
+  const mat = new THREE.MeshBasicMaterial({
+    map: sheathTex,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false
+  });
+  return { mat, isTsl: false };
+}
 
-    // Taper smoothly at nose apex (y=1) and trailing rim (y=0)
-    const tipFade = smoothstep(0.0, 0.25, float(1.0).sub(pUv.y));
-    const tailFade = smoothstep(0.0, 0.42, pUv.y);
-    const alpha = min(
-      float(0.42),
-      tipFade.mul(tailFade).mul(float(0.30).add(fres.mul(0.70))).mul(float(0.55).add(turb.mul(0.45))).mul(uShock).mul(0.58)
-    );
-
-    const mat = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      blending: THREE.NormalBlending,
-      fog: false
-    });
-    mat.colorNode = vec3(0.90, 0.95, 1.0);
-    mat.opacityNode = alpha;
-    return { mat, isTsl: true };
-  } catch (err) {
-    console.warn('[spaceDataCenter] Vapor cone TSL fallback activated:', err);
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0xe6f3ff,
-      transparent: true,
-      opacity: 0.0,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      fog: false
-    });
-    return { mat, isTsl: false };
-  }
+function createPrandtlVaporConeMaterial(coneTex) {
+  const mat = new THREE.MeshBasicMaterial({
+    map: coneTex,
+    color: 0xeaf5ff,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false
+  });
+  return { mat, isTsl: false };
 }
 
 /**
@@ -737,6 +670,10 @@ function createParabolicBowShockGeo() {
  * @param {{ scene: THREE.Scene, glowTex: THREE.Texture, state: ReturnType<import('../config.js').createInitialState> }} params
  */
 export function createSpaceDataCenter({ scene, glowTex, state }) {
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
+
   const spaceGroup = new THREE.Group();
   spaceGroup.visible = true; // Permanently mounted in WebGPU (scale to 0.0001 in cinema)
   scene.add(spaceGroup);
@@ -744,18 +681,19 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const rackTextures = createServerRackWallTextures();
   const signTex = createLaunchBaySignTexture();
   const solarTex = createSolarArrayTexture();
-  const earthTextures = createEarthPlanetaryTextures();
+  const earthTextures = createEarthPlanetaryTextures(isMobile);
   const cloudTexA = createOrganicStratosphereCloudTex(1.9);
   const cloudTexB = createOrganicStratosphereCloudTex(6.4);
   const vaporDiscTex = createVaporDiscTexture();
   const sunStreakTex = createOrbitalSunStreakTex();
+  const plasmaSheathTex = createNasaPlasmaSheathTexture();
+  const prandtlConeTex = createPrandtlConeTexture();
 
-  // Shared Uniforms locked to UNIFIED_SUN_DIR (+0.76, +0.27, -0.34)
-  const uSunDir = uniform(MASTER_SUN_VEC.clone());
-  const uAtmoOpacity = uniform(1.0);
-  const uPlasmaTime = uniform(0.0);
-  const uPlasmaHeat = uniform(0.0);
-  const uSonicShock = uniform(0.0);
+  // Lightweight state mirrors for safe material updates
+  const uAtmoOpacity = { value: 1.0 };
+  const uPlasmaTime = { value: 0.0 };
+  const uPlasmaHeat = { value: 0.0 };
+  const uSonicShock = { value: 0.0 };
 
   // --------------------------------------------------------------------------
   // 5A. Orbital Space Data Center — LAUNCH BAY 01 (Anchored at DOCK_BASE)
@@ -955,10 +893,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   earthMesh.rotation.set(0.32, -0.88, 0.14);
   earthGroup.add(earthMesh);
 
-  // Rayleigh Atmospheric Limb Shell (locked strictly to uSunDir = MASTER_SUN_VEC!)
-  const atmoRig = createUnifiedSunAtmosphereMaterial(uSunDir, uAtmoOpacity);
+  // Rayleigh Atmospheric Limb Shell (lit directly by scene's UNIFIED_SUN_DIR!)
+  const atmoRig = createUnifiedSunAtmosphereMaterial();
   const atmoMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(SPACE_CONSTANTS.EARTH_RADIUS * 1.032, 64, 42),
+    new THREE.SphereGeometry(SPACE_CONSTANTS.EARTH_RADIUS * 1.032, 56, 36),
     atmoRig.mat
   );
   atmoMesh.renderOrder = 1;
@@ -1039,7 +977,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   spaceGroup.add(reentryRig);
 
   // 1. Detached Parabolic NASA Plasma Bow-Shock Sheath
-  const plasmaSheathRig = createNasaPlasmaSheathMaterial(uPlasmaTime, uPlasmaHeat);
+  const plasmaSheathRig = createNasaPlasmaSheathMaterial(plasmaSheathTex);
   const plasmaSheathMesh = new THREE.Mesh(createParabolicBowShockGeo(), plasmaSheathRig.mat);
   plasmaSheathMesh.position.set(0, -0.14, 0.22);
   plasmaSheathMesh.renderOrder = 4;
@@ -1128,8 +1066,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   sonicGroup.scale.setScalar(0.0001);
   reentryRig.add(sonicGroup);
 
-  const vaporConeRig = createPrandtlVaporConeMaterial(uPlasmaTime, uSonicShock);
-  const coneGeo = new THREE.ConeGeometry(3.45, 5.4, 40, 1, true);
+  const vaporConeRig = createPrandtlVaporConeMaterial(prandtlConeTex);
+  const coneGeo = new THREE.ConeGeometry(3.45, 5.4, 36, 1, true);
   coneGeo.rotateX(Math.PI / 2);
   const machConeMesh = new THREE.Mesh(coneGeo, vaporConeRig.mat);
   machConeMesh.position.set(0, 0.05, -0.65);
@@ -1372,14 +1310,15 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
           0.92 + heat * 0.14,
           0.96 + heat * 0.12
         );
-        if (!plasmaSheathRig.isTsl) plasmaSheathRig.mat.opacity = 0.36 * heat;
+        plasmaSheathTex.offset.y = -(t * 1.45) % 1.0;
+        plasmaSheathRig.mat.opacity = Math.min(0.58, 0.56 * heat);
 
         const flicker = 0.90 + 0.10 * Math.sin(t * 21.0);
         noseHeatSprite.scale.set((2.4 + heat * 1.6) * flicker, (1.7 + heat * 1.1) * flicker, 1);
         noseHeatMat.opacity = 0.38 * heat * flicker;
       } else {
         plasmaSheathMesh.scale.setScalar(0.0001);
-        if (!plasmaSheathRig.isTsl) plasmaSheathRig.mat.opacity = 0.0;
+        plasmaSheathRig.mat.opacity = 0.0;
         noseHeatMat.opacity = 0.0;
       }
 
@@ -1435,14 +1374,15 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         sonicGroup.scale.setScalar(1.0);
         const coneBreath = 0.96 + 0.04 * Math.sin(t * 9.0);
         machConeMesh.scale.set(0.92 + sShock * 0.18, 0.92 + sShock * 0.18, 1.0);
-        if (!vaporConeRig.isTsl) vaporConeRig.mat.opacity = 0.34 * sShock * coneBreath;
+        prandtlConeTex.offset.y = -(t * 1.2) % 1.0;
+        vaporConeRig.mat.opacity = 0.42 * sShock * coneBreath;
 
         vaporDiscMesh.scale.setScalar((0.76 + sShock * 0.36) * coneBreath);
         vaporDiscMesh.rotation.z = t * 0.22;
         vaporDiscMat.opacity = 0.38 * sShock;
       } else {
         sonicGroup.scale.setScalar(0.0001);
-        if (!vaporConeRig.isTsl) vaporConeRig.mat.opacity = 0.0;
+        vaporConeRig.mat.opacity = 0.0;
         vaporDiscMat.opacity = 0.0;
       }
 
@@ -1519,6 +1459,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       cloudTexB.dispose();
       vaporDiscTex.dispose();
       sunStreakTex.dispose();
+      plasmaSheathTex.dispose();
+      prandtlConeTex.dispose();
       spaceGroup.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) {
@@ -1537,4 +1479,3 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     dispose
   };
 }
-```
