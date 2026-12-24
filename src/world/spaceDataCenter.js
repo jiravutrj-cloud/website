@@ -498,31 +498,98 @@ function createVaporClusterTexture() {
 }
 
 /**
- * Generates a soft continuous Fire-Wake fallback texture for mobile devices
- * where TSL nodes are bypassed (ensures smooth continuous wake, ZERO beads!).
+ * Generates a high-precision 1024×1024 Analytical Rayleigh Atmospheric Limb
+ * Halo texture with true exponential altitude falloff + solar crescent glow:
+ *   • +X (right) = Sunlit limb (MASTER_SUN_VEC) with luminous sky-cyan & subtle
+ *     golden terminator scattering
+ *   • -X (left)  = Night limb fading smoothly to whisper-thin dark airglow
+ *   • r = 0.76   = Exact perspective horizon circle of Earth -> decays smoothly
+ *     to pure 0.0 alpha before r = 0.98 (ZERO hard edges on mobile or desktop!)
  */
-function createContinuousWakeFallbackTex() {
+function createEarthRayleighHaloTexture() {
+  const size = 1024;
   const cv = document.createElement('canvas');
-  cv.width = 256;
-  cv.height = 512;
+  cv.width = size;
+  cv.height = size;
   const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, 256, 512);
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
 
-  // V=0 (top of canvas -> uv.y=1 -> head at aircraft) -> V=512 (tail far aft)
-  const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0.00, 'rgba(255, 240, 195, 0.0)');
-  g.addColorStop(0.08, 'rgba(255, 228, 155, 0.85)');
-  g.addColorStop(0.28, 'rgba(255, 134, 32, 0.72)');
-  g.addColorStop(0.62, 'rgba(212, 48, 16, 0.40)');
-  g.addColorStop(0.84, 'rgba(128, 38, 92, 0.16)');
-  g.addColorStop(1.00, 'rgba(60, 20, 60, 0.0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 512);
+  const rEdge = 0.76;
+  const rOuter = 0.985;
 
+  const smoothstep01 = (e0, e1, x) => {
+    const t = Math.max(0.0, Math.min(1.0, (x - e0) / (e1 - e0)));
+    return t * t * (3.0 - 2.0 * t);
+  };
+
+  for (let py = 0; py < size; py++) {
+    const ny = (py / (size - 1)) * 2.0 - 1.0;
+    for (let px = 0; px < size; px++) {
+      const nx = (px / (size - 1)) * 2.0 - 1.0;
+      const r = Math.hypot(nx, ny);
+      const idx = (py * size + px) * 4;
+
+      if (r >= rOuter || r < 0.68) {
+        d[idx] = 0;
+        d[idx + 1] = 0;
+        d[idx + 2] = 0;
+        d[idx + 3] = 0;
+        continue;
+      }
+
+      // Directional sunlight factor aligned to +X (rotated dynamically toward MASTER_SUN_VEC)
+      const cosSun = nx / Math.max(0.0001, r);
+      const sunDay = smoothstep01(-0.34, 0.56, cosSun);
+      const terminator = Math.exp(-Math.pow((cosSun + 0.04) / 0.25, 2.0));
+      const sunWeight = 0.14 + 0.86 * sunDay;
+
+      // Normalized altitude above Earth's geometric horizon (0 at limb -> 1 in deep space)
+      const h = Math.max(0.0, (r - rEdge) / (rOuter - rEdge));
+      const innerGuard = smoothstep01(0.68, 0.745, r);
+      const outerZero = smoothstep01(rOuter, 0.89, r);
+
+      // True multi-layer exponential Rayleigh density profile (NASA ISS / Interstellar curve)
+      const innerRim = Math.exp(-h * 11.8);
+      const midGlow = Math.exp(-h * 4.5);
+      const outerHalo = Math.exp(-h * 2.15) * (1.0 - h) * (1.0 - h);
+
+      const density =
+        (innerRim * 0.54 + midGlow * 0.44 + outerHalo * 0.16) *
+        innerGuard *
+        outerZero *
+        sunWeight;
+
+      // Color blend: pale ice-cyan horizon -> rich Rayleigh azure -> deep cobalt -> black space
+      const wInner = innerRim * 0.62;
+      const wMid = midGlow * 0.52;
+      const wOuter = outerHalo * 0.28;
+      const wSum = Math.max(0.0001, wInner + wMid + wOuter);
+
+      let cr = (210 * wInner + 66 * wMid + 18 * wOuter) / wSum;
+      let cg = (239 * wInner + 162 * wMid + 74 * wOuter) / wSum;
+      let cb = (255 * wInner + 255 * wMid + 196 * wOuter) / wSum;
+
+      // Subtle warm golden atmospheric scatter right at the day/night terminator arc
+      const termMix = terminator * innerRim * 0.34;
+      cr = cr * (1.0 - termMix) + 255 * termMix;
+      cg = cg * (1.0 - termMix) + 196 * termMix;
+      cb = cb * (1.0 - termMix) + 138 * termMix;
+
+      d[idx] = Math.round(Math.min(255, cr));
+      d[idx + 1] = Math.round(Math.min(255, cg));
+      d[idx + 2] = Math.round(Math.min(255, cb));
+      d[idx + 3] = Math.round(Math.max(0.0, Math.min(1.0, density)) * 242);
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -556,47 +623,47 @@ function tslFireFbm(coord) {
 }
 
 /**
- * Creates a soft Fresnel Rayleigh Atmospheric Limb shader locked to MASTER_SUN_VEC
- * so Earth's glowing blue-gold rim matches the unified single sun (zero hard ring!).
+ * Creates a lightweight FrontSide Fresnel inner-surface Rayleigh veil hugging
+ * Earth's curved horizon. Wrapped in try/catch and returns null on fallback
+ * so a flat solid blue sphere is NEVER rendered on mobile!
  */
-function createRayleighAtmosphereMaterial(uSpaceFade, isMobile = false) {
-  if (!isMobile) {
-    try {
-      const N = normalize(normalWorld);
-      const V = normalize(cameraPosition.sub(positionWorld));
-      const sunDir = vec3(MASTER_SUN_VEC.x, MASTER_SUN_VEC.y, MASTER_SUN_VEC.z);
+function createInnerSurfaceLimbMaterial(uSpaceFade) {
+  try {
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const sunDir = vec3(MASTER_SUN_VEC.x, MASTER_SUN_VEC.y, MASTER_SUN_VEC.z);
 
-      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      const limbRim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.4));
-      const outerSoft = smoothstep(0.0, 0.24, ndv);
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const limbRim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.8));
+    const sunLit = smoothstep(-0.30, 0.58, dot(N, sunDir));
+    const terminator = smoothstep(-0.22, 0.08, dot(N, sunDir)).mul(
+      float(1.0).sub(smoothstep(0.08, 0.42, dot(N, sunDir)))
+    );
 
-      const sunLit = smoothstep(-0.28, 0.55, dot(N, sunDir));
-      const terminator = smoothstep(-0.22, 0.08, dot(N, sunDir)).mul(
-        float(1.0).sub(smoothstep(0.08, 0.42, dot(N, sunDir)))
-      );
+    const cBlue = vec3(0.32, 0.68, 1.0);
+    const cGold = vec3(1.0, 0.68, 0.40);
+    const col = mix(cBlue, cGold, terminator.mul(0.42));
+    const alpha = clamp(
+      limbRim.mul(float(0.10).add(sunLit.mul(0.62))).mul(uSpaceFade),
+      0.0,
+      0.66
+    );
 
-      const cBlue = vec3(0.28, 0.64, 1.0);
-      const cGold = vec3(1.0, 0.66, 0.36);
-      const col = mix(cBlue, cGold, terminator.mul(0.55));
-      const alpha = clamp(
-        limbRim.mul(outerSoft).mul(float(0.14).add(sunLit.mul(0.76))).mul(uSpaceFade),
-        0.0,
-        0.78
-      );
-
-      const mat = new THREE.MeshBasicNodeMaterial({
-        transparent: true,
-        depthWrite: false,
-        side: THREE.BackSide,
-        blending: THREE.AdditiveBlending,
-        fog: false
-      });
-      mat.colorNode = col.mul(1.25);
-      mat.opacityNode = alpha;
-      return { mat, isTsl: true };
-    } catch (err) {
-      console.warn('[spaceDataCenter] Rayleigh TSL fallback active:', err);
-    }
+    const mat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    mat.colorNode = col.mul(1.18);
+    mat.opacityNode = alpha;
+    return mat;
+  } catch (err) {
+    console.warn('[spaceDataCenter] Inner Rayleigh veil skipped cleanly:', err);
+    return null;
+  }
+}
   }
 
   return {
@@ -966,7 +1033,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     emissiveIntensity: 0.16
   });
   const earthMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius, isMobile ? 64 : 128, isMobile ? 48 : 96),
+    new THREE.SphereGeometry(earthRadius, isMobile ? 96 : 128, isMobile ? 64 : 96),
     earthMat
   );
   earthGroup.add(earthMesh);
@@ -979,42 +1046,42 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     roughness: 0.94
   });
   const cloudMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius + 2.4, isMobile ? 48 : 96, isMobile ? 36 : 72),
+    new THREE.SphereGeometry(earthRadius + 2.4, isMobile ? 72 : 96, isMobile ? 48 : 72),
     cloudMat
   );
+  cloudMesh.renderOrder = 1;
   earthGroup.add(cloudMesh);
 
   const uSpaceFade = uniform(1.0);
-  const atmoBundle = createRayleighAtmosphereMaterial(uSpaceFade, isMobile);
-  const atmoMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius + 15.5, 48, 36),
-    atmoBundle.mat
-  );
-  earthGroup.add(atmoMesh);
 
-  // Progressive ESRI World Imagery Earth Streaming (Zoom 2 -> 3 -> 4 Asia/Himalaya)
-  (async () => {
-    try {
-      const z2 = await streamEsriEarthZoom(
-        earthTexBundle.dayCv,
-        earthTexBundle.dayTex,
-        2,
-        () => isDisposed
-      );
-      if (isDisposed) return;
-      if (z2 > 0) {
-        updateEarthRoughnessFromSatellite(
-          earthTexBundle.dayCv,
-          earthTexBundle.roughCv,
-          earthTexBundle.roughTex
-        );
-      }
+  // Inner FrontSide Fresnel atmospheric haze across Earth's curved surface (zero solid ring!)
+  const innerLimbMat = createInnerSurfaceLimbMaterial(uSpaceFade);
+  if (innerLimbMat) {
+    const innerLimbMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(earthRadius + 1.15, isMobile ? 72 : 96, isMobile ? 48 : 72),
+      innerLimbMat
+    );
+    innerLimbMesh.renderOrder = 2;
+    earthGroup.add(innerLimbMesh);
+  }
 
-      const z3 = await streamEsriEarthZoom(
-        earthTexBundle.dayCv,
-        earthTexBundle.dayTex,
-        3,
-        () => isDisposed
+  // Exact Analytical Perspective Outer Rayleigh Horizon Halo (100% Mobile & Desktop Safe!)
+  const atmoHaloTex = createEarthRayleighHaloTexture();
+  const atmoHaloMat = new THREE.MeshBasicMaterial({
+    map: atmoHaloTex,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.92,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthTest: true,
+    depthWrite: false,
+    fog: false
+  });
+  const atmoHaloMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), atmoHaloMat);
+  atmoHaloMesh.frustumCulled = false;
+  atmoHaloMesh.renderOrder = 2;
+  spaceGroup.add(atmoHaloMesh);
       );
       if (isDisposed) return;
       if (z3 > 0) {
@@ -1352,13 +1419,63 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const alignDummy = new THREE.Object3D();
   const tmpVelNorm = new THREE.Vector3();
   const tmpDroneQuat = new THREE.Quaternion();
+  const tmpCamToEarth = new THREE.Vector3();
+  const tmpSunProj = new THREE.Vector3();
+  const tmpHaloUp = new THREE.Vector3();
+  const tmpHaloBasis = new THREE.Matrix4();
+
+  /**
+   * Places the 1024×1024 exponential Rayleigh Halo onto Earth's exact analytical
+   * perspective horizon plane facing the camera, rotated so its sunlit arc tracks
+   * MASTER_SUN_VEC cleanly on both mobile portrait and desktop widescreen!
+   */
+  function updateEarthAtmosphere(cameraPos, sf) {
+    if (!cameraPos || sf <= 0.01) {
+      atmoHaloMesh.scale.setScalar(0.0001);
+      atmoHaloMat.opacity = 0.0;
+      return;
+    }
+
+    tmpCamToEarth.subVectors(cameraPos, earthGroup.position);
+    const dist = tmpCamToEarth.length();
+    if (dist <= earthRadius + 2.5) {
+      atmoHaloMesh.scale.setScalar(0.0001);
+      atmoHaloMat.opacity = 0.0;
+      return;
+    }
+
+    tmpCamToEarth.divideScalar(dist); // unit vector u from Earth center -> camera
+    const rRatio = earthRadius / dist;
+    const planeDistFromCenter = earthRadius * rRatio; // R^2 / d
+    const horizonRadius = earthRadius * Math.sqrt(Math.max(0.0001, 1.0 - rRatio * rRatio));
+
+    atmoHaloMesh.position
+      .copy(earthGroup.position)
+      .addScaledVector(tmpCamToEarth, planeDistFromCenter);
+
+    // Align halo's local +X axis toward projected MASTER_SUN_VEC and +Z toward camera
+    const sunDotU = MASTER_SUN_VEC.dot(tmpCamToEarth);
+    tmpSunProj.copy(MASTER_SUN_VEC).addScaledVector(tmpCamToEarth, -sunDotU);
+    if (tmpSunProj.lengthSq() < 0.0001) {
+      tmpSunProj.set(1, 0, 0);
+    } else {
+      tmpSunProj.normalize();
+    }
+    tmpHaloUp.crossVectors(tmpCamToEarth, tmpSunProj).normalize();
+    tmpHaloBasis.makeBasis(tmpSunProj, tmpHaloUp, tmpCamToEarth);
+    atmoHaloMesh.quaternion.setFromRotationMatrix(tmpHaloBasis);
+
+    // Horizon circle sits at rEdge = 0.76 of texture half-size -> exact scale = r_h / 0.76
+    const planeHalfSize = horizonRadius / 0.76;
+    atmoHaloMesh.scale.set(planeHalfSize, planeHalfSize, 1.0);
+    atmoHaloMat.opacity = 0.92 * sf;
+  }
 
   // --------------------------------------------------------------------------
   // 5E. LIFECYCLE CONTROLLERS (100% API-COMPATIBLE WITH main.js)
   // --------------------------------------------------------------------------
   function updateIdle({ dt, t, cameraPos, chargeProgress }) {
     void t;
-    void cameraPos;
     spaceGroup.scale.setScalar(1.0);
     reentryRig.scale.setScalar(0.0001);
     bayGroup.position.copy(dockBase);
@@ -1371,9 +1488,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     earthMesh.rotation.y += dt * 0.012;
     cloudMesh.rotation.y += dt * 0.018;
     uSpaceFade.value = 1.0;
-    if (!atmoBundle.isTsl) {
-      atmoBundle.mat.opacity = 0.22 + chargeProgress * 0.06;
-    }
+    updateEarthAtmosphere(cameraPos, 1.0);
     orbitalSunMat.opacity = 0.52 + chargeProgress * 0.10;
   }
 
@@ -1394,7 +1509,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     cloudBreach,
     spaceFade
   }) {
-    void cameraPos;
     void plungeProgress;
     void reentryBackdrop;
     void snowWindIntensity;
@@ -1405,9 +1519,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     spaceGroup.scale.setScalar(sf > 0.01 ? 1.0 : 0.0001);
     uSpaceFade.value = sf;
-    if (!atmoBundle.isTsl) {
-      atmoBundle.mat.opacity = 0.24 * sf;
-    }
+    updateEarthAtmosphere(cameraPos, sf);
     orbitalSunMat.opacity = 0.56 * sf;
     starMat.opacity = 0.80 * sf;
 
@@ -1588,6 +1700,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       earthTexBundle.dayTex.dispose();
       earthTexBundle.roughTex.dispose();
       earthTexBundle.cloudTex.dispose();
+      atmoHaloTex.dispose();
       serverWallTex.dispose();
       bannerTex.dispose();
       flameTex.dispose();
