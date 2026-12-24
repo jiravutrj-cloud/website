@@ -87,13 +87,14 @@ function mapProgressToSplineU(pIn) {
 }
 
 const ORBITAL_DESCENT_KNOTS = [
-  { m: 0.00, s: 0.000, d: 0.72 },
-  { m: 0.12, s: 0.168, d: 1.05 },
-  { m: 0.34, s: 0.340, d: 0.74 },
-  { m: 0.55, s: 0.515, d: 0.84 },
-  { m: 0.72, s: 0.680, d: 1.05 },
+  { m: 0.00, s: 0.000, d: 0.08 },
+  { m: 0.06, s: 0.022, d: 0.65 },
+  { m: 0.16, s: 0.148, d: 1.12 },
+  { m: 0.36, s: 0.345, d: 0.78 },
+  { m: 0.56, s: 0.525, d: 0.85 },
+  { m: 0.73, s: 0.695, d: 1.02 },
   { m: 0.88, s: 0.885, d: 0.86 },
-  { m: 1.00, s: 1.000, d: 0.44 }
+  { m: 1.00, s: 1.000, d: 0.42 }
 ];
 
 function mapOrbitalDescentS(mIn) {
@@ -419,16 +420,16 @@ export function createCameraDirector({
 
     let takeoffStage = 'dock_release';
     let bandIdx = 0;
-    if (u < 0.14) {
+    if (u < 0.16) {
       takeoffStage = 'dock_release';
       bandIdx = 0;
-    } else if (u < 0.34) {
+    } else if (u < 0.36) {
       takeoffStage = 'orbital_wide';
       bandIdx = 1;
-    } else if (u < 0.55) {
+    } else if (u < 0.56) {
       takeoffStage = 'wing_hardmount';
       bandIdx = 2;
-    } else if (u < 0.72) {
+    } else if (u < 0.73) {
       takeoffStage = 'telephoto_meteor';
       bandIdx = 3;
     } else if (u < 0.88) {
@@ -442,18 +443,18 @@ export function createCameraDirector({
     const isHardCut = lastTakeoffBand !== -1 && lastTakeoffBand !== bandIdx && bandIdx <= 4;
     lastTakeoffBand = bandIdx;
 
-    const clampRetract = smoother01(u / 0.075);
-    const plungeProgress = smoother01((u - 0.12) / 0.78);
+    const clampRetract = smoother01((u - 0.015) / 0.065);
+    const plungeProgress = smoother01((u - 0.14) / 0.76);
 
-    const jetRampIn = smoother01((u - 0.03) / 0.055);
-    const jetShutdown = 1.0 - smoother01((u - 0.205) / 0.050);
+    const jetRampIn = smoother01((u - 0.035) / 0.055);
+    const jetShutdown = 1.0 - smoother01((u - 0.225) / 0.050);
     const jetPower = clamp01(jetRampIn * jetShutdown);
 
-    const rollT = smoother01((u - 0.145) / 0.140);
+    const rollT = smoother01((u - 0.17) / 0.135);
     const orbitalBarrelRoll = rollT * Math.PI * 2.0;
 
-    const aoaIn = smoother01((u - 0.23) / 0.085);
-    const aoaOut = 1.0 - smoother01((u - 0.71) / 0.125);
+    const aoaIn = smoother01((u - 0.25) / 0.085);
+    const aoaOut = 1.0 - smoother01((u - 0.72) / 0.125);
     const aoaFactor = clamp01(aoaIn * aoaOut);
     const aoaDegrees = aoaFactor * 36.0;
     const divePitchOffset = -((aoaDegrees * Math.PI) / 180.0) + (1.0 - aoaFactor) * 0.06;
@@ -461,28 +462,28 @@ export function createCameraDirector({
     const flareBank = Math.sin(clamp01((u - 0.74) / 0.18) * Math.PI) * -0.14;
     const rollRad = orbitalBarrelRoll + flareBank;
 
-    const heatIn = smoother01((u - 0.27) / 0.09);
-    const heatOut = 1.0 - smoother01((u - 0.69) / 0.11);
+    const heatIn = smoother01((u - 0.29) / 0.09);
+    const heatOut = 1.0 - smoother01((u - 0.70) / 0.11);
     const reentryHeat = clamp01(heatIn * heatOut);
     const meteorTail = clamp01(
-      smoother01((u - 0.30) / 0.10) * (1.0 - smoother01((u - 0.71) / 0.10))
+      smoother01((u - 0.32) / 0.10) * (1.0 - smoother01((u - 0.72) / 0.10))
     );
     const plasmaTempC = reentryHeat * 1840.0;
 
     const sonicShock =
-      sineInOut01((u - 0.72) / 0.045) * (1.0 - sineInOut01((u - 0.79) / 0.055));
-    const propBlend = smoother01((u - 0.70) / 0.16);
+      sineInOut01((u - 0.73) / 0.045) * (1.0 - sineInOut01((u - 0.80) / 0.055));
+    const propBlend = smoother01((u - 0.71) / 0.15);
     const airbrakeDeploy = clamp01(
-      sineInOut01((u - 0.73) / 0.06) * (1.0 - sineInOut01((u - 0.88) / 0.09)) * 0.92
+      sineInOut01((u - 0.74) / 0.06) * (1.0 - sineInOut01((u - 0.88) / 0.09)) * 0.92
     );
-    const snowWindIntensity = clamp01(smoother01((u - 0.74) / 0.14) * 0.85);
+    const snowWindIntensity = clamp01(smoother01((u - 0.75) / 0.14) * 0.85);
     const cloudBreach =
-      sineInOut01((u - 0.76) / 0.05) * (1.0 - sineInOut01((u - 0.84) / 0.06));
+      sineInOut01((u - 0.77) / 0.05) * (1.0 - sineInOut01((u - 0.85) / 0.06));
     const cloudRushEnv = cloudBreach * 0.78;
     const aeroLoadG = 1.0 + reentryHeat * 2.4 + airbrakeDeploy * 1.1;
 
-    const spaceFade = 1.0 - smoother01((u - 0.72) / 0.15);
-    const everestReveal = smoother01((u - 0.70) / 0.18);
+    const spaceFade = 1.0 - smoother01((u - 0.73) / 0.15);
+    const everestReveal = smoother01((u - 0.71) / 0.17);
     const reentryBackdrop = reentryHeat;
     const mistOpacity = cloudBreach * 0.36;
 
@@ -490,17 +491,18 @@ export function createCameraDirector({
     let camRollGoal = 0.0;
 
     if (takeoffStage === 'dock_release') {
-      const subU = clamp01(u / 0.14);
+      const subU = clamp01(u / 0.16);
+      const glideTrack = smoother01(subU);
       orbitalDiveCamPos.set(
-        takeoffStartCamPos.x * (1.0 - subU * 0.35),
-        takeoffStartCamPos.y + subU * 0.25,
-        takeoffStartCamPos.z - subU * 4.5
+        takeoffStartCamPos.x * (1.0 - glideTrack * 0.35),
+        takeoffStartCamPos.y + glideTrack * 0.32,
+        takeoffStartCamPos.z - glideTrack * 9.5
       );
       orbitalDiveLookPos.copy(droneWorldPos);
-      orbitalDiveLookPos.z -= 2.5;
-      goalFov = 40.0 + subU * 4.0;
+      orbitalDiveLookPos.z -= 3.2;
+      goalFov = 39.0 + glideTrack * 4.5;
     } else if (takeoffStage === 'orbital_wide') {
-      const subU = clamp01((u - 0.14) / 0.20);
+      const subU = clamp01((u - 0.16) / 0.20);
       const distOut = 9.2 + portraitT * 2.4 + subU * 2.8;
       orbitalDiveCamPos
         .copy(droneWorldPos)
@@ -513,7 +515,7 @@ export function createCameraDirector({
         .addScaledVector(diveUp, -0.35);
       goalFov = 35.0;
     } else if (takeoffStage === 'wing_hardmount') {
-      const subU = clamp01((u - 0.34) / 0.21);
+      const subU = clamp01((u - 0.36) / 0.20);
       tmpAirframeObj.position.copy(droneWorldPos);
       tmpAirframeObj.lookAt(droneLookTarget);
       tmpAirframeObj.rotateX(divePitchOffset);
@@ -535,7 +537,7 @@ export function createCameraDirector({
       orbitalDiveCamPos.y += Math.cos(t * 53.0) * vibe;
       goalFov = 45.0;
     } else if (takeoffStage === 'telephoto_meteor') {
-      const subU = clamp01((u - 0.55) / 0.17);
+      const subU = clamp01((u - 0.56) / 0.17);
       const panOffset = (subU - 0.5) * 14.0;
       orbitalDiveCamPos
         .copy(droneWorldPos)
@@ -547,7 +549,7 @@ export function createCameraDirector({
         .addScaledVector(diveTangent, -3.2);
       goalFov = 19.5;
     } else if (takeoffStage === 'aerobrake_flare') {
-      const subU = clamp01((u - 0.72) / 0.16);
+      const subU = clamp01((u - 0.73) / 0.15);
       orbitalDiveCamPos
         .copy(droneWorldPos)
         .addScaledVector(diveRight, (6.4 - subU * 4.6) * (1.0 - portraitT * 0.25))
