@@ -7,8 +7,10 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — WebGPU Ultra Core & TSL Post-FX)
  * Purpose : Initializes Three.js WebGPURenderer (with automatic WebGL2 backend
- *           resilience), 2048px PCF soft shadows, TSL Bloom + Act Color Grading
- *           post-processing pipeline, responsive FOV helpers, and Error Boundary.
+ *           resilience), 2048px PCF soft shadows (±3.8 Stealth Valkyrie frustum),
+ *           Unified Single-Sun IMAX Lighting Rig (locked to Mount Everest DEM
+ *           shadows across Orbit, Re-Entry, Everest & Aurora), TSL Bloom + Act
+ *           Color Grading post-processing pipeline, and Error Boundary.
  * ============================================================================
  */
 
@@ -25,13 +27,20 @@ import {
   dot,
   length,
   smoothstep,
-  max
+  max,
+  min
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QUALITY_PROFILES } from '../config.js';
 
 // ============================================================================
-// 1. RESPONSIVE VIEWPORT & PORTRAIT-SAFE FOV HELPERS
+// 1. UNIFIED MASTER SUN DIRECTION (IDENTICAL ACROSS ORBIT, EARTH & EVEREST DEM)
+//    Low-angle West-Southwest Himalayan solar vector: (+0.76, +0.27, -0.34)
+// ============================================================================
+export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
+
+// ============================================================================
+// 2. RESPONSIVE VIEWPORT & PORTRAIT-SAFE FOV HELPERS
 // ============================================================================
 
 /**
@@ -46,7 +55,7 @@ export function getViewportAspect(hostEl) {
 }
 
 /**
- * Smoothly widens vertical FOV on portrait mobile viewports so the drone
+ * Smoothly widens vertical FOV on portrait mobile viewports so the spacecraft
  * and IMAX mountain frames never clip at the left/right edges.
  * @param {number} baseFov
  * @param {HTMLElement} hostEl
@@ -60,7 +69,7 @@ export function getResponsiveFov(baseFov, hostEl) {
 }
 
 // ============================================================================
-// 2. NON-BLOCKING LIQUID-GLASS ERROR BOUNDARY (ZERO alert())
+// 3. NON-BLOCKING LIQUID-GLASS ERROR BOUNDARY (ZERO alert())
 // ============================================================================
 
 /**
@@ -101,7 +110,7 @@ export function showEngineErrorBoundary(title, detail, lang = 'th') {
 }
 
 // ============================================================================
-// 3. WEBGPU ULTRA RENDERER, TSL POST-PROCESSING & HIMALAYAN LIGHT RIG
+// 4. WEBGPU ULTRA RENDERER, TSL POST-PROCESSING & UNIFIED IMAX LIGHT RIG
 // ============================================================================
 
 /**
@@ -118,14 +127,14 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const profile = state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
 
   // --------------------------------------------------------------------------
-  // 3A. Scene, Cameras & WebGPURenderer Initialization
+  // 4A. Scene, Cameras & WebGPURenderer Initialization
   // --------------------------------------------------------------------------
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b1a3d);
+  scene.background = new THREE.Color(0x040914);
 
   const initFov = getResponsiveFov(40, hostEl);
-  const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.1, 1100);
-  const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 1100);
+  const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.1, 1200);
+  const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 1200);
 
   const renderer = new THREE.WebGPURenderer({
     antialias: true,
@@ -148,7 +157,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const gpuBackendLabel = isWebGPU ? 'WEBGPU' : 'WEBGL2';
   state.gpuBackend = gpuBackendLabel;
 
-  // Reflect actual active GPU backend in bottom telemetry HUD
   const gpuBadge = document.getElementById('gpuBackendReadout');
   if (gpuBadge) {
     gpuBadge.textContent = gpuBackendLabel;
@@ -163,34 +171,71 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 3B. Physically-Grounded Himalayan Lighting & 2048px Self-Shadow Rig
+  // 4B. Unified Single-Sun IMAX Lighting & Expanded ±3.8 Self-Shadow Rig
+  //     Key Light (sunLight) NEVER flips sides — always locked to UNIFIED_SUN_DIR!
+  //     Bounce Light (fillLight) dynamically shifts between:
+  //       • Low Earth Orbit: Earthshine Rayleigh Blue from below (-Y)
+  //       • NASA Re-Entry:   Incandescent 1,800°C Plasma Under-Bounce from below
+  //       • Mount Everest:   Alpine Snow Albedo + Opposite Sapphire Sky Bounce
+  //       • Polar Aurora:    Stratospheric Emerald-Cyan Aurora Fill
   // --------------------------------------------------------------------------
-  const hemiLight = new THREE.HemisphereLight(0x7ca6d8, 0x1c3152, 0.74);
+  const hemiLight = new THREE.HemisphereLight(0x7aa4d6, 0x20385c, 0.72);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xffcb9c, 1.82);
-  sunLight.position.set(8.0, 20.0, 92.0);
+  const sunLight = new THREE.DirectionalLight(0xffcfa0, 2.05);
+  sunLight.position.copy(UNIFIED_SUN_DIR).multiplyScalar(12.0);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
   sunLight.shadow.camera.near = 1.0;
-  sunLight.shadow.camera.far = 24.0;
-  sunLight.shadow.camera.left = -3.0;
-  sunLight.shadow.camera.right = 3.0;
-  sunLight.shadow.camera.top = 3.0;
-  sunLight.shadow.camera.bottom = -3.0;
-  sunLight.shadow.bias = -0.0006;
-  sunLight.shadow.normalBias = 0.016;
+  sunLight.shadow.camera.far = 28.0;
+  // Expanded ±3.8 shadow frustum covers Stealth Valkyrie's wide cranked-kite wings,
+  // 36° NASA AoA nose-up attitude, and 48° deployed dorsal airbrake with zero clipping!
+  sunLight.shadow.camera.left = -3.8;
+  sunLight.shadow.camera.right = 3.8;
+  sunLight.shadow.camera.top = 3.8;
+  sunLight.shadow.camera.bottom = -3.8;
+  sunLight.shadow.bias = -0.0005;
+  sunLight.shadow.normalBias = 0.018;
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  const fillLight = new THREE.DirectionalLight(0x5288c4, 0.54);
-  fillLight.position.set(-7.0, 3.0, 6.0);
+  // Physically-grounded secondary environmental bounce light (Earthshine / Plasma / Snow)
+  const fillLight = new THREE.DirectionalLight(0x5a8ec8, 0.56);
+  fillLight.position.set(-6.0, -3.5, 4.0);
   scene.add(fillLight);
+  scene.add(fillLight.target);
 
-  const activeSunDir = new THREE.Vector3(0.74, 0.44, -0.34).normalize();
+  const activeSunDir = UNIFIED_SUN_DIR.clone();
+
+  // Pre-allocated scratch colors & vectors (ZERO per-frame GC allocations)
+  const cSunAlpenglow = new THREE.Color(0xffcfa0);
+  const cSunAlpineDay = new THREE.Color(0xf2f7ff);
+  const cSunVacuum = new THREE.Color(0xfffaf2);
+  const cSunAurora = new THREE.Color(0x7be8e6);
+
+  const cHemiSkyEverest = new THREE.Color(0x7ca6d8);
+  const cHemiSkyCobalt = new THREE.Color(0x6394d4);
+  const cHemiSkySpace = new THREE.Color(0x162a48);
+  const cHemiSkyAurora = new THREE.Color(0x2e8cb0);
+
+  const cHemiGndSnow = new THREE.Color(0x3a567d);
+  const cHemiGndSpace = new THREE.Color(0x1e4d82); // Cool Rayleigh Earthshine from below
+  const cHemiGndPlasma = new THREE.Color(0x9a3d14); // Warm 1,800°C plasma under-bounce
+  const cHemiGndAurora = new THREE.Color(0x0b2238);
+
+  const cFillSnowSky = new THREE.Color(0x6fa0d6);
+  const cFillEarthshine = new THREE.Color(0x3894e8);
+  const cFillPlasma = new THREE.Color(0xff7e30);
+  const cFillAurora = new THREE.Color(0x38bdf8);
+
+  const tmpSunCol = new THREE.Color();
+  const tmpHemiSky = new THREE.Color();
+  const tmpHemiGnd = new THREE.Color();
+  const tmpFillCol = new THREE.Color();
+  const tmpFillOffset = new THREE.Vector3();
 
   // --------------------------------------------------------------------------
-  // 3C. TSL Post-Processing Graph (Bloom + Act Color Grading + Filmic Vignette)
+  // 4C. TSL Post-Processing Graph (Bloom + Act Color Grading + Filmic Vignette)
   // --------------------------------------------------------------------------
   let postProcessing = null;
   let bloomPass = null;
@@ -203,7 +248,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     const scenePass = pass(scene, camera);
     const sceneColor = scenePass.getTextureNode('output');
 
-    // HDR Selective Bloom (Highlights on Diamond Heart, Aurora & AI Cyan Visor)
     bloomPass = bloom(
       sceneColor,
       profile.bloomStrength,
@@ -211,27 +255,26 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       profile.bloomThreshold
     );
 
-    // Combine scene color + soft selective bloom
     const combined = sceneColor.rgb.add(bloomPass.rgb);
 
     // Subtle IMAX S-Curve Vibrance & Per-Act Atmospheric Grading
     const luma = dot(combined, vec3(0.2126, 0.7152, 0.0722));
-    const vibrant = mix(vec3(luma), combined, float(1.10));
+    const vibrant = mix(vec3(luma), combined, float(1.09));
 
-    // Sunset Peach warmth vs. Crisp High-Altitude Cobalt tint
     const actTint = mix(
-      vec3(0.97, 1.00, 1.04),
-      vec3(1.03, 0.99, 0.96),
+      vec3(0.975, 1.00, 1.035),
+      vec3(1.03, 0.992, 0.962),
       uWarmGrade.mul(0.65)
     );
     let graded = vibrant.mul(actTint);
 
-    // Subtle emerald-cyan lift in shadows during Stratosphere Polar Aurora act
+    // Subtle emerald-cyan shadow lift during Stratosphere Polar Aurora act
+    const safeLuma = min(float(1.0), max(float(0.0), luma));
     graded = graded.add(
-      vec3(-0.006, 0.014, 0.020).mul(uAuroraGrade).mul(float(1.0).sub(luma.clamp(0.0, 1.0)))
+      vec3(-0.005, 0.013, 0.019).mul(uAuroraGrade).mul(float(1.0).sub(safeLuma))
     );
 
-    // Soft highlight roll-off to keep Everest snow crisp without flat white clipping
+    // Soft filmic highlight roll-off to keep Everest snow & solar glints crisp without whiteout
     const safeCol = max(vec3(0.0), graded);
     const softRoll = safeCol.div(
       vec3(1.0).add(max(safeCol.sub(vec3(0.86)), vec3(0.0)).mul(0.42))
@@ -250,7 +293,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 3D. Dynamic Quality Profile Switcher (ULTRA <-> HIGH)
+  // 4D. Dynamic Quality Profile Switcher (ULTRA <-> HIGH)
   // --------------------------------------------------------------------------
   function applyQualityProfile(isUltra) {
     state.ultra = Boolean(isUltra);
@@ -262,7 +305,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       hostEl.clientHeight || window.innerHeight || 768
     );
 
-    // Dynamically update directional shadow map resolution (2048px <-> 1024px)
     if (sunLight.shadow.mapSize.width !== nextProfile.shadowMapSize) {
       sunLight.shadow.mapSize.set(nextProfile.shadowMapSize, nextProfile.shadowMapSize);
       if (sunLight.shadow.map) {
@@ -282,51 +324,88 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 3E. Physically-Matched Act Lighting & Drone Self-Shadow Frustum Tracker
+  // 4E. Unified Single-Sun IMAX Lighting & Self-Shadow Frustum Tracker
+  //     Maintains 100% consistent solar azimuth/elevation across every act
+  //     while adapting light quality to Vacuum, Plasma Re-Entry, Everest & Aurora.
   // --------------------------------------------------------------------------
-  function updateActLighting({ dronePos, sunsetStr = 1.0, auroraEnv = 0.0 }) {
-    const sx = 0.72 * sunsetStr + -0.64 * (1.0 - sunsetStr);
-    const sy = 0.44 * sunsetStr + 0.54 * (1.0 - sunsetStr);
-    const sz = -0.36 * sunsetStr + 0.54 * (1.0 - sunsetStr);
-    activeSunDir.set(sx, sy, sz).normalize();
+  function updateActLighting({
+    dronePos = null,
+    sunsetStr = 1.0,
+    auroraEnv = 0.0,
+    spaceMode = 0.0,
+    reentryHeat = 0.0,
+    darkFactor = 0.0
+  } = {}) {
+    const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
+    const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
+    const spc = Math.max(0.0, Math.min(1.0, spaceMode));
+    const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
+    const dark = Math.max(0.0, Math.min(1.0, darkFactor));
 
-    if (sunsetStr > 0.35) {
-      sunLight.color.setHex(0xffc999);
-      sunLight.intensity = 1.80;
-      hemiLight.color.setHex(0x7ca6d8);
-      hemiLight.groundColor.setHex(0x20385c);
-      hemiLight.intensity = 0.72;
-      fillLight.color.setHex(0x5a8ec8);
-      fillLight.intensity = 0.52;
-    } else if (auroraEnv > 0.25) {
-      sunLight.color.setHex(0x88f0e8);
-      sunLight.intensity = 1.58;
-      hemiLight.color.setHex(0x3898b8);
-      hemiLight.groundColor.setHex(0x0c243c);
-      hemiLight.intensity = 0.66;
-      fillLight.color.setHex(0x38bdf8);
-      fillLight.intensity = 0.70;
-    } else {
-      sunLight.color.setHex(0xe8f3ff);
-      sunLight.intensity = 1.72;
-      hemiLight.color.setHex(0x6b9ad4);
-      hemiLight.groundColor.setHex(0x233c62);
-      hemiLight.intensity = 0.70;
-      fillLight.color.setHex(0x5084c4);
-      fillLight.intensity = 0.54;
-    }
+    // Sun direction stays strictly locked to UNIFIED_SUN_DIR — NEVER flips across the sky!
+    activeSunDir.copy(UNIFIED_SUN_DIR);
 
-    // Keep tight 2048px shadow frustum locked onto the AERO-AI X1 drone for razor-sharp self-shadows
+    // 1. Key Sun Color & Intensity (Everest Alpenglow -> Alpine Day -> Vacuum White -> Aurora Dim)
+    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
+    tmpSunCol.lerp(cSunVacuum, spc * 0.92);
+    tmpSunCol.lerp(cSunAurora, aur * 0.70);
+    sunLight.color.copy(tmpSunCol);
+
+    const baseSunInt = 1.92 + sunS * 0.20 + spc * 0.42;
+    sunLight.intensity = baseSunInt * (1.0 - dark * 0.74) + aur * 0.35;
+
+    // 2. Hemisphere Ambient (Sharp vacuum shadow contrast in orbit -> Luminous snow fill on Everest)
+    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
+    tmpHemiSky.lerp(cHemiSkySpace, spc);
+    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.85);
+
+    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
+    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.92);
+    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.78);
+
+    hemiLight.color.copy(tmpHemiSky);
+    hemiLight.groundColor.copy(tmpHemiGnd);
+    hemiLight.intensity =
+      (0.76 * (1.0 - spc) + 0.24 * spc + heat * 0.28) * (1.0 - dark * 0.42) + aur * 0.22;
+
+    // 3. Secondary Environmental Bounce Light (Snow Bounce -> Earthshine -> Plasma Under-Bounce)
+    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
+    tmpFillCol.lerp(cFillPlasma, heat * 0.95);
+    tmpFillCol.lerp(cFillAurora, aur * 0.85);
+    fillLight.color.copy(tmpFillCol);
+
+    fillLight.intensity =
+      0.56 * (1.0 - spc * 0.25) +
+      spc * 0.48 +
+      heat * 1.15 +
+      aur * 0.32 -
+      dark * 0.20;
+    fillLight.intensity = Math.max(0.18, fillLight.intensity);
+
+    // Reposition bounce light physically:
+    //   • Everest: opposite sky & snow reflection (-X, -Y, +Z)
+    //   • Space/Earthshine: straight up from curved Earth below (-Y, -Z)
+    //   • Re-Entry Plasma: upward & forward from incandescent bow-shock beneath nose (-Y, +Z)
+    tmpFillOffset.set(
+      -6.2 * (1.0 - spc) + 0.4 * spc,
+      -2.8 * (1.0 - spc) - 6.8 * spc - 2.4 * heat,
+      3.6 * (1.0 - spc) - 3.2 * spc + 4.8 * heat
+    );
+
+    // 4. Lock tight 2048px Self-Shadow Frustum onto Valkyrie (aligned to UNIFIED_SUN_DIR!)
     if (dronePos) {
       sunLight.target.position.copy(dronePos);
-      sunLight.position.copy(dronePos).addScaledVector(activeSunDir, 9.5);
+      sunLight.position.copy(dronePos).addScaledVector(activeSunDir, 11.5);
       sunLight.target.updateMatrixWorld();
-      fillLight.position.set(dronePos.x - 6.0, dronePos.y + 2.5, dronePos.z + 6.0);
+
+      fillLight.target.position.copy(dronePos);
+      fillLight.position.copy(dronePos).add(tmpFillOffset);
+      fillLight.target.updateMatrixWorld();
     }
   }
 
   // --------------------------------------------------------------------------
-  // 3F. Unified Frame Render (TSL PostProcessing in Ultra / Direct in High)
+  // 4F. Unified Frame Render (TSL PostProcessing in Ultra / Direct in High)
   // --------------------------------------------------------------------------
   function renderFrame({ darkFactor = 0.0, auroraEnv = 0.0, warmGrade = 1.0 } = {}) {
     if (state.ultra && postProcessing && bloomPass) {
@@ -334,7 +413,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       uAuroraGrade.value = auroraEnv;
       uDarkFactor.value = darkFactor;
 
-      // Adapt bloom threshold & strength smoothly as we transition from snow into obsidian diamond act
       bloomPass.threshold.value = 0.88 - darkFactor * 0.20;
       bloomPass.strength.value = Math.min(0.42, 0.16 + auroraEnv * 0.14 + darkFactor * 0.20);
       postProcessing.render();
@@ -344,7 +422,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 3G. Responsive Resize & Clean Resource Teardown
+  // 4G. Responsive Resize & Clean Resource Teardown
   // --------------------------------------------------------------------------
   function resize() {
     const w = hostEl.clientWidth || window.innerWidth || 1024;
