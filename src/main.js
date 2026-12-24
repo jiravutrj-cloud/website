@@ -16,8 +16,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 21:50';
-const MODULE_CACHE_VER = `?v=20261224-2150-${Date.now()}`;
+const BUILD_TAG = 'BUILD 22:00';
+const MODULE_CACHE_VER = `?v=20261224-2200-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.2;
 
 let THREE = null;
@@ -216,6 +216,7 @@ function updateAmbientChargeUI(progIn) {
   }
 
   // Update Pearl Ceramic First-Screen Charge Button & Luminous Light Bar
+  const pearlInner = document.getElementById('pearlGateInner');
   const pearlBtn = document.getElementById('pearlChargeBtn');
   const pearlFill = document.getElementById('pearlChargeFill');
   const pearlLabel = document.getElementById('pearlChargeText');
@@ -224,9 +225,13 @@ function updateAmbientChargeUI(progIn) {
   if (pearlFill) {
     pearlFill.style.width = `${pct}%`;
   }
+  if (pearlInner) {
+    pearlInner.classList.toggle('is-ready', state.chargeReady);
+  }
   if (pearlBtn) {
     pearlBtn.classList.toggle('is-ready', state.chargeReady);
     pearlBtn.disabled = !state.chargeReady;
+    pearlBtn.setAttribute('aria-label', state.chargeReady ? 'GO — Start Experience' : `Charging ${pct}%`);
   }
   if (pearlLabel) {
     pearlLabel.textContent = state.chargeReady ? 'GO' : `${pct}%`;
@@ -351,11 +356,109 @@ function setupMinimalLaunchControls() {
         /* Full-Screen Satin Pearl Ceramic Opening Gate */
         '#pearlCeramicGate {',
         '  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;',
-        '  align-items: center; justify-content: center; padding: 28px; text-align: center;',
+        '  align-items: center; justify-content: center; padding: clamp(16px, 3vh, 32px); text-align: center; overflow: hidden;',
         '  background:',
         '    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.98) 0%, rgba(244, 248, 253, 0.92) 38%, rgba(226, 235, 245, 0.96) 100%),',
         '    linear-gradient(135deg, #fbfdff 0%, #eef3f9 48%, #f8f6f2 78%, #e2ebf4 100%);',
         '  color: #0f172a; transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);',
+        '}',
+        '#pearlCeramicGate::before {',
+        '  content: ""; position: absolute; inset: 0; pointer-events: none;',
+        '  background: radial-gradient(ellipse 68% 48% at 68% 30%, rgba(186, 230, 253, 0.34) 0%, rgba(255, 244, 234, 0.24) 45%, rgba(255, 255, 255, 0) 78%);',
+        '}',
+        '#pearlCeramicGate.is-exiting { opacity: 0; transform: scale(1.04); pointer-events: none; }',
+        '#pearlCeramicGate.is-gone { display: none !important; }',
+        '.pearl-gate-inner {',
+        '  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;',
+        '  justify-content: center; gap: clamp(12px, 2.2vh, 24px); width: 100%; max-width: 92vw;',
+        '}',
+        '.pearl-kicker {',
+        '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(9.5px, 1.3vmin, 11.5px); font-weight: 600;',
+        '  letter-spacing: 0.24em; text-transform: uppercase; color: #0284c7; transition: opacity 0.6s ease;',
+        '}',
+        '.pearl-title {',
+        '  font-family: Montserrat, "SF Pro Display", -apple-system, sans-serif; font-size: clamp(22px, 3.8vmin, 42px);',
+        '  font-weight: 600; letter-spacing: 0.12em; margin: 0; color: #0f172a;',
+        '  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.9); transition: opacity 0.6s ease, transform 0.6s ease;',
+        '}',
+        '.pearl-sub {',
+        '  font-size: clamp(11px, 1.5vmin, 14px); color: #475569; margin: -6px 0 2px; letter-spacing: 0.04em; line-height: 1.5;',
+        '  transition: opacity 0.6s ease;',
+        '}',
+        '.pearl-gate-inner.is-ready .pearl-kicker, .pearl-gate-inner.is-ready .pearl-sub { opacity: 0.78; }',
+        /* Sleek Light-Bar Charge Pill (0-99%) -> Morphs into Monumental 60% Screen Breathing GO Orb at 100% */
+        '#pearlChargeBtn {',
+        '  position: relative; width: min(320px, 80vw); height: 60px; border-radius: 9999px; overflow: visible;',
+        '  background: rgba(255, 255, 255, 0.80); border: 1.5px solid rgba(148, 178, 208, 0.55);',
+        '  box-shadow: 0 18px 42px -14px rgba(15, 39, 72, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);',
+        '  cursor: default; outline: none; padding: 0; display: flex; align-items: center; justify-content: center;',
+        '  will-change: transform, width, height, box-shadow;',
+        '  transition: width 0.82s cubic-bezier(0.22, 1, 0.36, 1), height 0.82s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease, border-color 0.5s ease;',
+        '}',
+        '.pearl-charge-clip {',
+        '  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 1; pointer-events: none;',
+        '}',
+        '#pearlChargeFill {',
+        '  position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: inherit;',
+        '  background: linear-gradient(90deg, rgba(186, 230, 253, 0.55) 0%, rgba(56, 189, 248, 0.72) 55%, rgba(45, 212, 191, 0.84) 100%);',
+        '  box-shadow: 0 0 26px rgba(56, 189, 248, 0.55);',
+        '  transition: width 0.12s linear, opacity 0.4s ease;',
+        '}',
+        '#pearlChargeText {',
+        '  position: relative; z-index: 3; font-family: Montserrat, "JetBrains Mono", sans-serif;',
+        '  font-size: 16px; font-weight: 700; letter-spacing: 0.24em; padding-left: 0.24em; color: #0f172a; line-height: 1;',
+        '  transition: color 0.45s ease, font-size 0.75s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 0.6s ease;',
+        '}',
+        '#pearlChargeBtn.is-ready {',
+        '  width: 60vmin; height: 60vmin; border-radius: 50%; cursor: pointer;',
+        '  border: 2px solid rgba(186, 230, 253, 0.88);',
+        '  animation: pearlBreathe 3.6s ease-in-out infinite;',
+        '}',
+        '#pearlChargeBtn.is-ready::before, #pearlChargeBtn.is-ready::after {',
+        '  content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; z-index: 0;',
+        '  border: 2px solid rgba(56, 189, 248, 0.45);',
+        '  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(45, 212, 191, 0.08) 55%, rgba(255, 255, 255, 0) 76%);',
+        '  animation: pearlAuraBreath 3.6s ease-in-out infinite;',
+        '}',
+        '#pearlChargeBtn.is-ready::after {',
+        '  border-color: rgba(45, 212, 191, 0.36); animation-delay: 1.8s;',
+        '}',
+        '#pearlChargeBtn.is-ready #pearlChargeFill {',
+        '  width: 100% !important;',
+        '  background:',
+        '    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.04) 44%, rgba(2, 132, 199, 0) 72%),',
+        '    linear-gradient(135deg, #0369a1 0%, #0ea5e9 48%, #14b8a6 100%);',
+        '}',
+        '#pearlChargeBtn.is-ready #pearlChargeText {',
+        '  color: #ffffff; font-size: clamp(68px, 21vmin, 250px); font-weight: 700;',
+        '  letter-spacing: 0.08em; padding-left: 0.08em;',
+        '  text-shadow: 0 8px 34px rgba(3, 105, 161, 0.58), 0 0 42px rgba(224, 242, 254, 0.55);',
+        '  animation: pearlTextBreathe 3.6s ease-in-out infinite;',
+        '}',
+        '#pearlChargeBtn.is-ready:hover { filter: brightness(1.05); }',
+        '#pearlChargeBtn.is-ready:active { transform: scale(0.95) !important; animation-play-state: paused; }',
+        '@keyframes pearlBreathe {',
+        '  0%, 100% {',
+        '    transform: scale(0.955);',
+        '    box-shadow: 0 22px 58px -14px rgba(2, 132, 199, 0.34), 0 0 0 8px rgba(56, 189, 248, 0.10), inset 0 2px 10px rgba(255, 255, 255, 0.65);',
+        '  }',
+        '  50% {',
+        '    transform: scale(1.045);',
+        '    box-shadow: 0 36px 92px -12px rgba(2, 132, 199, 0.54), 0 0 0 22px rgba(56, 189, 248, 0.18), 0 0 64px rgba(45, 212, 191, 0.30), inset 0 4px 18px rgba(255, 255, 255, 0.90);',
+        '  }',
+        '}',
+        '@keyframes pearlAuraBreath {',
+        '  0% { transform: scale(0.98); opacity: 0.62; }',
+        '  65% { transform: scale(1.24); opacity: 0.14; }',
+        '  100% { transform: scale(1.32); opacity: 0; }',
+        '}',
+        '@keyframes pearlTextBreathe {',
+        '  0%, 100% { transform: scale(0.97); opacity: 0.94; text-shadow: 0 6px 26px rgba(3, 105, 161, 0.50), 0 0 24px rgba(224, 242, 254, 0.35); }',
+        '  50% { transform: scale(1.04); opacity: 1.0; text-shadow: 0 12px 42px rgba(3, 105, 161, 0.65), 0 0 58px rgba(255, 255, 255, 0.78); }',
+        '}',
+        '#pearlChargeHint {',
+        '  font-family: "JetBrains Mono", "Anuphan", sans-serif; font-size: clamp(10.5px, 1.4vmin, 12.5px); letter-spacing: 0.10em;',
+        '  color: #64748b; min-height: 18px; position: relative; z-index: 2;',
         '}',
         '#pearlCeramicGate::before {',
         '  content: ""; position: absolute; inset: 0; pointer-events: none;',
@@ -452,12 +555,12 @@ function setupMinimalLaunchControls() {
       const gate = document.createElement('div');
       gate.id = 'pearlCeramicGate';
       gate.innerHTML = `
-        <div class="pearl-gate-inner">
+        <div id="pearlGateInner" class="pearl-gate-inner">
           <div class="pearl-kicker">RAJAVITHI HOSPITAL COE • SINCE 1989</div>
           <h1 class="pearl-title">ORGAN CLOUD 2.0</h1>
           <p class="pearl-sub">ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</p>
           <button id="pearlChargeBtn" type="button" disabled aria-label="Charging to GO">
-            <span id="pearlChargeFill"></span>
+            <span class="pearl-charge-clip"><span id="pearlChargeFill"></span></span>
             <span id="pearlChargeText">0%</span>
           </button>
           <div id="pearlChargeHint">กำลังชาร์จพลังงาน VALKYRIE X1 • เตรียมฉาก 3 มิติและระบบเสียง</div>
