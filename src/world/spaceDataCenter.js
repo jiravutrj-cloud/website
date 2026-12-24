@@ -1022,17 +1022,17 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   spaceGroup.add(atmoHaloMesh);
 
   (async () => {
-    try {
-      // Defer 4K Earth tile streaming until the final moments of the paper prologue
-      // (u > 0.72) or studio_idle so the paper airplane glide never stutters!
-      while (
-        !isDisposed &&
-        state &&
-        state.phase === 'paper_prologue' &&
-        (state.prologueClock || 0) < (state.prologueDuration || 11.2) * 0.72
-      ) {
+    const waitWhilePrologueActive = async () => {
+      while (!isDisposed && state && state.phase === 'paper_prologue') {
         await new Promise((resolve) => setTimeout(resolve, 220));
       }
+    };
+
+    try {
+      // Stream Zoom 2 & Zoom 3 cleanly during Pearl Gate charging (so Earth is crisp!),
+      // and strictly pause any pending 4K canvas/GPU upload while Paper Airplane Prologue
+      // is gliding or soaring skyward (zero stutter during paper airplane climb!).
+      await waitWhilePrologueActive();
       if (isDisposed) return;
 
       const z2 = await streamEsriEarthZoom(
@@ -1042,6 +1042,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         () => isDisposed
       );
       if (isDisposed) return;
+      await waitWhilePrologueActive();
+      if (isDisposed) return;
       if (z2 > 0) {
         updateEarthRoughnessFromSatellite(
           earthTexBundle.dayCv,
@@ -1050,8 +1052,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         );
       }
 
-      // Pause briefly between zoom passes to keep Launch Bay locked at 60 FPS
+      // Pause briefly between zoom passes and yield cleanly during paper prologue
       await new Promise((resolve) => setTimeout(resolve, 180));
+      await waitWhilePrologueActive();
       if (isDisposed) return;
 
       const z3 = await streamEsriEarthZoom(
@@ -1060,6 +1063,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         3,
         () => isDisposed
       );
+      if (isDisposed) return;
+      await waitWhilePrologueActive();
       if (isDisposed) return;
       if (z3 > 0) {
         updateEarthRoughnessFromSatellite(
@@ -1071,6 +1076,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
       if (!isMobile) {
         await new Promise((resolve) => setTimeout(resolve, 220));
+        await waitWhilePrologueActive();
         if (isDisposed) return;
         await streamEsriEarthZoom(
           earthTexBundle.dayCv,
