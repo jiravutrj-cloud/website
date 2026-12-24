@@ -174,7 +174,13 @@ function cpuFbm(xIn, yIn, octaves = 4) {
 }
 
 function yieldToMainThread() {
-  return new Promise((resolve) => setTimeout(resolve, 0));
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => resolve());
+    } else {
+      setTimeout(resolve, 16);
+    }
+  });
 }
 
 function loadCorsImage(url, timeoutMs = 14000) {
@@ -688,7 +694,7 @@ async function bakeHighPassDemNormalMapAsync(
 
   // Pass 1: Sample world heights into flat Float32Array cooperatively
   for (let py = 0; py < size; py++) {
-    if (py % 64 === 0 && py > 0) {
+    if (py % 16 === 0 && py > 0) {
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
     }
@@ -712,7 +718,7 @@ async function bakeHighPassDemNormalMapAsync(
   const fineR = size >= 2048 ? 2 : 1;
 
   for (let py = 0; py < size; py++) {
-    if (py % 64 === 0 && py > 0) {
+    if (py % 12 === 0 && py > 0) {
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
     }
@@ -895,7 +901,7 @@ async function bakeEverestTerrainAsync(
   const sunY = MASTER_SUN_VEC.y;
   const sunZ = MASTER_SUN_VEC.z;
   const raySteps = isMobile ? 5 : 9;
-  const chunkSize = 4096;
+  const chunkSize = 768;
 
   // Pass 1: Update vertex Y positions from smoothed Real-DEM
   for (let i = 0; i < count; i++) {
@@ -1684,8 +1690,16 @@ export function createEverestWorld({ scene, glowTex, state }) {
   // --------------------------------------------------------------------------
   async function hydrateGoogleEarthLevelB() {
     try {
-      // Allow Frame 0 & WebGPU compilation to finish cleanly before heavy streaming
-      await new Promise((resolve) => setTimeout(resolve, 180));
+      // Wait cleanly while the 11.2s Paper Airplane Prologue plays so CPU & GPU
+      // stay locked at butter-smooth 60-120 FPS (ZERO DEM/4K-upload stutter!).
+      // Full 4K DEM + ESRI z15/z16 hydrates silently during Launch Bay & Orbit!
+      while (!isDisposed && state && state.phase === 'paper_prologue') {
+        await new Promise((resolve) => setTimeout(resolve, 240));
+      }
+      if (isDisposed) return;
+
+      // Allow transition frame into Launch Bay to settle cleanly before streaming
+      await new Promise((resolve) => setTimeout(resolve, 260));
       if (isDisposed) return;
 
       // Fast initial satellite pass (Zoom 12 Outer + Zoom 14 Hero) while DEM downloads
