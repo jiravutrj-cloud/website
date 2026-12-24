@@ -65,6 +65,38 @@ const PROLOGUE_VOICE = {
   }
 };
 
+// Orbital Barrel-Roll Scene 2027 Welcome + Seamless "สืบสานความเป็นที่ 1" Continuation
+const ORBITAL_2027_VOICE = {
+  th: [
+    {
+      file: '',
+      text: 'วันนี้ 2027 ขอต้อนรับทุกท่านเข้าสู่ Organ Cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
+      style: 'Prestigious, warm, inspiring Thai female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
+      pauseAfterMs: 700
+    },
+    {
+      file: '',
+      text: 'สืบสานความเป็นที่ 1 แห่งการปลูกถ่ายอวัยวะของประเทศไทย สู่นวัตกรรมดิจิทัลแห่งอนาคต เพื่อต่อชีวิตใหม่ให้ผู้ป่วยทุกคน',
+      style: 'Confident, heartfelt, visionary Thai female keynote narrator voice, proud and soaring cinematic delivery',
+      pauseAfterMs: 0
+    }
+  ],
+  en: [
+    {
+      file: '',
+      text: 'Today, in 2027, welcome to Organ Cloud 2.0, Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
+      style: 'Prestigious, warm, inspiring female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
+      pauseAfterMs: 700
+    },
+    {
+      file: '',
+      text: 'Continuing our legacy as number one in organ transplantation in Thailand, pioneering digital innovation to renew every life.',
+      style: 'Confident, heartfelt, visionary female keynote narrator voice, proud and soaring cinematic delivery',
+      pauseAfterMs: 0
+    }
+  ]
+};
+
 // ============================================================================
 // 2. 24kHz PCM BASE64 TO WAV BLOB CONVERTER
 // ============================================================================
@@ -833,6 +865,33 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       if (seg) {
         fetchVoiceUrl(seg).catch(() => {});
       }
+    } catch (_) {}
+  }
+
+  /**
+   * Pre-caches all 3 journey voice cues (1989 Prologue, 2027 Barrel-Roll Welcome,
+   * and "สืบสานความเป็นที่ 1" continuation) for the currently selected language.
+   */
+  function prewarmAllJourneyVoices() {
+    try {
+      prewarmPrologueVoice();
+      const orbPack = state.lang === 'en' ? ORBITAL_2027_VOICE.en : ORBITAL_2027_VOICE.th;
+      if (Array.isArray(orbPack)) {
+        for (let i = 0; i < orbPack.length; i++) {
+          fetchVoiceUrl(orbPack[i]).catch(() => {});
+        }
+      }
+    } catch (_) {}
+  }
+
+  function isPrologueVoicePlaying() {
+    return Boolean(prologuePlaying);
+  }
+
+  function duckOrbitalScore(targetVol, rampSec = 0.45) {
+    if (!orbitalScoreGain || !orbitalScoreActive) return;
+    try {
+      orbitalScoreGain.gain.rampTo(Math.max(0.0001, Number(targetVol) || 0.14), rampSec);
     } catch (_) {}
   }
 
@@ -1668,7 +1727,60 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   function startEverestKeynoteBgm() {
     if (!state.audioOn || state.bgmActive) return;
     stopOrbitalCinemaScore(0.95);
-    startKeynoteBgm(0.001, 1.45, 0.26);
+    startKeynoteBgm(0.001, 1.45, state.voicePlaying ? 0.12 : 0.26);
+  }
+
+  /**
+   * Plays the 2027 Welcome narration right as VALKYRIE X1 performs its 360°
+   * orbital barrel roll above Earth, followed seamlessly by the "สืบสานความเป็นที่ 1"
+   * continuation while auto-ducking the Orbital Cinema Score & Everest Keynote BGM.
+   */
+  async function startOrbital2027AndLegacyNarration() {
+    if (!state.audioOn) return;
+    const myTok = ++voiceToken;
+    everestWelcomeTok = myTok;
+    prologuePlaying = false;
+    state.voicePlaying = true;
+    notifyChange();
+
+    const pack = state.lang === 'en' ? ORBITAL_2027_VOICE.en : ORBITAL_2027_VOICE.th;
+    for (let i = 0; i < pack.length; i++) {
+      if (voiceToken !== myTok || !state.audioOn) return;
+      const seg = pack[i];
+      if (i + 1 < pack.length) {
+        fetchVoiceUrl(pack[i + 1]).catch(() => {});
+      }
+
+      const url = await fetchVoiceUrl(seg);
+      if (voiceToken !== myTok || !state.audioOn) return;
+
+      if (url && voiceAudioEl) {
+        if (orbitalScoreActive) duckOrbitalScore(0.14, 0.40);
+        if (state.bgmActive) duckKeynoteBgm(0.10, 0.40);
+        await new Promise((resolve) => {
+          voiceAudioEl.onended = resolve;
+          voiceAudioEl.onerror = resolve;
+          voiceAudioEl.muted = false;
+          voiceAudioEl.volume = 1.0;
+          voiceAudioEl.src = url;
+          voiceAudioEl.play().catch(resolve);
+        });
+      }
+
+      if (voiceToken !== myTok || !state.audioOn) return;
+      if (seg.pauseAfterMs > 0) {
+        if (orbitalScoreActive) duckOrbitalScore(0.26, 0.35);
+        if (state.bgmActive) duckKeynoteBgm(0.22, 0.35);
+        await new Promise((resolve) => setTimeout(resolve, seg.pauseAfterMs));
+      }
+    }
+
+    if (voiceToken === myTok) {
+      state.voicePlaying = false;
+      if (orbitalScoreActive) duckOrbitalScore(0.32, 0.55);
+      if (state.bgmActive) duckKeynoteBgm(0.28, 0.55);
+      notifyChange();
+    }
   }
 
   /**
@@ -1753,6 +1865,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     unlockAllAudioOnGesture,
     prewarmWelcomeVoice,
     prewarmPrologueVoice,
+    prewarmAllJourneyVoices,
+    isPrologueVoicePlaying,
     playPrologueNarration,
     startPrologueCinemaBed,
     stopPrologueCinemaBed,
@@ -1762,6 +1876,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     stopOrbitalCinemaScore,
     startOrbitalAmbientIfUnlocked,
     playOrbitalLaunchSfxOnly,
+    startOrbital2027AndLegacyNarration,
     startEverestKeynoteBgm,
     startEverestWelcomeNarration,
     playDroneSpoolSfx,
