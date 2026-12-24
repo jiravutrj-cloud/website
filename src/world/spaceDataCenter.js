@@ -6,18 +6,26 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6B — Orbital Space Data Center,
- *           4K Real ESRI Satellite Earth & IMAX Hypersonic Re-Entry Spectacle)
- * Purpose : Upgrades Earth to true Google Earth / ISS 4K realism by streaming
- *           live ESRI World Imagery satellite tiles (Zoom 2 -> Zoom 3 Global ->
- *           Zoom 4–5 Eurasia / Tibetan Plateau / Himalayas focus) reprojected
- *           from Web Mercator onto a 4096×2048 Equirectangular CanvasTexture
- *           with ocean specular roughness masking, night city lights, a separate
- *           rotating 3D volumetric cloud deck, and dual-layer Rayleigh/Exosphere
- *           atmospheric limb scattering mathematically aligned to MASTER_SUN_VEC.
- *           Also delivers a thrilling, non-cartoon 3-layer NASA/Starship ionized
- *           plasma bow-shock, 36-unit cinematic meteor fire wake, 96 incandescent
- *           ablation streaks, double Mach shock cones & Prandtl-Glauert burst.
- *           100% WebGPU & Mobile safe (zero TSL crashes, scale(0.0001) pools).
+ *           4K Real ESRI Satellite Earth & Photorealistic IMAX Real-Fire Rig)
+ * Purpose : Renders the complete orbital-to-stratosphere launch theater:
+ *             • Space Data Center "LAUNCH BAY 01" with glowing server-rack walls,
+ *               animated runway strips, retracting magnetic clamps & solar arrays
+ *             • 4K Real ESRI World Imagery Satellite Earth (4096×2048 Desktop /
+ *               2048×1024 Mobile) streamed progressively from Zoom 2 -> Zoom 5
+ *               over Eurasia & the Himalayas with real ocean specular roughness,
+ *               night city lights, rotating 3D cloud deck & soft Rayleigh limb
+ *               mathematically locked to MASTER_SUN_VEC (+0.76, +0.27, -0.34)
+ *             • Photorealistic IMAX Volumetric Real-Fire Re-Entry Rig:
+ *                 - TSL Edge-Dissolved Volumetric Bow-Flame (pow(|N·V|, 2.55)
+ *                   dissolves the silhouette rim to 0.000 — ZERO plastic dome!)
+ *                 - 36 turbulent blackbody real-fire flame tongues hugging nose,
+ *                   RCC belly & wing leading edges
+ *                 - 64 supersonic fire-plume & dark ember-smoke wake billows
+ *                 - 110 razor-fine photographic incandescent micro-embers
+ *                 - Organic volumetric Prandtl-Glauert vapor cloud collar
+ *                   (ZERO hard ConeGeometry cutting across mountains!)
+ *                 - High-altitude alpine wind-shear & cloud-breach deck
+ *           100% WebGPU & Mobile safe (scale(0.0001) pools, zero .visible churn).
  * ============================================================================
  */
 
@@ -47,10 +55,10 @@ import {
 // ============================================================================
 // 1. SHARED ORBITAL GEOMETRY CONSTANTS & UNIFIED MASTER SUN VECTOR
 //    Earth placed at (0, -210, -180) with Radius 320:
-//      • From Launch Bay (0, 125, 250): glowing Earth limb rises to -2° right
-//        inside the bay mouth — towering, monumental IMAX scale!
-//      • Throughout the entire atmospheric descent down to Everest (y=42, z=130):
-//        Valkyrie stays >85u above the sphere surface (ZERO clipping inside Earth!).
+//      • From Launch Bay (0, 125, 250): glowing Earth limb rises cleanly into
+//        the Launch Bay mouth at monumental IMAX scale.
+//      • Throughout atmospheric descent down to Everest (y=42, z=130):
+//        Valkyrie remains >85u above the sphere surface (ZERO clipping!).
 // ============================================================================
 const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
@@ -169,8 +177,8 @@ function mercYToLatDeg(my) {
 
 /**
  * Pre-allocates the 4K (4096×2048 Desktop / 2048×1024 Mobile) Earth Day canvas,
- * Ocean Specular Roughness canvas, Night City Lights canvas, and Separate 3D
- * Volumetric Cloud Layer canvas before Frame 1 (zero WebGPU stalls!).
+ * Ocean Specular Roughness canvas, Night City Lights canvas, and instant Frame-0
+ * fallback so the planet renders immediately with zero GPU stalls.
  */
 function createPreallocatedRealEarthTextures(isMobile = false) {
   const w = isMobile ? 2048 : 4096;
@@ -181,7 +189,6 @@ function createPreallocatedRealEarthTextures(isMobile = false) {
   cvDay.height = h;
   const ctxDay = cvDay.getContext('2d');
 
-  // Specular roughness map (ocean = smooth reflective ~0.34, land = matte ~0.88)
   const roughW = isMobile ? 512 : 1024;
   const roughH = isMobile ? 256 : 512;
   const cvRough = document.createElement('canvas');
@@ -189,13 +196,12 @@ function createPreallocatedRealEarthTextures(isMobile = false) {
   cvRough.height = roughH;
   const ctxRough = cvRough.getContext('2d');
 
-  // Night city lights map
   const cvNight = document.createElement('canvas');
   cvNight.width = roughW;
   cvNight.height = roughH;
   const ctxNight = cvNight.getContext('2d');
 
-  // Paint instant Frame-0 high-altitude Earth fallback (offline-safe & polar caps!)
+  // Paint instant Frame-0 orbital Earth fallback (replaced progressively by ESRI)
   const tmpW = 512;
   const tmpH = 256;
   const tmpCv = document.createElement('canvas');
@@ -266,7 +272,6 @@ function createPreallocatedRealEarthTextures(isMobile = false) {
   ctxDay.imageSmoothingEnabled = true;
   ctxDay.drawImage(tmpCv, 0, 0, w, h);
 
-  // Fill initial Roughness (smooth oceans vs matte continents) & Night City Lights
   for (let py = 0; py < roughH; py++) {
     const v = py / (roughH - 1);
     const lat = (0.5 - v) * Math.PI;
@@ -341,9 +346,9 @@ function createPreallocatedRealEarthTextures(isMobile = false) {
 }
 
 /**
- * Streams live ESRI World Imagery real satellite tiles onto the 4K Equirectangular
- * Earth canvas (with exact Web Mercator -> Equirectangular latitude reprojection!)
- * and automatically extracts real ocean-vs-land specular roughness from the imagery!
+ * Streams live ESRI World Imagery satellite tiles onto the 4K Equirectangular
+ * Earth canvas with exact Web Mercator -> Equirectangular latitude reprojection
+ * and derives real ocean-vs-continent specular roughness automatically.
  */
 async function streamEsriEarthTilesIntoEquirectangular(
   dayCanvas,
@@ -383,7 +388,6 @@ async function streamEsriEarthTilesIntoEquirectangular(
   let loaded = 0;
 
   ctx.save();
-  // Crisp ISS / IMAX natural orbital contrast & vibrant ocean-to-Himalaya color separation
   ctx.filter = 'contrast(1.12) saturate(1.14) brightness(1.03)';
 
   for (let i = 0; i < results.length; i++) {
@@ -409,8 +413,6 @@ async function streamEsriEarthTilesIntoEquirectangular(
   if (loaded > 0) {
     dayTex.needsUpdate = true;
 
-    // Derive physically accurate Ocean Specular vs Matte Continent Roughness Map
-    // directly from the real ESRI satellite pixels!
     if (updateRoughness && roughCanvas && roughTex) {
       const rw = roughCanvas.width;
       const rh = roughCanvas.height;
@@ -422,7 +424,6 @@ async function streamEsriEarthTilesIntoEquirectangular(
         const rr = d[p];
         const gg = d[p + 1];
         const bb = d[p + 2];
-        // Deep blue satellite ocean signature: blue strongly exceeds red & low brightness
         const isOcean = bb > rr + 14 && rr < 72 && gg < 108;
         const val = isOcean ? 78 : 232;
         d[p] = val;
@@ -439,9 +440,8 @@ async function streamEsriEarthTilesIntoEquirectangular(
 }
 
 /**
- * Generates a separate high-detail 3D Volumetric Orbital Cloud Deck texture
- * (swirling cyclonic systems, ITCZ bands & wispy jet-stream cirrus) so clouds
- * float physically ABOVE the real 4K satellite Earth with real parallax!
+ * Separate 3D Volumetric Orbital Cloud Deck hovering above the 4K satellite Earth
+ * with a clear atmospheric window over the Himalayas (28°N, 87°E).
  */
 function createOrbitalCloudLayerTexture(isMobile = false) {
   const w = isMobile ? 1024 : 2048;
@@ -451,7 +451,6 @@ function createOrbitalCloudLayerTexture(isMobile = false) {
   cv.height = h;
   const ctx = cv.getContext('2d');
 
-  // Build at 512×256 then upscale smoothly for fast, soft volumetric wispy edges
   const sw = 512;
   const sh = 256;
   const tmp = document.createElement('canvas');
@@ -473,12 +472,10 @@ function createOrbitalCloudLayerTexture(isMobile = false) {
       const sz = Math.sin(lon) * cosLat;
       const sy = Math.sin(lat);
 
-      // Keep a clearer atmospheric window right over Everest / Tibetan Plateau (28°N, 87°E)
-      // so the real satellite Himalayas shine cleanly beneath the orbital descent!
       const lonDeg = u * 360.0 - 180.0;
       const latDeg = 90.0 - v * 180.0;
       const dHim = Math.hypot((lonDeg - 87.0) * 0.72, latDeg - 28.0);
-      const himalayaWindow = Math.max(0.28, Math.min(1.0, (dHim - 5.0) / 16.0));
+      const himalayaWindow = Math.max(0.26, Math.min(1.0, (dHim - 5.0) / 16.0));
 
       const curl = cpuFbm2D(sx * 3.2 + 8.4, sy * 4.4 + sz * 3.2, 3) * 0.95;
       const macro = cpuFbm2D(sx * 4.2 + curl + sy * 1.5, sz * 4.2 - curl * 0.8 + sy * 3.4, 4);
@@ -491,7 +488,7 @@ function createOrbitalCloudLayerTexture(isMobile = false) {
       d[idx] = 248;
       d[idx + 1] = 251;
       d[idx + 2] = 255;
-      d[idx + 3] = Math.round(alpha * 208);
+      d[idx + 3] = Math.round(alpha * 204);
     }
   }
 
@@ -508,8 +505,63 @@ function createOrbitalCloudLayerTexture(isMobile = false) {
   return tex;
 }
 
+/**
+ * Generates a physically soft TSL Rayleigh Atmospheric Limb material for Earth
+ * (zero hard spherical shell step!), with a guaranteed mobile-safe fallback.
+ */
+function createEarthAtmosphereMaterial(uOpacity, colorHex, powerExp, isMobile = false) {
+  if (!isMobile) {
+    try {
+      const N = normalize(normalWorld);
+      const V = normalize(cameraPosition.sub(positionWorld));
+      const sunNode = vec3(MASTER_SUN_VEC.x, MASTER_SUN_VEC.y, MASTER_SUN_VEC.z);
+
+      // Soft limb grazing curve on BackSide sphere (peaks smoothly near horizon, zero hard edge!)
+      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+      const limbFade = pow(max(float(0.0001), ndv), float(powerExp));
+      const sunSide = smoothstep(-0.35, 0.55, dot(N, sunNode));
+
+      const baseCol = new THREE.Color(colorHex);
+      const dayTint = vec3(baseCol.r, baseCol.g, baseCol.b);
+      const sunsetTint = vec3(0.96, 0.62, 0.36);
+      const termZone = smoothstep(-0.22, 0.14, dot(N, sunNode)).mul(
+        float(1.0).sub(smoothstep(0.14, 0.48, dot(N, sunNode)))
+      );
+
+      const finalCol = mix(dayTint, sunsetTint, termZone.mul(0.32));
+      const alpha = clamp(limbFade.mul(float(0.22).add(sunSide.mul(0.78))).mul(uOpacity), 0.0, 0.92);
+
+      const mat = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        fog: false
+      });
+      mat.colorNode = finalCol;
+      mat.opacityNode = alpha;
+      return { mat, isTsl: true };
+    } catch (err) {
+      console.warn('[spaceDataCenter] Earth Atmo TSL fallback active:', err);
+    }
+  }
+
+  return {
+    mat: new THREE.MeshBasicMaterial({
+      color: colorHex,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    }),
+    isTsl: false
+  };
+}
+
 // ============================================================================
-// 4. SCI-FI LAUNCH BAY & PHOTOREALISTIC IMAX RE-ENTRY VFX TEXTURES
+// 4. SCI-FI LAUNCH BAY & PHOTOREALISTIC IMAX REAL-FIRE TEXTURES
 // ============================================================================
 function createServerRackWallTextures() {
   const w = 1024;
@@ -759,11 +811,8 @@ function createOrbitalSunStreakTex() {
 
 /**
  * Generates high-contrast Photorealistic Blackbody Fire Flame Tongue textures
- * (4 unique domain-warped turbulent flame shapes) mapped strictly through true
- * physical fire color temperatures:
- *   White-hot core (#fff8e4) -> Incandescent gold (#ffbe38) -> Fiery orange
- *   (#ff4f0a) -> Deep crimson-red tips (#8c1204) -> Transparent wisps.
- * Zero smooth plastic gradients or game-like circular blobs!
+ * (domain-warped turbulent flame shapes mapped through true fire temperatures:
+ * White-Hot Core -> Incandescent Gold -> Fiery Orange -> Deep Crimson Tips).
  */
 function createRealFireFlameTexture(seedVal = 1.0, elongated = false) {
   const size = 256;
@@ -775,13 +824,12 @@ function createRealFireFlameTexture(seedVal = 1.0, elongated = false) {
   const d = img.data;
 
   for (let py = 0; py < size; py++) {
-    const v = py / (size - 1); // 0 = top (trailing tip), 1 = bottom (hot ignition base)
+    const v = py / (size - 1);
     const ny = v * 2.0 - 1.0;
     for (let px = 0; px < size; px++) {
       const u = px / (size - 1);
       const nx = u * 2.0 - 1.0;
 
-      // Domain-warped turbulent flame curl (creates realistic licking flame tongues!)
       const scaleX = elongated ? 3.2 : 2.6;
       const scaleY = elongated ? 1.8 : 2.4;
       const wx = cpuFbm2D(nx * scaleX + seedVal * 3.7, ny * scaleY - seedVal * 2.1, 3) - 0.5;
@@ -790,12 +838,10 @@ function createRealFireFlameTexture(seedVal = 1.0, elongated = false) {
       const qx = nx + wx * 0.72;
       const qy = ny + wy * 0.65;
 
-      // Tapered teardrop flame mask (wider hot base, ragged licking tip)
       const widthEnv = elongated ? 0.52 + v * 0.42 : 0.76 + (v - 0.5) * 0.25;
       const rad = Math.hypot(qx / Math.max(0.22, widthEnv), (qy - 0.10) * (elongated ? 0.96 : 1.04));
       const baseMask = Math.max(0.0, 1.0 - Math.pow(rad, 1.55));
 
-      // Sharp ridged turbulence carves realistic fiery filaments & negative-space pockets
       const fbm1 = cpuFbm2D(qx * 3.8 + seedVal * 7.1, qy * 3.6 - seedVal * 3.3, 4);
       const fbm2 = cpuFbm2D(qx * 8.4 - seedVal * 2.7, qy * 8.0 + seedVal * 5.1, 3);
       const ridge = 1.0 - Math.abs(fbm2 * 2.0 - 1.0);
@@ -803,7 +849,6 @@ function createRealFireFlameTexture(seedVal = 1.0, elongated = false) {
 
       const temp = Math.max(0.0, Math.min(1.0, (flameField - 0.24) / 0.70));
 
-      // True Blackbody Flame Color Ramp (Crimson -> Deep Orange -> Gold -> White-Hot)
       let r = 0;
       let g = 0;
       let b = 0;
@@ -826,7 +871,6 @@ function createRealFireFlameTexture(seedVal = 1.0, elongated = false) {
         }
       }
 
-      // Soft outer edge transparency with crisp inner luminous filaments
       const alpha = Math.max(0.0, Math.min(1.0, Math.pow(temp, 0.85) * 1.12));
 
       const idx = (py * size + px) * 4;
@@ -845,8 +889,8 @@ function createRealFireFlameTexture(seedVal = 1.0, elongated = false) {
 }
 
 /**
- * Generates a razor-fine tapered incandescent ember spark texture (photographic
- * ablation fleck with hot head & delicate fading tail — replaces blocky sticks!).
+ * Razor-fine tapered incandescent ember spark texture (photographic ablation
+ * fleck with white-hot pinpoint head & delicate orange tail).
  */
 function createMicroEmberStreakTexture() {
   const w = 32;
@@ -857,7 +901,6 @@ function createMicroEmberStreakTexture() {
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, w, h);
 
-  // Hot pinpoint head at bottom (forward) -> delicate fading orange tail toward top (aft)
   const gVert = ctx.createLinearGradient(0, 0, 0, h);
   gVert.addColorStop(0.00, 'rgba(180, 42, 8, 0.0)');
   gVert.addColorStop(0.45, 'rgba(255, 118, 24, 0.36)');
@@ -883,14 +926,9 @@ function createMicroEmberStreakTexture() {
   return tex;
 }
 
-/**
- * Generates a TSL Volumetric Edge-Dissolved Real-Fire Bow-Shock Shader
- * (Desktop WebGPU):
- *   • Multiplies opacity by pow(abs(dot(N, V)), 2.5) so the curved silhouette
- *     ALWAYS dissolves seamlessly to 0.000 — ZERO plastic dome outline!
- *   • Animated multi-octave turbulent flame tongues roar from the nose aft
- *     in true blackbody fire colors (white-gold -> fiery orange -> crimson).
- */
+// ============================================================================
+// 5. TSL VOLUMETRIC EDGE-DISSOLVED REAL-FIRE BOW-SHOCK SHADER (ZERO HARD RIM!)
+// ============================================================================
 function tslFireHash(p) {
   const q = fract(p.mul(vec2(127.1, 311.7)));
   const d = dot(q, q.add(34.23));
@@ -926,7 +964,7 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
       const N = normalize(normalWorld);
       const V = normalize(cameraPosition.sub(positionWorld));
 
-      // CRITICAL IMAX FIX: pow(|N·V|, 2.6) makes the geometric silhouette rim 100% invisible!
+      // CRITICAL IMAX FIX: pow(|N·V|, 2.55) dissolves the curved dome silhouette to 0.000!
       const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
       const softCoreMask = pow(max(float(0.0001), ndv), float(2.55));
 
@@ -952,7 +990,7 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
         1.0
       );
 
-      // True Blackbody Fire Ramp (Deep Crimson -> Fiery Orange -> Gold -> Incandescent White)
+      // True Blackbody Fire Ramp (Crimson -> Fiery Orange -> Gold -> White-Hot)
       const cCrimson = vec3(0.78, 0.08, 0.02);
       const cOrange = vec3(1.00, 0.34, 0.04);
       const cGold = vec3(1.00, 0.78, 0.24);
@@ -992,11 +1030,7 @@ function createTslVolumetricFireSheathMaterial(uTime, uHeat, isMobile = false) {
   return { mat: null, isTsl: false };
 }
 
-/**
- * Generates a sleek parabolic bow-shock geometry oriented forward along +Z
- * matching Valkyrie's hypersonic shockwave contour.
- */
-function createParabolicBowShockGeo(lenBack = 2.6, lenFront = 2.35, maxRad = 2.25, expCurve = 0.56) {
+function createParabolicBowShockGeo(lenBack = 2.8, lenFront = 2.24, maxRad = 1.92, expCurve = 0.60) {
   const pts = [];
   const steps = 20;
   for (let i = 0; i <= steps; i++) {
@@ -1012,12 +1046,12 @@ function createParabolicBowShockGeo(lenBack = 2.6, lenFront = 2.35, maxRad = 2.2
 }
 
 // ============================================================================
-// 5. SPACE DATA CENTER, 4K REAL SATELLITE EARTH & IMAX RE-ENTRY FACTORY
+// 6. SPACE DATA CENTER, 4K REAL SATELLITE EARTH & IMAX REAL-FIRE FACTORY
 // ============================================================================
 
 /**
  * Creates the Orbital Space Data Center, 4K Real ESRI Satellite Earth with 3D
- * Cloud Deck & Dual-Layer Atmosphere, and Grand IMAX Hypersonic Re-Entry Rig.
+ * Cloud Deck & Soft Rayleigh Limb, and Photorealistic IMAX Real-Fire Re-Entry Rig.
  * @param {{ scene: THREE.Scene, glowTex: THREE.Texture, state: ReturnType<import('../config.js').createInitialState> }} params
  */
 export function createSpaceDataCenter({ scene, glowTex, state }) {
@@ -1028,7 +1062,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   let isDisposed = false;
 
   const spaceGroup = new THREE.Group();
-  spaceGroup.visible = true; // Permanently mounted in WebGPU (scale to 0.0001 in cinema)
+  spaceGroup.visible = true; // Permanently mounted in WebGPU (tucked via scale 0.0001 in cinema)
   scene.add(spaceGroup);
 
   const rackTextures = createServerRackWallTextures();
@@ -1050,11 +1084,390 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const microEmberTex = createMicroEmberStreakTexture();
 
   // --------------------------------------------------------------------------
-  // 5A. Orbital Space Data Center — LAUNCH BAY 01 (Anchored at DOCK_BASE)
+  // 6A. ORBITAL SPACE DATA CENTER — LAUNCH BAY 01 (Anchored at DOCK_BASE)
   // --------------------------------------------------------------------------
-  // 5D. PHOTOREALISTIC IMAX VOLUMETRIC REAL-FIRE RE-ENTRY RIG (ZERO PLASTIC DOME!)
-  //     • TSL Edge-Dissolved Volumetric Bow-Flame Core (pow(|N·V|, 2.6) -> zero rim!)
-  //     • 32 Turbulent Real-Fire Nose & Wing-Edge Licking Flame Tongues
+  const stationGroup = new THREE.Group();
+  stationGroup.position.copy(SPACE_CONSTANTS.DOCK_BASE);
+  spaceGroup.add(stationGroup);
+
+  const matHullDark = new THREE.MeshStandardMaterial({
+    color: 0x0a1324,
+    roughness: 0.42,
+    metalness: 0.78
+  });
+
+  const matFrameSteel = new THREE.MeshStandardMaterial({
+    color: 0x16243d,
+    roughness: 0.34,
+    metalness: 0.84
+  });
+
+  const matServerWall = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: rackTextures.albedoTex,
+    emissive: new THREE.Color(0x5eead4),
+    emissiveMap: rackTextures.emissiveTex,
+    emissiveIntensity: 1.15,
+    roughness: 0.38,
+    metalness: 0.62
+  });
+
+  const matCyanStrip = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.85
+  });
+
+  // Launch Bay Interior Tunnel: Floor, Ceiling & Glowing Server Rack Sidewalls
+  const bayLength = 28.0;
+  const bayHalfW = 4.6;
+  const bayHalfH = 2.65;
+  const bayCenterZ = -2.0;
+
+  const floorMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(bayHalfW * 2.0 + 0.6, 0.35, bayLength),
+    matHullDark
+  );
+  floorMesh.position.set(0, -bayHalfH - 0.18, bayCenterZ);
+  stationGroup.add(floorMesh);
+
+  const ceilMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(bayHalfW * 2.0 + 0.6, 0.35, bayLength),
+    matHullDark
+  );
+  ceilMesh.position.set(0, bayHalfH + 0.18, bayCenterZ);
+  stationGroup.add(ceilMesh);
+
+  [-1, 1].forEach((sx) => {
+    const rackWall = new THREE.Mesh(
+      new THREE.PlaneGeometry(bayLength, bayHalfH * 2.0),
+      matServerWall
+    );
+    rackWall.position.set(sx * bayHalfW, 0, bayCenterZ);
+    rackWall.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+    stationGroup.add(rackWall);
+
+    // Outer backing bulkhead so station looks solid from exterior Wide Earth shot
+    const outerBulk = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, bayHalfH * 2.0 + 0.7, bayLength),
+      matHullDark
+    );
+    outerBulk.position.set(sx * (bayHalfW + 0.25), 0, bayCenterZ);
+    stationGroup.add(outerBulk);
+
+    // Longitudinal catapult magnetic rails along the floor
+    const rail = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.08, bayLength - 1.5),
+      matCyanStrip
+    );
+    rail.position.set(sx * 1.45, -bayHalfH + 0.05, bayCenterZ);
+    stationGroup.add(rail);
+  });
+
+  // Structural Gantry Ribs + Ceiling Light Bars
+  for (let i = 0; i < 6; i++) {
+    const zRib = 8.5 - i * 4.4;
+    const topBar = new THREE.Mesh(
+      new THREE.BoxGeometry(bayHalfW * 2.0, 0.22, 0.28),
+      matFrameSteel
+    );
+    topBar.position.set(0, bayHalfH - 0.10, zRib);
+    stationGroup.add(topBar);
+
+    const ceilGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(3.8, 0.05, 0.10),
+      matCyanStrip
+    );
+    ceilGlow.position.set(0, bayHalfH - 0.22, zRib);
+    stationGroup.add(ceilGlow);
+  }
+
+  // Animated Floor Catapult Runway Strips (Chase toward Earth exit!)
+  const runwayStrips = [];
+  for (let i = 0; i < 9; i++) {
+    const sMat = new THREE.MeshBasicMaterial({
+      color: i % 2 === 0 ? 0x38bdf8 : 0x2dd4bf,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false
+    });
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.03, 0.14), sMat);
+    strip.position.set(0, -bayHalfH + 0.03, 6.0 - i * 2.4);
+    stationGroup.add(strip);
+    runwayStrips.push({ mat: sMat, idx: i });
+  }
+
+  // Overhead Illuminated Launch Bay 01 Portal Sign
+  const baySign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 1.28),
+    new THREE.MeshBasicMaterial({
+      map: signTex,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false
+    })
+  );
+  baySign.position.set(0, 1.56, -13.2);
+  stationGroup.add(baySign);
+
+  // 4 Articulated Magnetic Docking Clamps (Retract smoothly outward on Launch!)
+  const dockClamps = [];
+  const clampSpecs = [
+    { sx: -1, z:  1.2 },
+    { sx:  1, z:  1.2 },
+    { sx: -1, z: -1.8 },
+    { sx:  1, z: -1.8 }
+  ];
+  for (let c = 0; c < clampSpecs.length; c++) {
+    const cs = clampSpecs[c];
+    const pivot = new THREE.Group();
+    pivot.position.set(cs.sx * 3.85, -1.65, cs.z);
+    stationGroup.add(pivot);
+
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.65, 0.24), matFrameSteel);
+    arm.position.set(-cs.sx * 0.52, 0.72, 0);
+    arm.rotation.z = cs.sx * 0.56;
+    pivot.add(arm);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.34), matCyanStrip);
+    head.position.set(-cs.sx * 1.05, 1.40, 0);
+    pivot.add(head);
+
+    dockClamps.push({ pivot, sx: cs.sx });
+  }
+
+  // Exterior Orbital Data Center Ring & Twin Solar Arrays (visible during Shot 2!)
+  const outerRingGroup = new THREE.Group();
+  outerRingGroup.position.set(0, 0, -14.8);
+  stationGroup.add(outerRingGroup);
+
+  const extRing = new THREE.Mesh(
+    new THREE.TorusGeometry(8.8, 0.36, 10, 48),
+    matFrameSteel
+  );
+  outerRingGroup.add(extRing);
+
+  const matSolar = new THREE.MeshStandardMaterial({
+    map: solarTex,
+    roughness: 0.26,
+    metalness: 0.65,
+    side: THREE.DoubleSide
+  });
+
+  [-1, 1].forEach((sx) => {
+    const truss = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.28, 0.28), matFrameSteel);
+    truss.position.set(sx * 11.2, 0, -12.0);
+    stationGroup.add(truss);
+
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(14.0, 4.2), matSolar);
+    panel.position.set(sx * 16.5, 0, -12.0);
+    panel.rotation.x = -0.32;
+    stationGroup.add(panel);
+  });
+
+  const bayLight = new THREE.PointLight(0x38bdf8, 1.2, 24, 1.8);
+  bayLight.position.set(0, 1.6, 2.0);
+  stationGroup.add(bayLight);
+
+  // --------------------------------------------------------------------------
+  // 6B. MONUMENTAL 4K REAL ESRI SATELLITE EARTH + 3D CLOUDS + SOFT LIMB
+  // --------------------------------------------------------------------------
+  const earthGroup = new THREE.Group();
+  earthGroup.position.copy(SPACE_CONSTANTS.EARTH_CENTER);
+  // Subtle axial tilt places the Himalayas (28°N) squarely beneath orbital descent!
+  earthGroup.rotation.x = 0.14;
+  spaceGroup.add(earthGroup);
+
+  const earthSegW = isMobile ? 48 : 80;
+  const earthSegH = isMobile ? 32 : 52;
+
+  const earthMat = new THREE.MeshStandardMaterial({
+    map: earthBundle.dayTex,
+    roughnessMap: earthBundle.roughTex,
+    roughness: 0.92,
+    metalness: 0.06,
+    emissive: new THREE.Color(0x362412),
+    emissiveMap: earthBundle.nightTex,
+    emissiveIntensity: 0.35,
+    fog: false
+  });
+  const earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(SPACE_CONSTANTS.EARTH_RADIUS, earthSegW, earthSegH),
+    earthMat
+  );
+  // Align ~87°E (Himalayas / Tibetan Plateau / India) toward the Launch Bay (+Z)
+  earthMesh.rotation.y = 3.08;
+  earthGroup.add(earthMesh);
+
+  // Separate Rotating 3D Volumetric Orbital Cloud Deck hovering above Earth
+  const cloudSphereMat = new THREE.MeshStandardMaterial({
+    map: orbitalCloudTex,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.84,
+    roughness: 0.96,
+    metalness: 0.0,
+    depthWrite: false,
+    fog: false
+  });
+  const cloudSphereMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(SPACE_CONSTANTS.EARTH_RADIUS + 2.2, earthSegW, earthSegH),
+    cloudSphereMat
+  );
+  cloudSphereMesh.rotation.y = 3.08;
+  earthGroup.add(cloudSphereMesh);
+
+  // Soft Dual-Layer Rayleigh Atmospheric Limb (TSL Fresnel on Desktop, Safe Fallback Mobile)
+  const uAtmoInnerOp = uniform(0.42);
+  const uAtmoOuterOp = uniform(0.24);
+  const atmoInnerBundle = createEarthAtmosphereMaterial(uAtmoInnerOp, 0x5cc4ff, 2.4, isMobile);
+  const atmoOuterBundle = createEarthAtmosphereMaterial(uAtmoOuterOp, 0x2284e8, 3.8, isMobile);
+  const atmoInnerMat = atmoInnerBundle.mat;
+  const atmoOuterMat = atmoOuterBundle.mat;
+
+  const atmoInnerMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(SPACE_CONSTANTS.EARTH_RADIUS + 8.5, 48, 32),
+    atmoInnerMat
+  );
+  atmoInnerMesh.renderOrder = 1;
+  earthGroup.add(atmoInnerMesh);
+
+  const atmoOuterMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(SPACE_CONSTANTS.EARTH_RADIUS + 19.5, 48, 32),
+    atmoOuterMat
+  );
+  atmoOuterMesh.renderOrder = 1;
+  earthGroup.add(atmoOuterMesh);
+
+  // Progressive Live 4K Real Satellite Earth Hydration (non-blocking background stream!)
+  async function hydrateRealSatelliteEarth() {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      if (isDisposed) return;
+
+      // Pass 1: Fast global overview (Zoom 2 -> 16 tiles)
+      await streamEsriEarthTilesIntoEquirectangular(
+        earthBundle.dayCanvas,
+        earthBundle.dayTex,
+        earthBundle.roughCanvas,
+        earthBundle.roughTex,
+        2,
+        null,
+        () => isDisposed,
+        false
+      );
+      if (isDisposed) return;
+
+      // Pass 2: Crisp global 4K continents + real ocean specular roughness extraction (Zoom 3)
+      await streamEsriEarthTilesIntoEquirectangular(
+        earthBundle.dayCanvas,
+        earthBundle.dayTex,
+        earthBundle.roughCanvas,
+        earthBundle.roughTex,
+        3,
+        null,
+        () => isDisposed,
+        true
+      );
+      if (isDisposed) return;
+
+      // Pass 3: High-detail Eurasia / Indian Subcontinent / Himalayas orbital view (Zoom 4)
+      await streamEsriEarthTilesIntoEquirectangular(
+        earthBundle.dayCanvas,
+        earthBundle.dayTex,
+        earthBundle.roughCanvas,
+        earthBundle.roughTex,
+        4,
+        { txMin: 10, txMax: 13, tyMin: 5, tyMax: 7 },
+        () => isDisposed,
+        false
+      );
+      if (isDisposed) return;
+
+      // Pass 4 (Desktop Ultra): Ultra-crisp Tibetan Plateau & Mount Everest corridor (Zoom 5)
+      if (!isMobile && state.ultra) {
+        await streamEsriEarthTilesIntoEquirectangular(
+          earthBundle.dayCanvas,
+          earthBundle.dayTex,
+          earthBundle.roughCanvas,
+          earthBundle.roughTex,
+          5,
+          { txMin: 22, txMax: 25, tyMin: 12, tyMax: 14 },
+          () => isDisposed,
+          false
+        );
+      }
+    } catch (err) {
+      console.warn('[spaceDataCenter] 4K Earth satellite notice (fallback intact):', err);
+    }
+  }
+  hydrateRealSatelliteEarth();
+
+  // --------------------------------------------------------------------------
+  // 6C. DEEP-SPACE ORBITAL STARFIELD & UNIFIED-SUN FLARE (MASTER_SUN_VEC)
+  // --------------------------------------------------------------------------
+  const starCount = isMobile ? 380 : 900;
+  const starGeo = new THREE.OctahedronGeometry(0.42, 0);
+  const starMat = new THREE.MeshBasicMaterial({
+    color: 0xeaf4ff,
+    transparent: true,
+    opacity: 0.88,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const starField = new THREE.InstancedMesh(starGeo, starMat, starCount);
+  starField.frustumCulled = false;
+  const starDummy = new THREE.Object3D();
+  for (let i = 0; i < starCount; i++) {
+    const th = hash2D(i, 1.9) * Math.PI * 2.0;
+    const ph = Math.acos(1.0 - 2.0 * hash2D(i, 5.3));
+    const r = 430.0 + hash2D(i, 8.7) * 140.0;
+    starDummy.position.set(
+      Math.sin(ph) * Math.cos(th) * r,
+      120.0 + Math.cos(ph) * r,
+      100.0 + Math.sin(ph) * Math.sin(th) * r
+    );
+    starDummy.scale.setScalar(0.55 + hash2D(i, 3.1) * 1.15);
+    starDummy.updateMatrix();
+    starField.setMatrixAt(i, starDummy.matrix);
+  }
+  starField.instanceMatrix.needsUpdate = true;
+  spaceGroup.add(starField);
+
+  const orbitalSunGroup = new THREE.Group();
+  spaceGroup.add(orbitalSunGroup);
+
+  const orbSunCoreMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0xfff8eb,
+    transparent: true,
+    opacity: 0.52,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const orbSunCore = new THREE.Sprite(orbSunCoreMat);
+  orbSunCore.scale.set(52, 52, 1);
+  orbitalSunGroup.add(orbSunCore);
+
+  const orbSunStreakMat = new THREE.SpriteMaterial({
+    map: sunStreakTex,
+    color: 0xdcf0ff,
+    transparent: true,
+    opacity: 0.30,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const orbSunStreak = new THREE.Sprite(orbSunStreakMat);
+  orbSunStreak.scale.set(165, 14, 1);
+  orbitalSunGroup.add(orbSunStreak);
+
+  // --------------------------------------------------------------------------
+  // 6D. PHOTOREALISTIC IMAX VOLUMETRIC REAL-FIRE RE-ENTRY RIG
+  //     • TSL Edge-Dissolved Volumetric Bow-Flame Core (pow(|N·V|, 2.55) -> zero rim!)
+  //     • 36 Turbulent Blackbody Real-Fire Nose & Wing-Edge Licking Flame Tongues
   //     • 64 Layered Volumetric Supersonic Fire-Plume & Dark Ember Wake Billows
   //     • 110 Razor-Fine Photographic Incandescent Ablation Micro-Embers
   //     • Organic Volumetric Prandtl-Glauert Vapor Cloud Collar (zero hard cone!)
@@ -1069,7 +1482,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const uFireHeat = uniform(0.0);
   const tslFireBundle = createTslVolumetricFireSheathMaterial(uFireTime, uFireHeat, isMobile);
 
-  // Subtle Volumetric Bow-Flame Core (Desktop TSL only — edge dissolves to 0.000!)
   let fireBowSheathMesh = null;
   if (tslFireBundle.isTsl && tslFireBundle.mat) {
     fireBowSheathMesh = new THREE.Mesh(
@@ -1081,7 +1493,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     reentryRig.add(fireBowSheathMesh);
   }
 
-  // Soft Stagnation Core Glow & Subtle Atmospheric Heat Bloom (ZERO sharp borders!)
+  // Soft Stagnation Core Glow & Atmospheric Heat Bloom (ZERO sharp borders!)
   const noseHeatMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0xffc878,
@@ -1112,7 +1524,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   atmoHeatBloom.renderOrder = 3;
   reentryRig.add(atmoHeatBloom);
 
-  // 1. 32 Close-In Licking Real-Fire Flame Tongues hugging Nose, Belly & Wing Leading Edges!
+  // 1. 36 Close-In Licking Real-Fire Flame Tongues hugging Nose, Belly & Wing Leading Edges
   const hullFlameCount = isMobile ? 18 : state.ultra ? 36 : 24;
   const hullFlames = [];
   for (let hf = 0; hf < hullFlameCount; hf++) {
@@ -1130,7 +1542,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     sp.renderOrder = 4;
     reentryRig.add(sp);
 
-    // Concentrate emitters along nose apex (+2.05), lower RCC belly, and swept wing leading edges
     const side = hf % 2 === 0 ? 1 : -1;
     const spanT = hash2D(hf, 1.7);
     const startZ = 2.06 - spanT * 2.15;
@@ -1153,7 +1564,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     });
   }
 
-  // 2. 64 Volumetric Supersonic Real-Fire Wake Tongues (Tightly-focused blazing tail -> crimson smoke!)
+  // 2. 64 Volumetric Supersonic Real-Fire Wake Tongues (Tightly-focused blazing tail -> dark ember smoke)
   const wakePuffCount = isMobile ? 28 : state.ultra ? 64 : 40;
   const wakePuffs = [];
   for (let w = 0; w < wakePuffCount; w++) {
@@ -1212,7 +1623,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const emberSeeds = [];
   for (let i = 0; i < emberCount; i++) {
     const ang = hash2D(i, 3.3) * Math.PI * 2.0;
-    // Keep embers concentrated tightly inside the real aerodynamic fire wake (0.25..1.55u)
     const rad = 0.25 + Math.pow(hash2D(i, 7.1), 1.35) * 1.55;
     emberSeeds.push({
       x: Math.cos(ang) * rad,
@@ -1244,7 +1654,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       depthWrite: false
     });
     const sp = new THREE.Sprite(vcMat);
-    const ringLayer = vc % 2; // 0 = forward wing-root collar, 1 = wider trailing expansion veil
+    const ringLayer = vc % 2;
     const ang = (vc / vaporCollarCount) * Math.PI * 2.0;
     const rad = ringLayer === 0 ? (1.25 + hash2D(vc, 2.3) * 0.55) : (1.95 + hash2D(vc, 4.7) * 0.75);
     const zPos = ringLayer === 0 ? (-0.35 - hash2D(vc, 6.1) * 0.45) : (-1.15 - hash2D(vc, 8.3) * 0.85);
@@ -1279,7 +1689,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   vaporDiscMesh.renderOrder = 4;
   sonicGroup.add(vaporDiscMesh);
 
-  // High-Altitude Blowing Snow-Mist & Wind Shear Rushing Past Braking Airframe
+  // 5. High-Altitude Blowing Alpine Snow-Mist Wind Shear Rushing Past Braking Airframe
   const alpineMistCount = isMobile ? 16 : state.ultra ? 36 : 22;
   const alpineMistPuffs = [];
   for (let am = 0; am < alpineMistCount; am++) {
@@ -1308,7 +1718,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 5E. Upper-Stratosphere Cloud Breach Deck (Seamless Space -> Everest Gate)
+  // 6E. UPPER-STRATOSPHERE CLOUD BREACH DECK (SEAMLESS SPACE -> EVEREST GATE)
   // --------------------------------------------------------------------------
   const breachDeckGroup = new THREE.Group();
   breachDeckGroup.visible = true;
@@ -1347,7 +1757,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const tmpDummyObj = new THREE.Object3D();
 
   // --------------------------------------------------------------------------
-  // 5F. PUBLIC LIFECYCLE CONTROLLERS (100% COMPATIBLE WITH main.js)
+  // 6F. PUBLIC LIFECYCLE CONTROLLERS (100% COMPATIBLE WITH main.js)
   // --------------------------------------------------------------------------
   function updateIdle({ dt, t, cameraPos, chargeProgress = 1.0 }) {
     spaceGroup.scale.setScalar(1.0);
@@ -1355,7 +1765,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     earthGroup.scale.setScalar(1.0);
     earthGroup.position.copy(SPACE_CONSTANTS.EARTH_CENTER);
 
-    // Subtle planetary & differential cloud-deck rotation
     earthMesh.rotation.y += dt * 0.0032;
     cloudSphereMesh.rotation.y += dt * 0.0048;
     outerRingGroup.rotation.z = t * 0.14;
@@ -1368,9 +1777,14 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       orbSunStreakMat.opacity = 0.30;
     }
 
-    cloudSphereMat.opacity = 0.86;
-    atmoInnerMat.opacity = 0.30;
-    atmoOuterMat.opacity = 0.16;
+    cloudSphereMat.opacity = 0.84;
+    if (atmoInnerBundle.isTsl) {
+      uAtmoInnerOp.value = 0.42;
+      uAtmoOuterOp.value = 0.24;
+    } else {
+      atmoInnerMat.opacity = 0.24;
+      atmoOuterMat.opacity = 0.14;
+    }
     starMat.opacity = 0.88;
 
     for (let c = 0; c < dockClamps.length; c++) {
@@ -1438,9 +1852,57 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       bayLight.intensity = 0.0;
     }
 
-    // 2. Monumental 4K Satellite Earth Approach & Dual-Layer Atmospheric Limb
+    // 2. Monumental 4K Satellite Earth Approach & Soft Rayleigh Limb
     if (sf > 0.01) {
-      // 4A. Photorealistic Volumetric Real-Fire Bow Core + 36 Licking Hull Flame Tongues
+      earthGroup.scale.setScalar(1.0);
+      earthGroup.position.set(
+        SPACE_CONSTANTS.EARTH_CENTER.x,
+        SPACE_CONSTANTS.EARTH_CENTER.y - plunge * 26.0,
+        SPACE_CONSTANTS.EARTH_CENTER.z - plunge * 18.0
+      );
+      earthMesh.rotation.y += dt * 0.0042;
+      cloudSphereMesh.rotation.y += dt * 0.0060;
+      cloudSphereMat.opacity = 0.84 * sf;
+
+      if (atmoInnerBundle.isTsl) {
+        uAtmoInnerOp.value = 0.42 * sf;
+        uAtmoOuterOp.value = 0.24 * sf;
+      } else {
+        atmoInnerMat.opacity = 0.24 * sf;
+        atmoOuterMat.opacity = 0.14 * sf;
+      }
+      starMat.opacity = 0.88 * sf;
+
+      if (cameraPos) {
+        tmpSunPos.copy(cameraPos).addScaledVector(MASTER_SUN_VEC, 430.0);
+        orbitalSunGroup.position.copy(tmpSunPos);
+        orbitalSunGroup.scale.setScalar(1.0);
+        orbSunCoreMat.opacity = 0.52 * sf;
+        orbSunStreakMat.opacity = 0.30 * sf;
+      }
+    } else {
+      earthGroup.scale.setScalar(0.0001);
+      orbitalSunGroup.scale.setScalar(0.0001);
+      starMat.opacity = 0.0;
+    }
+
+    // 3. Position & Aerodynamically Align Volumetric Real-Fire Re-Entry Rig
+    const anyReentryFx = (heat > 0.005 || mTail > 0.005 || sShock > 0.005 || sw > 0.005) && dronePos;
+    if (anyReentryFx) {
+      reentryRig.scale.setScalar(1.0);
+      reentryRig.position.copy(dronePos);
+
+      if (velDir && velDir.lengthSq() > 0.0001) {
+        tmpVelDir.copy(velDir).normalize();
+        tmpAlignTarget.copy(dronePos).add(tmpVelDir);
+        tmpDummyObj.position.copy(dronePos);
+        tmpDummyObj.lookAt(tmpAlignTarget);
+        reentryRig.quaternion.copy(tmpDummyObj.quaternion);
+      } else if (droneQuat) {
+        reentryRig.quaternion.copy(droneQuat);
+      }
+
+      // 3A. Photorealistic Volumetric Real-Fire Bow Core + 36 Licking Hull Flame Tongues
       if (heat > 0.01) {
         const flicker = 0.90 + 0.10 * Math.sin(t * 27.0);
         const hSq = Math.pow(heat, 1.12);
@@ -1457,7 +1919,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         atmoHeatBloom.scale.set((5.4 + heat * 3.4) * flicker, (3.8 + heat * 2.4) * flicker, 1);
         atmoHeatBloomMat.opacity = Math.min(0.24, 0.22 * hSq);
 
-        // Animate roaring flame tongues licking off nose, RCC belly & wing leading edges!
         for (let hf = 0; hf < hullFlameCount; hf++) {
           const fl = hullFlames[hf];
           const life = (fl.phase + t * fl.speed) % 1.0;
@@ -1486,14 +1947,13 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         }
       }
 
-      // 4B. Cohesive Volumetric Supersonic Real-Fire Wake & 110 Fine Micro-Embers
+      // 3B. Cohesive Volumetric Supersonic Real-Fire Wake & 110 Fine Micro-Embers
       const wakeStrength = Math.max(heat * 0.92, mTail);
       if (wakeStrength > 0.01) {
         const tailLen = 14.0 + mTail * 16.0;
         for (let w = 0; w < wakePuffCount; w++) {
           const pf = wakePuffs[w];
           const life = (pf.phase + t * pf.speed) % 1.0;
-          // Concentrate flame density tightly behind the airframe (life^1.35)
           const zBack = 0.95 - Math.pow(life, 1.25) * tailLen;
           const spread = 0.26 + life * life * (pf.isSmoke ? 2.6 : 1.75);
           const turbSwirl = Math.sin(t * 9.0 + w * 1.7 + life * 6.0) * (0.14 + life * 0.42);
@@ -1541,7 +2001,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         }
       }
 
-      // 4C. Organic Volumetric Prandtl-Glauert Vapor Cloud Collar (ZERO hard cone edges!)
+      // 3C. Organic Volumetric Prandtl-Glauert Vapor Cloud Collar (ZERO hard cone edges!)
       if (sShock > 0.01) {
         sonicGroup.scale.setScalar(1.0);
         const collarBreath = 0.94 + 0.06 * Math.sin(t * 10.0);
@@ -1572,29 +2032,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         }
       }
 
-      // 4C. Double Supersonic Mach Shock Cones + Prandtl-Glauert Condensation Disc
-      if (sShock > 0.01) {
-        sonicGroup.scale.setScalar(1.0);
-        const coneBreath = 0.95 + 0.05 * Math.sin(t * 11.0);
-        prandtlConeTex.offset.y = -(t * 1.35) % 1.0;
-
-        machConeMesh1.scale.set(0.92 + sShock * 0.22, 0.92 + sShock * 0.22, 1.0);
-        vaporConeMat1.opacity = 0.46 * sShock * coneBreath;
-
-        machConeMesh2.scale.set(0.88 + sShock * 0.26, 0.88 + sShock * 0.26, 1.0);
-        vaporConeMat2.opacity = 0.30 * sShock * coneBreath;
-
-        vaporDiscMesh.scale.setScalar((0.78 + sShock * 0.42) * coneBreath);
-        vaporDiscMesh.rotation.z = t * 0.26;
-        vaporDiscMat.opacity = 0.44 * sShock;
-      } else {
-        sonicGroup.scale.setScalar(0.0001);
-        vaporConeMat1.opacity = 0.0;
-        vaporConeMat2.opacity = 0.0;
-        vaporDiscMat.opacity = 0.0;
-      }
-
-      // 4D. High-Altitude Blowing Snow-Mist & Wind Shear Rushing Past Braking Airframe
+      // 3D. High-Altitude Blowing Alpine Snow-Mist Wind Shear Rushing Past Braking Airframe
       if (sw > 0.01) {
         for (let am = 0; am < alpineMistCount; am++) {
           const mp = alpineMistPuffs[am];
@@ -1642,7 +2080,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       }
     }
 
-    // 5. Stratosphere Cloud Breach Deck
+    // 4. Stratosphere Cloud Breach Deck
     if (breach > 0.01 && dronePos) {
       breachDeckGroup.scale.setScalar(1.0);
       breachDeckGroup.position.set(dronePos.x, dronePos.y - 1.5, dronePos.z - 6.0);
