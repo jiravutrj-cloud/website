@@ -1106,9 +1106,11 @@ async function bootPortalEngine() {
   applyLanguageTexts();
   bindEvents();
 
+  let bootStep = 'renderer';
   try {
     engine = await createWebGPUUltraEngine({ hostEl, state });
 
+    bootStep = 'camDirector';
     camDirector = createCameraDirector({
       camera: engine.camera,
       dummyLookObj: engine.dummyLookObj,
@@ -1117,17 +1119,24 @@ async function bootPortalEngine() {
       state
     });
 
+    bootStep = 'drone';
     drone = createAeroDrone({ scene: engine.scene });
+
+    bootStep = 'spaceWorld';
     spaceWorld = createSpaceDataCenter({
       scene: engine.scene,
       glowTex: drone.glowTex,
       state
     });
+
+    bootStep = 'everest';
     everest = createEverestWorld({
       scene: engine.scene,
       glowTex: drone.glowTex,
       state
     });
+
+    bootStep = 'diamondPortal';
     diamondPortal = createDiamondAndPortalWorld({
       scene: engine.scene,
       glowTex: drone.glowTex,
@@ -1138,38 +1147,46 @@ async function bootPortalEngine() {
     everest.syncResponsiveScale(aspect);
     diamondPortal.syncResponsiveScale(aspect);
 
+    bootStep = 'precompile';
     await precompileAllWebGPUPipelines(engine);
 
-    audio = createKeynoteAudioEngine({
-      state,
-      onStateChange: () => {
-        syncAudioBtn();
-        syncTapVoiceHint();
-      },
-      onNongNamCue: () => {
-        if (nongNamFiredThisRun || !drone || !engine) return;
-        const uNow = state.takeoffDuration > 0 ? state.takeoffClock / state.takeoffDuration : 0;
-        const inSnowShearNow =
-          (state.phase === 'takeoff' && uNow >= 0.72) ||
-          (state.phase === 'cinema' && state.progress < 0.56);
-        if (inSnowShearNow) {
-          nongNamFiredThisRun = true;
-          nongNamQueuedByVoice = false;
-          drone.triggerNongNamGlassSplat(engine.camera);
-        } else {
-          // Arm Nong Nam to coalesce the instant Valkyrie opens airbrakes into the snow-shear!
-          nongNamQueuedByVoice = true;
+    bootStep = 'audio';
+    try {
+      audio = createKeynoteAudioEngine({
+        state,
+        onStateChange: () => {
+          syncAudioBtn();
+          syncTapVoiceHint();
+        },
+        onNongNamCue: () => {
+          if (nongNamFiredThisRun || !drone || !engine) return;
+          const uNow = state.takeoffDuration > 0 ? state.takeoffClock / state.takeoffDuration : 0;
+          const inSnowShearNow =
+            (state.phase === 'takeoff' && uNow >= 0.72) ||
+            (state.phase === 'cinema' && state.progress < 0.56);
+          if (inSnowShearNow) {
+            nongNamFiredThisRun = true;
+            nongNamQueuedByVoice = false;
+            drone.triggerNongNamGlassSplat(engine.camera);
+          } else {
+            // Arm Nong Nam to coalesce the instant Valkyrie opens airbrakes into the snow-shear!
+            nongNamQueuedByVoice = true;
+          }
         }
-      }
-    });
+      });
+      audio.prewarmWelcomeVoice();
+    } catch (audioErr) {
+      console.warn('[organ cloud 2.0] Non-fatal audio init warning:', audioErr);
+      audio = null;
+    }
 
+    bootStep = 'startLoop';
     clock = new THREE.Clock();
 
     const btnQuality = document.getElementById('btnQuality');
     if (btnQuality) {
       btnQuality.textContent = QUALITY_PROFILES.ultra.label;
     }
-    audio.prewarmWelcomeVoice();
 
     if (window.__COERJ_PORTAL_SKIP_GATE) {
       enterHimalayanCinemaSeamless();
@@ -1180,14 +1197,16 @@ async function bootPortalEngine() {
 
     animateLoop();
   } catch (err) {
-    console.error('[organ cloud 2.0] WebGPU Ultra boot failed:', err);
+    console.error(`[organ cloud 2.0] WebGPU Ultra boot failed at [${bootStep}]:`, err);
     const isEn = state.lang === 'en';
+    const techReason = `[${bootStep}] ${(err && (err.message || String(err))) || 'Unknown initialization error'}`;
     showEngineErrorBoundary(
       isEn ? 'Unable to start 3D WebGPU Engine' : 'ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้',
       isEn
         ? 'Your browser or graphics driver blocked WebGPU/WebGL2 initialization. You can still access all Organ Cloud 2.0 platforms directly below.'
         : 'เบราว์เซอร์หรือการ์ดจอของอุปกรณ์นี้ยังไม่เปิดใช้งาน WebGPU/WebGL2 พี่ยังสามารถกดเข้าสู่หน้า Website หลักของ organ cloud 2.0 ได้ทันทีจากปุ่มด้านล่างค่ะ',
-      state.lang
+      state.lang,
+      techReason
     );
   }
 }
