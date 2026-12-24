@@ -122,9 +122,7 @@ function syncTapVoiceHint() {
     !state.bgmActive &&
     state.progress < 0.88;
   chip.classList.toggle('is-visible', show);
-}
-
-function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0, aoaDegrees = 0) {
+function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0, aoaDegrees = 0, aeroLoadG = 1.0, airbrakeDeploy = 0.0) {
   let lensStr = '40MM ORBITAL BAY • LAUNCH READY';
   let altStr = 'ALT 408 KM • SPACE DATA CENTER';
 
@@ -138,14 +136,16 @@ function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0, aoaDegrees = 0) {
         ? `NASA AoA ${aoaDegrees}° • TPS ${plasmaTempC.toLocaleString('en-US')}°C`
         : `ALT 180 KM • DE-ORBIT BURN • AoA ${aoaDegrees}°`;
   } else if (stage === 'hero_orbit') {
-    lensStr = '52MM TELEPHOTO • 360° HERO ORBIT';
+    lensStr = '52MM TELEPHOTO • HERO ORBIT ARC';
     altStr = `NASA AoA ${aoaDegrees}° • TPS ${Math.max(900, plasmaTempC).toLocaleString('en-US')}°C • MACH 18.4`;
-  } else if (stage === 'sky_plunge') {
-    lensStr = '85MM LONG TRACK • SKY PLUNGE';
-    altStr = `SUPERSONIC MACH CONE • TPS ${Math.max(680, plasmaTempC).toLocaleString('en-US')}°C`;
+  } else if (stage === 'aerobrake_flare') {
+    const brkPct = Math.round(airbrakeDeploy * 100);
+    lensStr = '50MM AEROBRAKE • LOW-G GLIDE FLARE';
+    altStr = `LOAD ${aeroLoadG.toFixed(1)}G • AIRBRAKE ${brkPct}% • SNOW SHEAR`;
   } else if (stage === 'everest_entry') {
-    lensStr = '28MM SATELLITE • EVEREST ENTRY';
-    altStr = 'ALT 7,400M • STEALTH WINGS DEPLOYED';
+    const brkPct = Math.round(airbrakeDeploy * 100);
+    lensStr = '28MM SATELLITE • EVEREST APPROACH';
+    altStr = `ALT 7,400M • LOAD ${aeroLoadG.toFixed(1)}G • AIRBRAKE ${brkPct}%`;
   }
 
   if (lensStr !== uiCache.lens) {
@@ -606,6 +606,7 @@ function animateLoop() {
         meteorTail: takeoffData.meteorTail,
         sonicShock: takeoffData.sonicShock,
         reentryBackdrop: takeoffData.reentryBackdrop,
+        snowWindIntensity: takeoffData.snowWindIntensity,
         cloudBreach: takeoffData.cloudBreach,
         spaceFade: takeoffData.spaceFade
       });
@@ -629,7 +630,9 @@ function animateLoop() {
       updateOrbitalTelemetryHUD(
         takeoffData.takeoffStage,
         takeoffData.plasmaTempC,
-        takeoffData.aoaDegrees
+        takeoffData.aoaDegrees,
+        takeoffData.aeroLoadG,
+        takeoffData.airbrakeDeploy
       );
       if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
 
@@ -726,7 +729,9 @@ function animateLoop() {
       droneScaleTarget: camFrame.droneScaleTarget,
       camPos: camFrame.camPos,
       scrollVel: state.scrollVel,
-      auroraEnv
+      auroraEnv,
+      airbrakeDeploy: camFrame.airbrakeDeploy,
+      snowWindIntensity: camFrame.snowWindIntensity
     });
 
     const droneTel = drone.getTelemetryState();
