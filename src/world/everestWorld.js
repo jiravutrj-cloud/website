@@ -863,6 +863,149 @@ function bakeEverestTerrainInPlace(geo, sampleMetersFn) {
 }
 
 // ============================================================================
+// 6. SHARED 3D DEPTH-OCCLUDED IMAX QUOTE PLANE BUILDER (REUSED BY MODULE 8)
+// ============================================================================
+
+/**
+ * Generates a crisp 2048px canvas-textured 3D IMAX quote plane floating behind peaks.
+ * @param {{ line1: string, line2?: string, subLine?: string, width: number, height: number, position: number[] }} spec
+ * @returns {THREE.Mesh}
+ */
+export function createImaxQuotePlane(spec) {
+  const cv = document.createElement('canvas');
+  cv.width = 2048;
+  cv.height = 640;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 2048, 640);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(4, 12, 28, 0.78)';
+  ctx.shadowBlur = 24;
+
+  const fitText = (txt, y, maxPx, weight, color) => {
+    let px = maxPx;
+    ctx.font = `${weight} ${px}px Montserrat, Inter, sans-serif`;
+    while (ctx.measureText(txt).width > 1900 && px > 36) {
+      px -= 6;
+      ctx.font = `${weight} ${px}px Montserrat, Inter, sans-serif`;
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(txt, 1024, y);
+  };
+
+  fitText(spec.line1, spec.line2 ? 198 : 280, spec.line2 ? 148 : 186, '600', '#ffffff');
+  if (spec.line2) fitText(spec.line2, 362, 134, '500', 'rgba(232, 242, 255, 0.94)');
+  if (spec.subLine) fitText(spec.subLine, 488, 44, '500', 'rgba(186, 230, 253, 0.88)');
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    opacity: 0.0,
+    depthTest: true,
+    depthWrite: false,
+    fog: false
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.width, spec.height), mat);
+  if (Array.isArray(spec.position)) {
+    mesh.position.set(spec.position[0], spec.position[1], spec.position[2]);
+  }
+  mesh.visible = false;
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 3;
+  return mesh;
+}
+
+// ============================================================================
+// 7. CINEMATIC HIMALAYAN SKY DOME (SAFE TSL + AUTOMATIC FALLBACK)
+// ============================================================================
+function createImaxSkyDome(shared) {
+  const { uSunsetStrength, uCobaltStrength, uAuroraGlow, uDarken } = shared;
+  const geo = new THREE.SphereGeometry(720, 44, 28);
+
+  try {
+    const d = normalize(positionLocal);
+    const h = clamp(d.y.mul(0.5).add(0.5), 0.0, 1.0);
+
+    // High-altitude stratospheric Rayleigh gradient (deep cobalt zenith -> crisp horizon)
+    const topC = mix(vec3(0.018, 0.055, 0.155), vec3(0.018, 0.062, 0.215), uCobaltStrength);
+    const midC = mix(vec3(0.078, 0.195, 0.395), vec3(0.072, 0.215, 0.515), uCobaltStrength);
+    const horC = mix(vec3(0.525, 0.625, 0.745), vec3(0.540, 0.690, 0.850), uCobaltStrength);
+
+    let col = mix(horC, midC, smoothstep(0.47, 0.66, h));
+    col = mix(col, topC, smoothstep(0.62, 0.90, h));
+
+    // Thin-air horizon scatter band
+    const horArg = d.y.sub(0.015).div(0.072);
+    const horBand = exp(horArg.mul(horArg).negate());
+    col = mix(col, vec3(0.86, 0.92, 0.98), horBand.mul(0.36).mul(float(1.0).sub(uDarken)));
+
+    // Low-angle Golden Alpenglow Sunset Band (+X West)
+    const sb = d.y.sub(0.048).div(0.098);
+    const sunsetBand = exp(sb.mul(sb).negate());
+    const rightSide = smoothstep(-0.18, 0.75, d.x);
+    col = mix(col, vec3(0.97, 0.69, 0.50), sunsetBand.mul(rightSide).mul(0.66).mul(uSunsetStrength));
+
+    // Warm Solar Scattering Aureole around low-angle West-Southwest sun
+    const sunDir = normalize(vec3(0.76, 0.27, -0.34));
+    const sunDot = max(float(0.0001), dot(d, sunDir));
+    const sunAureole = pow(sunDot, float(18.0)).mul(0.42).add(pow(sunDot, float(120.0)).mul(0.55));
+    col = col.add(
+      vec3(1.0, 0.84, 0.64)
+        .mul(sunAureole)
+        .mul(float(0.32).add(uSunsetStrength.mul(0.68)))
+        .mul(float(1.0).sub(uDarken))
+    );
+
+    // Twilight Violet & Polar Aurora Atmospheric Glow
+    const vb = d.y.sub(0.045).div(0.085);
+    col = mix(col, vec3(0.28, 0.24, 0.44), exp(vb.mul(vb).negate()).mul(0.38).mul(uCobaltStrength));
+
+    const ab = d.y.sub(0.08).div(0.18);
+    col = mix(col, vec3(0.08, 0.34, 0.48), exp(ab.mul(ab).negate()).mul(uAuroraGlow).mul(0.52));
+
+    // Deep obsidian transition for Diamond Heart & 05 Portals
+    col = mix(col, vec3(0.016, 0.028, 0.058), uDarken);
+
+    const mat = new THREE.MeshBasicNodeMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false
+    });
+    mat.colorNode = col;
+
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = -10;
+    return { mesh, isTsl: true };
+  } catch (err) {
+    console.warn('[everestWorld] SkyDome TSL fallback activated:', err);
+    const cv = document.createElement('canvas');
+    cv.width = 512;
+    cv.height = 512;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0.0, '#071738');
+    g.addColorStop(0.42, '#224a7f');
+    g.addColorStop(0.52, '#a8b7c9');
+    g.addColorStop(1.0, '#132238');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+    const fallbackTex = new THREE.CanvasTexture(cv);
+    fallbackTex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({
+      map: fallbackTex,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = -10;
+    return { mesh, isTsl: false };
+  }
+}
+
+// ============================================================================
 // 8. 360° DISTANT HIMALAYAN HORIZON SILHOUETTE RING (SOFT MIST-BLENDED ALPHA)
 // ============================================================================
 function createHorizonVerticalAlphaTexture() {
@@ -1280,6 +1423,10 @@ function createVolumetricSummitPlume(glowTex) {
       pf.mat.opacity = fadeIn * fadeOut * 0.23 * fadeFactor;
     }
   }
+
+  return { group, setAnchor, update };
+}
+
 function createInstancedAlpineSnow(count, glowTex) {
   // Soft radial spindrift crystal disc (eliminates blocky white diamond squares near lens!)
   const geo = new THREE.PlaneGeometry(0.11, 0.11);
@@ -1365,6 +1512,24 @@ export function createEverestWorld({ scene, glowTex, state }) {
   // Aerial Perspective Exponential Depth Fog (dynamically graded per Cinema Act)
   const fogSunsetColor = new THREE.Color(0x889bb3);
   const fogCobaltColor = new THREE.Color(0x5274a6);
+  const fogAuroraColor = new THREE.Color(0x16425b);
+  const fogObsidianColor = new THREE.Color(0x040914);
+  const workingFogColor = new THREE.Color().copy(fogSunsetColor);
+  const sceneFog = new THREE.FogExp2(fogSunsetColor.getHex(), 0.0024);
+  scene.fog = sceneFog;
+
+  // Shared Atmosphere Uniforms for Sky Dome
+  const shared = {
+    uSunsetStrength: uniform(1.0),
+    uCobaltStrength: uniform(0.0),
+    uAuroraGlow: uniform(0.0),
+    uDarken: uniform(0.0)
+  };
+
+  // 1. Stratospheric Alpenglow Sky Dome
+  const skyDomeRig = createImaxSkyDome(shared);
+  himalayaGroup.add(skyDomeRig.mesh);
+
   // 2. Dual-Tier 360° Distant Himalayan Horizon Rings (Soft Mist-Blended Base)
   const horizonAlphaTex = createHorizonVerticalAlphaTexture();
   const horizonOuter = createDistantHimalayanHorizonRing({
