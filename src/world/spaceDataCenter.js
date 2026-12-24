@@ -308,7 +308,8 @@ function createOrbitalEarthTexture() {
 
 /**
  * Generates the sleek translucent Sci-Fi Atmospheric Re-Entry Plasma Bow-Shock
- * texture (incandescent amber-gold stagnation nose -> electric cyan ionized wake).
+ * texture (fiery incandescent amber-gold stagnation dome -> glowing orange-peach
+ * plasma flames -> delicate ionized rim matching Blazing Descent).
  */
 function createPlasmaBowShockTexture() {
   const cv = document.createElement('canvas');
@@ -317,34 +318,74 @@ function createPlasmaBowShockTexture() {
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, 512, 512);
 
-  // Vertical gradient along lathe V: top (v=0, nose apex) -> bottom (v=1, trailing edge)
+  // Vertical gradient along lathe V: top (v=0, nose apex) -> bottom (v=1, trailing wake)
   const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0.00, 'rgba(255, 245, 224, 0.00)');
-  g.addColorStop(0.08, 'rgba(255, 218, 152, 0.88)');
-  g.addColorStop(0.24, 'rgba(255, 142, 68, 0.74)');
-  g.addColorStop(0.48, 'rgba(92, 188, 255, 0.44)');
-  g.addColorStop(0.76, 'rgba(45, 212, 191, 0.18)');
-  g.addColorStop(1.00, 'rgba(14, 165, 233, 0.00)');
+  g.addColorStop(0.00, 'rgba(255, 248, 224, 0.18)');
+  g.addColorStop(0.10, 'rgba(255, 224, 152, 0.88)');
+  g.addColorStop(0.28, 'rgba(255, 162, 72, 0.72)');
+  g.addColorStop(0.55, 'rgba(242, 114, 48, 0.38)');
+  g.addColorStop(0.82, 'rgba(196, 138, 102, 0.14)');
+  g.addColorStop(1.00, 'rgba(92, 164, 232, 0.00)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Add subtle aerodynamic plasma filament streaks
+  // Fluid fiery aerodynamic plasma filament streaks
   ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 36; i++) {
-    const x = (i / 36) * 512 + (hash2D(i, 1.3) - 0.5) * 18;
-    const w = 4 + hash2D(i, 4.7) * 14;
-    const sg = ctx.createLinearGradient(0, 20, 0, 480);
-    sg.addColorStop(0.0, 'rgba(255, 238, 200, 0.0)');
-    sg.addColorStop(0.18, 'rgba(255, 190, 118, 0.28)');
-    sg.addColorStop(0.55, 'rgba(110, 220, 255, 0.16)');
-    sg.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+  for (let i = 0; i < 42; i++) {
+    const x = (i / 42) * 512 + (hash2D(i, 1.3) - 0.5) * 16;
+    const w = 4 + hash2D(i, 4.7) * 16;
+    const sg = ctx.createLinearGradient(0, 12, 0, 490);
+    sg.addColorStop(0.0, 'rgba(255, 242, 206, 0.0)');
+    sg.addColorStop(0.20, 'rgba(255, 204, 118, 0.28)');
+    sg.addColorStop(0.58, 'rgba(255, 136, 64, 0.16)');
+    sg.addColorStop(1.0, 'rgba(255, 120, 60, 0.0)');
     ctx.fillStyle = sg;
-    ctx.fillRect(x, 20, w, 460);
+    ctx.fillRect(x, 12, w, 478);
   }
 
   const tex = new THREE.CanvasTexture(cv);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates the fiery golden-amber atmospheric re-entry sky backdrop texture
+ * (rich burnt-orange zenith -> glowing peach-gold plasma horizon -> cool deep-slate lower haze)
+ * matching the Blazing Descent frames (00:16–00:26) without blowing out to white.
+ */
+function createBlazingDescentSkyTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 512;
+  cv.height = 512;
+  const ctx = cv.getContext('2d');
+
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.00, '#4a241c');
+  g.addColorStop(0.24, '#9b4d2e');
+  g.addColorStop(0.46, '#d9884c');
+  g.addColorStop(0.62, '#e8b67c');
+  g.addColorStop(0.78, '#c78c62');
+  g.addColorStop(1.00, '#2c3d59');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Soft golden plasma nebula clouds across the upper atmosphere
+  for (let i = 0; i < 16; i++) {
+    const cx = hash2D(i, 2.1) * 512;
+    const cy = 120 + hash2D(i, 5.7) * 240;
+    const rad = 85 + hash2D(i, 8.9) * 140;
+    const rg = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+    rg.addColorStop(0.0, 'rgba(255, 224, 168, 0.24)');
+    rg.addColorStop(0.55, 'rgba(244, 148, 76, 0.10)');
+    rg.addColorStop(1.0, 'rgba(244, 148, 76, 0.0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
@@ -454,6 +495,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const bayHeaderTex = createBayHeaderDecalTexture();
   const earthTex = createOrbitalEarthTexture();
   const bowShockTex = createPlasmaBowShockTexture();
+  const blazingSkyTex = createBlazingDescentSkyTexture();
   const cloudTexA = createStratosphereCloudTexture(2.1);
   const cloudTexB = createStratosphereCloudTexture(6.7);
 
@@ -774,13 +816,32 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   spaceBackdrop.renderOrder = -11;
   spaceRoot.add(spaceBackdrop);
 
+  // Fiery Golden-Amber Blazing Descent Atmosphere Dome (active during 00:16–00:26 re-entry)
+  const blazingSkyMat = new THREE.MeshBasicMaterial({
+    map: blazingSkyTex,
+    side: THREE.BackSide,
+    transparent: true,
+    opacity: 0.0,
+    fog: false,
+    depthWrite: false
+  });
+  const blazingSkyDome = new THREE.Mesh(
+    new THREE.SphereGeometry(560, 32, 24),
+    blazingSkyMat
+  );
+  blazingSkyDome.scale.setScalar(0.0001);
+  blazingSkyDome.frustumCulled = false;
+  blazingSkyDome.renderOrder = -8;
+  spaceRoot.add(blazingSkyDome);
+
   // --------------------------------------------------------------------------
   // 4D. Curved Planet Earth Limb & Rayleigh Blue Atmosphere
   // --------------------------------------------------------------------------
   const earthGroup = new THREE.Group();
+  const earthBasePos = new THREE.Vector3(0.0, -142.0, -78.0);
   // Positioned below and ahead (-Z) of the Space Data Center so Earth's glowing
   // curved horizon fills the lower half of the launch bay viewport!
-  earthGroup.position.set(0.0, -142.0, -78.0);
+  earthGroup.position.copy(earthBasePos);
   spaceRoot.add(earthGroup);
 
   const earthRadius = 355.0;
@@ -838,21 +899,21 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   // Aerodynamic Parabolic Shockwave Shell hugging the drone's forward nose (+Z)
   const shockPts = [
-    new THREE.Vector2(0.01,  1.62),
-    new THREE.Vector2(0.45,  1.54),
-    new THREE.Vector2(1.02,  1.26),
-    new THREE.Vector2(1.58,  0.66),
-    new THREE.Vector2(2.02, -0.25),
-    new THREE.Vector2(2.26, -1.25),
-    new THREE.Vector2(2.38, -2.10)
+    new THREE.Vector2(0.01,  1.86),
+    new THREE.Vector2(0.58,  1.76),
+    new THREE.Vector2(1.24,  1.42),
+    new THREE.Vector2(1.88,  0.74),
+    new THREE.Vector2(2.36, -0.25),
+    new THREE.Vector2(2.64, -1.35),
+    new THREE.Vector2(2.78, -2.30)
   ];
-  const shockGeo = new THREE.LatheGeometry(shockPts, 36);
+  const shockGeo = new THREE.LatheGeometry(shockPts, 40);
   // Rotate Lathe Y axis -> +Z (drone forward nose direction)
   shockGeo.rotateX(Math.PI / 2);
 
   const shockOuterMat = new THREE.MeshBasicMaterial({
     map: bowShockTex,
-    color: 0xffd6a6,
+    color: 0xffc878,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -864,10 +925,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   shockOuterMesh.renderOrder = 5;
   reentryRig.add(shockOuterMesh);
 
-  // Inner electric-cyan ionized shear layer for Sci-Fi multi-spectrum depth
+  // Inner incandescent gold-orange thermal boundary layer hugging AERO-AI X1
   const shockInnerMat = new THREE.MeshBasicMaterial({
     map: bowShockTex,
-    color: 0x38bdf8,
+    color: 0xff8d42,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -876,14 +937,14 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const shockInnerMesh = new THREE.Mesh(shockGeo, shockInnerMat);
-  shockInnerMesh.scale.set(0.88, 0.88, 0.94);
+  shockInnerMesh.scale.set(0.86, 0.86, 0.92);
   shockInnerMesh.renderOrder = 5;
   reentryRig.add(shockInnerMesh);
 
   // Soft nose stagnation plasma glow sprite (strictly clamped to avoid whiteout)
   const noseHeatMat = new THREE.SpriteMaterial({
     map: glowTex,
-    color: 0xffae62,
+    color: 0xffb866,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -891,16 +952,16 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false
   });
   const noseHeatSprite = new THREE.Sprite(noseHeatMat);
-  noseHeatSprite.position.set(0, 0.04, 1.38);
-  noseHeatSprite.scale.set(2.4, 1.5, 1);
+  noseHeatSprite.position.set(0, 0.04, 1.56);
+  noseHeatSprite.scale.set(3.2, 2.2, 1);
   noseHeatSprite.renderOrder = 5;
   reentryRig.add(noseHeatSprite);
 
-  // Hypersonic Ionized Atmospheric Slipstream Ribbons (InstancedMesh)
-  const streakCount = state.ultra ? 110 : 64;
-  const streakGeo = new THREE.BoxGeometry(0.032, 0.032, 3.6);
+  // Hypersonic Fiery Amber-Gold Atmospheric Slipstream & Glowing Embers (InstancedMesh)
+  const streakCount = state.ultra ? 120 : 68;
+  const streakGeo = new THREE.BoxGeometry(0.036, 0.036, 3.8);
   const streakMat = new THREE.MeshBasicMaterial({
-    color: 0xbce6ff,
+    color: 0xffd699,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -1013,6 +1074,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     // Show Earth limb rotating gently beneath the launch bay
     earthGroup.scale.setScalar(1.0);
+    earthGroup.position.copy(earthBasePos);
     earthSphere.rotation.y = -1.45 + t * 0.0028;
     earthMat.opacity = 1.0;
     uAtmosOpacity.value = 1.0;
@@ -1021,14 +1083,16 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     updateStationDetails(t, 0.0, chargeProgress, 1.0);
 
-    // Keep re-entry & breach clouds tucked cleanly at 0.0001 during dock idle
+    // Keep re-entry, blazing backdrop & breach clouds tucked cleanly at 0.0001 during dock idle
+    blazingSkyDome.scale.setScalar(0.0001);
+    blazingSkyMat.opacity = 0.0;
     reentryRig.scale.setScalar(0.0001);
     breachCloudGroup.scale.setScalar(0.0001);
   }
 
   /**
    * Updates all orbital, atmospheric re-entry, and stratosphere cloud breach
-   * elements during Phase A (`takeoff`: Space Data Center -> Everest).
+   * elements during Phase A (`takeoff`: Space Data Center -> Earth Plunge -> Blazing Descent -> Everest).
    */
   function updateLaunch({
     dt,
@@ -1037,19 +1101,22 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     dronePos,
     droneQuat,
     clampRetract = 1.0,
+    plungeProgress = 0.0,
     reentryHeat = 0.0,
+    reentryBackdrop = 0.0,
     cloudBreach = 0.0,
     spaceFade = 1.0
   }) {
     const sf = Math.max(0.0, Math.min(1.0, spaceFade));
-    if (sf <= 0.004 && cloudBreach <= 0.004 && reentryHeat <= 0.004) {
+    const rb = Math.max(0.0, Math.min(1.0, reentryBackdrop));
+    if (sf <= 0.004 && rb <= 0.004 && cloudBreach <= 0.004 && reentryHeat <= 0.004) {
       hideForEverest();
       return;
     }
 
     spaceRoot.scale.setScalar(1.0);
 
-    // 1. Deep Space Backdrop & Starfield crossfade into Everest sky dome
+    // 1. Deep Space Backdrop & Starfield crossfade cleanly into Blazing Descent sky
     spaceBackdrop.position.copy(cameraPos);
     spaceBackdropMat.opacity = sf;
     starMesh.position.copy(cameraPos);
@@ -1061,11 +1128,30 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       starMat.opacity = 0.0;
     }
 
-    // 2. Curved Planet Earth fades seamlessly as real-DEM Everest rises underneath
+    // 1B. Fiery Golden-Amber Blazing Descent Atmospheric Dome (Clip 00:16–00:26)
+    if (rb > 0.008) {
+      blazingSkyDome.scale.setScalar(1.0);
+      blazingSkyDome.position.copy(cameraPos);
+      blazingSkyDome.rotation.y = t * 0.04;
+      blazingSkyMat.opacity = rb * 0.96;
+    } else {
+      blazingSkyDome.scale.setScalar(0.0001);
+      blazingSkyMat.opacity = 0.0;
+    }
+
+    // 2. Curved Planet Earth swells dramatically to fill viewport during 00:05–00:15 Plunge!
     const earthVis = Math.max(0.0, Math.min(1.0, sf * 1.15));
     if (earthVis > 0.01) {
-      earthGroup.scale.setScalar(1.0);
-      earthSphere.rotation.y = -1.45 + t * 0.0032;
+      const plunge = Math.max(0.0, Math.min(1.0, plungeProgress));
+      const earthZoom = 1.0 + plunge * plunge * 0.32;
+      earthGroup.scale.setScalar(earthZoom);
+      // Pull swirling cloud surface smoothly up toward the diving flight path
+      earthGroup.position.set(
+        earthBasePos.x,
+        earthBasePos.y + plunge * 48.0,
+        earthBasePos.z + plunge * 36.0
+      );
+      earthSphere.rotation.y = -1.45 + t * 0.0032 + plunge * 0.14;
       earthMat.opacity = earthVis;
       uAtmosOpacity.value = earthVis;
       if (!atmosRig.isTsl) atmosRig.mat.opacity = 0.28 * earthVis;
@@ -1081,32 +1167,32 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const stationVis = Math.max(0.0, Math.min(1.0, 1.0 - (stationDist - 120.0) / 85.0)) * sf;
     updateStationDetails(t, clampRetract, 1.0, stationVis);
 
-    // 4. Sci-Fi Atmospheric Re-Entry Bow-Shock & Hypersonic Slipstream
+    // 4. Fiery Golden-Amber Blazing Descent Plasma Heat Shield & Slipstream
     const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
     if (heat > 0.01 && dronePos && droneQuat) {
       reentryRig.scale.setScalar(1.0);
       reentryRig.position.copy(dronePos);
       reentryRig.quaternion.copy(droneQuat);
 
-      // Smooth plasma flow texture scroll (zero jitter, purely fluid aerodynamics)
-      bowShockTex.offset.y = (t * 2.4) % 1.0;
-      shockOuterMesh.rotation.z = t * 0.75;
-      shockInnerMesh.rotation.z = -t * 1.10;
+      // Smooth plasma flow texture scroll rearward (-Z) with zero jitter
+      bowShockTex.offset.y = (t * 2.8) % 1.0;
+      shockOuterMesh.rotation.z = t * 0.85;
+      shockInnerMesh.rotation.z = -t * 1.15;
 
-      // Carefully capped opacities -> luminous Sci-Fi drama with ZERO whiteout!
-      const pulse = 0.92 + 0.08 * Math.sin(t * 7.5);
-      shockOuterMat.opacity = 0.42 * heat * pulse;
-      shockInnerMat.opacity = 0.28 * heat;
-      noseHeatMat.opacity = 0.34 * heat * pulse;
-      streakMat.opacity = 0.32 * heat;
+      // Balanced glowing plasma dome opacities: rich fiery drama with crisp drone silhouette!
+      const pulse = 0.93 + 0.07 * Math.sin(t * 8.0);
+      shockOuterMat.opacity = 0.44 * heat * pulse;
+      shockInnerMat.opacity = 0.30 * heat;
+      noseHeatMat.opacity = 0.36 * heat * pulse;
+      streakMat.opacity = 0.36 * heat;
 
       for (let i = 0; i < streakCount; i++) {
         const st = streakSeeds[i];
-        const zCycle = ((st.phase + t * st.speed) % 1.0);
-        // Streaks travel smoothly past the drone from +Z (ahead) to -Z (behind)
-        const lz = 12.0 - zCycle * 28.0;
+        const zCycle = (st.phase + t * st.speed) % 1.0;
+        // Streaks & glowing embers flow strictly past the drone from nose (+Z) to tail (-Z)
+        const lz = 11.0 - zCycle * 28.0;
         streakDummy.position.set(st.x, st.y, lz);
-        streakDummy.scale.set(1.0, 1.0, st.lenScale * (0.6 + heat * 1.4));
+        streakDummy.scale.set(1.0, 1.0, st.lenScale * (0.6 + heat * 1.5));
         streakDummy.updateMatrix();
         streakMesh.setMatrixAt(i, streakDummy.matrix);
       }
@@ -1140,6 +1226,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
    */
   function hideForEverest() {
     spaceRoot.scale.setScalar(0.0001);
+    blazingSkyDome.scale.setScalar(0.0001);
+    blazingSkyMat.opacity = 0.0;
     bayLightTop.intensity = 0.0;
     bayLightExit.intensity = 0.0;
     uAtmosOpacity.value = 0.0;
@@ -1152,6 +1240,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       bayHeaderTex.dispose();
       earthTex.dispose();
       bowShockTex.dispose();
+      blazingSkyTex.dispose();
       cloudTexA.dispose();
       cloudTexB.dispose();
       spaceRoot.traverse((obj) => {
