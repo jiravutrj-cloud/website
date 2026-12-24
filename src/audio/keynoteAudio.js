@@ -5,11 +5,17 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/audio/keynoteAudio.js (Module 9 of 10 — Audio & Voice Engine)
+ * File    : src/audio/keynoteAudio.js (Module 9 of 10 — IMAX Aerospace & Voice Engine)
  * Purpose : Orchestrates 24kHz bilingual studio AI welcome narration (local/CDN/
  *           Cloudflare Worker PCM-to-WAV fallback, zero robotic TTS), 124 BPM
- *           Apple Keynote Tone.js soundtrack with auto-ducking, realistic
- *           shrouded ducted-fan drone spool SFX, and Diamond Heart impact SFX.
+ *           Apple Keynote Tone.js soundtrack with auto-ducking, and a full
+ *           IMAX Stealth Aerospace Sound Engine for VALKYRIE X1:
+ *             • Magnetic Catapult Release + Twin 2D Stealth Plasma-Aerospike Jet
+ *             • Hypersonic 1,800°C Re-Entry Sub-Bass Rumble & Ionized Sheath
+ *             • Authentic Dual N-Wave Sonic Boom & Prandtl-Glauert Vapor Snap
+ *             • Active Stealth Airbrake Buffet & Blowing Alpine Snow-Mist Wind
+ *             • Sleek High-Altitude Stealth Turbofan Cruise (ZERO propeller chop!)
+ *             • Diamond Crystal Heart Collision Sub-Impact & Shimmer Chord
  * ============================================================================
  */
 
@@ -73,13 +79,13 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
     dv.setUint32(4, 36 + len, true);
     writeStr(8, 'WAVE');
     writeStr(12, 'fmt ');
-    dv.setUint32(16, 16, true);      // Subchunk1Size (PCM)
-    dv.setUint16(20, 1, true);       // AudioFormat (1 = PCM)
-    dv.setUint16(22, 1, true);       // NumChannels (Mono)
-    dv.setUint32(24, rate, true);    // SampleRate
-    dv.setUint32(28, rate * 2, true);// ByteRate
-    dv.setUint16(32, 2, true);       // BlockAlign
-    dv.setUint16(34, 16, true);      // BitsPerSample
+    dv.setUint32(16, 16, true);       // Subchunk1Size (PCM)
+    dv.setUint16(20, 1, true);        // AudioFormat (1 = PCM)
+    dv.setUint16(22, 1, true);        // NumChannels (Mono)
+    dv.setUint32(24, rate, true);     // SampleRate
+    dv.setUint32(28, rate * 2, true); // ByteRate
+    dv.setUint16(32, 2, true);        // BlockAlign
+    dv.setUint16(34, 16, true);       // BitsPerSample
     writeStr(36, 'data');
     dv.setUint32(40, len, true);
 
@@ -91,11 +97,47 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
 }
 
 // ============================================================================
-// 3. KEYNOTE AUDIO & DRONE SFX ENGINE FACTORY
+// 3. PROCEDURAL AEROSPACE NOISE BUFFER GENERATORS (PINK + DEEP BROWN)
+// ============================================================================
+function createAerospaceNoiseBuffers(ac) {
+  const sr = ac.sampleRate || 48000;
+  const len = Math.floor(sr * 3.0);
+
+  // Seamless Pink Noise (Jet exhaust, plasma sheath, alpine wind shear)
+  const pinkBuf = ac.createBuffer(1, len, sr);
+  const pData = pinkBuf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2.0 - 1.0;
+    b0 = 0.99886 * b0 + w * 0.0555179;
+    b1 = 0.99332 * b1 + w * 0.0750759;
+    b2 = 0.96900 * b2 + w * 0.1538520;
+    b3 = 0.86650 * b3 + w * 0.3104856;
+    b4 = 0.55000 * b4 + w * 0.5329522;
+    b5 = -0.7616 * b5 - w * 0.0168980;
+    pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.16;
+    b6 = w * 0.115926;
+  }
+
+  // Seamless Deep Brown Noise (Hypersonic sub-bass re-entry rumble & hull pressure)
+  const brownBuf = ac.createBuffer(1, len, sr);
+  const brData = brownBuf.getChannelData(0);
+  let lastOut = 0.0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2.0 - 1.0;
+    lastOut = (lastOut + 0.024 * w) / 1.024;
+    brData[i] = Math.max(-1.0, Math.min(1.0, lastOut * 3.6));
+  }
+
+  return { pinkBuf, brownBuf };
+}
+
+// ============================================================================
+// 4. KEYNOTE AUDIO & IMAX STEALTH PROPULSION SFX ENGINE FACTORY
 // ============================================================================
 
 /**
- * Creates the modular Audio & 24kHz AI Voice engine.
+ * Creates the modular IMAX Aerospace Audio & 24kHz AI Voice engine.
  * @param {{
  *   state: ReturnType<import('../config.js').createInitialState>,
  *   onStateChange?: () => void
@@ -103,7 +145,10 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
  */
 export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let audioCtx = null;
-  let droneRotorEngine = null;
+  let noiseBuffers = null;
+  let propulsionEngine = null;
+  let sonicBoomTriggered = false;
+
   let voiceAudioEl = null;
   let voiceToken = 0;
   let voiceUnlocked = false;
@@ -145,6 +190,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
+      }
+      if (!noiseBuffers && audioCtx) {
+        noiseBuffers = createAerospaceNoiseBuffers(audioCtx);
       }
       return audioCtx;
     } catch (_) {
@@ -193,7 +241,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 3A. 124 BPM APPLE KEYNOTE SYNTHESIZER (TONE.JS)
+  // 4A. 124 BPM APPLE KEYNOTE SYNTHESIZER (TONE.JS)
   // --------------------------------------------------------------------------
   function ensureKeynoteSynth() {
     if (keynoteRig) return true;
@@ -349,7 +397,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 3B. 24kHz STUDIO AI WELCOME VOICE LOADER (ZERO ROBOTIC TTS)
+  // 4B. 24kHz STUDIO AI WELCOME VOICE LOADER (ZERO ROBOTIC TTS)
   // --------------------------------------------------------------------------
   async function tryFetchStaticAudio(url) {
     try {
@@ -370,7 +418,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     const key = seg.file || `tts_${seg.text.slice(0, 48)}`;
     if (audioCache[key]) return audioCache[key];
 
-    // 1. Try local static audio on coerj.com / GitHub Pages / localhost
     if (seg.file && window.__COERJ_IS_REAL_HOST) {
       const localUrl = await tryFetchStaticAudio(
         `./audio/${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER}`
@@ -381,7 +428,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
     }
 
-    // 2. Try official COERJ CDN audio mirror
     if (seg.file) {
       const cdnUrl = await tryFetchStaticAudio(
         `${ENGINE_CONFIG.REMOTE_AUDIO_BASE}${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER}`
@@ -392,7 +438,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
     }
 
-    // 3. Fallback: Live 24kHz Gemini TTS via Organ Cloud Core Worker
     if (!seg.text) return '';
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -445,18 +490,20 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 3C. DRONE DUCTED-FAN ROTOR SFX & DIAMOND HEART IMPACT SFX
+  // 4C. IMAX STEALTH PLASMA-AEROSPIKE JET, RE-ENTRY ROAR, SONIC BOOM & WIND
+  //     (Replaces old drone propeller sound completely — ZERO rotor chop!)
   // --------------------------------------------------------------------------
   function stopDroneRotorSfx() {
-    if (!droneRotorEngine) return;
-    const eng = droneRotorEngine;
-    droneRotorEngine = null;
+    sonicBoomTriggered = false;
+    if (!propulsionEngine) return;
+    const eng = propulsionEngine;
+    propulsionEngine = null;
     try {
       const ac = eng.ctx;
       const now = ac.currentTime;
       eng.master.gain.cancelScheduledValues(now);
       eng.master.gain.setValueAtTime(Math.max(0.0001, eng.master.gain.value), now);
-      eng.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      eng.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
 
       setTimeout(() => {
         for (let i = 0; i < eng.nodes.length; i++) {
@@ -468,165 +515,511 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         try {
           eng.master.disconnect();
         } catch (_) {}
-      }, 420);
+      }, 480);
     } catch (_) {}
   }
 
+  /**
+   * Builds and ignites the live multi-layer Stealth Valkyrie X1 Aerospace Audio
+   * Engine (Magnetic Catapult Release -> Twin 2D Plasma-Aerospike Jet Ignition
+   * -> Hypersonic Re-Entry Plasma Bus -> Stealth Airbrake Wind Shear Bus).
+   */
   function playDroneSpoolSfx(useFadeSequence = true) {
     stopDroneRotorSfx();
     const ac = ensureAudioCtx();
-    if (!ac) return;
+    if (!ac || !noiseBuffers) return;
+
+    sonicBoomTriggered = false;
 
     try {
       const now = ac.currentTime;
 
-      // 3-Tone High-Tech Electric ESC Armed Beep
-      [1174.66, 1479.98, 1760.0].forEach((hz, idx) => {
-        const bo = ac.createOscillator();
-        const bg = ac.createGain();
-        const st = now + idx * 0.068;
-        bo.type = 'sine';
-        bo.frequency.setValueAtTime(hz, st);
-        bg.gain.setValueAtTime(0.0001, st);
-        bg.gain.linearRampToValueAtTime(0.06, st + 0.01);
-        bg.gain.exponentialRampToValueAtTime(0.0001, st + 0.062);
-        bo.connect(bg);
-        bg.connect(ac.destination);
-        bo.start(st);
-        bo.stop(st + 0.07);
-      });
+      // Soft master compressor prevents harsh digital clipping during Sonic Boom & Re-entry
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 18;
+      comp.ratio.value = 4.5;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.18;
+      comp.connect(ac.destination);
 
       const master = ac.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.setValueAtTime(0.0001, now + 0.12);
-      master.gain.linearRampToValueAtTime(0.17, now + 0.78);
-      master.gain.linearRampToValueAtTime(0.25, now + 1.80);
+      master.gain.linearRampToValueAtTime(0.92, now + 0.18);
+      master.connect(comp);
+
+      // ----------------------------------------------------------------------
+      // ONE-SHOT 1: Orbital Launch Bay Magnetic Clamp Release & Railgun Pulse
+      // ----------------------------------------------------------------------
+      const lockSub = ac.createOscillator();
+      const lockSubG = ac.createGain();
+      lockSub.type = 'sine';
+      lockSub.frequency.setValueAtTime(145, now);
+      lockSub.frequency.exponentialRampToValueAtTime(38, now + 0.42);
+      lockSubG.gain.setValueAtTime(0.0001, now);
+      lockSubG.gain.linearRampToValueAtTime(0.24, now + 0.015);
+      lockSubG.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+      lockSub.connect(lockSubG);
+      lockSubG.connect(master);
+      lockSub.start(now);
+      lockSub.stop(now + 0.50);
+
+      // Crisp orbital telemetry release chime (deep resonant Sci-Fi triad, not a toy ESC beep)
+      [392.0, 587.33, 783.99].forEach((hz, idx) => {
+        const chime = ac.createOscillator();
+        const cg = ac.createGain();
+        const st = now + idx * 0.075;
+        chime.type = 'triangle';
+        chime.frequency.setValueAtTime(hz, st);
+        cg.gain.setValueAtTime(0.0001, st);
+        cg.gain.linearRampToValueAtTime(0.036, st + 0.014);
+        cg.gain.exponentialRampToValueAtTime(0.0001, st + 0.24);
+        chime.connect(cg);
+        cg.connect(master);
+        chime.start(st);
+        chime.stop(st + 0.26);
+      });
+
+      // ----------------------------------------------------------------------
+      // LAYER 1: TWIN 2D STEALTH PLASMA-AEROSPIKE / TURBOFAN JET ENGINE
+      // ----------------------------------------------------------------------
+      const jetNoise = ac.createBufferSource();
+      jetNoise.buffer = noiseBuffers.pinkBuf;
+      jetNoise.loop = true;
+
+      const jetFilter = ac.createBiquadFilter();
+      jetFilter.type = 'lowpass';
+      jetFilter.frequency.setValueAtTime(240, now);
+      jetFilter.frequency.exponentialRampToValueAtTime(1380, now + 1.9);
+      jetFilter.Q.value = 1.15;
+
+      const jetRoarGain = ac.createGain();
+      jetRoarGain.gain.setValueAtTime(0.0001, now);
+      jetRoarGain.gain.linearRampToValueAtTime(0.20, now + 1.65);
       if (useFadeSequence) {
-        master.gain.setValueAtTime(0.25, now + 1.85);
-        master.gain.exponentialRampToValueAtTime(0.022, now + 3.85);
-      } else {
-        master.gain.linearRampToValueAtTime(0.065, now + 3.6);
-      }
-      master.connect(ac.destination);
-
-      // Filtered Pink-Noise Airflow + Rotor Chop LFO
-      const bufLen = Math.floor(ac.sampleRate * 2.0);
-      const noiseBuf = ac.createBuffer(1, bufLen, ac.sampleRate);
-      const chData = noiseBuf.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < bufLen; i++) {
-        const w = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + w * 0.029;
-        b1 = 0.985 * b1 + w * 0.032;
-        b2 = 0.950 * b2 + w * 0.048;
-        chData[i] = (b0 + b1 + b2 + w * 0.18) * 1.4;
+        jetRoarGain.gain.linearRampToValueAtTime(0.11, now + 3.2);
       }
 
-      const airSrc = ac.createBufferSource();
-      airSrc.buffer = noiseBuf;
-      airSrc.loop = true;
+      jetNoise.connect(jetFilter);
+      jetFilter.connect(jetRoarGain);
+      jetRoarGain.connect(master);
 
-      const airFilter = ac.createBiquadFilter();
-      airFilter.type = 'bandpass';
-      airFilter.frequency.setValueAtTime(240, now + 0.12);
-      airFilter.frequency.exponentialRampToValueAtTime(1080, now + 1.85);
-      if (useFadeSequence) {
-        airFilter.frequency.exponentialRampToValueAtTime(640, now + 3.85);
-      }
-      airFilter.Q.value = 1.15;
+      // Deep Aerospike Plasma Sub-Core Hum (54Hz -> 78Hz smooth harmonic)
+      const jetCoreOsc = ac.createOscillator();
+      jetCoreOsc.type = 'triangle';
+      jetCoreOsc.frequency.setValueAtTime(46, now);
+      jetCoreOsc.frequency.exponentialRampToValueAtTime(76, now + 1.85);
 
-      const chopGain = ac.createGain();
-      chopGain.gain.value = 0.62;
-      const chopLfo = ac.createOscillator();
-      chopLfo.type = 'sine';
-      chopLfo.frequency.setValueAtTime(14, now + 0.12);
-      chopLfo.frequency.exponentialRampToValueAtTime(48, now + 1.85);
-      if (useFadeSequence) {
-        chopLfo.frequency.exponentialRampToValueAtTime(28, now + 3.85);
-      }
-      const chopDepth = ac.createGain();
-      chopDepth.gain.value = 0.28;
-      chopLfo.connect(chopDepth);
-      chopDepth.connect(chopGain.gain);
+      const jetCoreFilter = ac.createBiquadFilter();
+      jetCoreFilter.type = 'lowpass';
+      jetCoreFilter.frequency.value = 190;
 
-      airSrc.connect(airFilter);
-      airFilter.connect(chopGain);
-      chopGain.connect(master);
+      const jetCoreGain = ac.createGain();
+      jetCoreGain.gain.setValueAtTime(0.0001, now);
+      jetCoreGain.gain.linearRampToValueAtTime(0.14, now + 1.65);
 
-      // 4-Motor Detuned Ducted Thruster Harmonics
-      const rotorFilter = ac.createBiquadFilter();
-      rotorFilter.type = 'bandpass';
-      rotorFilter.frequency.setValueAtTime(220, now + 0.12);
-      rotorFilter.frequency.exponentialRampToValueAtTime(680, now + 1.85);
-      if (useFadeSequence) {
-        rotorFilter.frequency.exponentialRampToValueAtTime(440, now + 3.85);
-      }
-      rotorFilter.Q.value = 1.85;
+      jetCoreOsc.connect(jetCoreFilter);
+      jetCoreFilter.connect(jetCoreGain);
+      jetCoreGain.connect(master);
 
-      const rGain = ac.createGain();
-      rGain.gain.value = 0.34;
-      rotorFilter.connect(rGain);
-      rGain.connect(master);
+      // Sleek Dual-Spool Stealth Compressor Turbine Whine (smooth sine pair, F-22 / SR-72 style)
+      const turbOsc1 = ac.createOscillator();
+      const turbOsc2 = ac.createOscillator();
+      turbOsc1.type = 'sine';
+      turbOsc2.type = 'sine';
+      turbOsc1.frequency.setValueAtTime(340, now);
+      turbOsc2.frequency.setValueAtTime(345, now);
+      turbOsc1.frequency.exponentialRampToValueAtTime(780, now + 2.1);
+      turbOsc2.frequency.exponentialRampToValueAtTime(791, now + 2.1);
 
-      const motorSpecs = [
-        { type: 'sawtooth', f0: 62,  f1: 196, f2: 152 },
-        { type: 'sawtooth', f0: 65,  f1: 204, f2: 158 },
-        { type: 'triangle', f0: 124, f1: 394, f2: 304 },
-        { type: 'triangle', f0: 129, f1: 409, f2: 316 }
-      ];
-      const oscs = [];
-      for (let m = 0; m < motorSpecs.length; m++) {
-        const sp = motorSpecs[m];
-        const o = ac.createOscillator();
-        o.type = sp.type;
-        o.frequency.setValueAtTime(sp.f0, now + 0.12);
-        o.frequency.exponentialRampToValueAtTime(sp.f1, now + 1.85);
-        if (useFadeSequence) {
-          o.frequency.exponentialRampToValueAtTime(sp.f2, now + 3.85);
-        }
-        o.connect(rotorFilter);
-        o.start(now + 0.12);
-        oscs.push(o);
-      }
+      const turbFilter = ac.createBiquadFilter();
+      turbFilter.type = 'bandpass';
+      turbFilter.frequency.setValueAtTime(760, now);
+      turbFilter.Q.value = 2.4;
 
-      airSrc.start(now + 0.12);
-      chopLfo.start(now + 0.12);
+      const turbGain = ac.createGain();
+      turbGain.gain.setValueAtTime(0.0001, now);
+      turbGain.gain.linearRampToValueAtTime(0.022, now + 1.9);
 
-      droneRotorEngine = {
+      turbOsc1.connect(turbFilter);
+      turbOsc2.connect(turbFilter);
+      turbFilter.connect(turbGain);
+      turbGain.connect(master);
+
+      // ----------------------------------------------------------------------
+      // LAYER 2: HYPERSONIC 1,800°C RE-ENTRY PLASMA SUB-BASS & IONIZED SHEATH
+      // ----------------------------------------------------------------------
+      const reentrySubSrc = ac.createBufferSource();
+      reentrySubSrc.buffer = noiseBuffers.brownBuf;
+      reentrySubSrc.loop = true;
+
+      const reentrySubFilter = ac.createBiquadFilter();
+      reentrySubFilter.type = 'lowpass';
+      reentrySubFilter.frequency.value = 155;
+      reentrySubFilter.Q.value = 1.9;
+
+      const reentrySubGain = ac.createGain();
+      reentrySubGain.gain.setValueAtTime(0.0001, now);
+
+      reentrySubSrc.connect(reentrySubFilter);
+      reentrySubFilter.connect(reentrySubGain);
+      reentrySubGain.connect(master);
+
+      // High-energy ionized plasma bow-shock hiss & turbulent flutter
+      const plasmaHissSrc = ac.createBufferSource();
+      plasmaHissSrc.buffer = noiseBuffers.pinkBuf;
+      plasmaHissSrc.loop = true;
+
+      const plasmaHissFilter = ac.createBiquadFilter();
+      plasmaHissFilter.type = 'bandpass';
+      plasmaHissFilter.frequency.value = 1150;
+      plasmaHissFilter.Q.value = 0.95;
+
+      const plasmaHissGain = ac.createGain();
+      plasmaHissGain.gain.setValueAtTime(0.0001, now);
+
+      plasmaHissSrc.connect(plasmaHissFilter);
+      plasmaHissFilter.connect(plasmaHissGain);
+      plasmaHissGain.connect(master);
+
+      // ----------------------------------------------------------------------
+      // LAYER 3: ACTIVE STEALTH AIRBRAKE BUFFET & BLOWING ALPINE SNOW-MIST WIND
+      // ----------------------------------------------------------------------
+      const windSrc = ac.createBufferSource();
+      windSrc.buffer = noiseBuffers.pinkBuf;
+      windSrc.loop = true;
+
+      const windFilter = ac.createBiquadFilter();
+      windFilter.type = 'bandpass';
+      windFilter.frequency.value = 740;
+      windFilter.Q.value = 1.25;
+
+      const windGain = ac.createGain();
+      windGain.gain.setValueAtTime(0.0001, now);
+
+      windSrc.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(master);
+
+      // Start all continuous loops cleanly
+      jetNoise.start(now + 0.04);
+      jetCoreOsc.start(now + 0.04);
+      turbOsc1.start(now + 0.04);
+      turbOsc2.start(now + 0.04);
+      reentrySubSrc.start(now + 0.04);
+      plasmaHissSrc.start(now + 0.04);
+      windSrc.start(now + 0.04);
+
+      propulsionEngine = {
         ctx: ac,
         master,
-        airFilter,
-        rotorFilter,
-        fadeDoneAt: useFadeSequence ? now + 4.0 : now + 2.4,
-        nodes: oscs.concat([airSrc, chopLfo])
+        jetFilter,
+        jetRoarGain,
+        jetCoreOsc,
+        jetCoreGain,
+        turbOsc1,
+        turbOsc2,
+        turbFilter,
+        turbGain,
+        reentrySubFilter,
+        reentrySubGain,
+        plasmaHissFilter,
+        plasmaHissGain,
+        windFilter,
+        windGain,
+        ignitionHoldUntil: now + 1.45,
+        nodes: [
+          jetNoise,
+          jetCoreOsc,
+          turbOsc1,
+          turbOsc2,
+          reentrySubSrc,
+          plasmaHissSrc,
+          windSrc
+        ]
       };
     } catch (_) {}
   }
 
-  function updateDroneFlightAudio(p, speed, active) {
-    if (!droneRotorEngine || !droneRotorEngine.ctx) return;
+  /**
+   * Fires an authentic Dual N-Wave Supersonic Sonic Boom (Nose Shock + Tail
+   * Shock separated by 115ms) + Prandtl-Glauert Vapor Condensation Snap!
+   */
+  function playSonicBoomSfx() {
+    if (!state.audioOn) return;
+    const ac = ensureAudioCtx();
+    if (!ac || !noiseBuffers) return;
+
     try {
-      const ac = droneRotorEngine.ctx;
+      const now = ac.currentTime;
+      const duck = state.voicePlaying ? 0.58 : 1.0;
+
+      // Dual N-Wave Sonic Boom impulses (t=0.0s nose shock, t=0.115s tail shock)
+      [0.0, 0.115].forEach((delaySec, idx) => {
+        const st = now + delaySec;
+        const amp = (idx === 0 ? 0.34 : 0.24) * duck;
+
+        // Deep chest-thumping sub-bass pressure wave
+        const sub = ac.createOscillator();
+        const subG = ac.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(idx === 0 ? 94 : 78, st);
+        sub.frequency.exponentialRampToValueAtTime(24, st + 0.62);
+        subG.gain.setValueAtTime(0.0001, st);
+        subG.gain.linearRampToValueAtTime(amp, st + 0.012);
+        subG.gain.exponentialRampToValueAtTime(0.0001, st + 0.72);
+        sub.connect(subG);
+        subG.connect(ac.destination);
+        sub.start(st);
+        sub.stop(st + 0.76);
+
+        // High-pressure atmospheric shock crack
+        const crack = ac.createBufferSource();
+        crack.buffer = noiseBuffers.pinkBuf;
+        const cFilt = ac.createBiquadFilter();
+        cFilt.type = 'lowpass';
+        cFilt.frequency.setValueAtTime(idx === 0 ? 2800 : 1900, st);
+        cFilt.frequency.exponentialRampToValueAtTime(180, st + 0.55);
+        const cGain = ac.createGain();
+        cGain.gain.setValueAtTime(0.0001, st);
+        cGain.gain.linearRampToValueAtTime(amp * 0.78, st + 0.008);
+        cGain.gain.exponentialRampToValueAtTime(0.0001, st + 0.60);
+        crack.connect(cFilt);
+        cFilt.connect(cGain);
+        cGain.connect(ac.destination);
+        crack.start(st);
+        crack.stop(st + 0.64);
+      });
+
+      // Prandtl-Glauert Vapor Cone condensation swoosh tail
+      const vapor = ac.createBufferSource();
+      vapor.buffer = noiseBuffers.pinkBuf;
+      const vFilt = ac.createBiquadFilter();
+      vFilt.type = 'bandpass';
+      vFilt.frequency.setValueAtTime(1450, now + 0.08);
+      vFilt.frequency.exponentialRampToValueAtTime(520, now + 1.35);
+      vFilt.Q.value = 1.3;
+      const vGain = ac.createGain();
+      vGain.gain.setValueAtTime(0.0001, now + 0.05);
+      vGain.gain.linearRampToValueAtTime(0.11 * duck, now + 0.22);
+      vGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      vapor.connect(vFilt);
+      vFilt.connect(vGain);
+      vGain.connect(ac.destination);
+      vapor.start(now + 0.05);
+      vapor.stop(now + 1.50);
+    } catch (_) {}
+  }
+
+  /**
+   * Real-time telemetry audio driver for Phase A2 (Pro IMAX 28s Orbital Launch):
+   *   • Shot 1–2 (Orbital Bay & Wide Earth): Twin 2D Plasma-Aerospike Jet burn
+   *   • Shot 3 (Wing Hard-Mount): Visceral 1,800°C Plasma Sub-Bass & Ionized Sheath
+   *   • Shot 4 (Telephoto Meteor): Distant roaring meteor plasma trail
+   *   • Shot 5 (Low-G Flare): Dual N-Wave Sonic Boom + Airbrake Snow-Mist Wind Shear
+   *   • Shot 6 (Everest Entry): Smooth transition to sleek Stealth Turbofan Cruise
+   */
+  function updateOrbitalLaunchAudio(takeoffData) {
+    if (!state.audioOn) {
+      if (propulsionEngine && propulsionEngine.ctx) {
+        propulsionEngine.master.gain.setTargetAtTime(0.0001, propulsionEngine.ctx.currentTime, 0.20);
+      }
+      return;
+    }
+    if (!propulsionEngine) {
+      playDroneSpoolSfx(false);
+    }
+    if (!propulsionEngine || !propulsionEngine.ctx || !takeoffData) return;
+
+    try {
+      const ac = propulsionEngine.ctx;
+      const now = ac.currentTime;
+      if (now < (propulsionEngine.ignitionHoldUntil || 0)) return;
+
+      const jp = Math.max(0.0, Math.min(1.0, takeoffData.jetPower || 0.0));
+      const heat = Math.max(0.0, Math.min(1.0, takeoffData.reentryHeat || 0.0));
+      const tail = Math.max(0.0, Math.min(1.0, takeoffData.meteorTail || 0.0));
+      const shock = Math.max(0.0, Math.min(1.0, takeoffData.sonicShock || 0.0));
+      const brake = Math.max(0.0, Math.min(1.0, takeoffData.airbrakeDeploy || 0.0));
+      const wind = Math.max(0.0, Math.min(1.0, takeoffData.snowWindIntensity || 0.0));
+      const prop = Math.max(0.0, Math.min(1.0, takeoffData.propBlend || 0.0));
+      const stage = takeoffData.takeoffStage || 'dock_release';
+
+      // Auto-duck smoothly under the 24kHz AI welcome voice so narration is 100% intelligible
+      const voiceDuck = state.voicePlaying ? 0.44 : 1.0;
+
+      // Camera proximity weighting per IMAX shot (visceral on Wing Hard-Mount, airy on 135mm Telephoto!)
+      const proximity =
+        stage === 'wing_hardmount'
+          ? 1.18
+          : stage === 'telephoto_meteor'
+            ? 0.72
+            : stage === 'orbital_wide'
+              ? 0.80
+              : 0.94;
+
+      propulsionEngine.master.gain.setTargetAtTime(0.92 * voiceDuck, now, 0.16);
+
+      // 1. Twin 2D Stealth Plasma-Aerospike Jet / Alpine Turbofan Cruise
+      const jetAmt = Math.max(jp, prop * 0.34);
+      propulsionEngine.jetRoarGain.gain.setTargetAtTime(
+        Math.max(0.0001, (0.03 + jetAmt * 0.15) * proximity),
+        now,
+        0.14
+      );
+      propulsionEngine.jetFilter.frequency.setTargetAtTime(
+        340 + jp * 1350 + prop * 460,
+        now,
+        0.14
+      );
+      propulsionEngine.jetCoreGain.gain.setTargetAtTime(
+        Math.max(0.0001, (0.02 + jp * 0.11 + prop * 0.04) * proximity),
+        now,
+        0.14
+      );
+      propulsionEngine.jetCoreOsc.frequency.setTargetAtTime(
+        52 + jp * 36 + prop * 18,
+        now,
+        0.16
+      );
+
+      // Subtle high-tech turbine compressor whine during jet thrust & alpine cruise
+      const turbVol = Math.max(0.0001, (jp * 0.016 + prop * 0.018) * proximity);
+      propulsionEngine.turbGain.gain.setTargetAtTime(turbVol, now, 0.16);
+      const tFreq = 580 + jp * 340 + prop * 260;
+      propulsionEngine.turbOsc1.frequency.setTargetAtTime(tFreq, now, 0.16);
+      propulsionEngine.turbOsc2.frequency.setTargetAtTime(tFreq * 1.014, now, 0.16);
+      propulsionEngine.turbFilter.frequency.setTargetAtTime(tFreq, now, 0.16);
+
+      // 2. Hypersonic 1,800°C Re-Entry Plasma Sub-Bass & Ionized Sheath
+      const plasmaAmt = Math.max(heat, tail * 0.75);
+      propulsionEngine.reentrySubGain.gain.setTargetAtTime(
+        Math.max(0.0001, plasmaAmt * 0.28 * proximity),
+        now,
+        0.14
+      );
+      propulsionEngine.reentrySubFilter.frequency.setTargetAtTime(
+        115 + plasmaAmt * 185 + (stage === 'wing_hardmount' ? 60 : 0),
+        now,
+        0.14
+      );
+      propulsionEngine.plasmaHissGain.gain.setTargetAtTime(
+        Math.max(0.0001, plasmaAmt * 0.11 * proximity),
+        now,
+        0.12
+      );
+      propulsionEngine.plasmaHissFilter.frequency.setTargetAtTime(
+        920 + heat * 980,
+        now,
+        0.14
+      );
+
+      // 3. Active Stealth Airbrake Buffet & Blowing Alpine Snow-Mist Wind Shear
+      const aeroAmt = Math.max(wind * 0.65, brake * 0.95);
+      propulsionEngine.windGain.gain.setTargetAtTime(
+        Math.max(0.0001, aeroAmt * 0.16 * proximity),
+        now,
+        0.12
+      );
+      // Deploying speedbrakes deepens the aerodynamic buffet frequency & widens roar
+      propulsionEngine.windFilter.frequency.setTargetAtTime(
+        980 - brake * 420 + wind * 240,
+        now,
+        0.14
+      );
+
+      // 4. Trigger Dual N-Wave Sonic Boom once as Valkyrie punches through Mach 1!
+      if (shock > 0.14 && !sonicBoomTriggered) {
+        sonicBoomTriggered = true;
+        playSonicBoomSfx();
+      } else if (shock < 0.01 && stage === 'dock_release') {
+        sonicBoomTriggered = false;
+      }
+    } catch (_) {}
+  }
+
+  /**
+   * Real-time audio driver for Phase B (Everest Stealth Jet Cruise + Airbrake
+   * Wind Shear during Fly-By -> Aurora Afterburner Dive -> Diamond Silence).
+   */
+  function updateDroneFlightAudio(
+    p,
+    speed,
+    active,
+    airbrakeDeploy = 0.0,
+    snowWindIntensity = 0.35
+  ) {
+    if (!propulsionEngine || !propulsionEngine.ctx) return;
+    try {
+      const ac = propulsionEngine.ctx;
       const now = ac.currentTime;
       if (!active || !state.audioOn) {
-        droneRotorEngine.master.gain.setTargetAtTime(0.0001, now, 0.25);
+        propulsionEngine.master.gain.setTargetAtTime(0.0001, now, 0.24);
         return;
       }
-      if (now < (droneRotorEngine.fadeDoneAt || 0)) return;
 
-      const exitFade = 1.0 - Math.max(0, Math.min(1, (p - 0.58) / 0.10));
-      const voiceDuck = state.voicePlaying ? 0.55 : 1.0;
-      const targetVol = Math.max(
-        0.0001,
-        (0.024 + Math.min(0.018, speed * 0.22)) * exitFade * voiceDuck
-      );
-      droneRotorEngine.master.gain.setTargetAtTime(targetVol, now, 0.22);
-      droneRotorEngine.airFilter.frequency.setTargetAtTime(
-        620 + Math.min(360, speed * 3200),
+      const exitFade = 1.0 - Math.max(0, Math.min(1, (p - 0.63) / 0.09));
+      if (exitFade <= 0.01) {
+        stopDroneRotorSfx();
+        return;
+      }
+
+      const voiceDuck = state.voicePlaying ? 0.45 : 1.0;
+      const spdBoost = Math.min(1.0, (speed || 0) * 14.0);
+      const brake = Math.max(0.0, Math.min(1.0, airbrakeDeploy || 0.0));
+      const wind = Math.max(0.0, Math.min(1.0, snowWindIntensity || 0.35));
+      const auroraDive = p > 0.56 ? Math.min(1.0, (p - 0.56) / 0.10) : 0.0;
+
+      propulsionEngine.master.gain.setTargetAtTime(0.88 * voiceDuck * exitFade, now, 0.18);
+
+      // Sleek Stealth Turbofan / Scramjet Everest Cruise (ZERO helicopter/propeller chop!)
+      propulsionEngine.jetRoarGain.gain.setTargetAtTime(
+        Math.max(0.0001, 0.038 + spdBoost * 0.036 + auroraDive * 0.065),
         now,
         0.18
       );
-      if (exitFade <= 0.01) stopDroneRotorSfx();
+      propulsionEngine.jetFilter.frequency.setTargetAtTime(
+        640 + spdBoost * 580 + auroraDive * 740,
+        now,
+        0.18
+      );
+      propulsionEngine.jetCoreGain.gain.setTargetAtTime(
+        Math.max(0.0001, 0.024 + spdBoost * 0.020 + auroraDive * 0.048),
+        now,
+        0.18
+      );
+      propulsionEngine.jetCoreOsc.frequency.setTargetAtTime(
+        64 + spdBoost * 20 + auroraDive * 26,
+        now,
+        0.18
+      );
+
+      // Refined turbine whistle
+      const tFreq = 720 + spdBoost * 240 + auroraDive * 280;
+      propulsionEngine.turbGain.gain.setTargetAtTime(
+        Math.max(0.0001, 0.011 + spdBoost * 0.008 + auroraDive * 0.010),
+        now,
+        0.18
+      );
+      propulsionEngine.turbOsc1.frequency.setTargetAtTime(tFreq, now, 0.18);
+      propulsionEngine.turbOsc2.frequency.setTargetAtTime(tFreq * 1.012, now, 0.18);
+      propulsionEngine.turbFilter.frequency.setTargetAtTime(tFreq, now, 0.18);
+
+      // Silence re-entry plasma layer during Everest atmospheric cruise
+      propulsionEngine.reentrySubGain.gain.setTargetAtTime(0.0001, now, 0.22);
+      propulsionEngine.plasmaHissGain.gain.setTargetAtTime(0.0001, now, 0.22);
+
+      // Active Airbrake buffet & alpine snow-mist rushing past the wings on Fly-By!
+      propulsionEngine.windGain.gain.setTargetAtTime(
+        Math.max(0.0001, (0.018 + wind * 0.032 + brake * 0.075) * (1.0 - auroraDive * 0.7)),
+        now,
+        0.16
+      );
+      propulsionEngine.windFilter.frequency.setTargetAtTime(
+        920 - brake * 360 + spdBoost * 260,
+        now,
+        0.16
+      );
     } catch (_) {}
   }
 
@@ -642,14 +1035,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       const subG = ac.createGain();
       sub.type = 'sine';
       sub.frequency.setValueAtTime(118, now);
-      sub.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+      sub.frequency.exponentialRampToValueAtTime(32, now + 0.62);
       subG.gain.setValueAtTime(0.0001, now);
-      subG.gain.linearRampToValueAtTime(0.28, now + 0.018);
-      subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+      subG.gain.linearRampToValueAtTime(0.30, now + 0.018);
+      subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.80);
       sub.connect(subG);
       subG.connect(ac.destination);
       sub.start(now);
-      sub.stop(now + 0.75);
+      sub.stop(now + 0.84);
 
       // Crystalline diamond harmonic shimmer chord (C5-G5-B5-E6)
       [523.25, 783.99, 987.77, 1318.51].forEach((hz, idx) => {
@@ -659,18 +1052,18 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(hz, st);
         g.gain.setValueAtTime(0.0001, st);
-        g.gain.linearRampToValueAtTime(0.065 / (1 + idx * 0.18), st + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, st + 1.45);
+        g.gain.linearRampToValueAtTime(0.068 / (1 + idx * 0.18), st + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 1.55);
         osc.connect(g);
         g.connect(ac.destination);
         osc.start(st);
-        osc.stop(st + 1.5);
+        osc.stop(st + 1.60);
       });
     } catch (_) {}
   }
 
   // --------------------------------------------------------------------------
-  // 3D. MASTER PLAYBACK ORCHESTRATORS
+  // 4D. MASTER PLAYBACK ORCHESTRATORS
   // --------------------------------------------------------------------------
   function stopAllAudio(keepDrone = false) {
     clearCrossfadeTimers();
@@ -758,10 +1151,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Choreographed Launch Sequence:
-   * 0.00s: Drone ESC beep + rotor spool-up
-   * 1.85s: Apple Keynote 124 BPM soundtrack fades in
-   * 2.90s: 24kHz Studio AI Welcome Voice begins while soundtrack auto-ducks
+   * Choreographed Orbital Launch Audio Sequence:
+   * 0.00s: Magnetic catapult release + Twin 2D Stealth Plasma-Aerospike ignition
+   * 2.10s: Apple Keynote 124 BPM soundtrack rises softly underneath orbital flight
+   * 3.20s: 24kHz Studio AI Welcome Voice begins while soundtrack & jet auto-duck
+   * (Live Re-Entry sub-bass, Dual Sonic Boom & Airbrake wind track 28s telemetry!)
    */
   function playDroneThenFadeToKeynote() {
     stopAllAudio(false);
@@ -780,8 +1174,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     crossfadeTimers.push(
       setTimeout(() => {
         if (voiceToken !== myTok) return;
-        startKeynoteBgm(0.001, 1.35, 0.28);
-      }, 1850)
+        startKeynoteBgm(0.001, 1.45, 0.26);
+      }, 2100)
     );
 
     crossfadeTimers.push(
@@ -792,7 +1186,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           keepBgm: true,
           existingToken: myTok
         });
-      }, 2900)
+      }, 3200)
     );
   }
 
@@ -812,6 +1206,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     unlockAllAudioOnGesture,
     prewarmWelcomeVoice,
     playDroneSpoolSfx,
+    playSonicBoomSfx,
+    updateOrbitalLaunchAudio,
     updateDroneFlightAudio,
     stopDroneRotorSfx,
     playHeartImpactSfx,
