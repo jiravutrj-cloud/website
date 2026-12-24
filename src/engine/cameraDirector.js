@@ -6,10 +6,10 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Purpose : Manages the rock-steady, zero-shake Sci-Fi Orbital Launch sequence
- *           (Space Data Center Launch Bay -> Catapult Exit -> Rear -Z Plasma
- *           Ignition -> Hypersonic Atmospheric Re-Entry -> Stratosphere Cloud
- *           Breach & Propeller Morph -> Seamless Everest Handoff) plus the
+ * Purpose : Manages the Opening Paper Airplane Prologue, rock-steady Sci-Fi
+ *           Orbital Launch sequence (Space Data Center Launch Bay -> Catapult
+ *           Exit -> Rear -Z Plasma Ignition -> Hypersonic Atmospheric Re-Entry
+ *           -> Aerobraking Flare -> Seamless Everest Handoff), plus the
  *           monotonically-forward C2-continuous 4-shot Everest Auto-Director
  *           (Chase -> Fly-By -> FPV -> Heart Impact -> Macro Diamond -> Portals).
  * ============================================================================
@@ -23,10 +23,10 @@ import { SPACE_CONSTANTS } from '../world/spaceDataCenter.js';
 // -> 135mm Telephoto Meteor Streak -> Low-G Snow-Shear Flare -> Everest Approach
 export const ORBITAL_TAKEOFF_DURATION = 28.0;
 
-// Opening Poetic IMAX Prologue (9.4s):
+// Opening Poetic IMAX Prologue (11.2s):
 // Paper Airplane Gliding & Swaying in Everest Valley -> Himalayan Blizzard Updraft
 // Soaring High into the Sky -> Seamless Storm-Whiteout Match-Cut to Data Center
-export const PAPER_PROLOGUE_DURATION = 9.4;
+export const PAPER_PROLOGUE_DURATION = 11.2;
 
 // ============================================================================
 // 1. SMOOTH CINEMA EASING HELPERS (ZERO-NaN CLAMPED)
@@ -281,7 +281,7 @@ export function createCameraDirector({
     const splineT = 0.04 + uC * 0.23;
     camSpline.getPointAt(splineT, tmpV1);
 
-    // Gentle side-to-side alpine glide sway ("ลอยเอนไปเอนมา") fading into blizzard spiral
+    // Gentle side-to-side alpine glide sway fading into blizzard updraft spiral
     const swayPhase = uC * Math.PI * 3.4;
     const calmSwayX = Math.sin(swayPhase) * (3.2 - portraitT * 0.95) * (1.0 - soarT * 0.62);
     const stormSpiralX = Math.sin(soarT * Math.PI * 2.1) * (3.2 + soarT * 2.4) * soarT;
@@ -312,7 +312,7 @@ export function createCameraDirector({
     const uAhead = Math.min(1.0, u + 0.018);
     evalPaperTrajectory(uAhead, portraitT, paperLookPos);
 
-    // Compute natural aerodynamic banking roll from lateral curve + blizzard gust roll
+    // Natural aerodynamic banking roll from lateral curve + blizzard gust flutter
     const latSlope = (paperLookPos.x - paperWorldPos.x) / Math.max(0.01, uAhead - u);
     const calmBank = Math.max(-0.52, Math.min(0.52, -latSlope * 0.036));
     const gustFlutterRoll =
@@ -323,9 +323,7 @@ export function createCameraDirector({
     const paperPitch =
       0.04 + Math.sin(t * 2.4) * 0.03 * (1.0 - blizzardIn) + soarT * 0.30;
 
-    // Camera choreography:
-    //   • Beat 1 (u < 0.50): Serene 3/4 tracking shot gliding alongside the paper plane in Everest canyon
-    //   • Beat 2 (u >= 0.50): Camera drops slightly beneath the updraft and tilts skyward watching it soar!
+    // Camera choreography: serene valley glide tracking -> low skyward tilt on updraft
     const sideSweep = Math.cos(u * Math.PI * 2.2) * (1.85 - portraitT * 0.55) * (1.0 - soarT * 0.7);
     const trailBack = 4.6 + portraitT * 1.45 + soarT * 5.8;
     const camElevOffset = (0.72 - soarT * 5.8) + Math.sin(t * 0.9) * 0.12;
@@ -336,7 +334,6 @@ export function createCameraDirector({
       paperWorldPos.z + trailBack
     );
 
-    // Keep gaze locked on the paper airplane while leading gently into the Himalayan peaks / storm zenith
     paperCamLook.set(
       paperWorldPos.x * 0.88 + (paperLookPos.x - paperWorldPos.x) * 1.2,
       paperWorldPos.y + 0.12 + soarT * 1.35,
@@ -449,11 +446,9 @@ export function createCameraDirector({
   //     Timeline u ∈ [0.0 -> 1.0] (28.0s across 6 distinct cinematic beats):
   //       • 0.000–0.175 [Shot 1]: Catapult Release Silhouette vs 4K Earth limb
   //       • 0.175–0.380 [Shot 2]: Towering 4K Earth Wide & NASA +36° AoA pitch
-  //       • 0.380–0.580 [Shot 3]: Wing-Mounted Hard-Mount Re-Entry Cam (outer
-  //                               starboard arm gliding outside the 3-layer
-  //                               violet/amber ionized plasma bow-shock!)
+  //       • 0.380–0.580 [Shot 3]: Wing-Mounted Hard-Mount Re-Entry Cam
   //       • 0.580–0.740 [Shot 4]: 135mm Telephoto Meteor Streak (36u fire wake)
-  //       • 0.740–0.890 [Shot 5]: Low-G Snow-Shear Aerobraking Flare & Mach Cone
+  //       • 0.740–0.890 [Shot 5]: Low-G Snow-Shear Aerobraking Flare & Vapor Ring
   //       • 0.890–1.000 [Shot 6]: Tangential Everest Golden Alpenglow Handoff
   // --------------------------------------------------------------------------
   function updateTakeoffFrame(uIn, t) {
@@ -470,7 +465,6 @@ export function createCameraDirector({
     const clampRetract = smoother01(u / 0.080);
     const skidsRetract = 1.0;
     const turnEase = smoother01((u - 0.020) / 0.095);
-
     const plungeProgress = smoother01((u - 0.14) / 0.56);
 
     // Rear (-Z) 2D Stealth Plasma Thrusters:
@@ -499,26 +493,23 @@ export function createCameraDirector({
     const flareBell = sineInOut01((u - 0.69) / 0.12) * (1.0 - sineInOut01((u - 0.85) / 0.12));
     const aeroLoadG = 1.0 + flareBell * 1.82;
 
-    // Authentic NASA Aerodynamic Pitch Attitude:
-    //   • Ramps smoothly into +36° nose-up High-AoA during Shot 2
-    //   • Holds rock-steady through Shot 3 (Wing Hard-Mount) & Shot 4 (Telephoto Meteor)
-    //   • Relaxes cleanly into gentle +13.5° lifting-body flare in Shot 5
+    // Authentic NASA Aerodynamic Pitch Attitude (+36° High-AoA -> +13.5° flare)
     const nasaAoAIn = smoother01((u - 0.18) / 0.14);
     const nasaAoAOut = smoother01((u - 0.62) / 0.14);
     const nasaHighAoA = nasaAoAIn * (1.0 - nasaAoAOut);
     const gentleFlareAoA = flareBell * 0.24;
 
-    // Thermal Heating Envelope peaking squarely across Shot 3 (Hard-Mount) & Shot 4 (Meteor)
+    // Thermal Heating Envelope peaking squarely across Shot 3 & Shot 4
     const heatIgnite = smoother01((u - 0.25) / 0.15);
     const heatCool = 1.0 - smoother01((u - 0.69) / 0.10);
     const reentryHeat = clamp01(heatIgnite * heatCool);
 
-    // Grand 36-unit volumetric fire wake + 96 ablation streaks peak in Shot 3 & Shot 4
+    // Grand 36-unit continuous volumetric fire wake + 110 ablation streaks
     const meteorTail = clamp01(
       smoother01((u - 0.34) / 0.14) * (1.0 - smoother01((u - 0.71) / 0.08))
     );
 
-    // Double Supersonic Mach Shock Cones + Prandtl-Glauert Vapor Burst right at Shot 5 cut!
+    // Soft Prandtl-Glauert Vapor Cluster Burst right at Shot 5 transition
     const sonicShock = clamp01(
       sineInOut01((u - 0.725) / 0.050) * (1.0 - sineInOut01((u - 0.840) / 0.060))
     );
@@ -527,7 +518,6 @@ export function createCameraDirector({
       sineInOut01((u - 0.36) / 0.12) * (1.0 - sineInOut01((u - 0.68) / 0.12)) * 0.28
     );
 
-    // Realistic Plasma Shield Temperature Readout (0°C -> 1,800°C -> icy alpine air)
     let plasmaTempC = 0;
     if (u >= 0.25 && u <= 0.80) {
       const rampUp = smoother01((u - 0.25) / 0.18);
@@ -539,11 +529,10 @@ export function createCameraDirector({
       sineInOut01((u - 0.81) / 0.060) * (1.0 - sineInOut01((u - 0.925) / 0.060));
     const cutMistPulse = Math.exp(-Math.pow((u - 0.895) / 0.022, 2.0));
 
-    // Keep monumental 4K Real Satellite Earth crisp through Shot 2, Shot 3 & early Shot 4!
     const spaceFade = 1.0 - smoother01((u - 0.67) / 0.09);
     const everestReveal = smoother01((u - 0.66) / 0.15);
 
-    // 2. Valkyrie Trajectory: Continuous Shallow Low-G Glide & Flare (ZERO abrupt pull-up)
+    // 2. Valkyrie Trajectory: Continuous Shallow Low-G Glide & Flare
     const moveProgress = clamp01((u - 0.065) / 0.935);
     const clampedS = mapOrbitalDescentS(moveProgress);
 
@@ -604,7 +593,7 @@ export function createCameraDirector({
     }
     diveUp.crossVectors(diveRight, diveTangent).normalize();
 
-    // Compute target airframe quaternion (exact match to droneAero.js) for rigid Hard-Mount Cam
+    // Compute target airframe quaternion for rigid Wing Hard-Mount Camera
     tmpAirframeObj.position.copy(droneWorldPos);
     tmpAirframeObj.lookAt(droneLookTarget);
     if (useTangentAlign) {
@@ -621,7 +610,6 @@ export function createCameraDirector({
       // SHOT 1: CATAPULT RELEASE SILHOUETTE (Launch Bay 01 -> 4K Earth Limb)
       band = 0;
       const bayK = smoother01(u / 0.175);
-      // Camera holds steadily back behind catapult rails framing Valkyrie blasting out into Earthlight
       const trailBack = 5.8 + bayK * 6.4 + portraitT * 1.6;
       orbitalDiveCamPos.set(
         takeoffStartCamPos.x * (1.0 - bayK * 0.5) + droneWorldPos.x * (bayK * 0.5),
@@ -648,7 +636,6 @@ export function createCameraDirector({
         .addScaledVector(diveRight, wideLeft)
         .addScaledVector(diveUp, wideUp);
 
-      // Lead slightly ahead and down so the immense curving 4K Satellite Earth dominates frame
       orbitalDiveLookPos
         .copy(droneWorldPos)
         .addScaledVector(diveTangent, 7.5 - p2 * 3.5)
@@ -656,13 +643,10 @@ export function createCameraDirector({
 
       desiredFov = 35.0 - p2 * 3.0;
     } else if (u < 0.580) {
-      // SHOT 3: WING-MOUNTED HARD-MOUNT RE-ENTRY CAM (Interstellar × Top Gun: Maverick!)
-      // Rigidly bolted outside Valkyrie's starboard wing/chine just clear of the 2.85u outer
-      // violet plasma veil — zero lag, subtle 2.6° Dutch roll, pure adrenaline!
+      // SHOT 3: WING-MOUNTED HARD-MOUNT RE-ENTRY CAM
       band = 2;
       const p3 = sineInOut01((u - 0.380) / 0.200);
 
-      // Subtle slow creep outward along the rigid arm so the plasma shock widens majestically
       const armX = 3.22 + p3 * 0.34 + portraitT * 1.15;
       const armY = 0.86 + p3 * 0.16 + portraitT * 0.32;
       const armZ = -2.18 - p3 * 0.36 - portraitT * 0.88;
@@ -670,15 +654,13 @@ export function createCameraDirector({
       tmpLocalOff.set(armX, armY, armZ).applyQuaternion(targetDroneQuat);
       orbitalDiveCamPos.copy(droneWorldPos).add(tmpLocalOff);
 
-      // Glances forward across dorsal spine, right wing leading edge, glowing RCC nose & 4K Earth
       tmpLocalLook.set(-0.28, -0.10, 2.38).applyQuaternion(targetDroneQuat);
       orbitalDiveLookPos.copy(droneWorldPos).add(tmpLocalLook);
 
       desiredFov = 46.0 - p3 * 3.0;
-      desiredCamRoll = 0.045; // Subtle 2.6° IMAX Dutch tilt for cinematic dynamism (zero shake!)
+      desiredCamRoll = 0.045;
     } else if (u < 0.740) {
-      // SHOT 4: 135MM TELEPHOTO METEOR STREAK (Apollo 13 / Starship Long-Lens Compression)
-      // Ahead, slightly below & wide-port looking back up across the full 36-unit blazing wake!
+      // SHOT 4: 135MM TELEPHOTO METEOR STREAK (Apollo 13 / Starship Compression)
       band = 3;
       const p4 = smoother01((u - 0.580) / 0.160);
 
@@ -692,7 +674,6 @@ export function createCameraDirector({
         .addScaledVector(diveRight, teleSide)
         .addScaledVector(diveUp, teleElev);
 
-      // Rule-of-thirds aft lead frames Valkyrie + massive trailing fire tail & sparks cleanly
       const tailLead = portraitT > 0.3 ? 2.4 : 4.2;
       orbitalDiveLookPos
         .copy(droneWorldPos)
@@ -700,7 +681,7 @@ export function createCameraDirector({
 
       desiredFov = 24.0 + p4 * 3.0;
     } else if (u < 0.890) {
-      // SHOT 5: LOW-G SNOW-SHEAR AEROBRAKING FLARE & DOUBLE MACH CONE
+      // SHOT 5: LOW-G SNOW-SHEAR AEROBRAKING FLARE & VAPOR BURST
       band = 4;
       const p5 = smoother01((u - 0.740) / 0.150);
 
@@ -741,7 +722,6 @@ export function createCameraDirector({
     lastTakeoffBand = band;
 
     if (isBandCut || isHardMount) {
-      // Rigid steel-arm lock on Shot 3 (Wing Hard-Mount) and razor-clean instant editorial cuts!
       currentCamPos.copy(orbitalDiveCamPos);
       currentLookPos.copy(orbitalDiveLookPos);
       smoothCamRoll = desiredCamRoll;
@@ -951,7 +931,6 @@ export function createCameraDirector({
     } else if (activeShot === 'fpv') {
       tmpV1.x += state.smoothMouseX * 0.42;
       tmpV1.y += -0.65 * fb - state.smoothMouseY * 0.26;
-      // Keep FPV horizon lifted slightly toward Everest North Face & summit pyramid!
       tmpV2.lerp(droneLookTarget, fb * 0.52);
       tmpV2.y += 1.45 * fb;
 
@@ -969,8 +948,6 @@ export function createCameraDirector({
         sineInOut01((p - 0.704) / 0.060) * (1.0 - sineInOut01((p - 0.870) / 0.065));
       const portalEnv = sineInOut01((p - 0.885) / 0.075);
 
-      // Keep camera slightly higher & cleanly offset behind-left of Valkyrie's dive
-      // so Valkyrie enters in the lower-center frame (NEVER clipped at top edge!)
       tmpV1.x +=
         -1.65 * (1.0 - portraitT * 0.45) * impactEnv +
         (Math.sin(t * 0.42) * 0.18 + state.smoothMouseX * 0.70) * (1.0 - impactEnv * 0.55);
@@ -978,31 +955,25 @@ export function createCameraDirector({
         1.15 * impactEnv +
         (Math.cos(t * 0.34) * 0.12 - state.smoothMouseY * 0.38) * (1.0 - impactEnv * 0.55);
 
-      // Lock gaze cleanly onto the Diamond Heart core ahead during the collision approach
       tmpV2.lerp(DIAMOND_ANCHOR, Math.min(1.0, impactEnv * 0.96 + macroEnv * 0.92));
 
-      // Smooth continuous FOV: 40° -> 41.5° (impact dive) -> 33° (macro diamond) -> 42° (portals)
       baseGoalFov =
         40.0 + impactEnv * 1.5 - macroEnv * 7.0 + portalEnv * 2.0;
 
-      // Dramatic C2-Continuous Stealth Valkyrie Dive STRAIGHT into Diamond Heart Core!
       if (p < 0.714) {
         const s4 = clamp01((p - 0.578) / (0.708 - 0.578));
         const diveBlend = smoother01(s4);
         tmpV3.copy(droneWorldPos);
         tmpV5.copy(droneLookTarget);
 
-        // Sweeping lower-right banking approach curving dead-center into DIAMOND_ANCHOR
         const arcX = Math.sin(s4 * Math.PI) * (2.4 * (1.0 - portraitT * 0.42));
         const arcY = -Math.sin(s4 * Math.PI) * 1.15;
         droneWorldPos.lerpVectors(tmpV3, DIAMOND_ANCHOR, diveBlend);
         droneWorldPos.x += arcX;
         droneWorldPos.y += arcY;
 
-        // Keep nose pointed directly at the Diamond Heart core for unmistakable impact trajectory
         droneLookTarget.lerpVectors(tmpV5, DIAMOND_ANCHOR, smoother01(s4 / 0.28));
 
-        // Keep Valkyrie at full crisp size right up until piercing the core (s4: 0.91 -> 1.00)!
         const fuseShrink = sineInOut01((s4 - 0.91) / 0.09);
         droneScaleTarget = 0.88 * (1.0 - fuseShrink);
       } else {
@@ -1056,13 +1027,8 @@ export function createCameraDirector({
     camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 4.2));
     camera.updateProjectionMatrix();
 
-    // Keep drone mesh mounted until well after impact so WebGPU never rebuilds render lists mid-shot!
     const keepDroneMounted = p < 0.76;
 
-    // Realistic atmospheric airbraking & alpine snow-mist wash over Everest ridges:
-    //   • Residual approach airbraking eases off on entry (p: 0.00 -> 0.09)
-    //   • Aerodynamic deceleration braking during scenic Fly-By showcase (p: 0.18 -> 0.40)
-    //     matching the exact hero angle where snow mist & wind rush across the airbrakes!
     const entryBrake = (1.0 - smoother01(p / 0.09)) * 0.35;
     const flybyBrake =
       activeShot === 'flyby'
