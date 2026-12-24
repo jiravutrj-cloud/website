@@ -121,6 +121,9 @@ function syncTapVoiceHint() {
     !state.voicePlaying &&
     !state.bgmActive &&
     state.progress < 0.88;
+  chip.classList.toggle('is-visible', show);
+}
+
 function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0, aoaDegrees = 0) {
   let lensStr = '40MM ORBITAL BAY • LAUNCH READY';
   let altStr = 'ALT 408 KM • SPACE DATA CENTER';
