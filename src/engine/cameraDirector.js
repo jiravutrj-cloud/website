@@ -818,6 +818,23 @@ export function createCameraDirector({
     lookSpline.getPointAt(0.0, currentLookPos);
     camera.position.copy(currentCamPos);
     camera.lookAt(currentLookPos);
+
+    const targetFov = getResponsiveFov(40.0);
+    if (Math.abs(camera.fov - targetFov) > 0.02) {
+      camera.fov += (targetFov - camera.fov) * 0.12;
+      camera.updateProjectionMatrix();
+    }
+
+    return {
+      dronePos: droneWorldPos,
+      droneRotX: 0.03 + Math.sin(t * 0.9) * 0.008,
+      droneRotY: 0.12 + Math.cos(t * 0.7) * 0.014,
+      droneRotZ: Math.sin(t * 0.8) * 0.012,
+      inSpace: true
+    };
+  }
+
+  function captureTakeoffStart(curDronePos, fromPrologueCut = false) {
     camera.fov = getResponsiveFov(40);
     camera.updateProjectionMatrix();
 
