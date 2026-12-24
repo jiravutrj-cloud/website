@@ -231,6 +231,100 @@ export function createCameraDirector({
   // --------------------------------------------------------------------------
   // 2B. Portrait-Safe Idle Camera Distance inside Orbital Launch Bay 01
   // --------------------------------------------------------------------------
+  function getIdleCamZ() {
+    const asp = getViewportAspect();
+    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
+    return Math.min(DOCK_BASE.z + 7.15, DOCK_BASE.z + 5.8 + portraitT * 1.55);
+  }
+
+  // --------------------------------------------------------------------------
+  // 2C. Hero Everest Flight Path Evaluator (Chase / Fly-By / FPV / Handoff)
+  // --------------------------------------------------------------------------
+  function evalHeroDronePose(u, t, outPos, outLook, leadScale = 1.0) {
+    const uClamped = clamp01(u);
+    const aheadU = clamp01(uClamped + 0.034 * leadScale);
+    const lookU = clamp01(uClamped + 0.095);
+
+    camSpline.getPointAt(aheadU, outPos);
+    camSpline.getPointAt(lookU, outLook);
+
+    const sway = Math.sin(uClamped * Math.PI * 4.4) * 1.10 * leadScale;
+    const lookSway = Math.sin(lookU * Math.PI * 4.4) * 1.10;
+    const floatY = Math.sin(t * 1.45) * 0.10 * leadScale;
+
+    outPos.x += sway;
+    outPos.y += -1.05 * leadScale + floatY;
+    outLook.x += lookSway;
+    outLook.y -= 0.85;
+
+    return { pos: outPos, look: outLook };
+  }
+
+  // --------------------------------------------------------------------------
+  // 2D. Phase A1 — Space Data Center Launch Bay Idle Camera & Takeoff Snapshot
+  // --------------------------------------------------------------------------
+  function updateIdleFrame(t) {
+    const asp = getViewportAspect();
+    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
+    const idleCamZ = getIdleCamZ();
+
+    const bobY = Math.sin(t * 1.55) * 0.035;
+    droneWorldPos.set(
+      IDLE_DRONE_BASE.x,
+      IDLE_DRONE_BASE.y + 0.04 + bobY,
+      IDLE_DRONE_BASE.z
+    );
+
+    const camGoalX =
+      DOCK_BASE.x +
+      Math.sin(t * 0.34) * 0.24 +
+      state.smoothMouseX * (0.58 - portraitT * 0.24);
+    const camGoalY =
+      DOCK_BASE.y +
+      0.34 +
+      Math.cos(t * 0.28) * 0.06 -
+      state.smoothMouseY * 0.24;
+
+    currentCamPos.set(camGoalX, camGoalY, idleCamZ);
+    currentLookPos.set(
+      DOCK_BASE.x + state.smoothMouseX * 0.14,
+      DOCK_BASE.y - 0.14 - state.smoothMouseY * 0.08,
+      DOCK_BASE.z - 14.0
+    );
+
+    camera.position.copy(currentCamPos);
+    dummyLookObj.position.copy(currentCamPos);
+    dummyLookObj.lookAt(currentLookPos);
+    camera.quaternion.copy(dummyLookObj.quaternion);
+
+    const idleFov = getResponsiveFov(40.0);
+    if (Math.abs(camera.fov - idleFov) > 0.02) {
+      camera.fov = idleFov;
+      camera.updateProjectionMatrix();
+    }
+
+    return {
+      dronePos: droneWorldPos,
+      droneRotX: 0.03 + Math.sin(t * 1.1) * 0.008,
+      droneRotY: 0.12 + Math.sin(t * 0.65) * 0.028,
+      droneRotZ: Math.sin(t * 0.82) * 0.014,
+      inSpace: true
+    };
+  }
+
+  function captureTakeoffStart(curDronePos) {
+    if (curDronePos) {
+      takeoffStartDronePos.copy(curDronePos);
+    } else {
+      takeoffStartDronePos.copy(IDLE_DRONE_BASE);
+    }
+    takeoffStartCamPos.copy(camera.position);
+    takeoffStartLookPos.copy(currentLookPos);
+    lastTakeoffBand = -1;
+    smoothCamRoll = 0.0;
+  }
+
+  // --------------------------------------------------------------------------
   // 2E. Phase A2 — Pro IMAX 65mm Director Cut (Interstellar × Top Gun: Maverick)
   //     Rock-steady, zero camera shake, zero dizzy orbiting, ≤ 2.9G low-G flare!
   //     Timeline u ∈ [0.0 -> 1.0] (28.0s across 6 distinct cinematic beats):
