@@ -235,7 +235,13 @@ function updateAmbientChargeUI(progIn) {
 
 function setupMinimalLaunchControls() {
   try {
-    // 1. Inject minimal CSS: remove battery icon + style frameless ข้าม / SKIP + prologue sound hint
+    // Immediately arm prologue-active on line 1 so the "กำลังชาร์จ X1 0%" pill
+    // NEVER flashes on the blank navy background before the paper airplane starts!
+    if (!window.__COERJ_PORTAL_SKIP_GATE && document.body) {
+      document.body.classList.add('prologue-active');
+    }
+
+    // 1. Inject minimal CSS: remove battery icon + hide tapZone during boot/prologue + frameless SKIP
     if (!document.getElementById('minimalLaunchStyle')) {
       const st = document.createElement('style');
       st.id = 'minimalLaunchStyle';
@@ -243,8 +249,8 @@ function setupMinimalLaunchControls() {
         '.bat-cell, .battery-icon, .bat-shell, .charge-bat, .charge-battery, #chargeBattery, [data-battery-hidden="1"] {',
         '  display: none !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; pointer-events: none !important;',
         '}',
-        'body.prologue-active #droneTapZone {',
-        '  opacity: 0 !important; pointer-events: none !important; transition: opacity 0.45s ease;',
+        'body.prologue-active #droneTapZone, body.prologue-active #ambientChargeWrap {',
+        '  display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;',
         '}',
         '#btnFramelessSkip {',
         '  position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 95;',
@@ -934,20 +940,30 @@ function createPaperPrologueController({
   const paperRig = new THREE.Group();
   root.add(paperRig);
 
+  // Luminous sunlit cotton-paper shading (prevents dark silhouette wings against snow!)
   const matPaperTop = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: paperTex,
-    roughness: 0.58,
+    emissive: new THREE.Color(0x526a86),
+    emissiveIntensity: 0.48,
+    roughness: 0.46,
     metalness: 0.04,
     side: THREE.DoubleSide
   });
   const matPaperKeel = new THREE.MeshStandardMaterial({
-    color: 0xe4eef8,
+    color: 0xeaf2fa,
     map: paperTex,
-    roughness: 0.72,
+    emissive: new THREE.Color(0x3a4f6b),
+    emissiveIntensity: 0.36,
+    roughness: 0.60,
     metalness: 0.04,
     side: THREE.DoubleSide
   });
+
+  // Subtle dedicated sunlight bounce so origami folds stay crisp white from every angle
+  const paperSunFill = new THREE.PointLight(0xfff4e6, 0.95, 7.5, 1.8);
+  paperSunFill.position.set(1.2, 1.8, 1.4);
+  paperRig.add(paperSunFill);
 
   const makeTriGeo = (verts) => {
     const g = new THREE.BufferGeometry();
@@ -1083,13 +1099,9 @@ function createPaperPrologueController({
     outVec.set(
       tmpBase.x + calmSwayX + stormSpiralX,
       tmpBase.y + 1.65 + calmBobY + stormClimbY,
-      tmpBase.z
-    );
-    return outVec;
-  }
-
-  function update(uIn, t) {
+  function update(uIn, t, dt = 0.016) {
     const u = clamp01(uIn);
+    const stepDt = Math.max(0.004, Math.min(0.04, dt || 0.016));
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
@@ -1142,15 +1154,19 @@ function createPaperPrologueController({
       paperPos.z - 1.6 * (1.0 - soar * 0.6)
     );
 
-    if (!initialized || u <= 0.012) {
+    // Frame-rate independent exponential smoothing -> locked butter-smooth motion!
+    if (!initialized || u <= 0.008) {
       initialized = true;
       camCur.copy(camGoal);
       lookCur.copy(lookGoal);
       smoothRoll = 0.0;
     } else {
-      camCur.lerp(camGoal, 0.14);
-      lookCur.lerp(lookGoal, 0.18);
-      smoothRoll += (-paperRoll * 0.06 - smoothRoll) * 0.10;
+      const camAlpha = 1.0 - Math.exp(-stepDt * 7.2);
+      const lookAlpha = 1.0 - Math.exp(-stepDt * 9.5);
+      const rollAlpha = 1.0 - Math.exp(-stepDt * 5.5);
+      camCur.lerp(camGoal, camAlpha);
+      lookCur.lerp(lookGoal, lookAlpha);
+      smoothRoll += (-paperRoll * 0.06 - smoothRoll) * rollAlpha;
     }
 
     camera.position.copy(camCur);
@@ -1163,7 +1179,7 @@ function createPaperPrologueController({
 
     const targetFov = getResponsiveFov(38.0 + soar * 8.0);
     if (Math.abs(camera.fov - targetFov) > 0.02) {
-      camera.fov += (targetFov - camera.fov) * 0.10;
+      camera.fov += (targetFov - camera.fov) * (1.0 - Math.exp(-stepDt * 5.5));
       camera.updateProjectionMatrix();
     }
 
@@ -1301,7 +1317,7 @@ function animateLoop() {
           updateAmbientChargeUI(state.chargeProgress);
         }
 
-        const pData = paperPrologue.update(uP, t);
+        const pData = paperPrologue.update(uP, t, dt);
 
         drone.droneRig.scale.setScalar(0.0001);
         spaceWorld.updateCinema();
@@ -1355,6 +1371,8 @@ function animateLoop() {
             updateAmbientChargeUI(1.0);
           }
           document.body.classList.remove('prologue-active');
+          // Gently begin ambient orbital music in Launch Bay if user unlocked audio
+          audio?.startOrbitalAmbientIfUnlocked?.();
         }
         return;
       } catch (prologueErr) {
