@@ -18,9 +18,9 @@
 import * as THREE from 'three/webgpu';
 import { SPACE_CONSTANTS } from '../world/spaceDataCenter.js';
 
-// Cinematic Hollywood duration (seconds) for full NASA Re-Entry:
-// Tunnel Exit -> Wide Orbital Approach -> Smooth Zoom + 360° Hero Orbit -> Distant Sky Plunge -> Everest Cut
-export const ORBITAL_TAKEOFF_DURATION = 17.5;
+// Unhurried, stately Hollywood IMAX duration (26s) for serene zero-dizziness pacing:
+// Tunnel Release -> Wide Earth Approach -> Slow Telephoto Hero Arc -> Distant Sky Plunge -> Everest
+export const ORBITAL_TAKEOFF_DURATION = 26.0;
 
 // ============================================================================
 // 1. SMOOTH CINEMA EASING HELPERS (ZERO-NaN CLAMPED)
@@ -89,18 +89,18 @@ function mapProgressToSplineU(pIn) {
 
 /**
  * Strictly-monotonic C1 Hermite descent speed profile for orbitalDroneSpline:
- *   • Smooth catapult exit out of Launch Bay 01 (m: 0.00 -> 0.24)
- *   • Controlled upper-atmosphere glide during Hollywood zoom & slow 360° orbit (m: 0.24 -> 0.56)
- *   • Dramatic high-G rapid downward sky-plunge acceleration (m: 0.56 -> 0.85)
- *   • Graceful pull-out & Everest atmospheric cruise handoff (m: 0.85 -> 1.00)
+ *   • Unhurried catapult release & glide out of Launch Bay 01 (m: 0.00 -> 0.22)
+ *   • Majestic upper-atmosphere glide during wide view & slow hero arc (m: 0.22 -> 0.64)
+ *   • Smooth, deliberate downward sky-plunge acceleration (m: 0.64 -> 0.88)
+ *   • Calm pull-out & Everest atmospheric cruise handoff (m: 0.88 -> 1.00)
  */
 const ORBITAL_DESCENT_KNOTS = [
-  { m: 0.00, s: 0.000, d: 0.72 },
-  { m: 0.24, s: 0.220, d: 0.92 },
-  { m: 0.56, s: 0.490, d: 0.82 },
-  { m: 0.66, s: 0.605, d: 1.55 },
-  { m: 0.85, s: 0.895, d: 1.15 },
-  { m: 1.00, s: 1.000, d: 0.55 }
+  { m: 0.00, s: 0.000, d: 0.58 },
+  { m: 0.22, s: 0.165, d: 0.78 },
+  { m: 0.62, s: 0.465, d: 0.74 },
+  { m: 0.72, s: 0.570, d: 1.38 },
+  { m: 0.89, s: 0.885, d: 1.15 },
+  { m: 1.00, s: 1.000, d: 0.52 }
 ];
 
 function mapOrbitalDescentS(mIn) {
@@ -145,201 +145,24 @@ export function createCameraDirector({
   state
 }) {
   // --------------------------------------------------------------------------
-  // 2A. Phase B Splines — Everest -> Stratosphere Aurora -> Diamond -> Portals
-  //     Calibrated for taller, razor-sharp Real-DEM Himalayan relief & unobstructed
-  //     close-up Diamond Heart collision at z = -128.5 (19.5u from anchor).
-  // --------------------------------------------------------------------------
-  const camSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 1.2, 18.2,   92.0),
-    new THREE.Vector3( 0.8, 22.8,   68.0),
-    new THREE.Vector3(-0.6, 29.0,   38.0),
-    new THREE.Vector3(-1.4, 34.8,    2.0),
-    new THREE.Vector3(-1.8, 36.2,  -34.0),
-    new THREE.Vector3(-1.4, 39.2,  -70.0),
-    new THREE.Vector3(-0.4, 28.5, -102.0),
-    new THREE.Vector3( 0.0, 17.8, -128.0),
-    new THREE.Vector3( 0.0, 15.0, -135.5),
-    new THREE.Vector3( 0.0, 13.4, -150.0),
-    new THREE.Vector3( 0.0, 11.4, -182.0)
-  ]);
-
-  const lookSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 0.0, 14.8,   56.0),
-    new THREE.Vector3( 0.0, 20.4,   34.0),
-    new THREE.Vector3(-0.8, 26.2,   -6.0),
-    new THREE.Vector3(-1.2, 29.4,  -38.0),
-    new THREE.Vector3(-2.4, 32.2,  -72.0),
-    new THREE.Vector3(-1.2, 26.0,  -98.0),
-    new THREE.Vector3( 0.0, 18.2, -132.0),
-    new THREE.Vector3( 0.0, 14.2, -148.0),
-    new THREE.Vector3( 0.0, 14.2, -148.0),
-    new THREE.Vector3( 0.0, 12.6, -172.0),
-    new THREE.Vector3( 0.0, 11.2, -204.0)
-  ]);
-
-  // --------------------------------------------------------------------------
-  // 2B. Phase A Spline — Space Data Center -> Atmospheric Dive -> Everest Entry
-  //     Precision rock-steady Catmull-Rom corridor (ZERO shake, ZERO jitter!)
-  // --------------------------------------------------------------------------
-  const DOCK_BASE = SPACE_CONSTANTS.DOCK_POS;
-  const EVEREST_START_DRONE_EST = new THREE.Vector3(0.95, 18.1, 83.8);
-
-  const orbitalDroneSpline = new THREE.CatmullRomCurve3([
-    DOCK_BASE.clone().add(new THREE.Vector3(0.0, 0.34,  0.0)),
-    SPACE_CONSTANTS.AIRLOCK_EXIT_POS.clone(),
-    SPACE_CONSTANTS.IGNITION_POS.clone(),
-    new THREE.Vector3(0.70, 212.0, 178.0),
-    SPACE_CONSTANTS.REENTRY_PEAK_POS.clone(),
-    new THREE.Vector3(1.05, 116.0, 132.0),
-    SPACE_CONSTANTS.CLOUD_BREACH_POS.clone(),
-    new THREE.Vector3(1.05,  36.0,  97.5),
-    EVEREST_START_DRONE_EST.clone()
-  ]);
-
-  const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
-
-  // Reusable Scratch Vectors (Zero Per-Frame GC Allocations)
-  const currentCamPos = new THREE.Vector3();
-  const currentLookPos = new THREE.Vector3(0.0, 259.65, 232.0);
-  const takeoffStartDronePos = DOCK_BASE.clone();
-  const takeoffStartCamPos = new THREE.Vector3();
-  const takeoffStartLookPos = new THREE.Vector3(0.0, 259.65, 232.0);
-
-  const droneWorldPos = new THREE.Vector3();
-  const droneLookTarget = new THREE.Vector3();
-  const droneAnchorTarget = new THREE.Vector3();
-  const orbitalDiveCamPos = new THREE.Vector3();
-  const orbitalDiveLookPos = new THREE.Vector3();
-  const diveTangent = new THREE.Vector3();
-  const diveRight = new THREE.Vector3();
-  const diveUp = new THREE.Vector3();
-  const worldUp = new THREE.Vector3(0, 1, 0);
-
-  const tmpV1 = new THREE.Vector3();
-  const tmpV2 = new THREE.Vector3();
-  const tmpV3 = new THREE.Vector3();
-  const tmpV4 = new THREE.Vector3();
-  const tmpV5 = new THREE.Vector3();
-
-  let smoothCamRoll = 0.0;
-  let lastTakeoffBand = -1;
-
-  // --------------------------------------------------------------------------
-  // 2C. Portrait-Safe Orbital Idle Camera Distance & Hero Drone Anchor
-  // --------------------------------------------------------------------------
-  function getIdleCamDist() {
-    const asp = getViewportAspect();
-    const fovRad = (getResponsiveFov(40) * Math.PI) / 180;
-    const tanHalfV = Math.tan(fovRad * 0.5);
-    const neededDistForWidth = 2.05 / Math.max(0.11, tanHalfV * asp);
-    return Math.max(4.8, Math.min(11.4, neededDistForWidth));
-  }
-
-  function getIdleCamZ() {
-    return DOCK_BASE.z + getIdleCamDist();
-  }
-
-  function evalHeroDronePose(
-    splineU,
-    t,
-    outPos = droneWorldPos,
-    outLook = droneLookTarget,
-    leadScale = 1.0
-  ) {
-    const asp = getViewportAspect();
-    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
-    const titleClear = 1.0 - clamp01((splineU - 0.055) / 0.055);
-    const baseLead = (0.030 + portraitT * 0.011) * leadScale;
-    const dP = Math.max(0.005, Math.min(0.76, splineU + baseLead));
-    const lP = Math.min(0.80, dP + 0.032);
-
-    camSpline.getPointAt(dP, outPos);
-    camSpline.getPointAt(lP, outLook);
-
-    const weaveAmp = 1.12 * (1.0 - portraitT * 0.50);
-    const weave = Math.sin(splineU * Math.PI * 4.4) * weaveAmp * (1.0 - titleClear * 0.80);
-    const vOff = -1.35 - portraitT * 0.36 - titleClear * 0.42 + Math.sin(t * 1.45) * 0.06;
-
-    outPos.x += weave;
-    outPos.y += vOff;
-    outLook.x += weave * 0.65;
-    outLook.y += vOff - 0.20;
-
-    return { pos: outPos, look: outLook };
-  }
-
-  // Initialize camera cleanly inside Orbital Space Data Center Launch Bay 01
-  currentCamPos.set(DOCK_BASE.x, DOCK_BASE.y + 0.48, getIdleCamZ());
-  takeoffStartCamPos.copy(currentCamPos);
-  camera.position.copy(currentCamPos);
-  camera.lookAt(currentLookPos);
-
-  // --------------------------------------------------------------------------
-  // 2D. Phase A1 — Space Data Center Dock Idle (CHARGING X1 -> GO)
-  // --------------------------------------------------------------------------
-  function updateIdleFrame(t) {
-    const idleCamZ = getIdleCamZ();
-
-    // Gentle parallax framing inside Launch Bay 01 with curved Earth visible ahead (-Z)
-    currentCamPos.set(
-      DOCK_BASE.x + state.smoothMouseX * 0.22,
-      DOCK_BASE.y + 0.48 - state.smoothMouseY * 0.10,
-      idleCamZ
-    );
-    currentLookPos.set(
-      DOCK_BASE.x,
-      DOCK_BASE.y - 0.35,
-      DOCK_BASE.z - 28.0
-    );
-
-    camera.position.copy(currentCamPos);
-    camera.lookAt(currentLookPos);
-
-    const targetIdleFov = getResponsiveFov(40);
-    if (Math.abs(camera.fov - targetIdleFov) > 0.05) {
-      camera.fov = targetIdleFov;
-      camera.updateProjectionMatrix();
-    }
-
-    return {
-      inSpace: true,
-      dronePos: tmpV1.set(
-        DOCK_BASE.x,
-        DOCK_BASE.y + Math.sin(t * 1.8) * 0.03,
-        DOCK_BASE.z
-      ),
-      droneRotX: 0.03 - state.smoothMouseY * 0.03,
-      droneRotY: 0.12 + Math.sin(t * 0.42) * 0.05 + state.smoothMouseX * 0.12,
-      droneRotZ: -state.smoothMouseX * 0.02
-    };
-  }
-
-  function captureTakeoffStart(droneCurrentPos) {
-    takeoffStartDronePos.copy(droneCurrentPos || DOCK_BASE);
-    takeoffStartCamPos.copy(camera.position);
-    takeoffStartLookPos.copy(currentLookPos);
-    lastTakeoffBand = -1;
-  }
-
-  // --------------------------------------------------------------------------
-  // 2E. Phase A2 — Hollywood NASA Atmospheric Re-Entry Master Choreography
-  //     Timeline u ∈ [0.0 -> 1.0] (17.5s — ZERO camera shake, ZERO vibration!)
-  //     • Shot 1 (0.00–0.16): Launch Bay 01 clamp release, 180° pivot facing
-  //                           Earth ahead, clean exit out of tunnel mouth
-  //     • Shot 2 (0.16–0.34): [WIDE ORBITAL ESTABLISHING] Long shot from afar;
-  //                           Valkyrie fires rear -Z de-orbit burn, pitches into
-  //                           real NASA +38° High-AoA heat-shield attitude as
-  //                           plasma ignition begins along its RCC belly
-  //     • Shot 3 (0.34–0.64): [CONTINUOUS ZOOM + SLOW HERO ORBIT] Seamless zoom
-  //                           to full-frame + silky 235° slow orbit around the
-  //                           blazing 1,800°C craft before pitching nose-down
-  //                           for a rapid downward plunge!
-  //     • Shot 4 (0.64–0.86): [DISTANT SKY PLUNGE] Cut to distant lower vantage
-  //                           watching Valkyrie streak down from the heavens
-  //                           with blazing fire trail & Supersonic Mach Shock
-  //                           Cone / Prandtl-Glauert Vapor Disc!
-  //     • Shot 5 (0.86–1.00): [CUT TO EVEREST] Clean cut to rear chase as fire
-  //                           fades, stealth wings unfold & Everest cruise begins
+  // 2E. Phase A2 — Serene, Unhurried Hollywood NASA Re-Entry Choreography
+  //     Timeline u ∈ [0.0 -> 1.0] (26.0s — ZERO dizziness, ZERO camera shake!)
+  //     • Shot 1–3 (0.00–0.70, ~18.2s — ONE UNBROKEN SILKY MASTER TAKE!):
+  //         - 0.00–0.18: Magnetic clamps open, slow pivot facing curved Earth,
+  //                      calm steady glide out of Launch Bay 01
+  //         - 0.18–0.38: Camera glides gracefully back to a wide orbital shot
+  //                      over Earth as Valkyrie fires rear -Z de-orbit burn &
+  //                      slowly pitches into NASA +38° High-AoA; subtle plasma
+  //                      ignition begins along the RCC heat shield
+  //         - 0.38–0.65: Slow telephoto zoom-in to full-frame paired with a
+  //                      serene ~82° sweeping arc (NEVER dizzying!) to admire
+  //                      the glowing ceramic belly & soft ionized plasma sheath
+  //         - 0.65–0.70: Valkyrie smoothly pitches nose-down & accelerates ahead
+  //     • Shot 4 (0.70–0.89, ~5.0s): [DISTANT SKY PLUNGE] Calm long-lens ground-
+  //                      to-sky track watching Valkyrie streak gracefully down
+  //                      with realistic fiery wake & subtle Mach vapor cone
+  //     • Shot 5 (0.89–1.00, ~2.8s): [EVEREST ENTRY] Smooth cut to rear chase
+  //                      as plasma cools, stealth wings deploy over Everest
   // --------------------------------------------------------------------------
   function updateTakeoffFrame(uIn, t) {
     const u = clamp01(uIn);
@@ -351,86 +174,84 @@ export function createCameraDirector({
     const endLookPos = lookSpline.getPointAt(0.0, tmpV3);
     evalHeroDronePose(0.0, t, droneAnchorTarget, tmpV4);
 
-    // 1. Authentic NASA Re-Entry Mechanical, Aerodynamic & Thermal Envelopes
-    const clampRetract = smoother01(u / 0.08);
-    const skidsRetract = smoother01((u - 0.02) / 0.10);
-    const turnEase = smoother01((u - 0.02) / 0.10);
+    // 1. Unhurried NASA Re-Entry Mechanical, Aerodynamic & Thermal Envelopes
+    const clampRetract = smoother01(u / 0.085);
+    const skidsRetract = 1.0;
+    const turnEase = smoother01((u - 0.025) / 0.105);
 
-    // Earth Plunge swell during wide orbital approach & hero orbit (u: 0.14 -> 0.64)
-    const plungeProgress = smoother01((u - 0.14) / 0.48);
+    // Slow, majestic Earth limb expansion as Valkyrie descends toward the atmosphere
+    const plungeProgress = smoother01((u - 0.16) / 0.54);
 
     // Twin Rear (-Z) 2D Stealth Plasma Thrusters:
-    //   • Strong de-orbit burn exiting tunnel (0.12 -> 0.34)
-    //   • Lower stabilization burn during peak NASA High-AoA plasma friction (0.34 -> 0.56)
-    //   • Dramatic re-ignition boost for the rapid sky-plunge dive (0.57 -> 0.80)
-    const deorbitBurn = smoother01((u - 0.11) / 0.05) * (1.0 - smoother01((u - 0.32) / 0.10));
-    const plungeBoost = sineInOut01((u - 0.55) / 0.06) * (1.0 - smoother01((u - 0.78) / 0.08));
-    const jetPower = clamp01(Math.max(deorbitBurn * 0.95, 0.22 * (1.0 - smoother01((u - 0.82) / 0.06)), plungeBoost));
+    //   • Gentle de-orbit burn exiting station (0.12 -> 0.36)
+    //   • Soft stabilization glow during NASA High-AoA plasma glide (0.36 -> 0.62)
+    //   • Clean downward acceleration burn entering sky-plunge (0.63 -> 0.83)
+    const deorbitBurn = smoother01((u - 0.12) / 0.06) * (1.0 - smoother01((u - 0.34) / 0.12));
+    const plungeBoost = sineInOut01((u - 0.61) / 0.06) * (1.0 - smoother01((u - 0.81) / 0.08));
+    const jetPower = clamp01(Math.max(deorbitBurn * 0.88, 0.18 * (1.0 - smoother01((u - 0.84) / 0.06)), plungeBoost * 0.90));
 
-    // Variable-Sweep Stealth Wings & Dorsal DSI Intakes stay tucked in hypersonic diamond
-    // through re-entry & sky-plunge, then smoothly deploy for Everest flight (u: 0.83 -> 0.95)
-    const propBlend = smoother01((u - 0.83) / 0.12);
-    const rpm = smoother01((u - 0.84) / 0.11);
+    // Variable-Sweep Stealth Wings remain tucked in hypersonic delta through re-entry,
+    // then unfold gracefully as Valkyrie enters Everest atmosphere (u: 0.85 -> 0.96)
+    const propBlend = smoother01((u - 0.85) / 0.11);
+    const rpm = smoother01((u - 0.86) / 0.10);
 
     // Authentic NASA High-AoA Pitch Attitude (radians around local +X):
-    //   Negative X rotation = NOSE UP (+38° = -0.66 rad), exposing flat RCC belly into oncoming wind!
-    //   Positive X rotation = NOSE DOWN (+10° = +0.17 rad) for rapid aerodynamic sky-plunge!
-    const nasaAoAIn = smoother01((u - 0.21) / 0.13);
-    const nasaAoAOut = smoother01((u - 0.57) / 0.08);
+    //   Gradually pitches NOSE UP (+36° = -0.63 rad) to present flat RCC heat-shield belly,
+    //   holds serenely throughout the slow hero arc, then pitches smoothly nose-down for plunge!
+    const nasaAoAIn = smoother01((u - 0.22) / 0.16);
+    const nasaAoAOut = smoother01((u - 0.62) / 0.09);
     const nasaHighAoA = nasaAoAIn * (1.0 - nasaAoAOut);
-    const rapidPlungeNose = sineInOut01((u - 0.59) / 0.07) * (1.0 - smoother01((u - 0.84) / 0.10));
+    const rapidPlungeNose = sineInOut01((u - 0.64) / 0.08) * (1.0 - smoother01((u - 0.86) / 0.10));
 
-    // Plasma Ignition & Thermal Heating Curve:
-    //   • Starts glowing on RCC belly & leading edges in Shot 2 wide view (u = 0.24)
-    //   • Peaks at 1,800°C full blazing fire sheath during Shot 3 Hero Orbit (u: 0.36 -> 0.62)
-    //   • Streams into a long blazing meteor trail in Shot 4 Sky Plunge (u: 0.64 -> 0.84)
-    const heatIgnite = smoother01((u - 0.24) / 0.14);
-    const heatCool = 1.0 - smoother01((u - 0.78) / 0.09);
+    // Gradual Photorealistic Thermal Heating Curve (never snaps on abruptly!):
+    //   • Gentle cherry-red glow builds as air thickens (u: 0.28 -> 0.46)
+    //   • Peak luminous 1,800°C plasma ionization during slow hero view (u: 0.46 -> 0.68)
+    //   • Smooth atmospheric cooling across Sky Plunge (u: 0.72 -> 0.87)
+    const heatIgnite = smoother01((u - 0.28) / 0.18);
+    const heatCool = 1.0 - smoother01((u - 0.76) / 0.12);
     const reentryHeat = clamp01(heatIgnite * heatCool);
 
-    // Long blazing meteor wake intensity (visible in wide orbital plunge & distant sky-plunge)
+    // Volumetric fiery plasma wake (builds smoothly into Shot 4 distant sky plunge)
     const meteorTail = clamp01(
-      smoother01((u - 0.32) / 0.12) * (1.0 - smoother01((u - 0.80) / 0.08))
+      smoother01((u - 0.36) / 0.16) * (1.0 - smoother01((u - 0.81) / 0.08))
     );
 
-    // Supersonic / Ultrasonic Mach Shockwave Cone + Prandtl-Glauert Vapor Disc
-    // Slams around Valkyrie as it rockets down through the stratosphere in Shot 4 (u: 0.69 -> 0.86)!
+    // Subtle photorealistic Prandtl-Glauert supersonic vapor shock cone in Shot 4 (u: 0.73 -> 0.88)
     const sonicShock = clamp01(
-      sineInOut01((u - 0.685) / 0.055) * (1.0 - sineInOut01((u - 0.805) / 0.065))
+      sineInOut01((u - 0.73) / 0.055) * (1.0 - sineInOut01((u - 0.825) / 0.060))
     );
 
-    // Warm golden plasma sky backdrop softens cleanly so Earth & Everest sky read with rich contrast
+    // Subtle warm stratospheric horizon glow only (keeps upper space dark & photorealistic!)
     const reentryBackdrop = clamp01(
-      sineInOut01((u - 0.35) / 0.09) * (1.0 - sineInOut01((u - 0.63) / 0.10)) * 0.62
+      sineInOut01((u - 0.38) / 0.12) * (1.0 - sineInOut01((u - 0.68) / 0.12)) * 0.32
     );
 
-    // Realistic Plasma Shield Temperature Curve (0°C -> 1,800°C -> 680°C)
+    // Realistic Plasma Shield Temperature Readout (0°C -> 1,800°C -> 680°C)
     let plasmaTempC = 0;
-    if (u >= 0.24 && u <= 0.87) {
-      const rampUp = smoother01((u - 0.24) / 0.16);
-      const coolDown = 1.0 - smoother01((u - 0.75) / 0.12);
-      plasmaTempC = Math.round(1800 * rampUp * (0.26 + 0.74 * coolDown));
+    if (u >= 0.28 && u <= 0.88) {
+      const rampUp = smoother01((u - 0.28) / 0.20);
+      const coolDown = 1.0 - smoother01((u - 0.75) / 0.13);
+      plasmaTempC = Math.round(1800 * rampUp * (0.28 + 0.72 * coolDown));
     }
 
-    // Subtle stratosphere cloud deck rush right as Valkyrie cuts into Everest atmosphere
+    // Gentle stratosphere cloud deck entry right before Everest cruise
     const cloudBreach =
-      sineInOut01((u - 0.81) / 0.05) * (1.0 - sineInOut01((u - 0.90) / 0.07));
-    const cutMistPulse = Math.exp(-Math.pow((u - 0.86) / 0.022, 2.0));
+      sineInOut01((u - 0.83) / 0.055) * (1.0 - sineInOut01((u - 0.915) / 0.065));
+    const cutMistPulse = Math.exp(-Math.pow((u - 0.89) / 0.022, 2.0));
 
-    // Space & curved Earth stay crisp through Shots 1–3, then transition smoothly into
-    // high-altitude deep cobalt sky + Google Earth Everest peaks emerging below in Shot 4!
-    const spaceFade = 1.0 - smoother01((u - 0.60) / 0.10);
-    const everestReveal = smoother01((u - 0.63) / 0.18);
+    // Deep space & curved Earth remain sharp through Shots 1–3, crossfading cleanly into Everest sky
+    const spaceFade = 1.0 - smoother01((u - 0.66) / 0.10);
+    const everestReveal = smoother01((u - 0.68) / 0.17);
 
-    // 2. Valkyrie World Trajectory along C1-Monotonic Orbital Descent Spline
-    const moveProgress = clamp01((u - 0.11) / 0.89);
+    // 2. Valkyrie World Trajectory along Unhurried C1-Monotonic Orbital Descent Spline
+    const moveProgress = clamp01((u - 0.12) / 0.88);
     const clampedS = mapOrbitalDescentS(moveProgress);
 
     let useTangentAlign = false;
     let divePitchOffset = 0.0;
 
-    if (u < 0.115) {
-      const hoverLift = smoother01(u / 0.11) * 0.34;
+    if (u < 0.125) {
+      const hoverLift = smoother01(u / 0.12) * 0.34;
       droneWorldPos.set(
         takeoffStartDronePos.x,
         takeoffStartDronePos.y + hoverLift,
@@ -444,11 +265,10 @@ export function createCameraDirector({
       const lookS = Math.min(1.0, clampedS + 0.024);
       orbitalDroneSpline.getPointAt(lookS, droneLookTarget);
 
-      // Authentic NASA High-AoA nose-up (-0.66 rad = 38° up!) -> rapid plunge nose-down (+0.16 rad)
-      divePitchOffset = -0.66 * nasaHighAoA + 0.16 * rapidPlungeNose;
+      // Authentic NASA High-AoA nose-up (-0.63 rad = 36° up) -> smooth plunge nose-down (+0.15 rad)
+      divePitchOffset = -0.63 * nasaHighAoA + 0.15 * rapidPlungeNose;
 
-      // Blend final 12% seamlessly onto exact dynamic evalHeroDronePose(0.0, t)
-      const handoffBlend = smoother01((u - 0.88) / 0.12);
+      const handoffBlend = smoother01((u - 0.90) / 0.10);
       if (handoffBlend > 0.0001) {
         droneWorldPos.lerp(droneAnchorTarget, handoffBlend);
         droneLookTarget.lerp(tmpV4, handoffBlend);
@@ -456,7 +276,7 @@ export function createCameraDirector({
       }
     }
 
-    // Build orthonormal flight basis along true velocity tangent (ZERO roll jitter!)
+    // Orthonormal flight basis along true velocity tangent (ZERO roll jitter!)
     orbitalDroneSpline.getTangentAt(clampedS, diveTangent).normalize();
     diveRight.crossVectors(diveTangent, worldUp);
     if (diveRight.lengthSq() < 0.0001) {
@@ -466,99 +286,91 @@ export function createCameraDirector({
     }
     diveUp.crossVectors(diveRight, diveTangent).normalize();
 
-    // 3. Hollywood 5-Shot Camera Choreography (Rock-Steady, Zero Shake, True Scale!)
+    // 3. Calm, Unhurried Hollywood IMAX Camera Choreography (ZERO Dizziness!)
     let desiredFov = 40.0;
-    let band = 0; // 0 = Launch Bay Exit, 1 = Wide Orbital -> Smooth Zoom + Hero Orbit, 2 = Distant Sky Plunge, 3 = Everest Cut
+    let band = 0; // 0 = Continuous Tunnel Exit -> Wide Orbital -> Slow Hero Zoom/Arc, 1 = Distant Sky Plunge, 2 = Everest Cut
 
-    if (u < 0.165) {
-      // SHOT 1: Space Data Center Release -> 180° Pivot Facing Earth -> Clean Tunnel Exit
+    if (u < 0.700) {
+      // CONTINUOUS UNBROKEN MASTER TAKE (u: 0.00 -> 0.70, ~18.2 seconds — ZERO jarring cuts!):
+      //   • 0.00–0.125: Calm hover release & pivot inside Launch Bay 01
+      //   • 0.125–0.22: Centered glide out through tunnel mouth facing curved Earth
+      //   • 0.22–0.38: Camera glides gracefully back & out to a wide orbital vantage (21u)
+      //   • 0.38–0.64: Slow silky telephoto zoom to full-frame (7.2u) along a calm ~82° arc
+      //                so viewer savors the glowing RCC heat-shield & ionized plasma sheath!
+      //   • 0.64–0.70: Valkyrie pitches nose-down and pulls gracefully ahead
       band = 0;
-      const exitK = smoother01((u - 0.09) / 0.075);
-      if (u < 0.115) {
-        const bayK = smoother01(u / 0.115);
+
+      if (u < 0.125) {
+        const bayK = smoother01(u / 0.125);
         orbitalDiveCamPos.set(
-          takeoffStartCamPos.x * (1.0 - bayK * 0.35),
-          takeoffStartCamPos.y + bayK * 0.25,
-          takeoffStartCamPos.z + bayK * 0.65
+          takeoffStartCamPos.x * (1.0 - bayK * 0.30),
+          takeoffStartCamPos.y + bayK * 0.18,
+          takeoffStartCamPos.z + bayK * 0.55
         );
         orbitalDiveLookPos.lerpVectors(
           takeoffStartLookPos,
-          tmpV5.set(DOCK_BASE.x, DOCK_BASE.y - 1.6, DOCK_BASE.z - 42.0),
+          tmpV5.set(DOCK_BASE.x, DOCK_BASE.y - 1.4, DOCK_BASE.z - 42.0),
           bayK
         );
+        desiredFov = 40.0;
       } else {
-        // Stay cleanly centered inside tunnel height while trailing Valkyrie out toward Earth
-        const backDist = 5.6 + exitK * 3.8 + portraitT * 1.6;
+        // Smooth continuous orbital polar coordinates around Valkyrie (never spins rapidly!)
+        const clearTunnelK = smoother01((u - 0.185) / 0.155); // Expands out only AFTER clearing tunnel mouth!
+        const zoomInK = smoother01((u - 0.380) / 0.170);      // Unhurried 4.4s glide into full-frame
+        const gentleArcK = sineInOut01((u - 0.390) / 0.260);  // Serene 6.8s sweeping arc (~82° total!)
+        const pullAwayK = easeInGlide((u - 0.640) / 0.060);   // Graceful plunge acceleration away
+
+        // Distance: 5.8u (tunnel exit) -> 20.5u (wide orbital Earth vista) -> 7.2u (hero full-frame) -> 13.5u (plunge)
+        const exitDist = 5.8 + portraitT * 1.5;
+        const wideDist = 20.5 + portraitT * 4.2;
+        const heroDist = 7.2 + portraitT * 2.2;
+        const baseWide = exitDist * (1.0 - clearTunnelK) + wideDist * clearTunnelK;
+        const distR = baseWide * (1.0 - zoomInK) + heroDist * zoomInK + pullAwayK * 6.5;
+
+        // Calm, non-dizzying azimuthal sweep:
+        // Starts directly aft (-PI = -3.14 rad) exiting tunnel -> drifts gently to aft-starboard (-2.50 rad)
+        // -> glides serenely forward to a dramatic three-quarter bow/belly profile (-1.05 rad, ~82° total sweep!)
+        const theta = -Math.PI + clearTunnelK * 0.64 + gentleArcK * 1.45;
+
+        // Vertical elevation: centered in tunnel (+0.55) -> high orbital overlook (+4.4)
+        // -> gentle three-quarter lower-bow reveal (-1.15) to showcase glowing RCC tiles
+        const elevTunnel = 0.55;
+        const elevWide = 4.4;
+        const elevHero = -1.15 * Math.sin(gentleArcK * Math.PI * 0.85) + 0.55;
+        const elevBase = elevTunnel * (1.0 - clearTunnelK) + elevWide * clearTunnelK;
+        const elevY = elevBase * (1.0 - zoomInK) + elevHero * zoomInK + pullAwayK * 2.2;
+
         orbitalDiveCamPos
           .copy(droneWorldPos)
-          .addScaledVector(diveTangent, -backDist)
-          .addScaledVector(diveUp, 0.55);
-        if (orbitalDiveCamPos.z > 234.0) {
+          .addScaledVector(diveRight, Math.sin(theta) * distR)
+          .addScaledVector(diveTangent, Math.cos(theta) * distR)
+          .addScaledVector(diveUp, elevY);
+
+        // Keep strictly clear of Launch Bay ceiling/floor while still inside tunnel mouth (z > 235)
+        if (orbitalDiveCamPos.z > 235.0) {
           orbitalDiveCamPos.y = Math.max(
-            DOCK_BASE.y - 0.75,
-            Math.min(DOCK_BASE.y + 0.90, orbitalDiveCamPos.y)
+            DOCK_BASE.y - 0.70,
+            Math.min(DOCK_BASE.y + 0.85, orbitalDiveCamPos.y)
           );
         }
+
+        // Look target smoothly shifts from distant Earth horizon toward dead-center Valkyrie
+        const lookLead = (1.0 - clearTunnelK) * 18.0 + clearTunnelK * (1.0 - zoomInK) * 4.8 + pullAwayK * 2.5;
         orbitalDiveLookPos
           .copy(droneWorldPos)
-          .addScaledVector(diveTangent, 24.0);
+          .addScaledVector(diveTangent, lookLead);
+
+        // Silky cinema lens zoom: 40° -> 37° (wide orbital) -> 30° (hero compression) -> 35° (plunge)
+        desiredFov = 40.0 - clearTunnelK * 3.0 - zoomInK * 7.0 + pullAwayK * 5.0;
       }
-      desiredFov = 40.0 - exitK * 2.0;
-    } else if (u < 0.645) {
-      // SHOT 2 -> SHOT 3 (CONTINUOUS UNBROKEN HOLLYWOOD MASTER TAKE):
-      //   • u 0.165–0.34: Distant Wide Orbital Establishing Shot (Earth limb + plasma ignition)
-      //   • u 0.340–0.60: Silky Telephoto Zoom-In to Full-Frame + Slow 235° Hero Orbit around
-      //                   the blazing NASA 38° nose-up Stealth Valkyrie
-      //   • u 0.600–0.645: Valkyrie pitches nose-down & rockets rapidly away from the lens!
+    } else if (u < 0.890) {
+      // SHOT 4: CALM DISTANT SKY-PLUNGE TRACKING (Long Lens Looking Up Into The Heavens!)
       band = 1;
-      const approachK = smoother01((u - 0.165) / 0.175);
-      const zoomK = smoother01((u - 0.335) / 0.135);
-      const orbitK = sineInOut01((u - 0.355) / 0.245);
-      const plungeAwayK = easeInGlide((u - 0.595) / 0.050);
+      const p4 = smoother01((u - 0.700) / 0.190);
 
-      // Camera range: Wide distant orbital (25u -> 19u) -> Smooth zoom to full-frame (6.2u) -> Plunge away (14.5u)
-      const wideDist = 25.0 - approachK * 6.0 + portraitT * 4.5;
-      const heroFullDist = 6.2 + portraitT * 2.35;
-      const distR =
-        wideDist * (1.0 - zoomK) +
-        heroFullDist * zoomK +
-        plungeAwayK * 8.6;
-
-      // Smooth slow azimuthal orbit around Valkyrie:
-      // Starts aft-left (-2.38 rad) looking across Valkyrie toward Earth -> sweeps smoothly around
-      // the blazing nose & 1,800°C RCC heat-shield belly (0.0 rad) -> side-right stealth profile (+1.72 rad)!
-      const theta = -2.38 + approachK * 0.26 + orbitK * 3.84;
-
-      // Graceful vertical elevation curve:
-      // High orbital angle (+6.2) -> dips slightly under the blazing belly (-1.85) -> rises to stealth spine (+1.6)
-      const elevWide = 6.2 - approachK * 2.4;
-      const elevOrbit = -1.95 * Math.sin(orbitK * Math.PI) + 1.45 * Math.cos(orbitK * Math.PI);
-      const elevY = elevWide * (1.0 - zoomK) + elevOrbit * zoomK + plungeAwayK * 3.2;
-
-      orbitalDiveCamPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveRight, Math.sin(theta) * distR)
-        .addScaledVector(diveTangent, Math.cos(theta) * distR)
-        .addScaledVector(diveUp, elevY);
-
-      // Lead slightly ahead toward Earth during wide establishing shot, then lock dead-center on Valkyrie
-      const lookLead = (1.0 - zoomK) * 4.2 + plungeAwayK * 2.8;
-      orbitalDiveLookPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveTangent, lookLead);
-
-      // Smooth Cinema Telephoto Zoom: 36° wide orbital -> 29° full-frame hero compression -> 36° plunge!
-      desiredFov = 36.0 - zoomK * 7.0 + plungeAwayK * 7.0;
-    } else if (u < 0.860) {
-      // SHOT 4: DISTANT SKY-TO-GROUND PLUNGE (Long Telephoto Tracking from Afar!)
-      // Camera sits far ahead, low & wide looking UP into the sky as Valkyrie streaks down
-      // from the heavens trailing blazing plasma fire & slamming through a Mach Shockwave Cone!
-      band = 2;
-      const p4 = smoother01((u - 0.645) / 0.215);
-
-      const fwdAhead = 25.0 - p4 * 15.5 + portraitT * 5.0;
-      const sideWide = 13.5 - p4 * 5.0 + portraitT * 2.5;
-      const belowSky = -9.5 + p4 * 11.2;
+      const fwdAhead = 24.5 - p4 * 12.5 + portraitT * 4.8;
+      const sideWide = 13.8 - p4 * 4.2 + portraitT * 2.4;
+      const belowSky = -8.8 + p4 * 9.8;
 
       orbitalDiveCamPos
         .copy(droneWorldPos)
@@ -566,16 +378,15 @@ export function createCameraDirector({
         .addScaledVector(diveRight, sideWide)
         .addScaledVector(diveUp, belowSky);
 
-      // Frame slightly aft of nose so the entire blazing meteor tail & Mach shock cone shine in frame!
       orbitalDiveLookPos
         .copy(droneWorldPos)
-        .addScaledVector(diveTangent, -2.4 * (1.0 - p4 * 0.65));
+        .addScaledVector(diveTangent, -2.2 * (1.0 - p4 * 0.65));
 
-      desiredFov = 31.0 + p4 * 6.5;
+      desiredFov = 31.0 + p4 * 5.5;
     } else {
-      // SHOT 5: CLEAN CUT TO EVEREST MOUNTAIN FLIGHT (Seamless C2 Handoff!)
-      band = 3;
-      const emK = smoother01((u - 0.860) / 0.140);
+      // SHOT 5: SERENE CUT TO EVEREST MOUNTAIN FLIGHT (Seamless C2 Handoff!)
+      band = 2;
+      const emK = smoother01((u - 0.890) / 0.110);
       orbitalDiveCamPos
         .copy(droneWorldPos)
         .addScaledVector(diveTangent, -(7.2 + portraitT * 1.8))
@@ -589,7 +400,7 @@ export function createCameraDirector({
       desiredFov = 42.0 - emK * 2.0;
     }
 
-    // Crisp Hollywood editorial cuts between distinct camera setups (ZERO camera whip through hull!)
+    // Crisp editorial cuts ONLY between distant camera setups (Shots 3->4 and 4->5)
     const isBandCut = lastTakeoffBand !== -1 && lastTakeoffBand !== band;
     lastTakeoffBand = band;
 
@@ -597,8 +408,9 @@ export function createCameraDirector({
       currentCamPos.copy(orbitalDiveCamPos);
       currentLookPos.copy(orbitalDiveLookPos);
     } else {
-      currentCamPos.lerp(orbitalDiveCamPos, 0.26);
-      currentLookPos.lerp(orbitalDiveLookPos, 0.26);
+      // Gentle Cinema Dolly Smoothing (zero twitchiness, zero nausea!)
+      currentCamPos.lerp(orbitalDiveCamPos, 0.14);
+      currentLookPos.lerp(orbitalDiveLookPos, 0.16);
     }
 
     camera.position.copy(currentCamPos);
@@ -609,19 +421,19 @@ export function createCameraDirector({
       camera.fov = targetFov;
       camera.updateProjectionMatrix();
     } else if (Math.abs(camera.fov - targetFov) > 0.02) {
-      camera.fov += (targetFov - camera.fov) * 0.16;
+      camera.fov += (targetFov - camera.fov) * 0.10;
       camera.updateProjectionMatrix();
     }
 
     // Classify active Hollywood shot stage for Cinema Telemetry HUD
     let takeoffStage = 'dock_release';
-    if (u >= 0.86) takeoffStage = 'everest_entry';
-    else if (u >= 0.645) takeoffStage = 'sky_plunge';
-    else if (u >= 0.335) takeoffStage = 'hero_orbit';
-    else if (u >= 0.165) takeoffStage = 'orbital_wide';
+    if (u >= 0.89) takeoffStage = 'everest_entry';
+    else if (u >= 0.70) takeoffStage = 'sky_plunge';
+    else if (u >= 0.38) takeoffStage = 'hero_orbit';
+    else if (u >= 0.19) takeoffStage = 'orbital_wide';
 
-    // Subtle atmospheric veil only right at the Everest stratosphere cut (never whites out!)
-    const mistOpacity = Math.min(0.28, cutMistPulse * 0.26);
+    // Subtle atmospheric cloud veil strictly at Everest entry (zero whiteout!)
+    const mistOpacity = Math.min(0.24, cutMistPulse * 0.22);
 
     return {
       dronePos: droneWorldPos,
@@ -632,11 +444,11 @@ export function createCameraDirector({
       turnEase,
       yawRad: 0.12 + turnEase * (Math.PI - 0.12),
       pitchRad: 0.03 * (1.0 - turnEase),
-      rollRad: 0.0, // Rock-steady Hollywood zero-shake camera & spacecraft
+      rollRad: 0.0,
       alignK: 0.0,
       useTangentAlign,
       divePitchOffset,
-      aoaDegrees: Math.round(nasaHighAoA * 38.0),
+      aoaDegrees: Math.round(nasaHighAoA * 36.0),
       skidsRetract,
       clampRetract,
       jetPower,
