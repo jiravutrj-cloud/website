@@ -58,330 +58,264 @@ export const SPACE_CONSTANTS = Object.freeze({
 const revSmoothstep = (low, high, x) => float(1.0).sub(smoothstep(low, high, x));
 
 // ============================================================================
-// 1. DETERMINISTIC HASH, CORS TILE FETCHERS & 4K REAL-SATELLITE EARTH BUILDER
+// 2. PROCEDURAL PBR TEXTURES: IMAX QUANTUM SERVER VAULTS, REFLECTIVE DECK,
+//    FRAMELESS HOLOGRAPHIC HEADER, AIRFLOW & RAYLEIGH
 // ============================================================================
-function spaceHash2D(x, y) {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-  return n - Math.floor(n);
-}
-
-function loadCorsImage(url, timeoutMs = 12000) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.decoding = 'async';
-
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        reject(new Error(`Tile timeout: ${url}`));
-      }
-    }, timeoutMs);
-
-    img.onload = () => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        resolve(img);
-      }
-    };
-    img.onerror = () => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        reject(new Error(`Tile error: ${url}`));
-      }
-    };
-    img.src = url;
-  });
-}
-
-async function runBatchedSettled(tasks, concurrency = 8, isDisposedFn = null) {
-  const results = new Array(tasks.length);
-  let cursor = 0;
-
-  async function worker() {
-    while (cursor < tasks.length) {
-      if (isDisposedFn && isDisposedFn()) return;
-      const idx = cursor++;
-      try {
-        results[idx] = { status: 'fulfilled', value: await tasks[idx]() };
-      } catch (reason) {
-        results[idx] = { status: 'rejected', reason };
-      }
-    }
-  }
-
-  const count = Math.min(concurrency, tasks.length);
-  const workers = [];
-  for (let i = 0; i < count; i++) workers.push(worker());
-  await Promise.all(workers);
-  return results;
-}
-
-function createSatelliteEarthTextures(isMobile = false) {
-  const w = isMobile ? 2048 : 4096;
-  const h = isMobile ? 1024 : 2048;
-
-  const dayCv = document.createElement('canvas');
-  dayCv.width = w;
-  dayCv.height = h;
-  const dCtx = dayCv.getContext('2d', { willReadFrequently: true });
-
-  const oceanGrad = dCtx.createLinearGradient(0, 0, 0, h);
-  oceanGrad.addColorStop(0.00, '#1d3654');
-  oceanGrad.addColorStop(0.18, '#10315a');
-  oceanGrad.addColorStop(0.50, '#0b284e');
-  oceanGrad.addColorStop(0.82, '#10315a');
-  oceanGrad.addColorStop(1.00, '#233f5e');
-  dCtx.fillStyle = oceanGrad;
-  dCtx.fillRect(0, 0, w, h);
-
-  const dayTex = new THREE.CanvasTexture(dayCv);
-  dayTex.colorSpace = THREE.SRGBColorSpace;
-  dayTex.wrapS = THREE.RepeatWrapping;
-  dayTex.wrapT = THREE.ClampToEdgeWrapping;
-  dayTex.anisotropy = isMobile ? 4 : 12;
-  dayTex.needsUpdate = true;
-
-  const roughW = isMobile ? 512 : 1024;
-  const roughH = isMobile ? 256 : 512;
-  const roughCv = document.createElement('canvas');
-  roughCv.width = roughW;
-  roughCv.height = roughH;
-  const rCtx = roughCv.getContext('2d');
-  rCtx.fillStyle = '#a8a8a8';
-  rCtx.fillRect(0, 0, roughW, roughH);
-
-  const roughTex = new THREE.CanvasTexture(roughCv);
-  roughTex.wrapS = THREE.RepeatWrapping;
-  roughTex.wrapT = THREE.ClampToEdgeWrapping;
-  roughTex.needsUpdate = true;
-
-  const cloudW = isMobile ? 1024 : 2048;
-  const cloudH = isMobile ? 512 : 1024;
-  const cloudCv = document.createElement('canvas');
-  cloudCv.width = cloudW;
-  cloudCv.height = cloudH;
-  const cCtx = cloudCv.getContext('2d');
-  cCtx.clearRect(0, 0, cloudW, cloudH);
-
-  for (let i = 0; i < 460; i++) {
-    const cx = spaceHash2D(i, 1.7) * cloudW;
-    const latBand = (spaceHash2D(i, 4.3) - 0.5) * 1.62;
-    const cy = (0.5 + Math.sin(latBand) * 0.44) * cloudH;
-    const rx = 26 + spaceHash2D(i, 7.1) * 145;
-    const ry = 8 + spaceHash2D(i, 9.9) * 32;
-    const alpha = 0.07 + spaceHash2D(i, 3.3) * 0.19;
-
-    const cg = cCtx.createRadialGradient(cx, cy, 2, cx, cy, rx);
-    cg.addColorStop(0.00, `rgba(248, 252, 255, ${alpha.toFixed(3)})`);
-    cg.addColorStop(0.62, `rgba(226, 238, 252, ${(alpha * 0.45).toFixed(3)})`);
-    cg.addColorStop(1.00, 'rgba(226, 238, 252, 0.0)');
-    cCtx.fillStyle = cg;
-    cCtx.beginPath();
-    cCtx.ellipse(cx, cy, rx, ry, (spaceHash2D(i, 6.2) - 0.5) * 0.34, 0, Math.PI * 2);
-    cCtx.fill();
-  }
-
-  const cloudTex = new THREE.CanvasTexture(cloudCv);
-  cloudTex.colorSpace = THREE.SRGBColorSpace;
-  cloudTex.wrapS = THREE.RepeatWrapping;
-  cloudTex.wrapT = THREE.ClampToEdgeWrapping;
-  cloudTex.needsUpdate = true;
-
-  return { dayCv, dayTex, roughCv, roughTex, cloudTex };
-}
-
-function updateEarthRoughnessFromSatellite(dayCv, roughCv, roughTex) {
-  try {
-    const rw = roughCv.width;
-    const rh = roughCv.height;
-    const rCtx = roughCv.getContext('2d', { willReadFrequently: true });
-    rCtx.drawImage(dayCv, 0, 0, rw, rh);
-    const img = rCtx.getImageData(0, 0, rw, rh);
-    const d = img.data;
-
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i];
-      const g = d[i + 1];
-      const b = d[i + 2];
-      const oceanScore = Math.max(0.0, Math.min(1.0, (b - r - 8) / 38.0));
-      const darkWater = r < 68 && g < 92 && b > 40 ? 1.0 : 0.0;
-      const waterMask = Math.max(oceanScore * 0.85, darkWater * 0.72);
-      const roughByte = Math.round((0.88 - waterMask * 0.54) * 255);
-      d[i] = roughByte;
-      d[i + 1] = roughByte;
-      d[i + 2] = roughByte;
-      d[i + 3] = 255;
-    }
-
-    rCtx.putImageData(img, 0, 0);
-    roughTex.needsUpdate = true;
-  } catch (_) {}
-}
-
-async function streamEsriEarthZoom(
-  canvas,
-  texture,
-  zoom,
-  isDisposedFn,
-  lonRange = null,
-  latRange = null
-) {
-  const n = Math.pow(2, zoom);
-  const txMin = lonRange
-    ? Math.max(0, Math.floor(((lonRange[0] + 180) / 360) * n))
-    : 0;
-  const txMax = lonRange
-    ? Math.min(n - 1, Math.floor(((lonRange[1] + 180) / 360) * n))
-    : n - 1;
-
-  const latToTy = (lat) => {
-    const rad = (lat * Math.PI) / 180;
-    return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
-  };
-  const tyMin = latRange ? Math.max(0, Math.floor(latToTy(latRange[1]))) : 0;
-  const tyMax = latRange ? Math.min(n - 1, Math.floor(latToTy(latRange[0]))) : n - 1;
-
-  const tasks = [];
-  for (let ty = tyMin; ty <= tyMax; ty++) {
-    for (let tx = txMin; tx <= txMax; tx++) {
-      const tX = tx;
-      const tY = ty;
-      const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${tY}/${tX}`;
-      tasks.push(() => loadCorsImage(url, 12000).then((img) => ({ tx: tX, ty: tY, img })));
-    }
-  }
-
-  const results = await runBatchedSettled(tasks, 8, isDisposedFn);
-  if (isDisposedFn && isDisposedFn()) return 0;
-
-  const ctx = canvas.getContext('2d');
-  const cw = canvas.width;
-  const ch = canvas.height;
-  let loaded = 0;
-
-  const tyToLat = (ty) => {
-    const p = Math.PI - (2 * Math.PI * ty) / n;
-    return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(p) - Math.exp(-p)));
-  };
-
-  for (let i = 0; i < results.length; i++) {
-    const r = results[i];
-    if (!r || r.status !== 'fulfilled' || !r.value) continue;
-    const { tx, ty, img } = r.value;
-
-    const lon0 = (tx / n) * 360 - 180;
-    const lon1 = ((tx + 1) / n) * 360 - 180;
-    const latN = tyToLat(ty);
-    const latS = tyToLat(ty + 1);
-
-    const x0 = ((lon0 + 180) / 360) * cw;
-    const x1 = ((lon1 + 180) / 360) * cw;
-    const yTop = ((90 - latN) / 180) * ch;
-    const yBot = ((90 - latS) / 180) * ch;
-
-    ctx.drawImage(img, x0 - 0.5, yTop - 0.5, x1 - x0 + 1.0, yBot - yTop + 1.0);
-
-    if (ty === 0 && yTop > 0) {
-      ctx.drawImage(img, 0, 0, img.width, 4, x0 - 0.5, 0, x1 - x0 + 1.0, yTop + 1.0);
-    }
-    if (ty === n - 1 && yBot < ch) {
-      ctx.drawImage(
-        img,
-        0,
-        img.height - 4,
-        img.width,
-        4,
-        x0 - 0.5,
-        yBot - 0.5,
-        x1 - x0 + 1.0,
-        ch - yBot + 1.0
-      );
-    }
-    loaded++;
-  }
-
-  if (loaded > 0) {
-    texture.needsUpdate = true;
-  }
-  return loaded;
-}
-
-// ============================================================================
-// 2. PROCEDURAL TEXTURES: LAUNCH BAY SERVER WALLS, BANNER, AIRFLOW & RAYLEIGH
-// ============================================================================
-function createServerRackWallTexture() {
+function createImaxServerRackTextures() {
   const w = 1024;
   const h = 512;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext('2d');
 
-  ctx.fillStyle = '#030812';
-  ctx.fillRect(0, 0, w, h);
+  const cvA = document.createElement('canvas');
+  cvA.width = w;
+  cvA.height = h;
+  const ctxA = cvA.getContext('2d');
 
-  const cols = 20;
-  const colW = w / cols;
-  for (let c = 0; c < cols; c++) {
-    const xBase = c * colW;
-    ctx.fillStyle = '#071122';
-    ctx.fillRect(xBase + 3, 12, colW - 6, h - 24);
+  const cvE = document.createElement('canvas');
+  cvE.width = w;
+  cvE.height = h;
+  const ctxE = cvE.getContext('2d');
 
-    for (let row = 0; row < 32; row++) {
-      const y = 20 + row * 15;
-      const active = spaceHash2D(c * 3.1, row * 7.3);
-      if (active > 0.34) {
-        const segs = 1 + Math.floor(spaceHash2D(c, row * 2.9) * 3);
-        for (let s = 0; s < segs; s++) {
-          const sx = xBase + 7 + s * 13 + spaceHash2D(c + s, row) * 4;
-          const sw = 5 + spaceHash2D(row, c + s * 4.1) * 8;
-          const isTeal = spaceHash2D(c * 5.2, row + s) > 0.58;
-          ctx.fillStyle = isTeal ? '#2dd4bf' : '#38bdf8';
-          ctx.fillRect(sx, y, Math.min(sw, xBase + colW - 8 - sx), 5);
+  const cvB = document.createElement('canvas');
+  cvB.width = w;
+  cvB.height = h;
+  const ctxB = cvB.getContext('2d');
+
+  // Deep anodized gunmetal chassis base (NOT flat pure black!)
+  const bg = ctxA.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.0, '#141c28');
+  bg.addColorStop(0.5, '#0d141f');
+  bg.addColorStop(1.0, '#090e17');
+  ctxA.fillStyle = bg;
+  ctxA.fillRect(0, 0, w, h);
+
+  ctxE.fillStyle = '#000000';
+  ctxE.fillRect(0, 0, w, h);
+
+  ctxB.fillStyle = '#686868';
+  ctxB.fillRect(0, 0, w, h);
+
+  const bays = 8;
+  const bayW = w / bays;
+
+  for (let b = 0; b < bays; b++) {
+    const x0 = b * bayW;
+
+    // Brushed titanium vertical rack frame rails
+    ctxA.fillStyle = '#253142';
+    ctxA.fillRect(x0 + 2, 10, 7, h - 20);
+    ctxA.fillRect(x0 + bayW - 9, 10, 7, h - 20);
+    ctxB.fillStyle = '#c8c8c8';
+    ctxB.fillRect(x0 + 2, 10, 7, h - 20);
+    ctxB.fillRect(x0 + bayW - 9, 10, 7, h - 20);
+
+    // Recessed server bay cavity
+    ctxA.fillStyle = '#0a1019';
+    ctxA.fillRect(x0 + 11, 16, bayW - 22, h - 32);
+
+    // 26 Precision 1U/2U Quantum Compute Blades per Cabinet
+    const bladeCount = 26;
+    const bladeH = (h - 44) / bladeCount;
+    for (let row = 0; row < bladeCount; row++) {
+      const y = 22 + row * bladeH;
+      const isDivider = row % 6 === 0;
+
+      // Brushed metal blade faceplate with realistic micro-louver vents
+      const shade = isDivider ? '#283649' : row % 2 === 0 ? '#182230' : '#131c29';
+      ctxA.fillStyle = shade;
+      ctxA.fillRect(x0 + 13, y + 1, bayW - 26, bladeH - 2.5);
+
+      ctxB.fillStyle = isDivider ? '#d8d8d8' : '#969696';
+      ctxB.fillRect(x0 + 13, y + 1, bayW - 26, bladeH - 2.5);
+      ctxB.fillStyle = '#262626';
+      ctxB.fillRect(x0 + 13, y + bladeH - 1.5, bayW - 26, 1.5);
+
+      // Subtle dark cooling grill slots across right side of blade
+      ctxA.fillStyle = '#070b12';
+      for (let slot = 0; slot < 5; slot++) {
+        ctxA.fillRect(x0 + 36 + slot * 14, y + 4, 10, Math.max(2, bladeH - 9));
+      }
+
+      // Ultra-fine realistic pinpoint telemetry LEDs (restrained IMAX scale!)
+      const active = spaceHash2D(b * 4.7, row * 6.3);
+      if (!isDivider && active > 0.24) {
+        // Primary status pinpoint (cool ice-white or crisp cyan-blue)
+        const isWarm = spaceHash2D(b * 9.1, row * 2.7) > 0.91;
+        const isTeal = spaceHash2D(b * 3.3, row * 8.1) > 0.56;
+        const ledCol = isWarm ? '#f59e0b' : isTeal ? '#38bdf8' : '#e0f2fe';
+
+        ctxE.fillStyle = ledCol;
+        ctxE.fillRect(x0 + 17, y + bladeH * 0.42, 4, 2.2);
+
+        // Micro activity bus dots
+        const busDots = 1 + Math.floor(spaceHash2D(b + 1.3, row * 5.9) * 3);
+        for (let d = 0; d < busDots; d++) {
+          if (spaceHash2D(b * 2.1 + d, row * 3.7) > 0.42) {
+            ctxE.fillStyle = d === 0 ? '#7dd3fc' : '#2dd4bf';
+            ctxE.fillRect(x0 + 24 + d * 4.2, y + bladeH * 0.44, 2.2, 1.8);
+          }
+        }
+
+        // Subtle fiber-optic glow bar inside occasional quantum cooling nodes
+        if (row % 6 === 3 && active > 0.52) {
+          ctxE.fillStyle = 'rgba(56, 189, 248, 0.55)';
+          ctxE.fillRect(x0 + 40, y + bladeH * 0.45, bayW - 62, 1.6);
         }
       }
     }
+
+    // Subtle brushed top/bottom cabinet header plates
+    ctxA.fillStyle = '#1f2b3b';
+    ctxA.fillRect(x0 + 9, 8, bayW - 18, 10);
+    ctxA.fillRect(x0 + 9, h - 18, bayW - 18, 10);
   }
 
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
+  const albedoTex = new THREE.CanvasTexture(cvA);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.ClampToEdgeWrapping;
+  albedoTex.anisotropy = 8;
+  albedoTex.needsUpdate = true;
+
+  const emissiveTex = new THREE.CanvasTexture(cvE);
+  emissiveTex.colorSpace = THREE.SRGBColorSpace;
+  emissiveTex.wrapS = THREE.RepeatWrapping;
+  emissiveTex.wrapT = THREE.ClampToEdgeWrapping;
+  emissiveTex.anisotropy = 8;
+  emissiveTex.needsUpdate = true;
+
+  const bumpTex = new THREE.CanvasTexture(cvB);
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.ClampToEdgeWrapping;
+  bumpTex.anisotropy = 8;
+  bumpTex.needsUpdate = true;
+
+  return { albedoTex, emissiveTex, bumpTex };
+}
+
+function createImaxDeckTextures() {
+  const size = 1024;
+  const cvA = document.createElement('canvas');
+  cvA.width = size;
+  cvA.height = size;
+  const ctxA = cvA.getContext('2d');
+
+  const cvR = document.createElement('canvas');
+  cvR.width = size;
+  cvR.height = size;
+  const ctxR = cvR.getContext('2d');
+
+  // Dark satin aerospace composite floor with subtle tonal panel variation
+  ctxA.fillStyle = '#0d1420';
+  ctxA.fillRect(0, 0, size, size);
+  ctxR.fillStyle = '#525252'; // Semi-polished reflective composite (~0.32 roughness)
+  ctxR.fillRect(0, 0, size, size);
+
+  const tiles = 8;
+  const step = size / tiles;
+  for (let ty = 0; ty < tiles; ty++) {
+    for (let tx = 0; tx < tiles; tx++) {
+      const tone = 14 + Math.floor(spaceHash2D(tx * 3.1, ty * 5.7) * 9);
+      ctxA.fillStyle = `rgb(${tone}, ${tone + 7}, ${tone + 17})`;
+      ctxA.fillRect(tx * step + 2, ty * step + 2, step - 4, step - 4);
+
+      // Polished walkways vs matte grip strips -> rich IMAX floor reflections!
+      const isCenterStrip = tx >= 2 && tx <= 5;
+      const rVal = isCenterStrip
+        ? 44 + Math.floor(spaceHash2D(tx, ty) * 20)
+        : 92 + Math.floor(spaceHash2D(tx + 4, ty) * 34);
+      ctxR.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
+      ctxR.fillRect(tx * step + 3, ty * step + 3, step - 6, step - 6);
+
+      // Subtle machined titanium panel seams & corner anchor bolts
+      ctxA.strokeStyle = 'rgba(74, 102, 136, 0.24)';
+      ctxA.lineWidth = 2;
+      ctxA.strokeRect(tx * step + 2, ty * step + 2, step - 4, step - 4);
+
+      ctxA.fillStyle = 'rgba(130, 162, 198, 0.22)';
+      ctxA.fillRect(tx * step + 8, ty * step + 8, 3, 3);
+      ctxA.fillRect((tx + 1) * step - 11, ty * step + 8, 3, 3);
+    }
+  }
+
+  // Subtle aerospace bay safety markings along catapult deck shoulders
+  ctxA.strokeStyle = 'rgba(148, 184, 222, 0.28)';
+  ctxA.lineWidth = 3;
+  ctxA.beginPath();
+  ctxA.moveTo(size * 0.26, 0);
+  ctxA.lineTo(size * 0.26, size);
+  ctxA.moveTo(size * 0.74, 0);
+  ctxA.lineTo(size * 0.74, size);
+  ctxA.stroke();
+
+  // Fine amber-titanium micro-hash runway ticks
+  ctxA.fillStyle = 'rgba(245, 180, 96, 0.34)';
+  for (let y = 16; y < size; y += 64) {
+    ctxA.fillRect(size * 0.245, y, 8, 22);
+    ctxA.fillRect(size * 0.755 - 8, y, 8, 22);
+  }
+
+  const albedoTex = new THREE.CanvasTexture(cvA);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.RepeatWrapping;
+  albedoTex.repeat.set(1, 2);
+  albedoTex.anisotropy = 12;
+  albedoTex.needsUpdate = true;
+
+  const roughTex = new THREE.CanvasTexture(cvR);
+  roughTex.wrapS = THREE.RepeatWrapping;
+  roughTex.wrapT = THREE.RepeatWrapping;
+  roughTex.repeat.set(1, 2);
+  roughTex.anisotropy = 12;
+  roughTex.needsUpdate = true;
+
+  return { albedoTex, roughTex };
 }
 
 function createLaunchBayBannerTexture() {
   const cv = document.createElement('canvas');
-  cv.width = 1024;
+  cv.width = 1536;
   cv.height = 256;
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, cv.width, cv.height);
 
-  ctx.fillStyle = 'rgba(4, 14, 30, 0.72)';
-  ctx.fillRect(10, 12, cv.width - 20, cv.height - 24);
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(10, 12, cv.width - 20, cv.height - 24);
+  // Frameless, ultra-refined laser-etched architectural glass HUD (ZERO chunky box border!)
+  const bg = ctx.createLinearGradient(0, 0, cv.width, 0);
+  bg.addColorStop(0.00, 'rgba(6, 16, 32, 0.0)');
+  bg.addColorStop(0.18, 'rgba(8, 20, 38, 0.42)');
+  bg.addColorStop(0.50, 'rgba(10, 24, 46, 0.56)');
+  bg.addColorStop(0.82, 'rgba(8, 20, 38, 0.42)');
+  bg.addColorStop(1.00, 'rgba(6, 16, 32, 0.0)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 28, cv.width, cv.height - 56);
+
+  // Razor-thin top & bottom optical glass hairlines
+  const lineGrad = ctx.createLinearGradient(120, 0, cv.width - 120, 0);
+  lineGrad.addColorStop(0.00, 'rgba(125, 211, 252, 0.0)');
+  lineGrad.addColorStop(0.20, 'rgba(125, 211, 252, 0.55)');
+  lineGrad.addColorStop(0.50, 'rgba(224, 242, 254, 0.85)');
+  lineGrad.addColorStop(0.80, 'rgba(125, 211, 252, 0.55)');
+  lineGrad.addColorStop(1.00, 'rgba(125, 211, 252, 0.0)');
+  ctx.fillStyle = lineGrad;
+  ctx.fillRect(120, 32, cv.width - 240, 2);
+  ctx.fillRect(180, cv.height - 34, cv.width - 360, 1.5);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#f0f9ff';
-  ctx.font = '700 44px Montserrat, "SF Pro Display", sans-serif';
-  ctx.fillText('ORGAN CLOUD 2.0 • ORBITAL DATA CENTER', cv.width * 0.5, 96);
+  ctx.shadowColor = 'rgba(56, 189, 248, 0.42)';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = '#f8fbff';
+  ctx.font = '600 48px Montserrat, "SF Pro Display", sans-serif';
+  ctx.fillText('ORGAN CLOUD 2.0   |   ORBITAL DATA CENTER', cv.width * 0.5, 102);
 
-  ctx.fillStyle = '#7dd3fc';
-  ctx.font = '600 24px "JetBrains Mono", monospace';
-  ctx.fillText('LAUNCH BAY 01  //  VALKYRIE X1 STEALTH  //  LOW EARTH ORBIT 408 KM', cv.width * 0.5, 166);
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = '500 22px "JetBrains Mono", monospace';
+  ctx.fillText('LAUNCH BAY 01   •   VALKYRIE X1 STEALTH   •   LEO 408 KM   •   RAJAVITHI COE', cv.width * 0.5, 166);
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 12;
   tex.needsUpdate = true;
   return tex;
 }
@@ -1203,73 +1137,275 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   hydrateEarthSatellite();
 
   // --------------------------------------------------------------------------
-  // 5C. Orbital Space Data Center — LAUNCH BAY 01 Architecture
+  // 5C. IMAX 65MM ORBITAL SPACE DATA CENTER — LAUNCH BAY 01 ARCHITECTURE
+  //     • Machined Octagonal Titanium Bulkhead Ribs & Pressurized Airlock Ring
+  //     • 3D Recessed Quantum Server Vaults behind Tinted Architectural Glass
+  //       + Brushed Cryogenic Liquid-Cooling Manifolds & Pinpoint Telemetry LEDs
+  //     • Reflective Carbon-Composite Deck + Recessed Magnetic Catapult Trench
+  //       with Sequential Animated Precision Runway Guide Pulses
+  //     • Articulated 3D Hydraulic Docking Gantry Arms (zero floating blocks!)
+  //     • Overhead Studio Light Coffers + Soft Volumetric Hangar Light Shafts
   // --------------------------------------------------------------------------
   const bayGroup = new THREE.Group();
   bayGroup.position.copy(dockBase);
   spaceGroup.add(bayGroup);
 
-  const serverWallTex = createServerRackWallTexture();
-  const matServerWall = new THREE.MeshBasicMaterial({
-    map: serverWallTex,
+  const serverTexBundle = createImaxServerRackTextures();
+  const deckTexBundle = createImaxDeckTextures();
+
+  const matTitaniumRib = new THREE.MeshStandardMaterial({
+    color: 0x263244,
+    roughness: 0.34,
+    metalness: 0.86,
+    envMapIntensity: 1.15,
+    fog: false
+  });
+  const matDarkBulkhead = new THREE.MeshStandardMaterial({
+    color: 0x0d1522,
+    roughness: 0.48,
+    metalness: 0.72,
+    envMapIntensity: 0.88,
+    fog: false
+  });
+  const matInconelJoint = new THREE.MeshStandardMaterial({
+    color: 0x3b495e,
+    roughness: 0.28,
+    metalness: 0.90,
+    envMapIntensity: 1.22,
+    fog: false
+  });
+  const matCryoPipe = new THREE.MeshStandardMaterial({
+    color: 0x8ea4be,
+    roughness: 0.22,
+    metalness: 0.92,
+    envMapIntensity: 1.30,
+    fog: false
+  });
+  const matDeckSurface = new THREE.MeshStandardMaterial({
     color: 0xffffff,
+    map: deckTexBundle.albedoTex,
+    roughnessMap: deckTexBundle.roughTex,
+    roughness: 0.82,
+    metalness: 0.46,
+    envMapIntensity: 1.05,
     fog: false
   });
-  const matBayHull = new THREE.MeshStandardMaterial({
-    color: 0x050c18,
-    roughness: 0.42,
-    metalness: 0.78,
+  const matServerVault = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: serverTexBundle.albedoTex,
+    bumpMap: serverTexBundle.bumpTex,
+    bumpScale: 0.025,
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: serverTexBundle.emissiveTex,
+    emissiveIntensity: 1.45,
+    roughness: 0.40,
+    metalness: 0.68,
+    envMapIntensity: 0.95,
     fog: false
   });
-  const matBayCyan = new THREE.MeshBasicMaterial({
-    color: 0x67e8f9,
+  const matVaultGlass = new THREE.MeshPhysicalMaterial({
+    color: 0x7ab8e8,
+    roughness: 0.08,
+    metalness: 0.12,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    transparent: true,
+    opacity: 0.16,
+    depthWrite: false,
+    fog: false
+  });
+  const matStudioDiffuser = new THREE.MeshBasicMaterial({
+    color: 0xe6f4ff,
+    fog: false
+  });
+  const matAccentAmber = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    fog: false
+  });
+  const matAccentCyan = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
     fog: false
   });
 
-  // Left & Right Glowing Orbital Server-Rack Walls
-  const sideWallGeo = new THREE.PlaneGeometry(18.0, 6.2);
-  const leftWall = new THREE.Mesh(sideWallGeo, matServerWall);
-  leftWall.position.set(-4.85, 0.75, -1.5);
-  leftWall.rotation.y = Math.PI / 2;
-  bayGroup.add(leftWall);
+  // 1. Reflective Split Carbon-Titanium Launch Deck + Recessed Central Catapult Trench
+  const deckShoulderGeo = new THREE.BoxGeometry(3.65, 0.28, 19.6);
+  [-3.52, 3.52].forEach((sx) => {
+    const shoulder = new THREE.Mesh(deckShoulderGeo, matDeckSurface);
+    shoulder.position.set(sx, -1.26, -1.2);
+    bayGroup.add(shoulder);
 
-  const rightWall = new THREE.Mesh(sideWallGeo, matServerWall);
-  rightWall.position.set(4.85, 0.75, -1.5);
-  rightWall.rotation.y = -Math.PI / 2;
-  bayGroup.add(rightWall);
+    // Beveled brushed-titanium catapult rail shoulder trim
+    const railEdge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 19.4), matInconelJoint);
+    railEdge.position.set(Math.sign(sx) * 1.70, -1.10, -1.2);
+    bayGroup.add(railEdge);
 
-  // Floor Deck & Ceiling Structural Canopy
-  const deckFloor = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.24, 18.5), matBayHull);
-  deckFloor.position.set(0.0, -1.25, -1.5);
-  bayGroup.add(deckFloor);
+    // Sleek 2.5cm optical edge guide hairline along magnetic rail
+    const railHairline = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.018, 19.2), matAccentCyan);
+    railHairline.position.set(Math.sign(sx) * 1.62, -1.07, -1.2);
+    bayGroup.add(railHairline);
+  });
 
-  const deckCeiling = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.28, 18.5), matBayHull);
-  deckCeiling.position.set(0.0, 3.85, -1.5);
+  // Recessed central magnetic catapult trench floor
+  const trenchFloor = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.20, 19.6), matDarkBulkhead);
+  trenchFloor.position.set(0.0, -1.42, -1.2);
+  bayGroup.add(trenchFloor);
+
+  // Central machined magnetic induction stator spine
+  const statorSpine = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 19.0), matTitaniumRib);
+  statorSpine.position.set(0.0, -1.28, -1.2);
+  bayGroup.add(statorSpine);
+
+  // Sequential Precision Catapult Runway Guide Pulses (recessed thin optical strips!)
+  const catapultPulses = [];
+  const pulseGeo = new THREE.BoxGeometry(1.18, 0.016, 0.065);
+  for (let r = 0; r < 14; r++) {
+    const pMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.35,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const strip = new THREE.Mesh(pulseGeo, pMat);
+    strip.position.set(0.0, -1.22, 6.8 - r * 1.24);
+    bayGroup.add(strip);
+    catapultPulses.push({ mat: pMat, idx: r });
+  }
+
+  // 2. Sculpted Chamfered Ceiling Canopy + Architectural Overhead Light Coffers
+  const deckCeiling = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.32, 19.6), matDarkBulkhead);
+  deckCeiling.position.set(0.0, 4.18, -1.2);
   bayGroup.add(deckCeiling);
 
-  // Magnetic Catapult Launch Rails & Luminous Cross-Rungs
-  [-1.85, 1.85].forEach((rx) => {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 17.5), matBayCyan);
-    rail.position.set(rx, -1.10, -1.5);
-    bayGroup.add(rail);
-  });
-  for (let r = 0; r < 10; r++) {
-    const rung = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.04, 0.12), matBayCyan);
-    rung.position.set(0.0, -1.11, 5.2 - r * 1.55);
-    bayGroup.add(rung);
-  }
+  const cofferHousingGeo = new THREE.BoxGeometry(4.8, 0.22, 1.15);
+  const cofferLightGeo = new THREE.PlaneGeometry(4.2, 0.42);
+  const lightShaftSprites = [];
 
-  // Overhead Luminous Ceiling Strip Bars
   for (let lb = 0; lb < 4; lb++) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.06, 0.12), matBayCyan);
-    bar.position.set(0.0, 3.45, 3.5 - lb * 3.8);
-    bayGroup.add(bar);
+    const lz = 4.2 - lb * 4.1;
+    const housing = new THREE.Mesh(cofferHousingGeo, matTitaniumRib);
+    housing.position.set(0.0, 3.96, lz);
+    bayGroup.add(housing);
+
+    const diffuser = new THREE.Mesh(cofferLightGeo, matStudioDiffuser);
+    diffuser.rotation.x = Math.PI / 2;
+    diffuser.position.set(0.0, 3.84, lz);
+    bayGroup.add(diffuser);
+
+    // Subtle soft volumetric downward studio light haze beneath each ceiling coffer
+    const shaftMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xbce6ff,
+      transparent: true,
+      opacity: 0.13,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const shaft = new THREE.Sprite(shaftMat);
+    shaft.position.set(0.0, 2.35, lz);
+    shaft.scale.set(5.4, 3.4, 1.0);
+    bayGroup.add(shaft);
+    lightShaftSprites.push(shaftMat);
   }
 
-  // Holographic Orbital Data Center Header Banner above the Open Space Portal
+  // 3. 3D Recessed Quantum Server Vaults + Tinted Glass Doors + Cryo-Coolant Pipes
+  const vaultBackGeo = new THREE.BoxGeometry(0.45, 4.65, 18.8);
+  const vaultGlassGeo = new THREE.PlaneGeometry(18.2, 4.35);
+  const cryoPipeGeo = new THREE.CylinderGeometry(0.055, 0.055, 18.8, 10);
+  cryoPipeGeo.rotateX(Math.PI / 2);
+
+  [-1, 1].forEach((side) => {
+    // Deep recessed 3D Quantum Server Wall (PBR bump + fine pinpoint emissive LEDs)
+    const vaultWall = new THREE.Mesh(vaultBackGeo, matServerVault);
+    vaultWall.position.set(side * 5.25, 1.22, -1.2);
+    bayGroup.add(vaultWall);
+
+    // Architectural tinted glass enclosure in front of the server blades
+    const glassPanel = new THREE.Mesh(vaultGlassGeo, matVaultGlass);
+    glassPanel.position.set(side * 4.86, 1.22, -1.2);
+    glassPanel.rotation.y = -side * (Math.PI / 2);
+    bayGroup.add(glassPanel);
+
+    // Upper & Lower brushed-stainless cryogenic liquid-cooling manifolds
+    const pipeTop = new THREE.Mesh(cryoPipeGeo, matCryoPipe);
+    pipeTop.position.set(side * 4.78, 3.42, -1.2);
+    bayGroup.add(pipeTop);
+
+    const pipeBot = new THREE.Mesh(cryoPipeGeo, matCryoPipe);
+    pipeBot.position.set(side * 4.78, -0.78, -1.2);
+    bayGroup.add(pipeBot);
+
+    // Diagonal chamfered upper & lower hangar wall haunches (octagonal spaceship feel!)
+    const upperChamfer = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.24, 19.4), matDarkBulkhead);
+    upperChamfer.position.set(side * 4.55, 3.74, -1.2);
+    upperChamfer.rotation.z = side * 0.62;
+    bayGroup.add(upperChamfer);
+
+    const lowerBaseboard = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 19.4), matTitaniumRib);
+    lowerBaseboard.position.set(side * 4.92, -0.96, -1.2);
+    bayGroup.add(lowerBaseboard);
+  });
+
+  // 4. 6 Massive Machined-Titanium Structural Bulkhead Arch Ribs (True 3D Architectural Rhythm)
+  const ribZList = [6.0, 2.8, -0.4, -3.6, -6.8, -9.8];
+  const pillarGeo = new THREE.BoxGeometry(0.54, 4.95, 0.42);
+  const beamGeo = new THREE.BoxGeometry(10.2, 0.44, 0.46);
+  const haunchGeo = new THREE.BoxGeometry(1.55, 0.36, 0.44);
+
+  for (let ri = 0; ri < ribZList.length; ri++) {
+    const rz = ribZList[ri];
+    const isPortalRib = ri === ribZList.length - 1;
+    const ribMat = isPortalRib ? matInconelJoint : matTitaniumRib;
+
+    [-1, 1].forEach((side) => {
+      const pillar = new THREE.Mesh(pillarGeo, ribMat);
+      pillar.position.set(side * 4.82, 1.32, rz);
+      bayGroup.add(pillar);
+
+      const haunch = new THREE.Mesh(haunchGeo, ribMat);
+      haunch.position.set(side * 4.25, 3.45, rz);
+      haunch.rotation.z = side * 0.68;
+      bayGroup.add(haunch);
+
+      // Precision recessed amber/cyan micro-beacon on each structural rib
+      const microBeacon = new THREE.Mesh(
+        new THREE.BoxGeometry(0.03, 0.16, 0.06),
+        ri % 2 === 0 ? matAccentCyan : matAccentAmber
+      );
+      microBeacon.position.set(side * 4.53, 0.42, rz);
+      bayGroup.add(microBeacon);
+    });
+
+    const topBeam = new THREE.Mesh(beamGeo, ribMat);
+    topBeam.position.set(0.0, 3.88, rz);
+    bayGroup.add(topBeam);
+  }
+
+  // 5. Heavy Pressurized Airlock Aperture Frame at z = -9.9 (Frames 4K Earth Heroically!)
+  const airlockTopLintel = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.92, 0.65), matDarkBulkhead);
+  airlockTopLintel.position.set(0.0, 3.55, -9.95);
+  bayGroup.add(airlockTopLintel);
+
+  const airlockSill = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.34, 0.72), matInconelJoint);
+  airlockSill.position.set(0.0, -1.24, -10.0);
+  bayGroup.add(airlockSill);
+
+  [-1, 1].forEach((side) => {
+    const blastDoorTooth = new THREE.Mesh(new THREE.BoxGeometry(0.88, 5.2, 0.56), matDarkBulkhead);
+    blastDoorTooth.position.set(side * 4.58, 1.25, -10.05);
+    bayGroup.add(blastDoorTooth);
+
+    const airlockTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 4.4, 0.08), matAccentAmber);
+    airlockTrim.position.set(side * 4.12, 1.25, -9.76);
+    bayGroup.add(airlockTrim);
+  });
+
+  // Frameless Laser-Etched Architectural Glass Header spanning the Upper Airlock Lintel
   const bannerTex = createLaunchBayBannerTexture();
   const bannerMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(7.2, 1.8),
+    new THREE.PlaneGeometry(7.8, 1.32),
     new THREE.MeshBasicMaterial({
       map: bannerTex,
       transparent: true,
@@ -1278,17 +1414,61 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       fog: false
     })
   );
-  bannerMesh.position.set(0.0, 2.38, -9.8);
+  bannerMesh.position.set(0.0, 2.52, -9.62);
   bayGroup.add(bannerMesh);
 
-  // Retracting Magnetic Launch Clamps
+  // 6. Articulated 3D Titanium Hydraulic Docking Gantry Arms (Replaces cheap floating cyan blocks!)
   const launchClamps = [];
   [-1, 1].forEach((side) => {
-    const clampMesh = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.42, 1.35), matBayCyan);
-    clampMesh.position.set(side * 3.45, -0.35, 1.2);
-    bayGroup.add(clampMesh);
-    launchClamps.push({ mesh: clampMesh, side });
+    const armRoot = new THREE.Group();
+    armRoot.position.set(side * 3.85, -1.12, 1.05);
+    bayGroup.add(armRoot);
+
+    // Heavy bolted deck pedestal
+    const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.44, 1.12), matDarkBulkhead);
+    pedestal.position.set(0.0, 0.22, 0.0);
+    armRoot.add(pedestal);
+
+    // Angled articulated titanium gantry boom reaching inward toward Valkyrie
+    const boom = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.24, 0.42), matTitaniumRib);
+    boom.position.set(-side * 0.52, 0.62, 0.0);
+    boom.rotation.z = -side * 0.22;
+    armRoot.add(boom);
+
+    // Brushed stainless hydraulic actuator piston
+    const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.96, 10), matCryoPipe);
+    piston.position.set(-side * 0.36, 0.40, 0.24);
+    piston.rotation.z = side * 0.96;
+    armRoot.add(piston);
+
+    // Precision magnetic clamp jaw & tiny amber/cyan telemetry indicator
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.56), matInconelJoint);
+    jaw.position.set(-side * 1.10, 0.72, 0.0);
+    armRoot.add(jaw);
+
+    const statusStrip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.06), matAccentAmber);
+    statusStrip.position.set(-side * 1.24, 0.72, 0.22);
+    armRoot.add(statusStrip);
+
+    const lockLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.32), matAccentCyan);
+    lockLed.position.set(-side * 1.24, 0.72, -0.05);
+    armRoot.add(lockLed);
+
+    launchClamps.push({ group: armRoot, side, baseX: side * 3.85 });
   });
+
+  // 7. Dedicated IMAX Theatrical Hangar Lighting (Illuminates 3D Ribs, Server Vaults & Valkyrie!)
+  const bayOverheadLight = new THREE.PointLight(0xd8eeff, 2.2, 22.0, 1.5);
+  bayOverheadLight.position.set(0.0, 3.25, 0.6);
+  bayGroup.add(bayOverheadLight);
+
+  const bayTrenchLight = new THREE.PointLight(0x38bdf8, 1.35, 16.0, 1.7);
+  bayTrenchLight.position.set(0.0, -0.82, 0.2);
+  bayGroup.add(bayTrenchLight);
+
+  const bayWarmAccentLight = new THREE.PointLight(0xffb870, 0.85, 18.0, 1.8);
+  bayWarmAccentLight.position.set(0.0, 1.85, -7.8);
+  bayGroup.add(bayWarmAccentLight);
 
   // --------------------------------------------------------------------------
   // 5D. HYBRID IMAX 3D RAYMARCHED VOLUMETRIC REAL FIRE RE-ENTRY SYSTEM
@@ -1602,15 +1782,29 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   // 5E. LIFECYCLE CONTROLLERS (100% API-COMPATIBLE WITH main.js)
   // --------------------------------------------------------------------------
   function updateIdle({ dt, t, cameraPos, chargeProgress }) {
-    void t;
     spaceGroup.scale.setScalar(1.0);
     reentryRig.scale.setScalar(0.0001);
     bayGroup.position.copy(dockBase);
     earthGroup.position.copy(earthBasePos);
 
+    // Articulated hydraulic docking gantry arms engaged cleanly around Valkyrie
     for (let c = 0; c < launchClamps.length; c++) {
       const lc = launchClamps[c];
-      lc.mesh.position.x = lc.side * (3.35 + chargeProgress * 0.15);
+      lc.group.position.x = lc.baseX + lc.side * (chargeProgress * 0.08);
+      lc.group.rotation.y = 0.0;
+    }
+
+    // Smooth sequential runway guide pulse wave along the recessed catapult trench
+    for (let p = 0; p < catapultPulses.length; p++) {
+      const wave = 0.5 + 0.5 * Math.sin(t * 4.2 - p * 0.65);
+      catapultPulses[p].mat.opacity = 0.14 + Math.pow(wave, 3.0) * (0.35 + chargeProgress * 0.42);
+    }
+
+    bayOverheadLight.intensity = 2.15 + chargeProgress * 0.35;
+    bayTrenchLight.intensity = 1.15 + chargeProgress * 0.55;
+    bayWarmAccentLight.intensity = 0.85;
+    for (let ls = 0; ls < lightShaftSprites.length; ls++) {
+      lightShaftSprites[ls].opacity = 0.12 + chargeProgress * 0.03;
     }
 
     earthMesh.rotation.y += dt * 0.012;
@@ -1651,9 +1845,26 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     orbitalSunMat.opacity = 0.56 * sf;
     starMat.opacity = 0.80 * sf;
 
+    // Retract and swing open the 3D hydraulic docking gantry arms on catapult release
     for (let c = 0; c < launchClamps.length; c++) {
       const lc = launchClamps[c];
-      lc.mesh.position.x = lc.side * (3.5 + clampR * 4.4);
+      lc.group.position.x = lc.baseX + lc.side * (clampR * 0.95);
+      lc.group.rotation.y = lc.side * (clampR * 0.58);
+    }
+
+    // High-speed electromagnetic catapult chase pulses rushing toward the open space portal!
+    for (let p = 0; p < catapultPulses.length; p++) {
+      const wave = 0.5 + 0.5 * Math.sin(t * 14.5 - p * 0.82);
+      catapultPulses[p].mat.opacity = (0.18 + Math.pow(wave, 2.4) * 0.78) * sf;
+    }
+
+    // Fade local hangar lights cleanly as Valkyrie exits into Low Earth Orbit
+    const bayLightFade = sf * Math.max(0.0, 1.0 - (plungeProgress || 0.0) * 2.4);
+    bayOverheadLight.intensity = 2.45 * bayLightFade;
+    bayTrenchLight.intensity = 1.65 * bayLightFade;
+    bayWarmAccentLight.intensity = 0.85 * bayLightFade;
+    for (let ls = 0; ls < lightShaftSprites.length; ls++) {
+      lightShaftSprites[ls].opacity = 0.14 * bayLightFade;
     }
 
     earthMesh.rotation.y += dt * 0.015;
@@ -1856,6 +2067,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   function updateCinema() {
     spaceGroup.scale.setScalar(0.0001);
     reentryRig.scale.setScalar(0.0001);
+    bayOverheadLight.intensity = 0.0;
+    bayTrenchLight.intensity = 0.0;
+    bayWarmAccentLight.intensity = 0.0;
   }
 
   function dispose() {
@@ -1867,7 +2081,11 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       earthTexBundle.roughTex.dispose();
       earthTexBundle.cloudTex.dispose();
       atmoHaloTex.dispose();
-      serverWallTex.dispose();
+      serverTexBundle.albedoTex.dispose();
+      serverTexBundle.emissiveTex.dispose();
+      serverTexBundle.bumpTex.dispose();
+      deckTexBundle.albedoTex.dispose();
+      deckTexBundle.roughTex.dispose();
       bannerTex.dispose();
       flameRibbonTex.dispose();
       emberTex.dispose();
