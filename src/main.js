@@ -121,28 +121,28 @@ function syncTapVoiceHint() {
     !state.voicePlaying &&
     !state.bgmActive &&
     state.progress < 0.88;
-  chip.classList.toggle('is-visible', show);
-}
-
-function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0) {
+function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0, aoaDegrees = 0) {
   let lensStr = '40MM ORBITAL BAY • LAUNCH READY';
   let altStr = 'ALT 408 KM • SPACE DATA CENTER';
 
   if (stage === 'dock_release') {
-    lensStr = '40MM LAUNCH BAY 01 • CLAMPS RELEASE';
+    lensStr = '40MM LAUNCH BAY 01 • EARTH LOCK';
     altStr = 'ALT 408 KM • ORBITAL CATAPULT';
-  } else if (stage === 'earth_plunge') {
-    lensStr = '35MM ORBIT • TO EARTH';
-    altStr = 'MACH 18.4 • REAR -Z PLASMA BURN';
-  } else if (stage === 'reentry') {
-    lensStr = '50MM PLASMA • BLAZING DESCENT';
-    altStr = `TPS SHIELD ${Math.max(699, plasmaTempC).toLocaleString('en-US')}°C • MACH 18.4`;
-  } else if (stage === 'prop_morph') {
-    lensStr = '44MM STRATOSPHERE • VARIABLE-SWEEP DEPLOY';
-    altStr = `TPS ${Math.max(420, plasmaTempC).toLocaleString('en-US')}°C • PLASMA → SCRAMJET`;
+  } else if (stage === 'orbital_wide') {
+    lensStr = '32MM WIDE ORBIT • ATMOSPHERE ENTRY';
+    altStr =
+      plasmaTempC > 120
+        ? `NASA AoA ${aoaDegrees}° • TPS ${plasmaTempC.toLocaleString('en-US')}°C`
+        : `ALT 180 KM • DE-ORBIT BURN • AoA ${aoaDegrees}°`;
+  } else if (stage === 'hero_orbit') {
+    lensStr = '52MM TELEPHOTO • 360° HERO ORBIT';
+    altStr = `NASA AoA ${aoaDegrees}° • TPS ${Math.max(900, plasmaTempC).toLocaleString('en-US')}°C • MACH 18.4`;
+  } else if (stage === 'sky_plunge') {
+    lensStr = '85MM LONG TRACK • SKY PLUNGE';
+    altStr = `SUPERSONIC MACH CONE • TPS ${Math.max(680, plasmaTempC).toLocaleString('en-US')}°C`;
   } else if (stage === 'everest_entry') {
     lensStr = '28MM SATELLITE • EVEREST ENTRY';
-    altStr = 'ALT 7,400M • MOUNT EVEREST APPROACH';
+    altStr = 'ALT 7,400M • STEALTH WINGS DEPLOYED';
   }
 
   if (lensStr !== uiCache.lens) {
@@ -596,9 +596,12 @@ function animateLoop() {
         cameraPos: engine.camera.position,
         dronePos: drone.droneRig.position,
         droneQuat: drone.droneRig.quaternion,
+        velDir: takeoffData.velDir,
         clampRetract: takeoffData.clampRetract,
         plungeProgress: takeoffData.plungeProgress,
         reentryHeat: takeoffData.reentryHeat,
+        meteorTail: takeoffData.meteorTail,
+        sonicShock: takeoffData.sonicShock,
         reentryBackdrop: takeoffData.reentryBackdrop,
         cloudBreach: takeoffData.cloudBreach,
         spaceFade: takeoffData.spaceFade
@@ -611,7 +614,7 @@ function animateLoop() {
         reveal01: takeoffData.everestReveal
       });
 
-      // Blend lighting seamlessly: Orbital Cyan -> Fiery Golden Blazing Descent -> Everest Alpenglow
+      // Blend lighting seamlessly: Orbital Cyan -> Fiery Golden NASA Re-Entry -> Everest Alpenglow
       const litSunset = Math.min(1.0, takeoffData.everestReveal + takeoffData.reentryHeat * 0.95);
       const litAurora = takeoffData.spaceFade * 0.42;
       engine.updateActLighting({
@@ -620,7 +623,11 @@ function animateLoop() {
         auroraEnv: litAurora
       });
 
-      updateOrbitalTelemetryHUD(takeoffData.takeoffStage, takeoffData.plasmaTempC);
+      updateOrbitalTelemetryHUD(
+        takeoffData.takeoffStage,
+        takeoffData.plasmaTempC,
+        takeoffData.aoaDegrees
+      );
       if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
 
       engine.renderFrame({
