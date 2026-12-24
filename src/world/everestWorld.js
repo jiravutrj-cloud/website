@@ -1250,6 +1250,194 @@ function createSoftSnowflakeTex() {
   return tex;
 }
 
+/**
+ * Generates a realistic heavy cotton-paper albedo texture with crisp folded
+ * valley crease AO shading & subtle fiber grain for the opening paper airplane.
+ */
+function createOrigamiPaperTexture() {
+  const size = 256;
+  const cv = document.createElement('canvas');
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext('2d');
+
+  const g = ctx.createLinearGradient(0, 0, size, 0);
+  g.addColorStop(0.00, '#eef3f8');
+  g.addColorStop(0.14, '#fdfcf9');
+  g.addColorStop(0.46, '#ffffff');
+  g.addColorStop(0.50, '#d8e3ef');
+  g.addColorStop(0.54, '#ffffff');
+  g.addColorStop(0.86, '#fbfaf6');
+  g.addColorStop(1.00, '#eaeff5');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle cotton-paper micro-grain
+  ctx.fillStyle = 'rgba(130, 152, 178, 0.045)';
+  for (let i = 0; i < 420; i++) {
+    const px = hash2D(i, 2.3) * size;
+    const py = hash2D(i, 7.1) * size;
+    ctx.fillRect(px, py, 2 + hash2D(i, 4.9) * 3, 1);
+  }
+
+  // Crisp origami fold crease line
+  ctx.strokeStyle = 'rgba(148, 174, 204, 0.36)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(size * 0.5, 0);
+  ctx.lineTo(size * 0.5, size);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a domain-warped FBM blowing snow-gust cloud texture with strict
+ * circular edge-safe masking (ZERO hard edges) for the Himalayan blizzard storm.
+ */
+function createBlizzardWispTex(seedVal = 2.1) {
+  const size = 256;
+  const cv = document.createElement('canvas');
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+
+  for (let py = 0; py < size; py++) {
+    const ny = (py / (size - 1)) * 2.0 - 1.0;
+    for (let px = 0; px < size; px++) {
+      const nx = (px / (size - 1)) * 2.0 - 1.0;
+
+      const rawR = Math.hypot(nx, ny);
+      const edgeT = Math.max(0.0, Math.min(1.0, (0.92 - rawR) / 0.44));
+      const edgeSafe = edgeT * edgeT * (3.0 - 2.0 * edgeT);
+
+      const wx = cpuFbm(nx * 2.6 + seedVal * 3.1, ny * 1.9 - seedVal, 3) - 0.5;
+      const wy = cpuFbm(nx * 2.6 - seedVal + 4.2, ny * 1.9 + seedVal * 2.3, 3) - 0.5;
+      const fbm = cpuFbm((nx + wx * 0.72) * 3.4 + seedVal, (ny + wy * 0.55) * 2.2, 4);
+
+      const radial = Math.max(0.0, 1.0 - Math.pow(Math.hypot(nx * 0.85, ny * 1.15), 1.45));
+      const dens = Math.max(0.0, Math.min(1.0, radial * (0.40 + fbm * 0.76) * edgeSafe));
+
+      const bright = Math.max(0.0, Math.min(1.0, 0.56 - ny * 0.24 + (fbm - 0.5) * 0.24));
+      const idx = (py * size + px) * 4;
+      d[idx] = Math.round(218 + bright * 37);
+      d[idx + 1] = Math.round(232 + bright * 23);
+      d[idx + 2] = Math.round(246 + bright * 9);
+      d[idx + 3] = Math.round(Math.pow(dens, 1.12) * 215);
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Builds an authentic, crisp 3D Origami Classic Dart Paper Airplane:
+ *   • Nose = +Z (+0.96) | Trailing Edge = -Z (-0.82) | Dorsal = +Y
+ *   • Includes central V-fold grip keel, twin flexing dihedral delta wings,
+ *     and folded wingtip stabilizers that cast soft 2048px shadows!
+ */
+function createOrigamiPaperPlane() {
+  const paperTex = createOrigamiPaperTexture();
+  const matTop = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    map: paperTex,
+    roughness: 0.62,
+    metalness: 0.02,
+    sheen: 0.35,
+    sheenColor: new THREE.Color(0xe0f2fe),
+    sheenRoughness: 0.55,
+    side: THREE.DoubleSide
+  });
+
+  const matKeel = new THREE.MeshStandardMaterial({
+    color: 0xe6eff8,
+    map: paperTex,
+    roughness: 0.74,
+    metalness: 0.02,
+    side: THREE.DoubleSide
+  });
+
+  const makeTriGeo = (verts) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    const uvs = [];
+    for (let i = 0; i < verts.length; i += 3) {
+      uvs.push(Math.max(0, Math.min(1, verts[i] * 0.75 + 0.5)), Math.max(0, Math.min(1, (verts[i + 2] + 0.85) / 1.85)));
+    }
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  const rig = new THREE.Group();
+  rig.visible = true;
+  rig.scale.setScalar(0.0001);
+
+  // Central V-shaped grip keel (port & starboard belly fold walls)
+  const keelGeo = makeTriGeo([
+    // Port keel wall: nose -> bottom tail keel -> port inner crease
+    0.0, 0.0, 0.96,   0.0, -0.22, -0.76,   -0.048, 0.015, -0.82,
+    // Starboard keel wall: nose -> stbd inner crease -> bottom tail keel
+    0.0, 0.0, 0.96,   0.048, 0.015, -0.82,   0.0, -0.22, -0.76,
+    // Inner top nose fold tuck (gives authentic layered paper edge near nose)
+    0.0, 0.008, 0.92,  -0.048, 0.015, -0.82,   0.048, 0.015, -0.82
+  ]);
+  const keelMesh = new THREE.Mesh(keelGeo, matKeel);
+  keelMesh.castShadow = true;
+  keelMesh.receiveShadow = true;
+  rig.add(keelMesh);
+
+  // Twin flexing dihedral delta wings + folded micro-winglet tips
+  const wingPivots = [];
+  [-1, 1].forEach((side) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.048, 0.015, 0.0);
+    rig.add(pivot);
+
+    const wingVerts = side > 0
+      ? [
+          // Main delta wing face
+          -0.048, -0.015, 0.96,   0.0, 0.0, -0.82,   0.56, 0.078, -0.84,
+          // Subtle mid-fold reinforcement layer
+          -0.048, -0.010, 0.94,   0.0, 0.006, -0.80,   0.26, 0.042, -0.83,
+          // Folded upturned winglet tip crease
+          0.34, 0.046, 0.06,   0.56, 0.078, -0.84,   0.64, 0.138, -0.82
+        ]
+      : [
+          // Main delta wing face
+          0.048, -0.015, 0.96,   -0.56, 0.078, -0.84,   0.0, 0.0, -0.82,
+          // Subtle mid-fold reinforcement layer
+          0.048, -0.010, 0.94,   -0.26, 0.042, -0.83,   0.0, 0.006, -0.80,
+          // Folded upturned winglet tip crease
+          -0.34, 0.046, 0.06,   -0.64, 0.138, -0.82,   -0.56, 0.078, -0.84
+        ];
+
+    const wMesh = new THREE.Mesh(makeTriGeo(wingVerts), matTop);
+    wMesh.castShadow = true;
+    wMesh.receiveShadow = true;
+    pivot.add(wMesh);
+
+    wingPivots.push({ pivot, side });
+  });
+
+  // Subtle sunlit paper rim point-light so the white origami folds glow delicately in storm clouds
+  const rimLight = new THREE.PointLight(0xdff4ff, 0.45, 5.5, 2.0);
+  rimLight.position.set(0.0, 0.45, 0.25);
+  rig.add(rimLight);
+
+  return { rig, wingPivots, paperTex };
+}
+
 // ============================================================================
 // 8. MAIN EVEREST WORLD FACTORY (GOOGLE EARTH LEVEL-B MULTI-PATCH LOD)
 // ============================================================================
@@ -1444,6 +1632,46 @@ export function createEverestWorld({ scene, glowTex, state }) {
   });
   everestGroup.add(everestQuoteMesh);
 
+  // Opening 3D Origami Paper Airplane & Volumetric Himalayan Blizzard Storm Rig
+  // Permanently mounted & tucked via scale(0.0001) after the Match-Cut to Data Center
+  const paperPlane = createOrigamiPaperPlane();
+  everestGroup.add(paperPlane.rig);
+  const paperDummy = new THREE.Object3D();
+
+  const blizzardTexA = createBlizzardWispTex(1.9);
+  const blizzardTexB = createBlizzardWispTex(6.4);
+  const blizzardGroup = new THREE.Group();
+  blizzardGroup.visible = true;
+  blizzardGroup.scale.setScalar(0.0001);
+  everestGroup.add(blizzardGroup);
+
+  const blizzardPuffCount = isMobile ? 20 : 36;
+  const blizzardPuffs = [];
+  for (let b = 0; b < blizzardPuffCount; b++) {
+    const bMat = new THREE.SpriteMaterial({
+      map: b % 2 === 0 ? blizzardTexA : blizzardTexB,
+      color: b % 3 === 0 ? 0xdbeeff : 0xf4f9ff,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(bMat);
+    sp.renderOrder = 5;
+    blizzardGroup.add(sp);
+    blizzardPuffs.push({
+      sprite: sp,
+      mat: bMat,
+      isVortex: b < 12,
+      phase: b / blizzardPuffCount,
+      ox: (hash2D(b, 1.9) - 0.5) * 34.0,
+      oy: (hash2D(b, 4.3) - 0.5) * 18.0,
+      oz: (hash2D(b, 7.7) - 0.5) * 28.0,
+      speed: 0.55 + hash2D(b, 3.1) * 0.65,
+      size: 4.5 + hash2D(b, 8.3) * 7.8,
+      rotSeed: hash2D(b, 5.2) * Math.PI * 2.0
+    });
+  }
+
   // --------------------------------------------------------------------------
   // 8D. ASYNC GOOGLE EARTH LEVEL-B HYDRATION PIPELINE (ZERO FRAME-0 STALL!)
   //     1. Instant Frame-0 Fallback Already Visible
@@ -1623,13 +1851,16 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const shared = {
     cFogAlpenglow: new THREE.Color(0x88a5c8),
     cFogCobalt: new THREE.Color(0x7ca2cf),
+    cFogBlizzard: new THREE.Color(0xb8cce0),
     cFogAurora: new THREE.Color(0x0b1f38),
     cFogSpace: new THREE.Color(0x040914),
     cSkyZenithDay: new THREE.Color(0x0e2854),
     cSkyZenithCobalt: new THREE.Color(0x0a224d),
+    cSkyZenithBlizzard: new THREE.Color(0x4a698c),
     cSkyZenithDark: new THREE.Color(0x030814),
     cSkyHorizWarm: new THREE.Color(0xb6c8dc),
     cSkyHorizCobalt: new THREE.Color(0x96b6dc),
+    cSkyHorizBlizzard: new THREE.Color(0xcbdced),
     cSkyHorizDark: new THREE.Color(0x08182e),
     cSunWarm: new THREE.Color(0xffc994),
     cSunDay: new THREE.Color(0xf4f9ff),
@@ -1643,32 +1874,38 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
   let quoteBaseScale = 1.0;
 
-  function updateSnowField(t, cameraPos, alpha) {
+  function updateSnowField(t, cameraPos, alpha, blizzard01 = 0.0) {
     if (!cameraPos || alpha <= 0.01) {
       snowMat.opacity = 0.0;
       snowMesh.scale.setScalar(0.0001);
       return;
     }
     snowMesh.scale.setScalar(1.0);
-    snowMat.opacity = 0.56 * alpha;
+    const blz = Math.max(0.0, Math.min(1.0, blizzard01));
+    snowMat.opacity = (0.52 + blz * 0.36) * alpha;
 
     const wrapX = 62.0;
     const wrapY = 28.0;
     const wrapZ = 66.0;
+    const windBoostX = 1.0 + blz * 6.8;
+    const updraftY = blz * 9.5;
 
     for (let i = 0; i < snowCount; i++) {
       const s = snowSeeds[i];
-      let dx = (((s.ox + t * s.driftX) % wrapX) + wrapX) % wrapX - wrapX * 0.5;
-      let dy = (((s.oy - t * s.speedY) % wrapY) + wrapY) % wrapY - wrapY * 0.5;
-      let dz = (((s.oz + Math.sin(t * 0.7 + s.phase) * 2.2) % wrapZ) + wrapZ) % wrapZ - wrapZ * 0.5;
+      let dx = (((s.ox + t * s.driftX * windBoostX) % wrapX) + wrapX) % wrapX - wrapX * 0.5;
+      // Calm falling snow reverses into howling upward blizzard updraft when storm surges!
+      let dy = (((s.oy + t * (-s.speedY + updraftY)) % wrapY) + wrapY) % wrapY - wrapY * 0.5;
+      let dz = (((s.oz + t * blz * 4.5 + Math.sin(t * 0.7 + s.phase) * 2.2) % wrapZ) + wrapZ) % wrapZ - wrapZ * 0.5;
 
       // Clear snowflakes smoothly from immediate camera lens (< 4.5u)
       const distSq = dx * dx + dy * dy + dz * dz;
       const lensClear = distSq < 20.25 ? Math.max(0.0001, Math.sqrt(distSq) / 4.5) : 1.0;
 
       snowDummy.position.set(cameraPos.x + dx, cameraPos.y + dy, cameraPos.z + dz);
-      snowDummy.rotation.set(0, 0, t * 0.8 + s.phase);
-      snowDummy.scale.setScalar(s.scale * lensClear);
+      snowDummy.rotation.set(0, 0, t * (0.8 + blz * 4.0) + s.phase);
+      const sx = s.scale * lensClear * (1.0 + blz * 1.45);
+      const sy = s.scale * lensClear * (1.0 - blz * 0.20);
+      snowDummy.scale.set(sx, sy, 1.0);
       snowDummy.updateMatrix();
       snowMesh.setMatrixAt(i, snowDummy.matrix);
     }
@@ -1685,10 +1922,126 @@ export function createEverestWorld({ scene, glowTex, state }) {
   }
 
   /**
+   * Drives the Opening Poetic Prologue:
+   *   1. 3D Origami Paper Airplane gently gliding & swaying in Mount Everest canyon
+   *   2. Fierce Himalayan snowstorm (blizzard) sweeps in, lifting the paper plane
+   *      soaring skyward before the storm-whiteout Match-Cut to the Data Center!
+   */
+  function updatePaperPrologue({ dt, t, prologueData, cameraPos }) {
+    void dt;
+    if (!prologueData) return;
+
+    const blz = Math.max(0.0, Math.min(1.0, prologueData.blizzardIntensity || 0.0));
+    const soar = Math.max(0.0, Math.min(1.0, prologueData.soarProgress || 0.0));
+
+    everestGroup.scale.setScalar(1.0);
+    if (cameraPos) {
+      skyDomeRig.mesh.position.copy(cameraPos);
+    }
+
+    // Atmosphere shifts smoothly from crisp Golden-Hour Everest -> Howling Himalayan Blizzard
+    shared.tmpFog.copy(shared.cFogAlpenglow).lerp(shared.cFogBlizzard, blz);
+    scene.background.copy(shared.tmpFog);
+    sceneFog.color.copy(shared.tmpFog);
+    sceneFog.density = 0.0029 + blz * 0.0078;
+
+    if (skyDomeRig.isTsl) {
+      skyDomeRig.uZenith.value
+        .copy(shared.cSkyZenithDay)
+        .lerp(shared.cSkyZenithBlizzard, blz);
+      skyDomeRig.uHorizon.value
+        .copy(shared.cSkyHorizWarm)
+        .lerp(shared.cSkyHorizBlizzard, blz);
+      skyDomeRig.uSunTint.value.copy(shared.cSunWarm);
+      skyDomeRig.uSunIntensity.value = 0.95 * (1.0 - blz * 0.78);
+      skyDomeRig.uAuroraMix.value = 0.0;
+    } else {
+      skyDomeRig.mat.color.setHex(0xffffff);
+    }
+
+    innerHorizon.mat.color.copy(shared.cHorizInnerDay).lerp(shared.cFogBlizzard, blz * 0.75);
+    outerHorizon.mat.color.copy(shared.cHorizOuterDay).lerp(shared.cFogBlizzard, blz * 0.85);
+    innerHorizon.mat.opacity = 0.56 * (1.0 - blz * 0.35);
+    outerHorizon.mat.opacity = 0.44 * (1.0 - blz * 0.40);
+
+    for (let gr = 0; gr < godRayMats.length; gr++) {
+      godRayMats[gr].opacity = (0.14 - gr * 0.02) * (1.0 - blz * 0.88);
+    }
+
+    summitPlume.update(t, 1.0);
+    updateSnowField(t, cameraPos, 0.72 + blz * 0.28, blz);
+
+    // Position & Orient 3D Origami Paper Airplane with aero wing-flutter in storm gusts
+    paperPlane.rig.scale.setScalar(0.95);
+    paperPlane.rig.position.copy(prologueData.paperPos);
+    paperDummy.position.copy(prologueData.paperPos);
+    paperDummy.lookAt(prologueData.paperLook);
+    // Negative local X rotation pitches nose (+Z) UPWARD into the sky
+    paperDummy.rotateX(-(prologueData.paperPitch || 0.0));
+    paperDummy.rotateZ(prologueData.paperRoll || 0.0);
+    paperPlane.rig.quaternion.copy(paperDummy.quaternion);
+
+    for (let w = 0; w < paperPlane.wingPivots.length; w++) {
+      const wp = paperPlane.wingPivots[w];
+      const flutter =
+        (0.012 + blz * 0.085) * Math.sin(t * (6.5 + blz * 18.0) + wp.side * 0.6);
+      wp.pivot.rotation.z = wp.side * (0.04 + soar * 0.06 + flutter);
+    }
+
+    // Volumetric FBM Himalayan Blizzard Gusts & Updraft Vortex around the Paper Airplane
+    if (blz > 0.01 && cameraPos) {
+      blizzardGroup.scale.setScalar(1.0);
+      for (let b = 0; b < blizzardPuffCount; b++) {
+        const bp = blizzardPuffs[b];
+        const life = (bp.phase + t * bp.speed * (0.75 + blz * 1.15)) % 1.0;
+        const env = Math.sin(life * Math.PI);
+
+        if (bp.isVortex) {
+          // Swirling updraft snow-mist lifting the paper airplane skyward!
+          const ang = life * 7.5 + b * 0.85 + t * 2.8;
+          const rad = 1.6 + life * (3.8 + soar * 3.5);
+          bp.sprite.position.set(
+            prologueData.paperPos.x + Math.cos(ang) * rad,
+            prologueData.paperPos.y - 2.4 + life * 9.5,
+            prologueData.paperPos.z + Math.sin(ang) * rad * 0.85
+          );
+          const sc = (2.6 + life * 4.8) * (0.75 + blz * 0.55);
+          bp.sprite.scale.set(sc * 1.35, sc * 0.92, 1.0);
+          bp.mat.rotation = bp.rotSeed + life * 2.8;
+          bp.mat.opacity = Math.min(0.46, env * 0.42 * blz);
+        } else {
+          // Sweeping mountain blizzard clouds rushing diagonally across the canyon
+          const gx = cameraPos.x + bp.ox + (0.5 - life) * 38.0;
+          const gy = cameraPos.y + bp.oy - 4.0 + life * 16.0;
+          const gz = cameraPos.z - 6.0 + bp.oz * 0.55;
+          const distCam = Math.hypot(gx - cameraPos.x, gy - cameraPos.y, gz - cameraPos.z);
+          const nearGuard = Math.max(0.0, Math.min(1.0, (distCam - 3.0) / 4.2));
+          bp.sprite.position.set(gx, gy, gz);
+          const sc = bp.size * (0.75 + life * 0.75);
+          bp.sprite.scale.set(sc * 1.6, sc * 0.95, 1.0);
+          bp.mat.rotation = bp.rotSeed - life * 1.4;
+          bp.mat.opacity = Math.min(0.42, env * 0.36 * blz * nearGuard);
+        }
+      }
+    } else {
+      blizzardGroup.scale.setScalar(0.0001);
+      for (let b = 0; b < blizzardPuffCount; b++) {
+        blizzardPuffs[b].mat.opacity = 0.0;
+      }
+    }
+
+    // Keep cinema quotes hidden during the poetic opening prologue
+    ridgeQuoteMesh.material.opacity = 0.0;
+    everestQuoteMesh.material.opacity = 0.0;
+  }
+
+  /**
    * Smoothly reveals the real Mount Everest massif beneath the stratosphere
    * during Phase A2 (Orbital Re-Entry -> Low-G Aerobraking Flare -> Everest).
    */
   function updateOrbitalReveal({ t, cameraPos, reveal01 = 0.0 }) {
+    paperPlane.rig.scale.setScalar(0.0001);
+    blizzardGroup.scale.setScalar(0.0001);
     const rev = Math.max(0.0, Math.min(1.0, reveal01));
 
     if (rev <= 0.002) {
@@ -1754,6 +2107,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
     auroraEnv = 0.0,
     darkFactor = 0.0
   }) {
+    paperPlane.rig.scale.setScalar(0.0001);
+    blizzardGroup.scale.setScalar(0.0001);
     const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
     const cob = Math.max(0.0, Math.min(1.0, cobaltStr));
     const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
@@ -1834,6 +2189,9 @@ export function createEverestWorld({ scene, glowTex, state }) {
       heroFeatherAlphaTex.dispose();
       horizonFadeTex.dispose();
       snowTex.dispose();
+      paperPlane.paperTex.dispose();
+      blizzardTexA.dispose();
+      blizzardTexB.dispose();
       everestGroup.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) {
@@ -1849,6 +2207,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
   return {
     everestGroup,
     syncResponsiveScale,
+    updatePaperPrologue,
     updateOrbitalReveal,
     updateCinema,
     dispose
