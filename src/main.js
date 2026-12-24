@@ -133,10 +133,132 @@ function updateAmbientChargeUI(pct01) {
   if (bar) bar.style.width = `${(p * 100).toFixed(1)}%`;
   if (pctEl) pctEl.textContent = `${Math.round(p * 100)}%`;
 
-  const cells = wrap.querySelectorAll('.bat-cell');
-  for (let i = 0; i < cells.length; i++) {
-    cells[i].classList.toggle('is-lit', p >= (i + 1) * 0.24);
+  const c = getCopy();
+  if (p >= 1.0 && !state.chargeReady) {
+    state.chargeReady = true;
+    wrap.classList.add('is-ready');
+    if (lblEl) lblEl.textContent = c.chargeHintReady;
+  } else if (p < 1.0 && stEl) {
+    stEl.textContent = c.chargeState;
   }
+}
+
+/**
+ * Removes the legacy battery icon from #ambientChargeWrap and mounts a
+ * borderless, frameless "ข้าม / SKIP" button visible until Portals open.
+ */
+function setupMinimalLaunchControls() {
+  try {
+    // 1. Inject CSS to suppress the battery icon immediately & style frameless ข้าม / SKIP
+    if (!document.getElementById('coerjFramelessSkipCss')) {
+      const style = document.createElement('style');
+      style.id = 'coerjFramelessSkipCss';
+      style.textContent = `
+        #ambientChargeWrap .bat-cell,
+        #ambientChargeWrap .bat-icon,
+        #ambientChargeWrap .bat-shell,
+        #ambientChargeWrap .bat-body,
+        #ambientChargeWrap .bat-cap,
+        #ambientChargeWrap .bat-nub,
+        #ambientChargeWrap .battery-icon,
+        #ambientChargeWrap .battery-shell {
+          display: none !important;
+          width: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        #btnFramelessSkip {
+          position: fixed;
+          top: max(18px, env(safe-area-inset-top, 18px));
+          right: max(20px, env(safe-area-inset-right, 20px));
+          z-index: 95;
+          background: transparent !important;
+          border: none !important;
+          outline: none;
+          box-shadow: none !important;
+          padding: 6px 8px;
+          margin: 0;
+          color: rgba(236, 248, 255, 0.84);
+          font-family: "JetBrains Mono", "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
+          font-size: 12px;
+          font-weight: 500;
+          letter-spacing: 0.14em;
+          line-height: 1;
+          cursor: pointer;
+          user-select: none;
+          -webkit-tap-highlight-color: transparent;
+          text-shadow: 0 2px 12px rgba(2, 8, 22, 0.88);
+          transition: opacity 0.28s ease, color 0.2s ease, transform 0.22s ease;
+        }
+        #btnFramelessSkip:hover,
+        #btnFramelessSkip:focus-visible {
+          color: #ffffff;
+          transform: translateX(2px);
+        }
+        #btnFramelessSkip:active {
+          transform: scale(0.96);
+        }
+        body.cinema-active #btnFramelessSkip {
+          top: auto;
+          right: auto;
+          left: 50%;
+          bottom: max(16px, env(safe-area-inset-bottom, 16px));
+          transform: translateX(-50%);
+        }
+        body.cinema-active #btnFramelessSkip:hover,
+        body.cinema-active #btnFramelessSkip:focus-visible {
+          transform: translateX(-50%) translateY(-1px);
+        }
+        body.portals-open #btnFramelessSkip {
+          opacity: 0;
+          pointer-events: none;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    // 2. Remove the battery icon container cleanly from #ambientChargeWrap DOM
+    const wrap = document.getElementById('ambientChargeWrap');
+    if (wrap) {
+      const firstCell = wrap.querySelector('.bat-cell');
+      if (firstCell) {
+        let batNode = firstCell;
+        while (
+          batNode.parentElement &&
+          batNode.parentElement !== wrap &&
+          !batNode.parentElement.querySelector(
+            '#chargeStateLabel, #chargePct, #chargeFillBar, #tapLaunchLabel'
+          )
+        ) {
+          batNode = batNode.parentElement;
+        }
+        if (batNode !== wrap) {
+          batNode.remove();
+        }
+      }
+      wrap
+        .querySelectorAll(
+          '.bat-cell, .bat-icon, .bat-shell, .bat-body, .bat-cap, .bat-nub, .battery-icon, .battery-shell'
+        )
+        .forEach((el) => el.remove());
+    }
+
+    // 3. Mount frameless (ไร้กรอบ) ข้าม / SKIP button
+    if (!document.getElementById('btnFramelessSkip')) {
+      const skipBtn = document.createElement('button');
+      skipBtn.id = 'btnFramelessSkip';
+      skipBtn.type = 'button';
+      skipBtn.setAttribute('aria-label', 'ข้ามไปยังหน้าพอร์ทัล / Skip to Portals');
+      skipBtn.textContent = 'ข้าม / SKIP';
+      skipBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        skipDirectlyToPortals();
+      });
+      document.body.appendChild(skipBtn);
+    }
+  } catch (_) {}
+}
 
   const c = getCopy();
   if (p >= 1.0 && !state.chargeReady) {
@@ -362,38 +484,32 @@ function replayEverestFlight() {
   syncTapVoiceHint();
 }
 
-// ============================================================================
-// 5. STORY OVERLAY & ORBITAL / EVEREST TELEMETRY HUD UPDATER
-// ============================================================================
-function updateOrbitalTelemetryUI(takeoffData) {
-  if (!takeoffData) return;
-  const stage = takeoffData.takeoffStage || 'dock_release';
-  const temp = takeoffData.plasmaTempC || 0;
-  const aoa = takeoffData.aoaDegrees || 0;
-  const gLoad = (takeoffData.aeroLoadG || 1.0).toFixed(1);
-  const brakePct = Math.round((takeoffData.airbrakeDeploy || 0) * 100);
+function skipDirectlyToPortals() {
+  state.kioskIdleSec = 0;
+  audio?.stopAllAudio(false);
 
-  let lensStr = '40MM ORBITAL BAY • VALKYRIE X1';
-  let altStr = 'ALT 408 KM • LOW EARTH ORBIT';
-
-  if (stage === 'orbital_wide') {
-    lensStr = '35MM IMAX WIDE • 4K EARTH & DE-ORBIT';
-    altStr = temp > 80
-      ? `ALT 142 KM • AOA +${aoa}° • TPS ${temp}°C`
-      : `ALT 260 KM • NASA AOA +${aoa}°`;
-  } else if (stage === 'wing_hardmount') {
-    lensStr = '18MM HARD-MOUNT • STARBOARD WING CAM';
-    altStr = `PLASMA SHEATH ${temp.toLocaleString()}°C • MACH 18.4`;
-  } else if (stage === 'telephoto_meteor') {
-    lensStr = '135MM TELEPHOTO • METEOR FIRE WAKE';
-    altStr = `TPS ${temp.toLocaleString()}°C • AOA +${aoa}° • ION WAKE`;
-  } else if (stage === 'aerobrake_flare') {
-    lensStr = '35MM LOW-G FLARE • MACH CONE & BRAKE';
-    altStr = `LOAD ${gLoad}G • AIRBRAKE ${brakePct}% • SNOW SHEAR`;
-  } else if (stage === 'everest_entry') {
-    lensStr = '28MM ALPINE APPROACH • WINGS DEPLOYED';
-    altStr = 'ALT 7,420M • NORTH COL GLACIER';
+  // If clicked during initial GPU boot before scenes are ready, arm instant skip
+  if (!camDirector || !drone) {
+    window.__COERJ_PORTAL_SKIP_GATE = true;
+    return;
   }
+
+  if (state.phase !== 'cinema') {
+    enterHimalayanCinemaSeamless();
+  }
+  camDirector.snapToPortals();
+  spaceWorld?.updateCinema();
+
+  const mistVeil = document.getElementById('whiteMistVeil');
+  if (mistVeil) mistVeil.style.opacity = '0';
+  const cutFlashEl = document.getElementById('cinemaCutFlash');
+  if (cutFlashEl) cutFlashEl.style.opacity = '0';
+
+  syncAutoFlyBtn();
+  syncAudioBtn();
+  syncTapVoiceHint();
+  updateStoryUI(1.0, drone.getTelemetryState());
+}
 
   if (lensStr !== uiCache.lens) {
     uiCache.lens = lensStr;
@@ -1060,6 +1176,7 @@ async function bootPortalEngine() {
   }
 
   // Bind all UI controls and language text FIRST (never blocked by GPU/Audio init!)
+  setupMinimalLaunchControls();
   applyLanguageTexts();
   bindEvents();
 
