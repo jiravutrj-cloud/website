@@ -16,11 +16,34 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & DYNAMIC CACHE-BUST VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 21:20';
-const MODULE_CACHE_VER = `?v=20261224-2120-${Date.now()}`;
+const BUILD_TAG = 'BUILD 21:25';
+const MODULE_CACHE_VER = `?v=20261224-2125-${Date.now()}`;
 const PAPER_PROLOGUE_DURATION = 11.2;
 
 let THREE = null;
+let engine = null;
+let camDirector = null;
+let drone = null;
+let spaceWorld = null;
+let everest = null;
+let diamondPortal = null;
+let audio = null;
+let paperPrologue = null;
+let clock = null;
+let rafId = 0;
+let smoothDt = 0.016;
+let smoothCruiseSpeed = 0.023;
+let toastTimer = null;
+
+const uiCache = {
+  chapter: -1,
+  lens: '',
+  alt: '',
+  camChipText: '',
+  fpvOpacity: -1,
+  portalsInteractive: false
+};
+
 let ENGINE_CONFIG = { STORAGE_LANG_KEY: 'coerj_lang' };
 let PORTALS = [];
 let UI_COPY = {
@@ -28,28 +51,56 @@ let UI_COPY = {
     chargeState: 'CHARGING X1',
     chargeHintReady: 'แตะเพื่อปล่อยยาน VALKYRIE X1',
     chargeHintLoading: 'กำลังชาร์จพลังงาน AERO-AI X1 • WEBGPU ULTRA',
+    ridgeHeroSub: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
+    heartCaptionSub: 'หนึ่งผู้ให้ ต่อชีวิตใหม่ได้ถึงแปดชีวิต',
+    forceVoiceChip: '🔊 แตะเพื่อเปิดเสียงต้อนรับ AI',
+    footerShort: '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ รพ.ราชวิถี',
+    replayFlight: '↺ บินชมเทือกเขาอีกครั้ง',
+    ipBtn: 'ลิขสิทธิ์ & IP',
+    ipModalTitle: 'ลิขสิทธิ์และทรัพย์สินทางปัญญา',
+    ipModalBody: 'สงวนลิขสิทธิ์ © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    ipModalOk: 'รับทราบ',
     audioOnFull: '🔊 เสียงเปิด',
     audioOffFull: '🔇 เสียงปิด',
     pauseFull: '❚❚ พักการบิน',
     flyFull: '▶ บินอัตโนมัติ',
     jumpFull: 'ข้ามไปพอร์ทัล →',
     jumpShort: 'พอร์ทัล',
-    camToasts: { auto: '🎬 AUTO DIRECTOR' },
-    qualityToasts: { ultra: '⚡ ULTRA', high: 'HIGH' },
+    camToasts: {
+      auto: '🎬 AUTO DIRECTOR',
+      chase: '🎥 LOCK • CHASE',
+      flyby: '🎥 LOCK • FLY-BY',
+      fpv: '🎥 LOCK • FPV'
+    },
+    qualityToasts: { ultra: '⚡ WEBGPU ULTRA', high: 'HIGH' },
     audioStoppedToast: '🔇 ปิดเสียงแล้ว'
   },
   en: {
     chargeState: 'CHARGING X1',
     chargeHintReady: 'TAP TO LAUNCH VALKYRIE X1',
     chargeHintLoading: 'CHARGING AERO-AI X1 • WEBGPU ULTRA',
+    ridgeHeroSub: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital',
+    heartCaptionSub: 'One donor can save up to eight lives',
+    forceVoiceChip: '🔊 Tap for AI Welcome Voice',
+    footerShort: '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital',
+    replayFlight: '↺ Replay Everest Flight',
+    ipBtn: 'Copyright & IP',
+    ipModalTitle: 'Intellectual Property & Copyright',
+    ipModalBody: 'Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital. All Rights Reserved.',
+    ipModalOk: 'Understood',
     audioOnFull: '🔊 Audio ON',
     audioOffFull: '🔇 Audio OFF',
     pauseFull: '❚❚ Pause Fly',
     flyFull: '▶ Auto Fly',
     jumpFull: 'Portals →',
     jumpShort: 'Portals',
-    camToasts: { auto: '🎬 AUTO DIRECTOR' },
-    qualityToasts: { ultra: '⚡ ULTRA', high: 'HIGH' },
+    camToasts: {
+      auto: '🎬 AUTO DIRECTOR',
+      chase: '🎥 LOCK • CHASE',
+      flyby: '🎥 LOCK • FLY-BY',
+      fpv: '🎥 LOCK • FPV'
+    },
+    qualityToasts: { ultra: '⚡ WEBGPU ULTRA', high: 'HIGH' },
     audioStoppedToast: '🔇 Audio muted'
   }
 };
@@ -106,6 +157,185 @@ const state = {
   fpsAccum: 0.0,
   fpsDisplay: 60
 };
+
+// ============================================================================
+// 2. UI HELPERS, BATTERY ICON REMOVAL, FRAMELESS SKIP & ERROR BOUNDARY
+// ============================================================================
+function getCopy() {
+  return UI_COPY[state.lang] || UI_COPY.th || {};
+}
+
+function showToast(msg) {
+  const el = document.getElementById('cinemaToast');
+  if (!el) return;
+  el.textContent = String(msg || '');
+  el.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-show'), 2400);
+}
+
+function syncAutoFlyBtn() {
+  const btn = document.getElementById('btnAutoFly');
+  if (!btn) return;
+  const c = getCopy();
+  btn.textContent = state.autoFly ? c.pauseFull : c.flyFull;
+  btn.classList.toggle('is-active', Boolean(state.autoFly));
+}
+
+function syncAudioBtn() {
+  const btn = document.getElementById('btnAudio');
+  if (!btn) return;
+  const c = getCopy();
+  const active = Boolean(state.audioOn || state.voicePlaying || state.bgmActive);
+  btn.textContent = active ? c.audioOnFull : c.audioOffFull;
+  btn.classList.toggle('is-active', active);
+}
+
+function syncTapVoiceHint() {
+  const hint = document.getElementById('tapVoiceHint');
+  if (!hint) return;
+  const show =
+    state.phase === 'cinema' &&
+    !state.voicePlaying &&
+    !state.bgmActive &&
+    !uiCache.portalsInteractive &&
+    state.progress > 0.02 &&
+    state.progress < 0.88;
+  hint.classList.toggle('is-show', show);
+}
+
+function updateAmbientChargeUI(progIn) {
+  const prog = Math.max(0.0, Math.min(1.0, Number(progIn) || 0.0));
+  const pct = Math.round(prog * 100);
+  const c = getCopy();
+
+  const pctEl = document.getElementById('chargePctLabel') || document.getElementById('chargePct');
+  if (pctEl) pctEl.textContent = `${pct}%`;
+
+  const readyNow = prog >= 0.999;
+  if (readyNow && !state.chargeReady) {
+    state.chargeReady = true;
+  }
+
+  const tapZone = document.getElementById('droneTapZone');
+  if (tapZone) {
+    tapZone.classList.toggle('is-ready', state.chargeReady);
+  }
+
+  const stateEl = document.getElementById('chargeStateLabel');
+  if (stateEl) {
+    stateEl.textContent = state.chargeReady ? 'GO →' : (c.chargeState || 'CHARGING X1');
+  }
+
+  const hintEl = document.getElementById('tapLaunchLabel');
+  if (hintEl) {
+    hintEl.textContent = state.chargeReady ? c.chargeHintReady : c.chargeHintLoading;
+  }
+}
+
+function setupMinimalLaunchControls() {
+  try {
+    // 1. Inject minimal CSS: remove battery icon + style frameless ข้าม / SKIP + prologue sound hint
+    if (!document.getElementById('minimalLaunchStyle')) {
+      const st = document.createElement('style');
+      st.id = 'minimalLaunchStyle';
+      st.textContent = [
+        '.bat-cell, .battery-icon, .bat-shell, .charge-bat, .charge-battery, #chargeBattery, [data-battery-hidden="1"] {',
+        '  display: none !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; pointer-events: none !important;',
+        '}',
+        'body.prologue-active #droneTapZone {',
+        '  opacity: 0 !important; pointer-events: none !important; transition: opacity 0.45s ease;',
+        '}',
+        '#btnFramelessSkip {',
+        '  position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 95;',
+        '  background: transparent; border: none; outline: none; padding: 8px 10px; cursor: pointer;',
+        '  color: rgba(241, 248, 255, 0.78); font-size: 12.5px; font-weight: 500; letter-spacing: 0.14em;',
+        '  text-transform: uppercase; text-shadow: 0 2px 12px rgba(2, 8, 22, 0.85);',
+        '  transition: color 0.2s ease, opacity 0.35s ease, transform 0.2s ease;',
+        '}',
+        '#btnFramelessSkip:hover { color: #ffffff; transform: translateX(2px); }',
+        'body.cinema-active #btnFramelessSkip {',
+        '  top: auto; right: auto; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));',
+        '  transform: translateX(-50%);',
+        '}',
+        'body.cinema-active #btnFramelessSkip:hover { transform: translateX(-50%) scale(1.04); }',
+        'body.portals-open #btnFramelessSkip { opacity: 0; pointer-events: none; }',
+        '#prologueSoundHint {',
+        '  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 94;',
+        '  background: transparent; border: none; outline: none; padding: 8px 14px; cursor: pointer;',
+        '  color: rgba(240, 249, 255, 0.90); font-size: 12.5px; font-weight: 500; letter-spacing: 0.08em;',
+        '  text-shadow: 0 2px 14px rgba(2, 10, 24, 0.92); opacity: 0; pointer-events: none;',
+        '  transition: opacity 0.32s ease;',
+        '}',
+        '#prologueSoundHint.is-show { opacity: 1; pointer-events: auto; }'
+      ].join('\n');
+      document.head.appendChild(st);
+    }
+
+    // 2. Locate and hide any battery shell / SVG inside #droneTapZone & #ambientChargeWrap
+    const zone = document.getElementById('ambientChargeWrap') || document.getElementById('droneTapZone');
+    if (zone) {
+      const cells = zone.querySelectorAll('.bat-cell');
+      cells.forEach((cell) => {
+        cell.setAttribute('data-battery-hidden', '1');
+        const p = cell.parentElement;
+        if (
+          p &&
+          p !== zone &&
+          p.id !== 'droneTapZone' &&
+          p.id !== 'ambientChargeWrap' &&
+          !p.querySelector('#chargeStateLabel, #chargePctLabel, #chargePct, #tapLaunchLabel')
+        ) {
+          p.setAttribute('data-battery-hidden', '1');
+          const gp = p.parentElement;
+          if (
+            gp &&
+            gp !== zone &&
+            gp.id !== 'droneTapZone' &&
+            gp.id !== 'ambientChargeWrap' &&
+            gp.children.length <= 2 &&
+            !gp.querySelector('#chargeStateLabel, #chargePctLabel, #chargePct, #tapLaunchLabel')
+          ) {
+            gp.setAttribute('data-battery-hidden', '1');
+          }
+        }
+      });
+
+      zone.querySelectorAll('svg').forEach((svg) => {
+        svg.setAttribute('data-battery-hidden', '1');
+      });
+    }
+
+    // 3. Mount frameless ข้าม / SKIP button
+    if (!document.getElementById('btnFramelessSkip') && document.body) {
+      const skipBtn = document.createElement('button');
+      skipBtn.id = 'btnFramelessSkip';
+      skipBtn.type = 'button';
+      skipBtn.textContent = 'ข้าม / SKIP';
+      skipBtn.setAttribute('aria-label', 'ข้ามไปยังหน้าพอร์ทัล / Skip to Portals');
+      skipBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        skipDirectlyToPortals();
+      });
+      document.body.appendChild(skipBtn);
+    }
+
+    // 4. Mount frameless prologue tap-to-unmute hint
+    if (!document.getElementById('prologueSoundHint') && document.body) {
+      const soundHint = document.createElement('button');
+      soundHint.id = 'prologueSoundHint';
+      soundHint.type = 'button';
+      soundHint.textContent = '🔊 แตะเพื่อเปิดเสียงเล่าเรื่อง';
+      soundHint.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        unlockAndStartPrologueNarration();
+      });
+      document.body.appendChild(soundHint);
+    }
+  } catch (err) {
+    console.warn('[organ cloud 2.0] setupMinimalLaunchControls notice:', err);
+  }
+}
 
 function showInlineBootError(title, detail, lang = 'th', techReason = '') {
   try {
@@ -185,7 +415,7 @@ function applyLanguageTexts() {
   const c = getCopy();
   const setT = (id, txt) => {
     const el = document.getElementById(id);
-    if (el) el.textContent = txt;
+    if (el && txt !== undefined) el.textContent = txt;
   };
 
   document.documentElement.setAttribute('lang', state.lang);
@@ -193,7 +423,7 @@ function applyLanguageTexts() {
     localStorage.setItem(ENGINE_CONFIG.STORAGE_LANG_KEY, state.lang);
   } catch (_) {}
 
-  setT('chargeStateLabel', c.chargeState);
+  setT('chargeStateLabel', state.chargeReady ? 'GO →' : c.chargeState);
   setT('tapLaunchLabel', state.chargeReady ? c.chargeHintReady : c.chargeHintLoading);
   setT('ridgeHeroSub', c.ridgeHeroSub);
   setT('heartCaptionSub', c.heartCaptionSub);
@@ -218,7 +448,7 @@ function applyLanguageTexts() {
 function renderPortals2026() {
   const idxCol = document.getElementById('portalIndexCol');
   const cardBody = document.getElementById('liquidCardBody');
-  if (!idxCol || !cardBody) return;
+  if (!idxCol || !cardBody || !Array.isArray(PORTALS) || PORTALS.length === 0) return;
 
   const isEn = state.lang === 'en';
   const isRealHost = Boolean(window.__COERJ_IS_REAL_HOST);
@@ -246,7 +476,7 @@ function renderPortals2026() {
   });
 
   const cur = PORTALS[state.activePortalIdx] || PORTALS[0];
-  const hiList = isEn ? cur.highlightsEN : cur.highlightsTH;
+  const hiList = (isEn ? cur.highlightsEN : cur.highlightsTH) || [];
   const resolvedUrl = resolvePortalUrl(cur, state.lang);
   const targetAttr = isRealHost ? '' : ' target="_blank" rel="noopener noreferrer"';
 
@@ -298,6 +528,7 @@ function renderPortals2026() {
 }
 
 function selectPortalCard(idx) {
+  if (!Array.isArray(PORTALS) || PORTALS.length === 0) return;
   state.activePortalIdx = Math.max(0, Math.min(PORTALS.length - 1, idx));
   state.kioskIdleSec = 0;
   renderPortals2026();
@@ -586,8 +817,6 @@ function updateStoryUI(p, droneTelemetry) {
 
 // ============================================================================
 // 5B. SELF-CONTAINED OPENING PROLOGUE: 3D ORIGAMI PAPER AIRPLANE & BLIZZARD
-//     Zero cross-module export dependency — works reliably even with browser
-//     cache on other world modules!
 // ============================================================================
 function createPaperPrologueController({
   scene,
@@ -666,7 +895,7 @@ function createPaperPrologueController({
   paperTex.colorSpace = THREE.SRGBColorSpace;
   paperTex.needsUpdate = true;
 
-  // 2. Fast 128×128 Edge-Safe FBM Blizzard Wisp Texture (zero boot stall!)
+  // 2. Fast 128×128 Edge-Safe FBM Blizzard Wisp Texture
   const wispSize = 128;
   const wispCv = document.createElement('canvas');
   wispCv.width = wispSize;
@@ -732,7 +961,6 @@ function createPaperPrologueController({
     return g;
   };
 
-  // Central V-fold grip keel (+Z = Nose, -Z = Tail, +Y = Up)
   const keelMesh = new THREE.Mesh(
     makeTriGeo([
       0.0, 0.0, 0.98,   0.0, -0.22, -0.78,   -0.05, 0.015, -0.84,
@@ -745,7 +973,6 @@ function createPaperPrologueController({
   keelMesh.receiveShadow = true;
   paperRig.add(keelMesh);
 
-  // Twin flexing dihedral delta wings with upturned paper wingtips
   const wingPivots = [];
   [-1, 1].forEach((side) => {
     const pivot = new THREE.Group();
@@ -825,7 +1052,6 @@ function createPaperPrologueController({
     });
   }
 
-  // Reusable scratch vectors (zero per-frame GC allocations)
   const tmpBase = new THREE.Vector3();
   const paperPos = new THREE.Vector3();
   const paperLook = new THREE.Vector3();
@@ -888,7 +1114,6 @@ function createPaperPrologueController({
     const paperRoll = calmBank * (1.0 - soar * 0.35) + gustFlutter;
     const paperPitch = 0.04 + Math.sin(t * 2.4) * 0.03 * (1.0 - blz) + soar * 0.32;
 
-    // Position & flex 3D Origami Paper Airplane
     paperRig.position.copy(paperPos);
     paperDummy.position.copy(paperPos);
     paperDummy.lookAt(paperLook);
@@ -902,7 +1127,6 @@ function createPaperPrologueController({
       wp.pivot.rotation.z = wp.side * (0.04 + soar * 0.06 + flutter);
     }
 
-    // Camera choreography: serene tracking alongside valley glide -> low skyward tilt on storm lift
     const sideSweep = Math.cos(u * Math.PI * 2.2) * (1.85 - portraitT * 0.55) * (1.0 - soar * 0.7);
     const trailBack = 4.6 + portraitT * 1.45 + soar * 5.8;
     const camElevOffset = 0.72 - soar * 5.8 + Math.sin(t * 0.9) * 0.12;
@@ -943,7 +1167,6 @@ function createPaperPrologueController({
       camera.updateProjectionMatrix();
     }
 
-    // Update Blizzard Gust Clouds & Updraft Snow Particles
     if (blz > 0.01) {
       for (let b = 0; b < puffCount; b++) {
         const bp = blizzardPuffs[b];
@@ -1073,7 +1296,6 @@ function animateLoop() {
         state.prologueClock += dt;
         const uP = Math.min(1.0, state.prologueClock / state.prologueDuration);
 
-        // Quietly charge battery to 100% during prologue so GO → is ready immediately on cut!
         if (!state.chargeReady) {
           state.chargeProgress = Math.min(1.0, state.chargeProgress + dt * 0.42);
           updateAmbientChargeUI(state.chargeProgress);
@@ -1081,22 +1303,18 @@ function animateLoop() {
 
         const pData = paperPrologue.update(uP, t);
 
-        // Tuck spacecraft, orbital bay & diamond portal cleanly via scale(0.0001)
         drone.droneRig.scale.setScalar(0.0001);
         spaceWorld.updateCinema();
         diamondPortal.updateIdle();
 
-        // Render full Mount Everest landscape & sky behind the paper airplane
         everest.updateOrbitalReveal({
           t,
           cameraPos: engine.camera.position,
           reveal01: 1.0
         });
 
-        // Drive alpine breeze -> howling blizzard gust synced to paper airplane updraft
         audio?.updatePrologueWindAudio?.(pData.blizzardIntensity, true);
 
-        // Blend Everest atmosphere smoothly into howling Himalayan blizzard fog
         if (pData.blizzardIntensity > 0.005) {
           if (engine.scene.background && engine.scene.background.isColor) {
             engine.scene.background.lerp(pData.cFogBlizzard, pData.blizzardIntensity * 0.85);
@@ -1126,7 +1344,6 @@ function animateLoop() {
           warmGrade: 1.0 - pData.blizzardIntensity * 0.85
         });
 
-        // Seamless Storm-Whiteout Match-Cut straight to VALKYRIE X1 in Orbital Data Center!
         if (uP >= 1.0) {
           paperPrologue.hide();
           audio?.stopPrologueWindAudio?.();
@@ -1196,7 +1413,6 @@ function animateLoop() {
           darkFactor: 0.0
         });
 
-        // Smoothly dissolve the storm whiteout veil after Match-Cut into Launch Bay 01
         if (state.cutMistFade > 0.001) {
           state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.75);
         }
@@ -1322,7 +1538,6 @@ function animateLoop() {
     state.scrollVel += (instVel - state.scrollVel) * Math.min(1, dt * 8.0);
     const p = Math.max(0, Math.min(1, state.progress));
 
-    // 1. Update C2-Continuous 4-Shot Camera Director
     const camFrame = camDirector.updateCinemaFrame({
       dt,
       t,
@@ -1335,7 +1550,6 @@ function animateLoop() {
       cutFlashEl.style.opacity = (state.cutFlash * 0.55).toFixed(3);
     }
 
-    // 2. Act Atmosphere Factors
     const sunsetStr = 1.0 - Math.max(0, Math.min(1, (p - 0.14) / 0.11));
     const cobaltStr =
       Math.max(0, Math.min(1, (p - 0.16) / 0.09)) *
@@ -1345,7 +1559,6 @@ function animateLoop() {
     const auroraOut = 1.0 - Math.max(0, Math.min(1, (p - 0.715) / 0.085));
     const auroraEnv = auroraIn * auroraOut;
 
-    // 3. Update Everest World, Valkyrie Kinematics, Unified-Sun Lighting & Audio
     everest.updateCinema({
       t,
       p,
@@ -1390,7 +1603,6 @@ function animateLoop() {
       camFrame.snowWindIntensity
     );
 
-    // 4. Update Aurora Corridor, Diamond Crystal Heart & 05 Portals Chamber
     const portalCarry = Math.max(0, Math.min(1, (p - 0.805) / 0.175));
     const carryEase = portalCarry * portalCarry * (3 - 2 * portalCarry);
 
@@ -1408,7 +1620,6 @@ function animateLoop() {
       aspect: engine.getViewportAspect()
     });
 
-    // 5. Update Story Overlays & Render WebGPU Ultra Frame
     updateStoryUI(p, droneTel);
     syncTapVoiceHint();
     engine.renderFrame({ darkFactor, auroraEnv, warmGrade: sunsetStr });
@@ -1524,7 +1735,7 @@ function bindEvents() {
     (e) => {
       if (!uiCache.portalsInteractive || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - tStartX;
-      if (Math.abs(dx) > 48) {
+      if (Math.abs(dx) > 48 && PORTALS.length > 0) {
         selectPortalCard((state.activePortalIdx + (dx < 0 ? 1 : PORTALS.length - 1)) % PORTALS.length);
       }
     },
@@ -1559,7 +1770,7 @@ function bindEvents() {
     const mode = camDirector.cycleCamMode();
     uiCache.camChipText = '';
     const c = getCopy();
-    showToast(c.camToasts[mode] || c.camToasts.auto);
+    showToast((c.camToasts && c.camToasts[mode]) || '🎬 AUTO DIRECTOR');
   });
 
   const btnLetterbox = document.getElementById('btnLetterbox');
@@ -1669,19 +1880,16 @@ async function precompileAllWebGPUPipelines(targetEngine) {
       ]);
     }
 
-    // Warm-up Pass 1: Orbital Space Data Center + Earth Limb + Stealth Valkyrie X1
     camera.position.set(0.0, 125.1, 256.5);
     camera.lookAt(0.0, 124.8, 240.0);
     camera.updateMatrixWorld();
     targetEngine.renderFrame({ darkFactor: 0.24, auroraEnv: 0.0, warmGrade: 0.08 });
 
-    // Warm-up Pass 2: Google Earth Real-DEM Everest + Aerial Fog + God-Rays
     camera.position.set(1.2, 18.2, 92.0);
     camera.lookAt(0.0, 15.6, 54.0);
     camera.updateMatrixWorld();
     targetEngine.renderFrame({ darkFactor: 0.0, auroraEnv: 0.0, warmGrade: 1.0 });
 
-    // Warm-up Pass 3: Aurora Corridor + Diamond Heart Collision + 05 Portals
     camera.position.set(0.0, 15.2, -130.0);
     camera.lookAt(0.0, 14.2, -148.0);
     camera.updateMatrixWorld();
@@ -1699,24 +1907,23 @@ async function precompileAllWebGPUPipelines(targetEngine) {
 }
 
 // ============================================================================
-// 9. ASYNC WEBGPU ULTRA BOOTSTRAP
-// ============================================================================
-// 9. ASYNC WEBGPU ULTRA BOOTSTRAP (ZERO STATIC-IMPORT DEADLOCK)
+// 9. ASYNC WEBGPU ULTRA BOOTSTRAP (FULL TRY/CATCH GUARD FROM LINE 1)
 // ============================================================================
 async function bootPortalEngine() {
-  const hostEl = document.getElementById('stageHost');
-
-  if (window.__COERJ_KIOSK_MODE) {
-    document.body.classList.add('kiosk-mode');
-  }
-
-  // Run minimal launch UI setup IMMEDIATELY on ms 0 (removes battery icon & mounts ข้าม / SKIP!)
-  setupMinimalLaunchControls();
-
-  let bootStep = 'import:three/webgpu';
+  let bootStep = 'init:ui';
   let showBoundaryFn = showInlineBootError;
 
   try {
+    const hostEl = document.getElementById('stageHost');
+
+    if (window.__COERJ_KIOSK_MODE) {
+      document.body.classList.add('kiosk-mode');
+    }
+
+    // Immediate UI setup: hides battery icon & mounts frameless ข้าม / SKIP button
+    setupMinimalLaunchControls();
+
+    bootStep = 'import:three/webgpu';
     THREE = await import('three/webgpu');
 
     bootStep = 'import:config.js';
@@ -1743,7 +1950,6 @@ async function bootPortalEngine() {
       });
     }
 
-    // Bind language text & interactive controls immediately once config is ready
     applyLanguageTexts();
     bindEvents();
 
@@ -1871,7 +2077,6 @@ async function bootPortalEngine() {
       updateStoryUI(1.0, drone.getTelemetryState());
     } else if (state.phase === 'paper_prologue') {
       document.body.classList.add('prologue-active');
-      // Attempt automatic 1989 prologue narration immediately (with tap-to-unlock fallback if browser blocks autoplay)
       if (audio && !state.prologueVoiceStarted) {
         state.prologueVoiceStarted = true;
         audio.playPrologueNarration?.({
