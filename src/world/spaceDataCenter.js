@@ -6,18 +6,15 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6.5 of 10 — Orbital Space Data
- *           Center, 4K Real-Satellite Earth & IMAX Volumetric Re-Entry World)
+ *           Center, 4K Real-Satellite Earth & IMAX 3D Volumetric Re-Entry Fire)
  * Purpose : Builds the 408km LEO Space Data Center (LAUNCH BAY 01) with glowing
  *           server-rack walls, overhead strip lighting & magnetic catapult deck;
  *           a towering 4K/2K Real-Satellite Earth streamed live from ESRI World
- *           Imagery (with Web Mercator polar-cap closure, ocean specular map,
- *           3D rotating cloud deck, and Analytical Perspective Rayleigh Halo
- *           that stays smooth on both mobile & desktop); and physically-accurate
- *           NASA/Starship High-AoA +36° Windward Re-Entry Plasma:
- *             • Conformal Windward Belly & Leading-Edge Plasma Mantle (clean dorsal)
- *             • 3D Airflow-Aligned Crossed Flame Ribbons (ZERO vertical red blobs!)
- *             • AoA-Tracked Tail-Anchored Turbulent TSL Fire-Wake (ZERO laser cone
- *               and ZERO wake piercing through the dorsal spine!)
+ *           Imagery with Web Mercator polar-cap closure, ocean specular map,
+ *           3D rotating cloud deck, Analytical Perspective Rayleigh Halo, AND
+ *           Dynamic Orbital Altitude Clearance (ZERO Earth-surface clipping!);
+ *           plus Hybrid IMAX 3D Raymarched Volumetric Real Fire (100% WGSL-safe)
+ *           for Desktop WebGPU with automatic Mobile Fallback.
  * ============================================================================
  */
 
@@ -56,6 +53,9 @@ const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 export const SPACE_CONSTANTS = Object.freeze({
   DOCK_BASE: new THREE.Vector3(0.0, 125.0, 250.0)
 });
+
+// WGSL-Safe Descending Smoothstep: strictly ensures edge0 < edge1!
+const revSmoothstep = (low, high, x) => float(1.0).sub(smoothstep(low, high, x));
 
 // ============================================================================
 // 1. DETERMINISTIC HASH, CORS TILE FETCHERS & 4K REAL-SATELLITE EARTH BUILDER
@@ -285,7 +285,6 @@ async function streamEsriEarthZoom(
 
     ctx.drawImage(img, x0 - 0.5, yTop - 0.5, x1 - x0 + 1.0, yBot - yTop + 1.0);
 
-    // Close Web Mercator polar gap cleanly at north (ty === 0) & south (ty === n - 1) caps
     if (ty === 0 && yTop > 0) {
       ctx.drawImage(img, 0, 0, img.width, 4, x0 - 0.5, 0, x1 - x0 + 1.0, yTop + 1.0);
     }
@@ -312,7 +311,7 @@ async function streamEsriEarthZoom(
 }
 
 // ============================================================================
-// 2. PROCEDURAL TEXTURES: LAUNCH BAY SERVER WALLS, AIRFLOW FLAME & RAYLEIGH
+// 2. PROCEDURAL TEXTURES: LAUNCH BAY SERVER WALLS, BANNER, AIRFLOW & RAYLEIGH
 // ============================================================================
 function createServerRackWallTexture() {
   const w = 1024;
@@ -357,11 +356,36 @@ function createServerRackWallTexture() {
   return tex;
 }
 
-/**
- * Generates an aerodynamic streamwise flame ribbon texture (head = top/uv.y=1,
- * flickering tapering fiery orange-crimson tail = bottom/uv.y=0) for 3D
- * velocity-aligned ribbons — NEVER stands vertically upright!
- */
+function createLaunchBayBannerTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 1024;
+  cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  ctx.fillStyle = 'rgba(4, 14, 30, 0.72)';
+  ctx.fillRect(10, 12, cv.width - 20, cv.height - 24);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10, 12, cv.width - 20, cv.height - 24);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f0f9ff';
+  ctx.font = '700 44px Montserrat, "SF Pro Display", sans-serif';
+  ctx.fillText('ORGAN CLOUD 2.0 • ORBITAL DATA CENTER', cv.width * 0.5, 96);
+
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = '600 24px "JetBrains Mono", monospace';
+  ctx.fillText('LAUNCH BAY 01  //  VALKYRIE X1 STEALTH  //  LOW EARTH ORBIT 408 KM', cv.width * 0.5, 166);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function createStreamwiseFlameRibbonTexture() {
   const w = 128;
   const h = 256;
@@ -373,10 +397,13 @@ function createStreamwiseFlameRibbonTexture() {
   const d = img.data;
 
   for (let py = 0; py < h; py++) {
-    const v = py / (h - 1); // 0 = front/head (+Z), 1 = trailing tip (-Z)
+    const v = py / (h - 1);
     const headRamp = Math.min(1.0, v / 0.14);
     const tailFade = Math.pow(Math.max(0.0, 1.0 - v), 1.35);
-    const halfWidth = 0.44 * (0.55 + 0.45 * Math.sin(Math.min(1.0, v * 1.4) * Math.PI * 0.65)) * Math.pow(Math.max(0.0, 1.0 - v * 0.85), 0.55);
+    const halfWidth =
+      0.44 *
+      (0.55 + 0.45 * Math.sin(Math.min(1.0, v * 1.4) * Math.PI * 0.65)) *
+      Math.pow(Math.max(0.0, 1.0 - v * 0.85), 0.55);
 
     for (let px = 0; px < w; px++) {
       const u = px / (w - 1);
@@ -471,7 +498,7 @@ function createContinuousWakeFallbackTex() {
   const d = img.data;
 
   for (let py = 0; py < h; py++) {
-    const v = 1.0 - py / (h - 1); // 1 = near tail, 0 = far trailing end
+    const v = 1.0 - py / (h - 1);
     const headFade = Math.max(0.0, Math.min(1.0, (1.0 - v) / 0.14));
     const tailFade = Math.pow(Math.max(0.0, Math.min(1.0, v / 0.88)), 1.55);
     const env = headFade * tailFade;
@@ -550,7 +577,7 @@ function createEarthRayleighHaloTexture() {
 
       const h = Math.max(0.0, (r - rEdge) / (rOuter - rEdge));
       const innerGuard = smoothstep01(0.68, 0.745, r);
-      const outerZero = smoothstep01(rOuter, 0.89, r);
+      const outerZero = 1.0 - smoothstep01(0.89, rOuter, r);
 
       const innerRim = Math.exp(-h * 11.8);
       const midGlow = Math.exp(-h * 4.5);
@@ -594,38 +621,8 @@ function createEarthRayleighHaloTexture() {
 }
 
 // ============================================================================
-// 3. TSL SHADERS: RAYLEIGH ATMOSPHERE, WINDWARD BELLY PLASMA & TURBULENT WAKE
+// 3. WGSL-SAFE TSL SHADERS: 3D RAYMARCHED VOLUMETRIC REAL FIRE & RAYLEIGH
 // ============================================================================
-function tslFireFbm(coord) {
-  const i = floor(coord);
-  const f = fract(coord);
-  const u = f.mul(f).mul(float(3.0).sub(f.mul(2.0)));
-
-  const h = (p) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453123));
-  const a = h(i);
-  const b = h(i.add(vec2(1.0, 0.0)));
-  const c = h(i.add(vec2(0.0, 1.0)));
-  const d = h(i.add(vec2(1.0, 1.0)));
-
-  const n1 = mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-
-  const c2 = coord.mul(2.18).add(vec2(3.7, -5.2));
-  const i2 = floor(c2);
-  const f2 = fract(c2);
-  const u2 = f2.mul(f2).mul(float(3.0).sub(f2.mul(2.0)));
-  const a2 = h(i2);
-  const b2 = h(i2.add(vec2(1.0, 0.0)));
-  const c2n = h(i2.add(vec2(0.0, 1.0)));
-  const d2 = h(i2.add(vec2(1.0, 1.0)));
-  const n2 = mix(mix(a2, b2, u2.x), mix(c2n, d2, u2.x), u2.y);
-
-  return n1.mul(0.62).add(n2.mul(0.38));
-}
-
-/**
- * 3D Multi-Frequency Domain-Warped Gyroid Fluid Fire Turbulence (zero grid
- * artifacts, organic billowing 3D fire vortices, fast WebGPU WGSL compilation).
- */
 function tslVolumetricFireGyroid3D(p) {
   const g1 = dot(sin(p), cos(vec3(p.y, p.z, p.x)));
   const p2 = p
@@ -636,18 +633,17 @@ function tslVolumetricFireGyroid3D(p) {
 }
 
 /**
- * IMAX 3D Raymarched Volumetric Windward Belly & Bow-Shock Real Fire (WebGPU TSL):
- *   • Marches 12 volumetric steps inside a tight box strictly beneath the nose,
- *     swept delta leading edges & underside RCC heat shield (carves out dorsal
- *     Pearl Ceramic fuselage so ZERO fire ever pierces or obscures the top!)
+ * IMAX 3D Raymarched Volumetric Windward Belly & Bow-Shock Real Fire (WGSL-Safe):
+ *   • 12 volumetric steps strictly wrapping nose, swept delta leading edges &
+ *     windward underside (carves out dorsal Pearl Ceramic spine cleanly!)
  *   • Beer-Lambert optical self-absorption renders dense fiery plasma curls
- *     with blazing white-gold stagnation tip -> roaring orange -> crimson edges!
+ *     with white-gold stagnation tip -> roaring orange -> crimson ember edges!
  */
 function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile = false) {
   if (isMobile) return { mat: null, isTsl: false };
   try {
-    const boxMin = vec3(-2.45, -0.96, -2.15);
-    const boxMax = vec3(2.45, 0.24, 2.55);
+    const boxMin = vec3(-2.55, -1.05, -2.15);
+    const boxMax = vec3(2.55, 0.30, 2.65);
 
     const ro = uCamLocal;
     const rayVec = positionLocal.sub(ro);
@@ -676,10 +672,10 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
       )
     );
 
-    const cDarkSmoke = vec3(0.28, 0.04, 0.01);
-    const cCrimson = vec3(0.95, 0.14, 0.015);
-    const cOrange = vec3(1.22, 0.48, 0.05);
-    const cWhiteGold = vec3(1.55, 1.24, 0.72);
+    const cDarkSmoke = vec3(0.26, 0.035, 0.01);
+    const cCrimson = vec3(0.96, 0.14, 0.015);
+    const cOrange = vec3(1.25, 0.48, 0.05);
+    const cWhiteGold = vec3(1.58, 1.24, 0.72);
 
     let accCol = vec3(0.0, 0.0, 0.0);
     let trans = float(1.0);
@@ -688,39 +684,32 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
       const frac = float(i).add(float(0.20).add(dither.mul(0.60))).div(float(STEPS));
       const p = ro.add(rd.mul(tStart.add(marchLen.mul(frac))));
 
-      // Axial position: 0 at nose (+2.15), 1 at trailing edge (-1.75)
-      const zNorm = clamp(float(2.18).sub(p.z).div(3.95), 0.0, 1.25);
-      const zMask = smoothstep(-0.08, 0.08, zNorm).mul(smoothstep(1.12, 0.78, zNorm));
+      const zNorm = clamp(float(2.22).sub(p.z).div(4.00), 0.0, 1.25);
+      const zMask = smoothstep(-0.08, 0.08, zNorm).mul(revSmoothstep(0.78, 1.12, zNorm));
 
-      // Valkyrie X1 cranked-kite delta span profile
-      const wingSpan = float(0.16).add(pow(max(float(0.0001), min(zNorm, float(1.0))), float(0.72)).mul(1.88));
+      const wingSpan = float(0.18).add(
+        pow(max(float(0.0001), min(zNorm, float(1.0))), float(0.72)).mul(1.92)
+      );
       const spanRatio = abs(p.x).div(wingSpan);
 
-      // Windward bow-shock shell strictly under belly & wrapping swept leading edges
-      const bellyCenterY = float(-0.14).sub(zNorm.mul(0.08));
-      const shellThickY = float(0.20).add(zNorm.mul(0.22));
+      const bellyCenterY = float(-0.15).sub(zNorm.mul(0.08));
+      const shellThickY = float(0.22).add(zNorm.mul(0.24));
       const yDist = abs(p.y.sub(bellyCenterY)).div(shellThickY);
 
-      // Carve out dorsal interior so white Pearl Ceramic upper spine stays 100% crisp!
-      const dorsalGuard = smoothstep(0.12, -0.06, p.y.sub(spanRatio.mul(0.14)));
-      const radialEnv = smoothstep(1.24, 0.42, spanRatio).mul(smoothstep(1.35, 0.18, yDist));
+      const dorsalGuard = revSmoothstep(-0.06, 0.14, p.y.sub(spanRatio.mul(0.16)));
+      const radialEnv = revSmoothstep(0.42, 1.24, spanRatio).mul(revSmoothstep(0.18, 1.35, yDist));
 
-      // Rapidly-advecting 3D turbulent compression flames streaming nose -> tail
-      const flowP = vec3(
-        p.x.mul(2.85),
-        p.y.mul(4.20),
-        p.z.mul(2.15).add(uTime.mul(17.5))
-      );
+      const flowP = vec3(p.x.mul(2.85), p.y.mul(4.10), p.z.mul(2.15).add(uTime.mul(17.5)));
       const turb = tslVolumetricFireGyroid3D(flowP);
 
-      const noseStag = exp(zNorm.mul(-4.2)).mul(smoothstep(0.85, 0.0, spanRatio));
-      const leadEdgeGlow = smoothstep(0.65, 0.96, spanRatio).mul(smoothstep(1.18, 0.94, spanRatio));
+      const noseStag = exp(zNorm.mul(-4.0)).mul(revSmoothstep(0.0, 0.85, spanRatio));
+      const leadEdgeGlow = smoothstep(0.65, 0.96, spanRatio).mul(revSmoothstep(0.94, 1.18, spanRatio));
 
       const rawDens = radialEnv
         .mul(zMask)
         .mul(dorsalGuard)
-        .mul(smoothstep(0.20, 0.80, turb.add(noseStag.mul(0.45)).add(leadEdgeGlow.mul(0.32))));
-      const stepDens = max(float(0.0), rawDens.mul(uHeat).mul(2.65));
+        .mul(smoothstep(0.20, 0.80, turb.add(noseStag.mul(0.48)).add(leadEdgeGlow.mul(0.35))));
+      const stepDens = max(float(0.0), rawDens.mul(uHeat).mul(2.75));
 
       const temp = clamp(
         noseStag
@@ -761,11 +750,10 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
 }
 
 /**
- * IMAX 3D Raymarched Volumetric Real Fire-Wake (WebGPU TSL):
- *   • Marches 14 volumetric steps inside an AoA-tracked tail-anchored 3D box
- *   • Sculpted by undulating billowing 3D Gyroid fire curls & Beer-Lambert
- *     self-absorption -> authentic Starship / Gravity roaring volumetric fire!
- *   • Zero flat cylinders, zero washed-out white laser beam!
+ * IMAX 3D Raymarched Volumetric Real Fire-Wake (WGSL-Safe):
+ *   • 14 volumetric steps inside an AoA-tracked tail-anchored 3D box
+ *   • Billowing 3D Gyroid fire curls + Beer-Lambert self-absorption
+ *   • Zero flat tubes, zero washed-out white laser beam!
  */
 function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLocal, isMobile = false) {
   if (isMobile) return { mat: null, isTsl: false };
@@ -801,7 +789,7 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
     );
 
     const wakeLen = float(14.5).add(uWakeTail.mul(12.0));
-    const cIonMagenta = vec3(0.48, 0.10, 0.30);
+    const cIonMagenta = vec3(0.46, 0.09, 0.28);
     const cCrimson = vec3(0.92, 0.12, 0.015);
     const cAmber = vec3(1.18, 0.44, 0.04);
     const cWhiteGold = vec3(1.52, 1.18, 0.64);
@@ -817,11 +805,9 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
       const s = clamp(zDist.div(wakeLen), 0.0, 1.35);
       const sSafe = max(float(0.0001), min(s, float(1.0)));
 
-      // Smooth attachment at tail anchor & organic feathery downwind fade
       const headMask = smoothstep(-0.25, 0.85, zDist);
-      const tailFade = smoothstep(1.05, 0.22, s);
+      const tailFade = revSmoothstep(0.22, 1.05, s);
 
-      // Organic billowing centerline sway & gentle upward thermal curl
       const swayX = sin(uTime.mul(8.5).sub(s.mul(9.2))).mul(sSafe).mul(sSafe).mul(0.92);
       const swayY = pow(sSafe, float(1.25))
         .mul(0.82)
@@ -830,7 +816,6 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
       const rx = float(1.08).add(pow(sSafe, float(0.76)).mul(2.35));
       const ry = float(0.58).add(pow(sSafe, float(0.70)).mul(2.15));
 
-      // Multi-scale 3D billowing turbulent fire eddies streaming rapidly downwind
       const flowP = vec3(
         p.x.sub(swayX).mul(1.18),
         p.y.sub(swayY).mul(1.32),
@@ -841,9 +826,8 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
       const warp = turb.sub(0.5).mul(float(0.32).add(sSafe.mul(0.68)));
       const rNorm = length(vec2(p.x.sub(swayX).div(rx), p.y.sub(swayY).div(ry))).add(warp);
 
-      // Volumetric flame core + billowing outer tongues (never hard cylinder edges!)
       const coreDens = exp(rNorm.mul(rNorm).mul(-2.15));
-      const billowMask = smoothstep(1.18, 0.16, rNorm).mul(smoothstep(0.24, 0.82, turb));
+      const billowMask = revSmoothstep(0.16, 1.18, rNorm).mul(smoothstep(0.24, 0.82, turb));
 
       const rawDens = coreDens
         .mul(0.65)
@@ -852,7 +836,6 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
         .mul(tailFade);
       const stepDens = max(float(0.0), rawDens.mul(uWakeStr).mul(0.52));
 
-      // Blackbody temperature drops smoothly from blazing tail -> crimson -> ionized violet
       const temp = clamp(
         float(1.0)
           .sub(sSafe.mul(0.84))
@@ -903,7 +886,7 @@ function createInnerSurfaceLimbMaterial(uSpaceFade, isMobile = false) {
     const limbRim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.8));
     const sunLit = smoothstep(-0.30, 0.58, dot(N, sunDir));
     const terminator = smoothstep(-0.22, 0.08, dot(N, sunDir)).mul(
-      float(1.0).sub(smoothstep(0.08, 0.42, dot(N, sunDir)))
+      revSmoothstep(0.08, 0.42, dot(N, sunDir))
     );
 
     const cBlue = vec3(0.32, 0.68, 1.0);
@@ -931,193 +914,9 @@ function createInnerSurfaceLimbMaterial(uSpaceFade, isMobile = false) {
   }
 }
 
-/**
- * Conformal Windward Belly & Leading-Edge Plasma Mantle (NASA/Starship TPS):
- * Hugs strictly under the nose, swept wing leading edges, and hexagonal RCC
- * underside while streaming rapidly nose (+Z, uv.y=1) -> tail (-Z, uv.y=0)
- * so the white Pearl Ceramic dorsal spine stays crisp & un-pierced!
- */
-function createTslWindwardBellyMaterial(uTime, uHeat, isMobile = false) {
-  if (!isMobile) {
-    try {
-      const pUv = uv();
-      const N = normalize(normalWorld);
-      const V = normalize(cameraPosition.sub(positionWorld));
-      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      const viewSoft = pow(max(float(0.0001), ndv), float(1.35));
-
-      // Streamwise fast plasma flow from nose (uv.y = 1) back across belly to tail (uv.y = 0)
-      const flowUv = vec2(pUv.x.mul(7.5), pUv.y.mul(5.8).add(uTime.mul(11.5)));
-      const warpX = tslFireFbm(flowUv.mul(0.85)).sub(0.5).mul(1.25);
-      const n1 = tslFireFbm(flowUv.add(vec2(warpX, uTime.mul(3.0))));
-      const n2 = tslFireFbm(
-        vec2(pUv.x.mul(15.0).add(warpX.mul(1.4)), pUv.y.mul(10.5).add(uTime.mul(16.0)))
-      );
-      const turb = n1.mul(0.58).add(n2.mul(0.42));
-
-      // Soft feathered perimeter at port/starboard wing edges & trailing edge
-      const sideEdge = smoothstep(0.0, 0.16, pUv.x).mul(smoothstep(1.0, 0.84, pUv.x));
-      const tailEdge = smoothstep(0.0, 0.20, pUv.y);
-      const noseStag = smoothstep(0.58, 0.96, pUv.y);
-
-      const heatMask = clamp(
-        turb.mul(0.70).add(noseStag.mul(0.42)).add(pUv.y.mul(0.18)),
-        0.0,
-        1.0
-      );
-
-      const cCrimson = vec3(0.82, 0.10, 0.015);
-      const cOrange = vec3(1.00, 0.36, 0.04);
-      const cGold = vec3(1.00, 0.84, 0.46);
-
-      let col = mix(cCrimson, cOrange, smoothstep(0.14, 0.56, heatMask));
-      col = mix(col, cGold, smoothstep(0.62, 0.96, heatMask));
-
-      const flameBreakup = smoothstep(0.18, 0.78, turb.add(noseStag.mul(0.32)));
-      const pulse = float(0.90).add(sin(uTime.mul(26.0).add(pUv.y.mul(14.0))).mul(0.10));
-
-      const alpha = clamp(
-        viewSoft
-          .mul(sideEdge)
-          .mul(tailEdge)
-          .mul(flameBreakup)
-          .mul(uHeat)
-          .mul(pulse)
-          .mul(0.58),
-        0.0,
-        0.52
-      );
-
-      const mat = new THREE.MeshBasicNodeMaterial({
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        fog: false
-      });
-      mat.colorNode = col.mul(1.14);
-      mat.opacityNode = alpha;
-      return { mat, isTsl: true };
-    } catch (err) {
-      console.warn('[spaceDataCenter] TSL Windward Belly fallback active:', err);
-    }
-  }
-  return { mat: null, isTsl: false };
-}
-
-/**
- * Physically-Undulating, High-Contrast Turbulent Plasma Wake (2 Balanced Layers):
- *   • Tier 0: Roaring amber-orange incandescent inner flame wake with crisp
- *             streamwise filaments & fiery breakup (never clips to white beam!)
- *   • Tier 1: Billowing crimson-red to faint ionized magenta-violet outer wake
- *   • Uses live TSL vertex wave displacement so the wake curls & flickers organically!
- */
-function createTslContinuousWakeMaterial(uTime, uWakeStr, tier = 0, isMobile = false) {
-  if (!isMobile) {
-    try {
-      const pUv = uv();
-      const N = normalize(normalWorld);
-      const V = normalize(cameraPosition.sub(positionWorld));
-
-      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      const edgePow = tier === 0 ? 1.95 : 2.55;
-      const softTubeMask = pow(max(float(0.0001), ndv), float(edgePow));
-
-      // Organic downwind flame undulation (0 at tail anchor -> roaring sway downwind)
-      const sAlong = float(1.0).sub(pUv.y);
-      const waveAmp = sAlong.mul(sAlong).mul(tier === 0 ? 0.58 : 1.05);
-      const swayX = sin(uTime.mul(11.0).sub(sAlong.mul(10.5)).add(float(tier * 1.8))).mul(waveAmp);
-      const swayY = cos(uTime.mul(9.2).sub(sAlong.mul(8.8)).add(float(tier * 2.5))).mul(
-        waveAmp.mul(0.72)
-      );
-
-      // High-contrast domain-warped flame filaments + Kelvin-Helmholtz billows
-      const flowSpeed = float(tier === 0 ? 11.5 : 8.2);
-      const freqX = float(tier === 0 ? 9.0 : 12.0);
-      const freqY = float(tier === 0 ? 5.2 : 6.8);
-      const seedOff = vec2(float(tier * 4.3), float(-tier * 2.7));
-
-      const uvBase = vec2(
-        pUv.x.mul(freqX).add(seedOff.x),
-        pUv.y.mul(freqY).add(uTime.mul(flowSpeed)).add(seedOff.y)
-      );
-      const wX = tslFireFbm(uvBase.mul(0.78)).sub(0.5).mul(tier === 0 ? 1.55 : 1.95);
-      const wY = tslFireFbm(uvBase.add(vec2(5.1, -3.4))).sub(0.5).mul(1.45);
-
-      const nBillow = tslFireFbm(uvBase.add(vec2(wX.mul(0.85), wY.mul(0.60))));
-      const nStreaks = tslFireFbm(
-        vec2(
-          pUv.x.mul(freqX.mul(2.1)).add(wX.mul(1.2)),
-          pUv.y.mul(freqY.mul(1.45)).add(uTime.mul(flowSpeed.mul(1.42))).add(wY)
-        )
-      );
-      const turb = nBillow.mul(0.54).add(nStreaks.mul(0.46));
-
-      // Smooth attachment behind tail & organic wispy fiery breakup toward far wake
-      const headFade = smoothstep(1.0, 0.87, pUv.y);
-      const tailDissolve = smoothstep(
-        tier === 0 ? 0.14 : 0.02,
-        tier === 0 ? 0.62 : 0.48,
-        pUv.y.add(turb.sub(0.48).mul(0.48))
-      );
-      const longitudinal = headFade.mul(tailDissolve);
-
-      // Rich blackbody fire palette — keeps fiery orange & crimson alive without whiteout!
-      const heatAlong = clamp(
-        pUv.y.mul(tier === 0 ? 0.82 : 0.64).add(turb.mul(0.52)).sub(tier === 0 ? 0.22 : 0.34),
-        0.0,
-        1.0
-      );
-
-      const cIonMagenta = vec3(0.46, 0.10, 0.26);
-      const cCrimson = vec3(0.86, 0.11, 0.015);
-      const cAmber = vec3(1.00, 0.38, 0.04);
-      const cGold = vec3(1.00, 0.82, 0.44);
-
-      let col = mix(cIonMagenta, cCrimson, smoothstep(0.06, 0.34, heatAlong));
-      col = mix(col, cAmber, smoothstep(0.30, 0.68, heatAlong));
-      col = mix(col, cGold, smoothstep(0.72, 0.98, heatAlong));
-
-      const pulse = float(0.88).add(
-        sin(uTime.mul(24.0 + tier * 6.0).add(pUv.y.mul(18.0))).mul(0.12)
-      );
-
-      // Crisp flame-tongue breakup so you see roaring fire tendrils, NOT a solid beam!
-      const density = smoothstep(0.30, 0.84, turb.add(pUv.y.mul(0.14)));
-      const baseOp = float(tier === 0 ? 0.40 : 0.24);
-
-      const alpha = clamp(
-        softTubeMask.mul(longitudinal).mul(density).mul(uWakeStr).mul(pulse).mul(baseOp),
-        0.0,
-        tier === 0 ? 0.38 : 0.22
-      );
-
-      const mat = new THREE.MeshBasicNodeMaterial({
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        fog: false
-      });
-      mat.positionNode = positionLocal.add(vec3(swayX, swayY, float(0.0)));
-      mat.colorNode = col.mul(tier === 0 ? 1.08 : 0.96);
-      mat.opacityNode = alpha;
-      return { mat, isTsl: true };
-    } catch (err) {
-      console.warn('[spaceDataCenter] TSL Continuous Wake fallback active:', err);
-    }
-  }
-  return { mat: null, isTsl: false };
-}
-
 // ============================================================================
-// 4. PARAMETRIC GEOMETRIES: WINDWARD BELLY MANTLE, WAKE TUBE & 3D RIBBONS
+// 4. PARAMETRIC GEOMETRIES: WINDWARD BELLY SHELL, WAKE TUBE & 3D RIBBONS
 // ============================================================================
-
-/**
- * Conformal half-parabolic windward plasma mantle hugging ONLY the nose,
- * swept wing leading edges, and underside RCC heat-shield belly.
- */
 function createWindwardBellyShellGeo() {
   const segsZ = 24;
   const segsU = 22;
@@ -1126,20 +925,16 @@ function createWindwardBellyShellGeo() {
   const indices = [];
 
   for (let i = 0; i <= segsZ; i++) {
-    const t = i / segsZ; // 0 = nose (+2.05), 1 = trailing edge (-1.68)
+    const t = i / segsZ;
     const z = 2.05 - t * 3.73;
-
-    // Matches Valkyrie X1 cranked-kite delta silhouette
     const rx = 0.14 + Math.pow(t, 0.72) * 1.88 * (1.0 - Math.max(0.0, t - 0.82) * 0.42);
     const ry = 0.14 + Math.pow(t, 0.58) * 0.36;
     const yOff = -0.055 - t * 0.04;
 
     for (let j = 0; j <= segsU; j++) {
-      const u = j / segsU; // 0 = starboard leading edge, 0.5 = belly centerline, 1 = port leading edge
+      const u = j / segsU;
       const ang = (0.06 - u * 1.12) * Math.PI;
-      const vx = Math.cos(ang) * rx;
-      const vy = yOff + Math.sin(ang) * ry;
-      positions.push(vx, vy, z);
+      positions.push(Math.cos(ang) * rx, yOff + Math.sin(ang) * ry, z);
       uvs.push(u, 1.0 - t);
     }
   }
@@ -1163,9 +958,6 @@ function createWindwardBellyShellGeo() {
   return geo;
 }
 
-/**
- * Elliptical-to-billowing turbulent wake tube anchored cleanly behind the tail.
- */
 function createContinuousWakeTubeGeo(lengthZ, radiusX, radiusY, flare) {
   const segsZ = 32;
   const segsR = 20;
@@ -1174,12 +966,11 @@ function createContinuousWakeTubeGeo(lengthZ, radiusX, radiusY, flare) {
   const indices = [];
 
   for (let i = 0; i <= segsZ; i++) {
-    const s = i / segsZ; // 0 = tail anchor, 1 = far wake end
+    const s = i / segsZ;
     const z = -s * lengthZ;
     const expand = 0.72 + Math.pow(s, 0.76) * flare;
     const rx = radiusX * expand;
     const ry = radiusY * (0.68 + Math.pow(s, 0.68) * flare * 1.25);
-    // Gentle upward curl as turbulent wake expands behind the trailing edge
     const curveY = Math.pow(s, 1.25) * 0.65;
 
     for (let j = 0; j <= segsR; j++) {
@@ -1209,10 +1000,6 @@ function createContinuousWakeTubeGeo(lengthZ, radiusX, radiusY, flare) {
   return geo;
 }
 
-/**
- * Crossed 3D ribbon geometry aligned strictly along the local Z airflow axis
- * (visible from every 360° camera angle — NEVER stands vertically upright!).
- */
 function createCrossedAirflowRibbonGeo(halfWidth = 0.055) {
   const w = halfWidth;
   const halfL = 0.5;
@@ -1238,7 +1025,7 @@ function createCrossedAirflowRibbonGeo(halfWidth = 0.055) {
 }
 
 // ============================================================================
-// 5. MAIN SPACE DATA CENTER, 4K EARTH & IMAX RE-ENTRY WORLD FACTORY
+// 5. MAIN SPACE DATA CENTER, 4K EARTH & IMAX 3D VOLUMETRIC RE-ENTRY FACTORY
 // ============================================================================
 export function createSpaceDataCenter({ scene, glowTex, state }) {
   const isMobile =
@@ -1251,6 +1038,257 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const spaceGroup = new THREE.Group();
   spaceGroup.visible = true;
   scene.add(spaceGroup);
+
+  // --------------------------------------------------------------------------
+  // 5A. Deep-Space Orbital Starfield & Unified-Sun Orbital Flare
+  // --------------------------------------------------------------------------
+  const starCount = isMobile ? 420 : 880;
+  const starGeo = new THREE.OctahedronGeometry(0.24, 0);
+  const starMat = new THREE.MeshBasicMaterial({
+    color: 0xe6f2ff,
+    transparent: true,
+    opacity: 0.82,
+    depthWrite: false,
+    fog: false
+  });
+  const starField = new THREE.InstancedMesh(starGeo, starMat, starCount);
+  starField.frustumCulled = false;
+
+  const starDummy = new THREE.Object3D();
+  for (let i = 0; i < starCount; i++) {
+    const theta = spaceHash2D(i, 1.3) * Math.PI * 2.0;
+    const phi = Math.acos(2.0 * spaceHash2D(i, 4.7) - 1.0);
+    const rad = 360.0 + spaceHash2D(i, 8.9) * 180.0;
+    starDummy.position.set(
+      dockBase.x + Math.sin(phi) * Math.cos(theta) * rad,
+      dockBase.y + Math.cos(phi) * rad,
+      dockBase.z - 60.0 + Math.sin(phi) * Math.sin(theta) * rad
+    );
+    starDummy.scale.setScalar(0.45 + spaceHash2D(i, 2.9) * 1.35);
+    starDummy.updateMatrix();
+    starField.setMatrixAt(i, starDummy.matrix);
+  }
+  starField.instanceMatrix.needsUpdate = true;
+  spaceGroup.add(starField);
+
+  const orbitalSunMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0xfff3de,
+    transparent: true,
+    opacity: 0.56,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const orbitalSunSprite = new THREE.Sprite(orbitalSunMat);
+  orbitalSunSprite.position
+    .copy(dockBase)
+    .addScaledVector(MASTER_SUN_VEC, 340.0);
+  orbitalSunSprite.scale.set(92, 92, 1);
+  spaceGroup.add(orbitalSunSprite);
+
+  // --------------------------------------------------------------------------
+  // 5B. 4K Real-Satellite Earth, Rotating Cloud Deck & Rayleigh Atmosphere Halo
+  //     Positioned cleanly beneath Launch Bay + Dynamic Clearance Guard so the
+  //     descending spacecraft NEVER intersects or clips the Earth's surface!
+  // --------------------------------------------------------------------------
+  const earthRadius = 210.0;
+  const earthBasePos = new THREE.Vector3(-18.0, -104.0, 118.0);
+  const earthGroup = new THREE.Group();
+  earthGroup.position.copy(earthBasePos);
+  spaceGroup.add(earthGroup);
+
+  const earthTexBundle = createSatelliteEarthTextures(isMobile);
+  const earthGeo = new THREE.SphereGeometry(earthRadius, isMobile ? 48 : 80, isMobile ? 32 : 56);
+  const earthMat = new THREE.MeshStandardMaterial({
+    map: earthTexBundle.dayTex,
+    roughnessMap: earthTexBundle.roughTex,
+    roughness: 0.92,
+    metalness: 0.04,
+    emissive: new THREE.Color(0x071428),
+    emissiveIntensity: 0.16,
+    fog: false
+  });
+  const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+  // Orient Asia / Himalayas / Thailand gracefully facing the orbital camera
+  earthMesh.rotation.set(0.34, -2.55, 0.12);
+  earthGroup.add(earthMesh);
+
+  const cloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius * 1.008, isMobile ? 40 : 64, isMobile ? 28 : 44),
+    new THREE.MeshStandardMaterial({
+      map: earthTexBundle.cloudTex,
+      transparent: true,
+      opacity: 0.62,
+      roughness: 0.90,
+      metalness: 0.0,
+      depthWrite: false,
+      fog: false
+    })
+  );
+  cloudMesh.rotation.copy(earthMesh.rotation);
+  earthGroup.add(cloudMesh);
+
+  const uSpaceFade = uniform(1.0);
+  const innerLimbMat = createInnerSurfaceLimbMaterial(uSpaceFade, isMobile);
+  if (innerLimbMat) {
+    const innerLimbMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(earthRadius * 1.014, 48, 32),
+      innerLimbMat
+    );
+    innerLimbMesh.renderOrder = 1;
+    earthGroup.add(innerLimbMesh);
+  }
+
+  const atmoHaloTex = createEarthRayleighHaloTexture();
+  const atmoHaloMat = new THREE.MeshBasicMaterial({
+    map: atmoHaloTex,
+    transparent: true,
+    opacity: 0.92,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const atmoHaloMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), atmoHaloMat);
+  atmoHaloMesh.frustumCulled = false;
+  atmoHaloMesh.renderOrder = 2;
+  spaceGroup.add(atmoHaloMesh);
+
+  // Stream Real ESRI Satellite Earth Imagery (waits cleanly during Paper Airplane Prologue!)
+  async function hydrateEarthSatellite() {
+    const waitWhilePrologue = async () => {
+      while (!isDisposed && state && state.phase === 'paper_prologue') {
+        await new Promise((resolve) => setTimeout(resolve, 220));
+      }
+    };
+    try {
+      await waitWhilePrologue();
+      if (isDisposed) return;
+
+      // Fast global Zoom 2 pass immediately during Pearl Ceramic Gate
+      await streamEsriEarthZoom(earthTexBundle.dayCv, earthTexBundle.dayTex, 2, () => isDisposed);
+      if (isDisposed) return;
+      await waitWhilePrologue();
+
+      // Global Zoom 3 pass for sharp continents & oceans
+      await streamEsriEarthZoom(earthTexBundle.dayCv, earthTexBundle.dayTex, 3, () => isDisposed);
+      if (isDisposed) return;
+      await waitWhilePrologue();
+
+      // Update ocean specular roughness map once real imagery arrives
+      updateEarthRoughnessFromSatellite(
+        earthTexBundle.dayCv,
+        earthTexBundle.roughCv,
+        earthTexBundle.roughTex
+      );
+
+      // Regional Asia / Himalayas Zoom 4 detail pass on Desktop Ultra
+      if (!isMobile && (!state || state.ultra)) {
+        await waitWhilePrologue();
+        if (isDisposed) return;
+        await streamEsriEarthZoom(
+          earthTexBundle.dayCv,
+          earthTexBundle.dayTex,
+          4,
+          () => isDisposed,
+          [45, 135],
+          [-10, 55]
+        );
+      }
+    } catch (err) {
+      console.warn('[spaceDataCenter] ESRI Earth streaming notice:', err);
+    }
+  }
+  hydrateEarthSatellite();
+
+  // --------------------------------------------------------------------------
+  // 5C. Orbital Space Data Center — LAUNCH BAY 01 Architecture
+  // --------------------------------------------------------------------------
+  const bayGroup = new THREE.Group();
+  bayGroup.position.copy(dockBase);
+  spaceGroup.add(bayGroup);
+
+  const serverWallTex = createServerRackWallTexture();
+  const matServerWall = new THREE.MeshBasicMaterial({
+    map: serverWallTex,
+    color: 0xffffff,
+    fog: false
+  });
+  const matBayHull = new THREE.MeshStandardMaterial({
+    color: 0x050c18,
+    roughness: 0.42,
+    metalness: 0.78,
+    fog: false
+  });
+  const matBayCyan = new THREE.MeshBasicMaterial({
+    color: 0x67e8f9,
+    fog: false
+  });
+
+  // Left & Right Glowing Orbital Server-Rack Walls
+  const sideWallGeo = new THREE.PlaneGeometry(18.0, 6.2);
+  const leftWall = new THREE.Mesh(sideWallGeo, matServerWall);
+  leftWall.position.set(-4.85, 0.75, -1.5);
+  leftWall.rotation.y = Math.PI / 2;
+  bayGroup.add(leftWall);
+
+  const rightWall = new THREE.Mesh(sideWallGeo, matServerWall);
+  rightWall.position.set(4.85, 0.75, -1.5);
+  rightWall.rotation.y = -Math.PI / 2;
+  bayGroup.add(rightWall);
+
+  // Floor Deck & Ceiling Structural Canopy
+  const deckFloor = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.24, 18.5), matBayHull);
+  deckFloor.position.set(0.0, -1.25, -1.5);
+  bayGroup.add(deckFloor);
+
+  const deckCeiling = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.28, 18.5), matBayHull);
+  deckCeiling.position.set(0.0, 3.85, -1.5);
+  bayGroup.add(deckCeiling);
+
+  // Magnetic Catapult Launch Rails & Luminous Cross-Rungs
+  [-1.85, 1.85].forEach((rx) => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 17.5), matBayCyan);
+    rail.position.set(rx, -1.10, -1.5);
+    bayGroup.add(rail);
+  });
+  for (let r = 0; r < 10; r++) {
+    const rung = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.04, 0.12), matBayCyan);
+    rung.position.set(0.0, -1.11, 5.2 - r * 1.55);
+    bayGroup.add(rung);
+  }
+
+  // Overhead Luminous Ceiling Strip Bars
+  for (let lb = 0; lb < 4; lb++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.06, 0.12), matBayCyan);
+    bar.position.set(0.0, 3.45, 3.5 - lb * 3.8);
+    bayGroup.add(bar);
+  }
+
+  // Holographic Orbital Data Center Header Banner above the Open Space Portal
+  const bannerTex = createLaunchBayBannerTexture();
+  const bannerMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 1.8),
+    new THREE.MeshBasicMaterial({
+      map: bannerTex,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false,
+      fog: false
+    })
+  );
+  bannerMesh.position.set(0.0, 2.38, -9.8);
+  bayGroup.add(bannerMesh);
+
+  // Retracting Magnetic Launch Clamps
+  const launchClamps = [];
+  [-1, 1].forEach((side) => {
+    const clampMesh = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.42, 1.35), matBayCyan);
+    clampMesh.position.set(side * 3.45, -0.35, 1.2);
+    bayGroup.add(clampMesh);
+    launchClamps.push({ mesh: clampMesh, side });
+  });
 
   // --------------------------------------------------------------------------
   // 5D. HYBRID IMAX 3D RAYMARCHED VOLUMETRIC REAL FIRE RE-ENTRY SYSTEM
@@ -1267,7 +1305,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const hullFireGroup = new THREE.Group();
   reentryRig.add(hullFireGroup);
 
-  // Wake anchor group positioned dynamically at the ship's real trailing edge in velocity space!
   const wakeAnchorGroup = new THREE.Group();
   reentryRig.add(wakeAnchorGroup);
 
@@ -1278,7 +1315,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const uBellyCamLocal = uniform(new THREE.Vector3(0, 0, 5));
   const uWakeCamLocal = uniform(new THREE.Vector3(0, 0, 5));
 
-  // Desktop WebGPU: True 3D Raymarched Volumetric Real Fire Domains
   const volBellyBundle = createTslVolumetricBellyFireMaterial(
     uFireTime,
     uFireHeat,
@@ -1297,8 +1333,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   let volWakeFireMesh = null;
 
   if (volBellyBundle.isTsl && volBellyBundle.mat) {
-    const bellyBoxGeo = new THREE.BoxGeometry(4.90, 1.20, 4.70);
-    bellyBoxGeo.translate(0.0, -0.36, 0.20);
+    const bellyBoxGeo = new THREE.BoxGeometry(5.10, 1.35, 4.80);
+    bellyBoxGeo.translate(0.0, -0.375, 0.25);
     volBellyFireMesh = new THREE.Mesh(bellyBoxGeo, volBellyBundle.mat);
     volBellyFireMesh.frustumCulled = false;
     volBellyFireMesh.renderOrder = 4;
@@ -1316,18 +1352,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     wakeAnchorGroup.add(volWakeFireMesh);
   }
 
-  // Mobile / Non-Volumetric Fallback Shell & Wake Tube (automatically skipped on Desktop WebGPU)
   const useVolumetricFire = Boolean(volBellyFireMesh && volWakeFireMesh);
-  const tslBellyBundle = useVolumetricFire
-    ? { mat: null, isTsl: false }
-    : createTslWindwardBellyMaterial(uFireTime, uFireHeat, isMobile);
-  const tslWakeInner = useVolumetricFire
-    ? { mat: null, isTsl: false }
-    : createTslContinuousWakeMaterial(uFireTime, uWakeStr, 0, isMobile);
-  const tslWakeOuter = useVolumetricFire
-    ? { mat: null, isTsl: false }
-    : createTslContinuousWakeMaterial(uFireTime, uWakeStr, 1, isMobile);
 
+  // Mobile Fallback Materials & Meshes
   const wakeFallbackTex = createContinuousWakeFallbackTex();
   const wakeFallbackMat = new THREE.MeshBasicMaterial({
     map: wakeFallbackTex,
@@ -1339,7 +1366,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     depthWrite: false,
     fog: false
   });
-
   const bellyFallbackMat = new THREE.MeshBasicMaterial({
     map: wakeFallbackTex,
     color: 0xff6e1a,
@@ -1351,48 +1377,23 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
 
-  const bellyShellGeo = createWindwardBellyShellGeo();
-  const fireBellyShellMesh = new THREE.Mesh(
-    bellyShellGeo,
-    tslBellyBundle.isTsl && tslBellyBundle.mat ? tslBellyBundle.mat : bellyFallbackMat
-  );
+  const fireBellyShellMesh = new THREE.Mesh(createWindwardBellyShellGeo(), bellyFallbackMat);
   fireBellyShellMesh.renderOrder = 4;
-  if (useVolumetricFire) fireBellyShellMesh.scale.setScalar(0.0001);
+  fireBellyShellMesh.scale.setScalar(0.0001);
   hullFireGroup.add(fireBellyShellMesh);
 
-  let wakeCoreInnerMesh = null;
-  let wakeCoreOuterMesh = null;
   let wakeMobileFallbackMesh = null;
-
   if (!useVolumetricFire) {
-    if (tslWakeInner.isTsl && tslWakeInner.mat) {
-      wakeCoreInnerMesh = new THREE.Mesh(
-        createContinuousWakeTubeGeo(24.0, 1.05, 0.44, 1.55),
-        tslWakeInner.mat
-      );
-      wakeCoreInnerMesh.position.set(0, 0.08, 0.25);
-      wakeCoreInnerMesh.renderOrder = 4;
-      wakeAnchorGroup.add(wakeCoreInnerMesh);
-
-      wakeCoreOuterMesh = new THREE.Mesh(
-        createContinuousWakeTubeGeo(34.0, 1.48, 0.68, 2.45),
-        tslWakeOuter.mat
-      );
-      wakeCoreOuterMesh.position.set(0, 0.12, 0.10);
-      wakeCoreOuterMesh.renderOrder = 3;
-      wakeAnchorGroup.add(wakeCoreOuterMesh);
-    } else {
-      wakeMobileFallbackMesh = new THREE.Mesh(
-        createContinuousWakeTubeGeo(28.0, 1.22, 0.56, 2.05),
-        wakeFallbackMat
-      );
-      wakeMobileFallbackMesh.position.set(0, 0.10, 0.18);
-      wakeMobileFallbackMesh.renderOrder = 4;
-      wakeAnchorGroup.add(wakeMobileFallbackMesh);
-    }
+    wakeMobileFallbackMesh = new THREE.Mesh(
+      createContinuousWakeTubeGeo(26.0, 1.22, 0.56, 2.05),
+      wakeFallbackMat
+    );
+    wakeMobileFallbackMesh.position.set(0, 0.10, 0.18);
+    wakeMobileFallbackMesh.renderOrder = 4;
+    wakeMobileFallbackMesh.scale.setScalar(0.0001);
+    wakeAnchorGroup.add(wakeMobileFallbackMesh);
   }
 
-  // Tight incandescent stagnation glow right at the RCC nose tip
   const noseHeatMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0xffd284,
@@ -1408,7 +1409,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   noseHeatSprite.renderOrder = 4;
   hullFireGroup.add(noseHeatSprite);
 
-  // Soft warm ambient plasma bounce under the belly (restrained — zero red washout)
   const atmoHeatBloomMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0xff6b1c,
@@ -1423,11 +1423,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   atmoHeatBloom.renderOrder = 3;
   hullFireGroup.add(atmoHeatBloom);
 
-  // 3. 3D Airflow-Aligned Crossed Flame Ribbons streaming smoothly off the belly
-  //    & swept wing edges backward along -velDir (REPLACES upright red Sprites!)
+  // 3D Airflow-Aligned Belly Flame Ribbons (ZERO vertical hanging red sprites!)
   const flameRibbonTex = createStreamwiseFlameRibbonTexture();
-  const flameRibbonCount = isMobile ? 22 : 40;
-  const flameRibbonGeo = createCrossedAirflowRibbonGeo(0.24);
+  const flameRibbonCount = isMobile ? 22 : 36;
+  const flameRibbonGeo = createCrossedAirflowRibbonGeo(0.22);
   const flameRibbonMat = new THREE.MeshBasicMaterial({
     map: flameRibbonTex,
     color: 0xff9236,
@@ -1451,18 +1450,17 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     flameRibbonSeeds.push({
       phase: i / flameRibbonCount,
       speed: 2.6 + spaceHash2D(i, 4.7) * 1.9,
-      // Spawn strictly along the windward nose, swept wing leading edges & belly!
       shipX: side * (0.10 + spanT * 1.62),
       shipY: -0.10 - spaceHash2D(i, 6.3) * 0.14,
       shipZ: 1.65 - spanT * 2.55,
-      len: 1.85 + spaceHash2D(i, 8.9) * 2.65,
-      width: 0.62 + spaceHash2D(i, 2.3) * 0.78,
-      driftOut: side * (0.18 + spaceHash2D(i, 7.1) * 0.45),
+      len: 1.85 + spaceHash2D(i, 8.9) * 2.55,
+      width: 0.58 + spaceHash2D(i, 2.3) * 0.72,
+      driftOut: side * (0.18 + spaceHash2D(i, 7.1) * 0.42),
       roll: spaceHash2D(i, 5.9) * Math.PI
     });
   }
 
-  // 4. 110 3D Velocity-Aligned Micro-Ember Sparks spawning from belly -> trailing wake
+  // 110 3D Velocity-Aligned Micro-Ember Sparks
   const emberTex = createMicroEmberStreakTexture();
   const emberCount = isMobile ? 56 : 110;
   const emberGeo = createCrossedAirflowRibbonGeo(0.048);
@@ -1532,6 +1530,34 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const tmpHaloUp = new THREE.Vector3();
   const tmpHaloBasis = new THREE.Matrix4();
 
+  /**
+   * Maintains safe orbital altitude clearance beneath Valkyrie throughout the
+   * entire descent so the spacecraft NEVER intersects or clips the Earth sphere!
+   */
+  function updateEarthPositionWithClearance(dronePos, plunge) {
+    const p = Math.max(0.0, Math.min(1.0, plunge || 0.0));
+    earthGroup.position.set(
+      earthBasePos.x,
+      earthBasePos.y - p * 74.0,
+      earthBasePos.z - p * 44.0
+    );
+
+    if (dronePos) {
+      const minDist = earthRadius + 28.0;
+      const dx = dronePos.x - earthGroup.position.x;
+      const dy = dronePos.y - earthGroup.position.y;
+      const dz = dronePos.z - earthGroup.position.z;
+      const horizSq = dx * dx + dz * dz;
+      const minDistSq = minDist * minDist;
+      if (horizSq < minDistSq) {
+        const reqDy = Math.sqrt(minDistSq - horizSq);
+        if (dy < reqDy) {
+          earthGroup.position.y = dronePos.y - reqDy;
+        }
+      }
+    }
+  }
+
   function updateEarthAtmosphere(cameraPos, sf) {
     if (!cameraPos || sf <= 0.01) {
       atmoHaloMesh.scale.setScalar(0.0001);
@@ -1580,6 +1606,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     spaceGroup.scale.setScalar(1.0);
     reentryRig.scale.setScalar(0.0001);
     bayGroup.position.copy(dockBase);
+    earthGroup.position.copy(earthBasePos);
 
     for (let c = 0; c < launchClamps.length; c++) {
       const lc = launchClamps[c];
@@ -1610,7 +1637,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     cloudBreach,
     spaceFade
   }) {
-    void plungeProgress;
     void reentryBackdrop;
     void snowWindIntensity;
     void cloudBreach;
@@ -1620,6 +1646,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     spaceGroup.scale.setScalar(sf > 0.01 ? 1.0 : 0.0001);
     uSpaceFade.value = sf;
+    updateEarthPositionWithClearance(dronePos, plungeProgress);
     updateEarthAtmosphere(cameraPos, sf);
     orbitalSunMat.opacity = 0.56 * sf;
     starMat.opacity = 0.80 * sf;
@@ -1643,7 +1670,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       reentryRig.scale.setScalar(1.0);
       reentryRig.position.copy(dronePos);
 
-      // Align reentryRig strictly with velocity vector (+Z = forward, -Z = wake downwind!)
       if (velDir && velDir.lengthSq() > 0.0001) {
         tmpVelNorm.copy(velDir).normalize();
         alignDummy.position.set(0, 0, 0);
@@ -1654,7 +1680,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         reentryRig.quaternion.copy(droneQuat);
       }
 
-      // Compute relative attitude of the high-AoA spacecraft inside velocity space
       if (droneQuat) {
         tmpDroneQuat.copy(droneQuat);
         hullFireGroup.quaternion
@@ -1665,8 +1690,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         hullFireGroup.quaternion.identity();
       }
 
-      // Compute exact trailing-edge belly anchor in velocity space so the wake ALWAYS
-      // trails smoothly out from behind the lower belly & tail (NEVER pierces dorsal spine!)
       tmpTailInVel.set(0, -0.16, -1.42).applyQuaternion(hullFireGroup.quaternion);
       wakeAnchorGroup.position.copy(tmpTailInVel);
 
@@ -1676,7 +1699,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       uWakeStr.value = wakeStrength;
       uWakeTail.value = mTail;
 
-      // 1. Desktop WebGPU: 3D Raymarched Volumetric Real Fire (Belly + Wake)
       if (useVolumetricFire) {
         fireBellyShellMesh.scale.setScalar(0.0001);
         volBellyFireMesh.scale.setScalar(heat > 0.01 ? 1.0 : 0.0001);
@@ -1694,15 +1716,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
           }
         }
       } else {
-        // Mobile Fallback: Conformal Windward Belly Shell
         fireBellyShellMesh.scale.set(
           1.0 + heat * 0.06,
           1.0 + heat * 0.12,
           1.0 + heat * 0.04
         );
-        if (!tslBellyBundle.isTsl) {
-          bellyFallbackMat.opacity = Math.min(0.42, hSq * 0.40);
-        }
+        bellyFallbackMat.opacity = Math.min(0.42, hSq * 0.40);
       }
 
       noseHeatSprite.scale.set(
@@ -1719,16 +1738,17 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       );
       atmoHeatBloomMat.opacity = Math.min(0.14, 0.13 * hSq);
 
-      // 2. 3D Airflow-Aligned Belly Flame Ribbons (subtle swirling tongues complementing volume!)
       if (heat > 0.02) {
         bellyFlameMesh.scale.setScalar(1.0);
-        flameRibbonMat.opacity = Math.min(useVolumetricFire ? 0.34 : 0.56, hSq * (useVolumetricFire ? 0.32 : 0.54));
+        flameRibbonMat.opacity = Math.min(
+          useVolumetricFire ? 0.30 : 0.56,
+          hSq * (useVolumetricFire ? 0.28 : 0.54)
+        );
         for (let i = 0; i < flameRibbonCount; i++) {
           const fr = flameRibbonSeeds[i];
           const lp = (fr.phase + t * fr.speed) % 1.0;
           const lifeEnv = Math.sin(lp * Math.PI);
 
-          // Start on the ship's real windward belly/wing edge, then sweep back along -Z_vel!
           tmpSpawnVel
             .set(fr.shipX, fr.shipY, fr.shipZ)
             .applyQuaternion(hullFireGroup.quaternion);
@@ -1754,21 +1774,11 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         flameRibbonMat.opacity = 0.0;
       }
 
-      // 3. AoA-Tracked Tail-Anchored 2-Layer Turbulent TSL Fire-Wake + Micro Embers
-      // 3. Fallback Wake Tubes (Mobile) + 110 3D Velocity-Aligned Micro-Ember Sparks
       if (wakeStrength > 0.01) {
-        if (!useVolumetricFire) {
+        if (!useVolumetricFire && wakeMobileFallbackMesh) {
           const tailScaleZ = 0.62 + mTail * 0.54;
-          if (wakeCoreInnerMesh) {
-            wakeCoreInnerMesh.scale.set(1.04 + heat * 0.16, 0.88 + heat * 0.16, tailScaleZ);
-          }
-          if (wakeCoreOuterMesh) {
-            wakeCoreOuterMesh.scale.set(1.08 + mTail * 0.22, 0.92 + mTail * 0.20, tailScaleZ);
-          }
-          if (wakeMobileFallbackMesh) {
-            wakeMobileFallbackMesh.scale.set(1.08 + mTail * 0.18, 0.90 + mTail * 0.18, tailScaleZ);
-            wakeFallbackMat.opacity = Math.min(0.42, wakeStrength * 0.38);
-          }
+          wakeMobileFallbackMesh.scale.set(1.08 + mTail * 0.18, 0.90 + mTail * 0.18, tailScaleZ);
+          wakeFallbackMat.opacity = Math.min(0.42, wakeStrength * 0.38);
         }
 
         emberInstancedMesh.scale.setScalar(1.0);
@@ -1780,7 +1790,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
           const lp = (em.phase + t * em.speed) % 1.0;
           const lifeScale = Math.sin(lp * Math.PI);
 
-          // Spawn embers strictly from windward belly & leading edges (ZERO above dorsal!)
           tmpSpawnVel
             .set(em.shipX, em.shipY, em.shipZ)
             .applyQuaternion(hullFireGroup.quaternion);
@@ -1803,15 +1812,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         emberInstancedMesh.instanceMatrix.needsUpdate = true;
       } else {
         if (volWakeFireMesh) volWakeFireMesh.scale.setScalar(0.0001);
-        if (wakeCoreInnerMesh) wakeCoreInnerMesh.scale.setScalar(0.0001);
-        if (wakeCoreOuterMesh) wakeCoreOuterMesh.scale.setScalar(0.0001);
         if (wakeMobileFallbackMesh) wakeMobileFallbackMesh.scale.setScalar(0.0001);
         wakeFallbackMat.opacity = 0.0;
         emberInstancedMesh.scale.setScalar(0.0001);
         emberMat.opacity = 0.0;
       }
 
-      // 4. Prandtl-Glauert Vapor Condensation Burst on Mach-1 Sonic Transition
       if (shock > 0.02) {
         const ringRad = 3.6 + shock * 4.2;
         for (let v = 0; v < vaporCount; v++) {
@@ -1836,8 +1842,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       if (volWakeFireMesh) volWakeFireMesh.scale.setScalar(0.0001);
       fireBellyShellMesh.scale.setScalar(0.0001);
       bellyFlameMesh.scale.setScalar(0.0001);
-      if (wakeCoreInnerMesh) wakeCoreInnerMesh.scale.setScalar(0.0001);
-      if (wakeCoreOuterMesh) wakeCoreOuterMesh.scale.setScalar(0.0001);
       if (wakeMobileFallbackMesh) wakeMobileFallbackMesh.scale.setScalar(0.0001);
       emberInstancedMesh.scale.setScalar(0.0001);
       noseHeatMat.opacity = 0.0;
