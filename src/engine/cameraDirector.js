@@ -407,33 +407,33 @@ export function createCameraDirector({
     );
 
     camera.position.copy(currentCamPos);
-    dummyLookObj.position.copy(currentCamPos);
-    dummyLookObj.lookAt(currentLookPos);
-    camera.quaternion.copy(dummyLookObj.quaternion);
-
-    const idleFov = getResponsiveFov(40.0);
-    if (Math.abs(camera.fov - idleFov) > 0.02) {
-      camera.fov = idleFov;
+  function captureTakeoffStart(curDronePos, fromPrologueCut = false) {
+    if (fromPrologueCut) {
+      // Snap cleanly into Orbital Data Center Launch Bay 01 so the storm-whiteout
+      // Match-Cut opens directly behind VALKYRIE X1 launching automatically!
+      const idleCamZ = getIdleCamZ();
+      takeoffStartDronePos.set(
+        IDLE_DRONE_BASE.x,
+        IDLE_DRONE_BASE.y + 0.06,
+        IDLE_DRONE_BASE.z
+      );
+      takeoffStartCamPos.set(DOCK_BASE.x, DOCK_BASE.y + 0.34, idleCamZ);
+      takeoffStartLookPos.set(DOCK_BASE.x, DOCK_BASE.y - 0.14, DOCK_BASE.z - 14.0);
+      currentCamPos.copy(takeoffStartCamPos);
+      currentLookPos.copy(takeoffStartLookPos);
+      camera.position.copy(currentCamPos);
+      camera.lookAt(currentLookPos);
+      camera.fov = getResponsiveFov(40.0);
       camera.updateProjectionMatrix();
-    }
-
-    return {
-      dronePos: droneWorldPos,
-      droneRotX: 0.03 + Math.sin(t * 1.1) * 0.008,
-      droneRotY: 0.12 + Math.sin(t * 0.65) * 0.028,
-      droneRotZ: Math.sin(t * 0.82) * 0.014,
-      inSpace: true
-    };
-  }
-
-  function captureTakeoffStart(curDronePos) {
-    if (curDronePos) {
-      takeoffStartDronePos.copy(curDronePos);
     } else {
-      takeoffStartDronePos.copy(IDLE_DRONE_BASE);
+      if (curDronePos) {
+        takeoffStartDronePos.copy(curDronePos);
+      } else {
+        takeoffStartDronePos.copy(IDLE_DRONE_BASE);
+      }
+      takeoffStartCamPos.copy(camera.position);
+      takeoffStartLookPos.copy(currentLookPos);
     }
-    takeoffStartCamPos.copy(camera.position);
-    takeoffStartLookPos.copy(currentLookPos);
     lastTakeoffBand = -1;
     smoothCamRoll = 0.0;
   }
@@ -537,6 +537,10 @@ export function createCameraDirector({
     let useTangentAlign = false;
     let divePitchOffset = 0.0;
 
+    // Graceful cinematic 360° axial aerospace roll ("อากาศยานหมุนตัว") as Valkyrie
+    // exits Launch Bay 01 over the sunlit 4K Earth limb before High-AoA re-entry!
+    const orbitalBarrelRoll = smoother01((u - 0.145) / 0.205) * Math.PI * 2.0;
+
     const evalShallowLowGPos = (sVal, outVec) => {
       orbitalDroneSpline.getPointAt(sVal, outVec);
       const startY = DOCK_BASE.y + 0.34;
@@ -592,10 +596,14 @@ export function createCameraDirector({
     diveUp.crossVectors(diveRight, diveTangent).normalize();
 
     // Compute target airframe quaternion for rigid Wing Hard-Mount Camera
+    // (Wait until axial roll settles at u=0.35 before Wing Hard-Mount locks at u=0.38!)
     tmpAirframeObj.position.copy(droneWorldPos);
     tmpAirframeObj.lookAt(droneLookTarget);
     if (useTangentAlign) {
       tmpAirframeObj.rotateX(divePitchOffset);
+      if (Math.abs(orbitalBarrelRoll) > 0.0001) {
+        tmpAirframeObj.rotateZ(orbitalBarrelRoll);
+      }
     }
     targetDroneQuat.copy(tmpAirframeObj.quaternion);
 
@@ -764,7 +772,7 @@ export function createCameraDirector({
       turnEase,
       yawRad: 0.12 + turnEase * (Math.PI - 0.12),
       pitchRad: 0.03 * (1.0 - turnEase),
-      rollRad: 0.0,
+      rollRad: useTangentAlign ? orbitalBarrelRoll : 0.0,
       alignK: 0.0,
       useTangentAlign,
       divePitchOffset,
