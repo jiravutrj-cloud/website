@@ -23,6 +23,11 @@ import { SPACE_CONSTANTS } from '../world/spaceDataCenter.js';
 // -> 135mm Telephoto Meteor Streak -> Low-G Snow-Shear Flare -> Everest Approach
 export const ORBITAL_TAKEOFF_DURATION = 28.0;
 
+// Opening Poetic IMAX Prologue (9.4s):
+// Paper Airplane Gliding & Swaying in Everest Valley -> Himalayan Blizzard Updraft
+// Soaring High into the Sky -> Seamless Storm-Whiteout Match-Cut to Data Center
+export const PAPER_PROLOGUE_DURATION = 9.4;
+
 // ============================================================================
 // 1. SMOOTH CINEMA EASING HELPERS (ZERO-NaN CLAMPED)
 // ============================================================================
@@ -225,6 +230,12 @@ export function createCameraDirector({
   const tmpLocalOff = new THREE.Vector3();
   const tmpLocalLook = new THREE.Vector3();
 
+  // Scratch vectors for the Opening Paper Airplane & Blizzard Prologue
+  const paperWorldPos = new THREE.Vector3();
+  const paperLookPos = new THREE.Vector3();
+  const paperCamPos = new THREE.Vector3();
+  const paperCamLook = new THREE.Vector3();
+
   let smoothCamRoll = 0.0;
   let lastTakeoffBand = -1;
 
@@ -258,6 +269,114 @@ export function createCameraDirector({
     outLook.y -= 0.85;
 
     return { pos: outPos, look: outLook };
+  }
+
+  // --------------------------------------------------------------------------
+  // 2C-PROLOGUE. Opening Paper Airplane Mountain Glide -> Blizzard Updraft
+  //              -> Soaring Into The Sky -> Match-Cut to Orbital Data Center
+  // --------------------------------------------------------------------------
+  function evalPaperTrajectory(uVal, portraitT, outVec) {
+    const uC = clamp01(uVal);
+    const soarT = smoother01((uC - 0.50) / 0.45);
+    const splineT = 0.04 + uC * 0.23;
+    camSpline.getPointAt(splineT, tmpV1);
+
+    // Gentle side-to-side alpine glide sway ("ลอยเอนไปเอนมา") fading into blizzard spiral
+    const swayPhase = uC * Math.PI * 3.4;
+    const calmSwayX = Math.sin(swayPhase) * (3.2 - portraitT * 0.95) * (1.0 - soarT * 0.62);
+    const stormSpiralX = Math.sin(soarT * Math.PI * 2.1) * (3.2 + soarT * 2.4) * soarT;
+
+    // Gentle thermal buoyancy in valley -> dramatic blizzard updraft soaring skyward
+    const calmBobY = Math.sin(uC * Math.PI * 5.8) * 0.58 * (1.0 - soarT * 0.8);
+    const stormClimbY = Math.pow(soarT, 1.52) * 44.0;
+
+    outVec.set(
+      tmpV1.x + calmSwayX + stormSpiralX,
+      tmpV1.y + 1.55 + calmBobY + stormClimbY,
+      tmpV1.z
+    );
+    return outVec;
+  }
+
+  function updatePaperPrologueFrame(uIn, t) {
+    const u = clamp01(uIn);
+    const asp = getViewportAspect();
+    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
+
+    const blizzardIn = smoother01((u - 0.44) / 0.18);
+    const soarT = smoother01((u - 0.50) / 0.45);
+    const stormWhiteout = smoother01((u - 0.85) / 0.12) * 0.96;
+
+    // Evaluate paper airplane position & analytical tangent ahead
+    evalPaperTrajectory(u, portraitT, paperWorldPos);
+    const uAhead = Math.min(1.0, u + 0.018);
+    evalPaperTrajectory(uAhead, portraitT, paperLookPos);
+
+    // Compute natural aerodynamic banking roll from lateral curve + blizzard gust roll
+    const latSlope = (paperLookPos.x - paperWorldPos.x) / Math.max(0.01, uAhead - u);
+    const calmBank = Math.max(-0.52, Math.min(0.52, -latSlope * 0.036));
+    const gustFlutterRoll =
+      blizzardIn * (Math.sin(t * 9.5) * 0.14 + Math.cos(t * 14.2) * 0.08 + soarT * 0.42);
+    const paperRoll = calmBank * (1.0 - soarT * 0.35) + gustFlutterRoll;
+
+    // Extra aerodynamic nose-up angle-of-attack as blizzard updraft lifts plane skyward
+    const paperPitch =
+      0.04 + Math.sin(t * 2.4) * 0.03 * (1.0 - blizzardIn) + soarT * 0.30;
+
+    // Camera choreography:
+    //   • Beat 1 (u < 0.50): Serene 3/4 tracking shot gliding alongside the paper plane in Everest canyon
+    //   • Beat 2 (u >= 0.50): Camera drops slightly beneath the updraft and tilts skyward watching it soar!
+    const sideSweep = Math.cos(u * Math.PI * 2.2) * (1.85 - portraitT * 0.55) * (1.0 - soarT * 0.7);
+    const trailBack = 4.6 + portraitT * 1.45 + soarT * 5.8;
+    const camElevOffset = (0.72 - soarT * 5.8) + Math.sin(t * 0.9) * 0.12;
+
+    paperCamPos.set(
+      paperWorldPos.x * (0.68 - soarT * 0.30) + sideSweep + state.smoothMouseX * 0.55,
+      Math.max(19.2, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.28),
+      paperWorldPos.z + trailBack
+    );
+
+    // Keep gaze locked on the paper airplane while leading gently into the Himalayan peaks / storm zenith
+    paperCamLook.set(
+      paperWorldPos.x * 0.88 + (paperLookPos.x - paperWorldPos.x) * 1.2,
+      paperWorldPos.y + 0.12 + soarT * 1.35,
+      paperWorldPos.z - 1.6 * (1.0 - soarT * 0.6)
+    );
+
+    if (u <= 0.004) {
+      currentCamPos.copy(paperCamPos);
+      currentLookPos.copy(paperCamLook);
+      smoothCamRoll = 0.0;
+    } else {
+      currentCamPos.lerp(paperCamPos, 0.14);
+      currentLookPos.lerp(paperCamLook, 0.18);
+      smoothCamRoll += (-paperRoll * 0.06 - smoothCamRoll) * 0.10;
+    }
+
+    camera.position.copy(currentCamPos);
+    dummyLookObj.position.copy(currentCamPos);
+    dummyLookObj.lookAt(currentLookPos);
+    if (Math.abs(smoothCamRoll) > 0.0005) {
+      dummyLookObj.rotateZ(smoothCamRoll);
+    }
+    camera.quaternion.copy(dummyLookObj.quaternion);
+
+    const targetFov = getResponsiveFov(38.0 + soarT * 8.0);
+    if (Math.abs(camera.fov - targetFov) > 0.02) {
+      camera.fov += (targetFov - camera.fov) * 0.10;
+      camera.updateProjectionMatrix();
+    }
+
+    return {
+      paperPos: paperWorldPos,
+      paperLook: paperLookPos,
+      paperRoll,
+      paperPitch,
+      blizzardIntensity: blizzardIn,
+      soarProgress: soarT,
+      stormWhiteout,
+      camPos: currentCamPos
+    };
   }
 
   // --------------------------------------------------------------------------
@@ -984,6 +1103,7 @@ export function createCameraDirector({
     currentLookPos,
     getIdleCamZ,
     evalHeroDronePose,
+    updatePaperPrologueFrame,
     updateIdleFrame,
     captureTakeoffStart,
     updateTakeoffFrame,
