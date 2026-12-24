@@ -55,8 +55,9 @@ import {
 // Exact local copy of UNIFIED_SUN_DIR (+0.76, +0.27, -0.34) — zero cross-module cache risk!
 const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
-// ============================================================================
-// 1. DETERMINISTIC FBM NOISE, UNIFIED-SUN ENV MAP & AEROSPACE PBR TEXTURES
+// WGSL-Safe Descending Smoothstep (strictly ensures edge0 < edge1!)
+const revSmoothstep = (low, high, x) => float(1.0).sub(smoothstep(low, high, x));
+
 // ============================================================================
 function aeroHash2D(x, y) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -514,8 +515,8 @@ function createTslVolumetricPlumeMaterial(uTime, uPower, uStretch, uCamLocal, is
       const zDist = p.z.negate();
       const s = clamp(zDist.div(plumeLen), 0.0, 1.35);
 
-      // Clean throat attachment & feathered aerodynamic tail dissipation
-      const zMask = smoothstep(-0.03, 0.05, zDist).mul(smoothstep(1.06, 0.52, s));
+      // Clean throat attachment & feathered aerodynamic tail dissipation (WGSL-safe!)
+      const zMask = smoothstep(-0.03, 0.05, zDist).mul(revSmoothstep(0.52, 1.06, s));
 
       // 2D stealth nozzle ribbon expands via supersonic pressure waves -> turbulent cone
       const shockPinch = float(1.0).add(
@@ -536,9 +537,9 @@ function createTslVolumetricPlumeMaterial(uTime, uPower, uStretch, uCamLocal, is
       const shearWarp = turb.sub(0.5).mul(float(0.08).add(s.mul(0.42)));
       const rNorm = length(vec2(p.x.div(rx), p.y.div(ry))).add(shearWarp);
 
-      // Soft radial core + outer turbulent mixing sheath
+      // Soft radial core + outer turbulent mixing sheath (WGSL-safe!)
       const radialCore = exp(rNorm.mul(rNorm).mul(-2.35));
-      const radialSheath = smoothstep(1.38, 0.25, rNorm).mul(turb);
+      const radialSheath = revSmoothstep(0.25, 1.38, rNorm).mul(turb);
 
       // Authentic Volumetric 3D Mach Shock Diamonds glowing along centerline
       const diamondCos = max(float(0.0001), cos(s.mul(27.0).sub(0.55)));
@@ -2159,6 +2160,31 @@ export function createAeroDrone({ scene }) {
     }
 
     // 6. Subtle Cold-Gas RCS Vernier Micro-Puffs in Vacuum
+    const rcsActive = (1.0 - pb) * (jp > 0.05 || heat > 0.05 ? 1.0 : 0.35) * visFactor;
+    for (let rc = 0; rc < rcsPorts.length; rc++) {
+      const rp = rcsPorts[rc];
+      const puff = Math.pow(Math.max(0.0, Math.sin(t * 4.8 + rp.phase)), 8.0);
+      rp.mat.opacity = puff * 0.24 * rcsActive;
+      rp.sprite.scale.setScalar(0.22 + puff * 0.20);
+    }
+
+    // 7. Hexagonal RCC Heat-Shield Belly & Leading-Edge 1,800°C Blackbody Glow
+    if (heat > 0.005) {
+      if (heat < 0.52) {
+        tpsWorkingColor.lerpColors(tpsColorCool, tpsColorMid, heat / 0.52);
+      } else {
+        tpsWorkingColor.lerpColors(tpsColorMid, tpsColorPeak, (heat - 0.52) / 0.48);
+      }
+      matTpsBelly.emissive.copy(tpsWorkingColor);
+      matTpsBelly.emissiveIntensity = Math.pow(heat, 1.35) * 2.25;
+      matRccLeadingEdge.emissive.copy(tpsWorkingColor);
+      matRccLeadingEdge.emissiveIntensity = Math.pow(heat, 1.25) * 2.55;
+    } else {
+      matTpsBelly.emissiveIntensity = 0.0;
+      matRccLeadingEdge.emissiveIntensity = 0.0;
+    }
+  }
+
   function syncVolumetricPlumeCameras(camPos) {
     if (!camPos || uPlumePower.value <= 0.01) return;
     droneRig.updateMatrixWorld(true);
