@@ -1,3 +1,4 @@
+```javascript
 /**
  * ============================================================================
  * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
@@ -10,14 +11,16 @@
  * Purpose : Hyper-realistic next-generation Stealth Unmanned Aerospace Vehicle
  *           (inspired by SR-72 / B-21 / YF-23 / NGAD) engineered for Low Earth
  *           Orbit deployment, Mach-18 re-entry, and 8,848m Everest flight:
+ *             • Equirectangular Environment Map mathematically locked to
+ *               UNIFIED_SUN_DIR (+0.76, +0.27, -0.34) for 100% IMAX lighting match
  *             • Faceted Diamond-Chined Stealth Lifting-Body Airframe (no chin pod!)
  *             • Satin Radar-Absorbent Titanium-Graphite Skin & Sawtooth Hatches
- *             • Flush Hexagonal RCC Heat-Shield Belly (1,800°C Thermal Glow)
+ *             • Flush Hexagonal RCC Heat-Shield Belly (1,800°C Blackbody Glow)
  *             • Cranked-Kite / Lambda Stealth Morphing Wings + Sawtooth Edges
- *             • Low-Observable 52°-Canted Diamond V-Tails & Split Elevons
+ *             • Low-Observable 52°-Canted Diamond V-Tails & Split-Rudder Brakes
  *             • Twin 2D Trapezoidal Stealth Vectoring Nozzles + IR Beaver-Tail
- *             • Flat 2D Supersonic Plasma Ribbon Plumes & Mach Shock Diamonds
- *             • Flush Sawtooth DSI Dorsal Air-Breathing Intakes & Retractable Gear
+ *             • Flush Sawtooth DSI Dorsal Air-Breathing Intakes & Active Airbrakes
+ *             • Aerodynamic LERX Vapor, Wind-Shear & Snow-Mist Impact VFX
  *           100% API-compatible with main.js, cameraDirector.js & spaceDataCenter.js
  *           and 100% WebGPU-safe (permanent pools using 0.0001 scale-fade).
  * ============================================================================
@@ -36,42 +39,107 @@ import {
   floor,
   mix
 } from 'three/tsl';
+import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
+
+// Fallback solar vector strictly matching UNIFIED_SUN_DIR (+0.76, +0.27, -0.34)
+const MASTER_SUN_VEC = (
+  UNIFIED_SUN_DIR || new THREE.Vector3(0.76, 0.27, -0.34)
+)
+  .clone()
+  .normalize();
 
 // ============================================================================
-// 1. PROCEDURAL HIMALAYAN ENV MAP & SHARED AEROSPACE PBR TEXTURES
+// 1. UNIFIED-SUN EQUIRECTANGULAR ENV MAP & AEROSPACE PBR TEXTURES
 // ============================================================================
 
+/**
+ * Generates an Equirectangular Reflection Map whose solar highlight, warm
+ * Himalayan horizon band, opposite sapphire sky lobe, and lower-hemisphere
+ * snow/Earthshine bounce align 1:1 with UNIFIED_SUN_DIR (+0.76, +0.27, -0.34).
+ * Uses Three.js equirectUv convention:
+ *   u = atan2(dir.z, dir.x) / (2π) + 0.5
+ *   v = asin(dir.y) / π + 0.5   ->   canvas py = (1 - v) * height (flipY = true)
+ */
 export function createHimalayanEnvMap() {
+  const width = 1024;
+  const height = 512;
   const cv = document.createElement('canvas');
-  cv.width = 1024;
-  cv.height = 512;
+  cv.width = width;
+  cv.height = height;
   const ctx = cv.getContext('2d');
 
-  const bg = ctx.createLinearGradient(0, 0, 0, 512);
-  bg.addColorStop(0.00, '#07142e');
-  bg.addColorStop(0.28, '#1b3b6f');
-  bg.addColorStop(0.46, '#587aa6');
-  bg.addColorStop(0.52, '#8faec9');
-  bg.addColorStop(0.62, '#425d82');
-  bg.addColorStop(0.82, '#1c2e48');
-  bg.addColorStop(1.00, '#0c1628');
+  // 1. Stratospheric zenith -> crisp alpine horizon -> deep glacial ground base
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0.00, '#061128');
+  bg.addColorStop(0.26, '#183768');
+  bg.addColorStop(0.45, '#5478a8');
+  bg.addColorStop(0.51, '#8eaed0');
+  bg.addColorStop(0.60, '#3c577d');
+  bg.addColorStop(0.80, '#1a2c47');
+  bg.addColorStop(1.00, '#0a1426');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillRect(0, 0, width, height);
 
-  const sunGlow = ctx.createRadialGradient(768, 236, 12, 768, 236, 256);
-  sunGlow.addColorStop(0.00, 'rgba(255, 228, 198, 0.96)');
-  sunGlow.addColorStop(0.28, 'rgba(246, 172, 126, 0.72)');
-  sunGlow.addColorStop(0.65, 'rgba(182, 128, 134, 0.25)');
-  sunGlow.addColorStop(1.00, 'rgba(30, 62, 114, 0.0)');
-  ctx.fillStyle = sunGlow;
-  ctx.fillRect(0, 0, 1024, 512);
+  // 2. Exact Equirectangular pixel coordinates of MASTER_SUN_VEC
+  const sunU = Math.atan2(MASTER_SUN_VEC.z, MASTER_SUN_VEC.x) / (Math.PI * 2.0) + 0.5;
+  const sunV = Math.asin(Math.max(-1.0, Math.min(1.0, MASTER_SUN_VEC.y))) / Math.PI + 0.5;
+  const sunPx = sunU * width;
+  const sunPy = (1.0 - sunV) * height;
 
-  const snowBounce = ctx.createLinearGradient(0, 296, 0, 512);
-  snowBounce.addColorStop(0.0, 'rgba(148, 188, 224, 0.44)');
-  snowBounce.addColorStop(0.5, 'rgba(84, 124, 168, 0.24)');
-  snowBounce.addColorStop(1.0, 'rgba(18, 34, 58, 0.0)');
-  ctx.fillStyle = snowBounce;
-  ctx.fillRect(0, 296, 1024, 216);
+  // Opposite sky azimuth for cool sapphire counter-reflection on shaded stealth facets
+  const oppU = (sunU + 0.5) % 1.0;
+  const oppPx = oppU * width;
+
+  // Seamless wrap-safe radial painter (draws at x, x - width, x + width)
+  const drawWrappedRadial = (cx, cy, r0, r1, stops) => {
+    for (let shift = -1; shift <= 1; shift++) {
+      const x = cx + shift * width;
+      if (x + r1 < 0 || x - r1 > width) continue;
+      const g = ctx.createRadialGradient(x, cy, r0, x, cy, r1);
+      for (let i = 0; i < stops.length; i++) {
+        g.addColorStop(stops[i][0], stops[i][1]);
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, width, height);
+    }
+  };
+
+  // 3. Primary Solar Specular Corona & Golden Alpenglow Scatter (exact sun azimuth!)
+  drawWrappedRadial(sunPx, sunPy, 6, 265, [
+    [0.00, 'rgba(255, 246, 232, 0.98)'],
+    [0.10, 'rgba(255, 224, 186, 0.88)'],
+    [0.32, 'rgba(244, 174, 126, 0.54)'],
+    [0.68, 'rgba(176, 132, 146, 0.18)'],
+    [1.00, 'rgba(28, 58, 108, 0.00)']
+  ]);
+
+  // Crisp concentrated sun disc for razor metallic specular highlights on stealth chines
+  drawWrappedRadial(sunPx, sunPy, 1, 34, [
+    [0.00, 'rgba(255, 255, 250, 1.00)'],
+    [0.38, 'rgba(255, 236, 206, 0.85)'],
+    [1.00, 'rgba(255, 212, 168, 0.00)']
+  ]);
+
+  // 4. Opposite Sky Cool High-Altitude Sapphire Counter-Lobe (gives shadow facets depth)
+  drawWrappedRadial(oppPx, height * 0.43, 18, 250, [
+    [0.00, 'rgba(112, 166, 232, 0.44)'],
+    [0.45, 'rgba(64, 114, 186, 0.24)'],
+    [1.00, 'rgba(16, 36, 72, 0.00)']
+  ]);
+
+  // 5. Lower-Hemisphere Sunlit Snow & Rayleigh Earthshine Bounce
+  drawWrappedRadial(sunPx, height * 0.68, 16, 280, [
+    [0.00, 'rgba(182, 210, 238, 0.52)'],
+    [0.45, 'rgba(108, 152, 202, 0.28)'],
+    [1.00, 'rgba(20, 38, 66, 0.00)']
+  ]);
+
+  const snowFloor = ctx.createLinearGradient(0, height * 0.58, 0, height);
+  snowFloor.addColorStop(0.0, 'rgba(136, 178, 218, 0.30)');
+  snowFloor.addColorStop(0.55, 'rgba(72, 114, 162, 0.22)');
+  snowFloor.addColorStop(1.0, 'rgba(16, 32, 56, 0.00)');
+  ctx.fillStyle = snowFloor;
+  ctx.fillRect(0, height * 0.58, width, height * 0.42);
 
   const tex = new THREE.CanvasTexture(cv);
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -114,7 +182,6 @@ function createAerospaceHullTextures() {
   cvB.height = size;
   const ctxB = cvB.getContext('2d');
 
-  // Satin stealth light-graphite / titanium RAM coat (reads crisply in space & over snow!)
   const gradA = ctxA.createLinearGradient(0, 0, 0, size);
   gradA.addColorStop(0.00, '#788496');
   gradA.addColorStop(0.22, '#9aa6b8');
@@ -126,7 +193,6 @@ function createAerospaceHullTextures() {
   ctxB.fillStyle = '#848484';
   ctxB.fillRect(0, 0, size, size);
 
-  // Dark stealth RAM chine strips along outer edges & carbon nose/exhaust zones
   const noseBand = ctxA.createLinearGradient(0, 0, 0, size * 0.16);
   noseBand.addColorStop(0.0, '#141923');
   noseBand.addColorStop(0.65, '#1f2836');
@@ -141,7 +207,6 @@ function createAerospaceHullTextures() {
   ctxA.fillStyle = tailBand;
   ctxA.fillRect(0, size * 0.80, size, size * 0.20);
 
-  // Dark RAM radar-absorbing chine borders (u=0 and u=1 edges)
   const edgeL = ctxA.createLinearGradient(0, 0, size * 0.13, 0);
   edgeL.addColorStop(0.0, '#171e2b');
   edgeL.addColorStop(0.65, '#2b3547');
@@ -156,7 +221,6 @@ function createAerospaceHullTextures() {
   ctxA.fillStyle = edgeR;
   ctxA.fillRect(size * 0.87, 0, size * 0.13, size);
 
-  // Stealth Sawtooth (Zig-Zag Chevron) RAM Panel Seams — deflects radar waves!
   ctxA.strokeStyle = 'rgba(22, 32, 48, 0.56)';
   ctxA.lineWidth = 2.4;
   ctxB.strokeStyle = '#363636';
@@ -186,7 +250,6 @@ function createAerospaceHullTextures() {
     ctxB.stroke();
   }
 
-  // Parallel angled stealth inspection diamond hatches (aligned to ±38° sweep)
   const hatches = [
     { x: 0.32, y: 0.43, w: 72, h: 110 },
     { x: 0.68, y: 0.43, w: 72, h: 110 },
@@ -218,12 +281,10 @@ function createAerospaceHullTextures() {
     ctxB.stroke();
   }
 
-  // Subtle stealth cyan telemetry seams flanking central cryo spine
   ctxA.fillStyle = 'rgba(34, 211, 238, 0.65)';
   ctxA.fillRect(size * 0.448, size * 0.24, 3, size * 0.50);
   ctxA.fillRect(size * 0.550, size * 0.24, 3, size * 0.50);
 
-  // Low-observable tactical stencils
   ctxA.save();
   ctxA.fillStyle = 'rgba(24, 38, 58, 0.72)';
   ctxA.font = '700 17px monospace';
@@ -248,11 +309,7 @@ function createAerospaceHullTextures() {
 
 /**
  * Generates authentic Reinforced Carbon-Carbon (RCC) Hexagonal TPS Heat-Shield
- * textures for the ventral belly & leading edges:
- *  - Albedo map: Interlocking black/charcoal ceramic TPS hexagonal tiles
- *  - Bump map: Deep tile relief & inter-tile thermal expansion gaps
- *  - Thermal Emissive map: Glowing incandescent orange-gold heat distribution
- *    concentrated at the nose stagnation cap, leading edges & tile seams!
+ * textures for the ventral belly & leading edges.
  */
 function createThermalTileTextures() {
   const size = 1024;
@@ -271,7 +328,6 @@ function createThermalTileTextures() {
   cvE.height = size;
   const ctxE = cvE.getContext('2d');
 
-  // Thermal expansion gap base
   ctxA.fillStyle = '#090c12';
   ctxA.fillRect(0, 0, size, size);
   ctxB.fillStyle = '#181818';
@@ -279,7 +335,6 @@ function createThermalTileTextures() {
   ctxE.fillStyle = '#000000';
   ctxE.fillRect(0, 0, size, size);
 
-  // Draw interlocking hexagonal ceramic TPS tiles
   const hexR = 24;
   const hexW = hexR * Math.sqrt(3);
   const hexH = hexR * 1.5;
@@ -303,30 +358,25 @@ function createThermalTileTextures() {
       const seed = Math.sin(row * 31.7 + col * 57.3) * 43758.5453;
       const f = seed - Math.floor(seed);
 
-      // Subtle authentic graphite/SiC reflectance variation per ceramic tile
       const v = Math.round(18 + f * 17);
       ctxA.fillStyle = `rgb(${v}, ${v + 3}, ${v + 9})`;
       drawHex(ctxA, cx, cy, hexR - 1.8);
       ctxA.fill();
 
-      // Subtle metallic beveled rim highlight
       ctxA.strokeStyle = 'rgba(130, 152, 185, 0.14)';
       ctxA.lineWidth = 1.0;
       ctxA.stroke();
 
-      // Raised tile height in bump map
       const bv = Math.round(175 + f * 45);
       ctxB.fillStyle = `rgb(${bv}, ${bv}, ${bv})`;
       drawHex(ctxB, cx, cy, hexR - 2.2);
       ctxB.fill();
 
-      // Thermal heating profile: hottest at nose (top y=0) & chine edges (x=0, x=size)
       const noseProx = Math.max(0.0, 1.0 - cy / (size * 0.85));
       const edgeProx = Math.pow(Math.abs((cx / size) - 0.5) * 2.0, 1.8);
       const heatZone = Math.min(1.0, noseProx * 0.78 + edgeProx * 0.52);
 
       if (heatZone > 0.08) {
-        // Hot ceramic glow across tile face + superheated tile seam border
         const er = Math.min(255, Math.round(255 * heatZone * (0.72 + f * 0.28)));
         const eg = Math.min(255, Math.round(132 * Math.pow(heatZone, 1.45)));
         const eb = Math.min(255, Math.round(36 * Math.pow(heatZone, 2.2)));
@@ -389,7 +439,6 @@ function createCompressorFanTexture() {
     ctx.fill();
   }
 
-  // Central spinner cone
   const cg = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
   cg.addColorStop(0.0, '#94a3b8');
   cg.addColorStop(0.7, '#334155');
@@ -406,8 +455,7 @@ function createCompressorFanTexture() {
 }
 
 /**
- * Generates supersonic Magnetoplasmadynamic (MPD) / Ion-Plasma jet exhaust texture
- * (white-hot throat -> electric cyan shock core -> sapphire-violet slipstream).
+ * Generates supersonic Magnetoplasmadynamic (MPD) / Ion-Plasma jet exhaust texture.
  */
 function createPlasmaJetPlumeTex() {
   const cv = document.createElement('canvas');
@@ -445,8 +493,7 @@ function createPlasmaJetPlumeTex() {
 }
 
 /**
- * Generates an ultra-soft tapered aerodynamic wind-shear streamline texture
- * (feathered to 0% alpha on all 4 sides — ZERO hard cartoon edges!).
+ * Generates an ultra-soft tapered aerodynamic wind-shear streamline texture.
  */
 function createAeroWindStreakTexture() {
   const cv = document.createElement('canvas');
@@ -509,7 +556,7 @@ function createAeroVaporSheetTexture() {
   };
 
   for (let py = 0; py < size; py++) {
-    const v = py / (size - 1); // 0 = leading edge, 1 = trailing turbulent wake
+    const v = py / (size - 1);
     const ny = v * 2.0 - 1.0;
     for (let px = 0; px < size; px++) {
       const u = px / (size - 1);
@@ -518,7 +565,6 @@ function createAeroVaporSheetTexture() {
       const env = Math.max(0.0, 1.0 - r);
       const softEnv = env * env * (3.0 - 2.0 * env);
 
-      // Streamwise stretched turbulent condensation wisps
       const wisp =
         n2(u * 4.5, v * 2.2) * 0.56 +
         n2(u * 9.2 + 3.1, v * 4.6 - 1.7) * 0.30 +
@@ -619,24 +665,19 @@ function createLaunchCloudRushPlane(w, h, tintHex, seedVal, fallbackGlowTex) {
 
 /**
  * Builds a razor-sharp Faceted Diamond-Chined Stealth Lifting-Body fuselage
- * (SR-72 Darkstar / NGAD / B-21 Raider stealth cross-section):
- *  - isUpper = true  : Angular faceted radar-deflecting dorsal carapace with
- *                      sharp lateral stealth chines & sleek central spine.
- *  - isUpper = false : Completely flat, flush hexagonal RCC heat-shield belly
- *                      (zero protruding chin camera pods or radar traps!).
+ * (SR-72 Darkstar / NGAD / B-21 Raider stealth cross-section).
  */
 function createStealthChinedBodyGeo(isUpper) {
   const segsZ = 48;
-  const segsR = 24; // Crisp angular facets for authentic low-observable stealth reflections
+  const segsR = 24;
   const positions = [];
   const uvs = [];
   const indices = [];
 
   for (let i = 0; i <= segsZ; i++) {
-    const t = i / segsZ; // 0.0 = stealth tail deck (-1.58), 1.0 = needle-chined nose (+2.08)
+    const t = i / segsZ;
     const z = -1.58 + t * 3.66;
 
-    // Razor-sleek diamond-ogive stealth planform half-width rx(t)
     const noseSharp = Math.pow(Math.max(0.0, 1.0 - t), 0.82);
     const bodyFlare = 0.28 * Math.exp(-Math.pow((t - 0.34) / 0.24, 2.0));
     const tailPinch = 0.78 + 0.22 * Math.min(1.0, t / 0.20);
@@ -644,7 +685,6 @@ function createStealthChinedBodyGeo(isUpper) {
     if (t > 0.96) rx *= Math.max(0.012, (1.0 - t) / 0.04);
     rx = Math.max(0.005, rx);
 
-    // Ultra-low-profile stealth thickness envelope (sleek hypersonic fineness ratio!)
     const longEnv = Math.pow(Math.sin(Math.min(1.0, t * 0.96 + 0.04) * Math.PI), 0.78);
     const dorsalPeak = Math.max(
       0.004,
@@ -655,13 +695,12 @@ function createStealthChinedBodyGeo(isUpper) {
       Math.pow(Math.sin(Math.min(1.0, t * 0.95 + 0.05) * Math.PI), 0.60) * 0.082
     );
 
-    // Crisp razor chine line slightly swept down toward the stealth nose
     const chineY = -0.018 + (1.0 - t) * 0.018 - Math.pow(t, 2.4) * 0.032;
 
     for (let j = 0; j <= segsR; j++) {
       const u = j / segsR;
       const ang = isUpper ? u * Math.PI : Math.PI + u * Math.PI;
-      const ca = Math.cos(ang); // +1 (right chine) -> 0 (centerline) -> -1 (left chine)
+      const ca = Math.cos(ang);
       const sa = Math.sin(ang);
 
       const absC = Math.abs(ca);
@@ -669,9 +708,6 @@ function createStealthChinedBodyGeo(isUpper) {
 
       let vy;
       if (isUpper) {
-        // Faceted 3-plane stealth diamond cross-section:
-        //  • Sharp flat bevel from razor chine (|ca|: 1.0 -> 0.46)
-        //  • Crisp faceted dorsal canopy/spine plane (|ca|: 0.46 -> 0.0)
         let facetH;
         if (absC > 0.46) {
           const k = (1.0 - absC) / 0.54;
@@ -680,17 +716,14 @@ function createStealthChinedBodyGeo(isUpper) {
           const k = (0.46 - absC) / 0.46;
           facetH = 0.52 + k * 0.48;
         }
-        // Subtle recessed twin engine nacelle humps aft (t: 0.08 -> 0.42)
         const engineHump =
           Math.exp(-Math.pow((absC - 0.36) / 0.14, 2.0)) *
           Math.exp(-Math.pow((t - 0.22) / 0.20, 2.0)) *
           0.048;
         vy = chineY + facetH * dorsalPeak + engineHump;
       } else {
-        // Flat stealth ventral heat-shield belly with crisp chamfered stealth chines
         const flatSpan = Math.min(1.0, (1.0 - absC) / 0.26);
         const flatEase = Math.pow(Math.max(0.0, flatSpan), 0.72);
-        // Keep belly cleanly recessed & smooth — zero downward camera bulges
         const subtleKeel = (1.0 - absC) * 0.012 * Math.max(0, -sa);
         vy = chineY - flatEase * bellyDepth - subtleKeel;
       }
@@ -721,14 +754,9 @@ function createStealthChinedBodyGeo(isUpper) {
 
 /**
  * Generates a sharp Supersonic Stealth Double-Wedge / Diamond Lofted Airfoil
- * for cranked-kite wings, sawtooth trailing edges, and canted stealth V-tails,
- * with mathematically verified outward-facing normals for both Port (+X) & Starboard (-X).
- *
- * @param {Array<{ x: number, y: number, zLead: number, chord: number, thick: number }>} stations
- * @param {number} sideSign +1 if stations increase toward +X, -1 if toward -X
+ * with verified outward-facing normals for both Port (+X) & Starboard (-X).
  */
 function createStealthDiamondAirfoilGeo(stations, sideSign = 1) {
-  // Sharp hexagonal/diamond supersonic stealth airfoil (razor LE & TE)
   const profile = [
     [0.00,  0.000],
     [0.26,  0.460],
@@ -764,7 +792,6 @@ function createStealthDiamondAirfoilGeo(stations, sideSign = 1) {
       const b = (s + 1) * numP + p;
       const c = s * numP + (p + 1);
       const d = (s + 1) * numP + (p + 1);
-      // Outward normals verified: (+X) x (-Z) = +Y on upper, (+X) x (+Z) = -Y on lower
       if (sideSign > 0) {
         indices.push(a, b, d, a, d, c);
       } else {
@@ -773,7 +800,6 @@ function createStealthDiamondAirfoilGeo(stations, sideSign = 1) {
     }
   }
 
-  // Cap root and tip cleanly
   const capEnds = [
     { idx: 0, flip: sideSign < 0 },
     { idx: numS - 1, flip: sideSign > 0 }
@@ -807,19 +833,18 @@ function createStealthDiamondAirfoilGeo(stations, sideSign = 1) {
 
 /**
  * Generates a flat 2D Rectangular-to-Diamond Supersonic Stealth Plasma Ribbon
- * exhaust plume extending strictly rearward along -Z (matches F-22 / YF-23 2D nozzles!).
+ * exhaust plume extending strictly rearward along -Z.
  */
 function createStealth2DPlumeGeo(lengthZ, halfW, halfH) {
   const segsZ = 14;
-  const segsR = 12; // Octagonal/flat-stadium 2D ribbon cross-section
+  const segsR = 12;
   const positions = [];
   const uvs = [];
   const indices = [];
 
   for (let i = 0; i <= segsZ; i++) {
-    const t = i / segsZ; // 0 = nozzle throat (0), 1 = aft tip (-lengthZ)
+    const t = i / segsZ;
     const z = -t * lengthZ;
-    // Slight shock expansion then crisp aerodynamic taper
     const wProfile = halfW * (0.84 + 0.24 * Math.sin(t * Math.PI * 0.72)) * Math.pow(1.0 - t, 0.74);
     const hProfile = halfH * (0.86 + 0.20 * Math.sin(t * Math.PI * 0.72)) * Math.pow(1.0 - t, 0.82);
 
@@ -828,7 +853,6 @@ function createStealth2DPlumeGeo(lengthZ, halfW, halfH) {
       const a = u * Math.PI * 2.0;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      // Superellipse squircle -> flat 2D rectangular plasma ribbon
       const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.62) * Math.max(0.003, wProfile);
       const sy = Math.sign(sa) * Math.pow(Math.abs(sa), 0.68) * Math.max(0.002, hProfile);
       positions.push(sx, sy, z);
@@ -892,29 +916,29 @@ export function createAeroDrone({ scene }) {
   scene.add(droneRig);
 
   // --------------------------------------------------------------------------
-  // 4A. Stealth Aerospace Materials (Satin RAM Composite + Hexagonal RCC TPS)
+  // 4A. Stealth Aerospace Materials (Calibrated for Unified Single-Sun IMAX Rig)
   // --------------------------------------------------------------------------
   const matDorsalHull = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     map: hullTextures.albedoTex,
     bumpMap: hullTextures.bumpTex,
     bumpScale: 0.008,
-    roughness: 0.36,
-    metalness: 0.36,
-    clearcoat: 0.42,
-    clearcoatRoughness: 0.28,
-    envMapIntensity: 0.96
+    roughness: 0.34,
+    metalness: 0.38,
+    clearcoat: 0.44,
+    clearcoatRoughness: 0.26,
+    envMapIntensity: 0.92
   });
 
   const matWingStealth = new THREE.MeshPhysicalMaterial({
     color: 0x9aa7b8,
     bumpMap: hullTextures.bumpTex,
     bumpScale: 0.005,
-    roughness: 0.38,
-    metalness: 0.38,
-    clearcoat: 0.38,
-    clearcoatRoughness: 0.30,
-    envMapIntensity: 0.94
+    roughness: 0.36,
+    metalness: 0.40,
+    clearcoat: 0.40,
+    clearcoatRoughness: 0.28,
+    envMapIntensity: 0.90
   });
 
   // Reinforced Carbon-Carbon (RCC) Hexagonal Heat-Shield Belly (glows at 1,800°C!)
@@ -926,42 +950,41 @@ export function createAeroDrone({ scene }) {
     emissive: new THREE.Color(0xff6b1a),
     emissiveMap: tpsTextures.emissiveTex,
     emissiveIntensity: 0.0,
-    roughness: 0.54,
-    metalness: 0.34,
-    envMapIntensity: 0.74
+    roughness: 0.52,
+    metalness: 0.36,
+    envMapIntensity: 0.72
   });
 
-  // Radar-Absorbent Carbon-Carbon Leading Edges & Stealth Chines
   const matRccLeadingEdge = new THREE.MeshStandardMaterial({
     color: 0x151b26,
     emissive: new THREE.Color(0xff7426),
     emissiveIntensity: 0.0,
-    roughness: 0.46,
-    metalness: 0.42,
-    envMapIntensity: 0.80
+    roughness: 0.44,
+    metalness: 0.44,
+    envMapIntensity: 0.78
   });
 
   const matTitaniumDark = new THREE.MeshStandardMaterial({
     color: 0x202a3b,
-    roughness: 0.34,
+    roughness: 0.32,
     metalness: 0.84,
-    envMapIntensity: 1.12
+    envMapIntensity: 1.08
   });
 
   const matInconelNozzle = new THREE.MeshStandardMaterial({
     color: 0x2e2a32,
-    roughness: 0.36,
+    roughness: 0.34,
     metalness: 0.90,
-    envMapIntensity: 1.18
+    envMapIntensity: 1.14
   });
 
   const matSensorCanopy = new THREE.MeshPhysicalMaterial({
     color: 0x050912,
-    roughness: 0.06,
+    roughness: 0.05,
     metalness: 0.90,
     clearcoat: 1.0,
     clearcoatRoughness: 0.04,
-    envMapIntensity: 1.55
+    envMapIntensity: 1.50
   });
 
   const matAiCyan = new THREE.MeshStandardMaterial({
@@ -1093,7 +1116,7 @@ export function createAeroDrone({ scene }) {
   droneRig.add(cryoGlass);
 
   const cryoCoreRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.062, 0.008, 6, 6), // Hexagonal stealth core seal!
+    new THREE.TorusGeometry(0.062, 0.008, 6, 6),
     matCryoTeal
   );
   cryoCoreRing.rotation.x = Math.PI / 2;
@@ -1109,16 +1132,12 @@ export function createAeroDrone({ scene }) {
 
   // --------------------------------------------------------------------------
   // 4C. Stealth Cranked-Kite / Lambda Morphing Wings + Sawtooth Trailing Edges
-  //     • Parallel Radar-Aligned Leading & Sawtooth Trailing Edges (±42°/±52°)
-  //     • Space / Mach-18 Re-Entry (propBlend = 0): Swept-back Hypersonic Diamond
-  //     • Everest Atmosphere (propBlend = 1): Extended Cranked-Kite Stealth Wing
   // --------------------------------------------------------------------------
   const morphWings = [];
   const controlElevons = [];
   const wingtipMarkers = [];
 
   [-1, 1].forEach((side) => {
-    // 1. Blended Inboard Stealth Chine Wing with Sawtooth W-Shaped Trailing Edge
     const strakeStations = [
       { x: side * 0.46, y: -0.008, zLead:  1.06, chord: 2.52, thick: 0.165 },
       { x: side * 0.78, y: -0.010, zLead:  0.48, chord: 1.72, thick: 0.115 },
@@ -1128,7 +1147,6 @@ export function createAeroDrone({ scene }) {
       new THREE.Mesh(createStealthDiamondAirfoilGeo(strakeStations, side), matWingStealth)
     );
 
-    // Sawtooth Trailing-Edge Stealth Chevron Tab (breaks straight radar reflection!)
     const sawTabStations = [
       { x: side * 0.58, y: -0.010, zLead: -1.16, chord: 0.34, thick: 0.042 },
       { x: side * 0.78, y: -0.010, zLead: -1.10, chord: 0.18, thick: 0.032 },
@@ -1138,7 +1156,6 @@ export function createAeroDrone({ scene }) {
       new THREE.Mesh(createStealthDiamondAirfoilGeo(sawTabStations, side), matRccLeadingEdge)
     );
 
-    // Razor Carbon-Carbon Leading Edge along Inboard Stealth Chine
     const strakeLeCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(side * 0.30, -0.022,  1.34),
       new THREE.Vector3(side * 0.68, -0.014,  0.64),
@@ -1148,18 +1165,15 @@ export function createAeroDrone({ scene }) {
       new THREE.Mesh(new THREE.TubeGeometry(strakeLeCurve, 14, 0.024, 4, false), matRccLeadingEdge)
     );
 
-    // Flush Faceted Hexagonal Stealth Wing-Sweep Cuff (no bulky cylinder!)
     const cuffGeo = new THREE.CylinderGeometry(0.14, 0.17, 0.055, 6);
     const hingeCuff = new THREE.Mesh(cuffGeo, matTitaniumDark);
     hingeCuff.position.set(side * 0.88, 0.006, -0.34);
     droneRig.add(hingeCuff);
 
-    // 2. Variable-Sweep Cranked-Kite Stealth Outboard Wing Assembly
     const wingPivot = new THREE.Group();
     wingPivot.position.set(side * 0.88, -0.002, -0.34);
     droneRig.add(wingPivot);
 
-    // Cranked-Kite Lambda Stealth Planform: sharp rake + inward-notched sawtooth TE + raked stealth tip
     const outerStations = [
       { x: 0.0,         y:  0.000, zLead:  0.40, chord: 1.08, thick: 0.074 },
       { x: side * 0.54, y:  0.012, zLead: -0.06, chord: 0.74, thick: 0.052 },
@@ -1170,7 +1184,6 @@ export function createAeroDrone({ scene }) {
       new THREE.Mesh(createStealthDiamondAirfoilGeo(outerStations, side), matWingStealth)
     );
 
-    // Flush Ventral Hexagonal TPS Thermal Plate under Stealth Outboard Wing
     const wingBellyPlate = new THREE.Mesh(
       new THREE.BoxGeometry(1.16, 0.010, 0.42),
       matTpsBelly
@@ -1179,7 +1192,6 @@ export function createAeroDrone({ scene }) {
     wingBellyPlate.rotation.y = side * 0.68;
     wingPivot.add(wingBellyPlate);
 
-    // Razor Carbon-Carbon Stealth Leading Edge on Outer Wing
     const wingLeCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.0,          0.000,  0.40),
       new THREE.Vector3(side * 0.54,  0.012, -0.06),
@@ -1190,7 +1202,6 @@ export function createAeroDrone({ scene }) {
       new THREE.Mesh(new THREE.TubeGeometry(wingLeCurve, 14, 0.017, 4, false), matRccLeadingEdge)
     );
 
-    // Low-Observable Recessed Cyan Optical Seam on Upper Stealth Wing
     const wingLedCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(side * 0.16, 0.034, -0.02),
       new THREE.Vector3(side * 0.68, 0.038, -0.40),
@@ -1200,7 +1211,6 @@ export function createAeroDrone({ scene }) {
       new THREE.Mesh(new THREE.TubeGeometry(wingLedCurve, 12, 0.0055, 4, false), matAiCyan)
     );
 
-    // Recessed Flush Stealth Wingtip Strobe (no tall draggy winglet — razor raked stealth tip!)
     const strobeMat = side > 0 ? matNavPortRed : matNavStbdGreen;
     const strobeColor = side > 0 ? 0xf43f5e : 0x10b981;
     const strobeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.014, 0.09), strobeMat);
@@ -1208,13 +1218,11 @@ export function createAeroDrone({ scene }) {
     wingPivot.add(strobeMesh);
     addHalo(wingPivot, side * 1.39, 0.032, -0.90, 0.16, 0.13, 0.24, strobeColor);
 
-    // World-Space Contrail Emitter Anchor at Raked Stealth Wingtip
     const tipMarker = new THREE.Object3D();
     tipMarker.position.set(side * 1.39, 0.030, -1.04);
     wingPivot.add(tipMarker);
     wingtipMarkers.push(tipMarker);
 
-    // Flush Sawtooth Stealth Trailing-Edge Elevon (parallel to radar deflection angle)
     const elevonPivot = new THREE.Group();
     elevonPivot.position.set(side * 0.56, 0.008, -0.80);
     elevonPivot.rotation.y = side * 0.66;
@@ -1231,6 +1239,254 @@ export function createAeroDrone({ scene }) {
   });
 
   // --------------------------------------------------------------------------
+  // 4D. Low-Observable 52°-Canted Diamond Stealth V-Tails + Split Ruddervators
+  //     (YF-23 Black Widow II style canted stealth tails — deflect radar & act
+  //     as symmetrical split-rudder decelerons during aerobraking flare!)
+  // --------------------------------------------------------------------------
+  const vTailRudders = [];
+  [-1, 1].forEach((side) => {
+    const tailAnchor = new THREE.Group();
+    tailAnchor.position.set(side * 0.44, 0.095, -0.92);
+    // Outward 52° low-observable cant angle (0.91 rad)
+    tailAnchor.rotation.z = -side * 0.91;
+    droneRig.add(tailAnchor);
+
+    const finStations = [
+      { x: 0.0,         y: 0.000, zLead:  0.42, chord: 0.96, thick: 0.048 },
+      { x: side * 0.34, y: 0.000, zLead:  0.08, chord: 0.66, thick: 0.034 },
+      { x: side * 0.66, y: 0.000, zLead: -0.22, chord: 0.34, thick: 0.018 }
+    ];
+    tailAnchor.add(
+      new THREE.Mesh(createStealthDiamondAirfoilGeo(finStations, side), matWingStealth)
+    );
+
+    const finLeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.0,         0.0,  0.42),
+      new THREE.Vector3(side * 0.34, 0.0,  0.08),
+      new THREE.Vector3(side * 0.66, 0.0, -0.22)
+    ]);
+    tailAnchor.add(
+      new THREE.Mesh(new THREE.TubeGeometry(finLeCurve, 10, 0.014, 4, false), matRccLeadingEdge)
+    );
+
+    // Active Split Ruddervator surface hinged along the trailing edge
+    const rudPivot = new THREE.Group();
+    rudPivot.position.set(side * 0.28, 0.0, -0.50);
+    tailAnchor.add(rudPivot);
+
+    const rudMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.016, 0.14),
+      matTitaniumDark
+    );
+    rudMesh.position.set(0, 0, -0.07);
+    rudPivot.add(rudMesh);
+
+    vTailRudders.push({ pivot: rudPivot, side });
+  });
+
+  // --------------------------------------------------------------------------
+  // 4E. Flush Sawtooth DSI Dorsal Air-Breathing Intakes (Turbofan / Scramjet)
+  //     Sealed airtight in Low Earth Orbit; open smoothly over Mount Everest!
+  // --------------------------------------------------------------------------
+  const dorsalIntakes = [];
+  [-1, 1].forEach((side) => {
+    const intakeGroup = new THREE.Group();
+    intakeGroup.position.set(side * 0.29, 0.142, 0.14);
+    intakeGroup.rotation.y = side * 0.08;
+    droneRig.add(intakeGroup);
+
+    // Recessed matte stealth intake plenum
+    const well = new THREE.Mesh(
+      new THREE.BoxGeometry(0.20, 0.058, 0.42),
+      matSensorCanopy
+    );
+    well.position.set(0, -0.014, -0.04);
+    intakeGroup.add(well);
+
+    // Spinning titanium compressor blade disc deep inside S-duct
+    const fanDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.086, 0.086, 0.022, 20),
+      matCompressorFan
+    );
+    fanDisc.rotation.x = Math.PI / 2;
+    fanDisc.position.set(0, -0.010, -0.18);
+    intakeGroup.add(fanDisc);
+
+    // Subtle cyan airflow telemetry lip (WebGPU-safe scale-fade, no .visible toggle)
+    const intakeLed = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.008, 0.014),
+      matAiCyan
+    );
+    intakeLed.position.set(0, 0.012, 0.14);
+    intakeLed.scale.setScalar(0.0001);
+    intakeGroup.add(intakeLed);
+
+    // Flush Sawtooth Orbital Seal Door hinged at aft end (opens up into airstream)
+    const doorPivot = new THREE.Group();
+    doorPivot.position.set(0, 0.018, -0.24);
+    intakeGroup.add(doorPivot);
+
+    const doorPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.21, 0.015, 0.42),
+      matTitaniumDark
+    );
+    doorPlate.position.set(0, 0, 0.21);
+    doorPivot.add(doorPlate);
+
+    dorsalIntakes.push({ doorPivot, fanDisc, intakeLed, side, angle: 0 });
+  });
+
+  // --------------------------------------------------------------------------
+  // 4F. Twin 2D Trapezoidal Stealth Thrust-Vectoring Nozzles + IR Beaver-Tail
+  //     + Flat 2D Supersonic Plasma Ribbon Plumes & Mach Shock Diamonds (-Z)
+  // --------------------------------------------------------------------------
+  const plasmaThrusters = [];
+  const outerPlumeGeo = createStealth2DPlumeGeo(3.65, 0.148, 0.068);
+  const innerPlumeGeo = createStealth2DPlumeGeo(2.25, 0.092, 0.040);
+
+  // Central IR-Suppression Stealth Beaver-Tail deck protruding aft of nozzles
+  const beaverTailGeo = createStealthDiamondAirfoilGeo(
+    [
+      { x: -0.48, y: -0.024, zLead: -1.42, chord: 0.40, thick: 0.036 },
+      { x:  0.00, y: -0.016, zLead: -1.46, chord: 0.50, thick: 0.044 },
+      { x:  0.48, y: -0.024, zLead: -1.42, chord: 0.40, thick: 0.036 }
+    ],
+    1
+  );
+  droneRig.add(new THREE.Mesh(beaverTailGeo, matRccLeadingEdge));
+
+  [-1, 1].forEach((side) => {
+    const nozzleGroup = new THREE.Group();
+    nozzleGroup.position.set(side * 0.24, 0.032, -1.52);
+    droneRig.add(nozzleGroup);
+
+    // 2D Trapezoidal Stealth Inconel Shroud Sidewalls
+    const sideWallL = new THREE.Mesh(
+      new THREE.BoxGeometry(0.036, 0.125, 0.34),
+      matInconelNozzle
+    );
+    sideWallL.position.set(-0.155, 0, -0.06);
+    sideWallL.rotation.z = 0.22;
+    nozzleGroup.add(sideWallL);
+
+    const sideWallR = new THREE.Mesh(
+      new THREE.BoxGeometry(0.036, 0.125, 0.34),
+      matInconelNozzle
+    );
+    sideWallR.position.set(0.155, 0, -0.06);
+    sideWallR.rotation.z = -0.22;
+    nozzleGroup.add(sideWallR);
+
+    // Glowing recessed 2D plasma throat aperture
+    const throatMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.072, 0.08),
+      matPlasmaCore
+    );
+    throatMesh.position.set(0, 0, -0.04);
+    nozzleGroup.add(throatMesh);
+
+    // Articulated Upper & Lower 2D Thrust-Vectoring Sawtooth Paddles
+    const upperPaddle = new THREE.Group();
+    upperPaddle.position.set(0, 0.058, 0.06);
+    const upMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.29, 0.018, 0.30),
+      matInconelNozzle
+    );
+    upMesh.position.set(0, 0, -0.15);
+    upperPaddle.add(upMesh);
+    nozzleGroup.add(upperPaddle);
+
+    const lowerPaddle = new THREE.Group();
+    lowerPaddle.position.set(0, -0.058, 0.06);
+    const loMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.29, 0.018, 0.30),
+      matInconelNozzle
+    );
+    loMesh.position.set(0, 0, -0.15);
+    lowerPaddle.add(loMesh);
+    nozzleGroup.add(lowerPaddle);
+
+    // Permanently mounted 2D Flat Plasma Ribbon Plume Rig extending strictly along -Z
+    const plumeRig = new THREE.Group();
+    plumeRig.position.set(0, 0, -0.10);
+    plumeRig.scale.setScalar(0.0001);
+    nozzleGroup.add(plumeRig);
+
+    const outerPlumeMat = new THREE.MeshBasicMaterial({
+      map: plasmaPlumeTex,
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const outerPlume = new THREE.Mesh(outerPlumeGeo, outerPlumeMat);
+    outerPlume.renderOrder = 4;
+    plumeRig.add(outerPlume);
+
+    const innerPlumeMat = new THREE.MeshBasicMaterial({
+      map: plasmaPlumeTex,
+      color: 0xe6f8ff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const innerPlume = new THREE.Mesh(innerPlumeGeo, innerPlumeMat);
+    innerPlume.renderOrder = 4;
+    plumeRig.add(innerPlume);
+
+    const exitHaloMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const exitHalo = new THREE.Sprite(exitHaloMat);
+    exitHalo.position.set(0, 0, -0.14);
+    exitHalo.scale.set(0.62, 0.30, 1);
+    plumeRig.add(exitHalo);
+
+    // 3 Supersonic Mach Shock Diamonds spaced down the -Z exhaust axis
+    const machDiamonds = [];
+    for (let m = 0; m < 3; m++) {
+      const mdMat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: m === 0 ? 0xf0fcff : 0x7dd3fc,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const mdSp = new THREE.Sprite(mdMat);
+      const baseZ = -(0.52 + m * 0.68);
+      const baseSize = 0.28 - m * 0.05;
+      mdSp.position.set(0, 0, baseZ);
+      mdSp.scale.set(baseSize * 1.45, baseSize * 0.62, 1);
+      plumeRig.add(mdSp);
+      machDiamonds.push({ sprite: mdSp, mat: mdMat, baseZ, baseSize });
+    }
+
+    plasmaThrusters.push({
+      upperPaddle,
+      lowerPaddle,
+      plumeRig,
+      outerPlumeMat,
+      innerPlumeMat,
+      exitHaloMat,
+      machDiamonds
+    });
+  });
+
+  const jetThrusterLight = new THREE.PointLight(0x38bdf8, 0.0, 9.5, 2.0);
+  jetThrusterLight.position.set(0, 0.04, -2.15);
+  droneRig.add(jetThrusterLight);
+
+  // --------------------------------------------------------------------------
   // 4G. Active Stealth Aerodynamic Speedbrake System (Dorsal Clam-Shell Brake
   //     + Hydraulic Actuator Struts + Twin Inboard Wing Spoileron Airbrakes)
   //     Pure Zero-Gravity Orbital Belly (NO Wheeled Landing Gear!)
@@ -1242,7 +1498,6 @@ export function createAeroDrone({ scene }) {
   dorsalBrakeWell.position.set(0.0, 0.178, -0.78);
   droneRig.add(dorsalBrakeWell);
 
-  // Subtle internal amber-cyan hydraulic pressure light inside the speedbrake bay
   const brakeBayLedMat = new THREE.MeshStandardMaterial({
     color: 0xd0f4ff,
     emissive: new THREE.Color(0x38bdf8),
@@ -1256,9 +1511,8 @@ export function createAeroDrone({ scene }) {
   brakeBayStrip.position.set(0.0, 0.184, -0.76);
   droneRig.add(brakeBayStrip);
 
-  // Hinged Faceted Stealth Dorsal Speedbrake Panel (pitches UP into oncoming wind!)
   const dorsalAirbrakePivot = new THREE.Group();
-  dorsalAirbrakePivot.position.set(0.0, 0.194, -0.48); // Forward hinge -> rear edge lifts upward!
+  dorsalAirbrakePivot.position.set(0.0, 0.194, -0.48);
   droneRig.add(dorsalAirbrakePivot);
 
   const dorsalBrakeGeo = createStealthDiamondAirfoilGeo(
@@ -1271,7 +1525,6 @@ export function createAeroDrone({ scene }) {
   );
   dorsalAirbrakePivot.add(new THREE.Mesh(dorsalBrakeGeo, matTitaniumDark));
 
-  // Dual Titanium Hydraulic Actuator Pistons visible under the lifted dorsal brake
   const dorsalPistons = [];
   [-0.095, 0.095].forEach((px) => {
     const piston = new THREE.Mesh(
@@ -1285,7 +1538,6 @@ export function createAeroDrone({ scene }) {
     dorsalPistons.push(piston);
   });
 
-  // Twin Flush Wing-Root Stealth Spoileron Airbrakes (lift up into airflow during flare/deceleration!)
   const wingAirbrakes = [];
   [-1, 1].forEach((side) => {
     const wbPivot = new THREE.Group();
@@ -1319,7 +1571,6 @@ export function createAeroDrone({ scene }) {
   aeroImpactGroup.scale.setScalar(0.0001);
   droneRig.add(aeroImpactGroup);
 
-  // 1. Over-Wing Low-Pressure LERX Condensation Vapor Sheets (cling over swept chines!)
   const wingVaporSheets = [];
   [-1, 1].forEach((side) => {
     const vMat = new THREE.MeshBasicMaterial({
@@ -1340,7 +1591,6 @@ export function createAeroDrone({ scene }) {
     wingVaporSheets.push({ mesh: vMesh, mat: vMat, side });
   });
 
-  // 2. Turbulent Airbrake Shedding Vapor & Snow-Mist Plumes directly behind lifted speedbrakes
   const brakeMistCount = 18;
   const brakeMistPuffs = [];
   for (let bm = 0; bm < brakeMistCount; bm++) {
@@ -1359,18 +1609,17 @@ export function createAeroDrone({ scene }) {
     brakeMistPuffs.push({
       sprite: sp,
       mat: bmMat,
-      lane: bm % 3, // 0 = center dorsal airbrake, 1 = port spoileron, 2 = stbd spoileron
+      lane: bm % 3,
       phase: bm / brakeMistCount,
-      jitterX: (Math.sin(bm * 17.3) * 0.5),
-      jitterY: (Math.cos(bm * 23.1) * 0.5),
+      jitterX: Math.sin(bm * 17.3) * 0.5,
+      jitterY: Math.cos(bm * 23.1) * 0.5,
       speed: 2.1 + (bm % 5) * 0.34
     });
   }
 
-  // 3. Oncoming High-Speed Aerodynamic Wind-Shear Streamlines Flowing Over Stealth Hull
   const windStreakCount = 34;
   const windStreakGeo = new THREE.PlaneGeometry(0.11, 2.35);
-  windStreakGeo.rotateX(Math.PI / 2); // Align lengthwise along local Z (nose +Z -> tail -Z)
+  windStreakGeo.rotateX(Math.PI / 2);
   const windStreakMat = new THREE.MeshBasicMaterial({
     map: aeroStreakTex,
     color: 0xe6f4ff,
@@ -1387,8 +1636,8 @@ export function createAeroDrone({ scene }) {
 
   const windSeeds = [];
   for (let wi = 0; wi < windStreakCount; wi++) {
-    const s = (wi % 2 === 0 ? 1 : -1);
-    const spanFrac = ((wi * 0.6180339) % 1.0);
+    const s = wi % 2 === 0 ? 1 : -1;
+    const spanFrac = (wi * 0.6180339) % 1.0;
     windSeeds.push({
       side: s,
       baseX: s * (0.24 + spanFrac * 1.92),
@@ -1400,7 +1649,6 @@ export function createAeroDrone({ scene }) {
   }
   const windDummy = new THREE.Object3D();
 
-  // 4. Blowing Alpine Snow-Mist Impact Particles Colliding & Deflecting Over Nose/Wings/Airbrake
   const snowImpactCount = 46;
   const snowImpactGeo = new THREE.PlaneGeometry(0.28, 0.28);
   const snowImpactMat = new THREE.MeshBasicMaterial({
@@ -1419,8 +1667,8 @@ export function createAeroDrone({ scene }) {
 
   const snowSeeds = [];
   for (let si = 0; si < snowImpactCount; si++) {
-    const s = (si % 2 === 0 ? 1 : -1);
-    const rNorm = ((si * 0.754877) % 1.0);
+    const s = si % 2 === 0 ? 1 : -1;
+    const rNorm = (si * 0.754877) % 1.0;
     snowSeeds.push({
       side: s,
       xOff: s * (0.08 + rNorm * 1.85),
@@ -1432,7 +1680,7 @@ export function createAeroDrone({ scene }) {
   }
 
   // --------------------------------------------------------------------------
-  // 4I. Flush Stealth RCS Vernier Thrusters, Dynamic Lights & Runtime Pools
+  // 4I. Flush Stealth RCS Vernier Thrusters, IMAX-Balanced Local Lights & Pools
   // --------------------------------------------------------------------------
   const rcsPorts = [];
   const rcsPositions = [
@@ -1457,20 +1705,23 @@ export function createAeroDrone({ scene }) {
     rcsPorts.push({ sprite: rpSp, mat: rpMat, phase: rc * 1.65 });
   }
 
-  const droneAmbientLight = new THREE.PointLight(0x7cb2e8, 0.44, 6.2, 2.0);
-  droneAmbientLight.position.set(0, -0.68, 0.10);
+  // Subtle local under-hull bounce light (restrained so it never flattens IMAX sun shadows!)
+  const droneAmbientLight = new THREE.PointLight(0x7cb2e8, 0.32, 5.8, 2.0);
+  droneAmbientLight.position.set(0, -0.72, 0.10);
   droneRig.add(droneAmbientLight);
 
-  const droneFrontLight = new THREE.PointLight(0x22d3ee, 0.54, 4.2, 2.0);
+  const droneFrontLight = new THREE.PointLight(0x22d3ee, 0.46, 3.8, 2.0);
   droneFrontLight.position.set(0, 0.16, 1.56);
   droneRig.add(droneFrontLight);
 
-  const droneTailLight = new THREE.PointLight(0x38bdf8, 0.48, 4.0, 2.0);
+  const droneTailLight = new THREE.PointLight(0x38bdf8, 0.40, 3.8, 2.0);
   droneTailLight.position.set(0, 0.10, -1.68);
   droneRig.add(droneTailLight);
 
+  // Only opaque structural airframe meshes cast & receive crisp 2048px shadows
+  // (keeps transparent plasma plumes & aero vapor sheets artifact-free on WebGPU!)
   droneRig.traverse((obj) => {
-    if (obj && obj.isMesh) {
+    if (obj && obj.isMesh && !obj.isInstancedMesh && obj.material && !obj.material.transparent) {
       obj.castShadow = true;
       obj.receiveShadow = true;
     }
@@ -1534,11 +1785,6 @@ export function createAeroDrone({ scene }) {
   const tpsColorPeak = new THREE.Color(0xffa95c);
   const tpsWorkingColor = new THREE.Color();
 
-  /**
-   * Drives the dual-mode stealth propulsion, variable-sweep cranked-kite wings,
-   * flush sawtooth DSI dorsal intakes, active stealth airbrakes + split V-tail
-   * decelerons, aerodynamic snow-mist/airflow impact VFX, and RCC thermal glow.
-   */
   function setPropulsionState(
     jetPower,
     propBlend,
@@ -1569,7 +1815,7 @@ export function createAeroDrone({ scene }) {
       mw.pivot.rotation.y = mw.side * (0.40 * (1.0 - morphEase) - 0.04 * morphEase);
     }
 
-    // 2. Live Aerodynamic Control Surfaces + Split V-Tail Space-Shuttle Deceleration Braking
+    // 2. Live Aerodynamic Control Surfaces + Split V-Tail Deceleration Braking
     for (let e = 0; e < controlElevons.length; e++) {
       const ev = controlElevons[e];
       const rollDeflect = bankRad * ev.side * 0.55;
@@ -1577,37 +1823,33 @@ export function createAeroDrone({ scene }) {
         pitchRad < -0.15
           ? Math.max(-0.42, pitchRad * 0.58)
           : (pitchRad - 0.10) * 0.42;
-      // Subtle upward trailing-edge trim counterbalance when dorsal airbrake opens
       const brakeTrim = -brakeEase * 0.14;
       ev.pivot.rotation.x = Math.max(-0.44, Math.min(0.36, rollDeflect + pitchDeflect + brakeTrim));
     }
     for (let v = 0; v < vTailRudders.length; v++) {
       const vr = vTailRudders[v];
-      // Symmetrical outward toe-out split-rudder airbraking + live yaw/roll trim
       const splitBrake = vr.side * brakeEase * 0.36;
       vr.pivot.rotation.y = Math.max(-0.46, Math.min(0.46, bankRad * 0.44 + splitBrake));
     }
 
     // 2B. Active Stealth Dorsal Clamshell Airbrake + Twin Wing-Root Spoileron Airbrakes
-    //     Dorsal panel hinges at its front edge -> negative X rotation lifts rear up into wind!
-    dorsalAirbrakePivot.rotation.x = -brakeEase * 0.84; // Up to ~48° aerodynamic braking drag!
+    dorsalAirbrakePivot.rotation.x = -brakeEase * 0.84;
     brakeBayLedMat.emissiveIntensity = brakeEase * 1.45;
     for (let pi = 0; pi < dorsalPistons.length; pi++) {
       dorsalPistons[pi].scale.set(1.0, Math.max(0.001, brakeEase * 1.15), 1.0);
       dorsalPistons[pi].position.y = 0.184 + brakeEase * 0.135;
     }
     for (let wb = 0; wb < wingAirbrakes.length; wb++) {
-      // Lift wing-root spoileron airbrakes up to ~40° into oncoming alpine airflow
       wingAirbrakes[wb].pivot.rotation.x = -brakeEase * 0.70;
     }
 
-    // 3. Flush Sawtooth DSI Dorsal Air-Breathing Intakes (open as Valkyrie enters atmosphere)
+    // 3. Flush Sawtooth DSI Dorsal Air-Breathing Intakes (WebGPU-safe scale-fade)
     for (let d = 0; d < dorsalIntakes.length; d++) {
       const di = dorsalIntakes[d];
       di.doorPivot.rotation.x = -morphEase * 0.44;
       di.angle += 0.34 * morphEase;
       di.fanDisc.rotation.z = di.angle * di.side;
-      di.intakeLed.visible = morphEase > 0.08;
+      di.intakeLed.scale.setScalar(morphEase > 0.08 ? 1.0 : 0.0001);
     }
 
     // 3B. Aerodynamic Airflow, Over-Wing LERX Vapor & Snow-Mist Impact VFX
@@ -1615,7 +1857,6 @@ export function createAeroDrone({ scene }) {
     if (effectiveFlow > 0.015 && pb > 0.12) {
       aeroImpactGroup.scale.setScalar(1.0);
 
-      // Over-wing low-pressure condensation mist (stronger during braking & G-load banking!)
       const vaporAlpha = Math.min(
         0.46,
         (brakeEase * 0.30 + Math.abs(bankRad) * 0.35 + aeroWind * 0.18) * pb * visFactor
@@ -1627,7 +1868,6 @@ export function createAeroDrone({ scene }) {
         sheet.mesh.scale.set(0.86 + brakeEase * 0.24, 0.82 + effectiveFlow * 0.28, 1.0);
       }
 
-      // Billowing turbulent mist vortex shedding off lifted dorsal airbrake & wing spoilerons
       const brakeWakeVis = Math.max(brakeEase, aeroWind * 0.42) * pb * visFactor;
       for (let bm = 0; bm < brakeMistCount; bm++) {
         const pf = brakeMistPuffs[bm];
@@ -1636,7 +1876,6 @@ export function createAeroDrone({ scene }) {
         const originY = pf.lane === 0 ? 0.32 + brakeEase * 0.18 : 0.14 + brakeEase * 0.14;
         const originZ = pf.lane === 0 ? -0.74 : -0.68;
 
-        // Sweep backward & upward over the braking surfaces into expanding turbulent eddies
         const expand = 0.14 + life * 0.85;
         pf.sprite.position.set(
           originX + pf.jitterX * expand,
@@ -1649,14 +1888,12 @@ export function createAeroDrone({ scene }) {
         pf.mat.opacity = env * 0.30 * brakeWakeVis;
       }
 
-      // High-speed aerodynamic wind streamlines hugging stealth nose -> chines -> over airbrake!
       windStreakMat.opacity = Math.min(0.42, (0.14 + aeroWind * 0.20 + brakeEase * 0.18) * pb * visFactor);
       for (let wi = 0; wi < windStreakCount; wi++) {
         const ws = windSeeds[wi];
-        const uCycle = (ws.phase + t * ws.speed) % 1.0; // 0 = ahead of nose (+Z), 1 = aft wake (-Z)
+        const uCycle = (ws.phase + t * ws.speed) % 1.0;
         const zPos = 2.85 - uCycle * 6.4;
 
-        // Physically deflect airflow outward around nose chine & upward over deployed dorsal airbrake!
         const chineDeflect = Math.exp(-Math.pow((zPos - 0.6) / 1.4, 2.0)) * 0.24 * ws.side;
         const brakeUpwash =
           Math.abs(ws.baseX) < 1.15
@@ -1680,13 +1917,11 @@ export function createAeroDrone({ scene }) {
       }
       windStreakMesh.instanceMatrix.needsUpdate = true;
 
-      // Blowing alpine snow-mist colliding with leading edges & rebounding over airbrake
       snowImpactMat.opacity = Math.min(0.46, (0.12 + aeroWind * 0.28 + brakeEase * 0.22) * pb * visFactor);
       for (let si = 0; si < snowImpactCount; si++) {
         const sn = snowSeeds[si];
         const uCycle = (sn.phase + t * sn.speed) % 1.0;
         const zPos = 2.6 - uCycle * 5.8;
-        // Impact splash deflection when hitting wing leading edges (z ~ 0.2..-0.7)
         const hitZone = Math.exp(-Math.pow((zPos + 0.15) / 0.95, 2.0));
         const sprayX = sn.xOff + sn.side * hitZone * (0.28 + brakeEase * 0.32);
         const sprayY = sn.yOff + hitZone * (0.16 + brakeEase * 0.42) + (uCycle * uCycle * 0.18);
@@ -1709,7 +1944,6 @@ export function createAeroDrone({ scene }) {
     }
 
     // 4. Photorealistic Blackbody Carbon-Carbon TPS Heat-Shield Glow (700°C -> 1,800°C)
-    //    Shifts physically from dark cherry crimson -> fiery orange -> luminous pale gold
     if (heat > 0.01) {
       if (heat < 0.55) {
         tpsWorkingColor.lerpColors(tpsColorCool, tpsColorMid, heat / 0.55);
@@ -1729,7 +1963,7 @@ export function createAeroDrone({ scene }) {
     const cruiseCore = pb * 0.30 * visFactor;
     const effectiveBurn = Math.max(jp, cruiseCore);
     matPlasmaCore.emissiveIntensity = (0.35 + effectiveBurn * 3.4) * visFactor;
-    jetThrusterLight.intensity = jp * 2.6 + cruiseCore * 0.85;
+    jetThrusterLight.intensity = jp * 2.4 + cruiseCore * 0.78;
 
     const pitchVec = Math.max(-0.18, Math.min(0.18, (pitchRad - 0.14) * 0.42));
     const throttleOpen = effectiveBurn * 0.08;
@@ -1743,12 +1977,10 @@ export function createAeroDrone({ scene }) {
 
       for (let i = 0; i < plasmaThrusters.length; i++) {
         const pt = plasmaThrusters[i];
-        // Articulate 2D stealth upper & lower thrust-vectoring paddles cleanly
         pt.upperPaddle.rotation.x = pitchVec + throttleOpen;
         pt.lowerPaddle.rotation.x = pitchVec - throttleOpen;
         pt.plumeRig.rotation.x = pitchVec;
 
-        // Keep 2D plasma ribbon flat & aligned to rectangular stealth nozzle (NO Z spin!)
         pt.plumeRig.scale.set(wScale, hScale, lenScale);
 
         pt.outerPlumeMat.opacity = (0.54 * jp + 0.32 * cruiseCore) * visFactor;
@@ -1779,7 +2011,7 @@ export function createAeroDrone({ scene }) {
       }
     }
 
-    // 6. Subtle Cold-Gas RCS Vernier Micro-Puffs in Vacuum (when pb < 0.3)
+    // 6. Subtle Cold-Gas RCS Vernier Micro-Puffs in Vacuum
     const rcsActive = (1.0 - morphEase) * (0.15 + jp * 0.35) * visFactor;
     for (let r = 0; r < rcsPorts.length; r++) {
       const rp = rcsPorts[r];
@@ -1807,11 +2039,11 @@ export function createAeroDrone({ scene }) {
         droneLastTrailDist = 0;
 
         if (isPlasmaMode) {
-          // Spawn ionized plasma slipstream strictly behind the rear (-Z) aerospike nozzles
           const slot = trailSprites[trailCursor];
           trailCursor = (trailCursor + 1) % TRAIL_POOL_SIZE;
           slot.life = 0.58;
           slot.maxLife = 0.58;
+          slot.isPlasma = true;
 
           tmpBackDir.set(0, 0, -1).applyQuaternion(droneRig.quaternion);
           tmpTrailSpawn.copy(droneRig.position).addScaledVector(tmpBackDir, 1.95);
@@ -1823,7 +2055,6 @@ export function createAeroDrone({ scene }) {
           slot.mat.color.setHex(0x68d8ff);
           slot.sprite.scale.setScalar(0.44);
         } else {
-          // Spawn delicate high-altitude Wingtip Condensation Vortex Threads over Mount Everest!
           const tipMarker = wingtipMarkers[wingtipToggle % wingtipMarkers.length];
           wingtipToggle++;
           tipMarker.getWorldPosition(tmpTrailSpawn);
@@ -1886,8 +2117,8 @@ export function createAeroDrone({ scene }) {
       const scK = (0.92 + pulseK * 0.20) * Math.max(0.001, visFactor);
       gs.sprite.scale.set(gs.baseSx * scK, gs.baseSy * scK, 1);
     }
-    droneFrontLight.intensity = 0.54 * visFactor;
-    droneTailLight.intensity = 0.48 * visFactor;
+    droneFrontLight.intensity = 0.46 * visFactor;
+    droneTailLight.intensity = 0.40 * visFactor;
   }
 
   // --------------------------------------------------------------------------
@@ -1909,8 +2140,9 @@ export function createAeroDrone({ scene }) {
     droneRig.position.copy(idlePose.dronePos);
     droneRig.rotation.set(idlePose.droneRotX, idlePose.droneRotY, idlePose.droneRotZ);
 
-    droneAmbientLight.color.setHex(isSpaceDock ? 0x38bdf8 : 0x88bce8);
-    droneAmbientLight.intensity = isSpaceDock ? 0.62 : 0.44;
+    // Subtle Launch Bay floor bounce (keeps vacuum sunlight contrast crisp!)
+    droneAmbientLight.color.setHex(isSpaceDock ? 0x38bdf8 : 0x8ab8e6);
+    droneAmbientLight.intensity = isSpaceDock ? 0.44 : 0.32;
 
     for (let rc = 0; rc < cloudRushPlanes.length; rc++) {
       cloudRushPlanes[rc].scale.setScalar(0.0001);
@@ -1920,8 +2152,8 @@ export function createAeroDrone({ scene }) {
   }
 
   // --------------------------------------------------------------------------
-  // 4L. Phase A2 — Orbital Release -> Rear (-Z) Plasma Burn -> Blazing Descent
-  //                (Incandescent TPS Belly) -> Variable-Sweep Wing Deployment
+  // 4L. Phase A2 — Orbital Release -> Rear (-Z) Plasma Burn -> NASA High-AoA
+  //                Re-Entry -> Low-G Aerobraking Flare -> Everest Approach
   // --------------------------------------------------------------------------
   function updateTakeoffPose({ dt, t, takeoffData, camPos }) {
     studioGroup.visible = true;
@@ -1978,16 +2210,17 @@ export function createAeroDrone({ scene }) {
       }
     }
 
-    // Dynamic ambient under-glow: plasma cyan -> fiery re-entry amber -> Everest snow bounce
-    if (reentryHeat > 0.15) {
-      droneAmbientLight.color.setHex(0xff8c42);
-      droneAmbientLight.intensity = 0.65 + reentryHeat * 0.95;
+    // Dual-Tone IMAX under-hull light:
+    //   Re-Entry: incandescent plasma under-bounce -> Space: cool Earthshine -> Everest: snow bounce
+    if (reentryHeat > 0.12) {
+      droneAmbientLight.color.setHex(0xff7e30);
+      droneAmbientLight.intensity = 0.42 + reentryHeat * 0.86;
     } else if (jetPower > 0.2) {
-      droneAmbientLight.color.setHex(0x38bdf8);
-      droneAmbientLight.intensity = 0.55 + jetPower * 0.45;
+      droneAmbientLight.color.setHex(0x3894e8);
+      droneAmbientLight.intensity = 0.36 + jetPower * 0.34;
     } else {
-      droneAmbientLight.color.setHex(0x88bce8);
-      droneAmbientLight.intensity = 0.44;
+      droneAmbientLight.color.setHex(0x8ab8e6);
+      droneAmbientLight.intensity = 0.32;
     }
 
     updateTrailPool({
@@ -2064,10 +2297,10 @@ export function createAeroDrone({ scene }) {
 
     if (auroraEnv > 0.25) {
       droneAmbientLight.color.setHex(0x5eead4);
-      droneAmbientLight.intensity = 0.64 * visFactor;
+      droneAmbientLight.intensity = 0.56 * visFactor;
     } else {
-      droneAmbientLight.color.setHex(0x88bce8);
-      droneAmbientLight.intensity = 0.44 * visFactor;
+      droneAmbientLight.color.setHex(0x8ab8e6);
+      droneAmbientLight.intensity = 0.34 * visFactor;
     }
 
     const jumpReset = droneSmoothPos.distanceTo(droneWorldPos) > 18.0;
@@ -2083,8 +2316,6 @@ export function createAeroDrone({ scene }) {
     droneSmoothBank += (targetBank - droneSmoothBank) * (1 - Math.exp(-dt * 5.2));
     droneSmoothPitch += (targetPitch - droneSmoothPitch) * (1 - Math.exp(-dt * 5.2));
 
-    // Wings fully deployed in atmospheric flight; dynamic aerodynamic airbraking
-    // & alpine wind/snow-mist washing over the airframe during Everest turns & fly-by!
     const auroraBoost = activeShot === 'impact' ? 0.55 : 0.0;
     const dynamicBrake =
       activeShot === 'impact'
@@ -2121,7 +2352,6 @@ export function createAeroDrone({ scene }) {
 
     droneRig.scale.setScalar(Math.max(0.0001, droneScaleTarget));
 
-    // Crisp atmospheric wingtip condensation trails over Mount Everest
     updateTrailPool({
       dt,
       spawnActive: visFactor > 0.35 && activeShot !== 'fpv',
@@ -2177,3 +2407,4 @@ export function createAeroDrone({ scene }) {
     dispose
   };
 }
+```
