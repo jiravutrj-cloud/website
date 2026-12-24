@@ -855,19 +855,6 @@ export function createAeroDrone({ scene }) {
     envMapIntensity: 1.18
   });
 
-  const matChromeStrut = new THREE.MeshStandardMaterial({
-    color: 0xcbd5e1,
-    roughness: 0.12,
-    metalness: 0.96,
-    envMapIntensity: 1.35
-  });
-
-  const matRubberTire = new THREE.MeshStandardMaterial({
-    color: 0x14171e,
-    roughness: 0.88,
-    metalness: 0.08
-  });
-
   const matSensorCanopy = new THREE.MeshPhysicalMaterial({
     color: 0x050912,
     roughness: 0.06,
@@ -1452,170 +1439,26 @@ export function createAeroDrone({ scene }) {
   droneRig.add(jetThrusterLight);
 
   // --------------------------------------------------------------------------
-  // 4G. Retractable Aerospace Tricycle Landing Gear (Folds Flush Inside Belly)
+  // 4G. Pure Zero-Gravity Orbital Belly (NO Wheeled Landing Gear!)
+  //     Clean, uninterrupted hexagonal RCC thermal belly suited for orbital
+  //     magnetic docking & hypersonic atmospheric re-entry.
   // --------------------------------------------------------------------------
-  const landingGear = [];
-  const gearSpecs = [
-    { x:  0.00, y: -0.075, z:  1.04, isNose: true },
-    { x: -0.54, y: -0.070, z: -0.34, isNose: false },
-    { x:  0.54, y: -0.070, z: -0.34, isNose: false }
-  ];
-
-  for (let gi = 0; gi < gearSpecs.length; gi++) {
-    const gs = gearSpecs[gi];
-    const pivot = new THREE.Group();
-    pivot.position.set(gs.x, gs.y, gs.z);
-    droneRig.add(pivot);
-
-    const strutLen = gs.isNose ? 0.34 : 0.36;
-    const upperStrut = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.024, 0.022, strutLen * 0.62, 10),
-      matTitaniumDark
-    );
-    upperStrut.position.y = -strutLen * 0.30;
-    pivot.add(upperStrut);
-
-    const piston = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.016, 0.016, strutLen * 0.52, 10),
-      matChromeStrut
-    );
-    piston.position.y = -strutLen * 0.72;
-    pivot.add(piston);
-
-    const scissor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.020, 0.075, 0.046),
-      matTitaniumDark
-    );
-    scissor.position.set(0, -strutLen * 0.66, -0.026);
-    pivot.add(scissor);
-
-    const wheelR = gs.isNose ? 0.060 : 0.078;
-    const wheelW = gs.isNose ? 0.028 : 0.036;
-    const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 16);
-    wheelGeo.rotateZ(Math.PI / 2);
-
-    [-1, 1].forEach((ws) => {
-      const tire = new THREE.Mesh(wheelGeo, matRubberTire);
-      tire.position.set(ws * (wheelW * 0.72), -strutLen, 0);
-      pivot.add(tire);
-    });
-
-    landingGear.push({ pivot, isNose: gs.isNose });
-  }
 
   // --------------------------------------------------------------------------
   // 4H. Flush Stealth RCS Vernier Thrusters (NO Under-Chin Camera Pod!)
   // --------------------------------------------------------------------------
-  const rcsPorts = [];
-  [
-    { x: -0.26, y:  0.015, z: 1.38 },
-    { x:  0.26, y:  0.015, z: 1.38 },
-    { x: -0.26, y: -0.035, z: 1.38 },
-    { x:  0.26, y: -0.035, z: 1.38 }
-  ].forEach((rp) => {
-    const port = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.016, 0.036), matInconelNozzle);
-    port.position.set(rp.x, rp.y, rp.z);
-    droneRig.add(port);
-
-    const puffMat = new THREE.SpriteMaterial({
-      map: glowTex,
-      color: 0xdcf4ff,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const puff = new THREE.Sprite(puffMat);
-    puff.position.set(rp.x + Math.sign(rp.x) * 0.09, rp.y, rp.z);
-    puff.scale.set(0.28, 0.11, 1);
-    droneRig.add(puff);
-    rcsPorts.push({ puff, mat: puffMat, phase: Math.random() * 6.28 });
-  });
-
-  // Compact On-Craft Rim & Status Lights
-  const droneAmbientLight = new THREE.PointLight(0x7cb2e8, 0.44, 6.0, 2.0);
-  droneAmbientLight.position.set(0, -0.72, 0.10);
-  droneRig.add(droneAmbientLight);
-
-  const droneFrontLight = new THREE.PointLight(0x22d3ee, 0.54, 4.0, 2.0);
-  droneFrontLight.position.set(0, 0.14, 1.66);
-  droneRig.add(droneFrontLight);
-
-  const droneTailLight = new THREE.PointLight(0x38bdf8, 0.48, 4.2, 2.0);
-  droneTailLight.position.set(0, 0.16, -1.78);
-  droneRig.add(droneTailLight);
-
-  // Cast shadows only on opaque airframe meshes (keep additive plumes shadow-free!)
-  droneRig.traverse((obj) => {
-    if (obj && obj.isMesh) {
-      const isTransparentFx = obj.material && obj.material.transparent;
-      obj.castShadow = !isTransparentFx;
-      obj.receiveShadow = !isTransparentFx;
-    }
-  });
-
-  // --------------------------------------------------------------------------
-  // 4I. WebGPU-Safe Wingtip Contrail / Ion Wake Pool & Kinematics State
-  //     (Permanently Mounted — Zero Mid-Flight Render-List Rebuilds!)
-  // --------------------------------------------------------------------------
-  const trailGroup = new THREE.Group();
-  trailGroup.visible = true;
-  scene.add(trailGroup);
-
-  const TRAIL_POOL_SIZE = 48;
-  const trailSprites = [];
-  let trailCursor = 0;
-  let wingtipToggle = 0;
-
-  for (let i = 0; i < TRAIL_POOL_SIZE; i++) {
-    const spMat = new THREE.SpriteMaterial({
-      map: glowTex,
-      color: 0xd6ecff,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const sp = new THREE.Sprite(spMat);
-    sp.visible = true;
-    sp.position.set(0, -9999, 0);
-    sp.scale.setScalar(0.0001);
-    trailGroup.add(sp);
-    trailSprites.push({ sprite: sp, mat: spMat, life: 0.0, maxLife: 0.95 });
-  }
-
-  // Initialize Valkyrie directly at Orbital Launch Bay 01 coordinates
-  const droneSmoothPos = new THREE.Vector3(0.0, 260.0, 260.0);
-  const droneSmoothLook = new THREE.Vector3(0.0, 259.5, 232.0);
-  const droneLastTrailPos = droneSmoothPos.clone();
-  const droneDummy = new THREE.Object3D();
-  const tmpTrailSpawn = new THREE.Vector3();
-  const tmpBackDir = new THREE.Vector3();
-
-  let droneSmoothBank = 0.0;
-  let droneSmoothPitch = 0.10;
-  let droneLastTrailDist = 0.0;
-  let currentJetPower = 0.0;
-  let currentPropBlend = 0.0;
-
-  droneRig.position.copy(droneSmoothPos);
-  droneRig.rotation.set(0.03, 0.12, 0.0);
-  droneRig.scale.setScalar(0.88);
-
-  // --------------------------------------------------------------------------
-  // 4J. Aerospace Actuators: Gear, Variable-Sweep Stealth Wings, TPS Heat & 2D Jets
+  // 4J. Aerospace Actuators: Variable-Sweep Stealth Wings, Blackbody TPS Heat & 2D Jets
   // --------------------------------------------------------------------------
   function setSkidsRetract(retract01) {
-    const r = Math.max(0, Math.min(1, retract01));
-    const easeR = r * r * (3.0 - 2.0 * r);
-    for (let i = 0; i < landingGear.length; i++) {
-      const lg = landingGear[i];
-      // Fold tricycle gear cleanly rearward into flush hexagonal TPS belly bays
-      lg.pivot.rotation.x = -easeR * 1.56;
-      lg.pivot.position.y = (lg.isNose ? -0.075 : -0.070) + easeR * 0.06;
-      lg.pivot.scale.setScalar(Math.max(0.0001, 1.0 - easeR * 0.99));
-    }
+    // Pure orbital magnetic-dock spacecraft (no wheeled landing gear)
+    void retract01;
   }
+
+  // Reusable physical blackbody heat ramp colors (deep cherry -> fiery orange -> incandescent gold)
+  const tpsColorCool = new THREE.Color(0x6e1406);
+  const tpsColorMid = new THREE.Color(0xd94814);
+  const tpsColorPeak = new THREE.Color(0xffa95c);
+  const tpsWorkingColor = new THREE.Color();
 
   /**
    * Drives the dual-mode stealth propulsion, variable-sweep cranked-kite wings,
@@ -1662,22 +1505,22 @@ export function createAeroDrone({ scene }) {
     for (let v = 0; v < vTailRudders.length; v++) {
       const vr = vTailRudders[v];
       vr.pivot.rotation.y = Math.max(-0.28, Math.min(0.28, bankRad * 0.48));
+    // 4. Photorealistic Blackbody Carbon-Carbon TPS Heat-Shield Glow (700°C -> 1,800°C)
+    //    Shifts physically from dark cherry crimson -> fiery orange -> luminous pale gold
+    if (heat > 0.01) {
+      if (heat < 0.55) {
+        tpsWorkingColor.lerpColors(tpsColorCool, tpsColorMid, heat / 0.55);
+      } else {
+        tpsWorkingColor.lerpColors(tpsColorMid, tpsColorPeak, (heat - 0.55) / 0.45);
+      }
+      matTpsBelly.emissive.copy(tpsWorkingColor);
+      matRccLeadingEdge.emissive.copy(tpsWorkingColor);
+      matTpsBelly.emissiveIntensity = Math.pow(heat, 1.35) * 1.95;
+      matRccLeadingEdge.emissiveIntensity = Math.pow(heat, 1.25) * 1.65;
+    } else {
+      matTpsBelly.emissiveIntensity = 0.0;
+      matRccLeadingEdge.emissiveIntensity = 0.0;
     }
-
-    // 3. Flush Sawtooth DSI Dorsal Air-Breathing Intake Doors & Spinning Fans
-    for (let d = 0; d < dorsalIntakes.length; d++) {
-      const di = dorsalIntakes[d];
-      di.doorPivot.rotation.x = -morphEase * 0.36;
-      di.doorPivot.position.y = 0.038 - morphEase * 0.020;
-      di.angle += (0.04 + morphEase * 0.45) * di.side;
-      di.fanDisc.rotation.z = di.angle;
-      di.intakeLed.scale.setScalar(Math.max(0.0001, morphEase));
-    }
-
-    // 4. Incandescent Carbon-Carbon TPS Heat-Shield Belly & Leading Edges (1,800°C Re-Entry!)
-    //    Glows vibrantly from early atmospheric friction ignition through peak NASA High-AoA
-    matTpsBelly.emissiveIntensity = heat * 2.85;
-    matRccLeadingEdge.emissiveIntensity = heat * 2.45;
 
     // 5. Twin 2D Trapezoidal Stealth Vectoring Nozzles & Flat 2D Plasma Ribbon Plumes
     const cruiseCore = pb * 0.30 * visFactor;
