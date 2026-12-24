@@ -124,24 +124,24 @@ function syncTapVoiceHint() {
   chip.classList.toggle('is-visible', show);
 }
 
-function updateOrbitalTelemetryHUD(stage) {
+function updateOrbitalTelemetryHUD(stage, plasmaTempC = 0) {
   let lensStr = '40MM ORBITAL BAY • LAUNCH READY';
   let altStr = 'ALT 408 KM • SPACE DATA CENTER';
 
   if (stage === 'dock_release') {
     lensStr = '40MM LAUNCH BAY 01 • CLAMPS RELEASE';
     altStr = 'ALT 408 KM • ORBITAL CATAPULT';
-  } else if (stage === 'plasma_burn') {
-    lensStr = '44MM ORBITAL CHASE • PLASMA IGNITION';
-    altStr = 'MACH 18 • REAR -Z ION THRUSTERS';
+  } else if (stage === 'earth_plunge') {
+    lensStr = '35MM ORBIT • TO EARTH';
+    altStr = 'MACH 18.4 • REAR -Z PLASMA BURN';
   } else if (stage === 'reentry') {
-    lensStr = '48MM HYPERSONIC • ATMOSPHERIC RE-ENTRY';
-    altStr = 'ALT 68 KM • PLASMA BOW-SHOCK';
+    lensStr = '50MM PLASMA • BLAZING DESCENT';
+    altStr = `SHIELD ${Math.max(699, plasmaTempC).toLocaleString('en-US')}°C • MACH 18.4`;
   } else if (stage === 'prop_morph') {
-    lensStr = '44MM STRATOSPHERE • ROTOR DEPLOYMENT';
-    altStr = 'ALT 14 KM • JET → SCIMITAR ROTORS';
+    lensStr = '44MM STRATOSPHERE • ROTOR DEPLOY';
+    altStr = `SHIELD ${Math.max(420, plasmaTempC).toLocaleString('en-US')}°C • JET → ROTORS`;
   } else if (stage === 'everest_entry') {
-    lensStr = '40MM HIMALAYAN ENTRY • AERO-AI X1';
+    lensStr = '28MM SATELLITE • EVEREST ENTRY';
     altStr = 'ALT 7,400M • MOUNT EVEREST APPROACH';
   }
 
@@ -597,7 +597,9 @@ function animateLoop() {
         dronePos: drone.droneRig.position,
         droneQuat: drone.droneRig.quaternion,
         clampRetract: takeoffData.clampRetract,
+        plungeProgress: takeoffData.plungeProgress,
         reentryHeat: takeoffData.reentryHeat,
+        reentryBackdrop: takeoffData.reentryBackdrop,
         cloudBreach: takeoffData.cloudBreach,
         spaceFade: takeoffData.spaceFade
       });
@@ -609,8 +611,8 @@ function animateLoop() {
         reveal01: takeoffData.everestReveal
       });
 
-      // Blend lighting seamlessly: Orbital Cyan -> Re-Entry Warmth -> Everest Golden Alpenglow
-      const litSunset = Math.min(1.0, takeoffData.everestReveal + takeoffData.reentryHeat * 0.45);
+      // Blend lighting seamlessly: Orbital Cyan -> Fiery Golden Blazing Descent -> Everest Alpenglow
+      const litSunset = Math.min(1.0, takeoffData.everestReveal + takeoffData.reentryHeat * 0.95);
       const litAurora = takeoffData.spaceFade * 0.42;
       engine.updateActLighting({
         dronePos: drone.droneRig.position,
@@ -618,13 +620,13 @@ function animateLoop() {
         auroraEnv: litAurora
       });
 
-      updateOrbitalTelemetryHUD(takeoffData.takeoffStage);
+      updateOrbitalTelemetryHUD(takeoffData.takeoffStage, takeoffData.plasmaTempC);
       if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
 
       engine.renderFrame({
-        darkFactor: takeoffData.spaceFade * 0.36,
-        auroraEnv: takeoffData.reentryHeat * 0.28 + takeoffData.spaceFade * 0.18,
-        warmGrade: takeoffData.everestReveal * 0.92 + takeoffData.reentryHeat * 0.45
+        darkFactor: takeoffData.spaceFade * 0.34,
+        auroraEnv: takeoffData.spaceFade * 0.18,
+        warmGrade: Math.min(1.0, takeoffData.everestReveal * 0.92 + takeoffData.reentryBackdrop * 0.85)
       });
 
       if (u >= 1.0) {
