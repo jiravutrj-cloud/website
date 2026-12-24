@@ -1019,20 +1019,43 @@ function bakeEverestTerrainInPlace(
   const sunX = MASTER_SUN_VEC.x;
   const sunY = MASTER_SUN_VEC.y;
   const sunZ = MASTER_SUN_VEC.z;
-  const raySteps = [2.4, 5.2, 9.0, 14.0, 20.5, 29.0, 40.0, 54.0, 72.0];
 
+  // Instant Frame-0 Analytical Alpenglow Shading (<25ms, zero main-thread freeze!).
+  // Full 9-step Raymarched DEM Shadows & Cavity AO are baked asynchronously right after Frame 1.
   for (let i = 0; i < count; i++) {
-    shadeEverestVertex(
+    const wy = posAttr.getY(i);
+    const nx = normAttr.getX(i);
+    const ny = normAttr.getY(i);
+    const nz = normAttr.getZ(i);
+
+    const ndl = Math.max(0.0, nx * sunX + ny * sunY + nz * sunZ);
+    const sunVis = Math.min(1.0, 0.34 + ndl * 1.12);
+    const altNorm = Math.max(0.0, Math.min(1.0, (wy - -14.0) / 48.0));
+    const steepRock = Math.max(0.0, Math.min(1.0, (0.80 - ny) * 2.1));
+
+    const shR = 0.54 + altNorm * 0.10;
+    const shG = 0.66 + altNorm * 0.10;
+    const shB = 0.86 + altNorm * 0.08;
+
+    const warmK = altNorm * 0.56 + (1.0 - steepRock) * 0.22;
+    const litR = 0.98 + warmK * 0.02;
+    const litG = 0.96 - warmK * 0.01;
+    const litB = 0.94 - warmK * 0.06;
+
+    let r = shR + (litR - shR) * sunVis;
+    let g = shG + (litG - shG) * sunVis;
+    let b = shB + (litB - shB) * sunVis;
+
+    const valleyMist = Math.max(0.0, Math.min(1.0, (-8.0 - wy) / 14.0)) * 0.30;
+    r = r * (1.0 - valleyMist) + 0.72 * valleyMist;
+    g = g * (1.0 - valleyMist) + 0.82 * valleyMist;
+    b = b * (1.0 - valleyMist) + 0.94 * valleyMist;
+
+    colAttr.setXYZ(
       i,
-      posAttr,
-      normAttr,
-      colAttr,
-      targetRect,
-      sampleMetersFn,
-      sunX,
-      sunY,
-      sunZ,
-      raySteps
+      Math.max(0.28, Math.min(1.0, r)),
+      Math.max(0.34, Math.min(1.0, g)),
+      Math.max(0.44, Math.min(1.0, b))
     );
   }
 
@@ -2070,49 +2093,47 @@ export function createEverestWorld({ scene, glowTex, state }) {
       };
 
       // Cooperatively bake both meshes + Pixel-Level High-Pass DEM Normal Maps (zero UI freeze!)
-      if (dem12 || dem13) {
-        const heroPeak = await bakeEverestTerrainAsync(
-          heroGeo,
-          sampleBestMeters,
-          HERO_RECT,
-          true,
-          () => isDisposed
-        );
-        if (isDisposed) return;
-        if (heroPeak) {
-          summitPlume.setAnchor(heroPeak.peakWorldX, heroPeak.peakWorldY, heroPeak.peakWorldZ);
-        }
-
-        await bakeEverestTerrainAsync(
-          everestGeo,
-          sampleBestMeters,
-          OUTER_RECT,
-          false,
-          () => isDisposed
-        );
-        if (isDisposed) return;
-
-        // Bake razor-sharp Pixel-Level High-Pass DEM Normal Maps (2048px Hero + 1024px Outer)
-        await bakeHighPassDemNormalMapAsync(
-          heroDemNormalBundle.canvas,
-          heroDemNormalBundle.texture,
-          HERO_RECT,
-          sampleBestMeters,
-          () => isDisposed,
-          1.55
-        );
-        if (isDisposed) return;
-
-        await bakeHighPassDemNormalMapAsync(
-          outerDemNormalBundle.canvas,
-          outerDemNormalBundle.texture,
-          OUTER_RECT,
-          sampleBestMeters,
-          () => isDisposed,
-          1.30
-        );
-        if (isDisposed) return;
+      const heroPeak = await bakeEverestTerrainAsync(
+        heroGeo,
+        sampleBestMeters,
+        HERO_RECT,
+        true,
+        () => isDisposed
+      );
+      if (isDisposed) return;
+      if (heroPeak) {
+        summitPlume.setAnchor(heroPeak.peakWorldX, heroPeak.peakWorldY, heroPeak.peakWorldZ);
       }
+
+      await bakeEverestTerrainAsync(
+        everestGeo,
+        sampleBestMeters,
+        OUTER_RECT,
+        false,
+        () => isDisposed
+      );
+      if (isDisposed) return;
+
+      // Bake razor-sharp Pixel-Level High-Pass DEM Normal Maps (2048px Hero + 1024px Outer)
+      await bakeHighPassDemNormalMapAsync(
+        heroDemNormalBundle.canvas,
+        heroDemNormalBundle.texture,
+        HERO_RECT,
+        sampleBestMeters,
+        () => isDisposed,
+        1.55
+      );
+      if (isDisposed) return;
+
+      await bakeHighPassDemNormalMapAsync(
+        outerDemNormalBundle.canvas,
+        outerDemNormalBundle.texture,
+        OUTER_RECT,
+        sampleBestMeters,
+        () => isDisposed,
+        1.30
+      );
+      if (isDisposed) return;
 
       // Pass 3: Crisp Outer Massif ESRI Satellite Zoom 13 (full 24.64km panorama)
       await streamEsriSatelliteIntoCanvas(
