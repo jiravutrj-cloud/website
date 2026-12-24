@@ -67,6 +67,8 @@ let smoothDt = 0.016;
 let smoothCruiseSpeed = 0.024;
 let toastTimer = null;
 let rafId = null;
+let nongNamFiredThisRun = false;
+let nongNamQueuedByVoice = false;
 
 // ============================================================================
 // 2. NON-BLOCKING TOAST & BILINGUAL UI HELPERS
@@ -318,6 +320,9 @@ function triggerDroneTakeoff(withVoice = true) {
   state.takeoffClock = 0;
   state.takeoffDuration = ORBITAL_TAKEOFF_DURATION;
   state.kioskIdleSec = 0;
+  nongNamFiredThisRun = false;
+  nongNamQueuedByVoice = false;
+  drone?.resetNongNamFx?.();
 
   if (camDirector && drone) {
     camDirector.captureTakeoffStart(drone.droneRig.position);
@@ -353,6 +358,9 @@ function replayEverestFlight() {
   state.phase = 'cinema';
   state.autoFly = true;
   smoothCruiseSpeed = 0.023;
+  nongNamFiredThisRun = false;
+  nongNamQueuedByVoice = false;
+  drone?.resetNongNamFx?.();
   const initPose = camDirector.snapToCinemaStart(clock ? clock.elapsedTime : 0);
   drone.handoffToCinema(initPose.look);
   spaceWorld?.updateCinema();
@@ -628,11 +636,28 @@ function animateLoop() {
       updateOrbitalTelemetryUI(takeoffData);
       audio?.updateOrbitalLaunchAudio?.(takeoffData);
 
+      // Cue Nong Nam 3D right as snow-shear & mist slam into Valkyrie's open airbrakes
+      // (auto-triggers at Shot 5 Low-G Flare or immediately if already cued by AI voice!)
+      const airbrakeSnowActive =
+        takeoffData.airbrakeDeploy >= 0.28 && takeoffData.snowWindIntensity >= 0.35;
+      if (!nongNamFiredThisRun && airbrakeSnowActive && (nongNamQueuedByVoice || u >= 0.755)) {
+        nongNamFiredThisRun = true;
+        nongNamQueuedByVoice = false;
+        drone.triggerNongNamGlassSplat(engine.camera);
+      }
+
       if (mistVeil) mistVeil.style.opacity = takeoffData.mistOpacity.toFixed(3);
       engine.renderFrame({
         darkFactor: spaceLightWeight * 0.22,
         auroraEnv: 0.0,
         warmGrade: Math.max(takeoffData.everestReveal, takeoffData.reentryHeat * 0.65)
+      });
+
+      drone.updateNongNamScreenFx({
+        dt,
+        t,
+        camera: engine.camera,
+        onImpact: () => audio?.playNongNamSplatSfx?.()
       });
 
       if (u >= 1.0) {
@@ -733,6 +758,12 @@ function animateLoop() {
     engine.updateActLighting({
       dronePos: camFrame.showFlyingDrone ? droneTel.position : null,
       sunsetStr,
+      auroraEnv,
+      spaceMode: 0.0,
+      reentryHeat: 0.0,
+      darkFactor
+    });
+
     audio?.updateDroneFlightAudio(
       p,
       state.scrollVel,
@@ -740,6 +771,18 @@ function animateLoop() {
       camFrame.airbrakeDeploy,
       camFrame.snowWindIntensity
     );
+
+    // If AI voice mentions Nong Nam during Everest Fly-By airbraking, fire right on cue!
+    if (
+      !nongNamFiredThisRun &&
+      nongNamQueuedByVoice &&
+      p < 0.56 &&
+      camFrame.airbrakeDeploy >= 0.20
+    ) {
+      nongNamFiredThisRun = true;
+      nongNamQueuedByVoice = false;
+      drone.triggerNongNamGlassSplat(engine.camera);
+    }
 
     // 4. Update Aurora Corridor, Diamond Crystal Heart & 05 Portals Chamber
     const portalCarry = Math.max(0, Math.min(1, (p - 0.805) / 0.175));
@@ -763,6 +806,12 @@ function animateLoop() {
     updateStoryUI(p, droneTel);
     syncTapVoiceHint();
     engine.renderFrame({ darkFactor, auroraEnv, warmGrade: sunsetStr });
+    drone.updateNongNamScreenFx({
+      dt,
+      t,
+      camera: engine.camera,
+      onImpact: () => audio?.playNongNamSplatSfx?.()
+    });
   } catch (err) {
     console.warn('[organ cloud 2.0] Render frame warning:', err);
   }
@@ -1096,6 +1145,21 @@ async function bootPortalEngine() {
       onStateChange: () => {
         syncAudioBtn();
         syncTapVoiceHint();
+      },
+      onNongNamCue: () => {
+        if (nongNamFiredThisRun || !drone || !engine) return;
+        const uNow = state.takeoffDuration > 0 ? state.takeoffClock / state.takeoffDuration : 0;
+        const inSnowShearNow =
+          (state.phase === 'takeoff' && uNow >= 0.72) ||
+          (state.phase === 'cinema' && state.progress < 0.56);
+        if (inSnowShearNow) {
+          nongNamFiredThisRun = true;
+          nongNamQueuedByVoice = false;
+          drone.triggerNongNamGlassSplat(engine.camera);
+        } else {
+          // Arm Nong Nam to coalesce the instant Valkyrie opens airbrakes into the snow-shear!
+          nongNamQueuedByVoice = true;
+        }
       }
     });
 
