@@ -91,7 +91,11 @@ export function showEngineErrorBoundary(title, detail, lang = 'th', techReason =
   `;
   const retryBtn = document.getElementById('btnRetryWebGPU');
   if (retryBtn) {
-    retryBtn.addEventListener('click', () => window.location.reload());
+    retryBtn.addEventListener('click', () => {
+      const u = new URL(window.location.href);
+      u.searchParams.set('_cb', String(Date.now()));
+      window.location.replace(u.toString());
+    });
   }
 }
 
