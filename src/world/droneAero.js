@@ -1648,11 +1648,16 @@ export function createAeroDrone({ scene }) {
     }
 
     // 2. Live Aerodynamic Control Surfaces (Sawtooth Elevons + 52° V-Tail Ruddervators)
+    //    During authentic NASA High-AoA re-entry (pitchRad < -0.25), elevons deflect upward
+    //    as aerodynamic trim flaps to hold the 38° nose-up heat-shield attitude!
     for (let e = 0; e < controlElevons.length; e++) {
       const ev = controlElevons[e];
       const rollDeflect = bankRad * ev.side * 0.55;
-      const pitchDeflect = (pitchRad - 0.14) * 0.45;
-      ev.pivot.rotation.x = Math.max(-0.32, Math.min(0.32, rollDeflect + pitchDeflect));
+      const pitchDeflect =
+        pitchRad < -0.15
+          ? Math.max(-0.42, pitchRad * 0.58)
+          : (pitchRad - 0.14) * 0.45;
+      ev.pivot.rotation.x = Math.max(-0.42, Math.min(0.36, rollDeflect + pitchDeflect));
     }
     for (let v = 0; v < vTailRudders.length; v++) {
       const vr = vTailRudders[v];
@@ -1670,8 +1675,9 @@ export function createAeroDrone({ scene }) {
     }
 
     // 4. Incandescent Carbon-Carbon TPS Heat-Shield Belly & Leading Edges (1,800°C Re-Entry!)
-    matTpsBelly.emissiveIntensity = heat * 2.45;
-    matRccLeadingEdge.emissiveIntensity = heat * 2.15;
+    //    Glows vibrantly from early atmospheric friction ignition through peak NASA High-AoA
+    matTpsBelly.emissiveIntensity = heat * 2.85;
+    matRccLeadingEdge.emissiveIntensity = heat * 2.45;
 
     // 5. Twin 2D Trapezoidal Stealth Vectoring Nozzles & Flat 2D Plasma Ribbon Plumes
     const cruiseCore = pb * 0.30 * visFactor;
