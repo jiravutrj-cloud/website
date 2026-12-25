@@ -334,15 +334,18 @@ async function streamEsriEarthZoom(
   // Smooth Web Mercator polar-cap closure (> +85° Arctic ocean & < -85° Antarctic ice)
   if (loaded > 0 && lonRange[0] <= -179 && lonRange[1] >= 179) {
     const northCapH = Math.ceil(((90.0 - 85.0) / 180.0) * ch);
+    const northFeatherH = Math.ceil(((90.0 - 81.5) / 180.0) * ch);
     const southCapY = Math.floor(((90.0 + 85.0) / 180.0) * ch);
-    const gNorth = ctx.createLinearGradient(0, 0, 0, northCapH);
-    gNorth.addColorStop(0.0, '#102442');
-    gNorth.addColorStop(1.0, '#163056');
+    const gNorth = ctx.createLinearGradient(0, 0, 0, northFeatherH);
+    gNorth.addColorStop(0.0, 'rgba(14, 38, 68, 1.0)');
+    gNorth.addColorStop(Math.min(0.95, northCapH / Math.max(1, northFeatherH)), 'rgba(18, 50, 84, 0.96)');
+    gNorth.addColorStop(1.0, 'rgba(18, 50, 84, 0.0)');
     ctx.fillStyle = gNorth;
-    ctx.fillRect(0, 0, cw, northCapH);
+    ctx.fillRect(0, 0, cw, northFeatherH);
 
     const gSouth = ctx.createLinearGradient(0, southCapY, 0, ch);
-    gSouth.addColorStop(0.0, '#dce8f5');
+    gSouth.addColorStop(0.0, 'rgba(220, 232, 245, 0.0)');
+    gSouth.addColorStop(0.35, 'rgba(224, 236, 248, 0.95)');
     gSouth.addColorStop(1.0, '#edf4fc');
     ctx.fillStyle = gSouth;
     ctx.fillRect(0, southCapY, cw, ch - southCapY);
@@ -1402,10 +1405,17 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     emissiveIntensity: 0.16,
     fog: false
   });
+
+  // Dedicated Axial Tilt Pivot: tilts North Pole (+Y) far back toward +Z (out of camera view)
+  // so Mount Everest / Himalayas (28°N, 87°E), Bay of Bengal & Thailand sit heroically
+  // directly beneath VALKYRIE X1's orbital descent — 100% eliminating the North Pole pinch circle!
+  const earthTiltPivot = new THREE.Group();
+  earthTiltPivot.rotation.set(1.36, 0.0, -0.08);
+  earthGroup.add(earthTiltPivot);
+
   const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-  // Orient Asia / Himalayas / Thailand gracefully facing the orbital camera
-  earthMesh.rotation.set(0.34, -2.55, 0.12);
-  earthGroup.add(earthMesh);
+  earthMesh.rotation.set(0.0, 0.05, 0.0);
+  earthTiltPivot.add(earthMesh);
 
   const cloudMesh = new THREE.Mesh(
     new THREE.SphereGeometry(earthRadius * 1.008, isMobile ? 40 : 64, isMobile ? 28 : 44),
@@ -1420,7 +1430,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     })
   );
   cloudMesh.rotation.copy(earthMesh.rotation);
-  earthGroup.add(cloudMesh);
+  earthTiltPivot.add(cloudMesh);
 
   const uSpaceFade = uniform(1.0);
   const innerLimbMat = createInnerSurfaceLimbMaterial(uSpaceFade, isMobile);
@@ -1476,7 +1486,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         earthTexBundle.roughTex
       );
 
-      // Regional Asia / Himalayas Zoom 4 detail pass on Desktop Ultra
+      // Regional Asia / Himalayas / Thailand Zoom 4 detail pass on Desktop Ultra
       if (!isMobile && (!state || state.ultra)) {
         await waitWhilePrologue();
         if (isDisposed) return;
@@ -1485,8 +1495,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
           earthTexBundle.dayTex,
           4,
           () => isDisposed,
-          [45, 135],
-          [-10, 55]
+          [40, 145],
+          [-15, 60]
         );
       }
     } catch (err) {
@@ -2168,8 +2178,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       lightShaftSprites[ls].opacity = 0.12 + chargeProgress * 0.03;
     }
 
-    earthMesh.rotation.y += dt * 0.012;
-    cloudMesh.rotation.y += dt * 0.018;
+    earthMesh.rotation.y += dt * 0.008;
+    cloudMesh.rotation.y += dt * 0.013;
     uSpaceFade.value = 1.0;
     updateEarthAtmosphere(cameraPos, 1.0);
     orbitalSunMat.opacity = 0.52 + chargeProgress * 0.10;
@@ -2228,8 +2238,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       lightShaftSprites[ls].opacity = 0.14 * bayLightFade;
     }
 
-    earthMesh.rotation.y += dt * 0.015;
-    cloudMesh.rotation.y += dt * 0.022;
+    earthMesh.rotation.y += dt * 0.009;
+    cloudMesh.rotation.y += dt * 0.014;
 
     const heat = Math.max(0.0, Math.min(1.0, reentryHeat || 0.0));
     const mTail = Math.max(0.0, Math.min(1.0, meteorTail || 0.0));
