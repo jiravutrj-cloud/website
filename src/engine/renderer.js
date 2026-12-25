@@ -713,6 +713,19 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   let slowFrameStreak = 0;
 
   function renderFrame({ darkFactor = 0.0, auroraEnv = 0.0, warmGrade = 1.0, spaceMode = 0.0 } = {}) {
+    const nowPerf = performance.now();
+    if (lastRenderPerfMs > 0) {
+      const frameMs = nowPerf - lastRenderPerfMs;
+      const lagLimitMs = isSmartphoneDevice ? 38.0 : 34.0;
+      if (frameMs > lagLimitMs && frameMs < 400) {
+        slowFrameStreak += 1;
+        if (slowFrameStreak >= 45 && !state.userOverrodeQuality && activeTier !== 'eco') {
+          slowFrameStreak = 0;
+          const nextTier = activeTier === 'ultra' ? 'high' : 'eco';
+          console.warn(
+            `[renderer] Sustained slow frames (${frameMs.toFixed(1)}ms) -> auto-stepping to ${nextTier.toUpperCase()}`
+          );
+          if (nextTier !== 'ultra') {
             postProcessing = null;
             bloomPass = null;
           }
