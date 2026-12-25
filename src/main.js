@@ -1452,16 +1452,6 @@ function updateStoryUI(p, telem, darkFactor = 0.0) {
     syncTapVoiceHint();
   }
 
-  // Optical FPV HUD Overlay & Horizon Rig
-  const fpvEl = document.getElementById('fpvHudOverlay');
-  const fpvOp = state.phase === 'cinema' && state.activeShot === 'fpv' ? clamp01(state.fpvBlend) : 0.0;
-  if (fpvEl) {
-    if (Math.abs(uiCache.fpvOpacity - fpvOp) > 0.015) {
-      uiCache.fpvOpacity = fpvOp;
-      fpvEl.style.opacity = fpvOp > 0.01 ? fpvOp.toFixed(3) : '0';
-      fpvEl.classList.toggle('is-active', fpvOp > 0.15);
-    }
-    const horizon = document.getElementById('fpvHorizonRig');
   // Ensure any legacy Aircraft FPV HUD Overlay stays permanently hidden
   const fpvEl = document.getElementById('fpvHudOverlay');
   if (fpvEl) {
