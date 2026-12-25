@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>organ cloud 2.0 — Center of Excellence in Organ Transplantation, Rajavithi Hospital</title>
-  <meta name="description" content="organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ (WebGPU Ultra 3D Portal)" />
+  <meta name="description" content="organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ (WebGPU Ultra 3D Pure 1,550 nm FSO Portal)" />
   <meta name="theme-color" content="#040914" />
 
   <!-- 1. Google Fonts (Montserrat, Anuphan, JetBrains Mono, Inter) -->
@@ -31,8 +31,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 14:40) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1440" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 15:35) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1535" />
 
   <!-- Critical Pre-Boot & Self-Contained Cinema UI Fallback Styles (Zero FOUC) -->
   <style>
@@ -291,10 +291,11 @@
       font-weight: 500;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(226, 238, 252, 0.80);
+      color: rgba(226, 238, 252, 0.84);
       transition: opacity 0.45s ease;
     }
-    body.letterbox-on.cinema-active .lens-telemetry {
+    body.letterbox-on.cinema-active .lens-telemetry,
+    body.letterbox-on.launch-active .lens-telemetry {
       bottom: calc(clamp(18px, 4.2vh, 44px) + 10px);
     }
 
@@ -480,8 +481,8 @@
   <!-- Early Pre-Boot Config, Language Detection & Non-Blocking Watchdog -->
   <script>
     (function () {
-      window.__COERJ_ENGINE_VER = '2.0.0-webgpu';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 14:40';
+      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 15:35';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERRORS = [];
 
@@ -532,7 +533,7 @@
           ? String(reasonMsg)
           : window.__COERJ_BOOT_ERRORS.length
             ? window.__COERJ_BOOT_ERRORS.join(' | ')
-            : 'Timeout waiting for ./src/main.js?v=20261225-1440 to boot.';
+            : 'Timeout waiting for ./src/main.js?v=20261225-1535 to boot.';
 
         hostEl.classList.remove('hidden');
         hostEl.innerHTML =
@@ -565,7 +566,7 @@
         if (techEl) techEl.textContent = detail;
 
         try {
-          fetch('./src/main.js?v=20261225-1440&probe=' + Date.now(), { cache: 'no-store' })
+          fetch('./src/main.js?v=20261225-1535&probe=' + Date.now(), { cache: 'no-store' })
             .then(function (r) {
               if (!r.ok && techEl) {
                 techEl.textContent = detail + ' (HTTP ' + r.status + ')';
@@ -599,14 +600,14 @@
       </div>
       <div class="min-w-0">
         <div class="brand-title-line">ORGAN <span class="text-sky-300">CLOUD</span> 2.0</div>
-        <div id="engineTagSub">RAJAVITHI HOSPITAL COE • WEBGPU ULTRA ENGINE</div>
+        <div id="engineTagSub">RAJAVITHI HOSPITAL COE • WEBGPU 1,550 NM FSO ENGINE</div>
       </div>
     </div>
 
     <nav class="hud-controls" aria-label="Cinema Engine Controls">
       <button id="btnQuality" type="button" class="hud-pill is-active">⚡ WEBGPU ULTRA</button>
       <button id="btnAutoFly" type="button" class="hud-pill is-active">
-        <span class="hud-lbl-full">❚❚ หยุดบิน</span>
+        <span class="hud-lbl-full">❚❚ หยุดเล่น</span>
         <span class="hud-lbl-short">❚❚</span>
       </button>
       <button id="btnLetterbox" type="button" class="hud-pill is-active" title="Toggle 2.39:1 Letterbox">🎬 2.39:1</button>
@@ -639,7 +640,7 @@
 
   <!-- Optical FPV HUD Overlay (Active during Mount Everest Summit Pass) -->
   <div id="fpvHudOverlay" aria-hidden="true">
-    <div class="fpv-badge">VALKYRIE X1 • LIVE FPV CAM</div>
+    <div class="fpv-badge">1,550 NM FSO • PHOTONIC RETURN CAM</div>
     <div id="fpvHorizonRig">
       <span class="fpv-wing-line"></span>
       <span class="fpv-reticle"></span>
@@ -647,7 +648,7 @@
     </div>
   </div>
 
-  <!-- Legacy Ridge Hero Caption Anchor (tucked cleanly when 3D Crystal Titles are active) -->
+  <!-- Legacy Ridge Hero Caption Anchor (tucked cleanly when 3D Snow Titles are active) -->
   <div id="captionRidgeHero" style="opacity:0;pointer-events:none;position:fixed;inset:0;z-index:40;" aria-hidden="true"></div>
 
   <!-- Scene 04 Diamond Crystal Heart Caption -->
@@ -702,9 +703,9 @@
 
   <!-- Bottom-Left Live Per-Shot Lens, Altitude, GPU Backend & FPS Telemetry -->
   <div class="lens-telemetry" aria-hidden="true">
-    <span id="lensReadout">28MM REAR CHASE • VALKYRIE X1</span>
+    <span id="lensReadout">1,550 NM FIBER BACKBONE • MEDICAL HUB → OGS</span>
     <span>•</span>
-    <span id="altReadout">ALT 7,120M • RONGBUK GLACIER</span>
+    <span id="altReadout">OPTICAL TRUNK • 400 GBPS</span>
     <span>•</span>
     <span id="gpuBackendReadout" class="text-teal-300">WEBGPU</span>
     <span>•</span>
@@ -735,11 +736,11 @@
   <!-- Non-Blocking WebGPU / Module Boot Diagnostic Boundary -->
   <div id="engineFatalNotice" class="hidden" role="alert"></div>
 
-  <!-- 5. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 14:40 + Load Error Hook) -->
+  <!-- 5. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 15:35 + Load Error Hook) -->
   <script
     type="module"
-    src="./src/main.js?v=20261225-1440"
-    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1440 (Network / 404 / MIME error)');"
+    src="./src/main.js?v=20261225-1535"
+    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1535 (Network / 404 / MIME error)');"
   ></script>
 </body>
 </html>
