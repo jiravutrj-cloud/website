@@ -39,8 +39,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 14:10';
-const MODULE_CACHE_VER = '?v=20261225-1410';
+const BUILD_TAG = 'BUILD 14:40';
+const MODULE_CACHE_VER = '?v=20261225-1440';
 const PAPER_PROLOGUE_DURATION = 11.4;
 const ORBITAL_TAKEOFF_DURATION = 32.0;
 
@@ -2221,7 +2221,7 @@ function animateLoop(nowMs) {
     }
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
 
-    // Start 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") right as the 360° barrel roll begins
+    // Start 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") right as the Orbital Horizon Glide begins
     if (u >= 0.382 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
