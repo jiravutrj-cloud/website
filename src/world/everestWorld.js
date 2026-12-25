@@ -389,15 +389,15 @@ async function loadAwsTerrariumDem(zoom, targetRect, isDisposedFn) {
   }
 
   const results = await runBatchedSettled(taskFactories, 6, isDisposedFn);
-  if (isDisposedFn && isDisposedFn()) return 0;
+  if (isDisposedFn && isDisposedFn()) return null;
 
-  const cw = canvas.width;
-  const ch = canvas.height;
-  const ctx = canvas.getContext('2d');
-  let loaded = 0;
-
-  // Note: Omit Canvas2D ctx.filter (causes heavy macOS/PC software rasterizer stalls on 2K/4K canvases!)
-  ctx.save();
+  const fullW = tilesX * tilePx;
+  const fullH = tilesY * tilePx;
+  const cv = document.createElement('canvas');
+  cv.width = fullW;
+  cv.height = fullH;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  let loadedCount = 0;
 
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
@@ -479,10 +479,8 @@ async function streamEsriSatelliteIntoCanvas(
   const ctx = canvas.getContext('2d');
   let loaded = 0;
 
+  // Omit Canvas2D ctx.filter to prevent macOS/PC software rasterizer stalls on 2K canvases
   ctx.save();
-  ctx.filter = isOuterPass
-    ? 'brightness(1.10) contrast(1.06) saturate(1.08)'
-    : 'brightness(1.12) contrast(1.08) saturate(1.10)';
 
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
