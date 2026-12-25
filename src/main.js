@@ -36,8 +36,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 15:35';
-const MODULE_CACHE_VER = '?v=20261225-1535';
+const BUILD_TAG = 'BUILD 15:50';
+const MODULE_CACHE_VER = '?v=20261225-1550';
 const PAPER_PROLOGUE_DURATION = 11.2;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 
@@ -1376,7 +1376,7 @@ function updateFsoLaunchTelemetry(stage, u) {
 }
 
 function computeLiveTelemetryStrings(p, activeShot) {
-  let lensStr = '28MM PHOTONIC CHASE • 1,550 NM RETURN';
+  let lensStr = '1,550 NM FSO RETURN BEAM • HIMALAYAS';
   let altStr = 'ALT 7,120M • RONGBUK GLACIER';
 
   if (p >= 0.892) {
@@ -1387,19 +1387,19 @@ function computeLiveTelemetryStrings(p, activeShot) {
     altStr = 'THE GIFT OF LIFE • CRYSTAL HEART';
   } else if (activeShot === 'impact' || p >= 0.578) {
     const altKm = (9.2 + clamp01((p - 0.578) / 0.15) * 4.6).toFixed(1);
-    lensStr = '40MM AURORA CORE • HEART IMPACT LOCK';
+    lensStr = '1,550 NM PHOTONIC CORE • HEART IMPACT LOCK';
     altStr = `ALT ${altKm} KM • POLAR AURORA`;
-  } else if (activeShot === 'fpv') {
-    const altM = Math.round(8380 + clamp01((p - 0.425) / 0.153) * 469);
-    lensStr = '18MM OPTICAL FPV • 1,550 NM LANCE';
+  } else if (p >= 0.40) {
+    const altM = Math.round(8280 + clamp01((p - 0.40) / 0.178) * 569);
+    lensStr = '1,550 NM OPTICAL DOWNLINK • SUMMIT PASS';
     altStr = `ALT ${altM.toLocaleString('en-US')}M • MOUNT EVEREST SUMMIT`;
-  } else if (activeShot === 'flyby') {
-    const altM = Math.round(7420 + clamp01((p - 0.165) / 0.26) * 960);
-    lensStr = '35MM PANORAMA FLY-BY • FSO RETURN BEAM';
+  } else if (p >= 0.18) {
+    const altM = Math.round(7420 + clamp01((p - 0.18) / 0.22) * 860);
+    lensStr = '1,550 NM OPTICAL DOWNLINK • NORTH COL';
     altStr = `ALT ${altM.toLocaleString('en-US')}M • NORTH COL RIDGE`;
   } else {
-    const altM = Math.round(6880 + clamp01(p / 0.165) * 540);
-    lensStr = '28MM PHOTONIC CHASE • 1,550 NM RETURN';
+    const altM = Math.round(6880 + clamp01(p / 0.18) * 540);
+    lensStr = '1,550 NM FSO RETURN BEAM • HIMALAYAS';
     altStr = `ALT ${altM.toLocaleString('en-US')}M • RONGBUK GLACIER`;
   }
 
@@ -1407,6 +1407,7 @@ function computeLiveTelemetryStrings(p, activeShot) {
 }
 
 function updateStoryUI(p, telem, darkFactor = 0.0) {
+  void telem;
   const pClamped = clamp01(Number(p) || 0.0);
 
   const ridgeHero = document.getElementById('captionRidgeHero');
@@ -1461,11 +1462,11 @@ function updateStoryUI(p, telem, darkFactor = 0.0) {
       fpvEl.classList.toggle('is-active', fpvOp > 0.15);
     }
     const horizon = document.getElementById('fpvHorizonRig');
-    if (horizon && fpvOp > 0.01 && telem) {
-      const rollDeg = ((-telem.bank || 0) * 180) / Math.PI;
-      const pitchPx = (telem.pitch || 0) * 44;
-      horizon.style.transform = `translate3d(0, ${pitchPx.toFixed(1)}px, 0) rotate(${rollDeg.toFixed(1)}deg)`;
-    }
+  // Ensure any legacy Aircraft FPV HUD Overlay stays permanently hidden
+  const fpvEl = document.getElementById('fpvHudOverlay');
+  if (fpvEl) {
+    fpvEl.style.opacity = '0';
+    fpvEl.style.display = 'none';
   }
 
   // Right 5-Chapter Rail Indicator
@@ -1492,14 +1493,6 @@ function updateStoryUI(p, telem, darkFactor = 0.0) {
     uiCache.alt = altStr;
     const el = document.getElementById('altReadout');
     if (el) el.textContent = altStr;
-  }
-
-  // Bottom-Right Camera Director Chip
-  const camTxt = `🎬 ${state.camMode.toUpperCase()} • ${String(state.activeShot || 'chase').toUpperCase()}`;
-  if (uiCache.camChipText !== camTxt) {
-    uiCache.camChipText = camTxt;
-    const el = document.getElementById('btnCamDirector');
-    if (el) el.textContent = camTxt;
   }
 
   syncTapVoiceHint();
@@ -1963,12 +1956,6 @@ function bindEvents() {
     syncTapVoiceHint();
   });
 
-  bindClick('btnCamDirector', () => {
-    if (!camDirector) return;
-    const nextMode = camDirector.cycleCamMode();
-    showToast(`🎥 ${nextMode.toUpperCase()}`);
-  });
-
   bindClick('btnQuality', () => {
     if (!engine) return;
     const nextUltra = !state.ultra;
@@ -2018,9 +2005,6 @@ function bindEvents() {
       syncAutoFlyBtn();
     } else if (ev.key === 'Enter' && state.phase === 'pearl_gate' && state.chargeReady) {
       beginContinuousJourneyFromPearlGate();
-    } else if (ev.key.toLowerCase() === 'c' && state.phase === 'cinema' && camDirector) {
-      const nextMode = camDirector.cycleCamMode();
-      showToast(`🎥 ${nextMode.toUpperCase()}`);
     }
   });
 
@@ -2412,9 +2396,9 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 2. Warm up OGS Observatory & Adaptive Optics Lab viewpoint
-      camera.position.set(18.0, 34.0, 146.0);
-      camera.lookAt(0.0, 25.0, 122.0);
+      // 2. Warm up Grounded OGS Observatory & Adaptive Optics Lab viewpoint
+      camera.position.set(16.0, 8.0, 146.0);
+      camera.lookAt(0.0, -2.0, 122.0);
       camera.updateMatrixWorld();
       targetEngine.renderFrame({ darkFactor: 0.05, auroraEnv: 0.0, warmGrade: 0.80 });
 
