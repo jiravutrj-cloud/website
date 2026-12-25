@@ -1414,37 +1414,6 @@ function updateEverestCinemaTitles(p) {
   uiCache.mountainTitleIdx = -1;
 }
 
-  let activeIdx = -1;
-  let alpha = 0.0;
-  let slideY = 0.0;
-
-  for (let i = 0; i < EVEREST_CINEMA_TITLES.length; i++) {
-    const item = EVEREST_CINEMA_TITLES[i];
-    if (p >= item.start && p <= item.end) {
-      activeIdx = i;
-      const span = Math.max(0.001, item.end - item.start);
-      const localU = (p - item.start) / span;
-      const fadeIn = quinticEase(clamp01(localU / 0.24));
-      const fadeOut = 1.0 - quinticEase(clamp01((localU - 0.74) / 0.26));
-      alpha = fadeIn * fadeOut;
-      slideY = (1.0 - fadeIn) * 12.0 - (1.0 - fadeOut) * 6.0;
-      break;
-    }
-  }
-
-  if (activeIdx === -1 || alpha <= 0.005) {
-    layer.style.opacity = '0';
-    return;
-  }
-
-  if (uiCache.mountainTitleIdx !== activeIdx) {
-    uiCache.mountainTitleIdx = activeIdx;
-    txtEl.textContent = EVEREST_CINEMA_TITLES[activeIdx].text;
-  }
-  layer.style.opacity = alpha.toFixed(3);
-  layer.style.transform = `translate3d(0, ${slideY.toFixed(1)}px, 0)`;
-}
-
 /**
  * Computes exact live Cinema Lens & Himalayan Altitude Telemetry directly from
  * `activeShot` and flight progress `p` (permanently fixes stuck "28MM SPATIAL PORTALS"!).
