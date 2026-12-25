@@ -4,16 +4,16 @@
  * Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
  * All Rights Reserved.
  *
- * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.5 IMAX)
- * File    : src/engine/renderer.js (Module 1 of 7 — IMAX WebGPU Core & TSL Post-FX)
- * Build   : IMAX ULTRA UPGRADE (NASA Vacuum Contrast • Golden Alpenglow • HDR Laser Bloom)
+ * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
+ * File    : src/engine/renderer.js (Module 4 of 10 — WebGPU Ultra Core & TSL Post-FX)
+ * Build   : BUILD 19:00 (NASA/IMAX High-Contrast Orbital Lighting, Upward
+ *           Earthshine, Selective HDR Laser Bloom & Full-Pad OGS Shadows)
  * Purpose : Proactive GO-Gate hardware & WebGPU tier detector for BOTH PC
  *           (Windows / macOS / Linux) and Smartphone / Tablet (iOS / iPadOS /
  *           Android), plus Three.js WebGPURenderer (automatic WebGL2 fallback),
- *           Dual-World IMAX Lighting Rig (Everest Alpenglow vs NASA Space Vacuum
- *           with Earthshine & Dynamic 1,550 nm Optical Laser Bounce Light),
- *           Selective HDR Bloom + Filmic Space Contrast TSL Post-FX, GO-Gate
- *           Micro-Benchmark tuning, Runtime Auto-Governor, and Error Boundary.
+ *           NASA High-Contrast Single-Sun Lighting Rig, Selective HDR TSL Bloom
+ *           + Color Grading, GO-Gate Micro-Benchmark tuning, Runtime
+ *           Auto-Governor, and safe Error Boundary.
  * ============================================================================
  */
 
@@ -30,9 +30,7 @@ import {
   dot,
   length,
   smoothstep,
-  max,
-  clamp,
-  pow
+  max
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QUALITY_PROFILES } from '../config.js';
@@ -59,7 +57,7 @@ export function getResponsiveFov(baseFov = 40, hostEl = null) {
   const aspect = getViewportAspect(hostEl);
   if (aspect >= 1.0) return baseFov;
   const portraitT = Math.max(0.0, Math.min(1.0, (1.0 - aspect) / 0.56));
-  return Math.min(64, baseFov + portraitT * 15.0);
+  return Math.min(62, baseFov + portraitT * 15.0);
 }
 
 // ============================================================================
@@ -129,12 +127,19 @@ export function showEngineErrorBoundary(title, detail, lang = 'th', techReason =
 // 3. PROACTIVE PC + TABLET + SMARTPHONE WEBGPU TIER DETECTOR (AT GO GATE)
 // ============================================================================
 
+/**
+ * Probes WebGPU adapter capabilities, GPU architecture/vendor, CPU cores,
+ * device RAM, touch/form-factor (PC, Tablet/iPadOS, Smartphone) at the GO Gate
+ * (zero permissions, non-blocking) to pick the ideal tier ('ultra' | 'high' | 'eco')
+ * BEFORE the 3D journey begins.
+ */
 export async function detectDevicePerformanceTier() {
   const ua = navigator.userAgent || '';
   const minSide = Math.min(window.innerWidth || 1024, window.innerHeight || 768);
   const maxSide = Math.max(window.innerWidth || 1024, window.innerHeight || 768);
   const touchPoints = Number(navigator.maxTouchPoints) || 0;
 
+  // Accurate device classification across Windows/macOS/Linux PC, iPadOS/Android Tablet, iPhone/Android Phone
   const isIPadOS = /Macintosh/i.test(ua) && touchPoints > 1;
   const isIPhone = /iPhone|iPod/i.test(ua);
   const isAndroid = /Android/i.test(ua);
@@ -156,6 +161,7 @@ export async function detectDevicePerformanceTier() {
   let maxTexDim = 4096;
   let maxBufferSize = 0;
 
+  // 1. Probe WebGPU Adapter info & hardware limits (PC Chrome/Edge/Safari & Modern Mobile WebGPU)
   if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
     try {
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -163,8 +169,12 @@ export async function detectDevicePerformanceTier() {
         hasWebGPU = true;
         isSoftwareGpu = Boolean(adapter.isFallbackAdapter);
         if (adapter.limits) {
-          if (adapter.limits.maxTextureDimension2D) maxTexDim = adapter.limits.maxTextureDimension2D;
-          if (adapter.limits.maxBufferSize) maxBufferSize = adapter.limits.maxBufferSize;
+          if (adapter.limits.maxTextureDimension2D) {
+            maxTexDim = adapter.limits.maxTextureDimension2D;
+          }
+          if (adapter.limits.maxBufferSize) {
+            maxBufferSize = adapter.limits.maxBufferSize;
+          }
         }
         const info =
           adapter.info ||
@@ -179,6 +189,7 @@ export async function detectDevicePerformanceTier() {
     } catch (_) {}
   }
 
+  // 2. Supplement GPU name via lightweight offscreen WebGL2 probe (especially useful on iOS/Android/Firefox)
   if (!gpuLabel) {
     try {
       const probeCanvas = document.createElement('canvas');
@@ -196,6 +207,7 @@ export async function detectDevicePerformanceTier() {
     } catch (_) {}
   }
 
+  // 3. Score hardware capability (0..100) tailored for BOTH PC and Smartphone/Tablet GPUs
   const gpuLow = gpuLabel.toLowerCase();
   if (/swiftshader|llvmpipe|software|basic render|angle.*warp|microsoft basic/i.test(gpuLow)) {
     isSoftwareGpu = true;
@@ -205,24 +217,34 @@ export async function detectDevicePerformanceTier() {
   if (hasWebGPU) score += 12;
   if (isSoftwareGpu) score -= 58;
 
+  // PC Discrete & Apple Silicon M-Series GPUs
   if (/apple\s*m[1-9]|rtx\s*[2-5]\d{3}|gtx\s*1[06]\d{2}|radeon\s*rx|arc\s*[ab]\d|radeon\s*[678]80m/i.test(gpuLow)) {
     score += 20;
-  } else if (/adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(gpuLow)) {
+  }
+  // Smartphone & Tablet Flagship GPUs (Snapdragon Adreno 7xx/8xx, Samsung Xclipse, MediaTek Immortalis, Mali-G710+, Apple A16–A20)
+  else if (/adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(gpuLow)) {
     score += 18;
-  } else if (/^apple\s*gpu$/i.test(gpuLow) || isIPhone || isIPadOS) {
+  }
+  // Generic Safari "Apple GPU" on modern iPhone / iPad (iOS masks exact chip name)
+  else if (/^apple\s*gpu$/i.test(gpuLow) || (isIPhone || isIPadOS)) {
     if (hasWebGPU && maxTexDim >= 8192) {
-      score += isIPadOS ? 18 : 16;
+      score += isIPadOS ? 18 : 16; // Modern iPhone/iPad with WebGPU -> HIGH or ULTRA
     } else if (dpr >= 3 && maxSide >= 812) {
-      score += 10;
+      score += 10; // Recent Retina iPhone on WebGL2 -> HIGH
     } else {
-      score -= 8;
+      score -= 8; // Older iPhone -> ECO / HIGH
     }
-  } else if (/iris\s*xe|radeon\s*pro|radeon\s*vega|adreno\s*\(tm\)\s*6[4-9]\d|mali-g7[789]|mali-g6[18]\d/i.test(gpuLow)) {
+  }
+  // Mid-Range PC & Mobile GPUs (Iris Xe, Radeon Vega/Pro, Adreno 640-690, Mali-G77/G78/G68/G610)
+  else if (/iris\s*xe|radeon\s*pro|radeon\s*vega|adreno\s*\(tm\)\s*6[4-9]\d|mali-g7[789]|mali-g6[18]\d/i.test(gpuLow)) {
     score += 6;
-  } else if (/intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(gpuLow)) {
+  }
+  // Entry / Older Integrated PC & Budget Smartphone GPUs
+  else if (/intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(gpuLow)) {
     score -= 22;
   }
 
+  // CPU & RAM scaling
   if (cores >= 8) score += 6;
   else if (cores <= 4) score -= 10;
 
@@ -236,6 +258,10 @@ export async function detectDevicePerformanceTier() {
 
   score = Math.max(5, Math.min(100, Math.round(score)));
 
+  // Tier Thresholds:
+  //   PC         : >= 76 -> ULTRA | 48..75 -> HIGH | < 48 -> ECO
+  //   Tablet     : >= 80 -> ULTRA | 50..79 -> HIGH | < 50 -> ECO
+  //   Smartphone : >= 84 -> ULTRA | 52..83 -> HIGH | < 52 -> ECO (thermal safety)
   let tier = 'high';
   const ultraThreshold = isSmartphone ? 84 : isTablet ? 80 : 76;
   const ecoThreshold = isSmartphone ? 52 : isTablet ? 50 : 48;
@@ -248,7 +274,10 @@ export async function detectDevicePerformanceTier() {
 
   const cleanedGpu = gpuLabel
     ? gpuLabel
-        .replace(/ANGLE\s*\([^,]+,\s*/i, '') .replace(/Direct3D.*$/i, '') .replace(/OpenGL.*$/i, '') .replace(/\)\s*$/, '')
+        .replace(/ANGLE\s*\([^,]+,\s*/i, '')
+        .replace(/Direct3D.*$/i, '')
+        .replace(/OpenGL.*$/i, '')
+        .replace(/\)\s*$/, '')
         .trim()
         .slice(0, 26)
     : hasWebGPU
@@ -274,58 +303,7 @@ export async function detectDevicePerformanceTier() {
 }
 
 // ============================================================================
-// 4. IMAX HIGH-CONTRAST PROCEDURAL PBR ENVIRONMENT MAP (SPACE + EVEREST)
-// ============================================================================
-
-/**
- * Generates a high-contrast equirectangular IBL texture with a blazing solar
- * highlight, crisp stratospheric cobalt band, and deep shadowed nadir so
- * OGS Observatory domes, Gold MLI Foil satellites, and the Diamond Heart
- * exhibit sharp, cinematic specular reflections immediately.
- */
-export function createIMAXEnvironmentMap() {
-  const cv = document.createElement('canvas');
-  cv.width = 1024;
-  cv.height = 512;
-  const ctx = cv.getContext('2d');
-
-  const bg = ctx.createLinearGradient(0, 0, 0, 512);
-  bg.addColorStop(0.00, '#01040c'); // Deep stratospheric / cosmic zenith
-  bg.addColorStop(0.24, '#081733');
-  bg.addColorStop(0.45, '#3b6ea5'); // Crisp Rayleigh blue horizon
-  bg.addColorStop(0.51, '#d8e9fa'); // Luminous alpine scatter band
-  bg.addColorStop(0.58, '#28456c'); // Earthshine / glacial bounce
-  bg.addColorStop(0.80, '#0c192e');
-  bg.addColorStop(1.00, '#02050c');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1024, 512);
-
-  // Razor-sharp solar specular hotspot aligned with UNIFIED_SUN_DIR
-  const sun = ctx.createRadialGradient(784, 218, 4, 784, 218, 175);
-  sun.addColorStop(0.00, 'rgba(255, 252, 244, 1.0)');
-  sun.addColorStop(0.10, 'rgba(255, 232, 198, 0.94)');
-  sun.addColorStop(0.32, 'rgba(255, 176, 118, 0.45)');
-  sun.addColorStop(1.00, 'rgba(20, 48, 96, 0.0)');
-  ctx.fillStyle = sun;
-  ctx.fillRect(0, 0, 1024, 512);
-
-  // Subtle cyan Earthshine band at lower hemisphere for orbital metallic undersides
-  const earthBounce = ctx.createRadialGradient(340, 385, 20, 340, 385, 260);
-  earthBounce.addColorStop(0.00, 'rgba(56, 189, 248, 0.42)');
-  earthBounce.addColorStop(0.50, 'rgba(30, 96, 178, 0.18)');
-  earthBounce.addColorStop(1.00, 'rgba(4, 12, 28, 0.0)');
-  ctx.fillStyle = earthBounce;
-  ctx.fillRect(0, 0, 1024, 512);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-// ============================================================================
-// 5. WEBGPU ULTRA RENDERER, TSL SELECTIVE HDR BLOOM & DUAL-WORLD IMAX LIGHT RIG
+// 4. WEBGPU ULTRA RENDERER, TSL POST-PROCESSING & UNIFIED IMAX LIGHT RIG
 // ============================================================================
 
 export async function createWebGPUUltraEngine({ hostEl, state }) {
@@ -346,6 +324,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     : /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
       Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
+  // Resolve initial quality tier ('ultra' | 'high' | 'eco') from GO-Gate detector
   const normalizeTier = (tIn) => {
     if (tIn === 'eco' || tIn === 'high' || tIn === 'ultra') return tIn;
     return tIn === false ? 'high' : 'ultra';
@@ -364,69 +343,456 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         enableBloom: false,
         bloomStrength: 0.0,
         bloomRadius: 0.25,
-        bloomThreshold: 1.05
+        bloomThreshold: 0.95
       };
     }
     if (tier === 'high') {
       return {
-        dprCap: isSmartphoneDevice ? 1.18 : isMobileDevice ? 1.24 : 1.32,
-        maxPixels: isSmartphoneDevice ? 1080000 : isMobileDevice ? 1280000 : 1650000,
-        shadowMapSize: isSmartphoneDevice ? 1024 : 1024,
+        dprCap: isSmartphoneDevice ? 1.18 : isMobileDevice ? 1.22 : 1.25,
+        maxPixels: isSmartphoneDevice ? 1050000 : isMobileDevice ? 1220000 : 1550000,
+        shadowMapSize: isSmartphoneDevice ? 512 : 1024,
         enableShadows: true,
         enableBloom: false,
         bloomStrength: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomStrength) || 0.0,
         bloomRadius: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomRadius) || 0.35,
-        bloomThreshold: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomThreshold) || 1.02
+        bloomThreshold: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomThreshold) || 0.90
       };
     }
-    // ULTRA Tier: Sharp 2048px shadows on PC + Selective HDR Bloom tuned for 1,550 nm Laser & Diamond
     return {
       dprCap: isSmartphoneDevice
         ? 1.35
         : isMobileDevice
-          ? 1.45
-          : Math.min(1.65, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 1.6),
-      maxPixels: isSmartphoneDevice ? 1420000 : isMobileDevice ? 1720000 : 2500000,
-      shadowMapSize: isSmartphoneDevice ? 1024 : 2048,
+          ? 1.40
+          : Math.min(1.5, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 1.5),
+      maxPixels: isSmartphoneDevice ? 1380000 : isMobileDevice ? 1600000 : 2200000,
+      shadowMapSize: isMobileDevice ? 1024 : 1536,
       enableShadows: true,
-      // Enable Selective HDR Bloom on Desktop PC & Tablet Ultra (smartphones stay thermal-safe)
-      enableBloom: !isSmartphoneDevice,
-      bloomStrength: Math.max(0.28, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.bloomStrength) || 0.30),
-      bloomRadius: (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.bloomRadius) || 0.48,
-      // High threshold (1.04) keeps snow crisp while letting HDR lasers (>2.0) bloom cinematically
-      bloomThreshold: 1.04
+      // Desktop PC Ultra gets Selective HDR TSL Bloom (triggers ONLY on HDR > 1.0 lasers & diamond fire)
+      enableBloom: !isMobileDevice,
+      bloomStrength: 0.28,
+      bloomRadius: 0.46,
+      bloomThreshold: 0.94
     };
   };
 
+  // Adaptive Pixel-Budget DPR Cap driven by the detected PC/Smartphone Tier
   const computeAdaptiveDpr = (w, h, tier) => {
     const spec = getTierSpec(tier);
     const rawDpr = window.devicePixelRatio || 1;
     const budgetDpr = Math.sqrt(spec.maxPixels / Math.max(1, w * h));
-    return Math.max(0.85, Math.min(rawDpr, spec.dprCap, budgetDpr));
+    return Math.max(0.82, Math.min(rawDpr, spec.dprCap, budgetDpr));
   };
 
   let activeSpec = getTierSpec(activeTier);
   let effectiveDpr = computeAdaptiveDpr(width, height, activeTier);
 
   // --------------------------------------------------------------------------
-  // 5A. Scene, Extended IMAX Cameras (far: 6500) & WebGPURenderer Bootstrap
+  // 4A. Scene, Cameras & WebGPURenderer Initialization (with WebGL2 Resilience)
   // --------------------------------------------------------------------------
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x02050e);
+  scene.background = new THREE.Color(0x040914);
 
-  const imaxEnvTex = createIMAXEnvironmentMap();
-  scene.environment = imaxEnvTex;
-  if ('environmentIntensity' in scene) {
-    scene.environmentIntensity = 0.92;
-  }
-
-  // Extended far plane (6500) eliminates mid-screen Everest/Earth horizon slicing;
-  // near plane (0.25) gives high depth precision to stop Z-fighting on OGS & satellites.
   const initFov = getResponsiveFov(40, hostEl);
-  const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.25, 6500);
-  const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.25, 6500);
+  const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.1, 1200);
+  const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 1200);
 
   const configureRenderer = (r) => {
     r.setPixelRatio(effectiveDpr);
     r.setSize(width, height);
-    r.
+    r.shadowMap.enabled = activeSpec.enableShadows;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 0.98;
+    return r;
+  };
+
+  let renderer = configureRenderer(
+    new THREE.WebGPURenderer({
+      antialias: !isSmartphoneDevice || activeTier !== 'eco',
+      powerPreference: 'high-performance'
+    })
+  );
+
+  let isWebGLFallback = false;
+
+  try {
+    await renderer.init();
+  } catch (gpuInitErr) {
+    console.warn('[renderer] WebGPU init failed, retrying with clean WebGL2 backend:', gpuInitErr);
+    try {
+      renderer.dispose();
+    } catch (_) {}
+
+    const fallbackCanvas = document.createElement('canvas');
+    renderer = configureRenderer(
+      new THREE.WebGPURenderer({
+        canvas: fallbackCanvas,
+        antialias: !isSmartphoneDevice || activeTier !== 'eco',
+        forceWebGL: true,
+        powerPreference: 'high-performance'
+      })
+    );
+
+    try {
+      await renderer.init();
+    } catch (webglInitErr) {
+      console.warn('[renderer] WebGLBackend.init failed in Three WebGPU build, trying direct context guard:', webglInitErr);
+      isWebGLFallback = true;
+      const glCtx =
+        fallbackCanvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }) ||
+        fallbackCanvas.getContext('webgl', { antialias: true, powerPreference: 'high-performance' });
+      if (!glCtx) {
+        throw new Error(
+          `WebGPU & WebGL2 contexts unavailable: ${webglInitErr && webglInitErr.message ? webglInitErr.message : webglInitErr}`
+        );
+      }
+    }
+  }
+
+  hostEl.innerHTML = '';
+  hostEl.appendChild(renderer.domElement);
+
+  const isWebGPU = Boolean(!isWebGLFallback && renderer.backend && renderer.backend.isWebGPUBackend);
+  const gpuBackendLabel = isWebGPU ? 'WEBGPU' : 'WEBGL2';
+  state.gpuBackend = gpuBackendLabel;
+
+  const gpuBadge = document.getElementById('gpuBackendReadout');
+  if (gpuBadge) {
+    gpuBadge.textContent = gpuBackendLabel;
+    gpuBadge.classList.toggle('text-teal-300', isWebGPU);
+    gpuBadge.classList.toggle('text-sky-300', !isWebGPU);
+  }
+  const subTag = document.getElementById('engineTagSub');
+  if (subTag) {
+    subTag.textContent = isWebGPU
+      ? `RAJAVITHI HOSPITAL COE • WEBGPU ${activeTier.toUpperCase()} ENGINE`
+      : `RAJAVITHI HOSPITAL COE • ${activeTier.toUpperCase()} ENGINE (WEBGL2)`;
+  }
+
+  // --------------------------------------------------------------------------
+  // 4B. Unified Single-Sun IMAX Lighting Rig (OGS -> Orbit -> Everest -> Aurora)
+  // --------------------------------------------------------------------------
+  const activeSunDir = UNIFIED_SUN_DIR.clone();
+
+  const hemiLight = new THREE.HemisphereLight(0xbce0ff, 0x263b5a, 0.72);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xffe6cc, 2.0);
+  sunLight.position.copy(activeSunDir).multiplyScalar(34.0);
+  sunLight.castShadow = activeSpec.enableShadows;
+  sunLight.shadow.mapSize.set(activeSpec.shadowMapSize, activeSpec.shadowMapSize);
+  sunLight.shadow.camera.near = 2.0;
+  sunLight.shadow.camera.far = 96.0;
+  sunLight.shadow.camera.left = -26.0;
+  sunLight.shadow.camera.right = 26.0;
+  sunLight.shadow.camera.top = 26.0;
+  sunLight.shadow.camera.bottom = -26.0;
+  sunLight.shadow.bias = -0.00045;
+  sunLight.shadow.normalBias = 0.03;
+  scene.add(sunLight);
+  scene.add(sunLight.target);
+
+  const fillLight = new THREE.DirectionalLight(0x8ec5ff, 0.52);
+  fillLight.position.set(-8.0, -4.0, 6.0);
+  scene.add(fillLight);
+  scene.add(fillLight.target);
+
+  // Pre-allocated color & scratch vectors (zero per-frame GC allocations)
+  const tmpFillOffset = new THREE.Vector3();
+  const tmpSunCol = new THREE.Color();
+  const tmpHemiSky = new THREE.Color();
+  const tmpHemiGnd = new THREE.Color();
+  const tmpFillCol = new THREE.Color();
+
+  const cSunAlpineDay = new THREE.Color(0xf6f9ff);
+  const cSunAlpenglow = new THREE.Color(0xffe1be);
+  const cSunVacuum = new THREE.Color(0xffffff);
+  const cSunAurora = new THREE.Color(0x9be7ff);
+
+  const cHemiSkyCobalt = new THREE.Color(0x6398d6);
+  const cHemiSkyEverest = new THREE.Color(0xbce0ff);
+  const cHemiSkySpace = new THREE.Color(0x02050d);
+  const cHemiSkyAurora = new THREE.Color(0x2dd4bf);
+
+  const cHemiGndSnow = new THREE.Color(0x4b6a8c);
+  const cHemiGndSpace = new THREE.Color(0x0c2856);
+  const cHemiGndPlasma = new THREE.Color(0xff7a2f);
+  const cHemiGndAurora = new THREE.Color(0x0f2e4a);
+
+  const cFillSnowSky = new THREE.Color(0x8ec5ff);
+  const cFillEarthshine = new THREE.Color(0x2e82ff);
+  const cFillPlasma = new THREE.Color(0xff9238);
+  const cFillAurora = new THREE.Color(0x34d399);
+
+  // --------------------------------------------------------------------------
+  // 4C. TSL Post-Processing Graph (PC Desktop Ultra • Skipped on Mobile/High/Eco)
+  // --------------------------------------------------------------------------
+  let postProcessing = null;
+  let bloomPass = null;
+  const uWarmGrade = uniform(1.0);
+  const uAuroraGrade = uniform(0.0);
+  const uDarkFactor = uniform(0.0);
+
+  if (!isMobileDevice && isWebGPU && activeSpec.enableBloom) {
+    try {
+      postProcessing = new THREE.PostProcessing(renderer);
+      const scenePass = pass(scene, camera);
+      const sceneColor = scenePass.getTextureNode('output');
+
+      bloomPass = bloom(
+        sceneColor,
+        activeSpec.bloomStrength,
+        activeSpec.bloomRadius,
+        activeSpec.bloomThreshold
+      );
+
+      const combined = sceneColor.rgb.add(bloomPass.rgb);
+      const luma = dot(combined, vec3(0.2126, 0.7152, 0.0722));
+      const vibrant = mix(vec3(luma), combined, float(1.10));
+
+      const actTint = mix(
+        vec3(0.97, 1.00, 1.04),
+        vec3(1.03, 0.99, 0.96),
+        uWarmGrade.mul(0.65)
+      );
+      let graded = vibrant.mul(actTint);
+
+      graded = graded.add(
+        vec3(-0.006, 0.014, 0.020).mul(uAuroraGrade).mul(float(1.0).sub(luma.clamp(0.0, 1.0)))
+      );
+
+      const safeCol = max(vec3(0.0), graded);
+      const softRoll = safeCol.div(
+        vec3(1.0).add(max(safeCol.sub(vec3(0.86)), vec3(0.0)).mul(0.42))
+      );
+
+      const centeredUv = uv().sub(vec2(0.5, 0.5)).mul(vec2(1.14, 1.0));
+      const vig = float(1.0).sub(smoothstep(0.56, 1.28, length(centeredUv)));
+      const finalRgb = softRoll.mul(mix(float(0.84), float(1.0), vig));
+
+      postProcessing.outputNode = vec4(finalRgb, float(1.0));
+    } catch (postErr) {
+      console.warn('[organ cloud 2.0] TSL PostProcessing unavailable, falling back to direct render:', postErr);
+      postProcessing = null;
+      bloomPass = null;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 4D. Dynamic 3-Tier Quality Profile Switcher ('ultra' <-> 'high' <-> 'eco')
+  // --------------------------------------------------------------------------
+  function applyQualityProfile(tierOrUltra) {
+    activeTier = normalizeTier(tierOrUltra);
+    activeSpec = getTierSpec(activeTier);
+    state.qualityTier = activeTier;
+    state.ultra = activeTier === 'ultra';
+
+    const w = hostEl.clientWidth || window.innerWidth || 1024;
+    const h = hostEl.clientHeight || window.innerHeight || 768;
+    effectiveDpr = computeAdaptiveDpr(w, h, activeTier);
+
+    renderer.setPixelRatio(effectiveDpr);
+    renderer.setSize(w, h);
+    renderer.shadowMap.enabled = activeSpec.enableShadows;
+    sunLight.castShadow = activeSpec.enableShadows;
+
+    if (activeSpec.enableShadows && sunLight.shadow.mapSize.width !== activeSpec.shadowMapSize) {
+      sunLight.shadow.mapSize.set(activeSpec.shadowMapSize, activeSpec.shadowMapSize);
+      if (sunLight.shadow.map) {
+        sunLight.shadow.map.dispose();
+        sunLight.shadow.map = null;
+      }
+      sunLight.shadow.needsUpdate = true;
+    }
+
+    if (bloomPass) {
+      bloomPass.strength.value = activeSpec.bloomStrength;
+      bloomPass.radius.value = activeSpec.bloomRadius;
+      bloomPass.threshold.value = activeSpec.bloomThreshold;
+    }
+
+    const tag = document.getElementById('engineTagSub');
+    if (tag) {
+      tag.textContent = isWebGPU
+        ? `RAJAVITHI HOSPITAL COE • WEBGPU ${activeTier.toUpperCase()} ENGINE`
+        : `RAJAVITHI HOSPITAL COE • ${activeTier.toUpperCase()} ENGINE (WEBGL2)`;
+    }
+
+    return activeSpec;
+  }
+
+  /**
+   * Called after the GO-Gate warmup micro-benchmark measures real GPU frame ms
+   * on BOTH PC and Smartphone. Automatically steps down if frame time is high.
+   */
+  function applyBenchmarkAdjustment(avgFrameMs) {
+    if (!Number.isFinite(avgFrameMs) || avgFrameMs <= 0) return activeTier;
+    const ultraLimit = isSmartphoneDevice ? 28.0 : 25.0;
+    const highLimit = isSmartphoneDevice ? 42.0 : 38.0;
+
+    if (activeTier === 'ultra' && avgFrameMs > ultraLimit) {
+      const next = avgFrameMs > highLimit ? 'eco' : 'high';
+      console.warn(`[renderer] GO-Gate benchmark (${avgFrameMs.toFixed(1)}ms) -> auto-tuning ${next.toUpperCase()}`);
+      applyQualityProfile(next);
+    } else if (activeTier === 'high' && avgFrameMs > highLimit) {
+      console.warn(`[renderer] GO-Gate benchmark (${avgFrameMs.toFixed(1)}ms) -> auto-tuning ECO`);
+      applyQualityProfile('eco');
+    }
+    return activeTier;
+  }
+
+  // --------------------------------------------------------------------------
+  // 4E. Unified Single-Sun IMAX Act Lighting Controller (OGS -> Orbit -> Everest)
+  // --------------------------------------------------------------------------
+  function updateActLighting({
+    dronePos,
+    sunsetStr = 1.0,
+    auroraEnv = 0.0,
+    spaceMode = 0.0,
+    reentryHeat = 0.0,
+    darkFactor = 0.0
+  } = {}) {
+    const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
+    const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
+    const spc = Math.max(0.0, Math.min(1.0, spaceMode));
+    const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
+    const dark = Math.max(0.0, Math.min(1.0, darkFactor));
+
+    activeSunDir.copy(UNIFIED_SUN_DIR);
+
+    if (dronePos) {
+      sunLight.target.position.copy(dronePos);
+      sunLight.position.copy(dronePos).addScaledVector(activeSunDir, 34.0);
+      sunLight.target.updateMatrixWorld();
+
+      // In LEO Space (spc -> 1.0), move fillLight strictly BELOW the spacecraft so
+      // authentic blue Earthshine bounces ONLY onto the underside while shadow sides stay pitch-black!
+      tmpFillOffset.set(
+        -6.0 * (1.0 - spc * 0.88),
+        -3.5 - spc * 14.5 - heat * 2.5,
+        4.0 * (1.0 - spc * 0.70)
+      );
+      fillLight.target.position.copy(dronePos);
+      fillLight.position.copy(dronePos).add(tmpFillOffset);
+      fillLight.target.updateMatrixWorld();
+    }
+
+    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
+    tmpSunCol.lerp(cSunVacuum, spc * 0.96);
+    tmpSunCol.lerp(cSunAurora, aur * 0.65);
+    sunLight.color.copy(tmpSunCol);
+    // NASA / IMAX High-Contrast Orbital Sunlight: blazing stark white key light on lit flank
+    sunLight.intensity =
+      (1.85 + sunS * 0.35 + spc * 1.80) * (1.0 - dark * 0.56) + aur * 0.45;
+
+    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
+    tmpHemiSky.lerp(cHemiSkySpace, spc);
+    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.72);
+    hemiLight.color.copy(tmpHemiSky);
+
+    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
+    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
+    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
+    hemiLight.groundColor.copy(tmpHemiGnd);
+    // Collapse vacuum ambient fill by 88% in space so unlit faces exhibit true NASA deep-space contrast
+    hemiLight.intensity =
+      (0.72 * (1.0 - spc * 0.88) + heat * 0.42) * (1.0 - dark * 0.40);
+
+    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
+    tmpFillCol.lerp(cFillPlasma, heat * 0.92);
+    tmpFillCol.lerp(cFillAurora, aur * 0.75);
+    fillLight.color.copy(tmpFillCol);
+    fillLight.intensity =
+      0.52 * (1.0 - spc * 0.45) + spc * 0.72 + heat * 1.45 + aur * 0.35;
+  }
+
+  // --------------------------------------------------------------------------
+  // 4F. Unified Frame Render (Self-Healing PostProcessing + Auto Lag Governor)
+  // --------------------------------------------------------------------------
+  let lastRenderPerfMs = 0;
+  let slowFrameStreak = 0;
+
+  function renderFrame({ darkFactor = 0.0, auroraEnv = 0.0, warmGrade = 1.0, spaceMode = 0.0 } = {}) {
+            postProcessing = null;
+            bloomPass = null;
+          }
+          applyQualityProfile(nextTier);
+        }
+      } else if (frameMs < 24) {
+        slowFrameStreak = Math.max(0, slowFrameStreak - 2);
+      }
+    }
+    lastRenderPerfMs = nowPerf;
+
+    if (activeTier === 'ultra' && activeSpec.enableBloom && postProcessing && bloomPass && !isMobileDevice) {
+      try {
+        uWarmGrade.value = warmGrade;
+        uAuroraGrade.value = auroraEnv;
+        uDarkFactor.value = darkFactor;
+
+        const spc = Math.max(0.0, Math.min(1.0, spaceMode));
+        // Selective HDR Bloom: high threshold keeps daylight snow & white hulls crisp while
+        // HDR (>1.0) 1,550 nm Fresnel lasers, anamorphic flares & Diamond Heart fire glow richly!
+        bloomPass.threshold.value = 0.96 - darkFactor * 0.14 - spc * 0.04;
+        bloomPass.strength.value = Math.min(
+          0.46,
+          0.20 + spc * 0.14 + auroraEnv * 0.14 + darkFactor * 0.16
+        );
+        postProcessing.render();
+        return;
+      } catch (postRenderErr) {
+        console.warn('[renderer] PostProcessing runtime fallback -> direct render:', postRenderErr);
+        postProcessing = null;
+        bloomPass = null;
+      }
+    }
+    renderer.render(scene, camera);
+  }
+
+  // --------------------------------------------------------------------------
+  // 4G. Responsive Resize & Clean Resource Teardown
+  // --------------------------------------------------------------------------
+  function resize() {
+    const w = hostEl.clientWidth || window.innerWidth || 1024;
+    const h = hostEl.clientHeight || window.innerHeight || 768;
+    effectiveDpr = computeAdaptiveDpr(w, h, activeTier);
+    camera.aspect = w / Math.max(1, h);
+    if (state.phase === 'studio_idle' || state.phase === 'pearl_gate') {
+      camera.fov = getResponsiveFov(40, hostEl);
+    }
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(effectiveDpr);
+    renderer.setSize(w, h);
+  }
+
+  function dispose() {
+    try {
+      if (sunLight.shadow && sunLight.shadow.map) {
+        sunLight.shadow.map.dispose();
+      }
+      renderer.dispose();
+    } catch (_) {}
+  }
+
+  return {
+    THREE,
+    hostEl,
+    scene,
+    camera,
+    dummyLookObj,
+    renderer,
+    postProcessing,
+    lights: { hemiLight, sunLight, fillLight, activeSunDir },
+    isWebGPU,
+    gpuBackendLabel,
+    getQualityTier: () => activeTier,
+    getViewportAspect: () => getViewportAspect(hostEl),
+    getResponsiveFov: (baseFov) => getResponsiveFov(baseFov, hostEl),
+    applyQualityProfile,
+    applyBenchmarkAdjustment,
+    updateActLighting,
+    renderFrame,
+    resize,
+    dispose
+  };
+}
