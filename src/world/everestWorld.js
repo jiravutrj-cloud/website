@@ -1034,6 +1034,306 @@ export function createImaxQuotePlane({
 }
 
 // ============================================================================
+// 6B. LIVING 3D CRYSTAL FLY-THROUGH MONUMENT TITLES (DIAMOND HEART STYLE)
+//     • Huge center-screen 3D crystal typography stacked in 3 parallax depth
+//       layers (Diamond-White Front + Cyan-Teal Prism Core + Deep Sapphire Back)
+//     • Heartbeat pulse, floating harmonic sway, twinkling starburst glints &
+//       dual rotating crystal rings — dynamically flares & expands as VALKYRIE X1
+//       flies straight through the center of each title!
+// ============================================================================
+function createTitleStarburstTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 128;
+  const ctx = cv.getContext('2d');
+
+  const g = ctx.createRadialGradient(64, 64, 1, 64, 64, 54);
+  g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+  g.addColorStop(0.22, 'rgba(186, 230, 253, 0.82)');
+  g.addColorStop(0.58, 'rgba(56, 189, 248, 0.18)');
+  g.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(4, 64);
+  ctx.lineTo(124, 64);
+  ctx.stroke();
+
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(64, 12);
+  ctx.lineTo(64, 116);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createCrystalTitleTextures(main, sub, accentHex = 0x38bdf8) {
+  const w = 1536;
+  const h = 512;
+  const accentStr = `#${(accentHex >>> 0).toString(16).padStart(6, '0')}`;
+  const textStr = String(main || '');
+  const subStr = String(sub || '');
+  const mainFontSize = textStr.length >= 13 ? 124 : textStr.length >= 9 ? 142 : 162;
+
+  // 1. Front Brilliant-White Diamond Crystal Face (razor-sharp legibility on bright snow!)
+  const cvFront = document.createElement('canvas');
+  cvFront.width = w;
+  cvFront.height = h;
+  const ctxF = cvFront.getContext('2d');
+  ctxF.clearRect(0, 0, w, h);
+  ctxF.textAlign = 'center';
+  ctxF.textBaseline = 'middle';
+
+  // Crisp sapphire-navy contrast halo so white diamond letters pop over snowy Everest
+  ctxF.font = `800 ${mainFontSize}px Montserrat, "SF Pro Display", Inter, sans-serif`;
+  ctxF.lineJoin = 'round';
+  ctxF.shadowColor = 'rgba(4, 14, 34, 0.88)';
+  ctxF.shadowBlur = 26;
+  ctxF.shadowOffsetY = 6;
+  ctxF.strokeStyle = 'rgba(7, 22, 48, 0.72)';
+  ctxF.lineWidth = 14;
+  ctxF.strokeText(textStr, w * 0.5, 224);
+
+  // Metallic diamond-crystal vertical gradient fill
+  const faceGrad = ctxF.createLinearGradient(0, 128, 0, 310);
+  faceGrad.addColorStop(0.00, '#ffffff');
+  faceGrad.addColorStop(0.42, '#f2faff');
+  faceGrad.addColorStop(0.54, '#c8ecff');
+  faceGrad.addColorStop(0.76, '#ffffff');
+  faceGrad.addColorStop(1.00, '#bfe8ff');
+  ctxF.shadowColor = 'rgba(56, 189, 248, 0.55)';
+  ctxF.shadowBlur = 22;
+  ctxF.shadowOffsetY = 0;
+  ctxF.fillStyle = faceGrad;
+  ctxF.fillText(textStr, w * 0.5, 224);
+
+  // Bright diamond-edge specular outline
+  ctxF.shadowBlur = 0;
+  ctxF.strokeStyle = 'rgba(255, 255, 255, 0.86)';
+  ctxF.lineWidth = 2.6;
+  ctxF.strokeText(textStr, w * 0.5, 224);
+
+  if (subStr) {
+    ctxF.font = '600 32px "JetBrains Mono", monospace';
+    ctxF.shadowColor = 'rgba(4, 14, 34, 0.92)';
+    ctxF.shadowBlur = 14;
+    ctxF.strokeStyle = 'rgba(4, 14, 34, 0.78)';
+    ctxF.lineWidth = 6;
+    ctxF.strokeText(subStr, w * 0.5, 344);
+    ctxF.fillStyle = '#e0f4ff';
+    ctxF.fillText(subStr, w * 0.5, 344);
+  }
+
+  const frontTex = new THREE.CanvasTexture(cvFront);
+  frontTex.colorSpace = THREE.SRGBColorSpace;
+  frontTex.anisotropy = 8;
+  frontTex.needsUpdate = true;
+
+  // 2. Mid-Depth Cyan-Teal Prismatic Refraction Layer (creates true 3D thickness!)
+  const cvPrism = document.createElement('canvas');
+  cvPrism.width = w;
+  cvPrism.height = h;
+  const ctxP = cvPrism.getContext('2d');
+  ctxP.clearRect(0, 0, w, h);
+  ctxP.textAlign = 'center';
+  ctxP.textBaseline = 'middle';
+  ctxP.font = `800 ${mainFontSize}px Montserrat, "SF Pro Display", Inter, sans-serif`;
+  ctxP.lineJoin = 'round';
+  ctxP.shadowColor = accentStr;
+  ctxP.shadowBlur = 34;
+  ctxP.strokeStyle = accentStr;
+  ctxP.lineWidth = 9;
+  ctxP.strokeText(textStr, w * 0.5, 224);
+  ctxP.fillStyle = 'rgba(125, 211, 252, 0.62)';
+  ctxP.fillText(textStr, w * 0.5, 224);
+
+  const prismTex = new THREE.CanvasTexture(cvPrism);
+  prismTex.colorSpace = THREE.SRGBColorSpace;
+  prismTex.anisotropy = 4;
+  prismTex.needsUpdate = true;
+
+  // 3. Rear Deep-Sapphire Shadow Cushion (anchors 3D extrusion over bright sunlit snow)
+  const cvBack = document.createElement('canvas');
+  cvBack.width = w;
+  cvBack.height = h;
+  const ctxB = cvBack.getContext('2d');
+  ctxB.clearRect(0, 0, w, h);
+  ctxB.textAlign = 'center';
+  ctxB.textBaseline = 'middle';
+  ctxB.font = `800 ${mainFontSize}px Montserrat, "SF Pro Display", Inter, sans-serif`;
+  ctxB.lineJoin = 'round';
+  ctxB.shadowColor = 'rgba(4, 12, 28, 0.92)';
+  ctxB.shadowBlur = 42;
+  ctxB.fillStyle = 'rgba(7, 22, 46, 0.72)';
+  ctxB.fillText(textStr, w * 0.5, 224);
+
+  const backTex = new THREE.CanvasTexture(cvBack);
+  backTex.colorSpace = THREE.SRGBColorSpace;
+  backTex.needsUpdate = true;
+
+  return { frontTex, prismTex, backTex };
+}
+
+function createLiving3DCrystalTitle({
+  main,
+  sub,
+  width = 19.5,
+  height = 6.4,
+  pos = [0, 30, 0],
+  pReveal = 0.0,
+  pPass = 0.12,
+  pExit = 0.18,
+  accentHex = 0x38bdf8,
+  ringHex = 0x2dd4bf,
+  starTex,
+  index = 0
+}) {
+  const group = new THREE.Group();
+  group.position.set(pos[0], pos[1], pos[2]);
+  group.scale.setScalar(0.0001);
+  group.renderOrder = 6;
+
+  const { frontTex, prismTex, backTex } = createCrystalTitleTextures(main, sub, accentHex);
+  const planeGeo = new THREE.PlaneGeometry(width, height);
+
+  // Rear deep-sapphire 3D extrusion shadow
+  const backMat = new THREE.MeshBasicMaterial({
+    map: backTex,
+    transparent: true,
+    opacity: 0.0,
+    depthTest: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const backMesh = new THREE.Mesh(planeGeo, backMat);
+  backMesh.position.set(0, -0.06, -0.44);
+  backMesh.renderOrder = 5;
+  group.add(backMesh);
+
+  // Mid cyan-teal prismatic crystal extrusion (additive)
+  const prismMat = new THREE.MeshBasicMaterial({
+    map: prismTex,
+    color: accentHex,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthTest: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const prismMesh = new THREE.Mesh(planeGeo, prismMat);
+  prismMesh.position.set(0, 0, -0.18);
+  prismMesh.renderOrder = 6;
+  group.add(prismMesh);
+
+  // Front brilliant-white diamond face
+  const frontMat = new THREE.MeshBasicMaterial({
+    map: frontTex,
+    transparent: true,
+    opacity: 0.0,
+    depthTest: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const frontMesh = new THREE.Mesh(planeGeo, frontMat);
+  frontMesh.position.set(0, 0, 0.16);
+  frontMesh.renderOrder = 7;
+  group.add(frontMesh);
+
+  // Dual slim rotating diamond-style orbital rings (aircraft flies right through the portal!)
+  const ringRadius = Math.max(4.6, height * 0.86);
+  const ringMatOuter = new THREE.MeshBasicMaterial({
+    color: accentHex,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthTest: true,
+    depthWrite: false,
+    fog: false
+  });
+  const ringOuter = new THREE.Mesh(
+    new THREE.TorusGeometry(ringRadius, 0.036, 10, 72),
+    ringMatOuter
+  );
+  ringOuter.rotation.set(0.32, 0.18, 0);
+  ringOuter.renderOrder = 5;
+  group.add(ringOuter);
+
+  const ringMatInner = new THREE.MeshBasicMaterial({
+    color: ringHex,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthTest: true,
+    depthWrite: false,
+    fog: false
+  });
+  const ringInner = new THREE.Mesh(
+    new THREE.TorusGeometry(ringRadius * 0.78, 0.026, 10, 64),
+    ringMatInner
+  );
+  ringInner.rotation.set(-0.42, -0.22, 0.6);
+  ringInner.renderOrder = 5;
+  group.add(ringInner);
+
+  // 4 Twinkling Diamond Starburst Glints along the crystal lettering
+  const glintOffsets = [
+    [-width * 0.34,  height * 0.18, 0.28],
+    [ width * 0.35,  height * 0.16, 0.28],
+    [-width * 0.16, -height * 0.12, 0.26],
+    [ width * 0.22, -height * 0.14, 0.26]
+  ];
+  const glints = [];
+  for (let g = 0; g < glintOffsets.length; g++) {
+    const gMat = new THREE.SpriteMaterial({
+      map: starTex,
+      color: g % 2 === 0 ? 0xffffff : 0xbae6fd,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthTest: true,
+      depthWrite: false,
+      fog: false
+    });
+    const sp = new THREE.Sprite(gMat);
+    sp.position.set(glintOffsets[g][0], glintOffsets[g][1], glintOffsets[g][2]);
+    sp.scale.setScalar(1.35);
+    sp.renderOrder = 8;
+    group.add(sp);
+    glints.push({ sprite: sp, mat: gMat, phase: index * 1.4 + g * 1.05 });
+  }
+
+  return {
+    group,
+    basePos: new THREE.Vector3(pos[0], pos[1], pos[2]),
+    pReveal,
+    pPass,
+    pExit,
+    index,
+    frontMat,
+    prismMat,
+    backMat,
+    prismMesh,
+    ringOuter,
+    ringMatOuter,
+    ringInner,
+    ringMatInner,
+    glints,
+    textures: [frontTex, prismTex, backTex]
+  };
+}
+
+// ============================================================================
 // 7. SKY DOME, FEATHERED HORIZON RING, SUMMIT PLUME & SOFT ALPINE SNOW
 // ============================================================================
 function createImaxSkyDome(isMobile = false) {
@@ -1594,31 +1894,81 @@ export function createEverestWorld({ scene, glowTex, state }) {
     });
   }
 
-  const ridgeQuoteSpec = (IMAX_QUOTES && IMAX_QUOTES.ridge) || {
-    main: 'ORGAN CLOUD 2.0',
-    sub: 'RAJAVITHI HOSPITAL COE'
-  };
-  const ridgeQuoteMesh = createImaxQuotePlane({
-    ...ridgeQuoteSpec,
-    width: 22,
-    height: 6.5,
-    position: [0.0, 24.5, 42.0]
-  });
-  ridgeQuoteMesh.scale.setScalar(0.0001);
-  everestGroup.add(ridgeQuoteMesh);
+  // 5 Huge Living 3D Crystal Fly-Through Monument Titles placed directly along
+  // VALKYRIE X1's Everest flight path so the aircraft flies right through each one!
+  const titleStarTex = createTitleStarburstTex();
+  const FLYTHROUGH_TITLE_SPECS = [
+    {
+      main: 'ORGAN CLOUD 2.0',
+      sub: 'RAJAVITHI HOSPITAL COE • EST. 1989',
+      pos: [0.45, 23.6, 63.5],
+      width: 21.0,
+      height: 6.6,
+      pReveal: 0.004,
+      pPass: 0.115,
+      pExit: 0.185,
+      accentHex: 0x38bdf8,
+      ringHex: 0x2dd4bf
+    },
+    {
+      main: 'WEBSITE',
+      sub: 'PUBLIC OBSERVATORY • 1989 → 2027',
+      pos: [-0.85, 31.4, 28.0],
+      width: 19.0,
+      height: 6.4,
+      pReveal: 0.125,
+      pPass: 0.245,
+      pExit: 0.315,
+      accentHex: 0x38bdf8,
+      ringHex: 0x7dd3fc
+    },
+    {
+      main: 'ANATOMY',
+      sub: 'INTERACTIVE 3D 8-ORGAN ATLAS',
+      pos: [-1.58, 35.4, -10.0],
+      width: 19.5,
+      height: 6.4,
+      pReveal: 0.245,
+      pPass: 0.365,
+      pExit: 0.435,
+      accentHex: 0x2dd4bf,
+      ringHex: 0x38bdf8
+    },
+    {
+      main: 'AI SKILL LAB',
+      sub: 'MEDICAL E-LEARNING & SIMULATION',
+      pos: [-1.58, 37.2, -46.0],
+      width: 21.0,
+      height: 6.6,
+      pReveal: 0.365,
+      pPass: 0.485,
+      pExit: 0.555,
+      accentHex: 0x60a5fa,
+      ringHex: 0x2dd4bf
+    },
+    {
+      main: 'PROGRAM',
+      sub: 'NATIONAL ACADEMIC CONFERENCE',
+      pos: [-0.65, 35.0, -82.0],
+      width: 19.5,
+      height: 6.4,
+      pReveal: 0.485,
+      pPass: 0.605,
+      pExit: 0.672,
+      accentHex: 0x5eead4,
+      ringHex: 0x38bdf8
+    }
+  ];
 
-  const everestQuoteSpec = (IMAX_QUOTES && IMAX_QUOTES.everest) || {
-    main: 'MOUNT EVEREST 8,848M',
-    sub: 'HIMALAYAN SUMMIT FLIGHT'
-  };
-  const everestQuoteMesh = createImaxQuotePlane({
-    ...everestQuoteSpec,
-    width: 24,
-    height: 7.0,
-    position: [-1.2, 42.0, -76.0]
+  const flyingCrystalTitles = FLYTHROUGH_TITLE_SPECS.map((spec, idx) => {
+    const item = createLiving3DCrystalTitle({
+      ...spec,
+      starTex: titleStarTex,
+      index: idx
+    });
+    everestGroup.add(item.group);
+    return item;
   });
-  everestQuoteMesh.scale.setScalar(0.0001);
-  everestGroup.add(everestQuoteMesh);
 
   // --------------------------------------------------------------------------
   // 8D. ZERO-BLUR GOOGLE EARTH LEVEL-B HYDRATION PIPELINE
@@ -1842,10 +2192,20 @@ export function createEverestWorld({ scene, glowTex, state }) {
   // --------------------------------------------------------------------------
   // 8F. PUBLIC LIFECYCLE CONTROLLERS (100% COMPATIBLE WITH main.js)
   // --------------------------------------------------------------------------
+  function hideAllCrystalTitles() {
+    for (let i = 0; i < flyingCrystalTitles.length; i++) {
+      const ft = flyingCrystalTitles[i];
+      ft.group.scale.setScalar(0.0001);
+      ft.frontMat.opacity = 0.0;
+      ft.prismMat.opacity = 0.0;
+      ft.backMat.opacity = 0.0;
+      ft.ringMatOuter.opacity = 0.0;
+      ft.ringMatInner.opacity = 0.0;
+    }
+  }
+
   function syncResponsiveScale(aspect) {
-    quoteBaseScale = aspect < 0.95 ? Math.max(0.54, Math.min(0.92, aspect * 1.12)) : 1.0;
-    ridgeQuoteMesh.scale.setScalar(quoteBaseScale);
-    everestQuoteMesh.scale.setScalar(quoteBaseScale);
+    quoteBaseScale = aspect < 0.95 ? Math.max(0.56, Math.min(0.92, aspect * 1.10)) : 1.0;
   }
 
   function updatePaperPrologue({ dt, t, prologueData, cameraPos }) {
@@ -1948,8 +2308,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       }
     }
 
-    ridgeQuoteMesh.material.opacity = 0.0;
-    everestQuoteMesh.material.opacity = 0.0;
+    hideAllCrystalTitles();
   }
 
   function updateOrbitalReveal({ t, cameraPos, reveal01 = 0.0 }) {
@@ -1999,14 +2358,14 @@ export function createEverestWorld({ scene, glowTex, state }) {
     summitPlume.update(t, rev);
     updateSnowField(t, cameraPos, Math.max(0.0, (rev - 0.45) / 0.55));
 
-    ridgeQuoteMesh.material.opacity = 0.0;
-    everestQuoteMesh.material.opacity = 0.0;
+    hideAllCrystalTitles();
   }
 
   function updateCinema({
     t,
     p,
     cameraPos,
+    dronePos = null,
     sunsetStr = 1.0,
     cobaltStr = 0.0,
     auroraEnv = 0.0,
@@ -2031,8 +2390,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
     if (p >= 0.68) {
       everestGroup.scale.setScalar(0.0001);
-      ridgeQuoteMesh.material.opacity = 0.0;
-      everestQuoteMesh.material.opacity = 0.0;
+      hideAllCrystalTitles();
       return;
     }
 
@@ -2070,11 +2428,97 @@ export function createEverestWorld({ scene, glowTex, state }) {
     summitPlume.update(t, massifFade);
     updateSnowField(t, cameraPos, massifFade * (1.0 - skyDark * 0.82));
 
-    ridgeQuoteMesh.material.opacity = 0.0;
-    ridgeQuoteMesh.scale.setScalar(0.0001);
+    // Animate 5 Huge Living 3D Crystal Fly-Through Monument Titles
+    const lub = Math.pow(Math.max(0.0, Math.sin(t * 2.8)), 10.0);
+    const dub = Math.pow(Math.max(0.0, Math.sin(t * 2.8 - 0.52)), 14.0) * 0.65;
+    const heartBeat = lub + dub;
 
-    everestQuoteMesh.material.opacity = 0.0;
-    everestQuoteMesh.scale.setScalar(0.0001);
+    for (let i = 0; i < flyingCrystalTitles.length; i++) {
+      const ft = flyingCrystalTitles[i];
+      if (p < ft.pReveal || p > ft.pExit) {
+        ft.group.scale.setScalar(0.0001);
+        ft.frontMat.opacity = 0.0;
+        ft.prismMat.opacity = 0.0;
+        ft.backMat.opacity = 0.0;
+        ft.ringMatOuter.opacity = 0.0;
+        ft.ringMatInner.opacity = 0.0;
+        continue;
+      }
+
+      const inRaw = Math.max(0.0, Math.min(1.0, (p - ft.pReveal) / 0.042));
+      const outRaw = 1.0 - Math.max(0.0, Math.min(1.0, (p - (ft.pExit - 0.036)) / 0.036));
+      const fadeIn = inRaw * inRaw * (3.0 - 2.0 * inRaw);
+      const fadeOut = outRaw * outRaw * (3.0 - 2.0 * outRaw);
+
+      // Silky camera-lens pass-through fade so the giant letters rush smoothly past the edges
+      let camNearFade = 1.0;
+      if (cameraPos) {
+        const distCam = cameraPos.distanceTo(ft.basePos);
+        camNearFade = Math.max(0.0, Math.min(1.0, (distCam - 1.8) / 4.2));
+        camNearFade = camNearFade * camNearFade * (3.0 - 2.0 * camNearFade);
+      }
+
+      // Live Fly-Through Reaction: surges as VALKYRIE X1 punches right through the center!
+      let flyThroughEnergy = 0.0;
+      if (dronePos) {
+        const distDrone = dronePos.distanceTo(ft.basePos);
+        const prox = Math.max(0.0, Math.min(1.0, 1.0 - distDrone / 16.5));
+        flyThroughEnergy = prox * prox * (3.0 - 2.0 * prox);
+      }
+
+      const masterAlpha = fadeIn * fadeOut * camNearFade;
+      if (masterAlpha <= 0.005) {
+        ft.group.scale.setScalar(0.0001);
+        continue;
+      }
+
+      // Living Diamond-Heart floating bob, gentle 3D sway & heartbeat scale pulse
+      const floatY = Math.sin(t * 1.25 + ft.index * 1.7) * 0.34;
+      const swayX = Math.cos(t * 0.78 + ft.index * 1.1) * 0.24;
+      ft.group.position.set(ft.basePos.x + swayX, ft.basePos.y + floatY, ft.basePos.z);
+
+      ft.group.rotation.set(
+        Math.sin(t * 0.65 + ft.index) * 0.05,
+        Math.sin(t * 0.52 + ft.index * 1.4) * 0.14,
+        Math.cos(t * 0.45 + ft.index) * 0.025
+      );
+
+      const livingScale =
+        quoteBaseScale *
+        (0.84 + fadeIn * 0.16) *
+        (1.0 + heartBeat * 0.036 + flyThroughEnergy * 0.13);
+      ft.group.scale.setScalar(Math.max(0.0001, livingScale));
+
+      // Shimmering 3-slice parallax depth
+      ft.frontMat.opacity = Math.min(1.0, masterAlpha * (0.94 + flyThroughEnergy * 0.06));
+      ft.prismMat.opacity = Math.min(
+        0.92,
+        masterAlpha * (0.56 + heartBeat * 0.22 + flyThroughEnergy * 0.36)
+      );
+      ft.backMat.opacity = masterAlpha * 0.78;
+      ft.prismMesh.position.z = -0.18 - flyThroughEnergy * 0.28;
+
+      // Dual rotating crystal orbital rings — expand dramatically when VALKYRIE X1 flies through!
+      const ringScaleOuter = 1.0 + heartBeat * 0.05 + flyThroughEnergy * 0.48;
+      const ringScaleInner = 1.0 + heartBeat * 0.07 + flyThroughEnergy * 0.36;
+      ft.ringOuter.scale.setScalar(ringScaleOuter);
+      ft.ringOuter.rotation.z = t * 0.42 + ft.index;
+      ft.ringOuter.rotation.x = 0.32 + Math.sin(t * 0.55 + ft.index) * 0.16;
+      ft.ringMatOuter.opacity = masterAlpha * (0.34 + heartBeat * 0.14 + flyThroughEnergy * 0.34);
+
+      ft.ringInner.scale.setScalar(ringScaleInner);
+      ft.ringInner.rotation.z = -t * 0.58 - ft.index;
+      ft.ringInner.rotation.y = -0.22 + Math.cos(t * 0.48 + ft.index) * 0.18;
+      ft.ringMatInner.opacity = masterAlpha * (0.28 + heartBeat * 0.12 + flyThroughEnergy * 0.30);
+
+      // Twinkling diamond starburst glints along the crystal text
+      for (let g = 0; g < ft.glints.length; g++) {
+        const gl = ft.glints[g];
+        const tw = 0.32 + 0.68 * Math.pow(Math.max(0.0, Math.sin(t * 2.7 + gl.phase)), 4.0);
+        gl.mat.opacity = masterAlpha * tw * (0.72 + flyThroughEnergy * 0.28);
+        gl.sprite.scale.setScalar(1.05 + tw * 0.85 + flyThroughEnergy * 0.80);
+      }
+    }
   }
 
   function dispose() {
@@ -2087,6 +2531,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       heroFeatherAlphaTex.dispose();
       horizonFadeTex.dispose();
       snowTex.dispose();
+      titleStarTex.dispose();
       paperPlane.paperTex.dispose();
       blizzardTexA.dispose();
       blizzardTexB.dispose();
