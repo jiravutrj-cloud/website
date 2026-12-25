@@ -22,18 +22,18 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 05:45';
-const MODULE_CACHE_VER = '?v=20261225-0545';
+const BUILD_TAG = 'BUILD 05:55';
+const MODULE_CACHE_VER = '?v=20261225-0555';
 const PAPER_PROLOGUE_DURATION = 11.4;
 
 // Synchronized Giant White IMAX Mountain-Flight Title Sequence
 // Spaced with clean breathing gaps locked to the 5 camera rhythms over Mount Everest
 const EVEREST_CAMERA_TITLES = [
-  { text: 'ORGAN CLOUD 2.0', start: 0.025, end: 0.135, wide: true },   // Shot 1: Chase Entry over Rongbuk Ridge
-  { text: 'WEBSITE',         start: 0.175, end: 0.275, wide: false },  // Shot 2A: Fly-By First Flank Sweep
-  { text: 'ANATOMY',         start: 0.305, end: 0.405, wide: false },  // Shot 2B: Fly-By Second Flank Panorama
-  { text: 'AI SKILL LAB',    start: 0.435, end: 0.540, wide: true },   // Shot 3: Everest North Face FPV Speed Run
-  { text: 'PROGRAM',         start: 0.575, end: 0.675, wide: false }   // Shot 4: Summit Ridge -> Aurora Approach
+  { text: 'ORGAN CLOUD 2.0', start: 0.012, end: 0.132, wide: true },   // Shot 1: Chase Entry over Rongbuk Ridge
+  { text: 'WEBSITE',         start: 0.170, end: 0.275, wide: false },  // Shot 2A: Fly-By First Flank Sweep
+  { text: 'ANATOMY',         start: 0.310, end: 0.410, wide: false },  // Shot 2B: Fly-By Second Flank Panorama
+  { text: 'AI SKILL LAB',    start: 0.440, end: 0.545, wide: true },   // Shot 3: Everest North Face FPV Speed Run
+  { text: 'PROGRAM',         start: 0.575, end: 0.680, wide: false }   // Shot 4: Summit Ridge -> Aurora Approach
 ];
 
 let THREE = null;
@@ -59,7 +59,9 @@ const uiCache = {
   camChipText: '',
   fpvOpacity: -1,
   portalsInteractive: false,
-  mountainTitleIdx: -1
+  mountainTitleIdx: -1,
+  skipTopPx: -1,
+  skipRightPx: -1
 };
 
 let ENGINE_CONFIG = { STORAGE_LANG_KEY: 'coerj_lang', KIOSK_RESET_SEC: 42 };
@@ -264,24 +266,34 @@ function syncSkipButtonPosition() {
   if (!skipBtn) return;
 
   if (!document.body.classList.contains('cinema-active')) {
-    skipBtn.style.top = '';
-    skipBtn.style.right = '';
-    skipBtn.style.left = '';
-    skipBtn.style.bottom = '';
+    if (uiCache.skipTopPx !== -1 || uiCache.skipRightPx !== -1) {
+      uiCache.skipTopPx = -1;
+      uiCache.skipRightPx = -1;
+      skipBtn.style.removeProperty('top');
+      skipBtn.style.removeProperty('right');
+      skipBtn.style.removeProperty('left');
+      skipBtn.style.removeProperty('bottom');
+      skipBtn.style.removeProperty('transform');
+    }
     return;
   }
 
   const langBtn = document.getElementById('btnLang');
   if (!langBtn) return;
   const r = langBtn.getBoundingClientRect();
-  if (r.width > 0 && r.height > 0) {
+  if (r.width > 0 && r.height > 0 && r.bottom > 8) {
     const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
     const rightPx = Math.max(8, Math.round(vw - r.right));
     const topPx = Math.round(r.bottom + 8);
-    skipBtn.style.top = `${topPx}px`;
-    skipBtn.style.right = `${rightPx}px`;
-    skipBtn.style.left = 'auto';
-    skipBtn.style.bottom = 'auto';
+    if (uiCache.skipTopPx !== topPx || uiCache.skipRightPx !== rightPx) {
+      uiCache.skipTopPx = topPx;
+      uiCache.skipRightPx = rightPx;
+      skipBtn.style.setProperty('top', `${topPx}px`, 'important');
+      skipBtn.style.setProperty('right', `${rightPx}px`, 'important');
+      skipBtn.style.setProperty('left', 'auto', 'important');
+      skipBtn.style.setProperty('bottom', 'auto', 'important');
+      skipBtn.style.setProperty('transform', 'none', 'important');
+    }
   }
 }
 
@@ -594,19 +606,20 @@ function setupMinimalLaunchControls() {
         'body.pearl-gate-active #btnFramelessSkip:hover { color: #0f172a; transform: translateX(2px); }',
         '#btnFramelessSkip:hover { color: #ffffff; transform: translateX(2px); }',
         'body.cinema-active #btnFramelessSkip {',
-        '  top: calc(max(14px, env(safe-area-inset-top)) + 48px);',
-        '  right: max(12px, env(safe-area-inset-right));',
-        '  left: auto; bottom: auto; transform: none;',
+        '  position: fixed !important; z-index: 98 !important;',
+        '  top: calc(max(14px, env(safe-area-inset-top)) + 52px);',
+        '  right: max(10px, env(safe-area-inset-right));',
+        '  left: auto !important; bottom: auto !important; transform: none !important;',
         '  padding: 5px 12px; border-radius: 9999px;',
-        '  background: rgba(15, 28, 48, 0.46);',
-        '  border: 1px solid rgba(186, 230, 253, 0.26);',
+        '  background: rgba(15, 28, 48, 0.52);',
+        '  border: 1px solid rgba(186, 230, 253, 0.30);',
         '  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);',
         '  font-size: 11.5px; letter-spacing: 0.12em;',
-        '  box-shadow: 0 4px 14px -4px rgba(2, 10, 26, 0.45);',
+        '  box-shadow: 0 4px 14px -4px rgba(2, 10, 26, 0.48);',
         '}',
         'body.cinema-active #btnFramelessSkip:hover {',
-        '  transform: translateX(2px); background: rgba(15, 28, 48, 0.72);',
-        '  border-color: rgba(186, 230, 253, 0.52);',
+        '  background: rgba(15, 28, 48, 0.78);',
+        '  border-color: rgba(186, 230, 253, 0.56);',
         '}',
         'body.portals-open #btnFramelessSkip { opacity: 0; pointer-events: none; }',
         '#prologueSoundHint {',
@@ -626,26 +639,26 @@ function setupMinimalLaunchControls() {
         '  background: radial-gradient(circle at 50% 50%, rgba(224, 248, 255, 0.95) 0%, rgba(56, 189, 248, 0.45) 55%, rgba(15, 23, 42, 0) 100%);',
         '}',
         '#everestCinemaTitleLayer {',
-        '  position: fixed; inset: 0; z-index: 62; pointer-events: none;',
-        '  display: flex; align-items: flex-start; justify-content: center;',
-        '  padding-top: clamp(72px, 16vh, 178px); padding-left: 4vw; padding-right: 4vw;',
-        '  opacity: 0; will-change: opacity, transform;',
+        '  position: fixed !important; inset: 0 !important; z-index: 88 !important; pointer-events: none !important;',
+        '  display: flex !important; align-items: flex-start; justify-content: center;',
+        '  padding-top: clamp(78px, 16vh, 178px); padding-left: 4vw; padding-right: 4vw;',
+        '  opacity: 0; visibility: hidden; will-change: opacity, transform;',
         '}',
         '#everestCinemaTitleText {',
         '  font-family: Montserrat, "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;',
-        '  font-weight: 800; color: #ffffff; text-align: center; text-transform: uppercase;',
+        '  font-weight: 800; color: #ffffff !important; text-align: center; text-transform: uppercase;',
         '  line-height: 1.05; max-width: 94vw; user-select: none; will-change: transform, letter-spacing;',
         '  font-size: clamp(44px, 9.6vw, 142px); letter-spacing: 0.14em; padding-left: 0.14em;',
         '  text-shadow:',
-        '    0 4px 28px rgba(4, 14, 34, 0.58),',
-        '    0 12px 54px rgba(2, 10, 26, 0.42),',
-        '    0 0 36px rgba(224, 244, 255, 0.34);',
+        '    0 4px 28px rgba(4, 14, 34, 0.62),',
+        '    0 12px 54px rgba(2, 10, 26, 0.46),',
+        '    0 0 36px rgba(224, 244, 255, 0.36);',
         '}',
         '#everestCinemaTitleText.is-wide {',
         '  font-size: clamp(32px, 7.2vw, 118px); letter-spacing: 0.11em; padding-left: 0.11em;',
         '}',
         '@media (max-width: 640px) {',
-        '  #everestCinemaTitleLayer { padding-top: clamp(98px, 17vh, 148px); }',
+        '  #everestCinemaTitleLayer { padding-top: clamp(106px, 18vh, 158px); }',
         '  #everestCinemaTitleText { font-size: clamp(38px, 11.2vw, 66px); letter-spacing: 0.09em; padding-left: 0.09em; }',
         '  #everestCinemaTitleText.is-wide { font-size: clamp(28px, 8.2vw, 52px); letter-spacing: 0.07em; padding-left: 0.07em; }',
         '}'
@@ -960,6 +973,7 @@ function updateEverestCameraTitles(pClamped) {
 
   if (state.phase !== 'cinema' || uiCache.portalsInteractive) {
     layer.style.opacity = '0';
+    layer.style.visibility = 'hidden';
     return;
   }
 
@@ -976,6 +990,7 @@ function updateEverestCameraTitles(pClamped) {
 
   if (activeIdx === -1) {
     layer.style.opacity = '0';
+    layer.style.visibility = 'hidden';
     return;
   }
 
@@ -997,9 +1012,11 @@ function updateEverestCameraTitles(pClamped) {
 
   // Subtle monumental optical drift & settle matched to forward aircraft glide
   const scale = 1.07 - localT * 0.09;
-  const liftY = (1.0 - fadeIn) * 14.0 - fadeOut * 0.0 + (1.0 - fadeOut) * -10.0;
+  const liftY = (1.0 - fadeIn) * 14.0 + (1.0 - fadeOut) * -10.0;
 
-  layer.style.opacity = opacity > 0.004 ? opacity.toFixed(3) : '0';
+  const isShown = opacity > 0.004;
+  layer.style.visibility = isShown ? 'visible' : 'hidden';
+  layer.style.opacity = isShown ? opacity.toFixed(3) : '0';
   txtEl.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
 }
 
@@ -1070,6 +1087,9 @@ function updateStoryUI(p, telem) {
 
   // Giant White IMAX Camera-Synced Mountain Flight Titles
   updateEverestCameraTitles(pClamped);
+  if (state.phase === 'cinema' && state.cinemaElapsed < 2.5) {
+    syncSkipButtonPosition();
+  }
 
   const heartCap = document.getElementById('heartHeroCaption');
   if (heartCap) {
@@ -1203,6 +1223,8 @@ function enterHimalayanCinemaSeamless() {
   syncTapVoiceHint();
   syncSkipButtonPosition();
   requestAnimationFrame(syncSkipButtonPosition);
+  setTimeout(syncSkipButtonPosition, 180);
+  setTimeout(syncSkipButtonPosition, 540);
 }
 
 function skipDirectlyToPortals() {
