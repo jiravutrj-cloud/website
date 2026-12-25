@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60–120 FPS Loop)
- * Build   : BUILD 17:00 (100% Full Code — Complete animateLoop + PC & Smartphone
- *           GO-Gate GPU Auto-Detect + Pure 1,550 nm FSO + Clear Optical Glass)
+ * Build   : BUILD 17:15 (100% Full Code — Pure 1,550 nm FSO Photonic Audio
+ *           Cache Sync + PC & Smartphone GO-Gate GPU Auto-Detect + Clear Glass)
  * Purpose : Complete zero-deadlock parallel bootstrapper orchestrating:
  *             • Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate with Locked
  *               1:1 Perfect Circle GO Orb, Silent Headphone Detector & Proactive
@@ -16,7 +16,7 @@
  *               High-Altitude Cirrus Clouds & Full 24kHz Narration/Piano Score
  *             • 3-Stage Seamless Atmospheric Cross-Dissolve into Pure 1,550 nm
  *               Free-Space Optics (FSO) Space Telecom Act (34.0s — ZERO aircraft,
- *               ZERO RF Parabolic Dishes):
+ *               ZERO jet/turbine audio, ZERO RF Parabolic Dishes):
  *                 1. Elevated Ridge-Clearing Sweep over Medical Hub & 1,550 nm
  *                    Optical Fiber Backbone -> Alpine OGS Peak (y = 14.5)
  *                 2. Glass-Walled Adaptive Optics (19-Segment Deformable Mirror
@@ -41,8 +41,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 17:00';
-const MODULE_CACHE_VER = '?v=20261225-1700';
+const BUILD_TAG = 'BUILD 17:15';
+const MODULE_CACHE_VER = '?v=20261225-1715';
 const PAPER_PROLOGUE_DURATION = 11.2;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 
