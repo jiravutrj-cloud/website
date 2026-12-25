@@ -8,9 +8,9 @@
 
        Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
        File    : index.html (100% Complete Self-Contained Entry Document)
-       Build   : BUILD 17:15 (Pure 1,550 nm FSO Photonic Audio Sync — ZERO
-                 Aircraft/Turbine Audio + PC/Smartphone GO-Gate GPU Auto-Detect
-                 + Style-01 Pure Clear Optical Glass)
+       Build   : BUILD 18:00 (Option 2 — Continuous 29.25° Grazing Descent
+                 through Earth's 5 Atmospheric Layers -> Diamond Heart + Pure
+                 FSO Photonic Audio + PC/Smartphone GO-Gate GPU Auto-Detect)
        ======================================================================== -->
   <meta charset="UTF-8" />
   <meta
@@ -48,10 +48,10 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 17:15) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1715" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 18:00) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1800" />
 
-  <!-- 5. Critical Inline Core Layout & Fallback Cinema HUD Styles (Prevents FOUC / Missing CSS) -->
+  <!-- 5. Critical Inline Core Layout & Fallback Cinema HUD Styles -->
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -180,7 +180,7 @@
       .hud-pill { padding: 6px 9px; font-size: 10.5px; }
     }
 
-    /* Right 5-Chapter Rail */
+    /* Right 7-Chapter Vertical Rail (5 Atmospheric Layers + Diamond + Portals) */
     .chapter-rail {
       position: fixed;
       right: max(14px, env(safe-area-inset-right));
@@ -190,7 +190,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 10px;
+      gap: 9px;
       transition: opacity 0.45s ease;
     }
     @media (max-width: 640px) {
@@ -206,7 +206,7 @@
       padding: 2px 4px;
       cursor: pointer;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
+      font-size: 9px;
       letter-spacing: 0.14em;
       color: rgba(226, 240, 255, 0.62);
       transition: color 0.25s ease, transform 0.25s ease;
@@ -229,7 +229,7 @@
       transform: scale(1.35);
     }
 
-    /* Bottom-Left Live Pure 1,550 nm FSO Telemetry */
+    /* Bottom-Left Live 5-Layer Atmospheric Telemetry Readout */
     .lens-telemetry {
       position: fixed;
       left: max(16px, env(safe-area-inset-left));
@@ -324,11 +324,11 @@
     }
   </style>
 
-  <!-- 6. Pre-Boot Runtime Flags, Language Initialization & Watchdog Guard (BUILD 17:15) -->
+  <!-- 6. Pre-Boot Runtime Flags, Language Initialization & Watchdog Guard (BUILD 18:00) -->
   <script>
     (function () {
-      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 17:15';
+      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 18:00';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERRORS = [];
 
@@ -378,7 +378,7 @@
           ? String(reasonMsg)
           : window.__COERJ_BOOT_ERRORS.length
             ? window.__COERJ_BOOT_ERRORS.join(' | ')
-            : 'Timeout waiting for ./src/main.js?v=20261225-1715 to boot.';
+            : 'Timeout waiting for ./src/main.js?v=20261225-1800 to boot.';
 
         var safeDetail = detail
           .replace(/&/g, '&amp;')
@@ -393,7 +393,7 @@
           '<div class="flex items-center gap-2">' +
           '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>' +
           '<span class="font-mono-clean text-[10px] tracking-[0.18em] uppercase text-sky-300">' +
-          'ORGAN CLOUD 2.0 • WATCHDOG (BUILD 17:15)' +
+          'ORGAN CLOUD 2.0 • WATCHDOG (BUILD 18:00)' +
           '</span></div>' +
           '<h2 class="font-imax text-lg font-semibold text-white m-0">' +
           (isEn ? 'Unable to load 3D Engine module' : 'ไม่สามารถโหลดโมดูล 3 มิติได้') +
@@ -417,14 +417,13 @@
           '</button></div></div>';
       };
 
-      // Boot Watchdog Probe (8.5s grace period for slow networks)
       setTimeout(function () {
         if (window.__COERJ_MAIN_BOOTED) return;
         try {
-          fetch('./src/main.js?v=20261225-1715&probe=' + Date.now(), { cache: 'no-store' })
+          fetch('./src/main.js?v=20261225-1800&probe=' + Date.now(), { cache: 'no-store' })
             .then(function (r) {
               if (!r.ok) {
-                window.__COERJ_SHOW_WATCHDOG('HTTP ' + r.status + ' fetching ./src/main.js?v=20261225-1715');
+                window.__COERJ_SHOW_WATCHDOG('HTTP ' + r.status + ' fetching ./src/main.js?v=20261225-1800');
               } else {
                 window.__COERJ_SHOW_WATCHDOG(
                   window.__COERJ_BOOT_ERRORS.length
@@ -435,7 +434,7 @@
             })
             .catch(function (err) {
               window.__COERJ_SHOW_WATCHDOG(
-                'Network error fetching ./src/main.js?v=20261225-1715: ' + ((err && err.message) || err)
+                'Network error fetching ./src/main.js?v=20261225-1800: ' + ((err && err.message) || err)
               );
             });
         } catch (err) {
@@ -457,7 +456,7 @@
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bottom" aria-hidden="true"></div>
 
-  <!-- 8. TOP CINEMA HUD (NO AIRCRAFT DIRECTOR BUTTONS) -->
+  <!-- 8. TOP CINEMA HUD -->
   <header class="top-hud">
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 via-cyan-300 to-teal-300 p-[1.5px] shadow-[0_0_18px_rgba(56,189,248,0.45)] shrink-0">
@@ -496,30 +495,36 @@
     </div>
   </header>
 
-  <!-- Right 5-Chapter Vertical Rail -->
-  <nav class="chapter-rail" aria-label="Journey Chapters">
-    <button type="button" class="chapter-dot-btn is-active" data-jump="0.01">
-      <span>01 RIDGE</span><span class="dot-pip"></span>
+  <!-- Right 7-Chapter Vertical Rail (5 Atmospheric Layers + Diamond Heart + Spatial Portals) -->
+  <nav class="chapter-rail" aria-label="5 Atmospheric Layers & Portals">
+    <button type="button" class="chapter-dot-btn is-active" data-jump="0.03">
+      <span>01 EXOSPHERE</span><span class="dot-pip"></span>
     </button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.22">
-      <span>02 GLACIER</span><span class="dot-pip"></span>
+    <button type="button" class="chapter-dot-btn" data-jump="0.17">
+      <span>02 THERMOSPHERE</span><span class="dot-pip"></span>
+    </button>
+    <button type="button" class="chapter-dot-btn" data-jump="0.31">
+      <span>03 MESOSPHERE</span><span class="dot-pip"></span>
     </button>
     <button type="button" class="chapter-dot-btn" data-jump="0.45">
-      <span>03 SUMMIT</span><span class="dot-pip"></span>
+      <span>04 STRATOSPHERE</span><span class="dot-pip"></span>
     </button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.72">
-      <span>04 DIAMOND</span><span class="dot-pip"></span>
+    <button type="button" class="chapter-dot-btn" data-jump="0.58">
+      <span>05 TROPOSPHERE</span><span class="dot-pip"></span>
+    </button>
+    <button type="button" class="chapter-dot-btn" data-jump="0.74">
+      <span>06 DIAMOND</span><span class="dot-pip"></span>
     </button>
     <button type="button" class="chapter-dot-btn" data-jump="0.96">
-      <span>05 PORTALS</span><span class="dot-pip"></span>
+      <span>07 PORTALS</span><span class="dot-pip"></span>
     </button>
   </nav>
 
-  <!-- Bottom-Left Live Pure 1,550 nm FSO Telemetry Readout -->
+  <!-- Bottom-Left Live 5-Layer Atmospheric Telemetry Readout -->
   <div class="lens-telemetry" role="status" aria-live="off">
-    <span id="lensReadout">1,550 NM FSO RETURN BEAM • HIMALAYAS</span>
+    <span id="lensReadout">1,550 NM FSO • 5-LAYER ATMOSPHERIC DESCENT</span>
     <span class="opacity-45">•</span>
-    <span id="altReadout">ALT 7,120M • RONGBUK GLACIER</span>
+    <span id="altReadout">ALT 620 KM • EXOSPHERE</span>
     <span class="opacity-45">•</span>
     <span id="gpuBackendReadout" class="text-teal-300 font-semibold">WEBGPU</span>
     <span class="opacity-45">•</span>
@@ -533,7 +538,7 @@
     </button>
   </div>
 
-  <!-- Scene 04 Diamond Heart Caption -->
+  <!-- Scene 06 Diamond Heart Caption -->
   <section id="captionHeart" aria-live="polite">
     <div class="font-mono-clean text-[10px] sm:text-xs tracking-[0.26em] uppercase text-sky-300 mb-1">
       ORGAN CLOUD 2.0 • 1989 → 2027
@@ -546,7 +551,7 @@
     </p>
   </section>
 
-  <!-- 9. SCENE 05 LIQUID-GLASS 3-PORTAL SHOWCASE OVERLAY -->
+  <!-- 9. SCENE 07 LIQUID-GLASS 3-PORTAL SHOWCASE OVERLAY -->
   <main id="portalsOverlay" aria-label="Organ Cloud 2.0 Spatial Portals">
     <div class="w-full max-w-5xl flex flex-col gap-6 my-auto">
       <div class="text-center space-y-1">
@@ -592,11 +597,11 @@
   <!-- Safe Inline Engine / Watchdog Error Boundary -->
   <div id="engineFatalNotice" class="hidden" role="alert"></div>
 
-  <!-- 10. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 17:15) -->
+  <!-- 10. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 18:00) -->
   <script
     type="module"
-    src="./src/main.js?v=20261225-1715"
-    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1715 (Network / 404 / MIME error)');"
+    src="./src/main.js?v=20261225-1800"
+    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1800 (Network / 404 / MIME error)');"
   ></script>
 </body>
 </html>
