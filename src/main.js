@@ -14,17 +14,20 @@
  *             • Seamless Match-Cut to IMAX Orbital Data Center (Launch Bay 01)
  *             • VALKYRIE X1 360° Barrel Roll + 2027 Welcome & Full Legacy AI
  *               Voice Queue + 3D Volumetric Re-Entry Fire + Sonic Boom Flare
- *             • Mount Everest Google Earth Level-B Flight -> Diamond Heart
- *               Core Collision -> 05 Spatial Portals Chamber
+ *             • Mount Everest Google Earth Level-B Flight + 5 Giant White IMAX
+ *               Camera-Synced Titles + Row-2 SKIP -> Diamond Heart -> 05 Portals
  * ============================================================================
  */
 
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 07:15';
-const MODULE_CACHE_VER = '?v=20261225-0715';
+const BUILD_TAG = 'BUILD 07:25';
+const MODULE_CACHE_VER = '?v=20261225-0725';
 const PAPER_PROLOGUE_DURATION = 11.4;
+
+// Signal immediately to index.html Pre-Boot Watchdog that main.js parsed & executed cleanly
+window.__COERJ_MAIN_BOOTED = BUILD_TAG;
 
 // Synchronized Giant White IMAX Mountain-Flight Title Sequence
 // Spaced with clean breathing gaps locked to the 5 camera rhythms over Mount Everest
@@ -134,7 +137,7 @@ let getAltitudeReadout = () => '8,848 M';
 let ORBITAL_TAKEOFF_DURATION = 28.0;
 
 const state = {
-  lang: 'th',
+  lang: window.__COERJ_PORTAL_INIT_LANG === 'en' ? 'en' : 'th',
   ultra: true,
   phase: 'pearl_gate',
   autoFly: true,
@@ -364,8 +367,6 @@ function startPearlGateChargeLoop() {
     const dt = Math.min(0.05, Math.max(0.004, (now - lastTs) * 0.001));
     lastTs = now;
 
-    // Follow real boot milestones smoothly up to 96% (zero artificial 86% stall!),
-    // then sweep briskly to 100% -> GO the instant engineReady flips true!
     const cap = state.engineReady ? 1.0 : Math.min(0.96, state.bootTargetProgress);
     const rate = state.engineReady ? 1.45 : 0.72;
     if (state.chargeProgress < cap) {
@@ -414,14 +415,10 @@ function beginContinuousJourneyFromPearlGate() {
     updateAmbientChargeUI(1.0);
   }
 
-  // 1. Synchronously unlock ALL audio (Web Audio, Tone.js, HTMLAudioElement) inside GO click!
   audio?.unlockAllAudioOnGesture?.();
   state.audioOn = true;
-
-  // Start the poetic Paper Airplane Piano & Warm Strings score immediately on GO tap!
   audio?.startPrologueCinemaBed?.();
 
-  // 2. Smoothly dissolve the Pearl Ceramic Gate into the Paper Airplane Prologue
   const gate = document.getElementById('pearlCeramicGate');
   if (gate) {
     gate.classList.add('is-exiting');
@@ -430,10 +427,10 @@ function beginContinuousJourneyFromPearlGate() {
     }, 760);
   }
 
+  document.body.classList.remove('preboot-pearl');
   document.body.classList.remove('pearl-gate-active');
   document.body.classList.add('prologue-active');
 
-  // 3. Begin Opening 1989 Paper Airplane Prologue with guaranteed full narration & score!
   state.phase = 'paper_prologue';
   state.prologueClock = 0.0;
   state.prologueWaitGrace = 0.0;
@@ -445,7 +442,6 @@ function beginContinuousJourneyFromPearlGate() {
   state.everestWelcomeStarted = false;
   setPrologueSoundHintVisible(false);
 
-  // Pre-cache 2027 Orbital Welcome + full original VOICE_PACKS right away for zero-delay playback
   audio?.prewarmAllJourneyVoices?.();
 
   audio?.playPrologueNarration?.({
@@ -460,7 +456,6 @@ function beginContinuousJourneyFromPearlGate() {
 
 function setupMinimalLaunchControls() {
   try {
-    // Immediately arm Pearl Ceramic Gate on line 1 so legacy dark screen / battery never flashes!
     if (!window.__COERJ_PORTAL_SKIP_GATE && document.body) {
       document.body.classList.add('pearl-gate-active');
     }
@@ -881,7 +876,6 @@ function selectPortalCard(idx) {
     card.classList.toggle('is-active', cIdx === clamped);
   });
 
-  // Update Liquid-Glass Stage Card (#liquidCardBody in index.html)
   const stageBody = document.getElementById('liquidCardBody');
   const stageCard = document.getElementById('liquidCard2026');
   if (stageBody && pSpec) {
@@ -929,7 +923,6 @@ function renderPortals2026() {
     const indexCol = document.getElementById('portalIndexCol');
     const isEn = state.lang === 'en';
 
-    // Primary index.html 2026 Liquid-Glass Index Column + Active Stage Card
     if (indexCol) {
       indexCol.innerHTML = '';
       PORTALS.forEach((portal, idx) => {
@@ -952,7 +945,6 @@ function renderPortals2026() {
       return;
     }
 
-    // Fallback grid container support
     const host =
       document.getElementById('portalGrid') ||
       document.getElementById('portalCards') ||
@@ -1113,7 +1105,6 @@ function updateEverestCameraTitles(pClamped) {
     txtEl.classList.toggle('is-wide', Boolean(item.wide));
   }
 
-  // Smooth cinematic IMAX title envelope (gentle attack -> crisp hold -> clean fade)
   const smooth = (t) => {
     const c = Math.max(0.0, Math.min(1.0, t));
     return c * c * (3.0 - 2.0 * c);
@@ -1122,7 +1113,6 @@ function updateEverestCameraTitles(pClamped) {
   const fadeOut = 1.0 - smooth((localT - 0.78) / 0.22);
   const opacity = fadeIn * fadeOut;
 
-  // Subtle monumental optical drift & settle matched to forward aircraft glide
   const scale = 1.07 - localT * 0.09;
   const liftY = (1.0 - fadeIn) * 14.0 + (1.0 - fadeOut) * -10.0;
 
@@ -1182,7 +1172,6 @@ function updateStoryUI(p, telem) {
     }
   }
 
-  // Optical FPV HUD Reticle fade during Act 03 Everest FPV
   const fpvOp = state.activeShot === 'fpv' ? Math.max(0, Math.min(1, state.fpvBlend)) : 0;
   const reticle = document.getElementById('fpvHudOverlay') || document.getElementById('fpvReticle');
   if (reticle && Math.abs(uiCache.fpvOpacity - fpvOp) > 0.015) {
@@ -1195,13 +1184,11 @@ function updateStoryUI(p, telem) {
     fpvHorizon.style.transform = `rotate(${(-bankDeg * 0.6).toFixed(1)}deg)`;
   }
 
-  // Keep legacy ridge hero caption tucked cleanly for the 5 giant white IMAX titles
   const ridgeCap = document.getElementById('captionRidgeHero') || document.getElementById('ridgeHeroCaption');
   if (ridgeCap) {
     ridgeCap.classList.remove('is-show');
   }
 
-  // Giant White IMAX Camera-Synced Mountain Flight Titles
   updateEverestCameraTitles(pClamped);
   if (state.phase === 'cinema' && (state.cinemaElapsed < 2.8 || uiCache.skipTopPx < 0)) {
     syncSkipButtonPosition();
@@ -1213,7 +1200,6 @@ function updateStoryUI(p, telem) {
     heartCap.classList.toggle('is-show', showHeart);
   }
 
-  // 05 Spatial Portals Overlay Reveal (matches #portalsOverlay in index.html)
   const portalsOpen = state.phase === 'cinema' && pClamped >= 0.895;
   if (uiCache.portalsInteractive !== portalsOpen) {
     uiCache.portalsInteractive = portalsOpen;
@@ -1237,7 +1223,6 @@ function createPaperPrologueController({ stateRef }) {
     update(dt, t) {
       const u = Math.max(0.0, Math.min(1.0, stateRef.prologueClock / Math.max(1.0, stateRef.prologueDuration)));
 
-      // Hide space world, diamond core & Valkyrie cleanly while 1989 Paper Airplane glides
       spaceWorld?.updateCinema?.();
       diamondPortal?.updateIdle?.();
       if (drone && drone.droneRig) {
@@ -1252,7 +1237,6 @@ function createPaperPrologueController({ stateRef }) {
         cameraPos: prologueData.camPos
       });
 
-      // Keep sun shadow frustum & crisp Himalayan light centered on the origami paper airplane
       engine.updateActLighting({
         dronePos: prologueData.paperPos,
         sunsetStr: 1.0 - prologueData.blizzardIntensity * 0.55,
@@ -1283,11 +1267,11 @@ function createPaperPrologueController({ stateRef }) {
 function enterOrbitalLaunchFromPrologue() {
   if (state.phase === 'orbital_takeoff' || state.phase === 'cinema') return;
 
-  // Cleanly close Paper Airplane Prologue & crossfade into IMAX Launch Bay 01
   audio?.stopPrologueWindAudio?.();
   audio?.stopPrologueCinemaBed?.(0.55);
   setPrologueSoundHintVisible(false);
 
+  document.body.classList.remove('preboot-pearl');
   document.body.classList.remove('pearl-gate-active');
   document.body.classList.remove('prologue-active');
   document.body.classList.add('launch-active');
@@ -1303,13 +1287,13 @@ function enterOrbitalLaunchFromPrologue() {
 
   camDirector.captureTakeoffStart(null, true);
 
-  // Immediately fire Catapult + Twin 2D Plasma Jet + Epic IMAX Orbital Cinema Score!
   if (state.audioOn) {
     audio?.playOrbitalLaunchSfxOnly?.();
   }
 }
 
 function enterHimalayanCinemaSeamless() {
+  document.body.classList.remove('preboot-pearl');
   document.body.classList.remove('pearl-gate-active');
   document.body.classList.remove('prologue-active');
   document.body.classList.remove('launch-active');
@@ -1323,13 +1307,11 @@ function enterHimalayanCinemaSeamless() {
   const initialHero = camDirector.snapToCinemaStart(clock ? clock.getElapsedTime() : 0.0);
   drone?.handoffToCinema?.(initialHero && initialHero.look);
 
-  // Ensure Apple Keynote BGM is active upon reaching Mount Everest
   if (state.audioOn && !state.everestBgmStarted) {
     state.everestBgmStarted = true;
     audio?.startEverestKeynoteBgm?.();
   }
 
-  // Safety net: if 2027 + Legacy voice queue did not trigger in orbit, start Everest Welcome now
   if (state.audioOn && !state.orbitalWelcomeStarted && !state.everestWelcomeStarted) {
     state.everestWelcomeStarted = true;
     audio?.startEverestWelcomeNarration?.();
@@ -1361,6 +1343,7 @@ function skipDirectlyToPortals() {
   const gate = document.getElementById('pearlCeramicGate');
   if (gate) gate.classList.add('is-gone');
 
+  document.body.classList.remove('preboot-pearl');
   document.body.classList.remove('pearl-gate-active');
   document.body.classList.remove('prologue-active');
   document.body.classList.remove('launch-active');
@@ -1384,6 +1367,7 @@ function replayFullFlight() {
   const gate = document.getElementById('pearlCeramicGate');
   if (gate) gate.classList.add('is-gone');
 
+  document.body.classList.remove('preboot-pearl');
   document.body.classList.remove('pearl-gate-active');
   document.body.classList.remove('cinema-active');
   document.body.classList.remove('launch-active');
@@ -1433,7 +1417,6 @@ function bindEvents() {
   if (eventsBound) return;
   eventsBound = true;
 
-  // Mouse & Touch Parallax
   window.addEventListener(
     'pointermove',
     (ev) => {
@@ -1446,7 +1429,6 @@ function bindEvents() {
     { passive: true }
   );
 
-  // Wheel Scrubbing during Everest Cinema
   window.addEventListener(
     'wheel',
     (ev) => {
@@ -1462,7 +1444,6 @@ function bindEvents() {
     { passive: true }
   );
 
-  // Touch Swipe Scrubbing during Everest Cinema
   let lastTouchY = null;
   window.addEventListener(
     'touchstart',
@@ -1493,7 +1474,6 @@ function bindEvents() {
     lastTouchY = null;
   }, { passive: true });
 
-  // Resize Listener
   window.addEventListener('resize', () => {
     if (!engine) return;
     engine.resize();
@@ -1525,7 +1505,6 @@ function bindEvents() {
   bindClick('btnCamDirector', handleCycleCam);
   bindClick('btnCamMode', handleCycleCam);
 
-  // Right 5-Chapter Rail Jump Buttons ([data-jump] in index.html)
   document.querySelectorAll('.chapter-dot-btn[data-jump]').forEach((dotBtn) => {
     dotBtn.addEventListener('click', () => {
       if (state.phase !== 'cinema') return;
@@ -1602,7 +1581,6 @@ function bindEvents() {
   bindClick('btnCloseIpModal', () => closeIpModal());
   bindClick('ipModalBackdrop', () => closeIpModal());
 
-  // Keyboard Shortcuts
   window.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
       closeIpModal();
@@ -1618,7 +1596,6 @@ function bindEvents() {
     }
   });
 
-  // Clean GPU & Audio Teardown on Exit
   window.addEventListener('beforeunload', () => {
     if (rafId) cancelAnimationFrame(rafId);
     audio?.dispose?.();
@@ -1642,12 +1619,10 @@ function animateLoop() {
   const dt = smoothDt;
   const t = clock.getElapsedTime();
 
-  // Smooth Mouse Parallax
   const mouseAlpha = 1.0 - Math.exp(-dt * 5.2);
   state.smoothMouseX += (state.mouseX - state.smoothMouseX) * mouseAlpha;
   state.smoothMouseY += (state.mouseY - state.smoothMouseY) * mouseAlpha;
 
-  // Live FPS Counter
   state.fpsFrames += 1;
   state.fpsAccum += rawDt;
   if (state.fpsAccum >= 0.65) {
@@ -1658,23 +1633,15 @@ function animateLoop() {
     if (fpsEl) fpsEl.textContent = `${state.fpsDisplay} FPS`;
   }
 
-  // --------------------------------------------------------------------------
-  // PHASE 0: SATIN PEARL CERAMIC OPENING GATE (ZERO HEAVY RENDER CONTENTION)
-  // --------------------------------------------------------------------------
   if (state.phase === 'pearl_gate') {
     return;
   }
 
-  // --------------------------------------------------------------------------
-  // PHASE 1: OPENING 1989 PAPER AIRPLANE PROLOGUE -> BLIZZARD MATCH-CUT
-  // --------------------------------------------------------------------------
   if (state.phase === 'paper_prologue') {
     state.prologueClock += dt;
     paperPrologue.update(dt, t);
 
     if (state.prologueClock >= state.prologueDuration) {
-      // Wait cleanly until the 1989 narration finishes "...แห่งแรกของประเทศไทย"
-      // (with an 8.5s safety grace cap so offline/slow connections never deadlock)
       const voiceStillSpeaking = Boolean(audio?.isPrologueVoicePlaying?.());
       state.prologueWaitGrace += dt;
       if (!voiceStillSpeaking || state.prologueWaitGrace >= 8.5) {
@@ -1684,9 +1651,6 @@ function animateLoop() {
     return;
   }
 
-  // --------------------------------------------------------------------------
-  // PHASE A1: ORBITAL LAUNCH BAY IDLE (FALLBACK IF ENTERED DIRECTLY)
-  // --------------------------------------------------------------------------
   if (state.phase === 'studio_idle') {
     const idlePose = camDirector.updateIdleFrame(t);
     drone.updateIdlePose({
@@ -1716,28 +1680,21 @@ function animateLoop() {
     return;
   }
 
-  // --------------------------------------------------------------------------
-  // PHASE A2: PRO IMAX 28s ORBITAL LAUNCH -> 360° ROLL -> 3D VOLUMETRIC FIRE
-  //           RE-ENTRY -> SONIC BOOM FLARE -> SEAMLESS EVEREST APPROACH
-  // --------------------------------------------------------------------------
   if (state.phase === 'orbital_takeoff') {
     state.takeoffClock += dt;
     const u = Math.min(1.0, state.takeoffClock / Math.max(1.0, state.takeoffDuration));
     const takeoffData = camDirector.updateTakeoffFrame(u, t);
 
-    // Smoothly dissipate storm-whiteout Match-Cut mist into Launch Bay 01
     if (state.cutMistFade > 0.002) {
       state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.65);
     }
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
 
-    // Trigger 2027 Orbital Welcome + Full Original VOICE_PACKS right as Valkyrie begins 360° barrel roll!
     if (u >= 0.165 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
 
-    // Crossfade Orbital Cinema Score -> 124 BPM Apple Keynote BGM as Everest massif reveals!
     if (u >= 0.80 && !state.everestBgmStarted && state.audioOn) {
       state.everestBgmStarted = true;
       audio?.startEverestKeynoteBgm?.();
@@ -1800,13 +1757,9 @@ function animateLoop() {
     return;
   }
 
-  // --------------------------------------------------------------------------
-  // PHASE B: MOUNT EVEREST GOOGLE EARTH FLIGHT -> AURORA -> DIAMOND HEART
-  //          CORE COLLISION -> 05 SPATIAL PORTALS CHAMBER
-  // --------------------------------------------------------------------------
+  // PHASE B: MOUNT EVEREST GOOGLE EARTH FLIGHT -> DIAMOND HEART -> 05 PORTALS
   state.cinemaElapsed += dt;
 
-  // C2-Smooth Auto-Director Cruise Pace across all 5 Acts
   if (state.autoFly && state.targetProgress < 1.0) {
     let goalPace = 0.0215;
     if (state.progress < 0.16) goalPace = 0.0205;
@@ -1837,7 +1790,6 @@ function animateLoop() {
     }
   });
 
-  // Act Atmosphere Envelopes
   const sunsetStr = 1.0 - Math.max(0.0, Math.min(1.0, (p - 0.16) / 0.24));
   const cobaltStr =
     Math.max(0.0, Math.min(1.0, (p - 0.16) / 0.20)) *
@@ -1918,7 +1870,6 @@ function animateLoop() {
     warmGrade: sunsetStr
   });
 
-  // Optional Kiosk Mode Auto-Replay after idle on 05 Portals
   if (window.__COERJ_KIOSK_MODE && p >= 0.995) {
     state.kioskIdleSec += dt;
     if (state.kioskIdleSec >= (ENGINE_CONFIG.KIOSK_RESET_SEC || 42)) {
@@ -1929,7 +1880,7 @@ function animateLoop() {
 }
 
 // ============================================================================
-// 8. NON-BLOCKING BACKGROUND WEBGPU PIPELINE WARMUP (ZERO 86% BOOT FREEZE!)
+// 8. NON-BLOCKING BACKGROUND WEBGPU PIPELINE WARMUP
 // ============================================================================
 function scheduleBackgroundPipelineWarmup(targetEngine) {
   if (!targetEngine || !targetEngine.renderer) return;
@@ -1945,7 +1896,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
     const savedPos = camera.position.clone();
     const savedQuat = camera.quaternion.clone();
     try {
-      // Warm up Mount Everest & Paper Prologue viewpoint first
       camera.position.set(1.2, 18.2, 92.0);
       camera.lookAt(0.0, 15.6, 54.0);
       camera.updateMatrixWorld();
@@ -1954,7 +1904,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (state.phase !== 'pearl_gate') return;
 
-      // Warm up Orbital Data Center Launch Bay viewpoint quietly in background
       camera.position.set(0.0, 125.1, 256.5);
       camera.lookAt(0.0, 124.8, 240.0);
       camera.updateMatrixWorld();
@@ -1963,7 +1912,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (state.phase !== 'pearl_gate') return;
 
-      // Warm up Diamond Heart & Aurora viewpoint quietly in background
       camera.position.set(0.0, 15.2, -130.0);
       camera.lookAt(0.0, 14.2, -148.0);
       camera.updateMatrixWorld();
@@ -2004,11 +1952,9 @@ async function bootPortalEngine() {
       document.body.classList.add('kiosk-mode');
     }
 
-    // Immediate UI setup: mounts Pearl Ceramic Gate & frameless ข้าม / SKIP button
     setupMinimalLaunchControls();
     state.bootTargetProgress = 0.24;
 
-    // Parallel Burst Import: downloads ALL modules concurrently instead of a 9-step waterfall!
     bootStep = 'import:parallel-modules';
     const [
       threeMod,
@@ -2159,6 +2105,7 @@ async function bootPortalEngine() {
     }
 
     if (window.__COERJ_PORTAL_SKIP_GATE) {
+      document.body.classList.remove('preboot-pearl');
       document.body.classList.remove('pearl-gate-active');
       document.body.classList.remove('prologue-active');
       const gateEl = document.getElementById('pearlCeramicGate');
