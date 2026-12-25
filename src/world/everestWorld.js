@@ -6,20 +6,21 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — Mount Everest Real-DEM
- *           Google Earth Level-B Multi-Patch LOD World & Himalayan Atmosphere)
- * Build   : BUILD 10:30 (100% Complete — Zero-Blur Prologue & Z15/DEM Fix)
+ *           Google Earth Level-B Multi-Patch LOD World & Sunlit Clear Optical
+ *           Glass 3D Typography)
+ * Build   : BUILD 16:05 (100% Complete — Style 01 Pure Clear Optical Glass)
  * Purpose : Renders Mount Everest (8,848.86m), Rongbuk Glacier & North Col at
- *           true Google Earth 3D fidelity using:
- *             • Immediate Pearl-Gate & Unpaused Hydration of ESRI Satellite
- *               (z13 Outer + z14 -> z15 Hero Corridor — NEVER overwrites with
- *               blurry z12!) & AWS Terrarium DEM + Sobel High-Pass Normals
- *             • Solid Depth-Occluded Hero Corridor Patch (depthWrite: true +
- *               expanded wzMax = +134) eliminating vertical transparency seams
- *               behind the 1989 Paper Airplane
- *             • Smooth Gaussian Glacial-Pass Corridor Carving (100% eliminates
- *               flat-top plateau truncation while guaranteeing flight clearance)
- *             • Feathered Exponential Spindrift Blizzard Mist (zero oval blobs!)
- *             • Seamless Twilight-to-Cosmic-Navy Sky Fade before Diamond Heart
+ *           true Google Earth 3D fidelity alongside 5 Ultra-Light Pure Clear
+ *           Optical Glass 3D Titles (Montserrat Light 300):
+ *             • Real-time 3D Bevel Normal Map + WebGPU TSL Optical Glass Shader
+ *               (90% transparent interior so Everest peaks shine right through!)
+ *             • Physically-inspired Fresnel rim + Direct Sunlight Specular
+ *               Glints + Travelling Sun-Sheen Sweep synced to MASTER_SUN_VEC
+ *             • Star-glint sparkles on sunlit glass corners + localized cyan
+ *               optical ripple when the 1,550 nm Photonic Return Beam pierces
+ *               straight through each title
+ *             • Immediate ESRI Satellite (z13 Outer + z14/z15 Hero Corridor)
+ *               & AWS Terrarium DEM + MacBook/Desktop 60 FPS Cooperative Bake
  *           100% WebGPU & Mobile safe (scale(0.0001) tuck, zero .visible churn).
  * ============================================================================
  */
@@ -27,25 +28,32 @@
 import * as THREE from 'three/webgpu';
 import {
   uniform,
+  uv,
+  texture,
   positionLocal,
+  positionWorld,
+  normalWorld,
+  cameraPosition,
+  vec2,
   vec3,
   float,
   mix,
   dot,
+  abs,
+  sin,
+  cos,
   normalize,
+  reflect,
   smoothstep,
   clamp,
   pow,
+  exp,
   max
 } from 'three/tsl';
-import { IMAX_QUOTES, QUALITY_PROFILES } from '../config.js';
+import { QUALITY_PROFILES } from '../config.js';
 
 // ============================================================================
 // 1. REAL GEOGRAPHIC ANCHOR, DUAL-TIER LOD RECTANGLES & MASTER SUN VECTOR
-//    Camera flies North (+Z) -> South (-Z) up Rongbuk Glacier to Everest Summit:
-//      • +Z = Geographic North | -Z = Geographic South
-//      • +X = Geographic West  | -X = Geographic East
-//      • MASTER_SUN_VEC (+0.76, +0.27, -0.34) = Low West-Southwest Alpenglow Sun
 // ============================================================================
 const EVEREST_LAT = 27.9881;
 const EVEREST_LON = 86.9250;
@@ -57,10 +65,10 @@ const WORLD_METERS_PER_UNIT = 56.0;
 const EVEREST_SUMMIT_WX = -1.2;
 const EVEREST_SUMMIT_WZ = -78.0;
 
-// Unified Master Sun Vector (identical to renderer.js, droneAero.js & spaceDataCenter.js)
+// Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across all modules
 const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
-// Tier 1 Outer Massif (~24.64 km × 24.64 km panoramic Himalayan theater)
+// Tier 1 Outer Massif (~24.64 km x 24.64 km panoramic Himalayan theater)
 const OUTER_CENTER_X = 0.0;
 const OUTER_CENTER_Z = -4.0;
 const OUTER_WIDTH = 440.0;
@@ -77,9 +85,7 @@ const OUTER_RECT = Object.freeze({
   wzMax: OUTER_CENTER_Z + OUTER_DEPTH * 0.5
 });
 
-// Tier 2 Level-B Dedicated Hero Corridor LOD Patch (~8.5 km × 13.9 km)
-// Extended northward to wzMax = +134.0 so the ENTIRE 1989 Paper Airplane Prologue
-// & Valkyrie's atmospheric descent stay deep inside razor-sharp z14/z15 terrain!
+// Tier 2 Level-B Dedicated Hero Corridor LOD Patch (~8.5 km x 13.9 km)
 const HERO_CENTER_X = -1.0;
 const HERO_CENTER_Z = 10.0;
 const HERO_WIDTH = 152.0;
@@ -173,6 +179,15 @@ function cpuFbm(xIn, yIn, octaves = 4) {
   return v;
 }
 
+function clamp01(v) {
+  return Math.max(0.0, Math.min(1.0, Number.isFinite(v) ? v : 0.0));
+}
+
+function smoother01(v) {
+  const c = clamp01(v);
+  return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
+}
+
 function yieldToMainThread() {
   return new Promise((resolve) => {
     if (typeof requestAnimationFrame === 'function') {
@@ -241,7 +256,6 @@ async function runBatchedSettled(taskFactories, concurrency = 10, isDisposedFn =
 
 // ============================================================================
 // 3. PROCEDURAL FALLBACK ELEVATION & NATURAL GAUSSIAN GLACIAL-PASS CLEARANCE
-//    (ZERO flat tabletop plateau truncation — sharp Himalayan arête peaks!)
 // ============================================================================
 function evalFallbackEverestMeters(wx, wz) {
   const dxSum = wx - EVEREST_SUMMIT_WX;
@@ -444,12 +458,11 @@ async function loadAwsTerrariumDem(zoom, targetRect, isDisposedFn) {
 
 async function streamEsriSatelliteIntoCanvas(
   canvas,
-  texture,
+  textureObj,
   zoom,
   isDisposedFn,
   focusRect,
-  canvasRect,
-  isOuterPass = false
+  canvasRect
 ) {
   const cSW = worldToLatLon(focusRect.wxMax, focusRect.wzMin);
   const cNE = worldToLatLon(focusRect.wxMin, focusRect.wzMax);
@@ -479,9 +492,7 @@ async function streamEsriSatelliteIntoCanvas(
   const ctx = canvas.getContext('2d');
   let loaded = 0;
 
-  // Omit Canvas2D ctx.filter to prevent macOS/PC software rasterizer stalls on 2K canvases
   ctx.save();
-
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
     if (!r || r.status !== 'fulfilled' || !r.value) continue;
@@ -511,11 +522,10 @@ async function streamEsriSatelliteIntoCanvas(
     ctx.restore();
     loaded++;
   }
-
   ctx.restore();
 
   if (loaded > 0) {
-    texture.needsUpdate = true;
+    textureObj.needsUpdate = true;
   }
   return loaded;
 }
@@ -583,17 +593,17 @@ function createInitialSatelliteCanvas(size = 2048, targetRect = OUTER_RECT) {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(tmp, 0, 0, size, size);
 
-  const texture = new THREE.CanvasTexture(cv);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.ClampToEdgeWrapping;
-  texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.anisotropy = 16;
-  texture.needsUpdate = true;
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 12;
+  tex.needsUpdate = true;
 
-  return { canvas: cv, texture };
+  return { canvas: cv, texture: tex };
 }
 
-function createPreallocatedDemNormalCanvas(size = 1024) {
+function createPreallocatedDemNormalCanvas(size = 512) {
   const cv = document.createElement('canvas');
   cv.width = size;
   cv.height = size;
@@ -629,60 +639,22 @@ function createPreallocatedDemNormalCanvas(size = 1024) {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(tmp, 0, 0, size, size);
 
-  const texture = new THREE.CanvasTexture(cv);
-  texture.wrapS = THREE.ClampToEdgeWrapping;
-  texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.anisotropy = 8;
-  texture.needsUpdate = true;
-
-  return { canvas: cv, texture };
-}
-
-function createCorridorFeatherAlphaTexture() {
-  const size = 256;
-  const cv = document.createElement('canvas');
-  cv.width = size;
-  cv.height = size;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(size, size);
-  const d = img.data;
-
-  const smoothEdge = (t) => {
-    const c = Math.max(0.0, Math.min(1.0, t));
-    return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
-  };
-
-  for (let py = 0; py < size; py++) {
-    const v = py / (size - 1);
-    const edgeV = Math.min(smoothEdge(v / 0.08), smoothEdge((1.0 - v) / 0.08));
-    for (let px = 0; px < size; px++) {
-      const u = px / (size - 1);
-      const edgeU = Math.min(smoothEdge(u / 0.08), smoothEdge((1.0 - u) / 0.08));
-      const a = Math.round(edgeU * edgeV * 255);
-      const idx = (py * size + px) * 4;
-      d[idx] = a;
-      d[idx + 1] = a;
-      d[idx + 2] = a;
-      d[idx + 3] = 255;
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(cv);
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 8;
   tex.needsUpdate = true;
-  return tex;
+
+  return { canvas: cv, texture: tex };
 }
 
 async function bakeHighPassDemNormalMapAsync(
   canvas,
-  texture,
+  textureObj,
   targetRect,
   sampleMetersFn,
   isDisposedFn,
-  strength = 0.85,
-  pauseCheckFn = null
+  strength = 0.85
 ) {
   const size = canvas.width;
   const hGrid = new Float32Array(size * size);
@@ -696,7 +668,6 @@ async function bakeHighPassDemNormalMapAsync(
   let sliceStart = performance.now();
   for (let py = 0; py < size; py++) {
     if (py > 0 && performance.now() - sliceStart >= 4.0) {
-      if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
       sliceStart = performance.now();
@@ -715,13 +686,12 @@ async function bakeHighPassDemNormalMapAsync(
   const img = ctx.createImageData(size, size);
   const d = img.data;
 
-  const macroR = size >= 1024 ? 6 : 4;
+  const macroR = 4;
   const fineR = 1;
 
   sliceStart = performance.now();
   for (let py = 0; py < size; py++) {
     if (py > 0 && performance.now() - sliceStart >= 4.0) {
-      if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
       sliceStart = performance.now();
@@ -778,7 +748,7 @@ async function bakeHighPassDemNormalMapAsync(
   }
 
   ctx.putImageData(img, 0, 0);
-  texture.needsUpdate = true;
+  textureObj.needsUpdate = true;
 }
 
 function warpCoord(t, focus = 0.5, amount = 0.22) {
@@ -889,7 +859,6 @@ async function bakeEverestTerrainAsync(
   sampleMetersFn,
   isDisposedFn,
   isMobile = false,
-  pauseCheckFn = null,
   fastShadowSampleFn = null
 ) {
   const posAttr = geo.attributes.position;
@@ -908,7 +877,6 @@ async function bakeEverestTerrainAsync(
   let sliceStart = performance.now();
   for (let i = 0; i < count; i++) {
     if (i % chunkSize === 0 && i > 0 && performance.now() - sliceStart >= 4.0) {
-      if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
       sliceStart = performance.now();
@@ -919,7 +887,6 @@ async function bakeEverestTerrainAsync(
     posAttr.setY(i, wy);
   }
 
-  if (pauseCheckFn) await pauseCheckFn();
   posAttr.needsUpdate = true;
   geo.computeVertexNormals();
   geo.computeBoundingSphere();
@@ -930,7 +897,6 @@ async function bakeEverestTerrainAsync(
   sliceStart = performance.now();
   for (let i = 0; i < count; i++) {
     if (i % chunkSize === 0 && i > 0 && performance.now() - sliceStart >= 4.0) {
-      if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
       sliceStart = performance.now();
@@ -1034,39 +1000,47 @@ export function createImaxQuotePlane({
 }
 
 // ============================================================================
-// 6B. LIVING 3D CRYSTAL FLY-THROUGH MONUMENT TITLES (DIAMOND HEART STYLE)
-//     • Huge center-screen 3D crystal typography stacked in 3 parallax depth
-//       layers (Diamond-White Front + Cyan-Teal Prism Core + Deep Sapphire Back)
-//     • Heartbeat pulse, floating harmonic sway, twinkling starburst glints &
-//       dual rotating crystal rings — dynamically flares & expands as VALKYRIE X1
-//       flies straight through the center of each title!
+// 6B. STYLE 01: PURE CLEAR SUNLIT OPTICAL GLASS 3D FLY-THROUGH TITLES
+//     • Ultra-light architectural typography (Montserrat Light 300, wide
+//       tracking — ZERO heavy outlines, ZERO solid opaque boxes!)
+//     • Real-time 3D Chamfered Bevel Normal Map + WebGPU TSL Optical Glass
+//       Shader (~90% transparent interior with crisp Fresnel & Sunlight Glints!)
+//     • 2 Wafer-Thin Optical Glass Panes (Front + Internal Refraction Rear)
+//     • Real-time Sun-Glint Star Sparkles positioned on sunlit letter tops +
+//       Cyan Optical Ripple Flash when 1,550 nm Photonic Return Beam flies thru!
 // ============================================================================
-function createTitleStarburstTex() {
+function createSunStarGlintTex() {
   const cv = document.createElement('canvas');
-  cv.width = 128;
-  cv.height = 128;
+  cv.width = 256;
+  cv.height = 256;
   const ctx = cv.getContext('2d');
 
-  const g = ctx.createRadialGradient(64, 64, 1, 64, 64, 54);
-  g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
-  g.addColorStop(0.22, 'rgba(186, 230, 253, 0.82)');
-  g.addColorStop(0.58, 'rgba(56, 189, 248, 0.18)');
-  g.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+  const g = ctx.createRadialGradient(128, 128, 1, 128, 128, 84);
+  g.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
+  g.addColorStop(0.18, 'rgba(255, 248, 225, 0.86)');
+  g.addColorStop(0.48, 'rgba(186, 230, 253, 0.22)');
+  g.addColorStop(1.00, 'rgba(186, 230, 253, 0.0)');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillRect(0, 0, 256, 256);
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.moveTo(4, 64);
-  ctx.lineTo(124, 64);
-  ctx.stroke();
-
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(64, 12);
-  ctx.lineTo(64, 116);
-  ctx.stroke();
+  const drawRay = (angle, len, width, alpha) => {
+    ctx.save();
+    ctx.translate(128, 128);
+    ctx.rotate(angle);
+    const lg = ctx.createLinearGradient(-len, 0, len, 0);
+    lg.addColorStop(0.00, 'rgba(255, 255, 255, 0.0)');
+    lg.addColorStop(0.44, `rgba(255, 248, 230, ${(alpha * 0.55).toFixed(2)})`);
+    lg.addColorStop(0.50, `rgba(255, 255, 255, ${alpha.toFixed(2)})`);
+    lg.addColorStop(0.56, `rgba(255, 248, 230, ${(alpha * 0.55).toFixed(2)})`);
+    lg.addColorStop(1.00, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(-len, -width * 0.5, len * 2, width);
+    ctx.restore();
+  };
+  drawRay(0, 122, 3.0, 0.96);
+  drawRay(Math.PI * 0.5, 92, 2.2, 0.84);
+  drawRay(Math.PI * 0.25, 58, 1.4, 0.45);
+  drawRay(-Math.PI * 0.25, 58, 1.4, 0.45);
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -1074,244 +1048,408 @@ function createTitleStarburstTex() {
   return tex;
 }
 
-function createCrystalTitleTextures(main, sub, accentHex = 0x38bdf8) {
-  const w = 1536;
-  const h = 512;
-  const accentStr = `#${(accentHex >>> 0).toString(16).padStart(6, '0')}`;
-  const textStr = String(main || '');
-  const subStr = String(sub || '');
-  const mainFontSize = textStr.length >= 13 ? 124 : textStr.length >= 9 ? 142 : 162;
+function drawSpacedGlassText(ctx, text, cx, cy, trackingPx) {
+  const chars = Array.from(String(text || ''));
+  if (!chars.length) return [];
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const totalW = widths.reduce((a, b) => a + b, 0) + trackingPx * Math.max(0, chars.length - 1);
+  let curX = cx - totalW * 0.5;
+  const anchors = [];
 
-  // 1. Front Brilliant-White Diamond Crystal Face (razor-sharp legibility on bright snow!)
-  const cvFront = document.createElement('canvas');
-  cvFront.width = w;
-  cvFront.height = h;
-  const ctxF = cvFront.getContext('2d');
-  ctxF.clearRect(0, 0, w, h);
-  ctxF.textAlign = 'center';
-  ctxF.textBaseline = 'middle';
-
-  // Crisp sapphire-navy contrast halo so white diamond letters pop over snowy Everest
-  ctxF.font = `800 ${mainFontSize}px Montserrat, "SF Pro Display", Inter, sans-serif`;
-  ctxF.lineJoin = 'round';
-  ctxF.shadowColor = 'rgba(4, 14, 34, 0.88)';
-  ctxF.shadowBlur = 26;
-  ctxF.shadowOffsetY = 6;
-  ctxF.strokeStyle = 'rgba(7, 22, 48, 0.72)';
-  ctxF.lineWidth = 14;
-  ctxF.strokeText(textStr, w * 0.5, 224);
-
-  // Metallic diamond-crystal vertical gradient fill
-  const faceGrad = ctxF.createLinearGradient(0, 128, 0, 310);
-  faceGrad.addColorStop(0.00, '#ffffff');
-  faceGrad.addColorStop(0.42, '#f2faff');
-  faceGrad.addColorStop(0.54, '#c8ecff');
-  faceGrad.addColorStop(0.76, '#ffffff');
-  faceGrad.addColorStop(1.00, '#bfe8ff');
-  ctxF.shadowColor = 'rgba(56, 189, 248, 0.55)';
-  ctxF.shadowBlur = 22;
-  ctxF.shadowOffsetY = 0;
-  ctxF.fillStyle = faceGrad;
-  ctxF.fillText(textStr, w * 0.5, 224);
-
-  // Bright diamond-edge specular outline
-  ctxF.shadowBlur = 0;
-  ctxF.strokeStyle = 'rgba(255, 255, 255, 0.86)';
-  ctxF.lineWidth = 2.6;
-  ctxF.strokeText(textStr, w * 0.5, 224);
-
-  if (subStr) {
-    ctxF.font = '600 32px "JetBrains Mono", monospace';
-    ctxF.shadowColor = 'rgba(4, 14, 34, 0.92)';
-    ctxF.shadowBlur = 14;
-    ctxF.strokeStyle = 'rgba(4, 14, 34, 0.78)';
-    ctxF.lineWidth = 6;
-    ctxF.strokeText(subStr, w * 0.5, 344);
-    ctxF.fillStyle = '#e0f4ff';
-    ctxF.fillText(subStr, w * 0.5, 344);
+  ctx.textAlign = 'left';
+  for (let i = 0; i < chars.length; i++) {
+    ctx.fillText(chars[i], curX, cy);
+    if (chars[i].trim()) {
+      anchors.push({
+        u: (curX + widths[i] * 0.5) / ctx.canvas.width,
+        v: 1.0 - (cy - 32) / ctx.canvas.height
+      });
+    }
+    curX += widths[i] + trackingPx;
   }
-
-  const frontTex = new THREE.CanvasTexture(cvFront);
-  frontTex.colorSpace = THREE.SRGBColorSpace;
-  frontTex.anisotropy = 8;
-  frontTex.needsUpdate = true;
-
-  // 2. Mid-Depth Cyan-Teal Prismatic Refraction Layer (creates true 3D thickness!)
-  const cvPrism = document.createElement('canvas');
-  cvPrism.width = w;
-  cvPrism.height = h;
-  const ctxP = cvPrism.getContext('2d');
-  ctxP.clearRect(0, 0, w, h);
-  ctxP.textAlign = 'center';
-  ctxP.textBaseline = 'middle';
-  ctxP.font = `800 ${mainFontSize}px Montserrat, "SF Pro Display", Inter, sans-serif`;
-  ctxP.lineJoin = 'round';
-  ctxP.shadowColor = accentStr;
-  ctxP.shadowBlur = 34;
-  ctxP.strokeStyle = accentStr;
-  ctxP.lineWidth = 9;
-  ctxP.strokeText(textStr, w * 0.5, 224);
-  ctxP.fillStyle = 'rgba(125, 211, 252, 0.62)';
-  ctxP.fillText(textStr, w * 0.5, 224);
-
-  const prismTex = new THREE.CanvasTexture(cvPrism);
-  prismTex.colorSpace = THREE.SRGBColorSpace;
-  prismTex.anisotropy = 4;
-  prismTex.needsUpdate = true;
-
-  // 3. Rear Deep-Sapphire Shadow Cushion (anchors 3D extrusion over bright sunlit snow)
-  const cvBack = document.createElement('canvas');
-  cvBack.width = w;
-  cvBack.height = h;
-  const ctxB = cvBack.getContext('2d');
-  ctxB.clearRect(0, 0, w, h);
-  ctxB.textAlign = 'center';
-  ctxB.textBaseline = 'middle';
-  ctxB.font = `800 ${mainFontSize}px Montserrat, "SF Pro Display", Inter, sans-serif`;
-  ctxB.lineJoin = 'round';
-  ctxB.shadowColor = 'rgba(4, 12, 28, 0.92)';
-  ctxB.shadowBlur = 42;
-  ctxB.fillStyle = 'rgba(7, 22, 46, 0.72)';
-  ctxB.fillText(textStr, w * 0.5, 224);
-
-  const backTex = new THREE.CanvasTexture(cvBack);
-  backTex.colorSpace = THREE.SRGBColorSpace;
-  backTex.needsUpdate = true;
-
-  return { frontTex, prismTex, backTex };
+  return anchors;
 }
 
-function createLiving3DCrystalTitle({
+/**
+ * Generates the RGBA Bevel Normal + Mask DataTexture (and a lightweight
+ * Canvas2D clear-glass fallback texture) for Style 01 Pure Clear Optical Glass.
+ */
+function buildPureClearGlassDataTexture(main, sub) {
+  const W = 1024;
+  const H = 320;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.clearRect(0, 0, W, H);
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+
+  const mainStr = String(main || '');
+  const subStr = String(sub || '');
+  const fontSize = mainStr.length >= 13 ? 72 : mainStr.length >= 9 ? 86 : 102;
+  const tracking = mainStr.length >= 13 ? 11 : 16;
+
+  // Ultra-light Montserrat 300 architectural lettering
+  ctx.font = `300 ${fontSize}px Montserrat, "Inter", sans-serif`;
+  const glintAnchors = drawSpacedGlassText(ctx, mainStr, W * 0.5, 136, tracking);
+
+  if (subStr) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.font = '400 18px "JetBrains Mono", monospace';
+    drawSpacedGlassText(ctx, subStr, W * 0.5, 224, 3.2);
+  }
+
+  const raw = ctx.getImageData(0, 0, W, H).data;
+  const len = W * H;
+
+  const alpha0 = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    alpha0[i] = raw[i * 4 + 3] / 255.0;
+  }
+
+  // Fast 3-pass separable box blur (radius 2) to sculpt crisp 3D chamfered glass bevels
+  const blurA = new Float32Array(alpha0);
+  const blurB = new Float32Array(len);
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        const xm2 = x > 1 ? x - 2 : 0;
+        const xm1 = x > 0 ? x - 1 : 0;
+        const xp1 = x < W - 1 ? x + 1 : W - 1;
+        const xp2 = x < W - 2 ? x + 2 : W - 1;
+        blurB[row + x] =
+          (blurA[row + xm2] + blurA[row + xm1] + blurA[row + x] + blurA[row + xp1] + blurA[row + xp2]) * 0.2;
+      }
+    }
+    for (let y = 0; y < H; y++) {
+      const ym2 = (y > 1 ? y - 2 : 0) * W;
+      const ym1 = (y > 0 ? y - 1 : 0) * W;
+      const y0 = y * W;
+      const yp1 = (y < H - 1 ? y + 1 : H - 1) * W;
+      const yp2 = (y < H - 2 ? y + 2 : H - 1) * W;
+      for (let x = 0; x < W; x++) {
+        blurA[y0 + x] =
+          (blurB[ym2 + x] + blurB[ym1 + x] + blurB[y0 + x] + blurB[yp1 + x] + blurB[yp2 + x]) * 0.2;
+      }
+    }
+  }
+
+  // Pack RGBA DataTexture: R=BevelNx, G=BevelNy, B=SharpMask, A=BevelRim
+  const packed = new Uint8Array(len * 4);
+  for (let y = 0; y < H; y++) {
+    const ym = (y > 0 ? y - 1 : 0) * W;
+    const y0 = y * W;
+    const yp = (y < H - 1 ? y + 1 : H - 1) * W;
+    for (let x = 0; x < W; x++) {
+      const xm = x > 0 ? x - 1 : 0;
+      const xp = x < W - 1 ? x + 1 : W - 1;
+      const idx = y0 + x;
+
+      const dx = blurA[y0 + xp] - blurA[y0 + xm];
+      const dy = blurA[yp + x] - blurA[ym + x];
+
+      const nx = Math.max(-1.0, Math.min(1.0, -dx * 2.8));
+      const ny = Math.max(-1.0, Math.min(1.0, dy * 2.8));
+      const gradMag = Math.min(1.0, Math.hypot(dx, dy) * 3.4);
+
+      const o = idx * 4;
+      packed[o] = Math.round((nx * 0.5 + 0.5) * 255);
+      packed[o + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      packed[o + 2] = Math.round(alpha0[idx] * 255);
+      packed[o + 3] = Math.round(gradMag * 255);
+    }
+  }
+
+  const dataTex = new THREE.DataTexture(packed, W, H, THREE.RGBAFormat);
+  dataTex.colorSpace = THREE.NoColorSpace;
+  dataTex.flipY = true;
+  dataTex.magFilter = THREE.LinearFilter;
+  dataTex.minFilter = THREE.LinearFilter;
+  dataTex.needsUpdate = true;
+
+  // Lightweight fallback Canvas2D texture (clear translucent body + sunlit white-gold rim)
+  const fbCv = document.createElement('canvas');
+  fbCv.width = W;
+  fbCv.height = H;
+  const fbCtx = fbCv.getContext('2d');
+  fbCtx.textBaseline = 'middle';
+  fbCtx.font = `300 ${fontSize}px Montserrat, "Inter", sans-serif`;
+  fbCtx.fillStyle = 'rgba(224, 244, 255, 0.24)';
+  drawSpacedGlassText(fbCtx, mainStr, W * 0.5, 136, tracking);
+  fbCtx.strokeStyle = 'rgba(255, 250, 238, 0.92)';
+  fbCtx.lineWidth = 1.8;
+  const chars = Array.from(mainStr);
+  const widths = chars.map((ch) => fbCtx.measureText(ch).width);
+  const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+  let cx = W * 0.5 - totalW * 0.5;
+  fbCtx.textAlign = 'left';
+  for (let i = 0; i < chars.length; i++) {
+    fbCtx.strokeText(chars[i], cx, 136);
+    cx += widths[i] + tracking;
+  }
+  if (subStr) {
+    fbCtx.fillStyle = 'rgba(240, 249, 255, 0.78)';
+    fbCtx.font = '400 18px "JetBrains Mono", monospace';
+    drawSpacedGlassText(fbCtx, subStr, W * 0.5, 224, 3.2);
+  }
+  const fallbackTex = new THREE.CanvasTexture(fbCv);
+  fallbackTex.colorSpace = THREE.SRGBColorSpace;
+  fallbackTex.needsUpdate = true;
+
+  return { dataTex, fallbackTex, glintAnchors };
+}
+
+/**
+ * WebGPU TSL Material for Style 01 — Pure Clear Sunlit Optical Glass:
+ *   • ~90% crystal-clear interior revealing Mount Everest peaks right behind it
+ *   • Razor-sharp Fresnel + Blinn-Phong sunlight reflection on beveled glass rim
+ *   • Dynamic travelling sunlight sheen sweeping across glass letters in real time
+ *   • Localized cyan optical ripple when the 1,550 nm Photonic Beam pierces through
+ */
+function createTslPureClearGlassMaterial({
+  glassDataTex,
+  fallbackTex,
+  uTime,
+  uOpacity,
+  uSunDir,
+  uSunColor,
+  uSkyColor,
+  uBeamHit,
+  uBeamX,
+  isRearPane = false
+}) {
+  try {
+    const pUv = uv();
+    const gm = texture(glassDataTex, pUv);
+
+    const mask = gm.b;
+    const rimEdge = clamp(gm.a, 0.0, 1.0);
+    const bevelX = gm.r.sub(0.5).mul(2.0);
+    const bevelY = gm.g.sub(0.5).mul(2.0);
+
+    // Subtle living liquid-glass surface micro-wave
+    const microX = sin(pUv.x.mul(18.0).add(uTime.mul(0.55))).mul(0.045);
+    const microY = cos(pUv.y.mul(14.0).sub(uTime.mul(0.42))).mul(0.035);
+
+    const N0 = normalize(normalWorld);
+    const N = normalize(
+      N0.add(vec3(bevelX.mul(1.45).add(microX), bevelY.mul(1.45).add(microY), float(0.0)))
+    );
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const L = normalize(uSunDir);
+    const H = normalize(L.add(V));
+    const R = reflect(V.negate(), N);
+
+    // 1. Optical Glass Fresnel (clear center, luminous beveled edges)
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndv)), float(2.4));
+    const glassRim = clamp(rimEdge.mul(0.88).add(fresnel.mul(0.55)), 0.0, 1.0);
+
+    // 2. Direct Sunlight Specular Glint + Sun-Caught Chamfered Bevel
+    const ndh = max(float(0.0001), dot(N, H));
+    const specSharp = pow(ndh, float(64.0)).mul(1.85);
+    const specMid = pow(ndh, float(16.0)).mul(0.65);
+    const bevelSun = pow(max(float(0.0001), dot(N, L)), float(2.2)).mul(rimEdge).mul(1.15);
+
+    // 3. Sweeping Sunlight Sheen gliding across the glass pane as you fly past
+    const diagCoord = pUv.x.mul(1.65).sub(pUv.y.mul(0.48));
+    const sunTrack = float(0.60).add(L.x.mul(0.92));
+    const d1 = diagCoord.sub(sunTrack).mul(4.8);
+    const d2 = diagCoord.sub(sunTrack.sub(0.34)).mul(9.5);
+    const sheen1 = exp(d1.mul(d1).negate());
+    const sheen2 = exp(d2.mul(d2).negate()).mul(0.55);
+    const sunSheen = sheen1.add(sheen2).mul(float(0.45).add(rimEdge.mul(0.95)));
+
+    // 4. Subtle Dark Optical Refraction Shadow along bottom shaded bevel (zero thick outline!)
+    const shadeEdge = clamp(dot(N, L).negate(), 0.0, 1.0).mul(rimEdge);
+
+    // 5. Whisper-Delicate Crystal Edge Dispersion (0.14 hint of diamond rainbow)
+    const dispPhase = dot(R, L).mul(3.8).add(pUv.x.mul(2.4)).add(bevelX.mul(1.6));
+    const rainbow = cos(vec3(dispPhase, dispPhase.add(2.094), dispPhase.add(4.188))).mul(0.5).add(0.5);
+
+    // 6. Localized 1,550 nm Optical Laser Shimmer when Return Beam pierces the glass
+    const distBeam = pUv.x.sub(0.5).mul(2.0).sub(uBeamX);
+    const laserRipple = exp(distBeam.mul(distBeam).mul(-8.5)).mul(uBeamHit);
+    const laserCol = vec3(0.55, 0.95, 1.0).mul(laserRipple).mul(float(0.75).add(rimEdge.mul(1.35)));
+
+    // 7. Pure Clear Optical Glass Color & Airy 90% Transparent Opacity
+    const envSkyTint = mix(uSkyColor.mul(0.92), vec3(0.95, 0.98, 1.0), float(0.52));
+    const glassBody = mix(envSkyTint, vec3(0.06, 0.16, 0.30), shadeEdge.mul(0.52));
+    const sunReflectCol = uSunColor.mul(specSharp.add(specMid).add(bevelSun).add(sunSheen.mul(0.85)));
+    const edgeCrystal = mix(vec3(0.94, 0.98, 1.0), rainbow, float(0.14))
+      .mul(glassRim)
+      .mul(float(0.55).add(sunSheen.mul(0.65)));
+
+    const paneMul = float(isRearPane ? 0.52 : 1.0);
+    const finalCol = glassBody.mul(0.42).add(edgeCrystal).add(sunReflectCol).add(laserCol);
+
+    const reflectAlpha = clamp(
+      float(0.14)
+        .add(rimEdge.mul(0.54))
+        .add(fresnel.mul(0.30))
+        .add(specSharp)
+        .add(specMid.mul(0.50))
+        .add(sunSheen.mul(0.55))
+        .add(bevelSun.mul(0.55))
+        .add(laserRipple.mul(0.65)),
+      0.0,
+      0.96
+    );
+    const cleanMask = smoothstep(0.02, 0.08, mask).mul(mask);
+    const finalAlpha = cleanMask.mul(reflectAlpha).mul(uOpacity).mul(paneMul);
+
+    const mat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false
+    });
+    mat.colorNode = finalCol;
+    mat.opacityNode = finalAlpha;
+    return { mat, isTsl: true };
+  } catch (err) {
+    console.warn('[everestWorld] Pure Clear Glass TSL fallback active:', err);
+    const fbMat = new THREE.MeshBasicMaterial({
+      map: fallbackTex,
+      color: 0xf4faff,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false
+    });
+    return { mat: fbMat, isTsl: false };
+  }
+}
+
+function createPureClearGlass3DTitle({
   main,
   sub,
-  width = 19.5,
-  height = 6.4,
+  width = 21.5,
+  height = 6.72,
   pos = [0, 30, 0],
   pReveal = 0.0,
-  pPass = 0.12,
-  pExit = 0.18,
-  accentHex = 0x38bdf8,
-  ringHex = 0x2dd4bf,
-  starTex,
-  index = 0
+  pPass = 0.11,
+  pExit = 0.17,
+  sunStarTex,
+  seedIdx = 0
 }) {
   const group = new THREE.Group();
   group.position.set(pos[0], pos[1], pos[2]);
   group.scale.setScalar(0.0001);
-  group.renderOrder = 6;
 
-  const { frontTex, prismTex, backTex } = createCrystalTitleTextures(main, sub, accentHex);
+  const built = buildPureClearGlassDataTexture(main, sub);
+  let activeDataTex = built.dataTex;
+  let activeFallbackTex = built.fallbackTex;
+  let activeAnchors = built.glintAnchors;
+
+  const uTime = uniform(0.0);
+  const uOpacity = uniform(0.0);
+  const uSunDir = uniform(MASTER_SUN_VEC.clone());
+  const uSunColor = uniform(new THREE.Color(0xfff1d6));
+  const uSkyColor = uniform(new THREE.Color(0x9bd0ff));
+  const uBeamHit = uniform(0.0);
+  const uBeamX = uniform(0.0);
+
   const planeGeo = new THREE.PlaneGeometry(width, height);
 
-  // Rear deep-sapphire 3D extrusion shadow
-  const backMat = new THREE.MeshBasicMaterial({
-    map: backTex,
-    transparent: true,
-    opacity: 0.0,
-    depthTest: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false
+  const frontBundle = createTslPureClearGlassMaterial({
+    glassDataTex: activeDataTex,
+    fallbackTex: activeFallbackTex,
+    uTime,
+    uOpacity,
+    uSunDir,
+    uSunColor,
+    uSkyColor,
+    uBeamHit,
+    uBeamX,
+    isRearPane: false
   });
-  const backMesh = new THREE.Mesh(planeGeo, backMat);
-  backMesh.position.set(0, -0.06, -0.44);
-  backMesh.renderOrder = 5;
-  group.add(backMesh);
-
-  // Mid cyan-teal prismatic crystal extrusion (additive)
-  const prismMat = new THREE.MeshBasicMaterial({
-    map: prismTex,
-    color: accentHex,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthTest: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false
-  });
-  const prismMesh = new THREE.Mesh(planeGeo, prismMat);
-  prismMesh.position.set(0, 0, -0.18);
-  prismMesh.renderOrder = 6;
-  group.add(prismMesh);
-
-  // Front brilliant-white diamond face
-  const frontMat = new THREE.MeshBasicMaterial({
-    map: frontTex,
-    transparent: true,
-    opacity: 0.0,
-    depthTest: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false
-  });
-  const frontMesh = new THREE.Mesh(planeGeo, frontMat);
-  frontMesh.position.set(0, 0, 0.16);
+  const frontMesh = new THREE.Mesh(planeGeo, frontBundle.mat);
+  frontMesh.position.z = 0.09;
   frontMesh.renderOrder = 7;
   group.add(frontMesh);
 
-  // Dual slim rotating diamond-style orbital rings (aircraft flies right through the portal!)
-  const ringRadius = Math.max(4.6, height * 0.86);
-  const ringMatOuter = new THREE.MeshBasicMaterial({
-    color: accentHex,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthTest: true,
-    depthWrite: false,
-    fog: false
+  // Wafer-thin rear internal-refraction glass pane (0.20m separation -> true optical glass depth!)
+  const rearBundle = createTslPureClearGlassMaterial({
+    glassDataTex: activeDataTex,
+    fallbackTex: activeFallbackTex,
+    uTime,
+    uOpacity,
+    uSunDir,
+    uSunColor,
+    uSkyColor,
+    uBeamHit,
+    uBeamX,
+    isRearPane: true
   });
-  const ringOuter = new THREE.Mesh(
-    new THREE.TorusGeometry(ringRadius, 0.036, 10, 72),
-    ringMatOuter
-  );
-  ringOuter.rotation.set(0.32, 0.18, 0);
-  ringOuter.renderOrder = 5;
-  group.add(ringOuter);
+  const rearMesh = new THREE.Mesh(planeGeo, rearBundle.mat);
+  rearMesh.position.z = -0.11;
+  rearMesh.renderOrder = 6;
+  group.add(rearMesh);
 
-  const ringMatInner = new THREE.MeshBasicMaterial({
-    color: ringHex,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthTest: true,
-    depthWrite: false,
-    fog: false
-  });
-  const ringInner = new THREE.Mesh(
-    new THREE.TorusGeometry(ringRadius * 0.78, 0.026, 10, 64),
-    ringMatInner
-  );
-  ringInner.rotation.set(-0.42, -0.22, 0.6);
-  ringInner.renderOrder = 5;
-  group.add(ringInner);
-
-  // 4 Twinkling Diamond Starburst Glints along the crystal lettering
-  const glintOffsets = [
-    [-width * 0.34,  height * 0.18, 0.28],
-    [ width * 0.35,  height * 0.16, 0.28],
-    [-width * 0.16, -height * 0.12, 0.26],
-    [ width * 0.22, -height * 0.14, 0.26]
-  ];
+  // 5 Pinpoint Sunlight Star-Glint Sprites placed on sunlit glass letter tops
   const glints = [];
-  for (let g = 0; g < glintOffsets.length; g++) {
+  const syncGlintPositions = (anchors) => {
+    for (let i = 0; i < glints.length; i++) {
+      const pick = anchors.length
+        ? anchors[Math.floor((i / glints.length) * anchors.length)]
+        : { u: 0.25 + i * 0.12, v: 0.62 };
+      glints[i].u = pick.u;
+      glints[i].sp.position.set(
+        (pick.u - 0.5) * width,
+        (pick.v - 0.5) * height,
+        0.18
+      );
+    }
+  };
+
+  for (let i = 0; i < 5; i++) {
     const gMat = new THREE.SpriteMaterial({
-      map: starTex,
-      color: g % 2 === 0 ? 0xffffff : 0xbae6fd,
+      map: sunStarTex,
+      color: 0xfffaf0,
       transparent: true,
       opacity: 0.0,
       blending: THREE.AdditiveBlending,
-      depthTest: true,
       depthWrite: false,
       fog: false
     });
     const sp = new THREE.Sprite(gMat);
-    sp.position.set(glintOffsets[g][0], glintOffsets[g][1], glintOffsets[g][2]);
-    sp.scale.setScalar(1.35);
+    sp.scale.setScalar(0.0001);
     sp.renderOrder = 8;
     group.add(sp);
-    glints.push({ sprite: sp, mat: gMat, phase: index * 1.4 + g * 1.05 });
+    glints.push({ sp, mat: gMat, u: 0.5, phase: seedIdx * 1.9 + i * 1.15 });
   }
+  syncGlintPositions(activeAnchors);
+
+  // Re-bake glass bevel once Montserrat Light (300) finishes loading asynchronously!
+  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+    document.fonts.ready
+      .then(() => {
+        const refreshed = buildPureClearGlassDataTexture(main, sub);
+        activeDataTex.image.data.set(refreshed.dataTex.image.data);
+        activeDataTex.needsUpdate = true;
+        refreshed.dataTex.dispose();
+
+        if (!frontBundle.isTsl) {
+          frontBundle.mat.map = refreshed.fallbackTex;
+          frontBundle.mat.needsUpdate = true;
+          rearBundle.mat.map = refreshed.fallbackTex;
+          rearBundle.mat.needsUpdate = true;
+          activeFallbackTex.dispose();
+          activeFallbackTex = refreshed.fallbackTex;
+        } else {
+          refreshed.fallbackTex.dispose();
+        }
+        activeAnchors = refreshed.glintAnchors;
+        syncGlintPositions(activeAnchors);
+      })
+      .catch(() => {});
+  }
+
+  let beamHitImpulse = 0.0;
 
   return {
     group,
@@ -1319,297 +1457,167 @@ function createLiving3DCrystalTitle({
     pReveal,
     pPass,
     pExit,
-    index,
-    frontMat,
-    prismMat,
-    backMat,
-    prismMesh,
-    ringOuter,
-    ringMatOuter,
-    ringInner,
-    ringMatInner,
-    glints,
-    textures: [frontTex, prismTex, backTex]
+    update({ t, p, cameraPos, dronePos, sunsetStr, darkFactor, responsiveScale }) {
+      const fadeIn = smoother01((p - pReveal) / Math.max(0.025, (pPass - pReveal) * 0.52));
+      const fadeOut = 1.0 - smoother01((p - (pExit - 0.032)) / 0.032);
+      const vis = fadeIn * fadeOut;
+
+      // Also gently fade right before slicing behind the camera lens so there is zero clipping
+      const dzCam = cameraPos ? cameraPos.z - group.position.z : 20.0;
+      const nearFade = clamp01((dzCam - 2.8) / 4.8);
+      const finalOp = vis * nearFade;
+
+      if (finalOp <= 0.004) {
+        group.scale.setScalar(0.0001);
+        uOpacity.value = 0.0;
+        if (!frontBundle.isTsl) {
+          frontBundle.mat.opacity = 0.0;
+          rearBundle.mat.opacity = 0.0;
+        }
+        for (let i = 0; i < glints.length; i++) {
+          glints[i].mat.opacity = 0.0;
+          glints[i].sp.scale.setScalar(0.0001);
+        }
+        return;
+      }
+
+      // Weightless optical-glass float + subtle dynamic tilt catching Himalayan sunlight
+      const sc = Math.max(0.0001, (0.94 + fadeIn * 0.06) * responsiveScale);
+      group.scale.setScalar(sc);
+      group.position.set(
+        pos[0],
+        pos[1] + Math.sin(t * 0.92 + seedIdx * 1.4) * 0.22,
+        pos[2]
+      );
+      group.rotation.y = Math.sin(t * 0.52 + seedIdx) * 0.045;
+      group.rotation.x = Math.cos(t * 0.64 + seedIdx) * 0.018;
+
+      // Dynamic Sunlight Angle slowly sweeping around MASTER_SUN_VEC so reflection glides across glass!
+      const sweepAz = Math.sin(t * 0.45 + seedIdx * 1.3) * 0.42;
+      uSunDir.value
+        .set(
+          MASTER_SUN_VEC.x * Math.cos(sweepAz) - MASTER_SUN_VEC.z * Math.sin(sweepAz),
+          MASTER_SUN_VEC.y + 0.14,
+          MASTER_SUN_VEC.x * Math.sin(sweepAz) + MASTER_SUN_VEC.z * Math.cos(sweepAz) + 0.35
+        )
+        .normalize();
+
+      // Adapt sunlight tint from golden Alpenglow -> crisp alpine crystal white -> aurora cool ice
+      uSunColor.value.setRGB(
+        0.94 + sunsetStr * 0.06 - darkFactor * 0.16,
+        0.95 + sunsetStr * 0.01 - darkFactor * 0.04,
+        0.90 - sunsetStr * 0.06 + darkFactor * 0.10
+      );
+      uSkyColor.value.setRGB(
+        0.55 - darkFactor * 0.25,
+        0.80 - darkFactor * 0.16,
+        1.0
+      );
+
+      // Detect 1,550 nm Photonic Return Beam piercing through the glass pane!
+      if (dronePos) {
+        const dzBeam = Math.abs(dronePos.z - group.position.z);
+        if (dzBeam < 5.5) {
+          beamHitImpulse = Math.min(1.0, beamHitImpulse + 0.18);
+          uBeamX.value = Math.max(-1.0, Math.min(1.0, (dronePos.x - group.position.x) / (width * 0.5)));
+        }
+      }
+      beamHitImpulse = Math.max(0.0, beamHitImpulse - 0.028);
+
+      uTime.value = t;
+      uOpacity.value = finalOp;
+      uBeamHit.value = beamHitImpulse;
+
+      if (!frontBundle.isTsl) {
+        frontBundle.mat.opacity = finalOp * 0.88;
+        rearBundle.mat.opacity = finalOp * 0.36;
+      }
+
+      // Real-time Sunlight Star Glints sparkle where the sunlit sheen crosses each letter!
+      const sheenFocusU = 0.50 + uSunDir.value.x * 0.46;
+      for (let i = 0; i < glints.length; i++) {
+        const g = glints[i];
+        const distU = Math.abs(g.u - sheenFocusU);
+        const sunMatch = Math.exp(-Math.pow(distU / 0.18, 2.0));
+        const twinkle = 0.65 + 0.35 * Math.sin(t * 3.6 + g.phase);
+        const flare = (sunMatch * twinkle + beamHitImpulse * 0.68) * finalOp;
+        g.mat.opacity = Math.min(0.95, flare * 0.88);
+        g.mat.color.copy(uSunColor.value);
+        g.sp.scale.setScalar(flare > 0.02 ? 0.85 + flare * 2.4 : 0.0001);
+      }
+    },
+    dispose() {
+      planeGeo.dispose();
+      activeDataTex.dispose();
+      activeFallbackTex.dispose();
+      frontBundle.mat.dispose();
+      rearBundle.mat.dispose();
+      glints.forEach((g) => g.mat.dispose());
+    }
   };
 }
 
 // ============================================================================
-// 7. SKY DOME, FEATHERED HORIZON RING, SUMMIT PLUME & SOFT ALPINE SNOW
+// 7. 1989 ORIGAMI PAPER AIRPLANE & FEATHERED SPINDRIFT BLIZZARD MIST
 // ============================================================================
-function createImaxSkyDome(isMobile = false) {
-  const uZenith = uniform(new THREE.Color(0x0d2144));
-  const uHorizon = uniform(new THREE.Color(0x9fb8d8));
-  const uSunTint = uniform(new THREE.Color(0xffc994));
-  const uSunIntensity = uniform(1.0);
-  const uAuroraMix = uniform(0.0);
-
-  let mat = null;
-  let isTsl = false;
-
-  if (!isMobile) {
-    try {
-      const dir = normalize(positionLocal);
-      const h = clamp(dir.y, 0.0, 1.0);
-      const skyCurve = pow(max(float(0.0001), float(1.0).sub(h)), float(2.25));
-      let col = mix(uZenith, uHorizon, skyCurve);
-
-      const sunDirNode = vec3(MASTER_SUN_VEC.x, MASTER_SUN_VEC.y, MASTER_SUN_VEC.z);
-      const sunCos = max(float(0.0), dot(dir, sunDirNode));
-      const sunHalo = pow(sunCos, float(18.0)).mul(0.52);
-      const sunDisc = pow(sunCos, float(280.0)).mul(1.85);
-      col = col.add(uSunTint.mul(sunHalo.add(sunDisc)).mul(uSunIntensity));
-
-      const auroraBand = smoothstep(0.08, 0.58, h).mul(uAuroraMix);
-      col = mix(col, vec3(0.03, 0.13, 0.22), auroraBand.mul(0.42));
-
-      mat = new THREE.MeshBasicNodeMaterial({
-        side: THREE.BackSide,
-        depthWrite: false,
-        fog: false
-      });
-      mat.colorNode = col;
-      isTsl = true;
-    } catch (err) {
-      console.warn('[everestWorld] SkyDome TSL fallback active:', err);
-      mat = null;
-    }
-  }
-
-  if (!mat) {
-    const cv = document.createElement('canvas');
-    cv.width = 512;
-    cv.height = 256;
-    const ctx = cv.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0.00, '#0a1a38');
-    g.addColorStop(0.32, '#22477c');
-    g.addColorStop(0.50, '#9bb6d8');
-    g.addColorStop(0.62, '#4a688c');
-    g.addColorStop(1.00, '#081426');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 512, 256);
-
-    const skyTex = new THREE.CanvasTexture(cv);
-    skyTex.colorSpace = THREE.SRGBColorSpace;
-    skyTex.needsUpdate = true;
-    mat = new THREE.MeshBasicMaterial({
-      map: skyTex,
-      color: 0xffffff,
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false
-    });
-  }
-
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 20), mat);
-  mesh.frustumCulled = false;
-  mesh.renderOrder = -2;
-
-  return {
-    mesh,
-    mat,
-    isTsl,
-    uZenith,
-    uHorizon,
-    uSunTint,
-    uSunIntensity,
-    uAuroraMix
-  };
-}
-
-function createHorizonFadeAlphaTexture() {
-  const cv = document.createElement('canvas');
-  cv.width = 16;
-  cv.height = 256;
-  const ctx = cv.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0.00, 'rgb(255, 255, 255)');
-  g.addColorStop(0.58, 'rgb(235, 235, 235)');
-  g.addColorStop(0.84, 'rgb(92, 92, 92)');
-  g.addColorStop(1.00, 'rgb(0, 0, 0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 16, 256);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createDistantHorizonRing(radius, baseHeight, peakAmp, seed, colorHex, alphaTex) {
-  const segs = 96;
-  const geo = new THREE.CylinderGeometry(radius, radius * 1.04, baseHeight, segs, 2, true);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const z = pos.getZ(i);
-    if (y > 0) {
-      const ang = Math.atan2(z, x);
-      const ridge =
-        Math.pow(0.5 + 0.5 * Math.sin(ang * 5.0 + seed), 1.6) * 0.55 +
-        Math.pow(0.5 + 0.5 * Math.sin(ang * 13.0 - seed * 2.1), 1.4) * 0.30 +
-        Math.abs(Math.sin(ang * 23.0 + seed * 3.7)) * 0.15;
-      const southDip = z < 0 ? 1.0 - Math.max(0.0, (-z / radius - 0.55) / 0.45) * 0.65 : 1.0;
-      pos.setY(i, y + ridge * peakAmp * southDip);
-    }
-  }
+function createOrigamiPaperAirplane() {
+  const group = new THREE.Group();
+  const verts = new Float32Array([
+     0.0,  0.00,  0.95,  -0.66,  0.08, -0.66,  -0.12,  0.03, -0.54,
+     0.0,  0.00,  0.95,   0.12,  0.03, -0.54,   0.66,  0.08, -0.66,
+     0.0,  0.00,  0.95,  -0.12,  0.03, -0.54,   0.00, -0.20, -0.46,
+     0.0,  0.00,  0.95,   0.00, -0.20, -0.46,   0.12,  0.03, -0.54
+  ]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
   geo.computeVertexNormals();
 
-  const mat = new THREE.MeshBasicMaterial({
-    color: colorHex,
-    alphaMap: alphaTex,
-    transparent: true,
-    opacity: 0.58,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: true
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xf8fbff,
+    emissive: 0x1e3a5f,
+    emissiveIntensity: 0.14,
+    roughness: 0.36,
+    metalness: 0.04,
+    side: THREE.DoubleSide
   });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(0, -14.0, -18.0);
-  return { mesh, mat };
+  mesh.castShadow = true;
+  group.add(mesh);
+
+  const keelLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0.01, 0.95),
+      new THREE.Vector3(0, -0.19, -0.46)
+    ]),
+    new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
+  );
+  group.add(keelLine);
+  return group;
 }
 
-function createVolumetricSummitPlume(glowTex, isMobile = false) {
-  const plumeGroup = new THREE.Group();
-  plumeGroup.position.set(EVEREST_SUMMIT_WX - 0.6, 35.4, EVEREST_SUMMIT_WZ - 0.5);
-
-  const count = isMobile ? 12 : 22;
-  const puffs = [];
-  for (let i = 0; i < count; i++) {
-    const mat = new THREE.SpriteMaterial({
-      map: glowTex,
-      color: i % 3 === 0 ? 0xfff6eb : 0xeaf4ff,
-      transparent: true,
-      opacity: 0.0,
-      depthWrite: false
-    });
-    const sp = new THREE.Sprite(mat);
-    plumeGroup.add(sp);
-    puffs.push({
-      sprite: sp,
-      mat,
-      phase: i / count,
-      speed: 0.14 + hash2D(i, 3.1) * 0.07,
-      driftY: (hash2D(i, 5.7) - 0.25) * 3.2,
-      driftZ: (hash2D(i, 8.9) - 0.5) * 3.6,
-      baseSize: 2.8 + hash2D(i, 2.3) * 3.4
-    });
-  }
-
-  return {
-    group: plumeGroup,
-    update(t, alphaMult) {
-      for (let i = 0; i < puffs.length; i++) {
-        const pf = puffs[i];
-        const u = (pf.phase + t * pf.speed) % 1.0;
-        pf.sprite.position.set(
-          -u * 26.0,
-          u * 2.2 + Math.sin(u * Math.PI * 2.0 + t * 0.8) * 0.65 + pf.driftY * u,
-          pf.driftZ * u
-        );
-        const sc = pf.baseSize * (0.45 + u * 2.45);
-        pf.sprite.scale.set(sc * 1.45, sc * 0.72, 1.0);
-        const env = Math.sin(u * Math.PI) * (1.0 - u * 0.35);
-        pf.mat.opacity = env * 0.22 * alphaMult;
-      }
-    }
-  };
-}
-
-function createSoftSnowflakeTex() {
+function createFeatheredSpindriftTex() {
+  const s = 128;
   const cv = document.createElement('canvas');
-  cv.width = 64;
-  cv.height = 64;
+  cv.width = s;
+  cv.height = s;
   const ctx = cv.getContext('2d');
-  const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
-  g.addColorStop(0.00, 'rgba(255, 255, 255, 0.96)');
-  g.addColorStop(0.38, 'rgba(232, 245, 255, 0.58)');
-  g.addColorStop(0.76, 'rgba(204, 232, 255, 0.14)');
-  g.addColorStop(1.00, 'rgba(204, 232, 255, 0.0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function createOrigamiPaperTexture() {
-  const size = 256;
-  const cv = document.createElement('canvas');
-  cv.width = size;
-  cv.height = size;
-  const ctx = cv.getContext('2d');
-
-  const g = ctx.createLinearGradient(0, 0, size, 0);
-  g.addColorStop(0.00, '#eef3f8');
-  g.addColorStop(0.14, '#fdfcf9');
-  g.addColorStop(0.46, '#ffffff');
-  g.addColorStop(0.50, '#d8e3ef');
-  g.addColorStop(0.54, '#ffffff');
-  g.addColorStop(0.86, '#fbfaf6');
-  g.addColorStop(1.00, '#eaeff5');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-
-  ctx.fillStyle = 'rgba(130, 152, 178, 0.045)';
-  for (let i = 0; i < 420; i++) {
-    const px = hash2D(i, 2.3) * size;
-    const py = hash2D(i, 7.1) * size;
-    ctx.fillRect(px, py, 2 + hash2D(i, 4.9) * 3, 1);
-  }
-
-  ctx.strokeStyle = 'rgba(148, 174, 204, 0.36)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(size * 0.5, 0);
-  ctx.lineTo(size * 0.5, size);
-  ctx.stroke();
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createBlizzardWispTex(seedVal = 2.1) {
-  const size = 256;
-  const cv = document.createElement('canvas');
-  cv.width = size;
-  cv.height = size;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(size, size);
+  const img = ctx.createImageData(s, s);
   const d = img.data;
-
-  for (let py = 0; py < size; py++) {
-    const ny = (py / (size - 1)) * 2.0 - 1.0;
-    for (let px = 0; px < size; px++) {
-      const nx = (px / (size - 1)) * 2.0 - 1.0;
-
-      const rSq = nx * nx + ny * ny;
-      const r = Math.sqrt(rSq);
-      const gaussFalloff = Math.exp(-rSq * 3.85);
-      const outerGuardT = Math.max(0.0, Math.min(1.0, (0.94 - r) / 0.42));
-      const outerGuard = outerGuardT * outerGuardT * (3.0 - 2.0 * outerGuardT);
-
-      const wx = cpuFbm(nx * 2.4 + seedVal * 3.1, ny * 2.2 - seedVal, 3) - 0.5;
-      const wy = cpuFbm(nx * 2.4 - seedVal + 4.2, ny * 2.2 + seedVal * 2.3, 3) - 0.5;
-      const fbm = cpuFbm((nx + wx * 0.85) * 3.6 + seedVal, (ny + wy * 0.72) * 3.2, 4);
-      const wispBreakup = Math.max(0.0, Math.min(1.0, (fbm - 0.16) / 0.76));
-
-      const dens = Math.max(0.0, Math.min(1.0, gaussFalloff * outerGuard * (0.28 + wispBreakup * 0.92)));
-      const bright = Math.max(0.0, Math.min(1.0, 0.68 - ny * 0.16 + (fbm - 0.5) * 0.20));
-
-      const idx = (py * size + px) * 4;
-      d[idx] = Math.round(230 + bright * 25);
-      d[idx + 1] = Math.round(240 + bright * 15);
-      d[idx + 2] = Math.round(250 + bright * 5);
-      d[idx + 3] = Math.round(Math.pow(dens, 1.48) * 142);
+  for (let y = 0; y < s; y++) {
+    const ny = (y / (s - 1)) * 2.0 - 1.0;
+    for (let x = 0; x < s; x++) {
+      const nx = (x / (s - 1)) * 2.0 - 1.0;
+      const r = Math.hypot(nx, ny);
+      const env = Math.exp(-r * r * 3.8) * Math.max(0.0, 1.0 - r);
+      const n = cpuFbm(nx * 2.8 + 3.1, ny * 2.8 - 1.7, 3);
+      const a = Math.max(0.0, Math.min(1.0, env * (0.55 + n * 0.65)));
+      const idx = (y * s + x) * 4;
+      d[idx] = 240;
+      d[idx + 1] = 247;
+      d[idx + 2] = 255;
+      d[idx + 3] = Math.round(a * 175);
     }
   }
-
   ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -1617,933 +1625,522 @@ function createBlizzardWispTex(seedVal = 2.1) {
   return tex;
 }
 
-function createOrigamiPaperPlane() {
-  const paperTex = createOrigamiPaperTexture();
-  const matTop = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    map: paperTex,
-    roughness: 0.62,
-    metalness: 0.02,
-    sheen: 0.35,
-    sheenColor: new THREE.Color(0xe0f2fe),
-    sheenRoughness: 0.55,
-    side: THREE.DoubleSide
-  });
+// ============================================================================
+// 8. HIMALAYAN ATMOSPHERIC SKY DOME (TSL GRADIENT -> AURORA -> COSMIC NAVY)
+// ============================================================================
+function createHimalayanSkyDome({ uSunsetStr, uCobaltStr, uAuroraEnv, uDarkFactor, uSkyOpacity }) {
+  const geo = new THREE.SphereGeometry(540, 40, 24);
+  try {
+    const dir = normalize(positionLocal);
+    const elev = clamp(dir.y, 0.0, 1.0);
+    const sunDot = max(float(0.0001), dot(dir, vec3(MASTER_SUN_VEC.x, MASTER_SUN_VEC.y, MASTER_SUN_VEC.z)));
+    const sunHalo = pow(sunDot, float(10.0)).mul(0.45).add(pow(sunDot, float(72.0)).mul(0.85));
 
-  const matKeel = new THREE.MeshStandardMaterial({
-    color: 0xe6eff8,
-    map: paperTex,
-    roughness: 0.74,
-    metalness: 0.02,
-    side: THREE.DoubleSide
-  });
+    const cDayZenith = vec3(0.16, 0.34, 0.62);
+    const cDayHoriz = vec3(0.70, 0.82, 0.94);
+    const cAlpenglow = vec3(1.0, 0.78, 0.56);
 
-  const makeTriGeo = (verts) => {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    const uvs = [];
-    for (let i = 0; i < verts.length; i += 3) {
-      uvs.push(
-        Math.max(0, Math.min(1, verts[i] * 0.75 + 0.5)),
-        Math.max(0, Math.min(1, (verts[i + 2] + 0.85) / 1.85))
-      );
-    }
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    geo.computeVertexNormals();
-    return geo;
-  };
+    const cCobaltZen = vec3(0.07, 0.19, 0.44);
+    const cCobaltHor = vec3(0.38, 0.60, 0.84);
 
-  const rig = new THREE.Group();
-  rig.visible = true;
-  rig.scale.setScalar(0.0001);
+    const cNightZen = vec3(0.012, 0.028, 0.070);
+    const cNightHor = vec3(0.032, 0.072, 0.145);
 
-  const keelGeo = makeTriGeo([
-    0.0, 0.0, 0.96,   0.0, -0.22, -0.76,   -0.048, 0.015, -0.82,
-    0.0, 0.0, 0.96,   0.048, 0.015, -0.82,   0.0, -0.22, -0.76,
-    0.0, 0.008, 0.92,  -0.048, 0.015, -0.82,   0.048, 0.015, -0.82
-  ]);
-  const keelMesh = new THREE.Mesh(keelGeo, matKeel);
-  keelMesh.castShadow = true;
-  keelMesh.receiveShadow = true;
-  rig.add(keelMesh);
+    const daySky = mix(cDayHoriz, cDayZenith, pow(max(float(0.0001), elev), float(0.58)));
+    const cobaltSky = mix(cCobaltHor, cCobaltZen, pow(max(float(0.0001), elev), float(0.62)));
+    const nightSky = mix(cNightHor, cNightZen, pow(max(float(0.0001), elev), float(0.65)));
 
-  const wingPivots = [];
-  [-1, 1].forEach((side) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(side * 0.048, 0.015, 0.0);
-    rig.add(pivot);
+    let skyCol = mix(cobaltSky, daySky, uSunsetStr);
+    skyCol = mix(skyCol, cobaltSky, uCobaltStr.mul(0.55));
+    skyCol = skyCol.add(cAlpenglow.mul(sunHalo).mul(float(0.28).add(uSunsetStr.mul(0.42))).mul(float(1.0).sub(uDarkFactor)));
+    skyCol = mix(skyCol, nightSky, uDarkFactor);
+    skyCol = skyCol.add(vec3(0.04, 0.16, 0.24).mul(uAuroraEnv).mul(smoothstep(0.0, 0.45, elev)));
 
-    const wingVerts =
-      side > 0
-        ? [
-            -0.048, -0.015, 0.96,   0.0, 0.0, -0.82,   0.56, 0.078, -0.84,
-            -0.048, -0.010, 0.94,   0.0, 0.006, -0.80,   0.26, 0.042, -0.83,
-            0.34, 0.046, 0.06,   0.56, 0.078, -0.84,   0.64, 0.138, -0.82
-          ]
-        : [
-            0.048, -0.015, 0.96,   -0.56, 0.078, -0.84,   0.0, 0.0, -0.82,
-            0.048, -0.010, 0.94,   -0.26, 0.042, -0.83,   0.0, 0.006, -0.80,
-            -0.34, 0.046, 0.06,   -0.64, 0.138, -0.82,   -0.56, 0.078, -0.84
-          ];
-
-    const wMesh = new THREE.Mesh(makeTriGeo(wingVerts), matTop);
-    wMesh.castShadow = true;
-    wMesh.receiveShadow = true;
-    pivot.add(wMesh);
-
-    wingPivots.push({ pivot, side });
-  });
-
-  const rimLight = new THREE.PointLight(0xdff4ff, 0.45, 5.5, 2.0);
-  rimLight.position.set(0.0, 0.45, 0.25);
-  rig.add(rimLight);
-
-  return { rig, wingPivots, paperTex };
+    const mat = new THREE.MeshBasicNodeMaterial({
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      fog: false
+    });
+    mat.colorNode = skyCol;
+    mat.opacityNode = uSkyOpacity;
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    return { mesh, mat, isTsl: true };
+  } catch (_) {
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x5c89bd,
+      side: THREE.BackSide,
+      transparent: true,
+      opacity: 1.0,
+      depthWrite: false,
+      fog: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    return { mesh, mat, isTsl: false };
+  }
 }
 
 // ============================================================================
-// 8. MAIN EVEREST WORLD FACTORY (GOOGLE EARTH LEVEL-B MULTI-PATCH LOD)
+// 9. MAIN MOUNT EVEREST WORLD FACTORY
 // ============================================================================
 export function createEverestWorld({ scene, glowTex, state }) {
   const isMobile =
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
-  const profile = state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
   let isDisposed = false;
+  let responsiveTitleScale = 1.0;
 
   const everestGroup = new THREE.Group();
   everestGroup.visible = true;
-  everestGroup.scale.setScalar(0.0001);
   scene.add(everestGroup);
 
-  const sceneFog = new THREE.FogExp2(0x7c9bc0, 0.0001);
-  scene.fog = sceneFog;
+  // --------------------------------------------------------------------------
+  // 9A. Sky Dome
+  // --------------------------------------------------------------------------
+  const uSunsetStr = uniform(1.0);
+  const uCobaltStr = uniform(0.0);
+  const uAuroraEnv = uniform(0.0);
+  const uDarkFactor = uniform(0.0);
+  const uSkyOpacity = uniform(1.0);
+
+  const skyDome = createHimalayanSkyDome({
+    uSunsetStr,
+    uCobaltStr,
+    uAuroraEnv,
+    uDarkFactor,
+    uSkyOpacity
+  });
+  everestGroup.add(skyDome.mesh);
 
   // --------------------------------------------------------------------------
-  // 8A. Sky Dome, Horizon Rings & Unified-Sun Volumetric God-Rays
+  // 9B. Dual-Tier Google Earth Level-B Everest Terrain (Outer + Hero Corridor)
+  //     MacBook/Desktop 60 FPS optimized: 2048px Satellite + 512px Normal Map
   // --------------------------------------------------------------------------
-  const skyDomeRig = createImaxSkyDome(isMobile);
-  everestGroup.add(skyDomeRig.mesh);
+  const outerTexSize = isMobile ? 1024 : 2048;
+  const heroTexSize = isMobile ? 1024 : 2048;
+  const normSize = 512;
 
-  const horizonFadeTex = createHorizonFadeAlphaTexture();
-  const innerHorizon = createDistantHorizonRing(235, 62, 34, 1.4, 0x7b98bc, horizonFadeTex);
-  const outerHorizon = createDistantHorizonRing(315, 78, 46, 3.8, 0x9bb5d4, horizonFadeTex);
-  everestGroup.add(innerHorizon.mesh);
-  everestGroup.add(outerHorizon.mesh);
+  const outerSat = createInitialSatelliteCanvas(outerTexSize, OUTER_RECT);
+  const outerNorm = createPreallocatedDemNormalCanvas(normSize);
+  const heroSat = createInitialSatelliteCanvas(heroTexSize, HERO_RECT);
+  const heroNorm = createPreallocatedDemNormalCanvas(normSize);
 
-  const godRayGroup = new THREE.Group();
-  const godRayMats = [];
-  for (let gr = 0; gr < 4; gr++) {
-    const grMat = new THREE.SpriteMaterial({
-      map: glowTex,
-      color: gr % 2 === 0 ? 0xffd5a6 : 0xe4f1ff,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false
-    });
-    const sp = new THREE.Sprite(grMat);
-    sp.position.set(165 + gr * 22, 72 + gr * 8, -95 - gr * 14);
-    sp.scale.set(110 + gr * 28, 36 + gr * 10, 1);
-    godRayGroup.add(sp);
-    godRayMats.push(grMat);
-  }
-  everestGroup.add(godRayGroup);
+  const outerSegs = isMobile ? 112 : 168;
+  const heroSegX = isMobile ? 112 : 160;
+  const heroSegZ = isMobile ? 148 : 220;
 
-  // --------------------------------------------------------------------------
-  // 8B. Dual-Tier Level-B Real-DEM Terrain Meshes (Outer Massif + Hero Corridor)
-  //     Balanced Desktop/MacBook vertex & texture budgets (eliminates 4K/226k-vert lag!)
-  // --------------------------------------------------------------------------
-  const outerSegX = isMobile ? 144 : state.ultra ? 192 : 160;
-  const outerSegZ = isMobile ? 144 : state.ultra ? 192 : 160;
-  const heroSegX = isMobile ? 144 : state.ultra ? 192 : 160;
-  const heroSegZ = isMobile ? 184 : state.ultra ? 240 : 200;
-
-  const everestGeo = createPreallocatedTerrainGeometry(outerSegX, outerSegZ, OUTER_RECT, true);
-  const satBundle = createInitialSatelliteCanvas(2048, OUTER_RECT);
-  const outerDemNormalBundle = createPreallocatedDemNormalCanvas(512);
+  const outerGeo = createPreallocatedTerrainGeometry(outerSegs, outerSegs, OUTER_RECT, true);
+  bakeEverestTerrainFastFrame0(outerGeo, OUTER_RECT, evalFallbackEverestMeters);
 
   const heroGeo = createPreallocatedTerrainGeometry(heroSegX, heroSegZ, HERO_RECT, false);
-  const heroSatBundle = createInitialSatelliteCanvas(2048, HERO_RECT);
-  const heroDemNormalBundle = createPreallocatedDemNormalCanvas(512);
-  const heroFeatherAlphaTex = createCorridorFeatherAlphaTexture();
-
-  bakeEverestTerrainFastFrame0(everestGeo, OUTER_RECT, evalFallbackEverestMeters);
   bakeEverestTerrainFastFrame0(heroGeo, HERO_RECT, evalFallbackEverestMeters);
 
-  const everestMat = new THREE.MeshStandardMaterial({
-    map: satBundle.texture,
-    normalMap: outerDemNormalBundle.texture,
-    normalScale: new THREE.Vector2(0.58, 0.58),
+  const outerMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: outerSat.texture,
+    normalMap: outerNorm.texture,
+    normalScale: new THREE.Vector2(0.85, 0.85),
     vertexColors: true,
-    color: new THREE.Color(0xffffff),
-    emissive: new THREE.Color(0x0b1a30),
-    emissiveIntensity: 0.16,
-    roughness: 0.82,
-    metalness: 0.03,
-    envMapIntensity: 0.56,
-    fog: true
-  });
-
-  const heroMat = new THREE.MeshStandardMaterial({
-    map: heroSatBundle.texture,
-    normalMap: heroDemNormalBundle.texture,
-    normalScale: new THREE.Vector2(0.72, 0.72),
-    alphaMap: heroFeatherAlphaTex,
-    alphaTest: 0.06,
+    roughness: 0.88,
+    metalness: 0.04,
     transparent: true,
-    depthWrite: true,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
-    vertexColors: true,
-    color: new THREE.Color(0xffffff),
-    emissive: new THREE.Color(0x0b1a30),
-    emissiveIntensity: 0.16,
-    roughness: 0.80,
-    metalness: 0.03,
-    envMapIntensity: 0.58,
-    fog: true
+    opacity: 1.0
   });
+  const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+  outerMesh.position.set(OUTER_RECT.centerX, 0.0, OUTER_RECT.centerZ);
+  outerMesh.receiveShadow = true;
+  everestGroup.add(outerMesh);
 
-  const everestMesh = new THREE.Mesh(everestGeo, everestMat);
-  everestMesh.position.set(OUTER_CENTER_X, 0.0, OUTER_CENTER_Z);
-  everestMesh.receiveShadow = true;
-  everestGroup.add(everestMesh);
-
+  // Solid Depth-Occluded Hero Corridor Patch (slightly elevated +0.16m to prevent Z-fighting!)
+  const heroMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: heroSat.texture,
+    normalMap: heroNorm.texture,
+    normalScale: new THREE.Vector2(0.92, 0.92),
+    vertexColors: true,
+    roughness: 0.86,
+    metalness: 0.04,
+    transparent: true,
+    opacity: 1.0,
+    depthWrite: true
+  });
   const heroMesh = new THREE.Mesh(heroGeo, heroMat);
-  heroMesh.position.set(HERO_CENTER_X, 0.04, HERO_CENTER_Z);
+  heroMesh.position.set(HERO_RECT.centerX, 0.16, HERO_RECT.centerZ);
   heroMesh.receiveShadow = true;
-  heroMesh.renderOrder = 1;
   everestGroup.add(heroMesh);
 
+  // Immediate Non-Blocking Hydration of Real ESRI World Imagery + AWS Terrarium DEM
+  (async () => {
+    try {
+      await streamEsriSatelliteIntoCanvas(
+        heroSat.canvas,
+        heroSat.texture,
+        14,
+        () => isDisposed,
+        HERO_RECT,
+        HERO_RECT
+      );
+      if (isDisposed) return;
+
+      await streamEsriSatelliteIntoCanvas(
+        outerSat.canvas,
+        outerSat.texture,
+        13,
+        () => isDisposed,
+        OUTER_RECT,
+        OUTER_RECT
+      );
+      if (isDisposed) return;
+
+      const demOuter = await loadAwsTerrariumDem(11, OUTER_RECT, () => isDisposed);
+      if (demOuter && !isDisposed) {
+        await bakeEverestTerrainAsync(
+          outerGeo,
+          OUTER_RECT,
+          demOuter.sampleMeters,
+          () => isDisposed,
+          isMobile
+        );
+        await bakeHighPassDemNormalMapAsync(
+          outerNorm.canvas,
+          outerNorm.texture,
+          OUTER_RECT,
+          demOuter.sampleMeters,
+          () => isDisposed,
+          0.82
+        );
+      }
+
+      const demHero = await loadAwsTerrariumDem(12, HERO_RECT, () => isDisposed);
+      if (demHero && !isDisposed) {
+        await bakeEverestTerrainAsync(
+          heroGeo,
+          HERO_RECT,
+          demHero.sampleMeters,
+          () => isDisposed,
+          isMobile,
+          demOuter ? demOuter.sampleMeters : demHero.sampleMeters
+        );
+        await bakeHighPassDemNormalMapAsync(
+          heroNorm.canvas,
+          heroNorm.texture,
+          HERO_RECT,
+          demHero.sampleMeters,
+          () => isDisposed,
+          0.92
+        );
+      }
+
+      if (!isMobile && !isDisposed) {
+        await streamEsriSatelliteIntoCanvas(
+          heroSat.canvas,
+          heroSat.texture,
+          15,
+          () => isDisposed,
+          {
+            centerX: -1.0,
+            centerZ: -10.0,
+            width: 84.0,
+            depth: 156.0,
+            wxMin: -43.0,
+            wxMax: 41.0,
+            wzMin: -88.0,
+            wzMax: 68.0
+          },
+          HERO_RECT
+        );
+      }
+    } catch (err) {
+      console.warn('[everestWorld] Background satellite/DEM hydration notice:', err);
+    }
+  })();
+
   // --------------------------------------------------------------------------
-  // 8C. Summit Snow Plume, Alpine Snowflakes, 1989 Origami Paper Plane,
-  //     Exponentially-Feathered Spindrift Blizzard & 3D Quote Planes
+  // 9C. 1989 Paper Airplane & Alpine Spindrift Snow Particles
   // --------------------------------------------------------------------------
-  const summitPlume = createVolumetricSummitPlume(glowTex, isMobile);
-  everestGroup.add(summitPlume.group);
+  const paperGroup = createOrigamiPaperAirplane();
+  paperGroup.scale.setScalar(0.0001);
+  everestGroup.add(paperGroup);
 
-  const snowTex = createSoftSnowflakeTex();
-  const snowCount = isMobile ? 160 : (profile && profile.snowCount) || 340;
-  const snowGeo = new THREE.PlaneGeometry(0.16, 0.16);
-  const snowMat = new THREE.MeshBasicMaterial({
-    map: snowTex,
-    color: 0xf4faff,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  const snowMesh = new THREE.InstancedMesh(snowGeo, snowMat, snowCount);
-  snowMesh.frustumCulled = false;
-  snowMesh.renderOrder = 3;
-  snowMesh.scale.setScalar(0.0001);
-  everestGroup.add(snowMesh);
-
-  const snowSeeds = [];
-  for (let i = 0; i < snowCount; i++) {
-    snowSeeds.push({
-      ox: (hash2D(i, 1.3) - 0.5) * 62.0,
-      oy: (hash2D(i, 4.7) - 0.5) * 28.0,
-      oz: (hash2D(i, 8.9) - 0.5) * 66.0,
-      driftX: -0.95 - hash2D(i, 3.1) * 1.15,
-      speedY: 1.1 + hash2D(i, 6.7) * 1.35,
-      scale: 0.55 + hash2D(i, 9.3) * 1.05,
-      phase: hash2D(i, 2.5) * Math.PI * 2.0
-    });
-  }
-  const snowDummy = new THREE.Object3D();
-
-  const paperPlane = createOrigamiPaperPlane();
-  everestGroup.add(paperPlane.rig);
-  const paperDummy = new THREE.Object3D();
-
+  const spindriftTex = createFeatheredSpindriftTex();
+  const blizzardCount = isMobile ? 28 : 48;
+  const blizzardSprites = [];
   const blizzardGroup = new THREE.Group();
-  blizzardGroup.visible = true;
   blizzardGroup.scale.setScalar(0.0001);
   everestGroup.add(blizzardGroup);
 
-  const blizzardTexA = createBlizzardWispTex(2.1);
-  const blizzardTexB = createBlizzardWispTex(6.7);
-  const blizzardPuffCount = isMobile ? 18 : 30;
-  const blizzardPuffs = [];
-  for (let b = 0; b < blizzardPuffCount; b++) {
-    const mat = new THREE.SpriteMaterial({
-      map: b % 2 === 0 ? blizzardTexA : blizzardTexB,
-      color: b % 3 === 0 ? 0xeaf4ff : 0xf6fbff,
+  for (let i = 0; i < blizzardCount; i++) {
+    const bMat = new THREE.SpriteMaterial({
+      map: spindriftTex,
+      color: 0xeef6ff,
       transparent: true,
       opacity: 0.0,
       depthWrite: false
     });
-    const sp = new THREE.Sprite(mat);
+    const sp = new THREE.Sprite(bMat);
+    sp.position.set(
+      (hash2D(i, 1.3) - 0.5) * 46.0,
+      14.0 + hash2D(i, 3.7) * 34.0,
+      18.0 + hash2D(i, 7.1) * 76.0
+    );
+    const sz = 4.5 + hash2D(i, 9.1) * 8.5;
+    sp.scale.set(sz * 1.4, sz * 0.85, 1.0);
     blizzardGroup.add(sp);
-    blizzardPuffs.push({
-      sprite: sp,
-      mat,
-      isVortex: b < Math.floor(blizzardPuffCount * 0.45),
-      phase: b / blizzardPuffCount,
-      speed: 0.22 + hash2D(b, 4.1) * 0.18,
-      ox: (hash2D(b, 7.3) - 0.5) * 32.0,
-      oy: (hash2D(b, 2.9) - 0.5) * 14.0,
-      oz: (hash2D(b, 9.1) - 0.5) * 26.0,
-      size: 6.2 + hash2D(b, 5.5) * 6.8,
-      rotSeed: hash2D(b, 3.7) * Math.PI * 2.0
+    blizzardSprites.push({ sp, mat: bMat, phase: i * 0.63, speed: 4.5 + hash2D(i, 5.2) * 5.0 });
+  }
+
+  // Fine drifting Himalayan Snowflakes (WebGPU-safe InstancedMesh)
+  const profile = state && state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
+  const snowCount = Math.min(isMobile ? 220 : 420, (profile && profile.snowCount) || 360);
+  const snowGeo = new THREE.PlaneGeometry(0.24, 0.24);
+  const snowMat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.72,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const snowInst = new THREE.InstancedMesh(snowGeo, snowMat, snowCount);
+  snowInst.frustumCulled = false;
+  everestGroup.add(snowInst);
+
+  const snowSeeds = [];
+  const snowDummy = new THREE.Object3D();
+  for (let i = 0; i < snowCount; i++) {
+    snowSeeds.push({
+      x: (hash2D(i, 2.1) - 0.5) * 90.0,
+      y: 12.0 + hash2D(i, 5.4) * 42.0,
+      z: -85.0 + hash2D(i, 8.9) * 185.0,
+      speed: 2.2 + hash2D(i, 4.3) * 3.0,
+      sc: 0.45 + hash2D(i, 7.7) * 0.85
     });
   }
 
-  // 5 Huge Living 3D Crystal Fly-Through Monument Titles placed directly along
-  // VALKYRIE X1's Everest flight path so the aircraft flies right through each one!
-  const titleStarTex = createTitleStarburstTex();
-  const FLYTHROUGH_TITLE_SPECS = [
+  // --------------------------------------------------------------------------
+  // 9D. 5 GIANT STYLE-01 PURE CLEAR SUNLIT OPTICAL GLASS 3D FLY-THROUGH TITLES
+  // --------------------------------------------------------------------------
+  const sunStarTex = createSunStarGlintTex();
+  const glassTitlesGroup = new THREE.Group();
+  everestGroup.add(glassTitlesGroup);
+
+  const titleSpecs = [
     {
       main: 'ORGAN CLOUD 2.0',
-      sub: 'RAJAVITHI HOSPITAL COE • EST. 1989',
-      pos: [0.45, 23.6, 63.5],
-      width: 21.0,
-      height: 6.6,
-      pReveal: 0.004,
-      pPass: 0.115,
-      pExit: 0.185,
-      accentHex: 0x38bdf8,
-      ringHex: 0x2dd4bf
+      sub: 'RAJAVITHI HOSPITAL COE • 1989 → 2027',
+      pos: [0.4, 24.4, 62.0],
+      pReveal: 0.005,
+      pPass: 0.11,
+      pExit: 0.175
     },
     {
       main: 'WEBSITE',
-      sub: 'PUBLIC OBSERVATORY • 1989 → 2027',
-      pos: [-0.85, 31.4, 28.0],
-      width: 19.0,
-      height: 6.4,
-      pReveal: 0.125,
-      pPass: 0.245,
-      pExit: 0.315,
-      accentHex: 0x38bdf8,
-      ringHex: 0x7dd3fc
+      sub: 'PUBLIC OBSERVATORY & DONATION KNOWLEDGE',
+      pos: [-0.8, 31.2, 30.0],
+      pReveal: 0.135,
+      pPass: 0.24,
+      pExit: 0.305
     },
     {
       main: 'ANATOMY',
-      sub: 'INTERACTIVE 3D 8-ORGAN ATLAS',
-      pos: [-1.58, 35.4, -10.0],
-      width: 19.5,
-      height: 6.4,
-      pReveal: 0.245,
-      pPass: 0.365,
-      pExit: 0.435,
-      accentHex: 0x2dd4bf,
-      ringHex: 0x38bdf8
+      sub: 'INTERACTIVE 3D EIGHT-ORGAN EXPLORER',
+      pos: [-1.5, 35.4, 0.0],
+      pReveal: 0.265,
+      pPass: 0.37,
+      pExit: 0.435
     },
     {
       main: 'AI SKILL LAB',
-      sub: 'MEDICAL E-LEARNING & SIMULATION',
-      pos: [-1.58, 37.2, -46.0],
-      width: 21.0,
-      height: 6.6,
-      pReveal: 0.365,
-      pPass: 0.485,
-      pExit: 0.555,
-      accentHex: 0x60a5fa,
-      ringHex: 0x2dd4bf
+      sub: 'CLINICAL SIMULATION & SMART ACADEMY',
+      pos: [-1.7, 37.0, -30.0],
+      pReveal: 0.395,
+      pPass: 0.49,
+      pExit: 0.555
     },
     {
       main: 'PROGRAM',
       sub: 'NATIONAL ACADEMIC CONFERENCE',
-      pos: [-0.65, 35.0, -82.0],
-      width: 19.5,
-      height: 6.4,
-      pReveal: 0.485,
-      pPass: 0.605,
-      pExit: 0.672,
-      accentHex: 0x5eead4,
-      ringHex: 0x38bdf8
+      pos: [-1.2, 38.6, -58.0],
+      pReveal: 0.510,
+      pPass: 0.585,
+      pExit: 0.645
     }
   ];
 
-  const flyingCrystalTitles = FLYTHROUGH_TITLE_SPECS.map((spec, idx) => {
-    const item = createLiving3DCrystalTitle({
+  const glassTitles = titleSpecs.map((spec, idx) => {
+    const gt = createPureClearGlass3DTitle({
       ...spec,
-      starTex: titleStarTex,
-      index: idx
+      width: 21.5,
+      height: 6.72,
+      sunStarTex,
+      seedIdx: idx
     });
-    everestGroup.add(item.group);
-    return item;
+    glassTitlesGroup.add(gt.group);
+    return gt;
   });
 
-  // --------------------------------------------------------------------------
-  // 8D. ZERO-BLUR GOOGLE EARTH LEVEL-B HYDRATION PIPELINE
-  //     • Stage 1 (Immediately — NEVER downgraded by blurry z12!):
-  //       Streams crisp ESRI z14 Hero + z15 Prologue/North Col Corridor +
-  //       ESRI z13 Outer + AWS Terrarium DEM z12/z13 & Sobel High-Pass Normals
-  //       cooperatively so the 1989 Paper Airplane Prologue stays razor-sharp!
-  //     • Stage 2 (Quietly during 32s Orbital Launch):
-  //       Upgrades Everest North Face FPV Focus to ESRI z16 (~1.5m/pixel!)
-  // --------------------------------------------------------------------------
-  async function hydrateGoogleEarthLevelB() {
-    const waitWhilePrologueActive = async () => {
-      while (!isDisposed && state && state.phase === 'paper_prologue') {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-      }
-    };
-
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 140));
-      if (isDisposed) return;
-
-      const dem12Promise = loadAwsTerrariumDem(12, OUTER_RECT, () => isDisposed).catch(() => null);
-      const dem13Promise = loadAwsTerrariumDem(13, HERO_RECT, () => isDisposed).catch(() => null);
-
-      await streamEsriSatelliteIntoCanvas(
-        heroSatBundle.canvas,
-        heroSatBundle.texture,
-        14,
-        () => isDisposed,
-        HERO_RECT,
-        HERO_RECT,
-        false
-      );
-      if (isDisposed) return;
-
-      const z15CorridorRect = isMobile
-        ? { wxMin: -42.0, wxMax: 40.0, wzMin: -96.0, wzMax: 112.0 }
-        : { wxMin: -58.0, wxMax: 56.0, wzMin: -102.0, wzMax: 122.0 };
-
-      const z15Promise = streamEsriSatelliteIntoCanvas(
-        heroSatBundle.canvas,
-        heroSatBundle.texture,
-        15,
-        () => isDisposed,
-        z15CorridorRect,
-        HERO_RECT,
-        false
-      ).catch(() => 0);
-
-      const z13OuterPromise = streamEsriSatelliteIntoCanvas(
-        satBundle.canvas,
-        satBundle.texture,
-        13,
-        () => isDisposed,
-        OUTER_RECT,
-        OUTER_RECT,
-        true
-      ).catch(() => 0);
-
-      const [dem12, dem13] = await Promise.all([dem12Promise, dem13Promise]);
-      if (isDisposed) return;
-
-      const fallbackSampler = (wx, wz) =>
-        dem12 ? dem12.sampleMeters(wx, wz) : evalFallbackEverestMeters(wx, wz);
-
-      const sampleRawMeters = (wx, wz) => {
-        if (dem13) {
-          const margin = 12.0;
-          const dLeft = wx - HERO_RECT.wxMin;
-          const dRight = HERO_RECT.wxMax - wx;
-          const dTop = wz - HERO_RECT.wzMin;
-          const dBot = HERO_RECT.wzMax - wz;
-          const minEdge = Math.min(dLeft, dRight, dTop, dBot);
-          if (minEdge >= margin) {
-            return dem13.sampleMeters(wx, wz);
-          }
-          if (minEdge > 0.0) {
-            const t = minEdge / margin;
-            const s = t * t * (3.0 - 2.0 * t);
-            return fallbackSampler(wx, wz) * (1.0 - s) + dem13.sampleMeters(wx, wz) * s;
-          }
-        }
-        return fallbackSampler(wx, wz);
-      };
-
-      const sampleBestMeters = (wx, wz) => {
-        const eps = 0.68;
-        return (
-          sampleRawMeters(wx, wz) * 0.44 +
-          (sampleRawMeters(wx - eps, wz) +
-            sampleRawMeters(wx + eps, wz) +
-            sampleRawMeters(wx, wz - eps) +
-            sampleRawMeters(wx, wz + eps)) *
-            0.14
-        );
-      };
-
-      await bakeEverestTerrainAsync(
-        heroGeo,
-        HERO_RECT,
-        sampleBestMeters,
-        () => isDisposed,
-        isMobile,
-        null,
-        sampleRawMeters
-      );
-      if (isDisposed) return;
-
-      await bakeHighPassDemNormalMapAsync(
-        heroDemNormalBundle.canvas,
-        heroDemNormalBundle.texture,
-        HERO_RECT,
-        sampleRawMeters,
-        () => isDisposed,
-        0.96,
-        null
-      );
-      if (isDisposed) return;
-
-      await bakeEverestTerrainAsync(
-        everestGeo,
-        OUTER_RECT,
-        sampleBestMeters,
-        () => isDisposed,
-        isMobile,
-        null,
-        sampleRawMeters
-      );
-      if (isDisposed) return;
-
-      await Promise.all([z15Promise, z13OuterPromise]);
-      if (isDisposed) return;
-
-      await waitWhilePrologueActive();
-      if (isDisposed) return;
-
-      await bakeHighPassDemNormalMapAsync(
-        outerDemNormalBundle.canvas,
-        outerDemNormalBundle.texture,
-        OUTER_RECT,
-        sampleRawMeters,
-        () => isDisposed,
-        0.82,
-        waitWhilePrologueActive
-      );
-      if (isDisposed) return;
-    } catch (err) {
-      console.warn('[everestWorld] Real-DEM/ESRI streaming notice (fallback intact):', err);
+  function hideAllGlassTitles() {
+    for (let i = 0; i < glassTitles.length; i++) {
+      glassTitles[i].group.scale.setScalar(0.0001);
     }
   }
 
-  hydrateGoogleEarthLevelB();
-
-  // --------------------------------------------------------------------------
-  // 8E. ATMOSPHERE COLOR PALETTES & SHARED SCRATCH COLORS (ZERO GC CHURN)
-  // --------------------------------------------------------------------------
-  const shared = {
-    cFogAlpenglow: new THREE.Color(0x88a5c8),
-    cFogCobalt: new THREE.Color(0x7ca2cf),
-    cFogBlizzard: new THREE.Color(0xb8cce0),
-    cFogAurora: new THREE.Color(0x07162a),
-    cFogSpace: new THREE.Color(0x040914),
-    cSkyZenithDay: new THREE.Color(0x0e2854),
-    cSkyZenithCobalt: new THREE.Color(0x0a224d),
-    cSkyZenithBlizzard: new THREE.Color(0x4a698c),
-    cSkyZenithDark: new THREE.Color(0x040914),
-    cSkyHorizWarm: new THREE.Color(0xb6c8dc),
-    cSkyHorizCobalt: new THREE.Color(0x96b6dc),
-    cSkyHorizBlizzard: new THREE.Color(0xcbdced),
-    cSkyHorizDark: new THREE.Color(0x040914),
-    cSunWarm: new THREE.Color(0xffc994),
-    cSunDay: new THREE.Color(0xf4f9ff),
-    cHorizInnerDay: new THREE.Color(0x7493ba),
-    cHorizOuterDay: new THREE.Color(0x9cb6d6),
-    cHorizDark: new THREE.Color(0x050d1c),
-    tmpFog: new THREE.Color(),
-    tmpZenith: new THREE.Color(),
-    tmpHoriz: new THREE.Color()
-  };
-
-  let quoteBaseScale = 1.0;
-
-  function updateSnowField(t, cameraPos, alpha, blizzard01 = 0.0) {
-    if (!cameraPos || alpha <= 0.01) {
-      snowMat.opacity = 0.0;
-      snowMesh.scale.setScalar(0.0001);
-      return;
-    }
-    snowMesh.scale.setScalar(1.0);
-    const blz = Math.max(0.0, Math.min(1.0, blizzard01));
-    snowMat.opacity = (0.50 + blz * 0.34) * alpha;
-
-    const wrapX = 62.0;
-    const wrapY = 28.0;
-    const wrapZ = 66.0;
-    const windBoostX = 1.0 + blz * 6.2;
-    const updraftY = blz * 8.6;
+  function updateSnowParticles(t, opacity01, cameraPos) {
+    const op = clamp01(opacity01);
+    snowMat.opacity = op * 0.72;
+    snowInst.scale.setScalar(op > 0.01 ? 1.0 : 0.0001);
+    if (op <= 0.01) return;
 
     for (let i = 0; i < snowCount; i++) {
-      const s = snowSeeds[i];
-      const dx = (((s.ox + t * s.driftX * windBoostX) % wrapX) + wrapX) % wrapX - wrapX * 0.5;
-      const dy = (((s.oy + t * (-s.speedY + updraftY)) % wrapY) + wrapY) % wrapY - wrapY * 0.5;
-      const dz =
-        (((s.oz + t * blz * 4.2 + Math.sin(t * 0.7 + s.phase) * 2.2) % wrapZ) + wrapZ) % wrapZ -
-        wrapZ * 0.5;
-
-      const distSq = dx * dx + dy * dy + dz * dz;
-      const lensClear = distSq < 22.0 ? Math.max(0.0001, Math.sqrt(distSq) / 4.7) : 1.0;
-
-      snowDummy.position.set(cameraPos.x + dx, cameraPos.y + dy, cameraPos.z + dz);
-      snowDummy.rotation.set(0, 0, t * (0.8 + blz * 3.6) + s.phase);
-      const sx = s.scale * lensClear * (1.0 + blz * 1.35);
-      const sy = s.scale * lensClear * (1.0 - blz * 0.18);
-      snowDummy.scale.set(sx, sy, 1.0);
+      const sd = snowSeeds[i];
+      const yCycle = ((sd.y - t * sd.speed) % 42.0 + 42.0) % 42.0 + 12.0;
+      const xDrift = sd.x + Math.sin(t * 0.9 + i) * 1.4;
+      snowDummy.position.set(xDrift, yCycle, sd.z);
+      if (cameraPos) snowDummy.lookAt(cameraPos);
+      snowDummy.scale.setScalar(sd.sc);
       snowDummy.updateMatrix();
-      snowMesh.setMatrixAt(i, snowDummy.matrix);
+      snowInst.setMatrixAt(i, snowDummy.matrix);
     }
-    snowMesh.instanceMatrix.needsUpdate = true;
+    snowInst.instanceMatrix.needsUpdate = true;
   }
 
   // --------------------------------------------------------------------------
-  // 8F. PUBLIC LIFECYCLE CONTROLLERS (100% COMPATIBLE WITH main.js)
+  // 9E. PUBLIC LIFECYCLE CONTROLLERS (100% API-COMPATIBLE WITH main.js)
   // --------------------------------------------------------------------------
-  function hideAllCrystalTitles() {
-    for (let i = 0; i < flyingCrystalTitles.length; i++) {
-      const ft = flyingCrystalTitles[i];
-      ft.group.scale.setScalar(0.0001);
-      ft.frontMat.opacity = 0.0;
-      ft.prismMat.opacity = 0.0;
-      ft.backMat.opacity = 0.0;
-      ft.ringMatOuter.opacity = 0.0;
-      ft.ringMatInner.opacity = 0.0;
-    }
-  }
-
   function syncResponsiveScale(aspect) {
-    quoteBaseScale = aspect < 0.95 ? Math.max(0.56, Math.min(0.92, aspect * 1.10)) : 1.0;
+    responsiveTitleScale = aspect < 0.95 ? Math.max(0.58, Math.min(0.95, aspect * 1.15)) : 1.0;
   }
 
   function updatePaperPrologue({ dt, t, prologueData, cameraPos }) {
     void dt;
-    if (!prologueData) return;
-
-    const blz = Math.max(0.0, Math.min(1.0, prologueData.blizzardIntensity || 0.0));
-    const soar = Math.max(0.0, Math.min(1.0, prologueData.soarProgress || 0.0));
-
     everestGroup.scale.setScalar(1.0);
-    if (cameraPos) {
-      skyDomeRig.mesh.position.copy(cameraPos);
-    }
+    outerMat.opacity = 1.0;
+    heroMat.opacity = 1.0;
+    uSkyOpacity.value = 1.0;
+    uSunsetStr.value = 1.0 - prologueData.blizzardIntensity * 0.45;
+    uCobaltStr.value = 0.0;
+    uAuroraEnv.value = 0.0;
+    uDarkFactor.value = 0.0;
+    if (!skyDome.isTsl) skyDome.mat.opacity = 1.0;
 
-    shared.tmpFog.copy(shared.cFogAlpenglow).lerp(shared.cFogBlizzard, blz);
-    scene.background.copy(shared.tmpFog);
-    sceneFog.color.copy(shared.tmpFog);
-    sceneFog.density = 0.0028 + blz * 0.0072;
+    hideAllGlassTitles();
 
-    if (skyDomeRig.isTsl) {
-      skyDomeRig.uZenith.value
-        .copy(shared.cSkyZenithDay)
-        .lerp(shared.cSkyZenithBlizzard, blz);
-      skyDomeRig.uHorizon.value
-        .copy(shared.cSkyHorizWarm)
-        .lerp(shared.cSkyHorizBlizzard, blz);
-      skyDomeRig.uSunTint.value.copy(shared.cSunWarm);
-      skyDomeRig.uSunIntensity.value = 0.95 * (1.0 - blz * 0.78);
-      skyDomeRig.uAuroraMix.value = 0.0;
-    } else {
-      skyDomeRig.mat.color.setHex(0xffffff);
-    }
+    // Update 1989 Paper Airplane
+    paperGroup.scale.setScalar(1.15);
+    paperGroup.position.copy(prologueData.paperPos);
+    paperGroup.lookAt(prologueData.paperLook);
+    paperGroup.rotateX(prologueData.paperPitch);
+    paperGroup.rotateZ(prologueData.paperRoll);
 
-    innerHorizon.mat.color.copy(shared.cHorizInnerDay).lerp(shared.cFogBlizzard, blz * 0.75);
-    outerHorizon.mat.color.copy(shared.cHorizOuterDay).lerp(shared.cFogBlizzard, blz * 0.85);
-    innerHorizon.mat.opacity = 0.56 * (1.0 - blz * 0.35);
-    outerHorizon.mat.opacity = 0.44 * (1.0 - blz * 0.40);
-
-    for (let gr = 0; gr < godRayMats.length; gr++) {
-      godRayMats[gr].opacity = (0.14 - gr * 0.02) * (1.0 - blz * 0.88);
-    }
-
-    summitPlume.update(t, 1.0);
-    updateSnowField(t, cameraPos, 0.72 + blz * 0.28, blz);
-
-    paperPlane.rig.scale.setScalar(0.95);
-    paperPlane.rig.position.copy(prologueData.paperPos);
-    paperDummy.position.copy(prologueData.paperPos);
-    paperDummy.lookAt(prologueData.paperLook);
-    paperDummy.rotateX(-(prologueData.paperPitch || 0.0));
-    paperDummy.rotateZ(prologueData.paperRoll || 0.0);
-    paperPlane.rig.quaternion.copy(paperDummy.quaternion);
-
-    for (let w = 0; w < paperPlane.wingPivots.length; w++) {
-      const wp = paperPlane.wingPivots[w];
-      const flutter =
-        (0.010 + blz * 0.052) * Math.sin(t * (5.5 + blz * 11.5) + wp.side * 0.6);
-      wp.pivot.rotation.z = wp.side * (0.04 + soar * 0.05 + flutter);
-    }
-
-    if (blz > 0.01 && cameraPos) {
-      blizzardGroup.scale.setScalar(1.0);
-      for (let b = 0; b < blizzardPuffCount; b++) {
-        const bp = blizzardPuffs[b];
-        const life = (bp.phase + t * bp.speed * (0.68 + blz * 0.85)) % 1.0;
-        const env = Math.sin(life * Math.PI);
-
-        if (bp.isVortex) {
-          const ang = life * 5.2 + b * 0.85 + t * 2.1;
-          const rad = 2.4 + life * (4.8 + soar * 4.2);
-          const px = prologueData.paperPos.x + Math.cos(ang) * rad;
-          const py = prologueData.paperPos.y - 2.6 + life * 10.5;
-          const pz = prologueData.paperPos.z + Math.sin(ang) * rad * 0.88;
-          const distCam = Math.hypot(px - cameraPos.x, py - cameraPos.y, pz - cameraPos.z);
-          const nearGuard = Math.max(0.0, Math.min(1.0, (distCam - 4.2) / 5.0));
-
-          bp.sprite.position.set(px, py, pz);
-          const sc = (4.2 + life * 6.5) * (0.85 + blz * 0.45);
-          bp.sprite.scale.set(sc * 1.18, sc * 1.05, 1.0);
-          bp.mat.rotation = bp.rotSeed + life * 1.8;
-          bp.mat.opacity = Math.min(0.20, env * 0.19 * blz * nearGuard);
-        } else {
-          const gx = cameraPos.x + bp.ox + (0.5 - life) * 44.0;
-          const gy = cameraPos.y + bp.oy - 4.5 + life * 17.5;
-          const gz = cameraPos.z - 8.0 + bp.oz * 0.65;
-          const distCam = Math.hypot(gx - cameraPos.x, gy - cameraPos.y, gz - cameraPos.z);
-          const nearGuard = Math.max(0.0, Math.min(1.0, (distCam - 5.2) / 6.0));
-
-          bp.sprite.position.set(gx, gy, gz);
-          const sc = bp.size * (0.95 + life * 0.85);
-          bp.sprite.scale.set(sc * 1.24, sc * 1.08, 1.0);
-          bp.mat.rotation = bp.rotSeed - life * 0.95;
-          bp.mat.opacity = Math.min(0.22, env * 0.20 * blz * nearGuard);
-        }
-      }
-    } else {
-      blizzardGroup.scale.setScalar(0.0001);
-      for (let b = 0; b < blizzardPuffCount; b++) {
-        blizzardPuffs[b].mat.opacity = 0.0;
+    // Feathered Alpine Blizzard Spindrift
+    const blz = clamp01(prologueData.blizzardIntensity);
+    blizzardGroup.scale.setScalar(blz > 0.01 ? 1.0 : 0.0001);
+    if (blz > 0.01) {
+      for (let i = 0; i < blizzardSprites.length; i++) {
+        const bs = blizzardSprites[i];
+        bs.sp.position.x = ((bs.sp.position.x + bs.speed * 0.016 + 24.0) % 48.0) - 24.0;
+        bs.mat.opacity = blz * (0.14 + 0.08 * Math.sin(t * 2.2 + bs.phase));
       }
     }
 
-    hideAllCrystalTitles();
+    updateSnowParticles(t, 0.85, cameraPos);
   }
 
-  function updateOrbitalReveal({ t, cameraPos, reveal01 = 0.0 }) {
-    paperPlane.rig.scale.setScalar(0.0001);
+  function updateOrbitalReveal({ t, cameraPos, reveal01 }) {
+    const rev = clamp01(reveal01);
+    everestGroup.scale.setScalar(rev > 0.008 ? 1.0 : 0.0001);
+    paperGroup.scale.setScalar(0.0001);
     blizzardGroup.scale.setScalar(0.0001);
-    const rev = Math.max(0.0, Math.min(1.0, reveal01));
+    hideAllGlassTitles();
 
-    if (rev <= 0.002) {
-      everestGroup.scale.setScalar(0.0001);
-      scene.background.copy(shared.cFogSpace);
-      sceneFog.color.copy(shared.cFogSpace);
-      sceneFog.density = 0.00001;
-      snowMesh.scale.setScalar(0.0001);
-      return;
-    }
+    if (rev <= 0.008) return;
 
-    everestGroup.scale.setScalar(1.0);
+    outerMat.opacity = rev;
+    heroMat.opacity = rev;
 
-    if (cameraPos) {
-      skyDomeRig.mesh.position.copy(cameraPos);
-    }
+    const camY = cameraPos ? cameraPos.y : 20.0;
+    const skyFade = rev * (1.0 - clamp01((camY - 48.0) / 36.0));
+    uSkyOpacity.value = skyFade;
+    uSunsetStr.value = 0.78;
+    uCobaltStr.value = 0.22;
+    uAuroraEnv.value = 0.0;
+    uDarkFactor.value = 0.08;
+    if (!skyDome.isTsl) skyDome.mat.opacity = skyFade;
 
-    shared.tmpFog.copy(shared.cFogSpace).lerp(shared.cFogAlpenglow, rev);
-    scene.background.copy(shared.tmpFog);
-    sceneFog.color.copy(shared.tmpFog);
-    sceneFog.density = 0.0002 + rev * 0.0031;
-
-    if (skyDomeRig.isTsl) {
-      skyDomeRig.uZenith.value.copy(shared.cSkyZenithDark).lerp(shared.cSkyZenithDay, rev);
-      skyDomeRig.uHorizon.value.copy(shared.cSkyHorizDark).lerp(shared.cSkyHorizWarm, rev);
-      skyDomeRig.uSunTint.value.copy(shared.cSunWarm);
-      skyDomeRig.uSunIntensity.value = rev * 0.95;
-      skyDomeRig.uAuroraMix.value = 0.0;
-    } else {
-      skyDomeRig.mat.color.setHex(0xffffff).multiplyScalar(0.25 + rev * 0.75);
-    }
-
-    innerHorizon.mat.color.copy(shared.cHorizDark).lerp(shared.cHorizInnerDay, rev);
-    outerHorizon.mat.color.copy(shared.cHorizDark).lerp(shared.cHorizOuterDay, rev);
-    innerHorizon.mat.opacity = 0.56 * rev;
-    outerHorizon.mat.opacity = 0.44 * rev;
-
-    for (let gr = 0; gr < godRayMats.length; gr++) {
-      godRayMats[gr].opacity = (0.14 - gr * 0.02) * rev;
-    }
-
-    summitPlume.update(t, rev);
-    updateSnowField(t, cameraPos, Math.max(0.0, (rev - 0.45) / 0.55));
-
-    hideAllCrystalTitles();
+    updateSnowParticles(t, skyFade * 0.55, cameraPos);
   }
 
   function updateCinema({
     t,
     p,
     cameraPos,
-    dronePos = null,
+    dronePos,
     sunsetStr = 1.0,
     cobaltStr = 0.0,
     auroraEnv = 0.0,
     darkFactor = 0.0
   }) {
-    paperPlane.rig.scale.setScalar(0.0001);
-    blizzardGroup.scale.setScalar(0.0001);
-    const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
-    const cob = Math.max(0.0, Math.min(1.0, cobaltStr));
-    const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
-    const dark = Math.max(0.0, Math.min(1.0, darkFactor));
-
-    const preSpaceEase = Math.max(0.0, Math.min(1.0, (p - 0.50) / 0.165));
-    const skyDark = Math.max(dark, preSpaceEase * preSpaceEase * (3.0 - 2.0 * preSpaceEase));
-
-    shared.tmpFog.copy(shared.cFogCobalt).lerp(shared.cFogAlpenglow, sunS);
-    shared.tmpFog.lerp(shared.cFogAurora, aur * 0.48);
-    shared.tmpFog.lerp(shared.cFogSpace, skyDark);
-    scene.background.copy(shared.tmpFog);
-    sceneFog.color.copy(shared.tmpFog);
-    sceneFog.density = (0.0030 - cob * 0.0005) * (1.0 - skyDark * 0.90) + aur * 0.00035 * (1.0 - skyDark);
-
-    if (p >= 0.68) {
-      everestGroup.scale.setScalar(0.0001);
-      hideAllCrystalTitles();
-      return;
-    }
-
+    const terrFade = 1.0 - smoother01((p - 0.64) / 0.14);
     everestGroup.scale.setScalar(1.0);
-    if (cameraPos) {
-      skyDomeRig.mesh.position.copy(cameraPos);
-    }
+    paperGroup.scale.setScalar(0.0001);
+    blizzardGroup.scale.setScalar(0.0001);
 
-    if (skyDomeRig.isTsl) {
-      shared.tmpZenith.copy(shared.cSkyZenithCobalt).lerp(shared.cSkyZenithDay, sunS);
-      shared.tmpZenith.lerp(shared.cSkyZenithDark, skyDark);
-      shared.tmpHoriz.copy(shared.cSkyHorizCobalt).lerp(shared.cSkyHorizWarm, sunS);
-      shared.tmpHoriz.lerp(shared.cSkyHorizDark, skyDark);
+    outerMesh.scale.setScalar(terrFade > 0.008 ? 1.0 : 0.0001);
+    heroMesh.scale.setScalar(terrFade > 0.008 ? 1.0 : 0.0001);
+    outerMat.opacity = terrFade;
+    heroMat.opacity = terrFade;
 
-      skyDomeRig.uZenith.value.copy(shared.tmpZenith);
-      skyDomeRig.uHorizon.value.copy(shared.tmpHoriz);
-      skyDomeRig.uSunTint.value.copy(shared.cSunDay).lerp(shared.cSunWarm, sunS);
-      skyDomeRig.uSunIntensity.value = (0.68 + sunS * 0.34) * (1.0 - skyDark);
-      skyDomeRig.uAuroraMix.value = aur * (1.0 - skyDark * 0.72);
-    } else {
-      skyDomeRig.mat.color.setHex(0xffffff).multiplyScalar(Math.max(0.04, 1.0 - skyDark * 0.96));
-    }
-
-    const massifFade = 1.0 - Math.max(0.0, Math.min(1.0, (p - 0.58) / 0.095));
-    innerHorizon.mat.color.copy(shared.cHorizInnerDay).lerp(shared.cHorizDark, skyDark);
-    outerHorizon.mat.color.copy(shared.cHorizOuterDay).lerp(shared.cHorizDark, skyDark);
-    innerHorizon.mat.opacity = 0.56 * massifFade * (1.0 - skyDark * 0.85);
-    outerHorizon.mat.opacity = 0.44 * massifFade * (1.0 - skyDark * 0.85);
-
-    for (let gr = 0; gr < godRayMats.length; gr++) {
-      const pulse = 0.88 + 0.12 * Math.sin(t * 0.9 + gr * 1.4);
-      godRayMats[gr].opacity = (0.14 - gr * 0.02) * sunS * pulse * massifFade * (1.0 - skyDark);
-    }
-
-    summitPlume.update(t, massifFade);
-    updateSnowField(t, cameraPos, massifFade * (1.0 - skyDark * 0.82));
-
-    // Animate 5 Huge Living 3D Crystal Fly-Through Monument Titles
-    const lub = Math.pow(Math.max(0.0, Math.sin(t * 2.8)), 10.0);
-    const dub = Math.pow(Math.max(0.0, Math.sin(t * 2.8 - 0.52)), 14.0) * 0.65;
-    const heartBeat = lub + dub;
-
-    for (let i = 0; i < flyingCrystalTitles.length; i++) {
-      const ft = flyingCrystalTitles[i];
-      if (p < ft.pReveal || p > ft.pExit) {
-        ft.group.scale.setScalar(0.0001);
-        ft.frontMat.opacity = 0.0;
-        ft.prismMat.opacity = 0.0;
-        ft.backMat.opacity = 0.0;
-        ft.ringMatOuter.opacity = 0.0;
-        ft.ringMatInner.opacity = 0.0;
-        continue;
-      }
-
-      const inRaw = Math.max(0.0, Math.min(1.0, (p - ft.pReveal) / 0.042));
-      const outRaw = 1.0 - Math.max(0.0, Math.min(1.0, (p - (ft.pExit - 0.036)) / 0.036));
-      const fadeIn = inRaw * inRaw * (3.0 - 2.0 * inRaw);
-      const fadeOut = outRaw * outRaw * (3.0 - 2.0 * outRaw);
-
-      // Silky camera-lens pass-through fade so the giant letters rush smoothly past the edges
-      let camNearFade = 1.0;
-      if (cameraPos) {
-        const distCam = cameraPos.distanceTo(ft.basePos);
-        camNearFade = Math.max(0.0, Math.min(1.0, (distCam - 1.8) / 4.2));
-        camNearFade = camNearFade * camNearFade * (3.0 - 2.0 * camNearFade);
-      }
-
-      // Live Fly-Through Reaction: surges as VALKYRIE X1 punches right through the center!
-      let flyThroughEnergy = 0.0;
-      if (dronePos) {
-        const distDrone = dronePos.distanceTo(ft.basePos);
-        const prox = Math.max(0.0, Math.min(1.0, 1.0 - distDrone / 16.5));
-        flyThroughEnergy = prox * prox * (3.0 - 2.0 * prox);
-      }
-
-      const masterAlpha = fadeIn * fadeOut * camNearFade;
-      if (masterAlpha <= 0.005) {
-        ft.group.scale.setScalar(0.0001);
-        continue;
-      }
-
-      // Living Diamond-Heart floating bob, gentle 3D sway & heartbeat scale pulse
-      const floatY = Math.sin(t * 1.25 + ft.index * 1.7) * 0.34;
-      const swayX = Math.cos(t * 0.78 + ft.index * 1.1) * 0.24;
-      ft.group.position.set(ft.basePos.x + swayX, ft.basePos.y + floatY, ft.basePos.z);
-
-      ft.group.rotation.set(
-        Math.sin(t * 0.65 + ft.index) * 0.05,
-        Math.sin(t * 0.52 + ft.index * 1.4) * 0.14,
-        Math.cos(t * 0.45 + ft.index) * 0.025
+    uSkyOpacity.value = 1.0;
+    uSunsetStr.value = sunsetStr;
+    uCobaltStr.value = cobaltStr;
+    uAuroraEnv.value = auroraEnv;
+    uDarkFactor.value = darkFactor;
+    if (!skyDome.isTsl) {
+      skyDome.mat.opacity = 1.0;
+      skyDome.mat.color.setRGB(
+        0.36 * (1.0 - darkFactor) + 0.02 * darkFactor,
+        0.54 * (1.0 - darkFactor) + 0.04 * darkFactor,
+        0.74 * (1.0 - darkFactor) + 0.09 * darkFactor
       );
-
-      const livingScale =
-        quoteBaseScale *
-        (0.84 + fadeIn * 0.16) *
-        (1.0 + heartBeat * 0.036 + flyThroughEnergy * 0.13);
-      ft.group.scale.setScalar(Math.max(0.0001, livingScale));
-
-      // Shimmering 3-slice parallax depth
-      ft.frontMat.opacity = Math.min(1.0, masterAlpha * (0.94 + flyThroughEnergy * 0.06));
-      ft.prismMat.opacity = Math.min(
-        0.92,
-        masterAlpha * (0.56 + heartBeat * 0.22 + flyThroughEnergy * 0.36)
-      );
-      ft.backMat.opacity = masterAlpha * 0.78;
-      ft.prismMesh.position.z = -0.18 - flyThroughEnergy * 0.28;
-
-      // Dual rotating crystal orbital rings — expand dramatically when VALKYRIE X1 flies through!
-      const ringScaleOuter = 1.0 + heartBeat * 0.05 + flyThroughEnergy * 0.48;
-      const ringScaleInner = 1.0 + heartBeat * 0.07 + flyThroughEnergy * 0.36;
-      ft.ringOuter.scale.setScalar(ringScaleOuter);
-      ft.ringOuter.rotation.z = t * 0.42 + ft.index;
-      ft.ringOuter.rotation.x = 0.32 + Math.sin(t * 0.55 + ft.index) * 0.16;
-      ft.ringMatOuter.opacity = masterAlpha * (0.34 + heartBeat * 0.14 + flyThroughEnergy * 0.34);
-
-      ft.ringInner.scale.setScalar(ringScaleInner);
-      ft.ringInner.rotation.z = -t * 0.58 - ft.index;
-      ft.ringInner.rotation.y = -0.22 + Math.cos(t * 0.48 + ft.index) * 0.18;
-      ft.ringMatInner.opacity = masterAlpha * (0.28 + heartBeat * 0.12 + flyThroughEnergy * 0.30);
-
-      // Twinkling diamond starburst glints along the crystal text
-      for (let g = 0; g < ft.glints.length; g++) {
-        const gl = ft.glints[g];
-        const tw = 0.32 + 0.68 * Math.pow(Math.max(0.0, Math.sin(t * 2.7 + gl.phase)), 4.0);
-        gl.mat.opacity = masterAlpha * tw * (0.72 + flyThroughEnergy * 0.28);
-        gl.sprite.scale.setScalar(1.05 + tw * 0.85 + flyThroughEnergy * 0.80);
-      }
     }
+
+    // Update all 5 Style-01 Pure Clear Sunlit Optical Glass 3D Titles!
+    for (let i = 0; i < glassTitles.length; i++) {
+      glassTitles[i].update({
+        t,
+        p,
+        cameraPos,
+        dronePos,
+        sunsetStr,
+        darkFactor,
+        responsiveScale: responsiveTitleScale
+      });
+    }
+
+    updateSnowParticles(t, terrFade * (1.0 - darkFactor * 0.85), cameraPos);
   }
 
   function dispose() {
     isDisposed = true;
     try {
-      satBundle.texture.dispose();
-      outerDemNormalBundle.texture.dispose();
-      heroSatBundle.texture.dispose();
-      heroDemNormalBundle.texture.dispose();
-      heroFeatherAlphaTex.dispose();
-      horizonFadeTex.dispose();
-      snowTex.dispose();
-      titleStarTex.dispose();
-      paperPlane.paperTex.dispose();
-      blizzardTexA.dispose();
-      blizzardTexB.dispose();
-      everestGroup.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) {
-          if (obj.material.map && obj.material.map !== glowTex) {
-            obj.material.map.dispose();
-          }
-          obj.material.dispose();
-        }
-      });
+      outerGeo.dispose();
+      heroGeo.dispose();
+      outerMat.dispose();
+      heroMat.dispose();
+      outerSat.texture.dispose();
+      outerNorm.texture.dispose();
+      heroSat.texture.dispose();
+      heroNorm.texture.dispose();
+      spindriftTex.dispose();
+      sunStarTex.dispose();
+      snowGeo.dispose();
+      snowMat.dispose();
+      glassTitles.forEach((gt) => gt.dispose());
+      skyDome.mesh.geometry.dispose();
+      skyDome.mat.dispose();
     } catch (_) {}
   }
 
