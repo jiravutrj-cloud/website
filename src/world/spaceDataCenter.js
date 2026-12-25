@@ -5,23 +5,40 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/world/spaceDataCenter.js (Module 6.5 of 10 — Orbital Space Data
- *           Center, 4K Real-Satellite Earth & IMAX 3D Volumetric Re-Entry Fire)
- * Purpose : Builds the 408km LEO Space Data Center (LAUNCH BAY 01) with glowing
- *           server-rack walls, overhead strip lighting & magnetic catapult deck;
- *           a towering 4K/2K Real-Satellite Earth streamed live from ESRI World
- *           Imagery with Web Mercator polar-cap closure, ocean specular map,
- *           3D rotating cloud deck, Analytical Perspective Rayleigh Halo, AND
- *           Dynamic Orbital Altitude Clearance (ZERO Earth-surface clipping!);
- *           plus Hybrid IMAX 3D Raymarched Volumetric Real Fire (100% WGSL-safe)
- *           for Desktop WebGPU with automatic Mobile Fallback.
+ * File    : src/world/spaceDataCenter.js (Module 6.5 of 10 — Pure 1,550 nm FSO
+ *           Optical Ground Station (OGS), Adaptive Optics, PAT Tracking,
+ *           Modular Space Data Center & WebGPU TSL Volumetric Fire/Laser Engine)
+ * Build   : BUILD 15:35 (100% Complete — Zero RF / Zero Parabolic Dish)
+ * Purpose : Hyper-realistic, physically grounded end-to-end 1,550 nm Free-Space
+ *           Optics (FSO) Space Telecom architecture (100 Gbps – multi-Tbps):
+ *             1. Subterranean 1,550 nm Optical Fiber Backbone from Medical User
+ *                Hub -> High-Altitude Clear-Sky Optical Ground Station (OGS)
+ *             2. Glass-Walled Adaptive Optics & PAT Coudé Optical Bench:
+ *                  • Real-time Wavefront Sensor measuring atmospheric distortion
+ *                  • Live-actuating 19-Segment Hexagonal Deformable Mirror (DM)
+ *                    deforming in real time to cancel thermal turbulence
+ *                  • High-Speed Voice-Coil Fast Steering Mirrors (FSM) for
+ *                    microradian (µrad) PAT beam stabilization
+ *             3. Hero Observatory Optical Ground Station (OGS):
+ *                  • Ribbed Geodesic Dome with open shutters exposing a Large-
+ *                    Aperture Concave Primary Mirror Telescope tracking LEO
+ *                    satellites moving at 27,000 km/h
+ *                  • Narrow PAT Acquisition Beacon Laser locking onto Gateway Sat
+ *                  • WebGPU TSL 3D Volumetric 1,550 nm Infrared Uplink Laser
+ *             4. 2K Real-Satellite ESRI Earth + Rayleigh Atmosphere Halo
+ *             5. Realistic Modular LEO Space Data Center (ZERO heart hologram!):
+ *                  • All-Optical Gateway Satellite + OISL Inter-Satellite Mesh
+ *                  • Pressurized Compute Vaults, Gold Kapton MLI, Solar Arrays,
+ *                    Ammonia Radiators & Precision OISL Gimbal Turrets
+ *             6. Supercharged Return Downlink Laser + WebGPU TSL 3D Raymarched
+ *                Volumetric Real-Fire Sheath plunging back to Mount Everest
+ *                and colliding into the Diamond Crystal Heart!
  * ============================================================================
  */
 
 import * as THREE from 'three/webgpu';
 import {
   uniform,
-  uv,
   positionLocal,
   positionWorld,
   normalWorld,
@@ -35,7 +52,6 @@ import {
   sin,
   cos,
   fract,
-  floor,
   normalize,
   smoothstep,
   clamp,
@@ -47,18 +63,28 @@ import {
   step
 } from 'three/tsl';
 
-// Exact local copy of UNIFIED_SUN_DIR (+0.76, +0.27, -0.34)
+// Unified Master Sun Vector (+0.76, +0.27, -0.34) locked to renderer.js & everestWorld.js
 const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
+// Shared 3D Spatial Anchor Coordinates across OGS Observatory -> LEO Orbit -> Everest Entry
 export const SPACE_CONSTANTS = Object.freeze({
-  DOCK_BASE: new THREE.Vector3(0.0, 125.0, 250.0)
+  DOCK_BASE: new THREE.Vector3(0.0, 125.0, 250.0),
+  TELEPORT_BASE: new THREE.Vector3(0.0, 23.0, 122.0),
+  OGS_DOME_POS: new THREE.Vector3(-2.5, 23.0, 121.0),
+  AO_PAT_LAB_POS: new THREE.Vector3(9.4, 23.0, 126.2),
+  USER_HUB_POS: new THREE.Vector3(-44.0, 14.5, 168.0),
+  GATEWAY_SAT_POS: new THREE.Vector3(-12.0, 152.0, 120.0),
+  DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
+  OPT_EMITTER_POS: new THREE.Vector3(-2.5, 29.8, 121.0),
+  BEACON_EMITTER_POS: new THREE.Vector3(-1.1, 29.5, 121.4),
+  EVEREST_RETURN_ENTRY: new THREE.Vector3(1.02, 19.3, 81.2)
 });
 
-// WGSL-Safe Descending Smoothstep: strictly ensures edge0 < edge1!
+// WGSL-Safe Descending Smoothstep (strictly enforces edge0 < edge1)
 const revSmoothstep = (low, high, x) => float(1.0).sub(smoothstep(low, high, x));
 
 // ============================================================================
-// 1. DETERMINISTIC NOISE, 4K ESRI REAL-SATELLITE EARTH & CLOUD DECK HELPERS
+// 1. DETERMINISTIC NOISE, CORS LOADER & 2K REAL-SATELLITE EARTH TEXTURES
 // ============================================================================
 function spaceHash2D(x, y) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -128,7 +154,6 @@ function loadSpaceCorsImage(url, timeoutMs = 14000) {
 }
 
 function createSatelliteEarthTextures(isMobile = false) {
-  // 2048x1024 Earth texture is crisp at orbital altitude and avoids 64MB MacBook GPU upload stalls
   const dayW = 2048;
   const dayH = 1024;
 
@@ -137,7 +162,7 @@ function createSatelliteEarthTextures(isMobile = false) {
   dayCv.height = dayH;
   const ctxD = dayCv.getContext('2d');
 
-  // Instant Frame-0 rich deep-ocean & continent fallback painted at 512x256 and upscaled cleanly
+  // Crisp instant Frame-0 fallback painted at 512x256 and upscaled cleanly
   const lowW = 512;
   const lowH = 256;
   const tmp = document.createElement('canvas');
@@ -153,8 +178,6 @@ function createSatelliteEarthTextures(isMobile = false) {
     const absLat = Math.abs(lat);
     for (let px = 0; px < lowW; px++) {
       const u = px / (lowW - 1);
-      const lon = u * 360.0 - 180.0;
-
       const cont = spaceFbm2D(u * 6.4 + 1.3, v * 3.8 + 0.7, 4);
       const detail = spaceFbm2D(u * 18.0 - 2.1, v * 9.5 + 3.4, 3);
       const polarIce = Math.max(0.0, Math.min(1.0, (absLat - 72.0) / 10.0));
@@ -182,7 +205,6 @@ function createSatelliteEarthTextures(isMobile = false) {
       dd[idx + 1] = Math.round(Math.min(255, g));
       dd[idx + 2] = Math.round(Math.min(255, b));
       dd[idx + 3] = 255;
-      void lon;
     }
   }
   tctx.putImageData(imgD, 0, 0);
@@ -196,7 +218,6 @@ function createSatelliteEarthTextures(isMobile = false) {
   dayTex.anisotropy = isMobile ? 4 : 12;
   dayTex.needsUpdate = true;
 
-  // Ocean Specular / Land Matte Roughness Map (updated automatically when ESRI arrives)
   const roughCv = document.createElement('canvas');
   roughCv.width = 512;
   roughCv.height = 256;
@@ -209,7 +230,6 @@ function createSatelliteEarthTextures(isMobile = false) {
   roughTex.wrapT = THREE.ClampToEdgeWrapping;
   roughTex.needsUpdate = true;
 
-  // High-Altitude Swirling Atmospheric Cloud Deck (4x faster synchronous boot!)
   const clW = isMobile ? 384 : 512;
   const clH = isMobile ? 192 : 256;
   const cloudCv = document.createElement('canvas');
@@ -332,7 +352,7 @@ async function streamEsriEarthZoom(
     loaded++;
   }
 
-  // Smooth Web Mercator polar-cap closure (> +85° Arctic ocean & < -85° Antarctic ice)
+  // Seamless Web Mercator polar-cap closure
   if (loaded > 0 && lonRange[0] <= -179 && lonRange[1] >= 179) {
     const northCapH = Math.ceil(((90.0 - 85.0) / 180.0) * ch);
     const northFeatherH = Math.ceil(((90.0 - 81.5) / 180.0) * ch);
@@ -352,9 +372,7 @@ async function streamEsriEarthZoom(
     ctx.fillRect(0, southCapY, cw, ch - southCapY);
   }
 
-  if (loaded > 0) {
-    dayTex.needsUpdate = true;
-  }
+  if (loaded > 0) dayTex.needsUpdate = true;
   return loaded;
 }
 
@@ -393,13 +411,275 @@ function updateEarthRoughnessFromSatellite(dayCv, roughCv, roughTex) {
 }
 
 // ============================================================================
-// 2. PROCEDURAL PBR TEXTURES: IMAX QUANTUM SERVER VAULTS, REFLECTIVE DECK,
-//    FRAMELESS HOLOGRAPHIC HEADER, AIRFLOW & RAYLEIGH
+// 2. REALISTIC AEROSPACE & OBSERVATORY PBR TEXTURES (ZERO CARTOON SURFACES!)
 // ============================================================================
-function createImaxServerRackTextures() {
+function createWeatheredConcretePadTextures() {
+  const s = 1024;
+  const cvA = document.createElement('canvas');
+  cvA.width = s;
+  cvA.height = s;
+  const ctxA = cvA.getContext('2d');
+
+  const cvB = document.createElement('canvas');
+  cvB.width = s;
+  cvB.height = s;
+  const ctxB = cvB.getContext('2d');
+
+  ctxA.fillStyle = '#384250';
+  ctxA.fillRect(0, 0, s, s);
+  ctxB.fillStyle = '#808080';
+  ctxB.fillRect(0, 0, s, s);
+
+  // Alpine weathered reinforced concrete expansion slabs + snow-frost crevices
+  const grid = 8;
+  const step = s / grid;
+  for (let gy = 0; gy < grid; gy++) {
+    for (let gx = 0; gx < grid; gx++) {
+      const n = spaceHash2D(gx * 3.7, gy * 5.3);
+      const v = Math.round(52 + n * 24);
+      ctxA.fillStyle = `rgb(${v}, ${v + 5}, ${v + 12})`;
+      ctxA.fillRect(gx * step + 3, gy * step + 3, step - 6, step - 6);
+
+      ctxA.strokeStyle = 'rgba(18, 24, 34, 0.72)';
+      ctxA.lineWidth = 4;
+      ctxA.strokeRect(gx * step + 2, gy * step + 2, step - 4, step - 4);
+
+      ctxB.fillStyle = '#9a9a9a';
+      ctxB.fillRect(gx * step + 3, gy * step + 3, step - 6, step - 6);
+      ctxB.strokeStyle = '#282828';
+      ctxB.lineWidth = 5;
+      ctxB.strokeRect(gx * step + 2, gy * step + 2, step - 4, step - 4);
+    }
+  }
+
+  // Subtle frost dust & aggregate grit
+  for (let i = 0; i < 1400; i++) {
+    const px = spaceHash2D(i, 1.3) * s;
+    const py = spaceHash2D(i, 4.9) * s;
+    const rad = 1 + spaceHash2D(i, 7.1) * 5;
+    const frost = spaceHash2D(i, 9.3) > 0.72;
+    ctxA.fillStyle = frost ? 'rgba(215, 232, 248, 0.14)' : 'rgba(20, 28, 38, 0.16)';
+    ctxA.fillRect(px, py, rad, rad);
+  }
+
+  // OGS Optical Safety Perimeter Rings (Emerald PAT & Cyan 1,550 nm FSO Zone)
+  ctxA.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+  ctxA.lineWidth = 5;
+  ctxA.beginPath();
+  ctxA.arc(s * 0.5, s * 0.5, s * 0.44, 0, Math.PI * 2);
+  ctxA.stroke();
+
+  ctxA.strokeStyle = 'rgba(125, 211, 252, 0.46)';
+  ctxA.lineWidth = 4;
+  ctxA.beginPath();
+  ctxA.arc(s * 0.5, s * 0.5, s * 0.21, 0, Math.PI * 2);
+  ctxA.stroke();
+
+  const albedoTex = new THREE.CanvasTexture(cvA);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.anisotropy = 12;
+  albedoTex.needsUpdate = true;
+
+  const bumpTex = new THREE.CanvasTexture(cvB);
+  bumpTex.anisotropy = 8;
+  bumpTex.needsUpdate = true;
+
+  return { albedoTex, bumpTex };
+}
+
+function createPrimaryMirrorTexture() {
+  const s = 512;
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+
+  // High-reflectivity aluminized low-expansion quartz observatory mirror
+  const g = ctx.createRadialGradient(s * 0.5, s * 0.5, 18, s * 0.5, s * 0.5, s * 0.5);
+  g.addColorStop(0.00, '#101826');
+  g.addColorStop(0.14, '#1b273a');
+  g.addColorStop(0.16, '#dbeafe');
+  g.addColorStop(0.55, '#f4f9ff');
+  g.addColorStop(0.86, '#bae6fd');
+  g.addColorStop(1.00, '#64748b');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+
+  // Precision hexagonal mirror substrate micro-seams
+  ctx.strokeStyle = 'rgba(30, 58, 95, 0.28)';
+  ctx.lineWidth = 2;
+  for (let r = 80; r <= 240; r += 80) {
+    ctx.beginPath();
+    ctx.arc(s * 0.5, s * 0.5, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.5 + Math.cos(a) * 42, s * 0.5 + Math.sin(a) * 42);
+    ctx.lineTo(s * 0.5 + Math.cos(a) * 252, s * 0.5 + Math.sin(a) * 252);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createWavefrontSensorTexture() {
+  const s = 512;
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+
+  ctx.fillStyle = '#06101e';
+  ctx.fillRect(0, 0, s, s);
+
+  // Shack-Hartmann Adaptive Optics lenslet grid & real-time wavefront phase dots
+  const step = 32;
+  for (let y = 16; y < s; y += step) {
+    for (let x = 16; x < s; x += step) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 14, y - 14, 28, 28);
+
+      const dx = (spaceHash2D(x * 0.13, y * 0.19) - 0.5) * 6.0;
+      const dy = (spaceHash2D(y * 0.21, x * 0.11) - 0.5) * 6.0;
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.arc(x + dx, y + dy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createGoldMliFoilTextures() {
+  const s = 512;
+  const cvA = document.createElement('canvas');
+  cvA.width = s;
+  cvA.height = s;
+  const ctxA = cvA.getContext('2d');
+
+  const cvB = document.createElement('canvas');
+  cvB.width = s;
+  cvB.height = s;
+  const ctxB = cvB.getContext('2d');
+
+  const imgA = ctxA.createImageData(s, s);
+  const imgB = ctxB.createImageData(s, s);
+  const dA = imgA.data;
+  const dB = imgB.data;
+
+  // Crinkled real NASA/ESA Gold Kapton Multi-Layer Insulation (MLI) thermal foil
+  for (let y = 0; y < s; y++) {
+    for (let x = 0; x < s; x++) {
+      const crinkle = spaceFbm2D(x * 0.055, y * 0.055, 4);
+      const sharp = Math.abs(spaceNoise2D(x * 0.14, y * 0.14) * 2.0 - 1.0);
+      const v = clamp01(crinkle * 0.65 + sharp * 0.35);
+      const idx = (y * s + x) * 4;
+      dA[idx] = Math.round(168 + v * 78);
+      dA[idx + 1] = Math.round(118 + v * 68);
+      dA[idx + 2] = Math.round(28 + v * 36);
+      dA[idx + 3] = 255;
+
+      const bVal = Math.round(v * 255);
+      dB[idx] = bVal;
+      dB[idx + 1] = bVal;
+      dB[idx + 2] = bVal;
+      dB[idx + 3] = 255;
+    }
+  }
+  ctxA.putImageData(imgA, 0, 0);
+  ctxB.putImageData(imgB, 0, 0);
+
+  const albedoTex = new THREE.CanvasTexture(cvA);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.RepeatWrapping;
+  albedoTex.anisotropy = 8;
+
+  const bumpTex = new THREE.CanvasTexture(cvB);
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+
+  return { albedoTex, bumpTex };
+}
+
+function createSolarArrayTexture() {
   const w = 1024;
   const h = 512;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
 
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0.0, '#071836');
+  g.addColorStop(0.5, '#0c2c5e');
+  g.addColorStop(1.0, '#051228');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // Silicon photovoltaic wafer sub-cells & silver busbars
+  ctx.strokeStyle = 'rgba(135, 206, 250, 0.32)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x <= w; x += 32) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= h; y += 32) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(218, 165, 32, 0.72)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(3, 3, w - 6, h - 6);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 12;
+  return tex;
+}
+
+function createOrbitalRadiatorTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 512;
+  cv.height = 512;
+  const ctx = cv.getContext('2d');
+
+  ctx.fillStyle = '#e5edf7';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // ISS-style louvered ammonia heat-rejection radiator channels
+  for (let y = 0; y < 512; y += 16) {
+    ctx.fillStyle = y % 32 === 0 ? '#cdd8e6' : '#f4f8fd';
+    ctx.fillRect(0, y, 512, 12);
+    ctx.fillStyle = '#8b9cb2';
+    ctx.fillRect(0, y + 12, 512, 4);
+  }
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, 506, 506);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createOrbitalServerVaultTextures() {
+  const w = 1024;
+  const h = 512;
   const cvA = document.createElement('canvas');
   cvA.width = w;
   cvA.height = h;
@@ -410,304 +690,52 @@ function createImaxServerRackTextures() {
   cvE.height = h;
   const ctxE = cvE.getContext('2d');
 
-  const cvB = document.createElement('canvas');
-  cvB.width = w;
-  cvB.height = h;
-  const ctxB = cvB.getContext('2d');
-
-  // Deep anodized gunmetal chassis base (NOT flat pure black!)
-  const bg = ctxA.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0.0, '#141c28');
-  bg.addColorStop(0.5, '#0d141f');
-  bg.addColorStop(1.0, '#090e17');
-  ctxA.fillStyle = bg;
+  ctxA.fillStyle = '#121a27';
   ctxA.fillRect(0, 0, w, h);
-
   ctxE.fillStyle = '#000000';
   ctxE.fillRect(0, 0, w, h);
 
-  ctxB.fillStyle = '#686868';
-  ctxB.fillRect(0, 0, w, h);
-
   const bays = 8;
-  const bayW = w / bays;
-
+  const bw = w / bays;
   for (let b = 0; b < bays; b++) {
-    const x0 = b * bayW;
+    const x0 = b * bw;
+    ctxA.fillStyle = '#2a374b';
+    ctxA.fillRect(x0 + 2, 6, 8, h - 12);
+    ctxA.fillRect(x0 + bw - 10, 6, 8, h - 12);
+    ctxA.fillStyle = '#0b111c';
+    ctxA.fillRect(x0 + 12, 14, bw - 24, h - 28);
 
-    // Brushed titanium vertical rack frame rails
-    ctxA.fillStyle = '#253142';
-    ctxA.fillRect(x0 + 2, 10, 7, h - 20);
-    ctxA.fillRect(x0 + bayW - 9, 10, 7, h - 20);
-    ctxB.fillStyle = '#c8c8c8';
-    ctxB.fillRect(x0 + 2, 10, 7, h - 20);
-    ctxB.fillRect(x0 + bayW - 9, 10, 7, h - 20);
+    const rows = 24;
+    const rh = (h - 36) / rows;
+    for (let r = 0; r < rows; r++) {
+      const y = 18 + r * rh;
+      ctxA.fillStyle = r % 2 === 0 ? '#182436' : '#131d2c';
+      ctxA.fillRect(x0 + 14, y + 1, bw - 28, rh - 2.5);
 
-    // Recessed server bay cavity
-    ctxA.fillStyle = '#0a1019';
-    ctxA.fillRect(x0 + 11, 16, bayW - 22, h - 32);
-
-    // 26 Precision 1U/2U Quantum Compute Blades per Cabinet
-    const bladeCount = 26;
-    const bladeH = (h - 44) / bladeCount;
-    for (let row = 0; row < bladeCount; row++) {
-      const y = 22 + row * bladeH;
-      const isDivider = row % 6 === 0;
-
-      // Brushed metal blade faceplate with realistic micro-louver vents
-      const shade = isDivider ? '#283649' : row % 2 === 0 ? '#182230' : '#131c29';
-      ctxA.fillStyle = shade;
-      ctxA.fillRect(x0 + 13, y + 1, bayW - 26, bladeH - 2.5);
-
-      ctxB.fillStyle = isDivider ? '#d8d8d8' : '#969696';
-      ctxB.fillRect(x0 + 13, y + 1, bayW - 26, bladeH - 2.5);
-      ctxB.fillStyle = '#262626';
-      ctxB.fillRect(x0 + 13, y + bladeH - 1.5, bayW - 26, 1.5);
-
-      // Subtle dark cooling grill slots across right side of blade
-      ctxA.fillStyle = '#070b12';
-      for (let slot = 0; slot < 5; slot++) {
-        ctxA.fillRect(x0 + 36 + slot * 14, y + 4, 10, Math.max(2, bladeH - 9));
-      }
-
-      // Ultra-fine realistic pinpoint telemetry LEDs (restrained IMAX scale!)
-      const active = spaceHash2D(b * 4.7, row * 6.3);
-      if (!isDivider && active > 0.24) {
-        // Primary status pinpoint (cool ice-white or crisp cyan-blue)
-        const isWarm = spaceHash2D(b * 9.1, row * 2.7) > 0.91;
-        const isTeal = spaceHash2D(b * 3.3, row * 8.1) > 0.56;
-        const ledCol = isWarm ? '#f59e0b' : isTeal ? '#38bdf8' : '#e0f2fe';
-
-        ctxE.fillStyle = ledCol;
-        ctxE.fillRect(x0 + 17, y + bladeH * 0.42, 4, 2.2);
-
-        // Micro activity bus dots
-        const busDots = 1 + Math.floor(spaceHash2D(b + 1.3, row * 5.9) * 3);
-        for (let d = 0; d < busDots; d++) {
-          if (spaceHash2D(b * 2.1 + d, row * 3.7) > 0.42) {
-            ctxE.fillStyle = d === 0 ? '#7dd3fc' : '#2dd4bf';
-            ctxE.fillRect(x0 + 24 + d * 4.2, y + bladeH * 0.44, 2.2, 1.8);
-          }
-        }
-
-        // Subtle fiber-optic glow bar inside occasional quantum cooling nodes
-        if (row % 6 === 3 && active > 0.52) {
+      const hRnd = spaceHash2D(b * 4.7, r * 6.3);
+      if (hRnd > 0.25) {
+        const col = hRnd > 0.90 ? '#f59e0b' : hRnd > 0.52 ? '#38bdf8' : '#34d399';
+        ctxE.fillStyle = col;
+        ctxE.fillRect(x0 + 18, y + rh * 0.40, 5, 2.5);
+        if (r % 4 === 1 && hRnd > 0.45) {
           ctxE.fillStyle = 'rgba(56, 189, 248, 0.55)';
-          ctxE.fillRect(x0 + 40, y + bladeH * 0.45, bayW - 62, 1.6);
+          ctxE.fillRect(x0 + 28, y + rh * 0.44, bw - 54, 1.8);
         }
       }
     }
-
-    // Subtle brushed top/bottom cabinet header plates
-    ctxA.fillStyle = '#1f2b3b';
-    ctxA.fillRect(x0 + 9, 8, bayW - 18, 10);
-    ctxA.fillRect(x0 + 9, h - 18, bayW - 18, 10);
   }
 
   const albedoTex = new THREE.CanvasTexture(cvA);
   albedoTex.colorSpace = THREE.SRGBColorSpace;
   albedoTex.wrapS = THREE.RepeatWrapping;
-  albedoTex.wrapT = THREE.ClampToEdgeWrapping;
   albedoTex.anisotropy = 8;
-  albedoTex.needsUpdate = true;
 
   const emissiveTex = new THREE.CanvasTexture(cvE);
   emissiveTex.colorSpace = THREE.SRGBColorSpace;
   emissiveTex.wrapS = THREE.RepeatWrapping;
-  emissiveTex.wrapT = THREE.ClampToEdgeWrapping;
   emissiveTex.anisotropy = 8;
-  emissiveTex.needsUpdate = true;
 
-  const bumpTex = new THREE.CanvasTexture(cvB);
-  bumpTex.wrapS = THREE.RepeatWrapping;
-  bumpTex.wrapT = THREE.ClampToEdgeWrapping;
-  bumpTex.anisotropy = 8;
-  bumpTex.needsUpdate = true;
-
-  return { albedoTex, emissiveTex, bumpTex };
-}
-
-function createImaxDeckTextures() {
-  const size = 1024;
-  const cvA = document.createElement('canvas');
-  cvA.width = size;
-  cvA.height = size;
-  const ctxA = cvA.getContext('2d');
-
-  const cvR = document.createElement('canvas');
-  cvR.width = size;
-  cvR.height = size;
-  const ctxR = cvR.getContext('2d');
-
-  // Dark satin aerospace composite floor with subtle tonal panel variation
-  ctxA.fillStyle = '#0d1420';
-  ctxA.fillRect(0, 0, size, size);
-  ctxR.fillStyle = '#525252'; // Semi-polished reflective composite (~0.32 roughness)
-  ctxR.fillRect(0, 0, size, size);
-
-  const tiles = 8;
-  const step = size / tiles;
-  for (let ty = 0; ty < tiles; ty++) {
-    for (let tx = 0; tx < tiles; tx++) {
-      const tone = 14 + Math.floor(spaceHash2D(tx * 3.1, ty * 5.7) * 9);
-      ctxA.fillStyle = `rgb(${tone}, ${tone + 7}, ${tone + 17})`;
-      ctxA.fillRect(tx * step + 2, ty * step + 2, step - 4, step - 4);
-
-      // Polished walkways vs matte grip strips -> rich IMAX floor reflections!
-      const isCenterStrip = tx >= 2 && tx <= 5;
-      const rVal = isCenterStrip
-        ? 44 + Math.floor(spaceHash2D(tx, ty) * 20)
-        : 92 + Math.floor(spaceHash2D(tx + 4, ty) * 34);
-      ctxR.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
-      ctxR.fillRect(tx * step + 3, ty * step + 3, step - 6, step - 6);
-
-      // Subtle machined titanium panel seams & corner anchor bolts
-      ctxA.strokeStyle = 'rgba(74, 102, 136, 0.24)';
-      ctxA.lineWidth = 2;
-      ctxA.strokeRect(tx * step + 2, ty * step + 2, step - 4, step - 4);
-
-      ctxA.fillStyle = 'rgba(130, 162, 198, 0.22)';
-      ctxA.fillRect(tx * step + 8, ty * step + 8, 3, 3);
-      ctxA.fillRect((tx + 1) * step - 11, ty * step + 8, 3, 3);
-    }
-  }
-
-  // Subtle aerospace bay safety markings along catapult deck shoulders
-  ctxA.strokeStyle = 'rgba(148, 184, 222, 0.28)';
-  ctxA.lineWidth = 3;
-  ctxA.beginPath();
-  ctxA.moveTo(size * 0.26, 0);
-  ctxA.lineTo(size * 0.26, size);
-  ctxA.moveTo(size * 0.74, 0);
-  ctxA.lineTo(size * 0.74, size);
-  ctxA.stroke();
-
-  // Fine amber-titanium micro-hash runway ticks
-  ctxA.fillStyle = 'rgba(245, 180, 96, 0.34)';
-  for (let y = 16; y < size; y += 64) {
-    ctxA.fillRect(size * 0.245, y, 8, 22);
-    ctxA.fillRect(size * 0.755 - 8, y, 8, 22);
-  }
-
-  const albedoTex = new THREE.CanvasTexture(cvA);
-  albedoTex.colorSpace = THREE.SRGBColorSpace;
-  albedoTex.wrapS = THREE.RepeatWrapping;
-  albedoTex.wrapT = THREE.RepeatWrapping;
-  albedoTex.repeat.set(1, 2);
-  albedoTex.anisotropy = 12;
-  albedoTex.needsUpdate = true;
-
-  const roughTex = new THREE.CanvasTexture(cvR);
-  roughTex.wrapS = THREE.RepeatWrapping;
-  roughTex.wrapT = THREE.RepeatWrapping;
-  roughTex.repeat.set(1, 2);
-  roughTex.anisotropy = 12;
-  roughTex.needsUpdate = true;
-
-  return { albedoTex, roughTex };
-}
-
-function createLaunchBayBannerTexture() {
-  const cv = document.createElement('canvas');
-  cv.width = 1536;
-  cv.height = 256;
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, cv.width, cv.height);
-
-  // Frameless, ultra-refined laser-etched architectural glass HUD (ZERO chunky box border!)
-  const bg = ctx.createLinearGradient(0, 0, cv.width, 0);
-  bg.addColorStop(0.00, 'rgba(6, 16, 32, 0.0)');
-  bg.addColorStop(0.18, 'rgba(8, 20, 38, 0.42)');
-  bg.addColorStop(0.50, 'rgba(10, 24, 46, 0.56)');
-  bg.addColorStop(0.82, 'rgba(8, 20, 38, 0.42)');
-  bg.addColorStop(1.00, 'rgba(6, 16, 32, 0.0)');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 28, cv.width, cv.height - 56);
-
-  // Razor-thin top & bottom optical glass hairlines
-  const lineGrad = ctx.createLinearGradient(120, 0, cv.width - 120, 0);
-  lineGrad.addColorStop(0.00, 'rgba(125, 211, 252, 0.0)');
-  lineGrad.addColorStop(0.20, 'rgba(125, 211, 252, 0.55)');
-  lineGrad.addColorStop(0.50, 'rgba(224, 242, 254, 0.85)');
-  lineGrad.addColorStop(0.80, 'rgba(125, 211, 252, 0.55)');
-  lineGrad.addColorStop(1.00, 'rgba(125, 211, 252, 0.0)');
-  ctx.fillStyle = lineGrad;
-  ctx.fillRect(120, 32, cv.width - 240, 2);
-  ctx.fillRect(180, cv.height - 34, cv.width - 360, 1.5);
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(56, 189, 248, 0.42)';
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = '#f8fbff';
-  ctx.font = '600 48px Montserrat, "SF Pro Display", sans-serif';
-  ctx.fillText('ORGAN CLOUD 2.0   |   ORBITAL DATA CENTER', cv.width * 0.5, 102);
-
-  ctx.shadowBlur = 8;
-  ctx.fillStyle = '#93c5fd';
-  ctx.font = '500 22px "JetBrains Mono", monospace';
-  ctx.fillText('LAUNCH BAY 01   •   VALKYRIE X1 STEALTH   •   LEO 408 KM   •   RAJAVITHI COE', cv.width * 0.5, 166);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 12;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createStreamwiseFlameRibbonTexture() {
-  const w = 128;
-  const h = 256;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
-
-  for (let py = 0; py < h; py++) {
-    const v = py / (h - 1);
-    const headRamp = Math.min(1.0, v / 0.14);
-    const tailFade = Math.pow(Math.max(0.0, 1.0 - v), 1.35);
-    const halfWidth =
-      0.44 *
-      (0.55 + 0.45 * Math.sin(Math.min(1.0, v * 1.4) * Math.PI * 0.65)) *
-      Math.pow(Math.max(0.0, 1.0 - v * 0.85), 0.55);
-
-    for (let px = 0; px < w; px++) {
-      const u = px / (w - 1);
-      const nx = (u - 0.5) * 2.0;
-      const wiggle = Math.sin(v * 11.0 + Math.cos(v * 5.0) * 1.4) * 0.16 * v;
-      const dist = Math.abs(nx + wiggle) / Math.max(0.06, halfWidth);
-      const radial = Math.max(0.0, 1.0 - Math.pow(dist, 1.75));
-      const flicker =
-        0.58 +
-        0.24 * Math.sin(v * 19.0 - nx * 4.5) +
-        0.18 * Math.cos(v * 31.0 + nx * 7.2);
-
-      const dens = Math.max(0.0, Math.min(1.0, radial * headRamp * tailFade * flicker));
-      const heat = Math.max(0.0, Math.min(1.0, (1.0 - v * 0.82) * radial * 1.15));
-
-      const r = Math.round(Math.min(255, 210 + heat * 45));
-      const g = Math.round(Math.min(255, heat * 115 + Math.pow(heat, 2.2) * 125));
-      const b = Math.round(Math.min(255, Math.pow(heat, 3.4) * 175));
-
-      const idx = (py * w + px) * 4;
-      d[idx] = r;
-      d[idx + 1] = g;
-      d[idx + 2] = b;
-      d[idx + 3] = Math.round(dens * 220);
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.generateMipmaps = false;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
+  return { albedoTex, emissiveTex };
 }
 
 function createMicroEmberStreakTexture() {
@@ -737,76 +765,6 @@ function createMicroEmberStreakTexture() {
   return tex;
 }
 
-function createVaporClusterTexture() {
-  const size = 128;
-  const cv = document.createElement('canvas');
-  cv.width = size;
-  cv.height = size;
-  const ctx = cv.getContext('2d');
-  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
-  g.addColorStop(0.00, 'rgba(244, 250, 255, 0.72)');
-  g.addColorStop(0.42, 'rgba(218, 236, 252, 0.34)');
-  g.addColorStop(0.78, 'rgba(196, 224, 248, 0.09)');
-  g.addColorStop(1.00, 'rgba(196, 224, 248, 0.0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function createContinuousWakeFallbackTex() {
-  const w = 256;
-  const h = 512;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
-
-  for (let py = 0; py < h; py++) {
-    const v = 1.0 - py / (h - 1);
-    const headFade = Math.max(0.0, Math.min(1.0, (1.0 - v) / 0.14));
-    const tailFade = Math.pow(Math.max(0.0, Math.min(1.0, v / 0.88)), 1.55);
-    const env = headFade * tailFade;
-
-    for (let px = 0; px < w; px++) {
-      const u = px / w;
-      const theta = u * Math.PI * 2.0;
-      const streak =
-        0.48 +
-        0.28 * Math.sin(theta * 4.0 + v * 16.0) +
-        0.24 * Math.cos(theta * 7.0 - v * 26.0 + Math.sin(v * 11.0));
-      const breakup = Math.max(0.0, Math.min(1.0, (streak - 0.18) / 0.82));
-      const heat = Math.max(0.0, Math.min(1.0, Math.pow(v, 0.85) * breakup));
-
-      const r = Math.round(Math.min(255, 190 + heat * 65));
-      const g = Math.round(Math.min(255, heat * 104 + Math.pow(heat, 2.3) * 115));
-      const b = Math.round(Math.min(255, Math.pow(heat, 3.2) * 145 + (1.0 - v) * 32));
-      const a = Math.round(Math.max(0.0, Math.min(1.0, env * breakup)) * 205);
-
-      const idx = (py * w + px) * 4;
-      d[idx] = r;
-      d[idx + 1] = g;
-      d[idx + 2] = b;
-      d[idx + 3] = a;
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.generateMipmaps = false;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 function createEarthRayleighHaloTexture() {
   const size = 512;
   const cv = document.createElement('canvas');
@@ -818,7 +776,6 @@ function createEarthRayleighHaloTexture() {
 
   const rEdge = 0.76;
   const rOuter = 0.985;
-
   const smoothstep01 = (e0, e1, x) => {
     const t = Math.max(0.0, Math.min(1.0, (x - e0) / (e1 - e0)));
     return t * t * (3.0 - 2.0 * t);
@@ -832,10 +789,7 @@ function createEarthRayleighHaloTexture() {
       const idx = (py * size + px) * 4;
 
       if (r >= rOuter || r < 0.68) {
-        d[idx] = 0;
-        d[idx + 1] = 0;
-        d[idx + 2] = 0;
-        d[idx + 3] = 0;
+        d[idx] = 0; d[idx + 1] = 0; d[idx + 2] = 0; d[idx + 3] = 0;
         continue;
       }
 
@@ -889,30 +843,44 @@ function createEarthRayleighHaloTexture() {
   return tex;
 }
 
+function clamp01(v) {
+  return Math.max(0.0, Math.min(1.0, Number.isFinite(v) ? v : 0.0));
+}
+
 // ============================================================================
-// 3. WGSL-SAFE TSL SHADERS: 3D RAYMARCHED VOLUMETRIC REAL FIRE & RAYLEIGH
+// 3. WEBGPU TSL 3D RAYMARCHED VOLUMETRIC LASER & REAL-FIRE PLASMA SHADERS
+//    100% WGSL-safe (edge0 < edge1) & MacBook/Desktop 60 FPS Optimized!
 // ============================================================================
-function tslVolumetricFireGyroid3D(p) {
+function tslVolumetricGyroid3D(p) {
   const g1 = dot(sin(p), cos(vec3(p.y, p.z, p.x)));
   const p2 = p
     .mul(2.05)
-    .add(vec3(g1.mul(0.88), g1.mul(-0.72), g1.mul(0.80)));
+    .add(vec3(g1.mul(0.86), g1.mul(-0.70), g1.mul(0.78)));
   const g2 = dot(sin(p2), cos(vec3(p2.y, p2.z, p2.x)));
   return clamp(g1.mul(0.56).add(g2.mul(0.44)).mul(0.35).add(0.5), 0.0, 1.0);
 }
 
 /**
- * IMAX 3D Raymarched Volumetric Windward Belly & Bow-Shock Real Fire (WGSL-Safe):
- *   • 12 volumetric steps strictly wrapping nose, swept delta leading edges &
- *     windward underside (carves out dorsal Pearl Ceramic spine cleanly!)
- *   • Beer-Lambert optical self-absorption renders dense fiery plasma curls
- *     with white-gold stagnation tip -> roaring orange -> crimson ember edges!
+ * IMAX 3D Raymarched Volumetric Optical Laser + Plasma Fire Beam (WebGPU TSL):
+ *   • Renders inside a unit-normalized local bounding box X:[-1,1], Y:[-0.5,0.5], Z:[-1,1]
+ *   • Supports smooth transition between:
+ *       uFireMix = 0.0 -> Pure 1550nm Cyan-White Optical Laser with high-speed photonic packets
+ *       uFireMix = 1.0 -> Supercharged Atmospheric Re-Entry Real-Fire Plasma Beam
+ *                         (White-Gold Core -> Blazing Solar Amber -> Crimson Volumetric Curls!)
  */
-function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile = false) {
+function createTslVolumetricBeamMaterial({
+  uTime,
+  uPower,
+  uFireMix,
+  uFlowDir,
+  uCamLocal,
+  coreColorHex = 0x38bdf8,
+  isMobile = false
+}) {
   if (isMobile) return { mat: null, isTsl: false };
   try {
-    const boxMin = vec3(-2.65, -1.15, -2.25);
-    const boxMax = vec3(2.65, 0.36, 2.75);
+    const boxMin = vec3(-1.0, -0.5, -1.0);
+    const boxMax = vec3(1.0, 0.5, 1.0);
 
     const ro = uCamLocal;
     const rayVec = positionLocal.sub(ro);
@@ -932,96 +900,86 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
     const tStart = max(float(0.0), tNear);
     const marchLen = max(float(0.0001), tEnd.sub(tStart));
 
-    // 8 smooth dithered volumetric steps -> silky IMAX plasma at 2x Desktop/MacBook FPS!
+    // 8 smooth dithered volumetric raymarch steps -> zero slicing artifacts at silky 60 FPS!
     const STEPS = 8;
     const ds = marchLen.div(float(STEPS));
 
     const dither = fract(
-      sin(dot(positionLocal.xy.add(vec2(positionLocal.z, uTime.mul(0.07))), vec2(12.9898, 78.233))).mul(
+      sin(dot(positionLocal.xz.add(vec2(positionLocal.y, uTime.mul(0.13))), vec2(12.9898, 78.233))).mul(
         43758.5453
       )
     );
 
-    const cDarkSmoke = vec3(0.32, 0.04, 0.01);
-    const cCrimson = vec3(1.02, 0.16, 0.015);
-    const cOrange = vec3(1.32, 0.52, 0.06);
-    const cWhiteGold = vec3(1.62, 1.28, 0.78);
+    const cOptBase = new THREE.Color(coreColorHex);
+    const cLaserOuter = vec3(cOptBase.r, cOptBase.g, cOptBase.b);
+    const cLaserCore = vec3(1.55, 1.72, 1.85);
+    const cFireSmoke = vec3(0.42, 0.05, 0.015);
+    const cFireCrimson = vec3(1.12, 0.16, 0.02);
+    const cFireAmber = vec3(1.42, 0.58, 0.08);
+    const cFireGold = vec3(1.75, 1.38, 0.84);
 
     let accCol = vec3(0.0, 0.0, 0.0);
     let trans = float(1.0);
 
     for (let i = 0; i < STEPS; i++) {
-      const frac = float(i).add(float(0.40).add(dither.mul(0.20))).div(float(STEPS));
+      const frac = float(i).add(float(0.25).add(dither.mul(0.50))).div(float(STEPS));
       const p = ro.add(rd.mul(tStart.add(marchLen.mul(frac))));
 
-      // True Aerodynamic Parabolic Bow-Shock Surface hugging nose (+2.32) & swept delta leading edges!
-      const yOff = p.y.add(0.08);
-      const bowFrontZ = float(2.32)
-        .sub(abs(p.x).mul(0.95))
-        .sub(p.x.mul(p.x).mul(0.14))
-        .sub(yOff.mul(yOff).mul(1.85));
+      const yNorm = p.y.add(0.5);
+      const endFade = smoothstep(0.0, 0.05, yNorm).mul(revSmoothstep(0.95, 1.0, yNorm));
+      const rRaw = length(vec2(p.x, p.z));
+      const boxSafe = revSmoothstep(0.76, 0.99, rRaw);
 
-      const distBehindShock = bowFrontZ.sub(p.z);
-      const frontShockMask = smoothstep(0.0, 0.28, distBehindShock);
-
-      const zNorm = clamp(float(2.26).sub(p.z).div(4.15), 0.0, 1.0);
-      const aftMask = smoothstep(-2.18, -1.35, p.z);
-
-      // Strict 6-Face Bounding-Box Margin Guard -> mathematically impossible to show rectangular cut!
-      const boxSafe = revSmoothstep(2.05, 2.60, abs(p.x))
-        .mul(smoothstep(-1.12, -0.74, p.y))
-        .mul(revSmoothstep(0.08, 0.34, p.y))
-        .mul(revSmoothstep(2.22, 2.70, p.z))
-        .mul(aftMask);
-
-      const wingSpan = float(0.24).add(
-        pow(max(float(0.0001), zNorm), float(0.74)).mul(1.98)
+      // 3D Swirling Gyroid Turbulence racing along beam axis (+1 upward or -1 downward)
+      const flowSpeed = uTime.mul(14.0).mul(uFlowDir);
+      const flowP = vec3(
+        p.x.mul(4.2),
+        p.y.mul(18.0).sub(flowSpeed),
+        p.z.mul(4.2)
       );
-      const spanRatio = abs(p.x).div(wingSpan);
+      const turb = tslVolumetricGyroid3D(flowP);
+      const filaments = pow(max(float(0.0001), turb), float(1.38));
 
-      const bellyCenterY = float(-0.18).sub(zNorm.mul(0.12));
-      const shellThickY = float(0.24).add(zNorm.mul(0.26));
-      const yDist = abs(p.y.sub(bellyCenterY)).div(shellThickY);
+      // High-speed photonic data pulse packets streaking through the volumetric sheath
+      const pulseWave = pow(
+        max(float(0.0001), sin(yNorm.mul(36.0).sub(uTime.mul(18.0).mul(uFlowDir))).mul(0.5).add(0.5)),
+        float(5.0)
+      );
 
-      // Keep dorsal Pearl Ceramic fuselage & canopy 100% clean above the chine line
-      const dorsalGuard = revSmoothstep(-0.08, 0.12, p.y.sub(spanRatio.mul(0.14)));
-      const radialEnv = revSmoothstep(0.40, 1.24, spanRatio).mul(revSmoothstep(0.16, 1.32, yDist));
+      // Laser stays razor-tight; Fire-Sheath swells into turbulent billowing plasma curls
+      const radialWarp = turb.sub(0.5).mul(mix(float(0.16), float(0.52), uFireMix));
+      const rEff = max(float(0.0), rRaw.add(radialWarp));
 
-      const flowP = vec3(p.x.mul(2.75), p.y.mul(3.95), p.z.mul(2.15).add(uTime.mul(18.5)));
-      const turb = tslVolumetricFireGyroid3D(flowP);
-      const flameFilaments = pow(max(float(0.0001), turb), float(1.32));
+      const laserCore = exp(rRaw.mul(rRaw).mul(-42.0)).mul(float(1.15).add(pulseWave.mul(0.85)));
+      const plasmaSheath = exp(rEff.mul(rEff).mul(mix(float(-9.5), float(-4.2), uFireMix))).mul(
+        mix(float(0.45).add(turb.mul(0.55)), float(0.25).add(filaments.mul(1.15)), uFireMix)
+      );
 
-      // Intense white-gold bow-shock stagnation ridge right behind the curved shock wave
-      const bowCompression = exp(max(float(0.0), distBehindShock).mul(-2.6)).mul(frontShockMask);
-      const leadEdgeGlow = smoothstep(0.62, 0.96, spanRatio).mul(revSmoothstep(0.94, 1.18, spanRatio));
+      const stepDens = max(
+        float(0.0),
+        laserCore.mul(1.55).add(plasmaSheath.mul(1.10)).mul(endFade).mul(boxSafe).mul(uPower).mul(2.15)
+      );
 
-      const rawDens = radialEnv
-        .mul(frontShockMask)
-        .mul(boxSafe)
-        .mul(dorsalGuard)
-        .mul(smoothstep(0.16, 0.78, flameFilaments.add(bowCompression.mul(0.58)).add(leadEdgeGlow.mul(0.36))));
-      const stepDens = max(float(0.0), rawDens.mul(uHeat).mul(2.65));
+      // Blend pure 1550nm Optical Laser palette with 1,800°C Blackbody Real-Fire Plasma
+      const laserCol = mix(cLaserOuter, cLaserCore, clamp(laserCore.mul(0.95).add(pulseWave.mul(0.35)), 0.0, 1.0));
 
-      const temp = clamp(
-        bowCompression
-          .mul(1.08)
-          .add(leadEdgeGlow.mul(0.52))
-          .add(flameFilaments.mul(0.74))
-          .add(float(1.0).sub(zNorm).mul(0.18)),
+      const fireTemp = clamp(
+        laserCore.mul(0.82).add(filaments.mul(0.75)).add(pulseWave.mul(0.26)),
         0.0,
         1.0
       );
+      let fireCol = mix(cFireSmoke, cFireCrimson, smoothstep(0.06, 0.34, fireTemp));
+      fireCol = mix(fireCol, cFireAmber, smoothstep(0.30, 0.68, fireTemp));
+      fireCol = mix(fireCol, cFireGold, smoothstep(0.68, 0.96, fireTemp));
 
-      let emitCol = mix(cDarkSmoke, cCrimson, smoothstep(0.08, 0.34, temp));
-      emitCol = mix(emitCol, cOrange, smoothstep(0.30, 0.68, temp));
-      emitCol = mix(emitCol, cWhiteGold, smoothstep(0.68, 0.98, temp));
+      const emitCol = mix(laserCol, fireCol, uFireMix);
 
       const stepAlpha = float(1.0).sub(exp(stepDens.mul(ds).negate()));
       accCol = accCol.add(emitCol.mul(stepAlpha).mul(trans));
       trans = trans.mul(float(1.0).sub(stepAlpha));
     }
 
-    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.90);
+    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.94);
     const finalCol = accCol.div(max(finalAlpha, float(0.001)));
 
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -1035,22 +993,21 @@ function createTslVolumetricBellyFireMaterial(uTime, uHeat, uCamLocal, isMobile 
     mat.opacityNode = finalAlpha;
     return { mat, isTsl: true };
   } catch (err) {
-    console.warn('[spaceDataCenter] 3D Volumetric Belly Fire fallback active:', err);
+    console.warn('[spaceDataCenter] TSL Volumetric Beam fallback active:', err);
     return { mat: null, isTsl: false };
   }
 }
 
 /**
- * IMAX 3D Raymarched Volumetric Real Fire-Wake (WGSL-Safe):
- *   • 16 volumetric steps inside an AoA-tracked tail-anchored 3D box
- *   • Billowing 3D Gyroid fire curls + 6-face soft margin + Beer-Lambert Self-Absorption
- *   • Zero flat tubes, zero grainy noise, zero washed-out white laser beam!
+ * IMAX 3D Raymarched Volumetric Real-Fire Atmospheric Entry Head & Wake (WebGPU TSL):
+ *   • Wraps the high-energy Return Downlink Energy Comet as it punches through
+ *     Earth's stratosphere toward Mount Everest and the Diamond Crystal Heart!
  */
-function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLocal, isMobile = false) {
+function createTslVolumetricReturnFireHeadMaterial(uTime, uHeat, uCamLocal, isMobile = false) {
   if (isMobile) return { mat: null, isTsl: false };
   try {
-    const boxMin = vec3(-4.80, -3.45, -27.30);
-    const boxMax = vec3(4.80, 4.75, 0.70);
+    const boxMin = vec3(-3.80, -3.20, -22.00);
+    const boxMax = vec3(3.80, 3.20, 2.80);
 
     const ro = uCamLocal;
     const rayVec = positionLocal.sub(ro);
@@ -1070,7 +1027,6 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
     const tStart = max(float(0.0), tNear);
     const marchLen = max(float(0.0001), tEnd.sub(tStart));
 
-    // 8 smooth dithered volumetric steps -> 2x faster GPU fragment shading on MacBook/PC!
     const STEPS = 8;
     const ds = marchLen.div(float(STEPS));
 
@@ -1080,81 +1036,64 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
       )
     );
 
-    const wakeLen = float(14.5).add(uWakeTail.mul(12.0));
-    const cIonMagenta = vec3(0.44, 0.08, 0.24);
-    const cCrimson = vec3(0.95, 0.13, 0.015);
-    const cAmber = vec3(1.22, 0.46, 0.045);
-    const cWhiteGold = vec3(1.52, 1.18, 0.64);
+    const cIonBlue = vec3(0.24, 0.78, 1.45);
+    const cCrimson = vec3(1.02, 0.14, 0.02);
+    const cAmber = vec3(1.36, 0.54, 0.06);
+    const cWhiteGold = vec3(1.72, 1.42, 0.92);
 
     let accCol = vec3(0.0, 0.0, 0.0);
     let trans = float(1.0);
 
     for (let i = 0; i < STEPS; i++) {
-      const frac = float(i).add(float(0.40).add(dither.mul(0.20))).div(float(STEPS));
+      const frac = float(i).add(float(0.30).add(dither.mul(0.40))).div(float(STEPS));
       const p = ro.add(rd.mul(tStart.add(marchLen.mul(frac))));
 
-      const zDist = float(0.45).sub(p.z);
-      const s = clamp(zDist.div(wakeLen), 0.0, 1.35);
+      const zBehind = float(2.20).sub(p.z);
+      const s = clamp(zBehind.div(22.5), 0.0, 1.25);
       const sSafe = max(float(0.0001), min(s, float(1.0)));
 
-      const headMask = smoothstep(-0.15, 0.95, zDist);
-      const tailFade = revSmoothstep(0.24, 1.02, s);
-      const boxSafe = revSmoothstep(3.55, 4.72, abs(p.x))
-        .mul(smoothstep(-3.38, -2.15, p.y))
-        .mul(revSmoothstep(3.35, 4.68, p.y))
-        .mul(smoothstep(-27.0, -23.0, p.z));
+      const headMask = smoothstep(-0.35, 0.55, zBehind);
+      const tailFade = revSmoothstep(0.28, 1.0, s);
+      const boxSafe = revSmoothstep(2.90, 3.74, abs(p.x))
+        .mul(revSmoothstep(2.40, 3.14, abs(p.y)))
+        .mul(smoothstep(-21.6, -18.0, p.z));
 
-      const swayX = sin(uTime.mul(8.5).sub(s.mul(9.2))).mul(sSafe).mul(sSafe).mul(0.92);
-      const swayY = pow(sSafe, float(1.25))
-        .mul(0.75)
-        .add(cos(uTime.mul(7.4).sub(s.mul(7.8))).mul(sSafe).mul(sSafe).mul(0.55));
-
-      const rx = float(1.05).add(pow(sSafe, float(0.76)).mul(2.35));
-      const ry = float(0.56).add(pow(sSafe, float(0.70)).mul(2.15));
-
+      const radMax = float(0.68).add(pow(sSafe, float(0.68)).mul(2.15));
       const flowP = vec3(
-        p.x.sub(swayX).mul(1.22),
-        p.y.sub(swayY).mul(1.36),
-        p.z.mul(0.50).add(uTime.mul(16.0))
+        p.x.mul(1.55),
+        p.y.mul(1.55),
+        p.z.mul(0.62).add(uTime.mul(21.0))
       );
-      const turb = tslVolumetricFireGyroid3D(flowP);
-      const flameFilaments = pow(max(float(0.0001), turb), float(1.35));
+      const turb = tslVolumetricGyroid3D(flowP);
+      const filaments = pow(max(float(0.0001), turb), float(1.30));
 
-      const warp = turb.sub(0.5).mul(float(0.32).add(sSafe.mul(0.68)));
-      const rNorm = length(vec2(p.x.sub(swayX).div(rx), p.y.sub(swayY).div(ry))).add(warp);
+      const rWarp = turb.sub(0.5).mul(float(0.22).add(sSafe.mul(0.62)));
+      const rNorm = length(vec2(p.x, p.y)).div(radMax).add(rWarp);
 
-      const coreDens = exp(rNorm.mul(rNorm).mul(-2.25));
-      const billowMask = revSmoothstep(0.14, 1.18, rNorm).mul(smoothstep(0.22, 0.80, flameFilaments));
+      const coreShock = exp(rNorm.mul(rNorm).mul(-3.4)).mul(exp(sSafe.mul(-2.2)));
+      const fireCurls = revSmoothstep(0.18, 1.18, rNorm).mul(smoothstep(0.20, 0.80, filaments));
 
-      const rawDens = coreDens
-        .mul(0.62)
-        .add(billowMask.mul(0.84))
-        .mul(headMask)
-        .mul(tailFade)
-        .mul(boxSafe);
-      const stepDens = max(float(0.0), rawDens.mul(uWakeStr).mul(0.50));
+      const stepDens = max(
+        float(0.0),
+        coreShock.mul(1.35).add(fireCurls.mul(0.95)).mul(headMask).mul(tailFade).mul(boxSafe).mul(uHeat).mul(0.68)
+      );
 
       const temp = clamp(
-        float(1.0)
-          .sub(sSafe.mul(0.84))
-          .mul(0.70)
-          .add(coreDens.mul(0.40))
-          .add(flameFilaments.mul(0.38))
-          .sub(0.22),
+        coreShock.mul(1.15).add(filaments.mul(0.68)).add(float(1.0).sub(sSafe).mul(0.24)),
         0.0,
         1.0
       );
 
-      let emitCol = mix(cIonMagenta, cCrimson, smoothstep(0.06, 0.34, temp));
-      emitCol = mix(emitCol, cAmber, smoothstep(0.30, 0.68, temp));
-      emitCol = mix(emitCol, cWhiteGold, smoothstep(0.70, 0.98, temp));
+      let emitCol = mix(cCrimson, cAmber, smoothstep(0.14, 0.52, temp));
+      emitCol = mix(emitCol, cWhiteGold, smoothstep(0.50, 0.88, temp));
+      emitCol = mix(emitCol, cIonBlue, exp(sSafe.mul(-9.0)).mul(0.45));
 
       const stepAlpha = float(1.0).sub(exp(stepDens.mul(ds).negate()));
       accCol = accCol.add(emitCol.mul(stepAlpha).mul(trans));
       trans = trans.mul(float(1.0).sub(stepAlpha));
     }
 
-    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.90);
+    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.92);
     const finalCol = accCol.div(max(finalAlpha, float(0.001)));
 
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -1168,7 +1107,7 @@ function createTslVolumetricWakeFireMaterial(uTime, uWakeStr, uWakeTail, uCamLoc
     mat.opacityNode = finalAlpha;
     return { mat, isTsl: true };
   } catch (err) {
-    console.warn('[spaceDataCenter] 3D Volumetric Wake Fire fallback active:', err);
+    console.warn('[spaceDataCenter] TSL Volumetric Return Fire fallback active:', err);
     return { mat: null, isTsl: false };
   }
 }
@@ -1212,93 +1151,7 @@ function createInnerSurfaceLimbMaterial(uSpaceFade, isMobile = false) {
   }
 }
 
-// ============================================================================
-// 4. PARAMETRIC GEOMETRIES: WINDWARD BELLY SHELL, WAKE TUBE & 3D RIBBONS
-// ============================================================================
-function createWindwardBellyShellGeo() {
-  const segsZ = 24;
-  const segsU = 22;
-  const positions = [];
-  const uvs = [];
-  const indices = [];
-
-  for (let i = 0; i <= segsZ; i++) {
-    const t = i / segsZ;
-    const z = 2.05 - t * 3.73;
-    const rx = 0.14 + Math.pow(t, 0.72) * 1.88 * (1.0 - Math.max(0.0, t - 0.82) * 0.42);
-    const ry = 0.14 + Math.pow(t, 0.58) * 0.36;
-    const yOff = -0.055 - t * 0.04;
-
-    for (let j = 0; j <= segsU; j++) {
-      const u = j / segsU;
-      const ang = (0.06 - u * 1.12) * Math.PI;
-      positions.push(Math.cos(ang) * rx, yOff + Math.sin(ang) * ry, z);
-      uvs.push(u, 1.0 - t);
-    }
-  }
-
-  const row = segsU + 1;
-  for (let iz = 0; iz < segsZ; iz++) {
-    for (let iu = 0; iu < segsU; iu++) {
-      const p00 = iz * row + iu;
-      const p10 = (iz + 1) * row + iu;
-      const p01 = iz * row + (iu + 1);
-      const p11 = (iz + 1) * row + (iu + 1);
-      indices.push(p00, p10, p11, p00, p11, p01);
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function createContinuousWakeTubeGeo(lengthZ, radiusX, radiusY, flare) {
-  const segsZ = 32;
-  const segsR = 20;
-  const positions = [];
-  const uvs = [];
-  const indices = [];
-
-  for (let i = 0; i <= segsZ; i++) {
-    const s = i / segsZ;
-    const z = -s * lengthZ;
-    const expand = 0.72 + Math.pow(s, 0.76) * flare;
-    const rx = radiusX * expand;
-    const ry = radiusY * (0.68 + Math.pow(s, 0.68) * flare * 1.25);
-    const curveY = Math.pow(s, 1.25) * 0.65;
-
-    for (let j = 0; j <= segsR; j++) {
-      const u = j / segsR;
-      const a = u * Math.PI * 2.0;
-      positions.push(Math.cos(a) * rx, Math.sin(a) * ry + curveY, z);
-      uvs.push(u, 1.0 - s);
-    }
-  }
-
-  const row = segsR + 1;
-  for (let iz = 0; iz < segsZ; iz++) {
-    for (let ir = 0; ir < segsR; ir++) {
-      const p00 = iz * row + ir;
-      const p10 = (iz + 1) * row + ir;
-      const p01 = iz * row + (ir + 1);
-      const p11 = (iz + 1) * row + (ir + 1);
-      indices.push(p00, p10, p11, p00, p11, p01);
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function createCrossedAirflowRibbonGeo(halfWidth = 0.055) {
+function createCrossedEmberGeo(halfWidth = 0.055) {
   const w = halfWidth;
   const halfL = 0.5;
   const positions = new Float32Array([
@@ -1309,139 +1162,983 @@ function createCrossedAirflowRibbonGeo(halfWidth = 0.055) {
     0, 0,  1, 0,  1, 1,  0, 1,
     0, 0,  1, 0,  1, 1,  0, 1
   ]);
-  const indices = [
-    0, 1, 2, 0, 2, 3,
-    4, 5, 6, 4, 6, 7
-  ];
-
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
+  geo.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
   geo.computeVertexNormals();
   return geo;
 }
 
 // ============================================================================
-// 5. MAIN SPACE DATA CENTER, 4K EARTH & IMAX 3D VOLUMETRIC RE-ENTRY FACTORY
+// 4. REAL-WORLD ENGINEERING MODEL BUILDERS:
+//    • Hero Optical Ground Station (OGS) Geodesic Observatory & Concave Primary
+//      Mirror Telescope (tracks LEO Gateway Satellite at 27,000 km/h)
+//    • Glass-Walled Adaptive Optics (19-Segment Live Deformable Mirror +
+//      Wavefront Sensor) & PAT (Fast Steering Mirrors) Coudé Optical Bench
+//    • Realistic Modular LEO Space Data Center (ZERO Crystal Heart on top!)
+//    • All-Optical LEO Gateway Satellite (ZERO RF Parabolic Dish!)
+// ============================================================================
+function buildHeroOpticalGroundStationTelescope({
+  matDomeWhite,
+  matSteel,
+  matDarkIron,
+  matPrimaryMirror,
+  matGoldMli,
+  glowTex
+}) {
+  const ogsGroup = new THREE.Group();
+
+  // Heavy Reinforced Insulated Cylindrical Observatory Drum + Steel Buttresses
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.1, 3.6, 24), matDomeWhite);
+  tower.position.y = 1.8;
+  ogsGroup.add(tower);
+
+  for (let b = 0; b < 12; b++) {
+    const a = (b / 12) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.6, 0.56), matSteel);
+    rib.position.set(Math.cos(a) * 5.85, 1.8, Math.sin(a) * 5.85);
+    rib.rotation.y = -a;
+    ogsGroup.add(rib);
+  }
+
+  // Exterior Observatory Maintenance Catwalk & Azimuth Track Ring
+  const catwalk = new THREE.Mesh(new THREE.TorusGeometry(6.15, 0.18, 10, 48), matSteel);
+  catwalk.rotation.x = Math.PI / 2;
+  catwalk.position.y = 3.55;
+  ogsGroup.add(catwalk);
+
+  const azimuthRing = new THREE.Mesh(new THREE.CylinderGeometry(5.75, 5.75, 0.45, 24), matDarkIron);
+  azimuthRing.position.y = 3.78;
+  ogsGroup.add(azimuthRing);
+
+  // Rotatable Geodesic Observatory Dome with Wide Open Slit Aperture
+  const domePivot = new THREE.Group();
+  domePivot.position.y = 4.0;
+  ogsGroup.add(domePivot);
+
+  const domeShellLeft = new THREE.Mesh(
+    new THREE.SphereGeometry(5.55, 24, 18, Math.PI * 0.14, Math.PI * 0.86, 0.12, Math.PI * 0.48),
+    matDomeWhite
+  );
+  domePivot.add(domeShellLeft);
+
+  const domeShellRight = new THREE.Mesh(
+    new THREE.SphereGeometry(5.55, 24, 18, Math.PI, Math.PI * 0.86, 0.12, Math.PI * 0.48),
+    matDomeWhite
+  );
+  domePivot.add(domeShellRight);
+
+  [-1.75, 1.75].forEach((xOff) => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.4, 5.6), matSteel);
+    rail.position.set(xOff, 2.7, 1.4);
+    domePivot.add(rail);
+  });
+
+  // Precision Alt-Azimuth Fork Mount + Large-Aperture Ritchey-Chrétien Telescope
+  const telescopePivot = new THREE.Group();
+  telescopePivot.position.set(0, 4.4, 0);
+  ogsGroup.add(telescopePivot);
+
+  const mirrorCell = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.48, 0.85, 24), matDarkIron);
+  mirrorCell.rotation.x = Math.PI / 2;
+  mirrorCell.position.z = -0.35;
+  telescopePivot.add(mirrorCell);
+
+  // Large Concave Primary Reflecting Mirror
+  const mirrorPts = [];
+  for (let i = 0; i <= 14; i++) {
+    const r = 0.42 + (i / 14) * 1.82;
+    const z = (r * r) * 0.095;
+    mirrorPts.push(new THREE.Vector2(r, z));
+  }
+  const primaryMirrorGeo = new THREE.LatheGeometry(mirrorPts, 36);
+  primaryMirrorGeo.rotateX(Math.PI / 2);
+  const primaryMirrorMesh = new THREE.Mesh(primaryMirrorGeo, matPrimaryMirror);
+  primaryMirrorMesh.position.z = 0.08;
+  telescopePivot.add(primaryMirrorMesh);
+
+  // Central Cassegrain Optical Baffle Cone (emits the 1,550 nm FSO beam from Coudé relay)
+  const baffleCone = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.44, 1.15, 16), matDarkIron);
+  baffleCone.rotation.x = Math.PI / 2;
+  baffleCone.position.z = 0.62;
+  telescopePivot.add(baffleCone);
+
+  const fsoCoreLens = new THREE.Mesh(
+    new THREE.SphereGeometry(0.25, 14, 12),
+    new THREE.MeshBasicMaterial({ color: 0xe0f7ff })
+  );
+  fsoCoreLens.position.z = 1.18;
+  telescopePivot.add(fsoCoreLens);
+
+  // Carbon-Fiber Serrurier Truss Tube + Secondary Mirror Ring + Quad Spider Vanes
+  const secRing = new THREE.Mesh(new THREE.TorusGeometry(2.26, 0.11, 10, 36), matSteel);
+  secRing.position.z = 3.85;
+  telescopePivot.add(secRing);
+
+  for (let s = 0; s < 8; s++) {
+    const a = (s / 8) * Math.PI * 2;
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.9, 6), matSteel);
+    strut.rotation.x = Math.PI / 2;
+    strut.position.set(Math.cos(a) * 2.22, Math.sin(a) * 2.22, 1.92);
+    telescopePivot.add(strut);
+  }
+
+  for (let v = 0; v < 4; v++) {
+    const a = (v / 4) * Math.PI * 2 + Math.PI / 4;
+    const vane = new THREE.Mesh(new THREE.BoxGeometry(0.04, 4.4, 0.16), matDarkIron);
+    vane.position.z = 3.85;
+    vane.rotation.z = a;
+    telescopePivot.add(vane);
+  }
+  const secMirrorHub = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.42, 16), matGoldMli);
+  secMirrorHub.rotation.x = Math.PI / 2;
+  secMirrorHub.position.z = 3.85;
+  telescopePivot.add(secMirrorHub);
+
+  // Side-Mounted Dedicated PAT Beacon Guide Laser Scope (Locks onto Satellite at µrad precision!)
+  const beaconScope = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.2, 12), matDarkIron);
+  beaconScope.rotation.x = Math.PI / 2;
+  beaconScope.position.set(2.45, 0.55, 1.85);
+  telescopePivot.add(beaconScope);
+
+  const beaconLens = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0x34d399 })
+  );
+  beaconLens.position.set(2.45, 0.55, 2.98);
+  telescopePivot.add(beaconLens);
+
+  // Aperture FSO & PAT Bloom Flares
+  const optFlareMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const optFlare = new THREE.Sprite(optFlareMat);
+  optFlare.position.y = 7.4;
+  optFlare.scale.set(13.0, 13.0, 1.0);
+  ogsGroup.add(optFlare);
+
+  const beaconFlareMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x34d399,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const beaconFlare = new THREE.Sprite(beaconFlareMat);
+  beaconFlare.position.set(1.5, 6.8, 0.4);
+  beaconFlare.scale.set(6.5, 6.5, 1.0);
+  ogsGroup.add(beaconFlare);
+
+  return { ogsGroup, domePivot, telescopePivot, optFlareMat, beaconFlareMat };
+}
+
+function buildAdaptiveOpticsAndPatLab({
+  matSteel,
+  matDarkIron,
+  matGoldMli,
+  matPrimaryMirror,
+  wfsTex,
+  glowTex
+}) {
+  const labGroup = new THREE.Group();
+
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 5.2, 0.7, 12), matDarkIron);
+  plinth.position.y = 0.35;
+  labGroup.add(plinth);
+
+  const matLabGlass = new THREE.MeshPhysicalMaterial({
+    color: 0xbce6ff,
+    emissive: 0x071e38,
+    emissiveIntensity: 0.26,
+    roughness: 0.08,
+    metalness: 0.14,
+    clearcoat: 1.0,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false
+  });
+  const glassWall = new THREE.Mesh(new THREE.CylinderGeometry(4.55, 4.75, 4.1, 12), matLabGlass);
+  glassWall.position.y = 2.75;
+  labGroup.add(glassWall);
+
+  for (let m = 0; m < 6; m++) {
+    const a = (m / 6) * Math.PI * 2;
+    const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.2, 0.24), matSteel);
+    mullion.position.set(Math.cos(a) * 4.62, 2.75, Math.sin(a) * 4.62);
+    mullion.rotation.y = -a;
+    labGroup.add(mullion);
+  }
+  const roofRing = new THREE.Mesh(new THREE.TorusGeometry(4.58, 0.20, 10, 36), matSteel);
+  roofRing.rotation.x = Math.PI / 2;
+  roofRing.position.y = 4.82;
+  labGroup.add(roofRing);
+
+  const benchTable = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 3.65, 0.36, 16), matDarkIron);
+  benchTable.position.y = 1.45;
+  labGroup.add(benchTable);
+
+  // A. 19-Segment Hexagonal Deformable Mirror (Adaptive Optics Hero Mechanism!)
+  const dmAssembly = new THREE.Group();
+  dmAssembly.position.set(0.0, 2.55, 0.0);
+  dmAssembly.rotation.x = 0.42;
+  labGroup.add(dmAssembly);
+
+  const dmChassis = new THREE.Mesh(new THREE.CylinderGeometry(1.78, 1.88, 0.34, 6), matDarkIron);
+  dmChassis.position.y = -0.32;
+  dmAssembly.add(dmChassis);
+
+  const hexGeo = new THREE.CylinderGeometry(0.31, 0.31, 0.075, 6);
+  const actuatorGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.36, 6);
+  const matDmFacet = new THREE.MeshStandardMaterial({
+    color: 0xe6f6ff,
+    emissive: 0x0ea5e9,
+    emissiveIntensity: 0.45,
+    roughness: 0.08,
+    metalness: 0.92
+  });
+
+  const hexCoords = [[0, 0]];
+  const axialDirs = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  for (let ring = 1; ring <= 2; ring++) {
+    let q = -ring;
+    let r = ring;
+    for (let d = 0; d < 6; d++) {
+      for (let stepIdx = 0; stepIdx < ring; stepIdx++) {
+        hexCoords.push([q, r]);
+        q += axialDirs[d][0];
+        r += axialDirs[d][1];
+      }
+    }
+  }
+
+  const dmSegments = [];
+  const hexPitch = 0.58;
+  hexCoords.forEach(([q, r], idx) => {
+    const x = hexPitch * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r) * 0.58;
+    const z = hexPitch * (1.5 * r) * 0.58;
+
+    const piston = new THREE.Mesh(actuatorGeo, matGoldMli);
+    piston.position.set(x, -0.14, z);
+    dmAssembly.add(piston);
+
+    const tile = new THREE.Mesh(hexGeo, matDmFacet);
+    tile.position.set(x, 0.05, z);
+    dmAssembly.add(tile);
+
+    dmSegments.push({ tile, piston, x, z, phase: idx * 0.68 });
+  });
+
+  // B. Shack-Hartmann Wavefront Sensor
+  const wfsGroup = new THREE.Group();
+  wfsGroup.position.set(2.25, 2.35, 1.15);
+  wfsGroup.lookAt(0.0, 2.55, 0.0);
+  labGroup.add(wfsGroup);
+
+  wfsGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 0.45), matDarkIron));
+  const wfsScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.96, 0.96),
+    new THREE.MeshBasicMaterial({
+      map: wfsTex,
+      transparent: true,
+      opacity: 0.95
+    })
+  );
+  wfsScreen.position.z = 0.24;
+  wfsGroup.add(wfsScreen);
+
+  // C. Dual Fast Steering Mirrors (FSM — Microradian PAT Lock)
+  const fsmMirrors = [];
+  [
+    { pos: [-2.15, 2.35, 1.10], aim: [0.0, 2.55, 0.0] },
+    { pos: [-1.85, 2.85, -1.65], aim: [-4.2, 2.6, -2.0] }
+  ].forEach((spec, idx) => {
+    const fsmRoot = new THREE.Group();
+    fsmRoot.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+    labGroup.add(fsmRoot);
+
+    const yoke = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.075, 8, 24), matSteel);
+    fsmRoot.add(yoke);
+
+    const mirrorGimbal = new THREE.Group();
+    const mirrorDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.09, 20), matPrimaryMirror);
+    mirrorDisc.rotation.x = Math.PI / 2;
+    mirrorGimbal.add(mirrorDisc);
+
+    const rim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.57, 0.035, 8, 24),
+      new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x34d399 : 0x38bdf8 })
+    );
+    mirrorGimbal.add(rim);
+
+    mirrorGimbal.lookAt(spec.aim[0] - spec.pos[0], spec.aim[1] - spec.pos[1], spec.aim[2] - spec.pos[2]);
+    fsmRoot.add(mirrorGimbal);
+    fsmMirrors.push({
+      gimbal: mirrorGimbal,
+      baseRx: mirrorGimbal.rotation.x,
+      baseRy: mirrorGimbal.rotation.y,
+      idx
+    });
+  });
+
+  // Internal 1,550 nm Optical Laser Path bouncing: FSM1 -> Deformable Mirror -> FSM2 -> Exit
+  const benchBeamPts = [
+    new THREE.Vector3(-2.15, 2.35, 1.10),
+    new THREE.Vector3( 0.00, 2.60, 0.00),
+    new THREE.Vector3(-1.85, 2.85, -1.65),
+    new THREE.Vector3(-4.20, 2.55, -2.20)
+  ];
+  const benchBeamMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending
+  });
+  labGroup.add(
+    new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(benchBeamPts), 24, 0.065, 8, false),
+      benchBeamMat
+    )
+  );
+
+  // Wavefront Feedback Telemetry Beam (WFS -> Deformable Mirror in emerald green)
+  const wfsBeamMat = new THREE.MeshBasicMaterial({
+    color: 0x34d399,
+    transparent: true,
+    opacity: 0.78,
+    blending: THREE.AdditiveBlending
+  });
+  labGroup.add(
+    new THREE.Mesh(
+      new THREE.TubeGeometry(
+        new THREE.LineCurve3(new THREE.Vector3(2.25, 2.35, 1.15), new THREE.Vector3(0.0, 2.60, 0.0)),
+        8,
+        0.045,
+        6,
+        false
+      ),
+      wfsBeamMat
+    )
+  );
+
+  const labLight = new THREE.PointLight(0x38bdf8, 2.2, 24, 1.8);
+  labLight.position.set(0, 3.2, 0);
+  labGroup.add(labLight);
+
+  const labFlareMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const labFlare = new THREE.Sprite(labFlareMat);
+  labFlare.position.set(0, 2.75, 0);
+  labFlare.scale.set(7.5, 7.5, 1.0);
+  labGroup.add(labFlare);
+
+  return {
+    labGroup,
+    dmSegments,
+    matDmFacet,
+    fsmMirrors,
+    benchBeamMat,
+    wfsBeamMat,
+    labLight,
+    labFlareMat
+  };
+}
+
+function buildRealisticOrbitalSpaceDataCenter({
+  matTitanium,
+  matWhiteAero,
+  matGoldMli,
+  matServerVault,
+  matSolar,
+  matRadiator,
+  glowTex
+}) {
+  const group = new THREE.Group();
+
+  // 1. Central Pressurized Core Spine & Docking Node
+  const coreSpine = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 11.2, 16), matWhiteAero);
+  coreSpine.rotation.z = Math.PI / 2;
+  group.add(coreSpine);
+
+  const centralHub = new THREE.Mesh(new THREE.OctahedronGeometry(2.9, 1), matGoldMli);
+  group.add(centralHub);
+
+  // 2. 4 Radial Pressurized Quantum Compute Vault Pods
+  const podGroup = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const ang = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const pod = new THREE.Group();
+    pod.position.set(0, Math.sin(ang) * 4.4, Math.cos(ang) * 4.4);
+
+    const tunnel = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.2, 12), matTitanium);
+    tunnel.position.set(0, -Math.sin(ang) * 1.4, -Math.cos(ang) * 1.4);
+    tunnel.rotation.x = Math.PI / 2 - ang;
+    pod.add(tunnel);
+
+    const vaultBody = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.72, 5.4, 12), matServerVault);
+    vaultBody.rotation.z = Math.PI / 2;
+    pod.add(vaultBody);
+
+    [-2.85, 2.85].forEach((xCap) => {
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.72, 0.55, 12), matGoldMli);
+      cap.rotation.z = Math.PI / 2;
+      cap.position.x = xCap;
+      pod.add(cap);
+    });
+
+    podGroup.add(pod);
+  }
+  group.add(podGroup);
+
+  // 3. Integrated Aerospace Main Truss Backbone (36m span)
+  const mainTruss = new THREE.Mesh(new THREE.BoxGeometry(34.0, 0.92, 0.92), matTitanium);
+  group.add(mainTruss);
+
+  for (let tx = -14; tx <= 14; tx += 4) {
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.28, 1.28), matGoldMli);
+    collar.position.set(tx, 0, 0);
+    group.add(collar);
+  }
+
+  // 4. 4 Massive Twin-Wing Photovoltaic Solar Arrays
+  [-1, 1].forEach((side) => {
+    const rotaryJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.5, 12), matGoldMli);
+    rotaryJoint.rotation.z = Math.PI / 2;
+    rotaryJoint.position.set(side * 12.2, 0, 0);
+    group.add(rotaryJoint);
+
+    [-4.6, 4.6].forEach((zOff) => {
+      const mast = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 8.8), matTitanium);
+      mast.position.set(side * 15.2, 0, zOff * 0.52);
+      group.add(mast);
+
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.09, 4.2), matSolar);
+      panel.position.set(side * 15.6, 0.12, zOff);
+      panel.rotation.x = 0.24;
+      group.add(panel);
+    });
+  });
+
+  // 5. 4 Angled White Ammonia Thermal Rejection Radiator Panels
+  [-1, 1].forEach((side) => {
+    [-1, 1].forEach((zSign) => {
+      const radPanel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.12, 6.2), matRadiator);
+      radPanel.position.set(side * 6.8, -1.8, zSign * 5.2);
+      radPanel.rotation.x = zSign * 0.42;
+      group.add(radPanel);
+    });
+  });
+
+  // 6. Port-Side OISL Optical Gimbal Transceiver Turret (NO floating heart on top!)
+  const oislTurret = new THREE.Group();
+  oislTurret.position.set(-5.8, -0.4, 0.0);
+  group.add(oislTurret);
+
+  const turretHousing = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 1.6, 12), matWhiteAero);
+  turretHousing.rotation.z = Math.PI / 2;
+  oislTurret.add(turretHousing);
+
+  const turretLens = new THREE.Mesh(
+    new THREE.SphereGeometry(0.86, 18, 14),
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd })
+  );
+  turretLens.position.x = -0.85;
+  oislTurret.add(turretLens);
+
+  const navBeaconMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.45,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const navBeacon = new THREE.Sprite(navBeaconMat);
+  navBeacon.position.set(-6.8, -0.4, 0.0);
+  navBeacon.scale.set(9.5, 9.5, 1.0);
+  group.add(navBeacon);
+
+  const dcLight = new THREE.PointLight(0x7dd3fc, 1.4, 34, 1.8);
+  dcLight.position.set(-6.0, 2.0, 4.0);
+  group.add(dcLight);
+
+  return { group, podGroup, oislTurret, navBeaconMat, dcLight };
+}
+
+function buildRealisticGatewaySatellite({ matTitanium, matGoldMli, matSolar, matPrimaryMirror, glowTex }) {
+  const sat = new THREE.Group();
+
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 2.05, 3.6, 6), matGoldMli);
+  sat.add(bus);
+
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(2.18, 0.11, 10, 32), matTitanium);
+  collar.rotation.x = Math.PI / 2;
+  sat.add(collar);
+
+  [-1, 1].forEach((side) => {
+    const boom = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.14), matTitanium);
+    boom.position.x = side * 2.8;
+    sat.add(boom);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.08, 2.5), matSolar);
+    wing.position.x = side * 7.2;
+    wing.rotation.x = 0.24;
+    sat.add(wing);
+  });
+
+  // Earth-Facing 1,550 nm Optical FSO Receiver Telescope (ZERO RF Parabolic Dish!)
+  const fsoRxBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.76, 1.75, 16), matTitanium);
+  fsoRxBarrel.position.set(0.0, -2.55, 0.0);
+  sat.add(fsoRxBarrel);
+
+  const fsoRxMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.12, 16), matPrimaryMirror);
+  fsoRxMirror.position.set(0.0, -3.38, 0.0);
+  sat.add(fsoRxMirror);
+
+  // PAT Optical Beacon Transceiver Pod
+  const patPod = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.85, 12), matTitanium);
+  patPod.position.set(1.25, -2.25, 0.35);
+  sat.add(patPod);
+
+  const patPodLens = new THREE.Mesh(
+    new THREE.SphereGeometry(0.26, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0x34d399 })
+  );
+  patPodLens.position.set(1.25, -2.72, 0.35);
+  sat.add(patPodLens);
+
+  // Port-Side OISL Inter-Satellite Laser Transceiver Head
+  const oislHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.68, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xdcf4ff })
+  );
+  oislHead.position.set(2.25, 0.35, 0);
+  sat.add(oislHead);
+
+  const beaconMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.65,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const beacon = new THREE.Sprite(beaconMat);
+  beacon.scale.set(9.0, 9.0, 1.0);
+  sat.add(beacon);
+
+  return { sat, beaconMat };
+}
+
+function buildOislRelaySatellite({ matTitanium, matGoldMli, matSolar, glowTex }) {
+  const sat = new THREE.Group();
+  sat.add(new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.05, 1.9, 6), matGoldMli));
+  [-1, 1].forEach((side) => {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.07, 1.25), matSolar);
+    wing.position.x = side * 3.0;
+    sat.add(wing);
+  });
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.65, 10), matTitanium);
+  lens.position.y = -1.1;
+  sat.add(lens);
+
+  const sp = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0x2dd4bf,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  sp.scale.set(4.8, 4.8, 1.0);
+  sat.add(sp);
+  return sat;
+}
+
+// ============================================================================
+// 5. VOLUMETRIC TSL OPTICAL BEAM & PAT BEACON LASER LINK HELPERS
+// ============================================================================
+function createVolumetricOpticalBeamLink({
+  startVec,
+  endVec,
+  radius = 1.65,
+  coreColorHex = 0x38bdf8,
+  flowDir = 1.0,
+  isMobile = false,
+  glowTex
+}) {
+  const group = new THREE.Group();
+  const dir = new THREE.Vector3().subVectors(endVec, startVec);
+  const len = Math.max(0.1, dir.length());
+  const mid = new THREE.Vector3().addVectors(startVec, endVec).multiplyScalar(0.5);
+  const quat = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    dir.clone().normalize()
+  );
+
+  const beamPivot = new THREE.Group();
+  beamPivot.position.copy(mid);
+  beamPivot.quaternion.copy(quat);
+  group.add(beamPivot);
+
+  const uTime = uniform(0.0);
+  const uPower = uniform(0.0);
+  const uFireMix = uniform(0.0);
+  const uFlowDir = uniform(flowDir);
+  const uCamLocal = uniform(new THREE.Vector3(0, 0, 5));
+
+  const tslBundle = createTslVolumetricBeamMaterial({
+    uTime,
+    uPower,
+    uFireMix,
+    uFlowDir,
+    uCamLocal,
+    coreColorHex,
+    isMobile
+  });
+
+  let volMesh = null;
+  if (tslBundle.isTsl && tslBundle.mat) {
+    const boxGeo = new THREE.BoxGeometry(2.0, 1.0, 2.0);
+    volMesh = new THREE.Mesh(boxGeo, tslBundle.mat);
+    volMesh.scale.set(radius, len, radius);
+    volMesh.frustumCulled = false;
+    volMesh.renderOrder = 4;
+    beamPivot.add(volMesh);
+  }
+
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: 0xf4fbff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const coreMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 0.09, radius * 0.09, len, 8, 1, true),
+    coreMat
+  );
+  coreMesh.renderOrder = 4;
+  beamPivot.add(coreMesh);
+
+  let fallbackGlowMat = null;
+  if (!volMesh) {
+    fallbackGlowMat = new THREE.MeshBasicMaterial({
+      color: coreColorHex,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      fog: false
+    });
+    const fbMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.42, radius * 0.42, len, 10, 1, true),
+      fallbackGlowMat
+    );
+    fbMesh.renderOrder = 4;
+    beamPivot.add(fbMesh);
+  }
+
+  const packetCount = isMobile ? 6 : 12;
+  const packets = [];
+  for (let i = 0; i < packetCount; i++) {
+    const spMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: coreColorHex,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const sp = new THREE.Sprite(spMat);
+    sp.scale.setScalar(0.0001);
+    sp.renderOrder = 5;
+    group.add(sp);
+    packets.push({ sp, mat: spMat, phase: i / packetCount, speed: 0.34 + (i % 3) * 0.06 });
+  }
+
+  const tmpPos = new THREE.Vector3();
+  const tmpCam = new THREE.Vector3();
+
+  return {
+    group,
+    update({ t, power, fireMix = 0.0, flowSign = flowDir, cameraPos }) {
+      const p = clamp01(power);
+      const fm = clamp01(fireMix);
+      group.scale.setScalar(p > 0.005 ? 1.0 : 0.0001);
+      if (p <= 0.005) return;
+
+      uTime.value = t;
+      uPower.value = p;
+      uFireMix.value = fm;
+      uFlowDir.value = flowSign;
+
+      if (volMesh && cameraPos) {
+        group.updateMatrixWorld(true);
+        volMesh.worldToLocal(tmpCam.copy(cameraPos));
+        uCamLocal.value.copy(tmpCam);
+      }
+
+      const flicker = 0.90 + 0.10 * Math.sin(t * 16.0);
+      coreMat.opacity = p * (volMesh ? 0.42 : 0.85) * flicker;
+      coreMat.color.setHex(fm > 0.45 ? 0xfff0cc : 0xf4fbff);
+      if (fallbackGlowMat) {
+        fallbackGlowMat.opacity = p * 0.32 * flicker;
+        fallbackGlowMat.color.setHex(fm > 0.45 ? 0xff7b24 : coreColorHex);
+      }
+
+      for (let i = 0; i < packets.length; i++) {
+        const pk = packets[i];
+        const rawU = (pk.phase + t * pk.speed) % 1.0;
+        const frac = flowSign >= 0 ? rawU : 1.0 - rawU;
+        tmpPos.lerpVectors(startVec, endVec, frac);
+        pk.sp.position.copy(tmpPos);
+        const env = Math.sin(frac * Math.PI);
+        const sz = radius * (1.55 + fm * 1.15) * (0.65 + env * 0.55);
+        pk.sp.scale.set(sz, sz, 1.0);
+        pk.mat.color.setHex(fm > 0.45 ? 0xffa94d : coreColorHex);
+        pk.mat.opacity = p * env * (volMesh ? 0.58 : 0.84);
+      }
+    }
+  };
+}
+
+function createPatBeaconLaserLink({ startVec, endVec, glowTex }) {
+  const group = new THREE.Group();
+  const dir = new THREE.Vector3().subVectors(endVec, startVec);
+  const len = Math.max(0.1, dir.length());
+  const mid = new THREE.Vector3().addVectors(startVec, endVec).multiplyScalar(0.5);
+  const quat = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    dir.clone().normalize()
+  );
+
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: 0xa7f3d0,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const sheathMat = new THREE.MeshBasicMaterial({
+    color: 0x10b981,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false
+  });
+
+  const rig = new THREE.Group();
+  rig.position.copy(mid);
+  rig.quaternion.copy(quat);
+  rig.add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 8, 1, true), coreMat));
+  rig.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, len, 10, 1, true), sheathMat));
+  rig.renderOrder = 4;
+  group.add(rig);
+
+  const lockPulses = [];
+  const ringGeo = new THREE.TorusGeometry(0.65, 0.032, 8, 28);
+  ringGeo.rotateX(Math.PI / 2);
+  for (let i = 0; i < 10; i++) {
+    const rMat = new THREE.MeshBasicMaterial({
+      color: 0x34d399,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const rMesh = new THREE.Mesh(ringGeo, rMat);
+    rMesh.quaternion.copy(quat);
+    group.add(rMesh);
+    lockPulses.push({ mesh: rMesh, mat: rMat, phase: i / 10 });
+  }
+
+  const targetLockSpriteMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x34d399,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const targetLockSprite = new THREE.Sprite(targetLockSpriteMat);
+  targetLockSprite.position.copy(endVec);
+  targetLockSprite.scale.set(5.5, 5.5, 1.0);
+  group.add(targetLockSprite);
+
+  const tmpPos = new THREE.Vector3();
+
+  return {
+    group,
+    update(t, power) {
+      const k = clamp01(power);
+      group.scale.setScalar(k > 0.005 ? 1.0 : 0.0001);
+      if (k <= 0.005) return;
+
+      const pulse = 0.85 + 0.15 * Math.sin(t * 22.0);
+      coreMat.opacity = k * 0.92 * pulse;
+      sheathMat.opacity = k * 0.26 * pulse;
+      targetLockSpriteMat.opacity = k * (0.65 + 0.25 * Math.sin(t * 14.0));
+
+      for (let i = 0; i < lockPulses.length; i++) {
+        const lp = lockPulses[i];
+        const frac = 1.0 - ((lp.phase + t * 0.42) % 1.0);
+        tmpPos.lerpVectors(startVec, endVec, frac);
+        lp.mesh.position.copy(tmpPos);
+        const env = Math.sin(frac * Math.PI);
+        lp.mesh.scale.setScalar(0.55 + (1.0 - frac) * 0.95);
+        lp.mat.opacity = k * env * 0.62;
+      }
+    }
+  };
+}
+
+// ============================================================================
+// 6. MAIN PURE-OPTICAL FSO SPACE TELECOM & ORBITAL DATA CENTER WORLD FACTORY
 // ============================================================================
 export function createSpaceDataCenter({ scene, glowTex, state }) {
+  void state;
   const isMobile =
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
   let isDisposed = false;
-  const dockBase = SPACE_CONSTANTS.DOCK_BASE;
+
+  const teleportBase = SPACE_CONSTANTS.TELEPORT_BASE;
+  const userHubPos = SPACE_CONSTANTS.USER_HUB_POS;
+  const gatewayPos = SPACE_CONSTANTS.GATEWAY_SAT_POS;
+  const dataCenterPos = SPACE_CONSTANTS.DATA_CENTER_POS;
+  const optEmitterWorld = SPACE_CONSTANTS.OPT_EMITTER_POS;
+  const beaconEmitterWorld = SPACE_CONSTANTS.BEACON_EMITTER_POS;
 
   const spaceGroup = new THREE.Group();
   spaceGroup.visible = true;
   scene.add(spaceGroup);
 
   // --------------------------------------------------------------------------
-  // 5A. Deep-Space Orbital Starfield & Unified-Sun Orbital Flare
+  // 6A. DEEP-SPACE SOFT BOKEH STARFIELD & UNIFIED ORBITAL SUN GLOW
+  //     (WebGPU-safe InstancedMesh — zero 1px point artifact!)
   // --------------------------------------------------------------------------
-  const starCount = isMobile ? 420 : 880;
-  const starGeo = new THREE.OctahedronGeometry(0.24, 0);
+  const starCount = isMobile ? 360 : 720;
+  const starGeo = new THREE.PlaneGeometry(1.45, 1.45);
   const starMat = new THREE.MeshBasicMaterial({
-    color: 0xe6f2ff,
+    map: glowTex,
+    color: 0xe2f2ff,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
     depthWrite: false,
     fog: false
   });
-  const starField = new THREE.InstancedMesh(starGeo, starMat, starCount);
-  starField.frustumCulled = false;
-
+  const starMesh = new THREE.InstancedMesh(starGeo, starMat, starCount);
+  starMesh.frustumCulled = false;
   const starDummy = new THREE.Object3D();
   for (let i = 0; i < starCount; i++) {
-    const theta = spaceHash2D(i, 1.3) * Math.PI * 2.0;
-    const phi = Math.acos(2.0 * spaceHash2D(i, 4.7) - 1.0);
-    const rad = 360.0 + spaceHash2D(i, 8.9) * 180.0;
-    starDummy.position.set(
-      dockBase.x + Math.sin(phi) * Math.cos(theta) * rad,
-      dockBase.y + Math.cos(phi) * rad,
-      dockBase.z - 60.0 + Math.sin(phi) * Math.sin(theta) * rad
-    );
-    starDummy.scale.setScalar(0.45 + spaceHash2D(i, 2.9) * 1.35);
+    const th = spaceHash2D(i, 1.3) * Math.PI * 2.0;
+    const ph = Math.acos(2.0 * spaceHash2D(i, 3.7) - 1.0);
+    const rad = 260.0 + spaceHash2D(i, 7.1) * 280.0;
+    const sx = Math.sin(ph) * Math.cos(th) * rad;
+    const sy = 160.0 + Math.cos(ph) * rad;
+    const sz = 115.0 + Math.sin(ph) * Math.sin(th) * rad;
+    starDummy.position.set(sx, sy, sz);
+    starDummy.lookAt(0, 155, 115);
+    starDummy.scale.setScalar(0.35 + spaceHash2D(i, 9.1) * 1.15);
     starDummy.updateMatrix();
-    starField.setMatrixAt(i, starDummy.matrix);
+    starMesh.setMatrixAt(i, starDummy.matrix);
   }
-  starField.instanceMatrix.needsUpdate = true;
-  spaceGroup.add(starField);
+  starMesh.instanceMatrix.needsUpdate = true;
+  spaceGroup.add(starMesh);
 
   const orbitalSunMat = new THREE.SpriteMaterial({
     map: glowTex,
-    color: 0xfff3de,
+    color: 0xffe4bc,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
   const orbitalSunSprite = new THREE.Sprite(orbitalSunMat);
-  orbitalSunSprite.position
-    .copy(dockBase)
-    .addScaledVector(MASTER_SUN_VEC, 340.0);
-  orbitalSunSprite.scale.set(92, 92, 1);
+  orbitalSunSprite.position.copy(dataCenterPos).addScaledVector(MASTER_SUN_VEC, 340.0);
+  orbitalSunSprite.scale.set(110.0, 110.0, 1.0);
   spaceGroup.add(orbitalSunSprite);
 
   // --------------------------------------------------------------------------
-  // 5B. 4K Real-Satellite Earth, Rotating Cloud Deck & Rayleigh Atmosphere Halo
-  //     Positioned cleanly beneath Launch Bay + Dynamic Clearance Guard so the
-  //     descending spacecraft NEVER intersects or clips the Earth's surface!
+  // 6B. 2K REAL-SATELLITE ESRI EARTH, CLOUD DECK & RAYLEIGH ATMOSPHERE HALO
+  //     Positioned cleanly below LEO Orbit (y=152..162) & fades in smoothly
+  //     as camera climbs up the 1,550 nm FSO beam above Everest (y > 72)!
   // --------------------------------------------------------------------------
-  const earthRadius = 210.0;
-  const earthBasePos = new THREE.Vector3(-18.0, -104.0, 118.0);
+  const uSpaceFade = uniform(0.0);
+  const earthRadius = 188.0;
+  const earthBasePos = new THREE.Vector3(6.0, -90.0, 102.0);
+
   const earthGroup = new THREE.Group();
   earthGroup.position.copy(earthBasePos);
+  earthGroup.scale.setScalar(0.0001);
   spaceGroup.add(earthGroup);
 
   const earthTexBundle = createSatelliteEarthTextures(isMobile);
-  const earthGeo = new THREE.SphereGeometry(earthRadius, isMobile ? 44 : 56, isMobile ? 28 : 36);
+
   const earthMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
     map: earthTexBundle.dayTex,
     roughnessMap: earthTexBundle.roughTex,
-    roughness: 0.92,
-    metalness: 0.04,
-    emissive: new THREE.Color(0x071428),
-    emissiveIntensity: 0.16,
-    fog: false
+    roughness: 0.86,
+    metalness: 0.06,
+    emissive: new THREE.Color(0x061326),
+    emissiveIntensity: 0.24,
+    transparent: true,
+    opacity: 0.0
   });
-
-  // Dedicated Axial Tilt Pivot: tilts North Pole (+Y) far back toward +Z (out of camera view)
-  // so Mount Everest / Himalayas (28°N, 87°E), Bay of Bengal & Thailand sit heroically
-  // directly beneath VALKYRIE X1's orbital descent — 100% eliminating the North Pole pinch circle!
-  const earthTiltPivot = new THREE.Group();
-  earthTiltPivot.rotation.set(1.36, 0.0, -0.08);
-  earthGroup.add(earthTiltPivot);
-
-  const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-  earthMesh.rotation.set(0.0, 0.05, 0.0);
-  earthTiltPivot.add(earthMesh);
-
-  const cloudMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.008, isMobile ? 36 : 48, isMobile ? 24 : 32),
-    new THREE.MeshStandardMaterial({
-      map: earthTexBundle.cloudTex,
-      transparent: true,
-      opacity: 0.62,
-      roughness: 0.90,
-      metalness: 0.0,
-      depthWrite: false,
-      fog: false
-    })
+  const earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius, isMobile ? 48 : 72, isMobile ? 32 : 48),
+    earthMat
   );
-  cloudMesh.rotation.copy(earthMesh.rotation);
-  earthTiltPivot.add(cloudMesh);
+  // Orient Himalayas / South Asia directly beneath the LEO constellation
+  earthMesh.rotation.set(0.42, -3.10, 0.08);
+  earthGroup.add(earthMesh);
 
-  const uSpaceFade = uniform(1.0);
+  const cloudMat = new THREE.MeshStandardMaterial({
+    map: earthTexBundle.cloudTex,
+    transparent: true,
+    opacity: 0.0,
+    roughness: 0.92,
+    depthWrite: false
+  });
+  const cloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius * 1.008, isMobile ? 40 : 56, isMobile ? 28 : 38),
+    cloudMat
+  );
+  earthGroup.add(cloudMesh);
+
   const innerLimbMat = createInnerSurfaceLimbMaterial(uSpaceFade, isMobile);
   if (innerLimbMat) {
     const innerLimbMesh = new THREE.Mesh(
       new THREE.SphereGeometry(earthRadius * 1.014, 48, 32),
       innerLimbMat
     );
-    innerLimbMesh.renderOrder = 1;
     earthGroup.add(innerLimbMesh);
   }
 
@@ -1449,573 +2146,448 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const atmoHaloMat = new THREE.MeshBasicMaterial({
     map: atmoHaloTex,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    side: THREE.DoubleSide,
     fog: false
   });
   const atmoHaloMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), atmoHaloMat);
   atmoHaloMesh.frustumCulled = false;
   atmoHaloMesh.renderOrder = 2;
+  atmoHaloMesh.scale.setScalar(0.0001);
   spaceGroup.add(atmoHaloMesh);
 
-  // Stream Real ESRI Satellite Earth Imagery (waits cleanly during Paper Airplane Prologue!)
-  async function hydrateEarthSatellite() {
-    const waitWhilePrologue = async () => {
-      while (!isDisposed && state && state.phase === 'paper_prologue') {
-        await new Promise((resolve) => setTimeout(resolve, 220));
-      }
-    };
+  // Non-blocking background hydration of Real ESRI World Imagery onto 2K Earth
+  (async () => {
     try {
-      await waitWhilePrologue();
-      if (isDisposed) return;
-
-      // Fast global Zoom 2 pass immediately during Pearl Ceramic Gate
-      await streamEsriEarthZoom(earthTexBundle.dayCv, earthTexBundle.dayTex, 2, () => isDisposed);
-      if (isDisposed) return;
-      await waitWhilePrologue();
-
-      // Global Zoom 3 pass for sharp continents & oceans
-      await streamEsriEarthZoom(earthTexBundle.dayCv, earthTexBundle.dayTex, 3, () => isDisposed);
-      if (isDisposed) return;
-      await waitWhilePrologue();
-
-      // Update ocean specular roughness map once real imagery arrives
-      updateEarthRoughnessFromSatellite(
+      const z2 = await streamEsriEarthZoom(
         earthTexBundle.dayCv,
-        earthTexBundle.roughCv,
-        earthTexBundle.roughTex
+        earthTexBundle.dayTex,
+        2,
+        () => isDisposed
       );
-
-      // Regional Asia / Himalayas / Thailand Zoom 4 detail pass on Desktop Ultra
-      if (!isMobile && (!state || state.ultra)) {
-        await waitWhilePrologue();
-        if (isDisposed) return;
+      if (z2 > 0 && !isDisposed) {
+        updateEarthRoughnessFromSatellite(
+          earthTexBundle.dayCv,
+          earthTexBundle.roughCv,
+          earthTexBundle.roughTex
+        );
+      }
+      if (!isMobile && !isDisposed) {
         await streamEsriEarthZoom(
           earthTexBundle.dayCv,
           earthTexBundle.dayTex,
-          4,
+          3,
           () => isDisposed,
-          [40, 145],
-          [-15, 60]
+          [40, 140],
+          [-10, 58]
         );
       }
-    } catch (err) {
-      console.warn('[spaceDataCenter] ESRI Earth streaming notice:', err);
-    }
-  }
-  hydrateEarthSatellite();
+    } catch (_) {}
+  })();
 
-  // --------------------------------------------------------------------------
-  // 5C. IMAX 65MM ORBITAL SPACE DATA CENTER — LAUNCH BAY 01 ARCHITECTURE
-  //     • Machined Octagonal Titanium Bulkhead Ribs & Pressurized Airlock Ring
-  //     • 3D Recessed Quantum Server Vaults behind Tinted Architectural Glass
-  //       + Brushed Cryogenic Liquid-Cooling Manifolds & Pinpoint Telemetry LEDs
-  //     • Reflective Carbon-Composite Deck + Recessed Magnetic Catapult Trench
-  //       with Sequential Animated Precision Runway Guide Pulses
-  //     • Articulated 3D Hydraulic Docking Gantry Arms (zero floating blocks!)
-  //     • Overhead Studio Light Coffers + Soft Volumetric Hangar Light Shafts
-  // --------------------------------------------------------------------------
-  const bayGroup = new THREE.Group();
-  bayGroup.position.copy(dockBase);
-  spaceGroup.add(bayGroup);
+  // Shared Aerospace & Observatory Optical PBR Textures & Materials
+  const padTex = createWeatheredConcretePadTextures();
+  const primaryMirrorTex = createPrimaryMirrorTexture();
+  const wfsTex = createWavefrontSensorTexture();
+  const mliTex = createGoldMliFoilTextures();
+  const solarTex = createSolarArrayTexture();
+  const radiatorTex = createOrbitalRadiatorTexture();
+  const serverTex = createOrbitalServerVaultTextures();
 
-  const serverTexBundle = createImaxServerRackTextures();
-  const deckTexBundle = createImaxDeckTextures();
-
-  const matTitaniumRib = new THREE.MeshStandardMaterial({
-    color: 0x263244,
-    roughness: 0.34,
-    metalness: 0.86,
-    envMapIntensity: 1.15,
-    fog: false
-  });
-  const matDarkBulkhead = new THREE.MeshStandardMaterial({
-    color: 0x0d1522,
-    roughness: 0.48,
-    metalness: 0.72,
-    envMapIntensity: 0.88,
-    fog: false
-  });
-  const matInconelJoint = new THREE.MeshStandardMaterial({
-    color: 0x3b495e,
-    roughness: 0.28,
-    metalness: 0.90,
-    envMapIntensity: 1.22,
-    fog: false
-  });
-  const matCryoPipe = new THREE.MeshStandardMaterial({
-    color: 0x8ea4be,
-    roughness: 0.22,
-    metalness: 0.92,
-    envMapIntensity: 1.30,
-    fog: false
-  });
-  const matDeckSurface = new THREE.MeshStandardMaterial({
+  const matConcretePad = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    map: deckTexBundle.albedoTex,
-    roughnessMap: deckTexBundle.roughTex,
-    roughness: 0.82,
-    metalness: 0.46,
-    envMapIntensity: 1.05,
-    fog: false
+    map: padTex.albedoTex,
+    bumpMap: padTex.bumpTex,
+    bumpScale: 0.08,
+    roughness: 0.86,
+    metalness: 0.14
+  });
+  const matSteel = new THREE.MeshStandardMaterial({
+    color: 0x5c6d82,
+    roughness: 0.36,
+    metalness: 0.82
+  });
+  const matDarkIron = new THREE.MeshStandardMaterial({
+    color: 0x1a2433,
+    roughness: 0.44,
+    metalness: 0.78
+  });
+  const matPrimaryMirror = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    map: primaryMirrorTex,
+    roughness: 0.06,
+    metalness: 0.94,
+    clearcoat: 1.0,
+    side: THREE.DoubleSide
+  });
+  const matDomeWhite = new THREE.MeshStandardMaterial({
+    color: 0xeaf1f8,
+    roughness: 0.30,
+    metalness: 0.26,
+    side: THREE.DoubleSide
+  });
+  const matGoldMli = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: mliTex.albedoTex,
+    bumpMap: mliTex.bumpTex,
+    bumpScale: 0.06,
+    roughness: 0.28,
+    metalness: 0.90
+  });
+  const matSolar = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: solarTex,
+    roughness: 0.20,
+    metalness: 0.78,
+    side: THREE.DoubleSide
+  });
+  const matRadiator = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: radiatorTex,
+    roughness: 0.38,
+    metalness: 0.34,
+    side: THREE.DoubleSide
   });
   const matServerVault = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    map: serverTexBundle.albedoTex,
-    bumpMap: serverTexBundle.bumpTex,
-    bumpScale: 0.025,
+    map: serverTex.albedoTex,
     emissive: new THREE.Color(0xffffff),
-    emissiveMap: serverTexBundle.emissiveTex,
+    emissiveMap: serverTex.emissiveTex,
     emissiveIntensity: 1.45,
-    roughness: 0.40,
-    metalness: 0.68,
-    envMapIntensity: 0.95,
-    fog: false
+    roughness: 0.36,
+    metalness: 0.70
   });
-  const matVaultGlass = new THREE.MeshPhysicalMaterial({
-    color: 0x7ab8e8,
-    roughness: 0.08,
-    metalness: 0.12,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
-    transparent: true,
-    opacity: 0.16,
-    depthWrite: false,
-    fog: false
-  });
-  const matStudioDiffuser = new THREE.MeshBasicMaterial({
-    color: 0xe6f4ff,
-    fog: false
-  });
-  const matAccentAmber = new THREE.MeshBasicMaterial({
-    color: 0xf59e0b,
-    fog: false
-  });
-  const matAccentCyan = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    fog: false
-  });
-
-  // 1. Reflective Split Carbon-Titanium Launch Deck + Recessed Central Catapult Trench
-  const deckShoulderGeo = new THREE.BoxGeometry(3.65, 0.28, 19.6);
-  [-3.52, 3.52].forEach((sx) => {
-    const shoulder = new THREE.Mesh(deckShoulderGeo, matDeckSurface);
-    shoulder.position.set(sx, -1.26, -1.2);
-    bayGroup.add(shoulder);
-
-    // Beveled brushed-titanium catapult rail shoulder trim
-    const railEdge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 19.4), matInconelJoint);
-    railEdge.position.set(Math.sign(sx) * 1.70, -1.10, -1.2);
-    bayGroup.add(railEdge);
-
-    // Sleek 2.5cm optical edge guide hairline along magnetic rail
-    const railHairline = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.018, 19.2), matAccentCyan);
-    railHairline.position.set(Math.sign(sx) * 1.62, -1.07, -1.2);
-    bayGroup.add(railHairline);
-  });
-
-  // Recessed central magnetic catapult trench floor
-  const trenchFloor = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.20, 19.6), matDarkBulkhead);
-  trenchFloor.position.set(0.0, -1.42, -1.2);
-  bayGroup.add(trenchFloor);
-
-  // Central machined magnetic induction stator spine
-  const statorSpine = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 19.0), matTitaniumRib);
-  statorSpine.position.set(0.0, -1.28, -1.2);
-  bayGroup.add(statorSpine);
-
-  // Sequential Precision Catapult Runway Guide Pulses (recessed thin optical strips!)
-  const catapultPulses = [];
-  const pulseGeo = new THREE.BoxGeometry(1.18, 0.016, 0.065);
-  for (let r = 0; r < 14; r++) {
-    const pMat = new THREE.MeshBasicMaterial({
-      color: 0x7dd3fc,
-      transparent: true,
-      opacity: 0.35,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false
-    });
-    const strip = new THREE.Mesh(pulseGeo, pMat);
-    strip.position.set(0.0, -1.22, 6.8 - r * 1.24);
-    bayGroup.add(strip);
-    catapultPulses.push({ mat: pMat, idx: r });
-  }
-
-  // 2. Sculpted Chamfered Ceiling Canopy + Architectural Overhead Light Coffers
-  const deckCeiling = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.32, 19.6), matDarkBulkhead);
-  deckCeiling.position.set(0.0, 4.18, -1.2);
-  bayGroup.add(deckCeiling);
-
-  const cofferHousingGeo = new THREE.BoxGeometry(4.8, 0.22, 1.15);
-  const cofferLightGeo = new THREE.PlaneGeometry(4.2, 0.42);
-  const lightShaftSprites = [];
-
-  for (let lb = 0; lb < 4; lb++) {
-    const lz = 4.2 - lb * 4.1;
-    const housing = new THREE.Mesh(cofferHousingGeo, matTitaniumRib);
-    housing.position.set(0.0, 3.96, lz);
-    bayGroup.add(housing);
-
-    const diffuser = new THREE.Mesh(cofferLightGeo, matStudioDiffuser);
-    diffuser.rotation.x = Math.PI / 2;
-    diffuser.position.set(0.0, 3.84, lz);
-    bayGroup.add(diffuser);
-
-    // Subtle soft volumetric downward studio light haze beneath each ceiling coffer
-    const shaftMat = new THREE.SpriteMaterial({
-      map: glowTex,
-      color: 0xbce6ff,
-      transparent: true,
-      opacity: 0.13,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false
-    });
-    const shaft = new THREE.Sprite(shaftMat);
-    shaft.position.set(0.0, 2.35, lz);
-    shaft.scale.set(5.4, 3.4, 1.0);
-    bayGroup.add(shaft);
-    lightShaftSprites.push(shaftMat);
-  }
-
-  // 3. 3D Recessed Quantum Server Vaults + Tinted Glass Doors + Cryo-Coolant Pipes
-  const vaultBackGeo = new THREE.BoxGeometry(0.45, 4.65, 18.8);
-  const vaultGlassGeo = new THREE.PlaneGeometry(18.2, 4.35);
-  const cryoPipeGeo = new THREE.CylinderGeometry(0.055, 0.055, 18.8, 10);
-  cryoPipeGeo.rotateX(Math.PI / 2);
-
-  [-1, 1].forEach((side) => {
-    // Deep recessed 3D Quantum Server Wall (PBR bump + fine pinpoint emissive LEDs)
-    const vaultWall = new THREE.Mesh(vaultBackGeo, matServerVault);
-    vaultWall.position.set(side * 5.25, 1.22, -1.2);
-    bayGroup.add(vaultWall);
-
-    // Architectural tinted glass enclosure in front of the server blades
-    const glassPanel = new THREE.Mesh(vaultGlassGeo, matVaultGlass);
-    glassPanel.position.set(side * 4.86, 1.22, -1.2);
-    glassPanel.rotation.y = -side * (Math.PI / 2);
-    bayGroup.add(glassPanel);
-
-    // Upper & Lower brushed-stainless cryogenic liquid-cooling manifolds
-    const pipeTop = new THREE.Mesh(cryoPipeGeo, matCryoPipe);
-    pipeTop.position.set(side * 4.78, 3.42, -1.2);
-    bayGroup.add(pipeTop);
-
-    const pipeBot = new THREE.Mesh(cryoPipeGeo, matCryoPipe);
-    pipeBot.position.set(side * 4.78, -0.78, -1.2);
-    bayGroup.add(pipeBot);
-
-    // Diagonal chamfered upper & lower hangar wall haunches (octagonal spaceship feel!)
-    const upperChamfer = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.24, 19.4), matDarkBulkhead);
-    upperChamfer.position.set(side * 4.55, 3.74, -1.2);
-    upperChamfer.rotation.z = side * 0.62;
-    bayGroup.add(upperChamfer);
-
-    const lowerBaseboard = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 19.4), matTitaniumRib);
-    lowerBaseboard.position.set(side * 4.92, -0.96, -1.2);
-    bayGroup.add(lowerBaseboard);
-  });
-
-  // 4. 6 Massive Machined-Titanium Structural Bulkhead Arch Ribs (True 3D Architectural Rhythm)
-  const ribZList = [6.0, 2.8, -0.4, -3.6, -6.8, -9.8];
-  const pillarGeo = new THREE.BoxGeometry(0.54, 4.95, 0.42);
-  const beamGeo = new THREE.BoxGeometry(10.2, 0.44, 0.46);
-  const haunchGeo = new THREE.BoxGeometry(1.55, 0.36, 0.44);
-
-  for (let ri = 0; ri < ribZList.length; ri++) {
-    const rz = ribZList[ri];
-    const isPortalRib = ri === ribZList.length - 1;
-    const ribMat = isPortalRib ? matInconelJoint : matTitaniumRib;
-
-    [-1, 1].forEach((side) => {
-      const pillar = new THREE.Mesh(pillarGeo, ribMat);
-      pillar.position.set(side * 4.82, 1.32, rz);
-      bayGroup.add(pillar);
-
-      const haunch = new THREE.Mesh(haunchGeo, ribMat);
-      haunch.position.set(side * 4.25, 3.45, rz);
-      haunch.rotation.z = side * 0.68;
-      bayGroup.add(haunch);
-
-      // Precision recessed amber/cyan micro-beacon on each structural rib
-      const microBeacon = new THREE.Mesh(
-        new THREE.BoxGeometry(0.03, 0.16, 0.06),
-        ri % 2 === 0 ? matAccentCyan : matAccentAmber
-      );
-      microBeacon.position.set(side * 4.53, 0.42, rz);
-      bayGroup.add(microBeacon);
-    });
-
-    const topBeam = new THREE.Mesh(beamGeo, ribMat);
-    topBeam.position.set(0.0, 3.88, rz);
-    bayGroup.add(topBeam);
-  }
-
-  // 5. Heavy Pressurized Airlock Aperture Frame at z = -9.9 (Frames 4K Earth Heroically!)
-  const airlockTopLintel = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.92, 0.65), matDarkBulkhead);
-  airlockTopLintel.position.set(0.0, 3.55, -9.95);
-  bayGroup.add(airlockTopLintel);
-
-  const airlockSill = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.34, 0.72), matInconelJoint);
-  airlockSill.position.set(0.0, -1.24, -10.0);
-  bayGroup.add(airlockSill);
-
-  [-1, 1].forEach((side) => {
-    const blastDoorTooth = new THREE.Mesh(new THREE.BoxGeometry(0.88, 5.2, 0.56), matDarkBulkhead);
-    blastDoorTooth.position.set(side * 4.58, 1.25, -10.05);
-    bayGroup.add(blastDoorTooth);
-
-    const airlockTrim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 4.4, 0.08), matAccentAmber);
-    airlockTrim.position.set(side * 4.12, 1.25, -9.76);
-    bayGroup.add(airlockTrim);
-  });
-
-  // Frameless Laser-Etched Architectural Glass Header spanning the Upper Airlock Lintel
-  const bannerTex = createLaunchBayBannerTexture();
-  const bannerMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(7.8, 1.32),
-    new THREE.MeshBasicMaterial({
-      map: bannerTex,
-      transparent: true,
-      opacity: 0.94,
-      depthWrite: false,
-      fog: false
-    })
-  );
-  bannerMesh.position.set(0.0, 2.52, -9.62);
-  bayGroup.add(bannerMesh);
-
-  // 6. Articulated 3D Titanium Hydraulic Docking Gantry Arms (Replaces cheap floating cyan blocks!)
-  const launchClamps = [];
-  [-1, 1].forEach((side) => {
-    const armRoot = new THREE.Group();
-    armRoot.position.set(side * 3.85, -1.12, 1.05);
-    bayGroup.add(armRoot);
-
-    // Heavy bolted deck pedestal
-    const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.44, 1.12), matDarkBulkhead);
-    pedestal.position.set(0.0, 0.22, 0.0);
-    armRoot.add(pedestal);
-
-    // Angled articulated titanium gantry boom reaching inward toward Valkyrie
-    const boom = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.24, 0.42), matTitaniumRib);
-    boom.position.set(-side * 0.52, 0.62, 0.0);
-    boom.rotation.z = -side * 0.22;
-    armRoot.add(boom);
-
-    // Brushed stainless hydraulic actuator piston
-    const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.96, 10), matCryoPipe);
-    piston.position.set(-side * 0.36, 0.40, 0.24);
-    piston.rotation.z = side * 0.96;
-    armRoot.add(piston);
-
-    // Precision magnetic clamp jaw & tiny amber/cyan telemetry indicator
-    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.56), matInconelJoint);
-    jaw.position.set(-side * 1.10, 0.72, 0.0);
-    armRoot.add(jaw);
-
-    const statusStrip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.06), matAccentAmber);
-    statusStrip.position.set(-side * 1.24, 0.72, 0.22);
-    armRoot.add(statusStrip);
-
-    const lockLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.32), matAccentCyan);
-    lockLed.position.set(-side * 1.24, 0.72, -0.05);
-    armRoot.add(lockLed);
-
-    launchClamps.push({ group: armRoot, side, baseX: side * 3.85 });
-  });
-
-  // 7. Dedicated IMAX Theatrical Hangar Lighting (Illuminates 3D Ribs, Server Vaults & Valkyrie!)
-  const bayOverheadLight = new THREE.PointLight(0xd8eeff, 2.2, 22.0, 1.5);
-  bayOverheadLight.position.set(0.0, 3.25, 0.6);
-  bayGroup.add(bayOverheadLight);
-
-  const bayTrenchLight = new THREE.PointLight(0x38bdf8, 1.35, 16.0, 1.7);
-  bayTrenchLight.position.set(0.0, -0.82, 0.2);
-  bayGroup.add(bayTrenchLight);
-
-  const bayWarmAccentLight = new THREE.PointLight(0xffb870, 0.85, 18.0, 1.8);
-  bayWarmAccentLight.position.set(0.0, 1.85, -7.8);
-  bayGroup.add(bayWarmAccentLight);
 
   // --------------------------------------------------------------------------
-  // 5D. HYBRID IMAX 3D RAYMARCHED VOLUMETRIC REAL FIRE RE-ENTRY SYSTEM
-  //     • Desktop WebGPU: 12-Step Volumetric Belly Bow-Shock Fire + 14-Step
-  //       Volumetric AoA-Tracked Trailing Real Fire-Wake (Beer-Lambert Self-Absorption!)
-  //     • Mobile Fallback: Lightweight Conformal Windward Shell + Wake Tube
-  //     • Complemented by 3D Velocity-Aligned Flame Ribbons & 110 Micro-Ember Sparks
+  // 6C. REAL-WORLD HIGH-ALTITUDE CLEAR-SKY OPTICAL GROUND STATION (OGS)
+  //     + SUBTERRANEAN 1,550 nm FIBER BACKBONE + ADAPTIVE OPTICS & PAT LAB
+  //     (ZERO RF Parabolic Dishes, ZERO Phased Array, ZERO RF Cloud Bank!)
+  // --------------------------------------------------------------------------
+  const groundGroup = new THREE.Group();
+  groundGroup.visible = true;
+  spaceGroup.add(groundGroup);
+
+  const teleportGroup = new THREE.Group();
+  teleportGroup.position.copy(teleportBase);
+  groundGroup.add(teleportGroup);
+
+  const rockApron = new THREE.Mesh(
+    new THREE.CylinderGeometry(19.5, 29.0, 10.5, 16),
+    new THREE.MeshStandardMaterial({ color: 0x3b485b, roughness: 0.92, metalness: 0.08 })
+  );
+  rockApron.position.y = -5.6;
+  teleportGroup.add(rockApron);
+
+  const mainDeck = new THREE.Mesh(new THREE.CylinderGeometry(18.8, 19.6, 0.9, 16), matConcretePad);
+  mainDeck.position.y = -0.25;
+  teleportGroup.add(mainDeck);
+
+  for (let p = 0; p < 12; p++) {
+    const a = (p / 12) * Math.PI * 2;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.6, 0.95), matDarkIron);
+    post.position.set(Math.cos(a) * 18.8, -1.2, Math.sin(a) * 18.8);
+    post.rotation.y = -a;
+    teleportGroup.add(post);
+  }
+
+  const opsBuilding = new THREE.Mesh(new THREE.BoxGeometry(9.2, 2.9, 4.4), matDarkIron);
+  opsBuilding.position.set(-2.0, 1.45, -12.8);
+  teleportGroup.add(opsBuilding);
+
+  const opsRoofTrim = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 4.8), matSteel);
+  opsRoofTrim.position.set(-2.0, 2.95, -12.8);
+  teleportGroup.add(opsRoofTrim);
+
+  // Atmospheric Turbulence Monitoring Lidar Mast (measures Cn² seeing conditions)
+  const lidarMast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 7.6, 8), matSteel);
+  lidarMast.position.set(-13.2, 3.8, -3.5);
+  teleportGroup.add(lidarMast);
+  const lidarHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 12, 10),
+    new THREE.MeshBasicMaterial({ color: 0x34d399 })
+  );
+  lidarHead.position.set(-13.2, 7.8, -3.5);
+  teleportGroup.add(lidarHead);
+
+  // HERO OPTICAL GROUND STATION (OGS) OBSERVATORY DOME & PRIMARY MIRROR TELESCOPE
+  const heroOgs = buildHeroOpticalGroundStationTelescope({
+    matDomeWhite,
+    matSteel,
+    matDarkIron,
+    matPrimaryMirror,
+    matGoldMli,
+    glowTex
+  });
+  heroOgs.ogsGroup.position.set(-2.5, 0.2, -1.0);
+  teleportGroup.add(heroOgs.ogsGroup);
+
+  // GLASS-WALLED ADAPTIVE OPTICS (DEFORMABLE MIRROR) & PAT (FAST STEERING MIRRORS) LAB
+  const aoPatLab = buildAdaptiveOpticsAndPatLab({
+    matSteel,
+    matDarkIron,
+    matGoldMli,
+    matPrimaryMirror,
+    wfsTex,
+    glowTex
+  });
+  aoPatLab.labGroup.position.set(9.4, 0.2, 4.2);
+  teleportGroup.add(aoPatLab.labGroup);
+
+  // Pressurized Coudé Optical Relay Conduit carrying pre-corrected 1,550 nm beam -> OGS Dome
+  const coudeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(5.2, 2.6, 2.2),
+    new THREE.Vector3(2.4, 2.4, 0.8),
+    new THREE.Vector3(-0.2, 2.4, -0.4)
+  ]);
+  const coudeOuter = new THREE.Mesh(
+    new THREE.TubeGeometry(coudeCurve, 18, 0.42, 10, false),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xbae6fd,
+      roughness: 0.12,
+      metalness: 0.20,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false
+    })
+  );
+  teleportGroup.add(coudeOuter);
+
+  const coudeBeamMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending
+  });
+  teleportGroup.add(new THREE.Mesh(new THREE.TubeGeometry(coudeCurve, 18, 0.14, 8, false), coudeBeamMat));
+
+  // MEDICAL USER HUB + SUBTERRANEAN 1,550 nm FIBER-OPTIC BACKBONE TRUNKS -> AO/PAT LAB
+  const userHubGroup = new THREE.Group();
+  userHubGroup.position.copy(userHubPos);
+  userHubGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(4.0, 5.2, 1.4, 8), matDarkIron));
+  const userCoreBuilding = new THREE.Mesh(
+    new THREE.BoxGeometry(4.8, 3.6, 4.8),
+    new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.55,
+      roughness: 0.22,
+      metalness: 0.72
+    })
+  );
+  userCoreBuilding.position.y = 2.4;
+  userHubGroup.add(userCoreBuilding);
+
+  const userHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(4.6, 0.11, 8, 36),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+  );
+  userHalo.rotation.x = Math.PI / 2;
+  userHalo.position.y = 0.85;
+  userHubGroup.add(userHalo);
+  groundGroup.add(userHubGroup);
+
+  const aoLabWorldEntry = SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(0, 1.1, 0));
+  const fiberCurves = [
+    new THREE.CatmullRomCurve3([
+      userHubPos.clone().add(new THREE.Vector3(0, 1.0, 0)),
+      new THREE.Vector3(-28.0, 17.8, 154.0),
+      new THREE.Vector3(-8.0, 21.0, 140.0),
+      aoLabWorldEntry
+    ]),
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-72.0, 12.0, 118.0),
+      new THREE.Vector3(-34.0, 19.2, 124.0),
+      SPACE_CONSTANTS.OGS_DOME_POS.clone().add(new THREE.Vector3(0, 1.0, 0))
+    ]),
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(64.0, 14.0, 156.0),
+      new THREE.Vector3(34.0, 20.4, 140.0),
+      aoLabWorldEntry
+    ])
+  ];
+
+  const fiberTubeMats = [];
+  const fiberPackets = [];
+  fiberCurves.forEach((curve, cIdx) => {
+    const fMat = new THREE.MeshBasicMaterial({
+      color: cIdx === 0 ? 0x38bdf8 : 0x0ea5e9,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    groundGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 44, cIdx === 0 ? 0.24 : 0.15, 8, false), fMat));
+    fiberTubeMats.push(fMat);
+
+    const pCount = cIdx === 0 ? 14 : 6;
+    for (let k = 0; k < pCount; k++) {
+      const spMat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const sp = new THREE.Sprite(spMat);
+      sp.scale.setScalar(0.0001);
+      groundGroup.add(sp);
+      fiberPackets.push({ curve, sp, mat: spMat, phase: k / pCount, speed: 0.34 + (k % 3) * 0.05 });
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // 6D. ORBITAL CONSTELLATION: ALL-OPTICAL GATEWAY SATELLITE, OISL RELAYS &
+  //     MODULAR SPACE DATA CENTER (ZERO RF DISH & ZERO CRYSTAL HEART ON TOP!)
+  // --------------------------------------------------------------------------
+  const gateway = buildRealisticGatewaySatellite({
+    matTitanium: matSteel,
+    matGoldMli,
+    matSolar,
+    matPrimaryMirror,
+    glowTex
+  });
+  gateway.sat.position.copy(gatewayPos);
+  spaceGroup.add(gateway.sat);
+
+  const orbitalDataCenter = buildRealisticOrbitalSpaceDataCenter({
+    matTitanium: matSteel,
+    matWhiteAero: matDomeWhite,
+    matGoldMli,
+    matServerVault,
+    matSolar,
+    matRadiator,
+    glowTex
+  });
+  orbitalDataCenter.group.position.copy(dataCenterPos);
+  spaceGroup.add(orbitalDataCenter.group);
+
+  const relayCoords = [
+    new THREE.Vector3(-48.0, 166.0, 92.0),
+    new THREE.Vector3(  6.0, 178.0, 82.0),
+    new THREE.Vector3( 56.0, 158.0, 134.0)
+  ];
+  const relaySats = relayCoords.map((pos, idx) => {
+    const s = buildOislRelaySatellite({ matTitanium: matSteel, matGoldMli, matSolar, glowTex });
+    s.position.copy(pos);
+    s.lookAt(dataCenterPos);
+    spaceGroup.add(s);
+    return { mesh: s, basePos: pos.clone(), phase: idx * 1.8 };
+  });
+
+  // --------------------------------------------------------------------------
+  // 6E. PURE OPTICAL FSO LINKS: PAT BEACON LASER + 1,550 nm VOLUMETRIC UPLINK
+  //     + OISL INTER-SATELLITE MESH + VOLUMETRIC REAL-FIRE RETURN DOWNLINK!
+  // --------------------------------------------------------------------------
+  const patBeaconLink = createPatBeaconLaserLink({
+    startVec: beaconEmitterWorld,
+    endVec: gatewayPos.clone().add(new THREE.Vector3(1.25, -2.72, 0.35)),
+    glowTex
+  });
+  spaceGroup.add(patBeaconLink.group);
+
+  const opticalUplink = createVolumetricOpticalBeamLink({
+    startVec: optEmitterWorld,
+    endVec: gatewayPos.clone().add(new THREE.Vector3(0.0, -3.38, 0.0)),
+    radius: 1.85,
+    coreColorHex: 0x38bdf8,
+    flowDir: 1.0,
+    isMobile,
+    glowTex
+  });
+  spaceGroup.add(opticalUplink.group);
+
+  const primaryOislLink = createVolumetricOpticalBeamLink({
+    startVec: gatewayPos.clone().add(new THREE.Vector3(2.25, 0.35, 0)),
+    endVec: dataCenterPos.clone().add(new THREE.Vector3(-6.6, -0.4, 0)),
+    radius: 1.55,
+    coreColorHex: 0x2dd4bf,
+    flowDir: 1.0,
+    isMobile,
+    glowTex
+  });
+  spaceGroup.add(primaryOislLink.group);
+
+  const oislMeshLinks = [
+    [gatewayPos, relayCoords[0]],
+    [relayCoords[0], relayCoords[1]],
+    [relayCoords[1], dataCenterPos],
+    [dataCenterPos, relayCoords[2]],
+    [relayCoords[2], gatewayPos]
+  ].map(([a, b], idx) => {
+    const lk = createVolumetricOpticalBeamLink({
+      startVec: a,
+      endVec: b,
+      radius: 0.72,
+      coreColorHex: idx % 2 === 0 ? 0x38bdf8 : 0x2dd4bf,
+      flowDir: 1.0,
+      isMobile,
+      glowTex
+    });
+    spaceGroup.add(lk.group);
+    return lk;
+  });
+
+  const returnDownlinkShaft = createVolumetricOpticalBeamLink({
+    startVec: dataCenterPos.clone().add(new THREE.Vector3(-6.4, -0.6, 0)),
+    endVec: SPACE_CONSTANTS.EVEREST_RETURN_ENTRY,
+    radius: 2.35,
+    coreColorHex: 0x38bdf8,
+    flowDir: 1.0,
+    isMobile,
+    glowTex
+  });
+  spaceGroup.add(returnDownlinkShaft.group);
+
+  // --------------------------------------------------------------------------
+  // 6F. IMAX 3D RAYMARCHED VOLUMETRIC REAL-FIRE ATMOSPHERIC RETURN HEAD
+  //     (Wraps the Return Photonic Pulse plunging from Orbit -> Mount Everest!)
   // --------------------------------------------------------------------------
   const reentryRig = new THREE.Group();
   reentryRig.visible = true;
   reentryRig.scale.setScalar(0.0001);
   scene.add(reentryRig);
 
-  const hullFireGroup = new THREE.Group();
-  reentryRig.add(hullFireGroup);
+  const uReturnFireTime = uniform(0.0);
+  const uReturnFireHeat = uniform(0.0);
+  const uReturnFireCam = uniform(new THREE.Vector3(0, 0, 5));
 
-  const wakeAnchorGroup = new THREE.Group();
-  reentryRig.add(wakeAnchorGroup);
-
-  const uFireTime = uniform(0.0);
-  const uFireHeat = uniform(0.0);
-  const uWakeStr = uniform(0.0);
-  const uWakeTail = uniform(0.0);
-  const uBellyCamLocal = uniform(new THREE.Vector3(0, 0, 5));
-  const uWakeCamLocal = uniform(new THREE.Vector3(0, 0, 5));
-
-  const volBellyBundle = createTslVolumetricBellyFireMaterial(
-    uFireTime,
-    uFireHeat,
-    uBellyCamLocal,
-    isMobile
-  );
-  const volWakeBundle = createTslVolumetricWakeFireMaterial(
-    uFireTime,
-    uWakeStr,
-    uWakeTail,
-    uWakeCamLocal,
+  const volReturnFireBundle = createTslVolumetricReturnFireHeadMaterial(
+    uReturnFireTime,
+    uReturnFireHeat,
+    uReturnFireCam,
     isMobile
   );
 
-  let volBellyFireMesh = null;
-  let volWakeFireMesh = null;
-
-  if (volBellyBundle.isTsl && volBellyBundle.mat) {
-    const bellyBoxGeo = new THREE.BoxGeometry(5.30, 1.51, 5.00);
-    bellyBoxGeo.translate(0.0, -0.395, 0.25);
-    volBellyFireMesh = new THREE.Mesh(bellyBoxGeo, volBellyBundle.mat);
-    volBellyFireMesh.frustumCulled = false;
-    volBellyFireMesh.renderOrder = 4;
-    volBellyFireMesh.scale.setScalar(0.0001);
-    hullFireGroup.add(volBellyFireMesh);
+  let volReturnFireMesh = null;
+  if (volReturnFireBundle.isTsl && volReturnFireBundle.mat) {
+    const headBox = new THREE.BoxGeometry(7.6, 6.4, 24.8);
+    headBox.translate(0, 0, -9.6);
+    volReturnFireMesh = new THREE.Mesh(headBox, volReturnFireBundle.mat);
+    volReturnFireMesh.frustumCulled = false;
+    volReturnFireMesh.renderOrder = 5;
+    volReturnFireMesh.scale.setScalar(0.0001);
+    reentryRig.add(volReturnFireMesh);
   }
 
-  if (volWakeBundle.isTsl && volWakeBundle.mat) {
-    const wakeBoxGeo = new THREE.BoxGeometry(9.60, 8.20, 28.00);
-    wakeBoxGeo.translate(0.0, 0.65, -13.30);
-    volWakeFireMesh = new THREE.Mesh(wakeBoxGeo, volWakeBundle.mat);
-    volWakeFireMesh.frustumCulled = false;
-    volWakeFireMesh.renderOrder = 4;
-    volWakeFireMesh.scale.setScalar(0.0001);
-    wakeAnchorGroup.add(volWakeFireMesh);
-  }
-
-  const useVolumetricFire = Boolean(volBellyFireMesh && volWakeFireMesh);
-
-  // Mobile Fallback Materials & Meshes
-  const wakeFallbackTex = createContinuousWakeFallbackTex();
-  const wakeFallbackMat = new THREE.MeshBasicMaterial({
-    map: wakeFallbackTex,
-    color: 0xff7e26,
+  const leadFlareMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0xfff5db,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
     depthWrite: false,
     fog: false
   });
-  const bellyFallbackMat = new THREE.MeshBasicMaterial({
-    map: wakeFallbackTex,
-    color: 0xff6e1a,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    fog: false
-  });
+  const leadFlare = new THREE.Sprite(leadFlareMat);
+  leadFlare.position.set(0, 0, 1.4);
+  leadFlare.renderOrder = 5;
+  reentryRig.add(leadFlare);
 
-  const fireBellyShellMesh = new THREE.Mesh(createWindwardBellyShellGeo(), bellyFallbackMat);
-  fireBellyShellMesh.renderOrder = 4;
-  fireBellyShellMesh.scale.setScalar(0.0001);
-  hullFireGroup.add(fireBellyShellMesh);
-
-  let wakeMobileFallbackMesh = null;
-  if (!useVolumetricFire) {
-    wakeMobileFallbackMesh = new THREE.Mesh(
-      createContinuousWakeTubeGeo(26.0, 1.22, 0.56, 2.05),
-      wakeFallbackMat
-    );
-    wakeMobileFallbackMesh.position.set(0, 0.10, 0.18);
-    wakeMobileFallbackMesh.renderOrder = 4;
-    wakeMobileFallbackMesh.scale.setScalar(0.0001);
-    wakeAnchorGroup.add(wakeMobileFallbackMesh);
-  }
-
-  const noseHeatMat = new THREE.SpriteMaterial({
-    map: glowTex,
-    color: 0xffd284,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    fog: false,
-    depthWrite: false
-  });
-  const noseHeatSprite = new THREE.Sprite(noseHeatMat);
-  noseHeatSprite.position.set(0, -0.10, 1.98);
-  noseHeatSprite.scale.set(0.46, 0.24, 1);
-  noseHeatSprite.renderOrder = 4;
-  hullFireGroup.add(noseHeatSprite);
-
-  const atmoHeatBloomMat = new THREE.SpriteMaterial({
-    map: glowTex,
-    color: 0xff6b1c,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    fog: false,
-    depthWrite: false
-  });
-  const atmoHeatBloom = new THREE.Sprite(atmoHeatBloomMat);
-  atmoHeatBloom.position.set(0, -0.46, -0.25);
-  atmoHeatBloom.renderOrder = 3;
-  hullFireGroup.add(atmoHeatBloom);
-
-  // 3D Airflow-Aligned Belly Flame Ribbons (ZERO vertical hanging red sprites!)
-  const flameRibbonTex = createStreamwiseFlameRibbonTexture();
-  const flameRibbonCount = isMobile ? 22 : 36;
-  const flameRibbonGeo = createCrossedAirflowRibbonGeo(0.22);
-  const flameRibbonMat = new THREE.MeshBasicMaterial({
-    map: flameRibbonTex,
-    color: 0xff9236,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    fog: false,
-    depthWrite: false
-  });
-  const bellyFlameMesh = new THREE.InstancedMesh(flameRibbonGeo, flameRibbonMat, flameRibbonCount);
-  bellyFlameMesh.frustumCulled = false;
-  bellyFlameMesh.renderOrder = 4;
-  bellyFlameMesh.scale.setScalar(0.0001);
-  reentryRig.add(bellyFlameMesh);
-
-  const flameRibbonSeeds = [];
-  for (let i = 0; i < flameRibbonCount; i++) {
-    const side = i % 2 === 0 ? 1 : -1;
-    const spanT = spaceHash2D(i, 3.1);
-    flameRibbonSeeds.push({
-      phase: i / flameRibbonCount,
-      speed: 2.6 + spaceHash2D(i, 4.7) * 1.9,
-      // Spawn strictly from windward outer wing edges & underside belly (never slicing over canopy!)
-      shipX: side * (0.48 + spanT * 1.38),
-      shipY: -0.18 - spaceHash2D(i, 6.3) * 0.16,
-      shipZ: 0.72 - spanT * 2.15,
-      len: 1.75 + spaceHash2D(i, 8.9) * 2.45,
-      width: 0.52 + spaceHash2D(i, 2.3) * 0.65,
-      driftOut: side * (0.34 + spaceHash2D(i, 7.1) * 0.52),
-      roll: spaceHash2D(i, 5.9) * Math.PI
-    });
-  }
-
-  // 110 3D Velocity-Aligned Micro-Ember Sparks
   const emberTex = createMicroEmberStreakTexture();
-  const emberCount = isMobile ? 56 : 110;
-  const emberGeo = createCrossedAirflowRibbonGeo(0.048);
+  const emberCount = isMobile ? 48 : 96;
+  const emberGeo = createCrossedEmberGeo(0.052);
   const emberMat = new THREE.MeshBasicMaterial({
     map: emberTex,
     color: 0xffc66e,
@@ -2023,96 +2595,44 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    fog: false,
-    depthWrite: false
+    depthWrite: false,
+    fog: false
   });
-  const emberInstancedMesh = new THREE.InstancedMesh(emberGeo, emberMat, emberCount);
-  emberInstancedMesh.frustumCulled = false;
-  emberInstancedMesh.renderOrder = 5;
-  emberInstancedMesh.scale.setScalar(0.0001);
-  reentryRig.add(emberInstancedMesh);
+  const emberMesh = new THREE.InstancedMesh(emberGeo, emberMat, emberCount);
+  emberMesh.frustumCulled = false;
+  emberMesh.renderOrder = 5;
+  emberMesh.scale.setScalar(0.0001);
+  reentryRig.add(emberMesh);
 
   const emberSeeds = [];
   for (let e = 0; e < emberCount; e++) {
-    const side = e % 2 === 0 ? 1 : -1;
-    const spanT = spaceHash2D(e, 1.9);
+    const a = spaceHash2D(e, 2.3) * Math.PI * 2;
+    const r = 0.25 + spaceHash2D(e, 6.7) * 1.35;
     emberSeeds.push({
       phase: e / emberCount,
-      speed: 1.55 + spaceHash2D(e, 3.7) * 1.75,
-      // Spawn from windward belly & swept wing flanks so sparks sweep around & below the hull!
-      shipX: side * (0.42 + spanT * 1.48),
-      shipY: -0.20 - spaceHash2D(e, 7.3) * 0.18,
-      shipZ: 0.68 - spanT * 2.25,
-      spreadX: side * (0.55 + spaceHash2D(e, 4.1) * 2.35),
-      spreadY: -0.35 + (spaceHash2D(e, 8.3) - 0.55) * 1.8,
-      len: 1.4 + spaceHash2D(e, 9.7) * 2.6,
-      width: 0.52 + spaceHash2D(e, 2.1) * 0.62,
-      ang: spaceHash2D(e, 5.1) * Math.PI * 2.0
+      speed: 1.65 + spaceHash2D(e, 4.1) * 1.75,
+      sx: Math.cos(a) * r,
+      sy: Math.sin(a) * r,
+      spreadX: Math.cos(a) * (0.8 + spaceHash2D(e, 8.3) * 2.1),
+      spreadY: Math.sin(a) * (0.8 + spaceHash2D(e, 5.9) * 1.9),
+      len: 1.6 + spaceHash2D(e, 9.1) * 2.8,
+      w: 0.55 + spaceHash2D(e, 1.7) * 0.60,
+      ang: a
     });
   }
+
   const instDummy = new THREE.Object3D();
-
-  const vaporTex = createVaporClusterTexture();
-  const vaporCount = isMobile ? 16 : 28;
-  const vaporClusters = [];
-  for (let v = 0; v < vaporCount; v++) {
-    const ang = (v / vaporCount) * Math.PI * 2.0;
-    const vMat = new THREE.SpriteMaterial({
-      map: vaporTex,
-      color: 0xe6f4ff,
-      transparent: true,
-      opacity: 0.0,
-      depthWrite: false,
-      fog: false
-    });
-    const sp = new THREE.Sprite(vMat);
-    sp.position.set(Math.cos(ang) * 4.4, Math.sin(ang) * 3.6, -1.2);
-    sp.renderOrder = 4;
-    reentryRig.add(sp);
-    vaporClusters.push({ sprite: sp, mat: vMat, ang });
-  }
-
   const alignDummy = new THREE.Object3D();
   const tmpVelNorm = new THREE.Vector3();
-  const tmpDroneQuat = new THREE.Quaternion();
-  const tmpTailInVel = new THREE.Vector3();
-  const tmpSpawnVel = new THREE.Vector3();
-  const tmpVolCamLocal = new THREE.Vector3();
+  const tmpVolCam = new THREE.Vector3();
+  const tmpFiberPos = new THREE.Vector3();
   const tmpCamToEarth = new THREE.Vector3();
   const tmpSunProj = new THREE.Vector3();
   const tmpHaloUp = new THREE.Vector3();
   const tmpHaloBasis = new THREE.Matrix4();
 
-  /**
-   * Maintains safe orbital altitude clearance beneath Valkyrie throughout the
-   * entire descent so the spacecraft NEVER intersects or clips the Earth sphere!
-   */
-  function updateEarthPositionWithClearance(dronePos, plunge) {
-    const p = Math.max(0.0, Math.min(1.0, plunge || 0.0));
-    earthGroup.position.set(
-      earthBasePos.x,
-      earthBasePos.y - p * 74.0,
-      earthBasePos.z - p * 44.0
-    );
-
-    if (dronePos) {
-      const minDist = earthRadius + 28.0;
-      const dx = dronePos.x - earthGroup.position.x;
-      const dy = dronePos.y - earthGroup.position.y;
-      const dz = dronePos.z - earthGroup.position.z;
-      const horizSq = dx * dx + dz * dz;
-      const minDistSq = minDist * minDist;
-      if (horizSq < minDistSq) {
-        const reqDy = Math.sqrt(minDistSq - horizSq);
-        if (dy < reqDy) {
-          earthGroup.position.y = dronePos.y - reqDy;
-        }
-      }
-    }
-  }
-
-  function updateEarthAtmosphere(cameraPos, sf) {
-    if (!cameraPos || sf <= 0.01) {
+  function updateEarthAtmosphere(cameraPos, earthVis) {
+    if (!cameraPos || earthVis <= 0.01) {
       atmoHaloMesh.scale.setScalar(0.0001);
       atmoHaloMat.opacity = 0.0;
       return;
@@ -2148,43 +2668,47 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     const planeHalfSize = horizonRadius / 0.76;
     atmoHaloMesh.scale.set(planeHalfSize, planeHalfSize, 1.0);
-    atmoHaloMat.opacity = 0.92 * sf;
+    atmoHaloMat.opacity = 0.92 * earthVis;
   }
 
   // --------------------------------------------------------------------------
-  // 5E. LIFECYCLE CONTROLLERS (100% API-COMPATIBLE WITH main.js)
+  // 6G. LIFECYCLE CONTROLLERS (100% API-COMPATIBLE + PURE 1,550 nm FSO PIPELINE)
   // --------------------------------------------------------------------------
-  function updateIdle({ dt, t, cameraPos, chargeProgress }) {
+  function updateIdle({ dt, t, cameraPos, chargeProgress = 0.5 }) {
     spaceGroup.scale.setScalar(1.0);
+    groundGroup.scale.setScalar(1.0);
     reentryRig.scale.setScalar(0.0001);
-    bayGroup.position.copy(dockBase);
+
+    const camY = cameraPos ? cameraPos.y : 140.0;
+    const earthVis = clamp01((camY - 72.0) / 36.0);
+    earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     earthGroup.position.copy(earthBasePos);
+    earthMat.opacity = earthVis;
+    cloudMat.opacity = earthVis * 0.68;
 
-    // Articulated hydraulic docking gantry arms engaged cleanly around Valkyrie
-    for (let c = 0; c < launchClamps.length; c++) {
-      const lc = launchClamps[c];
-      lc.group.position.x = lc.baseX + lc.side * (chargeProgress * 0.08);
-      lc.group.rotation.y = 0.0;
+    heroOgs.telescopePivot.lookAt(gatewayPos);
+    heroOgs.domePivot.rotation.y = Math.atan2(
+      gatewayPos.x - SPACE_CONSTANTS.OGS_DOME_POS.x,
+      gatewayPos.z - SPACE_CONSTANTS.OGS_DOME_POS.z
+    );
+
+    for (let i = 0; i < aoPatLab.dmSegments.length; i++) {
+      const seg = aoPatLab.dmSegments[i];
+      const disp = Math.sin(t * 2.4 + seg.phase) * 0.045;
+      seg.tile.position.y = 0.05 + disp;
+      seg.tile.rotation.x = Math.cos(t * 2.1 + seg.phase) * 0.06;
+      seg.tile.rotation.z = Math.sin(t * 1.9 + seg.phase) * 0.06;
+      seg.piston.scale.y = 1.0 + disp * 2.2;
     }
 
-    // Smooth sequential runway guide pulse wave along the recessed catapult trench
-    for (let p = 0; p < catapultPulses.length; p++) {
-      const wave = 0.5 + 0.5 * Math.sin(t * 4.2 - p * 0.65);
-      catapultPulses[p].mat.opacity = 0.14 + Math.pow(wave, 3.0) * (0.35 + chargeProgress * 0.42);
-    }
-
-    bayOverheadLight.intensity = 2.15 + chargeProgress * 0.35;
-    bayTrenchLight.intensity = 1.15 + chargeProgress * 0.55;
-    bayWarmAccentLight.intensity = 0.85;
-    for (let ls = 0; ls < lightShaftSprites.length; ls++) {
-      lightShaftSprites[ls].opacity = 0.12 + chargeProgress * 0.03;
-    }
-
+    orbitalDataCenter.podGroup.rotation.x = t * 0.08;
     earthMesh.rotation.y += dt * 0.008;
     cloudMesh.rotation.y += dt * 0.013;
-    uSpaceFade.value = 1.0;
-    updateEarthAtmosphere(cameraPos, 1.0);
-    orbitalSunMat.opacity = 0.52 + chargeProgress * 0.10;
+
+    uSpaceFade.value = earthVis;
+    updateEarthAtmosphere(cameraPos, earthVis);
+    orbitalSunMat.opacity = (0.52 + chargeProgress * 0.10) * earthVis;
+    starMat.opacity = 0.80 * earthVis;
   }
 
   function updateLaunch({
@@ -2194,63 +2718,179 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     dronePos,
     droneQuat,
     velDir,
-    clampRetract,
-    plungeProgress,
-    reentryHeat,
-    meteorTail,
-    sonicShock,
-    reentryBackdrop,
-    snowWindIntensity,
-    cloudBreach,
-    spaceFade
+    clampRetract = 0.0,
+    plungeProgress = 0.0,
+    reentryHeat = 0.0,
+    meteorTail = 0.0,
+    sonicShock = 0.0,
+    reentryBackdrop = 0.0,
+    snowWindIntensity = 0.0,
+    cloudBreach = 0.0,
+    spaceFade = 1.0,
+    // Explicit 1,550 nm FSO Space Telecom power envelopes (from cameraDirector)
+    fiberPower,
+    aoPatPower,
+    modPower,
+    beaconPower,
+    uplinkPower,
+    oislPower,
+    returnBeamPower
   }) {
+    void clampRetract;
+    void sonicShock;
     void reentryBackdrop;
     void snowWindIntensity;
     void cloudBreach;
 
-    const sf = Math.max(0.0, Math.min(1.0, spaceFade || 0.0));
-    const clampR = Math.max(0.0, Math.min(1.0, clampRetract || 0.0));
+    const sf = clamp01(spaceFade);
+    const pProg = clamp01(plungeProgress);
+    const heat = clamp01(reentryHeat);
+    const mTail = clamp01(meteorTail);
+
+    const fPow = typeof fiberPower === 'number' ? clamp01(fiberPower) : clamp01(1.0 - pProg * 1.4);
+    const aoPow =
+      typeof aoPatPower === 'number'
+        ? clamp01(aoPatPower)
+        : typeof modPower === 'number'
+          ? clamp01(modPower)
+          : clamp01(0.45 + (1.0 - pProg) * 0.55);
+    const bPow = typeof beaconPower === 'number' ? clamp01(beaconPower) : clamp01(aoPow * 0.85 + pProg * 0.35);
+    const uPow = typeof uplinkPower === 'number' ? clamp01(uplinkPower) : clamp01(0.5 + pProg * 0.5);
+    const oPow = typeof oislPower === 'number' ? clamp01(oislPower) : clamp01((pProg - 0.12) * 1.8);
+    const retPow =
+      typeof returnBeamPower === 'number'
+        ? clamp01(returnBeamPower)
+        : clamp01(Math.max(heat, mTail));
 
     spaceGroup.scale.setScalar(sf > 0.01 ? 1.0 : 0.0001);
-    uSpaceFade.value = sf;
-    updateEarthPositionWithClearance(dronePos, plungeProgress);
-    updateEarthAtmosphere(cameraPos, sf);
-    orbitalSunMat.opacity = 0.56 * sf;
-    starMat.opacity = 0.80 * sf;
+    groundGroup.scale.setScalar(sf > 0.01 ? 1.0 : 0.0001);
 
-    // Retract and swing open the 3D hydraulic docking gantry arms on catapult release
-    for (let c = 0; c < launchClamps.length; c++) {
-      const lc = launchClamps[c];
-      lc.group.position.x = lc.baseX + lc.side * (clampR * 0.95);
-      lc.group.rotation.y = lc.side * (clampR * 0.58);
-    }
-
-    // High-speed electromagnetic catapult chase pulses rushing toward the open space portal!
-    for (let p = 0; p < catapultPulses.length; p++) {
-      const wave = 0.5 + 0.5 * Math.sin(t * 14.5 - p * 0.82);
-      catapultPulses[p].mat.opacity = (0.18 + Math.pow(wave, 2.4) * 0.78) * sf;
-    }
-
-    // Fade local hangar lights cleanly as Valkyrie exits into Low Earth Orbit
-    const bayLightFade = sf * Math.max(0.0, 1.0 - (plungeProgress || 0.0) * 2.4);
-    bayOverheadLight.intensity = 2.45 * bayLightFade;
-    bayTrenchLight.intensity = 1.65 * bayLightFade;
-    bayWarmAccentLight.intensity = 0.85 * bayLightFade;
-    for (let ls = 0; ls < lightShaftSprites.length; ls++) {
-      lightShaftSprites[ls].opacity = 0.14 * bayLightFade;
-    }
-
+    // 1. Altitude-Gated 2K Earth Curvature & Rayleigh Halo (zero clipping with OGS terrain!)
+    const camY = cameraPos ? cameraPos.y : 140.0;
+    const earthVis = clamp01((camY - 72.0) / 36.0) * sf;
+    earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
+    earthGroup.position.set(
+      earthBasePos.x,
+      earthBasePos.y - pProg * 42.0,
+      earthBasePos.z - pProg * 24.0
+    );
+    earthMat.opacity = earthVis;
+    cloudMat.opacity = earthVis * 0.68;
     earthMesh.rotation.y += dt * 0.009;
     cloudMesh.rotation.y += dt * 0.014;
+    uSpaceFade.value = earthVis;
+    updateEarthAtmosphere(cameraPos, earthVis);
+    orbitalSunMat.opacity = 0.56 * earthVis;
+    starMat.opacity = 0.84 * earthVis;
 
-    const heat = Math.max(0.0, Math.min(1.0, reentryHeat || 0.0));
-    const mTail = Math.max(0.0, Math.min(1.0, meteorTail || 0.0));
-    const shock = Math.max(0.0, Math.min(1.0, sonicShock || 0.0));
+    // 2. Subterranean 1,550 nm Optical Fiber Backbone & Medical User Hub
+    userHalo.rotation.z = t * 1.1;
+    const fiberVis = Math.max(fPow, retPow * 0.55) * sf;
+    for (let i = 0; i < fiberTubeMats.length; i++) {
+      fiberTubeMats[i].opacity = fiberVis * (i === 0 ? 0.85 : 0.55);
+    }
+    for (let i = 0; i < fiberPackets.length; i++) {
+      const pk = fiberPackets[i];
+      const u = (pk.phase + t * pk.speed) % 1.0;
+      pk.curve.getPointAt(u, tmpFiberPos);
+      pk.sp.position.copy(tmpFiberPos);
+      const env = Math.sin(u * Math.PI);
+      const sz = fiberVis > 0.02 ? 2.4 + env * 1.6 : 0.0001;
+      pk.sp.scale.set(sz, sz, 1.0);
+      pk.mat.opacity = fiberVis * env * 0.88;
+    }
 
-    uFireTime.value = t;
-    uFireHeat.value = heat;
+    // 3. Hero OGS Observatory Telescope + Adaptive Optics Deformable Mirror + PAT FSMs
+    heroOgs.telescopePivot.lookAt(gatewayPos);
+    heroOgs.domePivot.rotation.y = Math.atan2(
+      gatewayPos.x - SPACE_CONSTANTS.OGS_DOME_POS.x,
+      gatewayPos.z - SPACE_CONSTANTS.OGS_DOME_POS.z
+    );
 
-    if (dronePos && (heat > 0.01 || mTail > 0.01 || shock > 0.01)) {
+    const optEnergy = Math.max(aoPow, uPow);
+    const dmAmp = 0.045 + optEnergy * 0.145;
+    const dmFreq = 2.6 + optEnergy * 5.8;
+    for (let i = 0; i < aoPatLab.dmSegments.length; i++) {
+      const seg = aoPatLab.dmSegments[i];
+      const wave =
+        Math.sin(t * dmFreq + seg.x * 2.4 + seg.phase) * 0.65 +
+        Math.cos(t * (dmFreq * 1.35) + seg.z * 2.8 - seg.phase * 0.7) * 0.35;
+      const disp = wave * dmAmp;
+      seg.tile.position.y = 0.05 + disp;
+      seg.tile.rotation.x = Math.cos(t * dmFreq * 0.9 + seg.phase) * (0.08 + optEnergy * 0.18);
+      seg.tile.rotation.z = Math.sin(t * dmFreq * 1.1 - seg.phase) * (0.08 + optEnergy * 0.18);
+      seg.piston.scale.y = Math.max(0.45, 1.0 + disp * 2.6);
+    }
+    aoPatLab.matDmFacet.emissiveIntensity = (0.35 + optEnergy * 1.15) * sf;
+
+    for (let f = 0; f < aoPatLab.fsmMirrors.length; f++) {
+      const fsm = aoPatLab.fsmMirrors[f];
+      const jitter = 0.045 + optEnergy * 0.085;
+      fsm.gimbal.rotation.x = fsm.baseRx + Math.sin(t * 19.0 + fsm.idx * 2.1) * jitter;
+      fsm.gimbal.rotation.y = fsm.baseRy + Math.cos(t * 23.0 - fsm.idx * 1.7) * jitter;
+    }
+
+    aoPatLab.benchBeamMat.opacity = (0.22 + optEnergy * 0.76) * sf;
+    aoPatLab.wfsBeamMat.opacity = (0.20 + Math.max(aoPow, bPow) * 0.76) * sf;
+    aoPatLab.labLight.intensity = (1.1 + optEnergy * 2.8) * sf;
+    aoPatLab.labFlareMat.opacity = (0.16 + optEnergy * 0.45) * sf;
+    coudeBeamMat.opacity = (0.20 + optEnergy * 0.78) * sf;
+
+    heroOgs.optFlareMat.opacity = uPow * sf * (0.72 + 0.22 * Math.sin(t * 11.0));
+    heroOgs.beaconFlareMat.opacity = bPow * sf * (0.65 + 0.25 * Math.sin(t * 15.0));
+
+    // 4. All-Optical Gateway Satellite, OISL Relays & Modular Space Data Center
+    gateway.sat.rotation.y = Math.sin(t * 0.32) * 0.14;
+    gateway.beaconMat.opacity = (0.35 + Math.max(bPow, uPow, oPow) * 0.55) * sf;
+    orbitalDataCenter.podGroup.rotation.x = t * (0.06 + oPow * 0.18);
+    orbitalDataCenter.navBeaconMat.opacity = (0.30 + Math.max(oPow, retPow) * 0.65) * sf;
+    orbitalDataCenter.navBeaconMat.color.setHex(retPow > 0.35 ? 0xff9e3d : 0x38bdf8);
+    orbitalDataCenter.dcLight.intensity = (1.2 + Math.max(oPow, retPow) * 1.8) * sf;
+
+    for (let i = 0; i < relaySats.length; i++) {
+      const rs = relaySats[i];
+      rs.mesh.position.y = rs.basePos.y + Math.sin(t * 0.75 + rs.phase) * 1.1;
+    }
+
+    // 5. PAT Beacon Laser, 1,550 nm Volumetric FSO Uplink, OISL & Volumetric Fire Return
+    patBeaconLink.update(t, bPow * sf);
+    opticalUplink.update({
+      t,
+      power: uPow * sf,
+      fireMix: 0.0,
+      flowSign: 1.0,
+      cameraPos
+    });
+    primaryOislLink.update({
+      t,
+      power: oPow * sf,
+      fireMix: retPow * 0.35,
+      flowSign: retPow > 0.5 ? -1.0 : 1.0,
+      cameraPos
+    });
+    for (let i = 0; i < oislMeshLinks.length; i++) {
+      oislMeshLinks[i].update({
+        t,
+        power: oPow * 0.82 * sf,
+        fireMix: 0.0,
+        flowSign: 1.0,
+        cameraPos
+      });
+    }
+    returnDownlinkShaft.update({
+      t,
+      power: retPow * sf,
+      fireMix: Math.min(1.0, heat * 1.15 + retPow * 0.35),
+      flowSign: 1.0,
+      cameraPos
+    });
+
+    // 6. IMAX 3D Volumetric Real-Fire Return Energy Head Plunging Toward Mount Everest!
+    const activeReturnFire = Math.max(heat, retPow * 0.85, mTail);
+    uReturnFireTime.value = t;
+    uReturnFireHeat.value = activeReturnFire;
+
+    if (dronePos && activeReturnFire > 0.015) {
       reentryRig.scale.setScalar(1.0);
       reentryRig.position.copy(dronePos);
 
@@ -2264,186 +2904,57 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         reentryRig.quaternion.copy(droneQuat);
       }
 
-      if (droneQuat) {
-        tmpDroneQuat.copy(droneQuat);
-        hullFireGroup.quaternion
-          .copy(reentryRig.quaternion)
-          .invert()
-          .multiply(tmpDroneQuat);
-      } else {
-        hullFireGroup.quaternion.identity();
-      }
-
-      tmpTailInVel.set(0, -0.16, -1.42).applyQuaternion(hullFireGroup.quaternion);
-      wakeAnchorGroup.position.copy(tmpTailInVel);
-
-      const hSq = heat * heat;
-      const flicker = 0.91 + 0.09 * Math.sin(t * 27.0);
-      const wakeStrength = Math.max(heat * 0.92, mTail);
-      uWakeStr.value = wakeStrength;
-      uWakeTail.value = mTail;
-
-      if (useVolumetricFire) {
-        fireBellyShellMesh.scale.setScalar(0.0001);
-        volBellyFireMesh.scale.setScalar(heat > 0.01 ? 1.0 : 0.0001);
-        volWakeFireMesh.scale.setScalar(wakeStrength > 0.01 ? 1.0 : 0.0001);
-
+      if (volReturnFireMesh) {
+        volReturnFireMesh.scale.setScalar(1.0);
         if (cameraPos) {
           reentryRig.updateMatrixWorld(true);
-          if (heat > 0.01) {
-            volBellyFireMesh.worldToLocal(tmpVolCamLocal.copy(cameraPos));
-            uBellyCamLocal.value.copy(tmpVolCamLocal);
-          }
-          if (wakeStrength > 0.01) {
-            volWakeFireMesh.worldToLocal(tmpVolCamLocal.copy(cameraPos));
-            uWakeCamLocal.value.copy(tmpVolCamLocal);
-          }
+          volReturnFireMesh.worldToLocal(tmpVolCam.copy(cameraPos));
+          uReturnFireCam.value.copy(tmpVolCam);
         }
-      } else {
-        fireBellyShellMesh.scale.set(
-          1.0 + heat * 0.06,
-          1.0 + heat * 0.12,
-          1.0 + heat * 0.04
+      }
+
+      const flk = 0.88 + 0.12 * Math.sin(t * 28.0);
+      leadFlare.scale.setScalar((3.4 + activeReturnFire * 3.8) * flk);
+      leadFlareMat.opacity = Math.min(0.88, activeReturnFire * 0.85 * flk);
+
+      emberMesh.scale.setScalar(1.0);
+      emberMat.opacity = Math.min(0.78, activeReturnFire * 0.74);
+      const wakeSpan = 18.0 + activeReturnFire * 12.0;
+
+      for (let e = 0; e < emberCount; e++) {
+        const em = emberSeeds[e];
+        const lp = (em.phase + t * em.speed) % 1.0;
+        const lifeSc = Math.sin(lp * Math.PI);
+        instDummy.position.set(
+          em.sx + em.spreadX * lp,
+          em.sy + em.spreadY * lp,
+          1.2 - lp * wakeSpan
         );
-        bellyFallbackMat.opacity = Math.min(0.42, hSq * 0.40);
-      }
-
-      noseHeatSprite.scale.set(
-        (0.42 + heat * 0.16) * flicker,
-        (0.22 + heat * 0.10) * flicker,
-        1
-      );
-      noseHeatMat.opacity = Math.min(0.18, 0.16 * hSq * flicker);
-
-      atmoHeatBloom.scale.set(
-        (1.65 + heat * 0.65) * flicker,
-        (0.68 + heat * 0.28) * flicker,
-        1
-      );
-      atmoHeatBloomMat.opacity = Math.min(0.09, 0.085 * hSq);
-
-      if (heat > 0.02) {
-        bellyFlameMesh.scale.setScalar(1.0);
-        flameRibbonMat.opacity = Math.min(
-          useVolumetricFire ? 0.24 : 0.52,
-          hSq * (useVolumetricFire ? 0.22 : 0.50)
+        instDummy.rotation.set(0, 0, em.ang);
+        instDummy.scale.set(
+          em.w * (0.55 + lifeSc * 0.65),
+          em.w * (0.55 + lifeSc * 0.65),
+          em.len * (0.65 + lp * 0.95) * Math.max(0.05, lifeSc)
         );
-        for (let i = 0; i < flameRibbonCount; i++) {
-          const fr = flameRibbonSeeds[i];
-          const lp = (fr.phase + t * fr.speed) % 1.0;
-          const lifeEnv = Math.sin(lp * Math.PI);
-
-          tmpSpawnVel
-            .set(fr.shipX, fr.shipY, fr.shipZ)
-            .applyQuaternion(hullFireGroup.quaternion);
-
-          // Deflect windward slipstream downward & outward around the wings (ZERO dorsal canopy clip!)
-          const trailDist = lp * (4.4 + heat * 3.8);
-          instDummy.position.set(
-            tmpSpawnVel.x + fr.driftOut * lp,
-            Math.min(-0.14, tmpSpawnVel.y) - lp * 0.26,
-            tmpSpawnVel.z - trailDist
-          );
-          instDummy.rotation.set(0, 0, fr.roll + lp * 0.8);
-          instDummy.scale.set(
-            fr.width * (0.65 + lp * 0.85) * Math.max(0.05, lifeEnv),
-            fr.width * (0.65 + lp * 0.85) * Math.max(0.05, lifeEnv),
-            fr.len * (0.72 + lp * 0.78) * Math.max(0.08, lifeEnv)
-          );
-          instDummy.updateMatrix();
-          bellyFlameMesh.setMatrixAt(i, instDummy.matrix);
-        }
-        bellyFlameMesh.instanceMatrix.needsUpdate = true;
-      } else {
-        bellyFlameMesh.scale.setScalar(0.0001);
-        flameRibbonMat.opacity = 0.0;
+        instDummy.updateMatrix();
+        emberMesh.setMatrixAt(e, instDummy.matrix);
       }
-
-      if (wakeStrength > 0.01) {
-        if (!useVolumetricFire && wakeMobileFallbackMesh) {
-          const tailScaleZ = 0.62 + mTail * 0.54;
-          wakeMobileFallbackMesh.scale.set(1.08 + mTail * 0.18, 0.90 + mTail * 0.18, tailScaleZ);
-          wakeFallbackMat.opacity = Math.min(0.42, wakeStrength * 0.38);
-        }
-
-        emberInstancedMesh.scale.setScalar(1.0);
-        emberMat.opacity = Math.min(0.72, wakeStrength * 0.68);
-        const wakeSpanZ = 20.0 + mTail * 14.0;
-
-        for (let e = 0; e < emberCount; e++) {
-          const em = emberSeeds[e];
-          const lp = (em.phase + t * em.speed) % 1.0;
-          const lifeScale = Math.sin(lp * Math.PI);
-
-          tmpSpawnVel
-            .set(em.shipX, em.shipY, em.shipZ)
-            .applyQuaternion(hullFireGroup.quaternion);
-
-          const turbSway = Math.sin(t * 9.0 - lp * 8.0 + em.ang) * lp * 0.55;
-          instDummy.position.set(
-            tmpSpawnVel.x + em.spreadX * lp + turbSway,
-            Math.min(-0.12, tmpSpawnVel.y) + em.spreadY * lp * lp,
-            tmpSpawnVel.z - lp * wakeSpanZ
-          );
-          instDummy.rotation.set(0, 0, em.ang);
-          instDummy.scale.set(
-            em.width * (0.55 + lifeScale * 0.65),
-            em.width * (0.55 + lifeScale * 0.65),
-            em.len * (0.65 + lp * 0.95) * Math.max(0.05, lifeScale)
-          );
-          instDummy.updateMatrix();
-          emberInstancedMesh.setMatrixAt(e, instDummy.matrix);
-        }
-        emberInstancedMesh.instanceMatrix.needsUpdate = true;
-      } else {
-        if (volWakeFireMesh) volWakeFireMesh.scale.setScalar(0.0001);
-        if (wakeMobileFallbackMesh) wakeMobileFallbackMesh.scale.setScalar(0.0001);
-        wakeFallbackMat.opacity = 0.0;
-        emberInstancedMesh.scale.setScalar(0.0001);
-        emberMat.opacity = 0.0;
-      }
-
-      if (shock > 0.02) {
-        const ringRad = 3.6 + shock * 4.2;
-        for (let v = 0; v < vaporCount; v++) {
-          const vc = vaporClusters[v];
-          vc.sprite.position.set(
-            Math.cos(vc.ang + t * 1.4) * ringRad,
-            Math.sin(vc.ang + t * 1.4) * ringRad * 0.78,
-            -0.8 - shock * 2.2
-          );
-          vc.sprite.scale.setScalar(2.3 + shock * 2.6);
-          vc.mat.opacity = Math.min(0.32, shock * 0.28);
-        }
-      } else {
-        for (let v = 0; v < vaporCount; v++) {
-          vaporClusters[v].sprite.scale.setScalar(0.0001);
-          vaporClusters[v].mat.opacity = 0.0;
-        }
-      }
+      emberMesh.instanceMatrix.needsUpdate = true;
     } else {
       reentryRig.scale.setScalar(0.0001);
-      if (volBellyFireMesh) volBellyFireMesh.scale.setScalar(0.0001);
-      if (volWakeFireMesh) volWakeFireMesh.scale.setScalar(0.0001);
-      fireBellyShellMesh.scale.setScalar(0.0001);
-      bellyFlameMesh.scale.setScalar(0.0001);
-      if (wakeMobileFallbackMesh) wakeMobileFallbackMesh.scale.setScalar(0.0001);
-      emberInstancedMesh.scale.setScalar(0.0001);
-      noseHeatMat.opacity = 0.0;
-      atmoHeatBloomMat.opacity = 0.0;
-      flameRibbonMat.opacity = 0.0;
+      if (volReturnFireMesh) volReturnFireMesh.scale.setScalar(0.0001);
+      leadFlareMat.opacity = 0.0;
+      emberMesh.scale.setScalar(0.0001);
       emberMat.opacity = 0.0;
-      wakeFallbackMat.opacity = 0.0;
-      bellyFallbackMat.opacity = 0.0;
     }
   }
 
   function updateCinema() {
     spaceGroup.scale.setScalar(0.0001);
+    groundGroup.scale.setScalar(0.0001);
     reentryRig.scale.setScalar(0.0001);
-    bayOverheadLight.intensity = 0.0;
-    bayTrenchLight.intensity = 0.0;
-    bayWarmAccentLight.intensity = 0.0;
+    aoPatLab.labLight.intensity = 0.0;
+    orbitalDataCenter.dcLight.intensity = 0.0;
   }
 
   function dispose() {
@@ -2455,29 +2966,29 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       earthTexBundle.roughTex.dispose();
       earthTexBundle.cloudTex.dispose();
       atmoHaloTex.dispose();
-      serverTexBundle.albedoTex.dispose();
-      serverTexBundle.emissiveTex.dispose();
-      serverTexBundle.bumpTex.dispose();
-      deckTexBundle.albedoTex.dispose();
-      deckTexBundle.roughTex.dispose();
-      bannerTex.dispose();
-      flameRibbonTex.dispose();
+      padTex.albedoTex.dispose();
+      padTex.bumpTex.dispose();
+      primaryMirrorTex.dispose();
+      wfsTex.dispose();
+      mliTex.albedoTex.dispose();
+      mliTex.bumpTex.dispose();
+      solarTex.dispose();
+      radiatorTex.dispose();
+      serverTex.albedoTex.dispose();
+      serverTex.emissiveTex.dispose();
       emberTex.dispose();
-      vaporTex.dispose();
-      wakeFallbackTex.dispose();
-      spaceGroup.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
-      });
-      reentryRig.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
+      [spaceGroup, reentryRig].forEach((grp) => {
+        grp.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) obj.material.dispose();
+        });
       });
     } catch (_) {}
   }
 
   return {
     spaceGroup,
+    groundGroup,
     reentryRig,
     updateIdle,
     updateLaunch,
