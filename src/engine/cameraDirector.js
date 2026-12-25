@@ -6,31 +6,45 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Build   : BUILD 08:05 (100% Complete Edition)
- * Purpose : Manages the Opening Paper Airplane Prologue (with continuous
- *           unfrozen ascent into bright upper clouds), serene Launch Bay 01
- *           dissolve-reveal & rock-steady 28s Sci-Fi Orbital Launch sequence
- *           (Space Data Center Launch Bay -> Catapult Exit -> 360° Orbital Roll
- *           -> Hypersonic Atmospheric Re-Entry -> Aerobraking Flare -> Seamless
- *           Everest Handoff), plus the monotonically-forward C2-continuous
- *           4-shot Everest Auto-Director (Chase -> Fly-By -> FPV -> Heart Impact
- *           -> Macro Diamond -> Portals).
+ * Build   : BUILD 14:40 (100% Complete — Zero-Spin Orbital Horizon Glide Cut)
+ * Purpose : Orchestrates every IMAX 65mm camera trajectory with zero jarring
+ *           hard cuts:
+ *             • Poetic 1989 Paper Airplane Prologue with silky, graceful
+ *               blizzard-updraft climb (eliminates rapid twitch/roll jitter)
+ *             • 32.0s Orbital Launch Bay 01 Showcase (9.5s full bay choreography):
+ *                 1. Grounded Front Parked Reveal (0.0s–4.0s): VALKYRIE X1
+ *                    parked solidly on Launch Bay 01 deck facing directly at
+ *                    the camera (+Z) with 4K Earth gleaming behind airlock
+ *                 2. Hydraulic Unclamp & Vertical Hover Lift-Off (4.0s–6.4s):
+ *                    Docking gantry arms retract as VALKYRIE X1 rises smoothly
+ *                    +1.38m straight off the magnetic launch deck
+ *                 3. Stately 180° Mid-Air Turnaround (6.4s–9.5s): Smooth pivot
+ *                    to face 4K Earth airlock while twin 3D blue plasma plumes
+ *                    ignite and camera sweeps into rear-3/4 launch framing
+ *                 4. Twin-Nozzle Catapult Blast into Low Earth Orbit
+ *                 5. Majestic ~5.9s Orbital Horizon Glide & Low-to-High
+ *                    Panoramic Fly-Past over 4K Earth (ZERO 360° barrel roll!)
+ *                 6. Sweeping 3/4 Volumetric Real-Fire Tracking (zero wing cut)
+ *                 7. Seamless Cloud-Deck Breach & Safe-Distance Everest Handoff
+ *             • Monotonically-forward C2-continuous 4-shot Everest Auto-Director
+ *               (Chase -> Fly-By -> Optical FPV -> Aurora Impact -> Living
+ *               Macro Diamond Orbit -> 05 Spatial Portals)
  * ============================================================================
  */
 
 import * as THREE from 'three/webgpu';
 
-// Exact orbital launch bay anchor (decoupled from spaceDataCenter.js to prevent stale cache cascading)
+// Exact orbital launch bay anchor (matches spaceDataCenter.js SPACE_CONSTANTS.DOCK_BASE)
 const LAUNCH_BAY_DOCK_BASE = new THREE.Vector3(0.0, 125.0, 250.0);
 
-// Unhurried, stately Pro IMAX 65mm Director Cut (28.0s — zero dizziness, pure awe):
-// Catapult Silhouette -> Towering 4K Earth Wide -> Wing-Mounted Hard-Mount Re-Entry
-// -> 135mm Telephoto Meteor Streak -> Low-G Snow-Shear Flare -> Everest Approach
-export const ORBITAL_TAKEOFF_DURATION = 28.0;
+// Grounded parked offset on the Launch Bay 01 magnetic catapult deck
+const PARKED_OFFSET_Y = -0.84;
+const PARKED_OFFSET_Z = 0.40;
 
-// Opening Poetic IMAX Prologue (11.2s):
-// Paper Airplane Gliding & Swaying in Everest Valley -> Himalayan Blizzard Updraft
-// Soaring High into the Sky -> Seamless 3-Stage Atmospheric Cross-Dissolve to Data Center
+// Unhurried, stately Pro IMAX 65mm Director Cut (32.0s total — 4.0s full parked reveal!)
+export const ORBITAL_TAKEOFF_DURATION = 32.0;
+
+// Opening Poetic IMAX Prologue (11.2s)
 export const PAPER_PROLOGUE_DURATION = 11.2;
 
 // ============================================================================
@@ -66,8 +80,8 @@ const SPLINE_TIME_KNOTS = [
   { p: 0.42, u: 0.420, m: 1.05 },
   { p: 0.58, u: 0.612, m: 1.32 },
   { p: 0.71, u: 0.786, m: 0.65 },
-  { p: 0.87, u: 0.846, m: 0.58 },
-  { p: 1.00, u: 1.000, m: 1.28 }
+  { p: 0.87, u: 0.858, m: 0.66 },
+  { p: 1.00, u: 1.000, m: 1.24 }
 ];
 
 function mapProgressToSplineU(pIn) {
@@ -90,16 +104,14 @@ function mapProgressToSplineU(pIn) {
   return p;
 }
 
-// Smooth orbital descent pacing knots (gives Launch Bay 01 a calm reveal breath before exit)
+// Smooth orbital descent pacing knots for post-turnaround Launch & Re-Entry spline
 const ORBITAL_DESCENT_KNOTS = [
-  { m: 0.00, s: 0.000, d: 0.08 },
-  { m: 0.06, s: 0.022, d: 0.65 },
-  { m: 0.16, s: 0.148, d: 1.12 },
-  { m: 0.36, s: 0.345, d: 0.78 },
-  { m: 0.56, s: 0.525, d: 0.85 },
-  { m: 0.73, s: 0.695, d: 1.02 },
-  { m: 0.88, s: 0.885, d: 0.86 },
-  { m: 1.00, s: 1.000, d: 0.42 }
+  { m: 0.00, s: 0.000, d: 0.34 },
+  { m: 0.12, s: 0.108, d: 1.08 },
+  { m: 0.34, s: 0.318, d: 0.90 },
+  { m: 0.62, s: 0.588, d: 0.96 },
+  { m: 0.85, s: 0.856, d: 0.90 },
+  { m: 1.00, s: 1.000, d: 0.48 }
 ];
 
 function mapOrbitalDescentS(mIn) {
@@ -163,23 +175,27 @@ export function createCameraDirector({
     new THREE.Vector3( 0.0, 11.2, -204.0)
   ]);
 
-  // Orbital Launch Bay 01 -> Low Earth Orbit -> Hypersonic Re-Entry -> Everest Approach
+  // Orbital Launch Bay 01 -> Low Earth Orbit -> Hypersonic Re-Entry -> Exact Everest Entry
   const orbitalDroneSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.34, DOCK_BASE.z),
-    new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.20, DOCK_BASE.z - 16.0),
+    new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.42, DOCK_BASE.z),
+    new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.24, DOCK_BASE.z - 16.0),
     new THREE.Vector3(DOCK_BASE.x + 0.4, DOCK_BASE.y - 6.5,  DOCK_BASE.z - 42.0),
     new THREE.Vector3(DOCK_BASE.x + 0.9, DOCK_BASE.y - 26.0, DOCK_BASE.z - 76.0),
-    new THREE.Vector3(DOCK_BASE.x + 1.1, DOCK_BASE.y - 56.0, DOCK_BASE.z - 108.0),
-    new THREE.Vector3(1.18,              40.0,               122.0),
-    new THREE.Vector3(1.12,              17.8,                96.6)
+    new THREE.Vector3(DOCK_BASE.x + 1.1, DOCK_BASE.y - 56.0, DOCK_BASE.z - 110.0),
+    new THREE.Vector3(1.14,              37.5,               112.0),
+    new THREE.Vector3(1.02,              19.3,                81.2)
   ]);
 
   const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
-  const IDLE_DRONE_BASE = DOCK_BASE.clone();
+  const IDLE_DRONE_BASE = new THREE.Vector3(
+    DOCK_BASE.x,
+    DOCK_BASE.y + PARKED_OFFSET_Y,
+    DOCK_BASE.z + PARKED_OFFSET_Z
+  );
 
   // Pre-allocated scratch vectors (zero per-frame GC allocations)
   const currentCamPos = new THREE.Vector3();
-  const currentLookPos = new THREE.Vector3(DOCK_BASE.x, DOCK_BASE.y - 0.3, DOCK_BASE.z - 32.0);
+  const currentLookPos = new THREE.Vector3(DOCK_BASE.x, DOCK_BASE.y - 0.55, DOCK_BASE.z);
   const takeoffStartDronePos = IDLE_DRONE_BASE.clone();
   const takeoffStartCamPos = new THREE.Vector3();
   const takeoffStartLookPos = currentLookPos.clone();
@@ -190,18 +206,19 @@ export function createCameraDirector({
   const tmpV1 = new THREE.Vector3();
   const tmpV2 = new THREE.Vector3();
   const tmpV3 = new THREE.Vector3();
+  const tmpV4 = new THREE.Vector3();
   const tmpV5 = new THREE.Vector3();
 
   const orbitalDiveCamPos = new THREE.Vector3();
   const orbitalDiveLookPos = new THREE.Vector3();
-  const diveTangent = new THREE.Vector3(0, -0.25, -1).normalize();
+  const diveTangent = new THREE.Vector3(0, 0, -1);
   const diveRight = new THREE.Vector3(1, 0, 0);
   const diveUp = new THREE.Vector3(0, 1, 0);
   const worldUp = new THREE.Vector3(0, 1, 0);
-
-  const tmpAirframeObj = new THREE.Object3D();
-  const tmpLocalOff = new THREE.Vector3();
-  const tmpLocalLook = new THREE.Vector3();
+  const smoothRelOffset = new THREE.Vector3(0.95, 0.44, 5.25);
+  const targetRelOffset = new THREE.Vector3(0.95, 0.44, 5.25);
+  const smoothLookBias = new THREE.Vector3(0, 0.10, -0.30);
+  const targetLookBias = new THREE.Vector3(0, 0.10, -0.30);
 
   const paperWorldPos = new THREE.Vector3();
   const paperLookPos = new THREE.Vector3();
@@ -209,18 +226,15 @@ export function createCameraDirector({
   const paperCamLook = new THREE.Vector3();
 
   let smoothCamRoll = 0.0;
-  let lastTakeoffBand = -1;
+  let smoothPaperRoll = 0.0;
+  let smoothPaperPitch = 0.04;
 
   function getIdleCamZ() {
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
-    return Math.min(DOCK_BASE.z + 7.15, DOCK_BASE.z + 5.8 + portraitT * 1.55);
+    return Math.min(DOCK_BASE.z + 7.15, DOCK_BASE.z + 5.65 + portraitT * 1.45);
   }
 
-  /**
-   * Evaluates Valkyrie X1's lead position and forward look target along the
-   * Everest canyon spline during atmospheric flight.
-   */
   function evalHeroDronePose(u, t, outPos, outLook, leadScale = 1.0) {
     const uClamped = clamp01(u);
     const aheadU = clamp01(uClamped + 0.034 * leadScale);
@@ -240,80 +254,78 @@ export function createCameraDirector({
     return outLook;
   }
 
-  /**
-   * Evaluates the 1989 Origami Paper Airplane trajectory soaring over the
-   * Everest valley. Uses `extraSec` so it NEVER freezes mid-air if narration
-   * extends past 11.2s — it continues gliding smoothly up into the bright clouds!
-   */
   function evalPaperTrajectory(uVal, portraitT, outVec, extraSec = 0.0) {
     const uC = clamp01(uVal);
-    const soarT = smoother01((uC - 0.50) / 0.45);
-    const splineT = Math.min(0.32, 0.04 + uC * 0.23 + extraSec * 0.012);
+    const soarT = smoother01((uC - 0.52) / 0.44);
+    const splineT = Math.min(0.32, 0.04 + uC * 0.22 + extraSec * 0.011);
     camSpline.getPointAt(splineT, tmpV1);
 
-    const swayPhase = uC * Math.PI * 3.4 + extraSec * 0.65;
-    const calmSwayX = Math.sin(swayPhase) * (3.2 - portraitT * 0.95) * (1.0 - soarT * 0.62);
+    const swayPhase = uC * Math.PI * 2.8 + extraSec * 0.48;
+    const calmSwayX = Math.sin(swayPhase) * (2.65 - portraitT * 0.85) * (1.0 - soarT * 0.65);
     const stormSpiralX =
-      Math.sin(soarT * Math.PI * 2.1 + extraSec * 0.85) * (3.2 + soarT * 2.4) * soarT;
+      Math.sin(soarT * Math.PI * 1.45 + extraSec * 0.55) * (2.15 + soarT * 1.55) * soarT;
 
-    const calmBobY = Math.sin(uC * Math.PI * 5.8 + extraSec * 1.4) * 0.58 * (1.0 - soarT * 0.8);
-    // Continues rising smoothly into the bright upper clouds even if narration extends past 11s
-    const stormClimbY = Math.pow(soarT, 1.52) * 44.0 + extraSec * 4.8;
+    const calmBobY = Math.sin(uC * Math.PI * 4.2 + extraSec * 1.1) * 0.46 * (1.0 - soarT * 0.78);
+    const stormClimbY = Math.pow(soarT, 1.58) * 38.0 + extraSec * 4.2;
 
     outVec.set(
       tmpV1.x + calmSwayX + stormSpiralX,
-      tmpV1.y + 1.55 + calmBobY + stormClimbY,
+      tmpV1.y + 1.65 + calmBobY + stormClimbY,
       tmpV1.z
     );
     return outVec;
   }
 
-  /**
-   * Drives the Opening Poetic Paper Airplane Prologue camera and aircraft pose.
-   */
   function updatePaperPrologueFrame(uIn, t, extraSec = 0.0) {
     const u = clamp01(uIn);
     const extra = Math.max(0.0, Number(extraSec) || 0.0);
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
-    const blizzardIn = smoother01((u - 0.44) / 0.18);
-    const soarT = smoother01((u - 0.50) / 0.45);
-    // Gentle atmospheric horizon glow only; full 3-stage cross-dissolve is driven smoothly in main.js
-    const stormWhiteout = smoother01((u - 0.78) / 0.22) * 0.34;
+    const blizzardIn = smoother01((u - 0.46) / 0.22);
+    const soarT = smoother01((u - 0.52) / 0.44);
+    const stormWhiteout = smoother01((u - 0.80) / 0.20) * 0.30;
 
     evalPaperTrajectory(u, portraitT, paperWorldPos, extra);
-    const uAhead = Math.min(1.0, u + 0.018);
-    const extraAhead = u >= 0.985 ? extra + 0.22 : extra;
+    const uAhead = Math.min(1.0, u + 0.020);
+    const extraAhead = u >= 0.985 ? extra + 0.24 : extra;
     evalPaperTrajectory(uAhead, portraitT, paperLookPos, extraAhead);
 
     const latSlope =
       (paperLookPos.x - paperWorldPos.x) /
-      Math.max(0.01, uAhead - u + (extraAhead - extra) * 0.08);
-    const calmBank = Math.max(-0.52, Math.min(0.52, -latSlope * 0.036));
-    const gustFlutterRoll =
-      blizzardIn * (Math.sin(t * 9.5) * 0.14 + Math.cos(t * 14.2) * 0.08 + soarT * 0.42);
-    const paperRoll = calmBank * (1.0 - soarT * 0.35) + gustFlutterRoll;
-    const paperPitch =
-      0.04 + Math.sin(t * 2.4) * 0.03 * (1.0 - blizzardIn) + soarT * 0.30;
+      Math.max(0.012, uAhead - u + (extraAhead - extra) * 0.08);
+    const calmBank = Math.max(-0.34, Math.min(0.34, -latSlope * 0.026));
+    const gustWaveRoll =
+      blizzardIn * (Math.sin(t * 4.1) * 0.055 + Math.cos(t * 6.4) * 0.030 + soarT * 0.16);
+    const targetPaperRoll = calmBank * (1.0 - soarT * 0.40) + gustWaveRoll;
+    const targetPaperPitch =
+      0.045 + Math.sin(t * 1.9) * 0.022 * (1.0 - blizzardIn * 0.6) + soarT * 0.22;
+
+    if (u <= 0.004) {
+      smoothPaperRoll = targetPaperRoll;
+      smoothPaperPitch = targetPaperPitch;
+    } else {
+      smoothPaperRoll += (targetPaperRoll - smoothPaperRoll) * 0.10;
+      smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * 0.10;
+    }
 
     const sideSweep =
-      Math.cos(u * Math.PI * 2.2 + extra * 0.45) *
-      (1.85 - portraitT * 0.55) *
-      (1.0 - soarT * 0.7);
-    const trailBack = 4.6 + portraitT * 1.45 + soarT * 5.8 + extra * 0.65;
-    const camElevOffset = 0.72 - soarT * 5.8 - extra * 0.55 + Math.sin(t * 0.9) * 0.12;
+      Math.cos(u * Math.PI * 1.9 + extra * 0.36) *
+      (1.65 - portraitT * 0.48) *
+      (1.0 - soarT * 0.68);
+    const trailBack = 4.65 + portraitT * 1.45 + soarT * 5.2 + extra * 0.55;
+    const camElevOffset = 0.78 - soarT * 5.1 - extra * 0.45 + Math.sin(t * 0.8) * 0.10;
 
     paperCamPos.set(
-      paperWorldPos.x * (0.68 - soarT * 0.30) + sideSweep + state.smoothMouseX * 0.55,
-      Math.max(19.2, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.28),
+      paperWorldPos.x * (0.72 - soarT * 0.26) + sideSweep + state.smoothMouseX * 0.50,
+      Math.max(19.5, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.25),
       paperWorldPos.z + trailBack
     );
 
     paperCamLook.set(
-      paperWorldPos.x * 0.88 + (paperLookPos.x - paperWorldPos.x) * 1.2,
-      paperWorldPos.y + 0.12 + soarT * 1.35 + extra * 0.35,
-      paperWorldPos.z - 1.6 * (1.0 - soarT * 0.6)
+      paperWorldPos.x * 0.90 + (paperLookPos.x - paperWorldPos.x) * 1.15,
+      paperWorldPos.y + 0.14 + soarT * 1.25 + extra * 0.30,
+      paperWorldPos.z - 1.5 * (1.0 - soarT * 0.55)
     );
 
     if (u <= 0.004) {
@@ -321,9 +333,9 @@ export function createCameraDirector({
       currentLookPos.copy(paperCamLook);
       smoothCamRoll = 0.0;
     } else {
-      currentCamPos.lerp(paperCamPos, 0.14);
-      currentLookPos.lerp(paperCamLook, 0.18);
-      smoothCamRoll += (-paperRoll * 0.06 - smoothCamRoll) * 0.10;
+      currentCamPos.lerp(paperCamPos, 0.11);
+      currentLookPos.lerp(paperCamLook, 0.15);
+      smoothCamRoll += (-smoothPaperRoll * 0.045 - smoothCamRoll) * 0.08;
     }
 
     camera.position.copy(currentCamPos);
@@ -334,17 +346,17 @@ export function createCameraDirector({
     }
     camera.quaternion.copy(dummyLookObj.quaternion);
 
-    const targetFov = getResponsiveFov(38.0 + soarT * 8.0);
+    const targetFov = getResponsiveFov(38.0 + soarT * 7.0);
     if (Math.abs(camera.fov - targetFov) > 0.02) {
-      camera.fov += (targetFov - camera.fov) * 0.10;
+      camera.fov += (targetFov - camera.fov) * 0.09;
       camera.updateProjectionMatrix();
     }
 
     return {
       paperPos: paperWorldPos,
       paperLook: paperLookPos,
-      paperRoll,
-      paperPitch,
+      paperRoll: smoothPaperRoll,
+      paperPitch: smoothPaperPitch,
       blizzardIntensity: blizzardIn,
       soarProgress: soarT,
       stormWhiteout,
@@ -352,18 +364,14 @@ export function createCameraDirector({
     };
   }
 
-  /**
-   * Drives the calm Space Data Center Launch Bay 01 standby camera.
-   */
   function updateIdleFrame(t) {
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
     const idleCamZ = getIdleCamZ();
 
-    const bobY = Math.sin(t * 1.55) * 0.035;
     droneWorldPos.set(
       IDLE_DRONE_BASE.x,
-      IDLE_DRONE_BASE.y + 0.04 + bobY,
+      IDLE_DRONE_BASE.y,
       IDLE_DRONE_BASE.z
     );
 
@@ -372,22 +380,22 @@ export function createCameraDirector({
       Math.sin(t * 0.34) * 0.24 +
       state.smoothMouseX * (0.58 - portraitT * 0.24);
     const camGoalY =
-      DOCK_BASE.y +
-      0.34 +
-      Math.cos(t * 0.28) * 0.06 -
+      IDLE_DRONE_BASE.y +
+      0.46 +
+      Math.cos(t * 0.28) * 0.05 -
       state.smoothMouseY * 0.24;
 
     currentCamPos.set(camGoalX, camGoalY, idleCamZ);
     currentLookPos.set(
       DOCK_BASE.x + state.smoothMouseX * 0.14,
-      DOCK_BASE.y - 0.14 - state.smoothMouseY * 0.08,
-      DOCK_BASE.z - 14.0
+      IDLE_DRONE_BASE.y + 0.12 - state.smoothMouseY * 0.08,
+      DOCK_BASE.z - 2.0
     );
 
     camera.position.copy(currentCamPos);
     camera.lookAt(currentLookPos);
 
-    const targetFov = getResponsiveFov(40.0);
+    const targetFov = getResponsiveFov(38.0);
     if (Math.abs(camera.fov - targetFov) > 0.02) {
       camera.fov += (targetFov - camera.fov) * 0.12;
       camera.updateProjectionMatrix();
@@ -395,258 +403,366 @@ export function createCameraDirector({
 
     return {
       dronePos: droneWorldPos,
-      droneRotX: 0.03 + Math.sin(t * 0.9) * 0.008,
-      droneRotY: 0.12 + Math.cos(t * 0.7) * 0.014,
-      droneRotZ: Math.sin(t * 0.8) * 0.012,
+      droneRotX: 0.02,
+      droneRotY: 0.0,
+      droneRotZ: 0.0,
       inSpace: true
     };
   }
 
   /**
-   * Locks initial Launch Bay coordinates cleanly when entering Orbital Launch
-   * (especially after the 3-stage cross-dissolve from the Paper Airplane scene).
+   * Locks initial Launch Bay coordinates directly in front of the parked
+   * VALKYRIE X1 (+Z nose & glowing cyan AI visor facing straight at camera,
+   * with the ORGAN CLOUD 2.0 Data Center banner & 4K Earth framed behind).
    */
   function captureTakeoffStart(curDronePos, fromPrologueCut = false) {
     if (curDronePos) {
       takeoffStartDronePos.copy(curDronePos);
     } else {
-      takeoffStartDronePos.copy(IDLE_DRONE_BASE);
+      takeoffStartDronePos.set(
+        DOCK_BASE.x,
+        DOCK_BASE.y + PARKED_OFFSET_Y,
+        DOCK_BASE.z + PARKED_OFFSET_Z
+      );
     }
 
     if (fromPrologueCut) {
-      const idleZ = getIdleCamZ();
-      currentCamPos.set(DOCK_BASE.x, DOCK_BASE.y + 0.34, idleZ);
-      currentLookPos.set(DOCK_BASE.x, DOCK_BASE.y - 0.14, DOCK_BASE.z - 14.0);
+      const asp = getViewportAspect();
+      const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
+      currentCamPos.set(
+        takeoffStartDronePos.x + 0.95,
+        takeoffStartDronePos.y + 0.46,
+        takeoffStartDronePos.z + 5.25 + portraitT * 1.45
+      );
+      currentLookPos.set(
+        takeoffStartDronePos.x,
+        takeoffStartDronePos.y + 0.14,
+        takeoffStartDronePos.z - 0.35
+      );
     }
 
     takeoffStartCamPos.copy(currentCamPos);
     takeoffStartLookPos.copy(currentLookPos);
+    smoothRelOffset.subVectors(takeoffStartCamPos, takeoffStartDronePos);
+    smoothLookBias.subVectors(takeoffStartLookPos, takeoffStartDronePos);
     smoothCamRoll = 0.0;
-    lastTakeoffBand = -1;
   }
 
   /**
-   * Drives the 28-second Pro IMAX 65mm Orbital Launch & Re-Entry Sequence:
-   *   1. dock_release     (0.00–0.16): Calm reveal breath -> Hydraulic clamp release -> Catapult exit
-   *   2. orbital_wide     (0.16–0.36): Towering 4K Earth wide + 360° Orbital Barrel Roll
-   *   3. wing_hardmount   (0.36–0.56): Hard-mounted wing camera during 1,800°C Re-Entry
-   *   4. telephoto_meteor (0.56–0.73): 135mm Telephoto meteor fire-wake streak
-   *   5. aerobrake_flare  (0.73–0.88): Sonic Boom + Low-G Snow-Shear Airbrake Flare
-   *   6. everest_entry    (0.88–1.00): Seamless handoff into Rongbuk Glacier Valley
+   * Drives the 32.0-second Pro IMAX 65mm Orbital Launch & Re-Entry Sequence:
+   *   1. front_parked     (0.000–0.125 | 4.0s): VALKYRIE X1 parked solidly on
+   *                                             the Data Center Launch Bay deck
+   *                                             facing directly at the camera (+Z)
+   *   2. hover_liftoff    (0.125–0.200 | 2.4s): Hydraulic clamps open -> smooth
+   *                                             +1.38m vertical hover lift-off
+   *   3. turnaround_180   (0.200–0.295 | 3.0s): Stately 180° mid-air pivot to
+   *                                             face 4K Earth + twin plasma ignition
+   *   4. catapult_launch  (0.295–0.380 | 2.7s): Full afterburner blast into LEO
+   *   5. orbital_wide     (0.380–0.565 | 5.9s): Orbital Horizon Glide & Low-to-High
+   *                                             Panoramic Fly-Past (ZERO 360° spin!)
+   *   6. volumetric_fire  (0.565–0.775 | 6.7s): Sweeping 3/4 Volumetric Real Fire
+   *   7. aerobrake_flare  (0.775–0.905 | 4.2s): Sonic Boom + Cloud-Deck Breach
+   *   8. everest_entry    (0.905–1.000 | 3.0s): Safe-Distance Everest Handoff
    */
-  function updateTakeoffFrame(uIn, t) {
+  function updateTakeoffFrame(uIn, t, dtIn = 0.016) {
     const u = clamp01(uIn);
+    const dt = Math.min(0.05, Math.max(0.004, Number(dtIn) || 0.016));
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
-    const s = mapOrbitalDescentS(u);
-    orbitalDroneSpline.getPointAt(s, droneWorldPos);
+    const LAUNCH_START_U = 0.295;
+    const isInBayManeuver = u < LAUNCH_START_U;
 
-    const dockBlend = smoother01(u / 0.06);
-    droneWorldPos.lerpVectors(takeoffStartDronePos, droneWorldPos, dockBlend);
+    const liftT = smoother01((u - 0.125) / 0.075);
+    const turnT = smoother01((u - 0.200) / 0.095);
+    const settleToRailT = smoother01((u - 0.235) / 0.060);
 
-    const sAhead = Math.min(1.0, s + 0.025);
-    if (s < 0.992) {
-      orbitalDroneSpline.getPointAt(sAhead, droneLookTarget);
-      diveTangent.subVectors(droneLookTarget, droneWorldPos);
+    let useTangentAlign = false;
+    let pitchRad = 0.0;
+    let yawRad = 0.0;
+    let rollRad = 0.0;
+    let divePitchOffset = 0.0;
+
+    if (isInBayManeuver) {
+      // Beat 1 (u <= 0.125): Parked rock-steady on Launch Bay deck (ZERO premature bob!)
+      // Beat 2 (u 0.125->0.200): Smooth +1.38m vertical hover lift-off
+      // Beat 3 (u 0.200->0.295): 180° mid-air turnaround settling onto rail (y = +0.42, z = 0)
+      const hoverBreath = Math.sin(t * 2.6) * 0.026 * liftT * (1.0 - settleToRailT * 0.85);
+      const liftY = PARKED_OFFSET_Y + liftT * 1.38 - settleToRailT * 0.12 + hoverBreath;
+      const curZ = PARKED_OFFSET_Z * (1.0 - settleToRailT) + Math.sin(turnT * Math.PI) * 0.18;
+
+      droneWorldPos.set(
+        DOCK_BASE.x + Math.sin(turnT * Math.PI) * 0.10,
+        DOCK_BASE.y + liftY,
+        DOCK_BASE.z + curZ
+      );
+
+      // Nose faces camera directly (yaw = 0.0) throughout parked showcase & vertical rise,
+      // then executes a crisp, stately 180° turnaround (0 -> Math.PI) facing 4K Earth!
+      const liftNoseUp = -0.048 * Math.sin(clamp01((u - 0.125) / 0.15) * Math.PI);
+      const parkedPoise = 0.018 * (1.0 - liftT);
+      const turnBank = -0.18 * Math.sin(turnT * Math.PI);
+
+      useTangentAlign = false;
+      pitchRad = parkedPoise + liftNoseUp;
+      yawRad = turnT * Math.PI;
+      rollRad = turnBank;
+      divePitchOffset = pitchRad;
+
+      // Hangar reference basis: +Z is toward camera (rear of bay), -Z is out the airlock
+      diveTangent.set(0.0, 0.0, -1.0);
+      diveRight.set(1.0, 0.0, 0.0);
+      diveUp.set(0.0, 1.0, 0.0);
+      droneLookTarget.set(DOCK_BASE.x, DOCK_BASE.y + 0.42, DOCK_BASE.z - 16.0);
     } else {
-      evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
-      diveTangent.subVectors(droneLookTarget, droneWorldPos);
-    }
-    if (diveTangent.lengthSq() < 0.0001) {
-      diveTangent.set(0, -0.25, -1);
-    }
-    diveTangent.normalize();
+      // Beat 4–8: VALKYRIE X1 blasts cleanly out of Launch Bay 01 along orbitalDroneSpline
+      const launchM = clamp01((u - LAUNCH_START_U) / (1.0 - LAUNCH_START_U));
+      const s = mapOrbitalDescentS(launchM);
+      orbitalDroneSpline.getPointAt(s, droneWorldPos);
 
-    diveRight.crossVectors(diveTangent, worldUp);
-    if (diveRight.lengthSq() < 0.0001) diveRight.set(1, 0, 0);
-    diveRight.normalize();
-    diveUp.crossVectors(diveRight, diveTangent).normalize();
+      const sAhead = Math.min(1.0, s + 0.025);
+      if (s < 0.992) {
+        orbitalDroneSpline.getPointAt(sAhead, droneLookTarget);
+        diveTangent.subVectors(droneLookTarget, droneWorldPos);
+      } else {
+        evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
+        diveTangent.subVectors(droneLookTarget, droneWorldPos);
+      }
+      if (diveTangent.lengthSq() < 0.0001) {
+        diveTangent.set(0, -0.25, -1);
+      }
+      diveTangent.normalize();
+
+      diveRight.crossVectors(diveTangent, worldUp);
+      if (diveRight.lengthSq() < 0.0001) diveRight.set(1, 0, 0);
+      diveRight.normalize();
+      diveUp.crossVectors(diveRight, diveTangent).normalize();
+
+      // Majestic ~5.9s Orbital Horizon Glide over 4K Earth (u: 0.380 -> 0.565)
+      // Zero 360° barrel roll: smooth, poised 14° stealth wing-dip banking toward Himalayas
+      const glideT = smoother01((u - 0.380) / 0.185);
+      const orbitalHorizonBank = -Math.sin(glideT * Math.PI) * 0.24;
+
+      const aoaIn = smoother01((u - 0.515) / 0.070);
+      const aoaOut = 1.0 - smoother01((u - 0.790) / 0.115);
+      const aoaFactor = clamp01(aoaIn * aoaOut);
+      const aoaDegrees = aoaFactor * 34.0;
+      divePitchOffset = -((aoaDegrees * Math.PI) / 180.0) + (1.0 - aoaFactor) * 0.05;
+
+      const flareBank = Math.sin(clamp01((u - 0.785) / 0.150) * Math.PI) * -0.14;
+      useTangentAlign = true;
+      pitchRad = divePitchOffset;
+      yawRad = Math.PI;
+      rollRad = orbitalHorizonBank + flareBank;
+    }
 
     let takeoffStage = 'dock_release';
-    let bandIdx = 0;
-    if (u < 0.16) {
+    if (u < 0.380) {
       takeoffStage = 'dock_release';
-      bandIdx = 0;
-    } else if (u < 0.36) {
+    } else if (u < 0.565) {
       takeoffStage = 'orbital_wide';
-      bandIdx = 1;
-    } else if (u < 0.56) {
+    } else if (u < 0.775) {
       takeoffStage = 'wing_hardmount';
-      bandIdx = 2;
-    } else if (u < 0.73) {
-      takeoffStage = 'telephoto_meteor';
-      bandIdx = 3;
-    } else if (u < 0.88) {
+    } else if (u < 0.905) {
       takeoffStage = 'aerobrake_flare';
-      bandIdx = 4;
     } else {
       takeoffStage = 'everest_entry';
-      bandIdx = 5;
     }
 
-    const isHardCut = lastTakeoffBand !== -1 && lastTakeoffBand !== bandIdx && bandIdx <= 4;
-    lastTakeoffBand = bandIdx;
+    // Hydraulic docking clamps remain locked while parked, then retract cleanly right before lift-off
+    const clampRetract = smoother01((u - 0.095) / 0.050);
+    const plungeProgress = smoother01((u - 0.320) / 0.585);
 
-    // Give Launch Bay 01 a serene 1.4s dissolve-reveal breath before clamps open & thrusters ignite
-    const clampRetract = smoother01((u - 0.052) / 0.062);
-    const plungeProgress = smoother01((u - 0.14) / 0.76);
+    // Thruster power: standby blue glow when parked -> hover spool -> 180° ignite -> 100% catapult blast
+    const parkedStandby = 0.06;
+    const hoverPreGlow = smoother01((u - 0.120) / 0.055) * 0.24;
+    const turnSpool = smoother01((u - 0.215) / 0.075) * 0.70;
+    const launchSurge = smoother01((u - 0.285) / 0.038) * 1.0;
+    const jetShutdown = 1.0 - smoother01((u - 0.505) / 0.075);
+    const jetPower = clamp01(
+      Math.max(parkedStandby, hoverPreGlow + turnSpool, launchSurge) * jetShutdown
+    );
 
-    const jetRampIn = smoother01((u - 0.066) / 0.055);
-    const jetShutdown = 1.0 - smoother01((u - 0.225) / 0.050);
-    const jetPower = clamp01(jetRampIn * jetShutdown);
+    const aoaInNow = smoother01((u - 0.515) / 0.070);
+    const aoaOutNow = 1.0 - smoother01((u - 0.790) / 0.115);
+    const aoaDegrees = clamp01(aoaInNow * aoaOutNow) * 34.0;
 
-    const rollT = smoother01((u - 0.17) / 0.135);
-    const orbitalBarrelRoll = rollT * Math.PI * 2.0;
-
-    const aoaIn = smoother01((u - 0.25) / 0.085);
-    const aoaOut = 1.0 - smoother01((u - 0.72) / 0.125);
-    const aoaFactor = clamp01(aoaIn * aoaOut);
-    const aoaDegrees = aoaFactor * 36.0;
-    const divePitchOffset = -((aoaDegrees * Math.PI) / 180.0) + (1.0 - aoaFactor) * 0.06;
-
-    const flareBank = Math.sin(clamp01((u - 0.74) / 0.18) * Math.PI) * -0.14;
-    const rollRad = orbitalBarrelRoll + flareBank;
-
-    const heatIn = smoother01((u - 0.29) / 0.09);
-    const heatOut = 1.0 - smoother01((u - 0.70) / 0.11);
+    const heatIn = smoother01((u - 0.545) / 0.062);
+    const heatOut = 1.0 - smoother01((u - 0.775) / 0.092);
     const reentryHeat = clamp01(heatIn * heatOut);
     const meteorTail = clamp01(
-      smoother01((u - 0.32) / 0.10) * (1.0 - smoother01((u - 0.72) / 0.10))
+      smoother01((u - 0.560) / 0.072) * (1.0 - smoother01((u - 0.798) / 0.088))
     );
     const plasmaTempC = reentryHeat * 1840.0;
 
     const sonicShock =
-      sineInOut01((u - 0.73) / 0.045) * (1.0 - sineInOut01((u - 0.80) / 0.055));
-    const propBlend = smoother01((u - 0.71) / 0.15);
+      sineInOut01((u - 0.785) / 0.042) * (1.0 - sineInOut01((u - 0.852) / 0.046));
+    const propBlend = smoother01((u - 0.775) / 0.130);
     const airbrakeDeploy = clamp01(
-      sineInOut01((u - 0.74) / 0.06) * (1.0 - sineInOut01((u - 0.88) / 0.09)) * 0.92
+      sineInOut01((u - 0.792) / 0.052) * (1.0 - sineInOut01((u - 0.910) / 0.078)) * 0.92
     );
-    const snowWindIntensity = clamp01(smoother01((u - 0.75) / 0.14) * 0.85);
+    const snowWindIntensity = clamp01(smoother01((u - 0.798) / 0.120) * 0.85);
+
     const cloudBreach =
-      sineInOut01((u - 0.77) / 0.05) * (1.0 - sineInOut01((u - 0.85) / 0.06));
-    const cloudRushEnv = cloudBreach * 0.78;
+      smoother01((u - 0.798) / 0.046) * (1.0 - smoother01((u - 0.858) / 0.054));
+    const cloudRushEnv = cloudBreach * 0.88;
     const aeroLoadG = 1.0 + reentryHeat * 2.4 + airbrakeDeploy * 1.1;
 
-    const spaceFade = 1.0 - smoother01((u - 0.73) / 0.15);
-    const everestReveal = smoother01((u - 0.71) / 0.17);
+    const spaceFade = 1.0 - smoother01((u - 0.802) / 0.088);
+    const everestReveal = smoother01((u - 0.792) / 0.108);
     const reentryBackdrop = reentryHeat;
-    const mistOpacity = cloudBreach * 0.36;
+    const mistOpacity = cloudBreach * 0.62;
 
-    let goalFov = 40.0;
-    let camRollGoal = 0.0;
+    // ------------------------------------------------------------------------
+    // Continuous Spacecraft-Locked IMAX Camera Choreography (ZERO hard cuts!)
+    // ------------------------------------------------------------------------
+    const wLift = smoother01((u - 0.120) / 0.065);
+    const wTurn = smoother01((u - 0.195) / 0.085);
+    const wShoot = smoother01((u - 0.288) / 0.062);
+    const wRoll = smoother01((u - 0.370) / 0.075);
+    const wFire = smoother01((u - 0.550) / 0.078);
+    const wFlare = smoother01((u - 0.760) / 0.078);
+    const wEntry = smoother01((u - 0.892) / 0.108);
 
-    if (takeoffStage === 'dock_release') {
-      const subU = clamp01(u / 0.16);
-      // Serene floating breath during dissolve-reveal, then smooth electromagnetic glide-out
-      const glideTrack = smoother01((subU - 0.18) / 0.82);
-      const revealDrift = smoother01(subU / 0.36);
-      orbitalDiveCamPos.set(
-        takeoffStartCamPos.x * (1.0 - glideTrack * 0.35),
-        takeoffStartCamPos.y + 0.18 * (1.0 - revealDrift) + glideTrack * 0.32,
-        takeoffStartCamPos.z + 0.55 * (1.0 - revealDrift) - glideTrack * 9.5
-      );
-      orbitalDiveLookPos.copy(droneWorldPos);
-      orbitalDiveLookPos.z -= 3.2;
-      goalFov = 37.5 + revealDrift * 1.5 + glideTrack * 4.5;
-    } else if (takeoffStage === 'orbital_wide') {
-      const subU = clamp01((u - 0.16) / 0.20);
-      const distOut = 9.2 + portraitT * 2.4 + subU * 2.8;
-      orbitalDiveCamPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveRight, distOut * 0.82)
-        .addScaledVector(diveUp, 2.2 + subU * 1.4)
-        .addScaledVector(diveTangent, -4.4 + subU * 2.2);
-      orbitalDiveLookPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveRight, -1.6)
-        .addScaledVector(diveUp, -0.35);
-      goalFov = 35.0;
-    } else if (takeoffStage === 'wing_hardmount') {
-      const subU = clamp01((u - 0.36) / 0.20);
-      tmpAirframeObj.position.copy(droneWorldPos);
-      tmpAirframeObj.lookAt(droneLookTarget);
-      tmpAirframeObj.rotateX(divePitchOffset);
-      tmpAirframeObj.rotateZ(rollRad);
-      tmpAirframeObj.updateMatrixWorld();
+    // Stage 0: Full 4.0s Grounded Front Hero Dolly across nose & cyan visor
+    const frontArc = smoother01(u / 0.125);
+    const right0 = 0.95 - frontArc * 1.50;
+    const up0 = 0.46 - frontArc * 0.14;
+    const back0 = -(5.25 + portraitT * 1.45) + frontArc * 0.40;
 
-      tmpLocalOff.set(
-        2.35 + portraitT * 0.45 - subU * 0.18,
-        0.64 + subU * 0.10,
-        -1.58 + subU * 0.16
-      );
-      tmpLocalLook.set(-0.48, -0.04, 2.15);
+    // Stage 1: Vertical Hover Lift-Off (heroic slightly low angle emphasizing upward rise)
+    const right1 = -0.55;
+    const up1 = 0.06;
+    const back1 = -(5.55 + portraitT * 1.45);
 
-      orbitalDiveCamPos.copy(tmpLocalOff).applyMatrix4(tmpAirframeObj.matrixWorld);
-      orbitalDiveLookPos.copy(tmpLocalLook).applyMatrix4(tmpAirframeObj.matrixWorld);
+    // Stage 2: 180° Turnaround Showcase (glides smoothly into wide rear-3/4 stealth framing)
+    const right2 = 1.75 + portraitT * 0.45;
+    const up2 = 0.72;
+    const back2 = -(6.15 + portraitT * 1.45);
 
-      const vibe = reentryHeat * 0.014;
-      orbitalDiveCamPos.x += Math.sin(t * 42.0) * vibe;
-      orbitalDiveCamPos.y += Math.cos(t * 53.0) * vibe;
-      goalFov = 45.0;
-    } else if (takeoffStage === 'telephoto_meteor') {
-      const subU = clamp01((u - 0.56) / 0.17);
-      const panOffset = (subU - 0.5) * 14.0;
-      orbitalDiveCamPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveRight, 26.0 + portraitT * 6.0)
-        .addScaledVector(diveUp, 4.5 - subU * 3.0)
-        .addScaledVector(diveTangent, 8.0 - panOffset);
-      orbitalDiveLookPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveTangent, -3.2);
-      goalFov = 19.5;
-    } else if (takeoffStage === 'aerobrake_flare') {
-      const subU = clamp01((u - 0.73) / 0.15);
-      orbitalDiveCamPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveRight, (6.4 - subU * 4.6) * (1.0 - portraitT * 0.25))
-        .addScaledVector(diveUp, 2.1 - subU * 0.6)
-        .addScaledVector(diveTangent, -7.2 - subU * 1.4);
-      orbitalDiveLookPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveTangent, 2.8);
-      goalFov = 36.0 + subU * 4.0;
-      camRollGoal = -flareBank * 0.25;
-    } else {
-      const subU = smoother01((u - 0.88) / 0.12);
+    // Stage 3: Catapult Blast-Out Chase through pressurized airlock into Low Earth Orbit
+    const right3 = 2.45 + portraitT * 0.55;
+    const up3 = 1.25;
+    // Stage 4: Heroic Low-to-High Panoramic Orbital Fly-Past over 4K Earth Horizon
+    // Sweeps from low starboard profile (framing stealth silhouette & twin blue plumes
+    // against Earth's glowing blue limb) up into a commanding forward-3/4 horizon reveal!
+    const glideArc = smoother01((u - 0.380) / 0.190);
+    const right4 = 4.65 + portraitT * 1.45 + glideArc * 1.45;
+    const up4 = -0.58 + glideArc * 2.55;
+    const back4 = -2.35 + glideArc * 6.45;
+
+    // Stage 5: Sweeping Hero 3/4 Volumetric Real Fire Tracking
+    const fireArc = smoother01((u - 0.565) / 0.210);
+    const right5 = 6.25 + portraitT * 1.75 + fireArc * 1.45;
+    const up5 = 1.75 + fireArc * 0.85;
+    const back5 = 3.10 - fireArc * 6.80;
+
+    // Stage 6: Sonic Boom & Snow-Shear Aerobraking Chase (generous safe separation behind tail!)
+    const flareArc = smoother01((u - 0.775) / 0.130);
+    const right6 = 4.60 * (1.0 - flareArc * 0.76) + portraitT * 0.55;
+    const up6 = 2.05 - flareArc * 0.40;
+    const back6 = -7.85 - flareArc * 2.15;
+
+    let rOff = right0 * (1.0 - wLift) + right1 * wLift;
+    let uOff = up0 * (1.0 - wLift) + up1 * wLift;
+    let bOff = back0 * (1.0 - wLift) + back1 * wLift;
+
+    rOff = rOff * (1.0 - wTurn) + right2 * wTurn;
+    uOff = uOff * (1.0 - wTurn) + up2 * wTurn;
+    bOff = bOff * (1.0 - wTurn) + back2 * wTurn;
+
+    rOff = rOff * (1.0 - wShoot) + right3 * wShoot;
+    uOff = uOff * (1.0 - wShoot) + up3 * wShoot;
+    bOff = bOff * (1.0 - wShoot) + back3 * wShoot;
+
+    rOff = rOff * (1.0 - wRoll) + right4 * wRoll;
+    uOff = uOff * (1.0 - wRoll) + up4 * wRoll;
+    bOff = bOff * (1.0 - wRoll) + back4 * wRoll;
+
+    rOff = rOff * (1.0 - wFire) + right5 * wFire;
+    uOff = uOff * (1.0 - wFire) + up5 * wFire;
+    bOff = bOff * (1.0 - wFire) + back5 * wFire;
+
+    rOff = rOff * (1.0 - wFlare) + right6 * wFlare;
+    uOff = uOff * (1.0 - wFlare) + up6 * wFlare;
+    bOff = bOff * (1.0 - wFlare) + back6 * wFlare;
+
+    targetRelOffset
+      .set(0, 0, 0)
+      .addScaledVector(diveRight, rOff)
+      .addScaledVector(diveUp, uOff)
+      .addScaledVector(diveTangent, bOff);
+
+    // During parked reveal, aim slightly above the nose to frame both VALKYRIE X1 & 4K Earth behind!
+    const forwardBias =
+      0.35 * (1.0 - wShoot) +
+      wShoot * (1.0 - wRoll) * 1.85 +
+      wFlare * 2.10;
+    const lookUpBias = 0.16 * (1.0 - wTurn) + 0.08 * wTurn;
+
+    targetLookBias
+      .set(0, 0, 0)
+      .addScaledVector(diveTangent, forwardBias)
+      .addScaledVector(diveUp, lookUpBias);
+
+    const relAlpha = u <= 0.004 ? 1.0 : 1.0 - Math.exp(-dt * 4.8);
+    smoothRelOffset.lerp(targetRelOffset, relAlpha);
+    smoothLookBias.lerp(targetLookBias, relAlpha);
+
+    orbitalDiveCamPos.copy(droneWorldPos).add(smoothRelOffset);
+    orbitalDiveLookPos.copy(droneWorldPos).add(smoothLookBias);
+
+    if (reentryHeat > 0.05) {
+      const vibe = reentryHeat * 0.012;
+      orbitalDiveCamPos.x += Math.sin(t * 38.0) * vibe;
+      orbitalDiveCamPos.y += Math.cos(t * 47.0) * vibe;
+    }
+
+    let goalFov =
+      36.0 +
+      wLift * 2.0 +
+      wShoot * 3.0 -
+      wRoll * 4.5 +
+      wFire * 4.0 -
+      wFlare * 1.5 +
+      wEntry * 2.0;
+
+    const horizonCinemaTilt =
+      Math.sin(glideArc * Math.PI) * 0.024 * wRoll * (1.0 - wFire);
+    const camRollGoal = isInBayManeuver
+      ? 0.0
+      : horizonCinemaTilt - Math.sin(clamp01((u - 0.785) / 0.150) * Math.PI) * -0.032;
+
+    if (wEntry > 0.001) {
       camSpline.getPointAt(0.0, tmpV1);
       lookSpline.getPointAt(0.0, tmpV2);
       evalHeroDronePose(0.0, t, droneAnchorTarget, tmpV3);
 
-      droneWorldPos.lerp(droneAnchorTarget, subU);
-      droneLookTarget.lerp(tmpV3, subU);
+      droneWorldPos.lerp(droneAnchorTarget, wEntry);
+      droneLookTarget.lerp(tmpV3, wEntry);
 
-      orbitalDiveCamPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveRight, 1.8 * (1.0 - subU))
-        .addScaledVector(diveUp, 1.5)
-        .addScaledVector(diveTangent, -8.6);
-      orbitalDiveCamPos.lerp(tmpV1, subU);
+      orbitalDiveCamPos.lerp(tmpV1, wEntry);
+      orbitalDiveLookPos.lerp(tmpV2, wEntry);
 
-      orbitalDiveLookPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveTangent, 4.0);
-      orbitalDiveLookPos.lerp(tmpV2, subU);
-      goalFov = 40.0;
-    }
-
-    if (isHardCut || takeoffStage === 'wing_hardmount') {
-      currentCamPos.copy(orbitalDiveCamPos);
-      currentLookPos.copy(orbitalDiveLookPos);
-      smoothCamRoll = camRollGoal;
-      camera.fov = getResponsiveFov(goalFov);
-      camera.updateProjectionMatrix();
-    } else {
-      currentCamPos.lerp(orbitalDiveCamPos, 0.14);
-      currentLookPos.lerp(orbitalDiveLookPos, 0.18);
-      smoothCamRoll += (camRollGoal - smoothCamRoll) * 0.12;
-      const targetFov = getResponsiveFov(goalFov);
-      if (Math.abs(camera.fov - targetFov) > 0.02) {
-        camera.fov += (targetFov - camera.fov) * 0.12;
-        camera.updateProjectionMatrix();
+      tmpV4.subVectors(orbitalDiveCamPos, droneWorldPos);
+      const sepDist = tmpV4.length();
+      const minSafeTailSep = 7.4;
+      if (sepDist < minSafeTailSep && sepDist > 0.01) {
+        orbitalDiveCamPos
+          .copy(droneWorldPos)
+          .addScaledVector(tmpV4.divideScalar(sepDist), minSafeTailSep);
       }
+
+      goalFov = goalFov * (1.0 - wEntry) + 40.0 * wEntry;
     }
+
+    currentCamPos.copy(orbitalDiveCamPos);
+    currentLookPos.copy(orbitalDiveLookPos);
+    smoothCamRoll += (camRollGoal - smoothCamRoll) * (1.0 - Math.exp(-dt * 4.5));
+
+    const targetFov = getResponsiveFov(goalFov);
+    camera.fov += (targetFov - camera.fov) * (1.0 - Math.exp(-dt * 4.5));
+    camera.updateProjectionMatrix();
 
     camera.position.copy(currentCamPos);
     dummyLookObj.position.copy(currentCamPos);
@@ -662,12 +778,12 @@ export function createCameraDirector({
       droneLookTarget,
       droneAnchorTarget,
       velDir: diveTangent,
-      useTangentAlign: true,
+      useTangentAlign,
       divePitchOffset,
-      pitchRad: divePitchOffset,
-      yawRad: 0.0,
+      pitchRad,
+      yawRad,
       rollRad,
-      alignK: 1.0,
+      alignK: 0.0,
       skidsRetract: 1.0,
       clampRetract,
       plungeProgress,
@@ -690,9 +806,6 @@ export function createCameraDirector({
     };
   }
 
-  /**
-   * Resets camera & progress seamlessly to the start of the Everest flight rail.
-   */
   function snapToCinemaStart(t) {
     state.progress = 0.0;
     state.midProgress = 0.002;
@@ -717,9 +830,6 @@ export function createCameraDirector({
     return evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
   }
 
-  /**
-   * Jumps immediately to Scene 05 (Spatial Portals Showcase).
-   */
   function snapToPortals() {
     state.autoFly = false;
     state.targetProgress = 1.0;
@@ -739,10 +849,6 @@ export function createCameraDirector({
     camera.updateProjectionMatrix();
   }
 
-  /**
-   * Drives the 4-shot Everest Auto-Director (Chase -> Fly-By -> FPV ->
-   * Diamond Heart Collision -> Macro Diamond -> 05 Portals).
-   */
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
     const splineU = mapProgressToSplineU(p);
 
@@ -843,16 +949,21 @@ export function createCameraDirector({
         sineInOut01((p - 0.704) / 0.060) * (1.0 - sineInOut01((p - 0.870) / 0.065));
       const portalEnv = sineInOut01((p - 0.885) / 0.075);
 
+      const diamondOrbitX = Math.sin(t * 0.58) * (1.25 - portraitT * 0.45) * macroEnv;
+      const diamondOrbitY = Math.cos(t * 0.46) * 0.42 * macroEnv;
+
       tmpV1.x +=
         -1.65 * (1.0 - portraitT * 0.45) * impactEnv +
+        diamondOrbitX +
         (Math.sin(t * 0.42) * 0.18 + state.smoothMouseX * 0.70) * (1.0 - impactEnv * 0.55);
       tmpV1.y +=
         1.15 * impactEnv +
+        diamondOrbitY +
         (Math.cos(t * 0.34) * 0.12 - state.smoothMouseY * 0.38) * (1.0 - impactEnv * 0.55);
 
       tmpV2.lerp(DIAMOND_ANCHOR, Math.min(1.0, impactEnv * 0.96 + macroEnv * 0.92));
 
-      baseGoalFov = 40.0 + impactEnv * 1.5 - macroEnv * 7.0 + portalEnv * 2.0;
+      baseGoalFov = 40.0 + impactEnv * 1.5 - macroEnv * 6.5 + portalEnv * 2.0;
 
       if (p < 0.714) {
         const s4 = clamp01((p - 0.578) / (0.708 - 0.578));
