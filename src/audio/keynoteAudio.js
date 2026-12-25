@@ -5,24 +5,34 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/audio/keynoteAudio.js (Module 9 of 10 — IMAX Aerospace & Voice Engine)
- * Purpose : Orchestrates 24kHz bilingual studio AI welcome narration (local/CDN/
- *           Cloudflare Worker PCM-to-WAV fallback, zero robotic TTS), 124 BPM
- *           Apple Keynote Tone.js soundtrack with auto-ducking, and a full
- *           IMAX Stealth Aerospace Sound Engine for VALKYRIE X1:
- *             • Magnetic Catapult Release + Twin 2D Stealth Plasma-Aerospike Jet
- *             • Hypersonic 1,800°C Re-Entry Sub-Bass Rumble & Ionized Sheath
- *             • Authentic Dual N-Wave Sonic Boom & Prandtl-Glauert Vapor Snap
- *             • Active Stealth Airbrake Buffet & Blowing Alpine Snow-Mist Wind
- *             • Sleek High-Altitude Stealth Turbofan Cruise (ZERO propeller chop!)
- *             • Diamond Crystal Heart Collision Sub-Impact & Shimmer Chord
+ * File    : src/audio/keynoteAudio.js (Module 9 of 10 — Pure 1,550 nm FSO
+ *           Photonic Space Telecom & 24kHz Studio AI Voice Engine)
+ * Build   : BUILD 17:15 (100% Full Code — ZERO Aircraft / Jet / Turbine /
+ *           Sonic-Boom Sounds! Pure Photonic Laser, PAT Lock & Plasma Flame)
+ * Purpose : Orchestrates 24kHz bilingual studio AI welcome narration (exact
+ *           "ออร์แกน คลาวด์ สองจุดศูนย์" / "Organ Cloud two point zero"
+ *           pronunciation), three seamlessly crossfading Tone.js musical scores
+ *           (1989 Poetic Piano -> Orbital Cinema Organ/Arp -> 124 BPM Apple
+ *           Keynote BGM), and a brand-new Pure 1,550 nm Free-Space Optics
+ *           (FSO) Photonic Sound Design Engine:
+ *             • Stage 1 (Fiber Backbone): Crystalline glass-fiber data pulse
+ *               resonance gliding from Medical Hub to Alpine OGS Peak
+ *             • Stage 2 (Adaptive Optics & PAT): Micro-piezo glass mirror
+ *               shimmer + Emerald PAT Optical Acquisition Lock Chime
+ *             • Stage 3–4 (1,550 nm FSO Uplink & OISL): Ethereal pure harmonic
+ *               photonic beam carrier (zero jet roar, zero turbine whine!)
+ *             • Stage 5 (Volumetric Real-Fire Return): Warm crackling plasma
+ *               flame shimmer & deep thermal bloom plunging to Mount Everest
+ *             • Mount Everest Cinema Sweep: Whisper-clean crystalline photonic
+ *               light-stream glide + soft alpine breeze piercing the 5 Clear
+ *               Optical Glass 3D Titles -> Diamond Crystal Heart Impact Chord
  * ============================================================================
  */
 
 import { ENGINE_CONFIG, VOICE_PACKS } from '../config.js';
 
 // ============================================================================
-// 1. APPLE KEYNOTE 124 BPM HARMONIC PROGRESSION CONSTANTS
+// 1. APPLE KEYNOTE 124 BPM & CINEMA SCORE HARMONIC PROGRESSION CONSTANTS
 // ============================================================================
 const KEYNOTE_CHORDS = [
   { pad: ['C3', 'G3', 'B3', 'D4', 'E4'], piano: ['C4', 'E4', 'G4', 'B4', 'D5'], bass: 'C2', bassHi: 'C3' },
@@ -35,7 +45,7 @@ const KEYNOTE_ARP = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'G6']
 const ARP_A = [0, 2, 3, null, 5, 3, 2, null, 6, 5, 3, null, 7, 6, 5, 3];
 const ARP_B = [3, 5, 6, null, 8, 6, 5, 3, 7, null, 6, 5, 3, 2, 5, null];
 
-// Epic IMAX Orbital Cinema Score (Interstellar / First Man Sci-Fi Progression)
+// Epic IMAX Orbital Cinema Score (Interstellar / Space Telecom Progression)
 const ORBITAL_SCORE_CHORDS = [
   { organ: ['D2', 'A2', 'D3', 'F3', 'A3'], arp: ['A4', 'D5', 'E5', 'F5', 'A5', 'E5', 'D5', 'A4'], bass: 'D1' },
   { organ: ['Bb1', 'F2', 'Bb2', 'D3', 'F3'], arp: ['F4', 'Bb4', 'C5', 'D5', 'F5', 'D5', 'C5', 'Bb4'], bass: 'Bb1' },
@@ -65,21 +75,40 @@ const PROLOGUE_VOICE = {
   }
 };
 
-// Orbital Barrel-Roll Scene 2027 Welcome Intro (chains directly into full original VOICE_PACKS)
+// Orbital 1,550 nm FSO Uplink 2027 Welcome Intro (chains directly into full original VOICE_PACKS)
 const ORBITAL_2027_INTRO = {
   th: {
     file: '',
-    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด ขอต้อนรับทุกท่านเข้าสู่ Organ Cloud 2.0 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
+    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
     style: 'Prestigious, warm, inspiring Thai female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
     pauseAfterMs: 600
   },
   en: {
     file: '',
-    text: 'And today, in 2027, welcome to Organ Cloud 2.0, Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
+    text: 'And today, in 2027, welcome to Organ Cloud two point zero, Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
     style: 'Prestigious, warm, inspiring female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
     pauseAfterMs: 600
   }
 };
+
+/**
+ * Enforces exact studio pronunciation of "organ cloud 2.0" as
+ * "ออร์แกน คลาวด์ สองจุดศูนย์" (Thai) or "Organ Cloud two point zero" (English)
+ * across every Gemini 24kHz TTS segment.
+ */
+function normalizeTtsPronunciation(rawText, lang = 'th') {
+  const txt = String(rawText || '');
+  if (!txt) return '';
+  if (lang === 'en') {
+    return txt
+      .replace(/organ\s*cloud\s*2\.0/gi, 'Organ Cloud two point zero')
+      .replace(/\b2\.0\b/g, 'two point zero');
+  }
+  return txt
+    .replace(/organ\s*cloud\s*2\.0/gi, 'ออร์แกน คลาวด์ สองจุดศูนย์')
+    .replace(/ออร์แกน\s*คลาวด์\s*2\.0/gi, 'ออร์แกน คลาวด์ สองจุดศูนย์')
+    .replace(/\b2\.0\b/g, 'สองจุดศูนย์');
+}
 
 // ============================================================================
 // 2. 24kHz PCM BASE64 TO WAV BLOB CONVERTER
@@ -99,7 +128,6 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
       raw[i] = bin.charCodeAt(i);
     }
 
-    // If payload already contains a RIFF/WAVE header, return directly
     if (
       raw.length > 44 &&
       raw[0] === 0x52 &&
@@ -125,13 +153,13 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
     dv.setUint32(4, 36 + len, true);
     writeStr(8, 'WAVE');
     writeStr(12, 'fmt ');
-    dv.setUint32(16, 16, true);       // Subchunk1Size (PCM)
-    dv.setUint16(20, 1, true);        // AudioFormat (1 = PCM)
-    dv.setUint16(22, 1, true);        // NumChannels (Mono)
-    dv.setUint32(24, rate, true);     // SampleRate
-    dv.setUint32(28, rate * 2, true); // ByteRate
-    dv.setUint16(32, 2, true);        // BlockAlign
-    dv.setUint16(34, 16, true);       // BitsPerSample
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true);
+    dv.setUint32(28, rate * 2, true);
+    dv.setUint16(32, 2, true);
+    dv.setUint16(34, 16, true);
     writeStr(36, 'data');
     dv.setUint32(40, len, true);
 
@@ -143,13 +171,13 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
 }
 
 // ============================================================================
-// 3. PROCEDURAL AEROSPACE NOISE BUFFER GENERATORS (PINK + DEEP BROWN)
+// 3. PROCEDURAL PHOTONIC & ATMOSPHERIC NOISE BUFFERS (SOFT SILKY AIR & FLAME)
 // ============================================================================
-function createAerospaceNoiseBuffers(ac) {
+function createPhotonicNoiseBuffers(ac) {
   const sr = ac.sampleRate || 48000;
   const len = Math.floor(sr * 3.0);
 
-  // Seamless Pink Noise (Jet exhaust, plasma sheath, alpine wind shear)
+  // Silky Pink Noise (gentle high-altitude alpine air & crystalline photonic shimmer)
   const pinkBuf = ac.createBuffer(1, len, sr);
   const pData = pinkBuf.getChannelData(0);
   let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
@@ -161,29 +189,32 @@ function createAerospaceNoiseBuffers(ac) {
     b3 = 0.86650 * b3 + w * 0.3104856;
     b4 = 0.55000 * b4 + w * 0.5329522;
     b5 = -0.7616 * b5 - w * 0.0168980;
-    pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.16;
+    pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.15;
     b6 = w * 0.115926;
   }
 
-  // Seamless Deep Brown Noise (Hypersonic sub-bass re-entry rumble & hull pressure)
+  // Deep Warm Brown Noise (subtle volumetric fire thermal swell — zero jet roar!)
   const brownBuf = ac.createBuffer(1, len, sr);
   const brData = brownBuf.getChannelData(0);
   let lastOut = 0.0;
   for (let i = 0; i < len; i++) {
     const w = Math.random() * 2.0 - 1.0;
-    lastOut = (lastOut + 0.024 * w) / 1.024;
-    brData[i] = Math.max(-1.0, Math.min(1.0, lastOut * 3.6));
+    lastOut = (lastOut + 0.022 * w) / 1.022;
+    brData[i] = Math.max(-1.0, Math.min(1.0, lastOut * 3.4));
   }
 
   return { pinkBuf, brownBuf };
 }
 
 // ============================================================================
-// 4. KEYNOTE AUDIO & IMAX STEALTH PROPULSION SFX ENGINE FACTORY
+// 4. KEYNOTE AUDIO & PURE 1,550 NM FSO PHOTONIC SOUND ENGINE FACTORY
 // ============================================================================
 
 /**
- * Creates the modular IMAX Aerospace Audio & 24kHz AI Voice engine.
+ * Creates the modular Pure 1,550 nm FSO Photonic SFX & 24kHz AI Voice engine.
+ * Preserves 100% API compatibility with src/main.js while removing every trace
+ * of aircraft/jet/turbine/propeller/sonic-boom audio!
+ *
  * @param {{
  *   state: ReturnType<import('../config.js').createInitialState>,
  *   onStateChange?: () => void
@@ -192,9 +223,11 @@ function createAerospaceNoiseBuffers(ac) {
 export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let audioCtx = null;
   let noiseBuffers = null;
-  let propulsionEngine = null;
+  let photonicEngine = null;
   let prologueWindEngine = null;
-  let sonicBoomTriggered = false;
+
+  let patLockTriggered = false;
+  let plasmaEntryTriggered = false;
 
   let voiceAudioEl = null;
   let voiceToken = 0;
@@ -204,14 +237,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   const audioCache = Object.create(null);
   const crossfadeTimers = [];
 
-  // Tone.js Synthesizer State
+  // Tone.js 124 BPM Apple Keynote BGM State
   let keynoteRig = null;
   let keynoteMasterGain = null;
   let keynoteSeqId = null;
   let keynoteStep = 0;
   let keynoteBar = 0;
 
-  // Epic IMAX Orbital Cinema Score State (plays during Launch Bay, Orbit & Re-Entry)
+  // Epic IMAX Orbital Cinema Score State (plays during FSO Uplink, OISL & Fire Return)
   let orbitalScoreRig = null;
   let orbitalScoreGain = null;
   let orbitalSeqId = null;
@@ -257,7 +290,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         audioCtx.resume().catch(() => {});
       }
       if (!noiseBuffers && audioCtx) {
-        noiseBuffers = createAerospaceNoiseBuffers(audioCtx);
+        noiseBuffers = createPhotonicNoiseBuffers(audioCtx);
       }
       return audioCtx;
     } catch (_) {
@@ -561,7 +594,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         try {
           prologueScoreGain.gain.cancelScheduledValues(ToneLib.now());
           prologueScoreGain.gain.setValueAtTime(0.0001, ToneLib.now());
-          // Warm audible poetic underscore from the exact moment GO is pressed
           prologueScoreGain.gain.rampTo(0.30, 0.95);
         } catch (_) {}
       }
@@ -601,7 +633,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4A-ORBITAL. EPIC IMAX ORBITAL CINEMA SCORE (LAUNCH BAY -> 4K EARTH -> RE-ENTRY)
+  // 4A-ORBITAL. EPIC IMAX ORBITAL CINEMA SCORE (FSO UPLINK -> OISL -> RETURN)
   // --------------------------------------------------------------------------
   function ensureOrbitalScoreSynth() {
     if (orbitalScoreRig) return true;
@@ -617,14 +649,12 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         wet: 0.28
       }).connect(reverb);
 
-      // Warm Interstellar-style orchestral organ / string swell
       const organPad = new ToneLib.PolySynth(ToneLib.Synth, {
         maxPolyphony: 8,
         oscillator: { type: 'fatsawtooth', count: 3, spread: 20 },
         envelope: { attack: 0.65, decay: 0.45, sustain: 0.72, release: 1.8 }
       }).connect(new ToneLib.Filter({ frequency: 1350, type: 'lowpass', Q: 0.9 }).connect(reverb));
 
-      // Shimmering crystalline orbital ostinato arpeggio
       const cosmicArp = new ToneLib.PolySynth(ToneLib.FMSynth, {
         maxPolyphony: 8,
         harmonicity: 2.0,
@@ -634,7 +664,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         envelope: { attack: 0.012, decay: 0.34, sustain: 0.06, release: 0.55 }
       }).connect(delay);
 
-      // Deep cinematic sub-bass pulse
       const subPulse = new ToneLib.MonoSynth({
         oscillator: { type: 'triangle' },
         filter: { type: 'lowpass', frequency: 180, Q: 1.2 },
@@ -656,7 +685,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       await ToneLib.start();
       if (!ensureOrbitalScoreSynth()) return;
 
-      // Clear any previous Keynote or Prologue loop before starting Orbital Score
       if (keynoteSeqId !== null) {
         ToneLib.Transport.clear(keynoteSeqId);
         keynoteSeqId = null;
@@ -665,7 +693,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       const targetBpm = ambientOnly ? 78 : 96;
       if (prologueScoreActive && ToneLib.Transport.state === 'started') {
-        // Glide tempo smoothly from Poetic Piano (74 BPM) into Orbital Score (96 BPM)
         try {
           ToneLib.Transport.bpm.rampTo(targetBpm, 2.8);
         } catch (_) {
@@ -688,18 +715,16 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           const b = orbitalBar;
           const ch = ORBITAL_SCORE_CHORDS[b % ORBITAL_SCORE_CHORDS.length];
 
-          // Majestic wide organ-string swell at start of every bar
           if (s === 0) {
             orbitalScoreRig.organPad.triggerAttackRelease(ch.organ, '1m', time, 0.28);
-            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '2n', time, 0.54);
+            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '2n', time, 0.52);
           } else if (s === 4 && !ambientOnly) {
-            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '4n', time, 0.36);
+            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '4n', time, 0.34);
           }
 
-          // Crystalline Hans Zimmer-style pulsing orbital arpeggio
           const note = ch.arp[s % ch.arp.length];
           if (note && (!ambientOnly || s % 2 === 0)) {
-            const vel = s % 4 === 0 ? 0.38 : 0.24;
+            const vel = s % 4 === 0 ? 0.36 : 0.22;
             orbitalScoreRig.cosmicArp.triggerAttackRelease(note, '8n', time, vel);
           }
 
@@ -707,8 +732,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           if (orbitalStep === 0) orbitalBar += 1;
         }, '8n');
       }
+
       const goalVol = ambientOnly ? 0.16 : 0.30;
-      const fadeInSec = ambientOnly ? 1.8 : (prologueScoreActive ? 2.6 : 1.15);
+      const fadeInSec = ambientOnly ? 1.8 : prologueScoreActive ? 2.6 : 1.15;
       if (orbitalScoreGain) {
         try {
           orbitalScoreGain.gain.cancelScheduledValues(ToneLib.now());
@@ -779,7 +805,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   async function fetchVoiceUrl(seg) {
     if (!seg) return '';
-    const key = seg.file || `tts_${seg.text.slice(0, 48)}`;
+    const spokenText = normalizeTtsPronunciation(seg.text || '', state.lang);
+    const key = seg.file || `tts_${state.lang}_${spokenText.slice(0, 56)}`;
     if (audioCache[key]) return audioCache[key];
 
     if (seg.file && window.__COERJ_IS_REAL_HOST) {
@@ -802,7 +829,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
     }
 
-    if (!seg.text) return '';
+    if (!spokenText) return '';
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
@@ -813,7 +840,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'callGeminiTTS',
-            text: seg.text,
+            text: spokenText,
             style: seg.style || '',
             voiceName: 'Sulafat',
             bypassCache: false
@@ -862,10 +889,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     } catch (_) {}
   }
 
-  /**
-   * Pre-caches the 1989 Prologue, 2027 Barrel-Roll Welcome, and the full
-   * original VOICE_PACKS (Website, Anatomy, AI Skill Lab, IP) for instant playback.
-   */
   function prewarmAllJourneyVoices() {
     try {
       prewarmPrologueVoice();
@@ -892,7 +915,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4B-PROLOGUE. 1989 PAPER AIRPLANE NARRATION & ALPINE BLIZZARD WIND ENGINE
+  // 4B-PROLOGUE. 1989 PAPER AIRPLANE NARRATION & GENTLE ALPINE WIND
   // --------------------------------------------------------------------------
   function stopPrologueWindAudio(fadeSec = 0.55) {
     if (!prologueWindEngine) return;
@@ -948,8 +971,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       const blz = Math.max(0.0, Math.min(1.0, blizzard01));
       const voiceDuck = prologuePlaying ? 0.55 : 1.0;
-      const targetGain = (0.018 + blz * 0.145) * voiceDuck;
-      const targetFreq = 480 + blz * 640;
+      const targetGain = (0.014 + blz * 0.115) * voiceDuck;
+      const targetFreq = 480 + blz * 580;
 
       prologueWindEngine.master.gain.setTargetAtTime(Math.max(0.0001, targetGain), now, 0.16);
       prologueWindEngine.filt.frequency.setTargetAtTime(targetFreq, now, 0.16);
@@ -1022,7 +1045,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       };
       return 'playing';
     } catch (_) {
-      // Browser autoplay policy blocked unmuted playback before user gesture
       prologuePlaying = false;
       if (typeof onBlocked === 'function') onBlocked();
       return 'blocked';
@@ -1030,14 +1052,15 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4C. IMAX STEALTH PLASMA-AEROSPIKE JET, RE-ENTRY ROAR, SONIC BOOM & WIND
-  //     (Replaces old drone propeller sound completely — ZERO rotor chop!)
+  // 4C. PURE 1,550 NM FSO PHOTONIC LASER, ADAPTIVE OPTICS & PLASMA FLAME SFX
+  //     (100% ZERO Aircraft / Jet Engine / Turbine Whine / Sonic Boom!)
   // --------------------------------------------------------------------------
   function stopDroneRotorSfx() {
-    sonicBoomTriggered = false;
-    if (!propulsionEngine) return;
-    const eng = propulsionEngine;
-    propulsionEngine = null;
+    patLockTriggered = false;
+    plasmaEntryTriggered = false;
+    if (!photonicEngine) return;
+    const eng = photonicEngine;
+    photonicEngine = null;
     try {
       const ac = eng.ctx;
       const now = ac.currentTime;
@@ -1060,230 +1083,252 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Builds and ignites the live multi-layer Stealth Valkyrie X1 Aerospace Audio
-   * Engine (Magnetic Catapult Release -> Twin 2D Plasma-Aerospike Jet Ignition
-   * -> Hypersonic Re-Entry Plasma Bus -> Stealth Airbrake Wind Shear Bus).
+   * Initializes the 4-layer Pure 1,550 nm FSO Photonic Soundscape (exported
+   * under `playDroneSpoolSfx` for 100% compatibility with existing callers):
+   *   • Layer 1: Optical Fiber & Adaptive Optics Crystalline Glass Resonance
+   *   • Layer 2: 1,550 nm FSO Laser & OISL Ethereal Harmonic Light Carrier
+   *   • Layer 3: Volumetric Real-Fire Plasma Entry Flame (Stage 5 fire plunge ONLY)
+   *   • Layer 4: High-Altitude Himalayan Air & Optical Glass Shimmer (Everest Sweep)
    */
-  function playDroneSpoolSfx(useFadeSequence = true) {
+  function playDroneSpoolSfx() {
     stopDroneRotorSfx();
     const ac = ensureAudioCtx();
     if (!ac || !noiseBuffers) return;
 
-    sonicBoomTriggered = false;
+    patLockTriggered = false;
+    plasmaEntryTriggered = false;
 
     try {
       const now = ac.currentTime;
 
-      // Soft master compressor prevents harsh digital clipping during Sonic Boom & Re-entry
       const comp = ac.createDynamicsCompressor();
-      comp.threshold.value = -10;
-      comp.knee.value = 18;
-      comp.ratio.value = 4.5;
-      comp.attack.value = 0.008;
-      comp.release.value = 0.18;
+      comp.threshold.value = -12;
+      comp.knee.value = 20;
+      comp.ratio.value = 3.5;
+      comp.attack.value = 0.010;
+      comp.release.value = 0.22;
       comp.connect(ac.destination);
 
       const master = ac.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.linearRampToValueAtTime(0.92, now + 0.18);
+      master.gain.linearRampToValueAtTime(0.85, now + 0.35);
       master.connect(comp);
 
       // ----------------------------------------------------------------------
-      // ONE-SHOT 1: Orbital Launch Bay Magnetic Clamp Release & Railgun Pulse
+      // LAYER 1: FIBER-OPTIC DATA STREAM & ADAPTIVE OPTICS GLASS RESONANCE
+      //          (Warm pure sine-glass harmonic with gentle LFO shimmer)
       // ----------------------------------------------------------------------
-      const lockSub = ac.createOscillator();
-      const lockSubG = ac.createGain();
-      lockSub.type = 'sine';
-      lockSub.frequency.setValueAtTime(145, now);
-      lockSub.frequency.exponentialRampToValueAtTime(38, now + 0.42);
-      lockSubG.gain.setValueAtTime(0.0001, now);
-      lockSubG.gain.linearRampToValueAtTime(0.24, now + 0.015);
-      lockSubG.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
-      lockSub.connect(lockSubG);
-      lockSubG.connect(master);
-      lockSub.start(now);
-      lockSub.stop(now + 0.50);
+      const fiberOscA = ac.createOscillator();
+      const fiberOscB = ac.createOscillator();
+      fiberOscA.type = 'sine';
+      fiberOscB.type = 'triangle';
+      fiberOscA.frequency.setValueAtTime(293.66, now); // D4
+      fiberOscB.frequency.setValueAtTime(440.0, now);  // A4
 
-      // Crisp orbital telemetry release chime (deep resonant Sci-Fi triad, not a toy ESC beep)
-      [392.0, 587.33, 783.99].forEach((hz, idx) => {
-        const chime = ac.createOscillator();
-        const cg = ac.createGain();
-        const st = now + idx * 0.075;
-        chime.type = 'triangle';
-        chime.frequency.setValueAtTime(hz, st);
-        cg.gain.setValueAtTime(0.0001, st);
-        cg.gain.linearRampToValueAtTime(0.036, st + 0.014);
-        cg.gain.exponentialRampToValueAtTime(0.0001, st + 0.24);
-        chime.connect(cg);
-        cg.connect(master);
-        chime.start(st);
-        chime.stop(st + 0.26);
-      });
+      const fiberLfo = ac.createOscillator();
+      const fiberLfoDepth = ac.createGain();
+      fiberLfo.type = 'sine';
+      fiberLfo.frequency.setValueAtTime(4.2, now);
+      fiberLfoDepth.gain.setValueAtTime(0.008, now);
 
-      // ----------------------------------------------------------------------
-      // LAYER 1: TWIN 2D STEALTH PLASMA-AEROSPIKE / TURBOFAN JET ENGINE
-      // ----------------------------------------------------------------------
-      const jetNoise = ac.createBufferSource();
-      jetNoise.buffer = noiseBuffers.pinkBuf;
-      jetNoise.loop = true;
+      const fiberFilter = ac.createBiquadFilter();
+      fiberFilter.type = 'lowpass';
+      fiberFilter.frequency.setValueAtTime(1150, now);
+      fiberFilter.Q.value = 1.2;
 
-      const jetFilter = ac.createBiquadFilter();
-      jetFilter.type = 'lowpass';
-      jetFilter.frequency.setValueAtTime(240, now);
-      jetFilter.frequency.exponentialRampToValueAtTime(1380, now + 1.9);
-      jetFilter.Q.value = 1.15;
+      const fiberGain = ac.createGain();
+      fiberGain.gain.setValueAtTime(0.0001, now);
 
-      const jetRoarGain = ac.createGain();
-      jetRoarGain.gain.setValueAtTime(0.0001, now);
-      jetRoarGain.gain.linearRampToValueAtTime(0.20, now + 1.65);
-      if (useFadeSequence) {
-        jetRoarGain.gain.linearRampToValueAtTime(0.11, now + 3.2);
-      }
-
-      jetNoise.connect(jetFilter);
-      jetFilter.connect(jetRoarGain);
-      jetRoarGain.connect(master);
-
-      // Deep Aerospike Plasma Sub-Core Hum (54Hz -> 78Hz smooth harmonic)
-      const jetCoreOsc = ac.createOscillator();
-      jetCoreOsc.type = 'triangle';
-      jetCoreOsc.frequency.setValueAtTime(46, now);
-      jetCoreOsc.frequency.exponentialRampToValueAtTime(76, now + 1.85);
-
-      const jetCoreFilter = ac.createBiquadFilter();
-      jetCoreFilter.type = 'lowpass';
-      jetCoreFilter.frequency.value = 190;
-
-      const jetCoreGain = ac.createGain();
-      jetCoreGain.gain.setValueAtTime(0.0001, now);
-      jetCoreGain.gain.linearRampToValueAtTime(0.14, now + 1.65);
-
-      jetCoreOsc.connect(jetCoreFilter);
-      jetCoreFilter.connect(jetCoreGain);
-      jetCoreGain.connect(master);
-
-      // Sleek Dual-Spool Stealth Compressor Turbine Whine (smooth sine pair, F-22 / SR-72 style)
-      const turbOsc1 = ac.createOscillator();
-      const turbOsc2 = ac.createOscillator();
-      turbOsc1.type = 'sine';
-      turbOsc2.type = 'sine';
-      turbOsc1.frequency.setValueAtTime(340, now);
-      turbOsc2.frequency.setValueAtTime(345, now);
-      turbOsc1.frequency.exponentialRampToValueAtTime(780, now + 2.1);
-      turbOsc2.frequency.exponentialRampToValueAtTime(791, now + 2.1);
-
-      const turbFilter = ac.createBiquadFilter();
-      turbFilter.type = 'bandpass';
-      turbFilter.frequency.setValueAtTime(760, now);
-      turbFilter.Q.value = 2.4;
-
-      const turbGain = ac.createGain();
-      turbGain.gain.setValueAtTime(0.0001, now);
-      turbGain.gain.linearRampToValueAtTime(0.022, now + 1.9);
-
-      turbOsc1.connect(turbFilter);
-      turbOsc2.connect(turbFilter);
-      turbFilter.connect(turbGain);
-      turbGain.connect(master);
+      fiberLfo.connect(fiberLfoDepth);
+      fiberLfoDepth.connect(fiberGain.gain);
+      fiberOscA.connect(fiberFilter);
+      fiberOscB.connect(fiberFilter);
+      fiberFilter.connect(fiberGain);
+      fiberGain.connect(master);
 
       // ----------------------------------------------------------------------
-      // LAYER 2: HYPERSONIC 1,800°C RE-ENTRY PLASMA SUB-BASS & IONIZED SHEATH
+      // LAYER 2: 1,550 NM FSO OPTICAL LASER & OISL HARMONIC LIGHT CARRIER
+      //          (Smooth resonant space-light triad — zero jet/turbine noise!)
       // ----------------------------------------------------------------------
-      const reentrySubSrc = ac.createBufferSource();
-      reentrySubSrc.buffer = noiseBuffers.brownBuf;
-      reentrySubSrc.loop = true;
+      const laserSubOsc = ac.createOscillator();
+      const laserMidOsc = ac.createOscillator();
+      const laserAirOsc = ac.createOscillator();
+      laserSubOsc.type = 'sine';
+      laserMidOsc.type = 'sine';
+      laserAirOsc.type = 'triangle';
+      laserSubOsc.frequency.setValueAtTime(73.42, now);  // D2 deep optical energy
+      laserMidOsc.frequency.setValueAtTime(220.0, now);  // A3 pure light carrier
+      laserAirOsc.frequency.setValueAtTime(587.33, now); // D5 crystalline shimmer
 
-      const reentrySubFilter = ac.createBiquadFilter();
-      reentrySubFilter.type = 'lowpass';
-      reentrySubFilter.frequency.value = 155;
-      reentrySubFilter.Q.value = 1.9;
+      const laserFilter = ac.createBiquadFilter();
+      laserFilter.type = 'lowpass';
+      laserFilter.frequency.setValueAtTime(1400, now);
+      laserFilter.Q.value = 0.85;
 
-      const reentrySubGain = ac.createGain();
-      reentrySubGain.gain.setValueAtTime(0.0001, now);
+      const laserGain = ac.createGain();
+      laserGain.gain.setValueAtTime(0.0001, now);
 
-      reentrySubSrc.connect(reentrySubFilter);
-      reentrySubFilter.connect(reentrySubGain);
-      reentrySubGain.connect(master);
+      laserSubOsc.connect(laserFilter);
+      laserMidOsc.connect(laserFilter);
+      laserAirOsc.connect(laserFilter);
+      laserFilter.connect(laserGain);
+      laserGain.connect(master);
 
-      // High-energy ionized plasma bow-shock hiss & turbulent flutter
-      const plasmaHissSrc = ac.createBufferSource();
-      plasmaHissSrc.buffer = noiseBuffers.pinkBuf;
-      plasmaHissSrc.loop = true;
+      // High crystalline photonic sparkle air (ultra-soft high-band shimmer)
+      const shimmerNoise = ac.createBufferSource();
+      shimmerNoise.buffer = noiseBuffers.pinkBuf;
+      shimmerNoise.loop = true;
 
-      const plasmaHissFilter = ac.createBiquadFilter();
-      plasmaHissFilter.type = 'bandpass';
-      plasmaHissFilter.frequency.value = 1150;
-      plasmaHissFilter.Q.value = 0.95;
+      const shimmerFilter = ac.createBiquadFilter();
+      shimmerFilter.type = 'bandpass';
+      shimmerFilter.frequency.setValueAtTime(2800, now);
+      shimmerFilter.Q.value = 2.6;
 
-      const plasmaHissGain = ac.createGain();
-      plasmaHissGain.gain.setValueAtTime(0.0001, now);
+      const shimmerGain = ac.createGain();
+      shimmerGain.gain.setValueAtTime(0.0001, now);
 
-      plasmaHissSrc.connect(plasmaHissFilter);
-      plasmaHissFilter.connect(plasmaHissGain);
-      plasmaHissGain.connect(master);
+      shimmerNoise.connect(shimmerFilter);
+      shimmerFilter.connect(shimmerGain);
+      shimmerGain.connect(master);
 
       // ----------------------------------------------------------------------
-      // LAYER 3: ACTIVE STEALTH AIRBRAKE BUFFET & BLOWING ALPINE SNOW-MIST WIND
+      // LAYER 3: VOLUMETRIC REAL-FIRE PLASMA ENTRY FLAME (STAGE 5 ONLY)
+      //          (Warm organic atmospheric flame swell — zero mechanical roar!)
       // ----------------------------------------------------------------------
-      const windSrc = ac.createBufferSource();
-      windSrc.buffer = noiseBuffers.pinkBuf;
-      windSrc.loop = true;
+      const flameLowSrc = ac.createBufferSource();
+      flameLowSrc.buffer = noiseBuffers.brownBuf;
+      flameLowSrc.loop = true;
 
-      const windFilter = ac.createBiquadFilter();
-      windFilter.type = 'bandpass';
-      windFilter.frequency.value = 740;
-      windFilter.Q.value = 1.25;
+      const flameLowFilter = ac.createBiquadFilter();
+      flameLowFilter.type = 'lowpass';
+      flameLowFilter.frequency.setValueAtTime(165, now);
+      flameLowFilter.Q.value = 1.4;
 
-      const windGain = ac.createGain();
-      windGain.gain.setValueAtTime(0.0001, now);
+      const flameLowGain = ac.createGain();
+      flameLowGain.gain.setValueAtTime(0.0001, now);
 
-      windSrc.connect(windFilter);
-      windFilter.connect(windGain);
-      windGain.connect(master);
+      flameLowSrc.connect(flameLowFilter);
+      flameLowFilter.connect(flameLowGain);
+      flameLowGain.connect(master);
 
-      // Start all continuous loops cleanly
-      jetNoise.start(now + 0.04);
-      jetCoreOsc.start(now + 0.04);
-      turbOsc1.start(now + 0.04);
-      turbOsc2.start(now + 0.04);
-      reentrySubSrc.start(now + 0.04);
-      plasmaHissSrc.start(now + 0.04);
-      windSrc.start(now + 0.04);
+      const flameCrackleSrc = ac.createBufferSource();
+      flameCrackleSrc.buffer = noiseBuffers.pinkBuf;
+      flameCrackleSrc.loop = true;
 
-      propulsionEngine = {
+      const flameCrackleFilter = ac.createBiquadFilter();
+      flameCrackleFilter.type = 'bandpass';
+      flameCrackleFilter.frequency.setValueAtTime(860, now);
+      flameCrackleFilter.Q.value = 0.9;
+
+      const flameCrackleGain = ac.createGain();
+      flameCrackleGain.gain.setValueAtTime(0.0001, now);
+
+      flameCrackleSrc.connect(flameCrackleFilter);
+      flameCrackleFilter.connect(flameCrackleGain);
+      flameCrackleGain.connect(master);
+
+      // ----------------------------------------------------------------------
+      // LAYER 4: WHISPER-CLEAN ALPINE AIR GLIDE (EVEREST RETURN SWEEP)
+      // ----------------------------------------------------------------------
+      const alpineAirSrc = ac.createBufferSource();
+      alpineAirSrc.buffer = noiseBuffers.pinkBuf;
+      alpineAirSrc.loop = true;
+
+      const alpineAirFilter = ac.createBiquadFilter();
+      alpineAirFilter.type = 'bandpass';
+      alpineAirFilter.frequency.setValueAtTime(640, now);
+      alpineAirFilter.Q.value = 1.8;
+
+      const alpineAirGain = ac.createGain();
+      alpineAirGain.gain.setValueAtTime(0.0001, now);
+
+      alpineAirSrc.connect(alpineAirFilter);
+      alpineAirFilter.connect(alpineAirGain);
+      alpineAirGain.connect(master);
+
+      // Start all continuous optical/atmospheric layers cleanly
+      const startAt = now + 0.03;
+      fiberOscA.start(startAt);
+      fiberOscB.start(startAt);
+      fiberLfo.start(startAt);
+      laserSubOsc.start(startAt);
+      laserMidOsc.start(startAt);
+      laserAirOsc.start(startAt);
+      shimmerNoise.start(startAt);
+      flameLowSrc.start(startAt);
+      flameCrackleSrc.start(startAt);
+      alpineAirSrc.start(startAt);
+
+      photonicEngine = {
         ctx: ac,
         master,
-        jetFilter,
-        jetRoarGain,
-        jetCoreOsc,
-        jetCoreGain,
-        turbOsc1,
-        turbOsc2,
-        turbFilter,
-        turbGain,
-        reentrySubFilter,
-        reentrySubGain,
-        plasmaHissFilter,
-        plasmaHissGain,
-        windFilter,
-        windGain,
-        ignitionHoldUntil: now + 1.45,
+        fiberOscA,
+        fiberOscB,
+        fiberLfo,
+        fiberFilter,
+        fiberGain,
+        laserSubOsc,
+        laserMidOsc,
+        laserAirOsc,
+        laserFilter,
+        laserGain,
+        shimmerFilter,
+        shimmerGain,
+        flameLowFilter,
+        flameLowGain,
+        flameCrackleFilter,
+        flameCrackleGain,
+        alpineAirFilter,
+        alpineAirGain,
         nodes: [
-          jetNoise,
-          jetCoreOsc,
-          turbOsc1,
-          turbOsc2,
-          reentrySubSrc,
-          plasmaHissSrc,
-          windSrc
+          fiberOscA,
+          fiberOscB,
+          fiberLfo,
+          laserSubOsc,
+          laserMidOsc,
+          laserAirOsc,
+          shimmerNoise,
+          flameLowSrc,
+          flameCrackleSrc,
+          alpineAirSrc
         ]
       };
     } catch (_) {}
   }
 
   /**
-   * Fires an authentic Dual N-Wave Supersonic Sonic Boom (Nose Shock + Tail
-   * Shock separated by 115ms) + Prandtl-Glauert Vapor Condensation Snap!
+   * Crisp Emerald PAT Acquisition Lock Chime when OGS locks onto LEO Gateway Satellite.
+   */
+  function playPatOpticalLockSfx() {
+    if (!state.audioOn) return;
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+
+    try {
+      const now = ac.currentTime;
+      const duck = state.voicePlaying ? 0.55 : 1.0;
+
+      // Pure crystalline optical harmonic triad (D5 -> A5 -> F#6)
+      [587.33, 880.0, 1479.98].forEach((hz, idx) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        const st = now + idx * 0.065;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(hz, st);
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.linearRampToValueAtTime((0.032 / (1 + idx * 0.25)) * duck, st + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.95);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(st);
+        osc.stop(st + 1.0);
+      });
+    } catch (_) {}
+  }
+
+  /**
+   * Warm Stratospheric Photonic Cloud-Breach Swell (replaces old supersonic jet
+   * sonic boom — exported under `playSonicBoomSfx` for 100% API compatibility).
    */
   function playSonicBoomSfx() {
     if (!state.audioOn) return;
@@ -1292,195 +1337,160 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     try {
       const now = ac.currentTime;
-      const duck = state.voicePlaying ? 0.58 : 1.0;
+      const duck = state.voicePlaying ? 0.52 : 1.0;
 
-      // Dual N-Wave Sonic Boom impulses (t=0.0s nose shock, t=0.115s tail shock)
-      [0.0, 0.115].forEach((delaySec, idx) => {
-        const st = now + delaySec;
-        const amp = (idx === 0 ? 0.34 : 0.24) * duck;
+      // Deep warm photonic energy swell (smooth, never harsh or gun-like)
+      const sub = ac.createOscillator();
+      const subG = ac.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(110, now);
+      sub.frequency.exponentialRampToValueAtTime(44, now + 0.85);
+      subG.gain.setValueAtTime(0.0001, now);
+      subG.gain.linearRampToValueAtTime(0.14 * duck, now + 0.14);
+      subG.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+      sub.connect(subG);
+      subG.connect(ac.destination);
+      sub.start(now);
+      sub.stop(now + 1.2);
 
-        // Deep chest-thumping sub-bass pressure wave
-        const sub = ac.createOscillator();
-        const subG = ac.createGain();
-        sub.type = 'sine';
-        sub.frequency.setValueAtTime(idx === 0 ? 94 : 78, st);
-        sub.frequency.exponentialRampToValueAtTime(24, st + 0.62);
-        subG.gain.setValueAtTime(0.0001, st);
-        subG.gain.linearRampToValueAtTime(amp, st + 0.012);
-        subG.gain.exponentialRampToValueAtTime(0.0001, st + 0.72);
-        sub.connect(subG);
-        subG.connect(ac.destination);
-        sub.start(st);
-        sub.stop(st + 0.76);
-
-        // High-pressure atmospheric shock crack
-        const crack = ac.createBufferSource();
-        crack.buffer = noiseBuffers.pinkBuf;
-        const cFilt = ac.createBiquadFilter();
-        cFilt.type = 'lowpass';
-        cFilt.frequency.setValueAtTime(idx === 0 ? 2800 : 1900, st);
-        cFilt.frequency.exponentialRampToValueAtTime(180, st + 0.55);
-        const cGain = ac.createGain();
-        cGain.gain.setValueAtTime(0.0001, st);
-        cGain.gain.linearRampToValueAtTime(amp * 0.78, st + 0.008);
-        cGain.gain.exponentialRampToValueAtTime(0.0001, st + 0.60);
-        crack.connect(cFilt);
-        cFilt.connect(cGain);
-        cGain.connect(ac.destination);
-        crack.start(st);
-        crack.stop(st + 0.64);
-      });
-
-      // Prandtl-Glauert Vapor Cone condensation swoosh tail
-      const vapor = ac.createBufferSource();
-      vapor.buffer = noiseBuffers.pinkBuf;
-      const vFilt = ac.createBiquadFilter();
-      vFilt.type = 'bandpass';
-      vFilt.frequency.setValueAtTime(1450, now + 0.08);
-      vFilt.frequency.exponentialRampToValueAtTime(520, now + 1.35);
-      vFilt.Q.value = 1.3;
-      const vGain = ac.createGain();
-      vGain.gain.setValueAtTime(0.0001, now + 0.05);
-      vGain.gain.linearRampToValueAtTime(0.11 * duck, now + 0.22);
-      vGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-      vapor.connect(vFilt);
-      vFilt.connect(vGain);
-      vGain.connect(ac.destination);
-      vapor.start(now + 0.05);
-      vapor.stop(now + 1.50);
+      // Silky crystalline cloud-parting shimmer sweep
+      const mist = ac.createBufferSource();
+      mist.buffer = noiseBuffers.pinkBuf;
+      const mFilt = ac.createBiquadFilter();
+      mFilt.type = 'bandpass';
+      mFilt.frequency.setValueAtTime(1850, now);
+      mFilt.frequency.exponentialRampToValueAtTime(620, now + 1.45);
+      mFilt.Q.value = 1.6;
+      const mGain = ac.createGain();
+      mGain.gain.setValueAtTime(0.0001, now);
+      mGain.gain.linearRampToValueAtTime(0.075 * duck, now + 0.22);
+      mGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
+      mist.connect(mFilt);
+      mFilt.connect(mGain);
+      mGain.connect(ac.destination);
+      mist.start(now);
+      mist.stop(now + 1.6);
     } catch (_) {}
   }
 
   /**
-   * Real-time telemetry audio driver for Phase A2 (Pro IMAX 28s Orbital Launch):
-   *   • Shot 1–2 (Orbital Bay & Wide Earth): Twin 2D Plasma-Aerospike Jet burn
-   *   • Shot 3 (Wing Hard-Mount): Visceral 1,800°C Plasma Sub-Bass & Ionized Sheath
-   *   • Shot 4 (Telephoto Meteor): Distant roaring meteor plasma trail
-   *   • Shot 5 (Low-G Flare): Dual N-Wave Sonic Boom + Airbrake Snow-Mist Wind Shear
-   *   • Shot 6 (Everest Entry): Smooth transition to sleek Stealth Turbofan Cruise
+   * Real-time Pure 1,550 nm FSO Space Telecom Audio Driver for Phase A2:
+   *   • Stage 1 (Fiber Backbone): Crystalline optical fiber glass resonance
+   *   • Stage 2 (Adaptive Optics & PAT): Deformable-mirror shimmer + PAT Lock Chime
+   *   • Stage 3–4 (FSO Uplink & OISL): Ethereal space laser harmonic beam
+   *   • Stage 5 (Volumetric Real-Fire Return): Warm plasma fire bloom -> Everest mist swell
    */
   function updateOrbitalLaunchAudio(takeoffData) {
     if (!state.audioOn) {
-      if (propulsionEngine && propulsionEngine.ctx) {
-        propulsionEngine.master.gain.setTargetAtTime(0.0001, propulsionEngine.ctx.currentTime, 0.20);
+      if (photonicEngine && photonicEngine.ctx) {
+        photonicEngine.master.gain.setTargetAtTime(0.0001, photonicEngine.ctx.currentTime, 0.22);
       }
       return;
     }
-    if (!propulsionEngine) {
-      playDroneSpoolSfx(false);
+    if (!takeoffData) return;
+
+    if (!photonicEngine) {
+      playDroneSpoolSfx();
     }
-    if (!propulsionEngine || !propulsionEngine.ctx || !takeoffData) return;
+    if (!photonicEngine || !photonicEngine.ctx) return;
 
     try {
-      const ac = propulsionEngine.ctx;
+      const ac = photonicEngine.ctx;
       const now = ac.currentTime;
-      if (now < (propulsionEngine.ignitionHoldUntil || 0)) return;
 
-      const jp = Math.max(0.0, Math.min(1.0, takeoffData.jetPower || 0.0));
+      const fPow = Math.max(0.0, Math.min(1.0, takeoffData.fiberPower || 0.0));
+      const aoPow = Math.max(0.0, Math.min(1.0, takeoffData.aoPatPower || takeoffData.modPower || 0.0));
+      const bPow = Math.max(0.0, Math.min(1.0, takeoffData.beaconPower || 0.0));
+      const uPow = Math.max(0.0, Math.min(1.0, takeoffData.uplinkPower || 0.0));
+      const oPow = Math.max(0.0, Math.min(1.0, takeoffData.oislPower || 0.0));
+      const retPow = Math.max(0.0, Math.min(1.0, takeoffData.returnBeamPower || 0.0));
       const heat = Math.max(0.0, Math.min(1.0, takeoffData.reentryHeat || 0.0));
-      const tail = Math.max(0.0, Math.min(1.0, takeoffData.meteorTail || 0.0));
-      const shock = Math.max(0.0, Math.min(1.0, takeoffData.sonicShock || 0.0));
-      const brake = Math.max(0.0, Math.min(1.0, takeoffData.airbrakeDeploy || 0.0));
+      const cloud = Math.max(0.0, Math.min(1.0, takeoffData.cloudBreach || takeoffData.sonicShock || 0.0));
       const wind = Math.max(0.0, Math.min(1.0, takeoffData.snowWindIntensity || 0.0));
-      const prop = Math.max(0.0, Math.min(1.0, takeoffData.propBlend || 0.0));
-      const stage = takeoffData.takeoffStage || 'dock_release';
 
-      // Auto-duck smoothly under the 24kHz AI welcome voice so narration is 100% intelligible
-      const voiceDuck = state.voicePlaying ? 0.44 : 1.0;
+      // Auto-duck smoothly under the 24kHz AI welcome voice so narration is crystal clear
+      const voiceDuck = state.voicePlaying ? 0.42 : 1.0;
+      photonicEngine.master.gain.setTargetAtTime(0.85 * voiceDuck, now, 0.18);
 
-      // Camera proximity weighting per IMAX shot (visceral on Wing Hard-Mount, airy on 135mm Telephoto!)
-      const proximity =
-        stage === 'wing_hardmount'
-          ? 1.18
-          : stage === 'telephoto_meteor'
-            ? 0.72
-            : stage === 'orbital_wide'
-              ? 0.80
-              : 0.94;
-
-      propulsionEngine.master.gain.setTargetAtTime(0.92 * voiceDuck, now, 0.16);
-
-      // 1. Twin 2D Stealth Plasma-Aerospike Jet / Alpine Turbofan Cruise
-      const jetAmt = Math.max(jp, prop * 0.34);
-      propulsionEngine.jetRoarGain.gain.setTargetAtTime(
-        Math.max(0.0001, (0.03 + jetAmt * 0.15) * proximity),
+      // 1. Optical Fiber & Adaptive Optics Lab Glass Resonance (Stages 1 & 2)
+      const groundOptics = Math.max(fPow * 0.72, aoPow);
+      photonicEngine.fiberGain.gain.setTargetAtTime(
+        Math.max(0.0001, groundOptics * 0.026),
         now,
-        0.14
+        0.18
       );
-      propulsionEngine.jetFilter.frequency.setTargetAtTime(
-        340 + jp * 1350 + prop * 460,
+      photonicEngine.fiberOscA.frequency.setTargetAtTime(293.66 + aoPow * 36.0, now, 0.22);
+      photonicEngine.fiberOscB.frequency.setTargetAtTime(440.0 + aoPow * 54.0, now, 0.22);
+      photonicEngine.fiberLfo.frequency.setTargetAtTime(3.6 + aoPow * 4.4, now, 0.22);
+
+      // 2. Pure 1,550 nm FSO Optical Laser & OISL Space Carrier (Stages 3, 4 & 5)
+      const beamEnergy = Math.max(bPow * 0.45, uPow, oPow * 0.92, retPow * 0.78);
+      photonicEngine.laserGain.gain.setTargetAtTime(
+        Math.max(0.0001, beamEnergy * 0.032),
         now,
-        0.14
+        0.20
       );
-      propulsionEngine.jetCoreGain.gain.setTargetAtTime(
-        Math.max(0.0001, (0.02 + jp * 0.11 + prop * 0.04) * proximity),
+      photonicEngine.laserSubOsc.frequency.setTargetAtTime(73.42 + oPow * 9.0 + retPow * 12.0, now, 0.24);
+      photonicEngine.laserMidOsc.frequency.setTargetAtTime(220.0 + uPow * 26.0 + oPow * 42.0, now, 0.24);
+      photonicEngine.laserAirOsc.frequency.setTargetAtTime(587.33 + uPow * 72.0 + oPow * 110.0, now, 0.24);
+      photonicEngine.laserFilter.frequency.setTargetAtTime(950 + beamEnergy * 1100, now, 0.22);
+
+      // Delicate crystalline photonic sparkle
+      photonicEngine.shimmerGain.gain.setTargetAtTime(
+        Math.max(0.0001, (aoPow * 0.35 + beamEnergy * 0.85) * 0.024),
         now,
-        0.14
+        0.18
       );
-      propulsionEngine.jetCoreOsc.frequency.setTargetAtTime(
-        52 + jp * 36 + prop * 18,
+      photonicEngine.shimmerFilter.frequency.setTargetAtTime(
+        2400 + uPow * 950 + oPow * 1250,
+        now,
+        0.20
+      );
+
+      // 3. Volumetric Real-Fire Plasma Entry Flame (ONLY active during Stage 5 fire plunge!)
+      photonicEngine.flameLowGain.gain.setTargetAtTime(
+        Math.max(0.0001, heat * 0.16),
         now,
         0.16
       );
-
-      // Subtle high-tech turbine compressor whine during jet thrust & alpine cruise
-      const turbVol = Math.max(0.0001, (jp * 0.016 + prop * 0.018) * proximity);
-      propulsionEngine.turbGain.gain.setTargetAtTime(turbVol, now, 0.16);
-      const tFreq = 580 + jp * 340 + prop * 260;
-      propulsionEngine.turbOsc1.frequency.setTargetAtTime(tFreq, now, 0.16);
-      propulsionEngine.turbOsc2.frequency.setTargetAtTime(tFreq * 1.014, now, 0.16);
-      propulsionEngine.turbFilter.frequency.setTargetAtTime(tFreq, now, 0.16);
-
-      // 2. Hypersonic 1,800°C Re-Entry Plasma Sub-Bass & Ionized Sheath
-      const plasmaAmt = Math.max(heat, tail * 0.75);
-      propulsionEngine.reentrySubGain.gain.setTargetAtTime(
-        Math.max(0.0001, plasmaAmt * 0.28 * proximity),
+      photonicEngine.flameLowFilter.frequency.setTargetAtTime(125 + heat * 140, now, 0.16);
+      photonicEngine.flameCrackleGain.gain.setTargetAtTime(
+        Math.max(0.0001, heat * 0.068),
         now,
         0.14
       );
-      propulsionEngine.reentrySubFilter.frequency.setTargetAtTime(
-        115 + plasmaAmt * 185 + (stage === 'wing_hardmount' ? 60 : 0),
-        now,
-        0.14
-      );
-      propulsionEngine.plasmaHissGain.gain.setTargetAtTime(
-        Math.max(0.0001, plasmaAmt * 0.11 * proximity),
-        now,
-        0.12
-      );
-      propulsionEngine.plasmaHissFilter.frequency.setTargetAtTime(
-        920 + heat * 980,
-        now,
-        0.14
-      );
+      photonicEngine.flameCrackleFilter.frequency.setTargetAtTime(720 + heat * 680, now, 0.16);
 
-      // 3. Active Stealth Airbrake Buffet & Blowing Alpine Snow-Mist Wind Shear
-      const aeroAmt = Math.max(wind * 0.65, brake * 0.95);
-      propulsionEngine.windGain.gain.setTargetAtTime(
-        Math.max(0.0001, aeroAmt * 0.16 * proximity),
+      // 4. Soft Alpine Air Transition upon descending into Everest airspace
+      photonicEngine.alpineAirGain.gain.setTargetAtTime(
+        Math.max(0.0001, wind * 0.034),
         now,
-        0.12
+        0.20
       );
-      // Deploying speedbrakes deepens the aerodynamic buffet frequency & widens roar
-      propulsionEngine.windFilter.frequency.setTargetAtTime(
-        980 - brake * 420 + wind * 240,
-        now,
-        0.14
-      );
+      photonicEngine.alpineAirFilter.frequency.setTargetAtTime(620 + wind * 240, now, 0.20);
 
-      // 4. Trigger Dual N-Wave Sonic Boom once as Valkyrie punches through Mach 1!
-      if (shock > 0.14 && !sonicBoomTriggered) {
-        sonicBoomTriggered = true;
+      // One-Shot 1: Emerald PAT Optical Lock Chime when Beacon locks onto LEO Gateway
+      if (bPow > 0.35 && !patLockTriggered) {
+        patLockTriggered = true;
+        playPatOpticalLockSfx();
+      } else if (bPow < 0.02 && takeoffData.takeoffStage === 'fiber_backbone') {
+        patLockTriggered = false;
+      }
+
+      // One-Shot 2: Smooth Stratospheric Photonic Cloud-Breach Swell (NO sonic boom!)
+      if (cloud > 0.22 && !plasmaEntryTriggered) {
+        plasmaEntryTriggered = true;
         playSonicBoomSfx();
-      } else if (shock < 0.01 && stage === 'dock_release') {
-        sonicBoomTriggered = false;
+      } else if (cloud < 0.01 && takeoffData.takeoffStage === 'fiber_backbone') {
+        plasmaEntryTriggered = false;
       }
     } catch (_) {}
   }
 
   /**
-   * Real-time audio driver for Phase B (Everest Stealth Jet Cruise + Airbrake
-   * Wind Shear during Fly-By -> Aurora Afterburner Dive -> Diamond Silence).
+   * Real-time audio driver for Phase B (Mount Everest 1,550 nm Photonic Return
+   * Sweep through the 5 Clear Optical Glass 3D Titles -> Diamond Heart Silence).
+   * ZERO aircraft engine, ZERO turbine whine, ZERO propeller chop!
    */
   function updateDroneFlightAudio(
     p,
@@ -1489,12 +1499,13 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     airbrakeDeploy = 0.0,
     snowWindIntensity = 0.35
   ) {
-    if (!propulsionEngine || !propulsionEngine.ctx) return;
+    void airbrakeDeploy;
+    if (!photonicEngine || !photonicEngine.ctx) return;
     try {
-      const ac = propulsionEngine.ctx;
+      const ac = photonicEngine.ctx;
       const now = ac.currentTime;
       if (!active || !state.audioOn) {
-        propulsionEngine.master.gain.setTargetAtTime(0.0001, now, 0.24);
+        photonicEngine.master.gain.setTargetAtTime(0.0001, now, 0.24);
         return;
       }
 
@@ -1504,62 +1515,48 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         return;
       }
 
-      const voiceDuck = state.voicePlaying ? 0.45 : 1.0;
-      const spdBoost = Math.min(1.0, (speed || 0) * 14.0);
-      const brake = Math.max(0.0, Math.min(1.0, airbrakeDeploy || 0.0));
+      const voiceDuck = state.voicePlaying ? 0.42 : 1.0;
+      const spdBoost = Math.min(1.0, (speed || 0) * 12.0);
       const wind = Math.max(0.0, Math.min(1.0, snowWindIntensity || 0.35));
-      const auroraDive = p > 0.56 ? Math.min(1.0, (p - 0.56) / 0.10) : 0.0;
+      const auroraApproach = p > 0.54 ? Math.min(1.0, (p - 0.54) / 0.12) : 0.0;
 
-      propulsionEngine.master.gain.setTargetAtTime(0.88 * voiceDuck * exitFade, now, 0.18);
+      photonicEngine.master.gain.setTargetAtTime(0.82 * voiceDuck * exitFade, now, 0.20);
 
-      // Sleek Stealth Turbofan / Scramjet Everest Cruise (ZERO helicopter/propeller chop!)
-      propulsionEngine.jetRoarGain.gain.setTargetAtTime(
-        Math.max(0.0001, 0.038 + spdBoost * 0.036 + auroraDive * 0.065),
+      // Silence ground fiber & atmospheric entry fire buses cleanly over Mount Everest
+      photonicEngine.fiberGain.gain.setTargetAtTime(0.0001, now, 0.25);
+      photonicEngine.flameLowGain.gain.setTargetAtTime(0.0001, now, 0.25);
+      photonicEngine.flameCrackleGain.gain.setTargetAtTime(0.0001, now, 0.25);
+
+      // Whisper-pure 1,550 nm Photonic Light-Stream Harmonic (swells gently before Diamond impact)
+      photonicEngine.laserGain.gain.setTargetAtTime(
+        Math.max(0.0001, 0.014 + spdBoost * 0.010 + auroraApproach * 0.018),
         now,
-        0.18
+        0.22
       );
-      propulsionEngine.jetFilter.frequency.setTargetAtTime(
-        640 + spdBoost * 580 + auroraDive * 740,
+      photonicEngine.laserSubOsc.frequency.setTargetAtTime(73.42 + auroraApproach * 14.0, now, 0.24);
+      photonicEngine.laserMidOsc.frequency.setTargetAtTime(261.63 + auroraApproach * 68.0, now, 0.24); // C4 -> E4
+      photonicEngine.laserAirOsc.frequency.setTargetAtTime(659.25 + auroraApproach * 124.0, now, 0.24); // E5 -> G5
+      photonicEngine.laserFilter.frequency.setTargetAtTime(1250 + auroraApproach * 900, now, 0.22);
+
+      // Crystalline light shimmer piercing the Clear Optical Glass 3D Titles
+      photonicEngine.shimmerGain.gain.setTargetAtTime(
+        Math.max(0.0001, 0.012 + spdBoost * 0.010 + auroraApproach * 0.014),
         now,
-        0.18
+        0.20
       );
-      propulsionEngine.jetCoreGain.gain.setTargetAtTime(
-        Math.max(0.0001, 0.024 + spdBoost * 0.020 + auroraDive * 0.048),
+      photonicEngine.shimmerFilter.frequency.setTargetAtTime(
+        2900 + spdBoost * 750 + auroraApproach * 900,
         now,
-        0.18
-      );
-      propulsionEngine.jetCoreOsc.frequency.setTargetAtTime(
-        64 + spdBoost * 20 + auroraDive * 26,
-        now,
-        0.18
+        0.20
       );
 
-      // Refined turbine whistle
-      const tFreq = 720 + spdBoost * 240 + auroraDive * 280;
-      propulsionEngine.turbGain.gain.setTargetAtTime(
-        Math.max(0.0001, 0.011 + spdBoost * 0.008 + auroraDive * 0.010),
+      // Soft Himalayan high-altitude air breeze (never harsh or aircraft-like)
+      photonicEngine.alpineAirGain.gain.setTargetAtTime(
+        Math.max(0.0001, (0.010 + wind * 0.018) * (1.0 - auroraApproach * 0.85)),
         now,
-        0.18
+        0.20
       );
-      propulsionEngine.turbOsc1.frequency.setTargetAtTime(tFreq, now, 0.18);
-      propulsionEngine.turbOsc2.frequency.setTargetAtTime(tFreq * 1.012, now, 0.18);
-      propulsionEngine.turbFilter.frequency.setTargetAtTime(tFreq, now, 0.18);
-
-      // Silence re-entry plasma layer during Everest atmospheric cruise
-      propulsionEngine.reentrySubGain.gain.setTargetAtTime(0.0001, now, 0.22);
-      propulsionEngine.plasmaHissGain.gain.setTargetAtTime(0.0001, now, 0.22);
-
-      // Active Airbrake buffet & alpine snow-mist rushing past the wings on Fly-By!
-      propulsionEngine.windGain.gain.setTargetAtTime(
-        Math.max(0.0001, (0.018 + wind * 0.032 + brake * 0.075) * (1.0 - auroraDive * 0.7)),
-        now,
-        0.16
-      );
-      propulsionEngine.windFilter.frequency.setTargetAtTime(
-        920 - brake * 360 + spdBoost * 260,
-        now,
-        0.16
-      );
+      photonicEngine.alpineAirFilter.frequency.setTargetAtTime(680 + spdBoost * 180, now, 0.20);
     } catch (_) {}
   }
 
@@ -1570,7 +1567,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     try {
       const now = ac.currentTime;
 
-      // Deep cinematic sub-bass impact thump
+      // Deep cinematic sub-bass impact bloom
       const sub = ac.createOscillator();
       const subG = ac.createGain();
       sub.type = 'sine';
@@ -1602,6 +1599,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     } catch (_) {}
   }
 
+  // --------------------------------------------------------------------------
+  // 4D. MASTER AUDIO ORCHESTRATION & SEAMLESS CROSSFADES
   // --------------------------------------------------------------------------
   function stopAllAudio(keepDrone = false) {
     clearCrossfadeTimers();
@@ -1694,10 +1693,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Starts the Orbital Launch & Re-Entry aerospace SFX + Epic IMAX Orbital
-   * Cinema Score on automatic Match-Cut from Paper Airplane (or GO click),
-   * deferring the 124 BPM Apple Keynote BGM & Welcome Voice until Valkyrie
-   * descends into the Himalayan mountain range!
+   * Starts the Pure 1,550 nm FSO Photonic SFX + Epic IMAX Orbital Cinema Score
+   * on immediate launch, deferring 124 BPM Apple Keynote BGM until Everest entry.
    */
   function playOrbitalLaunchSfxOnly() {
     stopAllAudio(false);
@@ -1715,18 +1712,17 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
     if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
 
-    playDroneSpoolSfx(false);
-    // Launch inspiring Interstellar-style Orbital Cinema Score during Space & Re-Entry!
+    playDroneSpoolSfx();
     startOrbitalCinemaScore(false);
   }
 
   /**
    * Seamless emotional audio crossfade from the 1989 Paper Airplane Prologue
-   * into Orbital Data Center Launch Bay 01:
-   *   • Sustains & gently fades out the Poetic Piano/Pad (2.3s) + Alpine Wind (1.9s)
-   *   • Crossfades in the warm Orbital Cinema Organ/Arp (2.6s) with zero Transport cut
-   *   • Delays hydraulic clamp release & stealth thruster spool (1.45s) so sound
-   *     blooms naturally right as the mist dissolves to reveal VALKYRIE X1!
+   * into the Alpine OGS 1,550 nm Optical Fiber & Space Telecom Act:
+   *   • Gently dissolves alpine prologue wind (1.95s) & piano pad (2.35s)
+   *   • Crossfades smoothly into the Orbital Cinema Score (2.6s)
+   *   • Initializes the silent-ready Photonic SFX bus (driven cleanly by live
+   *     fiberPower, aoPatPower, beaconPower, uplinkPower, oislPower & reentryHeat!)
    */
   function crossfadePrologueToOrbitalLaunch() {
     clearCrossfadeTimers();
@@ -1745,11 +1741,10 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
     if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
 
-    // 1. Gently dissolve blizzard wind & start overlapping Orbital Cinema Score
     stopPrologueWindAudio(1.95);
     startOrbitalCinemaScore(false);
+    playDroneSpoolSfx();
 
-    // 2. Smoothly fade out the poetic 1989 piano/pad beneath the rising orbital score
     try {
       const ToneLib = window.Tone;
       if (prologueScoreGain) {
@@ -1767,21 +1762,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         }, 2450)
       );
     } catch (_) {}
-
-    // 3. Ignite hydraulic clamp release & twin stealth thrusters smoothly after veil clears
-    crossfadeTimers.push(
-      setTimeout(() => {
-        if (voiceToken === myTok && state.audioOn) {
-          playDroneSpoolSfx(false);
-        }
-      }, 1450)
-    );
   }
 
-  /**
-   * Smoothly crossfades out the Orbital Cinema Score and fades in the original
-   * 124 BPM Apple Keynote BGM as Valkyrie descends toward Mount Everest.
-   */
   function startEverestKeynoteBgm() {
     if (!state.audioOn || state.bgmActive) return;
     stopOrbitalCinemaScore(0.95);
@@ -1789,9 +1771,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Plays the 2027 Welcome Intro right as VALKYRIE X1 performs its 360° orbital
-   * barrel roll above Earth, then seamlessly chains ALL original VOICE_PACKS
-   * segments (สืบสานความเป็นที่ 1, Website, Anatomy, AI Skill Lab & ทรัพย์สินทางปัญญา).
+   * Plays the 2027 Welcome Intro right as the 1,550 nm FSO Uplink climbs into
+   * LEO Orbit, then seamlessly chains ALL original VOICE_PACKS segments.
    */
   async function startOrbital2027AndLegacyNarration() {
     if (!state.audioOn) return;
@@ -1846,10 +1827,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     }
   }
 
-  /**
-   * Begins the original 24kHz Studio AI Welcome Narration right as the
-   * spacecraft glides down into the Mount Everest mountain corridor.
-   */
   function startEverestWelcomeNarration() {
     if (!state.audioOn || state.voicePlaying) return;
     const tok = everestWelcomeTok || ++voiceToken;
@@ -1863,12 +1840,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     });
   }
 
-  /**
-   * Choreographed Orbital Launch Audio Sequence (legacy immediate mode):
-   *   t = 0.00s : Magnetic Catapult Release + Twin 2D Stealth Plasma Jet ignition
-   *   t = 2.00s : Fade in 124 BPM Apple Keynote BGM cleanly beneath propulsion
-   *   t = 3.20s : Duck BGM & propulsion -> Launch 24kHz Studio AI Welcome Voice
-   */
   function playDroneThenFadeToKeynote() {
     stopAllAudio(false);
     unlockAllAudioOnGesture();
@@ -1880,7 +1851,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
     if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
 
-    playDroneSpoolSfx(true);
+    playDroneSpoolSfx();
 
     crossfadeTimers.push(
       setTimeout(() => {
@@ -1901,10 +1872,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     );
   }
 
-  /**
-   * Cleanly stops all active audio buses, timers, Web Audio contexts, and
-   * revokes cached Blob URLs on page teardown.
-   */
   function dispose() {
     stopAllAudio(false);
     try {
@@ -1944,6 +1911,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     startEverestKeynoteBgm,
     startEverestWelcomeNarration,
     playDroneSpoolSfx,
+    playPatOpticalLockSfx,
     playSonicBoomSfx,
     updateOrbitalLaunchAudio,
     updateDroneFlightAudio,
