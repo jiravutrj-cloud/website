@@ -358,6 +358,60 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
+  // 4E. Unified Single-Sun IMAX Act Lighting Controller (Orbit -> Everest -> Aurora)
+  // --------------------------------------------------------------------------
+  function updateActLighting({
+    dronePos,
+    sunsetStr = 1.0,
+    auroraEnv = 0.0,
+    spaceMode = 0.0,
+    reentryHeat = 0.0,
+    darkFactor = 0.0
+  } = {}) {
+    const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
+    const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
+    const spc = Math.max(0.0, Math.min(1.0, spaceMode));
+    const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
+    const dark = Math.max(0.0, Math.min(1.0, darkFactor));
+
+    activeSunDir.copy(UNIFIED_SUN_DIR);
+
+    if (dronePos) {
+      sunLight.target.position.copy(dronePos);
+      sunLight.position.copy(dronePos).addScaledVector(activeSunDir, 12.0);
+      sunLight.target.updateMatrixWorld();
+
+      tmpFillOffset.set(-6.0, -3.5 - heat * 2.5, 4.0);
+      fillLight.target.position.copy(dronePos);
+      fillLight.position.copy(dronePos).add(tmpFillOffset);
+      fillLight.target.updateMatrixWorld();
+    }
+
+    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
+    tmpSunCol.lerp(cSunVacuum, spc * 0.85);
+    tmpSunCol.lerp(cSunAurora, aur * 0.65);
+    sunLight.color.copy(tmpSunCol);
+    sunLight.intensity = (1.85 + sunS * 0.35 + spc * 0.45) * (1.0 - dark * 0.58) + aur * 0.45;
+
+    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
+    tmpHemiSky.lerp(cHemiSkySpace, spc);
+    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.72);
+    hemiLight.color.copy(tmpHemiSky);
+
+    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
+    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
+    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
+    hemiLight.groundColor.copy(tmpHemiGnd);
+    hemiLight.intensity = (0.72 * (1.0 - spc * 0.45) + heat * 0.42) * (1.0 - dark * 0.42);
+
+    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
+    tmpFillCol.lerp(cFillPlasma, heat * 0.92);
+    tmpFillCol.lerp(cFillAurora, aur * 0.75);
+    fillLight.color.copy(tmpFillCol);
+    fillLight.intensity = 0.52 + spc * 0.32 + heat * 1.45 + aur * 0.35;
+  }
+
+  // --------------------------------------------------------------------------
   // 4F. Unified Frame Render (Self-Healing PostProcessing + Auto Lag Governor)
   // --------------------------------------------------------------------------
   let lastRenderPerfMs = 0;
