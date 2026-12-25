@@ -80,6 +80,8 @@ export const SPACE_CONSTANTS = Object.freeze({
   DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
   OPT_EMITTER_POS: new THREE.Vector3(-2.5, 22.8, 121.0),
   BEACON_EMITTER_POS: new THREE.Vector3(-0.3, 22.4, 121.6),
+  // Collinear 29.25° Atmospheric Entry Impact Point directly inside Earth's cloud deck
+  EARTH_ATMO_RETURN_IMPACT: new THREE.Vector3(10.41, 104.72, 13.34),
   // Unbroken 29.25° Grazing Ray Endpoint -> Diamond Heart Core
   EVEREST_RETURN_ENTRY: new THREE.Vector3(0.0, 14.2, -148.0),
   GRAZING_RETURN_TARGET: new THREE.Vector3(0.0, 14.2, -148.0)
@@ -1053,10 +1055,10 @@ function createVolumetricOpticalLink({
         tmpPos.lerpVectors(startVec, endVec, frac);
         pk.sp.position.copy(tmpPos);
         const env = Math.sin(frac * Math.PI);
-        const sz = sheathRadius * (2.2 + fm * 1.2) * (0.55 + env * 0.55);
+        const sz = sheathRadius * (1.28 + fm * 0.85) * (0.55 + env * 0.50);
         pk.sp.scale.set(sz, sz, 1.0);
         pk.mat.color.setHex(fm > 0.5 ? 0xffb35c : glowColor);
-        pk.mat.opacity = p * env * 0.72;
+        pk.mat.opacity = p * env * 0.64;
       }
 
       if (startFlare && endFlare) {
@@ -1217,20 +1219,24 @@ function buildOpticalGroundStationObservatory({
   innerPit.position.y = -0.15;
   domePivot.add(innerPit);
 
+  // Correctly oriented Clamshell Dome halves that retract OUTWARD to expose the Concave Primary Mirror
+  const matDomeShell = matDomeWhite.clone();
+  matDomeShell.side = THREE.DoubleSide;
+
   const domeShellLeft = new THREE.Mesh(
-    new THREE.SphereGeometry(5.58, 28, 20, Math.PI * 0.56, Math.PI * 0.88, 0.0, Math.PI * 0.52),
-    matDomeWhite
+    new THREE.SphereGeometry(5.58, 28, 20, -Math.PI * 0.42, Math.PI * 0.84, 0.0, Math.PI * 0.52),
+    matDomeShell
   );
-  domeShellLeft.position.x = -1.78;
-  domeShellLeft.rotation.z = 0.24;
+  domeShellLeft.position.x = -1.05;
+  domeShellLeft.rotation.z = 0.44;
   domePivot.add(domeShellLeft);
 
   const domeShellRight = new THREE.Mesh(
-    new THREE.SphereGeometry(5.58, 28, 20, -Math.PI * 0.44, Math.PI * 0.88, 0.0, Math.PI * 0.52),
-    matDomeWhite
+    new THREE.SphereGeometry(5.58, 28, 20, Math.PI * 0.58, Math.PI * 0.84, 0.0, Math.PI * 0.52),
+    matDomeShell
   );
-  domeShellRight.position.x = 1.78;
-  domeShellRight.rotation.z = -0.24;
+  domeShellRight.position.x = 1.05;
+  domeShellRight.rotation.z = -0.44;
   domePivot.add(domeShellRight);
 
   [-2.38, 2.38].forEach((xOff) => {
@@ -2282,8 +2288,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   //     RAYLEIGH LIMB + CRISP PINPOINT STARS IN PITCH-BLACK SPACE!)
   // ==========================================================================
   const earthGroup = new THREE.Group();
-  const earthRadius = 152.0;
-  earthGroup.position.set(2.0, -34.0, 112.0);
+  const earthRadius = 235.0;
+  earthGroup.position.set(4.0, -124.0, 52.0);
   spaceGroup.add(earthGroup);
 
   const earthMaps = createNasaEarthMaps2K();
@@ -2486,22 +2492,37 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   });
 
   // 5. Unbroken 29.25° Grazing 1,550 nm Optical Return Downlink
-  //    Uses true Fresnel Edge Falloff (ZERO hard-edged translucent triangle/cone!)
+  //    Plunges directly INTO Earth's sunlit atmosphere & cloud deck (zero space overshoot!)
   const returnGrazingDownlink = createVolumetricOpticalLink({
     startVec: dataCenterTurretWorld,
-    endVec: SPACE_CONSTANTS.GRAZING_RETURN_TARGET,
-    coreRadius: 0.30,
-    sheathRadius: 1.48,
+    endVec: SPACE_CONSTANTS.EARTH_ATMO_RETURN_IMPACT,
+    coreRadius: 0.34,
+    sheathRadius: 1.56,
     coreColor: 0xf8fdff,
     glowColor: 0x38bdf8,
     speedSign: 1.0,
-    packetCount: 24,
+    packetCount: 16,
     glowTex,
     flareTex,
     addEndFlares: true,
-    flareScale: 14.0
+    flareScale: 15.0
   });
   spaceGroup.add(returnGrazingDownlink.group);
+
+  // Luminous Atmospheric-Entry Bloom right where the 29.25° laser pierces Earth's Rayleigh limb
+  const atmoEntryFlareMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const atmoEntryFlare = new THREE.Sprite(atmoEntryFlareMat);
+  atmoEntryFlare.position.set(11.15, 111.3, 25.0);
+  atmoEntryFlare.scale.setScalar(0.0001);
+  spaceGroup.add(atmoEntryFlare);
 
   // ==========================================================================
   // 6F. RUNTIME STATE & CUMULATIVE SMOOTH ANIMATION CLOCKS
@@ -2590,7 +2611,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     groundGroup.scale.setScalar(groundVis > 0.01 ? 1.0 : 0.0001);
 
     // 1. Altitude-Gated NASA 2K Earth (Specular Ocean + Clouds + Razor-Thin Fresnel Limb)
-    const earthVis = clamp01((camY - 72.0) / 36.0) * sf;
+    const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
     earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     if (earthVis > 0.01) {
       uEarthOpacity.value = earthVis;
@@ -2707,6 +2728,16 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       oislMeshLinks[m].update(t, oPow * 0.85 * sf, 0.0);
     }
     returnGrazingDownlink.update(t, retPow * sf, clamp01(heat * 0.28));
+
+    const entryGlow = retPow * sf * earthVis;
+    if (entryGlow > 0.01) {
+      const pulseE = 0.88 + 0.12 * Math.sin(t * 16.0);
+      atmoEntryFlare.scale.set(22.0 * pulseE, 14.0 * pulseE, 1.0);
+      atmoEntryFlareMat.opacity = entryGlow * 0.78 * pulseE;
+    } else {
+      atmoEntryFlare.scale.setScalar(0.0001);
+      atmoEntryFlareMat.opacity = 0.0;
+    }
   }
 
   function updateCinema() {
