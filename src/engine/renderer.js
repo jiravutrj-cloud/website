@@ -103,6 +103,18 @@ export function showEngineErrorBoundary(title, detail, lang = 'th', techReason =
 // 4. WEBGPU ULTRA RENDERER, TSL POST-PROCESSING & UNIFIED IMAX LIGHT RIG
 // ============================================================================
 
+function isWebGL2Supported() {
+  try {
+    const testCanvas = document.createElement('canvas');
+    const gl =
+      testCanvas.getContext('webgl2', { powerPreference: 'high-performance' }) ||
+      testCanvas.getContext('webgl2');
+    return Boolean(gl);
+  } catch (_) {
+    return false;
+  }
+}
+
 export async function createWebGPUUltraEngine({ hostEl, state }) {
   if (!hostEl) {
     throw new Error('Missing #stageHost container element.');
@@ -121,7 +133,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     : profile.shadowMapSize;
 
   // --------------------------------------------------------------------------
-  // 4A. Scene, Cameras & WebGPURenderer Initialization
+  // 4A. Scene, Cameras & WebGPURenderer Initialization (Safe WebGL2 Fallback)
   // --------------------------------------------------------------------------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x040914);
@@ -140,55 +152,56 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     return r;
   };
 
-  let renderer = configureRenderer(
-    new THREE.WebGPURenderer({
-      antialias: true,
-      powerPreference: 'high-performance'
-    })
-  );
+  let renderer = null;
+  const hasWebGPU = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
-  let isWebGLFallback = false;
-
-  try {
-    await renderer.init();
-  } catch (gpuInitErr) {
-    console.warn('[renderer] WebGPU init failed, retrying with clean WebGL2 backend:', gpuInitErr);
+  // 1. Try native WebGPU first if available in browser
+  if (hasWebGPU) {
     try {
-      renderer.dispose();
-    } catch (_) {}
-
-    // Create a fresh host canvas to guarantee a clean context for WebGLBackend.init()
-    const fallbackCanvas = document.createElement('canvas');
-    renderer = configureRenderer(
-      new THREE.WebGPURenderer({
-        canvas: fallbackCanvas,
-        antialias: true,
-        forceWebGL: true,
-        powerPreference: 'high-performance'
-      })
-    );
-
-    try {
+      renderer = configureRenderer(
+        new THREE.WebGPURenderer({
+          antialias: true,
+          powerPreference: 'high-performance'
+        })
+      );
       await renderer.init();
-    } catch (webglInitErr) {
-      console.warn('[renderer] WebGLBackend.init failed in Three WebGPU build, trying direct context guard:', webglInitErr);
-      isWebGLFallback = true;
-      // Guard against null gl context inside WebGLExtensions / WebGLBackend
-      const glCtx =
-        fallbackCanvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }) ||
-        fallbackCanvas.getContext('webgl', { antialias: true, powerPreference: 'high-performance' });
-      if (!glCtx) {
-        throw new Error(
-          `WebGPU & WebGL2 contexts unavailable: ${webglInitErr && webglInitErr.message ? webglInitErr.message : webglInitErr}`
-        );
-      }
+    } catch (gpuInitErr) {
+      console.warn('[renderer] WebGPU init failed, falling back to WebGL2:', gpuInitErr);
+      try {
+        if (renderer) renderer.dispose();
+      } catch (_) {}
+      renderer = null;
     }
   }
 
-  hostEl.innerHTML = '';
-  hostEl.appendChild(renderer.domElement);
+  // 2. Fallback to WebGL2 if WebGPU is unavailable or failed to initialize
+  if (!renderer) {
+    if (!isWebGL2Supported()) {
+      throw new Error(
+        'เบราว์เซอร์หรืออุปกรณ์นี้ไม่รองรับทั้ง WebGPU และ WebGL2 (กรุณาเปิดใช้งาน Hardware Acceleration ในการตั้งค่าเบราว์เซอร์)'
+      );
+    }
 
-  const isWebGPU = Boolean(!isWebGLFallback && renderer.backend && renderer.backend.isWebGPUBackend);
+    const fallbackCanvas = document.createElement('canvas');
+    hostEl.innerHTML = '';
+    hostEl.appendChild(fallbackCanvas);
+
+    renderer = configureRenderer(
+      new THREE.WebGPURenderer({
+        canvas: fallbackCanvas,
+        antialias: !isMobileDevice,
+        forceWebGL: true
+      })
+    );
+    await renderer.init();
+  }
+
+  if (!hostEl.contains(renderer.domElement)) {
+    hostEl.innerHTML = '';
+    hostEl.appendChild(renderer.domElement);
+  }
+
+  const isWebGPU = Boolean(renderer.backend && renderer.backend.isWebGPUBackend);
   const gpuBackendLabel = isWebGPU ? 'WEBGPU' : 'WEBGL2';
   state.gpuBackend = gpuBackendLabel;
 
@@ -269,7 +282,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const uAuroraGrade = uniform(0.0);
   const uDarkFactor = uniform(0.0);
 
-  if (!isMobileDevice && isWebGPU) {
+  if (!isMobileDevice) {
     try {
       postProcessing = new THREE.PostProcessing(renderer);
       const scenePass = pass(scene, camera);
