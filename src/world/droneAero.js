@@ -6,25 +6,28 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/droneAero.js (Module 6 of 10 — Pure 1,550 nm Photonic
- *           Return Beam Comet & WebGPU TSL 3D Volumetric Real-Fire Wake)
- * Build   : BUILD 17:00 (100% Full Code — Sleek Razor-Sharp Optical Comet +
- *           Silky 2.2s Fire-to-Cyan Atmospheric Handoff + Zero Bloated Halos)
- * Purpose : Completely replaces the physical aircraft with the returning
- *           high-energy 1,550 nm Free-Space Optics (FSO) Photonic Return Pulse
- *           transmitted from the LEO Space Data Center back to Earth:
- *             • Equirectangular Himalayan/Orbital Environment Map locked to
- *               MASTER_SUN_VEC (+0.76, +0.27, -0.34)
- *             • Hidden cleanly (scale 0.0001) during Ground Fiber, Adaptive
- *               Optics, PAT Tracking, Optical Uplink & OISL stages
- *             • Ignites during Atmospheric Return Plunge with WebGPU TSL 3D
- *               Raymarched Volumetric Real-Fire Plasma & Optical Photon Core
- *             • Cools smoothly over 2.2s upon entering Mount Everest airspace
- *               from 1,800°C amber fire into a sleek, focused 1,550 nm Cyan-
- *               Emerald-White Optical Lance (40% slimmer halo & phase rings so
- *               mountain vistas & Clear Optical Glass 3D Titles stay 100% clear)
- *             • Collides directly into the Brilliant-Cut Diamond Crystal Heart!
+ *           Return Beam Comet & 5-Layer Atmospheric TSL Volumetric Physics)
+ * Build   : BUILD 18:00 (100% Full Code — Option 2: Scientifically Grounded
+ *           Photonic Beam Behavior Across All 5 Atmospheric Layers!)
+ * Purpose : Renders the unbroken 29.25° Grazing 1,550 nm Optical Return Beam
+ *           Comet with physically coherent atmospheric reactions at each layer:
+ *             • Orbital Stage 5 & Layer 1 — EXOSPHERE (500 km):
+ *                 Razor-sharp vacuum cyan-white 1,550 nm photonic lance
+ *                 (minimal plasma heat in near-vacuum space)
+ *             • Layer 2 — THERMOSPHERE (240 km):
+ *                 Ionized emerald-cyan aurora resonance hugging the beam shaft
+ *             • Layer 3 — MESOSPHERE (72 km):
+ *                 TRUE METEORIC FRICTION IGNITION! WebGPU TSL 3D Raymarched
+ *                 Volumetric Real-Fire Plasma (1,800°C amber-gold-crimson wake)
+ *                 plus incandescent shock bow & ionized sparks
+ *             • Layer 4 — STRATOSPHERE (28 km):
+ *                 Smooth thermal cooling back into a sleek sapphire-cyan optical
+ *                 lance above Mount Everest's peaks & Ozone band
+ *             • Layer 5 — TROPOSPHERE (8.8 km):
+ *                 Delicate parting cloud-deck mist trail surging with crystalline
+ *                 brilliance straight into the Brilliant-Cut Diamond Heart!
  *           100% API-compatible with main.js, cameraDirector.js, everestWorld.js
- *           & spaceDataCenter.js, and 100% WebGPU/Mobile safe.
+ *           & spaceDataCenter.js, and 100% WebGPU/Mobile safe (scale 0.0001).
  * ============================================================================
  */
 
@@ -95,8 +98,12 @@ function photonFbm2D(xIn, yIn, octaves = 4) {
   return val;
 }
 
+function clamp01(x) {
+  return Math.max(0.0, Math.min(1.0, Number.isFinite(x) ? x : 0.0));
+}
+
 function smoother01(x) {
-  const c = Math.max(0.0, Math.min(1.0, Number.isFinite(x) ? x : 0.0));
+  const c = clamp01(x);
   return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
 }
 
@@ -203,7 +210,7 @@ function createAnamorphicLensFlareTex() {
   ctx.ellipse(128, 64, 122, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Tight central hot optical focus
+  // Compact central optical focus
   const cGrad = ctx.createRadialGradient(128, 64, 1, 128, 64, 38);
   cGrad.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
   cGrad.addColorStop(0.28, 'rgba(186, 230, 253, 0.62)');
@@ -281,10 +288,11 @@ function createFallbackBeamTailTex() {
 }
 
 // ============================================================================
-// 2. WEBGPU TSL 3D RAYMARCHED VOLUMETRIC PHOTONIC COMET & REAL-FIRE WAKE
-//    Blazing 1,800°C Stratospheric Real-Fire (uFireMix=1) smoothly cools into
-//    a sleek, focused 1,550 nm Optical Laser Lance over Mount Everest (uFireMix=0)
-//    so it never obscures the Clear Optical Glass 3D Titles!
+// 2. WEBGPU TSL 3D RAYMARCHED VOLUMETRIC PHOTONIC & MESOSPHERIC REAL-FIRE WAKE
+//    • Exosphere / Stratosphere / Troposphere (uFireMix = 0): Razor-sleek
+//      1,550 nm Optical Laser Lance (never blocks Clear Optical Glass Titles!)
+ *    • Thermosphere (uAuroraMix = 1): Shimmering Emerald-Cyan Aurora Wake
+//    • Mesosphere (uFireMix = 1): Blazing 1,800°C Ionized Plasma Real-Fire!
 // ============================================================================
 function tslVolumetricGyroid3D(p) {
   const g1 = dot(sin(p), cos(vec3(p.y, p.z, p.x)));
@@ -300,14 +308,15 @@ function createTslPhotonicCometWakeMaterial({
   uPower,
   uFireMix,
   uAuroraMix,
+  uOzoneMix,
   uCamLocal,
   isMobile = false
 }) {
   if (isMobile) return { mat: null, isTsl: false };
   try {
     // Bounding box in local space: Head at z = +1.35, sweeping aft to z = -11.65
-    const boxMin = vec3(-1.75, -1.75, -11.65);
-    const boxMax = vec3( 1.75,  1.75,   1.35);
+    const boxMin = vec3(-1.80, -1.80, -11.65);
+    const boxMax = vec3( 1.80,  1.80,   1.35);
 
     const ro = uCamLocal;
     const rayVec = positionLocal.sub(ro);
@@ -337,14 +346,15 @@ function createTslPhotonicCometWakeMaterial({
       )
     );
 
-    const cOptWhite = vec3(1.62, 1.76, 1.92);
-    const cOptCyan = vec3(0.20, 0.84, 1.50);
-    const cOptDeep = vec3(0.05, 0.34, 1.06);
-    const cEmerald = vec3(0.18, 1.24, 0.92);
+    const cOptWhite = vec3(1.66, 1.80, 1.96);
+    const cOptCyan = vec3(0.20, 0.84, 1.52);
+    const cOptDeep = vec3(0.05, 0.34, 1.08);
+    const cEmerald = vec3(0.16, 1.28, 0.94);
+    const cOzoneBlue = vec3(0.22, 0.62, 1.56);
 
-    const cFireGold = vec3(1.78, 1.44, 0.88);
-    const cFireAmber = vec3(1.42, 0.56, 0.06);
-    const cFireCrimson = vec3(1.04, 0.14, 0.02);
+    const cFireGold = vec3(1.86, 1.52, 0.94);
+    const cFireAmber = vec3(1.48, 0.58, 0.06);
+    const cFireCrimson = vec3(1.08, 0.14, 0.02);
 
     let accCol = vec3(0.0, 0.0, 0.0);
     let trans = float(1.0);
@@ -359,42 +369,42 @@ function createTslPhotonicCometWakeMaterial({
 
       const headMask = smoothstep(-0.28, 0.34, zBehind);
       const tailFade = revSmoothstep(0.28, 1.0, s);
-      const boxSafe = revSmoothstep(1.32, 1.72, abs(p.x))
-        .mul(revSmoothstep(1.32, 1.72, abs(p.y)))
+      const boxSafe = revSmoothstep(1.36, 1.76, abs(p.x))
+        .mul(revSmoothstep(1.36, 1.76, abs(p.y)))
         .mul(smoothstep(-11.4, -9.2, p.z));
 
-      // Razor-sleek optical beam profile over Everest (0.16..0.58m), expanding dramatically during Fire Plunge!
+      // Sleek focused 1,550 nm beam in vacuum/Stratosphere/Troposphere; expands into blazing plume in Mesosphere!
       const radMax = float(0.16)
-        .add(pow(sSafe, float(0.74)).mul(mix(float(0.42), float(1.24), uFireMix)));
+        .add(pow(sSafe, float(0.74)).mul(mix(float(0.40), float(1.32), uFireMix)));
 
       const flowP = vec3(
         p.x.mul(3.1),
         p.y.mul(3.1),
-        p.z.mul(1.22).add(uTime.mul(28.0))
+        p.z.mul(1.22).add(uTime.mul(29.0))
       );
       const turb = tslVolumetricGyroid3D(flowP);
-      const filaments = pow(max(float(0.0001), turb), float(1.36));
+      const filaments = pow(max(float(0.0001), turb), float(1.34));
 
       // High-frequency 1,550 nm optical data burst wave packets
       const dataPulse = pow(
-        max(float(0.0001), cos(sSafe.mul(26.0).sub(uTime.mul(17.0))).mul(0.5).add(0.5)),
+        max(float(0.0001), cos(sSafe.mul(26.0).sub(uTime.mul(17.5))).mul(0.5).add(0.5)),
         float(4.0)
       );
 
-      const warpAmp = mix(float(0.10), float(0.44), uFireMix).mul(float(0.20).add(sSafe));
+      const warpAmp = mix(float(0.09), float(0.48), uFireMix).mul(float(0.20).add(sSafe));
       const rNorm = length(vec2(p.x, p.y)).div(radMax).add(turb.sub(0.5).mul(warpAmp));
 
-      const corePin = exp(rNorm.mul(rNorm).mul(-4.2)).mul(exp(sSafe.mul(-2.2)));
+      const corePin = exp(rNorm.mul(rNorm).mul(-4.2)).mul(exp(sSafe.mul(-2.15)));
       const plasmaCurls = revSmoothstep(0.18, 1.12, rNorm)
         .mul(smoothstep(0.20, 0.85, filaments))
-        .mul(mix(float(0.48), float(1.0), uFireMix));
+        .mul(mix(float(0.44), float(1.08), uFireMix));
 
       const stepDens = max(
         float(0.0),
         corePin
           .mul(1.52)
-          .add(plasmaCurls.mul(0.78))
-          .add(corePin.mul(dataPulse).mul(0.62))
+          .add(plasmaCurls.mul(0.82))
+          .add(corePin.mul(dataPulse).mul(0.60))
           .mul(headMask)
           .mul(tailFade)
           .mul(boxSafe)
@@ -402,20 +412,20 @@ function createTslPhotonicCometWakeMaterial({
           .mul(1.38)
       );
 
-      // Pure 1,550 nm Optical Laser + Aurora Emerald Palette
+      // Pure 1,550 nm Optical Laser + Thermosphere Aurora Emerald + Stratosphere Ozone Sapphire
       const optTemp = clamp(
         corePin.mul(1.05).add(dataPulse.mul(0.32)).add(float(1.0).sub(sSafe).mul(0.28)),
         0.0,
         1.0
       );
-      const optEdge = mix(cOptDeep, cEmerald, uAuroraMix);
-      const optMid = mix(cOptCyan, cEmerald, uAuroraMix.mul(0.55));
+      const optEdge = mix(mix(cOptDeep, cOzoneBlue, uOzoneMix), cEmerald, uAuroraMix);
+      const optMid = mix(mix(cOptCyan, cOzoneBlue, uOzoneMix.mul(0.45)), cEmerald, uAuroraMix.mul(0.58));
       let optCol = mix(optEdge, optMid, smoothstep(0.10, 0.50, optTemp));
       optCol = mix(optCol, cOptWhite, smoothstep(0.52, 0.92, optTemp));
 
-      // 1,800°C Atmospheric Entry Real-Fire Plasma Palette
+      // 1,800°C Mesospheric Atmospheric Friction Real-Fire Plasma Palette
       const fireTemp = clamp(
-        corePin.mul(1.12).add(filaments.mul(0.62)).add(float(1.0).sub(sSafe).mul(0.22)),
+        corePin.mul(1.14).add(filaments.mul(0.64)).add(float(1.0).sub(sSafe).mul(0.24)),
         0.0,
         1.0
       );
@@ -429,7 +439,7 @@ function createTslPhotonicCometWakeMaterial({
       trans = trans.mul(float(1.0).sub(stepAlpha));
     }
 
-    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.92);
+    const finalAlpha = clamp(float(1.0).sub(trans), 0.0, 0.93);
     const finalCol = accCol.div(max(finalAlpha, float(0.001)));
 
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -467,7 +477,7 @@ function createLaunchCloudRushPlane(w, h, tintHex, fallbackGlowTex) {
 }
 
 // ============================================================================
-// 3. PURE 1,550 nm PHOTONIC RETURN BEAM COMET FACTORY (ZERO AIRCRAFT!)
+// 3. PURE 1,550 nm PHOTONIC RETURN BEAM COMET FACTORY (5-LAYER ATMOSPHERE)
 //    Preserves 100% export name `createAeroDrone` & method API for zero breakage
 // ============================================================================
 export function createAeroDrone({ scene }) {
@@ -487,7 +497,7 @@ export function createAeroDrone({ scene }) {
   const vaporWispTex = createTurbulentVaporWispTex(2.3);
   const fallbackTailTex = createFallbackBeamTailTex();
 
-  // Stratospheric Cloud-Breach Rush Mist Planes (triggered as Return Beam pierces clouds)
+  // Stratospheric / Tropospheric Cloud-Breach Rush Mist Planes
   const cloudRushPlanes = [];
   for (let cr = 0; cr < 5; cr++) {
     const cp = createLaunchCloudRushPlane(14 + cr * 2.5, 8 + cr * 1.6, 0xeef5fc, vaporWispTex);
@@ -495,13 +505,13 @@ export function createAeroDrone({ scene }) {
     cloudRushPlanes.push(cp);
   }
 
-  // Primary Return Photonic Comet Rig (Nose / Leading Photon Tip faces +Z)
+  // Primary Return Photonic Comet Rig (Leading Photon Tip faces +Z)
   const droneRig = new THREE.Group();
   droneRig.scale.setScalar(0.0001);
   scene.add(droneRig);
 
   // --------------------------------------------------------------------------
-  // 3A. Sleek Pure 1,550 nm Photonic Core & Focused Optical Lance
+  // 3A. Sleek Pure 1,550 nm Photonic Core, Focused Lance & Mesosphere Bow Shock
   // --------------------------------------------------------------------------
   const coreMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -515,7 +525,7 @@ export function createAeroDrone({ scene }) {
   photonHeadCore.position.set(0, 0, 0.35);
   droneRig.add(photonHeadCore);
 
-  // Sleek Razor-Sharp Leading Optical Laser Lance (stretches along Z axis)
+  // Sleek Razor-Sharp Leading Optical Laser Lance
   const lanceMat = new THREE.MeshBasicMaterial({
     color: 0xd8f6ff,
     transparent: true,
@@ -523,10 +533,32 @@ export function createAeroDrone({ scene }) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const laserLance = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.105, 5.2, 10, 1, true), lanceMat);
+  const laserLance = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.020, 0.105, 5.4, 10, 1, true),
+    lanceMat
+  );
   laserLance.rotation.x = Math.PI / 2;
-  laserLance.position.set(0, 0, -1.95);
+  laserLance.position.set(0, 0, -2.05);
   droneRig.add(laserLance);
+
+  // Mesosphere Atmospheric-Entry Incandescent Plasma Bow-Shock Cup (visible ONLY in Layer 3 Mesosphere!)
+  const bowShockMat = new THREE.MeshBasicMaterial({
+    color: 0xff9b3d,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const bowShockCup = new THREE.Mesh(
+    new THREE.SphereGeometry(0.68, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.44),
+    bowShockMat
+  );
+  bowShockCup.rotation.x = Math.PI * 0.5;
+  bowShockCup.position.set(0, 0, 0.18);
+  bowShockCup.scale.setScalar(0.0001);
+  bowShockCup.renderOrder = 5;
+  droneRig.add(bowShockCup);
 
   // Refined IMAX Horizontal Anamorphic Flare & Compact Nose Halo (ZERO bubble flare!)
   const anamorphicMat = new THREE.SpriteMaterial({
@@ -540,7 +572,7 @@ export function createAeroDrone({ scene }) {
   });
   const anamorphicFlare = new THREE.Sprite(anamorphicMat);
   anamorphicFlare.position.set(0, 0, 0.45);
-  anamorphicFlare.scale.set(3.2, 0.78, 1.0);
+  anamorphicFlare.scale.set(3.1, 0.72, 1.0);
   anamorphicFlare.renderOrder = 5;
   droneRig.add(anamorphicFlare);
 
@@ -548,24 +580,25 @@ export function createAeroDrone({ scene }) {
     map: glowTex,
     color: 0x38bdf8,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.54,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
   const noseHalo = new THREE.Sprite(noseHaloMat);
   noseHalo.position.set(0, 0, 0.40);
-  noseHalo.scale.set(1.35, 1.35, 1.0);
+  noseHalo.scale.set(1.30, 1.30, 1.0);
   noseHalo.renderOrder = 5;
   droneRig.add(noseHalo);
 
   // --------------------------------------------------------------------------
-  // 3B. WebGPU TSL 3D Raymarched Volumetric Photonic & Real-Fire Comet Wake
+  // 3B. WebGPU TSL 3D Raymarched Volumetric Photonic & Mesospheric Real-Fire Wake
   // --------------------------------------------------------------------------
   const uCometTime = uniform(0.0);
   const uCometPower = uniform(0.0);
   const uCometFireMix = uniform(0.0);
   const uCometAuroraMix = uniform(0.0);
+  const uCometOzoneMix = uniform(0.0);
   const uCometCamLocal = uniform(new THREE.Vector3(0, 0, 5));
 
   const volWakeBundle = createTslPhotonicCometWakeMaterial({
@@ -573,13 +606,14 @@ export function createAeroDrone({ scene }) {
     uPower: uCometPower,
     uFireMix: uCometFireMix,
     uAuroraMix: uCometAuroraMix,
+    uOzoneMix: uCometOzoneMix,
     uCamLocal: uCometCamLocal,
     isMobile
   });
 
   let volWakeMesh = null;
   if (volWakeBundle.isTsl && volWakeBundle.mat) {
-    const wakeBox = new THREE.BoxGeometry(3.50, 3.50, 13.0);
+    const wakeBox = new THREE.BoxGeometry(3.60, 3.60, 13.0);
     wakeBox.translate(0.0, 0.0, -5.15);
     volWakeMesh = new THREE.Mesh(wakeBox, volWakeBundle.mat);
     volWakeMesh.frustumCulled = false;
@@ -623,8 +657,7 @@ export function createAeroDrone({ scene }) {
   }
 
   // --------------------------------------------------------------------------
-  // 3C. Precision Micro-Scale Optical Phase Rings & Helical Photon Shards
-  //     (Slimmed 42% so mountain silhouettes & Glass 3D Titles stay crystal clear)
+  // 3C. Precision Compact Optical Phase Rings & Helical Photon Sparks
   // --------------------------------------------------------------------------
   const phaseRings = [];
   const ringGeo = new THREE.TorusGeometry(0.32, 0.011, 8, 28);
@@ -642,7 +675,7 @@ export function createAeroDrone({ scene }) {
     phaseRings.push({ mesh: rMesh, mat: rMat, phase: r / 5 });
   }
 
-  // Helical Swirling Optical Energy Sparks orbiting tightly along the beam shaft
+  // Helical Swirling Photon / Plasma Sparks orbiting along the beam shaft
   const helixCount = isMobile ? 14 : 26;
   const helixSparks = [];
   for (let h = 0; h < helixCount; h++) {
@@ -668,7 +701,7 @@ export function createAeroDrone({ scene }) {
     });
   }
 
-  // Delicate Alpine Snow-Mist Wake when streaking through Everest valley air
+  // Delicate Tropospheric Cloud-Mist Wake (active in Layer 5 Troposphere)
   const snowMistCount = isMobile ? 8 : 14;
   const snowMistPuffs = [];
   for (let sm = 0; sm < snowMistCount; sm++) {
@@ -695,7 +728,7 @@ export function createAeroDrone({ scene }) {
   }
 
   // Dynamic Light carried by the Photonic Return Beam
-  const beamPointLight = new THREE.PointLight(0x38bdf8, 0.0, 24.0, 1.8);
+  const beamPointLight = new THREE.PointLight(0x38bdf8, 0.0, 26.0, 1.8);
   beamPointLight.position.set(0, 0, 0.6);
   droneRig.add(beamPointLight);
 
@@ -733,16 +766,17 @@ export function createAeroDrone({ scene }) {
 
   // Pre-allocated state & scratch vectors
   const smoothPos = new THREE.Vector3(16.9, 161.2, 114.0);
-  const smoothLook = new THREE.Vector3(1.02, 19.3, 81.2);
+  const smoothLook = new THREE.Vector3(0.0, 14.2, -148.0);
   const lastTrailPos = smoothPos.clone();
   const alignDummy = new THREE.Object3D();
   const tmpCamLocal = new THREE.Vector3();
 
-  // Smooth RGB Color Lerpers (eliminates hard orange -> cyan snap at 00:53->00:54!)
+  // Smooth RGB Color Palette across the 5 Atmospheric Layers
   const colLaserCyan = new THREE.Color(0x38bdf8);
   const colLaserFlare = new THREE.Color(0xbae6fd);
   const colAuroraGreen = new THREE.Color(0x34d399);
   const colAuroraFlare = new THREE.Color(0xa7f3d0);
+  const colOzoneBlue = new THREE.Color(0x60a5fa);
   const colFireOrange = new THREE.Color(0xff9234);
   const colFireFlare = new THREE.Color(0xffe2b0);
   const tmpPrimaryCol = new THREE.Color();
@@ -753,11 +787,9 @@ export function createAeroDrone({ scene }) {
   let lastTrailDist = 0.0;
   let currentPower = 0.0;
   let currentPropBlend = 0.0;
-  let cinemaEntrySec = 0.0;
-  let entryFireCarry = 0.0;
 
   // --------------------------------------------------------------------------
-  // 3E. INTERNAL ANIMATION & VISUAL UPDATE HELPERS
+  // 3E. INTERNAL ANIMATION & 5-LAYER ATMOSPHERIC VISUAL UPDATE HELPERS
   // --------------------------------------------------------------------------
   function syncVolumetricCamera(camPos) {
     if (!volWakeMesh || !camPos || uCometPower.value <= 0.01) return;
@@ -771,83 +803,108 @@ export function createAeroDrone({ scene }) {
     power,
     fireMix = 0.0,
     auroraMix = 0.0,
+    ozoneMix = 0.0,
     snowWind = 0.0
   }) {
-    const p = Math.max(0.0, Math.min(1.0, power));
-    const fm = Math.max(0.0, Math.min(1.0, fireMix));
-    const am = Math.max(0.0, Math.min(1.0, auroraMix));
-    const sw = Math.max(0.0, Math.min(1.0, snowWind));
+    const p = clamp01(power);
+    const fm = clamp01(fireMix);
+    const am = clamp01(auroraMix);
+    const om = clamp01(ozoneMix);
+    const sw = clamp01(snowWind);
 
     currentPower = p;
     uCometTime.value = t;
     uCometPower.value = p;
     uCometFireMix.value = fm;
     uCometAuroraMix.value = am;
+    uCometOzoneMix.value = om;
 
     const pulse = 0.90 + 0.10 * Math.sin(t * 24.0);
     photonHeadCore.rotation.z = t * 5.2;
     photonHeadCore.rotation.y = Math.sin(t * 3.4) * 0.30;
 
-    // Continuous Smooth Color Interpolation: Fire Gold -> 1,550 nm Cyan -> Aurora Emerald
-    tmpPrimaryCol.copy(colLaserCyan).lerp(colAuroraGreen, am).lerp(colFireOrange, fm);
-    tmpFlareCol.copy(colLaserFlare).lerp(colAuroraFlare, am).lerp(colFireFlare, fm);
+    // Smooth Atmospheric Palette Blend:
+    //   Exosphere Cyan -> Thermosphere Emerald -> Mesosphere 1,800°C Fire -> Stratosphere Sapphire Ozone
+    tmpPrimaryCol
+      .copy(colLaserCyan)
+      .lerp(colOzoneBlue, om * 0.65)
+      .lerp(colAuroraGreen, am)
+      .lerp(colFireOrange, fm);
+    tmpFlareCol
+      .copy(colLaserFlare)
+      .lerp(colAuroraFlare, am)
+      .lerp(colFireFlare, fm);
 
     coreMat.opacity = p * 0.96;
-    lanceMat.opacity = p * (0.76 + am * 0.20) * pulse;
+    lanceMat.opacity = p * (0.78 + am * 0.18 + om * 0.10) * pulse;
     lanceMat.color.copy(tmpFlareCol);
 
+    // Mesosphere Incandescent Plasma Bow-Shock Cup around the nose tip
+    if (fm > 0.04) {
+      bowShockCup.scale.set(
+        0.72 + fm * 0.58,
+        0.72 + fm * 0.58,
+        0.85 + fm * 0.65
+      );
+      bowShockMat.opacity = p * fm * (0.48 + 0.14 * Math.sin(t * 26.0));
+      bowShockMat.color.copy(colFireOrange).lerp(colFireFlare, 0.35 + fm * 0.25);
+    } else {
+      bowShockCup.scale.setScalar(0.0001);
+      bowShockMat.opacity = 0.0;
+    }
+
     anamorphicMat.color.copy(tmpFlareCol);
-    anamorphicMat.opacity = p * (0.58 + fm * 0.20 + am * 0.14) * pulse;
-    const flareW = (2.85 + p * 1.35 + fm * 1.25 + am * 1.15) * pulse;
-    const flareH = (0.64 + fm * 0.52 + am * 0.20) * pulse;
+    anamorphicMat.opacity = p * (0.58 + fm * 0.24 + am * 0.14) * pulse;
+    const flareW = (2.85 + p * 1.25 + fm * 1.45 + am * 1.10) * pulse;
+    const flareH = (0.62 + fm * 0.62 + am * 0.18) * pulse;
     anamorphicFlare.scale.set(flareW, flareH, 1.0);
 
     noseHaloMat.color.copy(tmpPrimaryCol);
-    noseHaloMat.opacity = p * (0.52 + fm * 0.26) * pulse;
-    noseHalo.scale.setScalar((1.22 + fm * 1.25 + am * 0.42) * pulse);
+    noseHaloMat.opacity = p * (0.50 + fm * 0.30) * pulse;
+    noseHalo.scale.setScalar((1.18 + fm * 1.35 + am * 0.38) * pulse);
 
     beamPointLight.color.copy(tmpPrimaryCol);
-    beamPointLight.intensity = p * (2.2 + fm * 2.4 + am * 1.1);
+    beamPointLight.intensity = p * (2.2 + fm * 2.8 + am * 1.1);
 
     if (fallbackOuterMat && fallbackInnerMat) {
       fallbackOuterMat.color.copy(tmpPrimaryCol);
-      fallbackOuterMat.opacity = p * 0.50 * pulse;
+      fallbackOuterMat.opacity = p * (0.48 + fm * 0.24) * pulse;
       fallbackInnerMat.color.copy(tmpFlareCol);
-      fallbackInnerMat.opacity = p * 0.80 * pulse;
+      fallbackInnerMat.opacity = p * 0.82 * pulse;
     }
 
-    // Precision Compact Optical Phase Rings (never bloat into screen-blocking circles!)
+    // Precision Compact Optical Phase Rings (never obscure Clear Glass Layer Titles!)
     for (let r = 0; r < phaseRings.length; r++) {
       const pr = phaseRings[r];
       const u = (pr.phase + t * 1.85) % 1.0;
       pr.mesh.position.set(0, 0, 0.30 - u * 6.4);
       pr.mesh.rotation.z = t * (r % 2 === 0 ? 3.5 : -3.5) + r;
-      const sc = 0.28 + u * (0.68 + fm * 0.42);
+      const sc = 0.26 + u * (0.64 + fm * 0.50);
       pr.mesh.scale.setScalar(sc);
       pr.mat.color.copy(tmpPrimaryCol);
-      pr.mat.opacity = p * Math.sin(u * Math.PI) * (0.30 + fm * 0.14);
+      pr.mat.opacity = p * Math.sin(u * Math.PI) * (0.28 + fm * 0.18);
     }
 
-    // Tight Helical Photon Data Sparks orbiting along the tail
+    // Tight Helical Photon Sparks (ignite into hot amber embers during Mesosphere!)
     for (let h = 0; h < helixCount; h++) {
       const hs = helixSparks[h];
-      const u = (hs.phase + t * hs.speed) % 1.0;
-      const ang = u * Math.PI * 5.6 * hs.strand + t * 6.8;
-      const rad = 0.12 + u * (0.48 + fm * 0.48);
+      const u = (hs.phase + t * (hs.speed + fm * 0.85)) % 1.0;
+      const ang = u * Math.PI * 5.6 * hs.strand + t * (6.8 + fm * 3.0);
+      const rad = 0.12 + u * (0.46 + fm * 0.62);
       hs.sp.position.set(
         Math.cos(ang) * rad,
         Math.sin(ang) * rad,
-        0.40 - u * 8.8
+        0.40 - u * (8.8 + fm * 2.4)
       );
       const env = Math.sin(u * Math.PI);
-      const sz = p > 0.01 ? hs.baseSz * (0.65 + env * 0.70) : 0.0001;
+      const sz = p > 0.01 ? hs.baseSz * (0.65 + env * (0.70 + fm * 0.45)) : 0.0001;
       hs.sp.scale.setScalar(sz);
       hs.mat.color.copy(h % 3 === 0 ? tmpPrimaryCol : tmpFlareCol);
-      hs.mat.opacity = p * env * 0.72;
+      hs.mat.opacity = p * env * (0.72 + fm * 0.18);
     }
 
-    // Delicate Alpine Snow-Mist Wake when streaking through Everest valley air
-    const mistVis = sw * p * (1.0 - fm * 0.85);
+    // Delicate Tropospheric Cloud-Mist Wake (Layer 5 Troposphere)
+    const mistVis = sw * p * (1.0 - fm * 0.90);
     for (let sm = 0; sm < snowMistCount; sm++) {
       const pf = snowMistPuffs[sm];
       if (mistVis <= 0.01) {
@@ -864,7 +921,7 @@ export function createAeroDrone({ scene }) {
       );
       const sz = pf.baseSz * (0.50 + u * 1.45);
       pf.sp.scale.setScalar(sz);
-      pf.mat.opacity = mistVis * Math.sin(u * Math.PI) * 0.16;
+      pf.mat.opacity = mistVis * Math.sin(u * Math.PI) * 0.18;
     }
   }
 
@@ -878,7 +935,15 @@ export function createAeroDrone({ scene }) {
     }
   }
 
-  function updateTrailPool({ dt, spawnActive, spawnInterval, camPos, fireMix = 0.0, auroraMix = 0.0 }) {
+  function updateTrailPool({
+    dt,
+    spawnActive,
+    spawnInterval,
+    camPos,
+    fireMix = 0.0,
+    auroraMix = 0.0,
+    ozoneMix = 0.0
+  }) {
     if (spawnActive) {
       lastTrailDist += droneRig.position.distanceTo(lastTrailPos);
       lastTrailPos.copy(droneRig.position);
@@ -890,9 +955,13 @@ export function createAeroDrone({ scene }) {
         slot.life = 0.72;
         slot.maxLife = 0.72;
         slot.sprite.position.copy(droneRig.position);
-        tmpPrimaryCol.copy(colLaserCyan).lerp(colAuroraGreen, auroraMix).lerp(colFireOrange, fireMix);
+        tmpPrimaryCol
+          .copy(colLaserCyan)
+          .lerp(colOzoneBlue, ozoneMix * 0.65)
+          .lerp(colAuroraGreen, auroraMix)
+          .lerp(colFireOrange, fireMix);
         slot.mat.color.copy(tmpPrimaryCol);
-        slot.sprite.scale.setScalar(0.42);
+        slot.sprite.scale.setScalar(0.40 + fireMix * 0.32);
       }
     } else {
       lastTrailPos.copy(droneRig.position);
@@ -937,6 +1006,7 @@ export function createAeroDrone({ scene }) {
       power: Math.max(jetPower, propBlend * 0.85) * visFactor,
       fireMix: reentryHeat,
       auroraMix: 0.0,
+      ozoneMix: 0.0,
       snowWind: 0.0
     });
   }
@@ -962,12 +1032,11 @@ export function createAeroDrone({ scene }) {
     const heat = typeof takeoffData.reentryHeat === 'number' ? takeoffData.reentryHeat : 0.0;
     const rushEnv = takeoffData.cloudRushEnv || 0.0;
 
-    // Stay completely invisible during Fiber -> AO/PAT -> Uplink -> OISL stages!
+    // Stay hidden during Ground Fiber -> AO/PAT -> FSO Uplink -> OISL stages
     if (retPow <= 0.02) {
       droneRig.scale.setScalar(0.0001);
       beamPointLight.intensity = 0.0;
       uCometPower.value = 0.0;
-      entryFireCarry = 0.0;
       updateTrailPool({ dt, spawnActive: false, spawnInterval: 0.35, camPos });
       for (let rc = 0; rc < cloudRushPlanes.length; rc++) {
         cloudRushPlanes[rc].scale.setScalar(0.0001);
@@ -975,11 +1044,11 @@ export function createAeroDrone({ scene }) {
       return;
     }
 
-    // Track current atmospheric fire mix right up to Everest handoff so transition is 100% seamless
-    const liveFireMix = Math.min(1.0, heat * 1.15);
-    entryFireCarry = Math.max(0.55, liveFireMix);
+    // In LEO Vacuum / Exosphere (Stage 5), keep beam crisp 1,550 nm cyan-white
+    // with only a subtle optical ignition warmth (full real-fire ignites in Layer 3 Mesosphere!)
+    const vacuumLaunchShimmer = clamp01(heat * 0.35);
 
-    droneRig.scale.setScalar(0.85 + retPow * 0.32);
+    droneRig.scale.setScalar(0.84 + retPow * 0.24);
     droneRig.position.copy(takeoffData.dronePos);
 
     if (takeoffData.droneLookTarget) {
@@ -991,9 +1060,10 @@ export function createAeroDrone({ scene }) {
     updatePhotonicVisuals({
       t,
       power: retPow,
-      fireMix: liveFireMix,
+      fireMix: vacuumLaunchShimmer,
       auroraMix: 0.0,
-      snowWind: takeoffData.snowWindIntensity || 0.0
+      ozoneMix: 0.0,
+      snowWind: 0.0
     });
     syncVolumetricCamera(camPos);
 
@@ -1002,8 +1072,9 @@ export function createAeroDrone({ scene }) {
       spawnActive: retPow > 0.25,
       spawnInterval: 0.32,
       camPos,
-      fireMix: liveFireMix,
-      auroraMix: 0.0
+      fireMix: vacuumLaunchShimmer,
+      auroraMix: 0.0,
+      ozoneMix: 0.0
     });
 
     for (let rc = 0; rc < cloudRushPlanes.length; rc++) {
@@ -1026,20 +1097,19 @@ export function createAeroDrone({ scene }) {
     for (let rc = 0; rc < cloudRushPlanes.length; rc++) {
       cloudRushPlanes[rc].scale.setScalar(0.0001);
     }
-    droneRig.scale.setScalar(1.0);
+    droneRig.scale.setScalar(0.96);
     smoothPos.copy(droneRig.position);
     lastTrailPos.copy(droneRig.position);
     if (initialLook) smoothLook.copy(initialLook);
     smoothBank = 0.0;
     smoothPitch = 0.0;
-    cinemaEntrySec = 0.0;
-    entryFireCarry = Math.max(0.68, entryFireCarry);
     resetTrail();
   }
 
   function updateCinemaPose({
     dt,
     t,
+    p = 0.0,
     activeShot,
     showFlyingDrone,
     droneVisibleFactor = 1.0,
@@ -1048,19 +1118,41 @@ export function createAeroDrone({ scene }) {
     droneScaleTarget,
     camPos,
     scrollVel,
-    auroraEnv,
-    snowWindIntensity = 0.55
+    auroraEnv = 0.0,
+    snowWindIntensity = 0.0,
+    thermoAurora = null,
+    mesospherePlasma = null,
+    stratoOzone = null,
+    tropoCloud = null
   }) {
-    const visFactor = showFlyingDrone ? Math.max(0, Math.min(1, droneVisibleFactor)) : 0.0;
+    const visFactor = showFlyingDrone ? clamp01(droneVisibleFactor) : 0.0;
     if (visFactor <= 0.005 || droneScaleTarget <= 0.005) {
       droneRig.scale.setScalar(0.0001);
       beamPointLight.intensity = 0.0;
       uCometPower.value = 0.0;
+      bowShockCup.scale.setScalar(0.0001);
       updateTrailPool({ dt, spawnActive: false, spawnInterval: 0.25, camPos });
       return;
     }
 
-    cinemaEntrySec += dt;
+    const pC = clamp01(p);
+    // Compute 5-Layer physical envelopes automatically if caller does not pass them
+    const thMix =
+      thermoAurora !== null
+        ? clamp01(thermoAurora)
+        : smoother01((pC - 0.115) / 0.055) * (1.0 - smoother01((pC - 0.275) / 0.065));
+    const fireMix =
+      mesospherePlasma !== null
+        ? clamp01(mesospherePlasma)
+        : smoother01((pC - 0.265) / 0.045) * (1.0 - smoother01((pC - 0.415) / 0.055));
+    const ozMix =
+      stratoOzone !== null
+        ? clamp01(stratoOzone)
+        : smoother01((pC - 0.405) / 0.050) * (1.0 - smoother01((pC - 0.560) / 0.055));
+    const trMix =
+      tropoCloud !== null
+        ? clamp01(tropoCloud)
+        : smoother01((pC - 0.535) / 0.055) * (1.0 - smoother01((pC - 0.695) / 0.045));
 
     const jumpReset = smoothPos.distanceTo(droneWorldPos) > 18.0;
     const posLerp = jumpReset ? 1.0 : 1.0 - Math.exp(-dt * 10.5);
@@ -1082,20 +1174,25 @@ export function createAeroDrone({ scene }) {
       droneRig.quaternion.slerp(alignDummy.quaternion, 1.0 - Math.exp(-dt * 10.0));
     }
 
-    // Surge energy scale cleanly as the 1,550 nm Photonic Lance dives into the Diamond Heart
-    const impactBoost = activeShot === 'impact' ? 1.16 : 0.94;
-    droneRig.scale.setScalar(Math.max(0.0001, droneScaleTarget * impactBoost));
+    // Slight thermal expansion during Mesospheric Real-Fire & energy surge right before Diamond Impact!
+    const layerScale =
+      activeShot === 'impact' ? 1.16 : 0.94 + fireMix * 0.16;
+    droneRig.scale.setScalar(Math.max(0.0001, droneScaleTarget * layerScale));
 
-    // Silky 2.2-second cooling curve: 1,800°C orange re-entry fire -> crisp 1,550 nm cyan optical lance!
-    const coolProgress = smoother01(cinemaEntrySec / 2.25);
-    const residualFire = entryFireCarry * (1.0 - coolProgress) * (1.0 - Math.min(1.0, auroraEnv || 0.0));
+    const combinedAurora = Math.max(
+      thMix * 0.92,
+      auroraEnv || 0.0,
+      activeShot === 'impact' ? 0.85 : 0.0
+    );
+    const mistStrength = Math.max(snowWindIntensity || 0.0, trMix * 0.85);
 
     updatePhotonicVisuals({
       t,
       power: visFactor,
-      fireMix: residualFire,
-      auroraMix: Math.max(auroraEnv || 0.0, activeShot === 'impact' ? 0.85 : 0.0),
-      snowWind: activeShot === 'impact' ? 0.0 : snowWindIntensity
+      fireMix,
+      auroraMix: combinedAurora,
+      ozoneMix: ozMix,
+      snowWind: activeShot === 'impact' ? 0.0 : mistStrength
     });
     syncVolumetricCamera(camPos);
 
@@ -1104,8 +1201,9 @@ export function createAeroDrone({ scene }) {
       spawnActive: visFactor > 0.25,
       spawnInterval: 0.22,
       camPos,
-      fireMix: residualFire,
-      auroraMix: auroraEnv || 0.0
+      fireMix,
+      auroraMix: combinedAurora,
+      ozoneMix: ozMix
     });
   }
 
