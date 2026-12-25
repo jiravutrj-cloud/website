@@ -8,8 +8,9 @@
 
        Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
        File    : index.html (100% Complete Self-Contained Entry Document)
-       Build   : BUILD 17:00 (PC & Smartphone GO-Gate GPU Auto-Detect + Pure
-                 1,550 nm FSO Space Telecom + Style-01 Clear Optical Glass)
+       Build   : BUILD 17:15 (Pure 1,550 nm FSO Photonic Audio Sync — ZERO
+                 Aircraft/Turbine Audio + PC/Smartphone GO-Gate GPU Auto-Detect
+                 + Style-01 Pure Clear Optical Glass)
        ======================================================================== -->
   <meta charset="UTF-8" />
   <meta
@@ -47,8 +48,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 17:00) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1700" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 17:15) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1715" />
 
   <!-- 5. Critical Inline Core Layout & Fallback Cinema HUD Styles (Prevents FOUC / Missing CSS) -->
   <style>
@@ -323,11 +324,11 @@
     }
   </style>
 
-  <!-- 6. Pre-Boot Runtime Flags, Language Initialization & Watchdog Guard (BUILD 17:00) -->
+  <!-- 6. Pre-Boot Runtime Flags, Language Initialization & Watchdog Guard (BUILD 17:15) -->
   <script>
     (function () {
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 17:00';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 17:15';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERRORS = [];
 
@@ -377,7 +378,7 @@
           ? String(reasonMsg)
           : window.__COERJ_BOOT_ERRORS.length
             ? window.__COERJ_BOOT_ERRORS.join(' | ')
-            : 'Timeout waiting for ./src/main.js?v=20261225-1700 to boot.';
+            : 'Timeout waiting for ./src/main.js?v=20261225-1715 to boot.';
 
         var safeDetail = detail
           .replace(/&/g, '&amp;')
@@ -392,7 +393,7 @@
           '<div class="flex items-center gap-2">' +
           '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>' +
           '<span class="font-mono-clean text-[10px] tracking-[0.18em] uppercase text-sky-300">' +
-          'ORGAN CLOUD 2.0 • WATCHDOG (BUILD 17:00)' +
+          'ORGAN CLOUD 2.0 • WATCHDOG (BUILD 17:15)' +
           '</span></div>' +
           '<h2 class="font-imax text-lg font-semibold text-white m-0">' +
           (isEn ? 'Unable to load 3D Engine module' : 'ไม่สามารถโหลดโมดูล 3 มิติได้') +
@@ -420,10 +421,10 @@
       setTimeout(function () {
         if (window.__COERJ_MAIN_BOOTED) return;
         try {
-          fetch('./src/main.js?v=20261225-1700&probe=' + Date.now(), { cache: 'no-store' })
+          fetch('./src/main.js?v=20261225-1715&probe=' + Date.now(), { cache: 'no-store' })
             .then(function (r) {
               if (!r.ok) {
-                window.__COERJ_SHOW_WATCHDOG('HTTP ' + r.status + ' fetching ./src/main.js?v=20261225-1700');
+                window.__COERJ_SHOW_WATCHDOG('HTTP ' + r.status + ' fetching ./src/main.js?v=20261225-1715');
               } else {
                 window.__COERJ_SHOW_WATCHDOG(
                   window.__COERJ_BOOT_ERRORS.length
@@ -434,7 +435,7 @@
             })
             .catch(function (err) {
               window.__COERJ_SHOW_WATCHDOG(
-                'Network error fetching ./src/main.js?v=20261225-1700: ' + ((err && err.message) || err)
+                'Network error fetching ./src/main.js?v=20261225-1715: ' + ((err && err.message) || err)
               );
             });
         } catch (err) {
@@ -591,11 +592,11 @@
   <!-- Safe Inline Engine / Watchdog Error Boundary -->
   <div id="engineFatalNotice" class="hidden" role="alert"></div>
 
-  <!-- 10. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 17:00) -->
+  <!-- 10. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 17:15) -->
   <script
     type="module"
-    src="./src/main.js?v=20261225-1700"
-    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1700 (Network / 404 / MIME error)');"
+    src="./src/main.js?v=20261225-1715"
+    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1715 (Network / 404 / MIME error)');"
   ></script>
 </body>
 </html>
