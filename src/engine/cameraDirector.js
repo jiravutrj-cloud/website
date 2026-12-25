@@ -6,12 +6,15 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Purpose : Manages the Opening Paper Airplane Prologue, rock-steady Sci-Fi
- *           Orbital Launch sequence (Space Data Center Launch Bay -> Catapult
- *           Exit -> 360° Orbital Roll -> Hypersonic Atmospheric Re-Entry
- *           -> Aerobraking Flare -> Seamless Everest Handoff), plus the
- *           monotonically-forward C2-continuous 4-shot Everest Auto-Director
- *           (Chase -> Fly-By -> FPV -> Heart Impact -> Macro Diamond -> Portals).
+ * Build   : BUILD 08:05 (100% Complete Edition)
+ * Purpose : Manages the Opening Paper Airplane Prologue (with continuous
+ *           unfrozen ascent into bright upper clouds), serene Launch Bay 01
+ *           dissolve-reveal & rock-steady 28s Sci-Fi Orbital Launch sequence
+ *           (Space Data Center Launch Bay -> Catapult Exit -> 360° Orbital Roll
+ *           -> Hypersonic Atmospheric Re-Entry -> Aerobraking Flare -> Seamless
+ *           Everest Handoff), plus the monotonically-forward C2-continuous
+ *           4-shot Everest Auto-Director (Chase -> Fly-By -> FPV -> Heart Impact
+ *           -> Macro Diamond -> Portals).
  * ============================================================================
  */
 
@@ -27,7 +30,7 @@ export const ORBITAL_TAKEOFF_DURATION = 28.0;
 
 // Opening Poetic IMAX Prologue (11.2s):
 // Paper Airplane Gliding & Swaying in Everest Valley -> Himalayan Blizzard Updraft
-// Soaring High into the Sky -> Seamless Storm-Whiteout Match-Cut to Data Center
+// Soaring High into the Sky -> Seamless 3-Stage Atmospheric Cross-Dissolve to Data Center
 export const PAPER_PROLOGUE_DURATION = 11.2;
 
 // ============================================================================
@@ -57,6 +60,7 @@ export function easeInGlide(x) {
   return c * c * (1.42 - 0.42 * c);
 }
 
+// Monotonic C1 Hermite spline-time mapping for Everest -> Aurora -> Diamond -> Portals
 const SPLINE_TIME_KNOTS = [
   { p: 0.00, u: 0.000, m: 1.00 },
   { p: 0.42, u: 0.420, m: 1.05 },
@@ -86,6 +90,7 @@ function mapProgressToSplineU(pIn) {
   return p;
 }
 
+// Smooth orbital descent pacing knots (gives Launch Bay 01 a calm reveal breath before exit)
 const ORBITAL_DESCENT_KNOTS = [
   { m: 0.00, s: 0.000, d: 0.08 },
   { m: 0.06, s: 0.022, d: 0.65 },
@@ -129,6 +134,7 @@ export function createCameraDirector({
 }) {
   const DOCK_BASE = LAUNCH_BAY_DOCK_BASE.clone();
 
+  // Primary Everest Rongbuk Glacier -> North Col -> Summit -> Aurora -> Diamond -> Portals rails
   const camSpline = new THREE.CatmullRomCurve3([
     new THREE.Vector3( 1.2, 18.2,   92.0),
     new THREE.Vector3( 0.8, 22.4,   72.0),
@@ -157,6 +163,7 @@ export function createCameraDirector({
     new THREE.Vector3( 0.0, 11.2, -204.0)
   ]);
 
+  // Orbital Launch Bay 01 -> Low Earth Orbit -> Hypersonic Re-Entry -> Everest Approach
   const orbitalDroneSpline = new THREE.CatmullRomCurve3([
     new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.34, DOCK_BASE.z),
     new THREE.Vector3(DOCK_BASE.x,       DOCK_BASE.y + 0.20, DOCK_BASE.z - 16.0),
@@ -170,6 +177,7 @@ export function createCameraDirector({
   const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
   const IDLE_DRONE_BASE = DOCK_BASE.clone();
 
+  // Pre-allocated scratch vectors (zero per-frame GC allocations)
   const currentCamPos = new THREE.Vector3();
   const currentLookPos = new THREE.Vector3(DOCK_BASE.x, DOCK_BASE.y - 0.3, DOCK_BASE.z - 32.0);
   const takeoffStartDronePos = IDLE_DRONE_BASE.clone();
@@ -209,6 +217,10 @@ export function createCameraDirector({
     return Math.min(DOCK_BASE.z + 7.15, DOCK_BASE.z + 5.8 + portraitT * 1.55);
   }
 
+  /**
+   * Evaluates Valkyrie X1's lead position and forward look target along the
+   * Everest canyon spline during atmospheric flight.
+   */
   function evalHeroDronePose(u, t, outPos, outLook, leadScale = 1.0) {
     const uClamped = clamp01(u);
     const aheadU = clamp01(uClamped + 0.034 * leadScale);
@@ -224,23 +236,29 @@ export function createCameraDirector({
     outPos.x += sway;
     outPos.y += -1.05 * leadScale + floatY;
     outLook.x += lookSway;
-    outLook.y -= 0.85;
-
-    return { pos: outPos, look: outLook };
+    outLook.y += -0.45 * leadScale + floatY * 0.5;
+    return outLook;
   }
 
-  function evalPaperTrajectory(uVal, portraitT, outVec) {
+  /**
+   * Evaluates the 1989 Origami Paper Airplane trajectory soaring over the
+   * Everest valley. Uses `extraSec` so it NEVER freezes mid-air if narration
+   * extends past 11.2s — it continues gliding smoothly up into the bright clouds!
+   */
+  function evalPaperTrajectory(uVal, portraitT, outVec, extraSec = 0.0) {
     const uC = clamp01(uVal);
     const soarT = smoother01((uC - 0.50) / 0.45);
-    const splineT = 0.04 + uC * 0.23;
+    const splineT = Math.min(0.32, 0.04 + uC * 0.23 + extraSec * 0.012);
     camSpline.getPointAt(splineT, tmpV1);
 
-    const swayPhase = uC * Math.PI * 3.4;
+    const swayPhase = uC * Math.PI * 3.4 + extraSec * 0.65;
     const calmSwayX = Math.sin(swayPhase) * (3.2 - portraitT * 0.95) * (1.0 - soarT * 0.62);
-    const stormSpiralX = Math.sin(soarT * Math.PI * 2.1) * (3.2 + soarT * 2.4) * soarT;
+    const stormSpiralX =
+      Math.sin(soarT * Math.PI * 2.1 + extraSec * 0.85) * (3.2 + soarT * 2.4) * soarT;
 
-    const calmBobY = Math.sin(uC * Math.PI * 5.8) * 0.58 * (1.0 - soarT * 0.8);
-    const stormClimbY = Math.pow(soarT, 1.52) * 44.0;
+    const calmBobY = Math.sin(uC * Math.PI * 5.8 + extraSec * 1.4) * 0.58 * (1.0 - soarT * 0.8);
+    // Continues rising smoothly into the bright upper clouds even if narration extends past 11s
+    const stormClimbY = Math.pow(soarT, 1.52) * 44.0 + extraSec * 4.8;
 
     outVec.set(
       tmpV1.x + calmSwayX + stormSpiralX,
@@ -250,20 +268,28 @@ export function createCameraDirector({
     return outVec;
   }
 
-  function updatePaperPrologueFrame(uIn, t) {
+  /**
+   * Drives the Opening Poetic Paper Airplane Prologue camera and aircraft pose.
+   */
+  function updatePaperPrologueFrame(uIn, t, extraSec = 0.0) {
     const u = clamp01(uIn);
+    const extra = Math.max(0.0, Number(extraSec) || 0.0);
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
     const blizzardIn = smoother01((u - 0.44) / 0.18);
     const soarT = smoother01((u - 0.50) / 0.45);
-    const stormWhiteout = smoother01((u - 0.85) / 0.12) * 0.96;
+    // Gentle atmospheric horizon glow only; full 3-stage cross-dissolve is driven smoothly in main.js
+    const stormWhiteout = smoother01((u - 0.78) / 0.22) * 0.34;
 
-    evalPaperTrajectory(u, portraitT, paperWorldPos);
+    evalPaperTrajectory(u, portraitT, paperWorldPos, extra);
     const uAhead = Math.min(1.0, u + 0.018);
-    evalPaperTrajectory(uAhead, portraitT, paperLookPos);
+    const extraAhead = u >= 0.985 ? extra + 0.22 : extra;
+    evalPaperTrajectory(uAhead, portraitT, paperLookPos, extraAhead);
 
-    const latSlope = (paperLookPos.x - paperWorldPos.x) / Math.max(0.01, uAhead - u);
+    const latSlope =
+      (paperLookPos.x - paperWorldPos.x) /
+      Math.max(0.01, uAhead - u + (extraAhead - extra) * 0.08);
     const calmBank = Math.max(-0.52, Math.min(0.52, -latSlope * 0.036));
     const gustFlutterRoll =
       blizzardIn * (Math.sin(t * 9.5) * 0.14 + Math.cos(t * 14.2) * 0.08 + soarT * 0.42);
@@ -271,9 +297,12 @@ export function createCameraDirector({
     const paperPitch =
       0.04 + Math.sin(t * 2.4) * 0.03 * (1.0 - blizzardIn) + soarT * 0.30;
 
-    const sideSweep = Math.cos(u * Math.PI * 2.2) * (1.85 - portraitT * 0.55) * (1.0 - soarT * 0.7);
-    const trailBack = 4.6 + portraitT * 1.45 + soarT * 5.8;
-    const camElevOffset = (0.72 - soarT * 5.8) + Math.sin(t * 0.9) * 0.12;
+    const sideSweep =
+      Math.cos(u * Math.PI * 2.2 + extra * 0.45) *
+      (1.85 - portraitT * 0.55) *
+      (1.0 - soarT * 0.7);
+    const trailBack = 4.6 + portraitT * 1.45 + soarT * 5.8 + extra * 0.65;
+    const camElevOffset = 0.72 - soarT * 5.8 - extra * 0.55 + Math.sin(t * 0.9) * 0.12;
 
     paperCamPos.set(
       paperWorldPos.x * (0.68 - soarT * 0.30) + sideSweep + state.smoothMouseX * 0.55,
@@ -283,7 +312,7 @@ export function createCameraDirector({
 
     paperCamLook.set(
       paperWorldPos.x * 0.88 + (paperLookPos.x - paperWorldPos.x) * 1.2,
-      paperWorldPos.y + 0.12 + soarT * 1.35,
+      paperWorldPos.y + 0.12 + soarT * 1.35 + extra * 0.35,
       paperWorldPos.z - 1.6 * (1.0 - soarT * 0.6)
     );
 
@@ -323,6 +352,9 @@ export function createCameraDirector({
     };
   }
 
+  /**
+   * Drives the calm Space Data Center Launch Bay 01 standby camera.
+   */
   function updateIdleFrame(t) {
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
@@ -370,6 +402,10 @@ export function createCameraDirector({
     };
   }
 
+  /**
+   * Locks initial Launch Bay coordinates cleanly when entering Orbital Launch
+   * (especially after the 3-stage cross-dissolve from the Paper Airplane scene).
+   */
   function captureTakeoffStart(curDronePos, fromPrologueCut = false) {
     if (curDronePos) {
       takeoffStartDronePos.copy(curDronePos);
@@ -389,6 +425,15 @@ export function createCameraDirector({
     lastTakeoffBand = -1;
   }
 
+  /**
+   * Drives the 28-second Pro IMAX 65mm Orbital Launch & Re-Entry Sequence:
+   *   1. dock_release     (0.00–0.16): Calm reveal breath -> Hydraulic clamp release -> Catapult exit
+   *   2. orbital_wide     (0.16–0.36): Towering 4K Earth wide + 360° Orbital Barrel Roll
+   *   3. wing_hardmount   (0.36–0.56): Hard-mounted wing camera during 1,800°C Re-Entry
+   *   4. telephoto_meteor (0.56–0.73): 135mm Telephoto meteor fire-wake streak
+   *   5. aerobrake_flare  (0.73–0.88): Sonic Boom + Low-G Snow-Shear Airbrake Flare
+   *   6. everest_entry    (0.88–1.00): Seamless handoff into Rongbuk Glacier Valley
+   */
   function updateTakeoffFrame(uIn, t) {
     const u = clamp01(uIn);
     const asp = getViewportAspect();
@@ -443,10 +488,11 @@ export function createCameraDirector({
     const isHardCut = lastTakeoffBand !== -1 && lastTakeoffBand !== bandIdx && bandIdx <= 4;
     lastTakeoffBand = bandIdx;
 
-    const clampRetract = smoother01((u - 0.015) / 0.065);
+    // Give Launch Bay 01 a serene 1.4s dissolve-reveal breath before clamps open & thrusters ignite
+    const clampRetract = smoother01((u - 0.052) / 0.062);
     const plungeProgress = smoother01((u - 0.14) / 0.76);
 
-    const jetRampIn = smoother01((u - 0.035) / 0.055);
+    const jetRampIn = smoother01((u - 0.066) / 0.055);
     const jetShutdown = 1.0 - smoother01((u - 0.225) / 0.050);
     const jetPower = clamp01(jetRampIn * jetShutdown);
 
@@ -492,15 +538,17 @@ export function createCameraDirector({
 
     if (takeoffStage === 'dock_release') {
       const subU = clamp01(u / 0.16);
-      const glideTrack = smoother01(subU);
+      // Serene floating breath during dissolve-reveal, then smooth electromagnetic glide-out
+      const glideTrack = smoother01((subU - 0.18) / 0.82);
+      const revealDrift = smoother01(subU / 0.36);
       orbitalDiveCamPos.set(
         takeoffStartCamPos.x * (1.0 - glideTrack * 0.35),
-        takeoffStartCamPos.y + glideTrack * 0.32,
-        takeoffStartCamPos.z - glideTrack * 9.5
+        takeoffStartCamPos.y + 0.18 * (1.0 - revealDrift) + glideTrack * 0.32,
+        takeoffStartCamPos.z + 0.55 * (1.0 - revealDrift) - glideTrack * 9.5
       );
       orbitalDiveLookPos.copy(droneWorldPos);
       orbitalDiveLookPos.z -= 3.2;
-      goalFov = 39.0 + glideTrack * 4.5;
+      goalFov = 37.5 + revealDrift * 1.5 + glideTrack * 4.5;
     } else if (takeoffStage === 'orbital_wide') {
       const subU = clamp01((u - 0.16) / 0.20);
       const distOut = 9.2 + portraitT * 2.4 + subU * 2.8;
@@ -642,6 +690,9 @@ export function createCameraDirector({
     };
   }
 
+  /**
+   * Resets camera & progress seamlessly to the start of the Everest flight rail.
+   */
   function snapToCinemaStart(t) {
     state.progress = 0.0;
     state.midProgress = 0.002;
@@ -666,6 +717,9 @@ export function createCameraDirector({
     return evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
   }
 
+  /**
+   * Jumps immediately to Scene 05 (Spatial Portals Showcase).
+   */
   function snapToPortals() {
     state.autoFly = false;
     state.targetProgress = 1.0;
@@ -685,6 +739,10 @@ export function createCameraDirector({
     camera.updateProjectionMatrix();
   }
 
+  /**
+   * Drives the 4-shot Everest Auto-Director (Chase -> Fly-By -> FPV ->
+   * Diamond Heart Collision -> Macro Diamond -> 05 Portals).
+   */
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
     const splineU = mapProgressToSplineU(p);
 
@@ -794,8 +852,7 @@ export function createCameraDirector({
 
       tmpV2.lerp(DIAMOND_ANCHOR, Math.min(1.0, impactEnv * 0.96 + macroEnv * 0.92));
 
-      baseGoalFov =
-        40.0 + impactEnv * 1.5 - macroEnv * 7.0 + portalEnv * 2.0;
+      baseGoalFov = 40.0 + impactEnv * 1.5 - macroEnv * 7.0 + portalEnv * 2.0;
 
       if (p < 0.714) {
         const s4 = clamp01((p - 0.578) / (0.708 - 0.578));
