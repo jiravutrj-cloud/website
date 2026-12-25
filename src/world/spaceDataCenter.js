@@ -2698,6 +2698,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const tmpHaloUp = new THREE.Vector3();
   const tmpHaloBasis = new THREE.Matrix4();
 
+  // Accumulated phase clocks (prevents sudden spin-up / reverse when power ramps!)
+  let podSpinAngle = 0.0;
+  let dmPhaseClock = 0.0;
+
   function updateEarthAtmosphere(cameraPos, earthVis) {
     if (!cameraPos || earthVis <= 0.01) {
       atmoHaloMesh.scale.setScalar(0.0001);
@@ -2759,16 +2763,18 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       gatewayPos.z - SPACE_CONSTANTS.OGS_DOME_POS.z
     );
 
+    dmPhaseClock += dt * 2.4;
     for (let i = 0; i < aoPatLab.dmSegments.length; i++) {
       const seg = aoPatLab.dmSegments[i];
-      const disp = Math.sin(t * 2.4 + seg.phase) * 0.045;
+      const disp = Math.sin(dmPhaseClock + seg.phase) * 0.045;
       seg.tile.position.y = 0.05 + disp;
-      seg.tile.rotation.x = Math.cos(t * 2.1 + seg.phase) * 0.06;
-      seg.tile.rotation.z = Math.sin(t * 1.9 + seg.phase) * 0.06;
+      seg.tile.rotation.x = Math.cos(dmPhaseClock * 0.88 + seg.phase) * 0.06;
+      seg.tile.rotation.z = Math.sin(dmPhaseClock * 0.78 + seg.phase) * 0.06;
       seg.piston.scale.y = 1.0 + disp * 2.2;
     }
 
-    orbitalDataCenter.podGroup.rotation.x = t * 0.08;
+    podSpinAngle += dt * 0.055;
+    orbitalDataCenter.podGroup.rotation.x = podSpinAngle;
     earthMesh.rotation.y += dt * 0.008;
     cloudMesh.rotation.y += dt * 0.013;
 
@@ -2876,16 +2882,16 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     const optEnergy = Math.max(aoPow, uPow);
     const dmAmp = 0.045 + optEnergy * 0.145;
-    const dmFreq = 2.6 + optEnergy * 5.8;
+    dmPhaseClock += dt * (2.6 + optEnergy * 4.2);
     for (let i = 0; i < aoPatLab.dmSegments.length; i++) {
       const seg = aoPatLab.dmSegments[i];
       const wave =
-        Math.sin(t * dmFreq + seg.x * 2.4 + seg.phase) * 0.65 +
-        Math.cos(t * (dmFreq * 1.35) + seg.z * 2.8 - seg.phase * 0.7) * 0.35;
+        Math.sin(dmPhaseClock + seg.x * 2.4 + seg.phase) * 0.65 +
+        Math.cos(dmPhaseClock * 1.35 + seg.z * 2.8 - seg.phase * 0.7) * 0.35;
       const disp = wave * dmAmp;
       seg.tile.position.y = 0.05 + disp;
-      seg.tile.rotation.x = Math.cos(t * dmFreq * 0.9 + seg.phase) * (0.08 + optEnergy * 0.18);
-      seg.tile.rotation.z = Math.sin(t * dmFreq * 1.1 - seg.phase) * (0.08 + optEnergy * 0.18);
+      seg.tile.rotation.x = Math.cos(dmPhaseClock * 0.9 + seg.phase) * (0.08 + optEnergy * 0.18);
+      seg.tile.rotation.z = Math.sin(dmPhaseClock * 1.1 - seg.phase) * (0.08 + optEnergy * 0.18);
       seg.piston.scale.y = Math.max(0.45, 1.0 + disp * 2.6);
     }
     aoPatLab.matDmFacet.emissiveIntensity = (0.35 + optEnergy * 1.15) * sf;
@@ -2909,7 +2915,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     // 4. All-Optical Gateway Satellite, OISL Relays & Modular Space Data Center
     gateway.sat.rotation.y = Math.sin(t * 0.32) * 0.14;
     gateway.beaconMat.opacity = (0.35 + Math.max(bPow, uPow, oPow) * 0.55) * sf;
-    orbitalDataCenter.podGroup.rotation.x = t * (0.06 + oPow * 0.18);
+    podSpinAngle += dt * (0.055 + oPow * 0.085);
+    orbitalDataCenter.podGroup.rotation.x = podSpinAngle;
     orbitalDataCenter.navBeaconMat.opacity = (0.30 + Math.max(oPow, retPow) * 0.65) * sf;
     orbitalDataCenter.navBeaconMat.color.setHex(retPow > 0.35 ? 0xff9e3d : 0x38bdf8);
     orbitalDataCenter.dcLight.intensity = (1.2 + Math.max(oPow, retPow) * 1.8) * sf;
