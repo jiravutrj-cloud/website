@@ -661,14 +661,24 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         ToneLib.Transport.clear(keynoteSeqId);
         keynoteSeqId = null;
       }
-      if (prologueSeqId !== null) {
-        ToneLib.Transport.clear(prologueSeqId);
-        prologueSeqId = null;
-      }
       state.bgmActive = false;
-      prologueScoreActive = false;
 
-      ToneLib.Transport.bpm.value = ambientOnly ? 78 : 98;
+      const targetBpm = ambientOnly ? 78 : 96;
+      if (prologueScoreActive && ToneLib.Transport.state === 'started') {
+        // Glide tempo smoothly from Poetic Piano (74 BPM) into Orbital Score (96 BPM)
+        try {
+          ToneLib.Transport.bpm.rampTo(targetBpm, 2.8);
+        } catch (_) {
+          ToneLib.Transport.bpm.value = targetBpm;
+        }
+      } else {
+        if (prologueSeqId !== null) {
+          ToneLib.Transport.clear(prologueSeqId);
+          prologueSeqId = null;
+        }
+        prologueScoreActive = false;
+        ToneLib.Transport.bpm.value = targetBpm;
+      }
 
       if (orbitalSeqId === null) {
         orbitalStep = 0;
@@ -697,8 +707,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
           if (orbitalStep === 0) orbitalBar += 1;
         }, '8n');
       }
-
-      const goalVol = ambientOnly ? 0.16 : 0.32;
+      const goalVol = ambientOnly ? 0.16 : 0.30;
+      const fadeInSec = ambientOnly ? 1.8 : (prologueScoreActive ? 2.6 : 1.15);
       if (orbitalScoreGain) {
         try {
           orbitalScoreGain.gain.cancelScheduledValues(ToneLib.now());
@@ -706,7 +716,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
             Math.max(0.0001, orbitalScoreGain.gain.value || 0.0001),
             ToneLib.now()
           );
-          orbitalScoreGain.gain.rampTo(goalVol, ambientOnly ? 1.8 : 1.15);
+          orbitalScoreGain.gain.rampTo(goalVol, fadeInSec);
         } catch (_) {}
       }
 
@@ -884,23 +894,24 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   // --------------------------------------------------------------------------
   // 4B-PROLOGUE. 1989 PAPER AIRPLANE NARRATION & ALPINE BLIZZARD WIND ENGINE
   // --------------------------------------------------------------------------
-  function stopPrologueWindAudio() {
+  function stopPrologueWindAudio(fadeSec = 0.55) {
     if (!prologueWindEngine) return;
     const eng = prologueWindEngine;
     prologueWindEngine = null;
+    const sec = Math.max(0.12, Number(fadeSec) || 0.55);
     try {
       const ac = eng.ctx;
       const now = ac.currentTime;
       eng.master.gain.cancelScheduledValues(now);
       eng.master.gain.setValueAtTime(Math.max(0.0001, eng.master.gain.value), now);
-      eng.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+      eng.master.gain.exponentialRampToValueAtTime(0.0001, now + sec);
       setTimeout(() => {
         try {
           eng.src.stop();
           eng.src.disconnect();
           eng.master.disconnect();
         } catch (_) {}
-      }, 540);
+      }, Math.round(sec * 1000) + 90);
     } catch (_) {}
   }
 
@@ -1710,6 +1721,64 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
+   * Seamless emotional audio crossfade from the 1989 Paper Airplane Prologue
+   * into Orbital Data Center Launch Bay 01:
+   *   • Sustains & gently fades out the Poetic Piano/Pad (2.3s) + Alpine Wind (1.9s)
+   *   • Crossfades in the warm Orbital Cinema Organ/Arp (2.6s) with zero Transport cut
+   *   • Delays hydraulic clamp release & stealth thruster spool (1.45s) so sound
+   *     blooms naturally right as the mist dissolves to reveal VALKYRIE X1!
+   */
+  function crossfadePrologueToOrbitalLaunch() {
+    clearCrossfadeTimers();
+    unlockAllAudioOnGesture();
+    const myTok = ++voiceToken;
+    everestWelcomeTok = myTok;
+    prologuePlaying = false;
+    state.voicePlaying = false;
+    state.audioOn = true;
+    notifyChange();
+
+    const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
+    if (introSeg) fetchVoiceUrl(introSeg).catch(() => {});
+
+    const pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
+    if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
+    if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
+
+    // 1. Gently dissolve blizzard wind & start overlapping Orbital Cinema Score
+    stopPrologueWindAudio(1.95);
+    startOrbitalCinemaScore(false);
+
+    // 2. Smoothly fade out the poetic 1989 piano/pad beneath the rising orbital score
+    try {
+      const ToneLib = window.Tone;
+      if (prologueScoreGain) {
+        prologueScoreGain.gain.rampTo(0.0001, 2.35);
+      }
+      crossfadeTimers.push(
+        setTimeout(() => {
+          prologueScoreActive = false;
+          if (ToneLib && prologueSeqId !== null) {
+            try {
+              ToneLib.Transport.clear(prologueSeqId);
+            } catch (_) {}
+            prologueSeqId = null;
+          }
+        }, 2450)
+      );
+    } catch (_) {}
+
+    // 3. Ignite hydraulic clamp release & twin stealth thrusters smoothly after veil clears
+    crossfadeTimers.push(
+      setTimeout(() => {
+        if (voiceToken === myTok && state.audioOn) {
+          playDroneSpoolSfx(false);
+        }
+      }, 1450)
+    );
+  }
+
+  /**
    * Smoothly crossfades out the Orbital Cinema Score and fades in the original
    * 124 BPM Apple Keynote BGM as Valkyrie descends toward Mount Everest.
    */
@@ -1870,6 +1939,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     stopOrbitalCinemaScore,
     startOrbitalAmbientIfUnlocked,
     playOrbitalLaunchSfxOnly,
+    crossfadePrologueToOrbitalLaunch,
     startOrbital2027AndLegacyNarration,
     startEverestKeynoteBgm,
     startEverestWelcomeNarration,
