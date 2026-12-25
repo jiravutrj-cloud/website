@@ -22,8 +22,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 07:10';
-const MODULE_CACHE_VER = '?v=20261225-0710';
+const BUILD_TAG = 'BUILD 07:15';
+const MODULE_CACHE_VER = '?v=20261225-0715';
 const PAPER_PROLOGUE_DURATION = 11.4;
 
 // Synchronized Giant White IMAX Mountain-Flight Title Sequence
@@ -1078,102 +1078,6 @@ function setImpactFlashOpacity(op) {
   if (el) el.style.opacity = str;
 }
 
-function renderPortals2026() {
-  try {
-    const host =
-      document.getElementById('portalGrid') ||
-      document.getElementById('portalCards') ||
-      document.getElementById('portalDeck') ||
-      document.getElementById('portalCardsHost');
-    if (!host || !Array.isArray(PORTALS) || PORTALS.length === 0) return;
-
-    const isEn = state.lang === 'en';
-    host.innerHTML = '';
-
-    PORTALS.forEach((portal, idx) => {
-      const url = resolvePortalUrl(portal, state.lang);
-      const num = portal.num || `0${idx + 1}`;
-      const badge = pickPortalField(portal, 'badge', portal.tag || 'ORGAN CLOUD 2.0');
-      const title = pickPortalField(portal, 'title', portal.name || `Portal ${idx + 1}`);
-      const desc = pickPortalField(portal, 'desc', pickPortalField(portal, 'sub', ''));
-      const cta = pickPortalField(portal, 'cta', isEn ? 'Enter Portal →' : 'เข้าสู่ระบบ →');
-      const accentHexStr =
-        typeof portal.accentHex === 'number'
-          ? `#${portal.accentHex.toString(16).padStart(6, '0')}`
-          : portal.accentColor || '#38bdf8';
-
-      const card = document.createElement('a');
-      card.href = url;
-      if (portal.external || portal.target === '_blank') {
-        card.target = '_blank';
-        card.rel = 'noopener noreferrer';
-      }
-      card.setAttribute('data-portal-idx', String(idx));
-      card.className = `portal-card${idx === state.activePortalIdx ? ' is-active' : ''}`;
-      card.style.setProperty('--portal-accent', accentHexStr);
-      card.innerHTML = `
-        <div class="portal-card-top">
-          <span class="portal-card-num">${num}</span>
-          <span class="portal-card-badge">${badge}</span>
-        </div>
-        <h3 class="portal-card-title">${title}</h3>
-        ${desc ? `<p class="portal-card-desc">${desc}</p>` : ''}
-        <div class="portal-card-foot">
-          <span class="portal-cta-btn">${cta}</span>
-        </div>
-      `;
-
-      card.addEventListener('mouseenter', () => selectPortalCard(idx));
-      card.addEventListener('focus', () => selectPortalCard(idx));
-      host.appendChild(card);
-    });
-
-    selectPortalCard(state.activePortalIdx);
-  } catch (err) {
-    console.warn('[organ cloud 2.0] renderPortals2026 notice:', err);
-  }
-}
-
-function openIpModal() {
-  const modal = document.getElementById('ipModal');
-  if (!modal) return;
-  const c = getCopy();
-  const titleEl = document.getElementById('ipModalTitle');
-  const bodyEl = document.getElementById('ipModalBody');
-  const okBtn = document.getElementById('btnCloseIpModal');
-  if (titleEl) titleEl.textContent = c.ipModalTitle || 'Intellectual Property & Copyright';
-  if (bodyEl) bodyEl.textContent = c.ipModalBody || '';
-  if (okBtn) okBtn.textContent = c.ipModalOk || 'OK';
-  modal.classList.remove('hidden');
-  modal.classList.add('is-open');
-}
-
-function closeIpModal() {
-  const modal = document.getElementById('ipModal');
-  if (!modal) return;
-  modal.classList.remove('is-open');
-  modal.classList.add('hidden');
-}
-
-// ============================================================================
-// 4. SCREEN TRANSITION MIST, IMPACT FLASH & CINEMA STORY HUD
-// ============================================================================
-function setScreenMistOpacity(op) {
-  const val = Math.max(0.0, Math.min(1.0, Number(op) || 0.0));
-  const el = document.getElementById('cutMistOverlay') || document.getElementById('dynamicCutMistOverlay');
-  if (el) {
-    el.style.opacity = val > 0.004 ? val.toFixed(3) : '0';
-  }
-}
-
-function setImpactFlashOpacity(op) {
-  const val = Math.max(0.0, Math.min(1.0, Number(op) || 0.0));
-  const el = document.getElementById('impactFlashOverlay') || document.getElementById('dynamicImpactFlashOverlay');
-  if (el) {
-    el.style.opacity = val > 0.004 ? val.toFixed(3) : '0';
-  }
-}
-
 function updateEverestCameraTitles(pClamped) {
   const layer = document.getElementById('everestCinemaTitleLayer');
   const txtEl = document.getElementById('everestCinemaTitleText');
@@ -1600,6 +1504,18 @@ function bindEvents() {
     uiCache.skipRightPx = -1;
     syncSkipButtonPosition();
   });
+
+  const bindClick = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', fn);
+  };
+
+  bindClick('btnAutoFly', () => {
+    if (state.phase !== 'cinema') return;
+    state.autoFly = !state.autoFly;
+    syncAutoFlyBtn();
+  });
+
   const handleCycleCam = () => {
     if (!camDirector) return;
     const nextMode = camDirector.cycleCamMode();
@@ -1655,13 +1571,6 @@ function bindEvents() {
     audio?.startKeynoteWelcomeExperience?.({ keepDrone: true });
     syncAudioBtn();
     syncTapVoiceHint();
-  });
-
-  bindClick('btnCamMode', () => {
-    if (!camDirector) return;
-    const nextMode = camDirector.cycleCamMode();
-    const toasts = (getCopy() && getCopy().camToasts) || {};
-    showToast(toasts[nextMode] || `🎥 ${nextMode.toUpperCase()}`);
   });
 
   bindClick('btnQuality', () => {
