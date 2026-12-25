@@ -37,18 +37,43 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 09:04';
-const MODULE_CACHE_VER = '?v=20261225-0842';
+const BUILD_TAG = 'BUILD 09:16';
+const MODULE_CACHE_VER = '?v=20261225-0916';
 const PAPER_PROLOGUE_DURATION = 11.4;
 const ORBITAL_TAKEOFF_DURATION = 28.0;
 
-// 5 Giant White Camera-Synced IMAX Titles across the Mount Everest Flight
-const EVEREST_CINEMA_TITLES = Object.freeze([
-  { text: 'ORGAN CLOUD 2.0', start: 0.025, end: 0.135 },
-  { text: 'WEBSITE',         start: 0.175, end: 0.275 },
-  { text: 'ANATOMY',         start: 0.305, end: 0.405 },
-  { text: 'AI SKILL LAB',    start: 0.435, end: 0.540 },
-  { text: 'PROGRAM',         start: 0.575, end: 0.675 }
+// Rich Bilingual Fallbacks for Official Rajavithi Portals (ensures card copy is never blank!)
+const PORTAL_FALLBACK_COPY = Object.freeze([
+  {
+    descTh:
+      'เว็บไซต์หลักศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมระบบสำรวจกายวิภาค 3 มิติ 8 อวัยวะ องค์ความรู้ด้านการบริจาค และประวัติความสำเร็จตั้งแต่ ค.ศ. 1989 สู่ 2027',
+    descEn:
+      'Official public observatory of the Center of Excellence in Organ Transplantation, Rajavithi Hospital — featuring interactive 3D anatomy of 8 vital organs, donation knowledge, and our 1989–2027 legacy.',
+    featuresTh: ['3D กายวิภาค 8 อวัยวะ', 'ข้อมูลการบริจาคอวัยวะ', 'ประวัติศาสตร์ 1989 → 2027'],
+    featuresEn: ['3D 8-Organ Anatomy', 'Organ Donation Guide', 'Legacy 1989 → 2027'],
+    ctaTh: 'เข้าสู่ Website หลัก →',
+    ctaEn: 'Enter Website →'
+  },
+  {
+    descTh:
+      'สถาบันเรียนรู้ออนไลน์ e-Learning และห้องปฏิบัติการฝึกทักษะด้วย AI (AI Skill Lab) สำหรับแพทย์ พยาบาล และผู้ประสานงานการปลูกถ่ายอวัยวะ พร้อมแบบทดสอบและใบประกาศนียบัตรดิจิทัล',
+    descEn:
+      'Interactive medical e-Learning academy and AI Skill Lab for transplant clinicians, nurses, and coordinators — featuring clinical simulations, AI coaching, and digital certification.',
+    featuresTh: ['AI Skill Lab จำลองสถานการณ์', 'บทเรียน e-Learning', 'ระบบประเมินผลอัจฉริยะ'],
+    featuresEn: ['AI Clinical Simulations', 'e-Learning Academy', 'Smart Certification'],
+    ctaTh: 'เข้าสู่ AI Skill Lab →',
+    ctaEn: 'Enter AI Skill Lab →'
+  },
+  {
+    descTh:
+      'กำหนดการประชุมวิชาการระดับชาติ โครงการพัฒนาศักยภาพเครือข่ายการรับบริจาคและปลูกถ่ายอวัยวะ ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี กรมการแพทย์',
+    descEn:
+      'National academic conference schedules, surgical workshops, and multidisciplinary organ transplantation programs hosted by Rajavithi Hospital COE, Department of Medical Services.',
+    featuresTh: ['การประชุมวิชาการ', 'เครือข่ายปลูกถ่ายอวัยวะ', 'ตารางกิจกรรมประจำปี'],
+    featuresEn: ['Academic Conferences', 'Transplant Network', 'Annual Schedule'],
+    ctaTh: 'ดูกำหนดการ Program →',
+    ctaEn: 'Explore Program →'
+  }
 ]);
 
 let engine = null;
@@ -189,6 +214,11 @@ function escapeHtml(str) {
 function pickLocalized(obj, key, fallback = '') {
   if (!obj) return fallback;
   const isEn = state.lang === 'en';
+  const langNode = isEn ? obj.en : obj.th;
+  const altLangNode = isEn ? obj.th : obj.en;
+  if (langNode && typeof langNode === 'object' && typeof langNode[key] === 'string' && langNode[key].trim()) {
+    return langNode[key];
+  }
   const suff = isEn ? `${key}En` : `${key}Th`;
   const altSuff = isEn ? `${key}Th` : `${key}En`;
   if (typeof obj[suff] === 'string' && obj[suff].trim()) return obj[suff];
@@ -197,6 +227,9 @@ function pickLocalized(obj, key, fallback = '') {
     const nested = isEn ? obj[key].en || obj[key].th : obj[key].th || obj[key].en;
     if (typeof nested === 'string' && nested.trim()) return nested;
   }
+  if (altLangNode && typeof altLangNode === 'object' && typeof altLangNode[key] === 'string' && altLangNode[key].trim()) {
+    return altLangNode[key];
+  }
   if (typeof obj[altSuff] === 'string' && obj[altSuff].trim()) return obj[altSuff];
   return fallback;
 }
@@ -204,14 +237,22 @@ function pickLocalized(obj, key, fallback = '') {
 function pickLocalizedList(obj, keys) {
   if (!obj) return [];
   const isEn = state.lang === 'en';
+  const langNode = isEn ? obj.en : obj.th;
+  const altLangNode = isEn ? obj.th : obj.en;
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
+    if (langNode && typeof langNode === 'object' && Array.isArray(langNode[k]) && langNode[k].length) {
+      return langNode[k];
+    }
     const suff = isEn ? `${k}En` : `${k}Th`;
     if (Array.isArray(obj[suff]) && obj[suff].length) return obj[suff];
     if (Array.isArray(obj[k]) && obj[k].length) return obj[k];
     if (obj[k] && typeof obj[k] === 'object') {
       const arr = isEn ? obj[k].en || obj[k].th : obj[k].th || obj[k].en;
       if (Array.isArray(arr) && arr.length) return arr;
+    }
+    if (altLangNode && typeof altLangNode === 'object' && Array.isArray(altLangNode[k]) && altLangNode[k].length) {
+      return altLangNode[k];
     }
   }
   return [];
@@ -728,6 +769,87 @@ function setupMinimalLaunchControls() {
         '  letter-spacing: clamp(0.10em, 0.22vw, 0.22em); text-transform: uppercase;',
         '  color: #ffffff; line-height: 1.08; margin: 0;',
         '  text-shadow: 0 8px 34px rgba(5, 16, 36, 0.52), 0 2px 10px rgba(5, 16, 36, 0.38);',
+        '}',
+        '',
+        '/* Restored Scene 05 Apple VisionOS / Liquid-Glass 2026 Spatial Portals Showcase */',
+        '#portalsOverlay .portal-shell-2026 {',
+        '  display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);',
+        '  gap: clamp(16px, 2.4vw, 28px); align-items: stretch; width: 100%;',
+        '}',
+        '@media (max-width: 820px) {',
+        '  #portalsOverlay .portal-shell-2026 { grid-template-columns: 1fr; gap: 14px; }',
+        '}',
+        '#portalsOverlay .portal-index-col {',
+        '  display: flex; flex-direction: column; gap: 10px; justify-content: center;',
+        '}',
+        '.portal-idx-btn {',
+        '  position: relative; width: 100%; display: flex; align-items: center; gap: 14px;',
+        '  padding: 14px 18px; border-radius: 18px; text-align: left; cursor: pointer; outline: none;',
+        '  background: rgba(7, 16, 32, 0.64); border: 1px solid rgba(186, 230, 253, 0.16);',
+        '  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);',
+        '  box-shadow: 0 12px 32px -12px rgba(2, 8, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);',
+        '  color: rgba(226, 238, 252, 0.84);',
+        '  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;',
+        '}',
+        '.portal-idx-btn::before {',
+        '  content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 999px;',
+        '  background: var(--item-accent, #38bdf8); opacity: 0; transition: opacity 0.25s ease;',
+        '}',
+        '.portal-idx-btn:hover {',
+        '  background: rgba(12, 26, 52, 0.78); border-color: rgba(186, 230, 253, 0.36);',
+        '  transform: translateX(4px); color: #ffffff;',
+        '}',
+        '.portal-idx-btn.is-active {',
+        '  background: linear-gradient(135deg, rgba(12, 32, 62, 0.86) 0%, rgba(8, 22, 44, 0.82) 100%);',
+        '  border-color: rgba(125, 211, 252, 0.58); color: #ffffff; transform: translateX(6px);',
+        '  box-shadow: 0 18px 42px -12px rgba(2, 132, 199, 0.42), 0 0 0 1px rgba(125, 211, 252, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);',
+        '}',
+        '.portal-idx-btn.is-active::before { opacity: 1; }',
+        '.portal-idx-num {',
+        '  font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.08em;',
+        '  width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;',
+        '  display: inline-flex; align-items: center; justify-content: center;',
+        '  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);',
+        '  color: #7dd3fc; transition: background 0.25s ease, color 0.25s ease;',
+        '}',
+        '.portal-idx-btn.is-active .portal-idx-num {',
+        '  background: linear-gradient(135deg, #0284c7 0%, #14b8a6 100%);',
+        '  border-color: rgba(224, 242, 254, 0.6); color: #ffffff;',
+        '  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.45);',
+        '}',
+        '.portal-idx-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }',
+        '.portal-idx-title {',
+        '  font-family: "Montserrat", "Anuphan", sans-serif; font-size: 16px; font-weight: 600;',
+        '  letter-spacing: 0.03em; color: #f8fbff; line-height: 1.25;',
+        '}',
+        '.portal-idx-sub {',
+        '  font-family: "JetBrains Mono", monospace; font-size: 9.5px; letter-spacing: 0.12em;',
+        '  text-transform: uppercase; color: rgba(186, 230, 253, 0.72); line-height: 1.35;',
+        '  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;',
+        '}',
+        '#portalsOverlay #liquidCard2026 {',
+        '  position: relative; padding: clamp(24px, 3.2vw, 38px); border-radius: 26px; overflow: hidden;',
+        '  background: linear-gradient(145deg, rgba(8, 18, 36, 0.74) 0%, rgba(10, 24, 48, 0.66) 55%, rgba(6, 14, 30, 0.78) 100%) !important;',
+        '  border: 1px solid rgba(186, 230, 253, 0.28) !important;',
+        '  backdrop-filter: blur(22px) saturate(155%) !important; -webkit-backdrop-filter: blur(22px) saturate(155%) !important;',
+        '  box-shadow: 0 28px 72px -18px rgba(2, 8, 23, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1.5px 0 rgba(255, 255, 255, 0.26) !important;',
+        '}',
+        '#portalsOverlay .portal-cta-btn {',
+        '  display: inline-flex; align-items: center; justify-content: center; gap: 8px;',
+        '  padding: 12px 26px; border-radius: 9999px; font-weight: 600; font-size: 13.5px;',
+        '  letter-spacing: 0.04em; text-decoration: none; color: #071324; background: #ffffff;',
+        '  box-shadow: 0 12px 30px -8px rgba(56, 189, 248, 0.45), inset 0 1px 0 #ffffff;',
+        '  transition: transform 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;',
+        '}',
+        '#portalsOverlay .portal-cta-btn:hover {',
+        '  transform: translateY(-2px); background: #f0f9ff;',
+        '  box-shadow: 0 18px 38px -8px rgba(56, 189, 248, 0.68);',
+        '}',
+        '#portalsOverlay footer {',
+        '  display: inline-flex; flex-direction: column; align-items: center; align-self: center;',
+        '  padding: 10px 22px; border-radius: 9999px;',
+        '  background: rgba(6, 14, 28, 0.62); border: 1px solid rgba(186, 230, 253, 0.16);',
+        '  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);',
         '}'
       ].join('\n');
       document.head.appendChild(st);
@@ -977,10 +1099,14 @@ function renderPortals2026() {
     indexCol.innerHTML = PORTALS.map((p, idx) => {
       const num = p.num || `0${idx + 1}`;
       const label = pickLocalized(p, 'title', pickLocalized(p, 'name', `Portal ${num}`));
-      const shortTag = pickLocalized(p, 'tag', pickLocalized(p, 'badge', 'ORGAN CLOUD 2.0'));
+      const shortTag = pickLocalized(p, 'tag', pickLocalized(p, 'badge', pickLocalized(p, 'subtitle', 'ORGAN CLOUD 2.0')));
+      const accent =
+        typeof p.accentHex === 'number'
+          ? `#${p.accentHex.toString(16).padStart(6, '0')}`
+          : p.accentColor || '#38bdf8';
       const isAct = idx === activeIdx;
       return `
-        <button type="button" class="portal-idx-btn ${isAct ? 'is-active' : ''}" data-portal-idx="${idx}">
+        <button type="button" class="portal-idx-btn ${isAct ? 'is-active' : ''}" data-portal-idx="${idx}" style="--item-accent:${accent};">
           <span class="portal-idx-num">${escapeHtml(num)}</span>
           <span class="portal-idx-meta">
             <span class="portal-idx-title">${escapeHtml(label)}</span>
@@ -1000,19 +1126,38 @@ function renderPortals2026() {
     });
 
     const active = PORTALS[activeIdx];
-    const eyebrow = pickLocalized(active, 'tag', pickLocalized(active, 'badge', 'ORGAN CLOUD 2.0'));
+    const fb = PORTAL_FALLBACK_COPY[activeIdx % PORTAL_FALLBACK_COPY.length] || PORTAL_FALLBACK_COPY[0];
+    const eyebrow = pickLocalized(
+      active,
+      'tag',
+      pickLocalized(active, 'badge', pickLocalized(active, 'subtitle', 'ORGAN CLOUD 2.0'))
+    );
     const title = pickLocalized(active, 'title', pickLocalized(active, 'name', 'ORGAN CLOUD 2.0'));
-    const desc = pickLocalized(
-      active,
-      'desc',
-      pickLocalized(active, 'description', pickLocalized(active, 'sub', ''))
-    );
-    const ctaText = pickLocalized(
-      active,
-      'cta',
-      isEn ? 'Enter Platform →' : 'เข้าสู่แพลตฟอร์ม →'
-    );
-    const features = pickLocalizedList(active, ['features', 'highlights', 'bullets', 'tags']);
+    const desc =
+      pickLocalized(active, 'desc', '') ||
+      pickLocalized(active, 'description', '') ||
+      pickLocalized(active, 'summary', '') ||
+      pickLocalized(active, 'body', '') ||
+      pickLocalized(active, 'detail', '') ||
+      pickLocalized(active, 'sub', '') ||
+      (isEn ? fb.descEn : fb.descTh);
+    const ctaText =
+      pickLocalized(active, 'cta', '') ||
+      pickLocalized(active, 'ctaLabel', '') ||
+      (isEn ? fb.ctaEn : fb.ctaTh);
+    const foundFeatures = pickLocalizedList(active, [
+      'features',
+      'highlights',
+      'bullets',
+      'tags',
+      'chips',
+      'pills'
+    ]);
+    const features = foundFeatures.length
+      ? foundFeatures
+      : isEn
+        ? fb.featuresEn
+        : fb.featuresTh;
     const href = resolvePortalUrl(active, state.lang);
 
     const accentHexStr =
@@ -1030,7 +1175,7 @@ function renderPortals2026() {
           ${features
             .map(
               (f) =>
-                `<span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] bg-white/10 border border-white/15 text-sky-100">${escapeHtml(f)}</span>`
+                `<span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-medium bg-sky-400/12 border border-sky-200/25 text-sky-100">${escapeHtml(f)}</span>`
             )
             .join('')}
         </div>`
@@ -1042,21 +1187,21 @@ function renderPortals2026() {
         : '';
 
     cardBody.innerHTML = `
-      <div class="space-y-3">
+      <div class="space-y-3.5 text-left">
         <div class="flex items-center justify-between gap-3">
-          <span class="font-mono-clean text-[10.5px] tracking-[0.20em] uppercase text-sky-300">
+          <span class="font-mono-clean text-[11px] font-medium tracking-[0.20em] uppercase text-sky-300">
             ${escapeHtml(active.num || `0${activeIdx + 1}`)} • ${escapeHtml(eyebrow)}
           </span>
-          <span class="w-2.5 h-2.5 rounded-full" style="background:${accentHexStr};box-shadow:0 0 12px ${accentHexStr};"></span>
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${accentHexStr};box-shadow:0 0 14px ${accentHexStr};"></span>
         </div>
-        <h2 class="font-imax text-2xl sm:text-3xl font-semibold tracking-[0.06em] text-white m-0">
+        <h2 class="font-imax text-2xl sm:text-4xl font-semibold tracking-[0.04em] text-white m-0 drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
           ${escapeHtml(title)}
         </h2>
-        <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed m-0">
+        <p class="text-xs sm:text-[15px] text-slate-100/90 leading-relaxed m-0 max-w-[60ch]">
           ${escapeHtml(desc)}
         </p>
         ${pillsHtml}
-        <div class="pt-4 flex flex-wrap items-center gap-3">
+        <div class="pt-5 flex flex-wrap items-center gap-3">
           <a href="${escapeHtml(href)}"${targetAttrs} class="portal-cta-btn">
             <span>${escapeHtml(ctaText)}</span>
           </a>
@@ -2057,7 +2202,7 @@ function animateLoop(nowMs) {
     }
 
     const u = Math.min(1.0, state.takeoffClock / Math.max(1.0, state.takeoffDuration));
-    const takeoffData = camDirector.updateTakeoffFrame(u, t);
+    const takeoffData = camDirector.updateTakeoffFrame(u, t, dt);
 
     if (state.cutMistFade > 0.002) {
       state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.65);
