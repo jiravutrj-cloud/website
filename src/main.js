@@ -39,10 +39,10 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 09:55';
-const MODULE_CACHE_VER = '?v=20261225-0955';
+const BUILD_TAG = 'BUILD 10:30';
+const MODULE_CACHE_VER = '?v=20261225-1030';
 const PAPER_PROLOGUE_DURATION = 11.4;
-const ORBITAL_TAKEOFF_DURATION = 30.0;
+const ORBITAL_TAKEOFF_DURATION = 32.0;
 
 // 5 Giant White Camera-Synced IMAX Titles across the Mount Everest Flight
 const EVEREST_CINEMA_TITLES = Object.freeze([
@@ -2218,8 +2218,7 @@ function animateLoop(nowMs) {
     engine.renderFrame({ darkFactor: 0.24, auroraEnv: 0.0, warmGrade: 0.12 });
     return;
   }
-
-  // PHASE A2: 3-STAGE DISSOLVE REVEAL -> 30s FRONT-FACING VALKYRIE LAUNCH ->
+  // PHASE A2: 3-STAGE DISSOLVE REVEAL -> 32s GROUNDED DATA CENTER REVEAL ->
   //           HOVER -> 180° TURN -> ORBITAL ROLL -> 3D VOLUMETRIC FIRE -> EVEREST
   if (state.phase === 'orbital_takeoff') {
     if (state.prologueDissolvePhase === 'hold') {
@@ -2227,18 +2226,18 @@ function animateLoop(nowMs) {
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / HOLD_SEC);
       const toneShift = 0.14 + quinticEase(state.prologueDissolveT) * 0.86;
       setSeamlessDissolveVisual(1.0, toneShift, 14.0);
-      state.takeoffClock += dt * 0.12;
+      // Freeze takeoffClock at 0.0 during mist hold so zero seconds are lost from the 4s parked reveal!
       if (state.prologueDissolveT >= 1.0) {
         state.prologueDissolvePhase = 'out';
         state.prologueDissolveT = 0.0;
       }
     } else if (state.prologueDissolvePhase === 'out') {
-      const DISSOLVE_OUT_SEC = 1.75;
+      const DISSOLVE_OUT_SEC = 1.45;
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / DISSOLVE_OUT_SEC);
       const revealEase = quinticEase(state.prologueDissolveT);
       const remainingOp = 1.0 - revealEase;
       setSeamlessDissolveVisual(remainingOp, 1.0, remainingOp * 14.0);
-      state.takeoffClock += dt;
+      // Keep VALKYRIE X1 parked & facing the camera while the orbital mist clears completely
       if (state.prologueDissolveT >= 1.0) {
         state.prologueDissolvePhase = 'none';
         setSeamlessDissolveVisual(0.0, 1.0, 0.0);
@@ -2255,12 +2254,13 @@ function animateLoop(nowMs) {
     }
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
 
-    if (u >= 0.345 && !state.orbitalWelcomeStarted && state.audioOn) {
+    // Start 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") right as the 360° barrel roll begins
+    if (u >= 0.382 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
 
-    if (u >= 0.81 && !state.everestBgmStarted && state.audioOn) {
+    if (u >= 0.805 && !state.everestBgmStarted && state.audioOn) {
       state.everestBgmStarted = true;
       audio?.startEverestKeynoteBgm?.();
     }
