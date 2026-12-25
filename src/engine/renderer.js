@@ -147,6 +147,8 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     })
   );
 
+  let isWebGLFallback = false;
+
   try {
     await renderer.init();
   } catch (gpuInitErr) {
@@ -154,6 +156,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     try {
       renderer.dispose();
     } catch (_) {}
+
     // Create a fresh host canvas to guarantee a clean context for WebGLBackend.init()
     const fallbackCanvas = document.createElement('canvas');
     renderer = configureRenderer(
@@ -164,13 +167,28 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         powerPreference: 'high-performance'
       })
     );
-    await renderer.init();
+
+    try {
+      await renderer.init();
+    } catch (webglInitErr) {
+      console.warn('[renderer] WebGLBackend.init failed in Three WebGPU build, trying direct context guard:', webglInitErr);
+      isWebGLFallback = true;
+      // Guard against null gl context inside WebGLExtensions / WebGLBackend
+      const glCtx =
+        fallbackCanvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }) ||
+        fallbackCanvas.getContext('webgl', { antialias: true, powerPreference: 'high-performance' });
+      if (!glCtx) {
+        throw new Error(
+          `WebGPU & WebGL2 contexts unavailable: ${webglInitErr && webglInitErr.message ? webglInitErr.message : webglInitErr}`
+        );
+      }
+    }
   }
 
   hostEl.innerHTML = '';
   hostEl.appendChild(renderer.domElement);
 
-  const isWebGPU = Boolean(renderer.backend && renderer.backend.isWebGPUBackend);
+  const isWebGPU = Boolean(!isWebGLFallback && renderer.backend && renderer.backend.isWebGPUBackend);
   const gpuBackendLabel = isWebGPU ? 'WEBGPU' : 'WEBGL2';
   state.gpuBackend = gpuBackendLabel;
 
@@ -251,7 +269,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const uAuroraGrade = uniform(0.0);
   const uDarkFactor = uniform(0.0);
 
-  if (!isMobileDevice) {
+  if (!isMobileDevice && isWebGPU) {
     try {
       postProcessing = new THREE.PostProcessing(renderer);
       const scenePass = pass(scene, camera);
