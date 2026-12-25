@@ -2636,8 +2636,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const paperGroup = createOrigamiPaperAirplane();
   paperGroup.scale.setScalar(0.0001);
   everestGroup.add(paperGroup);
-
-  // Rich Sunlit Cumulus/Cirrus Cloud Layer for the 1989 Paper Airplane Ascent (kills empty blue-sky gap!)
+  const paperAlignDummy = new THREE.Object3D();
+  let paperPoseInitialized = false;
   const prologueCloudCount = isMobile ? 26 : 44;
   const prologueCloudGroup = new THREE.Group();
   prologueCloudGroup.scale.setScalar(0.0001);
@@ -2769,7 +2769,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
   }
 
   function updatePaperPrologue({ dt, t, prologueData, cameraPos }) {
-    void dt;
+    const safeDt = Math.min(0.05, Math.max(0.004, Number(dt) || 0.016));
     everestGroup.scale.setScalar(1.0);
     if (cameraPos) skyDome.mesh.position.copy(cameraPos);
     skyDome.mesh.scale.setScalar(1.0);
@@ -2789,9 +2789,22 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
     paperGroup.scale.setScalar(1.18);
     paperGroup.position.copy(prologueData.paperPos);
-    paperGroup.lookAt(prologueData.paperLook);
-    paperGroup.rotateX(prologueData.paperPitch);
-    paperGroup.rotateZ(prologueData.paperRoll);
+
+    // Build exact wind-streamlined orientation (nose +Z along flight tangent, slight thermal lift, bank into turn)
+    paperAlignDummy.position.copy(prologueData.paperPos);
+    paperAlignDummy.lookAt(prologueData.paperLook);
+    paperAlignDummy.rotateX(prologueData.paperPitch);
+    paperAlignDummy.rotateZ(prologueData.paperRoll);
+
+    if (!paperPoseInitialized) {
+      paperGroup.quaternion.copy(paperAlignDummy.quaternion);
+      paperPoseInitialized = true;
+    } else {
+      paperGroup.quaternion.slerp(
+        paperAlignDummy.quaternion,
+        1.0 - Math.exp(-safeDt * 8.5)
+      );
+    }
 
     // Rich sunlit alpine cloudscape visible throughout the climb (ZERO empty 4s sky gap!)
     const climbEnv = clamp01(
@@ -2822,6 +2835,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     everestGroup.scale.setScalar(1.0);
     if (cameraPos) skyDome.mesh.position.copy(cameraPos);
     paperGroup.scale.setScalar(0.0001);
+    paperPoseInitialized = false;
     prologueCloudGroup.scale.setScalar(0.0001);
     atmoLayers3D.root.scale.setScalar(0.0001);
     hideAllGlassTitles();
