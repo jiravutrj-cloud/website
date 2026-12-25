@@ -291,7 +291,7 @@ function createFallbackBeamTailTex() {
 // 2. WEBGPU TSL 3D RAYMARCHED VOLUMETRIC PHOTONIC & MESOSPHERIC REAL-FIRE WAKE
 //    • Exosphere / Stratosphere / Troposphere (uFireMix = 0): Razor-sleek
 //      1,550 nm Optical Laser Lance (never blocks Clear Optical Glass Titles!)
- *    • Thermosphere (uAuroraMix = 1): Shimmering Emerald-Cyan Aurora Wake
+//    • Thermosphere (uAuroraMix = 1): Shimmering Emerald-Cyan Aurora Wake
 //    • Mesosphere (uFireMix = 1): Blazing 1,800°C Ionized Plasma Real-Fire!
 // ============================================================================
 function tslVolumetricGyroid3D(p) {
