@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:10';
-const MODULE_CACHE_VER = '?v=20261226-0050';
+const BUILD_TAG = 'BUILD 19:15';
+const MODULE_CACHE_VER = '?v=20261226-0100';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 
@@ -1288,22 +1288,34 @@ function openIpModal() {
   if (!modal) return;
   const isEn = state.lang === 'en';
   const title = isEn
-    ? 'Intellectual Property & Terms of Use'
-    : 'ลิขสิทธิ์และข้อกำหนดการใช้งาน';
+    ? 'Intellectual Property, Credits & Terms of Use'
+    : 'ลิขสิทธิ์ เครดิตสื่อสาธารณะ และข้อกำหนดการใช้งาน';
   const body = isEn
-    ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services, Ministry of Public Health, Thailand. All 3D medical anatomy visualizations, WebGPU portal architecture, AI Skill Lab modules, and educational media are protected intellectual property.'
-    : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ กระทรวงสาธารณสุข • สื่อการเรียนรู้ 3 มิติ WebGPU โครงสร้างแพลตฟอร์ม organ cloud 2.0 และชุดฝึก AI Skill Lab ทั้งหมดเป็นทรัพย์สินทางปัญญาที่ได้รับความคุ้มครองตามกฎหมาย ห้ามคัดลอก ดัดแปลง หรือนำไปใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร';
+    ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services, Ministry of Public Health, Thailand. The Organ Cloud 2.0 platform, 3D medical anatomy curriculum, AI Skill Lab simulations, and educational software architecture are protected intellectual property for educational and public-benefit purposes.'
+    : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ กระทรวงสาธารณสุข • แพลตฟอร์ม organ cloud 2.0 องค์ความรู้ทางการแพทย์ สื่อกายวิภาค 3 มิติ ชุดฝึก AI Skill Lab และสถาปัตยกรรมซอฟต์แวร์เป็นทรัพย์สินทางปัญญาที่จัดทำขึ้นเพื่อการศึกษาและสาธารณประโยชน์ ห้ามนำไปใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาต';
+  const creditsTitle = isEn
+    ? 'Third-Party Public Domain & Geospatial Credits'
+    : 'เครดิตสื่อ 3 มิติสาธารณะและข้อมูลภูมิสารสนเทศ';
+  const creditsBody = isEn
+    ? '3D spacecraft models (TDRS, Gateway Lunar Space Station, Landsat 8) are Public Domain assets courtesy of NASA 3D Resources (science.nasa.gov); their use does not imply NASA endorsement. Himalayan satellite imagery courtesy of Esri World Imagery and elevation data via AWS Terrarium DEM.'
+    : 'โมเดลยานอวกาศ 3 มิติ (TDRS, Gateway Lunar Space Station, Landsat 8) เป็นสื่อสาธารณะ (Public Domain) จาก NASA 3D Resources (science.nasa.gov) โดยนำมาประกอบภาพเพื่อการศึกษาและมิได้เป็นการรับรองอย่างเป็นทางการจากองค์การ NASA • ภาพถ่ายดาวเทียมเทือกเขาหิมาลัยจาก Esri World Imagery และข้อมูลความสูงจาก AWS Terrarium DEM';
 
   modal.classList.remove('hidden');
   modal.style.cssText =
     'position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,22,0.78);backdrop-filter:blur(14px);';
   modal.innerHTML = `
-    <div class="w-full max-w-[520px] rounded-2xl border border-white/20 bg-slate-950/92 p-6 text-slate-100 shadow-2xl space-y-4">
+    <div class="w-full max-w-[540px] rounded-2xl border border-white/20 bg-slate-950/92 p-6 text-slate-100 shadow-2xl space-y-4">
       <div class="font-mono-clean text-[10px] tracking-[0.2em] uppercase text-sky-300">
         ORGAN CLOUD 2.0 • RAJAVITHI HOSPITAL COE
       </div>
       <h3 class="font-imax text-lg font-semibold text-white m-0">${escapeHtml(title)}</h3>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed m-0">${escapeHtml(body)}</p>
+      <div class="rounded-xl bg-white/5 border border-sky-200/15 p-3.5 space-y-1.5">
+        <div class="font-mono-clean text-[10px] tracking-[0.14em] uppercase text-teal-300">
+          ${escapeHtml(creditsTitle)}
+        </div>
+        <p class="text-[11.5px] sm:text-xs text-slate-300/90 leading-relaxed m-0">${escapeHtml(creditsBody)}</p>
+      </div>
       <div class="pt-2 flex justify-end border-t border-white/15">
         <button id="btnCloseIpModal" type="button" class="hud-pill !px-5">
           ${isEn ? 'Close' : 'ปิดหน้าต่าง'}
