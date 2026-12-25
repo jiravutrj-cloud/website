@@ -1892,8 +1892,16 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
   if (targets.length === 0) return;
 
   try {
-    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/loaders/DRACOLoader.js')
+    ]);
     const loader = new GLTFLoader();
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    dracoLoader.setDecoderConfig({ type: 'js' });
+    loader.setDRACOLoader(dracoLoader);
+
     await Promise.all(
       targets.map(
         (t) =>
@@ -1934,6 +1942,7 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
           })
       )
     );
+    dracoLoader.dispose();
   } catch (err) {
     console.warn('[spaceDataCenter] Optional GLB asset loader skipped:', err);
   }
