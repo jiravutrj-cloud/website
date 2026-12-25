@@ -7,8 +7,8 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/droneAero.js (Module 6 of 10 — Pure 1,550 nm Photonic
  *           Return Beam Comet & 5-Layer Atmospheric TSL Volumetric Physics)
- * Build   : BUILD 18:00 (100% Full Code — Option 2: Scientifically Grounded
- *           Photonic Beam Behavior Across All 5 Atmospheric Layers!)
+ * Build   : BUILD 19:00 (IMAX Realism Overhaul — Fresnel Energy Lance, Soft
+ *           Volumetric Mesosphere Plasma Veil & Zero Bubble/Cone Glare!)
  * Purpose : Renders the unbroken 29.25° Grazing 1,550 nm Optical Return Beam
  *           Comet with physically coherent atmospheric reactions at each layer:
  *             • Orbital Stage 5 & Layer 1 — EXOSPHERE (500 km):
@@ -34,7 +34,11 @@
 import * as THREE from 'three/webgpu';
 import {
   uniform,
+  uv,
   positionLocal,
+  positionWorld,
+  normalWorld,
+  cameraPosition,
   vec2,
   vec3,
   float,
@@ -44,6 +48,7 @@ import {
   sin,
   cos,
   fract,
+  normalize,
   smoothstep,
   clamp,
   pow,
@@ -458,6 +463,107 @@ function createTslPhotonicCometWakeMaterial({
   }
 }
 
+/**
+ * True View-Dependent Fresnel 1,550 nm Optical Lance Shader:
+ *   • Eliminates hard translucent cylinder/cone silhouettes via `pow(|N·V|, 3.8)`
+ *   • Adds HDR emission (>2.5) + light-speed optical modulation pulses
+ */
+function createTslFresnelLanceMaterial({ uTime, uPower, uColor }) {
+  try {
+    const pUv = uv();
+    const axial = pUv.y;
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const fresnel = pow(max(float(0.0001), ndv), float(3.8));
+    const endFade = smoothstep(0.0, 0.14, axial).mul(revSmoothstep(0.84, 1.0, axial));
+
+    const dataPulse = pow(
+      max(float(0.0001), sin(axial.mul(28.0).add(uTime.mul(32.0))).mul(0.5).add(0.5)),
+      float(4.0)
+    );
+
+    const hdrCol = mix(uColor, vec3(1.0, 1.0, 1.0), clamp(fresnel.mul(0.75).add(dataPulse.mul(0.35)), 0.0, 1.0))
+      .mul(float(2.45).add(dataPulse.mul(1.25)));
+    const alpha = clamp(
+      fresnel.mul(float(0.68).add(dataPulse.mul(0.32))).mul(endFade).mul(uPower),
+      0.0,
+      0.95
+    );
+
+    const mat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    mat.colorNode = hdrCol;
+    mat.opacityNode = alpha;
+    return { mat, isTsl: true };
+  } catch (_) {
+    return {
+      mat: new THREE.MeshBasicMaterial({
+        color: 0xd8f6ff,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }),
+      isTsl: false
+    };
+  }
+}
+
+/**
+ * Soft Volumetric Fresnel Plasma Bow-Shock Veil (Layer 3 Mesosphere):
+ *   • Replaces the flat round semi-sphere disc with a grazing rim plasma shock
+ *     that stays feather-transparent at the center and glows along the shock arc!
+ */
+function createTslFresnelBowShockMaterial({ uTime, uPower, uColor }) {
+  try {
+    const pUv = uv();
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+
+    // Soft grazing shock-arc rim + smooth aft feathering (ZERO circular disc edge!)
+    const shockRim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(1.85));
+    const noseFeather = smoothstep(0.04, 0.36, pUv.y).mul(revSmoothstep(0.58, 1.0, pUv.y));
+    const shimmer = sin(pUv.x.mul(32.0).add(uTime.mul(18.0))).mul(0.22).add(0.78);
+
+    const plasmaCol = mix(vec3(1.15, 0.28, 0.04), uColor.mul(2.1), clamp(shockRim.mul(1.25), 0.0, 1.0));
+    const alpha = clamp(
+      shockRim.mul(noseFeather).mul(shimmer).mul(uPower).mul(0.88),
+      0.0,
+      0.82
+    );
+
+    const mat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    mat.colorNode = plasmaCol;
+    mat.opacityNode = alpha;
+    return { mat, isTsl: true };
+  } catch (_) {
+    return {
+      mat: new THREE.MeshBasicMaterial({
+        color: 0xff9b3d,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      }),
+      isTsl: false
+    };
+  }
+}
+
 function createLaunchCloudRushPlane(w, h, tintHex, fallbackGlowTex) {
   const mat = new THREE.MeshBasicMaterial({
     map: fallbackGlowTex,
@@ -511,8 +617,14 @@ export function createAeroDrone({ scene }) {
   scene.add(droneRig);
 
   // --------------------------------------------------------------------------
-  // 3A. Sleek Pure 1,550 nm Photonic Core, Focused Lance & Mesosphere Bow Shock
+  // 3A. Sleek Pure 1,550 nm Photonic Core, Fresnel Lance & Volumetric Bow Shock
   // --------------------------------------------------------------------------
+  const uLanceTime = uniform(0.0);
+  const uLancePower = uniform(0.0);
+  const uLanceColor = uniform(new THREE.Color(0xd8f6ff));
+  const uBowPower = uniform(0.0);
+  const uBowColor = uniform(new THREE.Color(0xffb866));
+
   const coreMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
     transparent: true,
@@ -520,59 +632,56 @@ export function createAeroDrone({ scene }) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const photonHeadCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.19, 2), coreMat);
-  photonHeadCore.scale.set(0.80, 0.80, 2.35);
+  const photonHeadCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 2), coreMat);
+  photonHeadCore.scale.set(0.76, 0.76, 2.45);
   photonHeadCore.position.set(0, 0, 0.35);
   droneRig.add(photonHeadCore);
 
-  // Sleek Razor-Sharp Leading Optical Laser Lance
-  const lanceMat = new THREE.MeshBasicMaterial({
-    color: 0xd8f6ff,
-    transparent: true,
-    opacity: 0.88,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
+  // Fresnel-Soft HDR Leading Optical Laser Lance (ZERO plastic cone/cylinder edge!)
+  const lanceBundle = createTslFresnelLanceMaterial({
+    uTime: uLanceTime,
+    uPower: uLancePower,
+    uColor: uLanceColor
   });
+  const lanceMat = lanceBundle.mat;
   const laserLance = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.020, 0.105, 5.4, 10, 1, true),
+    new THREE.CylinderGeometry(0.032, 0.24, 6.2, 18, 1, true),
     lanceMat
   );
   laserLance.rotation.x = Math.PI / 2;
-  laserLance.position.set(0, 0, -2.05);
+  laserLance.position.set(0, 0, -2.45);
   droneRig.add(laserLance);
 
-  // Mesosphere Atmospheric-Entry Incandescent Plasma Bow-Shock Cup (visible ONLY in Layer 3 Mesosphere!)
-  const bowShockMat = new THREE.MeshBasicMaterial({
-    color: 0xff9b3d,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false
+  // Mesosphere Atmospheric-Entry Fresnel Plasma Bow-Shock Veil (ZERO round flat disc!)
+  const bowShockBundle = createTslFresnelBowShockMaterial({
+    uTime: uLanceTime,
+    uPower: uBowPower,
+    uColor: uBowColor
   });
+  const bowShockMat = bowShockBundle.mat;
   const bowShockCup = new THREE.Mesh(
-    new THREE.SphereGeometry(0.68, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.44),
+    new THREE.SphereGeometry(0.76, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.48),
     bowShockMat
   );
   bowShockCup.rotation.x = Math.PI * 0.5;
-  bowShockCup.position.set(0, 0, 0.18);
+  bowShockCup.position.set(0, 0, 0.14);
   bowShockCup.scale.setScalar(0.0001);
   bowShockCup.renderOrder = 5;
   droneRig.add(bowShockCup);
 
-  // Refined IMAX Horizontal Anamorphic Flare & Compact Nose Halo (ZERO bubble flare!)
+  // Crisp IMAX Horizontal Anamorphic Flare & Tight Optical Core Halo (ZERO bubble flare!)
   const anamorphicMat = new THREE.SpriteMaterial({
     map: flareTex,
     color: 0xbae6fd,
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.74,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
   const anamorphicFlare = new THREE.Sprite(anamorphicMat);
   anamorphicFlare.position.set(0, 0, 0.45);
-  anamorphicFlare.scale.set(3.1, 0.72, 1.0);
+  anamorphicFlare.scale.set(3.4, 0.58, 1.0);
   anamorphicFlare.renderOrder = 5;
   droneRig.add(anamorphicFlare);
 
@@ -580,14 +689,14 @@ export function createAeroDrone({ scene }) {
     map: glowTex,
     color: 0x38bdf8,
     transparent: true,
-    opacity: 0.54,
+    opacity: 0.44,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
   const noseHalo = new THREE.Sprite(noseHaloMat);
   noseHalo.position.set(0, 0, 0.40);
-  noseHalo.scale.set(1.30, 1.30, 1.0);
+  noseHalo.scale.set(0.92, 0.92, 1.0);
   noseHalo.renderOrder = 5;
   droneRig.add(noseHalo);
 
@@ -836,42 +945,42 @@ export function createAeroDrone({ scene }) {
       .lerp(colFireFlare, fm);
 
     coreMat.opacity = p * 0.96;
-    lanceMat.opacity = p * (0.78 + am * 0.18 + om * 0.10) * pulse;
-    lanceMat.color.copy(tmpFlareCol);
+    uLanceTime.value = t;
+    uLancePower.value = p * (0.82 + am * 0.16 + om * 0.10) * pulse;
+    uLanceColor.value.copy(tmpFlareCol);
+    if (!lanceBundle.isTsl) {
+      lanceMat.opacity = p * (0.78 + am * 0.18 + om * 0.10) * pulse;
+      lanceMat.color.copy(tmpFlareCol);
+    }
 
-    // Mesosphere Incandescent Plasma Bow-Shock Cup around the nose tip
+    // Mesosphere Incandescent Fresnel Plasma Bow-Shock Veil (ONLY in Layer 3 Mesosphere!)
     if (fm > 0.04) {
       bowShockCup.scale.set(
-        0.72 + fm * 0.58,
-        0.72 + fm * 0.58,
-        0.85 + fm * 0.65
+        0.78 + fm * 0.62,
+        0.78 + fm * 0.62,
+        0.92 + fm * 0.72
       );
-      bowShockMat.opacity = p * fm * (0.48 + 0.14 * Math.sin(t * 26.0));
-      bowShockMat.color.copy(colFireOrange).lerp(colFireFlare, 0.35 + fm * 0.25);
+      uBowPower.value = p * fm * (0.72 + 0.18 * Math.sin(t * 26.0));
+      uBowColor.value.copy(colFireOrange).lerp(colFireFlare, 0.42 + fm * 0.28);
+      if (!bowShockBundle.isTsl) {
+        bowShockMat.opacity = p * fm * (0.36 + 0.10 * Math.sin(t * 26.0));
+        bowShockMat.color.copy(uBowColor.value);
+      }
     } else {
       bowShockCup.scale.setScalar(0.0001);
-      bowShockMat.opacity = 0.0;
+      uBowPower.value = 0.0;
+      if (!bowShockBundle.isTsl) bowShockMat.opacity = 0.0;
     }
 
     anamorphicMat.color.copy(tmpFlareCol);
-    anamorphicMat.opacity = p * (0.58 + fm * 0.24 + am * 0.14) * pulse;
-    const flareW = (2.85 + p * 1.25 + fm * 1.45 + am * 1.10) * pulse;
-    const flareH = (0.62 + fm * 0.62 + am * 0.18) * pulse;
+    anamorphicMat.opacity = p * (0.64 + fm * 0.22 + am * 0.14) * pulse;
+    const flareW = (3.35 + p * 1.45 + fm * 1.55 + am * 1.15) * pulse;
+    const flareH = (0.48 + fm * 0.34 + am * 0.14) * pulse;
     anamorphicFlare.scale.set(flareW, flareH, 1.0);
 
     noseHaloMat.color.copy(tmpPrimaryCol);
-    noseHaloMat.opacity = p * (0.50 + fm * 0.30) * pulse;
-    noseHalo.scale.setScalar((1.18 + fm * 1.35 + am * 0.38) * pulse);
-
-    beamPointLight.color.copy(tmpPrimaryCol);
-    beamPointLight.intensity = p * (2.2 + fm * 2.8 + am * 1.1);
-
-    if (fallbackOuterMat && fallbackInnerMat) {
-      fallbackOuterMat.color.copy(tmpPrimaryCol);
-      fallbackOuterMat.opacity = p * (0.48 + fm * 0.24) * pulse;
-      fallbackInnerMat.color.copy(tmpFlareCol);
-      fallbackInnerMat.opacity = p * 0.82 * pulse;
-    }
+    noseHaloMat.opacity = p * (0.38 + fm * 0.24) * pulse;
+    noseHalo.scale.setScalar((0.86 + fm * 0.85 + am * 0.24) * pulse);
 
     // Precision Compact Optical Phase Rings (never obscure Clear Glass Layer Titles!)
     for (let r = 0; r < phaseRings.length; r++) {
