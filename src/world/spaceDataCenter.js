@@ -1884,9 +1884,9 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
   const cfg = typeof window !== 'undefined' ? window.__COERJ_GLB_ASSETS : null;
   if (!cfg || typeof cfg !== 'object') return;
   const targets = [
-    { url: cfg.ogs, host: ogsHost, scale: cfg.ogsScale || 1.0 },
-    { url: cfg.gateway, host: gatewayHost, scale: cfg.gatewayScale || 1.0 },
-    { url: cfg.dataCenter, host: dataCenterHost, scale: cfg.dataCenterScale || 1.0 }
+    { url: cfg.ogs, host: ogsHost, targetSpan: cfg.ogsSize || 12.0 },
+    { url: cfg.gateway, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0 },
+    { url: cfg.dataCenter, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0 }
   ].filter((t) => typeof t.url === 'string' && t.url.trim().length > 0 && t.host);
 
   if (targets.length === 0) return;
@@ -1902,9 +1902,29 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
               t.url,
               (gltf) => {
                 if (gltf && gltf.scene) {
+                  // Auto-center & normalize ANY NASA .glb model to exact scene span!
+                  const model = gltf.scene;
+                  const box = new THREE.Box3().setFromObject(model);
+                  const size = new THREE.Vector3();
+                  const center = new THREE.Vector3();
+                  box.getSize(size);
+                  box.getCenter(center);
+                  const maxDim = Math.max(0.001, size.x, size.y, size.z);
+                  const normScale = t.targetSpan / maxDim;
+
+                  const wrapper = new THREE.Group();
+                  model.position.sub(center);
+                  wrapper.add(model);
+                  wrapper.scale.setScalar(normScale);
+
+                  // Keep existing optical aperture sprites/lights while replacing CAD hull meshes
+                  const keepSprites = [];
+                  t.host.children.forEach((ch) => {
+                    if (ch.isSprite || ch.isLight) keepSprites.push(ch);
+                  });
                   t.host.clear();
-                  gltf.scene.scale.setScalar(t.scale);
-                  t.host.add(gltf.scene);
+                  t.host.add(wrapper);
+                  keepSprites.forEach((sp) => t.host.add(sp));
                 }
                 resolve();
               },
