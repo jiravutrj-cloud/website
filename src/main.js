@@ -39,8 +39,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 13:45';
-const MODULE_CACHE_VER = '?v=20261225-1345';
+const BUILD_TAG = 'BUILD 14:10';
+const MODULE_CACHE_VER = '?v=20261225-1410';
 const PAPER_PROLOGUE_DURATION = 11.4;
 const ORBITAL_TAKEOFF_DURATION = 32.0;
 
@@ -1406,15 +1406,13 @@ function setPrologueSoundHintVisible(visible) {
 }
 
 function updateEverestCinemaTitles(p) {
+  void p;
   const layer = document.getElementById('everestCinemaTitleLayer');
-  const txtEl = document.getElementById('everestCinemaTitleText');
-  if (!layer || !txtEl) return;
-
-  if (state.phase !== 'cinema' || p < 0.015 || p > 0.69) {
-    layer.style.opacity = '0';
-    uiCache.mountainTitleIdx = -1;
-    return;
-  }
+  if (!layer) return;
+  // Replaced by true 3D Living Crystal Fly-Through Monument Titles inside Mount Everest airspace!
+  layer.style.opacity = '0';
+  uiCache.mountainTitleIdx = -1;
+}
 
   let activeIdx = -1;
   let alpha = 0.0;
@@ -2395,6 +2393,7 @@ function animateLoop(nowMs) {
     t,
     p,
     cameraPos: cinemaFrame.camPos,
+    dronePos: cinemaFrame.droneWorldPos,
     sunsetStr,
     cobaltStr,
     auroraEnv,
