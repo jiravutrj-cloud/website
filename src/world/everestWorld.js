@@ -388,16 +388,16 @@ async function loadAwsTerrariumDem(zoom, targetRect, isDisposedFn) {
     }
   }
 
-  const results = await runBatchedSettled(taskFactories, 8, isDisposedFn);
-  if (isDisposedFn && isDisposedFn()) return null;
+  const results = await runBatchedSettled(taskFactories, 6, isDisposedFn);
+  if (isDisposedFn && isDisposedFn()) return 0;
 
-  let loadedCount = 0;
-  const fullW = tilesX * tilePx;
-  const fullH = tilesY * tilePx;
-  const cv = document.createElement('canvas');
-  cv.width = fullW;
-  cv.height = fullH;
-  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const cw = canvas.width;
+  const ch = canvas.height;
+  const ctx = canvas.getContext('2d');
+  let loaded = 0;
+
+  // Note: Omit Canvas2D ctx.filter (causes heavy macOS/PC software rasterizer stalls on 2K/4K canvases!)
+  ctx.save();
 
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
@@ -695,11 +695,13 @@ async function bakeHighPassDemNormalMapAsync(
   const stepWx = rectW / (size - 1);
   const stepWz = rectD / (size - 1);
 
+  let sliceStart = performance.now();
   for (let py = 0; py < size; py++) {
-    if (py % 16 === 0 && py > 0) {
+    if (py > 0 && performance.now() - sliceStart >= 4.0) {
       if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
+      sliceStart = performance.now();
     }
     const wz = wzTop + (py / (size - 1)) * rectD;
     const rowOff = py * size;
@@ -715,14 +717,16 @@ async function bakeHighPassDemNormalMapAsync(
   const img = ctx.createImageData(size, size);
   const d = img.data;
 
-  const macroR = size >= 2048 ? 10 : 6;
-  const fineR = size >= 2048 ? 2 : 1;
+  const macroR = size >= 1024 ? 6 : 4;
+  const fineR = 1;
 
+  sliceStart = performance.now();
   for (let py = 0; py < size; py++) {
-    if (py % 12 === 0 && py > 0) {
+    if (py > 0 && performance.now() - sliceStart >= 4.0) {
       if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
+      sliceStart = performance.now();
     }
     const ym = Math.max(0, py - fineR);
     const yp = Math.min(size - 1, py + fineR);
@@ -887,25 +891,29 @@ async function bakeEverestTerrainAsync(
   sampleMetersFn,
   isDisposedFn,
   isMobile = false,
-  pauseCheckFn = null
+  pauseCheckFn = null,
+  fastShadowSampleFn = null
 ) {
   const posAttr = geo.attributes.position;
   const colAttr = geo.attributes.color;
   const count = posAttr.count;
   const cx = targetRect.centerX;
   const cz = targetRect.centerZ;
+  const shadowSampler = fastShadowSampleFn || sampleMetersFn;
 
   const sunX = MASTER_SUN_VEC.x;
   const sunY = MASTER_SUN_VEC.y;
   const sunZ = MASTER_SUN_VEC.z;
-  const raySteps = isMobile ? 5 : 9;
-  const chunkSize = 768;
+  const raySteps = isMobile ? 4 : 5;
+  const chunkSize = 512;
 
+  let sliceStart = performance.now();
   for (let i = 0; i < count; i++) {
-    if (i % chunkSize === 0 && i > 0) {
+    if (i % chunkSize === 0 && i > 0 && performance.now() - sliceStart >= 4.0) {
       if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
+      sliceStart = performance.now();
     }
     const wx = posAttr.getX(i) + cx;
     const wz = posAttr.getZ(i) + cz;
@@ -921,11 +929,13 @@ async function bakeEverestTerrainAsync(
   if (isDisposedFn && isDisposedFn()) return;
   const normAttr = geo.attributes.normal;
 
+  sliceStart = performance.now();
   for (let i = 0; i < count; i++) {
-    if (i % chunkSize === 0 && i > 0) {
+    if (i % chunkSize === 0 && i > 0 && performance.now() - sliceStart >= 4.0) {
       if (pauseCheckFn) await pauseCheckFn();
       await yieldToMainThread();
       if (isDisposedFn && isDisposedFn()) return;
+      sliceStart = performance.now();
     }
     const wx = posAttr.getX(i) + cx;
     const wy = posAttr.getY(i);
@@ -938,11 +948,11 @@ async function bakeEverestTerrainAsync(
 
     let shadowOcc = 0.0;
     for (let s = 1; s <= raySteps; s++) {
-      const dist = s * 3.8 + s * s * 0.42;
+      const dist = s * 4.8 + s * s * 0.55;
       const sx = wx + sunX * dist;
       const sz = wz + sunZ * dist;
       const rayY = wy + sunY * dist;
-      const terrY = metersToWorldY(sampleMetersFn(sx, sz), sx, sz);
+      const terrY = metersToWorldY(shadowSampler(sx, sz), sx, sz);
       if (terrY > rayY + 0.35) {
         shadowOcc = Math.max(shadowOcc, Math.min(1.0, (terrY - rayY) / 4.2));
         if (shadowOcc >= 0.96) break;
@@ -1446,19 +1456,20 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
   // --------------------------------------------------------------------------
   // 8B. Dual-Tier Level-B Real-DEM Terrain Meshes (Outer Massif + Hero Corridor)
+  //     Balanced Desktop/MacBook vertex & texture budgets (eliminates 4K/226k-vert lag!)
   // --------------------------------------------------------------------------
-  const outerSegX = isMobile ? 160 : state.ultra ? 304 : 208;
-  const outerSegZ = isMobile ? 160 : state.ultra ? 304 : 208;
-  const heroSegX = isMobile ? 160 : state.ultra ? 320 : 224;
-  const heroSegZ = isMobile ? 208 : state.ultra ? 416 : 272;
+  const outerSegX = isMobile ? 144 : state.ultra ? 192 : 160;
+  const outerSegZ = isMobile ? 144 : state.ultra ? 192 : 160;
+  const heroSegX = isMobile ? 144 : state.ultra ? 192 : 160;
+  const heroSegZ = isMobile ? 184 : state.ultra ? 240 : 200;
 
   const everestGeo = createPreallocatedTerrainGeometry(outerSegX, outerSegZ, OUTER_RECT, true);
-  const satBundle = createInitialSatelliteCanvas(!isMobile && state.ultra ? 4096 : 2048, OUTER_RECT);
-  const outerDemNormalBundle = createPreallocatedDemNormalCanvas(1024);
+  const satBundle = createInitialSatelliteCanvas(2048, OUTER_RECT);
+  const outerDemNormalBundle = createPreallocatedDemNormalCanvas(512);
 
   const heroGeo = createPreallocatedTerrainGeometry(heroSegX, heroSegZ, HERO_RECT, false);
-  const heroSatBundle = createInitialSatelliteCanvas(!isMobile && state.ultra ? 4096 : 2048, HERO_RECT);
-  const heroDemNormalBundle = createPreallocatedDemNormalCanvas(!isMobile && state.ultra ? 2048 : 1024);
+  const heroSatBundle = createInitialSatelliteCanvas(2048, HERO_RECT);
+  const heroDemNormalBundle = createPreallocatedDemNormalCanvas(512);
   const heroFeatherAlphaTex = createCorridorFeatherAlphaTexture();
 
   bakeEverestTerrainFastFrame0(everestGeo, OUTER_RECT, evalFallbackEverestMeters);
@@ -1713,7 +1724,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
         sampleBestMeters,
         () => isDisposed,
         isMobile,
-        null
+        null,
+        sampleRawMeters
       );
       if (isDisposed) return;
 
@@ -1721,7 +1733,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
         heroDemNormalBundle.canvas,
         heroDemNormalBundle.texture,
         HERO_RECT,
-        sampleBestMeters,
+        sampleRawMeters,
         () => isDisposed,
         0.96,
         null
@@ -1734,7 +1746,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
         sampleBestMeters,
         () => isDisposed,
         isMobile,
-        null
+        null,
+        sampleRawMeters
       );
       if (isDisposed) return;
 
@@ -1748,31 +1761,12 @@ export function createEverestWorld({ scene, glowTex, state }) {
         outerDemNormalBundle.canvas,
         outerDemNormalBundle.texture,
         OUTER_RECT,
-        sampleBestMeters,
+        sampleRawMeters,
         () => isDisposed,
         0.82,
         waitWhilePrologueActive
       );
       if (isDisposed) return;
-
-      if (!isMobile && state.ultra) {
-        await waitWhilePrologueActive();
-        const z16FpvRect = {
-          wxMin: -22.0,
-          wxMax: 20.0,
-          wzMin: -92.0,
-          wzMax: -34.0
-        };
-        await streamEsriSatelliteIntoCanvas(
-          heroSatBundle.canvas,
-          heroSatBundle.texture,
-          16,
-          () => isDisposed,
-          z16FpvRect,
-          HERO_RECT,
-          false
-        );
-      }
     } catch (err) {
       console.warn('[everestWorld] Real-DEM/ESRI streaming notice (fallback intact):', err);
     }
