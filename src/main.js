@@ -6,12 +6,14 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60–120 FPS Loop)
- * Build   : BUILD 08:56 (100% Complete Self-Contained File — Rename to src/main.js)
+ * Build   : BUILD 09:04 (100% Complete Self-Contained File — Save as src/main.js)
  * Purpose : Complete zero-deadlock parallel bootstrapper orchestrating:
  *             • Original Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate:
  *                 - Top-left ไทย/EN pill toggle & Top-right frameless ข้าม/SKIP
- *                 - Real-speed 0%->100% Luminous Charge Bar morphing into the
- *                   Large Breathing Circle GO Button (clamp 144px..390px)
+ *                 - Locked 1:1 Perfect Circle Orb (clamp 144px..390px) from
+ *                   0%->100% (ZERO oval distortion & ZERO grey GO transition!)
+ *                   rising with luminous cyan-teal energy straight into pure
+ *                   white breathing GO Circle
  *                 - Animated Soundwave Audio Badge + Zero-Permission Silent
  *                   Headphone / Bluetooth Output Detector (no mic prompts!)
  *             • 1989 Origami Paper Airplane Prologue over Mount Everest +
@@ -35,7 +37,7 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 08:56';
+const BUILD_TAG = 'BUILD 09:04';
 const MODULE_CACHE_VER = '?v=20261225-0842';
 const PAPER_PROLOGUE_DURATION = 11.4;
 const ORBITAL_TAKEOFF_DURATION = 28.0;
@@ -236,8 +238,8 @@ function showToast(msg, durationMs = 2400) {
 }
 
 // ============================================================================
-// 3. PEARL CERAMIC OPENING GATE, ANIMATED SOUNDWAVE BADGE & SILENT HEADPHONE
-//    DETECTOR + ROW-2 FRAMELESS SKIP + 5 GIANT WHITE EVEREST IMAX TITLES
+// 3. PEARL CERAMIC OPENING GATE (LOCKED 1:1 PERFECT CIRCLE ORB — ZERO OVAL!),
+//    ANIMATED SOUNDWAVE BADGE + SILENT HEADPHONE DETECTOR + ROW-2 SKIP
 // ============================================================================
 function syncPearlGateLanguageUI() {
   const isEn = state.lang === 'en';
@@ -368,8 +370,9 @@ function updateAmbientChargeUI(progIn) {
   const pearlFill = document.getElementById('pearlChargeFill');
   const pearlLabel = document.getElementById('pearlChargeText');
 
+  // Fill smoothly upward inside the locked 1:1 circular orb (zero oval morph!)
   if (pearlFill) {
-    pearlFill.style.width = `${pct}%`;
+    pearlFill.style.height = state.chargeReady ? '100%' : `${pct}%`;
   }
   if (pearlInner) {
     pearlInner.classList.toggle('is-ready', state.chargeReady);
@@ -390,10 +393,9 @@ function updateAmbientChargeUI(progIn) {
 }
 
 /**
- * Real-Speed Exponential-Chase Charge Bar Loop:
+ * Real-Speed Exponential-Chase Charge Loop:
  * Follows real parallel-import & WebGPU init milestones immediately with zero
- * artificial crawl, snapping cleanly to 100% -> Large Breathing GO Circle
- * the instant the engine is ready.
+ * artificial crawl, filling the locked 1:1 orb smoothly into pure white GO!
  */
 function startPearlGateChargeLoop() {
   let lastTs = performance.now();
@@ -484,7 +486,7 @@ function setupMinimalLaunchControls() {
         '  opacity: 0 !important; pointer-events: none !important;',
         '}',
         '',
-        '/* Original Satin Pearl Ceramic Opening Gate + Huge Breathing GO Circle */',
+        '/* Original Satin Pearl Ceramic Opening Gate + Locked 1:1 Perfect Circle GO Orb */',
         '#pearlCeramicGate {',
         '  position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column;',
         '  align-items: center; justify-content: center; padding: clamp(16px, 3vh, 32px); text-align: center; overflow: hidden;',
@@ -517,31 +519,37 @@ function setupMinimalLaunchControls() {
         '  transition: opacity 0.6s ease;',
         '}',
         '.pearl-gate-inner.is-ready .pearl-kicker, .pearl-gate-inner.is-ready .pearl-sub { opacity: 0.78; }',
+        '',
+        '/* Permanently Locked 1:1 Perfect Circle — NEVER squashes into an oval! */',
         '#pearlChargeBtn {',
-        '  position: relative; width: min(320px, 80vw); height: 60px; border-radius: 9999px; overflow: visible;',
-        '  background: rgba(255, 255, 255, 0.80); border: 1.5px solid rgba(148, 178, 208, 0.55);',
-        '  box-shadow: 0 18px 42px -14px rgba(15, 39, 72, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);',
+        '  position: relative;',
+        '  width: clamp(144px, 38vmin, 390px); height: clamp(144px, 38vmin, 390px);',
+        '  aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; overflow: visible;',
+        '  background: rgba(255, 255, 255, 0.86); border: 2px solid rgba(186, 230, 253, 0.72);',
+        '  box-shadow: 0 22px 54px -14px rgba(15, 39, 72, 0.16), 0 0 0 8px rgba(186, 230, 253, 0.14), inset 0 2px 10px rgba(255, 255, 255, 0.98);',
         '  cursor: default; outline: none; padding: 0; display: flex; align-items: center; justify-content: center;',
-        '  will-change: transform, width, height, box-shadow;',
-        '  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1), height 0.62s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.45s ease;',
+        '  will-change: transform, box-shadow;',
+        '  transition: box-shadow 0.45s ease, border-color 0.45s ease;',
         '}',
         '.pearl-charge-clip {',
-        '  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 1; pointer-events: none;',
+        '  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; z-index: 1; pointer-events: none;',
         '}',
         '#pearlChargeFill {',
-        '  position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: inherit;',
-        '  background: linear-gradient(90deg, rgba(186, 230, 253, 0.55) 0%, rgba(56, 189, 248, 0.72) 55%, rgba(45, 212, 191, 0.84) 100%);',
-        '  box-shadow: 0 0 26px rgba(56, 189, 248, 0.55);',
-        '  transition: width 0.06s ease-out, opacity 0.32s ease;',
+        '  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 0%;',
+        '  background:',
+        '    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.04) 44%, rgba(2, 132, 199, 0) 72%),',
+        '    linear-gradient(135deg, #0369a1 0%, #0ea5e9 48%, #14b8a6 100%);',
+        '  box-shadow: 0 -4px 24px rgba(56, 189, 248, 0.45);',
+        '  transition: height 0.08s ease-out;',
         '}',
         '#pearlChargeText {',
         '  position: relative; z-index: 3; font-family: Montserrat, "JetBrains Mono", sans-serif;',
-        '  font-size: 16px; font-weight: 700; letter-spacing: 0.24em; padding-left: 0.24em; color: #0f172a; line-height: 1;',
-        '  transition: color 0.4s ease, font-size 0.62s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 0.5s ease;',
+        '  font-size: clamp(32px, 7.5vmin, 64px); font-weight: 700; letter-spacing: 0.06em; padding-left: 0.06em;',
+        '  color: #0c4a6e; line-height: 1;',
+        '  text-shadow: 0 2px 16px rgba(255, 255, 255, 0.92), 0 0 22px rgba(255, 255, 255, 0.72);',
         '}',
         '#pearlChargeBtn.is-ready {',
-        '  width: clamp(144px, 38vmin, 390px); height: clamp(144px, 38vmin, 390px); border-radius: 50%; cursor: pointer;',
-        '  border: 2px solid rgba(186, 230, 253, 0.88);',
+        '  cursor: pointer; border: 2px solid rgba(186, 230, 253, 0.88);',
         '  animation: pearlBreathe 3.6s ease-in-out infinite;',
         '}',
         '#pearlChargeBtn.is-ready::before, #pearlChargeBtn.is-ready::after {',
@@ -554,19 +562,20 @@ function setupMinimalLaunchControls() {
         '  border-color: rgba(45, 212, 191, 0.36); animation-delay: 1.8s;',
         '}',
         '#pearlChargeBtn.is-ready #pearlChargeFill {',
-        '  width: 100% !important;',
-        '  background:',
-        '    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.04) 44%, rgba(2, 132, 199, 0) 72%),',
-        '    linear-gradient(135deg, #0369a1 0%, #0ea5e9 48%, #14b8a6 100%);',
+        '  height: 100% !important;',
         '}',
         '#pearlChargeBtn.is-ready #pearlChargeText {',
         '  color: #ffffff; font-size: clamp(66px, 18.5vmin, 190px); font-weight: 700;',
         '  letter-spacing: 0.04em; padding-left: 0.04em;',
         '  text-shadow: 0 6px 26px rgba(3, 105, 161, 0.54), 0 0 34px rgba(224, 242, 254, 0.50);',
-        '  animation: pearlTextBreathe 3.6s ease-in-out infinite;',
+        '  animation: pearlGoPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards, pearlTextBreathe 3.6s ease-in-out 0.34s infinite;',
         '}',
         '#pearlChargeBtn.is-ready:hover { filter: brightness(1.05); }',
         '#pearlChargeBtn.is-ready:active { transform: scale(0.95) !important; animation-play-state: paused; }',
+        '@keyframes pearlGoPop {',
+        '  0% { transform: scale(0.84); opacity: 0.85; }',
+        '  100% { transform: scale(0.97); opacity: 0.96; }',
+        '}',
         '@keyframes pearlBreathe {',
         '  0%, 100% {',
         '    transform: scale(0.955);',
