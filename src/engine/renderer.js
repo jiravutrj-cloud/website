@@ -115,10 +115,21 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
   const profile = state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
-  const effectiveDprCap = isMobileDevice ? Math.min(1.5, profile.dprCap) : profile.dprCap;
-  const effectiveShadowSize = isMobileDevice
-    ? Math.min(1024, profile.shadowMapSize)
-    : profile.shadowMapSize;
+
+  // Adaptive Pixel-Budget DPR Cap: prevents MacBook Retina (2x) & 4K monitors
+  // from rendering 5M–8M pixels/frame with TSL Bloom while staying razor-sharp!
+  const computeAdaptiveDpr = (w, h, isUltraMode) => {
+    const prof = isUltraMode ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
+    const rawDpr = window.devicePixelRatio || 1;
+    const maxPixels = isMobileDevice ? 1400000 : isUltraMode ? 2200000 : 1500000;
+    const budgetDpr = Math.sqrt(maxPixels / Math.max(1, w * h));
+    const hardCap = isMobileDevice ? Math.min(1.5, prof.dprCap) : Math.min(1.5, prof.dprCap);
+    return Math.max(1.0, Math.min(rawDpr, hardCap, budgetDpr));
+  };
+
+  let effectiveDpr = computeAdaptiveDpr(width, height, state.ultra);
+  // ±3.8m Valkyrie frustum at 1024px already delivers ~7.4mm/texel crisp shadows at 4x lower cost
+  const effectiveShadowSize = Math.min(1024, profile.shadowMapSize);
 
   // --------------------------------------------------------------------------
   // 4A. Scene, Cameras & WebGPURenderer Initialization
@@ -131,7 +142,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 1200);
 
   const configureRenderer = (r) => {
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, effectiveDprCap));
+    r.setPixelRatio(effectiveDpr);
     r.setSize(width, height);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -320,16 +331,13 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   function applyQualityProfile(isUltra) {
     state.ultra = Boolean(isUltra);
     const nextProfile = state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
-    const nextDpr = isMobileDevice ? Math.min(1.5, nextProfile.dprCap) : nextProfile.dprCap;
-    const nextShadow = isMobileDevice
-      ? Math.min(1024, nextProfile.shadowMapSize)
-      : nextProfile.shadowMapSize;
+    const w = hostEl.clientWidth || window.innerWidth || 1024;
+    const h = hostEl.clientHeight || window.innerHeight || 768;
+    effectiveDpr = computeAdaptiveDpr(w, h, state.ultra);
+    const nextShadow = Math.min(1024, nextProfile.shadowMapSize);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, nextDpr));
-    renderer.setSize(
-      hostEl.clientWidth || window.innerWidth || 1024,
-      hostEl.clientHeight || window.innerHeight || 768
-    );
+    renderer.setPixelRatio(effectiveDpr);
+    renderer.setSize(w, h);
 
     if (sunLight.shadow.mapSize.width !== nextShadow) {
       sunLight.shadow.mapSize.set(nextShadow, nextShadow);
@@ -350,76 +358,40 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 4E. Unified Single-Sun IMAX Lighting & Self-Shadow Frustum Tracker
+  // 4F. Unified Frame Render (Self-Healing PostProcessing + Auto Lag Governor)
   // --------------------------------------------------------------------------
-  function updateActLighting({
-    dronePos = null,
-    sunsetStr = 1.0,
-    auroraEnv = 0.0,
-    spaceMode = 0.0,
-    reentryHeat = 0.0,
-    darkFactor = 0.0
-  } = {}) {
-    const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
-    const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
-    const spc = Math.max(0.0, Math.min(1.0, spaceMode));
-    const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
-    const dark = Math.max(0.0, Math.min(1.0, darkFactor));
+  let lastRenderPerfMs = 0;
+  let slowFrameStreak = 0;
+  let perfDegradedOnce = false;
 
-    activeSunDir.copy(UNIFIED_SUN_DIR);
-
-    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
-    tmpSunCol.lerp(cSunVacuum, spc * 0.92);
-    tmpSunCol.lerp(cSunAurora, aur * 0.70);
-    sunLight.color.copy(tmpSunCol);
-
-    const baseSunInt = 1.92 + sunS * 0.20 + spc * 0.42;
-    sunLight.intensity = baseSunInt * (1.0 - dark * 0.74) + aur * 0.35;
-
-    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
-    tmpHemiSky.lerp(cHemiSkySpace, spc);
-    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.85);
-
-    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
-    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.92);
-    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.78);
-
-    hemiLight.color.copy(tmpHemiSky);
-    hemiLight.groundColor.copy(tmpHemiGnd);
-    hemiLight.intensity =
-      (0.76 * (1.0 - spc) + 0.24 * spc + heat * 0.28) * (1.0 - dark * 0.42) + aur * 0.22;
-
-    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
-    tmpFillCol.lerp(cFillPlasma, heat * 0.95);
-    tmpFillCol.lerp(cFillAurora, aur * 0.85);
-    fillLight.color.copy(tmpFillCol);
-
-    fillLight.intensity = Math.max(
-      0.18,
-      0.56 * (1.0 - spc * 0.25) + spc * 0.48 + heat * 1.15 + aur * 0.32 - dark * 0.20
-    );
-
-    tmpFillOffset.set(
-      -6.2 * (1.0 - spc) + 0.4 * spc,
-      -2.8 * (1.0 - spc) - 6.8 * spc - 2.4 * heat,
-      3.6 * (1.0 - spc) - 3.2 * spc + 4.8 * heat
-    );
-
-    if (dronePos) {
-      sunLight.target.position.copy(dronePos);
-      sunLight.position.copy(dronePos).addScaledVector(activeSunDir, 11.5);
-      sunLight.target.updateMatrixWorld();
-
-      fillLight.target.position.copy(dronePos);
-      fillLight.position.copy(dronePos).add(tmpFillOffset);
-      fillLight.target.updateMatrixWorld();
-    }
-  }
-
-  // --------------------------------------------------------------------------
-  // 4F. Unified Frame Render (Self-Healing PostProcessing -> Direct Render)
-  // --------------------------------------------------------------------------
   function renderFrame({ darkFactor = 0.0, auroraEnv = 0.0, warmGrade = 1.0 } = {}) {
+    const nowPerf = performance.now();
+    if (lastRenderPerfMs > 0) {
+      const frameMs = nowPerf - lastRenderPerfMs;
+      if (frameMs > 34 && frameMs < 500) {
+        slowFrameStreak += 1;
+        // If Desktop/MacBook stays below ~29 FPS for 24 frames, automatically shed
+        // full-res Bloom & trim DPR to 1.0 so animation stays silky 60 FPS!
+        if (slowFrameStreak >= 24 && !perfDegradedOnce) {
+          perfDegradedOnce = true;
+          slowFrameStreak = 0;
+          console.warn('[renderer] Auto-governor: disabling full-res bloom & capping DPR=1.0 for 60 FPS.');
+          postProcessing = null;
+          bloomPass = null;
+          if (effectiveDpr > 1.0) {
+            effectiveDpr = 1.0;
+            renderer.setPixelRatio(1.0);
+            const rw = hostEl.clientWidth || window.innerWidth || 1024;
+            const rh = hostEl.clientHeight || window.innerHeight || 768;
+            renderer.setSize(rw, rh);
+          }
+        }
+      } else if (frameMs < 24) {
+        slowFrameStreak = Math.max(0, slowFrameStreak - 2);
+      }
+    }
+    lastRenderPerfMs = nowPerf;
+
     if (state.ultra && postProcessing && bloomPass && !isMobileDevice) {
       try {
         uWarmGrade.value = warmGrade;
@@ -445,11 +417,13 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   function resize() {
     const w = hostEl.clientWidth || window.innerWidth || 1024;
     const h = hostEl.clientHeight || window.innerHeight || 768;
+    effectiveDpr = perfDegradedOnce ? 1.0 : computeAdaptiveDpr(w, h, state.ultra);
     camera.aspect = w / Math.max(1, h);
     if (state.phase === 'studio_idle') {
       camera.fov = getResponsiveFov(40, hostEl);
     }
     camera.updateProjectionMatrix();
+    renderer.setPixelRatio(effectiveDpr);
     renderer.setSize(w, h);
   }
 
