@@ -6,30 +6,27 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60–120 FPS Loop)
- * Build   : BUILD 09:55 (100% Complete Self-Contained File — Save as src/main.js)
+ * Build   : BUILD 15:35 (100% Complete — Pure 1,550 nm FSO Space Telecom Edition)
  * Purpose : Complete zero-deadlock parallel bootstrapper orchestrating:
- *             • Original Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate:
- *                 - Top-left ไทย/EN pill toggle & Top-right frameless ข้าม/SKIP
- *                 - Locked 1:1 Perfect Circle Orb (clamp 144px..390px) from
- *                   0%->100% (ZERO oval distortion & ZERO grey GO transition!)
- *                   rising with luminous cyan-teal energy straight into pure
- *                   white breathing GO Circle
- *                 - Animated Soundwave Audio Badge + Zero-Permission Silent
- *                   Headphone / Bluetooth Output Detector (no mic prompts!)
- *             • 1989 Origami Paper Airplane Prologue over Mount Everest +
- *               Himalayan Blizzard Updraft + Full 24kHz Narration & Piano Score
- *             • 3-Stage Seamless Atmospheric Cross-Dissolve into IMAX Orbital
- *               Data Center (Launch Bay 01) with zero audio/visual jump
- *             • 30.0s Front-Facing VALKYRIE X1 Reveal -> Hover Lift-Off ->
- *               180° Turnaround -> Orbital Launch -> Stately 360° Barrel Roll ->
- *               2027 Welcome & Full Legacy AI Voice Queue -> 4K Real-Satellite
- *               Earth (Himalayas/Thailand aligned) -> 3D Raymarched Volumetric
- *               Re-Entry Fire -> Dual N-Wave Sonic Boom Flare
- *             • Mount Everest Google Earth Level-B Flight + 5 Giant White
- *               Sky-Positioned IMAX Titles (ZERO aircraft overlap!) + Live
- *               Per-Shot Lens/Altitude Telemetry + Daylight HUD Contrast Scrim
- *               + Row-2 SKIP beneath TH/EN -> Smooth Diamond Crystal Heart Core
- *               Collision -> Scene 05 Liquid-Glass Spatial Portals Chamber
+ *             • Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate with Locked
+ *               1:1 Perfect Circle GO Orb & Silent Headphone Detector
+ *             • 1989 Origami Paper Airplane Prologue over Mount Everest
+ *             • 3-Stage Seamless Atmospheric Cross-Dissolve into Pure 1,550 nm
+ *               Free-Space Optics (FSO) Space Telecom Act (34.0s — ZERO aircraft,
+ *               ZERO RF Parabolic Dishes):
+ *                 1. Subterranean 1,550 nm Fiber Backbone -> Alpine OGS Complex
+ *                 2. Glass-Walled Adaptive Optics (19-Segment Deformable Mirror
+ *                    + Wavefront Sensor) & PAT (Fast Steering Mirrors) -> OGS
+ *                    Observatory Concave Primary Mirror Telescope
+ *                 3. PAT Acquisition Beacon + WebGPU TSL 3D Volumetric 1,550 nm
+ *                    Optical Uplink (100 Gbps – multi-Tbps) -> LEO Gateway Sat
+ *                 4. OISL Inter-Satellite Mesh -> Realistic Modular Space Data
+ *                    Center (ZERO floating heart on top!)
+ *                 5. Volumetric Real-Fire Return Downlink plunging back into
+ *                    Mount Everest airspace!
+ *             • Mount Everest Google Earth Level-B Return Beam Flight piercing
+ *               the 5 Giant 3D Alpine Snow & Spindrift Titles -> colliding
+ *               directly into the Diamond Crystal Heart -> Scene 05 Portals!
  * ============================================================================
  */
 
@@ -39,19 +36,10 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 14:40';
-const MODULE_CACHE_VER = '?v=20261225-1440';
-const PAPER_PROLOGUE_DURATION = 11.4;
-const ORBITAL_TAKEOFF_DURATION = 32.0;
-
-// 5 Giant White Camera-Synced IMAX Titles across the Mount Everest Flight
-const EVEREST_CINEMA_TITLES = Object.freeze([
-  { text: 'ORGAN CLOUD 2.0', start: 0.025, end: 0.135 },
-  { text: 'WEBSITE',         start: 0.175, end: 0.275 },
-  { text: 'ANATOMY',         start: 0.305, end: 0.405 },
-  { text: 'AI SKILL LAB',    start: 0.435, end: 0.540 },
-  { text: 'PROGRAM',         start: 0.575, end: 0.675 }
-]);
+const BUILD_TAG = 'BUILD 15:35';
+const MODULE_CACHE_VER = '?v=20261225-1535';
+const PAPER_PROLOGUE_DURATION = 11.2;
+const ORBITAL_TAKEOFF_DURATION = 34.0;
 
 // Rich Bilingual Fallbacks for Official Rajavithi Portals (ensures card copy is never blank!)
 const PORTAL_FALLBACK_COPY = Object.freeze([
@@ -112,7 +100,6 @@ const uiCache = {
   camChipText: '',
   fpvOpacity: -1,
   portalsInteractive: false,
-  mountainTitleIdx: -1,
   dayScrimOpacity: -1
 };
 
@@ -165,7 +152,7 @@ const state = {
   prologueVoiceFinished: false,
   prologueAutoplayBlocked: false,
 
-  // 30.0s Orbital Launch & Re-Entry State
+  // 34.0s Pure 1,550 nm FSO Space Telecom & Volumetric Return State
   takeoffClock: 0.0,
   takeoffDuration: ORBITAL_TAKEOFF_DURATION,
   cutMistFade: 0.0,
@@ -174,7 +161,7 @@ const state = {
   everestBgmStarted: false,
   everestWelcomeStarted: false,
 
-  // Mount Everest Flight, Auto-Director & Diamond Heart State
+  // Mount Everest Return Beam Flight, Auto-Director & Diamond Heart State
   progress: 0.0,
   midProgress: 0.0,
   targetProgress: 0.0,
@@ -289,7 +276,7 @@ function showToast(msg, durationMs = 2400) {
 }
 
 // ============================================================================
-// 3. PEARL CERAMIC OPENING GATE (LOCKED 1:1 PERFECT CIRCLE ORB — ZERO OVAL!),
+// 3. PEARL CERAMIC OPENING GATE (LOCKED 1:1 PERFECT CIRCLE ORB),
 //    ANIMATED SOUNDWAVE BADGE + SILENT HEADPHONE DETECTOR + ROW-2 SKIP
 // ============================================================================
 function syncPearlGateLanguageUI() {
@@ -318,11 +305,11 @@ function syncPearlGateLanguageUI() {
   if (hint) {
     hint.textContent = state.chargeReady
       ? isEn
-        ? 'TAP GO TO LAUNCH EXPERIENCE WITH FULL AUDIO'
-        : 'แตะ GO เพื่อเปิดระบบเสียงและเริ่มการเดินทาง'
+        ? 'TAP GO TO LAUNCH 1,550 NM FSO EXPERIENCE WITH FULL AUDIO'
+        : 'แตะ GO เพื่อเปิดระบบเสียงและเริ่มการเชื่อมต่อแสงอวกาศ'
       : isEn
-        ? 'CHARGING VALKYRIE X1 • PREPARING IMAX AUDIO & 3D WORLD'
-        : 'กำลังชาร์จพลังงาน VALKYRIE X1 • เตรียมฉาก 3 มิติและระบบเสียง';
+        ? 'CALIBRATING 1,550 NM FSO OPTICAL LINK • PREPARING IMAX 3D WORLD'
+        : 'กำลังปรับเทียบลำแสงเลเซอร์ 1,550 nm FSO • เตรียมฉาก 3 มิติและระบบเสียง';
   }
 
   const audioBadge = document.getElementById('pearlAudioBadge');
@@ -346,11 +333,6 @@ function syncPearlGateLanguageUI() {
   });
 }
 
-/**
- * Zero-Permission Best-Effort Headphone / Bluetooth Audio Output Detector.
- * Uses only navigator.mediaDevices.enumerateDevices() (NEVER prompts for
- * microphone permission) and listens for live plug-in / Bluetooth changes.
- */
 async function detectAudioOutputSilently() {
   try {
     if (
@@ -386,9 +368,7 @@ async function detectAudioOutputSilently() {
       state.audioOutputLabel = matchedLabel;
       syncPearlGateLanguageUI();
     }
-  } catch (_) {
-    // Silently keep standard "Sound On / Headphones Recommended" badge
-  }
+  } catch (_) {}
 }
 
 function initSilentHeadphoneObserver() {
@@ -468,12 +448,6 @@ function startPearlGateChargeLoop() {
   requestAnimationFrame(tick);
 }
 
-/**
- * Positions #btnFramelessSkip cleanly:
- *   • Pearl Gate / Prologue / Orbital Launch -> Top-right corner
- *   • Mount Everest Cinema (p < 0.892) -> Row 2 directly beneath #btnLang (TH/EN)
- *   • Scene 05 Portals -> Hidden smoothly
- */
 function positionSkipButton() {
   const btn = document.getElementById('btnFramelessSkip');
   if (!btn) return;
@@ -565,7 +539,6 @@ function setupMinimalLaunchControls() {
         '}',
         '.pearl-gate-inner.is-ready .pearl-kicker, .pearl-gate-inner.is-ready .pearl-sub { opacity: 0.78; }',
         '',
-        '/* Permanently Locked 1:1 Perfect Circle — NEVER squashes into an oval! */',
         '#pearlChargeBtn {',
         '  position: relative;',
         '  width: clamp(144px, 38vmin, 390px); height: clamp(144px, 38vmin, 390px);',
@@ -606,9 +579,7 @@ function setupMinimalLaunchControls() {
         '#pearlChargeBtn.is-ready::after {',
         '  border-color: rgba(45, 212, 191, 0.36); animation-delay: 1.8s;',
         '}',
-        '#pearlChargeBtn.is-ready #pearlChargeFill {',
-        '  height: 100% !important;',
-        '}',
+        '#pearlChargeBtn.is-ready #pearlChargeFill { height: 100% !important; }',
         '#pearlChargeBtn.is-ready #pearlChargeText {',
         '  color: #ffffff; font-size: clamp(66px, 18.5vmin, 190px); font-weight: 700;',
         '  letter-spacing: 0.04em; padding-left: 0.04em;',
@@ -644,8 +615,6 @@ function setupMinimalLaunchControls() {
         '  font-family: "JetBrains Mono", "Anuphan", sans-serif; font-size: clamp(10.5px, 1.4vmin, 12.5px); letter-spacing: 0.10em;',
         '  color: #64748b; min-height: 18px; position: relative; z-index: 2;',
         '}',
-        '',
-        '/* Animated Soundwave Audio Badge + Silent Headphone Status */',
         '#pearlAudioBadge {',
         '  position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 9px;',
         '  margin-top: -2px; padding: 8px 16px; max-width: min(92vw, 480px); border-radius: 9999px;',
@@ -685,7 +654,6 @@ function setupMinimalLaunchControls() {
         '}',
         '#pearlAudioBadgeText { text-align: left; }',
         '',
-        '/* Top-Left Language Bar & Frameless SKIP (moves to Row 2 below TH/EN in Cinema) */',
         '#pearlGateLangBar {',
         '  position: fixed; top: max(16px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); z-index: 96;',
         '  display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 9999px;',
@@ -725,7 +693,6 @@ function setupMinimalLaunchControls() {
         '#btnFramelessSkip.is-cinema-row2:hover { background: rgba(14, 165, 233, 0.36); border-color: rgba(186, 230, 253, 0.68); }',
         'body.portals-open #btnFramelessSkip { opacity: 0; pointer-events: none; }',
         '',
-        '/* Daylight HUD Contrast Edge Scrim & Crisp Readability on Bright Snow/Sky */',
         '#cinemaDayContrastScrim {',
         '  position: fixed; inset: 0; z-index: 38; pointer-events: none; opacity: 0;',
         '  background:',
@@ -741,12 +708,11 @@ function setupMinimalLaunchControls() {
         '  color: rgba(241, 248, 255, 0.88);',
         '}',
         'body.cinema-active .chapter-rail .chapter-dot-btn.is-active { color: #ffffff; }',
-        'body.cinema-active .lens-telemetry {',
+        'body.cinema-active .lens-telemetry, body.launch-active .lens-telemetry {',
         '  text-shadow: 0 1px 10px rgba(3, 10, 24, 0.95), 0 0 4px rgba(3, 10, 24, 0.80);',
         '  color: rgba(241, 248, 255, 0.92);',
         '}',
         '',
-        '/* Prologue Tap Hint & Atmospheric Cross-Dissolve Veils */',
         '#prologueSoundHint {',
         '  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 94;',
         '  background: rgba(10, 22, 42, 0.68); backdrop-filter: blur(12px); border: 1px solid rgba(186, 230, 253, 0.34);',
@@ -779,24 +745,6 @@ function setupMinimalLaunchControls() {
         '  background: radial-gradient(circle at 50% 50%, rgba(224, 248, 255, 0.95) 0%, rgba(56, 189, 248, 0.45) 55%, rgba(15, 23, 42, 0) 100%);',
         '}',
         '',
-        '/* 5 Giant White Camera-Synced Everest IMAX Titles — Elevated cleanly into open sky above VALKYRIE X1! */',
-        '#everestCinemaTitleLayer {',
-        '  position: fixed; left: 0; right: 0; top: clamp(72px, 10.5vh, 108px);',
-        '  z-index: 88; pointer-events: none; display: flex; align-items: center; justify-content: center;',
-        '  padding: 0 24px; text-align: center; opacity: 0; will-change: opacity, transform;',
-        '}',
-        '@media (max-width: 640px) {',
-        '  #everestCinemaTitleLayer { top: clamp(86px, 12.5vh, 118px); }',
-        '}',
-        '#everestCinemaTitleText {',
-        '  font-family: "Montserrat", "Inter", sans-serif;',
-        '  font-size: clamp(24px, 5.4vw, 68px); font-weight: 800;',
-        '  letter-spacing: clamp(0.10em, 0.20vw, 0.20em); text-transform: uppercase;',
-        '  color: #ffffff; line-height: 1.08; margin: 0;',
-        '  text-shadow: 0 6px 28px rgba(4, 14, 32, 0.62), 0 2px 10px rgba(4, 14, 32, 0.45);',
-        '}',
-        '',
-        '/* Clean Legibility Cushion for Scene 04 Diamond Heart Caption (never obscured by ECG rings) */',
         '#captionHeart {',
         '  padding: 12px 24px; border-radius: 20px;',
         '  background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(4, 12, 26, 0.52) 0%, rgba(4, 12, 26, 0) 100%);',
@@ -805,7 +753,6 @@ function setupMinimalLaunchControls() {
         '  text-shadow: 0 4px 22px rgba(2, 8, 22, 0.95), 0 1px 6px rgba(2, 8, 22, 0.85);',
         '}',
         '',
-        '/* Restored Scene 05 Apple VisionOS / Liquid-Glass 2026 Spatial Portals Showcase */',
         '#portalsOverlay .portal-shell-2026 {',
         '  display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);',
         '  gap: clamp(16px, 2.4vw, 28px); align-items: stretch; width: 100%;',
@@ -905,7 +852,7 @@ function setupMinimalLaunchControls() {
             <span class="pearl-charge-clip"><span id="pearlChargeFill"></span></span>
             <span id="pearlChargeText">0%</span>
           </button>
-          <div id="pearlChargeHint">กำลังชาร์จพลังงาน VALKYRIE X1 • เตรียมฉาก 3 มิติและระบบเสียง</div>
+          <div id="pearlChargeHint">กำลังปรับเทียบลำแสงเลเซอร์ 1,550 nm FSO • เตรียมฉาก 3 มิติและระบบเสียง</div>
           <div id="pearlAudioBadge" role="status" aria-live="polite">
             <svg class="pearl-audio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -974,14 +921,6 @@ function setupMinimalLaunchControls() {
         unlockAndStartPrologueNarration();
       });
       document.body.appendChild(soundHint);
-    }
-
-    if (!document.getElementById('everestCinemaTitleLayer') && document.body) {
-      const titleLayer = document.createElement('div');
-      titleLayer.id = 'everestCinemaTitleLayer';
-      titleLayer.setAttribute('aria-hidden', 'true');
-      titleLayer.innerHTML = '<div id="everestCinemaTitleText"></div>';
-      document.body.appendChild(titleLayer);
     }
 
     if (!document.getElementById('dynamicCutMistOverlay') && document.body) {
@@ -1064,10 +1003,10 @@ function syncAutoFlyBtn() {
   const fullLabel = state.autoFly
     ? isEn
       ? '❚❚ Pause Fly'
-      : '❚❚ หยุดบิน'
+      : '❚❚ หยุดเล่น'
     : isEn
       ? '▶ Auto-Fly'
-      : '▶ บินอัตโนมัติ';
+      : '▶ เล่นอัตโนมัติ';
   const shortLabel = state.autoFly ? '❚❚' : '▶';
   btn.classList.toggle('is-active', Boolean(state.autoFly));
   btn.innerHTML = `<span class="hud-lbl-full">${fullLabel}</span><span class="hud-lbl-short">${shortLabel}</span>`;
@@ -1343,7 +1282,7 @@ function applyLanguageTexts() {
 }
 
 // ============================================================================
-// 5. ATMOSPHERIC VEILS, 5 GIANT WHITE SKY TITLES & LIVE PER-SHOT TELEMETRY
+// 5. ATMOSPHERIC VEILS & LIVE PURE 1,550 NM FSO TELECOM TELEMETRY UPDATERS
 // ============================================================================
 function setScreenMistOpacity(op) {
   const val = clamp01(Number(op) || 0.0);
@@ -1405,22 +1344,40 @@ function setPrologueSoundHintVisible(visible) {
   el.classList.toggle('is-show', Boolean(visible && state.phase === 'paper_prologue'));
 }
 
-function updateEverestCinemaTitles(p) {
-  void p;
-  const layer = document.getElementById('everestCinemaTitleLayer');
-  if (!layer) return;
-  // Replaced by true 3D Living Crystal Fly-Through Monument Titles inside Mount Everest airspace!
-  layer.style.opacity = '0';
-  uiCache.mountainTitleIdx = -1;
+function updateFsoLaunchTelemetry(stage, u) {
+  let lensStr = '1,550 NM FIBER BACKBONE • MEDICAL HUB → OGS';
+  let altStr = 'OPTICAL TRUNK • 400 GBPS';
+
+  if (stage === 'adaptive_optics_pat') {
+    lensStr = 'ADAPTIVE OPTICS (DM-19) • PAT µRAD LOCK';
+    altStr = 'OGS OBSERVATORY • FAST STEERING MIRRORS';
+  } else if (stage === 'fso_uplink_ascent') {
+    const km = Math.round(5 + clamp01((u - 0.34) / 0.205) * 403);
+    lensStr = 'PURE 1,550 NM FSO LASER • PAT BEACON';
+    altStr = `ALT ${km} KM • 200 GBPS → 27,000 KM/H LEO`;
+  } else if (stage === 'oisl_datacenter') {
+    lensStr = 'OISL INTER-SATELLITE MESH • SPACE DATA CENTER';
+    altStr = 'LEO 408 KM • MODULAR COMPUTE VAULT';
+  } else if (stage === 'volumetric_return_plunge' || stage === 'everest_entry') {
+    lensStr = 'VOLUMETRIC REAL-FIRE • 1,550 NM RETURN';
+    altStr = 'STRATOSPHERE RE-ENTRY → MOUNT EVEREST';
+  }
+
+  if (uiCache.lens !== lensStr) {
+    uiCache.lens = lensStr;
+    const el = document.getElementById('lensReadout');
+    if (el) el.textContent = lensStr;
+  }
+  if (uiCache.alt !== altStr) {
+    uiCache.alt = altStr;
+    const el = document.getElementById('altReadout');
+    if (el) el.textContent = altStr;
+  }
 }
 
-/**
- * Computes exact live Cinema Lens & Himalayan Altitude Telemetry directly from
- * `activeShot` and flight progress `p` (permanently fixes stuck "28MM SPATIAL PORTALS"!).
- */
 function computeLiveTelemetryStrings(p, activeShot) {
-  let lensStr = '28MM REAR CHASE • VALKYRIE X1';
-  let altStr = 'ALT 7,120M • NORTH COL GLACIER';
+  let lensStr = '28MM PHOTONIC CHASE • 1,550 NM RETURN';
+  let altStr = 'ALT 7,120M • RONGBUK GLACIER';
 
   if (p >= 0.892) {
     lensStr = '28MM SPATIAL PORTALS';
@@ -1430,19 +1387,19 @@ function computeLiveTelemetryStrings(p, activeShot) {
     altStr = 'THE GIFT OF LIFE • CRYSTAL HEART';
   } else if (activeShot === 'impact' || p >= 0.578) {
     const altKm = (9.2 + clamp01((p - 0.578) / 0.15) * 4.6).toFixed(1);
-    lensStr = '40MM AURORA CORE • IMPACT LOCK';
+    lensStr = '40MM AURORA CORE • HEART IMPACT LOCK';
     altStr = `ALT ${altKm} KM • POLAR AURORA`;
   } else if (activeShot === 'fpv') {
     const altM = Math.round(8380 + clamp01((p - 0.425) / 0.153) * 469);
-    lensStr = '18MM OPTICAL FPV • VALKYRIE X1';
+    lensStr = '18MM OPTICAL FPV • 1,550 NM LANCE';
     altStr = `ALT ${altM.toLocaleString('en-US')}M • MOUNT EVEREST SUMMIT`;
   } else if (activeShot === 'flyby') {
     const altM = Math.round(7420 + clamp01((p - 0.165) / 0.26) * 960);
-    lensStr = '35MM PANORAMA FLY-BY • VALKYRIE X1';
+    lensStr = '35MM PANORAMA FLY-BY • FSO RETURN BEAM';
     altStr = `ALT ${altM.toLocaleString('en-US')}M • NORTH COL RIDGE`;
   } else {
     const altM = Math.round(6880 + clamp01(p / 0.165) * 540);
-    lensStr = '28MM REAR CHASE • VALKYRIE X1';
+    lensStr = '28MM PHOTONIC CHASE • 1,550 NM RETURN';
     altStr = `ALT ${altM.toLocaleString('en-US')}M • RONGBUK GLACIER`;
   }
 
@@ -1452,19 +1409,14 @@ function computeLiveTelemetryStrings(p, activeShot) {
 function updateStoryUI(p, telem, darkFactor = 0.0) {
   const pClamped = clamp01(Number(p) || 0.0);
 
-  // Keep legacy ridge hero caption tucked so the 5 giant white IMAX titles command the alpine sky
   const ridgeHero = document.getElementById('captionRidgeHero');
   if (ridgeHero) {
     ridgeHero.style.opacity = '0';
     ridgeHero.style.pointerEvents = 'none';
   }
 
-  // Soft edge scrim during bright daylight Everest sky so HUD & 5-Chapter Rail stay razor-sharp
-  const dayScrim = state.phase === 'cinema' && pClamped < 0.892 ? (1.0 - darkFactor * 0.72) : 0.0;
+  const dayScrim = state.phase === 'cinema' && pClamped < 0.892 ? 1.0 - darkFactor * 0.72 : 0.0;
   setDaylightContrastScrim(dayScrim);
-
-  // 5 Giant White Camera-Synced Everest IMAX Titles
-  updateEverestCinemaTitles(pClamped);
 
   // Scene 04 Diamond Heart "THE GIFT OF LIFE" Caption
   const captionHeart = document.getElementById('captionHeart');
@@ -1529,7 +1481,7 @@ function updateStoryUI(p, telem, darkFactor = 0.0) {
     });
   }
 
-  // Bottom-Left Live Lens & Altitude Telemetry (Fixed: exact per-shot readout!)
+  // Bottom-Left Live Lens & Altitude Telemetry
   const { lensStr, altStr } = computeLiveTelemetryStrings(pClamped, state.activeShot);
   if (uiCache.lens !== lensStr) {
     uiCache.lens = lensStr;
@@ -1830,10 +1782,6 @@ function replayFullFlight() {
     portalsEl.style.pointerEvents = 'none';
   }
   uiCache.portalsInteractive = false;
-  uiCache.mountainTitleIdx = -1;
-
-  const titleLayer = document.getElementById('everestCinemaTitleLayer');
-  if (titleLayer) titleLayer.style.opacity = '0';
 
   state.phase = 'paper_prologue';
   state.prologueClock = 0.0;
@@ -2145,7 +2093,7 @@ function animateLoop(nowMs) {
         }
       }
     } else if (state.prologueDissolvePhase === 'in') {
-      const DISSOLVE_IN_SEC = 1.25;
+      const DISSOLVE_IN_SEC = 1.20;
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / DISSOLVE_IN_SEC);
       const easeIn = quinticEase(state.prologueDissolveT);
       setSeamlessDissolveVisual(easeIn, easeIn * 0.14, easeIn * 14.0);
@@ -2156,7 +2104,7 @@ function animateLoop(nowMs) {
     return;
   }
 
-  // PHASE A1: ORBITAL LAUNCH BAY IDLE (DIRECT FALLBACK)
+  // PHASE A1: OGS OBSERVATORY IDLE FALLBACK
   if (state.phase === 'studio_idle') {
     const idlePose = camDirector.updateIdleFrame(t);
     drone.updateIdlePose({
@@ -2172,42 +2120,44 @@ function animateLoop(nowMs) {
       cameraPos: engine.camera.position,
       chargeProgress: state.chargeProgress
     });
-    everest.updateOrbitalReveal({ t, cameraPos: engine.camera.position, reveal01: 0.0 });
+    everest.updateOrbitalReveal({ t, cameraPos: engine.camera.position, reveal01: 1.0 });
     diamondPortal.updateIdle();
     engine.updateActLighting({
       dronePos: idlePose.dronePos,
-      sunsetStr: 0.12,
+      sunsetStr: 0.72,
       auroraEnv: 0.0,
-      spaceMode: 1.0,
+      spaceMode: 0.0,
       reentryHeat: 0.0,
-      darkFactor: 0.24
+      darkFactor: 0.08
     });
-    engine.renderFrame({ darkFactor: 0.24, auroraEnv: 0.0, warmGrade: 0.12 });
+    engine.renderFrame({ darkFactor: 0.08, auroraEnv: 0.0, warmGrade: 0.72 });
     return;
   }
-  // PHASE A2: 3-STAGE DISSOLVE REVEAL -> 32s GROUNDED DATA CENTER REVEAL ->
-  //           HOVER -> 180° TURN -> ORBITAL ROLL -> 3D VOLUMETRIC FIRE -> EVEREST
+
+  // PHASE A2: 34.0s PURE 1,550 NM FSO SPACE TELECOM ACT:
+  //   Fiber Backbone -> Adaptive Optics (DM-19) & PAT -> OGS Observatory Telescope ->
+  //   1,550 nm Laser Uplink -> All-Optical Gateway -> OISL -> Modular Space Data Center ->
+  //   Volumetric Real-Fire Return Downlink plunging toward Mount Everest!
   if (state.phase === 'orbital_takeoff') {
     if (state.prologueDissolvePhase === 'hold') {
-      const HOLD_SEC = 0.36;
+      const HOLD_SEC = 0.34;
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / HOLD_SEC);
-      const toneShift = 0.14 + quinticEase(state.prologueDissolveT) * 0.86;
+      const toneShift = 0.14 + quinticEase(state.prologueDissolveT) * 0.42;
       setSeamlessDissolveVisual(1.0, toneShift, 14.0);
-      // Freeze takeoffClock at 0.0 during mist hold so zero seconds are lost from the 4s parked reveal!
       if (state.prologueDissolveT >= 1.0) {
         state.prologueDissolvePhase = 'out';
         state.prologueDissolveT = 0.0;
       }
     } else if (state.prologueDissolvePhase === 'out') {
-      const DISSOLVE_OUT_SEC = 1.45;
+      const DISSOLVE_OUT_SEC = 1.35;
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / DISSOLVE_OUT_SEC);
       const revealEase = quinticEase(state.prologueDissolveT);
       const remainingOp = 1.0 - revealEase;
-      setSeamlessDissolveVisual(remainingOp, 1.0, remainingOp * 14.0);
-      // Keep VALKYRIE X1 parked & facing the camera while the orbital mist clears completely
+      setSeamlessDissolveVisual(remainingOp, 0.56, remainingOp * 14.0);
+      state.takeoffClock += dt * 0.45;
       if (state.prologueDissolveT >= 1.0) {
         state.prologueDissolvePhase = 'none';
-        setSeamlessDissolveVisual(0.0, 1.0, 0.0);
+        setSeamlessDissolveVisual(0.0, 0.56, 0.0);
       }
     } else {
       state.takeoffClock += dt;
@@ -2221,17 +2171,22 @@ function animateLoop(nowMs) {
     }
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
 
-    // Start 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") right as the Orbital Horizon Glide begins
-    if (u >= 0.382 && !state.orbitalWelcomeStarted && state.audioOn) {
+    // Update live FSO Telecom Stage Telemetry
+    updateFsoLaunchTelemetry(takeoffData.takeoffStage, u);
+
+    // Start 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") as 1,550 nm FSO Uplink climbs to LEO
+    if (u >= 0.36 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
 
-    if (u >= 0.805 && !state.everestBgmStarted && state.audioOn) {
+    // Crossfade into 124 BPM Apple Keynote BGM as Volumetric Real-Fire Return reaches Everest
+    if (u >= 0.84 && !state.everestBgmStarted && state.audioOn) {
       state.everestBgmStarted = true;
       audio?.startEverestKeynoteBgm?.();
     }
 
+    // Photonic Return Comet (hidden cleanly until Stage 5 Volumetric Return Plunge!)
     drone.updateTakeoffPose({
       dt,
       t,
@@ -2255,7 +2210,15 @@ function animateLoop(nowMs) {
       reentryBackdrop: takeoffData.reentryBackdrop,
       snowWindIntensity: takeoffData.snowWindIntensity,
       cloudBreach: takeoffData.cloudBreach,
-      spaceFade: takeoffData.spaceFade
+      spaceFade: takeoffData.spaceFade,
+      // Explicit Pure 1,550 nm FSO Space Telecom Envelopes
+      fiberPower: takeoffData.fiberPower,
+      aoPatPower: takeoffData.aoPatPower,
+      modPower: takeoffData.modPower,
+      beaconPower: takeoffData.beaconPower,
+      uplinkPower: takeoffData.uplinkPower,
+      oislPower: takeoffData.oislPower,
+      returnBeamPower: takeoffData.returnBeamPower
     });
 
     everest.updateOrbitalReveal({
@@ -2267,10 +2230,14 @@ function animateLoop(nowMs) {
 
     audio?.updateOrbitalLaunchAudio?.(takeoffData);
 
-    const spaceModeAmt = takeoffData.spaceFade;
+    // Altitude-driven lighting: Alpine daylight at Ground OGS -> Crisp Vacuum Sun in LEO Orbit!
+    const spaceModeAmt =
+      typeof takeoffData.cameraSpaceMode === 'number'
+        ? takeoffData.cameraSpaceMode
+        : takeoffData.spaceFade;
     engine.updateActLighting({
       dronePos: takeoffData.dronePos,
-      sunsetStr: 1.0 - spaceModeAmt * 0.72,
+      sunsetStr: 1.0 - spaceModeAmt * 0.76,
       auroraEnv: 0.0,
       spaceMode: spaceModeAmt,
       reentryHeat: takeoffData.reentryHeat,
@@ -2280,7 +2247,7 @@ function animateLoop(nowMs) {
     engine.renderFrame({
       darkFactor: spaceModeAmt * 0.24,
       auroraEnv: 0.0,
-      warmGrade: 0.12 + takeoffData.everestReveal * 0.88
+      warmGrade: 0.14 + (1.0 - spaceModeAmt) * 0.78
     });
 
     if (u >= 1.0) {
@@ -2289,8 +2256,8 @@ function animateLoop(nowMs) {
     return;
   }
 
-  // PHASE B: MOUNT EVEREST GOOGLE EARTH FLIGHT -> 5 SKY TITLES -> AURORA ->
-  //          FLUID DIAMOND HEART SHOWCASE -> 05 LIQUID-GLASS SPATIAL PORTALS
+  // PHASE B: MOUNT EVEREST PHOTONIC RETURN BEAM -> 5 GIANT 3D ALPINE SNOW TITLES ->
+  //          AURORA -> DIAMOND CRYSTAL HEART COLLISION -> 05 SPATIAL PORTALS CHAMBER
   state.cinemaElapsed += dt;
 
   if (state.autoFly && state.targetProgress < 1.0) {
@@ -2299,7 +2266,7 @@ function animateLoop(nowMs) {
     else if (state.progress < 0.43) goalPace = 0.0230;
     else if (state.progress < 0.58) goalPace = 0.0265;
     else if (state.progress < 0.74) goalPace = 0.0245;
-    else if (state.progress < 0.89) goalPace = 0.0255; // Smooth energetic diamond orbit (no 6s stall!)
+    else if (state.progress < 0.89) goalPace = 0.0255;
     else goalPace = 0.0290;
 
     smoothCruiseSpeed += (goalPace - smoothCruiseSpeed) * (1.0 - Math.exp(-dt * 2.4));
@@ -2328,7 +2295,6 @@ function animateLoop(nowMs) {
     }
   });
 
-  // Silky quintic sky-transition envelopes (eliminates abrupt green-to-navy pop at 01:27!)
   const sunsetStr = 1.0 - quinticEase(clamp01((p - 0.16) / 0.24));
   const cobaltStr =
     quinticEase(clamp01((p - 0.16) / 0.20)) * (1.0 - quinticEase(clamp01((p - 0.47) / 0.15)));
@@ -2342,6 +2308,7 @@ function animateLoop(nowMs) {
 
   spaceWorld.updateCinema();
 
+  // Pure 1,550 nm Photonic Return Comet slicing through Everest & colliding into the Diamond Heart
   drone.updateCinemaPose({
     dt,
     t,
@@ -2358,6 +2325,7 @@ function animateLoop(nowMs) {
     snowWindIntensity: cinemaFrame.snowWindIntensity
   });
 
+  // Pass Photonic Return Beam 3D position so the 5 Giant 3D Snow Titles burst into spindrift!
   everest.updateCinema({
     t,
     p,
@@ -2419,7 +2387,7 @@ function animateLoop(nowMs) {
 }
 
 // ============================================================================
-// 9. NON-BLOCKING BACKGROUND WEBGPU PIPELINE WARMUP (ZERO 86% BOOT STALL!)
+// 9. NON-BLOCKING BACKGROUND WEBGPU PIPELINE WARMUP
 // ============================================================================
 function scheduleBackgroundPipelineWarmup(targetEngine) {
   if (!targetEngine || !targetEngine.renderer) return;
@@ -2435,6 +2403,7 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
     const savedPos = camera.position.clone();
     const savedQuat = camera.quaternion.clone();
     try {
+      // 1. Warm up Mount Everest & Paper Prologue viewpoint
       camera.position.set(1.2, 18.2, 92.0);
       camera.lookAt(0.0, 15.6, 54.0);
       camera.updateMatrixWorld();
@@ -2443,14 +2412,25 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      camera.position.set(0.0, 125.1, 256.5);
-      camera.lookAt(0.0, 124.8, 240.0);
+      // 2. Warm up OGS Observatory & Adaptive Optics Lab viewpoint
+      camera.position.set(18.0, 34.0, 146.0);
+      camera.lookAt(0.0, 25.0, 122.0);
+      camera.updateMatrixWorld();
+      targetEngine.renderFrame({ darkFactor: 0.05, auroraEnv: 0.0, warmGrade: 0.80 });
+
+      await new Promise((r) => setTimeout(r, 80));
+      if (isDisposed || state.phase !== 'pearl_gate') return;
+
+      // 3. Warm up LEO Space Data Center & OISL viewpoint
+      camera.position.set(0.0, 166.0, 152.0);
+      camera.lookAt(14.0, 160.0, 116.0);
       camera.updateMatrixWorld();
       targetEngine.renderFrame({ darkFactor: 0.24, auroraEnv: 0.0, warmGrade: 0.08 });
 
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
+      // 4. Warm up Diamond Heart & Aurora viewpoint
       camera.position.set(0.0, 15.2, -130.0);
       camera.lookAt(0.0, 14.2, -148.0);
       camera.updateMatrixWorld();
@@ -2585,12 +2565,12 @@ async function bootPortalEngine() {
       state
     });
 
-    bootStep = 'init:drone';
+    bootStep = 'init:photonicReturnCore';
     drone = droneMod.createAeroDrone({ scene: engine.scene });
     state.bootTargetProgress = 0.78;
     await yieldFrame();
 
-    bootStep = 'init:spaceWorld';
+    bootStep = 'init:fsoSpaceTelecom';
     spaceWorld = spaceMod.createSpaceDataCenter({
       scene: engine.scene,
       glowTex: drone.glowTex,
