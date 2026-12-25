@@ -6,11 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — WebGPU Ultra Core & TSL Post-FX)
- * Purpose : Initializes Three.js WebGPURenderer (with automatic WebGL2 backend
- *           resilience), 2048px PCF soft shadows (±3.8 Stealth Valkyrie frustum),
- *           Unified Single-Sun IMAX Lighting Rig (locked to Mount Everest DEM
- *           shadows across Orbit, Re-Entry, Everest & Aurora), self-healing TSL
- *           Bloom + Act Color Grading post-processing, and Error Boundary.
+ * Build   : BUILD 16:35 (100% Complete — PC, Tablet & Smartphone Adaptive GPU Engine)
+ * Purpose : Proactive GO-Gate hardware & WebGPU tier detector for BOTH PC
+ *           (Windows / macOS / Linux) and Smartphone / Tablet (iOS / iPadOS /
+ *           Android), plus Three.js WebGPURenderer (automatic WebGL2 fallback),
+ *           Unified Single-Sun IMAX Lighting Rig, TSL Bloom + Color Grading,
+ *           GO-Gate Micro-Benchmark tuning, Runtime Auto-Governor, and safe
+ *           Error Boundary.
  * ============================================================================
  */
 
@@ -32,14 +34,11 @@ import {
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QUALITY_PROFILES } from '../config.js';
 
-// ============================================================================
-// 1. UNIFIED MASTER SUN DIRECTION (IDENTICAL ACROSS ORBIT, EARTH & EVEREST DEM)
-//    Low-angle West-Southwest Himalayan solar vector: (+0.76, +0.27, -0.34)
-// ============================================================================
+// Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across Everest & Space scenes
 export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
 // ============================================================================
-// 2. RESPONSIVE VIEWPORT & PORTRAIT-SAFE FOV HELPERS
+// 1. RESPONSIVE VIEWPORT ASPECT & PORTRAIT SMARTPHONE FOV HELPERS
 // ============================================================================
 
 export function getViewportAspect(hostEl) {
@@ -48,55 +47,258 @@ export function getViewportAspect(hostEl) {
   return w / Math.max(1, h);
 }
 
-export function getResponsiveFov(baseFov, hostEl) {
-  const asp = getViewportAspect(hostEl);
-  if (asp >= 1.05) return baseFov;
-  const portraitT = Math.max(0, Math.min(1, (1.05 - asp) / 0.62));
-  return Math.min(62, baseFov + portraitT * 17.0);
+/**
+ * Dynamically expands vertical FOV on narrow portrait smartphones so wide
+ * 3D landmarks (OGS Observatory, Space Data Center, Optical Glass Titles)
+ * remain comfortably framed without horizontal clipping.
+ */
+export function getResponsiveFov(baseFov = 40, hostEl = null) {
+  const aspect = getViewportAspect(hostEl);
+  if (aspect >= 1.0) return baseFov;
+  const portraitT = Math.max(0.0, Math.min(1.0, (1.0 - aspect) / 0.56));
+  return Math.min(62, baseFov + portraitT * 15.0);
 }
 
 // ============================================================================
-// 3. NON-BLOCKING LIQUID-GLASS ERROR BOUNDARY (ZERO alert())
+// 2. SAFE INLINE ERROR BOUNDARY (ZERO alert() / confirm())
 // ============================================================================
 
 export function showEngineErrorBoundary(title, detail, lang = 'th', techReason = '') {
-  const host = document.getElementById('engineFatalNotice');
-  if (!host) return;
-  const isEn = lang === 'en';
-  const safeReason = String(techReason || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-  host.classList.remove('hidden');
-  host.innerHTML = `
-    <div class="engine-fatal-card space-y-4">
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-        <span class="font-mono-clean text-[10px] tracking-[0.18em] uppercase text-sky-300">
-          ORGAN CLOUD 2.0 • WEBGPU DIAGNOSTIC
-        </span>
+  try {
+    const safeEscape = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    let host = document.getElementById('engineFatalNotice');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'engineFatalNotice';
+      document.body.appendChild(host);
+    }
+
+    const isEn = lang === 'en';
+    const safeReason = safeEscape(techReason || '');
+    host.classList.remove('hidden');
+    host.style.cssText =
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.88);backdrop-filter:blur(12px);';
+
+    host.innerHTML = `
+      <div class="engine-fatal-card space-y-4" style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.92);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>
+          <span style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;">
+            ORGAN CLOUD 2.0 • WEBGPU ENGINE BOUNDARY
+          </span>
+        </div>
+        <h2 style="font-size:20px;font-weight:600;margin:0;color:#ffffff;">${safeEscape(title)}</h2>
+        <p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0;">${safeEscape(detail)}</p>
+        ${
+          safeReason
+            ? `<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;">${safeReason}</div>`
+            : ''
+        }
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);">
+          <a href="./website.html?lang=${encodeURIComponent(lang)}" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">
+            ${isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →'}
+          </a>
+          <button id="btnRetryRendererBoundary" type="button" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.1);color:#f8fafc;border:1px solid rgba(255,255,255,0.2);font-size:12px;cursor:pointer;">
+            ${isEn ? '↺ Reload' : '↺ โหลดใหม่'}
+          </button>
+        </div>
       </div>
-      <h2 class="font-imax text-xl font-semibold text-white m-0">${title}</h2>
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed m-0">${detail}</p>
-      ${safeReason ? `<div class="font-mono-clean text-[10px] text-amber-200/90 bg-black/40 border border-white/10 rounded-lg px-3 py-2 break-words">${safeReason}</div>` : ''}
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/15">
-        <a href="./website.html?lang=${encodeURIComponent(lang)}" class="portal-cta-btn !min-h-[38px] !py-2 !px-4 text-xs">
-          ${isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →'}
-        </a>
-        <button id="btnRetryWebGPU" type="button" class="hud-pill !px-4">
-          ${isEn ? '↺ Reload' : '↺ โหลดใหม่'}
-        </button>
-      </div>
-    </div>
-  `;
-  const retryBtn = document.getElementById('btnRetryWebGPU');
-  if (retryBtn) {
-    retryBtn.addEventListener('click', () => {
-      const u = new URL(window.location.href);
-      u.searchParams.set('_cb', String(Date.now()));
-      window.location.replace(u.toString());
-    });
+    `;
+
+    const rb = document.getElementById('btnRetryRendererBoundary');
+    if (rb) {
+      rb.addEventListener('click', () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('_cb', String(Date.now()));
+        window.location.replace(u.toString());
+      });
+    }
+  } catch (_) {}
+}
+
+// ============================================================================
+// 3. PROACTIVE PC + TABLET + SMARTPHONE WEBGPU TIER DETECTOR (AT GO GATE)
+// ============================================================================
+
+/**
+ * Probes WebGPU adapter capabilities, GPU architecture/vendor, CPU cores,
+ * device RAM, touch/form-factor (PC, Tablet/iPadOS, Smartphone) at the GO Gate
+ * (zero permissions, non-blocking) to pick the ideal tier ('ultra' | 'high' | 'eco')
+ * BEFORE the 3D journey begins.
+ */
+export async function detectDevicePerformanceTier() {
+  const ua = navigator.userAgent || '';
+  const minSide = Math.min(window.innerWidth || 1024, window.innerHeight || 768);
+  const maxSide = Math.max(window.innerWidth || 1024, window.innerHeight || 768);
+  const touchPoints = Number(navigator.maxTouchPoints) || 0;
+
+  // Accurate device classification across Windows/macOS/Linux PC, iPadOS/Android Tablet, iPhone/Android Phone
+  const isIPadOS = /Macintosh/i.test(ua) && touchPoints > 1;
+  const isIPhone = /iPhone|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+  const isTablet = isIPadOS || /iPad|Tablet|PlayBook|Silk/i.test(ua) || (isAndroid && !/Mobile/i.test(ua));
+  const isSmartphone = isIPhone || (isAndroid && /Mobile/i.test(ua)) || (!isTablet && minSide < 680 && touchPoints > 0);
+  const isMobile = isSmartphone || isTablet;
+  const deviceClass = isSmartphone ? 'smartphone' : isTablet ? 'tablet' : 'pc';
+
+  const cores = Number(navigator.hardwareConcurrency) || (isSmartphone ? 6 : 4);
+  const memGb = Number(navigator.deviceMemory) || (isSmartphone ? 4 : isTablet ? 6 : 8);
+  const dpr = Number(window.devicePixelRatio) || 1;
+  const prefersReducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  let hasWebGPU = false;
+  let isSoftwareGpu = false;
+  let gpuLabel = '';
+  let maxTexDim = 4096;
+  let maxBufferSize = 0;
+
+  // 1. Probe WebGPU Adapter info & hardware limits (PC Chrome/Edge/Safari & Modern Mobile WebGPU)
+  if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+    try {
+      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+      if (adapter) {
+        hasWebGPU = true;
+        isSoftwareGpu = Boolean(adapter.isFallbackAdapter);
+        if (adapter.limits) {
+          if (adapter.limits.maxTextureDimension2D) {
+            maxTexDim = adapter.limits.maxTextureDimension2D;
+          }
+          if (adapter.limits.maxBufferSize) {
+            maxBufferSize = adapter.limits.maxBufferSize;
+          }
+        }
+        const info =
+          adapter.info ||
+          (typeof adapter.requestAdapterInfo === 'function'
+            ? await adapter.requestAdapterInfo().catch(() => null)
+            : null);
+        if (info) {
+          const parts = [info.vendor, info.architecture, info.description].filter(Boolean);
+          gpuLabel = parts.join(' ').trim();
+        }
+      }
+    } catch (_) {}
   }
+
+  // 2. Supplement GPU name via lightweight offscreen WebGL2 probe (especially useful on iOS/Android/Firefox)
+  if (!gpuLabel) {
+    try {
+      const probeCanvas = document.createElement('canvas');
+      const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        if (dbg) {
+          gpuLabel = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '').trim();
+        }
+        const glMaxTex = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0;
+        if (glMaxTex > maxTexDim) maxTexDim = glMaxTex;
+        const lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+      }
+    } catch (_) {}
+  }
+
+  // 3. Score hardware capability (0..100) tailored for BOTH PC and Smartphone/Tablet GPUs
+  const gpuLow = gpuLabel.toLowerCase();
+  if (/swiftshader|llvmpipe|software|basic render|angle.*warp|microsoft basic/i.test(gpuLow)) {
+    isSoftwareGpu = true;
+  }
+
+  let score = isSmartphone ? 56 : isTablet ? 64 : 74;
+  if (hasWebGPU) score += 12;
+  if (isSoftwareGpu) score -= 58;
+
+  // PC Discrete & Apple Silicon M-Series GPUs
+  if (/apple\s*m[1-9]|rtx\s*[2-5]\d{3}|gtx\s*1[06]\d{2}|radeon\s*rx|arc\s*[ab]\d|radeon\s*[678]80m/i.test(gpuLow)) {
+    score += 20;
+  }
+  // Smartphone & Tablet Flagship GPUs (Snapdragon Adreno 7xx/8xx, Samsung Xclipse, MediaTek Immortalis, Mali-G710+, Apple A16–A20)
+  else if (/adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(gpuLow)) {
+    score += 18;
+  }
+  // Generic Safari "Apple GPU" on modern iPhone / iPad (iOS masks exact chip name)
+  else if (/^apple\s*gpu$/i.test(gpuLow) || (isIPhone || isIPadOS)) {
+    if (hasWebGPU && maxTexDim >= 8192) {
+      score += isIPadOS ? 18 : 16; // Modern iPhone/iPad with WebGPU -> HIGH or ULTRA
+    } else if (dpr >= 3 && maxSide >= 812) {
+      score += 10; // Recent Retina iPhone on WebGL2 -> HIGH
+    } else {
+      score -= 8; // Older iPhone -> ECO / HIGH
+    }
+  }
+  // Mid-Range PC & Mobile GPUs (Iris Xe, Radeon Vega/Pro, Adreno 640-690, Mali-G77/G78/G68/G610)
+  else if (/iris\s*xe|radeon\s*pro|radeon\s*vega|adreno\s*\(tm\)\s*6[4-9]\d|mali-g7[789]|mali-g6[18]\d/i.test(gpuLow)) {
+    score += 6;
+  }
+  // Entry / Older Integrated PC & Budget Smartphone GPUs
+  else if (/intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(gpuLow)) {
+    score -= 22;
+  }
+
+  // CPU & RAM scaling
+  if (cores >= 8) score += 6;
+  else if (cores <= 4) score -= 10;
+
+  if (memGb >= 8) score += 5;
+  else if (memGb <= 3) score -= 18;
+  else if (isSmartphone && memGb <= 4) score -= 8;
+
+  if (maxTexDim < 4096) score -= 14;
+  if (maxBufferSize > 0 && maxBufferSize < 256 * 1024 * 1024) score -= 10;
+  if (prefersReducedMotion) score -= 8;
+
+  score = Math.max(5, Math.min(100, Math.round(score)));
+
+  // Tier Thresholds:
+  //   PC         : >= 76 -> ULTRA | 48..75 -> HIGH | < 48 -> ECO
+  //   Tablet     : >= 80 -> ULTRA | 50..79 -> HIGH | < 50 -> ECO
+  //   Smartphone : >= 84 -> ULTRA | 52..83 -> HIGH | < 52 -> ECO (thermal safety)
+  let tier = 'high';
+  const ultraThreshold = isSmartphone ? 84 : isTablet ? 80 : 76;
+  const ecoThreshold = isSmartphone ? 52 : isTablet ? 50 : 48;
+
+  if (!isSoftwareGpu && score >= ultraThreshold) {
+    tier = 'ultra';
+  } else if (isSoftwareGpu || score < ecoThreshold || (isSmartphone && memGb <= 3)) {
+    tier = 'eco';
+  }
+
+  const cleanedGpu = gpuLabel
+    ? gpuLabel
+        .replace(/ANGLE\s*\([^,]+,\s*/i, '')
+        .replace(/Direct3D.*$/i, '')
+        .replace(/OpenGL.*$/i, '')
+        .replace(/\)\s*$/, '')
+        .trim()
+        .slice(0, 26)
+    : hasWebGPU
+      ? 'WebGPU GPU'
+      : 'WebGL2 GPU';
+
+  const deviceTag = isSmartphone ? 'Mobile' : isTablet ? 'Tablet' : 'PC';
+  const shortGpu = `${deviceTag} • ${cleanedGpu}`;
+
+  return {
+    tier,
+    score,
+    hasWebGPU,
+    isSoftwareGpu,
+    isMobile,
+    isTablet,
+    isSmartphone,
+    deviceClass,
+    cores,
+    memGb,
+    gpuName: shortGpu
+  };
 }
 
 // ============================================================================
@@ -110,29 +312,81 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
 
   const width = hostEl.clientWidth || window.innerWidth || 1024;
   const height = hostEl.clientHeight || window.innerHeight || 768;
-  const isMobileDevice =
-    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
-    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
-  const profile = state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
+  const detectedInfo = state.deviceTierInfo || null;
+  const isSmartphoneDevice = detectedInfo
+    ? Boolean(detectedInfo.isSmartphone)
+    : /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent || '') ||
+      Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 680;
+  const isMobileDevice = detectedInfo
+    ? Boolean(detectedInfo.isMobile)
+    : /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+      Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
-  // Adaptive Pixel-Budget DPR Cap: prevents MacBook Retina (2x) & 4K monitors
-  // from rendering 5M–8M pixels/frame with TSL Bloom while staying razor-sharp!
-  const computeAdaptiveDpr = (w, h, isUltraMode) => {
-    const prof = isUltraMode ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
-    const rawDpr = window.devicePixelRatio || 1;
-    const maxPixels = isMobileDevice ? 1400000 : isUltraMode ? 2200000 : 1500000;
-    const budgetDpr = Math.sqrt(maxPixels / Math.max(1, w * h));
-    const hardCap = isMobileDevice ? Math.min(1.5, prof.dprCap) : Math.min(1.5, prof.dprCap);
-    return Math.max(1.0, Math.min(rawDpr, hardCap, budgetDpr));
+  // Resolve initial quality tier ('ultra' | 'high' | 'eco') from GO-Gate detector
+  const normalizeTier = (tIn) => {
+    if (tIn === 'eco' || tIn === 'high' || tIn === 'ultra') return tIn;
+    return tIn === false ? 'high' : 'ultra';
+  };
+  let activeTier = normalizeTier(state.qualityTier || (state.ultra ? 'ultra' : 'high'));
+  state.qualityTier = activeTier;
+  state.ultra = activeTier === 'ultra';
+
+  const getTierSpec = (tier) => {
+    if (tier === 'eco') {
+      return {
+        dprCap: 1.0,
+        maxPixels: isSmartphoneDevice ? 680000 : isMobileDevice ? 840000 : 1050000,
+        shadowMapSize: 512,
+        enableShadows: !(detectedInfo && detectedInfo.isSoftwareGpu),
+        enableBloom: false,
+        bloomStrength: 0.0,
+        bloomRadius: 0.25,
+        bloomThreshold: 0.95
+      };
+    }
+    if (tier === 'high') {
+      return {
+        dprCap: isSmartphoneDevice ? 1.18 : isMobileDevice ? 1.22 : 1.25,
+        maxPixels: isSmartphoneDevice ? 1050000 : isMobileDevice ? 1220000 : 1550000,
+        shadowMapSize: isSmartphoneDevice ? 512 : 1024,
+        enableShadows: true,
+        enableBloom: false,
+        bloomStrength: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomStrength) || 0.0,
+        bloomRadius: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomRadius) || 0.35,
+        bloomThreshold: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomThreshold) || 0.90
+      };
+    }
+    return {
+      dprCap: isSmartphoneDevice
+        ? 1.35
+        : isMobileDevice
+          ? 1.40
+          : Math.min(1.5, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 1.5),
+      maxPixels: isSmartphoneDevice ? 1380000 : isMobileDevice ? 1600000 : 2200000,
+      shadowMapSize: Math.min(1024, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.shadowMapSize) || 1024),
+      enableShadows: true,
+      // Desktop PC Ultra gets full TSL Bloom; Smartphones skip Bloom to prevent GPU overheating
+      enableBloom: !isMobileDevice,
+      bloomStrength: (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.bloomStrength) || 0.22,
+      bloomRadius: (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.bloomRadius) || 0.42,
+      bloomThreshold: (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.bloomThreshold) || 0.86
+    };
   };
 
-  let effectiveDpr = computeAdaptiveDpr(width, height, state.ultra);
-  // ±3.8m Valkyrie frustum at 1024px already delivers ~7.4mm/texel crisp shadows at 4x lower cost
-  const effectiveShadowSize = Math.min(1024, profile.shadowMapSize);
+  // Adaptive Pixel-Budget DPR Cap driven by the detected PC/Smartphone Tier
+  const computeAdaptiveDpr = (w, h, tier) => {
+    const spec = getTierSpec(tier);
+    const rawDpr = window.devicePixelRatio || 1;
+    const budgetDpr = Math.sqrt(spec.maxPixels / Math.max(1, w * h));
+    return Math.max(0.82, Math.min(rawDpr, spec.dprCap, budgetDpr));
+  };
+
+  let activeSpec = getTierSpec(activeTier);
+  let effectiveDpr = computeAdaptiveDpr(width, height, activeTier);
 
   // --------------------------------------------------------------------------
-  // 4A. Scene, Cameras & WebGPURenderer Initialization
+  // 4A. Scene, Cameras & WebGPURenderer Initialization (with WebGL2 Resilience)
   // --------------------------------------------------------------------------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x040914);
@@ -144,7 +398,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const configureRenderer = (r) => {
     r.setPixelRatio(effectiveDpr);
     r.setSize(width, height);
-    r.shadowMap.enabled = true;
+    r.shadowMap.enabled = activeSpec.enableShadows;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.98;
@@ -153,7 +407,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
 
   let renderer = configureRenderer(
     new THREE.WebGPURenderer({
-      antialias: true,
+      antialias: !isSmartphoneDevice || activeTier !== 'eco',
       powerPreference: 'high-performance'
     })
   );
@@ -168,12 +422,11 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       renderer.dispose();
     } catch (_) {}
 
-    // Create a fresh host canvas to guarantee a clean context for WebGLBackend.init()
     const fallbackCanvas = document.createElement('canvas');
     renderer = configureRenderer(
       new THREE.WebGPURenderer({
         canvas: fallbackCanvas,
-        antialias: true,
+        antialias: !isSmartphoneDevice || activeTier !== 'eco',
         forceWebGL: true,
         powerPreference: 'high-performance'
       })
@@ -184,7 +437,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     } catch (webglInitErr) {
       console.warn('[renderer] WebGLBackend.init failed in Three WebGPU build, trying direct context guard:', webglInitErr);
       isWebGLFallback = true;
-      // Guard against null gl context inside WebGLExtensions / WebGLBackend
       const glCtx =
         fallbackCanvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }) ||
         fallbackCanvas.getContext('webgl', { antialias: true, powerPreference: 'high-performance' });
@@ -212,67 +464,67 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const subTag = document.getElementById('engineTagSub');
   if (subTag) {
     subTag.textContent = isWebGPU
-      ? 'RAJAVITHI HOSPITAL COE • WEBGPU ULTRA ENGINE'
-      : 'RAJAVITHI HOSPITAL COE • ULTRA ENGINE (WEBGL2 FALLBACK)';
+      ? `RAJAVITHI HOSPITAL COE • WEBGPU ${activeTier.toUpperCase()} ENGINE`
+      : `RAJAVITHI HOSPITAL COE • ${activeTier.toUpperCase()} ENGINE (WEBGL2)`;
   }
 
   // --------------------------------------------------------------------------
-  // 4B. Unified Single-Sun IMAX Lighting & Expanded ±3.8 Self-Shadow Rig
+  // 4B. Unified Single-Sun IMAX Lighting Rig (OGS -> Orbit -> Everest -> Aurora)
   // --------------------------------------------------------------------------
-  const hemiLight = new THREE.HemisphereLight(0x7aa4d6, 0x20385c, 0.72);
+  const activeSunDir = UNIFIED_SUN_DIR.clone();
+
+  const hemiLight = new THREE.HemisphereLight(0xbce0ff, 0x263b5a, 0.72);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xffcfa0, 2.05);
-  sunLight.position.copy(UNIFIED_SUN_DIR).multiplyScalar(12.0);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(effectiveShadowSize, effectiveShadowSize);
+  const sunLight = new THREE.DirectionalLight(0xffe6cc, 2.0);
+  sunLight.position.copy(activeSunDir).multiplyScalar(18.0);
+  sunLight.castShadow = activeSpec.enableShadows;
+  sunLight.shadow.mapSize.set(activeSpec.shadowMapSize, activeSpec.shadowMapSize);
   sunLight.shadow.camera.near = 1.0;
-  sunLight.shadow.camera.far = 28.0;
-  sunLight.shadow.camera.left = -3.8;
-  sunLight.shadow.camera.right = 3.8;
-  sunLight.shadow.camera.top = 3.8;
-  sunLight.shadow.camera.bottom = -3.8;
-  sunLight.shadow.bias = -0.0005;
-  sunLight.shadow.normalBias = 0.018;
+  sunLight.shadow.camera.far = 42.0;
+  sunLight.shadow.camera.left = -6.0;
+  sunLight.shadow.camera.right = 6.0;
+  sunLight.shadow.camera.top = 6.0;
+  sunLight.shadow.camera.bottom = -6.0;
+  sunLight.shadow.bias = -0.0004;
+  sunLight.shadow.normalBias = 0.02;
   scene.add(sunLight);
   scene.add(sunLight.target);
 
-  const fillLight = new THREE.DirectionalLight(0x5a8ec8, 0.56);
-  fillLight.position.set(-6.0, -3.5, 4.0);
+  const fillLight = new THREE.DirectionalLight(0x8ec5ff, 0.52);
+  fillLight.position.set(-8.0, -4.0, 6.0);
   scene.add(fillLight);
   scene.add(fillLight.target);
 
-  const activeSunDir = UNIFIED_SUN_DIR.clone();
-
-  // Pre-allocated scratch colors & vectors (ZERO per-frame GC allocations)
-  const cSunAlpenglow = new THREE.Color(0xffcfa0);
-  const cSunAlpineDay = new THREE.Color(0xf2f7ff);
-  const cSunVacuum = new THREE.Color(0xfffaf2);
-  const cSunAurora = new THREE.Color(0x7be8e6);
-
-  const cHemiSkyEverest = new THREE.Color(0x7ca6d8);
-  const cHemiSkyCobalt = new THREE.Color(0x6394d4);
-  const cHemiSkySpace = new THREE.Color(0x162a48);
-  const cHemiSkyAurora = new THREE.Color(0x2e8cb0);
-
-  const cHemiGndSnow = new THREE.Color(0x3a567d);
-  const cHemiGndSpace = new THREE.Color(0x1e4d82);
-  const cHemiGndPlasma = new THREE.Color(0x9a3d14);
-  const cHemiGndAurora = new THREE.Color(0x0b2238);
-
-  const cFillSnowSky = new THREE.Color(0x6fa0d6);
-  const cFillEarthshine = new THREE.Color(0x3894e8);
-  const cFillPlasma = new THREE.Color(0xff7e30);
-  const cFillAurora = new THREE.Color(0x38bdf8);
-
+  // Pre-allocated color & scratch vectors (zero per-frame GC allocations)
+  const tmpFillOffset = new THREE.Vector3();
   const tmpSunCol = new THREE.Color();
   const tmpHemiSky = new THREE.Color();
   const tmpHemiGnd = new THREE.Color();
   const tmpFillCol = new THREE.Color();
-  const tmpFillOffset = new THREE.Vector3();
+
+  const cSunAlpineDay = new THREE.Color(0xf6f9ff);
+  const cSunAlpenglow = new THREE.Color(0xffe1be);
+  const cSunVacuum = new THREE.Color(0xffffff);
+  const cSunAurora = new THREE.Color(0x9be7ff);
+
+  const cHemiSkyCobalt = new THREE.Color(0x6398d6);
+  const cHemiSkyEverest = new THREE.Color(0xbce0ff);
+  const cHemiSkySpace = new THREE.Color(0x162b4d);
+  const cHemiSkyAurora = new THREE.Color(0x2dd4bf);
+
+  const cHemiGndSnow = new THREE.Color(0x4b6a8c);
+  const cHemiGndSpace = new THREE.Color(0x0b1d3a);
+  const cHemiGndPlasma = new THREE.Color(0xff7a2f);
+  const cHemiGndAurora = new THREE.Color(0x0f2e4a);
+
+  const cFillSnowSky = new THREE.Color(0x8ec5ff);
+  const cFillEarthshine = new THREE.Color(0x3b82f6);
+  const cFillPlasma = new THREE.Color(0xff9238);
+  const cFillAurora = new THREE.Color(0x34d399);
 
   // --------------------------------------------------------------------------
-  // 4C. TSL Post-Processing Graph (Desktop Ultra • Skipped on Mobile for Safety)
+  // 4C. TSL Post-Processing Graph (PC Desktop Ultra • Skipped on Mobile/High/Eco)
   // --------------------------------------------------------------------------
   let postProcessing = null;
   let bloomPass = null;
@@ -280,7 +532,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const uAuroraGrade = uniform(0.0);
   const uDarkFactor = uniform(0.0);
 
-  if (!isMobileDevice && isWebGPU) {
+  if (!isMobileDevice && isWebGPU && activeSpec.enableBloom) {
     try {
       postProcessing = new THREE.PostProcessing(renderer);
       const scenePass = pass(scene, camera);
@@ -288,9 +540,9 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
 
       bloomPass = bloom(
         sceneColor,
-        profile.bloomStrength,
-        profile.bloomRadius,
-        profile.bloomThreshold
+        activeSpec.bloomStrength,
+        activeSpec.bloomRadius,
+        activeSpec.bloomThreshold
       );
 
       const combined = sceneColor.rgb.add(bloomPass.rgb);
@@ -326,21 +578,25 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 4D. Dynamic Quality Profile Switcher (ULTRA <-> HIGH)
+  // 4D. Dynamic 3-Tier Quality Profile Switcher ('ultra' <-> 'high' <-> 'eco')
   // --------------------------------------------------------------------------
-  function applyQualityProfile(isUltra) {
-    state.ultra = Boolean(isUltra);
-    const nextProfile = state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
+  function applyQualityProfile(tierOrUltra) {
+    activeTier = normalizeTier(tierOrUltra);
+    activeSpec = getTierSpec(activeTier);
+    state.qualityTier = activeTier;
+    state.ultra = activeTier === 'ultra';
+
     const w = hostEl.clientWidth || window.innerWidth || 1024;
     const h = hostEl.clientHeight || window.innerHeight || 768;
-    effectiveDpr = computeAdaptiveDpr(w, h, state.ultra);
-    const nextShadow = Math.min(1024, nextProfile.shadowMapSize);
+    effectiveDpr = computeAdaptiveDpr(w, h, activeTier);
 
     renderer.setPixelRatio(effectiveDpr);
     renderer.setSize(w, h);
+    renderer.shadowMap.enabled = activeSpec.enableShadows;
+    sunLight.castShadow = activeSpec.enableShadows;
 
-    if (sunLight.shadow.mapSize.width !== nextShadow) {
-      sunLight.shadow.mapSize.set(nextShadow, nextShadow);
+    if (activeSpec.enableShadows && sunLight.shadow.mapSize.width !== activeSpec.shadowMapSize) {
+      sunLight.shadow.mapSize.set(activeSpec.shadowMapSize, activeSpec.shadowMapSize);
       if (sunLight.shadow.map) {
         sunLight.shadow.map.dispose();
         sunLight.shadow.map = null;
@@ -349,16 +605,43 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     }
 
     if (bloomPass) {
-      bloomPass.strength.value = nextProfile.bloomStrength;
-      bloomPass.radius.value = nextProfile.bloomRadius;
-      bloomPass.threshold.value = nextProfile.bloomThreshold;
+      bloomPass.strength.value = activeSpec.bloomStrength;
+      bloomPass.radius.value = activeSpec.bloomRadius;
+      bloomPass.threshold.value = activeSpec.bloomThreshold;
     }
 
-    return nextProfile;
+    const tag = document.getElementById('engineTagSub');
+    if (tag) {
+      tag.textContent = isWebGPU
+        ? `RAJAVITHI HOSPITAL COE • WEBGPU ${activeTier.toUpperCase()} ENGINE`
+        : `RAJAVITHI HOSPITAL COE • ${activeTier.toUpperCase()} ENGINE (WEBGL2)`;
+    }
+
+    return activeSpec;
+  }
+
+  /**
+   * Called after the GO-Gate warmup micro-benchmark measures real GPU frame ms
+   * on BOTH PC and Smartphone. Automatically steps down if frame time is high.
+   */
+  function applyBenchmarkAdjustment(avgFrameMs) {
+    if (!Number.isFinite(avgFrameMs) || avgFrameMs <= 0) return activeTier;
+    const ultraLimit = isSmartphoneDevice ? 28.0 : 25.0;
+    const highLimit = isSmartphoneDevice ? 42.0 : 38.0;
+
+    if (activeTier === 'ultra' && avgFrameMs > ultraLimit) {
+      const next = avgFrameMs > highLimit ? 'eco' : 'high';
+      console.warn(`[renderer] GO-Gate benchmark (${avgFrameMs.toFixed(1)}ms) -> auto-tuning ${next.toUpperCase()}`);
+      applyQualityProfile(next);
+    } else if (activeTier === 'high' && avgFrameMs > highLimit) {
+      console.warn(`[renderer] GO-Gate benchmark (${avgFrameMs.toFixed(1)}ms) -> auto-tuning ECO`);
+      applyQualityProfile('eco');
+    }
+    return activeTier;
   }
 
   // --------------------------------------------------------------------------
-  // 4E. Unified Single-Sun IMAX Act Lighting Controller (Orbit -> Everest -> Aurora)
+  // 4E. Unified Single-Sun IMAX Act Lighting Controller (OGS -> Orbit -> Everest)
   // --------------------------------------------------------------------------
   function updateActLighting({
     dronePos,
@@ -416,7 +699,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   // --------------------------------------------------------------------------
   let lastRenderPerfMs = 0;
   let slowFrameStreak = 0;
-  let perfDegradedOnce = false;
 
   function renderFrame({ darkFactor = 0.0, auroraEnv = 0.0, warmGrade = 1.0 } = {}) {
     const nowPerf = performance.now();
@@ -424,21 +706,16 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       const frameMs = nowPerf - lastRenderPerfMs;
       if (frameMs > 34 && frameMs < 500) {
         slowFrameStreak += 1;
-        // If Desktop/MacBook stays below ~29 FPS for 24 frames, automatically shed
-        // full-res Bloom & trim DPR to 1.0 so animation stays silky 60 FPS!
-        if (slowFrameStreak >= 24 && !perfDegradedOnce) {
-          perfDegradedOnce = true;
+        // Progressive runtime step-down (ULTRA -> HIGH -> ECO) on PC or Smartphone thermal throttle
+        if (slowFrameStreak >= 24 && activeTier !== 'eco') {
           slowFrameStreak = 0;
-          console.warn('[renderer] Auto-governor: disabling full-res bloom & capping DPR=1.0 for 60 FPS.');
-          postProcessing = null;
-          bloomPass = null;
-          if (effectiveDpr > 1.0) {
-            effectiveDpr = 1.0;
-            renderer.setPixelRatio(1.0);
-            const rw = hostEl.clientWidth || window.innerWidth || 1024;
-            const rh = hostEl.clientHeight || window.innerHeight || 768;
-            renderer.setSize(rw, rh);
+          const nextTier = activeTier === 'ultra' ? 'high' : 'eco';
+          console.warn(`[renderer] Auto-governor: stepping down ${activeTier} -> ${nextTier} for smooth 60 FPS.`);
+          if (nextTier !== 'ultra') {
+            postProcessing = null;
+            bloomPass = null;
           }
+          applyQualityProfile(nextTier);
         }
       } else if (frameMs < 24) {
         slowFrameStreak = Math.max(0, slowFrameStreak - 2);
@@ -446,7 +723,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     }
     lastRenderPerfMs = nowPerf;
 
-    if (state.ultra && postProcessing && bloomPass && !isMobileDevice) {
+    if (activeTier === 'ultra' && activeSpec.enableBloom && postProcessing && bloomPass && !isMobileDevice) {
       try {
         uWarmGrade.value = warmGrade;
         uAuroraGrade.value = auroraEnv;
@@ -471,9 +748,9 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   function resize() {
     const w = hostEl.clientWidth || window.innerWidth || 1024;
     const h = hostEl.clientHeight || window.innerHeight || 768;
-    effectiveDpr = perfDegradedOnce ? 1.0 : computeAdaptiveDpr(w, h, state.ultra);
+    effectiveDpr = computeAdaptiveDpr(w, h, activeTier);
     camera.aspect = w / Math.max(1, h);
-    if (state.phase === 'studio_idle') {
+    if (state.phase === 'studio_idle' || state.phase === 'pearl_gate') {
       camera.fov = getResponsiveFov(40, hostEl);
     }
     camera.updateProjectionMatrix();
@@ -501,9 +778,11 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     lights: { hemiLight, sunLight, fillLight, activeSunDir },
     isWebGPU,
     gpuBackendLabel,
+    getQualityTier: () => activeTier,
     getViewportAspect: () => getViewportAspect(hostEl),
     getResponsiveFov: (baseFov) => getResponsiveFov(baseFov, hostEl),
     applyQualityProfile,
+    applyBenchmarkAdjustment,
     updateActLighting,
     renderFrame,
     resize,
