@@ -375,14 +375,14 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
   const bridgeStars = createInstancedStarfield({
     count: profile.bridgeStarCount,
-    radius: 0.082,
+    radius: 0.038,
     colorHex: 0xe0f2fe,
     baseOpacity: 0.0,
     fillPositionsFn: () => ({
       x: (Math.random() - 0.5) * 145,
       y: 2 + Math.random() * 68,
       z: -76 - Math.random() * 145,
-      scale: 0.55 + Math.random() * 1.15
+      scale: 0.45 + Math.random() * 0.85
     })
   });
   bridgeStars.mesh.renderOrder = 3;
@@ -390,17 +390,17 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
   const bridgeStream = createInstancedStarfield({
     count: 380,
-    radius: 0.10,
+    radius: 0.048,
     colorHex: 0x7dd3fc,
     baseOpacity: 0.0,
     fillPositionsFn: () => {
       const ang = Math.random() * Math.PI * 2;
-      const rad = 5.2 + Math.random() * 16.0;
+      const rad = 6.2 + Math.random() * 16.0;
       return {
         x: Math.cos(ang) * rad,
         y: 15 + Math.sin(ang) * rad * 0.65,
         z: -92 - Math.random() * 62,
-        scale: 0.65 + Math.random() * 1.1
+        scale: 0.50 + Math.random() * 0.85
       };
     }
   });
@@ -531,18 +531,18 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
   const diamondDust = createInstancedStarfield({
     count: profile.diamondDustCount,
-    radius: 0.055,
+    radius: 0.026,
     colorHex: 0xbae6fd,
     baseOpacity: 0.0,
     fillPositionsFn: () => {
-      const rad = 4.5 + Math.random() * 14.5;
+      const rad = 5.5 + Math.random() * 14.5;
       const a1 = Math.random() * Math.PI * 2;
       const a2 = (Math.random() - 0.5) * Math.PI;
       return {
         x: Math.cos(a1) * Math.cos(a2) * rad,
         y: Math.sin(a2) * rad * 0.72,
         z: Math.sin(a1) * Math.cos(a2) * rad,
-        scale: 0.6 + Math.random() * 1.15
+        scale: 0.45 + Math.random() * 0.85
       };
     }
   });
@@ -660,17 +660,17 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
   const portalStars = createInstancedStarfield({
     count: profile.portalStarCount,
-    radius: 0.062,
+    radius: 0.028,
     colorHex: 0xe0f2fe,
-    baseOpacity: 0.60,
+    baseOpacity: 0.42,
     fillPositionsFn: () => {
-      const sr = 4.0 + Math.random() * 28.0;
+      const sr = 7.5 + Math.random() * 28.0;
       const sa = Math.random() * Math.PI * 2;
       return {
         x: Math.cos(sa) * sr,
         y: Math.sin(sa) * sr * 0.75,
-        z: (Math.random() - 0.5) * 24.0,
-        scale: 0.55 + Math.random() * 1.15
+        z: -4.0 - Math.random() * 22.0,
+        scale: 0.45 + Math.random() * 0.85
       };
     }
   });
@@ -868,7 +868,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
         portalRings[pr].mesh.rotation.x = Math.sin(t * 0.3 + pr) * 0.14;
         portalRings[pr].mat.opacity = portalRingSpecs[pr].op * portalReveal;
       }
-      portalStars.mat.opacity = 0.60 * portalReveal;
+      portalStars.mat.opacity = 0.42 * portalReveal;
       portalStars.mesh.rotation.z = t * 0.025;
     } else {
       portal3DGroup.scale.setScalar(0.0001);
