@@ -35,16 +35,16 @@
 
 import * as THREE from 'three/webgpu';
 
-// Exact 3D Spatial Anchors locked 1:1 with src/world/spaceDataCenter.js (BUILD 15:35)
+// Exact 3D Spatial Anchors locked 1:1 with src/world/spaceDataCenter.js (BUILD 15:50)
 const FSO_ANCHORS = Object.freeze({
-  TELEPORT_BASE: new THREE.Vector3(0.0, 23.0, 122.0),
-  OGS_DOME_POS: new THREE.Vector3(-2.5, 23.0, 121.0),
-  AO_PAT_LAB_POS: new THREE.Vector3(9.4, 23.0, 126.2),
-  USER_HUB_POS: new THREE.Vector3(-44.0, 14.5, 168.0),
+  TELEPORT_BASE: new THREE.Vector3(0.0, -4.5, 122.0),
+  OGS_DOME_POS: new THREE.Vector3(-2.5, -4.5, 121.0),
+  AO_PAT_LAB_POS: new THREE.Vector3(9.4, -4.5, 126.2),
+  USER_HUB_POS: new THREE.Vector3(-42.0, -13.5, 166.0),
   GATEWAY_SAT_POS: new THREE.Vector3(-12.0, 152.0, 120.0),
   DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
   DATA_CENTER_TURRET: new THREE.Vector3(17.6, 161.4, 114.0),
-  OPT_EMITTER_POS: new THREE.Vector3(-2.5, 29.8, 121.0),
+  OPT_EMITTER_POS: new THREE.Vector3(-2.5, 2.3, 121.0),
   EVEREST_RETURN_ENTRY: new THREE.Vector3(1.02, 19.3, 81.2)
 });
 
@@ -383,12 +383,12 @@ export function createCameraDirector({
     if (fromPrologueCut) {
       currentCamPos.set(
         FSO_ANCHORS.USER_HUB_POS.x - 10.0,
-        FSO_ANCHORS.USER_HUB_POS.y + 22.0,
+        FSO_ANCHORS.USER_HUB_POS.y + 16.0,
         FSO_ANCHORS.USER_HUB_POS.z + 20.0 + portraitT * 8.0
       );
       currentLookPos.set(
         FSO_ANCHORS.USER_HUB_POS.x + 12.0,
-        FSO_ANCHORS.USER_HUB_POS.y + 4.5,
+        FSO_ANCHORS.USER_HUB_POS.y + 2.5,
         FSO_ANCHORS.USER_HUB_POS.z - 14.0
       );
       camera.position.copy(currentCamPos);
@@ -463,39 +463,37 @@ export function createCameraDirector({
 
     // 3. Five-Stage Continuous Camera Rail
     if (u < 0.165) {
-      // STAGE 1: User Medical Hub -> Subterranean 1,550 nm Optical Fiber Backbone -> OGS Complex
+      // STAGE 1: User Medical Hub -> Subterranean 1,550 nm Optical Fiber Backbone -> Grounded OGS Complex
       takeoffStage = 'fiber_backbone';
       const s1 = smoother01(u / 0.165);
 
       goalCamPos.set(
-        -54.0 + s1 * 72.0,
-        36.5 - s1 * 5.2,
-        188.0 - s1 * 48.0 + portraitT * 7.0
+        -52.0 + s1 * 70.0,
+        4.5 + s1 * 1.5,
+        186.0 - s1 * 46.0 + portraitT * 7.0
       );
       goalLookPos.set(
         -32.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.x * s1,
-        18.5 * (1.0 - s1) + 25.4 * s1,
+        -11.2 * (1.0 - s1) + -2.0 * s1,
         154.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.z * s1
       );
       goalFov = 42.0 - s1 * 4.0;
     } else if (u < 0.340) {
       // STAGE 2: Adaptive Optics (19-Segment Deformable Mirror + Wavefront Sensor)
-      //          & PAT (Fast Steering Mirrors) Lab -> Pan along Coudé Relay to OGS Telescope Dome!
+      //          & PAT (Fast Steering Mirrors) Lab -> Pan along Coudé Relay to Grounded OGS Telescope Dome!
       takeoffStage = 'adaptive_optics_pat';
       const s2 = smoother01((u - 0.165) / 0.175);
       const labPhase = smoother01(s2 / 0.58);
       const domeShift = smoother01((s2 - 0.50) / 0.50);
 
-      // Orbit gracefully around the Glass AO/PAT Lab exposing the live Deformable Mirror
       const labAng = 0.52 - labPhase * 1.15;
       const labRad = 11.4 + portraitT * 3.8 + domeShift * 7.5;
       const labCamX = FSO_ANCHORS.AO_PAT_LAB_POS.x + Math.sin(labAng) * labRad;
-      const labCamY = 28.4 + labPhase * 2.2 + domeShift * 8.2;
+      const labCamY = 0.9 + labPhase * 2.2 + domeShift * 7.4;
       const labCamZ = FSO_ANCHORS.AO_PAT_LAB_POS.z + Math.cos(labAng) * labRad;
 
-      // Transition smoothly over to hero framing of the OGS Geodesic Dome & Concave Primary Mirror
       const domeCamX = FSO_ANCHORS.OGS_DOME_POS.x + 11.5 + portraitT * 3.2;
-      const domeCamY = 34.8;
+      const domeCamY = 7.4;
       const domeCamZ = FSO_ANCHORS.OGS_DOME_POS.z + 17.5 + portraitT * 4.5;
 
       goalCamPos.set(
@@ -505,7 +503,7 @@ export function createCameraDirector({
       );
       goalLookPos.set(
         FSO_ANCHORS.AO_PAT_LAB_POS.x * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.x * domeShift,
-        25.6 * (1.0 - domeShift) + 29.0 * domeShift,
+        -1.9 * (1.0 - domeShift) + 1.6 * domeShift,
         FSO_ANCHORS.AO_PAT_LAB_POS.z * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.z * domeShift
       );
       goalFov = 36.0 + domeShift * 5.0;
@@ -634,10 +632,7 @@ export function createCameraDirector({
     camera.updateProjectionMatrix();
 
     // 4. Atmospheric, Thermal & Seamless World Blending Envelopes
-    //    • When camera is near Alpine OGS (y < 68), Mount Everest terrain is visible
-    //    • As camera climbs into LEO (y > 72), 2K ESRI Earth & Rayleigh Halo take over
-    //    • As Volumetric Fire Return plunges below y < 105, Everest terrain re-emerges!
-    const camAltitudeSpace = clamp01((currentCamPos.y - 58.0) / 42.0);
+    const camAltitudeSpace = clamp01((currentCamPos.y - 52.0) / 42.0);
     const everestGroundPresence = 1.0 - smoother01((u - 0.35) / 0.14);
     const everestReturnReveal = smoother01((u - 0.83) / 0.11);
     const everestReveal = clamp01(Math.max(everestGroundPresence, everestReturnReveal));
@@ -701,14 +696,15 @@ export function createCameraDirector({
 
   // --------------------------------------------------------------------------
   // PHASE B: MOUNT EVEREST RETURN BEAM FLIGHT -> 3D SNOW TITLES -> DIAMOND HEART
+  //          (ZERO old aircraft CHASE / FLY-BY / FPV views!)
   // --------------------------------------------------------------------------
   function snapToCinemaStart(t) {
     state.progress = 0.0;
     state.midProgress = 0.002;
     state.targetProgress = 0.005;
     state.cinemaElapsed = 0.0;
-    state.activeShot = 'chase';
-    state.lastShot = 'chase';
+    state.activeShot = 'laser_sweep';
+    state.lastShot = 'laser_sweep';
     state.fpvBlend = 0.0;
     state.impactTriggered = false;
     state.impactPulse = 0.0;
@@ -748,21 +744,16 @@ export function createCameraDirector({
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
     const splineU = mapProgressToSplineU(p);
 
+    // Pure FSO Optical Return Beam Cinematography (ALL old aircraft chase/flyby/fpv removed!)
     let activeShot = 'diamond';
-    if (p < 0.728) {
-      if (state.camMode === 'auto') {
-        if (p < 0.165) activeShot = 'chase';
-        else if (p < 0.425) activeShot = 'flyby';
-        else if (p < 0.578) activeShot = 'fpv';
-        else activeShot = 'impact';
-      } else if (p >= 0.578) {
-        activeShot = 'impact';
-      } else {
-        activeShot = state.camMode;
-      }
+    if (p < 0.578) {
+      activeShot = 'laser_sweep';
+    } else if (p < 0.728) {
+      activeShot = 'impact';
     }
     state.activeShot = activeShot;
     state.lastShot = activeShot;
+    state.fpvBlend = 0.0;
 
     if (p < 0.65) {
       state.impactTriggered = false;
@@ -775,69 +766,24 @@ export function createCameraDirector({
     const portraitT = aspNow < 1.0 ? clamp01((1.0 - aspNow) / 0.58) : 0.0;
     const breathRamp = Math.min(1.0, state.cinemaElapsed / 1.4);
 
-    let goalFpvBlend = 0.0;
-    if (state.camMode === 'fpv' && p < 0.578) {
-      goalFpvBlend = 1.0 - sineInOut01((p - 0.525) / 0.050);
-    } else if (state.camMode === 'auto' && p >= 0.425 && p < 0.578) {
-      const fpvIn = sineInOut01((p - 0.425) / 0.048);
-      const fpvOut = 1.0 - sineInOut01((p - 0.528) / 0.048);
-      goalFpvBlend = fpvIn * fpvOut;
-    }
-    state.fpvBlend += (goalFpvBlend - state.fpvBlend) * (1 - Math.exp(-dt * 5.8));
-    const fb = state.fpvBlend;
-
-    const droneLeadScale = 1.0 - fb * 0.88;
-    evalHeroDronePose(splineU, t, droneWorldPos, droneLookTarget, droneLeadScale);
+    evalHeroDronePose(splineU, t, droneWorldPos, droneLookTarget, 1.0);
 
     camSpline.getPointAt(splineU, tmpV1);
     lookSpline.getPointAt(splineU, tmpV2);
 
-    let baseGoalFov = 40.0;
+    let baseGoalFov = 41.0;
     let camRollTarget = 0.0;
     let droneScaleTarget = 1.0;
 
-    if (activeShot === 'chase') {
-      tmpV1.x += (Math.sin(t * 0.42) * 0.20 + state.smoothMouseX * 0.85) * breathRamp;
-      tmpV1.y += (Math.cos(t * 0.34) * 0.14 - state.smoothMouseY * 0.48) * breathRamp;
-      baseGoalFov = 40.0;
-    } else if (activeShot === 'flyby') {
-      const s2 =
-        state.camMode === 'flyby'
-          ? (p % 0.26) / 0.26
-          : clamp01((p - 0.165) / 0.26);
-      const sin1 = Math.sin(s2 * Math.PI);
-      const overtakeEnv = Math.pow(sin1, 1.55);
-      const flankSwing = Math.sin(s2 * Math.PI * 2.0) * sin1;
-
-      const overtakeDelta = (0.072 + portraitT * 0.016) * overtakeEnv;
-      const camU2 = Math.max(0.0, Math.min(0.72, splineU + overtakeDelta));
-      camSpline.getPointAt(camU2, tmpV1);
-      tmpV1.x += flankSwing * (6.2 - portraitT * 1.65) + state.smoothMouseX * 0.40;
-      tmpV1.y += (-1.10 + overtakeEnv * 0.35) * sin1 - state.smoothMouseY * 0.22;
-
-      tmpV3.subVectors(tmpV1, droneWorldPos);
-      const sep = tmpV3.length();
-      if (sep < 6.8 && sep > 0.01) {
-        tmpV1.copy(droneWorldPos).addScaledVector(tmpV3.normalize(), 6.8);
-      }
-
-      const trackBlend = smoother01(s2 / 0.18) * smoother01((1.0 - s2) / 0.18);
-      tmpV2.lerpVectors(tmpV2, droneWorldPos, trackBlend);
-      tmpV2.y += 0.20 * trackBlend;
-      baseGoalFov = 40.0 + overtakeEnv * 3.0;
-      camRollTarget = -flankSwing * 0.045;
-    } else if (activeShot === 'fpv') {
-      tmpV1.x += state.smoothMouseX * 0.42;
-      tmpV1.y += -0.65 * fb - state.smoothMouseY * 0.26;
-      tmpV2.lerp(droneLookTarget, fb * 0.52);
-      tmpV2.y += 1.45 * fb;
-
-      baseGoalFov = 40.0 + fb * (7.5 + Math.min(3.0, state.scrollVel * 42.0));
-      camRollTarget = -Math.cos(splineU * Math.PI * 4.4) * 0.068 * fb;
-
-      const coreHide = sineInOut01((fb - 0.18) / 0.34);
-      droneWorldPos.y -= coreHide * 1.45;
-      droneScaleTarget = 1.0 * (1.0 - coreHide);
+    if (activeShot === 'laser_sweep') {
+      // Sweeping IMAX panoramic tracking following the 1,550 nm Photonic Return Beam
+      // cleanly through all 5 Giant 3D Alpine Snow Titles (zero aircraft cockpit / flyby cuts!)
+      const sweepArc = Math.sin(p * Math.PI * 2.2);
+      tmpV1.x += (sweepArc * (2.6 - portraitT * 1.1) + state.smoothMouseX * 0.75) * breathRamp;
+      tmpV1.y += (1.15 + Math.cos(p * Math.PI * 2.6) * 0.65 - state.smoothMouseY * 0.42) * breathRamp;
+      tmpV2.lerp(droneLookTarget, 0.34);
+      baseGoalFov = 41.0 + Math.sin(clamp01(p / 0.578) * Math.PI) * 2.5;
+      camRollTarget = -sweepArc * 0.022;
     } else {
       const impactEnv =
         sineInOut01((p - 0.578) / 0.048) * (1.0 - sineInOut01((p - 0.708) / 0.055));
@@ -859,7 +805,7 @@ export function createCameraDirector({
 
       tmpV2.lerp(DIAMOND_ANCHOR, Math.min(1.0, impactEnv * 0.96 + macroEnv * 0.92));
 
-      baseGoalFov = 40.0 + impactEnv * 1.5 - macroEnv * 6.5 + portalEnv * 2.0;
+      baseGoalFov = 41.0 + impactEnv * 1.5 - macroEnv * 7.0 + portalEnv * 1.5;
 
       // Return Photonic Energy Beam arcs cleanly straight into the Diamond Crystal Heart!
       if (p < 0.714) {
@@ -949,10 +895,8 @@ export function createCameraDirector({
   }
 
   function cycleCamMode() {
-    const order = ['auto', 'chase', 'flyby', 'fpv'];
-    const nextIdx = (order.indexOf(state.camMode) + 1) % order.length;
-    state.camMode = order[nextIdx];
-    return state.camMode;
+    state.camMode = 'auto';
+    return 'optical';
   }
 
   return {
