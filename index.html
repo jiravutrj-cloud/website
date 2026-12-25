@@ -308,11 +308,13 @@
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERRORS = [];
 
-      // Optional: Uncomment below after uploading NASA .glb files into ./assets/ on GitHub!
-      // window.__COERJ_GLB_ASSETS = {
-      //   gateway: './assets/tdrs-d.glb',         // NASA Tracking & Data Relay Satellite (TDRS) (D)
-      //   dataCenter: './assets/gateway-core.glb' // NASA Gateway Lunar Space Station (or ISS (B).glb)
-      // };
+      // Real NASA 3D Resources (.glb) uploaded in ./assets/
+      window.__COERJ_GLB_ASSETS = {
+        gateway: './assets/Tracking%20and%20Data%20Relay%20Satellites%20(TDRS)%20(D).glb',
+        dataCenter: './assets/gateway-core.glb',
+        gatewaySize: 22.0,
+        dataCenterSize: 44.0
+      };
 
       var params = new URLSearchParams(window.location.search || '');
       var storedLang = '';
