@@ -150,12 +150,15 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   try {
     await renderer.init();
   } catch (gpuInitErr) {
-    console.warn('[renderer] WebGPU init failed, retrying with WebGL2 backend:', gpuInitErr);
+    console.warn('[renderer] WebGPU init failed, retrying with clean WebGL2 backend:', gpuInitErr);
     try {
       renderer.dispose();
     } catch (_) {}
+    // Create a fresh host canvas to guarantee a clean context for WebGLBackend.init()
+    const fallbackCanvas = document.createElement('canvas');
     renderer = configureRenderer(
       new THREE.WebGPURenderer({
+        canvas: fallbackCanvas,
         antialias: true,
         forceWebGL: true,
         powerPreference: 'high-performance'
