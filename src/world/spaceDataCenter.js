@@ -1882,17 +1882,33 @@ function buildRelayNode({ matSteel, matGoldFoil, matSolar, flareTex }) {
 
 /**
  * Optional Non-Blocking Real NASA / Photorealistic .GLB Asset Upgrade Hook.
- * To swap in real NASA 3D Resources (.glb) files (e.g., ISS / LCRD / Paranal OGS),
- * simply set `window.__COERJ_GLB_ASSETS = { ogs: './assets/ogs.glb', gateway: './assets/lcrd.glb', dataCenter: './assets/iss.glb' }`
- * before boot. When unset, zero extra network requests are issued!
+ * To swap in real NASA 3D Resources (.glb) files (e.g., ISS / LCRD / TDRS / Gateway),
+ * set `window.__COERJ_GLB_ASSETS = { gateway: './assets/tdrs.glb', dataCenter: './assets/gateway-core.glb', relay: './assets/landsat.glb' }`
+ * before boot. When `relay` is omitted, all orbital relay satellites automatically
+ * reuse & clone the loaded NASA `gateway` model with zero extra network cost!
  */
-async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost }) {
+async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost, relayHosts = [] }) {
   const cfg = typeof window !== 'undefined' ? window.__COERJ_GLB_ASSETS : null;
   if (!cfg || typeof cfg !== 'object') return;
+
+  const relayUrl =
+    typeof cfg.relay === 'string' && cfg.relay.trim().length > 0
+      ? cfg.relay.trim()
+      : cfg.gateway;
+
   const targets = [
-    { url: cfg.ogs, host: ogsHost, targetSpan: cfg.ogsSize || 12.0 },
-    { url: cfg.gateway, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0 },
-    { url: cfg.dataCenter, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0 }
+    { url: cfg.ogs, fallbackUrl: null, host: ogsHost, targetSpan: cfg.ogsSize || 12.0, rotOffsetY: 0.0 },
+    { url: cfg.gateway, fallbackUrl: null, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0, rotOffsetY: 0.0 },
+    { url: cfg.dataCenter, fallbackUrl: null, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0, rotOffsetY: 0.0 },
+    ...(Array.isArray(relayHosts)
+      ? relayHosts.map((rh, idx) => ({
+          url: relayUrl,
+          fallbackUrl: cfg.gateway || null,
+          host: rh,
+          targetSpan: cfg.relaySize || 16.5,
+          rotOffsetY: 0.55 + idx * 0.95
+        }))
+      : [])
   ].filter((t) => typeof t.url === 'string' && t.url.trim().length > 0 && t.host);
 
   if (targets.length === 0) return;
@@ -1908,21 +1924,22 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
     dracoLoader.setDecoderConfig({ type: 'js' });
     loader.setDRACOLoader(dracoLoader);
 
-    await Promise.all(
-      targets.map(
-        (t) =>
+    // Deduplicated per-URL promise cache so each NASA .glb downloads once and attaches immediately!
+    const scenePromiseByUrl = new Map();
+    const fetchNormalizedScene = (rawUrl) => {
+      if (!rawUrl) return Promise.resolve(null);
+      const safeUrl = encodeURI(decodeURI(rawUrl));
+      if (!scenePromiseByUrl.has(safeUrl)) {
+        scenePromiseByUrl.set(
+          safeUrl,
           new Promise((resolve) => {
-            const safeUrl = encodeURI(decodeURI(t.url));
             loader.load(
               safeUrl,
               (gltf) => {
                 if (gltf && gltf.scene) {
-                  // Update world matrices first so multi-part NASA GLBs center & scale accurately!
-                  const model = gltf.scene;
-                  model.updateMatrixWorld(true);
-
-                  // Enhance NASA spacecraft PBR metallic & solar reflection under high-contrast space sun
-                  model.traverse((node) => {
+                  const baseModel = gltf.scene;
+                  baseModel.updateMatrixWorld(true);
+                  baseModel.traverse((node) => {
                     if (!node.isMesh) return;
                     node.castShadow = true;
                     node.receiveShadow = true;
@@ -1933,41 +1950,66 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
                       }
                     });
                   });
-
-                  const box = new THREE.Box3().setFromObject(model);
-                  const size = new THREE.Vector3();
-                  const center = new THREE.Vector3();
-                  box.getSize(size);
-                  box.getCenter(center);
-                  const maxDim = Math.max(0.001, size.x, size.y, size.z);
-                  const normScale = t.targetSpan / maxDim;
-
-                  const wrapper = new THREE.Group();
-                  model.position.sub(center);
-                  wrapper.add(model);
-                  wrapper.scale.setScalar(normScale);
-
-                  // Keep existing optical aperture sprites/lights while replacing CAD hull meshes
-                  const keepSprites = [];
-                  t.host.children.forEach((ch) => {
-                    if (ch.isSprite || ch.isLight) keepSprites.push(ch);
-                  });
-                  t.host.clear();
-                  t.host.add(wrapper);
-                  keepSprites.forEach((sp) => t.host.add(sp));
-                  console.info('[spaceDataCenter] Loaded NASA GLB:', safeUrl, '-> span:', t.targetSpan);
+                  resolve(baseModel);
+                } else {
+                  resolve(null);
                 }
-                resolve();
               },
               undefined,
               (loadErr) => {
                 console.warn('[spaceDataCenter] Failed to load NASA GLB:', safeUrl, loadErr);
-                resolve();
+                resolve(null);
               }
             );
           })
-      )
+        );
+      }
+      return scenePromiseByUrl.get(safeUrl);
+    };
+
+    const mountCloneToHost = (baseScene, targetSpec, sourceLabel) => {
+      const model = baseScene.clone(true);
+      model.updateMatrixWorld(true);
+
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      const maxDim = Math.max(0.001, size.x, size.y, size.z);
+      const normScale = targetSpec.targetSpan / maxDim;
+
+      const wrapper = new THREE.Group();
+      model.position.sub(center);
+      wrapper.add(model);
+      wrapper.scale.setScalar(normScale);
+      if (targetSpec.rotOffsetY) wrapper.rotation.y = targetSpec.rotOffsetY;
+
+      const keepSprites = [];
+      targetSpec.host.children.forEach((ch) => {
+        if (ch.isSprite || ch.isLight) keepSprites.push(ch);
+      });
+      targetSpec.host.clear();
+      targetSpec.host.add(wrapper);
+      keepSprites.forEach((sp) => targetSpec.host.add(sp));
+      console.info('[spaceDataCenter] Attached NASA GLB:', sourceLabel, '-> span:', targetSpec.targetSpan);
+    };
+
+    // Attach each NASA spacecraft immediately when its own GLB finishes loading
+    await Promise.all(
+      targets.map(async (t) => {
+        let baseScene = await fetchNormalizedScene(t.url);
+        let usedUrl = t.url;
+        if (!baseScene && t.fallbackUrl && t.fallbackUrl !== t.url) {
+          baseScene = await fetchNormalizedScene(t.fallbackUrl);
+          usedUrl = t.fallbackUrl;
+        }
+        if (baseScene) {
+          mountCloneToHost(baseScene, t, usedUrl);
+        }
+      })
     );
+
     dracoLoader.dispose();
   } catch (err) {
     console.warn('[spaceDataCenter] Optional GLB asset loader skipped:', err);
@@ -2408,7 +2450,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   tryAttachOptionalGlbAssets({
     ogsHost: null,
     gatewayHost: gatewaySat.sat,
-    dataCenterHost: orbitalDataCenter.dcGroup
+    dataCenterHost: orbitalDataCenter.dcGroup,
+    relayHosts: relayNodes.map((rn) => rn.mesh)
   });
 
   // ==========================================================================
