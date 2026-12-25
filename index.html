@@ -7,6 +7,7 @@
 
   Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
   File    : index.html (Module 1 of 10 — Entry Point & WebGPU ESM Importmap)
+  Build   : BUILD 08:05 (Full 100% Complete Edition + Pre-Boot Watchdog)
   Stack   : Native ES Modules (Zero-Build) • Three.js WebGPURenderer + TSL • Tone.js
   ============================================================================
 -->
@@ -14,7 +15,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#eef3f9" />
+  <meta name="theme-color" content="#f5f8fc" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="author" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์" />
@@ -30,11 +31,11 @@
 
   <title>organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Pre-Paint Language, ?view=cards, Host Detection & Boot Error Watchdog -->
+  <!-- 1. Instant Pre-Paint Language, ?view=cards, Host Detection & Pre-Boot Watchdog -->
   <script>
     (function () {
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 07:40';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 08:05';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERRORS = [];
 
@@ -65,69 +66,105 @@
         window.__COERJ_IS_REAL_HOST = false;
       }
 
-      // Capture module syntax / runtime errors before src/main.js executes
+      // Global pre-boot error trap (catches ES Module SyntaxError / network failure before main.js runs)
       window.addEventListener('error', function (ev) {
-        if (!window.__COERJ_MAIN_BOOTED && ev) {
-          var locInfo = ev.filename ? ' (' + ev.filename + ':' + (ev.lineno || 0) + ')' : '';
-          window.__COERJ_BOOT_ERRORS.push(String(ev.message || 'Script error') + locInfo);
+        if (!window.__COERJ_MAIN_BOOTED) {
+          var msg = (ev && ev.message) ? ev.message : 'Module script error';
+          var src = (ev && ev.filename) ? (' (' + ev.filename + ':' + (ev.lineno || 0) + ')') : '';
+          window.__COERJ_BOOT_ERRORS.push(msg + src);
         }
       });
 
       window.addEventListener('unhandledrejection', function (ev) {
-        if (!window.__COERJ_MAIN_BOOTED && ev) {
-          var reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || 'Promise rejection');
-          window.__COERJ_BOOT_ERRORS.push('Rejection: ' + reason);
+        if (!window.__COERJ_MAIN_BOOTED) {
+          var r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Unhandled module rejection';
+          window.__COERJ_BOOT_ERRORS.push(r);
         }
       });
 
-      // Render non-blocking Pre-Boot Watchdog diagnostic card if main.js fails to boot
       window.__COERJ_SHOW_WATCHDOG = function (reasonText) {
-        try {
-          var host = document.getElementById('engineFatalNotice');
-          if (!host) return;
-          var isEn = window.__COERJ_PORTAL_INIT_LANG === 'en';
-          var safeReason = String(reasonText || '')
+        if (window.__COERJ_MAIN_BOOTED) return;
+        var host = document.getElementById('engineFatalNotice');
+        if (!host) return;
+        var langNow = window.__COERJ_PORTAL_INIT_LANG || 'th';
+        var isEn = langNow === 'en';
+        var errs = window.__COERJ_BOOT_ERRORS.length
+          ? window.__COERJ_BOOT_ERRORS.join(' | ')
+          : (reasonText || 'main.js did not execute within 6s');
+
+        var safe = function (s) {
+          return String(s || '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
-          host.classList.remove('hidden');
-          host.style.cssText =
-            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,14,30,0.88);backdrop-filter:blur(12px);';
-          host.innerHTML =
-            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.95);border:1px solid rgba(125,211,252,0.3);color:#f8fafc;font-family:Inter,Anuphan,sans-serif;">' +
-            '<div style="font-family:monospace;font-size:11px;letter-spacing:0.16em;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • PRE-BOOT WATCHDOG (' + window.__COERJ_EXPECTED_BUILD + ')</div>' +
-            '<h2 style="font-size:19px;font-weight:600;margin:0 0 8px;color:#fff;">' + (isEn ? 'Unable to load 3D Portal Module' : 'ไม่สามารถโหลดโมดูล 3 มิติได้') + '</h2>' +
-            '<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 12px;">' + (isEn ? 'Check the diagnostic detail below, reload, or open the Main Website directly.' : 'ตรวจสอบรายละเอียดด้านล่าง แล้วกดโหลดใหม่ หรือเข้าสู่หน้า Website หลักได้ทันทีค่ะ') + '</p>' +
-            '<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.48);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' + safeReason + '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);">' +
-            '<a href="./website.html?lang=' + encodeURIComponent(window.__COERJ_PORTAL_INIT_LANG || 'th') + '" style="padding:8px 16px;border-radius:9999px;background:#fff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">' + (isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →') + '</a>' +
-            '<button type="button" onclick="(function(){var u=new URL(location.href);u.searchParams.set(\'_cb\',Date.now());location.replace(u.toString());})()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">' + (isEn ? '↺ Reload' : '↺ โหลดใหม่') + '</button>' +
-            '</div></div>';
-        } catch (_) {}
-      };
+        };
 
-      // 6-Second Boot Watchdog: if src/main.js never reaches line 1, inspect live src/main.js header & report!
-      setTimeout(function () {
-        if (window.__COERJ_MAIN_BOOTED) return;
-        var baseErr = window.__COERJ_BOOT_ERRORS.length
-          ? window.__COERJ_BOOT_ERRORS.join(' | ')
-          : 'Timeout: src/main.js did not execute within 6s.';
+        host.classList.remove('hidden');
+        host.style.cssText =
+          'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,20,36,0.88);backdrop-filter:blur(16px);';
+        host.innerHTML =
+          '<div style="width:100%;max-width:520px;background:rgba(15,23,42,0.94);border:1px solid rgba(148,163,184,0.28);border-radius:20px;padding:22px;color:#f8fafc;font-family:Inter,Anuphan,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,0.5);">' +
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">' +
+              '<span style="width:9px;height:9px;border-radius:999px;background:#fbbf24;display:inline-block;"></span>' +
+              '<span style="font-family:JetBrains Mono,monospace;font-size:10px;letter-spacing:0.16em;color:#7dd3fc;">PRE-BOOT WATCHDOG (' + window.__COERJ_EXPECTED_BUILD + ')</span>' +
+            '</div>' +
+            '<h2 style="margin:0 0 8px;font-size:18px;font-weight:600;color:#ffffff;">' +
+              (isEn ? 'Unable to load 3D Portal Module' : 'ไม่สามารถโหลดโมดูล 3 มิติได้') +
+            '</h2>' +
+            '<p style="margin:0 0 12px;font-size:12.5px;line-height:1.55;color:#cbd5e1;">' +
+              (isEn
+                ? 'The browser or CDN cache may still be serving an outdated src/main.js file. Diagnostic details:'
+                : 'เบราว์เซอร์หรือแคชเซิร์ฟเวอร์อาจยังดึงไฟล์ src/main.js รุ่นเก่าอยู่ รายละเอียดการตรวจสอบ:') +
+            '</p>' +
+            '<div id="watchdogDiagText" style="font-family:JetBrains Mono,monospace;font-size:10.5px;line-height:1.5;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' +
+              safe(errs) +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;">' +
+              '<a href="./website.html?lang=' + encodeURIComponent(langNow) + '" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;border-radius:999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">' +
+                (isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →') +
+              '</a>' +
+              '<button id="btnWatchdogReload" type="button" style="padding:9px 16px;border-radius:999px;background:rgba(30,41,59,0.9);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);font-size:12px;cursor:pointer;">' +
+                (isEn ? '↺ Force Reload' : '↺ ล้างแคชและโหลดใหม่') +
+              '</button>' +
+            '</div>' +
+          '</div>';
+
+        var reloadBtn = document.getElementById('btnWatchdogReload');
+        if (reloadBtn) {
+          reloadBtn.addEventListener('click', function () {
+            var u = new URL(window.location.href);
+            u.searchParams.set('_cb', String(Date.now()));
+            window.location.replace(u.toString());
+          });
+        }
+
+        // Probe server's actual src/main.js BUILD_TAG to expose stale CDN/server file immediately
         try {
-          fetch('./src/main.js?v=20261225-0740&probe=' + Date.now(), { cache: 'no-store' })
+          fetch('./src/main.js?v=20261225-0805&probe=' + Date.now(), { cache: 'no-store' })
             .then(function (r) {
               return r.text().then(function (txt) {
                 var m = txt.match(/BUILD_TAG\s*=\s*['"]([^'"]+)['"]/);
-                var srvVer = m ? m[1] : 'UNKNOWN (HTTP ' + r.status + ')';
-                window.__COERJ_SHOW_WATCHDOG(baseErr + ' | Server main.js: ' + srvVer);
+                var found = m ? m[1] : 'UNKNOWN (HTTP ' + r.status + ', ' + txt.length + ' chars)';
+                var diag = document.getElementById('watchdogDiagText');
+                if (diag) {
+                  diag.textContent += ' | Server main.js: ' + found;
+                }
               });
             })
             .catch(function (fe) {
-              window.__COERJ_SHOW_WATCHDOG(baseErr + ' | Probe failed: ' + (fe && fe.message ? fe.message : fe));
+              var diag = document.getElementById('watchdogDiagText');
+              if (diag) {
+                diag.textContent += ' | Fetch probe failed: ' + (fe && fe.message ? fe.message : fe);
+              }
             });
-        } catch (_) {
-          window.__COERJ_SHOW_WATCHDOG(baseErr);
+        } catch (_) {}
+      };
+
+      setTimeout(function () {
+        if (!window.__COERJ_MAIN_BOOTED) {
+          window.__COERJ_SHOW_WATCHDOG('Startup timeout (6s) — src/main.js did not initialize');
         }
-      }, 6000);
+      }, 6500);
     })();
   </script>
 
@@ -145,38 +182,46 @@
 
   <!-- 3. Tailwind Utility Layer, Deferred Tone.js Synth & Google Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 07:40) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-0740" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 08:05) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-0805" />
 
-  <!-- Instant Pearl Ceramic Pre-Boot Cover (Prevents legacy 0% battery screen flash before JS mounts) -->
+  <!-- Instant Pearl Ceramic Pre-Boot Cover (Prevents legacy dark 0% battery flash before JS mounts) -->
   <style>
     body.preboot-pearl {
-      background: linear-gradient(135deg, #fbfdff 0%, #eef3f9 48%, #f8f6f2 78%, #e2ebf4 100%) !important;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(224, 242, 254, 0.92), transparent 54%),
+        radial-gradient(circle at 80% 78%, rgba(204, 251, 241, 0.85), transparent 56%),
+        linear-gradient(155deg, #f9fbfe 0%, #f1f6fc 50%, #ebf3fa 100%) !important;
     }
-    body.preboot-pearl #droneTapZone {
-      display: none !important;
+    body.preboot-pearl #droneTapZone,
+    body.preboot-pearl .top-hud,
+    body.preboot-pearl .cinema-bar,
+    body.preboot-pearl .chapter-rail,
+    body.preboot-pearl .lens-telemetry,
+    body.preboot-pearl #camDirectorChip,
+    body.preboot-pearl #flightVoiceChip {
       opacity: 0 !important;
-      visibility: hidden !important;
+      pointer-events: none !important;
     }
   </style>
 </head>
-<body class="preboot-pearl letterbox-on">
+<body class="letterbox-on preboot-pearl">
   <!-- FULLSCREEN WEBGPU ULTRA 3D STAGE -->
-  <div id="stageHost" aria-label="ฉากโดรน AERO-AI X1 บินข้ามหิมาลัย ธารน้ำแข็ง แสงเหนือ และหัวใจคริสตัลเพชร"></div>
+  <div id="stageHost" aria-label="ฉากอากาศยาน VALKYRIE X1 บินจากวงโคจรข้ามหิมาลัย ธารน้ำแข็ง แสงเหนือ และหัวใจคริสตัลเพชร"></div>
 
   <!-- ATMOSPHERIC TRANSITION VEILS -->
   <div id="whiteMistVeil" aria-hidden="true"></div>
   <div id="cinemaCutFlash" aria-hidden="true"></div>
 
-  <!-- AERO-AI X1 OPTICAL FPV HUD OVERLAY -->
+  <!-- VALKYRIE X1 OPTICAL FPV HUD OVERLAY -->
   <div id="fpvHudOverlay" aria-hidden="true">
     <div class="fpv-bracket tl"></div>
     <div class="fpv-bracket tr"></div>
@@ -184,7 +229,7 @@
     <div class="fpv-bracket br"></div>
     <div class="fpv-cam-tag">
       <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
-      <span>AERO-AI X1 • LIVE FPV CAM</span>
+      <span>VALKYRIE X1 • LIVE FPV CAM</span>
     </div>
     <div id="fpvHorizonRig" class="fpv-horizon-rig">
       <span class="fpv-horizon-wing"></span>
@@ -197,8 +242,8 @@
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bot" aria-hidden="true"></div>
 
-  <!-- LEGACY LAUNCH TAP ZONE (KEPT HIDDEN FOR COMPATIBILITY WITH CINEMA-UI.CSS) -->
-  <div id="droneTapZone" role="button" tabindex="0" aria-label="ชาร์จพลังงานโดรน AERO-AI X1 และกด GO เพื่อทะยานขึ้นบิน">
+  <!-- LEGACY LAUNCH TAP ZONE (KEPT HIDDEN BEHIND PEARL CERAMIC GATE FOR FULL COMPATIBILITY) -->
+  <div id="droneTapZone" role="button" tabindex="0" aria-label="ชาร์จพลังงานอากาศยาน VALKYRIE X1 และกด GO เพื่อทะยานขึ้นบิน">
     <div id="ambientChargeWrap" class="ambient-charge-wrap" style="--chg: 0;">
       <div class="ambient-charge-aura" aria-hidden="true"></div>
       <div class="charge-launch-btn">
@@ -222,7 +267,7 @@
           <span class="text-base font-bold">→</span>
         </div>
       </div>
-      <div id="tapLaunchLabel" class="charge-sub-hint">กำลังชาร์จพลังงาน AERO-AI X1 • WEBGPU ULTRA</div>
+      <div id="tapLaunchLabel" class="charge-sub-hint">กำลังชาร์จพลังงาน VALKYRIE X1 • WEBGPU ULTRA</div>
     </div>
   </div>
 
@@ -251,7 +296,7 @@
       <button id="btnAudio" type="button" class="hud-pill">
         <span class="hud-lbl-full">🔊 เสียง</span><span class="hud-lbl-short">🔊</span>
       </button>
-      <button id="btnLang" type="button" class="hud-pill font-mono-clean">ไทย / EN</button>
+      <button id="btnLang" type="button" class="hud-pill font-mono-clean">TH/EN</button>
       <button id="btnJumpPortals" type="button" class="hud-pill">
         <span class="hud-lbl-full">ไปหน้าปลายทาง ↓</span><span class="hud-lbl-short">ข้าม ↓</span>
       </button>
@@ -279,7 +324,7 @@
 
   <!-- BOTTOM-LEFT CINEMA LENS & GPU TELEMETRY -->
   <div class="lens-telemetry" aria-hidden="true">
-    <span id="lensReadout" class="truncate">28MM REAR CHASE • AERO-AI X1</span>
+    <span id="lensReadout" class="truncate">28MM REAR CHASE • VALKYRIE X1</span>
     <span class="telemetry-mid">•</span>
     <span id="altReadout" class="telemetry-mid">ALT 7,028M • NORTH COL GLACIER</span>
     <span>•</span>
@@ -365,11 +410,11 @@
     </div>
   </div>
 
-  <!-- 5. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 07:40 + Load Error Hook) -->
+  <!-- 5. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 08:05 + Load Error Hook) -->
   <script
     type="module"
-    src="./src/main.js?v=20261225-0740"
-    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-0740 (Network / 404 / MIME error)');"
+    src="./src/main.js?v=20261225-0805"
+    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-0805 (Network / 404 / MIME error)');"
   ></script>
 </body>
 </html>
