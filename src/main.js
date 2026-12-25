@@ -22,8 +22,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 07:25';
-const MODULE_CACHE_VER = '?v=20261225-0725';
+const BUILD_TAG = 'BUILD 07:40';
+const MODULE_CACHE_VER = '?v=20261225-0740';
 const PAPER_PROLOGUE_DURATION = 11.4;
 
 // Signal immediately to index.html Pre-Boot Watchdog that main.js parsed & executed cleanly
@@ -201,16 +201,23 @@ function showToast(msg) {
   } else {
     el.textContent = String(msg || '');
   }
-  el.classList.add('is-show');
+  el.classList.add('is-show', 'is-visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('is-show'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('is-show', 'is-visible'), 2400);
 }
 
 function syncAutoFlyBtn() {
   const btn = document.getElementById('btnAutoFly');
   if (!btn) return;
   const c = getCopy();
-  btn.textContent = state.autoFly ? c.pauseFull : c.flyFull;
+  const fullEl = btn.querySelector('.hud-lbl-full');
+  const shortEl = btn.querySelector('.hud-lbl-short');
+  if (fullEl && shortEl) {
+    fullEl.textContent = state.autoFly ? c.pauseFull : c.flyFull;
+    shortEl.textContent = state.autoFly ? (c.pauseShort || '❚❚') : (c.flyShort || '▶');
+  } else {
+    btn.textContent = state.autoFly ? c.pauseFull : c.flyFull;
+  }
   btn.classList.toggle('is-active', Boolean(state.autoFly));
 }
 
@@ -219,7 +226,14 @@ function syncAudioBtn() {
   if (!btn) return;
   const c = getCopy();
   const active = Boolean(state.audioOn || state.voicePlaying || state.bgmActive);
-  btn.textContent = active ? c.audioOnFull : c.audioOffFull;
+  const fullEl = btn.querySelector('.hud-lbl-full');
+  const shortEl = btn.querySelector('.hud-lbl-short');
+  if (fullEl && shortEl) {
+    fullEl.textContent = active ? c.audioOnFull : c.audioOffFull;
+    shortEl.textContent = active ? (c.audioOnShort || '🔊') : (c.audioOffShort || '🔇');
+  } else {
+    btn.textContent = active ? c.audioOnFull : c.audioOffFull;
+  }
   btn.classList.toggle('is-active', active);
 }
 
@@ -234,6 +248,9 @@ function syncTapVoiceHint() {
     state.progress > 0.02 &&
     state.progress < 0.88;
   hint.classList.toggle('is-show', show);
+  hint.classList.toggle('is-visible', show);
+  hint.style.opacity = show ? '1' : '0';
+  hint.style.pointerEvents = show ? 'auto' : 'none';
 }
 
 function syncPearlGateLanguageUI() {
@@ -668,6 +685,15 @@ function setupMinimalLaunchControls() {
         '  #everestCinemaTitleLayer { padding-top: clamp(106px, 18vh, 158px); }',
         '  #everestCinemaTitleText { font-size: clamp(38px, 11.2vw, 66px); letter-spacing: 0.09em; padding-left: 0.09em; }',
         '  #everestCinemaTitleText.is-wide { font-size: clamp(28px, 8.2vw, 52px); letter-spacing: 0.07em; padding-left: 0.07em; }',
+        '}',
+        '#portalsOverlay.is-interactive, #portalsOverlay.is-open {',
+        '  visibility: visible !important; pointer-events: auto !important;',
+        '}',
+        '#captionHeart.is-visible, #captionHeart.is-show {',
+        '  visibility: visible !important;',
+        '}',
+        '#cinemaToast.is-show, #cinemaToast.is-visible {',
+        '  opacity: 1 !important; transform: translate(-50%, 0) !important;',
         '}'
       ].join('\n');
       document.head.appendChild(st);
@@ -881,15 +907,49 @@ function selectPortalCard(idx) {
   if (stageBody && pSpec) {
     const isEn = state.lang === 'en';
     const url = resolvePortalUrl(pSpec, state.lang);
-    const num = pSpec.num || `0${clamped + 1}`;
-    const badge = pickPortalField(pSpec, 'badge', pickPortalField(pSpec, 'tag', 'ORGAN CLOUD 2.0'));
+    const num = pSpec.num || pSpec.code || `0${clamped + 1}`;
+    const badge = pickPortalField(
+      pSpec,
+      'badge',
+      pickPortalField(pSpec, 'tag', pickPortalField(pSpec, 'kicker', 'ORGAN CLOUD 2.0'))
+    );
     const title = pickPortalField(pSpec, 'title', pickPortalField(pSpec, 'name', `Portal ${clamped + 1}`));
-    const desc = pickPortalField(pSpec, 'desc', pickPortalField(pSpec, 'sub', ''));
-    const cta = pickPortalField(pSpec, 'cta', isEn ? 'Enter Platform →' : 'เข้าสู่แพลตฟอร์ม →');
+    const subtitle = pickPortalField(pSpec, 'subtitle', pickPortalField(pSpec, 'sub', ''));
+    const desc = pickPortalField(
+      pSpec,
+      'desc',
+      pickPortalField(pSpec, 'description', pickPortalField(pSpec, 'summary', ''))
+    );
+    const cta = pickPortalField(
+      pSpec,
+      'cta',
+      pickPortalField(pSpec, 'ctaLabel', isEn ? 'Enter Platform →' : 'เข้าสู่แพลตฟอร์ม →')
+    );
     const accentHexStr =
       typeof pSpec.accentHex === 'number'
         ? `#${pSpec.accentHex.toString(16).padStart(6, '0')}`
         : pSpec.accentColor || '#38bdf8';
+
+    // Restore optional feature chips/highlights if defined in config.js PORTALS
+    const rawChips = pSpec.features || pSpec.highlights || pSpec.chips || pSpec.bullets || pSpec.tags;
+    let chipsHtml = '';
+    if (Array.isArray(rawChips) && rawChips.length > 0) {
+      const chipItems = rawChips
+        .map((item) => {
+          const txt =
+            item && typeof item === 'object'
+              ? String(item[state.lang] || item.th || item.en || '')
+              : String(item || '');
+          return txt
+            ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono-clean bg-white/10 border border-white/15 text-sky-100">${txt}</span>`
+            : '';
+        })
+        .filter(Boolean)
+        .join('');
+      if (chipItems) {
+        chipsHtml = `<div class="flex flex-wrap gap-1.5 pt-1">${chipItems}</div>`;
+      }
+    }
 
     if (stageCard) {
       stageCard.style.setProperty('--portal-accent', accentHexStr);
@@ -900,13 +960,15 @@ function selectPortalCard(idx) {
       : '';
 
     stageBody.innerHTML = `
-      <div class="space-y-4">
+      <div class="space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono-clean text-xs tracking-[0.22em] uppercase text-sky-300">${num} • ${badge}</span>
           <span class="w-2.5 h-2.5 rounded-full" style="background:${accentHexStr};box-shadow:0 0 14px ${accentHexStr};"></span>
         </div>
         <h3 class="font-imax text-2xl sm:text-3xl font-semibold tracking-[0.06em] text-white m-0">${title}</h3>
+        ${subtitle && subtitle !== desc ? `<div class="text-xs sm:text-sm font-medium text-sky-200/90">${subtitle}</div>` : ''}
         ${desc ? `<p class="text-sm sm:text-base text-slate-200/85 leading-relaxed m-0">${desc}</p>` : ''}
+        ${chipsHtml}
         <div class="pt-2">
           <a href="${url}"${targetAttr} class="portal-cta-btn inline-flex items-center gap-2">
             <span>${cta}</span>
@@ -1196,20 +1258,42 @@ function updateStoryUI(p, telem) {
 
   const heartCap = document.getElementById('captionHeart') || document.getElementById('heartHeroCaption');
   if (heartCap) {
-    const showHeart = state.phase === 'cinema' && pClamped > 0.695 && pClamped < 0.875;
+    const heartIn = Math.max(0.0, Math.min(1.0, (pClamped - 0.695) / 0.045));
+    const heartOut = 1.0 - Math.max(0.0, Math.min(1.0, (pClamped - 0.825) / 0.050));
+    const heartOp = state.phase === 'cinema' ? heartIn * heartOut : 0.0;
+    const showHeart = heartOp > 0.01;
     heartCap.classList.toggle('is-show', showHeart);
+    heartCap.classList.toggle('is-visible', showHeart);
+    heartCap.style.opacity = showHeart ? heartOp.toFixed(3) : '0';
+    heartCap.style.visibility = showHeart ? 'visible' : 'hidden';
   }
 
+  const portalFadeRaw =
+    state.phase === 'cinema' ? Math.max(0.0, Math.min(1.0, (pClamped - 0.875) / 0.065)) : 0.0;
+  const portalFade = portalFadeRaw * portalFadeRaw * (3.0 - 2.0 * portalFadeRaw);
   const portalsOpen = state.phase === 'cinema' && pClamped >= 0.895;
+
+  const portalOverlay =
+    document.getElementById('portalsOverlay') || document.getElementById('portalOverlay');
+  if (portalOverlay) {
+    const isVisible = portalFade > 0.004;
+    portalOverlay.style.opacity = isVisible ? portalFade.toFixed(3) : '0';
+    portalOverlay.style.visibility = isVisible ? 'visible' : 'hidden';
+    portalOverlay.style.pointerEvents = portalsOpen ? 'auto' : 'none';
+  }
+
   if (uiCache.portalsInteractive !== portalsOpen) {
     uiCache.portalsInteractive = portalsOpen;
     document.body.classList.toggle('portals-open', portalsOpen);
-    const portalOverlay =
-      document.getElementById('portalsOverlay') || document.getElementById('portalOverlay');
     if (portalOverlay) {
+      portalOverlay.classList.toggle('is-interactive', portalsOpen);
+      portalOverlay.classList.toggle('is-visible', portalsOpen);
       portalOverlay.classList.toggle('is-open', portalsOpen);
       portalOverlay.classList.toggle('is-show', portalsOpen);
       portalOverlay.setAttribute('aria-hidden', portalsOpen ? 'false' : 'true');
+    }
+    if (portalsOpen) {
+      renderPortals2026();
     }
     syncTapVoiceHint();
   }
@@ -1379,7 +1463,10 @@ function replayFullFlight() {
   const portalOverlay =
     document.getElementById('portalsOverlay') || document.getElementById('portalOverlay');
   if (portalOverlay) {
-    portalOverlay.classList.remove('is-open', 'is-show');
+    portalOverlay.classList.remove('is-interactive', 'is-visible', 'is-open', 'is-show');
+    portalOverlay.style.opacity = '0';
+    portalOverlay.style.visibility = 'hidden';
+    portalOverlay.style.pointerEvents = 'none';
     portalOverlay.setAttribute('aria-hidden', 'true');
   }
   uiCache.portalsInteractive = false;
@@ -1778,6 +1865,11 @@ function animateLoop() {
   state.midProgress += (state.targetProgress - state.midProgress) * scrubAlpha;
   state.progress += (state.midProgress - state.progress) * scrubAlpha;
   state.scrollVel = Math.abs(state.progress - prevP) / Math.max(0.001, dt);
+
+  if (state.autoFly && state.targetProgress >= 1.0 && state.progress >= 0.996) {
+    state.autoFly = false;
+    syncAutoFlyBtn();
+  }
 
   const p = state.progress;
 
