@@ -6,7 +6,7 @@
   All Rights Reserved.
 
   Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
-  File    : index.html (Module 1 of 10 — Entry Point & WebGPU ESM Importmap)
+  File    : index.html (Module 1 of 10 — Entry Point, Importmap & Boot Watchdog)
   Stack   : Native ES Modules (Zero-Build) • Three.js WebGPURenderer + TSL • Tone.js
   ============================================================================
 -->
@@ -14,7 +14,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1a3d" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#f4f8fd" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="author" content="ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์" />
@@ -30,10 +33,14 @@
 
   <title>organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
 
-  <!-- 1. Instant Pre-Paint Language, ?view=cards & Host Detection -->
+  <!-- 1. Instant Pre-Paint Language, ?view=cards, Host Detection & Boot Error Watchdog -->
   <script>
     (function () {
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 07:25';
+      window.__COERJ_MAIN_BOOTED = false;
+      window.__COERJ_BOOT_ERRORS = [];
+
       try {
         var qp = new URLSearchParams(window.location.search);
         var pLang = String(qp.get('lang') || '').toLowerCase();
@@ -60,6 +67,102 @@
       } catch (_) {
         window.__COERJ_IS_REAL_HOST = false;
       }
+
+      function showBootWatchdogDiagnostic(reason) {
+        try {
+          var host = document.getElementById('engineFatalNotice');
+          if (!host) return;
+          var isEn = window.__COERJ_PORTAL_INIT_LANG === 'en';
+          var safe = String(reason || 'Module script did not execute.')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          host.classList.remove('hidden');
+          host.style.cssText =
+            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,14,30,0.90);backdrop-filter:blur(12px);';
+          host.innerHTML =
+            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.96);border:1px solid rgba(125,211,252,0.32);color:#f8fafc;font-family:Inter,Anuphan,sans-serif;">' +
+              '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">' +
+                '<span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>' +
+                '<span style="font-family:monospace;font-size:10px;letter-spacing:0.16em;color:#7dd3fc;">ORGAN CLOUD 2.0 • PRE-BOOT WATCHDOG (' + window.__COERJ_EXPECTED_BUILD + ')</span>' +
+              '</div>' +
+              '<h2 style="font-size:19px;font-weight:600;margin:0 0 8px;color:#fff;">' +
+                (isEn ? 'Engine Module Failed to Start' : 'โมดูลหลัก src/main.js ไม่เริ่มทำงาน') +
+              '</h2>' +
+              '<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 12px;">' +
+                (isEn
+                  ? 'The browser failed to load or parse src/main.js (often caused by stale CDN cache or an incomplete file upload).'
+                  : 'เบราว์เซอร์ไม่สามารถโหลดหรืออ่านไฟล์ src/main.js ได้ (มักเกิดจากแคชเซิร์ฟเวอร์ยังเสิร์ฟไฟล์รุ่นเก่า หรือวางโค้ดไฟล์ src/main.js ไม่ครบ)') +
+              '</p>' +
+              '<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' +
+                safe +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);">' +
+                '<a href="./website.html?lang=' + encodeURIComponent(window.__COERJ_PORTAL_INIT_LANG || 'th') + '" style="padding:8px 16px;border-radius:9999px;background:#fff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">' +
+                  (isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →') +
+                '</a>' +
+                '<button id="btnWatchdogReload" type="button" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">' +
+                  (isEn ? '↺ Force Reload' : '↺ บังคับโหลดใหม่') +
+                '</button>' +
+              '</div>' +
+            '</div>';
+          var rb = document.getElementById('btnWatchdogReload');
+          if (rb) {
+            rb.addEventListener('click', function () {
+              var u = new URL(window.location.href);
+              u.searchParams.set('_cb', String(Date.now()));
+              window.location.replace(u.toString());
+            });
+          }
+        } catch (_) {}
+      }
+
+      window.__COERJ_SHOW_WATCHDOG = showBootWatchdogDiagnostic;
+
+      window.addEventListener('error', function (ev) {
+        var msg = (ev && ev.message) || 'Script load error';
+        var src = (ev && ev.filename) || '';
+        var line = (ev && ev.lineno) ? ':' + ev.lineno : '';
+        window.__COERJ_BOOT_ERRORS.push(msg + (src ? ' @ ' + src + line : ''));
+        if (!window.__COERJ_MAIN_BOOTED && /main\.js|SyntaxError|module/i.test(msg + ' ' + src)) {
+          showBootWatchdogDiagnostic(window.__COERJ_BOOT_ERRORS.join(' | '));
+        }
+      });
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Unhandled promise rejection';
+        window.__COERJ_BOOT_ERRORS.push(reason);
+      });
+
+      // 6-Second Boot Watchdog: if src/main.js never reaches line 1, inspect live src/main.js header & report!
+      setTimeout(function () {
+        if (window.__COERJ_MAIN_BOOTED) return;
+        var baseErr = window.__COERJ_BOOT_ERRORS.length
+          ? window.__COERJ_BOOT_ERRORS.join(' | ')
+          : 'Timeout: src/main.js did not execute within 6s.';
+        try {
+          fetch('./src/main.js?v=20261225-0725&probe=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) {
+              return r.text().then(function (txt) {
+                var tagMatch = txt.match(/BUILD_TAG\s*=\s*['"]([^'"]+)['"]/);
+                var foundTag = tagMatch ? tagMatch[1] : 'UNKNOWN';
+                var dupRender = (txt.match(/function\s+renderPortals2026\s*\(/g) || []).length;
+                showBootWatchdogDiagnostic(
+                  baseErr +
+                    ' | HTTP ' + r.status +
+                    ' | Server main.js: ' + foundTag +
+                    ' | Bytes: ' + txt.length +
+                    (dupRender > 1 ? ' | DUPLICATE renderPortals2026 DETECTED (' + dupRender + 'x)' : '')
+                );
+              });
+            })
+            .catch(function (fe) {
+              showBootWatchdogDiagnostic(baseErr + ' | Probe failed: ' + (fe && fe.message ? fe.message : String(fe)));
+            });
+        } catch (_) {
+          showBootWatchdogDiagnostic(baseErr);
+        }
+      }, 6000);
     })();
   </script>
 
@@ -75,9 +178,9 @@
     }
   </script>
 
-  <!-- 3. Tailwind Utility Layer, Tone.js Synth & Google Typography (incl. Montserrat 800 for IMAX Titles) -->
+  <!-- 3. Non-Blocking Tone.js (defer), Tailwind Utility Layer & Google Typography -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -85,10 +188,23 @@
     rel="stylesheet"
   />
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Module 2 of 10 • Cache-Busted BUILD 07:15) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-0715" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 07:25) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-0725" />
+
+  <!-- Pre-Boot Pearl Ceramic Guard: Prevents legacy dark CHARGING X1 0% screen from ever flashing -->
+  <style>
+    #droneTapZone, #ambientChargeWrap {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    body.preboot-pearl {
+      background: linear-gradient(135deg, #fbfdff 0%, #eef3f9 48%, #f8f6f2 78%, #e2ebf4 100%) !important;
+    }
+  </style>
 </head>
-<body class="letterbox-on">
+<body class="letterbox-on preboot-pearl">
   <!-- FULLSCREEN WEBGPU ULTRA 3D STAGE -->
   <div id="stageHost" aria-label="ฉากโดรน AERO-AI X1 บินข้ามหิมาลัย ธารน้ำแข็ง แสงเหนือ และหัวใจคริสตัลเพชร"></div>
 
@@ -117,32 +233,13 @@
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bot" aria-hidden="true"></div>
 
-  <!-- OPENING EVEREST BACKDROP TAP ZONE (AMBIENT BATTERY CHARGE -> GO) -->
-  <div id="droneTapZone" role="button" tabindex="0" aria-label="ชาร์จพลังงานโดรน AERO-AI X1 และกด GO เพื่อทะยานขึ้นบิน">
+  <!-- LEGACY HIDDEN TAP ZONE (PRESERVED FOR DOM COMPATIBILITY ONLY) -->
+  <div id="droneTapZone" role="button" tabindex="-1" aria-hidden="true">
     <div id="ambientChargeWrap" class="ambient-charge-wrap" style="--chg: 0;">
-      <div class="ambient-charge-aura" aria-hidden="true"></div>
-      <div class="charge-launch-btn">
-        <div id="chargeFillBar" class="charge-fill-bar"></div>
-        <div class="charge-content">
-          <div class="flex items-center gap-2.5">
-            <span class="charge-battery-icon" aria-hidden="true">
-              <span class="bat-cell" data-cell="1"></span>
-              <span class="bat-cell" data-cell="2"></span>
-              <span class="bat-cell" data-cell="3"></span>
-              <span class="bat-cell" data-cell="4"></span>
-            </span>
-            <span id="chargeStateLabel" class="font-mono-clean text-[10.5px] font-medium tracking-[0.14em] uppercase text-sky-100">
-              CHARGING X1
-            </span>
-          </div>
-          <span id="chargePct" class="font-mono-clean text-xs font-semibold text-teal-200">0%</span>
-        </div>
-        <div class="charge-go-face">
-          <span class="font-imax text-lg sm:text-xl font-bold tracking-[0.22em]">GO</span>
-          <span class="text-base font-bold">→</span>
-        </div>
-      </div>
-      <div id="tapLaunchLabel" class="charge-sub-hint">กำลังชาร์จพลังงาน AERO-AI X1 • WEBGPU ULTRA</div>
+      <div id="chargeFillBar" class="charge-fill-bar"></div>
+      <span id="chargeStateLabel">CHARGING X1</span>
+      <span id="chargePct">0%</span>
+      <div id="tapLaunchLabel"></div>
     </div>
   </div>
 
@@ -285,7 +382,11 @@
     </div>
   </div>
 
-  <!-- 5. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Module 10 of 10 • Cache-Busted BUILD 07:15) -->
-  <script type="module" src="./src/main.js?v=20261225-0715"></script>
+  <!-- 5. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 07:25 + Load Error Hook) -->
+  <script
+    type="module"
+    src="./src/main.js?v=20261225-0725"
+    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-0725 (Network / 404 / MIME error)');"
+  ></script>
 </body>
 </html>
