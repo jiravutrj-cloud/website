@@ -6,27 +6,32 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60–120 FPS Loop)
- * Build   : BUILD 15:35 (100% Complete — Pure 1,550 nm FSO Space Telecom Edition)
+ * Build   : BUILD 17:00 (100% Full Code — Complete animateLoop + PC & Smartphone
+ *           GO-Gate GPU Auto-Detect + Pure 1,550 nm FSO + Clear Optical Glass)
  * Purpose : Complete zero-deadlock parallel bootstrapper orchestrating:
  *             • Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate with Locked
- *               1:1 Perfect Circle GO Orb & Silent Headphone Detector
- *             • 1989 Origami Paper Airplane Prologue over Mount Everest
+ *               1:1 Perfect Circle GO Orb, Silent Headphone Detector & Proactive
+ *               PC/Tablet/Smartphone WebGPU Tier Detector + Micro-Benchmark
+ *             • 1989 Origami Paper Airplane Prologue over Mount Everest with
+ *               High-Altitude Cirrus Clouds & Full 24kHz Narration/Piano Score
  *             • 3-Stage Seamless Atmospheric Cross-Dissolve into Pure 1,550 nm
  *               Free-Space Optics (FSO) Space Telecom Act (34.0s — ZERO aircraft,
  *               ZERO RF Parabolic Dishes):
- *                 1. Subterranean 1,550 nm Fiber Backbone -> Alpine OGS Complex
+ *                 1. Elevated Ridge-Clearing Sweep over Medical Hub & 1,550 nm
+ *                    Optical Fiber Backbone -> Alpine OGS Peak (y = 14.5)
  *                 2. Glass-Walled Adaptive Optics (19-Segment Deformable Mirror
- *                    + Wavefront Sensor) & PAT (Fast Steering Mirrors) -> OGS
- *                    Observatory Concave Primary Mirror Telescope
+ *                    + Wavefront Sensor) & PAT (Fast Steering Mirrors) -> Open
+ *                    Clamshell OGS Observatory Concave Primary Mirror Telescope
  *                 3. PAT Acquisition Beacon + WebGPU TSL 3D Volumetric 1,550 nm
- *                    Optical Uplink (100 Gbps – multi-Tbps) -> LEO Gateway Sat
- *                 4. OISL Inter-Satellite Mesh -> Realistic Modular Space Data
- *                    Center (ZERO floating heart on top!)
+ *                    Optical Uplink -> LEO Gateway Satellite
+ *                 4. OISL Inter-Satellite Mesh -> Wide Unobstructed Framing of
+ *                    Realistic Modular LEO Space Data Center (no floating heart)
  *                 5. Volumetric Real-Fire Return Downlink plunging back into
- *                    Mount Everest airspace!
- *             • Mount Everest Google Earth Level-B Return Beam Flight piercing
- *               the 5 Giant 3D Alpine Snow & Spindrift Titles -> colliding
- *               directly into the Diamond Crystal Heart -> Scene 05 Portals!
+ *                    Mount Everest airspace (with Ground OGS cleanly hidden!)
+ *             • Mount Everest Google Earth Level-B Laser Return Flight piercing
+ *               all 5 Style-01 Pure Clear Sunlit Optical Glass 3D Titles ->
+ *               smooth horizon dissolve -> Brilliant-Cut Diamond Crystal Heart
+ *               Collision -> Clean Apple VisionOS 05 Spatial Portals!
  * ============================================================================
  */
 
@@ -36,8 +41,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 16:15';
-const MODULE_CACHE_VER = '?v=20261225-1615';
+const BUILD_TAG = 'BUILD 17:00';
+const MODULE_CACHE_VER = '?v=20261225-1700';
 const PAPER_PROLOGUE_DURATION = 11.2;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 
@@ -97,8 +102,6 @@ const uiCache = {
   chapter: -1,
   lens: '',
   alt: '',
-  camChipText: '',
-  fpvOpacity: -1,
   portalsInteractive: false,
   dayScrimOpacity: -1
 };
@@ -126,6 +129,10 @@ let resolvePortalUrl = (portal, lang) => {
 const state = {
   lang: window.__COERJ_PORTAL_INIT_LANG === 'en' ? 'en' : 'th',
   ultra: true,
+  qualityTier: 'ultra', // 'ultra' | 'high' | 'eco' (auto-detected at GO Gate for PC & Smartphone)
+  detectedTier: 'ultra',
+  deviceTierInfo: null,
+  userOverrodeQuality: false,
   gpuBackend: 'WEBGPU',
   phase: window.__COERJ_PORTAL_SKIP_GATE ? 'cinema' : 'pearl_gate',
   autoFly: true,
@@ -161,15 +168,15 @@ const state = {
   everestBgmStarted: false,
   everestWelcomeStarted: false,
 
-  // Mount Everest Return Beam Flight, Auto-Director & Diamond Heart State
+  // Mount Everest Return Beam Flight & Diamond Heart State
   progress: 0.0,
   midProgress: 0.0,
   targetProgress: 0.0,
   scrollVel: 0.0,
   cinemaElapsed: 0.0,
-  activeShot: 'chase',
-  lastShot: 'chase',
-  camMode: 'auto', // 'auto' | 'chase' | 'flyby' | 'fpv'
+  activeShot: 'laser_sweep',
+  lastShot: 'laser_sweep',
+  camMode: 'auto',
   fpvBlend: 0.0,
   impactTriggered: false,
   impactPulse: 0.0,
@@ -277,7 +284,7 @@ function showToast(msg, durationMs = 2400) {
 
 // ============================================================================
 // 3. PEARL CERAMIC OPENING GATE (LOCKED 1:1 PERFECT CIRCLE ORB),
-//    ANIMATED SOUNDWAVE BADGE + SILENT HEADPHONE DETECTOR + ROW-2 SKIP
+//    SOUNDWAVE BADGE + SILENT HEADPHONE DETECTOR + PC/MOBILE GPU AUTO-TIER
 // ============================================================================
 function syncPearlGateLanguageUI() {
   const isEn = state.lang === 'en';
@@ -325,6 +332,37 @@ function syncPearlGateLanguageUI() {
       audioBadgeText.textContent = isEn
         ? 'Sound On / Headphones Recommended • Narration & Score'
         : 'แนะนำเปิดเสียงหรือสวมหูฟัง • เพื่อรับชมพร้อมเสียงบรรยาย';
+    }
+  }
+
+  // Sync live Auto-Detected PC & Smartphone WebGPU Tier Pill on the GO Gate
+  const gpuPill = document.getElementById('pearlGpuBadge');
+  const gpuText = document.getElementById('pearlGpuBadgeText');
+  if (gpuPill && gpuText) {
+    const tier = state.qualityTier || 'ultra';
+    const backend =
+      state.gpuBackend ||
+      (state.deviceTierInfo && state.deviceTierInfo.hasWebGPU ? 'WEBGPU' : 'WEBGL2');
+    const info = state.deviceTierInfo;
+    const tierUpper = tier.toUpperCase();
+    gpuPill.setAttribute('data-tier', tier);
+
+    if (!info) {
+      gpuText.textContent = isEn
+        ? 'Detecting PC / Mobile GPU & WebGPU Performance Tier...'
+        : 'กำลังตรวจวัดความแรงการ์ดจอและปรับระดับ WebGPU อัตโนมัติ...';
+    } else {
+      const modeTag = state.userOverrodeQuality
+        ? isEn
+          ? 'Manual'
+          : 'ปรับเอง'
+        : isEn
+          ? 'Auto'
+          : 'อัตโนมัติ';
+      const gpuShort = info.gpuName ? ` • ${info.gpuName}` : '';
+      gpuText.textContent = isEn
+        ? `${backend} ${tierUpper} (${modeTag})${gpuShort} • Tap to switch`
+        : `ปรับ${modeTag}: ${backend} ${tierUpper}${gpuShort} • แตะเพื่อเปลี่ยนระดับ`;
     }
   }
 
@@ -492,16 +530,16 @@ function setupMinimalLaunchControls() {
         '.bat-cell, .battery-icon, .bat-shell, .charge-bat, .charge-battery, #chargeBattery, [data-battery-hidden="1"] {',
         '  display: none !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; pointer-events: none !important;',
         '}',
-        '#droneTapZone, #ambientChargeWrap, #btnJumpPortals {',
+        '#droneTapZone, #ambientChargeWrap, #btnJumpPortals, #camDirectorChip, #fpvHudOverlay {',
         '  display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;',
         '}',
-        'body.pearl-gate-active .top-hud, body.pearl-gate-active .chapter-rail, body.pearl-gate-active .lens-telemetry, body.pearl-gate-active #camDirectorChip, body.pearl-gate-active #flightVoiceChip, body.pearl-gate-active .cinema-bar {',
+        'body.pearl-gate-active .top-hud, body.pearl-gate-active .chapter-rail, body.pearl-gate-active .lens-telemetry, body.pearl-gate-active #flightVoiceChip, body.pearl-gate-active .cinema-bar {',
         '  opacity: 0 !important; pointer-events: none !important;',
         '}',
-        'body.prologue-active .top-hud, body.prologue-active .chapter-rail, body.prologue-active .lens-telemetry, body.prologue-active #camDirectorChip, body.prologue-active #flightVoiceChip {',
+        'body.prologue-active .top-hud, body.prologue-active .chapter-rail, body.prologue-active .lens-telemetry, body.prologue-active #flightVoiceChip {',
         '  opacity: 0 !important; pointer-events: none !important;',
         '}',
-        'body.launch-active .top-hud, body.launch-active .chapter-rail, body.launch-active #camDirectorChip, body.launch-active #flightVoiceChip {',
+        'body.launch-active .top-hud, body.launch-active .chapter-rail, body.launch-active #flightVoiceChip {',
         '  opacity: 0 !important; pointer-events: none !important;',
         '}',
         '',
@@ -522,7 +560,7 @@ function setupMinimalLaunchControls() {
         '#pearlCeramicGate.is-gone { display: none !important; }',
         '.pearl-gate-inner {',
         '  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;',
-        '  justify-content: center; gap: clamp(12px, 2.2vh, 22px); width: 100%; max-width: 92vw;',
+        '  justify-content: center; gap: clamp(10px, 2.0vh, 20px); width: 100%; max-width: 92vw;',
         '}',
         '.pearl-kicker {',
         '  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(9.5px, 1.3vmin, 11.5px); font-weight: 600;',
@@ -541,7 +579,7 @@ function setupMinimalLaunchControls() {
         '',
         '#pearlChargeBtn {',
         '  position: relative;',
-        '  width: clamp(144px, 38vmin, 390px); height: clamp(144px, 38vmin, 390px);',
+        '  width: clamp(144px, 36vmin, 370px); height: clamp(144px, 36vmin, 370px);',
         '  aspect-ratio: 1 / 1; flex-shrink: 0; border-radius: 50%; overflow: visible;',
         '  background: rgba(255, 255, 255, 0.86); border: 2px solid rgba(186, 230, 253, 0.72);',
         '  box-shadow: 0 22px 54px -14px rgba(15, 39, 72, 0.16), 0 0 0 8px rgba(186, 230, 253, 0.14), inset 0 2px 10px rgba(255, 255, 255, 0.98);',
@@ -581,7 +619,7 @@ function setupMinimalLaunchControls() {
         '}',
         '#pearlChargeBtn.is-ready #pearlChargeFill { height: 100% !important; }',
         '#pearlChargeBtn.is-ready #pearlChargeText {',
-        '  color: #ffffff; font-size: clamp(66px, 18.5vmin, 190px); font-weight: 700;',
+        '  color: #ffffff; font-size: clamp(64px, 17.5vmin, 180px); font-weight: 700;',
         '  letter-spacing: 0.04em; padding-left: 0.04em;',
         '  text-shadow: 0 6px 26px rgba(3, 105, 161, 0.54), 0 0 34px rgba(224, 242, 254, 0.50);',
         '  animation: pearlGoPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards, pearlTextBreathe 3.6s ease-in-out 0.34s infinite;',
@@ -653,6 +691,19 @@ function setupMinimalLaunchControls() {
         '  50% { transform: scaleY(1.0); opacity: 1.0; }',
         '}',
         '#pearlAudioBadgeText { text-align: left; }',
+        '#pearlGpuBadge {',
+        '  position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 7px;',
+        '  margin-top: -4px; padding: 6px 14px; max-width: min(92vw, 520px); border-radius: 9999px;',
+        '  background: rgba(241, 245, 249, 0.78); border: 1px solid rgba(148, 163, 184, 0.38);',
+        '  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);',
+        '  color: #334155; font-family: "JetBrains Mono", "Anuphan", sans-serif; font-size: clamp(9.5px, 1.25vmin, 11px);',
+        '  font-weight: 500; letter-spacing: 0.03em; cursor: pointer; outline: none;',
+        '  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;',
+        '}',
+        '#pearlGpuBadge:hover { background: rgba(255, 255, 255, 0.94); border-color: rgba(14, 165, 233, 0.55); transform: translateY(-1px); }',
+        '.pearl-gpu-dot { width: 7px; height: 7px; border-radius: 9999px; flex-shrink: 0; background: #0ea5e9; box-shadow: 0 0 8px rgba(14, 165, 233, 0.75); }',
+        '#pearlGpuBadge[data-tier="high"] .pearl-gpu-dot { background: #14b8a6; box-shadow: 0 0 8px rgba(20, 184, 166, 0.75); }',
+        '#pearlGpuBadge[data-tier="eco"] .pearl-gpu-dot { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.75); }',
         '',
         '#pearlGateLangBar {',
         '  position: fixed; top: max(16px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); z-index: 96;',
@@ -696,8 +747,8 @@ function setupMinimalLaunchControls() {
         '#cinemaDayContrastScrim {',
         '  position: fixed; inset: 0; z-index: 38; pointer-events: none; opacity: 0;',
         '  background:',
-        '    linear-gradient(180deg, rgba(6, 15, 32, 0.56) 0%, rgba(6, 15, 32, 0.18) 14%, rgba(6, 15, 32, 0) 28%, rgba(6, 15, 32, 0) 78%, rgba(6, 15, 32, 0.50) 100%),',
-        '    linear-gradient(270deg, rgba(6, 15, 32, 0.34) 0%, rgba(6, 15, 32, 0) 18%);',
+        '    linear-gradient(180deg, rgba(6, 15, 32, 0.54) 0%, rgba(6, 15, 32, 0.16) 14%, rgba(6, 15, 32, 0) 28%, rgba(6, 15, 32, 0) 78%, rgba(6, 15, 32, 0.48) 100%),',
+        '    linear-gradient(270deg, rgba(6, 15, 32, 0.30) 0%, rgba(6, 15, 32, 0) 18%);',
         '  transition: opacity 0.35s ease;',
         '}',
         'body.cinema-active .top-hud .brand-title-line, body.cinema-active #engineTagSub {',
@@ -866,6 +917,10 @@ function setupMinimalLaunchControls() {
             </span>
             <span id="pearlAudioBadgeText">แนะนำเปิดเสียงหรือสวมหูฟัง • เพื่อรับชมพร้อมเสียงบรรยาย</span>
           </div>
+          <button id="pearlGpuBadge" type="button" data-tier="ultra" aria-label="Switch GPU Quality Tier">
+            <span class="pearl-gpu-dot" aria-hidden="true"></span>
+            <span id="pearlGpuBadgeText">กำลังตรวจวัดความแรงการ์ดจอและปรับระดับ WebGPU อัตโนมัติ...</span>
+          </button>
         </div>
       `;
       document.body.appendChild(gate);
@@ -881,6 +936,14 @@ function setupMinimalLaunchControls() {
           }
         });
       });
+
+      const gpuBtn = gate.querySelector('#pearlGpuBadge');
+      if (gpuBtn) {
+        gpuBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          cycleQualityTierManual();
+        });
+      }
 
       const pBtn = gate.querySelector('#pearlChargeBtn');
       if (pBtn) {
@@ -1031,10 +1094,27 @@ function syncAudioBtn() {
 
 function syncQualityBtn() {
   const btn = document.getElementById('btnQuality');
-  if (!btn) return;
-  btn.classList.toggle('is-active', Boolean(state.ultra));
+  const tier = String(state.qualityTier || (state.ultra ? 'ultra' : 'high')).toUpperCase();
   const backend = state.gpuBackend || 'WEBGPU';
-  btn.textContent = state.ultra ? `⚡ ${backend} ULTRA` : `⚡ ${backend} HIGH`;
+  if (btn) {
+    btn.classList.toggle('is-active', tier === 'ULTRA');
+    btn.textContent = `⚡ ${backend} ${tier}`;
+  }
+  syncPearlGateLanguageUI();
+}
+
+function cycleQualityTierManual() {
+  const order = ['ultra', 'high', 'eco'];
+  const curIdx = order.indexOf(state.qualityTier || 'ultra');
+  const nextTier = order[(curIdx + 1) % order.length];
+  state.userOverrodeQuality = true;
+  state.qualityTier = nextTier;
+  state.ultra = nextTier === 'ultra';
+  if (engine && typeof engine.applyQualityProfile === 'function') {
+    engine.applyQualityProfile(nextTier);
+  }
+  syncQualityBtn();
+  showToast(`⚡ ${state.gpuBackend || 'WEBGPU'} ${nextTier.toUpperCase()}`);
 }
 
 function syncTapVoiceHint() {
@@ -1350,11 +1430,11 @@ function updateFsoLaunchTelemetry(stage, u) {
 
   if (stage === 'adaptive_optics_pat') {
     lensStr = 'ADAPTIVE OPTICS (DM-19) • PAT µRAD LOCK';
-    altStr = 'OGS OBSERVATORY • FAST STEERING MIRRORS';
+    altStr = 'OGS OBSERVATORY • CONCAVE PRIMARY MIRROR';
   } else if (stage === 'fso_uplink_ascent') {
     const km = Math.round(5 + clamp01((u - 0.34) / 0.205) * 403);
     lensStr = 'PURE 1,550 NM FSO LASER • PAT BEACON';
-    altStr = `ALT ${km} KM • 200 GBPS → 27,000 KM/H LEO`;
+    altStr = `ALT ${km} KM • 200 GBPS → LEO GATEWAY`;
   } else if (stage === 'oisl_datacenter') {
     lensStr = 'OISL INTER-SATELLITE MESH • SPACE DATA CENTER';
     altStr = 'LEO 408 KM • MODULAR COMPUTE VAULT';
@@ -1947,11 +2027,7 @@ function bindEvents() {
   });
 
   bindClick('btnQuality', () => {
-    if (!engine) return;
-    const nextUltra = !state.ultra;
-    engine.applyQualityProfile(nextUltra);
-    syncQualityBtn();
-    showToast(nextUltra ? `⚡ ${state.gpuBackend} ULTRA` : `⚡ ${state.gpuBackend} HIGH`);
+    cycleQualityTierManual();
   });
 
   bindClick('btnLang', () => {
@@ -2011,7 +2087,7 @@ function bindEvents() {
 }
 
 // ============================================================================
-// 8. MASTER 60–120 FPS WEBGPU ULTRA ANIMATION LOOP
+// 8. MASTER 60–120 FPS WEBGPU ULTRA ANIMATION LOOP (PURE 1,550 NM FSO + EVEREST)
 // ============================================================================
 function animateLoop(nowMs) {
   if (isDisposed) return;
@@ -2030,7 +2106,7 @@ function animateLoop(nowMs) {
   state.smoothMouseX += (state.mouseX - state.smoothMouseX) * mouseAlpha;
   state.smoothMouseY += (state.mouseY - state.smoothMouseY) * mouseAlpha;
 
-  // Live FPS Counter
+  // Live FPS Counter & Auto-Governor Tier Sync
   state.fpsFrames += 1;
   state.fpsAccum += rawDt;
   if (state.fpsAccum >= 0.65) {
@@ -2039,6 +2115,14 @@ function animateLoop(nowMs) {
     state.fpsAccum = 0.0;
     const fpsEl = document.getElementById('fpsReadout');
     if (fpsEl) fpsEl.textContent = `${state.fpsDisplay} FPS`;
+    if (engine && typeof engine.getQualityTier === 'function') {
+      const liveTier = engine.getQualityTier();
+      if (liveTier && liveTier !== state.qualityTier) {
+        state.qualityTier = liveTier;
+        state.ultra = liveTier === 'ultra';
+        syncQualityBtn();
+      }
+    }
   }
 
   // PHASE 0: SATIN PEARL CERAMIC OPENING GATE
@@ -2067,7 +2151,7 @@ function animateLoop(nowMs) {
         }
       }
     } else if (state.prologueDissolvePhase === 'in') {
-      const DISSOLVE_IN_SEC = 1.20;
+      const DISSOLVE_IN_SEC = 1.25;
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / DISSOLVE_IN_SEC);
       const easeIn = quinticEase(state.prologueDissolveT);
       setSeamlessDissolveVisual(easeIn, easeIn * 0.14, easeIn * 14.0);
@@ -2078,7 +2162,7 @@ function animateLoop(nowMs) {
     return;
   }
 
-  // PHASE A1: OGS OBSERVATORY IDLE FALLBACK
+  // PHASE A1: GROUNDED OGS PEAK IDLE (DIRECT FALLBACK)
   if (state.phase === 'studio_idle') {
     const idlePose = camDirector.updateIdleFrame(t);
     drone.updateIdlePose({
@@ -2098,26 +2182,23 @@ function animateLoop(nowMs) {
     diamondPortal.updateIdle();
     engine.updateActLighting({
       dronePos: idlePose.dronePos,
-      sunsetStr: 0.72,
+      sunsetStr: 0.78,
       auroraEnv: 0.0,
       spaceMode: 0.0,
       reentryHeat: 0.0,
-      darkFactor: 0.08
+      darkFactor: 0.05
     });
-    engine.renderFrame({ darkFactor: 0.08, auroraEnv: 0.0, warmGrade: 0.72 });
+    engine.renderFrame({ darkFactor: 0.05, auroraEnv: 0.0, warmGrade: 0.78 });
     return;
   }
 
-  // PHASE A2: 34.0s PURE 1,550 NM FSO SPACE TELECOM ACT:
-  //   Fiber Backbone -> Adaptive Optics (DM-19) & PAT -> OGS Observatory Telescope ->
-  //   1,550 nm Laser Uplink -> All-Optical Gateway -> OISL -> Modular Space Data Center ->
-  //   Volumetric Real-Fire Return Downlink plunging toward Mount Everest!
+  // PHASE A2: 34.0s PURE 1,550 NM FSO SPACE TELECOM & VOLUMETRIC REAL-FIRE RETURN
   if (state.phase === 'orbital_takeoff') {
     if (state.prologueDissolvePhase === 'hold') {
       const HOLD_SEC = 0.34;
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / HOLD_SEC);
       const toneShift = 0.14 + quinticEase(state.prologueDissolveT) * 0.42;
-      setSeamlessDissolveVisual(1.0, toneShift, 14.0);
+      setSeamlessDissolveVisual(1.0, toneShift, 12.0);
       if (state.prologueDissolveT >= 1.0) {
         state.prologueDissolvePhase = 'out';
         state.prologueDissolveT = 0.0;
@@ -2127,11 +2208,10 @@ function animateLoop(nowMs) {
       state.prologueDissolveT = Math.min(1.0, state.prologueDissolveT + dt / DISSOLVE_OUT_SEC);
       const revealEase = quinticEase(state.prologueDissolveT);
       const remainingOp = 1.0 - revealEase;
-      setSeamlessDissolveVisual(remainingOp, 0.56, remainingOp * 14.0);
-      state.takeoffClock += dt * 0.45;
+      setSeamlessDissolveVisual(remainingOp, 0.56 * remainingOp, remainingOp * 12.0);
       if (state.prologueDissolveT >= 1.0) {
         state.prologueDissolvePhase = 'none';
-        setSeamlessDissolveVisual(0.0, 0.56, 0.0);
+        setSeamlessDissolveVisual(0.0, 0.0, 0.0);
       }
     } else {
       state.takeoffClock += dt;
@@ -2144,23 +2224,20 @@ function animateLoop(nowMs) {
       state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.65);
     }
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
-
-    // Update live FSO Telecom Stage Telemetry
     updateFsoLaunchTelemetry(takeoffData.takeoffStage, u);
 
-    // Start 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") as 1,550 nm FSO Uplink climbs to LEO
+    // Trigger 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") right as 1,550 nm FSO Uplink climbs to orbit
     if (u >= 0.36 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
 
-    // Crossfade into 124 BPM Apple Keynote BGM as Volumetric Real-Fire Return reaches Everest
+    // Crossfade smoothly into 124 BPM Everest Keynote BGM during Volumetric Real-Fire Re-Entry
     if (u >= 0.84 && !state.everestBgmStarted && state.audioOn) {
       state.everestBgmStarted = true;
       audio?.startEverestKeynoteBgm?.();
     }
 
-    // Photonic Return Comet (hidden cleanly until Stage 5 Volumetric Return Plunge!)
     drone.updateTakeoffPose({
       dt,
       t,
@@ -2185,7 +2262,6 @@ function animateLoop(nowMs) {
       snowWindIntensity: takeoffData.snowWindIntensity,
       cloudBreach: takeoffData.cloudBreach,
       spaceFade: takeoffData.spaceFade,
-      // Explicit Pure 1,550 nm FSO Space Telecom Envelopes
       fiberPower: takeoffData.fiberPower,
       aoPatPower: takeoffData.aoPatPower,
       modPower: takeoffData.modPower,
@@ -2204,24 +2280,24 @@ function animateLoop(nowMs) {
 
     audio?.updateOrbitalLaunchAudio?.(takeoffData);
 
-    // Altitude-driven lighting: Alpine daylight at Ground OGS -> Crisp Vacuum Sun in LEO Orbit!
-    const spaceModeAmt =
+    const camSpace =
       typeof takeoffData.cameraSpaceMode === 'number'
         ? takeoffData.cameraSpaceMode
         : takeoffData.spaceFade;
+
     engine.updateActLighting({
       dronePos: takeoffData.dronePos,
-      sunsetStr: 1.0 - spaceModeAmt * 0.76,
+      sunsetStr: 1.0 - camSpace * 0.78,
       auroraEnv: 0.0,
-      spaceMode: spaceModeAmt,
+      spaceMode: camSpace,
       reentryHeat: takeoffData.reentryHeat,
-      darkFactor: spaceModeAmt * 0.24
+      darkFactor: camSpace * 0.24
     });
 
     engine.renderFrame({
-      darkFactor: spaceModeAmt * 0.24,
+      darkFactor: camSpace * 0.24,
       auroraEnv: 0.0,
-      warmGrade: 0.14 + (1.0 - spaceModeAmt) * 0.78
+      warmGrade: 0.12 + (1.0 - camSpace) * 0.88
     });
 
     if (u >= 1.0) {
@@ -2230,8 +2306,8 @@ function animateLoop(nowMs) {
     return;
   }
 
-  // PHASE B: MOUNT EVEREST PHOTONIC RETURN BEAM -> 5 GIANT 3D ALPINE SNOW TITLES ->
-  //          AURORA -> DIAMOND CRYSTAL HEART COLLISION -> 05 SPATIAL PORTALS CHAMBER
+  // PHASE B: MOUNT EVEREST GOOGLE EARTH LASER SWEEP -> 5 CLEAR OPTICAL GLASS 3D TITLES
+  //          -> SEAMLESS HORIZON DISSOLVE -> DIAMOND CRYSTAL HEART -> 05 SPATIAL PORTALS
   state.cinemaElapsed += dt;
 
   if (state.autoFly && state.targetProgress < 1.0) {
@@ -2269,12 +2345,13 @@ function animateLoop(nowMs) {
     }
   });
 
+  // Silky quintic sky-transition envelopes aligned with early Everest horizon fade
   const sunsetStr = 1.0 - quinticEase(clamp01((p - 0.16) / 0.24));
   const cobaltStr =
-    quinticEase(clamp01((p - 0.16) / 0.20)) * (1.0 - quinticEase(clamp01((p - 0.47) / 0.15)));
-  const auroraIn = quinticEase(clamp01((p - 0.51) / 0.15));
-  const auroraEnv = auroraIn * (1.0 - quinticEase(clamp01((p - 0.78) / 0.15))) * 0.76;
-  const darkFactor = quinticEase(clamp01((p - 0.51) / 0.21));
+    quinticEase(clamp01((p - 0.16) / 0.20)) * (1.0 - quinticEase(clamp01((p - 0.46) / 0.15)));
+  const auroraIn = quinticEase(clamp01((p - 0.49) / 0.15));
+  const auroraEnv = auroraIn * (1.0 - quinticEase(clamp01((p - 0.78) / 0.15))) * 0.80;
+  const darkFactor = quinticEase(clamp01((p - 0.49) / 0.20));
 
   const carryRaw = clamp01((p - 0.805) / 0.175);
   const carryEase = carryRaw * carryRaw * (3.0 - 2.0 * carryRaw);
@@ -2282,7 +2359,6 @@ function animateLoop(nowMs) {
 
   spaceWorld.updateCinema();
 
-  // Pure 1,550 nm Photonic Return Comet slicing through Everest & colliding into the Diamond Heart
   drone.updateCinemaPose({
     dt,
     t,
@@ -2295,11 +2371,9 @@ function animateLoop(nowMs) {
     camPos: cinemaFrame.camPos,
     scrollVel: state.scrollVel,
     auroraEnv,
-    airbrakeDeploy: cinemaFrame.airbrakeDeploy,
     snowWindIntensity: cinemaFrame.snowWindIntensity
   });
 
-  // Pass Photonic Return Beam 3D position so the 5 Giant 3D Snow Titles burst into spindrift!
   everest.updateCinema({
     t,
     p,
@@ -2329,7 +2403,7 @@ function animateLoop(nowMs) {
     p,
     state.scrollVel,
     cinemaFrame.showFlyingDrone && p < 0.72,
-    cinemaFrame.airbrakeDeploy,
+    0.0,
     cinemaFrame.snowWindIntensity
   );
 
@@ -2361,14 +2435,10 @@ function animateLoop(nowMs) {
 }
 
 // ============================================================================
-// 9. NON-BLOCKING BACKGROUND WEBGPU PIPELINE WARMUP
+// 9. NON-BLOCKING BACKGROUND WEBGPU PIPELINE WARMUP & PC/MOBILE BENCHMARK
 // ============================================================================
 function scheduleBackgroundPipelineWarmup(targetEngine) {
   if (!targetEngine || !targetEngine.renderer) return;
-  const isMobile =
-    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
-    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
-  if (isMobile) return;
 
   const { camera } = targetEngine;
   const runWarmup = async () => {
@@ -2376,39 +2446,71 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
 
     const savedPos = camera.position.clone();
     const savedQuat = camera.quaternion.clone();
+    const frameTimesMs = [];
+
+    const timedWarmupShot = (pos, look, renderOpts) => {
+      camera.position.set(pos[0], pos[1], pos[2]);
+      camera.lookAt(look[0], look[1], look[2]);
+      camera.updateMatrixWorld();
+      const t0 = performance.now();
+      targetEngine.renderFrame(renderOpts);
+      const elapsed = performance.now() - t0;
+      if (Number.isFinite(elapsed) && elapsed > 0 && elapsed < 1000) {
+        frameTimesMs.push(elapsed);
+      }
+    };
+
     try {
       // 1. Warm up Mount Everest & Paper Prologue viewpoint
-      camera.position.set(1.2, 18.2, 92.0);
-      camera.lookAt(0.0, 15.6, 54.0);
-      camera.updateMatrixWorld();
-      targetEngine.renderFrame({ darkFactor: 0.0, auroraEnv: 0.0, warmGrade: 1.0 });
+      timedWarmupShot([1.2, 18.2, 92.0], [0.0, 15.6, 54.0], {
+        darkFactor: 0.0,
+        auroraEnv: 0.0,
+        warmGrade: 1.0
+      });
 
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 2. Warm up Grounded OGS Observatory & Adaptive Optics Lab viewpoint
-      camera.position.set(16.0, 8.0, 146.0);
-      camera.lookAt(0.0, -2.0, 122.0);
-      camera.updateMatrixWorld();
-      targetEngine.renderFrame({ darkFactor: 0.05, auroraEnv: 0.0, warmGrade: 0.80 });
+      // 2. Warm up Elevated Alpine OGS Observatory & Adaptive Optics Lab viewpoint (y = 14.5)
+      timedWarmupShot([16.0, 26.0, 146.0], [0.0, 16.5, 122.0], {
+        darkFactor: 0.05,
+        auroraEnv: 0.0,
+        warmGrade: 0.80
+      });
 
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 3. Warm up LEO Space Data Center & OISL viewpoint
-      camera.position.set(0.0, 166.0, 152.0);
-      camera.lookAt(14.0, 160.0, 116.0);
-      camera.updateMatrixWorld();
-      targetEngine.renderFrame({ darkFactor: 0.24, auroraEnv: 0.0, warmGrade: 0.08 });
+      // 3. Warm up LEO Space Data Center & OISL viewpoint (steady-state frame measurement)
+      timedWarmupShot([0.0, 166.0, 154.0], [16.0, 160.0, 116.0], {
+        darkFactor: 0.24,
+        auroraEnv: 0.0,
+        warmGrade: 0.08
+      });
 
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 4. Warm up Diamond Heart & Aurora viewpoint
-      camera.position.set(0.0, 15.2, -130.0);
-      camera.lookAt(0.0, 14.2, -148.0);
-      camera.updateMatrixWorld();
-      targetEngine.renderFrame({ darkFactor: 0.85, auroraEnv: 0.75, warmGrade: 0.0 });
+      // 4. Warm up Diamond Heart & Aurora viewpoint (steady-state frame measurement)
+      timedWarmupShot([0.0, 15.2, -130.0], [0.0, 14.2, -148.0], {
+        darkFactor: 0.85,
+        auroraEnv: 0.75,
+        warmGrade: 0.0
+      });
+
+      // Apply real GPU micro-benchmark auto-tuning for BOTH PC & Smartphone using shots 3 & 4
+      if (
+        !state.userOverrodeQuality &&
+        frameTimesMs.length >= 3 &&
+        typeof targetEngine.applyBenchmarkAdjustment === 'function'
+      ) {
+        const steadyShots = frameTimesMs.slice(2);
+        const avgSteadyMs = steadyShots.reduce((a, b) => a + b, 0) / steadyShots.length;
+        const adjustedTier = targetEngine.applyBenchmarkAdjustment(avgSteadyMs);
+        state.qualityTier = adjustedTier;
+        state.ultra = adjustedTier === 'ultra';
+        syncQualityBtn();
+      }
     } catch (err) {
       console.warn('[organ cloud 2.0] Background WebGPU warmup notice:', err);
     } finally {
@@ -2524,6 +2626,24 @@ async function bootPortalEngine() {
 
     applyLanguageTexts();
     bindEvents();
+
+    bootStep = 'init:gpu-autodetect';
+    if (typeof rendererMod.detectDevicePerformanceTier === 'function') {
+      try {
+        const gpuProfile = await rendererMod.detectDevicePerformanceTier();
+        state.deviceTierInfo = gpuProfile;
+        state.detectedTier = gpuProfile.tier;
+        if (!state.userOverrodeQuality) {
+          state.qualityTier = gpuProfile.tier;
+          state.ultra = gpuProfile.tier === 'ultra';
+        }
+        state.gpuBackend = gpuProfile.hasWebGPU ? 'WEBGPU' : 'WEBGL2';
+        syncQualityBtn();
+      } catch (detErr) {
+        console.warn('[organ cloud 2.0] GPU auto-detect notice:', detErr);
+      }
+    }
+    state.bootTargetProgress = 0.60;
 
     bootStep = 'init:renderer';
     engine = await rendererMod.createWebGPUUltraEngine({ hostEl, state });
