@@ -295,22 +295,27 @@ export function createCameraDirector({
 
   // --------------------------------------------------------------------------
   // PHASE 1: 1989 ORIGAMI PAPER AIRPLANE PROLOGUE OVER MOUNT EVEREST
-  //          (Balanced climb angle keeps Everest peaks & sunlit clouds in view!)
+  //          (True Aerodynamic Velocity-Tangent Glide + Natural Turn Banking)
   // --------------------------------------------------------------------------
   function evalPaperTrajectory(uVal, portraitT, outVec, extraSec = 0.0) {
-    const uC = clamp01(uVal);
+    // Allow slight forward extrapolation past 1.0 so velocity tangent never kinks at u = 1.0
+    const uUnclamped = Math.max(0.0, Math.min(1.08, Number(uVal) || 0.0));
+    const uC = clamp01(uUnclamped);
+    const overU = Math.max(0.0, uUnclamped - 1.0);
     const soarT = smoother01((uC - 0.56) / 0.42);
-    const splineT = Math.min(0.90, 0.08 + uC * 0.62 + extraSec * 0.032);
+    const splineT = Math.min(0.96, 0.08 + uUnclamped * 0.62 + extraSec * 0.032);
     paperEverestSpline.getPointAt(splineT, tmpV1);
 
-    const swayPhase = uC * Math.PI * 2.8 + extraSec * 0.48;
-    const calmSwayX = Math.sin(swayPhase) * (2.55 - portraitT * 0.85) * (1.0 - soarT * 0.60);
+    const swayPhase = uUnclamped * Math.PI * 2.4 + extraSec * 0.46;
+    const calmSwayX = Math.sin(swayPhase) * (2.65 - portraitT * 0.85) * (1.0 - soarT * 0.52);
     const stormSpiralX =
-      Math.sin(soarT * Math.PI * 1.4 + extraSec * 0.55) * (2.0 + soarT * 1.35) * soarT;
+      Math.sin(soarT * Math.PI * 1.25 + (extraSec + overU * 8.0) * 0.48) *
+      (1.8 + soarT * 1.15) *
+      soarT;
 
-    const calmBobY = Math.sin(uC * Math.PI * 4.2 + extraSec * 1.1) * 0.42 * (1.0 - soarT * 0.72);
-    // Moderated climb (+22m instead of +38m) keeps Everest peaks & clouds richly framed below!
-    const stormClimbY = Math.pow(soarT, 1.48) * 22.0 + extraSec * 2.6;
+    const calmBobY = Math.sin(uUnclamped * Math.PI * 3.6 + extraSec * 1.0) * 0.36 * (1.0 - soarT * 0.68);
+    // Smooth thermal lift keeping Everest peaks & sunlit clouds richly framed below
+    const stormClimbY = Math.pow(soarT, 1.48) * 22.0 + (extraSec + overU * 10.6) * 2.5;
 
     outVec.set(
       tmpV1.x + calmSwayX + stormSpiralX,
@@ -331,26 +336,30 @@ export function createCameraDirector({
     const stormWhiteout = smoother01((u - 0.82) / 0.18) * 0.28;
 
     evalPaperTrajectory(u, portraitT, paperWorldPos, extra);
-    const uAhead = Math.min(1.0, u + 0.020);
-    const extraAhead = u >= 0.985 ? extra + 0.24 : extra;
+    // Unclamped finite-difference tangent so nose always points straight along instantaneous airflow!
+    const uAhead = u + 0.014;
+    const extraAhead = u >= 0.99 ? extra + 0.16 : extra;
     evalPaperTrajectory(uAhead, portraitT, paperLookPos, extraAhead);
 
-    const latSlope =
-      (paperLookPos.x - paperWorldPos.x) /
-      Math.max(0.012, uAhead - u + (extraAhead - extra) * 0.08);
-    const calmBank = Math.max(-0.34, Math.min(0.34, -latSlope * 0.026));
+    // True aerodynamic banking INTO the turn (positive rotateZ = right bank when turning +X / screen-right)
+    const dX = paperLookPos.x - paperWorldPos.x;
+    const dZ = Math.max(0.25, Math.abs(paperLookPos.z - paperWorldPos.z));
+    const headingRatio = dX / dZ;
+    const calmBank = Math.max(-0.44, Math.min(0.44, headingRatio * 1.55));
     const gustWaveRoll =
-      blizzardIn * (Math.sin(t * 4.1) * 0.052 + Math.cos(t * 6.4) * 0.028 + soarT * 0.14);
-    const targetPaperRoll = calmBank * (1.0 - soarT * 0.40) + gustWaveRoll;
+      blizzardIn * (Math.sin(t * 3.1) * 0.042 + Math.cos(t * 5.0) * 0.022);
+    const targetPaperRoll = calmBank + gustWaveRoll;
+
+    // Negative rotateX pitches nose gently UP (+Angle of Attack) riding the thermal updraft!
     const targetPaperPitch =
-      0.045 + Math.sin(t * 1.9) * 0.020 * (1.0 - blizzardIn * 0.6) + soarT * 0.18;
+      -(0.032 + soarT * 0.055 + Math.sin(t * 1.7) * 0.012 * (1.0 - blizzardIn * 0.5));
 
     if (u <= 0.004) {
       smoothPaperRoll = targetPaperRoll;
       smoothPaperPitch = targetPaperPitch;
     } else {
-      smoothPaperRoll += (targetPaperRoll - smoothPaperRoll) * 0.10;
-      smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * 0.10;
+      smoothPaperRoll += (targetPaperRoll - smoothPaperRoll) * 0.085;
+      smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * 0.085;
     }
 
     const sideSweep =
@@ -358,7 +367,6 @@ export function createCameraDirector({
       (1.65 - portraitT * 0.48) *
       (1.0 - soarT * 0.58);
     const trailBack = 4.65 + portraitT * 1.45 + soarT * 4.0 + extra * 0.42;
-    // Stay gently elevated so camera never points into an empty flat sky box!
     const camElevOffset = 0.88 - soarT * 2.15 - extra * 0.24 + Math.sin(t * 0.8) * 0.10;
 
     paperCamPos.set(
