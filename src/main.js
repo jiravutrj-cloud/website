@@ -29,7 +29,7 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 08:42';
+const BUILD_TAG = 'BUILD 08:48';
 const MODULE_CACHE_VER = '?v=20261225-0842';
 const PAPER_PROLOGUE_DURATION = 11.4;
 
@@ -395,15 +395,21 @@ function startPearlGateChargeLoop() {
   let lastTs = performance.now();
   const tick = (now) => {
     if (state.phase !== 'pearl_gate') return;
-    const dt = Math.min(0.05, Math.max(0.004, (now - lastTs) * 0.001));
+    const dt = Math.min(0.08, Math.max(0.004, (now - lastTs) * 0.001));
     lastTs = now;
 
-    // Follow real boot milestones smoothly up to 96% (zero artificial 86% stall!),
-    // then sweep briskly to 100% -> Large Breathing GO Circle when engineReady flips true!
-    const cap = state.engineReady ? 1.0 : Math.min(0.96, state.bootTargetProgress);
-    const rate = state.engineReady ? 1.45 : 0.72;
+    // Track real module/GPU boot milestones immediately with zero artificial slowdown,
+    // then sweep briskly to 100% -> Large Breathing GO Circle the instant engineReady is true!
+    const cap = state.engineReady ? 1.0 : Math.min(0.97, state.bootTargetProgress);
     if (state.chargeProgress < cap) {
-      state.chargeProgress = Math.min(cap, state.chargeProgress + dt * rate);
+      const gap = cap - state.chargeProgress;
+      const step = state.engineReady
+        ? Math.max(dt * 4.2, gap * (1.0 - Math.exp(-dt * 20.0)))
+        : Math.max(dt * 1.45, gap * (1.0 - Math.exp(-dt * 14.0)));
+      state.chargeProgress = Math.min(cap, state.chargeProgress + step);
+      if (state.engineReady && state.chargeProgress >= 0.992) {
+        state.chargeProgress = 1.0;
+      }
     }
     updateAmbientChargeUI(state.chargeProgress);
 
@@ -570,7 +576,16 @@ function setupMinimalLaunchControls() {
         '  box-shadow: 0 18px 42px -14px rgba(15, 39, 72, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);',
         '  cursor: default; outline: none; padding: 0; display: flex; align-items: center; justify-content: center;',
         '  will-change: transform, width, height, box-shadow;',
-        '  transition: width 0.82s cubic-bezier(0.22, 1, 0.36, 1), height 0.82s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease, border-color 0.5s ease;',
+        '  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1), height 0.62s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, border-color 0.42s ease;',
+        '}',
+        '.pearl-charge-clip {',
+        '  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 1; pointer-events: none;',
+        '}',
+        '#pearlChargeFill {',
+        '  position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: inherit;',
+        '  background: linear-gradient(90deg, rgba(186, 230, 253, 0.55) 0%, rgba(56, 189, 248, 0.72) 55%, rgba(45, 212, 191, 0.84) 100%);',
+        '  box-shadow: 0 0 26px rgba(56, 189, 248, 0.55);',
+        '  transition: width 0.06s ease-out, opacity 0.32s ease;',
         '}',
         '.pearl-charge-clip {',
         '  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 1; pointer-events: none;',
@@ -2200,10 +2215,23 @@ async function bootPortalEngine() {
 
     // Immediate UI setup: mounts ORIGINAL Pearl Ceramic Gate & frameless ข้าม / SKIP button
     setupMinimalLaunchControls();
-    state.bootTargetProgress = 0.24;
+    state.bootTargetProgress = 0.14;
 
-    // Parallel Burst Import: downloads ALL modules concurrently instead of a 9-step waterfall!
+    // Parallel Burst Import with per-module real-time progress ticks (0.14 -> 0.50)
+    // so the bar climbs smoothly as each ES module arrives instead of waiting for all 9!
     bootStep = 'import:parallel-modules';
+    let loadedMods = 0;
+    const totalMods = 9;
+    const trackImport = (promise) =>
+      promise.then((mod) => {
+        loadedMods += 1;
+        state.bootTargetProgress = Math.max(
+          state.bootTargetProgress,
+          0.14 + (loadedMods / totalMods) * 0.36
+        );
+        return mod;
+      });
+
     const [
       threeMod,
       configMod,
@@ -2215,22 +2243,24 @@ async function bootPortalEngine() {
       diamondMod,
       audioMod
     ] = await Promise.all([
-      import('three/webgpu'),
-      import(`./config.js${MODULE_CACHE_VER}`),
-      import(`./engine/renderer.js${MODULE_CACHE_VER}`),
-      import(`./engine/cameraDirector.js${MODULE_CACHE_VER}`),
-      import(`./world/spaceDataCenter.js${MODULE_CACHE_VER}`),
-      import(`./world/droneAero.js${MODULE_CACHE_VER}`),
-      import(`./world/everestWorld.js${MODULE_CACHE_VER}`),
-      import(`./world/diamondPortal.js${MODULE_CACHE_VER}`),
-      import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`).catch((audioImportErr) => {
-        console.warn('[organ cloud 2.0] Non-fatal audio module import warning:', audioImportErr);
-        return null;
-      })
+      trackImport(import('three/webgpu')),
+      trackImport(import(`./config.js${MODULE_CACHE_VER}`)),
+      trackImport(import(`./engine/renderer.js${MODULE_CACHE_VER}`)),
+      trackImport(import(`./engine/cameraDirector.js${MODULE_CACHE_VER}`)),
+      trackImport(import(`./world/spaceDataCenter.js${MODULE_CACHE_VER}`)),
+      trackImport(import(`./world/droneAero.js${MODULE_CACHE_VER}`)),
+      trackImport(import(`./world/everestWorld.js${MODULE_CACHE_VER}`)),
+      trackImport(import(`./world/diamondPortal.js${MODULE_CACHE_VER}`)),
+      trackImport(
+        import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`).catch((audioImportErr) => {
+          console.warn('[organ cloud 2.0] Non-fatal audio module import warning:', audioImportErr);
+          return null;
+        })
+      )
     ]);
 
     THREE = threeMod;
-    state.bootTargetProgress = 0.44;
+    state.bootTargetProgress = 0.52;
     await yieldFrame();
 
     ENGINE_CONFIG = configMod.ENGINE_CONFIG || ENGINE_CONFIG;
