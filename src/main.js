@@ -6,8 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60–120 FPS Loop)
- * Build   : BUILD 17:15 (100% Full Code — Pure 1,550 nm FSO Photonic Audio
- *           Cache Sync + PC & Smartphone GO-Gate GPU Auto-Detect + Clear Glass)
+ * Build   : BUILD 18:00 (100% Full Code — Option 2: Unbroken 29.25° Grazing
+ *           Descent through Earth's 5 Atmospheric Layers -> Diamond Heart +
+ *           Pure FSO Photonic Audio + PC/Smartphone GO-Gate GPU Auto-Detect)
  * Purpose : Complete zero-deadlock parallel bootstrapper orchestrating:
  *             • Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate with Locked
  *               1:1 Perfect Circle GO Orb, Silent Headphone Detector & Proactive
@@ -20,18 +21,23 @@
  *                 1. Elevated Ridge-Clearing Sweep over Medical Hub & 1,550 nm
  *                    Optical Fiber Backbone -> Alpine OGS Peak (y = 14.5)
  *                 2. Glass-Walled Adaptive Optics (19-Segment Deformable Mirror
- *                    + Wavefront Sensor) & PAT (Fast Steering Mirrors) -> Open
- *                    Clamshell OGS Observatory Concave Primary Mirror Telescope
- *                 3. PAT Acquisition Beacon + WebGPU TSL 3D Volumetric 1,550 nm
+ *                    + Wavefront Sensor) & PAT -> Open Clamshell OGS Dome
+ *                 3. Emerald PAT Beacon + WebGPU TSL 3D Volumetric 1,550 nm
  *                    Optical Uplink -> LEO Gateway Satellite
- *                 4. OISL Inter-Satellite Mesh -> Wide Unobstructed Framing of
- *                    Realistic Modular LEO Space Data Center (no floating heart)
- *                 5. Volumetric Real-Fire Return Downlink plunging back into
- *                    Mount Everest airspace (with Ground OGS cleanly hidden!)
- *             • Mount Everest Google Earth Level-B Laser Return Flight piercing
- *               all 5 Style-01 Pure Clear Sunlit Optical Glass 3D Titles ->
- *               smooth horizon dissolve -> Brilliant-Cut Diamond Crystal Heart
- *               Collision -> Clean Apple VisionOS 05 Spatial Portals!
+ *                 4. OISL Inter-Satellite Mesh -> Realistic Modular LEO Space
+ *                    Data Center
+ *                 5. Collinear 29.25° Grazing Return Launch straight from Space
+ *                    Data Center Turret into Layer 1 (Exosphere)
+ *             • Continuous 29.25° Grazing Descent through Earth's 5 Atmospheric
+ *               Layers (each displaying its Style-01 Pure Clear Optical Glass
+ *               3D Title along one unbroken optical ray):
+ *                 Layer 1 — EXOSPHERE    (500 km): "ORGAN CLOUD 2.0"
+ *                 Layer 2 — THERMOSPHERE (240 km): "WEBSITE" (Polar Aurora)
+ *                 Layer 3 — MESOSPHERE   ( 72 km): "ANATOMY" (1,800°C Fire)
+ *                 Layer 4 — STRATOSPHERE ( 28 km): "AI SKILL LAB" (Ozone/Everest)
+ *                 Layer 5 — TROPOSPHERE  (8.8 km): "PROGRAM" (Cloud Deck)
+ *                 Impact  — FINAL CORE   (p=0.706): Diamond Crystal Heart ->
+ *                           Clean Apple VisionOS Spatial Portals!
  * ============================================================================
  */
 
@@ -41,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 17:15';
-const MODULE_CACHE_VER = '?v=20261225-1715';
+const BUILD_TAG = 'BUILD 18:00';
+const MODULE_CACHE_VER = '?v=20261225-1800';
 const PAPER_PROLOGUE_DURATION = 11.2;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 
@@ -92,7 +98,7 @@ let paperPrologue = null;
 let rafId = 0;
 let lastFrameMs = 0;
 let smoothDt = 0.016;
-let smoothCruiseSpeed = 0.023;
+let smoothCruiseSpeed = 0.022;
 let toastTimer = null;
 let eventsBound = false;
 let headphoneObserverBound = false;
@@ -159,7 +165,7 @@ const state = {
   prologueVoiceFinished: false,
   prologueAutoplayBlocked: false,
 
-  // 34.0s Pure 1,550 nm FSO Space Telecom & Volumetric Return State
+  // 34.0s Pure 1,550 nm FSO Space Telecom & 29.25° Grazing Launch State
   takeoffClock: 0.0,
   takeoffDuration: ORBITAL_TAKEOFF_DURATION,
   cutMistFade: 0.0,
@@ -168,14 +174,14 @@ const state = {
   everestBgmStarted: false,
   everestWelcomeStarted: false,
 
-  // Mount Everest Return Beam Flight & Diamond Heart State
+  // 5-Layer Atmospheric Grazing Descent & Diamond Heart State
   progress: 0.0,
   midProgress: 0.0,
   targetProgress: 0.0,
   scrollVel: 0.0,
   cinemaElapsed: 0.0,
-  activeShot: 'laser_sweep',
-  lastShot: 'laser_sweep',
+  activeShot: 'atmo_descent',
+  lastShot: 'atmo_descent',
   camMode: 'auto',
   fpvBlend: 0.0,
   impactTriggered: false,
@@ -312,11 +318,11 @@ function syncPearlGateLanguageUI() {
   if (hint) {
     hint.textContent = state.chargeReady
       ? isEn
-        ? 'TAP GO TO LAUNCH 1,550 NM FSO EXPERIENCE WITH FULL AUDIO'
-        : 'แตะ GO เพื่อเปิดระบบเสียงและเริ่มการเชื่อมต่อแสงอวกาศ'
+        ? 'TAP GO TO LAUNCH 1,550 NM FSO & 5-LAYER ATMOSPHERE EXPERIENCE'
+        : 'แตะ GO เพื่อเปิดระบบเสียงและเริ่มการเดินทางผ่าน 5 ชั้นบรรยากาศ'
       : isEn
-        ? 'CALIBRATING 1,550 NM FSO OPTICAL LINK • PREPARING IMAX 3D WORLD'
-        : 'กำลังปรับเทียบลำแสงเลเซอร์ 1,550 nm FSO • เตรียมฉาก 3 มิติและระบบเสียง';
+        ? 'CALIBRATING 1,550 NM FSO OPTICAL LINK • PREPARING 5 ATMOSPHERIC LAYERS'
+        : 'กำลังปรับเทียบลำแสงเลเซอร์ 1,550 nm FSO • เตรียมฉาก 5 ชั้นบรรยากาศและระบบเสียง';
   }
 
   const audioBadge = document.getElementById('pearlAudioBadge');
@@ -335,7 +341,6 @@ function syncPearlGateLanguageUI() {
     }
   }
 
-  // Sync live Auto-Detected PC & Smartphone WebGPU Tier Pill on the GO Gate
   const gpuPill = document.getElementById('pearlGpuBadge');
   const gpuText = document.getElementById('pearlGpuBadgeText');
   if (gpuPill && gpuText) {
@@ -903,7 +908,7 @@ function setupMinimalLaunchControls() {
             <span class="pearl-charge-clip"><span id="pearlChargeFill"></span></span>
             <span id="pearlChargeText">0%</span>
           </button>
-          <div id="pearlChargeHint">กำลังปรับเทียบลำแสงเลเซอร์ 1,550 nm FSO • เตรียมฉาก 3 มิติและระบบเสียง</div>
+          <div id="pearlChargeHint">กำลังปรับเทียบลำแสงเลเซอร์ 1,550 nm FSO • เตรียมฉาก 5 ชั้นบรรยากาศและระบบเสียง</div>
           <div id="pearlAudioBadge" role="status" aria-live="polite">
             <svg class="pearl-audio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -1362,7 +1367,7 @@ function applyLanguageTexts() {
 }
 
 // ============================================================================
-// 5. ATMOSPHERIC VEILS & LIVE PURE 1,550 NM FSO TELECOM TELEMETRY UPDATERS
+// 5. ATMOSPHERIC VEILS & LIVE 5-LAYER ATMOSPHERIC TELEMETRY UPDATERS
 // ============================================================================
 function setScreenMistOpacity(op) {
   const val = clamp01(Number(op) || 0.0);
@@ -1438,9 +1443,9 @@ function updateFsoLaunchTelemetry(stage, u) {
   } else if (stage === 'oisl_datacenter') {
     lensStr = 'OISL INTER-SATELLITE MESH • SPACE DATA CENTER';
     altStr = 'LEO 408 KM • MODULAR COMPUTE VAULT';
-  } else if (stage === 'volumetric_return_plunge' || stage === 'everest_entry') {
-    lensStr = 'VOLUMETRIC REAL-FIRE • 1,550 NM RETURN';
-    altStr = 'STRATOSPHERE RE-ENTRY → MOUNT EVEREST';
+  } else if (stage === 'volumetric_return_plunge' || stage === 'exosphere_entry') {
+    lensStr = '29.25° GRAZING RETURN • 1,550 NM LASER';
+    altStr = 'LEO ORBIT → LAYER 01 EXOSPHERE (620 KM)';
   }
 
   if (uiCache.lens !== lensStr) {
@@ -1455,38 +1460,55 @@ function updateFsoLaunchTelemetry(stage, u) {
   }
 }
 
-function computeLiveTelemetryStrings(p, activeShot) {
-  let lensStr = '1,550 NM FSO RETURN BEAM • HIMALAYAS';
-  let altStr = 'ALT 7,120M • RONGBUK GLACIER';
-
+function computeLiveTelemetryStrings(p, activeShot, cinemaFrame) {
   if (p >= 0.892) {
-    lensStr = '28MM SPATIAL PORTALS';
-    altStr = 'ORGAN CLOUD 2.0 • 05 PORTALS';
-  } else if (activeShot === 'diamond' || p >= 0.728) {
-    lensStr = '50MM MACRO DIAMOND • n=2.417';
-    altStr = 'THE GIFT OF LIFE • CRYSTAL HEART';
-  } else if (activeShot === 'impact' || p >= 0.578) {
-    const altKm = (9.2 + clamp01((p - 0.578) / 0.15) * 4.6).toFixed(1);
-    lensStr = '1,550 NM PHOTONIC CORE • HEART IMPACT LOCK';
-    altStr = `ALT ${altKm} KM • POLAR AURORA`;
-  } else if (p >= 0.40) {
-    const altM = Math.round(8280 + clamp01((p - 0.40) / 0.178) * 569);
-    lensStr = '1,550 NM OPTICAL DOWNLINK • SUMMIT PASS';
-    altStr = `ALT ${altM.toLocaleString('en-US')}M • MOUNT EVEREST SUMMIT`;
-  } else if (p >= 0.18) {
-    const altM = Math.round(7420 + clamp01((p - 0.18) / 0.22) * 860);
-    lensStr = '1,550 NM OPTICAL DOWNLINK • NORTH COL';
-    altStr = `ALT ${altM.toLocaleString('en-US')}M • NORTH COL RIDGE`;
-  } else {
-    const altM = Math.round(6880 + clamp01(p / 0.18) * 540);
-    lensStr = '1,550 NM FSO RETURN BEAM • HIMALAYAS';
-    altStr = `ALT ${altM.toLocaleString('en-US')}M • RONGBUK GLACIER`;
+    return {
+      lensStr: '28MM SPATIAL PORTALS',
+      altStr: 'ORGAN CLOUD 2.0 • SPATIAL PORTALS'
+    };
+  }
+  if (activeShot === 'diamond' || p >= 0.714) {
+    return {
+      lensStr: '50MM MACRO DIAMOND • n=2.417',
+      altStr: 'THE GIFT OF LIFE • CRYSTAL HEART'
+    };
   }
 
-  return { lensStr, altStr };
+  const idx = cinemaFrame && typeof cinemaFrame.atmoLayerIdx === 'number' ? cinemaFrame.atmoLayerIdx : 0;
+  const altKm = cinemaFrame && typeof cinemaFrame.atmoAltKm === 'number' ? cinemaFrame.atmoAltKm : 500;
+  const altLabel = altKm >= 20 ? `${Math.round(altKm)} KM` : `${altKm.toFixed(1)} KM`;
+
+  if (idx === 0) {
+    return {
+      lensStr: 'LAYER 01 • EXOSPHERE (29.25° LASER)',
+      altStr: `ALT ${altLabel} • VACUUM ORBIT`
+    };
+  }
+  if (idx === 1) {
+    return {
+      lensStr: 'LAYER 02 • THERMOSPHERE (POLAR AURORA)',
+      altStr: `ALT ${altLabel} • IONOSPHERE`
+    };
+  }
+  if (idx === 2) {
+    return {
+      lensStr: 'LAYER 03 • MESOSPHERE (1,800°C PLASMA)',
+      altStr: `ALT ${altLabel} • NOCTILUCENT ZONE`
+    };
+  }
+  if (idx === 3) {
+    return {
+      lensStr: 'LAYER 04 • STRATOSPHERE (OZONE / EVEREST)',
+      altStr: `ALT ${altLabel} • HIMALAYAS BELOW`
+    };
+  }
+  return {
+    lensStr: 'LAYER 05 • TROPOSPHERE (CLOUD DECK)',
+    altStr: `ALT ${altLabel} • DIAMOND IMPACT LOCK`
+  };
 }
 
-function updateStoryUI(p, telem, darkFactor = 0.0) {
+function updateStoryUI(p, telem, darkFactor = 0.0, cinemaFrame = null) {
   void telem;
   const pClamped = clamp01(Number(p) || 0.0);
 
@@ -1496,10 +1518,15 @@ function updateStoryUI(p, telem, darkFactor = 0.0) {
     ridgeHero.style.pointerEvents = 'none';
   }
 
-  const dayScrim = state.phase === 'cinema' && pClamped < 0.892 ? 1.0 - darkFactor * 0.72 : 0.0;
-  setDaylightContrastScrim(dayScrim);
+  // Only show soft daylight contrast scrim during bright Stratosphere/Troposphere layers
+  const brightAtmo =
+    cinemaFrame && state.phase === 'cinema' && pClamped < 0.892
+      ? Math.max((cinemaFrame.stratoOzone || 0.0) * 0.55, (cinemaFrame.tropoCloud || 0.0) * 0.85) *
+        (1.0 - darkFactor * 0.72)
+      : 0.0;
+  setDaylightContrastScrim(brightAtmo);
 
-  // Scene 04 Diamond Heart "THE GIFT OF LIFE" Caption
+  // Diamond Heart "THE GIFT OF LIFE" Caption
   const captionHeart = document.getElementById('captionHeart');
   if (captionHeart) {
     const heartIn = quinticEase(clamp01((pClamped - 0.708) / 0.042));
@@ -1532,19 +1559,20 @@ function updateStoryUI(p, telem, darkFactor = 0.0) {
     syncTapVoiceHint();
   }
 
-  // Ensure any legacy Aircraft FPV HUD Overlay stays permanently hidden
   const fpvEl = document.getElementById('fpvHudOverlay');
   if (fpvEl) {
     fpvEl.style.opacity = '0';
     fpvEl.style.display = 'none';
   }
 
-  // Right 5-Chapter Rail Indicator
+  // Right 7-Chapter Vertical Rail (5 Atmospheric Layers + Diamond Heart + Portals)
   let chapIdx = 0;
-  if (pClamped >= 0.892) chapIdx = 4;
-  else if (pClamped >= 0.65) chapIdx = 3;
-  else if (pClamped >= 0.425) chapIdx = 2;
-  else if (pClamped >= 0.165) chapIdx = 1;
+  if (pClamped >= 0.892) chapIdx = 6;
+  else if (pClamped >= 0.706) chapIdx = 5;
+  else if (pClamped >= 0.560) chapIdx = 4;
+  else if (pClamped >= 0.420) chapIdx = 3;
+  else if (pClamped >= 0.280) chapIdx = 2;
+  else if (pClamped >= 0.140) chapIdx = 1;
   if (uiCache.chapter !== chapIdx) {
     uiCache.chapter = chapIdx;
     document.querySelectorAll('.chapter-dot-btn').forEach((btn, idx) => {
@@ -1552,8 +1580,8 @@ function updateStoryUI(p, telem, darkFactor = 0.0) {
     });
   }
 
-  // Bottom-Left Live Lens & Altitude Telemetry
-  const { lensStr, altStr } = computeLiveTelemetryStrings(pClamped, state.activeShot);
+  // Bottom-Left Live 5-Layer Atmospheric & Altitude Telemetry
+  const { lensStr, altStr } = computeLiveTelemetryStrings(pClamped, state.activeShot, cinemaFrame);
   if (uiCache.lens !== lensStr) {
     uiCache.lens = lensStr;
     const el = document.getElementById('lensReadout');
@@ -1816,7 +1844,7 @@ function skipDirectlyToPortals() {
   renderPortals2026();
   syncAutoFlyBtn();
   syncAudioBtn();
-  updateStoryUI(1.0, drone ? drone.getTelemetryState() : null, 1.0);
+  updateStoryUI(1.0, drone ? drone.getTelemetryState() : null, 1.0, null);
   positionSkipButton();
 }
 
@@ -2087,7 +2115,7 @@ function bindEvents() {
 }
 
 // ============================================================================
-// 8. MASTER 60–120 FPS WEBGPU ULTRA ANIMATION LOOP (PURE 1,550 NM FSO + EVEREST)
+// 8. MASTER 60–120 FPS WEBGPU ULTRA ANIMATION LOOP (5-LAYER ATMOSPHERE DESCENT)
 // ============================================================================
 function animateLoop(nowMs) {
   if (isDisposed) return;
@@ -2192,7 +2220,7 @@ function animateLoop(nowMs) {
     return;
   }
 
-  // PHASE A2: 34.0s PURE 1,550 NM FSO SPACE TELECOM & VOLUMETRIC REAL-FIRE RETURN
+  // PHASE A2: 34.0s PURE 1,550 NM FSO SPACE TELECOM & 29.25° GRAZING LAUNCH
   if (state.phase === 'orbital_takeoff') {
     if (state.prologueDissolvePhase === 'hold') {
       const HOLD_SEC = 0.34;
@@ -2226,13 +2254,11 @@ function animateLoop(nowMs) {
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
     updateFsoLaunchTelemetry(takeoffData.takeoffStage, u);
 
-    // Trigger 2027 Welcome ("ออร์แกน คลาวด์ สองจุดศูนย์") right as 1,550 nm FSO Uplink climbs to orbit
     if (u >= 0.36 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
 
-    // Crossfade smoothly into 124 BPM Everest Keynote BGM during Volumetric Real-Fire Re-Entry
     if (u >= 0.84 && !state.everestBgmStarted && state.audioOn) {
       state.everestBgmStarted = true;
       audio?.startEverestKeynoteBgm?.();
@@ -2306,18 +2332,19 @@ function animateLoop(nowMs) {
     return;
   }
 
-  // PHASE B: MOUNT EVEREST GOOGLE EARTH LASER SWEEP -> 5 CLEAR OPTICAL GLASS 3D TITLES
-  //          -> SEAMLESS HORIZON DISSOLVE -> DIAMOND CRYSTAL HEART -> 05 SPATIAL PORTALS
+  // PHASE B: UNBROKEN 29.25° GRAZING DESCENT THROUGH EARTH'S 5 ATMOSPHERIC LAYERS
+  //          -> 5 CLEAR OPTICAL GLASS 3D TITLES -> DIAMOND HEART -> 05 PORTALS
   state.cinemaElapsed += dt;
 
   if (state.autoFly && state.targetProgress < 1.0) {
-    let goalPace = 0.0220;
-    if (state.progress < 0.16) goalPace = 0.0210;
-    else if (state.progress < 0.43) goalPace = 0.0230;
-    else if (state.progress < 0.58) goalPace = 0.0265;
-    else if (state.progress < 0.74) goalPace = 0.0245;
-    else if (state.progress < 0.89) goalPace = 0.0255;
-    else goalPace = 0.0290;
+    let goalPace = 0.0215;
+    if (state.progress < 0.14) goalPace = 0.0205;      // Layer 1 Exosphere
+    else if (state.progress < 0.28) goalPace = 0.0215; // Layer 2 Thermosphere
+    else if (state.progress < 0.42) goalPace = 0.0220; // Layer 3 Mesosphere (1,800°C Fire)
+    else if (state.progress < 0.56) goalPace = 0.0220; // Layer 4 Stratosphere (Everest Below)
+    else if (state.progress < 0.706) goalPace = 0.0235;// Layer 5 Troposphere -> Impact
+    else if (state.progress < 0.89) goalPace = 0.0255; // Diamond Heart Showcase
+    else goalPace = 0.0290;                            // Scene 05 Portals
 
     smoothCruiseSpeed += (goalPace - smoothCruiseSpeed) * (1.0 - Math.exp(-dt * 2.4));
     state.targetProgress = Math.min(1.0, state.targetProgress + dt * smoothCruiseSpeed);
@@ -2345,13 +2372,18 @@ function animateLoop(nowMs) {
     }
   });
 
-  // Silky quintic sky-transition envelopes aligned with early Everest horizon fade
-  const sunsetStr = 1.0 - quinticEase(clamp01((p - 0.16) / 0.24));
-  const cobaltStr =
-    quinticEase(clamp01((p - 0.16) / 0.20)) * (1.0 - quinticEase(clamp01((p - 0.46) / 0.15)));
-  const auroraIn = quinticEase(clamp01((p - 0.49) / 0.15));
+  // Scientifically aligned atmospheric lighting & sky envelopes
+  const thermoAurora = cinemaFrame.thermoAurora || 0.0;
+  const mesospherePlasma = cinemaFrame.mesospherePlasma || 0.0;
+  const stratoOzone = cinemaFrame.stratoOzone || 0.0;
+  const tropoCloud = cinemaFrame.tropoCloud || 0.0;
+
+  const sunsetStr = clamp01(tropoCloud * 0.65 + stratoOzone * 0.25);
+  const cobaltStr = clamp01(stratoOzone * 0.85);
+  const auroraIn = quinticEase(clamp01((p - 0.55) / 0.14));
   const auroraEnv = auroraIn * (1.0 - quinticEase(clamp01((p - 0.78) / 0.15))) * 0.80;
-  const darkFactor = quinticEase(clamp01((p - 0.49) / 0.20));
+  const darkFactor = quinticEase(clamp01((p - 0.61) / 0.14));
+  const upperSpaceMode = 1.0 - quinticEase(clamp01((p - 0.24) / 0.18));
 
   const carryRaw = clamp01((p - 0.805) / 0.175);
   const carryEase = carryRaw * carryRaw * (3.0 - 2.0 * carryRaw);
@@ -2362,6 +2394,7 @@ function animateLoop(nowMs) {
   drone.updateCinemaPose({
     dt,
     t,
+    p,
     activeShot: cinemaFrame.activeShot,
     showFlyingDrone: cinemaFrame.showFlyingDrone,
     droneVisibleFactor: cinemaFrame.droneVisibleFactor,
@@ -2371,7 +2404,11 @@ function animateLoop(nowMs) {
     camPos: cinemaFrame.camPos,
     scrollVel: state.scrollVel,
     auroraEnv,
-    snowWindIntensity: cinemaFrame.snowWindIntensity
+    snowWindIntensity: cinemaFrame.snowWindIntensity,
+    thermoAurora,
+    mesospherePlasma,
+    stratoOzone,
+    tropoCloud
   });
 
   everest.updateCinema({
@@ -2382,7 +2419,11 @@ function animateLoop(nowMs) {
     sunsetStr,
     cobaltStr,
     auroraEnv,
-    darkFactor
+    darkFactor,
+    thermoAurora,
+    mesospherePlasma,
+    stratoOzone,
+    tropoCloud
   });
 
   diamondPortal.updateCinema({
@@ -2408,21 +2449,21 @@ function animateLoop(nowMs) {
   );
 
   setImpactFlashOpacity(state.cutFlash);
-  updateStoryUI(p, drone.getTelemetryState(), darkFactor);
+  updateStoryUI(p, drone.getTelemetryState(), darkFactor, cinemaFrame);
 
   engine.updateActLighting({
     dronePos: cinemaFrame.droneWorldPos,
     sunsetStr,
-    auroraEnv,
-    spaceMode: 0.0,
-    reentryHeat: 0.0,
-    darkFactor
+    auroraEnv: Math.max(auroraEnv, thermoAurora * 0.85),
+    spaceMode: upperSpaceMode,
+    reentryHeat: mesospherePlasma,
+    darkFactor: Math.max(darkFactor, upperSpaceMode * 0.45)
   });
 
   engine.renderFrame({
-    darkFactor,
-    auroraEnv,
-    warmGrade: sunsetStr
+    darkFactor: Math.max(darkFactor, upperSpaceMode * 0.35),
+    auroraEnv: Math.max(auroraEnv, thermoAurora * 0.75),
+    warmGrade: Math.max(sunsetStr, mesospherePlasma * 0.65)
   });
 
   if (window.__COERJ_KIOSK_MODE && p >= 0.995) {
@@ -2471,7 +2512,7 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 2. Warm up Elevated Alpine OGS Observatory & Adaptive Optics Lab viewpoint (y = 14.5)
+      // 2. Warm up Elevated Alpine OGS Observatory & Adaptive Optics Lab viewpoint
       timedWarmupShot([16.0, 26.0, 146.0], [0.0, 16.5, 122.0], {
         darkFactor: 0.05,
         auroraEnv: 0.0,
@@ -2498,7 +2539,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
         warmGrade: 0.0
       });
 
-      // Apply real GPU micro-benchmark auto-tuning for BOTH PC & Smartphone using shots 3 & 4
       if (
         !state.userOverrodeQuality &&
         frameTimesMs.length >= 3 &&
@@ -2673,7 +2713,7 @@ async function bootPortalEngine() {
     state.bootTargetProgress = 0.86;
     await yieldFrame();
 
-    bootStep = 'init:everest';
+    bootStep = 'init:fiveAtmosphereEverest';
     everest = everestMod.createEverestWorld({
       scene: engine.scene,
       glowTex: drone.glowTex,
