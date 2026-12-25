@@ -7,18 +7,17 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — Mount Everest Real-DEM
  *           Google Earth Level-B Multi-Patch LOD World & Himalayan Atmosphere)
- * Build   : BUILD 09:55 (100% Complete Audit Fix Edition)
+ * Build   : BUILD 10:30 (Zero-Blur Prologue & Crisp Z15/DEM Occlusion Fix)
  * Purpose : Renders Mount Everest (8,848.86m), Rongbuk Glacier & North Col at
  *           true Google Earth 3D fidelity using:
- *             • Immediate Pearl-Gate Pre-Hydration of ESRI Satellite (z12/z14)
- *               & AWS Terrarium DEM so the 1989 Paper Airplane Prologue already
- *               glides over authentic Himalayan glaciers & granite ridges
+ *             • Immediate Pearl-Gate & Unpaused Hydration of ESRI Satellite
+ *               (z13 Outer + z14 -> z15 Hero Corridor — NEVER overwrites with
+ *               blurry z12!) & AWS Terrarium DEM + Sobel High-Pass Normals
+ *             • Solid Depth-Occluded Hero Corridor Patch (depthWrite: true +
+ *               expanded wzMax = +134) eliminating vertical transparency seams
+ *               behind the 1989 Paper Airplane
  *             • Smooth Gaussian Glacial-Pass Corridor Carving (100% eliminates
  *               flat-top plateau truncation while guaranteeing flight clearance)
- *             • Dual-Tier Multi-Patch LOD:
- *                 - Tier 1 Outer Massif (24.64 km × 24.64 km, DEM z12 + ESRI z13)
- *                 - Tier 2 Hero Flight Corridor Patch (7.6 km × 12.6 km, DEM z13
- *                   + ESRI z14 -> z15 -> z16 ~1.5 m/pixel!)
  *             • Feathered Exponential Spindrift Blizzard Mist (zero oval blobs!)
  *             • Seamless Twilight-to-Cosmic-Navy Sky Fade before Diamond Heart
  *           100% WebGPU & Mobile safe (scale(0.0001) tuck, zero .visible churn).
@@ -78,13 +77,13 @@ const OUTER_RECT = Object.freeze({
   wzMax: OUTER_CENTER_Z + OUTER_DEPTH * 0.5
 });
 
-// Tier 2 Level-B Dedicated Hero Corridor LOD Patch (~7.6 km × 12.6 km)
-// Extended northward to wzMax = +116.0 so Valkyrie's ENTIRE atmospheric descent
-// & North Col approach glides over razor-sharp high-density terrain
+// Tier 2 Level-B Dedicated Hero Corridor LOD Patch (~8.5 km × 13.9 km)
+// Extended northward to wzMax = +134.0 so the ENTIRE 1989 Paper Airplane Prologue
+// & Valkyrie's atmospheric descent stay deep inside razor-sharp z14/z15 terrain!
 const HERO_CENTER_X = -1.0;
-const HERO_CENTER_Z = 4.0;
-const HERO_WIDTH = 136.0;
-const HERO_DEPTH = 224.0;
+const HERO_CENTER_Z = 10.0;
+const HERO_WIDTH = 152.0;
+const HERO_DEPTH = 248.0;
 
 const HERO_RECT = Object.freeze({
   centerX: HERO_CENTER_X,
@@ -639,8 +638,38 @@ function createPreallocatedDemNormalCanvas(size = 1024) {
   cv.width = size;
   cv.height = size;
   const ctx = cv.getContext('2d');
-  ctx.fillStyle = 'rgb(128, 128, 255)';
-  ctx.fillRect(0, 0, size, size);
+
+  // Instant Frame-0 alpine granite/snow micro-relief normal map so close-up
+  // ridges during the Paper Airplane Prologue look crisp before DEM Sobel arrives
+  const lo = 256;
+  const tmp = document.createElement('canvas');
+  tmp.width = lo;
+  tmp.height = lo;
+  const tctx = tmp.getContext('2d');
+  const img = tctx.createImageData(lo, lo);
+  const d = img.data;
+
+  for (let py = 0; py < lo; py++) {
+    for (let px = 0; px < lo; px++) {
+      const u = px * 0.14;
+      const v = py * 0.14;
+      const h0 = cpuFbm(u, v, 3);
+      const hx = cpuFbm(u + 0.18, v, 3);
+      const hy = cpuFbm(u, v + 0.18, 3);
+      const nx = -(hx - h0) * 1.45;
+      const ny = (hy - h0) * 1.45;
+      const nz = 1.0;
+      const inv = 1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+      const idx = (py * lo + px) * 4;
+      d[idx] = Math.round((nx * inv * 0.5 + 0.5) * 255);
+      d[idx + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+      d[idx + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+      d[idx + 3] = 255;
+    }
+  }
+  tctx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(tmp, 0, 0, size, size);
 
   const texture = new THREE.CanvasTexture(cv);
   texture.wrapS = THREE.ClampToEdgeWrapping;
@@ -665,12 +694,13 @@ function createCorridorFeatherAlphaTexture() {
     return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
   };
 
+  // Tight 8% outer perimeter blend (keeps 84% of the Hero Corridor 100% solid opaque!)
   for (let py = 0; py < size; py++) {
     const v = py / (size - 1);
-    const edgeV = Math.min(smoothEdge(v / 0.18), smoothEdge((1.0 - v) / 0.18));
+    const edgeV = Math.min(smoothEdge(v / 0.08), smoothEdge((1.0 - v) / 0.08));
     for (let px = 0; px < size; px++) {
       const u = px / (size - 1);
-      const edgeU = Math.min(smoothEdge(u / 0.18), smoothEdge((1.0 - u) / 0.18));
+      const edgeU = Math.min(smoothEdge(u / 0.08), smoothEdge((1.0 - u) / 0.08));
       const a = Math.round(edgeU * edgeV * 255);
       const idx = (py * size + px) * 4;
       d[idx] = a;
@@ -770,8 +800,8 @@ async function bakeHighPassDemNormalMapAsync(
       const g0 = cpuNoise(wx * 1.15, wz * 1.15) * 0.65 + cpuNoise(wx * 2.8, wz * 2.8) * 0.35;
       const gx = cpuNoise(wx * 1.15 + 0.22, wz * 1.15) * 0.65 + cpuNoise(wx * 2.8 + 0.55, wz * 2.8) * 0.35;
       const gz = cpuNoise(wx * 1.15, wz * 1.15 + 0.22) * 0.65 + cpuNoise(wx * 2.8, wz * 2.8 + 0.55) * 0.35;
-      slopeX += (gx - g0) * 0.22;
-      slopeZ += (gz - g0) * 0.22;
+      slopeX += (gx - g0) * 0.34;
+      slopeZ += (gz - g0) * 0.34;
 
       const nx = -slopeX;
       const ny = slopeZ;
@@ -1488,31 +1518,34 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const everestMat = new THREE.MeshStandardMaterial({
     map: satBundle.texture,
     normalMap: outerDemNormalBundle.texture,
-    normalScale: new THREE.Vector2(0.42, 0.42),
+    normalScale: new THREE.Vector2(0.58, 0.58),
     vertexColors: true,
     color: new THREE.Color(0xffffff),
     emissive: new THREE.Color(0x0b1a30),
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.16,
     roughness: 0.82,
     metalness: 0.03,
     envMapIntensity: 0.56,
     fog: true
   });
 
+  // Solid depthWrite: true + alphaTest eliminates ghosting/vertical transparency seams
+  // on steep Rongbuk ridges behind the 1989 Paper Airplane while blending cleanly at rim!
   const heroMat = new THREE.MeshStandardMaterial({
     map: heroSatBundle.texture,
     normalMap: heroDemNormalBundle.texture,
-    normalScale: new THREE.Vector2(0.48, 0.48),
+    normalScale: new THREE.Vector2(0.72, 0.72),
     alphaMap: heroFeatherAlphaTex,
+    alphaTest: 0.06,
     transparent: true,
-    depthWrite: false,
+    depthWrite: true,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
     vertexColors: true,
     color: new THREE.Color(0xffffff),
     emissive: new THREE.Color(0x0b1a30),
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.16,
     roughness: 0.80,
     metalness: 0.03,
     envMapIntensity: 0.58,
@@ -1531,111 +1564,13 @@ export function createEverestWorld({ scene, glowTex, state }) {
   everestGroup.add(heroMesh);
 
   // --------------------------------------------------------------------------
-  // 8C. Volumetric Summit Snow Plume, Soft Alpine Snow & 3D Origami Plane
-  // --------------------------------------------------------------------------
-  const summitPlume = createVolumetricSummitPlume(glowTex, isMobile);
-  everestGroup.add(summitPlume.group);
-
-  const snowTex = createSoftSnowflakeTex();
-  const snowCount = isMobile ? 320 : Math.min(720, (profile && profile.snowCount) || 560);
-  const snowGeo = new THREE.PlaneGeometry(0.24, 0.24);
-  const snowMat = new THREE.MeshBasicMaterial({
-    map: snowTex,
-    color: 0xf4f9ff,
-    transparent: true,
-    opacity: 0.58,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  const snowMesh = new THREE.InstancedMesh(snowGeo, snowMat, snowCount);
-  snowMesh.frustumCulled = false;
-  snowMesh.renderOrder = 5;
-  everestGroup.add(snowMesh);
-
-  const snowSeeds = [];
-  for (let i = 0; i < snowCount; i++) {
-    snowSeeds.push({
-      ox: (hash2D(i, 1.3) - 0.5) * 62.0,
-      oy: (hash2D(i, 4.7) - 0.5) * 28.0,
-      oz: (hash2D(i, 8.1) - 0.5) * 66.0,
-      speedY: 1.4 + hash2D(i, 2.9) * 1.9,
-      driftX: -1.8 - hash2D(i, 6.5) * 2.2,
-      scale: 0.55 + hash2D(i, 9.3) * 0.95,
-      phase: hash2D(i, 3.7) * Math.PI * 2.0
-    });
-  }
-  const snowDummy = new THREE.Object3D();
-
-  const ridgeQuoteSpec = (IMAX_QUOTES && IMAX_QUOTES.ridge) || {
-    main: 'A VISION OF\nLIFE BEYOND LIMITS',
-    sub: 'ORGAN CLOUD 2.0 • RAJAVITHI HOSPITAL'
-  };
-  const everestQuoteSpec = (IMAX_QUOTES && IMAX_QUOTES.everest) || {
-    main: '“ORGAN CLOUD 2.0\nONE DONOR. EIGHT LIVES.”',
-    sub: 'RAJAVITHI HOSPITAL • MOUNT EVEREST 8,848.86M'
-  };
-
-  const ridgeQuoteMesh = createImaxQuotePlane({
-    ...ridgeQuoteSpec,
-    width: 22.0,
-    height: 6.4,
-    position: [0.0, 29.8, 56.0]
-  });
-  everestGroup.add(ridgeQuoteMesh);
-
-  const everestQuoteMesh = createImaxQuotePlane({
-    ...everestQuoteSpec,
-    width: 24.0,
-    height: 7.0,
-    position: [-1.0, 44.2, -78.0]
-  });
-  everestGroup.add(everestQuoteMesh);
-
-  const paperPlane = createOrigamiPaperPlane();
-  everestGroup.add(paperPlane.rig);
-  const paperDummy = new THREE.Object3D();
-
-  const blizzardTexA = createBlizzardWispTex(1.9);
-  const blizzardTexB = createBlizzardWispTex(6.4);
-  const blizzardGroup = new THREE.Group();
-  blizzardGroup.visible = true;
-  blizzardGroup.scale.setScalar(0.0001);
-  everestGroup.add(blizzardGroup);
-
-  const blizzardPuffCount = isMobile ? 22 : 38;
-  const blizzardPuffs = [];
-  for (let b = 0; b < blizzardPuffCount; b++) {
-    const bMat = new THREE.SpriteMaterial({
-      map: b % 2 === 0 ? blizzardTexA : blizzardTexB,
-      color: b % 3 === 0 ? 0xe4f2ff : 0xf7fbff,
-      transparent: true,
-      opacity: 0.0,
-      depthWrite: false
-    });
-    const sp = new THREE.Sprite(bMat);
-    sp.renderOrder = 5;
-    blizzardGroup.add(sp);
-    blizzardPuffs.push({
-      sprite: sp,
-      mat: bMat,
-      isVortex: b < 12,
-      phase: b / blizzardPuffCount,
-      ox: (hash2D(b, 1.9) - 0.5) * 40.0,
-      oy: (hash2D(b, 4.3) - 0.5) * 20.0,
-      oz: (hash2D(b, 7.7) - 0.5) * 32.0,
-      speed: 0.45 + hash2D(b, 3.1) * 0.55,
-      size: 6.4 + hash2D(b, 8.3) * 9.5,
-      rotSeed: hash2D(b, 5.2) * Math.PI * 2.0
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 8D. PROLOGUE-READY GOOGLE EARTH LEVEL-B HYDRATION PIPELINE
-  //     • Stage 1 (Immediately during Pearl Gate!): Fast ESRI z12 Outer + z14
-  //       Hero Satellite + AWS Terrarium DEM z12/z13 so the 1989 Paper Airplane
-  //       Prologue ALREADY glides over real Google Earth Everest!
-  //     • Stage 2 (Quietly during 30s Orbital Launch): High-res 2K Sobel DEM
-  //       Normals + ESRI z13 Outer + z15 Hero Corridor + z16 North Face FPV!
+  // 8D. ZERO-BLUR GOOGLE EARTH LEVEL-B HYDRATION PIPELINE
+  //     • Stage 1 (Immediately — NEVER downgraded by blurry z12!):
+  //       Streams crisp ESRI z14 Hero + z15 Prologue/North Col Corridor +
+  //       ESRI z13 Outer + AWS Terrarium DEM z12/z13 & Sobel High-Pass Normals
+  //       cooperatively so the 1989 Paper Airplane Prologue stays razor-sharp!
+  //     • Stage 2 (Quietly during 32s Orbital Launch):
+  //       Upgrades Everest North Face FPV Focus to ESRI z16 (~1.5m/pixel!)
   // --------------------------------------------------------------------------
   async function hydrateGoogleEarthLevelB() {
     const waitWhilePrologueActive = async () => {
@@ -1646,24 +1581,13 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
     try {
       // Short initial yield so GO button appears instantaneously first
-      await new Promise((resolve) => setTimeout(resolve, 180));
+      await new Promise((resolve) => setTimeout(resolve, 140));
       if (isDisposed) return;
 
-      // STAGE 1: Stream fast ESRI z12/z14 satellite + Real AWS Terrarium DEM
-      // right away during the Pearl Ceramic Gate (render loop is idle -> ZERO lag!)
+      // Kick off Real AWS Terrarium DEM & crisp ESRI z14 Hero + z13 Outer concurrently
+      // (Skips blurry Zoom 12 completely so terrain NEVER drops/blurs mid-prologue!)
       const dem12Promise = loadAwsTerrariumDem(12, OUTER_RECT, () => isDisposed).catch(() => null);
       const dem13Promise = loadAwsTerrariumDem(13, HERO_RECT, () => isDisposed).catch(() => null);
-
-      await streamEsriSatelliteIntoCanvas(
-        satBundle.canvas,
-        satBundle.texture,
-        12,
-        () => isDisposed,
-        OUTER_RECT,
-        OUTER_RECT,
-        true
-      );
-      if (isDisposed) return;
 
       await streamEsriSatelliteIntoCanvas(
         heroSatBundle.canvas,
@@ -1675,6 +1599,33 @@ export function createEverestWorld({ scene, glowTex, state }) {
         false
       );
       if (isDisposed) return;
+
+      // Immediately stream Google Earth Level-B Zoom 15 (~2.5m/pixel!) across the
+      // Prologue Rongbuk Valley & North Col flight corridor (unpaused for crispness!)
+      const z15CorridorRect = isMobile
+        ? { wxMin: -42.0, wxMax: 40.0, wzMin: -96.0, wzMax: 112.0 }
+        : { wxMin: -58.0, wxMax: 56.0, wzMin: -102.0, wzMax: 122.0 };
+
+      const z15Promise = streamEsriSatelliteIntoCanvas(
+        heroSatBundle.canvas,
+        heroSatBundle.texture,
+        15,
+        () => isDisposed,
+        z15CorridorRect,
+        HERO_RECT,
+        false
+      ).catch(() => 0);
+
+      // Stream crisp Outer Massif ESRI Zoom 13 directly (no blurry z12 overwrite!)
+      const z13OuterPromise = streamEsriSatelliteIntoCanvas(
+        satBundle.canvas,
+        satBundle.texture,
+        13,
+        () => isDisposed,
+        OUTER_RECT,
+        OUTER_RECT,
+        true
+      ).catch(() => 0);
 
       const [dem12, dem13] = await Promise.all([dem12Promise, dem13Promise]);
       if (isDisposed) return;
@@ -1714,14 +1665,24 @@ export function createEverestWorld({ scene, glowTex, state }) {
         );
       };
 
-      // Bake real DEM terrain cooperatively (runs instantly during Pearl Gate,
-      // and yields politely if user already pressed GO so Prologue stays 60 FPS)
+      // Bake real DEM terrain & crisp Sobel High-Pass Normals cooperatively right away
       await bakeEverestTerrainAsync(
         heroGeo,
         HERO_RECT,
         sampleBestMeters,
         () => isDisposed,
         isMobile,
+        null
+      );
+      if (isDisposed) return;
+
+      await bakeHighPassDemNormalMapAsync(
+        heroDemNormalBundle.canvas,
+        heroDemNormalBundle.texture,
+        HERO_RECT,
+        sampleBestMeters,
+        () => isDisposed,
+        0.96,
         null
       );
       if (isDisposed) return;
@@ -1736,20 +1697,11 @@ export function createEverestWorld({ scene, glowTex, state }) {
       );
       if (isDisposed) return;
 
-      // STAGE 2: Heavy 2K Sobel Normal Maps & Ultra-Res ESRI z13/z15/z16 wait
-      // politely if Paper Prologue is currently soaring, then complete during Orbit!
-      await waitWhilePrologueActive();
+      await Promise.all([z15Promise, z13OuterPromise]);
       if (isDisposed) return;
 
-      await bakeHighPassDemNormalMapAsync(
-        heroDemNormalBundle.canvas,
-        heroDemNormalBundle.texture,
-        HERO_RECT,
-        sampleBestMeters,
-        () => isDisposed,
-        0.92,
-        waitWhilePrologueActive
-      );
+      // STAGE 2: Outer DEM Normal Map & Desktop Ultra Everest North Face z16 (~1.5m/px!)
+      await waitWhilePrologueActive();
       if (isDisposed) return;
 
       await bakeHighPassDemNormalMapAsync(
@@ -1758,42 +1710,11 @@ export function createEverestWorld({ scene, glowTex, state }) {
         OUTER_RECT,
         sampleBestMeters,
         () => isDisposed,
-        0.78,
+        0.82,
         waitWhilePrologueActive
       );
       if (isDisposed) return;
 
-      // Pass 3: Crisp Outer Massif ESRI Satellite Zoom 13
-      await waitWhilePrologueActive();
-      await streamEsriSatelliteIntoCanvas(
-        satBundle.canvas,
-        satBundle.texture,
-        13,
-        () => isDisposed,
-        OUTER_RECT,
-        OUTER_RECT,
-        true
-      );
-      if (isDisposed) return;
-
-      // Pass 4: Google Earth Level-B Hero Corridor ESRI Satellite Zoom 15 (~2.5m/pixel!)
-      const z15CorridorRect = isMobile
-        ? { wxMin: -36.0, wxMax: 34.0, wzMin: -96.0, wzMax: 84.0 }
-        : { wxMin: -52.0, wxMax: 50.0, wzMin: -102.0, wzMax: 108.0 };
-
-      await waitWhilePrologueActive();
-      await streamEsriSatelliteIntoCanvas(
-        heroSatBundle.canvas,
-        heroSatBundle.texture,
-        15,
-        () => isDisposed,
-        z15CorridorRect,
-        HERO_RECT,
-        false
-      );
-      if (isDisposed) return;
-
-      // Pass 5 (Desktop Ultra): Everest North Face FPV Focus Zoom 16 (~1.5m/pixel!)
       if (!isMobile && state.ultra) {
         await waitWhilePrologueActive();
         const z16FpvRect = {
