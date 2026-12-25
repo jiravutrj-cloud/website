@@ -8,23 +8,20 @@
 
        Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
        File    : index.html (100% Complete Self-Contained Entry Document)
-       Build   : BUILD 18:00 (Option 2 — Continuous 29.25° Grazing Descent
-                 through Earth's 5 Atmospheric Layers -> Diamond Heart + Pure
-                 FSO Photonic Audio + PC/Smartphone GO-Gate GPU Auto-Detect)
+       Build   : BUILD 19:00 (IMAX Realism Overhaul — Zero Horizon Cut, Embedded
+                 PBR OGS, NASA High-Contrast Space Lighting, 4-Layer Volumetric
+                 TSL Lasers, Speed-Ramp FOV & Physical Brilliant-Cut Diamond Heart)
        ======================================================================== -->
   <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-  />
-  <meta name="theme-color" content="#040914" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
   <meta
     name="description"
-    content="organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ (WebGPU Ultra 3D Portal Experience)"
+    content="organ cloud 2.0 — แพลตฟอร์มการเรียนรู้ 3 มิติ WebGPU ด้านการบริจาคและการปลูกถ่ายอวัยวะ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์"
   />
-  <title>organ cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
+  <meta name="theme-color" content="#040a18" />
 
-  <!-- 1. Google Fonts (Includes Montserrat Light 200-300 for Pure Clear Optical Glass 3D Titles) -->
+  <!-- 1. Typography: Montserrat (Light 200-800 for Optical Glass 3D Titles), Anuphan, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -32,11 +29,11 @@
     rel="stylesheet"
   />
 
-  <!-- 2. Tailwind CSS CDN & Tone.js Synthesizer Engine -->
+  <!-- 2. Tailwind CSS & Tone.js Studio Synthesizer -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
 
-  <!-- 3. Three.js WebGPU Ultra + TSL ES Module Import Map (r172) -->
+  <!-- 3. Official Three.js r172 WebGPU + TSL + Addons Import Map -->
   <script type="importmap">
     {
       "imports": {
@@ -48,8 +45,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 18:00) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1800" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:00) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261225-1900" />
 
   <!-- 5. Critical Inline Core Layout & Fallback Cinema HUD Styles -->
   <style>
@@ -60,21 +57,15 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #040914;
+      background-color: #040a18;
       color: #f8fafc;
       font-family: 'Anuphan', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       user-select: none;
     }
     body.preboot-pearl {
-      background:
-        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.98) 0%, rgba(244, 248, 253, 0.92) 38%, rgba(226, 235, 245, 0.96) 100%),
-        linear-gradient(135deg, #fbfdff 0%, #eef3f9 48%, #f8f6f2 78%, #e2ebf4 100%);
+      background: linear-gradient(135deg, #fbfdff 0%, #eef3f9 50%, #e2ebf4 100%);
     }
-
-    .font-imax { font-family: 'Montserrat', 'Anuphan', -apple-system, sans-serif; }
-    .font-mono-clean { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
-
     #stageHost {
       position: fixed;
       inset: 0;
@@ -88,48 +79,33 @@
       width: 100% !important;
       height: 100% !important;
     }
+    .font-imax { font-family: 'Montserrat', 'Anuphan', sans-serif; }
+    .font-mono-clean { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
-    /* Anamorphic IMAX Letterbox Bars */
+    /* Anamorphic 2.39:1 Letterbox Bars */
     .cinema-bar {
       position: fixed;
       left: 0;
       right: 0;
       height: 0;
       background: #02050c;
-      z-index: 42;
+      z-index: 50;
       pointer-events: none;
-      transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
     }
     .cinema-bar.top { top: 0; }
     .cinema-bar.bottom { bottom: 0; }
-    body.letterbox-on .cinema-bar { height: clamp(12px, 2.8vh, 26px); }
-    body.portals-open .cinema-bar { height: 0; }
-
-    /* Atmospheric Mist & Impact Flash Veils */
-    #whiteMistVeil {
-      position: fixed;
-      inset: 0;
-      z-index: 84;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(circle at 50% 45%, rgba(248, 252, 255, 0.98) 0%, rgba(214, 232, 248, 0.95) 65%, rgba(190, 218, 242, 0.96) 100%);
-    }
-    #cinemaCutFlash {
-      position: fixed;
-      inset: 0;
-      z-index: 83;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(224, 248, 255, 0.96) 0%, rgba(56, 189, 248, 0.48) 55%, rgba(15, 23, 42, 0) 100%);
+    body.letterbox-on:not(.portals-open) .cinema-bar {
+      height: clamp(12px, 2.8vh, 28px);
     }
 
-    /* Top Cinema HUD */
+    /* Top HUD Bar */
     .top-hud {
       position: fixed;
       top: max(14px, env(safe-area-inset-top));
-      left: max(16px, env(safe-area-inset-left));
-      right: max(16px, env(safe-area-inset-right));
-      z-index: 56;
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 60;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -137,11 +113,14 @@
       pointer-events: none;
       transition: opacity 0.45s ease;
     }
-    body.letterbox-on.cinema-active:not(.portals-open) .top-hud {
-      top: max(28px, calc(env(safe-area-inset-top) + 18px));
+    .top-hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
-    .top-hud > * { pointer-events: auto; }
-
     .hud-pill {
       display: inline-flex;
       align-items: center;
@@ -151,26 +130,23 @@
       border-radius: 9999px;
       background: rgba(8, 18, 36, 0.62);
       border: 1px solid rgba(186, 230, 253, 0.24);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: rgba(241, 248, 255, 0.92);
-      font-family: 'JetBrains Mono', 'Anuphan', sans-serif;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(240, 249, 255, 0.92);
       font-size: 11px;
       font-weight: 500;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       cursor: pointer;
       outline: none;
-      white-space: nowrap;
-      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.18s ease;
     }
     .hud-pill:hover {
       background: rgba(14, 165, 233, 0.28);
       border-color: rgba(186, 230, 253, 0.56);
-      color: #ffffff;
     }
     .hud-pill.is-active {
       background: rgba(14, 165, 233, 0.34);
-      border-color: rgba(125, 211, 252, 0.68);
+      border-color: rgba(125, 211, 252, 0.72);
       color: #ffffff;
     }
     .hud-lbl-short { display: none; }
@@ -180,21 +156,19 @@
       .hud-pill { padding: 6px 9px; font-size: 10.5px; }
     }
 
-    /* Right 7-Chapter Vertical Rail (5 Atmospheric Layers + Diamond + Portals) */
+    /* Right 7-Chapter Vertical Navigation Rail (5 Atmospheric Layers + Diamond + Portals) */
     .chapter-rail {
       position: fixed;
       right: max(14px, env(safe-area-inset-right));
       top: 50%;
       transform: translateY(-50%);
-      z-index: 54;
+      z-index: 58;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 9px;
+      gap: 8px;
+      pointer-events: auto;
       transition: opacity 0.45s ease;
-    }
-    @media (max-width: 640px) {
-      .chapter-rail { display: none; }
     }
     .chapter-dot-btn {
       display: inline-flex;
@@ -203,216 +177,215 @@
       background: transparent;
       border: none;
       outline: none;
-      padding: 2px 4px;
+      padding: 3px 4px;
       cursor: pointer;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
+      font-size: 9.5px;
       letter-spacing: 0.14em;
-      color: rgba(226, 240, 255, 0.62);
+      text-transform: uppercase;
+      color: rgba(226, 240, 255, 0.65);
       transition: color 0.25s ease, transform 0.25s ease;
     }
-    .chapter-dot-btn:hover,
-    .chapter-dot-btn.is-active {
-      color: #ffffff;
-      transform: translateX(-2px);
-    }
-    .chapter-dot-btn .dot-pip {
+    .chapter-dot-btn .chap-dot {
       width: 6px;
       height: 6px;
       border-radius: 9999px;
-      background: rgba(186, 230, 253, 0.42);
-      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      background: rgba(186, 230, 253, 0.45);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
     }
-    .chapter-dot-btn.is-active .dot-pip {
+    .chapter-dot-btn.is-active {
+      color: #ffffff;
+    }
+    .chapter-dot-btn.is-active .chap-dot {
+      transform: scale(1.65);
       background: #38bdf8;
-      box-shadow: 0 0 12px #38bdf8;
-      transform: scale(1.35);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.95);
+    }
+    @media (max-width: 640px) {
+      .chapter-dot-btn .chap-lbl { display: none; }
     }
 
-    /* Bottom-Left Live 5-Layer Atmospheric Telemetry Readout */
+    /* Bottom-Left Live 5-Layer Atmospheric Telemetry */
     .lens-telemetry {
       position: fixed;
       left: max(16px, env(safe-area-inset-left));
-      bottom: max(14px, env(safe-area-inset-bottom));
-      z-index: 54;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 58;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 10px;
+      gap: 8px 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
       letter-spacing: 0.12em;
-      color: rgba(226, 240, 255, 0.85);
+      color: rgba(224, 242, 254, 0.86);
       pointer-events: none;
       transition: opacity 0.45s ease;
     }
-    body.letterbox-on.cinema-active:not(.portals-open) .lens-telemetry {
-      bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px));
-    }
-    @media (max-width: 640px) {
-      .lens-telemetry { font-size: 9px; max-width: 92vw; }
-    }
 
-    /* Tap-to-Enable Voice Chip */
-    #flightVoiceChip {
-      position: fixed;
-      left: 50%;
-      bottom: max(60px, calc(env(safe-area-inset-bottom) + 52px));
-      transform: translateX(-50%);
-      z-index: 60;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
-    }
-    #flightVoiceChip.is-show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Scene 04 Diamond Heart Caption */
+    /* Diamond Heart Caption */
     #captionHeart {
       position: fixed;
       left: 50%;
-      bottom: clamp(68px, 12vh, 118px);
+      bottom: clamp(48px, 11vh, 118px);
       transform: translateX(-50%);
-      z-index: 55;
-      width: min(92vw, 720px);
+      z-index: 56;
       text-align: center;
-      pointer-events: none;
+      width: min(92vw, 720px);
       opacity: 0;
-      transition: opacity 0.32s ease;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
     }
 
-    /* Scene 05 Apple VisionOS Liquid-Glass Spatial Portals Overlay */
+    /* Scene 05 / 07 Spatial Liquid-Glass Portals Overlay */
     #portalsOverlay {
       position: fixed;
       inset: 0;
-      z-index: 64;
+      z-index: 65;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(72px, 10vh, 104px) clamp(16px, 4vw, 48px) clamp(24px, 4vh, 42px);
+      padding: clamp(68px, 10vh, 96px) clamp(16px, 4vw, 48px) clamp(24px, 4vh, 42px);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       overflow-y: auto;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.55s ease;
     }
 
-    /* Cinema Toast Pill */
+    /* Voice Fallback Chip & Cinema Toast */
+    #flightVoiceChip {
+      position: fixed;
+      left: 50%;
+      bottom: max(48px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
     #cinemaToast {
       position: fixed;
       left: 50%;
-      top: clamp(72px, 11vh, 96px);
+      top: max(64px, env(safe-area-inset-top));
       transform: translateX(-50%);
       z-index: 110;
       padding: 8px 18px;
       border-radius: 9999px;
       background: rgba(8, 18, 36, 0.84);
-      border: 1px solid rgba(125, 211, 252, 0.42);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #f8fbff;
-      font-family: 'JetBrains Mono', 'Anuphan', sans-serif;
-      font-size: 11.5px;
-      letter-spacing: 0.08em;
+      border: 1px solid rgba(125, 211, 252, 0.40);
+      backdrop-filter: blur(12px);
+      color: #f0f9ff;
+      font-size: 12px;
+      font-weight: 500;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #whiteMistVeil, #cinemaCutFlash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #whiteMistVeil {
+      z-index: 84;
+      background: radial-gradient(circle at 50% 45%, rgba(248, 252, 255, 0.98) 0%, rgba(214, 232, 248, 0.94) 100%);
+    }
+    #cinemaCutFlash {
+      z-index: 83;
+      background: radial-gradient(circle at 50% 50%, rgba(224, 248, 255, 0.95) 0%, rgba(56, 189, 248, 0.42) 55%, rgba(15, 23, 42, 0) 100%);
     }
   </style>
 
-  <!-- 6. Pre-Boot Runtime Flags, Language Initialization & Watchdog Guard (BUILD 18:00) -->
+  <!-- 6. Pre-Boot Runtime Flags, Optional NASA .GLB Config & Watchdog Guard (BUILD 19:00) -->
   <script>
     (function () {
-      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 18:00';
+      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:00';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERRORS = [];
 
-      var host = String(window.location.hostname || '');
-      window.__COERJ_IS_REAL_HOST =
-        Boolean(host) &&
-        host !== 'localhost' &&
-        host !== '127.0.0.1' &&
-        !host.endsWith('.local');
+      // Optional: Uncomment below after uploading NASA .glb files into ./assets/ on GitHub!
+      // window.__COERJ_GLB_ASSETS = {
+      //   gateway: './assets/tdrs-d.glb',         // NASA Tracking & Data Relay Satellite (TDRS) (D)
+      //   dataCenter: './assets/gateway-core.glb' // NASA Gateway Lunar Space Station (or ISS (B).glb)
+      // };
 
       var params = new URLSearchParams(window.location.search || '');
-      var urlLang = (params.get('lang') || '').toLowerCase();
-      var savedLang = '';
+      var storedLang = '';
       try {
-        savedLang = localStorage.getItem('rjcloud_lang_v2') || '';
+        storedLang = localStorage.getItem('rjcloud_lang_v2') || '';
       } catch (_) {}
-      window.__COERJ_PORTAL_INIT_LANG =
-        urlLang === 'en' || urlLang === 'th'
-          ? urlLang
-          : savedLang === 'en'
-            ? 'en'
-            : 'th';
-
-      window.__COERJ_PORTAL_SKIP_GATE =
-        params.get('skip') === '1' || params.get('portals') === '1';
+      var initLang = params.get('lang') || storedLang || 'th';
+      window.__COERJ_PORTAL_INIT_LANG = initLang === 'en' ? 'en' : 'th';
+      window.__COERJ_PORTAL_SKIP_GATE = params.get('skip') === '1' || params.get('portals') === '1';
       window.__COERJ_KIOSK_MODE = params.get('kiosk') === '1';
+      window.__COERJ_IS_REAL_HOST =
+        window.location.protocol === 'https:' || window.location.protocol === 'http:';
 
       window.addEventListener('error', function (ev) {
         if (ev && ev.message) {
-          window.__COERJ_BOOT_ERRORS.push(
-            ev.message + (ev.filename ? ' (' + ev.filename + ':' + ev.lineno + ')' : '')
-          );
+          window.__COERJ_BOOT_ERRORS.push(String(ev.message));
         }
       });
       window.addEventListener('unhandledrejection', function (ev) {
-        var r = ev && ev.reason;
-        window.__COERJ_BOOT_ERRORS.push(
-          'Promise rejection: ' + ((r && r.message) || String(r || 'unknown'))
-        );
+        if (ev && ev.reason) {
+          window.__COERJ_BOOT_ERRORS.push(String((ev.reason && ev.reason.message) || ev.reason));
+        }
       });
 
-      window.__COERJ_SHOW_WATCHDOG = function (reasonMsg) {
-        var el = document.getElementById('engineFatalNotice');
-        if (!el) return;
+      window.__COERJ_SHOW_WATCHDOG = function (reasonText) {
+        if (window.__COERJ_MAIN_BOOTED) return;
+        var host = document.getElementById('engineFatalNotice');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'engineFatalNotice';
+          document.body.appendChild(host);
+        }
         var isEn = window.__COERJ_PORTAL_INIT_LANG === 'en';
-        var detail = reasonMsg
-          ? String(reasonMsg)
+        var detail = reasonText
+          ? String(reasonText)
           : window.__COERJ_BOOT_ERRORS.length
             ? window.__COERJ_BOOT_ERRORS.join(' | ')
-            : 'Timeout waiting for ./src/main.js?v=20261225-1800 to boot.';
+            : 'Timeout waiting for ./src/main.js?v=20261225-1900 to boot.';
 
         var safeDetail = detail
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
 
-        el.classList.remove('hidden');
-        el.style.cssText =
-          'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.90);backdrop-filter:blur(12px);';
-        el.innerHTML =
-          '<div class="max-w-lg w-full rounded-2xl border border-sky-300/30 bg-slate-950/95 p-6 text-slate-100 space-y-4 shadow-2xl">' +
-          '<div class="flex items-center gap-2">' +
-          '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>' +
+        host.classList.remove('hidden');
+        host.style.cssText =
+          'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.92);backdrop-filter:blur(12px);';
+        host.innerHTML =
+          '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;">' +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">' +
+          '<span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>' +
           '<span class="font-mono-clean text-[10px] tracking-[0.18em] uppercase text-sky-300">' +
-          'ORGAN CLOUD 2.0 • WATCHDOG (BUILD 18:00)' +
+          'ORGAN CLOUD 2.0 • WATCHDOG (BUILD 19:00)' +
           '</span></div>' +
-          '<h2 class="font-imax text-lg font-semibold text-white m-0">' +
-          (isEn ? 'Unable to load 3D Engine module' : 'ไม่สามารถโหลดโมดูล 3 มิติได้') +
+          '<h2 style="font-size:19px;font-weight:600;margin:0 0 8px;">' +
+          (isEn ? 'Unable to load 3D WebGPU Engine' : 'ไม่สามารถโหลดเอนจิน 3 มิติได้') +
           '</h2>' +
-          '<p class="text-xs text-slate-300 leading-relaxed m-0">' +
+          '<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 12px;">' +
           (isEn
-            ? 'Please verify that all updated src/ files are deployed and hard-refresh, or enter the main website directly.'
-            : 'กรุณาตรวจสอบว่าอัปโหลดไฟล์ในโฟลเดอร์ src/ ครบถ้วนแล้วกด Hard Refresh หรือเข้าสู่หน้า Website หลักได้ทันทีค่ะ') +
+            ? 'Please verify all files are uploaded or enter the main website directly.'
+            : 'กรุณาตรวจสอบการอัปโหลดไฟล์โมดูลบน GitHub หรือกดเข้าสู่หน้า Website หลักได้ทันทีค่ะ') +
           '</p>' +
-          '<div class="font-mono-clean text-[11px] text-amber-200 bg-black/50 border border-white/10 rounded-xl p-3 break-words">' +
+          '<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' +
           safeDetail +
           '</div>' +
-          '<div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-white/10">' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
           '<a href="./website.html?lang=' +
           encodeURIComponent(window.__COERJ_PORTAL_INIT_LANG) +
-          '" class="px-4 py-2 rounded-full bg-white text-slate-950 text-xs font-semibold no-underline">' +
+          '" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">' +
           (isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →') +
           '</a>' +
-          '<button type="button" onclick="location.reload()" class="px-4 py-2 rounded-full bg-white/10 text-white border border-white/20 text-xs cursor-pointer">' +
+          '<button type="button" onclick="location.reload()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">' +
           (isEn ? '↺ Reload' : '↺ โหลดใหม่') +
           '</button></div></div>';
       };
@@ -420,10 +393,10 @@
       setTimeout(function () {
         if (window.__COERJ_MAIN_BOOTED) return;
         try {
-          fetch('./src/main.js?v=20261225-1800&probe=' + Date.now(), { cache: 'no-store' })
+          fetch('./src/main.js?v=20261225-1900&probe=' + Date.now(), { cache: 'no-store' })
             .then(function (r) {
               if (!r.ok) {
-                window.__COERJ_SHOW_WATCHDOG('HTTP ' + r.status + ' fetching ./src/main.js?v=20261225-1800');
+                window.__COERJ_SHOW_WATCHDOG('HTTP ' + r.status + ' fetching ./src/main.js?v=20261225-1900');
               } else {
                 window.__COERJ_SHOW_WATCHDOG(
                   window.__COERJ_BOOT_ERRORS.length
@@ -434,38 +407,36 @@
             })
             .catch(function (err) {
               window.__COERJ_SHOW_WATCHDOG(
-                'Network error fetching ./src/main.js?v=20261225-1800: ' + ((err && err.message) || err)
+                'Network error fetching ./src/main.js?v=20261225-1900: ' + ((err && err.message) || err)
               );
             });
         } catch (err) {
           window.__COERJ_SHOW_WATCHDOG(String(err));
         }
-      }, 8500);
+      }, 9000);
     })();
   </script>
 </head>
 <body class="preboot-pearl letterbox-on">
   <!-- 7. FULLSCREEN 3D WEBGPU STAGE HOST -->
-  <div id="stageHost" aria-label="organ cloud 2.0 WebGPU Ultra 3D Experience"></div>
+  <div id="stageHost" aria-label="Organ Cloud 2.0 3D WebGPU Interactive Experience"></div>
 
-  <!-- Atmospheric Cloud-Breach Mist & Diamond Impact Flash Veils -->
+  <!-- 8. TRANSITION VEILS & ANAMORPHIC LETTERBOX BARS -->
   <div id="whiteMistVeil" aria-hidden="true"></div>
   <div id="cinemaCutFlash" aria-hidden="true"></div>
-
-  <!-- Anamorphic IMAX Letterbox Bars -->
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bottom" aria-hidden="true"></div>
 
-  <!-- 8. TOP CINEMA HUD -->
+  <!-- 9. TOP CINEMA HUD -->
   <header class="top-hud">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 via-cyan-300 to-teal-300 p-[1.5px] shadow-[0_0_18px_rgba(56,189,248,0.45)] shrink-0">
+    <div class="flex items-center gap-2.5 pointer-events-auto">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 via-cyan-400 to-teal-300 p-[1.5px] shadow-[0_0_18px_rgba(56,189,248,0.45)] shrink-0">
         <div class="w-full h-full rounded-full bg-slate-950/90 flex items-center justify-center">
-          <span class="w-2 h-2 rounded-full bg-sky-300 shadow-[0_0_8px_#7dd3fc]"></span>
+          <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"></span>
         </div>
       </div>
-      <div class="leading-tight">
-        <div class="brand-title-line font-imax text-xs sm:text-sm font-bold tracking-[0.16em] text-white">
+      <div>
+        <div class="brand-title-line font-imax text-xs sm:text-sm font-bold tracking-[0.18em] text-white">
           ORGAN <span class="text-sky-300">CLOUD</span> 2.0
         </div>
         <div id="engineTagSub" class="font-mono-clean text-[8.5px] sm:text-[9.5px] tracking-[0.14em] text-sky-200/80 uppercase">
@@ -474,20 +445,18 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <button id="btnAutoFly" type="button" class="hud-pill is-active" aria-label="Toggle Auto-Fly">
-        <span class="hud-lbl-full">❚❚ หยุดเล่น</span>
-        <span class="hud-lbl-short">❚❚</span>
+    <div class="top-hud-group">
+      <button id="btnAutoFly" type="button" class="hud-pill is-active" aria-label="Auto-Fly Toggle">
+        <span class="hud-lbl-full">❚❚ หยุดเล่น</span><span class="hud-lbl-short">❚❚</span>
       </button>
-      <button id="btnAudio" type="button" class="hud-pill" aria-label="Toggle Audio">
-        <span class="hud-lbl-full">🔇 เสียงปิด</span>
-        <span class="hud-lbl-short">🔇</span>
+      <button id="btnAudio" type="button" class="hud-pill" aria-label="Audio Toggle">
+        <span class="hud-lbl-full">🔇 เสียงปิด</span><span class="hud-lbl-short">🔇</span>
       </button>
-      <button id="btnQuality" type="button" class="hud-pill is-active hidden sm:inline-flex" aria-label="Switch Graphics Quality">
+      <button id="btnQuality" type="button" class="hud-pill is-active hidden sm:inline-flex" aria-label="GPU Quality Tier">
         ⚡ WEBGPU ULTRA
       </button>
-      <button id="btnLetterbox" type="button" class="hud-pill is-active hidden md:inline-flex" aria-label="Toggle IMAX Letterbox">
-        2.39:1
+      <button id="btnLetterbox" type="button" class="hud-pill is-active hidden md:inline-flex" aria-label="Letterbox Toggle">
+        🎬 2.39:1
       </button>
       <button id="btnLang" type="button" class="hud-pill" aria-label="Switch Language">
         ไทย / EN
@@ -495,113 +464,110 @@
     </div>
   </header>
 
-  <!-- Right 7-Chapter Vertical Rail (5 Atmospheric Layers + Diamond Heart + Spatial Portals) -->
-  <nav class="chapter-rail" aria-label="5 Atmospheric Layers & Portals">
-    <button type="button" class="chapter-dot-btn is-active" data-jump="0.03">
-      <span>01 EXOSPHERE</span><span class="dot-pip"></span>
+  <!-- RIGHT 7-CHAPTER VERTICAL RAIL (5 ATMOSPHERIC LAYERS + DIAMOND HEART + PORTALS) -->
+  <nav class="chapter-rail" aria-label="Atmospheric Journey Chapters">
+    <button type="button" class="chapter-dot-btn is-active" data-jump="0.06">
+      <span class="chap-lbl">01 EXOSPHERE</span><span class="chap-dot"></span>
     </button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.17">
-      <span>02 THERMOSPHERE</span><span class="dot-pip"></span>
+    <button type="button" class="chapter-dot-btn" data-jump="0.20">
+      <span class="chap-lbl">02 THERMOSPHERE</span><span class="chap-dot"></span>
     </button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.31">
-      <span>03 MESOSPHERE</span><span class="dot-pip"></span>
+    <button type="button" class="chapter-dot-btn" data-jump="0.34">
+      <span class="chap-lbl">03 MESOSPHERE</span><span class="chap-dot"></span>
     </button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.45">
-      <span>04 STRATOSPHERE</span><span class="dot-pip"></span>
+    <button type="button" class="chapter-dot-btn" data-jump="0.47">
+      <span class="chap-lbl">04 STRATOSPHERE</span><span class="chap-dot"></span>
     </button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.58">
-      <span>05 TROPOSPHERE</span><span class="dot-pip"></span>
+    <button type="button" class="chapter-dot-btn" data-jump="0.60">
+      <span class="chap-lbl">05 TROPOSPHERE</span><span class="chap-dot"></span>
     </button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.74">
-      <span>06 DIAMOND</span><span class="dot-pip"></span>
+    <button type="button" class="chapter-dot-btn" data-jump="0.76">
+      <span class="chap-lbl">06 DIAMOND</span><span class="chap-dot"></span>
     </button>
     <button type="button" class="chapter-dot-btn" data-jump="0.96">
-      <span>07 PORTALS</span><span class="dot-pip"></span>
+      <span class="chap-lbl">07 PORTALS</span><span class="chap-dot"></span>
     </button>
   </nav>
 
-  <!-- Bottom-Left Live 5-Layer Atmospheric Telemetry Readout -->
-  <div class="lens-telemetry" role="status" aria-live="off">
-    <span id="lensReadout">1,550 NM FSO • 5-LAYER ATMOSPHERIC DESCENT</span>
-    <span class="opacity-45">•</span>
-    <span id="altReadout">ALT 620 KM • EXOSPHERE</span>
-    <span class="opacity-45">•</span>
-    <span id="gpuBackendReadout" class="text-teal-300 font-semibold">WEBGPU</span>
-    <span class="opacity-45">•</span>
+  <!-- BOTTOM-LEFT LIVE 5-LAYER ATMOSPHERIC TELEMETRY -->
+  <div class="lens-telemetry" aria-live="polite">
+    <span id="lensReadout">LAYER 01 • EXOSPHERE (29.25° LASER)</span>
+    <span class="opacity-40">•</span>
+    <span id="altReadout">ALT 500 KM • VACUUM ORBIT</span>
+    <span class="opacity-40">•</span>
+    <span id="gpuBackendReadout" class="text-teal-300">WEBGPU</span>
+    <span class="opacity-40">•</span>
     <span id="fpsReadout">60 FPS</span>
   </div>
 
-  <!-- Optional Tap-to-Enable Voice Chip -->
+  <!-- TAP-TO-ENABLE VOICE FALLBACK CHIP -->
   <div id="flightVoiceChip">
     <button id="btnForceVoiceChip" type="button" class="hud-pill !px-4 !py-2">
       🔊 แตะหน้าจอเพื่อเปิดเสียง AI ต้อนรับ (24kHz)
     </button>
   </div>
 
-  <!-- Scene 06 Diamond Heart Caption -->
+  <!-- DIAMOND CRYSTAL HEART CAPTION -->
+  <div id="captionRidgeHero" class="hidden" aria-hidden="true"></div>
   <section id="captionHeart" aria-live="polite">
-    <div class="font-mono-clean text-[10px] sm:text-xs tracking-[0.26em] uppercase text-sky-300 mb-1">
-      ORGAN CLOUD 2.0 • 1989 → 2027
+    <div class="font-mono-clean text-[10px] tracking-[0.26em] uppercase text-sky-300 mb-1">
+      RAJAVITHI HOSPITAL COE • 1989 → 2027
     </div>
-    <h2 class="font-imax text-2xl sm:text-4xl font-bold tracking-[0.14em] uppercase text-white m-0">
+    <h2 class="font-imax text-2xl sm:text-4xl font-semibold tracking-[0.14em] text-white m-0">
       THE GIFT OF LIFE
     </h2>
-    <p id="heartCaptionSub" class="text-xs sm:text-sm text-sky-100/90 mt-2 mb-0 leading-relaxed">
+    <p id="heartCaptionSub" class="text-xs sm:text-sm text-sky-100/90 mt-2 mb-0">
       หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต — สืบสานความหวังแห่งการปลูกถ่ายอวัยวะตั้งแต่ ค.ศ. 1989 สู่ 2027
     </p>
   </section>
 
-  <!-- 9. SCENE 07 LIQUID-GLASS 3-PORTAL SHOWCASE OVERLAY -->
+  <!-- SCENE 07: APPLE VISIONOS / LIQUID-GLASS SPATIAL PORTALS OVERLAY -->
   <main id="portalsOverlay" aria-label="Organ Cloud 2.0 Spatial Portals">
-    <div class="w-full max-w-5xl flex flex-col gap-6 my-auto">
+    <div class="w-full max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
       <div class="text-center space-y-1">
-        <div class="font-mono-clean text-[10px] tracking-[0.26em] uppercase text-sky-300">
-          RAJAVITHI HOSPITAL COE • SPATIAL PORTALS
+        <div class="font-mono-clean text-[10px] tracking-[0.28em] uppercase text-sky-300/90">
+          CENTER OF EXCELLENCE IN ORGAN TRANSPLANTATION • RAJAVITHI HOSPITAL
         </div>
-        <h2 class="font-imax text-xl sm:text-3xl font-bold tracking-[0.14em] uppercase text-white m-0">
+        <h1 class="font-imax text-2xl sm:text-4xl font-semibold tracking-[0.14em] text-white m-0">
           ORGAN CLOUD 2.0
-        </h2>
+        </h1>
       </div>
 
       <div class="portal-shell-2026">
-        <div id="portalIndexCol" class="portal-index-col" role="tablist" aria-label="Portal Navigation"></div>
-        <article id="liquidCard2026" aria-live="polite">
+        <div id="portalIndexCol" class="portal-index-col" role="tablist" aria-label="Select Portal"></div>
+        <article id="liquidCard2026">
           <div id="liquidCardBody"></div>
         </article>
       </div>
 
-      <footer class="mt-2 gap-1.5 text-center">
+      <footer class="gap-2 text-center">
         <div class="flex flex-wrap items-center justify-center gap-2">
-          <button id="btnReplayFlight" type="button" class="hud-pill !text-[10.5px]">
+          <button id="btnReplayFlight" type="button" class="hud-pill !text-[11px]">
             ↺ ชมการเดินทางอีกครั้ง
           </button>
-          <button id="btnOpenIpModal" type="button" class="hud-pill !text-[10.5px]">
+          <button id="btnOpenIpModal" type="button" class="hud-pill !text-[11px]">
             © รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน
           </button>
         </div>
-        <p id="portalFooterShort" class="text-[10px] text-slate-300/85 m-0 mt-1">
+        <div id="portalFooterShort" class="font-mono-clean text-[9.5px] tracking-[0.06em] text-slate-300/85">
           © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
-        </p>
+        </div>
       </footer>
     </div>
   </main>
 
-  <!-- Copyright & Intellectual Property Modal -->
+  <!-- COPYRIGHT & TERMS MODAL -->
   <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="Intellectual Property Notice"></div>
 
-  <!-- Toast Notification Pill -->
-  <div id="cinemaToast" role="status" aria-live="polite">
-    <span id="cinemaToastText"></span>
-  </div>
-
-  <!-- Safe Inline Engine / Watchdog Error Boundary -->
+  <!-- CINEMA TOAST & ENGINE ERROR BOUNDARY HOST -->
+  <div id="cinemaToast" role="status" aria-live="polite"><span id="cinemaToastText"></span></div>
   <div id="engineFatalNotice" class="hidden" role="alert"></div>
 
-  <!-- 10. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 18:00) -->
+  <!-- 10. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT (Cache-Busted BUILD 19:00) -->
   <script
     type="module"
-    src="./src/main.js?v=20261225-1800"
-    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1800 (Network / 404 / MIME error)');"
+    src="./src/main.js?v=20261225-1900"
+    onerror="window.__COERJ_SHOW_WATCHDOG && window.__COERJ_SHOW_WATCHDOG('Failed to fetch ./src/main.js?v=20261225-1900 (Network / 404 / MIME error)');"
   ></script>
 </body>
 </html>
