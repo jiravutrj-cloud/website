@@ -643,6 +643,8 @@ export function createCameraDirector({
     // Stage 3: Catapult Blast-Out Chase through pressurized airlock into Low Earth Orbit
     const right3 = 2.45 + portraitT * 0.55;
     const up3 = 1.25;
+    const back3 = -(6.65 + portraitT * 1.45);
+
     // Stage 4: Heroic Low-to-High Panoramic Orbital Fly-Past over 4K Earth Horizon
     // Sweeps from low starboard profile (framing stealth silhouette & twin blue plumes
     // against Earth's glowing blue limb) up into a commanding forward-3/4 horizon reveal!
