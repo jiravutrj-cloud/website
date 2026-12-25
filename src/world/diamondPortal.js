@@ -5,17 +5,20 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/world/diamondPortal.js (Module 8 of 10 — Aurora, Diamond Heart & Portals)
- * Build   : BUILD 17:00 (100% Full Code — Rich Polar Aurora Depth + Clean Uncluttered
- *           05 Portals Ring Framing + Soft Circular Bokeh Stardust)
- * Purpose : Builds the Stratosphere Polar Aurora corridor (luminous sapphire-
- *           emerald-indigo TSL curtains, 3D-canted slim orbital rings), the
- *           Brilliant-Cut Diamond Crystal Heart (TSL optical dispersion n=2.417,
- *           continuous sparkling rotation, sleek non-intrusive ECG rings, and
- *           3-layer Photonic Return Beam Collision shockwave + crystal sparks),
- *           and the Scene 05 Spatial Portal chamber with WebGPU-safe Soft
- *           Circular Bokeh Stardust and whisper-refined Apple VisionOS rings
- *           that NEVER distract from the Liquid-Glass cards or copyright footer.
+ * File    : src/world/diamondPortal.js (Module 8 of 10 — Final Troposphere
+ *           Sanctuary, 29.25° Grazing Impact Diamond Crystal Heart & 05 Portals)
+ * Build   : BUILD 18:00 (100% Full Code — Option 2: Aligned 1:1 with the
+ *           Unbroken 29.25° Grazing Descent from Earth's 5 Atmospheric Layers!)
+ * Purpose : Builds the final celestial sanctuary awaiting the 1,550 nm Optical
+ *           Return Beam as it exits Layer 5 (Troposphere):
+ *             • Deep-space Polar Aurora curtains & slim 3D guide rings aligned
+ *               directly along the final segment of the 29.25° grazing ray
+ *             • Brilliant-Cut Diamond Crystal Heart (TSL optical dispersion
+ *               n=2.417, continuous sparkling rotation, subtle ECG pulse rings)
+ *             • 29.25°-Canted 3-Layer Collision Shockwave + Radial Soft-Bokeh
+ *               Crystal Spark Burst catching the descending beam at p = 0.706
+ *             • Clean Apple VisionOS Scene 05 Spatial Portal chamber with
+ *               subdued translucent rings and Soft Circular Bokeh Stardust
  *           100% WebGPU-safe: all groups & shockwaves stay permanently mounted
  *           via scale(0.0001) with zero mid-flight .visible render-list churn.
  * ============================================================================
@@ -49,6 +52,17 @@ import {
 } from 'three/tsl';
 import { IMAX_QUOTES, PORTALS, QUALITY_PROFILES } from '../config.js';
 import { createImaxQuotePlane } from './everestWorld.js';
+
+// Exact 29.25° Grazing Laser Trajectory locked 1:1 with cameraDirector.js & everestWorld.js (BUILD 18:00)
+const GRAZING_START = new THREE.Vector3(16.9, 161.2, 114.0);
+const GRAZING_END = new THREE.Vector3(0.0, 14.2, -148.0);
+const GRAZING_DIR = new THREE.Vector3().subVectors(GRAZING_END, GRAZING_START).normalize();
+const GRAZING_BACK = GRAZING_DIR.clone().negate();
+
+function evalGrazingPoint(sIn, outVec = new THREE.Vector3()) {
+  const s = Math.max(0.0, Math.min(1.0, Number(sIn) || 0.0));
+  return outVec.lerpVectors(GRAZING_START, GRAZING_END, s);
+}
 
 // ============================================================================
 // 1. PROCEDURAL TEXTURES (STARBURST & SOFT CIRCULAR BOKEH) & DIAMOND GEOMETRY
@@ -211,7 +225,7 @@ function createInstancedBokehField({
 }
 
 // ============================================================================
-// 3. TSL SHADERS: STRATOSPHERE AURORA RIBBON & DIAMOND DISPERSION (n = 2.417)
+// 3. TSL SHADERS: SANCTUARY AURORA RIBBON & DIAMOND DISPERSION (n = 2.417)
 // ============================================================================
 function createTslAuroraRibbonMaterial({ uTime, uOpacity, seedVal, colAHex, colBHex }) {
   try {
@@ -352,7 +366,7 @@ function createTslDiamondMaterial({ uTime, uPulse, uReveal, isBackFace }) {
 }
 
 // ============================================================================
-// 4. AURORA BRIDGE + DIAMOND HEART COLLISION + SPATIAL PORTAL WORLD FACTORY
+// 4. SANCTUARY AURORA + 29.25° IMPACT DIAMOND HEART + SPATIAL PORTAL FACTORY
 // ============================================================================
 export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   const isMobile =
@@ -369,7 +383,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   const uHeartReveal = uniform(0.0);
 
   // ==========================================================================
-  // PART A: STRATOSPHERE POLAR AURORA CORRIDOR (PERMANENTLY MOUNTED)
+  // PART A: FINAL APPROACH SANCTUARY CORRIDOR ALONG 29.25° GRAZING RAY
   // ==========================================================================
   const bridgeGroup = new THREE.Group();
   bridgeGroup.renderOrder = 3;
@@ -377,11 +391,10 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   bridgeGroup.scale.setScalar(0.0001);
   scene.add(bridgeGroup);
 
-  // Richer deep-space sapphire, emerald & indigo aurora curtains against cosmic navy
   const ribbonSpecs = [
-    { x: -20, y: 25, z: -116, ry:  0.46, w: 66, h: 24, cA: 0x10b981, cB: 0x38bdf8, seed: 1.1 },
-    { x:  20, y: 26, z: -118, ry: -0.48, w: 68, h: 24, cA: 0x2563eb, cB: 0x6366f1, seed: 2.7 },
-    { x:   0, y: 34, z: -128, ry:  0.04, w: 74, h: 22, cA: 0x14b8a6, cB: 0x38bdf8, seed: 4.3 }
+    { x: -20, y: 24, z: -120, ry:  0.46, w: 66, h: 24, cA: 0x10b981, cB: 0x38bdf8, seed: 1.1 },
+    { x:  20, y: 25, z: -122, ry: -0.48, w: 68, h: 24, cA: 0x2563eb, cB: 0x6366f1, seed: 2.7 },
+    { x:   0, y: 33, z: -132, ry:  0.04, w: 74, h: 22, cA: 0x14b8a6, cB: 0x38bdf8, seed: 4.3 }
   ];
   for (let i = 0; i < ribbonSpecs.length; i++) {
     const rs = ribbonSpecs[i];
@@ -400,17 +413,19 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     bridgeGroup.add(rMesh);
   }
 
-  // 3D-Canted Sculptural Orbital Guide Rings
+  // 5 Slim Orbital Approach Rings positioned directly along the final 29.25° Grazing Descent (s = 0.85 -> 0.97)
   const bridgeRings = [];
-  const ringCants = [
-    { rx:  0.34, ry: -0.28, r: 15.8 },
-    { rx: -0.28, ry:  0.32, r: 14.2 },
-    { rx:  0.38, ry:  0.22, r: 12.6 },
-    { rx: -0.32, ry: -0.26, r: 11.2 },
-    { rx:  0.26, ry:  0.30, r:  9.8 }
+  const ringHelper = new THREE.Object3D();
+  const ringSpecs = [
+    { s: 0.85, r: 15.2 },
+    { s: 0.88, r: 13.6 },
+    { s: 0.91, r: 12.0 },
+    { s: 0.94, r: 10.6 },
+    { s: 0.97, r:  9.2 }
   ];
-  for (let g = 0; g < ringCants.length; g++) {
-    const rc = ringCants[g];
+  for (let g = 0; g < ringSpecs.length; g++) {
+    const rs = ringSpecs[g];
+    const pt = evalGrazingPoint(rs.s);
     const gMat = new THREE.MeshBasicMaterial({
       color: g % 2 === 0 ? 0x38bdf8 : 0x5eead4,
       transparent: true,
@@ -418,12 +433,15 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
-    const gMesh = new THREE.Mesh(new THREE.TorusGeometry(rc.r, 0.022, 12, 84), gMat);
-    gMesh.position.set(0, 22.8 - g * 2.15, -102.0 - g * 9.5);
-    gMesh.rotation.set(rc.rx, rc.ry, g * 0.6);
+    const gMesh = new THREE.Mesh(new THREE.TorusGeometry(rs.r, 0.022, 12, 84), gMat);
+    gMesh.position.copy(pt);
+    ringHelper.position.copy(pt);
+    ringHelper.lookAt(pt.clone().addScaledVector(GRAZING_BACK, 20.0));
+    gMesh.quaternion.copy(ringHelper.quaternion);
+    const baseQuat = gMesh.quaternion.clone();
     gMesh.renderOrder = 3;
     bridgeGroup.add(gMesh);
-    bridgeRings.push({ mesh: gMesh, mat: gMat, idx: g, baseRx: rc.rx, baseRy: rc.ry });
+    bridgeRings.push({ mesh: gMesh, mat: gMat, idx: g, baseQuat });
   }
 
   const bridgeStars = createInstancedBokehField({
@@ -435,7 +453,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     fillPositionsFn: () => ({
       x: (Math.random() - 0.5) * 145,
       y: 2 + Math.random() * 68,
-      z: -76 - Math.random() * 145,
+      z: -86 - Math.random() * 145,
       scale: 0.35 + Math.random() * 0.85
     })
   });
@@ -449,12 +467,14 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     baseOpacity: 0.0,
     bokehTex,
     fillPositionsFn: () => {
+      const sRand = 0.82 + Math.random() * 0.17;
+      const basePt = evalGrazingPoint(sRand);
       const ang = Math.random() * Math.PI * 2;
-      const rad = 7.2 + Math.random() * 17.5;
+      const rad = 7.2 + Math.random() * 16.5;
       return {
-        x: Math.cos(ang) * rad,
-        y: 15 + Math.sin(ang) * rad * 0.65,
-        z: -92 - Math.random() * 62,
+        x: basePt.x + Math.cos(ang) * rad,
+        y: basePt.y + Math.sin(ang) * rad * 0.65,
+        z: basePt.z + (Math.random() - 0.5) * 8.0,
         scale: 0.35 + Math.random() * 0.80
       };
     }
@@ -471,7 +491,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     depthWrite: false
   });
   const bridgeBeacon = new THREE.Sprite(bridgeBeaconMat);
-  bridgeBeacon.position.set(0, 14.2, -148.0);
+  bridgeBeacon.position.copy(GRAZING_END);
   bridgeBeacon.scale.set(0.001, 0.001, 1);
   bridgeBeacon.renderOrder = 3;
   bridgeGroup.add(bridgeBeacon);
@@ -494,7 +514,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   // PART B: BRILLIANT-CUT DIAMOND CRYSTAL HEART (n = 2.417)
   // ==========================================================================
   const diamondGroup = new THREE.Group();
-  diamondGroup.position.set(0.0, 14.2, -148.0);
+  diamondGroup.position.copy(GRAZING_END);
   diamondGroup.renderOrder = 4;
   diamondGroup.visible = true;
   diamondGroup.scale.setScalar(0.0001);
@@ -588,7 +608,6 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     ecgRings.push({ mesh: rMesh, mat: rMat, offset: r / 3 });
   }
 
-  // Fine Optical Soft-Bokeh Crystal Dust surrounding the Diamond Heart
   const diamondDust = createInstancedBokehField({
     count: Math.min(isMobile ? 140 : 260, (profile && profile.diamondDustCount) || 240),
     size: 0.26,
@@ -613,7 +632,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   diamondGroup.add(heartLight);
 
   // --------------------------------------------------------------------------
-  // 3-Layer Close-Up Collision Shockwave + Radial Soft-Bokeh Spark Burst
+  // 29.25°-Aligned 3-Layer Collision Shockwave + Radial Soft-Bokeh Spark Burst
   // Permanently mounted (scale 0.0001 when idle) — ZERO WebGPU hitch on impact!
   // --------------------------------------------------------------------------
   const impactRingMat1 = new THREE.MeshBasicMaterial({
@@ -624,6 +643,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     depthWrite: false
   });
   const heartImpactRing = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.085, 12, 84), impactRingMat1);
+  heartImpactRing.rotation.x = 0.51; // 29.25° perpendicular to incoming grazing laser!
   heartImpactRing.visible = true;
   heartImpactRing.frustumCulled = false;
   heartImpactRing.scale.setScalar(0.0001);
@@ -637,7 +657,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     depthWrite: false
   });
   const heartImpactRing2 = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.055, 12, 84), impactRingMat2);
-  heartImpactRing2.rotation.x = Math.PI * 0.38;
+  heartImpactRing2.rotation.x = Math.PI * 0.42;
   heartImpactRing2.visible = true;
   heartImpactRing2.frustumCulled = false;
   heartImpactRing2.scale.setScalar(0.0001);
@@ -690,8 +710,6 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
   // ==========================================================================
   // PART C: SCENE 05 SPATIAL PORTAL CHAMBER (CLEAN APPLE VISIONOS FRAMING)
-  //         • Subdued translucent rings (opacity 0.24 / 0.16 / 0.09) so cards
-  //           and bottom copyright footer stay 100% crisp and uncluttered!
   // ==========================================================================
   const portal3DGroup = new THREE.Group();
   portal3DGroup.position.set(0.0, 12.2, -204.0);
@@ -791,29 +809,25 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     aspect
   }) {
     uTime.value = t;
-    // Luminous polar aurora depth against our richer sapphire-navy space sky
     uAuroraOpacity.value = auroraEnv * 0.56;
 
-    // 1. Aurora Bridge Corridor (WebGPU-safe scale tuck when p <= 0.48)
-    const bridgeActive = p > 0.48;
+    // 1. Final Troposphere -> Diamond Sanctuary Approach Corridor
+    const bridgeActive = p > 0.54;
     bridgeGroup.scale.setScalar(bridgeActive ? 1.0 : 0.0001);
     if (bridgeActive) {
       for (let br = 0; br < bridgeRings.length; br++) {
         const ringObj = bridgeRings[br];
-        ringObj.mesh.rotation.x = ringObj.baseRx + Math.sin(t * 0.35 + ringObj.idx) * 0.08;
-        ringObj.mesh.rotation.y = ringObj.baseRy + Math.cos(t * 0.28 + ringObj.idx) * 0.08;
-        ringObj.mesh.rotation.z =
-          t * (0.16 + ringObj.idx * 0.04) * (ringObj.idx % 2 === 0 ? 1 : -1);
-        ringObj.mat.opacity = auroraEnv * 0.18;
+        ringObj.mesh.quaternion.copy(ringObj.baseQuat);
+        ringObj.mesh.rotateZ(t * (0.16 + ringObj.idx * 0.04) * (ringObj.idx % 2 === 0 ? 1 : -1));
+        ringObj.mat.opacity = auroraEnv * 0.20;
       }
 
-      bridgeStars.mat.opacity = Math.max(auroraEnv * 0.52, darkFactor * 0.56);
-      bridgeStream.mat.opacity = auroraEnv * 0.38;
-      bridgeStream.mesh.rotation.z = t * 0.045;
+      bridgeStars.mat.opacity = Math.max(auroraEnv * 0.54, darkFactor * 0.58);
+      bridgeStream.mat.opacity = auroraEnv * 0.36;
 
       const lubB = Math.pow(Math.max(0, Math.sin(t * 2.8)), 10.0);
       const beaconFade = auroraIn * (1.0 - Math.max(0, Math.min(1, (p - 0.675) / 0.045)));
-      bridgeBeaconMat.opacity = beaconFade * (0.12 + lubB * 0.10);
+      bridgeBeaconMat.opacity = beaconFade * (0.14 + lubB * 0.12);
       bridgeBeacon.scale.setScalar(beaconFade > 0.01 ? 5.2 + lubB * 1.8 : 0.001);
 
       bridgeTextMesh.material.opacity = 0.0;
@@ -832,7 +846,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     const pulse = lub + dub + impactPulse * 1.75;
     uHeartPulse.value = pulse;
 
-    const heartPreReveal = Math.max(0, Math.min(1, (p - 0.56) / 0.085));
+    const heartPreReveal = Math.max(0, Math.min(1, (p - 0.57) / 0.085));
     const heartRevealSmooth = heartPreReveal * heartPreReveal * (3.0 - 2.0 * heartPreReveal);
     const postIgnition = Math.max(0, Math.min(1, (p - 0.702) / 0.045));
     const ignitionEase = postIgnition * postIgnition * (3.0 - 2.0 * postIgnition);
@@ -873,11 +887,11 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
         const sOp = Math.sin(impactShock * Math.PI) * (1.0 - impactShock * 0.52);
 
         heartImpactRing.scale.setScalar(0.65 + se * 8.4);
-        impactRingMat1.opacity = sOp * 0.72;
+        impactRingMat1.opacity = sOp * 0.74;
 
         heartImpactRing2.scale.setScalar(0.50 + se * 6.8);
         heartImpactRing2.rotation.z = t * 1.9;
-        impactRingMat2.opacity = sOp * 0.60;
+        impactRingMat2.opacity = sOp * 0.62;
 
         const flashEnv = Math.sin(Math.min(1.0, impactShock / 0.36) * Math.PI) * (1.0 - impactShock);
         impactCoreFlash.scale.setScalar(Math.max(0.0001, 2.0 + se * 8.6));
