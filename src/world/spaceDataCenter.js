@@ -7,14 +7,16 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6.5 of 10 — Pure 1,550 nm FSO
  *           Optical Ground Station (OGS), Adaptive Optics, PAT Tracking,
- *           Modular Space Data Center & WebGPU TSL Volumetric Fire/Laser Engine)
- * Build   : BUILD 17:00 (100% Full Code — Elevated OGS Peak + Open Clamshell
- *           Primary-Mirror Dome + Clean Return-Plunge Ground Hide)
+ *           Modular Space Data Center & 29.25° Grazing Orbital Return Beam)
+ * Build   : BUILD 18:00 (100% Full Code — Option 2: Unbroken 29.25° Grazing
+ *           Return Downlink aimed straight from Space Data Center Turret
+ *           (16.9, 161.2, 114.0) across Earth's Rayleigh limb -> 5 Atmospheric
+ *           Layers -> Diamond Crystal Heart (0.0, 14.2, -148.0)!)
  * Purpose : Hyper-realistic, physically grounded end-to-end 1,550 nm Free-Space
  *           Optics (FSO) Space Telecom architecture (ZERO RF Parabolic Dishes,
  *           ZERO Phased Arrays, ZERO floating heart on top of Space Data Center):
  *             1. Medical User Data Hub + Subterranean 1,550 nm Optical Fiber
- *                Backbone climbing cleanly onto the Alpine OGS Peak
+ *                Backbone climbing cleanly onto the Alpine OGS Peak (y = 14.5)
  *             2. Glass-Walled Adaptive Optics & PAT Coudé Optical Laboratory:
  *                  • Live 19-Segment Hexagonal Deformable Mirror compensating
  *                    atmospheric turbulence in real time
@@ -30,9 +32,9 @@
  *             5. All-Optical LEO Gateway Satellite -> OISL Inter-Satellite Mesh
  *                -> Realistic Modular LEO Space Data Center (Kapton MLI gold
  *                server modules, thermal radiators, solar wings, truss spine)
- *             6. Supercharged Return Downlink Laser wrapped in WebGPU TSL 3D
- *                Raymarched Volumetric Real Fire plunging back to Mount Everest
- *                (with Ground OGS cleanly hidden during Stage 5 return plunge!).
+ *             6. Collinear 29.25° Grazing 1,550 nm Optical Return Downlink
+ *                skimming Earth's curved Rayleigh atmosphere straight into
+ *                Layer 1 (Exosphere) -> Layer 5 (Troposphere) -> Diamond Heart!
  *           100% WebGPU & Mobile safe (scale(0.0001) tuck, zero .visible churn).
  * ============================================================================
  */
@@ -41,8 +43,6 @@ import * as THREE from 'three/webgpu';
 import {
   uniform,
   uv,
-  positionLocal,
-  vec2,
   vec3,
   float,
   mix,
@@ -50,15 +50,10 @@ import {
   abs,
   sin,
   cos,
-  fract,
   smoothstep,
   clamp,
   pow,
-  exp,
-  max,
-  min,
-  length,
-  step
+  max
 } from 'three/tsl';
 
 // Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across all modules
@@ -67,7 +62,7 @@ const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 // WGSL-Safe Descending Smoothstep (strictly enforces edge0 < edge1)
 const revSmoothstep = (low, high, x) => float(1.0).sub(smoothstep(low, high, x));
 
-// Shared 3D Spatial Anchor Coordinates across OGS Observatory -> LEO Orbit -> Everest Entry
+// Shared 3D Spatial Anchor Coordinates locked 1:1 with cameraDirector.js (BUILD 18:00)
 export const SPACE_CONSTANTS = Object.freeze({
   DOCK_BASE: new THREE.Vector3(0.0, 125.0, 250.0),
   TELEPORT_BASE: new THREE.Vector3(0.0, 14.5, 122.0),
@@ -78,7 +73,9 @@ export const SPACE_CONSTANTS = Object.freeze({
   DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
   OPT_EMITTER_POS: new THREE.Vector3(-2.5, 22.8, 121.0),
   BEACON_EMITTER_POS: new THREE.Vector3(-0.3, 22.4, 121.6),
-  EVEREST_RETURN_ENTRY: new THREE.Vector3(1.02, 19.3, 81.2)
+  // Unbroken 29.25° Grazing Ray Endpoint -> Diamond Heart Core (passes 17.5u above Earth limb!)
+  EVEREST_RETURN_ENTRY: new THREE.Vector3(0.0, 14.2, -148.0),
+  GRAZING_RETURN_TARGET: new THREE.Vector3(0.0, 14.2, -148.0)
 });
 
 // ============================================================================
@@ -199,7 +196,7 @@ function createEarthTexture2K() {
   tex.anisotropy = 8;
   tex.needsUpdate = true;
 
-  // Non-blocking upgrade to real ESRI World Imagery satellite mosaic (Level 2 global)
+  // Non-blocking upgrade to real ESRI World Imagery satellite mosaic
   const imgRemote = new Image();
   imgRemote.crossOrigin = 'anonymous';
   imgRemote.onload = () => {
@@ -377,7 +374,6 @@ function createConcretePadTex() {
     ctx.lineTo(s, i);
     ctx.stroke();
   }
-  // Precision Optical Station Perimeter Markings
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -417,7 +413,7 @@ function createRayleighHaloTex() {
 }
 
 // ============================================================================
-// 2. WEBGPU TSL 3D VOLUMETRIC OPTICAL LASER & REAL-FIRE PLASMA SHADERS
+// 2. WEBGPU TSL 3D VOLUMETRIC 1,550 NM OPTICAL LASER & IGNITION SHADER
 // ============================================================================
 function tslSpaceGyroid3D(p) {
   const g1 = dot(sin(p), cos(vec3(p.y, p.z, p.x)));
@@ -427,9 +423,9 @@ function tslSpaceGyroid3D(p) {
 }
 
 /**
- * WebGPU TSL Volumetric 1,550 nm Optical Beam (Uplink / OISL / Return Downlink)
- * Supports dynamic blending into blazing 3D Volumetric Real-Fire Plasma on the
- * atmospheric return plunge!
+ * WebGPU TSL Volumetric 1,550 nm Optical Beam (Uplink / OISL / Grazing Return).
+ * Renders crisp high-energy cyan-white optical photons in LEO vacuum and
+ * smoothly warms if subtle ignition plasma (`uFireMix`) is present.
  */
 function createTslVolumetricBeamMaterial({
   uTime,
@@ -458,20 +454,20 @@ function createTslVolumetricBeamMaterial({
     const axial = pUv.y;
     const radEdge = sin(pUv.x.mul(3.14159));
     const beamMask = pow(max(float(0.0001), abs(radEdge)), float(1.4));
-    const endFade = smoothstep(0.0, 0.05, axial).mul(revSmoothstep(0.95, 1.0, axial));
+    const endFade = smoothstep(0.0, 0.04, axial).mul(revSmoothstep(0.95, 1.0, axial));
 
-    // Swirling 3D Volumetric Gyroid turbulence racing along the laser/plasma shaft
+    // Swirling 3D Volumetric Gyroid flow racing along the optical shaft
     const flow = vec3(
       cos(pUv.x.mul(6.28318)).mul(2.2),
       sin(pUv.x.mul(6.28318)).mul(2.2),
-      axial.mul(18.0).sub(uTime.mul(14.0 * speedSign))
+      axial.mul(20.0).sub(uTime.mul(15.0 * speedSign))
     );
     const turb = tslSpaceGyroid3D(flow);
     const filaments = pow(max(float(0.0001), turb), float(1.42));
 
     // High-speed 1,550 nm optical data burst wave packets
     const pulseWave = pow(
-      max(float(0.0001), sin(axial.mul(34.0).sub(uTime.mul(22.0 * speedSign))).mul(0.5).add(0.5)),
+      max(float(0.0001), sin(axial.mul(38.0).sub(uTime.mul(24.0 * speedSign))).mul(0.5).add(0.5)),
       float(5.0)
     );
 
@@ -482,12 +478,12 @@ function createTslVolumetricBeamMaterial({
 
     // Pure 1,550 nm Optical Laser color gradient
     const optCol = mix(vGlow, vCore, clamp(beamMask.mul(0.72).add(pulseWave.mul(0.48)), 0.0, 1.0))
-      .mul(float(1.15).add(pulseWave.mul(0.85)));
+      .mul(float(1.18).add(pulseWave.mul(0.88)));
 
-    // 1,800°C Volumetric Real-Fire Plasma color gradient (Crimson -> Amber -> White-Gold)
-    const fireHeat = clamp(filaments.mul(0.95).add(beamMask.mul(0.55)).add(pulseWave.mul(0.32)), 0.0, 1.0);
-    let fireCol = mix(vec3(1.05, 0.14, 0.02), vec3(1.55, 0.62, 0.08), smoothstep(0.15, 0.55, fireHeat));
-    fireCol = mix(fireCol, vec3(1.85, 1.58, 1.05), smoothstep(0.58, 0.94, fireHeat));
+    // Warm plasma ignition blend (only subtle in vacuum; full fire triggers in Layer 3 Mesosphere)
+    const fireHeat = clamp(filaments.mul(0.92).add(beamMask.mul(0.55)).add(pulseWave.mul(0.32)), 0.0, 1.0);
+    let fireCol = mix(vec3(1.05, 0.22, 0.04), vec3(1.55, 0.72, 0.16), smoothstep(0.15, 0.55, fireHeat));
+    fireCol = mix(fireCol, vec3(1.85, 1.65, 1.25), smoothstep(0.58, 0.94, fireHeat));
 
     const finalCol = mix(optCol, fireCol, uFireMix);
     const dens = clamp(
@@ -496,7 +492,7 @@ function createTslVolumetricBeamMaterial({
         .mul(endFade)
         .mul(uPower),
       0.0,
-      0.95
+      0.94
     );
 
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -620,10 +616,10 @@ function createVolumetricOpticalLink({
 
       const pulse = 0.88 + 0.12 * Math.sin(t * 16.0);
       coreMat.opacity = p * 0.90 * pulse;
-      coreMat.color.setHex(fm > 0.35 ? 0xfff3d6 : coreColor);
+      coreMat.color.setHex(fm > 0.55 ? 0xfff3d6 : coreColor);
       if (!sheathBundle.isTsl) {
         sheathBundle.mat.opacity = p * 0.38 * pulse;
-        sheathBundle.mat.color.setHex(fm > 0.35 ? 0xff8c2b : glowColor);
+        sheathBundle.mat.color.setHex(fm > 0.55 ? 0xff9b42 : glowColor);
       }
 
       for (let i = 0; i < packets.length; i++) {
@@ -633,10 +629,10 @@ function createVolumetricOpticalLink({
         tmpPos.lerpVectors(startVec, endVec, frac);
         pk.sp.position.copy(tmpPos);
         const env = Math.sin(frac * Math.PI);
-        const sz = sheathRadius * (3.6 + fm * 2.8) * (0.65 + env * 0.55);
+        const sz = sheathRadius * (3.2 + fm * 1.8) * (0.65 + env * 0.55);
         pk.sp.scale.set(sz, sz, 1.0);
-        pk.mat.color.setHex(fm > 0.35 ? 0xffaa44 : glowColor);
-        pk.mat.opacity = p * env * 0.85;
+        pk.mat.color.setHex(fm > 0.55 ? 0xffb35c : glowColor);
+        pk.mat.opacity = p * env * 0.84;
       }
     }
   };
@@ -660,7 +656,6 @@ function buildOpticalGroundStationObservatory({
   drum.position.y = 2.0;
   ogsGroup.add(drum);
 
-  // Structural Vertical Ribs around Observatory Drum
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const rib = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.8, 0.55), matSteel);
@@ -675,17 +670,15 @@ function buildOpticalGroundStationObservatory({
   ogsGroup.add(azimuthRing);
 
   // Rotatable Geodesic Observatory Dome with Wide-Open Bi-Parting Zenith Slit
-  // Exposes the Large-Aperture Concave Primary Mirror & Serrurier Truss Telescope!
   const domePivot = new THREE.Group();
   domePivot.position.y = 4.0;
   ogsGroup.add(domePivot);
 
-  // Dark Interior Observatory Pit Ring for high-contrast Primary Mirror visibility
   const innerPit = new THREE.Mesh(new THREE.CylinderGeometry(5.25, 5.25, 0.35, 24), matDarkIron);
   innerPit.position.y = -0.15;
   domePivot.add(innerPit);
 
-  // Left & Right Retracted Clamshell Dome Leaves (wide-open 4.2m channel straight over Zenith!)
+  // Left & Right Retracted Clamshell Dome Leaves exposing Primary Mirror straight through Zenith
   const domeShellLeft = new THREE.Mesh(
     new THREE.SphereGeometry(5.55, 24, 18, Math.PI * 0.56, Math.PI * 0.88, 0.0, Math.PI * 0.52),
     matDomeWhite
@@ -702,7 +695,6 @@ function buildOpticalGroundStationObservatory({
   domeShellRight.rotation.z = -0.24;
   domePivot.add(domeShellRight);
 
-  // Twin Open Shutter Arch Arches framing the wide Zenith Aperture
   [-2.35, 2.35].forEach((xOff) => {
     const arch = new THREE.Mesh(new THREE.TorusGeometry(5.25, 0.16, 10, 32, Math.PI), matSteel);
     arch.rotation.y = Math.PI / 2;
@@ -720,11 +712,11 @@ function buildOpticalGroundStationObservatory({
   mirrorCell.position.z = -0.35;
   telescopePivot.add(mirrorCell);
 
-  // Large Concave Primary Reflecting Mirror + Subtle Cyan Optical Illumination Ring
+  // Large Concave Primary Reflecting Mirror + Cyan Optical Rim Glow
   const mirrorPts = [];
   for (let i = 0; i <= 14; i++) {
     const r = 0.42 + (i / 14) * 1.82;
-    const z = (r * r) * 0.095;
+    const z = r * r * 0.095;
     mirrorPts.push(new THREE.Vector2(r, z));
   }
   const primaryMirrorGeo = new THREE.LatheGeometry(mirrorPts, 36);
@@ -765,7 +757,6 @@ function buildOpticalGroundStationObservatory({
     strut.position.set(Math.cos(a) * 2.15, Math.sin(a) * 2.15, 1.9);
     telescopePivot.add(strut);
 
-    // Spider vanes holding the secondary mirror housing
     const vane = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.05, 0.14), matDarkIron);
     vane.position.set(Math.cos(a) * 1.12, Math.sin(a) * 1.12, 3.85);
     vane.rotation.z = a - Math.PI * 0.5;
@@ -790,7 +781,7 @@ function buildOpticalGroundStationObservatory({
   beaconAperture.position.set(2.25, -0.35, 3.22);
   telescopePivot.add(beaconAperture);
 
-  // Aperture FSO & PAT Bloom Flares (aligned right above open telescope slit)
+  // Aperture FSO & PAT Bloom Flares
   const optFlareMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0x38bdf8,
@@ -827,7 +818,6 @@ function buildOpticalGroundStationObservatory({
 function buildAdaptiveOpticsPatLab({ matSteel, matDarkIron, matPrimaryMirror, glowTex }) {
   const labGroup = new THREE.Group();
 
-  // Base Concrete Pedestal + Vibration-Isolated Optical Bench Table
   const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5.0, 0.65, 24), matDarkIron);
   baseRing.position.y = 0.32;
   labGroup.add(baseRing);
@@ -836,7 +826,6 @@ function buildAdaptiveOpticsPatLab({ matSteel, matDarkIron, matPrimaryMirror, gl
   benchTable.position.y = 1.2;
   labGroup.add(benchTable);
 
-  // Architectural Cylindrical Glass Pavilion Shell exposing internal optics
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0xbae6fd,
     emissive: 0x072442,
@@ -863,7 +852,7 @@ function buildAdaptiveOpticsPatLab({ matSteel, matDarkIron, matPrimaryMirror, gl
     labGroup.add(mullion);
   }
 
-  // 1. LIVE 19-SEGMENT HEXAGONAL DEFORMABLE MIRROR (Adaptive Optics Hero!)
+  // 1. LIVE 19-SEGMENT HEXAGONAL DEFORMABLE MIRROR
   const dmGroup = new THREE.Group();
   dmGroup.position.set(0.0, 2.38, 0.0);
   dmGroup.rotation.x = -0.45;
@@ -907,7 +896,7 @@ function buildAdaptiveOpticsPatLab({ matSteel, matDarkIron, matPrimaryMirror, gl
     dmSegments.push({ mesh: seg, hx, hy, phase: i * 0.52 });
   }
 
-  // 2. DUAL FAST STEERING MIRRORS (PAT — Pointing, Acquisition & Tracking)
+  // 2. DUAL FAST STEERING MIRRORS (PAT)
   const fsmMirrors = [];
   [
     { x: -1.95, y: 2.35, z: 0.72 },
@@ -943,7 +932,6 @@ function buildAdaptiveOpticsPatLab({ matSteel, matDarkIron, matPrimaryMirror, gl
   wfsLens.position.set(0.0, 2.02, 1.05);
   labGroup.add(wfsLens);
 
-  // Internal 1,550 nm Optical Laser Path bouncing: FSM1 -> Deformable Mirror -> FSM2
   const benchCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-1.95, 2.35, 0.72),
     new THREE.Vector3(0.0, 2.38, 0.05),
@@ -958,7 +946,6 @@ function buildAdaptiveOpticsPatLab({ matSteel, matDarkIron, matPrimaryMirror, gl
   });
   labGroup.add(new THREE.Mesh(new THREE.TubeGeometry(benchCurve, 24, 0.075, 8, false), benchBeamMat));
 
-  // Green Wavefront Sensor Diagnostic Beam (WFS <-> Deformable Mirror)
   const wfsCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0.0, 2.02, 1.05),
     new THREE.Vector3(0.0, 2.38, 0.05)
@@ -1007,7 +994,6 @@ function buildAdaptiveOpticsPatLab({ matSteel, matDarkIron, matPrimaryMirror, gl
 function buildAllOpticalGatewaySatellite({ matGoldFoil, matSteel, matSolar, glowTex }) {
   const sat = new THREE.Group();
 
-  // Hexagonal Satellite Bus wrapped in Kapton MLI Gold Thermal Foil
   const bus = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.2, 3.6, 6), matGoldFoil);
   sat.add(bus);
 
@@ -1018,7 +1004,6 @@ function buildAllOpticalGatewaySatellite({ matGoldFoil, matSteel, matSolar, glow
   opticalRing.rotation.x = Math.PI / 2;
   sat.add(opticalRing);
 
-  // Dual Photovoltaic Solar Array Wings
   [-1, 1].forEach((side) => {
     const wing = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.09, 2.6), matSolar);
     wing.position.x = side * 7.0;
@@ -1026,7 +1011,7 @@ function buildAllOpticalGatewaySatellite({ matGoldFoil, matSteel, matSolar, glow
     sat.add(wing);
   });
 
-  // Bottom 1,550 nm FSO Optical Receiver Telescope (NO RF Parabolic Dish!)
+  // Bottom 1,550 nm FSO Optical Receiver Telescope
   const rxTelescope = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 1.05, 1.75, 16), matSteel);
   rxTelescope.position.set(0.0, -2.55, 0.0);
   sat.add(rxTelescope);
@@ -1038,7 +1023,6 @@ function buildAllOpticalGatewaySatellite({ matGoldFoil, matSteel, matSolar, glow
   rxLens.position.set(0.0, -3.35, 0.0);
   sat.add(rxLens);
 
-  // Co-aligned PAT Beacon Receiver / Optical Tracker Pod
   const patPod = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 1.2, 12), matSteel);
   patPod.position.set(1.25, -2.35, 0.35);
   sat.add(patPod);
@@ -1050,7 +1034,6 @@ function buildAllOpticalGatewaySatellite({ matGoldFoil, matSteel, matSolar, glow
   patLens.position.set(1.25, -2.98, 0.35);
   sat.add(patLens);
 
-  // Side OISL Inter-Satellite Laser Transceiver Head aimed toward Space Data Center
   const oislHead = new THREE.Mesh(
     new THREE.SphereGeometry(0.72, 16, 12),
     new THREE.MeshBasicMaterial({ color: 0xbae6fd })
@@ -1078,7 +1061,7 @@ function buildAllOpticalGatewaySatellite({ matGoldFoil, matSteel, matSolar, glow
  *   • Horizontal Integrated Truss Spine + White Pressurized Compute Backbone
  *   • 4 Rotating Cylindrical Server Vault Modules (Kapton MLI endcaps + LED server skin)
  *   • 4 High-Efficiency Solar Array Wings + 2 White Cryo-Thermal Radiator Panels
- *   • Dedicated OISL Receiver & Return Downlink Firing Turret
+ *   • Dedicated OISL Receiver & 29.25° Grazing Downlink Firing Turret
  *   • ZERO floating crystal heart on top!
  */
 function buildRealisticSpaceDataCenter({
@@ -1091,7 +1074,6 @@ function buildRealisticSpaceDataCenter({
 }) {
   const dcGroup = new THREE.Group();
 
-  // Central Pressurized Compute Core Spine
   const mainCylinder = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.65, 13.5, 20), matWhiteAero);
   mainCylinder.rotation.z = Math.PI / 2;
   dcGroup.add(mainCylinder);
@@ -1100,12 +1082,10 @@ function buildRealisticSpaceDataCenter({
   centralHub.rotation.z = Math.PI / 2;
   dcGroup.add(centralHub);
 
-  // Long Integrated Structural Truss Spine
   const trussSpine = new THREE.Mesh(new THREE.BoxGeometry(36.0, 0.72, 0.78), matSteel);
   trussSpine.position.y = 0.0;
   dcGroup.add(trussSpine);
 
-  // 4 Modular Pressurized Compute Server Pods (slowly rotating smoothly around spine)
   const podGroup = new THREE.Group();
   dcGroup.add(podGroup);
 
@@ -1133,7 +1113,6 @@ function buildRealisticSpaceDataCenter({
     podGroup.add(pod);
   }
 
-  // 4 Large Twin Photovoltaic Solar Array Wings
   [-13.5, 13.5].forEach((xSide) => {
     [-4.8, 4.8].forEach((zOff) => {
       const wing = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.08, 6.2), matSolar);
@@ -1143,7 +1122,6 @@ function buildRealisticSpaceDataCenter({
     });
   });
 
-  // 2 Crisp White Thermal Cryo-Radiator Panels (dissipating Space Data Center heat)
   [-7.2, 7.2].forEach((xSide) => {
     const radWing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.07, 7.8), matWhiteAero);
     radWing.position.set(xSide, -2.4, 5.2);
@@ -1151,7 +1129,7 @@ function buildRealisticSpaceDataCenter({
     dcGroup.add(radWing);
   });
 
-  // Left-Side OISL Acquisition Receiver + Earthward Return Downlink Firing Turret
+  // Left-Side OISL Acquisition Receiver + 29.25° Grazing Downlink Firing Turret
   const turret = new THREE.Mesh(new THREE.SphereGeometry(1.35, 18, 14), matSteel);
   turret.position.set(-6.4, -0.6, 0.0);
   dcGroup.add(turret);
@@ -1163,7 +1141,7 @@ function buildRealisticSpaceDataCenter({
 
   const turretFlareMat = new THREE.SpriteMaterial({
     map: glowTex,
-    color: 0xffb347,
+    color: 0x7dd3fc,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -1171,7 +1149,7 @@ function buildRealisticSpaceDataCenter({
   });
   const turretFlare = new THREE.Sprite(turretFlareMat);
   turretFlare.position.set(-7.1, -0.8, 0.0);
-  turretFlare.scale.set(14.0, 14.0, 1.0);
+  turretFlare.scale.set(13.5, 13.5, 1.0);
   dcGroup.add(turretFlare);
 
   return { dcGroup, podGroup, turretEmitterMat, turretFlareMat };
@@ -1201,7 +1179,7 @@ function buildRelayNode({ matSteel, matSolar, glowTex }) {
 }
 
 // ============================================================================
-// 5. MAIN PURE 1,550 nm FSO SPACE TELECOM & VOLUMETRIC FIRE WORLD FACTORY
+// 5. MAIN PURE 1,550 nm FSO SPACE TELECOM & GRAZING RETURN WORLD FACTORY
 // ============================================================================
 export function createSpaceDataCenter({ scene, glowTex, state }) {
   void state;
@@ -1209,7 +1187,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
-  // Shared PBR Materials
   const goldFoilTex = createKaptonMliGoldTex();
   const serverTex = createServerModuleTex();
   const solarTex = createSolarArrayTex();
@@ -1277,7 +1254,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   teleportGroup.position.copy(SPACE_CONSTANTS.TELEPORT_BASE);
   groundGroup.add(teleportGroup);
 
-  // Concrete & Steel Octagonal Observatory Terrace Deck
   const padDeck = new THREE.Mesh(
     new THREE.CylinderGeometry(18.2, 19.4, 0.95, 24),
     new THREE.MeshStandardMaterial({ map: padTex, roughness: 0.78, metalness: 0.16 })
@@ -1306,8 +1282,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     peakPos.setXYZ(i, nx, vy, nz);
 
     const snowNoise = spaceFbm2D(nx * 0.09 + 1.4, nz * 0.09 - 2.2, 3);
-    const snowAmt = clamp01((snowNoise - 0.36 + (1.0 - yNorm) * 0.18) * 2.1) * (1.0 - Math.pow(yNorm, 6.0));
-    peakColors[i * 3]     = 0.24 * (1.0 - snowAmt) + 0.86 * snowAmt;
+    const snowAmt =
+      clamp01((snowNoise - 0.36 + (1.0 - yNorm) * 0.18) * 2.1) * (1.0 - Math.pow(yNorm, 6.0));
+    peakColors[i * 3] = 0.24 * (1.0 - snowAmt) + 0.86 * snowAmt;
     peakColors[i * 3 + 1] = 0.29 * (1.0 - snowAmt) + 0.91 * snowAmt;
     peakColors[i * 3 + 2] = 0.36 * (1.0 - snowAmt) + 0.96 * snowAmt;
   }
@@ -1325,7 +1302,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   rockApron.position.y = -22.35;
   teleportGroup.add(rockApron);
 
-  // Hero Optical Ground Station Observatory (Wide-Open Clamshell Dome + Primary Mirror)
   const heroOgs = buildOpticalGroundStationObservatory({
     matSteel,
     matDarkIron,
@@ -1340,7 +1316,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   );
   teleportGroup.add(heroOgs.ogsGroup);
 
-  // Glass-Walled Adaptive Optics (19-Segment Deformable Mirror) & PAT Coudé Lab
   const aoPatLab = buildAdaptiveOpticsPatLab({
     matSteel,
     matDarkIron,
@@ -1354,7 +1329,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   );
   teleportGroup.add(aoPatLab.labGroup);
 
-  // Optical Coudé Relay Tunnel connecting Adaptive Optics Lab -> OGS Observatory Dome
   const coudeCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(
       aoPatLab.labGroup.position.x - 3.6,
@@ -1386,9 +1360,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  teleportGroup.add(new THREE.Mesh(new THREE.TubeGeometry(coudeCurve, 16, 0.16, 8, false), coudeBeamMat));
+  teleportGroup.add(
+    new THREE.Mesh(new THREE.TubeGeometry(coudeCurve, 16, 0.16, 8, false), coudeBeamMat)
+  );
 
-  // Auxiliary Support Equipment Control Bunker & Weather/Seeing Mast
   const ctrlBunker = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.4, 3.8), matSteel);
   ctrlBunker.position.set(-10.2, 1.3, 4.8);
   teleportGroup.add(ctrlBunker);
@@ -1411,7 +1386,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const userHubGroup = new THREE.Group();
   userHubGroup.position.copy(userHubPos);
 
-  // Deep 34m Mountain Foundation Pier so Medical Hub NEVER floats above valley slope
   const hubFooting = new THREE.Mesh(
     new THREE.CylinderGeometry(6.8, 16.5, 34.0, 12),
     new THREE.MeshStandardMaterial({ color: 0x3b4859, roughness: 0.92, metalness: 0.08 })
@@ -1482,7 +1456,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
-    groundGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 52, idx === 0 ? 0.30 : 0.18, 8, false), fMat));
+    groundGroup.add(
+      new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 52, idx === 0 ? 0.30 : 0.18, 8, false),
+        fMat
+      )
+    );
     fiberTubeMats.push(fMat);
 
     const pCount = idx === 0 ? 14 : 6;
@@ -1498,7 +1477,13 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       const sp = new THREE.Sprite(spMat);
       sp.scale.setScalar(0.0001);
       groundGroup.add(sp);
-      fiberPackets.push({ curve, sp, mat: spMat, phase: k / pCount, speed: idx === 0 ? 0.34 : 0.24 });
+      fiberPackets.push({
+        curve,
+        sp,
+        mat: spMat,
+        phase: k / pCount,
+        speed: idx === 0 ? 0.34 : 0.24
+      });
     }
   });
 
@@ -1625,7 +1610,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   });
 
   // ==========================================================================
-  // 5E. PURE 1,550 nm FSO VOLUMETRIC LINKS (BEACON + UPLINK + OISL + RETURN FIRE)
+  // 5E. PURE 1,550 nm FSO VOLUMETRIC LINKS + 29.25° GRAZING RETURN DOWNLINK
   // ==========================================================================
   // 1. Emerald PAT Acquisition Beacon Laser (OGS Side Projector -> LEO Gateway)
   const patBeaconLink = createVolumetricOpticalLink({
@@ -1696,21 +1681,23 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     return lk;
   });
 
-  // 5. Supercharged Return Downlink Laser + WebGPU TSL 3D Volumetric Real Fire
-  //    Fires directly from the Modular Space Data Center -> Mount Everest Entry!
-  const returnFireDownlink = createVolumetricOpticalLink({
+  // 5. Unbroken 29.25° Grazing 1,550 nm Optical Return Downlink
+  //    Fires straight from Space Data Center Turret (16.9, 161.2, 114.0) across
+  //    Earth's curved Rayleigh atmosphere straight toward Diamond Heart (0.0, 14.2, -148.0)!
+  //    (Passes 17.5 units cleanly above Earth's horizon — zero angle bend in Phase B!)
+  const returnGrazingDownlink = createVolumetricOpticalLink({
     startVec: dataCenterTurretWorld,
-    endVec: SPACE_CONSTANTS.EVEREST_RETURN_ENTRY,
-    coreRadius: 0.34,
-    sheathRadius: 2.25,
-    coreColor: 0xfff6dc,
-    glowColor: 0xff8c2b,
+    endVec: SPACE_CONSTANTS.GRAZING_RETURN_TARGET,
+    coreRadius: 0.24,
+    sheathRadius: 1.35,
+    coreColor: 0xf8fdff,
+    glowColor: 0x38bdf8,
     speedSign: 1.0,
-    packetCount: 18,
+    packetCount: 22,
     glowTex,
     isMobile
   });
-  spaceGroup.add(returnFireDownlink.group);
+  spaceGroup.add(returnGrazingDownlink.group);
 
   // ==========================================================================
   // 5F. RUNTIME STATE & CUMULATIVE SMOOTH ANIMATION CLOCKS (ZERO SPIN SPIKES!)
@@ -1789,7 +1776,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const camY = cameraPos ? cameraPos.y : 140.0;
 
     // Hide Ground OGS Station cleanly once camera ascends into orbit AND keep it
-    // hidden throughout the Stage 5 Volumetric Return Plunge (zero ghost dome at 00:50!)
+    // hidden throughout the Stage 5 Grazing Return Launch
     const groundAltFade = 1.0 - clamp01((camY - 68.0) / 28.0);
     const groundReturnCut = 1.0 - clamp01(Math.max(retPow * 12.0, pProg * 14.0));
     const groundVis = groundAltFade * groundReturnCut * sf;
@@ -1803,7 +1790,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     if (earthVis > 0.01) {
       earthMat.opacity = earthVis;
       earthCloudMat.opacity = earthVis * 0.62;
-      earthHaloMat.opacity = earthVis * 0.84;
+      earthHaloMat.opacity = earthVis * 0.86;
       earthMesh.rotation.y += safeDt * 0.008;
       earthCloudMesh.rotation.y += safeDt * 0.013;
     }
@@ -1829,7 +1816,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       pk.mat.opacity = fiberVis * env * 0.88;
     }
 
-    // 3. Hero OGS Observatory Telescope (tracks LEO Gateway) + Adaptive Optics DM-19 & PAT FSMs
+    // 3. Hero OGS Observatory Telescope + Adaptive Optics DM-19 & PAT FSMs
     heroOgs.telescopePivot.lookAt(gatewayPos);
     heroOgs.domePivot.rotation.y =
       Math.atan2(
@@ -1875,23 +1862,24 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     podSpinAngle += safeDt * (0.12 + oPow * 0.14 + retPow * 0.10);
     orbitalDataCenter.podGroup.rotation.x = podSpinAngle;
     matServer.emissiveIntensity = 0.95 + Math.max(oPow, retPow) * 1.15;
-    orbitalDataCenter.turretEmitterMat.color.setHex(retPow > 0.25 ? 0xffd28a : 0xe0f8ff);
+    orbitalDataCenter.turretEmitterMat.color.setHex(retPow > 0.25 ? 0xe0faff : 0xbbe8ff);
     orbitalDataCenter.turretFlareMat.opacity =
-      retPow * sf * (0.76 + 0.22 * Math.sin(t * 18.0));
+      retPow * sf * (0.78 + 0.20 * Math.sin(t * 18.0));
 
     for (let r = 0; r < relayNodes.length; r++) {
       const rn = relayNodes[r];
       rn.mesh.position.y = rn.basePos.y + Math.sin(t * 0.7 + rn.phase) * 1.2;
     }
 
-    // 5. Pure 1,550 nm Volumetric Beams: PAT Beacon -> FSO Uplink -> OISL -> Volumetric Real-Fire Return
+    // 5. Pure 1,550 nm Volumetric Beams: PAT Beacon -> FSO Uplink -> OISL -> 29.25° Grazing Return
     patBeaconLink.update(t, bPow * sf, 0.0);
     fsoUplinkBeam.update(t, uPow * sf, 0.0);
     oislPrimaryLink.update(t, oPow * sf, 0.0);
     for (let m = 0; m < oislMeshLinks.length; m++) {
       oislMeshLinks[m].update(t, oPow * 0.85 * sf, 0.0);
     }
-    returnFireDownlink.update(t, retPow * sf, Math.min(1.0, 0.55 + heat * 0.45));
+    // Pure luminous 1,550 nm optical laser in vacuum/Exosphere (real plasma fire ignites in Layer 3 Mesosphere!)
+    returnGrazingDownlink.update(t, retPow * sf, clamp01(heat * 0.35));
   }
 
   function updateCinema() {
