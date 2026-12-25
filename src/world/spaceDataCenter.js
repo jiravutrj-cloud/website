@@ -69,14 +69,14 @@ const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 // Shared 3D Spatial Anchor Coordinates across OGS Observatory -> LEO Orbit -> Everest Entry
 export const SPACE_CONSTANTS = Object.freeze({
   DOCK_BASE: new THREE.Vector3(0.0, 125.0, 250.0),
-  TELEPORT_BASE: new THREE.Vector3(0.0, 23.0, 122.0),
-  OGS_DOME_POS: new THREE.Vector3(-2.5, 23.0, 121.0),
-  AO_PAT_LAB_POS: new THREE.Vector3(9.4, 23.0, 126.2),
-  USER_HUB_POS: new THREE.Vector3(-44.0, 14.5, 168.0),
+  TELEPORT_BASE: new THREE.Vector3(0.0, -4.5, 122.0),
+  OGS_DOME_POS: new THREE.Vector3(-2.5, -4.5, 121.0),
+  AO_PAT_LAB_POS: new THREE.Vector3(9.4, -4.5, 126.2),
+  USER_HUB_POS: new THREE.Vector3(-42.0, -13.5, 166.0),
   GATEWAY_SAT_POS: new THREE.Vector3(-12.0, 152.0, 120.0),
   DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
-  OPT_EMITTER_POS: new THREE.Vector3(-2.5, 29.8, 121.0),
-  BEACON_EMITTER_POS: new THREE.Vector3(-1.1, 29.5, 121.4),
+  OPT_EMITTER_POS: new THREE.Vector3(-2.5, 2.3, 121.0),
+  BEACON_EMITTER_POS: new THREE.Vector3(-1.1, 2.0, 121.4),
   EVEREST_RETURN_ENTRY: new THREE.Vector3(1.02, 19.3, 81.2)
 });
 
@@ -2262,7 +2262,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   // --------------------------------------------------------------------------
   // 6C. REAL-WORLD HIGH-ALTITUDE CLEAR-SKY OPTICAL GROUND STATION (OGS)
   //     + SUBTERRANEAN 1,550 nm FIBER BACKBONE + ADAPTIVE OPTICS & PAT LAB
-  //     (ZERO RF Parabolic Dishes, ZERO Phased Array, ZERO RF Cloud Bank!)
+  //     (Deeply Planted into Alpine Terrain — ZERO Floating Pedestal!)
   // --------------------------------------------------------------------------
   const groundGroup = new THREE.Group();
   groundGroup.visible = true;
@@ -2272,21 +2272,64 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   teleportGroup.position.copy(teleportBase);
   groundGroup.add(teleportGroup);
 
+  // Sculpted 34m-Deep Snowy Granite Mountain Peak Foundation fused into valley floor
+  const peakGeo = new THREE.CylinderGeometry(19.2, 48.0, 34.0, 48, 12, false);
+  const peakPos = peakGeo.attributes.position;
+  const peakColors = new Float32Array(peakPos.count * 3);
+  for (let i = 0; i < peakPos.count; i++) {
+    const vx = peakPos.getX(i);
+    const vy = peakPos.getY(i);
+    const vz = peakPos.getZ(i);
+    const yNorm = clamp01((vy + 17.0) / 34.0); // 1.0 at top terrace, 0.0 at deep base
+    const r = Math.hypot(vx, vz);
+    const ang = Math.atan2(vz, vx);
+
+    // Preserve circular concrete rim at top, carve rugged Himalayan rock crags down the slope
+    const cragMask = Math.pow(1.0 - yNorm, 0.72) * (r > 1.0 ? 1.0 : 0.0);
+    const ridgeNoise =
+      (spaceFbm2D(Math.cos(ang) * 2.4 + 3.1, yNorm * 3.8 + Math.sin(ang) * 2.4, 4) - 0.45) * 11.5;
+    const scaleR = r > 0.01 ? Math.max(0.68, (r + ridgeNoise * cragMask) / r) : 1.0;
+    const nx = vx * scaleR;
+    const nz = vz * scaleR;
+    peakPos.setXYZ(i, nx, vy, nz);
+
+    // Blend weathered granite cliff walls with wind-swept Himalayan snow ledges
+    const snowNoise = spaceFbm2D(nx * 0.09 + 1.4, nz * 0.09 - 2.2, 3);
+    const snowAmt = clamp01((snowNoise - 0.36 + (1.0 - yNorm) * 0.18) * 2.1) * (1.0 - Math.pow(yNorm, 6.0));
+    peakColors[i * 3]     = 0.24 * (1.0 - snowAmt) + 0.86 * snowAmt;
+    peakColors[i * 3 + 1] = 0.29 * (1.0 - snowAmt) + 0.91 * snowAmt;
+    peakColors[i * 3 + 2] = 0.36 * (1.0 - snowAmt) + 0.96 * snowAmt;
+  }
+  peakGeo.setAttribute('color', new THREE.BufferAttribute(peakColors, 3));
+  peakGeo.computeVertexNormals();
+
   const rockApron = new THREE.Mesh(
-    new THREE.CylinderGeometry(19.5, 29.0, 10.5, 16),
-    new THREE.MeshStandardMaterial({ color: 0x3b485b, roughness: 0.92, metalness: 0.08 })
+    peakGeo,
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.92,
+      metalness: 0.06
+    })
   );
-  rockApron.position.y = -5.6;
+  rockApron.position.y = -17.35;
   teleportGroup.add(rockApron);
 
-  const mainDeck = new THREE.Mesh(new THREE.CylinderGeometry(18.8, 19.6, 0.9, 16), matConcretePad);
+  // Heavy Reinforced Concrete Retaining Terrace Collar anchored into the granite crest
+  const retainingWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(19.3, 20.6, 3.4, 24),
+    matConcretePad
+  );
+  retainingWall.position.y = -1.95;
+  teleportGroup.add(retainingWall);
+
+  const mainDeck = new THREE.Mesh(new THREE.CylinderGeometry(18.8, 19.3, 0.7, 24), matConcretePad);
   mainDeck.position.y = -0.25;
   teleportGroup.add(mainDeck);
 
   for (let p = 0; p < 12; p++) {
     const a = (p / 12) * Math.PI * 2;
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.6, 0.95), matDarkIron);
-    post.position.set(Math.cos(a) * 18.8, -1.2, Math.sin(a) * 18.8);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.54, 3.8, 1.15), matDarkIron);
+    post.position.set(Math.cos(a) * 19.3, -1.8, Math.sin(a) * 19.3);
     post.rotation.y = -a;
     teleportGroup.add(post);
   }
@@ -2364,45 +2407,69 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   // MEDICAL USER HUB + SUBTERRANEAN 1,550 nm FIBER-OPTIC BACKBONE TRUNKS -> AO/PAT LAB
   const userHubGroup = new THREE.Group();
   userHubGroup.position.copy(userHubPos);
-  userHubGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(4.0, 5.2, 1.4, 8), matDarkIron));
-  const userCoreBuilding = new THREE.Mesh(
-    new THREE.BoxGeometry(4.8, 3.6, 4.8),
+
+  // Deep 24m Mountain Foundation Pier so Medical Hub NEVER floats above valley slope
+  const hubFooting = new THREE.Mesh(
+    new THREE.CylinderGeometry(6.8, 14.5, 24.0, 12),
+    new THREE.MeshStandardMaterial({ color: 0x3b4859, roughness: 0.92, metalness: 0.08 })
+  );
+  hubFooting.position.y = -12.4;
+  userHubGroup.add(hubFooting);
+
+  const hubDeck = new THREE.Mesh(new THREE.CylinderGeometry(6.6, 7.2, 1.0, 12), matConcretePad);
+  hubDeck.position.y = -0.2;
+  userHubGroup.add(hubDeck);
+
+  // Realistic Architectural Medical Data Center Pavilion (replaces plain blue cube)
+  const hubMainWing = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.4, 5.2), matDomeWhite);
+  hubMainWing.position.set(0, 1.9, 0);
+  userHubGroup.add(hubMainWing);
+
+  const hubGlassStrip = new THREE.Mesh(
+    new THREE.BoxGeometry(7.36, 1.15, 5.36),
     new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
+      color: 0x0f2a46,
       emissive: 0x0284c7,
-      emissiveIntensity: 0.55,
-      roughness: 0.22,
-      metalness: 0.72
+      emissiveIntensity: 0.72,
+      roughness: 0.14,
+      metalness: 0.85
     })
   );
-  userCoreBuilding.position.y = 2.4;
-  userHubGroup.add(userCoreBuilding);
+  hubGlassStrip.position.set(0, 2.25, 0);
+  userHubGroup.add(hubGlassStrip);
+
+  const hubRoofUnit = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.75, 2.8), matDarkIron);
+  hubRoofUnit.position.set(0, 3.95, 0);
+  userHubGroup.add(hubRoofUnit);
 
   const userHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(4.6, 0.11, 8, 36),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+    new THREE.TorusGeometry(6.4, 0.10, 8, 36),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
   );
   userHalo.rotation.x = Math.PI / 2;
-  userHalo.position.y = 0.85;
+  userHalo.position.y = 0.42;
   userHubGroup.add(userHalo);
   groundGroup.add(userHubGroup);
 
-  const aoLabWorldEntry = SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(0, 1.1, 0));
+  const aoLabWorldEntry = SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(0, 0.6, 0));
   const fiberCurves = [
     new THREE.CatmullRomCurve3([
-      userHubPos.clone().add(new THREE.Vector3(0, 1.0, 0)),
-      new THREE.Vector3(-28.0, 17.8, 154.0),
-      new THREE.Vector3(-8.0, 21.0, 140.0),
+      userHubPos.clone().add(new THREE.Vector3(2.2, 0.4, -2.0)),
+      new THREE.Vector3(-28.0, -13.2, 152.0),
+      new THREE.Vector3(-12.0, -11.4, 139.0),
+      new THREE.Vector3(1.5, -8.2, 131.5),
       aoLabWorldEntry
     ]),
     new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-72.0, 12.0, 118.0),
-      new THREE.Vector3(-34.0, 19.2, 124.0),
-      SPACE_CONSTANTS.OGS_DOME_POS.clone().add(new THREE.Vector3(0, 1.0, 0))
+      new THREE.Vector3(-72.0, -15.5, 118.0),
+      new THREE.Vector3(-34.0, -11.2, 123.0),
+      new THREE.Vector3(-14.0, -7.8, 122.0),
+      SPACE_CONSTANTS.OGS_DOME_POS.clone().add(new THREE.Vector3(0, 0.4, 0))
     ]),
     new THREE.CatmullRomCurve3([
-      new THREE.Vector3(64.0, 14.0, 156.0),
-      new THREE.Vector3(34.0, 20.4, 140.0),
+      new THREE.Vector3(62.0, -14.0, 156.0),
+      new THREE.Vector3(34.0, -10.8, 140.0),
+      new THREE.Vector3(18.0, -7.4, 131.0),
       aoLabWorldEntry
     ])
   ];
