@@ -6,40 +6,35 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Build   : BUILD 17:00 (100% Full Code — Elevated OGS Fiber Sweep + Open-Dome
- *           Primary Mirror Framing + Wide Space Data Center Return Launch)
- * Purpose : Orchestrates the complete end-to-end IMAX 65mm camera choreography
- *           with ZERO aircraft views and ZERO RF/Parabolic dishes:
+ * Build   : BUILD 18:00 (100% Full Code — Option 2: Unbroken 29.25° Grazing
+ *           Orbital Descent through Earth's 5 Atmospheric Layers -> Diamond Heart)
+ * Purpose : Orchestrates physically coherent IMAX 65mm cinematography where the
+ *           1,550 nm Optical Return Beam NEVER bends mid-air:
  *             • Poetic 1989 Origami Paper Airplane Prologue over Mount Everest
- *             • 34.0s Pure 1,550 nm Free-Space Optics (FSO) Space Telecom Act:
- *                 1. Fiber Backbone (0.000–0.165): Elevated ridge-clearing sweep
- *                    over the Medical User Hub & glowing 1,550 nm fiber trunk
- *                    climbing onto the Alpine OGS Peak (ZERO mountain clipping!)
- *                 2. Adaptive Optics & PAT Lab (0.165–0.340): Intimate orbit
- *                    around the live 19-Segment Hexagonal Deformable Mirror,
- *                    Wavefront Sensor & Fast Steering Mirrors -> high-angle hero
- *                    shot looking straight into the Open Clamshell Dome at the
- *                    Large Concave Primary Mirror firing 1,550 nm + PAT Beacon!
- *                 3. FSO Laser Uplink Ascent (0.340–0.545): Climbs from the
- *                    Alpine OGS into Low Earth Orbit beside the Emerald PAT
- *                    Beacon & Volumetric 1,550 nm Laser -> LEO Gateway Satellite
- *                 4. OISL -> Space Data Center (0.545–0.725): Sweeps along the
- *                    Inter-Satellite Laser Link to a wide, unobstructed framing
- *                    of the Modular LEO Space Data Center (no close pod graze!)
- *                 5. Volumetric Real-Fire Return Plunge (0.725–1.000): Tracks
- *                    the supercharged Return Downlink Photonic Comet wrapped in
- *                    WebGPU TSL 3D Volumetric Real Fire plunging back into
- *                    Mount Everest airspace!
- *             • Mount Everest Cinema Flight: Smooth panoramic Laser Sweep tracks
- *               the 1,550 nm Photonic Return Beam through all 5 Clear Optical
- *               Glass 3D Titles -> collides directly into the Brilliant-Cut
- *               Diamond Crystal Heart -> Scene 05 Portals!
+ *               (dedicated alpine spline, completely preserved)
+ *             • 34.0s Pure 1,550 nm FSO Space Telecom Act:
+ *                 1. Elevated Ridge-Clearing Sweep over Medical Hub & Fiber Trunk
+ *                 2. Adaptive Optics (DM-19) & PAT Lab -> Open Clamshell OGS Dome
+ *                 3. Emerald PAT Beacon + 1,550 nm FSO Laser Ascent -> LEO Gateway
+ *                 4. OISL Mesh -> Wide Unobstructed Modular Space Data Center
+ *                 5. Continuous 29.25° Grazing Return Launch from Space Data Center
+ *                    Turret (16.9, 161.2, 114.0) straight into Exosphere Entry
+ *                    (12.84, 125.92, 51.12) along ONE unbroken optical ray!
+ *             • Phase B — Continuous Descent through Earth's 5 Atmospheric Layers
+ *               along the EXACT SAME 29.25° ray (s = 0.24 -> 1.00):
+ *                 Layer 1 — EXOSPHERE    (500 km) : "ORGAN CLOUD 2.0"
+ *                 Layer 2 — THERMOSPHERE (240 km) : "WEBSITE" (Aurora Zone)
+ *                 Layer 3 — MESOSPHERE   ( 72 km) : "ANATOMY" (Plasma Burn Zone)
+ *                 Layer 4 — STRATOSPHERE ( 28 km) : "AI SKILL LAB" (Ozone / Everest)
+ *                 Layer 5 — TROPOSPHERE  (8.8 km) : "PROGRAM" (Cloud Deck)
+ *                 Impact  — FINAL CORE   (p=0.706): Brilliant-Cut Diamond Heart!
+ *             • Scene 05 — Clean Apple VisionOS Liquid-Glass Spatial Portals!
  * ============================================================================
  */
 
 import * as THREE from 'three/webgpu';
 
-// Exact 3D Spatial Anchors locked 1:1 with src/world/spaceDataCenter.js (BUILD 17:00)
+// Exact 3D Spatial Anchors locked 1:1 with spaceDataCenter.js & everestWorld.js (BUILD 18:00)
 const FSO_ANCHORS = Object.freeze({
   TELEPORT_BASE: new THREE.Vector3(0.0, 14.5, 122.0),
   OGS_DOME_POS: new THREE.Vector3(-2.5, 14.5, 121.0),
@@ -49,17 +44,106 @@ const FSO_ANCHORS = Object.freeze({
   DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
   DATA_CENTER_TURRET: new THREE.Vector3(16.9, 161.2, 114.0),
   OPT_EMITTER_POS: new THREE.Vector3(-2.5, 22.8, 121.0),
-  EVEREST_RETURN_ENTRY: new THREE.Vector3(1.02, 19.3, 81.2)
+  DIAMOND_ANCHOR: new THREE.Vector3(0.0, 14.2, -148.0)
 });
 
-// Unhurried IMAX 65mm Pure-FSO Space Telecom & Volumetric Return Duration (34.0s)
+// Single Unbroken 29.25° Grazing Laser Trajectory: Space Data Center Turret -> Diamond Heart
+export const GRAZING_BEAM_START = FSO_ANCHORS.DATA_CENTER_TURRET.clone();
+export const GRAZING_BEAM_END = FSO_ANCHORS.DIAMOND_ANCHOR.clone();
+export const ATMO_HANDOFF_S = 0.24; // Exact handoff point from Stage 5 (Orbital) into Phase B (Exosphere)
+export const IMPACT_PROGRESS_P = 0.706;
+
+const GRAZING_BEAM_DIR = new THREE.Vector3()
+  .subVectors(GRAZING_BEAM_END, GRAZING_BEAM_START)
+  .normalize();
+
+export function evalGrazingDescentPoint(sIn, outVec = new THREE.Vector3()) {
+  const s = clamp01(sIn);
+  return outVec.lerpVectors(GRAZING_BEAM_START, GRAZING_BEAM_END, s);
+}
+
+// Authoritative 5 Atmospheric Layer Definitions shared across Camera, World, Beam & HUD
+export const ATMOSPHERE_LAYERS = Object.freeze([
+  {
+    id: 'exosphere',
+    index: 0,
+    nameEn: 'EXOSPHERE',
+    nameTh: 'ชั้นเอกโซสเฟียร์',
+    altKmStart: 620,
+    altKmEnd: 380,
+    sCenter: 0.315,
+    pStart: 0.000,
+    pCenter: 0.070,
+    pEnd: 0.140,
+    title: 'ORGAN CLOUD 2.0',
+    sub: 'LAYER 01 • EXOSPHERE (500 KM) • RAJAVITHI COE 1989 → 2027'
+  },
+  {
+    id: 'thermosphere',
+    index: 1,
+    nameEn: 'THERMOSPHERE',
+    nameTh: 'ชั้นเทอร์โมสเฟียร์',
+    altKmStart: 380,
+    altKmEnd: 95,
+    sCenter: 0.460,
+    pStart: 0.140,
+    pCenter: 0.205,
+    pEnd: 0.280,
+    title: 'WEBSITE',
+    sub: 'LAYER 02 • THERMOSPHERE (240 KM) • AURORA & OBSERVATORY'
+  },
+  {
+    id: 'mesosphere',
+    index: 2,
+    nameEn: 'MESOSPHERE',
+    nameTh: 'ชั้นมีโซสเฟียร์',
+    altKmStart: 95,
+    altKmEnd: 50,
+    sCenter: 0.605,
+    pStart: 0.280,
+    pCenter: 0.340,
+    pEnd: 0.420,
+    title: 'ANATOMY',
+    sub: 'LAYER 03 • MESOSPHERE (72 KM) • 3D EIGHT-ORGAN EXPLORER'
+  },
+  {
+    id: 'stratosphere',
+    index: 3,
+    nameEn: 'STRATOSPHERE',
+    nameTh: 'ชั้นสตราโตสเฟียร์',
+    altKmStart: 50,
+    altKmEnd: 14,
+    sCenter: 0.750,
+    pStart: 0.420,
+    pCenter: 0.475,
+    pEnd: 0.560,
+    title: 'AI SKILL LAB',
+    sub: 'LAYER 04 • STRATOSPHERE (28 KM) • OZONE & SMART ACADEMY'
+  },
+  {
+    id: 'troposphere',
+    index: 4,
+    nameEn: 'TROPOSPHERE',
+    nameTh: 'ชั้นโทรโพสเฟียร์',
+    altKmStart: 14,
+    altKmEnd: 2.2,
+    sCenter: 0.885,
+    pStart: 0.560,
+    pCenter: 0.600,
+    pEnd: 0.706,
+    title: 'PROGRAM',
+    sub: 'LAYER 05 • TROPOSPHERE (8.8 KM) • CLOUD DECK → GIFT OF LIFE'
+  }
+]);
+
+// Unhurried IMAX 65mm Pure-FSO Space Telecom & Grazing Launch Duration (34.0s)
 export const ORBITAL_TAKEOFF_DURATION = 34.0;
 
 // Opening Poetic 1989 Paper Airplane Prologue (11.2s)
 export const PAPER_PROLOGUE_DURATION = 11.2;
 
 // ============================================================================
-// 1. SMOOTH CINEMA EASING & HERMITE SPLINE TIMING HELPERS (ZERO-NaN CLAMPED)
+// 1. SMOOTH CINEMA EASING HELPERS (ZERO-NaN CLAMPED)
 // ============================================================================
 export function clamp01(x) {
   return Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0));
@@ -85,38 +169,8 @@ export function easeInGlide(x) {
   return c * c * (1.42 - 0.42 * c);
 }
 
-// Monotonic C1 Hermite spline-time mapping for Everest -> Aurora -> Diamond -> Portals
-const SPLINE_TIME_KNOTS = [
-  { p: 0.00, u: 0.000, m: 1.00 },
-  { p: 0.42, u: 0.420, m: 1.05 },
-  { p: 0.58, u: 0.612, m: 1.32 },
-  { p: 0.71, u: 0.786, m: 0.65 },
-  { p: 0.87, u: 0.858, m: 0.66 },
-  { p: 1.00, u: 1.000, m: 1.24 }
-];
-
-function mapProgressToSplineU(pIn) {
-  const p = clamp01(pIn);
-  for (let i = 0; i < SPLINE_TIME_KNOTS.length - 1; i++) {
-    const k0 = SPLINE_TIME_KNOTS[i];
-    const k1 = SPLINE_TIME_KNOTS[i + 1];
-    if (p <= k1.p || i === SPLINE_TIME_KNOTS.length - 2) {
-      const h = Math.max(0.0001, k1.p - k0.p);
-      const t = clamp01((p - k0.p) / h);
-      const t2 = t * t;
-      const t3 = t2 * t;
-      const h00 = 2 * t3 - 3 * t2 + 1;
-      const h10 = t3 - 2 * t2 + t;
-      const h01 = -2 * t3 + 3 * t2;
-      const h11 = t3 - t2;
-      return clamp01(h00 * k0.u + h10 * h * k0.m + h01 * k1.u + h11 * h * k1.m);
-    }
-  }
-  return p;
-}
-
 // ============================================================================
-// 2. PURE 1,550 nm FSO TELECOM & EVEREST CAMERA DIRECTOR FACTORY
+// 2. PURE 1,550 nm FSO & 5-LAYER ATMOSPHERIC DESCENT CAMERA DIRECTOR FACTORY
 // ============================================================================
 export function createCameraDirector({
   camera,
@@ -125,47 +179,57 @@ export function createCameraDirector({
   getResponsiveFov,
   state
 }) {
-  // Primary Mount Everest -> Rongbuk Glacier -> North Col -> Summit -> Aurora -> Diamond -> Portals rails
+  // Dedicated Mount Everest Alpine Spline for the 1989 Paper Airplane Prologue
+  const paperEverestSpline = new THREE.CatmullRomCurve3([
+    new THREE.Vector3( 1.2, 18.2,  92.0),
+    new THREE.Vector3( 0.8, 22.4,  72.0),
+    new THREE.Vector3(-0.6, 29.2,  44.0),
+    new THREE.Vector3(-1.4, 35.0,  10.0),
+    new THREE.Vector3(-1.8, 36.2, -22.0)
+  ]);
+
+  // Continuous Grazing Camera & Look Splines following the 29.25° Laser Line
+  // through all 5 Atmospheric Layers -> Diamond Crystal Heart -> 05 Spatial Portals
+  const buildCamOffsetPt = (s, extraY = 1.95, backDist = 14.2) => {
+    const p = evalGrazingDescentPoint(s);
+    return p.addScaledVector(GRAZING_BEAM_DIR, -backDist).add(new THREE.Vector3(0.0, extraY, 0.0));
+  };
+
   const camSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 1.2, 18.2,   92.0),
-    new THREE.Vector3( 0.8, 22.4,   72.0),
-    new THREE.Vector3(-0.6, 29.2,   44.0),
-    new THREE.Vector3(-1.4, 35.0,   10.0),
-    new THREE.Vector3(-1.8, 36.2,  -22.0),
-    new THREE.Vector3(-1.6, 37.8,  -50.0),
-    new THREE.Vector3(-1.0, 39.2,  -74.0),
-    new THREE.Vector3( 0.0, 28.5, -104.0),
-    new THREE.Vector3( 0.0, 17.4, -126.0),
-    new THREE.Vector3( 0.0, 15.0, -133.5),
-    new THREE.Vector3( 0.0, 11.4, -182.0)
+    buildCamOffsetPt(0.24, 2.0, 14.4),    // p=0.000 Exosphere Entry
+    buildCamOffsetPt(0.38, 1.9, 14.0),    // Layer 1 -> Layer 2
+    buildCamOffsetPt(0.54, 1.9, 13.8),    // Layer 2 -> Layer 3
+    buildCamOffsetPt(0.70, 1.9, 13.8),    // Layer 3 -> Layer 4
+    buildCamOffsetPt(0.84, 1.8, 14.0),    // Layer 4 -> Layer 5
+    new THREE.Vector3( 0.6, 24.0, -112.0),// Troposphere leveling into Diamond sanctuary
+    new THREE.Vector3( 0.0, 16.4, -127.0),// Impact close-up
+    new THREE.Vector3( 0.0, 15.0, -133.5),// Macro Diamond Heart Showcase
+    new THREE.Vector3( 0.0, 11.4, -182.0) // Scene 05 Spatial Portals
   ]);
 
   const lookSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 0.0, 15.6,   54.0),
-    new THREE.Vector3( 0.0, 21.0,   36.0),
-    new THREE.Vector3(-0.8, 26.8,   -6.0),
-    new THREE.Vector3(-1.2, 30.2,  -30.0),
-    new THREE.Vector3(-1.8, 32.0,  -64.0),
-    new THREE.Vector3(-1.6, 34.4,  -78.0),
-    new THREE.Vector3( 0.0, 25.0, -114.0),
+    evalGrazingDescentPoint(0.32),
+    evalGrazingDescentPoint(0.46),
+    evalGrazingDescentPoint(0.61),
+    evalGrazingDescentPoint(0.76),
+    evalGrazingDescentPoint(0.90),
     new THREE.Vector3( 0.0, 16.2, -138.0),
     new THREE.Vector3( 0.0, 14.3, -148.0),
     new THREE.Vector3( 0.0, 14.0, -152.0),
     new THREE.Vector3( 0.0, 11.2, -204.0)
   ]);
 
-  // Supercharged Return Downlink Volumetric Real-Fire Plunge Spline:
-  // Modular Space Data Center OISL Turret -> Stratosphere Re-Entry -> Exact Mount Everest Entry!
+  // Stage 5 Orbital Grazing Launch Spline: Space Data Center Turret (s=0.00) -> Exosphere Entry (s=0.24)
+  // EXACT collinear ray with Phase B (ZERO bend or sudden angle turn!)
   const orbitalDroneSpline = new THREE.CatmullRomCurve3([
-    FSO_ANCHORS.DATA_CENTER_TURRET.clone(),
-    new THREE.Vector3(14.0, 134.0, 108.0),
-    new THREE.Vector3(10.0, 102.0, 101.0),
-    new THREE.Vector3( 6.2,  68.0,  94.5),
-    new THREE.Vector3( 3.1,  39.5,  88.0),
-    FSO_ANCHORS.EVEREST_RETURN_ENTRY.clone()
+    evalGrazingDescentPoint(0.00),
+    evalGrazingDescentPoint(0.06),
+    evalGrazingDescentPoint(0.12),
+    evalGrazingDescentPoint(0.18),
+    evalGrazingDescentPoint(ATMO_HANDOFF_S)
   ]);
 
-  const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
+  const DIAMOND_ANCHOR = FSO_ANCHORS.DIAMOND_ANCHOR;
 
   // Pre-allocated scratch vectors (zero per-frame GC allocations)
   const currentCamPos = new THREE.Vector3();
@@ -173,19 +237,18 @@ export function createCameraDirector({
   const goalCamPos = new THREE.Vector3();
   const goalLookPos = new THREE.Vector3();
 
-  const droneWorldPos = new THREE.Vector3().copy(FSO_ANCHORS.DATA_CENTER_TURRET);
-  const droneLookTarget = new THREE.Vector3().copy(FSO_ANCHORS.EVEREST_RETURN_ENTRY);
+  const droneWorldPos = new THREE.Vector3().copy(GRAZING_BEAM_START);
+  const droneLookTarget = new THREE.Vector3().copy(GRAZING_BEAM_END);
   const droneAnchorTarget = new THREE.Vector3();
   const tmpV1 = new THREE.Vector3();
   const tmpV2 = new THREE.Vector3();
   const tmpV3 = new THREE.Vector3();
   const tmpV4 = new THREE.Vector3();
-  const tmpV5 = new THREE.Vector3();
 
-  const diveTangent = new THREE.Vector3(0, -0.8, -0.6).normalize();
-  const diveRight = new THREE.Vector3(1, 0, 0);
-  const diveUp = new THREE.Vector3(0, 1, 0);
   const worldUp = new THREE.Vector3(0, 1, 0);
+  const diveTangent = GRAZING_BEAM_DIR.clone();
+  const diveRight = new THREE.Vector3().crossVectors(diveTangent, worldUp).normalize();
+  const diveUp = new THREE.Vector3().crossVectors(diveRight, diveTangent).normalize();
 
   const paperWorldPos = new THREE.Vector3();
   const paperLookPos = new THREE.Vector3();
@@ -203,25 +266,21 @@ export function createCameraDirector({
   }
 
   /**
-   * Evaluates the position and forward look vector of the Photonic Return Pulse
-   * streaking through Mount Everest's Clear Optical Glass 3D Titles toward the Diamond Heart.
+   * Evaluates the exact position & forward target of the 1,550 nm Photonic Return
+   * Comet along the unbroken 29.25° grazing line for Phase B progress `p` (0..0.706).
    */
-  function evalHeroDronePose(u, t, outPos, outLook, leadScale = 1.0) {
-    const uClamped = clamp01(u);
-    const aheadU = clamp01(uClamped + 0.034 * leadScale);
-    const lookU = clamp01(uClamped + 0.095);
+  function evalHeroDronePose(pIn, t, outPos, outLook) {
+    void t;
+    const pFrac = clamp01((Number(pIn) || 0.0) / IMPACT_PROGRESS_P);
+    const sCur = ATMO_HANDOFF_S + pFrac * (1.0 - ATMO_HANDOFF_S);
+    const sAhead = Math.min(1.0, sCur + 0.065);
 
-    camSpline.getPointAt(aheadU, outPos);
-    camSpline.getPointAt(lookU, outLook);
-
-    const sway = Math.sin(uClamped * Math.PI * 4.4) * 1.10 * leadScale;
-    const lookSway = Math.sin(lookU * Math.PI * 4.4) * 1.10;
-    const floatY = Math.sin(t * 1.45) * 0.10 * leadScale;
-
-    outPos.x += sway;
-    outPos.y += -1.05 * leadScale + floatY;
-    outLook.x += lookSway;
-    outLook.y += -0.45 * leadScale + floatY * 0.5;
+    evalGrazingDescentPoint(sCur, outPos);
+    if (sCur < 0.992) {
+      evalGrazingDescentPoint(sAhead, outLook);
+    } else {
+      outLook.copy(DIAMOND_ANCHOR).addScaledVector(GRAZING_BEAM_DIR, 4.0);
+    }
     return outLook;
   }
 
@@ -231,8 +290,8 @@ export function createCameraDirector({
   function evalPaperTrajectory(uVal, portraitT, outVec, extraSec = 0.0) {
     const uC = clamp01(uVal);
     const soarT = smoother01((uC - 0.52) / 0.44);
-    const splineT = Math.min(0.32, 0.04 + uC * 0.22 + extraSec * 0.011);
-    camSpline.getPointAt(splineT, tmpV1);
+    const splineT = Math.min(0.88, 0.08 + uC * 0.58 + extraSec * 0.03);
+    paperEverestSpline.getPointAt(splineT, tmpV1);
 
     const swayPhase = uC * Math.PI * 2.8 + extraSec * 0.48;
     const calmSwayX = Math.sin(swayPhase) * (2.65 - portraitT * 0.85) * (1.0 - soarT * 0.65);
@@ -375,10 +434,6 @@ export function createCameraDirector({
     };
   }
 
-  /**
-   * Snaps camera high and clear above the Himalayan ridge behind the Medical Hub
-   * & 1,550 nm Fiber Backbone so ZERO terrain clipping occurs after cloud dissolve!
-   */
   function captureTakeoffStart(curDronePos, fromPrologueCut = false) {
     void curDronePos;
     const asp = getViewportAspect();
@@ -399,24 +454,20 @@ export function createCameraDirector({
       camera.lookAt(currentLookPos);
     }
 
-    droneWorldPos.copy(FSO_ANCHORS.DATA_CENTER_TURRET);
-    droneLookTarget.copy(FSO_ANCHORS.EVEREST_RETURN_ENTRY);
+    droneWorldPos.copy(GRAZING_BEAM_START);
+    droneLookTarget.copy(GRAZING_BEAM_END);
     smoothCamRoll = 0.0;
   }
 
   // --------------------------------------------------------------------------
-  // PHASE A2: 34.0s PURE 1,550 nm FSO SPACE TELECOM & VOLUMETRIC FIRE RETURN
-  //   Stage 1 (0.000–0.165): High-Clearance Sweep over Medical Hub & 1,550 nm
-  //                          Fiber Backbone climbing to the Alpine OGS Peak
-  //   Stage 2 (0.165–0.340): Adaptive Optics (19-Segment Deformable Mirror + WFS)
-  //                          & PAT Lab -> High-Angle Hero View looking straight
-  //                          into Open Clamshell OGS Dome & Concave Primary Mirror
-  //   Stage 3 (0.340–0.545): PAT Beacon + 1,550 nm FSO Volumetric Laser Uplink
-  //                          Ascent from Alpine OGS -> LEO Gateway Satellite
-  //   Stage 4 (0.545–0.725): All-Optical Gateway -> OISL Mesh -> Wide Unobstructed
-  //                          Framing of the Modular LEO Space Data Center
-  //   Stage 5 (0.725–1.000): Supercharged Volumetric Real-Fire Return Downlink
-  //                          Plunging through Stratosphere -> Mount Everest!
+  // PHASE A2: 34.0s PURE 1,550 nm FSO SPACE TELECOM & GRAZING ORBITAL LAUNCH
+  //   Stage 1 (0.000–0.165): Ridge-Clearing Sweep over Medical Hub & Fiber Trunk
+  //   Stage 2 (0.165–0.340): Adaptive Optics (DM-19) & PAT Lab -> Open Clamshell OGS
+  //   Stage 3 (0.340–0.545): PAT Beacon + 1,550 nm FSO Uplink Ascent -> LEO Gateway
+  //   Stage 4 (0.545–0.745): Gateway -> OISL Mesh -> Wide Modular Space Data Center
+  //   Stage 5 (0.745–1.000): Grazing 29.25° Return Launch from Space Data Center
+  //                          Turret (s=0.00) -> Exosphere Entry (s=0.24)
+  //                          (Exact collinear handoff into Phase B — ZERO turn!)
   // --------------------------------------------------------------------------
   function updateTakeoffFrame(uIn, t, dtIn = 0.016) {
     const u = clamp01(uIn);
@@ -428,48 +479,31 @@ export function createCameraDirector({
     let goalFov = 42.0;
     let camRollGoal = 0.0;
 
-    // 1. Pure 1,550 nm FSO Power Envelopes (passed straight into spaceDataCenter.js)
+    // 1. Pure 1,550 nm FSO Power Envelopes
     const fiberPower = smoother01(u / 0.065) * (1.0 - smoother01((u - 0.52) / 0.14));
     const aoPatPower = smoother01((u - 0.13) / 0.08) * (1.0 - smoother01((u - 0.58) / 0.14));
     const beaconPower = smoother01((u - 0.25) / 0.065) * (1.0 - smoother01((u - 0.72) / 0.12));
     const uplinkPower = smoother01((u - 0.315) / 0.055) * (1.0 - smoother01((u - 0.75) / 0.12));
-    const oislPower = smoother01((u - 0.525) / 0.065) * (1.0 - smoother01((u - 0.86) / 0.09));
-    const returnBeamPower = smoother01((u - 0.705) / 0.055);
+    const oislPower = smoother01((u - 0.525) / 0.065) * (1.0 - smoother01((u - 0.88) / 0.09));
+    const returnBeamPower = smoother01((u - 0.725) / 0.055);
 
-    // 2. Return Downlink Photonic Energy Head Trajectory (active during Stage 5)
-    const returnStartU = 0.725;
+    // 2. Collinear Grazing Return Beam Trajectory (s = 0.00 -> ATMO_HANDOFF_S = 0.24)
+    const returnStartU = 0.745;
     const returnM = clamp01((u - returnStartU) / (1.0 - returnStartU));
     const returnS = smoother01(returnM);
-    const wEntry = smoother01((u - 0.910) / 0.090);
+    const grazingS = returnS * ATMO_HANDOFF_S;
+    const wEntry = smoother01((u - 0.895) / 0.105);
 
     if (u >= returnStartU) {
-      orbitalDroneSpline.getPointAt(returnS, droneWorldPos);
-      const sAhead = Math.min(1.0, returnS + 0.025);
-      if (returnS < 0.992) {
-        orbitalDroneSpline.getPointAt(sAhead, droneLookTarget);
-        diveTangent.subVectors(droneLookTarget, droneWorldPos);
-      } else {
-        evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
-        diveTangent.subVectors(droneLookTarget, droneWorldPos);
-      }
-      if (diveTangent.lengthSq() < 0.0001) diveTangent.set(0, -0.8, -0.6);
-      diveTangent.normalize();
-
-      diveRight.crossVectors(diveTangent, worldUp);
-      if (diveRight.lengthSq() < 0.0001) diveRight.set(1, 0, 0);
-      diveRight.normalize();
-      diveUp.crossVectors(diveRight, diveTangent).normalize();
+      evalGrazingDescentPoint(grazingS, droneWorldPos);
+      evalGrazingDescentPoint(Math.min(1.0, grazingS + 0.08), droneLookTarget);
     } else {
-      droneWorldPos.copy(FSO_ANCHORS.DATA_CENTER_TURRET);
-      droneLookTarget.copy(FSO_ANCHORS.EVEREST_RETURN_ENTRY);
-      diveTangent.subVectors(droneLookTarget, droneWorldPos).normalize();
-      diveRight.crossVectors(diveTangent, worldUp).normalize();
-      diveUp.crossVectors(diveRight, diveTangent).normalize();
+      droneWorldPos.copy(GRAZING_BEAM_START);
+      evalGrazingDescentPoint(0.12, droneLookTarget);
     }
 
     // 3. Five-Stage Continuous Camera Rail
     if (u < 0.165) {
-      // STAGE 1: Ridge-Clearing Aerial Sweep over Medical User Hub & 1,550 nm Fiber Backbone -> Alpine OGS Peak
       takeoffStage = 'fiber_backbone';
       const s1 = smoother01(u / 0.165);
 
@@ -485,22 +519,17 @@ export function createCameraDirector({
       );
       goalFov = 42.0 - s1 * 4.5;
     } else if (u < 0.340) {
-      // STAGE 2: Adaptive Optics (19-Segment Deformable Mirror + Wavefront Sensor)
-      //          & PAT Lab -> High-Angle Hero View into Open Clamshell OGS Dome & Concave Primary Mirror!
       takeoffStage = 'adaptive_optics_pat';
       const s2 = smoother01((u - 0.165) / 0.175);
       const labPhase = smoother01(s2 / 0.54);
       const domeShift = smoother01((s2 - 0.46) / 0.54);
 
-      // Orbit tightly around the glass Adaptive Optics & PAT pavilion at y = 14.5
       const labAng = 0.56 - labPhase * 1.08;
       const labRad = 11.2 + portraitT * 3.8 + domeShift * 4.5;
       const labCamX = FSO_ANCHORS.AO_PAT_LAB_POS.x + Math.sin(labAng) * labRad;
       const labCamY = FSO_ANCHORS.AO_PAT_LAB_POS.y + 5.2 + labPhase * 2.4;
       const labCamZ = FSO_ANCHORS.AO_PAT_LAB_POS.z + Math.cos(labAng) * labRad;
 
-      // High-Angle Observatory Hero View looking directly down into the wide-open Clamshell Zenith Slit
-      // so the Concave Primary Mirror, Serrurier Truss & 1,550 nm Emitter are crystal clear!
       const domeCamX = FSO_ANCHORS.OGS_DOME_POS.x + 8.5 + portraitT * 2.8;
       const domeCamY = FSO_ANCHORS.OGS_DOME_POS.y + 16.5;
       const domeCamZ = FSO_ANCHORS.OGS_DOME_POS.z + 13.8 + portraitT * 4.2;
@@ -518,7 +547,6 @@ export function createCameraDirector({
       );
       goalFov = 36.0 + domeShift * 5.0;
     } else if (u < 0.545) {
-      // STAGE 3: Pure 1,550 nm FSO Laser & Emerald PAT Beacon Ascent -> LEO Gateway Satellite
       takeoffStage = 'fso_uplink_ascent';
       const s3 = smoother01((u - 0.340) / 0.205);
 
@@ -537,22 +565,16 @@ export function createCameraDirector({
         beamY + 6.0 - s3 * 3.0,
         beamZ + Math.cos(spiralAng) * orbitRad
       );
-      goalLookPos.set(
-        beamX - s3 * 1.5,
-        beamY + (1.0 - s3) * 7.0,
-        beamZ
-      );
+      goalLookPos.set(beamX - s3 * 1.5, beamY + (1.0 - s3) * 7.0, beamZ);
       goalFov = 41.0 + Math.sin(s3 * Math.PI) * 4.5;
       camRollGoal = Math.sin(s3 * Math.PI) * 0.035;
-    } else if (u < 0.725) {
-      // STAGE 4: All-Optical Gateway -> OISL Mesh -> Wide Unobstructed Modular Space Data Center
+    } else if (u < 0.745) {
       takeoffStage = 'oisl_datacenter';
-      const s4 = smoother01((u - 0.545) / 0.180);
+      const s4 = smoother01((u - 0.545) / 0.200);
 
-      const panT = smoother01(s4 / 0.62);
-      const orbitAng = -0.54 + s4 * 1.02;
-      // Generous orbital standoff radius (34..48m) so rotating server pods NEVER block the lens!
-      const orbitRad = 34.0 + Math.sin(s4 * Math.PI) * 11.5 + s4 * 5.0 + portraitT * 10.5;
+      const panT = smoother01(s4 / 0.60);
+      const orbitAng = -0.54 + s4 * 0.94;
+      const orbitRad = 35.0 + Math.sin(s4 * Math.PI) * 11.0 + s4 * 5.5 + portraitT * 10.5;
 
       const focusX =
         FSO_ANCHORS.GATEWAY_SAT_POS.x * (1.0 - panT) + FSO_ANCHORS.DATA_CENTER_POS.x * panT;
@@ -570,60 +592,47 @@ export function createCameraDirector({
       goalFov = 40.0 - Math.sin(s4 * Math.PI) * 2.0;
       camRollGoal = -Math.sin(s4 * Math.PI) * 0.025;
     } else {
-      // STAGE 5: Supercharged Return Downlink Laser + WebGPU TSL 3D Volumetric Real Fire Plunging to Everest!
-      takeoffStage = wEntry > 0.08 ? 'everest_entry' : 'volumetric_return_plunge';
-      const s5 = smoother01((u - 0.725) / 0.275);
+      // STAGE 5: Grazing 29.25° Orbital Return Launch from Space Data Center -> Exosphere Entry!
+      takeoffStage = wEntry > 0.15 ? 'exosphere_entry' : 'volumetric_return_plunge';
+      const s5 = smoother01((u - returnStartU) / (1.0 - returnStartU));
 
-      // Start with wide clear standoff past the Space Data Center turret, then tighten smoothly toward Everest
-      const sideRight = (14.5 + portraitT * 3.5) * (1.0 - s5 * 0.68);
-      const sideUp = 4.2 + Math.sin(s5 * Math.PI) * 2.4;
-      const sideBack = -17.5 - s5 * 2.5;
+      const sideRight = (13.5 + portraitT * 3.2) * (1.0 - s5 * 0.92);
+      const sideUp = 4.6 * (1.0 - s5) + 2.0 * s5;
+      const sideBack = -18.5 * (1.0 - s5) - 14.4 * s5;
 
       goalCamPos
         .copy(droneWorldPos)
         .addScaledVector(diveRight, sideRight)
-        .addScaledVector(diveUp, sideUp)
+        .addScaledVector(worldUp, sideUp)
         .addScaledVector(diveTangent, sideBack);
 
       goalLookPos
         .copy(droneWorldPos)
-        .addScaledVector(diveTangent, 5.2);
+        .addScaledVector(diveTangent, 12.0 + s5 * 14.0);
 
-      goalFov = 42.5 + Math.sin(s5 * Math.PI) * 4.0;
-      camRollGoal = Math.sin(s5 * Math.PI) * 0.036;
+      goalFov = 41.5 - s5 * 0.5;
+      camRollGoal = Math.sin(s5 * Math.PI) * 0.022;
 
-      // Subtle atmospheric entry turbulence vibration during peak volumetric fire
-      const fireVib =
-        smoother01((u - 0.76) / 0.06) * (1.0 - smoother01((u - 0.89) / 0.07)) * 0.022;
-      if (fireVib > 0.002) {
-        goalCamPos.x += Math.sin(t * 36.0) * fireVib;
-        goalCamPos.y += Math.cos(t * 44.0) * fireVib;
-      }
-
-      // Seamless final handoff onto Mount Everest Cinema spline (ZERO visual pop!)
+      // Exact zero-pop handoff onto Phase B Exosphere Entry pose (p = 0.000, s = 0.24)
       if (wEntry > 0.001) {
-        camSpline.getPointAt(0.0, tmpV1);
-        lookSpline.getPointAt(0.0, tmpV2);
-        evalHeroDronePose(0.0, t, droneAnchorTarget, tmpV3);
+        evalGrazingDescentPoint(ATMO_HANDOFF_S, droneAnchorTarget);
+        evalGrazingDescentPoint(ATMO_HANDOFF_S + 0.08, tmpV3);
+
+        tmpV1
+          .copy(droneAnchorTarget)
+          .addScaledVector(GRAZING_BEAM_DIR, -14.4)
+          .add(new THREE.Vector3(0.0, 2.0, 0.0));
+        tmpV2.copy(tmpV3);
 
         droneWorldPos.lerp(droneAnchorTarget, wEntry);
         droneLookTarget.lerp(tmpV3, wEntry);
         goalCamPos.lerp(tmpV1, wEntry);
         goalLookPos.lerp(tmpV2, wEntry);
-
-        tmpV4.subVectors(goalCamPos, droneWorldPos);
-        const sepDist = tmpV4.length();
-        const minSafeSep = 8.4;
-        if (sepDist < minSafeSep && sepDist > 0.01) {
-          goalCamPos
-            .copy(droneWorldPos)
-            .addScaledVector(tmpV4.divideScalar(sepDist), minSafeSep);
-        }
-        goalFov = goalFov * (1.0 - wEntry) + 40.0 * wEntry;
+        goalFov = goalFov * (1.0 - wEntry) + 41.0 * wEntry;
       }
     }
 
-    // Apply smooth critically-damped camera tracking
+    // Critically-damped smooth tracking
     const posLerp = u <= 0.004 ? 1.0 : 1.0 - Math.exp(-dt * 5.2);
     const lookLerp = u <= 0.004 ? 1.0 : 1.0 - Math.exp(-dt * 5.8);
     currentCamPos.lerp(goalCamPos, posLerp);
@@ -642,25 +651,22 @@ export function createCameraDirector({
     camera.fov += (targetFov - camera.fov) * (1.0 - Math.exp(-dt * 4.5));
     camera.updateProjectionMatrix();
 
-    // 4. Atmospheric, Thermal & Seamless World Blending Envelopes
+    // Atmospheric & World Blending Envelopes:
+    // Ground Everest stays visible during Stages 1-2, then fades seamlessly into LEO Orbit,
+    // and begins fading in the 5-Layer Atmospheric World cleanly right before Exosphere Entry!
     const camAltitudeSpace = clamp01((currentCamPos.y - 60.0) / 42.0);
     const everestGroundPresence = 1.0 - smoother01((u - 0.35) / 0.14);
-    const everestReturnReveal = smoother01((u - 0.83) / 0.11);
-    const everestReveal = clamp01(Math.max(everestGroundPresence, everestReturnReveal));
+    const atmoPreReveal = smoother01((u - 0.88) / 0.12);
+    const everestReveal = clamp01(Math.max(everestGroundPresence, atmoPreReveal));
 
-    const spaceFade = 1.0 - smoother01((u - 0.875) / 0.095);
+    // Keep LEO space objects visible up to handoff, fading cleanly into the Exosphere starfield
+    const spaceFade = 1.0 - smoother01((u - 0.90) / 0.10);
     const cameraSpaceMode = clamp01(camAltitudeSpace * spaceFade);
 
-    const reentryHeat = clamp01(
-      smoother01((u - 0.745) / 0.065) * (1.0 - smoother01((u - 0.905) / 0.075))
-    );
-    const meteorTail = clamp01(
-      smoother01((u - 0.735) / 0.055) * (1.0 - smoother01((u - 0.920) / 0.070))
-    );
-    const sonicShock =
-      sineInOut01((u - 0.865) / 0.036) * (1.0 - sineInOut01((u - 0.915) / 0.038));
-    const cloudBreach =
-      smoother01((u - 0.868) / 0.042) * (1.0 - smoother01((u - 0.922) / 0.046));
+    // Subtle optical launch ignition shimmer during Stage 5 (full Mesospheric Plasma fires in Layer 3!)
+    const launchGlow = clamp01(
+      smoother01((u - 0.745) / 0.06) * (1.0 - smoother01((u - 0.90) / 0.09))
+    ) * 0.42;
 
     return {
       takeoffStage,
@@ -677,24 +683,23 @@ export function createCameraDirector({
       skidsRetract: 1.0,
       clampRetract: uplinkPower,
       plungeProgress: returnS,
-      jetPower: Math.max(uplinkPower * 0.45, returnBeamPower * 0.95),
+      jetPower: Math.max(uplinkPower * 0.45, returnBeamPower * 0.90),
       propBlend: smoother01((u - 0.86) / 0.12),
-      reentryHeat,
-      meteorTail,
-      plasmaTempC: reentryHeat * 1840.0,
+      reentryHeat: launchGlow,
+      meteorTail: returnBeamPower * 0.85,
+      plasmaTempC: launchGlow * 1200.0,
       aoaDegrees: 0.0,
-      aeroLoadG: 1.0 + reentryHeat * 2.2,
-      sonicShock,
-      reentryBackdrop: reentryHeat,
+      aeroLoadG: 1.0 + returnBeamPower * 1.4,
+      sonicShock: 0.0,
+      reentryBackdrop: launchGlow,
       airbrakeDeploy: 0.0,
-      snowWindIntensity: clamp01(smoother01((u - 0.87) / 0.11) * 0.72),
-      cloudBreach,
-      cloudRushEnv: cloudBreach * 0.86,
+      snowWindIntensity: 0.0,
+      cloudBreach: 0.0,
+      cloudRushEnv: 0.0,
       spaceFade,
       everestReveal,
       cameraSpaceMode,
-      mistOpacity: cloudBreach * 0.58,
-      // Explicit Pure 1,550 nm FSO Space Telecom Envelopes
+      mistOpacity: 0.0,
       fiberPower,
       aoPatPower,
       modPower: aoPatPower,
@@ -706,16 +711,16 @@ export function createCameraDirector({
   }
 
   // --------------------------------------------------------------------------
-  // PHASE B: MOUNT EVEREST RETURN BEAM FLIGHT -> 3D OPTICAL GLASS TITLES -> DIAMOND HEART
-  //          (ZERO old aircraft CHASE / FLY-BY / FPV views!)
+  // PHASE B: CONTINUOUS 29.25° GRAZING DESCENT THROUGH 5 ATMOSPHERIC LAYERS
+  //          -> BRILLIANT-CUT DIAMOND CRYSTAL HEART -> 05 SPATIAL PORTALS
   // --------------------------------------------------------------------------
   function snapToCinemaStart(t) {
     state.progress = 0.0;
     state.midProgress = 0.002;
     state.targetProgress = 0.005;
     state.cinemaElapsed = 0.0;
-    state.activeShot = 'laser_sweep';
-    state.lastShot = 'laser_sweep';
+    state.activeShot = 'atmo_descent';
+    state.lastShot = 'atmo_descent';
     state.fpvBlend = 0.0;
     state.impactTriggered = false;
     state.impactPulse = 0.0;
@@ -723,14 +728,19 @@ export function createCameraDirector({
     state.cutFlash = 0.0;
     smoothCamRoll = 0.0;
 
-    camSpline.getPointAt(0.0, currentCamPos);
-    lookSpline.getPointAt(0.0, currentLookPos);
+    evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
+    currentCamPos
+      .copy(droneAnchorTarget)
+      .addScaledVector(GRAZING_BEAM_DIR, -14.4)
+      .add(new THREE.Vector3(0.0, 2.0, 0.0));
+    currentLookPos.copy(droneLookTarget);
+
     camera.position.copy(currentCamPos);
     camera.lookAt(currentLookPos);
-    camera.fov = getResponsiveFov(40);
+    camera.fov = getResponsiveFov(41.0);
     camera.updateProjectionMatrix();
 
-    return evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
+    return droneLookTarget;
   }
 
   function snapToPortals() {
@@ -744,29 +754,55 @@ export function createCameraDirector({
     state.fpvBlend = 0.0;
     smoothCamRoll = 0.0;
 
-    camSpline.getPointAt(1.0, currentCamPos);
-    lookSpline.getPointAt(1.0, currentLookPos);
+    currentCamPos.set(0.0, 11.4, -182.0);
+    currentLookPos.set(0.0, 11.2, -204.0);
     camera.position.copy(currentCamPos);
     camera.lookAt(currentLookPos);
-    camera.fov = getResponsiveFov(42);
+    camera.fov = getResponsiveFov(42.0);
     camera.updateProjectionMatrix();
   }
 
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
-    const splineU = mapProgressToSplineU(p);
+    const pC = clamp01(p);
 
-    // Pure FSO Optical Return Beam Cinematography (ALL old aircraft views removed!)
+    // Determine active atmospheric layer (0..4) & continuous physical altitude (620 km -> 0 km)
+    let atmoLayerIdx = 4;
+    for (let i = 0; i < ATMOSPHERE_LAYERS.length; i++) {
+      if (pC <= ATMOSPHERE_LAYERS[i].pEnd || i === ATMOSPHERE_LAYERS.length - 1) {
+        atmoLayerIdx = i;
+        break;
+      }
+    }
+    const curLayer = ATMOSPHERE_LAYERS[atmoLayerIdx];
+    const layerLocalT = clamp01(
+      (pC - curLayer.pStart) / Math.max(0.01, curLayer.pEnd - curLayer.pStart)
+    );
+    const atmoAltKm =
+      pC >= IMPACT_PROGRESS_P
+        ? 0.0
+        : curLayer.altKmStart * (1.0 - layerLocalT) + curLayer.altKmEnd * layerLocalT;
+
+    // Layer-specific physical phenomenon envelopes (scientifically accurate per layer!)
+    const thermoAurora =
+      smoother01((pC - 0.115) / 0.055) * (1.0 - smoother01((pC - 0.275) / 0.065));
+    const mesospherePlasma =
+      smoother01((pC - 0.265) / 0.045) * (1.0 - smoother01((pC - 0.415) / 0.055));
+    const stratoOzone =
+      smoother01((pC - 0.405) / 0.050) * (1.0 - smoother01((pC - 0.560) / 0.055));
+    const tropoCloud =
+      smoother01((pC - 0.535) / 0.055) * (1.0 - smoother01((pC - 0.695) / 0.045));
+
     let activeShot = 'diamond';
-    if (p < 0.578) {
-      activeShot = 'laser_sweep';
-    } else if (p < 0.728) {
+    if (pC < 0.615) {
+      activeShot = 'atmo_descent';
+    } else if (pC < 0.728) {
       activeShot = 'impact';
     }
     state.activeShot = activeShot;
     state.lastShot = activeShot;
     state.fpvBlend = 0.0;
 
-    if (p < 0.65) {
+    if (pC < 0.65) {
       state.impactTriggered = false;
       state.impactShock = 0.0;
       state.impactPulse = 0.0;
@@ -777,76 +813,80 @@ export function createCameraDirector({
     const portraitT = aspNow < 1.0 ? clamp01((1.0 - aspNow) / 0.58) : 0.0;
     const breathRamp = Math.min(1.0, state.cinemaElapsed / 1.4);
 
-    evalHeroDronePose(splineU, t, droneWorldPos, droneLookTarget, 1.0);
-
-    camSpline.getPointAt(splineU, tmpV1);
-    lookSpline.getPointAt(splineU, tmpV2);
+    // 1. Evaluate Exact Unbroken 29.25° Grazing Laser Trajectory straight into Diamond Heart!
+    evalHeroDronePose(pC, t, droneWorldPos, droneLookTarget);
 
     let baseGoalFov = 41.0;
     let camRollTarget = 0.0;
     let droneScaleTarget = 1.0;
 
-    if (activeShot === 'laser_sweep') {
-      // Sweeping IMAX panoramic tracking following the 1,550 nm Photonic Return Beam
-      // cleanly through all 5 Clear Optical Glass 3D Titles!
-      const sweepArc = Math.sin(p * Math.PI * 2.2);
-      tmpV1.x += (sweepArc * (2.6 - portraitT * 1.1) + state.smoothMouseX * 0.75) * breathRamp;
-      tmpV1.y += (1.15 + Math.cos(p * Math.PI * 2.6) * 0.65 - state.smoothMouseY * 0.42) * breathRamp;
-      tmpV2.lerp(droneLookTarget, 0.34);
-      baseGoalFov = 41.0 + Math.sin(clamp01(p / 0.578) * Math.PI) * 2.5;
-      camRollTarget = -sweepArc * 0.022;
-    } else {
-      const impactEnv =
-        sineInOut01((p - 0.578) / 0.048) * (1.0 - sineInOut01((p - 0.708) / 0.055));
-      const macroEnv =
-        sineInOut01((p - 0.704) / 0.060) * (1.0 - sineInOut01((p - 0.870) / 0.065));
-      const portalEnv = sineInOut01((p - 0.885) / 0.075);
+    if (pC < 0.714) {
+      // Smoothly follow behind & gently around the unbroken 29.25° descending beam
+      const pFrac = clamp01(pC / IMPACT_PROGRESS_P);
+      const impactLevelBlend = smoother01((pC - 0.600) / 0.114);
 
-      const diamondOrbitX = Math.sin(t * 0.58) * (1.25 - portraitT * 0.45) * macroEnv;
-      const diamondOrbitY = Math.cos(t * 0.46) * 0.42 * macroEnv;
+      const sweepArc = Math.sin(pFrac * Math.PI * 2.5) * (1.0 - impactLevelBlend * 0.85);
+      const chaseBack = 14.4 + portraitT * 2.8;
 
-      tmpV1.x +=
-        -1.65 * (1.0 - portraitT * 0.45) * impactEnv +
-        diamondOrbitX +
-        (Math.sin(t * 0.42) * 0.18 + state.smoothMouseX * 0.70) * (1.0 - impactEnv * 0.55);
-      tmpV1.y +=
-        1.15 * impactEnv +
-        diamondOrbitY +
-        (Math.cos(t * 0.34) * 0.12 - state.smoothMouseY * 0.38) * (1.0 - impactEnv * 0.55);
+      // Primary grazing chase camera along -GRAZING_BEAM_DIR
+      tmpV1
+        .copy(droneWorldPos)
+        .addScaledVector(GRAZING_BEAM_DIR, -chaseBack)
+        .add(new THREE.Vector3(0.0, 2.0 + Math.cos(pFrac * Math.PI * 2.2) * 0.45, 0.0));
+      tmpV1.x += (sweepArc * (2.2 - portraitT * 0.8) + state.smoothMouseX * 0.72) * breathRamp;
+      tmpV1.y += -state.smoothMouseY * 0.38 * breathRamp;
 
-      tmpV2.lerp(DIAMOND_ANCHOR, Math.min(1.0, impactEnv * 0.96 + macroEnv * 0.92));
+      // Look ahead straight along the unbroken beam so every Clear Glass Layer Title is centered!
+      tmpV2.copy(droneWorldPos).addScaledVector(GRAZING_BEAM_DIR, 22.0);
 
-      baseGoalFov = 41.0 + impactEnv * 1.5 - macroEnv * 7.0 + portalEnv * 1.5;
-
-      // Return Photonic Energy Beam arcs cleanly straight into the Diamond Crystal Heart!
-      if (p < 0.714) {
-        const s4 = clamp01((p - 0.578) / (0.708 - 0.578));
-        const diveBlend = smoother01(s4);
-        tmpV3.copy(droneWorldPos);
-        tmpV5.copy(droneLookTarget);
-
-        const arcX = Math.sin(s4 * Math.PI) * (2.4 * (1.0 - portraitT * 0.42));
-        const arcY = -Math.sin(s4 * Math.PI) * 1.15;
-        droneWorldPos.lerpVectors(tmpV3, DIAMOND_ANCHOR, diveBlend);
-        droneWorldPos.x += arcX;
-        droneWorldPos.y += arcY;
-
-        droneLookTarget.lerpVectors(tmpV5, DIAMOND_ANCHOR, smoother01(s4 / 0.28));
-
-        const fuseShrink = sineInOut01((s4 - 0.91) / 0.09);
-        droneScaleTarget = 1.0 * (1.0 - fuseShrink);
-      } else {
-        droneScaleTarget = 0.0;
+      // As we reach Layer 5 Troposphere -> Diamond Heart Impact, smoothly level out to frame the Crystal Heart!
+      if (impactLevelBlend > 0.001) {
+        tmpV3.set(
+          -1.2 * (1.0 - portraitT * 0.45) * (1.0 - impactLevelBlend * 0.5) + state.smoothMouseX * 0.65,
+          16.4 - state.smoothMouseY * 0.35,
+          -127.0 + portraitT * 2.5
+        );
+        tmpV4.copy(DIAMOND_ANCHOR);
+        tmpV1.lerp(tmpV3, impactLevelBlend);
+        tmpV2.lerp(tmpV4, impactLevelBlend);
       }
 
-      // Impact Ignition: Photonic Laser Pulse strikes the Diamond Crystal Heart!
-      if (p >= 0.706 && !state.impactTriggered) {
+      baseGoalFov = 41.0 + mesospherePlasma * 2.4 - impactLevelBlend * 3.0;
+      camRollTarget = -sweepArc * 0.020;
+
+      // Fuse photonic comet smoothly into the Diamond Crystal Heart at p = 0.706
+      const fuseShrink = sineInOut01((pC - 0.688) / 0.022);
+      droneScaleTarget = 1.0 * (1.0 - fuseShrink);
+
+      if (pC >= IMPACT_PROGRESS_P && !state.impactTriggered) {
         state.impactTriggered = true;
         state.impactShock = 0.001;
         if (typeof onHeartImpact === 'function') onHeartImpact();
       }
+    } else {
+      // Macro Brilliant-Cut Diamond Heart Showcase (0.714..0.885) -> Scene 05 Portals (0.885..1.00)
+      droneScaleTarget = 0.0;
+      const macroEnv =
+        sineInOut01((pC - 0.714) / 0.048) * (1.0 - sineInOut01((pC - 0.870) / 0.065));
+      const portalT = smoother01((pC - 0.825) / 0.175);
+
+      const diamondOrbitX = Math.sin(t * 0.58) * (1.25 - portraitT * 0.45) * macroEnv;
+      const diamondOrbitY = Math.cos(t * 0.46) * 0.42 * macroEnv;
+
+      tmpV1.set(
+        diamondOrbitX + state.smoothMouseX * 0.70,
+        15.2 * (1.0 - portalT) + 11.4 * portalT + diamondOrbitY - state.smoothMouseY * 0.38,
+        -132.5 * (1.0 - portalT) + -182.0 * portalT
+      );
+      tmpV2.set(
+        0.0,
+        14.2 * (1.0 - portalT) + 11.2 * portalT,
+        -148.0 * (1.0 - portalT) + -204.0 * portalT
+      );
+      baseGoalFov = 38.0 - macroEnv * 3.5 + portalT * 4.5;
     }
 
+    // Impact Shockwave Pulse & FOV Breath
     let impactFovBreath = 0.0;
     if (state.impactShock > 0) {
       state.impactShock += dt * 0.65;
@@ -885,8 +925,8 @@ export function createCameraDirector({
     camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 4.2));
     camera.updateProjectionMatrix();
 
-    const keepBeamMounted = p < 0.76;
-    const cinemaSnowWind = activeShot === 'impact' ? 0.0 : 0.65;
+    const keepBeamMounted = pC < 0.74;
+    const cinemaSnowWind = clamp01(stratoOzone * 0.35 + tropoCloud * 0.85);
 
     return {
       activeShot,
@@ -897,7 +937,15 @@ export function createCameraDirector({
       droneScaleTarget,
       airbrakeDeploy: 0.0,
       snowWindIntensity: cinemaSnowWind,
-      camPos: currentCamPos
+      camPos: currentCamPos,
+      // 5-Layer Atmospheric Telemetry & Physical Phenomenon Envelopes
+      atmoLayerIdx,
+      atmoLayer: curLayer,
+      atmoAltKm,
+      thermoAurora,
+      mesospherePlasma,
+      stratoOzone,
+      tropoCloud
     };
   }
 
