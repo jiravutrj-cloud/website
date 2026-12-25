@@ -1906,12 +1906,28 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
       targets.map(
         (t) =>
           new Promise((resolve) => {
+            const safeUrl = encodeURI(decodeURI(t.url));
             loader.load(
-              t.url,
+              safeUrl,
               (gltf) => {
                 if (gltf && gltf.scene) {
-                  // Auto-center & normalize ANY NASA .glb model to exact scene span!
+                  // Update world matrices first so multi-part NASA GLBs center & scale accurately!
                   const model = gltf.scene;
+                  model.updateMatrixWorld(true);
+
+                  // Enhance NASA spacecraft PBR metallic & solar reflection under high-contrast space sun
+                  model.traverse((node) => {
+                    if (!node.isMesh) return;
+                    node.castShadow = true;
+                    node.receiveShadow = true;
+                    const mats = Array.isArray(node.material) ? node.material : [node.material];
+                    mats.forEach((m) => {
+                      if (m && typeof m.envMapIntensity === 'number') {
+                        m.envMapIntensity = Math.max(m.envMapIntensity, 1.45);
+                      }
+                    });
+                  });
+
                   const box = new THREE.Box3().setFromObject(model);
                   const size = new THREE.Vector3();
                   const center = new THREE.Vector3();
@@ -1933,11 +1949,15 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
                   t.host.clear();
                   t.host.add(wrapper);
                   keepSprites.forEach((sp) => t.host.add(sp));
+                  console.info('[spaceDataCenter] Loaded NASA GLB:', safeUrl, '-> span:', t.targetSpan);
                 }
                 resolve();
               },
               undefined,
-              () => resolve()
+              (loadErr) => {
+                console.warn('[spaceDataCenter] Failed to load NASA GLB:', safeUrl, loadErr);
+                resolve();
+              }
             );
           })
       )
