@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:00';
-const MODULE_CACHE_VER = '?v=20261225-1900';
+const BUILD_TAG = 'BUILD 19:10';
+const MODULE_CACHE_VER = '?v=20261226-0050';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 
