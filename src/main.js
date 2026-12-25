@@ -37,10 +37,19 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 09:16';
-const MODULE_CACHE_VER = '?v=20261225-0916';
+const BUILD_TAG = 'BUILD 09:26';
+const MODULE_CACHE_VER = '?v=20261225-0926';
 const PAPER_PROLOGUE_DURATION = 11.4;
-const ORBITAL_TAKEOFF_DURATION = 28.0;
+const ORBITAL_TAKEOFF_DURATION = 30.0;
+
+// 5 Giant White Camera-Synced IMAX Titles across the Mount Everest Flight
+const EVEREST_CINEMA_TITLES = Object.freeze([
+  { text: 'ORGAN CLOUD 2.0', start: 0.025, end: 0.135 },
+  { text: 'WEBSITE',         start: 0.175, end: 0.275 },
+  { text: 'ANATOMY',         start: 0.305, end: 0.405 },
+  { text: 'AI SKILL LAB',    start: 0.435, end: 0.540 },
+  { text: 'PROGRAM',         start: 0.575, end: 0.675 }
+]);
 
 // Rich Bilingual Fallbacks for Official Rajavithi Portals (ensures card copy is never blank!)
 const PORTAL_FALLBACK_COPY = Object.freeze([
@@ -2209,14 +2218,15 @@ function animateLoop(nowMs) {
     }
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
 
-    // Trigger 2027 Orbital Welcome + Full Original VOICE_PACKS right as Valkyrie begins 360° roll
-    if (u >= 0.165 && !state.orbitalWelcomeStarted && state.audioOn) {
+    // Trigger 2027 Orbital Welcome + Full Original VOICE_PACKS right as VALKYRIE X1 clears
+    // Launch Bay 01 into open space over 4K Earth and begins its stately 360° barrel roll
+    if (u >= 0.345 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
 
     // Crossfade Orbital Cinema Score -> 124 BPM Apple Keynote BGM as Everest massif reveals
-    if (u >= 0.78 && !state.everestBgmStarted && state.audioOn) {
+    if (u >= 0.81 && !state.everestBgmStarted && state.audioOn) {
       state.everestBgmStarted = true;
       audio?.startEverestKeynoteBgm?.();
     }
