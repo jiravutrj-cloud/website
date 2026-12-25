@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60–120 FPS Loop)
- * Build   : BUILD 18:00 (100% Full Code — Option 2: Unbroken 29.25° Grazing
- *           Descent through Earth's 5 Atmospheric Layers -> Diamond Heart +
- *           Pure FSO Photonic Audio + PC/Smartphone GO-Gate GPU Auto-Detect)
+ * Build   : BUILD 19:00 (IMAX Realism Overhaul — Zero Horizon Cut, Embedded
+ *           PBR OGS, NASA High-Contrast Space Lighting, 4-Layer Volumetric TSL
+ *           Lasers, Speed-Ramp FOV & Physical Brilliant-Cut Diamond Heart)
  * Purpose : Complete zero-deadlock parallel bootstrapper orchestrating:
  *             • Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate with Locked
  *               1:1 Perfect Circle GO Orb, Silent Headphone Detector & Proactive
@@ -47,9 +47,9 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 18:00';
-const MODULE_CACHE_VER = '?v=20261225-1800';
-const PAPER_PROLOGUE_DURATION = 11.2;
+const BUILD_TAG = 'BUILD 19:00';
+const MODULE_CACHE_VER = '?v=20261225-1900';
+const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 
 // Rich Bilingual Fallbacks for Official Rajavithi Portals (ensures card copy is never blank!)
@@ -2311,8 +2311,14 @@ function animateLoop(nowMs) {
         ? takeoffData.cameraSpaceMode
         : takeoffData.spaceFade;
 
+    // Anchor Sun Shadow Frustum & Upward Earthshine directly on the active subject:
+    //   Stages 1–2 -> Embedded Alpine OGS Observatory & Adaptive Optics Lab
+    //   Stages 3–4 -> LEO Gateway Satellite & ISS-Class Space Data Center
+    //   Stage 5    -> 29.25° Grazing Optical Return Beam
+    const lightFocusPos = u < 0.745 ? camDirector.currentLookPos : takeoffData.dronePos;
+
     engine.updateActLighting({
-      dronePos: takeoffData.dronePos,
+      dronePos: lightFocusPos,
       sunsetStr: 1.0 - camSpace * 0.78,
       auroraEnv: 0.0,
       spaceMode: camSpace,
@@ -2323,7 +2329,8 @@ function animateLoop(nowMs) {
     engine.renderFrame({
       darkFactor: camSpace * 0.24,
       auroraEnv: 0.0,
-      warmGrade: 0.12 + (1.0 - camSpace) * 0.88
+      warmGrade: 0.12 + (1.0 - camSpace) * 0.88,
+      spaceMode: camSpace
     });
 
     if (u >= 1.0) {
@@ -2463,7 +2470,8 @@ function animateLoop(nowMs) {
   engine.renderFrame({
     darkFactor: Math.max(darkFactor, upperSpaceMode * 0.35),
     auroraEnv: Math.max(auroraEnv, thermoAurora * 0.75),
-    warmGrade: Math.max(sunsetStr, mesospherePlasma * 0.65)
+    warmGrade: Math.max(sunsetStr, mesospherePlasma * 0.65),
+    spaceMode: upperSpaceMode
   });
 
   if (window.__COERJ_KIOSK_MODE && p >= 0.995) {
