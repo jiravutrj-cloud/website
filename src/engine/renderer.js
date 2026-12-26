@@ -348,8 +348,8 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     }
     if (tier === 'high') {
       return {
-        dprCap: isSmartphoneDevice ? 1.18 : isMobileDevice ? 1.22 : 1.25,
-        maxPixels: isSmartphoneDevice ? 1050000 : isMobileDevice ? 1220000 : 1550000,
+        dprCap: isSmartphoneDevice ? 1.5 : isMobileDevice ? 1.45 : 1.5,
+        maxPixels: isSmartphoneDevice ? 1440000 : isMobileDevice ? 1850000 : 2073600,
         shadowMapSize: isSmartphoneDevice ? 512 : 1024,
         enableShadows: true,
         enableBloom: false,
@@ -359,13 +359,13 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       };
     }
     return {
+      // 2K QHD Crispness (2560x1440 = 3,686,400 px on PC | Retina 2K on Flagship Smartphones & Tablets)
       dprCap: isSmartphoneDevice
-        ? 1.25
+        ? 2.0
         : isMobileDevice
-          ? 1.30
-          : Math.min(1.5, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 1.5),
-      // Strictly cap at Full HD 1080p (1920 x 1080 = 2,073,600 px) for locked 60–120 FPS smoothness
-      maxPixels: isSmartphoneDevice ? 1150000 : isMobileDevice ? 1450000 : 2073600,
+          ? 1.75
+          : Math.min(2.0, Math.max(1.75, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 2.0)),
+      maxPixels: isSmartphoneDevice ? 2073600 : isMobileDevice ? 2764800 : 3686400,
       shadowMapSize: isMobileDevice ? 1024 : 1536,
       enableShadows: true,
       // Desktop PC Ultra gets Selective HDR TSL Bloom (triggers ONLY on HDR > 1.0 lasers & diamond fire)
