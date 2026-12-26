@@ -30,28 +30,28 @@ const PROLOGUE_SCORE_CHORDS = [
 // Exciting 128 BPM Festival / Progressive Space EDM Progression (Am -> F -> C -> G)
 const ORBITAL_EDM_CHORDS = [
   {
-    saw: ['A3', 'C4', 'E4', 'A4'],
-    lead: ['A5', null, 'C6', 'B5', 'A5', null, 'E5', 'G5', 'A5', null, 'C6', 'D6', 'E6', null, 'C6', 'B5'],
-    bass: 'A1',
-    bassHi: 'A2'
+// Slowed Dark Space Phonk / Brazilian Funk 2026 Progression (108 BPM • F Minor Phrygian)
+// Inspired by heavy slowed Phonk/Funk energy: saturated 808 glides + iconic Phonk Cowbell + Funk bounce
+const ORBITAL_PHONK_CHORDS = [
+  {
+    pad: ['F2', 'C3', 'F3', 'Ab3'],
+    cowbell: ['F5', null, 'F5', 'Ab5', 'G5', null, 'F5', 'Eb5', 'F5', null, 'Ab5', null, 'Bb5', 'Ab5', 'G5', 'Eb5'],
+    bass: ['F1', null, null, 'F1', null, null, 'Ab1', null, 'F1', null, null, 'Eb1', null, 'F1', 'Ab1', null]
   },
   {
-    saw: ['F3', 'A3', 'C4', 'F4'],
-    lead: ['F5', null, 'A5', 'G5', 'F5', null, 'C5', 'E5', 'F5', null, 'A5', 'C6', 'D6', null, 'C6', 'A5'],
-    bass: 'F1',
-    bassHi: 'F2'
+    pad: ['Db2', 'Ab2', 'Db3', 'F3'],
+    cowbell: ['Db5', null, 'F5', 'Eb5', 'Db5', null, 'C5', null, 'Db5', 'F5', 'Ab5', null, 'G5', 'F5', 'Eb5', 'C5'],
+    bass: ['Db1', null, null, 'Db1', null, null, 'Eb1', null, 'Db1', null, null, 'C1', null, 'Db1', 'F1', null]
   },
   {
-    saw: ['C3', 'G3', 'C4', 'E4'],
-    lead: ['G5', null, 'E5', 'G5', 'C6', null, 'B5', 'G5', 'E5', null, 'G5', 'C6', 'E6', null, 'D6', 'C6'],
-    bass: 'C2',
-    bassHi: 'C3'
+    pad: ['Eb2', 'Bb2', 'Eb3', 'G3'],
+    cowbell: ['Eb5', null, 'G5', 'F5', 'Eb5', null, 'C5', 'Eb5', 'G5', null, 'Bb5', 'Ab5', 'G5', null, 'F5', 'Eb5'],
+    bass: ['Eb1', null, null, 'Eb1', null, null, 'G1', null, 'Eb1', null, null, 'Db1', null, 'Eb1', 'G1', null]
   },
   {
-    saw: ['G3', 'B3', 'D4', 'G4'],
-    lead: ['B5', null, 'G5', 'A5', 'B5', null, 'D6', 'B5', 'G5', null, 'A5', 'B5', 'D6', 'E6', 'D6', 'B5'],
-    bass: 'G1',
-    bassHi: 'G2'
+    pad: ['C2', 'G2', 'C3', 'E3'],
+    cowbell: ['C5', null, 'E5', 'G5', 'Ab5', null, 'G5', 'F5', 'E5', null, 'G5', 'F5', 'E5', 'Eb5', 'D5', 'C5'],
+    bass: ['C1', null, null, 'C1', null, null, 'G1', null, 'C1', null, 'G1', null, 'E1', null, 'G1', null]
   }
 ];
 
@@ -79,17 +79,17 @@ const PROLOGUE_VOICE = {
     style: 'World-class Apple Keynote opening film narrator, warm prestigious female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
   }
 };
-
-// Unified Continuous Single-Flow Apple Keynote Narration (ZERO choppy pauses!)
+// Unified Continuous Single-Flow Apple Keynote Narration
+// Flows seamlessly from Orbital Launch -> 5 Atmospheric Layers -> Diamond Heart -> Spatial Portals!
 const UNIFIED_CONTINUOUS_VOICE = {
   th: {
     file: '',
-    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอบคุณค่ะ',
+    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่เชื่อมโยงองค์ความรู้ทางการแพทย์จากอวกาศผ่านห้าชั้นบรรยากาศลงสู่ทุกคน สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ เอไอ สกิล แล็บ และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ',
     style: 'World-class Apple Keynote world premiere presenter, warm charismatic Thai female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   },
   en: {
     file: '',
-    text: 'And today, in 2027, continuing our legacy as Thailand’s first, the light of medical knowledge connects across orbit, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and transplantation knowledge. Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding, practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences and continuing medical training programs. Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people. Thank you.',
+    text: 'And today, in 2027, continuing our legacy as Thailand’s first, the light of medical knowledge connects across orbit, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and transplantation knowledge, bridging space-age innovation through all five layers of our atmosphere to every learner. Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding, practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences and continuing medical training programs. Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people. We invite you now to explore our Website, AI Skill Lab, and Academic Program right from this portal. Thank you.',
     style: 'World-class Apple Keynote world premiere presenter, warm charismatic female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   }
 };
@@ -324,84 +324,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4A-1. 1989 POETIC PIANO & WARM PAD UNDERSCORE (PROLOGUE)
-  // --------------------------------------------------------------------------
-  function ensurePrologueScoreSynth() {
-    if (prologueScoreRig) return true;
-    const ToneLib = window.Tone;
-    if (!ToneLib) return false;
-    try {
-      prologueScoreGain = new ToneLib.Gain(0.0001).toDestination();
-      const reverb = new ToneLib.JCReverb({ roomSize: 0.72, wet: 0.45 }).connect(prologueScoreGain);
-      const pad = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'sine' },
-        envelope: { attack: 1.4, decay: 0.6, sustain: 0.72, release: 2.2 }
-      }).connect(reverb);
-      const piano = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'triangle' },
-        envelope: { attack: 0.015, decay: 1.25, sustain: 0.14, release: 1.8 }
-      }).connect(reverb);
-      prologueScoreRig = { pad, piano };
-      return true;
-    } catch (_) {
-      prologueScoreRig = null;
-      return false;
-    }
-  }
-
-  async function startPrologueCinemaBed() {
-    const ToneLib = window.Tone;
-    if (!ToneLib) return;
-    try {
-      await ToneLib.start();
-      if (!ensurePrologueScoreSynth()) return;
-
-      ToneLib.Transport.bpm.value = 74;
-      if (prologueSeqId === null) {
-        prologueStep = 0;
-        prologueBar = 0;
-        prologueSeqId = ToneLib.Transport.scheduleRepeat((time) => {
-          const ch = PROLOGUE_SCORE_CHORDS[prologueBar % PROLOGUE_SCORE_CHORDS.length];
-          if (prologueStep === 0) {
-            prologueScoreRig.pad.triggerAttackRelease(ch.pad, '1m', time, 0.22);
-          }
-          if (prologueStep % 2 === 0) {
-            const note = ch.notes[(prologueStep / 2) % ch.notes.length];
-            prologueScoreRig.piano.triggerAttackRelease(note, '4n', time, 0.28);
-          }
-          prologueStep = (prologueStep + 1) % 8;
-          if (prologueStep === 0) prologueBar += 1;
-        }, '8n');
-      }
-
-      if (prologueScoreGain) {
-        prologueScoreGain.gain.rampTo(prologuePlaying ? 0.20 : 0.30, 1.1);
-      }
-      if (ToneLib.Transport.state !== 'started') {
-        ToneLib.Transport.start('+0.04');
-      }
-      prologueScoreActive = true;
-    } catch (_) {}
-  }
-
-  function stopPrologueCinemaBed(fadeSec = 0.65) {
-    prologueScoreActive = false;
-    try {
-      const ToneLib = window.Tone;
-      if (prologueScoreGain) {
-        prologueScoreGain.gain.rampTo(0.0001, Math.max(0.05, fadeSec));
-      }
-      if (ToneLib && prologueSeqId !== null) {
-        ToneLib.Transport.clear(prologueSeqId);
-        prologueSeqId = null;
-      }
-    } catch (_) {}
-  }
-
-  // --------------------------------------------------------------------------
-  // 4A-2. EXCITING 128 BPM FESTIVAL / PROGRESSIVE SPACE EDM ENGINE
+  // 4A-2. SLOWED DARK SPACE PHONK / BRAZILIAN FUNK 2026 ENGINE (108 BPM)
   // --------------------------------------------------------------------------
   function ensureOrbitalScoreSynth() {
     if (orbitalScoreRig) return true;
@@ -410,59 +333,57 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     try {
       orbitalScoreGain = new ToneLib.Gain(0.0001).toDestination();
       const limiter = new ToneLib.Limiter(-1.0).connect(orbitalScoreGain);
-      const reverb = new ToneLib.JCReverb({ roomSize: 0.62, wet: 0.30 }).connect(limiter);
-      const delay = new ToneLib.PingPongDelay({
-        delayTime: '8n.',
-        feedback: 0.32,
-        wet: 0.24
-      }).connect(reverb);
+      const darkReverb = new ToneLib.JCReverb({ roomSize: 0.72, wet: 0.34 }).connect(limiter);
+      const phonkDist = new ToneLib.Distortion({ distortion: 0.42, wet: 0.48 }).connect(limiter);
 
-      const supersaw = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 8,
-        oscillator: { type: 'fatsawtooth', count: 4, spread: 28 },
-        envelope: { attack: 0.015, decay: 0.24, sustain: 0.32, release: 0.38 }
-      }).connect(new ToneLib.Filter({ frequency: 3400, type: 'lowpass', Q: 1.4 }).connect(reverb));
-
-      const edmLead = new ToneLib.PolySynth(ToneLib.FMSynth, {
+      // Dark atmospheric space pad for depth
+      const darkPad = new ToneLib.PolySynth(ToneLib.Synth, {
         maxPolyphony: 6,
-        harmonicity: 2.0,
-        modulationIndex: 2.4,
-        oscillator: { type: 'sawtooth' },
-        modulation: { type: 'square' },
-        envelope: { attack: 0.004, decay: 0.18, sustain: 0.04, release: 0.22 }
-      }).connect(delay);
+        oscillator: { type: 'fatsawtooth', count: 3, spread: 22 },
+        envelope: { attack: 0.35, decay: 0.45, sustain: 0.55, release: 0.9 }
+      }).connect(new ToneLib.Filter({ frequency: 1200, type: 'lowpass' }).connect(darkReverb));
 
-      const edmBass = new ToneLib.MonoSynth({
-        oscillator: { type: 'sawtooth' },
-        filter: { type: 'lowpass', Q: 2.4 },
-        filterEnvelope: {
-          attack: 0.004,
-          decay: 0.12,
-          sustain: 0.18,
-          baseFrequency: 130,
-          octaves: 3.1
-        },
-        envelope: { attack: 0.004, decay: 0.14, sustain: 0.38, release: 0.10 }
-      }).connect(limiter);
+      // Iconic Metallic 808 Phonk Cowbell / Dark Synth Lead
+      const phonkCowbell = new ToneLib.PolySynth(ToneLib.FMSynth, {
+        maxPolyphony: 6,
+        harmonicity: 1.48,
+        modulationIndex: 4.8,
+        oscillator: { type: 'square' },
+        modulation: { type: 'triangle' },
+        envelope: { attack: 0.003, decay: 0.22, sustain: 0.06, release: 0.24 }
+      }).connect(
+        new ToneLib.Filter({ frequency: 2450, type: 'bandpass', Q: 1.25 }).connect(darkReverb)
+      );
 
-      const edmKick = new ToneLib.MembraneSynth({
-        pitchDecay: 0.036,
-        octaves: 6.2,
+      // Heavy Distorted Slowed 808 Sub-Bass Glide
+      const bass808 = new ToneLib.MonoSynth({
+        portamento: 0.055,
+        oscillator: { type: 'triangle' },
+        filter: { type: 'lowpass', frequency: 260, Q: 1.6 },
+        envelope: { attack: 0.006, decay: 0.32, sustain: 0.58, release: 0.24 }
+      }).connect(phonkDist);
+
+      // Hard-Hitting Slowed Phonk / Funk Kick
+      const phonkKick = new ToneLib.MembraneSynth({
+        pitchDecay: 0.048,
+        octaves: 7.0,
         oscillator: { type: 'sine' },
-        envelope: { attack: 0.001, decay: 0.22, sustain: 0.01, release: 0.10 }
-      }).connect(limiter);
+        envelope: { attack: 0.001, decay: 0.28, sustain: 0.01, release: 0.14 }
+      }).connect(phonkDist);
 
-      const edmClap = new ToneLib.NoiseSynth({
+      // Syncopated Brazilian Funk Percussion / Snare Clap
+      const funkClap = new ToneLib.NoiseSynth({
         noise: { type: 'pink' },
-        envelope: { attack: 0.002, decay: 0.14, sustain: 0.0, release: 0.08 }
-      }).connect(new ToneLib.Filter({ frequency: 1850, type: 'bandpass', Q: 1.1 }).connect(reverb));
+        envelope: { attack: 0.002, decay: 0.16, sustain: 0.0, release: 0.10 }
+      }).connect(new ToneLib.Filter({ frequency: 1650, type: 'bandpass', Q: 1.3 }).connect(darkReverb));
 
-      const edmHat = new ToneLib.NoiseSynth({
+      // Crisp Trap / Phonk Hi-Hat Rolls
+      const phonkHat = new ToneLib.NoiseSynth({
         noise: { type: 'white' },
-        envelope: { attack: 0.001, decay: 0.055, sustain: 0.0, release: 0.03 }
-      }).connect(new ToneLib.Filter({ frequency: 9200, type: 'highpass' }).connect(limiter));
+        envelope: { attack: 0.001, decay: 0.045, sustain: 0.0, release: 0.025 }
+      }).connect(new ToneLib.Filter({ frequency: 8800, type: 'highpass' }).connect(limiter));
 
-      orbitalScoreRig = { supersaw, edmLead, edmBass, edmKick, edmClap, edmHat };
+      orbitalScoreRig = { darkPad, phonkCowbell, bass808, phonkKick, funkClap, phonkHat };
       return true;
     } catch (_) {
       orbitalScoreRig = null;
@@ -483,7 +404,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
       state.bgmActive = false;
 
-      const targetBpm = ambientOnly ? 116 : 128;
+      // Slowed Phonk / Brazilian Funk 2026 Tempo (108 BPM heavy slowed groove!)
+      const targetBpm = ambientOnly ? 98 : 108;
       if (prologueScoreActive && ToneLib.Transport.state === 'started') {
         try {
           ToneLib.Transport.bpm.rampTo(targetBpm, 1.8);
@@ -505,38 +427,42 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         orbitalSeqId = ToneLib.Transport.scheduleRepeat((time) => {
           const s = orbitalStep;
           const b = orbitalBar;
-          const ch = ORBITAL_EDM_CHORDS[b % ORBITAL_EDM_CHORDS.length];
+          const ch = ORBITAL_PHONK_CHORDS[b % ORBITAL_PHONK_CHORDS.length];
 
-          if (!ambientOnly && s % 4 === 0) {
-            orbitalScoreRig.edmKick.triggerAttackRelease('C1', '8n', time, 0.88);
+          // Dark Slowed Pad on Bar Downbeat
+          if (s === 0) {
+            orbitalScoreRig.darkPad.triggerAttackRelease(ch.pad, '1m', time, 0.24);
           }
-          if (!ambientOnly && (s === 4 || s === 12)) {
-            orbitalScoreRig.edmClap.triggerAttackRelease('16n', time, 0.44);
-          }
-          if (s % 4 === 2) {
-            orbitalScoreRig.edmHat.triggerAttackRelease('16n', time, 0.28);
-          } else if (!ambientOnly && s % 2 === 1) {
-            orbitalScoreRig.edmHat.triggerAttackRelease('32n', time, 0.12);
-          }
-          if (s === 0 || s === 3 || s === 6 || s === 10 || s === 12) {
-            orbitalScoreRig.supersaw.triggerAttackRelease(
-              ch.saw,
-              s === 0 || s === 10 ? '8n.' : '16n',
+          // Heavy Phonk / Brazilian Funk Syncopated Kick Pattern (1, 4, 7, 9, 13)
+          if (!ambientOnly && (s === 0 || s === 3 || s === 6 || s === 8 || s === 12)) {
+            orbitalScoreRig.phonkKick.triggerAttackRelease(
+              'C1',
+              '8n',
               time,
-              s === 0 ? 0.30 : 0.24
+              s === 0 || s === 8 ? 0.94 : 0.72
             );
           }
-          if (s % 2 === 1 || s === 0 || s === 6 || s === 14) {
-            const note = s % 4 === 2 || s === 3 || s === 11 ? ch.bassHi : ch.bass;
-            orbitalScoreRig.edmBass.triggerAttackRelease(note, '16n', time, s % 4 === 0 ? 0.56 : 0.66);
+          // Brazilian Funk / Phonk Clap & Rim Bounce on Backbeats & Offbeats
+          if (!ambientOnly && (s === 4 || s === 10 || s === 12)) {
+            orbitalScoreRig.funkClap.triggerAttackRelease('16n', time, s === 4 || s === 12 ? 0.54 : 0.34);
           }
-          const leadNote = ch.lead[s];
-          if (leadNote && (!ambientOnly || s % 4 === 0)) {
-            orbitalScoreRig.edmLead.triggerAttackRelease(
-              leadNote,
+          // Crisp Phonk Trap Hi-Hat & Triplet-Style Roll on step 14-15
+          if (s % 2 === 0 || (!ambientOnly && (s === 7 || s === 14 || s === 15))) {
+            orbitalScoreRig.phonkHat.triggerAttackRelease('32n', time, s === 14 || s === 15 ? 0.24 : 0.16);
+          }
+          // Heavy Distorted 808 Sub-Bass Glides
+          const bassNote = ch.bass[s];
+          if (bassNote) {
+            orbitalScoreRig.bass808.triggerAttackRelease(bassNote, '8n', time, 0.76);
+          }
+          // Iconic Metallic 808 Phonk Cowbell Hook
+          const bellNote = ch.cowbell[s];
+          if (bellNote && (!ambientOnly || s % 4 === 0)) {
+            orbitalScoreRig.phonkCowbell.triggerAttackRelease(
+              bellNote,
               '16n',
               time,
-              s % 4 === 0 ? 0.52 : 0.38
+              s === 0 || s === 8 ? 0.56 : 0.42
             );
           }
 
