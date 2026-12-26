@@ -30,8 +30,8 @@ Build   : BUILD 19:45 (Astrophysical Sun/Earth 8K/Moon/Galaxy + 360° Ultra-Smoo
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:52) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1215" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:55) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1230" />
 
   <!-- 4. Critical Inline Base Styles (Zero FOUC & Safe Preview Fallback) -->
   <style>
@@ -77,17 +77,17 @@ Build   : BUILD 19:45 (Astrophysical Sun/Earth 8K/Moon/Galaxy + 360° Ultra-Smoo
       }
     }
   </script>
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:52) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:55) -->
   <script>
     (function () {
-      var CACHE_VER = '20261226-1215';
+      var CACHE_VER = '20261226-1230';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:52';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:55';
       window.__COERJ_MAIN_MODULE_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
-      window.__COERJ_BGM_URL = './audio/bgm.mp3';
+      window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
 
       var proto = (window.location && window.location.protocol) || '';
       var host = (window.location && window.location.hostname) || '';
@@ -333,7 +333,7 @@ Build   : BUILD 19:45 (Astrophysical Sun/Earth 8K/Moon/Galaxy + 360° Ultra-Smoo
 
       var modScript = document.createElement('script');
       modScript.type = 'module';
-      modScript.src = window.__COERJ_MAIN_MODULE_URL || './src/main.js?v=20261226-1215';
+      modScript.src = window.__COERJ_MAIN_MODULE_URL || './src/main.js?v=20261226-1230';
       document.body.appendChild(modScript);
     })();
   </script>
