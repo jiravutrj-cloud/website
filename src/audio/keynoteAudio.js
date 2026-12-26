@@ -222,6 +222,12 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   const audioCache = Object.create(null);
   const crossfadeTimers = [];
 
+  // Master Continuous Cinema BGM Audio File (plays from GO click all the way to Portals!)
+  let bgmAudioEl = null;
+  let bgmTargetVol = 0.0;
+  let bgmFadeRaf = 0;
+  let bgmFileActive = false;
+
   // 1989 Poetic Piano Underscore State
   let prologueScoreRig = null;
   let prologueScoreGain = null;
@@ -250,6 +256,102 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     voiceAudioEl.playsInline = true;
   } catch (_) {
     voiceAudioEl = null;
+  }
+
+  try {
+    bgmAudioEl = new Audio();
+    bgmAudioEl.playsInline = true;
+    bgmAudioEl.loop = true;
+    bgmAudioEl.preload = 'auto';
+    bgmAudioEl.volume = 0.0;
+    const rawBgmUrl =
+      (typeof window !== 'undefined' && window.__COERJ_BGM_URL) || './audio/bgm.mp3';
+    bgmAudioEl.src = rawBgmUrl;
+  } catch (_) {
+    bgmAudioEl = null;
+  }
+
+  function fadeMasterBgmVolume(targetVol, durationSec = 0.8) {
+    if (!bgmAudioEl) return;
+    bgmTargetVol = Math.max(0.0, Math.min(1.0, Number(targetVol) || 0.0));
+    if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
+
+    const startVol = bgmAudioEl.volume;
+    const startMs = performance.now();
+    const durMs = Math.max(60, (Number(durationSec) || 0.8) * 1000);
+
+    const stepFade = (nowMs) => {
+      if (!bgmAudioEl) return;
+      const frac = Math.min(1.0, (nowMs - startMs) / durMs);
+      const ease = frac * frac * (3.0 - 2.0 * frac);
+      bgmAudioEl.volume = Math.max(0.0, Math.min(1.0, startVol + (bgmTargetVol - startVol) * ease));
+      if (frac < 1.0) {
+        bgmFadeRaf = requestAnimationFrame(stepFade);
+      } else {
+        bgmFadeRaf = 0;
+        if (bgmTargetVol <= 0.002 && !bgmFileActive) {
+          try {
+            bgmAudioEl.pause();
+          } catch (_) {}
+        }
+      }
+    };
+    bgmFadeRaf = requestAnimationFrame(stepFade);
+  }
+
+  function startMasterCinemaBgm({ restart = false, ducked = false } = {}) {
+    if (!bgmAudioEl) return false;
+    try {
+      const rawBgmUrl =
+        (typeof window !== 'undefined' && window.__COERJ_BGM_URL) || './audio/bgm.mp3';
+      if (!bgmAudioEl.src || bgmAudioEl.src.indexOf(rawBgmUrl.replace('./', '')) === -1) {
+        bgmAudioEl.src = rawBgmUrl;
+      }
+      if (restart) {
+        try {
+          bgmAudioEl.currentTime = 0;
+        } catch (_) {}
+      }
+      bgmAudioEl.muted = false;
+      bgmFileActive = true;
+      state.bgmActive = true;
+      const goalVol = ducked ? 0.24 : 0.56;
+      const p = bgmAudioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          fadeMasterBgmVolume(goalVol, restart ? 1.4 : 0.75);
+        }).catch((err) => {
+          console.warn('[keynoteAudio] Master BGM file play notice (upload ./audio/bgm.mp3):', err);
+        });
+      } else {
+        fadeMasterBgmVolume(goalVol, restart ? 1.4 : 0.75);
+      }
+      notifyChange();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function resumeMasterCinemaBgm() {
+    if (!bgmAudioEl) return;
+    startMasterCinemaBgm({ restart: false, ducked: Boolean(state.voicePlaying || prologuePlaying) });
+  }
+
+  function stopMasterCinemaBgm(fadeSec = 0.45, resetTime = false) {
+    bgmFileActive = false;
+    if (!bgmAudioEl) return;
+    fadeMasterBgmVolume(0.0, fadeSec);
+    if (resetTime) {
+      setTimeout(() => {
+        if (!bgmFileActive && bgmAudioEl) {
+          try {
+            bgmAudioEl.pause();
+            bgmAudioEl.currentTime = 0;
+          } catch (_) {}
+        }
+      }, Math.round(Math.max(0.08, fadeSec) * 1000) + 60);
+    }
   }
 
   function notifyChange() {
@@ -321,87 +423,86 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4A-1. 1989 POETIC PIANO & WARM PAD UNDERSCORE (PAPER AIRPLANE PROLOGUE)
+  // 4A-1. CONTINUOUS MASTER BGM FILE TRACK (REPLACES PROCEDURAL TONE.JS BGM)
   // --------------------------------------------------------------------------
   function ensurePrologueScoreSynth() {
-    if (prologueScoreRig) return true;
-    const ToneLib = window.Tone;
-    if (!ToneLib) return false;
-    try {
-      prologueScoreGain = new ToneLib.Gain(0.0001).toDestination();
-      const reverb = new ToneLib.JCReverb({ roomSize: 0.72, wet: 0.42 }).connect(prologueScoreGain);
-      const pad = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'sine' },
-        envelope: { attack: 0.85, decay: 0.45, sustain: 0.72, release: 1.8 }
-      }).connect(reverb);
-      const piano = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'triangle' },
-        envelope: { attack: 0.015, decay: 0.55, sustain: 0.14, release: 1.25 }
-      }).connect(reverb);
-      prologueScoreRig = { pad, piano };
-      return true;
-    } catch (_) {
-      prologueScoreRig = null;
-      return false;
-    }
+    return false;
   }
 
   async function startPrologueCinemaBed() {
-    const ToneLib = window.Tone;
-    if (!ToneLib) return;
-    try {
-      await ToneLib.start();
-      if (!ensurePrologueScoreSynth()) return;
-
-      ToneLib.Transport.bpm.value = 76;
-      if (prologueSeqId === null) {
-        prologueStep = 0;
-        prologueBar = 0;
-        prologueSeqId = ToneLib.Transport.scheduleRepeat((time) => {
-          const s = prologueStep;
-          const b = prologueBar;
-          const ch = PROLOGUE_SCORE_CHORDS[b % PROLOGUE_SCORE_CHORDS.length];
-          if (s === 0) {
-            prologueScoreRig.pad.triggerAttackRelease(ch.pad, '1m', time, 0.24);
-          }
-          if (s % 4 === 0) {
-            const n = ch.notes[Math.floor(s / 4) % ch.notes.length];
-            prologueScoreRig.piano.triggerAttackRelease(n, '4n', time, 0.34);
-          }
-          prologueStep = (s + 1) % 16;
-          if (prologueStep === 0) prologueBar += 1;
-        }, '16n');
-      }
-
-      if (prologueScoreGain) {
-        prologueScoreGain.gain.cancelScheduledValues(ToneLib.now());
-        prologueScoreGain.gain.setValueAtTime(
-          Math.max(0.0001, prologueScoreGain.gain.value || 0.0001),
-          ToneLib.now()
-        );
-        prologueScoreGain.gain.rampTo(prologuePlaying ? 0.18 : 0.30, 1.1);
-      }
-      if (ToneLib.Transport.state !== 'started') {
-        ToneLib.Transport.start('+0.04');
-      }
-      prologueScoreActive = true;
-    } catch (_) {}
+    // Launch the single continuous cinema audio file right on GO click!
+    startMasterCinemaBgm({ restart: true, ducked: true });
   }
 
   function stopPrologueCinemaBed(fadeSec = 0.65) {
+    // Keep the continuous cinema BGM track playing seamlessly across all acts!
+    void fadeSec;
     prologueScoreActive = false;
-    try {
-      const ToneLib = window.Tone;
-      if (prologueScoreGain) {
-        prologueScoreGain.gain.rampTo(0.0001, Math.max(0.05, fadeSec));
-      }
-      if (ToneLib && prologueSeqId !== null) {
-        ToneLib.Transport.clear(prologueSeqId);
-        prologueSeqId = null;
-      }
-    } catch (_) {}
+  }
+
+  // --------------------------------------------------------------------------
+  // 4A-2. ORBITAL ACT SCORE BRIDGE (SEAMLESS CONTINUATION OF MASTER BGM FILE)
+  // --------------------------------------------------------------------------
+  function ensureOrbitalScoreSynth() {
+    return false;
+  }
+
+  async function startOrbitalCinemaScore(ambientOnly = false) {
+    void ambientOnly;
+    orbitalScoreActive = true;
+    state.audioOn = true;
+    if (!bgmFileActive || (bgmAudioEl && bgmAudioEl.paused)) {
+      startMasterCinemaBgm({ restart: false, ducked: Boolean(state.voicePlaying) });
+    } else {
+      fadeMasterBgmVolume(state.voicePlaying ? 0.24 : 0.56, 0.9);
+    }
+    notifyChange();
+  }
+
+  function stopOrbitalCinemaScore(fadeSec = 0.65) {
+    void fadeSec;
+    orbitalScoreActive = false;
+  }
+
+  function startOrbitalAmbientIfUnlocked() {
+    if (!voiceUnlocked) return;
+    if (!bgmFileActive) startMasterCinemaBgm({ restart: false, ducked: false });
+  }
+
+  function duckOrbitalScore(targetVol, rampSec = 0.45) {
+    if (!bgmFileActive) return;
+    const mapped = targetVol < 0.22 ? 0.24 : 0.56;
+    fadeMasterBgmVolume(mapped, rampSec);
+  }
+
+  // --------------------------------------------------------------------------
+  // 4A-3. CINEMA & PORTALS SCORE BRIDGE (SEAMLESS CONTINUATION OF MASTER BGM)
+  // --------------------------------------------------------------------------
+  function ensureKeynoteBgmSynth() {
+    return false;
+  }
+
+  async function startKeynoteBgm(startVol = 0.001, rampSec = 1.2, goalVol = 0.24) {
+    void startVol;
+    void goalVol;
+    if (!bgmFileActive || (bgmAudioEl && bgmAudioEl.paused)) {
+      startMasterCinemaBgm({ restart: false, ducked: Boolean(state.voicePlaying) });
+    } else {
+      fadeMasterBgmVolume(state.voicePlaying ? 0.24 : 0.54, rampSec);
+    }
+    state.bgmActive = true;
+    notifyChange();
+  }
+
+  function duckKeynoteBgm(targetVol = 0.11, rampSec = 0.4) {
+    if (!bgmFileActive) return;
+    const mapped = targetVol < 0.18 ? 0.24 : 0.54;
+    fadeMasterBgmVolume(mapped, rampSec);
+  }
+
+  function stopKeynoteBgm(fadeSec = 0.55) {
+    void fadeSec;
+    state.bgmActive = false;
   }
 
   // --------------------------------------------------------------------------
@@ -934,11 +1035,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       voiceUnlocked = true;
       prologuePlaying = true;
       state.voicePlaying = true;
-      if (prologueScoreGain && prologueScoreActive) {
-        try {
-          prologueScoreGain.gain.rampTo(0.18, 0.35);
-        } catch (_) {}
-      }
+      fadeMasterBgmVolume(0.24, 0.45);
       notifyChange();
       if (typeof onPlaying === 'function') onPlaying();
 
@@ -946,11 +1043,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         if (voiceToken === myTok) {
           prologuePlaying = false;
           state.voicePlaying = false;
-          if (prologueScoreGain && prologueScoreActive) {
-            try {
-              prologueScoreGain.gain.rampTo(0.32, 0.65);
-            } catch (_) {}
-          }
+          fadeMasterBgmVolume(0.56, 0.85);
           notifyChange();
           if (typeof onEnded === 'function') onEnded();
         }
@@ -1368,6 +1461,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     }
     if (!keepDrone) stopDroneRotorSfx();
     stopPrologueWindAudio(0.25);
+    stopMasterCinemaBgm(0.35, false);
     stopPrologueCinemaBed(0.25);
     stopOrbitalCinemaScore(0.25);
     stopKeynoteBgm(0.25);
@@ -1390,8 +1484,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (voiceToken !== myTok || !state.audioOn) return;
 
     if (url && voiceAudioEl) {
-      if (orbitalScoreActive) duckOrbitalScore(0.16, 0.40);
-      if (state.bgmActive) duckKeynoteBgm(0.11, 0.40);
+      fadeMasterBgmVolume(0.24, 0.45);
       await new Promise((resolve) => {
         voiceAudioEl.onended = resolve;
         voiceAudioEl.onerror = resolve;
@@ -1404,8 +1497,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     if (voiceToken === myTok) {
       state.voicePlaying = false;
-      if (orbitalScoreActive) duckOrbitalScore(0.34, 0.55);
-      if (state.bgmActive) duckKeynoteBgm(0.24, 0.55);
+      fadeMasterBgmVolume(0.54, 0.85);
       notifyChange();
     }
   }
@@ -1445,12 +1537,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     stopPrologueWindAudio(1.95);
     startOrbitalCinemaScore(false);
     playDroneSpoolSfx();
-
-    try {
-      const ToneLib = window.Tone;
-      if (prologueScoreGain) {
-        prologueScoreGain.gain.rampTo(0.0001, 2.35);
-      }
+  }
       crossfadeTimers.push(
         setTimeout(() => {
           prologueScoreActive = false;
@@ -1505,6 +1592,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   function dispose() {
     stopAllAudio(false);
+    if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
     try {
       const keys = Object.keys(audioCache);
       for (let i = 0; i < keys.length; i++) {
@@ -1527,6 +1615,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     prewarmAllJourneyVoices,
     isPrologueVoicePlaying,
     playPrologueNarration,
+    startMasterCinemaBgm,
+    resumeMasterCinemaBgm,
+    stopMasterCinemaBgm,
     startPrologueCinemaBed,
     stopPrologueCinemaBed,
     updatePrologueWindAudio,
