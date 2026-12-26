@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:62';
-const MODULE_CACHE_VER = '?v=20261226-1445';
+const BUILD_TAG = 'BUILD 19:65';
+const MODULE_CACHE_VER = '?v=20261226-1510';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -1428,19 +1428,23 @@ function setScreenMistOpacity(op) {
 }
 
 function setSeamlessDissolveVisual(opacity01, tone01 = 0.0, blurPx = 0.0) {
+  void blurPx; // Pure GPU-composited opacity cross-dissolve (avoids costly 2K/mobile backdrop-filter stalls)
   const el = document.getElementById('seamlessSceneDissolve');
   if (!el) return;
   const op = clamp01(Number(opacity01) || 0.0);
   const tn = clamp01(Number(tone01) || 0.0);
-  const bl = Math.max(0.0, Math.min(18.0, Number(blurPx) || 0.0));
 
   if (op <= 0.003) {
     el.style.opacity = '0';
     el.style.visibility = 'hidden';
-    el.style.backdropFilter = 'none';
-    el.style.webkitBackdropFilter = 'none';
     return;
   }
+
+  el.style.visibility = 'visible';
+  el.style.opacity = op.toFixed(4);
+  el.style.setProperty('--dissolve-day', (1.0 - tn).toFixed(3));
+  el.style.setProperty('--dissolve-space', tn.toFixed(3));
+}
 
   el.style.visibility = 'visible';
   el.style.opacity = op.toFixed(4);
@@ -1837,7 +1841,8 @@ function enterHimalayanCinemaSeamless(t) {
   uiCache.audioCueIdx = -1;
   audio?.resetCinemaLayerCues?.();
   setScreenMistOpacity(0.0);
-  setSeamlessDissolveVisual(0.0, 1.0, 0.0);
+  // Hold the luminous Exosphere dissolve peak (0.78) seamlessly across the handoff frame (ZERO 1-frame flash!)
+  setSeamlessDissolveVisual(0.78, 0.52, 0.0);
 
   const initialHero = camDirector.snapToCinemaStart(
     Number.isFinite(t) ? t : performance.now() * 0.001
