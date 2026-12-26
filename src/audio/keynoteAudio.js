@@ -5,44 +5,33 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/audio/keynoteAudio.js (Module 9 of 10 — Master Audio & Voice Engine)
- * Build   : BUILD 19:62 (100% Complete Full File — Continuous MP3 BGM from GO
- *           to Portals, Grounded Apple-Keynote Narration & Balanced Studio Mix)
- * Purpose : Orchestrates all audio layers with zero external dependency crashes:
- *             1. Continuous Master Cinema BGM (`./src/audio/leberch-space-626368.mp3`)
- *                playing seamlessly from tapping GO all the way to Spatial Portals,
- *                with smooth Auto-Ducking (0.16 during narration / 0.48 during rests).
- *             2. Bilingual 24kHz Studio Narration via Google Gemini TTS Proxy
- *                (with clean Web Speech API fallback if offline/proxy unavailable).
- *             3. Subtle Pure-FSO Photonic Optical Hum, Alpine Blizzard Wind,
- *                Mesospheric Plasma Friction & Crystal Diamond Heart Impact SFX
- *                synthesized via Web Audio API (zero aircraft/jet noise).
+ * File    : src/audio/keynoteAudio.js (Module 9 of 10 — Pure 1,550 nm FSO
+ *           Photonic Space Telecom & 24kHz Studio AI Voice Engine)
+ * Build   : BUILD 19:67 (100% Full Clean Code — Restored ENGINE_CONFIG.WORKER_URL
+ *           24kHz 'Sulafat' Gemini TTS + Continuous MP3 BGM from GO to Portals +
+ *           Grounded Apple-Keynote Narration + Studio-Balanced Mix)
  * ============================================================================
  */
 
-// Default continuous cinema score path (can be overridden via window.__COERJ_AUDIO_ASSETS.bgm)
+import { ENGINE_CONFIG } from '../config.js';
+
+// Default continuous cinema score path (overridable via window.__COERJ_AUDIO_ASSETS.bgm)
 const DEFAULT_BGM_URL = './src/audio/leberch-space-626368.mp3';
 
-// Gemini 24kHz TTS Proxy Endpoints
-// หมายเหตุ: นำ URL ของ Cloudflare Worker / TTS Proxy เดิมจาก GitHub History มาวางแทนบรรทัดแรกนี้
-const TTS_PROXY_ENDPOINTS = [
-  (typeof window !== 'undefined' && window.__COERJ_TTS_ENDPOINT) || '',
-  'https://coerj-tts-proxy.jiravutrj.workers.dev',
-  '/api/tts'
-].filter(Boolean);
+// ============================================================================
+// 1. CONTINUOUS APPLE KEYNOTE VOICE SCRIPTS (TH / EN)
+// ============================================================================
 
-// 1989 Origami Paper Airplane Prologue Narration
+// 1989 Opening Prologue Narration (Paper Airplane over Everest)
 const PROLOGUE_VOICE = {
   th: {
     file: '',
-    voice: 'Aoede',
     text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
     style:
       'World-class Apple Keynote opening film narrator, warm prestigious Thai female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
   },
   en: {
     file: '',
-    voice: 'Aoede',
     text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
     style:
       'World-class Apple Keynote opening film narrator, warm prestigious female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
@@ -50,742 +39,348 @@ const PROLOGUE_VOICE = {
 };
 
 // Unified Continuous Single-Flow Apple Keynote Narration
-// Flows seamlessly from Orbital Launch -> 5 Atmospheric Layers -> Diamond Heart -> Spatial Portals!
+// Grounded, prestigious medical phrasing flowing smoothly through to Spatial Portals
 const UNIFIED_CONTINUOUS_VOICE = {
   th: {
     file: '',
-    voice: 'Aoede',
     text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลสมัยใหม่ ส่งต่อองค์ความรู้ทางการแพทย์ให้เข้าถึงได้ทุกที่ทุกเวลา สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ เอไอ สกิล แล็บ และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ',
     style:
       'World-class Apple Keynote world premiere presenter, warm charismatic Thai female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   },
   en: {
     file: '',
-    voice: 'Aoede',
     text: 'And today, in 2027, continuing our legacy as Thailand’s first, the light of medical knowledge connects forward, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and transplantation knowledge, uniting modern digital innovation to make medical insight accessible anytime, anywhere. Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding, practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences and continuing medical training programs. Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people. We invite you now to explore our Website, AI Skill Lab, and Academic Program right from this portal. Thank you.',
     style:
       'World-class Apple Keynote world premiere presenter, warm charismatic female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   }
 };
 
-// ============================================================================
-// 1. PCM-TO-WAV ENCODER & AUDIO HELPERS
-// ============================================================================
-function clamp01(x) {
-  return Math.max(0.0, Math.min(1.0, Number.isFinite(x) ? x : 0.0));
-}
-
-function base64ToUint8Array(b64) {
-  const clean = String(b64 || '').replace(/[^A-Za-z0-9+/=]/g, '');
-  const binStr = atob(clean);
-  const len = binStr.length;
-  const out = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    out[i] = binStr.charCodeAt(i);
+/**
+ * Enforces exact studio pronunciation of "organ cloud 2.0" and "ที่ 1".
+ */
+function normalizeTtsPronunciation(rawText, lang = 'th') {
+  const txt = String(rawText || '');
+  if (!txt) return '';
+  if (lang === 'en') {
+    return txt
+      .replace(/organ\s*cloud\s*2\.0/gi, 'Organ Cloud two point zero')
+      .replace(/\b2\.0\b/g, 'two point zero');
   }
-  return out;
-}
-
-function wrapPcm16AsWavBlob(pcmBytes, sampleRate = 24000, numChannels = 1) {
-  const byteLength = pcmBytes.byteLength;
-  const header = new ArrayBuffer(44);
-  const view = new DataView(header);
-  const writeStr = (off, str) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
-  };
-  writeStr(0, 'RIFF');
-  view.setUint32(4, 36 + byteLength, true);
-  writeStr(8, 'WAVE');
-  writeStr(12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, numChannels, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * numChannels * 2, true);
-  view.setUint16(32, numChannels * 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, 'data');
-  view.setUint32(40, byteLength, true);
-  return new Blob([header, pcmBytes], { type: 'audio/wav' });
+  return txt
+    .replace(/organ\s*cloud\s*2\.0/gi, 'ออร์แกน คลาวด์ สองจุดศูนย์')
+    .replace(/ออร์แกน\s*คลาวด์\s*2\.0/gi, 'ออร์แกน คลาวด์ สองจุดศูนย์')
+    .replace(/ที่\s*1(?![0-9])/g, 'ที่หนึ่ง')
+    .replace(/\b2\.0\b/g, 'สองจุดศูนย์');
 }
 
 function resolveBgmUrl() {
   try {
-    const cfg = typeof window !== 'undefined' ? window.__COERJ_AUDIO_ASSETS : null;
-    if (cfg && typeof cfg.bgm === 'string' && cfg.bgm.trim()) {
-      return cfg.bgm.trim();
+    if (typeof window !== 'undefined') {
+      if (window.__COERJ_AUDIO_ASSETS && typeof window.__COERJ_AUDIO_ASSETS.bgm === 'string' && window.__COERJ_AUDIO_ASSETS.bgm.trim()) {
+        return window.__COERJ_AUDIO_ASSETS.bgm.trim();
+      }
+      if (typeof window.__COERJ_BGM_URL === 'string' && window.__COERJ_BGM_URL.trim()) {
+        return window.__COERJ_BGM_URL.trim();
+      }
     }
   } catch (_) {}
   return DEFAULT_BGM_URL;
 }
 
 // ============================================================================
-// 2. MAIN KEYNOTE AUDIO ENGINE FACTORY
+// 2. 24kHz PCM BASE64 TO WAV BLOB CONVERTER
+// ============================================================================
+function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
+  try {
+    let clean = String(b64 || '')
+      .replace(/^data:audio\/[^;]+;base64,/i, '')
+      .replace(/[\r\n\s]+/g, '')
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+    while (clean.length % 4 !== 0) clean += '=';
+
+    const bin = atob(clean);
+    const raw = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      raw[i] = bin.charCodeAt(i);
+    }
+
+    if (
+      raw.length > 44 &&
+      raw[0] === 0x52 &&
+      raw[1] === 0x49 &&
+      raw[8] === 0x57 &&
+      raw[9] === 0x41
+    ) {
+      return URL.createObjectURL(new Blob([raw], { type: 'audio/wav' }));
+    }
+
+    const rate = sampleRate || 24000;
+    const len = raw.byteLength - (raw.byteLength % 2);
+    const buf = new ArrayBuffer(44 + len);
+    const dv = new DataView(buf);
+
+    const writeStr = (offset, str) => {
+      for (let j = 0; j < str.length; j++) {
+        dv.setUint8(offset + j, str.charCodeAt(j));
+      }
+    };
+
+    writeStr(0, 'RIFF');
+    dv.setUint32(4, 36 + len, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true);
+    dv.setUint32(28, rate * 2, true);
+    dv.setUint16(32, 2, true);
+    dv.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    dv.setUint32(40, len, true);
+
+    new Uint8Array(buf, 44).set(raw.subarray(0, len));
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  } catch (_) {
+    return '';
+  }
+}
+
+// ============================================================================
+// 3. PROCEDURAL PHOTONIC & ATMOSPHERIC NOISE BUFFERS
+// ============================================================================
+function createPhotonicNoiseBuffers(ac) {
+  const sr = ac.sampleRate || 48000;
+  const len = Math.floor(sr * 3.0);
+
+  const pinkBuf = ac.createBuffer(1, len, sr);
+  const pData = pinkBuf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2.0 - 1.0;
+    b0 = 0.99886 * b0 + w * 0.0555179;
+    b1 = 0.99332 * b1 + w * 0.0750759;
+    b2 = 0.96900 * b2 + w * 0.1538520;
+    b3 = 0.86650 * b3 + w * 0.3104856;
+    b4 = 0.55000 * b4 + w * 0.5329522;
+    b5 = -0.7616 * b5 - w * 0.0168980;
+    pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.15;
+    b6 = w * 0.115926;
+  }
+
+  const brownBuf = ac.createBuffer(1, len, sr);
+  const brData = brownBuf.getChannelData(0);
+  let lastOut = 0.0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2.0 - 1.0;
+    lastOut = (lastOut + 0.022 * w) / 1.022;
+    brData[i] = Math.max(-1.0, Math.min(1.0, lastOut * 3.4));
+  }
+
+  return { pinkBuf, brownBuf };
+}
+
+// ============================================================================
+// 4. KEYNOTE AUDIO & PURE 1,550 NM FSO PHOTONIC SOUND ENGINE FACTORY
 // ============================================================================
 export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
-  const notifyChange = () => {
-    try {
-      if (typeof onStateChange === 'function') onStateChange();
-    } catch (_) {}
-  };
-
-  let isDisposed = false;
   let audioCtx = null;
+  let noiseBuffers = null;
+  let photonicEngine = null;
+  let prologueWindEngine = null;
 
-  // Master Continuous MP3 BGM Element + Smooth Volume Ramp State
-  const bgmAudioEl = new Audio();
-  bgmAudioEl.loop = true;
-  bgmAudioEl.preload = 'auto';
-  bgmAudioEl.crossOrigin = 'anonymous';
-  bgmAudioEl.volume = 0.0;
-  bgmAudioEl.src = resolveBgmUrl();
+  let patLockTriggered = false;
+  let plasmaEntryTriggered = false;
 
-  let bgmFileActive = false;
-  let bgmFadeRaf = 0;
-  let bgmTargetVol = 0.0;
-
-  // Dedicated Narration HTMLAudioElement + Blob Cache
-  const voiceAudioEl = new Audio();
-  voiceAudioEl.preload = 'auto';
-  voiceAudioEl.crossOrigin = 'anonymous';
-  const voiceUrlCache = new Map();
-  const voiceFetchInFlight = new Map();
-
+  let voiceAudioEl = null;
   let voiceToken = 0;
   let voiceUnlocked = false;
   let prologuePlaying = false;
+  const audioCache = Object.create(null);
+  const crossfadeTimers = [];
+
+  // Master Continuous Cinema BGM Audio File (plays from GO click all the way to Portals!)
+  let bgmAudioEl = null;
+  let bgmTargetVol = 0.0;
+  let bgmFadeRaf = 0;
+  let bgmFileActive = false;
   let orbitalScoreActive = false;
-  let lastCinemaCueIdx = -1;
 
-  // Synthesized Subtle Web Audio SFX Nodes (Wind, Pure-FSO Photonic Hum, Plasma & Impact)
-  let windEngine = null;
-  let photonicEngine = null;
-  let activeSfxNoiseBuf = null;
-
-  // --------------------------------------------------------------------------
-  // 2A. WEB AUDIO CONTEXT & SMOOTH MP3 VOLUME FADER
-  // --------------------------------------------------------------------------
-  function ensureAudioContext() {
-    if (isDisposed) return null;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      try {
-        audioCtx = new AC();
-      } catch (_) {
-        return null;
-      }
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
+  try {
+    voiceAudioEl = new Audio();
+    voiceAudioEl.playsInline = true;
+  } catch (_) {
+    voiceAudioEl = null;
   }
 
-  function getWhiteNoiseBuffer(ctx) {
-    if (activeSfxNoiseBuf) return activeSfxNoiseBuf;
-    const len = ctx.sampleRate * 2;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      data[i] = Math.random() * 2.0 - 1.0;
-    }
-    activeSfxNoiseBuf = buf;
-    return buf;
+  try {
+    bgmAudioEl = new Audio();
+    bgmAudioEl.playsInline = true;
+    bgmAudioEl.loop = true;
+    bgmAudioEl.preload = 'auto';
+    bgmAudioEl.volume = 0.0;
+    bgmAudioEl.src = resolveBgmUrl();
+  } catch (_) {
+    bgmAudioEl = null;
   }
 
   function fadeMasterBgmVolume(targetVol, durationSec = 0.8) {
-    const goal = clamp01(Number(targetVol) || 0.0);
-    bgmTargetVol = goal;
-    if (bgmFadeRaf) {
-      cancelAnimationFrame(bgmFadeRaf);
-      bgmFadeRaf = 0;
-    }
+    if (!bgmAudioEl) return;
+    bgmTargetVol = Math.max(0.0, Math.min(1.0, Number(targetVol) || 0.0));
+    if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
 
-    const startVol = Number.isFinite(bgmAudioEl.volume) ? bgmAudioEl.volume : 0.0;
-    const durMs = Math.max(40, (Number(durationSec) || 0.6) * 1000);
-    const t0 = performance.now();
+    const startVol = bgmAudioEl.volume;
+    const startMs = performance.now();
+    const durMs = Math.max(60, (Number(durationSec) || 0.8) * 1000);
 
-    const step = (now) => {
-      if (isDisposed) return;
-      const frac = clamp01((now - t0) / durMs);
+    const stepFade = (nowMs) => {
+      if (!bgmAudioEl) return;
+      const frac = Math.min(1.0, (nowMs - startMs) / durMs);
       const ease = frac * frac * (3.0 - 2.0 * frac);
-      try {
-        bgmAudioEl.volume = clamp01(startVol + (goal - startVol) * ease);
-      } catch (_) {}
+      bgmAudioEl.volume = Math.max(0.0, Math.min(1.0, startVol + (bgmTargetVol - startVol) * ease));
       if (frac < 1.0) {
-        bgmFadeRaf = requestAnimationFrame(step);
+        bgmFadeRaf = requestAnimationFrame(stepFade);
       } else {
         bgmFadeRaf = 0;
-        if (goal <= 0.002 && !bgmFileActive) {
+        if (bgmTargetVol <= 0.002 && !bgmFileActive) {
           try {
             bgmAudioEl.pause();
           } catch (_) {}
         }
       }
     };
-    bgmFadeRaf = requestAnimationFrame(step);
+    bgmFadeRaf = requestAnimationFrame(stepFade);
   }
 
   function startMasterCinemaBgm({ restart = false, ducked = false } = {}) {
-    if (isDisposed) return false;
+    if (!bgmAudioEl) return false;
     try {
-      const desiredSrc = resolveBgmUrl();
-      if (!bgmAudioEl.src || !bgmAudioEl.src.endsWith(desiredSrc.replace(/^\.\//, ''))) {
-        bgmAudioEl.src = desiredSrc;
+      const rawBgmUrl = resolveBgmUrl();
+      if (!bgmAudioEl.src || bgmAudioEl.src.indexOf(rawBgmUrl.replace(/^\.\//, '')) === -1) {
+        bgmAudioEl.src = rawBgmUrl;
       }
       if (restart) {
-        bgmAudioEl.currentTime = 0;
-        bgmAudioEl.volume = 0.001;
+        try {
+          bgmAudioEl.currentTime = 0;
+        } catch (_) {}
       }
       bgmAudioEl.muted = false;
       bgmFileActive = true;
       state.bgmActive = true;
+      // Studio-balanced ducking: 0.16 under narration, 0.48 during musical breathing room
       const goalVol = ducked ? 0.16 : 0.48;
       const p = bgmAudioEl.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
-          fadeMasterBgmVolume(goalVol, restart ? 1.6 : 0.85);
+          fadeMasterBgmVolume(goalVol, restart ? 1.5 : 0.8);
         }).catch((err) => {
           console.warn('[keynoteAudio] Master BGM file play notice:', err);
         });
       } else {
-        fadeMasterBgmVolume(goalVol, restart ? 1.6 : 0.85);
+        fadeMasterBgmVolume(goalVol, restart ? 1.5 : 0.8);
       }
       notifyChange();
       return true;
-    } catch (err) {
-      console.warn('[keynoteAudio] startMasterCinemaBgm warning:', err);
+    } catch (_) {
       return false;
     }
   }
 
-  function stopMasterCinemaBgm(fadeSec = 0.65) {
-    bgmFileActive = false;
-    state.bgmActive = false;
-    fadeMasterBgmVolume(0.0, fadeSec);
-    notifyChange();
-  }
-
   function resumeMasterCinemaBgm() {
-    startMasterCinemaBgm({ restart: false, ducked: Boolean(state.voicePlaying) });
+    if (!bgmAudioEl) return;
+    startMasterCinemaBgm({ restart: false, ducked: Boolean(state.voicePlaying || prologuePlaying) });
   }
 
-  // --------------------------------------------------------------------------
-  // 2B. SUBTLE WEB AUDIO SFX: ALPINE BLIZZARD WIND & PURE-FSO PHOTONIC HUM
-  // --------------------------------------------------------------------------
-  function ensureWindEngine() {
-    const ctx = ensureAudioContext();
-    if (!ctx) return null;
-    if (windEngine) return windEngine;
-
-    try {
-      const src = ctx.createBufferSource();
-      src.buffer = getWhiteNoiseBuffer(ctx);
-      src.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 340;
-      filter.Q.value = 1.6;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0.0001;
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start();
-
-      windEngine = { src, filter, gain };
-      return windEngine;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function updatePrologueWindAudio(intensity01, active = true) {
-    if (!state.audioOn || !active) {
-      stopPrologueWindAudio();
-      return;
-    }
-    const w = ensureWindEngine();
-    if (!w || !audioCtx) return;
-    const now = audioCtx.currentTime;
-    const val = clamp01(intensity01);
-    const voiceDuck = state.voicePlaying ? 0.45 : 1.0;
-    w.filter.frequency.setTargetAtTime(260 + val * 620, now, 0.16);
-    w.gain.gain.setTargetAtTime(Math.max(0.0001, val * 0.032 * voiceDuck), now, 0.18);
-  }
-
-  function stopPrologueWindAudio() {
-    if (!windEngine || !audioCtx) return;
-    try {
-      windEngine.gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.18);
-    } catch (_) {}
-  }
-
-  function ensurePhotonicEngine() {
-    const ctx = ensureAudioContext();
-    if (!ctx) return null;
-    if (photonicEngine) return photonicEngine;
-
-    try {
-      const master = ctx.createGain();
-      master.gain.value = 0.0001;
-      master.connect(ctx.destination);
-
-      // 1. Fiber Backbone Harmonic Shimmer (soft crystalline sine)
-      const fiberOsc = ctx.createOscillator();
-      fiberOsc.type = 'sine';
-      fiberOsc.frequency.value = 220;
-      const fiberGain = ctx.createGain();
-      fiberGain.gain.value = 0.0001;
-      fiberOsc.connect(fiberGain);
-      fiberGain.connect(master);
-      fiberOsc.start();
-
-      // 2. 1,550 nm Optical Laser Carrier (pure warm fifth harmonic)
-      const laserOsc = ctx.createOscillator();
-      laserOsc.type = 'triangle';
-      laserOsc.frequency.value = 329.63;
-      const laserFilter = ctx.createBiquadFilter();
-      laserFilter.type = 'lowpass';
-      laserFilter.frequency.value = 720;
-      const laserGain = ctx.createGain();
-      laserGain.gain.value = 0.0001;
-      laserOsc.connect(laserFilter);
-      laserFilter.connect(laserGain);
-      laserGain.connect(master);
-      laserOsc.start();
-
-      // 3. Adaptive Optics & OISL High Shimmer
-      const shimmerOsc = ctx.createOscillator();
-      shimmerOsc.type = 'sine';
-      shimmerOsc.frequency.value = 659.25;
-      const shimmerGain = ctx.createGain();
-      shimmerGain.gain.value = 0.0001;
-      shimmerOsc.connect(shimmerGain);
-      shimmerGain.connect(master);
-      shimmerOsc.start();
-
-      // 4. Mesosphere Plasma Low Rumble & Ionized Crackle (filtered noise)
-      const noiseSrc = ctx.createBufferSource();
-      noiseSrc.buffer = getWhiteNoiseBuffer(ctx);
-      noiseSrc.loop = true;
-
-      const flameLowFilter = ctx.createBiquadFilter();
-      flameLowFilter.type = 'lowpass';
-      flameLowFilter.frequency.value = 180;
-      const flameLowGain = ctx.createGain();
-      flameLowGain.gain.value = 0.0001;
-      noiseSrc.connect(flameLowFilter);
-      flameLowFilter.connect(flameLowGain);
-      flameLowGain.connect(master);
-
-      const flameCrackleFilter = ctx.createBiquadFilter();
-      flameCrackleFilter.type = 'bandpass';
-      flameCrackleFilter.frequency.value = 1450;
-      flameCrackleFilter.Q.value = 2.0;
-      const flameCrackleGain = ctx.createGain();
-      flameCrackleGain.gain.value = 0.0001;
-      noiseSrc.connect(flameCrackleFilter);
-      flameCrackleFilter.connect(flameCrackleGain);
-      flameCrackleGain.connect(master);
-
-      const alpineAirFilter = ctx.createBiquadFilter();
-      alpineAirFilter.type = 'bandpass';
-      alpineAirFilter.frequency.value = 460;
-      alpineAirFilter.Q.value = 1.2;
-      const alpineAirGain = ctx.createGain();
-      alpineAirGain.gain.value = 0.0001;
-      noiseSrc.connect(alpineAirFilter);
-      alpineAirFilter.connect(alpineAirGain);
-      alpineAirGain.connect(master);
-
-      noiseSrc.start();
-
-      photonicEngine = {
-        master,
-        fiberOsc,
-        fiberGain,
-        laserOsc,
-        laserGain,
-        shimmerOsc,
-        shimmerGain,
-        noiseSrc,
-        flameLowGain,
-        flameCrackleGain,
-        alpineAirGain
-      };
-      return photonicEngine;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function updateOrbitalLaunchAudio(takeoffData = {}) {
-    if (!state.audioOn) {
-      stopDroneRotorSfx();
-      return;
-    }
-    const pe = ensurePhotonicEngine();
-    if (!pe || !audioCtx) return;
-
-    const now = audioCtx.currentTime;
-    const fPow = clamp01(takeoffData.fiberPower || 0.0);
-    const aoPow = clamp01(takeoffData.aoPatPower || 0.0);
-    const bPow = clamp01(takeoffData.beaconPower || 0.0);
-    const uPow = clamp01(takeoffData.uplinkPower || 0.0);
-    const oPow = clamp01(takeoffData.oislPower || 0.0);
-    const retPow = clamp01(takeoffData.returnBeamPower || 0.0);
-    const heat = clamp01(takeoffData.reentryHeat || 0.0);
-    const wind = clamp01(takeoffData.snowWindIntensity || 0.0);
-
-    // Subtle studio-balanced photonic texture under the MP3 cinema score
-    const voiceDuck = state.voicePlaying ? 0.34 : 0.72;
-    pe.master.gain.setTargetAtTime(0.46 * voiceDuck, now, 0.20);
-
-    const groundOptics = Math.max(fPow * 0.72, aoPow);
-    pe.fiberGain.gain.setTargetAtTime(Math.max(0.0001, groundOptics * 0.014), now, 0.20);
-
-    const beamEnergy = Math.max(bPow * 0.45, uPow, oPow * 0.92, retPow * 0.78);
-    pe.laserGain.gain.setTargetAtTime(Math.max(0.0001, beamEnergy * 0.016), now, 0.22);
-    pe.shimmerGain.gain.setTargetAtTime(
-      Math.max(0.0001, (aoPow * 0.35 + beamEnergy * 0.85) * 0.012),
-      now,
-      0.20
-    );
-    pe.flameLowGain.gain.setTargetAtTime(Math.max(0.0001, heat * 0.095), now, 0.18);
-    pe.flameCrackleGain.gain.setTargetAtTime(Math.max(0.0001, heat * 0.036), now, 0.16);
-    pe.alpineAirGain.gain.setTargetAtTime(Math.max(0.0001, wind * 0.020), now, 0.22);
-  }
-
-  function updateDroneFlightAudio(p, scrollVel, active, airbrake = 0.0, snowWind = 0.0) {
-    void scrollVel;
-    void airbrake;
-    if (!state.audioOn || !active) {
-      stopDroneRotorSfx();
-      return;
-    }
-    const pe = ensurePhotonicEngine();
-    if (!pe || !audioCtx) return;
-
-    const now = audioCtx.currentTime;
-    const pC = clamp01(p);
-    // Layer 3 Mesosphere Plasma Envelope (0.27..0.42)
-    const mesoHeat =
-      clamp01((pC - 0.265) / 0.045) * (1.0 - clamp01((pC - 0.375) / 0.055));
-    const voiceDuck = state.voicePlaying ? 0.34 : 0.70;
-
-    pe.master.gain.setTargetAtTime(0.42 * voiceDuck, now, 0.22);
-    pe.fiberGain.gain.setTargetAtTime(0.0001, now, 0.20);
-    pe.laserGain.gain.setTargetAtTime(0.012, now, 0.22);
-    pe.shimmerGain.gain.setTargetAtTime(0.008, now, 0.22);
-    pe.flameLowGain.gain.setTargetAtTime(Math.max(0.0001, mesoHeat * 0.09), now, 0.18);
-    pe.flameCrackleGain.gain.setTargetAtTime(Math.max(0.0001, mesoHeat * 0.032), now, 0.16);
-    pe.alpineAirGain.gain.setTargetAtTime(Math.max(0.0001, clamp01(snowWind) * 0.022), now, 0.22);
-  }
-
-  function stopDroneRotorSfx() {
-    if (!photonicEngine || !audioCtx) return;
-    try {
-      photonicEngine.master.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.22);
-    } catch (_) {}
-  }
-
-  function playHeartImpactSfx() {
-    if (!state.audioOn) return;
-    const ctx = ensureAudioContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      // Warm crystalline harmonic chime + subtle sub resonance
-      [523.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = idx === 0 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(0.055 / (1 + idx * 0.45), now + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4 - idx * 0.2);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 2.5);
-      });
-
-      const sub = ctx.createOscillator();
-      const subG = ctx.createGain();
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(92, now);
-      sub.frequency.exponentialRampToValueAtTime(38, now + 0.9);
-      subG.gain.setValueAtTime(0.0001, now);
-      subG.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
-      subG.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
-      sub.connect(subG);
-      subG.connect(ctx.destination);
-      sub.start(now);
-      sub.stop(now + 1.3);
-    } catch (_) {}
-  }
-
-  // --------------------------------------------------------------------------
-  // 2C. BILINGUAL 24KHZ STUDIO NARRATION LOADER & PLAYBACK
-  // --------------------------------------------------------------------------
-  async function fetchOrSynthesizeVoiceUrl(cacheKey, spec) {
-    if (!spec || !spec.text) return null;
-    if (spec.file && spec.file.trim()) return spec.file.trim();
-    if (voiceUrlCache.has(cacheKey)) return voiceUrlCache.get(cacheKey);
-    if (voiceFetchInFlight.has(cacheKey)) return voiceFetchInFlight.get(cacheKey);
-
-    const reqPromise = (async () => {
-      for (let i = 0; i < TTS_PROXY_ENDPOINTS.length; i++) {
-        const endpoint = TTS_PROXY_ENDPOINTS[i];
-        try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              text: spec.text,
-              lang: state.lang === 'en' ? 'en' : 'th',
-              voice: spec.voice || 'Aoede',
-              voiceName: spec.voice || 'Aoede',
-              style: spec.style || ''
-            })
-          });
-          if (!res.ok) continue;
-
-          const ct = String(res.headers.get('content-type') || '').toLowerCase();
-          if (ct.includes('audio/')) {
-            const blob = await res.blob();
-            if (blob && blob.size > 1000) {
-              const objUrl = URL.createObjectURL(blob);
-              voiceUrlCache.set(cacheKey, objUrl);
-              return objUrl;
-            }
-          } else {
-            const json = await res.json().catch(() => null);
-            const b64 =
-              json &&
-              (json.audioContent ||
-                json.audioBase64 ||
-                json.data ||
-                (json.candidates &&
-                  json.candidates[0] &&
-                  json.candidates[0].content &&
-                  json.candidates[0].content.parts &&
-                  json.candidates[0].content.parts[0] &&
-                  json.candidates[0].content.parts[0].inlineData &&
-                  json.candidates[0].content.parts[0].inlineData.data));
-            if (b64) {
-              const bytes = base64ToUint8Array(b64);
-              const mime =
-                (json && json.mimeType) ||
-                (json &&
-                  json.candidates &&
-                  json.candidates[0]?.content?.parts?.[0]?.inlineData?.mimeType) ||
-                'audio/pcm';
-              const blob = mime.includes('wav') || mime.includes('mp3') || mime.includes('mpeg')
-                ? new Blob([bytes], { type: mime })
-                : wrapPcm16AsWavBlob(bytes, 24000, 1);
-              const objUrl = URL.createObjectURL(blob);
-              voiceUrlCache.set(cacheKey, objUrl);
-              return objUrl;
-            }
-          }
-        } catch (_) {}
-      }
-      return null;
-    })();
-
-    voiceFetchInFlight.set(cacheKey, reqPromise);
-    try {
-      return await reqPromise;
-    } finally {
-      voiceFetchInFlight.delete(cacheKey);
-    }
-  }
-
-  function speakWebSpeechFallback(text, lang, onEnded) {
-    try {
-      if (typeof window === 'undefined' || !window.speechSynthesis) {
-        if (typeof onEnded === 'function') onEnded();
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(String(text || ''));
-      const isEn = lang === 'en';
-      utt.lang = isEn ? 'en-US' : 'th-TH';
-      utt.rate = 0.94;
-      utt.pitch = 1.02;
-
-      // Pick the most natural available Neural/Online voice instead of default robotic OS voice
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (voices.length > 0) {
-        const preferred = isEn
-          ? voices.find((v) => /natural|neural|google us english|samantha|aria/i.test(v.name) && /^en/i.test(v.lang))
-          : voices.find((v) => /premwadee.*natural|premwadee|google.*ไทย|google.*th|kanya/i.test(v.name) && /^th/i.test(v.lang)) ||
-            voices.find((v) => /^th/i.test(v.lang));
-        if (preferred) utt.voice = preferred;
-      }
-
-      utt.onend = () => {
-        if (typeof onEnded === 'function') onEnded();
-      };
-      utt.onerror = () => {
-        if (typeof onEnded === 'function') onEnded();
-      };
-      window.speechSynthesis.speak(utt);
-    } catch (_) {
-      if (typeof onEnded === 'function') onEnded();
-    }
-  }
-
-  function prewarmAllJourneyVoices() {
-    const lang = state.lang === 'en' ? 'en' : 'th';
-    fetchOrSynthesizeVoiceUrl(`prologue_${lang}`, PROLOGUE_VOICE[lang]).catch(() => {});
-    fetchOrSynthesizeVoiceUrl(`unified_${lang}`, UNIFIED_CONTINUOUS_VOICE[lang]).catch(() => {});
-  }
-
-  function prewarmWelcomeVoice() {
-    const lang = state.lang === 'en' ? 'en' : 'th';
-    fetchOrSynthesizeVoiceUrl(`unified_${lang}`, UNIFIED_CONTINUOUS_VOICE[lang]).catch(() => {});
-  }
-
-  async function playPrologueNarration({ fromGesture = false, onPlaying, onEnded, onBlocked } = {}) {
-    void fromGesture;
-    if (isDisposed || !state.audioOn) return;
-    const myTok = ++voiceToken;
-    const lang = state.lang === 'en' ? 'en' : 'th';
-    const spec = PROLOGUE_VOICE[lang] || PROLOGUE_VOICE.th;
-
-    const url = await fetchOrSynthesizeVoiceUrl(`prologue_${lang}`, spec);
-    if (isDisposed || voiceToken !== myTok || !state.audioOn) return;
-
-    if (url && voiceAudioEl) {
-      voiceUnlocked = true;
-      prologuePlaying = true;
-      state.voicePlaying = true;
-      fadeMasterBgmVolume(0.16, 0.55);
-      notifyChange();
-      if (typeof onPlaying === 'function') onPlaying();
-
-      voiceAudioEl.onended = () => {
-        if (voiceToken === myTok) {
-          prologuePlaying = false;
-          state.voicePlaying = false;
-          fadeMasterBgmVolume(0.48, 1.05);
-          notifyChange();
-          if (typeof onEnded === 'function') onEnded();
+  function stopMasterCinemaBgm(fadeSec = 0.45, resetTime = false) {
+    bgmFileActive = false;
+    if (!bgmAudioEl) return;
+    fadeMasterBgmVolume(0.0, fadeSec);
+    if (resetTime) {
+      setTimeout(() => {
+        if (!bgmFileActive && bgmAudioEl) {
+          try {
+            bgmAudioEl.pause();
+            bgmAudioEl.currentTime = 0;
+          } catch (_) {}
         }
-      };
-      voiceAudioEl.onerror = () => {
-        if (voiceToken === myTok) {
-          prologuePlaying = false;
-          state.voicePlaying = false;
-          fadeMasterBgmVolume(0.48, 0.9);
-          notifyChange();
-          if (typeof onEnded === 'function') onEnded();
-        }
-      };
-      voiceAudioEl.muted = false;
-      voiceAudioEl.volume = 1.0;
-      voiceAudioEl.src = url;
+      }, Math.round(Math.max(0.08, fadeSec) * 1000) + 60);
+    }
+  }
 
+  function notifyChange() {
+    if (typeof onStateChange === 'function') {
       try {
-        await voiceAudioEl.play();
-      } catch (_) {
-        prologuePlaying = false;
-        state.voicePlaying = false;
-        notifyChange();
-        if (typeof onBlocked === 'function') onBlocked();
-      }
-      return;
-    }
-
-    // Offline / Fallback Speech Synthesis
-    prologuePlaying = true;
-    state.voicePlaying = true;
-    fadeMasterBgmVolume(0.16, 0.55);
-    notifyChange();
-    if (typeof onPlaying === 'function') onPlaying();
-    speakWebSpeechFallback(spec.text, lang, () => {
-      if (voiceToken === myTok) {
-        prologuePlaying = false;
-        state.voicePlaying = false;
-        fadeMasterBgmVolume(0.48, 1.0);
-        notifyChange();
-        if (typeof onEnded === 'function') onEnded();
-      }
-    });
-  }
-
-  async function startOrbital2027AndLegacyNarration() {
-    if (isDisposed || !state.audioOn) return;
-    const myTok = ++voiceToken;
-    const lang = state.lang === 'en' ? 'en' : 'th';
-    const spec = UNIFIED_CONTINUOUS_VOICE[lang] || UNIFIED_CONTINUOUS_VOICE.th;
-
-    state.voicePlaying = true;
-    notifyChange();
-
-    const url = await fetchOrSynthesizeVoiceUrl(`unified_${lang}`, spec);
-    if (isDisposed || voiceToken !== myTok || !state.audioOn) return;
-
-    if (url && voiceAudioEl) {
-      fadeMasterBgmVolume(0.16, 0.55);
-      await new Promise((resolve) => {
-        voiceAudioEl.onended = resolve;
-        voiceAudioEl.onerror = resolve;
-        voiceAudioEl.muted = false;
-        voiceAudioEl.volume = 1.0;
-        voiceAudioEl.src = url;
-        voiceAudioEl.play().catch(resolve);
-      });
-    } else {
-      fadeMasterBgmVolume(0.16, 0.55);
-      await new Promise((resolve) => {
-        speakWebSpeechFallback(spec.text, lang, resolve);
-      });
-    }
-
-    if (voiceToken === myTok) {
-      state.voicePlaying = false;
-      fadeMasterBgmVolume(0.46, 1.05);
-      notifyChange();
+        onStateChange();
+      } catch (_) {}
     }
   }
 
-  // --------------------------------------------------------------------------
-  // 2D. PUBLIC LIFECYCLE & PHASE HANDOFF METHODS (100% MAIN.JS COMPATIBLE)
-  // --------------------------------------------------------------------------
-  function unlockAllAudioOnGesture() {
-    voiceUnlocked = true;
-    ensureAudioContext();
+  function clearCrossfadeTimers() {
+    while (crossfadeTimers.length > 0) {
+      clearTimeout(crossfadeTimers.pop());
+    }
+  }
+
+  function ensureAudioCtx() {
     try {
-      bgmAudioEl.muted = false;
-    } catch (_) {}
-  }
-
-  function startPrologueCinemaBed() {
-    startMasterCinemaBgm({ restart: true, ducked: false });
-  }
-
-  function stopPrologueCinemaBed(fadeSec = 0.75) {
-    // Keep continuous MP3 BGM alive if transitioning into orbital launch; only stop if audio muted
-    if (!state.audioOn) {
-      stopMasterCinemaBgm(fadeSec);
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!noiseBuffers && audioCtx) {
+        noiseBuffers = createPhotonicNoiseBuffers(audioCtx);
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
     }
   }
 
-  function crossfadePrologueToOrbitalLaunch() {
-    stopPrologueWindAudio();
-    startOrbitalCinemaScore(false);
+  function unlockAllAudioOnGesture() {
+    ensureAudioCtx();
+    if (!voiceUnlocked && voiceAudioEl) {
+      voiceUnlocked = true;
+      try {
+        voiceAudioEl.muted = true;
+        if (ENGINE_CONFIG && ENGINE_CONFIG.SILENT_WAV) {
+          voiceAudioEl.src = ENGINE_CONFIG.SILENT_WAV;
+          const vp = voiceAudioEl.play();
+          if (vp && typeof vp.then === 'function') {
+            vp.then(() => {
+              try {
+                voiceAudioEl.pause();
+                voiceAudioEl.currentTime = 0;
+              } catch (_) {}
+              voiceAudioEl.muted = false;
+            }).catch(() => {
+              voiceAudioEl.muted = false;
+            });
+          } else {
+            voiceAudioEl.muted = false;
+          }
+        } else {
+          voiceAudioEl.muted = false;
+        }
+      } catch (_) {
+        try {
+          voiceAudioEl.muted = false;
+        } catch (__) {}
+      }
+    }
   }
 
-  function playOrbitalLaunchSfxOnly() {
-    startOrbitalCinemaScore(false);
+  // --------------------------------------------------------------------------
+  // 4A. CONTINUOUS MASTER BGM FILE BRIDGES (GO -> PROLOGUE -> ORBITAL -> PORTALS)
+  // --------------------------------------------------------------------------
+  async function startPrologueCinemaBed() {
+    startMasterCinemaBgm({ restart: true, ducked: true });
+  }
+
+  function stopPrologueCinemaBed(fadeSec = 0.65) {
+    void fadeSec;
   }
 
   async function startOrbitalCinemaScore(ambientOnly = false) {
@@ -795,16 +390,19 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (!bgmFileActive || (bgmAudioEl && bgmAudioEl.paused)) {
       startMasterCinemaBgm({ restart: false, ducked: Boolean(state.voicePlaying) });
     } else {
-      fadeMasterBgmVolume(state.voicePlaying ? 0.16 : 0.48, 0.95);
+      fadeMasterBgmVolume(state.voicePlaying ? 0.16 : 0.48, 0.9);
     }
     notifyChange();
   }
 
   function stopOrbitalCinemaScore(fadeSec = 0.65) {
+    void fadeSec;
     orbitalScoreActive = false;
-    if (!state.audioOn) {
-      stopMasterCinemaBgm(fadeSec);
-    }
+  }
+
+  function startOrbitalAmbientIfUnlocked() {
+    if (!voiceUnlocked) return;
+    if (!bgmFileActive) startMasterCinemaBgm({ restart: false, ducked: false });
   }
 
   function duckOrbitalScore(targetVol, rampSec = 0.45) {
@@ -825,76 +423,771 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     notifyChange();
   }
 
-  function startEverestKeynoteBgm() {
-    startKeynoteBgm(0.001, 1.0, 0.46);
-  }
-
   function duckKeynoteBgm(targetVol = 0.11, rampSec = 0.4) {
     if (!bgmFileActive) return;
     const mapped = targetVol < 0.18 ? 0.16 : 0.46;
     fadeMasterBgmVolume(mapped, rampSec);
   }
 
-  function startEverestWelcomeNarration() {
-    startOrbital2027AndLegacyNarration();
+  function stopKeynoteBgm(fadeSec = 0.55) {
+    void fadeSec;
+    state.bgmActive = false;
   }
 
-  function startKeynoteWelcomeExperience({ keepDrone = true, keepBgm = true } = {}) {
-    void keepDrone;
-    if (keepBgm) {
-      resumeMasterCinemaBgm();
-    }
-    if (!state.voicePlaying) {
-      startOrbital2027AndLegacyNarration();
-    }
+  // --------------------------------------------------------------------------
+  // 4B. 24kHz STUDIO AI VOICE FETCHER (RESTORED GEMINI TTS 'Sulafat' WORKER)
+  // --------------------------------------------------------------------------
+  async function tryFetchStaticAudio(url) {
+    try {
+      const r = await fetch(url, { cache: 'force-cache' });
+      const ct = String(r.headers.get('content-type') || '').toLowerCase();
+      if (r.ok && ct.indexOf('text/html') === -1) {
+        const blob = await r.blob();
+        if (blob && blob.size > 2000) {
+          return URL.createObjectURL(blob);
+        }
+      }
+    } catch (_) {}
+    return '';
   }
 
-  function resetCinemaLayerCues() {
-    lastCinemaCueIdx = -1;
+  async function fetchVoiceUrl(seg) {
+    if (!seg) return '';
+    const spokenText = normalizeTtsPronunciation(seg.text || '', state.lang);
+    const key = seg.file || `tts_${state.lang}_${spokenText.slice(0, 56)}`;
+    if (audioCache[key]) return audioCache[key];
+
+    if (seg.file && window.__COERJ_IS_REAL_HOST) {
+      const localUrl = await tryFetchStaticAudio(
+        `./audio/${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER}`
+      );
+      if (localUrl) {
+        audioCache[key] = localUrl;
+        return localUrl;
+      }
+    }
+
+    if (seg.file && ENGINE_CONFIG.REMOTE_AUDIO_BASE) {
+      const cdnUrl = await tryFetchStaticAudio(
+        `${ENGINE_CONFIG.REMOTE_AUDIO_BASE}${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER}`
+      );
+      if (cdnUrl) {
+        audioCache[key] = cdnUrl;
+        return cdnUrl;
+      }
+    }
+
+    if (!spokenText || !ENGINE_CONFIG.WORKER_URL) return '';
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
+      try {
+        const res = await fetch(ENGINE_CONFIG.WORKER_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'callGeminiTTS',
+            text: spokenText,
+            style: seg.style || '',
+            voiceName: 'Sulafat',
+            bypassCache: false
+          }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+
+        if (res.ok) {
+          const data = JSON.parse((await res.text()) || '{}');
+          const b64 = (data.inlineData && data.inlineData.data) || data.audioBase64 || '';
+          if (b64) {
+            const mimeStr = String((data.inlineData && data.inlineData.mimeType) || '');
+            const srMatch = mimeStr.match(/rate=(\d+)/i);
+            const sr = srMatch && srMatch[1] ? parseInt(srMatch[1], 10) || 24000 : 24000;
+            const wavUrl = pcmBase64ToWavUrl(b64, sr);
+            if (wavUrl) {
+              audioCache[key] = wavUrl;
+              return wavUrl;
+            }
+          }
+        }
+      } catch (_) {
+      } finally {
+        if (tm) clearTimeout(tm);
+      }
+    }
+
+    return '';
+  }
+
+  function prewarmWelcomeVoice() {
+    try {
+      const seg = state.lang === 'en' ? UNIFIED_CONTINUOUS_VOICE.en : UNIFIED_CONTINUOUS_VOICE.th;
+      if (seg) fetchVoiceUrl(seg).catch(() => {});
+    } catch (_) {}
+  }
+
+  function prewarmPrologueVoice() {
+    try {
+      const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+      if (seg) fetchVoiceUrl(seg).catch(() => {});
+    } catch (_) {}
+  }
+
+  function prewarmAllJourneyVoices() {
+    try {
+      prewarmPrologueVoice();
+      prewarmWelcomeVoice();
+    } catch (_) {}
   }
 
   function isPrologueVoicePlaying() {
     return Boolean(prologuePlaying);
   }
 
-  function stopAllAudio(keepWind = false) {
-    voiceToken += 1;
-    prologuePlaying = false;
-    orbitalScoreActive = false;
-    state.audioOn = false;
-    state.voicePlaying = false;
-    state.bgmActive = false;
-
-    stopMasterCinemaBgm(0.32);
-    stopDroneRotorSfx();
-    if (!keepWind) stopPrologueWindAudio();
-
+  // --------------------------------------------------------------------------
+  // 4B-PROLOGUE. 1989 PAPER AIRPLANE NARRATION & IMAX BLIZZARD WIND
+  // --------------------------------------------------------------------------
+  function stopPrologueWindAudio(fadeSec = 0.55) {
+    if (!prologueWindEngine) return;
+    const eng = prologueWindEngine;
+    prologueWindEngine = null;
+    const sec = Math.max(0.12, Number(fadeSec) || 0.55);
     try {
-      voiceAudioEl.pause();
-      voiceAudioEl.currentTime = 0;
+      const ac = eng.ctx;
+      const now = ac.currentTime;
+      eng.master.gain.cancelScheduledValues(now);
+      eng.master.gain.setValueAtTime(Math.max(0.0001, eng.master.gain.value), now);
+      eng.master.gain.exponentialRampToValueAtTime(0.0001, now + sec);
+      setTimeout(() => {
+        try {
+          eng.src.stop();
+          eng.src.disconnect();
+          eng.master.disconnect();
+        } catch (_) {}
+      }, Math.round(sec * 1000) + 90);
     } catch (_) {}
+  }
+
+  function updatePrologueWindAudio(blizzard01 = 0.0, active = true) {
+    if (!active) {
+      stopPrologueWindAudio();
+      return;
+    }
+    if (!audioCtx || audioCtx.state !== 'running' || !noiseBuffers) return;
+
     try {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
+      const ac = audioCtx;
+      const now = ac.currentTime;
+      if (!prologueWindEngine) {
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.connect(ac.destination);
+
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuffers.pinkBuf;
+        src.loop = true;
+
+        const filt = ac.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(520, now);
+        filt.Q.value = 1.65;
+
+        src.connect(filt);
+        filt.connect(master);
+        src.start(now);
+
+        prologueWindEngine = { ctx: ac, master, src, filt };
+      }
+
+      const blz = Math.max(0.0, Math.min(1.0, blizzard01));
+      const voiceDuck = prologuePlaying ? 0.45 : 0.82;
+      const targetGain = (0.018 + blz * 0.11) * voiceDuck;
+      const targetFreq = 420 + blz * 680;
+
+      prologueWindEngine.master.gain.setTargetAtTime(Math.max(0.0001, targetGain), now, 0.14);
+      prologueWindEngine.filt.frequency.setTargetAtTime(targetFreq, now, 0.14);
+    } catch (_) {}
+  }
+
+  async function playPrologueNarration({ fromGesture = false, onBlocked, onPlaying, onEnded } = {}) {
+    if (fromGesture) {
+      unlockAllAudioOnGesture();
+      state.audioOn = true;
+      startPrologueCinemaBed();
+    }
+    const myTok = ++voiceToken;
+    const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+
+    const url = await fetchVoiceUrl(seg);
+    if (voiceToken !== myTok || !url || !voiceAudioEl) {
+      return 'unavailable';
+    }
+
+    try {
+      voiceAudioEl.onended = null;
+      voiceAudioEl.onerror = null;
+      voiceAudioEl.muted = false;
+      voiceAudioEl.volume = 1.0;
+      voiceAudioEl.src = url;
+
+      const playPromise = voiceAudioEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        await playPromise;
+      }
+
+      if (voiceToken !== myTok) {
+        try {
+          voiceAudioEl.pause();
+        } catch (_) {}
+        return 'cancelled';
+      }
+
+      voiceUnlocked = true;
+      prologuePlaying = true;
+      state.voicePlaying = true;
+      fadeMasterBgmVolume(0.16, 0.45);
+      notifyChange();
+      if (typeof onPlaying === 'function') onPlaying();
+
+      voiceAudioEl.onended = () => {
+        if (voiceToken === myTok) {
+          prologuePlaying = false;
+          state.voicePlaying = false;
+          fadeMasterBgmVolume(0.48, 0.95);
+          notifyChange();
+          if (typeof onEnded === 'function') onEnded();
+        }
+      };
+      voiceAudioEl.onerror = () => {
+        if (voiceToken === myTok) {
+          prologuePlaying = false;
+          state.voicePlaying = false;
+          fadeMasterBgmVolume(0.48, 0.85);
+          notifyChange();
+        }
+      };
+      return 'playing';
+    } catch (_) {
+      prologuePlaying = false;
+      if (typeof onBlocked === 'function') onBlocked();
+      return 'blocked';
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 4C. SUBTLE PURE 1,550 NM FSO PHOTONIC LASER, AO & PLASMA SFX
+  // --------------------------------------------------------------------------
+  function stopDroneRotorSfx() {
+    patLockTriggered = false;
+    plasmaEntryTriggered = false;
+    if (!photonicEngine) return;
+    const eng = photonicEngine;
+    photonicEngine = null;
+    try {
+      const ac = eng.ctx;
+      const now = ac.currentTime;
+      eng.master.gain.cancelScheduledValues(now);
+      eng.master.gain.setValueAtTime(Math.max(0.0001, eng.master.gain.value), now);
+      eng.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+      setTimeout(() => {
+        for (let i = 0; i < eng.nodes.length; i++) {
+          try {
+            eng.nodes[i].stop();
+            eng.nodes[i].disconnect();
+          } catch (_) {}
+        }
+        try {
+          eng.master.disconnect();
+        } catch (_) {}
+      }, 480);
+    } catch (_) {}
+  }
+
+  function playDroneSpoolSfx() {
+    stopDroneRotorSfx();
+    const ac = ensureAudioCtx();
+    if (!ac || !noiseBuffers) return;
+
+    patLockTriggered = false;
+    plasmaEntryTriggered = false;
+
+    try {
+      const now = ac.currentTime;
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -12;
+      comp.knee.value = 20;
+      comp.ratio.value = 3.5;
+      comp.connect(ac.destination);
+
+      const master = ac.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.48, now + 0.35);
+      master.connect(comp);
+
+      const fiberOscA = ac.createOscillator();
+      const fiberOscB = ac.createOscillator();
+      fiberOscA.type = 'sine';
+      fiberOscB.type = 'triangle';
+      fiberOscA.frequency.setValueAtTime(293.66, now);
+      fiberOscB.frequency.setValueAtTime(440.0, now);
+
+      const fiberLfo = ac.createOscillator();
+      const fiberLfoDepth = ac.createGain();
+      fiberLfo.type = 'sine';
+      fiberLfo.frequency.setValueAtTime(4.2, now);
+      fiberLfoDepth.gain.setValueAtTime(0.006, now);
+
+      const fiberFilter = ac.createBiquadFilter();
+      fiberFilter.type = 'lowpass';
+      fiberFilter.frequency.setValueAtTime(1050, now);
+
+      const fiberGain = ac.createGain();
+      fiberGain.gain.setValueAtTime(0.0001, now);
+
+      fiberLfo.connect(fiberLfoDepth);
+      fiberLfoDepth.connect(fiberGain.gain);
+      fiberOscA.connect(fiberFilter);
+      fiberOscB.connect(fiberFilter);
+      fiberFilter.connect(fiberGain);
+      fiberGain.connect(master);
+
+      const laserSubOsc = ac.createOscillator();
+      const laserMidOsc = ac.createOscillator();
+      const laserAirOsc = ac.createOscillator();
+      laserSubOsc.type = 'sine';
+      laserMidOsc.type = 'sine';
+      laserAirOsc.type = 'triangle';
+      laserSubOsc.frequency.setValueAtTime(73.42, now);
+      laserMidOsc.frequency.setValueAtTime(220.0, now);
+      laserAirOsc.frequency.setValueAtTime(587.33, now);
+
+      const laserFilter = ac.createBiquadFilter();
+      laserFilter.type = 'lowpass';
+      laserFilter.frequency.setValueAtTime(1250, now);
+
+      const laserGain = ac.createGain();
+      laserGain.gain.setValueAtTime(0.0001, now);
+
+      laserSubOsc.connect(laserFilter);
+      laserMidOsc.connect(laserFilter);
+      laserAirOsc.connect(laserFilter);
+      laserFilter.connect(laserGain);
+      laserGain.connect(master);
+
+      const shimmerNoise = ac.createBufferSource();
+      shimmerNoise.buffer = noiseBuffers.pinkBuf;
+      shimmerNoise.loop = true;
+
+      const shimmerFilter = ac.createBiquadFilter();
+      shimmerFilter.type = 'bandpass';
+      shimmerFilter.frequency.setValueAtTime(2600, now);
+      shimmerFilter.Q.value = 2.6;
+
+      const shimmerGain = ac.createGain();
+      shimmerGain.gain.setValueAtTime(0.0001, now);
+      shimmerNoise.connect(shimmerFilter);
+      shimmerFilter.connect(shimmerGain);
+      shimmerGain.connect(master);
+
+      const flameLowSrc = ac.createBufferSource();
+      flameLowSrc.buffer = noiseBuffers.brownBuf;
+      flameLowSrc.loop = true;
+      const flameLowFilter = ac.createBiquadFilter();
+      flameLowFilter.type = 'lowpass';
+      flameLowFilter.frequency.setValueAtTime(165, now);
+      const flameLowGain = ac.createGain();
+      flameLowGain.gain.setValueAtTime(0.0001, now);
+      flameLowSrc.connect(flameLowFilter);
+      flameLowFilter.connect(flameLowGain);
+      flameLowGain.connect(master);
+
+      const flameCrackleSrc = ac.createBufferSource();
+      flameCrackleSrc.buffer = noiseBuffers.pinkBuf;
+      flameCrackleSrc.loop = true;
+      const flameCrackleFilter = ac.createBiquadFilter();
+      flameCrackleFilter.type = 'bandpass';
+      flameCrackleFilter.frequency.setValueAtTime(860, now);
+      const flameCrackleGain = ac.createGain();
+      flameCrackleGain.gain.setValueAtTime(0.0001, now);
+      flameCrackleSrc.connect(flameCrackleFilter);
+      flameCrackleFilter.connect(flameCrackleGain);
+      flameCrackleGain.connect(master);
+
+      const alpineAirSrc = ac.createBufferSource();
+      alpineAirSrc.buffer = noiseBuffers.pinkBuf;
+      alpineAirSrc.loop = true;
+      const alpineAirFilter = ac.createBiquadFilter();
+      alpineAirFilter.type = 'bandpass';
+      alpineAirFilter.frequency.setValueAtTime(640, now);
+      const alpineAirGain = ac.createGain();
+      alpineAirGain.gain.setValueAtTime(0.0001, now);
+      alpineAirSrc.connect(alpineAirFilter);
+      alpineAirFilter.connect(alpineAirGain);
+      alpineAirGain.connect(master);
+
+      const startAt = now + 0.03;
+      const nodes = [
+        fiberOscA,
+        fiberOscB,
+        fiberLfo,
+        laserSubOsc,
+        laserMidOsc,
+        laserAirOsc,
+        shimmerNoise,
+        flameLowSrc,
+        flameCrackleSrc,
+        alpineAirSrc
+      ];
+      nodes.forEach((n) => n.start(startAt));
+
+      photonicEngine = {
+        ctx: ac,
+        master,
+        fiberGain,
+        laserGain,
+        shimmerGain,
+        flameLowGain,
+        flameCrackleGain,
+        alpineAirGain,
+        nodes
+      };
+    } catch (_) {}
+  }
+
+  function playPatOpticalLockSfx() {
+    if (!state.audioOn) return;
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const duck = state.voicePlaying ? 0.45 : 0.85;
+      [587.33, 880.0, 1479.98].forEach((hz, idx) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        const st = now + idx * 0.065;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(hz, st);
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.linearRampToValueAtTime((0.024 / (1 + idx * 0.25)) * duck, st + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.95);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(st);
+        osc.stop(st + 1.0);
+      });
+    } catch (_) {}
+  }
+
+  function playSonicBoomSfx() {
+    if (!state.audioOn) return;
+    const ac = ensureAudioCtx();
+    if (!ac || !noiseBuffers) return;
+    try {
+      const now = ac.currentTime;
+      const duck = state.voicePlaying ? 0.45 : 0.85;
+      const sub = ac.createOscillator();
+      const subG = ac.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(110, now);
+      sub.frequency.exponentialRampToValueAtTime(44, now + 0.85);
+      subG.gain.setValueAtTime(0.0001, now);
+      subG.gain.linearRampToValueAtTime(0.11 * duck, now + 0.14);
+      subG.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+      sub.connect(subG);
+      subG.connect(ac.destination);
+      sub.start(now);
+      sub.stop(now + 1.2);
+    } catch (_) {}
+  }
+
+  function updateOrbitalLaunchAudio(takeoffData) {
+    if (!state.audioOn) {
+      if (photonicEngine && photonicEngine.ctx) {
+        photonicEngine.master.gain.setTargetAtTime(0.0001, photonicEngine.ctx.currentTime, 0.22);
+      }
+      return;
+    }
+    if (!takeoffData) return;
+    if (!photonicEngine) playDroneSpoolSfx();
+    if (!photonicEngine || !photonicEngine.ctx) return;
+
+    try {
+      const ac = photonicEngine.ctx;
+      const now = ac.currentTime;
+
+      const fPow = Math.max(0.0, Math.min(1.0, takeoffData.fiberPower || 0.0));
+      const aoPow = Math.max(0.0, Math.min(1.0, takeoffData.aoPatPower || takeoffData.modPower || 0.0));
+      const bPow = Math.max(0.0, Math.min(1.0, takeoffData.beaconPower || 0.0));
+      const uPow = Math.max(0.0, Math.min(1.0, takeoffData.uplinkPower || 0.0));
+      const oPow = Math.max(0.0, Math.min(1.0, takeoffData.oislPower || 0.0));
+      const retPow = Math.max(0.0, Math.min(1.0, takeoffData.returnBeamPower || 0.0));
+      const heat = Math.max(0.0, Math.min(1.0, takeoffData.reentryHeat || 0.0));
+      const cloud = Math.max(0.0, Math.min(1.0, takeoffData.cloudBreach || takeoffData.sonicShock || 0.0));
+      const wind = Math.max(0.0, Math.min(1.0, takeoffData.snowWindIntensity || 0.0));
+
+      // Subtle studio-balanced photonic texture under the MP3 cinema score
+      const voiceDuck = state.voicePlaying ? 0.34 : 0.72;
+      photonicEngine.master.gain.setTargetAtTime(0.46 * voiceDuck, now, 0.20);
+
+      const groundOptics = Math.max(fPow * 0.72, aoPow);
+      photonicEngine.fiberGain.gain.setTargetAtTime(Math.max(0.0001, groundOptics * 0.015), now, 0.20);
+
+      const beamEnergy = Math.max(bPow * 0.45, uPow, oPow * 0.92, retPow * 0.78);
+      photonicEngine.laserGain.gain.setTargetAtTime(Math.max(0.0001, beamEnergy * 0.018), now, 0.22);
+      photonicEngine.shimmerGain.gain.setTargetAtTime(
+        Math.max(0.0001, (aoPow * 0.35 + beamEnergy * 0.85) * 0.014),
+        now,
+        0.20
+      );
+      photonicEngine.flameLowGain.gain.setTargetAtTime(Math.max(0.0001, heat * 0.10), now, 0.18);
+      photonicEngine.flameCrackleGain.gain.setTargetAtTime(Math.max(0.0001, heat * 0.038), now, 0.16);
+      photonicEngine.alpineAirGain.gain.setTargetAtTime(Math.max(0.0001, wind * 0.022), now, 0.22);
+
+      if (bPow > 0.35 && !patLockTriggered) {
+        patLockTriggered = true;
+        playPatOpticalLockSfx();
+      } else if (bPow < 0.02 && takeoffData.takeoffStage === 'fiber_backbone') {
+        patLockTriggered = false;
+      }
+
+      if (cloud > 0.22 && !plasmaEntryTriggered) {
+        plasmaEntryTriggered = true;
+        playSonicBoomSfx();
+      } else if (cloud < 0.01 && takeoffData.takeoffStage === 'fiber_backbone') {
+        plasmaEntryTriggered = false;
       }
     } catch (_) {}
+  }
 
+  function updateDroneFlightAudio(p, speed, active, airbrakeDeploy = 0.0, snowWindIntensity = 0.35) {
+    void airbrakeDeploy;
+    if (!photonicEngine || !photonicEngine.ctx) return;
+    try {
+      const ac = photonicEngine.ctx;
+      const now = ac.currentTime;
+      if (!active || !state.audioOn) {
+        photonicEngine.master.gain.setTargetAtTime(0.0001, now, 0.24);
+        return;
+      }
+
+      const exitFade = 1.0 - Math.max(0, Math.min(1, (p - 0.63) / 0.09));
+      if (exitFade <= 0.01) {
+        stopDroneRotorSfx();
+        return;
+      }
+
+      const voiceDuck = state.voicePlaying ? 0.34 : 0.70;
+      const spdBoost = Math.min(1.0, (speed || 0) * 12.0);
+      const wind = Math.max(0.0, Math.min(1.0, snowWindIntensity || 0.35));
+      const auroraApproach = p > 0.54 ? Math.min(1.0, (p - 0.54) / 0.12) : 0.0;
+
+      photonicEngine.master.gain.setTargetAtTime(0.42 * voiceDuck * exitFade, now, 0.22);
+      photonicEngine.fiberGain.gain.setTargetAtTime(0.0001, now, 0.25);
+      photonicEngine.flameLowGain.gain.setTargetAtTime(0.0001, now, 0.25);
+      photonicEngine.flameCrackleGain.gain.setTargetAtTime(0.0001, now, 0.25);
+
+      photonicEngine.laserGain.gain.setTargetAtTime(
+        Math.max(0.0001, 0.010 + spdBoost * 0.008 + auroraApproach * 0.012),
+        now,
+        0.22
+      );
+      photonicEngine.shimmerGain.gain.setTargetAtTime(
+        Math.max(0.0001, 0.008 + spdBoost * 0.008 + auroraApproach * 0.010),
+        now,
+        0.20
+      );
+      photonicEngine.alpineAirGain.gain.setTargetAtTime(
+        Math.max(0.0001, (0.008 + wind * 0.012) * (1.0 - auroraApproach * 0.85)),
+        now,
+        0.20
+      );
+    } catch (_) {}
+  }
+
+  function playHeartImpactSfx() {
+    if (!state.audioOn) return;
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const sub = ac.createOscillator();
+      const subG = ac.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(118, now);
+      sub.frequency.exponentialRampToValueAtTime(32, now + 0.62);
+      subG.gain.setValueAtTime(0.0001, now);
+      subG.gain.linearRampToValueAtTime(0.24, now + 0.018);
+      subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.80);
+      sub.connect(subG);
+      subG.connect(ac.destination);
+      sub.start(now);
+      sub.stop(now + 0.84);
+
+      [523.25, 783.99, 987.77, 1318.51].forEach((hz, idx) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        const st = now + idx * 0.028;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(hz, st);
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.linearRampToValueAtTime(0.056 / (1 + idx * 0.18), st + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 1.55);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(st);
+        osc.stop(st + 1.60);
+      });
+    } catch (_) {}
+  }
+
+  // --------------------------------------------------------------------------
+  // 4D. MASTER AUDIO ORCHESTRATION & CONTINUOUS NARRATION FLOW
+  // --------------------------------------------------------------------------
+  function stopAllAudio(keepDrone = false) {
+    clearCrossfadeTimers();
+    voiceToken += 1;
+    prologuePlaying = false;
+    state.voicePlaying = false;
+    state.audioOn = false;
+
+    if (voiceAudioEl) {
+      try {
+        voiceAudioEl.onended = null;
+        voiceAudioEl.onerror = null;
+        voiceAudioEl.pause();
+        voiceAudioEl.currentTime = 0;
+      } catch (_) {}
+    }
+    if (!keepDrone) stopDroneRotorSfx();
+    stopPrologueWindAudio(0.25);
+    stopMasterCinemaBgm(0.35, false);
+    stopPrologueCinemaBed(0.25);
+    stopOrbitalCinemaScore(0.25);
+    stopKeynoteBgm(0.25);
     notifyChange();
   }
 
-  function dispose() {
-    isDisposed = true;
-    stopAllAudio(false);
-    if (bgmFadeRaf) {
-      cancelAnimationFrame(bgmFadeRaf);
-      bgmFadeRaf = 0;
+  function resetCinemaLayerCues() {}
+  function triggerCinemaLayerCue() {}
+
+  async function startOrbital2027AndLegacyNarration() {
+    if (!state.audioOn) return;
+    const myTok = ++voiceToken;
+    prologuePlaying = false;
+    state.voicePlaying = true;
+    notifyChange();
+
+    const unifiedSeg =
+      state.lang === 'en' ? UNIFIED_CONTINUOUS_VOICE.en : UNIFIED_CONTINUOUS_VOICE.th;
+    const url = await fetchVoiceUrl(unifiedSeg);
+    if (voiceToken !== myTok || !state.audioOn) return;
+
+    if (url && voiceAudioEl) {
+      fadeMasterBgmVolume(0.16, 0.45);
+      await new Promise((resolve) => {
+        voiceAudioEl.onended = resolve;
+        voiceAudioEl.onerror = resolve;
+        voiceAudioEl.muted = false;
+        voiceAudioEl.volume = 1.0;
+        voiceAudioEl.src = url;
+        voiceAudioEl.play().catch(resolve);
+      });
     }
-    voiceUrlCache.forEach((url) => {
-      try {
-        URL.revokeObjectURL(url);
-      } catch (_) {}
-    });
-    voiceUrlCache.clear();
+
+    if (voiceToken === myTok) {
+      state.voicePlaying = false;
+      fadeMasterBgmVolume(0.46, 0.95);
+      notifyChange();
+    }
+  }
+
+  async function startKeynoteWelcomeExperience(opts = {}) {
+    if (!opts.keepBgm) {
+      stopAllAudio(Boolean(opts.keepDrone));
+      unlockAllAudioOnGesture();
+      startKeynoteBgm(0.001, 0.65, 0.16);
+    }
+    state.audioOn = true;
+    notifyChange();
+    startOrbital2027AndLegacyNarration();
+  }
+
+  function playOrbitalLaunchSfxOnly() {
+    stopAllAudio(false);
+    unlockAllAudioOnGesture();
+    state.audioOn = true;
+    state.voicePlaying = false;
+    notifyChange();
+
+    prewarmAllJourneyVoices();
+    playDroneSpoolSfx();
+    startOrbitalCinemaScore(false);
+  }
+
+  function crossfadePrologueToOrbitalLaunch() {
+    clearCrossfadeTimers();
+    unlockAllAudioOnGesture();
+    prologuePlaying = false;
+    state.voicePlaying = false;
+    state.audioOn = true;
+    notifyChange();
+
+    prewarmAllJourneyVoices();
+    stopPrologueWindAudio(1.95);
+    startOrbitalCinemaScore(false);
+    playDroneSpoolSfx();
+  }
+
+  function startEverestKeynoteBgm() {
+    if (!state.audioOn || state.bgmActive) return;
+    stopOrbitalCinemaScore(0.95);
+    startKeynoteBgm(0.001, 1.45, state.voicePlaying ? 0.16 : 0.46);
+  }
+
+  function startEverestWelcomeNarration() {
+    if (!state.audioOn) return;
+    if (!state.bgmActive) {
+      startKeynoteBgm(0.001, 1.10, state.voicePlaying ? 0.16 : 0.46);
+    }
+    if (!state.voicePlaying) {
+      startOrbital2027AndLegacyNarration();
+    }
+  }
+
+  function playDroneThenFadeToKeynote() {
+    stopAllAudio(false);
+    unlockAllAudioOnGesture();
+    const myTok = ++voiceToken;
+    state.audioOn = true;
+    notifyChange();
+    playDroneSpoolSfx();
+
+    crossfadeTimers.push(
+      setTimeout(() => {
+        if (voiceToken !== myTok || !state.audioOn) return;
+        startKeynoteBgm(0.001, 1.5, 0.46);
+      }, 1800)
+    );
+    crossfadeTimers.push(
+      setTimeout(() => {
+        if (voiceToken !== myTok || !state.audioOn) return;
+        startOrbital2027AndLegacyNarration();
+      }, 2600)
+    );
+  }
+
+  function dispose() {
+    stopAllAudio(false);
+    if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
+    try {
+      const keys = Object.keys(audioCache);
+      for (let i = 0; i < keys.length; i++) {
+        const u = audioCache[keys[i]];
+        if (u && u.startsWith('blob:')) URL.revokeObjectURL(u);
+        delete audioCache[keys[i]];
+      }
+    } catch (_) {}
     try {
       if (audioCtx && typeof audioCtx.close === 'function') {
         audioCtx.close().catch(() => {});
@@ -904,38 +1197,41 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   return {
     unlockAllAudioOnGesture,
-    prewarmAllJourneyVoices,
     prewarmWelcomeVoice,
+    prewarmPrologueVoice,
+    prewarmAllJourneyVoices,
+    isPrologueVoicePlaying,
+    playPrologueNarration,
+    startMasterCinemaBgm,
+    resumeMasterCinemaBgm,
+    stopMasterCinemaBgm,
     startPrologueCinemaBed,
     stopPrologueCinemaBed,
-    playPrologueNarration,
-    isPrologueVoicePlaying,
     updatePrologueWindAudio,
     stopPrologueWindAudio,
-    crossfadePrologueToOrbitalLaunch,
-    playOrbitalLaunchSfxOnly,
     startOrbitalCinemaScore,
     stopOrbitalCinemaScore,
+    startOrbitalAmbientIfUnlocked,
     duckOrbitalScore,
-    startOrbital2027AndLegacyNarration,
-    updateOrbitalLaunchAudio,
     startKeynoteBgm,
-    startEverestKeynoteBgm,
     duckKeynoteBgm,
+    playOrbitalLaunchSfxOnly,
+    crossfadePrologueToOrbitalLaunch,
+    startOrbital2027AndLegacyNarration,
+    startEverestKeynoteBgm,
     startEverestWelcomeNarration,
-    startKeynoteWelcomeExperience,
-    resumeMasterCinemaBgm,
+    triggerCinemaLayerCue,
+    resetCinemaLayerCues,
+    playDroneSpoolSfx,
+    playPatOpticalLockSfx,
+    playSonicBoomSfx,
+    updateOrbitalLaunchAudio,
     updateDroneFlightAudio,
     stopDroneRotorSfx,
     playHeartImpactSfx,
-    resetCinemaLayerCues,
+    startKeynoteWelcomeExperience,
+    playDroneThenFadeToKeynote,
     stopAllAudio,
-    dispose,
-    get unlocked() {
-      return voiceUnlocked;
-    },
-    get lastCue() {
-      return lastCinemaCueIdx;
-    }
+    dispose
   };
 }
