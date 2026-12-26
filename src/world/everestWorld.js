@@ -2680,15 +2680,46 @@ export function createEverestWorld({ scene, glowTex, state }) {
   prologueSunOrb.scale.set(54.0, 54.0, 1.0);
   prologueCloudGroup.add(prologueSunOrb);
 
-  // IMAX Himalayan Blizzard Updraft Streaks (high-velocity diagonal snow gusts lifting the paper airplane!)
-  const blizzardStreakCount = isMobile ? 200 : 420;
-  const blizzardStreakGeo = new THREE.PlaneGeometry(0.065, 1.65);
+  // IMAX Volumetric Himalayan Blizzard Layer 1: Swirling Spindrift Snow-Mist Gusts
+  const blizzardMistCount = isMobile ? 16 : 28;
+  const blizzardMistGroup = new THREE.Group();
+  blizzardMistGroup.scale.setScalar(0.0001);
+  everestGroup.add(blizzardMistGroup);
+  const blizzardMistPuffs = [];
+  for (let m = 0; m < blizzardMistCount; m++) {
+    const mMat = new THREE.SpriteMaterial({
+      map: spindriftTex,
+      color: m % 3 === 0 ? 0xf8fbff : 0xe2eefc,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      fog: false
+    });
+    const sp = new THREE.Sprite(mMat);
+    const sz = 4.5 + hash2D(m, 2.7) * 8.5;
+    sp.scale.set(sz * 1.9, sz * 0.72, 1.0);
+    blizzardMistGroup.add(sp);
+    blizzardMistPuffs.push({
+      sp,
+      mat: mMat,
+      ox: (hash2D(m, 1.4) - 0.5) * 34.0,
+      oy: (hash2D(m, 4.1) - 0.5) * 18.0,
+      oz: (hash2D(m, 7.3) - 0.5) * 28.0,
+      speed: 7.5 + hash2D(m, 9.2) * 8.5,
+      phase: m * 1.13,
+      baseW: sz * 1.9,
+      baseH: sz * 0.72
+    });
+  }
+
+  // IMAX Volumetric Himalayan Blizzard Layer 2: Multi-Depth Tumbling Bokeh Snowflakes (ZERO straight lines!)
+  const blizzardStreakCount = isMobile ? 220 : 460;
+  const blizzardStreakGeo = new THREE.PlaneGeometry(0.24, 0.24);
   const blizzardStreakMat = new THREE.MeshBasicMaterial({
     map: glowTex,
     color: 0xf4faff,
     transparent: true,
     opacity: 0.0,
-    blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
     fog: false
@@ -2705,13 +2736,16 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const blizzardSeeds = [];
   const blizzardDummy = new THREE.Object3D();
   for (let b = 0; b < blizzardStreakCount; b++) {
+    const isNearBokeh = b % 9 === 0;
     blizzardSeeds.push({
-      ox: (hash2D(b, 1.9) - 0.5) * 32.0,
-      oy: (hash2D(b, 4.7) - 0.5) * 20.0,
-      oz: (hash2D(b, 8.3) - 0.5) * 34.0,
-      speed: 18.0 + hash2D(b, 3.1) * 24.0,
-      scX: 0.55 + hash2D(b, 6.2) * 0.95,
-      scY: 0.75 + hash2D(b, 9.4) * 1.65
+      ox: (hash2D(b, 1.9) - 0.5) * 30.0,
+      oy: (hash2D(b, 4.7) - 0.5) * 18.0,
+      oz: (hash2D(b, 8.3) - 0.5) * 30.0,
+      speed: (isNearBokeh ? 10.0 : 6.5) + hash2D(b, 3.1) * 9.5,
+      swirlFreq: 1.4 + hash2D(b, 5.5) * 2.2,
+      swirlAmp: 0.65 + hash2D(b, 2.8) * 1.4,
+      phase: hash2D(b, 7.1) * Math.PI * 2.0,
+      sc: isNearBokeh ? 1.55 + hash2D(b, 6.2) * 1.25 : 0.35 + hash2D(b, 9.4) * 0.72
     });
   }
 
@@ -2845,44 +2879,44 @@ export function createEverestWorld({ scene, glowTex, state }) {
           paperAlignDummy.quaternion,
           1.0 - Math.exp(-safeDt * 8.5)
         );
-      }
-    }
-
-    // Rich sunlit alpine cloudscape + IMAX Blizzard Updraft rushing past the paper airplane!
-    const updraftPow = clamp01(
-      0.22 + (prologueData.blizzardIntensity || 0.0) * 0.65 + (prologueData.soarProgress || 0.0) * 0.55
-    );
-    const climbEnv = clamp01(0.38 + updraftPow * 0.62);
-    prologueCloudGroup.scale.setScalar(1.0);
-    for (let i = 0; i < prologueClouds.length; i++) {
-      const pc = prologueClouds[i];
-      pc.sp.position.x = pc.baseX + Math.sin(t * (0.48 + updraftPow * 0.6) + pc.phase) * (4.2 + updraftPow * 3.8);
-      pc.sp.position.y = pc.baseY - (prologueData.soarProgress || 0.0) * 6.5 + Math.cos(t * 0.42 + pc.phase) * 1.4;
-      pc.mat.opacity = climbEnv * (0.30 + 0.18 * Math.sin(t * 1.8 + pc.phase));
-    }
-
-    // Drive 3D Diagonal IMAX Blizzard Streaks sweeping UP & across the wings to visually lift the paper plane!
-    if (updraftPow > 0.05 && cameraPos) {
-      blizzardStreaksInst.scale.setScalar(1.0);
-      blizzardStreakMat.opacity = clamp01(updraftPow * 0.72);
+    // Drive 2-Layer IMAX Volumetric Himalayan Blizzard (Swirling Spindrift Mist + Tumbling Bokeh Flurries!)
+    if (updraftPow > 0.04 && cameraPos) {
       const centerPos = prologueData.paperPos || cameraPos;
+
+      // Layer 1: Soft wind-sheared snow-mist billows sweeping diagonally upward past the wings
+      blizzardMistGroup.scale.setScalar(1.0);
+      for (let m = 0; m < blizzardMistCount; m++) {
+        const mp = blizzardMistPuffs[m];
+        const tr = t * mp.speed * (0.45 + updraftPow * 0.85);
+        const mx = (((mp.ox + tr * 0.85 + 17.0) % 34.0) + 34.0) % 34.0 - 17.0;
+        const my = (((mp.oy + tr * 0.42 + Math.sin(t * 1.3 + mp.phase) * 1.6 + 9.0) % 18.0) + 18.0) % 18.0 - 9.0;
+        const mz = (((mp.oz + tr * 0.35 + 14.0) % 28.0) + 28.0) % 28.0 - 14.0;
+        mp.sp.position.set(centerPos.x + mx, centerPos.y + my, centerPos.z + mz);
+        const envX = Math.sin(((mx + 17.0) / 34.0) * Math.PI);
+        mp.mat.opacity = clamp01(updraftPow * envX * 0.24);
+      }
+
+      // Layer 2: Organic tumbling multi-depth snow flurries & soft foreground bokeh (zero fake speedlines!)
+      blizzardStreaksInst.scale.setScalar(1.0);
+      blizzardStreakMat.opacity = clamp01(0.32 + updraftPow * 0.56);
       for (let b = 0; b < blizzardStreakCount; b++) {
         const bs = blizzardSeeds[b];
-        const travel = t * bs.speed * (0.55 + updraftPow * 0.95);
-        const rx = (((bs.ox + travel * 0.78 + 16.0) % 32.0) + 32.0) % 32.0 - 16.0;
-        const ry = (((bs.oy + travel * 0.52 + 10.0) % 20.0) + 20.0) % 20.0 - 10.0;
-        const rz = (((bs.oz + travel * 0.64 + 17.0) % 34.0) + 34.0) % 34.0 - 17.0;
+        const travel = t * bs.speed * (0.48 + updraftPow * 0.85);
+        const swirl = Math.sin(t * bs.swirlFreq + bs.phase) * bs.swirlAmp;
+        const rx = (((bs.ox + travel * 0.88 + swirl + 15.0) % 30.0) + 30.0) % 30.0 - 15.0;
+        const ry = (((bs.oy + travel * 0.46 + Math.cos(t * bs.swirlFreq + bs.phase) * 0.9 + 9.0) % 18.0) + 18.0) % 18.0 - 9.0;
+        const rz = (((bs.oz + travel * 0.38 + 15.0) % 30.0) + 30.0) % 30.0 - 15.0;
 
         blizzardDummy.position.set(centerPos.x + rx, centerPos.y + ry, centerPos.z + rz);
         blizzardDummy.lookAt(cameraPos);
-        // Tilt streaks into the diagonal upward wind vector (~-52°)
-        blizzardDummy.rotateZ(-0.92 + Math.sin(t * 2.2 + b) * 0.08);
-        blizzardDummy.scale.set(bs.scX, bs.scY * (0.65 + updraftPow * 1.15), 1.0);
+        blizzardDummy.rotateZ(t * 2.2 + bs.phase);
+        blizzardDummy.scale.set(bs.sc * (1.0 + updraftPow * 0.28), bs.sc * (0.85 + updraftPow * 0.25), 1.0);
         blizzardDummy.updateMatrix();
         blizzardStreaksInst.setMatrixAt(b, blizzardDummy.matrix);
       }
       blizzardStreaksInst.instanceMatrix.needsUpdate = true;
     } else {
+      blizzardMistGroup.scale.setScalar(0.0001);
       blizzardStreaksInst.scale.setScalar(0.0001);
       blizzardStreakMat.opacity = 0.0;
     }
@@ -2906,6 +2940,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     paperGroup.scale.setScalar(0.0001);
     paperPoseInitialized = false;
     prologueCloudGroup.scale.setScalar(0.0001);
+    blizzardMistGroup.scale.setScalar(0.0001);
     blizzardStreaksInst.scale.setScalar(0.0001);
     blizzardStreakMat.opacity = 0.0;
     atmoLayers3D.root.scale.setScalar(0.0001);
@@ -2967,6 +3002,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
     paperGroup.scale.setScalar(0.0001);
     prologueCloudGroup.scale.setScalar(0.0001);
+    blizzardMistGroup.scale.setScalar(0.0001);
     blizzardStreaksInst.scale.setScalar(0.0001);
     blizzardStreakMat.opacity = 0.0;
 
@@ -3048,6 +3084,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       snowMat.dispose();
       blizzardStreakGeo.dispose();
       blizzardStreakMat.dispose();
+      blizzardMistPuffs.forEach((mp) => mp.mat.dispose());
       atmoLayers3D.dispose();
       glassTitles.forEach((gt) => gt.dispose());
       prologueClouds.forEach((pc) => pc.mat.dispose());
