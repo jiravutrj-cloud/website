@@ -1,53 +1,43 @@
 <!DOCTYPE html>
-<!-- ==========================================================================
-     © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
-     Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
-     All Rights Reserved.
-
-     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
-     File    : index.html (100% Complete Self-Contained Entry Document)
-     Build   : BUILD 19:20 (Cue-Synced 6-Layer Narration + Complete Third-Party
-               Credits Audit + Aerodynamic Paper Airplane + NASA GLB)
-     ========================================================================== -->
 <html lang="th">
 <head>
+  <!--
+    ============================================================================
+    © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
+    Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
+    All Rights Reserved.
+
+    Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
+    File    : index.html (100% Complete Self-Contained Entry Document)
+    Build   : BUILD 19:25 (Soft-Gradient OGS Scatter + Apple Keynote World Audio
+              + NASA TDRS / Gateway / Landsat 8 GLB Integration + Preview Guard)
+    ============================================================================
+  -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#eef3f9" />
+  <title>ORGAN CLOUD 2.0 — Center of Excellence in Organ Transplantation, Rajavithi Hospital</title>
   <meta
     name="description"
-    content="ORGAN CLOUD 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • แพลตฟอร์มการเรียนรู้ 3 มิติ WebGPU"
+    content="ORGAN CLOUD 2.0 — Interactive WebGPU 3D Observatory, 8-Organ Anatomy, e-Learning & AI Skill Lab by the Center of Excellence in Organ Transplantation, Rajavithi Hospital."
   />
-  <title>ORGAN CLOUD 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
+  <meta name="theme-color" content="#040914" />
 
-  <!-- 1. Google Fonts (Anuphan, Montserrat, Inter, JetBrains Mono • SIL OFL 1.1) -->
+  <!-- 1. Typography (Google Fonts: Anuphan, Montserrat, Inter, JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@200;300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
-  <!-- 2. Tailwind CSS & Tone.js Cinema Score Engine -->
+  <!-- 2. Tailwind CSS & Tone.js Cinema Audio Engine -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
 
-  <!-- 3. Three.js r172 WebGPU & TSL Import Map -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.webgpu.js",
-        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.webgpu.js",
-        "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.tsl.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
-      }
-    }
-  </script>
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:25) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-0920" />
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:20) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-0120" />
-
-  <!-- 5. Critical Zero-FOUC Pre-Boot Base Styles -->
+  <!-- 4. Base Fallback Styles (ensures clean layout before external CSS loads or in Preview) -->
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -56,15 +46,17 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #040914;
+      background-color: #040914;
       color: #f8fafc;
       font-family: 'Anuphan', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     body.preboot-pearl {
-      background: linear-gradient(135deg, #fbfdff 0%, #eef3f9 48%, #f8f6f2 78%, #e2ebf4 100%);
+      background: linear-gradient(135deg, #fbfdff 0%, #eef3f9 48%, #e2ebf4 100%);
       color: #0f172a;
     }
+    .font-imax { font-family: 'Montserrat', 'Anuphan', sans-serif; }
+    .font-mono-clean { font-family: 'JetBrains Mono', ui-monospace, monospace; }
     #stageHost {
       position: fixed;
       inset: 0;
@@ -77,51 +69,101 @@
       width: 100% !important;
       height: 100% !important;
     }
-    .font-imax { font-family: 'Montserrat', 'Anuphan', sans-serif; }
-    .font-mono-clean { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .cinema-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: #02050c;
+      z-index: 45;
+      pointer-events: none;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cinema-bar.top { top: 0; }
+    .cinema-bar.bottom { bottom: 0; }
+    body.letterbox-on.cinema-active .cinema-bar { height: clamp(14px, 3vh, 28px); }
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(8, 18, 36, 0.64);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+    .hud-pill:hover {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: rgba(186, 230, 253, 0.58);
+      color: #ffffff;
+    }
+    .hud-pill.is-active {
+      background: rgba(14, 165, 233, 0.34);
+      border-color: rgba(125, 211, 252, 0.68);
+      color: #ffffff;
+    }
+    .hud-lbl-short { display: none; }
+    @media (max-width: 640px) {
+      .hud-lbl-full { display: none; }
+      .hud-lbl-short { display: inline; }
+    }
   </style>
 
-  <!-- 6. Pre-Boot Runtime Flags, NASA .GLB Config & Watchdog Guard (BUILD 19:20) -->
+  <!-- 5. ES Module Import Map for Three.js WebGPU r172 (Official jsDelivr CDN) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.webgpu.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.webgpu.js",
+        "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.tsl.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- 6. Pre-Boot Runtime Flags, NASA .GLB Config & Watchdog Guard (BUILD 19:25) -->
   <script>
     (function () {
-      var CACHE_VER = '20261226-0120';
+      var CACHE_VER = '20261226-0920';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:20';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:25';
       window.__COERJ_MAIN_MODULE_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
 
-      // Detect standalone iframe / blob Preview Sandbox vs real web host (GitHub Pages / coerj.com)
-      var proto = String(window.location.protocol || '');
-      var host = String(window.location.hostname || '');
-      var isPreview =
-        proto === 'about:' ||
-        proto === 'blob:' ||
-        proto === 'data:' ||
-        proto === 'file:' ||
-        host === '' ||
-        /usercontent\.goog|webcontainer|stackblitz|codesandbox/i.test(host);
-      window.__COERJ_IS_PREVIEW_SANDBOX = isPreview;
-      window.__COERJ_IS_REAL_HOST = !isPreview;
-
-      // URL Parameters (?lang=en, ?skip=1, ?kiosk=1)
+      var params = new URLSearchParams(window.location.search || '');
+      var urlLang = params.get('lang');
+      var savedLang = '';
       try {
-        var params = new URLSearchParams(window.location.search || '');
-        var savedLang = '';
-        try { savedLang = localStorage.getItem('rjcloud_lang_v2') || ''; } catch (_) {}
-        var urlLang = params.get('lang');
-        window.__COERJ_PORTAL_INIT_LANG =
-          urlLang === 'en' || (!urlLang && savedLang === 'en') ? 'en' : 'th';
-        window.__COERJ_PORTAL_SKIP_GATE = params.get('skip') === '1' || params.get('portals') === '1';
-        window.__COERJ_KIOSK_MODE = params.get('kiosk') === '1';
-      } catch (_) {
-        window.__COERJ_PORTAL_INIT_LANG = 'th';
-        window.__COERJ_PORTAL_SKIP_GATE = false;
-        window.__COERJ_KIOSK_MODE = false;
-      }
+        savedLang = localStorage.getItem('rjcloud_lang_v2') || '';
+      } catch (_) {}
 
-      // Real NASA 3D Resources (.glb, Public Domain) mounted automatically by spaceDataCenter.js
+      window.__COERJ_PORTAL_INIT_LANG =
+        urlLang === 'en' || urlLang === 'th'
+          ? urlLang
+          : savedLang === 'en' || savedLang === 'th'
+            ? savedLang
+            : 'th';
+      window.__COERJ_PORTAL_SKIP_GATE = params.get('skip') === '1' || params.get('portals') === '1';
+      window.__COERJ_KIOSK_MODE = params.get('kiosk') === '1';
+
+      var host = String(window.location.hostname || '').toLowerCase();
+      window.__COERJ_IS_REAL_HOST =
+        host === 'coerj.com' ||
+        host.endsWith('.coerj.com') ||
+        host.endsWith('.github.io') ||
+        host === 'localhost' ||
+        host === '127.0.0.1';
+
+      // Real NASA 3D Resources (.glb Public Domain) mounted automatically in spaceDataCenter.js
       window.__COERJ_GLB_ASSETS = {
         gateway: './assets/Tracking%20and%20Data%20Relay%20Satellites%20(TDRS)%20(D).glb',
         gatewaySize: 22.0,
@@ -130,169 +172,190 @@
         relay: './assets/Landsat%208.glb',
         relaySize: 15.0
       };
-
-      // Pre-Boot Watchdog (only active on real web hosts)
-      if (!isPreview) {
-        setTimeout(function () {
-          if (window.__COERJ_MAIN_BOOTED) return;
-          var notice = document.getElementById('engineFatalNotice');
-          if (!notice) {
-            notice = document.createElement('div');
-            notice.id = 'engineFatalNotice';
-            document.body.appendChild(notice);
-          }
-          var isEn = window.__COERJ_PORTAL_INIT_LANG === 'en';
-          notice.classList.remove('hidden');
-          notice.style.cssText =
-            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.92);backdrop-filter:blur(12px);';
-          notice.innerHTML =
-            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;">' +
-            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">' +
-            '<span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>' +
-            '<span class="font-mono-clean" style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;">' +
-            'ORGAN CLOUD 2.0 • WATCHDOG (BUILD 19:20)' +
-            '</span></div>' +
-            '<h2 style="font-size:19px;font-weight:600;margin:0 0 8px;color:#fff;">' +
-            (isEn ? '3D Engine Startup Timed Out' : 'โหลดเอนจิน 3 มิติล่าช้ากว่าปกติ') +
-            '</h2>' +
-            '<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 16px;">' +
-            (isEn
-              ? 'Please hard-refresh the page or enter the main Organ Cloud 2.0 website directly.'
-              : 'กรุณากดโหลดหน้าใหม่ หรือเข้าสู่เว็บไซต์หลัก Organ Cloud 2.0 ได้ทันทีค่ะ') +
-            '</p>' +
-            '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
-            '<a href="./website.html?lang=' + encodeURIComponent(window.__COERJ_PORTAL_INIT_LANG) + '" style="padding:8px 16px;border-radius:9999px;background:#fff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">' +
-            (isEn ? 'Open Website →' : 'เข้าสู่ Website หลัก →') +
-            '</a>' +
-            '<button type="button" onclick="location.reload()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">↺ Reload</button>' +
-            '</div></div>';
-        }, 12000);
-      }
     })();
   </script>
 </head>
-<body class="preboot-pearl letterbox-on">
-  <!-- 7. FULLSCREEN WEBGPU 3D STAGE HOST -->
-  <div id="stageHost" aria-label="Organ Cloud 2.0 WebGPU 3D Stage"></div>
 
-  <!-- Anamorphic IMAX Letterbox Bars -->
+<body class="preboot-pearl letterbox-on">
+  <!-- Fullscreen WebGPU 3D Stage -->
+  <div id="stageHost" aria-label="Organ Cloud 2.0 WebGPU 3D World"></div>
+
+  <!-- Atmospheric Transition Veils -->
+  <div id="whiteMistVeil" style="position:fixed;inset:0;z-index:84;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%, rgba(248,252,255,0.98) 0%, rgba(214,232,248,0.95) 65%, rgba(190,218,242,0.96) 100%);"></div>
+  <div id="cinemaCutFlash" style="position:fixed;inset:0;z-index:83;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%, rgba(224,248,255,0.95) 0%, rgba(56,189,248,0.45) 55%, rgba(15,23,42,0) 100%);"></div>
+
+  <!-- IMAX Anamorphic Letterbox Bars -->
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bottom" aria-hidden="true"></div>
 
-  <!-- 8. TOP CINEMA HUD BAR -->
-  <header id="topHud" class="top-hud">
-    <div class="hud-brand">
-      <div class="brand-dot" aria-hidden="true"></div>
+  <!-- Top Cinema HUD -->
+  <header class="top-hud fixed top-4 sm:top-6 left-4 right-4 sm:left-6 sm:right-6 z-50 flex flex-wrap items-center justify-between gap-2 pointer-events-none transition-opacity duration-500">
+    <div class="flex items-center gap-2.5 pointer-events-auto">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-teal-300 p-[1.5px] shadow-[0_0_18px_rgba(56,189,248,0.45)]">
+        <div class="w-full h-full rounded-full bg-slate-950/90 flex items-center justify-center">
+          <span class="w-2 h-2 rounded-full bg-sky-300 shadow-[0_0_10px_#7dd3fc]"></span>
+        </div>
+      </div>
       <div>
-        <div class="brand-title-line font-imax">ORGAN CLOUD 2.0</div>
-        <div id="engineTagSub" class="font-mono-clean">RAJAVITHI HOSPITAL COE • WEBGPU ULTRA ENGINE</div>
+        <div class="brand-title-line font-imax text-xs sm:text-sm font-bold tracking-[0.16em] text-white leading-tight">
+          ORGAN <span class="text-sky-300">CLOUD</span> 2.0
+        </div>
+        <div id="engineTagSub" class="font-mono-clean text-[9px] tracking-[0.14em] text-sky-200/85 uppercase">
+          RAJAVITHI HOSPITAL COE • WEBGPU ULTRA ENGINE
+        </div>
       </div>
     </div>
 
-    <div class="hud-controls">
+    <div class="flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto">
+      <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/60 border border-white/15 font-mono-clean text-[10px] text-slate-200 backdrop-blur-md">
+        <span id="gpuBackendReadout" class="text-teal-300 font-semibold">WEBGPU</span>
+        <span class="text-slate-500">•</span>
+        <span id="fpsReadout">60 FPS</span>
+      </span>
+
       <button id="btnAutoFly" type="button" class="hud-pill is-active">
-        <span class="hud-lbl-full">❚❚ หยุดเล่น</span><span class="hud-lbl-short">❚❚</span>
+        <span class="hud-lbl-full">❚❚ หยุดเล่น</span>
+        <span class="hud-lbl-short">❚❚</span>
       </button>
       <button id="btnAudio" type="button" class="hud-pill">
-        <span class="hud-lbl-full">🔇 เสียงปิด</span><span class="hud-lbl-short">🔇</span>
+        <span class="hud-lbl-full">🔇 เสียงปิด</span>
+        <span class="hud-lbl-short">🔇</span>
       </button>
-      <button id="btnQuality" type="button" class="hud-pill is-active">⚡ WEBGPU ULTRA</button>
-      <button id="btnLetterbox" type="button" class="hud-pill is-active" title="Toggle Cinema Bars">2.39:1</button>
-      <button id="btnLang" type="button" class="hud-pill">ไทย / EN</button>
+      <button id="btnQuality" type="button" class="hud-pill is-active hidden sm:inline-flex">
+        ⚡ WEBGPU ULTRA
+      </button>
+      <button id="btnLetterbox" type="button" class="hud-pill is-active hidden md:inline-flex" title="Toggle 2.39:1 Letterbox">
+        🎬 2.39:1
+      </button>
+      <button id="btnLang" type="button" class="hud-pill">
+        ไทย / EN
+      </button>
     </div>
   </header>
 
-  <!-- Right 7-Chapter Vertical Navigation Rail (5 Atmospheric Layers + Diamond Heart + Portals) -->
-  <nav id="chapterRail" class="chapter-rail" aria-label="Atmospheric Layers">
-    <button type="button" class="chapter-dot-btn is-active" data-jump="0.02">01 EXOSPHERE</button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.16">02 THERMOSPHERE</button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.30">03 MESOSPHERE</button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.44">04 STRATOSPHERE</button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.58">05 TROPOSPHERE</button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.74">06 DIAMOND HEART</button>
-    <button type="button" class="chapter-dot-btn" data-jump="0.96">07 PORTALS</button>
+  <!-- Right Vertical 7-Chapter Atmospheric Rail -->
+  <nav class="chapter-rail fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-50 hidden sm:flex flex-col items-end gap-2 transition-opacity duration-500" aria-label="Atmospheric Layers Navigation">
+    <button type="button" class="chapter-dot-btn is-active font-mono-clean text-[10px] tracking-[0.14em] uppercase bg-transparent border-0 cursor-pointer py-1 px-2" data-jump="0.02">01 EXOSPHERE</button>
+    <button type="button" class="chapter-dot-btn font-mono-clean text-[10px] tracking-[0.14em] uppercase bg-transparent border-0 cursor-pointer py-1 px-2" data-jump="0.16">02 THERMOSPHERE</button>
+    <button type="button" class="chapter-dot-btn font-mono-clean text-[10px] tracking-[0.14em] uppercase bg-transparent border-0 cursor-pointer py-1 px-2" data-jump="0.30">03 MESOSPHERE</button>
+    <button type="button" class="chapter-dot-btn font-mono-clean text-[10px] tracking-[0.14em] uppercase bg-transparent border-0 cursor-pointer py-1 px-2" data-jump="0.44">04 STRATOSPHERE</button>
+    <button type="button" class="chapter-dot-btn font-mono-clean text-[10px] tracking-[0.14em] uppercase bg-transparent border-0 cursor-pointer py-1 px-2" data-jump="0.58">05 TROPOSPHERE</button>
+    <button type="button" class="chapter-dot-btn font-mono-clean text-[10px] tracking-[0.14em] uppercase bg-transparent border-0 cursor-pointer py-1 px-2" data-jump="0.74">06 DIAMOND HEART</button>
+    <button type="button" class="chapter-dot-btn font-mono-clean text-[10px] tracking-[0.14em] uppercase bg-transparent border-0 cursor-pointer py-1 px-2" data-jump="0.98">07 PORTALS</button>
   </nav>
 
-  <!-- Bottom-Left Live Atmospheric & GPU Telemetry -->
-  <div class="lens-telemetry font-mono-clean" aria-live="off">
-    <span id="lensReadout">LAYER 01 • EXOSPHERE (29.25° LASER)</span>
-    <span class="tele-sep">•</span>
-    <span id="altReadout">ALT 500 KM • VACUUM ORBIT</span>
-    <span class="tele-sep">•</span>
-    <span id="gpuBackendReadout" class="text-teal-300">WEBGPU</span>
-    <span class="tele-sep">•</span>
-    <span id="fpsReadout">60 FPS</span>
+  <!-- Bottom-Left Live Atmospheric & Optical Telemetry -->
+  <div class="lens-telemetry fixed bottom-6 sm:bottom-9 left-4 sm:left-6 z-50 pointer-events-none flex flex-col gap-0.5 transition-opacity duration-500">
+    <div id="lensReadout" class="font-mono-clean text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] uppercase text-sky-200">
+      1,550 NM FSO OPTICAL LINK
+    </div>
+    <div id="altReadout" class="font-mono-clean text-[9.5px] sm:text-[10px] tracking-[0.14em] uppercase text-slate-200/85">
+      ORGAN CLOUD 2.0 • WEBGPU ULTRA
+    </div>
   </div>
 
-  <!-- Tap-to-Enable Voice Chip -->
-  <div id="flightVoiceChip" class="flight-voice-chip">
-    <button id="btnForceVoiceChip" type="button" class="hud-pill">
+  <!-- Optional Tap-to-Enable Voice Chip -->
+  <div id="flightVoiceChip" class="fixed left-1/2 bottom-10 -translate-x-1/2 z-50 transition-opacity duration-300" style="opacity:0;pointer-events:none;">
+    <button id="btnForceVoiceChip" type="button" class="hud-pill !px-4 !py-2">
       🔊 แตะหน้าจอเพื่อเปิดเสียง AI ต้อนรับ (24kHz)
     </button>
   </div>
 
-  <!-- Diamond Heart Core Caption -->
-  <section id="captionHeart" class="caption-heart" aria-live="polite">
-    <h2 class="font-imax">THE GIFT OF LIFE</h2>
-    <p id="heartCaptionSub">
+  <!-- Legacy Hidden Ridge Hero Hook (preserved for compatibility) -->
+  <div id="captionRidgeHero" style="opacity:0;pointer-events:none;position:fixed;"></div>
+
+  <!-- Diamond Heart Finale Caption -->
+  <section
+    id="captionHeart"
+    class="fixed left-1/2 bottom-14 sm:bottom-16 -translate-x-1/2 z-50 w-[92vw] max-w-2xl text-center pointer-events-none transition-opacity duration-500"
+    style="opacity:0;"
+  >
+    <div class="font-mono-clean text-[10px] sm:text-xs tracking-[0.26em] uppercase text-sky-300 mb-1">
+      RAJAVITHI HOSPITAL COE • 1989 → 2027
+    </div>
+    <h2 class="font-imax text-2xl sm:text-4xl font-bold tracking-[0.14em] uppercase text-white m-0">
+      THE GIFT OF LIFE
+    </h2>
+    <p id="heartCaptionSub" class="text-xs sm:text-sm text-sky-100/90 mt-2 mb-0 leading-relaxed">
       หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต — สืบสานความหวังแห่งการปลูกถ่ายอวัยวะตั้งแต่ ค.ศ. 1989 สู่ 2027
     </p>
   </section>
 
-  <!-- 9. SCENE 05/07 LIQUID-GLASS SPATIAL PORTALS OVERLAY -->
-  <main id="portalsOverlay" class="portals-overlay" aria-label="Organ Cloud 2.0 Spatial Portals">
-    <div class="portal-stage-wrap">
+  <!-- Scene 05 / 07 Apple VisionOS Liquid-Glass Spatial Portals Overlay -->
+  <main
+    id="portalsOverlay"
+    class="fixed inset-0 z-55 flex flex-col justify-between px-4 sm:px-8 pt-20 pb-6 sm:pt-24 sm:pb-8 overflow-y-auto transition-opacity duration-500"
+    style="opacity:0;visibility:hidden;pointer-events:none;"
+  >
+    <div class="w-full max-w-5xl mx-auto my-auto">
       <div class="portal-shell-2026">
-        <div id="portalIndexCol" class="portal-index-col" role="tablist" aria-label="Portals"></div>
-        <article id="liquidCard2026" class="liquid-card-2026" role="tabpanel">
+        <div id="portalIndexCol" class="portal-index-col"></div>
+        <div id="liquidCard2026">
           <div id="liquidCardBody"></div>
-        </article>
-      </div>
-
-      <footer class="mt-5 flex flex-col items-center gap-2 text-center">
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <button id="btnReplayFlight" type="button" class="hud-pill !text-[11px]">
-            ↺ ชมการเดินทางอีกครั้ง
-          </button>
-          <button id="btnOpenIpModal" type="button" class="hud-pill !text-[11px]">
-            © เครดิตและข้อกำหนดการใช้งาน
-          </button>
         </div>
-        <p id="portalFooterShort" class="text-[10.5px] text-slate-300/80 m-0">
-          © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
-        </p>
-      </footer>
+      </div>
     </div>
+
+    <footer class="mt-6 mx-auto text-center gap-2">
+      <div id="portalFooterShort" class="text-[10.5px] sm:text-xs text-slate-200/85">
+        © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-1.5">
+        <button id="btnReplayFlight" type="button" class="hud-pill !text-[10.5px] !py-1 !px-3">
+          ↺ ชมการเดินทางอีกครั้ง
+        </button>
+        <button id="btnOpenIpModal" type="button" class="hud-pill !text-[10.5px] !py-1 !px-3">
+          © เครดิตและข้อกำหนดการใช้งาน
+        </button>
+      </div>
+    </footer>
   </main>
 
-  <!-- Credits & Terms Modal -->
-  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="Credits and Terms"></div>
-
-  <!-- Toast Notification -->
-  <div id="cinemaToast" class="cinema-toast" role="status" aria-live="polite">
+  <!-- Toast Notification Pill -->
+  <div
+    id="cinemaToast"
+    class="fixed left-1/2 top-20 -translate-x-1/2 z-[110] px-4 py-2 rounded-full bg-slate-950/85 border border-sky-300/35 text-xs font-medium text-sky-100 backdrop-blur-md shadow-xl transition-opacity duration-300 pointer-events-none"
+    style="opacity:0;visibility:hidden;"
+  >
     <span id="cinemaToastText"></span>
   </div>
 
-  <!-- 10. MODULAR WEBGPU ULTRA ENGINE ENTRYPOINT + SAFE PREVIEW SANDBOX GUARD (BUILD 19:20) -->
+  <!-- Credits, NASA Public Domain Attribution & Open-Source Modal -->
+  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true"></div>
+
+  <!-- Inline Boot Error Boundary -->
+  <div id="engineFatalNotice" class="hidden"></div>
+
+  <!-- 7. Smart Sandbox Preview Guard & Production WebGPU Module Loader -->
   <script>
     (function () {
-      if (window.__COERJ_IS_PREVIEW_SANDBOX) {
+      var proto = String(window.location.protocol || '');
+      var href = String(window.location.href || '');
+      var isPreviewSandbox =
+        proto === 'about:' ||
+        proto === 'blob:' ||
+        proto === 'data:' ||
+        href.indexOf('srcdoc') !== -1 ||
+        href.indexOf('googleusercontent.com') !== -1 ||
+        (!window.__COERJ_IS_REAL_HOST && proto !== 'http:' && proto !== 'https:');
+
+      if (isPreviewSandbox) {
         var host = document.getElementById('stageHost');
         if (host) {
           host.style.cssText =
-            'position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#fbfdff 0%,#eef3f9 52%,#e2ebf4 100%);color:#0f172a;overflow:auto;';
+            'position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 28% 22%, #ffffff 0%, #eef4fb 48%, #dce7f5 100%);';
           host.innerHTML =
-            '<div style="max-width:560px;width:100%;padding:28px;border-radius:24px;background:rgba(255,255,255,0.90);border:1px solid rgba(14,165,233,0.28);box-shadow:0 24px 60px -18px rgba(15,39,72,0.18);text-align:center;">' +
-            '<div class="font-mono-clean" style="font-size:10.5px;font-weight:600;letter-spacing:0.22em;color:#0284c7;text-transform:uppercase;margin-bottom:8px;">ORGAN CLOUD 2.0 • BUILD 19:20 READY</div>' +
+            '<div style="max-width:560px;width:100%;background:rgba(255,255,255,0.92);border:1px solid rgba(14,165,233,0.28);border-radius:24px;padding:28px;box-shadow:0 24px 60px -18px rgba(15,39,72,0.18);text-align:center;color:#0f172a;">' +
+            '<div class="font-mono-clean" style="font-size:10.5px;font-weight:600;letter-spacing:0.22em;color:#0284c7;text-transform:uppercase;margin-bottom:8px;">ORGAN CLOUD 2.0 • BUILD 19:25 READY</div>' +
             '<h1 class="font-imax" style="font-size:24px;font-weight:700;letter-spacing:0.10em;margin:0 0 8px;color:#0f172a;">index.html พร้อมอัปโหลดขึ้น GitHub</h1>' +
-            '<p style="font-size:13px;color:#475569;line-height:1.65;margin:0 0 18px;">ไฟล์นี้เป็นจุดเริ่มต้นของเอนจิน 3 มิติแบบแยกโมดูล (<code>./src/main.js?v=20261226-0120</code>) จึงแสดงการ์ดสรุปสถานะในหน้า Preview แทนการโหลดโมดูลภายนอก เมื่อวางทับบน GitHub Pages ระบบจะรัน WebGPU เต็มรูปแบบอัตโนมัติค่ะ</p>' +
+            '<p style="font-size:13px;color:#475569;line-height:1.65;margin:0 0 18px;">ไฟล์นี้เป็นจุดเริ่มต้นของเอนจิน 3 มิติแบบแยกโมดูล (<code>./src/main.js?v=20261226-0920</code>) จึงแสดงการ์ดสรุปสถานะในหน้า Preview แทนการโหลดโมดูลภายนอก เมื่อวางทับบน GitHub Pages ระบบจะรัน WebGPU เต็มรูปแบบอัตโนมัติค่ะ</p>' +
             '<div style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;font-family:JetBrains Mono,monospace;font-size:11px;color:#334155;line-height:1.85;">' +
             '<div style="font-weight:700;color:#0284c7;margin-bottom:4px;">NASA 3D ASSETS CONFIGURED (Public Domain):</div>' +
             '<div>• Gateway Sat : Tracking and Data Relay Satellites (TDRS) (D).glb</div>' +
             '<div>• Data Center : gateway-core.glb</div>' +
             '<div>• Relay Sats  : Landsat 8.glb (x3)</div>' +
-            '<div style="margin-top:6px;color:#0d9488;">• Audio Cues  : 6-Layer Synced (Zero IP/Copyright Voice)</div>' +
-            '<div style="color:#0d9488;">• Cache Bust  : ?v=20261226-0120 (BUILD 19:20)</div>' +
+            '<div style="margin-top:6px;color:#0d9488;">• Audio Cues  : Apple Keynote World Stage (6-Layer Synced)</div>' +
+            '<div style="color:#0d9488;">• Cache Bust  : ?v=20261226-0920 (BUILD 19:25)</div>' +
             '</div></div>';
         }
         return;
@@ -300,7 +363,7 @@
 
       var modScript = document.createElement('script');
       modScript.type = 'module';
-      modScript.src = window.__COERJ_MAIN_MODULE_URL || './src/main.js?v=20261226-0120';
+      modScript.src = window.__COERJ_MAIN_MODULE_URL || './src/main.js?v=20261226-0920';
       document.body.appendChild(modScript);
     })();
   </script>
