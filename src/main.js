@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:61';
-const MODULE_CACHE_VER = '?v=20261226-1425';
+const BUILD_TAG = 'BUILD 19:62';
+const MODULE_CACHE_VER = '?v=20261226-1445';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -759,8 +759,10 @@ function setupMinimalLaunchControls() {
         '  transition: opacity 0.35s ease;',
         '}',
         'body.cinema-active .top-hud .brand-title-line, body.cinema-active #engineTagSub {',
+        '  color: #f8fbff !important;',
         '  text-shadow: 0 2px 14px rgba(3, 10, 24, 0.88), 0 1px 4px rgba(3, 10, 24, 0.72);',
         '}',
+        'body.cinema-active #engineTagSub { color: rgba(186, 230, 253, 0.84) !important; }',
         'body.cinema-active .chapter-rail .chapter-dot-btn {',
         '  text-shadow: 0 1px 10px rgba(3, 10, 24, 0.92), 0 0 4px rgba(3, 10, 24, 0.75);',
         '  color: rgba(241, 248, 255, 0.88);',
@@ -885,11 +887,24 @@ function setupMinimalLaunchControls() {
         '  box-shadow: 0 18px 38px -8px rgba(56, 189, 248, 0.68);',
         '}',
         '#portalsOverlay footer {',
-        '  display: inline-flex; flex-direction: column; align-items: center; align-self: center;',
-        '  padding: 10px 22px; border-radius: 9999px;',
-        '  background: rgba(6, 14, 28, 0.72); border: 1px solid rgba(186, 230, 253, 0.18);',
+        '  display: inline-flex; flex-direction: column; align-items: center; align-self: center; gap: 6px;',
+        '  padding: 10px 24px; border-radius: 9999px; color: rgba(241, 248, 255, 0.92) !important;',
+        '  background: rgba(6, 14, 28, 0.76); border: 1px solid rgba(186, 230, 253, 0.24);',
         '  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);',
-        '}'
+        '  box-shadow: 0 12px 32px -10px rgba(2, 8, 23, 0.62);',
+        '}',
+        '#portalsOverlay .portal-footer-copy {',
+        '  color: rgba(226, 238, 252, 0.88) !important; font-size: 11.5px; text-align: center;',
+        '}',
+        '#portalsOverlay .portal-footer-links {',
+        '  display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 11.5px;',
+        '  color: rgba(186, 230, 253, 0.88) !important;',
+        '}',
+        '#portalsOverlay .portal-link-btn {',
+        '  background: transparent; border: none; padding: 2px 6px; cursor: pointer;',
+        '  color: #bae6fd !important; font-weight: 500; transition: color 0.2s ease;',
+        '}',
+        '#portalsOverlay .portal-link-btn:hover { color: #ffffff !important; text-decoration: underline; }'
       ].join('\n');
       document.head.appendChild(st);
     }
@@ -2307,6 +2322,12 @@ function animateLoopInner(nowMs) {
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
     updateFsoLaunchTelemetry(takeoffData.takeoffStage, u);
 
+    // Smooth luminous sapphire-cyan cross-fade into Exosphere (kills black gap before ORGAN CLOUD 2.0!)
+    if (state.prologueDissolvePhase === 'none' && u >= 0.915) {
+      const exoBlend = quinticEase(clamp01((u - 0.915) / 0.085));
+      setSeamlessDissolveVisual(exoBlend * 0.78, 0.52, exoBlend * 8.0);
+    }
+
     if (u >= 0.42 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
@@ -2395,6 +2416,14 @@ function animateLoopInner(nowMs) {
   // PHASE B: UNBROKEN 29.25° GRAZING DESCENT THROUGH EARTH'S 5 ATMOSPHERIC LAYERS
   //          -> 5 CLEAR OPTICAL GLASS 3D TITLES -> DIAMOND HEART -> 05 PORTALS
   state.cinemaElapsed += dt;
+
+  // Silky luminous Fade-In reveal right into ORGAN CLOUD 2.0 (zero black screen!)
+  if (state.cinemaElapsed < 1.35) {
+    const fadeInRem = 1.0 - quinticEase(clamp01(state.cinemaElapsed / 1.35));
+    setSeamlessDissolveVisual(fadeInRem * 0.78, 0.52, fadeInRem * 8.0);
+  } else if (state.prologueDissolvePhase === 'none') {
+    setSeamlessDissolveVisual(0.0, 0.0, 0.0);
+  }
 
   if (state.autoFly && state.targetProgress < 1.0) {
     let goalPace = 0.0215;
