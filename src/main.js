@@ -47,11 +47,11 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:15';
-const MODULE_CACHE_VER = '?v=20261226-0100';
+const BUILD_TAG = 'BUILD 19:20';
+const MODULE_CACHE_VER = '?v=20261226-0120';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
-
+const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
 // Rich Bilingual Fallbacks for Official Rajavithi Portals (ensures card copy is never blank!)
 const PORTAL_FALLBACK_COPY = Object.freeze([
   {
@@ -109,7 +109,8 @@ const uiCache = {
   lens: '',
   alt: '',
   portalsInteractive: false,
-  dayScrimOpacity: -1
+  dayScrimOpacity: -1,
+  audioCueIdx: -1
 };
 
 let ENGINE_CONFIG = {
@@ -1288,33 +1289,47 @@ function openIpModal() {
   if (!modal) return;
   const isEn = state.lang === 'en';
   const title = isEn
-    ? 'Intellectual Property, Credits & Terms of Use'
-    : 'ลิขสิทธิ์ เครดิตสื่อสาธารณะ และข้อกำหนดการใช้งาน';
+    ? 'Credits, Licenses & Terms of Use'
+    : 'เครดิตหน่วยงาน ซอฟต์แวร์โอเพนซอร์ส และข้อกำหนดการใช้งาน';
   const body = isEn
-    ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services, Ministry of Public Health, Thailand. The Organ Cloud 2.0 platform, 3D medical anatomy curriculum, AI Skill Lab simulations, and educational software architecture are protected intellectual property for educational and public-benefit purposes.'
-    : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ กระทรวงสาธารณสุข • แพลตฟอร์ม organ cloud 2.0 องค์ความรู้ทางการแพทย์ สื่อกายวิภาค 3 มิติ ชุดฝึก AI Skill Lab และสถาปัตยกรรมซอฟต์แวร์เป็นทรัพย์สินทางปัญญาที่จัดทำขึ้นเพื่อการศึกษาและสาธารณประโยชน์ ห้ามนำไปใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาต';
+    ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services, Ministry of Public Health, Thailand. Developed for medical education and public benefit.'
+    : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ กระทรวงสาธารณสุข • จัดทำขึ้นเพื่อการศึกษาทางการแพทย์และสาธารณประโยชน์';
   const creditsTitle = isEn
-    ? 'Third-Party Public Domain & Geospatial Credits'
-    : 'เครดิตสื่อ 3 มิติสาธารณะและข้อมูลภูมิสารสนเทศ';
-  const creditsBody = isEn
-    ? '3D spacecraft models (TDRS, Gateway Lunar Space Station, Landsat 8) are Public Domain assets courtesy of NASA 3D Resources (science.nasa.gov); their use does not imply NASA endorsement. Himalayan satellite imagery courtesy of Esri World Imagery and elevation data via AWS Terrarium DEM.'
-    : 'โมเดลยานอวกาศ 3 มิติ (TDRS, Gateway Lunar Space Station, Landsat 8) เป็นสื่อสาธารณะ (Public Domain) จาก NASA 3D Resources (science.nasa.gov) โดยนำมาประกอบภาพเพื่อการศึกษาและมิได้เป็นการรับรองอย่างเป็นทางการจากองค์การ NASA • ภาพถ่ายดาวเทียมเทือกเขาหิมาลัยจาก Esri World Imagery และข้อมูลความสูงจาก AWS Terrarium DEM';
+    ? 'Third-Party Public Domain, Geospatial & Open-Source Credits'
+    : 'เครดิตสื่อสาธารณะ ข้อมูลภูมิสารสนเทศ และโอเพนซอร์สภายนอก';
+  const creditsList = isEn
+    ? [
+        '<strong>NASA 3D Resources (Public Domain):</strong> 3D spacecraft models (TDRS, Gateway Lunar Space Station, Landsat 8) courtesy of NASA (science.nasa.gov). Use does not imply NASA endorsement, sponsorship, or affiliation.',
+        '<strong>Esri World Imagery &amp; AWS Open Data Terrarium DEM:</strong> Himalayan satellite imagery courtesy of Esri; elevation tiles via Mapzen / AWS Terrarium (SRTM, GMTED, USGS, NASA).',
+        '<strong>Open-Source Engines &amp; Audio:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT).',
+        '<strong>Typography (Google Fonts / SIL OFL 1.1):</strong> Anuphan (Cadson Demak), Montserrat, Inter, JetBrains Mono.',
+        '<strong>Voice Synthesis:</strong> Bilingual studio narration powered by Google Gemini TTS.'
+      ]
+    : [
+        '<strong>NASA 3D Resources (สาธารณสมบัติ / Public Domain):</strong> โมเดลยานอวกาศ 3 มิติ (TDRS, Gateway Lunar Space Station, Landsat 8) จาก NASA (science.nasa.gov) การนำมาใช้มิได้สื่อถึงการรับรอง การสนับสนุน หรือความเชื่อมโยงอย่างเป็นทางการจาก NASA',
+        '<strong>Esri World Imagery และ AWS Terrarium DEM:</strong> ภาพถ่ายดาวเทียมเทือกเขาหิมาลัยจาก Esri และข้อมูลระดับความสูงจาก Mapzen / AWS Open Data (SRTM, GMTED, USGS, NASA)',
+        '<strong>ซอฟต์แวร์โอเพนซอร์ส 3 มิติและเสียง:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT)',
+        '<strong>แบบอักษร (Google Fonts / SIL OFL 1.1):</strong> Anuphan (Cadson Demak), Montserrat, Inter, JetBrains Mono',
+        '<strong>ระบบสังเคราะห์เสียงบรรยาย:</strong> เสียงบรรยายสองภาษาผ่าน Google Gemini TTS'
+      ];
 
   modal.classList.remove('hidden');
   modal.style.cssText =
     'position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,22,0.78);backdrop-filter:blur(14px);';
   modal.innerHTML = `
-    <div class="w-full max-w-[540px] rounded-2xl border border-white/20 bg-slate-950/92 p-6 text-slate-100 shadow-2xl space-y-4">
+    <div class="w-full max-w-[560px] max-h-[86vh] overflow-y-auto rounded-2xl border border-white/20 bg-slate-950/94 p-6 text-slate-100 shadow-2xl space-y-4">
       <div class="font-mono-clean text-[10px] tracking-[0.2em] uppercase text-sky-300">
         ORGAN CLOUD 2.0 • RAJAVITHI HOSPITAL COE
       </div>
       <h3 class="font-imax text-lg font-semibold text-white m-0">${escapeHtml(title)}</h3>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed m-0">${escapeHtml(body)}</p>
-      <div class="rounded-xl bg-white/5 border border-sky-200/15 p-3.5 space-y-1.5">
+      <div class="rounded-xl bg-white/5 border border-sky-200/15 p-3.5 space-y-2">
         <div class="font-mono-clean text-[10px] tracking-[0.14em] uppercase text-teal-300">
           ${escapeHtml(creditsTitle)}
         </div>
-        <p class="text-[11.5px] sm:text-xs text-slate-300/90 leading-relaxed m-0">${escapeHtml(creditsBody)}</p>
+        <ul class="m-0 pl-4 space-y-1.5 text-[11.5px] sm:text-xs text-slate-300/90 leading-relaxed">
+          ${creditsList.map((item) => `<li>${item}</li>`).join('')}
+        </ul>
       </div>
       <div class="pt-2 flex justify-end border-t border-white/15">
         <button id="btnCloseIpModal" type="button" class="hud-pill !px-5">
@@ -1362,7 +1377,7 @@ function applyLanguageTexts() {
 
   const ipBtn = document.getElementById('btnOpenIpModal');
   if (ipBtn) {
-    ipBtn.textContent = isEn ? '© Copyright & Terms' : '© รายละเอียดลิขสิทธิ์และข้อกำหนดการใช้งาน';
+    ipBtn.textContent = isEn ? '© Credits & Terms' : '© เครดิตและข้อกำหนดการใช้งาน';
   }
 
   const langBtn = document.getElementById('btnLang');
@@ -1797,6 +1812,8 @@ function enterHimalayanCinemaSeamless(t) {
   state.autoFly = true;
   state.kioskIdleSec = 0.0;
   state.prologueDissolvePhase = 'none';
+  uiCache.audioCueIdx = -1;
+  audio?.resetCinemaLayerCues?.();
   setScreenMistOpacity(0.0);
   setSeamlessDissolveVisual(0.0, 1.0, 0.0);
 
@@ -1810,9 +1827,11 @@ function enterHimalayanCinemaSeamless(t) {
     audio?.startEverestKeynoteBgm?.();
   }
 
-  if (state.audioOn && !state.orbitalWelcomeStarted && !state.everestWelcomeStarted) {
+  // Trigger Cue 0 ("Welcome to Organ Cloud 2.0") right as Layer 01 Exosphere opens!
+  if (state.audioOn) {
     state.everestWelcomeStarted = true;
-    audio?.startEverestWelcomeNarration?.();
+    uiCache.audioCueIdx = 0;
+    audio?.triggerCinemaLayerCue?.(0, { force: true });
   }
 
   syncAutoFlyBtn();
@@ -1906,6 +1925,8 @@ function replayFullFlight() {
   state.impactPulse = 0.0;
   state.impactShock = 0.0;
   state.cutFlash = 0.0;
+  uiCache.audioCueIdx = -1;
+  audio?.resetCinemaLayerCues?.();
   setScreenMistOpacity(0.0);
   setSeamlessDissolveVisual(0.0, 0.0, 0.0);
   setImpactFlashOpacity(0.0);
@@ -2097,6 +2118,8 @@ function bindEvents() {
       if (Number.isFinite(jump)) {
         state.targetProgress = clamp01(jump);
         state.autoFly = jump < 0.96;
+        uiCache.audioCueIdx = -1;
+        audio?.resetCinemaLayerCues?.();
         syncAutoFlyBtn();
       }
     });
@@ -2381,6 +2404,21 @@ function animateLoop(nowMs) {
   state.scrollVel = Math.abs(state.progress - prevP) / Math.max(0.001, dt);
 
   const p = state.progress;
+
+  // Synchronize 24kHz AI Narration Cues 1:1 with the 5 Atmospheric 3D Titles & Diamond Heart
+  if (state.audioOn && p < 0.88) {
+    let targetCue = -1;
+    for (let c = CINEMA_AUDIO_CUE_THRESHOLDS.length - 1; c >= 0; c--) {
+      if (p >= CINEMA_AUDIO_CUE_THRESHOLDS[c]) {
+        targetCue = c;
+        break;
+      }
+    }
+    if (targetCue >= 0 && targetCue !== uiCache.audioCueIdx) {
+      uiCache.audioCueIdx = targetCue;
+      audio?.triggerCinemaLayerCue?.(targetCue);
+    }
+  }
 
   const cinemaFrame = camDirector.updateCinemaFrame({
     dt,
