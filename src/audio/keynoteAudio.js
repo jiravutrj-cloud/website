@@ -66,12 +66,12 @@ const PROLOGUE_VOICE = {
   th: {
     file: '',
     text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
-    style: 'Warm, poetic, calm Thai female documentary narrator voice, unhurried cinematic storytelling with gentle reverence and pride'
+    style: 'World-class Apple Keynote opening film narrator, warm prestigious Thai female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
   },
   en: {
     file: '',
     text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
-    style: 'Warm, poetic, calm female documentary narrator voice, unhurried cinematic storytelling with gentle reverence and pride'
+    style: 'World-class Apple Keynote opening film narrator, warm prestigious female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
   }
 };
 
@@ -79,100 +79,99 @@ const PROLOGUE_VOICE = {
 const ORBITAL_BRIDGE_VOICE = {
   th: {
     file: '',
-    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด แสงแห่งองค์ความรู้พร้อมเชื่อมโยงจากวงโคจรอวกาศ กลับสู่หัวใจของทุกคน',
-    style: 'Inspiring, warm, cinematic Thai female keynote presenter voice, poised and uplifting'
+    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    style: 'World-class Apple Keynote global stage presenter, visionary confident Thai female voice, crisp studio articulation, inspiring upward momentum and refined elegance'
   },
   en: {
     file: '',
-    text: 'And today, in 2027, the light of medical knowledge connects from orbit back to every heart.',
-    style: 'Inspiring, warm, cinematic female keynote presenter voice, poised and uplifting'
+    text: 'And today, in 2027, continuing our legacy as Thailand’s first, the light of medical knowledge connects across orbit, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.',
+    style: 'World-class Apple Keynote global stage presenter, visionary confident female voice, crisp studio articulation, inspiring upward momentum and refined elegance'
   }
 };
 
 // Exact Cue-Synced Narration for the 5 Atmospheric 3D Titles + Diamond Heart
-// (ZERO copyright, ZERO innovation, ZERO intellectual property phrasing!)
+// (Apple Keynote World Stage vocal direction • ZERO copyright/IP phrasing)
 const CINEMA_LAYER_CUES = {
   th: [
     {
       id: 'cue_0_organ_cloud',
       pTrigger: 0.004,
-      text: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ',
-      style: 'Warm, welcoming, prestigious Thai female Apple Keynote presenter voice, clear and friendly'
+      text: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์',
+      style: 'World-class Apple Keynote world premiere reveal voice, charismatic warm Thai female presenter, crisp studio presence, welcoming and iconic'
     },
     {
       id: 'cue_1_website',
       pTrigger: 0.145,
-      text: 'เว็บไซต์ศูนย์รวมองค์ความรู้ด้านการบริจาคและปลูกถ่ายอวัยวะ พร้อมอีเลิร์นนิง ยี่สิบบทเรียน และผู้ช่วยเอไอน้องน้ำ',
-      style: 'Clear, engaging Thai female presenter voice, smooth natural pacing'
+      text: 'ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ',
+      style: 'World-class Apple Keynote product showcase voice, polished clear Thai female presenter, effortless poise and warm clarity'
     },
     {
       id: 'cue_2_anatomy',
       pTrigger: 0.285,
-      text: 'สำรวจกายวิภาคสามมิติเสมือนจริง ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ทางการแพทย์อย่างลึกซึ้ง',
-      style: 'Clear, engaging Thai female presenter voice, smooth natural pacing'
+      text: 'สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ ความสำคัญอย่างลึกซึ้ง',
+      style: 'World-class Apple Keynote innovation showcase voice, articulate awe-inspired Thai female presenter, smooth natural pacing with studio warmth'
     },
     {
       id: 'cue_3_ai_skill_lab',
       pTrigger: 0.425,
-      text: 'ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ',
-      style: 'Clear, confident Thai female presenter voice, modern educational tone'
+      text: 'ระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ',
+      style: 'World-class Apple Keynote AI feature presenter, confident modern Thai female voice, crisp energetic clarity and approachable authority'
     },
     {
       id: 'cue_4_program',
       pTrigger: 0.560,
-      text: 'ติดตามกำหนดการประชุมวิชาการ และโครงการพัฒนาเครือข่ายการปลูกถ่ายอวัยวะระดับประเทศ',
-      style: 'Clear, inspiring Thai female presenter voice, warm cadence'
+      text: 'ท่านสามารถติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี',
+      style: 'World-class Apple Keynote presenter voice, gracious clear Thai female host, smooth refined cadence and welcoming warmth'
     },
     {
       id: 'cue_5_gift_of_life',
       pTrigger: 0.708,
-      text: 'หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต สืบสานความหวังแห่งการให้ ตั้งแต่ปี 1989 สู่ปี 2027 เพื่อการศึกษาและสาธารณประโยชน์ค่ะ',
-      style: 'Heartfelt, warm, inspiring Thai female keynote closing voice, gentle emotional resonance'
+      text: 'การบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ เพราะหนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอบคุณค่ะ',
+      style: 'World-class Apple Keynote emotional finale voice, deeply heartfelt sincere Thai female speaker, gentle inspiring warmth, luminous closing cadence'
     }
   ],
   en: [
     {
       id: 'cue_0_organ_cloud',
       pTrigger: 0.004,
-      text: 'Welcome to Organ Cloud two point zero, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
-      style: 'Warm, welcoming, prestigious female Apple Keynote presenter voice, clear and friendly'
+      text: 'Welcome to Organ Cloud two point zero.',
+      style: 'World-class Apple Keynote world premiere reveal voice, charismatic warm female presenter, crisp studio presence, welcoming and iconic'
     },
     {
       id: 'cue_1_website',
       pTrigger: 0.145,
-      text: 'Our official website gathers organ donation knowledge, twenty e-Learning lessons, and our AI assistant Nong Nam.',
-      style: 'Clear, engaging female presenter voice, smooth natural pacing'
+      text: 'Your central hub for organ donation and transplantation knowledge.',
+      style: 'World-class Apple Keynote product showcase voice, polished clear female presenter, effortless poise and warm clarity'
     },
     {
       id: 'cue_2_anatomy',
       pTrigger: 0.285,
-      text: 'Explore interactive three-dimensional anatomy across all eight vital organs for deeper medical learning.',
-      style: 'Clear, engaging female presenter voice, smooth natural pacing'
+      text: 'Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding.',
+      style: 'World-class Apple Keynote innovation showcase voice, articulate awe-inspired female presenter, smooth natural pacing with studio warmth'
     },
     {
       id: 'cue_3_ai_skill_lab',
       pTrigger: 0.425,
-      text: 'Practice real-world communication and clinical simulations inside the AI Skill Lab.',
-      style: 'Clear, confident female presenter voice, modern educational tone'
+      text: 'An e-Learning platform to practice communication and real-world clinical simulations inside the AI Skill Lab.',
+      style: 'World-class Apple Keynote AI feature presenter, confident modern female voice, crisp energetic clarity and approachable authority'
     },
     {
       id: 'cue_4_program',
       pTrigger: 0.560,
-      text: 'Follow national academic conferences and nationwide organ transplantation network programs.',
-      style: 'Clear, inspiring female presenter voice, warm cadence'
+      text: 'Follow our annual academic conferences and continuing medical training programs.',
+      style: 'World-class Apple Keynote presenter voice, gracious clear female host, smooth refined cadence and welcoming warmth'
     },
     {
       id: 'cue_5_gift_of_life',
       pTrigger: 0.708,
-      text: 'One donor can save up to eight lives, carrying forward the gift of life from 1989 to 2027, for education and public benefit.',
-      style: 'Heartfelt, warm, inspiring female keynote closing voice, gentle emotional resonance'
+      text: 'Organ donation is a profound act of generosity—because one donor can give a second chance at life to up to eight people. Thank you.',
+      style: 'World-class Apple Keynote emotional finale voice, deeply heartfelt sincere female speaker, gentle inspiring warmth, luminous closing cadence'
     }
   ]
 };
 
 /**
- * Enforces exact studio pronunciation of "organ cloud 2.0" as
- * "ออร์แกน คลาวด์ สองจุดศูนย์" (Thai) or "Organ Cloud two point zero" (English)
+ * Enforces exact studio pronunciation of "organ cloud 2.0" and "ที่ 1"
  * across every Gemini 24kHz TTS segment.
  */
 function normalizeTtsPronunciation(rawText, lang = 'th') {
@@ -186,6 +185,7 @@ function normalizeTtsPronunciation(rawText, lang = 'th') {
   return txt
     .replace(/organ\s*cloud\s*2\.0/gi, 'ออร์แกน คลาวด์ สองจุดศูนย์')
     .replace(/ออร์แกน\s*คลาวด์\s*2\.0/gi, 'ออร์แกน คลาวด์ สองจุดศูนย์')
+    .replace(/ที่\s*1(?![0-9])/g, 'ที่หนึ่ง')
     .replace(/\b2\.0\b/g, 'สองจุดศูนย์');
 }
 
