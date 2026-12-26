@@ -2552,11 +2552,13 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   userHalo.position.y = 0.25;
   userHubGroup.add(userHalo);
 
+  // Terminate subterranean 1,550 nm fiber neatly inside the outer concrete foundation wall
+  // (y = 11.4, 3.1m below the pad deck) so it NEVER pierces up through the station floor or glass lab!
   const fiberCurve = new THREE.CatmullRomCurve3([
     SPACE_CONSTANTS.USER_HUB_POS.clone().add(new THREE.Vector3(0.0, 1.2, 0.0)),
-    new THREE.Vector3(-28.0, 8.6, 152.0),
-    new THREE.Vector3(-12.0, 11.4, 139.0),
-    SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(0.0, 1.4, 0.0))
+    new THREE.Vector3(-32.0, 8.2, 155.5),
+    new THREE.Vector3(-21.5, 10.2, 144.5),
+    new THREE.Vector3(-12.6, 11.4, 135.2)
   ]);
 
   const fiberTubeMats = [];
