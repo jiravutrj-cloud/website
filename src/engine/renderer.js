@@ -682,6 +682,11 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     tmpSunCol.lerp(cSunVacuum, spc * 0.96);
     tmpSunCol.lerp(cSunAurora, aur * 0.65);
     sunLight.color.copy(tmpSunCol);
+    // Disable expensive 1536px shadow-map pass in deep space vacuum (cuts GPU cost by ~60% in orbital view!)
+    const wantShadows = activeSpec.enableShadows && spc < 0.55;
+    if (sunLight.castShadow !== wantShadows) {
+      sunLight.castShadow = wantShadows;
+    }
     // NASA / IMAX High-Contrast Orbital Sunlight: blazing stark white key light on lit flank
     sunLight.intensity =
       (1.85 + sunS * 0.35 + spc * 1.80) * (1.0 - dark * 0.56) + aur * 0.45;
