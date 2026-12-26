@@ -2708,6 +2708,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     mesh.position.copy(pos);
     mesh.lookAt(dataCenterPos);
     spaceGroup.add(mesh);
+    return { mesh, basePos: pos.clone(), phase: idx * 1.9 };
+  });
+
   // Non-blocking optional NASA / Sketchfab .GLB asset swap hook (zero overhead if unconfigured)
   tryAttachOptionalGlbAssets({
     ogsHost: heroOgs.ogsGroup,
@@ -2909,6 +2912,11 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const mTail = clamp01(meteorTail);
     const pProg = clamp01(plungeProgress);
     const retPow = clamp01(Math.max(returnBeamPower, pProg * 0.92, mTail * 0.65));
+
+    const camY = cameraPos ? cameraPos.y : 20.0;
+    const groundVis = sf * (1.0 - clamp01((camY - 98.0) / 30.0)) * (1.0 - clamp01(pProg * 2.5));
+    spaceGroup.scale.setScalar(sf > 0.005 ? 1.0 : 0.0001);
+    groundGroup.scale.setScalar(groundVis > 0.005 ? 1.0 : 0.0001);
 
     // 1. Altitude-Gated Astrophysical Earth 8K, Moon, Sun, Galaxy & Orbiting Satellites
     const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
