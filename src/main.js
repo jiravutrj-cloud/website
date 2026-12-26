@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:25';
-const MODULE_CACHE_VER = '?v=20261226-0920';
+const BUILD_TAG = 'BUILD 19:30';
+const MODULE_CACHE_VER = '?v=20261226-0945';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -1299,14 +1299,14 @@ function openIpModal() {
     : 'เครดิตสื่อสาธารณะ ข้อมูลภูมิสารสนเทศ และโอเพนซอร์สภายนอก';
   const creditsList = isEn
     ? [
-        '<strong>NASA 3D Resources (Public Domain):</strong> 3D spacecraft models (TDRS, Gateway Lunar Space Station, Landsat 8) courtesy of NASA (science.nasa.gov). Use does not imply NASA endorsement, sponsorship, or affiliation.',
+        '<strong>NASA 3D Resources (Public Domain):</strong> 3D spacecraft &amp; planetary models (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8, Earth, Moon) courtesy of NASA (science.nasa.gov). Use does not imply NASA endorsement, sponsorship, or affiliation.',
         '<strong>Esri World Imagery &amp; AWS Open Data Terrarium DEM:</strong> Himalayan satellite imagery courtesy of Esri; elevation tiles via Mapzen / AWS Terrarium (SRTM, GMTED, USGS, NASA).',
         '<strong>Open-Source Engines &amp; Audio:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT).',
         '<strong>Typography (Google Fonts / SIL OFL 1.1):</strong> Anuphan (Cadson Demak), Montserrat, Inter, JetBrains Mono.',
         '<strong>Voice Synthesis:</strong> Bilingual studio narration powered by Google Gemini TTS.'
       ]
     : [
-        '<strong>NASA 3D Resources (สาธารณสมบัติ / Public Domain):</strong> โมเดลยานอวกาศ 3 มิติ (TDRS, Gateway Lunar Space Station, Landsat 8) จาก NASA (science.nasa.gov) การนำมาใช้มิได้สื่อถึงการรับรอง การสนับสนุน หรือความเชื่อมโยงอย่างเป็นทางการจาก NASA',
+        '<strong>NASA 3D Resources (สาธารณสมบัติ / Public Domain):</strong> โมเดลยานอวกาศและดาวเคราะห์ 3 มิติ (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8, โลก และดวงจันทร์) จาก NASA (science.nasa.gov) การนำมาใช้มิได้สื่อถึงการรับรอง การสนับสนุน หรือความเชื่อมโยงอย่างเป็นทางการจาก NASA',
         '<strong>Esri World Imagery และ AWS Terrarium DEM:</strong> ภาพถ่ายดาวเทียมเทือกเขาหิมาลัยจาก Esri และข้อมูลระดับความสูงจาก Mapzen / AWS Open Data (SRTM, GMTED, USGS, NASA)',
         '<strong>ซอฟต์แวร์โอเพนซอร์ส 3 มิติและเสียง:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT)',
         '<strong>แบบอักษร (Google Fonts / SIL OFL 1.1):</strong> Anuphan (Cadson Demak), Montserrat, Inter, JetBrains Mono',
@@ -1827,11 +1827,10 @@ function enterHimalayanCinemaSeamless(t) {
     audio?.startEverestKeynoteBgm?.();
   }
 
-  // Trigger Cue 0 ("Welcome to Organ Cloud 2.0") right as Layer 01 Exosphere opens!
-  if (state.audioOn) {
+  // Keep continuous unified narration playing seamlessly without interrupting it!
+  if (state.audioOn && !state.orbitalWelcomeStarted && !state.everestWelcomeStarted) {
     state.everestWelcomeStarted = true;
-    uiCache.audioCueIdx = 0;
-    audio?.triggerCinemaLayerCue?.(0, { force: true });
+    audio?.startEverestWelcomeNarration?.();
   }
 
   syncAutoFlyBtn();
@@ -2289,7 +2288,7 @@ function animateLoop(nowMs) {
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
     updateFsoLaunchTelemetry(takeoffData.takeoffStage, u);
 
-    if (u >= 0.36 && !state.orbitalWelcomeStarted && state.audioOn) {
+    if (u >= 0.44 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
@@ -2404,21 +2403,6 @@ function animateLoop(nowMs) {
   state.scrollVel = Math.abs(state.progress - prevP) / Math.max(0.001, dt);
 
   const p = state.progress;
-
-  // Synchronize 24kHz AI Narration Cues 1:1 with the 5 Atmospheric 3D Titles & Diamond Heart
-  if (state.audioOn && p < 0.88) {
-    let targetCue = -1;
-    for (let c = CINEMA_AUDIO_CUE_THRESHOLDS.length - 1; c >= 0; c--) {
-      if (p >= CINEMA_AUDIO_CUE_THRESHOLDS[c]) {
-        targetCue = c;
-        break;
-      }
-    }
-    if (targetCue >= 0 && targetCue !== uiCache.audioCueIdx) {
-      uiCache.audioCueIdx = targetCue;
-      audio?.triggerCinemaLayerCue?.(targetCue);
-    }
-  }
 
   const cinemaFrame = camDirector.updateCinemaFrame({
     dt,
