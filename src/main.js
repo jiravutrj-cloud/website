@@ -47,10 +47,10 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:40';
-const MODULE_CACHE_VER = '?v=20261226-1100';
+const BUILD_TAG = 'BUILD 19:45';
+const MODULE_CACHE_VER = '?v=20261226-1120';
 const PAPER_PROLOGUE_DURATION = 10.6;
-const ORBITAL_TAKEOFF_DURATION = 34.0;
+const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
 // Rich Bilingual Fallbacks for Official Rajavithi Portals (ensures card copy is never blank!)
 const PORTAL_FALLBACK_COPY = Object.freeze([
@@ -1299,7 +1299,8 @@ function openIpModal() {
     : 'เครดิตสื่อสาธารณะ ข้อมูลภูมิสารสนเทศ และโอเพนซอร์สภายนอก';
   const creditsList = isEn
     ? [
-        '<strong>NASA 3D Resources (Public Domain):</strong> 3D spacecraft &amp; planetary models (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8, Earth, Moon) courtesy of NASA (science.nasa.gov). Use does not imply NASA endorsement, sponsorship, or affiliation.',
+        '<strong>NASA 3D Resources (Public Domain):</strong> 3D spacecraft models (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8) courtesy of NASA (science.nasa.gov). Use does not imply NASA endorsement, sponsorship, or affiliation.',
+        '<strong>Celestial 3D Models (CC BY 4.0):</strong> "Earth 8K" &amp; "Galaxy Collision 2 - Milky Way x Andromeda" by ADITYA 3D; "Moon" by Akshat; "Sun" by SebastianSosnowski (Sketchfab), licensed under Creative Commons Attribution 4.0.',
         '<strong>Ground Observatory 3D Model (CC BY-SA 4.0):</strong> "Observatory Telescope" by 不修仙众人类 (Sketchfab), optimized for real-time WebGPU rendering and licensed under Creative Commons Attribution-ShareAlike 4.0.',
         '<strong>Esri World Imagery &amp; AWS Open Data Terrarium DEM:</strong> Himalayan satellite imagery courtesy of Esri; elevation tiles via Mapzen / AWS Terrarium (SRTM, GMTED, USGS, NASA).',
         '<strong>Open-Source Engines &amp; Audio:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT).',
@@ -1307,7 +1308,8 @@ function openIpModal() {
         '<strong>Voice Synthesis:</strong> Bilingual studio narration powered by Google Gemini TTS.'
       ]
     : [
-        '<strong>NASA 3D Resources (สาธารณสมบัติ / Public Domain):</strong> โมเดลยานอวกาศและดาวเคราะห์ 3 มิติ (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8, โลก และดวงจันทร์) จาก NASA (science.nasa.gov) การนำมาใช้มิได้สื่อถึงการรับรอง การสนับสนุน หรือความเชื่อมโยงอย่างเป็นทางการจาก NASA',
+        '<strong>NASA 3D Resources (สาธารณสมบัติ / Public Domain):</strong> โมเดลยานอวกาศ 3 มิติ (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8) จาก NASA (science.nasa.gov) การนำมาใช้มิได้สื่อถึงการรับรอง การสนับสนุน หรือความเชื่อมโยงอย่างเป็นทางการจาก NASA',
+        '<strong>โมเดลวัตถุท้องฟ้า 3 มิติ (CC BY 4.0):</strong> "Earth 8K" และ "Galaxy Collision 2 - Milky Way x Andromeda" โดย ADITYA 3D; "Moon" โดย Akshat; "Sun" โดย SebastianSosnowski (Sketchfab) ภายใต้สัญญาอนุญาต Creative Commons Attribution 4.0',
         '<strong>โมเดลหอดูดาวภาคพื้นดิน (CC BY-SA 4.0):</strong> "Observatory Telescope" โดย 不修仙众人类 (Sketchfab) ปรับแต่งเพื่อการแสดงผล WebGPU ภายใต้สัญญาอนุญาต Creative Commons Attribution-ShareAlike 4.0',
         '<strong>Esri World Imagery และ AWS Terrarium DEM:</strong> ภาพถ่ายดาวเทียมเทือกเขาหิมาลัยจาก Esri และข้อมูลระดับความสูงจาก Mapzen / AWS Open Data (SRTM, GMTED, USGS, NASA)',
         '<strong>ซอฟต์แวร์โอเพนซอร์ส 3 มิติและเสียง:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT)',
@@ -2290,12 +2292,12 @@ function animateLoop(nowMs) {
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
     updateFsoLaunchTelemetry(takeoffData.takeoffStage, u);
 
-    if (u >= 0.44 && !state.orbitalWelcomeStarted && state.audioOn) {
+    if (u >= 0.42 && !state.orbitalWelcomeStarted && state.audioOn) {
       state.orbitalWelcomeStarted = true;
       audio?.startOrbital2027AndLegacyNarration?.();
     }
 
-    if (u >= 0.84 && !state.everestBgmStarted && state.audioOn) {
+    if (u >= 0.86 && !state.everestBgmStarted && state.audioOn) {
       state.everestBgmStarted = true;
       audio?.startEverestKeynoteBgm?.();
     }
@@ -2351,7 +2353,7 @@ function animateLoop(nowMs) {
     //   Stages 1–2 -> Embedded Alpine OGS Observatory & Adaptive Optics Lab
     //   Stages 3–4 -> LEO Gateway Satellite & ISS-Class Space Data Center
     //   Stage 5    -> 29.25° Grazing Optical Return Beam
-    const lightFocusPos = u < 0.745 ? camDirector.currentLookPos : takeoffData.dronePos;
+    const lightFocusPos = u < 0.780 ? camDirector.currentLookPos : takeoffData.dronePos;
 
     engine.updateActLighting({
       dronePos: lightFocusPos,
