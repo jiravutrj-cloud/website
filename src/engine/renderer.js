@@ -393,8 +393,8 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   scene.background = new THREE.Color(0x040914);
 
   const initFov = getResponsiveFov(40, hostEl);
-  const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.1, 1200);
-  const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 1200);
+  const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.1, 2600);
+  const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 2600);
 
   const configureRenderer = (r) => {
     r.setPixelRatio(effectiveDpr);
