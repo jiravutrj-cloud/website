@@ -27,9 +27,6 @@ const PROLOGUE_SCORE_CHORDS = [
   { pad: ['G2', 'D3', 'F#3', 'B3'], notes: ['B3', 'D4', 'G4', 'A4'] }
 ];
 
-// Exciting 128 BPM Festival / Progressive Space EDM Progression (Am -> F -> C -> G)
-const ORBITAL_EDM_CHORDS = [
-  {
 // Slowed Dark Space Phonk / Brazilian Funk 2026 Progression (108 BPM • F Minor Phrygian)
 // Inspired by heavy slowed Phonk/Funk energy: saturated 808 glides + iconic Phonk Cowbell + Funk bounce
 const ORBITAL_PHONK_CHORDS = [
@@ -321,6 +318,90 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         } catch (__) {}
       }
     }
+  }
+
+  // --------------------------------------------------------------------------
+  // 4A-1. 1989 POETIC PIANO & WARM PAD UNDERSCORE (PAPER AIRPLANE PROLOGUE)
+  // --------------------------------------------------------------------------
+  function ensurePrologueScoreSynth() {
+    if (prologueScoreRig) return true;
+    const ToneLib = window.Tone;
+    if (!ToneLib) return false;
+    try {
+      prologueScoreGain = new ToneLib.Gain(0.0001).toDestination();
+      const reverb = new ToneLib.JCReverb({ roomSize: 0.72, wet: 0.42 }).connect(prologueScoreGain);
+      const pad = new ToneLib.PolySynth(ToneLib.Synth, {
+        maxPolyphony: 6,
+        oscillator: { type: 'sine' },
+        envelope: { attack: 0.85, decay: 0.45, sustain: 0.72, release: 1.8 }
+      }).connect(reverb);
+      const piano = new ToneLib.PolySynth(ToneLib.Synth, {
+        maxPolyphony: 6,
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.015, decay: 0.55, sustain: 0.14, release: 1.25 }
+      }).connect(reverb);
+      prologueScoreRig = { pad, piano };
+      return true;
+    } catch (_) {
+      prologueScoreRig = null;
+      return false;
+    }
+  }
+
+  async function startPrologueCinemaBed() {
+    const ToneLib = window.Tone;
+    if (!ToneLib) return;
+    try {
+      await ToneLib.start();
+      if (!ensurePrologueScoreSynth()) return;
+
+      ToneLib.Transport.bpm.value = 76;
+      if (prologueSeqId === null) {
+        prologueStep = 0;
+        prologueBar = 0;
+        prologueSeqId = ToneLib.Transport.scheduleRepeat((time) => {
+          const s = prologueStep;
+          const b = prologueBar;
+          const ch = PROLOGUE_SCORE_CHORDS[b % PROLOGUE_SCORE_CHORDS.length];
+          if (s === 0) {
+            prologueScoreRig.pad.triggerAttackRelease(ch.pad, '1m', time, 0.24);
+          }
+          if (s % 4 === 0) {
+            const n = ch.notes[Math.floor(s / 4) % ch.notes.length];
+            prologueScoreRig.piano.triggerAttackRelease(n, '4n', time, 0.34);
+          }
+          prologueStep = (s + 1) % 16;
+          if (prologueStep === 0) prologueBar += 1;
+        }, '16n');
+      }
+
+      if (prologueScoreGain) {
+        prologueScoreGain.gain.cancelScheduledValues(ToneLib.now());
+        prologueScoreGain.gain.setValueAtTime(
+          Math.max(0.0001, prologueScoreGain.gain.value || 0.0001),
+          ToneLib.now()
+        );
+        prologueScoreGain.gain.rampTo(prologuePlaying ? 0.18 : 0.30, 1.1);
+      }
+      if (ToneLib.Transport.state !== 'started') {
+        ToneLib.Transport.start('+0.04');
+      }
+      prologueScoreActive = true;
+    } catch (_) {}
+  }
+
+  function stopPrologueCinemaBed(fadeSec = 0.65) {
+    prologueScoreActive = false;
+    try {
+      const ToneLib = window.Tone;
+      if (prologueScoreGain) {
+        prologueScoreGain.gain.rampTo(0.0001, Math.max(0.05, fadeSec));
+      }
+      if (ToneLib && prologueSeqId !== null) {
+        ToneLib.Transport.clear(prologueSeqId);
+        prologueSeqId = null;
+      }
+    } catch (_) {}
   }
 
   // --------------------------------------------------------------------------
