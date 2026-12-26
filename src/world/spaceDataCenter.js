@@ -883,7 +883,6 @@ function createCrateredMoonFallbackMaps() {
 
   return { map, bumpMap };
 }
-}
 
 // ============================================================================
 // 3. 4-LAYER VOLUMETRIC TSL LASER ENERGY STACK (ZERO HARD PLASTIC CYLINDERS!)
@@ -2736,6 +2735,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     rayleighBundle.mat
   );
   earthGroup.add(rayleighShell);
+
+  const realEarthGlbHost = new THREE.Group();
+  earthGroup.add(realEarthGlbHost);
 
   // Real Moon (moon.glb) positioned cleanly inside frame (zero edge distortion!) with Cratered Fallback
   const moonGroup = new THREE.Group();
