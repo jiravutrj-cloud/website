@@ -2879,6 +2879,24 @@ export function createEverestWorld({ scene, glowTex, state }) {
           paperAlignDummy.quaternion,
           1.0 - Math.exp(-safeDt * 8.5)
         );
+      }
+    } else {
+      paperGroup.scale.setScalar(0.0001);
+      paperPoseInitialized = false;
+    }
+
+    const climbEnv = prologueData ? clamp01(0.35 + (prologueData.soarProgress || 0.0) * 0.65) : 0.4;
+    const updraftPow = prologueData
+      ? clamp01(Math.max(prologueData.blizzardIntensity || 0.0, (prologueData.soarProgress || 0.0) * 0.92))
+      : 0.0;
+
+    prologueCloudGroup.scale.setScalar(1.0);
+    for (let c = 0; c < prologueClouds.length; c++) {
+      const pc = prologueClouds[c];
+      pc.sp.position.x = pc.baseX + Math.sin(t * 0.25 + pc.phase) * 3.5;
+      pc.mat.opacity = clamp01(0.28 + climbEnv * 0.28);
+    }
+
     // Drive 2-Layer IMAX Volumetric Himalayan Blizzard (Swirling Spindrift Mist + Tumbling Bokeh Flurries!)
     if (updraftPow > 0.04 && cameraPos) {
       const centerPos = prologueData.paperPos || cameraPos;
