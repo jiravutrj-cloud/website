@@ -2055,7 +2055,8 @@ async function tryAttachOptionalGlbAssets({
         const starColors = [];
         const tmpP = new THREE.Vector3();
         const tmpC = new THREE.Color();
-        const maxStars = isMobile ? 2800 : 7500;
+        // Balanced star budget for locked 60–120 FPS (eliminates additive overdraw stutter!)
+        const maxStars = isMobile ? 1200 : 2600;
 
         let totalVerts = 0;
         pointNodes.forEach((pn) => {
@@ -2094,12 +2095,12 @@ async function tryAttachOptionalGlbAssets({
           const maxDim = Math.max(0.001, size.x, size.y, size.z);
           const normScale = targetSpec.targetSpan / maxDim;
 
-          const starGeo = new THREE.PlaneGeometry(1.75, 1.75);
+          const starGeo = new THREE.PlaneGeometry(1.32, 1.32);
           const starMat = new THREE.MeshBasicMaterial({
             map: glowTex || null,
             color: 0xffffff,
             transparent: true,
-            opacity: 0.84,
+            opacity: 0.86,
             blending: THREE.AdditiveBlending,
             side: THREE.DoubleSide,
             depthWrite: false,
@@ -2205,8 +2206,10 @@ async function tryAttachOptionalGlbAssets({
             }
           });
         } else {
-          node.castShadow = true;
-          node.receiveShadow = true;
+          // Only ground OGS casts shadows; disable shadow casting on orbital spacecraft GLBs to eliminate space stutter!
+          const isGroundStructure = Boolean(targetSpec.snapBottomToGround);
+          node.castShadow = isGroundStructure;
+          node.receiveShadow = isGroundStructure;
         }
       });
 
@@ -3011,9 +3014,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     groundGroup.scale.setScalar(groundVis > 0.005 ? 1.0 : 0.0001);
 
     // 1. Altitude-Gated Astrophysical Earth 8K, IMAX Galaxy & Orbiting Satellites
+    // Keep .visible = true (using scale 0.0001) so WebGPU never stalls recompiling on altitude crossing!
     const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
-    earthGroup.visible = earthVis > 0.01;
-    galaxyGroup.visible = earthVis > 0.01;
+    earthGroup.visible = true;
+    galaxyGroup.visible = true;
     earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     galaxyGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     if (earthVis > 0.01) {
