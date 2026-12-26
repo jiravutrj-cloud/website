@@ -1097,40 +1097,13 @@ function buildEmbeddedAlpinePadDetails({ matSteel, matDarkIron, matConcreteWall 
     detGroup.add(buttress);
   }
 
-  // Organic Alpine Granite Boulders & Wind-Blown Snowdrift Mounds seamlessly bridging pad -> terrain!
-  const matBoulder = new THREE.MeshStandardMaterial({
-    color: 0x3b4758,
-    roughness: 0.94,
-    metalness: 0.04,
-    flatShading: true
-  });
-  const matSnowdrift = new THREE.MeshStandardMaterial({
-    color: 0xdce8f6,
-    roughness: 0.86,
-    metalness: 0.02
-  });
-
-  for (let b = 0; b < 22; b++) {
-    const a = (b / 22) * Math.PI * 2.0 + spaceHash2D(b, 1.7) * 0.22;
-    const r = 18.6 + spaceHash2D(b, 3.3) * 3.8;
-    const isSnow = b % 2 === 0;
-    const rock = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(isSnow ? 2.4 : 1.5, 1),
-      isSnow ? matSnowdrift : matBoulder
-    );
-    rock.position.set(
-      Math.cos(a) * r,
-      -0.85 - spaceHash2D(b, 5.1) * 0.7,
-      Math.sin(a) * r
-    );
-    rock.scale.set(
-      1.2 + spaceHash2D(b, 6.2) * 1.1,
-      0.42 + spaceHash2D(b, 7.8) * 0.45,
-      1.1 + spaceHash2D(b, 9.1) * 0.9
-    );
-    rock.rotation.set(spaceHash2D(b, 2.2) * 0.5, a, spaceHash2D(b, 4.4) * 0.4);
-    detGroup.add(rock);
-  }
+  // Low Angular Concrete & Granite Foundation Skirt (replaces floating egg-shaped snow blobs!)
+  const foundationSkirt = new THREE.Mesh(
+    new THREE.CylinderGeometry(18.6, 21.8, 3.2, 16),
+    matConcreteWall
+  );
+  foundationSkirt.position.y = -2.1;
+  detGroup.add(foundationSkirt);
 
   // Industrial Steel Perimeter Safety Railing & Hazard Stanchions around the OGS Deck
   const railTop = new THREE.Mesh(new THREE.TorusGeometry(17.7, 0.06, 8, 56), matSteel);
@@ -2142,12 +2115,12 @@ async function tryAttachOptionalGlbAssets({
           const maxDim = Math.max(0.001, size.x, size.y, size.z);
           const normScale = targetSpec.targetSpan / maxDim;
 
-          const starGeo = new THREE.PlaneGeometry(3.2, 3.2);
+          const starGeo = new THREE.PlaneGeometry(1.15, 1.15);
           const starMat = new THREE.MeshBasicMaterial({
             map: glowTex || null,
             color: 0xffffff,
             transparent: true,
-            opacity: 0.86,
+            opacity: 0.56,
             blending: THREE.AdditiveBlending,
             side: THREE.DoubleSide,
             depthWrite: false,
@@ -2164,14 +2137,14 @@ async function tryAttachOptionalGlbAssets({
               (starPositions[i * 3 + 2] - center.z) * normScale
             );
             dummy.lookAt(0, 0, 260);
-            const sc = 0.45 + spaceHash2D(i, 4.7) * 1.65;
+            const sc = 0.32 + spaceHash2D(i, 4.7) * 0.92;
             dummy.scale.setScalar(sc);
             dummy.updateMatrix();
             inst.setMatrixAt(i, dummy.matrix);
             tmpC.setRGB(
-              Math.min(1.0, starColors[i * 3] * 1.15 + 0.12),
-              Math.min(1.0, starColors[i * 3 + 1] * 1.05 + 0.08),
-              Math.min(1.0, starColors[i * 3 + 2] * 1.25 + 0.16)
+              Math.min(1.0, starColors[i * 3] * 1.12 + 0.10),
+              Math.min(1.0, starColors[i * 3 + 1] * 1.02 + 0.06),
+              Math.min(1.0, starColors[i * 3 + 2] * 1.24 + 0.14)
             );
             inst.setColorAt(i, tmpC);
           }
@@ -2225,29 +2198,52 @@ async function tryAttachOptionalGlbAssets({
             }
           });
         } else if (targetSpec.kind === 'planet') {
-          // Earth 8K & Moon: crisp astrophysical Sun-driven Day/Night terminator (no self-shadow artifacts)
+          // Earth 8K & Moon: crisp astrophysical Sun-driven Day/Night terminator (matte lunar regolith!)
           node.castShadow = false;
           node.receiveShadow = false;
           mats.forEach((m) => {
             if (!m) return;
             m.fog = false;
             if (typeof m.envMapIntensity === 'number') {
-              m.envMapIntensity = 0.22;
+              m.envMapIntensity = 0.08;
+            }
+            if (typeof m.roughness === 'number' && targetSpec.targetSpan < 100.0) {
+              m.roughness = Math.max(m.roughness, 0.92);
             }
           });
         } else {
-          // Spacecraft & OGS Observatory: full PBR specular & shadows
-          node.castShadow = true;
-          node.receiveShadow = true;
-          mats.forEach((m) => {
-            if (m && typeof m.envMapIntensity === 'number') {
-              m.envMapIntensity = Math.max(m.envMapIntensity, 1.35);
+      let box = new THREE.Box3().setFromObject(model);
+      // Fix for multi-body Earth+Moon GLBs (like earth_8k.glb):
+      // Measure & center ONLY the largest primary planet sphere, hiding any distant companion moon!
+      if (targetSpec.kind === 'planet' && targetSpec.targetSpan > 150.0) {
+        const meshBoxes = [];
+        model.traverse((n) => {
+          if (n.isMesh) {
+            const mb = new THREE.Box3().setFromObject(n);
+            const ms = new THREE.Vector3();
+            mb.getSize(ms);
+            const diag = ms.length();
+            if (diag > 0.0001) meshBoxes.push({ node: n, box: mb, diag });
+          }
+        });
+        if (meshBoxes.length > 0) {
+          meshBoxes.sort((a, b) => b.diag - a.diag);
+          const primary = meshBoxes[0];
+          const primaryCenter = new THREE.Vector3();
+          primary.box.getCenter(primaryCenter);
+          const mergedEarthBox = primary.box.clone();
+          meshBoxes.forEach((item) => {
+            const c = new THREE.Vector3();
+            item.box.getCenter(c);
+            if (c.distanceTo(primaryCenter) > primary.diag * 0.85) {
+              item.node.visible = false;
+            } else {
+              mergedEarthBox.union(item.box);
             }
           });
+          box = mergedEarthBox;
         }
-      });
-
-      const box = new THREE.Box3().setFromObject(model);
+      }
       const size = new THREE.Vector3();
       const center = new THREE.Vector3();
       box.getSize(size);
@@ -2712,10 +2708,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   sunAnamorphicSprite.scale.set(290.0, 48.0, 1.0);
   sunGroup.add(sunAnamorphicSprite);
 
-  // Deep-Space Milky Way x Andromeda Galaxy Collision Backdrop (visible across 360° orbit!)
+  // Deep-Space Milky Way x Andromeda Galaxy Collision Backdrop (pushed far into deep space!)
   const galaxyGroup = new THREE.Group();
-  galaxyGroup.position.set(-140.0, 235.0, -340.0);
-  galaxyGroup.rotation.set(0.38, 0.52, -0.24);
+  galaxyGroup.position.set(-165.0, 265.0, -520.0);
+  galaxyGroup.rotation.set(0.36, 0.48, -0.22);
   galaxyGroup.scale.setScalar(0.0001);
   spaceGroup.add(galaxyGroup);
 
