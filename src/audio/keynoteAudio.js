@@ -23,22 +23,26 @@
 // Default continuous cinema score path (can be overridden via window.__COERJ_AUDIO_ASSETS.bgm)
 const DEFAULT_BGM_URL = './src/audio/leberch-space-626368.mp3';
 
-// Gemini 24kHz TTS Proxy Endpoints (tries in order, caches WAV blobs in memory)
+// Gemini 24kHz TTS Proxy Endpoints
+// หมายเหตุ: นำ URL ของ Cloudflare Worker / TTS Proxy เดิมจาก GitHub History มาวางแทนบรรทัดแรกนี้
 const TTS_PROXY_ENDPOINTS = [
+  (typeof window !== 'undefined' && window.__COERJ_TTS_ENDPOINT) || '',
   'https://coerj-tts-proxy.jiravutrj.workers.dev',
   '/api/tts'
-];
+].filter(Boolean);
 
 // 1989 Origami Paper Airplane Prologue Narration
 const PROLOGUE_VOICE = {
   th: {
     file: '',
+    voice: 'Aoede',
     text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
     style:
       'World-class Apple Keynote opening film narrator, warm prestigious Thai female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
   },
   en: {
     file: '',
+    voice: 'Aoede',
     text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
     style:
       'World-class Apple Keynote opening film narrator, warm prestigious female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
@@ -50,12 +54,14 @@ const PROLOGUE_VOICE = {
 const UNIFIED_CONTINUOUS_VOICE = {
   th: {
     file: '',
+    voice: 'Aoede',
     text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลสมัยใหม่ ส่งต่อองค์ความรู้ทางการแพทย์ให้เข้าถึงได้ทุกที่ทุกเวลา สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ เอไอ สกิล แล็บ และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ',
     style:
       'World-class Apple Keynote world premiere presenter, warm charismatic Thai female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   },
   en: {
     file: '',
+    voice: 'Aoede',
     text: 'And today, in 2027, continuing our legacy as Thailand’s first, the light of medical knowledge connects forward, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and transplantation knowledge, uniting modern digital innovation to make medical insight accessible anytime, anywhere. Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding, practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences and continuing medical training programs. Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people. We invite you now to explore our Website, AI Skill Lab, and Academic Program right from this portal. Thank you.',
     style:
       'World-class Apple Keynote world premiere presenter, warm charismatic female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
@@ -543,6 +549,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
             body: JSON.stringify({
               text: spec.text,
               lang: state.lang === 'en' ? 'en' : 'th',
+              voice: spec.voice || 'Aoede',
+              voiceName: spec.voice || 'Aoede',
               style: spec.style || ''
             })
           });
@@ -607,8 +615,21 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
       window.speechSynthesis.cancel();
       const utt = new SpeechSynthesisUtterance(String(text || ''));
-      utt.lang = lang === 'en' ? 'en-US' : 'th-TH';
-      utt.rate = 0.96;
+      const isEn = lang === 'en';
+      utt.lang = isEn ? 'en-US' : 'th-TH';
+      utt.rate = 0.94;
+      utt.pitch = 1.02;
+
+      // Pick the most natural available Neural/Online voice instead of default robotic OS voice
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length > 0) {
+        const preferred = isEn
+          ? voices.find((v) => /natural|neural|google us english|samantha|aria/i.test(v.name) && /^en/i.test(v.lang))
+          : voices.find((v) => /premwadee.*natural|premwadee|google.*ไทย|google.*th|kanya/i.test(v.name) && /^th/i.test(v.lang)) ||
+            voices.find((v) => /^th/i.test(v.lang));
+        if (preferred) utt.voice = preferred;
+      }
+
       utt.onend = () => {
         if (typeof onEnded === 'function') onEnded();
       };
