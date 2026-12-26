@@ -3008,8 +3008,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     const camY = cameraPos ? cameraPos.y : 20.0;
     const groundVis = sf * (1.0 - clamp01((camY - 98.0) / 30.0)) * (1.0 - clamp01(pProg * 2.5));
-    spaceGroup.visible = sf > 0.005;
-    groundGroup.visible = groundVis > 0.005;
+    // Keep .visible = true permanently and gate via scale(0.0001) to prevent WebGPU pipeline-rebuild stutters at seams!
+    spaceGroup.visible = true;
+    groundGroup.visible = true;
     spaceGroup.scale.setScalar(sf > 0.005 ? 1.0 : 0.0001);
     groundGroup.scale.setScalar(groundVis > 0.005 ? 1.0 : 0.0001);
 
@@ -3171,8 +3172,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   }
 
   function updateCinema() {
-    spaceGroup.visible = false;
-    groundGroup.visible = false;
+    spaceGroup.visible = true;
+    groundGroup.visible = true;
     spaceGroup.scale.setScalar(0.0001);
     groundGroup.scale.setScalar(0.0001);
   }
