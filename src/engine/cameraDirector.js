@@ -802,6 +802,8 @@ export function createCameraDirector({
       const focusY =
         156.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.y - 1.0) * arriveDc;
       const focusZ =
+        117.0 * (1.0 - arriveDc) + FSO_ANCHORS.DATA_CENTER_POS.z * arriveDc;
+
       // Graceful undulating IMAX altitude arc during the 360° revolution,
       // landing collinear with Stage 5 Port-Flank launch elevation for a zero-bump handoff!
       const elevWave = 14.0 + wideBell * 16.0 + Math.sin(s4 * Math.PI * 2.0) * 6.5;
