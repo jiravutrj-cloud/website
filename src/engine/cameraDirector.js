@@ -552,9 +552,10 @@ export function createCameraDirector({
       const labCamY = FSO_ANCHORS.AO_PAT_LAB_POS.y + 5.2 + labPhase * 2.4;
       const labCamZ = FSO_ANCHORS.AO_PAT_LAB_POS.z + Math.cos(labAng) * labRad;
 
-      const domeCamX = FSO_ANCHORS.OGS_DOME_POS.x + 8.5 + portraitT * 2.8;
-      const domeCamY = FSO_ANCHORS.OGS_DOME_POS.y + 16.5;
-      const domeCamZ = FSO_ANCHORS.OGS_DOME_POS.z + 13.8 + portraitT * 4.2;
+      // Hero Front 3/4 Framing looking straight into the open slit & telescope of ogs-observatory.glb!
+      const domeCamX = FSO_ANCHORS.OGS_DOME_POS.x + 8.8 + portraitT * 2.8;
+      const domeCamY = FSO_ANCHORS.OGS_DOME_POS.y + 11.4;
+      const domeCamZ = FSO_ANCHORS.OGS_DOME_POS.z + 16.4 + portraitT * 4.2;
 
       goalCamPos.set(
         labCamX * (1.0 - domeShift) + domeCamX * domeShift,
@@ -564,7 +565,7 @@ export function createCameraDirector({
       goalLookPos.set(
         FSO_ANCHORS.AO_PAT_LAB_POS.x * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.x * domeShift,
         (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.4) * (1.0 - domeShift) +
-          (FSO_ANCHORS.OGS_DOME_POS.y + 6.4) * domeShift,
+          (FSO_ANCHORS.OGS_DOME_POS.y + 6.8) * domeShift,
         FSO_ANCHORS.AO_PAT_LAB_POS.z * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.z * domeShift
       );
       // Slight dramatic tension tighten down to 36° right before FSO Uplink ignites!
@@ -605,38 +606,41 @@ export function createCameraDirector({
       goalFov = 36.0 + s3 * 4.0 + surgeBell * 24.5;
       camRollGoal = surgeBell * 0.062;
     } else if (u < 0.745) {
-      // STAGE 4: Gateway -> OISL Mesh -> Wide Unobstructed Space Data Center
-      //          Sweeps smoothly onto the OPEN PORT (-X) FLANK so Stage 5 NEVER clips the hull!
+      // STAGE 4: GRAND IMAX WIDE-ANGLE ORBITAL PANORAMA
+      //          Frames Earth Horizon (bottom) + Moon (top-left) + TDRS Gateway +
+      //          Space Data Center + Orbiting Satellites ALL in one breathtaking wide shot!
       takeoffStage = 'oisl_datacenter';
       const s4 = smoother01((u - 0.545) / 0.200);
 
-      const panT = smoother01(s4 / 0.58);
-      const flankSwing = smoother01((s4 - 0.62) / 0.38);
+      const panT = smoother01(s4 / 0.55);
+      const widePull = smoother01((s4 - 0.14) / 0.50);
+      const flankSwing = smoother01((s4 - 0.66) / 0.34);
 
-      // Orbit stays on the clear -X / +Z hemisphere facing both OISL link & turret
-      const orbitAng = -0.52 + s4 * 0.62 - flankSwing * 0.68; // Ends at -0.58 rad (clear west/port side!)
-      const orbitRad = 36.0 + Math.sin(s4 * Math.PI) * 10.0 + flankSwing * 8.0 + portraitT * 10.0;
+      const orbitAng = -0.38 + s4 * 0.44 - flankSwing * 0.54;
+      const orbitRad = 44.0 + widePull * 32.0 + portraitT * 14.0;
 
       const focusX =
         FSO_ANCHORS.GATEWAY_SAT_POS.x * (1.0 - panT) +
-        (FSO_ANCHORS.DATA_CENTER_POS.x - 2.0) * panT;
+        (FSO_ANCHORS.DATA_CENTER_POS.x - 16.0) * panT;
       const focusY =
-        FSO_ANCHORS.GATEWAY_SAT_POS.y * (1.0 - panT) + FSO_ANCHORS.DATA_CENTER_POS.y * panT;
+        (FSO_ANCHORS.GATEWAY_SAT_POS.y - 4.0) * (1.0 - panT) +
+        (FSO_ANCHORS.DATA_CENTER_POS.y - 8.0) * panT;
       const focusZ =
         FSO_ANCHORS.GATEWAY_SAT_POS.z * (1.0 - panT) + FSO_ANCHORS.DATA_CENTER_POS.z * panT;
 
       goalCamPos.set(
         focusX + Math.sin(orbitAng) * orbitRad,
-        focusY + 7.5 + Math.sin(s4 * Math.PI) * 4.5 + flankSwing * 7.5,
+        focusY + 11.5 + widePull * 8.5 + flankSwing * 5.0,
         focusZ + Math.cos(orbitAng) * orbitRad
       );
       goalLookPos.set(
-        focusX - flankSwing * 5.0,
-        focusY - 0.8 - flankSwing * 1.2,
-        focusZ - flankSwing * 4.0
+        focusX - widePull * 4.5 - flankSwing * 4.0,
+        focusY - 3.5 - widePull * 4.5,
+        focusZ - 8.0 - flankSwing * 4.0
       );
-      goalFov = 40.0 + flankSwing * 2.5;
-      camRollGoal = -Math.sin(s4 * Math.PI) * 0.025;
+      // Wide-Angle IMAX Orbital FOV (48° -> 52°) to capture Earth, Moon, Satellites & Data Center together!
+      goalFov = 42.0 + widePull * 10.0 - flankSwing * 4.0;
+      camRollGoal = -Math.sin(s4 * Math.PI) * 0.022;
     } else {
       // STAGE 5: ZERO-CLIP Grazing 29.25° Orbital Return Launch!
       //          Flies on the CLEAR PORT (-diveRight / West) side of the beam,
