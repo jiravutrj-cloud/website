@@ -1969,7 +1969,7 @@ async function tryAttachOptionalGlbAssets({
       fallbackUrl: null,
       host: ogsHost,
       targetSpan: cfg.ogsSize || 13.5,
-      rotOffsetY: 0.35,
+      rotOffsetY: typeof cfg.ogsRotY === 'number' ? cfg.ogsRotY : Math.PI + 0.52,
       isPlanet: false,
       snapBottomToGround: true
     },
@@ -2358,35 +2358,35 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58 })
   );
   hubGlass.position.y = 2.6;
-  userHubGroup.add(hubGlass);
+  // Real NASA Moon (moon_small.glb) framed cleanly in upper-left deep space vista (unobstructed!)
+  const moonGroup = new THREE.Group();
+  moonGroup.position.set(-72.0, 200.0, 22.0);
+  moonGroup.scale.setScalar(0.0001);
+  spaceGroup.add(moonGroup);
 
-  const userHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(6.4, 0.14, 10, 44),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.72,
-      blending: THREE.AdditiveBlending
+  const moonFallbackMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(18.5, 36, 24),
+    new THREE.MeshStandardMaterial({
+      color: 0xc8ccd4,
+      roughness: 0.94,
+      metalness: 0.02
     })
   );
-  userHalo.rotation.x = Math.PI * 0.5;
-  userHalo.position.y = 0.55;
-  userHubGroup.add(userHalo);
+  moonGroup.add(moonFallbackMesh);
 
-  // Primary & Redundant 1,550 nm Optical Fiber Backbone Curves (Medical Hub -> OGS Lab)
-  const fiberCurves = [
-    new THREE.CatmullRomCurve3([
-      SPACE_CONSTANTS.USER_HUB_POS.clone().add(new THREE.Vector3(2.8, 1.2, -2.0)),
-      new THREE.Vector3(-28.0, 8.2, 152.0),
-      new THREE.Vector3(-12.0, 11.4, 138.0),
-      SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(-2.5, 1.4, 2.2))
-    ]),
-    new THREE.CatmullRomCurve3([
-      SPACE_CONSTANTS.USER_HUB_POS.clone().add(new THREE.Vector3(3.6, 1.0, -0.4)),
-      new THREE.Vector3(-24.0, 7.8, 155.0),
-      new THREE.Vector3(-8.0, 11.2, 141.0),
-      SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(-1.2, 1.4, 3.0))
-    ])
+  const realMoonGlbHost = new THREE.Group();
+  moonGroup.add(realMoonGlbHost);
+
+  // Orbiting Satellite Constellation circling Earth along tilted LEO/MEO planes (GOES-R & Landsat 8)
+  const orbitingGroup = new THREE.Group();
+  earthGroup.add(orbitingGroup);
+
+  const orbitSpecs = [
+    { radius: earthRadius + 24.0, inclX:  0.14, inclZ: -0.18, speed:  0.072, phase:  0.22 },
+    { radius: earthRadius + 30.0, inclX: -0.22, inclZ:  0.16, speed: -0.062, phase:  0.62 },
+    { radius: earthRadius + 36.0, inclX:  0.28, inclZ:  0.22, speed:  0.055, phase: -0.32 },
+    { radius: earthRadius + 27.0, inclX: -0.12, inclZ: -0.26, speed:  0.066, phase:  1.15 },
+    { radius: earthRadius + 40.0, inclX:  0.18, inclZ:  0.10, speed: -0.048, phase: -0.78 }
   ];
 
   const fiberTubeMats = [];
@@ -2591,9 +2591,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   spaceGroup.add(orbitalDataCenter.dcGroup);
 
   const relayCoords = [
-    new THREE.Vector3(-42.0, 166.0, 92.0),
-    new THREE.Vector3(4.0, 180.0, 86.0),
-    new THREE.Vector3(54.0, 158.0, 134.0)
+    new THREE.Vector3(-42.0, 174.0, 96.0),
+    new THREE.Vector3(2.0, 192.0, 86.0),
+    new THREE.Vector3(56.0, 166.0, 128.0)
   ];
   const relayNodes = relayCoords.map((pos, idx) => {
     const mesh = buildRelayNode({ matSteel, matGoldFoil, matSolar, flareTex });
