@@ -1212,7 +1212,7 @@ export function createAeroDrone({ scene }) {
     if (initialLook) smoothLook.copy(initialLook);
     smoothBank = 0.0;
     smoothPitch = 0.0;
-    resetTrail();
+    // Keep existing trail sprites alive across the Stage 5 -> Exosphere handoff (zero contrail pop!)
   }
 
   function updateCinemaPose({
