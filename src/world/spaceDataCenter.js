@@ -797,93 +797,6 @@ function createTslRayleighLimbMaterial({ uOpacity }) {
   }
 }
 
-/**
- * Generates High-Detail Procedural Cratered Lunar Albedo + Bump Maps
- * so the Moon ALWAYS shows realistic lunar maria & craters from Frame 0
- * even before moon.glb finishes downloading!
- */
-function createCrateredMoonFallbackMaps() {
-  const w = 1024;
-  const h = 512;
-  const albCv = document.createElement('canvas');
-  albCv.width = w;
-  albCv.height = h;
-  const ctx = albCv.getContext('2d');
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
-
-  const bmpCv = document.createElement('canvas');
-  bmpCv.width = w;
-  bmpCv.height = h;
-  const bctx = bmpCv.getContext('2d');
-  const bimg = bctx.createImageData(w, h);
-  const bd = bimg.data;
-
-  // Deterministic major lunar impact craters
-  const craters = [];
-  for (let c = 0; c < 42; c++) {
-    craters.push({
-      u: spaceHash2D(c, 1.7),
-      v: 0.12 + spaceHash2D(c, 4.3) * 0.76,
-      r: 0.014 + Math.pow(spaceHash2D(c, 8.1), 2.1) * 0.065
-    });
-  }
-
-  for (let py = 0; py < h; py++) {
-    const v = py / (h - 1);
-    for (let px = 0; px < w; px++) {
-      const u = px / (w - 1);
-      const maria = spaceFbm2D(u * 5.2 + 1.4, v * 3.2 - 0.8, 4);
-      const regolith = spaceFbm2D(u * 18.0 - 2.7, v * 10.0 + 3.5, 3);
-      const darkBasalt = clamp01((0.50 - maria) * 2.6);
-
-      let craterElev = 0.0;
-      for (let c = 0; c < craters.length; c++) {
-        const cr = craters[c];
-        let du = Math.abs(u - cr.u);
-        if (du > 0.5) du = 1.0 - du;
-        const dist = Math.hypot(du * 1.8, v - cr.v) / cr.r;
-        if (dist < 1.35) {
-          if (dist < 0.82) {
-            craterElev -= (1.0 - (dist / 0.82) * (dist / 0.82)) * 0.28;
-          } else {
-            const rimT = 1.0 - Math.abs(dist - 1.0) / 0.35;
-            craterElev += Math.max(0.0, rimT) * 0.16;
-          }
-        }
-      }
-
-      const shade = clamp01(0.66 - darkBasalt * 0.34 + (regolith - 0.5) * 0.26 + craterElev * 1.15);
-      const idx = (py * w + px) * 4;
-      d[idx] = Math.round(shade * 234);
-      d[idx + 1] = Math.round(shade * 232);
-      d[idx + 2] = Math.round(shade * 228);
-      d[idx + 3] = 255;
-
-      const bv = Math.round(clamp01(0.5 + (regolith - 0.5) * 0.35 + craterElev * 1.4) * 255);
-      bd[idx] = bv;
-      bd[idx + 1] = bv;
-      bd[idx + 2] = bv;
-      bd[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  bctx.putImageData(bimg, 0, 0);
-
-  const map = new THREE.CanvasTexture(albCv);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = THREE.RepeatWrapping;
-  map.wrapT = THREE.ClampToEdgeWrapping;
-  map.needsUpdate = true;
-
-  const bumpMap = new THREE.CanvasTexture(bmpCv);
-  bumpMap.wrapS = THREE.RepeatWrapping;
-  bumpMap.wrapT = THREE.ClampToEdgeWrapping;
-  bumpMap.needsUpdate = true;
-
-  return { map, bumpMap };
-}
-
 // ============================================================================
 // 3. 4-LAYER VOLUMETRIC TSL LASER ENERGY STACK (ZERO HARD PLASTIC CYLINDERS!)
 //    Layer 1: View-Dependent Fresnel HDR Core `pow(|N·V|, 4.6)` * HDR 3.0+
@@ -1996,8 +1909,8 @@ function buildRelayNode({ matSteel, matGoldFoil, matSolar, flareTex }) {
 /**
  * Optional Non-Blocking Real 3D .GLB Asset Upgrade Hook.
  * Supports OGS Observatory, Gateway Satellite (TDRS), Space Data Center,
- * Relay Satellites, Earth 8K, Moon, Self-Luminous Sun, Milky Way x Andromeda
- * Galaxy Collision, and Orbiting LEO/MEO Constellation (GOES-R / Landsat 8).
+ * Relay Satellites, Earth 8K, Milky Way x Andromeda Galaxy Collision,
+ * and Orbiting LEO/MEO Constellation (GOES-R / Landsat 8).
  */
 async function tryAttachOptionalGlbAssets({
   ogsHost,
@@ -2006,11 +1919,6 @@ async function tryAttachOptionalGlbAssets({
   relayHosts = [],
   earthHost = null,
   earthFallbackMeshes = [],
-  moonHost = null,
-  moonFallbackMeshes = [],
-  moonFallbackMaps = null,
-  sunHost = null,
-  sunFallbackMeshes = [],
   galaxyHost = null,
   orbitingHosts = [],
   glowTex = null,
@@ -2031,24 +1939,6 @@ async function tryAttachOptionalGlbAssets({
       : [relayUrl].filter(Boolean);
 
   const targets = [
-    {
-      url: cfg.moon,
-      fallbackUrl: null,
-      host: moonHost,
-      targetSpan: cfg.moonSize || 30.0,
-      rotOffsetY: 0.4,
-      kind: 'planet',
-      hideOnLoad: moonFallbackMeshes
-    },
-    {
-      url: cfg.sun,
-      fallbackUrl: null,
-      host: sunHost,
-      targetSpan: cfg.sunSize || 52.0,
-      rotOffsetY: 0.0,
-      kind: 'star',
-      hideOnLoad: sunFallbackMeshes
-    },
     {
       url: cfg.earth,
       fallbackUrl: null,
@@ -2073,8 +1963,8 @@ async function tryAttachOptionalGlbAssets({
       url: cfg.galaxy,
       fallbackUrl: null,
       host: galaxyHost,
-      targetSpan: cfg.galaxySize || 740.0,
-      rotOffsetY: 0.45,
+      targetSpan: cfg.galaxySize || 980.0,
+      rotOffsetY: 0.42,
       kind: 'galaxy'
     },
     ...(Array.isArray(relayHosts)
@@ -2165,7 +2055,7 @@ async function tryAttachOptionalGlbAssets({
         const starColors = [];
         const tmpP = new THREE.Vector3();
         const tmpC = new THREE.Color();
-        const maxStars = isMobile ? 1600 : 4200;
+        const maxStars = isMobile ? 2800 : 7500;
 
         let totalVerts = 0;
         pointNodes.forEach((pn) => {
@@ -2204,12 +2094,12 @@ async function tryAttachOptionalGlbAssets({
           const maxDim = Math.max(0.001, size.x, size.y, size.z);
           const normScale = targetSpec.targetSpan / maxDim;
 
-          const starGeo = new THREE.PlaneGeometry(1.15, 1.15);
+          const starGeo = new THREE.PlaneGeometry(1.75, 1.75);
           const starMat = new THREE.MeshBasicMaterial({
             map: glowTex || null,
             color: 0xffffff,
             transparent: true,
-            opacity: 0.56,
+            opacity: 0.84,
             blending: THREE.AdditiveBlending,
             side: THREE.DoubleSide,
             depthWrite: false,
@@ -2218,23 +2108,40 @@ async function tryAttachOptionalGlbAssets({
           const inst = new THREE.InstancedMesh(starGeo, starMat, count);
           inst.frustumCulled = false;
 
+          // Rich Hubble / JWST Cosmic Palette: Warm Gold Core -> Violet-Magenta Arms -> Starlight Cyan Halo
+          const colCoreWarm = new THREE.Color(0xfff1d6);
+          const colArmViolet = new THREE.Color(0xc084fc);
+          const colArmCyan = new THREE.Color(0x7dd3fc);
           const dummy = new THREE.Object3D();
+
           for (let i = 0; i < count; i++) {
-            dummy.position.set(
-              (starPositions[i * 3] - center.x) * normScale,
-              (starPositions[i * 3 + 1] - center.y) * normScale,
-              (starPositions[i * 3 + 2] - center.z) * normScale
-            );
-            dummy.lookAt(0, 0, 260);
-            const sc = 0.32 + spaceHash2D(i, 4.7) * 0.92;
+            const sx = (starPositions[i * 3] - center.x) * normScale;
+            const sy = (starPositions[i * 3 + 1] - center.y) * normScale;
+            const sz = (starPositions[i * 3 + 2] - center.z) * normScale;
+            const radNorm = clamp01(Math.hypot(sx, sy, sz) / (targetSpec.targetSpan * 0.44));
+            const coreBias = Math.pow(1.0 - radNorm, 2.2);
+
+            dummy.position.set(sx, sy, sz);
+            dummy.lookAt(0, 0, 320);
+
+            const rnd = spaceHash2D(i, 4.7);
+            const isHeroStar = rnd > 0.94;
+            const sc = isHeroStar
+              ? 1.65 + spaceHash2D(i, 8.3) * 1.35
+              : 0.38 + Math.pow(rnd, 1.6) * 1.15 + coreBias * 0.72;
             dummy.scale.setScalar(sc);
             dummy.updateMatrix();
             inst.setMatrixAt(i, dummy.matrix);
+
+            // Blend original GLB vertex colors with vibrant cosmic core/spiral tints
             tmpC.setRGB(
-              Math.min(1.0, starColors[i * 3] * 1.12 + 0.10),
-              Math.min(1.0, starColors[i * 3 + 1] * 1.02 + 0.06),
-              Math.min(1.0, starColors[i * 3 + 2] * 1.24 + 0.14)
+              starColors[i * 3],
+              starColors[i * 3 + 1],
+              starColors[i * 3 + 2]
             );
+            const tint = i % 3 === 0 ? colArmCyan : colArmViolet;
+            tmpC.lerp(tint, 0.36).lerp(colCoreWarm, coreBias * 0.62);
+            tmpC.multiplyScalar(1.08 + coreBias * 0.35);
             inst.setColorAt(i, tmpC);
           }
           inst.instanceMatrix.needsUpdate = true;
@@ -2243,7 +2150,7 @@ async function tryAttachOptionalGlbAssets({
           targetSpec.host.clear();
           targetSpec.host.add(inst);
           console.info(
-            '[spaceDataCenter] Converted PointCloud GLB to WebGPU InstancedMesh:',
+            '[spaceDataCenter] Converted PointCloud GLB to IMAX WebGPU Galaxy:',
             sourceLabel,
             'stars:',
             count
@@ -2287,7 +2194,7 @@ async function tryAttachOptionalGlbAssets({
             }
           });
         } else if (targetSpec.kind === 'planet') {
-          // Earth 8K & Moon: crisp astrophysical Sun-driven Day/Night terminator (matte lunar regolith!)
+          // Earth 8K: crisp astrophysical Sun-driven Day/Night terminator
           node.castShadow = false;
           node.receiveShadow = false;
           mats.forEach((m) => {
@@ -2295,16 +2202,6 @@ async function tryAttachOptionalGlbAssets({
             m.fog = false;
             if (typeof m.envMapIntensity === 'number') {
               m.envMapIntensity = 0.08;
-            }
-            if (typeof m.roughness === 'number' && targetSpec.targetSpan < 100.0) {
-              m.roughness = Math.max(m.roughness, 0.92);
-              // Safeguard: if moon.glb lacks a valid diffuse map, inject crisp cratered lunar maps!
-              if (!m.map && moonFallbackMaps) {
-                m.map = moonFallbackMaps.map;
-                m.bumpMap = moonFallbackMaps.bumpMap;
-                m.bumpScale = 0.35;
-                m.needsUpdate = true;
-              }
             }
           });
         } else {
@@ -2512,206 +2409,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   scene.add(groundGroup);
 
   // ==========================================================================
-  // 6A. EMBEDDED ALPINE OGS OBSERVATORY PAD, CLAMSHELL DOME & AO/PAT LAB
-  // ==========================================================================
-  const teleportGroup = new THREE.Group();
-  teleportGroup.position.copy(SPACE_CONSTANTS.TELEPORT_BASE);
-  groundGroup.add(teleportGroup);
-
-  const padDeck = new THREE.Mesh(
-    new THREE.CylinderGeometry(17.9, 18.4, 0.56, 36),
-    matConcreteWall
-  );
-  padDeck.position.y = -0.15;
-  padDeck.receiveShadow = true;
-  teleportGroup.add(padDeck);
-
-  teleportGroup.add(
-    buildEmbeddedAlpinePadDetails({
-      matSteel,
-      matDarkIron,
-      matConcreteWall
-    })
-  );
-
-  const heroOgs = buildOpticalGroundStationObservatory({
-    matSteel,
-    matDarkIron,
-    matDomeWhite,
-    matPrimaryMirror,
-    flareTex
-  });
-  heroOgs.ogsGroup.position.set(
-    SPACE_CONSTANTS.OGS_DOME_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
-    0.12,
-    SPACE_CONSTANTS.OGS_DOME_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
-  );
-  teleportGroup.add(heroOgs.ogsGroup);
-
-  const aoPatLab = buildAdaptiveOpticsPatLab({
-    matSteel,
-    matDarkIron,
-    matPrimaryMirror,
-    flareTex
-  });
-  aoPatLab.labGroup.position.set(
-    SPACE_CONSTANTS.AO_PAT_LAB_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
-    0.12,
-    SPACE_CONSTANTS.AO_PAT_LAB_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
-  );
-  teleportGroup.add(aoPatLab.labGroup);
-
-  // Pressurized Glass Coudé Relay Tunnel linking Adaptive Optics Lab -> OGS Dome
-  const coudeCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(aoPatLab.labGroup.position.x - 3.6, 2.3, aoPatLab.labGroup.position.z - 1.5),
-    new THREE.Vector3(heroOgs.ogsGroup.position.x + 4.8, 2.3, heroOgs.ogsGroup.position.z + 1.4)
-  ]);
-  teleportGroup.add(
-    new THREE.Mesh(
-      new THREE.TubeGeometry(coudeCurve, 16, 0.62, 12, false),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xbae6fd,
-        roughness: 0.10,
-        transparent: true,
-        opacity: 0.30,
-        depthWrite: false
-      })
-    )
-  );
-
-  const coudeBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.85,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  teleportGroup.add(
-    new THREE.Mesh(new THREE.TubeGeometry(coudeCurve, 16, 0.14, 8, false), coudeBeamMat)
-  );
-
-  // Detailed Control Bunker with Architectural Roof Parapet, Windows & HVAC Unit
-  const bunkerGroup = new THREE.Group();
-  bunkerGroup.position.set(-10.2, 0.15, 4.8);
-  const ctrlBunker = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.5, 4.0), matSteel);
-  ctrlBunker.position.y = 1.25;
-  bunkerGroup.add(ctrlBunker);
-  const bunkerRoof = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.28, 4.3), matDomeWhite);
-  bunkerRoof.position.y = 2.62;
-  bunkerGroup.add(bunkerRoof);
-  const bunkerWin = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 0.72, 0.12),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.62 })
-  );
-  bunkerWin.position.set(0.0, 1.55, 2.02);
-  bunkerGroup.add(bunkerWin);
-  const hvacBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.72, 1.2), matDarkIron);
-  hvacBox.position.set(-1.4, 3.05, -0.5);
-  bunkerGroup.add(hvacBox);
-  teleportGroup.add(bunkerGroup);
-
-  // Atmospheric Seeing & Telemetry Lattice Mast
-  const seeingMast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.22, 8.6, 8), matSteel);
-  seeingMast.position.set(-12.5, 4.3, -5.2);
-  teleportGroup.add(seeingMast);
-
-  const mastCrossbar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.10, 0.10), matSteel);
-  mastCrossbar.position.set(-12.5, 7.6, -5.2);
-  teleportGroup.add(mastCrossbar);
-
-  const mastBeaconMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
-  const mastBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mastBeaconMat);
-  mastBeacon.position.set(-12.5, 8.7, -5.2);
-  teleportGroup.add(mastBeacon);
-
-  // ==========================================================================
-  // 6B. MEDICAL USER HUB & SUBTERRANEAN 1,550 NM OPTICAL FIBER BACKBONE
-  // ==========================================================================
-  const userHubGroup = new THREE.Group();
-  userHubGroup.position.copy(SPACE_CONSTANTS.USER_HUB_POS);
-  groundGroup.add(userHubGroup);
-
-  const hubPlinth = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.6, 2.4, 16), matConcreteWall);
-  hubPlinth.position.y = -1.0;
-  userHubGroup.add(hubPlinth);
-
-  const hubTower = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.2, 5.6), matDomeWhite);
-  hubTower.position.y = 2.2;
-  userHubGroup.add(hubTower);
-
-  const hubGlass = new THREE.Mesh(
-    new THREE.BoxGeometry(5.8, 1.4, 5.8),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58 })
-  );
-  hubGlass.position.y = 2.6;
-  userHubGroup.add(hubGlass);
-
-  const userHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(6.4, 0.14, 10, 44),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
-  );
-  userHalo.rotation.x = Math.PI * 0.5;
-  userHalo.position.y = 0.35;
-  userHubGroup.add(userHalo);
-
-  const fiberCurves = [
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-42.0, 5.8, 166.0),
-      new THREE.Vector3(-28.0, 8.2, 152.0),
-      new THREE.Vector3(-12.0, 11.4, 138.0),
-      new THREE.Vector3(2.5, 14.2, 126.5),
-      new THREE.Vector3(9.4, 15.2, 126.2)
-    ]),
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-42.0, 5.8, 166.0),
-      new THREE.Vector3(-24.0, 9.0, 149.0),
-      new THREE.Vector3(-8.0, 12.6, 134.0),
-      new THREE.Vector3(-2.5, 15.2, 121.0)
-    ])
-  ];
-
-  const fiberTubeMats = [];
-  const fiberPackets = [];
-  fiberCurves.forEach((curve, idx) => {
-    const fMat = new THREE.MeshBasicMaterial({
-      color: idx === 0 ? 0x38bdf8 : 0x2dd4bf,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 36, idx === 0 ? 0.22 : 0.13, 8, false),
-      fMat
-    );
-    groundGroup.add(tube);
-    fiberTubeMats.push(fMat);
-
-    const pktCount = idx === 0 ? 12 : 7;
-    for (let k = 0; k < pktCount; k++) {
-      const pMat = new THREE.SpriteMaterial({
-        map: glowTex,
-        color: idx === 0 ? 0xbae6fd : 0x34d399,
-        transparent: true,
-        opacity: 0.0,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      });
-      const sp = new THREE.Sprite(pMat);
-      sp.scale.setScalar(0.0001);
-      groundGroup.add(sp);
-      fiberPackets.push({
-        curve,
-        sp,
-        mat: pMat,
-        phase: k / pktCount,
-        speed: 0.28 + (k % 3) * 0.05
-      });
-    }
-  });
-
-  // ==========================================================================
-  // 6C. ASTROPHYSICAL CELESTIAL SYSTEM: EARTH 8K + MOON + SUN + GALAXY + SATS!
+  // 6C. ASTROPHYSICAL CELESTIAL SYSTEM: EARTH 8K + IMAX GALAXY + ORBITING SATS
   // ==========================================================================
   const earthGroup = new THREE.Group();
   const earthRadius = 235.0;
@@ -2759,83 +2457,56 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const realEarthGlbHost = new THREE.Group();
   earthGroup.add(realEarthGlbHost);
 
-  // Real Moon (moon.glb) positioned cleanly inside frame (zero edge distortion!) with Cratered Fallback
-  const moonGroup = new THREE.Group();
-  moonGroup.position.set(-68.0, 194.0, 26.0);
-  moonGroup.scale.setScalar(0.0001);
-  spaceGroup.add(moonGroup);
-
-  const moonFallbackMaps = createCrateredMoonFallbackMaps();
-  const moonFallbackMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(15.0, 40, 28),
-    new THREE.MeshStandardMaterial({
-      map: moonFallbackMaps.map,
-      bumpMap: moonFallbackMaps.bumpMap,
-      bumpScale: 0.35,
-      color: 0xdcdad6,
-      roughness: 0.94,
-      metalness: 0.0,
-      envMapIntensity: 0.08
-    })
-  );
-  moonGroup.add(moonFallbackMesh);
-
-  const realMoonGlbHost = new THREE.Group();
-  moonGroup.add(realMoonGlbHost);
-
-  // Self-Luminous Astrophysical Sun (sun.glb) anchored strictly along MASTER_SUN_VEC!
-  // Ensures Earth, Moon, Satellites & Space Data Center all cast shadows AWAY from the visible Sun!
-  const sunWorldPos = new THREE.Vector3(8.0, 168.0, 110.0).addScaledVector(MASTER_SUN_VEC, 460.0);
-  const sunGroup = new THREE.Group();
-  sunGroup.position.copy(sunWorldPos);
-  sunGroup.scale.setScalar(0.0001);
-  spaceGroup.add(sunGroup);
-
-  const sunFallbackMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(26.0, 32, 24),
-    new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false })
-  );
-  sunGroup.add(sunFallbackMesh);
-
-  const realSunGlbHost = new THREE.Group();
-  sunGroup.add(realSunGlbHost);
-
-  // Volumetric Solar Corona + Subtle Anamorphic Sun Glare (aligned to sun.glb)
-  const sunCoronaMat = new THREE.SpriteMaterial({
-    map: glowTex,
-    color: 0xffd27d,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false
-  });
-  const sunCoronaSprite = new THREE.Sprite(sunCoronaMat);
-  sunCoronaSprite.scale.set(145.0, 145.0, 1.0);
-  sunGroup.add(sunCoronaSprite);
-
-  const sunAnamorphicMat = new THREE.SpriteMaterial({
-    map: flareTex,
-    color: 0xffe4b5,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false
-  });
-  const sunAnamorphicSprite = new THREE.Sprite(sunAnamorphicMat);
-  sunAnamorphicSprite.scale.set(240.0, 42.0, 1.0);
-  sunGroup.add(sunAnamorphicSprite);
-
-  // Deep-Space Milky Way x Andromeda Galaxy Collision Backdrop (pushed far into deep space!)
+  // Grand IMAX Milky Way x Andromeda Galaxy Collision Backdrop + Volumetric Nebula Core Glow
   const galaxyGroup = new THREE.Group();
-  galaxyGroup.position.set(-165.0, 265.0, -520.0);
-  galaxyGroup.rotation.set(0.36, 0.48, -0.22);
+  galaxyGroup.position.set(-72.0, 224.0, -330.0);
+  galaxyGroup.rotation.set(0.32, 0.42, -0.24);
   galaxyGroup.scale.setScalar(0.0001);
   spaceGroup.add(galaxyGroup);
 
   const realGalaxyGlbHost = new THREE.Group();
   galaxyGroup.add(realGalaxyGlbHost);
+
+  // 3-Layer Soft Additive Nebula Halos giving the 3D Point-Cloud Galaxy true Hubble/JWST depth!
+  const galaxyNebulaOuterMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x7c3aed,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const galaxyNebulaOuter = new THREE.Sprite(galaxyNebulaOuterMat);
+  galaxyNebulaOuter.scale.set(560.0, 240.0, 1.0);
+  galaxyGroup.add(galaxyNebulaOuter);
+
+  const galaxyNebulaMidMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const galaxyNebulaMid = new THREE.Sprite(galaxyNebulaMidMat);
+  galaxyNebulaMid.position.set(42.0, 14.0, 6.0);
+  galaxyNebulaMid.scale.set(340.0, 165.0, 1.0);
+  galaxyGroup.add(galaxyNebulaMid);
+
+  const galaxyNebulaCoreMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0xffedd5,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const galaxyNebulaCore = new THREE.Sprite(galaxyNebulaCoreMat);
+  galaxyNebulaCore.scale.set(170.0, 105.0, 1.0);
+  galaxyGroup.add(galaxyNebulaCore);
 
   // Orbiting Satellite Constellation circling Earth along tilted LEO/MEO planes (GOES-R & Landsat 8)
   const orbitingGroup = new THREE.Group();
@@ -2949,11 +2620,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     relayHosts: relayNodes.map((rn) => rn.mesh),
     earthHost: realEarthGlbHost,
     earthFallbackMeshes: [earthMesh, earthCloudMesh],
-    moonHost: realMoonGlbHost,
-    moonFallbackMeshes: [moonFallbackMesh],
-    moonFallbackMaps,
-    sunHost: realSunGlbHost,
-    sunFallbackMeshes: [sunFallbackMesh],
     galaxyHost: realGalaxyGlbHost,
     orbitingHosts: orbitingSats.map((os) => os.satNode),
     glowTex,
@@ -3158,10 +2824,11 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     earthGroup.visible = earthVis > 0.01;
     moonGroup.visible = earthVis > 0.01;
     sunGroup.visible = earthVis > 0.01;
+    // 1. Altitude-Gated Astrophysical Earth 8K, IMAX Galaxy & Orbiting Satellites
+    const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
+    earthGroup.visible = earthVis > 0.01;
     galaxyGroup.visible = earthVis > 0.01;
     earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
-    moonGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
-    sunGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     galaxyGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     if (earthVis > 0.01) {
       uEarthOpacity.value = earthVis;
@@ -3171,13 +2838,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       earthMesh.rotation.y += safeDt * 0.007;
       earthCloudMesh.rotation.y += safeDt * 0.011;
       realEarthGlbHost.rotation.y += safeDt * 0.008;
-      moonGroup.rotation.y += safeDt * 0.010;
-      realSunGlbHost.rotation.y += safeDt * 0.025;
-      galaxyGroup.rotation.z += safeDt * 0.004;
+      galaxyGroup.rotation.z += safeDt * 0.0055;
 
-      const sunPulse = 0.92 + 0.08 * Math.sin(t * 2.4);
-      sunCoronaMat.opacity = earthVis * 0.78 * sunPulse;
-      sunAnamorphicMat.opacity = earthVis * 0.56 * sunPulse;
+      const nebBreath = 0.90 + 0.10 * Math.sin(t * 1.4);
+      galaxyNebulaOuterMat.opacity = earthVis * 0.34 * nebBreath;
+      galaxyNebulaMidMat.opacity = earthVis * 0.28 * nebBreath;
+      galaxyNebulaCoreMat.opacity = earthVis * 0.46 * nebBreath;
 
       // Advance orbiting satellites smoothly around the curved Earth horizon
       for (let oi = 0; oi < orbitingSats.length; oi++) {
@@ -3328,8 +2994,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         earthMaps.albedoTex,
         earthMaps.maskTex,
         earthCloudsTex,
-        moonFallbackMaps.map,
-        moonFallbackMaps.bumpMap,
         goldFoilMaps.map,
         goldFoilMaps.bumpMap,
         whiteHullMaps.map,
