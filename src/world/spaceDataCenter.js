@@ -767,11 +767,12 @@ function createTslRayleighLimbMaterial({ uOpacity }) {
     const L = vec3(MASTER_SUN_VEC.x, MASTER_SUN_VEC.y, MASTER_SUN_VEC.z);
 
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    // Razor-sharp Fresnel limb peak right along Earth's curved horizon
-    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(4.2));
-    const sunSide = smoothstep(-0.22, 0.42, dot(N, L));
-    const col = mix(vec3(0.08, 0.38, 0.96), vec3(0.68, 0.92, 1.0), rim).mul(1.55);
-    const alpha = clamp(rim.mul(sunSide).mul(0.95).mul(uOpacity), 0.0, 0.92);
+    // Razor-thin ISS-grade Rayleigh horizon hugging Earth's curvature with soft outer feather
+    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(5.4));
+    const outerFeather = smoothstep(0.0, 0.16, ndv);
+    const sunSide = smoothstep(-0.20, 0.40, dot(N, L));
+    const col = mix(vec3(0.10, 0.44, 0.98), vec3(0.66, 0.90, 1.0), rim).mul(1.38);
+    const alpha = clamp(rim.mul(outerFeather).mul(sunSide).mul(0.88).mul(uOpacity), 0.0, 0.85);
 
     const mat = new THREE.MeshBasicNodeMaterial({
       transparent: true,
@@ -794,6 +795,94 @@ function createTslRayleighLimbMaterial({ uOpacity }) {
       isTsl: false
     };
   }
+}
+
+/**
+ * Generates High-Detail Procedural Cratered Lunar Albedo + Bump Maps
+ * so the Moon ALWAYS shows realistic lunar maria & craters from Frame 0
+ * even before moon.glb finishes downloading!
+ */
+function createCrateredMoonFallbackMaps() {
+  const w = 512;
+  const h = 256;
+  const albCv = document.createElement('canvas');
+  albCv.width = w;
+  albCv.height = h;
+  const ctx = albCv.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+
+  const bmpCv = document.createElement('canvas');
+  bmpCv.width = w;
+  bmpCv.height = h;
+  const bctx = bmpCv.getContext('2d');
+  const bimg = bctx.createImageData(w, h);
+  const bd = bimg.data;
+
+  // Deterministic major lunar impact craters
+  const craters = [];
+  for (let c = 0; c < 42; c++) {
+    craters.push({
+      u: spaceHash2D(c, 1.7),
+      v: 0.12 + spaceHash2D(c, 4.3) * 0.76,
+      r: 0.014 + Math.pow(spaceHash2D(c, 8.1), 2.1) * 0.065
+    });
+  }
+
+  for (let py = 0; py < h; py++) {
+    const v = py / (h - 1);
+    for (let px = 0; px < w; px++) {
+      const u = px / (w - 1);
+      const maria = spaceFbm2D(u * 5.2 + 1.4, v * 3.2 - 0.8, 4);
+      const regolith = spaceFbm2D(u * 18.0 - 2.7, v * 10.0 + 3.5, 3);
+      const darkBasalt = clamp01((0.50 - maria) * 2.6);
+
+      let craterElev = 0.0;
+      for (let c = 0; c < craters.length; c++) {
+        const cr = craters[c];
+        let du = Math.abs(u - cr.u);
+        if (du > 0.5) du = 1.0 - du;
+        const dist = Math.hypot(du * 1.8, v - cr.v) / cr.r;
+        if (dist < 1.35) {
+          if (dist < 0.82) {
+            craterElev -= (1.0 - (dist / 0.82) * (dist / 0.82)) * 0.28;
+          } else {
+            const rimT = 1.0 - Math.abs(dist - 1.0) / 0.35;
+            craterElev += Math.max(0.0, rimT) * 0.16;
+          }
+        }
+      }
+
+      const shade = clamp01(0.68 - darkBasalt * 0.28 + (regolith - 0.5) * 0.22 + craterElev);
+      const idx = (py * w + px) * 4;
+      d[idx] = Math.round(shade * 234);
+      d[idx + 1] = Math.round(shade * 232);
+      d[idx + 2] = Math.round(shade * 228);
+      d[idx + 3] = 255;
+
+      const bv = Math.round(clamp01(0.5 + (regolith - 0.5) * 0.35 + craterElev * 1.4) * 255);
+      bd[idx] = bv;
+      bd[idx + 1] = bv;
+      bd[idx + 2] = bv;
+      bd[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  bctx.putImageData(bimg, 0, 0);
+
+  const map = new THREE.CanvasTexture(albCv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.ClampToEdgeWrapping;
+  map.needsUpdate = true;
+
+  const bumpMap = new THREE.CanvasTexture(bmpCv);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.ClampToEdgeWrapping;
+  bumpMap.needsUpdate = true;
+
+  return { map, bumpMap };
+}
 }
 
 // ============================================================================
@@ -1943,16 +2032,23 @@ async function tryAttachOptionalGlbAssets({
 
   const targets = [
     {
-      url: cfg.ogs,
+      url: cfg.moon,
       fallbackUrl: null,
-      host: ogsHost,
-      targetSpan: cfg.ogsSize || 13.5,
-      rotOffsetY: typeof cfg.ogsRotY === 'number' ? cfg.ogsRotY : Math.PI + 0.52,
-      kind: 'spacecraft',
-      snapBottomToGround: true
+      host: moonHost,
+      targetSpan: cfg.moonSize || 30.0,
+      rotOffsetY: 0.4,
+      kind: 'planet',
+      hideOnLoad: moonFallbackMeshes
     },
-    { url: cfg.gateway, fallbackUrl: null, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0, rotOffsetY: 0.0, kind: 'spacecraft' },
-    { url: cfg.dataCenter, fallbackUrl: null, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0, rotOffsetY: 0.0, kind: 'spacecraft' },
+    {
+      url: cfg.sun,
+      fallbackUrl: null,
+      host: sunHost,
+      targetSpan: cfg.sunSize || 52.0,
+      rotOffsetY: 0.0,
+      kind: 'star',
+      hideOnLoad: sunFallbackMeshes
+    },
     {
       url: cfg.earth,
       fallbackUrl: null,
@@ -1963,23 +2059,16 @@ async function tryAttachOptionalGlbAssets({
       hideOnLoad: earthFallbackMeshes
     },
     {
-      url: cfg.moon,
+      url: cfg.ogs,
       fallbackUrl: null,
-      host: moonHost,
-      targetSpan: cfg.moonSize || 40.0,
-      rotOffsetY: 0.4,
-      kind: 'planet',
-      hideOnLoad: moonFallbackMeshes
+      host: ogsHost,
+      targetSpan: cfg.ogsSize || 13.5,
+      rotOffsetY: typeof cfg.ogsRotY === 'number' ? cfg.ogsRotY : Math.PI + 0.52,
+      kind: 'spacecraft',
+      snapBottomToGround: true
     },
-    {
-      url: cfg.sun,
-      fallbackUrl: null,
-      host: sunHost,
-      targetSpan: cfg.sunSize || 66.0,
-      rotOffsetY: 0.0,
-      kind: 'star',
-      hideOnLoad: sunFallbackMeshes
-    },
+    { url: cfg.gateway, fallbackUrl: null, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0, rotOffsetY: 0.0, kind: 'spacecraft' },
+    { url: cfg.dataCenter, fallbackUrl: null, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0, rotOffsetY: 0.0, kind: 'spacecraft' },
     {
       url: cfg.galaxy,
       fallbackUrl: null,
@@ -2218,8 +2307,8 @@ async function tryAttachOptionalGlbAssets({
       });
 
       let box = new THREE.Box3().setFromObject(model);
-      // Fix for multi-body Earth+Moon GLBs (like earth_8k.glb):
-      // Measure & center ONLY the largest primary planet sphere, hiding any distant companion moon!
+      // Fix for multi-body Earth+Moon+Atmosphere GLBs (like earth_8k.glb):
+      // Measure ONLY the solid opaque Earth surface sphere so it fits 1:1 inside rayleighShell!
       if (targetSpec.kind === 'planet' && targetSpec.targetSpan > 150.0) {
         const meshBoxes = [];
         model.traverse((n) => {
@@ -2228,25 +2317,28 @@ async function tryAttachOptionalGlbAssets({
             const ms = new THREE.Vector3();
             mb.getSize(ms);
             const diag = ms.length();
-            if (diag > 0.0001) meshBoxes.push({ node: n, box: mb, diag });
+            const mat = Array.isArray(n.material) ? n.material[0] : n.material;
+            const isTransparent = Boolean(mat && (mat.transparent || (typeof mat.opacity === 'number' && mat.opacity < 0.95)));
+            if (diag > 0.0001) meshBoxes.push({ node: n, box: mb, diag, isTransparent });
           }
         });
         if (meshBoxes.length > 0) {
-          meshBoxes.sort((a, b) => b.diag - a.diag);
-          const primary = meshBoxes[0];
+          const opaqueMeshes = meshBoxes.filter((m) => !m.isTransparent);
+          const pool = opaqueMeshes.length > 0 ? opaqueMeshes : meshBoxes;
+          pool.sort((a, b) => b.diag - a.diag);
+          const primary = pool[0];
           const primaryCenter = new THREE.Vector3();
           primary.box.getCenter(primaryCenter);
-          const mergedEarthBox = primary.box.clone();
+          // Hide any distant companion moon attached inside earth_8k.glb
           meshBoxes.forEach((item) => {
             const c = new THREE.Vector3();
             item.box.getCenter(c);
             if (c.distanceTo(primaryCenter) > primary.diag * 0.85) {
               item.node.visible = false;
-            } else {
-              mergedEarthBox.union(item.box);
             }
           });
-          box = mergedEarthBox;
+          // Lock bounding box strictly to the solid Earth surface sphere (zero blue-halo gap!)
+          box = primary.box.clone();
         }
       }
       const size = new THREE.Vector3();
@@ -2637,31 +2729,31 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   );
   earthGroup.add(earthCloudMesh);
 
-  // Dedicated host for Earth 8K (earth_8k.glb) — inherits true Sun directional terminator!
-  const realEarthGlbHost = new THREE.Group();
-  realEarthGlbHost.rotation.set(0.26, 0.0, 0.06);
-  earthGroup.add(realEarthGlbHost);
-
-  // Razor-thin Fresnel Rayleigh Atmospheric Limb Shell hugging Earth 8K
+  // Razor-thin Fresnel Rayleigh Atmospheric Limb Shell hugging Earth 8K tightly (1.011x)
   const rayleighBundle = createTslRayleighLimbMaterial({ uOpacity: uEarthOpacity });
   const rayleighShell = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.028, 64, 42),
+    new THREE.SphereGeometry(earthRadius * 1.011, 64, 42),
     rayleighBundle.mat
   );
   earthGroup.add(rayleighShell);
 
-  // Real Moon (moon.glb) positioned in unobstructed upper-left orbital vista (lit by MASTER_SUN_VEC!)
+  // Real Moon (moon.glb) positioned cleanly inside frame (zero edge distortion!) with Cratered Fallback
   const moonGroup = new THREE.Group();
-  moonGroup.position.set(-96.0, 206.0, 20.0);
+  moonGroup.position.set(-68.0, 194.0, 26.0);
   moonGroup.scale.setScalar(0.0001);
   spaceGroup.add(moonGroup);
 
+  const moonFallbackMaps = createCrateredMoonFallbackMaps();
   const moonFallbackMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(19.0, 36, 24),
+    new THREE.SphereGeometry(15.0, 40, 28),
     new THREE.MeshStandardMaterial({
-      color: 0xc8ccd4,
+      map: moonFallbackMaps.map,
+      bumpMap: moonFallbackMaps.bumpMap,
+      bumpScale: 0.35,
+      color: 0xdcdad6,
       roughness: 0.94,
-      metalness: 0.02
+      metalness: 0.0,
+      envMapIntensity: 0.08
     })
   );
   moonGroup.add(moonFallbackMesh);
@@ -2671,14 +2763,14 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   // Self-Luminous Astrophysical Sun (sun.glb) anchored strictly along MASTER_SUN_VEC!
   // Ensures Earth, Moon, Satellites & Space Data Center all cast shadows AWAY from the visible Sun!
-  const sunWorldPos = new THREE.Vector3(8.0, 160.0, 115.0).addScaledVector(MASTER_SUN_VEC, 430.0);
+  const sunWorldPos = new THREE.Vector3(8.0, 168.0, 110.0).addScaledVector(MASTER_SUN_VEC, 460.0);
   const sunGroup = new THREE.Group();
   sunGroup.position.copy(sunWorldPos);
   sunGroup.scale.setScalar(0.0001);
   spaceGroup.add(sunGroup);
 
   const sunFallbackMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(32.0, 32, 24),
+    new THREE.SphereGeometry(26.0, 32, 24),
     new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false })
   );
   sunGroup.add(sunFallbackMesh);
@@ -2697,7 +2789,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
   const sunCoronaSprite = new THREE.Sprite(sunCoronaMat);
-  sunCoronaSprite.scale.set(175.0, 175.0, 1.0);
+  sunCoronaSprite.scale.set(145.0, 145.0, 1.0);
   sunGroup.add(sunCoronaSprite);
 
   const sunAnamorphicMat = new THREE.SpriteMaterial({
@@ -2710,7 +2802,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
   const sunAnamorphicSprite = new THREE.Sprite(sunAnamorphicMat);
-  sunAnamorphicSprite.scale.set(290.0, 48.0, 1.0);
+  sunAnamorphicSprite.scale.set(240.0, 42.0, 1.0);
   sunGroup.add(sunAnamorphicSprite);
 
   // Deep-Space Milky Way x Andromeda Galaxy Collision Backdrop (pushed far into deep space!)
@@ -3213,6 +3305,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         earthMaps.albedoTex,
         earthMaps.maskTex,
         earthCloudsTex,
+        moonFallbackMaps.map,
+        moonFallbackMaps.bumpMap,
         goldFoilMaps.map,
         goldFoilMaps.bumpMap,
         whiteHullMaps.map,
