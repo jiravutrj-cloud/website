@@ -18,8 +18,8 @@
   <!-- 2. Tone.js (Optional Audio Support) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js" defer></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:58) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1310" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:60) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1410" />
 
   <!-- 4. Three.js r172 WebGPU Import Map -->
   <script type="importmap">
@@ -173,14 +173,14 @@
   <!-- Safe Error Boundary Host -->
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:58) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:60) -->
   <script>
     (function () {
-      var CACHE_VER = '20261226-1310';
+      var CACHE_VER = '20261226-1410';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:58';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:60';
       window.__COERJ_MAIN_MODULE_URL = MAIN_URL;
       window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
 
@@ -197,12 +197,8 @@
         relaySize: 16.5,
         earth: './assets/earth_8k.glb',
         earthSize: 470.0,
-        moon: './assets/moon.glb',
-        moonSize: 30.0,
-        sun: './assets/sun.glb',
-        sunSize: 52.0,
         galaxy: './assets/galaxy_collision_2_-_milky_way_x_andromeda.glb',
-        galaxySize: 740.0,
+        galaxySize: 980.0,
         orbiting: [
           './assets/GOES-R.glb',
           './assets/Landsat 8.glb'
@@ -249,7 +245,7 @@
             window.__COERJ_EXPECTED_BUILD +
             '</div>' +
             '<h1 style="font-family:Montserrat,sans-serif;font-size:24px;font-weight:700;color:#0f172a;margin:10px 0 8px;">index.html พร้อมอัปโหลดขึ้น GitHub</h1>' +
-            '<p style="font-size:13.5px;color:#475569;line-height:1.65;margin:0 0 16px;">ไฟล์นี้เชื่อมต่อโมดูล <code>./src/main.js</code>, เพลงประกอบ <code>./src/audio/leberch-space-626368.mp3</code> และโมเดล 3 มิติ <code>./assets/*.glb</code> ครบทั้ง 9 ไฟล์ พร้อมระบบกล้อง 6-Axis Gyroscope Gimbal เรียบร้อยแล้วค่ะ</p>' +
+            '<p style="font-size:13.5px;color:#475569;line-height:1.65;margin:0 0 16px;">ไฟล์นี้เชื่อมต่อโมดูล <code>./src/main.js</code>, เพลงประกอบ <code>./src/audio/leberch-space-626368.mp3</code> และโมเดล 3 มิติ <code>./assets/*.glb</code> (โลก 8K + กาแล็กซี IMAX + ดาวเทียม NASA + หอดูดาว OGS) เรียบร้อยแล้วค่ะ</p>' +
             '<div style="font-family:monospace;font-size:11px;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:10px 12px;">Cache Version: ?v=' +
             CACHE_VER +
             ' • Full HD 1080p WebGPU Ultra</div>' +
