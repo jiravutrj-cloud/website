@@ -132,8 +132,8 @@ export const ATMOSPHERE_LAYERS = Object.freeze([
   }
 ]);
 
-// Unhurried IMAX 65mm Pure-FSO Space Telecom & Grazing Launch Duration (34.0s)
-export const ORBITAL_TAKEOFF_DURATION = 34.0;
+// Unhurried IMAX 65mm Pure-FSO Space Telecom & 360° Orbital Panorama Duration (38.0s)
+export const ORBITAL_TAKEOFF_DURATION = 38.0;
 
 // Tighter, richer Poetic 1989 Paper Airplane Prologue (10.6s — zero empty-sky lull)
 export const PAPER_PROLOGUE_DURATION = 10.6;
@@ -502,23 +502,146 @@ export function createCameraDirector({
     let camRollGoal = 0.0;
 
     // 1. Pure 1,550 nm FSO Power Envelopes
-    const fiberPower = smoother01(u / 0.065) * (1.0 - smoother01((u - 0.52) / 0.14));
-    const aoPatPower = smoother01((u - 0.13) / 0.08) * (1.0 - smoother01((u - 0.58) / 0.14));
-    const beaconPower = smoother01((u - 0.25) / 0.065) * (1.0 - smoother01((u - 0.72) / 0.12));
-    const uplinkPower = smoother01((u - 0.315) / 0.055) * (1.0 - smoother01((u - 0.75) / 0.12));
-    const oislPower = smoother01((u - 0.525) / 0.065) * (1.0 - smoother01((u - 0.88) / 0.09));
-    const returnBeamPower = smoother01((u - 0.725) / 0.055);
+    const fiberPower = smoother01(u / 0.060) * (1.0 - smoother01((u - 0.46) / 0.14));
+    const aoPatPower = smoother01((u - 0.115) / 0.075) * (1.0 - smoother01((u - 0.52) / 0.14));
+    const beaconPower = smoother01((u - 0.225) / 0.060) * (1.0 - smoother01((u - 0.76) / 0.10));
+    const uplinkPower = smoother01((u - 0.285) / 0.050) * (1.0 - smoother01((u - 0.78) / 0.10));
+    const oislPower = smoother01((u - 0.485) / 0.060) * (1.0 - smoother01((u - 0.90) / 0.08));
+    const returnBeamPower = smoother01((u - 0.765) / 0.050);
 
     // 2. Collinear Grazing Return Beam Trajectory (s = 0.00 -> ATMO_HANDOFF_S = 0.24)
-    const returnStartU = 0.745;
+    const returnStartU = 0.780;
     const returnM = clamp01((u - returnStartU) / (1.0 - returnStartU));
     const returnS = smoother01(returnM);
     const grazingS = returnS * ATMO_HANDOFF_S;
-    const wEntry = smoother01((u - 0.895) / 0.105);
+    const wEntry = smoother01((u - 0.910) / 0.090);
 
     if (u >= returnStartU) {
       evalGrazingDescentPoint(grazingS, droneWorldPos);
       evalGrazingDescentPoint(Math.min(1.0, grazingS + 0.08), droneLookTarget);
+    } else {
+      droneWorldPos.copy(GRAZING_BEAM_START);
+      evalGrazingDescentPoint(0.12, droneLookTarget);
+    }
+
+    // 3. Five-Stage Continuous IMAX Camera Rail
+    if (u < 0.150) {
+      takeoffStage = 'fiber_backbone';
+      const s1 = smoother01(u / 0.150);
+
+      goalCamPos.set(
+        -52.0 + s1 * 71.0,
+        29.5 - s1 * 5.2 + portraitT * 3.5,
+        186.0 - s1 * 46.0 + portraitT * 7.5
+      );
+      goalLookPos.set(
+        -30.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.x * s1,
+        7.8 * (1.0 - s1) + (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.4) * s1,
+        152.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.z * s1
+      );
+      goalFov = 42.0 - s1 * 4.5;
+    } else if (u < 0.310) {
+      takeoffStage = 'adaptive_optics_pat';
+      const s2 = smoother01((u - 0.150) / 0.160);
+      const labPhase = smoother01(s2 / 0.54);
+      const domeShift = smoother01((s2 - 0.46) / 0.54);
+
+      const labAng = 0.56 - labPhase * 1.08;
+      const labRad = 11.2 + portraitT * 3.8 + domeShift * 4.5;
+      const labCamX = FSO_ANCHORS.AO_PAT_LAB_POS.x + Math.sin(labAng) * labRad;
+      const labCamY = FSO_ANCHORS.AO_PAT_LAB_POS.y + 5.2 + labPhase * 2.4;
+      const labCamZ = FSO_ANCHORS.AO_PAT_LAB_POS.z + Math.cos(labAng) * labRad;
+
+      // Hero Front 3/4 Framing looking straight into the open slit & telescope of ogs-observatory.glb!
+      const domeCamX = FSO_ANCHORS.OGS_DOME_POS.x + 8.8 + portraitT * 2.8;
+      const domeCamY = FSO_ANCHORS.OGS_DOME_POS.y + 11.4;
+      const domeCamZ = FSO_ANCHORS.OGS_DOME_POS.z + 16.4 + portraitT * 4.2;
+
+      goalCamPos.set(
+        labCamX * (1.0 - domeShift) + domeCamX * domeShift,
+        labCamY * (1.0 - domeShift) + domeCamY * domeShift,
+        labCamZ * (1.0 - domeShift) + domeCamZ * domeShift
+      );
+      goalLookPos.set(
+        FSO_ANCHORS.AO_PAT_LAB_POS.x * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.x * domeShift,
+        (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.4) * (1.0 - domeShift) +
+          (FSO_ANCHORS.OGS_DOME_POS.y + 6.8) * domeShift,
+        FSO_ANCHORS.AO_PAT_LAB_POS.z * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.z * domeShift
+      );
+      goalFov = 38.0 - domeShift * 2.0;
+    } else if (u < 0.495) {
+      // STAGE 3: IMAX SPEED-RAMP + DYNAMIC FOV EXPANSION (36° -> 64° -> 42°)!
+      takeoffStage = 'fso_uplink_ascent';
+      const rawU3 = clamp01((u - 0.310) / 0.185);
+      const s3 = speedRampUplink(rawU3);
+      const surgeBell = Math.pow(Math.sin(rawU3 * Math.PI), 1.35);
+
+      const beamX =
+        FSO_ANCHORS.OPT_EMITTER_POS.x * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.x * s3;
+      const beamY =
+        FSO_ANCHORS.OPT_EMITTER_POS.y * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.y * s3;
+      const beamZ =
+        FSO_ANCHORS.OPT_EMITTER_POS.z * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.z * s3;
+
+      const spiralAng = 0.50 - s3 * 1.15;
+      const orbitRad = 18.5 + (1.0 - surgeBell) * 6.0 + portraitT * 7.5;
+
+      goalCamPos.set(
+        beamX + Math.sin(spiralAng) * orbitRad,
+        beamY + 5.0 - surgeBell * 7.5 - s3 * 2.0,
+        beamZ + Math.cos(spiralAng) * orbitRad
+      );
+      goalLookPos.set(
+        beamX - s3 * 1.5,
+        beamY + (1.0 - s3) * 9.0 + surgeBell * 16.0,
+        beamZ
+      );
+
+      goalFov = 36.0 + s3 * 6.0 + surgeBell * 24.5;
+      camRollGoal = surgeBell * 0.062;
+    } else if (u < 0.780) {
+      // STAGE 4: ULTRA-SMOOTH 360° IMAX WIDE-ANGLE ORBITAL PANORAMA!
+      //          Sweeps a full 360° around the orbital constellation revealing:
+      //          Earth 8K + Moon + Sun + Milky Way x Andromeda Galaxy +
+      //          TDRS / GOES-R / Landsat 8 -> lands seamlessly at Space Data Center turret!
+      takeoffStage = 'oisl_datacenter';
+      const rawS4 = clamp01((u - 0.495) / 0.285);
+      const s4 = smoother01(rawS4);
+
+      // Wide panoramic bell: pulls out grandly during the 360° sweep, then glides close to Data Center!
+      const wideBell = Math.pow(Math.sin(s4 * Math.PI), 0.85);
+      const arriveDc = smoother01((s4 - 0.62) / 0.38);
+
+      // Start at -0.84 rad -> sweep FULL 360° (+2*PI) -> finish at -0.84 rad on clear port side of Data Center!
+      const orbitAng = -0.84 + s4 * Math.PI * 2.0;
+      const orbitRad =
+        44.0 * (1.0 - arriveDc) + 32.0 * arriveDc + wideBell * 44.0 + portraitT * 14.0;
+
+      // Focus smoothly glides from Orbital Constellation Center -> Space Data Center
+      const focusX =
+        4.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.x - 1.5) * arriveDc;
+      const focusY =
+        156.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.y - 1.0) * arriveDc;
+      const focusZ =
+        116.0 * (1.0 - arriveDc) + FSO_ANCHORS.DATA_CENTER_POS.z * arriveDc;
+
+      // Graceful undulating IMAX altitude arc during the 360° revolution
+      const elevWave = 14.0 + wideBell * 16.0 + Math.sin(s4 * Math.PI * 2.0) * 6.5;
+
+      goalCamPos.set(
+        focusX + Math.sin(orbitAng) * orbitRad,
+        focusY + elevWave * (1.0 - arriveDc * 0.42),
+        focusZ + Math.cos(orbitAng) * orbitRad
+      );
+      goalLookPos.set(
+        focusX - wideBell * 4.0,
+        focusY - wideBell * 5.0,
+        focusZ - wideBell * 4.0
+      );
+
+      // IMAX Wide-Angle FOV (44° -> 54° peak panorama -> 42.5° Data Center lock)
+      goalFov = 43.0 + wideBell * 11.0 - arriveDc * 0.5;
+      camRollGoal = -Math.sin(s4 * Math.PI) * 0.032;
     } else {
       droneWorldPos.copy(GRAZING_BEAM_START);
       evalGrazingDescentPoint(0.12, droneLookTarget);
