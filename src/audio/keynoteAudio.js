@@ -265,7 +265,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     bgmAudioEl.preload = 'auto';
     bgmAudioEl.volume = 0.0;
     const rawBgmUrl =
-      (typeof window !== 'undefined' && window.__COERJ_BGM_URL) || './audio/bgm.mp3';
+      (typeof window !== 'undefined' && window.__COERJ_BGM_URL) ||
+      './src/audio/leberch-space-626368.mp3';
     bgmAudioEl.src = rawBgmUrl;
   } catch (_) {
     bgmAudioEl = null;
@@ -303,7 +304,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (!bgmAudioEl) return false;
     try {
       const rawBgmUrl =
-        (typeof window !== 'undefined' && window.__COERJ_BGM_URL) || './audio/bgm.mp3';
+        (typeof window !== 'undefined' && window.__COERJ_BGM_URL) ||
+        './src/audio/leberch-space-626368.mp3';
       if (!bgmAudioEl.src || bgmAudioEl.src.indexOf(rawBgmUrl.replace('./', '')) === -1) {
         bgmAudioEl.src = rawBgmUrl;
       }
