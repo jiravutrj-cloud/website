@@ -2375,6 +2375,18 @@ async function tryAttachOptionalGlbAssets({
         }
       } else {
         const keepFx = [];
+        targetSpec.host.children.forEach((ch) => {
+          if (ch.isSprite || (ch.userData && ch.userData.keepOnGlbSwap)) {
+            keepFx.push(ch);
+          }
+        });
+        targetSpec.host.clear();
+        targetSpec.host.add(wrapper);
+        keepFx.forEach((fx) => targetSpec.host.add(fx));
+      }
+      console.info('[spaceDataCenter] Mounted real 3D GLB:', sourceLabel);
+    };
+
     // 2-Batch Priority Loader:
     //   Batch 1: Download Moon, Sun, OGS & Satellites FIRST with 100% bandwidth (finishes at GO Gate!)
     //   Batch 2: Download heavy Earth 8K & Galaxy AFTER Batch 1 so Moon is never starved!
