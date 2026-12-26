@@ -451,10 +451,6 @@ export function createCameraDirector({
   }
 
   function getIdleCamZ() {
-  function updatePaperPrologueFrame(uIn, t, extraSec = 0.0, dtIn = 0.016) {
-    const u = clamp01(uIn);
-    const extra = Math.max(0.0, Number(extraSec) || 0.0);
-    const safeDt = Math.min(0.05, Math.max(0.004, Number(dtIn) || 0.016));
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
     return FSO_ANCHORS.TELEPORT_BASE.z + 24.0 + portraitT * 8.0;
@@ -511,9 +507,10 @@ export function createCameraDirector({
     return outVec;
   }
 
-  function updatePaperPrologueFrame(uIn, t, extraSec = 0.0) {
+  function updatePaperPrologueFrame(uIn, t, extraSec = 0.0, dtIn = 0.016) {
     const u = clamp01(uIn);
     const extra = Math.max(0.0, Number(extraSec) || 0.0);
+    const safeDt = Math.min(0.05, Math.max(0.004, Number(dtIn) || 0.016));
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
@@ -867,6 +864,8 @@ export function createCameraDirector({
         goalLookPos.lerp(tmpV2, wEntry);
         goalFov = goalFov * (1.0 - wEntry) + 41.0 * wEntry;
       }
+    }
+
     // 6-Axis Gyroscope Gimbal Stabilization (C2 smooth across all 5 orbital stages!)
     const targetFov = getResponsiveFov(goalFov);
     if (u <= 0.004) {
@@ -987,25 +986,6 @@ export function createCameraDirector({
     tmpV1.set(0.0, 11.4, -182.0);
     tmpV2.set(0.0, 11.2, -204.0);
     resetGyroDynamics(tmpV1, tmpV2, getResponsiveFov(42.0), 0.0);
-  }
-
-  function snapToPortals() {
-    state.autoFly = false;
-    state.targetProgress = 1.0;
-    state.midProgress = 1.0;
-    state.progress = 1.0;
-    state.cinemaElapsed = 3.0;
-    state.activeShot = 'diamond';
-    state.lastShot = 'diamond';
-    state.fpvBlend = 0.0;
-    smoothCamRoll = 0.0;
-
-    currentCamPos.set(0.0, 11.4, -182.0);
-    currentLookPos.set(0.0, 11.2, -204.0);
-    camera.position.copy(currentCamPos);
-    camera.lookAt(currentLookPos);
-    camera.fov = getResponsiveFov(42.0);
-    camera.updateProjectionMatrix();
   }
 
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
@@ -1148,20 +1128,6 @@ export function createCameraDirector({
       state.impactPulse = Math.max(0, state.impactPulse - dt * 2.2);
       state.cutFlash = Math.max(0, state.cutFlash - dt * 3.0);
     }
-
-    const camPosLerp = 1 - Math.exp(-dt * 6.5);
-    const camQuatLerp = 1 - Math.exp(-dt * 6.2);
-    currentCamPos.lerp(tmpV1, camPosLerp);
-    currentLookPos.lerp(tmpV2, camQuatLerp);
-    camera.position.copy(currentCamPos);
-
-    smoothCamRoll += (camRollTarget - smoothCamRoll) * (1 - Math.exp(-dt * 5.8));
-    dummyLookObj.position.copy(currentCamPos);
-    dummyLookObj.lookAt(currentLookPos);
-    if (Math.abs(smoothCamRoll) > 0.0005) {
-      dummyLookObj.rotateZ(smoothCamRoll);
-    }
-    camera.quaternion.slerp(dummyLookObj.quaternion, camQuatLerp);
 
     const goalFov = getResponsiveFov(baseGoalFov + impactFovBreath);
     const portalCalm = smoother01((pC - 0.84) / 0.14);
