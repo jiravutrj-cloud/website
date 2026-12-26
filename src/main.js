@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:45';
-const MODULE_CACHE_VER = '?v=20261226-1120';
+const BUILD_TAG = 'BUILD 19:46';
+const MODULE_CACHE_VER = '?v=20261226-1130';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -103,6 +103,7 @@ let toastTimer = null;
 let eventsBound = false;
 let headphoneObserverBound = false;
 let isDisposed = false;
+let loopErrLogged = false;
 
 const uiCache = {
   chapter: -1,
@@ -2160,6 +2161,18 @@ function animateLoop(nowMs) {
   rafId = requestAnimationFrame(animateLoop);
   if (!engine || !camDirector) return;
 
+  try {
+    animateLoopInner(nowMs);
+  } catch (loopErr) {
+    if (!loopErrLogged) {
+      loopErrLogged = true;
+      console.error('[organ cloud 2.0] Render loop error caught:', loopErr);
+      showToast('⚠️ ตรวจพบข้อผิดพลาดกราฟิก กำลังฟื้นฟูเฟรมอัตโนมัติ', 3200);
+    }
+  }
+}
+
+function animateLoopInner(nowMs) {
   if (!lastFrameMs) lastFrameMs = nowMs;
   const rawDt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) * 0.001));
   lastFrameMs = nowMs;
