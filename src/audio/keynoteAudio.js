@@ -75,20 +75,99 @@ const PROLOGUE_VOICE = {
   }
 };
 
-// Orbital 1,550 nm FSO Uplink 2027 Welcome Intro (chains directly into full original VOICE_PACKS)
-const ORBITAL_2027_INTRO = {
+// Short Orbital Bridge Narration (plays during Stage 3-4 FSO Uplink & finishes cleanly before Layer 01)
+const ORBITAL_BRIDGE_VOICE = {
   th: {
     file: '',
-    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
-    style: 'Prestigious, warm, inspiring Thai female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
-    pauseAfterMs: 600
+    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด แสงแห่งองค์ความรู้พร้อมเชื่อมโยงจากวงโคจรอวกาศ กลับสู่หัวใจของทุกคน',
+    style: 'Inspiring, warm, cinematic Thai female keynote presenter voice, poised and uplifting'
   },
   en: {
     file: '',
-    text: 'And today, in 2027, welcome to Organ Cloud two point zero, Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
-    style: 'Prestigious, warm, inspiring female Apple Keynote presenter voice, clear articulation and uplifting cinematic energy',
-    pauseAfterMs: 600
+    text: 'And today, in 2027, the light of medical knowledge connects from orbit back to every heart.',
+    style: 'Inspiring, warm, cinematic female keynote presenter voice, poised and uplifting'
   }
+};
+
+// Exact Cue-Synced Narration for the 5 Atmospheric 3D Titles + Diamond Heart
+// (ZERO copyright, ZERO innovation, ZERO intellectual property phrasing!)
+const CINEMA_LAYER_CUES = {
+  th: [
+    {
+      id: 'cue_0_organ_cloud',
+      pTrigger: 0.004,
+      text: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ค่ะ',
+      style: 'Warm, welcoming, prestigious Thai female Apple Keynote presenter voice, clear and friendly'
+    },
+    {
+      id: 'cue_1_website',
+      pTrigger: 0.145,
+      text: 'เว็บไซต์ศูนย์รวมองค์ความรู้ด้านการบริจาคและปลูกถ่ายอวัยวะ พร้อมอีเลิร์นนิง ยี่สิบบทเรียน และผู้ช่วยเอไอน้องน้ำ',
+      style: 'Clear, engaging Thai female presenter voice, smooth natural pacing'
+    },
+    {
+      id: 'cue_2_anatomy',
+      pTrigger: 0.285,
+      text: 'สำรวจกายวิภาคสามมิติเสมือนจริง ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ทางการแพทย์อย่างลึกซึ้ง',
+      style: 'Clear, engaging Thai female presenter voice, smooth natural pacing'
+    },
+    {
+      id: 'cue_3_ai_skill_lab',
+      pTrigger: 0.425,
+      text: 'ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ',
+      style: 'Clear, confident Thai female presenter voice, modern educational tone'
+    },
+    {
+      id: 'cue_4_program',
+      pTrigger: 0.560,
+      text: 'ติดตามกำหนดการประชุมวิชาการ และโครงการพัฒนาเครือข่ายการปลูกถ่ายอวัยวะระดับประเทศ',
+      style: 'Clear, inspiring Thai female presenter voice, warm cadence'
+    },
+    {
+      id: 'cue_5_gift_of_life',
+      pTrigger: 0.708,
+      text: 'หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึงแปดชีวิต สืบสานความหวังแห่งการให้ ตั้งแต่ปี 1989 สู่ปี 2027 เพื่อการศึกษาและสาธารณประโยชน์ค่ะ',
+      style: 'Heartfelt, warm, inspiring Thai female keynote closing voice, gentle emotional resonance'
+    }
+  ],
+  en: [
+    {
+      id: 'cue_0_organ_cloud',
+      pTrigger: 0.004,
+      text: 'Welcome to Organ Cloud two point zero, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
+      style: 'Warm, welcoming, prestigious female Apple Keynote presenter voice, clear and friendly'
+    },
+    {
+      id: 'cue_1_website',
+      pTrigger: 0.145,
+      text: 'Our official website gathers organ donation knowledge, twenty e-Learning lessons, and our AI assistant Nong Nam.',
+      style: 'Clear, engaging female presenter voice, smooth natural pacing'
+    },
+    {
+      id: 'cue_2_anatomy',
+      pTrigger: 0.285,
+      text: 'Explore interactive three-dimensional anatomy across all eight vital organs for deeper medical learning.',
+      style: 'Clear, engaging female presenter voice, smooth natural pacing'
+    },
+    {
+      id: 'cue_3_ai_skill_lab',
+      pTrigger: 0.425,
+      text: 'Practice real-world communication and clinical simulations inside the AI Skill Lab.',
+      style: 'Clear, confident female presenter voice, modern educational tone'
+    },
+    {
+      id: 'cue_4_program',
+      pTrigger: 0.560,
+      text: 'Follow national academic conferences and nationwide organ transplantation network programs.',
+      style: 'Clear, inspiring female presenter voice, warm cadence'
+    },
+    {
+      id: 'cue_5_gift_of_life',
+      pTrigger: 0.708,
+      text: 'One donor can save up to eight lives, carrying forward the gift of life from 1989 to 2027, for education and public benefit.',
+      style: 'Heartfelt, warm, inspiring female keynote closing voice, gentle emotional resonance'
+    }
+  ]
 };
 
 /**
@@ -234,6 +313,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let voiceUnlocked = false;
   let prologuePlaying = false;
   let everestWelcomeTok = 0;
+  let lastTriggeredCueIdx = -1;
   const audioCache = Object.create(null);
   const crossfadeTimers = [];
 
@@ -873,9 +953,35 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   function prewarmWelcomeVoice() {
     try {
-      const pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
-      if (pack && pack[0]) {
-        fetchVoiceUrl(pack[0]).catch(() => {});
+      const cues = state.lang === 'en' ? CINEMA_LAYER_CUES.en : CINEMA_LAYER_CUES.th;
+      if (cues && cues[0]) {
+        fetchVoiceUrl(cues[0]).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function prewarmPrologueVoice() {
+    try {
+      const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+      if (seg) {
+        fetchVoiceUrl(seg).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function prewarmAllJourneyVoices() {
+    try {
+      prewarmPrologueVoice();
+      const bridgeSeg = state.lang === 'en' ? ORBITAL_BRIDGE_VOICE.en : ORBITAL_BRIDGE_VOICE.th;
+      if (bridgeSeg) fetchVoiceUrl(bridgeSeg).catch(() => {});
+
+      const cues = state.lang === 'en' ? CINEMA_LAYER_CUES.en : CINEMA_LAYER_CUES.th;
+      if (Array.isArray(cues)) {
+        cues.forEach((seg, idx) => {
+          setTimeout(() => {
+            if (seg) fetchVoiceUrl(seg).catch(() => {});
+          }, idx * 220);
+        });
       }
     } catch (_) {}
   }
@@ -1606,22 +1712,197 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     clearCrossfadeTimers();
     voiceToken += 1;
     everestWelcomeTok = 0;
+    lastTriggeredCueIdx = -1;
     prologuePlaying = false;
     state.voicePlaying = false;
     state.audioOn = false;
-    stopPrologueWindAudio();
-    stopPrologueCinemaBed(0.25);
-    stopOrbitalCinemaScore(0.25);
-    if (!keepDrone) stopDroneRotorSfx();
+  function resetCinemaLayerCues() {
+    lastTriggeredCueIdx = -1;
+  }
 
-    if (voiceAudioEl) {
-      try {
-        voiceAudioEl.onended = null;
-        voiceAudioEl.onerror = null;
-        voiceAudioEl.pause();
-        voiceAudioEl.currentTime = 0;
-      } catch (_) {}
+  /**
+   * Plays the exact synchronized 24kHz AI voice cue matched 1:1 with the
+   * currently appearing 3D Atmospheric Layer Title or Diamond Heart.
+   */
+  async function triggerCinemaLayerCue(cueIdx, { force = false } = {}) {
+    if (!state.audioOn) return;
+    const cues = state.lang === 'en' ? CINEMA_LAYER_CUES.en : CINEMA_LAYER_CUES.th;
+    if (!Array.isArray(cues) || cueIdx < 0 || cueIdx >= cues.length) return;
+    if (!force && cueIdx === lastTriggeredCueIdx) return;
+
+    lastTriggeredCueIdx = cueIdx;
+    const myTok = ++voiceToken;
+    const seg = cues[cueIdx];
+
+    // Prewarm next cue immediately for zero-gap transitions
+    if (cueIdx + 1 < cues.length && cues[cueIdx + 1]) {
+      fetchVoiceUrl(cues[cueIdx + 1]).catch(() => {});
     }
+
+    const url = await fetchVoiceUrl(seg);
+    if (voiceToken !== myTok || !state.audioOn || !url || !voiceAudioEl) return;
+
+    try {
+      voiceAudioEl.onended = null;
+      voiceAudioEl.onerror = null;
+      voiceAudioEl.pause();
+      voiceAudioEl.currentTime = 0;
+      voiceAudioEl.muted = false;
+      voiceAudioEl.volume = 1.0;
+      voiceAudioEl.src = url;
+
+      state.voicePlaying = true;
+      if (state.bgmActive) duckKeynoteBgm(0.10, 0.35);
+      notifyChange();
+
+      await new Promise((resolve) => {
+        voiceAudioEl.onended = resolve;
+        voiceAudioEl.onerror = resolve;
+        voiceAudioEl.play().catch(resolve);
+      });
+
+      if (voiceToken === myTok) {
+        state.voicePlaying = false;
+        if (state.bgmActive) duckKeynoteBgm(0.24, 0.45);
+        notifyChange();
+      }
+    } catch (_) {
+      if (voiceToken === myTok) {
+        state.voicePlaying = false;
+        notifyChange();
+      }
+    }
+  }
+
+  async function startKeynoteWelcomeExperience(opts = {}) {
+    if (!opts.keepBgm) {
+      stopAllAudio(Boolean(opts.keepDrone));
+      unlockAllAudioOnGesture();
+      startKeynoteBgm(0.001, 0.65, 0.14);
+    }
+    state.audioOn = true;
+    notifyChange();
+
+    // Sync immediately to whichever 3D layer title is currently on screen
+    const p = Number(state.progress) || 0.0;
+    const cues = state.lang === 'en' ? CINEMA_LAYER_CUES.en : CINEMA_LAYER_CUES.th;
+    let activeCue = 0;
+    for (let i = cues.length - 1; i >= 0; i--) {
+      if (p >= cues[i].pTrigger) {
+        activeCue = i;
+        break;
+      }
+    }
+    triggerCinemaLayerCue(activeCue, { force: true });
+  }
+
+  /**
+   * Starts the Pure 1,550 nm FSO Photonic SFX + Epic IMAX Orbital Cinema Score
+   * on immediate launch, prewarming all 6 layer-synced cues for Phase B.
+   */
+  function playOrbitalLaunchSfxOnly() {
+    stopAllAudio(false);
+    unlockAllAudioOnGesture();
+    const myTok = ++voiceToken;
+    everestWelcomeTok = myTok;
+    state.audioOn = true;
+    state.voicePlaying = false;
+    notifyChange();
+
+    prewarmAllJourneyVoices();
+    playDroneSpoolSfx();
+    startOrbitalCinemaScore(false);
+  }
+
+  /**
+   * Seamless emotional audio crossfade from the 1989 Paper Airplane Prologue
+   * into the Alpine OGS 1,550 nm Optical Fiber & Space Telecom Act.
+   */
+  function crossfadePrologueToOrbitalLaunch() {
+    clearCrossfadeTimers();
+    unlockAllAudioOnGesture();
+    const myTok = ++voiceToken;
+    everestWelcomeTok = myTok;
+    lastTriggeredCueIdx = -1;
+    prologuePlaying = false;
+    state.voicePlaying = false;
+    state.audioOn = true;
+    notifyChange();
+
+    prewarmAllJourneyVoices();
+
+    stopPrologueWindAudio(1.95);
+    startOrbitalCinemaScore(false);
+    playDroneSpoolSfx();
+
+    try {
+      const ToneLib = window.Tone;
+      if (prologueScoreGain) {
+        prologueScoreGain.gain.rampTo(0.0001, 2.35);
+      }
+      crossfadeTimers.push(
+        setTimeout(() => {
+          prologueScoreActive = false;
+          if (ToneLib && prologueSeqId !== null) {
+            try {
+              ToneLib.Transport.clear(prologueSeqId);
+            } catch (_) {}
+            prologueSeqId = null;
+          }
+        }, 2450)
+      );
+    } catch (_) {}
+  }
+
+  function startEverestKeynoteBgm() {
+    if (!state.audioOn || state.bgmActive) return;
+    stopOrbitalCinemaScore(0.95);
+    startKeynoteBgm(0.001, 1.45, state.voicePlaying ? 0.11 : 0.24);
+  }
+
+  /**
+   * Plays ONLY the brief 2027 Orbital Bridge line during Stage 3-4 FSO Uplink,
+   * finishing cleanly before Layer 01 Exosphere so "Welcome to Organ Cloud 2.0"
+   * fires at the exact moment the 3D title "ORGAN CLOUD 2.0" appears!
+   */
+  async function startOrbital2027AndLegacyNarration() {
+    if (!state.audioOn) return;
+    const myTok = ++voiceToken;
+    everestWelcomeTok = myTok;
+    prologuePlaying = false;
+    state.voicePlaying = true;
+    notifyChange();
+
+    const bridgeSeg = state.lang === 'en' ? ORBITAL_BRIDGE_VOICE.en : ORBITAL_BRIDGE_VOICE.th;
+    const url = await fetchVoiceUrl(bridgeSeg);
+    if (voiceToken !== myTok || !state.audioOn) return;
+
+    if (url && voiceAudioEl) {
+      if (orbitalScoreActive) duckOrbitalScore(0.14, 0.40);
+      await new Promise((resolve) => {
+        voiceAudioEl.onended = resolve;
+        voiceAudioEl.onerror = resolve;
+        voiceAudioEl.muted = false;
+        voiceAudioEl.volume = 1.0;
+        voiceAudioEl.src = url;
+        voiceAudioEl.play().catch(resolve);
+      });
+    }
+
+    if (voiceToken === myTok) {
+      state.voicePlaying = false;
+      if (orbitalScoreActive) duckOrbitalScore(0.30, 0.55);
+      notifyChange();
+    }
+  }
+
+  function startEverestWelcomeNarration() {
+    if (!state.audioOn) return;
+    if (!state.bgmActive) {
+      startKeynoteBgm(0.001, 1.10, 0.14);
+    }
+    triggerCinemaLayerCue(0, { force: true });
+  }
 
     stopKeynoteBgm();
     notifyChange();
@@ -1910,6 +2191,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     startOrbital2027AndLegacyNarration,
     startEverestKeynoteBgm,
     startEverestWelcomeNarration,
+    triggerCinemaLayerCue,
+    resetCinemaLayerCues,
     playDroneSpoolSfx,
     playPatOpticalLockSfx,
     playSonicBoomSfx,
