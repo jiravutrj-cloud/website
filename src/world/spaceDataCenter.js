@@ -8,7 +8,7 @@
  * File    : src/world/spaceDataCenter.js (Module 6.5 of 10 — Engineering-Grade
  *           PBR OGS Observatory, NASA-Class Satellites & Space Data Center,
  *           Specular-Ocean TSL Earth & 4-Layer Volumetric Fresnel TSL Lasers)
- * Build   : BUILD 19:00 (100% Full Code — IMAX Realism Overhaul!)
+ * Build   : BUILD 19:61 (100% Clean — Single earthVis, IMAX Galaxy & Full OGS)
  * Purpose : Eliminates every CAD/plastic/floating artifact seen in BUILD 18:00:
  *             1. ZERO FLOATING OGS CONE (00:20–00:30):
  *                  • Removes the old floating grey cone (`rockApron` / `hubFooting`)
@@ -2409,6 +2409,197 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   scene.add(groundGroup);
 
   // ==========================================================================
+  // 6A. EMBEDDED ALPINE OGS OBSERVATORY PEAK, ADAPTIVE OPTICS LAB & CONTROL HUB
+  // ==========================================================================
+  const teleportGroup = new THREE.Group();
+  teleportGroup.position.copy(SPACE_CONSTANTS.TELEPORT_BASE);
+  groundGroup.add(teleportGroup);
+
+  // Weathered Concrete Foundation Pad sitting flush on sculpted Everest DEM bench
+  const padMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(17.9, 18.2, 0.72, 36),
+    matConcreteWall
+  );
+  padMesh.position.y = -0.22;
+  padMesh.receiveShadow = true;
+  teleportGroup.add(padMesh);
+
+  const alpinePadDetails = buildEmbeddedAlpinePadDetails({
+    matSteel,
+    matDarkIron,
+    matConcreteWall
+  });
+  teleportGroup.add(alpinePadDetails);
+
+  // Control Bunker & Telemetry Mast on West side of OGS Pad
+  const bunker = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.9, 5.2), matDarkIron);
+  bunker.position.set(-10.4, 1.55, 5.8);
+  bunker.castShadow = true;
+  bunker.receiveShadow = true;
+  teleportGroup.add(bunker);
+
+  const bunkerRoof = new THREE.Mesh(new THREE.BoxGeometry(6.7, 0.24, 5.5), matDomeWhite);
+  bunkerRoof.position.set(-10.4, 3.12, 5.8);
+  teleportGroup.add(bunkerRoof);
+
+  const bunkerWindow = new THREE.Mesh(
+    new THREE.BoxGeometry(4.2, 0.65, 0.12),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  bunkerWindow.position.set(-10.4, 2.05, 8.42);
+  teleportGroup.add(bunkerWindow);
+
+  const commMast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 9.2, 8), matSteel);
+  commMast.position.set(-11.8, 4.7, -5.6);
+  teleportGroup.add(commMast);
+
+  const mastCross = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.12), matSteel);
+  mastCross.position.set(-11.8, 7.6, -5.6);
+  teleportGroup.add(mastCross);
+
+  const mastBeaconMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+  const mastBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), mastBeaconMat);
+  mastBeacon.position.set(-11.8, 9.45, -5.6);
+  teleportGroup.add(mastBeacon);
+
+  // Hero Optical Ground Station (OGS) Observatory Dome (swapped to ogs-observatory.glb)
+  const heroOgs = buildOpticalGroundStationObservatory({
+    matSteel,
+    matDarkIron,
+    matDomeWhite,
+    matPrimaryMirror,
+    flareTex
+  });
+  heroOgs.ogsGroup.position.set(
+    SPACE_CONSTANTS.OGS_DOME_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
+    0.0,
+    SPACE_CONSTANTS.OGS_DOME_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
+  );
+  teleportGroup.add(heroOgs.ogsGroup);
+
+  // Glass-Walled Adaptive Optics (19-Segment Deformable Mirror) & PAT Lab
+  const aoPatLab = buildAdaptiveOpticsPatLab({
+    matSteel,
+    matDarkIron,
+    matPrimaryMirror,
+    flareTex
+  });
+  aoPatLab.labGroup.position.set(
+    SPACE_CONSTANTS.AO_PAT_LAB_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
+    0.0,
+    SPACE_CONSTANTS.AO_PAT_LAB_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
+  );
+  teleportGroup.add(aoPatLab.labGroup);
+
+  // Coudé Optical Relay Path linking Adaptive Optics Lab -> Hero OGS Telescope Base
+  const coudeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(
+      SPACE_CONSTANTS.AO_PAT_LAB_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
+      2.35,
+      SPACE_CONSTANTS.AO_PAT_LAB_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
+    ),
+    new THREE.Vector3(3.4, 2.15, 2.2),
+    new THREE.Vector3(
+      SPACE_CONSTANTS.OGS_DOME_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
+      2.65,
+      SPACE_CONSTANTS.OGS_DOME_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
+    )
+  ]);
+  const coudeBeamMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  teleportGroup.add(new THREE.Mesh(new THREE.TubeGeometry(coudeCurve, 24, 0.14, 8, false), coudeBeamMat));
+
+  // ==========================================================================
+  // 6B. MEDICAL USER HUB & SUBTERRANEAN 1,550 NM OPTICAL FIBER BACKBONE
+  // ==========================================================================
+  const userHubGroup = new THREE.Group();
+  userHubGroup.position.copy(SPACE_CONSTANTS.USER_HUB_POS);
+  groundGroup.add(userHubGroup);
+
+  const hubPlinth = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.6, 2.6, 12), matConcreteWall);
+  hubPlinth.position.y = -1.2;
+  userHubGroup.add(hubPlinth);
+
+  const hubCore = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.2, 5.6), matDarkIron);
+  hubCore.position.y = 2.1;
+  userHubGroup.add(hubCore);
+
+  const hubGlassBand = new THREE.Mesh(
+    new THREE.BoxGeometry(5.82, 1.35, 5.82),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 })
+  );
+  hubGlassBand.position.y = 2.65;
+  userHubGroup.add(hubGlassBand);
+
+  const userHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(6.2, 0.11, 8, 44),
+    new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.80,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  userHalo.rotation.x = Math.PI * 0.5;
+  userHalo.position.y = 0.25;
+  userHubGroup.add(userHalo);
+
+  const fiberCurve = new THREE.CatmullRomCurve3([
+    SPACE_CONSTANTS.USER_HUB_POS.clone().add(new THREE.Vector3(0.0, 1.2, 0.0)),
+    new THREE.Vector3(-28.0, 8.6, 152.0),
+    new THREE.Vector3(-12.0, 11.4, 139.0),
+    SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(0.0, 1.4, 0.0))
+  ]);
+
+  const fiberTubeMats = [];
+  const fiberCoreMat = new THREE.MeshBasicMaterial({
+    color: 0xbae6fd,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const fiberSheathMat = new THREE.MeshBasicMaterial({
+    color: 0x0284c7,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  fiberTubeMats.push(fiberCoreMat, fiberSheathMat);
+
+  groundGroup.add(new THREE.Mesh(new THREE.TubeGeometry(fiberCurve, 48, 0.18, 8, false), fiberCoreMat));
+  groundGroup.add(new THREE.Mesh(new THREE.TubeGeometry(fiberCurve, 48, 0.52, 8, false), fiberSheathMat));
+
+  const fiberPackets = [];
+  const fiberPacketCount = isMobile ? 8 : 14;
+  for (let fp = 0; fp < fiberPacketCount; fp++) {
+    const fpMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: fp % 3 === 0 ? 0x34d399 : 0x7dd3fc,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(fpMat);
+    sp.scale.setScalar(0.0001);
+    groundGroup.add(sp);
+    fiberPackets.push({
+      curve: fiberCurve,
+      sp,
+      mat: fpMat,
+      phase: fp / fiberPacketCount,
+      speed: 0.34 + (fp % 3) * 0.06
+    });
+  }
+
+  // ==========================================================================
   // 6C. ASTROPHYSICAL CELESTIAL SYSTEM: EARTH 8K + IMAX GALAXY + ORBITING SATS
   // ==========================================================================
   const earthGroup = new THREE.Group();
@@ -2819,11 +3010,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     spaceGroup.scale.setScalar(sf > 0.005 ? 1.0 : 0.0001);
     groundGroup.scale.setScalar(groundVis > 0.005 ? 1.0 : 0.0001);
 
-    // 1. Altitude-Gated Astrophysical Earth 8K, Moon, Sun, Galaxy & Orbiting Satellites
-    const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
-    earthGroup.visible = earthVis > 0.01;
-    moonGroup.visible = earthVis > 0.01;
-    sunGroup.visible = earthVis > 0.01;
     // 1. Altitude-Gated Astrophysical Earth 8K, IMAX Galaxy & Orbiting Satellites
     const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
     earthGroup.visible = earthVis > 0.01;
