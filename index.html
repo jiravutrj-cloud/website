@@ -7,8 +7,9 @@ All Rights Reserved.
 
 Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
 File    : index.html (100% Complete Self-Contained Entry Document)
-Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
-          Landsat 8, TDRS, Gateway + Blizzard Paper Plane + Continuous Voice + EDM)
+Build   : BUILD 19:40 (IMAX Volumetric Blizzard + Front-Facing OGS Observatory +
+          Wide-Angle Earth/Moon/Satellites/Data Center + Slowed Space Phonk +
+          Extended Continuous Keynote Narration to Portals)
 ===============================================================================
 -->
 <html lang="th">
@@ -34,8 +35,8 @@ Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js" defer></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:35) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1005" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:40) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1100" />
 
   <!-- 4. Critical Inline Base Styles (Zero FOUC & Safe Preview Fallback) -->
   <style>
@@ -292,14 +293,14 @@ Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
     }
   </script>
 
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:35) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:40) -->
   <script>
     (function () {
-      var CACHE_VER = '20261226-1005';
+      var CACHE_VER = '20261226-1100';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:35';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:40';
       window.__COERJ_MAIN_MODULE_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
 
@@ -335,10 +336,11 @@ Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
         window.__COERJ_KIOSK_MODE = false;
       }
 
-      // Real 3D .glb Assets (OGS Observatory CC BY-SA 4.0 + NASA Public Domain)
+      // Real 3D .glb Assets (Front-Facing OGS Observatory CC BY-SA 4.0 + NASA Public Domain)
       window.__COERJ_GLB_ASSETS = {
         ogs: './assets/ogs-observatory.glb',
         ogsSize: 13.5,
+        ogsRotY: 3.66,
         gateway: './assets/Tracking%20and%20Data%20Relay%20Satellites%20(TDRS)%20(D).glb',
         gatewaySize: 22.0,
         dataCenter: './assets/gateway-core.glb',
@@ -368,7 +370,7 @@ Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
             'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.92);backdrop-filter:blur(12px);';
           hostEl.innerHTML =
             '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.95);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;font-family:Anuphan,Inter,sans-serif;">' +
-            '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • WATCHDOG (BUILD 19:35)</div>' +
+            '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • WATCHDOG (BUILD 19:40)</div>' +
             '<h2 style="font-size:19px;font-weight:600;margin:0 0 8px;">' +
             (isEn ? 'Module Loader Timed Out' : 'โหลดโมดูลเอนจิน 3 มิติไม่สำเร็จ') +
             '</h2>' +
@@ -536,7 +538,7 @@ Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
   <!-- Safe Error Boundary Host -->
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 7. Safe Preview Guard & Module Entrypoint Loader (BUILD 19:35) -->
+  <!-- 7. Safe Preview Guard & Module Entrypoint Loader (BUILD 19:40) -->
   <script>
     (function () {
       if (window.__COERJ_IS_SANDBOX_PREVIEW) {
@@ -548,18 +550,17 @@ Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
             'background:radial-gradient(circle at 28% 22%, #ffffff 0%, #eef4fb 48%, #dce7f4 100%);color:#0f172a;';
           host.innerHTML =
             '<div style="max-width:580px;width:100%;background:rgba(255,255,255,0.94);border:1px solid rgba(14,165,233,0.28);border-radius:24px;padding:28px 30px;box-shadow:0 24px 60px -18px rgba(15,39,72,0.18);text-align:center;">' +
-            '<div class="font-mono-clean" style="font-size:10.5px;font-weight:600;letter-spacing:0.22em;color:#0284c7;text-transform:uppercase;margin-bottom:8px;">ORGAN CLOUD 2.0 • BUILD 19:35 READY</div>' +
+            '<div class="font-mono-clean" style="font-size:10.5px;font-weight:600;letter-spacing:0.22em;color:#0284c7;text-transform:uppercase;margin-bottom:8px;">ORGAN CLOUD 2.0 • BUILD 19:40 READY</div>' +
             '<h1 class="font-imax" style="font-size:24px;font-weight:700;letter-spacing:0.10em;margin:0 0 8px;color:#0f172a;">index.html พร้อมอัปโหลดขึ้น GitHub</h1>' +
-            '<p style="font-size:13px;color:#475569;line-height:1.65;margin:0 0 18px;">ไฟล์นี้เป็นจุดเริ่มต้นของเอนจิน 3 มิติแบบแยกโมดูล (<code>./src/main.js?v=20261226-1005</code>) จึงแสดงการ์ดสรุปสถานะในหน้า Preview แทนการโหลดโมดูลภายนอก เมื่อวางทับบน GitHub Pages ระบบจะรัน WebGPU เต็มรูปแบบอัตโนมัติค่ะ</p>' +
+            '<p style="font-size:13px;color:#475569;line-height:1.65;margin:0 0 18px;">ไฟล์นี้เป็นจุดเริ่มต้นของเอนจิน 3 มิติแบบแยกโมดูล (<code>./src/main.js?v=20261226-1100</code>) พร้อมรัน WebGPU เต็มรูปแบบเมื่ออัปโหลดขึ้น GitHub Pages ค่ะ</p>' +
             '<div style="text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;font-family:JetBrains Mono,monospace;font-size:11px;color:#334155;line-height:1.85;">' +
-            '<div style="font-weight:700;color:#0284c7;margin-bottom:4px;">3D ASSETS CONFIGURED (OGS + NASA):</div>' +
-            '<div>• Ground OGS  : ogs-observatory.glb (CC BY-SA 4.0)</div>' +
-            '<div>• Earth &amp; Moon: EarthClouds_1_12756.glb • moon_small.glb</div>' +
-            '<div>• Gateway Sat : Tracking and Data Relay Satellites (TDRS) (D).glb</div>' +
-            '<div>• Data Center : gateway-core.glb</div>' +
-            '<div>• Orbit &amp; Relay: GOES-R.glb • Landsat 8.glb</div>' +
-            '<div style="margin-top:6px;color:#0d9488;">• Audio &amp; BGM : Continuous Apple Keynote Voice + 128 BPM Space EDM</div>' +
-            '<div style="color:#0d9488;">• Cache Bust  : ?v=20261226-1005 (BUILD 19:35)</div>' +
+            '<div style="font-weight:700;color:#0284c7;margin-bottom:4px;">BUILD 19:40 UPGRADES:</div>' +
+            '<div>• IMAX Blizzard : 3D Spindrift Mist + Tumbling Bokeh Flurries</div>' +
+            '<div>• Ground OGS    : Front-Facing Open Slit (ogsRotY: 3.66)</div>' +
+            '<div>• Wide Orbit    : Earth + Moon + TDRS + Gateway + GOES-R/Landsat 8</div>' +
+            '<div>• Space Music   : 108 BPM Slowed Dark Phonk / Brazilian Funk</div>' +
+            '<div>• Narration     : Extended Continuous Flow to Spatial Portals</div>' +
+            '<div style="color:#0d9488;">• Cache Bust    : ?v=20261226-1100 (BUILD 19:40)</div>' +
             '</div></div>';
         }
         return;
@@ -567,7 +568,7 @@ Build   : BUILD 19:35 (OGS Observatory GLB + Real NASA Earth, Moon, GOES-R,
 
       var modScript = document.createElement('script');
       modScript.type = 'module';
-      modScript.src = window.__COERJ_MAIN_MODULE_URL || './src/main.js?v=20261226-1005';
+      modScript.src = window.__COERJ_MAIN_MODULE_URL || './src/main.js?v=20261226-1100';
       document.body.appendChild(modScript);
     })();
   </script>
