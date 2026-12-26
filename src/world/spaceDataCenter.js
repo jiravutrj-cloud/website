@@ -1324,16 +1324,62 @@ function buildOpticalGroundStationObservatory({
   telescopePivot.add(beaconAperture);
 
   // Layer 3 Atmospheric Scatter Shaft & Dome Firing Shockwave Ring!
-  const scatterMat = new THREE.MeshBasicMaterial({
-    color: 0x7dd3fc,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false
-  });
+  // Soft-Gradient Volumetric TSL Shader (eliminates hard 24-sided circular top rim!)
+  const uScatterPower = uniform(0.0);
+  const scatterGradCv = document.createElement('canvas');
+  scatterGradCv.width = 16;
+  scatterGradCv.height = 256;
+  const sgCtx = scatterGradCv.getContext('2d');
+  const sg = sgCtx.createLinearGradient(0, 0, 0, 256);
+  sg.addColorStop(0.00, 'rgba(125, 211, 252, 0.00)');
+  sg.addColorStop(0.32, 'rgba(125, 211, 252, 0.14)');
+  sg.addColorStop(0.76, 'rgba(186, 230, 253, 0.62)');
+  sg.addColorStop(0.92, 'rgba(224, 248, 255, 0.45)');
+  sg.addColorStop(1.00, 'rgba(224, 248, 255, 0.00)');
+  sgCtx.fillStyle = sg;
+  sgCtx.fillRect(0, 0, 16, 256);
+  const scatterGradTex = new THREE.CanvasTexture(scatterGradCv);
+  scatterGradTex.colorSpace = THREE.SRGBColorSpace;
+  scatterGradTex.needsUpdate = true;
+
+  let scatterMat;
+  let scatterIsTsl = false;
+  try {
+    const sUv = uv();
+    const sN = normalize(normalWorld);
+    const sV = normalize(cameraPosition.sub(positionWorld));
+    const sNdv = clamp(abs(dot(sN, sV)), 0.0, 1.0);
+    // Smooth Fresnel silhouette fade + silky vertical gradient (zero top/bottom/side rim!)
+    const sSideSoft = pow(max(float(0.0001), sNdv), float(2.85));
+    const sVertGrad = smoothstep(0.0, 0.16, sUv.y).mul(
+      pow(max(float(0.0001), float(1.0).sub(sUv.y)), float(2.35))
+    );
+    const sCol = mix(vec3(0.28, 0.72, 1.0), vec3(0.86, 0.96, 1.0), sSideSoft.mul(0.65)).mul(1.25);
+    const sAlpha = clamp(sSideSoft.mul(sVertGrad).mul(uScatterPower), 0.0, 0.42);
+
+    scatterMat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+      fog: false
+    });
+    scatterMat.colorNode = sCol;
+    scatterMat.opacityNode = sAlpha;
+    scatterIsTsl = true;
+  } catch (_) {
+    scatterMat = new THREE.MeshBasicMaterial({
+      map: scatterGradTex,
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+      depthWrite: false
+    });
+  }
   const scatterCone = new THREE.Mesh(
-    new THREE.CylinderGeometry(7.2, 2.3, 24.0, 24, 1, true),
+    new THREE.CylinderGeometry(7.2, 2.3, 24.0, 48, 1, true),
     scatterMat
   );
   scatterCone.position.set(0.0, 19.2, 0.0);
@@ -1386,6 +1432,8 @@ function buildOpticalGroundStationObservatory({
     optFlareMat,
     beaconFlareMat,
     scatterMat,
+    uScatterPower,
+    scatterIsTsl,
     shockRing,
     shockRingMat
   };
@@ -2710,11 +2758,11 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       heroOgs.shockRing.position.y = 8.6 + se * 5.5;
       heroOgs.shockRingMat.opacity = Math.sin(shockwaveClock * Math.PI) * 0.72 * groundVis;
     } else {
-      heroOgs.shockRing.scale.setScalar(0.0001);
-      heroOgs.shockRingMat.opacity = 0.0;
+    const scatterVal = uPow * groundVis * (0.28 + 0.06 * Math.sin(t * 12.0));
+    heroOgs.uScatterPower.value = scatterVal;
+    if (!heroOgs.scatterIsTsl) {
+      heroOgs.scatterMat.opacity = scatterVal * 0.48;
     }
-
-    heroOgs.scatterMat.opacity = uPow * groundVis * (0.12 + 0.03 * Math.sin(t * 12.0));
 
     const optEnergy = Math.max(aoPow, bPow, uPow);
     dmPhaseClock += safeDt * (2.6 + optEnergy * 3.2);
