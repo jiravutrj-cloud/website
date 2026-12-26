@@ -1383,6 +1383,7 @@ function buildOpticalGroundStationObservatory({
     scatterMat
   );
   scatterCone.position.set(0.0, 19.2, 0.0);
+  scatterCone.userData.keepOnGlbSwap = true;
   ogsGroup.add(scatterCone);
 
   const shockRingMat = new THREE.MeshBasicMaterial({
@@ -1396,6 +1397,7 @@ function buildOpticalGroundStationObservatory({
   shockRing.rotation.x = Math.PI * 0.5;
   shockRing.position.set(0.0, 9.2, 0.0);
   shockRing.scale.setScalar(0.0001);
+  shockRing.userData.keepOnGlbSwap = true;
   ogsGroup.add(shockRing);
 
   // Razor-Sharp IMAX Anamorphic Aperture Flares (replaces blurry round balls)
@@ -1410,6 +1412,7 @@ function buildOpticalGroundStationObservatory({
   const optFlare = new THREE.Sprite(optFlareMat);
   optFlare.position.y = 8.4;
   optFlare.scale.set(14.5, 4.6, 1.0);
+  optFlare.userData.keepOnGlbSwap = true;
   ogsGroup.add(optFlare);
 
   const beaconFlareMat = new THREE.SpriteMaterial({
@@ -1423,6 +1426,7 @@ function buildOpticalGroundStationObservatory({
   const beaconFlare = new THREE.Sprite(beaconFlareMat);
   beaconFlare.position.set(2.1, 7.9, 0.5);
   beaconFlare.scale.set(7.8, 2.6, 1.0);
+  beaconFlare.userData.keepOnGlbSwap = true;
   ogsGroup.add(beaconFlare);
 
   return {
@@ -1960,7 +1964,15 @@ async function tryAttachOptionalGlbAssets({
       : [relayUrl].filter(Boolean);
 
   const targets = [
-    { url: cfg.ogs, fallbackUrl: null, host: ogsHost, targetSpan: cfg.ogsSize || 12.0, rotOffsetY: 0.0, isPlanet: false },
+    {
+      url: cfg.ogs,
+      fallbackUrl: null,
+      host: ogsHost,
+      targetSpan: cfg.ogsSize || 13.5,
+      rotOffsetY: 0.35,
+      isPlanet: false,
+      snapBottomToGround: true
+    },
     { url: cfg.gateway, fallbackUrl: null, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0, rotOffsetY: 0.0, isPlanet: false },
     { url: cfg.dataCenter, fallbackUrl: null, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0, rotOffsetY: 0.0, isPlanet: false },
     {
@@ -2072,7 +2084,12 @@ async function tryAttachOptionalGlbAssets({
       const normScale = targetSpec.targetSpan / maxDim;
 
       const wrapper = new THREE.Group();
-      model.position.sub(center);
+      if (targetSpec.snapBottomToGround) {
+        // Place observatory foundation flush on y = 0 of the concrete OGS pad
+        model.position.set(-center.x, -box.min.y, -center.z);
+      } else {
+        model.position.sub(center);
+      }
       wrapper.add(model);
       wrapper.scale.setScalar(normScale);
       if (targetSpec.rotOffsetY) wrapper.rotation.y = targetSpec.rotOffsetY;
@@ -2087,15 +2104,17 @@ async function tryAttachOptionalGlbAssets({
           });
         }
       } else {
-        const keepSprites = [];
+        const keepFx = [];
         targetSpec.host.children.forEach((ch) => {
-          if (ch.isSprite || ch.isLight) keepSprites.push(ch);
+          if (ch.isSprite || ch.isLight || (ch.userData && ch.userData.keepOnGlbSwap)) {
+            keepFx.push(ch);
+          }
         });
         targetSpec.host.clear();
         targetSpec.host.add(wrapper);
-        keepSprites.forEach((sp) => targetSpec.host.add(sp));
+        keepFx.forEach((fx) => targetSpec.host.add(fx));
       }
-      console.info('[spaceDataCenter] Attached NASA GLB:', sourceLabel, '-> span:', targetSpec.targetSpan);
+      console.info('[spaceDataCenter] Attached 3D GLB:', sourceLabel, '-> span:', targetSpec.targetSpan);
     };
 
     // Attach each NASA spacecraft/planet immediately when its own GLB finishes loading
@@ -2320,6 +2339,97 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   teleportGroup.add(mastBeacon);
 
   // ==========================================================================
+  // 6B. MEDICAL USER HUB & SUBTERRANEAN 1,550 NM OPTICAL FIBER BACKBONE
+  // ==========================================================================
+  const userHubGroup = new THREE.Group();
+  userHubGroup.position.copy(SPACE_CONSTANTS.USER_HUB_POS);
+  groundGroup.add(userHubGroup);
+
+  const hubPlinth = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 7.6, 2.4, 16), matConcreteWall);
+  hubPlinth.position.y = -1.0;
+  userHubGroup.add(hubPlinth);
+
+  const hubTower = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.2, 5.6), matDomeWhite);
+  hubTower.position.y = 2.2;
+  userHubGroup.add(hubTower);
+
+  const hubGlass = new THREE.Mesh(
+    new THREE.BoxGeometry(5.8, 1.4, 5.8),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58 })
+  );
+  hubGlass.position.y = 2.6;
+  userHubGroup.add(hubGlass);
+
+  const userHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(6.4, 0.14, 10, 44),
+    new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  userHalo.rotation.x = Math.PI * 0.5;
+  userHalo.position.y = 0.55;
+  userHubGroup.add(userHalo);
+
+  // Primary & Redundant 1,550 nm Optical Fiber Backbone Curves (Medical Hub -> OGS Lab)
+  const fiberCurves = [
+    new THREE.CatmullRomCurve3([
+      SPACE_CONSTANTS.USER_HUB_POS.clone().add(new THREE.Vector3(2.8, 1.2, -2.0)),
+      new THREE.Vector3(-28.0, 8.2, 152.0),
+      new THREE.Vector3(-12.0, 11.4, 138.0),
+      SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(-2.5, 1.4, 2.2))
+    ]),
+    new THREE.CatmullRomCurve3([
+      SPACE_CONSTANTS.USER_HUB_POS.clone().add(new THREE.Vector3(3.6, 1.0, -0.4)),
+      new THREE.Vector3(-24.0, 7.8, 155.0),
+      new THREE.Vector3(-8.0, 11.2, 141.0),
+      SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(-1.2, 1.4, 3.0))
+    ])
+  ];
+
+  const fiberTubeMats = [];
+  const fiberPackets = [];
+  fiberCurves.forEach((curve, idx) => {
+    const fMat = new THREE.MeshBasicMaterial({
+      color: idx === 0 ? 0x38bdf8 : 0x2dd4bf,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 36, idx === 0 ? 0.22 : 0.13, 8, false),
+      fMat
+    );
+    groundGroup.add(tube);
+    fiberTubeMats.push(fMat);
+
+    const pktCount = idx === 0 ? 12 : 7;
+    for (let k = 0; k < pktCount; k++) {
+      const pMat = new THREE.SpriteMaterial({
+        map: glowTex,
+        color: idx === 0 ? 0xbae6fd : 0x34d399,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const sp = new THREE.Sprite(pMat);
+      sp.scale.setScalar(0.0001);
+      groundGroup.add(sp);
+      fiberPackets.push({
+        curve,
+        sp,
+        mat: pMat,
+        phase: k / pktCount,
+        speed: 0.28 + (k % 3) * 0.05
+      });
+    }
+  });
+
+  // ==========================================================================
   // 6C. NASA-CLASS 2K TSL EARTH + REAL NASA EARTH/MOON .GLB & ORBITING SATS!
   // ==========================================================================
   const earthGroup = new THREE.Group();
@@ -2495,7 +2605,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   // Non-blocking optional NASA / Photorealistic .GLB asset swap hook (zero overhead if unconfigured)
   tryAttachOptionalGlbAssets({
-    ogsHost: null,
+    ogsHost: heroOgs.ogsGroup,
     gatewayHost: gatewaySat.sat,
     dataCenterHost: orbitalDataCenter.dcGroup,
     relayHosts: relayNodes.map((rn) => rn.mesh),
