@@ -706,17 +706,18 @@ export function createCameraDirector({
       takeoffStage = 'fiber_backbone';
       const s1 = smoother01(u / 0.150);
 
+      // End coordinate aligned closely with Stage 2 AO Lab entry for zero transition bump
       goalCamPos.set(
-        -52.0 + s1 * 71.0,
-        29.5 - s1 * 5.2 + portraitT * 3.5,
-        186.0 - s1 * 46.0 + portraitT * 7.5
+        -52.0 + s1 * (67.35 + portraitT * 2.0),
+        29.5 - s1 * 9.8 + portraitT * 3.0,
+        186.0 - s1 * (50.3 - portraitT * 3.2) + portraitT * 4.0
       );
       goalLookPos.set(
         -30.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.x * s1,
         7.8 * (1.0 - s1) + (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.4) * s1,
         152.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.z * s1
       );
-      goalFov = 42.0 - s1 * 4.5;
+      goalFov = 42.0 - s1 * 4.0;
     } else if (u < 0.310) {
       takeoffStage = 'adaptive_optics_pat';
       const s2 = smoother01((u - 0.150) / 0.160);
@@ -801,14 +802,14 @@ export function createCameraDirector({
       const focusY =
         156.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.y - 1.0) * arriveDc;
       const focusZ =
-        116.0 * (1.0 - arriveDc) + FSO_ANCHORS.DATA_CENTER_POS.z * arriveDc;
-
-      // Graceful undulating IMAX altitude arc during the 360° revolution
+      // Graceful undulating IMAX altitude arc during the 360° revolution,
+      // landing collinear with Stage 5 Port-Flank launch elevation for a zero-bump handoff!
       const elevWave = 14.0 + wideBell * 16.0 + Math.sin(s4 * Math.PI * 2.0) * 6.5;
+      const stage5ElevMatch = 17.2;
 
       goalCamPos.set(
         focusX + Math.sin(orbitAng) * orbitRad,
-        focusY + elevWave * (1.0 - arriveDc * 0.42),
+        focusY + elevWave * (1.0 - arriveDc) + stage5ElevMatch * arriveDc,
         focusZ + Math.cos(orbitAng) * orbitRad
       );
       goalLookPos.set(
@@ -817,8 +818,8 @@ export function createCameraDirector({
         focusZ - wideBell * 4.0
       );
 
-      // Distortion-free IMAX Wide-Angle FOV (39° -> 46° peak panorama -> 40° Data Center lock)
-      goalFov = 39.0 + wideBell * 7.0 - arriveDc * 0.5;
+      // Distortion-free IMAX Wide-Angle FOV (39° -> 46° peak panorama -> 42.5° Stage 5 lock)
+      goalFov = 39.0 + wideBell * 7.0 + arriveDc * 3.5;
       camRollGoal = -Math.sin(s4 * Math.PI) * 0.028;
     } else {
       // STAGE 5: ZERO-CLIP Grazing 29.25° Orbital Return Launch!
