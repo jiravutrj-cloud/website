@@ -2758,6 +2758,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       heroOgs.shockRing.position.y = 8.6 + se * 5.5;
       heroOgs.shockRingMat.opacity = Math.sin(shockwaveClock * Math.PI) * 0.72 * groundVis;
     } else {
+      heroOgs.shockRing.scale.setScalar(0.0001);
+      heroOgs.shockRingMat.opacity = 0.0;
+    }
+
     const scatterVal = uPow * groundVis * (0.28 + 0.06 * Math.sin(t * 12.0));
     heroOgs.uScatterPower.value = scatterVal;
     if (!heroOgs.scatterIsTsl) {
