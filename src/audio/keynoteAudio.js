@@ -13,32 +13,32 @@
  *           "ออร์แกน คลาวด์ สองจุดศูนย์" / "Organ Cloud two point zero"
  *           pronunciation), three seamlessly crossfading Tone.js musical scores
  *           (1989 Poetic Piano -> Orbital Cinema Organ/Arp -> 124 BPM Apple
- *           Keynote BGM), and a brand-new Pure 1,550 nm Free-Space Optics
- *           (FSO) Photonic Sound Design Engine:
- *             • Stage 1 (Fiber Backbone): Crystalline glass-fiber data pulse
- *               resonance gliding from Medical Hub to Alpine OGS Peak
- *             • Stage 2 (Adaptive Optics & PAT): Micro-piezo glass mirror
- *               shimmer + Emerald PAT Optical Acquisition Lock Chime
- *             • Stage 3–4 (1,550 nm FSO Uplink & OISL): Ethereal pure harmonic
- *               photonic beam carrier (zero jet roar, zero turbine whine!)
- *             • Stage 5 (Volumetric Real-Fire Return): Warm crackling plasma
- *               flame shimmer & deep thermal bloom plunging to Mount Everest
- *             • Mount Everest Cinema Sweep: Whisper-clean crystalline photonic
- *               light-stream glide + soft alpine breeze piercing the 5 Clear
- *               Optical Glass 3D Titles -> Diamond Crystal Heart Impact Chord
- * ============================================================================
- */
-
-import { ENGINE_CONFIG, VOICE_PACKS } from '../config.js';
-
-// ============================================================================
-// 1. APPLE KEYNOTE 124 BPM & CINEMA SCORE HARMONIC PROGRESSION CONSTANTS
-// ============================================================================
-const KEYNOTE_CHORDS = [
-  { pad: ['C3', 'G3', 'B3', 'D4', 'E4'], piano: ['C4', 'E4', 'G4', 'B4', 'D5'], bass: 'C2', bassHi: 'C3' },
-  { pad: ['B2', 'G3', 'A3', 'D4', 'G4'], piano: ['B3', 'D4', 'G4', 'A4', 'D5'], bass: 'B1', bassHi: 'B2' },
-  { pad: ['A2', 'E3', 'G3', 'B3', 'C4'], piano: ['A3', 'C4', 'E4', 'G4', 'B4'], bass: 'A1', bassHi: 'A2' },
-  { pad: ['F2', 'C3', 'E3', 'G3', 'A3'], piano: ['F3', 'A3', 'C4', 'E4', 'G4'], bass: 'F1', bassHi: 'F2' }
+// Exciting 128 BPM Festival / Progressive Space EDM Progression (Am -> F -> C -> G)
+const ORBITAL_EDM_CHORDS = [
+  {
+    saw: ['A3', 'C4', 'E4', 'A4'],
+    lead: ['A5', null, 'C6', 'B5', 'A5', null, 'E5', 'G5', 'A5', null, 'C6', 'D6', 'E6', null, 'C6', 'B5'],
+    bass: 'A1',
+    bassHi: 'A2'
+  },
+  {
+    saw: ['F3', 'A3', 'C4', 'F4'],
+    lead: ['F5', null, 'A5', 'G5', 'F5', null, 'C5', 'E5', 'F5', null, 'A5', 'C6', 'D6', null, 'C6', 'A5'],
+    bass: 'F1',
+    bassHi: 'F2'
+  },
+  {
+    saw: ['C3', 'G3', 'C4', 'E4'],
+    lead: ['G5', null, 'E5', 'G5', 'C6', null, 'B5', 'G5', 'E5', null, 'G5', 'C6', 'E6', null, 'D6', 'C6'],
+    bass: 'C2',
+    bassHi: 'C3'
+  },
+  {
+    saw: ['G3', 'B3', 'D4', 'G4'],
+    lead: ['B5', null, 'G5', 'A5', 'B5', null, 'D6', 'B5', 'G5', null, 'A5', 'B5', 'D6', 'E6', 'D6', 'B5'],
+    bass: 'G1',
+    bassHi: 'G2'
+  }
 ];
 
 const KEYNOTE_ARP = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6', 'G6'];
@@ -60,18 +60,18 @@ const PROLOGUE_SCORE_CHORDS = [
   { pad: ['F2', 'C3', 'E3', 'A3'], notes: ['A3', 'C4', 'E4', 'G4'] },
   { pad: ['G2', 'D3', 'F#3', 'B3'], notes: ['B3', 'D4', 'G4', 'A4'] }
 ];
-
-// Opening Paper Airplane Prologue 24kHz Studio AI Narration (1989 Rajavithi Milestone)
-const PROLOGUE_VOICE = {
+// Unified Continuous Single-Flow Apple Keynote Narration (ZERO choppy pauses or cue breaks!)
+// Plays smoothly from Space Uplink across all 5 Atmospheric Layers -> Diamond Heart
+const UNIFIED_CONTINUOUS_VOICE = {
   th: {
     file: '',
-    text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
-    style: 'World-class Apple Keynote opening film narrator, warm prestigious Thai female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
+    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอบคุณค่ะ',
+    style: 'World-class Apple Keynote world premiere presenter, warm charismatic Thai female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   },
   en: {
     file: '',
-    text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
-    style: 'World-class Apple Keynote opening film narrator, warm prestigious female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
+    text: 'And today, in 2027, continuing our legacy as Thailand’s first, the light of medical knowledge connects across orbit, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and transplantation knowledge. Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding, practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences and continuing medical training programs. Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people. Thank you.',
+    style: 'World-class Apple Keynote world premiere presenter, warm charismatic female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   }
 };
 
@@ -419,301 +419,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4A. 124 BPM APPLE KEYNOTE SYNTHESIZER (TONE.JS)
-  // --------------------------------------------------------------------------
-  function ensureKeynoteSynth() {
-    if (keynoteRig) return true;
-    const ToneLib = window.Tone;
-    if (!ToneLib) return false;
-    try {
-      keynoteMasterGain = new ToneLib.Gain(0.001).toDestination();
-      const limiter = new ToneLib.Limiter(-1.2).connect(keynoteMasterGain);
-      const reverb = new ToneLib.JCReverb({ roomSize: 0.54, wet: 0.26 }).connect(limiter);
-      const delay = new ToneLib.PingPongDelay({
-        delayTime: '8n.',
-        feedback: 0.26,
-        wet: 0.22
-      }).connect(reverb);
-
-      const pluck = new ToneLib.PolySynth(ToneLib.FMSynth, {
-        maxPolyphony: 8,
-        harmonicity: 2.0,
-        modulationIndex: 2.1,
-        oscillator: { type: 'sine' },
-        modulation: { type: 'triangle' },
-        envelope: { attack: 0.004, decay: 0.22, sustain: 0.02, release: 0.28 }
-      }).connect(delay);
-
-      const piano = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'triangle' },
-        envelope: { attack: 0.015, decay: 0.56, sustain: 0.14, release: 0.85 }
-      }).connect(reverb);
-
-      const pad = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'fatsawtooth', count: 3, spread: 24 },
-        envelope: { attack: 0.14, decay: 0.36, sustain: 0.52, release: 0.85 }
-      }).connect(new ToneLib.Filter({ frequency: 1900, type: 'lowpass', Q: 1.1 }).connect(reverb));
-
-      const bass = new ToneLib.MonoSynth({
-        oscillator: { type: 'sawtooth' },
-        filter: { type: 'lowpass', Q: 2.0 },
-        filterEnvelope: {
-          attack: 0.005,
-          decay: 0.14,
-          sustain: 0.20,
-          baseFrequency: 110,
-          octaves: 2.6
-        },
-        envelope: { attack: 0.006, decay: 0.18, sustain: 0.42, release: 0.14 }
-      }).connect(limiter);
-
-      const kick = new ToneLib.MembraneSynth({
-        pitchDecay: 0.042,
-        octaves: 5.4,
-        oscillator: { type: 'sine' },
-        envelope: { attack: 0.002, decay: 0.24, sustain: 0.01, release: 0.12 }
-      }).connect(limiter);
-
-      const hat = new ToneLib.NoiseSynth({
-        noise: { type: 'white' },
-        envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }
-      }).connect(new ToneLib.Filter({ frequency: 8200, type: 'highpass' }).connect(limiter));
-
-      keynoteRig = { pluck, piano, pad, bass, kick, hat };
-      return true;
-    } catch (_) {
-      keynoteRig = null;
-      return false;
-    }
-  }
-
-  function duckKeynoteBgm(targetVol, rampSec = 0.35) {
-    if (!keynoteMasterGain || !state.bgmActive) return;
-    try {
-      keynoteMasterGain.gain.rampTo(Math.max(0.0001, Number(targetVol) || 0.14), rampSec);
-    } catch (_) {}
-  }
-
-  async function startKeynoteBgm(initialVol, fadeSec, fadeToVol) {
-    const ToneLib = window.Tone;
-    if (!ToneLib) return;
-    try {
-      await ToneLib.start();
-      if (!ensureKeynoteSynth()) return;
-
-      ToneLib.Transport.bpm.value = 124;
-      if (keynoteSeqId === null) {
-        keynoteStep = 0;
-        keynoteBar = 0;
-        keynoteSeqId = ToneLib.Transport.scheduleRepeat((time) => {
-          const s = keynoteStep;
-          const b = keynoteBar;
-          const ch = KEYNOTE_CHORDS[b % KEYNOTE_CHORDS.length];
-
-          if (s === 0 || s === 8) {
-            keynoteRig.pad.triggerAttackRelease(ch.pad, '2n', time, s === 0 ? 0.22 : 0.17);
-            keynoteRig.piano.triggerAttackRelease(ch.piano.slice(0, 4), '4n', time, s === 0 ? 0.34 : 0.24);
-          }
-          if (s === 0 || s === 3 || s === 6 || s === 8 || s === 11 || s === 14) {
-            keynoteRig.bass.triggerAttackRelease(
-              s === 3 || s === 11 ? ch.bassHi : ch.bass,
-              '16n',
-              time,
-              s % 4 === 0 ? 0.60 : 0.44
-            );
-          }
-          const deg = (b % 2 === 1 ? ARP_B : ARP_A)[s];
-          if (deg !== null && KEYNOTE_ARP[deg]) {
-            keynoteRig.pluck.triggerAttackRelease(KEYNOTE_ARP[deg], '16n', time, s % 4 === 0 ? 0.58 : 0.42);
-          }
-          if (s % 4 === 0) keynoteRig.kick.triggerAttackRelease('C1', '8n', time, 0.70);
-          if (s % 2 === 1 || s === 14) keynoteRig.hat.triggerAttackRelease('32n', time, 0.18);
-
-          keynoteStep = (s + 1) % 16;
-          if (keynoteStep === 0) keynoteBar += 1;
-        }, '16n');
-      }
-
-      const startGain = initialVol !== undefined ? Math.max(0.0001, Number(initialVol)) : 0.28;
-      const goalGain = fadeToVol !== undefined ? Math.max(0.0001, Number(fadeToVol)) : startGain;
-      const rampDuration = fadeSec !== undefined ? Math.max(0.05, Number(fadeSec)) : 0.45;
-
-      if (keynoteMasterGain) {
-        try {
-          keynoteMasterGain.gain.cancelScheduledValues(ToneLib.now());
-          keynoteMasterGain.gain.setValueAtTime(startGain, ToneLib.now());
-        } catch (_) {}
-      }
-
-      if (ToneLib.Transport.state !== 'started') {
-        ToneLib.Transport.start('+0.04');
-      }
-
-      state.bgmActive = true;
-      state.audioOn = true;
-      duckKeynoteBgm(goalGain, rampDuration);
-      notifyChange();
-    } catch (_) {}
-  }
-
-  function stopKeynoteBgm() {
-    state.bgmActive = false;
-    try {
-      if (keynoteMasterGain) keynoteMasterGain.gain.rampTo(0.0001, 0.25);
-      const ToneLib = window.Tone;
-      if (ToneLib) {
-        if (keynoteSeqId !== null) {
-          ToneLib.Transport.clear(keynoteSeqId);
-          keynoteSeqId = null;
-        }
-        if (!orbitalScoreActive && !prologueScoreActive) {
-          ToneLib.Transport.stop();
-          ToneLib.Transport.position = 0;
-        }
-      }
-    } catch (_) {}
-  }
-
-  // --------------------------------------------------------------------------
-  // 4A-PROLOGUE. POETIC 1989 PAPER AIRPLANE PIANO & WARM PAD UNDERSCORE
-  // --------------------------------------------------------------------------
-  function ensurePrologueScoreSynth() {
-    if (prologueScoreRig) return true;
-    const ToneLib = window.Tone;
-    if (!ToneLib) return false;
-    try {
-      prologueScoreGain = new ToneLib.Gain(0.0001).toDestination();
-      const limiter = new ToneLib.Limiter(-2.0).connect(prologueScoreGain);
-      const reverb = new ToneLib.JCReverb({ roomSize: 0.82, wet: 0.48 }).connect(limiter);
-
-      const softPad = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'sine' },
-        envelope: { attack: 0.9, decay: 0.6, sustain: 0.68, release: 2.2 }
-      }).connect(reverb);
-
-      const feltPiano = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'triangle' },
-        envelope: { attack: 0.025, decay: 1.05, sustain: 0.18, release: 1.45 }
-      }).connect(new ToneLib.Filter({ frequency: 1750, type: 'lowpass', Q: 0.7 }).connect(reverb));
-
-      const warmStrings = new ToneLib.PolySynth(ToneLib.Synth, {
-        maxPolyphony: 6,
-        oscillator: { type: 'fatsawtooth', count: 3, spread: 22 },
-        envelope: { attack: 0.85, decay: 0.55, sustain: 0.65, release: 1.9 }
-      }).connect(new ToneLib.Filter({ frequency: 980, type: 'lowpass', Q: 0.8 }).connect(reverb));
-
-      const chimeBell = new ToneLib.PolySynth(ToneLib.FMSynth, {
-        maxPolyphony: 4,
-        harmonicity: 2.0,
-        modulationIndex: 1.1,
-        oscillator: { type: 'sine' },
-        modulation: { type: 'triangle' },
-        envelope: { attack: 0.015, decay: 0.72, sustain: 0.04, release: 1.1 }
-      }).connect(reverb);
-
-      prologueScoreRig = { softPad, feltPiano, warmStrings, chimeBell };
-      return true;
-    } catch (_) {
-      prologueScoreRig = null;
-      return false;
-    }
-  }
-
-  async function startPrologueCinemaBed() {
-    const ToneLib = window.Tone;
-    if (!ToneLib) return;
-    try {
-      await ToneLib.start();
-      if (!ensurePrologueScoreSynth()) return;
-
-      if (keynoteSeqId !== null) {
-        ToneLib.Transport.clear(keynoteSeqId);
-        keynoteSeqId = null;
-      }
-      if (orbitalSeqId !== null) {
-        ToneLib.Transport.clear(orbitalSeqId);
-        orbitalSeqId = null;
-      }
-      state.bgmActive = false;
-      orbitalScoreActive = false;
-
-      ToneLib.Transport.bpm.value = 74;
-      if (prologueSeqId === null) {
-        prologueStep = 0;
-        prologueBar = 0;
-        prologueSeqId = ToneLib.Transport.scheduleRepeat((time) => {
-          const s = prologueStep;
-          const b = prologueBar;
-          const ch = PROLOGUE_SCORE_CHORDS[b % PROLOGUE_SCORE_CHORDS.length];
-
-          if (s === 0) {
-            prologueScoreRig.softPad.triggerAttackRelease(ch.pad, '1m', time, 0.28);
-            prologueScoreRig.warmStrings.triggerAttackRelease(ch.pad, '1m', time, 0.16);
-          }
-          const note = ch.notes[s % ch.notes.length];
-          if (note && (s === 0 || s === 2 || s === 3 || s === 5 || s === 6 || s === 7)) {
-            prologueScoreRig.feltPiano.triggerAttackRelease(note, '2n', time, s === 0 ? 0.36 : 0.24);
-          }
-          if (s === 0 || s === 4) {
-            const hiNote = ch.notes[(s / 2 + 2) % ch.notes.length];
-            if (hiNote) {
-              prologueScoreRig.chimeBell.triggerAttackRelease(hiNote, '2n', time, 0.16);
-            }
-          }
-
-          prologueStep = (s + 1) % 8;
-          if (prologueStep === 0) prologueBar += 1;
-        }, '8n');
-      }
-
-      if (prologueScoreGain) {
-        try {
-          prologueScoreGain.gain.cancelScheduledValues(ToneLib.now());
-          prologueScoreGain.gain.setValueAtTime(0.0001, ToneLib.now());
-          prologueScoreGain.gain.rampTo(0.30, 0.95);
-        } catch (_) {}
-      }
-
-      if (ToneLib.Transport.state !== 'started') {
-        ToneLib.Transport.start('+0.04');
-      }
-
-      prologueScoreActive = true;
-      state.audioOn = true;
-      notifyChange();
-    } catch (_) {}
-  }
-
-  function stopPrologueCinemaBed(fadeSec = 0.75) {
-    prologueScoreActive = false;
-    try {
-      const ToneLib = window.Tone;
-      if (prologueScoreGain) {
-        prologueScoreGain.gain.rampTo(0.0001, Math.max(0.05, fadeSec));
-      }
-      if (ToneLib && prologueSeqId !== null) {
-        ToneLib.Transport.clear(prologueSeqId);
-        prologueSeqId = null;
-      }
-      if (ToneLib && !orbitalScoreActive && !state.bgmActive && keynoteSeqId === null) {
-        setTimeout(() => {
-          if (!prologueScoreActive && !orbitalScoreActive && !state.bgmActive) {
-            try {
-              ToneLib.Transport.stop();
-              ToneLib.Transport.position = 0;
-            } catch (_) {}
-          }
-        }, Math.round(fadeSec * 1000) + 80);
-      }
-    } catch (_) {}
-  }
-
-  // --------------------------------------------------------------------------
-  // 4A-ORBITAL. EPIC IMAX ORBITAL CINEMA SCORE (FSO UPLINK -> OISL -> RETURN)
+  // 4A-ORBITAL. EXCITING 128 BPM FESTIVAL / PROGRESSIVE SPACE EDM ENGINE
   // --------------------------------------------------------------------------
   function ensureOrbitalScoreSynth() {
     if (orbitalScoreRig) return true;
@@ -721,36 +427,66 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (!ToneLib) return false;
     try {
       orbitalScoreGain = new ToneLib.Gain(0.0001).toDestination();
-      const limiter = new ToneLib.Limiter(-1.5).connect(orbitalScoreGain);
-      const reverb = new ToneLib.JCReverb({ roomSize: 0.78, wet: 0.44 }).connect(limiter);
+      const limiter = new ToneLib.Limiter(-1.0).connect(orbitalScoreGain);
+      const reverb = new ToneLib.JCReverb({ roomSize: 0.62, wet: 0.30 }).connect(limiter);
       const delay = new ToneLib.PingPongDelay({
         delayTime: '8n.',
-        feedback: 0.34,
-        wet: 0.28
+        feedback: 0.32,
+        wet: 0.24
       }).connect(reverb);
 
-      const organPad = new ToneLib.PolySynth(ToneLib.Synth, {
+      // Euphoric Supersaw EDM Pad/Chords (pumping on syncopated EDM beats)
+      const supersaw = new ToneLib.PolySynth(ToneLib.Synth, {
         maxPolyphony: 8,
-        oscillator: { type: 'fatsawtooth', count: 3, spread: 20 },
-        envelope: { attack: 0.65, decay: 0.45, sustain: 0.72, release: 1.8 }
-      }).connect(new ToneLib.Filter({ frequency: 1350, type: 'lowpass', Q: 0.9 }).connect(reverb));
+        oscillator: { type: 'fatsawtooth', count: 4, spread: 28 },
+        envelope: { attack: 0.015, decay: 0.24, sustain: 0.32, release: 0.38 }
+      }).connect(new ToneLib.Filter({ frequency: 3400, type: 'lowpass', Q: 1.4 }).connect(reverb));
 
-      const cosmicArp = new ToneLib.PolySynth(ToneLib.FMSynth, {
-        maxPolyphony: 8,
+      // Bright Festival Pluck / Synth Lead
+      const edmLead = new ToneLib.PolySynth(ToneLib.FMSynth, {
+        maxPolyphony: 6,
         harmonicity: 2.0,
-        modulationIndex: 1.4,
-        oscillator: { type: 'sine' },
-        modulation: { type: 'triangle' },
-        envelope: { attack: 0.012, decay: 0.34, sustain: 0.06, release: 0.55 }
+        modulationIndex: 2.4,
+        oscillator: { type: 'sawtooth' },
+        modulation: { type: 'square' },
+        envelope: { attack: 0.004, decay: 0.18, sustain: 0.04, release: 0.22 }
       }).connect(delay);
 
-      const subPulse = new ToneLib.MonoSynth({
-        oscillator: { type: 'triangle' },
-        filter: { type: 'lowpass', frequency: 180, Q: 1.2 },
-        envelope: { attack: 0.08, decay: 0.35, sustain: 0.55, release: 0.75 }
+      // Driving Rolling 16th-Note EDM Bass
+      const edmBass = new ToneLib.MonoSynth({
+        oscillator: { type: 'sawtooth' },
+        filter: { type: 'lowpass', Q: 2.4 },
+        filterEnvelope: {
+          attack: 0.004,
+          decay: 0.12,
+          sustain: 0.18,
+          baseFrequency: 130,
+          octaves: 3.1
+        },
+        envelope: { attack: 0.004, decay: 0.14, sustain: 0.38, release: 0.10 }
       }).connect(limiter);
 
-      orbitalScoreRig = { organPad, cosmicArp, subPulse };
+      // Punchy Four-on-the-Floor EDM Kick
+      const edmKick = new ToneLib.MembraneSynth({
+        pitchDecay: 0.036,
+        octaves: 6.2,
+        oscillator: { type: 'sine' },
+        envelope: { attack: 0.001, decay: 0.22, sustain: 0.01, release: 0.10 }
+      }).connect(limiter);
+
+      // Snappy EDM Clap / Snare on Beats 2 & 4
+      const edmClap = new ToneLib.NoiseSynth({
+        noise: { type: 'pink' },
+        envelope: { attack: 0.002, decay: 0.14, sustain: 0.0, release: 0.08 }
+      }).connect(new ToneLib.Filter({ frequency: 1850, type: 'bandpass', Q: 1.1 }).connect(reverb));
+
+      // Crisp Off-Beat EDM Hi-Hat
+      const edmHat = new ToneLib.NoiseSynth({
+        noise: { type: 'white' },
+        envelope: { attack: 0.001, decay: 0.055, sustain: 0.0, release: 0.03 }
+      }).connect(new ToneLib.Filter({ frequency: 9200, type: 'highpass' }).connect(limiter));
+
+      orbitalScoreRig = { supersaw, edmLead, edmBass, edmKick, edmClap, edmHat };
       return true;
     } catch (_) {
       orbitalScoreRig = null;
@@ -771,10 +507,10 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
       state.bgmActive = false;
 
-      const targetBpm = ambientOnly ? 78 : 96;
+      const targetBpm = ambientOnly ? 116 : 128;
       if (prologueScoreActive && ToneLib.Transport.state === 'started') {
         try {
-          ToneLib.Transport.bpm.rampTo(targetBpm, 2.8);
+          ToneLib.Transport.bpm.rampTo(targetBpm, 1.8);
         } catch (_) {
           ToneLib.Transport.bpm.value = targetBpm;
         }
@@ -793,28 +529,59 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         orbitalSeqId = ToneLib.Transport.scheduleRepeat((time) => {
           const s = orbitalStep;
           const b = orbitalBar;
-          const ch = ORBITAL_SCORE_CHORDS[b % ORBITAL_SCORE_CHORDS.length];
+          const ch = ORBITAL_EDM_CHORDS[b % ORBITAL_EDM_CHORDS.length];
 
-          if (s === 0) {
-            orbitalScoreRig.organPad.triggerAttackRelease(ch.organ, '1m', time, 0.28);
-            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '2n', time, 0.52);
-          } else if (s === 4 && !ambientOnly) {
-            orbitalScoreRig.subPulse.triggerAttackRelease(ch.bass, '4n', time, 0.34);
+          // 1. Punchy 4-on-the-Floor EDM Kick
+          if (!ambientOnly && s % 4 === 0) {
+            orbitalScoreRig.edmKick.triggerAttackRelease('C1', '8n', time, 0.88);
           }
 
-          const note = ch.arp[s % ch.arp.length];
-          if (note && (!ambientOnly || s % 2 === 0)) {
-            const vel = s % 4 === 0 ? 0.36 : 0.22;
-            orbitalScoreRig.cosmicArp.triggerAttackRelease(note, '8n', time, vel);
+          // 2. Snappy EDM Clap on Beats 2 & 4
+          if (!ambientOnly && (s === 4 || s === 12)) {
+            orbitalScoreRig.edmClap.triggerAttackRelease('16n', time, 0.44);
           }
 
-          orbitalStep = (s + 1) % 8;
+          // 3. Driving Off-Beat & 16th EDM Hi-Hats
+          if (s % 4 === 2) {
+            orbitalScoreRig.edmHat.triggerAttackRelease('16n', time, 0.28);
+          } else if (!ambientOnly && s % 2 === 1) {
+            orbitalScoreRig.edmHat.triggerAttackRelease('32n', time, 0.12);
+          }
+
+          // 4. Sidechain-Style Pumping Supersaw EDM Chords
+          if (s === 0 || s === 3 || s === 6 || s === 10 || s === 12) {
+            orbitalScoreRig.supersaw.triggerAttackRelease(
+              ch.saw,
+              s === 0 || s === 10 ? '8n.' : '16n',
+              time,
+              s === 0 ? 0.30 : 0.24
+            );
+          }
+
+          // 5. Rolling Off-Beat Octave EDM Bassline
+          if (s % 2 === 1 || s === 0 || s === 6 || s === 14) {
+            const note = s % 4 === 2 || s === 3 || s === 11 ? ch.bassHi : ch.bass;
+            orbitalScoreRig.edmBass.triggerAttackRelease(note, '16n', time, s % 4 === 0 ? 0.56 : 0.66);
+          }
+
+          // 6. Euphoric Space EDM Pluck Lead Melody
+          const leadNote = ch.lead[s];
+          if (leadNote && (!ambientOnly || s % 4 === 0)) {
+            orbitalScoreRig.edmLead.triggerAttackRelease(
+              leadNote,
+              '16n',
+              time,
+              s % 4 === 0 ? 0.52 : 0.38
+            );
+          }
+
+          orbitalStep = (s + 1) % 16;
           if (orbitalStep === 0) orbitalBar += 1;
-        }, '8n');
+        }, '16n');
       }
 
-      const goalVol = ambientOnly ? 0.16 : 0.30;
-      const fadeInSec = ambientOnly ? 1.8 : prologueScoreActive ? 2.6 : 1.15;
+      const goalVol = ambientOnly ? 0.16 : 0.34;
+      const fadeInSec = ambientOnly ? 1.4 : prologueScoreActive ? 1.8 : 0.85;
       if (orbitalScoreGain) {
         try {
           orbitalScoreGain.gain.cancelScheduledValues(ToneLib.now());
@@ -953,10 +720,28 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   function prewarmWelcomeVoice() {
     try {
-      const cues = state.lang === 'en' ? CINEMA_LAYER_CUES.en : CINEMA_LAYER_CUES.th;
-      if (cues && cues[0]) {
-        fetchVoiceUrl(cues[0]).catch(() => {});
+      const seg = state.lang === 'en' ? UNIFIED_CONTINUOUS_VOICE.en : UNIFIED_CONTINUOUS_VOICE.th;
+      if (seg) {
+        fetchVoiceUrl(seg).catch(() => {});
       }
+    } catch (_) {}
+  }
+
+  function prewarmPrologueVoice() {
+    try {
+      const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+      if (seg) {
+        fetchVoiceUrl(seg).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function prewarmAllJourneyVoices() {
+    try {
+      prewarmPrologueVoice();
+      const unifiedSeg =
+        state.lang === 'en' ? UNIFIED_CONTINUOUS_VOICE.en : UNIFIED_CONTINUOUS_VOICE.th;
+      if (unifiedSeg) fetchVoiceUrl(unifiedSeg).catch(() => {});
     } catch (_) {}
   }
 
@@ -1053,12 +838,12 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
 
       const blz = Math.max(0.0, Math.min(1.0, blizzard01));
-      const voiceDuck = prologuePlaying ? 0.55 : 1.0;
-      const targetGain = (0.014 + blz * 0.115) * voiceDuck;
-      const targetFreq = 480 + blz * 580;
+      const voiceDuck = prologuePlaying ? 0.58 : 1.0;
+      const targetGain = (0.024 + blz * 0.165) * voiceDuck;
+      const targetFreq = 420 + blz * 740;
 
-      prologueWindEngine.master.gain.setTargetAtTime(Math.max(0.0001, targetGain), now, 0.16);
-      prologueWindEngine.filt.frequency.setTargetAtTime(targetFreq, now, 0.16);
+      prologueWindEngine.master.gain.setTargetAtTime(Math.max(0.0001, targetGain), now, 0.14);
+      prologueWindEngine.filt.frequency.setTargetAtTime(targetFreq, now, 0.14);
     } catch (_) {}
   }
 
@@ -1775,15 +1560,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     }
     state.audioOn = true;
     notifyChange();
-
-    const p = Number(state.progress) || 0.0;
-    const cues = state.lang === 'en' ? CINEMA_LAYER_CUES.en : CINEMA_LAYER_CUES.th;
-    let activeCue = 0;
-    for (let i = cues.length - 1; i >= 0; i--) {
-      if (p >= cues[i].pTrigger) {
-        activeCue = i;
-        break;
-      }
+    startOrbital2027AndLegacyNarration();
+  }
     }
     triggerCinemaLayerCue(activeCue, { force: true });
   }
@@ -1851,12 +1629,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     state.voicePlaying = true;
     notifyChange();
 
-    const bridgeSeg = state.lang === 'en' ? ORBITAL_BRIDGE_VOICE.en : ORBITAL_BRIDGE_VOICE.th;
-    const url = await fetchVoiceUrl(bridgeSeg);
+    const unifiedSeg =
+      state.lang === 'en' ? UNIFIED_CONTINUOUS_VOICE.en : UNIFIED_CONTINUOUS_VOICE.th;
+    const url = await fetchVoiceUrl(unifiedSeg);
     if (voiceToken !== myTok || !state.audioOn) return;
 
     if (url && voiceAudioEl) {
-      if (orbitalScoreActive) duckOrbitalScore(0.14, 0.40);
+      if (orbitalScoreActive) duckOrbitalScore(0.16, 0.40);
+      if (state.bgmActive) duckKeynoteBgm(0.11, 0.40);
       await new Promise((resolve) => {
         voiceAudioEl.onended = resolve;
         voiceAudioEl.onerror = resolve;
@@ -1869,8 +1649,19 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     if (voiceToken === myTok) {
       state.voicePlaying = false;
-      if (orbitalScoreActive) duckOrbitalScore(0.30, 0.55);
+      if (orbitalScoreActive) duckOrbitalScore(0.34, 0.55);
+      if (state.bgmActive) duckKeynoteBgm(0.24, 0.55);
       notifyChange();
+    }
+  }
+
+  function startEverestWelcomeNarration() {
+    if (!state.audioOn) return;
+    if (!state.bgmActive) {
+      startKeynoteBgm(0.001, 1.10, state.voicePlaying ? 0.11 : 0.24);
+    }
+    if (!state.voicePlaying) {
+      startOrbital2027AndLegacyNarration();
     }
   }
 
