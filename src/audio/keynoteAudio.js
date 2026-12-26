@@ -986,29 +986,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     } catch (_) {}
   }
 
-  function prewarmPrologueVoice() {
-    try {
-      const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
-      if (seg) {
-        fetchVoiceUrl(seg).catch(() => {});
-      }
-    } catch (_) {}
-  }
-
-  function prewarmAllJourneyVoices() {
-    try {
-      prewarmPrologueVoice();
-      const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
-      if (introSeg) fetchVoiceUrl(introSeg).catch(() => {});
-
-      const legacyPack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
-      if (Array.isArray(legacyPack)) {
-        if (legacyPack[0]) fetchVoiceUrl(legacyPack[0]).catch(() => {});
-        if (legacyPack[1]) fetchVoiceUrl(legacyPack[1]).catch(() => {});
-      }
-    } catch (_) {}
-  }
-
   function isPrologueVoicePlaying() {
     return Boolean(prologuePlaying);
   }
@@ -1716,6 +1693,23 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     prologuePlaying = false;
     state.voicePlaying = false;
     state.audioOn = false;
+
+    if (voiceAudioEl) {
+      try {
+        voiceAudioEl.onended = null;
+        voiceAudioEl.onerror = null;
+        voiceAudioEl.pause();
+        voiceAudioEl.currentTime = 0;
+      } catch (_) {}
+    }
+    if (!keepDrone) stopDroneRotorSfx();
+    stopPrologueWindAudio(0.25);
+    stopPrologueCinemaBed(0.25);
+    stopOrbitalCinemaScore(0.25);
+    stopKeynoteBgm();
+    notifyChange();
+  }
+
   function resetCinemaLayerCues() {
     lastTriggeredCueIdx = -1;
   }
@@ -1734,7 +1728,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     const myTok = ++voiceToken;
     const seg = cues[cueIdx];
 
-    // Prewarm next cue immediately for zero-gap transitions
     if (cueIdx + 1 < cues.length && cues[cueIdx + 1]) {
       fetchVoiceUrl(cues[cueIdx + 1]).catch(() => {});
     }
@@ -1783,7 +1776,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     state.audioOn = true;
     notifyChange();
 
-    // Sync immediately to whichever 3D layer title is currently on screen
     const p = Number(state.progress) || 0.0;
     const cues = state.lang === 'en' ? CINEMA_LAYER_CUES.en : CINEMA_LAYER_CUES.th;
     let activeCue = 0;
@@ -1796,10 +1788,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     triggerCinemaLayerCue(activeCue, { force: true });
   }
 
-  /**
-   * Starts the Pure 1,550 nm FSO Photonic SFX + Epic IMAX Orbital Cinema Score
-   * on immediate launch, prewarming all 6 layer-synced cues for Phase B.
-   */
   function playOrbitalLaunchSfxOnly() {
     stopAllAudio(false);
     unlockAllAudioOnGesture();
@@ -1814,10 +1802,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     startOrbitalCinemaScore(false);
   }
 
-  /**
-   * Seamless emotional audio crossfade from the 1989 Paper Airplane Prologue
-   * into the Alpine OGS 1,550 nm Optical Fiber & Space Telecom Act.
-   */
   function crossfadePrologueToOrbitalLaunch() {
     clearCrossfadeTimers();
     unlockAllAudioOnGesture();
@@ -1830,7 +1814,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     notifyChange();
 
     prewarmAllJourneyVoices();
-
     stopPrologueWindAudio(1.95);
     startOrbitalCinemaScore(false);
     playDroneSpoolSfx();
@@ -1860,11 +1843,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     startKeynoteBgm(0.001, 1.45, state.voicePlaying ? 0.11 : 0.24);
   }
 
-  /**
-   * Plays ONLY the brief 2027 Orbital Bridge line during Stage 3-4 FSO Uplink,
-   * finishing cleanly before Layer 01 Exosphere so "Welcome to Organ Cloud 2.0"
-   * fires at the exact moment the 3D title "ORGAN CLOUD 2.0" appears!
-   */
   async function startOrbital2027AndLegacyNarration() {
     if (!state.audioOn) return;
     const myTok = ++voiceToken;
@@ -1902,223 +1880,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       startKeynoteBgm(0.001, 1.10, 0.14);
     }
     triggerCinemaLayerCue(0, { force: true });
-  }
-
-    stopKeynoteBgm();
-    notifyChange();
-  }
-
-  async function startKeynoteWelcomeExperience(opts = {}) {
-    let myTok;
-    if (opts.keepBgm && opts.existingToken) {
-      myTok = opts.existingToken;
-    } else {
-      stopAllAudio(Boolean(opts.keepDrone));
-      unlockAllAudioOnGesture();
-      myTok = ++voiceToken;
-      startKeynoteBgm(0.001, 0.65, 0.11);
-    }
-
-    state.voicePlaying = true;
-    state.audioOn = true;
-    notifyChange();
-
-    const pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
-    for (let i = 0; i < pack.length; i++) {
-      if (voiceToken !== myTok) return;
-      const seg = pack[i];
-      if (i + 1 < pack.length) {
-        fetchVoiceUrl(pack[i + 1]).catch(() => {});
-      }
-
-      const url = await fetchVoiceUrl(seg);
-      if (voiceToken !== myTok) return;
-
-      if (url && voiceAudioEl) {
-        if (state.bgmActive) duckKeynoteBgm(0.10, 0.42);
-        await new Promise((resolve) => {
-          voiceAudioEl.onended = resolve;
-          voiceAudioEl.onerror = resolve;
-          voiceAudioEl.src = url;
-          voiceAudioEl.play().catch(resolve);
-        });
-      } else if (state.bgmActive) {
-        duckKeynoteBgm(0.24, 0.35);
-      }
-
-      if (voiceToken !== myTok) return;
-      if (seg.pauseAfterMs > 0) {
-        if (state.bgmActive) duckKeynoteBgm(0.22, 0.35);
-        await new Promise((resolve) => setTimeout(resolve, seg.pauseAfterMs));
-      }
-    }
-
-    if (voiceToken === myTok) {
-      state.voicePlaying = false;
-      if (state.bgmActive) {
-        duckKeynoteBgm(0.28, 0.55);
-        crossfadeTimers.push(
-          setTimeout(() => {
-            if (voiceToken === myTok && !state.voicePlaying) {
-              stopKeynoteBgm();
-              state.audioOn = false;
-              notifyChange();
-            }
-          }, 3400)
-        );
-      } else {
-        state.audioOn = false;
-        notifyChange();
-      }
-    }
-  }
-
-  /**
-   * Starts the Pure 1,550 nm FSO Photonic SFX + Epic IMAX Orbital Cinema Score
-   * on immediate launch, deferring 124 BPM Apple Keynote BGM until Everest entry.
-   */
-  function playOrbitalLaunchSfxOnly() {
-    stopAllAudio(false);
-    unlockAllAudioOnGesture();
-    const myTok = ++voiceToken;
-    everestWelcomeTok = myTok;
-    state.audioOn = true;
-    state.voicePlaying = false;
-    notifyChange();
-
-    const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
-    if (introSeg) fetchVoiceUrl(introSeg).catch(() => {});
-
-    const pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
-    if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
-    if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
-
-    playDroneSpoolSfx();
-    startOrbitalCinemaScore(false);
-  }
-
-  /**
-   * Seamless emotional audio crossfade from the 1989 Paper Airplane Prologue
-   * into the Alpine OGS 1,550 nm Optical Fiber & Space Telecom Act:
-   *   • Gently dissolves alpine prologue wind (1.95s) & piano pad (2.35s)
-   *   • Crossfades smoothly into the Orbital Cinema Score (2.6s)
-   *   • Initializes the silent-ready Photonic SFX bus (driven cleanly by live
-   *     fiberPower, aoPatPower, beaconPower, uplinkPower, oislPower & reentryHeat!)
-   */
-  function crossfadePrologueToOrbitalLaunch() {
-    clearCrossfadeTimers();
-    unlockAllAudioOnGesture();
-    const myTok = ++voiceToken;
-    everestWelcomeTok = myTok;
-    prologuePlaying = false;
-    state.voicePlaying = false;
-    state.audioOn = true;
-    notifyChange();
-
-    const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
-    if (introSeg) fetchVoiceUrl(introSeg).catch(() => {});
-
-    const pack = state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th;
-    if (pack && pack[0]) fetchVoiceUrl(pack[0]).catch(() => {});
-    if (pack && pack[1]) fetchVoiceUrl(pack[1]).catch(() => {});
-
-    stopPrologueWindAudio(1.95);
-    startOrbitalCinemaScore(false);
-    playDroneSpoolSfx();
-
-    try {
-      const ToneLib = window.Tone;
-      if (prologueScoreGain) {
-        prologueScoreGain.gain.rampTo(0.0001, 2.35);
-      }
-      crossfadeTimers.push(
-        setTimeout(() => {
-          prologueScoreActive = false;
-          if (ToneLib && prologueSeqId !== null) {
-            try {
-              ToneLib.Transport.clear(prologueSeqId);
-            } catch (_) {}
-            prologueSeqId = null;
-          }
-        }, 2450)
-      );
-    } catch (_) {}
-  }
-
-  function startEverestKeynoteBgm() {
-    if (!state.audioOn || state.bgmActive) return;
-    stopOrbitalCinemaScore(0.95);
-    startKeynoteBgm(0.001, 1.45, state.voicePlaying ? 0.11 : 0.26);
-  }
-
-  /**
-   * Plays the 2027 Welcome Intro right as the 1,550 nm FSO Uplink climbs into
-   * LEO Orbit, then seamlessly chains ALL original VOICE_PACKS segments.
-   */
-  async function startOrbital2027AndLegacyNarration() {
-    if (!state.audioOn) return;
-    const myTok = ++voiceToken;
-    everestWelcomeTok = myTok;
-    prologuePlaying = false;
-    state.voicePlaying = true;
-    notifyChange();
-
-    const introSeg = state.lang === 'en' ? ORBITAL_2027_INTRO.en : ORBITAL_2027_INTRO.th;
-    const legacyPack = (state.lang === 'en' ? VOICE_PACKS.en : VOICE_PACKS.th) || [];
-    const fullQueue = introSeg ? [introSeg, ...legacyPack] : [...legacyPack];
-
-    for (let i = 0; i < fullQueue.length; i++) {
-      if (voiceToken !== myTok || !state.audioOn) return;
-      const seg = fullQueue[i];
-      if (!seg) continue;
-
-      if (i + 1 < fullQueue.length && fullQueue[i + 1]) {
-        fetchVoiceUrl(fullQueue[i + 1]).catch(() => {});
-      }
-
-      const url = await fetchVoiceUrl(seg);
-      if (voiceToken !== myTok || !state.audioOn) return;
-
-      if (url && voiceAudioEl) {
-        if (orbitalScoreActive) duckOrbitalScore(0.14, 0.40);
-        if (state.bgmActive) duckKeynoteBgm(0.10, 0.40);
-        await new Promise((resolve) => {
-          voiceAudioEl.onended = resolve;
-          voiceAudioEl.onerror = resolve;
-          voiceAudioEl.muted = false;
-          voiceAudioEl.volume = 1.0;
-          voiceAudioEl.src = url;
-          voiceAudioEl.play().catch(resolve);
-        });
-      }
-
-      if (voiceToken !== myTok || !state.audioOn) return;
-      if (seg.pauseAfterMs > 0) {
-        if (orbitalScoreActive) duckOrbitalScore(0.24, 0.35);
-        if (state.bgmActive) duckKeynoteBgm(0.20, 0.35);
-        await new Promise((resolve) => setTimeout(resolve, seg.pauseAfterMs));
-      }
-    }
-
-    if (voiceToken === myTok) {
-      state.voicePlaying = false;
-      if (orbitalScoreActive) duckOrbitalScore(0.32, 0.55);
-      if (state.bgmActive) duckKeynoteBgm(0.26, 0.55);
-      notifyChange();
-    }
-  }
-
-  function startEverestWelcomeNarration() {
-    if (!state.audioOn || state.voicePlaying) return;
-    const tok = everestWelcomeTok || ++voiceToken;
-    if (!state.bgmActive) {
-      startKeynoteBgm(0.001, 1.10, 0.14);
-    }
-    startKeynoteWelcomeExperience({
-      keepDrone: true,
-      keepBgm: true,
-      existingToken: tok
-    });
   }
 
   function playDroneThenFadeToKeynote() {
