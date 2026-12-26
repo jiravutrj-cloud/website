@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:30';
-const MODULE_CACHE_VER = '?v=20261226-0945';
+const BUILD_TAG = 'BUILD 19:35';
+const MODULE_CACHE_VER = '?v=20261226-1005';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 34.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -1300,6 +1300,7 @@ function openIpModal() {
   const creditsList = isEn
     ? [
         '<strong>NASA 3D Resources (Public Domain):</strong> 3D spacecraft &amp; planetary models (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8, Earth, Moon) courtesy of NASA (science.nasa.gov). Use does not imply NASA endorsement, sponsorship, or affiliation.',
+        '<strong>Ground Observatory 3D Model (CC BY-SA 4.0):</strong> "Observatory Telescope" by 不修仙众人类 (Sketchfab), optimized for real-time WebGPU rendering and licensed under Creative Commons Attribution-ShareAlike 4.0.',
         '<strong>Esri World Imagery &amp; AWS Open Data Terrarium DEM:</strong> Himalayan satellite imagery courtesy of Esri; elevation tiles via Mapzen / AWS Terrarium (SRTM, GMTED, USGS, NASA).',
         '<strong>Open-Source Engines &amp; Audio:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT).',
         '<strong>Typography (Google Fonts / SIL OFL 1.1):</strong> Anuphan (Cadson Demak), Montserrat, Inter, JetBrains Mono.',
@@ -1307,6 +1308,7 @@ function openIpModal() {
       ]
     : [
         '<strong>NASA 3D Resources (สาธารณสมบัติ / Public Domain):</strong> โมเดลยานอวกาศและดาวเคราะห์ 3 มิติ (TDRS, Gateway Lunar Space Station, GOES-R, Landsat 8, โลก และดวงจันทร์) จาก NASA (science.nasa.gov) การนำมาใช้มิได้สื่อถึงการรับรอง การสนับสนุน หรือความเชื่อมโยงอย่างเป็นทางการจาก NASA',
+        '<strong>โมเดลหอดูดาวภาคพื้นดิน (CC BY-SA 4.0):</strong> "Observatory Telescope" โดย 不修仙众人类 (Sketchfab) ปรับแต่งเพื่อการแสดงผล WebGPU ภายใต้สัญญาอนุญาต Creative Commons Attribution-ShareAlike 4.0',
         '<strong>Esri World Imagery และ AWS Terrarium DEM:</strong> ภาพถ่ายดาวเทียมเทือกเขาหิมาลัยจาก Esri และข้อมูลระดับความสูงจาก Mapzen / AWS Open Data (SRTM, GMTED, USGS, NASA)',
         '<strong>ซอฟต์แวร์โอเพนซอร์ส 3 มิติและเสียง:</strong> Three.js WebGPU (MIT), Google Draco 3D Compression (Apache 2.0), Tone.js (MIT), Tailwind CSS (MIT)',
         '<strong>แบบอักษร (Google Fonts / SIL OFL 1.1):</strong> Anuphan (Cadson Demak), Montserrat, Inter, JetBrains Mono',
