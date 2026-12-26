@@ -2207,6 +2207,119 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   scene.add(groundGroup);
 
   // ==========================================================================
+  // 6A. EMBEDDED ALPINE OGS OBSERVATORY PAD, CLAMSHELL DOME & AO/PAT LAB
+  // ==========================================================================
+  const teleportGroup = new THREE.Group();
+  teleportGroup.position.copy(SPACE_CONSTANTS.TELEPORT_BASE);
+  groundGroup.add(teleportGroup);
+
+  const padDeck = new THREE.Mesh(
+    new THREE.CylinderGeometry(17.9, 18.4, 0.56, 36),
+    matConcreteWall
+  );
+  padDeck.position.y = -0.15;
+  padDeck.receiveShadow = true;
+  teleportGroup.add(padDeck);
+
+  teleportGroup.add(
+    buildEmbeddedAlpinePadDetails({
+      matSteel,
+      matDarkIron,
+      matConcreteWall
+    })
+  );
+
+  const heroOgs = buildOpticalGroundStationObservatory({
+    matSteel,
+    matDarkIron,
+    matDomeWhite,
+    matPrimaryMirror,
+    flareTex
+  });
+  heroOgs.ogsGroup.position.set(
+    SPACE_CONSTANTS.OGS_DOME_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
+    0.12,
+    SPACE_CONSTANTS.OGS_DOME_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
+  );
+  teleportGroup.add(heroOgs.ogsGroup);
+
+  const aoPatLab = buildAdaptiveOpticsPatLab({
+    matSteel,
+    matDarkIron,
+    matPrimaryMirror,
+    flareTex
+  });
+  aoPatLab.labGroup.position.set(
+    SPACE_CONSTANTS.AO_PAT_LAB_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
+    0.12,
+    SPACE_CONSTANTS.AO_PAT_LAB_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
+  );
+  teleportGroup.add(aoPatLab.labGroup);
+
+  // Pressurized Glass Coudé Relay Tunnel linking Adaptive Optics Lab -> OGS Dome
+  const coudeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(aoPatLab.labGroup.position.x - 3.6, 2.3, aoPatLab.labGroup.position.z - 1.5),
+    new THREE.Vector3(heroOgs.ogsGroup.position.x + 4.8, 2.3, heroOgs.ogsGroup.position.z + 1.4)
+  ]);
+  teleportGroup.add(
+    new THREE.Mesh(
+      new THREE.TubeGeometry(coudeCurve, 16, 0.62, 12, false),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xbae6fd,
+        roughness: 0.10,
+        transparent: true,
+        opacity: 0.30,
+        depthWrite: false
+      })
+    )
+  );
+
+  const coudeBeamMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  teleportGroup.add(
+    new THREE.Mesh(new THREE.TubeGeometry(coudeCurve, 16, 0.14, 8, false), coudeBeamMat)
+  );
+
+  // Detailed Control Bunker with Architectural Roof Parapet, Windows & HVAC Unit
+  const bunkerGroup = new THREE.Group();
+  bunkerGroup.position.set(-10.2, 0.15, 4.8);
+  const ctrlBunker = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.5, 4.0), matSteel);
+  ctrlBunker.position.y = 1.25;
+  bunkerGroup.add(ctrlBunker);
+  const bunkerRoof = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.28, 4.3), matDomeWhite);
+  bunkerRoof.position.y = 2.62;
+  bunkerGroup.add(bunkerRoof);
+  const bunkerWin = new THREE.Mesh(
+    new THREE.BoxGeometry(3.6, 0.72, 0.12),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.62 })
+  );
+  bunkerWin.position.set(0.0, 1.55, 2.02);
+  bunkerGroup.add(bunkerWin);
+  const hvacBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.72, 1.2), matDarkIron);
+  hvacBox.position.set(-1.4, 3.05, -0.5);
+  bunkerGroup.add(hvacBox);
+  teleportGroup.add(bunkerGroup);
+
+  // Atmospheric Seeing & Telemetry Lattice Mast
+  const seeingMast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.22, 8.6, 8), matSteel);
+  seeingMast.position.set(-12.5, 4.3, -5.2);
+  teleportGroup.add(seeingMast);
+
+  const mastCrossbar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.10, 0.10), matSteel);
+  mastCrossbar.position.set(-12.5, 7.6, -5.2);
+  teleportGroup.add(mastCrossbar);
+
+  const mastBeaconMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+  const mastBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mastBeaconMat);
+  mastBeacon.position.set(-12.5, 8.7, -5.2);
+  teleportGroup.add(mastBeacon);
+
+  // ==========================================================================
   // 6C. NASA-CLASS 2K TSL EARTH + REAL NASA EARTH/MOON .GLB & ORBITING SATS!
   // ==========================================================================
   const earthGroup = new THREE.Group();
@@ -2305,249 +2418,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       idx
     };
   });
-  heroOgs.ogsGroup.position.set(
-    SPACE_CONSTANTS.OGS_DOME_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
-    0.12,
-    SPACE_CONSTANTS.OGS_DOME_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
-  );
-  teleportGroup.add(heroOgs.ogsGroup);
-
-  const aoPatLab = buildAdaptiveOpticsPatLab({
-    matSteel,
-    matDarkIron,
-    matPrimaryMirror,
-    flareTex
-  });
-  aoPatLab.labGroup.position.set(
-    SPACE_CONSTANTS.AO_PAT_LAB_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
-    0.12,
-    SPACE_CONSTANTS.AO_PAT_LAB_POS.z - SPACE_CONSTANTS.TELEPORT_BASE.z
-  );
-  teleportGroup.add(aoPatLab.labGroup);
-
-  // Pressurized Glass Coudé Relay Tunnel linking Adaptive Optics Lab -> OGS Dome
-  const coudeCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(aoPatLab.labGroup.position.x - 3.6, 2.3, aoPatLab.labGroup.position.z - 1.5),
-    new THREE.Vector3(heroOgs.ogsGroup.position.x + 4.8, 2.3, heroOgs.ogsGroup.position.z + 1.4)
-  ]);
-  teleportGroup.add(
-    new THREE.Mesh(
-      new THREE.TubeGeometry(coudeCurve, 16, 0.62, 12, false),
-      new THREE.MeshPhysicalMaterial({
-        color: 0xbae6fd,
-        roughness: 0.10,
-        transparent: true,
-        opacity: 0.30,
-        depthWrite: false
-      })
-    )
-  );
-
-  const coudeBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.85,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  teleportGroup.add(
-    new THREE.Mesh(new THREE.TubeGeometry(coudeCurve, 16, 0.14, 8, false), coudeBeamMat)
-  );
-
-  // Detailed Control Bunker with Architectural Roof Parapet, Windows & HVAC Unit
-  const bunkerGroup = new THREE.Group();
-  bunkerGroup.position.set(-10.2, 0.15, 4.8);
-  const ctrlBunker = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.5, 4.0), matSteel);
-  ctrlBunker.position.y = 1.25;
-  bunkerGroup.add(ctrlBunker);
-  const bunkerRoof = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.28, 4.3), matDomeWhite);
-  bunkerRoof.position.y = 2.62;
-  bunkerGroup.add(bunkerRoof);
-  const bunkerWin = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 0.72, 0.12),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.62 })
-  );
-  bunkerWin.position.set(0.0, 1.55, 2.02);
-  bunkerGroup.add(bunkerWin);
-  const hvacBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.72, 1.2), matDarkIron);
-  hvacBox.position.set(-1.4, 3.05, -0.5);
-  bunkerGroup.add(hvacBox);
-  teleportGroup.add(bunkerGroup);
-
-  // Atmospheric Seeing & Telemetry Lattice Mast
-  const seeingMast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.22, 8.6, 8), matSteel);
-  seeingMast.position.set(-12.5, 4.3, -5.2);
-  teleportGroup.add(seeingMast);
-
-  const mastCrossbar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.10, 0.10), matSteel);
-  mastCrossbar.position.set(-12.5, 7.6, -5.2);
-  teleportGroup.add(mastCrossbar);
-
-  const mastBeaconMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
-  const mastBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mastBeaconMat);
-  mastBeacon.position.set(-12.5, 8.7, -5.2);
-  teleportGroup.add(mastBeacon);
-
-  // ==========================================================================
-  // 6B. EMBEDDED MEDICAL USER HUB + 1,550 nm FIBER-OPTIC BACKBONE TRUNKS
-  // ==========================================================================
-  const userHubPos = SPACE_CONSTANTS.USER_HUB_POS;
-  const userHubGroup = new THREE.Group();
-  userHubGroup.position.copy(userHubPos);
-
-  // Embedded Concrete Plinth sinking 3.4m into the sculpted DEM spur (ZERO floating cylinder!)
-  const hubPlinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(6.6, 7.6, 3.6, 16),
-    matConcreteWall
-  );
-  hubPlinth.position.y = -1.75;
-  userHubGroup.add(hubPlinth);
-
-  const hubDeck = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.8, 0.55, 16), matDarkIron);
-  hubDeck.position.y = 0.15;
-  userHubGroup.add(hubDeck);
-
-  // Architectural Alpine Medical Data Relay Facility (layered tiers + glowing cyan glazing)
-  const hubLower = new THREE.Mesh(new THREE.BoxGeometry(6.0, 2.2, 5.6), matSteel);
-  hubLower.position.y = 1.45;
-  userHubGroup.add(hubLower);
-
-  const hubGlazing = new THREE.Mesh(
-    new THREE.BoxGeometry(5.6, 1.35, 5.2),
-    new THREE.MeshStandardMaterial({
-      color: 0x1e3a5f,
-      emissive: 0x0284c7,
-      emissiveIntensity: 0.55,
-      roughness: 0.12,
-      metalness: 0.85
-    })
-  );
-  hubGlazing.position.y = 3.1;
-  userHubGroup.add(hubGlazing);
-
-  const hubRoofCap = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.36, 6.0), matDomeWhite);
-  hubRoofCap.position.y = 3.95;
-  userHubGroup.add(hubRoofCap);
-
-  const userHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(6.25, 0.11, 10, 44),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
-  );
-  userHalo.rotation.x = Math.PI / 2;
-  userHalo.position.y = 0.55;
-  userHubGroup.add(userHalo);
-  groundGroup.add(userHubGroup);
-
-  const aoLabWorldEntry = SPACE_CONSTANTS.AO_PAT_LAB_POS.clone().add(new THREE.Vector3(0, 0.8, 0));
-  const fiberCurves = [
-    new THREE.CatmullRomCurve3([
-      userHubPos.clone().add(new THREE.Vector3(2.2, 0.9, -2.0)),
-      new THREE.Vector3(-28.0, 6.8, 152.0),
-      new THREE.Vector3(-12.0, 9.2, 139.0),
-      new THREE.Vector3(1.5, 12.2, 131.5),
-      aoLabWorldEntry
-    ]),
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-72.0, 4.5, 118.0),
-      new THREE.Vector3(-34.0, 8.8, 123.0),
-      new THREE.Vector3(-14.0, 12.2, 122.0),
-      SPACE_CONSTANTS.OGS_DOME_POS.clone().add(new THREE.Vector3(0, 0.6, 0))
-    ]),
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(62.0, 5.5, 156.0),
-      new THREE.Vector3(34.0, 9.4, 140.0),
-      new THREE.Vector3(18.0, 12.4, 131.0),
-      aoLabWorldEntry
-    ])
-  ];
-
-  const fiberTubeMats = [];
-  const fiberPackets = [];
-  fiberCurves.forEach((curve, idx) => {
-    const fMat = new THREE.MeshBasicMaterial({
-      color: idx === 0 ? 0x38bdf8 : 0x0ea5e9,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    groundGroup.add(
-      new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 52, idx === 0 ? 0.26 : 0.16, 8, false),
-        fMat
-      )
-    );
-    fiberTubeMats.push(fMat);
-
-    const pCount = idx === 0 ? 14 : 6;
-    for (let k = 0; k < pCount; k++) {
-      const spMat = new THREE.SpriteMaterial({
-        map: glowTex,
-        color: 0x7dd3fc,
-        transparent: true,
-        opacity: 0.0,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      });
-      const sp = new THREE.Sprite(spMat);
-      sp.scale.setScalar(0.0001);
-      groundGroup.add(sp);
-      fiberPackets.push({
-        curve,
-        sp,
-        mat: spMat,
-        phase: k / pCount,
-        speed: idx === 0 ? 0.36 : 0.25
-      });
-    }
-  });
-
-  // ==========================================================================
-  // 6C. NASA-CLASS 2K TSL EARTH (SPECULAR OCEAN + CLOUDS + RAZOR-THIN FRESNEL
-  //     RAYLEIGH LIMB + CRISP PINPOINT STARS IN PITCH-BLACK SPACE!)
-  // ==========================================================================
-  const earthGroup = new THREE.Group();
-  const earthRadius = 235.0;
-  earthGroup.position.set(4.0, -124.0, 52.0);
-  spaceGroup.add(earthGroup);
-
-  const earthMaps = createNasaEarthMaps2K();
-  const earthCloudsTex = createEarthCloudsTex();
-  const uEarthOpacity = uniform(0.0);
-
-  const earthMatBundle = createTslNasaEarthMaterial({
-    albedoTex: earthMaps.albedoTex,
-    maskTex: earthMaps.maskTex,
-    uOpacity: uEarthOpacity
-  });
-  const earthMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius, 72, 48),
-    earthMatBundle.mat
-  );
-  earthMesh.rotation.set(0.28, -1.58, 0.05);
-  earthGroup.add(earthMesh);
-
-  const earthCloudMat = new THREE.MeshStandardMaterial({
-    map: earthCloudsTex,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-    roughness: 0.92,
-    metalness: 0.0
-  });
-  const earthCloudMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.010, 56, 36),
-    earthCloudMat
-  );
-  earthGroup.add(earthCloudMesh);
-
-  // Razor-thin Fresnel Rayleigh Atmospheric Limb Shell (replaces old washed-out 2D blue sprite!)
-  const rayleighBundle = createTslRayleighLimbMaterial({ uOpacity: uEarthOpacity });
-  const rayleighShell = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.028, 64, 42),
-    rayleighBundle.mat
-  );
-  earthGroup.add(rayleighShell);
 
   // Crisp Pinpoint Deep-Space Starfield (realistic IMAX star magnitudes, zero big fuzzy blobs!)
   const starCount = isMobile ? 280 : 620;
@@ -2820,6 +2690,16 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const heat = clamp01(reentryHeat);
     const mTail = clamp01(meteorTail);
     const pProg = clamp01(plungeProgress);
+    const retPow = clamp01(Math.max(returnBeamPower, pProg * 0.92, mTail * 0.65));
+
+    const camY = cameraPos ? cameraPos.y : 20.0;
+    // Hide OGS Ground Station cleanly once ascending into LEO so it never clips Stage 5 return
+    const groundVis = sf * (1.0 - clamp01((camY - 92.0) / 30.0)) * (1.0 - clamp01(pProg * 3.5));
+
+    spaceGroup.scale.setScalar(sf > 0.008 ? 1.0 : 0.0001);
+    groundGroup.scale.setScalar(groundVis > 0.008 ? 1.0 : 0.0001);
+    if (sf <= 0.008) return;
+
     // 1. Altitude-Gated NASA Earth, Moon & Orbiting Satellites Constellation
     const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
     earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
