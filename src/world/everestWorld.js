@@ -2796,6 +2796,12 @@ export function createEverestWorld({ scene, glowTex, state }) {
     if (!heroMatBundle.isTsl) heroMatBundle.mat.opacity = v;
   }
 
+  function hideAllGlassTitles() {
+    for (let i = 0; i < glassTitles.length; i++) {
+      glassTitles[i].group.scale.setScalar(0.0001);
+    }
+  }
+
   // --------------------------------------------------------------------------
   // 10E. PUBLIC LIFECYCLE CONTROLLERS (100% API-COMPATIBLE WITH main.js)
   // --------------------------------------------------------------------------
@@ -2812,6 +2818,36 @@ export function createEverestWorld({ scene, glowTex, state }) {
     syncTerrainOpacity(1.0);
     uHorizonColor.value.setRGB(0.68, 0.80, 0.93);
     atmoLayers3D.root.scale.setScalar(0.0001);
+    hideAllGlassTitles();
+
+    uAtmoMode.value = 0.0;
+    uSpaceBlend.value = 0.0;
+    uSunsetStr.value = 1.0;
+    uCobaltStr.value = 0.0;
+    uAuroraEnv.value = 0.0;
+    uDarkFactor.value = 0.0;
+
+    // Smooth Aerodynamic Quaternion Slerp for the 1989 Origami Paper Airplane
+    if (prologueData && prologueData.paperPos) {
+      paperGroup.scale.setScalar(1.0);
+      paperGroup.position.copy(prologueData.paperPos);
+      paperAlignDummy.position.copy(prologueData.paperPos);
+      if (prologueData.paperLook) {
+        paperAlignDummy.lookAt(prologueData.paperLook);
+      }
+      paperAlignDummy.rotateX(prologueData.paperPitch || -0.04);
+      paperAlignDummy.rotateZ(prologueData.paperRoll || 0.0);
+      if (!paperPoseInitialized) {
+        paperGroup.quaternion.copy(paperAlignDummy.quaternion);
+        paperPoseInitialized = true;
+      } else {
+        paperGroup.quaternion.slerp(
+          paperAlignDummy.quaternion,
+          1.0 - Math.exp(-safeDt * 8.5)
+        );
+      }
+    }
+
     // Rich sunlit alpine cloudscape + IMAX Blizzard Updraft rushing past the paper airplane!
     const updraftPow = clamp01(
       0.22 + (prologueData.blizzardIntensity || 0.0) * 0.65 + (prologueData.soarProgress || 0.0) * 0.55
