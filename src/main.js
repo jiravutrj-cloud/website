@@ -446,6 +446,98 @@ async function fetchAndUpdateRealVisitorCount() {
   syncPearlGateLanguageUI();
 }
 
+/**
+ * Zero-Permission Best-Effort Headphone / Bluetooth Audio Output Detector.
+ */
+async function detectAudioOutputSilently() {
+  try {
+    if (
+      !navigator.mediaDevices ||
+      typeof navigator.mediaDevices.enumerateDevices !== 'function'
+    ) {
+      return;
+    }
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    if (!Array.isArray(devices) || devices.length === 0) return;
+
+    const hpPattern =
+      /headphone|headset|airpods|earbuds?|earpods?|galaxy\s*buds|freebuds|buds|bluetooth|wireless|hands[-\s]?free|bose|wh-?1000|wf-?1000|beats|sennheiser|jbl|marshall|shokz|หูฟัง|บลูทูธ/i;
+
+    let detected = false;
+    let matchedLabel = '';
+    for (let i = 0; i < devices.length; i++) {
+      const dev = devices[i];
+      if (!dev || dev.kind !== 'audiooutput') continue;
+      const lbl = String(dev.label || '').trim();
+      if (lbl && hpPattern.test(lbl)) {
+        detected = true;
+        matchedLabel = lbl;
+        break;
+      }
+    }
+
+    if (
+      state.headphonesDetected !== detected ||
+      state.audioOutputLabel !== matchedLabel
+    ) {
+      state.headphonesDetected = detected;
+      state.audioOutputLabel = matchedLabel;
+      syncPearlGateLanguageUI();
+    }
+  } catch (_) {}
+}
+
+function initSilentHeadphoneObserver() {
+  detectAudioOutputSilently();
+  if (headphoneObserverBound) return;
+  try {
+    if (
+      navigator.mediaDevices &&
+      typeof navigator.mediaDevices.addEventListener === 'function'
+    ) {
+      headphoneObserverBound = true;
+      navigator.mediaDevices.addEventListener('devicechange', () => {
+        detectAudioOutputSilently();
+      });
+    }
+  } catch (_) {}
+}
+
+function updateAmbientChargeUI(progIn) {
+  const prog = clamp01(Number(progIn) || 0.0);
+  const pct = Math.round(prog * 100);
+
+  const readyNow = prog >= 0.995 && state.engineReady;
+  if (readyNow && !state.chargeReady) {
+    state.chargeReady = true;
+  }
+
+  const pearlInner = document.getElementById('pearlGateInner');
+  const pearlBtn = document.getElementById('pearlChargeBtn');
+  const pearlFill = document.getElementById('pearlChargeFill');
+  const pearlLabel = document.getElementById('pearlChargeText');
+
+  if (pearlFill) {
+    pearlFill.style.height = state.chargeReady ? '100%' : `${pct}%`;
+  }
+  if (pearlInner) {
+    pearlInner.classList.toggle('is-ready', state.chargeReady);
+  }
+  if (pearlBtn) {
+    pearlBtn.classList.toggle('is-ready', state.chargeReady);
+    pearlBtn.disabled = !state.chargeReady;
+    pearlBtn.setAttribute(
+      'aria-label',
+      state.chargeReady ? 'GO — Start Experience' : `Charging ${pct}%`
+    );
+  }
+  if (pearlLabel) {
+    pearlLabel.textContent = state.chargeReady ? 'GO' : `${pct}%`;
+  }
+
+  syncPearlGateLanguageUI();
+}
+
 function startPearlGateChargeLoop() {
   let lastTs = performance.now();
   const tick = (now) => {
