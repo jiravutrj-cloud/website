@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:65';
-const MODULE_CACHE_VER = '?v=20261226-1510';
+const BUILD_TAG = 'BUILD 19:66';
+const MODULE_CACHE_VER = '?v=20261226-1520';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -1444,15 +1444,6 @@ function setSeamlessDissolveVisual(opacity01, tone01 = 0.0, blurPx = 0.0) {
   el.style.opacity = op.toFixed(4);
   el.style.setProperty('--dissolve-day', (1.0 - tn).toFixed(3));
   el.style.setProperty('--dissolve-space', tn.toFixed(3));
-}
-
-  el.style.visibility = 'visible';
-  el.style.opacity = op.toFixed(4);
-  el.style.setProperty('--dissolve-day', (1.0 - tn).toFixed(3));
-  el.style.setProperty('--dissolve-space', tn.toFixed(3));
-  const blurStr = bl > 0.25 ? `blur(${bl.toFixed(1)}px)` : 'none';
-  el.style.backdropFilter = blurStr;
-  el.style.webkitBackdropFilter = blurStr;
 }
 
 function setImpactFlashOpacity(op) {
