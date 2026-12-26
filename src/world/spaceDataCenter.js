@@ -1950,7 +1950,9 @@ async function tryAttachOptionalGlbAssets({
   sunHost = null,
   sunFallbackMeshes = [],
   galaxyHost = null,
-  orbitingHosts = []
+  orbitingHosts = [],
+  glowTex = null,
+  isMobile = false
 }) {
   const cfg = typeof window !== 'undefined' ? window.__COERJ_GLB_ASSETS : null;
   if (!cfg || typeof cfg !== 'object') return;
@@ -2083,9 +2085,119 @@ async function tryAttachOptionalGlbAssets({
       const model = baseScene.clone(true);
       model.updateMatrixWorld(true);
 
+      // WebGPU-Safe PointCloud Converter (e.g., galaxy_collision_2_-_milky_way_x_andromeda.glb):
+      // Three.js r172 WebGPURenderer can fail/halt when rendering glTF THREE.Points directly!
+      // Convert any THREE.Points into a single-draw-call InstancedMesh of glowing star sprites.
+      const pointNodes = [];
+      let meshCount = 0;
+      model.traverse((node) => {
+        if (node.isPoints && node.geometry && node.geometry.attributes && node.geometry.attributes.position) {
+          pointNodes.push(node);
+        } else if (node.isMesh) {
+          meshCount += 1;
+        }
+      });
+
+      if (pointNodes.length > 0 && meshCount === 0) {
+        const starPositions = [];
+        const starColors = [];
+        const tmpP = new THREE.Vector3();
+        const tmpC = new THREE.Color();
+        const maxStars = isMobile ? 1600 : 4200;
+
+        let totalVerts = 0;
+        pointNodes.forEach((pn) => {
+          totalVerts += pn.geometry.attributes.position.count;
+        });
+        const stride = Math.max(1, Math.floor(totalVerts / maxStars));
+
+        pointNodes.forEach((pn) => {
+          const posAttr = pn.geometry.attributes.position;
+          const colAttr = pn.geometry.attributes.color;
+          const matCol =
+            pn.material && pn.material.color ? pn.material.color : new THREE.Color(0xc4b5fd);
+          for (let i = 0; i < posAttr.count; i += stride) {
+            tmpP.fromBufferAttribute(posAttr, i).applyMatrix4(pn.matrixWorld);
+            starPositions.push(tmpP.x, tmpP.y, tmpP.z);
+            if (colAttr) {
+              tmpC.setRGB(colAttr.getX(i), colAttr.getY(i), colAttr.getZ(i));
+            } else {
+              tmpC.copy(matCol);
+            }
+            starColors.push(tmpC.r, tmpC.g, tmpC.b);
+          }
+        });
+
+        const count = Math.floor(starPositions.length / 3);
+        if (count > 0) {
+          const box = new THREE.Box3();
+          for (let i = 0; i < count; i++) {
+            tmpP.set(starPositions[i * 3], starPositions[i * 3 + 1], starPositions[i * 3 + 2]);
+            box.expandByPoint(tmpP);
+          }
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(0.001, size.x, size.y, size.z);
+          const normScale = targetSpec.targetSpan / maxDim;
+
+          const starGeo = new THREE.PlaneGeometry(3.2, 3.2);
+          const starMat = new THREE.MeshBasicMaterial({
+            map: glowTex || null,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.86,
+            blending: THREE.AdditiveBlending,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            fog: false
+          });
+          const inst = new THREE.InstancedMesh(starGeo, starMat, count);
+          inst.frustumCulled = false;
+
+          const dummy = new THREE.Object3D();
+          for (let i = 0; i < count; i++) {
+            dummy.position.set(
+              (starPositions[i * 3] - center.x) * normScale,
+              (starPositions[i * 3 + 1] - center.y) * normScale,
+              (starPositions[i * 3 + 2] - center.z) * normScale
+            );
+            dummy.lookAt(0, 0, 260);
+            const sc = 0.45 + spaceHash2D(i, 4.7) * 1.65;
+            dummy.scale.setScalar(sc);
+            dummy.updateMatrix();
+            inst.setMatrixAt(i, dummy.matrix);
+            tmpC.setRGB(
+              Math.min(1.0, starColors[i * 3] * 1.15 + 0.12),
+              Math.min(1.0, starColors[i * 3 + 1] * 1.05 + 0.08),
+              Math.min(1.0, starColors[i * 3 + 2] * 1.25 + 0.16)
+            );
+            inst.setColorAt(i, tmpC);
+          }
+          inst.instanceMatrix.needsUpdate = true;
+          if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+
+          targetSpec.host.clear();
+          targetSpec.host.add(inst);
+          console.info(
+            '[spaceDataCenter] Converted PointCloud GLB to WebGPU InstancedMesh:',
+            sourceLabel,
+            'stars:',
+            count
+          );
+        }
+        return;
+      }
+
+      // Remove any stray THREE.Points inside mixed GLBs so WebGPU never stalls
+      pointNodes.forEach((pn) => {
+        if (pn.parent) pn.parent.remove(pn);
+      });
+
       // Apply astrophysically accurate material & shadow rules per celestial body type
       model.traverse((node) => {
-        if (!node.isMesh && !node.isPoints) return;
+        if (!node.isMesh) return;
         const mats = Array.isArray(node.material) ? node.material : [node.material];
 
         if (targetSpec.kind === 'star') {
@@ -2101,14 +2213,13 @@ async function tryAttachOptionalGlbAssets({
             m.fog = false;
           });
         } else if (targetSpec.kind === 'galaxy') {
-          // Deep-space Milky Way x Andromeda backdrop: luminous, unshadowed, zero depth artifacts
           node.castShadow = false;
           node.receiveShadow = false;
           node.frustumCulled = false;
           mats.forEach((m) => {
             if (!m) return;
             m.fog = false;
-            if (node.isPoints || m.transparent) {
+            if (m.transparent) {
               m.depthWrite = false;
               m.blending = THREE.AdditiveBlending;
             }
@@ -2121,7 +2232,7 @@ async function tryAttachOptionalGlbAssets({
             if (!m) return;
             m.fog = false;
             if (typeof m.envMapIntensity === 'number') {
-              m.envMapIntensity = 0.22; // Keep unlit night hemisphere truly dark like real space!
+              m.envMapIntensity = 0.22;
             }
           });
         } else {
@@ -2179,14 +2290,18 @@ async function tryAttachOptionalGlbAssets({
     // Attach each model immediately when its own GLB finishes loading
     await Promise.all(
       targets.map(async (t) => {
-        let baseScene = await fetchNormalizedScene(t.url);
-        let usedUrl = t.url;
-        if (!baseScene && t.fallbackUrl && t.fallbackUrl !== t.url) {
-          baseScene = await fetchNormalizedScene(t.fallbackUrl);
-          usedUrl = t.fallbackUrl;
-        }
-        if (baseScene) {
-          mountCloneToHost(baseScene, t, usedUrl);
+        try {
+          let baseScene = await fetchNormalizedScene(t.url);
+          let usedUrl = t.url;
+          if (!baseScene && t.fallbackUrl && t.fallbackUrl !== t.url) {
+            baseScene = await fetchNormalizedScene(t.fallbackUrl);
+            usedUrl = t.fallbackUrl;
+          }
+          if (baseScene) {
+            mountCloneToHost(baseScene, t, usedUrl);
+          }
+        } catch (mountErr) {
+          console.warn('[spaceDataCenter] Skipped problematic GLB:', t.url, mountErr);
         }
       })
     );
@@ -2724,7 +2839,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     sunHost: realSunGlbHost,
     sunFallbackMeshes: [sunFallbackMesh],
     galaxyHost: realGalaxyGlbHost,
-    orbitingHosts: orbitingSats.map((os) => os.satNode)
+    orbitingHosts: orbitingSats.map((os) => os.satNode),
+    glowTex,
+    isMobile
   });
 
   // ==========================================================================
@@ -2915,11 +3032,17 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
     const camY = cameraPos ? cameraPos.y : 20.0;
     const groundVis = sf * (1.0 - clamp01((camY - 98.0) / 30.0)) * (1.0 - clamp01(pProg * 2.5));
+    spaceGroup.visible = sf > 0.005;
+    groundGroup.visible = groundVis > 0.005;
     spaceGroup.scale.setScalar(sf > 0.005 ? 1.0 : 0.0001);
     groundGroup.scale.setScalar(groundVis > 0.005 ? 1.0 : 0.0001);
 
     // 1. Altitude-Gated Astrophysical Earth 8K, Moon, Sun, Galaxy & Orbiting Satellites
     const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
+    earthGroup.visible = earthVis > 0.01;
+    moonGroup.visible = earthVis > 0.01;
+    sunGroup.visible = earthVis > 0.01;
+    galaxyGroup.visible = earthVis > 0.01;
     earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     moonGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     sunGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
@@ -3076,6 +3199,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   }
 
   function updateCinema() {
+    spaceGroup.visible = false;
+    groundGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
     groundGroup.scale.setScalar(0.0001);
   }
