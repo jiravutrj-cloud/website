@@ -803,8 +803,8 @@ function createTslRayleighLimbMaterial({ uOpacity }) {
  * even before moon.glb finishes downloading!
  */
 function createCrateredMoonFallbackMaps() {
-  const w = 512;
-  const h = 256;
+  const w = 1024;
+  const h = 512;
   const albCv = document.createElement('canvas');
   albCv.width = w;
   albCv.height = h;
@@ -853,7 +853,7 @@ function createCrateredMoonFallbackMaps() {
         }
       }
 
-      const shade = clamp01(0.68 - darkBasalt * 0.28 + (regolith - 0.5) * 0.22 + craterElev);
+      const shade = clamp01(0.66 - darkBasalt * 0.34 + (regolith - 0.5) * 0.26 + craterElev * 1.15);
       const idx = (py * w + px) * 4;
       d[idx] = Math.round(shade * 234);
       d[idx + 1] = Math.round(shade * 232);
@@ -2008,6 +2008,7 @@ async function tryAttachOptionalGlbAssets({
   earthFallbackMeshes = [],
   moonHost = null,
   moonFallbackMeshes = [],
+  moonFallbackMaps = null,
   sunHost = null,
   sunFallbackMeshes = [],
   galaxyHost = null,
@@ -2297,6 +2298,13 @@ async function tryAttachOptionalGlbAssets({
             }
             if (typeof m.roughness === 'number' && targetSpec.targetSpan < 100.0) {
               m.roughness = Math.max(m.roughness, 0.92);
+              // Safeguard: if moon.glb lacks a valid diffuse map, inject crisp cratered lunar maps!
+              if (!m.map && moonFallbackMaps) {
+                m.map = moonFallbackMaps.map;
+                m.bumpMap = moonFallbackMaps.bumpMap;
+                m.bumpScale = 0.35;
+                m.needsUpdate = true;
+              }
             }
           });
         } else {
@@ -2367,36 +2375,36 @@ async function tryAttachOptionalGlbAssets({
         }
       } else {
         const keepFx = [];
-        targetSpec.host.children.forEach((ch) => {
-          if (ch.isSprite || ch.isLight || (ch.userData && ch.userData.keepOnGlbSwap)) {
-            keepFx.push(ch);
+    // 2-Batch Priority Loader:
+    //   Batch 1: Download Moon, Sun, OGS & Satellites FIRST with 100% bandwidth (finishes at GO Gate!)
+    //   Batch 2: Download heavy Earth 8K & Galaxy AFTER Batch 1 so Moon is never starved!
+    const isHeavyTarget = (t) =>
+      t.kind === 'galaxy' || (t.kind === 'planet' && t.targetSpan > 150.0);
+    const priorityBatch = targets.filter((t) => !isHeavyTarget(t));
+    const heavyBatch = targets.filter((t) => isHeavyTarget(t));
+
+    const loadBatch = async (batch) => {
+      await Promise.all(
+        batch.map(async (t) => {
+          try {
+            let baseScene = await fetchNormalizedScene(t.url);
+            let usedUrl = t.url;
+            if (!baseScene && t.fallbackUrl && t.fallbackUrl !== t.url) {
+              baseScene = await fetchNormalizedScene(t.fallbackUrl);
+              usedUrl = t.fallbackUrl;
+            }
+            if (baseScene) {
+              mountCloneToHost(baseScene, t, usedUrl);
+            }
+          } catch (mountErr) {
+            console.warn('[spaceDataCenter] Skipped problematic GLB:', t.url, mountErr);
           }
-        });
-        targetSpec.host.clear();
-        targetSpec.host.add(wrapper);
-        keepFx.forEach((fx) => targetSpec.host.add(fx));
-      }
-      console.info('[spaceDataCenter] Attached 3D GLB:', sourceLabel, '-> span:', targetSpec.targetSpan);
+        })
+      );
     };
 
-    // Attach each model immediately when its own GLB finishes loading
-    await Promise.all(
-      targets.map(async (t) => {
-        try {
-          let baseScene = await fetchNormalizedScene(t.url);
-          let usedUrl = t.url;
-          if (!baseScene && t.fallbackUrl && t.fallbackUrl !== t.url) {
-            baseScene = await fetchNormalizedScene(t.fallbackUrl);
-            usedUrl = t.fallbackUrl;
-          }
-          if (baseScene) {
-            mountCloneToHost(baseScene, t, usedUrl);
-          }
-        } catch (mountErr) {
-          console.warn('[spaceDataCenter] Skipped problematic GLB:', t.url, mountErr);
-        }
-      })
-    );
+    await loadBatch(priorityBatch);
+    await loadBatch(heavyBatch);
 
     dracoLoader.dispose();
   } catch (err) {
@@ -2931,6 +2939,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     earthFallbackMeshes: [earthMesh, earthCloudMesh],
     moonHost: realMoonGlbHost,
     moonFallbackMeshes: [moonFallbackMesh],
+    moonFallbackMaps,
     sunHost: realSunGlbHost,
     sunFallbackMeshes: [sunFallbackMesh],
     galaxyHost: realGalaxyGlbHost,
