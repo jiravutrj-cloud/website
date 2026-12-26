@@ -179,6 +179,90 @@ function speedRampUplink(tIn) {
   return clamp01(q * 0.30 + punch * 0.70);
 }
 
+/**
+ * Analytical Critically-Damped Spring-Damper (C2 Smooth, Zero-Overshoot).
+ * Gives camera position, look-target, FOV & roll true physical gimbal inertia
+ * so stage transitions curve seamlessly without mechanical velocity kinks!
+ */
+function smoothDampScalar(current, target, velRef, smoothTime, dt, maxSpeed = Infinity) {
+  const st = Math.max(0.0001, smoothTime);
+  const omega = 2.0 / st;
+  const x = omega * dt;
+  const exp = 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x);
+
+  let change = current - target;
+  const origTarget = target;
+  if (Number.isFinite(maxSpeed)) {
+    const maxChange = maxSpeed * st;
+    change = Math.max(-maxChange, Math.min(maxChange, change));
+  }
+
+  const clampedTarget = current - change;
+  const temp = (velRef.v + omega * change) * dt;
+  velRef.v = (velRef.v - omega * temp) * exp;
+  let out = clampedTarget + (change + temp) * exp;
+
+  if ((origTarget - current > 0.0) === (out > origTarget)) {
+    out = origTarget;
+    velRef.v = 0.0;
+  }
+  return out;
+}
+
+function smoothDampVec3(currentVec, targetVec, velVec, smoothTime, dt, maxSpeed = Infinity) {
+  const st = Math.max(0.0001, smoothTime);
+  const omega = 2.0 / st;
+  const x = omega * dt;
+  const exp = 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x);
+
+  let cx = currentVec.x - targetVec.x;
+  let cy = currentVec.y - targetVec.y;
+  let cz = currentVec.z - targetVec.z;
+
+  if (Number.isFinite(maxSpeed)) {
+    const maxDist = maxSpeed * st;
+    const sqLen = cx * cx + cy * cy + cz * cz;
+    if (sqLen > maxDist * maxDist && sqLen > 1e-8) {
+      const s = maxDist / Math.sqrt(sqLen);
+      cx *= s;
+      cy *= s;
+      cz *= s;
+    }
+  }
+
+  const tx = currentVec.x - cx;
+  const ty = currentVec.y - cy;
+  const tz = currentVec.z - cz;
+
+  const tmpX = (velVec.x + omega * cx) * dt;
+  const tmpY = (velVec.y + omega * cy) * dt;
+  const tmpZ = (velVec.z + omega * cz) * dt;
+
+  velVec.x = (velVec.x - omega * tmpX) * exp;
+  velVec.y = (velVec.y - omega * tmpY) * exp;
+  velVec.z = (velVec.z - omega * tmpZ) * exp;
+
+  let ox = tx + (cx + tmpX) * exp;
+  let oy = ty + (cy + tmpY) * exp;
+  let oz = tz + (cz + tmpZ) * exp;
+
+  const origDx = targetVec.x - currentVec.x;
+  const origDy = targetVec.y - currentVec.y;
+  const origDz = targetVec.z - currentVec.z;
+  const outDx = ox - targetVec.x;
+  const outDy = oy - targetVec.y;
+  const outDz = oz - targetVec.z;
+  if (origDx * outDx + origDy * outDy + origDz * outDz > 0.0) {
+    ox = targetVec.x;
+    oy = targetVec.y;
+    oz = targetVec.z;
+    velVec.set(0.0, 0.0, 0.0);
+  }
+
+  currentVec.set(ox, oy, oz);
+  return currentVec;
+}
+
 // ============================================================================
 // 2. PURE 1,550 nm FSO & 5-LAYER ATMOSPHERIC DESCENT CAMERA DIRECTOR FACTORY
 // ============================================================================
@@ -268,7 +352,109 @@ export function createCameraDirector({
   let smoothPaperRoll = 0.0;
   let smoothPaperPitch = 0.04;
 
+  // 6-Axis Gyroscope Gimbal Dynamics State (Zero-Allocation Critically-Damped Rig)
+  const camPosVel = new THREE.Vector3();
+  const lookPosVel = new THREE.Vector3();
+  const gyroMidQuat = new THREE.Quaternion();
+  const gyroQuat = new THREE.Quaternion();
+  const gyroFovVel = { v: 0.0 };
+  const gyroRollVel = { v: 0.0 };
+  let gyroInitialized = false;
+
+  function resetGyroDynamics(posVec, lookVec, fovVal, rollVal = 0.0) {
+    currentCamPos.copy(posVec);
+    currentLookPos.copy(lookVec);
+    camPosVel.set(0.0, 0.0, 0.0);
+    lookPosVel.set(0.0, 0.0, 0.0);
+    gyroFovVel.v = 0.0;
+    gyroRollVel.v = 0.0;
+    smoothCamRoll = rollVal;
+
+    camera.position.copy(currentCamPos);
+    dummyLookObj.position.copy(currentCamPos);
+    dummyLookObj.lookAt(currentLookPos);
+    if (Math.abs(smoothCamRoll) > 0.0004) {
+      dummyLookObj.rotateZ(smoothCamRoll);
+    }
+    gyroMidQuat.copy(dummyLookObj.quaternion);
+    gyroQuat.copy(dummyLookObj.quaternion);
+    camera.quaternion.copy(gyroQuat);
+
+    if (Number.isFinite(fovVal)) {
+      camera.fov = fovVal;
+      camera.updateProjectionMatrix();
+    }
+    gyroInitialized = true;
+  }
+
+  function applyGyroCameraRig({
+    dt = 0.016,
+    t = 0.0,
+    targetPos,
+    targetLook,
+    targetFov,
+    targetRoll = 0.0,
+    posSmoothTime = 0.50,
+    lookSmoothTime = 0.42,
+    rotDampRate = 5.2,
+    fovSmoothTime = 0.48,
+    floatAmp = 0.12
+  }) {
+    const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
+    if (!gyroInitialized) {
+      resetGyroDynamics(targetPos, targetLook, targetFov, targetRoll);
+      return;
+    }
+
+    // 1. Critically-Damped Spring Position & Look-Target (C2 Smooth)
+    smoothDampVec3(currentCamPos, targetPos, camPosVel, posSmoothTime, safeDt);
+    smoothDampVec3(currentLookPos, targetLook, lookPosVel, lookSmoothTime, safeDt);
+
+    // 2. Subtle Cineflex / Shotover Gyro-Stabilized Optical Float
+    const gx = Math.sin(t * 0.43) * floatAmp;
+    const gy = Math.cos(t * 0.34) * floatAmp * 0.72;
+    const gz = Math.sin(t * 0.27 + 1.1) * floatAmp * 0.55;
+    camera.position.set(
+      currentCamPos.x + gx,
+      currentCamPos.y + gy,
+      currentCamPos.z + gz
+    );
+
+    // 3. Critically-Damped Horizon Roll + Subtle Velocity-Induced Gyro Counter-Bank
+    const lateralBank = Math.max(-0.042, Math.min(0.042, -camPosVel.x * 0.0008));
+    smoothCamRoll = smoothDampScalar(
+      smoothCamRoll,
+      targetRoll + lateralBank,
+      gyroRollVel,
+      0.54,
+      safeDt
+    );
+
+    // 4. Dual-Stage Cascaded Quaternion Slerp (3-Axis Fluid-Head Gyro Inertia)
+    dummyLookObj.position.copy(camera.position);
+    dummyLookObj.lookAt(currentLookPos);
+    if (Math.abs(smoothCamRoll) > 0.0004) {
+      dummyLookObj.rotateZ(smoothCamRoll);
+    }
+    const qAlpha1 = 1.0 - Math.exp(-safeDt * (rotDampRate * 1.45));
+    const qAlpha2 = 1.0 - Math.exp(-safeDt * rotDampRate);
+    gyroMidQuat.slerp(dummyLookObj.quaternion, qAlpha1);
+    gyroQuat.slerp(gyroMidQuat, qAlpha2);
+    camera.quaternion.copy(gyroQuat);
+
+    // 5. Critically-Damped Cinema Lens Breathing
+    const nextFov = smoothDampScalar(camera.fov, targetFov, gyroFovVel, fovSmoothTime, safeDt);
+    if (Math.abs(camera.fov - nextFov) > 0.005) {
+      camera.fov = nextFov;
+      camera.updateProjectionMatrix();
+    }
+  }
+
   function getIdleCamZ() {
+  function updatePaperPrologueFrame(uIn, t, extraSec = 0.0, dtIn = 0.016) {
+    const u = clamp01(uIn);
+    const extra = Math.max(0.0, Number(extraSec) || 0.0);
+    const safeDt = Math.min(0.05, Math.max(0.004, Number(dtIn) || 0.016));
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
     return FSO_ANCHORS.TELEPORT_BASE.z + 24.0 + portraitT * 8.0;
@@ -381,28 +567,23 @@ export function createCameraDirector({
       paperWorldPos.z - 2.2 * (1.0 - soarT * 0.35)
     );
 
-    if (u <= 0.004) {
-      currentCamPos.copy(paperCamPos);
-      currentLookPos.copy(paperCamLook);
-      smoothCamRoll = 0.0;
-    } else {
-      currentCamPos.lerp(paperCamPos, 0.11);
-      currentLookPos.lerp(paperCamLook, 0.15);
-      smoothCamRoll += (-smoothPaperRoll * 0.045 - smoothCamRoll) * 0.08;
-    }
-
-    camera.position.copy(currentCamPos);
-    dummyLookObj.position.copy(currentCamPos);
-    dummyLookObj.lookAt(currentLookPos);
-    if (Math.abs(smoothCamRoll) > 0.0005) {
-      dummyLookObj.rotateZ(smoothCamRoll);
-    }
-    camera.quaternion.copy(dummyLookObj.quaternion);
-
     const targetFov = getResponsiveFov(38.0 + soarT * 6.5);
-    if (Math.abs(camera.fov - targetFov) > 0.02) {
-      camera.fov += (targetFov - camera.fov) * 0.09;
-      camera.updateProjectionMatrix();
+    if (u <= 0.004) {
+      resetGyroDynamics(paperCamPos, paperCamLook, targetFov, 0.0);
+    } else {
+      applyGyroCameraRig({
+        dt: safeDt,
+        t,
+        targetPos: paperCamPos,
+        targetLook: paperCamLook,
+        targetFov,
+        targetRoll: -smoothPaperRoll * 0.055,
+        posSmoothTime: 0.48,
+        lookSmoothTime: 0.36,
+        rotDampRate: 5.0,
+        fovSmoothTime: 0.56,
+        floatAmp: 0.08
+      });
     }
 
     return {
@@ -460,18 +641,17 @@ export function createCameraDirector({
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
     if (fromPrologueCut) {
-      currentCamPos.set(
+      goalCamPos.set(
         FSO_ANCHORS.USER_HUB_POS.x - 10.0,
         29.5 + portraitT * 4.0,
         FSO_ANCHORS.USER_HUB_POS.z + 20.0 + portraitT * 8.0
       );
-      currentLookPos.set(
+      goalLookPos.set(
         FSO_ANCHORS.USER_HUB_POS.x + 14.0,
         FSO_ANCHORS.USER_HUB_POS.y + 3.0,
         FSO_ANCHORS.USER_HUB_POS.z - 16.0
       );
-      camera.position.copy(currentCamPos);
-      camera.lookAt(currentLookPos);
+      resetGyroDynamics(goalCamPos, goalLookPos, getResponsiveFov(42.0), 0.0);
     }
 
     droneWorldPos.copy(GRAZING_BEAM_START);
@@ -687,27 +867,27 @@ export function createCameraDirector({
         goalLookPos.lerp(tmpV2, wEntry);
         goalFov = goalFov * (1.0 - wEntry) + 41.0 * wEntry;
       }
-    }
-
-    // Critically-damped smooth tracking (faster response during Stage 3 Speed-Ramp)
-    const trackRate = takeoffStage === 'fso_uplink_ascent' ? 7.2 : 5.4;
-    const posLerp = u <= 0.004 ? 1.0 : 1.0 - Math.exp(-dt * trackRate);
-    const lookLerp = u <= 0.004 ? 1.0 : 1.0 - Math.exp(-dt * (trackRate + 0.8));
-    currentCamPos.lerp(goalCamPos, posLerp);
-    currentLookPos.lerp(goalLookPos, lookLerp);
-    smoothCamRoll += (camRollGoal - smoothCamRoll) * (1.0 - Math.exp(-dt * 4.8));
-
-    camera.position.copy(currentCamPos);
-    dummyLookObj.position.copy(currentCamPos);
-    dummyLookObj.lookAt(currentLookPos);
-    if (Math.abs(smoothCamRoll) > 0.0005) {
-      dummyLookObj.rotateZ(smoothCamRoll);
-    }
-    camera.quaternion.copy(dummyLookObj.quaternion);
-
+    // 6-Axis Gyroscope Gimbal Stabilization (C2 smooth across all 5 orbital stages!)
     const targetFov = getResponsiveFov(goalFov);
-    camera.fov += (targetFov - camera.fov) * (1.0 - Math.exp(-dt * 5.2));
-    camera.updateProjectionMatrix();
+    if (u <= 0.004) {
+      resetGyroDynamics(goalCamPos, goalLookPos, targetFov, camRollGoal);
+    } else {
+      const isUplink = takeoffStage === 'fso_uplink_ascent';
+      const isOrbit360 = takeoffStage === 'oisl_datacenter';
+      applyGyroCameraRig({
+        dt,
+        t,
+        targetPos: goalCamPos,
+        targetLook: goalLookPos,
+        targetFov,
+        targetRoll: camRollGoal,
+        posSmoothTime: isUplink ? 0.36 : isOrbit360 ? 0.64 : 0.52,
+        lookSmoothTime: isUplink ? 0.30 : isOrbit360 ? 0.54 : 0.44,
+        rotDampRate: isUplink ? 6.2 : isOrbit360 ? 4.3 : 4.9,
+        fovSmoothTime: isUplink ? 0.42 : 0.58,
+        floatAmp: isOrbit360 ? 0.20 : 0.11
+      });
+    }
 
     // Atmospheric & World Blending Envelopes
     const camAltitudeSpace = clamp01((currentCamPos.y - 60.0) / 42.0);
@@ -780,21 +960,33 @@ export function createCameraDirector({
     state.impactPulse = 0.0;
     state.impactShock = 0.0;
     state.cutFlash = 0.0;
-    smoothCamRoll = 0.0;
 
     evalHeroDronePose(0.0, t, droneAnchorTarget, droneLookTarget);
-    currentCamPos
+    tmpV1
       .copy(droneAnchorTarget)
       .addScaledVector(GRAZING_BEAM_DIR, -14.4)
       .add(new THREE.Vector3(0.0, 2.0, 0.0));
-    currentLookPos.copy(droneLookTarget);
-
-    camera.position.copy(currentCamPos);
-    camera.lookAt(currentLookPos);
-    camera.fov = getResponsiveFov(41.0);
-    camera.updateProjectionMatrix();
+    // Preserve smooth gyro velocity if handing off seamlessly from Stage 5; initialize if cold-started
+    if (!gyroInitialized) {
+      resetGyroDynamics(tmpV1, droneLookTarget, getResponsiveFov(41.0), 0.0);
+    }
 
     return droneLookTarget;
+  }
+
+  function snapToPortals() {
+    state.autoFly = false;
+    state.targetProgress = 1.0;
+    state.midProgress = 1.0;
+    state.progress = 1.0;
+    state.cinemaElapsed = 3.0;
+    state.activeShot = 'diamond';
+    state.lastShot = 'diamond';
+    state.fpvBlend = 0.0;
+
+    tmpV1.set(0.0, 11.4, -182.0);
+    tmpV2.set(0.0, 11.2, -204.0);
+    resetGyroDynamics(tmpV1, tmpV2, getResponsiveFov(42.0), 0.0);
   }
 
   function snapToPortals() {
@@ -972,8 +1164,20 @@ export function createCameraDirector({
     camera.quaternion.slerp(dummyLookObj.quaternion, camQuatLerp);
 
     const goalFov = getResponsiveFov(baseGoalFov + impactFovBreath);
-    camera.fov += (goalFov - camera.fov) * (1 - Math.exp(-dt * 4.2));
-    camera.updateProjectionMatrix();
+    const portalCalm = smoother01((pC - 0.84) / 0.14);
+    applyGyroCameraRig({
+      dt,
+      t,
+      targetPos: tmpV1,
+      targetLook: tmpV2,
+      targetFov: goalFov,
+      targetRoll: camRollTarget,
+      posSmoothTime: 0.46 + portalCalm * 0.14,
+      lookSmoothTime: 0.40 + portalCalm * 0.12,
+      rotDampRate: 5.0 - portalCalm * 0.6,
+      fovSmoothTime: 0.50,
+      floatAmp: 0.09 * (1.0 - portalCalm * 0.70)
+    });
 
     const keepBeamMounted = pC < 0.74;
     const cinemaSnowWind = clamp01(stratoOzone * 0.35 + tropoCloud * 0.85);
