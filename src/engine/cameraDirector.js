@@ -597,8 +597,9 @@ export function createCameraDirector({
         beamZ
       );
 
-      goalFov = 36.0 + s3 * 6.0 + surgeBell * 24.5;
-      camRollGoal = surgeBell * 0.062;
+      // Clean IMAX FOV ceiling (48° max) so Sun & Moon stay 100% spherical even on ultrawide monitors!
+      goalFov = 36.0 + s3 * 4.5 + surgeBell * 8.0;
+      camRollGoal = surgeBell * 0.048;
     } else if (u < 0.780) {
       // STAGE 4: ULTRA-SMOOTH 360° IMAX WIDE-ANGLE ORBITAL PANORAMA!
       //          Sweeps a full 360° around the orbital constellation revealing:
@@ -639,9 +640,9 @@ export function createCameraDirector({
         focusZ - wideBell * 4.0
       );
 
-      // IMAX Wide-Angle FOV (44° -> 54° peak panorama -> 42.5° Data Center lock)
-      goalFov = 43.0 + wideBell * 11.0 - arriveDc * 0.5;
-      camRollGoal = -Math.sin(s4 * Math.PI) * 0.032;
+      // Distortion-free IMAX Wide-Angle FOV (39° -> 46° peak panorama -> 40° Data Center lock)
+      goalFov = 39.0 + wideBell * 7.0 - arriveDc * 0.5;
+      camRollGoal = -Math.sin(s4 * Math.PI) * 0.028;
     } else {
       // STAGE 5: ZERO-CLIP Grazing 29.25° Orbital Return Launch!
       //          Flies on the CLEAR PORT (-diveRight / West) side of the beam,
