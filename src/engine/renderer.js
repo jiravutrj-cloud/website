@@ -360,11 +360,12 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     }
     return {
       dprCap: isSmartphoneDevice
-        ? 1.35
+        ? 1.25
         : isMobileDevice
-          ? 1.40
+          ? 1.30
           : Math.min(1.5, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 1.5),
-      maxPixels: isSmartphoneDevice ? 1380000 : isMobileDevice ? 1600000 : 2200000,
+      // Strictly cap at Full HD 1080p (1920 x 1080 = 2,073,600 px) for locked 60–120 FPS smoothness
+      maxPixels: isSmartphoneDevice ? 1150000 : isMobileDevice ? 1450000 : 2073600,
       shadowMapSize: isMobileDevice ? 1024 : 1536,
       enableShadows: true,
       // Desktop PC Ultra gets Selective HDR TSL Bloom (triggers ONLY on HDR > 1.0 lasers & diamond fire)
