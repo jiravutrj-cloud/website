@@ -21,8 +21,8 @@
   <!-- 2. Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:67) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1535" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:68) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261226-1545" />
 
   <!-- 4. Three.js r172 WebGPU & TSL Import Map -->
   <script type="importmap">
@@ -194,14 +194,14 @@
     <div class="max-w-lg w-full rounded-2xl border border-sky-300/25 bg-slate-900/90 p-6 shadow-2xl space-y-4">
       <div class="flex items-center gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]"></span>
-        <span class="font-mono-clean text-[11px] tracking-[0.2em] uppercase text-sky-300">ORGAN CLOUD 2.0 • BUILD 19:67</span>
+        <span class="font-mono-clean text-[11px] tracking-[0.2em] uppercase text-sky-300">ORGAN CLOUD 2.0 • BUILD 19:68</span>
       </div>
       <h1 class="font-imax text-2xl font-bold text-white m-0">index.html พร้อมใช้งาน 100%</h1>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed m-0">
         ไฟล์นี้เป็นหน้าเริ่มต้นหลักสำหรับอัปโหลดขึ้น GitHub Pages เพื่อโหลดโมดูล 3 มิติ WebGPU (<code class="text-sky-300">src/main.js</code>, <code class="text-sky-300">src/audio/keynoteAudio.js</code>, <code class="text-sky-300">src/world/spaceDataCenter.js</code>) และไฟล์เสียง <code class="text-teal-300">./src/audio/leberch-space-626368.mp3</code>
       </p>
       <ul class="m-0 pl-4 space-y-1.5 text-xs text-sky-100/85">
-        <li>Cache Version: <code class="text-teal-300">?v=20261226-1535</code></li>
+        <li>Cache Version: <code class="text-teal-300">?v=20261226-1545</code></li>
         <li>Resolution Target: <code class="text-teal-300">2K QHD Ultra (PC &amp; Flagship Mobile)</code></li>
         <li>Audio Engine: <code class="text-teal-300">24kHz Sulafat Gemini TTS + Continuous MP3 BGM</code></li>
         <li>Space Assets: <code class="text-teal-300">Earth 8K + Galaxy Collision + NASA Satellites + OGS</code></li>
@@ -209,14 +209,14 @@
     </div>
   </div>
 
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:67) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:68) -->
   <script>
     (function () {
-      var CACHE_VER = '20261226-1535';
+      var CACHE_VER = '20261226-1545';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:67';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:68';
 
       // Continuous MP3 Cinema Score (plays from GO click through Portals with Auto-Ducking)
       window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
@@ -289,7 +289,7 @@
           'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.92);backdrop-filter:blur(12px);';
         host.innerHTML =
           '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;">' +
-          '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • WATCHDOG (BUILD 19:67)</div>' +
+          '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • WATCHDOG (BUILD 19:68)</div>' +
           '<h2 style="font-size:18px;font-weight:600;margin:0 0 8px;color:#fff;">' + title + '</h2>' +
           '<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' + reason + '</div>' +
           '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
