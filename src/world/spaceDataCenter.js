@@ -1930,12 +1930,21 @@ function buildRelayNode({ matSteel, matGoldFoil, matSolar, flareTex }) {
 
 /**
  * Optional Non-Blocking Real NASA / Photorealistic .GLB Asset Upgrade Hook.
- * To swap in real NASA 3D Resources (.glb) files (e.g., ISS / LCRD / TDRS / Gateway),
- * set `window.__COERJ_GLB_ASSETS = { gateway: './assets/tdrs.glb', dataCenter: './assets/gateway-core.glb', relay: './assets/landsat.glb' }`
- * before boot. When `relay` is omitted, all orbital relay satellites automatically
- * reuse & clone the loaded NASA `gateway` model with zero extra network cost!
+ * Supports Gateway Satellite, Space Data Center, Relay Satellites, Real NASA
+ * Earth (EarthClouds_1_12756.glb), Real NASA Moon (moon_small.glb), and
+ * Orbiting LEO/MEO Satellite Constellation (GOES-R.glb / Landsat 8.glb).
  */
-async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost, relayHosts = [] }) {
+async function tryAttachOptionalGlbAssets({
+  ogsHost,
+  gatewayHost,
+  dataCenterHost,
+  relayHosts = [],
+  earthHost = null,
+  earthFallbackMeshes = [],
+  moonHost = null,
+  moonFallbackMeshes = [],
+  orbitingHosts = []
+}) {
   const cfg = typeof window !== 'undefined' ? window.__COERJ_GLB_ASSETS : null;
   if (!cfg || typeof cfg !== 'object') return;
 
@@ -1944,17 +1953,52 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
       ? cfg.relay.trim()
       : cfg.gateway;
 
+  const orbitingUrls = Array.isArray(cfg.orbiting)
+    ? cfg.orbiting.filter((u) => typeof u === 'string' && u.trim().length > 0)
+    : typeof cfg.orbiting === 'string' && cfg.orbiting.trim().length > 0
+      ? [cfg.orbiting.trim()]
+      : [relayUrl].filter(Boolean);
+
   const targets = [
-    { url: cfg.ogs, fallbackUrl: null, host: ogsHost, targetSpan: cfg.ogsSize || 12.0, rotOffsetY: 0.0 },
-    { url: cfg.gateway, fallbackUrl: null, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0, rotOffsetY: 0.0 },
-    { url: cfg.dataCenter, fallbackUrl: null, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0, rotOffsetY: 0.0 },
+    { url: cfg.ogs, fallbackUrl: null, host: ogsHost, targetSpan: cfg.ogsSize || 12.0, rotOffsetY: 0.0, isPlanet: false },
+    { url: cfg.gateway, fallbackUrl: null, host: gatewayHost, targetSpan: cfg.gatewaySize || 22.0, rotOffsetY: 0.0, isPlanet: false },
+    { url: cfg.dataCenter, fallbackUrl: null, host: dataCenterHost, targetSpan: cfg.dataCenterSize || 42.0, rotOffsetY: 0.0, isPlanet: false },
+    {
+      url: cfg.earth,
+      fallbackUrl: null,
+      host: earthHost,
+      targetSpan: cfg.earthSize || 470.0,
+      rotOffsetY: -1.58,
+      isPlanet: true,
+      hideOnLoad: earthFallbackMeshes
+    },
+    {
+      url: cfg.moon,
+      fallbackUrl: null,
+      host: moonHost,
+      targetSpan: cfg.moonSize || 38.0,
+      rotOffsetY: 0.4,
+      isPlanet: true,
+      hideOnLoad: moonFallbackMeshes
+    },
     ...(Array.isArray(relayHosts)
       ? relayHosts.map((rh, idx) => ({
           url: relayUrl,
           fallbackUrl: cfg.gateway || null,
           host: rh,
           targetSpan: cfg.relaySize || 16.5,
-          rotOffsetY: 0.55 + idx * 0.95
+          rotOffsetY: 0.55 + idx * 0.95,
+          isPlanet: false
+        }))
+      : []),
+    ...(Array.isArray(orbitingHosts) && orbitingUrls.length > 0
+      ? orbitingHosts.map((oh, idx) => ({
+          url: orbitingUrls[idx % orbitingUrls.length],
+          fallbackUrl: relayUrl || cfg.gateway || null,
+          host: oh,
+          targetSpan: cfg.orbitingSize || 11.5,
+          rotOffsetY: idx * 1.15,
+          isPlanet: false
         }))
       : [])
   ].filter((t) => typeof t.url === 'string' && t.url.trim().length > 0 && t.host);
@@ -1994,7 +2038,7 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
                     const mats = Array.isArray(node.material) ? node.material : [node.material];
                     mats.forEach((m) => {
                       if (m && typeof m.envMapIntensity === 'number') {
-                        m.envMapIntensity = Math.max(m.envMapIntensity, 1.45);
+                        m.envMapIntensity = Math.max(m.envMapIntensity, 1.35);
                       }
                     });
                   });
@@ -2033,17 +2077,28 @@ async function tryAttachOptionalGlbAssets({ ogsHost, gatewayHost, dataCenterHost
       wrapper.scale.setScalar(normScale);
       if (targetSpec.rotOffsetY) wrapper.rotation.y = targetSpec.rotOffsetY;
 
-      const keepSprites = [];
-      targetSpec.host.children.forEach((ch) => {
-        if (ch.isSprite || ch.isLight) keepSprites.push(ch);
-      });
-      targetSpec.host.clear();
-      targetSpec.host.add(wrapper);
-      keepSprites.forEach((sp) => targetSpec.host.add(sp));
+      if (targetSpec.isPlanet) {
+        // Keep Rayleigh limb shell & lights intact; simply hide fallback sphere meshes
+        targetSpec.host.clear();
+        targetSpec.host.add(wrapper);
+        if (Array.isArray(targetSpec.hideOnLoad)) {
+          targetSpec.hideOnLoad.forEach((m) => {
+            if (m) m.visible = false;
+          });
+        }
+      } else {
+        const keepSprites = [];
+        targetSpec.host.children.forEach((ch) => {
+          if (ch.isSprite || ch.isLight) keepSprites.push(ch);
+        });
+        targetSpec.host.clear();
+        targetSpec.host.add(wrapper);
+        keepSprites.forEach((sp) => targetSpec.host.add(sp));
+      }
       console.info('[spaceDataCenter] Attached NASA GLB:', sourceLabel, '-> span:', targetSpec.targetSpan);
     };
 
-    // Attach each NASA spacecraft immediately when its own GLB finishes loading
+    // Attach each NASA spacecraft/planet immediately when its own GLB finishes loading
     await Promise.all(
       targets.map(async (t) => {
         let baseScene = await fetchNormalizedScene(t.url);
@@ -2152,29 +2207,103 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   scene.add(groundGroup);
 
   // ==========================================================================
-  // 6A. EMBEDDED ALPINE OGS PEAK (ZERO FLOATING CONE!)
+  // 6C. NASA-CLASS 2K TSL EARTH + REAL NASA EARTH/MOON .GLB & ORBITING SATS!
   // ==========================================================================
-  const teleportGroup = new THREE.Group();
-  teleportGroup.position.copy(SPACE_CONSTANTS.TELEPORT_BASE);
-  groundGroup.add(teleportGroup);
+  const earthGroup = new THREE.Group();
+  const earthRadius = 235.0;
+  earthGroup.position.set(4.0, -124.0, 52.0);
+  spaceGroup.add(earthGroup);
 
-  const padDeck = new THREE.Mesh(
-    new THREE.CylinderGeometry(18.0, 18.4, 0.72, 32),
-    matConcreteWall
+  const earthMaps = createNasaEarthMaps2K();
+  const earthCloudsTex = createEarthCloudsTex();
+  const uEarthOpacity = uniform(0.0);
+
+  const earthMatBundle = createTslNasaEarthMaterial({
+    albedoTex: earthMaps.albedoTex,
+    maskTex: earthMaps.maskTex,
+    uOpacity: uEarthOpacity
+  });
+  const earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius, 72, 48),
+    earthMatBundle.mat
   );
-  padDeck.position.y = -0.22;
-  padDeck.receiveShadow = true;
-  teleportGroup.add(padDeck);
+  earthMesh.rotation.set(0.28, -1.58, 0.05);
+  earthGroup.add(earthMesh);
 
-  // Embedded concrete retaining foundation, buttresses, granite boulders, snowdrifts & safety rails
-  teleportGroup.add(buildEmbeddedAlpinePadDetails({ matSteel, matDarkIron, matConcreteWall }));
+  const earthCloudMat = new THREE.MeshStandardMaterial({
+    map: earthCloudsTex,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    roughness: 0.92,
+    metalness: 0.0
+  });
+  const earthCloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius * 1.010, 56, 36),
+    earthCloudMat
+  );
+  earthGroup.add(earthCloudMesh);
 
-  const heroOgs = buildOpticalGroundStationObservatory({
-    matSteel,
-    matDarkIron,
-    matDomeWhite,
-    matPrimaryMirror,
-    flareTex
+  // Dedicated host for Real NASA EarthClouds_1_12756.glb (replaces fallback spheres seamlessly!)
+  const realEarthGlbHost = new THREE.Group();
+  realEarthGlbHost.rotation.set(0.26, 0.0, 0.06);
+  earthGroup.add(realEarthGlbHost);
+
+  // Razor-thin Fresnel Rayleigh Atmospheric Limb Shell (hugs real NASA Earth seamlessly!)
+  const rayleighBundle = createTslRayleighLimbMaterial({ uOpacity: uEarthOpacity });
+  const rayleighShell = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius * 1.028, 64, 42),
+    rayleighBundle.mat
+  );
+  earthGroup.add(rayleighShell);
+
+  // Real NASA Moon (moon_small.glb) perched cinematically in the upper-left deep space vista
+  const moonGroup = new THREE.Group();
+  moonGroup.position.set(-108.0, 214.0, -76.0);
+  moonGroup.scale.setScalar(0.0001);
+  spaceGroup.add(moonGroup);
+
+  const moonFallbackMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(18.5, 36, 24),
+    new THREE.MeshStandardMaterial({
+      color: 0xc8ccd4,
+      roughness: 0.94,
+      metalness: 0.02
+    })
+  );
+  moonGroup.add(moonFallbackMesh);
+
+  const realMoonGlbHost = new THREE.Group();
+  moonGroup.add(realMoonGlbHost);
+
+  // Orbiting Satellite Constellation circling Earth along tilted LEO/MEO planes (GOES-R & Landsat 8)
+  const orbitingGroup = new THREE.Group();
+  earthGroup.add(orbitingGroup);
+
+  const orbitSpecs = [
+    { radius: earthRadius + 28.0, inclX:  0.18, inclZ: -0.22, speed:  0.075, phase:  0.35 },
+    { radius: earthRadius + 34.0, inclX: -0.26, inclZ:  0.16, speed: -0.064, phase:  1.42 },
+    { radius: earthRadius + 40.0, inclX:  0.34, inclZ:  0.28, speed:  0.056, phase:  2.55 },
+    { radius: earthRadius + 31.0, inclX: -0.14, inclZ: -0.32, speed:  0.068, phase: -0.82 },
+    { radius: earthRadius + 46.0, inclX:  0.22, inclZ:  0.12, speed: -0.050, phase:  4.10 }
+  ];
+  const orbitingSats = orbitSpecs.map((os, idx) => {
+    const plane = new THREE.Group();
+    plane.rotation.set(os.inclX, 0.0, os.inclZ);
+    orbitingGroup.add(plane);
+
+    const satNode = buildRelayNode({ matSteel, matGoldFoil, matSolar, flareTex });
+    satNode.scale.setScalar(0.85);
+    plane.add(satNode);
+
+    return {
+      plane,
+      satNode,
+      radius: os.radius,
+      speed: os.speed,
+      phase: os.phase,
+      idx
+    };
   });
   heroOgs.ogsGroup.position.set(
     SPACE_CONSTANTS.OGS_DOME_POS.x - SPACE_CONSTANTS.TELEPORT_BASE.x,
@@ -2499,7 +2628,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     ogsHost: null,
     gatewayHost: gatewaySat.sat,
     dataCenterHost: orbitalDataCenter.dcGroup,
-    relayHosts: relayNodes.map((rn) => rn.mesh)
+    relayHosts: relayNodes.map((rn) => rn.mesh),
+    earthHost: realEarthGlbHost,
+    earthFallbackMeshes: [earthMesh, earthCloudMesh],
+    moonHost: realMoonGlbHost,
+    moonFallbackMeshes: [moonFallbackMesh],
+    orbitingHosts: orbitingSats.map((os) => os.satNode)
   });
 
   // ==========================================================================
@@ -2686,24 +2820,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const heat = clamp01(reentryHeat);
     const mTail = clamp01(meteorTail);
     const pProg = clamp01(plungeProgress);
-    const retPow =
-      typeof returnBeamPower === 'number'
-        ? clamp01(returnBeamPower)
-        : clamp01(Math.max(heat, mTail));
-
-    const camY = cameraPos ? cameraPos.y : 140.0;
-
-    // Hide Ground OGS Station cleanly once camera ascends into orbit & keep hidden in Stage 5
-    const groundAltFade = 1.0 - clamp01((camY - 68.0) / 28.0);
-    const groundReturnCut = 1.0 - clamp01(Math.max(retPow * 12.0, pProg * 14.0));
-    const groundVis = groundAltFade * groundReturnCut * sf;
-
-    spaceGroup.scale.setScalar(sf > 0.01 ? 1.0 : 0.0001);
-    groundGroup.scale.setScalar(groundVis > 0.01 ? 1.0 : 0.0001);
-
-    // 1. Altitude-Gated NASA 2K Earth (Specular Ocean + Clouds + Razor-Thin Fresnel Limb)
+    // 1. Altitude-Gated NASA Earth, Moon & Orbiting Satellites Constellation
     const earthVis = clamp01((camY - 96.0) / 28.0) * sf;
     earthGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
+    moonGroup.scale.setScalar(earthVis > 0.01 ? 1.0 : 0.0001);
     if (earthVis > 0.01) {
       uEarthOpacity.value = earthVis;
       if (!earthMatBundle.isTsl) earthMatBundle.mat.opacity = earthVis;
@@ -2711,6 +2831,20 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       earthCloudMat.opacity = earthVis * 0.64;
       earthMesh.rotation.y += safeDt * 0.007;
       earthCloudMesh.rotation.y += safeDt * 0.011;
+      realEarthGlbHost.rotation.y += safeDt * 0.008;
+      moonGroup.rotation.y += safeDt * 0.012;
+
+      // Advance orbiting satellites smoothly around the curved Earth horizon
+      for (let oi = 0; oi < orbitingSats.length; oi++) {
+        const os = orbitingSats[oi];
+        const ang = os.phase + t * os.speed;
+        os.satNode.position.set(
+          Math.sin(ang) * os.radius,
+          Math.cos(ang) * os.radius,
+          0.0
+        );
+        os.satNode.lookAt(0, 0, 0);
+      }
     }
 
     const starVis = clamp01((camY - 54.0) / 38.0) * sf;
