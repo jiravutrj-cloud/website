@@ -2212,6 +2212,11 @@ async function tryAttachOptionalGlbAssets({
             }
           });
         } else {
+          node.castShadow = true;
+          node.receiveShadow = true;
+        }
+      });
+
       let box = new THREE.Box3().setFromObject(model);
       // Fix for multi-body Earth+Moon GLBs (like earth_8k.glb):
       // Measure & center ONLY the largest primary planet sphere, hiding any distant companion moon!
