@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:68';
-const MODULE_CACHE_VER = '?v=20261226-1545';
+const BUILD_TAG = 'BUILD 19:69';
+const MODULE_CACHE_VER = '?v=20261226-1600';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -200,7 +200,8 @@ const state = {
   smoothMouseY: 0.0,
   fpsFrames: 0,
   fpsAccum: 0.0,
-  fpsDisplay: 60
+  fpsDisplay: 60,
+  visitorCount: null
 };
 
 // ============================================================================
@@ -373,97 +374,75 @@ function syncPearlGateLanguageUI() {
     }
   }
 
+  const visLabel = document.getElementById('pearlVisitorLabel');
+  const visCount = document.getElementById('pearlVisitorCount');
+  const visUnit = document.getElementById('pearlVisitorUnit');
+  if (visLabel && visCount && visUnit) {
+    visLabel.textContent = isEn ? 'Visitors' : 'ผู้เข้าชม';
+    visUnit.textContent = isEn ? '' : 'ครั้ง';
+    visCount.textContent =
+      typeof state.visitorCount === 'number' && Number.isFinite(state.visitorCount)
+        ? state.visitorCount.toLocaleString('en-US')
+        : '—';
+  }
+
   document.querySelectorAll('[data-pearl-lang]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.getAttribute('data-pearl-lang') === state.lang);
   });
 }
 
-async function detectAudioOutputSilently() {
+/**
+ * Increments and fetches the real global visitor counter on every page load
+ * (uses CounterAPI with graceful localStorage fallback if offline/blocked).
+ */
+async function fetchAndUpdateRealVisitorCount() {
+  const storageKey = 'rjcloud_real_visitor_count_v1';
+  const endpoint =
+    (typeof window !== 'undefined' && window.__COERJ_VISITOR_API) ||
+    'https://api.counterapi.dev/v1/coerj-organ-cloud-2/visits/up';
+
+  // Show cached number immediately while live increment completes
+  let cachedNum = 0;
   try {
-    if (
-      !navigator.mediaDevices ||
-      typeof navigator.mediaDevices.enumerateDevices !== 'function'
-    ) {
-      return;
-    }
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    if (!Array.isArray(devices) || devices.length === 0) return;
-
-    const hpPattern =
-      /headphone|headset|airpods|earbuds?|earpods?|galaxy\s*buds|freebuds|buds|bluetooth|wireless|hands[-\s]?free|bose|wh-?1000|wf-?1000|beats|sennheiser|jbl|marshall|shokz|หูฟัง|บลูทูธ/i;
-
-    let detected = false;
-    let matchedLabel = '';
-    for (let i = 0; i < devices.length; i++) {
-      const dev = devices[i];
-      if (!dev || dev.kind !== 'audiooutput') continue;
-      const lbl = String(dev.label || '').trim();
-      if (lbl && hpPattern.test(lbl)) {
-        detected = true;
-        matchedLabel = lbl;
-        break;
-      }
-    }
-
-    if (
-      state.headphonesDetected !== detected ||
-      state.audioOutputLabel !== matchedLabel
-    ) {
-      state.headphonesDetected = detected;
-      state.audioOutputLabel = matchedLabel;
+    cachedNum = parseInt(localStorage.getItem(storageKey) || '0', 10) || 0;
+    if (cachedNum > 0) {
+      state.visitorCount = cachedNum;
       syncPearlGateLanguageUI();
     }
   } catch (_) {}
-}
 
-function initSilentHeadphoneObserver() {
-  detectAudioOutputSilently();
-  if (headphoneObserverBound) return;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
+
   try {
-    if (
-      navigator.mediaDevices &&
-      typeof navigator.mediaDevices.addEventListener === 'function'
-    ) {
-      headphoneObserverBound = true;
-      navigator.mediaDevices.addEventListener('devicechange', () => {
-        detectAudioOutputSilently();
-      });
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const liveVal = Number(data && (data.count ?? data.value ?? data.visits));
+      if (Number.isFinite(liveVal) && liveVal >= 0) {
+        state.visitorCount = Math.round(liveVal);
+        try {
+          localStorage.setItem(storageKey, String(state.visitorCount));
+        } catch (_) {}
+        syncPearlGateLanguageUI();
+        return;
+      }
     }
+  } catch (_) {
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+
+  // Offline / ad-blocker fallback: increment locally so a clean black number always renders
+  const fallbackVal = Math.max(1, cachedNum + 1);
+  state.visitorCount = fallbackVal;
+  try {
+    localStorage.setItem(storageKey, String(fallbackVal));
   } catch (_) {}
-}
-
-function updateAmbientChargeUI(progIn) {
-  const prog = clamp01(Number(progIn) || 0.0);
-  const pct = Math.round(prog * 100);
-
-  const readyNow = prog >= 0.995 && state.engineReady;
-  if (readyNow && !state.chargeReady) {
-    state.chargeReady = true;
-  }
-
-  const pearlInner = document.getElementById('pearlGateInner');
-  const pearlBtn = document.getElementById('pearlChargeBtn');
-  const pearlFill = document.getElementById('pearlChargeFill');
-  const pearlLabel = document.getElementById('pearlChargeText');
-
-  if (pearlFill) {
-    pearlFill.style.height = state.chargeReady ? '100%' : `${pct}%`;
-  }
-  if (pearlInner) {
-    pearlInner.classList.toggle('is-ready', state.chargeReady);
-  }
-  if (pearlBtn) {
-    pearlBtn.classList.toggle('is-ready', state.chargeReady);
-    pearlBtn.disabled = !state.chargeReady;
-    pearlBtn.setAttribute(
-      'aria-label',
-      state.chargeReady ? 'GO — Start Experience' : `Charging ${pct}%`
-    );
-  }
-  if (pearlLabel) {
-    pearlLabel.textContent = state.chargeReady ? 'GO' : `${pct}%`;
-  }
-
   syncPearlGateLanguageUI();
 }
 
@@ -711,6 +690,17 @@ function setupMinimalLaunchControls() {
         '.pearl-gpu-dot { width: 7px; height: 7px; border-radius: 9999px; flex-shrink: 0; background: #0ea5e9; box-shadow: 0 0 8px rgba(14, 165, 233, 0.75); }',
         '#pearlGpuBadge[data-tier="high"] .pearl-gpu-dot { background: #14b8a6; box-shadow: 0 0 8px rgba(20, 184, 166, 0.75); }',
         '#pearlGpuBadge[data-tier="eco"] .pearl-gpu-dot { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.75); }',
+        '#pearlVisitorStat {',
+        '  position: relative; z-index: 2; display: inline-flex; align-items: baseline; justify-content: center; gap: 6px;',
+        '  margin-top: 2px; padding: 0; background: transparent; border: none; box-shadow: none;',
+        '  color: #334155; font-family: "Anuphan", "Inter", sans-serif; font-size: clamp(11.5px, 1.45vmin, 13.5px);',
+        '  font-weight: 500; letter-spacing: 0.03em;',
+        '}',
+        '#pearlVisitorCount {',
+        '  color: #000000; font-family: "JetBrains Mono", "Montserrat", sans-serif;',
+        '  font-size: clamp(14px, 1.9vmin, 18px); font-weight: 700; font-variant-numeric: tabular-nums;',
+        '  letter-spacing: 0.04em;',
+        '}',
         '',
         '#pearlGateLangBar {',
         '  position: fixed; top: max(16px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); z-index: 96;',
@@ -943,6 +933,11 @@ function setupMinimalLaunchControls() {
             <span class="pearl-gpu-dot" aria-hidden="true"></span>
             <span id="pearlGpuBadgeText">กำลังตรวจวัดความแรงการ์ดจอและปรับระดับ WebGPU อัตโนมัติ...</span>
           </button>
+          <div id="pearlVisitorStat" aria-live="polite">
+            <span id="pearlVisitorLabel">ผู้เข้าชม</span>
+            <strong id="pearlVisitorCount">—</strong>
+            <span id="pearlVisitorUnit">ครั้ง</span>
+          </div>
         </div>
       `;
       document.body.appendChild(gate);
@@ -973,6 +968,7 @@ function setupMinimalLaunchControls() {
       }
       syncPearlGateLanguageUI();
       initSilentHeadphoneObserver();
+      fetchAndUpdateRealVisitorCount();
       startPearlGateChargeLoop();
     }
 
