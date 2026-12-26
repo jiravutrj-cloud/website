@@ -891,10 +891,11 @@ export function createCameraDirector({
     // Atmospheric & World Blending Envelopes
     const camAltitudeSpace = clamp01((currentCamPos.y - 60.0) / 42.0);
     const everestGroundPresence = 1.0 - smoother01((u - 0.35) / 0.14);
-    const atmoPreReveal = smoother01((u - 0.88) / 0.12);
+    const atmoPreReveal = smoother01((u - 0.90) / 0.10);
     const everestReveal = clamp01(Math.max(everestGroundPresence, atmoPreReveal));
 
-    const spaceFade = 1.0 - smoother01((u - 0.90) / 0.10);
+    // Keep Earth & orbital lasers alive until u = 0.992 so there is ZERO dark gap before Exosphere Fade-In!
+    const spaceFade = 1.0 - smoother01((u - 0.955) / 0.045);
     const cameraSpaceMode = clamp01(camAltitudeSpace * spaceFade);
 
     // Subtle optical launch ignition shimmer during Stage 5 (full Mesospheric Plasma fires in Layer 3!)
