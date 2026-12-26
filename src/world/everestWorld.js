@@ -2680,6 +2680,41 @@ export function createEverestWorld({ scene, glowTex, state }) {
   prologueSunOrb.scale.set(54.0, 54.0, 1.0);
   prologueCloudGroup.add(prologueSunOrb);
 
+  // IMAX Himalayan Blizzard Updraft Streaks (high-velocity diagonal snow gusts lifting the paper airplane!)
+  const blizzardStreakCount = isMobile ? 200 : 420;
+  const blizzardStreakGeo = new THREE.PlaneGeometry(0.065, 1.65);
+  const blizzardStreakMat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xf4faff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false
+  });
+  const blizzardStreaksInst = new THREE.InstancedMesh(
+    blizzardStreakGeo,
+    blizzardStreakMat,
+    blizzardStreakCount
+  );
+  blizzardStreaksInst.frustumCulled = false;
+  blizzardStreaksInst.scale.setScalar(0.0001);
+  everestGroup.add(blizzardStreaksInst);
+
+  const blizzardSeeds = [];
+  const blizzardDummy = new THREE.Object3D();
+  for (let b = 0; b < blizzardStreakCount; b++) {
+    blizzardSeeds.push({
+      ox: (hash2D(b, 1.9) - 0.5) * 32.0,
+      oy: (hash2D(b, 4.7) - 0.5) * 20.0,
+      oz: (hash2D(b, 8.3) - 0.5) * 34.0,
+      speed: 18.0 + hash2D(b, 3.1) * 24.0,
+      scX: 0.55 + hash2D(b, 6.2) * 0.95,
+      scY: 0.75 + hash2D(b, 9.4) * 1.65
+    });
+  }
+
   // Fine drifting Himalayan Snowflakes
   const profile = state && state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
   const snowCount = Math.min(isMobile ? 200 : 380, (profile && profile.snowCount) || 340);
@@ -2727,25 +2762,25 @@ export function createEverestWorld({ scene, glowTex, state }) {
     return gt;
   });
 
-  function hideAllGlassTitles() {
-    for (let i = 0; i < glassTitles.length; i++) {
-      glassTitles[i].group.scale.setScalar(0.0001);
-    }
-  }
-
-  function updateSnowParticles(t, opacity01, cameraPos) {
+  function updateSnowParticles(t, opacity01, cameraPos, windUpdraft = 0.0) {
     const op = clamp01(opacity01);
-    snowMat.opacity = op * 0.72;
+    snowMat.opacity = op * 0.78;
     snowInst.scale.setScalar(op > 0.01 ? 1.0 : 0.0001);
     if (op <= 0.01) return;
 
+    const wUp = clamp01(windUpdraft);
     for (let i = 0; i < snowCount; i++) {
       const sd = snowSeeds[i];
-      const yCycle = (((sd.y - t * sd.speed) % 42.0) + 42.0) % 42.0 + 12.0;
-      const xDrift = sd.x + Math.sin(t * 0.9 + i) * 1.4;
+      // Shift from gentle falling snow to upward-sweeping diagonal blizzard gusts during updraft!
+      const vertSpeed = sd.speed * (1.0 - wUp * 2.45);
+      const yCycle = (((sd.y - t * vertSpeed) % 42.0) + 42.0) % 42.0 + 12.0;
+      const xDrift =
+        (((sd.x + t * (1.2 + wUp * 14.0) + Math.sin(t * 1.4 + i) * 1.6 + 45.0) % 90.0) + 90.0) %
+          90.0 -
+        45.0;
       snowDummy.position.set(xDrift, yCycle, sd.z);
       if (cameraPos) snowDummy.lookAt(cameraPos);
-      snowDummy.scale.setScalar(sd.sc);
+      snowDummy.scale.setScalar(sd.sc * (1.0 + wUp * 0.35));
       snowDummy.updateMatrix();
       snowInst.setMatrixAt(i, snowDummy.matrix);
     }
@@ -2777,45 +2812,43 @@ export function createEverestWorld({ scene, glowTex, state }) {
     syncTerrainOpacity(1.0);
     uHorizonColor.value.setRGB(0.68, 0.80, 0.93);
     atmoLayers3D.root.scale.setScalar(0.0001);
-
-    uAtmoMode.value = 0.0;
-    uSpaceBlend.value = 0.0;
-    uSunsetStr.value = 1.0 - prologueData.blizzardIntensity * 0.35;
-    uCobaltStr.value = 0.0;
-    uAuroraEnv.value = 0.0;
-    uDarkFactor.value = 0.0;
-
-    hideAllGlassTitles();
-
-    paperGroup.scale.setScalar(1.18);
-    paperGroup.position.copy(prologueData.paperPos);
-
-    // Build exact wind-streamlined orientation (nose +Z along flight tangent, slight thermal lift, bank into turn)
-    paperAlignDummy.position.copy(prologueData.paperPos);
-    paperAlignDummy.lookAt(prologueData.paperLook);
-    paperAlignDummy.rotateX(prologueData.paperPitch);
-    paperAlignDummy.rotateZ(prologueData.paperRoll);
-
-    if (!paperPoseInitialized) {
-      paperGroup.quaternion.copy(paperAlignDummy.quaternion);
-      paperPoseInitialized = true;
-    } else {
-      paperGroup.quaternion.slerp(
-        paperAlignDummy.quaternion,
-        1.0 - Math.exp(-safeDt * 8.5)
-      );
-    }
-
-    // Rich sunlit alpine cloudscape visible throughout the climb (ZERO empty 4s sky gap!)
-    const climbEnv = clamp01(
-      0.34 + Math.max(prologueData.soarProgress || 0.0, prologueData.blizzardIntensity * 0.85) * 0.66
+    // Rich sunlit alpine cloudscape + IMAX Blizzard Updraft rushing past the paper airplane!
+    const updraftPow = clamp01(
+      0.22 + (prologueData.blizzardIntensity || 0.0) * 0.65 + (prologueData.soarProgress || 0.0) * 0.55
     );
+    const climbEnv = clamp01(0.38 + updraftPow * 0.62);
     prologueCloudGroup.scale.setScalar(1.0);
     for (let i = 0; i < prologueClouds.length; i++) {
       const pc = prologueClouds[i];
-      pc.sp.position.x = pc.baseX + Math.sin(t * 0.42 + pc.phase) * 3.8;
-      pc.sp.position.y = pc.baseY - (prologueData.soarProgress || 0.0) * 6.0 + Math.cos(t * 0.32 + pc.phase) * 1.2;
-      pc.mat.opacity = climbEnv * (0.28 + 0.16 * Math.sin(t * 1.5 + pc.phase));
+      pc.sp.position.x = pc.baseX + Math.sin(t * (0.48 + updraftPow * 0.6) + pc.phase) * (4.2 + updraftPow * 3.8);
+      pc.sp.position.y = pc.baseY - (prologueData.soarProgress || 0.0) * 6.5 + Math.cos(t * 0.42 + pc.phase) * 1.4;
+      pc.mat.opacity = climbEnv * (0.30 + 0.18 * Math.sin(t * 1.8 + pc.phase));
+    }
+
+    // Drive 3D Diagonal IMAX Blizzard Streaks sweeping UP & across the wings to visually lift the paper plane!
+    if (updraftPow > 0.05 && cameraPos) {
+      blizzardStreaksInst.scale.setScalar(1.0);
+      blizzardStreakMat.opacity = clamp01(updraftPow * 0.72);
+      const centerPos = prologueData.paperPos || cameraPos;
+      for (let b = 0; b < blizzardStreakCount; b++) {
+        const bs = blizzardSeeds[b];
+        const travel = t * bs.speed * (0.55 + updraftPow * 0.95);
+        const rx = (((bs.ox + travel * 0.78 + 16.0) % 32.0) + 32.0) % 32.0 - 16.0;
+        const ry = (((bs.oy + travel * 0.52 + 10.0) % 20.0) + 20.0) % 20.0 - 10.0;
+        const rz = (((bs.oz + travel * 0.64 + 17.0) % 34.0) + 34.0) % 34.0 - 17.0;
+
+        blizzardDummy.position.set(centerPos.x + rx, centerPos.y + ry, centerPos.z + rz);
+        blizzardDummy.lookAt(cameraPos);
+        // Tilt streaks into the diagonal upward wind vector (~-52°)
+        blizzardDummy.rotateZ(-0.92 + Math.sin(t * 2.2 + b) * 0.08);
+        blizzardDummy.scale.set(bs.scX, bs.scY * (0.65 + updraftPow * 1.15), 1.0);
+        blizzardDummy.updateMatrix();
+        blizzardStreaksInst.setMatrixAt(b, blizzardDummy.matrix);
+      }
+      blizzardStreaksInst.instanceMatrix.needsUpdate = true;
+    } else {
+      blizzardStreaksInst.scale.setScalar(0.0001);
+      blizzardStreakMat.opacity = 0.0;
     }
 
     if (cameraPos) {
@@ -2827,7 +2860,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       prologueSunMat.opacity = 0.58 * climbEnv;
     }
 
-    updateSnowParticles(t, 0.85, cameraPos);
+    updateSnowParticles(t, 0.92, cameraPos, updraftPow);
   }
 
   function updateOrbitalReveal({ t, cameraPos, reveal01 }) {
@@ -2837,6 +2870,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
     paperGroup.scale.setScalar(0.0001);
     paperPoseInitialized = false;
     prologueCloudGroup.scale.setScalar(0.0001);
+    blizzardStreaksInst.scale.setScalar(0.0001);
+    blizzardStreakMat.opacity = 0.0;
     atmoLayers3D.root.scale.setScalar(0.0001);
     hideAllGlassTitles();
 
@@ -2896,6 +2931,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
     paperGroup.scale.setScalar(0.0001);
     prologueCloudGroup.scale.setScalar(0.0001);
+    blizzardStreaksInst.scale.setScalar(0.0001);
+    blizzardStreakMat.opacity = 0.0;
 
     // Mount Everest real terrain rises beneath the beam in Layer 4 Stratosphere & Layer 5 Troposphere
     // and dissolves smoothly via TSL Radial Aerial-Perspective Fade (ZERO horizon cut!)
@@ -2973,6 +3010,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
       sunStarTex.dispose();
       snowGeo.dispose();
       snowMat.dispose();
+      blizzardStreakGeo.dispose();
+      blizzardStreakMat.dispose();
       atmoLayers3D.dispose();
       glassTitles.forEach((gt) => gt.dispose());
       prologueClouds.forEach((pc) => pc.mat.dispose());
