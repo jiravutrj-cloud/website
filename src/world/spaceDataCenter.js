@@ -8,16 +8,9 @@
  * File    : src/world/spaceDataCenter.js (Module 6B — Pure 1,550 nm FSO Space
  *           Telecom, NASA 3D Constellation, Earth 8K, Milky Way Galaxy &
  *           Zero-Freeze SDO Astrophysical Sun)
- * Build   : BUILD 19:85 (100% Complete Standalone File — Zero Syntax Errors:
- *           1. Complete procedural maps & helpers (SDO 5,770 K Sun, Panavision
- *              Anamorphic Flare, Kapton MLI Gold, Photovoltaic Cells, Hull, Earth)
- *           2. Split fiber routing (outerFiberCurve + deckFiberCurve) so NO beam
- *              pierces upward through the OGS concrete deck floor
- *           3. Soft radial transparent-center Rayleigh horizon halo sprite +
- *              subtle cyan cloud-top scatter (never paints a flat blue circle)
- *           4. Parallel GLB hydration with zero single-use .clone(true) bloat,
- *              Nadir TDRS orientation, open-slit OGS orientation, WebGPU
- *              precompileObjectAsync hook & complete dispose() cleanup)
+ * Build   : BUILD 19:87 (Integrated Roofed AO/PAT Coudé Wing Joined to OGS
+ *           Observatory via Enclosed Optical Bridge, Giant Majestic 770m Earth
+ *           & All-Map Mobile 8K Downscale + Vivid Day-Side Ocean/Cloud Luminance)
  * ============================================================================
  */
 
@@ -475,9 +468,9 @@ function createEarthProceduralMaps() {
       const cont = spaceFbm2D(nx * 2.6 + nz * 1.4 + 4.1, ny * 2.8 - nz * 1.2 + 1.8, 4);
       const landT = clamp01((cont - 0.53) / 0.14);
 
-      let r = 12 + landT * 52 + polarT * 210;
-      let g = 42 + landT * 68 + polarT * 195;
-      let b = 96 + (1.0 - landT) * 38 + polarT * 145;
+      let r = 18 + landT * 74 + polarT * 215;
+      let g = 62 + landT * 92 + polarT * 202;
+      let b = 138 + (1.0 - landT) * 58 + polarT * 150;
 
       const idx = (py * w + px) * 4;
       ad[idx] = Math.min(255, Math.round(r));
@@ -531,12 +524,12 @@ function buildZeroStallRayleighLimb(earthRadius, isMobile) {
   const cy = s * 0.5;
   ctx.clearRect(0, 0, s, s);
 
-  // Strictly transparent center (0..0.415) so Earth 8K continents & clouds remain 100% crisp
-  const g = ctx.createRadialGradient(cx, cy, s * 0.415, cx, cy, s * 0.50);
+  // Strictly transparent center (0..0.445) so giant Earth 8K continents & clouds remain 100% crisp
+  const g = ctx.createRadialGradient(cx, cy, s * 0.445, cx, cy, s * 0.50);
   g.addColorStop(0.00, 'rgba(103, 200, 255, 0.00)');
-  g.addColorStop(0.26, 'rgba(125, 211, 252, 0.42)');
-  g.addColorStop(0.55, 'rgba(56, 152, 248, 0.22)');
-  g.addColorStop(0.84, 'rgba(30, 100, 232, 0.07)');
+  g.addColorStop(0.24, 'rgba(147, 224, 255, 0.58)');
+  g.addColorStop(0.54, 'rgba(56, 162, 248, 0.28)');
+  g.addColorStop(0.84, 'rgba(30, 100, 232, 0.08)');
   g.addColorStop(1.00, 'rgba(30, 100, 232, 0.00)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
@@ -555,13 +548,13 @@ function buildZeroStallRayleighLimb(earthRadius, isMobile) {
     fog: false
   });
   const haloSprite = new THREE.Sprite(mat);
-  const diameter = earthRadius * 2.16;
+  const diameter = earthRadius * 2.11;
   haloSprite.scale.set(diameter, diameter, 1.0);
 
   return {
     haloSprite,
     setOpacity(vis) {
-      mat.opacity = clamp01(vis) * 0.84;
+      mat.opacity = clamp01(vis) * 0.92;
     },
     dispose() {
       tex.dispose();
@@ -814,57 +807,188 @@ function buildMedicalUserHub(hullMaps) {
 }
 
 function buildAdaptiveOpticsLab(hullMaps, glowTex) {
-  void hullMaps;
   const grp = new THREE.Group();
   grp.position.copy(ANCHORS.AO_PAT_LAB_POS);
 
+  // Architectural aerospace materials matching the OGS Observatory tower
+  const claddingMat = new THREE.MeshStandardMaterial({
+    map: hullMaps.map,
+    color: 0xe2e8f0,
+    roughness: 0.42,
+    metalness: 0.25
+  });
+  const roofMat = new THREE.MeshStandardMaterial({
+    map: hullMaps.map,
+    color: 0xcbd5e1,
+    roughness: 0.36,
+    metalness: 0.48
+  });
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    roughness: 0.36,
+    metalness: 0.82
+  });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x7dd3fc,
+    roughness: 0.10,
+    metalness: 0.16,
+    transparent: true,
+    opacity: 0.24,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+
+  // 1. Insulated Heavy Concrete/Titanium Plinth flush with the OGS summit deck
   const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.4, 4.7, 0.8, 32),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.55 })
+    new THREE.CylinderGeometry(4.65, 4.95, 0.9, 32),
+    frameMat
   );
-  base.position.y = 0.4;
+  base.position.y = 0.45;
   base.receiveShadow = true;
   grp.add(base);
 
-  const glassWall = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.2, 4.2, 4.0, 32, 1, true),
-    new THREE.MeshStandardMaterial({
-      color: 0x7dd3fc,
-      roughness: 0.12,
-      metalness: 0.15,
-      transparent: true,
-      opacity: 0.24,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    })
+  const lowerDado = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.45, 4.55, 0.65, 32),
+    claddingMat
   );
-  glassWall.position.y = 2.8;
+  lowerDado.position.y = 1.15;
+  lowerDado.castShadow = true;
+  lowerDado.receiveShadow = true;
+  grp.add(lowerDado);
+
+  // 2. Weather-Sealed Solid Rear Wall (-Z) + Panoramic Front Glass Window (+Z facing camera)
+  const rearWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.36, 4.36, 3.65, 24, 1, false, Math.PI * 0.48, Math.PI * 1.04),
+    claddingMat
+  );
+  rearWall.position.y = 3.15;
+  rearWall.castShadow = true;
+  rearWall.receiveShadow = true;
+  grp.add(rearWall);
+
+  const glassWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.26, 4.26, 3.55, 24, 1, true, -Math.PI * 0.48, Math.PI * 0.96),
+    glassMat
+  );
+  glassWall.position.y = 3.10;
   grp.add(glassWall);
 
-  const ringMat = new THREE.MeshStandardMaterial({
-    color: 0x0b1220,
-    roughness: 0.35,
-    metalness: 0.85
-  });
-  const topRing = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.14, 10, 40), ringMat);
-  topRing.rotation.x = Math.PI * 0.5;
-  topRing.position.y = 4.8;
-  grp.add(topRing);
-
-  for (let i = 0; i < 4; i++) {
-    const ang = (i / 4) * Math.PI * 2 + Math.PI * 0.25;
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.0, 8), ringMat);
-    post.position.set(Math.cos(ang) * 4.2, 2.8, Math.sin(ang) * 4.2);
+  // Structural dark steel mullions framing the panoramic observation window
+  for (let i = 0; i < 6; i++) {
+    const ang = -Math.PI * 0.48 + (i / 5) * (Math.PI * 0.96);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 3.65, 8), frameMat);
+    post.position.set(Math.sin(ang) * 4.28, 3.12, Math.cos(ang) * 4.28);
     grp.add(post);
   }
 
+  // 3. Real Architectural Sloped Snow-Shedding Roof Canopy + Interior Cleanroom Ceiling Light
+  const fasciaRing = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.92, 4.78, 0.46, 32),
+    frameMat
+  );
+  fasciaRing.position.y = 5.05;
+  fasciaRing.castShadow = true;
+  grp.add(fasciaRing);
+
+  const roofTrim = new THREE.Mesh(new THREE.TorusGeometry(4.84, 0.10, 10, 40), claddingMat);
+  roofTrim.rotation.x = Math.PI * 0.5;
+  roofTrim.position.y = 4.86;
+  grp.add(roofTrim);
+
+  const slopedRoof = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.15, 4.96, 0.96, 32),
+    roofMat
+  );
+  slopedRoof.position.y = 5.74;
+  slopedRoof.castShadow = true;
+  slopedRoof.receiveShadow = true;
+  grp.add(slopedRoof);
+
+  const roofCrown = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.10, 2.22, 0.28, 24),
+    frameMat
+  );
+  roofCrown.position.y = 6.32;
+  grp.add(roofCrown);
+
+  // Recessed cool-white cleanroom ceiling soffit illuminating the DM-19 optics inside
+  const ceilingLight = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.85, 3.85, 0.08, 24),
+    new THREE.MeshBasicMaterial({ color: 0xdbf3ff })
+  );
+  ceilingLight.position.y = 4.78;
+  grp.add(ceilingLight);
+
+  // Rooftop Atmospheric Seeing Sensor Mast & Aviation Beacon
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.45, 8), frameMat);
+  mast.position.set(0.6, 7.12, -0.4);
+  grp.add(mast);
+  const beaconOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  beaconOrb.position.set(0.6, 7.88, -0.4);
+  grp.add(beaconOrb);
+
+  // 4. Enclosed Architectural Coudé Optical Bridge Joining AO Wing Directly into OGS Tower
+  //    Span vector from AO_PAT_LAB_POS (9.4, 14.5, 126.2) -> OGS_DOME_POS (-2.5, 14.5, 121.0)
+  const dxOgs = ANCHORS.OGS_DOME_POS.x - ANCHORS.AO_PAT_LAB_POS.x;
+  const dzOgs = ANCHORS.OGS_DOME_POS.z - ANCHORS.AO_PAT_LAB_POS.z;
+  const bridgeLen = Math.hypot(dxOgs, dzOgs);
+  const bridgeGroup = new THREE.Group();
+  bridgeGroup.position.set(dxOgs * 0.5, 0.0, dzOgs * 0.5);
+  bridgeGroup.rotation.y = Math.atan2(dxOgs, dzOgs);
+  grp.add(bridgeGroup);
+
+  const spanZ = Math.max(8.0, bridgeLen - 2.6);
+
+  const bridgePlinth = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.90, spanZ), frameMat);
+  bridgePlinth.position.y = 0.45;
+  bridgePlinth.receiveShadow = true;
+  bridgeGroup.add(bridgePlinth);
+
+  const bridgeDado = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.95, spanZ), claddingMat);
+  bridgeDado.position.y = 1.32;
+  bridgeDado.castShadow = true;
+  bridgeDado.receiveShadow = true;
+  bridgeGroup.add(bridgeDado);
+
+  // Enclosed glass gallery side panels so the glowing 1,550 nm conduit is visible safely inside
+  const bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(2.92, 2.38, spanZ - 0.2), glassMat);
+  bridgeGlass.position.y = 2.98;
+  bridgeGroup.add(bridgeGlass);
+
+  // Matching sloped snow-shedding corridor roof connecting seamlessly into both buildings
+  const bridgeRoofFascia = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.46, spanZ + 0.4), frameMat);
+  bridgeRoofFascia.position.y = 4.40;
+  bridgeRoofFascia.castShadow = true;
+  bridgeGroup.add(bridgeRoofFascia);
+
+  const bridgeRoofCap = new THREE.Mesh(new THREE.BoxGeometry(2.70, 0.44, spanZ + 0.2), roofMat);
+  bridgeRoofCap.position.y = 4.82;
+  bridgeRoofCap.castShadow = true;
+  bridgeRoofCap.receiveShadow = true;
+  bridgeGroup.add(bridgeRoofCap);
+
+  // Architectural steel portal ribs along the enclosed Coudé bridge
+  for (let r = -2; r <= 2; r++) {
+    const zOff = (r / 2.2) * (spanZ * 0.45);
+    const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.9, 0.18), frameMat);
+    ribL.position.set(-1.52, 2.55, zOff);
+    bridgeGroup.add(ribL);
+    const ribR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.9, 0.18), frameMat);
+    ribR.position.set(1.52, 2.55, zOff);
+    bridgeGroup.add(ribR);
+  }
+
+  // 5. Interior Precision Optical Bench: 19-Hex Deformable Mirror (DM-19) & PAT Steering Mirrors
   const dmGroup = new THREE.Group();
-  dmGroup.position.set(0.0, 2.65, -0.45);
+  dmGroup.position.set(0.0, 2.72, -0.45);
   dmGroup.rotation.y = 0.22;
   grp.add(dmGroup);
 
   const dmBackplate = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 3.2, 0.45),
+    new THREE.BoxGeometry(3.6, 3.1, 0.45),
     new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.45, metalness: 0.75 })
   );
   dmBackplate.position.z = -0.3;
@@ -889,7 +1013,7 @@ function buildAdaptiveOpticsLab(hullMaps, glowTex) {
   const hexTiles = [];
   for (let i = 0; i < hexCoords.length; i++) {
     const tile = new THREE.Mesh(hexGeo, hexMat);
-    tile.position.set(hexCoords[i][0] * 0.74, hexCoords[i][1] * 0.74, 0.02);
+    tile.position.set(hexCoords[i][0] * 0.72, hexCoords[i][1] * 0.72, 0.02);
     dmGroup.add(tile);
     hexTiles.push({ mesh: tile, baseZ: 0.02, phase: i * 0.45 });
   }
@@ -901,16 +1025,16 @@ function buildAdaptiveOpticsLab(hullMaps, glowTex) {
     roughness: 0.12,
     metalness: 0.90
   });
-  const mLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.12, 20), mirrorMat);
+  const mLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.12, 20), mirrorMat);
   mLeft.rotation.z = Math.PI * 0.5;
   mLeft.rotation.y = 0.35;
-  mLeft.position.set(-2.2, 2.35, 1.15);
+  mLeft.position.set(-2.15, 2.45, 1.12);
   grp.add(mLeft);
 
-  const mRight = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.12, 20), mirrorMat);
+  const mRight = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.12, 20), mirrorMat);
   mRight.rotation.z = Math.PI * 0.5;
   mRight.rotation.y = -0.35;
-  mRight.position.set(2.2, 2.35, 1.15);
+  mRight.position.set(2.15, 2.45, 1.12);
   grp.add(mRight);
 
   const calBeamMat = new THREE.MeshBasicMaterial({
@@ -920,9 +1044,9 @@ function buildAdaptiveOpticsLab(hullMaps, glowTex) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const calBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.4, 8), calBeamMat);
+  const calBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.3, 8), calBeamMat);
   calBeam.rotation.z = Math.PI * 0.5;
-  calBeam.position.set(0.0, 2.35, 1.15);
+  calBeam.position.set(0.0, 2.45, 1.12);
   grp.add(calBeam);
 
   const aoGlowMat = new THREE.SpriteMaterial({
@@ -934,7 +1058,7 @@ function buildAdaptiveOpticsLab(hullMaps, glowTex) {
     depthWrite: false
   });
   const aoGlow = new THREE.Sprite(aoGlowMat);
-  aoGlow.position.set(0.0, 2.55, 0.55);
+  aoGlow.position.set(0.0, 2.65, 0.55);
   aoGlow.scale.set(4.5, 4.5, 1.0);
   grp.add(aoGlow);
 
@@ -1311,6 +1435,57 @@ async function tryAttachOptionalGlbAssets({
           if (m.transparent) m.blending = THREE.AdditiveBlending;
         });
       }
+      if (kind === 'planet' && node.material) {
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        mats.forEach((m) => {
+          m.fog = false;
+          // Mobile GPU safety: downscale ANY 8K (>2048px) Earth texture map so mobile WebGPU/WebGL NEVER renders black!
+          if (isMobile) {
+            ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap'].forEach(
+              (slot) => {
+                const tex = m[slot];
+                if (!tex || !tex.image) return;
+                try {
+                  const img = tex.image;
+                  const srcW = img.width || img.naturalWidth || 0;
+                  const srcH = img.height || img.naturalHeight || 0;
+                  if (srcW > 2048 || srcH > 2048) {
+                    const scaleDown = 2048 / Math.max(srcW, srcH);
+                    const cv = document.createElement('canvas');
+                    cv.width = Math.max(256, Math.round(srcW * scaleDown));
+                    cv.height = Math.max(256, Math.round(srcH * scaleDown));
+                    const c2d = cv.getContext('2d');
+                    if (c2d) {
+                      c2d.drawImage(img, 0, 0, cv.width, cv.height);
+                      const mobileTex = new THREE.CanvasTexture(cv);
+                      mobileTex.colorSpace =
+                        slot === 'map' || slot === 'emissiveMap'
+                          ? THREE.SRGBColorSpace
+                          : THREE.NoColorSpace;
+                      mobileTex.wrapS = tex.wrapS;
+                      mobileTex.wrapT = tex.wrapT;
+                      mobileTex.flipY = tex.flipY;
+                      mobileTex.needsUpdate = true;
+                      tex.dispose?.();
+                      m[slot] = mobileTex;
+                    }
+                  }
+                } catch (_) {}
+              }
+            );
+          }
+          // ISS Day-Side Atmospheric Albedo Luminance so oceans, continents & clouds shine vividly across 360°
+          if (m.color) m.color.setHex(0xffffff);
+          if (m.map && m.emissive !== undefined) {
+            m.emissiveMap = m.map;
+            m.emissive = new THREE.Color(0x9ecdf2);
+            m.emissiveIntensity = 0.58;
+          }
+          if (typeof m.roughness === 'number') m.roughness = Math.max(0.60, m.roughness);
+          if (typeof m.metalness === 'number') m.metalness = Math.min(0.06, m.metalness);
+          m.needsUpdate = true;
+        });
+      }
     });
 
     wrapper.add(model);
@@ -1386,7 +1561,7 @@ async function tryAttachOptionalGlbAssets({
       url: cfg.earth,
       needsClone: false,
       host: earthHost,
-      targetSpan: cfg.earthSize || 470.0,
+      targetSpan: Math.max(770.0, cfg.earthSize || 0),
       rotOffsetY: -1.55,
       kind: 'planet',
       fallbackMeshes: earthFallbackMeshes
@@ -1494,7 +1669,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
 
   // Split fiber routing so NOTHING ever pierces upward through the OGS concrete deck floor:
   //   1. Mountain trunk enters cleanly into the outer foundation rim (outside radius 18.8)
-  //   2. Deck conduit runs strictly above-floor from AO/PAT Lab directly into the OGS tower
+  //   2. Coudé conduit runs strictly INSIDE the enclosed glass-sided Coudé optical bridge into OGS tower
   const outerFiberCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-42.0, 6.2, 166.0),
     new THREE.Vector3(-28.0, 8.8, 151.0),
@@ -1502,9 +1677,9 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     new THREE.Vector3(-14.2, 13.1, 135.4)
   ]);
   const deckFiberCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(9.4, 15.6, 126.2),
-    new THREE.Vector3(3.4, 15.9, 123.5),
-    new THREE.Vector3(-2.5, 16.25, 121.0)
+    new THREE.Vector3(7.4, 16.95, 125.3),
+    new THREE.Vector3(3.45, 16.95, 123.6),
+    new THREE.Vector3(-2.5, 16.95, 121.0)
   ]);
   const fiberMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(1.4, 2.2, 2.6),
@@ -1547,24 +1722,27 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   }
 
   // --------------------------------------------------------------------------
-  // 6B. ORBITAL SEGMENT: EARTH 8K, ZERO-STALL RAYLEIGH LIMB, SDO SUN & GALAXY
+  // 6B. ORBITAL SEGMENT: GIANT ISS-SCALE EARTH 8K (770m), RAYLEIGH LIMB & SUN
   // --------------------------------------------------------------------------
   const earthGroup = new THREE.Group();
-  earthGroup.position.set(0.0, -124.0, 26.0);
+  earthGroup.position.set(0.0, -276.0, 4.0);
   earthGroup.visible = false;
   earthGroup.scale.setScalar(0.0001);
   spaceGroup.add(earthGroup);
 
-  const earthRadius = 235.0;
+  const earthRadius = 385.0;
   const earthMat = new THREE.MeshStandardMaterial({
     map: earthMaps.albedoTex,
-    roughness: 0.72,
-    metalness: 0.06,
+    emissiveMap: earthMaps.albedoTex,
+    emissive: 0x9ecdf2,
+    emissiveIntensity: 0.58,
+    roughness: 0.68,
+    metalness: 0.04,
     transparent: false,
     fog: false
   });
   const earthMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius, isMobile ? 32 : 48, isMobile ? 20 : 32),
+    new THREE.SphereGeometry(earthRadius, isMobile ? 36 : 56, isMobile ? 24 : 36),
     earthMat
   );
   earthGroup.add(earthMesh);
@@ -1577,7 +1755,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     fog: false
   });
   const earthCloudMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.012, isMobile ? 28 : 40, isMobile ? 18 : 28),
+    new THREE.SphereGeometry(earthRadius * 1.010, isMobile ? 32 : 48, isMobile ? 20 : 32),
     earthCloudMat
   );
   earthGroup.add(earthCloudMesh);
@@ -1597,21 +1775,21 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     fog: false
   });
   const cloudScatterSprite = new THREE.Sprite(cloudScatterMat);
-  cloudScatterSprite.position.set(6.0, earthRadius * 0.995, -24.0);
-  cloudScatterSprite.scale.set(64.0, 34.0, 1.0);
+  cloudScatterSprite.position.set(12.0, earthRadius * 0.996, 36.0);
+  cloudScatterSprite.scale.set(112.0, 56.0, 1.0);
   earthGroup.add(cloudScatterSprite);
 
   const realEarthGlbHost = new THREE.Group();
   earthGroup.add(realEarthGlbHost);
 
-  // Zero-Freeze SDO Astrophysical Sun (1 sphere + 2 sprites, ZERO PointLights)
+  // Zero-Freeze SDO Astrophysical Sun perched dramatically above the giant curved Earth limb
   const astroSun = buildFastAstrophysicalSun({
     radius: 13.4,
     sdoTex: sdoSunTex,
     coronaTex: coronaHaloTex,
     laserGlareTex
   });
-  astroSun.sunGroup.position.set(164.0, 128.0, -86.0);
+  astroSun.sunGroup.position.set(188.0, 126.0, -138.0);
   spaceGroup.add(astroSun.sunGroup);
 
   // Zero-Cost Localized Cyan Specular Glint Sprites on TDRS Dish & Data Center Optical Port
@@ -1730,8 +1908,8 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
 
   const orbitingSats = [];
   const orbitRingSpecs = [
-    { radius: 266.0, speed: 0.042, phase: 0.25, tiltX: 0.22, tiltZ: 0.14 },
-    { radius: 274.0, speed: -0.036, phase: 1.85, tiltX: -0.18, tiltZ: 0.26 }
+    { radius: 414.0, speed: 0.034, phase: 0.25, tiltX: 0.22, tiltZ: 0.14 },
+    { radius: 424.0, speed: -0.029, phase: 1.85, tiltX: -0.18, tiltZ: 0.26 }
   ];
   for (let oi = 0; oi < orbitRingSpecs.length; oi++) {
     const spec = orbitRingSpecs[oi];
@@ -2000,13 +2178,13 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
       heroOgs.shockMat.opacity = 0.0;
     }
 
-    // Curved Earth 8K opens cleanly AFTER camY > 112 (zero dark screen / beam slicing, 0ms WGSL compile)
-    const earthVis = clamp01((camY - 112.0) / 28.0) * sf;
+    // Giant ISS-Scale Earth 8K rises cleanly AFTER camY > 98 (zero camera clip, sweeping full-horizon vista!)
+    const earthVis = clamp01((camY - 98.0) / 26.0) * sf;
     const earthOn = earthVis > 0.008;
     earthGroup.visible = earthOn;
     earthGroup.scale.setScalar(earthOn ? 1.0 : 0.0001);
-    earthGroup.position.y = -154.0 + earthVis * 30.0;
-    earthCloudMat.opacity = earthVis * 0.84;
+    earthGroup.position.y = -324.0 + earthVis * 48.0;
+    earthCloudMat.opacity = earthVis * 0.90;
     rayleighLimb.setOpacity(earthVis);
 
     const galaxyVis = clamp01((camY - 80.0) / 38.0) * sf;
