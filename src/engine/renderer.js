@@ -339,7 +339,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         dprCap: 1.0,
         maxPixels: isSmartphoneDevice ? 680000 : isMobileDevice ? 840000 : 1050000,
         shadowMapSize: 512,
-        enableShadows: !(detectedInfo && detectedInfo.isSoftwareGpu),
+        enableShadows: !isSmartphoneDevice && !(detectedInfo && detectedInfo.isSoftwareGpu),
         enableBloom: false,
         bloomStrength: 0.0,
         bloomRadius: 0.25,
@@ -348,10 +348,10 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     }
     if (tier === 'high') {
       return {
-        dprCap: isSmartphoneDevice ? 1.5 : isMobileDevice ? 1.45 : 1.5,
-        maxPixels: isSmartphoneDevice ? 1440000 : isMobileDevice ? 1850000 : 2073600,
-        shadowMapSize: isSmartphoneDevice ? 512 : 1024,
-        enableShadows: true,
+        dprCap: isSmartphoneDevice ? 1.4 : isMobileDevice ? 1.45 : 1.5,
+        maxPixels: isSmartphoneDevice ? 1280000 : isMobileDevice ? 1850000 : 2073600,
+        shadowMapSize: isMobileDevice ? 768 : 1024,
+        enableShadows: !isSmartphoneDevice,
         enableBloom: false,
         bloomStrength: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomStrength) || 0.0,
         bloomRadius: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomRadius) || 0.35,
@@ -361,13 +361,13 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     return {
       // 2K QHD Crispness (2560x1440 = 3,686,400 px on PC | Retina 2K on Flagship Smartphones & Tablets)
       dprCap: isSmartphoneDevice
-        ? 2.0
+        ? 1.85
         : isMobileDevice
           ? 1.75
           : Math.min(2.0, Math.max(1.75, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 2.0)),
-      maxPixels: isSmartphoneDevice ? 2073600 : isMobileDevice ? 2764800 : 3686400,
+      maxPixels: isSmartphoneDevice ? 1850000 : isMobileDevice ? 2764800 : 3686400,
       shadowMapSize: isMobileDevice ? 1024 : 1536,
-      enableShadows: true,
+      enableShadows: !isSmartphoneDevice,
       // Desktop PC Ultra gets Selective HDR TSL Bloom (triggers ONLY on HDR > 1.0 lasers & diamond fire)
       enableBloom: !isMobileDevice,
       bloomStrength: 0.28,
@@ -682,11 +682,8 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     tmpSunCol.lerp(cSunVacuum, spc * 0.96);
     tmpSunCol.lerp(cSunAurora, aur * 0.65);
     sunLight.color.copy(tmpSunCol);
-    // Disable expensive 1536px shadow-map pass in deep space vacuum (cuts GPU cost by ~60% in orbital view!)
-    const wantShadows = activeSpec.enableShadows && spc < 0.55;
-    if (sunLight.castShadow !== wantShadows) {
-      sunLight.castShadow = wantShadows;
-    }
+    // Keep sunLight.castShadow constant during playback (toggling castShadow mid-flight
+    // forces WebGPU r172 pipeline recompilation and stalls Android/Mobile GPUs at Layer 03->04!)
     // NASA / IMAX High-Contrast Orbital Sunlight: blazing stark white key light on lit flank
     sunLight.intensity =
       (1.85 + sunS * 0.35 + spc * 1.80) * (1.0 - dark * 0.56) + aur * 0.45;
