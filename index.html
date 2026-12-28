@@ -17,8 +17,8 @@
   <!-- 2. Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:75) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1125" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:76) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1135" />
 
   <!-- 4. Three.js r172 WebGPU + TSL + Addons Import Map -->
   <script type="importmap">
@@ -141,18 +141,18 @@
     /* Zero-Overlap Spacing: Diamond Heart Caption floats cleanly above Cinema Subtitles Bar */
     /* Cinema Subtitles Sync Bar (CC) — Sleek Cinema Rounded Rectangle (Never a Circle!) */
     #imaxSubtitleBar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      margin-inline: auto;
-      bottom: clamp(44px, 6.2vh, 64px);
-      transform: translateY(6px);
+      position: fixed !important;
+      left: 4vw !important;
+      right: 4vw !important;
+      margin-inline: auto !important;
+      bottom: clamp(44px, 6.2vh, 64px) !important;
+      transform: translateY(6px) !important;
       z-index: 46;
-      width: fit-content;
-      max-width: min(92vw, 740px);
-      padding: 8px 18px;
-      border-radius: 14px;
-      background: rgba(4, 11, 24, 0.62);
+      width: fit-content !important;
+      max-width: min(92vw, 720px) !important;
+      padding: 8px 16px !important;
+      border-radius: 12px !important;
+      background: rgba(4, 11, 24, 0.64);
       border: 1px solid rgba(186, 230, 253, 0.18);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -160,7 +160,7 @@
       font-family: 'Anuphan', 'Inter', sans-serif;
       font-size: clamp(12px, 1.55vw, 15px);
       font-weight: 400;
-      line-height: 1.5;
+      line-height: 1.48;
       letter-spacing: 0.015em;
       text-align: center;
       text-wrap: balance;
@@ -171,7 +171,7 @@
     }
     #imaxSubtitleBar.is-show {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) !important;
     }
     body.pearl-gate-active #imaxSubtitleBar,
     body.portals-open #imaxSubtitleBar {
@@ -344,14 +344,14 @@
     </div>
   </div>
 
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:75) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:76) -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-1125';
+      var CACHE_VER = '20261228-1135';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:75';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:76';
       window.__COERJ_MAIN_BOOTED = false;
 
       // Permanent Visitor Counter Configuration (Connected to Hospital's Google Sheets Apps Script)
