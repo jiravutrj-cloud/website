@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6B — 100% Complete Full File)
- * Build   : BUILD 20:00 (NASA ISS Earth 8K Whiteout Fix + GPU Luma-Alpha Clouds)
+ * Build   : BUILD 20:01 (NASA ISS Earth 8K Whiteout Fix + GPU Luma-Alpha Clouds)
  * Features: 1. Custom WebGPU TSL NASA ISS Photorealistic Shader applied DIRECTLY
  *              onto earth_8k.glb's 8K albedo & cloud maps:
  *                • Strict innermost colorful sphere selection (never swaps outer
@@ -2248,8 +2248,8 @@ function buildAerospaceAoPatLab({ benchTex, mirrorTex, hullTex, glowTex }) {
   for (let q = -2; q <= 2; q++) {
     for (let r = -2; r <= 2; r++) {
       if (Math.abs(q + r) > 2) continue;
-      const hx = hexPitch * (Math.sqrt(3) * 0.5 * q + (Math.sqrt(3) * 0.5) * r * 0.0 + q * 0.92 + r * 0.46);
-      const hy = hexPitch * (r * 0.80);
+      const hx = hexPitch * (q + r * 0.5);
+      const hy = hexPitch * (r * 0.866);
       const piezo = new THREE.Mesh(piezoGeo, brassMat);
       piezo.position.set(hx, hy, -0.14);
       dmGroup.add(piezo);
