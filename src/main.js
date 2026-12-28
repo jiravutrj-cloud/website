@@ -6,16 +6,18 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Zero-GC Orchestrator)
- * Build   : BUILD 19:89 (?v=20261228-2000)
+ * Build   : BUILD 19:91 (?v=20261228-2030)
  * Features: 1. 100% Complete Full Code (Zero diff placeholders)
- *           2. Bulletproof Boot Pipeline: per-module import diagnostics,
+ *           2. Synced Cache Version (?v=20261228-2030) matching index.html &
+ *              spaceDataCenter.js (ZERO Galaxy / ZERO Moon, 770m IMAX 70mm Earth)
+ *           3. Bulletproof Boot Pipeline: per-module import diagnostics,
  *              in-module error boundary fallback (never hangs silently at 0%),
  *              and hard timeouts on GPU probe & pipeline pre-compilation
- *           3. Zero-GC requestAnimationFrame loop (pre-allocated param structs,
+ *           4. Zero-GC requestAnimationFrame loop (pre-allocated param structs,
  *              cached DOM nodes, single-shot subtitle layout, zero per-frame closures)
- *           4. Clean WebGPU device.lost Recovery & Full Resource dispose()
- *           5. Toggleable Frame Pacing & GPU Timestamp HUD (Press P / click FPS)
- *           6. Single-Language Skip Button ("ข้าม" for TH / "SKIP" for EN),
+ *           5. Clean WebGPU device.lost Recovery & Full Resource dispose()
+ *           6. Toggleable Frame Pacing & GPU Timestamp HUD (Press P / click FPS)
+ *           7. Single-Language Skip Button ("ข้าม" for TH / "SKIP" for EN),
  *              Synced IMAX Subtitles, Dynamic 2.39:1 -> Fullscreen IMAX Shift,
  *              Google Sheets Visitor Counter & Liquid-Glass 3-Portal Showcase
  * ============================================================================
@@ -24,8 +26,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:89';
-const MODULE_CACHE_VER = '?v=20261228-2000';
+const BUILD_TAG = 'BUILD 19:91';
+const MODULE_CACHE_VER = '?v=20261228-2030';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUTO_DURATION = 46.0;
@@ -1746,7 +1748,7 @@ async function bootPortalEngine() {
     syncQualityBtn();
     setBootProgressUi(
       0.66,
-      state.lang === 'en' ? 'Building Himalayan & orbital worlds...' : 'กำลังสร้างฉากหิมาลัยและวงโคจรอวกาศ...'
+      state.lang === 'en' ? 'Building Himalayan & IMAX 70mm Earth...' : 'กำลังสร้างฉากหิมาลัยและโลก IMAX 70mm...'
     );
     await yieldFrame();
 
