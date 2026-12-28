@@ -21,8 +21,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:80';
-const MODULE_CACHE_VER = '?v=20261228-1255';
+const BUILD_TAG = 'BUILD 19:81';
+const MODULE_CACHE_VER = '?v=20261228-1325';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -2918,6 +2918,7 @@ function animateLoopInner(nowMs) {
       spaceMode: camSpace,
       aberration: speedRampAberration,
       macroDof: aoLabMacroDof,
+      sunGlare: spaceWorld && typeof spaceWorld.getSunGlare === 'function' ? spaceWorld.getSunGlare() : 0.0,
       timeSec: t
     });
 
