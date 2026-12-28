@@ -5,14 +5,17 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/engine/renderer.js (Module 4 of 10 — WebGPU Ultra Core & TSL Post-FX)
- * Build   : BUILD 19:85 (?v=20261228-1450)
- * Features: 1. 100% Complete Full Code (Zero duplicate blocks / zero placeholders)
- *           2. Adapter feature/limit inspection + WebGL2 fallback + device.lost guard
- *           3. Zero-churn ResizeObserver clamped to DPR 1.5–2.0 & maxTextureDimension2D
- *           4. Pre-compile hooks (precompileSceneAsync / precompileObjectAsync)
- *           5. Zero-closure render loop with FramePacingTracker & GpuTimestampProfiler
- *           6. Pitch-Black Zero-Bounce Space Shadows, Blue Earthshine & Kodak Halation
+ * File    : src/engine/renderer.js (Module 4 of 10 — Standalone WebGPU Core)
+ * Build   : BUILD 19:89 (?v=20261228-2000)
+ * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js
+ *              dependency (eliminates 404 silent boot hangs at 0% on GitHub)
+ *           2. Adapter feature/limit inspection + WebGL2 fallback + device.lost
+ *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99), conditional
+ *              GpuTimestampProfiler & zero-churn ResizeObserver (DPR 1.5–2.0)
+ *           4. Async pipeline pre-compilation hooks (precompileSceneAsync &
+ *              precompileObjectAsync) for stutter-free transitions
+ *           5. Pitch-Black Zero-Bounce Space Shadows, Blue Earthshine &
+ *              Kodak Vision3 500T Halation + 70mm Fine Film Grain
  * ============================================================================
  */
 
@@ -36,17 +39,179 @@ import {
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QUALITY_PROFILES } from '../config.js';
-import {
-  FramePacingTracker,
-  GpuTimestampProfiler,
-  createCanvasResizeController
-} from './webgpuPerfCore.js?v=20261228-1450';
 
 // Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across Everest & Space scenes
 export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
 // ============================================================================
-// 1. RESPONSIVE VIEWPORT ASPECT & PORTRAIT SMARTPHONE FOV HELPERS
+// 1. BUILT-IN ZERO-GC FRAME PACING TRACKER, TIMESTAMP PROFILER & RESIZE GUARD
+// ============================================================================
+class InlineFramePacingTracker {
+  constructor(windowSize = 240) {
+    this.windowSize = Math.max(60, windowSize);
+    this.samples = new Float64Array(this.windowSize);
+    this.sortScratch = new Float64Array(this.windowSize);
+    this.head = 0;
+    this.filled = 0;
+    this.frameStartMs = 0;
+    this.lastSummaryMs = 0;
+    this.pendingDispatches = 0;
+
+    // Reusable pre-allocated stats struct (mutated in-place — zero GC)
+    this.stats = {
+      avgMs: 16.6,
+      p95Ms: 16.6,
+      p99Ms: 16.6,
+      fps: 60,
+      drawCalls: 0,
+      triangles: 0,
+      dispatches: 0,
+      cpuEncodeMs: 0,
+      jankSpikes: 0,
+      gpuComputeMs: -1,
+      gpuMainMs: -1,
+      gpuPostMs: -1,
+      timestampSupported: false
+    };
+  }
+
+  beginCpuEncode() {
+    this.frameStartMs = performance.now();
+  }
+
+  endFrame(frameDeltaMs, drawCalls = 0, triangles = 0, nowMs = performance.now()) {
+    const cpuEncodeMs = this.frameStartMs > 0 ? Math.max(0, nowMs - this.frameStartMs) : 0;
+    const clampedMs = Math.max(
+      0.5,
+      Math.min(250, Number.isFinite(frameDeltaMs) ? frameDeltaMs : 16.6)
+    );
+
+    this.samples[this.head] = clampedMs;
+    this.head = (this.head + 1) % this.windowSize;
+    if (this.filled < this.windowSize) this.filled += 1;
+
+    if (clampedMs > 34.0) this.stats.jankSpikes += 1;
+    this.stats.drawCalls = drawCalls;
+    this.stats.triangles = triangles;
+    this.stats.dispatches = this.pendingDispatches;
+    this.stats.cpuEncodeMs = cpuEncodeMs;
+    this.pendingDispatches = 0;
+
+    if (this.filled >= 10 && nowMs - this.lastSummaryMs >= 500) {
+      this.lastSummaryMs = nowMs;
+      let sum = 0.0;
+      const n = this.filled;
+      for (let i = 0; i < n; i++) {
+        const v = this.samples[i];
+        sum += v;
+        this.sortScratch[i] = v;
+      }
+      const sub = this.sortScratch.subarray(0, n);
+      sub.sort();
+      const avg = sum / n;
+      this.stats.avgMs = avg;
+      this.stats.fps = Math.min(240, Math.max(1, Math.round(1000.0 / Math.max(1.0, avg))));
+      this.stats.p95Ms = sub[Math.min(n - 1, Math.floor(n * 0.95))];
+      this.stats.p99Ms = sub[Math.min(n - 1, Math.floor(n * 0.99))];
+    }
+  }
+
+  getStatsRef() {
+    return this.stats;
+  }
+}
+
+class InlineGpuTimestampProfiler {
+  constructor(device) {
+    this.device = device || null;
+    this.supported = Boolean(
+      this.device &&
+        this.device.features &&
+        typeof this.device.features.has === 'function' &&
+        this.device.features.has('timestamp-query')
+    );
+    this.querySet = null;
+    this.resolveBuffer = null;
+    this.readbackRing = [];
+    this.timings = { computeMs: -1, mainMs: -1, postMs: -1 };
+  }
+
+  dispose() {
+    if (this.querySet) {
+      try { this.querySet.destroy(); } catch (_) {}
+      this.querySet = null;
+    }
+    if (this.resolveBuffer) {
+      try { this.resolveBuffer.destroy(); } catch (_) {}
+      this.resolveBuffer = null;
+    }
+    for (let i = 0; i < this.readbackRing.length; i++) {
+      const rb = this.readbackRing[i];
+      if (rb && rb.buffer) {
+        try { rb.buffer.destroy(); } catch (_) {}
+      }
+    }
+    this.readbackRing.length = 0;
+  }
+}
+
+function createInlineResizeController({
+  hostEl,
+  getMaxDpr = () => 1.75,
+  getMaxTextureDim = () => 8192,
+  onResize
+}) {
+  let lastW = -1;
+  let lastH = -1;
+  let lastDpr = -1;
+  let observer = null;
+
+  const evaluate = (force = false) => {
+    if (!hostEl) return;
+    const rawW = Math.floor(hostEl.clientWidth || window.innerWidth || 0);
+    const rawH = Math.floor(hostEl.clientHeight || window.innerHeight || 0);
+    if (rawW <= 0 || rawH <= 0) return;
+
+    const maxTexDim = Math.max(1024, getMaxTextureDim());
+    const maxDprCap = Math.min(2.0, Math.max(1.0, getMaxDpr()));
+    const dprLimitForTex = maxTexDim / Math.max(rawW, rawH);
+    const safeDpr = Math.max(
+      0.82,
+      Math.min(window.devicePixelRatio || 1, maxDprCap, dprLimitForTex)
+    );
+
+    if (!force && rawW === lastW && rawH === lastH && Math.abs(safeDpr - lastDpr) < 0.01) {
+      return;
+    }
+    lastW = rawW;
+    lastH = rawH;
+    lastDpr = safeDpr;
+    if (typeof onResize === 'function') {
+      onResize(rawW, rawH, safeDpr);
+    }
+  };
+
+  if (typeof ResizeObserver !== 'undefined' && hostEl) {
+    observer = new ResizeObserver(() => evaluate(false));
+    observer.observe(hostEl);
+  }
+  const onWinResize = () => evaluate(false);
+  window.addEventListener('resize', onWinResize, { passive: true });
+
+  return {
+    forceSync: () => evaluate(true),
+    dispose() {
+      if (observer) {
+        try { observer.disconnect(); } catch (_) {}
+        observer = null;
+      }
+      window.removeEventListener('resize', onWinResize);
+    }
+  };
+}
+
+// ============================================================================
+// 2. RESPONSIVE VIEWPORT ASPECT & PORTRAIT SMARTPHONE FOV HELPERS
 // ============================================================================
 export function getViewportAspect(hostEl) {
   const w = (hostEl && hostEl.clientWidth) || window.innerWidth || 1024;
@@ -62,7 +227,7 @@ export function getResponsiveFov(baseFov = 40, hostEl = null) {
 }
 
 // ============================================================================
-// 2. SAFE INLINE ERROR BOUNDARY (ZERO alert() / confirm())
+// 3. SAFE INLINE ERROR BOUNDARY (ZERO alert() / confirm())
 // ============================================================================
 export function showEngineErrorBoundary(title, detail, lang = 'th', techReason = '') {
   try {
@@ -124,7 +289,7 @@ export function showEngineErrorBoundary(title, detail, lang = 'th', techReason =
 }
 
 // ============================================================================
-// 3. PROACTIVE PC + TABLET + SMARTPHONE WEBGPU TIER DETECTOR
+// 4. PROACTIVE PC + TABLET + SMARTPHONE WEBGPU TIER DETECTOR
 // ============================================================================
 export async function detectDevicePerformanceTier() {
   const ua = navigator.userAgent || '';
@@ -135,8 +300,10 @@ export async function detectDevicePerformanceTier() {
   const isIPadOS = /Macintosh/i.test(ua) && touchPoints > 1;
   const isIPhone = /iPhone|iPod/i.test(ua);
   const isAndroid = /Android/i.test(ua);
-  const isTablet = isIPadOS || /iPad|Tablet|PlayBook|Silk/i.test(ua) || (isAndroid && !/Mobile/i.test(ua));
-  const isSmartphone = isIPhone || (isAndroid && /Mobile/i.test(ua)) || (!isTablet && minSide < 680 && touchPoints > 0);
+  const isTablet =
+    isIPadOS || /iPad|Tablet|PlayBook|Silk/i.test(ua) || (isAndroid && !/Mobile/i.test(ua));
+  const isSmartphone =
+    isIPhone || (isAndroid && /Mobile/i.test(ua)) || (!isTablet && minSide < 680 && touchPoints > 0);
   const isMobile = isSmartphone || isTablet;
   const deviceClass = isSmartphone ? 'smartphone' : isTablet ? 'tablet' : 'pc';
 
@@ -153,14 +320,20 @@ export async function detectDevicePerformanceTier() {
   let maxTexDim = 4096;
   let maxBufferSize = 0;
 
-  if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.gpu &&
+    typeof navigator.gpu.requestAdapter === 'function'
+  ) {
     try {
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (adapter) {
         hasWebGPU = true;
         isSoftwareGpu = Boolean(adapter.isFallbackAdapter);
         if (adapter.limits) {
-          if (adapter.limits.maxTextureDimension2D) maxTexDim = adapter.limits.maxTextureDimension2D;
+          if (adapter.limits.maxTextureDimension2D) {
+            maxTexDim = adapter.limits.maxTextureDimension2D;
+          }
           if (adapter.limits.maxBufferSize) maxBufferSize = adapter.limits.maxBufferSize;
         }
         const info =
@@ -169,7 +342,10 @@ export async function detectDevicePerformanceTier() {
             ? await adapter.requestAdapterInfo().catch(() => null)
             : null);
         if (info) {
-          gpuLabel = [info.vendor, info.architecture, info.description].filter(Boolean).join(' ').trim();
+          gpuLabel = [info.vendor, info.architecture, info.description]
+            .filter(Boolean)
+            .join(' ')
+            .trim();
         }
       }
     } catch (_) {}
@@ -199,17 +375,33 @@ export async function detectDevicePerformanceTier() {
   if (hasWebGPU) score += 12;
   if (isSoftwareGpu) score -= 58;
 
-  if (/apple\s*m[1-9]|rtx\s*[2-5]\d{3}|gtx\s*1[06]\d{2}|radeon\s*rx|arc\s*[ab]\d|radeon\s*[678]80m/i.test(gpuLow)) {
+  if (
+    /apple\s*m[1-9]|rtx\s*[2-5]\d{3}|gtx\s*1[06]\d{2}|radeon\s*rx|arc\s*[ab]\d|radeon\s*[678]80m/i.test(
+      gpuLow
+    )
+  ) {
     score += 20;
-  } else if (/adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(gpuLow)) {
+  } else if (
+    /adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(
+      gpuLow
+    )
+  ) {
     score += 18;
   } else if (/^apple\s*gpu$/i.test(gpuLow) || isIPhone || isIPadOS) {
     if (hasWebGPU && maxTexDim >= 8192) score += isIPadOS ? 18 : 16;
     else if (dpr >= 3 && maxSide >= 812) score += 10;
     else score -= 8;
-  } else if (/iris\s*xe|radeon\s*pro|radeon\s*vega|adreno\s*\(tm\)\s*6[4-9]\d|mali-g7[789]|mali-g6[18]\d/i.test(gpuLow)) {
+  } else if (
+    /iris\s*xe|radeon\s*pro|radeon\s*vega|adreno\s*\(tm\)\s*6[4-9]\d|mali-g7[789]|mali-g6[18]\d/i.test(
+      gpuLow
+    )
+  ) {
     score += 6;
-  } else if (/intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(gpuLow)) {
+  } else if (
+    /intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(
+      gpuLow
+    )
+  ) {
     score -= 22;
   }
 
@@ -259,7 +451,7 @@ export async function detectDevicePerformanceTier() {
 }
 
 // ============================================================================
-// 4. WEBGPU ULTRA RENDERER, TSL POST-PROCESSING & UNIFIED IMAX LIGHT RIG
+// 5. WEBGPU ULTRA RENDERER, TSL POST-PROCESSING & UNIFIED IMAX LIGHT RIG
 // ============================================================================
 export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = null }) {
   if (!hostEl) {
@@ -269,13 +461,18 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const width = hostEl.clientWidth || window.innerWidth || 1024;
   const height = hostEl.clientHeight || window.innerHeight || 768;
 
-  // Probe WebGPU adapter features & limits strictly BEFORE creating device/renderer
-  let probedAdapter = null;
+  // Probe WebGPU adapter features & limits strictly before initializing renderer
   let adapterMaxTexDim = 8192;
   let adapterSupportsF16 = false;
-  if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.gpu &&
+    typeof navigator.gpu.requestAdapter === 'function'
+  ) {
     try {
-      probedAdapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+      const probedAdapter = await navigator.gpu.requestAdapter({
+        powerPreference: 'high-performance'
+      });
       if (probedAdapter) {
         if (probedAdapter.limits && probedAdapter.limits.maxTextureDimension2D) {
           adapterMaxTexDim = probedAdapter.limits.maxTextureDimension2D;
@@ -284,9 +481,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
           adapterSupportsF16 = probedAdapter.features.has('shader-f16');
         }
       }
-    } catch (_) {
-      probedAdapter = null;
-    }
+    } catch (_) {}
   }
 
   const detectedInfo = state.deviceTierInfo || null;
@@ -307,6 +502,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   state.qualityTier = activeTier;
   state.ultra = activeTier === 'ultra';
 
+  const safeProfiles = QUALITY_PROFILES || {};
   const getTierSpec = (tier) => {
     if (tier === 'eco') {
       return {
@@ -327,9 +523,9 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         shadowMapSize: isMobileDevice ? 768 : 1024,
         enableShadows: !isSmartphoneDevice,
         enableBloom: false,
-        bloomStrength: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomStrength) || 0.0,
-        bloomRadius: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomRadius) || 0.35,
-        bloomThreshold: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomThreshold) || 0.92
+        bloomStrength: (safeProfiles.high && safeProfiles.high.bloomStrength) || 0.0,
+        bloomRadius: (safeProfiles.high && safeProfiles.high.bloomRadius) || 0.35,
+        bloomThreshold: (safeProfiles.high && safeProfiles.high.bloomThreshold) || 0.92
       };
     }
     return {
@@ -337,7 +533,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         ? 1.85
         : isMobileDevice
           ? 1.75
-          : Math.min(2.0, Math.max(1.75, (QUALITY_PROFILES.ultra && QUALITY_PROFILES.ultra.dprCap) || 2.0)),
+          : Math.min(2.0, Math.max(1.75, (safeProfiles.ultra && safeProfiles.ultra.dprCap) || 2.0)),
       maxPixels: isSmartphoneDevice ? 1850000 : isMobileDevice ? 2764800 : 3686400,
       shadowMapSize: isMobileDevice ? 1024 : 1536,
       enableShadows: !isSmartphoneDevice,
@@ -360,7 +556,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   let effectiveDpr = computeAdaptiveDpr(width, height, activeTier);
 
   // --------------------------------------------------------------------------
-  // 4A. Scene, Cameras & WebGPURenderer Initialization (with WebGL2 Fallback)
+  // 5A. Scene, Cameras & WebGPURenderer Initialization (with WebGL2 Fallback)
   // --------------------------------------------------------------------------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x040914);
@@ -372,7 +568,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const configureRenderer = (r) => {
     r.setPixelRatio(effectiveDpr);
     r.setSize(width, height);
-    r.sortObjects = true; // Opaque front-to-back early-Z; transparent back-to-front
+    r.sortObjects = true;
     r.shadowMap.enabled = activeSpec.enableShadows;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping;
@@ -412,8 +608,14 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     } catch (webglInitErr) {
       isWebGLFallback = true;
       const glCtx =
-        fallbackCanvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' }) ||
-        fallbackCanvas.getContext('webgl', { antialias: true, powerPreference: 'high-performance' });
+        fallbackCanvas.getContext('webgl2', {
+          antialias: true,
+          powerPreference: 'high-performance'
+        }) ||
+        fallbackCanvas.getContext('webgl', {
+          antialias: true,
+          powerPreference: 'high-performance'
+        });
       if (!glCtx) {
         throw new Error(
           `WebGPU & WebGL2 contexts unavailable: ${(webglInitErr && webglInitErr.message) || webglInitErr}`
@@ -434,9 +636,8 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     adapterMaxTexDim = Math.min(adapterMaxTexDim, gpuDevice.limits.maxTextureDimension2D);
   }
 
-  // Zero-GC Frame Pacing Tracker & Conditional Timestamp Profiler
-  const perfTracker = new FramePacingTracker(240);
-  const gpuProfiler = new GpuTimestampProfiler(gpuDevice);
+  const perfTracker = new InlineFramePacingTracker(240);
+  const gpuProfiler = new InlineGpuTimestampProfiler(gpuDevice);
   perfTracker.stats.timestampSupported = gpuProfiler.supported;
 
   // Bind device.lost recovery handler to cleanly stop rAF & prevent duplicate loops
@@ -461,7 +662,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 4B. Unified Single-Sun IMAX Lighting Rig (OGS -> Orbit -> Everest -> Aurora)
+  // 5B. Unified Single-Sun IMAX Lighting Rig (OGS -> Orbit -> Everest -> Aurora)
   // --------------------------------------------------------------------------
   const activeSunDir = UNIFIED_SUN_DIR.clone();
 
@@ -515,7 +716,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const cFillAurora = new THREE.Color(0x34d399);
 
   // --------------------------------------------------------------------------
-  // 4C. TSL Post-Processing Graph (PC Desktop Ultra • Kodak Vision3 500T Look)
+  // 5C. TSL Post-Processing Graph (PC Desktop Ultra • Kodak Vision3 500T Look)
   // --------------------------------------------------------------------------
   let postProcessing = null;
   let bloomPass = null;
@@ -614,7 +815,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 4D. Dynamic 3-Tier Quality Profile Switcher ('ultra' <-> 'high' <-> 'eco')
+  // 5D. Dynamic 3-Tier Quality Profile Switcher ('ultra' <-> 'high' <-> 'eco')
   // --------------------------------------------------------------------------
   let shadowsSwitchOn = activeSpec.enableShadows;
   let bloomSwitchOn = activeSpec.enableBloom;
@@ -675,7 +876,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 4E. Unified Single-Sun IMAX Act Lighting Controller
+  // 5E. Unified Single-Sun IMAX Act Lighting Controller
   // --------------------------------------------------------------------------
   function updateActLighting(opts) {
     const dronePos = opts ? opts.dronePos : null;
@@ -736,7 +937,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 4F. Unified Frame Render (Zero-Closure Async Guards + Frame Pacing Tracker)
+  // 5F. Unified Frame Render (Zero-Closure Async Guards + Frame Pacing Tracker)
   // --------------------------------------------------------------------------
   let lastRenderPerfMs = 0;
   let slowFrameStreak = 0;
@@ -808,7 +1009,12 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         bloomPass.threshold.value = 0.96 + spc * 0.12 - darkFactor * 0.14 - glareBoost * 0.04;
         bloomPass.strength.value = Math.min(
           0.52,
-          0.20 + spc * 0.06 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06 + glareBoost * 0.12
+          0.20 +
+            spc * 0.06 +
+            auroraEnv * 0.14 +
+            darkFactor * 0.16 +
+            uMacroDof.value * 0.06 +
+            glareBoost * 0.12
         );
         const postRes = postProcessing.render();
         if (postRes && typeof postRes.catch === 'function') {
@@ -873,7 +1079,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 4G. Zero-Churn ResizeObserver & Clean Resource Teardown
+  // 5G. Zero-Churn ResizeObserver & Clean Resource Teardown
   // --------------------------------------------------------------------------
   const applyViewportSize = (w, h, nextDpr) => {
     effectiveDpr = nextDpr;
@@ -886,9 +1092,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     renderer.setSize(w, h);
   };
 
-  const resizeController = createCanvasResizeController({
+  const resizeController = createInlineResizeController({
     hostEl,
-    getMaxDpr: () => computeAdaptiveDpr(hostEl.clientWidth || 1024, hostEl.clientHeight || 768, activeTier),
+    getMaxDpr: () =>
+      computeAdaptiveDpr(hostEl.clientWidth || 1024, hostEl.clientHeight || 768, activeTier),
     getMaxTextureDim: () => adapterMaxTexDim,
     onResize: applyViewportSize
   });
