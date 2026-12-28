@@ -9,10 +9,10 @@
  * File    : src/world/spaceDataCenter.js (Module 6B — Pure 1,550 nm FSO Space
  *           Telecom, NASA 3D Constellation, Majestic 770m Earth, Full-Sky
  *           Panoramic Galaxy Backdrop & Zero-Freeze SDO Astrophysical Sun)
- * Build   : BUILD 19:88 (100% Full File — Zero Moon, Giant 2,100m Colliding
- *           Galaxy + 360° Panoramic Milky Way Deep-Space Dome, Bulletproof
- *           Vivid 770m Earth with 3D Rayleigh Limb on Both PC & Mobile,
- *           Sun Repositioned Cleanly Below Skip Pill & Integrated Roofed OGS)
+ * Build   : BUILD 19:89 (100% Full Clean Syntax-Verified File — Zero Moon,
+ *           Giant 2,100m Colliding Galaxy + 360° Panoramic Milky Way Dome,
+ *           Bulletproof Vivid 770m Earth with 3D Rayleigh Limb on PC & Mobile,
+ *           Sun Repositioned Below Skip Pill & Integrated Roofed OGS Wing)
  * ============================================================================
  */
 
@@ -112,7 +112,7 @@ function createLaserBeamSheathTex() {
 
   for (let y = 0; y < h; y += 6) {
     const bandAlpha = 0.08 + 0.10 * (0.5 + 0.5 * Math.sin((y / h) * Math.PI * 16.0));
-    ctx.fillStyle = `rgba(210, 246, 255, ${bandAlpha.toFixed(3)})`;
+    ctx.fillStyle = 'rgba(210, 246, 255, ' + bandAlpha.toFixed(3) + ')';
     ctx.fillRect(0, y, w, 2);
   }
 
@@ -285,10 +285,7 @@ function createLaserOcularGlareTex() {
 }
 
 /**
- * Full-Sky 360° Panoramic Milky Way & Andromeda Galactic Backdrop Texture:
- *   • Sweeps diagonally across the ENTIRE deep-space sky dome behind the
- *     satellites & Space Data Center so every camera angle is filled with
- *     cosmic spiral bands, dark dust lanes, sapphire/violet nebulae & star clusters!
+ * Full-Sky 360° Panoramic Milky Way & Andromeda Galactic Backdrop Texture.
  */
 function createPanoramicGalaxyDomeTex(isMobile = false) {
   const w = isMobile ? 768 : 1024;
@@ -310,7 +307,6 @@ function createPanoramicGalaxyDomeTex(isMobile = false) {
       const u = px / (w - 1);
       const lon = u * Math.PI * 2.0;
 
-      // Tilted galactic equator plane sweeping dramatically across the whole sky
       const sx = Math.cos(lon) * cosLat;
       const sy = sinLat;
       const sz = Math.sin(lon) * cosLat;
@@ -324,7 +320,6 @@ function createPanoramicGalaxyDomeTex(isMobile = false) {
       const dustRift = clamp01((spaceFbm2D(sx * 5.8 + 1.3, sz * 5.8 + sy * 4.4, 3) - 0.47) * 3.2);
       const dustMask = 1.0 - dustRift * bandEnv * 0.62;
 
-      // Primary Galactic Core Bulge + Secondary Andromeda Core on opposite quadrant
       const coreDist1 = Math.hypot(sx + 0.32, sy - 0.16, sz + 0.88);
       const coreGlow1 = Math.exp(-coreDist1 * coreDist1 * 2.4);
       const coreDist2 = Math.hypot(sx - 0.55, sy - 0.24, sz - 0.72);
@@ -353,7 +348,6 @@ function createPanoramicGalaxyDomeTex(isMobile = false) {
         coreGlow1 * 148 +
         coreGlow2 * 215;
 
-      // Dense pinpoint background starfield baked into the cosmic dome
       const starRoll = spaceHash2D(px * 1.37 + 11.0, py * 1.93 + 7.0);
       const starThresh = 0.992 - bandEnv * 0.014;
       if (starRoll > starThresh) {
@@ -431,7 +425,7 @@ function createSolarCellMaps() {
       const jitter = (spaceHash2D(c * 3.1, r * 5.7) - 0.5) * 18;
       const b = Math.max(46, Math.min(115, Math.round(78 + jitter)));
       const g = Math.max(24, Math.min(72, Math.round(42 + jitter * 0.5)));
-      ctx.fillStyle = `rgb(18, ${g}, ${b})`;
+      ctx.fillStyle = 'rgb(18, ' + g + ', ' + b + ')';
       ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
     }
   }
@@ -473,7 +467,8 @@ function createAerospaceHullMaps() {
   for (let y = 0; y < s; y += 32) {
     for (let x = 0; x < s; x += 64) {
       const shade = Math.round(192 + (spaceHash2D(x * 0.2, y * 0.3) - 0.5) * 28);
-      ctx.fillStyle = `rgb(${shade}, ${shade + 4}, ${Math.min(255, shade + 10)})`;
+      const bVal = Math.min(255, shade + 10);
+      ctx.fillStyle = 'rgb(' + shade + ', ' + (shade + 4) + ', ' + bVal + ')';
       ctx.fillRect(x + 1, y + 1, 62, 30);
     }
   }
@@ -507,8 +502,8 @@ function createAerospaceHullMaps() {
  *     and serves as an ultra-clean inner occlusion core behind Earth 8K on PC.
  */
 function createEarthProceduralMaps(isMobile = false) {
-  const w = isMobile ? 1024 : 1024;
-  const h = isMobile ? 512 : 512;
+  const w = 1024;
+  const h = 512;
 
   const albCv = document.createElement('canvas');
   albCv.width = w;
@@ -548,12 +543,10 @@ function createEarthProceduralMaps(isMobile = false) {
       const aridT = clamp01((0.62 - absLat) / 0.35) * clamp01((contFine - 0.44) / 0.26);
       const mtnSnow = clamp01((elev - 0.67) / 0.14);
 
-      // Bathymetric sapphire ocean + turquoise coastal shelves
       const oceanR = 14 + coastShelf * 28;
       const oceanG = 56 + coastShelf * 78;
       const oceanB = 132 + coastShelf * 54 + (1.0 - elev) * 26;
 
-      // Vivid emerald forests blended into sunlit ochre deserts & Himalayan snow ridges
       const landR = 46 * (1.0 - aridT) + 158 * aridT + mtnSnow * 135;
       const landG = 104 * (1.0 - aridT) + 138 * aridT + mtnSnow * 125;
       const landB = 58 * (1.0 - aridT) + 92 * aridT + mtnSnow * 145;
@@ -568,7 +561,6 @@ function createEarthProceduralMaps(isMobile = false) {
       ad[idx + 2] = Math.min(255, Math.round(b));
       ad[idx + 3] = 255;
 
-      // Trade-wind swirling cyclone cloud deck
       const swirl = Math.sin(lat * 4.5 + contFine * 3.2) * 0.42;
       const cldA = spaceFbm2D(
         nx * 4.6 - nz * 2.4 + swirl + 8.3,
@@ -607,14 +599,6 @@ function createEarthProceduralMaps(isMobile = false) {
 // ============================================================================
 // 3. TRUE 3D DUAL-SHELL RAYLEIGH LIMB (OCCLUDED BY EARTH CORE) & FAST SDO SUN
 // ============================================================================
-
-/**
- * True 3D Concentric BackSide Rayleigh Atmospheric Limb Shells:
- *   • Because Earth (renderOrder = 1) is strictly opaque with depthWrite = true,
- *     these BackSide additive shells (renderOrder = 2, depthTest = true) are
- *     automatically occluded across the entire face of the planet and ONLY glow
- *     along Earth's true 3D curved horizon from every camera angle (0ms WGSL compile)!
- */
 function buildZeroStallRayleighLimb(earthRadius, isMobile) {
   const segW = isMobile ? 36 : 56;
   const segH = isMobile ? 22 : 34;
@@ -1561,8 +1545,6 @@ async function tryAttachOptionalGlbAssets({
       }
     });
 
-    // For Earth 8K on PC: shrink procedural Blue Marble slightly inside (0.988) as a permanent
-    // solid occlusion core so stars NEVER bleed through Earth under any GPU/driver condition!
     if (kind === 'planet') {
       if (earthCoreMesh) earthCoreMesh.scale.setScalar(0.988);
       if (earthCloudMesh) {
@@ -1589,7 +1571,7 @@ async function tryAttachOptionalGlbAssets({
   enqueueFetch(cfg.ogs);
   enqueueFetch(cfg.gateway);
   enqueueFetch(cfg.dataCenter);
-  if (!isMobile) enqueueFetch(cfg.earth); // Mobile uses crisp built-in Blue Marble 2K (0 VRAM crash!)
+  if (!isMobile) enqueueFetch(cfg.earth);
   enqueueFetch(cfg.relay);
   enqueueFetch(cfg.galaxy);
   if (Array.isArray(cfg.orbiting)) {
@@ -1648,7 +1630,6 @@ async function tryAttachOptionalGlbAssets({
     });
   });
 
-  // Giant Panoramic Colliding Milky Way x Andromeda Galaxy filling the deep background
   if (cfg.galaxy) {
     orderedSpecs.push({
       url: cfg.galaxy,
@@ -1834,11 +1815,9 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   earthCloudMesh.frustumCulled = false;
   earthGroup.add(earthCloudMesh);
 
-  // True 3D Dual Concentric Rayleigh Atmosphere Limb (strictly occluded across Earth face!)
   const rayleighLimb = buildZeroStallRayleighLimb(earthRadius, isMobile);
   earthGroup.add(rayleighLimb.group);
 
-  // Delicate Cyan Optical Scatter glowing softly inside cloud tops below the grazing laser
   const cloudScatterMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0x38bdf8,
@@ -1856,7 +1835,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   const realEarthGlbHost = new THREE.Group();
   earthGroup.add(realEarthGlbHost);
 
-  // Zero-Freeze SDO Astrophysical Sun positioned cleanly near Earth's limb (below Skip button!)
   const astroSun = buildFastAstrophysicalSun({
     radius: 10.2,
     sdoTex: sdoSunTex,
@@ -1866,7 +1844,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   astroSun.sunGroup.position.set(175.0, 96.0, -148.0);
   spaceGroup.add(astroSun.sunGroup);
 
-  // Localized Cyan Specular Glint Sprites on TDRS Dish & Data Center Optical Port
   const tdrsGlintMat = new THREE.SpriteMaterial({
     map: flareTex,
     color: 0x7dd3fc,
@@ -1918,7 +1895,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   galaxyDomeMesh.visible = false;
   spaceGroup.add(galaxyDomeMesh);
 
-  // Giant 3D Colliding Milky Way x Andromeda Galaxy (.glb) spanning the entire deep backdrop
   const galaxyGroup = new THREE.Group();
   galaxyGroup.position.set(-55.0, 190.0, -290.0);
   galaxyGroup.rotation.set(0.24, 0.14, -0.34);
@@ -1956,7 +1932,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   galaxyNebulaCore.renderOrder = -41;
   galaxyGroup.add(galaxyNebulaCore);
 
-  // Deep-Space Starfield (1 Static InstancedMesh Draw Call)
   const starCount = isMobile ? 550 : 1100;
   const starGeo = new THREE.PlaneGeometry(0.95, 0.95);
   const starMat = new THREE.MeshBasicMaterial({
@@ -2026,7 +2001,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     orbitingSats.push({ satNode, radius: spec.radius, speed: spec.speed, phase: spec.phase });
   }
 
-  // 1. PAT Optical Alignment Green Beacon (532 nm — OGS -> TDRS)
   const patBeaconBeam = createLaserLinkBeam({
     startPos: ANCHORS.OPT_EMITTER_POS.clone().add(new THREE.Vector3(1.15, 0.0, 0.4)),
     endPos: ANCHORS.GATEWAY_SAT_POS.clone().add(new THREE.Vector3(1.4, -1.8, 0.4)),
@@ -2044,7 +2018,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   });
   groundGroup.add(patBeaconBeam.group);
 
-  // 2. Primary 1,550 nm FSO Uplink Laser (OGS -> TDRS)
   const uplinkBeam = createLaserLinkBeam({
     startPos: ANCHORS.OPT_EMITTER_POS,
     endPos: ANCHORS.GATEWAY_SAT_POS.clone().add(new THREE.Vector3(0.0, -2.0, 0.0)),
@@ -2062,7 +2035,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   });
   groundGroup.add(uplinkBeam.group);
 
-  // 3. OISL Inter-Satellite Optical Mesh Links
   const oislBeams = [
     createLaserLinkBeam({
       startPos: ANCHORS.GATEWAY_SAT_POS,
@@ -2127,7 +2099,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   ];
   oislBeams.forEach((b) => spaceGroup.add(b.group));
 
-  // 4. 29.25° Grazing Return Laser Shaft (Data Center Turret -> Exosphere Handoff)
   const returnEndPt = new THREE.Vector3().lerpVectors(
     ANCHORS.DATA_CENTER_TURRET,
     ANCHORS.DIAMOND_ANCHOR,
@@ -2150,7 +2121,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   });
   spaceGroup.add(returnBeam.group);
 
-  // Parallel Download + Staggered Attachment of NASA / Sketchfab .GLB Assets (NO MOON!)
   tryAttachOptionalGlbAssets({
     ogsHost: heroOgs.ogsGroup,
     gatewayHost: gatewaySat.sat,
@@ -2166,7 +2136,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     onModelAttached
   });
 
-  // Pre-allocated scratch vectors (zero per-frame GC inside rAF)
   const tmpFiberPos = new THREE.Vector3();
   const tmpSunWorldPos = new THREE.Vector3();
   const tmpCamToSun = new THREE.Vector3();
@@ -2281,7 +2250,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
       heroOgs.shockMat.opacity = 0.0;
     }
 
-    // Giant ISS-Scale 770m Earth rises cleanly AFTER camY > 98 (zero camera clip!)
     const earthVis = clamp01((camY - 98.0) / 26.0) * sf;
     const earthOn = earthVis > 0.008;
     earthGroup.visible = earthOn;
@@ -2290,7 +2258,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     earthCloudMat.opacity = earthVis * 0.92;
     rayleighLimb.setOpacity(earthVis);
 
-    // Full-Sky Panoramic 360° Galaxy Dome + Giant 2,100m Colliding Galaxy Backdrop
     const galaxyVis = clamp01((camY - 64.0) / 34.0) * sf;
     const galaxyOn = galaxyVis > 0.01;
     galaxyDomeMesh.visible = galaxyOn;
