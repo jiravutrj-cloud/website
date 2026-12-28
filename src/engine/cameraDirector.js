@@ -362,6 +362,11 @@ export function createCameraDirector({
   const gyroFovVel = { v: 0.0 };
   const gyroRollVel = { v: 0.0 };
   let gyroInitialized = false;
+  let cameraTrauma = 0.0;
+
+  function addCameraTrauma(amount = 0.25) {
+    cameraTrauma = Math.min(1.0, Math.max(cameraTrauma, cameraTrauma + Math.max(0.0, Number(amount) || 0.0)));
+  }
 
   function resetGyroDynamics(posVec, lookVec, fovVal, rollVal = 0.0) {
     currentCamPos.copy(posVec);
@@ -370,6 +375,7 @@ export function createCameraDirector({
     lookPosVel.set(0.0, 0.0, 0.0);
     gyroFovVel.v = 0.0;
     gyroRollVel.v = 0.0;
+    cameraTrauma = 0.0;
     smoothCamRoll = rollVal;
 
     camera.position.copy(currentCamPos);
@@ -416,9 +422,24 @@ export function createCameraDirector({
     smoothDampVec3(currentCamPos, targetPos, camPosVel, posSmoothTime, safeDt);
     smoothDampVec3(currentLookPos, targetLook, lookPosVel, lookSmoothTime, safeDt);
 
-    // 2. Subtle Cineflex / Shotover Gyro-Stabilized Optical Float
-    const gx = Math.sin(t * 0.43) * floatAmp;
-    const gy = Math.cos(t * 0.34) * floatAmp * 0.72;
+    // 2. Subtle Cineflex / Shotover Gyro-Stabilized Optical Float + Physics Trauma Shake (trauma^2)
+    cameraTrauma = Math.max(0.0, cameraTrauma - safeDt * 1.12);
+    const shakePow = cameraTrauma * cameraTrauma;
+    const txShake =
+      shakePow *
+      (Math.sin(t * 27.3) * 0.62 + Math.sin(t * 43.1 + 1.4) * 0.38) *
+      0.34;
+    const tyShake =
+      shakePow *
+      (Math.cos(t * 23.7 + 0.8) * 0.60 + Math.sin(t * 39.4) * 0.40) *
+      0.28;
+    const rollShake =
+      shakePow *
+      (Math.sin(t * 19.2 + 2.1) * 0.65 + Math.cos(t * 34.8) * 0.35) *
+      0.024;
+
+    const gx = Math.sin(t * 0.43) * floatAmp + txShake;
+    const gy = Math.cos(t * 0.34) * floatAmp * 0.72 + tyShake;
     const gz = Math.sin(t * 0.27 + 1.1) * floatAmp * 0.55;
     camera.position.set(
       currentCamPos.x + gx,
@@ -430,7 +451,7 @@ export function createCameraDirector({
     const lateralBank = Math.max(-0.042, Math.min(0.042, -camPosVel.x * 0.0008));
     smoothCamRoll = smoothDampScalar(
       smoothCamRoll,
-      targetRoll + lateralBank,
+      targetRoll + lateralBank + rollShake,
       gyroRollVel,
       0.54,
       safeDt
@@ -574,6 +595,10 @@ export function createCameraDirector({
     if (u <= 0.004) {
       resetGyroDynamics(paperCamPos, paperCamLook, targetFov, 0.0);
     } else {
+      // Subtle low-frequency wind buffeting trauma during the Everest blizzard updraft
+      if (blizzardIn > 0.22) {
+        cameraTrauma = Math.max(cameraTrauma, blizzardIn * 0.28);
+      }
       applyGyroCameraRig({
         dt: safeDt,
         t,
@@ -784,6 +809,8 @@ export function createCameraDirector({
       // Clean IMAX FOV ceiling (48° max) so Sun & Moon stay 100% spherical even on ultrawide monitors!
       goalFov = 36.0 + s3 * 4.5 + surgeBell * 8.0;
       camRollGoal = surgeBell * 0.048;
+      // Subtle aerodynamic thruster-equivalent photon-surge micro-vibration at peak uplink speed-ramp
+      cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.32);
     } else if (u < 0.780) {
       // STAGE 4: ULTRA-SMOOTH 360° IMAX WIDE-ANGLE ORBITAL PANORAMA!
       //          Sweeps a full 360° around the orbital constellation revealing:
@@ -1093,7 +1120,12 @@ export function createCameraDirector({
       if (pC >= IMPACT_PROGRESS_P && !state.impactTriggered) {
         state.impactTriggered = true;
         state.impactShock = 0.001;
+        addCameraTrauma(0.76);
         if (typeof onHeartImpact === 'function') onHeartImpact();
+      }
+      // Subtle 1,800°C Mesosphere atmospheric friction micro-vibration
+      if (mesospherePlasma > 0.15) {
+        cameraTrauma = Math.max(cameraTrauma, mesospherePlasma * 0.40);
       }
     } else {
       // Macro Brilliant-Cut Diamond Heart Showcase (0.714..0.885) -> Scene 05 Portals (0.885..1.00)
@@ -1194,6 +1226,7 @@ export function createCameraDirector({
     orbitalDroneSpline,
     currentCamPos,
     currentLookPos,
+    addCameraTrauma,
     getIdleCamZ,
     evalHeroDronePose,
     updatePaperPrologueFrame,
