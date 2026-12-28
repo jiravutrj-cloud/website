@@ -786,6 +786,11 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   }
 
   function updateIdle() {
+    auroraGroup.visible = false;
+    bridgeGroup.visible = false;
+    diamondGroup.visible = false;
+    impactGroup.visible = false;
+    portal3DGroup.visible = false;
     auroraGroup.scale.setScalar(0.0001);
     bridgeGroup.scale.setScalar(0.0001);
     diamondGroup.scale.setScalar(0.0001);
@@ -814,6 +819,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
     // 1. Final Sanctuary Polar Aurora Curtains & 29.25° Troposphere Guide Rings
     const aurVis = Math.max(clamp01(auroraEnv), clamp01(auroraIn) * 0.55);
+    auroraGroup.visible = aurVis > 0.008;
     auroraGroup.scale.setScalar(aurVis > 0.008 ? 1.0 : 0.0001);
     uAuroraOp.value = aurVis * 0.68;
     for (let i = 0; i < auroraCurtains.length; i++) {
@@ -824,6 +830,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
     const bridgeEnv =
       smoother01((pC - 0.54) / 0.07) * (1.0 - smoother01((pC - 0.70) / 0.05));
+    bridgeGroup.visible = bridgeEnv > 0.008;
     bridgeGroup.scale.setScalar(bridgeEnv > 0.008 ? 1.0 : 0.0001);
     if (bridgeEnv > 0.008) {
       for (let b = 0; b < bridgeRings.length; b++) {
@@ -852,6 +859,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     diamondPhysicalMat.emissiveIntensity = 0.14 + pulse * 0.24;
 
     if (heartRevealSmooth > 0.002) {
+      diamondGroup.visible = true;
       const portalShrink = 1.0 - carryEase * 0.32;
       const pulseScale = 1.0 + pulse * 0.045 + clamp01(impactPulse) * 0.08;
       const finalScale = Math.max(
@@ -910,6 +918,8 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
         if (!er.isTsl) er.mat.opacity = opVal * 0.65;
       }
     } else {
+      // Hides MeshPhysicalMaterial(transmission:0.92) completely -> eliminates full-screen transmission copy pass!
+      diamondGroup.visible = false;
       diamondGroup.scale.setScalar(0.0001);
       diamondPhysicalMat.opacity = 0.0;
       heartLight.intensity = 0.0;
@@ -918,6 +928,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     // 3. 3-Layer 29.25°-Tilted Impact Shockwave Rings & Soft Bokeh Spark Burst
     const shock = clamp01(impactShock);
     if (shock > 0.002 && shock < 0.995) {
+      impactGroup.visible = true;
       impactGroup.scale.setScalar(1.0);
       impactGroup.position.copy(diamondGroup.position);
       for (let i = 0; i < impactRings.length; i++) {
@@ -943,13 +954,15 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
       }
       impactSparksMesh.instanceMatrix.needsUpdate = true;
     } else {
+      impactGroup.visible = false;
       impactGroup.scale.setScalar(0.0001);
       sparkMat.opacity = 0.0;
     }
 
-    // 4. Scene 05/07 Spatial Portal Chamber (WebGPU-safe scale reveal)
+    // 4. Scene 05/07 Spatial Portal Chamber (WebGPU-safe visibility + scale reveal)
     const portalReveal = clamp01((pC - 0.77) / 0.08);
     if (portalReveal > 0.01) {
+      portal3DGroup.visible = true;
       portal3DGroup.scale.setScalar((0.86 + portalReveal * 0.14) * responsivePortalScale);
       portal3DGroup.position.set(
         smoothMouseX * 1.15,
@@ -968,6 +981,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
       portalStars.mat.opacity = 0.42 * portalReveal;
       portalStars.mesh.rotation.z = t * 0.02;
     } else {
+      portal3DGroup.visible = false;
       portal3DGroup.scale.setScalar(0.0001);
     }
   }
