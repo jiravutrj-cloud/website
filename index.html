@@ -1,26 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <!-- =========================================================================
+  <!-- ========================================================================
     © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
     Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
     All Rights Reserved.
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — 100% Complete Full Shell, Import Map & HUD)
-    Build   : BUILD 19:95 (?v=20261228-2155)
+    Build   : BUILD 19:96 (?v=20261228-2205)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
-              2. Three.js r172 WebGPU + TSL Import Map & Pre-Boot Error Guard
-              3. Hollywood IMAX Volumetric Cloud-Breach (Uplink + Downlink)
-              4. Zero Moon / Zero Galaxy Manifest — Full Focus on 770m IMAX Earth
-              5. Dynamic IMAX Letterbox Shift, Rounded Subtitles, Diagnostics HUD
-  ========================================================================= -->
+              2. Three.js r172 WebGPU Import Map + Tailwind & Cinema Fonts
+              3. Asset Manifest locked to 770m Earth (ZERO Moon / ZERO Galaxy)
+              4. Continuous Master BGM (./src/audio/leberch-space-626368.mp3)
+              5. Live Pre-Boot Error Boundary & Instant Website Fallback Guard
+  ======================================================================== -->
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
   <meta name="theme-color" content="#040914" />
-  <title>Organ Cloud 2.0 — ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี</title>
+  <meta
+    name="description"
+    content="ORGAN CLOUD 2.0 — ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ (WebGPU Ultra 3D IMAX Portal)"
+  />
+  <title>ORGAN CLOUD 2.0 • Rajavithi Hospital COE</title>
 
-  <!-- 1. Typography: Prompt (Thai), Montserrat (Display), JetBrains Mono (Telemetry) -->
+  <!-- 1. Typography: Prompt (Thai), Montserrat (IMAX Display), JetBrains Mono (Telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -28,10 +35,10 @@
     rel="stylesheet"
   />
 
-  <!-- 2. Tailwind CSS Utility Runtime -->
+  <!-- 2. Tailwind CSS Utility Layer -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 3. Three.js r172 WebGPU + TSL Module Import Map -->
+  <!-- 3. Three.js r172 WebGPU + TSL Import Map -->
   <script type="importmap">
     {
       "imports": {
@@ -43,15 +50,20 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:95) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2155" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:96) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2205" />
 
-  <!-- 5. Critical Inline Layout, IMAX Overlays & Responsive Mobile Safety Guards -->
+  <!-- 5. Critical Inline Layout, IMAX Letterbox, Portals & Mobile Safety Styles -->
   <style>
     :root {
-      --bar-h: clamp(26px, 5.2vh, 58px);
-      --safe-bot: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
     }
 
     html,
@@ -76,131 +88,226 @@
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    /* Fullscreen WebGPU 3D Stage */
+    /* Fullscreen 3D WebGPU Stage */
     #stageHost {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 1;
-      overflow: hidden;
-      background: #040914;
+      background: radial-gradient(circle at 50% 38%, #0c1f3d 0%, #040914 78%);
     }
 
     #stageHost canvas {
       display: block;
       width: 100% !important;
       height: 100% !important;
-      touch-action: none;
+      outline: none;
     }
 
-    /* Subtle Daylight / Contrast Scrim & Flash Overlays */
-    #dayScrim {
-      position: fixed;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 45%, rgba(4, 12, 28, 0) 42%, rgba(4, 12, 28, 0.36) 100%);
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-
-    #whiteoutOverlay,
-    #cutFlashOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 12;
-      pointer-events: none;
-      opacity: 0;
-    }
-
-    #whiteoutOverlay {
-      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.96), rgba(224, 244, 255, 0.88));
-    }
-
-    #cutFlashOverlay {
-      background: radial-gradient(circle at 50% 50%, rgba(224, 248, 255, 0.95), rgba(56, 189, 248, 0.35) 60%, rgba(4, 10, 24, 0) 100%);
-    }
-
-    /* IMAX 2.39:1 -> Fullscreen 1.90:1 Dynamic Letterbox Bars */
+    /* Dynamic IMAX 2.39:1 -> 1.90:1 / Full-Frame Letterbox Bars */
     .cinema-bar {
       position: fixed;
       left: 0;
       right: 0;
-      height: var(--bar-h);
+      height: clamp(28px, 6.2vh, 66px);
       background: #02050c;
-      z-index: 20;
+      z-index: 18;
       pointer-events: none;
-      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
-      will-change: transform;
+      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .cinema-bar.top {
+    .cinema-bar-top {
       top: 0;
-      transform: translateY(-105%);
+      transform: translateY(-102%);
     }
 
-    .cinema-bar.bot,
-    .cinema-bar.bottom {
+    .cinema-bar-bottom {
       bottom: 0;
-      transform: translateY(105%);
+      transform: translateY(102%);
     }
 
-    body.cinema-letterbox .cinema-bar.top {
+    body.cinema-letterbox .cinema-bar-top {
       transform: translateY(0%);
     }
 
-    body.cinema-letterbox .cinema-bar.bot,
-    body.cinema-letterbox .cinema-bar.bottom {
+    body.cinema-letterbox .cinema-bar-bottom {
       transform: translateY(0%);
     }
 
-    body.cinema-letterbox.imax-open .cinema-bar.top {
-      transform: translateY(-105%);
+    body.cinema-letterbox.imax-open .cinema-bar-top {
+      transform: translateY(-102%);
     }
 
-    body.cinema-letterbox.imax-open .cinema-bar.bot,
-    body.cinema-letterbox.imax-open .cinema-bar.bottom {
-      transform: translateY(105%);
+    body.cinema-letterbox.imax-open .cinema-bar-bottom {
+      transform: translateY(102%);
     }
 
-    /* Opening 1989 Theatrical Production Credit */
-    #openingCreditOverlay {
+    /* Atmospheric Overlays (Day Scrim, Blizzard Whiteout, Diamond Impact Flash) */
+    #dayScrim,
+    #whiteoutOverlay,
+    #cutFlashOverlay {
       position: fixed;
       inset: 0;
-      z-index: 24;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s linear;
+    }
+
+    #dayScrim {
+      z-index: 5;
+      background: linear-gradient(180deg, rgba(4, 12, 26, 0.32) 0%, rgba(4, 12, 26, 0) 32%, rgba(4, 12, 26, 0.45) 100%);
+    }
+
+    #whiteoutOverlay {
+      z-index: 14;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e0f2fe 100%);
+    }
+
+    #cutFlashOverlay {
+      z-index: 15;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #bae6fd 58%, rgba(56, 189, 248, 0.25) 100%);
+    }
+
+    /* Phase 0: Pearl Glass Launch Gate */
+    #pearlGate {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      background: linear-gradient(160deg, rgba(226, 236, 248, 0.88) 0%, rgba(203, 219, 238, 0.78) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    #pearlGate.hidden-gate {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pearl-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 30px;
+      padding: 24px 22px 18px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 28px 64px -22px rgba(15, 23, 42, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+    }
+
+    .go-orb-btn {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      background: radial-gradient(circle at 32% 28%, #7dd3fc 0%, #0ea5e9 48%, #0284c7 84%, #0369a1 100%);
+      box-shadow:
+        0 18px 40px -10px rgba(14, 165, 233, 0.56),
+        inset 0 2px 8px rgba(255, 255, 255, 0.75);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, opacity 0.25s ease;
+    }
+
+    .go-orb-btn:disabled {
+      cursor: wait;
+      opacity: 0.9;
+    }
+
+    .go-orb-btn:not(:disabled):hover {
+      transform: scale(1.055);
+      box-shadow:
+        0 24px 48px -10px rgba(14, 165, 233, 0.72),
+        0 0 0 8px rgba(56, 189, 248, 0.18),
+        inset 0 2px 10px rgba(255, 255, 255, 0.85);
+    }
+
+    .go-orb-btn:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    /* Opening 1989 Production Credit */
+    #openingCreditOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.9s ease;
-      text-align: center;
-      padding: 20px;
+      transform: scale(1.04);
+      transition: opacity 0.9s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #openingCreditOverlay.show {
       opacity: 1;
+      transform: scale(1);
     }
 
-    /* Rounded IMAX Cinema Subtitle Capsule */
+    /* Cinema HUD (Top Skip & Bottom Telemetry / Controls) */
+    #cinemaHud {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #cinemaHud.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(8, 17, 34, 0.62);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .hud-pill:hover {
+      background: rgba(15, 29, 56, 0.82);
+      border-color: rgba(125, 211, 252, 0.48);
+    }
+
+    /* Bilingual Cinema Subtitles Bar */
     #cinemaSubtitleBar {
       position: fixed;
       left: 50%;
-      bottom: calc(max(18px, var(--bar-h) * 0.42) + var(--safe-bot) + 26px);
+      bottom: calc(56px + var(--safe-bottom));
       transform: translateX(-50%) translateY(10px);
-      z-index: 30;
-      max-width: min(760px, calc(100vw - 32px));
-      padding: 11px 22px;
+      z-index: 28;
+      width: min(92vw, 720px);
+      padding: 10px 18px;
       border-radius: 16px;
-      background: rgba(8, 22, 42, 0.78);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 12px 32px rgba(2, 8, 22, 0.48);
+      background: rgba(4, 10, 22, 0.72);
+      border: 1px solid rgba(186, 230, 253, 0.20);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: #f8fafc;
-      font-size: clamp(12.5px, 1.45vw, 16px);
+      font-size: clamp(12.5px, 1.45vw, 15.5px);
       line-height: 1.55;
       text-align: center;
       pointer-events: none;
@@ -213,230 +320,123 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Floating Capsule Toast Notification */
+    /* Spatial Portals Final Interactive Overlay */
+    #portalOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: calc(20px + var(--safe-top)) 16px calc(68px + var(--safe-bottom));
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #portalOverlay.interactive {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: min(96vw, 980px);
+    }
+
+    @media (max-width: 860px) {
+      .portal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .portal-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      background: rgba(8, 18, 38, 0.68);
+      border: 1px solid rgba(148, 197, 255, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.65);
+      transition: transform 0.26s ease, border-color 0.26s ease, background-color 0.26s ease;
+    }
+
+    .portal-card:hover,
+    .portal-card.focused {
+      transform: translateY(-4px);
+      background: rgba(14, 32, 66, 0.82);
+      border-color: rgba(56, 189, 248, 0.72);
+    }
+
+    /* Toast Notification */
     #toastBox {
       position: fixed;
       top: calc(18px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-14px);
-      z-index: 70;
-      padding: 9px 18px;
+      z-index: 60;
+      padding: 8px 16px;
       border-radius: 9999px;
-      background: rgba(8, 20, 40, 0.86);
-      border: 1px solid rgba(125, 211, 252, 0.32);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #e0f2fe;
+      background: rgba(8, 17, 34, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      color: #f8fafc;
       font-size: 12.5px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.25s ease, transform 0.25s ease;
-      max-width: calc(100vw - 28px);
-      text-align: center;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
     }
 
     #toastBox.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
-    /* Pearl Gate Launch Card */
-    #pearlGate {
-      position: fixed;
-      inset: 0;
-      z-index: 45;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: radial-gradient(circle at 50% 35%, rgba(226, 236, 246, 0.92), rgba(203, 216, 232, 0.96));
-      transition: opacity 0.75s ease, visibility 0.75s ease;
-    }
-
-    #pearlGate.hidden-gate {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .gate-card {
-      width: 100%;
-      max-width: 430px;
-      border-radius: 30px;
-      padding: 24px 22px 18px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      color: #0f172a;
-    }
-
-    #btnGoOrb {
-      position: relative;
-      width: 148px;
-      height: 148px;
-      border-radius: 9999px;
-      border: 3px solid rgba(255, 255, 255, 0.85);
-      background: linear-gradient(145deg, #38bdf8 0%, #0ea5e9 46%, #2dd4bf 100%);
-      color: #ffffff;
-      box-shadow: 0 18px 42px rgba(14, 165, 233, 0.38), inset 0 2px 12px rgba(255, 255, 255, 0.55);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-      cursor: pointer;
-    }
-
-    #btnGoOrb:hover:not(:disabled) {
-      transform: scale(1.045);
-      box-shadow: 0 22px 52px rgba(14, 165, 233, 0.48), inset 0 2px 16px rgba(255, 255, 255, 0.72);
-    }
-
-    #btnGoOrb:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    #btnGoOrb:disabled {
-      cursor: wait;
-      opacity: 0.94;
-    }
-
-    /* Cinema HUD Controls */
-    #cinemaHud {
-      position: fixed;
-      inset: 0;
-      z-index: 32;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-    }
-
-    #cinemaHud.active {
-      opacity: 1;
-    }
-
-    .hud-pill {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 9999px;
-      background: rgba(8, 18, 36, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #f1f5f9;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .hud-pill:hover {
-      background: rgba(14, 34, 66, 0.78);
-      border-color: rgba(125, 211, 252, 0.45);
-      transform: translateY(-1px);
-    }
-
-    /* Toggleable WebGPU Diagnostics Overlay (Press P or click FPS) */
-    #gpuPerfHud {
-      position: fixed;
-      left: 14px;
-      bottom: calc(56px + var(--safe-bot));
-      z-index: 65;
-      width: min(310px, calc(100vw - 28px));
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(5, 14, 30, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #e2e8f0;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      line-height: 1.55;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
-    }
-
-    /* Spatial Portal Overlay (Scene 05/07) */
-    #portalOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 36;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: calc(20px + var(--safe-top)) 16px calc(22px + var(--safe-bot));
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
-    }
-
-    #portalOverlay.interactive {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .portal-card {
-      pointer-events: auto;
-      position: relative;
-      border-radius: 22px;
-      padding: 18px 18px 16px;
-      background: rgba(8, 20, 42, 0.74);
-      border: 1px solid rgba(148, 210, 255, 0.24);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      color: #f8fafc;
-      text-decoration: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .portal-card:hover,
-    .portal-card.focused {
-      transform: translateY(-4px);
-      background: rgba(12, 30, 62, 0.86);
-      border-color: rgba(125, 211, 252, 0.65);
-      box-shadow: 0 18px 42px rgba(2, 12, 32, 0.52);
-    }
   </style>
 </head>
-
 <body>
-  <!-- 6. Fullscreen WebGPU 3D Stage -->
+  <!-- 6. Fullscreen WebGPU 3D Canvas Host -->
   <div id="stageHost" aria-label="Organ Cloud 2.0 3D WebGPU Stage"></div>
 
-  <!-- 7. Atmospheric Contrast Scrim, Whiteout & Diamond Impact Flash -->
+  <!-- 7. Dynamic IMAX Letterbox Aspect Bars -->
+  <div class="cinema-bar cinema-bar-top" aria-hidden="true"></div>
+  <div class="cinema-bar cinema-bar-bottom" aria-hidden="true"></div>
+
+  <!-- 8. Cinematic Screen Overlays (Scrim, Blizzard Whiteout, Diamond Cut Flash) -->
   <div id="dayScrim" aria-hidden="true"></div>
   <div id="whiteoutOverlay" aria-hidden="true"></div>
   <div id="cutFlashOverlay" aria-hidden="true"></div>
 
-  <!-- 8. Dynamic IMAX Letterbox Bars (2.39:1 -> Opens Smoothly to Full Frame at Peaks) -->
-  <div class="cinema-bar top" aria-hidden="true"></div>
-  <div class="cinema-bar bot bottom" aria-hidden="true"></div>
-
-  <!-- 9. Opening 1989 Theatrical Production Credit -->
+  <!-- 9. Opening 1989 Production Credit Overlay -->
   <div id="openingCreditOverlay" aria-hidden="true">
-    <div id="creditSup" class="font-mono-clean text-[11px] sm:text-xs tracking-[0.28em] uppercase text-sky-200/90 mb-2">
+    <div
+      id="creditSup"
+      class="font-mono-clean text-[11px] sm:text-xs tracking-[0.34em] text-sky-100/90 uppercase drop-shadow"
+    >
       RAJAVITHI HOSPITAL COE PRESENTS
     </div>
-    <div id="creditYear" class="font-display text-5xl sm:text-7xl font-light tracking-[0.22em] text-white/95 drop-shadow-[0_6px_26px_rgba(2,12,32,0.75)]">
+    <div
+      id="creditYear"
+      class="font-display text-5xl sm:text-7xl font-light tracking-[0.26em] text-white/95 mt-2 drop-shadow-lg"
+    >
       1989
     </div>
   </div>
 
-  <!-- 10. Pearl Gate Launch Screen -->
-  <div id="pearlGate" role="dialog" aria-modal="true" aria-labelledby="gateMainTitle">
-    <div class="gate-card text-center space-y-5">
-      <!-- Top Row: Bilingual Switch + Instant Skip to Main Website -->
+  <!-- 10. Phase 0: Pearl Glass Launch Gate (GO Orb + Hardware Tier + Visitor Counter) -->
+  <div id="pearlGate" role="dialog" aria-modal="true" aria-label="Organ Cloud 2.0 Launch Gate">
+    <div class="pearl-card space-y-5">
+      <!-- Top Bar: Language Toggle & Direct Skip -->
       <div class="flex items-center justify-between">
-        <div class="inline-flex items-center p-1 rounded-full bg-slate-200/80 border border-white/80">
+        <div class="inline-flex items-center gap-1 p-1 rounded-full bg-slate-200/75">
           <button
             id="btnLangTh"
             type="button"
@@ -456,51 +456,47 @@
         <button
           id="btnGateSkip"
           type="button"
-          class="px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition"
+          class="text-xs font-semibold text-slate-600 hover:text-sky-700 px-2.5 py-1 rounded-full transition"
         >
           ข้าม →
         </button>
       </div>
 
       <!-- Brand Title -->
-      <div class="space-y-2 pt-1">
+      <div class="text-center space-y-1.5">
         <div
           id="engineTagSub"
-          class="font-mono-clean text-[10.5px] font-semibold tracking-[0.20em] uppercase text-sky-600"
+          class="font-mono-clean text-[10px] tracking-[0.22em] text-sky-700 uppercase font-semibold"
         >
           RAJAVITHI HOSPITAL COE • WEBGPU ULTRA ENGINE
         </div>
-        <h1
-          id="gateMainTitle"
-          class="font-display text-3xl sm:text-[34px] font-extrabold tracking-tight text-slate-900"
-        >
-          ORGAN CLOUD <span class="text-sky-500">2.0</span>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          ORGAN CLOUD <span class="text-sky-600">2.0</span>
         </h1>
-        <p id="gateSubtitle" class="text-xs sm:text-[13px] text-slate-600 leading-relaxed px-2">
+        <p id="gateSubtitle" class="text-xs sm:text-sm text-slate-600 leading-relaxed px-2">
           ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
         </p>
       </div>
 
-      <!-- Launch Orb -->
-      <div class="flex justify-center py-2">
-        <button id="btnGoOrb" type="button" disabled aria-label="Launch Organ Cloud 2.0">
-          <div class="flex flex-col items-center justify-center">
-            <span id="gateProgressPct" class="font-display text-3xl font-bold tracking-tight">0%</span>
-            <span id="gateOrbSub" class="font-mono-clean text-[10px] tracking-[0.26em] uppercase text-white/90 mt-1">
-              LAUNCH
-            </span>
-          </div>
+      <!-- Central GO Launch Orb -->
+      <div class="flex flex-col items-center gap-3 py-1">
+        <button id="btnGoOrb" type="button" disabled class="go-orb-btn">
+          <span id="gateProgressPct" class="font-display text-3xl font-extrabold tracking-wide">0%</span>
+          <span
+            id="gateOrbSub"
+            class="font-mono-clean text-[10px] tracking-[0.26em] text-sky-100 mt-1 uppercase"
+          >
+            LAUNCH
+          </span>
         </button>
+        <div id="gateStatusText" class="text-xs text-slate-600 text-center min-h-[18px]">
+          กำลังเตรียมเอนจิน WebGPU 3 มิติ และชุดข้อมูลวงโคจร...
+        </div>
       </div>
 
-      <!-- Live Engine Loading / Ready Status -->
-      <p id="gateStatusText" class="text-xs text-slate-600 min-h-[18px]">
-        กำลังเตรียมเอนจิน WebGPU 3 มิติ และชุดข้อมูลวงโคจร...
-      </p>
-
-      <!-- Hardware Tier Detection Pill + Manual Quality Switch -->
-      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-full bg-white/85 border border-slate-200/90 shadow-sm">
-        <div class="flex items-center gap-2 min-w-0">
+      <!-- Hardware Tier Pill -->
+      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-white/80 border border-slate-200/90">
+        <div class="flex items-center gap-2.5 min-w-0">
           <span id="gateGpuDot" class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
           <span id="gateGpuPill" class="font-mono-clean text-[11px] text-slate-700 truncate">
             Detecting WebGPU Hardware...
@@ -509,221 +505,256 @@
         <button
           id="btnCycleTierGate"
           type="button"
-          class="text-[11px] font-semibold text-sky-600 hover:text-sky-800 shrink-0 px-2 py-0.5 rounded-full hover:bg-sky-50 transition"
+          class="text-[11px] font-semibold text-sky-700 hover:text-sky-900 px-2 py-0.5 rounded-lg shrink-0"
         >
           สลับ
         </button>
       </div>
 
-      <!-- Headphone / Audio Hint -->
-      <p id="gateAudioHint" class="text-[11px] text-slate-500 leading-relaxed px-3">
+      <!-- Audio Recommendation -->
+      <p id="gateAudioHint" class="text-[11px] text-slate-500 text-center leading-relaxed px-2">
         แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz
       </p>
 
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 19:95</span>
+        <span>BUILD 19:96</span>
       </div>
     </div>
   </div>
 
-  <!-- 11. Active Cinema HUD -->
-  <div id="cinemaHud" aria-live="polite">
-    <!-- Top Right: Skip Intro -->
-    <div class="fixed top-4 right-4 z-30 flex items-center gap-2" style="top: calc(14px + var(--safe-top));">
-      <button id="btnSkipIntro" type="button" class="hud-pill">
+  <!-- 11. Active Cinema HUD (Top-Right Skip & Bottom Telemetry / Controls) -->
+  <div id="cinemaHud">
+    <!-- Top Right Skip Button -->
+    <div
+      class="fixed right-4 flex items-center gap-2"
+      style="top: calc(14px + var(--safe-top));"
+    >
+      <button
+        id="btnSkipIntro"
+        type="button"
+        class="hud-pill px-4 py-1.5 text-xs font-semibold tracking-wide"
+      >
         <span id="skipIntroLabel">ข้าม</span>
       </button>
     </div>
 
-    <!-- Bottom Left: Telemetry (Click FPS or press P for WebGPU Diagnostics HUD) -->
+    <!-- Bottom Telemetry & Controls Bar -->
     <div
-      class="fixed left-4 z-30 flex flex-wrap items-center gap-2 text-[11px] font-mono-clean text-slate-200/90"
-      style="bottom: calc(14px + var(--safe-bot));"
+      class="fixed left-3 right-3 flex items-center justify-between gap-2"
+      style="bottom: calc(12px + var(--safe-bottom));"
     >
-      <button
-        id="fpsReadout"
-        type="button"
-        class="hud-pill !py-1 !px-2.5 !text-[10.5px] font-mono-clean"
-        title="กด P หรือคลิกเพื่อดู WebGPU Frame Pacing Diagnostics"
-      >
-        60 FPS
-      </button>
-      <span id="lensReadout" class="hidden sm:inline-block px-2 py-1 rounded-full bg-slate-950/45 border border-white/10">
-        IMAX 65mm
-      </span>
-      <span id="altReadout" class="hidden md:inline-block px-2 py-1 rounded-full bg-slate-950/45 border border-white/10 text-sky-300">
-        ALT 8.8 KM
-      </span>
-    </div>
-
-    <!-- Bottom Right: Audio, CC, Quality, Fullscreen, Replay -->
-    <div
-      class="fixed right-4 z-30 flex items-center gap-1.5"
-      style="bottom: calc(14px + var(--safe-bot));"
-    >
-      <button id="btnToggleAudio" type="button" class="hud-pill !px-2.5" title="เปิด/ปิดเสียง">
-        🔊
-      </button>
-      <button id="btnToggleSubtitles" type="button" class="hud-pill !px-2.5 font-mono-clean" title="คำบรรยาย">
-        CC
-      </button>
-      <button id="btnToggleQuality" type="button" class="hud-pill !px-2.5 hidden sm:inline-flex font-mono-clean" title="สลับระดับคุณภาพ">
-        ULTRA
-      </button>
-      <button id="btnToggleFullscreen" type="button" class="hud-pill !px-2.5 hidden sm:inline-flex" title="เต็มหน้าจอ IMAX">
-        ⛶
-      </button>
-      <button id="btnReplayCinema" type="button" class="hud-pill !px-2.5" title="รับชมใหม่">
-        ↺
-      </button>
-    </div>
-  </div>
-
-  <!-- 12. Rounded IMAX Cinema Subtitle Capsule -->
-  <div id="cinemaSubtitleBar" role="status" aria-live="polite"></div>
-
-  <!-- 13. Toggleable WebGPU Frame Pacing & Draw-Call Diagnostics HUD (Press P) -->
-  <div id="gpuPerfHud" class="hidden" role="region" aria-label="WebGPU Diagnostics">
-    <div class="flex items-center justify-between border-b border-sky-400/25 pb-1.5 mb-2">
-      <span class="text-sky-300 font-semibold tracking-wider text-[10.5px]">WEBGPU FRAME PACING HUD</span>
-      <button id="btnClosePerfHud" type="button" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
-    </div>
-    <div id="gpuPerfHudBody" class="space-y-1 text-[10.5px]">
-      <div>Initializing metrics...</div>
-    </div>
-  </div>
-
-  <!-- 14. Spatial Portal Overlay (Scene 05/07 — Revealed after Diamond Heart) -->
-  <div id="portalOverlay" aria-hidden="true">
-    <!-- Top Header -->
-    <div class="text-center max-w-2xl mx-auto pt-3 pointer-events-none">
-      <div class="font-mono-clean text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-sky-300/90">
-        THE GIFT OF LIFE • ORGAN CLOUD 2.0
+      <!-- Left Telemetry Pills -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button
+          id="fpsReadout"
+          type="button"
+          title="กดเพื่อเปิด/ปิด WebGPU Performance Diagnostics (P)"
+          class="hud-pill px-2.5 py-1 font-mono-clean text-[10px] tracking-wider text-emerald-300"
+        >
+          60 FPS
+        </button>
+        <span
+          id="lensReadout"
+          class="hud-pill px-2.5 py-1 font-mono-clean text-[10px] tracking-wider text-slate-200 hidden sm:inline-flex"
+        >
+          IMAX 65mm
+        </span>
+        <span
+          id="altReadout"
+          class="hud-pill px-2.5 py-1 font-mono-clean text-[10px] tracking-wider text-sky-300 hidden md:inline-flex"
+        >
+          EVEREST 8.8 KM
+        </span>
       </div>
-      <h2 id="portalHeroTitle" class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight mt-1 drop-shadow">
-        เลือกเข้าสู่ประสบการณ์
-      </h2>
-      <p id="portalHeroSub" class="text-xs sm:text-sm text-slate-300/90 mt-1">
-        หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต — ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี
-      </p>
-    </div>
 
-    <!-- Interactive Portal Cards Grid -->
-    <div class="w-full max-w-5xl mx-auto my-auto py-4">
-      <div
-        id="portalCardsTrack"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
-      ></div>
-    </div>
-
-    <!-- Bottom Action Bar -->
-    <div class="flex flex-wrap items-center justify-center gap-2.5 pb-1">
-      <a
-        id="btnPortalPrimaryWeb"
-        href="./website.html"
-        class="pointer-events-auto px-5 py-2 rounded-full bg-white text-slate-900 font-semibold text-xs shadow-lg hover:bg-sky-50 transition"
-      >
-        เข้าสู่เว็บไซต์หลัก →
-      </a>
-      <button
-        id="btnPortalReplay"
-        type="button"
-        class="pointer-events-auto px-4 py-2 rounded-full bg-slate-900/75 border border-white/20 text-slate-100 font-medium text-xs hover:border-sky-300/60 transition"
-      >
-        ↺ รับชมภาพยนตร์อีกครั้ง
-      </button>
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5">
+        <button
+          id="btnToggleAudio"
+          type="button"
+          title="เปิด/ปิดเสียง (M)"
+          class="hud-pill w-8 h-8 flex items-center justify-center text-xs"
+        >
+          🔊
+        </button>
+        <button
+          id="btnToggleSubtitles"
+          type="button"
+          title="เปิด/ปิดคำบรรยาย (C)"
+          class="hud-pill px-2.5 h-8 font-mono-clean text-[10px] font-semibold"
+        >
+          CC
+        </button>
+        <button
+          id="btnToggleQuality"
+          type="button"
+          title="สลับคุณภาพกราฟิก"
+          class="hud-pill px-2.5 h-8 font-mono-clean text-[10px] font-semibold text-sky-300"
+        >
+          ULTRA
+        </button>
+        <button
+          id="btnToggleFullscreen"
+          type="button"
+          title="เต็มหน้าจอ IMAX"
+          class="hud-pill w-8 h-8 flex items-center justify-center text-xs"
+        >
+          ⛶
+        </button>
+        <button
+          id="btnReplayCinema"
+          type="button"
+          title="รับชมภาพยนตร์ใหม่"
+          class="hud-pill w-8 h-8 flex items-center justify-center text-xs"
+        >
+          ↺
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- 15. Toast Capsule -->
-  <div id="toastBox" role="status" aria-live="polite"></div>
+  <!-- 12. Bilingual Cinema Subtitle Bar -->
+  <div id="cinemaSubtitleBar" aria-live="polite"></div>
 
-  <!-- 16. Pre-Boot Runtime Flags, Asset Manifest (ZERO Galaxy/Moon) & Live Error Guard -->
+  <!-- 13. Final Interactive Spatial Portals Overlay -->
+  <div id="portalOverlay" aria-hidden="true">
+    <div class="w-full max-w-[980px] space-y-4">
+      <div class="text-center space-y-1">
+        <h2
+          id="portalHeroTitle"
+          class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow"
+        >
+          เลือกเข้าสู่ประสบการณ์
+        </h2>
+        <p id="portalHeroSub" class="text-xs sm:text-sm text-sky-100/85">
+          หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต — ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี
+        </p>
+      </div>
+
+      <div id="portalCardsTrack" class="portal-grid"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <a
+          id="btnPortalPrimaryWeb"
+          href="./website.html?lang=th"
+          class="px-5 py-2.5 rounded-full bg-white text-slate-900 font-semibold text-xs sm:text-sm shadow-lg hover:bg-sky-50 transition"
+        >
+          เข้าสู่เว็บไซต์หลัก →
+        </a>
+        <button
+          id="btnPortalReplay"
+          type="button"
+          class="px-4 py-2.5 rounded-full bg-slate-900/70 border border-sky-300/35 text-sky-100 font-medium text-xs sm:text-sm hover:bg-slate-800/85 transition"
+        >
+          ↺ รับชมภาพยนตร์อีกครั้ง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. Toggleable WebGPU Performance Diagnostics HUD (Press P or Click FPS) -->
+  <div
+    id="gpuPerfHud"
+    class="hidden fixed left-3 z-50 w-72 sm:w-80 rounded-2xl p-3 bg-slate-950/88 border border-sky-400/35 backdrop-blur-md text-[11px] font-mono-clean text-slate-200 shadow-2xl"
+    style="top: calc(14px + var(--safe-top));"
+  >
+    <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/10">
+      <span class="text-sky-300 font-semibold tracking-wider">WEBGPU DIAGNOSTICS</span>
+      <button id="btnClosePerfHud" type="button" class="text-slate-400 hover:text-white px-1">
+        ✕
+      </button>
+    </div>
+    <div id="gpuPerfHudBody" class="space-y-1 leading-snug">Initializing metrics...</div>
+  </div>
+
+  <!-- 15. Toast & Fatal Engine Error Boundary Host -->
+  <div id="toastBox" role="status" aria-live="polite"></div>
+  <div id="engineFatalNotice" class="hidden"></div>
+
+  <!-- 16. Pre-Boot Runtime Flags, Asset Manifest (770m Earth, ZERO Moon/Galaxy) & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-2155';
+      var CACHE_VER = '20261228-2205';
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:95';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:96';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
 
-      // Optional Permanent Google Sheets Visitor Counter Apps Script URL (paste /exec URL here)
+      // Permanent Google Sheets Visitor Counter URL (paste your /exec Web App URL here when ready)
       window.__COERJ_VISITOR_API = '';
 
-      // Master Continuous Cinema Score (.mp3)
+      // Continuous Master IMAX Cinema Score
       window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
+      window.__COERJ_AUDIO_ASSETS = {
+        bgm: './src/audio/leberch-space-626368.mp3'
+      };
 
-      // Real NASA Spacecraft & 8K PC Earth Manifest (Moon & Galaxy intentionally removed)
+      // NASA & IMAX 3D GLB Asset Manifest (ZERO Moon, ZERO Galaxy — 770m Primary Earth Focus)
       window.__COERJ_GLB_ASSETS = {
+        earth: './assets/earth_8k.glb?v=' + CACHE_VER,
+        earthSize: 770.0,
         ogs: './assets/ogs-observatory.glb?v=' + CACHE_VER,
         ogsSize: 13.5,
-        ogsRotY: Math.PI - 0.35,
+        ogsRotY: 0.0,
         gateway: './assets/tdrs.glb?v=' + CACHE_VER,
         gatewaySize: 22.0,
-        gatewayRotX: Math.PI - 0.16,
-        gatewayRotY: 0.42,
+        gatewayRotX: 0.0,
+        gatewayRotY: 0.0,
         dataCenter: './assets/gateway-core.glb?v=' + CACHE_VER,
         dataCenterSize: 42.0,
         relay: './assets/goes-r.glb?v=' + CACHE_VER,
         relaySize: 16.5,
         orbiting: ['./assets/landsat-8.glb?v=' + CACHE_VER],
-        orbitingSize: 11.5,
-        earth: './assets/earth_8k.glb?v=' + CACHE_VER,
-        earthSize: 770.0
+        orbitingSize: 11.5
       };
 
-      // Instant fallback skip button works even before WebGPU module finishes loading
-      var gateSkip = document.getElementById('btnGateSkip');
-      if (gateSkip) {
-        gateSkip.addEventListener('click', function () {
+      // Pre-Boot Error Boundary so users NEVER hang silently at 0%
+      window.__COERJ_REPORT_BOOT_ERR = function (reasonText) {
+        try {
+          var host = document.getElementById('engineFatalNotice');
+          if (!host) return;
+          var esc = String(reasonText || 'Unknown boot error')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          host.classList.remove('hidden');
+          host.style.cssText =
+            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.90);backdrop-filter:blur(12px);';
+          host.innerHTML =
+            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.32);color:#f8fafc;font-family:Prompt,Inter,sans-serif;">' +
+            '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • PRE-BOOT GUARD</div>' +
+            '<h2 style="margin:0 0 8px;font-size:20px;font-weight:700;">ไม่สามารถโหลดเอนจิน 3 มิติได้</h2>' +
+            '<p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;line-height:1.6;">ตรวจสอบว่าไฟล์ทั้งหมดในโฟลเดอร์ <code>src/</code> และ <code>assets/</code> ถูกอัปโหลดครบถ้วน หรือกดเข้าสู่หน้าเว็บไซต์หลักได้ทันทีค่ะ</p>' +
+            '<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' +
+            esc +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">' +
+            '<a href="./website.html" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">เข้าสู่หน้า Website หลัก →</a>' +
+            '<button type="button" onclick="location.reload()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">↺ โหลดใหม่</button>' +
+            '</div></div>';
+        } catch (_) {}
+      };
+
+      // Allow instant Skip -> website.html even before main.js finishes downloading
+      var skipBtn = document.getElementById('btnGateSkip');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', function () {
           if (!window.__COERJ_MAIN_BOOTED) {
             window.location.href = './website.html';
           }
         });
       }
 
-      // Clean inline error boundary (ZERO alert/confirm)
-      window.__COERJ_REPORT_BOOT_ERR = function (reasonText) {
-        try {
-          var host = document.getElementById('engineFatalNotice');
-          if (!host) {
-            host = document.createElement('div');
-            host.id = 'engineFatalNotice';
-            document.body.appendChild(host);
-          }
-          var esc = function (s) {
-            return String(s || '')
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-          };
-          host.style.cssText =
-            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.90);backdrop-filter:blur(12px);';
-          host.innerHTML =
-            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;font-family:Prompt,Inter,sans-serif;">' +
-            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">' +
-            '<span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>' +
-            '<span style="font-family:JetBrains Mono,monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;">ORGAN CLOUD 2.0 • BOOT BOUNDARY</span></div>' +
-            '<h2 style="font-size:20px;font-weight:600;margin:0 0 8px;">ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้</h2>' +
-            '<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 12px;">พบข้อผิดพลาดระหว่างโหลดโมดูลหรือเริ่มการ์ดจอ ดูชื่อไฟล์ด้านล่าง หรือกดเข้าสู่หน้า Website หลักได้ทันทีค่ะ</p>' +
-            '<div style="font-family:JetBrains Mono,monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' +
-            esc(reasonText) +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);">' +
-            '<a href="./website.html" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">เข้าสู่หน้า Website หลัก →</a>' +
-            '<button type="button" onclick="location.reload()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.10);color:#f8fafc;border:1px solid rgba(255,255,255,0.20);font-size:12px;cursor:pointer;">↺ โหลดใหม่</button>' +
-            '</div></div>';
-        } catch (_) {}
-      };
-
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:95 | pre-boot error] ' + ev.message + (ev.filename ? ' (' + ev.filename + ')' : '')
+            '[BUILD 19:96 | pre-boot error] ' +
+              ev.message +
+              (ev.filename ? ' (' + ev.filename + ')' : '')
           );
         }
       });
@@ -731,28 +762,28 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:95 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:96 | pre-boot promise] ' + msg);
         }
       });
 
-      // Boot watchdog: never hang silently at 0% if src/main.js fails to execute
+      // 8-second watchdog in case module script is blocked or 404 silently
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
-          var st = document.getElementById('gateStatusText');
-          if (st) {
-            st.textContent =
-              'รอการตอบสนองจากโมดูล WebGPU นานกว่าปกติ — ตรวจสอบไฟล์ src/main.js หรือกด "ข้าม →"';
-          }
+          window.__COERJ_REPORT_BOOT_ERR(
+            '[BUILD 19:96 | watchdog] ./src/main.js?v=' +
+              CACHE_VER +
+              ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
+          );
         }
-      }, 8500);
+      }, 8000);
     })();
   </script>
 
-  <!-- 17. Master WebGPU Ultra Orchestrator Module (BUILD 19:95) -->
+  <!-- 17. Master WebGPU Ultra Orchestrator Module (BUILD 19:96) -->
   <script
     type="module"
-    src="./src/main.js?v=20261228-2155"
-    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2155 ไม่สำเร็จ')"
+    src="./src/main.js?v=20261228-2205"
+    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2205 ไม่สำเร็จ')"
   ></script>
 </body>
 </html>
