@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:71';
-const MODULE_CACHE_VER = '?v=20261228-1005';
+const BUILD_TAG = 'BUILD 19:72';
+const MODULE_CACHE_VER = '?v=20261228-1020';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -426,7 +426,6 @@ async function fetchAndUpdateRealVisitorCount() {
   if (visitorCounterStarted) return;
   visitorCounterStarted = true;
 
-  const storageKey = 'rjcloud_real_visitor_count_v2';
   const baseOffset = Math.max(
     0,
     Math.floor(Number(typeof window !== 'undefined' && window.__COERJ_VISITOR_BASE_OFFSET) || 0)
@@ -437,6 +436,10 @@ async function fetchAndUpdateRealVisitorCount() {
     window.__COERJ_VISITOR_API.trim()
       ? window.__COERJ_VISITOR_API.trim()
       : '';
+  // Isolate cache key when using authoritative Google Sheets backend so old counter cache never leaks
+  const storageKey = customEndpoint
+    ? 'rjcloud_sheets_visitor_count_v1'
+    : 'rjcloud_real_visitor_count_v2';
 
   // Display cached count immediately while the live increment resolves
   let cachedNum = 0;
@@ -470,10 +473,12 @@ async function fetchAndUpdateRealVisitorCount() {
   for (let i = 0; i < candidateEndpoints.length; i++) {
     const target = candidateEndpoints[i];
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 8500) : null;
     try {
       const res = await fetch(target.url, {
         method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
         redirect: 'follow',
         cache: 'no-store',
         signal: ctrl ? ctrl.signal : undefined
@@ -489,8 +494,11 @@ async function fetchAndUpdateRealVisitorCount() {
         }
         const liveVal = Number(data && (data.count ?? data.value ?? data.visits ?? data.total));
         if (Number.isFinite(liveVal) && liveVal >= 0) {
-          const totalWithOffset = Math.round(liveVal) + (target.isCustom ? 0 : baseOffset);
-          state.visitorCount = Math.max(totalWithOffset, cachedNum);
+          const totalWithOffset = Math.round(liveVal) + baseOffset;
+          // Trust the authoritative Google Sheets backend directly so UI matches the Sheet 1:1
+          state.visitorCount = target.isCustom
+            ? totalWithOffset
+            : Math.max(totalWithOffset, cachedNum);
           try {
             localStorage.setItem(storageKey, String(state.visitorCount));
           } catch (_) {}
