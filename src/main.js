@@ -21,8 +21,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:75';
-const MODULE_CACHE_VER = '?v=20261228-1125';
+const BUILD_TAG = 'BUILD 19:76';
+const MODULE_CACHE_VER = '?v=20261228-1135';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -768,7 +768,14 @@ function setupMinimalLaunchControls() {
         '  text-shadow: 0 4px 22px rgba(2, 8, 22, 0.95), 0 1px 6px rgba(2, 8, 22, 0.85);',
         '}',
         '#imaxSubtitleBar {',
+        '  left: 4vw !important; right: 4vw !important; margin-inline: auto !important;',
         '  bottom: clamp(44px, 6.2vh, 64px) !important;',
+        '  width: fit-content !important; max-width: min(92vw, 720px) !important;',
+        '  padding: 8px 16px !important; border-radius: 12px !important;',
+        '  transform: translateY(6px) !important; line-height: 1.48 !important;',
+        '}',
+        '#imaxSubtitleBar.is-show {',
+        '  transform: translateY(0) !important;',
         '}',
         '',
         '/* Original Satin Pearl Ceramic Opening Gate + Locked 1:1 Perfect Circle GO Orb */',
@@ -1471,6 +1478,15 @@ let lastSubtitleText = '';
 function updateCinemaSubtitles() {
   const bar = document.getElementById('imaxSubtitleBar');
   if (!bar) return;
+
+  // Enforce sleek wide cinema bar geometry even if a browser caches older index.html CSS
+  bar.style.setProperty('left', '4vw', 'important');
+  bar.style.setProperty('right', '4vw', 'important');
+  bar.style.setProperty('margin-inline', 'auto', 'important');
+  bar.style.setProperty('width', 'fit-content', 'important');
+  bar.style.setProperty('max-width', 'min(92vw, 720px)', 'important');
+  bar.style.setProperty('padding', '8px 16px', 'important');
+  bar.style.setProperty('border-radius', '12px', 'important');
 
   if (
     !state.subtitlesOn ||
