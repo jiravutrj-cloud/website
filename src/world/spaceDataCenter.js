@@ -8,9 +8,9 @@
  * File    : src/world/spaceDataCenter.js (Module 6.5 of 10 — Engineering-Grade
  *           PBR OGS Observatory, NASA-Class Satellites & Space Data Center,
  *           Specular-Ocean TSL Earth & 4-Layer Volumetric Fresnel TSL Lasers)
- * Build   : BUILD 19:78 (100% Full Clean Code — ISS-Grade Orbital Sunrise
- *           Starburst, Nadir-Facing TDRS, Volume-Weighted Relay Bus Alignment,
- *           Exterior Data Center Optical Ports & Zero-Pierce Fiber Termination)
+ * Build   : BUILD 19:79 (Photorealistic IMAX 65mm Orbital Sunrise — Zero Cartoon
+ *           Rays, Zero Earth-Shell Dark Cutoff During Laser Ascent, Nadir-Facing
+ *           TDRS, Volume-Weighted Relay Bus Alignment & Exterior Optical Ports)
  * ============================================================================
  */
 
@@ -103,62 +103,10 @@ function spaceFbm2D(xIn, yIn, octaves = 4) {
 }
 
 /**
- * Generates an IMAX Horizontal Anamorphic Optical Lens Flare sprite texture
- * (razor-thin cinema streak + tight bright aperture star) used at every laser
- * emitter & satellite transceiver instead of giant blurry round glow blobs!
- */
-function createAnamorphicApertureFlareTex() {
-  const cv = document.createElement('canvas');
-  cv.width = 256;
-  cv.height = 128;
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, 256, 128);
-
-  // Razor-thin wide anamorphic horizontal streak
-  const hGrad = ctx.createLinearGradient(0, 64, 256, 64);
-  hGrad.addColorStop(0.00, 'rgba(56, 189, 248, 0.0)');
-  hGrad.addColorStop(0.18, 'rgba(56, 189, 248, 0.24)');
-  hGrad.addColorStop(0.45, 'rgba(224, 248, 255, 0.90)');
-  hGrad.addColorStop(0.50, 'rgba(255, 255, 255, 1.0)');
-  hGrad.addColorStop(0.55, 'rgba(224, 248, 255, 0.90)');
-  hGrad.addColorStop(0.82, 'rgba(56, 189, 248, 0.24)');
-  hGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.0)');
-  ctx.fillStyle = hGrad;
-  ctx.beginPath();
-  ctx.ellipse(128, 64, 126, 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Secondary subtle vertical diffraction spike
-  const vGrad = ctx.createLinearGradient(128, 12, 128, 116);
-  vGrad.addColorStop(0.00, 'rgba(186, 230, 253, 0.0)');
-  vGrad.addColorStop(0.44, 'rgba(224, 248, 255, 0.52)');
-  vGrad.addColorStop(0.50, 'rgba(255, 255, 255, 0.92)');
-  vGrad.addColorStop(0.56, 'rgba(224, 248, 255, 0.52)');
-  vGrad.addColorStop(1.00, 'rgba(186, 230, 253, 0.0)');
-  ctx.fillStyle = vGrad;
-  ctx.beginPath();
-  ctx.ellipse(128, 64, 3.0, 48, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Tight optical focus core
-  const cGrad = ctx.createRadialGradient(128, 64, 1, 128, 64, 28);
-  cGrad.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
-  cGrad.addColorStop(0.32, 'rgba(186, 230, 253, 0.65)');
-  cGrad.addColorStop(0.70, 'rgba(56, 189, 248, 0.14)');
-  cGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.0)');
-  ctx.fillStyle = cGrad;
-  ctx.fillRect(0, 0, 256, 128);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
- * Generates an authentic ISS / IMAX 65mm Golden-Orange Orbital Sunrise Starburst
- * texture (white-hot solar core + rich amber-orange atmospheric corona + 16 crisp
- * optical lens diffraction spikes) for backlighting spacecraft solar arrays.
+ * Generates a photorealistic IMAX 65mm / ISS Optical Orbital Sunrise texture:
+ *   • Blinding pinpoint white-hot solar core with true exponential Mie scatter
+ *   • Deep burnt-amber atmospheric falloff (zero hard edges or cartoon wedges)
+ *   • Whisper-thin 6-blade cinema iris hairline diffraction spikes (Panavision/Hasselblad)
  */
 function createOrbitalSunriseStarburstTex() {
   const s = 512;
@@ -170,53 +118,112 @@ function createOrbitalSunriseStarburstTex() {
   const cy = s * 0.5;
   ctx.clearRect(0, 0, s, s);
 
-  // 1. Deep Fiery Amber-Orange Outer Atmospheric Scattering Corona
-  const outer = ctx.createRadialGradient(cx, cy, 4, cx, cy, s * 0.49);
-  outer.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
-  outer.addColorStop(0.08, 'rgba(255, 245, 214, 0.96)');
-  outer.addColorStop(0.18, 'rgba(255, 192, 76, 0.78)');
-  outer.addColorStop(0.36, 'rgba(255, 118, 18, 0.42)');
-  outer.addColorStop(0.62, 'rgba(204, 58, 0, 0.14)');
-  outer.addColorStop(1.00, 'rgba(120, 24, 0, 0.00)');
-  ctx.fillStyle = outer;
+  // 1. Exponential Atmospheric Scattering Halo (deep burnt copper -> warm gold -> white-hot core)
+  const halo = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.48);
+  halo.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
+  halo.addColorStop(0.05, 'rgba(255, 252, 240, 0.96)');
+  halo.addColorStop(0.11, 'rgba(255, 224, 158, 0.72)');
+  halo.addColorStop(0.22, 'rgba(255, 152, 52, 0.36)');
+  halo.addColorStop(0.38, 'rgba(205, 76, 12, 0.14)');
+  halo.addColorStop(0.62, 'rgba(120, 32, 4, 0.04)');
+  halo.addColorStop(1.00, 'rgba(40, 8, 0, 0.00)');
+  ctx.fillStyle = halo;
   ctx.fillRect(0, 0, s, s);
 
-  // 2. 16-Ray Optical Lens Aperture Diffraction Starburst Spikes
+  // 2. Whisper-Thin 6-Point Cinema Aperture Diffraction Hairlines (subtle f/8 optical glint)
   ctx.save();
   ctx.translate(cx, cy);
   ctx.globalCompositeOperation = 'lighter';
-  const rayCount = 16;
-  for (let i = 0; i < rayCount; i++) {
-    const isMajor = i % 2 === 0;
-    const ang = (i / rayCount) * Math.PI * 2.0 + 0.14;
-    const len = isMajor ? s * 0.48 : s * 0.34;
-    const thick = isMajor ? 4.4 : 2.4;
-
+  const angles = [0.06, Math.PI / 3 + 0.06, (2 * Math.PI) / 3 + 0.06];
+  for (let i = 0; i < angles.length; i++) {
     ctx.save();
-    ctx.rotate(ang);
-    const rg = ctx.createLinearGradient(0, 0, len, 0);
-    rg.addColorStop(0.00, 'rgba(255, 252, 238, 0.92)');
-    rg.addColorStop(0.22, 'rgba(255, 206, 98, 0.65)');
-    rg.addColorStop(0.58, 'rgba(255, 118, 18, 0.24)');
-    rg.addColorStop(1.00, 'rgba(220, 62, 0, 0.00)');
-    ctx.fillStyle = rg;
+    ctx.rotate(angles[i]);
+    const len = i === 0 ? s * 0.36 : s * 0.25;
+    const lg = ctx.createLinearGradient(-len, 0, len, 0);
+    lg.addColorStop(0.00, 'rgba(255, 160, 68, 0.00)');
+    lg.addColorStop(0.34, 'rgba(255, 212, 136, 0.16)');
+    lg.addColorStop(0.47, 'rgba(255, 248, 232, 0.62)');
+    lg.addColorStop(0.50, 'rgba(255, 255, 255, 0.88)');
+    lg.addColorStop(0.53, 'rgba(255, 248, 232, 0.62)');
+    lg.addColorStop(0.66, 'rgba(255, 212, 136, 0.16)');
+    lg.addColorStop(1.00, 'rgba(255, 160, 68, 0.00)');
+    ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.moveTo(0, -thick);
-    ctx.lineTo(len, 0);
-    ctx.lineTo(0, thick);
-    ctx.closePath();
+    ctx.ellipse(0, 0, len, i === 0 ? 1.55 : 1.15, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
   ctx.restore();
 
-  // 3. Blazing White-Gold Solar Disk Core
-  const core = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.13);
+  // 3. Blazing Pinpoint White Solar Disk Core
+  const core = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, s * 0.075);
   core.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
-  core.addColorStop(0.45, 'rgba(255, 248, 224, 0.92)');
-  core.addColorStop(1.00, 'rgba(255, 198, 86, 0.00)');
+  core.addColorStop(0.42, 'rgba(255, 252, 242, 0.94)');
+  core.addColorStop(1.00, 'rgba(255, 218, 148, 0.00)');
   ctx.fillStyle = core;
   ctx.fillRect(0, 0, s, s);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a razor-thin IMAX Panavision Warm-Gold Anamorphic Horizon Streak
+ * (delicate pale-gold needle flare + subtle optical lens ring ghosts).
+ */
+function createImaxWarmAnamorphicTex() {
+  const w = 512;
+  const h = 128;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  // Soft wide atmospheric horizon shimmer band
+  const broad = ctx.createLinearGradient(0, 64, w, 64);
+  broad.addColorStop(0.00, 'rgba(255, 128, 32, 0.00)');
+  broad.addColorStop(0.24, 'rgba(255, 152, 54, 0.14)');
+  broad.addColorStop(0.46, 'rgba(255, 228, 178, 0.52)');
+  broad.addColorStop(0.50, 'rgba(255, 252, 242, 0.78)');
+  broad.addColorStop(0.54, 'rgba(255, 228, 178, 0.52)');
+  broad.addColorStop(0.76, 'rgba(255, 152, 54, 0.14)');
+  broad.addColorStop(1.00, 'rgba(255, 128, 32, 0.00)');
+  ctx.fillStyle = broad;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.5, 64, w * 0.48, 9.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Razor-thin Panavision 65mm horizontal optical needle streak
+  const needle = ctx.createLinearGradient(0, 64, w, 64);
+  needle.addColorStop(0.00, 'rgba(255, 198, 124, 0.00)');
+  needle.addColorStop(0.18, 'rgba(255, 214, 152, 0.28)');
+  needle.addColorStop(0.45, 'rgba(255, 248, 234, 0.92)');
+  needle.addColorStop(0.50, 'rgba(255, 255, 255, 1.00)');
+  needle.addColorStop(0.55, 'rgba(255, 248, 234, 0.92)');
+  needle.addColorStop(0.82, 'rgba(255, 214, 152, 0.28)');
+  needle.addColorStop(1.00, 'rgba(255, 198, 124, 0.00)');
+  ctx.fillStyle = needle;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.5, 64, w * 0.49, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Two subtle chromatic optical element ghost discs along the anamorphic axis
+  [
+    { x: w * 0.34, r: 10, col: 'rgba(125, 211, 252, 0.14)' },
+    { x: w * 0.68, r: 14, col: 'rgba(255, 176, 88, 0.12)' }
+  ].forEach((gh) => {
+    const gg = ctx.createRadialGradient(gh.x, 64, gh.r * 0.45, gh.x, 64, gh.r);
+    gg.addColorStop(0.0, 'rgba(255, 255, 255, 0.00)');
+    gg.addColorStop(0.75, gh.col);
+    gg.addColorStop(1.0, 'rgba(255, 255, 255, 0.00)');
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(gh.x, 64, gh.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -2318,6 +2325,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
 
   const flareTex = createAnamorphicApertureFlareTex();
   const sunriseStarTex = createOrbitalSunriseStarburstTex();
+  const warmAnamorphicTex = createImaxWarmAnamorphicTex();
   const goldFoilMaps = createKaptonMliGoldMaps();
   const whiteHullMaps = createAerospaceHullMaps('#eef4fa', 'rgba(30, 41, 59, 0.25)');
   const steelHullMaps = createAerospaceHullMaps('#3b4a5e', 'rgba(15, 23, 42, 0.42)');
@@ -2629,10 +2637,10 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const realEarthGlbHost = new THREE.Group();
   earthGroup.add(realEarthGlbHost);
 
-  // ISS-Grade Golden-Orange Orbital Sunrise peeking directly over Earth's curved Rayleigh limb
+  // Photorealistic IMAX 65mm Orbital Sunrise tucked tightly onto Earth's curved Rayleigh limb
   const solarEclipseGroup = new THREE.Group();
-  const eclipseDir = new THREE.Vector3(0.525, 0.845, -0.100).normalize();
-  solarEclipseGroup.position.copy(eclipseDir).multiplyScalar(earthRadius * 1.036);
+  const eclipseDir = new THREE.Vector3(0.505, 0.852, -0.140).normalize();
+  solarEclipseGroup.position.copy(eclipseDir).multiplyScalar(earthRadius * 1.016);
   earthGroup.add(solarEclipseGroup);
 
   const solarSunriseStarMat = new THREE.SpriteMaterial({
@@ -2645,12 +2653,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
   const solarSunriseStar = new THREE.Sprite(solarSunriseStarMat);
-  solarSunriseStar.scale.set(175.0, 175.0, 1.0);
+  solarSunriseStar.scale.set(74.0, 74.0, 1.0);
   solarEclipseGroup.add(solarSunriseStar);
 
   const solarEclipseStreakMat = new THREE.SpriteMaterial({
-    map: flareTex,
-    color: 0xffb347,
+    map: warmAnamorphicTex,
+    color: 0xfff0d4,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -2658,12 +2666,12 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
   const solarEclipseStreak = new THREE.Sprite(solarEclipseStreakMat);
-  solarEclipseStreak.scale.set(340.0, 48.0, 1.0);
+  solarEclipseStreak.scale.set(220.0, 18.0, 1.0);
   solarEclipseGroup.add(solarEclipseStreak);
 
   const solarEclipseCoronaMat = new THREE.SpriteMaterial({
     map: glowTex,
-    color: 0xff6e1a,
+    color: 0xe66a14,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -2671,11 +2679,11 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
   const solarEclipseCorona = new THREE.Sprite(solarEclipseCoronaMat);
-  solarEclipseCorona.scale.set(220.0, 140.0, 1.0);
+  solarEclipseCorona.scale.set(126.0, 56.0, 1.0);
   solarEclipseGroup.add(solarEclipseCorona);
 
-  // Warm Golden-Orange Orbital Sunrise Backlight kissing solar wings during 360° sweep
-  const sunriseRimLight = new THREE.PointLight(0xff8a24, 0.0, 340.0, 1.05);
+  // Subtle Golden-Amber ISS Backlight kissing solar wing edges during 360° sweep
+  const sunriseRimLight = new THREE.PointLight(0xff9c42, 0.0, 320.0, 1.15);
   sunriseRimLight.position.set(112.0, 134.0, 52.0);
   spaceGroup.add(sunriseRimLight);
 
@@ -3046,14 +3054,18 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     groundGroup.scale.setScalar(groundVis > 0.005 ? 1.0 : 0.0001);
 
     // 1. Curved NASA-Class Earth 8K, Specular Oceans, Rayleigh Limb, ISS Sunrise & Galaxy
-    const earthVis = clamp01((camY - 46.0) / 38.0) * sf;
+    // Reveal Earth ONLY once camera clears Earth's outer radius (camY > 116) so the opaque
+    // earth_8k.glb sphere NEVER encloses the camera or chops off the ascending 1,550 nm beams!
+    const earthVis = clamp01((camY - 116.0) / 28.0) * sf;
+    const earthEase = earthVis * earthVis * (3.0 - 2.0 * earthVis);
+    earthGroup.position.y = -124.0 - (1.0 - earthEase) * 26.0;
     earthGroup.scale.setScalar(earthVis > 0.008 ? 1.0 : 0.0001);
     uEarthOpacity.value = earthVis;
     if (!earthMatBundle.isTsl) earthMatBundle.mat.opacity = earthVis;
     if (!rayleighBundle.isTsl) rayleighBundle.mat.opacity = earthVis * 0.65;
     earthCloudMat.opacity = earthVis * 0.84;
 
-    const galaxyVis = clamp01((camY - 68.0) / 42.0) * sf;
+    const galaxyVis = clamp01((camY - 72.0) / 42.0) * sf;
     galaxyGroup.scale.setScalar(galaxyVis > 0.01 ? 1.0 : 0.0001);
     if (galaxyVis > 0.01) {
       realGalaxyGlbHost.rotation.z = t * 0.008;
@@ -3074,38 +3086,39 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
         realEarthGlbHost.rotation.y = t * 0.0055;
       }
 
-      // Animate ISS-Grade Golden-Orange Orbital Sunrise along Earth's curved Rayleigh horizon
+      // Photorealistic IMAX 65mm Orbital Sunrise: pinpoint blazing core + subtle atmospheric limb glow
       solarEclipseGroup.getWorldPosition(tmpSunWorldPos);
-      let sunLookAlign = 0.52;
+      let sunLookAlign = 0.45;
       if (cameraPos) {
         tmpCamToSun.subVectors(tmpSunWorldPos, cameraPos).normalize();
         tmpCamToStation.subVectors(constellationFocusPos, cameraPos).normalize();
         const rawDot = tmpCamToSun.dot(tmpCamToStation);
-        sunLookAlign = clamp01((rawDot - 0.15) / 0.78);
+        sunLookAlign = clamp01((rawDot - 0.18) / 0.76);
       }
 
-      const eclipsePulse = 0.92 + 0.08 * Math.sin(t * 2.4);
-      const sunriseDrama = earthVis * (0.34 + sunLookAlign * 0.66);
+      const eclipsePulse = 0.96 + 0.04 * Math.sin(t * 1.9);
+      const sunriseDrama = earthEase * (0.30 + sunLookAlign * 0.70);
 
-      solarSunriseStarMat.opacity = clamp01(sunriseDrama * 0.96 * eclipsePulse);
-      solarEclipseStreakMat.opacity = clamp01(sunriseDrama * 0.90 * eclipsePulse);
-      solarEclipseCoronaMat.opacity = clamp01(sunriseDrama * 0.64 * eclipsePulse);
+      solarSunriseStarMat.opacity = clamp01(sunriseDrama * 0.94 * eclipsePulse);
+      solarEclipseStreakMat.opacity = clamp01(sunriseDrama * 0.78 * eclipsePulse);
+      solarEclipseCoronaMat.opacity = clamp01(sunriseDrama * 0.36 * eclipsePulse);
 
-      const starSpan = (145.0 + sunLookAlign * 105.0 + oPow * 24.0) * eclipsePulse;
+      // Refined pinpoint IMAX optical scale (never dominates or turns into a cartoon sunburst)
+      const starSpan = (60.0 + sunLookAlign * 34.0 + oPow * 8.0) * eclipsePulse;
       solarSunriseStar.scale.set(starSpan, starSpan, 1.0);
       solarEclipseStreak.scale.set(
-        (260.0 + sunLookAlign * 155.0 + oPow * 40.0) * eclipsePulse,
-        (34.0 + sunLookAlign * 20.0) * eclipsePulse,
+        (185.0 + sunLookAlign * 85.0 + oPow * 18.0) * eclipsePulse,
+        (14.5 + sunLookAlign * 8.5) * eclipsePulse,
         1.0
       );
       solarEclipseCorona.scale.set(
-        (175.0 + sunLookAlign * 95.0) * eclipsePulse,
-        (115.0 + sunLookAlign * 55.0) * eclipsePulse,
+        (112.0 + sunLookAlign * 44.0) * eclipsePulse,
+        (48.0 + sunLookAlign * 18.0) * eclipsePulse,
         1.0
       );
 
-      // Warm golden-amber ISS backlight bathing solar wing edges during the backlit sunrise pass
-      sunriseRimLight.intensity = earthVis * (0.55 + sunLookAlign * sunLookAlign * 3.85);
+      // Refined golden-amber ISS rim backlight on solar wings without blowing out highlights
+      sunriseRimLight.intensity = earthEase * (0.35 + sunLookAlign * sunLookAlign * 2.15);
 
       for (let oi = 0; oi < orbitingSats.length; oi++) {
         const os = orbitingSats[oi];
@@ -3124,12 +3137,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       solarEclipseCoronaMat.opacity = 0.0;
     }
 
-    const starVis = clamp01((camY - 54.0) / 38.0) * sf;
-    starInst.scale.setScalar(starVis > 0.01 ? 1.0 : 0.0001);
-    starMat.opacity = starVis * 0.94;
-
-    // 2. Subterranean 1,550 nm Optical Fiber Backbone & Medical User Hub
-    userHalo.rotation.z = t * 1.1;
+    const starVis = clamp01((camY - 58.0) / 40.0) * sf;
     mastBeaconMat.color.setHex(Math.sin(t * 5.0) > 0.2 ? 0x34d399 : 0x064e3b);
     const fiberVis = Math.max(fPow, retPow * 0.55) * groundVis;
     for (let i = 0; i < fiberTubeMats.length; i++) {
@@ -3164,9 +3172,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     if (shockwaveClock > 0.0 && shockwaveClock < 1.0) {
       shockwaveClock = Math.min(1.0, shockwaveClock + safeDt * 0.95);
       const se = 1.0 - Math.pow(1.0 - shockwaveClock, 3.0);
-      heroOgs.shockRing.scale.setScalar(0.65 + se * 5.2);
-      heroOgs.shockRing.position.y = 8.6 + se * 5.5;
-      heroOgs.shockRingMat.opacity = Math.sin(shockwaveClock * Math.PI) * 0.72 * groundVis;
+      heroOgs.shockRing.scale.setScalar(0.65 + se * 4.6);
+      heroOgs.shockRing.position.y = 8.6 + se * 5.2;
+      heroOgs.shockRingMat.opacity = Math.sin(shockwaveClock * Math.PI) * 0.42 * groundVis;
     } else {
       heroOgs.shockRing.scale.setScalar(0.0001);
       heroOgs.shockRingMat.opacity = 0.0;
@@ -3261,6 +3269,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       [
         flareTex,
         sunriseStarTex,
+        warmAnamorphicTex,
         earthMaps.albedoTex,
         earthMaps.maskTex,
         earthCloudsTex,
