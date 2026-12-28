@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — WebGPU Ultra Core & TSL Post-FX)
- * Build   : BUILD 19:00 (NASA/IMAX High-Contrast Orbital Lighting, Upward
- *           Earthshine, Selective HDR Laser Bloom & Full-Pad OGS Shadows)
+ * Build   : BUILD 19:82 (IMAX 70mm Zero-Bounce Pitch-Black Space Shadows, Subtle
+ *           Blue Earthshine, High-Threshold Selective Bloom & Kodak 500T Halation)
  * Purpose : Proactive GO-Gate hardware & WebGPU tier detector for BOTH PC
  *           (Windows / macOS / Linux) and Smartphone / Tablet (iOS / iPadOS /
  *           Android), plus Three.js WebGPURenderer (automatic WebGL2 fallback),
@@ -587,14 +587,20 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       ).mul(fringePow).mul(float(0.35).add(clamp(luma, 0.0, 1.4)));
       graded = graded.add(chromaShift);
 
-      // Astrophysical Solar Ocular Dazzle & Thermal Radiance ("ร้อนเมื่ออยู่ใกล้ แสบตาเมื่อมอง")
+      // Kodak Vision3 500T Optical Halation (delicate warm red-amber film-base glow strictly on HDR > 1.18 peaks)
+      const bloomLuma = dot(bloomPass.rgb, vec3(0.2126, 0.7152, 0.0722));
+      const halationMask = smoothstep(0.18, 0.95, bloomLuma);
+      const kodakHalation = vec3(0.22, 0.075, 0.020).mul(halationMask).mul(bloomLuma);
+      graded = graded.add(kodakHalation);
+
+      // Restrained Astrophysical Solar Ocular Radiance (preserves deep black shadow contrast!)
       const glareSq = uSunGlare.mul(uSunGlare);
-      const ocularVeil = vec3(0.24, 0.16, 0.07)
+      const ocularVeil = vec3(0.11, 0.085, 0.045)
         .mul(glareSq)
-        .mul(float(0.45).add(edgeMask.mul(0.55)));
-      const thermalHighlight = vec3(0.32, 0.24, 0.12)
+        .mul(float(0.30).add(edgeMask.mul(0.70)));
+      const thermalHighlight = vec3(0.18, 0.14, 0.08)
         .mul(glareSq)
-        .mul(smoothstep(0.65, 1.65, luma));
+        .mul(smoothstep(0.85, 1.85, luma));
       graded = graded.add(ocularVeil).add(thermalHighlight);
 
       const safeCol = max(vec3(0.0), graded);
@@ -710,16 +716,48 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       sunLight.target.updateMatrixWorld();
 
       // In LEO Space (spc -> 1.0), move fillLight strictly BELOW the spacecraft so
-      // authentic blue Earthshine bounces ONLY onto the underside while shadow sides stay pitch-black!
+      // subtle blue Earthshine kisses ONLY the nadir-facing underside while upper shadow sides stay pitch-black!
       tmpFillOffset.set(
-        -6.0 * (1.0 - spc * 0.88),
-        -3.5 - spc * 14.5 - heat * 2.5,
-        4.0 * (1.0 - spc * 0.70)
+        -6.0 * (1.0 - spc * 0.96),
+        -3.5 - spc * 18.5 - heat * 2.5,
+        4.0 * (1.0 - spc * 0.88)
       );
       fillLight.target.position.copy(dronePos);
       fillLight.position.copy(dronePos).add(tmpFillOffset);
       fillLight.target.updateMatrixWorld();
     }
+
+    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
+    tmpSunCol.lerp(cSunVacuum, spc * 0.96);
+    tmpSunCol.lerp(cSunAurora, aur * 0.65);
+    sunLight.color.copy(tmpSunCol);
+    // Keep sunLight.castShadow constant during playback (toggling castShadow mid-flight
+    // forces WebGPU r172 pipeline recompilation and stalls Android/Mobile GPUs at Layer 03->04!)
+    // Harsh NASA directional orbital sunlight tuned to avoid blowing out white station modules (00:17–00:19)
+    sunLight.intensity =
+      (1.85 + sunS * 0.35 + spc * 0.95) * (1.0 - dark * 0.56) + aur * 0.45;
+
+    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
+    tmpHemiSky.lerp(cHemiSkySpace, spc);
+    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.72);
+    hemiLight.color.copy(tmpHemiSky);
+
+    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
+    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
+    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
+    hemiLight.groundColor.copy(tmpHemiGnd);
+    // Collapse vacuum ambient fill by 97% in LEO space for authentic pitch-black zero-bounce shadows (00:15)
+    hemiLight.intensity =
+      (0.72 * (1.0 - spc * 0.97) + heat * 0.42) * (1.0 - dark * 0.40);
+
+    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
+    tmpFillCol.lerp(cFillPlasma, heat * 0.92);
+    tmpFillCol.lerp(cFillAurora, aur * 0.75);
+    fillLight.color.copy(tmpFillCol);
+    // Restrained nadir blue Earthshine (~0.36 in orbit) kissing only Earth-facing edges without lifting shadows
+    fillLight.intensity =
+      0.52 * (1.0 - spc) + spc * 0.36 + heat * 1.45 + aur * 0.35;
+  }
 
     tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
     tmpSunCol.lerp(cSunVacuum, spc * 0.96);
@@ -804,12 +842,13 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
 
         const spc = Math.max(0.0, Math.min(1.0, spaceMode));
         const glareBoost = uSunGlare.value * uSunGlare.value;
-        // Selective HDR Bloom: high threshold keeps daylight snow & white hulls crisp while
-        // HDR (>1.0) 1,550 nm Fresnel lasers, blistering Solar Photosphere & Diamond Heart glow richly!
-        bloomPass.threshold.value = 0.96 - darkFactor * 0.14 - spc * 0.04 - glareBoost * 0.10;
+        // High-Threshold Selective HDR Bloom in LEO Space (threshold 1.08):
+        // Prevents white space station hulls from blooming into glare (00:17–00:19) while
+        // keeping white-hot 1,550 nm laser cores (>3.0 HDR) & solar photosphere (>4.5 HDR) crisp!
+        bloomPass.threshold.value = 0.96 + spc * 0.12 - darkFactor * 0.14 - glareBoost * 0.04;
         bloomPass.strength.value = Math.min(
-          0.62,
-          0.20 + spc * 0.14 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06 + glareBoost * 0.22
+          0.52,
+          0.20 + spc * 0.06 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06 + glareBoost * 0.12
         );
         postProcessing.render();
         return;
