@@ -17,8 +17,8 @@
   <!-- 2. Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:74) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1115" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:75) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1125" />
 
   <!-- 4. Three.js r172 WebGPU + TSL + Addons Import Map -->
   <script type="importmap">
@@ -315,8 +315,8 @@
   <!-- Credits & Licenses Modal -->
   <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true"></div>
 
-  <!-- Cinema Status Toast (anchored cleanly at top with bottom:auto so it never stretches vertically) -->
-  <div id="cinemaToast" class="fixed left-1/2 z-[110] px-4 py-2 rounded-full bg-slate-950/90 border border-sky-300/35 text-xs text-sky-100 backdrop-blur-md shadow-2xl opacity-0 invisible pointer-events-none">
+  <!-- Cinema Status Toast (inline-locked bottom:auto & height:auto so it can never stretch vertically) -->
+  <div id="cinemaToast" style="top: 72px; bottom: auto; height: auto; max-height: 48px; width: max-content;" class="fixed left-1/2 z-[110] px-4 py-2 rounded-full bg-slate-950/90 border border-sky-300/35 text-xs text-sky-100 backdrop-blur-md shadow-2xl opacity-0 invisible pointer-events-none">
     <span id="cinemaToastText"></span>
   </div>
 
@@ -344,14 +344,14 @@
     </div>
   </div>
 
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:74) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:75) -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-1115';
+      var CACHE_VER = '20261228-1125';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:74';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:75';
       window.__COERJ_MAIN_BOOTED = false;
 
       // Permanent Visitor Counter Configuration (Connected to Hospital's Google Sheets Apps Script)
