@@ -2968,12 +2968,13 @@ export function createEverestWorld({ scene, glowTex, state }) {
     hideAllGlassTitles();
 
     const camY = cameraPos ? cameraPos.y : 20.0;
-    const groundTerrVis = rev * (1.0 - clamp01((camY - 65.0) / 30.0));
+    const groundTerrVis = rev * (1.0 - clamp01((camY - 56.0) / 26.0));
     syncTerrainOpacity(groundTerrVis);
     uHorizonColor.value.setRGB(0.56, 0.72, 0.88);
 
     // Smoothly transition opaque skyDome from crisp Himalayan blue -> pitch-black NASA space vacuum
-    const spaceMix = clamp01((camY - 46.0) / 42.0);
+    // Completing by camY = 64 so satellites appear against pure deep black space (zero grey haze!)
+    const spaceMix = clamp01((camY - 34.0) / 30.0);
     skyDome.mesh.scale.setScalar(1.0);
     uAtmoMode.value = 0.0;
     uSpaceBlend.value = spaceMix;
