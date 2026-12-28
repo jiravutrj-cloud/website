@@ -9,7 +9,7 @@
  *           Telecom, NASA 3D Constellation, IMAX 70mm Photorealistic 770m
  *           Earth with Ocean Sun-Glint, 3D Cloud Shadows, Twilight Terminator,
  *           Night City Lights & Silky Fresnel Rayleigh Limb — ZERO Galaxy/Moon)
- * Build   : BUILD 19:91 (?v=20261228-2030)
+ * Build   : BUILD 19:92 (?v=20261228-2045)
  * ============================================================================
  */
 
@@ -46,10 +46,11 @@ const ANCHORS = Object.freeze({
   GATEWAY_SAT_POS: new THREE.Vector3(-12.0, 152.0, 120.0),
   DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
   DATA_CENTER_TURRET: new THREE.Vector3(16.9, 161.2, 114.0),
-  DATA_CENTER_DORSAL_PORT: new THREE.Vector3(24.6, 169.4, 112.2),
-  DATA_CENTER_AFT_PORT: new THREE.Vector3(31.8, 158.6, 108.4),
+  DATA_CENTER_RX_PORT: new THREE.Vector3(21.2, 162.0, 114.2),
+  DATA_CENTER_DORSAL_PORT: new THREE.Vector3(23.4, 162.8, 113.8),
+  DATA_CENTER_AFT_PORT: new THREE.Vector3(26.6, 161.5, 112.6),
   RELAY_1_POS: new THREE.Vector3(-34.0, 174.0, 92.0),
-  RELAY_2_POS: new THREE.Vector3(56.0, 178.0, 88.0),
+  RELAY_2_POS: new THREE.Vector3(62.0, 172.0, 106.0),
   DIAMOND_ANCHOR: new THREE.Vector3(0.0, 14.2, -148.0)
 });
 
@@ -808,7 +809,7 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, isMobile) {
   const segH = isMobile ? 36 : 48;
   const uVis = uniform(0.0);
 
-  const outerGeo = new THREE.SphereGeometry(earthRadius * 1.036, segW, segH);
+  const outerGeo = new THREE.SphereGeometry(earthRadius * 1.028, segW, segH);
   let outerMat;
   let isTsl = false;
 
@@ -819,15 +820,15 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, isMobile) {
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
     const sunWrap = smoothstep(-0.35, 0.45, dot(N, L));
 
-    // BackSide sphere grazing angle peaks right at the planet's physical horizon edge (~0.262)
+    // BackSide sphere grazing angle peaks right at the planet's physical horizon edge (~0.232)
     // and decays smoothly to 0.0 at the outer silhouette!
-    const limbT = clamp(ndv.div(float(0.264)), 0.0, 1.0);
-    const outerFade = pow(max(float(0.0001), limbT), float(3.2));
+    const limbT = clamp(ndv.div(float(0.232)), 0.0, 1.0);
+    const outerFade = pow(max(float(0.0001), limbT), float(3.4));
     const col = mix(
       vec3(0.03, 0.18, 0.68),
       vec3(0.56, 0.88, 1.0),
       pow(max(float(0.0001), limbT), float(1.65))
-    ).mul(float(0.32).add(sunWrap.mul(0.88)));
+    ).mul(float(0.30).add(sunWrap.mul(0.86)));
 
     outerMat = new THREE.MeshBasicNodeMaterial({
       transparent: true,
@@ -838,7 +839,7 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, isMobile) {
       fog: false
     });
     outerMat.colorNode = col;
-    outerMat.opacityNode = outerFade.mul(uVis).mul(0.88);
+    outerMat.opacityNode = outerFade.mul(uVis).mul(0.78);
     isTsl = true;
   } catch (_) {
     outerMat = new THREE.MeshBasicMaterial({
@@ -1687,7 +1688,104 @@ async function tryAttachOptionalGlbAssets({
 
     const model = needsClone ? protoScene.clone(true) : protoScene;
     model.updateMatrixWorld(true);
-    const rawBox = new THREE.Box3().setFromObject(model);
+
+    // For 8K Earth GLB: strip built-in atmosphere/halo shells BEFORE measuring bounds
+    // so they never turn into an opaque milky-blue ball hiding the real 8K surface!
+    let planetHasOwnClouds = false;
+    let planetSurfaceBox = null;
+    if (kind === 'planet') {
+      const planetMeshes = [];
+      let anyTexturedSurface = false;
+      model.traverse((node) => {
+        if (!node.isMesh || !node.material) return;
+        const m0 = Array.isArray(node.material) ? node.material[0] : node.material;
+        const nm = `${node.name || ''} ${(node.parent && node.parent.name) || ''}`.toLowerCase();
+        const isAtmoName = /atmo|halo|glow|rim|sky|scatter|aura|fresnel|outer/.test(nm);
+        const isCloudName = /cloud|weather|storm/.test(nm);
+        const wasTransparent = Boolean(
+          m0.transparent ||
+            (typeof m0.opacity === 'number' && m0.opacity < 0.99) ||
+            m0.alphaMap ||
+            m0.blending === THREE.AdditiveBlending
+        );
+        const hasMap = Boolean(m0.map);
+        const isBackOrAdditive =
+          m0.side === THREE.BackSide || m0.blending === THREE.AdditiveBlending;
+
+        if (!isAtmoName && !isCloudName && !wasTransparent && hasMap) {
+          anyTexturedSurface = true;
+        }
+        planetMeshes.push({
+          node,
+          isAtmoName,
+          isCloudName,
+          wasTransparent,
+          hasMap,
+          isBackOrAdditive
+        });
+      });
+
+      const surfaceBox = new THREE.Box3();
+      const tmpBox = new THREE.Box3();
+      for (let pi = 0; pi < planetMeshes.length; pi++) {
+        const pm = planetMeshes[pi];
+        const mats = Array.isArray(pm.node.material)
+          ? pm.node.material
+          : [pm.node.material];
+
+        const hideAsAtmo =
+          pm.isAtmoName ||
+          pm.isBackOrAdditive ||
+          (pm.wasTransparent && !pm.hasMap) ||
+          (!pm.hasMap && anyTexturedSurface);
+
+        if (hideAsAtmo) {
+          pm.node.visible = false;
+          continue;
+        }
+
+        pm.node.frustumCulled = false;
+        if (pm.isCloudName || (pm.wasTransparent && pm.hasMap)) {
+          planetHasOwnClouds = true;
+          pm.node.renderOrder = 3;
+          mats.forEach((m) => {
+            m.fog = false;
+            m.transparent = true;
+            m.depthWrite = false;
+            if (typeof m.opacity === 'number') m.opacity = Math.min(m.opacity, 0.88);
+            if (m.map) m.map.anisotropy = 8;
+            if (m.map && m.emissive !== undefined) {
+              m.emissiveMap = m.map;
+              m.emissive = new THREE.Color(0xf4f9ff);
+              m.emissiveIntensity = 0.16;
+            }
+            m.needsUpdate = true;
+          });
+        } else {
+          pm.node.renderOrder = 1;
+          mats.forEach((m) => {
+            m.fog = false;
+            m.transparent = false;
+            m.depthWrite = true;
+            if (m.color) m.color.setHex(0xffffff);
+            if (m.map) m.map.anisotropy = 8;
+            if (m.map && m.emissive !== undefined) {
+              m.emissiveMap = m.map;
+              m.emissive = new THREE.Color(0xeef6ff);
+              m.emissiveIntensity = 0.24;
+            }
+            if (typeof m.roughness === 'number') m.roughness = Math.max(0.62, m.roughness);
+            if (typeof m.metalness === 'number') m.metalness = Math.min(0.05, m.metalness);
+            m.needsUpdate = true;
+          });
+          tmpBox.setFromObject(pm.node);
+          if (!tmpBox.isEmpty()) surfaceBox.union(tmpBox);
+        }
+      }
+      if (!surfaceBox.isEmpty()) planetSurfaceBox = surfaceBox;
+    }
+
+    const rawBox = planetSurfaceBox || new THREE.Box3().setFromObject(model);
     if (rawBox.isEmpty()) return;
 
     const rawSize = rawBox.getSize(new THREE.Vector3());
@@ -1722,26 +1820,6 @@ async function tryAttachOptionalGlbAssets({
             typeof m.envMapIntensity === 'number' ? Math.min(m.envMapIntensity, 0.34) : 0.34;
         });
       }
-      if (kind === 'planet' && node.material) {
-        node.frustumCulled = false;
-        node.renderOrder = 1;
-        const mats = Array.isArray(node.material) ? node.material : [node.material];
-        mats.forEach((m) => {
-          m.fog = false;
-          m.transparent = false;
-          m.depthWrite = true;
-          if (m.color) m.color.setHex(0xffffff);
-          // Balanced IMAX dynamic range: preserves deep ocean contrast & crisp sunlit continents!
-          if (m.map && m.emissive !== undefined) {
-            m.emissiveMap = m.map;
-            m.emissive = new THREE.Color(0xffffff);
-            m.emissiveIntensity = 0.28;
-          }
-          if (typeof m.roughness === 'number') m.roughness = Math.max(0.56, m.roughness);
-          if (typeof m.metalness === 'number') m.metalness = Math.min(0.08, m.metalness);
-          m.needsUpdate = true;
-        });
-      }
     });
 
     wrapper.add(model);
@@ -1755,15 +1833,18 @@ async function tryAttachOptionalGlbAssets({
     });
 
     if (kind === 'planet') {
-      // Keep procedural Earth tucked inside as an opaque inner core; keep 3D cloud deck on top if needed
+      // Keep procedural Earth tucked inside as an opaque safety core; only hide procedural clouds
+      // if earth_8k.glb brings its own transparent cloud sphere!
       if (earthCoreMesh) earthCoreMesh.scale.setScalar(0.986);
-      if (earthCloudShadowMesh) {
-        earthCloudShadowMesh.visible = false;
-        earthCloudShadowMesh.scale.setScalar(0.0001);
-      }
-      if (earthCloudMesh) {
-        earthCloudMesh.visible = false;
-        earthCloudMesh.scale.setScalar(0.0001);
+      if (planetHasOwnClouds) {
+        if (earthCloudShadowMesh) {
+          earthCloudShadowMesh.visible = false;
+          earthCloudShadowMesh.scale.setScalar(0.0001);
+        }
+        if (earthCloudMesh) {
+          earthCloudMesh.visible = false;
+          earthCloudMesh.scale.setScalar(0.0001);
+        }
       }
     }
 
@@ -1816,6 +1897,7 @@ async function tryAttachOptionalGlbAssets({
       host: dataCenterHost,
       targetSpan: cfg.dataCenterSize || 42.0,
       rotOffsetY: 0.0,
+      centerOnBus: true,
       kind: 'spacecraft'
     }
   ];
@@ -2091,9 +2173,23 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     fog: false
   });
   const dcPortGlintSprite = new THREE.Sprite(dcPortGlintMat);
-  dcPortGlintSprite.position.copy(ANCHORS.DATA_CENTER_TURRET).add(new THREE.Vector3(-0.6, 0.2, 0.8));
-  dcPortGlintSprite.scale.set(10.0, 2.6, 1.0);
+  dcPortGlintSprite.position.copy(ANCHORS.DATA_CENTER_RX_PORT);
+  dcPortGlintSprite.scale.set(9.0, 2.4, 1.0);
   spaceGroup.add(dcPortGlintSprite);
+
+  const dcDorsalGlintMat = new THREE.SpriteMaterial({
+    map: flareTex,
+    color: 0x34d399,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const dcDorsalGlintSprite = new THREE.Sprite(dcDorsalGlintMat);
+  dcDorsalGlintSprite.position.copy(ANCHORS.DATA_CENTER_DORSAL_PORT);
+  dcDorsalGlintSprite.scale.set(8.5, 2.2, 1.0);
+  spaceGroup.add(dcDorsalGlintSprite);
 
   // --------------------------------------------------------------------------
   // 6C. CLEAN DEEP-SPACE PINPOINT STARFIELD (ZERO GALAXY / ZERO MOON)
@@ -2213,7 +2309,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   const oislBeams = [
     createLaserLinkBeam({
       startPos: ANCHORS.GATEWAY_SAT_POS,
-      endPos: ANCHORS.DATA_CENTER_TURRET,
+      endPos: ANCHORS.DATA_CENTER_RX_PORT,
       coreRadius: 0.082,
       glowRadius: 0.28,
       coreHex: 0xffffff,
@@ -2275,12 +2371,12 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   oislBeams.forEach((b) => spaceGroup.add(b.group));
 
   const returnEndPt = new THREE.Vector3().lerpVectors(
-    ANCHORS.DATA_CENTER_TURRET,
+    ANCHORS.DATA_CENTER_RX_PORT,
     ANCHORS.DIAMOND_ANCHOR,
     0.42
   );
   const returnBeam = createLaserLinkBeam({
-    startPos: ANCHORS.DATA_CENTER_TURRET,
+    startPos: ANCHORS.DATA_CENTER_RX_PORT,
     endPos: returnEndPt,
     coreRadius: 0.090,
     glowRadius: 0.32,
@@ -2331,6 +2427,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     currentSunGlare = 0.0;
     tdrsGlintMat.opacity = 0.0;
     dcPortGlintMat.opacity = 0.0;
+    dcDorsalGlintMat.opacity = 0.0;
     cloudScatterMat.opacity = 0.0;
     uCloudVis.value = 0.0;
     earthCloudShadowMat.opacity = 0.0;
@@ -2479,6 +2576,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     const glintPulse = 0.90 + 0.10 * Math.sin(t * 11.0);
     tdrsGlintMat.opacity = Math.max(uPow, oPow * 0.75) * sf * 0.78 * glintPulse;
     dcPortGlintMat.opacity = Math.max(oPow, retPow) * sf * 0.82 * glintPulse;
+    dcDorsalGlintMat.opacity = oPow * sf * 0.80 * glintPulse;
 
     const starVis = clamp01((camY - 56.0) / 30.0) * sf;
     starInst.visible = starVis > 0.01;
@@ -2504,6 +2602,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     currentSunGlare = 0.0;
     tdrsGlintMat.opacity = 0.0;
     dcPortGlintMat.opacity = 0.0;
+    dcDorsalGlintMat.opacity = 0.0;
     cloudScatterMat.opacity = 0.0;
     uCloudVis.value = 0.0;
     earthCloudShadowMat.opacity = 0.0;
