@@ -779,7 +779,14 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
           0.52,
           0.20 + spc * 0.06 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06 + glareBoost * 0.12
         );
-        postProcessing.render();
+        const postRes = postProcessing.render();
+        if (postRes && typeof postRes.catch === 'function') {
+          postRes.catch((asyncPostErr) => {
+            console.warn('[renderer] Async PostProcessing fallback -> direct render:', asyncPostErr);
+            postProcessing = null;
+            bloomPass = null;
+          });
+        }
         return;
       } catch (postRenderErr) {
         console.warn('[renderer] PostProcessing runtime fallback -> direct render:', postRenderErr);
@@ -787,7 +794,12 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         bloomPass = null;
       }
     }
-    renderer.render(scene, camera);
+    const directRes = renderer.render(scene, camera);
+    if (directRes && typeof directRes.catch === 'function') {
+      directRes.catch((asyncDirectErr) => {
+        console.warn('[renderer] Direct WebGPU frame notice:', asyncDirectErr);
+      });
+    }
   }
 
   // --------------------------------------------------------------------------
