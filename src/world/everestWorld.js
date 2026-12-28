@@ -3362,6 +3362,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
       const demOuter = await loadAwsTerrariumDem(11, OUTER_RECT, () => isDisposed);
       if (demOuter && !isDisposed) {
+        await yieldToMainThread();
         await bakeEverestTerrainAsync(
           outerGeo,
           OUTER_RECT,
@@ -3369,6 +3370,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
           () => isDisposed,
           isMobile
         );
+        await yieldToMainThread();
         await bakeHighPassDemNormalMapAsync(
           outerNorm.canvas,
           outerNorm.texture,
@@ -3379,23 +3381,37 @@ export function createEverestWorld({ scene, glowTex, state }) {
         );
       }
 
-      const demHero = await loadAwsTerrariumDem(12, HERO_RECT, () => isDisposed);
-      if (demHero && !isDisposed) {
+      // On mobile skip the redundant second high-res DEM re-bake to eliminate mid-flight frame hitches
+      if (!isMobile && !isDisposed) {
+        const demHero = await loadAwsTerrariumDem(12, HERO_RECT, () => isDisposed);
+        if (demHero && !isDisposed) {
+          await yieldToMainThread();
+          await bakeEverestTerrainAsync(
+            heroGeo,
+            HERO_RECT,
+            demHero.sampleMeters,
+            () => isDisposed,
+            isMobile,
+            demOuter ? demOuter.sampleMeters : demHero.sampleMeters
+          );
+          await yieldToMainThread();
+          await bakeHighPassDemNormalMapAsync(
+            heroNorm.canvas,
+            heroNorm.texture,
+            HERO_RECT,
+            demHero.sampleMeters,
+            () => isDisposed,
+            0.94
+          );
+        }
+      } else if (demOuter && !isDisposed) {
+        await yieldToMainThread();
         await bakeEverestTerrainAsync(
           heroGeo,
           HERO_RECT,
-          demHero.sampleMeters,
+          demOuter.sampleMeters,
           () => isDisposed,
-          isMobile,
-          demOuter ? demOuter.sampleMeters : demHero.sampleMeters
-        );
-        await bakeHighPassDemNormalMapAsync(
-          heroNorm.canvas,
-          heroNorm.texture,
-          HERO_RECT,
-          demHero.sampleMeters,
-          () => isDisposed,
-          0.94
+          true
         );
       }
 
@@ -3455,7 +3471,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
   everestGroup.add(paperGroup);
   const paperAlignDummy = new THREE.Object3D();
   let paperPoseInitialized = false;
-  const prologueCloudCount = isMobile ? 26 : 44;
+  const prologueCloudCount = isMobile ? 16 : 44;
   const prologueCloudGroup = new THREE.Group();
   prologueCloudGroup.scale.setScalar(0.0001);
   everestGroup.add(prologueCloudGroup);
@@ -3498,7 +3514,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
   prologueCloudGroup.add(prologueSunOrb);
 
   // IMAX Volumetric Himalayan Blizzard Layer 1: Swirling Spindrift Snow-Mist Gusts
-  const blizzardMistCount = isMobile ? 16 : 28;
+  const blizzardMistCount = isMobile ? 10 : 28;
   const blizzardMistGroup = new THREE.Group();
   blizzardMistGroup.scale.setScalar(0.0001);
   everestGroup.add(blizzardMistGroup);
@@ -3530,7 +3546,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
   }
 
   // IMAX Volumetric Himalayan Blizzard Layer 2: Multi-Depth Tumbling Bokeh Snowflakes (ZERO straight lines!)
-  const blizzardStreakCount = isMobile ? 220 : 460;
+  const blizzardStreakCount = isMobile ? 110 : 460;
   const blizzardStreakGeo = new THREE.PlaneGeometry(0.24, 0.24);
   const blizzardStreakMat = new THREE.MeshBasicMaterial({
     map: glowTex,
@@ -3568,7 +3584,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
   // Fine drifting Himalayan Snowflakes
   const profile = state && state.ultra ? QUALITY_PROFILES.ultra : QUALITY_PROFILES.high;
-  const snowCount = Math.min(isMobile ? 200 : 380, (profile && profile.snowCount) || 340);
+  const snowCount = Math.min(isMobile ? 110 : 380, (profile && profile.snowCount) || 340);
   const snowGeo = new THREE.PlaneGeometry(0.24, 0.24);
   const snowMat = new THREE.MeshBasicMaterial({
     map: glowTex,
@@ -3584,6 +3600,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
   const snowSeeds = [];
   const snowDummy = new THREE.Object3D();
+  const billboardHelper = new THREE.Object3D();
+  const sharedSnowQuat = new THREE.Quaternion();
   for (let i = 0; i < snowCount; i++) {
     snowSeeds.push({
       x: (hash2D(i, 2.1) - 0.5) * 90.0,
@@ -3619,6 +3637,13 @@ export function createEverestWorld({ scene, glowTex, state }) {
     snowInst.scale.setScalar(op > 0.01 ? 1.0 : 0.0001);
     if (op <= 0.01) return;
 
+    // Compute billboard orientation ONCE per frame instead of 100-400x lookAt() matrix inversions!
+    if (cameraPos) {
+      billboardHelper.position.set(0, 28, -20);
+      billboardHelper.lookAt(cameraPos);
+      sharedSnowQuat.copy(billboardHelper.quaternion);
+    }
+
     const wUp = clamp01(windUpdraft);
     for (let i = 0; i < snowCount; i++) {
       const sd = snowSeeds[i];
@@ -3630,7 +3655,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
           90.0 -
         45.0;
       snowDummy.position.set(xDrift, yCycle, sd.z);
-      if (cameraPos) snowDummy.lookAt(cameraPos);
+      if (cameraPos) snowDummy.quaternion.copy(sharedSnowQuat);
       snowDummy.scale.setScalar(sd.sc * (1.0 + wUp * 0.35));
       snowDummy.updateMatrix();
       snowInst.setMatrixAt(i, snowDummy.matrix);
@@ -3739,6 +3764,9 @@ export function createEverestWorld({ scene, glowTex, state }) {
       // Layer 2: Organic tumbling multi-depth snow flurries & soft foreground bokeh (zero fake speedlines!)
       blizzardStreaksInst.scale.setScalar(1.0);
       blizzardStreakMat.opacity = clamp01(0.32 + updraftPow * 0.56);
+      billboardHelper.position.copy(centerPos);
+      billboardHelper.lookAt(cameraPos);
+      sharedSnowQuat.copy(billboardHelper.quaternion);
       for (let b = 0; b < blizzardStreakCount; b++) {
         const bs = blizzardSeeds[b];
         const travel = t * bs.speed * (0.48 + updraftPow * 0.85);
@@ -3748,7 +3776,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
         const rz = (((bs.oz + travel * 0.38 + 15.0) % 30.0) + 30.0) % 30.0 - 15.0;
 
         blizzardDummy.position.set(centerPos.x + rx, centerPos.y + ry, centerPos.z + rz);
-        blizzardDummy.lookAt(cameraPos);
+        blizzardDummy.quaternion.copy(sharedSnowQuat);
         blizzardDummy.rotateZ(t * 2.2 + bs.phase);
         blizzardDummy.scale.set(bs.sc * (1.0 + updraftPow * 0.28), bs.sc * (0.85 + updraftPow * 0.25), 1.0);
         blizzardDummy.updateMatrix();
