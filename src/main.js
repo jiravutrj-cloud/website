@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:02 (?v=20261228-2355)
+ * Build   : BUILD 20:03 (?v=20261229-0600)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -23,7 +23,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:02';
+const BUILD_TAG = 'BUILD 20:03';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -33,7 +33,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261228-2355${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-0600${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1253,6 +1253,10 @@ function stepFrame(nowMs) {
       : 0.0;
     whiteoutGoal = clamp01Local(baseCloudVeil + (1.0 - baseCloudVeil) * fadeOutEase);
     dayScrimGoal = 0.14 * (1.0 - fadeOutEase);
+
+    if (uiCache.lens !== 'IMAX 65mm' && domCache.lensReadout) {
+      uiCache.lens = 'IMAX 65mm';
+      domCache.lensReadout.textContent = uiCache.lens;
     }
     if (uiCache.alt !== 'EVEREST 8.8 KM' && domCache.altReadout) {
       uiCache.alt = 'EVEREST 8.8 KM';
