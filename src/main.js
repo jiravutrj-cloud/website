@@ -47,42 +47,70 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:72';
-const MODULE_CACHE_VER = '?v=20261228-1020';
+const BUILD_TAG = 'BUILD 19:73';
+const MODULE_CACHE_VER = '?v=20261228-1045';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
-// Rich Bilingual Fallbacks for Official Rajavithi Portals (ensures card copy is never blank!)
-const PORTAL_FALLBACK_COPY = Object.freeze([
+
+// Synced Theatrical Cinema Subtitles (TH / EN) matching 24kHz Sulafat Narration
+const PROLOGUE_SUBTITLES = Object.freeze([
   {
-    descTh:
-      'เว็บไซต์หลักศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมระบบสำรวจกายวิภาค 3 มิติ 8 อวัยวะ องค์ความรู้ด้านการบริจาค และประวัติความสำเร็จตั้งแต่ ค.ศ. 1989 สู่ 2027',
-    descEn:
-      'Official public observatory of the Center of Excellence in Organ Transplantation, Rajavithi Hospital — featuring interactive 3D anatomy of 8 vital organs, donation knowledge, and our 1989–2027 legacy.',
-    featuresTh: ['3D กายวิภาค 8 อวัยวะ', 'ข้อมูลการบริจาคอวัยวะ', 'ประวัติศาสตร์ 1989 → 2027'],
-    featuresEn: ['3D 8-Organ Anatomy', 'Organ Donation Guide', 'Legacy 1989 → 2027'],
-    ctaTh: 'เข้าสู่ Website หลัก →',
-    ctaEn: 'Enter Website →'
+    f0: 0.00,
+    f1: 0.46,
+    th: 'หลายปีมาแล้ว ตั้งแต่ปี 1989...',
+    en: 'Many years ago, since 1989...'
   },
   {
-    descTh:
-      'สถาบันเรียนรู้ออนไลน์ e-Learning และห้องปฏิบัติการฝึกทักษะด้วย AI (AI Skill Lab) สำหรับแพทย์ พยาบาล และผู้ประสานงานการปลูกถ่ายอวัยวะ พร้อมแบบทดสอบและใบประกาศนียบัตรดิจิทัล',
-    descEn:
-      'Interactive medical e-Learning academy and AI Skill Lab for transplant clinicians, nurses, and coordinators — featuring clinical simulations, AI coaching, and digital certification.',
-    featuresTh: ['AI Skill Lab จำลองสถานการณ์', 'บทเรียน e-Learning', 'ระบบประเมินผลอัจฉริยะ'],
-    featuresEn: ['AI Clinical Simulations', 'e-Learning Academy', 'Smart Certification'],
-    ctaTh: 'เข้าสู่ AI Skill Lab →',
-    ctaEn: 'Enter AI Skill Lab →'
+    f0: 0.46,
+    f1: 1.00,
+    th: 'เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
+    en: 'When Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.'
+  }
+]);
+
+const UNIFIED_SUBTITLES = Object.freeze([
+  {
+    f0: 0.00,
+    f1: 0.16,
+    th: 'และในวันนี้ ปี 2027 สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    en: 'And today, in 2027, continuing our legacy as Thailand’s first — by the Center of Excellence in Organ Transplantation, Rajavithi Hospital.'
   },
   {
-    descTh:
-      'กำหนดการประชุมวิชาการระดับชาติ โครงการพัฒนาศักยภาพเครือข่ายการรับบริจาคและปลูกถ่ายอวัยวะ ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี กรมการแพทย์',
-    descEn:
-      'National academic conference schedules, surgical workshops, and multidisciplinary organ transplantation programs hosted by Rajavithi Hospital COE, Department of Medical Services.',
-    featuresTh: ['การประชุมวิชาการ', 'เครือข่ายปลูกถ่ายอวัยวะ', 'ตารางกิจกรรมประจำปี'],
-    featuresEn: ['Academic Conferences', 'Transplant Network', 'Annual Schedule'],
-    ctaTh: 'ดูกำหนดการ Program →',
-    ctaEn: 'Explore Program →'
+    f0: 0.16,
+    f1: 0.34,
+    th: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ 2.0 ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา',
+    en: 'Welcome to Organ Cloud 2.0 — your central hub for organ donation and transplantation knowledge, accessible anytime, anywhere.'
+  },
+  {
+    f0: 0.34,
+    f1: 0.50,
+    th: 'สำรวจกายวิภาคสามมิติ ครบทั้ง 8 อวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง',
+    en: 'Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding.'
+  },
+  {
+    f0: 0.50,
+    f1: 0.67,
+    th: 'พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ AI Skill Lab',
+    en: 'Practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab.'
+  },
+  {
+    f0: 0.67,
+    f1: 0.81,
+    th: 'รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี',
+    en: 'Follow our annual academic conferences and continuing medical training programs.'
+  },
+  {
+    f0: 0.81,
+    f1: 0.92,
+    th: 'เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต',
+    en: 'Because organ donation is a profound act of generosity — one donor can give a second chance at life to up to eight people.'
+  },
+  {
+    f0: 0.92,
+    f1: 1.00,
+    th: 'ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้ง Website, AI Skill Lab และ Program ได้ที่หน้าจอนี้เลยค่ะ',
+    en: 'We invite you now to explore our Website, AI Skill Lab, and Academic Program right from this portal.'
   }
 ]);
 
@@ -149,6 +177,10 @@ const state = {
     typeof window !== 'undefined' &&
     window.innerWidth >= 820 &&
     window.innerWidth > window.innerHeight,
+  imaxExpanded: false,
+  subtitlesOn: true,
+  fullscreenOn: false,
+  ogsShockTraumaFired: false,
   audioOn: false,
   voicePlaying: false,
   bgmActive: false,
@@ -1314,6 +1346,143 @@ function syncAudioBtn() {
   btn.innerHTML = `<span class="hud-lbl-full">${fullLabel}</span><span class="hud-lbl-short">${shortLabel}</span>`;
 }
 
+function setImaxExpanded(expanded) {
+  const allowBars =
+    Boolean(state.letterbox) &&
+    window.innerWidth >= 820 &&
+    window.innerWidth > window.innerHeight;
+  const next = Boolean(expanded && allowBars);
+  if (state.imaxExpanded === next) return;
+  state.imaxExpanded = next;
+  if (document.body) {
+    document.body.classList.toggle('imax-expanded', next);
+  }
+}
+
+function syncSubtitlesBtn() {
+  const btn = document.getElementById('btnSubtitles');
+  if (btn) {
+    btn.classList.toggle('is-active', Boolean(state.subtitlesOn));
+  }
+}
+
+function syncFullscreenBtn() {
+  const isFs = Boolean(
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.msFullscreenElement
+  );
+  state.fullscreenOn = isFs;
+  const btn = document.getElementById('btnFullscreen');
+  if (btn) {
+    btn.classList.toggle('is-active', isFs);
+    btn.textContent = isFs ? '✕ IMAX' : '⛶ IMAX';
+  }
+}
+
+function toggleImaxFullscreen() {
+  try {
+    const docEl = document.documentElement;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!isFs) {
+      const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (typeof req === 'function') {
+        Promise.resolve(req.call(docEl)).catch(() => {
+          showToast(state.lang === 'en' ? 'Fullscreen unavailable on this browser' : 'เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ');
+        });
+      }
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (typeof ex === 'function') {
+        Promise.resolve(ex.call(document)).catch(() => {});
+      }
+    }
+  } catch (_) {}
+}
+
+function updateImaxOpeningCredit(prologueSec = -1) {
+  const host = document.getElementById('imaxOpeningCredit');
+  const kickerEl = document.getElementById('imaxCreditKicker');
+  const yearEl = document.getElementById('imaxCreditYear');
+  if (!host || !kickerEl || !yearEl) return;
+
+  if (state.phase !== 'paper_prologue' || prologueSec < 0.35 || prologueSec > 7.4) {
+    host.classList.remove('is-visible');
+    return;
+  }
+
+  const isEn = state.lang === 'en';
+  if (prologueSec < 3.4) {
+    kickerEl.textContent = isEn
+      ? 'RAJAVITHI HOSPITAL COE PRESENTS'
+      : 'ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี นำเสนอ';
+    yearEl.textContent = '';
+    host.classList.add('is-visible');
+  } else if (prologueSec < 3.9) {
+    host.classList.remove('is-visible');
+  } else {
+    kickerEl.textContent = isEn ? 'THAILAND’S FIRST HEART & LUNG TRANSPLANT' : 'ปฐมบทการปลูกถ่ายหัวใจและปอดแห่งแรกของไทย';
+    yearEl.textContent = '1989';
+    host.classList.add('is-visible');
+  }
+}
+
+let lastSubtitleText = '';
+function updateCinemaSubtitles() {
+  const bar = document.getElementById('imaxSubtitleBar');
+  if (!bar) return;
+
+  if (
+    !state.subtitlesOn ||
+    state.phase === 'pearl_gate' ||
+    uiCache.portalsInteractive
+  ) {
+    if (lastSubtitleText !== '') {
+      lastSubtitleText = '';
+      bar.classList.remove('is-show');
+    }
+    return;
+  }
+
+  const isEn = state.lang === 'en';
+  const narr = audio && typeof audio.getNarrationState === 'function' ? audio.getNarrationState() : null;
+  let cueText = '';
+
+  if (narr && narr.active && narr.duration > 0.5) {
+    const frac = clamp01(narr.currentTime / narr.duration);
+    const list = narr.phase === 'prologue' ? PROLOGUE_SUBTITLES : UNIFIED_SUBTITLES;
+    for (let i = 0; i < list.length; i++) {
+      if (frac >= list[i].f0 && frac <= list[i].f1) {
+        cueText = isEn ? list[i].en : list[i].th;
+        break;
+      }
+    }
+  } else if (state.phase === 'paper_prologue' && state.prologueClock >= 0.4 && state.prologueClock <= 9.6) {
+    // Muted / Kiosk fallback clock so silent public displays still show clean subtitles!
+    const frac = clamp01(state.prologueClock / 9.2);
+    for (let i = 0; i < PROLOGUE_SUBTITLES.length; i++) {
+      if (frac >= PROLOGUE_SUBTITLES[i].f0 && frac <= PROLOGUE_SUBTITLES[i].f1) {
+        cueText = isEn ? PROLOGUE_SUBTITLES[i].en : PROLOGUE_SUBTITLES[i].th;
+        break;
+      }
+    }
+  } else if (state.phase === 'cinema' && state.progress < 0.87) {
+    const pC = clamp01(state.progress / 0.86);
+    const idx = Math.min(UNIFIED_SUBTITLES.length - 1, Math.floor(pC * UNIFIED_SUBTITLES.length));
+    cueText = isEn ? UNIFIED_SUBTITLES[idx].en : UNIFIED_SUBTITLES[idx].th;
+  }
+
+  if (cueText !== lastSubtitleText) {
+    lastSubtitleText = cueText;
+    if (cueText) {
+      bar.textContent = cueText;
+      bar.classList.add('is-show');
+    } else {
+      bar.classList.remove('is-show');
+    }
+  }
+}
+
 function syncQualityBtn() {
   const btn = document.getElementById('btnQuality');
   const tier = String(state.qualityTier || (state.ultra ? 'ultra' : 'high')).toUpperCase();
@@ -1610,6 +1779,8 @@ function applyLanguageTexts() {
   syncPearlGateLanguageUI();
   syncAutoFlyBtn();
   syncAudioBtn();
+  syncSubtitlesBtn();
+  syncFullscreenBtn();
   syncQualityBtn();
   syncTapVoiceHint();
   renderPortals2026();
@@ -1927,6 +2098,7 @@ function beginContinuousJourneyFromPearlGate() {
 
   audio?.unlockAllAudioOnGesture?.();
   state.audioOn = true;
+  audio?.playImaxGoDropSfx?.();
   audio?.startPrologueCinemaBed?.();
 
   const gate = document.getElementById('pearlCeramicGate');
@@ -1954,6 +2126,8 @@ function beginContinuousJourneyFromPearlGate() {
   state.orbitalWelcomeStarted = false;
   state.everestBgmStarted = false;
   state.everestWelcomeStarted = false;
+  state.ogsShockTraumaFired = false;
+  setImaxExpanded(false);
 
   setPrologueSoundHintVisible(false);
   setScreenMistOpacity(0.0);
@@ -2072,9 +2246,9 @@ function skipDirectlyToPortals() {
   setSeamlessDissolveVisual(0.0, 0.0, 0.0);
   setImpactFlashOpacity(0.0);
   setDaylightContrastScrim(0.0);
-
-  const gate = document.getElementById('pearlCeramicGate');
-  if (gate) gate.classList.add('is-gone');
+  setImaxExpanded(false);
+  updateImaxOpeningCredit(-1);
+  updateCinemaSubtitles();
 
   document.body.classList.remove('preboot-pearl');
   document.body.classList.remove('pearl-gate-active');
@@ -2138,10 +2312,12 @@ function replayFullFlight() {
   state.orbitalWelcomeStarted = false;
   state.everestBgmStarted = false;
   state.everestWelcomeStarted = false;
+  state.ogsShockTraumaFired = false;
   state.impactTriggered = false;
   state.impactPulse = 0.0;
   state.impactShock = 0.0;
   state.cutFlash = 0.0;
+  setImaxExpanded(false);
   uiCache.audioCueIdx = -1;
   audio?.resetCinemaLayerCues?.();
   setScreenMistOpacity(0.0);
@@ -2339,10 +2515,33 @@ function bindEvents() {
   bindClick('btnLetterbox', () => {
     state.letterbox = !state.letterbox;
     document.body.classList.toggle('letterbox-on', state.letterbox);
+    if (!state.letterbox) setImaxExpanded(false);
     const btn = document.getElementById('btnLetterbox');
     if (btn) btn.classList.toggle('is-active', state.letterbox);
     requestAnimationFrame(positionSkipButton);
   });
+
+  bindClick('btnSubtitles', () => {
+    state.subtitlesOn = !state.subtitlesOn;
+    syncSubtitlesBtn();
+    updateCinemaSubtitles();
+    showToast(
+      state.subtitlesOn
+        ? state.lang === 'en'
+          ? 'CC Subtitles ON'
+          : 'เปิดคำบรรยายภาพยนตร์ (CC)'
+        : state.lang === 'en'
+          ? 'CC Subtitles OFF'
+          : 'ปิดคำบรรยายภาพยนตร์ (CC)'
+    );
+  });
+
+  bindClick('btnFullscreen', () => {
+    toggleImaxFullscreen();
+  });
+
+  document.addEventListener('fullscreenchange', syncFullscreenBtn);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
 
   bindClick('btnJumpPortals', () => skipDirectlyToPortals());
   bindClick('btnReplayFlight', () => replayFullFlight());
@@ -2445,6 +2644,11 @@ function animateLoopInner(nowMs) {
   // PHASE 1: OPENING 1989 PAPER AIRPLANE PROLOGUE + STAGE 1 CLOUD DISSOLVE
   if (state.phase === 'paper_prologue') {
     state.prologueClock += dt;
+    setImaxExpanded(false);
+    updateImaxOpeningCredit(state.prologueClock);
+    updateCinemaSubtitles();
+    audio?.setVacuumSilenceFactor?.(0.0);
+    audio?.updateDiamondHeartbeatAudio?.(t, 0.0);
     paperPrologue.update(dt, t);
 
     const voiceStillSpeaking = Boolean(audio?.isPrologueVoicePlaying?.());
@@ -2532,6 +2736,25 @@ function animateLoopInner(nowMs) {
     const u = Math.min(1.0, state.takeoffClock / Math.max(1.0, state.takeoffDuration));
     const takeoffData = camDirector.updateTakeoffFrame(u, t, dt);
 
+    // Hide opening 1989 credit & update synced cinema subtitles
+    updateImaxOpeningCredit(-1);
+    updateCinemaSubtitles();
+
+    // 1. Dynamic IMAX Aspect Ratio Shift: open 2.39:1 bars smoothly into full IMAX frame as laser punches into space!
+    setImaxExpanded(u >= 0.34);
+
+    // 2. One-Shot OGS Dome Firing Shockwave Trauma Shake
+    if (takeoffData.uplinkPower > 0.20 && !state.ogsShockTraumaFired) {
+      state.ogsShockTraumaFired = true;
+      camDirector?.addCameraTrauma?.(0.46);
+    }
+
+    // 3. Interstellar-style Vacuum Silence Low-Pass Filter Sweep crossing into LEO Vacuum (u: 0.445..0.520)
+    const vacWindow = clamp01((u - 0.445) / 0.075);
+    const vacBell = u >= 0.445 && u <= 0.520 ? Math.sin(vacWindow * Math.PI) : 0.0;
+    audio?.setVacuumSilenceFactor?.(vacBell);
+    audio?.updateDiamondHeartbeatAudio?.(t, 0.0);
+
     if (state.cutMistFade > 0.002) {
       state.cutMistFade = Math.max(0.0, state.cutMistFade - dt * 1.65);
     }
@@ -2606,21 +2829,21 @@ function animateLoopInner(nowMs) {
     //   Stages 3–4 -> LEO Gateway Satellite & ISS-Class Space Data Center
     //   Stage 5    -> 29.25° Grazing Optical Return Beam
     const lightFocusPos = u < 0.780 ? camDirector.currentLookPos : takeoffData.dronePos;
-
-    engine.updateActLighting({
-      dronePos: lightFocusPos,
-      sunsetStr: 1.0 - camSpace * 0.78,
-      auroraEnv: 0.0,
-      spaceMode: camSpace,
-      reentryHeat: takeoffData.reentryHeat,
-      darkFactor: camSpace * 0.24
-    });
+    const speedRampAberration =
+      takeoffData.takeoffStage === 'fso_uplink_ascent'
+        ? Math.sin(clamp01((u - 0.310) / 0.185) * Math.PI) * 0.72
+        : 0.0;
+    const aoLabMacroDof =
+      takeoffData.takeoffStage === 'adaptive_optics_pat' ? clamp01(takeoffData.aoPatPower * 0.85) : 0.0;
 
     engine.renderFrame({
       darkFactor: camSpace * 0.24,
       auroraEnv: 0.0,
       warmGrade: 0.12 + (1.0 - camSpace) * 0.88,
-      spaceMode: camSpace
+      spaceMode: camSpace,
+      aberration: speedRampAberration,
+      macroDof: aoLabMacroDof,
+      timeSec: t
     });
 
     if (u >= 1.0) {
@@ -2755,6 +2978,17 @@ function animateLoopInner(nowMs) {
 
   setImpactFlashOpacity(state.cutFlash);
   updateStoryUI(p, drone.getTelemetryState(), darkFactor, cinemaFrame);
+  updateImaxOpeningCredit(-1);
+  updateCinemaSubtitles();
+
+  // Dynamic IMAX Ratio Shift: stay full-frame through 5 Layers & Diamond Heart, gently re-frame at Portals
+  setImaxExpanded(p < 0.885);
+
+  // Sync Living Cardiac Lub-Dub Sub-Bass to the Brilliant-Cut Diamond Heart Showcase
+  const heartAudioEnv =
+    quinticEase(clamp01((p - 0.69) / 0.04)) * (1.0 - quinticEase(clamp01((p - 0.88) / 0.06)));
+  audio?.setVacuumSilenceFactor?.(0.0);
+  audio?.updateDiamondHeartbeatAudio?.(t, heartAudioEnv);
 
   engine.updateActLighting({
     dronePos: cinemaFrame.droneWorldPos,
@@ -2765,11 +2999,17 @@ function animateLoopInner(nowMs) {
     darkFactor: Math.max(darkFactor, upperSpaceMode * 0.45)
   });
 
+  const diamondMacroDof =
+    quinticEase(clamp01((p - 0.71) / 0.05)) * (1.0 - quinticEase(clamp01((p - 0.87) / 0.06)));
+
   engine.renderFrame({
     darkFactor: Math.max(darkFactor, upperSpaceMode * 0.35),
     auroraEnv: Math.max(auroraEnv, thermoAurora * 0.75),
     warmGrade: Math.max(sunsetStr, mesospherePlasma * 0.65),
-    spaceMode: upperSpaceMode
+    spaceMode: upperSpaceMode,
+    aberration: clamp01(mesospherePlasma * 0.78 + state.impactPulse * 0.88),
+    macroDof: diamondMacroDof * 0.85,
+    timeSec: t
   });
 
   if (window.__COERJ_KIOSK_MODE && p >= 0.995) {
