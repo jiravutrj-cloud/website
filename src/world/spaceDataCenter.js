@@ -1409,7 +1409,8 @@ function buildHollywoodCloudBreachSystem({
       const r = max(float(0.0001), length(d));
       const nTex = texture(cumulusTex, pUv.mul(3.4).add(vec2(uTime.mul(0.04), float(s * 0.37))));
       const rPerturb = r.add(nTex.g.sub(0.5).mul(0.028));
-      const band = exp(pow(rPerturb.sub(uRingRad), float(2.0)).mul(float(s === 0 ? -950.0 : -480.0)));
+      const rDiff = rPerturb.sub(uRingRad);
+      const band = exp(rDiff.mul(rDiff).mul(float(s === 0 ? -950.0 : -480.0)));
       const trail = smoothstep(uRingRad.sub(0.11), uRingRad, rPerturb).mul(
         tslRevSmooth(uRingRad, uRingRad.add(0.045), rPerturb)
       );
@@ -1445,7 +1446,7 @@ function buildHollywoodCloudBreachSystem({
     sMesh.renderOrder = 5;
     sMesh.frustumCulled = false;
     root.add(sMesh);
-    shockRings.push({ mesh: sMesh, mat: sMat, uRingRad, uRingAlpha, isTsl, lag: s * 0.16 });
+    shockRings.push({ mesh: sMesh, mat: sMat, uRingRad, uRingAlpha, isTsl: sIsTsl, lag: s * 0.16 });
   }
 
   // 18 Swirling 3D Cloud Wall Billows pushed radially outward around the circular vortex
