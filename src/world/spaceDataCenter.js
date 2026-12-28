@@ -2658,6 +2658,38 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const realEarthGlbHost = new THREE.Group();
   earthGroup.add(realEarthGlbHost);
 
+  // IMAX Solar Horizon Eclipse Flare peeking over Earth's sunlit Rayleigh limb during 360° orbit
+  const solarEclipseGroup = new THREE.Group();
+  const eclipseDir = MASTER_SUN_VEC.clone().setY(0.56).normalize();
+  solarEclipseGroup.position.copy(eclipseDir).multiplyScalar(earthRadius * 1.028);
+  earthGroup.add(solarEclipseGroup);
+
+  const solarEclipseStreakMat = new THREE.SpriteMaterial({
+    map: flareTex,
+    color: 0xfff0d4,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const solarEclipseStreak = new THREE.Sprite(solarEclipseStreakMat);
+  solarEclipseStreak.scale.set(220.0, 32.0, 1.0);
+  solarEclipseGroup.add(solarEclipseStreak);
+
+  const solarEclipseCoronaMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0xffd79e,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const solarEclipseCorona = new THREE.Sprite(solarEclipseCoronaMat);
+  solarEclipseCorona.scale.set(84.0, 84.0, 1.0);
+  solarEclipseGroup.add(solarEclipseCorona);
+
   // Grand IMAX Milky Way x Andromeda Galaxy Collision Backdrop + Volumetric Nebula Core Glow
   const galaxyGroup = new THREE.Group();
   galaxyGroup.position.set(-72.0, 224.0, -330.0);
@@ -3042,6 +3074,18 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       galaxyNebulaOuterMat.opacity = earthVis * 0.34 * nebBreath;
       galaxyNebulaMidMat.opacity = earthVis * 0.28 * nebBreath;
       galaxyNebulaCoreMat.opacity = earthVis * 0.46 * nebBreath;
+
+      // Animate IMAX Solar Horizon Eclipse Flare along Earth's curved Rayleigh atmosphere
+      const eclipsePulse = 0.88 + 0.12 * Math.sin(t * 2.2);
+      const eclipseBoost = earthVis * (0.48 + oPow * 0.46);
+      solarEclipseStreakMat.opacity = clamp01(eclipseBoost * 0.84 * eclipsePulse);
+      solarEclipseCoronaMat.opacity = clamp01(eclipseBoost * 0.56 * eclipsePulse);
+      solarEclipseStreak.scale.set(
+        (210.0 + oPow * 65.0) * eclipsePulse,
+        (28.0 + oPow * 8.0) * eclipsePulse,
+        1.0
+      );
+      solarEclipseCorona.scale.setScalar((78.0 + oPow * 22.0) * eclipsePulse);
 
       // Advance orbiting satellites smoothly around the curved Earth horizon
       for (let oi = 0; oi < orbitingSats.length; oi++) {
