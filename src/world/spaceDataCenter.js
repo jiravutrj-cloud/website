@@ -42,176 +42,16 @@ const ANCHORS = Object.freeze({
 });
 
 // ============================================================================
-// 1. DETERMINISTIC MATH, NOISE & FRAME-YIELD HELPERS
-// ============================================================================
-function clamp01(x) {
-  return Math.max(0.0, Math.min(1.0, Number.isFinite(x) ? x : 0.0));
-}
-
-function spaceHash2D(x, y) {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-  return n - Math.floor(n);
-}
-
-function spaceNoise2D(x, y) {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const ux = fx * fx * (3.0 - 2.0 * fx);
-  const uy = fy * fy * (3.0 - 2.0 * fy);
-  const a = spaceHash2D(ix, iy);
-  const b = spaceHash2D(ix + 1, iy);
-  const c = spaceHash2D(ix, iy + 1);
-  const d = spaceHash2D(ix + 1, iy + 1);
-  return a + (b - a) * ux + (c - a) * uy * (1.0 - ux) + (d - b) * ux * uy;
-}
-
-function spaceFbm2D(xIn, yIn, octaves = 4) {
-  let x = xIn;
-  let y = yIn;
-  let v = 0.0;
-  let amp = 0.52;
-  for (let i = 0; i < octaves; i++) {
-    v += spaceNoise2D(x, y) * amp;
-    const nx = x * 1.92 - y * 0.70 + 3.4;
-    const ny = x * 0.70 + y * 1.92 + 6.1;
-    x = nx;
-    y = ny;
-    amp *= 0.48;
-  }
-  return v;
-}
-
-function yieldNextFrame() {
-  return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => resolve());
-    } else {
-      setTimeout(resolve, 16);
-    }
-  });
-}
-
-// ============================================================================
-// 2. PRE-BAKED ZERO-STUTTER OPTICAL, SOLAR SDO & AEROSPACE TEXTURES
+// 3. ZERO-COMPILE-STALL SOFT RAYLEIGH HALO & FAST SDO ASTROPHYSICAL SUN
 // ============================================================================
 
 /**
- * Generates an axial-feathered laser beam sheath texture so standard
- * MeshBasicMaterial renders crisp white-hot vacuum laser cores with soft
- * endpoints and 0ms WGSL shader compilation stalls mid-flight.
+ * Builds a soft radial Rayleigh atmospheric horizon halo sprite (transparent
+ * center so it NEVER paints a flat blue circle over Earth 8K, 0ms WGSL compile).
  */
-function createLaserBeamSheathTex() {
-  const w = 32;
-  const h = 128;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0.00, 'rgba(255, 255, 255, 0.00)');
-  g.addColorStop(0.06, 'rgba(255, 255, 255, 0.92)');
-  g.addColorStop(0.50, 'rgba(255, 255, 255, 1.00)');
-  g.addColorStop(0.94, 'rgba(255, 255, 255, 0.92)');
-  g.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
- * Generates an IMAX Anamorphic Optical Aperture Flare for laser endpoints
- * and localized specular glints on TDRS dish & Space Data Center optical port.
- */
-function createAnamorphicApertureFlareTex() {
-  const cv = document.createElement('canvas');
-  cv.width = 256;
-  cv.height = 128;
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, 256, 128);
-
-  const hGrad = ctx.createLinearGradient(0, 64, 256, 64);
-  hGrad.addColorStop(0.00, 'rgba(56, 189, 248, 0.0)');
-  hGrad.addColorStop(0.24, 'rgba(125, 211, 252, 0.24)');
-  hGrad.addColorStop(0.46, 'rgba(224, 248, 255, 0.90)');
-  hGrad.addColorStop(0.50, 'rgba(255, 255, 255, 1.0)');
-  hGrad.addColorStop(0.54, 'rgba(224, 248, 255, 0.90)');
-  hGrad.addColorStop(0.76, 'rgba(125, 211, 252, 0.24)');
-  hGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.0)');
-  ctx.fillStyle = hGrad;
-  ctx.beginPath();
-  ctx.ellipse(128, 64, 122, 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  const cGrad = ctx.createRadialGradient(128, 64, 1, 128, 64, 30);
-  cGrad.addColorStop(0.00, 'rgba(255, 255, 255, 1.0)');
-  cGrad.addColorStop(0.28, 'rgba(186, 230, 253, 0.65)');
-  cGrad.addColorStop(0.70, 'rgba(56, 189, 248, 0.14)');
-  cGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.0)');
-  ctx.fillStyle = cGrad;
-  ctx.fillRect(0, 0, 256, 128);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
- * Pre-bakes a high-detail NASA SDO Photosphere Texture (5,770 K granulation,
- * active convection cells & dark magnetic sunspots) once at boot.
- */
-function createSdoSolarPhotosphereTex() {
-  const w = 256;
-  const h = 128;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
-
-  for (let y = 0; y < h; y++) {
-    const v = y / (h - 1);
-    const eqBelt = Math.max(0.0, 1.0 - Math.abs(v - 0.5) * 3.4);
-    for (let x = 0; x < w; x++) {
-      const u = x / (w - 1);
-      const ang = u * Math.PI * 2.0;
-      const sx = Math.cos(ang) * 2.4;
-      const sz = Math.sin(ang) * 2.4;
-
-      const macro = spaceFbm2D(sx * 2.1 + 3.2, v * 5.2 - 1.4 + sz * 0.7, 3);
-      const granule = spaceNoise2D(u * 26.0 + macro * 2.5, v * 13.0 - macro * 2.0);
-      const spotField = spaceFbm2D(sx * 1.4 - 4.1, v * 3.6 + 2.2, 3);
-      const spot = Math.max(0.0, (spotField - 0.68) / 0.18) * eqBelt;
-
-      const temp = clamp01(0.62 + (macro - 0.45) * 0.58 + (granule - 0.5) * 0.34 - spot * 0.75);
-      const idx = (y * w + x) * 4;
-      d[idx] = Math.min(255, Math.round(205 + temp * 50));
-      d[idx + 1] = Math.min(255, Math.round(115 + Math.pow(temp, 1.15) * 138));
-      d[idx + 2] = Math.min(255, Math.round(35 + Math.pow(temp, 1.85) * 208));
-      d[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
- * Generates a Restrained White-Gold Solar Corona Halo Texture (zero wide orange wash).
- */
-function createSolarCoronaHaloTex() {
-  const s = 256;
+function buildZeroStallRayleighLimb(earthRadius, isMobile) {
+  void isMobile;
+  const s = 512;
   const cv = document.createElement('canvas');
   cv.width = s;
   cv.height = s;
@@ -220,255 +60,40 @@ function createSolarCoronaHaloTex() {
   const cy = s * 0.5;
   ctx.clearRect(0, 0, s, s);
 
-  const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, s * 0.48);
-  g.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
-  g.addColorStop(0.16, 'rgba(255, 250, 232, 0.90)');
-  g.addColorStop(0.32, 'rgba(255, 214, 146, 0.42)');
-  g.addColorStop(0.58, 'rgba(255, 162, 74, 0.10)');
-  g.addColorStop(0.84, 'rgba(220, 118, 42, 0.02)');
-  g.addColorStop(1.00, 'rgba(220, 118, 42, 0.00)');
+  const g = ctx.createRadialGradient(cx, cy, s * 0.41, cx, cy, s * 0.50);
+  g.addColorStop(0.00, 'rgba(103, 200, 255, 0.00)');
+  g.addColorStop(0.28, 'rgba(125, 211, 252, 0.42)');
+  g.addColorStop(0.55, 'rgba(56, 152, 248, 0.24)');
+  g.addColorStop(0.82, 'rgba(30, 100, 232, 0.08)');
+  g.addColorStop(1.00, 'rgba(30, 100, 232, 0.00)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
 
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
-  return tex;
-}
 
-/**
- * Generates an IMAX Panavision Restrained Horizontal Anamorphic Solar Flare.
- */
-function createLaserOcularGlareTex() {
-  const w = 512;
-  const h = 128;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext('2d');
-  const cx = w * 0.5;
-  const cy = h * 0.5;
-  ctx.clearRect(0, 0, w, h);
-
-  const hGrad = ctx.createLinearGradient(0, cy, w, cy);
-  hGrad.addColorStop(0.00, 'rgba(180, 214, 255, 0.00)');
-  hGrad.addColorStop(0.16, 'rgba(255, 214, 152, 0.09)');
-  hGrad.addColorStop(0.38, 'rgba(255, 242, 214, 0.46)');
-  hGrad.addColorStop(0.47, 'rgba(255, 252, 242, 0.94)');
-  hGrad.addColorStop(0.50, 'rgba(255, 255, 255, 1.00)');
-  hGrad.addColorStop(0.53, 'rgba(255, 252, 242, 0.94)');
-  hGrad.addColorStop(0.62, 'rgba(255, 242, 214, 0.46)');
-  hGrad.addColorStop(0.84, 'rgba(255, 214, 152, 0.09)');
-  hGrad.addColorStop(1.00, 'rgba(180, 214, 255, 0.00)');
-  ctx.fillStyle = hGrad;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, w * 0.49, 1.4, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  const bGrad = ctx.createLinearGradient(w * 0.24, cy, w * 0.76, cy);
-  bGrad.addColorStop(0.00, 'rgba(255, 162, 68, 0.00)');
-  bGrad.addColorStop(0.36, 'rgba(255, 214, 148, 0.14)');
-  bGrad.addColorStop(0.50, 'rgba(255, 250, 238, 0.34)');
-  bGrad.addColorStop(0.64, 'rgba(255, 214, 148, 0.14)');
-  bGrad.addColorStop(1.00, 'rgba(255, 162, 68, 0.00)');
-  ctx.fillStyle = bGrad;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, w * 0.26, 4.4, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  const cGrad = ctx.createRadialGradient(cx, cy, 1, cx, cy, 24);
-  cGrad.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
-  cGrad.addColorStop(0.28, 'rgba(255, 250, 234, 0.74)');
-  cGrad.addColorStop(0.66, 'rgba(255, 206, 128, 0.12)');
-  cGrad.addColorStop(1.00, 'rgba(255, 148, 52, 0.00)');
-  ctx.fillStyle = cGrad;
-  ctx.fillRect(0, 0, w, h);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function createKaptonMliGoldMaps() {
-  const s = 128;
-  const colCv = document.createElement('canvas');
-  colCv.width = colCv.height = s;
-  const cCtx = colCv.getContext('2d');
-  const cImg = cCtx.createImageData(s, s);
-  for (let y = 0; y < s; y++) {
-    for (let x = 0; x < s; x++) {
-      const crinkle = Math.abs(spaceFbm2D(x * 0.16, y * 0.16, 3) * 2.0 - 1.0);
-      const idx = (y * s + x) * 4;
-      cImg.data[idx] = Math.round(188 + crinkle * 62);
-      cImg.data[idx + 1] = Math.round(132 + crinkle * 58);
-      cImg.data[idx + 2] = Math.round(28 + crinkle * 26);
-      cImg.data[idx + 3] = 255;
-    }
-  }
-  cCtx.putImageData(cImg, 0, 0);
-  const map = new THREE.CanvasTexture(colCv);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  return { map };
-}
-
-function createSolarCellMaps() {
-  const s = 128;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = s;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#0c1f44';
-  ctx.fillRect(0, 0, s, s);
-  ctx.strokeStyle = 'rgba(148, 197, 255, 0.34)';
-  ctx.lineWidth = 1.0;
-  for (let i = 0; i <= s; i += 16) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, s);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(s, i);
-    ctx.stroke();
-  }
-  const map = new THREE.CanvasTexture(cv);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(3, 1);
-  return { map };
-}
-
-function createAerospaceHullMaps() {
-  const s = 128;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = s;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#dce5f0';
-  ctx.fillRect(0, 0, s, s);
-  ctx.strokeStyle = 'rgba(71, 85, 105, 0.32)';
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i <= s; i += 32) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, s);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(s, i);
-    ctx.stroke();
-  }
-  const map = new THREE.CanvasTexture(cv);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  return { map };
-}
-
-function createEarthProceduralMaps() {
-  const w = 256;
-  const h = 128;
-  const aCv = document.createElement('canvas');
-  const cCv = document.createElement('canvas');
-  aCv.width = cCv.width = w;
-  aCv.height = cCv.height = h;
-  const aCtx = aCv.getContext('2d');
-  const cCtx = cCv.getContext('2d');
-  const aImg = aCtx.createImageData(w, h);
-  const cImg = cCtx.createImageData(w, h);
-
-  for (let y = 0; y < h; y++) {
-    const v = y / (h - 1);
-    const lat = Math.abs(v - 0.5) * 2.0;
-    for (let x = 0; x < w; x++) {
-      const u = x / (w - 1);
-      const n = spaceFbm2D(u * 6.5 + 1.4, v * 3.8 - 0.9, 3);
-      const land = n > 0.51;
-      const polar = lat > 0.78 - n * 0.14;
-      const idx = (y * w + x) * 4;
-
-      if (polar) {
-        aImg.data[idx] = 230;
-        aImg.data[idx + 1] = 240;
-        aImg.data[idx + 2] = 252;
-      } else if (land) {
-        const arid = clamp01((n - 0.51) * 4.2);
-        aImg.data[idx] = Math.round(52 + arid * 96);
-        aImg.data[idx + 1] = Math.round(88 + arid * 56);
-        aImg.data[idx + 2] = Math.round(58 + arid * 34);
-      } else {
-        const depth = clamp01((0.51 - n) * 4.0);
-        aImg.data[idx] = Math.round(12 + (1 - depth) * 20);
-        aImg.data[idx + 1] = Math.round(38 + (1 - depth) * 52);
-        aImg.data[idx + 2] = Math.round(88 + (1 - depth) * 76);
-      }
-      aImg.data[idx + 3] = 255;
-
-      const cl = spaceFbm2D(u * 9.5 - 3.2, v * 5.2 + 2.7, 3);
-      const clAlpha = clamp01((cl - 0.48) * 3.4);
-      cImg.data[idx] = 242;
-      cImg.data[idx + 1] = 248;
-      cImg.data[idx + 2] = 255;
-      cImg.data[idx + 3] = Math.round(clAlpha * 230);
-    }
-  }
-  aCtx.putImageData(aImg, 0, 0);
-  cCtx.putImageData(cImg, 0, 0);
-
-  const albedoTex = new THREE.CanvasTexture(aCv);
-  albedoTex.colorSpace = THREE.SRGBColorSpace;
-  const cloudTex = new THREE.CanvasTexture(cCv);
-  cloudTex.colorSpace = THREE.SRGBColorSpace;
-  return { albedoTex, cloudTex };
-}
-
-// ============================================================================
-// 3. ZERO-COMPILE-STALL DUAL RAYLEIGH SHELLS & FAST SDO ASTROPHYSICAL SUN
-// ============================================================================
-
-/**
- * Builds a perspective-exact crisp thin blue Rayleigh atmospheric limb using
- * dual BackSide MeshBasicMaterial shells (0ms WGSL compile stall, occluded cleanly
- * by Earth 8K's opaque sphere so only the razor-thin glowing horizon limb appears!).
- */
-function buildZeroStallRayleighLimb(earthRadius, isMobile) {
-  const segW = isMobile ? 32 : 48;
-  const segH = isMobile ? 20 : 32;
-
-  const innerMat = new THREE.MeshBasicMaterial({
-    color: 0x67c8ff,
+  const mat = new THREE.SpriteMaterial({
+    map: tex,
+    color: 0x93d5fc,
     transparent: true,
     opacity: 0.0,
-    side: THREE.BackSide,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
-  const innerShell = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.022, segW, segH),
-    innerMat
-  );
-
-  const outerMat = new THREE.MeshBasicMaterial({
-    color: 0x1e64e8,
-    transparent: true,
-    opacity: 0.0,
-    side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false
-  });
-  const outerShell = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.044, segW, segH),
-    outerMat
-  );
+  const haloSprite = new THREE.Sprite(mat);
+  const diameter = earthRadius * 2.18;
+  haloSprite.scale.set(diameter, diameter, 1.0);
 
   return {
-    innerShell,
-    outerShell,
+    haloSprite,
     setOpacity(vis) {
-      const v = clamp01(vis);
-      innerMat.opacity = v * 0.34;
-      outerMat.opacity = v * 0.18;
+      mat.opacity = clamp01(vis) * 0.85;
+    },
+    dispose() {
+      tex.dispose();
+      mat.dispose();
     }
   };
 }
@@ -1361,14 +986,19 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   const heroOgs = buildHeroOgsObservatory(hullMaps);
   groundGroup.add(heroOgs.stationGroup);
 
-  const fiberCurve = new THREE.CatmullRomCurve3([
+  // Split fiber routing so NOTHING ever pierces up through the OGS concrete deck floor:
+  //   1. Mountain trunk enters cleanly into the outer foundation rim (outside radius 18.8)
+  //   2. Deck conduit runs strictly above-floor from AO/PAT Lab directly into the OGS tower
+  const outerFiberCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-42.0, 6.2, 166.0),
-    new THREE.Vector3(-26.0, 8.6, 152.0),
-    new THREE.Vector3(-10.0, 12.2, 139.0),
-    new THREE.Vector3(4.2, 15.35, 131.0),
-    new THREE.Vector3(9.4, 15.45, 126.2),
-    new THREE.Vector3(3.2, 15.85, 123.4),
-    new THREE.Vector3(-2.5, 16.55, 121.0)
+    new THREE.Vector3(-28.0, 8.8, 151.0),
+    new THREE.Vector3(-19.0, 11.4, 141.5),
+    new THREE.Vector3(-13.8, 13.4, 134.8)
+  ]);
+  const deckFiberCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(9.4, 15.55, 126.2),
+    new THREE.Vector3(3.4, 15.85, 123.5),
+    new THREE.Vector3(-2.5, 16.25, 121.0)
   ]);
   const fiberMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color(1.4, 2.2, 2.6),
@@ -1377,11 +1007,16 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
-  const fiberTubeMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(fiberCurve, 40, 0.19, 8, false),
+  const outerFiberMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(outerFiberCurve, 28, 0.19, 8, false),
     fiberMat
   );
-  groundGroup.add(fiberTubeMesh);
+  const deckFiberMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(deckFiberCurve, 18, 0.17, 8, false),
+    fiberMat
+  );
+  groundGroup.add(outerFiberMesh);
+  groundGroup.add(deckFiberMesh);
 
   const fiberPacketCount = isMobile ? 5 : 10;
   const fiberPackets = [];
@@ -1395,9 +1030,14 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
       depthWrite: false
     });
     const sp = new THREE.Sprite(fMat);
-    sp.scale.set(2.0, 2.0, 1.0);
+    sp.scale.set(1.8, 1.8, 1.0);
     groundGroup.add(sp);
-    fiberPackets.push({ sp, mat: fMat, phase: i / fiberPacketCount });
+    fiberPackets.push({
+      sp,
+      mat: fMat,
+      phase: i / fiberPacketCount,
+      isDeck: i % 3 === 0
+    });
   }
 
   // --------------------------------------------------------------------------
@@ -1413,8 +1053,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     map: earthMaps.albedoTex,
     roughness: 0.72,
     metalness: 0.06,
-    transparent: true,
-    opacity: 0.0,
+    transparent: false,
     fog: false
   });
   const earthMesh = new THREE.Mesh(
@@ -1436,23 +1075,9 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
   );
   earthGroup.add(earthCloudMesh);
 
-  // Zero-Compile-Stall Dual BackSide Rayleigh Atmosphere Limb
+  // Zero-Compile-Stall Soft Rayleigh Atmosphere Horizon Halo
   const rayleighLimb = buildZeroStallRayleighLimb(earthRadius, isMobile);
-  earthGroup.add(rayleighLimb.innerShell);
-  earthGroup.add(rayleighLimb.outerShell);
-
-  // Delicate Cyan Optical Scatter diffusing softly across cloud tops below the blue limb
-  const cloudScatterMat = new THREE.SpriteMaterial({
-    map: glowTex,
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false
-  });
-  const cloudScatterSprite = new THREE.Sprite(cloudScatterMat);
-  cloudScatterSprite.position.set(6.0, 232.0, 36.0);
+  earthGroup.add(rayleighLimb.haloSprite);
   cloudScatterSprite.scale.set(68.0, 38.0, 1.0);
   earthGroup.add(cloudScatterSprite);
 
@@ -1816,12 +1441,13 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     spaceGroup.scale.setScalar(sf > 0.008 ? 1.0 : 0.0001);
 
     fiberMat.opacity = fPow * 0.90;
-    fiberTubeMesh.scale.setScalar(fPow > 0.01 ? 1.0 : 0.0001);
+    outerFiberMesh.scale.setScalar(fPow > 0.01 ? 1.0 : 0.0001);
+    deckFiberMesh.scale.setScalar(fPow > 0.01 ? 1.0 : 0.0001);
     for (let i = 0; i < fiberPackets.length; i++) {
       const fp = fiberPackets[i];
       if (fPow > 0.01) {
         const frac = (fp.phase + t * 0.42) % 1.0;
-        fiberCurve.getPointAt(frac, tmpFiberPos);
+        (fp.isDeck ? deckFiberCurve : outerFiberCurve).getPointAt(frac, tmpFiberPos);
         fp.sp.position.copy(tmpFiberPos);
         fp.mat.opacity = fPow * Math.sin(frac * Math.PI) * 0.95;
       } else {
@@ -1843,7 +1469,6 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     const earthVis = clamp01((camY - 112.0) / 28.0) * sf;
     earthGroup.scale.setScalar(earthVis > 0.008 ? 1.0 : 0.0001);
     earthGroup.position.y = -154.0 + earthVis * 30.0;
-    earthMat.opacity = earthVis;
     earthCloudMat.opacity = earthVis * 0.84;
     rayleighLimb.setOpacity(earthVis);
 
@@ -1931,7 +1556,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     disposed = true;
     try {
       astroSun.dispose();
-      [
+      rayleighLimb.dispose();
         beamSheathTex,
         flareTex,
         sdoSunTex,
