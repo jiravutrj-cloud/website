@@ -2832,9 +2832,9 @@ function buildDownlinkCloudBreachSystem({
       const r = max(float(0.0001), length(d));
       const dir2 = d.div(r);
 
-      const holeRad = float(0.006).add(uBreach.mul(float(0.095 * spec.holeMul)));
-      const pushField = exp(max(float(0.0), r.sub(holeRad)).mul(-9.2)).mul(uBreach);
-      const pushDist = pushField.mul(float(0.072 * spec.holeMul));
+      const holeRad = float(0.012).add(uBreach.mul(float(0.132 * spec.holeMul)));
+      const pushField = exp(max(float(0.0), r.sub(holeRad)).mul(-8.8)).mul(uBreach);
+      const pushDist = pushField.mul(float(0.078 * spec.holeMul));
       const dPushed = d.sub(dir2.mul(pushDist));
 
       const swirlAng = uBreach
@@ -2878,16 +2878,43 @@ function buildDownlinkCloudBreachSystem({
         : smoothstep(0.24, 0.72, baseNoise.add(rimPileup.mul(0.58)));
 
       const camDist = length(cameraPosition.sub(positionWorld));
-      const camSoft = smoothstep(2.4, 11.5, camDist);
+      const camSoft = smoothstep(3.2, 13.5, camDist);
 
-      const undersideCol = vec3(0.14, 0.24, 0.42);
-      const midShadowCol = vec3(0.42, 0.58, 0.78);
-      const sunlitTopCol = vec3(0.95, 0.96, 1.00);
+      // Rich twilight storm-cobalt cloud shading (eliminates blinding whiteout over PROGRAM title!)
+      const undersideCol = vec3(0.07, 0.15, 0.30);
+      const midShadowCol = vec3(0.22, 0.37, 0.58);
+      const sunlitTopCol = vec3(0.66, 0.78, 0.93);
 
       const baseLit = mix(
         mix(undersideCol, midShadowCol, float(spec.heightT)),
         sunlitTopCol,
-        clamp(float(spec.heightT * 0.72).add(float(1.0).sub(thick).mul(0.42)), 0.0, 1.0)
+        clamp(float(spec.heightT * 0.68).add(float(1.0).sub(thick).mul(0.36)), 0.0, 1.0)
+      );
+
+      const sunFacing = clamp(dot(dir2, vec2(0.84, -0.54)).mul(0.5).add(0.5), 0.0, 1.0);
+      const silverLining = vec3(0.92, 0.94, 0.98)
+        .mul(pow(max(float(0.0001), sunFacing), float(2.4)))
+        .mul(float(0.08 + spec.heightT * 0.14));
+
+      // Intense cyan-white Internal Multiple-Scattering strictly hugging the parted circular rim
+      const distFromEdge = max(float(0.0), rOrganic.sub(holeRad));
+      const innerLaserGlow = exp(distFromEdge.mul(-18.0))
+        .add(rimPileup.mul(0.58))
+        .mul(uBeamEnergy);
+      const laserScatterCol = mix(vec3(0.16, 0.68, 1.24), vec3(0.74, 0.94, 1.28), rimPileup)
+        .mul(innerLaserGlow)
+        .mul(float(0.52).add(float(1.0).sub(thick).mul(0.38)));
+
+      const finalCol = baseLit.add(silverLining).add(laserScatterCol);
+      const finalAlpha = clamp(
+        cloudCut
+          .mul(cavityMask)
+          .mul(horizonFade)
+          .mul(camSoft)
+          .mul(float(spec.dens))
+          .mul(uDeckVis),
+        0.0,
+        spec.isCirrus ? 0.42 : 0.72
       );
 
       const sunFacing = clamp(dot(dir2, vec2(0.84, -0.54)).mul(0.5).add(0.5), 0.0, 1.0);
@@ -3116,10 +3143,10 @@ function buildDownlinkCloudBreachSystem({
 
       const flashBell = Math.sin(br * Math.PI);
       const shimmer = 0.90 + 0.10 * Math.sin(t * 19.0);
-      breachGlowMat.opacity = vis * (0.24 + flashBell * 0.60) * shimmer;
-      breachGlowSprite.scale.set(28.0 + br * 26.0, 18.0 + br * 14.0, 1.0);
-      breachFlareMat.opacity = vis * flashBell * 0.72 * shimmer;
-      breachFlareSprite.scale.set(36.0 + br * 38.0, 5.5 + flashBell * 5.5, 1.0);
+      breachGlowMat.opacity = vis * (0.14 + flashBell * 0.30) * shimmer;
+      breachGlowSprite.scale.set(22.0 + br * 20.0, 14.0 + br * 10.0, 1.0);
+      breachFlareMat.opacity = vis * flashBell * 0.36 * shimmer;
+      breachFlareSprite.scale.set(28.0 + br * 28.0, 4.2 + flashBell * 3.8, 1.0);
     },
     dispose() {
       root.traverse((obj) => {
@@ -3900,9 +3927,9 @@ export function createEverestWorld({ scene, glowTex, state }) {
       smoother01((pC + 0.02) / 0.05) * (1.0 - smoother01((pC - 0.688) / 0.032));
     downlinkLaserBeam.update(t, downlinkBeamPow, Math.max(msEnv * 0.55, trShock * 0.95));
 
-    // Hollywood Volumetric Cloud-Breach Deck in Layer 5 Troposphere (circular 360° dispersion!)
+    // Hollywood Volumetric Cloud-Breach Deck in Layer 5 Troposphere (opens early so PROGRAM pops cleanly!)
     const tropoDeckVis =
-      smoother01((pC - 0.44) / 0.085) * (1.0 - smoother01((pC - 0.665) / 0.050));
+      smoother01((pC - 0.485) / 0.065) * (1.0 - smoother01((pC - 0.645) / 0.045));
     downlinkCloudBreach.update({
       t,
       p: pC,
