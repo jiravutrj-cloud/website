@@ -202,9 +202,9 @@ function smoothDampScalar(current, target, velRef, smoothTime, dt, maxSpeed = In
   velRef.v = (velRef.v - omega * temp) * exp;
   let out = clampedTarget + (change + temp) * exp;
 
-  if ((origTarget - current > 0.0) === (out > origTarget)) {
-    out = origTarget;
+  if (!Number.isFinite(out) || !Number.isFinite(velRef.v)) {
     velRef.v = 0.0;
+    return target;
   }
   return out;
 }
@@ -246,13 +246,15 @@ function smoothDampVec3(currentVec, targetVec, velVec, smoothTime, dt, maxSpeed 
   let oy = ty + (cy + tmpY) * exp;
   let oz = tz + (cz + tmpZ) * exp;
 
-  const origDx = targetVec.x - currentVec.x;
-  const origDy = targetVec.y - currentVec.y;
-  const origDz = targetVec.z - currentVec.z;
-  const outDx = ox - targetVec.x;
-  const outDy = oy - targetVec.y;
-  const outDz = oz - targetVec.z;
-  if (origDx * outDx + origDy * outDy + origDz * outDz > 0.0) {
+  // Critically-damped spring is naturally overshoot-free without snapping velocity to 0 on curved orbits!
+  if (
+    !Number.isFinite(ox) ||
+    !Number.isFinite(oy) ||
+    !Number.isFinite(oz) ||
+    !Number.isFinite(velVec.x) ||
+    !Number.isFinite(velVec.y) ||
+    !Number.isFinite(velVec.z)
+  ) {
     ox = targetVec.x;
     oy = targetVec.y;
     oz = targetVec.z;
@@ -401,7 +403,11 @@ export function createCameraDirector({
     floatAmp = 0.12
   }) {
     const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
-    if (!gyroInitialized) {
+    if (
+      !gyroInitialized ||
+      !Number.isFinite(currentCamPos.x) ||
+      !Number.isFinite(currentLookPos.x)
+    ) {
       resetGyroDynamics(targetPos, targetLook, targetFov, targetRoll);
       return;
     }
