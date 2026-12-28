@@ -6,13 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6B — 100% Complete Full File)
- * Build   : BUILD 19:97 (?v=20261228-2225)
- * Features: 1. Root-Cause Earth 8K Fix: strips any hidden Moon/satellite mesh
- *              bundled inside earth_8k.glb, auto-detects concentric opaque
- *              black-and-white Cloud Shells & converts luminance -> smooth alpha
- *              so deep sapphire oceans & continents shine vividly underneath!
- *           2. Nadir Earth-Facing TDRS Gateway Dishes (pointing down toward OGS)
- *           3. Parallel Independent GLB Attachment + Photorealistic 3D AO Lab
+ * Build   : BUILD 19:98 (?v=20261228-2255)
+ * Features: 1. Earth GLB Spherical & Texture Integrity Guard: rejects accidental
+ *              Blender Default Cubes / untextured planes so ZERO white wall can
+ *              ever slice through Space Data Center, guaranteeing vivid 770m
+ *              IMAX Earth + Swirling Cyclone Clouds!
+ *           2. Wave-1 Priority GLB Hydration (OGS + TDRS + Gateway-Core first)
+ *           3. Enhanced AO/PAT Lab Key Illumination + Nadir TDRS Dishes
  *           4. Restrained Hollywood IMAX 7-Element Solar Lens Flare
  *           5. Unified High-Energy 1,550 nm Optical Laser & Volumetric Cloud-Breach
  * ============================================================================
@@ -2108,9 +2108,9 @@ function buildAerospaceAoPatLab({ benchTex, mirrorTex, glowTex, beamSheathTex, h
   ceilingRing.position.y = 4.94;
   labGroup.add(ceilingRing);
 
-  // Interior Lab Key PointLight (illuminates metallic bench, gimbals & hex mirrors cleanly)
-  const labInteriorLight = new THREE.PointLight(0xd8eeff, 2.2, 14.0, 1.6);
-  labInteriorLight.position.set(0.4, 4.4, 1.6);
+  // Interior Lab Key PointLight (illuminates metallic bench, gimbals & 19-hex mirrors clearly)
+  const labInteriorLight = new THREE.PointLight(0xdff2ff, 3.2, 16.0, 1.5);
+  labInteriorLight.position.set(0.5, 4.3, 1.9);
   labGroup.add(labInteriorLight);
 
   // --------------------------------------------------------------------------
@@ -2394,7 +2394,7 @@ function buildAerospaceAoPatLab({ benchTex, mirrorTex, glowTex, beamSheathTex, h
 
       internalBeamMat.opacity = (0.14 + p * 0.72) * shimmer;
       spotMat.opacity = (0.20 + p * 0.68) * shimmer;
-      labInteriorLight.intensity = 1.9 + p * 1.1;
+      labInteriorLight.intensity = 2.9 + p * 1.4;
     }
   };
 }
@@ -2777,7 +2777,17 @@ async function attachExternalGlb({
         b.getSize(sz);
         b.getCenter(ct);
         const diam = Math.max(sz.x, sz.y, sz.z);
-        if (diam <= 1e-5) return;
+        const minAxis = Math.max(1e-5, Math.min(sz.x, sz.y, sz.z));
+        const posAttr = node.geometry.attributes && node.geometry.attributes.position;
+        const vertCount = posAttr ? posAttr.count : 0;
+
+        // STRICT SPHERICAL INTEGRITY GUARD:
+        // Instantly rejects Blender Default Cubes (24 verts), flat planes (4 verts),
+        // or elongated non-spherical geometry so a giant white box can NEVER cut through space!
+        if (diam <= 1e-5 || vertCount < 120 || diam / minAxis > 1.28) {
+          node.visible = false;
+          return;
+        }
 
         meshStats.push({
           node,
@@ -2787,7 +2797,10 @@ async function attachExternalGlb({
         });
       });
 
-      if (meshStats.length === 0) return null;
+      if (meshStats.length === 0) {
+        console.warn('[spaceDataCenter] earth_8k.glb contained no valid spherical Earth mesh -> keeping vivid IMAX Blue Marble Earth + Cyclones.');
+        return null;
+      }
 
       // Primary Earth = largest non-cloud sphere (or largest sphere overall)
       const nonClouds = meshStats.filter((m) => !m.isCloud);
@@ -2873,6 +2886,16 @@ async function attachExternalGlb({
           }
           m.needsUpdate = true;
         }
+      }
+
+      // Reject untextured / broken GLB exports that have neither a colored Earth surface nor valid clouds
+      const hasAnyValidMap = concentricKept.some((ms) => {
+        const mats = Array.isArray(ms.node.material) ? ms.node.material : [ms.node.material];
+        return mats.some((m) => Boolean(m && m.map));
+      });
+      if (!hasAnyValidMap) {
+        console.warn('[spaceDataCenter] earth_8k.glb has no surface texture -> keeping vivid IMAX Blue Marble Earth + Cyclones.');
+        return null;
       }
 
       // Scale strictly to the inner Earth surface diameter (or primary if cloud-only)
@@ -3128,8 +3151,8 @@ export function createSpaceDataCenter({ scene, camera, glowTex, state, onModelAt
 
   const earthPivot = new THREE.Group();
   earthPivot.position.copy(earthCenter);
-  // Tilt Earth so Asia / Thailand / Europe / Indian Ocean curvature greets the orbital camera
-  earthPivot.rotation.set(0.56, -1.85, -0.18);
+  // Tilt Earth so Asia / Thailand / India / Europe / Indian Ocean continents greet the orbital camera vividly
+  earthPivot.rotation.set(0.42, -1.52, -0.14);
   spaceGroup.add(earthPivot);
 
   const uOrbitalSunDir = uniform(ORBITAL_SUN_DIR.clone());
@@ -3380,114 +3403,124 @@ export function createSpaceDataCenter({ scene, camera, glowTex, state, onModelAt
   spaceGroup.add(returnBeam.group);
 
   // ==========================================================================
-  // PART C: PARALLEL INDEPENDENT ASYNC GLB HYDRATION (ZERO QUEUE BLOCKING!)
+  // PART C: TWO-WAVE PRIORITIZED ASYNC GLB HYDRATION
+  //   • Wave 1 (Immediate Hero Assets): OGS + TDRS Gateway + Space Data Center
+  //     load first so tdrs.glb is guaranteed ready before Stage 3 (00:31)!
+  //   • Wave 2 (Orbital Wingmen & 8K Earth): GOES-R + Landsat-8 + Earth 8K
   // ==========================================================================
   const gltfLoader = createSharedGltfLoader();
   const isDispFn = () => isDisposed;
 
-  const glbJobs = [];
-  if (manifest.gateway) {
-    glbJobs.push(
-      attachExternalGlb({
-        loader: gltfLoader,
-        url: manifest.gateway,
-        hostGroup: gatewayHost,
-        fallbackObj: gatewayFallback,
-        targetSize: Number(manifest.gatewaySize) || 22.0,
-        rotX: Number(manifest.gatewayRotX) || 0,
-        rotY: Number(manifest.gatewayRotY) || 0,
-        isMobile,
-        isDisposedFn: isDispFn,
-        onAttached: onModelAttached
-      })
-    );
-  }
-  if (manifest.dataCenter) {
-    glbJobs.push(
-      attachExternalGlb({
-        loader: gltfLoader,
-        url: manifest.dataCenter,
-        hostGroup: dataCenterHost,
-        fallbackObj: dataCenterFallback,
-        targetSize: Number(manifest.dataCenterSize) || 42.0,
-        centerOnBus: true,
-        isMobile,
-        isDisposedFn: isDispFn,
-        onAttached: onModelAttached
-      })
-    );
-  }
-  if (manifest.earth) {
-    glbJobs.push(
-      attachExternalGlb({
-        loader: gltfLoader,
-        url: manifest.earth,
-        hostGroup: earthGlbHost,
-        fallbackObj: [earthMesh, earthCloudMesh],
-        targetSize: earthDiam,
-        isEarthModel: true,
-        isMobile,
-        isDisposedFn: isDispFn,
-        onAttached: onModelAttached
-      })
-    );
-  }
-  if (manifest.ogs) {
-    glbJobs.push(
-      attachExternalGlb({
-        loader: gltfLoader,
-        url: manifest.ogs,
-        hostGroup: ogsHost,
-        fallbackObj: ogsFallback,
-        targetSize: Number(manifest.ogsSize) || 13.5,
-        rotY: Number(manifest.ogsRotY) || 0,
-        anchorBottom: true,
-        isMobile,
-        isDisposedFn: isDispFn,
-        onAttached: onModelAttached
-      })
-    );
-  }
-  if (manifest.relay) {
-    glbJobs.push(
-      attachExternalGlb({
-        loader: gltfLoader,
-        url: manifest.relay,
-        hostGroup: relay1Host,
-        fallbackObj: relay1Fallback,
-        targetSize: Number(manifest.relaySize) || 16.5,
-        isMobile,
-        isDisposedFn: isDispFn,
-        onAttached: onModelAttached
-      }),
-      attachExternalGlb({
-        loader: gltfLoader,
-        url: manifest.relay,
-        hostGroup: relay2Host,
-        fallbackObj: relay2Fallback,
-        targetSize: Number(manifest.relaySize) || 16.5,
-        rotY: Math.PI * 0.65,
-        isMobile,
-        isDisposedFn: isDispFn,
-        onAttached: onModelAttached
-      })
-    );
-  }
-  if (Array.isArray(manifest.orbiting) && manifest.orbiting[0]) {
-    glbJobs.push(
-      attachExternalGlb({
-        loader: gltfLoader,
-        url: manifest.orbiting[0],
-        hostGroup: patrolHost,
-        fallbackObj: patrolFallback,
-        targetSize: Number(manifest.orbitingSize) || 11.5,
-        isMobile,
-        isDisposedFn: isDispFn,
-        onAttached: onModelAttached
-      })
-    );
-  }
-  Promise.allSettled(glbJobs).catch(() => {});
+  (async () => {
+    const wave1 = [];
+    if (manifest.ogs) {
+      wave1.push(
+        attachExternalGlb({
+          loader: gltfLoader,
+          url: manifest.ogs,
+          hostGroup: ogsHost,
+          fallbackObj: ogsFallback,
+          targetSize: Number(manifest.ogsSize) || 13.5,
+          rotY: Number(manifest.ogsRotY) || 0,
+          anchorBottom: true,
+          isMobile,
+          isDisposedFn: isDispFn,
+          onAttached: onModelAttached
+        })
+      );
+    }
+    if (manifest.gateway) {
+      wave1.push(
+        attachExternalGlb({
+          loader: gltfLoader,
+          url: manifest.gateway,
+          hostGroup: gatewayHost,
+          fallbackObj: gatewayFallback,
+          targetSize: Number(manifest.gatewaySize) || 22.0,
+          rotX: Number(manifest.gatewayRotX) || 0,
+          rotY: Number(manifest.gatewayRotY) || 0,
+          isMobile,
+          isDisposedFn: isDispFn,
+          onAttached: onModelAttached
+        })
+      );
+    }
+    if (manifest.dataCenter) {
+      wave1.push(
+        attachExternalGlb({
+          loader: gltfLoader,
+          url: manifest.dataCenter,
+          hostGroup: dataCenterHost,
+          fallbackObj: dataCenterFallback,
+          targetSize: Number(manifest.dataCenterSize) || 42.0,
+          centerOnBus: true,
+          isMobile,
+          isDisposedFn: isDispFn,
+          onAttached: onModelAttached
+        })
+      );
+    }
+
+    await Promise.allSettled(wave1);
+    if (isDisposed) return;
+
+    const wave2 = [];
+    if (manifest.relay) {
+      wave2.push(
+        attachExternalGlb({
+          loader: gltfLoader,
+          url: manifest.relay,
+          hostGroup: relay1Host,
+          fallbackObj: relay1Fallback,
+          targetSize: Number(manifest.relaySize) || 16.5,
+          isMobile,
+          isDisposedFn: isDispFn,
+          onAttached: onModelAttached
+        }),
+        attachExternalGlb({
+          loader: gltfLoader,
+          url: manifest.relay,
+          hostGroup: relay2Host,
+          fallbackObj: relay2Fallback,
+          targetSize: Number(manifest.relaySize) || 16.5,
+          rotY: Math.PI * 0.65,
+          isMobile,
+          isDisposedFn: isDispFn,
+          onAttached: onModelAttached
+        })
+      );
+    }
+    if (Array.isArray(manifest.orbiting) && manifest.orbiting[0]) {
+      wave2.push(
+        attachExternalGlb({
+          loader: gltfLoader,
+          url: manifest.orbiting[0],
+          hostGroup: patrolHost,
+          fallbackObj: patrolFallback,
+          targetSize: Number(manifest.orbitingSize) || 11.5,
+          isMobile,
+          isDisposedFn: isDispFn,
+          onAttached: onModelAttached
+        })
+      );
+    }
+    if (manifest.earth) {
+      wave2.push(
+        attachExternalGlb({
+          loader: gltfLoader,
+          url: manifest.earth,
+          hostGroup: earthGlbHost,
+          fallbackObj: [earthMesh, earthCloudMesh],
+          targetSize: earthDiam,
+          isEarthModel: true,
+          isMobile,
+          isDisposedFn: isDispFn,
+          onAttached: onModelAttached
+        })
+      );
+    }
+    await Promise.allSettled(wave2);
+  })().catch(() => {});
 
   // Pre-allocated camera direction scratch vector (zero GC)
   const _camForward = new THREE.Vector3();
@@ -3552,7 +3585,7 @@ export function createSpaceDataCenter({ scene, camera, glowTex, state, onModelAt
     spaceGroup.scale.setScalar(spaceOn ? 1.0 : 0.0001);
 
     if (spaceOn) {
-      earthPivot.rotation.y = -1.85 + t * 0.0042;
+      earthPivot.rotation.y = -1.52 + t * 0.0042;
       earthCloudMesh.rotation.y = t * 0.0018;
       uCloudVis.value = spaceVis;
       if (!cloudTsl.isTsl) cloudTsl.mat.opacity = spaceVis * 0.68;
