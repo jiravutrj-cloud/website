@@ -540,6 +540,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const uPostTime = uniform(0.0);
   const uAberration = uniform(0.0);
   const uMacroDof = uniform(0.0);
+  const uSunGlare = uniform(0.0);
 
   if (!isMobileDevice && isWebGPU && activeSpec.enableBloom) {
     try {
@@ -585,6 +586,16 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         radialDirX.negate().mul(0.065)
       ).mul(fringePow).mul(float(0.35).add(clamp(luma, 0.0, 1.4)));
       graded = graded.add(chromaShift);
+
+      // Astrophysical Solar Ocular Dazzle & Thermal Radiance ("ร้อนเมื่ออยู่ใกล้ แสบตาเมื่อมอง")
+      const glareSq = uSunGlare.mul(uSunGlare);
+      const ocularVeil = vec3(0.24, 0.16, 0.07)
+        .mul(glareSq)
+        .mul(float(0.45).add(edgeMask.mul(0.55)));
+      const thermalHighlight = vec3(0.32, 0.24, 0.12)
+        .mul(glareSq)
+        .mul(smoothstep(0.65, 1.65, luma));
+      graded = graded.add(ocularVeil).add(thermalHighlight);
 
       const safeCol = max(vec3(0.0), graded);
       const softRoll = safeCol.div(
@@ -754,6 +765,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     spaceMode = 0.0,
     aberration = 0.0,
     macroDof = 0.0,
+    sunGlare = 0.0,
     timeSec = 0.0
   } = {}) {
     const nowPerf = performance.now();
@@ -788,14 +800,16 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         uPostTime.value = timeSec || nowPerf * 0.001;
         uAberration.value = Math.max(0.0, Math.min(1.0, Number(aberration) || 0.0));
         uMacroDof.value = Math.max(0.0, Math.min(1.0, Number(macroDof) || 0.0));
+        uSunGlare.value = Math.max(0.0, Math.min(1.0, Number(sunGlare) || 0.0));
 
         const spc = Math.max(0.0, Math.min(1.0, spaceMode));
+        const glareBoost = uSunGlare.value * uSunGlare.value;
         // Selective HDR Bloom: high threshold keeps daylight snow & white hulls crisp while
-        // HDR (>1.0) 1,550 nm Fresnel lasers, anamorphic flares & Diamond Heart fire glow richly!
-        bloomPass.threshold.value = 0.96 - darkFactor * 0.14 - spc * 0.04;
+        // HDR (>1.0) 1,550 nm Fresnel lasers, blistering Solar Photosphere & Diamond Heart glow richly!
+        bloomPass.threshold.value = 0.96 - darkFactor * 0.14 - spc * 0.04 - glareBoost * 0.10;
         bloomPass.strength.value = Math.min(
-          0.46,
-          0.20 + spc * 0.14 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06
+          0.62,
+          0.20 + spc * 0.14 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06 + glareBoost * 0.22
         );
         postProcessing.render();
         return;
