@@ -2335,6 +2335,802 @@ function createFeatheredSpindriftTex() {
 }
 
 // ============================================================================
+// 8B. HOLLYWOOD IMAX DOWNWARD HIGH-ENERGY DATA CENTER LASER & TROPOSPHERE
+//     VOLUMETRIC CLOUD-BREACH (IDENTICAL SYSTEM TO STAGE 3 UPLINK LASER)
+// ============================================================================
+const tslRevSmoothEverest = (lo, hi, x) => float(1.0).sub(smoothstep(lo, hi, x));
+
+function tileableCloudNoise2D(u, v, period, seed = 0.0) {
+  const x = u * period;
+  const y = v * period;
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3.0 - 2.0 * fx);
+  const uy = fy * fy * (3.0 - 2.0 * fy);
+  const x0 = ((ix % period) + period) % period;
+  const x1 = (x0 + 1) % period;
+  const y0 = ((iy % period) + period) % period;
+  const y1 = (y0 + 1) % period;
+  const a = hash2D(x0 + seed * 17.3, y0 + seed * 31.7);
+  const b = hash2D(x1 + seed * 17.3, y0 + seed * 31.7);
+  const c = hash2D(x0 + seed * 17.3, y1 + seed * 31.7);
+  const d = hash2D(x1 + seed * 17.3, y1 + seed * 31.7);
+  return a + (b - a) * ux + (c - a) * uy * (1.0 - ux) + (d - b) * ux * uy;
+}
+
+function createTroposphereCumulusTex(size = 384) {
+  const cv = document.createElement('canvas');
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+
+  const cellN = 8;
+  const cellPtsX = new Float32Array(cellN * cellN);
+  const cellPtsY = new Float32Array(cellN * cellN);
+  for (let cy = 0; cy < cellN; cy++) {
+    for (let cx = 0; cx < cellN; cx++) {
+      const ci = cy * cellN + cx;
+      cellPtsX[ci] = cx + 0.16 + hash2D(cx * 3.7 + 1.1, cy * 5.3 + 2.4) * 0.68;
+      cellPtsY[ci] = cy + 0.16 + hash2D(cx * 7.1 + 4.2, cy * 2.9 + 6.7) * 0.68;
+    }
+  }
+
+  for (let py = 0; py < size; py++) {
+    const v = py / size;
+    const wy = v * cellN;
+    const baseCy = Math.floor(wy);
+    for (let px = 0; px < size; px++) {
+      const u = px / size;
+      const wx = u * cellN;
+      const baseCx = Math.floor(wx);
+
+      let minDistSq = 4.0;
+      for (let oy = -1; oy <= 1; oy++) {
+        const cy = ((baseCy + oy) % cellN + cellN) % cellN;
+        for (let ox = -1; ox <= 1; ox++) {
+          const cx = ((baseCx + ox) % cellN + cellN) % cellN;
+          const ci = cy * cellN + cx;
+          const dx = baseCx + ox + (cellPtsX[ci] - cx) - wx;
+          const dy = baseCy + oy + (cellPtsY[ci] - cy) - wy;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < minDistSq) minDistSq = dSq;
+        }
+      }
+      const worleyBillow = clamp01(1.0 - Math.sqrt(minDistSq) * 0.92);
+
+      const f1 = tileableCloudNoise2D(u, v, 5, 1.0);
+      const f2 = tileableCloudNoise2D(u, v, 11, 2.0);
+      const f3 = tileableCloudNoise2D(u, v, 23, 3.0);
+      const f4 = tileableCloudNoise2D(u, v, 47, 4.0);
+
+      const macroFbm = f1 * 0.50 + f2 * 0.30 + f3 * 0.14 + f4 * 0.06;
+      const fineWisps = f2 * 0.35 + f3 * 0.40 + f4 * 0.25;
+      const density = clamp01(macroFbm * 0.62 + worleyBillow * 0.46 - 0.14);
+      const thickness = clamp01(Math.pow(density, 1.25) * 0.78 + worleyBillow * 0.32);
+
+      const idx = (py * size + px) * 4;
+      d[idx] = Math.round(density * 255);
+      d[idx + 1] = Math.round(fineWisps * 255);
+      d[idx + 2] = Math.round(thickness * 255);
+      d[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createTroposphereBillowTex() {
+  const s = 192;
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(s, s);
+  const d = img.data;
+  for (let y = 0; y < s; y++) {
+    const ny = (y / (s - 1)) * 2.0 - 1.0;
+    for (let x = 0; x < s; x++) {
+      const nx = (x / (s - 1)) * 2.0 - 1.0;
+      const r = Math.hypot(nx, ny);
+      const radial = Math.max(0.0, 1.0 - r);
+      const n1 = cpuFbm(nx * 2.8 + 4.1, ny * 2.8 - 2.3, 4);
+      const n2 = cpuNoise(nx * 7.5 - 1.4, ny * 7.5 + 3.2);
+      const puff = clamp01(radial * radial * (0.42 + n1 * 0.95 + n2 * 0.25) * 1.35);
+      const shade = 216 + Math.round((0.5 - ny * 0.42 + n1 * 0.22) * 39);
+      const idx = (y * s + x) * 4;
+      d[idx] = Math.min(255, shade);
+      d[idx + 1] = Math.min(255, shade + 4);
+      d[idx + 2] = 255;
+      d[idx + 3] = Math.round(Math.pow(puff, 1.15) * 215);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createDownlinkAnamorphicTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 64;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, 256, 64);
+
+  const hg = ctx.createLinearGradient(0, 32, 256, 32);
+  hg.addColorStop(0.0, 'rgba(125,211,252,0.0)');
+  hg.addColorStop(0.25, 'rgba(125,211,252,0.34)');
+  hg.addColorStop(0.46, 'rgba(224,248,255,0.92)');
+  hg.addColorStop(0.50, 'rgba(255,255,255,1.0)');
+  hg.addColorStop(0.54, 'rgba(224,248,255,0.92)');
+  hg.addColorStop(0.75, 'rgba(125,211,252,0.34)');
+  hg.addColorStop(1.0, 'rgba(125,211,252,0.0)');
+  ctx.fillStyle = hg;
+  ctx.beginPath();
+  ctx.ellipse(128, 32, 124, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * High-Energy Downlink Optical Laser Shaft (Data Center -> 5 Atmosphere Layers -> Diamond Heart)
+ * Uses the exact same TSL HDR Plasma Core, Helical Fresnel Ionization Sheath,
+ * Atmospheric Rayleigh Scattering Cone (in Stratosphere/Troposphere) & Compression Shock Collars
+ * as the Stage 3 High-Energy Uplink Laser.
+ */
+function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false }) {
+  const startPos = evalGrazingPoint(0.20);
+  const endPos = evalGrazingPoint(0.994);
+  const dirVec = new THREE.Vector3().subVectors(endPos, startPos);
+  const totalLen = Math.max(0.1, dirVec.length());
+  const midPt = new THREE.Vector3().addVectors(startPos, endPos).multiplyScalar(0.5);
+  const normDir = dirVec.clone().normalize();
+  const beamQuat = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    normDir
+  );
+
+  const group = new THREE.Group();
+  group.visible = false;
+  group.scale.setScalar(0.0001);
+
+  const uTime = uniform(0.0);
+  const uPower = uniform(0.0);
+  const uSurge = uniform(0.0);
+
+  // 1. Incandescent TSL HDR Plasma Core
+  let coreMat;
+  let coreIsTsl = false;
+  try {
+    const pUv = uv();
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const fres = pow(max(float(0.0001), ndv), float(1.45));
+    const endFade = smoothstep(0.0, 0.03, pUv.y).mul(tslRevSmoothEverest(0.96, 1.0, pUv.y));
+
+    const waveFast = pow(
+      max(float(0.0001), sin(pUv.y.mul(58.0).sub(uTime.mul(36.0))).mul(0.5).add(0.5)),
+      float(3.2)
+    );
+    const waveShock = pow(
+      max(float(0.0001), sin(pUv.y.mul(18.0).sub(uTime.mul(18.0))).mul(0.5).add(0.5)),
+      float(4.5)
+    );
+
+    const coreCol = mix(
+      vec3(0.58, 0.92, 1.0),
+      vec3(1.0, 1.0, 1.0),
+      clamp(fres.mul(0.75).add(waveFast.mul(0.45)), 0.0, 1.0)
+    ).mul(float(2.75).add(waveFast.mul(1.25)).add(waveShock.mul(1.60)).add(uSurge.mul(1.15)));
+
+    coreMat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    coreMat.colorNode = coreCol;
+    coreMat.opacityNode = clamp(fres.mul(endFade).mul(uPower).mul(1.08), 0.0, 0.98);
+    coreIsTsl = true;
+  } catch (_) {
+    coreMat = new THREE.MeshBasicMaterial({
+      color: 0xe0f8ff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+  }
+  const coreMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.20, 0.16, totalLen, 14, 1, true),
+    coreMat
+  );
+  coreMesh.position.copy(midPt);
+  coreMesh.quaternion.copy(beamQuat);
+  coreMesh.renderOrder = 6;
+  coreMesh.frustumCulled = false;
+  group.add(coreMesh);
+
+  // 2. Volumetric Fresnel Helical Ionization Sheath (ZERO hard edge!)
+  let sheathMat;
+  let sheathIsTsl = false;
+  try {
+    const pUv = uv();
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const softEdge = pow(max(float(0.0001), ndv), float(2.85));
+    const endFade = smoothstep(0.0, 0.04, pUv.y).mul(tslRevSmoothEverest(0.95, 1.0, pUv.y));
+
+    const helixA = sin(pUv.x.mul(18.8495).add(pUv.y.mul(48.0)).sub(uTime.mul(26.0)))
+      .mul(0.5)
+      .add(0.5);
+    const helixB = sin(pUv.x.mul(-12.5663).add(pUv.y.mul(30.0)).sub(uTime.mul(19.0)))
+      .mul(0.5)
+      .add(0.5);
+    const energyStrands = pow(max(float(0.0001), helixA.mul(0.6).add(helixB.mul(0.4))), float(2.2));
+
+    const sheathCol = mix(
+      vec3(0.08, 0.56, 1.0),
+      vec3(0.68, 0.96, 1.0),
+      energyStrands
+    ).mul(float(1.40).add(energyStrands.mul(1.30)).add(uSurge.mul(0.85)));
+
+    sheathMat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    sheathMat.colorNode = sheathCol;
+    sheathMat.opacityNode = clamp(
+      softEdge.mul(float(0.28).add(energyStrands.mul(0.48))).mul(endFade).mul(uPower),
+      0.0,
+      0.74
+    );
+    sheathIsTsl = true;
+  } catch (_) {
+    sheathMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+  }
+  const sheathMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.84, 0.54, totalLen, 16, 1, true),
+    sheathMat
+  );
+  sheathMesh.position.copy(midPt);
+  sheathMesh.quaternion.copy(beamQuat);
+  sheathMesh.renderOrder = 6;
+  sheathMesh.frustumCulled = false;
+  group.add(sheathMesh);
+
+  // 3. Lower-Atmosphere Rayleigh Air-Scattering Cone (ignites in Stratosphere -> Troposphere!)
+  const airStartPt = evalGrazingPoint(0.72);
+  const airEndPt = evalGrazingPoint(0.992);
+  const airMidPt = new THREE.Vector3().addVectors(airStartPt, airEndPt).multiplyScalar(0.5);
+  const airLen = airStartPt.distanceTo(airEndPt);
+  let airConeMat;
+  let airConeIsTsl = false;
+  try {
+    const pUv = uv();
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const softRayleigh = pow(max(float(0.0001), ndv), float(2.5));
+    const altDensity = smoothstep(0.0, 0.35, pUv.y).mul(tslRevSmoothEverest(0.90, 1.0, pUv.y));
+    const turbPulse = sin(pUv.y.mul(20.0).sub(uTime.mul(14.0))).mul(0.14).add(0.86);
+
+    airConeMat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    airConeMat.colorNode = vec3(0.24, 0.76, 1.28).mul(turbPulse).mul(float(1.0).add(uSurge.mul(0.60)));
+    airConeMat.opacityNode = clamp(softRayleigh.mul(altDensity).mul(uPower).mul(0.30), 0.0, 0.40);
+    airConeIsTsl = true;
+  } catch (_) {
+    airConeMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+  }
+  const airConeMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.35, 1.05, airLen, 16, 1, true),
+    airConeMat
+  );
+  airConeMesh.position.copy(airMidPt);
+  airConeMesh.quaternion.copy(beamQuat);
+  airConeMesh.renderOrder = 5;
+  airConeMesh.frustumCulled = false;
+  group.add(airConeMesh);
+
+  // 4. Forward-Racing Photonic Compression Shock Collars plunging down the laser shaft
+  const collarCount = isMobile ? 3 : 5;
+  const collarGeo = new THREE.TorusGeometry(0.92, 0.050, 8, 28);
+  collarGeo.rotateX(Math.PI * 0.5);
+  const collars = [];
+  for (let c = 0; c < collarCount; c++) {
+    const cMat = new THREE.MeshBasicMaterial({
+      color: c % 2 === 0 ? 0xe0f8ff : 0x38bdf8,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const m = new THREE.Mesh(collarGeo, cMat);
+    m.quaternion.copy(beamQuat);
+    m.renderOrder = 7;
+    group.add(m);
+    collars.push({ mesh: m, mat: cMat, phase: c / collarCount });
+  }
+
+  // 5. High-Speed Energy Packets
+  const pktCount = isMobile ? 4 : 7;
+  const packets = [];
+  for (let i = 0; i < pktCount; i++) {
+    const pMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xe0f8ff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const sp = new THREE.Sprite(pMat);
+    sp.scale.setScalar(1.0 + (i % 3) * 0.34);
+    sp.renderOrder = 7;
+    group.add(sp);
+    packets.push({ sp, mat: pMat, phase: i / pktCount });
+  }
+
+  const endFlareMat = new THREE.SpriteMaterial({
+    map: flareTex,
+    color: 0xbae6fd,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const endFlare = new THREE.Sprite(endFlareMat);
+  endFlare.position.copy(endPos);
+  endFlare.scale.set(9.5, 2.2, 1.0);
+  endFlare.renderOrder = 7;
+  group.add(endFlare);
+
+  return {
+    group,
+    update(t, powVal, surgeVal = 0.0) {
+      const p = clamp01(powVal);
+      const s = clamp01(surgeVal);
+      const active = p > 0.008;
+      group.visible = active;
+      group.scale.setScalar(active ? 1.0 : 0.0001);
+      if (!active) return;
+
+      uTime.value = t;
+      uPower.value = p;
+      uSurge.value = s;
+
+      const shimmer = 0.92 + 0.08 * Math.sin(t * 22.0);
+      coreMesh.scale.set(1.0 + s * 0.32, 1.0, 1.0 + s * 0.32);
+      sheathMesh.scale.set(1.0 + s * 0.44, 1.0, 1.0 + s * 0.44);
+
+      if (!coreIsTsl) coreMat.opacity = p * 0.92 * shimmer;
+      if (!sheathIsTsl) sheathMat.opacity = p * 0.34 * shimmer;
+      if (!airConeIsTsl) airConeMat.opacity = p * 0.20 * shimmer;
+
+      for (let c = 0; c < collars.length; c++) {
+        const col = collars[c];
+        const f = (col.phase + t * 0.88) % 1.0;
+        col.mesh.position.lerpVectors(startPos, endPos, f);
+        const env = Math.sin(f * Math.PI);
+        const radSc = 0.58 + f * 0.58 + s * 0.42;
+        col.mesh.scale.set(radSc, 1.0, radSc);
+        col.mat.opacity = p * env * (0.40 + s * 0.36);
+      }
+
+      for (let i = 0; i < packets.length; i++) {
+        const pk = packets[i];
+        const f = (pk.phase + t * 1.12) % 1.0;
+        pk.sp.position.lerpVectors(startPos, endPos, f);
+        pk.mat.opacity = p * Math.sin(f * Math.PI) * (0.72 + s * 0.24);
+      }
+
+      endFlareMat.opacity = p * (0.65 + s * 0.25) * shimmer;
+    }
+  };
+}
+
+/**
+ * Hollywood IMAX Downward Troposphere Cloud-Breach System:
+ *   • Placed along the exact 29.25° Data Center Laser intersection in Layer 5
+ *     Troposphere (s = 0.865)
+ *   • Each horizontal Worley-FBM cumulus cloud slab is offset along GRAZING_RAY_DIR
+ *     so the 360° circular cavitation tunnel stays 100% concentric around the
+ *     diagonal high-energy laser beam across all 5 vertical cloud layers!
+ */
+function buildDownlinkCloudBreachSystem({
+  cumulusTex,
+  billowTex,
+  glowTex,
+  flareTex,
+  isMobile = false
+}) {
+  const breachCenter = evalGrazingPoint(0.865);
+  const root = new THREE.Group();
+  root.position.copy(breachCenter);
+  root.visible = false;
+  root.scale.setScalar(0.0001);
+
+  const uTime = uniform(0.0);
+  const uBreach = uniform(0.0);
+  const uBeamEnergy = uniform(0.0);
+  const uDeckVis = uniform(0.0);
+
+  // Align each horizontal cloud layer's center precisely to the 29.25° laser intersection at height dy
+  const slopeXPerY = GRAZING_RAY_DIR.x / GRAZING_RAY_DIR.y;
+  const slopeZPerY = GRAZING_RAY_DIR.z / GRAZING_RAY_DIR.y;
+
+  const layerSpecs = isMobile
+    ? [
+        { dy:  15.0, span: 255, heightT: 1.00, uvScale: 3.4, holeMul: 1.32, rot: 0.7, dens: 0.50, isCirrus: true },
+        { dy:   6.8, span: 235, heightT: 0.94, uvScale: 2.8, holeMul: 1.12, rot: 2.4, dens: 0.88, isCirrus: false },
+        { dy:   0.0, span: 225, heightT: 0.52, uvScale: 2.5, holeMul: 1.00, rot: 1.2, dens: 0.95, isCirrus: false },
+        { dy:  -6.8, span: 215, heightT: 0.08, uvScale: 2.3, holeMul: 0.90, rot: 0.3, dens: 0.88, isCirrus: false }
+      ]
+    : [
+        { dy:  16.5, span: 270, heightT: 1.00, uvScale: 3.6, holeMul: 1.38, rot: 0.75, dens: 0.48, isCirrus: true },
+        { dy:   8.2, span: 255, heightT: 1.00, uvScale: 3.1, holeMul: 1.20, rot: 4.10, dens: 0.84, isCirrus: false },
+        { dy:   4.1, span: 248, heightT: 0.82, uvScale: 2.9, holeMul: 1.10, rot: 3.05, dens: 0.92, isCirrus: false },
+        { dy:   0.0, span: 242, heightT: 0.54, uvScale: 2.6, holeMul: 1.02, rot: 2.00, dens: 0.97, isCirrus: false },
+        { dy:  -4.1, span: 235, heightT: 0.26, uvScale: 2.4, holeMul: 0.94, rot: 1.05, dens: 0.92, isCirrus: false },
+        { dy:  -8.2, span: 228, heightT: 0.00, uvScale: 2.2, holeMul: 0.86, rot: 0.15, dens: 0.84, isCirrus: false }
+      ];
+
+  const layerFallbackMats = [];
+
+  for (let i = 0; i < layerSpecs.length; i++) {
+    const spec = layerSpecs[i];
+    const geo = new THREE.PlaneGeometry(spec.span, spec.span, 1, 1);
+    geo.rotateX(-Math.PI * 0.5);
+
+    let mat;
+    let isTsl = false;
+    try {
+      const pUv = uv();
+      const d = pUv.sub(vec2(0.5, 0.5));
+      const r = max(float(0.0001), length(d));
+      const dir2 = d.div(r);
+
+      const holeRad = float(0.006).add(uBreach.mul(float(0.095 * spec.holeMul)));
+      const pushField = exp(max(float(0.0), r.sub(holeRad)).mul(-9.2)).mul(uBreach);
+      const pushDist = pushField.mul(float(0.072 * spec.holeMul));
+      const dPushed = d.sub(dir2.mul(pushDist));
+
+      const swirlAng = uBreach
+        .mul(float(spec.isCirrus ? -0.35 : -0.74))
+        .mul(exp(r.mul(-6.6)))
+        .add(float(spec.rot));
+      const cA = cos(swirlAng);
+      const sA = sin(swirlAng);
+      const dSwirl = vec2(
+        dPushed.x.mul(cA).sub(dPushed.y.mul(sA)),
+        dPushed.x.mul(sA).add(dPushed.y.mul(cA))
+      );
+
+      const drift = vec2(uTime.mul(-0.006), uTime.mul(0.0045));
+      const sampleUvA = dSwirl.mul(float(spec.uvScale)).add(vec2(0.5, 0.5)).add(drift);
+      const sampleUvB = dSwirl
+        .mul(float(spec.uvScale * 1.92))
+        .add(vec2(0.37, 0.71))
+        .sub(drift.mul(1.65));
+
+      const cAVal = texture(cumulusTex, sampleUvA);
+      const cBVal = texture(cumulusTex, sampleUvB);
+
+      const edgeWarp = cAVal.g
+        .sub(0.5)
+        .mul(0.034)
+        .add(cBVal.r.sub(0.5).mul(0.022));
+      const rOrganic = r.add(edgeWarp);
+
+      const cavityMask = smoothstep(holeRad.sub(0.015), holeRad.add(0.044), rOrganic);
+      const horizonFade = tslRevSmoothEverest(0.24, 0.48, r);
+
+      const rimDist = rOrganic.sub(holeRad.add(0.034));
+      const rimPileup = exp(rimDist.mul(rimDist).mul(-500.0)).mul(uBreach);
+
+      const baseNoise = cAVal.r.mul(0.68).add(cBVal.g.mul(0.32));
+      const thick = cAVal.b.mul(0.70).add(cBVal.r.mul(0.30));
+
+      const cloudCut = spec.isCirrus
+        ? smoothstep(0.38, 0.80, baseNoise.add(rimPileup.mul(0.45)))
+        : smoothstep(0.24, 0.72, baseNoise.add(rimPileup.mul(0.58)));
+
+      const camDist = length(cameraPosition.sub(positionWorld));
+      const camSoft = smoothstep(2.4, 11.5, camDist);
+
+      const undersideCol = vec3(0.14, 0.24, 0.42);
+      const midShadowCol = vec3(0.42, 0.58, 0.78);
+      const sunlitTopCol = vec3(0.95, 0.96, 1.00);
+
+      const baseLit = mix(
+        mix(undersideCol, midShadowCol, float(spec.heightT)),
+        sunlitTopCol,
+        clamp(float(spec.heightT * 0.72).add(float(1.0).sub(thick).mul(0.42)), 0.0, 1.0)
+      );
+
+      const sunFacing = clamp(dot(dir2, vec2(0.84, -0.54)).mul(0.5).add(0.5), 0.0, 1.0);
+      const silverLining = vec3(1.0, 0.94, 0.86)
+        .mul(pow(max(float(0.0001), sunFacing), float(2.2)))
+        .mul(float(0.10 + spec.heightT * 0.20));
+
+      // Intense cyan-white Internal Multiple-Scattering inside the circular cloud wall
+      const distFromEdge = max(float(0.0), rOrganic.sub(holeRad));
+      const innerLaserGlow = exp(distFromEdge.mul(-15.0))
+        .add(rimPileup.mul(0.80))
+        .mul(uBeamEnergy);
+      const laserScatterCol = mix(vec3(0.22, 0.78, 1.40), vec3(0.94, 0.99, 1.48), rimPileup)
+        .mul(innerLaserGlow)
+        .mul(float(0.74).add(float(1.0).sub(thick).mul(0.55)));
+
+      const finalCol = baseLit.add(silverLining).add(laserScatterCol);
+      const finalAlpha = clamp(
+        cloudCut
+          .mul(cavityMask)
+          .mul(horizonFade)
+          .mul(camSoft)
+          .mul(float(spec.dens))
+          .mul(uDeckVis),
+        0.0,
+        spec.isCirrus ? 0.54 : 0.84
+      );
+
+      mat = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        fog: false
+      });
+      mat.colorNode = finalCol;
+      mat.opacityNode = finalAlpha;
+      isTsl = true;
+    } catch (_) {
+      mat = new THREE.MeshBasicMaterial({
+        map: billowTex,
+        color: spec.heightT > 0.5 ? 0xeaf4ff : 0x5c7a9f,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        fog: false
+      });
+    }
+
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(spec.dy * slopeXPerY, spec.dy, spec.dy * slopeZPerY);
+    mesh.renderOrder = 3;
+    mesh.frustumCulled = false;
+    root.add(mesh);
+    if (!isTsl) layerFallbackMats.push({ mat, dens: spec.dens });
+  }
+
+  // 2 Expanding TSL Supersonic Condensation Shockwave Discs
+  const shockRings = [];
+  for (let s = 0; s < 2; s++) {
+    const sGeo = new THREE.PlaneGeometry(114.0, 114.0, 1, 1);
+    sGeo.rotateX(-Math.PI * 0.5);
+    const uRingRad = uniform(0.05);
+    const uRingAlpha = uniform(0.0);
+    let sMat;
+    let sIsTsl = false;
+    try {
+      const pUv = uv();
+      const d = pUv.sub(vec2(0.5, 0.5));
+      const r = max(float(0.0001), length(d));
+      const nTex = texture(cumulusTex, pUv.mul(3.4).add(vec2(uTime.mul(0.04), float(s * 0.37))));
+      const rPerturb = r.add(nTex.g.sub(0.5).mul(0.028));
+      const rDiff = rPerturb.sub(uRingRad);
+      const band = exp(rDiff.mul(rDiff).mul(float(s === 0 ? -920.0 : -460.0)));
+      const trail = smoothstep(uRingRad.sub(0.11), uRingRad, rPerturb).mul(
+        tslRevSmoothEverest(uRingRad, uRingRad.add(0.045), rPerturb)
+      );
+      const ringCol = mix(vec3(0.45, 0.88, 1.34), vec3(1.0, 1.0, 1.0), band);
+      sMat = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        fog: false
+      });
+      sMat.colorNode = ringCol.mul(1.25);
+      sMat.opacityNode = clamp(
+        band.mul(0.85).add(trail.mul(0.35)).mul(float(0.55).add(nTex.r.mul(0.65))).mul(uRingAlpha),
+        0.0,
+        0.86
+      );
+      sIsTsl = true;
+    } catch (_) {
+      sMat = new THREE.MeshBasicMaterial({
+        map: glowTex,
+        color: 0xbae6fd,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        fog: false
+      });
+    }
+    const sDy = s === 0 ? 1.8 : -3.2;
+    const sMesh = new THREE.Mesh(sGeo, sMat);
+    sMesh.position.set(sDy * slopeXPerY, sDy, sDy * slopeZPerY);
+    sMesh.renderOrder = 5;
+    sMesh.frustumCulled = false;
+    root.add(sMesh);
+    shockRings.push({ mesh: sMesh, mat: sMat, uRingRad, uRingAlpha, isTsl: sIsTsl, lag: s * 0.16 });
+  }
+
+  // 18 Swirling 3D Cloud Wall Billows pushed radially outward 360° around the piercing tunnel
+  const billowCount = isMobile ? 12 : 18;
+  const wallBillows = [];
+  for (let b = 0; b < billowCount; b++) {
+    const ang = (b / billowCount) * Math.PI * 2.0 + hash2D(b, 2.1) * 0.26;
+    const bMat = new THREE.SpriteMaterial({
+      map: billowTex,
+      color: b % 2 === 0 ? 0xcbeeff : 0xe8f4ff,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      fog: false
+    });
+    const sp = new THREE.Sprite(bMat);
+    const baseY = (hash2D(b, 5.7) - 0.5) * 14.0;
+    const baseSz = 15.0 + hash2D(b, 8.3) * 13.0;
+    sp.scale.set(baseSz * 1.45, baseSz * 0.85, 1.0);
+    sp.renderOrder = 4;
+    root.add(sp);
+    wallBillows.push({
+      sp,
+      mat: bMat,
+      ang,
+      baseY,
+      baseSz,
+      radBias: hash2D(b, 3.9) * 5.0,
+      swirlDir: b % 2 === 0 ? -1.0 : 1.0
+    });
+  }
+
+  const breachGlowMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const breachGlowSprite = new THREE.Sprite(breachGlowMat);
+  breachGlowSprite.scale.set(34.0, 22.0, 1.0);
+  breachGlowSprite.renderOrder = 5;
+  root.add(breachGlowSprite);
+
+  const breachFlareMat = new THREE.SpriteMaterial({
+    map: flareTex,
+    color: 0xe0f8ff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const breachFlareSprite = new THREE.Sprite(breachFlareMat);
+  breachFlareSprite.scale.set(48.0, 8.5, 1.0);
+  breachFlareSprite.renderOrder = 6;
+  root.add(breachFlareSprite);
+
+  return {
+    root,
+    update({ t, p, cameraPos, cloudBreach, deckVis }) {
+      const vis = clamp01(deckVis);
+      const active = vis > 0.008 && p < 0.72;
+      root.visible = active;
+      root.scale.setScalar(active ? 1.0 : 0.0001);
+      if (!active) return;
+
+      const br = clamp01(cloudBreach);
+      const beamEnergy = clamp01(0.55 + br * 0.85);
+      const camY = cameraPos ? cameraPos.y : breachCenter.y + 30.0;
+
+      uTime.value = t;
+      uBreach.value = br;
+      uBeamEnergy.value = beamEnergy;
+      uDeckVis.value = vis;
+
+      for (let i = 0; i < layerFallbackMats.length; i++) {
+        layerFallbackMats[i].mat.opacity = vis * layerFallbackMats[i].dens * 0.44 * (1.0 - br * 0.30);
+      }
+
+      for (let s = 0; s < shockRings.length; s++) {
+        const sr = shockRings[s];
+        const localP = clamp01((br - sr.lag) / Math.max(0.15, 1.0 - sr.lag));
+        const expandEase = 1.0 - Math.pow(1.0 - localP, 2.4);
+        const radUv = 0.035 + expandEase * 0.44;
+        const ringAlpha = Math.sin(localP * Math.PI) * vis * (s === 0 ? 0.86 : 0.64);
+        sr.uRingRad.value = radUv;
+        sr.uRingAlpha.value = ringAlpha;
+        if (!sr.isTsl) {
+          sr.mat.opacity = ringAlpha * 0.55;
+          sr.mesh.scale.setScalar(0.18 + expandEase * 1.15);
+        }
+      }
+
+      const ringRadiusBase = 8.0 + br * 23.0;
+      for (let b = 0; b < wallBillows.length; b++) {
+        const wb = wallBillows[b];
+        const a = wb.ang + br * 0.44 * wb.swirlDir + t * 0.06 * wb.swirlDir;
+        const rad = ringRadiusBase + wb.radBias * (0.65 + br * 0.65);
+        const curlDrop = -br * 4.8 * (wb.baseY <= 0 ? 1.0 : -0.42);
+        const localY = wb.baseY + curlDrop;
+        wb.sp.position.set(
+          localY * slopeXPerY + Math.cos(a) * rad,
+          localY,
+          localY * slopeZPerY + Math.sin(a) * rad
+        );
+        const scGrow = 1.0 + br * 0.55;
+        wb.sp.scale.set(wb.baseSz * 1.45 * scGrow, wb.baseSz * 0.85 * scGrow, 1.0);
+        const distY = Math.abs(camY - (breachCenter.y + localY));
+        const nearFade = clamp01((distY - 1.8) / 6.5);
+        wb.mat.opacity = vis * (0.20 + br * 0.44) * (0.45 + 0.55 * nearFade);
+      }
+
+      const flashBell = Math.sin(br * Math.PI);
+      const shimmer = 0.90 + 0.10 * Math.sin(t * 19.0);
+      breachGlowMat.opacity = vis * (0.24 + flashBell * 0.60) * shimmer;
+      breachGlowSprite.scale.set(28.0 + br * 26.0, 18.0 + br * 14.0, 1.0);
+      breachFlareMat.opacity = vis * flashBell * 0.72 * shimmer;
+      breachFlareSprite.scale.set(36.0 + br * 38.0, 5.5 + flashBell * 5.5, 1.0);
+    },
+    dispose() {
+      root.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      });
+    }
+  };
+}
+
+// ============================================================================
 // 9. CAMERA-CENTERED OPAQUE 5-LAYER ATMOSPHERIC & ALPINE SKY DOME
 //    (transparent: false, renderOrder: -100 -> NEVER cuts across terrain!)
 // ============================================================================
@@ -2633,6 +3429,26 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const atmoLayers3D = buildFiveAtmosphericLayers3D({ glowTex, spindriftTex, isMobile });
   everestGroup.add(atmoLayers3D.root);
 
+  // Hollywood IMAX Downward High-Energy Laser Shaft & Volumetric Cloud-Breach (Layer 5 Troposphere)
+  const tropoCumulusTex = createTroposphereCumulusTex(isMobile ? 256 : 384);
+  const tropoBillowTex = createTroposphereBillowTex();
+  const downlinkFlareTex = createDownlinkAnamorphicTex();
+  const downlinkLaserBeam = buildDownlinkHighEnergyBeam({
+    glowTex,
+    flareTex: downlinkFlareTex,
+    isMobile
+  });
+  everestGroup.add(downlinkLaserBeam.group);
+
+  const downlinkCloudBreach = buildDownlinkCloudBreachSystem({
+    cumulusTex: tropoCumulusTex,
+    billowTex: tropoBillowTex,
+    glowTex,
+    flareTex: downlinkFlareTex,
+    isMobile
+  });
+  everestGroup.add(downlinkCloudBreach.root);
+
   const paperGroup = createOrigamiPaperAirplane();
   paperGroup.scale.setScalar(0.0001);
   everestGroup.add(paperGroup);
@@ -2855,6 +3671,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
     syncTerrainOpacity(1.0);
     uHorizonColor.value.setRGB(0.68, 0.80, 0.93);
     atmoLayers3D.root.scale.setScalar(0.0001);
+    downlinkLaserBeam.update(t, 0.0, 0.0);
+    downlinkCloudBreach.update({ t, p: 0.0, cameraPos, cloudBreach: 0.0, deckVis: 0.0 });
     hideAllGlassTitles();
 
     uAtmoMode.value = 0.0;
@@ -2965,6 +3783,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
     blizzardStreaksInst.scale.setScalar(0.0001);
     blizzardStreakMat.opacity = 0.0;
     atmoLayers3D.root.scale.setScalar(0.0001);
+    downlinkLaserBeam.update(t, 0.0, 0.0);
+    downlinkCloudBreach.update({ t, p: 0.0, cameraPos, cloudBreach: 0.0, deckVis: 0.0 });
     hideAllGlassTitles();
 
     const camY = cameraPos ? cameraPos.y : 20.0;
@@ -2998,7 +3818,9 @@ export function createEverestWorld({ scene, glowTex, state }) {
     thermoAurora = null,
     mesospherePlasma = null,
     stratoOzone = null,
-    tropoCloud = null
+    tropoCloud = null,
+    tropoCloudBreach = null,
+    tropoCloudShock = null
   }) {
     const pC = clamp01(p);
     const thEnv =
@@ -3017,16 +3839,14 @@ export function createEverestWorld({ scene, glowTex, state }) {
       tropoCloud !== null
         ? clamp01(tropoCloud)
         : smoother01((pC - 0.535) / 0.055) * (1.0 - smoother01((pC - 0.695) / 0.045));
-
-    everestGroup.scale.setScalar(1.0);
-    if (cameraPos) skyDome.mesh.position.copy(cameraPos);
-    skyDome.mesh.scale.setScalar(1.0);
-
-    paperGroup.scale.setScalar(0.0001);
-    prologueCloudGroup.scale.setScalar(0.0001);
-    blizzardMistGroup.scale.setScalar(0.0001);
-    blizzardStreaksInst.scale.setScalar(0.0001);
-    blizzardStreakMat.opacity = 0.0;
+    const trBreach =
+      tropoCloudBreach !== null
+        ? clamp01(tropoCloudBreach)
+        : smoother01((pC - 0.515) / 0.135);
+    const trShock =
+      tropoCloudShock !== null
+        ? clamp01(tropoCloudShock)
+        : smoother01((pC - 0.555) / 0.045) * (1.0 - smoother01((pC - 0.625) / 0.055));
 
     // Mount Everest real terrain rises beneath the beam in Layer 4 Stratosphere & Layer 5 Troposphere
     // and dissolves smoothly via TSL Radial Aerial-Perspective Fade (ZERO horizon cut!)
@@ -3075,6 +3895,22 @@ export function createEverestWorld({ scene, glowTex, state }) {
       darkFactor
     });
 
+    // High-Energy Data Center Downlink Laser Shaft (active through all 5 layers until Diamond Impact!)
+    const downlinkBeamPow =
+      smoother01((pC + 0.02) / 0.05) * (1.0 - smoother01((pC - 0.688) / 0.032));
+    downlinkLaserBeam.update(t, downlinkBeamPow, Math.max(msEnv * 0.55, trShock * 0.95));
+
+    // Hollywood Volumetric Cloud-Breach Deck in Layer 5 Troposphere (circular 360° dispersion!)
+    const tropoDeckVis =
+      smoother01((pC - 0.44) / 0.085) * (1.0 - smoother01((pC - 0.665) / 0.050));
+    downlinkCloudBreach.update({
+      t,
+      p: pC,
+      cameraPos,
+      cloudBreach: trBreach,
+      deckVis: tropoDeckVis
+    });
+
     for (let i = 0; i < glassTitles.length; i++) {
       glassTitles[i].update({
         t,
@@ -3102,6 +3938,14 @@ export function createEverestWorld({ scene, glowTex, state }) {
       microDetailTex.dispose();
       spindriftTex.dispose();
       sunStarTex.dispose();
+      tropoCumulusTex.dispose();
+      tropoBillowTex.dispose();
+      downlinkFlareTex.dispose();
+      downlinkCloudBreach.dispose();
+      downlinkLaserBeam.group.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      });
       snowGeo.dispose();
       snowMat.dispose();
       blizzardStreakGeo.dispose();
