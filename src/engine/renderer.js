@@ -6,14 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — WebGPU Ultra Core & TSL Post-FX)
- * Build   : BUILD 19:82 (IMAX 70mm Zero-Bounce Pitch-Black Space Shadows, Subtle
- *           Blue Earthshine, High-Threshold Selective Bloom & Kodak 500T Halation)
- * Purpose : Proactive GO-Gate hardware & WebGPU tier detector for BOTH PC
- *           (Windows / macOS / Linux) and Smartphone / Tablet (iOS / iPadOS /
- *           Android), plus Three.js WebGPURenderer (automatic WebGL2 fallback),
- *           NASA High-Contrast Single-Sun Lighting Rig, Selective HDR TSL Bloom
- *           + Color Grading, GO-Gate Micro-Benchmark tuning, Runtime
- *           Auto-Governor, and safe Error Boundary.
+ * Build   : BUILD 19:82 (100% Full Clean Code — Pitch-Black Zero-Bounce Space
+ *           Shadows, Subtle Blue Earthshine, High-Threshold Selective Bloom,
+ *           Kodak Vision3 500T Halation, 70mm Film Grain & Restrained Solar Glare)
  * ============================================================================
  */
 
@@ -33,8 +28,7 @@ import {
   max,
   sin,
   fract,
-  clamp,
-  pow
+  clamp
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QUALITY_PROFILES } from '../config.js';
@@ -131,19 +125,12 @@ export function showEngineErrorBoundary(title, detail, lang = 'th', techReason =
 // 3. PROACTIVE PC + TABLET + SMARTPHONE WEBGPU TIER DETECTOR (AT GO GATE)
 // ============================================================================
 
-/**
- * Probes WebGPU adapter capabilities, GPU architecture/vendor, CPU cores,
- * device RAM, touch/form-factor (PC, Tablet/iPadOS, Smartphone) at the GO Gate
- * (zero permissions, non-blocking) to pick the ideal tier ('ultra' | 'high' | 'eco')
- * BEFORE the 3D journey begins.
- */
 export async function detectDevicePerformanceTier() {
   const ua = navigator.userAgent || '';
   const minSide = Math.min(window.innerWidth || 1024, window.innerHeight || 768);
   const maxSide = Math.max(window.innerWidth || 1024, window.innerHeight || 768);
   const touchPoints = Number(navigator.maxTouchPoints) || 0;
 
-  // Accurate device classification across Windows/macOS/Linux PC, iPadOS/Android Tablet, iPhone/Android Phone
   const isIPadOS = /Macintosh/i.test(ua) && touchPoints > 1;
   const isIPhone = /iPhone|iPod/i.test(ua);
   const isAndroid = /Android/i.test(ua);
@@ -165,7 +152,6 @@ export async function detectDevicePerformanceTier() {
   let maxTexDim = 4096;
   let maxBufferSize = 0;
 
-  // 1. Probe WebGPU Adapter info & hardware limits (PC Chrome/Edge/Safari & Modern Mobile WebGPU)
   if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
     try {
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -193,7 +179,6 @@ export async function detectDevicePerformanceTier() {
     } catch (_) {}
   }
 
-  // 2. Supplement GPU name via lightweight offscreen WebGL2 probe (especially useful on iOS/Android/Firefox)
   if (!gpuLabel) {
     try {
       const probeCanvas = document.createElement('canvas');
@@ -211,7 +196,6 @@ export async function detectDevicePerformanceTier() {
     } catch (_) {}
   }
 
-  // 3. Score hardware capability (0..100) tailored for BOTH PC and Smartphone/Tablet GPUs
   const gpuLow = gpuLabel.toLowerCase();
   if (/swiftshader|llvmpipe|software|basic render|angle.*warp|microsoft basic/i.test(gpuLow)) {
     isSoftwareGpu = true;
@@ -221,34 +205,24 @@ export async function detectDevicePerformanceTier() {
   if (hasWebGPU) score += 12;
   if (isSoftwareGpu) score -= 58;
 
-  // PC Discrete & Apple Silicon M-Series GPUs
   if (/apple\s*m[1-9]|rtx\s*[2-5]\d{3}|gtx\s*1[06]\d{2}|radeon\s*rx|arc\s*[ab]\d|radeon\s*[678]80m/i.test(gpuLow)) {
     score += 20;
-  }
-  // Smartphone & Tablet Flagship GPUs (Snapdragon Adreno 7xx/8xx, Samsung Xclipse, MediaTek Immortalis, Mali-G710+, Apple A16–A20)
-  else if (/adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(gpuLow)) {
+  } else if (/adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(gpuLow)) {
     score += 18;
-  }
-  // Generic Safari "Apple GPU" on modern iPhone / iPad (iOS masks exact chip name)
-  else if (/^apple\s*gpu$/i.test(gpuLow) || (isIPhone || isIPadOS)) {
+  } else if (/^apple\s*gpu$/i.test(gpuLow) || isIPhone || isIPadOS) {
     if (hasWebGPU && maxTexDim >= 8192) {
-      score += isIPadOS ? 18 : 16; // Modern iPhone/iPad with WebGPU -> HIGH or ULTRA
+      score += isIPadOS ? 18 : 16;
     } else if (dpr >= 3 && maxSide >= 812) {
-      score += 10; // Recent Retina iPhone on WebGL2 -> HIGH
+      score += 10;
     } else {
-      score -= 8; // Older iPhone -> ECO / HIGH
+      score -= 8;
     }
-  }
-  // Mid-Range PC & Mobile GPUs (Iris Xe, Radeon Vega/Pro, Adreno 640-690, Mali-G77/G78/G68/G610)
-  else if (/iris\s*xe|radeon\s*pro|radeon\s*vega|adreno\s*\(tm\)\s*6[4-9]\d|mali-g7[789]|mali-g6[18]\d/i.test(gpuLow)) {
+  } else if (/iris\s*xe|radeon\s*pro|radeon\s*vega|adreno\s*\(tm\)\s*6[4-9]\d|mali-g7[789]|mali-g6[18]\d/i.test(gpuLow)) {
     score += 6;
-  }
-  // Entry / Older Integrated PC & Budget Smartphone GPUs
-  else if (/intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(gpuLow)) {
+  } else if (/intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(gpuLow)) {
     score -= 22;
   }
 
-  // CPU & RAM scaling
   if (cores >= 8) score += 6;
   else if (cores <= 4) score -= 10;
 
@@ -262,10 +236,6 @@ export async function detectDevicePerformanceTier() {
 
   score = Math.max(5, Math.min(100, Math.round(score)));
 
-  // Tier Thresholds:
-  //   PC         : >= 76 -> ULTRA | 48..75 -> HIGH | < 48 -> ECO
-  //   Tablet     : >= 80 -> ULTRA | 50..79 -> HIGH | < 50 -> ECO
-  //   Smartphone : >= 84 -> ULTRA | 52..83 -> HIGH | < 52 -> ECO (thermal safety)
   let tier = 'high';
   const ultraThreshold = isSmartphone ? 84 : isTablet ? 80 : 76;
   const ecoThreshold = isSmartphone ? 52 : isTablet ? 50 : 48;
@@ -328,7 +298,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     : /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
       Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
-  // Resolve initial quality tier ('ultra' | 'high' | 'eco') from GO-Gate detector
   const normalizeTier = (tIn) => {
     if (tIn === 'eco' || tIn === 'high' || tIn === 'ultra') return tIn;
     return tIn === false ? 'high' : 'ultra';
@@ -347,7 +316,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         enableBloom: false,
         bloomStrength: 0.0,
         bloomRadius: 0.25,
-        bloomThreshold: 0.95
+        bloomThreshold: 0.96
       };
     }
     if (tier === 'high') {
@@ -359,11 +328,10 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         enableBloom: false,
         bloomStrength: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomStrength) || 0.0,
         bloomRadius: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomRadius) || 0.35,
-        bloomThreshold: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomThreshold) || 0.90
+        bloomThreshold: (QUALITY_PROFILES.high && QUALITY_PROFILES.high.bloomThreshold) || 0.92
       };
     }
     return {
-      // 2K QHD Crispness (2560x1440 = 3,686,400 px on PC | Retina 2K on Flagship Smartphones & Tablets)
       dprCap: isSmartphoneDevice
         ? 1.85
         : isMobileDevice
@@ -372,15 +340,13 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       maxPixels: isSmartphoneDevice ? 1850000 : isMobileDevice ? 2764800 : 3686400,
       shadowMapSize: isMobileDevice ? 1024 : 1536,
       enableShadows: !isSmartphoneDevice,
-      // Desktop PC Ultra gets Selective HDR TSL Bloom (triggers ONLY on HDR > 1.0 lasers & diamond fire)
       enableBloom: !isMobileDevice,
-      bloomStrength: 0.28,
-      bloomRadius: 0.46,
-      bloomThreshold: 0.94
+      bloomStrength: 0.24,
+      bloomRadius: 0.44,
+      bloomThreshold: 0.96
     };
   };
 
-  // Adaptive Pixel-Budget DPR Cap driven by the detected PC/Smartphone Tier
   const computeAdaptiveDpr = (w, h, tier) => {
     const spec = getTierSpec(tier);
     const rawDpr = window.devicePixelRatio || 1;
@@ -502,7 +468,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   scene.add(fillLight);
   scene.add(fillLight.target);
 
-  // Pre-allocated color & scratch vectors (zero per-frame GC allocations)
   const tmpFillOffset = new THREE.Vector3();
   const tmpSunCol = new THREE.Color();
   const tmpHemiSky = new THREE.Color();
@@ -530,7 +495,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const cFillAurora = new THREE.Color(0x34d399);
 
   // --------------------------------------------------------------------------
-  // 4C. TSL Post-Processing Graph (PC Desktop Ultra • Skipped on Mobile/High/Eco)
+  // 4C. TSL Post-Processing Graph (PC Desktop Ultra • Kodak Vision3 500T Look)
   // --------------------------------------------------------------------------
   let postProcessing = null;
   let bloomPass = null;
@@ -560,7 +525,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       const edgeDist = length(centeredUv);
       const edgeMask = smoothstep(0.28, 0.92, edgeDist);
 
-      // Soft Macro Lens Perimeter Focus (blends subtle optical bokeh halo around outer frame during close-ups)
+      // Soft Macro Lens Perimeter Focus
       const dofOuterGlow = bloomPass.rgb.mul(edgeMask.mul(uMacroDof).mul(0.55));
       const combined = sceneColor.rgb.add(bloomPass.rgb).add(dofOuterGlow);
       const luma = dot(combined, vec3(0.2126, 0.7152, 0.0722));
@@ -577,23 +542,25 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         vec3(-0.006, 0.014, 0.020).mul(uAuroraGrade).mul(float(1.0).sub(clamp(luma, 0.0, 1.0)))
       );
 
-      // Speed-Ramp & Mesosphere Edge Spectral Halation / Chromatic Fringe (zero extra texture fetch overhead!)
+      // Speed-Ramp & Mesosphere Edge Spectral Fringe
       const fringePow = edgeMask.mul(edgeMask).mul(uAberration);
       const radialDirX = clamp(pUv.x.sub(0.5).mul(2.0), -1.0, 1.0);
       const chromaShift = vec3(
         radialDirX.mul(0.055),
         float(-0.010),
         radialDirX.negate().mul(0.065)
-      ).mul(fringePow).mul(float(0.35).add(clamp(luma, 0.0, 1.4)));
+      )
+        .mul(fringePow)
+        .mul(float(0.35).add(clamp(luma, 0.0, 1.4)));
       graded = graded.add(chromaShift);
 
-      // Kodak Vision3 500T Optical Halation (delicate warm red-amber film-base glow strictly on HDR > 1.18 peaks)
+      // Kodak Vision3 500T Optical Halation strictly on high-intensity HDR peaks
       const bloomLuma = dot(bloomPass.rgb, vec3(0.2126, 0.7152, 0.0722));
       const halationMask = smoothstep(0.18, 0.95, bloomLuma);
       const kodakHalation = vec3(0.22, 0.075, 0.020).mul(halationMask).mul(bloomLuma);
       graded = graded.add(kodakHalation);
 
-      // Restrained Astrophysical Solar Ocular Radiance (preserves deep black shadow contrast!)
+      // Restrained Astrophysical Solar Ocular Radiance (preserves deep pitch-black shadows)
       const glareSq = uSunGlare.mul(uSunGlare);
       const ocularVeil = vec3(0.11, 0.085, 0.045)
         .mul(glareSq)
@@ -611,7 +578,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       const vig = float(1.0).sub(smoothstep(0.56, 1.28, edgeDist));
       let finalRgb = softRoll.mul(mix(float(0.84), float(1.0), vig));
 
-      // IMAX 70mm Organic Micro Film Grain (1.6% fine grain eliminates 8-bit sky banding!)
+      // IMAX 70mm Organic Micro Film Grain (1.6% fine grain eliminates 8-bit sky banding)
       const grainSeed = dot(
         pUv.add(vec2(fract(uPostTime.mul(0.73)), fract(uPostTime.mul(1.17)))),
         vec2(12.9898, 78.233)
@@ -671,10 +638,6 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     return activeSpec;
   }
 
-  /**
-   * Called after the GO-Gate warmup micro-benchmark measures real GPU frame ms
-   * on BOTH PC and Smartphone. Automatically steps down if frame time is high.
-   */
   function applyBenchmarkAdjustment(avgFrameMs) {
     if (!Number.isFinite(avgFrameMs) || avgFrameMs <= 0) return activeTier;
     const ultraLimit = isSmartphoneDevice ? 28.0 : 25.0;
@@ -692,7 +655,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 4E. Unified Single-Sun IMAX Act Lighting Controller (OGS -> Orbit -> Everest)
+  // 4E. Unified Single-Sun IMAX Act Lighting Controller (Pitch-Black Space Shadows)
   // --------------------------------------------------------------------------
   function updateActLighting({
     dronePos,
@@ -731,9 +694,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     tmpSunCol.lerp(cSunVacuum, spc * 0.96);
     tmpSunCol.lerp(cSunAurora, aur * 0.65);
     sunLight.color.copy(tmpSunCol);
-    // Keep sunLight.castShadow constant during playback (toggling castShadow mid-flight
-    // forces WebGPU r172 pipeline recompilation and stalls Android/Mobile GPUs at Layer 03->04!)
-    // Harsh NASA directional orbital sunlight tuned to avoid blowing out white station modules (00:17–00:19)
+    // Harsh directional orbital sunlight balanced to preserve white station hull details (00:17–00:19)
     sunLight.intensity =
       (1.85 + sunS * 0.35 + spc * 0.95) * (1.0 - dark * 0.56) + aur * 0.45;
 
@@ -754,40 +715,9 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     tmpFillCol.lerp(cFillPlasma, heat * 0.92);
     tmpFillCol.lerp(cFillAurora, aur * 0.75);
     fillLight.color.copy(tmpFillCol);
-    // Restrained nadir blue Earthshine (~0.36 in orbit) kissing only Earth-facing edges without lifting shadows
+    // Restrained nadir blue Earthshine (~0.36 in orbit) kissing only Earth-facing edges
     fillLight.intensity =
       0.52 * (1.0 - spc) + spc * 0.36 + heat * 1.45 + aur * 0.35;
-  }
-
-    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
-    tmpSunCol.lerp(cSunVacuum, spc * 0.96);
-    tmpSunCol.lerp(cSunAurora, aur * 0.65);
-    sunLight.color.copy(tmpSunCol);
-    // Keep sunLight.castShadow constant during playback (toggling castShadow mid-flight
-    // forces WebGPU r172 pipeline recompilation and stalls Android/Mobile GPUs at Layer 03->04!)
-    // NASA / IMAX High-Contrast Orbital Sunlight: blazing stark white key light on lit flank
-    sunLight.intensity =
-      (1.85 + sunS * 0.35 + spc * 1.80) * (1.0 - dark * 0.56) + aur * 0.45;
-
-    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
-    tmpHemiSky.lerp(cHemiSkySpace, spc);
-    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.72);
-    hemiLight.color.copy(tmpHemiSky);
-
-    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
-    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
-    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
-    hemiLight.groundColor.copy(tmpHemiGnd);
-    // Collapse vacuum ambient fill by 88% in space so unlit faces exhibit true NASA deep-space contrast
-    hemiLight.intensity =
-      (0.72 * (1.0 - spc * 0.88) + heat * 0.42) * (1.0 - dark * 0.40);
-
-    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
-    tmpFillCol.lerp(cFillPlasma, heat * 0.92);
-    tmpFillCol.lerp(cFillAurora, aur * 0.75);
-    fillLight.color.copy(tmpFillCol);
-    fillLight.intensity =
-      0.52 * (1.0 - spc * 0.45) + spc * 0.72 + heat * 1.45 + aur * 0.35;
   }
 
   // --------------------------------------------------------------------------
@@ -843,8 +773,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         const spc = Math.max(0.0, Math.min(1.0, spaceMode));
         const glareBoost = uSunGlare.value * uSunGlare.value;
         // High-Threshold Selective HDR Bloom in LEO Space (threshold 1.08):
-        // Prevents white space station hulls from blooming into glare (00:17–00:19) while
-        // keeping white-hot 1,550 nm laser cores (>3.0 HDR) & solar photosphere (>4.5 HDR) crisp!
+        // Prevents white station hulls from blowing out while keeping laser cores & solar core crisp!
         bloomPass.threshold.value = 0.96 + spc * 0.12 - darkFactor * 0.14 - glareBoost * 0.04;
         bloomPass.strength.value = Math.min(
           0.52,
