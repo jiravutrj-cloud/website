@@ -6,27 +6,50 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/audio/keynoteAudio.js (Module 9 of 10 — Pure 1,550 nm FSO
- *           Photonic Space Telecom & 24kHz Studio AI Voice Engine)
- * Build   : BUILD 19:67 (100% Full Clean Code — Restored ENGINE_CONFIG.WORKER_URL
- *           24kHz 'Sulafat' Gemini TTS + Continuous MP3 BGM from GO to Portals +
- *           Grounded Apple-Keynote Narration + Studio-Balanced Mix)
+ *           Photonic Space Telecom, IMAX 70mm Spatial Audio & 24kHz Studio AI
+ *           Voice Engine)
+ * Build   : BUILD 19:73 (100% Full Clean Code — Zero Placeholders:
+ *           24kHz Sulafat Gemini TTS via ENGINE_CONFIG.WORKER_URL +
+ *           Continuous MP3 Score + Auto-Ducking + Vacuum Silence Low-Pass
+ *           Filter Sweep + 3D Stereo Panning + Sub-Bass LFE Drops + Living
+ *           Cardiac Heartbeat Sub-Bass + Synced Subtitle Telemetry)
  * ============================================================================
  */
 
 import { ENGINE_CONFIG } from '../config.js';
 
-// Default continuous cinema score path (overridable via window.__COERJ_AUDIO_ASSETS.bgm)
+// ============================================================================
+// 1. CONTINUOUS APPLE KEYNOTE VOICE SCRIPTS (TH / EN) & BGM RESOLVER
+// ============================================================================
+
 const DEFAULT_BGM_URL = './src/audio/leberch-space-626368.mp3';
 
-// ============================================================================
-// 1. CONTINUOUS APPLE KEYNOTE VOICE SCRIPTS (TH / EN)
-// ============================================================================
+/**
+ * Resolves the continuous cinema MP3 score path from window globals or default.
+ */
+function resolveBgmUrl() {
+  try {
+    if (typeof window !== 'undefined') {
+      if (typeof window.__COERJ_BGM_URL === 'string' && window.__COERJ_BGM_URL.trim()) {
+        return window.__COERJ_BGM_URL.trim();
+      }
+      if (
+        window.__COERJ_AUDIO_ASSETS &&
+        typeof window.__COERJ_AUDIO_ASSETS.bgm === 'string' &&
+        window.__COERJ_AUDIO_ASSETS.bgm.trim()
+      ) {
+        return window.__COERJ_AUDIO_ASSETS.bgm.trim();
+      }
+    }
+  } catch (_) {}
+  return DEFAULT_BGM_URL;
+}
 
 // 1989 Opening Prologue Narration (Paper Airplane over Everest)
 const PROLOGUE_VOICE = {
   th: {
     file: '',
-    text: 'หลายปีมาแล้ว ตั้งแต่ปี หนึ่งพันเก้าร้อยแปดสิบเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
+    text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
     style:
       'World-class Apple Keynote opening film narrator, warm prestigious Thai female voice, intimate studio clarity, unhurried poetic cadence with quiet pride and cinematic resonance'
   },
@@ -39,17 +62,17 @@ const PROLOGUE_VOICE = {
 };
 
 // Unified Continuous Single-Flow Apple Keynote Narration
-// Grounded, prestigious medical phrasing flowing smoothly through to Spatial Portals
+// Flows seamlessly from Orbital Panorama -> 5 Atmospheric Layers -> Diamond Heart -> Portals
 const UNIFIED_CONTINUOUS_VOICE = {
   th: {
     file: '',
-    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคอวัยวะ และการปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลสมัยใหม่ ส่งต่อองค์ความรู้ทางการแพทย์ให้เข้าถึงได้ทุกที่ทุกเวลา สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ เอไอ สกิล แล็บ และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ',
+    text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ เอไอ สกิล แล็บ และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ',
     style:
       'World-class Apple Keynote world premiere presenter, warm charismatic Thai female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   },
   en: {
     file: '',
-    text: 'And today, in 2027, continuing our legacy as Thailand’s first, the light of medical knowledge connects forward, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and transplantation knowledge, uniting modern digital innovation to make medical insight accessible anytime, anywhere. Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding, practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences and continuing medical training programs. Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people. We invite you now to explore our Website, AI Skill Lab, and Academic Program right from this portal. Thank you.',
+    text: 'And today, in 2027, continuing our legacy as Thailand’s first, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and transplantation knowledge, blending modern digital technology so every learner can access it anytime, anywhere. Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding, practice communication and real-world clinical simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences and continuing medical training programs. Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people. We invite you now to explore our Website, AI Skill Lab, and Academic Program right from this portal. Thank you.',
     style:
       'World-class Apple Keynote world premiere presenter, warm charismatic female voice, seamless continuous studio flow, effortless natural breathing and inspiring emotional crescendo'
   }
@@ -73,20 +96,6 @@ function normalizeTtsPronunciation(rawText, lang = 'th') {
     .replace(/\b2\.0\b/g, 'สองจุดศูนย์');
 }
 
-function resolveBgmUrl() {
-  try {
-    if (typeof window !== 'undefined') {
-      if (window.__COERJ_AUDIO_ASSETS && typeof window.__COERJ_AUDIO_ASSETS.bgm === 'string' && window.__COERJ_AUDIO_ASSETS.bgm.trim()) {
-        return window.__COERJ_AUDIO_ASSETS.bgm.trim();
-      }
-      if (typeof window.__COERJ_BGM_URL === 'string' && window.__COERJ_BGM_URL.trim()) {
-        return window.__COERJ_BGM_URL.trim();
-      }
-    }
-  } catch (_) {}
-  return DEFAULT_BGM_URL;
-}
-
 // ============================================================================
 // 2. 24kHz PCM BASE64 TO WAV BLOB CONVERTER
 // ============================================================================
@@ -105,6 +114,7 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
       raw[i] = bin.charCodeAt(i);
     }
 
+    // If payload already includes a RIFF/WAVE header, return directly
     if (
       raw.length > 44 &&
       raw[0] === 0x52 &&
@@ -182,7 +192,7 @@ function createPhotonicNoiseBuffers(ac) {
 }
 
 // ============================================================================
-// 4. KEYNOTE AUDIO & PURE 1,550 NM FSO PHOTONIC SOUND ENGINE FACTORY
+// 4. KEYNOTE AUDIO & IMAX 70mm SPATIAL SOUND ENGINE FACTORY
 // ============================================================================
 export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let audioCtx = null;
@@ -200,12 +210,21 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   const audioCache = Object.create(null);
   const crossfadeTimers = [];
 
-  // Master Continuous Cinema BGM Audio File (plays from GO click all the way to Portals!)
+  // Master Continuous Cinema BGM Audio File (plays from GO click all the way to Portals)
   let bgmAudioEl = null;
   let bgmTargetVol = 0.0;
   let bgmFadeRaf = 0;
   let bgmFileActive = false;
   let orbitalScoreActive = false;
+
+  // IMAX Web Audio Spatial & Vacuum Silence Filter State
+  let bgmSourceNode = null;
+  let bgmFilterNode = null;
+  let bgmGraphConnected = false;
+  let bgmVacuumFactor = 0.0;
+  let activeVoicePhase = 'idle'; // 'idle' | 'prologue' | 'unified'
+  let ogsSubTriggered = false;
+  let lastHeartbeatIndex = -1;
 
   try {
     voiceAudioEl = new Audio();
@@ -216,6 +235,12 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
   try {
     bgmAudioEl = new Audio();
+    if (
+      typeof window !== 'undefined' &&
+      (window.location.protocol === 'https:' || window.location.protocol === 'http:')
+    ) {
+      bgmAudioEl.crossOrigin = 'anonymous';
+    }
     bgmAudioEl.playsInline = true;
     bgmAudioEl.loop = true;
     bgmAudioEl.preload = 'auto';
@@ -223,89 +248,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     bgmAudioEl.src = resolveBgmUrl();
   } catch (_) {
     bgmAudioEl = null;
-  }
-
-  function fadeMasterBgmVolume(targetVol, durationSec = 0.8) {
-    if (!bgmAudioEl) return;
-    bgmTargetVol = Math.max(0.0, Math.min(1.0, Number(targetVol) || 0.0));
-    if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
-
-    const startVol = bgmAudioEl.volume;
-    const startMs = performance.now();
-    const durMs = Math.max(60, (Number(durationSec) || 0.8) * 1000);
-
-    const stepFade = (nowMs) => {
-      if (!bgmAudioEl) return;
-      const frac = Math.min(1.0, (nowMs - startMs) / durMs);
-      const ease = frac * frac * (3.0 - 2.0 * frac);
-      bgmAudioEl.volume = Math.max(0.0, Math.min(1.0, startVol + (bgmTargetVol - startVol) * ease));
-      if (frac < 1.0) {
-        bgmFadeRaf = requestAnimationFrame(stepFade);
-      } else {
-        bgmFadeRaf = 0;
-        if (bgmTargetVol <= 0.002 && !bgmFileActive) {
-          try {
-            bgmAudioEl.pause();
-          } catch (_) {}
-        }
-      }
-    };
-    bgmFadeRaf = requestAnimationFrame(stepFade);
-  }
-
-  function startMasterCinemaBgm({ restart = false, ducked = false } = {}) {
-    if (!bgmAudioEl) return false;
-    try {
-      const rawBgmUrl = resolveBgmUrl();
-      if (!bgmAudioEl.src || bgmAudioEl.src.indexOf(rawBgmUrl.replace(/^\.\//, '')) === -1) {
-        bgmAudioEl.src = rawBgmUrl;
-      }
-      if (restart) {
-        try {
-          bgmAudioEl.currentTime = 0;
-        } catch (_) {}
-      }
-      bgmAudioEl.muted = false;
-      bgmFileActive = true;
-      state.bgmActive = true;
-      // Studio-balanced ducking: 0.16 under narration, 0.48 during musical breathing room
-      const goalVol = ducked ? 0.16 : 0.48;
-      const p = bgmAudioEl.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          fadeMasterBgmVolume(goalVol, restart ? 1.5 : 0.8);
-        }).catch((err) => {
-          console.warn('[keynoteAudio] Master BGM file play notice:', err);
-        });
-      } else {
-        fadeMasterBgmVolume(goalVol, restart ? 1.5 : 0.8);
-      }
-      notifyChange();
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function resumeMasterCinemaBgm() {
-    if (!bgmAudioEl) return;
-    startMasterCinemaBgm({ restart: false, ducked: Boolean(state.voicePlaying || prologuePlaying) });
-  }
-
-  function stopMasterCinemaBgm(fadeSec = 0.45, resetTime = false) {
-    bgmFileActive = false;
-    if (!bgmAudioEl) return;
-    fadeMasterBgmVolume(0.0, fadeSec);
-    if (resetTime) {
-      setTimeout(() => {
-        if (!bgmFileActive && bgmAudioEl) {
-          try {
-            bgmAudioEl.pause();
-            bgmAudioEl.currentTime = 0;
-          } catch (_) {}
-        }
-      }, Math.round(Math.max(0.08, fadeSec) * 1000) + 60);
-    }
   }
 
   function notifyChange() {
@@ -339,28 +281,165 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     }
   }
 
+  /**
+   * Routes the continuous MP3 score through a Web Audio BiquadFilterNode so we can
+   * perform an Interstellar-style Vacuum Silence low-pass filter sweep entering orbit.
+   */
+  function ensureBgmFilterGraph() {
+    if (bgmGraphConnected || !bgmAudioEl) return;
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+    try {
+      bgmSourceNode = ac.createMediaElementSource(bgmAudioEl);
+      bgmFilterNode = ac.createBiquadFilter();
+      bgmFilterNode.type = 'lowpass';
+      bgmFilterNode.frequency.setValueAtTime(20000, ac.currentTime);
+      bgmFilterNode.Q.value = 0.85;
+      bgmSourceNode.connect(bgmFilterNode);
+      bgmFilterNode.connect(ac.destination);
+      bgmGraphConnected = true;
+    } catch (_) {
+      bgmGraphConnected = false;
+    }
+  }
+
+  /**
+   * Interstellar-style Vacuum Silence Low-Pass Filter Sweep:
+   *   vac01 = 0 -> full crystalline cinema frequency range (20,000 Hz)
+   *   vac01 = 1 -> muffled deep-space vacuum hush (310 Hz) right before Earth 8K blooms
+   */
+  function setVacuumSilenceFactor(vac01 = 0.0) {
+    const v = Math.max(0.0, Math.min(1.0, Number(vac01) || 0.0));
+    bgmVacuumFactor = v;
+    if (bgmFilterNode && audioCtx && audioCtx.state === 'running') {
+      try {
+        const now = audioCtx.currentTime;
+        const targetFreq = 20000.0 * Math.pow(310.0 / 20000.0, v);
+        bgmFilterNode.frequency.setTargetAtTime(targetFreq, now, 0.14);
+      } catch (_) {}
+    } else if (bgmAudioEl && bgmFileActive && !bgmFadeRaf) {
+      const baseGoal = state.voicePlaying || prologuePlaying ? 0.16 : 0.48;
+      bgmAudioEl.volume = Math.max(0.04, baseGoal * (1.0 - v * 0.65));
+    }
+  }
+
+  function fadeMasterBgmVolume(targetVol, durationSec = 0.8) {
+    if (!bgmAudioEl) return;
+    bgmTargetVol = Math.max(0.0, Math.min(1.0, Number(targetVol) || 0.0));
+    if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
+
+    const startVol = bgmAudioEl.volume;
+    const startMs = performance.now();
+    const durMs = Math.max(60, (Number(durationSec) || 0.8) * 1000);
+
+    const stepFade = (nowMs) => {
+      if (!bgmAudioEl) return;
+      const frac = Math.min(1.0, (nowMs - startMs) / durMs);
+      const ease = frac * frac * (3.0 - 2.0 * frac);
+      const nextVol = startVol + (bgmTargetVol - startVol) * ease;
+      const vacFallbackAtten = bgmGraphConnected ? 1.0 : 1.0 - bgmVacuumFactor * 0.65;
+      bgmAudioEl.volume = Math.max(0.0, Math.min(1.0, nextVol * vacFallbackAtten));
+      if (frac < 1.0) {
+        bgmFadeRaf = requestAnimationFrame(stepFade);
+      } else {
+        bgmFadeRaf = 0;
+        if (bgmTargetVol <= 0.002 && !bgmFileActive) {
+          try {
+            bgmAudioEl.pause();
+          } catch (_) {}
+        }
+      }
+    };
+    bgmFadeRaf = requestAnimationFrame(stepFade);
+  }
+
+  function startMasterCinemaBgm({ restart = false, ducked = false } = {}) {
+    if (!bgmAudioEl) return false;
+    try {
+      ensureBgmFilterGraph();
+      const rawBgmUrl = resolveBgmUrl();
+      if (!bgmAudioEl.src || bgmAudioEl.src.indexOf(rawBgmUrl.replace(/^\.\//, '')) === -1) {
+        bgmAudioEl.src = rawBgmUrl;
+      }
+      if (restart) {
+        try {
+          bgmAudioEl.currentTime = 0;
+        } catch (_) {}
+      }
+      bgmAudioEl.muted = false;
+      bgmFileActive = true;
+      state.bgmActive = true;
+      // Balanced IMAX music bed: 0.16 beneath 24kHz Sulafat voice, 0.48 during pure cinema peaks
+      const goalVol = ducked ? 0.16 : 0.48;
+      const p = bgmAudioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          fadeMasterBgmVolume(goalVol, restart ? 1.4 : 0.75);
+        }).catch((err) => {
+          console.warn('[keynoteAudio] Master BGM play notice:', err);
+        });
+      } else {
+        fadeMasterBgmVolume(goalVol, restart ? 1.4 : 0.75);
+      }
+      notifyChange();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function resumeMasterCinemaBgm() {
+    if (!bgmAudioEl) return;
+    startMasterCinemaBgm({
+      restart: false,
+      ducked: Boolean(state.voicePlaying || prologuePlaying)
+    });
+  }
+
+  function stopMasterCinemaBgm(fadeSec = 0.45, resetTime = false) {
+    bgmFileActive = false;
+    if (!bgmAudioEl) return;
+    fadeMasterBgmVolume(0.0, fadeSec);
+    if (resetTime) {
+      setTimeout(() => {
+        if (!bgmFileActive && bgmAudioEl) {
+          try {
+            bgmAudioEl.pause();
+            bgmAudioEl.currentTime = 0;
+          } catch (_) {}
+        }
+      }, Math.round(Math.max(0.08, fadeSec) * 1000) + 60);
+    }
+  }
+
   function unlockAllAudioOnGesture() {
     ensureAudioCtx();
+    const ToneLib = window.Tone;
+    if (ToneLib && typeof ToneLib.start === 'function') {
+      try {
+        const tp = ToneLib.start();
+        if (tp && typeof tp.catch === 'function') tp.catch(() => {});
+      } catch (_) {}
+    }
+
     if (!voiceUnlocked && voiceAudioEl) {
       voiceUnlocked = true;
       try {
         voiceAudioEl.muted = true;
         if (ENGINE_CONFIG && ENGINE_CONFIG.SILENT_WAV) {
           voiceAudioEl.src = ENGINE_CONFIG.SILENT_WAV;
-          const vp = voiceAudioEl.play();
-          if (vp && typeof vp.then === 'function') {
-            vp.then(() => {
-              try {
-                voiceAudioEl.pause();
-                voiceAudioEl.currentTime = 0;
-              } catch (_) {}
-              voiceAudioEl.muted = false;
-            }).catch(() => {
-              voiceAudioEl.muted = false;
-            });
-          } else {
+        }
+        const vp = voiceAudioEl.play();
+        if (vp && typeof vp.then === 'function') {
+          vp.then(() => {
+            try {
+              voiceAudioEl.pause();
+              voiceAudioEl.currentTime = 0;
+            } catch (_) {}
             voiceAudioEl.muted = false;
-          }
+          }).catch(() => {
+            voiceAudioEl.muted = false;
+          });
         } else {
           voiceAudioEl.muted = false;
         }
@@ -373,7 +452,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4A. CONTINUOUS MASTER BGM FILE BRIDGES (GO -> PROLOGUE -> ORBITAL -> PORTALS)
+  // 4A. CONTINUOUS MASTER BGM BRIDGES (PROLOGUE -> ORBITAL -> EVEREST/PORTALS)
   // --------------------------------------------------------------------------
   async function startPrologueCinemaBed() {
     startMasterCinemaBgm({ restart: true, ducked: true });
@@ -405,12 +484,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (!bgmFileActive) startMasterCinemaBgm({ restart: false, ducked: false });
   }
 
-  function duckOrbitalScore(targetVol, rampSec = 0.45) {
-    if (!bgmFileActive) return;
-    const mapped = targetVol < 0.22 ? 0.16 : 0.48;
-    fadeMasterBgmVolume(mapped, rampSec);
-  }
-
   async function startKeynoteBgm(startVol = 0.001, rampSec = 1.2, goalVol = 0.24) {
     void startVol;
     void goalVol;
@@ -423,19 +496,13 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     notifyChange();
   }
 
-  function duckKeynoteBgm(targetVol = 0.11, rampSec = 0.4) {
-    if (!bgmFileActive) return;
-    const mapped = targetVol < 0.18 ? 0.16 : 0.46;
-    fadeMasterBgmVolume(mapped, rampSec);
-  }
-
   function stopKeynoteBgm(fadeSec = 0.55) {
     void fadeSec;
     state.bgmActive = false;
   }
 
   // --------------------------------------------------------------------------
-  // 4B. 24kHz STUDIO AI VOICE FETCHER (RESTORED GEMINI TTS 'Sulafat' WORKER)
+  // 4B. 24kHz STUDIO AI VOICE FETCHER (GEMINI TTS — SULAFAT VIA WORKER_URL)
   // --------------------------------------------------------------------------
   async function tryFetchStaticAudio(url) {
     try {
@@ -459,7 +526,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     if (seg.file && window.__COERJ_IS_REAL_HOST) {
       const localUrl = await tryFetchStaticAudio(
-        `./audio/${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER}`
+        `./audio/${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER || '1'}`
       );
       if (localUrl) {
         audioCache[key] = localUrl;
@@ -467,9 +534,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
     }
 
-    if (seg.file && ENGINE_CONFIG.REMOTE_AUDIO_BASE) {
+    if (seg.file && ENGINE_CONFIG && ENGINE_CONFIG.REMOTE_AUDIO_BASE) {
       const cdnUrl = await tryFetchStaticAudio(
-        `${ENGINE_CONFIG.REMOTE_AUDIO_BASE}${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER}`
+        `${ENGINE_CONFIG.REMOTE_AUDIO_BASE}${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER || '1'}`
       );
       if (cdnUrl) {
         audioCache[key] = cdnUrl;
@@ -477,7 +544,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
     }
 
-    if (!spokenText || !ENGINE_CONFIG.WORKER_URL) return '';
+    if (!spokenText || !ENGINE_CONFIG || !ENGINE_CONFIG.WORKER_URL) return '';
+
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
@@ -545,7 +613,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4B-PROLOGUE. 1989 PAPER AIRPLANE NARRATION & IMAX BLIZZARD WIND
+  // 4B-PROLOGUE. 1989 PAPER AIRPLANE NARRATION & BINAURAL BLIZZARD WIND
   // --------------------------------------------------------------------------
   function stopPrologueWindAudio(fadeSec = 0.55) {
     if (!prologueWindEngine) return;
@@ -562,6 +630,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         try {
           eng.src.stop();
           eng.src.disconnect();
+          if (eng.panner) eng.panner.disconnect();
           eng.master.disconnect();
         } catch (_) {}
       }, Math.round(sec * 1000) + 90);
@@ -581,7 +650,15 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       if (!prologueWindEngine) {
         const master = ac.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.connect(ac.destination);
+
+        const panner =
+          typeof ac.createStereoPanner === 'function' ? ac.createStereoPanner() : null;
+        if (panner) {
+          master.connect(panner);
+          panner.connect(ac.destination);
+        } else {
+          master.connect(ac.destination);
+        }
 
         const src = ac.createBufferSource();
         src.buffer = noiseBuffers.pinkBuf;
@@ -596,7 +673,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         filt.connect(master);
         src.start(now);
 
-        prologueWindEngine = { ctx: ac, master, src, filt };
+        prologueWindEngine = { ctx: ac, master, src, filt, panner };
       }
 
       const blz = Math.max(0.0, Math.min(1.0, blizzard01));
@@ -606,6 +683,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       prologueWindEngine.master.gain.setTargetAtTime(Math.max(0.0001, targetGain), now, 0.14);
       prologueWindEngine.filt.frequency.setTargetAtTime(targetFreq, now, 0.14);
+      if (prologueWindEngine.panner) {
+        // Gentle binaural stereo wind sweep across headphones as the paper airplane glides
+        prologueWindEngine.panner.pan.setTargetAtTime(
+          Math.sin(now * 0.65) * 0.48 * (0.4 + blz * 0.6),
+          now,
+          0.18
+        );
+      }
     } catch (_) {}
   }
 
@@ -644,6 +729,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       voiceUnlocked = true;
       prologuePlaying = true;
+      activeVoicePhase = 'prologue';
       state.voicePlaying = true;
       fadeMasterBgmVolume(0.16, 0.45);
       notifyChange();
@@ -652,6 +738,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       voiceAudioEl.onended = () => {
         if (voiceToken === myTok) {
           prologuePlaying = false;
+          activeVoicePhase = 'idle';
           state.voicePlaying = false;
           fadeMasterBgmVolume(0.48, 0.95);
           notifyChange();
@@ -661,6 +748,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       voiceAudioEl.onerror = () => {
         if (voiceToken === myTok) {
           prologuePlaying = false;
+          activeVoicePhase = 'idle';
           state.voicePlaying = false;
           fadeMasterBgmVolume(0.48, 0.85);
           notifyChange();
@@ -669,17 +757,19 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       return 'playing';
     } catch (_) {
       prologuePlaying = false;
+      activeVoicePhase = 'idle';
       if (typeof onBlocked === 'function') onBlocked();
       return 'blocked';
     }
   }
 
   // --------------------------------------------------------------------------
-  // 4C. SUBTLE PURE 1,550 NM FSO PHOTONIC LASER, AO & PLASMA SFX
+  // 4C. PURE 1,550 NM FSO PHOTONIC LASER, SPATIAL SFX & IMAX SUB-BASS LFE
   // --------------------------------------------------------------------------
   function stopDroneRotorSfx() {
     patLockTriggered = false;
     plasmaEntryTriggered = false;
+    ogsSubTriggered = false;
     if (!photonicEngine) return;
     const eng = photonicEngine;
     photonicEngine = null;
@@ -711,6 +801,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     patLockTriggered = false;
     plasmaEntryTriggered = false;
+    ogsSubTriggered = false;
 
     try {
       const now = ac.currentTime;
@@ -722,7 +813,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       const master = ac.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.linearRampToValueAtTime(0.48, now + 0.35);
+      master.gain.linearRampToValueAtTime(0.82, now + 0.35);
       master.connect(comp);
 
       const fiberOscA = ac.createOscillator();
@@ -736,11 +827,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       const fiberLfoDepth = ac.createGain();
       fiberLfo.type = 'sine';
       fiberLfo.frequency.setValueAtTime(4.2, now);
-      fiberLfoDepth.gain.setValueAtTime(0.006, now);
+      fiberLfoDepth.gain.setValueAtTime(0.008, now);
 
       const fiberFilter = ac.createBiquadFilter();
       fiberFilter.type = 'lowpass';
-      fiberFilter.frequency.setValueAtTime(1050, now);
+      fiberFilter.frequency.setValueAtTime(1150, now);
 
       const fiberGain = ac.createGain();
       fiberGain.gain.setValueAtTime(0.0001, now);
@@ -764,7 +855,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       const laserFilter = ac.createBiquadFilter();
       laserFilter.type = 'lowpass';
-      laserFilter.frequency.setValueAtTime(1250, now);
+      laserFilter.frequency.setValueAtTime(1400, now);
 
       const laserGain = ac.createGain();
       laserGain.gain.setValueAtTime(0.0001, now);
@@ -781,7 +872,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       const shimmerFilter = ac.createBiquadFilter();
       shimmerFilter.type = 'bandpass';
-      shimmerFilter.frequency.setValueAtTime(2600, now);
+      shimmerFilter.frequency.setValueAtTime(2800, now);
       shimmerFilter.Q.value = 2.6;
 
       const shimmerGain = ac.createGain();
@@ -844,11 +935,23 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       photonicEngine = {
         ctx: ac,
         master,
+        fiberOscA,
+        fiberOscB,
+        fiberLfo,
+        fiberFilter,
         fiberGain,
+        laserSubOsc,
+        laserMidOsc,
+        laserAirOsc,
+        laserFilter,
         laserGain,
+        shimmerFilter,
         shimmerGain,
+        flameLowFilter,
         flameLowGain,
+        flameCrackleFilter,
         flameCrackleGain,
+        alpineAirFilter,
         alpineAirGain,
         nodes
       };
@@ -862,6 +965,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     try {
       const now = ac.currentTime;
       const duck = state.voicePlaying ? 0.45 : 0.85;
+      const pans = [-0.42, 0.0, 0.42];
       [587.33, 880.0, 1479.98].forEach((hz, idx) => {
         const osc = ac.createOscillator();
         const g = ac.createGain();
@@ -872,11 +976,113 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         g.gain.linearRampToValueAtTime((0.024 / (1 + idx * 0.25)) * duck, st + 0.025);
         g.gain.exponentialRampToValueAtTime(0.0001, st + 0.95);
         osc.connect(g);
-        g.connect(ac.destination);
+        if (typeof ac.createStereoPanner === 'function') {
+          const p = ac.createStereoPanner();
+          p.pan.setValueAtTime(pans[idx] || 0, st);
+          g.connect(p);
+          p.connect(ac.destination);
+        } else {
+          g.connect(ac.destination);
+        }
         osc.start(st);
         osc.stop(st + 1.0);
       });
     } catch (_) {}
+  }
+
+  /**
+   * Velvety IMAX Theatrical Sub-Bass LFE Drop on clicking GO (safe 34–58 Hz warm sine).
+   */
+  function playImaxGoDropSfx() {
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const filt = ac.createBiquadFilter();
+      const g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(58, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 1.15);
+      filt.type = 'highpass';
+      filt.frequency.value = 30;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.20, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+      osc.connect(filt);
+      filt.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 1.4);
+    } catch (_) {}
+  }
+
+  /**
+   * Tight Sub-Bass Pressure Thump when the OGS Observatory Dome fires the 1,550 nm shockwave ring.
+   */
+  function playOgsIgnitionSubSfx() {
+    if (!state.audioOn) return;
+    const ac = ensureAudioCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const duck = state.voicePlaying ? 0.55 : 0.90;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(92, now);
+      osc.frequency.exponentialRampToValueAtTime(36, now + 0.72);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.18 * duck, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.90);
+    } catch (_) {}
+  }
+
+  /**
+   * Living Theatrical Cardiac Heartbeat Sub-Bass ("Lub-Dub") locked 1:1 to diamondPortal.js's
+   * `(t * 1.12) % 1.0` optical pulse cycle so viewers feel the Diamond Heart alive.
+   */
+  function updateDiamondHeartbeatAudio(tSec, active01 = 0.0) {
+    const act = Math.max(0.0, Math.min(1.0, Number(active01) || 0.0));
+    if (!state.audioOn || act <= 0.08) {
+      lastHeartbeatIndex = -1;
+      return;
+    }
+    const ac = ensureAudioCtx();
+    if (!ac || ac.state !== 'running') return;
+
+    const cycleNum = Math.floor((tSec || 0) * 1.12);
+    const phase = ((tSec || 0) * 1.12) % 1.0;
+    if (phase >= 0.12 && phase < 0.24 && cycleNum !== lastHeartbeatIndex) {
+      lastHeartbeatIndex = cycleNum;
+      try {
+        const now = ac.currentTime;
+        const duck = (state.voicePlaying ? 0.52 : 0.90) * act;
+        // Lub (0ms) + Dub (+155ms)
+        [
+          { delay: 0.0, f0: 66, f1: 38, amp: 0.16 * duck, dur: 0.22 },
+          { delay: 0.155, f0: 56, f1: 35, amp: 0.11 * duck, dur: 0.20 }
+        ].forEach((b) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          const st = now + b.delay;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(b.f0, st);
+          osc.frequency.exponentialRampToValueAtTime(b.f1, st + b.dur);
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.linearRampToValueAtTime(b.amp, st + 0.022);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + b.dur + 0.04);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(st);
+          osc.stop(st + b.dur + 0.06);
+        });
+      } catch (_) {}
+    }
   }
 
   function playSonicBoomSfx() {
@@ -892,7 +1098,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       sub.frequency.setValueAtTime(110, now);
       sub.frequency.exponentialRampToValueAtTime(44, now + 0.85);
       subG.gain.setValueAtTime(0.0001, now);
-      subG.gain.linearRampToValueAtTime(0.11 * duck, now + 0.14);
+      subG.gain.linearRampToValueAtTime(0.12 * duck, now + 0.14);
       subG.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
       sub.connect(subG);
       subG.connect(ac.destination);
@@ -917,38 +1123,70 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       const now = ac.currentTime;
 
       const fPow = Math.max(0.0, Math.min(1.0, takeoffData.fiberPower || 0.0));
-      const aoPow = Math.max(0.0, Math.min(1.0, takeoffData.aoPatPower || takeoffData.modPower || 0.0));
+      const aoPow = Math.max(
+        0.0,
+        Math.min(1.0, takeoffData.aoPatPower || takeoffData.modPower || 0.0)
+      );
       const bPow = Math.max(0.0, Math.min(1.0, takeoffData.beaconPower || 0.0));
       const uPow = Math.max(0.0, Math.min(1.0, takeoffData.uplinkPower || 0.0));
       const oPow = Math.max(0.0, Math.min(1.0, takeoffData.oislPower || 0.0));
       const retPow = Math.max(0.0, Math.min(1.0, takeoffData.returnBeamPower || 0.0));
       const heat = Math.max(0.0, Math.min(1.0, takeoffData.reentryHeat || 0.0));
-      const cloud = Math.max(0.0, Math.min(1.0, takeoffData.cloudBreach || takeoffData.sonicShock || 0.0));
+      const cloud = Math.max(
+        0.0,
+        Math.min(1.0, takeoffData.cloudBreach || takeoffData.sonicShock || 0.0)
+      );
       const wind = Math.max(0.0, Math.min(1.0, takeoffData.snowWindIntensity || 0.0));
 
-      // Subtle studio-balanced photonic texture under the MP3 cinema score
-      const voiceDuck = state.voicePlaying ? 0.34 : 0.72;
-      photonicEngine.master.gain.setTargetAtTime(0.46 * voiceDuck, now, 0.20);
+      const voiceDuck = state.voicePlaying ? 0.36 : 0.85;
+      photonicEngine.master.gain.setTargetAtTime(0.82 * voiceDuck, now, 0.18);
 
       const groundOptics = Math.max(fPow * 0.72, aoPow);
-      photonicEngine.fiberGain.gain.setTargetAtTime(Math.max(0.0001, groundOptics * 0.015), now, 0.20);
+      photonicEngine.fiberGain.gain.setTargetAtTime(
+        Math.max(0.0001, groundOptics * 0.022),
+        now,
+        0.18
+      );
 
       const beamEnergy = Math.max(bPow * 0.45, uPow, oPow * 0.92, retPow * 0.78);
-      photonicEngine.laserGain.gain.setTargetAtTime(Math.max(0.0001, beamEnergy * 0.018), now, 0.22);
-      photonicEngine.shimmerGain.gain.setTargetAtTime(
-        Math.max(0.0001, (aoPow * 0.35 + beamEnergy * 0.85) * 0.014),
+      photonicEngine.laserGain.gain.setTargetAtTime(
+        Math.max(0.0001, beamEnergy * 0.026),
         now,
         0.20
       );
-      photonicEngine.flameLowGain.gain.setTargetAtTime(Math.max(0.0001, heat * 0.10), now, 0.18);
-      photonicEngine.flameCrackleGain.gain.setTargetAtTime(Math.max(0.0001, heat * 0.038), now, 0.16);
-      photonicEngine.alpineAirGain.gain.setTargetAtTime(Math.max(0.0001, wind * 0.022), now, 0.22);
+      photonicEngine.shimmerGain.gain.setTargetAtTime(
+        Math.max(0.0001, (aoPow * 0.35 + beamEnergy * 0.85) * 0.020),
+        now,
+        0.18
+      );
+      photonicEngine.flameLowGain.gain.setTargetAtTime(
+        Math.max(0.0001, heat * 0.13),
+        now,
+        0.16
+      );
+      photonicEngine.flameCrackleGain.gain.setTargetAtTime(
+        Math.max(0.0001, heat * 0.056),
+        now,
+        0.14
+      );
+      photonicEngine.alpineAirGain.gain.setTargetAtTime(
+        Math.max(0.0001, wind * 0.028),
+        now,
+        0.20
+      );
 
       if (bPow > 0.35 && !patLockTriggered) {
         patLockTriggered = true;
         playPatOpticalLockSfx();
       } else if (bPow < 0.02 && takeoffData.takeoffStage === 'fiber_backbone') {
         patLockTriggered = false;
+      }
+
+      if (uPow > 0.20 && !ogsSubTriggered) {
+        ogsSubTriggered = true;
+        playOgsIgnitionSubSfx();
+      } else if (uPow < 0.02 && takeoffData.takeoffStage === 'fiber_backbone') {
+        ogsSubTriggered = false;
       }
 
       if (cloud > 0.22 && !plasmaEntryTriggered) {
@@ -977,28 +1215,28 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         return;
       }
 
-      const voiceDuck = state.voicePlaying ? 0.34 : 0.70;
+      const voiceDuck = state.voicePlaying ? 0.36 : 0.85;
       const spdBoost = Math.min(1.0, (speed || 0) * 12.0);
       const wind = Math.max(0.0, Math.min(1.0, snowWindIntensity || 0.35));
       const auroraApproach = p > 0.54 ? Math.min(1.0, (p - 0.54) / 0.12) : 0.0;
 
-      photonicEngine.master.gain.setTargetAtTime(0.42 * voiceDuck * exitFade, now, 0.22);
+      photonicEngine.master.gain.setTargetAtTime(0.78 * voiceDuck * exitFade, now, 0.20);
       photonicEngine.fiberGain.gain.setTargetAtTime(0.0001, now, 0.25);
       photonicEngine.flameLowGain.gain.setTargetAtTime(0.0001, now, 0.25);
       photonicEngine.flameCrackleGain.gain.setTargetAtTime(0.0001, now, 0.25);
 
       photonicEngine.laserGain.gain.setTargetAtTime(
-        Math.max(0.0001, 0.010 + spdBoost * 0.008 + auroraApproach * 0.012),
+        Math.max(0.0001, 0.012 + spdBoost * 0.009 + auroraApproach * 0.015),
         now,
         0.22
       );
       photonicEngine.shimmerGain.gain.setTargetAtTime(
-        Math.max(0.0001, 0.008 + spdBoost * 0.008 + auroraApproach * 0.010),
+        Math.max(0.0001, 0.010 + spdBoost * 0.008 + auroraApproach * 0.012),
         now,
         0.20
       );
       photonicEngine.alpineAirGain.gain.setTargetAtTime(
-        Math.max(0.0001, (0.008 + wind * 0.012) * (1.0 - auroraApproach * 0.85)),
+        Math.max(0.0001, (0.009 + wind * 0.015) * (1.0 - auroraApproach * 0.85)),
         now,
         0.20
       );
@@ -1017,13 +1255,15 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       sub.frequency.setValueAtTime(118, now);
       sub.frequency.exponentialRampToValueAtTime(32, now + 0.62);
       subG.gain.setValueAtTime(0.0001, now);
-      subG.gain.linearRampToValueAtTime(0.24, now + 0.018);
+      subG.gain.linearRampToValueAtTime(0.28, now + 0.018);
       subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.80);
       sub.connect(subG);
       subG.connect(ac.destination);
       sub.start(now);
       sub.stop(now + 0.84);
 
+      // 3D Binaural Spatial Stereo Chimes shimmering left-to-right across headphones
+      const stereoPans = [-0.62, -0.22, 0.22, 0.62];
       [523.25, 783.99, 987.77, 1318.51].forEach((hz, idx) => {
         const osc = ac.createOscillator();
         const g = ac.createGain();
@@ -1034,7 +1274,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         g.gain.linearRampToValueAtTime(0.056 / (1 + idx * 0.18), st + 0.03);
         g.gain.exponentialRampToValueAtTime(0.0001, st + 1.55);
         osc.connect(g);
-        g.connect(ac.destination);
+        if (typeof ac.createStereoPanner === 'function') {
+          const p = ac.createStereoPanner();
+          p.pan.setValueAtTime(stereoPans[idx] || 0, st);
+          g.connect(p);
+          p.connect(ac.destination);
+        } else {
+          g.connect(ac.destination);
+        }
         osc.start(st);
         osc.stop(st + 1.60);
       });
@@ -1042,14 +1289,18 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4D. MASTER AUDIO ORCHESTRATION & CONTINUOUS NARRATION FLOW
+  // 4D. MASTER AUDIO ORCHESTRATION, CONTINUOUS NARRATION & SUBTITLE TELEMETRY
   // --------------------------------------------------------------------------
   function stopAllAudio(keepDrone = false) {
     clearCrossfadeTimers();
     voiceToken += 1;
     prologuePlaying = false;
+    activeVoicePhase = 'idle';
+    ogsSubTriggered = false;
+    lastHeartbeatIndex = -1;
     state.voicePlaying = false;
     state.audioOn = false;
+    setVacuumSilenceFactor(0.0);
 
     if (voiceAudioEl) {
       try {
@@ -1075,6 +1326,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     if (!state.audioOn) return;
     const myTok = ++voiceToken;
     prologuePlaying = false;
+    activeVoicePhase = 'unified';
     state.voicePlaying = true;
     notifyChange();
 
@@ -1096,10 +1348,34 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     }
 
     if (voiceToken === myTok) {
+      activeVoicePhase = 'idle';
       state.voicePlaying = false;
       fadeMasterBgmVolume(0.46, 0.95);
       notifyChange();
     }
+  }
+
+  /**
+   * Exposes live narration playback progress so main.js can synchronize Cinema Subtitles (CC).
+   */
+  function getNarrationState() {
+    const isPlaying = Boolean(
+      voiceAudioEl &&
+        !voiceAudioEl.paused &&
+        !voiceAudioEl.ended &&
+        (state.voicePlaying || prologuePlaying)
+    );
+    return {
+      active: isPlaying,
+      phase: isPlaying ? activeVoicePhase : 'idle',
+      currentTime:
+        isPlaying && Number.isFinite(voiceAudioEl.currentTime) ? voiceAudioEl.currentTime : 0,
+      duration:
+        isPlaying && Number.isFinite(voiceAudioEl.duration) && voiceAudioEl.duration > 0
+          ? voiceAudioEl.duration
+          : 0,
+      lang: state.lang
+    };
   }
 
   async function startKeynoteWelcomeExperience(opts = {}) {
@@ -1129,6 +1405,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     clearCrossfadeTimers();
     unlockAllAudioOnGesture();
     prologuePlaying = false;
+    activeVoicePhase = 'idle';
     state.voicePlaying = false;
     state.audioOn = true;
     notifyChange();
@@ -1212,9 +1489,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     startOrbitalCinemaScore,
     stopOrbitalCinemaScore,
     startOrbitalAmbientIfUnlocked,
-    duckOrbitalScore,
-    startKeynoteBgm,
-    duckKeynoteBgm,
     playOrbitalLaunchSfxOnly,
     crossfadePrologueToOrbitalLaunch,
     startOrbital2027AndLegacyNarration,
@@ -1224,6 +1498,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     resetCinemaLayerCues,
     playDroneSpoolSfx,
     playPatOpticalLockSfx,
+    playImaxGoDropSfx,
+    playOgsIgnitionSubSfx,
+    setVacuumSilenceFactor,
+    updateDiamondHeartbeatAudio,
+    getNarrationState,
     playSonicBoomSfx,
     updateOrbitalLaunchAudio,
     updateDroneFlightAudio,
