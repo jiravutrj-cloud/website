@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:70';
-const MODULE_CACHE_VER = '?v=20261228-0945';
+const BUILD_TAG = 'BUILD 19:71';
+const MODULE_CACHE_VER = '?v=20261228-1005';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -102,6 +102,7 @@ let smoothCruiseSpeed = 0.022;
 let toastTimer = null;
 let eventsBound = false;
 let headphoneObserverBound = false;
+let visitorCounterStarted = false;
 let isDisposed = false;
 let loopErrLogged = false;
 
@@ -380,13 +381,32 @@ function syncPearlGateLanguageUI() {
   const visLabel = document.getElementById('pearlVisitorLabel');
   const visCount = document.getElementById('pearlVisitorCount');
   const visUnit = document.getElementById('pearlVisitorUnit');
+  const formattedCount =
+    typeof state.visitorCount === 'number' && Number.isFinite(state.visitorCount)
+      ? state.visitorCount.toLocaleString('en-US')
+      : '—';
+
   if (visLabel && visCount && visUnit) {
     visLabel.textContent = isEn ? 'Visitors' : 'ผู้เข้าชม';
     visUnit.textContent = isEn ? '' : 'ครั้ง';
-    visCount.textContent =
-      typeof state.visitorCount === 'number' && Number.isFinite(state.visitorCount)
-        ? state.visitorCount.toLocaleString('en-US')
-        : '—';
+    visCount.textContent = formattedCount;
+  }
+
+  // Keep visitor statistics permanently visible in Cinema Telemetry HUD & Main Portals Footer
+  const hudVisLabel = document.getElementById('hudVisitorLabel');
+  const hudVisCount = document.getElementById('hudVisitorCount');
+  if (hudVisLabel && hudVisCount) {
+    hudVisLabel.textContent = isEn ? 'VISITS' : 'ผู้เข้าชม';
+    hudVisCount.textContent = formattedCount;
+  }
+
+  const portalVisLabel = document.getElementById('portalVisitorLabel');
+  const portalVisCount = document.getElementById('portalVisitorCount');
+  const portalVisUnit = document.getElementById('portalVisitorUnit');
+  if (portalVisLabel && portalVisCount && portalVisUnit) {
+    portalVisLabel.textContent = isEn ? 'Total Visits' : 'ผู้เข้าชมทั้งหมด';
+    portalVisUnit.textContent = isEn ? '' : 'ครั้ง';
+    portalVisCount.textContent = formattedCount;
   }
 
   document.querySelectorAll('[data-pearl-lang]').forEach((btn) => {
@@ -395,16 +415,30 @@ function syncPearlGateLanguageUI() {
 }
 
 /**
- * Increments and fetches the real global visitor counter on every page load
- * (uses CounterAPI with graceful localStorage fallback if offline/blocked).
+ * Increments and fetches the permanent global visitor count on every page load.
+ * 3-Tier Persistence Chain:
+ *   1. Hospital-owned permanent endpoint (`window.__COERJ_VISITOR_API`, e.g., Google Apps Script + Google Sheets)
+ *   2. CounterAPI persistent global store (`coerj-organ-cloud-2/visits/up`)
+ *   3. Abacus backup global store (`coerj.com/organ-cloud-2`)
+ * Uses a monotonic local floor + optional `window.__COERJ_VISITOR_BASE_OFFSET` so the total never resets backward.
  */
 async function fetchAndUpdateRealVisitorCount() {
-  const storageKey = 'rjcloud_real_visitor_count_v1';
-  const endpoint =
-    (typeof window !== 'undefined' && window.__COERJ_VISITOR_API) ||
-    'https://api.counterapi.dev/v1/coerj-organ-cloud-2/visits/up';
+  if (visitorCounterStarted) return;
+  visitorCounterStarted = true;
 
-  // Show cached number immediately while live increment completes
+  const storageKey = 'rjcloud_real_visitor_count_v2';
+  const baseOffset = Math.max(
+    0,
+    Math.floor(Number(typeof window !== 'undefined' && window.__COERJ_VISITOR_BASE_OFFSET) || 0)
+  );
+  const customEndpoint =
+    typeof window !== 'undefined' &&
+    typeof window.__COERJ_VISITOR_API === 'string' &&
+    window.__COERJ_VISITOR_API.trim()
+      ? window.__COERJ_VISITOR_API.trim()
+      : '';
+
+  // Display cached count immediately while the live increment resolves
   let cachedNum = 0;
   try {
     cachedNum = parseInt(localStorage.getItem(storageKey) || '0', 10) || 0;
@@ -414,34 +448,64 @@ async function fetchAndUpdateRealVisitorCount() {
     }
   } catch (_) {}
 
-  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
-
-  try {
-    const res = await fetch(endpoint, {
-      method: 'GET',
-      cache: 'no-store',
-      signal: ctrl ? ctrl.signal : undefined
+  const candidateEndpoints = [];
+  if (customEndpoint) {
+    const sep = customEndpoint.indexOf('?') === -1 ? '?' : '&';
+    candidateEndpoints.push({
+      url: `${customEndpoint}${sep}action=hit&site=organ-cloud-2&_t=${Date.now()}`,
+      isCustom: true
     });
-    if (res.ok) {
-      const data = await res.json();
-      const liveVal = Number(data && (data.count ?? data.value ?? data.visits));
-      if (Number.isFinite(liveVal) && liveVal >= 0) {
-        state.visitorCount = Math.round(liveVal);
-        try {
-          localStorage.setItem(storageKey, String(state.visitorCount));
-        } catch (_) {}
-        syncPearlGateLanguageUI();
-        return;
-      }
+  }
+  candidateEndpoints.push(
+    {
+      url: 'https://api.counterapi.dev/v1/coerj-organ-cloud-2/visits/up',
+      isCustom: false
+    },
+    {
+      url: 'https://abacus.jasoncameron.dev/hit/coerj.com/organ-cloud-2',
+      isCustom: false
     }
-  } catch (_) {
-  } finally {
-    if (timer) clearTimeout(timer);
+  );
+
+  for (let i = 0; i < candidateEndpoints.length; i++) {
+    const target = candidateEndpoints[i];
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6500) : null;
+    try {
+      const res = await fetch(target.url, {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (res.ok) {
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          const parsedNum = Number(String(rawText || '').trim());
+          if (Number.isFinite(parsedNum)) data = { count: parsedNum };
+        }
+        const liveVal = Number(data && (data.count ?? data.value ?? data.visits ?? data.total));
+        if (Number.isFinite(liveVal) && liveVal >= 0) {
+          const totalWithOffset = Math.round(liveVal) + (target.isCustom ? 0 : baseOffset);
+          state.visitorCount = Math.max(totalWithOffset, cachedNum);
+          try {
+            localStorage.setItem(storageKey, String(state.visitorCount));
+          } catch (_) {}
+          syncPearlGateLanguageUI();
+          return;
+        }
+      }
+    } catch (_) {
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
-  // Offline / ad-blocker fallback: increment locally so a clean black number always renders
-  const fallbackVal = Math.max(1, cachedNum + 1);
+  // Offline / strict firewall fallback: increment locally so a valid count always displays
+  const fallbackVal = Math.max(1 + baseOffset, cachedNum + 1);
   state.visitorCount = fallbackVal;
   try {
     localStorage.setItem(storageKey, String(fallbackVal));
@@ -1010,8 +1074,15 @@ function setupMinimalLaunchControls() {
         '  color: rgba(226, 238, 252, 0.88) !important; font-size: 11.5px; text-align: center;',
         '}',
         '#portalsOverlay .portal-footer-links {',
-        '  display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 11.5px;',
+        '  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 11.5px;',
         '  color: rgba(186, 230, 253, 0.88) !important;',
+        '}',
+        '#portalsOverlay .portal-visitor-stat {',
+        '  display: inline-flex; align-items: baseline; gap: 5px; color: rgba(226, 238, 252, 0.88) !important;',
+        '}',
+        '#portalsOverlay .portal-visitor-stat strong {',
+        '  color: #ffffff !important; font-family: "JetBrains Mono", "Montserrat", sans-serif;',
+        '  font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.03em;',
         '}',
         '#portalsOverlay .portal-link-btn {',
         '  background: transparent; border: none; padding: 2px 6px; cursor: pointer;',
@@ -1091,9 +1162,11 @@ function setupMinimalLaunchControls() {
       }
       syncPearlGateLanguageUI();
       initSilentHeadphoneObserver();
-      fetchAndUpdateRealVisitorCount();
       startPearlGateChargeLoop();
     }
+
+    // Count & display permanent visitor statistics on ALL entry paths (including ?skip=1)
+    fetchAndUpdateRealVisitorCount();
 
     if (!document.getElementById('cinemaDayContrastScrim') && document.body) {
       const scrim = document.createElement('div');
@@ -2196,59 +2269,6 @@ function bindEvents() {
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', handleViewportResize);
   }
-    },
-    { passive: true }
-  );
-
-  let lastTouchY = null;
-  window.addEventListener(
-    'touchstart',
-    (ev) => {
-      state.kioskIdleSec = 0.0;
-      if (ev.touches && ev.touches.length === 1) {
-        lastTouchY = ev.touches[0].clientY;
-      }
-    },
-    { passive: true }
-  );
-  window.addEventListener(
-    'touchmove',
-    (ev) => {
-      if (
-        state.phase !== 'cinema' ||
-        lastTouchY === null ||
-        !ev.touches ||
-        ev.touches.length !== 1
-      ) {
-        return;
-      }
-      const curY = ev.touches[0].clientY;
-      const dy = lastTouchY - curY;
-      lastTouchY = curY;
-      if (Math.abs(dy) > 2) {
-        state.autoFly = false;
-        state.targetProgress = clamp01(state.targetProgress + dy * 0.00065);
-        syncAutoFlyBtn();
-      }
-    },
-    { passive: true }
-  );
-  window.addEventListener(
-    'touchend',
-    () => {
-      lastTouchY = null;
-    },
-    { passive: true }
-  );
-
-  window.addEventListener('resize', () => {
-    if (!engine) return;
-    engine.resize();
-    const asp = engine.getViewportAspect();
-    everest?.syncResponsiveScale?.(asp);
-    diamondPortal?.syncResponsiveScale?.(asp);
-    positionSkipButton();
-  });
 
   const bindClick = (id, fn) => {
     const el = document.getElementById(id);
