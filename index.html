@@ -8,7 +8,7 @@
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — 100% Complete Full Shell, Import Map & HUD)
-    Build   : BUILD 19:99 (?v=20261228-2310)
+    Build   : BUILD 20:00 (?v=20261228-2320)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
               2. Exact Case-Sensitive NASA .GLB Filenames matching /assets/:
                  • earth_8k.glb (770m Primary Earth — ZERO Moon / ZERO Galaxy)
@@ -55,8 +55,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:99) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2310" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:00) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2320" />
 
   <!-- 5. Critical Inline Layout, IMAX Letterbox, Apple VisionOS Liquid-Glass Portals & Mobile Safety -->
   <style>
@@ -742,7 +742,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 19:99</span>
+        <span>BUILD 20:00</span>
       </div>
     </div>
   </div>
@@ -893,10 +893,10 @@
   <!-- 17. Pre-Boot Runtime Flags, Exact Case-Sensitive Asset Manifest & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-2310';
+      var CACHE_VER = '20261228-2320';
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth-visionos';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:99';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:00';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
@@ -973,7 +973,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:99 | pre-boot error] ' +
+            '[BUILD 20:00 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -983,7 +983,7 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:99 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:00 | pre-boot promise] ' + msg);
         }
       });
 
@@ -991,7 +991,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:99 | watchdog] ./src/main.js?v=' +
+            '[BUILD 20:00 | watchdog] ./src/main.js?v=' +
               CACHE_VER +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1000,11 +1000,11 @@
     })();
   </script>
 
-  <!-- 18. Master WebGPU Ultra Orchestrator Module (BUILD 19:99) -->
+  <!-- 18. Master WebGPU Ultra Orchestrator Module (BUILD 20:00) -->
   <script
     type="module"
-    src="./src/main.js?v=20261228-2310"
-    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2310 ไม่สำเร็จ')"
+    src="./src/main.js?v=20261228-2320"
+    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2320 ไม่สำเร็จ')"
   ></script>
 </body>
 </html>
