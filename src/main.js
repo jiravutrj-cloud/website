@@ -6,15 +6,16 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 19:98 (?v=20261228-2255)
+ * Build   : BUILD 19:99 (?v=20261228-2310)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
  *              diagnostics & timeout guards (never hangs silently at 0%)
  *           3. Hollywood IMAX Volumetric Cloud-Breach Sync (BOTH Stage 3 Uplink
  *              AND Phase B Layer 5 Troposphere Downlink + Sonic Boom + Lens CA)
- *           4. Dynamic IMAX Letterbox Aspect Shift (2.39:1 -> Full Frame at peaks)
- *           5. Bilingual TH/EN Cinema Subtitles, 5-Layer Audio Orchestration,
+ *           4. Restored Apple VisionOS Liquid-Glass 2-Column Portal Showcase
+ *              (#portalIndexCol + #liquidCard2026 + #portalIpModal Credits)
+ *           5. Bilingual TH/EN Cinema Subtitles (Anti-Overlap), 5-Layer Audio,
  *              Toggleable WebGPU Diagnostics HUD (P / FPS) & Clean Dispose
  * ============================================================================
  */
@@ -22,8 +23,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:98';
-const MODULE_CACHE_VER = '?v=20261228-2255';
+const BUILD_TAG = 'BUILD 19:99';
+const MODULE_CACHE_VER = '?v=20261228-2310';
 const PAPER_PROLOGUE_DURATION = 10.6;
 
 // Signal immediately to index.html watchdog that main.js began executing
@@ -34,11 +35,15 @@ if (typeof window !== 'undefined') {
 const DEFAULT_PORTALS = [
   {
     id: 'website',
-    badge: '01 • WEBSITE',
+    badge: '01 • PUBLIC OBSERVATORY',
     titleTh: 'Website หลัก',
     titleEn: 'Main Website',
-    descTh: 'ศูนย์รวมความรู้การรับบริจาคและปลูกถ่ายอวัยวะ กายวิภาค 3 มิติ ครบ 8 อวัยวะสำคัญ',
-    descEn: 'Rajavithi Organ Donation & Transplantation Hub with 3D Eight-Organ Anatomy',
+    descTh: 'ศูนย์รวมความรู้การรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี พร้อมสำรวจกายวิภาค 3 มิติ ครบ 8 อวัยวะสำคัญ',
+    descEn: 'Rajavithi Organ Donation & Transplantation Knowledge Hub featuring interactive 3D Eight-Organ Anatomy.',
+    chipsTh: ['กายวิภาค 3 มิติ 8 อวัยวะ', 'คลังความรู้การบริจาค', 'ศูนย์ความเป็นเลิศฯ ราชวิถี'],
+    chipsEn: ['3D Eight-Organ Anatomy', 'Donation Knowledge Hub', 'Rajavithi COE'],
+    ctaTh: 'เข้าสู่ Website หลัก',
+    ctaEn: 'Enter Main Website',
     href: './website.html',
     accentColor: '#38bdf8',
     accentHex: 0x38bdf8,
@@ -46,11 +51,15 @@ const DEFAULT_PORTALS = [
   },
   {
     id: 'ai-lab',
-    badge: '02 • E-LEARNING',
+    badge: '02 • E-LEARNING ACADEMY',
     titleTh: 'AI Skill Lab',
     titleEn: 'AI Skill Lab',
-    descTh: 'ระบบ e-Learning ฝึกทักษะการสื่อสารและจำลองสถานการณ์จริงทางคลินิกด้วย AI',
-    descEn: 'Interactive AI e-Learning Academy for Clinical Communication & Simulations',
+    descTh: 'ระบบ e-Learning อัจฉริยะ ฝึกฝนทักษะการสื่อสาร การให้คำปรึกษาครอบครัวผู้บริจาค และจำลองสถานการณ์จริงทางคลินิกด้วย AI',
+    descEn: 'Interactive AI e-Learning Academy for clinical communication, family counseling & real-world medical simulations.',
+    chipsTh: ['จำลองสถานการณ์คลินิก AI', 'ฝึกทักษะการสื่อสาร', 'เรียนรู้ได้ทุกที่ 24 ชม.'],
+    chipsEn: ['AI Clinical Simulation', 'Communication Coaching', '24/7 e-Learning'],
+    ctaTh: 'เปิดห้องปฏิบัติการ AI Skill Lab',
+    ctaEn: 'Launch AI Skill Lab',
     href: './website.html#ai-skill-lab',
     accentColor: '#2dd4bf',
     accentHex: 0x2dd4bf,
@@ -58,11 +67,15 @@ const DEFAULT_PORTALS = [
   },
   {
     id: 'program',
-    badge: '03 • ACADEMIC',
+    badge: '03 • ACADEMIC CONFERENCE',
     titleTh: 'Program ประชุมวิชาการ',
     titleEn: 'Academic Program',
-    descTh: 'ติดตามกำหนดการประชุมวิชาการและโครงการอบรมต่อเนื่องประจำปี 2027',
-    descEn: '2027 Annual Conferences, Symposia & Continuing Medical Training Schedule',
+    descTh: 'ติดตามกำหนดการประชุมวิชาการระดับชาติ สัมมนาทางการแพทย์ และโครงการอบรมต่อเนื่องด้านการปลูกถ่ายอวัยวะประจำปี 2027',
+    descEn: 'Follow our 2027 national conferences, clinical symposia, and continuing organ transplantation training schedule.',
+    chipsTh: ['กำหนดการประชุมปี 2027', 'โครงการอบรมต่อเนื่อง', 'เครือข่ายสหสาขาวิชาชีพ'],
+    chipsEn: ['2027 Conference Schedule', 'Continuing Training', 'Multidisciplinary Network'],
+    ctaTh: 'ดูกำหนดการ Program',
+    ctaEn: 'View Academic Program',
     href: './website.html#program',
     accentColor: '#fbbf24',
     accentHex: 0xfbbf24,
@@ -216,12 +229,14 @@ const domCache = {
   dayScrim: null,
   whiteoutOverlay: null,
   cutFlashOverlay: null,
-  portalOverlay: null,
-  portalCardsTrack: null,
-  portalHeroTitle: null,
-  portalHeroSub: null,
-  btnPortalPrimaryWeb: null,
-  btnPortalReplay: null,
+  portalsOverlay: null,
+  portalIndexCol: null,
+  liquidCard2026: null,
+  liquidCardBody: null,
+  portalFooterShort: null,
+  btnReplayFlight: null,
+  btnOpenIpModal: null,
+  portalIpModal: null,
   gpuPerfHud: null,
   gpuPerfHudBody: null,
   btnClosePerfHud: null,
@@ -509,25 +524,273 @@ function syncLanguageUi() {
       : 'แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz';
   }
   if (domCache.btnCycleTierGate) domCache.btnCycleTierGate.textContent = isEn ? 'Switch' : 'สลับ';
-  if (domCache.portalHeroTitle) {
-    domCache.portalHeroTitle.textContent = isEn ? 'Choose Your Experience' : 'เลือกเข้าสู่ประสบการณ์';
+  if (domCache.portalFooterShort) {
+    domCache.portalFooterShort.textContent = isEn
+      ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved'
+      : '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์';
   }
-  if (domCache.portalHeroSub) {
-    domCache.portalHeroSub.textContent = isEn
-      ? 'One donor can give a second chance at life to up to 8 people — Rajavithi Hospital COE'
-      : 'หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต — ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี';
+  if (domCache.btnReplayFlight) {
+    domCache.btnReplayFlight.textContent = isEn ? '↺ Replay Journey' : '↺ ชมการเดินทางอีกครั้ง';
   }
-  if (domCache.btnPortalPrimaryWeb) {
-    domCache.btnPortalPrimaryWeb.textContent = isEn ? 'Open Main Website →' : 'เข้าสู่เว็บไซต์หลัก →';
-    domCache.btnPortalPrimaryWeb.setAttribute('href', `./website.html?lang=${state.lang}`);
-  }
-  if (domCache.btnPortalReplay) {
-    domCache.btnPortalReplay.textContent = isEn ? '↺ Watch Cinema Again' : '↺ รับชมภาพยนตร์อีกครั้ง';
+  if (domCache.btnOpenIpModal) {
+    domCache.btnOpenIpModal.textContent = isEn ? '© Credits & Licenses' : '© เครดิตและข้อกำหนดการใช้งาน';
   }
 
   renderPortalCards();
   if (audio && typeof audio.prewarmAllJourneyVoices === 'function') {
     audio.prewarmAllJourneyVoices();
+  }
+}
+
+function getResolvedPortalItem(idx) {
+  const list = portalCatalog.slice(0, 3);
+  const safeIdx = ((idx % list.length) + list.length) % list.length;
+  const p = list[safeIdx] || DEFAULT_PORTALS[safeIdx] || DEFAULT_PORTALS[0];
+  const def = DEFAULT_PORTALS[safeIdx] || DEFAULT_PORTALS[0];
+  const isEn = state.lang === 'en';
+
+  const title = isEn
+    ? (p.titleEn || p.nameEn || p.title || def.titleEn)
+    : (p.titleTh || p.nameTh || p.title || def.titleTh);
+  const desc = isEn
+    ? (p.descEn || p.subtitleEn || p.subEn || p.descriptionEn || p.desc || p.subtitle || def.descEn)
+    : (p.descTh || p.subtitleTh || p.subTh || p.descriptionTh || p.desc || p.subtitle || def.descTh);
+  const badge = p.badge || p.tag || def.badge || `0${safeIdx + 1} • PORTAL`;
+  const chips = isEn
+    ? (Array.isArray(p.chipsEn) && p.chipsEn.length ? p.chipsEn : def.chipsEn)
+    : (Array.isArray(p.chipsTh) && p.chipsTh.length ? p.chipsTh : def.chipsTh);
+  const ctaLabel = isEn
+    ? (p.ctaEn || def.ctaEn || 'Open Portal')
+    : (p.ctaTh || def.ctaTh || 'เปิดเข้าชม');
+  const rawHref = p.href || p.url || def.href || './website.html';
+  const href =
+    rawHref.indexOf('?') === -1 && rawHref.indexOf('#') === -1
+      ? `${rawHref}?lang=${encodeURIComponent(state.lang)}`
+      : rawHref;
+  const accentCss =
+    p.accentColor ||
+    (typeof p.accentHex === 'number'
+      ? `#${p.accentHex.toString(16).padStart(6, '0')}`
+      : def.accentColor || '#38bdf8');
+
+  return { safeIdx, raw: p, title, desc, badge, chips, ctaLabel, href, accentCss };
+}
+
+function renderLiquidPortalDetail(index) {
+  if (!domCache.liquidCardBody) return;
+  const isEn = state.lang === 'en';
+  const item = getResolvedPortalItem(index);
+  const totalCount = Math.min(3, portalCatalog.length || 3);
+
+  if (domCache.liquidCard2026) {
+    domCache.liquidCard2026.style.setProperty('--portal-accent', item.accentCss);
+  }
+
+  const chipsHtml = (item.chips || [])
+    .map(
+      (chip) => `
+      <span
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-sky-100/95"
+        style="background:rgba(255,255,255,0.09);border:1px solid rgba(186,230,253,0.22);"
+      >
+        <span class="w-1.5 h-1.5 rounded-full" style="background:${item.accentCss};"></span>
+        <span>${chip}</span>
+      </span>`
+    )
+    .join('');
+
+  domCache.liquidCardBody.innerHTML = `
+    <div class="space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono-clean text-[10px] sm:text-[11px] tracking-[0.22em] text-sky-300 uppercase">
+          ${item.badge}
+        </span>
+        <span
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono-clean text-[10px] tracking-[0.14em] uppercase text-sky-100/90"
+          style="background:rgba(14,165,233,0.16);border:1px solid rgba(125,211,252,0.34);"
+        >
+          <span class="w-1.5 h-1.5 rounded-full" style="background:${item.accentCss};box-shadow:0 0 8px ${item.accentCss};"></span>
+          <span>ORGAN CLOUD 2.0</span>
+        </span>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white m-0">
+          ${item.title}
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-100/88 leading-relaxed m-0 max-w-2xl">
+          ${item.desc}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-0.5">
+        ${chipsHtml}
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/15">
+      <a href="${item.href}" class="liquid-cta-primary">
+        <span>${item.ctaLabel}</span>
+        <span>→</span>
+      </a>
+
+      <div class="flex items-center gap-2 font-mono-clean text-[11px] text-sky-200/80">
+        <button
+          type="button"
+          data-portal-step="-1"
+          aria-label="${isEn ? 'Previous Portal' : 'พอร์ทัลก่อนหน้า'}"
+          class="w-8 h-8 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:bg-white/20 text-white transition"
+        >
+          ‹
+        </button>
+        <span>0${item.safeIdx + 1} / 0${totalCount}</span>
+        <button
+          type="button"
+          data-portal-step="1"
+          aria-label="${isEn ? 'Next Portal' : 'พอร์ทัลถัดไป'}"
+          class="w-8 h-8 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:bg-white/20 text-white transition"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  `;
+
+  domCache.liquidCardBody.querySelectorAll('[data-portal-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const delta = parseInt(btn.getAttribute('data-portal-step') || '1', 10);
+      focusPortalCard(state.activePortalIndex + delta);
+    });
+  });
+}
+
+function renderPortalCards() {
+  if (!domCache.portalIndexCol) return;
+  const totalCount = Math.min(3, portalCatalog.length || 3);
+
+  const indexHtml = [];
+  for (let idx = 0; idx < totalCount; idx++) {
+    const item = getResolvedPortalItem(idx);
+    const activeCls = idx === state.activePortalIndex ? 'is-active' : '';
+    indexHtml.push(`
+      <button
+        type="button"
+        data-portal-idx="${idx}"
+        style="--portal-accent:${item.accentCss};"
+        class="portal-idx-btn ${activeCls}"
+      >
+        <div class="min-w-0">
+          <div class="font-mono-clean text-[9px] sm:text-[10px] tracking-[0.20em] text-sky-300/90 uppercase truncate">
+            0${idx + 1} • ${item.badge.replace(/^0[1-3]\s*•\s*/i, '')}
+          </div>
+          <div class="font-display text-sm sm:text-base font-bold text-white truncate mt-0.5">
+            ${item.title}
+          </div>
+        </div>
+        <span
+          class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full text-xs shrink-0"
+          style="background:rgba(255,255,255,0.10);color:${item.accentCss};"
+        >
+          ›
+        </span>
+      </button>
+    `);
+  }
+
+  domCache.portalIndexCol.innerHTML = indexHtml.join('');
+  domCache.portalIndexCol.querySelectorAll('.portal-idx-btn').forEach((btn) => {
+    const i = parseInt(btn.getAttribute('data-portal-idx') || '0', 10);
+    btn.addEventListener('click', () => focusPortalCard(i));
+    btn.addEventListener('mouseenter', () => {
+      if (window.innerWidth > 768) focusPortalCard(i);
+    });
+  });
+
+  renderLiquidPortalDetail(state.activePortalIndex);
+}
+
+function focusPortalCard(index) {
+  const totalCount = Math.min(3, portalCatalog.length || 3);
+  if (!totalCount) return;
+  const clamped = ((index % totalCount) + totalCount) % totalCount;
+  state.activePortalIndex = clamped;
+
+  if (diamondWorld && typeof diamondWorld.setPortalAccent === 'function') {
+    diamondWorld.setPortalAccent(portalCatalog[clamped] || DEFAULT_PORTALS[clamped]);
+  }
+  if (domCache.portalIndexCol) {
+    const btns = domCache.portalIndexCol.querySelectorAll('.portal-idx-btn');
+    btns.forEach((b, i) => {
+      b.classList.toggle('is-active', i === clamped);
+    });
+  }
+  renderLiquidPortalDetail(clamped);
+}
+
+function openIpCreditsModal() {
+  if (!domCache.portalIpModal) return;
+  const isEn = state.lang === 'en';
+  domCache.portalIpModal.innerHTML = `
+    <div
+      class="w-full max-w-xl rounded-3xl p-6 sm:p-7 text-slate-100 space-y-4 shadow-2xl"
+      style="background:linear-gradient(155deg,rgba(15,32,64,0.94),rgba(6,14,32,0.97));border:1px solid rgba(186,230,253,0.28);"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="font-mono-clean text-[10px] tracking-[0.22em] text-sky-300 uppercase">
+            ORGAN CLOUD 2.0 • ${BUILD_TAG}
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white mt-1 mb-0">
+            ${isEn ? 'Credits, Attribution & Usage Terms' : 'เครดิต ข้อมูลอ้างอิง และข้อกำหนดการใช้งาน'}
+          </h3>
+        </div>
+        <button
+          id="btnCloseIpModal"
+          type="button"
+          class="w-8 h-8 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-slate-200 transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+        <p class="m-0">
+          ${
+            isEn
+              ? 'Developed for medical education and public awareness on organ donation & transplantation by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services, Thailand.'
+              : 'พัฒนาขึ้นเพื่อการเรียนรู้ทางการแพทย์และการสื่อสารสาธารณะด้านการรับบริจาคและปลูกถ่ายอวัยวะ โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์'
+          }
+        </p>
+        <ul class="m-0 pl-5 space-y-1 text-xs text-sky-100/85">
+          <li><strong>3D Spacecraft Models:</strong> NASA 3D Resources (TDRS, GOES-R, Landsat 8, Gateway Concept — Public Domain / NASA Media Usage Guidelines)</li>
+          <li><strong>Elevation & Imagery:</strong> AWS Terrain Tiles (Terrarium DEM) &amp; Esri World Imagery</li>
+          <li><strong>WebGPU Engine:</strong> Three.js r172 WebGPURenderer + TSL Shaders</li>
+          <li><strong>Audio & Narration:</strong> Master IMAX Ambient Score &amp; 24kHz Bilingual AI Narration</li>
+        </ul>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-white/10">
+        <button
+          id="btnDoneIpModal"
+          type="button"
+          class="px-5 py-2 rounded-full bg-white text-slate-900 font-semibold text-xs hover:bg-sky-50 transition"
+        >
+          ${isEn ? 'Close' : 'ปิดหน้าต่าง'}
+        </button>
+      </div>
+    </div>
+  `;
+  domCache.portalIpModal.classList.remove('hidden');
+
+  const closeA = document.getElementById('btnCloseIpModal');
+  const closeB = document.getElementById('btnDoneIpModal');
+  if (closeA) closeA.addEventListener('click', closeIpCreditsModal);
+  if (closeB) closeB.addEventListener('click', closeIpCreditsModal);
+}
+
+function closeIpCreditsModal() {
+  if (domCache.portalIpModal) {
+    domCache.portalIpModal.classList.add('hidden');
   }
 }
 
@@ -786,9 +1049,12 @@ function setPortalsInteractive(enabled) {
   if (uiCache.portalsInteractive === enabled) return;
   uiCache.portalsInteractive = enabled;
   document.body.classList.toggle('portals-active', enabled);
-  if (domCache.portalOverlay) {
-    domCache.portalOverlay.classList.toggle('interactive', enabled);
-    domCache.portalOverlay.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+  if (domCache.portalsOverlay) {
+    domCache.portalsOverlay.classList.toggle('interactive', enabled);
+    domCache.portalsOverlay.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+  }
+  if (!enabled) {
+    closeIpCreditsModal();
   }
 }
 
@@ -1401,6 +1667,10 @@ function bindRuntimeEvents() {
 
   const onKeyDown = (e) => {
     const key = (e.key || '').toLowerCase();
+    if (key === 'escape') {
+      closeIpCreditsModal();
+      return;
+    }
     if (key === 'p') {
       togglePerfHud();
     } else if (key === 'm') {
@@ -1410,9 +1680,9 @@ function bindRuntimeEvents() {
       syncAudioButtons();
       if (!state.subtitlesOn) setSubtitleDisplay('');
       showToast(state.subtitlesOn ? 'เปิดคำบรรยาย (CC)' : 'ปิดคำบรรยาย (CC)');
-    } else if (uiCache.portalsInteractive && (key === 'arrowright' || key === 'd')) {
+    } else if (uiCache.portalsInteractive && (key === 'arrowright' || key === 'arrowdown' || key === 'd')) {
       focusPortalCard(state.activePortalIndex + 1);
-    } else if (uiCache.portalsInteractive && (key === 'arrowleft' || key === 'a')) {
+    } else if (uiCache.portalsInteractive && (key === 'arrowleft' || key === 'arrowup' || key === 'a')) {
       focusPortalCard(state.activePortalIndex - 1);
     }
   };
@@ -1476,8 +1746,16 @@ function bindRuntimeEvents() {
   if (domCache.btnReplayCinema) {
     domCache.btnReplayCinema.addEventListener('click', replayEntireCinema);
   }
-  if (domCache.btnPortalReplay) {
-    domCache.btnPortalReplay.addEventListener('click', replayEntireCinema);
+  if (domCache.btnReplayFlight) {
+    domCache.btnReplayFlight.addEventListener('click', replayEntireCinema);
+  }
+  if (domCache.btnOpenIpModal) {
+    domCache.btnOpenIpModal.addEventListener('click', openIpCreditsModal);
+  }
+  if (domCache.portalIpModal) {
+    domCache.portalIpModal.addEventListener('click', (ev) => {
+      if (ev.target === domCache.portalIpModal) closeIpCreditsModal();
+    });
   }
   if (domCache.fpsReadout) {
     domCache.fpsReadout.addEventListener('click', () => togglePerfHud());
@@ -1750,6 +2028,14 @@ async function bootOrganCloudEngine() {
   // Start Zero-GC Frame Loop
   lastFrameMs = performance.now();
   rafId = requestAnimationFrame(stepFrame);
+
+  // Optional direct jump to VisionOS Portals via ?portals=1 or ?skip=1
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('portals') === '1' || sp.get('skip') === '1') {
+      skipDirectlyToPortals();
+    }
+  } catch (_) {}
 }
 
 bootOrganCloudEngine();
