@@ -6,38 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Orchestrator & 60–120 FPS Loop)
- * Build   : BUILD 19:00 (IMAX Realism Overhaul — Zero Horizon Cut, Embedded
- *           PBR OGS, NASA High-Contrast Space Lighting, 4-Layer Volumetric TSL
- *           Lasers, Speed-Ramp FOV & Physical Brilliant-Cut Diamond Heart)
- * Purpose : Complete zero-deadlock parallel bootstrapper orchestrating:
- *             • Satin Pearl Ceramic Bilingual (TH/EN) Opening Gate with Locked
- *               1:1 Perfect Circle GO Orb, Silent Headphone Detector & Proactive
- *               PC/Tablet/Smartphone WebGPU Tier Detector + Micro-Benchmark
- *             • 1989 Origami Paper Airplane Prologue over Mount Everest with
- *               High-Altitude Cirrus Clouds & Full 24kHz Narration/Piano Score
- *             • 3-Stage Seamless Atmospheric Cross-Dissolve into Pure 1,550 nm
- *               Free-Space Optics (FSO) Space Telecom Act (34.0s — ZERO aircraft,
- *               ZERO jet/turbine audio, ZERO RF Parabolic Dishes):
- *                 1. Elevated Ridge-Clearing Sweep over Medical Hub & 1,550 nm
- *                    Optical Fiber Backbone -> Alpine OGS Peak (y = 14.5)
- *                 2. Glass-Walled Adaptive Optics (19-Segment Deformable Mirror
- *                    + Wavefront Sensor) & PAT -> Open Clamshell OGS Dome
- *                 3. Emerald PAT Beacon + WebGPU TSL 3D Volumetric 1,550 nm
- *                    Optical Uplink -> LEO Gateway Satellite
- *                 4. OISL Inter-Satellite Mesh -> Realistic Modular LEO Space
- *                    Data Center
- *                 5. Collinear 29.25° Grazing Return Launch straight from Space
- *                    Data Center Turret into Layer 1 (Exosphere)
- *             • Continuous 29.25° Grazing Descent through Earth's 5 Atmospheric
- *               Layers (each displaying its Style-01 Pure Clear Optical Glass
- *               3D Title along one unbroken optical ray):
- *                 Layer 1 — EXOSPHERE    (500 km): "ORGAN CLOUD 2.0"
- *                 Layer 2 — THERMOSPHERE (240 km): "WEBSITE" (Polar Aurora)
- *                 Layer 3 — MESOSPHERE   ( 72 km): "ANATOMY" (1,800°C Fire)
- *                 Layer 4 — STRATOSPHERE ( 28 km): "AI SKILL LAB" (Ozone/Everest)
- *                 Layer 5 — TROPOSPHERE  (8.8 km): "PROGRAM" (Cloud Deck)
- *                 Impact  — FINAL CORE   (p=0.706): Diamond Crystal Heart ->
- *                           Clean Apple VisionOS Spatial Portals!
+ * Build   : BUILD 19:74 (100% Full Clean Code — Video QA Fixes:
+ *           1. Restored PORTAL_FALLBACK_COPY so right Portal card renders 100%
+ *           2. Restored engine.updateActLighting() during Orbital Launch Act
+ *           3. Repositioned 1989 Opening Credit to upper-third (zero airplane overlap)
+ *           4. Separated THE GIFT OF LIFE caption & CC Subtitle bar (zero overlap)
+ *           5. Kept Portals frame expanded so 2.39:1 bars never crowd cards)
  * ============================================================================
  */
 
@@ -47,11 +21,45 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:73';
-const MODULE_CACHE_VER = '?v=20261228-1045';
+const BUILD_TAG = 'BUILD 19:74';
+const MODULE_CACHE_VER = '?v=20261228-1115';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
+
+// Bilingual fallback copy for the 3 Spatial Portal cards (guarantees right card never renders empty)
+const PORTAL_FALLBACK_COPY = Object.freeze([
+  {
+    descTh:
+      'ศูนย์รวมองค์ความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะอย่างเป็นทางการของโรงพยาบาลราชวิถี พร้อมระบบสำรวจกายวิภาค 3 มิติครบทั้ง 8 อวัยวะสำคัญ และเรื่องราวความสำเร็จตั้งแต่ปี 1989 สู่ 2027',
+    descEn:
+      'Official public observatory of the Center of Excellence in Organ Transplantation, Rajavithi Hospital — featuring interactive 3D anatomy of 8 vital organs, donation guides, and our 1989–2027 legacy.',
+    ctaTh: 'เข้าสู่เว็บไซต์หลัก →',
+    ctaEn: 'Enter Website →',
+    featuresTh: ['กายวิภาค 3 มิติ 8 อวัยวะ', 'คู่มือการบริจาคอวัยวะ', 'ประวัติศาสตร์ 1989 → 2027'],
+    featuresEn: ['3D 8-Organ Anatomy', 'Organ Donation Guide', 'Legacy 1989 → 2027']
+  },
+  {
+    descTh:
+      'แพลตฟอร์มอีเลิร์นนิงและห้องปฏิบัติการจำลองสถานการณ์จริงด้วย AI สำหรับบุคลากรทางการแพทย์ เพื่อฝึกฝนทักษะการสื่อสารกับญาติผู้บริจาคและกระบวนการประสานงานการปลูกถ่ายอวัยวะอย่างมืออาชีพ',
+    descEn:
+      'Interactive e-Learning Academy and AI-powered clinical simulation lab for healthcare professionals to practice family communication and organ donation coordination workflows.',
+    ctaTh: 'เข้าสู่ AI Skill Lab →',
+    ctaEn: 'Launch AI Skill Lab →',
+    featuresTh: ['จำลองบทสนทนาด้วย AI', 'บทเรียนอีเลิร์นนิง', 'ประเมินทักษะคลินิก'],
+    featuresEn: ['AI Clinical Simulation', 'Interactive e-Learning', 'Skill Assessment']
+  },
+  {
+    descTh:
+      'ติดตามกำหนดการประชุมวิชาการประจำปี การอบรมเชิงปฏิบัติการ และโครงการพัฒนาศักยภาพบุคลากรด้านการรับบริจาคและปลูกถ่ายอวัยวะที่จัดต่อเนื่องทุกปีโดยศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี',
+    descEn:
+      'Follow annual academic conferences, hands-on clinical workshops, and continuing medical education programs organized by the Center of Excellence in Organ Transplantation, Rajavithi Hospital.',
+    ctaTh: 'ดูกำหนดการประชุมวิชาการ →',
+    ctaEn: 'View Academic Program →',
+    featuresTh: ['ประชุมวิชาการประจำปี', 'ตารางอบรมและเวิร์กชอป', 'ลงทะเบียนเข้าร่วมงาน'],
+    featuresEn: ['Annual Conference', 'Training & Workshops', 'Event Registration']
+  }
+]);
 
 // Synced Theatrical Cinema Subtitles (TH / EN) matching 24kHz Sulafat Narration
 const PROLOGUE_SUBTITLES = Object.freeze([
@@ -166,7 +174,7 @@ let resolvePortalUrl = (portal, lang) => {
 const state = {
   lang: window.__COERJ_PORTAL_INIT_LANG === 'en' ? 'en' : 'th',
   ultra: true,
-  qualityTier: 'ultra', // 'ultra' | 'high' | 'eco' (auto-detected at GO Gate for PC & Smartphone)
+  qualityTier: 'ultra', // 'ultra' | 'high' | 'eco'
   detectedTier: 'ultra',
   deviceTierInfo: null,
   userOverrodeQuality: false,
@@ -203,7 +211,7 @@ const state = {
   prologueVoiceFinished: false,
   prologueAutoplayBlocked: false,
 
-  // 34.0s Pure 1,550 nm FSO Space Telecom & 29.25° Grazing Launch State
+  // 38.0s Pure 1,550 nm FSO Space Telecom & 29.25° Grazing Launch State
   takeoffClock: 0.0,
   takeoffDuration: ORBITAL_TAKEOFF_DURATION,
   cutMistFade: 0.0,
@@ -328,8 +336,7 @@ function showToast(msg, durationMs = 2400) {
 }
 
 // ============================================================================
-// 3. PEARL CERAMIC OPENING GATE (LOCKED 1:1 PERFECT CIRCLE ORB),
-//    SOUNDWAVE BADGE + SILENT HEADPHONE DETECTOR + PC/MOBILE GPU AUTO-TIER
+// 3. PEARL CERAMIC OPENING GATE, SOUNDWAVE BADGE, GPU AUTO-TIER & STATS
 // ============================================================================
 function syncPearlGateLanguageUI() {
   const isEn = state.lang === 'en';
@@ -448,11 +455,7 @@ function syncPearlGateLanguageUI() {
 
 /**
  * Increments and fetches the permanent global visitor count on every page load.
- * 3-Tier Persistence Chain:
- *   1. Hospital-owned permanent endpoint (`window.__COERJ_VISITOR_API`, e.g., Google Apps Script + Google Sheets)
- *   2. CounterAPI persistent global store (`coerj-organ-cloud-2/visits/up`)
- *   3. Abacus backup global store (`coerj.com/organ-cloud-2`)
- * Uses a monotonic local floor + optional `window.__COERJ_VISITOR_BASE_OFFSET` so the total never resets backward.
+ * Connects directly to the Hospital's Google Apps Script + Sheets backend first.
  */
 async function fetchAndUpdateRealVisitorCount() {
   if (visitorCounterStarted) return;
@@ -468,12 +471,10 @@ async function fetchAndUpdateRealVisitorCount() {
     window.__COERJ_VISITOR_API.trim()
       ? window.__COERJ_VISITOR_API.trim()
       : '';
-  // Isolate cache key when using authoritative Google Sheets backend so old counter cache never leaks
   const storageKey = customEndpoint
     ? 'rjcloud_sheets_visitor_count_v1'
     : 'rjcloud_real_visitor_count_v2';
 
-  // Display cached count immediately while the live increment resolves
   let cachedNum = 0;
   try {
     cachedNum = parseInt(localStorage.getItem(storageKey) || '0', 10) || 0;
@@ -527,7 +528,6 @@ async function fetchAndUpdateRealVisitorCount() {
         const liveVal = Number(data && (data.count ?? data.value ?? data.visits ?? data.total));
         if (Number.isFinite(liveVal) && liveVal >= 0) {
           const totalWithOffset = Math.round(liveVal) + baseOffset;
-          // Trust the authoritative Google Sheets backend directly so UI matches the Sheet 1:1
           state.visitorCount = target.isCustom
             ? totalWithOffset
             : Math.max(totalWithOffset, cachedNum);
@@ -544,7 +544,6 @@ async function fetchAndUpdateRealVisitorCount() {
     }
   }
 
-  // Offline / strict firewall fallback: increment locally so a valid count always displays
   const fallbackVal = Math.max(1 + baseOffset, cachedNum + 1);
   state.visitorCount = fallbackVal;
   try {
@@ -734,6 +733,29 @@ function setupMinimalLaunchControls() {
         '}',
         'body.launch-active .top-hud, body.launch-active .chapter-rail, body.launch-active #flightVoiceChip {',
         '  opacity: 0 !important; pointer-events: none !important;',
+        '}',
+        '',
+        '/* IMAX 1989 Opening Credit: Placed cleanly in upper-third above the paper airplane */',
+        '#imaxOpeningCredit {',
+        '  justify-content: flex-start !important;',
+        '  padding-top: clamp(58px, 11vh, 116px) !important;',
+        '  gap: 6px !important;',
+        '}',
+        '#imaxOpeningCredit .credit-year {',
+        '  font-size: clamp(44px, 8.2vw, 102px) !important;',
+        '}',
+        '',
+        '/* Zero-Overlap Positioning: THE GIFT OF LIFE caption floats cleanly above CC Subtitle Bar */',
+        '#captionHeart {',
+        '  bottom: clamp(112px, 16.5vh, 162px) !important;',
+        '  padding: 12px 24px; border-radius: 20px;',
+        '  background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(4, 12, 26, 0.56) 0%, rgba(4, 12, 26, 0) 100%);',
+        '}',
+        '#captionHeart h2, #captionHeart p {',
+        '  text-shadow: 0 4px 22px rgba(2, 8, 22, 0.95), 0 1px 6px rgba(2, 8, 22, 0.85);',
+        '}',
+        '#imaxSubtitleBar {',
+        '  bottom: clamp(44px, 6.2vh, 64px) !important;',
         '}',
         '',
         '/* Original Satin Pearl Ceramic Opening Gate + Locked 1:1 Perfect Circle GO Orb */',
@@ -1000,14 +1022,6 @@ function setupMinimalLaunchControls() {
         '#dynamicImpactFlashOverlay {',
         '  position: fixed; inset: 0; z-index: 83; pointer-events: none; opacity: 0;',
         '  background: radial-gradient(circle at 50% 50%, rgba(224, 248, 255, 0.95) 0%, rgba(56, 189, 248, 0.45) 55%, rgba(15, 23, 42, 0) 100%);',
-        '}',
-        '',
-        '#captionHeart {',
-        '  padding: 12px 24px; border-radius: 20px;',
-        '  background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(4, 12, 26, 0.52) 0%, rgba(4, 12, 26, 0) 100%);',
-        '}',
-        '#captionHeart h2, #captionHeart p {',
-        '  text-shadow: 0 4px 22px rgba(2, 8, 22, 0.95), 0 1px 6px rgba(2, 8, 22, 0.85);',
         '}',
         '',
         '#portalsOverlay .portal-shell-2026 {',
@@ -1311,7 +1325,7 @@ function showInlineBootError(title, detail, lang = 'th', techReason = '') {
 }
 
 // ============================================================================
-// 4. HUD SYNC, SCENE 05 LIQUID-GLASS PORTALS & COPYRIGHT MODAL
+// 4. HUD SYNC, IMAX CREDITS, SUBTITLES, LIQUID-GLASS PORTALS & CREDITS MODAL
 // ============================================================================
 function syncAutoFlyBtn() {
   const btn = document.getElementById('btnAutoFly');
@@ -1388,7 +1402,11 @@ function toggleImaxFullscreen() {
       const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
       if (typeof req === 'function') {
         Promise.resolve(req.call(docEl)).catch(() => {
-          showToast(state.lang === 'en' ? 'Fullscreen unavailable on this browser' : 'เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ');
+          showToast(
+            state.lang === 'en'
+              ? 'Fullscreen unavailable on this browser'
+              : 'เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ'
+          );
         });
       }
     } else {
@@ -1421,7 +1439,9 @@ function updateImaxOpeningCredit(prologueSec = -1) {
   } else if (prologueSec < 3.9) {
     host.classList.remove('is-visible');
   } else {
-    kickerEl.textContent = isEn ? 'THAILAND’S FIRST HEART & LUNG TRANSPLANT' : 'ปฐมบทการปลูกถ่ายหัวใจและปอดแห่งแรกของไทย';
+    kickerEl.textContent = isEn
+      ? 'THAILAND’S FIRST HEART & LUNG TRANSPLANT'
+      : 'ปฐมบทการปลูกถ่ายหัวใจและปอดแห่งแรกของไทย';
     yearEl.textContent = '1989';
     host.classList.add('is-visible');
   }
@@ -1445,7 +1465,8 @@ function updateCinemaSubtitles() {
   }
 
   const isEn = state.lang === 'en';
-  const narr = audio && typeof audio.getNarrationState === 'function' ? audio.getNarrationState() : null;
+  const narr =
+    audio && typeof audio.getNarrationState === 'function' ? audio.getNarrationState() : null;
   let cueText = '';
 
   if (narr && narr.active && narr.duration > 0.5) {
@@ -1457,8 +1478,11 @@ function updateCinemaSubtitles() {
         break;
       }
     }
-  } else if (state.phase === 'paper_prologue' && state.prologueClock >= 0.4 && state.prologueClock <= 9.6) {
-    // Muted / Kiosk fallback clock so silent public displays still show clean subtitles!
+  } else if (
+    state.phase === 'paper_prologue' &&
+    state.prologueClock >= 0.4 &&
+    state.prologueClock <= 9.6
+  ) {
     const frac = clamp01(state.prologueClock / 9.2);
     for (let i = 0; i < PROLOGUE_SUBTITLES.length; i++) {
       if (frac >= PROLOGUE_SUBTITLES[i].f0 && frac <= PROLOGUE_SUBTITLES[i].f1) {
@@ -1799,7 +1823,7 @@ function setScreenMistOpacity(op) {
 }
 
 function setSeamlessDissolveVisual(opacity01, tone01 = 0.0, blurPx = 0.0) {
-  void blurPx; // Pure GPU-composited opacity cross-dissolve (avoids costly 2K/mobile backdrop-filter stalls)
+  void blurPx;
   const el = document.getElementById('seamlessSceneDissolve');
   if (!el) return;
   const op = clamp01(Number(opacity01) || 0.0);
@@ -1852,7 +1876,7 @@ function updateFsoLaunchTelemetry(stage, u) {
     lensStr = 'ADAPTIVE OPTICS (DM-19) • PAT µRAD LOCK';
     altStr = 'OGS OBSERVATORY • CONCAVE PRIMARY MIRROR';
   } else if (stage === 'fso_uplink_ascent') {
-    const km = Math.round(5 + clamp01((u - 0.34) / 0.205) * 403);
+    const km = Math.round(5 + clamp01((u - 0.31) / 0.185) * 403);
     lensStr = 'PURE 1,550 NM FSO LASER • PAT BEACON';
     altStr = `ALT ${km} KM • 200 GBPS → LEO GATEWAY`;
   } else if (stage === 'oisl_datacenter') {
@@ -1889,8 +1913,10 @@ function computeLiveTelemetryStrings(p, activeShot, cinemaFrame) {
     };
   }
 
-  const idx = cinemaFrame && typeof cinemaFrame.atmoLayerIdx === 'number' ? cinemaFrame.atmoLayerIdx : 0;
-  const altKm = cinemaFrame && typeof cinemaFrame.atmoAltKm === 'number' ? cinemaFrame.atmoAltKm : 500;
+  const idx =
+    cinemaFrame && typeof cinemaFrame.atmoLayerIdx === 'number' ? cinemaFrame.atmoLayerIdx : 0;
+  const altKm =
+    cinemaFrame && typeof cinemaFrame.atmoAltKm === 'number' ? cinemaFrame.atmoAltKm : 500;
   const altLabel = altKm >= 20 ? `${Math.round(altKm)} KM` : `${altKm.toFixed(1)} KM`;
 
   if (idx === 0) {
@@ -1933,7 +1959,6 @@ function updateStoryUI(p, telem, darkFactor = 0.0, cinemaFrame = null) {
     ridgeHero.style.pointerEvents = 'none';
   }
 
-  // Only show soft daylight contrast scrim during bright Stratosphere/Troposphere layers
   const brightAtmo =
     cinemaFrame && state.phase === 'cinema' && pClamped < 0.892
       ? Math.max((cinemaFrame.stratoOzone || 0.0) * 0.55, (cinemaFrame.tropoCloud || 0.0) * 0.85) *
@@ -1951,7 +1976,7 @@ function updateStoryUI(p, telem, darkFactor = 0.0, cinemaFrame = null) {
     captionHeart.classList.toggle('is-visible', heartOp > 0.05);
   }
 
-  // Scene 05 Liquid-Glass 3-Portal Showcase Overlay (#portalsOverlay)
+  // Scene 07 Liquid-Glass 3-Portal Showcase Overlay (#portalsOverlay)
   const portalsEl = document.getElementById('portalsOverlay');
   const openPortals = state.phase === 'cinema' && pClamped >= 0.892;
   if (portalsEl) {
@@ -1980,7 +2005,7 @@ function updateStoryUI(p, telem, darkFactor = 0.0, cinemaFrame = null) {
     fpvEl.style.display = 'none';
   }
 
-  // Right 7-Chapter Vertical Rail (5 Atmospheric Layers + Diamond Heart + Portals)
+  // Right 7-Chapter Vertical Rail
   let chapIdx = 0;
   if (pClamped >= 0.892) chapIdx = 6;
   else if (pClamped >= 0.706) chapIdx = 5;
@@ -1995,7 +2020,6 @@ function updateStoryUI(p, telem, darkFactor = 0.0, cinemaFrame = null) {
     });
   }
 
-  // Bottom-Left Live 5-Layer Atmospheric & Altitude Telemetry
   const { lensStr, altStr } = computeLiveTelemetryStrings(pClamped, state.activeShot, cinemaFrame);
   if (uiCache.lens !== lensStr) {
     uiCache.lens = lensStr;
@@ -2054,7 +2078,8 @@ function createPaperPrologueController({ stateRef }) {
       engine.renderFrame({
         darkFactor: 0.0,
         auroraEnv: 0.0,
-        warmGrade: 1.0 - prologueData.blizzardIntensity * 0.65
+        warmGrade: 1.0 - prologueData.blizzardIntensity * 0.65,
+        timeSec: t
       });
 
       return prologueData;
@@ -2206,7 +2231,6 @@ function enterHimalayanCinemaSeamless(t) {
   uiCache.audioCueIdx = -1;
   audio?.resetCinemaLayerCues?.();
   setScreenMistOpacity(0.0);
-  // Hold the luminous Exosphere dissolve peak (0.78) seamlessly across the handoff frame (ZERO 1-frame flash!)
   setSeamlessDissolveVisual(0.78, 0.52, 0.0);
 
   const initialHero = camDirector.snapToCinemaStart(
@@ -2219,7 +2243,6 @@ function enterHimalayanCinemaSeamless(t) {
     audio?.startEverestKeynoteBgm?.();
   }
 
-  // Keep continuous unified narration playing seamlessly without interrupting it!
   if (state.audioOn && !state.orbitalWelcomeStarted && !state.everestWelcomeStarted) {
     state.everestWelcomeStarted = true;
     audio?.startEverestWelcomeNarration?.();
@@ -2246,7 +2269,8 @@ function skipDirectlyToPortals() {
   setSeamlessDissolveVisual(0.0, 0.0, 0.0);
   setImpactFlashOpacity(0.0);
   setDaylightContrastScrim(0.0);
-  setImaxExpanded(false);
+  // Keep frame cleanly expanded on Portals so 2.39:1 bars never crowd the glass cards
+  setImaxExpanded(true);
   updateImaxOpeningCredit(-1);
   updateCinemaSubtitles();
 
@@ -2373,7 +2397,12 @@ function bindEvents() {
       if (state.phase !== 'cinema') return;
       const modal = document.getElementById('portalIpModal');
       if (modal && !modal.classList.contains('hidden')) return;
-      if (uiCache.portalsInteractive && ev.target && ev.target.closest && ev.target.closest('#portalsOverlay')) {
+      if (
+        uiCache.portalsInteractive &&
+        ev.target &&
+        ev.target.closest &&
+        ev.target.closest('#portalsOverlay')
+      ) {
         return;
       }
       state.kioskIdleSec = 0.0;
@@ -2704,11 +2733,11 @@ function animateLoopInner(nowMs) {
       reentryHeat: 0.0,
       darkFactor: 0.05
     });
-    engine.renderFrame({ darkFactor: 0.05, auroraEnv: 0.0, warmGrade: 0.78 });
+    engine.renderFrame({ darkFactor: 0.05, auroraEnv: 0.0, warmGrade: 0.78, timeSec: t });
     return;
   }
 
-  // PHASE A2: 34.0s PURE 1,550 NM FSO SPACE TELECOM & 29.25° GRAZING LAUNCH
+  // PHASE A2: 38.0s PURE 1,550 NM FSO SPACE TELECOM & 29.25° GRAZING LAUNCH
   if (state.phase === 'orbital_takeoff') {
     if (state.prologueDissolvePhase === 'hold') {
       const HOLD_SEC = 0.34;
@@ -2736,20 +2765,19 @@ function animateLoopInner(nowMs) {
     const u = Math.min(1.0, state.takeoffClock / Math.max(1.0, state.takeoffDuration));
     const takeoffData = camDirector.updateTakeoffFrame(u, t, dt);
 
-    // Hide opening 1989 credit & update synced cinema subtitles
     updateImaxOpeningCredit(-1);
     updateCinemaSubtitles();
 
-    // 1. Dynamic IMAX Aspect Ratio Shift: open 2.39:1 bars smoothly into full IMAX frame as laser punches into space!
+    // Dynamic IMAX Aspect Ratio Shift: open 2.39:1 bars smoothly into full IMAX frame entering space
     setImaxExpanded(u >= 0.34);
 
-    // 2. One-Shot OGS Dome Firing Shockwave Trauma Shake
+    // One-Shot OGS Dome Firing Shockwave Trauma Shake
     if (takeoffData.uplinkPower > 0.20 && !state.ogsShockTraumaFired) {
       state.ogsShockTraumaFired = true;
       camDirector?.addCameraTrauma?.(0.46);
     }
 
-    // 3. Interstellar-style Vacuum Silence Low-Pass Filter Sweep crossing into LEO Vacuum (u: 0.445..0.520)
+    // Interstellar-style Vacuum Silence Low-Pass Filter Sweep crossing into LEO Vacuum
     const vacWindow = clamp01((u - 0.445) / 0.075);
     const vacBell = u >= 0.445 && u <= 0.520 ? Math.sin(vacWindow * Math.PI) : 0.0;
     audio?.setVacuumSilenceFactor?.(vacBell);
@@ -2761,7 +2789,6 @@ function animateLoopInner(nowMs) {
     setScreenMistOpacity(Math.max(state.cutMistFade, takeoffData.mistOpacity || 0.0));
     updateFsoLaunchTelemetry(takeoffData.takeoffStage, u);
 
-    // Smooth luminous sapphire-cyan cross-fade into Exosphere (kills black gap before ORGAN CLOUD 2.0!)
     if (state.prologueDissolvePhase === 'none' && u >= 0.915) {
       const exoBlend = quinticEase(clamp01((u - 0.915) / 0.085));
       setSeamlessDissolveVisual(exoBlend * 0.78, 0.52, exoBlend * 8.0);
@@ -2824,17 +2851,25 @@ function animateLoopInner(nowMs) {
         ? takeoffData.cameraSpaceMode
         : takeoffData.spaceFade;
 
-    // Anchor Sun Shadow Frustum & Upward Earthshine directly on the active subject:
-    //   Stages 1–2 -> Embedded Alpine OGS Observatory & Adaptive Optics Lab
-    //   Stages 3–4 -> LEO Gateway Satellite & ISS-Class Space Data Center
-    //   Stage 5    -> 29.25° Grazing Optical Return Beam
+    // Restored NASA High-Contrast Single-Sun Lighting & Upward Earthshine throughout Orbital Act!
     const lightFocusPos = u < 0.780 ? camDirector.currentLookPos : takeoffData.dronePos;
+    engine.updateActLighting({
+      dronePos: lightFocusPos,
+      sunsetStr: 0.78 * (1.0 - camSpace),
+      auroraEnv: 0.0,
+      spaceMode: camSpace,
+      reentryHeat: takeoffData.reentryHeat || 0.0,
+      darkFactor: camSpace * 0.24
+    });
+
     const speedRampAberration =
       takeoffData.takeoffStage === 'fso_uplink_ascent'
         ? Math.sin(clamp01((u - 0.310) / 0.185) * Math.PI) * 0.72
         : 0.0;
     const aoLabMacroDof =
-      takeoffData.takeoffStage === 'adaptive_optics_pat' ? clamp01(takeoffData.aoPatPower * 0.85) : 0.0;
+      takeoffData.takeoffStage === 'adaptive_optics_pat'
+        ? clamp01(takeoffData.aoPatPower * 0.85)
+        : 0.0;
 
     engine.renderFrame({
       darkFactor: camSpace * 0.24,
@@ -2853,10 +2888,9 @@ function animateLoopInner(nowMs) {
   }
 
   // PHASE B: UNBROKEN 29.25° GRAZING DESCENT THROUGH EARTH'S 5 ATMOSPHERIC LAYERS
-  //          -> 5 CLEAR OPTICAL GLASS 3D TITLES -> DIAMOND HEART -> 05 PORTALS
+  //          -> 5 CLEAR OPTICAL GLASS 3D TITLES -> DIAMOND HEART -> SPATIAL PORTALS
   state.cinemaElapsed += dt;
 
-  // Silky luminous Fade-In reveal right into ORGAN CLOUD 2.0 (zero black screen!)
   if (state.cinemaElapsed < 1.35) {
     const fadeInRem = 1.0 - quinticEase(clamp01(state.cinemaElapsed / 1.35));
     setSeamlessDissolveVisual(fadeInRem * 0.78, 0.52, fadeInRem * 8.0);
@@ -2866,13 +2900,13 @@ function animateLoopInner(nowMs) {
 
   if (state.autoFly && state.targetProgress < 1.0) {
     let goalPace = 0.0215;
-    if (state.progress < 0.14) goalPace = 0.0205;      // Layer 1 Exosphere
-    else if (state.progress < 0.28) goalPace = 0.0215; // Layer 2 Thermosphere
-    else if (state.progress < 0.42) goalPace = 0.0220; // Layer 3 Mesosphere (1,800°C Fire)
-    else if (state.progress < 0.56) goalPace = 0.0220; // Layer 4 Stratosphere (Everest Below)
-    else if (state.progress < 0.706) goalPace = 0.0235;// Layer 5 Troposphere -> Impact
-    else if (state.progress < 0.89) goalPace = 0.0255; // Diamond Heart Showcase
-    else goalPace = 0.0290;                            // Scene 05 Portals
+    if (state.progress < 0.14) goalPace = 0.0205;
+    else if (state.progress < 0.28) goalPace = 0.0215;
+    else if (state.progress < 0.42) goalPace = 0.0220;
+    else if (state.progress < 0.56) goalPace = 0.0220;
+    else if (state.progress < 0.706) goalPace = 0.0235;
+    else if (state.progress < 0.89) goalPace = 0.0255;
+    else goalPace = 0.0290;
 
     smoothCruiseSpeed += (goalPace - smoothCruiseSpeed) * (1.0 - Math.exp(-dt * 2.4));
     state.targetProgress = Math.min(1.0, state.targetProgress + dt * smoothCruiseSpeed);
@@ -2900,7 +2934,6 @@ function animateLoopInner(nowMs) {
     }
   });
 
-  // Scientifically aligned atmospheric lighting & sky envelopes
   const thermoAurora = cinemaFrame.thermoAurora || 0.0;
   const mesospherePlasma = cinemaFrame.mesospherePlasma || 0.0;
   const stratoOzone = cinemaFrame.stratoOzone || 0.0;
@@ -2981,8 +3014,8 @@ function animateLoopInner(nowMs) {
   updateImaxOpeningCredit(-1);
   updateCinemaSubtitles();
 
-  // Dynamic IMAX Ratio Shift: stay full-frame through 5 Layers & Diamond Heart, gently re-frame at Portals
-  setImaxExpanded(p < 0.885);
+  // Keep full IMAX frame expanded throughout 5 Layers, Diamond Heart & Portals (clean card breathing room)
+  setImaxExpanded(true);
 
   // Sync Living Cardiac Lub-Dub Sub-Bass to the Brilliant-Cut Diamond Heart Showcase
   const heartAudioEnv =
@@ -3048,7 +3081,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
     };
 
     try {
-      // 1. Warm up Mount Everest & Paper Prologue viewpoint
       timedWarmupShot([1.2, 18.2, 92.0], [0.0, 15.6, 54.0], {
         darkFactor: 0.0,
         auroraEnv: 0.0,
@@ -3058,7 +3090,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 2. Warm up Elevated Alpine OGS Observatory & Adaptive Optics Lab viewpoint
       timedWarmupShot([16.0, 26.0, 146.0], [0.0, 16.5, 122.0], {
         darkFactor: 0.05,
         auroraEnv: 0.0,
@@ -3068,7 +3099,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 3. Warm up LEO Space Data Center & OISL viewpoint (steady-state frame measurement)
       timedWarmupShot([0.0, 166.0, 154.0], [16.0, 160.0, 116.0], {
         darkFactor: 0.24,
         auroraEnv: 0.0,
@@ -3078,7 +3108,6 @@ function scheduleBackgroundPipelineWarmup(targetEngine) {
       await new Promise((r) => setTimeout(r, 80));
       if (isDisposed || state.phase !== 'pearl_gate') return;
 
-      // 4. Warm up Diamond Heart & Aurora viewpoint (steady-state frame measurement)
       timedWarmupShot([0.0, 15.2, -130.0], [0.0, 14.2, -148.0], {
         darkFactor: 0.85,
         auroraEnv: 0.75,
