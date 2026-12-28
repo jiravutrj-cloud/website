@@ -17,8 +17,8 @@
   <!-- 2. Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:78) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1200" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:81) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1325" />
 
   <!-- 4. Three.js r172 WebGPU + TSL + Addons Import Map -->
   <script type="importmap">
@@ -344,14 +344,14 @@
     </div>
   </div>
 
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:78) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:81) -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-1200';
+      var CACHE_VER = '20261228-1325';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:78';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:81';
       window.__COERJ_MAIN_BOOTED = false;
 
       // Permanent Visitor Counter Configuration (Connected to Hospital's Google Sheets Apps Script)
@@ -392,12 +392,12 @@
       window.__COERJ_AUDIO_ASSETS = {
         bgm: './src/audio/leberch-space-626368.mp3'
       };
-      window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
-
-      // Real 3D .GLB Assets (Earth 8K + IMAX Galaxy + NASA Fleet + OGS Observatory)
+      // Real 3D .GLB Assets (Exact filenames verified from website/assets/ on GitHub)
       window.__COERJ_GLB_ASSETS = {
         earth: './assets/earth_8k.glb',
         earthSize: 470.0,
+        moon: './assets/moon.glb',
+        moonSize: 34.0,
         galaxy: './assets/galaxy_collision_2_-_milky_way_x_andromeda.glb',
         galaxySize: 980.0,
         ogs: './assets/ogs-observatory.glb',
