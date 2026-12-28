@@ -6,10 +6,10 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Zero-GC Orchestrator)
- * Build   : BUILD 19:92 (?v=20261228-2045)
+ * Build   : BUILD 19:93 (?v=20261228-2115)
  * Features: 1. 100% Complete Full Code (Zero diff placeholders)
- *           2. Synced Cache Version (?v=20261228-2045) matching index.html &
- *              spaceDataCenter.js (ZERO Galaxy / ZERO Moon, 770m IMAX 70mm Earth)
+ *           2. Synced Cache Version (?v=20261228-2115) matching index.html &
+ *              spaceDataCenter.js (Hollywood Volumetric Cloud-Breach Laser & 770m Earth)
  *           3. Bulletproof Boot Pipeline: per-module import diagnostics,
  *              in-module error boundary fallback (never hangs silently at 0%),
  *              and hard timeouts on GPU probe & pipeline pre-compilation
@@ -26,8 +26,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:92';
-const MODULE_CACHE_VER = '?v=20261228-2045';
+const BUILD_TAG = 'BUILD 19:93';
+const MODULE_CACHE_VER = '?v=20261228-2115';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUTO_DURATION = 46.0;
@@ -1465,7 +1465,10 @@ function animateLoop(nowMs) {
 
     const speedRampAberration =
       takeoffData.takeoffStage === 'fso_uplink_ascent'
-        ? Math.sin(clamp01((u - 0.31) / 0.185) * Math.PI) * 0.72
+        ? clamp01(
+            Math.sin(clamp01((u - 0.31) / 0.185) * Math.PI) * 0.58 +
+              (takeoffData.sonicShock || 0.0) * 0.42
+          )
         : 0.0;
     const aoLabMacroDof =
       takeoffData.takeoffStage === 'adaptive_optics_pat'
