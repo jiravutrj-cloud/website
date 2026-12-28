@@ -708,6 +708,8 @@ export function createCameraDirector({
     let takeoffStage = 'fiber_backbone';
     let goalFov = 42.0;
     let camRollGoal = 0.0;
+    let cloudBreachPower = 0.0;
+    let cloudShockPeak = 0.0;
 
     // 1. Pure 1,550 nm FSO Power Envelopes
     const fiberPower = smoother01(u / 0.060) * (1.0 - smoother01((u - 0.46) / 0.14));
@@ -779,11 +781,24 @@ export function createCameraDirector({
       );
       goalFov = 38.0 - domeShift * 2.0;
     } else if (u < 0.495) {
-      // STAGE 3: IMAX SPEED-RAMP + DYNAMIC FOV EXPANSION (36° -> 64° -> 42°)!
+      // STAGE 3: HOLLYWOOD IMAX CLOUD-BREACH ASCENT & STRATOSPHERE -> SPACE BREAKOUT!
+      //   • rawU3 0.00..0.22: Low-angle power sweep gazing up as the high-energy laser
+      //                        slams into the brooding cloud deck overhead (y = 56)
+      //   • rawU3 0.22..0.58: Camera blasts straight THROUGH the expanding circular
+      //                        cloud vortex (y = 46..76) with FOV punch & trauma shake!
+      //   • rawU3 0.58..1.00: Breaks cleanly above the sunlit cloud tops through the
+      //                        cirrus veil into deep-black NASA space vacuum!
       takeoffStage = 'fso_uplink_ascent';
       const rawU3 = clamp01((u - 0.310) / 0.185);
       const s3 = speedRampUplink(rawU3);
       const surgeBell = Math.pow(Math.sin(rawU3 * Math.PI), 1.35);
+
+      // Circular radial cloud dispersion opens right as the laser pierces y = 56
+      cloudBreachPower = smoother01((rawU3 - 0.06) / 0.34);
+      // Peak lens-transit turbulence as camera passes directly through the cloud vortex (y = 46..76)
+      const inCloudTransit =
+        smoother01((rawU3 - 0.16) / 0.14) * (1.0 - smoother01((rawU3 - 0.48) / 0.18));
+      cloudShockPeak = inCloudTransit;
 
       const beamX =
         FSO_ANCHORS.OPT_EMITTER_POS.x * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.x * s3;
@@ -792,25 +807,29 @@ export function createCameraDirector({
       const beamZ =
         FSO_ANCHORS.OPT_EMITTER_POS.z * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.z * s3;
 
-      const spiralAng = 0.50 - s3 * 1.15;
-      const orbitRad = 18.5 + (1.0 - surgeBell) * 6.0 + portraitT * 7.5;
+      const spiralAng = 0.50 - s3 * 1.18;
+      // Pulls tighter into the glowing 50m circular cloud tunnel during breach, then widens in space!
+      const orbitRad =
+        18.2 - inCloudTransit * 5.2 + (1.0 - surgeBell) * 4.8 + portraitT * 6.8;
 
+      // Low-angle upward tilt entering the clouds -> surging upward through the hole -> leveling at TDRS
+      const lowHeroDip = Math.sin(clamp01(rawU3 / 0.55) * Math.PI) * 5.5;
       goalCamPos.set(
         beamX + Math.sin(spiralAng) * orbitRad,
-        beamY + 5.0 - surgeBell * 7.5 - s3 * 2.0,
+        beamY + 4.2 - lowHeroDip - surgeBell * 5.2 - s3 * 2.0,
         beamZ + Math.cos(spiralAng) * orbitRad
       );
       goalLookPos.set(
         beamX - s3 * 1.5,
-        beamY + (1.0 - s3) * 9.0 + surgeBell * 16.0,
+        beamY + (1.0 - s3) * 14.5 + surgeBell * 15.0,
         beamZ
       );
 
-      // Clean IMAX FOV ceiling (48° max) so Sun & Moon stay 100% spherical even on ultrawide monitors!
-      goalFov = 36.0 + s3 * 4.5 + surgeBell * 8.0;
-      camRollGoal = surgeBell * 0.048;
-      // Subtle aerodynamic thruster-equivalent photon-surge micro-vibration at peak uplink speed-ramp
-      cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.32);
+      // Dramatic Hollywood IMAX FOV punch (36° -> 53.5° right inside the parting cloud vortex -> 40.5° space)
+      goalFov = 36.0 + s3 * 4.5 + surgeBell * 7.5 + inCloudTransit * 6.0;
+      camRollGoal = surgeBell * 0.045 + inCloudTransit * 0.032;
+      // Authentic IMAX acoustic shockwave micro-vibration while punching through the cloud barrier!
+      cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.28 + inCloudTransit * 0.36);
     } else if (u < 0.780) {
       // STAGE 4: ULTRA-SMOOTH 360° IMAX WIDE-ANGLE ORBITAL PANORAMA!
       //          Sweeps a full 360° around the orbital constellation revealing:
@@ -960,12 +979,12 @@ export function createCameraDirector({
       plasmaTempC: launchGlow * 1200.0,
       aoaDegrees: 0.0,
       aeroLoadG: 1.0 + returnBeamPower * 1.4,
-      sonicShock: 0.0,
+      sonicShock: cloudShockPeak,
       reentryBackdrop: launchGlow,
       airbrakeDeploy: 0.0,
       snowWindIntensity: 0.0,
-      cloudBreach: 0.0,
-      cloudRushEnv: 0.0,
+      cloudBreach: cloudBreachPower,
+      cloudRushEnv: cloudShockPeak,
       spaceFade,
       everestReveal,
       cameraSpaceMode,
