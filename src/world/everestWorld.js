@@ -2917,32 +2917,6 @@ function buildDownlinkCloudBreachSystem({
         spec.isCirrus ? 0.42 : 0.72
       );
 
-      const sunFacing = clamp(dot(dir2, vec2(0.84, -0.54)).mul(0.5).add(0.5), 0.0, 1.0);
-      const silverLining = vec3(1.0, 0.94, 0.86)
-        .mul(pow(max(float(0.0001), sunFacing), float(2.2)))
-        .mul(float(0.10 + spec.heightT * 0.20));
-
-      // Intense cyan-white Internal Multiple-Scattering inside the circular cloud wall
-      const distFromEdge = max(float(0.0), rOrganic.sub(holeRad));
-      const innerLaserGlow = exp(distFromEdge.mul(-15.0))
-        .add(rimPileup.mul(0.80))
-        .mul(uBeamEnergy);
-      const laserScatterCol = mix(vec3(0.22, 0.78, 1.40), vec3(0.94, 0.99, 1.48), rimPileup)
-        .mul(innerLaserGlow)
-        .mul(float(0.74).add(float(1.0).sub(thick).mul(0.55)));
-
-      const finalCol = baseLit.add(silverLining).add(laserScatterCol);
-      const finalAlpha = clamp(
-        cloudCut
-          .mul(cavityMask)
-          .mul(horizonFade)
-          .mul(camSoft)
-          .mul(float(spec.dens))
-          .mul(uDeckVis),
-        0.0,
-        spec.isCirrus ? 0.54 : 0.84
-      );
-
       mat = new THREE.MeshBasicNodeMaterial({
         transparent: true,
         depthWrite: false,
