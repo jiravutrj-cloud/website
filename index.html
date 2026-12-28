@@ -9,12 +9,12 @@
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — Full Clean Shell, Import Map & HUD)
-    Build   : BUILD 19:88 (?v=20261228-1755)
+    Build   : BUILD 19:89 (?v=20261228-2000)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
-              2. Exact GitHub ./assets/*.glb Paths (Zero Moon, Giant 2,100m
+              2. Live Pre-Boot Error & 404 Diagnostics (never freezes silently at 0%)
+              3. Instant-working Skip fallback before JS module finishes booting
+              4. Exact GitHub ./assets/*.glb Paths (Zero Moon, Giant 2,100m
                  Colliding Galaxy Backdrop & 770m Bulletproof Majestic Earth)
-              3. Zero-Overlap IMAX Letterbox, Wide 92vw Rounded Subtitle Bar,
-                 Compact Toast Pill & Integrated Roofed OGS Observatory Wing
     ============================================================================
   -->
   <meta charset="UTF-8" />
@@ -43,10 +43,10 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:88) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1755" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:89) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2000" />
 
-  <!-- 5. Critical Inline Layout & IMAX Overlays (Overrides & Guardrails) -->
+  <!-- 5. Critical Inline Layout & IMAX Overlays -->
   <style>
     :root {
       color-scheme: dark;
@@ -146,7 +146,7 @@
       background: radial-gradient(circle at 50% 50%, rgba(224, 248, 255, 0.92), rgba(56, 189, 248, 0.35));
     }
 
-    /* Opening 1989 Production Credit (pinned upper band so it never covers the Paper Airplane) */
+    /* Opening 1989 Production Credit */
     #imaxOpeningCredit {
       position: fixed;
       top: 10.5vh;
@@ -160,7 +160,7 @@
       width: min(92vw, 680px);
     }
 
-    /* Wide Horizontal Rounded Cinema Subtitle Bar (Never oval/pill) */
+    /* Wide Horizontal Rounded Cinema Subtitle Bar */
     #imaxSubtitleBar {
       position: fixed;
       left: 4vw !important;
@@ -191,7 +191,7 @@
       transform: translateY(0);
     }
 
-    /* Compact Floating Top-Right Skip Pill (Single Language: ข้าม / SKIP) */
+    /* Compact Floating Top-Right Skip Pill */
     #floatingSkipBtn {
       position: fixed;
       top: max(16px, env(safe-area-inset-top));
@@ -221,7 +221,7 @@
       transform: translateY(-1px);
     }
 
-    /* Compact Top-Center Cinema Toast Notification (Strictly single-line capsule) */
+    /* Compact Top-Center Cinema Toast Notification */
     #cinemaToast {
       position: fixed;
       top: max(20px, env(safe-area-inset-top));
@@ -269,7 +269,7 @@
       pointer-events: none;
     }
 
-    /* Top & Bottom Cinema HUD (Active during Phase 3 Cinema Descent) */
+    /* Top & Bottom Cinema HUD */
     #cinemaHudBar {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -346,7 +346,6 @@
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.72);
     }
 
-    /* Hide non-essential HUD buttons on compact mobile screens */
     .hud-lbl-short { display: none; }
     @media (max-width: 640px) {
       .hud-lbl-full { display: none; }
@@ -428,7 +427,7 @@
   <div class="cinema-bar top" aria-hidden="true"></div>
   <div class="cinema-bar bot bottom" aria-hidden="true"></div>
 
-  <!-- 4. Opening 1989 Production Credit (Upper Band — Zero Overlap with Paper Airplane) -->
+  <!-- 4. Opening 1989 Production Credit -->
   <div id="imaxOpeningCredit" aria-hidden="true">
     <div id="imaxCreditKicker" class="font-mono-clean text-[10px] sm:text-xs tracking-[0.28em] text-slate-800/85 uppercase font-semibold">
       RAJAVITHI HOSPITAL COE PRESENTS
@@ -438,7 +437,7 @@
     </div>
   </div>
 
-  <!-- 5. Floating Single-Language Skip Button ("ข้าม" / "SKIP") -->
+  <!-- 5. Floating Single-Language Skip Button -->
   <button id="floatingSkipBtn" type="button" aria-label="Skip intro">ข้าม</button>
 
   <!-- 6. Synced Cinema Subtitles Bar -->
@@ -491,6 +490,7 @@
         <p id="gateHintText" class="mt-3 text-[11px] text-slate-500 text-center">
           กำลังเตรียมเอนจิน WebGPU 3 มิติ และชุดข้อมูลวงโคจร...
         </p>
+        <div id="gateDiagBox" class="hidden mt-2 w-full rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-[10px] font-mono-clean text-amber-900 break-words text-left"></div>
       </div>
 
       <!-- Hardware GPU Tier Pill & Audio Recommendation -->
@@ -514,7 +514,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-3 pt-1 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 19:88</span>
+        <span>BUILD 19:89</span>
       </div>
     </div>
   </div>
@@ -547,7 +547,7 @@
     </h2>
   </div>
 
-  <!-- 11. Bottom Telemetry, 7-Chapter Jump Rail & Toggleable Frame Pacing Diagnostics HUD -->
+  <!-- 11. Bottom Telemetry & 7-Chapter Jump Rail -->
   <div id="cinemaBottomRail">
     <div class="flex items-center gap-2 pointer-events-auto">
       <button id="fpsReadout" type="button" class="font-mono-clean text-[10px] px-2.5 py-1 rounded-full bg-slate-950/65 border border-sky-400/25 text-sky-300 cursor-pointer" title="Press P or Click for WebGPU Frame Pacing Diagnostics">
@@ -627,58 +627,101 @@
     </div>
   </div>
 
-  <!-- 13. Pre-Boot Runtime Flags, Exact GitHub ./assets/*.glb Paths & Watchdog Guard (BUILD 19:88) -->
+  <!-- 13. Pre-Boot Runtime Flags, Live Error Diagnostics & Instant Skip Guard (BUILD 19:89) -->
   <script>
     (function () {
-      try {
-        var CACHE_VER = '20261228-1755';
+      var CACHE_VER = '20261228-2000';
+      var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
-        window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-        window.__COERJ_EXPECTED_BUILD = 'BUILD 19:88';
-        window.__COERJ_MAIN_BOOTED = false;
-        window.__COERJ_IS_REAL_HOST =
-          window.location.protocol === 'https:' || window.location.protocol === 'http:';
+      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:89';
+      window.__COERJ_MAIN_BOOTED = false;
+      window.__COERJ_IS_REAL_HOST =
+        window.location.protocol === 'https:' || window.location.protocol === 'http:';
 
-        // Paste your Google Apps Script /exec URL here for permanent Sheets visitor stats
-        window.__COERJ_VISITOR_API = '';
+      // Paste your Google Apps Script /exec URL here for permanent Sheets visitor stats
+      window.__COERJ_VISITOR_API = '';
 
-        // Master Continuous Cinema BGM
-        window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
+      // Master Continuous Cinema BGM
+      window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
 
-        // Exact GitHub website/assets/ filenames (Zero Moon, Giant 2,100m Galaxy & 770m Earth)
-        window.__COERJ_GLB_ASSETS = {
-          ogs: './assets/ogs-observatory.glb',
-          gateway: './assets/Tracking%20and%20Data%20Relay%20Satellites%20(TDRS)%20(D).glb',
-          dataCenter: './assets/gateway-core.glb',
-          relay: './assets/GOES-R.glb',
-          earth: './assets/earth_8k.glb',
-          galaxy: './assets/galaxy_collision_2_-_milky_way_x_andromeda.glb',
-          orbiting: ['./assets/Landsat%208.glb'],
-          ogsSize: 13.5,
-          ogsRotY: Math.PI - 0.35,
-          gatewaySize: 22.0,
-          gatewayRotX: Math.PI - 0.16,
-          gatewayRotY: 0.42,
-          dataCenterSize: 42.0,
-          relaySize: 16.5,
-          earthSize: 770.0,
-          galaxySize: 2100.0,
-          orbitingSize: 11.5
-        };
+      // Exact GitHub website/assets/ filenames (Zero Moon, Giant 2,100m Galaxy & 770m Earth)
+      window.__COERJ_GLB_ASSETS = {
+        ogs: './assets/ogs-observatory.glb',
+        gateway: './assets/Tracking%20and%20Data%20Relay%20Satellites%20(TDRS)%20(D).glb',
+        dataCenter: './assets/gateway-core.glb',
+        relay: './assets/GOES-R.glb',
+        earth: './assets/earth_8k.glb',
+        galaxy: './assets/galaxy_collision_2_-_milky_way_x_andromeda.glb',
+        orbiting: ['./assets/Landsat%208.glb'],
+        ogsSize: 13.5,
+        ogsRotY: Math.PI - 0.35,
+        gatewaySize: 22.0,
+        gatewayRotX: Math.PI - 0.16,
+        gatewayRotY: 0.42,
+        dataCenterSize: 42.0,
+        relaySize: 16.5,
+        earthSize: 770.0,
+        galaxySize: 2100.0,
+        orbitingSize: 11.5
+      };
 
-        // Watchdog: show clean fallback if src/main.js fails to load (e.g., offline or stale cache)
-        setTimeout(function () {
-          if (window.__COERJ_MAIN_BOOTED) return;
+      function showPreBootDiag(msg) {
+        try {
+          var box = document.getElementById('gateDiagBox');
           var hint = document.getElementById('gateHintText');
-          if (hint) {
-            hint.textContent = 'เบราว์เซอร์ไม่สามารถโหลดไฟล์ src/main.js ได้ กรุณารีเฟรชหรือกด "ข้าม →" เพื่อเข้าสู่เว็บไซต์หลักค่ะ';
+          if (box) {
+            box.classList.remove('hidden');
+            box.textContent = String(msg || 'Unknown boot error');
           }
-        }, 6500);
-      } catch (_) {}
+          if (hint) {
+            hint.textContent = 'พบปัญหาขณะโหลดโมดูล กด "ข้าม →" เพื่อเข้าสู่เว็บไซต์หลักได้ทันทีค่ะ';
+          }
+        } catch (_) {}
+      }
+      window.__COERJ_REPORT_BOOT_ERR = showPreBootDiag;
+
+      // Instant fallback skip so "ข้าม →" works even if src/main.js fails to load
+      var skipBtn = document.getElementById('btnGateSkip');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', function () {
+          if (!window.__COERJ_MAIN_BOOTED) {
+            window.location.href = './website.html';
+          }
+        });
+      }
+
+      window.addEventListener('error', function (ev) {
+        if (window.__COERJ_MAIN_BOOTED && document.getElementById('goLaunchBtn') && !document.getElementById('goLaunchBtn').disabled) return;
+        var loc = ev.filename ? ' (' + ev.filename.split('/').slice(-2).join('/') + ':' + ev.lineno + ')' : '';
+        showPreBootDiag('[JS Error] ' + (ev.message || 'Script failed') + loc);
+      });
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        if (window.__COERJ_MAIN_BOOTED && document.getElementById('goLaunchBtn') && !document.getElementById('goLaunchBtn').disabled) return;
+        var reason = ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise rejected';
+        showPreBootDiag('[Module Error] ' + reason);
+      });
+
+      // Boot watchdog: diagnose HTTP 404 or SyntaxError if src/main.js hasn't started within 4.5s
+      setTimeout(function () {
+        if (window.__COERJ_MAIN_BOOTED) return;
+        fetch(MAIN_URL, { cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) {
+              showPreBootDiag('[HTTP ' + r.status + '] ไม่พบไฟล์ ' + MAIN_URL + ' บนเซิร์ฟเวอร์');
+            } else {
+              showPreBootDiag('[Module Stall] โหลด src/main.js ได้แต่ไม่รัน (ตรวจ SyntaxError หรือไฟล์ในโฟลเดอร์ src/ ให้ครบชุด BUILD 19:89)');
+            }
+          })
+          .catch(function (err) {
+            showPreBootDiag('[Network] โหลด src/main.js ไม่สำเร็จ: ' + ((err && err.message) || err));
+          });
+      }, 4500);
     })();
   </script>
 
-  <!-- 14. Master WebGPU Ultra Orchestrator Module (BUILD 19:88) -->
-  <script type="module" src="./src/main.js?v=20261228-1755"></script>
+  <!-- 14. Master WebGPU Ultra Orchestrator Module (BUILD 19:89) -->
+  <script type="module" src="./src/main.js?v=20261228-2000" onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js ไม่สำเร็จ')"></script>
 </body>
 </html>
