@@ -1,4 +1,3 @@
-```javascript
 /**
  * ============================================================================
  * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
@@ -7,11 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Zero-GC Orchestrator)
- * Build   : BUILD 19:88 (?v=20261228-1755)
+ * Build   : BUILD 19:89 (?v=20261228-2000)
  * Features: 1. 100% Complete Full Code (Zero diff placeholders)
- *           2. Zero-GC requestAnimationFrame loop (pre-allocated param structs,
+ *           2. Bulletproof Boot Pipeline: per-module import diagnostics,
+ *              in-module error boundary fallback (never hangs silently at 0%),
+ *              and hard timeouts on GPU probe & pipeline pre-compilation
+ *           3. Zero-GC requestAnimationFrame loop (pre-allocated param structs,
  *              cached DOM nodes, single-shot subtitle layout, zero per-frame closures)
- *           3. Pipeline Pre-Compilation (precompileSceneAsync + onModelAttached)
  *           4. Clean WebGPU device.lost Recovery & Full Resource dispose()
  *           5. Toggleable Frame Pacing & GPU Timestamp HUD (Press P / click FPS)
  *           6. Single-Language Skip Button ("ข้าม" for TH / "SKIP" for EN),
@@ -23,8 +24,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:88';
-const MODULE_CACHE_VER = '?v=20261228-1755';
+const BUILD_TAG = 'BUILD 19:89';
+const MODULE_CACHE_VER = '?v=20261228-2000';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUTO_DURATION = 46.0;
@@ -137,6 +138,8 @@ const domCache = {
   whiteMistVeil: null,
   cinemaCutFlash: null,
   floatingSkipBtn: null,
+  goBtnLabel: null,
+  gateHintText: null,
   chapterBtns: null
 };
 
@@ -159,6 +162,8 @@ function initDomCache() {
   domCache.whiteMistVeil = document.getElementById('whiteMistVeil');
   domCache.cinemaCutFlash = document.getElementById('cinemaCutFlash');
   domCache.floatingSkipBtn = document.getElementById('floatingSkipBtn');
+  domCache.goBtnLabel = document.getElementById('goBtnLabel');
+  domCache.gateHintText = document.getElementById('gateHintText');
   domCache.chapterBtns = document.querySelectorAll('.chapter-dot-btn');
   domCache.ready = true;
 }
@@ -266,7 +271,7 @@ const rtOrbitalRevealReq = { t: 0.0, cameraPos: null, reveal01: 1.0 };
 const rtSpaceIdleReq = { dt: 0.016, t: 0.0, cameraPos: null, chargeProgress: 0.0 };
 
 // ============================================================================
-// 2. MATH & ASYNC HELPERS
+// 2. MATH, ASYNC & BOOT DIAGNOSTIC HELPERS
 // ============================================================================
 function clamp01(v) {
   return Math.max(0.0, Math.min(1.0, Number.isFinite(v) ? v : 0.0));
@@ -287,11 +292,102 @@ function yieldFrame() {
   });
 }
 
+function withTimeout(promise, ms, fallbackVal = null) {
+  let timer = 0;
+  return Promise.race([
+    promise,
+    new Promise((resolve) => {
+      timer = setTimeout(() => resolve(fallbackVal), ms);
+    })
+  ]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
+function setBootProgressUi(ratio01, statusText = '') {
+  const r = clamp01(ratio01);
+  state.bootTargetProgress = Math.max(state.bootTargetProgress, r);
+  state.bootProgress = Math.max(state.bootProgress, r * 0.92);
+  if (domCache.goBtnLabel && !state.chargeReady) {
+    domCache.goBtnLabel.textContent = `${Math.min(99, Math.round(r * 100))}%`;
+  }
+  if (statusText && domCache.gateHintText && !state.chargeReady) {
+    domCache.gateHintText.textContent = statusText;
+  }
+}
+
+/**
+ * Built-in Inline Error Boundary Fallback (guaranteed to render cleanly even
+ * if renderer.js fails to import due to 404 or network issue).
+ */
+function displayBootError(title, detail, techReason = '') {
+  try {
+    if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
+      window.__COERJ_REPORT_BOOT_ERR(techReason || detail);
+    }
+  } catch (_) {}
+
+  if (typeof showBoundaryFn === 'function') {
+    showBoundaryFn(title, detail, state.lang, techReason);
+    return;
+  }
+
+  try {
+    const safeEscape = (s) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    let host = document.getElementById('engineFatalNotice');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'engineFatalNotice';
+      document.body.appendChild(host);
+    }
+    const isEn = state.lang === 'en';
+    host.classList.remove('hidden');
+    host.style.cssText =
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.88);backdrop-filter:blur(12px);';
+    host.innerHTML = `
+      <div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>
+          <span style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;">ORGAN CLOUD 2.0 • BOOT BOUNDARY</span>
+        </div>
+        <h2 style="font-size:19px;font-weight:600;margin:0;color:#ffffff;">${safeEscape(title)}</h2>
+        <p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0;">${safeEscape(detail)}</p>
+        ${
+          techReason
+            ? `<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;">${safeEscape(techReason)}</div>`
+            : ''
+        }
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);">
+          <a href="./website.html?lang=${encodeURIComponent(state.lang)}" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">
+            ${isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →'}
+          </a>
+          <button id="btnFallbackBootReload" type="button" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.1);color:#f8fafc;border:1px solid rgba(255,255,255,0.2);font-size:12px;cursor:pointer;">
+            ${isEn ? '↺ Reload' : '↺ โหลดใหม่'}
+          </button>
+        </div>
+      </div>
+    `;
+    const rb = document.getElementById('btnFallbackBootReload');
+    if (rb) {
+      rb.addEventListener('click', () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('_cb', String(Date.now()));
+        window.location.replace(u.toString());
+      });
+    }
+  } catch (_) {}
+}
+
 function showToast(msg, durationMs = 2400) {
   const el = document.getElementById('cinemaToast');
   const txt = document.getElementById('cinemaToastText');
   if (!el || !txt) return;
-  // Strictly enforce compact horizontal pill (never stretches vertically)
   el.classList.remove('bottom-12');
   el.style.setProperty('bottom', 'auto', 'important');
   el.style.setProperty('height', 'auto', 'important');
@@ -337,7 +433,6 @@ function updateCinemaSubtitles() {
   const bar = domCache.imaxSubtitleBar;
   if (!bar) return;
 
-  // Apply wide cinema bar geometry ONCE instead of mutating styles every frame!
   if (!uiCache.subtitleGeomApplied) {
     uiCache.subtitleGeomApplied = true;
     bar.style.setProperty('left', '4vw', 'important');
@@ -880,6 +975,12 @@ function skipDirectlyToPortals() {
   const gateEl = document.getElementById('pearlGateOverlay');
   if (gateEl) gateEl.classList.add('is-hidden');
 
+  // If 3D engine hasn't finished booting yet, open main website cleanly
+  if (!engine || !camDirector) {
+    window.location.href = `./website.html?lang=${encodeURIComponent(state.lang)}`;
+    return;
+  }
+
   state.phase = 'cinema';
   state.autoFly = false;
   state.progress = 1.0;
@@ -950,10 +1051,15 @@ async function initVisitorCounter() {
   if (!el) return;
 
   const localKey = 'coerj_oc2_visits_fallback';
-  let fallbackVal = parseInt(localStorage.getItem(localKey) || '1280', 10) || 1280;
-  const apiUrl = typeof window !== 'undefined' && window.__COERJ_VISITOR_API
-    ? String(window.__COERJ_VISITOR_API).trim()
-    : '';
+  let fallbackVal = 1280;
+  try {
+    fallbackVal = parseInt(localStorage.getItem(localKey) || '1280', 10) || 1280;
+  } catch (_) {}
+
+  const apiUrl =
+    typeof window !== 'undefined' && window.__COERJ_VISITOR_API
+      ? String(window.__COERJ_VISITOR_API).trim()
+      : '';
 
   if (apiUrl) {
     try {
@@ -965,7 +1071,9 @@ async function initVisitorCounter() {
         const data = await res.json();
         if (data && typeof data.count === 'number') {
           el.textContent = data.count.toLocaleString();
-          localStorage.setItem(localKey, String(data.count));
+          try {
+            localStorage.setItem(localKey, String(data.count));
+          } catch (_) {}
           return;
         }
       }
@@ -1069,7 +1177,6 @@ function setupControls() {
     } catch (_) {}
   });
 
-  // 7-Chapter Jump Rail
   const chapTargets = [0.02, 0.16, 0.30, 0.44, 0.58, 0.74, 0.96];
   document.querySelectorAll('.chapter-dot-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1084,7 +1191,6 @@ function setupControls() {
     });
   });
 
-  // Wheel scrub inside Cinema Phase
   window.addEventListener(
     'wheel',
     (ev) => {
@@ -1096,7 +1202,6 @@ function setupControls() {
     { passive: true }
   );
 
-  // Pointer parallax & Liquid-Glass card glare
   const cardEl = document.getElementById('portalGlassCard');
   window.addEventListener(
     'pointermove',
@@ -1117,7 +1222,6 @@ function setupControls() {
     { passive: true }
   );
 
-  // Keyboard shortcuts
   window.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
       closeIpModal();
@@ -1142,16 +1246,13 @@ function animateLoop(nowMs) {
 
   const rawDt = lastFrameMs > 0 ? (nowMs - lastFrameMs) * 0.001 : 0.016;
   lastFrameMs = nowMs;
-  // Strictly clamp deltaTime <= 0.05s to prevent animation jumps after tab switches
   const dt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
   const t = nowMs * 0.001;
 
-  // Smooth mouse parallax
   const mouseAlpha = 1.0 - Math.exp(-dt * 6.0);
   state.smoothMouseX += (state.rawMouseX - state.smoothMouseX) * mouseAlpha;
   state.smoothMouseY += (state.rawMouseY - state.smoothMouseY) * mouseAlpha;
 
-  // Lightweight FPS Counter & Diagnostics HUD update
   state.fpsFrames += 1;
   state.fpsAccum += dt;
   if (state.fpsAccum >= 0.65) {
@@ -1173,10 +1274,8 @@ function animateLoop(nowMs) {
   // Sync Boot Charge Indicator on Pearl GO Gate
   if (state.phase === 'pearl_gate') {
     state.bootProgress += (state.bootTargetProgress - state.bootProgress) * Math.min(1.0, dt * 6.0);
-    const pct = Math.min(100, Math.round(state.bootProgress * 100));
-    const lbl = document.getElementById('goBtnLabel');
-    if (lbl && !state.chargeReady) {
-      lbl.textContent = `${pct}%`;
+    if (domCache.goBtnLabel && !state.chargeReady) {
+      domCache.goBtnLabel.textContent = `${Math.min(99, Math.round(state.bootProgress * 100))}%`;
     }
 
     if (engine && camDirector && everest && drone && spaceWorld && diamondPortal) {
@@ -1290,19 +1389,16 @@ function animateLoop(nowMs) {
     const u = clamp01(state.takeoffElapsed / ORBITAL_TAKEOFF_DURATION);
     const takeoffData = camDirector.updateTakeoffFrame(u, t, dt);
 
-    // Dynamic IMAX Aspect Ratio Shift: open 2.39:1 bars smoothly when entering orbital panorama
     if (state.letterboxOn) {
       const expandToImax = u > 0.44 && u < 0.96;
       document.body.classList.toggle('letterbox-on', !expandToImax);
     }
 
-    // Trigger unified continuous 2027 Keynote narration as camera reaches LEO Constellation
     if (u >= 0.46 && !unifiedNarrationStarted) {
       unifiedNarrationStarted = true;
       if (audio) audio.startOrbital2027AndLegacyNarration();
     }
 
-    // Interstellar-style Vacuum Silence low-pass filter dip right at atmosphere exit
     if (audio && typeof audio.setVacuumSilenceFactor === 'function') {
       const vacDip =
         u > 0.37 && u < 0.48
@@ -1412,7 +1508,6 @@ function animateLoop(nowMs) {
 
   const p = state.progress;
 
-  // Dynamic IMAX Aspect Ratio Shift during Diamond Heart impact & Portals
   if (state.letterboxOn) {
     const expandForDiamond = p >= 0.68;
     document.body.classList.toggle('letterbox-on', !expandForDiamond);
@@ -1523,7 +1618,7 @@ function animateLoop(nowMs) {
 }
 
 // ============================================================================
-// 9. PIPELINE WARMUP, CLEANUP & MASTER ASYNC BOOTSTRAP
+// 9. PIPELINE WARMUP, CLEANUP & BULLETPROOF MASTER ASYNC BOOTSTRAP
 // ============================================================================
 function disposeAllResources() {
   if (isDisposed) return;
@@ -1540,6 +1635,17 @@ function disposeAllResources() {
   try { engine?.dispose?.(); } catch (_) {}
 }
 
+async function importModuleChecked(relPath) {
+  const fullPath = `${relPath}${MODULE_CACHE_VER}`;
+  try {
+    return await import(fullPath);
+  } catch (err) {
+    const wrapped = new Error(`Failed to import ${relPath}: ${(err && err.message) || err}`);
+    wrapped.cause = err;
+    throw wrapped;
+  }
+}
+
 async function bootPortalEngine() {
   let bootStep = 'init:dom';
   try {
@@ -1552,10 +1658,13 @@ async function bootPortalEngine() {
     if (params.get('mode') === 'kiosk') document.body.classList.add('kiosk-mode');
     syncLanguageUI();
 
-    state.bootTargetProgress = 0.16;
+    setBootProgressUi(
+      0.12,
+      state.lang === 'en' ? 'Loading 3D engine modules...' : 'กำลังโหลดโมดูลเอนจิน 3 มิติ...'
+    );
     rafId = requestAnimationFrame(animateLoop);
 
-    // 1. Dynamic Module Imports with Unified Cache Buster
+    // 1. Dynamic Module Imports with Exact Per-File Error Reporting
     bootStep = 'import:modules';
     const [
       configMod,
@@ -1567,30 +1676,48 @@ async function bootPortalEngine() {
       diamondMod,
       audioMod
     ] = await Promise.all([
-      import(`./config.js${MODULE_CACHE_VER}`),
-      import(`./engine/renderer.js${MODULE_CACHE_VER}`),
-      import(`./engine/cameraDirector.js${MODULE_CACHE_VER}`),
-      import(`./world/everestWorld.js${MODULE_CACHE_VER}`),
-      import(`./world/droneAero.js${MODULE_CACHE_VER}`),
-      import(`./world/spaceDataCenter.js${MODULE_CACHE_VER}`),
-      import(`./world/diamondPortal.js${MODULE_CACHE_VER}`),
-      import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`)
+      importModuleChecked('./config.js'),
+      importModuleChecked('./engine/renderer.js'),
+      importModuleChecked('./engine/cameraDirector.js'),
+      importModuleChecked('./world/everestWorld.js'),
+      importModuleChecked('./world/droneAero.js'),
+      importModuleChecked('./world/spaceDataCenter.js'),
+      importModuleChecked('./world/diamondPortal.js'),
+      importModuleChecked('./audio/keynoteAudio.js')
     ]);
 
     portalsCatalog = Array.isArray(configMod.PORTALS) ? configMod.PORTALS : FALLBACK_PORTALS;
     showBoundaryFn = rendererMod.showEngineErrorBoundary;
-    state.bootTargetProgress = 0.36;
+    setBootProgressUi(
+      0.36,
+      state.lang === 'en' ? 'Detecting WebGPU hardware...' : 'กำลังตรวจสอบความสามารถการ์ดจอ WebGPU...'
+    );
     await yieldFrame();
 
-    // 2. Proactive Hardware GPU Tier Detection
+    // 2. Proactive Hardware GPU Tier Detection (2.5s timeout guard against mobile WebView hangs)
     bootStep = 'detect:gpuTier';
-    const tierInfo = await rendererMod.detectDevicePerformanceTier();
+    const fallbackTier = {
+      tier: 'high',
+      score: 65,
+      hasWebGPU: Boolean(navigator.gpu),
+      isSoftwareGpu: false,
+      isMobile: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''),
+      isSmartphone: /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent || ''),
+      gpuName: 'Auto GPU'
+    };
+    const tierInfo =
+      (await withTimeout(rendererMod.detectDevicePerformanceTier(), 2500, fallbackTier)) ||
+      fallbackTier;
+
     state.deviceTierInfo = tierInfo;
     state.qualityTier = tierInfo.tier;
     state.ultra = tierInfo.tier === 'ultra';
     state.gpuBackend = tierInfo.hasWebGPU ? 'WebGPU' : 'WebGL2';
     syncQualityBtn();
-    state.bootTargetProgress = 0.50;
+    setBootProgressUi(
+      0.50,
+      state.lang === 'en' ? 'Initializing 3D renderer...' : 'กำลังเริ่มต้นระบบเรนเดอร์ 3 มิติ...'
+    );
     await yieldFrame();
 
     // 3. Create WebGPU Ultra Renderer + device.lost Recovery Guard
@@ -1606,24 +1733,24 @@ async function bootPortalEngine() {
         }
         isDisposed = true;
         const msg = (lossInfo && lossInfo.message) || 'GPU context was interrupted by OS/driver.';
-        if (showBoundaryFn) {
-          showBoundaryFn(
-            state.lang === 'en' ? 'Graphics Device Lost' : 'การเชื่อมต่อการ์ดจอถูกตัดชั่วคราว',
-            state.lang === 'en'
-              ? 'Your system reset the WebGPU device. Click Reload to cleanly re-initialize without duplicate loops.'
-              : 'ระบบปฏิบัติการหรือไดรเวอร์ได้รีเซ็ต WebGPU กรุณากดโหลดใหม่เพื่อเริ่มต้นเอนจินใหม่อย่างสมบูรณ์ค่ะ',
-            state.lang,
-            `[${BUILD_TAG} | device.lost] ${msg}`
-          );
-        }
+        displayBootError(
+          state.lang === 'en' ? 'Graphics Device Lost' : 'การเชื่อมต่อการ์ดจอถูกตัดชั่วคราว',
+          state.lang === 'en'
+            ? 'Your system reset the WebGPU device. Click Reload to cleanly re-initialize without duplicate loops.'
+            : 'ระบบปฏิบัติการหรือไดรเวอร์ได้รีเซ็ต WebGPU กรุณากดโหลดใหม่เพื่อเริ่มต้นเอนจินใหม่อย่างสมบูรณ์ค่ะ',
+          `[${BUILD_TAG} | device.lost] ${msg}`
+        );
       }
     });
     state.gpuBackend = engine.isWebGPU ? 'WebGPU' : 'WebGL2';
     syncQualityBtn();
-    state.bootTargetProgress = 0.66;
+    setBootProgressUi(
+      0.66,
+      state.lang === 'en' ? 'Building Himalayan & orbital worlds...' : 'กำลังสร้างฉากหิมาลัยและวงโคจรอวกาศ...'
+    );
     await yieldFrame();
 
-    // 4. Instantiate 3D Worlds, Camera Director & 24kHz Audio Engine
+    // 4. Instantiate 3D Worlds, Camera Director & 5-Layer Cinema Audio Engine
     bootStep = 'init:cameraDirector';
     camDirector = camMod.createCameraDirector({
       camera: engine.camera,
@@ -1635,7 +1762,7 @@ async function bootPortalEngine() {
 
     bootStep = 'init:droneAero';
     drone = droneMod.createAeroDrone({ scene: engine.scene });
-    state.bootTargetProgress = 0.74;
+    setBootProgressUi(0.74);
     await yieldFrame();
 
     bootStep = 'init:everestWorld';
@@ -1645,7 +1772,7 @@ async function bootPortalEngine() {
       state
     });
     everest.syncResponsiveScale(engine.getViewportAspect());
-    state.bootTargetProgress = 0.82;
+    setBootProgressUi(0.82);
     await yieldFrame();
 
     bootStep = 'init:fsoSpaceTelecom';
@@ -1657,7 +1784,7 @@ async function bootPortalEngine() {
         engine?.precompileObjectAsync?.(wrapper, engine.camera);
       }
     });
-    state.bootTargetProgress = 0.88;
+    setBootProgressUi(0.88);
     await yieldFrame();
 
     bootStep = 'init:diamondPortal';
@@ -1675,7 +1802,6 @@ async function bootPortalEngine() {
     });
     audio.prewarmPrologueVoice();
 
-    // Sync responsive scale on viewport resize
     window.addEventListener(
       'resize',
       () => {
@@ -1688,11 +1814,14 @@ async function bootPortalEngine() {
     );
     window.addEventListener('pagehide', disposeAllResources);
 
-    // 5. Async WebGPU Pipeline Pre-Compilation BEFORE enabling GO Button
+    // 5. Async WebGPU Pipeline Pre-Compilation with 3.5s safety cap so GO never hangs
     bootStep = 'precompile:pipelines';
-    state.bootTargetProgress = 0.96;
+    setBootProgressUi(
+      0.95,
+      state.lang === 'en' ? 'Pre-compiling GPU shaders...' : 'กำลังเตรียมเชดเดอร์การ์ดจอล่วงหน้า...'
+    );
     if (typeof engine.precompileSceneAsync === 'function') {
-      await engine.precompileSceneAsync(engine.scene, engine.camera);
+      await withTimeout(engine.precompileSceneAsync(engine.scene, engine.camera), 3500, null);
     }
 
     state.bootTargetProgress = 1.0;
@@ -1710,18 +1839,14 @@ async function bootPortalEngine() {
     }
   } catch (err) {
     console.error(`[${BUILD_TAG} | ${bootStep}] Fatal Boot Error:`, err);
-    if (showBoundaryFn) {
-      showBoundaryFn(
-        state.lang === 'en' ? 'Unable to Start WebGPU 3D Engine' : 'ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้',
-        state.lang === 'en'
-          ? 'An error occurred while initializing the 3D engine. You can reload or open the Main Website directly.'
-          : 'พบข้อผิดพลาดระหว่างโหลดโมดูลหรือเริ่มการ์ดจอ ดูรายละเอียดด้านล่าง หรือกดเข้าสู่หน้า Website หลักได้ทันทีค่ะ',
-        state.lang,
-        `[${BUILD_TAG} | ${bootStep}] ${(err && err.message) || err}`
-      );
-    }
+    displayBootError(
+      state.lang === 'en' ? 'Unable to Start WebGPU 3D Engine' : 'ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้',
+      state.lang === 'en'
+        ? 'An error occurred while initializing the 3D engine. You can reload or open the Main Website directly.'
+        : 'พบข้อผิดพลาดระหว่างโหลดโมดูลหรือเริ่มการ์ดจอ ดูชื่อไฟล์ด้านล่าง หรือกดเข้าสู่หน้า Website หลักได้ทันทีค่ะ',
+      `[${BUILD_TAG} | ${bootStep}] ${(err && err.message) || err}`
+    );
   }
 }
 
 bootPortalEngine();
-```
