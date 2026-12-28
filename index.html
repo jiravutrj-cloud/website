@@ -8,7 +8,7 @@
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — 100% Complete Full Shell, Import Map & HUD)
-    Build   : BUILD 20:02 (?v=20261228-2355)
+    Build   : BUILD 20:03 (?v=20261229-0600)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
               2. Exact Case-Sensitive NASA .GLB Filenames matching /assets/:
                  • earth_8k.glb (770m Primary Earth — ZERO Moon / ZERO Galaxy)
@@ -55,8 +55,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:02) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2355" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:03) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-0600" />
 
   <!-- 5. Critical Inline Layout, IMAX Letterbox, Apple VisionOS Liquid-Glass Portals & Mobile Safety -->
   <style>
@@ -176,21 +176,6 @@
       z-index: 15;
       background: radial-gradient(circle at 50% 50%, #ffffff 0%, #bae6fd 58%, rgba(56, 189, 248, 0.25) 100%);
       transition: none;
-    }
-
-    #dayScrim {
-      z-index: 5;
-      background: linear-gradient(180deg, rgba(4, 12, 26, 0.32) 0%, rgba(4, 12, 26, 0) 32%, rgba(4, 12, 26, 0.45) 100%);
-    }
-
-    #whiteoutOverlay {
-      z-index: 14;
-      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #e0f2fe 100%);
-    }
-
-    #cutFlashOverlay {
-      z-index: 15;
-      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #bae6fd 58%, rgba(56, 189, 248, 0.25) 100%);
     }
 
     /* Phase 0: Pearl Glass Launch Gate */
@@ -767,7 +752,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 20:02</span>
+        <span>BUILD 20:03</span>
       </div>
     </div>
   </div>
@@ -918,7 +903,7 @@
   <!-- 17. Pre-Boot Runtime Flags, Exact Case-Sensitive Asset Manifest & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-2355';
+      var CACHE_VER = '20261229-0600';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -928,7 +913,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth-visionos';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:02';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:03';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
@@ -987,7 +972,7 @@
             '</div>' +
             '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">' +
             '<a href="./website.html" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">เข้าสู่หน้า Website หลัก →</a>' +
-            '<button type="button" onclick="location.reload()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">↺ โหลดใหม่</button>' +
+            '<button type="button" onclick="(function(){var u=new URL(location.href);u.searchParams.set(\'_cb\',Date.now());location.replace(u.toString());})()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">↺ โหลดใหม่</button>' +
             '</div></div>';
         } catch (_) {}
       };
@@ -1005,7 +990,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:02 | pre-boot error] ' +
+            '[BUILD 20:03 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1015,14 +1000,7 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:02 | pre-boot promise] ' + msg);
-        }
-      });
-
-      window.addEventListener('unhandledrejection', function (ev) {
-        if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
-          var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:01 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:03 | pre-boot promise] ' + msg);
         }
       });
 
@@ -1041,7 +1019,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:02 | watchdog] ' +
+            '[BUILD 20:03 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
