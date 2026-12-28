@@ -21,8 +21,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:74';
-const MODULE_CACHE_VER = '?v=20261228-1115';
+const BUILD_TAG = 'BUILD 19:75';
+const MODULE_CACHE_VER = '?v=20261228-1125';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -324,6 +324,19 @@ function showToast(msg, durationMs = 2400) {
   } else {
     host.textContent = String(msg || '');
   }
+  // Force-strip any legacy Tailwind bottom-* / inset-* classes & lock compact pill geometry
+  host.classList.remove('bottom-12', 'bottom-10', 'bottom-8', 'inset-0', 'inset-y-0');
+  host.style.setProperty('top', 'max(68px, env(safe-area-inset-top, 16px) + 52px)', 'important');
+  host.style.setProperty('bottom', 'auto', 'important');
+  host.style.setProperty('height', 'auto', 'important');
+  host.style.setProperty('min-height', '0', 'important');
+  host.style.setProperty('max-height', '48px', 'important');
+  host.style.setProperty('width', 'max-content', 'important');
+  host.style.setProperty('max-width', 'min(90vw, 420px)', 'important');
+  host.style.setProperty('display', 'inline-flex', 'important');
+  host.style.setProperty('align-items', 'center', 'important');
+  host.style.setProperty('justify-content', 'center', 'important');
+  host.style.setProperty('white-space', 'nowrap', 'important');
   host.classList.add('is-show');
   host.style.opacity = '1';
   host.style.visibility = 'visible';
@@ -1142,7 +1155,14 @@ function setupMinimalLaunchControls() {
         '  background: transparent; border: none; padding: 2px 6px; cursor: pointer;',
         '  color: #bae6fd !important; font-weight: 500; transition: color 0.2s ease;',
         '}',
-        '#portalsOverlay .portal-link-btn:hover { color: #ffffff !important; text-decoration: underline; }'
+        '#portalsOverlay .portal-link-btn:hover { color: #ffffff !important; text-decoration: underline; }',
+        '#cinemaToast {',
+        '  top: max(68px, env(safe-area-inset-top, 16px) + 52px) !important;',
+        '  bottom: auto !important; height: auto !important; max-height: 48px !important;',
+        '  width: max-content !important; max-width: min(90vw, 420px) !important;',
+        '  display: inline-flex !important; align-items: center !important; justify-content: center !important;',
+        '  white-space: nowrap !important;',
+        '}'
       ].join('\n');
       document.head.appendChild(st);
     }
