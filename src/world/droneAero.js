@@ -1261,6 +1261,8 @@ export function createAeroDrone({ scene }) {
       return;
     }
     droneRig.visible = true;
+    const pC = clamp01(p);
+
     // Compute 5-Layer physical envelopes automatically if caller does not pass them
     const thMix =
       thermoAurora !== null
@@ -1288,17 +1290,14 @@ export function createAeroDrone({ scene }) {
     const targetBank = Math.max(-0.32, Math.min(0.32, -rawTurn * 0.14));
     const targetPitch = activeShot === 'impact' ? 0.14 : 0.04 + Math.min(0.06, scrollVel * 1.1);
     smoothBank += (targetBank - smoothBank) * (1.0 - Math.exp(-dt * 5.8));
-  function getTelemetryState(outObj = null) {
-    const target = outObj || _telemScratch;
-    target.bank = smoothBank;
-    target.pitch = smoothPitch;
-    target.jetPower = currentPower;
-    target.propBlend = currentPropBlend;
-    target.airbrakeDeploy = 0.0;
-    target.position = droneRig.position;
-    target.quaternion = droneRig.quaternion;
-    return target;
-  }
+    smoothPitch += (targetPitch - smoothPitch) * (1.0 - Math.exp(-dt * 5.8));
+
+    droneRig.position.copy(smoothPos);
+    alignDummy.position.copy(smoothPos);
+    alignDummy.lookAt(smoothLook);
+    alignDummy.rotateZ(smoothBank);
+    alignDummy.rotateX(smoothPitch);
+    droneRig.quaternion.slerp(alignDummy.quaternion, 1.0 - Math.exp(-dt * 12.0));
 
     // Slight thermal expansion during Mesospheric Real-Fire & energy surge right before Diamond Impact!
     const layerScale =
@@ -1333,16 +1332,16 @@ export function createAeroDrone({ scene }) {
     });
   }
 
-  function getTelemetryState() {
-    return {
-      bank: smoothBank,
-      pitch: smoothPitch,
-      jetPower: currentPower,
-      propBlend: currentPropBlend,
-      airbrakeDeploy: 0.0,
-      position: droneRig.position,
-      quaternion: droneRig.quaternion
-    };
+  function getTelemetryState(outObj = null) {
+    const target = outObj || _telemScratch;
+    target.bank = smoothBank;
+    target.pitch = smoothPitch;
+    target.jetPower = currentPower;
+    target.propBlend = currentPropBlend;
+    target.airbrakeDeploy = 0.0;
+    target.position = droneRig.position;
+    target.quaternion = droneRig.quaternion;
+    return target;
   }
 
   function dispose() {
