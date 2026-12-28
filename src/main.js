@@ -21,8 +21,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:76';
-const MODULE_CACHE_VER = '?v=20261228-1135';
+const BUILD_TAG = 'BUILD 19:77';
+const MODULE_CACHE_VER = '?v=20261228-1145';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -370,7 +370,8 @@ function syncPearlGateLanguageUI() {
 
   const skipBtn = document.getElementById('btnFramelessSkip');
   if (skipBtn) {
-    skipBtn.textContent = isEn ? 'SKIP →' : 'ข้าม / SKIP';
+    skipBtn.textContent = isEn ? 'SKIP' : 'ข้าม';
+    skipBtn.setAttribute('aria-label', isEn ? 'Skip to Portals' : 'ข้ามไปยังหน้าพอร์ทัล');
   }
 
   const hint = document.getElementById('pearlChargeHint');
@@ -1260,8 +1261,11 @@ function setupMinimalLaunchControls() {
       const skipBtn = document.createElement('button');
       skipBtn.id = 'btnFramelessSkip';
       skipBtn.type = 'button';
-      skipBtn.textContent = state.lang === 'en' ? 'SKIP →' : 'ข้าม / SKIP';
-      skipBtn.setAttribute('aria-label', 'ข้ามไปยังหน้าพอร์ทัล / Skip to Portals');
+      skipBtn.textContent = state.lang === 'en' ? 'SKIP' : 'ข้าม';
+      skipBtn.setAttribute(
+        'aria-label',
+        state.lang === 'en' ? 'Skip to Portals' : 'ข้ามไปยังหน้าพอร์ทัล'
+      );
       skipBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         skipDirectlyToPortals();
