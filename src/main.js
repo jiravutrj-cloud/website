@@ -1,3 +1,4 @@
+```javascript
 /**
  * ============================================================================
  * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
@@ -6,7 +7,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Zero-GC Orchestrator)
- * Build   : BUILD 19:85 (?v=20261228-1450)
+ * Build   : BUILD 19:88 (?v=20261228-1755)
  * Features: 1. 100% Complete Full Code (Zero diff placeholders)
  *           2. Zero-GC requestAnimationFrame loop (pre-allocated param structs,
  *              cached DOM nodes, single-shot subtitle layout, zero per-frame closures)
@@ -22,8 +23,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:87';
-const MODULE_CACHE_VER = '?v=20261228-1735';
+const BUILD_TAG = 'BUILD 19:88';
+const MODULE_CACHE_VER = '?v=20261228-1755';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUTO_DURATION = 46.0;
@@ -1723,3 +1724,4 @@ async function bootPortalEngine() {
 }
 
 bootPortalEngine();
+```
