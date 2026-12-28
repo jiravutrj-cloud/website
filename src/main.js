@@ -26,8 +26,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:93';
-const MODULE_CACHE_VER = '?v=20261228-2115';
+const BUILD_TAG = 'BUILD 19:94';
+const MODULE_CACHE_VER = '?v=20261228-2140';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUTO_DURATION = 46.0;
@@ -1783,6 +1783,7 @@ async function bootPortalEngine() {
     bootStep = 'init:fsoSpaceTelecom';
     spaceWorld = spaceMod.createSpaceDataCenter({
       scene: engine.scene,
+      camera: engine.camera,
       glowTex: drone.glowTex,
       state,
       onModelAttached: (wrapper) => {
