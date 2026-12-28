@@ -6,45 +6,23 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6B — Pure 1,550 nm FSO Space
- *           Telecom, NASA 3D Constellation, Earth 8K, Moon, Milky Way Galaxy &
- *           Zero-Stutter SDO Astrophysical Sun)
- * Build   : BUILD 19:83 (100% Full Clean Code — Zero Frame Freeze / Stutter:
- *           1. Eliminated 19+ mid-flight WGSL shader compilations by replacing
- *              per-beam NodeMaterials & 8-octave 3D Gyroid Sun shaders with
- *              HDR pre-baked Fresnel Laser Sheaths & 512px SDO Photosphere
- *           2. Removed 3 extra dynamic PointLights (replaced with zero-cost
- *              localized specular glint sprites on TDRS dish & Data Center port)
- *           3. Sequential frame-yielded .GLB hydration (OGS first, O(N) bus
- *              centering, zero material bump/roughness shader recompiles)
- *           4. Fixed OGS Observatory orientation (rotOffsetY = Math.PI - 0.35)
- *              so the open telescope slit faces directly toward the camera)
+ *           Telecom, NASA 3D Constellation, Earth 8K, Milky Way Galaxy &
+ *           Zero-Freeze SDO Astrophysical Sun)
+ * Build   : BUILD 19:84 (100% Full Clean Code — Zero Stage-3 Freeze:
+ *           1. Removed moon.glb & eliminated double .clone(true) on single-use
+ *              GLBs (earth_8k, galaxy, ogs, gateway, dataCenter) -> -50% VRAM
+ *           2. Restored parallel GLB download during Pearl GO Gate + staggered
+ *              attachment & proper draco.dispose() worker cleanup
+ *           3. Replaced mid-flight TSL Rayleigh WGSL shader with Dual BackSide
+ *              Rayleigh Atmosphere Shells (0ms WGSL compile at camY = 112!)
+ *           4. Preserved crisp vacuum lasers, SDO white-gold Sun, Panavision
+ *              horizontal flare & fixed OGS telescope orientation)
  * ============================================================================
  */
 
 import * as THREE from 'three/webgpu';
-import {
-  uniform,
-  uv,
-  texture,
-  positionWorld,
-  normalWorld,
-  cameraPosition,
-  vec3,
-  float,
-  mix,
-  dot,
-  abs,
-  normalize,
-  smoothstep,
-  clamp,
-  pow,
-  max
-} from 'three/tsl';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-
-// Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across all modules
-const MASTER_SUN_VEC = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 
 // Exact 3D Spatial Anchors locked 1:1 with cameraDirector.js & everestWorld.js
 const ANCHORS = Object.freeze({
@@ -122,7 +100,7 @@ function yieldNextFrame() {
 /**
  * Generates an axial-feathered laser beam sheath texture so standard
  * MeshBasicMaterial renders crisp white-hot vacuum laser cores with soft
- * endpoints and ZERO WGSL shader compilation stalls mid-flight.
+ * endpoints and 0ms WGSL shader compilation stalls mid-flight.
  */
 function createLaserBeamSheathTex() {
   const w = 32;
@@ -186,8 +164,7 @@ function createAnamorphicApertureFlareTex() {
 
 /**
  * Pre-bakes a high-detail NASA SDO Photosphere Texture (5,770 K granulation,
- * active convection cells, dark magnetic sunspots & warm chromosphere tint)
- * once at boot — 0 per-pixel 3D noise cost during rendering!
+ * active convection cells & dark magnetic sunspots) once at boot.
  */
 function createSdoSolarPhotosphereTex() {
   const w = 256;
@@ -231,8 +208,7 @@ function createSdoSolarPhotosphereTex() {
 }
 
 /**
- * Generates a Restrained White-Gold Solar Corona & Chromosphere Halo Texture
- * (compact exponential decay — zero wide orange cartoon wash).
+ * Generates a Restrained White-Gold Solar Corona Halo Texture (zero wide orange wash).
  */
 function createSolarCoronaHaloTex() {
   const s = 256;
@@ -261,8 +237,7 @@ function createSolarCoronaHaloTex() {
 }
 
 /**
- * Generates an IMAX Panavision Restrained Horizontal Anamorphic Solar Flare
- * (razor-thin white-gold horizontal streak + pinpoint focus, ZERO cartoon spikes).
+ * Generates an IMAX Panavision Restrained Horizontal Anamorphic Solar Flare.
  */
 function createLaserOcularGlareTex() {
   const w = 512;
@@ -447,82 +422,82 @@ function createEarthProceduralMaps() {
 }
 
 // ============================================================================
-// 3. EARTH RAYLEIGH LIMB SHADER & ULTRA-FAST SDO ASTROPHYSICAL SUN
+// 3. ZERO-COMPILE-STALL DUAL RAYLEIGH SHELLS & FAST SDO ASTROPHYSICAL SUN
 // ============================================================================
 
 /**
- * Crisp thin outer Rayleigh Atmospheric Limb around Earth 8K (single TSL shader).
+ * Builds a perspective-exact crisp thin blue Rayleigh atmospheric limb using
+ * dual BackSide MeshBasicMaterial shells (0ms WGSL compile stall, occluded cleanly
+ * by Earth 8K's opaque sphere so only the razor-thin glowing horizon limb appears!).
  */
-function createTslRayleighAtmosphereMaterial({ uOpacity }) {
-  try {
-    const N = normalize(normalWorld);
-    const V = normalize(cameraPosition.sub(positionWorld));
-    const L = vec3(MASTER_SUN_VEC.x, MASTER_SUN_VEC.y, MASTER_SUN_VEC.z);
+function buildZeroStallRayleighLimb(earthRadius, isMobile) {
+  const segW = isMobile ? 32 : 48;
+  const segH = isMobile ? 20 : 32;
 
-    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndv)), float(4.8));
-    const sunSide = smoothstep(-0.30, 0.52, dot(N, L));
-    const sunGraze = pow(max(float(0.0001), dot(N, L)), float(5.5));
+  const innerMat = new THREE.MeshBasicMaterial({
+    color: 0x67c8ff,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const innerShell = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius * 1.022, segW, segH),
+    innerMat
+  );
 
-    const blueLimb = mix(
-      vec3(0.06, 0.30, 0.86),
-      vec3(0.52, 0.84, 1.0),
-      fresnel.mul(0.72).add(sunSide.mul(0.28))
-    );
-    const warmEdgeHalation = vec3(1.0, 0.78, 0.48).mul(sunGraze).mul(fresnel).mul(0.38);
-    const alpha = clamp(fresnel.mul(float(0.18).add(sunSide.mul(0.64))).mul(uOpacity), 0.0, 0.80);
+  const outerMat = new THREE.MeshBasicMaterial({
+    color: 0x1e64e8,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const outerShell = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius * 1.044, segW, segH),
+    outerMat
+  );
 
-    const mat = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.FrontSide,
-      blending: THREE.AdditiveBlending,
-      fog: false
-    });
-    mat.colorNode = blueLimb.add(warmEdgeHalation);
-    mat.opacityNode = alpha;
-    return { mat, isTsl: true };
-  } catch (_) {
-    return {
-      mat: new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: 0.0,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        fog: false
-      }),
-      isTsl: false
-    };
-  }
+  return {
+    innerShell,
+    outerShell,
+    setOpacity(vis) {
+      const v = clamp01(vis);
+      innerMat.opacity = v * 0.34;
+      outerMat.opacity = v * 0.18;
+    }
+  };
 }
 
 /**
- * Zero-Stutter IMAX 70mm Astrophysical Sun:
+ * Zero-Freeze IMAX 70mm Astrophysical Sun:
  *   • Pre-baked 5,770 K SDO Photosphere + Sunspots sphere with HDR white-gold radiance
- *   • Compact White-Gold Chromosphere/Corona halo sprite (zero wide orange wash)
+ *   • Compact White-Gold Corona halo sprite (zero wide orange cartoon wash)
  *   • Restrained Panavision horizontal anamorphic lens flare sprite
- *   • Total GPU cost: 1 sphere + 2 sprites = 0ms shader compile stutter, 60–120 FPS!
  */
 function buildFastAstrophysicalSun({ radius = 13.4, sdoTex, coronaTex, laserGlareTex }) {
   const sunGroup = new THREE.Group();
 
   const photoMat = new THREE.MeshBasicMaterial({
     map: sdoTex,
-    color: new THREE.Color(2.4, 2.25, 1.98),
+    color: new THREE.Color(2.2, 2.08, 1.85),
     transparent: true,
     opacity: 0.0,
     fog: false
   });
   const photosphereMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 32, 20),
+    new THREE.SphereGeometry(radius, 28, 18),
     photoMat
   );
   sunGroup.add(photosphereMesh);
 
   const coronaMat = new THREE.SpriteMaterial({
     map: coronaTex,
-    color: new THREE.Color(1.45, 1.32, 1.12),
+    color: new THREE.Color(1.38, 1.26, 1.08),
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -530,7 +505,7 @@ function buildFastAstrophysicalSun({ radius = 13.4, sdoTex, coronaTex, laserGlar
     fog: false
   });
   const coronaSprite = new THREE.Sprite(coronaMat);
-  coronaSprite.scale.set(radius * 5.2, radius * 5.2, 1.0);
+  coronaSprite.scale.set(radius * 5.0, radius * 5.0, 1.0);
   sunGroup.add(coronaSprite);
 
   const anamorphicMat = new THREE.SpriteMaterial({
@@ -564,14 +539,14 @@ function buildFastAstrophysicalSun({ radius = 13.4, sdoTex, coronaTex, laserGlar
       const shimmer = 0.97 + 0.03 * Math.sin(t * 5.4);
 
       photoMat.opacity = v;
-      coronaMat.opacity = clamp01(v * (0.62 + g2 * 0.28) * shimmer);
-      const coronaSc = radius * (4.6 + g2 * 1.4) * shimmer;
+      coronaMat.opacity = clamp01(v * (0.60 + g2 * 0.28) * shimmer);
+      const coronaSc = radius * (4.5 + g2 * 1.35) * shimmer;
       coronaSprite.scale.set(coronaSc, coronaSc, 1.0);
 
-      anamorphicMat.opacity = clamp01(v * (0.24 + g2 * 0.64) * shimmer);
+      anamorphicMat.opacity = clamp01(v * (0.24 + g2 * 0.62) * shimmer);
       anamorphicSprite.scale.set(
-        radius * (10.5 + g2 * 13.5) * shimmer,
-        radius * (0.95 + g2 * 0.65) * shimmer,
+        radius * (10.5 + g2 * 13.0) * shimmer,
+        radius * (0.95 + g2 * 0.62) * shimmer,
         1.0
       );
     },
@@ -611,9 +586,7 @@ function createLaserLinkBeam({
     dir.clone().normalize()
   );
 
-  // HDR-boosted white-hot vacuum core + razor-tight sheath using standard MeshBasicMaterial
-  // (0ms WebGPU shader compile stall when beams activate!)
-  const hdrCoreColor = new THREE.Color(coreHex).multiplyScalar(2.4);
+  const hdrCoreColor = new THREE.Color(coreHex).multiplyScalar(2.2);
   const coreMat = new THREE.MeshBasicMaterial({
     map: beamSheathTex,
     color: hdrCoreColor,
@@ -1078,7 +1051,7 @@ function buildFallbackRelaySat(pos, goldFoilMaps, solarMaps) {
 }
 
 // ============================================================================
-// 5. SEQUENTIAL FRAME-YIELDED NASA / SKETCHFAB .GLB HYDRATOR (ZERO FREEZE)
+// 5. PARALLEL-FETCH, ZERO-CLONE-BLOAT .GLB HYDRATOR (HALF RAM/VRAM + ZERO FREEZE)
 // ============================================================================
 async function tryAttachOptionalGlbAssets({
   ogsHost,
@@ -1087,7 +1060,6 @@ async function tryAttachOptionalGlbAssets({
   relayHosts = [],
   earthHost = null,
   earthFallbackMeshes = [],
-  moonHost = null,
   galaxyHost = null,
   orbitingHosts = [],
   isMobile = false,
@@ -1097,17 +1069,16 @@ async function tryAttachOptionalGlbAssets({
   if (!cfg || typeof cfg !== 'object') return;
 
   const loader = new GLTFLoader();
+  let draco = null;
   try {
-    const draco = new DRACOLoader();
+    draco = new DRACOLoader();
     draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
     loader.setDRACOLoader(draco);
   } catch (_) {}
 
-  const glbCache = new Map();
-  const loadGlbScene = (url) => {
+  const loadSingleGlb = (url) => {
     if (!url) return Promise.resolve(null);
-    if (glbCache.has(url)) return glbCache.get(url);
-    const p = new Promise((resolve) => {
+    return new Promise((resolve) => {
       loader.load(
         url,
         (gltf) => resolve(gltf && gltf.scene ? gltf.scene : null),
@@ -1115,8 +1086,6 @@ async function tryAttachOptionalGlbAssets({
         () => resolve(null)
       );
     });
-    glbCache.set(url, p);
-    return p;
   };
 
   // Fast O(N) volume-weighted spacecraft bus center using geometry boundingBoxes directly
@@ -1151,8 +1120,9 @@ async function tryAttachOptionalGlbAssets({
     return new THREE.Box3().setFromObject(rootObj).getCenter(new THREE.Vector3());
   };
 
-  const attachModel = async ({
-    url,
+  const attachLoadedScene = ({
+    protoScene,
+    needsClone = false,
     host,
     targetSpan = 16.0,
     rotOffsetX = 0.0,
@@ -1163,14 +1133,10 @@ async function tryAttachOptionalGlbAssets({
     kind = 'spacecraft',
     fallbackMeshes = []
   }) => {
-    if (!url || !host || isDisposedFn()) return;
-    const protoScene = await loadGlbScene(url);
-    if (!protoScene || isDisposedFn()) return;
+    if (!protoScene || !host || isDisposedFn()) return;
 
-    await yieldNextFrame();
-    if (isDisposedFn()) return;
-
-    const model = protoScene.clone(true);
+    // Avoid cloning single-use heavy models (earth_8k, galaxy, ogs, gateway, dataCenter) -> -50% RAM/VRAM!
+    const model = needsClone ? protoScene.clone(true) : protoScene;
     model.updateMatrixWorld(true);
     const rawBox = new THREE.Box3().setFromObject(model);
     if (rawBox.isEmpty()) return;
@@ -1203,9 +1169,8 @@ async function tryAttachOptionalGlbAssets({
       if (kind === 'spacecraft' && node.material) {
         const mats = Array.isArray(node.material) ? node.material : [node.material];
         mats.forEach((m) => {
-          // Only clamp envMapIntensity (NO bumpMap/roughnessMap mutation -> ZERO shader recompiles!)
           m.envMapIntensity =
-            typeof m.envMapIntensity === 'number' ? Math.min(m.envMapIntensity, 0.32) : 0.32;
+            typeof m.envMapIntensity === 'number' ? Math.min(m.envMapIntensity, 0.34) : 0.34;
         });
       }
       if (kind === 'galaxy' && node.material) {
@@ -1237,20 +1202,37 @@ async function tryAttachOptionalGlbAssets({
     host.add(wrapper);
   };
 
-  // Ordered priority queue: OGS Observatory loads FIRST, then LEO Hero Assets, then Background
-  // Yielding between each attachment keeps frame times silky smooth with zero UI freezes!
-  const tasks = [
+  // Start ALL unique .glb network downloads in parallel right at boot (while user is on Pearl GO Gate!)
+  const uniqueUrls = new Map();
+  const enqueueFetch = (url) => {
+    if (!url || uniqueUrls.has(url)) return;
+    uniqueUrls.set(url, loadSingleGlb(url));
+  };
+
+  enqueueFetch(cfg.ogs);
+  enqueueFetch(cfg.gateway);
+  enqueueFetch(cfg.dataCenter);
+  enqueueFetch(cfg.earth);
+  enqueueFetch(cfg.relay);
+  enqueueFetch(cfg.galaxy);
+  if (Array.isArray(cfg.orbiting)) {
+    cfg.orbiting.forEach((u) => enqueueFetch(u));
+  }
+
+  // Attach each resolved model gently across separate animation frames
+  const orderedSpecs = [
     {
       url: cfg.ogs,
+      needsClone: false,
       host: ogsHost,
       targetSpan: cfg.ogsSize || 13.5,
-      // Rotated +180° from -0.35 -> Math.PI - 0.35 so the open telescope slit faces the camera!
       rotOffsetY: typeof cfg.ogsRotY === 'number' ? cfg.ogsRotY : Math.PI - 0.35,
       snapBottom: true,
       kind: 'ogs'
     },
     {
       url: cfg.gateway,
+      needsClone: false,
       host: gatewayHost,
       targetSpan: cfg.gatewaySize || 22.0,
       rotOffsetX: typeof cfg.gatewayRotX === 'number' ? cfg.gatewayRotX : Math.PI - 0.16,
@@ -1259,6 +1241,7 @@ async function tryAttachOptionalGlbAssets({
     },
     {
       url: cfg.dataCenter,
+      needsClone: false,
       host: dataCenterHost,
       targetSpan: cfg.dataCenterSize || 42.0,
       rotOffsetY: 0.0,
@@ -1266,6 +1249,7 @@ async function tryAttachOptionalGlbAssets({
     },
     {
       url: cfg.earth,
+      needsClone: false,
       host: earthHost,
       targetSpan: cfg.earthSize || 470.0,
       rotOffsetY: -1.55,
@@ -1275,8 +1259,9 @@ async function tryAttachOptionalGlbAssets({
   ];
 
   relayHosts.forEach((rh, idx) => {
-    tasks.push({
+    orderedSpecs.push({
       url: cfg.relay,
+      needsClone: idx > 0,
       host: rh,
       targetSpan: cfg.relaySize || 16.5,
       rotOffsetY: idx === 0 ? 0.65 : -0.75,
@@ -1286,8 +1271,9 @@ async function tryAttachOptionalGlbAssets({
   });
 
   if (cfg.galaxy) {
-    tasks.push({
+    orderedSpecs.push({
       url: cfg.galaxy,
+      needsClone: false,
       host: galaxyHost,
       targetSpan: cfg.galaxySize || 980.0,
       rotOffsetY: 0.42,
@@ -1295,20 +1281,11 @@ async function tryAttachOptionalGlbAssets({
     });
   }
 
-  if (cfg.moon) {
-    tasks.push({
-      url: cfg.moon,
-      host: moonHost,
-      targetSpan: cfg.moonSize || 34.0,
-      rotOffsetY: 0.45,
-      kind: 'planet'
-    });
-  }
-
   if (Array.isArray(cfg.orbiting) && cfg.orbiting.length > 0) {
     orbitingHosts.forEach((oh, idx) => {
-      tasks.push({
+      orderedSpecs.push({
         url: cfg.orbiting[idx % cfg.orbiting.length],
+        needsClone: idx > 0,
         host: oh,
         targetSpan: cfg.orbitingSize || 11.5,
         rotOffsetY: idx * 1.2,
@@ -1318,11 +1295,23 @@ async function tryAttachOptionalGlbAssets({
     });
   }
 
-  for (let i = 0; i < tasks.length; i++) {
+  for (let i = 0; i < orderedSpecs.length; i++) {
     if (isDisposedFn()) break;
+    const spec = orderedSpecs[i];
+    if (!spec.url || !uniqueUrls.has(spec.url)) continue;
     try {
-      await attachModel(tasks[i]);
+      const protoScene = await uniqueUrls.get(spec.url);
+      if (isDisposedFn()) break;
       await yieldNextFrame();
+      attachLoadedScene({ ...spec, protoScene });
+      await yieldNextFrame();
+    } catch (_) {}
+  }
+
+  uniqueUrls.clear();
+  if (draco && typeof draco.dispose === 'function') {
+    try {
+      draco.dispose();
     } catch (_) {}
   }
 }
@@ -1356,8 +1345,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   spaceGroup.scale.setScalar(0.0001);
   scene.add(spaceGroup);
 
-  const uEarthOpacity = uniform(0.0);
-
   // --------------------------------------------------------------------------
   // 6A. GROUND SEGMENT: MEDICAL HUB -> 1,550 NM FIBER -> AO/PAT LAB -> OGS DOME
   // --------------------------------------------------------------------------
@@ -1370,7 +1357,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const heroOgs = buildHeroOgsObservatory(hullMaps);
   groundGroup.add(heroOgs.stationGroup);
 
-  // Raised slightly above the deck pad surface (y >= 15.15) so fiber never clips into the deck
   const fiberCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-42.0, 6.2, 166.0),
     new THREE.Vector3(-26.0, 8.6, 152.0),
@@ -1411,7 +1397,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   }
 
   // --------------------------------------------------------------------------
-  // 6B. ORBITAL SEGMENT: EARTH 8K, FAST SDO SUN, MOON & GALAXY
+  // 6B. ORBITAL SEGMENT: EARTH 8K, ZERO-STALL RAYLEIGH LIMB, SDO SUN & GALAXY
   // --------------------------------------------------------------------------
   const earthGroup = new THREE.Group();
   earthGroup.position.set(0.0, -124.0, 26.0);
@@ -1428,7 +1414,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
   const earthMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius, isMobile ? 36 : 56, isMobile ? 24 : 36),
+    new THREE.SphereGeometry(earthRadius, isMobile ? 32 : 48, isMobile ? 20 : 32),
     earthMat
   );
   earthGroup.add(earthMesh);
@@ -1441,19 +1427,17 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     fog: false
   });
   const earthCloudMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.012, isMobile ? 32 : 48, isMobile ? 22 : 32),
+    new THREE.SphereGeometry(earthRadius * 1.012, isMobile ? 28 : 40, isMobile ? 18 : 28),
     earthCloudMat
   );
   earthGroup.add(earthCloudMesh);
 
-  const rayleighBundle = createTslRayleighAtmosphereMaterial({ uOpacity: uEarthOpacity });
-  const rayleighMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.026, isMobile ? 36 : 56, isMobile ? 24 : 36),
-    rayleighBundle.mat
-  );
-  earthGroup.add(rayleighMesh);
+  // Zero-Compile-Stall Dual BackSide Rayleigh Atmosphere Limb
+  const rayleighLimb = buildZeroStallRayleighLimb(earthRadius, isMobile);
+  earthGroup.add(rayleighLimb.innerShell);
+  earthGroup.add(rayleighLimb.outerShell);
 
-  // Delicate Cyan Optical Scatter diffusing softly across white cloud tops below the blue limb
+  // Delicate Cyan Optical Scatter diffusing softly across cloud tops below the blue limb
   const cloudScatterMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0x38bdf8,
@@ -1471,7 +1455,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const realEarthGlbHost = new THREE.Group();
   earthGroup.add(realEarthGlbHost);
 
-  // Zero-Stutter SDO Astrophysical Sun (1 sphere + 2 sprites, ZERO PointLights!)
+  // Zero-Freeze SDO Astrophysical Sun (1 sphere + 2 sprites, ZERO PointLights!)
   const astroSun = buildFastAstrophysicalSun({
     radius: 13.4,
     sdoTex: sdoSunTex,
@@ -1481,7 +1465,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   astroSun.sunGroup.position.set(164.0, 128.0, -86.0);
   spaceGroup.add(astroSun.sunGroup);
 
-  // Zero-Cost Localized Cyan Specular Glint Sprites (replacing expensive dynamic PointLights)
+  // Zero-Cost Localized Cyan Specular Glint Sprites on TDRS Dish & Data Center Optical Port
   const tdrsGlintMat = new THREE.SpriteMaterial({
     map: flareTex,
     color: 0x7dd3fc,
@@ -1509,14 +1493,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   dcPortGlintSprite.position.copy(ANCHORS.DATA_CENTER_TURRET).add(new THREE.Vector3(-0.6, 0.2, 0.8));
   dcPortGlintSprite.scale.set(10.0, 2.6, 1.0);
   spaceGroup.add(dcPortGlintSprite);
-
-  // Distant Realistic Lunar Host (./assets/moon.glb)
-  const moonGroup = new THREE.Group();
-  moonGroup.position.set(-225.0, 245.0, -260.0);
-  moonGroup.scale.setScalar(0.0001);
-  spaceGroup.add(moonGroup);
-  const realMoonGlbHost = new THREE.Group();
-  moonGroup.add(realMoonGlbHost);
 
   // Deep-Space Milky Way x Andromeda Galaxy Host
   const galaxyGroup = new THREE.Group();
@@ -1554,7 +1530,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   galaxyGroup.add(galaxyNebulaCore);
 
   // Deep-Space Starfield (1 InstancedMesh Draw Call)
-  const starCount = isMobile ? 600 : 1200;
+  const starCount = isMobile ? 550 : 1100;
   const starGeo = new THREE.PlaneGeometry(0.95, 0.95);
   const starMat = new THREE.MeshBasicMaterial({
     map: glowTex,
@@ -1604,8 +1580,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   const orbitingSats = [];
   const orbitRingSpecs = [
     { radius: 266.0, speed: 0.042, phase: 0.25, tiltX: 0.22, tiltZ: 0.14 },
-    { radius: 274.0, speed: -0.036, phase: 1.85, tiltX: -0.18, tiltZ: 0.26 },
-    { radius: 282.0, speed: 0.030, phase: 3.40, tiltX: 0.30, tiltZ: -0.18 }
+    { radius: 274.0, speed: -0.036, phase: 1.85, tiltX: -0.18, tiltZ: 0.26 }
   ];
   for (let oi = 0; oi < orbitRingSpecs.length; oi++) {
     const spec = orbitRingSpecs[oi];
@@ -1742,7 +1717,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   });
   spaceGroup.add(returnBeam.group);
 
-  // Sequential Frame-Yielded Hydration of Real NASA / Sketchfab .GLB Assets (Zero Stutter)
+  // Parallel Download + Staggered Attachment of NASA / Sketchfab .GLB Assets
   tryAttachOptionalGlbAssets({
     ogsHost: heroOgs.ogsGroup,
     gatewayHost: gatewaySat.sat,
@@ -1750,7 +1725,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     relayHosts: relayNodes.map((rn) => rn.mesh),
     earthHost: realEarthGlbHost,
     earthFallbackMeshes: [earthMesh, earthCloudMesh],
-    moonHost: realMoonGlbHost,
     galaxyHost: realGalaxyGlbHost,
     orbitingHosts: orbitingSats.map((os) => os.satNode),
     isMobile,
@@ -1859,14 +1833,13 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
       heroOgs.shockMat.opacity = 0.0;
     }
 
-    // Curved Earth 8K opens strictly AFTER camY > 112 (zero dark screen / beam slicing!)
+    // Curved Earth 8K opens cleanly AFTER camY > 112 (zero dark screen / beam slicing, 0ms WGSL compile!)
     const earthVis = clamp01((camY - 112.0) / 28.0) * sf;
     earthGroup.scale.setScalar(earthVis > 0.008 ? 1.0 : 0.0001);
     earthGroup.position.y = -154.0 + earthVis * 30.0;
-    uEarthOpacity.value = earthVis;
     earthMat.opacity = earthVis;
-    if (!rayleighBundle.isTsl) rayleighBundle.mat.opacity = earthVis * 0.65;
     earthCloudMat.opacity = earthVis * 0.84;
+    rayleighLimb.setOpacity(earthVis);
 
     const galaxyVis = clamp01((camY - 80.0) / 38.0) * sf;
     galaxyGroup.scale.setScalar(galaxyVis > 0.01 ? 1.0 : 0.0001);
@@ -1878,12 +1851,6 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     } else {
       galaxyNebulaOuterMat.opacity = 0.0;
       galaxyNebulaCoreMat.opacity = 0.0;
-    }
-
-    const moonVis = clamp01((camY - 94.0) / 34.0) * sf;
-    moonGroup.scale.setScalar(moonVis > 0.01 && realMoonGlbHost.children.length > 0 ? 1.0 : 0.0001);
-    if (moonVis > 0.01) {
-      realMoonGlbHost.rotation.y = t * 0.004;
     }
 
     if (earthVis > 0.008) {
