@@ -8,12 +8,12 @@
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — 100% Complete Full Shell, Import Map & HUD)
-    Build   : BUILD 19:97 (?v=20261228-2225)
+    Build   : BUILD 19:98 (?v=20261228-2255)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
               2. Three.js r172 WebGPU Import Map + Tailwind & Cinema Fonts
               3. Asset Manifest locked to 770m Earth (ZERO Moon / ZERO Galaxy)
               4. Continuous Master BGM (./src/audio/leberch-space-626368.mp3)
-              5. Live Pre-Boot Error Boundary & Instant Website Fallback Guard
+              5. Restored Original 3-Card Liquid-Glass Spatial Portals + Anti-Overlap Subtitles
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta
@@ -50,8 +50,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:97) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2225" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:98) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2255" />
 
   <!-- 5. Critical Inline Layout, IMAX Letterbox, Portals & Mobile Safety Styles -->
   <style>
@@ -312,7 +312,7 @@
       text-align: center;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease, bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #cinemaSubtitleBar.visible {
@@ -320,7 +320,13 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Spatial Portals Final Interactive Overlay */
+    /* Lift subtitles cleanly above the Diamond Heart when final 3-card portals open (ZERO overlap!) */
+    body.portals-active #cinemaSubtitleBar {
+      bottom: auto;
+      top: calc(54px + var(--safe-top));
+    }
+
+    /* Spatial Portals Final Interactive Overlay (Restored Original 3-Card Liquid-Glass Design) */
     #portalOverlay {
       position: fixed;
       inset: 0;
@@ -329,7 +335,7 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding: calc(20px + var(--safe-top)) 16px calc(68px + var(--safe-bottom));
+      padding: calc(20px + var(--safe-top)) 16px calc(62px + var(--safe-bottom));
       pointer-events: none;
       opacity: 0;
       transform: translateY(18px);
@@ -344,38 +350,85 @@
 
     .portal-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      width: min(96vw, 980px);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      width: min(94vw, 880px);
+      margin: 0 auto;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 768px) {
       .portal-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
+        max-width: 400px;
+        gap: 10px;
       }
     }
 
     .portal-card {
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      padding: 16px;
-      border-radius: 20px;
+      gap: 12px;
+      padding: 20px 20px 18px;
+      border-radius: 24px;
       text-decoration: none;
-      background: rgba(8, 18, 38, 0.68);
-      border: 1px solid rgba(148, 197, 255, 0.24);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.65);
-      transition: transform 0.26s ease, border-color 0.26s ease, background-color 0.26s ease;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(12, 27, 54, 0.62) 48%, rgba(6, 16, 36, 0.78) 100%);
+      border: 1px solid rgba(186, 230, 253, 0.30);
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      box-shadow:
+        0 20px 44px -18px rgba(2, 8, 23, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--portal-accent, #38bdf8) 50%, transparent 100%);
+      opacity: 0.75;
+      transition: opacity 0.28s ease;
     }
 
     .portal-card:hover,
     .portal-card.focused {
-      transform: translateY(-4px);
-      background: rgba(14, 32, 66, 0.82);
-      border-color: rgba(56, 189, 248, 0.72);
+      transform: translateY(-6px);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(15, 38, 76, 0.72) 50%, rgba(8, 22, 48, 0.86) 100%);
+      border-color: rgba(125, 211, 252, 0.78);
+      box-shadow:
+        0 26px 52px -16px rgba(14, 165, 233, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .portal-card:hover::before,
+    .portal-card.focused::before {
+      opacity: 1;
+    }
+
+    .portal-cta-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .portal-card:hover .portal-cta-pill,
+    .portal-card.focused .portal-cta-pill {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0f172a;
     }
 
     /* Toast Notification */
@@ -519,7 +572,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 19:97</span>
+        <span>BUILD 19:98</span>
       </div>
     </div>
   </div>
@@ -622,6 +675,13 @@
   <div id="portalOverlay" aria-hidden="true">
     <div class="w-full max-w-[980px] space-y-4">
       <div class="text-center space-y-1">
+  <!-- 13. Final Interactive Spatial Portals Overlay (Original 3-Card Liquid-Glass Deck) -->
+  <div id="portalOverlay" aria-hidden="true">
+    <div class="w-full max-w-[880px] space-y-4">
+      <div class="text-center space-y-1">
+        <div class="font-mono-clean text-[10px] tracking-[0.28em] text-sky-300/90 uppercase">
+          ORGAN CLOUD 2.0 • SPATIAL PORTALS
+        </div>
         <h2
           id="portalHeroTitle"
           class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow"
@@ -635,18 +695,11 @@
 
       <div id="portalCardsTrack" class="portal-grid"></div>
 
-      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-        <a
-          id="btnPortalPrimaryWeb"
-          href="./website.html?lang=th"
-          class="px-5 py-2.5 rounded-full bg-white text-slate-900 font-semibold text-xs sm:text-sm shadow-lg hover:bg-sky-50 transition"
-        >
-          เข้าสู่เว็บไซต์หลัก →
-        </a>
+      <div class="flex items-center justify-center pt-1">
         <button
           id="btnPortalReplay"
           type="button"
-          class="px-4 py-2.5 rounded-full bg-slate-900/70 border border-sky-300/35 text-sky-100 font-medium text-xs sm:text-sm hover:bg-slate-800/85 transition"
+          class="px-4 py-2 rounded-full bg-slate-950/55 border border-sky-300/30 backdrop-blur-md text-sky-100/90 font-medium text-xs hover:bg-slate-900/80 hover:border-sky-300/60 transition"
         >
           ↺ รับชมภาพยนตร์อีกครั้ง
         </button>
@@ -676,10 +729,10 @@
   <!-- 16. Pre-Boot Runtime Flags, Asset Manifest (770m Earth, ZERO Moon/Galaxy) & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-2225';
+      var CACHE_VER = '20261228-2255';
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:97';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:98';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
@@ -752,7 +805,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:97 | pre-boot error] ' +
+            '[BUILD 19:98 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -762,7 +815,7 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:97 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:98 | pre-boot promise] ' + msg);
         }
       });
 
@@ -770,7 +823,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:97 | watchdog] ./src/main.js?v=' +
+            '[BUILD 19:98 | watchdog] ./src/main.js?v=' +
               CACHE_VER +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -779,11 +832,11 @@
     })();
   </script>
 
-  <!-- 17. Master WebGPU Ultra Orchestrator Module (BUILD 19:97) -->
+  <!-- 17. Master WebGPU Ultra Orchestrator Module (BUILD 19:98) -->
   <script
     type="module"
-    src="./src/main.js?v=20261228-2225"
-    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2225 ไม่สำเร็จ')"
+    src="./src/main.js?v=20261228-2255"
+    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2255 ไม่สำเร็จ')"
   ></script>
 </body>
 </html>
