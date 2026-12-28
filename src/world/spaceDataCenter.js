@@ -978,8 +978,13 @@ function createVolumetricOpticalLink({
   group.add(beamRig);
 
   // Layer 3: High-Speed Travelling Photonic Data Bursts
+  const mobileLinkMode =
+    typeof window !== 'undefined' &&
+    (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+      Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768);
+  const effPacketCount = mobileLinkMode ? Math.max(4, Math.round(packetCount * 0.5)) : packetCount;
   const packets = [];
-  for (let i = 0; i < packetCount; i++) {
+  for (let i = 0; i < effPacketCount; i++) {
     const pMat = new THREE.SpriteMaterial({
       map: glowTex,
       color: glowColor,
@@ -991,7 +996,7 @@ function createVolumetricOpticalLink({
     const sp = new THREE.Sprite(pMat);
     sp.scale.setScalar(0.0001);
     group.add(sp);
-    packets.push({ sp, mat: pMat, phase: i / packetCount, speed: 0.42 + (i % 3) * 0.08 });
+    packets.push({ sp, mat: pMat, phase: i / effPacketCount, speed: 0.42 + (i % 3) * 0.08 });
   }
 
   // Layer 4: IMAX Horizontal Anamorphic Lens Flares at Optical Junctions (kills rigid pipe joints!)
@@ -2055,8 +2060,8 @@ async function tryAttachOptionalGlbAssets({
         const starColors = [];
         const tmpP = new THREE.Vector3();
         const tmpC = new THREE.Color();
-        // Balanced star budget for locked 60–120 FPS (eliminates additive overdraw stutter!)
-        const maxStars = isMobile ? 1200 : 2600;
+        // Balanced star budget for locked 60–120 FPS (eliminates mobile additive overdraw stutter!)
+        const maxStars = isMobile ? 720 : 2600;
 
         let totalVerts = 0;
         pointNodes.forEach((pn) => {
@@ -2206,8 +2211,8 @@ async function tryAttachOptionalGlbAssets({
             }
           });
         } else {
-          // Only ground OGS casts shadows; disable shadow casting on orbital spacecraft GLBs to eliminate space stutter!
-          const isGroundStructure = Boolean(targetSpec.snapBottomToGround);
+          // Only ground OGS casts shadows on Desktop; disable shadow casting on mobile & orbital spacecraft GLBs
+          const isGroundStructure = !isMobile && Boolean(targetSpec.snapBottomToGround);
           node.castShadow = isGroundStructure;
           node.receiveShadow = isGroundStructure;
         }
