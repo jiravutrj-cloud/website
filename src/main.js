@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:01 (?v=20261228-2330)
+ * Build   : BUILD 20:02 (?v=20261228-2355)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -23,7 +23,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:01';
+const BUILD_TAG = 'BUILD 20:02';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -33,10 +33,10 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261228-2330${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261228-2355${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
-
-// Signal immediately to index.html watchdog that main.js began executing
+const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
+const ORBITAL_DOME_FADEIN_SEC = 1.45;
 if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
@@ -172,11 +172,14 @@ let atmoLayersList = [];
 // Loop & Lifecycle Flags
 let rafId = 0;
 let lastFrameMs = 0;
+let smoothedDt = 0.016;
 let isDisposed = false;
 let toastTimer = 0;
 let unifiedNarrationStarted = false;
 let unifiedStartTimeSec = 0.0;
 let tropoBoomTriggered = false;
+let prologueFadingOut = false;
+let prologueFadeElapsed = 0.0;
 let benchmarkSamples = 0;
 let benchmarkAccumMs = 0;
 let benchmarkDone = false;
@@ -681,6 +684,7 @@ function renderPortalCards() {
   for (let idx = 0; idx < totalCount; idx++) {
     const item = getResolvedPortalItem(idx);
     const activeCls = idx === state.activePortalIndex ? 'is-active' : '';
+    const shortBadgeSub = item.badge.replace(/^0[1-3]\s*•\s*/i, '');
     indexHtml.push(`
       <button
         type="button"
@@ -688,11 +692,11 @@ function renderPortalCards() {
         style="--portal-accent:${item.accentCss};"
         class="portal-idx-btn ${activeCls}"
       >
-        <div class="min-w-0">
-          <div class="font-mono-clean text-[9px] sm:text-[10px] tracking-[0.20em] text-sky-300/90 uppercase truncate">
-            0${idx + 1} • ${item.badge.replace(/^0[1-3]\s*•\s*/i, '')}
+        <div class="w-full min-w-0 overflow-hidden">
+          <div class="font-mono-clean text-[9px] sm:text-[10px] tracking-[0.18em] text-sky-300/90 uppercase truncate">
+            <span>0${idx + 1}</span><span class="portal-idx-badge-sub"> • ${shortBadgeSub}</span>
           </div>
-          <div class="font-display text-sm sm:text-base font-bold text-white truncate mt-0.5">
+          <div class="font-display text-xs sm:text-base font-bold text-white truncate mt-0.5">
             ${item.title}
           </div>
         </div>
@@ -1000,6 +1004,9 @@ function startExperienceFromGate() {
   state.autoFly = true;
   unifiedNarrationStarted = false;
   tropoBoomTriggered = false;
+  prologueFadingOut = false;
+  prologueFadeElapsed = 0.0;
+  smoothedDt = 0.016;
   setPortalsInteractive(false);
 
   syncLetterbox(true, false);
@@ -1012,6 +1019,8 @@ function startExperienceFromGate() {
 function transitionToOrbitalTakeoff(nowSec) {
   state.phase = 'orbital_takeoff';
   state.takeoffElapsed = 0.0;
+  prologueFadingOut = false;
+  prologueFadeElapsed = 0.0;
   tropoBoomTriggered = false;
   syncLetterbox(true, false);
 
@@ -1057,6 +1066,9 @@ function skipDirectlyToPortals() {
   state.phase = 'cinema';
   state.autoFly = false;
   tropoBoomTriggered = true;
+  prologueFadingOut = false;
+  prologueFadeElapsed = 0.0;
+  applyPostDomOverlays(0.0, 0.0, 0.0);
   camDir.snapToPortals();
 
   if (spaceDc) spaceDc.updateCinema();
@@ -1106,7 +1118,14 @@ function stepFrame(nowMs) {
 
   const rawDt = lastFrameMs > 0 ? (nowMs - lastFrameMs) * 0.001 : 0.016;
   lastFrameMs = nowMs;
-  const dt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
+  const clampedDt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
+  // Smooth delta-time prevents single-frame GC spikes from causing visible motion jerks
+  if (rawDt > 0.25) {
+    smoothedDt = 0.016;
+  } else {
+    smoothedDt += (clampedDt - smoothedDt) * 0.28;
+  }
+  const dt = smoothedDt;
   const t = nowMs * 0.001;
 
   // Smooth mouse parallax damping
@@ -1183,14 +1202,26 @@ function stepFrame(nowMs) {
     state.prologueElapsed += dt;
     const uPro = clamp01Local(state.prologueElapsed / prologueDurationSec);
 
-    // Wait gracefully if 1989 narration is still finishing its final second
+    // Wait gracefully if 1989 narration is still finishing, then soar into sunlit
+    // cloud-white fade-out (0.85s) before silently swapping to OGS Dome fade-in!
     const voiceStillSpeaking =
       audio && typeof audio.isPrologueVoicePlaying === 'function' && audio.isPrologueVoicePlaying();
     if (uPro >= 1.0) {
-      if (voiceStillSpeaking && state.prologueExtraSec < 4.0) {
-        state.prologueExtraSec += dt;
+      if (!prologueFadingOut) {
+        if (voiceStillSpeaking && state.prologueExtraSec < 4.0) {
+          state.prologueExtraSec += dt;
+        } else {
+          prologueFadingOut = true;
+          prologueFadeElapsed = 0.0;
+        }
       } else {
-        transitionToOrbitalTakeoff(t);
+        state.prologueExtraSec += dt;
+        prologueFadeElapsed += dt;
+        if (prologueFadeElapsed >= PROLOGUE_CLOUD_FADEOUT_SEC) {
+          applyPostDomOverlays(0.0, 1.0, 0.0);
+          transitionToOrbitalTakeoff(t);
+          return;
+        }
       }
     }
 
@@ -1216,12 +1247,12 @@ function stepFrame(nowMs) {
       audio.updatePrologueWindAudio(proFrame.blizzardIntensity || 0.0, true);
     }
 
-    whiteoutGoal = proFrame.stormWhiteout || 0.0;
-    dayScrimGoal = 0.14;
-
-    if (uiCache.lens !== 'IMAX 65mm • 1989' && domCache.lensReadout) {
-      uiCache.lens = 'IMAX 65mm • 1989';
-      domCache.lensReadout.textContent = uiCache.lens;
+    const baseCloudVeil = proFrame.stormWhiteout || 0.0;
+    const fadeOutEase = prologueFadingOut
+      ? smoother01Local(prologueFadeElapsed / PROLOGUE_CLOUD_FADEOUT_SEC)
+      : 0.0;
+    whiteoutGoal = clamp01Local(baseCloudVeil + (1.0 - baseCloudVeil) * fadeOutEase);
+    dayScrimGoal = 0.14 * (1.0 - fadeOutEase);
     }
     if (uiCache.alt !== 'EVEREST 8.8 KM' && domCache.altReadout) {
       uiCache.alt = 'EVEREST 8.8 KM';
@@ -1370,7 +1401,13 @@ function stepFrame(nowMs) {
     rtRenderParams.timeSec = t;
     engine.renderFrame(rtRenderParams);
 
-    applyPostDomOverlays(0.08 * (1.0 - takeoffData.cameraSpaceMode), 0.0, 0.0);
+    // Smooth sunlit cloud fade-in (1.45s) revealing the Fiber Backbone & OGS Dome scene
+    const domeFadeInVeil = 1.0 - smoother01Local(state.takeoffElapsed / ORBITAL_DOME_FADEIN_SEC);
+    applyPostDomOverlays(
+      0.08 * (1.0 - takeoffData.cameraSpaceMode) * (1.0 - domeFadeInVeil),
+      domeFadeInVeil,
+      0.0
+    );
     updateTimedSubtitles(t);
     updatePerfHudDom(nowMs);
     return;
@@ -1546,17 +1583,17 @@ function stepFrame(nowMs) {
 }
 
 function applyPostDomOverlays(scrimOp, whiteoutOp, flashOp) {
-  const s = Math.round(clamp01Local(scrimOp) * 100) / 100;
+  const s = Math.round(clamp01Local(scrimOp) * 1000) / 1000;
   if (s !== uiCache.dayScrimOpacity && domCache.dayScrim) {
     uiCache.dayScrimOpacity = s;
     domCache.dayScrim.style.opacity = String(s);
   }
-  const w = Math.round(clamp01Local(whiteoutOp) * 100) / 100;
+  const w = Math.round(clamp01Local(whiteoutOp) * 1000) / 1000;
   if (w !== uiCache.whiteoutOp && domCache.whiteoutOverlay) {
     uiCache.whiteoutOp = w;
     domCache.whiteoutOverlay.style.opacity = String(w);
   }
-  const f = Math.round(clamp01Local(flashOp) * 100) / 100;
+  const f = Math.round(clamp01Local(flashOp) * 1000) / 1000;
   if (f !== uiCache.cutFlashOp && domCache.cutFlashOverlay) {
     uiCache.cutFlashOp = f;
     domCache.cutFlashOverlay.style.opacity = String(f);
