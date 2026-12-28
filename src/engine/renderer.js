@@ -32,6 +32,11 @@ import {
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QUALITY_PROFILES } from '../config.js';
+import {
+  FramePacingTracker,
+  GpuTimestampProfiler,
+  createCanvasResizeController
+} from './webgpuPerfCore.js?v=20261228-1450';
 
 // Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across Everest & Space scenes
 export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
@@ -390,6 +395,80 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     await renderer.init();
   } catch (gpuInitErr) {
     console.warn('[renderer] WebGPU init failed, retrying with clean WebGL2 backend:', gpuInitErr);
+export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = null }) {
+  if (!hostEl) {
+    throw new Error('Missing #stageHost container element.');
+  }
+
+  const width = hostEl.clientWidth || window.innerWidth || 1024;
+  const height = hostEl.clientHeight || window.innerHeight || 768;
+
+  // Probe WebGPU adapter features & limits strictly BEFORE creating device/renderer
+  let probedAdapter = null;
+  let adapterMaxTexDim = 8192;
+  let adapterSupportsTimestamp = false;
+  let adapterSupportsF16 = false;
+  if (typeof navigator !== 'undefined' && navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+    try {
+      probedAdapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+      if (probedAdapter) {
+        if (probedAdapter.limits && probedAdapter.limits.maxTextureDimension2D) {
+          adapterMaxTexDim = probedAdapter.limits.maxTextureDimension2D;
+        }
+        if (probedAdapter.features) {
+          adapterSupportsTimestamp = probedAdapter.features.has('timestamp-query');
+          adapterSupportsF16 = probedAdapter.features.has('shader-f16');
+        }
+      }
+    } catch (_) {
+      probedAdapter = null;
+    }
+  }
+  const computeAdaptiveDpr = (w, h, tier) => {
+    const spec = getTierSpec(tier);
+    const rawDpr = window.devicePixelRatio || 1;
+    const budgetDpr = Math.sqrt(spec.maxPixels / Math.max(1, w * h));
+    const maxTexDpr = adapterMaxTexDim / Math.max(1, w, h);
+    return Math.max(0.82, Math.min(rawDpr, spec.dprCap, 2.0, budgetDpr, maxTexDpr));
+  };
+
+  let activeSpec = getTierSpec(activeTier);
+  let effectiveDpr = computeAdaptiveDpr(width, height, activeTier);
+
+  // --------------------------------------------------------------------------
+  // 4A. Scene, Cameras & WebGPURenderer Initialization (with WebGL2 Resilience)
+  // --------------------------------------------------------------------------
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x040914);
+
+  const initFov = getResponsiveFov(40, hostEl);
+  const camera = new THREE.PerspectiveCamera(initFov, width / Math.max(1, height), 0.1, 2600);
+  const dummyLookObj = new THREE.PerspectiveCamera(initFov, 1, 0.1, 2600);
+
+  const configureRenderer = (r) => {
+    r.setPixelRatio(effectiveDpr);
+    r.setSize(width, height);
+    r.sortObjects = true; // Opaque front-to-back early-Z; transparent back-to-front
+    r.shadowMap.enabled = activeSpec.enableShadows;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 0.98;
+    return r;
+  };
+
+  let renderer = configureRenderer(
+    new THREE.WebGPURenderer({
+      antialias: !isSmartphoneDevice || activeTier !== 'eco',
+      powerPreference: 'high-performance'
+    })
+  );
+
+  let isWebGLFallback = false;
+
+  try {
+    await renderer.init();
+  } catch (gpuInitErr) {
+    console.warn('[renderer] WebGPU init failed, retrying with clean WebGL2 backend:', gpuInitErr);
     try {
       renderer.dispose();
     } catch (_) {}
@@ -424,14 +503,30 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   hostEl.appendChild(renderer.domElement);
 
   const isWebGPU = Boolean(!isWebGLFallback && renderer.backend && renderer.backend.isWebGPUBackend);
-  const gpuBackendLabel = isWebGPU ? 'WEBGPU' : 'WEBGL2';
-  state.gpuBackend = gpuBackendLabel;
+  const gpuDevice =
+    isWebGPU && renderer.backend && renderer.backend.device ? renderer.backend.device : null;
 
-  const gpuBadge = document.getElementById('gpuBackendReadout');
-  if (gpuBadge) {
-    gpuBadge.textContent = gpuBackendLabel;
-    gpuBadge.classList.toggle('text-teal-300', isWebGPU);
-    gpuBadge.classList.toggle('text-sky-300', !isWebGPU);
+  if (gpuDevice && gpuDevice.limits && gpuDevice.limits.maxTextureDimension2D) {
+    adapterMaxTexDim = Math.min(adapterMaxTexDim, gpuDevice.limits.maxTextureDimension2D);
+  }
+
+  // Zero-GC Frame Pacing Tracker & Conditional Timestamp Profiler (never stalls rAF!)
+  const perfTracker = new FramePacingTracker(240);
+  const gpuProfiler = new GpuTimestampProfiler(gpuDevice);
+  perfTracker.stats.timestampSupported = gpuProfiler.supported;
+
+  // Bind device.lost recovery handler to cleanly stop rAF & allow re-init without duplicate loops
+  let deviceLostFired = false;
+  if (gpuDevice && gpuDevice.lost && typeof gpuDevice.lost.then === 'function') {
+    gpuDevice.lost.then((lossInfo) => {
+      if (deviceLostFired) return;
+      if (lossInfo && lossInfo.reason === 'destroyed') return;
+      deviceLostFired = true;
+      console.error('[renderer] WebGPU device lost:', lossInfo);
+      if (typeof onDeviceLost === 'function') {
+        onDeviceLost(lossInfo);
+      }
+    });
   }
   const subTag = document.getElementById('engineTagSub');
   if (subTag) {
@@ -657,14 +752,14 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   // --------------------------------------------------------------------------
   // 4E. Unified Single-Sun IMAX Act Lighting Controller (Pitch-Black Space Shadows)
   // --------------------------------------------------------------------------
-  function updateActLighting({
-    dronePos,
-    sunsetStr = 1.0,
-    auroraEnv = 0.0,
-    spaceMode = 0.0,
-    reentryHeat = 0.0,
-    darkFactor = 0.0
-  } = {}) {
+  function updateActLighting(opts) {
+    const dronePos = opts ? opts.dronePos : null;
+    const sunsetStr = opts && typeof opts.sunsetStr === 'number' ? opts.sunsetStr : 1.0;
+    const auroraEnv = opts && typeof opts.auroraEnv === 'number' ? opts.auroraEnv : 0.0;
+    const spaceMode = opts && typeof opts.spaceMode === 'number' ? opts.spaceMode : 0.0;
+    const reentryHeat = opts && typeof opts.reentryHeat === 'number' ? opts.reentryHeat : 0.0;
+    const darkFactor = opts && typeof opts.darkFactor === 'number' ? opts.darkFactor : 0.0;
+
     const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
     const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
     const spc = Math.max(0.0, Math.min(1.0, spaceMode));
@@ -805,10 +900,148 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   // --------------------------------------------------------------------------
   // 4G. Responsive Resize & Clean Resource Teardown
   // --------------------------------------------------------------------------
-  function resize() {
-    const w = hostEl.clientWidth || window.innerWidth || 1024;
-    const h = hostEl.clientHeight || window.innerHeight || 768;
-    effectiveDpr = computeAdaptiveDpr(w, h, activeTier);
+  // 4F. Unified Frame Render (Zero-Closure Async Guards + Frame Pacing Tracker)
+  // --------------------------------------------------------------------------
+  let lastRenderPerfMs = 0;
+  let slowFrameStreak = 0;
+  let shadowsSwitchOn = activeSpec.enableShadows;
+  let bloomSwitchOn = activeSpec.enableBloom;
+
+  // Pre-allocated async rejection callbacks (ZERO closure allocation per frame!)
+  const handleAsyncPostErr = (asyncPostErr) => {
+    console.warn('[renderer] Async PostProcessing fallback -> direct render:', asyncPostErr);
+    postProcessing = null;
+    bloomPass = null;
+  };
+  const handleAsyncDirectErr = (asyncDirectErr) => {
+    console.warn('[renderer] Direct WebGPU frame notice:', asyncDirectErr);
+  };
+
+  function renderFrame(opts) {
+    if (deviceLostFired) return;
+
+    const darkFactor = opts && typeof opts.darkFactor === 'number' ? opts.darkFactor : 0.0;
+    const auroraEnv = opts && typeof opts.auroraEnv === 'number' ? opts.auroraEnv : 0.0;
+    const warmGrade = opts && typeof opts.warmGrade === 'number' ? opts.warmGrade : 1.0;
+    const spaceMode = opts && typeof opts.spaceMode === 'number' ? opts.spaceMode : 0.0;
+    const aberration = opts && typeof opts.aberration === 'number' ? opts.aberration : 0.0;
+    const macroDof = opts && typeof opts.macroDof === 'number' ? opts.macroDof : 0.0;
+    const sunGlare = opts && typeof opts.sunGlare === 'number' ? opts.sunGlare : 0.0;
+    const timeSec = opts && typeof opts.timeSec === 'number' ? opts.timeSec : 0.0;
+
+    const nowPerf = performance.now();
+    const frameDeltaMs = lastRenderPerfMs > 0 ? nowPerf - lastRenderPerfMs : 16.6;
+    if (lastRenderPerfMs > 0) {
+      const lagLimitMs = isSmartphoneDevice ? 38.0 : 34.0;
+      if (frameDeltaMs > lagLimitMs && frameDeltaMs < 400) {
+        slowFrameStreak += 1;
+        if (slowFrameStreak >= 45 && !state.userOverrodeQuality && activeTier !== 'eco') {
+          slowFrameStreak = 0;
+          const nextTier = activeTier === 'ultra' ? 'high' : 'eco';
+          console.warn(
+            `[renderer] Sustained slow frames (${frameDeltaMs.toFixed(1)}ms) -> auto-stepping to ${nextTier.toUpperCase()}`
+          );
+          if (nextTier !== 'ultra') {
+            postProcessing = null;
+            bloomPass = null;
+            bloomSwitchOn = false;
+          }
+          applyQualityProfile(nextTier);
+        }
+      } else if (frameDeltaMs < 24) {
+        slowFrameStreak = Math.max(0, slowFrameStreak - 2);
+      }
+    }
+    lastRenderPerfMs = nowPerf;
+    perfTracker.beginCpuEncode();
+
+    const canBloom =
+      activeTier === 'ultra' && bloomSwitchOn && activeSpec.enableBloom && postProcessing && bloomPass && !isMobileDevice;
+
+    if (canBloom) {
+      try {
+        uWarmGrade.value = warmGrade;
+        uAuroraGrade.value = auroraEnv;
+        uDarkFactor.value = darkFactor;
+        uPostTime.value = timeSec || nowPerf * 0.001;
+        uAberration.value = Math.max(0.0, Math.min(1.0, aberration));
+        uMacroDof.value = Math.max(0.0, Math.min(1.0, macroDof));
+        uSunGlare.value = Math.max(0.0, Math.min(1.0, sunGlare));
+
+        const spc = Math.max(0.0, Math.min(1.0, spaceMode));
+        const glareBoost = uSunGlare.value * uSunGlare.value;
+        bloomPass.threshold.value = 0.96 + spc * 0.12 - darkFactor * 0.14 - glareBoost * 0.04;
+        bloomPass.strength.value = Math.min(
+          0.52,
+          0.20 + spc * 0.06 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06 + glareBoost * 0.12
+        );
+        const postRes = postProcessing.render();
+        if (postRes && typeof postRes.catch === 'function') {
+          postRes.catch(handleAsyncPostErr);
+        }
+      } catch (postRenderErr) {
+        handleAsyncPostErr(postRenderErr);
+        const fallbackRes = renderer.render(scene, camera);
+        if (fallbackRes && typeof fallbackRes.catch === 'function') {
+          fallbackRes.catch(handleAsyncDirectErr);
+        }
+      }
+    } else {
+      const directRes = renderer.render(scene, camera);
+      if (directRes && typeof directRes.catch === 'function') {
+        directRes.catch(handleAsyncDirectErr);
+      }
+    }
+
+    const rInfo = renderer.info && renderer.info.render;
+    const calls = rInfo ? (rInfo.calls ?? rInfo.drawCalls ?? 0) : 0;
+    const tris = rInfo ? (rInfo.triangles ?? 0) : 0;
+    perfTracker.stats.gpuComputeMs = gpuProfiler.timings.computeMs;
+    perfTracker.stats.gpuMainMs = gpuProfiler.timings.mainMs;
+    perfTracker.stats.gpuPostMs = gpuProfiler.timings.postMs;
+    perfTracker.endFrame(frameDeltaMs, calls, tris, nowPerf);
+  }
+
+  /** Pre-compiles scene pipelines & WGSL shaders during GO Gate before first live frame */
+  async function precompileSceneAsync(targetScene = scene, targetCamera = camera) {
+    if (deviceLostFired) return;
+    try {
+      if (typeof renderer.compileAsync === 'function') {
+        await renderer.compileAsync(targetScene, targetCamera);
+      } else if (typeof renderer.compile === 'function') {
+        renderer.compile(targetScene, targetCamera);
+      }
+    } catch (compileErr) {
+      console.warn('[renderer] precompileSceneAsync notice:', compileErr);
+    }
+  }
+
+  /** Pre-compiles a newly attached async .glb mesh before it enters the active camera frustum */
+  async function precompileObjectAsync(obj, targetCamera = camera) {
+    if (!obj || deviceLostFired) return;
+    try {
+      if (typeof renderer.compileAsync === 'function') {
+        await renderer.compileAsync(obj, targetCamera, scene);
+      }
+    } catch (_) {}
+  }
+
+  function setRenderSwitches({ shadows, bloom: enableBloom } = {}) {
+    if (typeof shadows === 'boolean') {
+      shadowsSwitchOn = shadows && activeSpec.enableShadows;
+      renderer.shadowMap.enabled = shadowsSwitchOn;
+      sunLight.castShadow = shadowsSwitchOn;
+    }
+    if (typeof enableBloom === 'boolean') {
+      bloomSwitchOn = enableBloom;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 4G. Zero-Churn ResizeObserver & Clean Resource Teardown
+  // --------------------------------------------------------------------------
+  const applyViewportSize = (w, h, nextDpr) => {
+    effectiveDpr = nextDpr;
     camera.aspect = w / Math.max(1, h);
     if (state.phase === 'studio_idle' || state.phase === 'pearl_gate') {
       camera.fov = getResponsiveFov(40, hostEl);
@@ -816,12 +1049,27 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(effectiveDpr);
     renderer.setSize(w, h);
+  };
+
+  const resizeController = createCanvasResizeController({
+    hostEl,
+    getMaxDpr: () => computeAdaptiveDpr(hostEl.clientWidth || 1024, hostEl.clientHeight || 768, activeTier),
+    getMaxTextureDim: () => adapterMaxTexDim,
+    onResize: applyViewportSize
+  });
+
+  function resize() {
+    resizeController.forceSync();
   }
 
   function dispose() {
+    deviceLostFired = true;
+    resizeController.dispose();
+    gpuProfiler.dispose();
     try {
       if (sunLight.shadow && sunLight.shadow.map) {
         sunLight.shadow.map.dispose();
+        sunLight.shadow.map = null;
       }
       renderer.dispose();
     } catch (_) {}
@@ -838,11 +1086,22 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
     lights: { hemiLight, sunLight, fillLight, activeSunDir },
     isWebGPU,
     gpuBackendLabel,
+    getDeviceCapabilities: () => ({
+      isWebGPU,
+      maxTextureDimension2D: adapterMaxTexDim,
+      timestampQuery: gpuProfiler.supported,
+      shaderF16: adapterSupportsF16,
+      effectiveDpr
+    }),
+    getPerfStats: () => perfTracker.getStatsRef(),
     getQualityTier: () => activeTier,
     getViewportAspect: () => getViewportAspect(hostEl),
     getResponsiveFov: (baseFov) => getResponsiveFov(baseFov, hostEl),
     applyQualityProfile,
     applyBenchmarkAdjustment,
+    precompileSceneAsync,
+    precompileObjectAsync,
+    setRenderSwitches,
     updateActLighting,
     renderFrame,
     resize,
