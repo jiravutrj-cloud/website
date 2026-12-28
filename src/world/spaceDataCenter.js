@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6B — 100% Complete Full File)
- * Build   : BUILD 19:94 (?v=20261228-2140)
+ * Build   : BUILD 19:95 (?v=20261228-2155)
  * Features: 1. 100% Complete Standalone Module (ALL texture, Earth, Sun,
  *              Rayleigh, Cloud-Breach & Laser builders included — ZERO missing refs)
  *           2. Hollywood IMAX Volumetric Cloud-Breach System (5 TSL Worley-FBM
@@ -3301,16 +3301,16 @@ export function createSpaceDataCenter({
     glowTex,
     flareTex,
     isMobile,
-    coreRadiusTop: 0.16,
-    coreRadiusBot: 0.21,
-    sheathRadiusTop: 0.56,
-    sheathRadiusBot: 0.86,
+    coreRadiusTop: 0.17,
+    coreRadiusBot: 0.22,
+    sheathRadiusTop: 0.62,
+    sheathRadiusBot: 0.96,
     collarCount: isMobile ? 3 : 5,
-    packetCount: isMobile ? 4 : 6,
-    collarRadius: 0.86,
-    collarTube: 0.048,
-    flareScale: 0.94,
-    speedMul: 1.08,
+    packetCount: isMobile ? 4 : 7,
+    collarRadius: 0.95,
+    collarTube: 0.055,
+    flareScale: 1.0,
+    speedMul: 1.05,
     includeAirCone: false
   });
   spaceGroup.add(returnBeam.group);
@@ -3514,33 +3514,6 @@ export function createSpaceDataCenter({
       });
     }
 
-      astroSun.sunGroup.getWorldPosition(tmpSunWorldPos);
-      let sunLookAlign = 0.35;
-      if (cameraPos) {
-        tmpCamToSun.subVectors(tmpSunWorldPos, cameraPos).normalize();
-        tmpCamToStation.subVectors(constellationFocusPos, cameraPos).normalize();
-        const rawDot = tmpCamToSun.dot(tmpCamToStation);
-        sunLookAlign = clamp01((rawDot - 0.18) / 0.76);
-      }
-
-      currentSunGlare = earthVis * sunLookAlign;
-      astroSun.update({ t, vis: earthVis, glareAlign: sunLookAlign });
-
-      const scatterPulse = 0.88 + 0.12 * Math.sin(t * 2.4);
-      cloudScatterMat.opacity = clamp01(earthVis * retPow * 0.28 * scatterPulse);
-
-      for (let oi = 0; oi < orbitingSats.length; oi++) {
-        const os = orbitingSats[oi];
-        const ang = os.phase + t * os.speed;
-        os.satNode.position.set(Math.sin(ang) * os.radius, Math.cos(ang) * os.radius, 0.0);
-        os.satNode.lookAt(0, 0, 0);
-      }
-    } else {
-      currentSunGlare = 0.0;
-      cloudScatterMat.opacity = 0.0;
-      astroSun.update({ t, vis: 0.0, glareAlign: 0.0 });
-    }
-
     const glintPulse = 0.90 + 0.10 * Math.sin(t * 11.0);
     tdrsGlintMat.opacity = Math.max(uPow, oPow * 0.75) * sf * 0.78 * glintPulse;
     dcPortGlintMat.opacity = Math.max(oPow, retPow) * sf * 0.82 * glintPulse;
@@ -3566,9 +3539,7 @@ export function createSpaceDataCenter({
     for (let i = 0; i < oislBeams.length; i++) {
       oislBeams[i].update(t, oPow * sf, oPow * 0.25);
     }
-    returnBeam.update(t, retPow * sf, clamp01(retPow * 0.72));
-  }
-    returnBeam.update(t, retPow * sf);
+    returnBeam.update(t, retPow * sf, clamp01(retPow * 0.82));
   }
 
   function updateCinema() {
