@@ -678,45 +678,52 @@ export function createCameraDirector({
       takeoffStage = 'fiber_backbone';
       const s1 = smoother01(u / 0.150);
 
+      // Smooth single-direction dolly along the fiber ridge directly to AO/PAT Lab front-right
       goalCamPos.set(
-        -52.0 + s1 * (67.35 + portraitT * 2.0),
-        29.5 - s1 * 9.8 + portraitT * 3.0,
-        186.0 - s1 * (50.3 - portraitT * 3.2) + portraitT * 4.0
+        -52.0 + s1 * (69.2 + portraitT * 2.4),
+        29.5 - s1 * 9.6 + portraitT * 2.6,
+        186.0 - s1 * (49.2 - portraitT * 3.0) + portraitT * 3.6
       );
       goalLookPos.set(
         -30.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.x * s1,
-        7.8 * (1.0 - s1) + (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.4) * s1,
+        7.8 * (1.0 - s1) + (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.5) * s1,
         152.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.z * s1
       );
       goalFov = 42.0 - s1 * 4.0;
     } else if (u < 0.310) {
       takeoffStage = 'adaptive_optics_pat';
       const s2 = smoother01((u - 0.150) / 0.160);
-      const labPhase = smoother01(s2 / 0.54);
-      const domeShift = smoother01((s2 - 0.46) / 0.54);
+      // Single continuous monotonic sweep (ZERO back-and-forth ping-pong!):
+      // AO/PAT Lab front-right (+17.2) -> Coudé Optical Bridge -> OGS Dome front-right (+5.2)
+      const bridgeMidX = 11.4 + portraitT * 2.2;
+      const bridgeMidY = 21.6 + portraitT * 2.0;
+      const bridgeMidZ = 140.4 + portraitT * 5.2;
 
-      const labAng = 0.56 - labPhase * 1.08;
-      const labRad = 11.2 + portraitT * 3.8 + domeShift * 4.5;
-      const labCamX = FSO_ANCHORS.AO_PAT_LAB_POS.x + Math.sin(labAng) * labRad;
-      const labCamY = FSO_ANCHORS.AO_PAT_LAB_POS.y + 5.2 + labPhase * 2.4;
-      const labCamZ = FSO_ANCHORS.AO_PAT_LAB_POS.z + Math.cos(labAng) * labRad;
+      const startX = 17.2 + portraitT * 2.4;
+      const startY = 19.9 + portraitT * 2.6;
+      const startZ = 136.8 + portraitT * 6.6;
 
-      const domeCamX = FSO_ANCHORS.OGS_DOME_POS.x + 8.8 + portraitT * 2.8;
-      const domeCamY = FSO_ANCHORS.OGS_DOME_POS.y + 11.4;
-      const domeCamZ = FSO_ANCHORS.OGS_DOME_POS.z + 16.4 + portraitT * 4.2;
+      // End position matches Stage 3 start (spiralAng = 0.34 around OPT_EMITTER_POS) seamlessly!
+      const endX = FSO_ANCHORS.OPT_EMITTER_POS.x + Math.sin(0.34) * (23.0 + portraitT * 6.8);
+      const endY = FSO_ANCHORS.OPT_EMITTER_POS.y + 4.2;
+      const endZ = FSO_ANCHORS.OPT_EMITTER_POS.z + Math.cos(0.34) * (23.0 + portraitT * 6.8);
 
+      const inv = 1.0 - s2;
       goalCamPos.set(
-        labCamX * (1.0 - domeShift) + domeCamX * domeShift,
-        labCamY * (1.0 - domeShift) + domeCamY * domeShift,
-        labCamZ * (1.0 - domeShift) + domeCamZ * domeShift
+        inv * inv * startX + 2.0 * inv * s2 * bridgeMidX + s2 * s2 * endX,
+        inv * inv * startY + 2.0 * inv * s2 * bridgeMidY + s2 * s2 * endY,
+        inv * inv * startZ + 2.0 * inv * s2 * bridgeMidZ + s2 * s2 * endZ
       );
+
+      // Look target glides continuously from AO mirrors -> Coudé bridge -> OGS Dome aperture
+      const lookShift = smoother01((s2 - 0.22) / 0.72);
       goalLookPos.set(
-        FSO_ANCHORS.AO_PAT_LAB_POS.x * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.x * domeShift,
-        (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.4) * (1.0 - domeShift) +
-          (FSO_ANCHORS.OGS_DOME_POS.y + 6.8) * domeShift,
-        FSO_ANCHORS.AO_PAT_LAB_POS.z * (1.0 - domeShift) + FSO_ANCHORS.OGS_DOME_POS.z * domeShift
+        FSO_ANCHORS.AO_PAT_LAB_POS.x * (1.0 - lookShift) + FSO_ANCHORS.OGS_DOME_POS.x * lookShift,
+        (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.5) * (1.0 - lookShift) +
+          (FSO_ANCHORS.OGS_DOME_POS.y + 7.2) * lookShift,
+        FSO_ANCHORS.AO_PAT_LAB_POS.z * (1.0 - lookShift) + FSO_ANCHORS.OGS_DOME_POS.z * lookShift
       );
-      goalFov = 38.0 - domeShift * 2.0;
+      goalFov = 38.0 - s2 * 2.0;
     } else if (u < 0.495) {
       // STAGE 3: HOLLYWOOD IMAX CLOUD-BREACH ASCENT & STRATOSPHERE -> SPACE BREAKOUT
       takeoffStage = 'fso_uplink_ascent';
@@ -736,7 +743,8 @@ export function createCameraDirector({
       const beamZ =
         FSO_ANCHORS.OPT_EMITTER_POS.z * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.z * s3;
 
-      const spiralAng = 0.50 - s3 * 1.18;
+      // Continues smoothly from spiralAng = 0.34 leftward without reversing direction!
+      const spiralAng = 0.34 - s3 * 1.18;
       const orbitRad =
         18.2 - inCloudTransit * 5.2 + (1.0 - surgeBell) * 4.8 + portraitT * 6.8;
 
