@@ -47,8 +47,8 @@ window.__COERJ_MAIN_BOOTED = true;
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:69';
-const MODULE_CACHE_VER = '?v=20261226-1600';
+const BUILD_TAG = 'BUILD 19:70';
+const MODULE_CACHE_VER = '?v=20261228-0945';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUDIO_CUE_THRESHOLDS = Object.freeze([0.004, 0.145, 0.285, 0.425, 0.560, 0.708]);
@@ -144,7 +144,10 @@ const state = {
   gpuBackend: 'WEBGPU',
   phase: window.__COERJ_PORTAL_SKIP_GATE ? 'cinema' : 'pearl_gate',
   autoFly: true,
-  letterbox: true,
+  letterbox:
+    typeof window !== 'undefined' &&
+    window.innerWidth >= 820 &&
+    window.innerWidth > window.innerHeight,
   audioOn: false,
   voicePlaying: false,
   bgmActive: false,
@@ -596,6 +599,11 @@ function positionSkipButton() {
 
 function setupMinimalLaunchControls() {
   try {
+    if (document.body) {
+      const allowBars =
+        window.innerWidth >= 820 && window.innerWidth > window.innerHeight;
+      document.body.classList.toggle('letterbox-on', Boolean(state.letterbox && allowBars));
+    }
     if (!window.__COERJ_PORTAL_SKIP_GATE && document.body) {
       document.body.classList.add('pearl-gate-active');
       document.body.classList.remove('preboot-pearl');
@@ -605,6 +613,9 @@ function setupMinimalLaunchControls() {
       const st = document.createElement('style');
       st.id = 'minimalLaunchStyle';
       st.textContent = [
+        '@media (max-width: 820px), (orientation: portrait) {',
+        '  .cinema-bar { display: none !important; height: 0 !important; opacity: 0 !important; }',
+        '}',
         '.bat-cell, .battery-icon, .bat-shell, .charge-bat, .charge-battery, #chargeBattery, [data-battery-hidden="1"] {',
         '  display: none !important; width: 0 !important; height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; pointer-events: none !important;',
         '}',
@@ -899,8 +910,28 @@ function setupMinimalLaunchControls() {
         '  display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);',
         '  gap: clamp(16px, 2.4vw, 28px); align-items: stretch; width: 100%;',
         '}',
-        '@media (max-width: 820px) {',
-        '  #portalsOverlay .portal-shell-2026 { grid-template-columns: 1fr; gap: 14px; }',
+        '#portalsOverlay {',
+        '  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;',
+        '}',
+        '@media (max-width: 820px), (max-height: 760px) {',
+        '  #portalsOverlay {',
+        '    justify-content: flex-start !important;',
+        '    padding-top: calc(max(124px, 15vh) + env(safe-area-inset-top)) !important;',
+        '    padding-bottom: calc(36px + env(safe-area-inset-bottom)) !important;',
+        '  }',
+        '  #portalsOverlay .portal-shell-2026 { grid-template-columns: 1fr; gap: 12px; }',
+        '  #portalsOverlay .portal-index-col { gap: 8px; }',
+        '  .portal-idx-btn { padding: 10px 14px !important; border-radius: 14px !important; gap: 11px !important; }',
+        '  .portal-idx-num { width: 30px !important; height: 30px !important; font-size: 12px !important; }',
+        '  .portal-idx-title { font-size: 14.5px !important; }',
+        '  #portalsOverlay #liquidCard2026 { padding: 18px 18px 20px !important; border-radius: 20px !important; }',
+        '  #portalsOverlay footer { border-radius: 20px !important; padding: 10px 16px !important; width: 100%; }',
+        '  body.portals-open .top-hud {',
+        '    top: 0 !important; left: 0 !important; right: 0 !important;',
+        '    padding: calc(12px + env(safe-area-inset-top)) 16px 14px !important;',
+        '    background: linear-gradient(180deg, rgba(4, 10, 22, 0.90) 0%, rgba(4, 10, 22, 0.68) 72%, rgba(4, 10, 22, 0) 100%);',
+        '    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);',
+        '  }',
         '}',
         '#portalsOverlay .portal-index-col {',
         '  display: flex; flex-direction: column; gap: 10px; justify-content: center;',
@@ -2085,6 +2116,9 @@ function bindEvents() {
       if (state.phase !== 'cinema') return;
       const modal = document.getElementById('portalIpModal');
       if (modal && !modal.classList.contains('hidden')) return;
+      if (uiCache.portalsInteractive && ev.target && ev.target.closest && ev.target.closest('#portalsOverlay')) {
+        return;
+      }
       state.kioskIdleSec = 0.0;
       const delta = ev.deltaY * 0.00018;
       if (Math.abs(delta) > 0.0001) {
@@ -2092,6 +2126,76 @@ function bindEvents() {
         state.targetProgress = clamp01(state.targetProgress + delta);
         syncAutoFlyBtn();
       }
+    },
+    { passive: true }
+  );
+
+  let lastTouchY = null;
+  let touchStartedInPortals = false;
+  window.addEventListener(
+    'touchstart',
+    (ev) => {
+      state.kioskIdleSec = 0.0;
+      touchStartedInPortals = Boolean(
+        uiCache.portalsInteractive &&
+          ev.target &&
+          ev.target.closest &&
+          ev.target.closest('#portalsOverlay')
+      );
+      if (!touchStartedInPortals && ev.touches && ev.touches.length === 1) {
+        lastTouchY = ev.touches[0].clientY;
+      } else {
+        lastTouchY = null;
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'touchmove',
+    (ev) => {
+      if (
+        touchStartedInPortals ||
+        state.phase !== 'cinema' ||
+        lastTouchY === null ||
+        !ev.touches ||
+        ev.touches.length !== 1
+      ) {
+        return;
+      }
+      const curY = ev.touches[0].clientY;
+      const dy = lastTouchY - curY;
+      lastTouchY = curY;
+      if (Math.abs(dy) > 2) {
+        state.autoFly = false;
+        state.targetProgress = clamp01(state.targetProgress + dy * 0.00065);
+        syncAutoFlyBtn();
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'touchend',
+    () => {
+      lastTouchY = null;
+      touchStartedInPortals = false;
+    },
+    { passive: true }
+  );
+
+  const handleViewportResize = () => {
+    const allowBars = window.innerWidth >= 820 && window.innerWidth > window.innerHeight;
+    document.body.classList.toggle('letterbox-on', Boolean(state.letterbox && allowBars));
+    if (!engine) return;
+    engine.resize();
+    const asp = engine.getViewportAspect();
+    everest?.syncResponsiveScale?.(asp);
+    diamondPortal?.syncResponsiveScale?.(asp);
+    positionSkipButton();
+  };
+  window.addEventListener('resize', handleViewportResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', handleViewportResize);
+  }
     },
     { passive: true }
   );
