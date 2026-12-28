@@ -1562,6 +1562,7 @@ export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached =
     starDummy.scale.setScalar(0.38 + Math.pow(spaceHash2D(i, 6.2), 2.1) * 1.80);
     starDummy.updateMatrix();
     starInst.setMatrixAt(i, starDummy.matrix);
+  }
   starInst.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   starInst.instanceMatrix.needsUpdate = true;
   spaceGroup.add(starInst);
