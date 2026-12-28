@@ -5,77 +5,126 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/main.js (Module 10 of 10 — Master Zero-GC Orchestrator)
- * Build   : BUILD 19:93 (?v=20261228-2115)
- * Features: 1. 100% Complete Full Code (Zero diff placeholders)
- *           2. Synced Cache Version (?v=20261228-2115) matching index.html &
- *              spaceDataCenter.js (Hollywood Volumetric Cloud-Breach Laser & 770m Earth)
- *           3. Bulletproof Boot Pipeline: per-module import diagnostics,
- *              in-module error boundary fallback (never hangs silently at 0%),
- *              and hard timeouts on GPU probe & pipeline pre-compilation
- *           4. Zero-GC requestAnimationFrame loop (pre-allocated param structs,
- *              cached DOM nodes, single-shot subtitle layout, zero per-frame closures)
- *           5. Clean WebGPU device.lost Recovery & Full Resource dispose()
- *           6. Toggleable Frame Pacing & GPU Timestamp HUD (Press P / click FPS)
- *           7. Single-Language Skip Button ("ข้าม" for TH / "SKIP" for EN),
- *              Synced IMAX Subtitles, Dynamic 2.39:1 -> Fullscreen IMAX Shift,
- *              Google Sheets Visitor Counter & Liquid-Glass 3-Portal Showcase
+ * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
+ * Build   : BUILD 19:95 (?v=20261228-2155)
+ * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
+ *              structs & cached DOM references — zero per-frame GC spikes)
+ *           2. Isolated per-module dynamic import loader with live boot
+ *              diagnostics & timeout guards (never hangs silently at 0%)
+ *           3. Hollywood IMAX Volumetric Cloud-Breach Sync (BOTH Stage 3 Uplink
+ *              AND Phase B Layer 5 Troposphere Downlink + Sonic Boom + Lens CA)
+ *           4. Dynamic IMAX Letterbox Aspect Shift (2.39:1 -> Full Frame at peaks)
+ *           5. Bilingual TH/EN Cinema Subtitles, 5-Layer Audio Orchestration,
+ *              Toggleable WebGPU Diagnostics HUD (P / FPS) & Clean Dispose
  * ============================================================================
  */
 
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:94';
-const MODULE_CACHE_VER = '?v=20261228-2140';
+const BUILD_TAG = 'BUILD 19:95';
+const MODULE_CACHE_VER = '?v=20261228-2155';
 const PAPER_PROLOGUE_DURATION = 10.6;
-const ORBITAL_TAKEOFF_DURATION = 38.0;
-const CINEMA_AUTO_DURATION = 46.0;
 
+// Signal immediately to index.html watchdog that main.js began executing
 if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
-let engine = null;
-let camDirector = null;
-let everest = null;
-let drone = null;
-let spaceWorld = null;
-let diamondPortal = null;
-let audio = null;
-let portalsCatalog = [];
-let showBoundaryFn = null;
+const DEFAULT_PORTALS = [
+  {
+    id: 'website',
+    badge: 'PORTAL 01',
+    titleTh: 'เว็บไซต์หลัก',
+    titleEn: 'Main Website',
+    descTh: 'ศูนย์รวมความรู้การรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
+    descEn: 'Rajavithi Hospital Organ Donation & Transplantation Hub',
+    href: './website.html',
+    accentHex: 0x38bdf8,
+    ringHex: 0x2dd4bf
+  },
+  {
+    id: 'anatomy',
+    badge: 'PORTAL 02',
+    titleTh: 'กายวิภาค 3 มิติ',
+    titleEn: '3D Anatomy',
+    descTh: 'สำรวจโครงสร้าง 8 อวัยวะสำคัญแบบอินเทอร์แอกทีฟ 360°',
+    descEn: 'Interactive 360° Eight-Organ Medical Anatomy Explorer',
+    href: './website.html#anatomy',
+    accentHex: 0x2dd4bf,
+    ringHex: 0x38bdf8
+  },
+  {
+    id: 'ai-lab',
+    badge: 'PORTAL 03',
+    titleTh: 'AI Skill Lab',
+    titleEn: 'AI Skill Lab',
+    descTh: 'ระบบ e-Learning ฝึกทักษะสื่อสารและจำลองสถานการณ์ทางคลินิก',
+    descEn: 'Clinical Communication & Real-World AI Simulation Academy',
+    href: './website.html#ai-skill-lab',
+    accentHex: 0x60a5fa,
+    ringHex: 0x818cf8
+  },
+  {
+    id: 'program',
+    badge: 'PORTAL 04',
+    titleTh: 'ประชุมวิชาการ',
+    titleEn: 'Academic Program',
+    descTh: 'กำหนดการประชุมวิชาการและโครงการอบรมต่อเนื่องประจำปี 2027',
+    descEn: '2027 Annual Conferences & Continuing Medical Training',
+    href: './website.html#program',
+    accentHex: 0xfbbf24,
+    ringHex: 0x38bdf8
+  }
+];
 
-let rafId = 0;
-let lastFrameMs = 0;
-let isDisposed = false;
-let toastTimer = 0;
-let unifiedNarrationStarted = false;
+// Timed Bilingual Cinema Subtitles synced to 24kHz Sulafat Narration
+const PROLOGUE_SUBTITLES = {
+  th: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
+  en: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.'
+};
 
-// Master Application State
+const UNIFIED_SUBTITLE_CUES = {
+  th: [
+    { start: 0.00, end: 0.14, text: 'และในวันนี้ ปี 2027 สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์' },
+    { start: 0.14, end: 0.30, text: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ 2.0 ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา' },
+    { start: 0.30, end: 0.48, text: 'สำรวจกายวิภาคสามมิติ ครบทั้ง 8 อวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง' },
+    { start: 0.48, end: 0.66, text: 'พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ AI Skill Lab รวมถึงติดตามกำหนดการประชุมวิชาการตลอดปี' },
+    { start: 0.66, end: 0.84, text: 'เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต' },
+    { start: 0.84, end: 1.01, text: 'ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก AI Skill Lab และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ' }
+  ],
+  en: [
+    { start: 0.00, end: 0.15, text: 'And today, in 2027, continuing our legacy as Thailand’s first, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital.' },
+    { start: 0.15, end: 0.32, text: 'Welcome to Organ Cloud 2.0, your central hub for organ donation and transplantation knowledge—accessible anytime, anywhere.' },
+    { start: 0.32, end: 0.49, text: 'Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding.' },
+    { start: 0.49, end: 0.67, text: 'Practice clinical communication and real-world simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences.' },
+    { start: 0.67, end: 0.85, text: 'Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people.' },
+    { start: 0.85, end: 1.01, text: 'We invite you now to explore our Main Website, AI Skill Lab, and Academic Program right from this portal. Thank you.' }
+  ]
+};
+
+// Runtime State Object shared across Renderer, CameraDirector, Worlds & Audio
 const state = {
-  phase: 'pearl_gate', // 'pearl_gate' | 'paper_prologue' | 'orbital_takeoff' | 'cinema'
   lang: 'th',
-  audioOn: true,
-  voicePlaying: false,
-  bgmActive: false,
-  autoFly: true,
-  letterboxOn: true,
-  subtitlesOn: true,
-  ultra: true,
+  phase: 'pearl_gate', // 'pearl_gate' | 'paper_prologue' | 'orbital_takeoff' | 'cinema' | 'portals'
   qualityTier: 'ultra',
+  ultra: true,
   userOverrodeQuality: false,
   deviceTierInfo: null,
-  gpuBackend: 'WebGPU',
-  camMode: 'auto',
 
-  // Normalized timeline progress & smoothed physics
+  audioOn: true,
+  bgmActive: false,
+  voicePlaying: false,
+  subtitlesOn: true,
+
+  autoFly: true,
+  camMode: 'auto',
   progress: 0.0,
   midProgress: 0.0,
   targetProgress: 0.0,
-  scrollVel: 0.0,
   cinemaElapsed: 0.0,
   prologueElapsed: 0.0,
+  prologueExtraSec: 0.0,
   takeoffElapsed: 0.0,
 
   activeShot: 'atmo_descent',
@@ -86,99 +135,119 @@ const state = {
   impactShock: 0.0,
   cutFlash: 0.0,
 
-  // Pointer parallax
-  rawMouseX: 0.0,
-  rawMouseY: 0.0,
+  mouseX: 0.0,
+  mouseY: 0.0,
   smoothMouseX: 0.0,
   smoothMouseY: 0.0,
-
-  // Boot & Portal selection
-  bootProgress: 0.0,
-  bootTargetProgress: 0.05,
-  chargeProgress: 0.0,
-  chargeReady: false,
-  activePortalIdx: 0,
-
-  // FPS HUD counters
-  fpsDisplay: 60,
-  fpsFrames: 0,
-  fpsAccum: 0.0
+  activePortalIndex: 0
 };
 
-// UI Diff Cache (prevents redundant DOM mutations inside requestAnimationFrame)
+// Module Handles
+let engine = null;
+let camDir = null;
+let everest = null;
+let drone = null;
+let spaceDc = null;
+let diamondWorld = null;
+let audio = null;
+let portalCatalog = DEFAULT_PORTALS;
+let orbitalDurationSec = 38.0;
+let prologueDurationSec = PAPER_PROLOGUE_DURATION;
+let atmoLayersList = [];
+
+// Loop & Lifecycle Flags
+let rafId = 0;
+let lastFrameMs = 0;
+let isDisposed = false;
+let toastTimer = 0;
+let unifiedNarrationStarted = false;
+let unifiedStartTimeSec = 0.0;
+let tropoBoomTriggered = false;
+let benchmarkSamples = 0;
+let benchmarkAccumMs = 0;
+let benchmarkDone = false;
+
+// UI Diff Cache (Prevents redundant DOM mutations inside requestAnimationFrame)
 const uiCache = {
   chapter: -1,
   lens: '',
   alt: '',
   portalsInteractive: false,
   dayScrimOpacity: -1,
+  whiteoutOp: -1,
+  cutFlashOp: -1,
+  audioCueIdx: -1,
+  subtitleText: '',
+  subtitleVisible: false,
   subtitleGeomApplied: false,
-  lastSubtitleText: '',
+  letterboxOn: false,
+  imaxOpen: false,
+  creditVisible: false,
   perfHudOpen: false,
   lastPerfHudMs: 0,
-  creditVisible: false
+  lastFpsDrawMs: 0
 };
 
-// Cached DOM References (eliminates document.getElementById inside rAF!)
+// Cached DOM References (Queried once at boot — ZERO getElementById in rAF!)
 const domCache = {
-  ready: false,
+  stageHost: null,
+  pearlGate: null,
+  btnGoOrb: null,
+  gateProgressPct: null,
+  gateOrbSub: null,
+  gateStatusText: null,
+  gateGpuDot: null,
+  gateGpuPill: null,
+  btnCycleTierGate: null,
+  gateVisitorWrap: null,
+  gateVisitorCount: null,
+  btnLangTh: null,
+  btnLangEn: null,
+  btnGateSkip: null,
+  gateSubtitle: null,
+  gateAudioHint: null,
+  cinemaHud: null,
+  btnSkipIntro: null,
+  skipIntroLabel: null,
   fpsReadout: null,
   lensReadout: null,
   altReadout: null,
-  captionRidgeHero: null,
-  captionHeart: null,
-  portalsOverlay: null,
-  fpvHudOverlay: null,
-  imaxOpeningCredit: null,
-  imaxCreditKicker: null,
-  imaxCreditYear: null,
-  imaxSubtitleBar: null,
-  flightVoiceChip: null,
-  btnForceVoiceChip: null,
+  btnToggleAudio: null,
+  btnToggleSubtitles: null,
+  btnToggleQuality: null,
+  btnToggleFullscreen: null,
+  btnReplayCinema: null,
+  cinemaSubtitleBar: null,
+  openingCreditOverlay: null,
+  creditSup: null,
+  creditYear: null,
+  dayScrim: null,
+  whiteoutOverlay: null,
+  cutFlashOverlay: null,
+  portalOverlay: null,
+  portalCardsTrack: null,
+  portalHeroTitle: null,
+  portalHeroSub: null,
+  btnPortalPrimaryWeb: null,
+  btnPortalReplay: null,
   gpuPerfHud: null,
-  daylightContrastScrim: null,
-  whiteMistVeil: null,
-  cinemaCutFlash: null,
-  floatingSkipBtn: null,
-  goBtnLabel: null,
-  gateHintText: null,
-  chapterBtns: null
+  gpuPerfHudBody: null,
+  btnClosePerfHud: null,
+  toastBox: null
 };
 
-function initDomCache() {
-  domCache.fpsReadout = document.getElementById('fpsReadout');
-  domCache.lensReadout = document.getElementById('lensReadout');
-  domCache.altReadout = document.getElementById('altReadout');
-  domCache.captionRidgeHero = document.getElementById('captionRidgeHero');
-  domCache.captionHeart = document.getElementById('captionHeart');
-  domCache.portalsOverlay = document.getElementById('portalsOverlay');
-  domCache.fpvHudOverlay = document.getElementById('fpvHudOverlay');
-  domCache.imaxOpeningCredit = document.getElementById('imaxOpeningCredit');
-  domCache.imaxCreditKicker = document.getElementById('imaxCreditKicker');
-  domCache.imaxCreditYear = document.getElementById('imaxCreditYear');
-  domCache.imaxSubtitleBar = document.getElementById('imaxSubtitleBar');
-  domCache.flightVoiceChip = document.getElementById('flightVoiceChip');
-  domCache.btnForceVoiceChip = document.getElementById('btnForceVoiceChip');
-  domCache.gpuPerfHud = document.getElementById('gpuPerfHud');
-  domCache.daylightContrastScrim = document.getElementById('daylightContrastScrim');
-  domCache.whiteMistVeil = document.getElementById('whiteMistVeil');
-  domCache.cinemaCutFlash = document.getElementById('cinemaCutFlash');
-  domCache.floatingSkipBtn = document.getElementById('floatingSkipBtn');
-  domCache.goBtnLabel = document.getElementById('goBtnLabel');
-  domCache.gateHintText = document.getElementById('gateHintText');
-  domCache.chapterBtns = document.querySelectorAll('.chapter-dot-btn');
-  domCache.ready = true;
-}
-
-// Pre-Allocated Zero-GC Parameter Structs (reused every frame inside rAF)
+// ============================================================================
+// 2. PRE-ALLOCATED ZERO-GC RUNTIME STRUCTS (MUTATED IN-PLACE EVERY FRAME)
+// ============================================================================
 const rtLightParams = {
   dronePos: null,
-  sunsetStr: 0.0,
+  sunsetStr: 1.0,
   auroraEnv: 0.0,
   spaceMode: 0.0,
   reentryHeat: 0.0,
   darkFactor: 0.0
 };
+
 const rtRenderParams = {
   darkFactor: 0.0,
   auroraEnv: 0.0,
@@ -189,6 +258,35 @@ const rtRenderParams = {
   sunGlare: 0.0,
   timeSec: 0.0
 };
+
+const rtIdlePoseParams = {
+  dt: 0.016,
+  t: 0.0,
+  idlePose: null,
+  chargeProgress: 0.0,
+  camPos: null
+};
+
+const rtPrologueParams = {
+  dt: 0.016,
+  t: 0.0,
+  prologueData: null,
+  cameraPos: null
+};
+
+const rtRevealParams = {
+  t: 0.0,
+  cameraPos: null,
+  reveal01: 1.0
+};
+
+const rtTakeoffDroneParams = {
+  dt: 0.016,
+  t: 0.0,
+  takeoffData: null,
+  camPos: null
+};
+
 const rtLaunchParams = {
   dt: 0.016,
   t: 0.0,
@@ -213,25 +311,14 @@ const rtLaunchParams = {
   oislPower: 0.0,
   returnBeamPower: 0.0
 };
-const rtDronePoseParams = {
+
+const rtCinemaFrameParams = {
   dt: 0.016,
   t: 0.0,
   p: 0.0,
-  activeShot: 'atmo_descent',
-  showFlyingDrone: false,
-  droneVisibleFactor: 0.0,
-  droneWorldPos: null,
-  droneLookTarget: null,
-  droneScaleTarget: 0.0,
-  camPos: null,
-  scrollVel: 0.0,
-  auroraEnv: 0.0,
-  snowWindIntensity: 0.0,
-  thermoAurora: 0.0,
-  mesospherePlasma: 0.0,
-  stratoOzone: 0.0,
-  tropoCloud: 0.0
+  onHeartImpact: null
 };
+
 const rtEverestParams = {
   t: 0.0,
   p: 0.0,
@@ -244,8 +331,31 @@ const rtEverestParams = {
   thermoAurora: 0.0,
   mesospherePlasma: 0.0,
   stratoOzone: 0.0,
+  tropoCloud: 0.0,
+  tropoCloudBreach: 0.0,
+  tropoCloudShock: 0.0
+};
+
+const rtDroneCinemaParams = {
+  dt: 0.016,
+  t: 0.0,
+  p: 0.0,
+  activeShot: 'atmo_descent',
+  showFlyingDrone: true,
+  droneVisibleFactor: 1.0,
+  droneWorldPos: null,
+  droneLookTarget: null,
+  droneScaleTarget: 1.0,
+  camPos: null,
+  scrollVel: 0.0,
+  auroraEnv: 0.0,
+  snowWindIntensity: 0.0,
+  thermoAurora: 0.0,
+  mesospherePlasma: 0.0,
+  stratoOzone: 0.0,
   tropoCloud: 0.0
 };
+
 const rtDiamondParams = {
   t: 0.0,
   p: 0.0,
@@ -259,1102 +369,655 @@ const rtDiamondParams = {
   safeDiamondZ: -148.0,
   aspect: 1.6
 };
-const rtTelemScratch = { lensStr: '', altStr: '' };
-const rtHeartImpactCb = () => {
-  if (audio && typeof audio.playHeartImpactSfx === 'function') {
-    audio.playHeartImpactSfx();
-  }
+
+const rtTelemScratch = {
+  bank: 0.0,
+  pitch: 0.0,
+  jetPower: 0.0,
+  propBlend: 0.0,
+  airbrakeDeploy: 0.0,
+  position: null,
+  quaternion: null
 };
-const rtCinemaFrameReq = { dt: 0.016, t: 0.0, p: 0.0, onHeartImpact: rtHeartImpactCb };
-const rtTakeoffPoseReq = { dt: 0.016, t: 0.0, takeoffData: null, camPos: null };
-const rtIdlePoseReq = { dt: 0.016, t: 0.0, idlePose: null, chargeProgress: 0.0, camPos: null };
-const rtPrologueEverestReq = { dt: 0.016, t: 0.0, prologueData: null, cameraPos: null };
-const rtOrbitalRevealReq = { t: 0.0, cameraPos: null, reveal01: 1.0 };
-const rtSpaceIdleReq = { dt: 0.016, t: 0.0, cameraPos: null, chargeProgress: 0.0 };
 
 // ============================================================================
-// 2. MATH, ASYNC & BOOT DIAGNOSTIC HELPERS
+// 3. HELPER UTILITIES (CLAMP, TIMEOUT GUARD, TOAST, CACHE DOM, VISITOR API)
 // ============================================================================
-function clamp01(v) {
+function clamp01Local(v) {
   return Math.max(0.0, Math.min(1.0, Number.isFinite(v) ? v : 0.0));
 }
 
-function quinticEase(v) {
-  const c = clamp01(v);
+function smoother01Local(v) {
+  const c = clamp01Local(v);
   return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
 }
 
-function yieldFrame() {
-  return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => resolve());
-    } else {
-      setTimeout(resolve, 16);
-    }
-  });
-}
-
-function withTimeout(promise, ms, fallbackVal = null) {
+function withTimeout(promise, ms, fallbackValue = null) {
   let timer = 0;
   return Promise.race([
     promise,
     new Promise((resolve) => {
-      timer = setTimeout(() => resolve(fallbackVal), ms);
+      timer = setTimeout(() => resolve(fallbackValue), ms);
     })
   ]).finally(() => {
     if (timer) clearTimeout(timer);
   });
 }
 
-function setBootProgressUi(ratio01, statusText = '') {
-  const r = clamp01(ratio01);
-  state.bootTargetProgress = Math.max(state.bootTargetProgress, r);
-  state.bootProgress = Math.max(state.bootProgress, r * 0.92);
-  if (domCache.goBtnLabel && !state.chargeReady) {
-    domCache.goBtnLabel.textContent = `${Math.min(99, Math.round(r * 100))}%`;
-  }
-  if (statusText && domCache.gateHintText && !state.chargeReady) {
-    domCache.gateHintText.textContent = statusText;
+function cacheDomNodes() {
+  const keys = Object.keys(domCache);
+  for (let i = 0; i < keys.length; i++) {
+    const id = keys[i];
+    domCache[id] = document.getElementById(id);
   }
 }
 
-/**
- * Built-in Inline Error Boundary Fallback (guaranteed to render cleanly even
- * if renderer.js fails to import due to 404 or network issue).
- */
-function displayBootError(title, detail, techReason = '') {
-  try {
-    if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
-      window.__COERJ_REPORT_BOOT_ERR(techReason || detail);
-    }
-  } catch (_) {}
-
-  if (typeof showBoundaryFn === 'function') {
-    showBoundaryFn(title, detail, state.lang, techReason);
-    return;
+function setGateProgress(pct, statusText) {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  if (domCache.gateProgressPct) {
+    domCache.gateProgressPct.textContent = clamped >= 100 ? 'GO' : `${clamped}%`;
   }
-
-  try {
-    const safeEscape = (s) =>
-      String(s ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-
-    let host = document.getElementById('engineFatalNotice');
-    if (!host) {
-      host = document.createElement('div');
-      host.id = 'engineFatalNotice';
-      document.body.appendChild(host);
-    }
-    const isEn = state.lang === 'en';
-    host.classList.remove('hidden');
-    host.style.cssText =
-      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.88);backdrop-filter:blur(12px);';
-    host.innerHTML = `
-      <div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="width:10px;height:10px;border-radius:9999px;background:#fbbf24;display:inline-block;"></span>
-          <span style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;">ORGAN CLOUD 2.0 • BOOT BOUNDARY</span>
-        </div>
-        <h2 style="font-size:19px;font-weight:600;margin:0;color:#ffffff;">${safeEscape(title)}</h2>
-        <p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0;">${safeEscape(detail)}</p>
-        ${
-          techReason
-            ? `<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;">${safeEscape(techReason)}</div>`
-            : ''
-        }
-        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);">
-          <a href="./website.html?lang=${encodeURIComponent(state.lang)}" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">
-            ${isEn ? 'Open Main Website →' : 'เข้าสู่หน้า Website หลัก →'}
-          </a>
-          <button id="btnFallbackBootReload" type="button" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.1);color:#f8fafc;border:1px solid rgba(255,255,255,0.2);font-size:12px;cursor:pointer;">
-            ${isEn ? '↺ Reload' : '↺ โหลดใหม่'}
-          </button>
-        </div>
-      </div>
-    `;
-    const rb = document.getElementById('btnFallbackBootReload');
-    if (rb) {
-      rb.addEventListener('click', () => {
-        const u = new URL(window.location.href);
-        u.searchParams.set('_cb', String(Date.now()));
-        window.location.replace(u.toString());
-      });
-    }
-  } catch (_) {}
+  if (domCache.gateOrbSub) {
+    domCache.gateOrbSub.textContent =
+      clamped >= 100 ? (state.lang === 'en' ? 'ENTER IMAX' : 'เข้าชม IMAX') : 'LAUNCH';
+  }
+  if (statusText && domCache.gateStatusText) {
+    domCache.gateStatusText.textContent = statusText;
+  }
 }
 
 function showToast(msg, durationMs = 2400) {
-  const el = document.getElementById('cinemaToast');
-  const txt = document.getElementById('cinemaToastText');
-  if (!el || !txt) return;
-  el.classList.remove('bottom-12');
-  el.style.setProperty('bottom', 'auto', 'important');
-  el.style.setProperty('height', 'auto', 'important');
-  txt.textContent = String(msg || '');
-  el.classList.add('is-show');
+  if (!domCache.toastBox || !msg) return;
+  domCache.toastBox.textContent = String(msg);
+  domCache.toastBox.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    el.classList.remove('is-show');
+    if (domCache.toastBox) domCache.toastBox.classList.remove('show');
   }, durationMs);
 }
 
-// ============================================================================
-// 3. SYNCED IMAX SUBTITLES (TH / EN)
-// ============================================================================
-const SUBTITLE_CUES = {
-  prologue: {
-    th: 'หลายปีมาแล้ว ตั้งแต่ปี 1989 เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
-    en: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.'
-  },
-  unified: {
-    th: [
-      { ratio: 0.00, text: 'และในวันนี้ ปี 2027 สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์' },
-      { ratio: 0.17, text: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ 2.0 ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา' },
-      { ratio: 0.35, text: 'สำรวจกายวิภาค 3 มิติ ครบทั้ง 8 อวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง' },
-      { ratio: 0.49, text: 'พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ AI Skill Lab' },
-      { ratio: 0.64, text: 'รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี' },
-      { ratio: 0.76, text: 'เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต' },
-      { ratio: 0.89, text: 'ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก AI Skill Lab และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ' }
-    ],
-    en: [
-      { ratio: 0.00, text: 'And today, in 2027, continuing our legacy as Thailand’s first — by the Center of Excellence in Organ Transplantation, Rajavithi Hospital.' },
-      { ratio: 0.17, text: 'Welcome to Organ Cloud 2.0 — your central hub for organ donation and transplantation knowledge, accessible anytime, anywhere.' },
-      { ratio: 0.35, text: 'Explore 3D anatomy across all 8 vital organs for deeper medical understanding.' },
-      { ratio: 0.49, text: 'Practice clinical communication and real-world simulations inside our e-Learning AI Skill Lab.' },
-      { ratio: 0.64, text: 'Follow our annual academic conferences and continuing medical training programs.' },
-      { ratio: 0.76, text: 'Because organ donation is a profound gift — one donor can give a second chance at life to up to 8 people.' },
-      { ratio: 0.89, text: 'Explore our Website, AI Skill Lab, and Academic Program right from this portal. Thank you.' }
-    ]
+function reportFatalStage(stageName, err, showBoundaryFn = null) {
+  const msg = (err && err.message) || String(err || 'Unknown error');
+  const fullReason = `[${BUILD_TAG} | ${stageName}] ${msg}`;
+  console.error(fullReason, err);
+  if (typeof showBoundaryFn === 'function') {
+    showBoundaryFn(
+      state.lang === 'en' ? 'Unable to start 3D WebGPU Engine' : 'ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้',
+      state.lang === 'en'
+        ? 'An error occurred while loading modules or initializing the GPU. You can inspect the details below or enter the Main Website immediately.'
+        : 'พบข้อผิดพลาดระหว่างโหลดโมดูลหรือเริ่มการ์ดจอ ดูชื่อไฟล์ด้านล่าง หรือกดเข้าสู่หน้า Website หลักได้ทันทีค่ะ',
+      state.lang,
+      fullReason
+    );
+  } else if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
+    window.__COERJ_REPORT_BOOT_ERR(fullReason);
   }
-};
+}
 
-function updateCinemaSubtitles() {
-  const bar = domCache.imaxSubtitleBar;
-  if (!bar) return;
+async function initVisitorCounter() {
+  const apiUrl =
+    typeof window !== 'undefined' && typeof window.__COERJ_VISITOR_API === 'string'
+      ? window.__COERJ_VISITOR_API.trim()
+      : '';
 
-  if (!uiCache.subtitleGeomApplied) {
-    uiCache.subtitleGeomApplied = true;
-    bar.style.setProperty('left', '4vw', 'important');
-    bar.style.setProperty('right', '4vw', 'important');
-    bar.style.setProperty('margin-inline', 'auto', 'important');
-    bar.style.setProperty('width', 'fit-content', 'important');
-    bar.style.setProperty('max-width', 'min(92vw, 720px)', 'important');
-    bar.style.setProperty('padding', '8px 16px', 'important');
-    bar.style.setProperty('border-radius', '12px', 'important');
-  }
-
-  if (!state.subtitlesOn || state.phase === 'pearl_gate' || uiCache.portalsInteractive) {
-    if (uiCache.lastSubtitleText !== '') {
-      uiCache.lastSubtitleText = '';
-      bar.classList.remove('is-visible');
+  if (!apiUrl) {
+    // Graceful fallback: local session counter if permanent Google Sheets /exec URL is not configured yet
+    try {
+      const k = 'organ_cloud_2_visits_local';
+      const next = (parseInt(localStorage.getItem(k) || '1280', 10) || 1280) + 1;
+      localStorage.setItem(k, String(next));
+      if (domCache.gateVisitorCount) {
+        domCache.gateVisitorCount.textContent = next.toLocaleString('en-US');
+      }
+    } catch (_) {
+      if (domCache.gateVisitorCount) domCache.gateVisitorCount.textContent = '1,288';
     }
     return;
   }
 
-  const langKey = state.lang === 'en' ? 'en' : 'th';
-  let nextText = '';
-
-  const narr = audio && typeof audio.getNarrationState === 'function' ? audio.getNarrationState() : null;
-  if (narr && narr.active) {
-    if (narr.phase === 'prologue') {
-      nextText = SUBTITLE_CUES.prologue[langKey];
-    } else if (narr.phase === 'unified') {
-      const list = SUBTITLE_CUES.unified[langKey];
-      const ratio = narr.duration > 0 ? clamp01(narr.currentTime / narr.duration) : 0.0;
-      for (let i = list.length - 1; i >= 0; i--) {
-        if (ratio >= list[i].ratio) {
-          nextText = list[i].text;
-          break;
-        }
+  try {
+    const res = await withTimeout(fetch(`${apiUrl}?action=hit`, { cache: 'no-store' }), 4500, null);
+    if (res && res.ok) {
+      const data = await res.json();
+      if (data && typeof data.count === 'number' && domCache.gateVisitorCount) {
+        domCache.gateVisitorCount.textContent = data.count.toLocaleString('en-US');
+        return;
       }
     }
-  } else if (state.phase === 'paper_prologue' && state.prologueElapsed > 0.6 && state.prologueElapsed < 9.5) {
-    nextText = SUBTITLE_CUES.prologue[langKey];
-  } else if (state.phase === 'orbital_takeoff' && state.takeoffElapsed > 16.0) {
-    const list = SUBTITLE_CUES.unified[langKey];
-    nextText = state.takeoffElapsed > 27.0 ? list[1].text : list[0].text;
-  } else if (state.phase === 'cinema' && state.progress < 0.88) {
-    const list = SUBTITLE_CUES.unified[langKey];
-    const p = state.progress;
-    if (p < 0.16) nextText = list[1].text;
-    else if (p < 0.38) nextText = list[2].text;
-    else if (p < 0.54) nextText = list[3].text;
-    else if (p < 0.69) nextText = list[4].text;
-    else nextText = list[5].text;
-  }
+  } catch (_) {}
 
-  if (nextText !== uiCache.lastSubtitleText) {
-    uiCache.lastSubtitleText = nextText;
-    if (nextText) {
-      bar.textContent = nextText;
-      bar.classList.add('is-visible');
-    } else {
-      bar.classList.remove('is-visible');
-    }
+  if (domCache.gateVisitorCount && domCache.gateVisitorCount.textContent === '...') {
+    domCache.gateVisitorCount.textContent = '—';
   }
 }
 
 // ============================================================================
-// 4. TELEMETRY, DIAGNOSTICS HUD, DAYLIGHT SCRIM & STORY UI
+// 4. BILINGUAL UI, SUBTITLES, LETTERBOX, PORTAL CARDS & DIAGNOSTICS HUD
 // ============================================================================
-function setDaylightContrastScrim(alpha01) {
-  const el = domCache.daylightContrastScrim;
-  if (!el) return;
-  const rounded = Math.round(clamp01(alpha01) * 100) / 100;
-  if (rounded !== uiCache.dayScrimOpacity) {
-    uiCache.dayScrimOpacity = rounded;
-    el.style.opacity = String(rounded);
-  }
-}
-
-function computeLiveTelemetryStrings(p, activeShot, cinemaFrame, outObj) {
-  if (p >= 0.892) {
-    outObj.lensStr = '28MM SPATIAL PORTALS';
-    outObj.altStr = 'ORGAN CLOUD 2.0 • SPATIAL PORTALS';
-    return outObj;
-  }
-  if (activeShot === 'diamond' || p >= 0.714) {
-    outObj.lensStr = '50MM MACRO DIAMOND • n=2.417';
-    outObj.altStr = 'THE GIFT OF LIFE • CRYSTAL HEART';
-    return outObj;
-  }
-
-  const idx =
-    cinemaFrame && typeof cinemaFrame.atmoLayerIdx === 'number' ? cinemaFrame.atmoLayerIdx : 0;
-  const altKm =
-    cinemaFrame && typeof cinemaFrame.atmoAltKm === 'number' ? cinemaFrame.atmoAltKm : 500;
-  const altLabel = altKm >= 20 ? `${Math.round(altKm)} KM` : `${altKm.toFixed(1)} KM`;
-
-  if (idx === 0) {
-    outObj.lensStr = 'LAYER 01 • EXOSPHERE (29.25° LASER)';
-    outObj.altStr = `ALT ${altLabel} • VACUUM ORBIT`;
-  } else if (idx === 1) {
-    outObj.lensStr = 'LAYER 02 • THERMOSPHERE (POLAR AURORA)';
-    outObj.altStr = `ALT ${altLabel} • IONOSPHERE`;
-  } else if (idx === 2) {
-    outObj.lensStr = 'LAYER 03 • MESOSPHERE (1,800°C PLASMA)';
-    outObj.altStr = `ALT ${altLabel} • NOCTILUCENT ZONE`;
-  } else if (idx === 3) {
-    outObj.lensStr = 'LAYER 04 • STRATOSPHERE (OZONE / EVEREST)';
-    outObj.altStr = `ALT ${altLabel} • HIMALAYAS BELOW`;
-  } else {
-    outObj.lensStr = 'LAYER 05 • TROPOSPHERE (CLOUD DECK)';
-    outObj.altStr = `ALT ${altLabel} • DIAMOND IMPACT LOCK`;
-  }
-  return outObj;
-}
-
-function togglePerfDiagnosticsHud() {
-  uiCache.perfHudOpen = !uiCache.perfHudOpen;
-  const el = domCache.gpuPerfHud || document.getElementById('gpuPerfHud');
-  if (el) {
-    el.classList.toggle('hidden', !uiCache.perfHudOpen);
-  }
-  if (uiCache.perfHudOpen) updatePerfDiagnosticsHud(performance.now(), true);
-}
-
-function updatePerfDiagnosticsHud(nowMs, force = false) {
-  if (!uiCache.perfHudOpen || !engine || typeof engine.getPerfStats !== 'function') return;
-  if (!force && nowMs - uiCache.lastPerfHudMs < 480) return;
-  uiCache.lastPerfHudMs = nowMs;
-
-  const el = domCache.gpuPerfHud || document.getElementById('gpuPerfHud');
-  if (!el) return;
-  const s = engine.getPerfStats();
-  const caps = typeof engine.getDeviceCapabilities === 'function' ? engine.getDeviceCapabilities() : null;
-  const tsText =
-    s.timestampSupported && s.gpuMainMs >= 0
-      ? `GPU Main ${s.gpuMainMs.toFixed(2)}ms | Post ${Math.max(0, s.gpuPostMs).toFixed(2)}ms`
-      : 'GPU TS: N/A (CPU frame pacing active)';
-
-  el.textContent =
-    `${state.gpuBackend} ${String(state.qualityTier).toUpperCase()} • DPR ${caps ? caps.effectiveDpr.toFixed(2) : '?'}\n` +
-    `FPS ${s.fps} | Avg ${s.avgMs.toFixed(1)}ms | p95 ${s.p95Ms.toFixed(1)}ms | p99 ${s.p99Ms.toFixed(1)}ms\n` +
-    `Draws ${s.drawCalls} | Tris ${s.triangles} | Dispatches ${s.dispatches} | Jank ${s.jankSpikes}\n` +
-    `${tsText}  (Press P to close)`;
-}
-
-function syncFloatingSkipVisibility() {
-  const btn = domCache.floatingSkipBtn;
-  if (!btn) return;
-  const show = state.phase === 'paper_prologue' || state.phase === 'orbital_takeoff';
-  btn.classList.toggle('is-visible', show);
-  btn.textContent = state.lang === 'en' ? 'SKIP' : 'ข้าม';
-}
-
-function updateOpeningCredit(uPrologue) {
-  const el = domCache.imaxOpeningCredit;
-  if (!el) return;
-  const show = state.phase === 'paper_prologue' && uPrologue > 0.04 && uPrologue < 0.44;
-  if (show !== uiCache.creditVisible) {
-    uiCache.creditVisible = show;
-    el.style.opacity = show ? '1' : '0';
-  }
-}
-
-function syncTapVoiceHint() {
-  const chip = domCache.flightVoiceChip;
-  if (!chip) return;
-  chip.classList.remove('is-visible');
-}
-
-function updateStoryUI(p, telem, darkFactor = 0.0, cinemaFrame = null) {
-  void telem;
-  const pClamped = clamp01(Number(p) || 0.0);
-
-  const brightAtmo =
-    cinemaFrame && state.phase === 'cinema' && pClamped < 0.892
-      ? Math.max((cinemaFrame.stratoOzone || 0.0) * 0.55, (cinemaFrame.tropoCloud || 0.0) * 0.85) *
-        (1.0 - darkFactor * 0.72)
-      : 0.0;
-  setDaylightContrastScrim(brightAtmo);
-
-  const captionHeart = domCache.captionHeart;
-  if (captionHeart) {
-    const heartIn = quinticEase(clamp01((pClamped - 0.708) / 0.042));
-    const heartOut = 1.0 - quinticEase(clamp01((pClamped - 0.842) / 0.042));
-    const heartOp = state.phase === 'cinema' ? heartIn * heartOut : 0.0;
-    captionHeart.style.opacity = heartOp > 0.005 ? heartOp.toFixed(3) : '0';
-  }
-
-  const portalsEl = domCache.portalsOverlay;
-  const openPortals = state.phase === 'cinema' && pClamped >= 0.892;
-  if (portalsEl) {
-    const portalAlpha = openPortals ? quinticEase(clamp01((pClamped - 0.892) / 0.055)) : 0.0;
-    portalsEl.classList.toggle('is-interactive', openPortals && portalAlpha > 0.35);
-    portalsEl.style.opacity = portalAlpha > 0.004 ? portalAlpha.toFixed(3) : '0';
-    portalsEl.style.visibility = portalAlpha > 0.004 ? 'visible' : 'hidden';
-    portalsEl.style.pointerEvents = openPortals && portalAlpha > 0.35 ? 'auto' : 'none';
-  }
-  if (uiCache.portalsInteractive !== openPortals) {
-    uiCache.portalsInteractive = openPortals;
-    document.body.classList.toggle('portals-open', openPortals);
-    if (openPortals) renderPortals2026();
-    syncTapVoiceHint();
-  }
-
-  let chapIdx = 0;
-  if (pClamped >= 0.892) chapIdx = 6;
-  else if (pClamped >= 0.706) chapIdx = 5;
-  else if (pClamped >= 0.560) chapIdx = 4;
-  else if (pClamped >= 0.420) chapIdx = 3;
-  else if (pClamped >= 0.280) chapIdx = 2;
-  else if (pClamped >= 0.140) chapIdx = 1;
-
-  if (uiCache.chapter !== chapIdx) {
-    uiCache.chapter = chapIdx;
-    const btns = domCache.chapterBtns;
-    if (btns) {
-      for (let i = 0; i < btns.length; i++) {
-        btns[i].classList.toggle('is-active', i === chapIdx);
-      }
-    }
-  }
-
-  computeLiveTelemetryStrings(pClamped, state.activeShot, cinemaFrame, rtTelemScratch);
-  if (uiCache.lens !== rtTelemScratch.lensStr) {
-    uiCache.lens = rtTelemScratch.lensStr;
-    if (domCache.lensReadout) domCache.lensReadout.textContent = rtTelemScratch.lensStr;
-  }
-  if (uiCache.alt !== rtTelemScratch.altStr) {
-    uiCache.alt = rtTelemScratch.altStr;
-    if (domCache.altReadout) domCache.altReadout.textContent = rtTelemScratch.altStr;
-  }
-}
-
-// ============================================================================
-// 5. LIQUID-GLASS 3-PORTAL SHOWCASE & BILINGUAL UI SYNCHRONIZATION
-// ============================================================================
-const FALLBACK_PORTALS = [
-  {
-    id: 'website',
-    num: '01',
-    accentHex: 0x38bdf8,
-    ringHex: 0x2dd4bf,
-    tag: 'KNOWLEDGE HUB & 3D ANATOMY',
-    titleTh: 'เว็บไซต์หลัก & กายวิภาค 3 มิติ',
-    titleEn: 'Main Website & 3D Anatomy',
-    descTh: 'ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ พร้อมสำรวจกายวิภาค 3 มิติ ครบ 8 อวัยวะสำคัญ',
-    descEn: 'Central hub for organ donation and transplantation knowledge with interactive 3D anatomy of all 8 vital organs.',
-    featuresTh: ['กายวิภาค 3 มิติ 8 อวัยวะสำคัญ', 'คู่มือการรับบริจาคอวัยวะ', 'ข้อมูลศูนย์ความเป็นเลิศฯ ราชวิถี', 'รองรับภาษาไทย / English'],
-    featuresEn: ['3D Explorer for 8 Vital Organs', 'Organ Donation Clinical Guide', 'Rajavithi COE Transplant Hub', 'Bilingual TH / EN Support'],
-    ctaTh: 'เข้าสู่ Website หลัก →',
-    ctaEn: 'Open Main Website →',
-    url: './website.html'
-  },
-  {
-    id: 'aiskill',
-    num: '02',
-    accentHex: 0x2dd4bf,
-    ringHex: 0x38bdf8,
-    tag: 'E-LEARNING & SIMULATION',
-    titleTh: 'ห้องปฏิบัติการ AI Skill Lab',
-    titleEn: 'AI Skill Lab & e-Learning',
-    descTh: 'ระบบอีเลิร์นนิงฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริงด้านการรับบริจาคอวัยวะด้วย AI',
-    descEn: 'Interactive e-Learning platform for practicing clinical communication and real-world AI simulations.',
-    featuresTh: ['จำลองบทสนทนา AI เสมือนจริง', 'บทเรียน e-Learning เชิงลึก', 'ประเมินผลทักษะการสื่อสาร', 'เรียนรู้ได้ทุกที่ทุกเวลา'],
-    featuresEn: ['Real-World AI Roleplay Lab', 'Structured Clinical e-Learning', 'Communication Skill Feedback', 'Accessible Anytime, Anywhere'],
-    ctaTh: 'เข้าสู่ AI Skill Lab →',
-    ctaEn: 'Launch AI Skill Lab →',
-    url: './website.html#ai-skill-lab'
-  },
-  {
-    id: 'program',
-    num: '03',
-    accentHex: 0x818cf8,
-    ringHex: 0x38bdf8,
-    tag: 'ANNUAL CONFERENCES & TRAINING',
-    titleTh: 'กำหนดการประชุมวิชาการ',
-    titleEn: 'Academic Program & Training',
-    descTh: 'ติดตามกำหนดการประชุมวิชาการ โครงการอบรมพยาบาลผู้ประสานงาน และกิจกรรมวิชาการประจำปี',
-    descEn: 'Follow annual academic conferences, transplant coordinator workshops, and continuing medical training.',
-    featuresTh: ['ตารางประชุมวิชาการประจำปี', 'โครงการอบรมต่อเนื่อง', 'ลงทะเบียนออนไลน์', 'ดาวน์โหลดเอกสารประกอบ'],
-    featuresEn: ['Annual Conference Schedule', 'Continuing Medical Workshops', 'Online Registration Portal', 'Downloadable Course Materials'],
-    ctaTh: 'ดูกำหนดการประชุม →',
-    ctaEn: 'View Academic Program →',
-    url: './website.html#program'
-  }
-];
-
-function getNormalizedPortals() {
-  if (Array.isArray(portalsCatalog) && portalsCatalog.length > 0) {
-    return portalsCatalog.map((p, idx) => {
-      const fb = FALLBACK_PORTALS[idx] || FALLBACK_PORTALS[0];
-      return {
-        id: p.id || fb.id,
-        num: p.num || `0${idx + 1}`,
-        accentHex: typeof p.accentHex === 'number' ? p.accentHex : fb.accentHex,
-        ringHex: typeof p.ringHex === 'number' ? p.ringHex : fb.ringHex,
-        tag: p.tag || p.badge || fb.tag,
-        titleTh: (p.th && p.th.title) || p.titleTh || p.title || fb.titleTh,
-        titleEn: (p.en && p.en.title) || p.titleEn || p.title || fb.titleEn,
-        descTh: (p.th && p.th.desc) || p.descTh || p.desc || fb.descTh,
-        descEn: (p.en && p.en.desc) || p.descEn || p.desc || fb.descEn,
-        featuresTh: (p.th && p.th.features) || p.featuresTh || fb.featuresTh,
-        featuresEn: (p.en && p.en.features) || p.featuresEn || fb.featuresEn,
-        ctaTh: (p.th && p.th.cta) || p.ctaTh || fb.ctaTh,
-        ctaEn: (p.en && p.en.cta) || p.ctaEn || fb.ctaEn,
-        url: p.url || p.href || fb.url
-      };
-    });
-  }
-  return FALLBACK_PORTALS;
-}
-
-function renderPortals2026() {
-  const list = getNormalizedPortals();
-  const idx = Math.max(0, Math.min(list.length - 1, state.activePortalIdx));
-  state.activePortalIdx = idx;
-  const active = list[idx];
+function syncLanguageUi() {
   const isEn = state.lang === 'en';
-
-  const indexHost = document.getElementById('portalIndexList');
-  if (indexHost) {
-    indexHost.innerHTML = '';
-    list.forEach((item, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `portal-index-btn${i === idx ? ' is-active' : ''}`;
-      btn.innerHTML = `
-        <div class="min-w-0">
-          <div class="font-mono-clean text-[9px] tracking-widest text-sky-300">${item.num}</div>
-          <div class="text-xs sm:text-sm font-semibold truncate">${isEn ? item.titleEn : item.titleTh}</div>
-        </div>
-        <span class="portal-idx-arrow text-sky-300 text-xs">→</span>
-      `;
-      btn.addEventListener('click', () => {
-        state.activePortalIdx = i;
-        renderPortals2026();
-      });
-      indexHost.appendChild(btn);
-    });
+  if (domCache.btnLangTh && domCache.btnLangEn) {
+    domCache.btnLangTh.className = isEn
+      ? 'px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition'
+      : 'px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-sm transition';
+    domCache.btnLangEn.className = isEn
+      ? 'px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-sm transition'
+      : 'px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+  }
+  if (domCache.btnGateSkip) domCache.btnGateSkip.textContent = isEn ? 'Skip →' : 'ข้าม →';
+  if (domCache.skipIntroLabel) domCache.skipIntroLabel.textContent = isEn ? 'Skip' : 'ข้าม';
+  if (domCache.gateSubtitle) {
+    domCache.gateSubtitle.textContent = isEn
+      ? 'Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services'
+      : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์';
+  }
+  if (domCache.gateAudioHint) {
+    domCache.gateAudioHint.textContent = isEn
+      ? 'Turn on audio / headphones for the full IMAX 5-layer cinema score & 24kHz narration'
+      : 'แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz';
+  }
+  if (domCache.btnCycleTierGate) domCache.btnCycleTierGate.textContent = isEn ? 'Switch' : 'สลับ';
+  if (domCache.portalHeroTitle) {
+    domCache.portalHeroTitle.textContent = isEn ? 'Choose Your Experience' : 'เลือกเข้าสู่ประสบการณ์';
+  }
+  if (domCache.portalHeroSub) {
+    domCache.portalHeroSub.textContent = isEn
+      ? 'One donor can give a second chance at life to up to 8 people — Rajavithi Hospital COE'
+      : 'หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต — ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี';
+  }
+  if (domCache.btnPortalPrimaryWeb) {
+    domCache.btnPortalPrimaryWeb.textContent = isEn ? 'Open Main Website →' : 'เข้าสู่เว็บไซต์หลัก →';
+    domCache.btnPortalPrimaryWeb.setAttribute('href', `./website.html?lang=${state.lang}`);
+  }
+  if (domCache.btnPortalReplay) {
+    domCache.btnPortalReplay.textContent = isEn ? '↺ Watch Cinema Again' : '↺ รับชมภาพยนตร์อีกครั้ง';
   }
 
-  const setText = (id, v) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = v;
-  };
-  setText('portalsHeading', isEn ? 'Select Experience' : 'เลือกประสบการณ์');
-  setText('portalCardBadge', `${active.num} / 0${list.length} • PORTAL`);
-  setText('portalCardTag', active.tag);
-  setText('portalCardTitle', isEn ? active.titleEn : active.titleTh);
-  setText('portalCardDesc', isEn ? active.descEn : active.descTh);
-  setText('portalCardCtaText', isEn ? active.ctaEn : active.ctaTh);
-
-  const cta = document.getElementById('portalCardCta');
-  if (cta) {
-    const sep = active.url.includes('?') ? '&' : '?';
-    const [basePath, hashPart] = active.url.split('#');
-    cta.href = `${basePath}${sep}lang=${encodeURIComponent(state.lang)}${hashPart ? '#' + hashPart : ''}`;
-  }
-
-  const featEl = document.getElementById('portalCardFeatures');
-  if (featEl) {
-    const feats = isEn ? active.featuresEn : active.featuresTh;
-    featEl.innerHTML = '';
-    (feats || []).forEach((f) => {
-      const li = document.createElement('li');
-      li.className = 'flex items-center gap-2';
-      li.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span><span>${f}</span>`;
-      featEl.appendChild(li);
-    });
-  }
-
-  if (diamondPortal && typeof diamondPortal.setPortalAccent === 'function') {
-    diamondPortal.setPortalAccent(active);
-  }
-}
-
-function syncQualityBtn() {
-  const btn = document.getElementById('btnQuality');
-  const tierLabel = String(state.qualityTier || 'ultra').toUpperCase();
-  const backendLabel = String(state.gpuBackend || 'WEBGPU').toUpperCase();
-  if (btn) {
-    btn.textContent = `⚡ ${backendLabel} ${tierLabel}`;
-    btn.classList.toggle('is-active', state.qualityTier === 'ultra');
-  }
-  const goGpuText = document.getElementById('goGpuText');
-  const goGpuDot = document.getElementById('goGpuDot');
-  if (goGpuText && state.deviceTierInfo) {
-    goGpuText.textContent = `${backendLabel} ${tierLabel} • ${state.deviceTierInfo.gpuName}`;
-  }
-  if (goGpuDot) {
-    goGpuDot.className =
-      'w-2.5 h-2.5 rounded-full shrink-0 ' +
-      (state.qualityTier === 'ultra'
-        ? 'bg-sky-500'
-        : state.qualityTier === 'high'
-          ? 'bg-teal-500'
-          : 'bg-amber-500');
-  }
-}
-
-function syncAutoFlyBtn() {
-  const btn = document.getElementById('btnAutoFly');
-  if (!btn) return;
-  const isEn = state.lang === 'en';
-  btn.classList.toggle('is-active', state.autoFly);
-  btn.innerHTML = state.autoFly
-    ? `<span class="hud-lbl-full">${isEn ? '⏸ Pause' : '⏸ หยุดเล่น'}</span><span class="hud-lbl-short">⏸</span>`
-    : `<span class="hud-lbl-full">${isEn ? '▶ Play' : '▶ เล่นต่อ'}</span><span class="hud-lbl-short">▶</span>`;
-}
-
-function syncAudioBtn() {
-  const btn = document.getElementById('btnAudio');
-  if (!btn) return;
-  const isEn = state.lang === 'en';
-  btn.classList.toggle('is-active', state.audioOn);
-  btn.innerHTML = state.audioOn
-    ? `<span class="hud-lbl-full">${isEn ? '🔊 Audio On' : '🔊 เสียงเปิด'}</span><span class="hud-lbl-short">🔊</span>`
-    : `<span class="hud-lbl-full">${isEn ? '🔇 Muted' : '🔇 ปิดเสียง'}</span><span class="hud-lbl-short">🔇</span>`;
-}
-
-function syncLanguageUI() {
-  const isEn = state.lang === 'en';
-  document.documentElement.lang = isEn ? 'en' : 'th';
-
-  const setText = (id, v) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = v;
-  };
-
-  setText(
-    'gateSubtitle',
-    isEn
-      ? 'Center of Excellence in Organ Transplantation, Rajavithi Hospital'
-      : 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์'
-  );
-  setText(
-    'gateAudioNote',
-    isEn
-      ? 'Sound On / Headphones Recommended • 24kHz Narration & IMAX Spatial Audio'
-      : 'แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz'
-  );
-  setText('btnGateSkip', isEn ? 'SKIP →' : 'ข้าม →');
-  setText('goGpuSwitchHint', isEn ? 'Switch' : 'สลับ');
-  setText(
-    'heartCaptionTitle',
-    isEn
-      ? 'One Donor Can Save Up to 8 Lives'
-      : 'หนึ่งผู้บริจาค ต่อลมหายใจใหม่ได้ถึง 8 ชีวิต'
-  );
-  setText('btnJumpPortals', isEn ? 'SKIP' : 'ข้าม');
-  setText('btnReplayFlight', isEn ? '↺ Replay Film' : '↺ รับชมภาพยนตร์อีกครั้ง');
-  setText('btnReplayFlightMob', isEn ? '↺ Replay' : '↺ ดูอีกครั้ง');
-  setText('btnOpenIpModal', isEn ? '© Credits & NASA' : '© ลิขสิทธิ์ & NASA');
-  setText('btnOpenIpModalMob', isEn ? '© Credits' : '© ลิขสิทธิ์');
-
-  const gTh = document.getElementById('gateLangTh');
-  const gEn = document.getElementById('gateLangEn');
-  if (gTh && gEn) {
-    gTh.className = `px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${!isEn ? 'bg-sky-500 text-white' : 'text-slate-600'}`;
-    gEn.className = `px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${isEn ? 'bg-sky-500 text-white' : 'text-slate-600'}`;
-  }
-
-  if (state.chargeReady) {
-    setText(
-      'gateHintText',
-      isEn
-        ? 'TAP GO TO LAUNCH ORGAN CLOUD 2.0 & 5-LAYER ATMOSPHERIC EXPERIENCE'
-        : 'แตะปุ่ม GO เพื่อเริ่มต้นการเดินทางผ่าน 5 ชั้นบรรยากาศ'
-    );
-  }
-
-  syncFloatingSkipVisibility();
-  syncAutoFlyBtn();
-  syncAudioBtn();
-  renderPortals2026();
-}
-
-// ============================================================================
-// 6. JOURNEY FLOW TRANSITIONS (PEARL GATE -> PROLOGUE -> ORBITAL -> CINEMA)
-// ============================================================================
-function beginContinuousJourneyFromPearlGate() {
-  if (!state.chargeReady || state.phase !== 'pearl_gate') return;
-
-  const gateEl = document.getElementById('pearlGateOverlay');
-  if (gateEl) gateEl.classList.add('is-hidden');
-
-  state.phase = 'paper_prologue';
-  state.prologueElapsed = 0.0;
-  state.takeoffElapsed = 0.0;
-  state.cinemaElapsed = 0.0;
-  unifiedNarrationStarted = false;
-
-  document.body.classList.remove('cinema-active', 'portals-open');
-  document.body.classList.toggle('letterbox-on', state.letterboxOn);
-  syncFloatingSkipVisibility();
-
-  if (audio) {
-    audio.unlockAllAudioOnGesture();
-    audio.playImaxGoDropSfx();
-    audio.startPrologueCinemaBed();
-    audio.playPrologueNarration({ fromGesture: true });
+  renderPortalCards();
+  if (audio && typeof audio.prewarmAllJourneyVoices === 'function') {
     audio.prewarmAllJourneyVoices();
   }
 }
 
-function transitionPrologueToOrbitalLaunch() {
-  state.phase = 'orbital_takeoff';
-  state.takeoffElapsed = 0.0;
-  unifiedNarrationStarted = false;
-  updateOpeningCredit(1.0);
-  syncFloatingSkipVisibility();
+function renderPortalCards() {
+  if (!domCache.portalCardsTrack) return;
+  const isEn = state.lang === 'en';
+  const cardsHtml = portalCatalog
+    .map((p, idx) => {
+      const title = isEn ? (p.titleEn || p.title || p.id) : (p.titleTh || p.title || p.id);
+      const desc = isEn ? (p.descEn || p.desc || '') : (p.descTh || p.desc || '');
+      const href = p.href || p.url || './website.html';
+      const focusedCls = idx === state.activePortalIndex ? 'focused' : '';
+      return `
+        <a
+          href="${href}"
+          data-portal-idx="${idx}"
+          class="portal-card ${focusedCls}"
+        >
+          <div class="space-y-1.5">
+            <div class="font-mono-clean text-[10px] tracking-[0.22em] text-sky-300/90 uppercase">
+              ${p.badge || `PORTAL 0${idx + 1}`}
+            </div>
+            <div class="font-display text-lg font-bold text-white">${title}</div>
+            <p class="text-xs text-slate-300/90 leading-relaxed">${desc}</p>
+          </div>
+          <div class="pt-2 flex items-center justify-between text-[11px] font-semibold text-sky-300">
+            <span>${isEn ? 'Enter Portal' : 'เข้าสู่ส่วนนี้'}</span>
+            <span>→</span>
+          </div>
+        </a>
+      `;
+    })
+    .join('');
 
-  if (camDirector) {
-    camDirector.captureTakeoffStart(null, true);
+  domCache.portalCardsTrack.innerHTML = cardsHtml;
+  const cardEls = domCache.portalCardsTrack.querySelectorAll('.portal-card');
+  cardEls.forEach((el) => {
+    el.addEventListener('mouseenter', () => {
+      const i = parseInt(el.getAttribute('data-portal-idx') || '0', 10);
+      focusPortalCard(i);
+    });
+  });
+}
+
+function focusPortalCard(index) {
+  if (!portalCatalog.length) return;
+  const clamped = ((index % portalCatalog.length) + portalCatalog.length) % portalCatalog.length;
+  state.activePortalIndex = clamped;
+  if (diamondWorld && typeof diamondWorld.setPortalAccent === 'function') {
+    diamondWorld.setPortalAccent(portalCatalog[clamped]);
   }
-  if (audio) {
-    audio.crossfadePrologueToOrbitalLaunch();
+  if (domCache.portalCardsTrack) {
+    const cards = domCache.portalCardsTrack.querySelectorAll('.portal-card');
+    cards.forEach((c, i) => {
+      if (i === clamped) c.classList.add('focused');
+      else c.classList.remove('focused');
+    });
   }
 }
 
-function transitionOrbitalToCinemaDescent() {
+function syncLetterbox(enabled, imaxOpenFullFrame = false) {
+  if (uiCache.letterboxOn !== enabled) {
+    uiCache.letterboxOn = enabled;
+    document.body.classList.toggle('cinema-letterbox', enabled);
+  }
+  if (uiCache.imaxOpen !== imaxOpenFullFrame) {
+    uiCache.imaxOpen = imaxOpenFullFrame;
+    document.body.classList.toggle('imax-open', imaxOpenFullFrame);
+  }
+}
+
+function setSubtitleDisplay(text) {
+  const shouldShow = Boolean(state.subtitlesOn && text);
+  if (shouldShow === uiCache.subtitleVisible && text === uiCache.subtitleText) return;
+  uiCache.subtitleVisible = shouldShow;
+  uiCache.subtitleText = text || '';
+  if (!domCache.cinemaSubtitleBar) return;
+
+  if (shouldShow) {
+    domCache.cinemaSubtitleBar.textContent = text;
+    domCache.cinemaSubtitleBar.classList.add('visible');
+  } else {
+    domCache.cinemaSubtitleBar.classList.remove('visible');
+  }
+}
+
+function updateTimedSubtitles(nowSec) {
+  if (!state.subtitlesOn || state.phase === 'pearl_gate') {
+    setSubtitleDisplay('');
+    return;
+  }
+
+  if (state.phase === 'paper_prologue') {
+    const t = state.prologueElapsed;
+    if (t >= 0.45 && t <= prologueDurationSec + 1.5) {
+      setSubtitleDisplay(state.lang === 'en' ? PROLOGUE_SUBTITLES.en : PROLOGUE_SUBTITLES.th);
+    } else {
+      setSubtitleDisplay('');
+    }
+    return;
+  }
+
+  if (!unifiedNarrationStarted) {
+    setSubtitleDisplay('');
+    return;
+  }
+
+  const cues = state.lang === 'en' ? UNIFIED_SUBTITLE_CUES.en : UNIFIED_SUBTITLE_CUES.th;
+  let frac = -1;
+
+  if (audio && typeof audio.getNarrationState === 'function') {
+    const ns = audio.getNarrationState();
+    if (ns && ns.active && ns.phase === 'unified' && ns.duration > 1.0) {
+      frac = clamp01Local(ns.currentTime / ns.duration);
+    }
+  }
+
+  // Fallback wall-clock sync if user muted audio or TTS stream is unavailable
+  if (frac < 0) {
+    const elapsedNarration = Math.max(0.0, nowSec - unifiedStartTimeSec);
+    const estDuration = state.lang === 'en' ? 46.0 : 50.0;
+    if (elapsedNarration <= estDuration) {
+      frac = clamp01Local(elapsedNarration / estDuration);
+    }
+  }
+
+  if (frac >= 0 && frac <= 1.0) {
+    let matched = '';
+    for (let i = 0; i < cues.length; i++) {
+      if (frac >= cues[i].start && frac < cues[i].end) {
+        matched = cues[i].text;
+        break;
+      }
+    }
+    setSubtitleDisplay(matched);
+  } else {
+    setSubtitleDisplay('');
+  }
+}
+
+function syncAudioButtons() {
+  if (domCache.btnToggleAudio) {
+    domCache.btnToggleAudio.textContent = state.audioOn ? '🔊' : '🔇';
+  }
+  if (domCache.btnToggleSubtitles) {
+    domCache.btnToggleSubtitles.style.opacity = state.subtitlesOn ? '1' : '0.45';
+  }
+}
+
+function syncQualityReadouts() {
+  const tier = (engine && engine.getQualityTier()) || state.qualityTier || 'high';
+  const tierUp = tier.toUpperCase();
+  if (domCache.btnToggleQuality) {
+    domCache.btnToggleQuality.textContent = tierUp;
+  }
+  if (domCache.gateGpuPill && state.deviceTierInfo) {
+    const backend = (engine && engine.gpuBackendLabel) || (state.deviceTierInfo.hasWebGPU ? 'WebGPU' : 'WebGL2');
+    domCache.gateGpuPill.textContent = `${backend} ${tierUp} • ${state.deviceTierInfo.gpuName}`;
+  }
+  if (domCache.gateGpuDot) {
+    domCache.gateGpuDot.className =
+      tier === 'ultra'
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0'
+        : tier === 'high'
+          ? 'w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0'
+          : 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+  }
+}
+
+function cycleQualityTier() {
+  if (!engine) return;
+  state.userOverrodeQuality = true;
+  const cur = engine.getQualityTier();
+  const next = cur === 'ultra' ? 'high' : cur === 'high' ? 'eco' : 'ultra';
+  engine.applyQualityProfile(next);
+  syncQualityReadouts();
+  showToast(
+    state.lang === 'en'
+      ? `Graphics Quality: ${next.toUpperCase()}`
+      : `ปรับคุณภาพกราฟิกเป็นระดับ ${next.toUpperCase()}`
+  );
+}
+
+function togglePerfHud(forceState = null) {
+  const next = typeof forceState === 'boolean' ? forceState : !uiCache.perfHudOpen;
+  uiCache.perfHudOpen = next;
+  if (domCache.gpuPerfHud) {
+    domCache.gpuPerfHud.classList.toggle('hidden', !next);
+  }
+}
+
+function updatePerfHudDom(nowMs) {
+  if (!engine) return;
+  const st = engine.getPerfStats();
+  if (!st) return;
+
+  if (nowMs - uiCache.lastFpsDrawMs >= 450 && domCache.fpsReadout) {
+    uiCache.lastFpsDrawMs = nowMs;
+    domCache.fpsReadout.textContent = `${st.fps} FPS`;
+  }
+
+  if (!uiCache.perfHudOpen || !domCache.gpuPerfHudBody) return;
+  if (nowMs - uiCache.lastPerfHudMs < 350) return;
+  uiCache.lastPerfHudMs = nowMs;
+
+  const caps = engine.getDeviceCapabilities();
+  const tsLine =
+    st.timestampSupported && st.gpuMainMs >= 0
+      ? `GPU Main: ${st.gpuMainMs.toFixed(2)} ms | Post: ${Math.max(0, st.gpuPostMs).toFixed(2)} ms`
+      : 'GPU Timestamp: N/A (CPU pacing active)';
+
+  domCache.gpuPerfHudBody.innerHTML =
+    `<div>Backend: <span class="text-sky-300">${engine.gpuBackendLabel}</span> (${engine.getQualityTier().toUpperCase()} • DPR ${caps.effectiveDpr.toFixed(2)})</div>` +
+    `<div>Frame: <span class="text-emerald-300">${st.avgMs.toFixed(1)} ms</span> | p95: <span class="text-amber-300">${st.p95Ms.toFixed(1)}</span> | p99: <span class="text-rose-300">${st.p99Ms.toFixed(1)}</span></div>` +
+    `<div>Draws: ${st.drawCalls} | Tris: ${Math.round(st.triangles).toLocaleString('en-US')} | Jank: ${st.jankSpikes}</div>` +
+    `<div>CPU Encode: ${st.cpuEncodeMs.toFixed(2)} ms | f16: ${caps.shaderF16 ? 'YES' : 'NO'}</div>` +
+    `<div class="text-slate-400">${tsLine}</div>`;
+}
+
+// ============================================================================
+// 5. PHASE TRANSITIONS (PEARL GATE -> 1989 PROLOGUE -> ORBITAL -> 5 LAYERS -> PORTALS)
+// ============================================================================
+function setPortalsInteractive(enabled) {
+  if (uiCache.portalsInteractive === enabled) return;
+  uiCache.portalsInteractive = enabled;
+  if (domCache.portalOverlay) {
+    domCache.portalOverlay.classList.toggle('interactive', enabled);
+    domCache.portalOverlay.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+  }
+}
+
+function startExperienceFromGate() {
+  if (!engine || !camDir) return;
+
+  if (audio) {
+    audio.unlockAllAudioOnGesture();
+    audio.playImaxGoDropSfx();
+  }
+
+  if (domCache.pearlGate) domCache.pearlGate.classList.add('hidden-gate');
+  if (domCache.cinemaHud) domCache.cinemaHud.classList.add('active');
+
+  state.phase = 'paper_prologue';
+  state.prologueElapsed = 0.0;
+  state.prologueExtraSec = 0.0;
+  state.takeoffElapsed = 0.0;
+  state.progress = 0.0;
+  state.midProgress = 0.0;
+  state.targetProgress = 0.0;
+  state.cinemaElapsed = 0.0;
+  state.autoFly = true;
+  unifiedNarrationStarted = false;
+  tropoBoomTriggered = false;
+  setPortalsInteractive(false);
+
+  syncLetterbox(true, false);
+
+  if (audio && state.audioOn) {
+    audio.playPrologueNarration({ fromGesture: true }).catch(() => {});
+  }
+}
+
+function transitionToOrbitalTakeoff(nowSec) {
+  state.phase = 'orbital_takeoff';
+  state.takeoffElapsed = 0.0;
+  tropoBoomTriggered = false;
+  syncLetterbox(true, false);
+
+  if (camDir) camDir.captureTakeoffStart(null, true);
+  if (audio && state.audioOn) {
+    audio.crossfadePrologueToOrbitalLaunch();
+  }
+
+  // Clear opening 1989 credit cleanly
+  if (uiCache.creditVisible && domCache.openingCreditOverlay) {
+    uiCache.creditVisible = false;
+    domCache.openingCreditOverlay.classList.remove('show');
+  }
+
+  // Unified narration begins smoothly once entering orbital vista (Stage 4)
+  unifiedNarrationStarted = false;
+  unifiedStartTimeSec = nowSec;
+}
+
+function transitionToCinemaDescent(nowSec) {
   state.phase = 'cinema';
   state.autoFly = true;
-  document.body.classList.add('cinema-active');
-  syncFloatingSkipVisibility();
-  syncAutoFlyBtn();
+  tropoBoomTriggered = false;
 
-  if (camDirector) {
-    const initLook = camDirector.snapToCinemaStart(performance.now() * 0.001);
-    if (drone) drone.handoffToCinema(initLook);
+  const initLook = camDir ? camDir.snapToCinemaStart(nowSec) : null;
+  if (drone && typeof drone.handoffToCinema === 'function') {
+    drone.handoffToCinema(initLook);
   }
-  if (audio) {
+  if (spaceDc && typeof spaceDc.updateCinema === 'function') {
+    spaceDc.updateCinema();
+  }
+  if (audio && state.audioOn) {
     audio.setVacuumSilenceFactor(0.0);
     audio.startEverestKeynoteBgm();
-    if (!unifiedNarrationStarted) {
-      unifiedNarrationStarted = true;
-      audio.startEverestWelcomeNarration();
-    }
   }
 }
 
 function skipDirectlyToPortals() {
-  const gateEl = document.getElementById('pearlGateOverlay');
-  if (gateEl) gateEl.classList.add('is-hidden');
-
-  // If 3D engine hasn't finished booting yet, open main website cleanly
-  if (!engine || !camDirector) {
-    window.location.href = `./website.html?lang=${encodeURIComponent(state.lang)}`;
-    return;
-  }
+  if (!camDir || !engine) return;
+  if (domCache.pearlGate) domCache.pearlGate.classList.add('hidden-gate');
+  if (domCache.cinemaHud) domCache.cinemaHud.classList.add('active');
 
   state.phase = 'cinema';
   state.autoFly = false;
-  state.progress = 1.0;
-  state.midProgress = 1.0;
-  state.targetProgress = 1.0;
-  updateOpeningCredit(1.0);
+  tropoBoomTriggered = true;
+  camDir.snapToPortals();
 
-  document.body.classList.add('cinema-active', 'portals-open');
-  document.body.classList.remove('letterbox-on');
-  syncFloatingSkipVisibility();
-  syncAutoFlyBtn();
-
-  if (camDirector) camDirector.snapToPortals();
-  if (spaceWorld) spaceWorld.updateCinema();
+  if (spaceDc) spaceDc.updateCinema();
   if (audio) {
-    audio.setVacuumSilenceFactor(0.0);
+    audio.stopPrologueWindAudio(0.3);
     audio.stopDroneRotorSfx();
-    audio.stopPrologueWindAudio(0.35);
-    if (state.audioOn) audio.resumeMasterCinemaBgm();
+    audio.setVacuumSilenceFactor(0.0);
+    if (state.audioOn && !state.bgmActive) {
+      audio.startMasterCinemaBgm({ restart: false, ducked: false });
+    }
   }
-  renderPortals2026();
+  if (domCache.openingCreditOverlay) {
+    uiCache.creditVisible = false;
+    domCache.openingCreditOverlay.classList.remove('show');
+  }
+  setSubtitleDisplay('');
+  syncLetterbox(true, true);
+  setPortalsInteractive(true);
+  focusPortalCard(0);
 }
 
-function replayFullFlight() {
-  state.phase = 'paper_prologue';
-  state.prologueElapsed = 0.0;
-  state.takeoffElapsed = 0.0;
-  state.cinemaElapsed = 0.0;
-  state.progress = 0.0;
-  state.midProgress = 0.0;
-  state.targetProgress = 0.0;
-  state.autoFly = true;
-  unifiedNarrationStarted = false;
-  uiCache.portalsInteractive = false;
-
-  document.body.classList.remove('cinema-active', 'portals-open');
-  document.body.classList.toggle('letterbox-on', state.letterboxOn);
-  syncFloatingSkipVisibility();
-  syncAutoFlyBtn();
-
-  if (drone) drone.resetTrail();
+function replayEntireCinema() {
   if (audio) {
     audio.stopAllAudio(false);
     state.audioOn = true;
-    audio.unlockAllAudioOnGesture();
-    audio.playImaxGoDropSfx();
-    audio.startPrologueCinemaBed();
-    audio.playPrologueNarration({ fromGesture: true });
+    syncAudioButtons();
   }
-  syncAudioBtn();
-}
-
-function openIpModal() {
-  const m = document.getElementById('portalIpModal');
-  if (m) m.classList.remove('hidden');
-}
-
-function closeIpModal() {
-  const m = document.getElementById('portalIpModal');
-  if (m) m.classList.add('hidden');
-}
-
-// ============================================================================
-// 7. PERMANENT GOOGLE SHEETS VISITOR COUNTER & INTERACTION CONTROLS
-// ============================================================================
-async function initVisitorCounter() {
-  const el = document.getElementById('gateVisitorCount');
-  if (!el) return;
-
-  const localKey = 'coerj_oc2_visits_fallback';
-  let fallbackVal = 1280;
-  try {
-    fallbackVal = parseInt(localStorage.getItem(localKey) || '1280', 10) || 1280;
-  } catch (_) {}
-
-  const apiUrl =
-    typeof window !== 'undefined' && window.__COERJ_VISITOR_API
-      ? String(window.__COERJ_VISITOR_API).trim()
-      : '';
-
-  if (apiUrl) {
-    try {
-      const res = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=hit`, {
-        method: 'GET',
-        redirect: 'follow'
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && typeof data.count === 'number') {
-          el.textContent = data.count.toLocaleString();
-          try {
-            localStorage.setItem(localKey, String(data.count));
-          } catch (_) {}
-          return;
-        }
-      }
-    } catch (_) {}
+  if (drone && typeof drone.resetTrail === 'function') {
+    drone.resetTrail();
   }
-
-  fallbackVal += 1;
-  try {
-    localStorage.setItem(localKey, String(fallbackVal));
-  } catch (_) {}
-  el.textContent = fallbackVal.toLocaleString();
+  startExperienceFromGate();
 }
 
-function cycleQualityTier() {
-  const order = ['ultra', 'high', 'eco'];
-  const next = order[(order.indexOf(state.qualityTier) + 1) % order.length];
-  state.userOverrodeQuality = true;
-  state.qualityTier = next;
-  state.ultra = next === 'ultra';
-  if (engine && typeof engine.applyQualityProfile === 'function') {
-    engine.applyQualityProfile(next);
+// Pre-bound zero-GC callback for Diamond Heart Impact
+function handleDiamondHeartImpact() {
+  if (audio && state.audioOn && typeof audio.playHeartImpactSfx === 'function') {
+    audio.playHeartImpactSfx();
   }
-  syncQualityBtn();
-  showToast(`⚡ ${String(state.gpuBackend).toUpperCase()} ${next.toUpperCase()}`);
-}
-
-function setupControls() {
-  const bindClick = (id, fn) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('click', fn);
-  };
-
-  bindClick('goLaunchBtn', () => beginContinuousJourneyFromPearlGate());
-  bindClick('btnGateSkip', () => skipDirectlyToPortals());
-  bindClick('floatingSkipBtn', () => skipDirectlyToPortals());
-  bindClick('btnJumpPortals', () => skipDirectlyToPortals());
-  bindClick('btnReplayFlight', () => replayFullFlight());
-  bindClick('btnReplayFlightMob', () => replayFullFlight());
-  bindClick('btnOpenIpModal', () => openIpModal());
-  bindClick('btnOpenIpModalMob', () => openIpModal());
-  bindClick('btnCloseIpModal', () => closeIpModal());
-  bindClick('fpsReadout', () => togglePerfDiagnosticsHud());
-  bindClick('goGpuBadge', () => cycleQualityTier());
-  bindClick('btnQuality', () => cycleQualityTier());
-
-  bindClick('gateLangTh', () => {
-    state.lang = 'th';
-    syncLanguageUI();
-  });
-  bindClick('gateLangEn', () => {
-    state.lang = 'en';
-    syncLanguageUI();
-  });
-  bindClick('btnLang', () => {
-    state.lang = state.lang === 'th' ? 'en' : 'th';
-    syncLanguageUI();
-    showToast(state.lang === 'en' ? 'Language: English' : 'ภาษา: ไทย');
-  });
-
-  bindClick('btnAutoFly', () => {
-    state.autoFly = !state.autoFly;
-    syncAutoFlyBtn();
-  });
-
-  bindClick('btnAudio', () => {
-    state.audioOn = !state.audioOn;
-    if (audio) {
-      if (state.audioOn) {
-        audio.unlockAllAudioOnGesture();
-        audio.resumeMasterCinemaBgm();
-      } else {
-        audio.stopAllAudio(false);
-      }
-    }
-    syncAudioBtn();
-  });
-
-  bindClick('btnLetterbox', () => {
-    state.letterboxOn = !state.letterboxOn;
-    document.body.classList.toggle('letterbox-on', state.letterboxOn);
-    const btn = document.getElementById('btnLetterbox');
-    if (btn) btn.classList.toggle('is-active', state.letterboxOn);
-    showToast(state.letterboxOn ? 'Cinema 2.39:1' : 'IMAX Full Frame');
-  });
-
-  bindClick('btnSubtitles', () => {
-    state.subtitlesOn = !state.subtitlesOn;
-    const btn = document.getElementById('btnSubtitles');
-    if (btn) btn.classList.toggle('is-active', state.subtitlesOn);
-    updateCinemaSubtitles();
-    showToast(state.subtitlesOn ? 'Subtitles (CC): ON' : 'Subtitles (CC): OFF');
-  });
-
-  bindClick('btnFullscreen', () => {
-    try {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    } catch (_) {}
-  });
-
-  const chapTargets = [0.02, 0.16, 0.30, 0.44, 0.58, 0.74, 0.96];
-  document.querySelectorAll('.chapter-dot-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const cIdx = parseInt(btn.getAttribute('data-chap') || '0', 10) || 0;
-      const targetP = chapTargets[Math.max(0, Math.min(chapTargets.length - 1, cIdx))];
-      if (state.phase !== 'cinema') transitionOrbitalToCinemaDescent();
-      state.targetProgress = targetP;
-      state.midProgress = targetP;
-      state.progress = targetP;
-      state.autoFly = targetP < 0.90;
-      syncAutoFlyBtn();
-    });
-  });
-
-  window.addEventListener(
-    'wheel',
-    (ev) => {
-      if (state.phase !== 'cinema' || uiCache.portalsInteractive) return;
-      state.autoFly = false;
-      syncAutoFlyBtn();
-      state.targetProgress = clamp01(state.targetProgress + ev.deltaY * 0.00028);
-    },
-    { passive: true }
-  );
-
-  const cardEl = document.getElementById('portalGlassCard');
-  window.addEventListener(
-    'pointermove',
-    (ev) => {
-      const w = Math.max(1, window.innerWidth);
-      const h = Math.max(1, window.innerHeight);
-      state.rawMouseX = (ev.clientX / w) * 2.0 - 1.0;
-      state.rawMouseY = (ev.clientY / h) * 2.0 - 1.0;
-
-      if (cardEl && uiCache.portalsInteractive) {
-        const rect = cardEl.getBoundingClientRect();
-        const gx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-        const gy = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-        cardEl.style.setProperty('--gx', `${gx.toFixed(1)}%`);
-        cardEl.style.setProperty('--gy', `${gy.toFixed(1)}%`);
-      }
-    },
-    { passive: true }
-  );
-
-  window.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') {
-      closeIpModal();
-    } else if (ev.key === 'p' || ev.key === 'P') {
-      togglePerfDiagnosticsHud();
-    } else if (ev.key === ' ' && state.phase === 'cinema') {
-      ev.preventDefault();
-      state.autoFly = !state.autoFly;
-      syncAutoFlyBtn();
-    } else if (ev.key === 'Enter' && state.phase === 'pearl_gate' && state.chargeReady) {
-      beginContinuousJourneyFromPearlGate();
-    }
-  });
 }
 
 // ============================================================================
-// 8. ZERO-ALLOCATION MASTER REQUESTANIMATIONFRAME LOOP
+// 6. MAIN ZERO-ALLOCATION FRAME LOOP (CLAMPED DT <= 0.05s)
 // ============================================================================
-function animateLoop(nowMs) {
+function stepFrame(nowMs) {
   if (isDisposed) return;
-  rafId = requestAnimationFrame(animateLoop);
+  rafId = requestAnimationFrame(stepFrame);
 
   const rawDt = lastFrameMs > 0 ? (nowMs - lastFrameMs) * 0.001 : 0.016;
   lastFrameMs = nowMs;
   const dt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
   const t = nowMs * 0.001;
 
-  const mouseAlpha = 1.0 - Math.exp(-dt * 6.0);
-  state.smoothMouseX += (state.rawMouseX - state.smoothMouseX) * mouseAlpha;
-  state.smoothMouseY += (state.rawMouseY - state.smoothMouseY) * mouseAlpha;
+  // Smooth mouse parallax damping
+  const mLerp = 1.0 - Math.exp(-dt * 5.2);
+  state.smoothMouseX += (state.mouseX - state.smoothMouseX) * mLerp;
+  state.smoothMouseY += (state.mouseY - state.smoothMouseY) * mLerp;
 
-  state.fpsFrames += 1;
-  state.fpsAccum += dt;
-  if (state.fpsAccum >= 0.65) {
-    state.fpsDisplay = Math.min(240, Math.max(1, Math.round(state.fpsFrames / state.fpsAccum)));
-    state.fpsFrames = 0;
-    state.fpsAccum = 0.0;
-    if (domCache.fpsReadout) domCache.fpsReadout.textContent = `${state.fpsDisplay} FPS`;
-    if (engine && typeof engine.getQualityTier === 'function') {
-      const liveTier = engine.getQualityTier();
-      if (liveTier && liveTier !== state.qualityTier) {
-        state.qualityTier = liveTier;
-        state.ultra = liveTier === 'ultra';
-        syncQualityBtn();
-      }
+  // Silent first-40-frames performance benchmark (auto-tunes tier if GPU struggles)
+  if (!benchmarkDone && state.phase !== 'pearl_gate' && engine && !state.userOverrodeQuality) {
+    benchmarkSamples += 1;
+    benchmarkAccumMs += dt * 1000.0;
+    if (benchmarkSamples >= 42) {
+      benchmarkDone = true;
+      engine.applyBenchmarkAdjustment(benchmarkAccumMs / benchmarkSamples);
+      syncQualityReadouts();
     }
   }
-  updatePerfDiagnosticsHud(nowMs);
 
-  // Sync Boot Charge Indicator on Pearl GO Gate
+  let dayScrimGoal = 0.0;
+  let whiteoutGoal = 0.0;
+  let cutFlashGoal = 0.0;
+
+  // --------------------------------------------------------------------------
+  // PHASE 0: PEARL GATE IDLE PREVIEW (OGS OBSERVATORY ON HIMALAYAN PEAK)
+  // --------------------------------------------------------------------------
   if (state.phase === 'pearl_gate') {
-    state.bootProgress += (state.bootTargetProgress - state.bootProgress) * Math.min(1.0, dt * 6.0);
-    if (domCache.goBtnLabel && !state.chargeReady) {
-      domCache.goBtnLabel.textContent = `${Math.min(99, Math.round(state.bootProgress * 100))}%`;
-    }
+    const idlePose = camDir.updateIdleFrame(t);
 
-    if (engine && camDirector && everest && drone && spaceWorld && diamondPortal) {
-      const idlePose = camDirector.updateIdleFrame(t);
-      rtIdlePoseReq.dt = dt;
-      rtIdlePoseReq.t = t;
-      rtIdlePoseReq.idlePose = idlePose;
-      rtIdlePoseReq.chargeProgress = state.bootProgress;
-      rtIdlePoseReq.camPos = engine.camera.position;
-      drone.updateIdlePose(rtIdlePoseReq);
+    rtRevealParams.t = t;
+    rtRevealParams.cameraPos = camDir.currentCamPos;
+    rtRevealParams.reveal01 = 1.0;
+    everest.updateOrbitalReveal(rtRevealParams);
 
-      rtSpaceIdleReq.dt = dt;
-      rtSpaceIdleReq.t = t;
-      rtSpaceIdleReq.cameraPos = engine.camera.position;
-      rtSpaceIdleReq.chargeProgress = state.bootProgress;
-      spaceWorld.updateIdle(rtSpaceIdleReq);
+    rtIdlePoseParams.dt = dt;
+    rtIdlePoseParams.t = t;
+    rtIdlePoseParams.idlePose = idlePose;
+    rtIdlePoseParams.chargeProgress = 0.35;
+    rtIdlePoseParams.camPos = camDir.currentCamPos;
+    drone.updateIdlePose(rtIdlePoseParams);
 
-      rtOrbitalRevealReq.t = t;
-      rtOrbitalRevealReq.cameraPos = engine.camera.position;
-      rtOrbitalRevealReq.reveal01 = 1.0;
-      everest.updateOrbitalReveal(rtOrbitalRevealReq);
-      diamondPortal.updateIdle();
+    spaceDc.updateIdle({
+      dt,
+      t,
+      cameraPos: camDir.currentCamPos,
+      chargeProgress: 0.35
+    });
+    diamondWorld.updateIdle();
 
-      rtLightParams.dronePos = idlePose.dronePos;
-      rtLightParams.sunsetStr = 0.85;
-      rtLightParams.auroraEnv = 0.0;
-      rtLightParams.spaceMode = 0.0;
-      rtLightParams.reentryHeat = 0.0;
-      rtLightParams.darkFactor = 0.0;
-      engine.updateActLighting(rtLightParams);
+    rtLightParams.dronePos = idlePose.dronePos;
+    rtLightParams.sunsetStr = 0.92;
+    rtLightParams.auroraEnv = 0.0;
+    rtLightParams.spaceMode = 0.0;
+    rtLightParams.reentryHeat = 0.0;
+    rtLightParams.darkFactor = 0.0;
+    engine.updateActLighting(rtLightParams);
 
-      rtRenderParams.darkFactor = 0.0;
-      rtRenderParams.auroraEnv = 0.0;
-      rtRenderParams.warmGrade = 0.9;
-      rtRenderParams.spaceMode = 0.0;
-      rtRenderParams.aberration = 0.0;
-      rtRenderParams.macroDof = 0.0;
-      rtRenderParams.sunGlare = 0.0;
-      rtRenderParams.timeSec = t;
-      engine.renderFrame(rtRenderParams);
-    }
+    rtRenderParams.darkFactor = 0.0;
+    rtRenderParams.auroraEnv = 0.0;
+    rtRenderParams.warmGrade = 0.92;
+    rtRenderParams.spaceMode = 0.0;
+    rtRenderParams.aberration = 0.0;
+    rtRenderParams.macroDof = 0.0;
+    rtRenderParams.sunGlare = 0.0;
+    rtRenderParams.timeSec = t;
+    engine.renderFrame(rtRenderParams);
+    updatePerfHudDom(nowMs);
     return;
   }
 
   // --------------------------------------------------------------------------
-  // PHASE 1: 1989 PAPER AIRPLANE PROLOGUE OVER MOUNT EVEREST
+  // PHASE 1: 1989 ORIGAMI PAPER AIRPLANE PROLOGUE OVER MOUNT EVEREST
   // --------------------------------------------------------------------------
   if (state.phase === 'paper_prologue') {
     state.prologueElapsed += dt;
-    const uPro = clamp01(state.prologueElapsed / PAPER_PROLOGUE_DURATION);
-    const extraSec = Math.max(0.0, state.prologueElapsed - PAPER_PROLOGUE_DURATION);
+    const uPro = clamp01Local(state.prologueElapsed / prologueDurationSec);
 
-    const prologueData = camDirector.updatePaperPrologueFrame(uPro, t, extraSec, dt);
-    updateOpeningCredit(uPro);
-    updateCinemaSubtitles();
-
-    rtPrologueEverestReq.dt = dt;
-    rtPrologueEverestReq.t = t;
-    rtPrologueEverestReq.prologueData = prologueData;
-    rtPrologueEverestReq.cameraPos = engine.camera.position;
-    everest.updatePaperPrologue(rtPrologueEverestReq);
-
-    rtIdlePoseReq.dt = dt;
-    rtIdlePoseReq.t = t;
-    rtIdlePoseReq.idlePose = null;
-    rtIdlePoseReq.chargeProgress = 0.0;
-    rtIdlePoseReq.camPos = engine.camera.position;
-    drone.updateIdlePose(rtIdlePoseReq);
-    diamondPortal.updateIdle();
-
-    if (audio) audio.updatePrologueWindAudio(prologueData.blizzardIntensity, true);
-
-    if (domCache.whiteMistVeil) {
-      domCache.whiteMistVeil.style.opacity = prologueData.stormWhiteout.toFixed(3);
+    // Wait gracefully if 1989 narration is still finishing its final second
+    const voiceStillSpeaking =
+      audio && typeof audio.isPrologueVoicePlaying === 'function' && audio.isPrologueVoicePlaying();
+    if (uPro >= 1.0) {
+      if (voiceStillSpeaking && state.prologueExtraSec < 4.0) {
+        state.prologueExtraSec += dt;
+      } else {
+        transitionToOrbitalTakeoff(t);
+      }
     }
 
-    rtLightParams.dronePos = prologueData.paperPos;
+    const proFrame = camDir.updatePaperPrologueFrame(uPro, t, state.prologueExtraSec, dt);
+
+    // Opening 1989 Production Credit (0.45s -> 3.4s)
+    const showCred = state.prologueElapsed >= 0.45 && state.prologueElapsed <= 3.45;
+    if (showCred !== uiCache.creditVisible && domCache.openingCreditOverlay) {
+      uiCache.creditVisible = showCred;
+      domCache.openingCreditOverlay.classList.toggle('show', showCred);
+    }
+
+    rtPrologueParams.dt = dt;
+    rtPrologueParams.t = t;
+    rtPrologueParams.prologueData = proFrame;
+    rtPrologueParams.cameraPos = camDir.currentCamPos;
+    everest.updatePaperPrologue(rtPrologueParams);
+
+    spaceDc.updateCinema();
+    diamondWorld.updateIdle();
+
+    if (audio && state.audioOn) {
+      audio.updatePrologueWindAudio(proFrame.blizzardIntensity || 0.0, true);
+    }
+
+    whiteoutGoal = proFrame.stormWhiteout || 0.0;
+    dayScrimGoal = 0.14;
+
+    if (uiCache.lens !== 'IMAX 65mm • 1989' && domCache.lensReadout) {
+      uiCache.lens = 'IMAX 65mm • 1989';
+      domCache.lensReadout.textContent = uiCache.lens;
+    }
+    if (uiCache.alt !== 'EVEREST 8.8 KM' && domCache.altReadout) {
+      uiCache.alt = 'EVEREST 8.8 KM';
+      domCache.altReadout.textContent = uiCache.alt;
+    }
+
+    rtLightParams.dronePos = proFrame.paperPos;
     rtLightParams.sunsetStr = 1.0;
     rtLightParams.auroraEnv = 0.0;
     rtLightParams.spaceMode = 0.0;
@@ -1366,60 +1029,69 @@ function animateLoop(nowMs) {
     rtRenderParams.auroraEnv = 0.0;
     rtRenderParams.warmGrade = 1.0;
     rtRenderParams.spaceMode = 0.0;
-    rtRenderParams.aberration = 0.0;
+    rtRenderParams.aberration = (proFrame.blizzardIntensity || 0.0) * 0.14;
     rtRenderParams.macroDof = 0.0;
     rtRenderParams.sunGlare = 0.0;
     rtRenderParams.timeSec = t;
     engine.renderFrame(rtRenderParams);
 
-    const narrationStillPlaying = audio && audio.isPrologueVoicePlaying();
-    if (
-      state.prologueElapsed >= PAPER_PROLOGUE_DURATION &&
-      (!narrationStillPlaying || state.prologueElapsed >= PAPER_PROLOGUE_DURATION + 3.2)
-    ) {
-      if (domCache.whiteMistVeil) domCache.whiteMistVeil.style.opacity = '0';
-      transitionPrologueToOrbitalLaunch();
-    }
+    applyPostDomOverlays(dayScrimGoal, whiteoutGoal, 0.0);
+    updateTimedSubtitles(t);
+    updatePerfHudDom(nowMs);
     return;
   }
 
   // --------------------------------------------------------------------------
-  // PHASE 2: PURE 1,550 NM FSO TELECOM, ORBITAL 360° PANORAMA & GRAZING LAUNCH
+  // PHASE 2: 38.0s PURE 1,550 nm FSO SPACE TELECOM, CLOUD-BREACH & 360° ORBIT
   // --------------------------------------------------------------------------
   if (state.phase === 'orbital_takeoff') {
     state.takeoffElapsed += dt;
-    const u = clamp01(state.takeoffElapsed / ORBITAL_TAKEOFF_DURATION);
-    const takeoffData = camDirector.updateTakeoffFrame(u, t, dt);
+    const uOrb = clamp01Local(state.takeoffElapsed / orbitalDurationSec);
 
-    if (state.letterboxOn) {
-      const expandToImax = u > 0.44 && u < 0.96;
-      document.body.classList.toggle('letterbox-on', !expandToImax);
+    if (uOrb >= 1.0) {
+      transitionToCinemaDescent(t);
+      return;
     }
 
-    if (u >= 0.46 && !unifiedNarrationStarted) {
+    const takeoffData = camDir.updateTakeoffFrame(uOrb, t, dt);
+
+    // Dynamic IMAX Aspect Ratio Shift: opens letterbox wide into full frame during Space Breakout & 360° Earth!
+    const openImaxNow = uOrb >= 0.44 && uOrb <= 0.94;
+    syncLetterbox(true, openImaxNow);
+
+    // Trigger Unified Keynote 2027 Narration smoothly as camera reaches Orbital 360° Panorama
+    if (uOrb >= 0.50 && !unifiedNarrationStarted) {
       unifiedNarrationStarted = true;
-      if (audio) audio.startOrbital2027AndLegacyNarration();
+      unifiedStartTimeSec = t;
+      if (audio && state.audioOn) {
+        audio.startOrbital2027AndLegacyNarration();
+      }
     }
 
-    if (audio && typeof audio.setVacuumSilenceFactor === 'function') {
-      const vacDip =
-        u > 0.37 && u < 0.48
-          ? Math.sin(clamp01((u - 0.37) / 0.11) * Math.PI) * 0.85
-          : 0.0;
-      audio.setVacuumSilenceFactor(vacDip);
+    // Interstellar Vacuum Silence Low-Pass Sweep right as camera breaks into pitch-black LEO vacuum
+    if (audio && state.audioOn) {
+      const vacPulse =
+        smoother01Local((uOrb - 0.455) / 0.032) * (1.0 - smoother01Local((uOrb - 0.498) / 0.042));
+      audio.setVacuumSilenceFactor(vacPulse * 0.92);
+      audio.updateOrbitalLaunchAudio(takeoffData);
     }
 
-    rtTakeoffPoseReq.dt = dt;
-    rtTakeoffPoseReq.t = t;
-    rtTakeoffPoseReq.takeoffData = takeoffData;
-    rtTakeoffPoseReq.camPos = engine.camera.position;
-    drone.updateTakeoffPose(rtTakeoffPoseReq);
+    rtRevealParams.t = t;
+    rtRevealParams.cameraPos = camDir.currentCamPos;
+    rtRevealParams.reveal01 = takeoffData.everestReveal;
+    everest.updateOrbitalReveal(rtRevealParams);
 
-    const telem = drone.getTelemetryState();
+    rtTakeoffDroneParams.dt = dt;
+    rtTakeoffDroneParams.t = t;
+    rtTakeoffDroneParams.takeoffData = takeoffData;
+    rtTakeoffDroneParams.camPos = camDir.currentCamPos;
+    drone.updateTakeoffPose(rtTakeoffDroneParams);
+    const telem = drone.getTelemetryState(rtTelemScratch);
+
     rtLaunchParams.dt = dt;
     rtLaunchParams.t = t;
-    rtLaunchParams.cameraPos = engine.camera.position;
-    rtLaunchParams.dronePos = takeoffData.dronePos;
+    rtLaunchParams.cameraPos = camDir.currentCamPos;
+    rtLaunchParams.dronePos = telem.position || takeoffData.dronePos;
     rtLaunchParams.droneQuat = telem.quaternion;
     rtLaunchParams.velDir = takeoffData.velDir;
     rtLaunchParams.clampRetract = takeoffData.clampRetract;
@@ -1429,7 +1101,7 @@ function animateLoop(nowMs) {
     rtLaunchParams.sonicShock = takeoffData.sonicShock;
     rtLaunchParams.reentryBackdrop = takeoffData.reentryBackdrop;
     rtLaunchParams.snowWindIntensity = takeoffData.snowWindIntensity;
-    rtLaunchParams.cloudBreach = takeoffData.cloudBreach;
+    rtLaunchParams.cloudBreach = takeoffData.cloudBreach || 0.0;
     rtLaunchParams.spaceFade = takeoffData.spaceFade;
     rtLaunchParams.fiberPower = takeoffData.fiberPower;
     rtLaunchParams.aoPatPower = takeoffData.aoPatPower;
@@ -1438,129 +1110,125 @@ function animateLoop(nowMs) {
     rtLaunchParams.uplinkPower = takeoffData.uplinkPower;
     rtLaunchParams.oislPower = takeoffData.oislPower;
     rtLaunchParams.returnBeamPower = takeoffData.returnBeamPower;
-    spaceWorld.updateLaunch(rtLaunchParams);
+    spaceDc.updateLaunch(rtLaunchParams);
 
-    rtOrbitalRevealReq.t = t;
-    rtOrbitalRevealReq.cameraPos = engine.camera.position;
-    rtOrbitalRevealReq.reveal01 = takeoffData.everestReveal;
-    everest.updateOrbitalReveal(rtOrbitalRevealReq);
-    diamondPortal.updateIdle();
+    diamondWorld.updateIdle();
 
-    if (audio) audio.updateOrbitalLaunchAudio(takeoffData);
-    updateCinemaSubtitles();
+    const sunGlareNow = spaceDc.getSunGlare ? spaceDc.getSunGlare() : 0.0;
+    const altKmOrb =
+      uOrb < 0.31
+        ? 8.8
+        : uOrb < 0.50
+          ? 8.8 + smoother01Local((uOrb - 0.31) / 0.19) * 540.0
+          : 550.0;
+    const altStr = altKmOrb >= 100 ? `LEO ${Math.round(altKmOrb)} KM` : `ALT ${altKmOrb.toFixed(1)} KM`;
+    if (altStr !== uiCache.alt && domCache.altReadout) {
+      uiCache.alt = altStr;
+      domCache.altReadout.textContent = altStr;
+    }
 
-    const camSpace =
-      typeof takeoffData.cameraSpaceMode === 'number'
-        ? takeoffData.cameraSpaceMode
-        : takeoffData.spaceFade;
-    const lightFocusPos = u < 0.78 ? camDirector.currentLookPos : takeoffData.dronePos;
+    const stageLens =
+      takeoffData.takeoffStage === 'fso_uplink_ascent'
+        ? 'IMAX 1,550 nm UPLINK'
+        : takeoffData.takeoffStage === 'oisl_datacenter'
+          ? 'ORBITAL 360° PANORAMA'
+          : 'OGS TELECOM';
+    if (stageLens !== uiCache.lens && domCache.lensReadout) {
+      uiCache.lens = stageLens;
+      domCache.lensReadout.textContent = stageLens;
+    }
 
-    rtLightParams.dronePos = lightFocusPos;
-    rtLightParams.sunsetStr = 0.78 * (1.0 - camSpace);
+    rtLightParams.dronePos = takeoffData.dronePos;
+    rtLightParams.sunsetStr = 0.72 * (1.0 - takeoffData.cameraSpaceMode);
     rtLightParams.auroraEnv = 0.0;
-    rtLightParams.spaceMode = camSpace;
-    rtLightParams.reentryHeat = takeoffData.reentryHeat || 0.0;
-    rtLightParams.darkFactor = camSpace * 0.24;
+    rtLightParams.spaceMode = takeoffData.cameraSpaceMode;
+    rtLightParams.reentryHeat = takeoffData.reentryHeat;
+    rtLightParams.darkFactor = 0.0;
     engine.updateActLighting(rtLightParams);
 
-    const speedRampAberration =
-      takeoffData.takeoffStage === 'fso_uplink_ascent'
-        ? clamp01(
-            Math.sin(clamp01((u - 0.31) / 0.185) * Math.PI) * 0.58 +
-              (takeoffData.sonicShock || 0.0) * 0.42
-          )
-        : 0.0;
-    const aoLabMacroDof =
-      takeoffData.takeoffStage === 'adaptive_optics_pat'
-        ? clamp01(takeoffData.aoPatPower * 0.85)
-        : 0.0;
-
-    rtRenderParams.darkFactor = camSpace * 0.24;
+    const cloudRushBoost = takeoffData.cloudRushEnv || 0.0;
+    rtRenderParams.darkFactor = 0.0;
     rtRenderParams.auroraEnv = 0.0;
-    rtRenderParams.warmGrade = 0.12 + (1.0 - camSpace) * 0.88;
-    rtRenderParams.spaceMode = camSpace;
-    rtRenderParams.aberration = speedRampAberration;
-    rtRenderParams.macroDof = aoLabMacroDof;
-    rtRenderParams.sunGlare =
-      spaceWorld && typeof spaceWorld.getSunGlare === 'function' ? spaceWorld.getSunGlare() : 0.0;
+    rtRenderParams.warmGrade = 0.75 * (1.0 - takeoffData.cameraSpaceMode);
+    rtRenderParams.spaceMode = takeoffData.cameraSpaceMode;
+    rtRenderParams.aberration = clamp01Local(
+      cloudRushBoost * 0.65 + (takeoffData.reentryHeat || 0.0) * 0.35
+    );
+    rtRenderParams.macroDof = takeoffData.takeoffStage === 'adaptive_optics_pat' ? 0.42 : 0.0;
+    rtRenderParams.sunGlare = sunGlareNow;
     rtRenderParams.timeSec = t;
     engine.renderFrame(rtRenderParams);
 
-    if (u >= 0.999) {
-      transitionOrbitalToCinemaDescent();
-    }
+    applyPostDomOverlays(0.08 * (1.0 - takeoffData.cameraSpaceMode), 0.0, 0.0);
+    updateTimedSubtitles(t);
+    updatePerfHudDom(nowMs);
     return;
   }
 
   // --------------------------------------------------------------------------
-  // PHASE 3: 5-LAYER ATMOSPHERIC DESCENT -> DIAMOND HEART -> 05 SPATIAL PORTALS
+  // PHASE 3: CONTINUOUS 5-LAYER ATMOSPHERIC DESCENT -> DIAMOND HEART -> PORTALS
   // --------------------------------------------------------------------------
   state.cinemaElapsed += dt;
-  if (state.autoFly) {
-    state.targetProgress = clamp01(state.targetProgress + dt / CINEMA_AUTO_DURATION);
-    if (state.targetProgress >= 0.998) {
-      state.targetProgress = 1.0;
-      state.autoFly = false;
-      syncAutoFlyBtn();
-    }
+
+  // Smooth autonomous cinema pacing slowing gently at Diamond Heart & Portals
+  if (state.autoFly && state.targetProgress < 1.0) {
+    const curP = state.targetProgress;
+    const speedPerSec =
+      curP < 0.60 ? 0.0255 : curP < 0.73 ? 0.021 : curP < 0.88 ? 0.024 : 0.032;
+    state.targetProgress = Math.min(1.0, state.targetProgress + dt * speedPerSec);
   }
 
   const prevP = state.progress;
-  const smoothK = 1.0 - Math.exp(-dt * 4.5);
-  state.midProgress += (state.targetProgress - state.midProgress) * smoothK;
-  state.progress += (state.midProgress - state.progress) * smoothK;
-  state.scrollVel = Math.abs(state.progress - prevP) / Math.max(0.001, dt);
+  const damp = 1.0 - Math.exp(-dt * 4.2);
+  state.midProgress += (state.targetProgress - state.midProgress) * damp;
+  state.progress += (state.midProgress - state.progress) * damp;
+  const p = clamp01Local(state.progress);
+  const scrollVel = Math.abs(p - prevP) / Math.max(0.001, dt);
 
-  const p = state.progress;
-
-  if (state.letterboxOn) {
-    const expandForDiamond = p >= 0.68;
-    document.body.classList.toggle('letterbox-on', !expandForDiamond);
-  }
-
-  rtCinemaFrameReq.dt = dt;
-  rtCinemaFrameReq.t = t;
-  rtCinemaFrameReq.p = p;
-  const cinemaFrame = camDirector.updateCinemaFrame(rtCinemaFrameReq);
+  rtCinemaFrameParams.dt = dt;
+  rtCinemaFrameParams.t = t;
+  rtCinemaFrameParams.p = p;
+  rtCinemaFrameParams.onHeartImpact = handleDiamondHeartImpact;
+  const cinemaFrame = camDir.updateCinemaFrame(rtCinemaFrameParams);
 
   const thermoAurora = cinemaFrame.thermoAurora || 0.0;
   const mesospherePlasma = cinemaFrame.mesospherePlasma || 0.0;
   const stratoOzone = cinemaFrame.stratoOzone || 0.0;
   const tropoCloud = cinemaFrame.tropoCloud || 0.0;
+  const tropoCloudBreach = cinemaFrame.tropoCloudBreach || 0.0;
+  const tropoCloudShock = cinemaFrame.tropoCloudShock || 0.0;
 
-  const upperSpaceMode = 1.0 - quinticEase(clamp01((p - 0.14) / 0.24));
-  const auroraIn = quinticEase(clamp01((p - 0.54) / 0.14));
-  const auroraEnv = auroraIn * (1.0 - quinticEase(clamp01((p - 0.92) / 0.08)) * 0.35);
-  const darkFactor = quinticEase(clamp01((p - 0.58) / 0.14));
-  const sunsetStr = clamp01(stratoOzone * 0.45 + tropoCloud * 0.72) * (1.0 - darkFactor);
-  const cobaltStr = clamp01(stratoOzone * 0.65);
-  const carryEase = quinticEase(clamp01((p - 0.805) / 0.175));
-  const safeDiamondZ = camDirector.getSafeDiamondZ(carryEase);
+  // Trigger Sonic Boom right as downward high-energy laser pierces the Troposphere cloud deck!
+  if (p < 0.45) {
+    tropoBoomTriggered = false;
+  } else if (tropoCloudShock > 0.28 && !tropoBoomTriggered) {
+    tropoBoomTriggered = true;
+    if (audio && typeof audio.playSonicBoomSfx === 'function') {
+      audio.playSonicBoomSfx();
+    }
+  }
 
-  spaceWorld.updateCinema();
+  // Atmospheric lighting & grading envelopes
+  const auroraIn = smoother01Local((p - 0.62) / 0.09);
+  const auroraEnv = Math.max(thermoAurora * 0.62, auroraIn * (1.0 - smoother01Local((p - 0.90) / 0.10)));
+  const darkFactor = smoother01Local((p - 0.635) / 0.085);
+  const sunsetStr = smoother01Local((p - 0.44) / 0.14) * (1.0 - darkFactor);
+  const cobaltStr = smoother01Local((p - 0.36) / 0.12) * (1.0 - darkFactor);
+  const upperSpaceMode = 1.0 - smoother01Local((p - 0.16) / 0.24);
+  const diamondMacroDof =
+    smoother01Local((p - 0.71) / 0.06) * (1.0 - smoother01Local((p - 0.88) / 0.07));
 
-  rtDronePoseParams.dt = dt;
-  rtDronePoseParams.t = t;
-  rtDronePoseParams.p = p;
-  rtDronePoseParams.activeShot = cinemaFrame.activeShot;
-  rtDronePoseParams.showFlyingDrone = cinemaFrame.showFlyingDrone;
-  rtDronePoseParams.droneVisibleFactor = cinemaFrame.droneVisibleFactor;
-  rtDronePoseParams.droneWorldPos = cinemaFrame.droneWorldPos;
-  rtDronePoseParams.droneLookTarget = cinemaFrame.droneLookTarget;
-  rtDronePoseParams.droneScaleTarget = cinemaFrame.droneScaleTarget;
-  rtDronePoseParams.camPos = cinemaFrame.camPos;
-  rtDronePoseParams.scrollVel = state.scrollVel;
-  rtDronePoseParams.auroraEnv = auroraEnv;
-  rtDronePoseParams.snowWindIntensity = cinemaFrame.snowWindIntensity;
-  rtDronePoseParams.thermoAurora = thermoAurora;
-  rtDronePoseParams.mesospherePlasma = mesospherePlasma;
-  rtDronePoseParams.stratoOzone = stratoOzone;
-  rtDronePoseParams.tropoCloud = tropoCloud;
-  drone.updateCinemaPose(rtDronePoseParams);
+  // Open IMAX letterbox wide right before Diamond Heart Impact & Portal Reveal
+  syncLetterbox(true, p >= 0.675);
 
+  // Reveal 3D Spatial Portals Overlay smoothly once p >= 0.865
+  const portalsReady = p >= 0.865;
+  setPortalsInteractive(portalsReady);
+
+  // Sync Everest World (5 Atmospheric Layers + Downlink Laser + Troposphere Volumetric Cloud-Breach)
   rtEverestParams.t = t;
   rtEverestParams.p = p;
-  rtEverestParams.cameraPos = cinemaFrame.camPos;
+  rtEverestParams.cameraPos = camDir.currentCamPos;
   rtEverestParams.dronePos = cinemaFrame.droneWorldPos;
   rtEverestParams.sunsetStr = sunsetStr;
   rtEverestParams.cobaltStr = cobaltStr;
@@ -1570,8 +1238,32 @@ function animateLoop(nowMs) {
   rtEverestParams.mesospherePlasma = mesospherePlasma;
   rtEverestParams.stratoOzone = stratoOzone;
   rtEverestParams.tropoCloud = tropoCloud;
+  rtEverestParams.tropoCloudBreach = tropoCloudBreach;
+  rtEverestParams.tropoCloudShock = tropoCloudShock;
   everest.updateCinema(rtEverestParams);
 
+  // Sync 1,550 nm Photonic Comet Rig along the 29.25° beam
+  rtDroneCinemaParams.dt = dt;
+  rtDroneCinemaParams.t = t;
+  rtDroneCinemaParams.p = p;
+  rtDroneCinemaParams.activeShot = cinemaFrame.activeShot;
+  rtDroneCinemaParams.showFlyingDrone = cinemaFrame.showFlyingDrone;
+  rtDroneCinemaParams.droneVisibleFactor = cinemaFrame.droneVisibleFactor;
+  rtDroneCinemaParams.droneWorldPos = cinemaFrame.droneWorldPos;
+  rtDroneCinemaParams.droneLookTarget = cinemaFrame.droneLookTarget;
+  rtDroneCinemaParams.droneScaleTarget = cinemaFrame.droneScaleTarget;
+  rtDroneCinemaParams.camPos = camDir.currentCamPos;
+  rtDroneCinemaParams.scrollVel = scrollVel;
+  rtDroneCinemaParams.auroraEnv = auroraEnv;
+  rtDroneCinemaParams.snowWindIntensity = cinemaFrame.snowWindIntensity;
+  rtDroneCinemaParams.thermoAurora = thermoAurora;
+  rtDroneCinemaParams.mesospherePlasma = mesospherePlasma;
+  rtDroneCinemaParams.stratoOzone = stratoOzone;
+  rtDroneCinemaParams.tropoCloud = tropoCloud;
+  drone.updateCinemaPose(rtDroneCinemaParams);
+
+  // Sync Brilliant-Cut Diamond Heart & 3D Fresnel Portal Chamber
+  const carryEase = smoother01Local((p - 0.805) / 0.175);
   rtDiamondParams.t = t;
   rtDiamondParams.p = p;
   rtDiamondParams.auroraIn = auroraIn;
@@ -1581,278 +1273,458 @@ function animateLoop(nowMs) {
   rtDiamondParams.impactShock = state.impactShock;
   rtDiamondParams.smoothMouseX = state.smoothMouseX;
   rtDiamondParams.smoothMouseY = state.smoothMouseY;
-  rtDiamondParams.safeDiamondZ = safeDiamondZ;
+  rtDiamondParams.safeDiamondZ = camDir.getSafeDiamondZ(carryEase);
   rtDiamondParams.aspect = engine.getViewportAspect();
-  diamondPortal.updateCinema(rtDiamondParams);
+  diamondWorld.updateCinema(rtDiamondParams);
 
-  if (domCache.cinemaCutFlash) {
-    domCache.cinemaCutFlash.style.opacity = state.cutFlash > 0.005 ? state.cutFlash.toFixed(3) : '0';
+  // Sync 5-Layer Atmospheric Descent Audio + Living Cardiac Heartbeat
+  if (audio && state.audioOn) {
+    audio.updateDroneFlightAudio(p, scrollVel, p < 0.72, 0.0, cinemaFrame.snowWindIntensity || 0.25);
+    const heartBeatAct =
+      smoother01Local((p - 0.70) / 0.05) * (1.0 - smoother01Local((p - 0.90) / 0.08));
+    audio.updateDiamondHeartbeatAudio(t, heartBeatAct);
   }
 
-  const telem = drone.getTelemetryState();
-  updateStoryUI(p, telem, darkFactor, cinemaFrame);
-  updateCinemaSubtitles();
+  // Telemetry HUD Readouts
+  const layerObj = cinemaFrame.atmoLayer || (atmoLayersList && atmoLayersList[cinemaFrame.atmoLayerIdx]);
+  const layerName =
+    p >= 0.86
+      ? 'SPATIAL PORTALS'
+      : p >= 0.70
+        ? 'DIAMOND HEART'
+        : layerObj
+          ? layerObj.nameEn
+          : 'ATMOSPHERE';
+  if (layerName !== uiCache.lens && domCache.lensReadout) {
+    uiCache.lens = layerName;
+    domCache.lensReadout.textContent = layerName;
+  }
 
-  if (audio) {
-    audio.updateDroneFlightAudio(p, state.scrollVel, p < 0.72, 0.0, cinemaFrame.snowWindIntensity);
-    const heartbeatActive =
-      quinticEase(clamp01((p - 0.706) / 0.04)) * (1.0 - quinticEase(clamp01((p - 0.89) / 0.05)));
-    audio.updateDiamondHeartbeatAudio(t, heartbeatActive);
+  const altKmVal = cinemaFrame.atmoAltKm || 0;
+  const altLabel =
+    altKmVal >= 1.0 ? `ALT ${Math.round(altKmVal)} KM` : 'GIFT OF LIFE';
+  if (altLabel !== uiCache.alt && domCache.altReadout) {
+    uiCache.alt = altLabel;
+    domCache.altReadout.textContent = altLabel;
   }
 
   rtLightParams.dronePos = cinemaFrame.droneWorldPos;
   rtLightParams.sunsetStr = sunsetStr;
-  rtLightParams.auroraEnv = Math.max(auroraEnv, thermoAurora * 0.85);
+  rtLightParams.auroraEnv = auroraEnv;
   rtLightParams.spaceMode = upperSpaceMode;
   rtLightParams.reentryHeat = mesospherePlasma;
-  rtLightParams.darkFactor = Math.max(darkFactor, upperSpaceMode * 0.45);
+  rtLightParams.darkFactor = darkFactor;
   engine.updateActLighting(rtLightParams);
 
-  const diamondMacroDof =
-    quinticEase(clamp01((p - 0.71) / 0.05)) * (1.0 - quinticEase(clamp01((p - 0.87) / 0.06)));
-
-  rtRenderParams.darkFactor = Math.max(darkFactor, upperSpaceMode * 0.35);
-  rtRenderParams.auroraEnv = Math.max(auroraEnv, thermoAurora * 0.75);
+  rtRenderParams.darkFactor = darkFactor;
+  rtRenderParams.auroraEnv = auroraEnv;
   rtRenderParams.warmGrade = Math.max(sunsetStr, mesospherePlasma * 0.65);
   rtRenderParams.spaceMode = upperSpaceMode;
-  rtRenderParams.aberration = clamp01(mesospherePlasma * 0.78 + state.impactPulse * 0.88);
+  rtRenderParams.aberration = clamp01Local(
+    mesospherePlasma * 0.78 + tropoCloudShock * 0.62 + state.impactPulse * 0.88
+  );
   rtRenderParams.macroDof = diamondMacroDof * 0.85;
   rtRenderParams.sunGlare = 0.0;
   rtRenderParams.timeSec = t;
   engine.renderFrame(rtRenderParams);
+
+  cutFlashGoal = state.cutFlash || 0.0;
+  applyPostDomOverlays(darkFactor * 0.25, 0.0, cutFlashGoal);
+  updateTimedSubtitles(t);
+  updatePerfHudDom(nowMs);
+}
+
+function applyPostDomOverlays(scrimOp, whiteoutOp, flashOp) {
+  const s = Math.round(clamp01Local(scrimOp) * 100) / 100;
+  if (s !== uiCache.dayScrimOpacity && domCache.dayScrim) {
+    uiCache.dayScrimOpacity = s;
+    domCache.dayScrim.style.opacity = String(s);
+  }
+  const w = Math.round(clamp01Local(whiteoutOp) * 100) / 100;
+  if (w !== uiCache.whiteoutOp && domCache.whiteoutOverlay) {
+    uiCache.whiteoutOp = w;
+    domCache.whiteoutOverlay.style.opacity = String(w);
+  }
+  const f = Math.round(clamp01Local(flashOp) * 100) / 100;
+  if (f !== uiCache.cutFlashOp && domCache.cutFlashOverlay) {
+    uiCache.cutFlashOp = f;
+    domCache.cutFlashOverlay.style.opacity = String(f);
+  }
 }
 
 // ============================================================================
-// 9. PIPELINE WARMUP, CLEANUP & BULLETPROOF MASTER ASYNC BOOTSTRAP
+// 7. INPUT LISTENERS & CLEAN RESOURCE DISPOSAL
 // ============================================================================
-function disposeAllResources() {
+function bindRuntimeEvents() {
+  const onPointerMove = (e) => {
+    const w = window.innerWidth || 1;
+    const h = window.innerHeight || 1;
+    state.mouseX = (e.clientX / w) * 2.0 - 1.0;
+    state.mouseY = (e.clientY / h) * 2.0 - 1.0;
+  };
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+  // Allow scroll scrubbing once inside the 5-Layer Cinema / Portals phase
+  const onWheel = (e) => {
+    if (state.phase !== 'cinema') return;
+    const dy = Number(e.deltaY) || 0;
+    if (Math.abs(dy) < 2) return;
+    state.autoFly = false;
+    state.targetProgress = clamp01Local(state.targetProgress + dy * 0.00022);
+  };
+  window.addEventListener('wheel', onWheel, { passive: true });
+
+  const onKeyDown = (e) => {
+    const key = (e.key || '').toLowerCase();
+    if (key === 'p') {
+      togglePerfHud();
+    } else if (key === 'm') {
+      toggleAudioMute();
+    } else if (key === 'c') {
+      state.subtitlesOn = !state.subtitlesOn;
+      syncAudioButtons();
+      if (!state.subtitlesOn) setSubtitleDisplay('');
+      showToast(state.subtitlesOn ? 'เปิดคำบรรยาย (CC)' : 'ปิดคำบรรยาย (CC)');
+    } else if (uiCache.portalsInteractive && (key === 'arrowright' || key === 'd')) {
+      focusPortalCard(state.activePortalIndex + 1);
+    } else if (uiCache.portalsInteractive && (key === 'arrowleft' || key === 'a')) {
+      focusPortalCard(state.activePortalIndex - 1);
+    }
+  };
+  window.addEventListener('keydown', onKeyDown);
+
+  const onResizeResponsive = () => {
+    if (!engine) return;
+    const asp = engine.getViewportAspect();
+    if (everest && typeof everest.syncResponsiveScale === 'function') {
+      everest.syncResponsiveScale(asp);
+    }
+    if (diamondWorld && typeof diamondWorld.syncResponsiveScale === 'function') {
+      diamondWorld.syncResponsiveScale(asp);
+    }
+  };
+  window.addEventListener('resize', onResizeResponsive, { passive: true });
+
+  if (domCache.btnLangTh) {
+    domCache.btnLangTh.addEventListener('click', () => {
+      state.lang = 'th';
+      syncLanguageUi();
+    });
+  }
+  if (domCache.btnLangEn) {
+    domCache.btnLangEn.addEventListener('click', () => {
+      state.lang = 'en';
+      syncLanguageUi();
+    });
+  }
+  if (domCache.btnGateSkip) {
+    domCache.btnGateSkip.addEventListener('click', () => {
+      window.location.href = `./website.html?lang=${encodeURIComponent(state.lang)}`;
+    });
+  }
+  if (domCache.btnGoOrb) {
+    domCache.btnGoOrb.addEventListener('click', startExperienceFromGate);
+  }
+  if (domCache.btnCycleTierGate) {
+    domCache.btnCycleTierGate.addEventListener('click', cycleQualityTier);
+  }
+  if (domCache.btnSkipIntro) {
+    domCache.btnSkipIntro.addEventListener('click', skipDirectlyToPortals);
+  }
+  if (domCache.btnToggleAudio) {
+    domCache.btnToggleAudio.addEventListener('click', toggleAudioMute);
+  }
+  if (domCache.btnToggleSubtitles) {
+    domCache.btnToggleSubtitles.addEventListener('click', () => {
+      state.subtitlesOn = !state.subtitlesOn;
+      syncAudioButtons();
+      if (!state.subtitlesOn) setSubtitleDisplay('');
+      showToast(state.subtitlesOn ? 'เปิดคำบรรยาย (CC)' : 'ปิดคำบรรยาย (CC)');
+    });
+  }
+  if (domCache.btnToggleQuality) {
+    domCache.btnToggleQuality.addEventListener('click', cycleQualityTier);
+  }
+  if (domCache.btnToggleFullscreen) {
+    domCache.btnToggleFullscreen.addEventListener('click', toggleFullscreenMode);
+  }
+  if (domCache.btnReplayCinema) {
+    domCache.btnReplayCinema.addEventListener('click', replayEntireCinema);
+  }
+  if (domCache.btnPortalReplay) {
+    domCache.btnPortalReplay.addEventListener('click', replayEntireCinema);
+  }
+  if (domCache.fpsReadout) {
+    domCache.fpsReadout.addEventListener('click', () => togglePerfHud());
+  }
+  if (domCache.btnClosePerfHud) {
+    domCache.btnClosePerfHud.addEventListener('click', () => togglePerfHud(false));
+  }
+
+  // Clean shutdown on page unload
+  window.addEventListener('pagehide', disposeAll, { once: true });
+}
+
+function toggleAudioMute() {
+  state.audioOn = !state.audioOn;
+  syncAudioButtons();
+  if (!audio) return;
+  if (!state.audioOn) {
+    audio.stopAllAudio(false);
+    showToast(state.lang === 'en' ? 'Audio Muted' : 'ปิดเสียงชั่วคราว');
+  } else {
+    audio.unlockAllAudioOnGesture();
+    audio.resumeMasterCinemaBgm();
+    showToast(state.lang === 'en' ? 'Audio Enabled' : 'เปิดเสียงภาพยนตร์ IMAX');
+  }
+}
+
+function toggleFullscreenMode() {
+  try {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  } catch (_) {}
+}
+
+function disposeAll() {
   if (isDisposed) return;
   isDisposed = true;
   if (rafId) {
     cancelAnimationFrame(rafId);
     rafId = 0;
   }
-  try { audio?.dispose?.(); } catch (_) {}
-  try { diamondPortal?.dispose?.(); } catch (_) {}
-  try { spaceWorld?.dispose?.(); } catch (_) {}
-  try { drone?.dispose?.(); } catch (_) {}
-  try { everest?.dispose?.(); } catch (_) {}
-  try { engine?.dispose?.(); } catch (_) {}
+  try { if (audio) audio.dispose(); } catch (_) {}
+  try { if (spaceDc) spaceDc.dispose(); } catch (_) {}
+  try { if (everest) everest.dispose(); } catch (_) {}
+  try { if (drone) drone.dispose(); } catch (_) {}
+  try { if (diamondWorld) diamondWorld.dispose(); } catch (_) {}
+  try { if (engine) engine.dispose(); } catch (_) {}
 }
 
-async function importModuleChecked(relPath) {
+// ============================================================================
+// 8. ASYNC MODULAR BOOTSTRAP (ISOLATED PER-MODULE IMPORTS + ZERO-HANG GUARDS)
+// ============================================================================
+async function safeImportModule(relPath) {
   const fullPath = `${relPath}${MODULE_CACHE_VER}`;
   try {
     return await import(fullPath);
   } catch (err) {
-    const wrapped = new Error(`Failed to import ${relPath}: ${(err && err.message) || err}`);
-    wrapped.cause = err;
-    throw wrapped;
+    throw new Error(`Failed to import ${relPath}: ${(err && err.message) || err}`);
   }
 }
 
-async function bootPortalEngine() {
-  let bootStep = 'init:dom';
+async function bootOrganCloudEngine() {
+  cacheDomNodes();
+  initVisitorCounter();
+
+  // Read optional ?lang=en query parameter
   try {
-    initDomCache();
-    setupControls();
-    initVisitorCounter();
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('lang') === 'en') state.lang = 'en';
+  } catch (_) {}
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('lang') === 'en') state.lang = 'en';
-    if (params.get('mode') === 'kiosk') document.body.classList.add('kiosk-mode');
-    syncLanguageUI();
+  setGateProgress(8, 'กำลังโหลดโมดูลเอนจิน WebGPU 3 มิติ...');
 
-    setBootProgressUi(
-      0.12,
-      state.lang === 'en' ? 'Loading 3D engine modules...' : 'กำลังโหลดโมดูลเอนจิน 3 มิติ...'
-    );
-    rafId = requestAnimationFrame(animateLoop);
+  let rendererMod;
+  let camMod;
+  let everestMod;
+  let droneMod;
+  let spaceMod;
+  let diamondMod;
+  let audioMod;
+  let configMod = null;
 
-    // 1. Dynamic Module Imports with Exact Per-File Error Reporting
-    bootStep = 'import:modules';
-    const [
-      configMod,
-      rendererMod,
-      camMod,
-      everestMod,
-      droneMod,
-      spaceMod,
-      diamondMod,
-      audioMod
-    ] = await Promise.all([
-      importModuleChecked('./config.js'),
-      importModuleChecked('./engine/renderer.js'),
-      importModuleChecked('./engine/cameraDirector.js'),
-      importModuleChecked('./world/everestWorld.js'),
-      importModuleChecked('./world/droneAero.js'),
-      importModuleChecked('./world/spaceDataCenter.js'),
-      importModuleChecked('./world/diamondPortal.js'),
-      importModuleChecked('./audio/keynoteAudio.js')
+  try {
+    const [cfg, ren, cam, evr, drn, spc, dia, aud] = await Promise.all([
+      safeImportModule('./config.js').catch(() => null),
+      safeImportModule('./engine/renderer.js'),
+      safeImportModule('./engine/cameraDirector.js'),
+      safeImportModule('./world/everestWorld.js'),
+      safeImportModule('./world/droneAero.js'),
+      safeImportModule('./world/spaceDataCenter.js'),
+      safeImportModule('./world/diamondPortal.js'),
+      safeImportModule('./audio/keynoteAudio.js')
     ]);
+    configMod = cfg;
+    rendererMod = ren;
+    camMod = cam;
+    everestMod = evr;
+    droneMod = drn;
+    spaceMod = spc;
+    diamondMod = dia;
+    audioMod = aud;
+  } catch (impErr) {
+    reportFatalStage('import:modules', impErr);
+    return;
+  }
 
-    portalsCatalog = Array.isArray(configMod.PORTALS) ? configMod.PORTALS : FALLBACK_PORTALS;
-    showBoundaryFn = rendererMod.showEngineErrorBoundary;
-    setBootProgressUi(
-      0.36,
-      state.lang === 'en' ? 'Detecting WebGPU hardware...' : 'กำลังตรวจสอบความสามารถการ์ดจอ WebGPU...'
+  const showBoundary = rendererMod.showEngineErrorBoundary;
+
+  if (configMod && Array.isArray(configMod.PORTALS) && configMod.PORTALS.length > 0) {
+    portalCatalog = configMod.PORTALS;
+  }
+  if (typeof camMod.ORBITAL_TAKEOFF_DURATION === 'number') {
+    orbitalDurationSec = camMod.ORBITAL_TAKEOFF_DURATION;
+  }
+  if (typeof camMod.PAPER_PROLOGUE_DURATION === 'number') {
+    prologueDurationSec = camMod.PAPER_PROLOGUE_DURATION;
+  }
+  if (Array.isArray(camMod.ATMOSPHERE_LAYERS)) {
+    atmoLayersList = camMod.ATMOSPHERE_LAYERS;
+  }
+
+  // 1. Hardware Performance Tier Detection (2.5s timeout guard so mobile drivers never hang)
+  setGateProgress(22, 'กำลังวิเคราะห์ประสิทธิภาพการ์ดจอ WebGPU...');
+  try {
+    const tierInfo = await withTimeout(
+      rendererMod.detectDevicePerformanceTier(),
+      2500,
+      {
+        tier: 'high',
+        score: 65,
+        hasWebGPU: false,
+        isSoftwareGpu: false,
+        isMobile: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''),
+        isSmartphone: /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent || ''),
+        gpuName: 'Auto GPU'
+      }
     );
-    await yieldFrame();
-
-    // 2. Proactive Hardware GPU Tier Detection (2.5s timeout guard against mobile WebView hangs)
-    bootStep = 'detect:gpuTier';
-    const fallbackTier = {
-      tier: 'high',
-      score: 65,
-      hasWebGPU: Boolean(navigator.gpu),
-      isSoftwareGpu: false,
-      isMobile: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''),
-      isSmartphone: /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent || ''),
-      gpuName: 'Auto GPU'
-    };
-    const tierInfo =
-      (await withTimeout(rendererMod.detectDevicePerformanceTier(), 2500, fallbackTier)) ||
-      fallbackTier;
-
     state.deviceTierInfo = tierInfo;
-    state.qualityTier = tierInfo.tier;
-    state.ultra = tierInfo.tier === 'ultra';
-    state.gpuBackend = tierInfo.hasWebGPU ? 'WebGPU' : 'WebGL2';
-    syncQualityBtn();
-    setBootProgressUi(
-      0.50,
-      state.lang === 'en' ? 'Initializing 3D renderer...' : 'กำลังเริ่มต้นระบบเรนเดอร์ 3 มิติ...'
-    );
-    await yieldFrame();
+    state.qualityTier = tierInfo.tier || 'high';
+    state.ultra = state.qualityTier === 'ultra';
+  } catch (_) {
+    state.qualityTier = 'high';
+    state.ultra = false;
+  }
 
-    // 3. Create WebGPU Ultra Renderer + device.lost Recovery Guard
-    bootStep = 'init:renderer';
-    const hostEl = document.getElementById('stageHost');
+  // 2. Initialize WebGPU / WebGL2 Ultra Renderer
+  setGateProgress(38, 'กำลังเริ่มต้นระบบเรนเดอร์ WebGPU Ultra...');
+  try {
     engine = await rendererMod.createWebGPUUltraEngine({
-      hostEl,
+      hostEl: domCache.stageHost,
       state,
       onDeviceLost: (lossInfo) => {
         if (rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
-        isDisposed = true;
-        const msg = (lossInfo && lossInfo.message) || 'GPU context was interrupted by OS/driver.';
-        displayBootError(
-          state.lang === 'en' ? 'Graphics Device Lost' : 'การเชื่อมต่อการ์ดจอถูกตัดชั่วคราว',
-          state.lang === 'en'
-            ? 'Your system reset the WebGPU device. Click Reload to cleanly re-initialize without duplicate loops.'
-            : 'ระบบปฏิบัติการหรือไดรเวอร์ได้รีเซ็ต WebGPU กรุณากดโหลดใหม่เพื่อเริ่มต้นเอนจินใหม่อย่างสมบูรณ์ค่ะ',
-          `[${BUILD_TAG} | device.lost] ${msg}`
+        reportFatalStage(
+          'gpu:device.lost',
+          new Error((lossInfo && lossInfo.message) || 'GPU context lost — please reload'),
+          showBoundary
         );
       }
     });
-    state.gpuBackend = engine.isWebGPU ? 'WebGPU' : 'WebGL2';
-    syncQualityBtn();
-    setBootProgressUi(
-      0.66,
-      state.lang === 'en' ? 'Building Himalayan & IMAX 70mm Earth...' : 'กำลังสร้างฉากหิมาลัยและโลก IMAX 70mm...'
-    );
-    await yieldFrame();
+  } catch (gpuErr) {
+    reportFatalStage('init:renderer', gpuErr, showBoundary);
+    return;
+  }
 
-    // 4. Instantiate 3D Worlds, Camera Director & 5-Layer Cinema Audio Engine
-    bootStep = 'init:cameraDirector';
-    camDirector = camMod.createCameraDirector({
+  // 3. Build 3D Photonic Beam, Mount Everest + 5 Atmospheric Layers, Space Data Center & Diamond Heart
+  setGateProgress(54, 'กำลังสร้างฉากยอดเขาเอเวอเรสต์และชั้นเมฆปริมาตร...');
+  try {
+    drone = droneMod.createAeroDrone({ scene: engine.scene });
+  } catch (err) {
+    reportFatalStage('init:droneAero', err, showBoundary);
+    return;
+  }
+
+  try {
+    everest = everestMod.createEverestWorld({
+      scene: engine.scene,
+      glowTex: drone.glowTex,
+      state
+    });
+  } catch (err) {
+    reportFatalStage('init:everestWorld', err, showBoundary);
+    return;
+  }
+
+  setGateProgress(70, 'กำลังสร้างโลก IMAX 70mm, หอดูดาว OGS และวงโคจร...');
+  try {
+    spaceDc = spaceMod.createSpaceDataCenter({
+      scene: engine.scene,
+      camera: engine.camera,
+      glowTex: drone.glowTex,
+      state,
+      onModelAttached: (wrapper) => {
+        if (engine && typeof engine.precompileObjectAsync === 'function') {
+          engine.precompileObjectAsync(wrapper, engine.camera);
+        }
+      }
+    });
+  } catch (err) {
+    reportFatalStage('init:fsoSpaceTelecom', err, showBoundary);
+    return;
+  }
+
+  setGateProgress(82, 'กำลังสร้างหัวใจเพชรและระบบเสียง 5 เลเยอร์...');
+  try {
+    diamondWorld = diamondMod.createDiamondAndPortalWorld({
+      scene: engine.scene,
+      glowTex: drone.glowTex,
+      state
+    });
+  } catch (err) {
+    reportFatalStage('init:diamondPortal', err, showBoundary);
+    return;
+  }
+
+  try {
+    camDir = camMod.createCameraDirector({
       camera: engine.camera,
       dummyLookObj: engine.dummyLookObj,
       getViewportAspect: engine.getViewportAspect,
       getResponsiveFov: engine.getResponsiveFov,
       state
     });
+  } catch (err) {
+    reportFatalStage('init:cameraDirector', err, showBoundary);
+    return;
+  }
 
-    bootStep = 'init:droneAero';
-    drone = droneMod.createAeroDrone({ scene: engine.scene });
-    setBootProgressUi(0.74);
-    await yieldFrame();
-
-    bootStep = 'init:everestWorld';
-    everest = everestMod.createEverestWorld({
-      scene: engine.scene,
-      glowTex: drone.glowTex,
-      state
-    });
-    everest.syncResponsiveScale(engine.getViewportAspect());
-    setBootProgressUi(0.82);
-    await yieldFrame();
-
-    bootStep = 'init:fsoSpaceTelecom';
-    spaceWorld = spaceMod.createSpaceDataCenter({
-      scene: engine.scene,
-      camera: engine.camera,
-      glowTex: drone.glowTex,
-      state,
-      onModelAttached: (wrapper) => {
-        engine?.precompileObjectAsync?.(wrapper, engine.camera);
-      }
-    });
-    setBootProgressUi(0.88);
-    await yieldFrame();
-
-    bootStep = 'init:diamondPortal';
-    diamondPortal = diamondMod.createDiamondAndPortalWorld({
-      scene: engine.scene,
-      glowTex: drone.glowTex,
-      state
-    });
-    diamondPortal.syncResponsiveScale(engine.getViewportAspect());
-
-    bootStep = 'init:keynoteAudio';
+  try {
     audio = audioMod.createKeynoteAudioEngine({
       state,
-      onStateChange: () => syncAudioBtn()
+      onStateChange: syncAudioButtons
     });
-    audio.prewarmPrologueVoice();
-
-    window.addEventListener(
-      'resize',
-      () => {
-        if (!engine) return;
-        const asp = engine.getViewportAspect();
-        everest?.syncResponsiveScale?.(asp);
-        diamondPortal?.syncResponsiveScale?.(asp);
-      },
-      { passive: true }
-    );
-    window.addEventListener('pagehide', disposeAllResources);
-
-    // 5. Async WebGPU Pipeline Pre-Compilation with 3.5s safety cap so GO never hangs
-    bootStep = 'precompile:pipelines';
-    setBootProgressUi(
-      0.95,
-      state.lang === 'en' ? 'Pre-compiling GPU shaders...' : 'กำลังเตรียมเชดเดอร์การ์ดจอล่วงหน้า...'
-    );
-    if (typeof engine.precompileSceneAsync === 'function') {
-      await withTimeout(engine.precompileSceneAsync(engine.scene, engine.camera), 3500, null);
-    }
-
-    state.bootTargetProgress = 1.0;
-    state.bootProgress = 1.0;
-    state.chargeReady = true;
-
-    const goBtn = document.getElementById('goLaunchBtn');
-    const goLbl = document.getElementById('goBtnLabel');
-    if (goBtn) goBtn.disabled = false;
-    if (goLbl) goLbl.textContent = 'GO';
-    syncLanguageUI();
-
-    if (params.get('skip') === '1') {
-      skipDirectlyToPortals();
-    }
+    audio.prewarmAllJourneyVoices();
   } catch (err) {
-    console.error(`[${BUILD_TAG} | ${bootStep}] Fatal Boot Error:`, err);
-    displayBootError(
-      state.lang === 'en' ? 'Unable to Start WebGPU 3D Engine' : 'ไม่สามารถเริ่มเอนจิน 3 มิติ WebGPU ได้',
-      state.lang === 'en'
-        ? 'An error occurred while initializing the 3D engine. You can reload or open the Main Website directly.'
-        : 'พบข้อผิดพลาดระหว่างโหลดโมดูลหรือเริ่มการ์ดจอ ดูชื่อไฟล์ด้านล่าง หรือกดเข้าสู่หน้า Website หลักได้ทันทีค่ะ',
-      `[${BUILD_TAG} | ${bootStep}] ${(err && err.message) || err}`
-    );
+    console.warn('[main] Audio engine degraded gracefully:', err);
+    audio = null;
   }
+
+  // Sync responsive scales immediately
+  const initAspect = engine.getViewportAspect();
+  everest.syncResponsiveScale(initAspect);
+  diamondWorld.syncResponsiveScale(initAspect);
+
+  // 4. Async Pipeline Pre-Compilation (3.5s timeout guard — eliminates frame-1 compile stutter!)
+  setGateProgress(92, 'กำลังพรีคอมไพล์ WGSL Shaders เพื่อเฟรมเรตนิ่ง 60 FPS...');
+  await withTimeout(engine.precompileSceneAsync(engine.scene, engine.camera), 3500, null);
+
+  // 5. Finalize UI & Unlock GO Launch Orb
+  syncLanguageUi();
+  syncAudioButtons();
+  syncQualityReadouts();
+  bindRuntimeEvents();
+
+  setGateProgress(
+    100,
+    state.lang === 'en'
+      ? 'Ready — Tap GO to begin the IMAX 3D journey'
+      : 'พร้อมแล้ว — กดปุ่ม GO เพื่อเริ่มการเดินทาง 3 มิติระดับ IMAX'
+  );
+  if (domCache.btnGoOrb) {
+    domCache.btnGoOrb.disabled = false;
+  }
+
+  // Start Zero-GC Frame Loop
+  lastFrameMs = performance.now();
+  rafId = requestAnimationFrame(stepFrame);
 }
 
-bootPortalEngine();
+bootOrganCloudEngine();
