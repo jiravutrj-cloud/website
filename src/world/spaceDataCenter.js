@@ -8,9 +8,9 @@
  * File    : src/world/spaceDataCenter.js (Module 6.5 of 10 — Engineering-Grade
  *           PBR OGS Observatory, NASA-Class Satellites & Space Data Center,
  *           Specular-Ocean TSL Earth & 4-Layer Volumetric Fresnel TSL Lasers)
- * Build   : BUILD 19:79 (Photorealistic IMAX 65mm Orbital Sunrise — Zero Cartoon
- *           Rays, Zero Earth-Shell Dark Cutoff During Laser Ascent, Nadir-Facing
- *           TDRS, Volume-Weighted Relay Bus Alignment & Exterior Optical Ports)
+ * Build   : BUILD 19:80 (Verified createAnamorphicApertureFlareTex + Photorealistic
+ *           IMAX 65mm Orbital Sunrise, Zero Earth-Shell Dark Cutoff During Laser
+ *           Ascent, Nadir-Facing TDRS, Volume-Weighted Relay Bus Alignment)
  * ============================================================================
  */
 
@@ -100,6 +100,48 @@ function spaceFbm2D(xIn, yIn, octaves = 4) {
     amp *= 0.48;
   }
   return val;
+}
+
+/**
+ * Generates an IMAX Panavision Cyan-White Anamorphic Optical Aperture Flare
+ * texture for OGS telescope domes, LEO Gateway receivers & OISL laser ports.
+ */
+function createAnamorphicApertureFlareTex() {
+  const w = 256;
+  const h = 128;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  // Horizontal anamorphic streak
+  const hGrad = ctx.createLinearGradient(0, 64, w, 64);
+  hGrad.addColorStop(0.00, 'rgba(56, 189, 248, 0.00)');
+  hGrad.addColorStop(0.22, 'rgba(125, 211, 252, 0.24)');
+  hGrad.addColorStop(0.45, 'rgba(224, 248, 255, 0.90)');
+  hGrad.addColorStop(0.50, 'rgba(255, 255, 255, 1.00)');
+  hGrad.addColorStop(0.55, 'rgba(224, 248, 255, 0.90)');
+  hGrad.addColorStop(0.78, 'rgba(125, 211, 252, 0.24)');
+  hGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.00)');
+  ctx.fillStyle = hGrad;
+  ctx.beginPath();
+  ctx.ellipse(128, 64, 122, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp optical focus core
+  const cGrad = ctx.createRadialGradient(128, 64, 1, 128, 64, 34);
+  cGrad.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
+  cGrad.addColorStop(0.28, 'rgba(186, 230, 253, 0.65)');
+  cGrad.addColorStop(0.68, 'rgba(56, 189, 248, 0.14)');
+  cGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.00)');
+  ctx.fillStyle = cGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**
@@ -3138,6 +3180,9 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     }
 
     const starVis = clamp01((camY - 58.0) / 40.0) * sf;
+    starMat.opacity = starVis * 0.90;
+    starInst.scale.setScalar(starVis > 0.01 ? 1.0 : 0.0001);
+
     mastBeaconMat.color.setHex(Math.sin(t * 5.0) > 0.2 ? 0x34d399 : 0x064e3b);
     const fiberVis = Math.max(fPow, retPow * 0.55) * groundVis;
     for (let i = 0; i < fiberTubeMats.length; i++) {
