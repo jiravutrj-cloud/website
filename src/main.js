@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — Master Zero-GC Orchestrator)
- * Build   : BUILD 19:91 (?v=20261228-2030)
+ * Build   : BUILD 19:92 (?v=20261228-2045)
  * Features: 1. 100% Complete Full Code (Zero diff placeholders)
- *           2. Synced Cache Version (?v=20261228-2030) matching index.html &
+ *           2. Synced Cache Version (?v=20261228-2045) matching index.html &
  *              spaceDataCenter.js (ZERO Galaxy / ZERO Moon, 770m IMAX 70mm Earth)
  *           3. Bulletproof Boot Pipeline: per-module import diagnostics,
  *              in-module error boundary fallback (never hangs silently at 0%),
@@ -26,8 +26,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:91';
-const MODULE_CACHE_VER = '?v=20261228-2030';
+const BUILD_TAG = 'BUILD 19:92';
+const MODULE_CACHE_VER = '?v=20261228-2045';
 const PAPER_PROLOGUE_DURATION = 10.6;
 const ORBITAL_TAKEOFF_DURATION = 38.0;
 const CINEMA_AUTO_DURATION = 46.0;
