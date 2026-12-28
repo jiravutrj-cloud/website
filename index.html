@@ -17,8 +17,8 @@
   <!-- 2. Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:77) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1145" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:78) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1200" />
 
   <!-- 4. Three.js r172 WebGPU + TSL + Addons Import Map -->
   <script type="importmap">
@@ -344,14 +344,14 @@
     </div>
   </div>
 
-  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:77) -->
+  <!-- 6. Pre-Boot Runtime Flags, 3D .GLB Assets Config & Watchdog Guard (BUILD 19:78) -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-1145';
+      var CACHE_VER = '20261228-1200';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:77';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:78';
       window.__COERJ_MAIN_BOOTED = false;
 
       // Permanent Visitor Counter Configuration (Connected to Hospital's Google Sheets Apps Script)
@@ -404,6 +404,8 @@
         ogsSize: 13.5,
         gateway: './assets/Tracking and Data Relay Satellites (TDRS) (D).glb',
         gatewaySize: 22.0,
+        gatewayRotX: Math.PI - 0.16,
+        gatewayRotY: 0.42,
         dataCenter: './assets/gateway-core.glb',
         dataCenterSize: 42.0,
         relay: './assets/GOES-R.glb',
