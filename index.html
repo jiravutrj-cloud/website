@@ -8,7 +8,7 @@
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — 100% Complete Full Shell, Import Map & HUD)
-    Build   : BUILD 19:96 (?v=20261228-2205)
+    Build   : BUILD 19:97 (?v=20261228-2225)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
               2. Three.js r172 WebGPU Import Map + Tailwind & Cinema Fonts
               3. Asset Manifest locked to 770m Earth (ZERO Moon / ZERO Galaxy)
@@ -50,8 +50,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:96) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2205" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:97) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2225" />
 
   <!-- 5. Critical Inline Layout, IMAX Letterbox, Portals & Mobile Safety Styles -->
   <style>
@@ -519,7 +519,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 19:96</span>
+        <span>BUILD 19:97</span>
       </div>
     </div>
   </div>
@@ -676,10 +676,10 @@
   <!-- 16. Pre-Boot Runtime Flags, Asset Manifest (770m Earth, ZERO Moon/Galaxy) & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-2205';
+      var CACHE_VER = '20261228-2225';
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:96';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:97';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
@@ -699,10 +699,10 @@
         earthSize: 770.0,
         ogs: './assets/ogs-observatory.glb?v=' + CACHE_VER,
         ogsSize: 13.5,
-        ogsRotY: 0.0,
+        ogsRotY: -1.52,
         gateway: './assets/tdrs.glb?v=' + CACHE_VER,
         gatewaySize: 22.0,
-        gatewayRotX: 0.0,
+        gatewayRotX: 2.55,
         gatewayRotY: 0.0,
         dataCenter: './assets/gateway-core.glb?v=' + CACHE_VER,
         dataCenterSize: 42.0,
@@ -752,7 +752,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:96 | pre-boot error] ' +
+            '[BUILD 19:97 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -762,7 +762,7 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:96 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:97 | pre-boot promise] ' + msg);
         }
       });
 
@@ -770,7 +770,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:96 | watchdog] ./src/main.js?v=' +
+            '[BUILD 19:97 | watchdog] ./src/main.js?v=' +
               CACHE_VER +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -779,11 +779,11 @@
     })();
   </script>
 
-  <!-- 17. Master WebGPU Ultra Orchestrator Module (BUILD 19:96) -->
+  <!-- 17. Master WebGPU Ultra Orchestrator Module (BUILD 19:97) -->
   <script
     type="module"
-    src="./src/main.js?v=20261228-2205"
-    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2205 ไม่สำเร็จ')"
+    src="./src/main.js?v=20261228-2225"
+    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2225 ไม่สำเร็จ')"
   ></script>
 </body>
 </html>
