@@ -6,19 +6,14 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 6B — 100% Complete Full File)
- * Build   : BUILD 19:96 (?v=20261228-2158)
+ * Build   : BUILD 19:97 (?v=20261228-2225)
  * Features: 1. Root-Cause Earth 8K Fix: strips any hidden Moon/satellite mesh
- *              bundled inside earth_8k.glb (both by name & spatial offset) and
- *              centers/scales strictly on the Primary Earth Sphere (770m exact!)
- *           2. Parallel Independent GLB Attachment: tdrs.glb, gateway-core.glb
- *              & earth_8k.glb attach immediately upon download without waiting
- *              behind ogs-observatory.glb
- *           3. Photorealistic 3D Aerospace AO/PAT Lab: anodized M6 optical
- *              breadboard bench, vibration-isolation legs, 2-axis gimbal PAT
- *              mirrors, 19 beveled dielectric hex mirrors on titanium piezo
- *              actuator rods, collimator barrel & wavefront telemetry rack
- *           4. Restrained Hollywood IMAX 7-Element Solar Lens Flare (subtle
- *              translucent glass optics, zero loud neon rainbow rings)
+ *              bundled inside earth_8k.glb, auto-detects concentric opaque
+ *              black-and-white Cloud Shells & converts luminance -> smooth alpha
+ *              so deep sapphire oceans & continents shine vividly underneath!
+ *           2. Nadir Earth-Facing TDRS Gateway Dishes (pointing down toward OGS)
+ *           3. Parallel Independent GLB Attachment + Photorealistic 3D AO Lab
+ *           4. Restrained Hollywood IMAX 7-Element Solar Lens Flare
  *           5. Unified High-Energy 1,550 nm Optical Laser & Volumetric Cloud-Breach
  * ============================================================================
  */
@@ -2478,17 +2473,29 @@ function buildFallbackTdrsGateway({ goldTex, solarTex, hullTex }) {
   const bus = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.3, 3.8, 6), goldMat);
   g.add(bus);
 
-  // Twin Parabolic High-Gain Dish Antennas with Feed Horn Tripods (authentic TDRS geometry)
+  // Nadir Optical Laser Receiver Aperture (bottom of bus facing Earth OGS)
+  const nadirPort = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.72, 20), strutMat);
+  nadirPort.position.set(0, -2.05, 0);
+  g.add(nadirPort);
+  const nadirLens = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.72, 0.72, 0.14, 20),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+  );
+  nadirLens.position.set(0, -2.42, 0);
+  g.add(nadirLens);
+
+  // Twin Parabolic High-Gain Dish Antennas tilted DOWNWARD facing Earth (Nadir)
   for (let side = -1; side <= 1; side += 2) {
     const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 4.2, 8), strutMat);
     boom.rotation.z = Math.PI * 0.5;
-    boom.position.set(side * 3.8, 0.2, 0.4);
+    boom.position.set(side * 3.8, -0.35, 0.2);
     g.add(boom);
 
     const dishGrp = new THREE.Group();
-    dishGrp.position.set(side * 6.0, 0.2, 0.9);
-    dishGrp.rotation.x = Math.PI * 0.34;
-    dishGrp.rotation.y = side * -0.22;
+    dishGrp.position.set(side * 6.0, -0.35, 0.55);
+    // Flip parabolic dish mouth & feed-horn tripod DOWNWARD toward Earth (+ slight inward cant)
+    dishGrp.rotation.x = Math.PI * 0.88;
+    dishGrp.rotation.y = side * -0.18;
 
     const dishCup = new THREE.Mesh(
       new THREE.SphereGeometry(2.6, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.38),
@@ -2503,7 +2510,7 @@ function buildFallbackTdrsGateway({ goldTex, solarTex, hullTex }) {
     rim.position.y = 1.65;
     dishGrp.add(rim);
 
-    // Feed Horn Receiver & 3 Tripod Struts
+    // Feed Horn Receiver & 3 Tripod Struts (now pointing downward toward Earth!)
     const feedHorn = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.6, 10), goldMat);
     feedHorn.position.y = 2.45;
     dishGrp.add(feedHorn);
@@ -2610,6 +2617,94 @@ function downscaleCanvasTexIfMobile(tex, maxDim = 2048) {
   } catch (_) {}
 }
 
+/**
+ * Inspects an Earth GLB texture to detect:
+ *   • Whether it is a grayscale/achromatic Cloud Map (black sky + white clouds)
+ *   • Whether its alpha channel is solid opaque (causing a dark grey veil over Earth!)
+ * When an opaque black-and-white cloud map is detected, converts luminance directly
+ * into smooth alpha transparency with sunlit white clouds so the sapphire oceans &
+ * continents underneath shine clearly at IMAX quality.
+ */
+function inspectEarthTextureAndFixCloudAlpha(tex, forceCloudAlpha = false, isMobile = false) {
+  const result = { isGrayscale: false, hadOpaqueAlpha: false, convertedToCloudAlpha: false };
+  if (!tex || !tex.image) return result;
+  const img = tex.image;
+  const w = img.naturalWidth || img.width || 0;
+  const h = img.naturalHeight || img.height || 0;
+  if (w < 8 || h < 8) return result;
+
+  try {
+    // 1. Fast 96x48 probe to measure chroma saturation & alpha presence
+    const pW = 96;
+    const pH = 48;
+    const pCv = document.createElement('canvas');
+    pCv.width = pW;
+    pCv.height = pH;
+    const pCtx = pCv.getContext('2d', { willReadFrequently: true });
+    pCtx.drawImage(img, 0, 0, pW, pH);
+    const pData = pCtx.getImageData(0, 0, pW, pH).data;
+
+    let satSum = 0.0;
+    let darkCount = 0;
+    let brightCount = 0;
+    let minAlpha = 255;
+    const totalPx = pW * pH;
+    for (let i = 0; i < totalPx; i++) {
+      const o = i * 4;
+      const r = pData[o];
+      const g = pData[o + 1];
+      const b = pData[o + 2];
+      const a = pData[o + 3];
+      if (a < minAlpha) minAlpha = a;
+      const mx = Math.max(r, g, b);
+      const mn = Math.min(r, g, b);
+      satSum += mx - mn;
+      if (mx < 42) darkCount++;
+      if (mx > 165) brightCount++;
+    }
+
+    const avgSat = satSum / totalPx;
+    result.isGrayscale = avgSat < 14.5;
+    result.hadOpaqueAlpha = minAlpha >= 246;
+
+    // 2. If this is a Cloud Layer (by name/shell OR grayscale dark+white cloud map) with opaque alpha,
+    //    bake luminance -> smooth alpha channel so black areas become 100% transparent!
+    const looksLikeOpaqueBAndWClouds =
+      result.hadOpaqueAlpha &&
+      (forceCloudAlpha || (result.isGrayscale && darkCount > totalPx * 0.14 && brightCount > totalPx * 0.04));
+
+    if (looksLikeOpaqueBAndWClouds) {
+      const maxDim = isMobile ? 1024 : 2048;
+      const sc = Math.min(1.0, maxDim / Math.max(w, h));
+      const nw = Math.max(64, Math.round((w * sc) / 2) * 2);
+      const nh = Math.max(64, Math.round((h * sc) / 2) * 2);
+      const outCv = document.createElement('canvas');
+      outCv.width = nw;
+      outCv.height = nh;
+      const outCtx = outCv.getContext('2d', { willReadFrequently: true });
+      outCtx.drawImage(img, 0, 0, nw, nh);
+      const outImg = outCtx.getImageData(0, 0, nw, nh);
+      const d = outImg.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const luma = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        const alpha01 = clamp01((luma - 22.0) / 188.0);
+        const softAlpha = Math.pow(alpha01, 1.15);
+        d[i] = 248;
+        d[i + 1] = 251;
+        d[i + 2] = 255;
+        d[i + 3] = Math.round(softAlpha * 238);
+      }
+      outCtx.putImageData(outImg, 0, 0);
+      tex.image = outCv;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      result.convertedToCloudAlpha = true;
+    }
+  } catch (_) {}
+
+  return result;
+}
+
 function createSharedGltfLoader() {
   const loader = new GLTFLoader();
   try {
@@ -2700,8 +2795,8 @@ async function attachExternalGlb({
       pool.sort((a, b) => b.diam - a.diam);
       const primary = pool[0];
 
-      // Hide any stray off-center object (e.g., an unnamed Moon mesh like Sphere.001!)
-      let keptMeshCount = 0;
+      // Collect concentric Earth/Cloud meshes (hiding any stray off-center Moon meshes)
+      const concentricKept = [];
       for (let i = 0; i < meshStats.length; i++) {
         const ms = meshStats[i];
         const distFromEarth = ms.center.distanceTo(primary.center);
@@ -2709,54 +2804,104 @@ async function attachExternalGlb({
           ms.node.visible = false;
           continue;
         }
-        keptMeshCount += 1;
+        concentricKept.push(ms);
+      }
+
+      if (concentricKept.length === 0) return null;
+
+      // Sort concentric shells smallest -> largest:
+      //   • Innermost core sphere = true Earth Surface
+      //   • Any slightly larger outer shell (1.0015x..1.08x) = Cloud Layer (even if unnamed!)
+      concentricKept.sort((a, b) => a.diam - b.diam);
+      const innerSurface = concentricKept[0];
+      let hasColoredEarthSurface = false;
+
+      for (let i = 0; i < concentricKept.length; i++) {
+        const ms = concentricKept[i];
         ms.node.frustumCulled = false;
+
+        const isOuterConcentricShell =
+          concentricKept.length >= 2 && ms.diam > innerSurface.diam * 1.0015;
+        let treatAsCloud = ms.isCloud || isOuterConcentricShell;
 
         const mats = Array.isArray(ms.node.material) ? ms.node.material : [ms.node.material];
         for (let k = 0; k < mats.length; k++) {
           const m = mats[k];
           if (!m) continue;
           m.fog = false;
+
+          const probe = inspectEarthTextureAndFixCloudAlpha(m.map, treatAsCloud, isMobile);
+          if (probe.convertedToCloudAlpha || (probe.isGrayscale && probe.hadOpaqueAlpha)) {
+            treatAsCloud = true;
+          }
+
           if (isMobile) {
             downscaleCanvasTexIfMobile(m.map, 2048);
             downscaleCanvasTexIfMobile(m.normalMap, 1024);
             downscaleCanvasTexIfMobile(m.roughnessMap, 1024);
             downscaleCanvasTexIfMobile(m.emissiveMap, 1024);
           }
-          if (ms.isCloud) {
+
+          if (treatAsCloud) {
             m.transparent = true;
             m.depthWrite = false;
+            m.opacity = probe.convertedToCloudAlpha ? 0.90 : 0.78;
+            if (!probe.convertedToCloudAlpha && probe.hadOpaqueAlpha) {
+              // Fallback if CORS/bitmap prevented canvas pixel rewrite: Additive clears black!
+              m.blending = THREE.AdditiveBlending;
+            }
+            if ('roughness' in m) m.roughness = 0.94;
+            if ('metalness' in m) m.metalness = 0.0;
+            if (m.emissiveMap) m.emissiveMap = null;
+            if (m.emissive) m.emissive.setHex(0x1e293b);
+            if ('emissiveIntensity' in m) m.emissiveIntensity = 0.22;
+            ms.node.renderOrder = 2;
           } else {
-            // Subtle Earth-shine fill on night/terminator side so continents stay vivid
+            if (!probe.isGrayscale && m.map) {
+              hasColoredEarthSurface = true;
+            }
+            m.transparent = false;
+            m.depthWrite = true;
+            if ('roughness' in m) m.roughness = Math.max(0.42, m.roughness || 0.65);
+            if ('metalness' in m) m.metalness = Math.min(0.15, m.metalness || 0.06);
+            // Rich daylight + blue Earth-shine fill so oceans & continents stay vibrant 360°
             if (m.map && !m.emissiveMap) {
               m.emissiveMap = m.map;
-              m.emissive = new THREE.Color(0x2d4e78);
-              m.emissiveIntensity = 0.24;
+              m.emissive = new THREE.Color(0x4b7cb8);
+              m.emissiveIntensity = 0.34;
             }
           }
           m.needsUpdate = true;
         }
       }
 
-      if (keptMeshCount === 0) return null;
-
-      const sc = targetSize / primary.diam;
+      // Scale strictly to the inner Earth surface diameter (or primary if cloud-only)
+      const refEarth = hasColoredEarthSurface ? innerSurface : concentricKept[0];
+      const sc = (hasColoredEarthSurface ? targetSize : targetSize * 1.007) / refEarth.diam;
       const wrapper = new THREE.Group();
       root.scale.setScalar(sc);
       root.position.set(
-        -primary.center.x * sc,
-        -primary.center.y * sc,
-        -primary.center.z * sc
+        -refEarth.center.x * sc,
+        -refEarth.center.y * sc,
+        -refEarth.center.z * sc
       );
       wrapper.rotation.set(rotX, rotY, rotZ);
       wrapper.add(root);
       hostGroup.add(wrapper);
 
+      // If the GLB contains a true colored Earth surface, hide both procedural fallbacks.
+      // If the GLB only had a grayscale cloud shell, keep our vivid Blue Marble `earthMesh`
+      // visible underneath and float the crisp 8K GLB clouds right on top!
       if (Array.isArray(fallbackObj)) {
-        fallbackObj.forEach((f) => {
-          if (f) f.visible = false;
-        });
-      } else if (fallbackObj) {
+        if (hasColoredEarthSurface) {
+          fallbackObj.forEach((f) => {
+            if (f) f.visible = false;
+          });
+        } else {
+          if (fallbackObj[0]) fallbackObj[0].visible = true;
+          if (fallbackObj[1]) fallbackObj[1].visible = false;
+        }
+      } else if (fallbackObj && hasColoredEarthSurface) {
         fallbackObj.visible = false;
       }
       if (typeof onAttached === 'function') onAttached(wrapper);
