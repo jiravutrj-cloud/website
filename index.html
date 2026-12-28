@@ -65,14 +65,30 @@
 
     /* Dynamic IMAX Aspect Ratio Shift (2.39:1 Anamorphic -> 1.90:1 Full Frame on Peak Scenes & Portals) */
     .cinema-bar {
-      transition: transform 1.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+      transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
       will-change: transform;
+    }
+    .cinema-bar.top {
+      top: 0 !important;
+      bottom: auto !important;
+    }
+    .cinema-bar.bot,
+    .cinema-bar.bottom {
+      bottom: 0 !important;
+      top: auto !important;
     }
     body.imax-expanded .cinema-bar.top {
       transform: translateY(-100%) !important;
     }
+    body.imax-expanded .cinema-bar.bot,
     body.imax-expanded .cinema-bar.bottom {
       transform: translateY(100%) !important;
+    }
+    body.cinema-active.letterbox-on.imax-expanded .top-hud {
+      top: 0 !important;
+    }
+    body.cinema-active.letterbox-on.imax-expanded .lens-telemetry {
+      bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
     }
     @media (max-width: 820px), (orientation: portrait) {
       .cinema-bar {
@@ -170,12 +186,12 @@
   <!-- Fullscreen WebGPU 3D Stage Host -->
   <div id="stageHost" aria-label="Organ Cloud 2.0 3D WebGPU Stage"></div>
 
-  <!-- Anamorphic IMAX 2.39:1 Letterbox Bars -->
+  <!-- Anamorphic IMAX 2.39:1 Letterbox Bars (matched .bot + .bottom so lower bar anchors strictly to bottom: 0) -->
   <div class="cinema-bar top" aria-hidden="true"></div>
-  <div class="cinema-bar bottom" aria-hidden="true"></div>
+  <div class="cinema-bar bot bottom" aria-hidden="true"></div>
 
   <!-- Top Cinema HUD -->
-  <header class="top-hud fixed top-4 left-4 right-4 sm:top-6 sm:left-6 sm:right-6 z-50 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+  <header class="top-hud z-50 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
     <div class="pointer-events-auto flex flex-col">
       <div class="brand-title-line font-imax text-sm sm:text-base font-bold tracking-[0.18em] text-white">
         ORGAN <span class="text-sky-300">CLOUD</span> 2.0
