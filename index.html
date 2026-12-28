@@ -24,8 +24,8 @@
   <!-- 2. Tailwind CSS Runtime -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:79) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1240" />
+  <!-- 3. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:80) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-1255" />
 
   <!-- 4. IMAX 70mm Dynamic Ratio Shift, Clean Subtitles & Zero-Overlap Overrides -->
   <style>
@@ -399,14 +399,14 @@
     <span id="cinemaToastText"></span>
   </div>
 
-  <!-- 6. Pre-Boot Runtime Flags, Permanent Sheets API, 3D .GLB Assets & Watchdog Guard (BUILD 19:79) -->
+  <!-- 6. Pre-Boot Runtime Flags, Permanent Sheets API, 3D .GLB Assets & Watchdog Guard (BUILD 19:80) -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-1240';
+      var CACHE_VER = '20261228-1255';
       var MAIN_URL = './src/main.js?v=' + CACHE_VER;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-5layer-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:79';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:80';
       window.__COERJ_MAIN_BOOTED = false;
 
       // Detect real deployed HTTP(S) host vs local file/preview sandbox
@@ -493,7 +493,7 @@
           'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.88);backdrop-filter:blur(12px);';
         notice.innerHTML =
           '<div class="engine-fatal-card space-y-4" style="max-width:500px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;">' +
-          '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;">ORGAN CLOUD 2.0 • PRE-BOOT GUARD (BUILD 19:79)</div>' +
+          '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;">ORGAN CLOUD 2.0 • PRE-BOOT GUARD (BUILD 19:80)</div>' +
           '<h2 style="font-size:19px;font-weight:600;margin:0;color:#fff;">ไม่สามารถเริ่มระบบ 3 มิติในหน้าต่างนี้ได้</h2>' +
           '<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0;">กรุณาตรวจสอบว่าอัปโหลดโฟลเดอร์ <code>src/</code> ครบทุกไฟล์ หรือคลิกเข้าสู่หน้า Website หลักได้ทันทีค่ะ</p>' +
           '<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.42);border-radius:10px;padding:10px 12px;word-break:break-word;">' +
@@ -509,7 +509,7 @@
       // Watchdog triggers only if src/main.js fails to start within 12 seconds
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
-          showPrebootFallback('Timeout loading ' + MAIN_URL + ' (expected BUILD 19:79)');
+          showPrebootFallback('Timeout loading ' + MAIN_URL + ' (expected BUILD 19:80)');
         }
       }, 12000);
     })();
