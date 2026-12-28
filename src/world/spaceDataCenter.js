@@ -1063,7 +1063,8 @@ async function tryAttachOptionalGlbAssets({
   galaxyHost = null,
   orbitingHosts = [],
   isMobile = false,
-  isDisposedFn = () => false
+  isDisposedFn = () => false,
+  onModelAttached = null
 }) {
   const cfg = typeof window !== 'undefined' ? window.__COERJ_GLB_ASSETS : null;
   if (!cfg || typeof cfg !== 'object') return;
@@ -1200,6 +1201,9 @@ async function tryAttachOptionalGlbAssets({
     });
 
     host.add(wrapper);
+    if (typeof onModelAttached === 'function') {
+      try { onModelAttached(wrapper); } catch (_) {}
+    }
   };
 
   // Start ALL unique .glb network downloads in parallel right at boot (while user is on Pearl GO Gate!)
@@ -1319,7 +1323,7 @@ async function tryAttachOptionalGlbAssets({
 // ============================================================================
 // 6. MAIN SPACE DATA CENTER & FSO TELECOM WORLD FACTORY
 // ============================================================================
-export function createSpaceDataCenter({ scene, glowTex, state }) {
+export function createSpaceDataCenter({ scene, glowTex, state, onModelAttached = null }) {
   void state;
   let disposed = false;
   const isMobile =
@@ -1558,7 +1562,7 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     starDummy.scale.setScalar(0.38 + Math.pow(spaceHash2D(i, 6.2), 2.1) * 1.80);
     starDummy.updateMatrix();
     starInst.setMatrixAt(i, starDummy.matrix);
-  }
+  starInst.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   starInst.instanceMatrix.needsUpdate = true;
   spaceGroup.add(starInst);
 
@@ -1728,7 +1732,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     galaxyHost: realGalaxyGlbHost,
     orbitingHosts: orbitingSats.map((os) => os.satNode),
     isMobile,
-    isDisposedFn: () => disposed
+    isDisposedFn: () => disposed,
+    onModelAttached
   });
 
   // Pre-allocated scratch vectors
@@ -1804,8 +1809,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
     const retPow = clamp01(returnBeamPower);
     const camY = cameraPos ? cameraPos.y : 25.0;
 
-    groundGroup.visible = true;
-    spaceGroup.visible = true;
+    groundGroup.visible = sf > 0.008;
+    spaceGroup.visible = sf > 0.008;
     groundGroup.scale.setScalar(sf > 0.008 ? 1.0 : 0.0001);
     spaceGroup.scale.setScalar(sf > 0.008 ? 1.0 : 0.0001);
 
@@ -1907,8 +1912,8 @@ export function createSpaceDataCenter({ scene, glowTex, state }) {
   }
 
   function updateCinema() {
-    spaceGroup.visible = true;
-    groundGroup.visible = true;
+    spaceGroup.visible = false;
+    groundGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
     groundGroup.scale.setScalar(0.0001);
     currentSunGlare = 0.0;
