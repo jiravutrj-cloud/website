@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:00 (?v=20261228-2320)
+ * Build   : BUILD 20:01 (?v=20261228-2330)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -23,8 +23,17 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:00';
-const MODULE_CACHE_VER = '?v=20261228-2320';
+const BUILD_TAG = 'BUILD 20:01';
+const _urlModuleBust = (() => {
+  try {
+    const sp = new URLSearchParams(window.location.search || '');
+    const cb = sp.get('_cb') || sp.get('v') || '';
+    return cb ? `&cb=${encodeURIComponent(cb)}` : '';
+  } catch (_) {
+    return '';
+  }
+})();
+const MODULE_CACHE_VER = `?v=20261228-2330${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 
 // Signal immediately to index.html watchdog that main.js began executing
