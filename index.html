@@ -8,12 +8,17 @@
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — 100% Complete Full Shell, Import Map & HUD)
-    Build   : BUILD 19:98 (?v=20261228-2255)
+    Build   : BUILD 19:99 (?v=20261228-2310)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
-              2. Three.js r172 WebGPU Import Map + Tailwind & Cinema Fonts
-              3. Asset Manifest locked to 770m Earth (ZERO Moon / ZERO Galaxy)
+              2. Exact Case-Sensitive NASA .GLB Filenames matching /assets/:
+                 • earth_8k.glb (770m Primary Earth — ZERO Moon / ZERO Galaxy)
+                 • ogs-observatory.glb (ogsRotY: -1.52)
+                 • Tracking and Data Relay Satellites (TDRS) (D).glb (Nadir RotX)
+                 • gateway-core.glb, GOES-R.glb, Landsat 8.glb
+              3. Restored Apple VisionOS Liquid-Glass 2-Column Portal Showcase
+                 (.portal-shell-2026: #portalIndexCol + #liquidCard2026 + #portalIpModal)
               4. Continuous Master BGM (./src/audio/leberch-space-626368.mp3)
-              5. Restored Original 3-Card Liquid-Glass Spatial Portals + Anti-Overlap Subtitles
+              5. Anti-Overlap Subtitles + Live Pre-Boot Error Boundary
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta
@@ -27,11 +32,11 @@
   />
   <title>ORGAN CLOUD 2.0 • Rajavithi Hospital COE</title>
 
-  <!-- 1. Typography: Prompt (Thai), Montserrat (IMAX Display), JetBrains Mono (Telemetry) -->
+  <!-- 1. Typography: Anuphan (Thai), Montserrat (IMAX Display), Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@300;400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -50,10 +55,10 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:98) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2255" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 19:99) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261228-2310" />
 
-  <!-- 5. Critical Inline Layout, IMAX Letterbox, Portals & Mobile Safety Styles -->
+  <!-- 5. Critical Inline Layout, IMAX Letterbox, Apple VisionOS Liquid-Glass Portals & Mobile Safety -->
   <style>
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
@@ -75,13 +80,14 @@
       overflow: hidden;
       background-color: #040914;
       color: #f8fafc;
-      font-family: 'Prompt', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Anuphan', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       user-select: none;
     }
 
-    .font-display {
-      font-family: 'Montserrat', 'Prompt', sans-serif;
+    .font-display,
+    .font-imax {
+      font-family: 'Montserrat', 'Anuphan', sans-serif;
     }
 
     .font-mono-clean {
@@ -143,7 +149,7 @@
       transform: translateY(102%);
     }
 
-    /* Atmospheric Overlays (Day Scrim, Blizzard Whiteout, Diamond Impact Flash) */
+    /* Atmospheric Screen Overlays */
     #dayScrim,
     #whiteoutOverlay,
     #cutFlashOverlay {
@@ -195,8 +201,8 @@
       max-width: 440px;
       border-radius: 30px;
       padding: 24px 22px 18px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid rgba(255, 255, 255, 0.94);
       box-shadow:
         0 28px 64px -22px rgba(15, 23, 42, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -260,7 +266,7 @@
       transform: scale(1);
     }
 
-    /* Cinema HUD (Top Skip & Bottom Telemetry / Controls) */
+    /* Active Cinema HUD */
     #cinemaHud {
       position: fixed;
       inset: 0;
@@ -320,115 +326,279 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Lift subtitles cleanly above the Diamond Heart when final 3-card portals open (ZERO overlap!) */
+    /* Lift subtitles cleanly to top when VisionOS portals open (ZERO overlap!) */
     body.portals-active #cinemaSubtitleBar {
       bottom: auto;
       top: calc(54px + var(--safe-top));
     }
 
-    /* Spatial Portals Final Interactive Overlay (Restored Original 3-Card Liquid-Glass Design) */
-    #portalOverlay {
+    /* ========================================================================
+       SCENE 07: RESTORED APPLE VISIONOS LIQUID-GLASS 3-PORTAL SHOWCASE (2026)
+       Uses .portal-shell-2026 (#portalIndexCol + #liquidCard2026) from BUILD 19:69
+       with built-in glass polish & responsive mobile layout
+    ======================================================================== */
+    #portalsOverlay {
       position: fixed;
       inset: 0;
       z-index: 30;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
       align-items: center;
-      padding: calc(20px + var(--safe-top)) 16px calc(62px + var(--safe-bottom));
-      pointer-events: none;
+      justify-content: flex-end;
+      padding: calc(18px + var(--safe-top)) 16px calc(54px + var(--safe-bottom));
       opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       transform: translateY(18px);
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.78s ease;
     }
 
-    #portalOverlay.interactive {
-      pointer-events: auto;
+    #portalsOverlay.interactive {
       opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
       transform: translateY(0);
     }
 
-    .portal-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      width: min(94vw, 880px);
+    .portal-shell-2026 {
+      width: 100%;
+      max-width: 960px;
       margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(230px, 285px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
     }
 
-    @media (max-width: 768px) {
-      .portal-grid {
-        grid-template-columns: 1fr;
-        max-width: 400px;
-        gap: 10px;
-      }
+    .portal-index-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .portal-card {
+    .portal-idx-btn {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 24, 48, 0.56) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow:
+        0 14px 32px -18px rgba(2, 8, 23, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: rgba(241, 245, 249, 0.86);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.26s ease,
+        background 0.26s ease,
+        box-shadow 0.26s ease;
+    }
+
+    .portal-idx-btn:hover {
+      transform: translateX(4px);
+      border-color: rgba(186, 230, 253, 0.48);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.17) 0%, rgba(14, 34, 68, 0.66) 100%);
+      color: #ffffff;
+    }
+
+    .portal-idx-btn.is-active {
+      transform: translateX(6px);
+      border-color: rgba(125, 211, 252, 0.82);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(14, 46, 92, 0.76) 100%);
+      box-shadow:
+        0 20px 44px -16px rgba(14, 165, 233, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      color: #ffffff;
+    }
+
+    .portal-idx-btn.is-active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 16%;
+      bottom: 16%;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--portal-accent, #38bdf8);
+      box-shadow: 0 0 12px var(--portal-accent, #38bdf8);
+    }
+
+    #liquidCard2026 {
       position: relative;
       overflow: hidden;
+      border-radius: 30px;
+      padding: 26px 28px 24px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(15, 34, 68, 0.58) 46%,
+        rgba(6, 16, 36, 0.76) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      backdrop-filter: blur(28px) saturate(175%);
+      -webkit-backdrop-filter: blur(28px) saturate(175%);
+      box-shadow:
+        0 32px 72px -22px rgba(2, 8, 23, 0.82),
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.16);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      padding: 20px 20px 18px;
-      border-radius: 24px;
-      text-decoration: none;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(12, 27, 54, 0.62) 48%, rgba(6, 16, 36, 0.78) 100%);
-      border: 1px solid rgba(186, 230, 253, 0.30);
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
-      box-shadow:
-        0 20px 44px -18px rgba(2, 8, 23, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.38);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
-    .portal-card::before {
+    #liquidCard2026::before {
       content: '';
       position: absolute;
       inset: 0 0 auto 0;
       height: 2px;
       background: linear-gradient(90deg, transparent 0%, var(--portal-accent, #38bdf8) 50%, transparent 100%);
-      opacity: 0.75;
-      transition: opacity 0.28s ease;
+      opacity: 0.92;
     }
 
-    .portal-card:hover,
-    .portal-card.focused {
-      transform: translateY(-6px);
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(15, 38, 76, 0.72) 50%, rgba(8, 22, 48, 0.86) 100%);
-      border-color: rgba(125, 211, 252, 0.78);
-      box-shadow:
-        0 26px 52px -16px rgba(14, 165, 233, 0.38),
-        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    #liquidCardBody {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      height: 100%;
     }
 
-    .portal-card:hover::before,
-    .portal-card.focused::before {
-      opacity: 1;
-    }
-
-    .portal-cta-pill {
+    .liquid-cta-primary {
       display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: 8px 14px;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 24px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(186, 230, 253, 0.24);
-      color: #e0f2fe;
-      font-size: 12px;
-      font-weight: 600;
-      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+      background: #ffffff;
+      color: #0b172a;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      box-shadow: 0 12px 30px -8px rgba(255, 255, 255, 0.42);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.22s ease;
     }
 
-    .portal-card:hover .portal-cta-pill,
-    .portal-card.focused .portal-cta-pill {
-      background: #ffffff;
-      border-color: #ffffff;
-      color: #0f172a;
+    .liquid-cta-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: #f0f9ff;
+      box-shadow: 0 18px 38px -10px rgba(125, 211, 252, 0.65);
+    }
+
+    .portal-footer-bar {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 4px 6px 0;
+    }
+
+    .portal-footer-copy {
+      font-size: 11px;
+      color: rgba(203, 213, 225, 0.76);
+    }
+
+    .portal-footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: rgba(224, 242, 254, 0.88);
+    }
+
+    .portal-link-btn {
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      color: rgba(224, 242, 254, 0.90);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .portal-link-btn:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      #portalsOverlay {
+        padding: calc(14px + var(--safe-top)) 12px calc(50px + var(--safe-bottom));
+      }
+      .portal-shell-2026 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .portal-index-col {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .portal-idx-btn {
+        padding: 10px 10px;
+        border-radius: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .portal-idx-btn:hover,
+      .portal-idx-btn.is-active {
+        transform: translateY(-2px);
+      }
+      .portal-idx-btn.is-active::before {
+        left: 16%;
+        right: 16%;
+        top: 0;
+        bottom: auto;
+        width: auto;
+        height: 3px;
+        border-radius: 0 0 4px 4px;
+      }
+      #liquidCard2026 {
+        padding: 18px 18px 16px;
+        border-radius: 24px;
+      }
+      .portal-footer-bar {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    /* Credits & Licenses Modal */
+    #portalIpModal {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(3, 8, 20, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    #portalIpModal.hidden {
+      display: none;
     }
 
     /* Toast Notification */
@@ -572,7 +742,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 19:98</span>
+        <span>BUILD 19:99</span>
       </div>
     </div>
   </div>
@@ -671,39 +841,37 @@
   <!-- 12. Bilingual Cinema Subtitle Bar -->
   <div id="cinemaSubtitleBar" aria-live="polite"></div>
 
-  <!-- 13. Final Interactive Spatial Portals Overlay (Original 3-Card Liquid-Glass Deck) -->
-  <div id="portalOverlay" aria-hidden="true">
-    <div class="w-full max-w-[880px] space-y-4">
-      <div class="text-center space-y-1">
-        <div class="font-mono-clean text-[10px] tracking-[0.28em] text-sky-300/90 uppercase">
-          ORGAN CLOUD 2.0 • SPATIAL PORTALS
+  <!-- 13. Scene 07: Restored Apple VisionOS Liquid-Glass 3-Portal Showcase -->
+  <main id="portalsOverlay" aria-hidden="true">
+    <div class="w-full max-w-[960px] flex flex-col gap-3.5 sm:gap-4">
+      <div class="portal-shell-2026">
+        <div id="portalIndexCol" class="portal-index-col"></div>
+        <div id="liquidCard2026">
+          <div id="liquidCardBody"></div>
         </div>
-        <h2
-          id="portalHeroTitle"
-          class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow"
-        >
-          เลือกเข้าสู่ประสบการณ์
-        </h2>
-        <p id="portalHeroSub" class="text-xs sm:text-sm text-sky-100/85">
-          หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต — ศูนย์ความเป็นเลิศฯ โรงพยาบาลราชวิถี
-        </p>
       </div>
 
-      <div id="portalCardsTrack" class="portal-grid"></div>
-
-      <div class="flex items-center justify-center pt-1">
-        <button
-          id="btnPortalReplay"
-          type="button"
-          class="px-4 py-2 rounded-full bg-slate-950/55 border border-sky-300/30 backdrop-blur-md text-sky-100/90 font-medium text-xs hover:bg-slate-900/80 hover:border-sky-300/60 transition"
-        >
-          ↺ รับชมภาพยนตร์อีกครั้ง
-        </button>
-      </div>
+      <footer class="portal-footer-bar">
+        <div id="portalFooterShort" class="portal-footer-copy">
+          © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
+        </div>
+        <div class="portal-footer-links">
+          <button id="btnReplayFlight" type="button" class="portal-link-btn">
+            ↺ ชมการเดินทางอีกครั้ง
+          </button>
+          <span class="opacity-45">•</span>
+          <button id="btnOpenIpModal" type="button" class="portal-link-btn">
+            © เครดิตและข้อกำหนดการใช้งาน
+          </button>
+        </div>
+      </footer>
     </div>
-  </div>
+  </main>
 
-  <!-- 14. Toggleable WebGPU Performance Diagnostics HUD (Press P or Click FPS) -->
+  <!-- 14. Credits & Licenses Modal -->
+  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="Credits and Licenses"></div>
+
+  <!-- 15. Toggleable WebGPU Performance Diagnostics HUD (Press P or Click FPS) -->
   <div
     id="gpuPerfHud"
     class="hidden fixed left-3 z-50 w-72 sm:w-80 rounded-2xl p-3 bg-slate-950/88 border border-sky-400/35 backdrop-blur-md text-[11px] font-mono-clean text-slate-200 shadow-2xl"
@@ -718,17 +886,17 @@
     <div id="gpuPerfHudBody" class="space-y-1 leading-snug">Initializing metrics...</div>
   </div>
 
-  <!-- 15. Toast & Fatal Engine Error Boundary Host -->
+  <!-- 16. Toast & Fatal Engine Error Boundary Host -->
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 16. Pre-Boot Runtime Flags, Asset Manifest (770m Earth, ZERO Moon/Galaxy) & Live Error Guard -->
+  <!-- 17. Pre-Boot Runtime Flags, Exact Case-Sensitive Asset Manifest & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261228-2255';
+      var CACHE_VER = '20261228-2310';
 
-      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:98';
+      window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth-visionos';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 19:99';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
@@ -742,22 +910,26 @@
         bgm: './src/audio/leberch-space-626368.mp3'
       };
 
-      // NASA & IMAX 3D GLB Asset Manifest (ZERO Moon, ZERO Galaxy — 770m Primary Earth Focus)
+      // Exact Case-Sensitive 3D .GLB Asset Manifest matching /assets/ on GitHub Pages
+      // (ZERO Moon, ZERO Galaxy — 770m Primary Earth Focus + Real NASA Fleet + OGS)
       window.__COERJ_GLB_ASSETS = {
         earth: './assets/earth_8k.glb?v=' + CACHE_VER,
         earthSize: 770.0,
         ogs: './assets/ogs-observatory.glb?v=' + CACHE_VER,
         ogsSize: 13.5,
         ogsRotY: -1.52,
-        gateway: './assets/tdrs.glb?v=' + CACHE_VER,
+        gateway: encodeURI('./assets/Tracking and Data Relay Satellites (TDRS) (D).glb') + '?v=' + CACHE_VER,
         gatewaySize: 22.0,
         gatewayRotX: 2.55,
         gatewayRotY: 0.0,
         dataCenter: './assets/gateway-core.glb?v=' + CACHE_VER,
         dataCenterSize: 42.0,
-        relay: './assets/goes-r.glb?v=' + CACHE_VER,
+        relay: './assets/GOES-R.glb?v=' + CACHE_VER,
         relaySize: 16.5,
-        orbiting: ['./assets/landsat-8.glb?v=' + CACHE_VER],
+        orbiting: [
+          './assets/GOES-R.glb?v=' + CACHE_VER,
+          encodeURI('./assets/Landsat 8.glb') + '?v=' + CACHE_VER
+        ],
         orbitingSize: 11.5
       };
 
@@ -774,7 +946,7 @@
           host.style.cssText =
             'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.90);backdrop-filter:blur(12px);';
           host.innerHTML =
-            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.32);color:#f8fafc;font-family:Prompt,Inter,sans-serif;">' +
+            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.32);color:#f8fafc;font-family:Anuphan,Inter,sans-serif;">' +
             '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • PRE-BOOT GUARD</div>' +
             '<h2 style="margin:0 0 8px;font-size:20px;font-weight:700;">ไม่สามารถโหลดเอนจิน 3 มิติได้</h2>' +
             '<p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;line-height:1.6;">ตรวจสอบว่าไฟล์ทั้งหมดในโฟลเดอร์ <code>src/</code> และ <code>assets/</code> ถูกอัปโหลดครบถ้วน หรือกดเข้าสู่หน้าเว็บไซต์หลักได้ทันทีค่ะ</p>' +
@@ -801,7 +973,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:98 | pre-boot error] ' +
+            '[BUILD 19:99 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -811,7 +983,7 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:98 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 19:99 | pre-boot promise] ' + msg);
         }
       });
 
@@ -819,7 +991,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 19:98 | watchdog] ./src/main.js?v=' +
+            '[BUILD 19:99 | watchdog] ./src/main.js?v=' +
               CACHE_VER +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -828,11 +1000,11 @@
     })();
   </script>
 
-  <!-- 17. Master WebGPU Ultra Orchestrator Module (BUILD 19:98) -->
+  <!-- 18. Master WebGPU Ultra Orchestrator Module (BUILD 19:99) -->
   <script
     type="module"
-    src="./src/main.js?v=20261228-2255"
-    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2255 ไม่สำเร็จ')"
+    src="./src/main.js?v=20261228-2310"
+    onerror="window.__COERJ_REPORT_BOOT_ERR && window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ./src/main.js?v=20261228-2310 ไม่สำเร็จ')"
   ></script>
 </body>
 </html>
