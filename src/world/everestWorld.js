@@ -2840,7 +2840,10 @@ export function createEverestWorld({ scene, glowTex, state }) {
   // 10E. PUBLIC LIFECYCLE CONTROLLERS (100% API-COMPATIBLE WITH main.js)
   // --------------------------------------------------------------------------
   function syncResponsiveScale(aspect) {
-    responsiveTitleScale = aspect < 0.95 ? Math.max(0.58, Math.min(0.94, aspect * 1.12)) : 1.0;
+    // Portrait smartphones (aspect ~0.45) need tighter scale so wide words like ANATOMY &
+    // ORGAN CLOUD 2.0 + layer subtitles stay 100% inside the viewport with crisp margins
+    responsiveTitleScale =
+      aspect < 0.95 ? Math.max(0.36, Math.min(0.92, aspect * 0.84)) : 1.0;
   }
 
   function updatePaperPrologue({ dt, t, prologueData, cameraPos }) {
