@@ -897,12 +897,23 @@ export function createAeroDrone({ scene }) {
   let currentPower = 0.0;
   let currentPropBlend = 0.0;
 
+  // Reusable zero-GC telemetry return object
+  const _telemScratch = {
+    bank: 0.0,
+    pitch: 0.0,
+    jetPower: 0.0,
+    propBlend: 0.0,
+    airbrakeDeploy: 0.0,
+    position: droneRig.position,
+    quaternion: droneRig.quaternion
+  };
+
   // --------------------------------------------------------------------------
   // 3E. INTERNAL ANIMATION & 5-LAYER ATMOSPHERIC VISUAL UPDATE HELPERS
   // --------------------------------------------------------------------------
   function syncVolumetricCamera(camPos) {
-    if (!volWakeMesh || !camPos || uCometPower.value <= 0.01) return;
-    droneRig.updateMatrixWorld(true);
+    if (!volWakeMesh || !camPos || !droneRig.visible || uCometPower.value <= 0.01) return;
+    droneRig.updateMatrixWorld(false);
     volWakeMesh.worldToLocal(tmpCamLocal.copy(camPos));
     uCometCamLocal.value.copy(tmpCamLocal);
   }
@@ -1126,9 +1137,11 @@ export function createAeroDrone({ scene }) {
     void idlePose;
     void chargeProgress;
     void camPos;
+    droneRig.visible = false;
     droneRig.scale.setScalar(0.0001);
     beamPointLight.intensity = 0.0;
     for (let rc = 0; rc < cloudRushPlanes.length; rc++) {
+      cloudRushPlanes[rc].visible = false;
       cloudRushPlanes[rc].scale.setScalar(0.0001);
     }
   }
@@ -1143,11 +1156,13 @@ export function createAeroDrone({ scene }) {
 
     // Stay hidden during Ground Fiber -> AO/PAT -> FSO Uplink -> OISL stages
     if (retPow <= 0.02) {
+      droneRig.visible = false;
       droneRig.scale.setScalar(0.0001);
       beamPointLight.intensity = 0.0;
       uCometPower.value = 0.0;
       updateTrailPool({ dt, spawnActive: false, spawnInterval: 0.35, camPos });
       for (let rc = 0; rc < cloudRushPlanes.length; rc++) {
+        cloudRushPlanes[rc].visible = false;
         cloudRushPlanes[rc].scale.setScalar(0.0001);
       }
       return;
@@ -1157,6 +1172,7 @@ export function createAeroDrone({ scene }) {
     // with only a subtle optical ignition warmth (full real-fire ignites in Layer 3 Mesosphere!)
     const vacuumLaunchShimmer = clamp01(heat * 0.35);
 
+    droneRig.visible = true;
     droneRig.scale.setScalar(0.84 + retPow * 0.24);
     droneRig.position.copy(takeoffData.dronePos);
 
@@ -1236,6 +1252,7 @@ export function createAeroDrone({ scene }) {
   }) {
     const visFactor = showFlyingDrone ? clamp01(droneVisibleFactor) : 0.0;
     if (visFactor <= 0.005 || droneScaleTarget <= 0.005) {
+      droneRig.visible = false;
       droneRig.scale.setScalar(0.0001);
       beamPointLight.intensity = 0.0;
       uCometPower.value = 0.0;
@@ -1243,8 +1260,7 @@ export function createAeroDrone({ scene }) {
       updateTrailPool({ dt, spawnActive: false, spawnInterval: 0.25, camPos });
       return;
     }
-
-    const pC = clamp01(p);
+    droneRig.visible = true;
     // Compute 5-Layer physical envelopes automatically if caller does not pass them
     const thMix =
       thermoAurora !== null
@@ -1272,16 +1288,17 @@ export function createAeroDrone({ scene }) {
     const targetBank = Math.max(-0.32, Math.min(0.32, -rawTurn * 0.14));
     const targetPitch = activeShot === 'impact' ? 0.14 : 0.04 + Math.min(0.06, scrollVel * 1.1);
     smoothBank += (targetBank - smoothBank) * (1.0 - Math.exp(-dt * 5.8));
-    smoothPitch += (targetPitch - smoothPitch) * (1.0 - Math.exp(-dt * 5.8));
-
-    droneRig.position.copy(smoothPos);
-    alignDummy.position.copy(smoothPos);
-    alignDummy.lookAt(smoothLook);
-    if (jumpReset) {
-      droneRig.quaternion.copy(alignDummy.quaternion);
-    } else {
-      droneRig.quaternion.slerp(alignDummy.quaternion, 1.0 - Math.exp(-dt * 10.0));
-    }
+  function getTelemetryState(outObj = null) {
+    const target = outObj || _telemScratch;
+    target.bank = smoothBank;
+    target.pitch = smoothPitch;
+    target.jetPower = currentPower;
+    target.propBlend = currentPropBlend;
+    target.airbrakeDeploy = 0.0;
+    target.position = droneRig.position;
+    target.quaternion = droneRig.quaternion;
+    return target;
+  }
 
     // Slight thermal expansion during Mesospheric Real-Fire & energy surge right before Diamond Impact!
     const layerScale =
