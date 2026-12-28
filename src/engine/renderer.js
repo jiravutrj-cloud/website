@@ -30,7 +30,11 @@ import {
   dot,
   length,
   smoothstep,
-  max
+  max,
+  sin,
+  fract,
+  clamp,
+  pow
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { QUALITY_PROFILES } from '../config.js';
@@ -533,6 +537,9 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   const uWarmGrade = uniform(1.0);
   const uAuroraGrade = uniform(0.0);
   const uDarkFactor = uniform(0.0);
+  const uPostTime = uniform(0.0);
+  const uAberration = uniform(0.0);
+  const uMacroDof = uniform(0.0);
 
   if (!isMobileDevice && isWebGPU && activeSpec.enableBloom) {
     try {
@@ -547,7 +554,14 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         activeSpec.bloomThreshold
       );
 
-      const combined = sceneColor.rgb.add(bloomPass.rgb);
+      const pUv = uv();
+      const centeredUv = pUv.sub(vec2(0.5, 0.5)).mul(vec2(1.14, 1.0));
+      const edgeDist = length(centeredUv);
+      const edgeMask = smoothstep(0.28, 0.92, edgeDist);
+
+      // Soft Macro Lens Perimeter Focus (blends subtle optical bokeh halo around outer frame during close-ups)
+      const dofOuterGlow = bloomPass.rgb.mul(edgeMask.mul(uMacroDof).mul(0.55));
+      const combined = sceneColor.rgb.add(bloomPass.rgb).add(dofOuterGlow);
       const luma = dot(combined, vec3(0.2126, 0.7152, 0.0722));
       const vibrant = mix(vec3(luma), combined, float(1.10));
 
@@ -559,17 +573,35 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
       let graded = vibrant.mul(actTint);
 
       graded = graded.add(
-        vec3(-0.006, 0.014, 0.020).mul(uAuroraGrade).mul(float(1.0).sub(luma.clamp(0.0, 1.0)))
+        vec3(-0.006, 0.014, 0.020).mul(uAuroraGrade).mul(float(1.0).sub(clamp(luma, 0.0, 1.0)))
       );
+
+      // Speed-Ramp & Mesosphere Edge Spectral Halation / Chromatic Fringe (zero extra texture fetch overhead!)
+      const fringePow = edgeMask.mul(edgeMask).mul(uAberration);
+      const radialDirX = clamp(pUv.x.sub(0.5).mul(2.0), -1.0, 1.0);
+      const chromaShift = vec3(
+        radialDirX.mul(0.055),
+        float(-0.010),
+        radialDirX.negate().mul(0.065)
+      ).mul(fringePow).mul(float(0.35).add(clamp(luma, 0.0, 1.4)));
+      graded = graded.add(chromaShift);
 
       const safeCol = max(vec3(0.0), graded);
       const softRoll = safeCol.div(
         vec3(1.0).add(max(safeCol.sub(vec3(0.86)), vec3(0.0)).mul(0.42))
       );
 
-      const centeredUv = uv().sub(vec2(0.5, 0.5)).mul(vec2(1.14, 1.0));
-      const vig = float(1.0).sub(smoothstep(0.56, 1.28, length(centeredUv)));
-      const finalRgb = softRoll.mul(mix(float(0.84), float(1.0), vig));
+      const vig = float(1.0).sub(smoothstep(0.56, 1.28, edgeDist));
+      let finalRgb = softRoll.mul(mix(float(0.84), float(1.0), vig));
+
+      // IMAX 70mm Organic Micro Film Grain (1.6% fine grain eliminates 8-bit sky banding!)
+      const grainSeed = dot(
+        pUv.add(vec2(fract(uPostTime.mul(0.73)), fract(uPostTime.mul(1.17)))),
+        vec2(12.9898, 78.233)
+      );
+      const filmGrain = fract(sin(grainSeed).mul(43758.5453)).sub(0.5);
+      const grainWeight = mix(float(0.018), float(0.011), clamp(luma, 0.0, 1.0));
+      finalRgb = max(vec3(0.0), finalRgb.add(vec3(filmGrain.mul(grainWeight))));
 
       postProcessing.outputNode = vec4(finalRgb, float(1.0));
     } catch (postErr) {
@@ -715,7 +747,15 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
   let lastRenderPerfMs = 0;
   let slowFrameStreak = 0;
 
-  function renderFrame({ darkFactor = 0.0, auroraEnv = 0.0, warmGrade = 1.0, spaceMode = 0.0 } = {}) {
+  function renderFrame({
+    darkFactor = 0.0,
+    auroraEnv = 0.0,
+    warmGrade = 1.0,
+    spaceMode = 0.0,
+    aberration = 0.0,
+    macroDof = 0.0,
+    timeSec = 0.0
+  } = {}) {
     const nowPerf = performance.now();
     if (lastRenderPerfMs > 0) {
       const frameMs = nowPerf - lastRenderPerfMs;
@@ -745,6 +785,9 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         uWarmGrade.value = warmGrade;
         uAuroraGrade.value = auroraEnv;
         uDarkFactor.value = darkFactor;
+        uPostTime.value = timeSec || nowPerf * 0.001;
+        uAberration.value = Math.max(0.0, Math.min(1.0, Number(aberration) || 0.0));
+        uMacroDof.value = Math.max(0.0, Math.min(1.0, Number(macroDof) || 0.0));
 
         const spc = Math.max(0.0, Math.min(1.0, spaceMode));
         // Selective HDR Bloom: high threshold keeps daylight snow & white hulls crisp while
@@ -752,7 +795,7 @@ export async function createWebGPUUltraEngine({ hostEl, state }) {
         bloomPass.threshold.value = 0.96 - darkFactor * 0.14 - spc * 0.04;
         bloomPass.strength.value = Math.min(
           0.46,
-          0.20 + spc * 0.14 + auroraEnv * 0.14 + darkFactor * 0.16
+          0.20 + spc * 0.14 + auroraEnv * 0.14 + darkFactor * 0.16 + uMacroDof.value * 0.06
         );
         postProcessing.render();
         return;
