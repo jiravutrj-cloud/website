@@ -1073,6 +1073,9 @@ export function createCameraDirector({
       smoother01((pC - 0.405) / 0.050) * (1.0 - smoother01((pC - 0.560) / 0.055));
     const tropoCloud =
       smoother01((pC - 0.535) / 0.055) * (1.0 - smoother01((pC - 0.695) / 0.045));
+    const tropoCloudBreach = smoother01((pC - 0.515) / 0.135);
+    const tropoCloudShock =
+      smoother01((pC - 0.555) / 0.045) * (1.0 - smoother01((pC - 0.625) / 0.055));
 
     let activeShot = 'diamond';
     if (pC < 0.615) {
@@ -1127,11 +1130,8 @@ export function createCameraDirector({
         );
         tmpV4.copy(DIAMOND_ANCHOR);
         tmpV1.lerp(tmpV3, impactLevelBlend);
-        tmpV2.lerp(tmpV4, impactLevelBlend);
-      }
-
-      baseGoalFov = 41.0 + mesospherePlasma * 3.8 - impactLevelBlend * 3.0;
-      camRollTarget = -sweepArc * 0.020;
+      baseGoalFov = 41.0 + mesospherePlasma * 3.8 + tropoCloudShock * 7.5 - impactLevelBlend * 3.0;
+      camRollTarget = -sweepArc * 0.020 - tropoCloudShock * 0.032;
 
       const fuseShrink = sineInOut01((pC - 0.688) / 0.022);
       droneScaleTarget = 1.0 * (1.0 - fuseShrink);
@@ -1142,9 +1142,12 @@ export function createCameraDirector({
         addCameraTrauma(0.76);
         if (typeof onHeartImpact === 'function') onHeartImpact();
       }
-      // Subtle 1,800°C Mesosphere atmospheric friction micro-vibration
+      // Subtle 1,800°C Mesosphere friction + Troposphere cloud-breach acoustic vibration
       if (mesospherePlasma > 0.15) {
         cameraTrauma = Math.max(cameraTrauma, mesospherePlasma * 0.40);
+      }
+      if (tropoCloudShock > 0.12) {
+        cameraTrauma = Math.max(cameraTrauma, tropoCloudShock * 0.42);
       }
     } else {
       // Macro Brilliant-Cut Diamond Heart Showcase (0.714..0.885) -> Scene 05 Portals (0.885..1.00)
@@ -1226,7 +1229,9 @@ export function createCameraDirector({
       thermoAurora,
       mesospherePlasma,
       stratoOzone,
-      tropoCloud
+      tropoCloud,
+      tropoCloudBreach,
+      tropoCloudShock
     };
   }
 
