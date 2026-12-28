@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 19:97 (?v=20261228-2225)
+ * Build   : BUILD 19:98 (?v=20261228-2255)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -22,8 +22,8 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 19:97';
-const MODULE_CACHE_VER = '?v=20261228-2225';
+const BUILD_TAG = 'BUILD 19:98';
+const MODULE_CACHE_VER = '?v=20261228-2255';
 const PAPER_PROLOGUE_DURATION = 10.6;
 
 // Signal immediately to index.html watchdog that main.js began executing
@@ -34,45 +34,37 @@ if (typeof window !== 'undefined') {
 const DEFAULT_PORTALS = [
   {
     id: 'website',
-    badge: 'PORTAL 01',
-    titleTh: 'เว็บไซต์หลัก',
+    badge: '01 • WEBSITE',
+    titleTh: 'Website หลัก',
     titleEn: 'Main Website',
-    descTh: 'ศูนย์รวมความรู้การรับบริจาคและปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี',
-    descEn: 'Rajavithi Hospital Organ Donation & Transplantation Hub',
+    descTh: 'ศูนย์รวมความรู้การรับบริจาคและปลูกถ่ายอวัยวะ กายวิภาค 3 มิติ ครบ 8 อวัยวะสำคัญ',
+    descEn: 'Rajavithi Organ Donation & Transplantation Hub with 3D Eight-Organ Anatomy',
     href: './website.html',
+    accentColor: '#38bdf8',
     accentHex: 0x38bdf8,
     ringHex: 0x2dd4bf
   },
   {
-    id: 'anatomy',
-    badge: 'PORTAL 02',
-    titleTh: 'กายวิภาค 3 มิติ',
-    titleEn: '3D Anatomy',
-    descTh: 'สำรวจโครงสร้าง 8 อวัยวะสำคัญแบบอินเทอร์แอกทีฟ 360°',
-    descEn: 'Interactive 360° Eight-Organ Medical Anatomy Explorer',
-    href: './website.html#anatomy',
+    id: 'ai-lab',
+    badge: '02 • E-LEARNING',
+    titleTh: 'AI Skill Lab',
+    titleEn: 'AI Skill Lab',
+    descTh: 'ระบบ e-Learning ฝึกทักษะการสื่อสารและจำลองสถานการณ์จริงทางคลินิกด้วย AI',
+    descEn: 'Interactive AI e-Learning Academy for Clinical Communication & Simulations',
+    href: './website.html#ai-skill-lab',
+    accentColor: '#2dd4bf',
     accentHex: 0x2dd4bf,
     ringHex: 0x38bdf8
   },
   {
-    id: 'ai-lab',
-    badge: 'PORTAL 03',
-    titleTh: 'AI Skill Lab',
-    titleEn: 'AI Skill Lab',
-    descTh: 'ระบบ e-Learning ฝึกทักษะสื่อสารและจำลองสถานการณ์ทางคลินิก',
-    descEn: 'Clinical Communication & Real-World AI Simulation Academy',
-    href: './website.html#ai-skill-lab',
-    accentHex: 0x60a5fa,
-    ringHex: 0x818cf8
-  },
-  {
     id: 'program',
-    badge: 'PORTAL 04',
-    titleTh: 'ประชุมวิชาการ',
+    badge: '03 • ACADEMIC',
+    titleTh: 'Program ประชุมวิชาการ',
     titleEn: 'Academic Program',
-    descTh: 'กำหนดการประชุมวิชาการและโครงการอบรมต่อเนื่องประจำปี 2027',
-    descEn: '2027 Annual Conferences & Continuing Medical Training',
+    descTh: 'ติดตามกำหนดการประชุมวิชาการและโครงการอบรมต่อเนื่องประจำปี 2027',
+    descEn: '2027 Annual Conferences, Symposia & Continuing Medical Training Schedule',
     href: './website.html#program',
+    accentColor: '#fbbf24',
     accentHex: 0xfbbf24,
     ringHex: 0x38bdf8
   }
@@ -542,28 +534,60 @@ function syncLanguageUi() {
 function renderPortalCards() {
   if (!domCache.portalCardsTrack) return;
   const isEn = state.lang === 'en';
-  const cardsHtml = portalCatalog
+
+  // Ensure original 3-card order (Website, AI Skill Lab, Program) with rich fallback descriptions
+  const list = portalCatalog.slice(0, 3);
+  const cardsHtml = list
     .map((p, idx) => {
-      const title = isEn ? (p.titleEn || p.title || p.id) : (p.titleTh || p.title || p.id);
-      const desc = isEn ? (p.descEn || p.desc || '') : (p.descTh || p.desc || '');
-      const href = p.href || p.url || './website.html';
+      const def = DEFAULT_PORTALS[idx] || DEFAULT_PORTALS[0];
+      const title = isEn
+        ? (p.titleEn || p.nameEn || p.title || def.titleEn)
+        : (p.titleTh || p.nameTh || p.title || def.titleTh);
+      const desc = isEn
+        ? (p.descEn || p.subtitleEn || p.subEn || p.descriptionEn || p.desc || p.subtitle || def.descEn)
+        : (p.descTh || p.subtitleTh || p.subTh || p.descriptionTh || p.desc || p.subtitle || def.descTh);
+      const badge = p.badge || p.tag || def.badge || `0${idx + 1} • PORTAL`;
+      const rawHref = p.href || p.url || def.href || './website.html';
+      const href =
+        rawHref.indexOf('?') === -1 && rawHref.indexOf('#') === -1
+          ? `${rawHref}?lang=${encodeURIComponent(state.lang)}`
+          : rawHref;
+      const accentCss =
+        p.accentColor ||
+        (typeof p.accentHex === 'number'
+          ? `#${p.accentHex.toString(16).padStart(6, '0')}`
+          : def.accentColor || '#38bdf8');
       const focusedCls = idx === state.activePortalIndex ? 'focused' : '';
+
       return `
         <a
           href="${href}"
           data-portal-idx="${idx}"
+          style="--portal-accent: ${accentCss};"
           class="portal-card ${focusedCls}"
         >
-          <div class="space-y-1.5">
-            <div class="font-mono-clean text-[10px] tracking-[0.22em] text-sky-300/90 uppercase">
-              ${p.badge || `PORTAL 0${idx + 1}`}
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-clean text-[10px] tracking-[0.22em] text-sky-300/95 uppercase">
+                ${badge}
+              </span>
+              <span
+                class="w-2 h-2 rounded-full shrink-0"
+                style="background:${accentCss};box-shadow:0 0 10px ${accentCss};"
+              ></span>
             </div>
-            <div class="font-display text-lg font-bold text-white">${title}</div>
-            <p class="text-xs text-slate-300/90 leading-relaxed">${desc}</p>
+            <div class="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
+              ${title}
+            </div>
+            <p class="text-xs text-slate-200/85 leading-relaxed">
+              ${desc}
+            </p>
           </div>
-          <div class="pt-2 flex items-center justify-between text-[11px] font-semibold text-sky-300">
-            <span>${isEn ? 'Enter Portal' : 'เข้าสู่ส่วนนี้'}</span>
-            <span>→</span>
+          <div class="pt-1">
+            <span class="portal-cta-pill">
+              <span>${isEn ? 'Enter Portal' : 'เปิดเข้าชม'}</span>
+              <span>→</span>
+            </span>
           </div>
         </a>
       `;
@@ -761,6 +785,7 @@ function updatePerfHudDom(nowMs) {
 function setPortalsInteractive(enabled) {
   if (uiCache.portalsInteractive === enabled) return;
   uiCache.portalsInteractive = enabled;
+  document.body.classList.toggle('portals-active', enabled);
   if (domCache.portalOverlay) {
     domCache.portalOverlay.classList.toggle('interactive', enabled);
     domCache.portalOverlay.setAttribute('aria-hidden', enabled ? 'false' : 'true');
