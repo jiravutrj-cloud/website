@@ -76,12 +76,12 @@ const RELAY_1_POS = new THREE.Vector3(-48.0, 166.0, 96.0);
 const RELAY_2_POS = new THREE.Vector3(45.0, 188.0, 92.0);
 const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 
-// Hero Sunlit Open-Space EVA Astronaut Position:
-//   • Floats off the front-right sunlit flank of Space Data Center facing the hull
-//   • Framed comfortably inside 16:9 viewport (helmet never clipped at top edge)
-//   • > 11.5m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
-const ASTRONAUT_BASE_POS = new THREE.Vector3(38.2, 165.4, 129.2);
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 164.8, 121.4);
+// Hero Sunlit Open-Space EVA Astronaut Position (Left-Front Flank):
+//   • Floats off the open front-left sunlit flank of Space Data Center facing the hull
+//   • Clear of the dark right-side solar wings & framed cleanly inside 16:9 viewport
+//   • > 15m clear of ALL 5 optical laser beams (all beams sit in z <= 119.4)
+const ASTRONAUT_BASE_POS = new THREE.Vector3(13.2, 167.2, 131.0);
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(20.8, 165.2, 121.4);
 // Exact yaw angle (+Z front -> DATA_CENTER_POS) so the astronaut faces Space Data Center
 const ASTRONAUT_FACE_DC_YAW = Math.atan2(
   DATA_CENTER_POS.x - ASTRONAUT_BASE_POS.x,
@@ -2206,12 +2206,12 @@ function buildEvaSafetyTether(segCount = 20) {
       waistClip.position.copy(waistPos);
 
       ctrl1.lerpVectors(anchorPos, waistPos, 0.34);
-      ctrl1.x += Math.sin(t * 0.55) * 0.72 + 0.65;
+      ctrl1.x += Math.sin(t * 0.55) * 0.72 - 0.65;
       ctrl1.y -= 1.35 + Math.cos(t * 0.48) * 0.38;
       ctrl1.z += Math.sin(t * 0.41) * 0.55 + 0.85;
 
       ctrl2.lerpVectors(anchorPos, waistPos, 0.68);
-      ctrl2.x += Math.cos(t * 0.51) * 0.62 + 0.40;
+      ctrl2.x += Math.cos(t * 0.51) * 0.62 - 0.40;
       ctrl2.y -= 0.95 + Math.sin(t * 0.44) * 0.34;
       ctrl2.z += Math.cos(t * 0.38) * 0.48 + 0.50;
 
@@ -2822,6 +2822,9 @@ export function createSpaceDataCenter({
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach((m) => {
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
+          if (isAstronaut && typeof m.envMapIntensity === 'number') {
+            m.envMapIntensity = Math.max(m.envMapIntensity, 1.45);
+          }
         });
       }
     });
@@ -3282,7 +3285,7 @@ export function createSpaceDataCenter({
       astronautPivot.rotation.set(
         0.62 + Math.sin(t * 0.27) * 0.10,
         liveFaceDcYaw + Math.sin(t * 0.17) * 0.11,
-        -0.32 + Math.cos(t * 0.22 + 0.5) * 0.12
+        0.26 + Math.cos(t * 0.22 + 0.5) * 0.12
       );
 
       tetherAnchorWorld.set(
