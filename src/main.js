@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:06 (?v=20261229-0830 — Ultra-Smooth Anti-Dizziness Camera)
+ * Build   : BUILD 20:07 (?v=20261229-0845 — Fix smoothPaperPitch + Ultra-Smooth Camera)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -23,7 +23,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:06';
+const BUILD_TAG = 'BUILD 20:07';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -33,7 +33,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-0830${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-0845${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1114,7 +1114,18 @@ function handleDiamondHeartImpact() {
 function stepFrame(nowMs) {
   if (isDisposed) return;
   rafId = requestAnimationFrame(stepFrame);
+  try {
+    stepFrameInner(nowMs);
+  } catch (frameErr) {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    reportFatalStage(`frame:${state.phase}`, frameErr);
+  }
+}
 
+function stepFrameInner(nowMs) {
   const rawDt = lastFrameMs > 0 ? (nowMs - lastFrameMs) * 0.001 : 0.016;
   lastFrameMs = nowMs;
   const clampedDt = Math.min(0.05, Math.max(0.001, Number.isFinite(rawDt) ? rawDt : 0.016));
