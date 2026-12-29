@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:20 (Hero Sunlit EVA Astronaut Positioning + Earthshine Suit
- *           Visibility + Seamless Concave Snow Skirts + Hard Sci-Fi HDR Lasers)
+ * Build   : BUILD 20:21 (Fix Earth 8K RGBA Alpha Cloud Mask + Feathery IMAX
+ *           Rayleigh Limb + Soft TSL Uplink Air Cone + Hero EVA Framing)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -76,12 +76,11 @@ const RELAY_2_POS = new THREE.Vector3(45.0, 188.0, 92.0);
 const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 
 // Hero Sunlit Open-Space EVA Astronaut Position:
-//   • Floats 22.2m off the upper-front-right sunlit flank of Space Data Center
-//   • Completely clear of the 42m station hull/solar arrays from ALL 360° angles
-//   • > 12.5m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
-//   • Passes ~14–18m from the 360° orbital camera for an unforgettable hero reveal!
-const ASTRONAUT_BASE_POS = new THREE.Vector3(39.8, 170.8, 131.6);
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 166.4, 121.8);
+//   • Floats 20.5m off the front-right sunlit flank of Space Data Center
+//   • Framed comfortably inside 16:9 viewport (helmet never clipped at top edge)
+//   • > 11.8m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
+const ASTRONAUT_BASE_POS = new THREE.Vector3(39.4, 168.4, 130.8);
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 166.2, 121.8);
 
 const ORBITAL_EARTH_SUN_DIR = UNIFIED_SUN_DIR.clone();
 
@@ -157,12 +156,19 @@ function probeTextureStats(tex) {
     const d = ctx.getImageData(0, 0, 16, 16).data;
     let minL = 255;
     let maxL = 0;
+    let minA = 255;
+    let maxA = 0;
     for (let i = 0; i < d.length; i += 4) {
       const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      const a = d[i + 3];
       if (l < minL) minL = l;
       if (l > maxL) maxL = l;
+      if (a < minA) minA = a;
+      if (a > maxA) maxA = a;
     }
-    return { minL, maxL, isBlankSolid: maxL - minL < 3.5 };
+    const hasAlphaMask = maxA - minA >= 8.0;
+    const isBlankSolid = !hasAlphaMask && maxL - minL < 3.5;
+    return { minL, maxL, minA, maxA, hasAlphaMask, isBlankSolid };
   } catch (_) {
     return null;
   }
@@ -494,18 +500,28 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis }) {
     const L = normalize(uSunDir);
     const cSample = texture(cloudTex, pUv);
     const micro = texture(detailTex, pUv.mul(18.0)).g;
-    const dens = clamp(cSample.r.mul(0.84).add(micro.mul(0.22)).sub(0.12), 0.0, 1.0);
+
+    // Supports BOTH RGBA alpha-masked white cloud PNGs (cSample.a carries cutouts)
+    // AND opaque grayscale cloud JPEGs (cSample.r carries cloud density, a = 1.0)
+    // — ZERO solid-white blanket over clear blue oceans!
+    const rawCloud = cSample.r.mul(cSample.a);
+    const dens = clamp(rawCloud.mul(float(0.88).add(micro.mul(0.24))), 0.0, 1.0);
+
     const ndl = max(float(0.0), dot(N, L));
     const dayLit = smoothstep(-0.16, 0.28, dot(N, L));
 
-    const cldCol = mix(vec3(0.08, 0.16, 0.30), vec3(0.98, 0.99, 1.02), dayLit.mul(0.72).add(ndl.mul(0.28)));
+    const cldCol = mix(
+      vec3(0.06, 0.14, 0.28),
+      vec3(0.98, 0.99, 1.02),
+      dayLit.mul(0.72).add(ndl.mul(0.28))
+    );
     const mat = new THREE.MeshBasicNodeMaterial({
       transparent: true,
       depthWrite: false,
       fog: false
     });
     mat.colorNode = cldCol;
-    mat.opacityNode = clamp(smoothstep(0.16, 0.80, dens).mul(0.84).mul(uVis), 0.0, 0.86);
+    mat.opacityNode = clamp(smoothstep(0.14, 0.78, dens).mul(0.82).mul(uVis), 0.0, 0.84);
     return { mat, isTsl: true };
   } catch (_) {
     return {
@@ -526,9 +542,11 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, isMobile = false) {
   const segW = isMobile ? 64 : 96;
   const segH = isMobile ? 48 : 64;
 
+  // Inner FrontSide horizon scatter (soft grazing glow hugging Earth's curvature)
+  // + Outer BackSide exosphere halo (dissolves smoothly to 0.0 at outer edge -> ZERO hard blue stripe!)
   const layers = [
-    { scale: 1.018, power: 3.8, col: vec3(0.26, 0.72, 1.48), op: 0.72 },
-    { scale: 1.046, power: 5.2, col: vec3(0.14, 0.46, 1.18), op: 0.44 }
+    { scale: 1.012, isBack: false, power: 3.6, col: vec3(0.32, 0.76, 1.38), op: 0.56 },
+    { scale: 1.044, isBack: true,  power: 3.4, col: vec3(0.18, 0.56, 1.24), op: 0.52 }
   ];
 
   for (let i = 0; i < layers.length; i++) {
@@ -539,25 +557,33 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, isMobile = false) {
       const V = normalize(cameraPosition.sub(positionWorld));
       const L = normalize(uSunDir);
       const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      const fres = pow(max(float(0.0001), float(1.0).sub(ndv)), float(l.power));
-      const sunSide = smoothstep(-0.22, 0.42, dot(N, L));
+      const sunSide = smoothstep(-0.24, 0.42, dot(N, L));
+
+      // FrontSide peaks at limb (1 - ndv); BackSide fades softly to 0 at outer silhouette edge (ndv)
+      const limbFalloff = l.isBack
+        ? pow(max(float(0.0001), ndv), float(l.power)).mul(smoothstep(0.0, 0.22, ndv))
+        : pow(max(float(0.0001), float(1.0).sub(ndv)), float(l.power));
 
       mat = new THREE.MeshBasicNodeMaterial({
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        side: THREE.BackSide,
+        side: l.isBack ? THREE.BackSide : THREE.FrontSide,
         fog: false
       });
-      mat.colorNode = l.col.mul(float(0.42).add(sunSide.mul(0.88)));
-      mat.opacityNode = clamp(fres.mul(l.op).mul(float(0.32).add(sunSide.mul(0.68))), 0.0, 0.92);
+      mat.colorNode = l.col.mul(float(0.38).add(sunSide.mul(0.86)));
+      mat.opacityNode = clamp(
+        limbFalloff.mul(l.op).mul(float(0.28).add(sunSide.mul(0.72))),
+        0.0,
+        0.86
+      );
     } catch (_) {
       mat = new THREE.MeshBasicMaterial({
         color: 0x38bdf8,
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.14,
         blending: THREE.AdditiveBlending,
-        side: THREE.BackSide,
+        side: l.isBack ? THREE.BackSide : THREE.FrontSide,
         depthWrite: false
       });
     }
@@ -952,50 +978,50 @@ function buildHighEnergyUplinkLaser({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      fog: false
-    });
-    sheathMat.colorNode = sheathHdr.mul(float(0.85).add(helix.mul(0.65)).add(uSurge.mul(0.55)));
-    sheathMat.opacityNode = clamp(
-      soft.mul(float(isVacuumLink ? 0.24 : 0.42)).mul(endFade).mul(uPower),
-      0.0,
-      0.66
-    );
-    sheathIsTsl = true;
-  } catch (_) {
-    sheathMat = new THREE.MeshBasicMaterial({
-      color: sheathHex,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-  }
-  const sheathMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(sheathRadius, sheathRadius * 0.72, totalLen, 14, 1, true),
-    sheathMat
-  );
-  sheathMesh.position.copy(midPt);
-  sheathMesh.quaternion.copy(beamQuat);
-  sheathMesh.renderOrder = 6;
-  sheathMesh.frustumCulled = false;
-  group.add(sheathMesh);
-
-  // 3. Optional Lower-Atmosphere Rayleigh Air Cone (OGS Uplink)
+  // 3. Optional Lower-Atmosphere Rayleigh Air Cone (TSL Dual-Fade -> ZERO hard cylinder edge!)
   let airConeMesh = null;
   let airConeMat = null;
+  let airConeIsTsl = false;
   if (includeAirCone) {
-    const airLen = totalLen * 0.48;
-    const airMid = new THREE.Vector3().lerpVectors(startPos, endPos, 0.24);
-    airConeMat = new THREE.MeshBasicMaterial({
-      color: sheathHex,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false
-    });
+    const airLen = totalLen * 0.54;
+    const airMid = new THREE.Vector3().lerpVectors(startPos, endPos, 0.27);
+    try {
+      const pUv = uv();
+      const N = normalize(normalWorld);
+      const V = normalize(cameraPosition.sub(positionWorld));
+      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+      const radialSoft = pow(max(float(0.0001), ndv), float(3.2));
+      const axialFade = smoothstep(0.0, 0.14, pUv.y).mul(tslRevSmooth(0.35, 1.0, pUv.y));
+      const airPulse = sin(pUv.y.mul(18.0).sub(uTime.mul(14.0))).mul(0.12).add(0.88);
+
+      airConeMat = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        fog: false
+      });
+      airConeMat.colorNode = sheathHdr
+        .mul(0.45)
+        .mul(airPulse)
+        .mul(float(1.0).add(uSurge.mul(0.45)));
+      airConeMat.opacityNode = clamp(
+        radialSoft.mul(axialFade).mul(uPower).mul(float(0.24).add(uSurge.mul(0.18))),
+        0.0,
+        0.38
+      );
+      airConeIsTsl = true;
+    } catch (_) {
+      airConeMat = new THREE.MeshBasicMaterial({
+        color: sheathHex,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false
+      });
+    }
     airConeMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.2, 0.52, airLen, 14, 1, true),
+      new THREE.CylinderGeometry(2.4, 0.48, airLen, 16, 1, true),
       airConeMat
     );
     airConeMesh.position.copy(airMid);
@@ -1104,7 +1130,7 @@ function buildHighEnergyUplinkLaser({
       const flicker = 0.88 + 0.12 * Math.sin(t * 44.0);
       if (!coreIsTsl) coreMat.opacity = p * 0.92 * flicker;
       if (!sheathIsTsl) sheathMat.opacity = p * 0.34 * flicker;
-      if (airConeMat) airConeMat.opacity = p * (0.14 + s * 0.18) * flicker;
+      if (airConeMat && !airConeIsTsl) airConeMat.opacity = p * (0.10 + s * 0.14) * flicker;
 
       startFlareMat.opacity = p * (0.72 + s * 0.24) * flicker;
       endFlareMat.opacity = p * (0.64 + s * 0.24) * flicker;
@@ -2538,7 +2564,7 @@ export function createSpaceDataCenter({
   // --------------------------------------------------------------------------
   // HERO SUNLIT EVA ASTRONAUT SPACEWALK (CLEAR OPEN SPACE + CURVED SAFETY TETHER)
   // --------------------------------------------------------------------------
-  const astronautSize = Math.max(7.6, Number(assetCfg.astronautSize) || 7.6);
+  const astronautSize = Math.max(7.2, Number(assetCfg.astronautSize) || 7.2);
   const astronautPivot = new THREE.Group();
   astronautPivot.position.copy(ASTRONAUT_BASE_POS);
   spaceGroup.add(astronautPivot);
@@ -2573,14 +2599,14 @@ export function createSpaceDataCenter({
     map: glowTex,
     color: 0xbae6fd,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.08,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
   const astrRimHalo = new THREE.Sprite(astrRimHaloMat);
   astrRimHalo.position.set(0, 0.10 * astronautSize, 0);
-  astrRimHalo.scale.setScalar(astronautSize * 1.45);
+  astrRimHalo.scale.setScalar(astronautSize * 1.22);
   astrRimHalo.renderOrder = 4;
   astronautPivot.add(astrRimHalo);
 
@@ -3378,7 +3404,7 @@ export function createSpaceDataCenter({
       for (let i = 0; i < astrLampSprites.length; i++) {
         astrLampSprites[i].mat.opacity = lampPulse * sReveal;
       }
-      astrRimHaloMat.opacity = 0.22 * sReveal;
+      astrRimHaloMat.opacity = 0.08 * sReveal;
 
       relay1Mount.rotation.y = t * 0.14;
       relay2Mount.rotation.y = -t * 0.12;
