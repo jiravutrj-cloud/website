@@ -57,8 +57,8 @@ import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
 // 1. AUTHORITATIVE 3D SPATIAL ANCHORS (LOCKED 1:1 WITH cameraDirector.js)
 // ============================================================================
 const OGS_DOME_POS = new THREE.Vector3(-2.5, 14.42, 121.0);
-const STATION_BUILDING_POS = new THREE.Vector3(-14.6, 14.15, 113.8);
-const AO_PAT_LAB_POS = new THREE.Vector3(9.4, 14.42, 126.2);
+const STATION_BUILDING_POS = new THREE.Vector3(-14.6, 14.28, 113.8);
+const AO_PAT_LAB_POS = new THREE.Vector3(9.4, 14.34, 126.2);
 const USER_HUB_POS = new THREE.Vector3(-42.0, 5.42, 166.0);
 const OPT_EMITTER_POS = new THREE.Vector3(-2.5, 22.8, 121.0);
 
@@ -1588,7 +1588,7 @@ function applyAlpineSnowToObject(
   });
 }
 
-function buildGlbBuildingSnowCap(wrapper, clone, snowSkirtMat, localGroundY = 0.27) {
+function buildGlbBuildingSnowCap(wrapper, clone, snowSkirtMat, localGroundY = 0.14) {
   const snowGrp = new THREE.Group();
   snowGrp.userData.noSnow = true;
 
@@ -1599,15 +1599,15 @@ function buildGlbBuildingSnowCap(wrapper, clone, snowSkirtMat, localGroundY = 0.
   fullBox.getSize(fullSize);
   fullBox.getCenter(fullCenter);
 
-  const halfW = Math.max(3.6, fullSize.x * 0.44);
-  const halfD = Math.max(3.2, fullSize.z * 0.44);
+  const halfW = Math.max(3.8, fullSize.x * 0.48);
+  const halfD = Math.max(3.4, fullSize.z * 0.48);
 
   const baseSkirt = createSeamlessSnowSkirt({
-    innerRx: halfW * 0.72,
-    innerRz: halfD * 0.72,
-    outerRx: halfW * 1.48,
-    outerRz: halfD * 1.48,
-    maxHeight: 0.92,
+    innerRx: halfW * 0.74,
+    innerRz: halfD * 0.74,
+    outerRx: halfW * 1.56,
+    outerRz: halfD * 1.56,
+    maxHeight: 1.02,
     seed: 11.4,
     mat: snowSkirtMat,
     yOffset: localGroundY + 0.02
@@ -1828,14 +1828,14 @@ function buildSatelliteDishSnowSkirt(snowSkirtMat) {
   const grp = new THREE.Group();
   grp.userData.noSnow = true;
   const skirt = createSeamlessSnowSkirt({
-    innerRx: 2.35,
-    innerRz: 2.35,
-    outerRx: 5.85,
-    outerRz: 5.85,
-    maxHeight: 0.78,
+    innerRx: 2.15,
+    innerRz: 2.15,
+    outerRx: 7.40,
+    outerRz: 7.40,
+    maxHeight: 0.98,
     seed: 52.4,
     mat: snowSkirtMat,
-    yOffset: 0.02
+    yOffset: 0.10
   });
   grp.add(skirt);
   return grp;
@@ -2820,33 +2820,42 @@ export function createSpaceDataCenter({
     alignBottom = false,
     stripFlagMaterials = false,
     stripDefaultCube = false,
+    stripGroundPlane = false,
     isAstronaut = false,
     minEnvIntensity = 0.0,
     applySnow = false,
     snowAmount = 0.12,
     snowBaseY = 14.42,
     addRoofSnowCap = false,
-    snowLocalGroundY = 0.27
+    snowLocalGroundY = 0.14
   }) {
     if (!gltf || !gltf.scene || !mount || isDisposed) return false;
     const clone = gltf.scene.clone(true);
     clone.updateMatrixWorld(true);
 
-    if (stripDefaultCube || stripFlagMaterials) {
+    let preStripMaxDim = 0;
+
+    if (stripDefaultCube || stripFlagMaterials || stripGroundPlane) {
       const preBox = new THREE.Box3().setFromObject(clone);
       const preSize = new THREE.Vector3();
       preBox.getSize(preSize);
       const sceneMaxDim = Math.max(preSize.x, preSize.y, preSize.z, 1e-4);
+      const sceneMaxXZ = Math.max(preSize.x, preSize.z, 1e-4);
+      const sceneH = Math.max(preSize.y, 1e-4);
+      preStripMaxDim = sceneMaxDim;
 
       const tmpMeshBox = new THREE.Box3();
       const tmpMeshSize = new THREE.Vector3();
       const nodesToRemove = [];
+      const groundCandidates = [];
+      let totalVerts = 0;
       let remainingVerts = 0;
 
       clone.traverse((o) => {
         if (!o.isMesh || !o.geometry) return;
         const posAttr = o.geometry.attributes && o.geometry.attributes.position;
         const vCount = posAttr ? posAttr.count : 0;
+        totalVerts += vCount;
         const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
 
         if (stripDefaultCube && vCount <= 36) {
@@ -2877,8 +2886,47 @@ export function createSpaceDataCenter({
           }
         }
 
+        // Strip baked flat ground planes / concrete apron slabs at the base of GLB models
+        // so Building, OGS Dome & Satellite Dish share the exact same seamless Everest snow terrace!
+        if (stripGroundPlane && vCount > 0) {
+          tmpMeshBox.setFromObject(o);
+          tmpMeshBox.getSize(tmpMeshSize);
+          const mXZ = Math.max(tmpMeshSize.x, tmpMeshSize.z);
+          const mH = tmpMeshSize.y;
+          const sitsAtBottom =
+            tmpMeshBox.min.y <= preBox.min.y + sceneH * 0.06 &&
+            tmpMeshBox.max.y <= preBox.min.y + sceneH * 0.14;
+          const isFlatSlab = mXZ > 1e-4 && mH <= mXZ * 0.11;
+          const matBlob = mats.map((m) => String((m && m.name) || '')).join(' ');
+          const nameBlob = `${o.name || ''} ${matBlob}`;
+          const isGroundNamed =
+            /ground|floor|plane|terrain|snow|landscape|yard|apron|pad|slab|foundation|surface|road|base_plane|concrete/i.test(
+              nameBlob
+            );
+          const isWideBaseSlab = mXZ >= sceneMaxXZ * 0.36 && mH <= sceneH * 0.10;
+          const isThinBottomQuad = vCount <= 64 && mH <= mXZ * 0.06;
+
+          if (sitsAtBottom && isFlatSlab && (isGroundNamed || isWideBaseSlab || isThinBottomQuad)) {
+            groundCandidates.push({ node: o, vCount });
+            return;
+          }
+        }
+
         remainingVerts += vCount;
       });
+
+      // Safely remove bottom ground planes only if the main structure remains intact (>= 35% verts)
+      const groundVerts = groundCandidates.reduce((acc, g) => acc + g.vCount, 0);
+      if (
+        groundCandidates.length > 0 &&
+        totalVerts - groundVerts >= Math.max(100, totalVerts * 0.35)
+      ) {
+        for (let i = 0; i < groundCandidates.length; i++) {
+          nodesToRemove.push(groundCandidates[i].node);
+        }
+      } else {
+        remainingVerts += groundVerts;
+      }
 
       for (let i = 0; i < nodesToRemove.length; i++) {
         if (nodesToRemove[i].parent) {
@@ -2907,7 +2955,9 @@ export function createSpaceDataCenter({
     const maxDim = Math.max(size.x, size.y, size.z);
     if (!Number.isFinite(maxDim) || maxDim <= 1e-5) return false;
 
-    const sc = targetSize / maxDim;
+    // Keep consistent visual scale even after stripping wide built-in ground slabs
+    const refMaxDim = stripGroundPlane ? Math.max(maxDim, preStripMaxDim * 0.88) : maxDim;
+    const sc = targetSize / refMaxDim;
     const wrapper = new THREE.Group();
     clone.scale.setScalar(sc);
 
@@ -3207,11 +3257,12 @@ export function createSpaceDataCenter({
                   ? assetCfg.stationBuildingRotY
                   : 0.46,
               alignBottom: true,
+              stripGroundPlane: true,
               applySnow: true,
-              snowAmount: 0.22,
+              snowAmount: 0.18,
               snowBaseY: 14.42,
               addRoofSnowCap: true,
-              snowLocalGroundY: 0.27
+              snowLocalGroundY: 0.14
             })
           )
         );
@@ -3232,8 +3283,9 @@ export function createSpaceDataCenter({
                   : -0.55,
               alignBottom: true,
               stripDefaultCube: true,
+              stripGroundPlane: true,
               applySnow: true,
-              snowAmount: 0.14,
+              snowAmount: 0.16,
               snowBaseY: 14.42
             })
           )
