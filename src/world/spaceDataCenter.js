@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8B of 10 — 100% Complete Full)
- * Build   : BUILD 20:18 (?v=20261229-1410 — Added Ground Station Operations
- *           Building futuristic_building.glb + OGS Pressurized Walkway Bridge)
+ * Build   : BUILD 20:19 (?v=20261229-1430 — Alpine Snow & Windward Frost
+ *           Blanket Across ALL Ground Station Buildings, Roofs, Walkways & GLBs)
  * Features: 1. Ultra-Sharp Earth 8K & Procedural Blue Marble (2048px Mobile /
  *              4096px PC, GPU 4-Tap Unsharp Mask + High-Frequency Micro-Detail
  *              + Worley-FBM Cloud Filaments, Smooth 96–128 Segment Rayleigh Limb)
@@ -1822,7 +1822,419 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
 // ============================================================================
 // 8. GROUND COMPLEX (OGS DOME, 3D AO/PAT LAB, FIBER HUB) & SPACECRAFT BUILDERS
 // ============================================================================
-function buildFallbackOgsObservatory() {
+
+/**
+ * Generates a tileable wind-packed Himalayan snow & frost sparkle texture
+ * reused across all 3D sculpted roof caps, snow cornices & foundation drifts.
+ */
+function createAlpineSnowTexture(size = 256) {
+  const s = Math.max(64, size | 0);
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(s, s);
+  const d = img.data;
+
+  for (let py = 0; py < s; py++) {
+    const v = py / s;
+    for (let px = 0; px < s; px++) {
+      const u = px / s;
+      // Wind-swept snow sastrugi ripples + micro-crystalline frost glint
+      const ripple =
+        tileableNoise2D(u, v, 6, 3.1) * 0.55 +
+        tileableNoise2D(u, v, 14, 7.2) * 0.30;
+      const grain = tileableNoise2D(u, v, 32, 11.4) * 0.15;
+      const sparkle = hash2D(px * 1.7 + 3.0, py * 1.3 + 5.0) > 0.985 ? 0.16 : 0.0;
+      const tone = clamp01(0.84 + (ripple + grain - 0.45) * 0.18 + sparkle);
+
+      const idx = (py * s + px) * 4;
+      d[idx] = Math.round(clamp01(tone * 0.95) * 255);
+      d[idx + 1] = Math.round(clamp01(tone * 0.98) * 255);
+      d[idx + 2] = Math.round(clamp01(tone * 1.02) * 255);
+      d[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Shared matte PBR snow material matching Everest's sunlit snow & glacial blue
+ * ambient sky fill (zero black shadowed snowbanks).
+ */
+function createSharedSnowMaterials(snowTex) {
+  const snowDriftMat = new THREE.MeshStandardMaterial({
+    map: snowTex,
+    color: 0xeaf2fb,
+    emissive: 0x9ec5e8,
+    emissiveIntensity: 0.11,
+    roughness: 0.84,
+    metalness: 0.02
+  });
+  return {
+    snowDriftMat,
+    dispose() {
+      snowDriftMat.dispose();
+    }
+  };
+}
+
+/**
+ * Sculpted pillowy snowbank / drift mound displaced with FBM noise;
+ * skirt dips slightly below y=0 so drifts seat seamlessly into snow terraces.
+ */
+function createSnowDriftMound(rx, ry, rz, seed, mat) {
+  const geo = new THREE.SphereGeometry(1.0, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const bump = 0.86 + fbm2D(x * 1.9 + seed * 3.1, z * 1.9 - seed * 2.3, 3) * 0.34;
+    const ny = y > 0 ? y * bump : y * 0.45;
+    pos.setXYZ(i, x * rx * (0.94 + bump * 0.08), ny * ry, z * rz * (0.94 + bump * 0.08));
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.noSnow = true;
+  return mesh;
+}
+
+/**
+ * Contoured roof snow blanket with wind-sculpted ripples and softly drooping
+ * snow cornice lips overhanging parapet edges.
+ */
+function createSnowSlabBlanket(w, h, d, seed, mat) {
+  const geo = new THREE.BoxGeometry(w, h, d, 14, 2, 12);
+  const pos = geo.attributes.position;
+  const hw = Math.max(0.001, w * 0.5);
+  const hh = Math.max(0.001, h * 0.5);
+  const hd = Math.max(0.001, d * 0.5);
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const edgeDist = Math.max(Math.abs(x) / hw, Math.abs(z) / hd);
+    const pillow = Math.max(0.0, 1.0 - Math.pow(edgeDist, 2.6));
+    const drift = fbm2D(x * 0.55 + seed * 2.1, z * 0.55 - seed * 1.7, 3);
+
+    let outY = y;
+    if (y > 0) {
+      outY = y * (0.30 + pillow * 0.85 + drift * 0.52);
+    } else {
+      const droop = smoother01((edgeDist - 0.76) / 0.24) * (0.12 + drift * 0.28) * h * 1.75;
+      outY = -hh * 0.35 - droop;
+    }
+    const flare = y > 0 ? 0.96 + pillow * 0.04 : 1.02 + drift * 0.04;
+    pos.setXYZ(i, x * flare, outY, z * flare);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.noSnow = true;
+  return mesh;
+}
+
+/**
+ * WebGPU TSL World-Space Alpine Snow & Hoarfrost Coating:
+ *   • Works seamlessly on BOTH procedural meshes AND loaded GLBs
+ *     (ogs-observatory.glb, futuristic_building.glb)
+ *   • Blankets upward-facing roofs, ledges, dome crowns & windward faces
+ *     while letting vertical walls, warm bricks & windows peek through
+ *   • Adds snowbanks climbing up lower foundations from `snowBaseY`
+ *   • Preserves glass, glowing telemetry strips, mirrors & telescope optics
+ */
+function applyAlpineSnowToObject(
+  rootObj,
+  {
+    snowAmount = 0.08,
+    snowBaseY = 14.42,
+    baseDriftHeight = 2.15,
+    intensity = 1.0,
+    skipMatRegex = /glass|window|lens|mirror|light|glow|beacon|laser|emit|screen|display|solar/i
+  } = {}
+) {
+  if (!rootObj || typeof THREE.MeshStandardNodeMaterial !== 'function') return;
+  const convertedMats = new Map();
+
+  rootObj.traverse((obj) => {
+    if (!obj || !obj.isMesh || !obj.material) return;
+    if (obj.userData && obj.userData.noSnow) return;
+
+    const convertSingle = (origMat) => {
+      if (!origMat) return origMat;
+      if (convertedMats.has(origMat)) return convertedMats.get(origMat);
+
+      // Keep unlit emitters, glass panes, cutouts & vertex-colored meshes intact
+      if (
+        origMat.isMeshBasicMaterial ||
+        origMat.isMeshStandardNodeMaterial ||
+        origMat.alphaTest > 0.01 ||
+        origMat.vertexColors === true ||
+        (origMat.transparent && origMat.opacity < 0.85) ||
+        (skipMatRegex && skipMatRegex.test(String(origMat.name || '')))
+      ) {
+        convertedMats.set(origMat, origMat);
+        return origMat;
+      }
+
+      try {
+        const nodeMat = new THREE.MeshStandardNodeMaterial({
+          side: origMat.side !== undefined ? origMat.side : THREE.FrontSide,
+          transparent: Boolean(origMat.transparent),
+          opacity: typeof origMat.opacity === 'number' ? origMat.opacity : 1.0,
+          flatShading: Boolean(origMat.flatShading),
+          envMapIntensity:
+            typeof origMat.envMapIntensity === 'number' ? origMat.envMapIntensity : 1.0,
+          emissive: origMat.emissive ? origMat.emissive.clone() : new THREE.Color(0x000000),
+          emissiveIntensity:
+            typeof origMat.emissiveIntensity === 'number' ? origMat.emissiveIntensity : 0.0,
+          emissiveMap: origMat.emissiveMap || null,
+          aoMap: origMat.aoMap || null,
+          aoMapIntensity:
+            typeof origMat.aoMapIntensity === 'number' ? origMat.aoMapIntensity : 1.0,
+          normalMap: origMat.normalMap || null,
+          normalScale: origMat.normalScale
+            ? origMat.normalScale.clone()
+            : new THREE.Vector2(1, 1)
+        });
+
+        const N = normalize(normalWorld);
+        const pw = positionWorld;
+
+        // Multi-frequency organic wind-drift noise in world meters (zero UV seams)
+        const wA = sin(pw.x.mul(0.82).add(pw.z.mul(0.64))).mul(0.5).add(0.5);
+        const wB = cos(pw.x.mul(2.10).sub(pw.z.mul(1.75)).add(pw.y.mul(1.35)))
+          .mul(0.5)
+          .add(0.5);
+        const wC = sin(pw.y.mul(3.25).add(pw.x.mul(2.90))).mul(0.5).add(0.5);
+        const driftN = wA.mul(0.46).add(wB.mul(0.34)).add(wC.mul(0.20));
+
+        // Upward-facing snow accumulation biased slightly toward Himalayan wind (+X/+Z)
+        const windBias = max(float(0.0), dot(N, normalize(vec3(0.42, 0.0, 0.28)))).mul(0.18);
+        const topMetric = N.y.add(windBias).add(driftN.sub(0.42).mul(0.34));
+        const e0 = Math.max(0.02, 0.28 - snowAmount);
+        const e1 = Math.max(e0 + 0.14, 0.66 - snowAmount);
+        const topSnow = smoothstep(float(e0), float(e1), topMetric);
+
+        // Foundation snowbanks creeping up from terrain level (`snowBaseY`)
+        const driftTop = float(snowBaseY + baseDriftHeight).add(driftN.mul(1.15));
+        const baseSnow = tslRevSmooth(float(snowBaseY - 0.15), driftTop, pw.y).mul(0.92);
+
+        // Subtle windward hoarfrost clinging to vertical walls & steel frames
+        const rimeFace = max(float(0.0), dot(N, normalize(vec3(0.58, 0.12, 0.42))));
+        const frostRime = smoothstep(
+          float(0.44),
+          float(0.88),
+          driftN.mul(0.62).add(rimeFace.mul(0.52))
+        ).mul(0.30);
+
+        const snowMask = clamp(
+          max(topSnow, baseSnow).add(frostRime).mul(float(intensity)),
+          0.0,
+          0.95
+        );
+
+        // Linear-space snow albedo (cool glacial blue-white hollows -> crisp ivory crests)
+        const snowCol = mix(
+          vec3(0.66, 0.76, 0.90),
+          vec3(0.88, 0.92, 0.97),
+          clamp(wA.mul(0.55).add(wB.mul(0.45)), 0.0, 1.0)
+        );
+
+        const col = origMat.color || new THREE.Color(0xffffff);
+        const colVec = vec3(col.r, col.g, col.b);
+        const baseRgb = origMat.map
+          ? texture(origMat.map).rgb.mul(colVec)
+          : colVec;
+        nodeMat.colorNode = mix(baseRgb, snowCol, snowMask);
+
+        // Shift snow-covered zones cleanly to dry matte snow PBR (rough 0.84, metal 0.02)
+        const rScalar = typeof origMat.roughness === 'number' ? origMat.roughness : 0.68;
+        const baseRough = origMat.roughnessMap
+          ? texture(origMat.roughnessMap).g.mul(float(rScalar))
+          : float(rScalar);
+        nodeMat.roughnessNode = mix(baseRough, float(0.84), snowMask);
+
+        const mScalar = typeof origMat.metalness === 'number' ? origMat.metalness : 0.1;
+        const baseMetal = origMat.metalnessMap
+          ? texture(origMat.metalnessMap).b.mul(float(mScalar))
+          : float(mScalar);
+        nodeMat.metalnessNode = mix(baseMetal, float(0.02), snowMask);
+
+        convertedMats.set(origMat, nodeMat);
+        return nodeMat;
+      } catch (err) {
+        console.warn('[spaceDataCenter] Snow TSL fallback on material:', origMat.name, err);
+        convertedMats.set(origMat, origMat);
+        return origMat;
+      }
+    };
+
+    if (Array.isArray(obj.material)) {
+      obj.material = obj.material.map(convertSingle);
+    } else {
+      obj.material = convertSingle(obj.material);
+    }
+  });
+}
+
+/**
+ * Dynamically detects the flat parapet roofline & footprint of futuristic_building.glb
+ * (ignoring the tall narrow lattice antenna mast above the roof) and mounts sculpted
+ * 3D roof snow blankets, wind-drifted corner piles & foundation snowbanks.
+ */
+function buildGlbBuildingSnowCap(wrapper, clone, snowMat, localGroundY = 0.27) {
+  const snowGrp = new THREE.Group();
+  snowGrp.userData.noSnow = true;
+
+  wrapper.updateMatrixWorld(true);
+  const fullBox = new THREE.Box3().setFromObject(clone);
+  const fullSize = new THREE.Vector3();
+  fullBox.getSize(fullSize);
+  const totalH = Math.max(2.0, fullSize.y);
+
+  // Slice height into 20 horizontal strata to isolate the main building body from the mast
+  const BINS = 20;
+  const binMinX = new Float32Array(BINS).fill(Infinity);
+  const binMaxX = new Float32Array(BINS).fill(-Infinity);
+  const binMinZ = new Float32Array(BINS).fill(Infinity);
+  const binMaxZ = new Float32Array(BINS).fill(-Infinity);
+  const binCount = new Int32Array(BINS);
+  const tmpV = new THREE.Vector3();
+
+  clone.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) {
+      return;
+    }
+    const posAttr = o.geometry.attributes.position;
+    const count = posAttr.count;
+    const step = Math.max(1, Math.floor(count / 600));
+    for (let i = 0; i < count; i += step) {
+      tmpV.set(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
+      tmpV.applyMatrix4(o.matrixWorld);
+      const frac = clamp01((tmpV.y - fullBox.min.y) / totalH);
+      const bi = Math.min(BINS - 1, Math.floor(frac * BINS));
+      if (tmpV.x < binMinX[bi]) binMinX[bi] = tmpV.x;
+      if (tmpV.x > binMaxX[bi]) binMaxX[bi] = tmpV.x;
+      if (tmpV.z < binMinZ[bi]) binMinZ[bi] = tmpV.z;
+      if (tmpV.z > binMaxZ[bi]) binMaxZ[bi] = tmpV.z;
+      binCount[bi] += 1;
+    }
+  });
+
+  // Measure representative wall span across mid-lower body slices (excluding ground slab)
+  let maxWallSpan = 0;
+  for (let b = 2; b <= 9; b++) {
+    if (binCount[b] < 4) continue;
+    const sp = Math.max(binMaxX[b] - binMinX[b], binMaxZ[b] - binMinZ[b]);
+    if (sp > maxWallSpan) maxWallSpan = sp;
+  }
+
+  let roofBin = 8;
+  let rMinX = fullBox.min.x * 0.72;
+  let rMaxX = fullBox.max.x * 0.72;
+  let rMinZ = fullBox.min.z * 0.72;
+  let rMaxZ = fullBox.max.z * 0.72;
+
+  if (maxWallSpan > 1.5) {
+    rMinX = Infinity;
+    rMaxX = -Infinity;
+    rMinZ = Infinity;
+    rMaxZ = -Infinity;
+    for (let b = 2; b < BINS; b++) {
+      if (binCount[b] < 3) continue;
+      const sx = binMaxX[b] - binMinX[b];
+      const sz = binMaxZ[b] - binMinZ[b];
+      if (Math.max(sx, sz) < maxWallSpan * 0.56) {
+        roofBin = Math.max(2, b - 1);
+        break;
+      }
+      roofBin = b;
+      if (binMinX[b] < rMinX) rMinX = binMinX[b];
+      if (binMaxX[b] > rMaxX) rMaxX = binMaxX[b];
+      if (binMinZ[b] < rMinZ) rMinZ = binMinZ[b];
+      if (binMaxZ[b] > rMaxZ) rMaxZ = binMaxZ[b];
+    }
+  }
+
+  const roofY = Math.max(2.6, Math.min(totalH * 0.72, fullBox.min.y + ((roofBin + 0.85) / BINS) * totalH));
+  const roofW = Math.max(4.4, Math.min(16.0, Number.isFinite(rMaxX - rMinX) ? rMaxX - rMinX : fullSize.x * 0.72));
+  const roofD = Math.max(4.0, Math.min(16.0, Number.isFinite(rMaxZ - rMinZ) ? rMaxZ - rMinZ : fullSize.z * 0.72));
+  const roofCX = Number.isFinite(rMinX + rMaxX) ? (rMinX + rMaxX) * 0.5 : 0.0;
+  const roofCZ = Number.isFinite(rMinZ + rMaxZ) ? (rMinZ + rMaxZ) * 0.5 : 0.0;
+
+  // 1. Sculpted overhanging snow blanket across the entire flat roof
+  const roofCap = createSnowSlabBlanket(roofW * 1.04, 0.72, roofD * 1.04, 4.7, snowMat);
+  roofCap.position.set(roofCX, roofY + 0.14, roofCZ);
+  snowGrp.add(roofCap);
+
+  // 2. Asymmetric wind-drifted snow mounds piled beside the mast & roof corners
+  const roofDrifts = [
+    [roofCX - roofW * 0.28, roofY + 0.34, roofCZ + roofD * 0.22, roofW * 0.24, 0.55, roofD * 0.22, 1.3],
+    [roofCX + roofW * 0.26, roofY + 0.30, roofCZ - roofD * 0.24, roofW * 0.22, 0.48, roofD * 0.20, 2.9],
+    [roofCX + roofW * 0.30, roofY + 0.26, roofCZ + roofD * 0.28, roofW * 0.19, 0.42, roofD * 0.18, 5.1]
+  ];
+  roofDrifts.forEach(([x, y, z, rx, ry, rz, sd]) => {
+    const m = createSnowDriftMound(rx, ry, rz, sd, snowMat);
+    m.position.set(x, y, z);
+    snowGrp.add(m);
+  });
+
+  // 3. Foundation snowbank drifts burying the white concrete base slab into the Everest terrace
+  const baseHalfW = Math.max(roofW * 0.56, fullSize.x * 0.40);
+  const baseHalfD = Math.max(roofD * 0.56, fullSize.z * 0.40);
+  const driftCount = 10;
+  for (let i = 0; i < driftCount; i++) {
+    const ang = (i / driftCount) * Math.PI * 2.0 + 0.18;
+    const rx = 2.0 + hash2D(i, 3.3) * 1.4;
+    const rz = 1.9 + hash2D(i, 5.7) * 1.3;
+    const ry = 0.72 + hash2D(i, 8.1) * 0.65;
+    const mound = createSnowDriftMound(rx, ry, rz, 10.0 + i * 1.7, snowMat);
+    mound.position.set(
+      Math.cos(ang) * baseHalfW,
+      localGroundY - 0.08,
+      Math.sin(ang) * baseHalfD
+    );
+    snowGrp.add(mound);
+  }
+
+  return snowGrp;
+}
+
+/**
+ * Ground-hugging alpine snowbank ring around the OGS Observatory Dome plinth
+ * (keeps the zenith optical aperture & 1,550 nm uplink laser beam 100% open!).
+ */
+function buildOgsSnowDrifts(snowMat) {
+  const grp = new THREE.Group();
+  grp.userData.noSnow = true;
+  const count = 8;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2.0 + 0.25;
+    const dist = 5.4 + hash2D(i, 2.1) * 1.05;
+    const rx = 2.05 + hash2D(i, 4.3) * 1.05;
+    const ry = 0.68 + hash2D(i, 6.7) * 0.52;
+    const rz = 1.95 + hash2D(i, 9.1) * 0.95;
+    const mound = createSnowDriftMound(rx, ry, rz, 21.0 + i * 1.9, snowMat);
+    mound.position.set(Math.cos(ang) * dist, -0.08, Math.sin(ang) * dist);
+    grp.add(mound);
+  }
+  return grp;
+}
+
+function buildFallbackOgsObservatory(snowMat) {
   const grp = new THREE.Group();
   const baseMat = new THREE.MeshStandardMaterial({
     color: 0xdbe5f0,
@@ -1866,7 +2278,16 @@ function buildFallbackOgsObservatory() {
   );
   lens.rotation.x = -Math.PI * 0.5;
   lens.position.set(0, 8.92, 0.1);
+  lens.userData.noSnow = true;
   grp.add(lens);
+
+  if (snowMat) {
+    applyAlpineSnowToObject(grp, {
+      snowAmount: 0.16,
+      snowBaseY: 14.42,
+      baseDriftHeight: 2.05
+    });
+  }
 
   return grp;
 }
@@ -1875,7 +2296,7 @@ function buildFallbackOgsObservatory() {
  * Low-poly Ground Station Operations Building fallback shown briefly while
  * assets/futuristic_building.glb is streaming into VRAM.
  */
-function buildFallbackStationBuilding() {
+function buildFallbackStationBuilding(snowMat) {
   const grp = new THREE.Group();
   const slabMat = new THREE.MeshStandardMaterial({
     color: 0xdbe5f0,
@@ -1905,6 +2326,25 @@ function buildFallbackStationBuilding() {
   mast.position.set(0.4, 12.8, 0.0);
   grp.add(mast);
 
+  if (snowMat) {
+    const roofCap = createSnowSlabBlanket(9.3, 0.72, 7.7, 7.1, snowMat);
+    roofCap.position.set(0, 7.56, 0);
+    grp.add(roofCap);
+
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2.0;
+      const m = createSnowDriftMound(2.1, 0.78, 1.9, 31.0 + i, snowMat);
+      m.position.set(Math.cos(a) * 4.8, 0.22, Math.sin(a) * 4.1);
+      grp.add(m);
+    }
+
+    applyAlpineSnowToObject(grp, {
+      snowAmount: 0.12,
+      snowBaseY: 14.42,
+      baseDriftHeight: 2.1
+    });
+  }
+
   return grp;
 }
 
@@ -1913,7 +2353,7 @@ function buildFallbackStationBuilding() {
  * Building (futuristic_building.glb) directly into the OGS Observatory Dome
  * so the summit reads as one cohesive mountaintop ground station complex.
  */
-function buildStationWalkwayToOgs() {
+function buildStationWalkwayToOgs(snowMat) {
   const grp = new THREE.Group();
   const steelMat = new THREE.MeshStandardMaterial({
     color: 0x1e293b,
@@ -1946,15 +2386,36 @@ function buildStationWalkwayToOgs() {
   const strip = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.08, spanLen * 0.88), stripMat);
   strip.position.set(midPt.x, midPt.y + 0.72, midPt.z);
   strip.lookAt(endPt.x, endPt.y + 0.72, endPt.z);
+  strip.userData.noSnow = true;
   grp.add(strip);
 
   // Structural snow-anchor piers supporting the walkway above the alpine terrace
-  [0.35, 0.65].forEach((f) => {
+  [0.35, 0.65].forEach((f, idx) => {
     const pierPos = new THREE.Vector3().lerpVectors(startPt, endPt, f);
     const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 2.25, 8), trimMat);
     pier.position.set(pierPos.x, 15.15, pierPos.z);
     grp.add(pier);
+
+    if (snowMat) {
+      const pierDrift = createSnowDriftMound(1.05, 0.44, 1.05, 42.0 + idx * 3.1, snowMat);
+      pierDrift.position.set(pierPos.x, 14.36, pierPos.z);
+      grp.add(pierDrift);
+    }
   });
+
+  if (snowMat) {
+    // Draped snow blanket along top of walkway roof (glow strip stays subtly visible underneath)
+    const walkwaySnowCap = createSnowSlabBlanket(1.82, 0.44, spanLen * 0.98, 3.4, snowMat);
+    walkwaySnowCap.position.set(midPt.x, midPt.y + 0.98, midPt.z);
+    walkwaySnowCap.lookAt(endPt.x, endPt.y + 0.98, endPt.z);
+    grp.add(walkwaySnowCap);
+
+    applyAlpineSnowToObject(grp, {
+      snowAmount: 0.14,
+      snowBaseY: 14.42,
+      baseDriftHeight: 1.5
+    });
+  }
 
   return grp;
 }
@@ -1966,7 +2427,7 @@ function buildStationWalkwayToOgs() {
  *   • Dual 2-axis PAT gimbals + internal optical beam path (zero ground-floor leak!)
  *   • Permanent visible=true interior PointLight (intensity-driven -> zero recompile!)
  */
-function buildAerospaceAoPatLab() {
+function buildAerospaceAoPatLab(snowMat) {
   const grp = new THREE.Group();
   grp.position.copy(AO_PAT_LAB_POS);
 
@@ -2023,6 +2484,7 @@ function buildAerospaceAoPatLab() {
     glassMat
   );
   glassWall.position.y = 2.55;
+  glassWall.userData.noSnow = true;
   grp.add(glassWall);
 
   for (let i = 0; i < 6; i++) {
@@ -2039,7 +2501,8 @@ function buildAerospaceAoPatLab() {
 
   const roofBeaconMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
   const roofBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), roofBeaconMat);
-  roofBeacon.position.y = 5.72;
+  roofBeacon.position.y = snowMat ? 5.82 : 5.72;
+  roofBeacon.userData.noSnow = true;
   grp.add(roofBeacon);
 
   // Pressurized Coudé Optical Bridge Tunnel connecting AO/PAT Lab -> OGS Dome
@@ -2062,9 +2525,66 @@ function buildAerospaceAoPatLab() {
   );
   grp.add(coudeTunnel);
 
-  // Precision Vibration-Isolated Optical Bench
+  if (snowMat) {
+    // 1. Sculpted conical snow mantle with scalloped cornice eaves on the AO/PAT Lab roof
+    const snowConeGeo = new THREE.ConeGeometry(5.04, 1.34, 32, 4);
+    const scPos = snowConeGeo.attributes.position;
+    for (let i = 0; i < scPos.count; i++) {
+      const sx = scPos.getX(i);
+      const sy = scPos.getY(i);
+      const sz = scPos.getZ(i);
+      const ang = Math.atan2(sz, sx);
+      const rimFactor = clamp01((0.2 - sy) / 0.87);
+      const wave = Math.sin(ang * 7.0 + 0.8) * 0.08 + fbm2D(sx * 0.65, sz * 0.65, 3) * 0.14;
+      scPos.setXYZ(
+        i,
+        sx * (1.0 + rimFactor * wave * 0.25),
+        sy - rimFactor * (0.04 + wave * 0.26) + (1.0 - rimFactor) * wave * 0.08,
+        sz * (1.0 + rimFactor * wave * 0.25)
+      );
+    }
+    scPos.needsUpdate = true;
+    snowConeGeo.computeVertexNormals();
+    const snowCone = new THREE.Mesh(snowConeGeo, snowMat);
+    snowCone.position.y = 5.14;
+    snowCone.userData.noSnow = true;
+    grp.add(snowCone);
+
+    // 2. Watertight pillowed snow blanket riding along top of Coudé optical bridge tunnel
+    const coudeSnowPivot = new THREE.Group();
+    coudeSnowPivot.position.set(tunnelMid.x, tunnelMid.y + 0.28, tunnelMid.z);
+    coudeSnowPivot.lookAt(tunnelEnd.x, tunnelEnd.y + 0.28, tunnelEnd.z);
+    const coudeSnowCap = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.42, Math.max(0.2, tunnelLen - 0.8), 6, 12),
+      snowMat
+    );
+    coudeSnowCap.rotation.x = Math.PI * 0.5;
+    coudeSnowCap.scale.set(1.06, 1.0, 0.56);
+    coudeSnowCap.userData.noSnow = true;
+    coudeSnowPivot.add(coudeSnowCap);
+    coudeSnowPivot.userData.noSnow = true;
+    grp.add(coudeSnowPivot);
+
+    // 3. Foundation snowbank drifts hugging the circular plinth & lower frosted glass rim
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2.0 + 0.4;
+      const dist = 4.55 + hash2D(i, 7.7) * 0.55;
+      const drift = createSnowDriftMound(
+        1.75 + hash2D(i, 3.9) * 0.75,
+        0.62 + hash2D(i, 1.2) * 0.36,
+        1.65 + hash2D(i, 5.1) * 0.65,
+        52.0 + i * 2.1,
+        snowMat
+      );
+      drift.position.set(Math.cos(a) * dist, -0.08, Math.sin(a) * dist);
+      grp.add(drift);
+    }
+  }
+
+  // Precision Vibration-Isolated Optical Bench (kept snow-free inside glass pavilion!)
   const tableTop = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 2.5), benchMat);
   tableTop.position.set(0, 1.55, 0.2);
+  tableTop.userData.noSnow = true;
   grp.add(tableTop);
   [
     [-2.1, -0.8],
@@ -2074,6 +2594,7 @@ function buildAerospaceAoPatLab() {
   ].forEach(([lx, lz]) => {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.05, 10), pillarMat);
     leg.position.set(lx, 0.96, 0.2 + lz);
+    leg.userData.noSnow = true;
     grp.add(leg);
   });
 
@@ -2081,6 +2602,7 @@ function buildAerospaceAoPatLab() {
   const mirrorBack = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.66, 0.26, 24), pillarMat);
   mirrorBack.rotation.x = Math.PI * 0.5;
   mirrorBack.position.set(0, 2.85, -0.78);
+  mirrorBack.userData.noSnow = true;
   grp.add(mirrorBack);
 
   const hexGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.08, 6);
@@ -2099,6 +2621,7 @@ function buildAerospaceAoPatLab() {
   const hexSegments = hexCoords.map(([hx, hy], idx) => {
     const seg = new THREE.Mesh(hexGeo, hexMirrorMat);
     seg.position.set(hx, 2.85 + hy, -0.60);
+    seg.userData.noSnow = true;
     grp.add(seg);
     return { seg, baseZ: -0.60, phase: idx * 0.55 };
   });
@@ -2113,19 +2636,23 @@ function buildAerospaceAoPatLab() {
       pillarMat
     );
     yoke.rotation.z = Math.PI;
+    yoke.userData.noSnow = true;
     gWrap.add(yoke);
 
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.72, 10), pillarMat);
     post.position.y = -0.58;
+    post.userData.noSnow = true;
     gWrap.add(post);
 
     const mirrorDisk = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.09, 20), benchMat);
     mirrorDisk.rotation.x = Math.PI * 0.5;
     mirrorDisk.rotation.z = idx === 0 ? 0.45 : -0.45;
+    mirrorDisk.userData.noSnow = true;
     gWrap.add(mirrorDisk);
 
     const servo = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.20, 8), brassMat);
     servo.position.set(0.45 * (idx === 0 ? -1 : 1), 0.25, 0);
+    servo.userData.noSnow = true;
     gWrap.add(servo);
 
     grp.add(gWrap);
@@ -2145,10 +2672,19 @@ function buildAerospaceAoPatLab() {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, dv.length(), 8), benchBeamMat);
     m.position.addVectors(pA, pB).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dv.clone().normalize());
+    m.userData.noSnow = true;
     grp.add(m);
   };
   addBenchSeg(new THREE.Vector3(-1.75, 2.35, 0.35), new THREE.Vector3(0, 2.85, -0.54));
   addBenchSeg(new THREE.Vector3(0, 2.85, -0.54), new THREE.Vector3(1.75, 2.35, 0.35));
+
+  if (snowMat) {
+    applyAlpineSnowToObject(grp, {
+      snowAmount: 0.14,
+      snowBaseY: 14.42,
+      baseDriftHeight: 1.35
+    });
+  }
 
   // Permanent visible=true Lab Interior PointLight mounted directly on scene
   // (NEVER child of groundGroup -> hiding groundGroup at camY=108 causes ZERO WebGPU shader recompile!)
@@ -2179,7 +2715,7 @@ function buildAerospaceAoPatLab() {
  * Hospital Relay Hub dome on the alpine spur (buried underground conduit routing —
  * ZERO cyan light beam poking out of the snow floor around the AO/PAT Lab!).
  */
-function buildUserHubAndFiberBackbone(glowTex) {
+function buildUserHubAndFiberBackbone(glowTex, snowMat) {
   void glowTex;
   const grp = new THREE.Group();
 
@@ -2198,6 +2734,50 @@ function buildUserHubAndFiberBackbone(glowTex) {
   );
   hubCap.position.set(USER_HUB_POS.x, USER_HUB_POS.y + 2.55, USER_HUB_POS.z);
   grp.add(hubCap);
+
+  if (snowMat) {
+    // Wind-blown snow crown blanketing upper dome hemisphere
+    const crownGeo = new THREE.SphereGeometry(3.26, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.39);
+    const cPos = crownGeo.attributes.position;
+    for (let i = 0; i < cPos.count; i++) {
+      const cx = cPos.getX(i);
+      const cy = cPos.getY(i);
+      const cz = cPos.getZ(i);
+      const n = 0.94 + fbm2D(cx * 0.55 + 1.7, cz * 0.55 - 2.3, 3) * 0.14;
+      cPos.setXYZ(i, cx * n, cy * (0.98 + (n - 0.94) * 0.55), cz * n);
+    }
+    cPos.needsUpdate = true;
+    crownGeo.computeVertexNormals();
+    const crownMesh = new THREE.Mesh(crownGeo, snowMat);
+    crownMesh.position.set(USER_HUB_POS.x, USER_HUB_POS.y + 2.58, USER_HUB_POS.z);
+    crownMesh.rotation.set(0.08, 0.25, -0.07);
+    crownMesh.userData.noSnow = true;
+    grp.add(crownMesh);
+
+    // 5 foundation snowbank drifts wrapping the hub base into the alpine spur (y=5.42m)
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2.0 + 0.3;
+      const d = createSnowDriftMound(
+        1.75 + hash2D(i, 2.7) * 0.65,
+        0.72 + hash2D(i, 6.3) * 0.35,
+        1.65 + hash2D(i, 8.9) * 0.55,
+        70.0 + i * 1.8,
+        snowMat
+      );
+      d.position.set(
+        USER_HUB_POS.x + Math.cos(a) * 3.55,
+        USER_HUB_POS.y - 0.08,
+        USER_HUB_POS.z + Math.sin(a) * 3.55
+      );
+      grp.add(d);
+    }
+
+    applyAlpineSnowToObject(grp, {
+      snowAmount: 0.15,
+      snowBaseY: 5.42,
+      baseDriftHeight: 1.65
+    });
+  }
 
   return {
     group: grp,
@@ -2564,6 +3144,8 @@ export function createSpaceDataCenter({
   const flareTex = createAnamorphicFlareTex();
   const cumulusTex = createVolumetricCumulusTex(isMobile ? 256 : 384);
   const billowTex = createCloudBillowSpriteTex();
+  const alpineSnowTex = createAlpineSnowTexture(isMobile ? 192 : 256);
+  const snowMats = createSharedSnowMaterials(alpineSnowTex);
 
   // Root Groups
   const groundGroup = new THREE.Group();
@@ -2583,25 +3165,30 @@ export function createSpaceDataCenter({
   ogsMount.rotation.y = typeof assetCfg.ogsRotY === 'number' ? assetCfg.ogsRotY : -1.52;
   groundGroup.add(ogsMount);
 
-  const fallbackOgs = buildFallbackOgsObservatory();
+  const fallbackOgs = buildFallbackOgsObservatory(snowMats.snowDriftMat);
   ogsMount.add(fallbackOgs);
+
+  // Persistent OGS plinth foundation snowbank ring (grounded for both fallback & GLB!)
+  const ogsSnowDrifts = buildOgsSnowDrifts(snowMats.snowDriftMat);
+  ogsSnowDrifts.position.copy(OGS_DOME_POS);
+  groundGroup.add(ogsSnowDrifts);
 
   // Ground Station Operations Building (futuristic_building.glb) + OGS Walkway
   const stationBuildingMount = new THREE.Group();
   stationBuildingMount.position.copy(STATION_BUILDING_POS);
   groundGroup.add(stationBuildingMount);
 
-  const fallbackStationBuilding = buildFallbackStationBuilding();
+  const fallbackStationBuilding = buildFallbackStationBuilding(snowMats.snowDriftMat);
   stationBuildingMount.add(fallbackStationBuilding);
 
-  const stationWalkway = buildStationWalkwayToOgs();
+  const stationWalkway = buildStationWalkwayToOgs(snowMats.snowDriftMat);
   groundGroup.add(stationWalkway);
 
-  const aoPatLab = buildAerospaceAoPatLab();
+  const aoPatLab = buildAerospaceAoPatLab(snowMats.snowDriftMat);
   groundGroup.add(aoPatLab.group);
   if (aoPatLab.labLight) scene.add(aoPatLab.labLight);
 
-  const userHubAndFiber = buildUserHubAndFiberBackbone(glowTex);
+  const userHubAndFiber = buildUserHubAndFiberBackbone(glowTex, snowMats.snowDriftMat);
   groundGroup.add(userHubAndFiber.group);
 
   // --------------------------------------------------------------------------
@@ -2959,7 +3546,12 @@ export function createSpaceDataCenter({
     rotZ = 0,
     alignBottom = false,
     stripFlagMaterials = false,
-    stripDefaultCube = false
+    stripDefaultCube = false,
+    applySnow = false,
+    snowAmount = 0.12,
+    snowBaseY = 14.42,
+    addRoofSnowCap = false,
+    snowLocalGroundY = 0.27
   }) {
     if (!gltf || !gltf.scene || !mount || isDisposed) return false;
     const clone = gltf.scene.clone(true);
@@ -3055,6 +3647,22 @@ export function createSpaceDataCenter({
     }
 
     wrapper.add(clone);
+
+    // Optional sculpted 3D roof snow blanket & base snowbanks matched to GLB silhouette
+    if (addRoofSnowCap) {
+      try {
+        const glbSnowCap = buildGlbBuildingSnowCap(
+          wrapper,
+          clone,
+          snowMats.snowDriftMat,
+          snowLocalGroundY
+        );
+        wrapper.add(glbSnowCap);
+      } catch (err) {
+        console.warn('[spaceDataCenter] GLB roof snow cap notice:', err);
+      }
+    }
+
     wrapper.rotation.set(rotX, rotY, rotZ);
 
     clone.traverse((o) => {
@@ -3071,6 +3679,15 @@ export function createSpaceDataCenter({
         });
       }
     });
+
+    // Apply TSL world-space alpine snow & frost coating to the GLB building materials
+    if (applySnow) {
+      applyAlpineSnowToObject(clone, {
+        snowAmount,
+        snowBaseY,
+        baseDriftHeight: 2.15
+      });
+    }
 
     if (fallbackObj) fallbackObj.visible = false;
     mount.add(wrapper);
@@ -3277,7 +3894,34 @@ export function createSpaceDataCenter({
               mount: ogsMount,
               fallbackObj: fallbackOgs,
               targetSize: Number(assetCfg.ogsSize) || 13.5,
-              alignBottom: true
+              alignBottom: true,
+              applySnow: true,
+              snowAmount: 0.16,
+              snowBaseY: 14.42
+            })
+          )
+        );
+      }
+      const stationBuildingUrl =
+        assetCfg.stationBuilding || encodeURI('./assets/futuristic_building.glb');
+      if (stationBuildingUrl) {
+        wave1Tasks.push(
+          loadGlbCached(stationBuildingUrl).then((gltf) =>
+            normalizeAndAttachGlb({
+              gltf,
+              mount: stationBuildingMount,
+              fallbackObj: fallbackStationBuilding,
+              targetSize: Number(assetCfg.stationBuildingSize) || 21.5,
+              rotY:
+                typeof assetCfg.stationBuildingRotY === 'number'
+                  ? assetCfg.stationBuildingRotY
+                  : 0.46,
+              alignBottom: true,
+              applySnow: true,
+              snowAmount: 0.12,
+              snowBaseY: 14.42,
+              addRoofSnowCap: true,
+              snowLocalGroundY: 0.27
             })
           )
         );
@@ -3557,6 +4201,8 @@ export function createSpaceDataCenter({
       flareTex.dispose();
       cumulusTex.dispose();
       billowTex.dispose();
+      alpineSnowTex.dispose();
+      snowMats.dispose();
       procEarthMaps.albedoTex.dispose();
       procEarthMaps.maskTex.dispose();
       procEarthMaps.cloudTex.dispose();
