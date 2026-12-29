@@ -5,16 +5,21 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Build   : BUILD 20:08 (?v=20261229-0915 — Zero-GC Loop, Frame-Rate-Independent
- *           Paper Damp & Elevated Himalayan Summit Panorama)
+ * File    : src/engine/cameraDirector.js (Module 5 of 10 — 100% Complete Full)
+ * Build   : BUILD 20:12 (?v=20261229-1110 — Full Rightward 360° Space Data
+ *           Center Orbit -> 3.1s Weightless Breath Stillness -> Epic Forward
+ *           Laser Ignition with ZERO Left-Right Reversal!)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
- *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent & FOV Punch
- *             3. 360° Orbital Panorama around Space Data Center & 770m Earth
- *             4. Unbroken 29.25° Grazing Descent through 5 Atmospheric Layers
- *                with Troposphere Downward Cloud-Vortex FOV Punch & Shock Trauma
- *                -> Brilliant-Cut Diamond Heart -> 05 Spatial Portals
+ *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent
+ *             3. Stage 4A: Complete 360° Rightward Orbit around Space Data
+ *                Center & 770m Curved Earth 8K (single smooth direction!)
+ *             4. Stage 4B: 3.1s Calm Zero-G Stillness ("หยุดพักหายใจ") perched
+ *                cleanly behind the Data Center looking past the optical turret
+ *                toward Earth's horizon
+ *             5. Stage 5: Epic Forward Laser Ignition straight out from the
+ *                settled vantage -> unbroken 29.25° Grazing Descent through 5
+ *                Atmospheric Layers -> Brilliant-Cut Diamond Heart -> Portals
  * ============================================================================
  */
 
@@ -27,7 +32,7 @@ const FSO_ANCHORS = Object.freeze({
   AO_PAT_LAB_POS: new THREE.Vector3(9.4, 14.5, 126.2),
   USER_HUB_POS: new THREE.Vector3(-42.0, 5.5, 166.0),
   GATEWAY_SAT_POS: new THREE.Vector3(-12.0, 152.0, 120.0),
-  DATA_CENTER_POS: new THREE.Vector3(24.0, 162.0, 114.0),
+  DATA_CENTER_POS: new THREE.Vector3(26.6, 164.4, 116.8),
   DATA_CENTER_TURRET: new THREE.Vector3(16.9, 161.2, 114.0),
   OPT_EMITTER_POS: new THREE.Vector3(-2.5, 22.8, 121.0),
   DIAMOND_ANCHOR: new THREE.Vector3(0.0, 14.2, -148.0)
@@ -42,6 +47,10 @@ export const IMPACT_PROGRESS_P = 0.706;
 const GRAZING_BEAM_DIR = new THREE.Vector3()
   .subVectors(GRAZING_BEAM_END, GRAZING_BEAM_START)
   .normalize();
+
+// Heroic Final Orbital Framing Anchor (Directly behind Data Center looking past turret at Earth!)
+const ORBIT_HOLD_FOCUS = new THREE.Vector3(19.6, 162.2, 115.0);
+const ORBIT_END_ANGLE = -0.08 + Math.PI * 2.0; // Exact 1 full 360° rightward revolution!
 
 export function evalGrazingDescentPoint(sIn, outVec = new THREE.Vector3()) {
   const s = clamp01(sIn);
@@ -122,7 +131,8 @@ export const ATMOSPHERE_LAYERS = Object.freeze([
   }
 ]);
 
-export const ORBITAL_TAKEOFF_DURATION = 38.0;
+// Extended to 40.0s so the full 360° rightward orbit + 3.1s stillness breath feel silky & unhurried
+export const ORBITAL_TAKEOFF_DURATION = 40.0;
 export const PAPER_PROLOGUE_DURATION = 10.6;
 
 // ============================================================================
@@ -301,6 +311,8 @@ export function createCameraDirector({
   const currentLookPos = new THREE.Vector3().copy(FSO_ANCHORS.TELEPORT_BASE);
   const goalCamPos = new THREE.Vector3();
   const goalLookPos = new THREE.Vector3();
+  const holdCamScratch = new THREE.Vector3();
+  const holdLookScratch = new THREE.Vector3();
 
   const droneWorldPos = new THREE.Vector3().copy(GRAZING_BEAM_START);
   const droneLookTarget = new THREE.Vector3().copy(GRAZING_BEAM_END);
@@ -312,7 +324,6 @@ export function createCameraDirector({
 
   const worldUp = new THREE.Vector3(0, 1, 0);
   const diveTangent = GRAZING_BEAM_DIR.clone();
-  const diveRight = new THREE.Vector3().crossVectors(diveTangent, worldUp).normalize();
 
   const paperWorldPos = new THREE.Vector3();
   const paperLookPos = new THREE.Vector3();
@@ -322,6 +333,7 @@ export function createCameraDirector({
   let smoothCamRoll = 0.0;
   let smoothPaperRoll = 0.0;
   let smoothPaperPitch = 0.0;
+
   // 6-Axis Gyroscope Gimbal Dynamics State (Ultra-Smooth Cinema Edition)
   const camPosVel = new THREE.Vector3();
   const lookPosVel = new THREE.Vector3();
@@ -351,7 +363,6 @@ export function createCameraDirector({
     smoothCamRoll = rollVal;
 
     camera.position.copy(currentCamPos);
-    // Exact Camera forward lookAt (-Z points at currentLookPos — fixes 180° Object3D bug!)
     _lookMat4.lookAt(currentCamPos, currentLookPos, worldUp);
     _targetQuat.setFromRotationMatrix(_lookMat4);
     if (Math.abs(smoothCamRoll) > 0.0004) {
@@ -395,7 +406,6 @@ export function createCameraDirector({
     smoothDampVec3(currentCamPos, targetPos, camPosVel, posSmoothTime, safeDt);
     smoothDampVec3(currentLookPos, targetLook, lookPosVel, lookSmoothTime, safeDt);
 
-    // Ultra-gentle low-frequency cinema micro-vibration (75% calmer — zero motion sickness!)
     cameraTrauma = Math.max(0.0, cameraTrauma - safeDt * 1.25);
     const shakePow = cameraTrauma * cameraTrauma;
     const txShake = shakePow * Math.sin(t * 14.5) * 0.085;
@@ -420,7 +430,6 @@ export function createCameraDirector({
       safeDt
     );
 
-    // Exact Camera forward lookAt (-Z points cleanly at currentLookPos)
     _lookMat4.lookAt(camera.position, currentLookPos, worldUp);
     _targetQuat.setFromRotationMatrix(_lookMat4);
     if (Math.abs(smoothCamRoll) > 0.0004) {
@@ -428,7 +437,6 @@ export function createCameraDirector({
       _targetQuat.multiply(_rollQuat);
     }
 
-    // Silk-like dual-stage exponential slerp for ultra-smooth IMAX panning
     const qAlpha1 = 1.0 - Math.exp(-safeDt * (rotDampRate * 1.35));
     const qAlpha2 = 1.0 - Math.exp(-safeDt * rotDampRate);
     gyroMidQuat.slerp(_targetQuat, qAlpha1);
@@ -463,6 +471,18 @@ export function createCameraDirector({
     return outLook;
   }
 
+  // Computes the exact settled zero-G vantage where the 360° Rightward Orbit ends,
+  // where the 3.1s breath pause rests, AND where the Epic Laser Ignition begins!
+  function evalOrbitalHoldVantage(portraitT, outCam, outLook) {
+    const holdRad = 32.5 + portraitT * 9.5;
+    outCam.set(
+      ORBIT_HOLD_FOCUS.x + Math.sin(ORBIT_END_ANGLE) * holdRad,
+      ORBIT_HOLD_FOCUS.y + 14.4,
+      ORBIT_HOLD_FOCUS.z + Math.cos(ORBIT_END_ANGLE) * holdRad
+    );
+    outLook.copy(FSO_ANCHORS.DATA_CENTER_TURRET).addScaledVector(diveTangent, 16.0);
+  }
+
   // --------------------------------------------------------------------------
   // PHASE 1: 1989 ORIGAMI PAPER AIRPLANE PROLOGUE OVER MOUNT EVEREST
   // --------------------------------------------------------------------------
@@ -474,7 +494,6 @@ export function createCameraDirector({
     const splineT = Math.min(0.96, 0.08 + uUnclamped * 0.62 + extraSec * 0.032);
     paperEverestSpline.getPointAt(splineT, tmpV1);
 
-    // Calm silk-glide path (55% less lateral sway -> zero dizziness!)
     const swayPhase = uUnclamped * Math.PI * 1.45 + extraSec * 0.34;
     const calmSwayX = Math.sin(swayPhase) * (1.25 - portraitT * 0.42) * (1.0 - soarT * 0.55);
     const stormSpiralX =
@@ -524,7 +543,6 @@ export function createCameraDirector({
       smoothPaperRoll = targetPaperRoll;
       smoothPaperPitch = targetPaperPitch;
     } else {
-      // Frame-rate-independent exponential smoothing (eliminates 60Hz/120Hz micro-stutter)
       const paperAttLerp = 1.0 - Math.exp(-safeDt * 5.2);
       smoothPaperRoll += (targetPaperRoll - smoothPaperRoll) * paperAttLerp;
       smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * paperAttLerp;
@@ -645,7 +663,8 @@ export function createCameraDirector({
   }
 
   // --------------------------------------------------------------------------
-  // PHASE A2: 38.0s PURE 1,550 nm FSO SPACE TELECOM, CLOUD-BREACH & 360° ORBIT
+  // PHASE A2: 40.0s PURE 1,550 nm FSO SPACE TELECOM, FULL RIGHTWARD 360° ORBIT,
+  //           3.1s ZERO-G BREATH STILLNESS & EPIC FORWARD LASER IGNITION!
   // --------------------------------------------------------------------------
   function updateTakeoffFrame(uIn, t, dtIn = 0.016) {
     const u = clamp01(uIn);
@@ -659,20 +678,25 @@ export function createCameraDirector({
     let cloudBreachPower = 0.0;
     let cloudShockPeak = 0.0;
 
-    const fiberPower = smoother01(u / 0.060) * (1.0 - smoother01((u - 0.46) / 0.14));
-    const aoPatPower = smoother01((u - 0.115) / 0.075) * (1.0 - smoother01((u - 0.52) / 0.14));
-    const beaconPower = smoother01((u - 0.225) / 0.060) * (1.0 - smoother01((u - 0.76) / 0.10));
-    const uplinkPower = smoother01((u - 0.285) / 0.050) * (1.0 - smoother01((u - 0.78) / 0.10));
-    const oislPower = smoother01((u - 0.485) / 0.060) * (1.0 - smoother01((u - 0.90) / 0.08));
-    const returnBeamPower = smoother01((u - 0.765) / 0.050);
+    // Power envelopes synchronized to the new Full Orbit -> Breath -> Epic Ignition pacing
+    const fiberPower = smoother01(u / 0.055) * (1.0 - smoother01((u - 0.43) / 0.12));
+    const aoPatPower = smoother01((u - 0.105) / 0.068) * (1.0 - smoother01((u - 0.48) / 0.12));
+    const beaconPower = smoother01((u - 0.210) / 0.055) * (1.0 - smoother01((u - 0.74) / 0.08));
+    const uplinkPower = smoother01((u - 0.268) / 0.048) * (1.0 - smoother01((u - 0.75) / 0.08));
+    // OISL glows across the entire 360° rightward orbit, calming gently during the stillness breath
+    const oislPower = smoother01((u - 0.460) / 0.055) * (1.0 - smoother01((u - 0.88) / 0.09));
 
-    const returnStartU = 0.780;
-    const returnM = clamp01((u - returnStartU) / (1.0 - returnStartU));
-    const returnS = smoother01(returnM);
+    // EPIC LASER IGNITION fires crisply right AFTER the 3.1s breath stillness (u = 0.822)!
+    const returnIgniteU = 0.822;
+    const returnGlideStartU = 0.852; // ~1.2s pure firing showcase from settled vantage before gliding forward!
+    const returnBeamPower = smoother01((u - returnIgniteU) / 0.028);
+
+    const glideM = clamp01((u - returnGlideStartU) / (1.0 - returnGlideStartU));
+    const returnS = smoother01(glideM);
     const grazingS = returnS * ATMO_HANDOFF_S;
-    const wEntry = smoother01((u - 0.910) / 0.090);
+    const wEntry = smoother01((u - 0.928) / 0.072);
 
-    if (u >= returnStartU) {
+    if (u >= returnGlideStartU) {
       evalGrazingDescentPoint(grazingS, droneWorldPos);
       evalGrazingDescentPoint(Math.min(1.0, grazingS + 0.08), droneLookTarget);
     } else {
@@ -680,11 +704,14 @@ export function createCameraDirector({
       evalGrazingDescentPoint(0.12, droneLookTarget);
     }
 
-    if (u < 0.150) {
-      takeoffStage = 'fiber_backbone';
-      const s1 = smoother01(u / 0.150);
+    // Precompute exact settled vantage for zero-jump continuity across 4A -> 4B -> 5
+    evalOrbitalHoldVantage(portraitT, holdCamScratch, holdLookScratch);
 
-      // Smooth single-direction dolly along the fiber ridge directly to AO/PAT Lab front-right
+    if (u < 0.140) {
+      // STAGE 1: Fiber Backbone Ridge Dolly -> AO/PAT Lab
+      takeoffStage = 'fiber_backbone';
+      const s1 = smoother01(u / 0.140);
+
       goalCamPos.set(
         -52.0 + s1 * (69.2 + portraitT * 2.4),
         29.5 - s1 * 9.6 + portraitT * 2.6,
@@ -696,11 +723,11 @@ export function createCameraDirector({
         152.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.z * s1
       );
       goalFov = 42.0 - s1 * 4.0;
-    } else if (u < 0.310) {
+    } else if (u < 0.290) {
+      // STAGE 2: Single Continuous Sweep AO/PAT Lab -> Coudé Bridge -> OGS Dome
       takeoffStage = 'adaptive_optics_pat';
-      const s2 = smoother01((u - 0.150) / 0.160);
-      // Single continuous monotonic sweep (ZERO back-and-forth ping-pong!):
-      // AO/PAT Lab front-right (+17.2) -> Coudé Optical Bridge -> OGS Dome front-right (+5.2)
+      const s2 = smoother01((u - 0.140) / 0.150);
+
       const bridgeMidX = 11.4 + portraitT * 2.2;
       const bridgeMidY = 21.6 + portraitT * 2.0;
       const bridgeMidZ = 140.4 + portraitT * 5.2;
@@ -709,7 +736,6 @@ export function createCameraDirector({
       const startY = 19.9 + portraitT * 2.6;
       const startZ = 136.8 + portraitT * 6.6;
 
-      // End position matches Stage 3 start (spiralAng = 0.34 around OPT_EMITTER_POS) seamlessly!
       const endX = FSO_ANCHORS.OPT_EMITTER_POS.x + Math.sin(0.34) * (23.0 + portraitT * 6.8);
       const endY = FSO_ANCHORS.OPT_EMITTER_POS.y + 4.2;
       const endZ = FSO_ANCHORS.OPT_EMITTER_POS.z + Math.cos(0.34) * (23.0 + portraitT * 6.8);
@@ -721,7 +747,6 @@ export function createCameraDirector({
         inv * inv * startZ + 2.0 * inv * s2 * bridgeMidZ + s2 * s2 * endZ
       );
 
-      // Look target glides continuously from AO mirrors -> Coudé bridge -> OGS Dome aperture
       const lookShift = smoother01((s2 - 0.22) / 0.72);
       goalLookPos.set(
         FSO_ANCHORS.AO_PAT_LAB_POS.x * (1.0 - lookShift) + FSO_ANCHORS.OGS_DOME_POS.x * lookShift,
@@ -730,10 +755,10 @@ export function createCameraDirector({
         FSO_ANCHORS.AO_PAT_LAB_POS.z * (1.0 - lookShift) + FSO_ANCHORS.OGS_DOME_POS.z * lookShift
       );
       goalFov = 38.0 - s2 * 2.0;
-    } else if (u < 0.495) {
-      // STAGE 3: ULTRA-SMOOTH HOLLYWOOD CLOUD-BREACH ASCENT (GENTLE 24° ARC — ZERO SPIN!)
+    } else if (u < 0.470) {
+      // STAGE 3: Ultra-Smooth Hollywood Volumetric Cloud-Breach Ascent
       takeoffStage = 'fso_uplink_ascent';
-      const rawU3 = clamp01((u - 0.310) / 0.185);
+      const rawU3 = clamp01((u - 0.290) / 0.180);
       const s3 = speedRampUplink(rawU3);
       const surgeBell = Math.pow(Math.sin(rawU3 * Math.PI), 1.35);
 
@@ -749,8 +774,7 @@ export function createCameraDirector({
       const beamZ =
         FSO_ANCHORS.OPT_EMITTER_POS.z * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.z * s3;
 
-      // Ultra-gentle 24° drift (0.34 -> -0.08) instead of a dizzying whip spiral!
-      const spiralAng = 0.34 - s3 * 0.42;
+      const spiralAng = 0.34 - s3 * 0.42; // Ends smoothly at -0.08 rad
       const orbitRad =
         21.5 - inCloudTransit * 3.0 + (1.0 - surgeBell) * 3.5 + portraitT * 6.8;
 
@@ -769,81 +793,104 @@ export function createCameraDirector({
       goalFov = 36.5 + s3 * 3.2 + surgeBell * 3.8 + inCloudTransit * 2.8;
       camRollGoal = surgeBell * 0.012;
       cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.11 + inCloudTransit * 0.14);
-    } else if (u < 0.780) {
-      // STAGE 4: ULTRA-SMOOTH HARD SCI-FI ORBITAL GLIDE (SLOW 92° ARC — ZERO DIZZINESS!)
-      // Keeps TDRS, Space Data Center, Laser Links & Curved Earth 8K majestically framed!
+    } else if (u < 0.745) {
+      // STAGE 4A (11.0s): COMPLETE 360° RIGHTWARD ORBIT AROUND SPACE DATA CENTER
+      // Continuously rotates rightward (-0.08 -> -0.08 + 2π) — NEVER reverses left!
       takeoffStage = 'oisl_datacenter';
-      const rawS4 = clamp01((u - 0.495) / 0.285);
+      const rawS4 = clamp01((u - 0.470) / 0.275);
       const s4 = smoother01(rawS4);
 
-      const wideBell = Math.pow(Math.sin(s4 * Math.PI), 0.90);
-      const arriveDc = smoother01((s4 - 0.48) / 0.52);
+      const wideBell = Math.pow(Math.sin(s4 * Math.PI), 0.92);
+      const arriveDc = smoother01((s4 - 0.28) / 0.72);
+      const aimDownrange = smoother01((s4 - 0.72) / 0.28);
 
-      // Slow, stately 92° observational arc (~8.5°/sec) instead of nauseating 360° whip spin!
-      const orbitAng = -0.08 + s4 * 1.62;
-      const orbitRad =
-        42.0 * (1.0 - arriveDc) + 34.0 * arriveDc + wideBell * 16.0 + portraitT * 12.0;
+      // Full continuous 360° rightward sweep ending cleanly at ORBIT_END_ANGLE
+      const orbitAng = -0.08 + s4 * (Math.PI * 2.0);
+      const holdRad = 32.5 + portraitT * 9.5;
+      const startRad = 40.0 + portraitT * 10.0;
+      const orbitRad = startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 16.0;
 
-      const focusX =
-        8.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.x - 1.5) * arriveDc;
-      const focusY =
-        158.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.y - 1.5) * arriveDc;
-      const focusZ =
-        117.0 * (1.0 - arriveDc) + FSO_ANCHORS.DATA_CENTER_POS.z * arriveDc;
+      const focusX = 8.0 * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.x * arriveDc;
+      const focusY = 158.0 * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.y * arriveDc;
+      const focusZ = 117.0 * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.z * arriveDc;
 
-      const elevWave = 14.5 + wideBell * 5.2;
-      const stage5ElevMatch = 16.8;
+      const elev = 13.8 * (1.0 - arriveDc) + 14.4 * arriveDc + wideBell * 5.0;
 
       goalCamPos.set(
         focusX + Math.sin(orbitAng) * orbitRad,
-        focusY + elevWave * (1.0 - arriveDc) + stage5ElevMatch * arriveDc,
+        focusY + elev,
         focusZ + Math.cos(orbitAng) * orbitRad
       );
-      goalLookPos.set(
+
+      // Gaze smoothly orbits the Data Center & Earth, then aligns past the turret onto Earth's horizon!
+      tmpV1.set(
         focusX - wideBell * 2.0,
         focusY - wideBell * 4.5,
         focusZ - wideBell * 2.0
       );
+      goalLookPos.copy(tmpV1).lerp(holdLookScratch, aimDownrange);
 
-      goalFov = 39.5 + wideBell * 3.8 + arriveDc * 1.8;
-      camRollGoal = -Math.sin(s4 * Math.PI) * 0.010;
-    } else {
-      // STAGE 5: ZERO-CLIP GRAZING 29.25° ORBITAL RETURN LAUNCH
-      takeoffStage = wEntry > 0.15 ? 'exosphere_entry' : 'volumetric_return_plunge';
-      const s5 = smoother01((u - returnStartU) / (1.0 - returnStartU));
+      goalFov = 39.5 + wideBell * 3.4 - aimDownrange * 0.5;
+      camRollGoal = -Math.sin(s4 * Math.PI) * 0.008;
+    } else if (u < returnIgniteU) {
+      // STAGE 4B (3.1s): CALM ZERO-G BREATH & STILLNESS HOLD ("หยุดพักหายใจ")
+      // Camera rests almost completely still so the viewer can breathe & savor the silence
+      // right before the Space Data Center fires its massive 1,550 nm HDR beam!
+      takeoffStage = 'orbital_breath_hold';
+      const holdT = clamp01((u - 0.745) / (returnIgniteU - 0.745));
+      const anticipate = smoother01((holdT - 0.65) / 0.35);
 
-      const sidePortLeft = -(16.5 + portraitT * 3.5) * (1.0 - s5 * 0.94);
-      const sideUp = 6.2 * (1.0 - s5) + 2.0 * s5;
-      const sideBack = -22.5 * (1.0 - s5) - 14.4 * s5;
-
+      // Tiny 0.9m whisper-slow forward anticipation breath in the final second (zero spin!)
       goalCamPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveRight, sidePortLeft)
-        .addScaledVector(worldUp, sideUp)
-        .addScaledVector(diveTangent, sideBack);
+        .copy(holdCamScratch)
+        .addScaledVector(diveTangent, anticipate * 0.9);
+      goalLookPos.copy(holdLookScratch);
+      goalFov = 39.0 - anticipate * 0.9; // Subtle IMAX telephoto focus tension before fire!
+      camRollGoal = 0.0;
+    } else {
+      // STAGE 5 (7.1s): EPIC LASER IGNITION & CONTINUOUS FORWARD PLUNGE (ZERO REVERSAL!)
+      takeoffStage = wEntry > 0.15 ? 'exosphere_entry' : 'volumetric_return_plunge';
+      const igniteBeat = clamp01((u - returnIgniteU) / (returnGlideStartU - returnIgniteU));
+      const igniteFlashEnv = Math.sin(igniteBeat * Math.PI);
 
-      goalLookPos
-        .copy(droneWorldPos)
-        .addScaledVector(diveTangent, 14.0 + s5 * 14.0);
+      // Exact start position matches the end of Stage 4B (0.9m forward of holdCamScratch)
+      tmpV1.copy(holdCamScratch).addScaledVector(diveTangent, 0.9);
 
-      const launchFovPulse = Math.sin(s5 * Math.PI) * 3.2;
-      goalFov = 41.5 - s5 * 0.8 + launchFovPulse;
-      camRollGoal = -Math.sin(s5 * Math.PI) * 0.010;
+      // Target grazing chase vantage strictly straight ahead along the laser shaft
+      tmpV2
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, -14.4)
+        .addScaledVector(worldUp, 2.0);
+
+      // Hold the heroic Data Center firing tableau for 1.2s, then glide strictly forward onto the beam!
+      const forwardGlide = smoother01((u - returnGlideStartU) / (1.0 - returnGlideStartU));
+      goalCamPos.copy(tmpV1).lerp(tmpV2, forwardGlide);
+
+      tmpV3.copy(droneWorldPos).addScaledVector(diveTangent, 18.0 + forwardGlide * 10.0);
+      goalLookPos.copy(holdLookScratch).lerp(tmpV3, forwardGlide);
+
+      // Heroic IMAX FOV bloom + restrained ignition recoil as the massive beam blasts outward!
+      const epicIgnitionPunch = igniteFlashEnv * 3.6 + Math.sin(forwardGlide * Math.PI) * 2.2;
+      goalFov = 38.1 + forwardGlide * 2.9 + epicIgnitionPunch;
+      camRollGoal = 0.0;
+
+      if (igniteBeat > 0.02 && igniteBeat < 0.85) {
+        cameraTrauma = Math.max(cameraTrauma, igniteFlashEnv * 0.20);
+      }
 
       if (wEntry > 0.001) {
         evalGrazingDescentPoint(ATMO_HANDOFF_S, droneAnchorTarget);
-        evalGrazingDescentPoint(ATMO_HANDOFF_S + 0.08, tmpV3);
+        evalGrazingDescentPoint(ATMO_HANDOFF_S + 0.08, tmpV4);
 
         tmpV1
           .copy(droneAnchorTarget)
           .addScaledVector(GRAZING_BEAM_DIR, -14.4)
           .addScaledVector(worldUp, 2.0);
-        tmpV2.copy(tmpV3);
 
         droneWorldPos.lerp(droneAnchorTarget, wEntry);
-        droneLookTarget.lerp(tmpV3, wEntry);
+        droneLookTarget.lerp(tmpV4, wEntry);
         goalCamPos.lerp(tmpV1, wEntry);
-        goalLookPos.lerp(tmpV2, wEntry);
+        goalLookPos.lerp(tmpV4, wEntry);
         goalFov = goalFov * (1.0 - wEntry) + 41.0 * wEntry;
       }
     }
@@ -854,6 +901,7 @@ export function createCameraDirector({
     } else {
       const isUplink = takeoffStage === 'fso_uplink_ascent';
       const isOrbit360 = takeoffStage === 'oisl_datacenter';
+      const isBreathHold = takeoffStage === 'orbital_breath_hold';
       applyGyroCameraRig({
         dt,
         t,
@@ -861,23 +909,23 @@ export function createCameraDirector({
         targetLook: goalLookPos,
         targetFov,
         targetRoll: camRollGoal,
-        posSmoothTime: isUplink ? 0.68 : isOrbit360 ? 0.96 : 0.82,
-        lookSmoothTime: isUplink ? 0.58 : isOrbit360 ? 0.84 : 0.72,
-        rotDampRate: isUplink ? 3.5 : isOrbit360 ? 2.5 : 3.0,
-        fovSmoothTime: isUplink ? 0.78 : 0.95,
-        floatAmp: isOrbit360 ? 0.08 : 0.05
+        posSmoothTime: isBreathHold ? 1.15 : isUplink ? 0.68 : isOrbit360 ? 0.94 : 0.82,
+        lookSmoothTime: isBreathHold ? 0.95 : isUplink ? 0.58 : isOrbit360 ? 0.82 : 0.72,
+        rotDampRate: isBreathHold ? 2.2 : isUplink ? 3.5 : isOrbit360 ? 2.6 : 3.0,
+        fovSmoothTime: isBreathHold ? 1.05 : isUplink ? 0.78 : 0.90,
+        floatAmp: isBreathHold ? 0.024 : isOrbit360 ? 0.065 : 0.045
       });
     }
 
     const camAltitudeSpace = clamp01((currentCamPos.y - 60.0) / 42.0);
-    const everestGroundPresence = 1.0 - smoother01((u - 0.35) / 0.14);
-    const atmoPreReveal = smoother01((u - 0.90) / 0.10);
+    const everestGroundPresence = 1.0 - smoother01((u - 0.33) / 0.13);
+    const atmoPreReveal = smoother01((u - 0.91) / 0.09);
     const everestReveal = clamp01(Math.max(everestGroundPresence, atmoPreReveal));
 
     const spaceFade = 1.0 - smoother01((u - 0.955) / 0.045);
     const cameraSpaceMode = clamp01(camAltitudeSpace * spaceFade);
     const launchGlow =
-      clamp01(smoother01((u - 0.745) / 0.06) * (1.0 - smoother01((u - 0.90) / 0.09))) * 0.42;
+      clamp01(smoother01((u - 0.818) / 0.04) * (1.0 - smoother01((u - 0.92) / 0.07))) * 0.48;
 
     return {
       takeoffStage,
@@ -894,10 +942,10 @@ export function createCameraDirector({
       skidsRetract: 1.0,
       clampRetract: uplinkPower,
       plungeProgress: returnS,
-      jetPower: Math.max(uplinkPower * 0.45, returnBeamPower * 0.90),
+      jetPower: Math.max(uplinkPower * 0.45, returnBeamPower * 0.95),
       propBlend: smoother01((u - 0.86) / 0.12),
       reentryHeat: launchGlow,
-      meteorTail: returnBeamPower * 0.85,
+      meteorTail: returnBeamPower * 0.90,
       plasmaTempC: launchGlow * 1200.0,
       aoaDegrees: 0.0,
       aeroLoadG: 1.0 + returnBeamPower * 1.4,
@@ -1027,7 +1075,6 @@ export function createCameraDirector({
       const pFrac = clamp01(pC / IMPACT_PROGRESS_P);
       const impactLevelBlend = smoother01((pC - 0.600) / 0.114);
 
-      // Silky single-wave descent arc (half the oscillation frequency -> zero dizziness!)
       const sweepArc = Math.sin(pFrac * Math.PI * 1.25) * (1.0 - impactLevelBlend * 0.88);
       const chaseBack = 14.6 + portraitT * 2.8;
 
