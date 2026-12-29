@@ -81,7 +81,8 @@ const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 //   • Clear of the dark right-side solar wings & framed cleanly inside 16:9 viewport
 //   • > 15m clear of ALL 5 optical laser beams (all beams sit in z <= 119.4)
 const ASTRONAUT_BASE_POS = new THREE.Vector3(13.2, 167.2, 131.0);
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(20.8, 165.2, 121.4);
+// Extended anchor docked directly onto Space Data Center's pressurized central hull handrail
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(25.4, 164.6, 117.6);
 // Exact yaw angle (+Z front -> DATA_CENTER_POS) so the astronaut faces Space Data Center
 const ASTRONAUT_FACE_DC_YAW = Math.atan2(
   DATA_CENTER_POS.x - ASTRONAUT_BASE_POS.x,
@@ -2149,14 +2150,14 @@ function applyZeroGNeutralPosture(rootObj) {
  * Zero-GC braided EVA Safety Tether connecting Space Data Center handrail
  * anchor -> drifting astronaut waist D-ring along a live cubic Bezier curve.
  */
-function buildEvaSafetyTether(segCount = 20) {
+function buildEvaSafetyTether(segCount = 28) {
   const group = new THREE.Group();
 
-  const cableGeo = new THREE.CylinderGeometry(0.056, 0.056, 1.0, 6, 1);
+  const cableGeo = new THREE.CylinderGeometry(0.058, 0.058, 1.0, 6, 1);
   const cableMat = new THREE.MeshStandardMaterial({
     color: 0xf1f5f9,
     emissive: 0x7dd3fc,
-    emissiveIntensity: 0.48,
+    emissiveIntensity: 0.45,
     roughness: 0.34,
     metalness: 0.56
   });
@@ -2164,15 +2165,18 @@ function buildEvaSafetyTether(segCount = 20) {
   cableInst.frustumCulled = false;
   group.add(cableInst);
 
-  const clipGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.30, 10);
+  const clipGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.32, 10);
   const clipMat = new THREE.MeshStandardMaterial({
     color: 0xcbd5e1,
-    roughness: 0.32,
+    roughness: 0.30,
     metalness: 0.86
   });
   const anchorClip = new THREE.Mesh(clipGeo, clipMat);
   const waistClip = new THREE.Mesh(clipGeo, clipMat);
+  // Metallic hull handrail docking collar where the extended tether locks onto Space Data Center
+  const hullCollar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 8, 16), clipMat);
   group.add(anchorClip);
+  group.add(hullCollar);
   group.add(waistClip);
 
   const upY = new THREE.Vector3(0, 1, 0);
@@ -2203,17 +2207,20 @@ function buildEvaSafetyTether(segCount = 20) {
     group,
     update(anchorPos, waistPos, t) {
       anchorClip.position.copy(anchorPos);
+      hullCollar.position.copy(anchorPos);
+      hullCollar.lookAt(waistPos);
       waistClip.position.copy(waistPos);
 
-      ctrl1.lerpVectors(anchorPos, waistPos, 0.34);
-      ctrl1.x += Math.sin(t * 0.55) * 0.72 - 0.65;
-      ctrl1.y -= 1.35 + Math.cos(t * 0.48) * 0.38;
-      ctrl1.z += Math.sin(t * 0.41) * 0.55 + 0.85;
+      // Graceful zero-G catenary slack across the longer hull-to-astronaut span
+      ctrl1.lerpVectors(anchorPos, waistPos, 0.32);
+      ctrl1.x += Math.sin(t * 0.52) * 0.78 - 0.85;
+      ctrl1.y -= 1.65 + Math.cos(t * 0.46) * 0.42;
+      ctrl1.z += Math.sin(t * 0.39) * 0.62 + 1.15;
 
       ctrl2.lerpVectors(anchorPos, waistPos, 0.68);
-      ctrl2.x += Math.cos(t * 0.51) * 0.62 - 0.40;
-      ctrl2.y -= 0.95 + Math.sin(t * 0.44) * 0.34;
-      ctrl2.z += Math.cos(t * 0.38) * 0.48 + 0.50;
+      ctrl2.x += Math.cos(t * 0.49) * 0.66 - 0.48;
+      ctrl2.y -= 1.25 + Math.sin(t * 0.43) * 0.36;
+      ctrl2.z += Math.cos(t * 0.36) * 0.54 + 0.65;
 
       for (let i = 0; i < segCount; i++) {
         evalCubicBezier(anchorPos, ctrl1, ctrl2, waistPos, i / segCount, ptA);
@@ -2224,7 +2231,7 @@ function buildEvaSafetyTether(segCount = 20) {
         segDir.divideScalar(segLen);
         midPt.addVectors(ptA, ptB).multiplyScalar(0.5);
         segQuat.setFromUnitVectors(upY, segDir);
-        segScale.set(1.0, segLen * 1.06, 1.0);
+        segScale.set(1.0, segLen * 1.08, 1.0);
         segMat4.compose(midPt, segQuat, segScale);
         cableInst.setMatrixAt(i, segMat4);
       }
@@ -2489,7 +2496,7 @@ export function createSpaceDataCenter({
   astrRimHalo.visible = false;
   astronautPivot.add(astrRimHalo);
 
-  const evaTether = buildEvaSafetyTether(isMobile ? 16 : 22);
+  const evaTether = buildEvaSafetyTether(isMobile ? 20 : 28);
   spaceGroup.add(evaTether.group);
 
   const astrWaistLocal = new THREE.Vector3(0.0, -0.04 * astronautSize, 0.14 * astronautSize);
