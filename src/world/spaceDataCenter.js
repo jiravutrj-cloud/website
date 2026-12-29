@@ -81,8 +81,8 @@ const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 //   • Clear of the dark right-side solar wings & framed cleanly inside 16:9 viewport
 //   • > 15m clear of ALL 5 optical laser beams (all beams sit in z <= 119.4)
 const ASTRONAUT_BASE_POS = new THREE.Vector3(13.2, 167.2, 131.0);
-// Extended anchor docked directly onto Space Data Center's pressurized central hull handrail
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(25.4, 164.6, 117.6);
+// Lowered anchor physically docked directly onto Space Data Center's pressurized central hull
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(25.2, 162.4, 117.2);
 // Exact yaw angle (+Z front -> DATA_CENTER_POS) so the astronaut faces Space Data Center
 const ASTRONAUT_FACE_DC_YAW = Math.atan2(
   DATA_CENTER_POS.x - ASTRONAUT_BASE_POS.x,
@@ -2211,16 +2211,16 @@ function buildEvaSafetyTether(segCount = 28) {
       hullCollar.lookAt(waistPos);
       waistClip.position.copy(waistPos);
 
-      // Graceful zero-G catenary slack across the longer hull-to-astronaut span
+      // Graceful zero-G catenary slack descending naturally onto the pressurized hull
       ctrl1.lerpVectors(anchorPos, waistPos, 0.32);
-      ctrl1.x += Math.sin(t * 0.52) * 0.78 - 0.85;
-      ctrl1.y -= 1.65 + Math.cos(t * 0.46) * 0.42;
-      ctrl1.z += Math.sin(t * 0.39) * 0.62 + 1.15;
+      ctrl1.x += Math.sin(t * 0.52) * 0.62 - 0.65;
+      ctrl1.y -= 1.25 + Math.cos(t * 0.46) * 0.32;
+      ctrl1.z += Math.sin(t * 0.39) * 0.48 + 0.95;
 
       ctrl2.lerpVectors(anchorPos, waistPos, 0.68);
-      ctrl2.x += Math.cos(t * 0.49) * 0.66 - 0.48;
-      ctrl2.y -= 1.25 + Math.sin(t * 0.43) * 0.36;
-      ctrl2.z += Math.cos(t * 0.36) * 0.54 + 0.65;
+      ctrl2.x += Math.cos(t * 0.49) * 0.54 - 0.38;
+      ctrl2.y -= 1.05 + Math.sin(t * 0.43) * 0.28;
+      ctrl2.z += Math.cos(t * 0.36) * 0.42 + 0.55;
 
       for (let i = 0; i < segCount; i++) {
         evalCubicBezier(anchorPos, ctrl1, ctrl2, waistPos, i / segCount, ptA);
