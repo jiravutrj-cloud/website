@@ -6,11 +6,11 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Full Complete)
- * Build   : BUILD 20:06 (?v=20261229-0830 — Clean Valley Corridor & Crisp Glass Titles)
- * Features: 1. Sculpted Himalayan / Mount Everest Massif with Embedded OGS
- *              Plateau (0, 14.5, 122) & Crisp Procedural Snow/Granite PBR Maps
- *           2. 1989 Origami Paper Airplane Prologue + Zero-Stutter Single-Quat
- *              InstancedMesh Snowflakes & Blizzard Spindrift Streaks
+ * Build   : BUILD 20:08 (?v=20261229-0915 — Restored Real Everest AWS DEM +
+ *           Esri Satellite Imagery, Curved Horizon Fade & Zero-GC Frame Pacing)
+ * Features: 1. Real Mount Everest (27.9881°N, 86.9250°E) AWS Terrarium DEM +
+ *              Esri World Imagery Satellite Orthophoto (Off-Main-Thread decode)
+ *              with Crisp 512px Geological Granite/Snow Bump Fallback
  *           3. Continuous TSL Atmospheric Sky Dome (Alpine -> LEO -> Aurora ->
  *              Mesosphere -> Troposphere -> Sanctuary Indigo, ZERO horizon seam)
  *           4. 5 Clear-Glass 3D Spatial Layer Titles aligned along the 29.25°
@@ -202,6 +202,54 @@ function tileableNoise2D(u, v, period, seed = 0.0) {
   return a + (b - a) * ux + (c - a) * uy * (1.0 - ux) + (d - b) * ux * uy;
 }
 
+function yieldNextFrameEverest() {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => resolve());
+    } else {
+      setTimeout(resolve, 16);
+    }
+  });
+}
+
+function latLonToTileCoord(latDeg, lonDeg, zoom) {
+  const n = Math.pow(2, zoom);
+  const latRad = (latDeg * Math.PI) / 180.0;
+  const x = Math.floor(((lonDeg + 180.0) / 360.0) * n);
+  const y = Math.floor(
+    ((1.0 - Math.log(Math.tan(latRad) + 1.0 / Math.cos(latRad)) / Math.PI) / 2.0) * n
+  );
+  return { x, y };
+}
+
+async function fetchCorsTileImage(url) {
+  try {
+    const res = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (typeof createImageBitmap === 'function') {
+      return await createImageBitmap(blob);
+    }
+    return await new Promise((resolve) => {
+      const objUrl = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(null);
+      };
+      img.src = objUrl;
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+// ============================================================================
+// 3. PROCEDURAL TEXTURES (ANAMORPHIC FLARE, CUMULUS DECK, BILLOWS, ALPINE ROCK)
 // ============================================================================
 // 3. PROCEDURAL TEXTURES (ANAMORPHIC FLARE, CUMULUS DECK, BILLOWS, SNOW STREAK)
 // ============================================================================
@@ -342,57 +390,87 @@ function createCloudBillowTex() {
 }
 
 function createSnowDetailTex() {
-  const s = 256;
-  const cv = document.createElement('canvas');
-  cv.width = s;
-  cv.height = s;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(s, s);
-  const d = img.data;
+  const s = 512;
+  const albCv = document.createElement('canvas');
+  albCv.width = s;
+  albCv.height = s;
+  const albCtx = albCv.getContext('2d');
+  const albImg = albCtx.createImageData(s, s);
+  const ad = albImg.data;
+
+  const bumpCv = document.createElement('canvas');
+  bumpCv.width = s;
+  bumpCv.height = s;
+  const bumpCtx = bumpCv.getContext('2d');
+  const bumpImg = bumpCtx.createImageData(s, s);
+  const bd = bumpImg.data;
+
   for (let y = 0; y < s; y++) {
     const v = y / s;
     for (let x = 0; x < s; x++) {
       const u = x / s;
+      // Sharp striated Himalayan rock & wind-scoured sastrugi snow relief
       const n1 = tileableNoise2D(u, v, 8, 2.1);
-      const n2 = tileableNoise2D(u, v, 24, 5.4);
-      const n3 = tileableNoise2D(u, v, 56, 8.9);
-      const shade = 212 + Math.round((n1 * 0.5 + n2 * 0.32 + n3 * 0.18 - 0.5) * 52);
+      const n2 = tileableNoise2D(u * 1.4, v * 0.7, 20, 5.4);
+      const n3 = tileableNoise2D(u, v, 44, 8.9);
+      const n4 = tileableNoise2D(u, v, 88, 12.3);
+      const ridge = 1.0 - Math.abs(n2 * 2.0 - 1.0);
+      const strata = ridge * ridge * 0.45 + n1 * 0.28 + n3 * 0.17 + n4 * 0.10;
+      const shade = 196 + Math.round((strata - 0.45) * 98);
+      const bVal = Math.max(0, Math.min(255, Math.round(strata * 255)));
+
       const idx = (y * s + x) * 4;
-      d[idx] = Math.max(175, Math.min(255, shade));
-      d[idx + 1] = Math.max(182, Math.min(255, shade + 4));
-      d[idx + 2] = Math.max(195, Math.min(255, shade + 10));
-      d[idx + 3] = 255;
+      ad[idx] = Math.max(142, Math.min(255, shade));
+      ad[idx + 1] = Math.max(150, Math.min(255, shade + 5));
+      ad[idx + 2] = Math.max(166, Math.min(255, shade + 12));
+      ad[idx + 3] = 255;
+
+      bd[idx] = bVal;
+      bd[idx + 1] = bVal;
+      bd[idx + 2] = bVal;
+      bd[idx + 3] = 255;
     }
   }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(18, 18);
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
+  albCtx.putImageData(albImg, 0, 0);
+  bumpCtx.putImageData(bumpImg, 0, 0);
+
+  const mapTex = new THREE.CanvasTexture(albCv);
+  mapTex.colorSpace = THREE.SRGBColorSpace;
+  mapTex.wrapS = THREE.RepeatWrapping;
+  mapTex.wrapT = THREE.RepeatWrapping;
+  mapTex.repeat.set(22, 22);
+  mapTex.anisotropy = 8;
+  mapTex.needsUpdate = true;
+
+  const bumpTex = new THREE.CanvasTexture(bumpCv);
+  bumpTex.colorSpace = THREE.NoColorSpace;
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.repeat.set(22, 22);
+  bumpTex.anisotropy = 8;
+  bumpTex.needsUpdate = true;
+
+  return { mapTex, bumpTex };
 }
 
 // ============================================================================
-// 4. SCULPTED MOUNT EVEREST & EMBEDDED OGS ALPINE TERRAIN MASSIF
+// 4. SCULPTED MOUNT EVEREST (AWS TERRARIUM DEM + ESRI WORLD IMAGERY SATELLITE)
 // ============================================================================
 function sampleEverestHeight(wx, wz) {
   // Primary dramatic Himalayan pyramid summit ridge centered ahead of the 1989 Paper Airplane
   const dxPeak = wx - 1.5;
-  const dzPeak = wz - 32.0;
+  const dzPeak = wz - 28.0;
   const mainPeakDist = Math.hypot(dxPeak * 0.92, dzPeak * 0.85);
-  const mainPyramid = Math.exp(-Math.pow(mainPeakDist / 56.0, 1.55)) * 24.5;
+  const mainPyramid = Math.exp(-Math.pow(mainPeakDist / 56.0, 1.55)) * 25.5;
 
   // Sharp East/West Khumbu-Nuptse flanking ridges towering on both sides of the flight valley
   const dxWest = wx + 58.0;
   const dzWest = wz - 18.0;
-  const westRidge = Math.exp(-Math.pow(Math.hypot(dxWest * 0.80, dzWest * 0.62) / 54.0, 1.55)) * 28.5;
+  const westRidge = Math.exp(-Math.pow(Math.hypot(dxWest * 0.80, dzWest * 0.62) / 54.0, 1.55)) * 29.0;
 
   const dxEast = wx - 60.0;
   const dzEast = wz - 12.0;
-  const eastRidge = Math.exp(-Math.pow(Math.hypot(dxEast * 0.80, dzEast * 0.60) / 58.0, 1.55)) * 30.0;
+  const eastRidge = Math.exp(-Math.pow(Math.hypot(dxEast * 0.80, dzEast * 0.60) / 58.0, 1.55)) * 30.5;
 
   // Rear Lhotse backdrop range visible behind Everest summit
   const dxBack = wx + 18.0;
@@ -412,26 +490,28 @@ function sampleEverestHeight(wx, wz) {
   const hubSpur = Math.exp(-Math.pow(dHub / 36.0, 1.8)) * 7.2;
 
   // Multi-octave sharp ridged alpine crags & glacial gullies
-  const ridgeDetail = ridgedFbm2D(wx * 0.017 + 4.3, wz * 0.017 - 2.9, 5) * 14.8;
-  const microCrag = fbm2D(wx * 0.055 - 1.2, wz * 0.055 + 3.4, 3) * 3.1;
+  const ridgeDetail = ridgedFbm2D(wx * 0.017 + 4.3, wz * 0.017 - 2.9, 5) * 15.2;
+  const microCrag = fbm2D(wx * 0.055 - 1.2, wz * 0.055 + 3.4, 3) * 3.4;
 
-  // Taper down smoothly toward the final Diamond Sanctuary (z < -78) so the massif never blocks Diamond Heart!
-  const sanctuaryFade = 1.0 - smoother01((-66.0 - wz) / 62.0);
-  const outerEdgeFade = 1.0 - smoother01((Math.hypot(wx, wz - 60.0) - 210.0) / 95.0);
+  // Smooth planetary curvature drop-off toward outer perimeter (ZERO hard rectangular horizon cut!)
+  const sanctuaryFade = 1.0 - smoother01((-56.0 - wz) / 68.0);
+  const radialDist = Math.hypot(wx * 0.92, wz - 62.0);
+  const outerEdgeFade = 1.0 - smoother01((radialDist - 172.0) / 86.0);
+  const horizonDrop = smoother01((radialDist - 155.0) / 96.0) * 52.0;
 
   let h =
     (-4.5 + mainPyramid + westRidge + eastRidge + backRange + ogsMount + hubSpur + ridgeDetail + microCrag) *
       sanctuaryFade *
       outerEdgeFade -
-    (1.0 - sanctuaryFade) * 18.0;
+    (1.0 - sanctuaryFade) * 36.0 -
+    horizonDrop;
 
-  // Sculpt a scenic Himalayan valley pass directly beneath the 1989 Paper Airplane path
-  // (x ≈ 0, z ∈ [-24, 96]) so the origami plane always glides cleanly ABOVE snow ridges!
+  // Scenic Himalayan valley pass beneath the 1989 Paper Airplane path (glides cleanly above ridges)
   const inValleyZ =
-    smoother01((wz - -30.0) / 16.0) * (1.0 - smoother01((wz - 84.0) / 22.0));
+    smoother01((wz - -26.0) / 18.0) * (1.0 - smoother01((wz - 86.0) / 22.0));
   const valleyCross = Math.exp(-Math.pow(wx / 24.0, 2.0)) * inValleyZ;
-  if (valleyCross > 0.001 && h > 13.5) {
-    h = h * (1.0 - valleyCross * 0.58) + 13.5 * (valleyCross * 0.58);
+  if (valleyCross > 0.001 && h > 16.5) {
+    h = h * (1.0 - valleyCross * 0.52) + 16.5 * (valleyCross * 0.52);
   }
 
   // Cradle a clean flattened snow shelf right under the OGS Observatory & AO/PAT Lab (0, 14.5, 122)
@@ -450,8 +530,8 @@ function sampleEverestHeight(wx, wz) {
 }
 
 function createEverestMassif(isMobile = false) {
-  const segX = isMobile ? 128 : 196;
-  const segZ = isMobile ? 128 : 196;
+  const segX = isMobile ? 144 : 216;
+  const segZ = isMobile ? 144 : 216;
   const width = 520.0;
   const depth = 460.0;
   const centerZ = 62.0;
@@ -460,6 +540,7 @@ function createEverestMassif(isMobile = false) {
   geo.rotateX(-Math.PI * 0.5);
 
   const pos = geo.attributes.position;
+  const uvAttr = geo.attributes.uv;
   const count = pos.count;
   const heights = new Float32Array(count);
 
@@ -472,14 +553,15 @@ function createEverestMassif(isMobile = false) {
   }
   geo.computeVertexNormals();
 
-  // Compute physically plausible alpine snow vs dark Himalayan granite slope vertex colors
+  // Compute sharp geological alpine granite & snow slope vertex colors (instant Frame-0 beauty)
   const norm = geo.attributes.normal;
   const colors = new Float32Array(count * 3);
-  const cRockDark = new THREE.Color(0x1f2b3a);
-  const cRockSlate = new THREE.Color(0x3a4b5f);
-  const cIceBlue = new THREE.Color(0xb8d4ee);
-  const cSnowPure = new THREE.Color(0xf4f8fc);
+  const cRockDark = new THREE.Color(0x16202e);
+  const cRockSlate = new THREE.Color(0x36485e);
+  const cIceBlue = new THREE.Color(0xb4d2ee);
+  const cSnowPure = new THREE.Color(0xf6faff);
   const cTmp = new THREE.Color();
+  const cSnowTmp = new THREE.Color();
 
   for (let i = 0; i < count; i++) {
     const wx = pos.getX(i);
@@ -488,14 +570,12 @@ function createEverestMassif(isMobile = false) {
     const ny = clamp01(norm.getY(i));
     const nPatch = noise2D(wx * 0.065 + 7.1, wz * 0.065 - 3.2);
 
-    // Steep cliff faces expose dark Himalayan granite; gentler slopes & ridges hold deep snow
-    const snowSlope = smoother01((ny - 0.56) / 0.24);
-    const altSnow = smoother01((wy - 4.0) / 14.0);
-    const snowMask = clamp01(snowSlope * 0.78 + altSnow * 0.40 + (nPatch - 0.5) * 0.24);
+    const snowSlope = smoother01((ny - 0.58) / 0.22);
+    const altSnow = smoother01((wy - 6.0) / 14.0);
+    const snowMask = clamp01(snowSlope * 0.74 + altSnow * 0.36 + (nPatch - 0.5) * 0.26);
 
-    // Subtle glacier blue tint inside shadowed valleys & pure sunlit snow on crests
-    const rockCol = cTmp.copy(cRockDark).lerp(cRockSlate, clamp01(nPatch * 0.85));
-    const snowCol = new THREE.Color().copy(cIceBlue).lerp(cSnowPure, clamp01(0.45 + altSnow * 0.55));
+    const rockCol = cTmp.copy(cRockDark).lerp(cRockSlate, clamp01(nPatch * 0.90));
+    const snowCol = cSnowTmp.copy(cIceBlue).lerp(cSnowPure, clamp01(0.45 + altSnow * 0.55));
     rockCol.lerp(snowCol, snowMask);
 
     colors[i * 3 + 0] = rockCol.r;
@@ -504,11 +584,13 @@ function createEverestMassif(isMobile = false) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-  const detailTex = createSnowDetailTex();
+  const detailPack = createSnowDetailTex();
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    map: detailTex,
-    roughness: 0.78,
+    map: detailPack.mapTex,
+    bumpMap: detailPack.bumpTex,
+    bumpScale: 0.72,
+    roughness: 0.80,
     metalness: 0.04,
     flatShading: false
   });
@@ -517,178 +599,221 @@ function createEverestMassif(isMobile = false) {
   mesh.receiveShadow = !isMobile;
   mesh.castShadow = false;
 
-  return { mesh, geo, mat, detailTex };
-}
+  let satMapTex = null;
+  let satBumpTex = null;
+  let disposedFlag = false;
 
-// ============================================================================
-// 5. 1989 ORIGAMI PAPER AIRPLANE (PROLOGUE HERO ASSET)
-// ============================================================================
-function createOrigamiPaperAirplane() {
-  const group = new THREE.Group();
-  group.visible = false;
-  group.scale.setScalar(0.0001);
+  // Async Real Mount Everest (27.9881°N, 86.9250°E) AWS Terrarium DEM + Esri World Imagery Hydration
+  // Decoded off-main-thread via createImageBitmap & applied across frames for ZERO stutter!
+  (async () => {
+    try {
+      const zDem = 12;
+      const centerTile = latLonToTileCoord(27.9881, 86.9250, zDem);
+      const gridOffsets = [-1, 0, 1];
 
-  // Authentic folded origami dart geometry (nose points along +Z for lookAt alignment!)
-  const verts = new Float32Array([
-    // Left Main Wing (top)
-     0.00,  0.04,  1.28,  -0.96,  0.08, -0.82,  -0.16,  0.05, -0.78,
-    // Right Main Wing (top)
-     0.00,  0.04,  1.28,   0.16,  0.05, -0.78,   0.96,  0.08, -0.82,
-    // Left Inner Keel Wall
-     0.00,  0.04,  1.28,  -0.16,  0.05, -0.78,   0.00, -0.28, -0.72,
-    // Right Inner Keel Wall
-     0.00,  0.04,  1.28,   0.00, -0.28, -0.72,   0.16,  0.05, -0.78
-  ]);
+      const satJobs = [];
+      const demJobs = [];
+      for (let dy = 0; dy < 3; dy++) {
+        for (let dx = 0; dx < 3; dx++) {
+          const tx = centerTile.x + gridOffsets[dx];
+          const ty = centerTile.y + gridOffsets[dy];
+          satJobs.push(
+            fetchCorsTileImage(
+              `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zDem}/${ty}/${tx}`
+            )
+          );
+          demJobs.push(
+            fetchCorsTileImage(
+              `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${zDem}/${tx}/${ty}.png`
+            )
+          );
+        }
+      }
 
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
-  geo.computeVertexNormals();
+      const [satTiles, demTiles] = await Promise.all([
+        Promise.all(satJobs),
+        Promise.all(demJobs)
+      ]);
+      if (disposedFlag) return;
 
-  const paperMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fafc,
-    emissive: 0x334155,
-    emissiveIntensity: 0.14,
-    roughness: 0.58,
-    metalness: 0.04,
-    side: THREE.DoubleSide
-  });
-  const mesh = new THREE.Mesh(geo, paperMat);
-  mesh.castShadow = false;
-  group.add(mesh);
+      const loadedSatCount = satTiles.filter(Boolean).length;
+      const loadedDemCount = demTiles.filter(Boolean).length;
 
-  // Crisp subtle origami crease edge highlights
-  const edgeMat = new THREE.LineBasicMaterial({
-    color: 0xcbd5e1,
-    transparent: true,
-    opacity: 0.52
-  });
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 12), edgeMat);
-  group.add(edges);
+      // 1. Apply Real Esri World Imagery Satellite Orthophoto (768x768 crisp mosaic)
+      if (loadedSatCount >= 7) {
+        await yieldNextFrameEverest();
+        if (disposedFlag) return;
 
-  return { group, geo, paperMat, edgeMat };
-}
+        const mosaicSize = 768; // 3x3 * 256px native crisp Esri resolution
+        const satCv = document.createElement('canvas');
+        satCv.width = mosaicSize;
+        satCv.height = mosaicSize;
+        const satCtx = satCv.getContext('2d');
+        satCtx.fillStyle = '#334155';
+        satCtx.fillRect(0, 0, mosaicSize, mosaicSize);
 
-// ============================================================================
-// 6. ZERO-STUTTER SINGLE-QUATERNION SNOWFLAKES & BLIZZARD STREAKS
-//    Computes camera billboard quaternion ONCE per frame (not 400 lookAt()s!)
-// ============================================================================
-function buildSnowAndBlizzardSystem(glowTex, isMobile = false) {
-  const flakeCount = isMobile ? 160 : 320;
-  const streakCount = isMobile ? 72 : 140;
+        for (let idx = 0; idx < 9; idx++) {
+          const tile = satTiles[idx];
+          if (!tile) continue;
+          const gx = idx % 3;
+          const gy = Math.floor(idx / 3);
+          satCtx.drawImage(tile, gx * 256, gy * 256, 256, 256);
+          if (typeof tile.close === 'function') tile.close();
+        }
 
-  const group = new THREE.Group();
-  group.visible = false;
+        // Enhance crisp Himalayan snow-crest contrast & micro-luminance relief
+        const satData = satCtx.getImageData(0, 0, mosaicSize, mosaicSize);
+        const sd = satData.data;
+        const bCv = document.createElement('canvas');
+        bCv.width = mosaicSize;
+        bCv.height = mosaicSize;
+        const bCtx = bCv.getContext('2d');
+        const bImg = bCtx.createImageData(mosaicSize, mosaicSize);
+        const bd = bImg.data;
+        for (let i = 0; i < sd.length; i += 4) {
+          const r = sd[i];
+          const g = sd[i + 1];
+          const b = sd[i + 2];
+          const luma = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
+          // Slight crisp alpine clarity boost without clipping sunlit glaciers
+          sd[i] = Math.min(255, Math.max(0, Math.round((r - 120) * 1.12 + 126)));
+          sd[i + 1] = Math.min(255, Math.max(0, Math.round((g - 120) * 1.12 + 128)));
+          sd[i + 2] = Math.min(255, Math.max(0, Math.round((b - 120) * 1.10 + 134)));
+          bd[i] = luma;
+          bd[i + 1] = luma;
+          bd[i + 2] = luma;
+          bd[i + 3] = 255;
+        }
+        satCtx.putImageData(satData, 0, 0);
+        bCtx.putImageData(bImg, 0, 0);
 
-  const flakeGeo = new THREE.PlaneGeometry(0.28, 0.28);
-  const flakeMat = new THREE.MeshBasicMaterial({
-    map: glowTex,
-    color: 0xf0f9ff,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  const flakeInst = new THREE.InstancedMesh(flakeGeo, flakeMat, flakeCount);
-  flakeInst.frustumCulled = false;
-  group.add(flakeInst);
+        await yieldNextFrameEverest();
+        if (disposedFlag) return;
 
-  const streakGeo = new THREE.PlaneGeometry(1.65, 0.045);
-  const streakMat = new THREE.MeshBasicMaterial({
-    map: glowTex,
-    color: 0xe0f2fe,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  const streakInst = new THREE.InstancedMesh(streakGeo, streakMat, streakCount);
-  streakInst.frustumCulled = false;
-  group.add(streakInst);
+        satMapTex = new THREE.CanvasTexture(satCv);
+        satMapTex.colorSpace = THREE.SRGBColorSpace;
+        satMapTex.wrapS = THREE.ClampToEdgeWrapping;
+        satMapTex.wrapT = THREE.ClampToEdgeWrapping;
+        satMapTex.anisotropy = 8;
+        satMapTex.needsUpdate = true;
 
-  const flakes = [];
-  for (let i = 0; i < flakeCount; i++) {
-    flakes.push({
-      ox: (hash2D(i, 1.3) - 0.5) * 44.0,
-      oy: (hash2D(i, 2.7) - 0.5) * 26.0,
-      oz: (hash2D(i, 4.1) - 0.5) * 46.0,
-      speedY: 1.4 + hash2D(i, 5.9) * 2.2,
-      driftX: 1.2 + hash2D(i, 7.3) * 2.8,
-      sc: 0.42 + hash2D(i, 9.1) * 1.15,
-      phase: hash2D(i, 11.7) * 6.283
-    });
-  }
+        satBumpTex = new THREE.CanvasTexture(bCv);
+        satBumpTex.colorSpace = THREE.NoColorSpace;
+        satBumpTex.wrapS = THREE.ClampToEdgeWrapping;
+        satBumpTex.wrapT = THREE.ClampToEdgeWrapping;
+        satBumpTex.anisotropy = 8;
+        satBumpTex.needsUpdate = true;
 
-  const streaks = [];
-  for (let i = 0; i < streakCount; i++) {
-    streaks.push({
-      ox: (hash2D(i + 500, 1.9) - 0.5) * 38.0,
-      oy: (hash2D(i + 500, 3.3) - 0.5) * 22.0,
-      oz: (hash2D(i + 500, 6.7) - 0.5) * 40.0,
-      speedX: 14.0 + hash2D(i + 500, 8.1) * 18.0,
-      sc: 0.65 + hash2D(i + 500, 10.3) * 1.15
-    });
-  }
+        mat.vertexColors = false;
+        mat.map = satMapTex;
+        mat.bumpMap = satBumpTex;
+        mat.bumpScale = 0.85;
+        mat.color.setHex(0xffffff);
+        mat.needsUpdate = true;
+      }
 
-  const dummy = new THREE.Object3D();
-  const billQuat = new THREE.Quaternion();
-  const billMat4 = new THREE.Matrix4();
-  const upVec = new THREE.Vector3(0, 1, 0);
-  const centerVec = new THREE.Vector3();
+      // 2. Apply Real AWS Terrarium Mount Everest DEM Elevation (preserving OGS/Hub anchors!)
+      if (loadedDemCount >= 7) {
+        await yieldNextFrameEverest();
+        if (disposedFlag) return;
+
+        const demSize = 384; // 3x3 * 128px smooth DEM grid
+        const demCv = document.createElement('canvas');
+        demCv.width = demSize;
+        demCv.height = demSize;
+        const demCtx = demCv.getContext('2d', { willReadFrequently: true });
+        for (let idx = 0; idx < 9; idx++) {
+          const tile = demTiles[idx];
+          if (!tile) continue;
+          const gx = idx % 3;
+          const gy = Math.floor(idx / 3);
+          demCtx.drawImage(tile, gx * 128, gy * 128, 128, 128);
+          if (typeof tile.close === 'function') tile.close();
+        }
+        const demPixels = demCtx.getImageData(0, 0, demSize, demSize).data;
+
+        // First scan elevation min/max around Everest (approx 4,500m -> 8,849m)
+        let minElev = Infinity;
+        let maxElev = -Infinity;
+        const rawElevGrid = new Float32Array(demSize * demSize);
+        for (let p = 0; p < demSize * demSize; p++) {
+          const o = p * 4;
+          const m = demPixels[o] * 256.0 + demPixels[o + 1] + demPixels[o + 2] / 256.0 - 32768.0;
+          rawElevGrid[p] = m;
+          if (m > 2000 && m < 9200) {
+            if (m < minElev) minElev = m;
+            if (m > maxElev) maxElev = m;
+          }
+        }
+        const elevSpan = Math.max(400.0, maxElev - minElev);
+
+        await yieldNextFrameEverest();
+        if (disposedFlag) return;
+
+        for (let i = 0; i < count; i++) {
+          const wx = pos.getX(i);
+          const wz = pos.getZ(i);
+          const u = clamp01(uvAttr.getX(i));
+          const v = clamp01(1.0 - uvAttr.getY(i));
+          const px = Math.min(demSize - 1, Math.floor(u * (demSize - 1)));
+          const py = Math.min(demSize - 1, Math.floor(v * (demSize - 1)));
+          const normH = clamp01((rawElevGrid[py * demSize + px] - minElev) / elevSpan);
+
+          // Blend real Mount Everest topography with planetary horizon drop & exact OGS/Hub plateaus
+          const sanctuaryFade = 1.0 - smoother01((-56.0 - wz) / 68.0);
+          const radialDist = Math.hypot(wx * 0.92, wz - 62.0);
+          const outerEdgeFade = 1.0 - smoother01((radialDist - 172.0) / 86.0);
+          const horizonDrop = smoother01((radialDist - 155.0) / 96.0) * 52.0;
+
+          let wy =
+            (-5.0 + normH * 36.5) * sanctuaryFade * outerEdgeFade -
+            (1.0 - sanctuaryFade) * 36.0 -
+            horizonDrop;
+
+          // Keep the scenic 1989 paper-airplane flight valley open above the Khumbu massif
+          const inValleyZ =
+            smoother01((wz - -26.0) / 18.0) * (1.0 - smoother01((wz - 86.0) / 22.0));
+          const valleyCross = Math.exp(-Math.pow(wx / 22.0, 2.0)) * inValleyZ;
+          if (valleyCross > 0.001 && wy > 18.5) {
+            wy = wy * (1.0 - valleyCross * 0.56) + 18.5 * (valleyCross * 0.56);
+          }
+
+          // Lock exact OGS Observatory & AO/PAT Lab snow plateau at (0, 14.5, 122)
+          const dOgs = Math.hypot(wx - OGS_PEAK_ANCHOR.x, wz - OGS_PEAK_ANCHOR.z);
+          const ogsFlat = 1.0 - smoother01((dOgs - 14.5) / 14.0);
+          if (ogsFlat > 0.001) {
+            wy = wy * (1.0 - ogsFlat) + (OGS_PEAK_ANCHOR.y - 0.12) * ogsFlat;
+          }
+
+          // Lock exact Hospital Fiber Hub spur at (-42, 5.5, 166)
+          const dHub = Math.hypot(wx - USER_HUB_ANCHOR.x, wz - USER_HUB_ANCHOR.z);
+          const hubFlat = 1.0 - smoother01((dHub - 7.5) / 11.0);
+          if (hubFlat > 0.001) {
+            wy = wy * (1.0 - hubFlat) + (USER_HUB_ANCHOR.y - 0.10) * hubFlat;
+          }
+
+          pos.setY(i, wy);
+        }
+        pos.needsUpdate = true;
+        geo.computeVertexNormals();
+      }
+    } catch (err) {
+      console.warn('[everestWorld] Real Everest DEM/Satellite fallback kept:', err);
+    }
+  })();
 
   return {
-    group,
-    update(t, cameraPos, anchorPos, blizzardIntensity = 0.0, active = false) {
-      if (!active || !cameraPos) {
-        group.visible = false;
-        return;
-      }
-      group.visible = true;
-      const blz = clamp01(blizzardIntensity);
-      const refPos = anchorPos || cameraPos;
-
-      // Compute billboard quaternion ONCE per frame (eliminates 400+ per-frame lookAt CPU spikes!)
-      centerVec.copy(refPos);
-      billMat4.lookAt(cameraPos, centerVec, upVec);
-      billQuat.setFromRotationMatrix(billMat4);
-
-      flakeMat.opacity = 0.34 + blz * 0.42;
-      for (let i = 0; i < flakeCount; i++) {
-        const f = flakes[i];
-        const xOff = ((((f.ox + t * f.driftX * (1.0 + blz * 3.2)) % 44.0) + 66.0) % 44.0) - 22.0;
-        const yOff = ((((f.oy - t * f.speedY * (1.0 + blz * 1.4)) % 26.0) + 39.0) % 26.0) - 13.0;
-        const zOff = ((((f.oz + Math.sin(t + f.phase) * 1.6) % 46.0) + 69.0) % 46.0) - 23.0;
-
-        dummy.position.set(refPos.x + xOff, refPos.y + yOff, refPos.z + zOff);
-        dummy.quaternion.copy(billQuat);
-        dummy.scale.setScalar(f.sc * (0.85 + blz * 0.35));
-        dummy.updateMatrix();
-        flakeInst.setMatrixAt(i, dummy.matrix);
-      }
-      flakeInst.instanceMatrix.needsUpdate = true;
-
-      streakInst.visible = blz > 0.04;
-      if (streakInst.visible) {
-        streakMat.opacity = blz * 0.44;
-        for (let i = 0; i < streakCount; i++) {
-          const s = streaks[i];
-          const xOff = ((((s.ox + t * s.speedX) % 38.0) + 57.0) % 38.0) - 19.0;
-          const yOff = ((((s.oy - t * 2.6) % 22.0) + 33.0) % 22.0) - 11.0;
-          const zOff = s.oz;
-          dummy.position.set(refPos.x + xOff, refPos.y + yOff, refPos.z + zOff);
-          dummy.quaternion.copy(billQuat);
-          dummy.scale.set(s.sc * (0.7 + blz * 1.1), 1.0, 1.0);
-          dummy.updateMatrix();
-          streakInst.setMatrixAt(i, dummy.matrix);
-        }
-        streakInst.instanceMatrix.needsUpdate = true;
-      }
-    },
+    mesh,
+    geo,
+    mat,
     dispose() {
-      flakeGeo.dispose();
-      flakeMat.dispose();
-      streakGeo.dispose();
-      streakMat.dispose();
+      disposedFlag = true;
+      geo.dispose();
+      mat.dispose();
+      detailPack.mapTex.dispose();
+      detailPack.bumpTex.dispose();
+      if (satMapTex) satMapTex.dispose();
+      if (satBumpTex) satBumpTex.dispose();
     }
   };
 }
@@ -1035,6 +1160,7 @@ function buildAtmosphericLayerPhenomena(glowTex, isMobile = false) {
   const billMat4 = new THREE.Matrix4();
   const billQuat = new THREE.Quaternion();
   const upVec = new THREE.Vector3(0, 1, 0);
+  const emberPosScratch = new THREE.Vector3();
 
   return {
     group,
@@ -1067,10 +1193,12 @@ function buildAtmosphericLayerPhenomena(glowTex, isMobile = false) {
         for (let i = 0; i < emberCount; i++) {
           const e = emberSeeds[i];
           const flow = ((((e.along - t * e.spd) % 44.0) + 66.0) % 44.0) - 22.0;
-          dummy.position
-            .copy(mesoCenter)
-            .addScaledVector(GRAZING_DIR, flow)
-            .add(new THREE.Vector3(Math.cos(e.ang + t * 0.4) * e.rad, Math.sin(e.ang + t * 0.4) * e.rad, 0.0));
+          emberPosScratch.copy(mesoCenter).addScaledVector(GRAZING_DIR, flow);
+          dummy.position.set(
+            emberPosScratch.x + Math.cos(e.ang + t * 0.4) * e.rad,
+            emberPosScratch.y + Math.sin(e.ang + t * 0.4) * e.rad,
+            emberPosScratch.z
+          );
           dummy.quaternion.copy(billQuat);
           dummy.scale.setScalar(e.sc * (0.75 + mesoEnv * 0.45));
           dummy.updateMatrix();
@@ -1317,8 +1445,8 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false }) {
   group.add(airConeMesh);
 
   // 4. Forward-Racing Photonic Compression Shock Collars plunging down the laser shaft
-  const collarCount = isMobile ? 3 : 5;
-  const collarGeo = new THREE.TorusGeometry(0.92, 0.045, 8, 28);
+  const collarCount = isMobile ? 3 : 4;
+  const collarGeo = new THREE.TorusGeometry(0.76, 0.022, 8, 28);
   collarGeo.rotateX(Math.PI * 0.5);
   const collars = [];
   for (let c = 0; c < collarCount; c++) {
@@ -1411,7 +1539,7 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false }) {
 
   return {
     group,
-    update(t, powVal, surgeVal = 0.0, cloudFlashVal = 0.0) {
+    update(t, powVal, surgeVal = 0.0, cloudFlashVal = 0.0, cameraPos = null) {
       const p = clamp01(powVal);
       const s = clamp01(surgeVal);
       const cf = clamp01(cloudFlashVal);
@@ -1441,12 +1569,15 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false }) {
         const col = collars[c];
         const f = (col.phase + t * 0.90) % 1.0;
         col.mesh.position.lerpVectors(startPos, endPos, f);
-        // Collars intensify as they dive deeper into denser lower atmosphere
+        // Fade collars smoothly if they pass close to camera lens (ZERO flat white ring over screen!)
+        const nearCamFade = cameraPos
+          ? smoother01((col.mesh.position.distanceTo(cameraPos) - 8.5) / 14.0)
+          : 1.0;
         const depthBoost = 0.28 + f * 0.72;
-        const env = Math.sin(f * Math.PI) * depthBoost;
-        const radSc = 0.54 + f * 0.56 + s * 0.38;
+        const env = Math.sin(f * Math.PI) * depthBoost * nearCamFade;
+        const radSc = 0.52 + f * 0.46 + s * 0.28;
         col.mesh.scale.set(radSc, 1.0, radSc);
-        col.mat.opacity = p * env * (0.36 + s * 0.36);
+        col.mat.opacity = p * env * (0.28 + s * 0.26);
       }
 
       for (let i = 0; i < packets.length; i++) {
@@ -1925,9 +2056,9 @@ export function createEverestWorld({ scene, glowTex, state }) {
     paperAirplane.group.scale.setScalar(0.0001);
     snowSystem.update(t, cameraPos, null, 0.0, false);
 
-    // Show Mount Everest peaks sweeping underneath during Stratosphere -> Troposphere descent,
-    // then hide cleanly before the Final Diamond Heart Sanctuary!
-    terrainGroup.visible = pC >= 0.34 && pC < 0.72;
+    // Show Mount Everest peaks sweeping underneath once inside lower Stratosphere -> Troposphere
+    // (curved outer perimeter ensures ZERO straight rectangular edge line!)
+    terrainGroup.visible = pC >= 0.44 && pC < 0.72;
 
     // Seamless 5-Layer Atmospheric Sky Gradient Progression
     tmpZen.copy(cZenSpace);
@@ -1966,7 +2097,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
       t,
       downlinkBeamPow,
       Math.max(msEnv * 0.62, trShock * 0.96),
-      Math.max(trEnv * 0.52, trShock)
+      Math.max(trEnv * 0.52, trShock),
+      cameraPos
     );
   }
 
@@ -1976,9 +2108,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       cumulusTex.dispose();
       billowTex.dispose();
       skyDome.dispose();
-      everestMassif.geo.dispose();
-      everestMassif.mat.dispose();
-      everestMassif.detailTex.dispose();
+      everestMassif.dispose();
       paperAirplane.geo.dispose();
       paperAirplane.paperMat.dispose();
       paperAirplane.edgeMat.dispose();
