@@ -173,20 +173,26 @@ function probeTextureStats(tex) {
       if (a < minA) minA = a;
       if (a > maxA) maxA = a;
     }
-    const hasAlphaMask = maxA - minA >= 8.0;
-    const isBlankSolid = !hasAlphaMask && maxL - minL < 3.5;
-    return { minL, maxL, minA, maxA, hasAlphaMask, isBlankSolid };
+    return {
+      minL,
+      maxL,
+      spanL: maxL - minL,
+      minA,
+      maxA,
+      isBlankSolid: maxL - minL < 6 && maxA - minA < 6
+    };
   } catch (_) {
     return null;
   }
 }
 
-async function maybeDownscaleTextureAsync(srcTex, maxDim = 4096) {
+async function maybeDownscaleTextureAsync(srcTex, maxDim = 8192) {
   try {
     const img = srcTex && srcTex.image;
     if (!img) return srcTex;
     const w = img.width || img.naturalWidth || 0;
     const h = img.height || img.naturalHeight || 0;
+    // Keep 100% untouched original GLB texture (zero canvas re-encoding!) whenever within maxDim
     if (w <= maxDim && h <= maxDim) return srcTex;
 
     const sc = maxDim / Math.max(w, h);
@@ -196,17 +202,32 @@ async function maybeDownscaleTextureAsync(srcTex, maxDim = 4096) {
     cv.width = nw;
     cv.height = nh;
     const ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, nw, nh);
     const out = new THREE.CanvasTexture(cv);
     out.colorSpace = srcTex.colorSpace || THREE.SRGBColorSpace;
     out.wrapS = srcTex.wrapS;
     out.wrapT = srcTex.wrapT;
-    out.anisotropy = Math.min(8, srcTex.anisotropy || 4);
     out.needsUpdate = true;
     return out;
   } catch (_) {
     return srcTex;
   }
+}
+
+/**
+ * Forces crisp trilinear mipmapping + maximum Anisotropic Filtering (16x)
+ * so grazing-angle LEO orbital shots across the 770m 8K Earth stay razor-sharp!
+ */
+function configureSharpPlanetaryTexture(tex) {
+  if (!tex) return tex;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 16;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 // ============================================================================
@@ -421,10 +442,20 @@ function createImaxEarthMaps(isMobile = false) {
   const albedoTex = new THREE.CanvasTexture(albCv);
   albedoTex.colorSpace = THREE.SRGBColorSpace;
   albedoTex.wrapS = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(albedoTex, isMobile);
 
   const maskTex = new THREE.CanvasTexture(mskCv);
   maskTex.colorSpace = THREE.NoColorSpace;
   maskTex.wrapS = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(maskTex, isMobile);
+
+  const cloudTex = new THREE.CanvasTexture(cldCv);
+  cloudTex.colorSpace = THREE.NoColorSpace;
+  cloudTex.wrapS = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(cloudTex, isMobile);
+
+  return { albedoTex, maskTex, cloudTex };
+}
 
 function createTslImaxEarthMaterial({
   albedoTex,
@@ -444,7 +475,7 @@ function createTslImaxEarthMaterial({
     const alb = texture(albedoTex, pUv).rgb;
     const msk = texture(maskTex, pUv);
     const cldShadow = texture(cloudTex, pUv).r;
-    const micro = texture(detailTex, pUv.mul(22.0)).r;
+    const micro = texture(detailTex, pUv.mul(36.0)).r;
 
     const ndlRaw = dot(N, L);
     const dayLit = smoothstep(-0.14, 0.24, ndlRaw);
@@ -452,16 +483,17 @@ function createTslImaxEarthMaterial({
     const nightMask = tslRevSmooth(-0.12, 0.14, ndlRaw);
 
     const H = normalize(L.add(V));
-    const oceanSpec = pow(max(float(0.0001), dot(N, H)), float(56.0)).mul(msk.r).mul(0.58);
+    const oceanSpec = pow(max(float(0.0001), dot(N, H)), float(64.0)).mul(msk.r).mul(0.62);
 
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.2));
-    const atmoRimCol = vec3(0.24, 0.62, 1.18).mul(rim).mul(float(0.25).add(dayLit.mul(0.95)));
+    // Tight horizon Fresnel (pow 5.4) prevents milky blue haze from blurring mid-disc continents!
+    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(5.4));
+    const atmoRimCol = vec3(0.24, 0.64, 1.24).mul(rim).mul(float(0.20).add(dayLit.mul(0.88)));
 
     const dayRgb = alb
       .mul(float(0.92).add(micro.mul(0.14)))
       .mul(float(1.0).sub(cldShadow.mul(0.28)))
-      .mul(vec3(1.06, 1.03, 1.0).mul(diff.mul(1.12)).add(vec3(0.03, 0.06, 0.12)));
+      .mul(vec3(1.06, 1.03, 1.0).mul(diff.mul(1.16)).add(vec3(0.02, 0.045, 0.095)));
 
     const cityLights = vec3(1.05, 0.78, 0.42).mul(msk.g).mul(nightMask).mul(0.85);
     let finalRgb = dayRgb.add(vec3(0.95, 0.98, 1.05).mul(oceanSpec)).add(atmoRimCol).add(cityLights);
@@ -494,36 +526,61 @@ function createTslGlbEarthSurfaceMaterial({
     const L = normalize(uSunDir);
     const V = normalize(cameraPosition.sub(positionWorld));
 
-    const alb = texture(mapTex, pUv).rgb;
-    const micro = texture(detailTex, pUv.mul(26.0)).r;
+    // True Native 8K (8192x4096) 5-Tap TSL Optical Unsharp Mask
+    // Sharpens coastlines, islands, mountain ridges & river deltas from LEO orbit!
+    const tx = float(1.0 / 8192.0);
+    const ty = float(1.0 / 4096.0);
+    const albC = texture(mapTex, pUv).rgb;
+    const albAvg = texture(mapTex, pUv.add(vec2(tx, float(0.0))))
+      .rgb.add(texture(mapTex, pUv.sub(vec2(tx, float(0.0)))).rgb)
+      .add(texture(mapTex, pUv.add(vec2(float(0.0), ty))).rgb)
+      .add(texture(mapTex, pUv.sub(vec2(float(0.0), ty))).rgb)
+      .mul(0.25);
+    const albSharp = clamp(albC.add(albC.sub(albAvg).mul(0.95)), vec3(0.0), vec3(1.0));
+
+    // Dual-octave high-frequency micro-relief grain for crisp sub-pixel clarity in close LEO
+    const microA = texture(detailTex, pUv.mul(64.0)).r;
+    const microB = texture(detailTex, pUv.mul(168.0)).g;
+    const fineGrain = microA.mul(0.55).add(microB.mul(0.45)).sub(0.5).mul(0.13);
 
     const ndlRaw = dot(N, L);
     const dayLit = smoothstep(-0.14, 0.24, ndlRaw);
     const diff = max(float(0.0), ndlRaw);
     const nightMask = tslRevSmooth(-0.10, 0.14, ndlRaw);
 
-    const oceanBlue = clamp(alb.b.sub(alb.r.mul(0.92)).mul(2.8), 0.0, 1.0);
+    const oceanBlue = clamp(albSharp.b.sub(albSharp.r.mul(0.92)).mul(2.8), 0.0, 1.0);
+    const landMask = float(1.0).sub(oceanBlue);
     const H = normalize(L.add(V));
-    const oceanSpec = pow(max(float(0.0001), dot(N, H)), float(52.0)).mul(oceanBlue).mul(0.55);
+    const oceanSpec = pow(max(float(0.0001), dot(N, H)), float(66.0))
+      .mul(oceanBlue)
+      .mul(float(0.48).add(microB.mul(0.24)));
 
+    // Crisp tight Rayleigh edge (pow 5.4) keeps Earth's 8K surface crystal-clear & contrasty
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.2));
-    const atmoRim = vec3(0.24, 0.64, 1.22).mul(rim).mul(float(0.24).add(dayLit.mul(0.96)));
+    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(5.4));
+    const atmoRim = vec3(0.24, 0.66, 1.28).mul(rim).mul(float(0.18).add(dayLit.mul(0.86)));
 
-    const dayRgb = alb
-      .mul(float(0.94).add(micro.mul(0.10)))
-      .mul(vec3(1.08, 1.04, 1.00).mul(diff.mul(1.18)).add(vec3(0.025, 0.055, 0.11)));
+    // Subtle photographic micro-contrast curve on continents & oceans
+    const crispedAlb = clamp(
+      albSharp.mul(float(1.0).add(fineGrain.mul(landMask))).sub(vec3(0.014)).mul(1.045),
+      vec3(0.0),
+      vec3(1.0)
+    );
+
+    const dayRgb = crispedAlb.mul(
+      vec3(1.08, 1.04, 1.00).mul(diff.mul(1.22)).add(vec3(0.018, 0.040, 0.088))
+    );
 
     let finalRgb = dayRgb.add(vec3(0.95, 0.98, 1.05).mul(oceanSpec)).add(atmoRim);
     if (nightTex) {
-      finalRgb = finalRgb.add(texture(nightTex, pUv).rgb.mul(nightMask).mul(0.95));
+      finalRgb = finalRgb.add(texture(nightTex, pUv).rgb.mul(nightMask).mul(0.98));
     }
     if (uAtmoVeilCol && uAtmoVeilAmt) {
       finalRgb = mix(finalRgb, uAtmoVeilCol, clamp(uAtmoVeilAmt, 0.0, 1.0));
     }
 
     const mat = new THREE.MeshBasicNodeMaterial({ fog: false });
-    mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.16));
+    mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.18));
     return { mat, isTsl: true };
   } catch (_) {
     return {
@@ -538,21 +595,32 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis }) {
     const pUv = uv();
     const N = normalize(normalWorld);
     const L = normalize(uSunDir);
-    const cSample = texture(cloudTex, pUv);
-    const micro = texture(detailTex, pUv.mul(18.0)).g;
 
-    // Supports BOTH RGBA alpha-masked white cloud PNGs (cSample.a carries cutouts)
-    // AND opaque grayscale cloud JPEGs (cSample.r carries cloud density, a = 1.0)
-    // — ZERO solid-white blanket over clear blue oceans!
-    const rawCloud = cSample.r.mul(cSample.a);
-    const dens = clamp(rawCloud.mul(float(0.88).add(micro.mul(0.24))), 0.0, 1.0);
+    // Native 8K 5-Tap Unsharp Mask on planetary cloud filaments so cyclones & cumulus pop sharply!
+    const tx = float(1.0 / 8192.0);
+    const ty = float(1.0 / 4096.0);
+    const cSample = texture(cloudTex, pUv);
+    const rawC = cSample.r.mul(cSample.a);
+    const cN = texture(cloudTex, pUv.add(vec2(tx, float(0.0))));
+    const cS = texture(cloudTex, pUv.sub(vec2(tx, float(0.0))));
+    const cE = texture(cloudTex, pUv.add(vec2(float(0.0), ty)));
+    const cW = texture(cloudTex, pUv.sub(vec2(float(0.0), ty)));
+    const rawAvg = cN.r.mul(cN.a)
+      .add(cS.r.mul(cS.a))
+      .add(cE.r.mul(cE.a))
+      .add(cW.r.mul(cW.a))
+      .mul(0.25);
+
+    const sharpCloud = clamp(rawC.add(rawC.sub(rawAvg).mul(0.95)), 0.0, 1.0);
+    const micro = texture(detailTex, pUv.mul(58.0)).g;
+    const dens = clamp(sharpCloud.mul(float(0.90).add(micro.mul(0.26))), 0.0, 1.0);
 
     const ndl = max(float(0.0), dot(N, L));
     const dayLit = smoothstep(-0.16, 0.28, dot(N, L));
 
     const cldCol = mix(
-      vec3(0.06, 0.14, 0.28),
-      vec3(0.98, 0.99, 1.02),
+      vec3(0.05, 0.12, 0.26),
+      vec3(0.99, 1.00, 1.03),
       dayLit.mul(0.72).add(ndl.mul(0.28))
     );
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -561,7 +629,7 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis }) {
       fog: false
     });
     mat.colorNode = cldCol;
-    mat.opacityNode = clamp(smoothstep(0.14, 0.78, dens).mul(0.82).mul(uVis), 0.0, 0.84);
+    mat.opacityNode = clamp(smoothstep(0.18, 0.72, dens).mul(0.84).mul(uVis), 0.0, 0.86);
     return { mat, isTsl: true };
   } catch (_) {
     return {
@@ -582,11 +650,11 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, uLimbVis, isMobile = false)
   const segW = isMobile ? 64 : 96;
   const segH = isMobile ? 48 : 64;
 
-  // Inner FrontSide horizon scatter (soft grazing glow hugging Earth's curvature)
-  // + Outer BackSide exosphere halo (dissolves smoothly to 0.0 at outer edge -> ZERO hard blue stripe!)
+  // Tightened inner FrontSide scatter (pow 5.6) so Earth's continents stay ultra-sharp
+  // while the outer BackSide exosphere limb remains a luminous razor-clean blue curve!
   const layers = [
-    { scale: 1.012, isBack: false, power: 3.6, col: vec3(0.32, 0.76, 1.38), op: 0.56 },
-    { scale: 1.044, isBack: true,  power: 3.4, col: vec3(0.18, 0.56, 1.24), op: 0.52 }
+    { scale: 1.010, isBack: false, power: 5.6, col: vec3(0.30, 0.76, 1.40), op: 0.42 },
+    { scale: 1.042, isBack: true,  power: 3.6, col: vec3(0.18, 0.56, 1.24), op: 0.48 }
   ];
 
   for (let i = 0; i < layers.length; i++) {
@@ -2976,7 +3044,14 @@ export function createSpaceDataCenter({
     const primary = planetCluster[0] || solidCandidates[0];
     const pCenter = primary.center;
     const pDiam = primary.diam;
-    const maxTexDim = isMobile ? 2048 : 4096;
+    // Run 100% Native Original 8K (8192px) across Surface, Clouds & Night maps!
+    // Only cap to 4096 if a software/legacy fallback GPU cannot allocate 8K textures.
+    const isSoftwareFallback = Boolean(
+      state && state.deviceTierInfo && state.deviceTierInfo.isSoftwareGpu
+    );
+    const maxTexDim = isSoftwareFallback ? 4096 : 8192;
+    const maxCloudDim = isSoftwareFallback ? 4096 : 8192;
+    const maxNightDim = isSoftwareFallback ? 4096 : 8192;
 
     const primStats = primary.mat && primary.mat.map ? probeTextureStats(primary.mat.map) : null;
     if (primStats && primStats.isBlankSolid) {
@@ -3015,7 +3090,9 @@ export function createSpaceDataCenter({
         if (cloudSrc && !(cStats && cStats.isBlankSolid)) {
           await yieldNextFrame();
           if (isDisposed) return false;
-          const safeCloudTex = await maybeDownscaleTextureAsync(cloudSrc, 2048);
+          const safeCloudTex = configureSharpPlanetaryTexture(
+            await maybeDownscaleTextureAsync(cloudSrc, maxCloudDim)
+          );
           const cldBundle = createTslImaxCloudMaterial({
             cloudTex: safeCloudTex,
             detailTex: cumulusTex,
@@ -3037,11 +3114,15 @@ export function createSpaceDataCenter({
         if (rawMap) {
           await yieldNextFrame();
           if (isDisposed) return false;
-          const safeAlb = await maybeDownscaleTextureAsync(rawMap, maxTexDim);
+          const safeAlb = configureSharpPlanetaryTexture(
+            await maybeDownscaleTextureAsync(rawMap, maxTexDim)
+          );
           await yieldNextFrame();
           if (isDisposed) return false;
           const safeNight = rawNight
-            ? await maybeDownscaleTextureAsync(rawNight, isMobile ? 1024 : 2048)
+            ? configureSharpPlanetaryTexture(
+                await maybeDownscaleTextureAsync(rawNight, maxNightDim)
+              )
             : null;
           const surfBundle = createTslGlbEarthSurfaceMaterial({
             mapTex: safeAlb,
