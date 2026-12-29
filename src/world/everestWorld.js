@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Full Complete)
- * Build   : BUILD 20:05 (?v=20261229-0800 — Hard Sci-Fi Downlink HDR Laser)
+ * Build   : BUILD 20:06 (?v=20261229-0830 — Clean Valley Corridor & Crisp Glass Titles)
  * Features: 1. Sculpted Himalayan / Mount Everest Massif with Embedded OGS
  *              Plateau (0, 14.5, 122) & Crisp Procedural Snow/Granite PBR Maps
  *           2. 1989 Origami Paper Airplane Prologue + Zero-Stutter Single-Quat
@@ -383,16 +383,16 @@ function sampleEverestHeight(wx, wz) {
   const dxPeak = wx - 1.5;
   const dzPeak = wz - 32.0;
   const mainPeakDist = Math.hypot(dxPeak * 0.92, dzPeak * 0.85);
-  const mainPyramid = Math.exp(-Math.pow(mainPeakDist / 56.0, 1.55)) * 26.5;
+  const mainPyramid = Math.exp(-Math.pow(mainPeakDist / 56.0, 1.55)) * 24.5;
 
-  // Sharp East/West Khumbu-Nuptse flanking ridges
-  const dxWest = wx + 66.0;
-  const dzWest = wz - 14.0;
-  const westRidge = Math.exp(-Math.pow(Math.hypot(dxWest * 0.82, dzWest * 0.65) / 54.0, 1.6)) * 22.0;
+  // Sharp East/West Khumbu-Nuptse flanking ridges towering on both sides of the flight valley
+  const dxWest = wx + 58.0;
+  const dzWest = wz - 18.0;
+  const westRidge = Math.exp(-Math.pow(Math.hypot(dxWest * 0.80, dzWest * 0.62) / 54.0, 1.55)) * 28.5;
 
-  const dxEast = wx - 68.0;
-  const dzEast = wz - 8.0;
-  const eastRidge = Math.exp(-Math.pow(Math.hypot(dxEast * 0.82, dzEast * 0.62) / 58.0, 1.6)) * 23.5;
+  const dxEast = wx - 60.0;
+  const dzEast = wz - 12.0;
+  const eastRidge = Math.exp(-Math.pow(Math.hypot(dxEast * 0.80, dzEast * 0.60) / 58.0, 1.55)) * 30.0;
 
   // Rear Lhotse backdrop range visible behind Everest summit
   const dxBack = wx + 18.0;
@@ -424,6 +424,15 @@ function sampleEverestHeight(wx, wz) {
       sanctuaryFade *
       outerEdgeFade -
     (1.0 - sanctuaryFade) * 18.0;
+
+  // Sculpt a scenic Himalayan valley pass directly beneath the 1989 Paper Airplane path
+  // (x ≈ 0, z ∈ [-24, 96]) so the origami plane always glides cleanly ABOVE snow ridges!
+  const inValleyZ =
+    smoother01((wz - -30.0) / 16.0) * (1.0 - smoother01((wz - 84.0) / 22.0));
+  const valleyCross = Math.exp(-Math.pow(wx / 24.0, 2.0)) * inValleyZ;
+  if (valleyCross > 0.001 && h > 13.5) {
+    h = h * (1.0 - valleyCross * 0.58) + 13.5 * (valleyCross * 0.58);
+  }
 
   // Cradle a clean flattened snow shelf right under the OGS Observatory & AO/PAT Lab (0, 14.5, 122)
   const ogsFlat = 1.0 - smoother01((dOgs - 14.5) / 14.0);
@@ -815,7 +824,8 @@ function buildLayerGlassTitles() {
       side: THREE.DoubleSide,
       fog: false
     });
-    const geo = new THREE.PlaneGeometry(24.0, 7.5);
+    // Balanced 18.0 x 5.6m clear-glass scale fits cleanly inside 16:9 & mobile screens
+    const geo = new THREE.PlaneGeometry(18.0, 5.6);
     const mesh = new THREE.Mesh(geo, mat);
 
     const anchorPos = evalGrazingPoint(spec.sCenter);
