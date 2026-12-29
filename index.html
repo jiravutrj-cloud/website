@@ -5,7 +5,7 @@
     © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:14 (?v=20261229-1230)
+    Build   : BUILD 20:15 (?v=20261229-1310)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -35,8 +35,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:14) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1230" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:15) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1310" />
 
   <style>
     /* ======================================================================
@@ -118,38 +118,38 @@
       --lg-btn-border: rgba(255, 255, 255, 0.82);
       --lg-chip-bg: rgba(255, 255, 255, 0.46);
     }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #040914;
-      color: #f8fafc;
-      font-family: 'Anuphan', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .font-display { font-family: 'Montserrat', 'Anuphan', sans-serif; }
-    .font-mono-clean { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-
-    /* Fullscreen WebGPU Stage */
-    #stageHost {
+    /* Opening 1989 Production Credit (Framed cleanly in upper alpine sky above snowy peaks) */
+    #openingCreditOverlay {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: clamp(72px, 14vh, 148px);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 0.85s ease, transform 1.2s var(--lg-smooth);
     }
-    #stageHost canvas {
-      display: block;
-      width: 100% !important;
-      height: 100% !important;
+    #openingCreditOverlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #creditSup {
+      color: #f8fafc;
+      letter-spacing: 0.34em;
+      text-shadow:
+        0 2px 10px rgba(7, 18, 38, 0.88),
+        0 0 24px rgba(7, 18, 38, 0.65);
+    }
+    #creditYear {
+      color: #ffffff;
+      text-shadow:
+        0 6px 28px rgba(7, 18, 38, 0.78),
+        0 2px 10px rgba(7, 18, 38, 0.72),
+        0 0 38px rgba(56, 189, 248, 0.24);
     }
 
     /* ======================================================================
@@ -935,7 +935,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:14</span>
+          <span>BUILD 20:15</span>
         </div>
       </div>
     </div>
@@ -1027,10 +1027,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:14) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:15) -->
   <script>
     (function () {
-      var CACHE_VER = '20261229-1230';
+      var CACHE_VER = '20261229-1310';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1040,7 +1040,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:14';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:15';
       window.__COERJ_MAIN_BOOTED = false;
 
       var proto = String(window.location.protocol || '');
@@ -1120,7 +1120,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:14 | pre-boot error] ' +
+            '[BUILD 20:15 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1130,13 +1130,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:14 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:15 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:14 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:15 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1147,7 +1147,7 @@
       modScript.src = MAIN_URL;
       modScript.onerror = function () {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:14 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
+          '[BUILD 20:15 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
         );
       };
       document.body.appendChild(modScript);
@@ -1156,7 +1156,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:14 | watchdog] ' +
+            '[BUILD 20:15 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
