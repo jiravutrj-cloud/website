@@ -1,3 +1,42 @@
+/**
+ * ============================================================================
+ * © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
+ * Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
+ * All Rights Reserved.
+ *
+ * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
+ * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Complete Full)
+ * Build   : BUILD 20:16 (Restored WebGPU/TSL Imports + Alpine Ridge Shading)
+ * ============================================================================
+ */
+
+import * as THREE from 'three/webgpu';
+import {
+  uniform,
+  uv,
+  texture,
+  positionLocal,
+  positionWorld,
+  normalWorld,
+  cameraPosition,
+  vec2,
+  vec3,
+  float,
+  mix,
+  dot,
+  abs,
+  sin,
+  cos,
+  normalize,
+  smoothstep,
+  clamp,
+  pow,
+  exp,
+  max,
+  length
+} from 'three/tsl';
+import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
+
 const GRAZING_START = new THREE.Vector3(16.9, 161.2, 114.0);
 const GRAZING_END = new THREE.Vector3(0.0, 14.2, -148.0);
 const GRAZING_DIR = new THREE.Vector3().subVectors(GRAZING_END, GRAZING_START).normalize();
@@ -154,7 +193,7 @@ function createCloudBillowTex() {
 }
 
 function createEverestMassif(isMobile = false) {
-  const seg = isMobile ? 48 : 84;
+  const seg = isMobile ? 64 : 112;
   const geo = new THREE.PlaneGeometry(460, 320, seg, seg);
   geo.rotateX(-Math.PI * 0.5);
 
@@ -163,19 +202,41 @@ function createEverestMassif(isMobile = false) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const dist = Math.hypot(x / 230, (z - 96) / 160);
-    const ridge = fbm2D(x * 0.022 + 2.4, z * 0.022 - 1.7, 4);
-    const peak = Math.exp(-((x * x) / 3800 + ((z - 92) * (z - 92)) / 3200)) * 24.0;
+    const ridgeBase = fbm2D(x * 0.020 + 2.4, z * 0.020 - 1.7, 4);
+    const sharpCrest = 1.0 - Math.abs(fbm2D(x * 0.048 - 1.1, z * 0.048 + 3.2, 3) * 2.0 - 1.0);
+    const peak = Math.exp(-((x * x) / 3800 + ((z - 92) * (z - 92)) / 3200)) * 25.0;
     const edgeDrop = 1.0 - smoother01((dist - 0.58) / 0.42);
-    const y = (-2.0 + ridge * 19.0 + peak) * edgeDrop - 6.0 * (1.0 - edgeDrop);
+    const y = (-2.0 + ridgeBase * 16.5 + sharpCrest * 6.5 + peak) * edgeDrop - 6.0 * (1.0 - edgeDrop);
     pos.setY(i, y);
   }
   geo.computeVertexNormals();
 
+  // Slope-driven Alpine Granite Rock + Sunlit Himalayan Snow vertex colors for crisp IMAX depth
+  const nAttr = geo.attributes.normal;
+  const colors = new Float32Array(pos.count * 3);
+  const cRock = new THREE.Color(0x3a4a5e);
+  const cIceShade = new THREE.Color(0x9fb8d4);
+  const cSnow = new THREE.Color(0xf4f8fc);
+  const tmpCol = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const ny = clamp01(nAttr.getY(i));
+    const y = pos.getY(i);
+    const snowMask = smoother01((ny - 0.54) / 0.28) * smoother01((y + 1.0) / 12.0);
+    const highIce = smoother01((y - 6.0) / 18.0);
+    tmpCol.copy(cRock).lerp(cIceShade, highIce * 0.55).lerp(cSnow, clamp01(snowMask * 0.92 + highIce * 0.22));
+    colors[i * 3] = tmpCol.r;
+    colors[i * 3 + 1] = tmpCol.g;
+    colors[i * 3 + 2] = tmpCol.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
   const uHazeCol = uniform(new THREE.Color(0xdce8f4));
   const uHazeStrength = uniform(0.62);
   const mat = new THREE.MeshStandardMaterial({
-    color: 0xdbe7f2,
-    roughness: 0.88,
+    color: 0xffffff,
+    vertexColors: true,
+    roughness: 0.84,
     metalness: 0.04,
     flatShading: false
   });
