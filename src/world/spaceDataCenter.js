@@ -2050,14 +2050,15 @@ function buildAerospaceAoPatLab() {
   addBenchSeg(new THREE.Vector3(-1.75, 2.35, 0.35), new THREE.Vector3(0, 2.85, -0.54));
   addBenchSeg(new THREE.Vector3(0, 2.85, -0.54), new THREE.Vector3(1.75, 2.35, 0.35));
 
-  // Permanent visible=true Lab Interior PointLight (ZERO mid-flight shader recompile!)
+  // Permanent visible=true Lab Interior PointLight mounted directly on scene
+  // (NEVER child of groundGroup -> hiding groundGroup at camY=108 causes ZERO WebGPU shader recompile!)
   const labLight = new THREE.PointLight(0x7dd3fc, 0.0, 18.0, 1.8);
-  labLight.position.set(0, 3.3, 0.4);
+  labLight.position.set(AO_PAT_LAB_POS.x, AO_PAT_LAB_POS.y + 3.3, AO_PAT_LAB_POS.z + 0.4);
   labLight.visible = true;
-  grp.add(labLight);
 
   return {
     group: grp,
+    labLight,
     update(t, powVal) {
       const p = clamp01(powVal);
       benchBeamMat.opacity = p * (0.72 + 0.16 * Math.sin(t * 14.0));
@@ -2320,6 +2321,7 @@ export function createSpaceDataCenter({
 
   const aoPatLab = buildAerospaceAoPatLab();
   groundGroup.add(aoPatLab.group);
+  if (aoPatLab.labLight) scene.add(aoPatLab.labLight);
 
   const userHubAndFiber = buildUserHubAndFiberBackbone(glowTex);
   groundGroup.add(userHubAndFiber.group);
@@ -3004,6 +3006,8 @@ export function createSpaceDataCenter({
     if (gVis) {
       aoPatLab.update(t, aoPatPower);
       userHubAndFiber.update(t, fiberPower);
+    } else if (aoPatLab.labLight) {
+      aoPatLab.labLight.intensity = 0.0;
     }
 
     const cloudDeckVis =
@@ -3071,6 +3075,7 @@ export function createSpaceDataCenter({
   function updateCinema() {
     groundGroup.visible = false;
     groundGroup.scale.setScalar(0.0001);
+    if (aoPatLab.labLight) aoPatLab.labLight.intensity = 0.0;
     spaceGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
     cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0 });
@@ -3108,6 +3113,7 @@ export function createSpaceDataCenter({
       });
       beaconBeam.geometry.dispose();
       beaconMat.dispose();
+      if (aoPatLab.labLight) scene.remove(aoPatLab.labLight);
       if (uplinkBeam.impactLight) scene.remove(uplinkBeam.impactLight);
       if (returnBeam.impactLight) scene.remove(returnBeam.impactLight);
     } catch (_) {}
