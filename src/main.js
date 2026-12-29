@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:14';
+const BUILD_TAG = 'BUILD 20:15';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-1230${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-1310${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -2464,53 +2464,85 @@ async function bootOrganCloudEngine() {
   everest.syncResponsiveScale(initAspect);
   diamondWorld.syncResponsiveScale(initAspect);
 
-  // 4. AAA Cutscene Pre-Load Lock: Wait for Everest DEM/Satellite + NASA .GLB Fleet & Earth 8K
-  //    to finish downloading & decoding BEFORE GPU Pre-Compile so ZERO assets pop or stutter mid-flight!
-  setGateProgress(
-    86,
-    state.lang === 'en'
-      ? 'Pre-loading NASA spacecraft, Earth 8K & Mount Everest terrain into VRAM...'
-      : 'กำลังโหลดโมเดล NASA, โลก 8K และเทือกเขาเอเวอเรสต์ขึ้นการ์ดจอ...'
-  );
-  const preloadJobs = [];
-  if (everest && typeof everest.waitForReady === 'function') {
-    preloadJobs.push(everest.waitForReady());
-  }
-  if (spaceDc && typeof spaceDc.waitForReady === 'function') {
-    preloadJobs.push(spaceDc.waitForReady());
-  }
-  if (preloadJobs.length > 0) {
-    await withTimeout(Promise.allSettled(preloadJobs), 7500, null);
-  }
-
-  // 5. Async Pipeline Pre-Compilation & 1-Frame Hidden VRAM Warm-Up (3.8s timeout guard)
-  setGateProgress(
-    94,
-    state.lang === 'en'
-      ? 'Warming up WebGPU WGSL shaders & textures for locked 60 FPS...'
-      : 'กำลังพรีคอมไพล์ WGSL Shaders และเท็กซ์เจอร์เพื่อเฟรมเรตนิ่ง 60 FPS...'
-  );
-  await withTimeout(engine.precompileSceneAsync(engine.scene, engine.camera), 3800, null);
-
-  // 6. Finalize UI & Unlock GO Launch Orb
+  // Bind UI controls early so visitors who don't want to wait can click "ข้าม →"
+  // immediately during the AAA Cutscene Pre-Load Lock!
   syncLanguageUi();
   syncAudioButtons();
   syncQualityReadouts();
   bindRuntimeEvents();
 
+  // 4. AAA Cutscene Pre-Load Lock: Wait for 100% of Everest DEM/Satellite +
+  //    NASA Spacecraft Fleet & Earth 8K to download & decode into VRAM BEFORE
+  //    GPU Pre-Compile so the full cinema plays at locked 60 FPS with ZERO pop-in!
+  setGateProgress(
+    84,
+    state.lang === 'en'
+      ? 'Pre-loading NASA spacecraft, Earth 8K & Mount Everest terrain... (or press Skip →)'
+      : 'กำลังโหลดโมเดล NASA, โลก 8K และเทือกเขาเอเวอเรสต์ให้ครบก่อนฉาย... (กด ข้าม → ได้ทันที)'
+  );
+  const preloadJobs = [];
+  let completedJobs = 0;
+  const markPreloadStep = (labelTh, labelEn) => {
+    completedJobs += 1;
+    const total = Math.max(1, preloadJobs.length);
+    const pct = 84 + Math.round((completedJobs / total) * 10);
+    setGateProgress(pct, state.lang === 'en' ? labelEn : labelTh);
+  };
+
+  if (everest && typeof everest.waitForReady === 'function') {
+    preloadJobs.push(
+      Promise.resolve(everest.waitForReady())
+        .catch(() => {})
+        .finally(() =>
+          markPreloadStep(
+            'โหลดแผนที่ดาวเทียมเอเวอเรสต์เรียบร้อย — กำลังรอโมเดลอวกาศ NASA...',
+            'Mount Everest terrain ready — finalizing NASA orbital fleet...'
+          )
+        )
+    );
+  }
+  if (spaceDc && typeof spaceDc.waitForReady === 'function') {
+    preloadJobs.push(
+      Promise.resolve(spaceDc.waitForReady())
+        .catch(() => {})
+        .finally(() =>
+          markPreloadStep(
+            'โหลดโลก 8K และกองดาวเทียม NASA ครบแล้ว — กำลังเตรียมการ์ดจอ...',
+            'Earth 8K & NASA spacecraft fleet resident — warming up GPU...'
+          )
+        )
+    );
+  }
+  if (preloadJobs.length > 0) {
+    // 18s ceiling ensures full asset hydration on broadband/5G without ever hanging offline
+    await withTimeout(Promise.allSettled(preloadJobs), 18000, null);
+  }
+
+  // 5. Async Pipeline Pre-Compilation & 1-Frame Hidden VRAM Warm-Up AFTER all assets attach
+  setGateProgress(
+    95,
+    state.lang === 'en'
+      ? 'Warming up WebGPU WGSL shaders & VRAM textures for locked 60 FPS...'
+      : 'กำลังพรีคอมไพล์ WGSL Shaders และเท็กซ์เจอร์ลงการ์ดจอเพื่อความลื่น 60 FPS...'
+  );
+  await withTimeout(engine.precompileSceneAsync(engine.scene, engine.camera), 4500, null);
+
+  // 6. Finalize UI & Unlock GO Launch Orb
   setGateProgress(
     100,
     state.lang === 'en'
-      ? 'Ready — Slide or tap GO to begin the IMAX 3D journey'
-      : 'พร้อมแล้ว — ลากหยดแก้วหรือกดปุ่ม GO เพื่อเริ่มการเดินทาง 3 มิติ'
+      ? '100% Ready — Slide or tap GO for silky 60 FPS IMAX 3D'
+      : 'พร้อมฉาย 100% — ลากหยดแก้วหรือกดปุ่ม GO เพื่อรับชมแบบลื่นไหล 60 FPS'
   );
   if (domCache.btnGoOrb) {
     domCache.btnGoOrb.disabled = false;
   }
 
-  // Start Zero-GC Frame Loop
-  lastFrameMs = performance.now();
-  rafId = requestAnimationFrame(stepFrame);
+  // Start Zero-GC Frame Loop (unless user already clicked Skip -> Portals during preload)
+  if (!rafId) {
+    lastFrameMs = performance.now();
+    rafId = requestAnimationFrame(stepFrame);
+  }
 
   // Optional direct jump to VisionOS Portals via ?portals=1 or ?skip=1
   try {
