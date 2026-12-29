@@ -18,6 +18,33 @@
               4. Zero-Stutter Compositor-Isolated Cinema HUD & Subtitles
   ======================================================================== -->
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040914" />
+  <title>ORGAN CLOUD 2.0 — Rajavithi Hospital COE • WebGPU Ultra</title>
+
+  <!-- 1. Google Fonts (Anuphan, Inter, Montserrat, JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- 2. Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 3. Three.js r172 WebGPU + TSL + Addons Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.webgpu.js",
+        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.webgpu.js",
+        "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.tsl.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }
+    }
+  </script>
+
   <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:09) -->
   <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-0945" />
 
@@ -890,6 +917,34 @@
 
   <!-- 6. Fullscreen WebGPU 3D Canvas Host -->
   <div id="stageHost" aria-label="Organ Cloud 2.0 3D WebGPU Stage"></div>
+
+  <!-- 7. Dynamic IMAX 2.39:1 -> Full-Frame Letterbox Bars -->
+  <div class="cinema-bar cinema-bar-top" aria-hidden="true"></div>
+  <div class="cinema-bar cinema-bar-bottom" aria-hidden="true"></div>
+
+  <!-- 8. Atmospheric & Optical Transition Overlays -->
+  <div id="dayScrim" aria-hidden="true"></div>
+  <div id="whiteoutOverlay" aria-hidden="true"></div>
+  <div id="cutFlashOverlay" aria-hidden="true"></div>
+
+  <!-- 9. Opening 1989 Production Credit Overlay -->
+  <div id="openingCreditOverlay" aria-hidden="true">
+    <div
+      id="creditSup"
+      class="font-mono-clean text-[10px] sm:text-xs tracking-[0.34em] text-sky-100/90 uppercase mb-2"
+      style="text-shadow: 0 2px 14px rgba(2, 6, 20, 0.72);"
+    >
+      RAJAVITHI HOSPITAL COE PRESENTS
+    </div>
+    <div
+      id="creditYear"
+      class="font-display text-5xl sm:text-7xl font-light tracking-[0.26em] text-white"
+      style="text-shadow: 0 4px 28px rgba(2, 6, 20, 0.72);"
+    >
+      1989
+    </div>
+  </div>
+
   <!-- 10. Phase 0: Refractive Liquid Glass Launch Gate (Slide/Tap GO + Light/Dark Switch + Tactile Dock) -->
   <div id="pearlGate" role="dialog" aria-modal="true" aria-label="Organ Cloud 2.0 Launch Gate">
     <div class="lg-card pearl-card space-y-5">
