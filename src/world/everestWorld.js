@@ -2222,6 +2222,91 @@ export function createEverestWorld({ scene, glowTex, state }) {
     }
   }
 
+  function syncResponsiveScale(aspect) {
+    const a = Number(aspect) || 1.6;
+    responsiveTitleScale = a < 0.95 ? Math.max(0.56, Math.min(0.86, a * 1.15)) : 1.0;
+  }
+
+  function updateOrbitalReveal({ t = 0.0, cameraPos = null, reveal01 = 1.0 } = {}) {
+    syncSkyPosition(cameraPos);
+    const rev = clamp01(reveal01);
+    const camY = cameraPos ? cameraPos.y : 20.0;
+    const altSpace = smoother01((camY - 46.0) / 56.0);
+
+    terrainGroup.visible = rev > 0.01;
+    paperAirplane.group.visible = false;
+    paperAirplane.group.scale.setScalar(0.0001);
+    snowSystem.update(t, cameraPos, null, 0.0, false);
+
+    layerTitles.group.visible = false;
+    atmoPhenomena.group.visible = false;
+    tropoCloudDeck.group.visible = false;
+    downlinkLaserBeam.update(t, 0.0, 0.0, 0.0, cameraPos);
+
+    tmpZen.copy(cZenDay).lerp(cZenSpace, altSpace);
+    tmpHor.copy(cHorDay).lerp(cHorSpace, altSpace);
+    tmpNad.copy(cNadDay).lerp(cNadSpace, altSpace);
+
+    skyDome.uZenithCol.value.copy(tmpZen);
+    skyDome.uHorizonCol.value.copy(tmpHor);
+    skyDome.uNadirCol.value.copy(tmpNad);
+    skyDome.uSunGlowStr.value = 0.65 * (1.0 - altSpace);
+    if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
+
+    uValleyTime.value = t;
+    uValleyOp.value = 0.42 * rev * (1.0 - altSpace);
+    if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
+    if (everestMassif.uHazeStrength) {
+      everestMassif.uHazeStrength.value = 0.68 * (1.0 - altSpace * 0.55);
+    }
+  }
+
+  function updatePaperPrologue({ dt = 0.016, t = 0.0, prologueData = null, cameraPos = null } = {}) {
+    void dt;
+    syncSkyPosition(cameraPos);
+
+    terrainGroup.visible = true;
+    layerTitles.group.visible = false;
+    atmoPhenomena.group.visible = false;
+    tropoCloudDeck.group.visible = false;
+    downlinkLaserBeam.update(t, 0.0, 0.0, 0.0, cameraPos);
+
+    skyDome.uZenithCol.value.copy(cZenDay);
+    skyDome.uHorizonCol.value.copy(cHorDay);
+    skyDome.uNadirCol.value.copy(cNadDay);
+    skyDome.uSunGlowStr.value = 0.72;
+    if (!skyDome.isTsl) skyDome.mat.color.copy(cZenDay);
+
+    uValleyTime.value = t;
+    uValleyOp.value = 0.48;
+    if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(cHorDay);
+    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.68;
+
+    if (prologueData && prologueData.paperPos && prologueData.paperLook) {
+      paperAirplane.group.visible = true;
+      paperAirplane.group.scale.setScalar(1.0);
+      paperAirplane.group.position.copy(prologueData.paperPos);
+
+      paperAlignDummy.position.copy(prologueData.paperPos);
+      paperAlignDummy.lookAt(prologueData.paperLook);
+      paperAlignDummy.rotateZ(prologueData.paperRoll || 0.0);
+      paperAlignDummy.rotateX(prologueData.paperPitch || 0.0);
+      paperAirplane.group.quaternion.copy(paperAlignDummy.quaternion);
+
+      snowSystem.update(
+        t,
+        cameraPos,
+        prologueData.paperPos,
+        prologueData.blizzardIntensity || 0.0,
+        true
+      );
+    } else {
+      paperAirplane.group.visible = false;
+      paperAirplane.group.scale.setScalar(0.0001);
+      snowSystem.update(t, cameraPos, null, 0.0, false);
+    }
+  }
+
   function updateCinema({
     t = 0.0,
     p = 0.0,
@@ -2284,6 +2369,10 @@ export function createEverestWorld({ scene, glowTex, state }) {
     skyDome.uSunGlowStr.value = clamp01(stEnv * 0.45 + trEnv * 0.25) * (1.0 - dk);
     if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
     uValleyTime.value = t;
+    uValleyOp.value = trEnv * 0.24;
+    if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
+    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.56;
+
     // Update 5 Clear-Glass Layer Titles & Phenomena
     layerTitles.update(t, pC, responsiveTitleScale);
     atmoPhenomena.update(t, pC, cameraPos, thEnv, msEnv, stEnv);
