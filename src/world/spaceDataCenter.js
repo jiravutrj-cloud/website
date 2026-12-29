@@ -6,7 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8B of 10 — 100% Complete Full)
- * Build   : BUILD 20:05 (?v=20261229-0800 — Hard Sci-Fi HDR Laser & Cold Realism)
+ * Build   : BUILD 20:08 (?v=20261229-0915 — Off-Main-Thread ImageBitmap Decode
+ *           & Refined Panavision Solar Lens Flare)
  * Features: 1. Ultra-Sharp Earth 8K & Procedural Blue Marble (2048px Mobile /
  *              4096px PC, GPU 4-Tap Unsharp Mask + High-Frequency Micro-Detail
  *              + Worley-FBM Cloud Filaments, Smooth 96–128 Segment Rayleigh Limb)
@@ -564,26 +565,7 @@ function createImaxEarthMaps(isMobile = false) {
 
   albCtx.putImageData(albImg, 0, 0);
   maskCtx.putImageData(maskImg, 0, 0);
-  cldCtx.putImageData(cldImg, 0, 0);
-
-  const makeTex = (cv, isColor) => {
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 8;
-    tex.needsUpdate = true;
-    return tex;
-  };
-
-  return {
-    albedoTex: makeTex(albCv, true),
-    maskTex: makeTex(maskCv, false),
-    cloudTex: makeTex(cldCv, false)
-  };
-}
-
-function maybeDownscaleTexture(tex, maxDim = 2048) {
+async function maybeDownscaleTextureAsync(tex, maxDim = 2048) {
   if (!tex || !tex.image) return tex;
   const img = tex.image;
   const w = img.width || img.naturalWidth || 0;
@@ -598,6 +580,26 @@ function maybeDownscaleTexture(tex, maxDim = 2048) {
     const scale = maxDim / Math.max(w, h);
     const nw = Math.max(64, Math.round((w * scale) / 2) * 2);
     const nh = Math.max(64, Math.round((h * scale) / 2) * 2);
+
+    // Prefer off-main-thread createImageBitmap resizing to eliminate main-thread frame hitch!
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bmp = await createImageBitmap(img, {
+          resizeWidth: nw,
+          resizeHeight: nh,
+          resizeQuality: 'high'
+        });
+        const outBmp = new THREE.Texture(bmp);
+        outBmp.colorSpace = tex.colorSpace || THREE.SRGBColorSpace;
+        outBmp.wrapS = tex.wrapS;
+        outBmp.wrapT = tex.wrapT;
+        outBmp.flipY = tex.flipY;
+        outBmp.anisotropy = 8;
+        outBmp.needsUpdate = true;
+        return outBmp;
+      } catch (_) {}
+    }
+
     const cv = document.createElement('canvas');
     cv.width = nw;
     cv.height = nh;
@@ -1012,15 +1014,15 @@ function buildAstrophysicalSunSystem({ glowTex, flareTex }) {
   starSprite.renderOrder = 2;
   group.add(starSprite);
 
-  // 7-Element Camera-Axis Optical Lens Flare Ghosts (rendered close to camera plane)
+  // 7-Element Camera-Axis Optical Lens Flare Ghosts (subtle Panavision AR-coated look)
   const flareSpecs = [
-    { tex: flareTex,       tPos:  1.00, sx: 14.5, sy: 0.95, col: 0x93c5fd, op: 0.56 },
-    { tex: rainbowRingTex, tPos:  0.62, sx:  4.2, sy: 4.20, col: 0xffffff, op: 0.30 },
-    { tex: hexBokehTex,    tPos:  0.28, sx:  1.7, sy: 1.70, col: 0xbae6fd, op: 0.28 },
-    { tex: hexBokehTex,    tPos: -0.22, sx:  1.2, sy: 1.20, col: 0x7dd3fc, op: 0.24 },
-    { tex: hexBokehTex,    tPos: -0.58, sx:  2.4, sy: 2.40, col: 0x60a5fa, op: 0.22 },
-    { tex: glowTex,        tPos: -0.86, sx:  1.4, sy: 1.40, col: 0xfde68a, op: 0.20 },
-    { tex: rainbowRingTex, tPos: -1.18, sx:  3.0, sy: 3.00, col: 0xbae6fd, op: 0.16 }
+    { tex: flareTex,       tPos:  1.00, sx: 13.5, sy: 0.78, col: 0x93c5fd, op: 0.44 },
+    { tex: rainbowRingTex, tPos:  0.62, sx:  3.5, sy: 3.50, col: 0xffffff, op: 0.14 },
+    { tex: hexBokehTex,    tPos:  0.28, sx:  1.4, sy: 1.40, col: 0xbae6fd, op: 0.14 },
+    { tex: hexBokehTex,    tPos: -0.22, sx:  1.0, sy: 1.00, col: 0x7dd3fc, op: 0.12 },
+    { tex: hexBokehTex,    tPos: -0.58, sx:  1.9, sy: 1.90, col: 0x60a5fa, op: 0.11 },
+    { tex: glowTex,        tPos: -0.86, sx:  1.2, sy: 1.20, col: 0xfde68a, op: 0.12 },
+    { tex: rainbowRingTex, tPos: -1.18, sx:  2.4, sy: 2.40, col: 0xbae6fd, op: 0.08 }
   ];
 
   const ghosts = flareSpecs.map((fs) => {
@@ -2789,7 +2791,7 @@ export function createSpaceDataCenter({
         if (cloudSrc && !(cStats && cStats.isBlankSolid)) {
           await yieldNextFrame();
           if (isDisposed) return false;
-          const safeCloudTex = maybeDownscaleTexture(cloudSrc, 2048);
+          const safeCloudTex = await maybeDownscaleTextureAsync(cloudSrc, 2048);
           const cldBundle = createTslImaxCloudMaterial({
             cloudTex: safeCloudTex,
             detailTex: cumulusTex,
@@ -2811,11 +2813,11 @@ export function createSpaceDataCenter({
         if (rawMap) {
           await yieldNextFrame();
           if (isDisposed) return false;
-          const safeAlb = maybeDownscaleTexture(rawMap, maxTexDim);
+          const safeAlb = await maybeDownscaleTextureAsync(rawMap, maxTexDim);
           await yieldNextFrame();
           if (isDisposed) return false;
           const safeNight = rawNight
-            ? maybeDownscaleTexture(rawNight, isMobile ? 1024 : 2048)
+            ? await maybeDownscaleTextureAsync(rawNight, isMobile ? 1024 : 2048)
             : null;
           const surfBundle = createTslGlbEarthSurfaceMaterial({
             mapTex: safeAlb,
