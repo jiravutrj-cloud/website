@@ -3280,7 +3280,7 @@ export function createSpaceDataCenter({
               mount: astronautMount,
               fallbackObj: fallbackAstronaut,
               targetSize: astronautSize,
-              rotY: -0.58, // 3/4 golden-visor hero angle facing orbit camera & sun
+              rotY: 0.0, // 3/4 golden-visor hero angle facing orbit camera & sun
               stripFlagMaterials: true,
               stripDefaultCube: true,
               isAstronaut: true
