@@ -819,6 +819,173 @@ function createEverestMassif(isMobile = false) {
 }
 
 // ============================================================================
+// 5. 1989 ORIGAMI PAPER AIRPLANE BUILDER (CRISPLY FOLDED HIGH-ALTITUDE GLIDER)
+// ============================================================================
+function createOrigamiPaperAirplane() {
+  const group = new THREE.Group();
+  group.visible = false;
+  group.scale.setScalar(0.0001);
+
+  // Classic 6-facet folded origami dart pointing cleanly along +Z (matches lookAt)
+  const verts = new Float32Array([
+    // Left outer wing
+     0.00,  0.05,  1.25,  -0.96,  0.14, -0.78,  -0.14,  0.04, -0.68,
+    // Right outer wing
+     0.00,  0.05,  1.25,   0.14,  0.04, -0.68,   0.96,  0.14, -0.78,
+    // Left inner fold into central keel
+     0.00,  0.05,  1.25,  -0.14,  0.04, -0.68,   0.00, -0.28, -0.64,
+    // Right inner fold into central keel
+     0.00,  0.05,  1.25,   0.00, -0.28, -0.64,   0.14,  0.04, -0.68
+  ]);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+  geo.computeVertexNormals();
+
+  const paperMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.72,
+    metalness: 0.04,
+    side: THREE.DoubleSide,
+    flatShading: true
+  });
+  const mesh = new THREE.Mesh(geo, paperMat);
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  group.add(mesh);
+
+  const edgeMat = new THREE.LineBasicMaterial({
+    color: 0xcbd5e1,
+    transparent: true,
+    opacity: 0.58
+  });
+  const creaseEdges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 8), edgeMat);
+  group.add(creaseEdges);
+
+  return { group, geo, paperMat, edgeMat };
+}
+
+// ============================================================================
+// 6. ZERO-STUTTER HIMALAYAN SNOWFLAKES & BLIZZARD STREAK SYSTEM
+//    Computes billboard orientation ONCE per frame (not 400x/frame!)
+// ============================================================================
+function buildSnowAndBlizzardSystem(glowTex, isMobile = false) {
+  const group = new THREE.Group();
+  group.visible = false;
+
+  const flakeCount = isMobile ? 110 : 220;
+  const flakeGeo = new THREE.PlaneGeometry(0.32, 0.32);
+  const flakeMat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xf0f9ff,
+    transparent: true,
+    opacity: 0.76,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const flakeInst = new THREE.InstancedMesh(flakeGeo, flakeMat, flakeCount);
+  flakeInst.frustumCulled = false;
+  group.add(flakeInst);
+
+  const streakCount = isMobile ? 48 : 96;
+  const streakGeo = new THREE.PlaneGeometry(1.85, 0.085);
+  const streakMat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xe0f2fe,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const streakInst = new THREE.InstancedMesh(streakGeo, streakMat, streakCount);
+  streakInst.frustumCulled = false;
+  group.add(streakInst);
+
+  const flakeSeeds = [];
+  for (let i = 0; i < flakeCount; i++) {
+    flakeSeeds.push({
+      ox: (hash2D(i, 1.3) - 0.5) * 34.0,
+      oy: (hash2D(i, 2.7) - 0.5) * 18.0,
+      oz: (hash2D(i, 4.1) - 0.5) * 30.0,
+      spdY: 0.9 + hash2D(i, 5.9) * 1.6,
+      driftX: 0.6 + hash2D(i, 7.3) * 1.4,
+      sc: 0.45 + hash2D(i, 8.9) * 1.15,
+      phase: hash2D(i, 9.7) * Math.PI * 2.0
+    });
+  }
+
+  const streakSeeds = [];
+  for (let i = 0; i < streakCount; i++) {
+    streakSeeds.push({
+      ox: (hash2D(i + 500, 1.9) - 0.5) * 30.0,
+      oy: (hash2D(i + 500, 3.3) - 0.5) * 14.0,
+      oz: (hash2D(i + 500, 5.7) - 0.5) * 24.0,
+      spd: 14.0 + hash2D(i + 500, 7.1) * 16.0,
+      sc: 0.65 + hash2D(i + 500, 9.3) * 1.1
+    });
+  }
+
+  const dummy = new THREE.Object3D();
+  const billMat4 = new THREE.Matrix4();
+  const billQuat = new THREE.Quaternion();
+  const upVec = new THREE.Vector3(0, 1, 0);
+
+  return {
+    group,
+    update(t, cameraPos, anchorPos, blizzardIntensity = 0.0, active = false) {
+      if (!active || !cameraPos || !anchorPos) {
+        group.visible = false;
+        return;
+      }
+      group.visible = true;
+
+      const blz = clamp01(blizzardIntensity);
+      billMat4.lookAt(cameraPos, anchorPos, upVec);
+      billQuat.setFromRotationMatrix(billMat4);
+
+      flakeMat.opacity = 0.52 + blz * 0.34;
+      for (let i = 0; i < flakeCount; i++) {
+        const f = flakeSeeds[i];
+        const wrapX = ((((f.ox + t * (f.driftX + blz * 6.5)) % 34.0) + 51.0) % 34.0) - 17.0;
+        const wrapY = ((((f.oy - t * (f.spdY + blz * 2.2)) % 18.0) + 27.0) % 18.0) - 9.0;
+        const wrapZ = ((((f.oz + Math.sin(t + f.phase) * 0.8) % 30.0) + 45.0) % 30.0) - 15.0;
+        dummy.position.set(anchorPos.x + wrapX, anchorPos.y + wrapY, anchorPos.z + wrapZ);
+        dummy.quaternion.copy(billQuat);
+        dummy.scale.setScalar(f.sc * (0.85 + blz * 0.35));
+        dummy.updateMatrix();
+        flakeInst.setMatrixAt(i, dummy.matrix);
+      }
+      flakeInst.instanceMatrix.needsUpdate = true;
+
+      streakInst.visible = blz > 0.04;
+      if (streakInst.visible) {
+        streakMat.opacity = blz * 0.44;
+        for (let i = 0; i < streakCount; i++) {
+          const s = streakSeeds[i];
+          const wx = ((((s.ox + t * s.spd) % 30.0) + 45.0) % 30.0) - 15.0;
+          const wy = ((((s.oy - t * (2.5 + blz * 4.5)) % 14.0) + 21.0) % 14.0) - 7.0;
+          dummy.position.set(anchorPos.x + wx, anchorPos.y + wy, anchorPos.z + s.oz);
+          dummy.quaternion.copy(billQuat);
+          dummy.scale.set(s.sc * (0.75 + blz * 0.9), s.sc, 1.0);
+          dummy.updateMatrix();
+          streakInst.setMatrixAt(i, dummy.matrix);
+        }
+        streakInst.instanceMatrix.needsUpdate = true;
+      }
+    },
+    dispose() {
+      flakeGeo.dispose();
+      flakeMat.dispose();
+      streakGeo.dispose();
+      streakMat.dispose();
+    }
+  };
+}
+
+// ============================================================================
 // 7. CONTINUOUS SEAMLESS TSL ATMOSPHERIC SKY DOME (ZERO HORIZON SEAM!)
 // ============================================================================
 function buildContinuousSkyDome() {
