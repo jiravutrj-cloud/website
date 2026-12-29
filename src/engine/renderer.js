@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Full Core)
- * Build   : BUILD 20:06 (?v=20261229-0830 — Ultra-Smooth Camera Fix + Hard Sci-Fi HDR)
+ * Build   : BUILD 20:08 (?v=20261229-0915 — Full Hidden-Mesh WGSL Precompile)
  * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js
  *              dependency (eliminates 404 silent boot hangs at 0% on GitHub)
  *           2. Adapter feature/limit inspection + WebGL2 fallback + device.lost
@@ -1011,25 +1011,21 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         }
       }
     } else {
-      const directRes = renderer.render(scene, camera);
-      if (directRes && typeof directRes.catch === 'function') {
-        directRes.catch(handleAsyncDirectErr);
-      }
-    }
-
-    const rInfo = renderer.info && renderer.info.render;
-    const calls = rInfo ? (rInfo.calls ?? rInfo.drawCalls ?? 0) : 0;
-    const tris = rInfo ? (rInfo.triangles ?? 0) : 0;
-    perfTracker.stats.gpuComputeMs = gpuProfiler.timings.computeMs;
-    perfTracker.stats.gpuMainMs = gpuProfiler.timings.mainMs;
-    perfTracker.stats.gpuPostMs = gpuProfiler.timings.postMs;
-    perfTracker.endFrame(frameDeltaMs, calls, tris, nowPerf);
-  }
-
-  /** Pre-compiles scene pipelines & WGSL shaders during GO Gate before first live frame */
+  /**
+   * Pre-compiles ALL scene pipelines & WGSL shaders during the GO Gate
+   * — including initially hidden Space, Laser, Cloud-Breach & Diamond Heart groups —
+   * so mid-flight act transitions incur ZERO shader-compilation stutter!
+   */
   async function precompileSceneAsync(targetScene = scene, targetCamera = camera) {
     if (deviceLostFired) return;
+    const savedVis = [];
     try {
+      targetScene.traverse((obj) => {
+        if (obj && obj.visible === false) {
+          savedVis.push(obj);
+          obj.visible = true;
+        }
+      });
       if (typeof renderer.compileAsync === 'function') {
         await renderer.compileAsync(targetScene, targetCamera);
       } else if (typeof renderer.compile === 'function') {
@@ -1037,6 +1033,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       }
     } catch (compileErr) {
       console.warn('[renderer] precompileSceneAsync notice:', compileErr);
+    } finally {
+      for (let i = 0; i < savedVis.length; i++) {
+        savedVis[i].visible = false;
+      }
     }
   }
 
