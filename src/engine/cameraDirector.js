@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Build   : BUILD 20:07 (?v=20261229-0845 — Fix smoothPaperPitch ReferenceError +
- *           Ultra-Smooth Anti-Dizziness Gimbal & 180° Forward-View Camera Matrix Fix)
+ * Build   : BUILD 20:08 (?v=20261229-0915 — Zero-GC Loop, Frame-Rate-Independent
+ *           Paper Damp & Elevated Himalayan Summit Panorama)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
  *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent & FOV Punch
@@ -250,11 +250,11 @@ export function createCameraDirector({
 }) {
   void dummyLookObj;
   const paperEverestSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 1.2, 24.5,  92.0),
-    new THREE.Vector3( 0.6, 27.4,  72.0),
-    new THREE.Vector3(-0.4, 31.2,  44.0),
-    new THREE.Vector3(-0.9, 34.8,  10.0),
-    new THREE.Vector3(-1.2, 37.2, -22.0)
+    new THREE.Vector3( 1.2, 28.0,  94.0),
+    new THREE.Vector3( 0.6, 30.8,  72.0),
+    new THREE.Vector3(-0.4, 34.2,  44.0),
+    new THREE.Vector3(-0.9, 37.6,  10.0),
+    new THREE.Vector3(-1.2, 40.2, -22.0)
   ]);
 
   const buildCamOffsetPt = (s, extraY = 1.95, backDist = 14.2) => {
@@ -524,8 +524,10 @@ export function createCameraDirector({
       smoothPaperRoll = targetPaperRoll;
       smoothPaperPitch = targetPaperPitch;
     } else {
-      smoothPaperRoll += (targetPaperRoll - smoothPaperRoll) * 0.085;
-      smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * 0.085;
+      // Frame-rate-independent exponential smoothing (eliminates 60Hz/120Hz micro-stutter)
+      const paperAttLerp = 1.0 - Math.exp(-safeDt * 5.2);
+      smoothPaperRoll += (targetPaperRoll - smoothPaperRoll) * paperAttLerp;
+      smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * paperAttLerp;
     }
 
     const sideSweep =
@@ -835,7 +837,7 @@ export function createCameraDirector({
         tmpV1
           .copy(droneAnchorTarget)
           .addScaledVector(GRAZING_BEAM_DIR, -14.4)
-          .add(new THREE.Vector3(0.0, 2.0, 0.0));
+          .addScaledVector(worldUp, 2.0);
         tmpV2.copy(tmpV3);
 
         droneWorldPos.lerp(droneAnchorTarget, wEntry);
@@ -940,7 +942,7 @@ export function createCameraDirector({
     tmpV1
       .copy(droneAnchorTarget)
       .addScaledVector(GRAZING_BEAM_DIR, -14.4)
-      .add(new THREE.Vector3(0.0, 2.0, 0.0));
+      .addScaledVector(worldUp, 2.0);
     if (!gyroInitialized) {
       resetGyroDynamics(tmpV1, droneLookTarget, getResponsiveFov(41.0), 0.0);
     }
@@ -1032,7 +1034,7 @@ export function createCameraDirector({
       tmpV1
         .copy(droneWorldPos)
         .addScaledVector(GRAZING_BEAM_DIR, -chaseBack)
-        .add(new THREE.Vector3(0.0, 2.0 + Math.cos(pFrac * Math.PI * 1.1) * 0.25, 0.0));
+        .addScaledVector(worldUp, 2.0 + Math.cos(pFrac * Math.PI * 1.1) * 0.25);
       tmpV1.x += (sweepArc * (1.05 - portraitT * 0.45) + state.smoothMouseX * 0.55) * breathRamp;
       tmpV1.y += -state.smoothMouseY * 0.30 * breathRamp;
 
