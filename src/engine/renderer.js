@@ -5,17 +5,17 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/engine/renderer.js (Module 4 of 10 — Standalone WebGPU Core)
+ * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Full Core)
  * Build   : BUILD 20:05 (?v=20261229-0800 — Hard Sci-Fi Selective HDR Bloom)
  * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js
  *              dependency (eliminates 404 silent boot hangs at 0% on GitHub)
  *           2. Adapter feature/limit inspection + WebGL2 fallback + device.lost
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99), conditional
- *              GpuTimestampProfiler & zero-churn ResizeObserver (DPR 1.5–2.0)
+ *              GpuTimestampProfiler & zero-churn ResizeObserver (DPR 1.0–2.0)
  *           4. Async pipeline pre-compilation hooks (precompileSceneAsync &
  *              precompileObjectAsync) for stutter-free transitions
  *           5. Hard Sci-Fi Selective HDR Bloom (threshold 1.20+), Single Hard
- *              Space Sun, Pitch-Black Zero-Bounce Shadows & Cold IMAX Grading
+ *              Space Sun (3.55), Pitch-Black Zero-Bounce Shadows & Cold Grade
  * ============================================================================
  */
 
@@ -513,7 +513,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         enableBloom: false,
         bloomStrength: 0.0,
         bloomRadius: 0.25,
-        bloomThreshold: 0.96
+        bloomThreshold: 1.20
       };
     }
     if (tier === 'high') {
@@ -525,7 +525,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         enableBloom: false,
         bloomStrength: (safeProfiles.high && safeProfiles.high.bloomStrength) || 0.0,
         bloomRadius: (safeProfiles.high && safeProfiles.high.bloomRadius) || 0.35,
-        bloomThreshold: (safeProfiles.high && safeProfiles.high.bloomThreshold) || 0.92
+        bloomThreshold: 1.20
       };
     }
     return {
@@ -556,6 +556,135 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   let activeSpec = getTierSpec(activeTier);
   let effectiveDpr = computeAdaptiveDpr(width, height, activeTier);
+
+  // --------------------------------------------------------------------------
+  // 5A. Initialize WebGPURenderer with Automatic WebGL2 Fallback & device.lost
+  // --------------------------------------------------------------------------
+  let renderer = null;
+  let isWebGPU = false;
+  let gpuBackendLabel = 'WebGL2';
+  let deviceLostFired = false;
+
+  try {
+    renderer = new THREE.WebGPURenderer({
+      antialias: !isMobileDevice,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
+    await renderer.init();
+    isWebGPU = Boolean(renderer.backend && renderer.backend.isWebGPUBackend);
+  } catch (webgpuErr) {
+    console.warn('[renderer] WebGPU init fell back to WebGL2 backend:', webgpuErr);
+    try {
+      if (renderer && typeof renderer.dispose === 'function') renderer.dispose();
+    } catch (_) {}
+    renderer = new THREE.WebGPURenderer({
+      forceWebGL: true,
+      antialias: !isMobileDevice,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
+    await renderer.init();
+    isWebGPU = false;
+  }
+
+  gpuBackendLabel = isWebGPU ? 'WebGPU' : 'WebGL2';
+
+  renderer.setPixelRatio(effectiveDpr);
+  renderer.setSize(width, height);
+  // ACESFilmic Tone Mapping preserves smooth highlight roll-off on overexposed HDR lasers
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = activeSpec.enableShadows;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.sortObjects = true;
+
+  hostEl.innerHTML = '';
+  hostEl.appendChild(renderer.domElement);
+
+  const gpuDevice = (renderer.backend && renderer.backend.device) || null;
+  if (gpuDevice && gpuDevice.lost && typeof gpuDevice.lost.then === 'function') {
+    gpuDevice.lost.then((lossInfo) => {
+      if (deviceLostFired) return;
+      deviceLostFired = true;
+      if (typeof onDeviceLost === 'function') {
+        onDeviceLost(lossInfo || { message: 'WebGPU device lost' });
+      }
+    });
+  }
+
+  const perfTracker = new InlineFramePacingTracker(240);
+  const gpuProfiler = new InlineGpuTimestampProfiler(gpuDevice);
+  perfTracker.stats.timestampSupported = gpuProfiler.supported;
+
+  // --------------------------------------------------------------------------
+  // 5B. Master 3D Scene, Perspective Camera & Single-Sun Hard Sci-Fi Light Rig
+  // --------------------------------------------------------------------------
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x040914);
+
+  const camera = new THREE.PerspectiveCamera(
+    getResponsiveFov(40, hostEl),
+    width / Math.max(1, height),
+    0.15,
+    2200
+  );
+  const dummyLookObj = new THREE.Object3D();
+
+  const activeSunDir = UNIFIED_SUN_DIR.clone();
+
+  // Ambient Hemisphere Light (drops near zero ~0.011 in orbital vacuum for pitch-black space shadows)
+  const hemiLight = new THREE.HemisphereLight(0xcde2f5, 0x98b4d0, 0.72);
+  scene.add(hemiLight);
+
+  // Primary Hard Sun Directional Light
+  const sunLight = new THREE.DirectionalLight(0xfff4e4, 2.2);
+  sunLight.position.copy(activeSunDir).multiplyScalar(64.0);
+  sunLight.castShadow = activeSpec.enableShadows;
+  sunLight.shadow.mapSize.set(activeSpec.shadowMapSize, activeSpec.shadowMapSize);
+  sunLight.shadow.camera.near = 2.0;
+  sunLight.shadow.camera.far = 140.0;
+  sunLight.shadow.camera.left = -48.0;
+  sunLight.shadow.camera.right = 48.0;
+  sunLight.shadow.camera.top = 48.0;
+  sunLight.shadow.camera.bottom = -48.0;
+  sunLight.shadow.bias = -0.0005;
+  sunLight.shadow.normalBias = 0.025;
+  scene.add(sunLight);
+  scene.add(sunLight.target);
+
+  // Secondary Directional Bounce Light (Alpine Snow Sky / Orbital Blue Earthshine from below)
+  const fillLight = new THREE.DirectionalLight(0xb8d4ee, 0.52);
+  fillLight.position.set(-12.0, -8.0, 10.0);
+  fillLight.castShadow = false;
+  scene.add(fillLight);
+  scene.add(fillLight.target);
+
+  // Pre-allocated Scratch Vectors & Palettes (Zero Per-Frame GC Allocations!)
+  const tmpFillOffset = new THREE.Vector3();
+  const tmpSunCol = new THREE.Color();
+  const cSunAlpineDay = new THREE.Color(0xfff6ea);
+  const cSunAlpenglow = new THREE.Color(0xffe1c2);
+  const cSunVacuum = new THREE.Color(0xffffff);
+  const cSunAurora = new THREE.Color(0xbef2ff);
+
+  const tmpHemiSky = new THREE.Color();
+  const cHemiSkyCobalt = new THREE.Color(0x6fa8dc);
+  const cHemiSkyEverest = new THREE.Color(0xcde2f5);
+  const cHemiSkySpace = new THREE.Color(0x040b18);
+  const cHemiSkyAurora = new THREE.Color(0x34d399);
+
+  const tmpHemiGnd = new THREE.Color();
+  const cHemiGndSnow = new THREE.Color(0x98b4d0);
+  const cHemiGndSpace = new THREE.Color(0x061024);
+  const cHemiGndPlasma = new THREE.Color(0xff9438);
+  const cHemiGndAurora = new THREE.Color(0x0f3b4c);
+
+  const tmpFillCol = new THREE.Color();
+  const cFillSnowSky = new THREE.Color(0xb8d4ee);
+  const cFillEarthshine = new THREE.Color(0x3b82f6);
+  const cFillPlasma = new THREE.Color(0xff9b42);
+  const cFillAurora = new THREE.Color(0x38bdf8);
 
   // --------------------------------------------------------------------------
   // 5C. TSL Post-Processing Graph (PC Desktop Ultra • Hard Sci-Fi Selective HDR)
@@ -724,7 +853,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 5E. Unified Single-Sun IMAX Act Lighting Controller
+  // 5E. Unified Single-Sun Hard Sci-Fi IMAX Act Lighting Controller
   // --------------------------------------------------------------------------
   function updateActLighting(opts) {
     const dronePos = opts ? opts.dronePos : null;
