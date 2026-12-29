@@ -132,14 +132,36 @@ function createAnamorphicFlareTexEverest() {
   cv.width = 256;
   cv.height = 64;
   const ctx = cv.getContext('2d');
-  const hg = ctx.createLinearGradient(0, 32, 256, 32);
-  hg.addColorStop(0.00, 'rgba(125,211,252,0.0)');
-  hg.addColorStop(0.50, 'rgba(255,255,255,1.0)');
-  hg.addColorStop(1.00, 'rgba(125,211,252,0.0)');
-  ctx.fillStyle = hg;
-  ctx.fillRect(0, 26, 256, 12);
+  ctx.clearRect(0, 0, 256, 64);
+
+  // Smooth elliptical feathered anamorphic streak (zero hard rectangular top/bottom edges!)
+  ctx.save();
+  ctx.translate(128, 32);
+  ctx.scale(1.0, 0.14);
+  const streakGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 120);
+  streakGrad.addColorStop(0.00, 'rgba(255, 255, 255, 0.96)');
+  streakGrad.addColorStop(0.24, 'rgba(219, 244, 255, 0.56)');
+  streakGrad.addColorStop(0.58, 'rgba(125, 211, 252, 0.14)');
+  streakGrad.addColorStop(0.88, 'rgba(56, 189, 248, 0.00)');
+  streakGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.00)');
+  ctx.fillStyle = streakGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 120, 0, Math.PI * 2.0);
+  ctx.fill();
+  ctx.restore();
+
+  // Soft pinpoint central optical core
+  const coreGrad = ctx.createRadialGradient(128, 32, 0, 128, 32, 24);
+  coreGrad.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
+  coreGrad.addColorStop(0.35, 'rgba(224, 242, 254, 0.48)');
+  coreGrad.addColorStop(0.85, 'rgba(125, 211, 252, 0.00)');
+  coreGrad.addColorStop(1.00, 'rgba(125, 211, 252, 0.00)');
+  ctx.fillStyle = coreGrad;
+  ctx.fillRect(0, 0, 256, 64);
+
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -427,7 +449,7 @@ function sampleDemBilinear(demGrid, demSize, uIn, vIn) {
  *     completely cleared Southern Viewing Apron (wz > 128.5) so the Stage 1/2
  *     camera NEVER collides with snow at 00:16!
  */
-function createEverestMassif(isMobile = false) {
+function createEverestMassif(isMobile = false, skyUniforms = null) {
   const seg = isMobile ? 128 : 224;
   const SIZE = 680.0;
   const CENTER_Z = 62.0; // Spans worldZ = -278 .. +402
@@ -557,6 +579,9 @@ function createEverestMassif(isMobile = false) {
   const uHazeCol = uniform(new THREE.Color(0xdce8f4));
   const uHazeStrength = uniform(0.66);
   const uSatBlend = uniform(0.0);
+  const uSkyZenith = (skyUniforms && skyUniforms.uZenithCol) || uHazeCol;
+  const uSkyHorizon = (skyUniforms && skyUniforms.uHorizonCol) || uHazeCol;
+  const uSkyNadir = (skyUniforms && skyUniforms.uNadirCol) || uHazeCol;
 
   let mat;
   try {
@@ -616,14 +641,21 @@ function createEverestMassif(isMobile = false) {
       .add(vec3(1.0, 0.98, 0.95).mul(snowSpec))
       .add(vec3(0.75, 0.84, 0.95).mul(rockRim));
 
-    // Seamless Radial Aerial Perspective + Horizon Distance Fog (dissolves outer perimeter cleanly)
-    const camDist = length(cameraPosition.sub(positionWorld));
-    const distFog = smoothstep(68.0, 325.0, camDist).mul(uHazeStrength);
-    const localRad = length(vec2(positionLocal.x, positionLocal.z));
-    const edgeFog = smoothstep(195.0, 325.0, localRad);
-    const fogFactor = clamp(max(distFog, edgeFog), 0.0, 1.0);
+    // Exact analytical Sky Dome color along view ray so outer terrain perimeter
+    // dissolves bit-for-bit invisibly into the sky dome (ZERO horizontal sky seam!)
+    const rayDir = normalize(positionWorld.sub(cameraPosition));
+    const skyUpperT = pow(smoothstep(-0.08, 0.92, rayDir.y), float(0.78));
+    const skyLowerT = pow(smoothstep(-0.04, 0.88, rayDir.y.negate()), float(0.85));
+    const exactSkyCol = mix(mix(uSkyHorizon, uSkyZenith, skyUpperT), uSkyNadir, skyLowerT);
 
-    litCol = mix(litCol, uHazeCol, fogFactor);
+    // Distance atmospheric perspective + smooth circular edge dissolve into exact sky color
+    const camDist = length(cameraPosition.sub(positionWorld));
+    const distFog = smoothstep(68.0, 310.0, camDist).mul(uHazeStrength);
+    const localRad = length(vec2(positionLocal.x, positionLocal.z));
+    const edgeDissolve = smoothstep(165.0, 315.0, localRad);
+
+    litCol = mix(litCol, uHazeCol, distFog);
+    litCol = mix(litCol, exactSkyCol, edgeDissolve);
 
     mat = new THREE.MeshBasicNodeMaterial({ fog: false });
     mat.colorNode = clamp(litCol, vec3(0.0), vec3(1.06));
@@ -925,45 +957,30 @@ function createGlassLayerTitleTex(titleStr, subStr, accentCss = '#7dd3fc') {
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, w, h);
 
-  // Elliptical zero-edge-clip backdrop shadow: reaches strictly 0.0 alpha
-  // well inside top/bottom/side borders so ZERO rectangular seam ever appears in sky!
-  ctx.save();
-  ctx.translate(w * 0.5, h * 0.5);
-  ctx.scale(1.0, (h * 0.44) / (w * 0.44));
-  const bgGlow = ctx.createRadialGradient(0, 0, 12, 0, 0, w * 0.44);
-  bgGlow.addColorStop(0.00, 'rgba(3, 10, 26, 0.24)');
-  bgGlow.addColorStop(0.55, 'rgba(3, 10, 26, 0.08)');
-  bgGlow.addColorStop(0.88, 'rgba(3, 10, 26, 0.00)');
-  bgGlow.addColorStop(1.00, 'rgba(3, 10, 26, 0.00)');
-  ctx.fillStyle = bgGlow;
-  ctx.beginPath();
-  ctx.arc(0, 0, w * 0.44, 0, Math.PI * 2.0);
-  ctx.fill();
-  ctx.restore();
-
-  // Crisp luminous display title
+  // Pure floating clear-glass typography (ZERO backdrop box -> ZERO rectangular sky seam!)
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '300 92px Montserrat, Anuphan, Inter, sans-serif';
-  ctx.shadowColor = accentCss;
-  ctx.shadowBlur = 24;
+  ctx.shadowColor = 'rgba(2, 10, 26, 0.65)';
+  ctx.shadowBlur = 18;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
   ctx.fillText(titleStr, w * 0.5, h * 0.42);
 
-  // Clean hairline accent bar
-  ctx.shadowBlur = 12;
-  const lg = ctx.createLinearGradient(w * 0.24, 0, w * 0.76, 0);
+  // Delicate feathered hairline accent bar
+  ctx.shadowColor = accentCss;
+  ctx.shadowBlur = 8;
+  const lg = ctx.createLinearGradient(w * 0.28, 0, w * 0.72, 0);
   lg.addColorStop(0.0, 'rgba(125,211,252,0.0)');
   lg.addColorStop(0.5, accentCss);
   lg.addColorStop(1.0, 'rgba(125,211,252,0.0)');
   ctx.fillStyle = lg;
-  ctx.fillRect(w * 0.24, h * 0.62, w * 0.52, 2.5);
+  ctx.fillRect(w * 0.28, h * 0.62, w * 0.44, 2.0);
 
   // Crisp mono metadata subtitle
-  ctx.shadowBlur = 10;
-  ctx.shadowColor = 'rgba(2, 8, 24, 0.85)';
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = 'rgba(2, 8, 24, 0.88)';
   ctx.font = '500 22px "JetBrains Mono", monospace';
-  ctx.fillStyle = 'rgba(224, 242, 254, 0.94)';
+  ctx.fillStyle = 'rgba(224, 242, 254, 0.95)';
   ctx.fillText(subStr, w * 0.5, h * 0.76);
 
   const tex = new THREE.CanvasTexture(cv);
@@ -1018,9 +1035,12 @@ function buildLayerGlassTitles() {
 
       for (let i = 0; i < panels.length; i++) {
         const pnl = panels[i];
-        const distP = Math.abs(p - pnl.spec.pCenter);
-        // Smooth approach fade-in & fly-past fade-out
-        const vis = 1.0 - smoother01((distP - 0.032) / 0.068);
+        const deltaP = p - pnl.spec.pCenter;
+        // Asymmetric approach/exit fade: stays clear ahead of camera and fades out
+        // cleanly BEFORE the lens passes through the plane (no giant bar/letter flash!)
+        const fadeIn = smoother01((deltaP + 0.092) / 0.058);
+        const fadeOut = 1.0 - smoother01((deltaP - 0.008) / 0.028);
+        const vis = clamp01(fadeIn * fadeOut);
         const active = vis > 0.01;
         pnl.mesh.visible = active;
         if (active) {
@@ -1554,7 +1574,7 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false }) {
   });
   const entryFlareSprite = new THREE.Sprite(entryFlareMat);
   entryFlareSprite.position.copy(entryAtmoPos);
-  entryFlareSprite.scale.set(22.0, 2.1, 1.0);
+  entryFlareSprite.scale.set(14.0, 1.4, 1.0);
   entryFlareSprite.renderOrder = 7;
   group.add(entryFlareSprite);
 
@@ -1569,7 +1589,7 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false }) {
   });
   const endFlare = new THREE.Sprite(endFlareMat);
   endFlare.position.copy(endPos);
-  endFlare.scale.set(10.5, 1.85, 1.0);
+  endFlare.scale.set(6.4, 1.15, 1.0);
   endFlare.renderOrder = 7;
   group.add(endFlare);
 
@@ -1631,13 +1651,13 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false }) {
 
       // Upper-Atmosphere Entry Glow intensifies during Mesosphere plasma entry
       const entryBoost = clamp01(0.32 + s * 0.68);
-      entryGlowMat.opacity = p * entryBoost * 0.56 * plasmaFlicker;
-      const egSc = (11.5 + s * 6.5) * plasmaFlicker;
+      entryGlowMat.opacity = p * entryBoost * 0.42 * plasmaFlicker;
+      const egSc = (9.5 + s * 4.5) * plasmaFlicker;
       entryGlowSprite.scale.set(egSc, egSc, 1.0);
-      entryFlareMat.opacity = p * entryBoost * 0.68 * plasmaFlicker;
-      entryFlareSprite.scale.set((18.0 + s * 9.5) * plasmaFlicker, 1.8 + s * 1.1, 1.0);
+      entryFlareMat.opacity = p * entryBoost * 0.48 * plasmaFlicker;
+      entryFlareSprite.scale.set((11.5 + s * 5.5) * plasmaFlicker, 1.2 + s * 0.6, 1.0);
 
-      endFlareMat.opacity = p * (0.68 + s * 0.26) * shimmer;
+      endFlareMat.opacity = p * (0.48 + s * 0.22) * shimmer;
 
       // Dynamic 50Hz Cloud-Impact Key Light illuminates Mount Everest & Troposphere deck!
       const lightActive = cf > 0.02 || s > 0.15;
@@ -1916,7 +1936,11 @@ export function createEverestWorld({ scene, glowTex, state }) {
   terrainGroup.visible = true;
   scene.add(terrainGroup);
 
-  const everestMassif = createEverestMassif(isMobile);
+  const everestMassif = createEverestMassif(isMobile, {
+    uZenithCol: skyDome.uZenithCol,
+    uHorizonCol: skyDome.uHorizonCol,
+    uNadirCol: skyDome.uNadirCol
+  });
   terrainGroup.add(everestMassif.mesh);
 
   // Soft Himalayan Valley Cloud Sea nestled beneath the summit ridges for IMAX scale
