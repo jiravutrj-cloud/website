@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Build   : BUILD 20:06 (?v=20261229-0830 — Ultra-Smooth Anti-Dizziness Gimbal &
- *           180° Forward-View Camera Matrix Fix)
+ * Build   : BUILD 20:07 (?v=20261229-0845 — Fix smoothPaperPitch ReferenceError +
+ *           Ultra-Smooth Anti-Dizziness Gimbal & 180° Forward-View Camera Matrix Fix)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
  *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent & FOV Punch
@@ -321,6 +321,7 @@ export function createCameraDirector({
 
   let smoothCamRoll = 0.0;
   let smoothPaperRoll = 0.0;
+  let smoothPaperPitch = 0.0;
   // 6-Axis Gyroscope Gimbal Dynamics State (Ultra-Smooth Cinema Edition)
   const camPosVel = new THREE.Vector3();
   const lookPosVel = new THREE.Vector3();
