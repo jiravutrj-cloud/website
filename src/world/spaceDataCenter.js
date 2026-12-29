@@ -349,6 +349,30 @@ function createAlpineSnowTexture(size = 256) {
   return tex;
 }
 
+/**
+ * Generates a soft radial alpha mask for zero-cost projected alpine snow shadows
+ * and contact ambient occlusion (preserves locked 60 FPS on mobile smartphones).
+ */
+function createSoftGroundShadowTex(size = 256) {
+  const cv = document.createElement('canvas');
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext('2d');
+  const c = size * 0.5;
+  const g = ctx.createRadialGradient(c, c, size * 0.04, c, c, size * 0.48);
+  g.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
+  g.addColorStop(0.36, 'rgba(255, 255, 255, 0.72)');
+  g.addColorStop(0.70, 'rgba(255, 255, 255, 0.24)');
+  g.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 // ============================================================================
 // 4. PROCEDURAL IMAX 70mm BLUE MARBLE EARTH & TSL ATMOSPHERE RAYLEIGH LIMB
 // ============================================================================
@@ -1463,6 +1487,7 @@ function applyAlpineSnowToObject(
     snowAmount = 0.08,
     snowBaseY = 14.42,
     baseDriftHeight = 2.15,
+    snowEmissiveScale = 0.45,
     intensity = 1.0,
     skipMatRegex = /glass|window|lens|mirror|light|glow|beacon|laser|emit|screen|display|solar/i
   } = {}
@@ -1559,7 +1584,11 @@ function applyAlpineSnowToObject(
         const baseEmissive = origMat.emissiveMap
           ? texture(origMat.emissiveMap).rgb.mul(vec3(emCol.r, emCol.g, emCol.b)).mul(float(emInt))
           : vec3(emCol.r * emInt, emCol.g * emInt, emCol.b * emInt);
-        nodeMat.emissiveNode = baseEmissive.add(vec3(0.14, 0.19, 0.26).mul(snowMask));
+        // Keep snow shadow response natural instead of over-glowing in shaded crevices
+        const emScale = Math.max(0.0, Number(snowEmissiveScale));
+        nodeMat.emissiveNode = baseEmissive.add(
+          vec3(0.14 * emScale, 0.19 * emScale, 0.26 * emScale).mul(snowMask)
+        );
 
         const rScalar = typeof origMat.roughness === 'number' ? origMat.roughness : 0.68;
         const baseRough = origMat.roughnessMap
@@ -1829,16 +1858,189 @@ function buildSatelliteDishSnowSkirt(snowSkirtMat) {
   const grp = new THREE.Group();
   grp.userData.noSnow = true;
   const skirt = createSeamlessSnowSkirt({
-    innerRx: 2.15,
-    innerRz: 2.15,
-    outerRx: 7.40,
-    outerRz: 7.40,
-    maxHeight: 0.98,
+    innerRx: 2.05,
+    innerRz: 2.05,
+    outerRx: 6.40,
+    outerRz: 6.40,
+    maxHeight: 0.46,
     seed: 52.4,
     mat: snowSkirtMat,
     yOffset: 0.50
   });
   grp.add(skirt);
+  return grp;
+}
+
+/**
+ * Builds physically aligned soft glacial-blue cast shadows & contact AO directly
+ * opposite UNIFIED_SUN_DIR (+0.76, +0.27, -0.34 -> shadow falls toward -X, +Z)
+ * grounding OGS Dome, Control Building, Walkway, Satellite Piers & User Hub
+ * onto the alpine snow terrace with ZERO ShadowMap GPU overhead on mobile!
+ */
+function buildGroundStationSnowShadows(shadowTex) {
+  const grp = new THREE.Group();
+  grp.userData.noSnow = true;
+
+  // Horizontal unit vector opposite UNIFIED_SUN_DIR on XZ plane
+  const sunXZLen = Math.hypot(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.z) || 1.0;
+  const shDirX = -UNIFIED_SUN_DIR.x / sunXZLen; // ~ -0.913 (toward left)
+  const shDirZ = -UNIFIED_SUN_DIR.z / sunXZLen; // ~ +0.408 (toward front)
+  const shRotY = Math.atan2(-shDirZ, shDirX);
+
+  const unitPlaneGeo = new THREE.PlaneGeometry(1.0, 1.0);
+  unitPlaneGeo.rotateX(-Math.PI * 0.5);
+
+  // Cool glacial-cobalt alpine shadow palette (matches real sunlit snow shadows)
+  const addShadowPatch = ({
+    x,
+    y = 14.455,
+    z,
+    len,
+    wid,
+    offsetDist = 0.0,
+    opacity = 0.34,
+    colorHex = 0x334e73,
+    rotY = shRotY
+  }) => {
+    const mat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      color: colorHex,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+      fog: false
+    });
+    const m = new THREE.Mesh(unitPlaneGeo, mat);
+    m.position.set(x + shDirX * offsetDist, y, z + shDirZ * offsetDist);
+    m.rotation.y = rotY;
+    m.scale.set(len, 1.0, wid);
+    m.renderOrder = 3;
+    m.userData.noSnow = true;
+    grp.add(m);
+  };
+
+  // 1. OGS Observatory Dome — Contact AO ring + long soft directional cast shadow
+  addShadowPatch({
+    x: OGS_DOME_POS.x,
+    z: OGS_DOME_POS.z,
+    len: 12.6,
+    wid: 12.6,
+    offsetDist: 0.4,
+    opacity: 0.34,
+    colorHex: 0x2c4669
+  });
+  addShadowPatch({
+    x: OGS_DOME_POS.x,
+    z: OGS_DOME_POS.z,
+    len: 21.5,
+    wid: 12.2,
+    offsetDist: 6.2,
+    opacity: 0.25,
+    colorHex: 0x3d5c85
+  });
+
+  // 2. Operations Control Building (futuristic_building.glb) — Contact AO + cast shadow
+  addShadowPatch({
+    x: STATION_BUILDING_POS.x,
+    z: STATION_BUILDING_POS.z,
+    len: 14.8,
+    wid: 13.4,
+    offsetDist: 0.5,
+    opacity: 0.36,
+    colorHex: 0x2a4366
+  });
+  addShadowPatch({
+    x: STATION_BUILDING_POS.x,
+    z: STATION_BUILDING_POS.z,
+    len: 24.0,
+    wid: 13.6,
+    offsetDist: 7.4,
+    opacity: 0.25,
+    colorHex: 0x3d5c85
+  });
+
+  // 3. Elevated Connecting Walkway Corridor — Soft ground strip shadow underneath
+  const walkMidX = (STATION_BUILDING_POS.x + OGS_DOME_POS.x) * 0.5;
+  const walkMidZ = (STATION_BUILDING_POS.z + OGS_DOME_POS.z) * 0.5;
+  const walkAngle = Math.atan2(
+    -(OGS_DOME_POS.z - STATION_BUILDING_POS.z),
+    OGS_DOME_POS.x - STATION_BUILDING_POS.x
+  );
+  addShadowPatch({
+    x: walkMidX,
+    z: walkMidZ,
+    len: 8.6,
+    wid: 3.4,
+    offsetDist: 1.4,
+    opacity: 0.26,
+    colorHex: 0x314c70,
+    rotY: walkAngle
+  });
+
+  // 4. Ground Satellite Dish (satellite.glb) — Platform/Pier Contact AO + 4 Pier Anchors + Dish Cast Shadow
+  addShadowPatch({
+    x: AO_PAT_LAB_POS.x,
+    z: AO_PAT_LAB_POS.z,
+    len: 7.8,
+    wid: 7.8,
+    offsetDist: 0.45,
+    opacity: 0.38,
+    colorHex: 0x284062
+  });
+  // Tight contact AO pools directly around the 4 concrete pier footprints & ladder footing
+  const pierOffsets = [
+    [-1.45, -1.35],
+    [1.45, -1.35],
+    [-1.45, 1.35],
+    [1.45, 1.35]
+  ];
+  for (let i = 0; i < pierOffsets.length; i++) {
+    addShadowPatch({
+      x: AO_PAT_LAB_POS.x + pierOffsets[i][0],
+      z: AO_PAT_LAB_POS.z + pierOffsets[i][1],
+      len: 2.35,
+      wid: 2.35,
+      offsetDist: 0.28,
+      opacity: 0.34,
+      colorHex: 0x223857
+    });
+  }
+  // Directional cast shadow of the circular catwalk & giant parabolic dish on the snow
+  addShadowPatch({
+    x: AO_PAT_LAB_POS.x,
+    z: AO_PAT_LAB_POS.z,
+    len: 17.5,
+    wid: 10.6,
+    offsetDist: 5.8,
+    opacity: 0.24,
+    colorHex: 0x3d5c85
+  });
+
+  // 5. Lower User Hub Dome — Contact AO + cast shadow
+  addShadowPatch({
+    x: USER_HUB_POS.x,
+    y: USER_HUB_POS.y + 0.04,
+    z: USER_HUB_POS.z,
+    len: 8.6,
+    wid: 8.6,
+    offsetDist: 0.4,
+    opacity: 0.32,
+    colorHex: 0x2c4669
+  });
+  addShadowPatch({
+    x: USER_HUB_POS.x,
+    y: USER_HUB_POS.y + 0.04,
+    z: USER_HUB_POS.z,
+    len: 13.8,
+    wid: 8.2,
+    offsetDist: 4.2,
+    opacity: 0.22,
+    colorHex: 0x3d5c85
+  });
+
   return grp;
 }
 
@@ -2363,12 +2565,17 @@ export function createSpaceDataCenter({
   const cumulusTex = createVolumetricCumulusTex(isMobile ? 256 : 384);
   const billowTex = createCloudBillowSpriteTex();
   const alpineSnowTex = createAlpineSnowTexture(isMobile ? 192 : 256);
+  const groundShadowTex = createSoftGroundShadowTex(256);
   const snowMats = createSharedSnowMaterials(alpineSnowTex);
 
   // Root Groups
   const groundGroup = new THREE.Group();
   groundGroup.visible = true;
   scene.add(groundGroup);
+
+  // Projected Glacial-Blue Alpine Cast Shadows & Contact AO across the snow terrace (60 FPS safe)
+  const groundSnowShadows = buildGroundStationSnowShadows(groundShadowTex);
+  groundGroup.add(groundSnowShadows);
 
   const spaceGroup = new THREE.Group();
   spaceGroup.visible = false;
@@ -2828,6 +3035,8 @@ export function createSpaceDataCenter({
     applySnow = false,
     snowAmount = 0.12,
     snowBaseY = 14.42,
+    baseDriftHeight = 2.15,
+    snowEmissiveScale = 0.45,
     addRoofSnowCap = false,
     snowLocalGroundY = 0.14
   }) {
@@ -3091,7 +3300,8 @@ export function createSpaceDataCenter({
       applyAlpineSnowToObject(clone, {
         snowAmount,
         snowBaseY,
-        baseDriftHeight: 2.15
+        baseDriftHeight,
+        snowEmissiveScale
       });
     }
 
@@ -3365,9 +3575,12 @@ export function createSpaceDataCenter({
               stripDefaultCube: true,
               stripGroundPlane: true,
               stripMergedGroundTris: true,
+              minEnvIntensity: 1.28,
               applySnow: true,
-              snowAmount: 0.16,
-              snowBaseY: 14.42
+              snowAmount: 0.12,
+              snowBaseY: 14.42,
+              baseDriftHeight: 0.56,
+              snowEmissiveScale: 0.22
             })
           )
         );
@@ -3477,7 +3690,8 @@ export function createSpaceDataCenter({
     spaceGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
 
-    dishLight.intensity = 0.45 + chargeProgress * 1.1;
+    // Keep artificial cyan point light off in sunlit alpine daylight
+    dishLight.intensity = 0.0;
     tdrsEarthshineLight.intensity = 0.0;
     userHubAndFiber.update(t, chargeProgress * 0.65);
     cloudBreachSys.update({ t, cloudBreach: 0.0, uplinkPower: 0.0, deckVis: 0.0, spaceCool: 0.0 });
@@ -3512,7 +3726,8 @@ export function createSpaceDataCenter({
     groundGroup.visible = gVis;
     groundGroup.scale.setScalar(gVis ? 1.0 : 0.0001);
     if (gVis) {
-      dishLight.intensity = 0.55 + clamp01(aoPatPower) * 2.25;
+      // Natural sunlit alpine lighting only (eliminates artificial cyan glow on satellite gimbal)
+      dishLight.intensity = 0.0;
       userHubAndFiber.update(t, fiberPower);
     } else {
       dishLight.intensity = 0.0;
@@ -3681,6 +3896,7 @@ export function createSpaceDataCenter({
       cumulusTex.dispose();
       billowTex.dispose();
       alpineSnowTex.dispose();
+      groundShadowTex.dispose();
       snowMats.dispose();
       procEarthMaps.albedoTex.dispose();
       procEarthMaps.maskTex.dispose();
