@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:15';
+const BUILD_TAG = 'BUILD 20:16';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-1310${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-1340${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -124,7 +124,7 @@ const UNIFIED_SUBTITLE_CUES = {
 // Runtime State Object shared across Renderer, CameraDirector, Worlds & Audio
 const state = {
   lang: 'th',
-  theme: 'dark', // 'dark' | 'light'
+  theme: 'light', // 'light' (default) | 'dark'
   phase: 'pearl_gate', // 'pearl_gate' | 'paper_prologue' | 'orbital_takeoff' | 'cinema' | 'portals'
   qualityTier: 'ultra',
   ultra: true,
@@ -555,7 +555,7 @@ function applyLiquidTheme(themeIn, persist = true) {
 
   if (persist) {
     try {
-      localStorage.setItem('organ_cloud_theme_v2', next);
+      localStorage.setItem('organ_cloud_theme_v3', next);
     } catch (_) {}
   }
 }
@@ -2303,12 +2303,12 @@ async function bootOrganCloudEngine() {
   cacheDomNodes();
   initVisitorCounter();
 
-  // Restore saved Light / Dark Liquid Glass preference (defaults cleanly to Dark Obsidian)
+  // Default to Light Liquid Glass theme while preserving user's explicit Dark Mode selection
   try {
-    const savedTheme = localStorage.getItem('organ_cloud_theme_v2');
-    applyLiquidTheme(savedTheme === 'light' ? 'light' : 'dark', false);
+    const savedTheme = localStorage.getItem('organ_cloud_theme_v3');
+    applyLiquidTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
   } catch (_) {
-    applyLiquidTheme('dark', false);
+    applyLiquidTheme('light', false);
   }
 
   // Read optional ?lang=en query parameter
