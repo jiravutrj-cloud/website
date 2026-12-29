@@ -792,28 +792,33 @@ export function createCameraDirector({
       cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.11 + inCloudTransit * 0.14);
     } else if (u < 0.785) {
       // STAGE 4A (22.0 FULL SECONDS!): ULTRA-SMOOTH 360° RIGHTWARD SHOWCASE ORBIT
-      // Silky-uniform angular glide (~16°/sec) around Space Data Center, TDRS & 8K Earth
-      // so viewers have unhurried time to admire every spacecraft detail without dizziness!
+      // Starts at the EXACT 0.000m exit coordinates of Stage 3 (TDRS laser contact)
+      // and glides seamlessly into the 360° orbit around Space Data Center & 8K Earth!
       takeoffStage = 'oisl_datacenter';
       const rawS4 = clamp01((u - 0.362) / 0.423);
       // Gentle cosine ease-in/out blended with steady cruise velocity (zero sudden mid-spin rush!)
       const s4 = clamp01(rawS4 * 0.42 + sineInOut01(rawS4) * 0.58);
 
       const wideBell = Math.pow(Math.sin(s4 * Math.PI), 0.90);
-      const arriveDc = smoother01((s4 - 0.24) / 0.76);
+      const arriveDc = smoother01(s4 / 0.58);
       const aimDownrange = smoother01((s4 - 0.78) / 0.22);
 
       // Complete 360° rightward revolution ending precisely at ORBIT_END_ANGLE
       const orbitAng = -0.08 + s4 * (Math.PI * 2.0);
       const holdRad = 32.5 + portraitT * 9.5;
-      const startRad = 39.5 + portraitT * 10.0;
-      const orbitRad = startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 14.5;
+      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) -> ZERO jump at TDRS contact!
+      const startRad = 25.0 + portraitT * 6.8;
+      const orbitRad = startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 16.5;
 
-      const focusX = 9.0 * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.x * arriveDc;
-      const focusY = 158.5 * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.y * arriveDc;
-      const focusZ = 117.0 * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.z * arriveDc;
+      const focusX =
+        FSO_ANCHORS.GATEWAY_SAT_POS.x * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.x * arriveDc;
+      const focusY =
+        FSO_ANCHORS.GATEWAY_SAT_POS.y * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.y * arriveDc;
+      const focusZ =
+        FSO_ANCHORS.GATEWAY_SAT_POS.z * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.z * arriveDc;
 
-      const elev = 13.6 * (1.0 - arriveDc) + 14.4 * arriveDc + wideBell * 4.6;
+      // Exact Stage 3 exit elevation (+2.5m above TDRS) -> smoothly climbs to +14.4m hold vantage!
+      const elev = 2.5 * (1.0 - arriveDc) + 14.4 * arriveDc + wideBell * 4.8;
 
       goalCamPos.set(
         focusX + Math.sin(orbitAng) * orbitRad,
@@ -821,15 +826,19 @@ export function createCameraDirector({
         focusZ + Math.cos(orbitAng) * orbitRad
       );
 
-      // Gaze smoothly showcases the Space Data Center & Earth curve, then aligns onto the horizon!
+      // Exact Stage 3 exit look (-13.2, 152.0, 120.0) -> Space Data Center -> Downrange Horizon!
+      const lookStartX = FSO_ANCHORS.GATEWAY_SAT_POS.x - 1.2;
       tmpV1.set(
-        focusX - wideBell * 1.8,
-        focusY - wideBell * 4.0,
-        focusZ - wideBell * 1.8
+        lookStartX * (1.0 - arriveDc) + (ORBIT_HOLD_FOCUS.x - wideBell * 1.8) * arriveDc,
+        FSO_ANCHORS.GATEWAY_SAT_POS.y * (1.0 - arriveDc) +
+          (ORBIT_HOLD_FOCUS.y - wideBell * 4.0) * arriveDc,
+        FSO_ANCHORS.GATEWAY_SAT_POS.z * (1.0 - arriveDc) +
+          (ORBIT_HOLD_FOCUS.z - wideBell * 1.8) * arriveDc
       );
       goalLookPos.copy(tmpV1).lerp(holdLookScratch, aimDownrange);
 
-      goalFov = 39.5 + wideBell * 3.0 - aimDownrange * 0.5;
+      // Exact Stage 3 exit FOV (39.7°) -> Exact Stage 4B start FOV (39.0°)
+      goalFov = 39.7 * (1.0 - aimDownrange) + 39.0 * aimDownrange + wideBell * 2.8;
       camRollGoal = -Math.sin(s4 * Math.PI) * 0.006;
     } else if (u < returnIgniteU) {
       // STAGE 4B (3.6s): CALM ZERO-G BREATH & STILLNESS HOLD ("หยุดพักหายใจ")
