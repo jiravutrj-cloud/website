@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:26';
+const BUILD_TAG = 'BUILD 20:27';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-2158${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-2210${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1638,8 +1638,9 @@ function stepFrameInner(nowMs) {
     const openImaxNow = uOrb >= 0.34 && uOrb <= 0.95;
     syncLetterbox(true, openImaxNow);
 
-    // Trigger Unified Keynote 2027 Narration smoothly as camera opens into the 22s Orbital 360° Vista
-    if (uOrb >= 0.39 && !unifiedNarrationStarted) {
+    // Let leberch-cinematic.mp3 build full IMAX emotion from uplink launch -> cloud breach ->
+    // TDRS satellite contact, then start "และในวันนี้ ปี 2027..." right on the Space Data Center reveal!
+    if (uOrb >= 0.465 && !unifiedNarrationStarted) {
       unifiedNarrationStarted = true;
       unifiedStartTimeSec = t;
       if (audio && state.audioOn) {
@@ -1647,13 +1648,13 @@ function stepFrameInner(nowMs) {
       }
     }
 
-    // Interstellar Vacuum Silence Low-Pass Sweep at Space Breakout & Breath Stillness Hold
+    // Gentle Vacuum Low-Pass breath at Space Breakout (keeps music sweeping emotionally through TDRS contact!)
     if (audio && state.audioOn) {
       const vacPulse =
-        smoother01Local((uOrb - 0.340) / 0.026) * (1.0 - smoother01Local((uOrb - 0.376) / 0.036));
+        smoother01Local((uOrb - 0.340) / 0.026) * (1.0 - smoother01Local((uOrb - 0.372) / 0.030));
       const holdHush =
         smoother01Local((uOrb - 0.788) / 0.028) * (1.0 - smoother01Local((uOrb - 0.850) / 0.010));
-      audio.setVacuumSilenceFactor(Math.max(vacPulse * 0.92, holdHush * 0.58));
+      audio.setVacuumSilenceFactor(Math.max(vacPulse * 0.48, holdHush * 0.52));
       audio.updateOrbitalLaunchAudio(takeoffData);
 
       // Epic Sub-Bass Drop right as the Space Data Center fires after the 3.6s stillness breath!
