@@ -549,13 +549,13 @@ export function createCameraDirector({
       smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * paperAttLerp;
     }
 
-    // Heroic 3/4 trailing-above chase angle so the sunlit upper dihedral wings &
-    // sharp pointed nose are unmistakably gliding FORWARD into Mount Everest!
+    // Heroic 3/4 side-trailing cinema chase angle (~28°–32° off-tail, sweeping smoothly)
+    // so the sunlit pointed nose, layered origami folds & Everest peaks read unmistakably!
     const sideSweep =
-      (1.45 - portraitT * 0.55) * (1.0 - soarT * 0.45) +
-      Math.cos(u * Math.PI * 1.1 + extra * 0.25) * (0.55 - portraitT * 0.20) * (1.0 - soarT * 0.55);
-    const trailBack = 5.35 + portraitT * 1.55 + soarT * 3.4 + extra * 0.36;
-    const camElevOffset = 1.82 - soarT * 2.05 - extra * 0.18 + Math.sin(t * 0.65) * 0.05;
+      (2.45 - portraitT * 0.85) * (1.0 - soarT * 0.48) * Math.cos(u * Math.PI * 0.85 + extra * 0.22) +
+      (0.95 - portraitT * 0.30) * (1.0 - soarT * 0.50);
+    const trailBack = 4.65 + portraitT * 1.45 + soarT * 3.5 + extra * 0.36;
+    const camElevOffset = 1.42 - soarT * 1.85 - extra * 0.18 + Math.sin(t * 0.65) * 0.05;
 
     paperCamPos.set(
       paperWorldPos.x * (0.86 - soarT * 0.14) + sideSweep + state.smoothMouseX * 0.35,
@@ -564,9 +564,9 @@ export function createCameraDirector({
     );
 
     paperCamLook.set(
-      paperWorldPos.x * 0.90 + (paperLookPos.x - paperWorldPos.x) * 1.45,
-      paperWorldPos.y - 0.12 + soarT * 0.62 + extra * 0.16,
-      paperWorldPos.z - 4.2 * (1.0 - soarT * 0.25)
+      paperWorldPos.x * 0.92 + (paperLookPos.x - paperWorldPos.x) * 1.65,
+      paperWorldPos.y - 0.10 + soarT * 0.62 + extra * 0.16,
+      paperWorldPos.z - 4.8 * (1.0 - soarT * 0.22)
     );
 
     const targetFov = getResponsiveFov(38.0 + soarT * 4.5);
