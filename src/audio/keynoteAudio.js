@@ -7,140 +7,116 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/audio/keynoteAudio.js (Module 9 of 10 — 5-Layer Cinema Sound
  *           Architecture + 3-Act Directed 24kHz Studio AI Voice + IMAX Engine)
- * Build   : BUILD 20:24 (100% Complete Standalone File — Upgraded Vocal Power,
- *           Dynamic 3-Act Voice Directing, Dramatic Micro-Pauses, Per-Act EQ
- *           & IMAX Theater Sheen, Orbital Reveal Stinger & Emotional Climax
- *           Harmonic Swell on "หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต")
+ * Build   : BUILD 20:25 (Apple Keynote World Velvet Vocal Edition — Fixes
+ *           Prologue double-play & TTS style-prompt leak, smooth silky phrasing
+ *           with graceful emotional crescendo, de-harished broadcast vocal EQ)
  * ============================================================================
  */
 
-import { ENGINE_CONFIG } from '../config.js';
-
-// ============================================================================
-// 1. DIRECTED 3-ACT CINEMA VOICE SCRIPTS (TH / EN) & BGM RESOLVER
-// ============================================================================
-const DEFAULT_BGM_URL = './src/audio/leberch-space-626368.mp3';
-
-function resolveBgmUrl() {
-  try {
-    if (typeof window !== 'undefined') {
-      if (typeof window.__COERJ_BGM_URL === 'string' && window.__COERJ_BGM_URL.trim()) {
-        return window.__COERJ_BGM_URL.trim();
-      }
-      if (
-        window.__COERJ_AUDIO_ASSETS &&
-        typeof window.__COERJ_AUDIO_ASSETS.bgm === 'string' &&
-        window.__COERJ_AUDIO_ASSETS.bgm.trim()
-      ) {
-        return window.__COERJ_AUDIO_ASSETS.bgm.trim();
-      }
-    }
-  } catch (_) {}
-  return DEFAULT_BGM_URL;
-}
-
-// 1989 Opening Prologue Narration (Paper Airplane over Everest — Poetic Gravitas)
+// 1989 Opening Prologue Narration (Paper Airplane over Everest — Silky Poetic Warmth)
 const PROLOGUE_VOICE = {
   th: {
-    id: 'prologue_1989_v2',
+    id: 'prologue_1989_v3_keynote',
     file: '',
-    text: 'หลายปีมาแล้ว... ตั้งแต่ปี หนึ่งพันเก้าร้อยแปดสิบเก้า... เมื่อโรงพยาบาลราชวิถี... สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกัน... เป็นแห่งแรกของประเทศไทย',
+    text: 'หลายปีมาแล้ว ตั้งแต่ปี หนึ่งพันเก้าร้อยแปดสิบเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
     style:
-      'Prestigious IMAX documentary opening narrator, warm commanding Thai female voice, intimate close-mic resonance, deliberate poetic pauses, proud emotional weight on "เป็นแห่งแรกของประเทศไทย", never rushed or robotic'
+      'World-class Apple Keynote opening film narrator, silky warm graceful Thai female voice, smooth melodious tone, intimate close-mic studio clarity, unhurried poetic cadence'
   },
   en: {
-    id: 'prologue_1989_v2',
+    id: 'prologue_1989_v3_keynote',
     file: '',
-    text: 'Many years ago... since 1989... when Rajavithi Hospital achieved Thailand’s very first... simultaneous heart and lung transplantation.',
+    text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
     style:
-      'Prestigious IMAX documentary opening narrator, warm commanding female voice, intimate close-mic resonance, deliberate poetic pauses, proud emotional weight on "very first simultaneous heart and lung transplantation"'
+      'World-class Apple Keynote opening film narrator, silky warm graceful female voice, smooth melodious tone, intimate close-mic studio clarity, unhurried poetic cadence'
   }
 };
 
 /**
- * 3-Act Emotionally Directed Orbital-to-Portal Voice Architecture:
- *   • Act 1 (0.00–0.31): Grand Orbital Premiere — commanding authority & awe
- *   • Act 2 (0.31–0.67): Inspiring Discovery — crisp, bright, lively innovation
- *   • Act 3 (0.67–1.00): Heartfelt Emotional Climax — deep vocal warmth, slowed
- *                        cadence & resonant emphasis on the 1-donor / 8-lives key line
+ * 3-Act Apple Keynote World Premiere Voice Architecture:
+ *   • Act 1 (0.00–0.31): Silky, prestigious, poised welcome with resonant grace
+ *   • Act 2 (0.31–0.67): Bright, melodic, inspiring Apple Keynote innovation flow
+ *   • Act 3 (0.67–1.00): Deeply heartfelt, velvety warm emotional crescendo on
+ *                        "เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต"
  *
- * Exact fracStart / fracEnd bounds align 1:1 with UNIFIED_SUBTITLE_CUES in src/main.js!
+ * NOTE: Style strings intentionally stay concise pure-English descriptors
+ * (no quoted phrases, no negative instructions) so Gemini TTS NEVER leaks
+ * prompt text into audio output.
  */
 const UNIFIED_VOICE_ACTS = {
   th: [
     {
-      id: 'unified_act1_premiere_v2',
+      id: 'unified_act1_premiere_v3_keynote',
       file: '',
       fracStart: 0.00,
       fracEnd: 0.31,
-      pauseAfterMs: 360,
+      pauseAfterMs: 320,
       eqPreset: 'premiere',
       stinger: 'orbital_reveal',
-      text: 'และในวันนี้... ปี สองพันยี่สิบเจ็ด... สืบสานความเป็นที่หนึ่ง... แสงแห่งความรู้พร้อมเชื่อมโยง — โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์... ขอต้อนรับทุกท่านเข้าสู่... ออร์แกน คลาวด์ สองจุดศูนย์... ศูนย์รวมความรู้ด้านการรับบริจาคอวัยวะ และการปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา',
+      text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่หนึ่ง แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคอวัยวะ และการปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา',
       style:
-        'Commanding IMAX space premiere narrator, powerful charismatic Thai female voice with grand theatrical authority and rich chest resonance. Open boldly with awe on "และในวันนี้... ปี สองพันยี่สิบเจ็ด", project strong proud emphasis on "สืบสานความเป็นที่หนึ่ง" and "ออร์แกน คลาวด์ สองจุดศูนย์", use crisp dramatic micro-pauses, dynamic vocal energy, never flat or monotone'
+        'World-class Apple Keynote world premiere presenter, silky smooth warm Thai female voice, melodious prestigious elegance, effortless resonant power, gentle natural breathing and uplifting flow'
     },
     {
-      id: 'unified_act2_discovery_v2',
+      id: 'unified_act2_discovery_v3_keynote',
       file: '',
       fracStart: 0.31,
       fracEnd: 0.67,
-      pauseAfterMs: 520,
+      pauseAfterMs: 420,
       eqPreset: 'discovery',
       stinger: '',
-      text: 'สำรวจกายวิภาคสามมิติ... ครบทั้งแปดอวัยวะ... เรียนรู้ความสำคัญของการบริจาคอวัยวะ — พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ... รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี',
+      text: 'สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะ เรียนรู้ความสำคัญของการบริจาคอวัยวะ พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี',
       style:
-        'Inspiring Apple Keynote presenter, bright intelligent Thai female voice with lively pitch variation and confident clarity. Give crisp engaging emphasis to key milestones: "กายวิภาคสามมิติ", "ครบทั้งแปดอวัยวะ", "เอไอ สกิล แล็บ", and "จัดต่อเนื่องทุกปี". Natural breathing and uplifting forward momentum'
+        'World-class Apple Keynote presenter, graceful charming Thai female voice, clear melodic articulation, warm confident optimism, smooth effortless pacing'
     },
     {
-      id: 'unified_act3_climax_v2',
+      id: 'unified_act3_climax_v3_keynote',
       file: '',
       fracStart: 0.67,
       fracEnd: 1.00,
       pauseAfterMs: 0,
       eqPreset: 'heart_climax',
       stinger: 'emotional_climax',
-      text: 'เพราะการบริจาคอวัยวะ... เป็นการสร้างกุศลที่ยิ่งใหญ่... หนึ่งผู้บริจาค... ช่วยต่อลมหายใจใหม่... ได้ถึงแปดชีวิต... — ท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก... ห้องปฏิบัติการ เอไอ สกิล แล็บ... และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ... ขอบคุณค่ะ',
+      text: 'เพราะการบริจาคอวัยวะ เป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต ท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ เอไอ สกิล แล็บ และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ',
       style:
-        'Deeply moving, soulful IMAX film climax, heartfelt warm Thai female voice with profound emotional weight and tender power. Intentionally slow down with rich resonant chest warmth on "เพราะการบริจาคอวัยวะ... เป็นการสร้างกุศลที่ยิ่งใหญ่", pause gently before emphasizing "หนึ่งผู้บริจาค", then swell with deeply touching pride and hope on "ช่วยต่อลมหายใจใหม่... ได้ถึงแปดชีวิต". Finish with a radiant, warm, gracious invitation and gentle smile on "ขอบคุณค่ะ"'
+        'World-class Apple Keynote emotional finale, deeply heartfelt velvety warm Thai female voice, tender resonant strength, gentle inspiring crescendo and gracious warm smile'
     }
   ],
   en: [
     {
-      id: 'unified_act1_premiere_v2',
+      id: 'unified_act1_premiere_v3_keynote',
       file: '',
       fracStart: 0.00,
       fracEnd: 0.31,
-      pauseAfterMs: 360,
+      pauseAfterMs: 320,
       eqPreset: 'premiere',
       stinger: 'orbital_reveal',
-      text: 'And today... in 2027... continuing our legacy as Thailand’s first... a light of knowledge connects us all — by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services... Welcome to... Organ Cloud two point zero... your central hub for organ donation and organ transplantation knowledge, uniting digital technology for access anytime, anywhere.',
+      text: 'And today, in 2027, continuing our legacy as Thailand’s first, a light of knowledge connects us all, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and organ transplantation knowledge, uniting digital technology for access anytime, anywhere.',
       style:
-        'Commanding IMAX space premiere narrator, powerful charismatic female voice with grand theatrical authority and rich chest resonance. Open boldly with awe on "And today... in 2027", proud clear projection on "Thailand’s first" and "Organ Cloud two point zero", crisp dramatic pauses, dynamic vocal range'
+        'World-class Apple Keynote world premiere presenter, silky smooth warm female voice, melodious prestigious elegance, effortless resonant power, gentle natural breathing'
     },
     {
-      id: 'unified_act2_discovery_v2',
+      id: 'unified_act2_discovery_v3_keynote',
       file: '',
       fracStart: 0.31,
       fracEnd: 0.67,
-      pauseAfterMs: 520,
+      pauseAfterMs: 420,
       eqPreset: 'discovery',
       stinger: '',
-      text: 'Explore three-dimensional anatomy... across all eight vital organs... and learn the true significance of organ donation — advance through our e-Learning system to practice communication skills and real-world simulations in the AI Skill Lab... and follow our annual academic conferences and ongoing training programs.',
+      text: 'Explore three-dimensional anatomy across all eight vital organs and learn the true significance of organ donation. Advance through our e-Learning system to practice communication skills and real-world simulations in the AI Skill Lab, and follow our annual academic conferences and ongoing training programs.',
       style:
-        'Inspiring Apple Keynote presenter, bright intelligent female voice with lively pitch variation and confident articulation. Emphasize key milestones: "three-dimensional anatomy", "all eight vital organs", and "AI Skill Lab". Engaging and uplifting momentum'
+        'World-class Apple Keynote presenter, graceful charming female voice, clear melodic articulation, warm confident optimism, smooth effortless pacing'
     },
     {
-      id: 'unified_act3_climax_v2',
+      id: 'unified_act3_climax_v3_keynote',
       file: '',
       fracStart: 0.67,
       fracEnd: 1.00,
       pauseAfterMs: 0,
       eqPreset: 'heart_climax',
       stinger: 'emotional_climax',
-      text: 'Because organ donation... is one of the greatest acts of generosity... One donor... can give a new breath of life... to up to eight people... — You can explore each experience... our Main Website, the AI Skill Lab, and the Academic Program... right here on this screen. Thank you.',
+      text: 'Because organ donation is one of the greatest acts of generosity, one donor can give a new breath of life to up to eight people. You can explore each experience, our Main Website, the AI Skill Lab, and the Academic Program, right here on this screen. Thank you.',
       style:
-        'Deeply moving, soulful IMAX film climax, heartfelt warm female voice with profound emotional weight and tender power. Slow down with resonant gravity on "greatest acts of generosity", pause delicately before "One donor", swell with touching hope on "a new breath of life... to up to eight people", then close warmly with a gracious smile on "Thank you"'
+        'World-class Apple Keynote emotional finale, deeply heartfelt velvety warm female voice, tender resonant strength, gentle inspiring crescendo and gracious warm smile'
     }
   ]
 };
@@ -447,38 +423,38 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       ambienceBus.connect(ambHp);
       ambHp.connect(sfxDuckGain);
 
-      // Layer 4: Dialogue / Vocal Forward Cinema Mix Bus
-      //   • Dynamic chest warmth (195 Hz), broadcast clarity (3.1 kHz), silky air (8.5 kHz)
-      //   • Broadcast-grade vocal compressor + subtle IMAX theater stereo early-reflection sheen
+      // Layer 4: Dialogue / Vocal Forward Apple Keynote Studio Mix Bus
+      //   • Velvety warm low-mid (190 Hz), smooth non-harsh presence (2.7 kHz),
+      //     silky airy sheen (9.5 kHz) & gentle optical-style vocal leveling
       voiceBus = ac.createGain();
-      voiceBus.gain.setValueAtTime(1.12, now);
+      voiceBus.gain.setValueAtTime(1.04, now);
 
       const vHp = ac.createBiquadFilter();
       vHp.type = 'highpass';
-      vHp.frequency.setValueAtTime(78, now);
+      vHp.frequency.setValueAtTime(80, now);
 
       voiceWarmFilter = ac.createBiquadFilter();
       voiceWarmFilter.type = 'lowshelf';
-      voiceWarmFilter.frequency.setValueAtTime(195, now);
-      voiceWarmFilter.gain.setValueAtTime(2.4, now);
+      voiceWarmFilter.frequency.setValueAtTime(190, now);
+      voiceWarmFilter.gain.setValueAtTime(1.8, now);
 
       voicePresenceFilter = ac.createBiquadFilter();
       voicePresenceFilter.type = 'peaking';
-      voicePresenceFilter.frequency.setValueAtTime(3100, now);
-      voicePresenceFilter.Q.value = 1.05;
-      voicePresenceFilter.gain.setValueAtTime(2.8, now);
+      voicePresenceFilter.frequency.setValueAtTime(2700, now);
+      voicePresenceFilter.Q.value = 0.85;
+      voicePresenceFilter.gain.setValueAtTime(1.1, now);
 
       voiceAirShelf = ac.createBiquadFilter();
       voiceAirShelf.type = 'highshelf';
-      voiceAirShelf.frequency.setValueAtTime(8400, now);
-      voiceAirShelf.gain.setValueAtTime(1.6, now);
+      voiceAirShelf.frequency.setValueAtTime(9500, now);
+      voiceAirShelf.gain.setValueAtTime(1.3, now);
 
       const vComp = ac.createDynamicsCompressor();
-      vComp.threshold.setValueAtTime(-17.5, now);
-      vComp.knee.setValueAtTime(10, now);
-      vComp.ratio.setValueAtTime(3.4, now);
-      vComp.attack.setValueAtTime(0.006, now);
-      vComp.release.setValueAtTime(0.15, now);
+      vComp.threshold.setValueAtTime(-19.5, now);
+      vComp.knee.setValueAtTime(14, now);
+      vComp.ratio.setValueAtTime(2.3, now);
+      vComp.attack.setValueAtTime(0.014, now);
+      vComp.release.setValueAtTime(0.20, now);
 
       voiceBus.connect(vHp);
       vHp.connect(voiceWarmFilter);
@@ -489,7 +465,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       // Subtle Parallel IMAX Cinema Hall Sheen (zero-mud 26ms/39ms filtered stereo reflections)
       voiceRoomSendGain = ac.createGain();
-      voiceRoomSendGain.gain.setValueAtTime(0.075, now);
+      voiceRoomSendGain.gain.setValueAtTime(0.052, now);
       const roomLp = ac.createBiquadFilter();
       roomLp.type = 'lowpass';
       roomLp.frequency.setValueAtTime(2400, now);
@@ -605,30 +581,30 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     const now = audioCtx.currentTime;
     try {
       if (preset === 'premiere') {
-        voiceBus.gain.setTargetAtTime(1.16, now, 0.14);
-        voiceWarmFilter.gain.setTargetAtTime(2.8, now, 0.16);
-        voicePresenceFilter.gain.setTargetAtTime(3.2, now, 0.16);
-        voiceAirShelf.gain.setTargetAtTime(2.0, now, 0.16);
-        voiceRoomSendGain.gain.setTargetAtTime(0.095, now, 0.18);
+        voiceBus.gain.setTargetAtTime(1.06, now, 0.16);
+        voiceWarmFilter.gain.setTargetAtTime(2.0, now, 0.18);
+        voicePresenceFilter.gain.setTargetAtTime(1.2, now, 0.18);
+        voiceAirShelf.gain.setTargetAtTime(1.4, now, 0.18);
+        voiceRoomSendGain.gain.setTargetAtTime(0.062, now, 0.20);
       } else if (preset === 'discovery') {
-        voiceBus.gain.setTargetAtTime(1.10, now, 0.14);
-        voiceWarmFilter.gain.setTargetAtTime(1.9, now, 0.16);
-        voicePresenceFilter.gain.setTargetAtTime(2.9, now, 0.16);
-        voiceAirShelf.gain.setTargetAtTime(1.8, now, 0.16);
-        voiceRoomSendGain.gain.setTargetAtTime(0.065, now, 0.18);
+        voiceBus.gain.setTargetAtTime(1.04, now, 0.16);
+        voiceWarmFilter.gain.setTargetAtTime(1.5, now, 0.18);
+        voicePresenceFilter.gain.setTargetAtTime(1.3, now, 0.18);
+        voiceAirShelf.gain.setTargetAtTime(1.4, now, 0.18);
+        voiceRoomSendGain.gain.setTargetAtTime(0.048, now, 0.20);
       } else if (preset === 'heart_climax') {
-        voiceBus.gain.setTargetAtTime(1.18, now, 0.14);
-        voiceWarmFilter.gain.setTargetAtTime(3.5, now, 0.18);
-        voicePresenceFilter.gain.setTargetAtTime(2.7, now, 0.18);
-        voiceAirShelf.gain.setTargetAtTime(2.2, now, 0.18);
-        voiceRoomSendGain.gain.setTargetAtTime(0.115, now, 0.20);
+        voiceBus.gain.setTargetAtTime(1.08, now, 0.16);
+        voiceWarmFilter.gain.setTargetAtTime(2.6, now, 0.20);
+        voicePresenceFilter.gain.setTargetAtTime(1.1, now, 0.20);
+        voiceAirShelf.gain.setTargetAtTime(1.6, now, 0.20);
+        voiceRoomSendGain.gain.setTargetAtTime(0.075, now, 0.22);
       } else {
-        // Prologue default
-        voiceBus.gain.setTargetAtTime(1.10, now, 0.14);
-        voiceWarmFilter.gain.setTargetAtTime(2.4, now, 0.16);
-        voicePresenceFilter.gain.setTargetAtTime(2.5, now, 0.16);
-        voiceAirShelf.gain.setTargetAtTime(1.4, now, 0.16);
-        voiceRoomSendGain.gain.setTargetAtTime(0.075, now, 0.18);
+        // Prologue default — silky close-mic warmth
+        voiceBus.gain.setTargetAtTime(1.04, now, 0.16);
+        voiceWarmFilter.gain.setTargetAtTime(1.9, now, 0.18);
+        voicePresenceFilter.gain.setTargetAtTime(1.0, now, 0.18);
+        voiceAirShelf.gain.setTargetAtTime(1.2, now, 0.18);
+        voiceRoomSendGain.gain.setTargetAtTime(0.052, now, 0.20);
       }
     } catch (_) {}
   }
@@ -1260,8 +1236,21 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       state.audioOn = true;
       startPrologueCinemaBed();
     }
+    // Guard against accidental double-playback of the 1989 opening line
+    if (prologuePlaying && activeVoicePhase === 'prologue' && voiceAudioEl && !voiceAudioEl.paused) {
+      return 'playing';
+    }
     const myTok = ++voiceToken;
     const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+
+    if (voiceAudioEl) {
+      try {
+        voiceAudioEl.onended = null;
+        voiceAudioEl.onerror = null;
+        voiceAudioEl.pause();
+        voiceAudioEl.currentTime = 0;
+      } catch (_) {}
+    }
 
     const url = await fetchVoiceUrl(seg);
     if (voiceToken !== myTok || !url || !voiceAudioEl) {
