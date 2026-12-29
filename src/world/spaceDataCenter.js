@@ -3926,25 +3926,6 @@ export function createSpaceDataCenter({
           )
         );
       }
-      const stationBuildingUrl =
-        assetCfg.stationBuilding || encodeURI('./assets/futuristic_building.glb');
-      if (stationBuildingUrl) {
-        wave1Tasks.push(
-          loadGlbCached(stationBuildingUrl).then((gltf) =>
-            normalizeAndAttachGlb({
-              gltf,
-              mount: stationBuildingMount,
-              fallbackObj: fallbackStationBuilding,
-              targetSize: Number(assetCfg.stationBuildingSize) || 21.5,
-              rotY:
-                typeof assetCfg.stationBuildingRotY === 'number'
-                  ? assetCfg.stationBuildingRotY
-                  : 0.46,
-              alignBottom: true
-            })
-          )
-        );
-      }
       if (assetCfg.gateway) {
         wave1Tasks.push(
           loadGlbCached(assetCfg.gateway).then((gltf) =>
