@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Full Core)
- * Build   : BUILD 20:05 (?v=20261229-0800 — Hard Sci-Fi Selective HDR Bloom)
+ * Build   : BUILD 20:06 (?v=20261229-0830 — Ultra-Smooth Camera Fix + Hard Sci-Fi HDR)
  * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js
  *              dependency (eliminates 404 silent boot hangs at 0% on GitHub)
  *           2. Adapter feature/limit inspection + WebGL2 fallback + device.lost
@@ -629,7 +629,8 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     0.15,
     2200
   );
-  const dummyLookObj = new THREE.Object3D();
+  // PerspectiveCamera (isCamera=true) ensures .lookAt() always aligns -Z forward!
+  const dummyLookObj = new THREE.PerspectiveCamera();
 
   const activeSunDir = UNIFIED_SUN_DIR.clone();
 
