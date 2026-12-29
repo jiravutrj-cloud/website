@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:10';
+const BUILD_TAG = 'BUILD 20:11';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,11 +35,11 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-0955${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-1030${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
-if (typeof window !== 'undefined') {
+const CINEMA_EXOSPHERE_FADEIN_SEC = 1.25;
   window.__COERJ_MAIN_BOOTED = true;
 }
 
@@ -196,6 +196,7 @@ const uiCache = {
   dayScrimOpacity: -1,
   whiteoutOp: -1,
   cutFlashOp: -1,
+  sceneFadeOp: -1,
   audioCueIdx: -1,
   subtitleText: '',
   subtitleVisible: false,
@@ -260,6 +261,7 @@ const domCache = {
   dayScrim: null,
   whiteoutOverlay: null,
   cutFlashOverlay: null,
+  sceneFadeVeil: null,
   portalsOverlay: null,
   portalRailWrap: null,
   portalIndexCol: null,
@@ -279,10 +281,12 @@ const domCache = {
 const goSliderState = {
   ready: false,
   dragging: false,
+  pointerId: -1,
+  downClientX: 0,
   startX: 0,
   currentX: 0,
   maxTravel: 220,
-  movedPx: 0
+  totalMovedPx: 0
 };
 
 // ============================================================================
@@ -762,14 +766,21 @@ function renderLiquidPortalDetail(index) {
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/15">
-      <a href="${item.href}" class="liquid-cta-primary" style="--portal-accent:${item.accentCss};">
-        <span class="lg-lens lg-refract-filter liquid-cta-orb" aria-hidden="true">
+      <a
+        href="${item.href}"
+        class="liquid-cta-primary"
+        data-portal-cta="1"
+        style="--portal-accent:${item.accentCss};--cta-pct:0.10;"
+        draggable="false"
+      >
+        <span class="liquid-cta-wake" aria-hidden="true"></span>
+        <span class="lg-lens lg-refract-filter liquid-cta-orb is-snapping" aria-hidden="true">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"></path>
             <path d="m13 6 6 6-6 6"></path>
           </svg>
         </span>
-        <span>${item.ctaLabel}</span>
+        <span class="relative z-[2] pointer-events-none">${item.ctaLabel}</span>
       </a>
 
       <div class="flex items-center gap-2 font-mono-clean text-[11px]" style="color:var(--lg-text-secondary);">
@@ -799,6 +810,112 @@ function renderLiquidPortalDetail(index) {
       const delta = parseInt(btn.getAttribute('data-portal-step') || '1', 10);
       focusPortalCard(state.activePortalIndex + delta);
     });
+  });
+
+  const ctaAnchor = domCache.liquidCardBody.querySelector('[data-portal-cta="1"]');
+  if (ctaAnchor) {
+    bindDraggablePortalCta(ctaAnchor, item.href);
+  }
+}
+
+function bindDraggablePortalCta(ctaEl, targetHref) {
+  const orbEl = ctaEl.querySelector('.liquid-cta-orb');
+  if (!orbEl) return;
+
+  let dragging = false;
+  let activePointerId = -1;
+  let downClientX = 0;
+  let startOffsetX = 0;
+  let currentX = 0;
+  let maxTravel = 160;
+  let totalMoved = 0;
+  let suppressNextClick = false;
+
+  const measureTravel = () => {
+    const trackW = ctaEl.getBoundingClientRect().width || 224;
+    const orbW = orbEl.getBoundingClientRect().width || 58;
+    return Math.max(52, trackW - orbW + 12);
+  };
+
+  const applyPos = (xPx) => {
+    const clamped = Math.max(0, Math.min(maxTravel, xPx));
+    currentX = clamped;
+    const pct = clamped / Math.max(1, maxTravel);
+    orbEl.style.setProperty('--cta-x', `${clamped.toFixed(1)}px`);
+    ctaEl.style.setProperty('--cta-pct', (0.10 + pct * 0.90).toFixed(3));
+  };
+
+  const snapBack = () => {
+    orbEl.classList.remove('is-dragging');
+    orbEl.classList.add('is-snapping');
+    currentX = 0;
+    orbEl.style.setProperty('--cta-x', '0px');
+    ctaEl.style.setProperty('--cta-pct', '0.10');
+  };
+
+  const openPortal = () => {
+    maxTravel = measureTravel();
+    orbEl.classList.remove('is-dragging');
+    orbEl.classList.add('is-snapping');
+    applyPos(maxTravel);
+    setTimeout(() => {
+      window.location.href = targetHref;
+    }, 170);
+  };
+
+  ctaEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragging = true;
+    activePointerId = e.pointerId;
+    maxTravel = measureTravel();
+    downClientX = e.clientX;
+    startOffsetX = e.clientX - currentX;
+    totalMoved = 0;
+    suppressNextClick = false;
+    orbEl.classList.remove('is-snapping');
+    orbEl.classList.add('is-dragging');
+    try {
+      ctaEl.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  });
+
+  ctaEl.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== activePointerId) return;
+    totalMoved = Math.max(totalMoved, Math.abs(e.clientX - downClientX));
+    applyPos(e.clientX - startOffsetX);
+  });
+
+  const finishDrag = (e) => {
+    if (!dragging || (e && e.pointerId !== activePointerId)) return;
+    dragging = false;
+    try {
+      ctaEl.releasePointerCapture(activePointerId);
+    } catch (_) {}
+    activePointerId = -1;
+
+    const pct = currentX / Math.max(1, maxTravel);
+    if (pct >= 0.50) {
+      suppressNextClick = true;
+      openPortal();
+    } else if (totalMoved < 7) {
+      suppressNextClick = true;
+      openPortal();
+    } else {
+      suppressNextClick = true;
+      snapBack();
+    }
+  };
+
+  ctaEl.addEventListener('pointerup', finishDrag);
+  ctaEl.addEventListener('pointercancel', finishDrag);
+  ctaEl.addEventListener('click', (e) => {
+    if (suppressNextClick) {
+      e.preventDefault();
+      suppressNextClick = false;
+      return;
+    }
+    e.preventDefault();
+    openPortal();
   });
 }
 
@@ -1218,7 +1335,7 @@ function skipDirectlyToPortals() {
   tropoBoomTriggered = true;
   prologueFadingOut = false;
   prologueFadeElapsed = 0.0;
-  applyPostDomOverlays(0.0, 0.0, 0.0);
+  applyPostDomOverlays(0.0, 0.0, 0.0, 0.0);
   camDir.snapToPortals();
 
   if (spaceDc) spaceDc.updateCinema();
@@ -1568,11 +1685,14 @@ function stepFrameInner(nowMs) {
     engine.renderFrame(rtRenderParams);
 
     // Smooth sunlit cloud fade-in (1.45s) revealing the Fiber Backbone & OGS Dome scene
+    // + Smooth obsidian-sapphire cinema fade-out at end of Orbital Laser before ORGAN CLOUD 2.0!
     const domeFadeInVeil = 1.0 - smoother01Local(state.takeoffElapsed / ORBITAL_DOME_FADEIN_SEC);
+    const orbitalToAtmoFadeOut = smoother01Local((uOrb - 0.945) / 0.055);
     applyPostDomOverlays(
       0.08 * (1.0 - takeoffData.cameraSpaceMode) * (1.0 - domeFadeInVeil),
       domeFadeInVeil,
-      0.0
+      0.0,
+      orbitalToAtmoFadeOut
     );
     updateTimedSubtitles(t);
     updatePerfHudDom(nowMs);
@@ -1743,12 +1863,14 @@ function stepFrameInner(nowMs) {
   engine.renderFrame(rtRenderParams);
 
   cutFlashGoal = state.cutFlash || 0.0;
-  applyPostDomOverlays(darkFactor * 0.25, 0.0, cutFlashGoal);
+  const exosphereFadeInVeil =
+    1.0 - smoother01Local(state.cinemaElapsed / CINEMA_EXOSPHERE_FADEIN_SEC);
+  applyPostDomOverlays(darkFactor * 0.25, 0.0, cutFlashGoal, exosphereFadeInVeil);
   updateTimedSubtitles(t);
   updatePerfHudDom(nowMs);
 }
 
-function applyPostDomOverlays(scrimOp, whiteoutOp, flashOp) {
+function applyPostDomOverlays(scrimOp, whiteoutOp, flashOp, sceneFadeOp = 0.0) {
   const s = Math.round(clamp01Local(scrimOp) * 1000) / 1000;
   if (s !== uiCache.dayScrimOpacity && domCache.dayScrim) {
     uiCache.dayScrimOpacity = s;
@@ -1763,6 +1885,11 @@ function applyPostDomOverlays(scrimOp, whiteoutOp, flashOp) {
   if (f !== uiCache.cutFlashOp && domCache.cutFlashOverlay) {
     uiCache.cutFlashOp = f;
     domCache.cutFlashOverlay.style.opacity = String(f);
+  }
+  const sf = Math.round(clamp01Local(sceneFadeOp) * 1000) / 1000;
+  if (sf !== uiCache.sceneFadeOp && domCache.sceneFadeVeil) {
+    uiCache.sceneFadeOp = sf;
+    domCache.sceneFadeVeil.style.opacity = String(sf);
   }
 }
 
@@ -1789,121 +1916,67 @@ function bindRuntimeEvents() {
   window.addEventListener('wheel', onWheel, { passive: true });
 
   const onKeyDown = (e) => {
-    const key = (e.key || '').toLowerCase();
-    if (key === 'escape') {
-      closeIpCreditsModal();
-      return;
-    }
-    if (key === 'p') {
-      togglePerfHud();
-    } else if (key === 'm') {
-      toggleAudioMute();
-    } else if (key === 'c') {
-      state.subtitlesOn = !state.subtitlesOn;
-      syncAudioButtons();
-      if (!state.subtitlesOn) setSubtitleDisplay('');
-      showToast(state.subtitlesOn ? 'เปิดคำบรรยาย (CC)' : 'ปิดคำบรรยาย (CC)');
-    } else if (uiCache.portalsInteractive && (key === 'arrowright' || key === 'arrowdown' || key === 'd')) {
-      focusPortalCard(state.activePortalIndex + 1);
-    } else if (uiCache.portalsInteractive && (key === 'arrowleft' || key === 'arrowup' || key === 'a')) {
-      focusPortalCard(state.activePortalIndex - 1);
-    }
-  };
-  window.addEventListener('keydown', onKeyDown);
-
-  const onResizeResponsive = () => {
-    if (!engine) return;
-    const asp = engine.getViewportAspect();
-    if (everest && typeof everest.syncResponsiveScale === 'function') {
-      everest.syncResponsiveScale(asp);
-    }
-    if (diamondWorld && typeof diamondWorld.syncResponsiveScale === 'function') {
-      diamondWorld.syncResponsiveScale(asp);
-    }
-  };
-  window.addEventListener('resize', onResizeResponsive, { passive: true });
-
-  if (domCache.btnLangTh) {
-    domCache.btnLangTh.addEventListener('click', () => {
-      state.lang = 'th';
-      syncLanguageUi();
-    });
-  }
-  if (domCache.btnLangEn) {
-    domCache.btnLangEn.addEventListener('click', () => {
-      state.lang = 'en';
-      syncLanguageUi();
-    });
-  }
-  if (domCache.btnGateSkip) {
-    domCache.btnGateSkip.addEventListener('click', () => {
-      window.location.href = `./website.html?lang=${encodeURIComponent(state.lang)}`;
-    });
-  }
-
-  // Sun/Moon Liquid Glass Theme Switch (GO Gate + Bottom Portal Quick Toggle)
-  const toggleTheme = () => {
-    const next = state.theme === 'dark' ? 'light' : 'dark';
-    applyLiquidTheme(next, true);
-    showToast(
-      next === 'light'
-        ? state.lang === 'en'
-          ? 'Light Matte Silver Liquid Glass'
-          : 'โหมดสว่าง Matte Silver Glass'
-        : state.lang === 'en'
-          ? 'Dark Obsidian Liquid Glass'
-          : 'โหมดมืด Obsidian Liquid Glass'
-    );
-  };
-  if (domCache.btnThemeSwitch) domCache.btnThemeSwitch.addEventListener('click', toggleTheme);
-  if (domCache.btnPortalThemeQuick) domCache.btnPortalThemeQuick.addEventListener('click', toggleTheme);
-
-  // Draggable & Tappable Refractive "SLIDE / TAP TO GO" Optical Orb
+  // Draggable & Tappable Refractive "SLIDE / TAP TO GO" Optical Orb (Unified Pointer Capture 1:1)
   const launchFromGoSlider = () => {
     if (!goSliderState.ready) return;
     goSliderState.maxTravel = measureGoMaxTravel();
-    if (domCache.btnGoOrb) domCache.btnGoOrb.classList.add('is-snapping');
+    if (domCache.btnGoOrb) {
+      domCache.btnGoOrb.classList.remove('is-dragging');
+      domCache.btnGoOrb.classList.add('is-snapping');
+    }
     setGoKnobPosition(goSliderState.maxTravel);
     startExperienceFromGate();
   };
 
-  if (domCache.btnGoOrb) {
-    const onGoDown = (e) => {
+  if (domCache.goHeroTrack && domCache.btnGoOrb) {
+    const onGoPointerDown = (e) => {
       if (!goSliderState.ready) return;
+      if (e.button !== undefined && e.button !== 0) return;
       goSliderState.dragging = true;
+      goSliderState.pointerId = e.pointerId;
       goSliderState.maxTravel = measureGoMaxTravel();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      goSliderState.startX = cx - goSliderState.currentX;
-      goSliderState.movedPx = 0;
+      goSliderState.downClientX = e.clientX;
+      goSliderState.startX = e.clientX - goSliderState.currentX;
+      goSliderState.totalMovedPx = 0;
       domCache.btnGoOrb.classList.remove('is-snapping');
       domCache.btnGoOrb.classList.add('is-dragging');
+      try {
+        domCache.goHeroTrack.setPointerCapture(e.pointerId);
+      } catch (_) {}
     };
-    const onGoMove = (e) => {
-      if (!goSliderState.dragging) return;
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const rawX = cx - goSliderState.startX;
-      goSliderState.movedPx = Math.max(goSliderState.movedPx, Math.abs(rawX - goSliderState.currentX));
-      setGoKnobPosition(rawX);
+
+    const onGoPointerMove = (e) => {
+      if (!goSliderState.dragging || e.pointerId !== goSliderState.pointerId) return;
+      goSliderState.totalMovedPx = Math.max(
+        goSliderState.totalMovedPx,
+        Math.abs(e.clientX - goSliderState.downClientX)
+      );
+      setGoKnobPosition(e.clientX - goSliderState.startX);
     };
-    const onGoUp = () => {
-      if (!goSliderState.dragging) return;
+
+    const onGoPointerUp = (e) => {
+      if (!goSliderState.dragging || (e && e.pointerId !== goSliderState.pointerId)) return;
       goSliderState.dragging = false;
+      try {
+        domCache.goHeroTrack.releasePointerCapture(goSliderState.pointerId);
+      } catch (_) {}
+      goSliderState.pointerId = -1;
       domCache.btnGoOrb.classList.remove('is-dragging');
       domCache.btnGoOrb.classList.add('is-snapping');
+
       const pct = goSliderState.currentX / Math.max(1, goSliderState.maxTravel);
-      if (pct >= 0.54 || goSliderState.movedPx < 8) {
+      if (pct >= 0.52 || goSliderState.totalMovedPx < 7) {
         launchFromGoSlider();
       } else {
         resetGoSliderKnob();
       }
     };
 
-    domCache.btnGoOrb.addEventListener('mousedown', onGoDown);
-    domCache.btnGoOrb.addEventListener('touchstart', onGoDown, { passive: true });
-    window.addEventListener('mousemove', onGoMove, { passive: true });
-    window.addEventListener('touchmove', onGoMove, { passive: true });
-    window.addEventListener('mouseup', onGoUp);
-    window.addEventListener('touchend', onGoUp);
+    domCache.goHeroTrack.addEventListener('pointerdown', onGoPointerDown);
+    domCache.goHeroTrack.addEventListener('pointermove', onGoPointerMove);
+    domCache.goHeroTrack.addEventListener('pointerup', onGoPointerUp);
+    domCache.goHeroTrack.addEventListener('pointercancel', onGoPointerUp);
+
     domCache.btnGoOrb.addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && goSliderState.ready) {
         e.preventDefault();
@@ -1912,38 +1985,92 @@ function bindRuntimeEvents() {
     });
   }
 
-  if (domCache.goHeroTrack) {
-    domCache.goHeroTrack.addEventListener('click', (e) => {
-      if (!goSliderState.ready) return;
-      if (domCache.btnGoOrb && (e.target === domCache.btnGoOrb || domCache.btnGoOrb.contains(e.target))) {
-        return;
-      }
-      launchFromGoSlider();
+  // Draggable Gliding Refractive Portal Tab Rail (Slide finger/mouse across 01 / 02 / 03!)
+  if (domCache.portalRailWrap) {
+    let railDragging = false;
+    let railPointerId = -1;
+    let railStartX = 0;
+    let railMoved = 0;
+
+    domCache.portalRailWrap.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      railDragging = true;
+      railPointerId = e.pointerId;
+      railStartX = e.clientX;
+      railMoved = 0;
+      domCache.portalRailWrap.classList.add('is-dragging');
+      try {
+        domCache.portalRailWrap.setPointerCapture(e.pointerId);
+      } catch (_) {}
     });
+
+    domCache.portalRailWrap.addEventListener('pointermove', (e) => {
+      if (!railDragging || e.pointerId !== railPointerId) return;
+      const dx = e.clientX - railStartX;
+      railMoved = Math.max(railMoved, Math.abs(dx));
+      const railW = domCache.portalRailWrap.getBoundingClientRect().width || 420;
+      const tabW = Math.max(60, (railW - 8) / 3);
+      const minDx = -state.activePortalIndex * tabW;
+      const maxDx = (2 - state.activePortalIndex) * tabW;
+      const clampedDx = Math.max(minDx, Math.min(maxDx, dx));
+      domCache.portalRailWrap.style.setProperty('--rail-drag-x', `${clampedDx.toFixed(1)}px`);
+    });
+
+    const endRailDrag = (e) => {
+      if (!railDragging || (e && e.pointerId !== railPointerId)) return;
+      railDragging = false;
+      domCache.portalRailWrap.classList.remove('is-dragging');
+      domCache.portalRailWrap.style.setProperty('--rail-drag-x', '0px');
+      try {
+        domCache.portalRailWrap.releasePointerCapture(railPointerId);
+      } catch (_) {}
+      railPointerId = -1;
+
+      if (railMoved >= 10 && e) {
+        const rect = domCache.portalRailWrap.getBoundingClientRect();
+        const rel = clamp01Local((e.clientX - rect.left) / Math.max(1, rect.width));
+        const nextIdx = rel < 0.333 ? 0 : rel < 0.666 ? 1 : 2;
+        focusPortalCard(nextIdx);
+      }
+    };
+
+    domCache.portalRailWrap.addEventListener('pointerup', endRailDrag);
+    domCache.portalRailWrap.addEventListener('pointercancel', endRailDrag);
   }
 
-  // Tactile Quality Glass Slider (ECO / HIGH / ULTRA)
+  // Tactile Quality Glass Slider (Unified Pointer Capture 1:1)
   if (domCache.gateQualitySlider) {
     let draggingQuality = false;
-    const applySliderPointer = (e) => {
+    let qPointerId = -1;
+    const applySliderPointer = (clientX) => {
       const rect = domCache.gateQualitySlider.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const frac = Math.max(0, Math.min(1, (cx - rect.left) / Math.max(1, rect.width)));
+      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
       const tierName = frac < 0.33 ? 'eco' : frac < 0.68 ? 'high' : 'ultra';
       setQualityTierExplicit(tierName);
     };
-    domCache.gateQualitySlider.addEventListener('mousedown', (e) => {
+    domCache.gateQualitySlider.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
       draggingQuality = true;
-      applySliderPointer(e);
+      qPointerId = e.pointerId;
+      applySliderPointer(e.clientX);
+      try {
+        domCache.gateQualitySlider.setPointerCapture(e.pointerId);
+      } catch (_) {}
     });
-    domCache.gateQualitySlider.addEventListener('touchstart', (e) => {
-      draggingQuality = true;
-      applySliderPointer(e);
-    }, { passive: true });
-    window.addEventListener('mousemove', (e) => { if (draggingQuality) applySliderPointer(e); }, { passive: true });
-    window.addEventListener('touchmove', (e) => { if (draggingQuality) applySliderPointer(e); }, { passive: true });
-    window.addEventListener('mouseup', () => { draggingQuality = false; });
-    window.addEventListener('touchend', () => { draggingQuality = false; });
+    domCache.gateQualitySlider.addEventListener('pointermove', (e) => {
+      if (!draggingQuality || e.pointerId !== qPointerId) return;
+      applySliderPointer(e.clientX);
+    });
+    const endQDrag = (e) => {
+      if (!draggingQuality || (e && e.pointerId !== qPointerId)) return;
+      draggingQuality = false;
+      try {
+        domCache.gateQualitySlider.releasePointerCapture(qPointerId);
+      } catch (_) {}
+      qPointerId = -1;
+    };
+    domCache.gateQualitySlider.addEventListener('pointerup', endQDrag);
+    domCache.gateQualitySlider.addEventListener('pointercancel', endQDrag);
     domCache.gateQualitySlider.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
