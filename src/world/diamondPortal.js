@@ -70,14 +70,15 @@ function hash2D(x, y) {
 }
 
 /**
- * Synchronized 1.12 Hz Cardiac "Lub-Dub" double-beat envelope matching
- * keynoteAudio.js updateDiamondHeartbeatAudio(t, act).
+ * Ultra-smooth synchronized 1.12 Hz Cardiac "Lub-Dub" double-beat envelope
+ * with wide silky Gaussian curves (zero twitchy spikes) matching keynoteAudio.js.
  */
 function evalCardiacLubDub(t) {
   const phase = (((t || 0.0) * 1.12) % 1.0 + 1.0) % 1.0;
-  const lub = Math.exp(-Math.pow((phase - 0.14) / 0.055, 2.0));
-  const dub = Math.exp(-Math.pow((phase - 0.30) / 0.050, 2.0)) * 0.72;
-  return clamp01(lub + dub);
+  const lub = Math.exp(-Math.pow((phase - 0.16) / 0.092, 2.0));
+  const dub = Math.exp(-Math.pow((phase - 0.36) / 0.118, 2.0)) * 0.66;
+  const baseBreath = Math.sin((t || 0.0) * 1.12 * Math.PI * 2.0 - 0.6) * 0.08 + 0.08;
+  return clamp01(Math.max(lub, dub) * 0.88 + baseBreath);
 }
 
 // ============================================================================
@@ -680,6 +681,10 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
 
   let responsiveScale = 1.0;
+  let lastUpdateT = -1.0;
+  let smoothLubDub = 0.0;
+  let smoothPulse = 0.0;
+  let smoothImpact = 0.0;
 
   // Shared Uniforms for TSL Transparent Diamond, Fresnel Rings & Sanctuary Accents
   const uTime = uniform(0.0);
@@ -843,6 +848,10 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   }
 
   function updateIdle() {
+    lastUpdateT = -1.0;
+    smoothLubDub = 0.0;
+    smoothPulse = 0.0;
+    smoothImpact = 0.0;
     diamondGroup.visible = false;
     diamondGroup.scale.setScalar(0.0001);
     heartLight.intensity = 0.0;
@@ -893,44 +902,47 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     }
 
     uTime.value = t;
+    const dt =
+      lastUpdateT >= 0.0 ? Math.min(0.05, Math.max(0.001, t - lastUpdateT)) : 0.016;
+    lastUpdateT = t;
 
     // Smoothly carry the Diamond Heart back & slightly upward into the upper clear sky
     // above the bottom Liquid Glass Portal Card as p transitions into Portals (0.805 -> 0.98)
     const carryEase = smoother01((pC - 0.805) / 0.175);
-    const hoverBobY = Math.sin(t * 0.95) * 0.22;
+    const hoverBobY = Math.sin(t * 0.72) * 0.18;
     diamondGroup.position.set(
       smoothMouseX * 0.35 * carryEase,
       14.2 * (1.0 - carryEase) + 13.05 * carryEase + hoverBobY,
       Number.isFinite(safeDiamondZ) ? safeDiamondZ : -148.0
     );
 
-    // Smoothly interpolate active portal accent colors (rings & soft sanctuary glow;
-    // the transparent Diamond Heart itself stays pure crystal D-color white with prismatic fire!)
-    curAccentCol.lerp(targetAccentCol, 0.08);
-    curRingCol.lerp(targetRingCol, 0.08);
-    uAccentCol.value.copy(curAccentCol);
-    uRingCol.value.copy(curRingCol);
-    heartHaloMat.color.setHex(0xf4faff).lerp(curAccentCol, 0.18);
-    heartLight.color.setHex(0xf8fbff).lerp(curAccentCol, 0.24);
-
-    // Cardiac 1.12 Hz Lub-Dub heartbeat blended with Laser-Impact Brilliance Ignition
+    // Ultra-Smooth Cardiac 1.12 Hz Lub-Dub heartbeat with asymmetric velvety damping
+    // (silky expansion on beat, liquid-smooth gradual release between beats)
     const postImpact01 = smoother01((pC - 0.706) / 0.045);
-    const lubDub = evalCardiacLubDub(t) * smoother01((pC - 0.715) / 0.06);
+    const rawLubDub = evalCardiacLubDub(t) * smoother01((pC - 0.715) / 0.075);
+    const lubRate = rawLubDub > smoothLubDub ? 9.5 : 4.2;
+    smoothLubDub += (rawLubDub - smoothLubDub) * (1.0 - Math.exp(-dt * lubRate));
+
     const ignitionEase = clamp01(impactPulse);
-    const pulse = clamp01(lubDub * 0.55 + ignitionEase * 0.90);
+    smoothImpact += (ignitionEase - smoothImpact) * (1.0 - Math.exp(-dt * 7.5));
+
+    const targetPulse = clamp01(smoothLubDub * 0.56 + smoothImpact * 0.88);
+    smoothPulse += (targetPulse - smoothPulse) * (1.0 - Math.exp(-dt * 6.8));
+
+    const pulse = smoothPulse;
     uPulse.value = pulse;
     uImpactFlash.value = clamp01(
-      ignitionEase * 1.15 + Math.sin(clamp01(impactShock) * Math.PI) * 0.45
+      smoothImpact * 1.15 + Math.sin(clamp01(impactShock) * Math.PI) * 0.45
     );
     heartLight.position.copy(diamondGroup.position);
 
-    // Subtle scale breath synced to heartbeat
+    // Velvety ultra-smooth cardiac scale breath synced to heartbeat
     const portalScaleTrim = 1.0 - carryEase * 0.14;
     const baseSc =
       heartRevealSmooth *
       responsiveScale *
       portalScaleTrim *
-      (1.0 + lubDub * 0.032 + ignitionEase * 0.085);
+      (1.0 + smoothLubDub * 0.046 + smoothImpact * 0.078);
     diamondGroup.scale.setScalar(Math.max(0.0001, baseSc));
 
     // Majestic slow crystal rotation + subtle interactive pointer tilt
