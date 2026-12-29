@@ -589,12 +589,13 @@ function reportFatalStage(stageName, err, showBoundaryFn = null) {
 }
 
 async function initVisitorCounter() {
-  const apiUrl =
+  const rawApiUrl =
     typeof window !== 'undefined' && typeof window.__COERJ_VISITOR_API === 'string'
       ? window.__COERJ_VISITOR_API.trim()
       : '';
+  const isConfigured = Boolean(rawApiUrl && rawApiUrl.indexOf('YOUR-SUBDOMAIN') === -1);
 
-  if (!apiUrl) {
+  if (!isConfigured) {
     try {
       const k = 'organ_cloud_2_visits_local';
       const next = (parseInt(localStorage.getItem(k) || '1280', 10) || 1280) + 1;
@@ -608,14 +609,42 @@ async function initVisitorCounter() {
     return;
   }
 
+  // ใช้ sessionStorage กันการบวกยอดซ้ำเมื่อผู้ชมกดรีเฟรชในแท็บเดิม (เข้าใหม่ = hit, รีเฟรช = get)
+  let action = 'hit';
   try {
-    const res = await withTimeout(fetch(`${apiUrl}?action=hit`, { cache: 'no-store' }), 4500, null);
+    if (sessionStorage.getItem('organ_cloud_2_session_hit') === '1') {
+      action = 'get';
+    }
+  } catch (_) {}
+
+  const sep = rawApiUrl.indexOf('?') === -1 ? '?' : '&';
+  try {
+    const res = await withTimeout(
+      fetch(`${rawApiUrl}${sep}action=${action}`, { cache: 'no-store' }),
+      4500,
+      null
+    );
     if (res && res.ok) {
       const data = await res.json();
-      if (data && typeof data.count === 'number' && domCache.gateVisitorCount) {
-        domCache.gateVisitorCount.textContent = data.count.toLocaleString('en-US');
+      if (data && typeof data.count === 'number') {
+        try {
+          sessionStorage.setItem('organ_cloud_2_session_hit', '1');
+          localStorage.setItem('organ_cloud_2_last_real_count', String(data.count));
+        } catch (_) {}
+        if (domCache.gateVisitorCount) {
+          domCache.gateVisitorCount.textContent = data.count.toLocaleString('en-US');
+        }
         return;
       }
+    }
+  } catch (_) {}
+
+  // Offline / Timeout graceful fallback: แสดงยอดจริงล่าสุดที่เคยดึงได้
+  try {
+    const cachedReal = parseInt(localStorage.getItem('organ_cloud_2_last_real_count') || '0', 10);
+    if (cachedReal > 0 && domCache.gateVisitorCount) {
+      domCache.gateVisitorCount.textContent = cachedReal.toLocaleString('en-US');
+      return;
     }
   } catch (_) {}
 
