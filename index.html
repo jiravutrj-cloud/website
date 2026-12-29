@@ -8,7 +8,7 @@
 
     Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (Module 1 of 10 — 100% Complete Full Shell, Import Map & HUD)
-    Build   : BUILD 20:07 (?v=20261229-0845 — Fix smoothPaperPitch + Ultra-Smooth Camera)
+    Build   : BUILD 20:08 (?v=20261229-0915 — Real Everest DEM/Satellite + Zero-Stutter)
     Features: 1. 100% Complete HTML5 Document (Zero diff placeholders)
               2. Exact Case-Sensitive NASA .GLB Filenames matching /assets/:
                  • earth_8k.glb (770m Primary Earth — ZERO Moon / ZERO Galaxy)
@@ -55,8 +55,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:07) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-0845" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:08) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-0915" />
 
   <!-- 5. Critical Inline Layout, IMAX Letterbox, Apple VisionOS Liquid-Glass Portals & Mobile Safety -->
   <style>
@@ -287,21 +287,20 @@
 
     .hud-pill {
       pointer-events: auto;
-      background: rgba(8, 17, 34, 0.62);
-      border: 1px solid rgba(186, 230, 253, 0.22);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(8, 17, 34, 0.78);
+      border: 1px solid rgba(186, 230, 253, 0.24);
       color: #f1f5f9;
       border-radius: 9999px;
+      contain: layout style paint;
       transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
 
     .hud-pill:hover {
-      background: rgba(15, 29, 56, 0.82);
+      background: rgba(15, 29, 56, 0.90);
       border-color: rgba(125, 211, 252, 0.48);
     }
 
-    /* Bilingual Cinema Subtitles Bar */
+    /* Bilingual Cinema Subtitles Bar (Compositor-isolated: zero live backdrop-blur GPU readback stall!) */
     #cinemaSubtitleBar {
       position: fixed;
       left: 50%;
@@ -311,16 +310,16 @@
       width: min(92vw, 720px);
       padding: 10px 18px;
       border-radius: 16px;
-      background: rgba(4, 10, 22, 0.72);
-      border: 1px solid rgba(186, 230, 253, 0.20);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(4, 10, 22, 0.84);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      box-shadow: 0 12px 30px -10px rgba(2, 6, 20, 0.65);
       color: #f8fafc;
       font-size: clamp(12.5px, 1.45vw, 15.5px);
       line-height: 1.55;
       text-align: center;
       pointer-events: none;
       opacity: 0;
+      contain: layout style paint;
       transition: opacity 0.35s ease, transform 0.35s ease, bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -752,7 +751,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 20:07</span>
+        <span>BUILD 20:08</span>
       </div>
     </div>
   </div>
@@ -903,7 +902,7 @@
   <!-- 17. Pre-Boot Runtime Flags, Exact Case-Sensitive Asset Manifest & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261229-0845';
+      var CACHE_VER = '20261229-0915';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -913,7 +912,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:07';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:08';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
@@ -990,7 +989,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:07 | pre-boot error] ' +
+            '[BUILD 20:08 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1000,7 +999,7 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:07 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:08 | pre-boot promise] ' + msg);
         }
       });
 
@@ -1019,7 +1018,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:07 | watchdog] ' +
+            '[BUILD 20:08 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
