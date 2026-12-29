@@ -5,7 +5,8 @@
     © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:17 (?v=20261229-1350 — Added astronaut_clean.glb EVA Asset)
+    Build   : BUILD 20:18 (?v=20261229-1410 — Added Ground Station Building
+              futuristic_building.glb + CC BY-NC 4.0 Attribution)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -35,8 +36,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:17) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1350" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:18) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1410" />
 
   <style>
     /* ======================================================================
@@ -910,7 +911,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:17</span>
+          <span>BUILD 20:18</span>
         </div>
       </div>
     </div>
@@ -1002,10 +1003,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:17) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:18) -->
   <script>
     (function () {
-      var CACHE_VER = '20261229-1350';
+      var CACHE_VER = '20261229-1410';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1015,7 +1016,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:17';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:18';
       window.__COERJ_MAIN_BOOTED = false;
 
       // Cloudflare Worker + KV Permanent Visitor Counter API
@@ -1033,16 +1034,16 @@
       window.__COERJ_IS_REAL_HOST = !isIsolatedSandbox && (proto === 'https:' || proto === 'http:');
 
       // Continuous Cinema MP3 Score Path
-      window.__COERJ_AUDIO_ASSETS = {
-        bgm: './src/audio/leberch-space-626368.mp3'
-      };
-      // Exact Case-Sensitive NASA, Earth 8K & EVA Astronaut .GLB Asset Paths (URL-Encoded for spaces & parens)
+      // Exact Case-Sensitive NASA, Earth 8K, Ground Station & EVA Astronaut .GLB Asset Paths
       window.__COERJ_GLB_ASSETS = {
         earth: encodeURI('./assets/earth_8k.glb'),
         earthSize: 770.0,
         ogs: encodeURI('./assets/ogs-observatory.glb'),
         ogsSize: 13.5,
         ogsRotY: -1.52,
+        stationBuilding: encodeURI('./assets/futuristic_building.glb'),
+        stationBuildingSize: 21.5,
+        stationBuildingRotY: 0.46,
         gateway: encodeURI('./assets/Tracking and Data Relay Satellites (TDRS) (D).glb'),
         gatewaySize: 22.0,
         gatewayRotX: 2.55,
@@ -1099,7 +1100,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:17 | pre-boot error] ' +
+            '[BUILD 20:18 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1109,13 +1110,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:17 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:18 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:17 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:18 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1126,7 +1127,7 @@
       modScript.src = MAIN_URL;
       modScript.onerror = function () {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:17 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
+          '[BUILD 20:18 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
         );
       };
       document.body.appendChild(modScript);
@@ -1135,7 +1136,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:17 | watchdog] ' +
+            '[BUILD 20:18 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
