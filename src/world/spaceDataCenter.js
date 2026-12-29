@@ -426,14 +426,15 @@ function createImaxEarthMaps(isMobile = false) {
   maskTex.colorSpace = THREE.NoColorSpace;
   maskTex.wrapS = THREE.RepeatWrapping;
 
-  const cloudTex = new THREE.CanvasTexture(cldCv);
-  cloudTex.colorSpace = THREE.NoColorSpace;
-  cloudTex.wrapS = THREE.RepeatWrapping;
-
-  return { albedoTex, maskTex, cloudTex };
-}
-
-function createTslImaxEarthMaterial({ albedoTex, maskTex, cloudTex, detailTex, uSunDir }) {
+function createTslImaxEarthMaterial({
+  albedoTex,
+  maskTex,
+  cloudTex,
+  detailTex,
+  uSunDir,
+  uAtmoVeilCol,
+  uAtmoVeilAmt
+}) {
   try {
     const pUv = uv();
     const N = normalize(normalWorld);
@@ -463,7 +464,10 @@ function createTslImaxEarthMaterial({ albedoTex, maskTex, cloudTex, detailTex, u
       .mul(vec3(1.06, 1.03, 1.0).mul(diff.mul(1.12)).add(vec3(0.03, 0.06, 0.12)));
 
     const cityLights = vec3(1.05, 0.78, 0.42).mul(msk.g).mul(nightMask).mul(0.85);
-    const finalRgb = dayRgb.add(vec3(0.95, 0.98, 1.05).mul(oceanSpec)).add(atmoRimCol).add(cityLights);
+    let finalRgb = dayRgb.add(vec3(0.95, 0.98, 1.05).mul(oceanSpec)).add(atmoRimCol).add(cityLights);
+    if (uAtmoVeilCol && uAtmoVeilAmt) {
+      finalRgb = mix(finalRgb, uAtmoVeilCol, clamp(uAtmoVeilAmt, 0.0, 1.0));
+    }
 
     const mat = new THREE.MeshBasicNodeMaterial({ fog: false });
     mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.15));
@@ -476,7 +480,14 @@ function createTslImaxEarthMaterial({ albedoTex, maskTex, cloudTex, detailTex, u
   }
 }
 
-function createTslGlbEarthSurfaceMaterial({ mapTex, nightTex, detailTex, uSunDir }) {
+function createTslGlbEarthSurfaceMaterial({
+  mapTex,
+  nightTex,
+  detailTex,
+  uSunDir,
+  uAtmoVeilCol,
+  uAtmoVeilAmt
+}) {
   try {
     const pUv = uv();
     const N = normalize(normalWorld);
@@ -506,6 +517,9 @@ function createTslGlbEarthSurfaceMaterial({ mapTex, nightTex, detailTex, uSunDir
     let finalRgb = dayRgb.add(vec3(0.95, 0.98, 1.05).mul(oceanSpec)).add(atmoRim);
     if (nightTex) {
       finalRgb = finalRgb.add(texture(nightTex, pUv).rgb.mul(nightMask).mul(0.95));
+    }
+    if (uAtmoVeilCol && uAtmoVeilAmt) {
+      finalRgb = mix(finalRgb, uAtmoVeilCol, clamp(uAtmoVeilAmt, 0.0, 1.0));
     }
 
     const mat = new THREE.MeshBasicNodeMaterial({ fog: false });
@@ -563,7 +577,7 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis }) {
   }
 }
 
-function buildImaxRayleighLimb(earthRadius, uSunDir, isMobile = false) {
+function buildImaxRayleighLimb(earthRadius, uSunDir, uLimbVis, isMobile = false) {
   const grp = new THREE.Group();
   const segW = isMobile ? 64 : 96;
   const segH = isMobile ? 48 : 64;
@@ -599,7 +613,7 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, isMobile = false) {
       });
       mat.colorNode = l.col.mul(float(0.38).add(sunSide.mul(0.86)));
       mat.opacityNode = clamp(
-        limbFalloff.mul(l.op).mul(float(0.28).add(sunSide.mul(0.72))),
+        limbFalloff.mul(l.op).mul(float(0.28).add(sunSide.mul(0.72))).mul(uLimbVis),
         0.0,
         0.86
       );
@@ -720,6 +734,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
   const uBreach = uniform(0.0);
   const uBeamEnergy = uniform(0.0);
   const uDeckVis = uniform(0.0);
+  const uSpaceCool = uniform(0.0);
 
   const deckHeights = [46.0, 54.0, 62.0, 70.0];
   const decks = [];
@@ -749,7 +764,9 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
       const rimDist = abs(rOrg.sub(holeRad.add(0.032)));
       const rimPileup = exp(rimDist.mul(rimDist).mul(-600.0)).mul(uBreach);
 
-      const cloudBase = mix(vec3(0.46, 0.58, 0.74), vec3(0.95, 0.98, 1.0), dens);
+      const dayCloud = mix(vec3(0.46, 0.58, 0.74), vec3(0.95, 0.98, 1.0), dens);
+      const twilightCloud = mix(vec3(0.06, 0.16, 0.34), vec3(0.28, 0.46, 0.72), dens);
+      const cloudBase = mix(dayCloud, twilightCloud, uSpaceCool);
       const laserRim = vec3(0.24, 0.78, 1.48).mul(rimPileup.add(exp(max(float(0.0), rOrg.sub(holeRad)).mul(-18.0)))).mul(uBeamEnergy);
 
       mat = new THREE.MeshBasicNodeMaterial({
@@ -843,7 +860,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
 
   return {
     group,
-    update({ t, cloudBreach = 0.0, uplinkPower = 0.0, deckVis = 0.0 }) {
+    update({ t, cloudBreach = 0.0, uplinkPower = 0.0, deckVis = 0.0, spaceCool = 0.0 }) {
       const vis = clamp01(deckVis);
       group.visible = vis > 0.01;
       if (!group.visible) return;
@@ -854,6 +871,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
       uBreach.value = br;
       uBeamEnergy.value = up;
       uDeckVis.value = vis;
+      uSpaceCool.value = clamp01(spaceCool);
 
       for (let i = 0; i < decks.length; i++) {
         if (!decks[i].isTsl) decks[i].mat.opacity = vis * 0.36;
@@ -2372,6 +2390,13 @@ export function createSpaceDataCenter({
   // --------------------------------------------------------------------------
   const uEarthSunDir = uniform(ORBITAL_EARTH_SUN_DIR.clone());
   const uCloudVis = uniform(0.0);
+  const uRayleighVis = uniform(0.0);
+  const uEarthAtmoVeilCol = uniform(new THREE.Color(0x699fd2));
+  const uEarthAtmoVeilAmt = uniform(1.0);
+  const cVeilDay = new THREE.Color(0xa6c8e8);
+  const cVeilStrato = new THREE.Color(0x2d5e96);
+  const cVeilMeso = new THREE.Color(0x0c244a);
+  const cVeilSpace = new THREE.Color(0x030a1a);
   const procEarthMaps = createImaxEarthMaps(isMobile);
 
   const earthSpinGroup = new THREE.Group();
@@ -2387,7 +2412,9 @@ export function createSpaceDataCenter({
     maskTex: procEarthMaps.maskTex,
     cloudTex: procEarthMaps.cloudTex,
     detailTex: cumulusTex,
-    uSunDir: uEarthSunDir
+    uSunDir: uEarthSunDir,
+    uAtmoVeilCol: uEarthAtmoVeilCol,
+    uAtmoVeilAmt: uEarthAtmoVeilAmt
   });
   const earthMesh = new THREE.Mesh(
     new THREE.SphereGeometry(earthRadius, segW, segH),
@@ -2411,7 +2438,7 @@ export function createSpaceDataCenter({
   earthCloudMesh.frustumCulled = false;
   earthSpinGroup.add(earthCloudMesh);
 
-  const rayleighLimb = buildImaxRayleighLimb(earthRadius, uEarthSunDir, isMobile);
+  const rayleighLimb = buildImaxRayleighLimb(earthRadius, uEarthSunDir, uRayleighVis, isMobile);
   rayleighLimb.position.copy(earthCenter);
   spaceGroup.add(rayleighLimb);
 
@@ -3020,7 +3047,9 @@ export function createSpaceDataCenter({
             mapTex: safeAlb,
             nightTex: safeNight,
             detailTex: cumulusTex,
-            uSunDir: uEarthSunDir
+            uSunDir: uEarthSunDir,
+            uAtmoVeilCol: uEarthAtmoVeilCol,
+            uAtmoVeilAmt: uEarthAtmoVeilAmt
           });
           e.obj.material = surfBundle.mat;
           e.obj.renderOrder = 1;
@@ -3229,7 +3258,10 @@ export function createSpaceDataCenter({
 
     dishLight.intensity = 0.45 + chargeProgress * 1.1;
     userHubAndFiber.update(t, chargeProgress * 0.65);
-    cloudBreachSys.update({ t, cloudBreach: 0.0, uplinkPower: 0.0, deckVis: 0.0 });
+    cloudBreachSys.update({ t, cloudBreach: 0.0, uplinkPower: 0.0, deckVis: 0.0, spaceCool: 0.0 });
+    uRayleighVis.value = 0.0;
+    uEarthAtmoVeilAmt.value = 1.0;
+    starMat.opacity = 0.0;
     uplinkBeam.update(t, 0.0, 0.0);
     beaconBeam.visible = false;
     beaconMat.opacity = 0.0;
@@ -3254,7 +3286,7 @@ export function createSpaceDataCenter({
     void dt;
     const camY = cameraPos ? cameraPos.y : 20.0;
 
-    const gVis = camY < 108.0 && spaceFade > 0.02;
+    const gVis = camY < 118.0 && spaceFade > 0.02;
     groundGroup.visible = gVis;
     groundGroup.scale.setScalar(gVis ? 1.0 : 0.0001);
     if (gVis) {
@@ -3264,17 +3296,26 @@ export function createSpaceDataCenter({
       dishLight.intensity = 0.0;
     }
 
+    // Extended smooth cloud-breach fade & twilight cooling as camera climbs into upper atmosphere
+    const cloudSpaceCool = smoother01((camY - 50.0) / 56.0);
     const cloudDeckVis =
-      smoother01((camY - 22.0) / 14.0) * (1.0 - smoother01((camY - 82.0) / 22.0)) * spaceFade;
+      smoother01((camY - 22.0) / 14.0) * (1.0 - smoother01((camY - 72.0) / 46.0)) * spaceFade;
     cloudBreachSys.update({
       t,
       cloudBreach,
       uplinkPower,
-      deckVis: cloudDeckVis
+      deckVis: cloudDeckVis,
+      spaceCool: cloudSpaceCool
     });
 
-    const sReveal = clamp01(spaceFade) * smoother01((camY - 34.0) / 28.0);
-    const spaceActive = sReveal > 0.01;
+    // Staggered, silky atmospheric-to-orbital dissolves (NO sudden pop of Earth, Rayleigh limb, or stars!)
+    const sReveal = clamp01(spaceFade) * smoother01((camY - 38.0) / 86.0);
+    const earthReveal = clamp01(spaceFade) * smoother01((camY - 44.0) / 76.0);
+    const limbReveal = clamp01(spaceFade) * smoother01((camY - 56.0) / 84.0);
+    const starReveal = clamp01(spaceFade) * smoother01((camY - 76.0) / 74.0);
+    const sunReveal = clamp01(spaceFade) * smoother01((camY - 68.0) / 76.0);
+
+    const spaceActive = sReveal > 0.008;
     spaceGroup.visible = spaceActive;
     spaceGroup.scale.setScalar(spaceActive ? 1.0 : 0.0001);
 
@@ -3285,7 +3326,15 @@ export function createSpaceDataCenter({
     if (spaceActive) {
       earthSpinGroup.rotation.y = -1.95 + t * 0.0048;
       earthCloudMesh.rotation.y = t * 0.0068;
-      uCloudVis.value = sReveal;
+      uCloudVis.value = earthReveal;
+      uRayleighVis.value = limbReveal;
+      uEarthAtmoVeilAmt.value = 1.0 - earthReveal;
+      uEarthAtmoVeilCol.value
+        .copy(cVeilDay)
+        .lerp(cVeilStrato, smoother01((camY - 32.0) / 42.0))
+        .lerp(cVeilMeso, smoother01((camY - 64.0) / 46.0))
+        .lerp(cVeilSpace, smoother01((camY - 98.0) / 52.0));
+      starMat.opacity = 0.72 * starReveal;
       for (let i = 0; i < glbCloudMeshes.length; i++) {
         glbCloudMeshes[i].mesh.rotation.y = t * 0.0022;
       }
@@ -3357,9 +3406,12 @@ export function createSpaceDataCenter({
         camera,
         earthCenter,
         earthRadius,
-        spaceVis: sReveal
+        spaceVis: sunReveal
       });
     } else {
+      uRayleighVis.value = 0.0;
+      uEarthAtmoVeilAmt.value = 1.0;
+      starMat.opacity = 0.0;
       returnBeam.update(t, 0.0, 0.0);
       oislBeams.forEach((b) => b.update(t, 0.0, 0.0));
       sunSystem.update({ t, camera, earthCenter, earthRadius, spaceVis: 0.0 });
@@ -3372,13 +3424,10 @@ export function createSpaceDataCenter({
     dishLight.intensity = 0.0;
     spaceGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
-    cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0 });
-    uplinkBeam.update(0, 0, 0);
-    beaconBeam.visible = false;
-    beaconMat.opacity = 0.0;
-    returnBeam.update(0, 0, 0);
-    oislBeams.forEach((b) => b.update(0, 0, 0));
-    sunSystem.update({ t: 0, camera, earthCenter, earthRadius, spaceVis: 0.0 });
+    uRayleighVis.value = 0.0;
+    uEarthAtmoVeilAmt.value = 0.0;
+    starMat.opacity = 0.0;
+    cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0, spaceCool: 0 });
   }
 
   function getSunGlare() {
