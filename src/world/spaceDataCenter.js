@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8B of 10 — 100% Complete Full)
- * Build   : BUILD 20:17 (?v=20261229-1350 — Added EVA Astronaut Spacewalk
- *           with astronaut_clean.glb, Dynamic Safety Tether & Flag Safety Guard)
+ * Build   : BUILD 20:18 (?v=20261229-1410 — Added Ground Station Operations
+ *           Building futuristic_building.glb + OGS Pressurized Walkway Bridge)
  * Features: 1. Ultra-Sharp Earth 8K & Procedural Blue Marble (2048px Mobile /
  *              4096px PC, GPU 4-Tap Unsharp Mask + High-Frequency Micro-Detail
  *              + Worley-FBM Cloud Filaments, Smooth 96–128 Segment Rayleigh Limb)
@@ -63,6 +63,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const TELEPORT_BASE = new THREE.Vector3(0.0, 14.5, 122.0);
 const OGS_DOME_POS = new THREE.Vector3(-2.5, 14.5, 121.0);
 const AO_PAT_LAB_POS = new THREE.Vector3(9.4, 14.5, 126.2);
+// Ground Station Operations Building mounted on the flat NW alpine terrace (y=14.42m)
+// Slightly sunk (-0.27m) so the white concrete slab base sits seamlessly in the snow
+// while keeping >= 13.9m clear of the OGS Zenith Uplink Laser!
+const STATION_BUILDING_POS = new THREE.Vector3(-14.6, 14.15, 113.8);
 const USER_HUB_POS = new THREE.Vector3(-42.0, 5.5, 166.0);
 const OPT_EMITTER_POS = new THREE.Vector3(-2.5, 22.8, 121.0);
 
@@ -1868,6 +1872,94 @@ function buildFallbackOgsObservatory() {
 }
 
 /**
+ * Low-poly Ground Station Operations Building fallback shown briefly while
+ * assets/futuristic_building.glb is streaming into VRAM.
+ */
+function buildFallbackStationBuilding() {
+  const grp = new THREE.Group();
+  const slabMat = new THREE.MeshStandardMaterial({
+    color: 0xdbe5f0,
+    roughness: 0.72,
+    metalness: 0.15
+  });
+  const wallMat = new THREE.MeshStandardMaterial({
+    color: 0xc27849,
+    roughness: 0.62,
+    metalness: 0.22
+  });
+  const steelMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.42,
+    metalness: 0.78
+  });
+
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.7, 9.6), slabMat);
+  slab.position.y = 0.35;
+  grp.add(slab);
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(8.8, 6.8, 7.2), wallMat);
+  body.position.y = 4.0;
+  grp.add(body);
+
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.42, 11.0, 8), steelMat);
+  mast.position.set(0.4, 12.8, 0.0);
+  grp.add(mast);
+
+  return grp;
+}
+
+/**
+ * Pressurized aerospace walkway & power-fiber conduit linking the Operations
+ * Building (futuristic_building.glb) directly into the OGS Observatory Dome
+ * so the summit reads as one cohesive mountaintop ground station complex.
+ */
+function buildStationWalkwayToOgs() {
+  const grp = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    roughness: 0.40,
+    metalness: 0.78
+  });
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: 0x64748b,
+    roughness: 0.36,
+    metalness: 0.84
+  });
+  const stripMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+
+  const startPt = new THREE.Vector3(STATION_BUILDING_POS.x, 16.55, STATION_BUILDING_POS.z);
+  const endPt = new THREE.Vector3(OGS_DOME_POS.x, 16.55, OGS_DOME_POS.z);
+  const dirVec = new THREE.Vector3().subVectors(endPt, startPt);
+  const fullDist = dirVec.length();
+  const normDir = dirVec.clone().normalize();
+  const spanLen = Math.max(2.0, fullDist - 7.6);
+  const midPt = new THREE.Vector3()
+    .copy(startPt)
+    .addScaledVector(normDir, 3.8 + spanLen * 0.5);
+
+  const corridor = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.85, spanLen), steelMat);
+  corridor.position.copy(midPt);
+  corridor.lookAt(endPt);
+  grp.add(corridor);
+
+  // Subtle side optical telemetry strip along the walkway roof edge
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.08, spanLen * 0.88), stripMat);
+  strip.position.set(midPt.x, midPt.y + 0.72, midPt.z);
+  strip.lookAt(endPt.x, endPt.y + 0.72, endPt.z);
+  grp.add(strip);
+
+  // Structural snow-anchor piers supporting the walkway above the alpine terrace
+  [0.35, 0.65].forEach((f) => {
+    const pierPos = new THREE.Vector3().lerpVectors(startPt, endPt, f);
+    const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 2.25, 8), trimMat);
+    pier.position.set(pierPos.x, 15.15, pierPos.z);
+    grp.add(pier);
+  });
+
+  return grp;
+}
+
+/**
  * 3D Aerospace PBR Adaptive Optics (AO) & Pointing-Acquisition-Tracking (PAT) Lab:
  *   • Cylindrical glazed pavilion with sloped dark snow-shedding roof & Coudé tunnel
  *   • 19-segment honeycomb hexagonal deformable mirror array on piezo actuators
@@ -2493,6 +2585,17 @@ export function createSpaceDataCenter({
 
   const fallbackOgs = buildFallbackOgsObservatory();
   ogsMount.add(fallbackOgs);
+
+  // Ground Station Operations Building (futuristic_building.glb) + OGS Walkway
+  const stationBuildingMount = new THREE.Group();
+  stationBuildingMount.position.copy(STATION_BUILDING_POS);
+  groundGroup.add(stationBuildingMount);
+
+  const fallbackStationBuilding = buildFallbackStationBuilding();
+  stationBuildingMount.add(fallbackStationBuilding);
+
+  const stationWalkway = buildStationWalkwayToOgs();
+  groundGroup.add(stationWalkway);
 
   const aoPatLab = buildAerospaceAoPatLab();
   groundGroup.add(aoPatLab.group);
@@ -3174,6 +3277,25 @@ export function createSpaceDataCenter({
               mount: ogsMount,
               fallbackObj: fallbackOgs,
               targetSize: Number(assetCfg.ogsSize) || 13.5,
+              alignBottom: true
+            })
+          )
+        );
+      }
+      const stationBuildingUrl =
+        assetCfg.stationBuilding || encodeURI('./assets/futuristic_building.glb');
+      if (stationBuildingUrl) {
+        wave1Tasks.push(
+          loadGlbCached(stationBuildingUrl).then((gltf) =>
+            normalizeAndAttachGlb({
+              gltf,
+              mount: stationBuildingMount,
+              fallbackObj: fallbackStationBuilding,
+              targetSize: Number(assetCfg.stationBuildingSize) || 21.5,
+              rotY:
+                typeof assetCfg.stationBuildingRotY === 'number'
+                  ? assetCfg.stationBuildingRotY
+                  : 0.46,
               alignBottom: true
             })
           )
