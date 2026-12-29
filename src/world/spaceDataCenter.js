@@ -77,11 +77,16 @@ const RELAY_2_POS = new THREE.Vector3(45.0, 188.0, 92.0);
 const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 
 // Hero Sunlit Open-Space EVA Astronaut Position:
-//   • Floats 20.5m off the front-right sunlit flank of Space Data Center
+//   • Floats off the front-right sunlit flank of Space Data Center facing the hull
 //   • Framed comfortably inside 16:9 viewport (helmet never clipped at top edge)
-//   • > 11.8m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
-const ASTRONAUT_BASE_POS = new THREE.Vector3(39.4, 160.4, 130.8);
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 158.2, 121.8);
+//   • > 11.5m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
+const ASTRONAUT_BASE_POS = new THREE.Vector3(38.2, 165.4, 129.2);
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 164.8, 121.4);
+// Exact yaw angle (+Z front -> DATA_CENTER_POS) so the astronaut faces Space Data Center
+const ASTRONAUT_FACE_DC_YAW = Math.atan2(
+  DATA_CENTER_POS.x - ASTRONAUT_BASE_POS.x,
+  DATA_CENTER_POS.z - ASTRONAUT_BASE_POS.z
+);
 
 const ORBITAL_EARTH_SUN_DIR = UNIFIED_SUN_DIR.clone();
 
@@ -1192,65 +1197,110 @@ function buildHighEnergyUplinkLaser({
 // 8. ALPINE SNOW MATERIALS, SEAMLESS SNOW SKIRTS & GROUND STATION BUILDERS
 // ============================================================================
 /**
- * Shared snow materials matching Everest's sunlit snow & glacial blue sky fill:
- *   • snowDriftMat : roof / walkway / Coudé snow blankets (bright glacial lift)
- *   • snowSkirtMat : seamless feathered ground-apron snowdrifts (melts invisibly
- *                    into the Everest snowfield with ZERO snowball edges!)
+ * Neutral EMU fallback astronaut silhouette (center origin, height ~1.0)
+ * in a relaxed zero-G EVA posture with natural materials (zero orange tint).
  */
-function createSharedSnowMaterials(snowTex) {
-  const snowDriftMat = new THREE.MeshStandardMaterial({
-    map: snowTex,
-    color: 0xf4f8fd,
-    emissive: 0x9ec5e8,
-    emissiveIntensity: 0.22,
-    roughness: 0.86,
-    metalness: 0.01
+function buildFallbackAstronaut() {
+  const grp = new THREE.Group();
+  const suitMat = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.64,
+    metalness: 0.06
+  });
+  const darkJointMat = new THREE.MeshStandardMaterial({
+    color: 0x475569,
+    roughness: 0.56,
+    metalness: 0.32
+  });
+  const visorMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    roughness: 0.14,
+    metalness: 0.92
   });
 
-  let snowSkirtMat;
-  try {
-    const pUv = uv();
-    const N = normalize(normalWorld);
-    const L = normalize(vec3(0.76, 0.27, -0.34));
-    const pw = positionWorld;
-    const micro = texture(snowTex, pw.xz.mul(0.085)).r;
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.20), suitMat);
+  torso.position.set(0, 0.06, 0);
+  grp.add(torso);
 
-    // Exact same analytic Himalayan sunlit-snow lighting equation as everestWorld.js
-    const ndl = max(float(0.0), dot(N, L));
-    const wrapDiff = clamp(dot(N, L).mul(0.65).add(0.35), 0.0, 1.0);
-    const sunCol = vec3(1.06, 1.01, 0.95).mul(ndl.mul(0.84));
-    const skyAmb = mix(vec3(0.30, 0.44, 0.66), vec3(0.60, 0.74, 0.90), wrapDiff).mul(0.64);
-    const snowAlb = vec3(0.95, 0.97, 1.00).mul(float(0.93).add(micro.mul(0.09)));
-    const litCol = clamp(snowAlb.mul(sunCol.add(skyAmb)), vec3(0.0), vec3(1.02));
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.14), suitMat);
+  pack.position.set(0, 0.08, -0.15);
+  grp.add(pack);
 
-    // Organic wind-feathered alpha dissolution at outer rim (ZERO hard seam on floor!)
-    const edgeNoise = sin(pw.x.mul(0.72).add(pw.z.mul(0.58)))
-      .mul(0.07)
-      .add(cos(pw.x.mul(1.45).sub(pw.z.mul(1.32))).mul(0.04));
-    const outerFade = tslRevSmooth(
-      float(0.34),
-      float(0.97),
-      clamp(pUv.y.add(edgeNoise), 0.0, 1.0)
-    );
+  const chestBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.07), darkJointMat);
+  chestBox.position.set(0, 0.10, 0.12);
+  grp.add(chestBox);
 
-    snowSkirtMat = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      fog: false
-    });
-    snowSkirtMat.colorNode = litCol;
-    snowSkirtMat.opacityNode = clamp(outerFade.mul(0.98), 0.0, 0.98);
-  } catch (_) {
-    snowSkirtMat = new THREE.MeshStandardMaterial({
-      map: snowTex,
-      color: 0xeff5fc,
-      emissive: 0xa6cbe9,
-      emissiveIntensity: 0.24,
-      roughness: 0.88,
-      metalness: 0.0
-    });
-  }
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), suitMat);
+  helmet.position.set(0, 0.35, 0.01);
+  grp.add(helmet);
+
+  const visor = new THREE.Mesh(
+    new THREE.SphereGeometry(0.108, 16, 12, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.24, Math.PI * 0.48),
+    visorMat
+  );
+  visor.position.set(0, 0.35, 0.042);
+  grp.add(visor);
+
+  [-1, 1].forEach((side) => {
+    // Relaxed forward-floating EVA arms reaching naturally toward Space Data Center
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.34, 10), suitMat);
+    arm.position.set(side * 0.20, 0.08, 0.12);
+    arm.rotation.set(-0.85, 0, side * -0.26);
+    grp.add(arm);
+
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), darkJointMat);
+    glove.position.set(side * 0.24, -0.02, 0.24);
+    grp.add(glove);
+
+    // Relaxed NASA Neutral Body Posture bent legs for weightless floating silhouette
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.054, 0.42, 10), suitMat);
+    leg.position.set(side * 0.095, -0.25, side > 0 ? 0.08 : -0.03);
+    leg.rotation.x = side > 0 ? -0.46 : -0.18;
+    grp.add(leg);
+
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.075, 0.16), darkJointMat);
+    boot.position.set(side * 0.095, -0.43, side > 0 ? 0.20 : 0.05);
+    grp.add(boot);
+  });
+
+  return grp;
+}
+
+/**
+ * Applies a subtle NASA Neutral Body Posture (relaxed microgravity float)
+ * if the loaded astronaut GLB contains a rigged skeleton; safely no-ops on static meshes.
+ */
+function applyZeroGNeutralPosture(rootObj) {
+  if (!rootObj) return;
+  let posedBones = 0;
+  rootObj.traverse((o) => {
+    if (!o || !o.isBone) return;
+    const n = String(o.name || '').toLowerCase();
+    const isLeft = /left|\.l$|_l$|_l_/.test(n);
+    const isRight = /right|\.r$|_r$|_r_/.test(n);
+    const sgn = isLeft ? 1 : isRight ? -1 : 0;
+
+    if (/spine|chest/.test(n)) {
+      o.rotation.x += 0.08;
+      posedBones++;
+    } else if (/upperarm|arm$|shoulder/.test(n) && !/forearm|lower/.test(n) && sgn !== 0) {
+      o.rotation.x -= 0.32;
+      o.rotation.z += sgn * 0.24;
+      posedBones++;
+    } else if (/forearm|lowerarm/.test(n) && sgn !== 0) {
+      o.rotation.x -= 0.42;
+      posedBones++;
+    } else if (/thigh|upleg/.test(n) && sgn !== 0) {
+      o.rotation.x -= sgn > 0 ? 0.34 : 0.18;
+      o.rotation.z += sgn * 0.08;
+      posedBones++;
+    } else if (/calf|shin|leg$|lowerleg/.test(n) && !/upleg/.test(n) && sgn !== 0) {
+      o.rotation.x += sgn > 0 ? 0.42 : 0.26;
+      posedBones++;
+    }
+  });
+  if (posedBones > 0) rootObj.updateMatrixWorld(true);
+}
 
   return {
     snowDriftMat,
@@ -2265,11 +2315,9 @@ function buildFallbackAstronaut() {
     metalness: 0.35
   });
   const visorMat = new THREE.MeshStandardMaterial({
-    color: 0xfbbf24,
+    color: 0x94a3b8,
     roughness: 0.14,
-    metalness: 0.94,
-    emissive: 0xb45309,
-    emissiveIntensity: 0.46
+    metalness: 0.92
   });
 
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.20), suitMat);
@@ -2339,11 +2387,9 @@ function buildEvaSafetyTether(segCount = 20) {
 
   const clipGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.30, 10);
   const clipMat = new THREE.MeshStandardMaterial({
-    color: 0xfbbf24,
-    emissive: 0xb45309,
-    emissiveIntensity: 0.35,
-    roughness: 0.30,
-    metalness: 0.88
+    color: 0xcbd5e1,
+    roughness: 0.32,
+    metalness: 0.86
   });
   const anchorClip = new THREE.Mesh(clipGeo, clipMat);
   const waistClip = new THREE.Mesh(clipGeo, clipMat);
@@ -2602,9 +2648,11 @@ export function createSpaceDataCenter({
   // --------------------------------------------------------------------------
   // HERO SUNLIT EVA ASTRONAUT SPACEWALK (CLEAR OPEN SPACE + CURVED SAFETY TETHER)
   // --------------------------------------------------------------------------
-  const astronautSize = Math.max(7.2, Number(assetCfg.astronautSize) || 7.2);
+  const astronautSize = Math.max(6.6, Number(assetCfg.astronautSize) || 6.6);
   const astronautPivot = new THREE.Group();
-  astronautPivot.lookAt(ASTRONAUT_TETHER_ANCHOR);
+  astronautPivot.position.copy(ASTRONAUT_BASE_POS);
+  // Apply Yaw (face Data Center) -> Pitch (zero-G forward float tilt) -> Roll (weightless sway)
+  astronautPivot.rotation.order = 'YXZ';
   spaceGroup.add(astronautPivot);
 
   const astronautMount = new THREE.Group();
@@ -2614,20 +2662,20 @@ export function createSpaceDataCenter({
   fallbackAstronaut.scale.setScalar(astronautSize);
   astronautMount.add(fallbackAstronaut);
 
-  // Twin EVA Helmet Headlamp Sprites + Subtle Backlight Rim Halo for Instant Visibility
+  // Subtle Photorealistic EVA Helmet Headlamp Glints (no artificial aura halo)
   const astrLampSprites = [-1, 1].map((side) => {
     const lMat = new THREE.SpriteMaterial({
       map: glowTex,
-      color: 0xf0f9ff,
+      color: 0xf8fafc,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false
     });
     const sp = new THREE.Sprite(lMat);
     sp.position.set(side * 0.095 * astronautSize, 0.37 * astronautSize, 0.11 * astronautSize);
-    sp.scale.setScalar(1.25);
+    sp.scale.setScalar(0.62);
     sp.renderOrder = 6;
     astronautPivot.add(sp);
     return { sp, mat: lMat };
@@ -2637,21 +2685,19 @@ export function createSpaceDataCenter({
     map: glowTex,
     color: 0xbae6fd,
     transparent: true,
-    opacity: 0.08,
+    opacity: 0.0,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
   const astrRimHalo = new THREE.Sprite(astrRimHaloMat);
-  astrRimHalo.position.set(0, 0.10 * astronautSize, 0);
-  astrRimHalo.scale.setScalar(astronautSize * 1.22);
-  astrRimHalo.renderOrder = 4;
+  astrRimHalo.visible = false;
   astronautPivot.add(astrRimHalo);
 
   const evaTether = buildEvaSafetyTether(isMobile ? 16 : 22);
   spaceGroup.add(evaTether.group);
 
-  const astrWaistLocal = new THREE.Vector3(-0.08 * astronautSize, -0.04 * astronautSize, 0.06 * astronautSize);
+  const astrWaistLocal = new THREE.Vector3(0.0, -0.04 * astronautSize, 0.14 * astronautSize);
   const astrWaistWorld = new THREE.Vector3();
   const tetherAnchorWorld = ASTRONAUT_TETHER_ANCHOR.clone();
 
@@ -2969,6 +3015,11 @@ export function createSpaceDataCenter({
 
     wrapper.rotation.set(rotX, rotY, rotZ);
 
+    // Keep 100% original GLB PBR materials for astronaut (zero artificial orange/blue override)
+    if (isAstronaut) {
+      applyZeroGNeutralPosture(clone);
+    }
+
     clone.traverse((o) => {
       if (o.isMesh && o.material) {
         o.castShadow = false;
@@ -2976,26 +3027,6 @@ export function createSpaceDataCenter({
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach((m) => {
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
-
-          // Hard Sci-Fi Vacuum Readability Boost for EVA Astronaut:
-          // Adds cool blue-white Earthshine ambient fill to suit fabric & warm metallic glint
-          // to the gold visor so the astronaut pops vividly against pitch-black space from 360°!
-          if (isAstronaut && m.isMeshStandardMaterial) {
-            const mName = String(m.name || '').toLowerCase();
-            if (typeof m.envMapIntensity === 'number') {
-              m.envMapIntensity = Math.max(m.envMapIntensity, 1.85);
-            }
-            if (/visor|gold|glass|shield/i.test(mName) || (m.metalness > 0.72 && m.roughness < 0.35)) {
-              m.emissive = new THREE.Color(0xb45309);
-              m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.42);
-              m.roughness = Math.min(m.roughness, 0.16);
-              m.metalness = Math.max(m.metalness, 0.90);
-            } else if (/suit|fabric|white|helmet|pack|glove|boot/i.test(mName) || !m.emissiveIntensity) {
-              const lum = m.color ? m.color.r * 0.3 + m.color.g * 0.59 + m.color.b * 0.11 : 0.7;
-              m.emissive = new THREE.Color(lum > 0.35 ? 0x4b749c : 0x1e293b);
-              m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, lum > 0.35 ? 0.38 : 0.24);
-            }
-          }
         });
       }
     });
@@ -3280,7 +3311,7 @@ export function createSpaceDataCenter({
               mount: astronautMount,
               fallbackObj: fallbackAstronaut,
               targetSize: astronautSize,
-              rotY: 0.0, // 3/4 golden-visor hero angle facing orbit camera & sun
+              rotY: typeof assetCfg.astronautRotY === 'number' ? assetCfg.astronautRotY : 0,
               stripFlagMaterials: true,
               stripDefaultCube: true,
               isAstronaut: true
@@ -3415,16 +3446,25 @@ export function createSpaceDataCenter({
       const dcBobY = Math.cos(t * 0.42) * 0.22;
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
 
-      // Graceful zero-G EVA Astronaut float out in open sunlit space beside station
-      astronautPivot.position.set(
-        ASTRONAUT_BASE_POS.x + Math.sin(t * 0.28) * 0.55,
-        ASTRONAUT_BASE_POS.y + Math.cos(t * 0.36) * 0.65,
-        ASTRONAUT_BASE_POS.z + Math.sin(t * 0.22 + 1.2) * 0.45
+      // Realistic Zero-G EVA Spacewalk float:
+      //   • Continuously faces Space Data Center while drifting in 3D microgravity
+      //   • Natural forward EVA pitch (~36°) & weightless side roll (~-18°)
+      const astrX =
+        ASTRONAUT_BASE_POS.x + Math.sin(t * 0.24) * 0.72 + Math.cos(t * 0.13) * 0.24;
+      const astrY =
+        ASTRONAUT_BASE_POS.y + Math.cos(t * 0.31) * 0.68 + Math.sin(t * 0.16) * 0.20;
+      const astrZ =
+        ASTRONAUT_BASE_POS.z + Math.sin(t * 0.19 + 1.1) * 0.56;
+      astronautPivot.position.set(astrX, astrY, astrZ);
+
+      const liveFaceDcYaw = Math.atan2(
+        DATA_CENTER_POS.x - astrX,
+        DATA_CENTER_POS.z - astrZ
       );
       astronautPivot.rotation.set(
-        0.16 + Math.sin(t * 0.31) * 0.06,
-        Math.sin(t * 0.19) * 0.16,
-        -0.14 + Math.cos(t * 0.26) * 0.07
+        0.62 + Math.sin(t * 0.27) * 0.10,
+        liveFaceDcYaw + Math.sin(t * 0.17) * 0.11,
+        -0.32 + Math.cos(t * 0.22 + 0.5) * 0.12
       );
 
       tetherAnchorWorld.set(
@@ -3438,7 +3478,7 @@ export function createSpaceDataCenter({
         .add(astronautPivot.position);
       evaTether.update(tetherAnchorWorld, astrWaistWorld, t);
 
-      const lampPulse = 0.72 + 0.16 * Math.sin(t * 1.9);
+      const lampPulse = 0.48 + 0.12 * Math.sin(t * 1.9);
       for (let i = 0; i < astrLampSprites.length; i++) {
         astrLampSprites[i].mat.opacity = lampPulse * sReveal;
       }
