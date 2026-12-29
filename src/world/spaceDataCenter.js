@@ -7,7 +7,8 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
  * Build   : BUILD 20:21 (Fix Earth 8K RGBA Alpha Cloud Mask + Feathery IMAX
- *           Rayleigh Limb + Soft TSL Uplink Air Cone + Hero EVA Framing)
+ *           Rayleigh Limb + Soft TSL Uplink Air Cone + Hero EVA Framing +
+ *           Complete Vacuum/Atmosphere Laser Sheath)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -960,7 +961,7 @@ function buildHighEnergyUplinkLaser({
   coreMesh.frustumCulled = false;
   group.add(coreMesh);
 
-  // 2. Ionization Sheath
+  // 2. Ionization Sheath (Restrained & Sleek in Vacuum OISL -> Bright Plasma in Atmosphere)
   let sheathMat;
   let sheathIsTsl = false;
   try {
@@ -974,10 +975,47 @@ function buildHighEnergyUplinkLaser({
       .mul(0.5)
       .add(0.5);
 
+    const alt = max(float(0.0), length(positionWorld.sub(pCentVec)).sub(float(planetRadius)));
+    const atmoDensity = isVacuumLink
+      ? float(0.18)
+      : float(1.0).sub(smoothstep(float(2.0), float(atmosphereHeight), alt));
+    const sheathMask = isVacuumLink ? float(0.28) : mix(float(0.16), float(0.85), atmoDensity);
+
     sheathMat = new THREE.MeshBasicNodeMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    sheathMat.colorNode = sheathHdr
+      .mul(float(0.72).add(helix.mul(0.58)))
+      .mul(float(1.0).add(uSurge.mul(0.60)));
+    sheathMat.opacityNode = clamp(
+      soft.mul(float(0.22).add(helix.mul(0.36))).mul(sheathMask).mul(endFade).mul(uPower),
+      0.0,
+      0.62
+    );
+    sheathIsTsl = true;
+  } catch (_) {
+    sheathMat = new THREE.MeshBasicMaterial({
+      color: sheathHex,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+  }
+  const sheathMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(sheathRadius, sheathRadius, totalLen, 14, 1, true),
+    sheathMat
+  );
+  sheathMesh.position.copy(midPt);
+  sheathMesh.quaternion.copy(beamQuat);
+  sheathMesh.renderOrder = 6;
+  sheathMesh.frustumCulled = false;
+  group.add(sheathMesh);
+
   // 3. Optional Lower-Atmosphere Rayleigh Air Cone (TSL Dual-Fade -> ZERO hard cylinder edge!)
   let airConeMesh = null;
   let airConeMat = null;
