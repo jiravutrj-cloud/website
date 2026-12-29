@@ -1028,18 +1028,25 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   /**
-   * Pre-compiles ALL scene pipelines & WGSL shaders during the GO Gate
-   * — including initially hidden Space, Laser, Cloud-Breach & Diamond Heart groups —
-   * so mid-flight act transitions incur ZERO shader-compilation stutter!
+   * Pre-compiles ALL scene pipelines, WGSL shaders, CanvasTextures & GPUBindGroups
+   * during the GO Gate — including all 5 3D Layer Titles, Space Lasers, Aurora,
+   * Cloud-Breach & Diamond Heart — by executing 1 hidden GPU warm-up pass behind
+   * #pearlGate so mid-flight scene/title transitions incur ZERO VRAM upload stutter!
    */
   async function precompileSceneAsync(targetScene = scene, targetCamera = camera) {
     if (deviceLostFired) return;
     const savedVis = [];
+    const savedCulled = [];
     try {
       targetScene.traverse((obj) => {
-        if (obj && obj.visible === false) {
+        if (!obj) return;
+        if (obj.visible === false) {
           savedVis.push(obj);
           obj.visible = true;
+        }
+        if (obj.frustumCulled === true) {
+          savedCulled.push(obj);
+          obj.frustumCulled = false;
         }
       });
       if (typeof renderer.compileAsync === 'function') {
@@ -1047,11 +1054,24 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       } else if (typeof renderer.compile === 'function') {
         renderer.compile(targetScene, targetCamera);
       }
+      // Execute 1 real GPU pass behind the opaque GO Gate to upload every CanvasTexture
+      // (all 5 3D Layer Titles, Earth maps, Cloud decks, Flares) & GPUBindGroup into VRAM!
+      if (typeof renderer.renderAsync === 'function') {
+        await renderer.renderAsync(targetScene, targetCamera);
+      } else {
+        const warmRes = renderer.render(targetScene, targetCamera);
+        if (warmRes && typeof warmRes.then === 'function') {
+          await warmRes;
+        }
+      }
     } catch (compileErr) {
       console.warn('[renderer] precompileSceneAsync notice:', compileErr);
     } finally {
       for (let i = 0; i < savedVis.length; i++) {
         savedVis[i].visible = false;
+      }
+      for (let i = 0; i < savedCulled.length; i++) {
+        savedCulled[i].frustumCulled = true;
       }
     }
   }
