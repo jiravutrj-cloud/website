@@ -916,6 +916,8 @@ export function createCameraDirector({
         fovSmoothTime: isBreathHold ? 1.10 : isUplink ? 0.78 : 0.95,
         floatAmp: isBreathHold ? 0.020 : isOrbit360 ? 0.045 : 0.040
       });
+    }
+
     // Smooth quintic atmosphere -> orbital lighting & color-grading dissolve
     // stretched smoothly across the full ascent (34m -> 150m right up to TDRS contact!)
     const camAltitudeSpace = smoother01((currentCamPos.y - 34.0) / 116.0);
