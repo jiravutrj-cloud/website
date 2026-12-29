@@ -2604,7 +2604,7 @@ export function createSpaceDataCenter({
   // --------------------------------------------------------------------------
   const astronautSize = Math.max(7.2, Number(assetCfg.astronautSize) || 7.2);
   const astronautPivot = new THREE.Group();
-  astronautPivot.position.copy(ASTRONAUT_BASE_POS);
+  astronautPivot.lookAt(ASTRONAUT_TETHER_ANCHOR);
   spaceGroup.add(astronautPivot);
 
   const astronautMount = new THREE.Group();
