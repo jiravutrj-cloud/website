@@ -638,8 +638,9 @@
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
 
-      // Optional Cloudflare Worker KV Persistent Visitor Counter Endpoint
-      window.__COERJ_VISITOR_API = window.__COERJ_VISITOR_API || '';
+      // Cloudflare Worker KV Persistent Visitor Counter Endpoint (ORGAN_CLOUD_VISITORS)
+      window.__COERJ_VISITOR_API =
+        window.__COERJ_VISITOR_API || 'https://raspy-resonance-1eb8.jiravut-rj.workers.dev';
 
       // Master Cinema Score Asset Map
       window.__COERJ_AUDIO_ASSETS = {
