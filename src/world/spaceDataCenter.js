@@ -58,7 +58,8 @@ import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
 // ============================================================================
 const OGS_DOME_POS = new THREE.Vector3(-2.5, 14.42, 121.0);
 const STATION_BUILDING_POS = new THREE.Vector3(-14.6, 14.28, 113.8);
-const AO_PAT_LAB_POS = new THREE.Vector3(9.4, 14.34, 126.2);
+// Seated slightly deeper into the 14.42m terrace so all 4 concrete piers & ladder anchor solidly in snow
+const AO_PAT_LAB_POS = new THREE.Vector3(9.4, 13.92, 126.2);
 const USER_HUB_POS = new THREE.Vector3(-42.0, 5.42, 166.0);
 const OPT_EMITTER_POS = new THREE.Vector3(-2.5, 22.8, 121.0);
 
@@ -1835,7 +1836,7 @@ function buildSatelliteDishSnowSkirt(snowSkirtMat) {
     maxHeight: 0.98,
     seed: 52.4,
     mat: snowSkirtMat,
-    yOffset: 0.10
+    yOffset: 0.50
   });
   grp.add(skirt);
   return grp;
@@ -2821,6 +2822,7 @@ export function createSpaceDataCenter({
     stripFlagMaterials = false,
     stripDefaultCube = false,
     stripGroundPlane = false,
+    stripMergedGroundTris = false,
     isAstronaut = false,
     minEnvIntensity = 0.0,
     applySnow = false,
@@ -2835,10 +2837,12 @@ export function createSpaceDataCenter({
 
     let preStripMaxDim = 0;
 
-    if (stripDefaultCube || stripFlagMaterials || stripGroundPlane) {
+    if (stripDefaultCube || stripFlagMaterials || stripGroundPlane || stripMergedGroundTris) {
       const preBox = new THREE.Box3().setFromObject(clone);
       const preSize = new THREE.Vector3();
+      const preCenter = new THREE.Vector3();
       preBox.getSize(preSize);
+      preBox.getCenter(preCenter);
       const sceneMaxDim = Math.max(preSize.x, preSize.y, preSize.z, 1e-4);
       const sceneMaxXZ = Math.max(preSize.x, preSize.z, 1e-4);
       const sceneH = Math.max(preSize.y, 1e-4);
@@ -2886,27 +2890,27 @@ export function createSpaceDataCenter({
           }
         }
 
-        // Strip baked flat ground planes / concrete apron slabs at the base of GLB models
-        // so Building, OGS Dome & Satellite Dish share the exact same seamless Everest snow terrace!
+        // Strip baked flat ground planes / terrain squares at the base of GLB models
+        // (checks lower 30% zone because concrete piers/ladders often extend below the baked ground plane)
         if (stripGroundPlane && vCount > 0) {
           tmpMeshBox.setFromObject(o);
           tmpMeshBox.getSize(tmpMeshSize);
           const mXZ = Math.max(tmpMeshSize.x, tmpMeshSize.z);
           const mH = tmpMeshSize.y;
-          const sitsAtBottom =
-            tmpMeshBox.min.y <= preBox.min.y + sceneH * 0.06 &&
-            tmpMeshBox.max.y <= preBox.min.y + sceneH * 0.14;
-          const isFlatSlab = mXZ > 1e-4 && mH <= mXZ * 0.11;
+          const sitsInLowerZone =
+            tmpMeshBox.min.y <= preBox.min.y + sceneH * 0.24 &&
+            tmpMeshBox.max.y <= preBox.min.y + sceneH * 0.30;
+          const isFlatSlab = mXZ > 1e-4 && mH <= mXZ * 0.14 && mH <= sceneH * 0.16;
           const matBlob = mats.map((m) => String((m && m.name) || '')).join(' ');
           const nameBlob = `${o.name || ''} ${matBlob}`;
           const isGroundNamed =
-            /ground|floor|plane|terrain|snow|landscape|yard|apron|pad|slab|foundation|surface|road|base_plane|concrete/i.test(
+            /ground|floor|plane|terrain|snow|landscape|yard|apron|pad|slab|foundation|surface|road|base_plane|concrete|sand|dirt|earth/i.test(
               nameBlob
             );
-          const isWideBaseSlab = mXZ >= sceneMaxXZ * 0.36 && mH <= sceneH * 0.10;
-          const isThinBottomQuad = vCount <= 64 && mH <= mXZ * 0.06;
+          const isWideBaseSlab = mXZ >= sceneMaxXZ * 0.50;
+          const isThinBottomQuad = vCount <= 64 && mXZ >= sceneMaxXZ * 0.30 && mH <= mXZ * 0.08;
 
-          if (sitsAtBottom && isFlatSlab && (isGroundNamed || isWideBaseSlab || isThinBottomQuad)) {
+          if (sitsInLowerZone && isFlatSlab && (isGroundNamed || isWideBaseSlab || isThinBottomQuad)) {
             groundCandidates.push({ node: o, vCount });
             return;
           }
@@ -2915,12 +2919,10 @@ export function createSpaceDataCenter({
         remainingVerts += vCount;
       });
 
-      // Safely remove bottom ground planes only if the main structure remains intact (>= 35% verts)
+      // Safely remove bottom ground planes (including high-subdivision terrain squares)
+      // as long as the main structure remains intact (>= 120 vertices)
       const groundVerts = groundCandidates.reduce((acc, g) => acc + g.vCount, 0);
-      if (
-        groundCandidates.length > 0 &&
-        totalVerts - groundVerts >= Math.max(100, totalVerts * 0.35)
-      ) {
+      if (groundCandidates.length > 0 && totalVerts - groundVerts >= 120) {
         for (let i = 0; i < groundCandidates.length; i++) {
           nodesToRemove.push(groundCandidates[i].node);
         }
@@ -2934,6 +2936,84 @@ export function createSpaceDataCenter({
         } else {
           nodesToRemove[i].visible = false;
         }
+      }
+
+      // Triangle-level fallback: strips flat horizontal ground-plane triangles even if the artist
+      // merged the terrain square into the exact same Mesh as the satellite pillars/structure!
+      if (stripMergedGroundTris) {
+        const tv0 = new THREE.Vector3();
+        const tv1 = new THREE.Vector3();
+        const tv2 = new THREE.Vector3();
+        const lowCeilY = preBox.min.y + sceneH * 0.28;
+        const flatTolY = sceneH * 0.045;
+        const largeEdgeMin = sceneMaxXZ * 0.22;
+        const outerRadMin = sceneMaxXZ * 0.26;
+
+        clone.traverse((o) => {
+          if (!o.isMesh || !o.geometry || !o.visible) return;
+          const srcPos = o.geometry.attributes && o.geometry.attributes.position;
+          if (!srcPos || srcPos.count < 3) return;
+
+          const idxAttr = o.geometry.index;
+          const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(srcPos.count / 3);
+          const keptIndices = [];
+          const usedVert = new Uint8Array(srcPos.count);
+          let removedTris = 0;
+
+          for (let t = 0; t < triCount; t++) {
+            const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+            const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+            const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+
+            tv0.fromBufferAttribute(srcPos, i0).applyMatrix4(o.matrixWorld);
+            tv1.fromBufferAttribute(srcPos, i1).applyMatrix4(o.matrixWorld);
+            tv2.fromBufferAttribute(srcPos, i2).applyMatrix4(o.matrixWorld);
+
+            const triMaxY = Math.max(tv0.y, tv1.y, tv2.y);
+            const triMinY = Math.min(tv0.y, tv1.y, tv2.y);
+            const isLowFlat = triMaxY <= lowCeilY && triMaxY - triMinY <= flatTolY;
+
+            if (isLowFlat) {
+              const e01 = Math.hypot(tv1.x - tv0.x, tv1.z - tv0.z);
+              const e12 = Math.hypot(tv2.x - tv1.x, tv2.z - tv1.z);
+              const e20 = Math.hypot(tv0.x - tv2.x, tv0.z - tv2.z);
+              const maxEdge = Math.max(e01, e12, e20);
+              const cx = (tv0.x + tv1.x + tv2.x) / 3.0;
+              const cz = (tv0.z + tv1.z + tv2.z) / 3.0;
+              const outerDist = Math.hypot(cx - preCenter.x, cz - preCenter.z);
+
+              if (maxEdge >= largeEdgeMin || outerDist >= outerRadMin) {
+                removedTris += 1;
+                continue;
+              }
+            }
+
+            keptIndices.push(i0, i1, i2);
+            usedVert[i0] = 1;
+            usedVert[i1] = 1;
+            usedVert[i2] = 1;
+          }
+
+          if (removedTris > 0 && keptIndices.length >= 30) {
+            const trimmedGeo = o.geometry.clone();
+            trimmedGeo.setIndex(keptIndices);
+            const posEdit = trimmedGeo.attributes.position;
+            const refIdx = keptIndices[0];
+            const rx = posEdit.getX(refIdx);
+            const ry = posEdit.getY(refIdx);
+            const rz = posEdit.getZ(refIdx);
+            // Collapse orphaned ground-plane corner vertices so Box3 bounds hug only the real structure
+            for (let v = 0; v < posEdit.count; v++) {
+              if (!usedVert[v]) {
+                posEdit.setXYZ(v, rx, ry, rz);
+              }
+            }
+            posEdit.needsUpdate = true;
+            trimmedGeo.computeBoundingBox();
+            trimmedGeo.computeBoundingSphere();
+            o.geometry = trimmedGeo;
+          }
+        });
       }
 
       if (stripDefaultCube && remainingVerts < 150) {
@@ -3284,6 +3364,7 @@ export function createSpaceDataCenter({
               alignBottom: true,
               stripDefaultCube: true,
               stripGroundPlane: true,
+              stripMergedGroundTris: true,
               applySnow: true,
               snowAmount: 0.16,
               snowBaseY: 14.42
