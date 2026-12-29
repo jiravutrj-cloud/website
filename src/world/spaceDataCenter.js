@@ -63,7 +63,8 @@ const USER_HUB_POS = new THREE.Vector3(-42.0, 5.42, 166.0);
 const OPT_EMITTER_POS = new THREE.Vector3(-2.5, 22.8, 121.0);
 
 const GATEWAY_SAT_POS = new THREE.Vector3(-12.0, 152.0, 120.0);
-const GATEWAY_RX_PORT = new THREE.Vector3(-12.0, 149.2, 120.0);
+// Raised to physically kiss TDRS underside optical receiver dish (eliminates dark gap at 00:08-00:11)
+const GATEWAY_RX_PORT = new THREE.Vector3(-12.0, 151.1, 120.0);
 const GATEWAY_TX_PORT = new THREE.Vector3(-7.2, 154.0, 119.4);
 
 const DATA_CENTER_POS = new THREE.Vector3(26.6, 164.4, 116.8);
@@ -896,21 +897,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
     billows.push({ sp, mat: bMat, ang, baseRad, yH });
   }
 
-  const shockRingMat = new THREE.MeshBasicMaterial({
-    color: 0xbae6fd,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false
-  });
-  const shockRingGeo = new THREE.TorusGeometry(8.5, 0.24, 10, 56);
-  shockRingGeo.rotateX(Math.PI * 0.5);
-  const shockRing = new THREE.Mesh(shockRingGeo, shockRingMat);
-  shockRing.position.set(-5.4, 58.0, 120.7);
-  shockRing.renderOrder = 5;
-  group.add(shockRing);
-
+  // Subtle vertically elongated cloud-scatter shimmer (replaces rigid torus ring & giant round orb)
   const glowMat = new THREE.SpriteMaterial({
     map: glowTex,
     color: 0x7dd3fc,
@@ -922,7 +909,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
   });
   const glowSp = new THREE.Sprite(glowMat);
   glowSp.position.set(-5.4, 58.0, 120.7);
-  glowSp.scale.set(28.0, 28.0, 1.0);
+  glowSp.scale.set(7.5, 16.5, 1.0);
   glowSp.renderOrder = 5;
   group.add(glowSp);
 
@@ -956,9 +943,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
         bl.mat.opacity = vis * 0.44;
       }
 
-      shockRing.scale.setScalar(0.8 + br * 1.45);
-      shockRingMat.opacity = vis * br * up * 0.62;
-      glowMat.opacity = vis * up * 0.36;
+      glowMat.opacity = vis * up * 0.14;
     },
     dispose() {
       for (let i = 0; i < decks.length; i++) {
@@ -968,8 +953,6 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
       for (let b = 0; b < billows.length; b++) {
         billows[b].mat.dispose();
       }
-      shockRingGeo.dispose();
-      shockRingMat.dispose();
       glowMat.dispose();
     }
   };
@@ -1026,7 +1009,8 @@ function buildHighEnergyUplinkLaser({
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
     const coreFalloff = pow(max(float(0.0001), ndv), float(4.5));
     const haloFalloff = pow(max(float(0.0001), ndv), float(1.8));
-    const endFade = smoothstep(0.0, 0.02, pUv.y).mul(tslRevSmooth(0.97, 1.0, pUv.y));
+    // Tight terminal fade (0.992->1.0) ensures laser physically seats inside TDRS receiver dish
+    const endFade = smoothstep(0.0, 0.015, pUv.y).mul(tslRevSmooth(0.992, 1.0, pUv.y));
 
     const alt = max(float(0.0), length(positionWorld.sub(pCentVec)).sub(float(planetRadius)));
     const atmoDensity = isVacuumLink
@@ -1081,7 +1065,7 @@ function buildHighEnergyUplinkLaser({
     const V = normalize(cameraPosition.sub(positionWorld));
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
     const soft = pow(max(float(0.0001), ndv), float(2.6));
-    const endFade = smoothstep(0.0, 0.03, pUv.y).mul(tslRevSmooth(0.96, 1.0, pUv.y));
+    const endFade = smoothstep(0.0, 0.02, pUv.y).mul(tslRevSmooth(0.990, 1.0, pUv.y));
     const helix = sin(pUv.x.mul(12.5663).add(pUv.y.mul(38.0)).sub(uTime.mul(26.0)))
       .mul(0.5)
       .add(0.5);
@@ -1206,11 +1190,12 @@ function buildHighEnergyUplinkLaser({
   });
   const endFlare = new THREE.Sprite(endFlareMat);
   endFlare.position.copy(endPos);
-  endFlare.scale.set(isVacuumLink ? 7.0 : 9.5, 1.30, 1.0);
+  // Crisp compact optical receiver glint directly on the satellite aperture (no floating wide bar)
+  endFlare.scale.set(isVacuumLink ? 5.8 : 5.0, 0.68, 1.0);
   endFlare.renderOrder = 7;
   group.add(endFlare);
 
-  // 5. Optional Atmospheric Entry Glow
+  // 5. Optional Atmospheric Entry Glow (Sleek elongated plasma scatter along shaft — no giant orb)
   let entrySp = null;
   let entryMat = null;
   if (entryPoint) {
@@ -1225,7 +1210,7 @@ function buildHighEnergyUplinkLaser({
     });
     entrySp = new THREE.Sprite(entryMat);
     entrySp.position.copy(entryPoint);
-    entrySp.scale.set(14.0, 14.0, 1.0);
+    entrySp.scale.set(3.4, 10.5, 1.0);
     entrySp.renderOrder = 7;
     group.add(entrySp);
   }
@@ -1282,8 +1267,8 @@ function buildHighEnergyUplinkLaser({
       if (airConeMat && !airConeIsTsl) airConeMat.opacity = p * (0.10 + s * 0.14) * flicker;
 
       startFlareMat.opacity = p * (0.72 + s * 0.24) * flicker;
-      endFlareMat.opacity = p * (0.64 + s * 0.24) * flicker;
-      if (entryMat) entryMat.opacity = p * (0.45 + s * 0.40) * flicker;
+      endFlareMat.opacity = p * (0.58 + s * 0.22) * flicker;
+      if (entryMat) entryMat.opacity = p * (0.14 + s * 0.16) * flicker;
 
       for (let i = 0; i < packets.length; i++) {
         const pk = packets[i];
@@ -2552,6 +2537,17 @@ export function createSpaceDataCenter({
   const fallbackGateway = buildFallbackTdrsGateway();
   gatewayMount.add(fallbackGateway);
 
+  // Permanent Orbital Earthshine Bounce Light reflecting sunlit 8K Earth onto TDRS underside & gold bus
+  // (Mounted directly on scene with visible=true always -> ZERO WebGPU LightsNode recompile stutter!)
+  const tdrsEarthshineLight = new THREE.PointLight(0x93c5fd, 0.0, 52.0, 1.25);
+  tdrsEarthshineLight.position.set(
+    GATEWAY_SAT_POS.x + 1.5,
+    GATEWAY_SAT_POS.y - 7.5,
+    GATEWAY_SAT_POS.z + 11.5
+  );
+  tdrsEarthshineLight.visible = true;
+  scene.add(tdrsEarthshineLight);
+
   const dataCenterMount = new THREE.Group();
   dataCenterMount.position.copy(DATA_CENTER_POS);
   spaceGroup.add(dataCenterMount);
@@ -2819,6 +2815,7 @@ export function createSpaceDataCenter({
     stripFlagMaterials = false,
     stripDefaultCube = false,
     isAstronaut = false,
+    minEnvIntensity = 0.0,
     applySnow = false,
     snowAmount = 0.12,
     snowBaseY = 14.42,
@@ -2946,6 +2943,9 @@ export function createSpaceDataCenter({
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
           if (isAstronaut && typeof m.envMapIntensity === 'number') {
             m.envMapIntensity = Math.max(m.envMapIntensity, 1.45);
+          }
+          if (minEnvIntensity > 0.0 && typeof m.envMapIntensity === 'number') {
+            m.envMapIntensity = Math.max(m.envMapIntensity, minEnvIntensity);
           }
         });
       }
@@ -3242,7 +3242,8 @@ export function createSpaceDataCenter({
               fallbackObj: fallbackGateway,
               targetSize: Number(assetCfg.gatewaySize) || 22.0,
               rotX: typeof assetCfg.gatewayRotX === 'number' ? assetCfg.gatewayRotX : 2.55,
-              rotY: typeof assetCfg.gatewayRotY === 'number' ? assetCfg.gatewayRotY : 0.0
+              rotY: typeof assetCfg.gatewayRotY === 'number' ? assetCfg.gatewayRotY : 0.0,
+              minEnvIntensity: 1.65
             })
           )
         );
@@ -3338,6 +3339,7 @@ export function createSpaceDataCenter({
     spaceGroup.scale.setScalar(0.0001);
 
     dishLight.intensity = 0.45 + chargeProgress * 1.1;
+    tdrsEarthshineLight.intensity = 0.0;
     userHubAndFiber.update(t, chargeProgress * 0.65);
     cloudBreachSys.update({ t, cloudBreach: 0.0, uplinkPower: 0.0, deckVis: 0.0, spaceCool: 0.0 });
     uRayleighVis.value = 0.0;
@@ -3395,6 +3397,10 @@ export function createSpaceDataCenter({
     const limbReveal = clamp01(spaceFade) * smoother01((camY - 56.0) / 84.0);
     const starReveal = clamp01(spaceFade) * smoother01((camY - 76.0) / 74.0);
     const sunReveal = clamp01(spaceFade) * smoother01((camY - 68.0) / 76.0);
+    // Keep orbital spacecraft hidden during low daytime blue-sky ascent (00:06),
+    // revealing TDRS as sky deepens (camY > 68) and side relay fleet in high LEO (camY > 98)
+    const gatewayReveal = clamp01(spaceFade) * smoother01((camY - 68.0) / 26.0);
+    const fleetReveal = clamp01(spaceFade) * smoother01((camY - 98.0) / 34.0);
 
     const spaceActive = sReveal > 0.008;
     spaceGroup.visible = spaceActive;
@@ -3420,7 +3426,18 @@ export function createSpaceDataCenter({
         glbCloudMeshes[i].mesh.rotation.y = t * 0.0022;
       }
 
+      gatewayMount.visible = gatewayReveal > 0.01;
       gatewayMount.position.y = GATEWAY_SAT_POS.y + Math.sin(t * 0.55) * 0.24;
+      tdrsEarthshineLight.intensity = gatewayReveal * 34.0;
+
+      const showFleet = fleetReveal > 0.01;
+      dataCenterMount.visible = showFleet;
+      dcOpticalBooms.visible = showFleet;
+      astronautPivot.visible = showFleet;
+      evaTether.group.visible = showFleet;
+      relay1Mount.visible = showFleet;
+      relay2Mount.visible = showFleet;
+
       const dcBobY = Math.cos(t * 0.42) * 0.22;
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
 
@@ -3467,6 +3484,7 @@ export function createSpaceDataCenter({
 
       for (let i = 0; i < orbiterMounts.length; i++) {
         const om = orbiterMounts[i];
+        om.mount.visible = showFleet;
         const a = om.angle + t * om.speed;
         om.mount.position.set(
           DATA_CENTER_POS.x + Math.cos(a) * om.radius,
@@ -3476,7 +3494,7 @@ export function createSpaceDataCenter({
         om.mount.rotation.y = -a;
       }
 
-      const oPow = clamp01(oislPower) * sReveal;
+      const oPow = clamp01(oislPower) * fleetReveal;
       for (let i = 0; i < oislBeams.length; i++) {
         oislBeams[i].update(t, oPow, 0.0);
       }
@@ -3493,6 +3511,7 @@ export function createSpaceDataCenter({
       uRayleighVis.value = 0.0;
       uEarthAtmoVeilAmt.value = 1.0;
       starMat.opacity = 0.0;
+      tdrsEarthshineLight.intensity = 0.0;
       returnBeam.update(t, 0.0, 0.0);
       oislBeams.forEach((b) => b.update(t, 0.0, 0.0));
       sunSystem.update({ t, camera, earthCenter, earthRadius, spaceVis: 0.0 });
@@ -3503,6 +3522,7 @@ export function createSpaceDataCenter({
     groundGroup.visible = false;
     groundGroup.scale.setScalar(0.0001);
     dishLight.intensity = 0.0;
+    tdrsEarthshineLight.intensity = 0.0;
     spaceGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
     uRayleighVis.value = 0.0;
@@ -3541,6 +3561,7 @@ export function createSpaceDataCenter({
       beaconBeam.geometry.dispose();
       beaconMat.dispose();
       scene.remove(dishLight);
+      scene.remove(tdrsEarthshineLight);
       if (uplinkBeam.impactLight) scene.remove(uplinkBeam.impactLight);
       if (returnBeam.impactLight) scene.remove(returnBeam.impactLight);
     } catch (_) {}
