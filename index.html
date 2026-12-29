@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-theme="light">
 <head>
   <!-- ========================================================================
     © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:15 (?v=20261229-1310)
+    Build   : BUILD 20:16 (?v=20261229-1340)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#040914" />
+  <meta name="theme-color" content="#cbd5e1" />
   <title>ORGAN CLOUD 2.0 — Rajavithi Hospital COE • WebGPU Ultra</title>
 
   <!-- 1. Google Fonts (Anuphan, Inter, Montserrat, JetBrains Mono) -->
@@ -35,8 +35,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:15) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1310" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:16) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1340" />
 
   <style>
     /* ======================================================================
@@ -788,11 +788,11 @@
           <span class="font-display text-[10px] font-semibold opacity-75">Dark</span>
           <span class="font-display text-[10px] font-semibold opacity-75">Light</span>
           <span class="lg-lens lg-refract-filter theme-switch-lens">
-            <svg id="themeIconSun" class="w-5 h-5 text-slate-900 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <svg id="themeIconSun" class="w-5 h-5 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.85"></circle>
               <path d="M12 2.5v2M12 19.5v2M5 5l1.5 1.5M17.5 17.5L19 19M2.5 12h2M19.5 12h2M5 19l1.5-1.5M17.5 6.5L19 5"></path>
             </svg>
-            <svg id="themeIconMoon" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <svg id="themeIconMoon" class="w-5 h-5 text-white hidden" viewBox="0 0 24 24" fill="currentColor">
               <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"></path>
             </svg>
           </span>
@@ -910,7 +910,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:15</span>
+          <span>BUILD 20:16</span>
         </div>
       </div>
     </div>
@@ -968,7 +968,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <button id="btnPortalThemeQuick" type="button" class="bg-transparent border-0 p-0 text-sky-300/90 hover:text-white cursor-pointer text-[11px]">
-            ☀ โหมดสว่าง
+            ☾ โหมดมืด
           </button>
           <span class="opacity-40">•</span>
           <button id="btnReplayFlight" type="button" class="bg-transparent border-0 p-0 text-slate-200/90 hover:text-white cursor-pointer text-[11px]">
@@ -1002,10 +1002,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:15) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:16) -->
   <script>
     (function () {
-      var CACHE_VER = '20261229-1310';
+      var CACHE_VER = '20261229-1340';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1015,7 +1015,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:15';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:16';
       window.__COERJ_MAIN_BOOTED = false;
 
       // Cloudflare Worker + KV Permanent Visitor Counter API
@@ -1099,7 +1099,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:15 | pre-boot error] ' +
+            '[BUILD 20:16 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1109,13 +1109,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:15 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:16 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:15 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:16 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1126,7 +1126,7 @@
       modScript.src = MAIN_URL;
       modScript.onerror = function () {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:15 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
+          '[BUILD 20:16 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
         );
       };
       document.body.appendChild(modScript);
@@ -1135,7 +1135,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:15 | watchdog] ' +
+            '[BUILD 20:16 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
