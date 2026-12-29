@@ -1860,6 +1860,221 @@ function buildFallbackOgsObservatory() {
 }
 
 /**
+ * 3D Aerospace PBR Adaptive Optics (AO) & Pointing-Acquisition-Tracking (PAT) Lab:
+ *   • Cylindrical glazed pavilion with sloped dark snow-shedding roof & Coudé tunnel
+ *   • 19-segment honeycomb hexagonal deformable mirror array on piezo actuators
+ *   • Dual 2-axis PAT gimbals + internal optical beam path (zero ground-floor leak!)
+ *   • Permanent visible=true interior PointLight (intensity-driven -> zero recompile!)
+ */
+function buildAerospaceAoPatLab() {
+  const grp = new THREE.Group();
+  grp.position.copy(AO_PAT_LAB_POS);
+
+  const floorMat = new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    roughness: 0.42,
+    metalness: 0.68
+  });
+  const roofMat = new THREE.MeshStandardMaterial({
+    color: 0x0b1220,
+    roughness: 0.46,
+    metalness: 0.62
+  });
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xbae6fd,
+    roughness: 0.12,
+    metalness: 0.08,
+    transmission: 0.55,
+    transparent: true,
+    opacity: 0.34,
+    side: THREE.DoubleSide
+  });
+  const pillarMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    roughness: 0.36,
+    metalness: 0.82
+  });
+  const benchMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.38,
+    metalness: 0.72
+  });
+  const hexMirrorMat = new THREE.MeshStandardMaterial({
+    color: 0x7dd3fc,
+    emissive: 0x0ea5e9,
+    emissiveIntensity: 0.22,
+    roughness: 0.14,
+    metalness: 0.94
+  });
+  const brassMat = new THREE.MeshStandardMaterial({
+    color: 0xd4a038,
+    roughness: 0.30,
+    metalness: 0.88
+  });
+
+  // Base plinth & floor slab
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.45, 4.75, 0.75, 24), floorMat);
+  plinth.position.y = 0.38;
+  grp.add(plinth);
+
+  // Curved panoramic lab glass wall & 6 structural steel mullions
+  const glassWall = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.25, 4.25, 3.6, 24, 1, true),
+    glassMat
+  );
+  glassWall.position.y = 2.55;
+  grp.add(glassWall);
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2.0 + 0.32;
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 3.7, 8), pillarMat);
+    col.position.set(Math.cos(a) * 4.28, 2.55, Math.sin(a) * 4.28);
+    grp.add(col);
+  }
+
+  // Conical snow-shedding roof + status telemetry beacon dome
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.85, 1.35, 24), roofMat);
+  roof.position.y = 5.02;
+  grp.add(roof);
+
+  const roofBeaconMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+  const roofBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), roofBeaconMat);
+  roofBeacon.position.y = 5.72;
+  grp.add(roofBeacon);
+
+  // Pressurized Coudé Optical Bridge Tunnel connecting AO/PAT Lab -> OGS Dome
+  const ogsRel = new THREE.Vector3().subVectors(OGS_DOME_POS, AO_PAT_LAB_POS);
+  const tunnelStart = new THREE.Vector3(0.0, 2.75, 0.0);
+  const tunnelEnd = new THREE.Vector3(ogsRel.x, 2.75, ogsRel.z);
+  const tunnelDir = new THREE.Vector3().subVectors(tunnelEnd, tunnelStart);
+  const tunnelLen = Math.max(1.0, tunnelDir.length() - 4.2);
+  const tunnelMid = new THREE.Vector3()
+    .copy(tunnelStart)
+    .addScaledVector(tunnelDir.clone().normalize(), 2.2 + tunnelLen * 0.5);
+  const coudeTunnel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.46, 0.46, tunnelLen, 14),
+    pillarMat
+  );
+  coudeTunnel.position.copy(tunnelMid);
+  coudeTunnel.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    tunnelDir.clone().normalize()
+  );
+  grp.add(coudeTunnel);
+
+  // Precision Vibration-Isolated Optical Bench
+  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 2.5), benchMat);
+  tableTop.position.set(0, 1.55, 0.2);
+  grp.add(tableTop);
+  [
+    [-2.1, -0.8],
+    [2.1, -0.8],
+    [-2.1, 0.8],
+    [2.1, 0.8]
+  ].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.05, 10), pillarMat);
+    leg.position.set(lx, 0.96, 0.2 + lz);
+    grp.add(leg);
+  });
+
+  // 19-Segment Symmetrical Honeycomb Deformable Mirror Array
+  const mirrorBack = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.66, 0.26, 24), pillarMat);
+  mirrorBack.rotation.x = Math.PI * 0.5;
+  mirrorBack.position.set(0, 2.85, -0.78);
+  grp.add(mirrorBack);
+
+  const hexGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.08, 6);
+  hexGeo.rotateX(Math.PI * 0.5);
+  const hexPitch = 0.52;
+  const hexCoords = [[0, 0]];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2.0;
+    hexCoords.push([Math.cos(a) * hexPitch, Math.sin(a) * hexPitch]);
+  }
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2.0;
+    const rad = i % 2 === 0 ? hexPitch * 2.0 : hexPitch * 1.732;
+    hexCoords.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+  }
+  const hexSegments = hexCoords.map(([hx, hy], idx) => {
+    const seg = new THREE.Mesh(hexGeo, hexMirrorMat);
+    seg.position.set(hx, 2.85 + hy, -0.60);
+    grp.add(seg);
+    return { seg, baseZ: -0.60, phase: idx * 0.55 };
+  });
+
+  // Dual 2-Axis PAT Gimbal Mirrors flanking the optical bench
+  const gimbals = [];
+  [-1.75, 1.75].forEach((gx, idx) => {
+    const gWrap = new THREE.Group();
+    gWrap.position.set(gx, 2.35, 0.35);
+    const yoke = new THREE.Mesh(
+      new THREE.TorusGeometry(0.58, 0.055, 8, 20, Math.PI),
+      pillarMat
+    );
+    yoke.rotation.z = Math.PI;
+    gWrap.add(yoke);
+
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.72, 10), pillarMat);
+    post.position.y = -0.58;
+    gWrap.add(post);
+
+    const mirrorDisk = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.09, 20), benchMat);
+    mirrorDisk.rotation.x = Math.PI * 0.5;
+    mirrorDisk.rotation.z = idx === 0 ? 0.45 : -0.45;
+    gWrap.add(mirrorDisk);
+
+    const servo = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.20, 8), brassMat);
+    servo.position.set(0.45 * (idx === 0 ? -1 : 1), 0.25, 0);
+    gWrap.add(servo);
+
+    grp.add(gWrap);
+    gimbals.push(gWrap);
+  });
+
+  // Internal Bench Optical Alignment Laser (Strictly INSIDE the glass pavilion!)
+  const benchBeamMat = new THREE.MeshBasicMaterial({
+    color: 0xbae6fd,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const addBenchSeg = (pA, pB) => {
+    const dv = new THREE.Vector3().subVectors(pB, pA);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, dv.length(), 8), benchBeamMat);
+    m.position.addVectors(pA, pB).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dv.clone().normalize());
+    grp.add(m);
+  };
+  addBenchSeg(new THREE.Vector3(-1.75, 2.35, 0.35), new THREE.Vector3(0, 2.85, -0.54));
+  addBenchSeg(new THREE.Vector3(0, 2.85, -0.54), new THREE.Vector3(1.75, 2.35, 0.35));
+
+  // Permanent visible=true Lab Interior PointLight (ZERO mid-flight shader recompile!)
+  const labLight = new THREE.PointLight(0x7dd3fc, 0.0, 18.0, 1.8);
+  labLight.position.set(0, 3.3, 0.4);
+  labLight.visible = true;
+  grp.add(labLight);
+
+  return {
+    group: grp,
+    update(t, powVal) {
+      const p = clamp01(powVal);
+      benchBeamMat.opacity = p * (0.72 + 0.16 * Math.sin(t * 14.0));
+      hexMirrorMat.emissiveIntensity = 0.14 + p * 0.58;
+      labLight.intensity = 0.65 + p * 2.55;
+
+      for (let i = 0; i < hexSegments.length; i++) {
+        const hs = hexSegments[i];
+        hs.seg.position.z = hs.baseZ + Math.sin(t * 6.5 + hs.phase) * 0.022 * p;
+      }
+      if (gimbals[0]) gimbals[0].rotation.y = 0.42 + Math.sin(t * 1.4) * 0.08 * p;
+      if (gimbals[1]) gimbals[1].rotation.y = -0.42 - Math.cos(t * 1.3) * 0.08 * p;
+    }
+  };
+}
+
+/**
  * Hospital Relay Hub dome on the alpine spur (buried underground conduit routing —
  * ZERO cyan light beam poking out of the snow floor around the AO/PAT Lab!).
  */
@@ -1888,78 +2103,6 @@ function buildUserHubAndFiberBackbone(glowTex) {
     update(t, powVal) {
       void t;
       void powVal;
-    }
-  };
-}
-
-/**
- * Hospital Fiber Backbone Hub & Glowing Ridge Optical Conduit running from
- * USER_HUB_POS -> AO_PAT_LAB_POS -> OGS_DOME_POS.
- */
-function buildUserHubAndFiberBackbone(glowTex) {
-  const grp = new THREE.Group();
-
-  const hubMat = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0,
-    roughness: 0.36,
-    metalness: 0.52
-  });
-  const hubBody = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 2.6, 16), hubMat);
-  hubBody.position.set(USER_HUB_POS.x, USER_HUB_POS.y + 1.3, USER_HUB_POS.z);
-  grp.add(hubBody);
-
-  const hubCap = new THREE.Mesh(
-    new THREE.SphereGeometry(3.15, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.74 })
-  );
-  hubCap.position.set(USER_HUB_POS.x, USER_HUB_POS.y + 2.55, USER_HUB_POS.z);
-  grp.add(hubCap);
-
-  // Glowing Ridge Fiber-Optic Conduit Spline
-  const fiberCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(USER_HUB_POS.x, USER_HUB_POS.y + 1.8, USER_HUB_POS.z),
-    new THREE.Vector3(-24.0, 9.8, 152.0),
-    new THREE.Vector3(-6.0, 13.4, 138.0),
-    new THREE.Vector3(AO_PAT_LAB_POS.x, AO_PAT_LAB_POS.y + 1.2, AO_PAT_LAB_POS.z)
-  ]);
-
-  const fiberMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  const fiberTube = new THREE.Mesh(new THREE.TubeGeometry(fiberCurve, 44, 0.16, 8, false), fiberMat);
-  grp.add(fiberTube);
-
-  const pktSprites = [];
-  for (let i = 0; i < 6; i++) {
-    const pm = new THREE.SpriteMaterial({
-      map: glowTex,
-      color: 0xeef8ff,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const sp = new THREE.Sprite(pm);
-    sp.scale.set(1.4, 1.4, 1.0);
-    grp.add(sp);
-    pktSprites.push({ sp, mat: pm, phase: i / 6 });
-  }
-
-  return {
-    group: grp,
-    update(t, powVal) {
-      const p = clamp01(powVal);
-      fiberMat.opacity = p * (0.65 + 0.18 * Math.sin(t * 10.0));
-      for (let i = 0; i < pktSprites.length; i++) {
-        const pk = pktSprites[i];
-        const f = (pk.phase + t * 0.42) % 1.0;
-        fiberCurve.getPointAt(f, pk.sp.position);
-        pk.mat.opacity = p * Math.sin(f * Math.PI) * 0.92;
-      }
     }
   };
 }
@@ -2725,7 +2868,8 @@ export function createSpaceDataCenter({
   }
 
   // Kick off Wave-1 (OGS + TDRS + Space Data Center) immediately, then Wave-2 (Relays + Earth 8K)
-  (async () => {
+  // Exposed via waitForReady() so main.js AAA Cutscene Pre-Load Lock finishes VRAM hydration before GO!
+  const assetsReadyPromise = (async () => {
     try {
       const wave1Tasks = [];
       if (assetCfg.ogs) {
@@ -2972,6 +3116,7 @@ export function createSpaceDataCenter({
   return {
     groundGroup,
     spaceGroup,
+    waitForReady: () => assetsReadyPromise,
     updateIdle,
     updateLaunch,
     updateCinema,
