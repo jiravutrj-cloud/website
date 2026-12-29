@@ -6,7 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — Cinema Camera Director)
- * Build   : BUILD 19:95 (?v=20261228-2155 — Complete Full Code + Brace Fix)
+ * Build   : BUILD 20:06 (?v=20261229-0830 — Ultra-Smooth Anti-Dizziness Gimbal &
+ *           180° Forward-View Camera Matrix Fix)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
  *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent & FOV Punch
@@ -247,12 +248,13 @@ export function createCameraDirector({
   getResponsiveFov,
   state
 }) {
+  void dummyLookObj;
   const paperEverestSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 1.2, 18.2,  92.0),
-    new THREE.Vector3( 0.8, 22.0,  72.0),
-    new THREE.Vector3(-0.6, 27.6,  44.0),
-    new THREE.Vector3(-1.4, 32.5,  10.0),
-    new THREE.Vector3(-1.8, 34.4, -22.0)
+    new THREE.Vector3( 1.2, 24.5,  92.0),
+    new THREE.Vector3( 0.6, 27.4,  72.0),
+    new THREE.Vector3(-0.4, 31.2,  44.0),
+    new THREE.Vector3(-0.9, 34.8,  10.0),
+    new THREE.Vector3(-1.2, 37.2, -22.0)
   ]);
 
   const buildCamOffsetPt = (s, extraY = 1.95, backDist = 14.2) => {
@@ -319,20 +321,22 @@ export function createCameraDirector({
 
   let smoothCamRoll = 0.0;
   let smoothPaperRoll = 0.0;
-  let smoothPaperPitch = 0.04;
-
-  // 6-Axis Gyroscope Gimbal Dynamics State
+  // 6-Axis Gyroscope Gimbal Dynamics State (Ultra-Smooth Cinema Edition)
   const camPosVel = new THREE.Vector3();
   const lookPosVel = new THREE.Vector3();
   const gyroMidQuat = new THREE.Quaternion();
   const gyroQuat = new THREE.Quaternion();
+  const _lookMat4 = new THREE.Matrix4();
+  const _targetQuat = new THREE.Quaternion();
+  const _rollQuat = new THREE.Quaternion();
+  const _zAxis = new THREE.Vector3(0, 0, 1);
   const gyroFovVel = { v: 0.0 };
   const gyroRollVel = { v: 0.0 };
   let gyroInitialized = false;
   let cameraTrauma = 0.0;
 
-  function addCameraTrauma(amount = 0.25) {
-    cameraTrauma = Math.min(1.0, Math.max(cameraTrauma, cameraTrauma + Math.max(0.0, Number(amount) || 0.0)));
+  function addCameraTrauma(amount = 0.12) {
+    cameraTrauma = Math.min(0.45, Math.max(cameraTrauma, cameraTrauma + Math.max(0.0, Number(amount) || 0.0)));
   }
 
   function resetGyroDynamics(posVec, lookVec, fovVal, rollVal = 0.0) {
@@ -346,13 +350,15 @@ export function createCameraDirector({
     smoothCamRoll = rollVal;
 
     camera.position.copy(currentCamPos);
-    dummyLookObj.position.copy(currentCamPos);
-    dummyLookObj.lookAt(currentLookPos);
+    // Exact Camera forward lookAt (-Z points at currentLookPos — fixes 180° Object3D bug!)
+    _lookMat4.lookAt(currentCamPos, currentLookPos, worldUp);
+    _targetQuat.setFromRotationMatrix(_lookMat4);
     if (Math.abs(smoothCamRoll) > 0.0004) {
-      dummyLookObj.rotateZ(smoothCamRoll);
+      _rollQuat.setFromAxisAngle(_zAxis, smoothCamRoll);
+      _targetQuat.multiply(_rollQuat);
     }
-    gyroMidQuat.copy(dummyLookObj.quaternion);
-    gyroQuat.copy(dummyLookObj.quaternion);
+    gyroMidQuat.copy(_targetQuat);
+    gyroQuat.copy(_targetQuat);
     camera.quaternion.copy(gyroQuat);
 
     if (Number.isFinite(fovVal)) {
@@ -369,11 +375,11 @@ export function createCameraDirector({
     targetLook,
     targetFov,
     targetRoll = 0.0,
-    posSmoothTime = 0.50,
-    lookSmoothTime = 0.42,
-    rotDampRate = 5.2,
-    fovSmoothTime = 0.48,
-    floatAmp = 0.12
+    posSmoothTime = 0.78,
+    lookSmoothTime = 0.68,
+    rotDampRate = 3.1,
+    fovSmoothTime = 0.85,
+    floatAmp = 0.05
   }) {
     const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
     if (
@@ -388,47 +394,43 @@ export function createCameraDirector({
     smoothDampVec3(currentCamPos, targetPos, camPosVel, posSmoothTime, safeDt);
     smoothDampVec3(currentLookPos, targetLook, lookPosVel, lookSmoothTime, safeDt);
 
-    cameraTrauma = Math.max(0.0, cameraTrauma - safeDt * 1.12);
+    // Ultra-gentle low-frequency cinema micro-vibration (75% calmer — zero motion sickness!)
+    cameraTrauma = Math.max(0.0, cameraTrauma - safeDt * 1.25);
     const shakePow = cameraTrauma * cameraTrauma;
-    const txShake =
-      shakePow *
-      (Math.sin(t * 27.3) * 0.62 + Math.sin(t * 43.1 + 1.4) * 0.38) *
-      0.34;
-    const tyShake =
-      shakePow *
-      (Math.cos(t * 23.7 + 0.8) * 0.60 + Math.sin(t * 39.4) * 0.40) *
-      0.28;
-    const rollShake =
-      shakePow *
-      (Math.sin(t * 19.2 + 2.1) * 0.65 + Math.cos(t * 34.8) * 0.35) *
-      0.024;
+    const txShake = shakePow * Math.sin(t * 14.5) * 0.085;
+    const tyShake = shakePow * Math.cos(t * 12.8 + 0.8) * 0.068;
+    const rollShake = shakePow * Math.sin(t * 11.2 + 2.1) * 0.0055;
 
-    const gx = Math.sin(t * 0.43) * floatAmp + txShake;
-    const gy = Math.cos(t * 0.34) * floatAmp * 0.72 + tyShake;
-    const gz = Math.sin(t * 0.27 + 1.1) * floatAmp * 0.55;
+    const gx = Math.sin(t * 0.34) * floatAmp + txShake;
+    const gy = Math.cos(t * 0.27) * floatAmp * 0.68 + tyShake;
+    const gz = Math.sin(t * 0.21 + 1.1) * floatAmp * 0.45;
     camera.position.set(
       currentCamPos.x + gx,
       currentCamPos.y + gy,
       currentCamPos.z + gz
     );
 
-    const lateralBank = Math.max(-0.042, Math.min(0.042, -camPosVel.x * 0.0008));
+    const lateralBank = Math.max(-0.014, Math.min(0.014, -camPosVel.x * 0.00028));
     smoothCamRoll = smoothDampScalar(
       smoothCamRoll,
       targetRoll + lateralBank + rollShake,
       gyroRollVel,
-      0.54,
+      0.86,
       safeDt
     );
 
-    dummyLookObj.position.copy(camera.position);
-    dummyLookObj.lookAt(currentLookPos);
+    // Exact Camera forward lookAt (-Z points cleanly at currentLookPos)
+    _lookMat4.lookAt(camera.position, currentLookPos, worldUp);
+    _targetQuat.setFromRotationMatrix(_lookMat4);
     if (Math.abs(smoothCamRoll) > 0.0004) {
-      dummyLookObj.rotateZ(smoothCamRoll);
+      _rollQuat.setFromAxisAngle(_zAxis, smoothCamRoll);
+      _targetQuat.multiply(_rollQuat);
     }
-    const qAlpha1 = 1.0 - Math.exp(-safeDt * (rotDampRate * 1.45));
+
+    // Silk-like dual-stage exponential slerp for ultra-smooth IMAX panning
+    const qAlpha1 = 1.0 - Math.exp(-safeDt * (rotDampRate * 1.35));
     const qAlpha2 = 1.0 - Math.exp(-safeDt * rotDampRate);
-    gyroMidQuat.slerp(dummyLookObj.quaternion, qAlpha1);
+    gyroMidQuat.slerp(_targetQuat, qAlpha1);
     gyroQuat.slerp(gyroMidQuat, qAlpha2);
     camera.quaternion.copy(gyroQuat);
 
@@ -471,19 +473,20 @@ export function createCameraDirector({
     const splineT = Math.min(0.96, 0.08 + uUnclamped * 0.62 + extraSec * 0.032);
     paperEverestSpline.getPointAt(splineT, tmpV1);
 
-    const swayPhase = uUnclamped * Math.PI * 2.4 + extraSec * 0.46;
-    const calmSwayX = Math.sin(swayPhase) * (2.65 - portraitT * 0.85) * (1.0 - soarT * 0.52);
+    // Calm silk-glide path (55% less lateral sway -> zero dizziness!)
+    const swayPhase = uUnclamped * Math.PI * 1.45 + extraSec * 0.34;
+    const calmSwayX = Math.sin(swayPhase) * (1.25 - portraitT * 0.42) * (1.0 - soarT * 0.55);
     const stormSpiralX =
-      Math.sin(soarT * Math.PI * 1.25 + (extraSec + overU * 8.0) * 0.48) *
-      (1.8 + soarT * 1.15) *
+      Math.sin(soarT * Math.PI * 0.85 + (extraSec + overU * 8.0) * 0.34) *
+      (0.85 + soarT * 0.55) *
       soarT;
 
-    const calmBobY = Math.sin(uUnclamped * Math.PI * 3.6 + extraSec * 1.0) * 0.36 * (1.0 - soarT * 0.68);
-    const stormClimbY = Math.pow(soarT, 1.48) * 22.0 + (extraSec + overU * 10.6) * 2.5;
+    const calmBobY = Math.sin(uUnclamped * Math.PI * 2.2 + extraSec * 0.8) * 0.22 * (1.0 - soarT * 0.68);
+    const stormClimbY = Math.pow(soarT, 1.48) * 20.0 + (extraSec + overU * 10.6) * 2.4;
 
     outVec.set(
       tmpV1.x + calmSwayX + stormSpiralX,
-      tmpV1.y + 1.55 + calmBobY + stormClimbY,
+      tmpV1.y + 1.45 + calmBobY + stormClimbY,
       tmpV1.z
     );
     return outVec;
@@ -525,30 +528,30 @@ export function createCameraDirector({
     }
 
     const sideSweep =
-      Math.cos(u * Math.PI * 1.9 + extra * 0.36) *
-      (1.65 - portraitT * 0.48) *
-      (1.0 - soarT * 0.58);
-    const trailBack = 4.65 + portraitT * 1.45 + soarT * 4.0 + extra * 0.42;
-    const camElevOffset = 0.88 - soarT * 2.15 - extra * 0.24 + Math.sin(t * 0.8) * 0.10;
+      Math.cos(u * Math.PI * 1.2 + extra * 0.28) *
+      (0.72 - portraitT * 0.24) *
+      (1.0 - soarT * 0.60);
+    const trailBack = 4.95 + portraitT * 1.45 + soarT * 3.6 + extra * 0.38;
+    const camElevOffset = 0.96 - soarT * 1.65 - extra * 0.20 + Math.sin(t * 0.65) * 0.06;
 
     paperCamPos.set(
-      paperWorldPos.x * (0.74 - soarT * 0.20) + sideSweep + state.smoothMouseX * 0.50,
-      Math.max(19.5, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.25),
+      paperWorldPos.x * (0.82 - soarT * 0.16) + sideSweep + state.smoothMouseX * 0.35,
+      Math.max(24.0, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.20),
       paperWorldPos.z + trailBack
     );
 
     paperCamLook.set(
-      paperWorldPos.x * 0.90 + (paperLookPos.x - paperWorldPos.x) * 1.15,
-      paperWorldPos.y + 0.10 + soarT * 0.55 + extra * 0.18,
-      paperWorldPos.z - 2.2 * (1.0 - soarT * 0.35)
+      paperWorldPos.x * 0.92 + (paperLookPos.x - paperWorldPos.x) * 1.05,
+      paperWorldPos.y + 0.08 + soarT * 0.45 + extra * 0.15,
+      paperWorldPos.z - 2.4 * (1.0 - soarT * 0.30)
     );
 
-    const targetFov = getResponsiveFov(38.0 + soarT * 6.5);
+    const targetFov = getResponsiveFov(38.0 + soarT * 4.5);
     if (u <= 0.004) {
       resetGyroDynamics(paperCamPos, paperCamLook, targetFov, 0.0);
     } else {
-      if (blizzardIn > 0.22) {
-        cameraTrauma = Math.max(cameraTrauma, blizzardIn * 0.28);
+      if (blizzardIn > 0.28) {
+        cameraTrauma = Math.max(cameraTrauma, blizzardIn * 0.11);
       }
       applyGyroCameraRig({
         dt: safeDt,
@@ -556,12 +559,12 @@ export function createCameraDirector({
         targetPos: paperCamPos,
         targetLook: paperCamLook,
         targetFov,
-        targetRoll: -smoothPaperRoll * 0.055,
-        posSmoothTime: 0.48,
-        lookSmoothTime: 0.36,
-        rotDampRate: 5.0,
-        fovSmoothTime: 0.56,
-        floatAmp: 0.08
+        targetRoll: -smoothPaperRoll * 0.022,
+        posSmoothTime: 0.72,
+        lookSmoothTime: 0.56,
+        rotDampRate: 3.4,
+        fovSmoothTime: 0.85,
+        floatAmp: 0.04
       });
     }
 
@@ -725,7 +728,7 @@ export function createCameraDirector({
       );
       goalFov = 38.0 - s2 * 2.0;
     } else if (u < 0.495) {
-      // STAGE 3: HOLLYWOOD IMAX CLOUD-BREACH ASCENT & STRATOSPHERE -> SPACE BREAKOUT
+      // STAGE 3: ULTRA-SMOOTH HOLLYWOOD CLOUD-BREACH ASCENT (GENTLE 24° ARC — ZERO SPIN!)
       takeoffStage = 'fso_uplink_ascent';
       const rawU3 = clamp01((u - 0.310) / 0.185);
       const s3 = speedRampUplink(rawU3);
@@ -743,48 +746,50 @@ export function createCameraDirector({
       const beamZ =
         FSO_ANCHORS.OPT_EMITTER_POS.z * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.z * s3;
 
-      // Continues smoothly from spiralAng = 0.34 leftward without reversing direction!
-      const spiralAng = 0.34 - s3 * 1.18;
+      // Ultra-gentle 24° drift (0.34 -> -0.08) instead of a dizzying whip spiral!
+      const spiralAng = 0.34 - s3 * 0.42;
       const orbitRad =
-        18.2 - inCloudTransit * 5.2 + (1.0 - surgeBell) * 4.8 + portraitT * 6.8;
+        21.5 - inCloudTransit * 3.0 + (1.0 - surgeBell) * 3.5 + portraitT * 6.8;
 
-      const lowHeroDip = Math.sin(clamp01(rawU3 / 0.55) * Math.PI) * 5.5;
+      const lowHeroDip = Math.sin(clamp01(rawU3 / 0.55) * Math.PI) * 3.8;
       goalCamPos.set(
         beamX + Math.sin(spiralAng) * orbitRad,
-        beamY + 4.2 - lowHeroDip - surgeBell * 5.2 - s3 * 2.0,
+        beamY + 4.0 - lowHeroDip - surgeBell * 3.6 - s3 * 1.5,
         beamZ + Math.cos(spiralAng) * orbitRad
       );
       goalLookPos.set(
-        beamX - s3 * 1.5,
-        beamY + (1.0 - s3) * 14.5 + surgeBell * 15.0,
+        beamX - s3 * 1.2,
+        beamY + (1.0 - s3) * 12.5 + surgeBell * 11.0,
         beamZ
       );
 
-      goalFov = 36.0 + s3 * 4.5 + surgeBell * 7.5 + inCloudTransit * 6.0;
-      camRollGoal = surgeBell * 0.045 + inCloudTransit * 0.032;
-      cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.28 + inCloudTransit * 0.36);
+      goalFov = 36.5 + s3 * 3.2 + surgeBell * 3.8 + inCloudTransit * 2.8;
+      camRollGoal = surgeBell * 0.012;
+      cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.11 + inCloudTransit * 0.14);
     } else if (u < 0.780) {
-      // STAGE 4: 360° IMAX WIDE-ANGLE ORBITAL PANORAMA
+      // STAGE 4: ULTRA-SMOOTH HARD SCI-FI ORBITAL GLIDE (SLOW 92° ARC — ZERO DIZZINESS!)
+      // Keeps TDRS, Space Data Center, Laser Links & Curved Earth 8K majestically framed!
       takeoffStage = 'oisl_datacenter';
       const rawS4 = clamp01((u - 0.495) / 0.285);
       const s4 = smoother01(rawS4);
 
-      const wideBell = Math.pow(Math.sin(s4 * Math.PI), 0.85);
-      const arriveDc = smoother01((s4 - 0.62) / 0.38);
+      const wideBell = Math.pow(Math.sin(s4 * Math.PI), 0.90);
+      const arriveDc = smoother01((s4 - 0.48) / 0.52);
 
-      const orbitAng = -0.84 + s4 * Math.PI * 2.0;
+      // Slow, stately 92° observational arc (~8.5°/sec) instead of nauseating 360° whip spin!
+      const orbitAng = -0.08 + s4 * 1.62;
       const orbitRad =
-        44.0 * (1.0 - arriveDc) + 32.0 * arriveDc + wideBell * 44.0 + portraitT * 14.0;
+        42.0 * (1.0 - arriveDc) + 34.0 * arriveDc + wideBell * 16.0 + portraitT * 12.0;
 
       const focusX =
-        4.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.x - 1.5) * arriveDc;
+        8.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.x - 1.5) * arriveDc;
       const focusY =
-        156.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.y - 1.0) * arriveDc;
+        158.0 * (1.0 - arriveDc) + (FSO_ANCHORS.DATA_CENTER_POS.y - 1.5) * arriveDc;
       const focusZ =
         117.0 * (1.0 - arriveDc) + FSO_ANCHORS.DATA_CENTER_POS.z * arriveDc;
 
-      const elevWave = 14.0 + wideBell * 16.0 + Math.sin(s4 * Math.PI * 2.0) * 6.5;
-      const stage5ElevMatch = 17.2;
+      const elevWave = 14.5 + wideBell * 5.2;
+      const stage5ElevMatch = 16.8;
 
       goalCamPos.set(
         focusX + Math.sin(orbitAng) * orbitRad,
@@ -792,13 +797,13 @@ export function createCameraDirector({
         focusZ + Math.cos(orbitAng) * orbitRad
       );
       goalLookPos.set(
-        focusX - wideBell * 4.0,
-        focusY - wideBell * 5.0,
-        focusZ - wideBell * 4.0
+        focusX - wideBell * 2.0,
+        focusY - wideBell * 4.5,
+        focusZ - wideBell * 2.0
       );
 
-      goalFov = 39.0 + wideBell * 7.0 + arriveDc * 3.5;
-      camRollGoal = -Math.sin(s4 * Math.PI) * 0.028;
+      goalFov = 39.5 + wideBell * 3.8 + arriveDc * 1.8;
+      camRollGoal = -Math.sin(s4 * Math.PI) * 0.010;
     } else {
       // STAGE 5: ZERO-CLIP GRAZING 29.25° ORBITAL RETURN LAUNCH
       takeoffStage = wEntry > 0.15 ? 'exosphere_entry' : 'volumetric_return_plunge';
@@ -818,9 +823,9 @@ export function createCameraDirector({
         .copy(droneWorldPos)
         .addScaledVector(diveTangent, 14.0 + s5 * 14.0);
 
-      const launchFovPulse = Math.sin(s5 * Math.PI) * 6.5;
-      goalFov = 42.5 - s5 * 1.5 + launchFovPulse;
-      camRollGoal = -Math.sin(s5 * Math.PI) * 0.028;
+      const launchFovPulse = Math.sin(s5 * Math.PI) * 3.2;
+      goalFov = 41.5 - s5 * 0.8 + launchFovPulse;
+      camRollGoal = -Math.sin(s5 * Math.PI) * 0.010;
 
       if (wEntry > 0.001) {
         evalGrazingDescentPoint(ATMO_HANDOFF_S, droneAnchorTarget);
@@ -853,11 +858,11 @@ export function createCameraDirector({
         targetLook: goalLookPos,
         targetFov,
         targetRoll: camRollGoal,
-        posSmoothTime: isUplink ? 0.36 : isOrbit360 ? 0.64 : 0.52,
-        lookSmoothTime: isUplink ? 0.30 : isOrbit360 ? 0.54 : 0.44,
-        rotDampRate: isUplink ? 6.2 : isOrbit360 ? 4.3 : 4.9,
-        fovSmoothTime: isUplink ? 0.42 : 0.58,
-        floatAmp: isOrbit360 ? 0.20 : 0.11
+        posSmoothTime: isUplink ? 0.68 : isOrbit360 ? 0.96 : 0.82,
+        lookSmoothTime: isUplink ? 0.58 : isOrbit360 ? 0.84 : 0.72,
+        rotDampRate: isUplink ? 3.5 : isOrbit360 ? 2.5 : 3.0,
+        fovSmoothTime: isUplink ? 0.78 : 0.95,
+        floatAmp: isOrbit360 ? 0.08 : 0.05
       });
     }
 
@@ -1019,23 +1024,24 @@ export function createCameraDirector({
       const pFrac = clamp01(pC / IMPACT_PROGRESS_P);
       const impactLevelBlend = smoother01((pC - 0.600) / 0.114);
 
-      const sweepArc = Math.sin(pFrac * Math.PI * 2.5) * (1.0 - impactLevelBlend * 0.85);
-      const chaseBack = 14.4 + portraitT * 2.8;
+      // Silky single-wave descent arc (half the oscillation frequency -> zero dizziness!)
+      const sweepArc = Math.sin(pFrac * Math.PI * 1.25) * (1.0 - impactLevelBlend * 0.88);
+      const chaseBack = 14.6 + portraitT * 2.8;
 
       tmpV1
         .copy(droneWorldPos)
         .addScaledVector(GRAZING_BEAM_DIR, -chaseBack)
-        .add(new THREE.Vector3(0.0, 2.0 + Math.cos(pFrac * Math.PI * 2.2) * 0.45, 0.0));
-      tmpV1.x += (sweepArc * (2.2 - portraitT * 0.8) + state.smoothMouseX * 0.72) * breathRamp;
-      tmpV1.y += -state.smoothMouseY * 0.38 * breathRamp;
+        .add(new THREE.Vector3(0.0, 2.0 + Math.cos(pFrac * Math.PI * 1.1) * 0.25, 0.0));
+      tmpV1.x += (sweepArc * (1.05 - portraitT * 0.45) + state.smoothMouseX * 0.55) * breathRamp;
+      tmpV1.y += -state.smoothMouseY * 0.30 * breathRamp;
 
       tmpV2.copy(droneWorldPos).addScaledVector(GRAZING_BEAM_DIR, 22.0);
 
       if (impactLevelBlend > 0.001) {
         tmpV3.set(
-          -1.2 * (1.0 - portraitT * 0.45) * (1.0 - impactLevelBlend * 0.5) +
-            state.smoothMouseX * 0.65,
-          16.4 - state.smoothMouseY * 0.35,
+          -0.9 * (1.0 - portraitT * 0.45) * (1.0 - impactLevelBlend * 0.5) +
+            state.smoothMouseX * 0.55,
+          16.2 - state.smoothMouseY * 0.30,
           -127.0 + portraitT * 2.5
         );
         tmpV4.copy(DIAMOND_ANCHOR);
@@ -1043,8 +1049,8 @@ export function createCameraDirector({
         tmpV2.lerp(tmpV4, impactLevelBlend);
       }
 
-      baseGoalFov = 41.0 + mesospherePlasma * 3.8 + tropoCloudShock * 7.5 - impactLevelBlend * 3.0;
-      camRollTarget = -sweepArc * 0.020 - tropoCloudShock * 0.032;
+      baseGoalFov = 40.5 + mesospherePlasma * 2.0 + tropoCloudShock * 3.4 - impactLevelBlend * 2.2;
+      camRollTarget = -sweepArc * 0.008 - tropoCloudShock * 0.010;
 
       const fuseShrink = sineInOut01((pC - 0.688) / 0.022);
       droneScaleTarget = 1.0 * (1.0 - fuseShrink);
@@ -1052,14 +1058,14 @@ export function createCameraDirector({
       if (pC >= IMPACT_PROGRESS_P && !state.impactTriggered) {
         state.impactTriggered = true;
         state.impactShock = 0.001;
-        addCameraTrauma(0.76);
+        addCameraTrauma(0.28);
         if (typeof onHeartImpact === 'function') onHeartImpact();
       }
       if (mesospherePlasma > 0.15) {
-        cameraTrauma = Math.max(cameraTrauma, mesospherePlasma * 0.40);
+        cameraTrauma = Math.max(cameraTrauma, mesospherePlasma * 0.15);
       }
       if (tropoCloudShock > 0.12) {
-        cameraTrauma = Math.max(cameraTrauma, tropoCloudShock * 0.42);
+        cameraTrauma = Math.max(cameraTrauma, tropoCloudShock * 0.16);
       }
     } else {
       droneScaleTarget = 0.0;
@@ -1067,12 +1073,12 @@ export function createCameraDirector({
         sineInOut01((pC - 0.714) / 0.048) * (1.0 - sineInOut01((pC - 0.870) / 0.065));
       const portalT = smoother01((pC - 0.825) / 0.175);
 
-      const diamondOrbitX = Math.sin(t * 0.58) * (1.25 - portraitT * 0.45) * macroEnv;
-      const diamondOrbitY = Math.cos(t * 0.46) * 0.42 * macroEnv;
+      const diamondOrbitX = Math.sin(t * 0.36) * (0.95 - portraitT * 0.35) * macroEnv;
+      const diamondOrbitY = Math.cos(t * 0.28) * 0.28 * macroEnv;
 
       tmpV1.set(
-        diamondOrbitX + state.smoothMouseX * 0.70,
-        15.2 * (1.0 - portalT) + 11.4 * portalT + diamondOrbitY - state.smoothMouseY * 0.38,
+        diamondOrbitX + state.smoothMouseX * 0.55,
+        15.2 * (1.0 - portalT) + 11.4 * portalT + diamondOrbitY - state.smoothMouseY * 0.30,
         -132.5 * (1.0 - portalT) + -182.0 * portalT
       );
       tmpV2.set(
@@ -1080,7 +1086,7 @@ export function createCameraDirector({
         14.2 * (1.0 - portalT) + 11.2 * portalT,
         -148.0 * (1.0 - portalT) + -204.0 * portalT
       );
-      baseGoalFov = 38.0 - macroEnv * 3.5 + portalT * 4.5;
+      baseGoalFov = 38.0 - macroEnv * 2.5 + portalT * 4.0;
     }
 
     let impactFovBreath = 0.0;
@@ -1096,7 +1102,7 @@ export function createCameraDirector({
         const decay = Math.pow(1.0 - s, 1.75);
         state.impactPulse = attack * decay;
         state.cutFlash = Math.sin(Math.min(1, s / 0.32) * Math.PI) * 0.26 * (1.0 - s);
-        impactFovBreath = Math.sin(s * Math.PI) * (1.0 - s) * 1.8;
+        impactFovBreath = Math.sin(s * Math.PI) * (1.0 - s) * 1.1;
       }
     } else {
       state.impactPulse = Math.max(0, state.impactPulse - dt * 2.2);
@@ -1112,11 +1118,11 @@ export function createCameraDirector({
       targetLook: tmpV2,
       targetFov: goalFov,
       targetRoll: camRollTarget,
-      posSmoothTime: 0.46 + portalCalm * 0.14,
-      lookSmoothTime: 0.40 + portalCalm * 0.12,
-      rotDampRate: 5.0 - portalCalm * 0.6,
-      fovSmoothTime: 0.50,
-      floatAmp: 0.09 * (1.0 - portalCalm * 0.70)
+      posSmoothTime: 0.76 + portalCalm * 0.22,
+      lookSmoothTime: 0.66 + portalCalm * 0.18,
+      rotDampRate: 3.1 - portalCalm * 0.5,
+      fovSmoothTime: 0.82,
+      floatAmp: 0.05 * (1.0 - portalCalm * 0.75)
     });
 
     const keepBeamMounted = pC < 0.74;
