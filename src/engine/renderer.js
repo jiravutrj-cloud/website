@@ -1011,6 +1011,22 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         }
       }
     } else {
+      try {
+        const directRes = renderer.render(scene, camera);
+        if (directRes && typeof directRes.catch === 'function') {
+          directRes.catch(handleAsyncDirectErr);
+        }
+      } catch (directErr) {
+        handleAsyncDirectErr(directErr);
+      }
+    }
+
+    const rInfo = renderer.info && renderer.info.render;
+    const drawCalls = rInfo ? rInfo.calls || 0 : 0;
+    const triangles = rInfo ? rInfo.triangles || 0 : 0;
+    perfTracker.endFrame(frameDeltaMs, drawCalls, triangles, performance.now());
+  }
+
   /**
    * Pre-compiles ALL scene pipelines & WGSL shaders during the GO Gate
    * — including initially hidden Space, Laser, Cloud-Breach & Diamond Heart groups —
