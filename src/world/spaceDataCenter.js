@@ -80,8 +80,8 @@ const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 //   • Floats 20.5m off the front-right sunlit flank of Space Data Center
 //   • Framed comfortably inside 16:9 viewport (helmet never clipped at top edge)
 //   • > 11.8m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
-const ASTRONAUT_BASE_POS = new THREE.Vector3(39.4, 168.4, 130.8);
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 166.2, 121.8);
+const ASTRONAUT_BASE_POS = new THREE.Vector3(41.2, 165.4, 132.4);
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(33.2, 164.8, 122.4);
 
 const ORBITAL_EARTH_SUN_DIR = UNIFIED_SUN_DIR.clone();
 
@@ -2637,14 +2637,14 @@ export function createSpaceDataCenter({
     map: glowTex,
     color: 0xbae6fd,
     transparent: true,
-    opacity: 0.08,
+    opacity: 0.06,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     fog: false
   });
   const astrRimHalo = new THREE.Sprite(astrRimHaloMat);
   astrRimHalo.position.set(0, 0.10 * astronautSize, 0);
-  astrRimHalo.scale.setScalar(astronautSize * 1.22);
+  astrRimHalo.scale.setScalar(astronautSize * 1.15);
   astrRimHalo.renderOrder = 4;
   astronautPivot.add(astrRimHalo);
 
@@ -3442,7 +3442,7 @@ export function createSpaceDataCenter({
       for (let i = 0; i < astrLampSprites.length; i++) {
         astrLampSprites[i].mat.opacity = lampPulse * sReveal;
       }
-      astrRimHaloMat.opacity = 0.08 * sReveal;
+      astrRimHaloMat.opacity = 0.06 * sReveal;
 
       relay1Mount.rotation.y = t * 0.14;
       relay2Mount.rotation.y = -t * 0.12;
