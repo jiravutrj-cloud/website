@@ -125,14 +125,16 @@ export function createHimalayanEnvMap() {
   cv.height = h;
   const ctx = cv.getContext('2d');
 
+  // Upper hemisphere: deep zenith sky -> bright alpine horizon
+  // Lower hemisphere: luminous sunlit snowfield / Earthshine bounce (prevents pitch-black undersides)
   const bg = ctx.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0.00, '#061128');
-  bg.addColorStop(0.26, '#183768');
-  bg.addColorStop(0.45, '#5b7ea8');
-  bg.addColorStop(0.51, '#98b4d0');
-  bg.addColorStop(0.60, '#4a688f');
-  bg.addColorStop(0.80, '#223856');
-  bg.addColorStop(1.00, '#0f1c30');
+  bg.addColorStop(0.24, '#1b3d72');
+  bg.addColorStop(0.44, '#6d95c2');
+  bg.addColorStop(0.51, '#c8ddf2');
+  bg.addColorStop(0.62, '#a7c3df');
+  bg.addColorStop(0.80, '#85a6ca');
+  bg.addColorStop(1.00, '#6a8cb5');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
@@ -158,17 +160,18 @@ export function createHimalayanEnvMap() {
 
   const oppPx = ((sunU + 0.5) % 1.0) * w;
   const oppGlow = ctx.createRadialGradient(oppPx, h * 0.44, 16, oppPx, h * 0.44, 280);
-  oppGlow.addColorStop(0.0, 'rgba(130, 184, 242, 0.36)');
+  oppGlow.addColorStop(0.0, 'rgba(164, 206, 248, 0.44)');
   oppGlow.addColorStop(1.0, 'rgba(24, 55, 104, 0.0)');
   ctx.fillStyle = oppGlow;
   ctx.fillRect(0, 0, w, h);
 
-  const snowBounce = ctx.createLinearGradient(0, h * 0.56, 0, h);
-  snowBounce.addColorStop(0.0, 'rgba(156, 198, 238, 0.44)');
-  snowBounce.addColorStop(0.5, 'rgba(84, 128, 178, 0.24)');
-  snowBounce.addColorStop(1.0, 'rgba(18, 34, 58, 0.0)');
+  // Strong upward alpine snow-albedo bounce light illuminating dish undersides & steel catwalks
+  const snowBounce = ctx.createLinearGradient(0, h * 0.52, 0, h);
+  snowBounce.addColorStop(0.0, 'rgba(222, 238, 255, 0.62)');
+  snowBounce.addColorStop(0.45, 'rgba(176, 208, 238, 0.44)');
+  snowBounce.addColorStop(1.0, 'rgba(128, 164, 204, 0.28)');
   ctx.fillStyle = snowBounce;
-  ctx.fillRect(0, h * 0.56, w, h * 0.44);
+  ctx.fillRect(0, h * 0.52, w, h * 0.48);
 
   const tex = new THREE.CanvasTexture(cv);
   tex.mapping = THREE.EquirectangularReflectionMapping;
