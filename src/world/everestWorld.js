@@ -189,6 +189,83 @@ function createCloudBillowTex() {
 }
 
 /**
+ * Tileable periodic 2D value noise so repeated Himalayan rock & snow micro-detail
+ * maps wrap cleanly across the 224x224 massif without visible UV tile seams.
+ */
+function tileableAlpineNoise2D(u, v, period, seed = 0.0) {
+  const x = u * period;
+  const y = v * period;
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3.0 - 2.0 * fx);
+  const uy = fy * fy * (3.0 - 2.0 * fy);
+  const x0 = ((ix % period) + period) % period;
+  const x1 = (x0 + 1) % period;
+  const y0 = ((iy % period) + period) % period;
+  const y1 = (y0 + 1) % period;
+  const a = hash2D(x0 + seed * 17.3, y0 + seed * 31.7);
+  const b = hash2D(x1 + seed * 17.3, y0 + seed * 31.7);
+  const c = hash2D(x0 + seed * 17.3, y1 + seed * 31.7);
+  const d = hash2D(x1 + seed * 17.3, y1 + seed * 31.7);
+  return a + (b - a) * ux + (c - a) * uy * (1.0 - ux) + (d - b) * ux * uy;
+}
+
+/**
+ * Seamless 3-channel Alpine Micro-Detail Map for Everest granite cliffs & snow:
+ *   • R = Wind-carved snow sastrugi / sharp micro-ridges (ridgeTex)
+ *   • G = Fractured Himalayan granite mineral grain (rockGrain)
+ *   • B = Crevice micro ambient occlusion (microAo)
+ */
+function createAlpineMicroDetailTex(size = 256) {
+  const s = Math.max(64, size | 0);
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(s, s);
+  const d = img.data;
+
+  for (let py = 0; py < s; py++) {
+    const v = py / s;
+    for (let px = 0; px < s; px++) {
+      const u = px / s;
+
+      // R: Anisotropic wind-swept snow sastrugi ridges
+      const r1 = 1.0 - Math.abs(tileableAlpineNoise2D(u, v, 6, 1.1) * 2.0 - 1.0);
+      const r2 = 1.0 - Math.abs(tileableAlpineNoise2D(u, v, 14, 2.7) * 2.0 - 1.0);
+      const r3 = tileableAlpineNoise2D(u, v, 28, 4.3);
+      const ridgeVal = clamp01(Math.pow(r1, 1.45) * 0.52 + Math.pow(r2, 1.35) * 0.34 + r3 * 0.14);
+
+      // G: Multi-frequency fractured granite grain
+      const g1 = tileableAlpineNoise2D(u, v, 8, 5.9);
+      const g2 = tileableAlpineNoise2D(u, v, 18, 7.4);
+      const g3 = tileableAlpineNoise2D(u, v, 38, 9.2);
+      const rockVal = clamp01(g1 * 0.45 + g2 * 0.35 + g3 * 0.20);
+
+      // B: Micro ambient occlusion accentuating crevices & rocky ledges
+      const microAo = clamp01(0.32 + ridgeVal * 0.40 + rockVal * 0.28);
+
+      const idx = (py * s + px) * 4;
+      d[idx] = Math.round(ridgeVal * 255);
+      d[idx + 1] = Math.round(rockVal * 255);
+      d[idx + 2] = Math.round(microAo * 255);
+      d[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Loads BOTH real Mount Everest satellite imagery (Esri World Imagery) AND
  * real elevation data (AWS Terrarium DEM, 27.9881°N 86.9250°E, zoom 12 2x2)
  * in parallel before the AAA Pre-Load Lock unlocks the GO button.
