@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:12';
+const BUILD_TAG = 'BUILD 20:13';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-1110${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-1155${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1584,12 +1584,12 @@ function stepFrameInner(nowMs) {
 
     const takeoffData = camDir.updateTakeoffFrame(uOrb, t, dt);
 
-    // Dynamic IMAX Aspect Ratio Shift: opens letterbox wide into full frame during Space Breakout & 360° Earth!
-    const openImaxNow = uOrb >= 0.44 && uOrb <= 0.94;
+    // Dynamic IMAX Aspect Ratio Shift: opens letterbox wide during Space Breakout & 22s 360° Earth!
+    const openImaxNow = uOrb >= 0.34 && uOrb <= 0.95;
     syncLetterbox(true, openImaxNow);
 
-    // Trigger Unified Keynote 2027 Narration smoothly as camera reaches Orbital 360° Panorama
-    if (uOrb >= 0.50 && !unifiedNarrationStarted) {
+    // Trigger Unified Keynote 2027 Narration smoothly as camera opens into the 22s Orbital 360° Vista
+    if (uOrb >= 0.39 && !unifiedNarrationStarted) {
       unifiedNarrationStarted = true;
       unifiedStartTimeSec = t;
       if (audio && state.audioOn) {
@@ -1597,16 +1597,16 @@ function stepFrameInner(nowMs) {
       }
     }
 
-    // Interstellar Vacuum Silence Low-Pass Sweep right as camera breaks into pitch-black LEO vacuum
+    // Interstellar Vacuum Silence Low-Pass Sweep at Space Breakout & Breath Stillness Hold
     if (audio && state.audioOn) {
       const vacPulse =
-        smoother01Local((uOrb - 0.445) / 0.032) * (1.0 - smoother01Local((uOrb - 0.488) / 0.042));
+        smoother01Local((uOrb - 0.340) / 0.026) * (1.0 - smoother01Local((uOrb - 0.376) / 0.036));
       const holdHush =
-        smoother01Local((uOrb - 0.750) / 0.030) * (1.0 - smoother01Local((uOrb - 0.816) / 0.012));
+        smoother01Local((uOrb - 0.788) / 0.028) * (1.0 - smoother01Local((uOrb - 0.850) / 0.010));
       audio.setVacuumSilenceFactor(Math.max(vacPulse * 0.92, holdHush * 0.58));
       audio.updateOrbitalLaunchAudio(takeoffData);
 
-      // Epic Sub-Bass Drop right as the Space Data Center fires after the stillness breath!
+      // Epic Sub-Bass Drop right as the Space Data Center fires after the 3.6s stillness breath!
       if ((takeoffData.returnBeamPower || 0) > 0.20 && !returnLaserBoomTriggered) {
         returnLaserBoomTriggered = true;
         if (typeof audio.playOgsIgnitionSubSfx === 'function') {
@@ -1655,15 +1655,30 @@ function stepFrameInner(nowMs) {
 
     const sunGlareNow = spaceDc.getSunGlare ? spaceDc.getSunGlare() : 0.0;
     const altKmOrb =
-      uOrb < 0.31
+      uOrb < 0.24
         ? 8.8
-        : uOrb < 0.50
-          ? 8.8 + smoother01Local((uOrb - 0.31) / 0.19) * 540.0
+        : uOrb < 0.38
+          ? 8.8 + smoother01Local((uOrb - 0.24) / 0.14) * 540.0
           : 550.0;
     const altStr = altKmOrb >= 100 ? `LEO ${Math.round(altKmOrb)} KM` : `ALT ${altKmOrb.toFixed(1)} KM`;
     if (altStr !== uiCache.alt && domCache.altReadout) {
       uiCache.alt = altStr;
       domCache.altReadout.textContent = altStr;
+    }
+
+    const stageLens =
+      takeoffData.takeoffStage === 'fso_uplink_ascent'
+        ? 'IMAX 1,550 nm UPLINK'
+        : takeoffData.takeoffStage === 'oisl_datacenter'
+          ? 'ORBITAL 360° PANORAMA'
+          : takeoffData.takeoffStage === 'orbital_breath_hold'
+            ? 'ZERO-G LOCK • STANDBY'
+            : takeoffData.takeoffStage === 'volumetric_return_plunge'
+              ? '1,550 nm LASER IGNITION'
+              : 'OGS TELECOM';
+    if (stageLens !== uiCache.lens && domCache.lensReadout) {
+      uiCache.lens = stageLens;
+      domCache.lensReadout.textContent = stageLens;
     }
 
     const stageLens =
@@ -1698,10 +1713,10 @@ function stepFrameInner(nowMs) {
     rtRenderParams.timeSec = t;
     engine.renderFrame(rtRenderParams);
 
-    // Smooth sunlit cloud fade-in (1.45s) revealing the Fiber Backbone & OGS Dome scene
+    // Smooth sunlit cloud fade-in (1.45s) revealing the OGS Dome scene
     // + Smooth obsidian-sapphire cinema fade-out at end of Orbital Laser before ORGAN CLOUD 2.0!
     const domeFadeInVeil = 1.0 - smoother01Local(state.takeoffElapsed / ORBITAL_DOME_FADEIN_SEC);
-    const orbitalToAtmoFadeOut = smoother01Local((uOrb - 0.945) / 0.055);
+    const orbitalToAtmoFadeOut = smoother01Local((uOrb - 0.955) / 0.045);
     applyPostDomOverlays(
       0.08 * (1.0 - takeoffData.cameraSpaceMode) * (1.0 - domeFadeInVeil),
       domeFadeInVeil,
