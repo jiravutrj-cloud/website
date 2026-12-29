@@ -55,8 +55,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:03) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-0600" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:04) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-0710" />
 
   <!-- 5. Critical Inline Layout, IMAX Letterbox, Apple VisionOS Liquid-Glass Portals & Mobile Safety -->
   <style>
@@ -752,7 +752,7 @@
       <!-- Visitor Counter & Build Footer -->
       <div class="flex items-center justify-between px-2 pt-2 text-[10px] font-mono-clean text-slate-500 border-t border-slate-200/80">
         <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" class="text-slate-700">...</strong></span>
-        <span>BUILD 20:03</span>
+        <span>BUILD 20:04</span>
       </div>
     </div>
   </div>
@@ -903,7 +903,7 @@
   <!-- 17. Pre-Boot Runtime Flags, Exact Case-Sensitive Asset Manifest & Live Error Guard -->
   <script>
     (function () {
-      var CACHE_VER = '20261229-0600';
+      var CACHE_VER = '20261229-0710';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -913,7 +913,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-imax-earth-visionos';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:03';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:04';
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
@@ -990,10 +990,17 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:03 | pre-boot error] ' +
+            '[BUILD 20:04 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
+        }
+      });
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
+          var msg = (ev.reason && ev.reason.message) || String(ev.reason);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:04 | pre-boot promise] ' + msg);
         }
       });
 
@@ -1019,7 +1026,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:03 | watchdog] ' +
+            '[BUILD 20:04 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
