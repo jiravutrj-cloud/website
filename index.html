@@ -5,7 +5,7 @@
     © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:13 (?v=20261229-1155)
+    Build   : BUILD 20:14 (?v=20261229-1230)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -35,8 +35,8 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:13) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1155" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:14) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1230" />
 
   <style>
     /* ======================================================================
@@ -546,9 +546,15 @@
       position: fixed;
       left: 50%;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
-      transform: translateX(-50%) translateY(8px);
+      width: min(92vw, 740px);
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate3d(-50%, 8px, 0);
+      backface-visibility: hidden;
+      will-change: opacity, transform;
       z-index: 46;
-      max-width: min(92vw, 760px);
       padding: 10px 20px;
       border-radius: 16px;
       background: rgba(5, 11, 24, 0.84);
@@ -556,15 +562,15 @@
       color: #f8fafc;
       text-align: center;
       font-size: clamp(12.5px, 1.45vw, 15.5px);
-      line-height: 1.55;
+      line-height: 1.52;
       pointer-events: none;
       opacity: 0;
       contain: layout style paint;
-      transition: opacity 0.32s ease, transform 0.36s var(--lg-smooth), top 0.45s var(--lg-smooth), bottom 0.45s var(--lg-smooth);
+      transition: opacity 0.28s ease, transform 0.34s var(--lg-smooth);
     }
     #cinemaSubtitleBar.visible {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translate3d(-50%, 0, 0);
     }
     /* Lift subtitle safely to top during Ending Portals so it NEVER overlaps cards or heart */
     body.portals-active #cinemaSubtitleBar {
@@ -929,7 +935,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:13</span>
+          <span>BUILD 20:14</span>
         </div>
       </div>
     </div>
@@ -1021,10 +1027,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:13) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:14) -->
   <script>
     (function () {
-      var CACHE_VER = '20261229-1155';
+      var CACHE_VER = '20261229-1230';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1034,7 +1040,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:13';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:14';
       window.__COERJ_MAIN_BOOTED = false;
 
       var proto = String(window.location.protocol || '');
@@ -1114,7 +1120,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:13 | pre-boot error] ' +
+            '[BUILD 20:14 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1124,13 +1130,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:13 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:14 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:13 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:14 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1141,7 +1147,7 @@
       modScript.src = MAIN_URL;
       modScript.onerror = function () {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:13 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
+          '[BUILD 20:14 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
         );
       };
       document.body.appendChild(modScript);
@@ -1150,7 +1156,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:13 | watchdog] ' +
+            '[BUILD 20:14 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
