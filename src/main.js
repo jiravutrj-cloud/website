@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:09 (?v=20261229-0945 — Regent Refractive Liquid Glass UI
- *           + Preserved Large 3D Brilliant-Cut Diamond Heart Sanctuary)
+ * Build   : BUILD 20:17 (?v=20261229-1350 — Added CC-BY-4.0 Attribution for
+ *           "Astronaut by Jungle Jim" + EVA Astronaut Orbital Integration)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -18,14 +18,14 @@
  *           4. Compact Bottom Gliding Refractive Portal Rail (#portalRailWrap)
  *              + Frosted Card leaving the large 3D Diamond Heart unobstructed
  *           5. Bilingual TH/EN Cinema Subtitles (Anti-Overlap), 5-Layer Audio,
- *              Toggleable WebGPU Diagnostics HUD (P / FPS) & Clean Dispose
+ *              CC-BY-4.0 Credits Modal, WebGPU HUD (P / FPS) & Clean Dispose
  * ============================================================================
  */
 
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:16';
+const BUILD_TAG = 'BUILD 20:17';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-1340${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-1350${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1046,11 +1046,18 @@ function openIpCreditsModal() {
               : 'พัฒนาขึ้นเพื่อการเรียนรู้ทางการแพทย์และการสื่อสารสาธารณะด้านการรับบริจาคและปลูกถ่ายอวัยวะ โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์'
           }
         </p>
-        <ul class="m-0 pl-5 space-y-1 text-xs text-sky-100/85">
+        <ul class="m-0 pl-5 space-y-1.5 text-xs text-sky-100/85">
           <li><strong>3D Spacecraft Models:</strong> NASA 3D Resources (TDRS, GOES-R, Landsat 8, Gateway Concept — Public Domain / NASA Media Usage Guidelines)</li>
-          <li><strong>Elevation & Imagery:</strong> AWS Terrain Tiles (Terrarium DEM) &amp; Esri World Imagery</li>
+          <li>
+            ${
+              isEn
+                ? '<strong>3D Astronaut Model:</strong> &ldquo;Astronaut by Jungle Jim&rdquo; by <strong>Jungle Jim</strong> (Sketchfab), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline hover:text-white">Creative Commons Attribution 4.0 (CC BY 4.0)</a> — modified (insignia removed for neutral medical education).'
+                : '<strong>โมเดลนักบินอวกาศ 3 มิติ:</strong> &ldquo;Astronaut by Jungle Jim&rdquo; โดย <strong>Jungle Jim</strong> (Sketchfab) ภายใต้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline hover:text-white">Creative Commons Attribution 4.0 (CC BY 4.0)</a> — ปรับแก้ลบตราเครื่องหมายเพื่อใช้ในการศึกษาทางการแพทย์'
+            }
+          </li>
+          <li><strong>Elevation &amp; Imagery:</strong> AWS Terrain Tiles (Terrarium DEM) &amp; Esri World Imagery</li>
           <li><strong>WebGPU Engine:</strong> Three.js r172 WebGPURenderer + TSL Shaders</li>
-          <li><strong>Audio & Narration:</strong> Master IMAX Ambient Score &amp; 24kHz Bilingual AI Narration</li>
+          <li><strong>Audio &amp; Narration:</strong> Master IMAX Ambient Score &amp; 24kHz Bilingual AI Narration</li>
         </ul>
       </div>
 
@@ -1600,7 +1607,7 @@ function stepFrameInner(nowMs) {
   }
 
   // --------------------------------------------------------------------------
-  // PHASE 2: 38.0s PURE 1,550 nm FSO SPACE TELECOM, CLOUD-BREACH & 360° ORBIT
+  // PHASE 2: 52.0s PURE 1,550 nm FSO SPACE TELECOM, CLOUD-BREACH & 360° ORBIT
   // --------------------------------------------------------------------------
   if (state.phase === 'orbital_takeoff') {
     state.takeoffElapsed += dt;
