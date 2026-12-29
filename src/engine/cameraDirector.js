@@ -490,19 +490,20 @@ export function createCameraDirector({
     const uUnclamped = Math.max(0.0, Math.min(1.08, Number(uVal) || 0.0));
     const uC = clamp01(uUnclamped);
     const overU = Math.max(0.0, uUnclamped - 1.0);
-    const soarT = smoother01((uC - 0.56) / 0.42);
-    const splineT = Math.min(0.96, 0.08 + uUnclamped * 0.62 + extraSec * 0.032);
+    const soarT = smoother01((uC - 0.62) / 0.38);
+    const splineT = Math.min(0.96, 0.08 + uUnclamped * 0.64 + extraSec * 0.030);
     paperEverestSpline.getPointAt(splineT, tmpV1);
 
     const swayPhase = uUnclamped * Math.PI * 1.45 + extraSec * 0.34;
     const calmSwayX = Math.sin(swayPhase) * (1.25 - portraitT * 0.42) * (1.0 - soarT * 0.55);
     const stormSpiralX =
       Math.sin(soarT * Math.PI * 0.85 + (extraSec + overU * 8.0) * 0.34) *
-      (0.85 + soarT * 0.55) *
+      (0.75 + soarT * 0.45) *
       soarT;
 
-    const calmBobY = Math.sin(uUnclamped * Math.PI * 2.2 + extraSec * 0.8) * 0.22 * (1.0 - soarT * 0.68);
-    const stormClimbY = Math.pow(soarT, 1.48) * 20.0 + (extraSec + overU * 10.6) * 2.4;
+    const calmBobY = Math.sin(uUnclamped * Math.PI * 2.2 + extraSec * 0.8) * 0.20 * (1.0 - soarT * 0.65);
+    // Graceful, steady thermal climb into the upper clouds (NEVER rockets out the top of the frame!)
+    const stormClimbY = Math.pow(soarT, 1.35) * 9.5 + (extraSec + overU * 8.0) * 1.45;
 
     outVec.set(
       tmpV1.x + calmSwayX + stormSpiralX,
@@ -519,9 +520,9 @@ export function createCameraDirector({
     const asp = getViewportAspect();
     const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
-    const blizzardIn = smoother01((u - 0.48) / 0.24);
-    const soarT = smoother01((u - 0.56) / 0.42);
-    const stormWhiteout = smoother01((u - 0.82) / 0.18) * 0.28;
+    const blizzardIn = smoother01((u - 0.50) / 0.24);
+    const soarT = smoother01((u - 0.62) / 0.38);
+    const stormWhiteout = smoother01((u - 0.84) / 0.16) * 0.30;
 
     evalPaperTrajectory(u, portraitT, paperWorldPos, extra);
     const uAhead = u + 0.014;
@@ -533,48 +534,49 @@ export function createCameraDirector({
     const headingRatio = dX / dZ;
     const calmBank = Math.max(-0.42, Math.min(0.42, -headingRatio * 1.35));
     const gustWaveRoll =
-      blizzardIn * (Math.sin(t * 3.1) * 0.038 + Math.cos(t * 5.0) * 0.020);
+      blizzardIn * (Math.sin(t * 3.1) * 0.036 + Math.cos(t * 5.0) * 0.018);
     const targetPaperRoll = calmBank + gustWaveRoll;
 
-    // Gentle forward-glide nose attitude (pitches slightly upward into the clouds near soarT)
+    // Gentle forward-glide nose attitude (pitches smoothly upward into the sunlit clouds)
     const targetPaperPitch =
-      0.015 - soarT * 0.095 + Math.sin(t * 1.7) * 0.010 * (1.0 - blizzardIn * 0.5);
+      0.012 - soarT * 0.075 + Math.sin(t * 1.7) * 0.010 * (1.0 - blizzardIn * 0.5);
 
     if (u <= 0.004) {
       smoothPaperRoll = targetPaperRoll;
       smoothPaperPitch = targetPaperPitch;
     } else {
-      const paperAttLerp = 1.0 - Math.exp(-safeDt * 5.2);
+      const paperAttLerp = 1.0 - Math.exp(-safeDt * 5.5);
       smoothPaperRoll += (targetPaperRoll - smoothPaperRoll) * paperAttLerp;
       smoothPaperPitch += (targetPaperPitch - smoothPaperPitch) * paperAttLerp;
     }
 
-    // Heroic 3/4 side-trailing cinema chase angle (~28°–32° off-tail, sweeping smoothly)
-    // so the sunlit pointed nose, layered origami folds & Everest peaks read unmistakably!
+    // Heroic 3/4 side-trailing chase angle tracking the plane tightly in frame from 00:00 -> 00:10!
     const sideSweep =
-      (2.45 - portraitT * 0.85) * (1.0 - soarT * 0.48) * Math.cos(u * Math.PI * 0.85 + extra * 0.22) +
-      (0.95 - portraitT * 0.30) * (1.0 - soarT * 0.50);
-    const trailBack = 4.65 + portraitT * 1.45 + soarT * 3.5 + extra * 0.36;
-    const camElevOffset = 1.42 - soarT * 1.85 - extra * 0.18 + Math.sin(t * 0.65) * 0.05;
+      (2.45 - portraitT * 0.85) * (1.0 - soarT * 0.42) * Math.cos(u * Math.PI * 0.85 + extra * 0.22) +
+      (0.95 - portraitT * 0.30) * (1.0 - soarT * 0.45);
+    const trailBack = 4.75 + portraitT * 1.45 + soarT * 2.45 + extra * 0.24;
+    // Camera climbs right alongside the plane (gentle heroic low-angle shift, never dropping far below!)
+    const camElevOffset = 1.32 - soarT * 0.72 + Math.sin(t * 0.65) * 0.05;
 
     paperCamPos.set(
-      paperWorldPos.x * (0.86 - soarT * 0.14) + sideSweep + state.smoothMouseX * 0.35,
-      Math.max(24.5, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.20),
+      paperWorldPos.x * (0.88 - soarT * 0.08) + sideSweep + state.smoothMouseX * 0.35,
+      Math.max(25.0, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.20),
       paperWorldPos.z + trailBack
     );
 
+    // Gaze stays firmly locked onto the paper airplane nose so it NEVER leaves the viewport!
     paperCamLook.set(
-      paperWorldPos.x * 0.92 + (paperLookPos.x - paperWorldPos.x) * 1.65,
-      paperWorldPos.y - 0.10 + soarT * 0.62 + extra * 0.16,
-      paperWorldPos.z - 4.8 * (1.0 - soarT * 0.22)
+      paperWorldPos.x * 0.96 + (paperLookPos.x - paperWorldPos.x) * 0.95,
+      paperWorldPos.y + 0.05 + soarT * 0.18,
+      paperWorldPos.z - 2.6
     );
 
-    const targetFov = getResponsiveFov(38.0 + soarT * 4.5);
+    const targetFov = getResponsiveFov(38.0 + soarT * 4.0);
     if (u <= 0.004) {
       resetGyroDynamics(paperCamPos, paperCamLook, targetFov, 0.0);
     } else {
       if (blizzardIn > 0.28) {
-        cameraTrauma = Math.max(cameraTrauma, blizzardIn * 0.11);
+        cameraTrauma = Math.max(cameraTrauma, blizzardIn * 0.10);
       }
       applyGyroCameraRig({
         dt: safeDt,
@@ -582,12 +584,12 @@ export function createCameraDirector({
         targetPos: paperCamPos,
         targetLook: paperCamLook,
         targetFov,
-        targetRoll: -smoothPaperRoll * 0.022,
-        posSmoothTime: 0.72,
-        lookSmoothTime: 0.56,
-        rotDampRate: 3.4,
-        fovSmoothTime: 0.85,
-        floatAmp: 0.04
+        targetRoll: -smoothPaperRoll * 0.020,
+        posSmoothTime: 0.40,
+        lookSmoothTime: 0.26,
+        rotDampRate: 5.2,
+        fovSmoothTime: 0.72,
+        floatAmp: 0.035
       });
     }
 
@@ -702,19 +704,20 @@ export function createCameraDirector({
     evalOrbitalHoldVantage(portraitT, holdCamScratch, holdLookScratch);
 
     if (u < 0.108) {
-      // STAGE 1 (~5.6s): Alpine Ridge Approach -> AO/PAT Lab
+      // STAGE 1 (~5.6s): High Sunlit Alpine Ridge Approach -> AO/PAT Lab & OGS Complex
+      // Sweeps cleanly above the sunlit ridge looking down onto the snow-free terrace (NEVER underground!)
       takeoffStage = 'fiber_backbone';
       const s1 = smoother01(u / 0.108);
 
       goalCamPos.set(
-        -52.0 + s1 * (69.2 + portraitT * 2.4),
-        29.5 - s1 * 9.6 + portraitT * 2.6,
-        186.0 - s1 * (49.2 - portraitT * 3.0) + portraitT * 3.6
+        -28.0 + s1 * (45.2 + portraitT * 2.4),
+        27.8 - s1 * 7.9 + portraitT * 2.6,
+        166.0 - s1 * (29.2 - portraitT * 3.0) + portraitT * 3.6
       );
       goalLookPos.set(
-        -30.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.x * s1,
-        7.8 * (1.0 - s1) + (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.5) * s1,
-        152.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.z * s1
+        -8.5 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.x * s1,
+        15.8 * (1.0 - s1) + (FSO_ANCHORS.AO_PAT_LAB_POS.y + 2.5) * s1,
+        132.0 * (1.0 - s1) + FSO_ANCHORS.AO_PAT_LAB_POS.z * s1
       );
       goalFov = 42.0 - s1 * 4.0;
     } else if (u < 0.223) {
