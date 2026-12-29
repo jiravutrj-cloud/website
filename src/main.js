@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:19 (?v=20261229-1430 — Alpine Snow & Windward Frost
- *           Blanket Across ALL Ground Station Buildings & GLBs)
+ * Build   : BUILD 20:19 (?v=20261229-1430 — Updated Bilingual TH/EN Narration
+ *           Subtitles + Alpine Snow Ground Station)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -104,20 +104,20 @@ const PROLOGUE_SUBTITLES = {
 
 const UNIFIED_SUBTITLE_CUES = {
   th: [
-    { start: 0.00, end: 0.14, text: 'และในวันนี้ ปี 2027 สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์' },
-    { start: 0.14, end: 0.30, text: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ 2.0 ศูนย์รวมความรู้ด้านการรับบริจาคและปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา' },
-    { start: 0.30, end: 0.48, text: 'สำรวจกายวิภาคสามมิติ ครบทั้ง 8 อวัยวะสำคัญ เพื่อการเรียนรู้ความสำคัญอย่างลึกซึ้ง' },
-    { start: 0.48, end: 0.66, text: 'พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ AI Skill Lab รวมถึงติดตามกำหนดการประชุมวิชาการตลอดปี' },
-    { start: 0.66, end: 0.84, text: 'เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต' },
-    { start: 0.84, end: 1.01, text: 'ขอเชิญทุกท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก AI Skill Lab และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ' }
+    { start: 0.00, end: 0.15, text: 'และในวันนี้ ปี 2027 สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์' },
+    { start: 0.15, end: 0.31, text: 'ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ 2.0 ศูนย์รวมความรู้ด้านการรับบริจาคอวัยวะ และการปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา' },
+    { start: 0.31, end: 0.45, text: 'สำรวจกายวิภาคสามมิติ ครบทั้ง 8 อวัยวะ เรียนรู้ความสำคัญของการบริจาคอวัยวะ' },
+    { start: 0.45, end: 0.67, text: 'พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ AI Skill Lab รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี' },
+    { start: 0.67, end: 0.83, text: 'เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต' },
+    { start: 0.83, end: 1.01, text: 'ท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ AI Skill Lab และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ' }
   ],
   en: [
-    { start: 0.00, end: 0.15, text: 'And today, in 2027, continuing our legacy as Thailand’s first, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital.' },
-    { start: 0.15, end: 0.32, text: 'Welcome to Organ Cloud 2.0, your central hub for organ donation and transplantation knowledge—accessible anytime, anywhere.' },
-    { start: 0.32, end: 0.49, text: 'Explore three-dimensional anatomy across all eight vital organs for deeper medical understanding.' },
-    { start: 0.49, end: 0.67, text: 'Practice clinical communication and real-world simulations inside our e-Learning AI Skill Lab, and follow our annual academic conferences.' },
-    { start: 0.67, end: 0.85, text: 'Because organ donation is a profound act of generosity—one donor can give a second chance at life to up to eight people.' },
-    { start: 0.85, end: 1.01, text: 'We invite you now to explore our Main Website, AI Skill Lab, and Academic Program right from this portal. Thank you.' }
+    { start: 0.00, end: 0.15, text: 'And today, in 2027, continuing our legacy as Thailand’s first, a light of knowledge connects us all—by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.' },
+    { start: 0.15, end: 0.31, text: 'Welcome to Organ Cloud 2.0, your central hub for organ donation and organ transplantation knowledge, uniting digital technology for access anytime, anywhere.' },
+    { start: 0.31, end: 0.45, text: 'Explore three-dimensional anatomy across all eight vital organs and learn the true significance of organ donation.' },
+    { start: 0.45, end: 0.67, text: 'Advance through our e-Learning system to practice communication skills and real-world simulations in the AI Skill Lab, and follow our annual academic conferences and ongoing training programs.' },
+    { start: 0.67, end: 0.83, text: 'Because organ donation is one of the greatest acts of generosity—one donor can give a new breath of life to up to eight people.' },
+    { start: 0.83, end: 1.01, text: 'You can explore each experience—our Main Website, the AI Skill Lab, and the Academic Program—right here on this screen. Thank you.' }
   ]
 };
 
