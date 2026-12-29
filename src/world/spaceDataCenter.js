@@ -80,8 +80,8 @@ const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 //   • Floats 20.5m off the front-right sunlit flank of Space Data Center
 //   • Framed comfortably inside 16:9 viewport (helmet never clipped at top edge)
 //   • > 11.8m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
-const ASTRONAUT_BASE_POS = new THREE.Vector3(41.2, 163.8, 132.4);
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(33.2, 162.5, 122.4);
+const ASTRONAUT_BASE_POS = new THREE.Vector3(39.4, 168.4, 130.8);
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 166.2, 121.8);
 
 const ORBITAL_EARTH_SUN_DIR = UNIFIED_SUN_DIR.clone();
 
@@ -2977,6 +2977,24 @@ export function createSpaceDataCenter({
         mats.forEach((m) => {
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
 
+          // Hard Sci-Fi Vacuum Readability Boost for EVA Astronaut:
+          // Adds cool blue-white Earthshine ambient fill to suit fabric & warm metallic glint
+          // to the gold visor so the astronaut pops vividly against pitch-black space from 360°!
+          if (isAstronaut && m.isMeshStandardMaterial) {
+            const mName = String(m.name || '').toLowerCase();
+            if (typeof m.envMapIntensity === 'number') {
+              m.envMapIntensity = Math.max(m.envMapIntensity, 1.85);
+            }
+            if (/visor|gold|glass|shield/i.test(mName) || (m.metalness > 0.72 && m.roughness < 0.35)) {
+              m.emissive = new THREE.Color(0xb45309);
+              m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.42);
+              m.roughness = Math.min(m.roughness, 0.16);
+              m.metalness = Math.max(m.metalness, 0.90);
+            } else if (/suit|fabric|white|helmet|pack|glove|boot/i.test(mName) || !m.emissiveIntensity) {
+              const lum = m.color ? m.color.r * 0.3 + m.color.g * 0.59 + m.color.b * 0.11 : 0.7;
+              m.emissive = new THREE.Color(lum > 0.35 ? 0x4b749c : 0x1e293b);
+              m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, lum > 0.35 ? 0.38 : 0.24);
+            }
           }
         });
       }
