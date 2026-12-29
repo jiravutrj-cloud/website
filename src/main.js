@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:09';
+const BUILD_TAG = 'BUILD 20:10';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-0945${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-0955${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1072,6 +1072,12 @@ function setQualityTierExplicit(tierName) {
       ? `Graphics Quality: ${safeTier.toUpperCase()}`
       : `ปรับคุณภาพกราฟิกเป็นระดับ ${safeTier.toUpperCase()}`
   );
+}
+
+function cycleQualityTier() {
+  const cur = (engine && engine.getQualityTier()) || state.qualityTier || 'high';
+  const next = cur === 'ultra' ? 'high' : cur === 'high' ? 'eco' : 'ultra';
+  setQualityTierExplicit(next);
 }
 
 function togglePerfHud(forceState = null) {
