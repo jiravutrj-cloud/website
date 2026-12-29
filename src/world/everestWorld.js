@@ -2155,6 +2155,45 @@ export function createEverestWorld({ scene, glowTex, state }) {
   valleyCloudSea.position.set(0.0, 4.2, 54.0);
   valleyCloudSea.renderOrder = 2;
   terrainGroup.add(valleyCloudSea);
+
+  // 3. 1989 Origami Paper Airplane & Zero-Stutter Himalayan Blizzard System
+  const paperAirplane = createOrigamiPaperAirplane();
+  scene.add(paperAirplane.group);
+
+  const snowSystem = buildSnowAndBlizzardSystem(glowTex, isMobile);
+  scene.add(snowSystem.group);
+
+  // 4. 5 Clear-Glass 3D Spatial Layer Titles, Phenomena & Troposphere Volumetric Cloud Deck
+  const layerTitles = buildLayerGlassTitles();
+  scene.add(layerTitles.group);
+
+  const atmoPhenomena = buildAtmosphericLayerPhenomena(glowTex, isMobile);
+  scene.add(atmoPhenomena.group);
+
+  const tropoCloudDeck = buildDownlinkCloudBreachSystem({
+    cumulusTex,
+    billowTex,
+    glowTex,
+    isMobile
+  });
+  scene.add(tropoCloudDeck.group);
+
+  // 5. Hard Sci-Fi Altitude-Masked HDR Downlink Laser Shaft
+  const downlinkLaserBeam = buildDownlinkHighEnergyBeam({
+    glowTex,
+    flareTex,
+    isMobile
+  });
+  scene.add(downlinkLaserBeam.group);
+  // Keep impactLight directly on scene so toggling downlinkLaserBeam.group.visible NEVER recompiles lights!
+  if (downlinkLaserBeam.impactLight) {
+    downlinkLaserBeam.group.remove(downlinkLaserBeam.impactLight);
+    scene.add(downlinkLaserBeam.impactLight);
+  }
+
+  // Pre-allocated Atmospheric Sky Palettes & Scratch Objects (Zero Per-Frame GC)
+  const cZenDay = new THREE.Color(0x6fa8dc);
+  const cHorDay = new THREE.Color(0xdce8f4);
   const cNadDay = new THREE.Color(0x7c9cbe);
 
   const cZenSpace = new THREE.Color(0x020612);
@@ -2171,98 +2210,15 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const cHorTropo = new THREE.Color(0x285680);
   const cZenSanctuary = new THREE.Color(0x031126);
   const cHorSanctuary = new THREE.Color(0x0a2e4e);
-  const downlinkLaserBeam = buildDownlinkHighEnergyBeam({
-    glowTex,
-    flareTex,
-    isMobile
-  });
-  scene.add(downlinkLaserBeam.group);
-  // Keep impactLight directly on scene so toggling downlinkLaserBeam.group.visible NEVER recompiles lights!
-  if (downlinkLaserBeam.impactLight) {
-    downlinkLaserBeam.group.remove(downlinkLaserBeam.impactLight);
-    scene.add(downlinkLaserBeam.impactLight);
-  }
-  }
 
-  // --------------------------------------------------------------------------
-  // PUBLIC API CONTROLLERS (100% COMPATIBLE WITH src/main.js)
-  // --------------------------------------------------------------------------
-  function syncResponsiveScale(aspect) {
-    const a = Number(aspect) || 1.6;
-    responsiveTitleScale = a < 0.95 ? Math.max(0.56, Math.min(0.92, a * 1.08)) : 1.0;
-  }
+  const tmpZen = new THREE.Color();
+  const tmpHor = new THREE.Color();
+  const tmpNad = new THREE.Color();
+  const paperAlignDummy = new THREE.Object3D();
 
-  function updateOrbitalReveal({ t, cameraPos, reveal01 = 1.0 }) {
-    syncSkyPosition(cameraPos);
-
-    const rev = clamp01(reveal01);
-    const camY = cameraPos ? cameraPos.y : 20.0;
-    const spaceBlend = smoother01((camY - 46.0) / 48.0);
-
-    terrainGroup.visible = rev > 0.01;
-    uValleyTime.value = t || 0.0;
-    uValleyOp.value = 0.42 * (1.0 - spaceBlend);
-    everestMassif.uHazeCol.value.copy(cHorDay).lerp(cHorSpace, spaceBlend);
-    everestMassif.uHazeStrength.value = 0.68 * (1.0 - spaceBlend * 0.5);
-    layerTitles.group.visible = false;
-    atmoPhenomena.group.visible = false;
-    downlinkLaserBeam.update(0, 0, 0, 0);
-    tropoCloudDeck.update(0, 0, 0, 0);
-
-    tmpZen.copy(cZenDay).lerp(cZenSpace, spaceBlend);
-    tmpHor.copy(cHorDay).lerp(cHorSpace, spaceBlend);
-    tmpNad.copy(cNadDay).lerp(cNadSpace, spaceBlend);
-    skyDome.uZenithCol.value.copy(tmpZen);
-    skyDome.uHorizonCol.value.copy(tmpHor);
-    skyDome.uNadirCol.value.copy(tmpNad);
-    skyDome.uSunGlowStr.value = 0.72 * (1.0 - spaceBlend);
-    if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
-  }
-
-  function updatePaperPrologue({ dt, t, prologueData, cameraPos }) {
-    void dt;
-    syncSkyPosition(cameraPos);
-
-    terrainGroup.visible = true;
-    uValleyTime.value = t || 0.0;
-    uValleyOp.value = 0.48;
-    everestMassif.uHazeCol.value.copy(cHorDay);
-    everestMassif.uHazeStrength.value = 0.72;
-
-    // Crisp sunlit Himalayan morning sky brightening slightly as plane climbs into sunlit cloud layer
-    const soar = prologueData ? clamp01(prologueData.soarProgress || 0.0) : 0.0;
-    tmpZen.copy(cZenDay).lerp(cHorDay, soar * 0.35);
-    tmpHor.copy(cHorDay);
-    tmpNad.copy(cNadDay);
-    skyDome.uZenithCol.value.copy(tmpZen);
-    skyDome.uHorizonCol.value.copy(tmpHor);
-    skyDome.uNadirCol.value.copy(tmpNad);
-    skyDome.uSunGlowStr.value = 0.85;
-    if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
-
-    if (prologueData && prologueData.paperPos) {
-      paperAirplane.group.visible = true;
-      paperAirplane.group.scale.setScalar(1.0);
-      paperAirplane.group.position.copy(prologueData.paperPos);
-
-      if (prologueData.paperLook) {
-        paperAlignDummy.position.copy(prologueData.paperPos);
-        paperAlignDummy.lookAt(prologueData.paperLook);
-        paperAlignDummy.rotateZ(prologueData.paperRoll || 0.0);
-        paperAlignDummy.rotateX(prologueData.paperPitch || 0.0);
-        paperAirplane.group.quaternion.copy(paperAlignDummy.quaternion);
-      }
-
-      snowSystem.update(
-        t,
-        cameraPos,
-        prologueData.paperPos,
-        prologueData.blizzardIntensity || 0.0,
-        true
-      );
-    } else {
-      paperAirplane.group.visible = false;
-      snowSystem.update(t, cameraPos, null, 0.0, false);
+  function syncSkyPosition(cameraPos) {
+    if (cameraPos) {
+      skyDome.mesh.position.copy(cameraPos);
     }
   }
 
@@ -2328,9 +2284,9 @@ export function createEverestWorld({ scene, glowTex, state }) {
     skyDome.uSunGlowStr.value = clamp01(stEnv * 0.45 + trEnv * 0.25) * (1.0 - dk);
     if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
     uValleyTime.value = t;
-    uValleyOp.value = 0.22 * (1.0 - dk);
-    everestMassif.uHazeCol.value.copy(tmpHor);
-    everestMassif.uHazeStrength.value = 0.85;
+    // Update 5 Clear-Glass Layer Titles & Phenomena
+    layerTitles.update(t, pC, responsiveTitleScale);
+    atmoPhenomena.update(t, pC, cameraPos, thEnv, msEnv, stEnv);
 
     // Layer 5 Troposphere 360° Volumetric Storm-Blue Cloud-Breach Tunnel
     tropoCloudDeck.update(t, trEnv, trBreach, trShock);
