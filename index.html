@@ -219,31 +219,6 @@
       background: radial-gradient(circle at 50% 50%, #071326 0%, #030812 100%);
     }
 
-    /* Opening 1989 Production Credit */
-    #openingCreditOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(0.97);
-      transition: opacity 0.85s ease, transform 1.2s var(--lg-smooth);
-    }
-    #openingCreditOverlay.show {
-      opacity: 1;
-      transform: scale(1);
-    }
-    #creditSup {
-      text-shadow: 0 2px 14px rgba(10, 24, 48, 0.72), 0 0 24px rgba(10, 24, 48, 0.45);
-    }
-    #creditYear {
-      text-shadow: 0 4px 26px rgba(10, 24, 48, 0.62), 0 0 42px rgba(255, 255, 255, 0.32);
-    }
-
     /* ======================================================================
        4. REFRACTIVE LIQUID GLASS PRIMITIVES (PEARL GATE & ENDING PORTALS)
     ====================================================================== */
@@ -1042,6 +1017,10 @@
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
       window.__COERJ_EXPECTED_BUILD = 'BUILD 20:15';
       window.__COERJ_MAIN_BOOTED = false;
+
+      // Cloudflare Worker + KV Permanent Visitor Counter API
+      // นำ URL ของ Worker ที่ Deploy แล้วมาวางแทนที่ด้านล่างนี้ค่ะ (เช่น https://organ-cloud-visitor.xxx.workers.dev)
+      window.__COERJ_VISITOR_API = 'https://organ-cloud-visitor.YOUR-SUBDOMAIN.workers.dev';
 
       var proto = String(window.location.protocol || '');
       var host = String(window.location.hostname || '');
