@@ -7,11 +7,36 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/audio/keynoteAudio.js (Module 9 of 10 — 5-Layer Cinema Sound
  *           Architecture + 3-Act Directed 24kHz Studio AI Voice + IMAX Engine)
- * Build   : BUILD 20:25 (Apple Keynote World Velvet Vocal Edition — Fixes
- *           Prologue double-play & TTS style-prompt leak, smooth silky phrasing
- *           with graceful emotional crescendo, de-harished broadcast vocal EQ)
+ * Build   : BUILD 20:26 (Master Score switched to leberch-cinematic.mp3 +
+ *           Apple Keynote World Velvet Vocal Edition + Restored ENGINE_CONFIG
+ *           & resolveBgmUrl header)
  * ============================================================================
  */
+
+import { ENGINE_CONFIG } from '../config.js';
+
+// ============================================================================
+// 1. CONTINUOUS APPLE KEYNOTE VOICE SCRIPTS (TH / EN) & BGM RESOLVER
+// ============================================================================
+const DEFAULT_BGM_URL = './src/audio/leberch-cinematic.mp3';
+
+function resolveBgmUrl() {
+  try {
+    if (typeof window !== 'undefined') {
+      if (typeof window.__COERJ_BGM_URL === 'string' && window.__COERJ_BGM_URL.trim()) {
+        return window.__COERJ_BGM_URL.trim();
+      }
+      if (
+        window.__COERJ_AUDIO_ASSETS &&
+        typeof window.__COERJ_AUDIO_ASSETS.bgm === 'string' &&
+        window.__COERJ_AUDIO_ASSETS.bgm.trim()
+      ) {
+        return window.__COERJ_AUDIO_ASSETS.bgm.trim();
+      }
+    }
+  } catch (_) {}
+  return DEFAULT_BGM_URL;
+}
 
 // 1989 Opening Prologue Narration (Paper Airplane over Everest — Silky Poetic Warmth)
 const PROLOGUE_VOICE = {
