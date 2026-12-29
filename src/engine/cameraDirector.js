@@ -569,12 +569,6 @@ export function createCameraDirector({
       paperWorldPos.z - 4.2 * (1.0 - soarT * 0.25)
     );
 
-    paperCamLook.set(
-      paperWorldPos.x * 0.92 + (paperLookPos.x - paperWorldPos.x) * 1.05,
-      paperWorldPos.y + 0.08 + soarT * 0.45 + extra * 0.15,
-      paperWorldPos.z - 2.4 * (1.0 - soarT * 0.30)
-    );
-
     const targetFov = getResponsiveFov(38.0 + soarT * 4.5);
     if (u <= 0.004) {
       resetGyroDynamics(paperCamPos, paperCamLook, targetFov, 0.0);
@@ -607,6 +601,54 @@ export function createCameraDirector({
       stormWhiteout,
       camPos: currentCamPos
     };
+  }
+
+  // --------------------------------------------------------------------------
+  // PHASE 0: PEARL GATE IDLE PREVIEW & SEAMLESS TAKEOFF HANDOFF
+  // --------------------------------------------------------------------------
+  function updateIdleFrame(t) {
+    const idleZ = getIdleCamZ();
+    goalCamPos.set(
+      FSO_ANCHORS.TELEPORT_BASE.x + 8.5 + Math.sin(t * 0.22) * 2.2 + state.smoothMouseX * 1.1,
+      FSO_ANCHORS.TELEPORT_BASE.y + 8.6 + Math.cos(t * 0.19) * 0.6 - state.smoothMouseY * 0.5,
+      idleZ
+    );
+    goalLookPos.set(
+      FSO_ANCHORS.OGS_DOME_POS.x + 2.5,
+      FSO_ANCHORS.OGS_DOME_POS.y + 4.4,
+      FSO_ANCHORS.OGS_DOME_POS.z + 1.5
+    );
+    applyGyroCameraRig({
+      dt: 0.016,
+      t,
+      targetPos: goalCamPos,
+      targetLook: goalLookPos,
+      targetFov: getResponsiveFov(40.0),
+      targetRoll: 0.0,
+      posSmoothTime: 1.0,
+      lookSmoothTime: 0.9,
+      rotDampRate: 2.6,
+      fovSmoothTime: 1.0,
+      floatAmp: 0.03
+    });
+
+    return {
+      dronePos: FSO_ANCHORS.OPT_EMITTER_POS,
+      camPos: currentCamPos
+    };
+  }
+
+  function captureTakeoffStart(fromPos = null, hardReset = false) {
+    void fromPos;
+    if (hardReset) {
+      gyroInitialized = false;
+      camPosVel.set(0.0, 0.0, 0.0);
+      lookPosVel.set(0.0, 0.0, 0.0);
+      gyroFovVel.v = 0.0;
+      gyroRollVel.v = 0.0;
+      cameraTrauma = 0.0;
+      smoothCamRoll = 0.0;
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -873,67 +915,6 @@ export function createCameraDirector({
     const cameraSpaceMode = clamp01(camAltitudeSpace * spaceFade);
     const launchGlow =
       clamp01(smoother01((u - 0.852) / 0.035) * (1.0 - smoother01((u - 0.935) / 0.06))) * 0.48;
-
-      tmpV3.copy(droneWorldPos).addScaledVector(diveTangent, 18.0 + forwardGlide * 10.0);
-      goalLookPos.copy(holdLookScratch).lerp(tmpV3, forwardGlide);
-
-      // Heroic IMAX FOV bloom + restrained ignition recoil as the massive beam blasts outward!
-      const epicIgnitionPunch = igniteFlashEnv * 3.6 + Math.sin(forwardGlide * Math.PI) * 2.2;
-      goalFov = 38.1 + forwardGlide * 2.9 + epicIgnitionPunch;
-      camRollGoal = 0.0;
-
-      if (igniteBeat > 0.02 && igniteBeat < 0.85) {
-        cameraTrauma = Math.max(cameraTrauma, igniteFlashEnv * 0.20);
-      }
-
-      if (wEntry > 0.001) {
-        evalGrazingDescentPoint(ATMO_HANDOFF_S, droneAnchorTarget);
-        evalGrazingDescentPoint(ATMO_HANDOFF_S + 0.08, tmpV4);
-
-        tmpV1
-          .copy(droneAnchorTarget)
-          .addScaledVector(GRAZING_BEAM_DIR, -14.4)
-          .addScaledVector(worldUp, 2.0);
-
-        droneWorldPos.lerp(droneAnchorTarget, wEntry);
-        droneLookTarget.lerp(tmpV4, wEntry);
-        goalCamPos.lerp(tmpV1, wEntry);
-        goalLookPos.lerp(tmpV4, wEntry);
-        goalFov = goalFov * (1.0 - wEntry) + 41.0 * wEntry;
-      }
-    }
-
-    const targetFov = getResponsiveFov(goalFov);
-    if (u <= 0.004) {
-      resetGyroDynamics(goalCamPos, goalLookPos, targetFov, camRollGoal);
-    } else {
-      const isUplink = takeoffStage === 'fso_uplink_ascent';
-      const isOrbit360 = takeoffStage === 'oisl_datacenter';
-      const isBreathHold = takeoffStage === 'orbital_breath_hold';
-      applyGyroCameraRig({
-        dt,
-        t,
-        targetPos: goalCamPos,
-        targetLook: goalLookPos,
-        targetFov,
-        targetRoll: camRollGoal,
-        posSmoothTime: isBreathHold ? 1.15 : isUplink ? 0.68 : isOrbit360 ? 0.94 : 0.82,
-        lookSmoothTime: isBreathHold ? 0.95 : isUplink ? 0.58 : isOrbit360 ? 0.82 : 0.72,
-        rotDampRate: isBreathHold ? 2.2 : isUplink ? 3.5 : isOrbit360 ? 2.6 : 3.0,
-        fovSmoothTime: isBreathHold ? 1.05 : isUplink ? 0.78 : 0.90,
-        floatAmp: isBreathHold ? 0.024 : isOrbit360 ? 0.065 : 0.045
-      });
-    }
-
-    const camAltitudeSpace = clamp01((currentCamPos.y - 60.0) / 42.0);
-    const everestGroundPresence = 1.0 - smoother01((u - 0.33) / 0.13);
-    const atmoPreReveal = smoother01((u - 0.91) / 0.09);
-    const everestReveal = clamp01(Math.max(everestGroundPresence, atmoPreReveal));
-
-    const spaceFade = 1.0 - smoother01((u - 0.955) / 0.045);
-    const cameraSpaceMode = clamp01(camAltitudeSpace * spaceFade);
-    const launchGlow =
-      clamp01(smoother01((u - 0.818) / 0.04) * (1.0 - smoother01((u - 0.92) / 0.07))) * 0.48;
 
     return {
       takeoffStage,
