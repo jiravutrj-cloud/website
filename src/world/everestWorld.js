@@ -681,7 +681,7 @@ function createEverestMassif(isMobile = false) {
 
   // Async Real Mount Everest (27.9881°N, 86.9250°E) AWS Terrarium DEM + Esri World Imagery Hydration
   // Decoded off-main-thread via createImageBitmap & hot-swapped via TSL uniform (ZERO shader recompile!)
-  (async () => {
+  const readyPromise = (async () => {
     try {
       const zDem = 12;
       const centerTile = latLonToTileCoord(27.9881, 86.9250, zDem);
@@ -883,6 +883,7 @@ function createEverestMassif(isMobile = false) {
     mat,
     uHazeCol,
     uHazeStrength,
+    readyPromise,
     dispose() {
       disposedFlag = true;
       geo.dispose();
@@ -2417,6 +2418,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
   return {
     terrainGroup,
+    waitForReady: () => everestMassif.readyPromise,
     syncResponsiveScale,
     updateOrbitalReveal,
     updatePaperPrologue,
