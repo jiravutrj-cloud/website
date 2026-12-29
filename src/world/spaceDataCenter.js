@@ -80,8 +80,8 @@ const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 //   • Floats 20.5m off the front-right sunlit flank of Space Data Center
 //   • Framed comfortably inside 16:9 viewport (helmet never clipped at top edge)
 //   • > 11.8m clear of ALL 5 optical laser beams (every laser sits in z <= 120.0)
-const ASTRONAUT_BASE_POS = new THREE.Vector3(41.2, 166.8, 132.4);
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(33.2, 165.4, 122.4);
+const ASTRONAUT_BASE_POS = new THREE.Vector3(39.4, 168.4, 130.8);
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(32.0, 166.2, 121.8);
 
 const ORBITAL_EARTH_SUN_DIR = UNIFIED_SUN_DIR.clone();
 
