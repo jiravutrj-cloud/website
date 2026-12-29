@@ -2855,11 +2855,82 @@ export function createSpaceDataCenter({
     rotY = 0,
     rotZ = 0,
     alignBottom = false,
-    stripFlagMaterials = false
+    stripFlagMaterials = false,
+    stripDefaultCube = false
   }) {
     if (!gltf || !gltf.scene || !mount || isDisposed) return false;
     const clone = gltf.scene.clone(true);
     clone.updateMatrixWorld(true);
+
+    // 1. Pre-scan & strip stray Blender Default Cube + national-flag meshes BEFORE sizing bounds
+    if (stripDefaultCube || stripFlagMaterials) {
+      const preBox = new THREE.Box3().setFromObject(clone);
+      const preSize = new THREE.Vector3();
+      preBox.getSize(preSize);
+      const sceneMaxDim = Math.max(preSize.x, preSize.y, preSize.z, 1e-4);
+
+      const tmpMeshBox = new THREE.Box3();
+      const tmpMeshSize = new THREE.Vector3();
+      const nodesToRemove = [];
+      let remainingVerts = 0;
+
+      clone.traverse((o) => {
+        if (!o.isMesh || !o.geometry) return;
+        const posAttr = o.geometry.attributes && o.geometry.attributes.position;
+        const vCount = posAttr ? posAttr.count : 0;
+        const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+
+        // Reject Blender's 2x2x2 Default Cube (24/8 verts, untextured, cubical) swallowing the model
+        if (stripDefaultCube && vCount <= 36) {
+          const hasAnyMap = mats.some((m) =>
+            Boolean(m && (m.map || m.normalMap || m.emissiveMap || m.roughnessMap))
+          );
+          tmpMeshBox.setFromObject(o);
+          tmpMeshBox.getSize(tmpMeshSize);
+          const mx = Math.max(tmpMeshSize.x, tmpMeshSize.y, tmpMeshSize.z);
+          const mn = Math.max(1e-5, Math.min(tmpMeshSize.x, tmpMeshSize.y, tmpMeshSize.z));
+          const isCubeShape = mx > 1e-4 && mx / mn <= 1.08;
+          const isCubeNamed = /^cube(\.\d+)?$/i.test(String(o.name || '').trim());
+          if (!hasAnyMap && isCubeShape && (isCubeNamed || mx >= sceneMaxDim * 0.82)) {
+            nodesToRemove.push(o);
+            return;
+          }
+        }
+
+        // Remove national-flag / insignia primitives cleanly before bounding-box normalization
+        if (stripFlagMaterials && mats.length > 0) {
+          const hasFlagMat = mats.some((m) =>
+            /09__badge|10__insignia|11__insignia|badge[\s_]?blue|insignia[\s_]?(white|red)/i.test(
+              String((m && m.name) || '')
+            )
+          );
+          if (hasFlagMat) {
+            nodesToRemove.push(o);
+            return;
+          }
+        }
+
+        remainingVerts += vCount;
+      });
+
+      for (let i = 0; i < nodesToRemove.length; i++) {
+        if (nodesToRemove[i].parent) {
+          nodesToRemove[i].parent.remove(nodesToRemove[i]);
+        } else {
+          nodesToRemove[i].visible = false;
+        }
+      }
+
+      // If the .glb contained ONLY Blender's Default Cube with no real astronaut, keep fallback EMU
+      if (stripDefaultCube && remainingVerts < 150) {
+        console.warn(
+          '[spaceDataCenter] Astronaut GLB contained only a Blender Default Cube -> keeping stylized EMU astronaut.'
+        );
+        return false;
+      }
+
+      clone.updateMatrixWorld(true);
+    }
 
     const box = new THREE.Box3().setFromObject(clone);
     const size = new THREE.Vector3();
@@ -2888,20 +2959,12 @@ export function createSpaceDataCenter({
         o.castShadow = false;
         o.receiveShadow = false;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
-        // Safety guard: hide any stray national-flag/insignia primitive if present
-        if (stripFlagMaterials) {
-          const hasFlagMat = mats.some((m) =>
-            /09__badge|10__insignia|11__insignia|badge[\s_]?blue|insignia[\s_]?(white|red)/i.test(
-              String((m && m.name) || '')
-            )
-          );
-          if (hasFlagMat) {
-            o.visible = false;
-            return;
-          }
-        }
         mats.forEach((m) => {
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
+          // Give EVA suit & golden visor crisp orbital reflection against pitch-black space
+          if (stripDefaultCube && typeof m.envMapIntensity === 'number') {
+            m.envMapIntensity = Math.max(m.envMapIntensity, 1.6);
+          }
         });
       }
     });
@@ -3151,7 +3214,8 @@ export function createSpaceDataCenter({
               fallbackObj: fallbackAstronaut,
               targetSize: astronautSize,
               rotY: -0.78, // 3/4 golden-visor profile angled toward optical turret & +Z orbit camera
-              stripFlagMaterials: true
+              stripFlagMaterials: true,
+              stripDefaultCube: true
             })
           )
         );
