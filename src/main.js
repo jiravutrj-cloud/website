@@ -6,7 +6,7 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:03 (?v=20261229-0600)
+ * Build   : BUILD 20:05 (?v=20261229-0800 — Hard Sci-Fi HDR Laser & Cold Realism)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
@@ -23,7 +23,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:04';
+const BUILD_TAG = 'BUILD 20:05';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -33,7 +33,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-0710${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-0800${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -480,7 +480,6 @@ async function initVisitorCounter() {
       : '';
 
   if (!apiUrl) {
-    // Graceful fallback: local session counter if permanent Google Sheets /exec URL is not configured yet
     try {
       const k = 'organ_cloud_2_visits_local';
       const next = (parseInt(localStorage.getItem(k) || '1280', 10) || 1280) + 1;
@@ -1133,7 +1132,7 @@ function stepFrame(nowMs) {
   state.smoothMouseX += (state.mouseX - state.smoothMouseX) * mLerp;
   state.smoothMouseY += (state.mouseY - state.smoothMouseY) * mLerp;
 
-  // Silent first-40-frames performance benchmark (auto-tunes tier if GPU struggles)
+  // Silent first-42-frames performance benchmark (auto-tunes tier if GPU struggles)
   if (!benchmarkDone && state.phase !== 'pearl_gate' && engine && !state.userOverrodeQuality) {
     benchmarkSamples += 1;
     benchmarkAccumMs += dt * 1000.0;
@@ -1227,7 +1226,7 @@ function stepFrame(nowMs) {
 
     const proFrame = camDir.updatePaperPrologueFrame(uPro, t, state.prologueExtraSec, dt);
 
-    // Opening 1989 Production Credit (0.45s -> 3.4s)
+    // Opening 1989 Production Credit (0.45s -> 3.45s)
     const showCred = state.prologueElapsed >= 0.45 && state.prologueElapsed <= 3.45;
     if (showCred !== uiCache.creditVisible && domCache.openingCreditOverlay) {
       uiCache.creditVisible = showCred;
