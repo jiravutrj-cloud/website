@@ -1196,111 +1196,46 @@ function buildHighEnergyUplinkLaser({
 // ============================================================================
 // 8. ALPINE SNOW MATERIALS, SEAMLESS SNOW SKIRTS & GROUND STATION BUILDERS
 // ============================================================================
-/**
- * Neutral EMU fallback astronaut silhouette (center origin, height ~1.0)
- * in a relaxed zero-G EVA posture with natural materials (zero orange tint).
- */
-function buildFallbackAstronaut() {
-  const grp = new THREE.Group();
-  const suitMat = new THREE.MeshStandardMaterial({
-    color: 0xf1f5f9,
-    roughness: 0.64,
-    metalness: 0.06
-  });
-  const darkJointMat = new THREE.MeshStandardMaterial({
-    color: 0x475569,
-    roughness: 0.56,
-    metalness: 0.32
-  });
-  const visorMat = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    roughness: 0.14,
-    metalness: 0.92
+function createSharedSnowMaterials(alpineSnowTex) {
+  const snowDriftMat = new THREE.MeshStandardMaterial({
+    map: alpineSnowTex,
+    color: 0xeaf2fb,
+    emissive: 0x243b55,
+    emissiveIntensity: 0.28,
+    roughness: 0.88,
+    metalness: 0.02
   });
 
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.20), suitMat);
-  torso.position.set(0, 0.06, 0);
-  grp.add(torso);
+  let snowSkirtMat;
+  try {
+    const pUv = uv();
+    const N = normalize(normalWorld);
+    const L = normalize(vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z));
+    const ndl = max(float(0.0), dot(N, L));
+    const wrapDiff = clamp(dot(N, L).mul(0.65).add(0.35), 0.0, 1.0);
+    const sunCol = vec3(1.06, 1.01, 0.94).mul(ndl.mul(0.86));
+    const skyAmb = mix(vec3(0.32, 0.45, 0.66), vec3(0.62, 0.75, 0.90), wrapDiff).mul(0.64);
+    const snowTexCol = texture(alpineSnowTex, pUv.mul(vec2(6.0, 2.5))).rgb;
+    const litSnow = snowTexCol.mul(sunCol.add(skyAmb));
+    const outerFade = tslRevSmooth(0.22, 0.98, pUv.y);
 
-  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.14), suitMat);
-  pack.position.set(0, 0.08, -0.15);
-  grp.add(pack);
-
-  const chestBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.07), darkJointMat);
-  chestBox.position.set(0, 0.10, 0.12);
-  grp.add(chestBox);
-
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), suitMat);
-  helmet.position.set(0, 0.35, 0.01);
-  grp.add(helmet);
-
-  const visor = new THREE.Mesh(
-    new THREE.SphereGeometry(0.108, 16, 12, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.24, Math.PI * 0.48),
-    visorMat
-  );
-  visor.position.set(0, 0.35, 0.042);
-  grp.add(visor);
-
-  [-1, 1].forEach((side) => {
-    // Relaxed forward-floating EVA arms reaching naturally toward Space Data Center
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.34, 10), suitMat);
-    arm.position.set(side * 0.20, 0.08, 0.12);
-    arm.rotation.set(-0.85, 0, side * -0.26);
-    grp.add(arm);
-
-    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), darkJointMat);
-    glove.position.set(side * 0.24, -0.02, 0.24);
-    grp.add(glove);
-
-    // Relaxed NASA Neutral Body Posture bent legs for weightless floating silhouette
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.054, 0.42, 10), suitMat);
-    leg.position.set(side * 0.095, -0.25, side > 0 ? 0.08 : -0.03);
-    leg.rotation.x = side > 0 ? -0.46 : -0.18;
-    grp.add(leg);
-
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.075, 0.16), darkJointMat);
-    boot.position.set(side * 0.095, -0.43, side > 0 ? 0.20 : 0.05);
-    grp.add(boot);
-  });
-
-  return grp;
-}
-
-/**
- * Applies a subtle NASA Neutral Body Posture (relaxed microgravity float)
- * if the loaded astronaut GLB contains a rigged skeleton; safely no-ops on static meshes.
- */
-function applyZeroGNeutralPosture(rootObj) {
-  if (!rootObj) return;
-  let posedBones = 0;
-  rootObj.traverse((o) => {
-    if (!o || !o.isBone) return;
-    const n = String(o.name || '').toLowerCase();
-    const isLeft = /left|\.l$|_l$|_l_/.test(n);
-    const isRight = /right|\.r$|_r$|_r_/.test(n);
-    const sgn = isLeft ? 1 : isRight ? -1 : 0;
-
-    if (/spine|chest/.test(n)) {
-      o.rotation.x += 0.08;
-      posedBones++;
-    } else if (/upperarm|arm$|shoulder/.test(n) && !/forearm|lower/.test(n) && sgn !== 0) {
-      o.rotation.x -= 0.32;
-      o.rotation.z += sgn * 0.24;
-      posedBones++;
-    } else if (/forearm|lowerarm/.test(n) && sgn !== 0) {
-      o.rotation.x -= 0.42;
-      posedBones++;
-    } else if (/thigh|upleg/.test(n) && sgn !== 0) {
-      o.rotation.x -= sgn > 0 ? 0.34 : 0.18;
-      o.rotation.z += sgn * 0.08;
-      posedBones++;
-    } else if (/calf|shin|leg$|lowerleg/.test(n) && !/upleg/.test(n) && sgn !== 0) {
-      o.rotation.x += sgn > 0 ? 0.42 : 0.26;
-      posedBones++;
-    }
-  });
-  if (posedBones > 0) rootObj.updateMatrixWorld(true);
-}
+    snowSkirtMat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      fog: false
+    });
+    snowSkirtMat.colorNode = clamp(litSnow, vec3(0.0), vec3(1.04));
+    snowSkirtMat.opacityNode = clamp(outerFade.mul(0.95), 0.0, 0.96);
+  } catch (_) {
+    snowSkirtMat = new THREE.MeshStandardMaterial({
+      map: alpineSnowTex,
+      color: 0xeaf2fb,
+      roughness: 0.90,
+      metalness: 0.01,
+      transparent: true,
+      opacity: 0.90
+    });
+  }
 
   return {
     snowDriftMat,
@@ -1794,273 +1729,85 @@ function buildStationWalkwayToOgs(snowMat, snowSkirtMat) {
   return grp;
 }
 
-function buildAerospaceAoPatLab(snowMat, snowSkirtMat) {
+function buildSatelliteDishSnowSkirt(snowSkirtMat) {
   const grp = new THREE.Group();
-  grp.position.copy(AO_PAT_LAB_POS);
+  grp.userData.noSnow = true;
+  const skirt = createSeamlessSnowSkirt({
+    innerRx: 2.35,
+    innerRz: 2.35,
+    outerRx: 5.85,
+    outerRz: 5.85,
+    maxHeight: 0.78,
+    seed: 52.4,
+    mat: snowSkirtMat,
+    yOffset: 0.02
+  });
+  grp.add(skirt);
+  return grp;
+}
 
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.42,
-    metalness: 0.68
+function buildFallbackSatelliteDish(snowMat, snowSkirtMat) {
+  const grp = new THREE.Group();
+  const concreteMat = new THREE.MeshStandardMaterial({
+    color: 0x64748b,
+    roughness: 0.76,
+    metalness: 0.18
   });
-  const roofMat = new THREE.MeshStandardMaterial({
-    color: 0x0b1220,
-    roughness: 0.46,
-    metalness: 0.62
-  });
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xbae6fd,
-    roughness: 0.12,
-    metalness: 0.08,
-    transmission: 0.55,
-    transparent: true,
-    opacity: 0.34,
+  const dishMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    roughness: 0.44,
+    metalness: 0.36,
     side: THREE.DoubleSide
   });
-  const pillarMat = new THREE.MeshStandardMaterial({
-    color: 0x0f172a,
-    roughness: 0.36,
-    metalness: 0.82
-  });
-  const benchMat = new THREE.MeshStandardMaterial({
+  const darkMetalMat = new THREE.MeshStandardMaterial({
     color: 0x334155,
-    roughness: 0.38,
-    metalness: 0.72
-  });
-  const hexMirrorMat = new THREE.MeshStandardMaterial({
-    color: 0x7dd3fc,
-    emissive: 0x0ea5e9,
-    emissiveIntensity: 0.22,
-    roughness: 0.14,
-    metalness: 0.94
-  });
-  const brassMat = new THREE.MeshStandardMaterial({
-    color: 0xd4a038,
-    roughness: 0.30,
-    metalness: 0.88
+    roughness: 0.42,
+    metalness: 0.76
   });
 
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(4.45, 4.75, 0.75, 24), floorMat);
-  plinth.position.y = 0.38;
-  grp.add(plinth);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 2.0, 3.6, 16), concreteMat);
+  ped.position.y = 1.8;
+  grp.add(ped);
 
-  const glassWall = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.25, 4.25, 3.6, 24, 1, true),
-    glassMat
-  );
-  glassWall.position.y = 2.55;
-  glassWall.userData.noSnow = true;
-  grp.add(glassWall);
+  const deck = new THREE.Mesh(new THREE.CylinderGeometry(2.15, 2.15, 0.32, 20), darkMetalMat);
+  deck.position.y = 3.75;
+  grp.add(deck);
 
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2.0 + 0.32;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 3.7, 8), pillarMat);
-    col.position.set(Math.cos(a) * 4.28, 2.55, Math.sin(a) * 4.28);
-    grp.add(col);
+  const dishPivot = new THREE.Group();
+  dishPivot.position.set(0, 6.2, 0);
+  dishPivot.rotation.set(-0.55, -0.42, 0);
+
+  const dishGeo = new THREE.SphereGeometry(3.8, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.38);
+  const dish = new THREE.Mesh(dishGeo, dishMat);
+  dish.rotation.x = Math.PI;
+  dish.position.y = 2.6;
+  dishPivot.add(dish);
+
+  const feedHorn = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.75, 12), darkMetalMat);
+  feedHorn.position.y = 0.65;
+  dishPivot.add(feedHorn);
+
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2.0;
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.55, 8), darkMetalMat);
+    strut.position.set(Math.cos(a) * 1.15, 0.15, Math.sin(a) * 1.15);
+    strut.lookAt(0, 0.65, 0);
+    strut.rotateX(Math.PI * 0.5);
+    dishPivot.add(strut);
   }
 
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.85, 1.35, 24), roofMat);
-  roof.position.y = 5.02;
-  grp.add(roof);
-
-  const roofBeaconMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
-  const roofBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), roofBeaconMat);
-  roofBeacon.position.y = snowMat ? 5.82 : 5.72;
-  roofBeacon.userData.noSnow = true;
-  grp.add(roofBeacon);
-
-  const ogsRel = new THREE.Vector3().subVectors(OGS_DOME_POS, AO_PAT_LAB_POS);
-  const tunnelStart = new THREE.Vector3(0.0, 2.75, 0.0);
-  const tunnelEnd = new THREE.Vector3(ogsRel.x, 2.75, ogsRel.z);
-  const tunnelDir = new THREE.Vector3().subVectors(tunnelEnd, tunnelStart);
-  const tunnelLen = Math.max(1.0, tunnelDir.length() - 4.2);
-  const tunnelMid = new THREE.Vector3()
-    .copy(tunnelStart)
-    .addScaledVector(tunnelDir.clone().normalize(), 2.2 + tunnelLen * 0.5);
-  const coudeTunnel = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.46, 0.46, tunnelLen, 14),
-    pillarMat
-  );
-  coudeTunnel.position.copy(tunnelMid);
-  coudeTunnel.quaternion.setFromUnitVectors(
-    new THREE.Vector3(0, 1, 0),
-    tunnelDir.clone().normalize()
-  );
-  grp.add(coudeTunnel);
-
-  if (snowMat) {
-    const snowConeGeo = new THREE.ConeGeometry(5.04, 1.34, 32, 4);
-    const scPos = snowConeGeo.attributes.position;
-    for (let i = 0; i < scPos.count; i++) {
-      const sx = scPos.getX(i);
-      const sy = scPos.getY(i);
-      const sz = scPos.getZ(i);
-      const ang = Math.atan2(sz, sx);
-      const rimFactor = clamp01((0.2 - sy) / 0.87);
-      const wave = Math.sin(ang * 7.0 + 0.8) * 0.08 + fbm2D(sx * 0.65, sz * 0.65, 3) * 0.14;
-      scPos.setXYZ(
-        i,
-        sx * (1.0 + rimFactor * wave * 0.25),
-        sy - rimFactor * (0.04 + wave * 0.26) + (1.0 - rimFactor) * wave * 0.08,
-        sz * (1.0 + rimFactor * wave * 0.25)
-      );
-    }
-    scPos.needsUpdate = true;
-    snowConeGeo.computeVertexNormals();
-    const snowCone = new THREE.Mesh(snowConeGeo, snowMat);
-    snowCone.position.y = 5.14;
-    snowCone.userData.noSnow = true;
-    grp.add(snowCone);
-
-    const coudeSnowPivot = new THREE.Group();
-    coudeSnowPivot.position.set(tunnelMid.x, tunnelMid.y + 0.28, tunnelMid.z);
-    coudeSnowPivot.lookAt(tunnelEnd.x, tunnelEnd.y + 0.28, tunnelEnd.z);
-    const coudeSnowCap = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.42, Math.max(0.2, tunnelLen - 0.8), 6, 12),
-      snowMat
-    );
-    coudeSnowCap.rotation.x = Math.PI * 0.5;
-    coudeSnowCap.scale.set(1.06, 1.0, 0.56);
-    coudeSnowCap.userData.noSnow = true;
-    coudeSnowPivot.add(coudeSnowCap);
-    coudeSnowPivot.userData.noSnow = true;
-    grp.add(coudeSnowPivot);
-
-    const labSkirt = createSeamlessSnowSkirt({
-      innerRx: 4.10,
-      innerRz: 4.10,
-      outerRx: 7.75,
-      outerRz: 7.75,
-      maxHeight: 0.82,
-      seed: 52.4,
-      mat: snowSkirtMat || snowMat,
-      yOffset: 0.02
-    });
-    grp.add(labSkirt);
-  }
-
-  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 2.5), benchMat);
-  tableTop.position.set(0, 1.55, 0.2);
-  tableTop.userData.noSnow = true;
-  grp.add(tableTop);
-  [
-    [-2.1, -0.8],
-    [2.1, -0.8],
-    [-2.1, 0.8],
-    [2.1, 0.8]
-  ].forEach(([lx, lz]) => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.05, 10), pillarMat);
-    leg.position.set(lx, 0.96, 0.2 + lz);
-    leg.userData.noSnow = true;
-    grp.add(leg);
-  });
-
-  const mirrorBack = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.66, 0.26, 24), pillarMat);
-  mirrorBack.rotation.x = Math.PI * 0.5;
-  mirrorBack.position.set(0, 2.85, -0.78);
-  mirrorBack.userData.noSnow = true;
-  grp.add(mirrorBack);
-
-  const hexGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.08, 6);
-  hexGeo.rotateX(Math.PI * 0.5);
-  const hexPitch = 0.52;
-  const hexCoords = [[0, 0]];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2.0;
-    hexCoords.push([Math.cos(a) * hexPitch, Math.sin(a) * hexPitch]);
-  }
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2.0;
-    const rad = i % 2 === 0 ? hexPitch * 2.0 : hexPitch * 1.732;
-    hexCoords.push([Math.cos(a) * rad, Math.sin(a) * rad]);
-  }
-  const hexSegments = hexCoords.map(([hx, hy], idx) => {
-    const seg = new THREE.Mesh(hexGeo, hexMirrorMat);
-    seg.position.set(hx, 2.85 + hy, -0.60);
-    seg.userData.noSnow = true;
-    grp.add(seg);
-    return { seg, baseZ: -0.60, phase: idx * 0.55 };
-  });
-
-  const gimbals = [];
-  [-1.75, 1.75].forEach((gx, idx) => {
-    const gWrap = new THREE.Group();
-    gWrap.position.set(gx, 2.35, 0.35);
-    const yoke = new THREE.Mesh(
-      new THREE.TorusGeometry(0.58, 0.055, 8, 20, Math.PI),
-      pillarMat
-    );
-    yoke.rotation.z = Math.PI;
-    yoke.userData.noSnow = true;
-    gWrap.add(yoke);
-
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.72, 10), pillarMat);
-    post.position.y = -0.58;
-    post.userData.noSnow = true;
-    gWrap.add(post);
-
-    const mirrorDisk = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.09, 20), benchMat);
-    mirrorDisk.rotation.x = Math.PI * 0.5;
-    mirrorDisk.rotation.z = idx === 0 ? 0.45 : -0.45;
-    mirrorDisk.userData.noSnow = true;
-    gWrap.add(mirrorDisk);
-
-    const servo = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.20, 8), brassMat);
-    servo.position.set(0.45 * (idx === 0 ? -1 : 1), 0.25, 0);
-    servo.userData.noSnow = true;
-    gWrap.add(servo);
-
-    grp.add(gWrap);
-    gimbals.push(gWrap);
-  });
-
-  const benchBeamMat = new THREE.MeshBasicMaterial({
-    color: 0xbae6fd,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  const addBenchSeg = (pA, pB) => {
-    const dv = new THREE.Vector3().subVectors(pB, pA);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, dv.length(), 8), benchBeamMat);
-    m.position.addVectors(pA, pB).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dv.clone().normalize());
-    m.userData.noSnow = true;
-    grp.add(m);
-  };
-  addBenchSeg(new THREE.Vector3(-1.75, 2.35, 0.35), new THREE.Vector3(0, 2.85, -0.54));
-  addBenchSeg(new THREE.Vector3(0, 2.85, -0.54), new THREE.Vector3(1.75, 2.35, 0.35));
+  grp.add(dishPivot);
 
   if (snowMat) {
     applyAlpineSnowToObject(grp, {
       snowAmount: 0.14,
       snowBaseY: 14.42,
-      baseDriftHeight: 1.35
+      baseDriftHeight: 1.55
     });
   }
 
-  const labLight = new THREE.PointLight(0x7dd3fc, 0.0, 18.0, 1.8);
-  labLight.position.set(AO_PAT_LAB_POS.x, AO_PAT_LAB_POS.y + 3.3, AO_PAT_LAB_POS.z + 0.4);
-  labLight.visible = true;
-
-  return {
-    group: grp,
-    labLight,
-    update(t, powVal) {
-      const p = clamp01(powVal);
-      benchBeamMat.opacity = p * (0.72 + 0.16 * Math.sin(t * 14.0));
-      hexMirrorMat.emissiveIntensity = 0.14 + p * 0.58;
-      labLight.intensity = 0.65 + p * 2.55;
-
-      for (let i = 0; i < hexSegments.length; i++) {
-        const hs = hexSegments[i];
-        hs.seg.position.z = hs.baseZ + Math.sin(t * 6.5 + hs.phase) * 0.022 * p;
-      }
-      if (gimbals[0]) gimbals[0].rotation.y = 0.42 + Math.sin(t * 1.4) * 0.08 * p;
-      if (gimbals[1]) gimbals[1].rotation.y = -0.42 - Math.cos(t * 1.3) * 0.08 * p;
-    }
-  };
+  void snowSkirtMat;
+  return grp;
 }
 
 function buildUserHubAndFiberBackbone(glowTex, snowMat, snowSkirtMat) {
@@ -2295,24 +2042,20 @@ function buildDataCenterOpticalBooms() {
 }
 
 /**
- * High-contrast sunlit EMU fallback astronaut silhouette (center origin, height ~1.0)
- * with subtle Earthshine fill so it remains unmistakably crisp in orbital shadow.
+ * Neutral EMU fallback astronaut silhouette (center origin, height ~1.0)
+ * in a relaxed zero-G EVA posture with natural materials (zero orange tint).
  */
 function buildFallbackAstronaut() {
   const grp = new THREE.Group();
   const suitMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fafc,
-    emissive: 0x3f6b94,
-    emissiveIntensity: 0.42,
-    roughness: 0.58,
-    metalness: 0.08
+    color: 0xf1f5f9,
+    roughness: 0.64,
+    metalness: 0.06
   });
   const darkJointMat = new THREE.MeshStandardMaterial({
     color: 0x475569,
-    emissive: 0x1e293b,
-    emissiveIntensity: 0.30,
-    roughness: 0.52,
-    metalness: 0.35
+    roughness: 0.56,
+    metalness: 0.32
   });
   const visorMat = new THREE.MeshStandardMaterial({
     color: 0x94a3b8,
@@ -2345,25 +2088,61 @@ function buildFallbackAstronaut() {
 
   [-1, 1].forEach((side) => {
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.34, 10), suitMat);
-    arm.position.set(side * 0.20, 0.06, 0.09);
-    arm.rotation.set(-0.62, 0, side * -0.24);
+    arm.position.set(side * 0.20, 0.08, 0.12);
+    arm.rotation.set(-0.85, 0, side * -0.26);
     grp.add(arm);
 
     const glove = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), darkJointMat);
-    glove.position.set(side * 0.24, -0.05, 0.20);
+    glove.position.set(side * 0.24, -0.02, 0.24);
     grp.add(glove);
 
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.054, 0.42, 10), suitMat);
-    leg.position.set(side * 0.095, -0.27, side > 0 ? 0.05 : -0.02);
-    leg.rotation.x = side > 0 ? -0.34 : -0.14;
+    leg.position.set(side * 0.095, -0.25, side > 0 ? 0.08 : -0.03);
+    leg.rotation.x = side > 0 ? -0.46 : -0.18;
     grp.add(leg);
 
     const boot = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.075, 0.16), darkJointMat);
-    boot.position.set(side * 0.095, -0.46, side > 0 ? 0.14 : 0.04);
+    boot.position.set(side * 0.095, -0.43, side > 0 ? 0.20 : 0.05);
     grp.add(boot);
   });
 
   return grp;
+}
+
+/**
+ * Applies a subtle NASA Neutral Body Posture (relaxed microgravity float)
+ * if the loaded astronaut GLB contains a rigged skeleton; safely no-ops on static meshes.
+ */
+function applyZeroGNeutralPosture(rootObj) {
+  if (!rootObj) return;
+  let posedBones = 0;
+  rootObj.traverse((o) => {
+    if (!o || !o.isBone) return;
+    const n = String(o.name || '').toLowerCase();
+    const isLeft = /left|\.l$|_l$|_l_/.test(n);
+    const isRight = /right|\.r$|_r$|_r_/.test(n);
+    const sgn = isLeft ? 1 : isRight ? -1 : 0;
+
+    if (/spine|chest/.test(n)) {
+      o.rotation.x += 0.08;
+      posedBones++;
+    } else if (/upperarm|arm$|shoulder/.test(n) && !/forearm|lower/.test(n) && sgn !== 0) {
+      o.rotation.x -= 0.32;
+      o.rotation.z += sgn * 0.24;
+      posedBones++;
+    } else if (/forearm|lowerarm/.test(n) && sgn !== 0) {
+      o.rotation.x -= 0.42;
+      posedBones++;
+    } else if (/thigh|upleg/.test(n) && sgn !== 0) {
+      o.rotation.x -= sgn > 0 ? 0.34 : 0.18;
+      o.rotation.z += sgn * 0.08;
+      posedBones++;
+    } else if (/calf|shin|leg$|lowerleg/.test(n) && !/upleg/.test(n) && sgn !== 0) {
+      o.rotation.x += sgn > 0 ? 0.42 : 0.26;
+      posedBones++;
+    }
+  });
+  if (posedBones > 0) rootObj.updateMatrixWorld(true);
 }
 
 /**
@@ -2524,9 +2303,25 @@ export function createSpaceDataCenter({
   );
   groundGroup.add(stationWalkway);
 
-  const aoPatLab = buildAerospaceAoPatLab(snowMats.snowDriftMat, snowMats.snowSkirtMat);
-  groundGroup.add(aoPatLab.group);
-  if (aoPatLab.labLight) scene.add(aoPatLab.labLight);
+  // Ground Station Satellite Dish (Replaces Glass Mirror Pavilion at AO_PAT_LAB_POS)
+  const satelliteDishMount = new THREE.Group();
+  satelliteDishMount.position.copy(AO_PAT_LAB_POS);
+  groundGroup.add(satelliteDishMount);
+
+  const fallbackSatelliteDish = buildFallbackSatelliteDish(
+    snowMats.snowDriftMat,
+    snowMats.snowSkirtMat
+  );
+  satelliteDishMount.add(fallbackSatelliteDish);
+
+  const satelliteDishSnowSkirt = buildSatelliteDishSnowSkirt(snowMats.snowSkirtMat);
+  satelliteDishSnowSkirt.position.copy(AO_PAT_LAB_POS);
+  groundGroup.add(satelliteDishSnowSkirt);
+
+  const dishLight = new THREE.PointLight(0x7dd3fc, 0.0, 22.0, 1.8);
+  dishLight.position.set(AO_PAT_LAB_POS.x, AO_PAT_LAB_POS.y + 6.4, AO_PAT_LAB_POS.z + 1.2);
+  dishLight.visible = true;
+  scene.add(dishLight);
 
   const userHubAndFiber = buildUserHubAndFiberBackbone(
     glowTex,
@@ -3275,6 +3070,29 @@ export function createSpaceDataCenter({
           )
         );
       }
+      const satelliteDishUrl =
+        assetCfg.satelliteDish || encodeURI('./assets/satellite.glb');
+      if (satelliteDishUrl) {
+        wave1Tasks.push(
+          loadGlbCached(satelliteDishUrl).then((gltf) =>
+            normalizeAndAttachGlb({
+              gltf,
+              mount: satelliteDishMount,
+              fallbackObj: fallbackSatelliteDish,
+              targetSize: Number(assetCfg.satelliteDishSize) || 13.5,
+              rotY:
+                typeof assetCfg.satelliteDishRotY === 'number'
+                  ? assetCfg.satelliteDishRotY
+                  : -0.55,
+              alignBottom: true,
+              stripDefaultCube: true,
+              applySnow: true,
+              snowAmount: 0.14,
+              snowBaseY: 14.42
+            })
+          )
+        );
+      }
       if (assetCfg.gateway) {
         wave1Tasks.push(
           loadGlbCached(assetCfg.gateway).then((gltf) =>
@@ -3379,7 +3197,7 @@ export function createSpaceDataCenter({
     spaceGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
 
-    aoPatLab.update(t, chargeProgress * 0.55);
+    dishLight.intensity = 0.45 + chargeProgress * 1.1;
     userHubAndFiber.update(t, chargeProgress * 0.65);
     cloudBreachSys.update({ t, cloudBreach: 0.0, uplinkPower: 0.0, deckVis: 0.0 });
     uplinkBeam.update(t, 0.0, 0.0);
@@ -3410,10 +3228,10 @@ export function createSpaceDataCenter({
     groundGroup.visible = gVis;
     groundGroup.scale.setScalar(gVis ? 1.0 : 0.0001);
     if (gVis) {
-      aoPatLab.update(t, aoPatPower);
+      dishLight.intensity = 0.55 + clamp01(aoPatPower) * 2.25;
       userHubAndFiber.update(t, fiberPower);
-    } else if (aoPatLab.labLight) {
-      aoPatLab.labLight.intensity = 0.0;
+    } else {
+      dishLight.intensity = 0.0;
     }
 
     const cloudDeckVis =
@@ -3521,7 +3339,7 @@ export function createSpaceDataCenter({
   function updateCinema() {
     groundGroup.visible = false;
     groundGroup.scale.setScalar(0.0001);
-    if (aoPatLab.labLight) aoPatLab.labLight.intensity = 0.0;
+    dishLight.intensity = 0.0;
     spaceGroup.visible = false;
     spaceGroup.scale.setScalar(0.0001);
     cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0 });
@@ -3562,7 +3380,7 @@ export function createSpaceDataCenter({
       });
       beaconBeam.geometry.dispose();
       beaconMat.dispose();
-      if (aoPatLab.labLight) scene.remove(aoPatLab.labLight);
+      scene.remove(dishLight);
       if (uplinkBeam.impactLight) scene.remove(uplinkBeam.impactLight);
       if (returnBeam.impactLight) scene.remove(returnBeam.impactLight);
     } catch (_) {}
