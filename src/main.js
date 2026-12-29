@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:19';
+const BUILD_TAG = 'BUILD 20:23';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-1430${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-2055${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1060,6 +1060,13 @@ function openIpCreditsModal() {
               isEn
                 ? '<strong>3D Ground Station Building:</strong> &ldquo;Futuristic Building&rdquo; by <strong>3DHaupt</strong> (Sketchfab), licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline hover:text-white">Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)</a> — used strictly for non-commercial medical education.'
                 : '<strong>โมเดลอาคารสถานีภาคพื้นดิน 3 มิติ:</strong> &ldquo;Futuristic Building&rdquo; โดย <strong>3DHaupt</strong> (Sketchfab) ภายใต้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline hover:text-white">Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)</a> — ใช้เพื่อการศึกษาทางการแพทย์โดยไม่แสวงหากำไร'
+            }
+          </li>
+          <li>
+            ${
+              isEn
+                ? '<strong>3D Ground Satellite Dish:</strong> &ldquo;Satellite&rdquo; by <strong>Yevhenii Boiko</strong> (Sketchfab), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline hover:text-white">Creative Commons Attribution 4.0 (CC BY 4.0)</a>.'
+                : '<strong>โมเดลจานดาวเทียมภาคพื้นดิน 3 มิติ:</strong> &ldquo;Satellite&rdquo; โดย <strong>Yevhenii Boiko</strong> (Sketchfab) ภายใต้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="text-sky-300 underline hover:text-white">Creative Commons Attribution 4.0 (CC BY 4.0)</a>'
             }
           </li>
           <li><strong>Elevation &amp; Imagery:</strong> AWS Terrain Tiles (Terrarium DEM) &amp; Esri World Imagery</li>
