@@ -68,10 +68,12 @@ const GATEWAY_RX_PORT = new THREE.Vector3(-12.0, 151.1, 120.0);
 const GATEWAY_TX_PORT = new THREE.Vector3(-7.2, 154.0, 119.4);
 
 const DATA_CENTER_POS = new THREE.Vector3(26.6, 164.4, 116.8);
-const DATA_CENTER_RX_PORT = new THREE.Vector3(16.8, 160.4, 115.6);
-const DATA_CENTER_TURRET = new THREE.Vector3(16.9, 161.2, 114.0);
-const DATA_CENTER_DORSAL_PORT = new THREE.Vector3(26.6, 173.4, 116.8);
-const DATA_CENTER_AFT_PORT = new THREE.Vector3(36.0, 164.4, 116.8);
+// Hull-docked optical ports positioned cleanly on the pressurized modules (zero floating pods)
+const DATA_CENTER_RX_PORT = new THREE.Vector3(21.2, 161.4, 116.2);
+const DATA_CENTER_TURRET = new THREE.Vector3(18.8, 161.6, 114.5);
+const DATA_CENTER_DORSAL_PORT = new THREE.Vector3(28.2, 169.8, 114.6);
+// Port-side transmitter facing RELAY_1_POS (-48, 166, 96) so the beam exits outward without piercing the hull
+const DATA_CENTER_PORT_RELAY1 = new THREE.Vector3(21.4, 165.4, 114.2);
 
 const RELAY_1_POS = new THREE.Vector3(-48.0, 166.0, 96.0);
 const RELAY_2_POS = new THREE.Vector3(45.0, 188.0, 92.0);
@@ -975,6 +977,8 @@ function buildHighEnergyUplinkLaser({
   isVacuumLink = false,
   entryPoint = null,
   impactLightPos = null,
+  impactLightScale = 1.0,
+  impactLightDistance = 62.0,
   glowTex,
   flareTex,
   isMobile = false
@@ -1175,7 +1179,7 @@ function buildHighEnergyUplinkLaser({
   });
   const startFlare = new THREE.Sprite(startFlareMat);
   startFlare.position.copy(startPos);
-  startFlare.scale.set(isVacuumLink ? 7.5 : 10.5, 1.35, 1.0);
+  startFlare.scale.set(isVacuumLink ? 5.2 : 10.5, isVacuumLink ? 0.72 : 1.35, 1.0);
   startFlare.renderOrder = 7;
   group.add(startFlare);
 
@@ -1191,7 +1195,7 @@ function buildHighEnergyUplinkLaser({
   const endFlare = new THREE.Sprite(endFlareMat);
   endFlare.position.copy(endPos);
   // Crisp compact optical receiver glint directly on the satellite aperture (no floating wide bar)
-  endFlare.scale.set(isVacuumLink ? 5.8 : 5.0, 0.68, 1.0);
+  endFlare.scale.set(isVacuumLink ? 4.4 : 5.0, isVacuumLink ? 0.56 : 0.68, 1.0);
   endFlare.renderOrder = 7;
   group.add(endFlare);
 
@@ -1238,7 +1242,7 @@ function buildHighEnergyUplinkLaser({
   // 7. Permanent visible=true Dynamic Impact Light (mounted on scene by caller)
   let impactLight = null;
   if (impactLightPos) {
-    impactLight = new THREE.PointLight(0x93c5fd, 0.0, 62.0, 1.7);
+    impactLight = new THREE.PointLight(0x93c5fd, 0.0, impactLightDistance, 1.7);
     impactLight.position.copy(impactLightPos);
     impactLight.visible = true;
   }
@@ -1278,7 +1282,7 @@ function buildHighEnergyUplinkLaser({
       }
 
       if (impactLight) {
-        impactLight.intensity = p * (4.0 + s * 18.0) * flicker;
+        impactLight.intensity = p * (4.0 + s * 18.0) * impactLightScale * flicker;
       }
     }
   };
@@ -1624,10 +1628,11 @@ function buildOgsSnowDrifts(snowSkirtMat) {
     outerRz: 9.10,
     maxHeight: 1.05,
     seed: 21.3,
-    mat: snowSkirtMat,
-    yOffset: 0.02
-  });
-  grp.add(skirt);
+  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_RX_PORT, lensCyan, 0.20);
+  addBoomAndPod(DATA_CENTER_RX_PORT, DATA_CENTER_TURRET, lensCyan, 0.22);
+  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_DORSAL_PORT, lensIce, 0.18);
+  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_PORT_RELAY1, lensCyan, 0.18);
+
   return grp;
 }
 
@@ -2537,13 +2542,13 @@ export function createSpaceDataCenter({
   const fallbackGateway = buildFallbackTdrsGateway();
   gatewayMount.add(fallbackGateway);
 
-  // Permanent Orbital Earthshine Bounce Light reflecting sunlit 8K Earth onto TDRS underside & gold bus
-  // (Mounted directly on scene with visible=true always -> ZERO WebGPU LightsNode recompile stutter!)
-  const tdrsEarthshineLight = new THREE.PointLight(0x93c5fd, 0.0, 52.0, 1.25);
+  // Permanent Orbital Earthshine Bounce Light positioned strictly underneath TDRS
+  // toward sunlit 8K Earth (preserves hard upper-right sunlight contrast without flattening front face)
+  const tdrsEarthshineLight = new THREE.PointLight(0x60a5fa, 0.0, 36.0, 1.45);
   tdrsEarthshineLight.position.set(
-    GATEWAY_SAT_POS.x + 1.5,
-    GATEWAY_SAT_POS.y - 7.5,
-    GATEWAY_SAT_POS.z + 11.5
+    GATEWAY_SAT_POS.x,
+    GATEWAY_SAT_POS.y - 9.5,
+    GATEWAY_SAT_POS.z + 1.2
   );
   tdrsEarthshineLight.visible = true;
   scene.add(tdrsEarthshineLight);
@@ -2686,8 +2691,8 @@ export function createSpaceDataCenter({
       endPos: DATA_CENTER_RX_PORT,
       coreHex: 0xf4fbff,
       sheathHex: 0x38bdf8,
-      coreRadius: 0.14,
-      sheathRadius: 0.48,
+      coreRadius: 0.095,
+      sheathRadius: 0.32,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -2702,8 +2707,8 @@ export function createSpaceDataCenter({
       endPos: RELAY_2_POS,
       coreHex: 0xeef6ff,
       sheathHex: 0x60a5fa,
-      coreRadius: 0.14,
-      sheathRadius: 0.48,
+      coreRadius: 0.090,
+      sheathRadius: 0.30,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -2714,12 +2719,12 @@ export function createSpaceDataCenter({
       isMobile
     }),
     buildHighEnergyUplinkLaser({
-      startPos: DATA_CENTER_AFT_PORT,
+      startPos: DATA_CENTER_PORT_RELAY1,
       endPos: RELAY_1_POS,
       coreHex: 0xf4fbff,
       sheathHex: 0x38bdf8,
-      coreRadius: 0.13,
-      sheathRadius: 0.44,
+      coreRadius: 0.088,
+      sheathRadius: 0.28,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -2731,11 +2736,11 @@ export function createSpaceDataCenter({
     }),
     buildHighEnergyUplinkLaser({
       startPos: GATEWAY_TX_PORT,
-      endPos: RELAY_2_POS,
+      endPos: RELAY_1_POS,
       coreHex: 0xeef6ff,
       sheathHex: 0x60a5fa,
-      coreRadius: 0.12,
-      sheathRadius: 0.40,
+      coreRadius: 0.082,
+      sheathRadius: 0.26,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -2764,6 +2769,8 @@ export function createSpaceDataCenter({
     isVacuumLink: false,
     entryPoint: returnAtmoEntryPt,
     impactLightPos: DATA_CENTER_TURRET,
+    impactLightScale: 0.34,
+    impactLightDistance: 28.0,
     glowTex,
     flareTex,
     isMobile
@@ -3243,7 +3250,7 @@ export function createSpaceDataCenter({
               targetSize: Number(assetCfg.gatewaySize) || 22.0,
               rotX: typeof assetCfg.gatewayRotX === 'number' ? assetCfg.gatewayRotX : 2.55,
               rotY: typeof assetCfg.gatewayRotY === 'number' ? assetCfg.gatewayRotY : 0.0,
-              minEnvIntensity: 1.65
+              minEnvIntensity: 1.15
             })
           )
         );
@@ -3428,7 +3435,7 @@ export function createSpaceDataCenter({
 
       gatewayMount.visible = gatewayReveal > 0.01;
       gatewayMount.position.y = GATEWAY_SAT_POS.y + Math.sin(t * 0.55) * 0.24;
-      tdrsEarthshineLight.intensity = gatewayReveal * 34.0;
+      tdrsEarthshineLight.intensity = gatewayReveal * 15.0;
 
       const showFleet = fleetReveal > 0.01;
       dataCenterMount.visible = showFleet;
@@ -3440,7 +3447,7 @@ export function createSpaceDataCenter({
 
       const dcBobY = Math.cos(t * 0.42) * 0.22;
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
-
+      dcOpticalBooms.position.y = dcBobY;
       // Realistic Zero-G EVA Spacewalk float:
       //   • Continuously faces Space Data Center while drifting in 3D microgravity
       //   • Natural forward EVA pitch (~36°) & weightless side roll (~-18°)
