@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:11';
+const BUILD_TAG = 'BUILD 20:12';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,11 +35,13 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-1030${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-1110${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
 const CINEMA_EXOSPHERE_FADEIN_SEC = 1.25;
+
+if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
@@ -181,6 +183,7 @@ let toastTimer = 0;
 let unifiedNarrationStarted = false;
 let unifiedStartTimeSec = 0.0;
 let tropoBoomTriggered = false;
+let returnLaserBoomTriggered = false;
 let prologueFadingOut = false;
 let prologueFadeElapsed = 0.0;
 let benchmarkSamples = 0;
@@ -1289,6 +1292,7 @@ function transitionToOrbitalTakeoff(nowSec) {
   prologueFadingOut = false;
   prologueFadeElapsed = 0.0;
   tropoBoomTriggered = false;
+  returnLaserBoomTriggered = false;
   syncLetterbox(true, false);
 
   if (camDir) camDir.captureTakeoffStart(null, true);
@@ -1596,9 +1600,19 @@ function stepFrameInner(nowMs) {
     // Interstellar Vacuum Silence Low-Pass Sweep right as camera breaks into pitch-black LEO vacuum
     if (audio && state.audioOn) {
       const vacPulse =
-        smoother01Local((uOrb - 0.455) / 0.032) * (1.0 - smoother01Local((uOrb - 0.498) / 0.042));
-      audio.setVacuumSilenceFactor(vacPulse * 0.92);
+        smoother01Local((uOrb - 0.445) / 0.032) * (1.0 - smoother01Local((uOrb - 0.488) / 0.042));
+      const holdHush =
+        smoother01Local((uOrb - 0.750) / 0.030) * (1.0 - smoother01Local((uOrb - 0.816) / 0.012));
+      audio.setVacuumSilenceFactor(Math.max(vacPulse * 0.92, holdHush * 0.58));
       audio.updateOrbitalLaunchAudio(takeoffData);
+
+      // Epic Sub-Bass Drop right as the Space Data Center fires after the stillness breath!
+      if ((takeoffData.returnBeamPower || 0) > 0.20 && !returnLaserBoomTriggered) {
+        returnLaserBoomTriggered = true;
+        if (typeof audio.playOgsIgnitionSubSfx === 'function') {
+          audio.playOgsIgnitionSubSfx();
+        }
+      }
     }
 
     rtRevealParams.t = t;
@@ -1657,11 +1671,11 @@ function stepFrameInner(nowMs) {
         ? 'IMAX 1,550 nm UPLINK'
         : takeoffData.takeoffStage === 'oisl_datacenter'
           ? 'ORBITAL 360° PANORAMA'
-          : 'OGS TELECOM';
-    if (stageLens !== uiCache.lens && domCache.lensReadout) {
-      uiCache.lens = stageLens;
-      domCache.lensReadout.textContent = stageLens;
-    }
+          : takeoffData.takeoffStage === 'orbital_breath_hold'
+            ? 'ZERO-G LOCK • STANDBY'
+            : takeoffData.takeoffStage === 'volumetric_return_plunge'
+              ? '1,550 nm LASER IGNITION'
+              : 'OGS TELECOM';
 
     rtLightParams.dronePos = takeoffData.dronePos;
     rtLightParams.sunsetStr = 0.72 * (1.0 - takeoffData.cameraSpaceMode);
@@ -1916,6 +1930,55 @@ function bindRuntimeEvents() {
   window.addEventListener('wheel', onWheel, { passive: true });
 
   const onKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      closeIpCreditsModal();
+      return;
+    }
+    if (e.key === 'p' || e.key === 'P') {
+      togglePerfHud();
+      return;
+    }
+    if (e.key === 'm' || e.key === 'M') {
+      toggleAudioMute();
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreenMode();
+      return;
+    }
+    if (uiCache.portalsInteractive) {
+      if (e.key === 'ArrowRight') focusPortalCard(state.activePortalIndex + 1);
+      if (e.key === 'ArrowLeft') focusPortalCard(state.activePortalIndex - 1);
+    }
+  };
+  window.addEventListener('keydown', onKeyDown);
+
+  if (domCache.btnLangTh) {
+    domCache.btnLangTh.addEventListener('click', () => {
+      state.lang = 'th';
+      syncLanguageUi();
+    });
+  }
+  if (domCache.btnLangEn) {
+    domCache.btnLangEn.addEventListener('click', () => {
+      state.lang = 'en';
+      syncLanguageUi();
+    });
+  }
+  if (domCache.btnThemeSwitch) {
+    domCache.btnThemeSwitch.addEventListener('click', () => {
+      applyLiquidTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+  if (domCache.btnPortalThemeQuick) {
+    domCache.btnPortalThemeQuick.addEventListener('click', () => {
+      applyLiquidTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+  if (domCache.btnGateSkip) {
+    domCache.btnGateSkip.addEventListener('click', skipDirectlyToPortals);
+  }
+
   // Draggable & Tappable Refractive "SLIDE / TAP TO GO" Optical Orb (Unified Pointer Capture 1:1)
   const launchFromGoSlider = () => {
     if (!goSliderState.ready) return;
