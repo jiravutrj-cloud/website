@@ -3,19 +3,9 @@
 <head>
   <!-- ========================================================================
     © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
-    Copyright © 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital.
-    All Rights Reserved.
-
-    Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
-    File    : index.html (Module 1 of 10 — Refractive Liquid Glass GO & Portals)
-    Build   : BUILD 20:09 (?v=20261229-0945 — Regent Refractive Liquid Glass UI
-              + Preserved Large 3D Brilliant-Cut Diamond Heart Sanctuary)
-    Features: 1. Oversized Refractive Optical Lens "SLIDE / TAP TO GO" Pill,
-                 Sun/Moon Theme Switch, Tactile Quality Slider & Live Waveform
-              2. Compact Bottom Gliding Refractive Portal Rail + Frosted Card
-                 leaving the upper viewport 100% open for the real 3D Diamond Heart
-              3. Exact Case-Sensitive NASA .GLB Manifest matching /assets/
-              4. Zero-Stutter Compositor-Isolated Cinema HUD & Subtitles
+    Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
+    File    : index.html (100% Full Complete Standalone Entrypoint)
+    Build   : BUILD 20:12 (?v=20261229-1110)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -45,99 +35,95 @@
     }
   </script>
 
-  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:10) -->
-  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-0955" />
+  <!-- 4. Dedicated Liquid-Glass & Cinema HUD Stylesheet (Cache-Busted BUILD 20:12) -->
+  <link rel="stylesheet" href="./styles/cinema-ui.css?v=20261229-1110" />
 
-  <!-- 5. Critical Inline Layout, Refractive Liquid Glass UI, IMAX Letterbox & Mobile Safety -->
   <style>
+    /* ======================================================================
+       1. REFRACTIVE LIQUID GLASS TOKENS (DARK OBSIDIAN & LIGHT MATTE SILVER)
+    ====================================================================== */
     :root {
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
       --lg-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
       --lg-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-      --portal-accent: #38bdf8;
     }
 
     html[data-theme="dark"] {
-      --lg-gate-backdrop: linear-gradient(160deg, rgba(10, 14, 22, 0.78) 0%, rgba(16, 22, 34, 0.72) 100%);
+      --lg-gate-backdrop: radial-gradient(circle at 50% 24%, rgba(28, 44, 72, 0.52) 0%, rgba(6, 11, 22, 0.86) 72%);
       --lg-text-primary: #f8fafc;
-      --lg-text-secondary: rgba(226, 232, 240, 0.76);
-      --lg-text-muted: rgba(148, 163, 184, 0.74);
-      --lg-track-bg: linear-gradient(180deg, rgba(14, 18, 26, 0.90) 0%, rgba(28, 35, 48, 0.78) 100%);
-      --lg-track-border: rgba(255, 255, 255, 0.14);
+      --lg-text-secondary: rgba(226, 232, 240, 0.78);
+      --lg-text-muted: rgba(148, 163, 184, 0.76);
+      --lg-track-bg: linear-gradient(180deg, rgba(12, 17, 28, 0.86) 0%, rgba(26, 34, 48, 0.76) 100%);
+      --lg-track-border: rgba(255, 255, 255, 0.16);
       --lg-track-shadow:
         inset 0 3px 10px rgba(0, 0, 0, 0.68),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.14),
-        0 18px 40px -14px rgba(0, 0, 0, 0.70);
+        inset 0 -1px 0 rgba(255, 255, 255, 0.15),
+        0 20px 42px -14px rgba(0, 0, 0, 0.72);
       --lg-card-bg: linear-gradient(
         152deg,
-        rgba(255, 255, 255, 0.13) 0%,
-        rgba(18, 26, 42, 0.62) 52%,
-        rgba(8, 14, 26, 0.78) 100%
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(15, 23, 38, 0.64) 50%,
+        rgba(8, 13, 24, 0.82) 100%
       );
       --lg-glass-border: rgba(255, 255, 255, 0.24);
       --lg-lens-bg: radial-gradient(
         circle at 30% 24%,
-        rgba(255, 255, 255, 0.38) 0%,
-        rgba(255, 255, 255, 0.11) 42%,
-        rgba(255, 255, 255, 0.03) 72%,
-        rgba(125, 211, 252, 0.20) 100%
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.12) 44%,
+        rgba(255, 255, 255, 0.04) 72%,
+        rgba(125, 211, 252, 0.22) 100%
       );
       --lg-lens-shadow:
         0 22px 44px -10px rgba(0, 0, 0, 0.78),
-        0 8px 18px -4px rgba(0, 0, 0, 0.52),
+        0 8px 18px -4px rgba(0, 0, 0, 0.56),
         inset 0 2px 3px rgba(255, 255, 255, 0.68),
         inset 0 -3px 6px rgba(255, 255, 255, 0.18),
-        inset 0 0 18px rgba(255, 255, 255, 0.12);
-      --lg-btn-bg: linear-gradient(180deg, rgba(44, 50, 64, 0.86) 0%, rgba(24, 29, 38, 0.92) 100%);
+        inset 0 0 18px rgba(255, 255, 255, 0.14);
+      --lg-btn-bg: linear-gradient(180deg, rgba(40, 48, 64, 0.84) 0%, rgba(20, 26, 38, 0.92) 100%);
       --lg-btn-border: rgba(255, 255, 255, 0.18);
-      --lg-chip-bg: rgba(255, 255, 255, 0.09);
+      --lg-chip-bg: rgba(255, 255, 255, 0.08);
     }
 
     html[data-theme="light"] {
-      --lg-gate-backdrop: linear-gradient(160deg, rgba(164, 171, 184, 0.80) 0%, rgba(188, 196, 210, 0.74) 100%);
-      --lg-text-primary: #111622;
-      --lg-text-secondary: rgba(17, 22, 34, 0.74);
-      --lg-text-muted: rgba(17, 22, 34, 0.58);
-      --lg-track-bg: linear-gradient(180deg, rgba(132, 138, 150, 0.74) 0%, rgba(172, 178, 190, 0.68) 100%);
-      --lg-track-border: rgba(255, 255, 255, 0.62);
+      --lg-gate-backdrop: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.62) 0%, rgba(164, 174, 188, 0.78) 76%);
+      --lg-text-primary: #0f172a;
+      --lg-text-secondary: rgba(15, 23, 42, 0.76);
+      --lg-text-muted: rgba(30, 41, 59, 0.64);
+      --lg-track-bg: linear-gradient(180deg, rgba(132, 140, 154, 0.72) 0%, rgba(176, 184, 198, 0.68) 100%);
+      --lg-track-border: rgba(255, 255, 255, 0.64);
       --lg-track-shadow:
         inset 0 4px 12px rgba(30, 38, 52, 0.24),
-        inset 0 -1.5px 1px rgba(255, 255, 255, 0.74),
-        0 22px 46px -14px rgba(15, 23, 42, 0.34);
+        inset 0 -1.5px 1px rgba(255, 255, 255, 0.76),
+        0 24px 48px -14px rgba(15, 23, 42, 0.34);
       --lg-card-bg: linear-gradient(
         152deg,
-        rgba(255, 255, 255, 0.60) 0%,
-        rgba(232, 238, 246, 0.44) 54%,
-        rgba(198, 206, 220, 0.48) 100%
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(234, 240, 248, 0.56) 54%,
+        rgba(202, 212, 226, 0.58) 100%
       );
-      --lg-glass-border: rgba(255, 255, 255, 0.76);
+      --lg-glass-border: rgba(255, 255, 255, 0.78);
       --lg-lens-bg: radial-gradient(
         circle at 30% 22%,
-        rgba(255, 255, 255, 0.82) 0%,
-        rgba(255, 255, 255, 0.30) 44%,
-        rgba(255, 255, 255, 0.12) 74%,
-        rgba(255, 255, 255, 0.48) 100%
+        rgba(255, 255, 255, 0.84) 0%,
+        rgba(255, 255, 255, 0.34) 44%,
+        rgba(255, 255, 255, 0.14) 74%,
+        rgba(255, 255, 255, 0.52) 100%
       );
       --lg-lens-shadow:
-        0 26px 50px -12px rgba(15, 23, 42, 0.40),
+        0 26px 50px -12px rgba(15, 23, 42, 0.38),
         0 10px 20px -6px rgba(15, 23, 42, 0.22),
         inset 0 2.5px 4px rgba(255, 255, 255, 0.96),
         inset 0 -3px 7px rgba(255, 255, 255, 0.68),
-        inset 0 0 22px rgba(255, 255, 255, 0.34);
-      --lg-btn-bg: linear-gradient(180deg, rgba(244, 247, 252, 0.72) 0%, rgba(206, 212, 224, 0.68) 100%);
-      --lg-btn-border: rgba(255, 255, 255, 0.80);
+        inset 0 0 20px rgba(255, 255, 255, 0.34);
+      --lg-btn-bg: linear-gradient(180deg, rgba(246, 249, 254, 0.76) 0%, rgba(210, 218, 230, 0.72) 100%);
+      --lg-btn-border: rgba(255, 255, 255, 0.82);
       --lg-chip-bg: rgba(255, 255, 255, 0.46);
     }
 
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
-    html,
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       width: 100%;
@@ -147,105 +133,120 @@
       color: #f8fafc;
       font-family: 'Anuphan', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      user-select: none;
     }
 
-    .font-display,
-    .font-imax {
-      font-family: 'Montserrat', 'Anuphan', sans-serif;
-    }
+    .font-display { font-family: 'Montserrat', 'Anuphan', sans-serif; }
+    .font-mono-clean { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
-    .font-mono-clean {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    }
-
-    /* Fullscreen 3D WebGPU Stage */
+    /* Fullscreen WebGPU Stage */
     #stageHost {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       z-index: 1;
-      background: radial-gradient(circle at 50% 38%, #0c1f3d 0%, #040914 78%);
     }
-
     #stageHost canvas {
       display: block;
       width: 100% !important;
       height: 100% !important;
-      outline: none;
     }
 
-    /* Dynamic IMAX 2.39:1 -> 1.90:1 / Full-Frame Letterbox Bars */
+    /* ======================================================================
+       2. DYNAMIC IMAX 2.39:1 <-> FULL-FRAME ASPECT RATIO LETTERBOX BARS
+    ====================================================================== */
     .cinema-bar {
       position: fixed;
       left: 0;
       right: 0;
-      height: clamp(28px, 6.2vh, 66px);
+      height: 7.2vh;
+      max-height: 68px;
       background: #02050c;
-      z-index: 18;
+      z-index: 32;
       pointer-events: none;
-      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .cinema-bar-top {
-      top: 0;
       transform: translateY(-102%);
+      transition: transform 1.4s var(--lg-smooth);
+      will-change: transform;
     }
-
-    .cinema-bar-bottom {
+    .cinema-bar.bottom {
+      top: auto;
       bottom: 0;
       transform: translateY(102%);
     }
-
-    body.cinema-letterbox .cinema-bar-top {
+    .cinema-bar.top {
+      top: 0;
+    }
+    body.cinema-letterbox .cinema-bar.top {
       transform: translateY(0%);
     }
-
-    body.cinema-letterbox .cinema-bar-bottom {
+    body.cinema-letterbox .cinema-bar.bottom {
       transform: translateY(0%);
     }
-
-    body.cinema-letterbox.imax-open .cinema-bar-top {
+    body.cinema-letterbox.imax-open .cinema-bar.top {
       transform: translateY(-102%);
     }
-
-    body.cinema-letterbox.imax-open .cinema-bar-bottom {
+    body.cinema-letterbox.imax-open .cinema-bar.bottom {
       transform: translateY(102%);
     }
 
-    /* Atmospheric Screen Overlays */
+    /* ======================================================================
+       3. ATMOSPHERIC TRANSITION VEILS (ZERO CSS TRANSITION SO 60FPS rAF OWNS IT)
+    ====================================================================== */
     #dayScrim,
     #whiteoutOverlay,
-    #cutFlashOverlay {
+    #cutFlashOverlay,
+    #sceneFadeVeil {
       position: fixed;
       inset: 0;
       pointer-events: none;
       opacity: 0;
       will-change: opacity;
     }
-
     #dayScrim {
-      z-index: 5;
-      background: linear-gradient(180deg, rgba(4, 12, 26, 0.32) 0%, rgba(4, 12, 26, 0) 32%, rgba(4, 12, 26, 0.45) 100%);
-      transition: opacity 0.14s linear;
+      z-index: 12;
+      background: linear-gradient(180deg, rgba(4, 10, 22, 0.34) 0%, transparent 28%, transparent 72%, rgba(4, 10, 22, 0.45) 100%);
     }
-
     #whiteoutOverlay {
-      z-index: 14;
-      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f0f9ff 62%, #dbeafe 100%);
-      transition: none;
+      z-index: 26;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eaf4fc 60%, #d4e6f6 100%);
     }
-
     #cutFlashOverlay {
-      z-index: 15;
-      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #bae6fd 58%, rgba(56, 189, 248, 0.25) 100%);
-      transition: none;
+      z-index: 27;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #bae6fd 52%, transparent 100%);
+    }
+    #sceneFadeVeil {
+      z-index: 28;
+      background: radial-gradient(circle at 50% 50%, #071326 0%, #030812 100%);
     }
 
-    /* ========================================================================
-       SHARED REFRACTIVE LIQUID GLASS PRIMITIVES (GO GATE + ENDING PORTALS)
-    ======================================================================== */
+    /* Opening 1989 Production Credit */
+    #openingCreditOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 0.85s ease, transform 1.2s var(--lg-smooth);
+    }
+    #openingCreditOverlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #creditSup {
+      text-shadow: 0 2px 14px rgba(10, 24, 48, 0.72), 0 0 24px rgba(10, 24, 48, 0.45);
+    }
+    #creditYear {
+      text-shadow: 0 4px 26px rgba(10, 24, 48, 0.62), 0 0 42px rgba(255, 255, 255, 0.32);
+    }
+
+    /* ======================================================================
+       4. REFRACTIVE LIQUID GLASS PRIMITIVES (PEARL GATE & ENDING PORTALS)
+    ====================================================================== */
     .lg-track {
       position: relative;
       background: var(--lg-track-bg);
@@ -253,58 +254,6 @@
       box-shadow: var(--lg-track-shadow);
       backdrop-filter: blur(18px) saturate(145%);
       -webkit-backdrop-filter: blur(18px) saturate(145%);
-      transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
-    }
-
-    .lg-lens {
-      position: relative;
-      background: var(--lg-lens-bg);
-      border: 1.5px solid var(--lg-glass-border);
-      box-shadow: var(--lg-lens-shadow);
-      backdrop-filter: blur(8px) saturate(175%) contrast(1.06);
-      -webkit-backdrop-filter: blur(8px) saturate(175%) contrast(1.06);
-      transition:
-        transform 0.52s var(--lg-spring),
-        box-shadow 0.35s ease,
-        background 0.45s ease,
-        border-color 0.45s ease;
-    }
-
-    .lg-lens::before {
-      content: '';
-      position: absolute;
-      inset: 2px;
-      border-radius: inherit;
-      pointer-events: none;
-      background:
-        radial-gradient(120% 70% at 24% 10%, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 64%),
-        radial-gradient(90% 60% at 80% 96%, rgba(125, 211, 252, 0.34) 0%, transparent 58%);
-      opacity: 0.92;
-    }
-
-    .lg-lens::after {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      pointer-events: none;
-      padding: 1.5px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.88) 0%,
-        rgba(255, 255, 255, 0.14) 36%,
-        rgba(56, 189, 248, 0.36) 68%,
-        rgba(255, 255, 255, 0.78) 100%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      opacity: 0.8;
-    }
-
-    .lg-refract-filter {
-      backdrop-filter: url(#liquid-refract) blur(2.5px) saturate(165%) contrast(1.05);
-      -webkit-backdrop-filter: blur(7px) saturate(170%) contrast(1.06);
     }
 
     .lg-card {
@@ -312,25 +261,66 @@
       background: var(--lg-card-bg);
       border: 1.2px solid var(--lg-glass-border);
       box-shadow:
-        0 32px 70px -22px rgba(0, 0, 0, 0.56),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+        0 30px 70px -20px rgba(0, 0, 0, 0.56),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
         inset 0 -1px 0 rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(26px) saturate(168%);
-      -webkit-backdrop-filter: blur(26px) saturate(168%);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
       color: var(--lg-text-primary);
-      transition: background 0.5s ease, border-color 0.45s ease, color 0.4s ease;
     }
-
     .lg-card .card-glare {
       position: absolute;
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
       background: radial-gradient(
-        380px circle at var(--mx, 50%) var(--my, 18%),
+        420px circle at var(--mx, 50%) var(--my, 20%),
         rgba(255, 255, 255, 0.15) 0%,
-        transparent 62%
+        transparent 60%
       );
+    }
+
+    .lg-lens {
+      position: relative;
+      background: var(--lg-lens-bg);
+      border: 1.4px solid var(--lg-glass-border);
+      box-shadow: var(--lg-lens-shadow);
+      backdrop-filter: blur(8px) saturate(175%) contrast(1.06);
+      -webkit-backdrop-filter: blur(8px) saturate(175%) contrast(1.06);
+    }
+    .lg-lens::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(120% 70% at 24% 12%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 64%),
+        radial-gradient(90% 60% at 80% 94%, rgba(125, 211, 252, 0.36) 0%, transparent 58%);
+    }
+    .lg-lens::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      padding: 1.4px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 255, 255, 0.16) 38%,
+        rgba(56, 189, 248, 0.38) 68%,
+        rgba(255, 255, 255, 0.78) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.78;
+    }
+
+    .lg-refract-filter {
+      backdrop-filter: url(#liquid-refract) blur(2.5px) saturate(165%) contrast(1.05);
+      -webkit-backdrop-filter: blur(7px) saturate(170%) contrast(1.06);
     }
 
     .lg-icon-btn {
@@ -341,48 +331,60 @@
       background: var(--lg-btn-bg);
       border: 1.2px solid var(--lg-btn-border);
       box-shadow:
-        0 10px 22px -8px rgba(0, 0, 0, 0.36),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
-        inset 0 -1px 1px rgba(0, 0, 0, 0.20);
+        0 10px 22px -8px rgba(0, 0, 0, 0.40),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.30);
       color: var(--lg-text-primary);
       cursor: pointer;
-      transition: transform 0.28s var(--lg-spring), box-shadow 0.25s ease, border-color 0.25s ease;
+      transition: transform 0.28s var(--lg-spring), border-color 0.25s ease, box-shadow 0.25s ease;
     }
-
     .lg-icon-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-      border-color: rgba(125, 211, 252, 0.68);
-      box-shadow:
-        0 16px 30px -10px rgba(0, 0, 0, 0.46),
-        0 0 0 3.5px rgba(56, 189, 248, 0.15),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+      transform: translateY(-1.5px) scale(1.03);
+      border-color: rgba(125, 211, 252, 0.65);
     }
-
     .lg-icon-btn:active {
       transform: scale(0.95);
     }
 
-    /* Iconic Oversized Sun/Moon Refractive Switch */
+    /* ======================================================================
+       5. PEARL GATE (หน้า GO — REFRACTIVE SLIDE-TO-GO + THEME & QUALITY DOCK)
+    ====================================================================== */
+    #pearlGate {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--lg-gate-backdrop);
+      transition: opacity 0.65s var(--lg-smooth), visibility 0.65s ease;
+    }
+    #pearlGate.hidden-gate {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Oversized Sun/Moon Light-Dark Liquid Switch */
     .theme-switch-pill {
       position: relative;
       width: 96px;
       height: 36px;
       border-radius: 9999px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
-      color: var(--lg-text-primary);
+      padding: 0 11px;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
-
     .theme-switch-lens {
       position: absolute;
       top: 50%;
       left: -5px;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 9999px;
       transform: translate(0, -50%);
       display: flex;
@@ -390,68 +392,39 @@
       justify-content: center;
       z-index: 3;
       pointer-events: none;
+      transition: transform 0.52s var(--lg-spring);
     }
-
     html[data-theme="dark"] .theme-switch-lens {
-      transform: translate(56px, -50%);
+      transform: translate(58px, -50%);
     }
 
-    /* Phase 0: Refractive Liquid Glass Launch Gate */
-    #pearlGate {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
-      background: var(--lg-gate-backdrop);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      transition: opacity 0.85s var(--lg-smooth), visibility 0.85s ease, background 0.55s ease;
-      overflow-y: auto;
-    }
-
-    #pearlGate.hidden-gate {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .pearl-card {
-      width: 100%;
-      max-width: 456px;
-      border-radius: 34px;
-      padding: 22px 22px 18px;
-    }
-
-    /* Hero Draggable/Clickable Refractive "SLIDE TO GO" Pill */
+    /* Draggable Refractive "SLIDE / TAP TO GO" Hero Track */
     .go-hero-track {
       position: relative;
       width: 100%;
-      max-width: 376px;
+      max-width: 368px;
       height: 76px;
       border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 22px;
+      padding: 0 24px;
       touch-action: none;
+      user-select: none;
       cursor: pointer;
+      color: var(--lg-text-primary);
     }
-
     .go-wake-fill {
       position: absolute;
       inset: 3px;
       border-radius: 9999px;
       pointer-events: none;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.34), rgba(45, 212, 191, 0.26), transparent);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.34), rgba(45, 212, 191, 0.28), transparent);
       transform-origin: left center;
       transform: scaleX(var(--slide-pct, 0.08));
-      opacity: calc(0.28 + var(--slide-pct, 0) * 0.72);
+      opacity: calc(0.24 + var(--slide-pct, 0.08) * 0.76);
     }
-
-    .go-orb-btn {
+    .go-hero-lens {
       position: absolute;
       top: 50%;
       left: -8px;
@@ -459,33 +432,29 @@
       height: 96px;
       border-radius: 9999px;
       transform: translate3d(var(--knob-x, 0px), -50%, 0) scale(var(--knob-scale, 1));
-      color: var(--lg-text-primary);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: grab;
       z-index: 5;
+      color: var(--lg-text-primary);
+      outline: none;
       will-change: transform;
-      padding: 0;
     }
-
-    .go-orb-btn:disabled {
+    .go-hero-lens:disabled {
       cursor: wait;
       opacity: 0.92;
     }
-
-    .go-orb-btn.is-snapping {
-      transition: transform 0.6s var(--lg-spring), box-shadow 0.35s ease;
-    }
-
-    .go-orb-btn:not(:disabled):active,
-    .go-orb-btn.is-dragging {
+    .go-hero-lens.is-dragging {
       cursor: grabbing;
       --knob-scale: 1.07;
     }
+    .go-hero-lens.is-snapping {
+      transition: transform 0.56s var(--lg-spring), box-shadow 0.3s ease;
+    }
 
-    /* Tactile Quality Glass Slider & Live Audio Waveform Bars */
+    /* Tactile Quality Glass Slider */
     .lg-slider-track {
       position: relative;
       height: 16px;
@@ -493,7 +462,6 @@
       cursor: pointer;
       touch-action: none;
     }
-
     .lg-slider-fill {
       position: absolute;
       left: 3px;
@@ -503,8 +471,8 @@
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.88), #38bdf8);
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
       pointer-events: none;
+      transition: width 0.28s var(--lg-smooth);
     }
-
     .lg-slider-thumb {
       position: absolute;
       top: 50%;
@@ -514,162 +482,129 @@
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 3;
+      transition: left 0.32s var(--lg-spring);
     }
 
+    /* Animated Live Audio Waveform Bars */
     .wave-bar {
-      width: 2.8px;
+      width: 3px;
       border-radius: 9999px;
       background: currentColor;
-      animation: waveBounce 1.15s ease-in-out infinite;
+      animation: lgWaveBounce 1.15s ease-in-out infinite;
     }
-
     .wave-muted .wave-bar {
       animation: none !important;
       height: 5px !important;
-      opacity: 0.4;
+      opacity: 0.38;
     }
-
-    @keyframes waveBounce {
+    @keyframes lgWaveBounce {
       0%, 100% { transform: scaleY(0.45); }
       50% { transform: scaleY(1.0); }
     }
 
-    /* Opening 1989 Production Credit */
-    #openingCreditOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 22;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(1.04);
-      transition: opacity 0.9s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #openingCreditOverlay.show {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* Active Cinema HUD */
+    /* ======================================================================
+       6. CINEMA PLAYBACK HUD & SUBTITLES (ZERO BACKDROP-BLUR FOR 60FPS!)
+    ====================================================================== */
     #cinemaHud {
       position: fixed;
       inset: 0;
-      z-index: 26;
+      z-index: 40;
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-
     #cinemaHud.active {
       opacity: 1;
       visibility: visible;
     }
 
+    /* Flat semi-opaque GPU-friendly pills during active 3D WebGPU flight */
     .hud-pill {
       pointer-events: auto;
-      background: rgba(8, 17, 34, 0.78);
-      border: 1px solid rgba(186, 230, 253, 0.24);
-      color: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
       border-radius: 9999px;
+      background: rgba(7, 14, 28, 0.82);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
       contain: layout style paint;
       transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
-
     .hud-pill:hover {
-      background: rgba(15, 29, 56, 0.90);
-      border-color: rgba(125, 211, 252, 0.48);
+      background: rgba(15, 29, 54, 0.92);
+      border-color: rgba(125, 211, 252, 0.56);
     }
 
-    /* Bilingual Cinema Subtitles Bar (Compositor-isolated: zero live backdrop-blur GPU readback stall!) */
     #cinemaSubtitleBar {
       position: fixed;
       left: 50%;
-      bottom: calc(56px + var(--safe-bottom));
-      transform: translateX(-50%) translateY(10px);
-      z-index: 28;
-      width: min(92vw, 720px);
-      padding: 10px 18px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
+      transform: translateX(-50%) translateY(8px);
+      z-index: 46;
+      max-width: min(92vw, 760px);
+      padding: 10px 20px;
       border-radius: 16px;
-      background: rgba(4, 10, 22, 0.84);
-      border: 1px solid rgba(186, 230, 253, 0.22);
-      box-shadow: 0 12px 30px -10px rgba(2, 6, 20, 0.65);
+      background: rgba(5, 11, 24, 0.84);
+      border: 1px solid rgba(186, 230, 253, 0.20);
       color: #f8fafc;
+      text-align: center;
       font-size: clamp(12.5px, 1.45vw, 15.5px);
       line-height: 1.55;
-      text-align: center;
       pointer-events: none;
       opacity: 0;
       contain: layout style paint;
-      transition: opacity 0.35s ease, transform 0.35s ease, bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.32s ease, transform 0.36s var(--lg-smooth), top 0.45s var(--lg-smooth), bottom 0.45s var(--lg-smooth);
     }
-
     #cinemaSubtitleBar.visible {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
-    /* Lift subtitles cleanly to top when VisionOS portals open (ZERO overlap!) */
+    /* Lift subtitle safely to top during Ending Portals so it NEVER overlaps cards or heart */
     body.portals-active #cinemaSubtitleBar {
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
       bottom: auto;
-      top: calc(54px + var(--safe-top));
     }
 
-    /* ========================================================================
-       SCENE 07: REFRACTIVE LIQUID GLASS PORTALS (COMPACT BOTTOM DOCK)
-       Leaves upper-center 100% open for the real large 3D Brilliant-Cut
-       Diamond Heart from diamondPortal.js!
-    ======================================================================== */
+    /* ======================================================================
+       7. ENDING PORTALS OVERLAY (BOTTOM-DOCKED SO LARGE 3D DIAMOND HEART SHINES!)
+    ====================================================================== */
     #portalsOverlay {
       position: fixed;
       inset: 0;
-      z-index: 30;
+      z-index: 44;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: calc(16px + var(--safe-top)) 14px calc(50px + var(--safe-bottom));
+      padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 50px);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: translateY(20px);
-      transition:
-        opacity 0.78s var(--lg-smooth),
-        transform 0.78s var(--lg-smooth),
-        visibility 0.78s ease;
+      transition: opacity 0.65s var(--lg-smooth), visibility 0.65s ease;
     }
-
     #portalsOverlay.interactive {
       opacity: 1;
       visibility: visible;
+    }
+    #portalsOverlay.interactive .portal-interactive-wrap {
       pointer-events: auto;
-      transform: translateY(0);
     }
 
-    .portal-shell-2026 {
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-    }
-
-    /* Gliding Refractive Optical Tab Rail (01 Website | 02 AI Skill Lab | 03 Program) */
+    /* Gliding Refractive Portal Tab Rail */
     .portal-rail-wrap {
       position: relative;
-      width: 100%;
-      max-width: 540px;
       padding: 5px;
       border-radius: 9999px;
+      touch-action: pan-y;
+      user-select: none;
     }
-
     .portal-rail-lens {
       position: absolute;
       top: -5px;
@@ -677,10 +612,13 @@
       left: 4px;
       width: calc((100% - 8px) / 3);
       border-radius: 9999px;
-      transform: translateX(calc(var(--active-tab, 0) * 100%));
+      transform: translate3d(calc(var(--active-tab, 0) * 100% + var(--rail-drag-x, 0px)), 0, 0);
       z-index: 2;
       pointer-events: none;
       transition: transform 0.56s var(--lg-spring);
+    }
+    .portal-rail-wrap.is-dragging .portal-rail-lens {
+      transition: none;
     }
 
     .portal-index-col {
@@ -689,17 +627,11 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
-      width: 100%;
     }
-
     .portal-idx-btn {
-      position: relative;
-      width: 100%;
-      min-width: 0;
-      overflow: hidden;
-      border: none;
+      border: 0;
       background: transparent;
-      padding: 9px 8px;
+      padding: 8px 6px;
       border-radius: 9999px;
       color: var(--lg-text-secondary);
       cursor: pointer;
@@ -707,161 +639,74 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      gap: 1px;
-      transition: color 0.28s ease, transform 0.32s var(--lg-spring);
+      min-width: 0;
+      overflow: hidden;
+      outline: none;
+      transition: color 0.25s ease, transform 0.3s var(--lg-spring);
     }
-
-    .portal-idx-btn:hover {
-      color: var(--lg-text-primary);
-    }
-
     .portal-idx-btn.is-active {
       color: var(--lg-text-primary);
       transform: scale(1.04);
     }
 
-    #liquidCard2026 {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      border-radius: 30px;
-      padding: 20px 24px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    #liquidCard2026::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent 0%, var(--portal-accent, #38bdf8) 50%, transparent 100%);
-      opacity: 0.9;
-    }
-
-    #liquidCardBody {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    /* Regent-Style Refractive Orb CTA Pill */
+    /* Draggable Refractive CTA Pill inside Portal Card (ZERO ugly focus border!) */
     .liquid-cta-primary {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      height: 48px;
-      padding: 0 24px 0 58px;
+      height: 50px;
+      padding: 0 24px 0 64px;
       border-radius: 9999px;
       background: var(--lg-track-bg);
       border: 1.2px solid var(--lg-track-border);
       box-shadow: var(--lg-track-shadow);
       color: var(--lg-text-primary);
-      font-weight: 700;
+      font-family: 'Montserrat', 'Anuphan', sans-serif;
       font-size: 13.5px;
+      font-weight: 700;
       text-decoration: none;
-      transition: transform 0.28s var(--lg-spring), border-color 0.25s ease;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    .liquid-cta-primary:hover {
-      transform: translateY(-2px) scale(1.02);
-      border-color: rgba(125, 211, 252, 0.72);
+    .liquid-cta-primary:focus-visible {
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.72), var(--lg-track-shadow);
     }
-
+    .liquid-cta-wake {
+      position: absolute;
+      inset: 3px;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--portal-accent, #38bdf8) 42%, transparent), transparent);
+      transform-origin: left center;
+      transform: scaleX(var(--cta-pct, 0.10));
+      opacity: calc(0.25 + var(--cta-pct, 0.10) * 0.75);
+    }
     .liquid-cta-orb {
       position: absolute;
-      left: -6px;
       top: 50%;
-      transform: translateY(-50%);
-      width: 56px;
-      height: 56px;
+      left: -6px;
+      width: 58px;
+      height: 58px;
       border-radius: 9999px;
+      transform: translate3d(var(--cta-x, 0px), -50%, 0) scale(var(--cta-scale, 1));
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--portal-accent, #38bdf8);
-      transition: transform 0.42s var(--lg-spring);
+      z-index: 3;
+      will-change: transform;
+    }
+    .liquid-cta-orb.is-dragging {
+      --cta-scale: 1.08;
+    }
+    .liquid-cta-orb.is-snapping {
+      transition: transform 0.52s var(--lg-spring);
     }
 
-    .liquid-cta-primary:hover .liquid-cta-orb {
-      transform: translateY(-50%) scale(1.10);
-    }
-
-    .portal-footer-bar {
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 14px;
-      padding: 2px 6px 0;
-    }
-
-    .portal-footer-copy {
-      font-size: 10.5px;
-      color: rgba(203, 213, 225, 0.78);
-    }
-
-    .portal-footer-links {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: rgba(224, 242, 254, 0.90);
-    }
-
-    .portal-link-btn {
-      background: none;
-      border: none;
-      padding: 4px 6px;
-      color: rgba(224, 242, 254, 0.92);
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: color 0.2s ease;
-    }
-
-    .portal-link-btn:hover {
-      color: #ffffff;
-      text-decoration: underline;
-    }
-
-    @media (max-width: 768px) {
-      #portalsOverlay {
-        padding: calc(12px + var(--safe-top)) 10px calc(46px + var(--safe-bottom));
-      }
-      .portal-shell-2026 {
-        gap: 10px;
-      }
-      .portal-idx-btn {
-        padding: 8px 6px;
-      }
-      #liquidCard2026 {
-        padding: 16px 16px 14px;
-        border-radius: 24px;
-      }
-      .portal-footer-bar {
-        justify-content: center;
-        text-align: center;
-      }
-      .go-hero-track {
-        height: 70px;
-      }
-      .go-orb-btn {
-        width: 88px;
-        height: 88px;
-      }
-    }
-
-    /* Credits & Licenses Modal */
+    /* Portal IP Credits Modal */
     #portalIpModal {
       position: fixed;
       inset: 0;
@@ -870,33 +715,32 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      background: rgba(3, 8, 20, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(2, 6, 16, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-
     #portalIpModal.hidden {
       display: none;
     }
 
-    /* Toast Notification */
+    /* Toast */
     #toastBox {
       position: fixed;
-      top: calc(18px + var(--safe-top));
+      top: 66px;
       left: 50%;
-      transform: translateX(-50%) translateY(-14px);
-      z-index: 60;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 95;
       padding: 8px 16px;
       border-radius: 9999px;
-      background: rgba(8, 17, 34, 0.88);
+      background: rgba(8, 16, 34, 0.92);
       border: 1px solid rgba(125, 211, 252, 0.36);
-      color: #f8fafc;
-      font-size: 12.5px;
-      pointer-events: none;
+      color: #f0f9ff;
+      font-size: 12px;
+      font-weight: 500;
       opacity: 0;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.32s var(--lg-spring);
     }
-
     #toastBox.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
@@ -904,7 +748,7 @@
   </style>
 </head>
 <body>
-  <!-- Hidden SVG Optical Barrel Refraction Filter (Real Liquid Glass Lens Distortion) -->
+  <!-- Hidden SVG Optical Barrel Refraction Filter for Refractive Glass Lenses -->
   <svg width="0" height="0" style="position:fixed;pointer-events:none;" aria-hidden="true">
     <defs>
       <filter id="liquid-refract" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
@@ -915,56 +759,41 @@
     </defs>
   </svg>
 
-  <!-- 6. Fullscreen WebGPU 3D Canvas Host -->
+  <!-- 1. Fullscreen WebGPU 3D Stage -->
   <div id="stageHost" aria-label="Organ Cloud 2.0 3D WebGPU Stage"></div>
 
-  <!-- 7. Dynamic IMAX 2.39:1 -> Full-Frame Letterbox Bars -->
-  <div class="cinema-bar cinema-bar-top" aria-hidden="true"></div>
-  <div class="cinema-bar cinema-bar-bottom" aria-hidden="true"></div>
-
-  <!-- 8. Atmospheric & Optical Transition Overlays -->
+  <!-- 2. Atmospheric & Cinematic Overlays -->
   <div id="dayScrim" aria-hidden="true"></div>
   <div id="whiteoutOverlay" aria-hidden="true"></div>
   <div id="cutFlashOverlay" aria-hidden="true"></div>
+  <div id="sceneFadeVeil" aria-hidden="true"></div>
 
-  <!-- 9. Opening 1989 Production Credit Overlay -->
+  <!-- 3. Opening 1989 Production Credit -->
   <div id="openingCreditOverlay" aria-hidden="true">
-    <div
-      id="creditSup"
-      class="font-mono-clean text-[10px] sm:text-xs tracking-[0.34em] text-sky-100/90 uppercase mb-2"
-      style="text-shadow: 0 2px 14px rgba(2, 6, 20, 0.72);"
-    >
+    <div id="creditSup" class="font-mono-clean text-[10px] sm:text-xs tracking-[0.34em] uppercase text-white/95">
       RAJAVITHI HOSPITAL COE PRESENTS
     </div>
-    <div
-      id="creditYear"
-      class="font-display text-5xl sm:text-7xl font-light tracking-[0.26em] text-white"
-      style="text-shadow: 0 4px 28px rgba(2, 6, 20, 0.72);"
-    >
+    <div id="creditYear" class="font-display text-6xl sm:text-8xl font-light tracking-[0.26em] text-white mt-2">
       1989
     </div>
   </div>
 
-  <!-- 10. Phase 0: Refractive Liquid Glass Launch Gate (Slide/Tap GO + Light/Dark Switch + Tactile Dock) -->
-  <div id="pearlGate" role="dialog" aria-modal="true" aria-label="Organ Cloud 2.0 Launch Gate">
-    <div class="lg-card pearl-card space-y-5">
+  <!-- 4. Dynamic IMAX 2.39:1 Letterbox Bars -->
+  <div class="cinema-bar top" aria-hidden="true"></div>
+  <div class="cinema-bar bottom" aria-hidden="true"></div>
+
+  <!-- 5. PEARL GATE (หน้า GO — REGENT REFRACTIVE LIQUID GLASS LAUNCH GATE) -->
+  <section id="pearlGate" aria-label="Organ Cloud 2.0 Launch Gate">
+    <div class="lg-card w-full max-w-md rounded-[34px] p-6 sm:p-8 flex flex-col items-center text-center gap-5 overflow-visible">
       <div class="card-glare"></div>
 
-      <!-- Top Bar: Language Pill + Regent Oversized Sun/Moon Optical Switch -->
-      <div class="relative z-10 flex items-center justify-between gap-2">
-        <div class="lg-track inline-flex items-center gap-1 p-1 rounded-full">
-          <button
-            id="btnLangTh"
-            type="button"
-            class="px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-500 text-white shadow-sm transition"
-          >
+      <!-- Top Row: Bilingual Switch + Sun/Moon Refractive Theme Switch -->
+      <div class="relative z-10 w-full flex items-center justify-between gap-2">
+        <div class="inline-flex items-center p-0.5 rounded-full" style="background:var(--lg-chip-bg);border:1px solid var(--lg-track-border);">
+          <button id="btnLangTh" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-500 text-white shadow-sm transition">
             ไทย
           </button>
-          <button
-            id="btnLangEn"
-            type="button"
-            class="px-3 py-1 rounded-full text-[11px] font-semibold opacity-75 hover:opacity-100 transition"
-          >
+          <button id="btnLangEn" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold opacity-70 hover:opacity-100 transition">
             EN
           </button>
         </div>
@@ -973,135 +802,125 @@
           id="btnThemeSwitch"
           type="button"
           class="lg-track theme-switch-pill"
-          aria-label="Toggle Light and Dark Liquid Glass Theme"
-          title="สลับโหมด Light / Dark Liquid Glass"
+          aria-label="Toggle Light or Dark Liquid Glass Theme"
         >
           <span class="font-display text-[10px] font-semibold opacity-75">Dark</span>
           <span class="font-display text-[10px] font-semibold opacity-75">Light</span>
-          <div class="lg-lens lg-refract-filter theme-switch-lens">
+          <span class="lg-lens lg-refract-filter theme-switch-lens">
             <svg id="themeIconSun" class="w-5 h-5 text-slate-900 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity="0.85"></circle>
-              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+              <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.85"></circle>
+              <path d="M12 2.5v2M12 19.5v2M5 5l1.5 1.5M17.5 17.5L19 19M2.5 12h2M19.5 12h2M5 19l1.5-1.5M17.5 6.5L19 5"></path>
             </svg>
             <svg id="themeIconMoon" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
               <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"></path>
             </svg>
-          </div>
+          </span>
         </button>
       </div>
 
-      <!-- Brand Title -->
-      <div class="relative z-10 text-center space-y-1.5">
-        <div
-          id="engineTagSub"
-          class="font-mono-clean text-[10px] tracking-[0.20em] text-sky-400 uppercase font-semibold"
-        >
-          RAJAVITHI HOSPITAL COE • WEBGPU ULTRA ENGINE
+      <!-- Brand Title & Subtitle -->
+      <div class="relative z-10 flex flex-col items-center gap-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono-clean text-[9.5px] tracking-[0.16em] uppercase"
+             style="background:var(--lg-chip-bg);border:1px solid var(--lg-track-border);">
+          <span id="gateGpuDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="gateGpuPill" class="truncate max-w-[230px]">WEBGPU ULTRA ENGINE</span>
+          <button id="btnCycleTierGate" type="button" class="text-sky-400 hover:underline font-bold bg-transparent border-0 p-0 cursor-pointer">
+            สลับ
+          </button>
         </div>
-        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight m-0">
+
+        <h1 class="font-display text-3xl sm:text-[36px] font-extrabold tracking-tight leading-none mt-1.5 mb-0">
           ORGAN CLOUD <span class="text-sky-400">2.0</span>
         </h1>
-        <p id="gateSubtitle" class="text-xs sm:text-[13px] leading-relaxed px-2 m-0" style="color: var(--lg-text-secondary);">
+        <p id="gateSubtitle" class="text-xs sm:text-[13px] leading-relaxed max-w-xs m-0" style="color:var(--lg-text-secondary);">
           ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
         </p>
       </div>
 
-      <!-- Hero Refractive "SLIDE / TAP TO GO" Optical Lens Pill -->
-      <div class="relative z-10 flex flex-col items-center gap-2.5 py-1">
-        <div id="goHeroTrack" class="lg-track go-hero-track" style="--slide-pct: 0.08;">
+      <!-- Signature Draggable Refractive "SLIDE / TAP TO GO" Hero Control -->
+      <div class="relative z-10 w-full flex flex-col items-center gap-2 my-1">
+        <div id="goHeroTrack" class="lg-track go-hero-track" style="--slide-pct:0.08;">
           <div class="go-wake-fill"></div>
 
-          <div class="relative z-[2] flex items-center justify-end w-full pr-3 pl-24 pointer-events-none select-none">
+          <div class="relative z-[2] flex items-center justify-end w-full pr-2 pl-24 pointer-events-none select-none">
             <div class="flex flex-col items-end">
               <span id="goTrackMainText" class="font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase opacity-90">
-                SLIDE TO GO
+                INITIALIZING
               </span>
-              <span id="goTrackSubText" class="font-mono-clean text-[9px] tracking-[0.18em] uppercase opacity-65">
-                ENTER IMAX 3D JOURNEY
+              <span id="goTrackSubText" class="font-mono-clean text-[9px] tracking-[0.16em] uppercase opacity-65">
+                PREPARING WEBGPU ENGINE
               </span>
             </div>
           </div>
 
-          <button id="btnGoOrb" type="button" disabled class="lg-lens lg-refract-filter go-orb-btn is-snapping">
-            <span id="gateProgressPct" class="font-display text-2xl font-extrabold tracking-wide leading-none">0%</span>
-            <span
-              id="gateOrbSub"
-              class="font-mono-clean text-[9px] tracking-[0.20em] opacity-80 mt-1 uppercase"
-            >
+          <button
+            id="btnGoOrb"
+            type="button"
+            disabled
+            class="lg-lens lg-refract-filter go-hero-lens is-snapping"
+            aria-label="Slide or press GO to launch Organ Cloud 2.0"
+          >
+            <span id="gateProgressPct" class="font-display text-2xl font-extrabold tracking-wider leading-none">
+              0%
+            </span>
+            <span id="gateOrbSub" class="font-mono-clean text-[8.5px] tracking-[0.18em] uppercase opacity-75 mt-1">
               LOADING
             </span>
           </button>
         </div>
 
-        <div id="gateStatusText" class="text-[11.5px] text-center min-h-[18px]" style="color: var(--lg-text-secondary);">
-          กำลังเตรียมเอนจิน WebGPU 3 มิติ และชุดข้อมูลวงโคจร...
+        <div id="gateStatusText" class="text-[11.5px] leading-snug" style="color:var(--lg-text-secondary);">
+          กำลังเตรียมเอนจิน 3 มิติ WebGPU Ultra...
         </div>
       </div>
 
-      <!-- Tactile Micro-Control Dock: Quality Glass Slider + CC + Audio Waveform -->
-      <div class="relative z-10 space-y-3.5">
-        <div class="space-y-1.5 px-1">
-          <div class="flex items-center justify-between gap-2 font-mono-clean text-[10px]">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="gateGpuDot" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
-              <span id="gateGpuPill" class="truncate opacity-85">Detecting WebGPU Hardware...</span>
-            </div>
-            <button
-              id="btnCycleTierGate"
-              type="button"
-              class="text-[10.5px] font-semibold text-sky-400 hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0"
-            >
-              สลับ
-            </button>
+      <!-- Tactile Quality Slider & Audio / CC Micro-Control Dock -->
+      <div class="relative z-10 w-full space-y-3">
+        <div class="w-full space-y-1.5 text-left px-1">
+          <div id="gateQualitySlider" class="lg-track lg-slider-track w-full" role="slider" aria-label="Graphics Quality" aria-valuemin="0" aria-valuemax="2" aria-valuenow="2" tabindex="0">
+            <div id="gateQualityFill" class="lg-slider-fill" style="width:92%;"></div>
+            <div id="gateQualityThumb" class="lg-lens lg-refract-filter lg-slider-thumb" style="left:92%;"></div>
           </div>
-
-          <div id="gateQualitySlider" class="lg-track lg-slider-track w-full" role="slider" aria-valuemin="0" aria-valuemax="2" aria-valuenow="2" tabindex="0">
-            <div id="gateQualityFill" class="lg-slider-fill" style="width: 92%;"></div>
-            <div id="gateQualityThumb" class="lg-lens lg-refract-filter lg-slider-thumb" style="left: 92%;"></div>
-          </div>
-          <div class="flex items-center justify-between font-mono-clean text-[9px] opacity-60 px-0.5">
+          <div class="flex items-center justify-between font-mono-clean text-[9px] opacity-65 px-0.5">
             <span>ECO</span>
             <span>HIGH</span>
             <span>ULTRA</span>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-0.5">
-          <button id="btnGateQuickPlay" type="button" class="lg-icon-btn w-11 h-11 rounded-full" title="เริ่มเข้าชมทันที">
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btnGateQuickPlay" type="button" class="lg-icon-btn w-11 h-11 rounded-full shrink-0" aria-label="Start Experience">
             <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5.5v13l11-6.5-11-6.5z"></path>
             </svg>
           </button>
 
-          <button id="btnGateSparkleCC" type="button" class="lg-icon-btn h-11 px-3.5 rounded-full gap-1.5 text-[11px] font-semibold" title="เปิด/ปิดคำบรรยาย (CC)">
-            <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2z"></path>
-            </svg>
-            <span id="gateCcLabel" class="font-mono-clean">CC ON</span>
+          <button id="btnGateSparkleCC" type="button" class="lg-icon-btn h-11 px-3.5 rounded-full gap-1.5 text-[11px] font-semibold">
+            <span class="text-sky-400">✦</span>
+            <span id="gateCcLabel" class="font-mono-clean text-[10.5px]">CC ON</span>
           </button>
 
-          <button id="btnGateAudioWave" type="button" class="lg-icon-btn flex-1 h-11 px-3.5 rounded-full gap-2.5" title="เปิด/ปิดเสียง IMAX">
+          <button id="btnGateAudioWave" type="button" class="lg-icon-btn flex-1 h-11 px-3.5 rounded-full gap-2.5">
             <div id="gateWaveBars" class="flex items-center gap-[3px] h-4">
-              <span class="wave-bar" style="height: 7px; animation-delay: 0.00s;"></span>
-              <span class="wave-bar" style="height: 13px; animation-delay: 0.14s;"></span>
-              <span class="wave-bar" style="height: 17px; animation-delay: 0.28s;"></span>
-              <span class="wave-bar" style="height: 10px; animation-delay: 0.42s;"></span>
-              <span class="wave-bar" style="height: 15px; animation-delay: 0.56s;"></span>
-              <span class="wave-bar" style="height: 9px; animation-delay: 0.70s;"></span>
+              <span class="wave-bar" style="height:7px;animation-delay:0.00s;"></span>
+              <span class="wave-bar" style="height:13px;animation-delay:0.14s;"></span>
+              <span class="wave-bar" style="height:16px;animation-delay:0.28s;"></span>
+              <span class="wave-bar" style="height:10px;animation-delay:0.42s;"></span>
+              <span class="wave-bar" style="height:14px;animation-delay:0.56s;"></span>
+              <span class="wave-bar" style="height:8px;animation-delay:0.70s;"></span>
             </div>
             <span id="gateAudioWaveLabel" class="font-mono-clean text-[10px] tracking-wider uppercase">24kHz ON</span>
           </button>
         </div>
+
+        <p id="gateAudioHint" class="text-[10.5px] leading-relaxed m-0" style="color:var(--lg-text-muted);">
+          แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz
+        </p>
       </div>
 
-      <!-- Audio Recommendation -->
-      <p id="gateAudioHint" class="relative z-10 text-[10.5px] text-center leading-relaxed px-2 m-0" style="color: var(--lg-text-muted);">
-        แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz
-      </p>
-
-      <!-- Visitor Counter, Direct Skip & Build Footer -->
-      <div class="relative z-10 flex items-center justify-between gap-2 px-1 pt-2.5 text-[10px] font-mono-clean border-t border-white/15" style="color: var(--lg-text-muted);">
-        <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" style="color: var(--lg-text-primary);">...</strong></span>
+      <!-- Bottom Meta Footer: Visitor Counter, Skip & Build Tag -->
+      <div class="relative z-10 w-full flex items-center justify-between pt-3 border-t border-white/15 font-mono-clean text-[10.5px]" style="color:var(--lg-text-muted);">
+        <span id="gateVisitorWrap">ผู้เข้าชมสะสม: <strong id="gateVisitorCount" style="color:var(--lg-text-primary);">...</strong></span>
         <div class="flex items-center gap-3">
           <button
             id="btnGateSkip"
@@ -1110,138 +929,72 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:10</span>
+          <span>BUILD 20:12</span>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- 11. Active Cinema HUD (Top-Right Skip & Bottom Telemetry / Controls) -->
-  <div id="cinemaHud">
+  <!-- 6. CINEMA PLAYBACK HUD -->
+  <div id="cinemaHud" aria-label="Cinema Controls">
     <!-- Top Right Skip Button -->
-    <div
-      class="fixed right-4 flex items-center gap-2"
-      style="top: calc(14px + var(--safe-top));"
-    >
-      <button
-        id="btnSkipIntro"
-        type="button"
-        class="hud-pill px-4 py-1.5 text-xs font-semibold tracking-wide"
-      >
+    <div class="fixed top-3.5 right-3.5 sm:top-5 sm:right-6 flex items-center gap-2 pointer-events-none">
+      <button id="btnSkipIntro" type="button" class="hud-pill !px-3.5 !py-1.5">
         <span id="skipIntroLabel">ข้าม</span>
       </button>
     </div>
 
     <!-- Bottom Telemetry & Controls Bar -->
-    <div
-      class="fixed left-3 right-3 flex items-center justify-between gap-2"
-      style="bottom: calc(12px + var(--safe-bottom));"
-    >
-      <!-- Left Telemetry Pills -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button
-          id="fpsReadout"
-          type="button"
-          title="กดเพื่อเปิด/ปิด WebGPU Performance Diagnostics (P)"
-          class="hud-pill px-2.5 py-1 font-mono-clean text-[10px] tracking-wider text-emerald-300"
-        >
-          60 FPS
-        </button>
-        <span
-          id="lensReadout"
-          class="hud-pill px-2.5 py-1 font-mono-clean text-[10px] tracking-wider text-slate-200 hidden sm:inline-flex"
-        >
-          IMAX 65mm
-        </span>
-        <span
-          id="altReadout"
-          class="hud-pill px-2.5 py-1 font-mono-clean text-[10px] tracking-wider text-sky-300 hidden md:inline-flex"
-        >
-          EVEREST 8.8 KM
-        </span>
+    <div class="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-6 sm:right-6 flex items-center justify-between gap-2 pointer-events-none">
+      <div class="flex items-center gap-1.5 font-mono-clean">
+        <button id="fpsReadout" type="button" class="hud-pill text-emerald-300 !text-[10px]">60 FPS</button>
+        <span id="lensReadout" class="hud-pill !text-[10px] hidden sm:inline-flex pointer-events-none">IMAX 65mm</span>
+        <span id="altReadout" class="hud-pill !text-[10px] hidden md:inline-flex pointer-events-none">EVEREST 8.8 KM</span>
       </div>
 
-      <!-- Right Controls -->
       <div class="flex items-center gap-1.5">
-        <button
-          id="btnToggleAudio"
-          type="button"
-          title="เปิด/ปิดเสียง (M)"
-          class="hud-pill w-8 h-8 flex items-center justify-center text-xs"
-        >
-          🔊
-        </button>
-        <button
-          id="btnToggleSubtitles"
-          type="button"
-          title="เปิด/ปิดคำบรรยาย (C)"
-          class="hud-pill px-2.5 h-8 font-mono-clean text-[10px] font-semibold"
-        >
-          CC
-        </button>
-        <button
-          id="btnToggleQuality"
-          type="button"
-          title="สลับคุณภาพกราฟิก"
-          class="hud-pill px-2.5 h-8 font-mono-clean text-[10px] font-semibold text-sky-300"
-        >
-          ULTRA
-        </button>
-        <button
-          id="btnToggleFullscreen"
-          type="button"
-          title="เต็มหน้าจอ IMAX"
-          class="hud-pill w-8 h-8 flex items-center justify-center text-xs"
-        >
-          ⛶
-        </button>
-        <button
-          id="btnReplayCinema"
-          type="button"
-          title="รับชมภาพยนตร์ใหม่"
-          class="hud-pill w-8 h-8 flex items-center justify-center text-xs"
-        >
-          ↺
-        </button>
+        <button id="btnToggleAudio" type="button" class="hud-pill w-8 h-8 !p-0" aria-label="Toggle Audio">🔊</button>
+        <button id="btnToggleSubtitles" type="button" class="hud-pill !text-[10px] font-mono-clean" aria-label="Toggle Subtitles">CC</button>
+        <button id="btnToggleQuality" type="button" class="hud-pill !text-[10px] font-mono-clean text-sky-300" aria-label="Switch Quality">ULTRA</button>
+        <button id="btnToggleFullscreen" type="button" class="hud-pill w-8 h-8 !p-0" aria-label="Toggle Fullscreen">⛶</button>
+        <button id="btnReplayCinema" type="button" class="hud-pill w-8 h-8 !p-0" aria-label="Replay Cinema">↺</button>
       </div>
     </div>
   </div>
 
-  <!-- 12. Bilingual Cinema Subtitle Bar -->
-  <div id="cinemaSubtitleBar" aria-live="polite"></div>
+  <!-- 7. BILINGUAL CINEMA SUBTITLE BAR (Lifts to Top During Portals) -->
+  <div id="cinemaSubtitleBar" role="status" aria-live="polite"></div>
 
-  <!-- 13. Scene 07: Refractive Liquid Glass Bottom Portals Showcase
-       (Real Large 3D Brilliant-Cut Diamond Heart floats unobstructed above!) -->
+  <!-- 8. ENDING PORTALS OVERLAY (Compact Bottom-Docked So Large 3D Diamond Heart Shines Above!) -->
   <main id="portalsOverlay" aria-hidden="true">
-    <div class="w-full max-w-[780px] flex flex-col gap-3">
-      <div class="portal-shell-2026">
-        <!-- Gliding Refractive Optical Tab Rail -->
-        <div id="portalRailWrap" class="lg-track portal-rail-wrap" style="--active-tab: 0;">
-          <div class="lg-lens lg-refract-filter portal-rail-lens"></div>
-          <div id="portalIndexCol" class="portal-index-col"></div>
-        </div>
-
-        <!-- Tactile Liquid Glass Active Portal Card -->
-        <div id="liquidCard2026" class="lg-card">
-          <div class="card-glare"></div>
-          <div id="liquidCardBody"></div>
-        </div>
+    <div class="portal-interactive-wrap w-full max-w-2xl flex flex-col gap-3">
+      <!-- Gliding Refractive 3-Portal Selector Rail -->
+      <div id="portalRailWrap" class="lg-track portal-rail-wrap" style="--active-tab:0;--rail-drag-x:0px;">
+        <div class="lg-lens lg-refract-filter portal-rail-lens"></div>
+        <div id="portalIndexCol" class="portal-index-col"></div>
       </div>
 
-      <footer class="portal-footer-bar">
-        <div id="portalFooterShort" class="portal-footer-copy">
+      <!-- Compact Liquid-Glass Showcase Card -->
+      <section id="liquidCard2026" class="lg-card rounded-[28px] p-5 sm:p-6">
+        <div class="card-glare"></div>
+        <div id="liquidCardBody" class="relative z-10 flex flex-col gap-3"></div>
+      </section>
+
+      <!-- Compact Footer Links -->
+      <footer class="flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] sm:text-[11px] text-slate-300/80">
+        <div id="portalFooterShort" class="truncate max-w-full sm:max-w-[55%]">
           © 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์
         </div>
-        <div class="portal-footer-links">
-          <button id="btnPortalThemeQuick" type="button" class="portal-link-btn" title="สลับโหมด Light / Dark">
-            ◐ ธีม
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnPortalThemeQuick" type="button" class="bg-transparent border-0 p-0 text-sky-300/90 hover:text-white cursor-pointer text-[11px]">
+            ☀ โหมดสว่าง
           </button>
-          <span class="opacity-45">•</span>
-          <button id="btnReplayFlight" type="button" class="portal-link-btn">
+          <span class="opacity-40">•</span>
+          <button id="btnReplayFlight" type="button" class="bg-transparent border-0 p-0 text-slate-200/90 hover:text-white cursor-pointer text-[11px]">
             ↺ ชมการเดินทางอีกครั้ง
           </button>
-          <span class="opacity-45">•</span>
-          <button id="btnOpenIpModal" type="button" class="portal-link-btn">
+          <span class="opacity-40">•</span>
+          <button id="btnOpenIpModal" type="button" class="bg-transparent border-0 p-0 text-slate-200/90 hover:text-white cursor-pointer text-[11px]">
             © เครดิตและข้อกำหนดการใช้งาน
           </button>
         </div>
@@ -1249,32 +1002,29 @@
     </div>
   </main>
 
-  <!-- 14. Credits & Licenses Modal -->
-  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true" aria-label="Credits and Licenses"></div>
+  <!-- 9. CREDITS & LICENSES MODAL -->
+  <div id="portalIpModal" class="hidden" role="dialog" aria-modal="true"></div>
 
-  <!-- 15. Toggleable WebGPU Performance Diagnostics HUD (Press P or Click FPS) -->
-  <div
+  <!-- 10. WEBGPU LIVE DIAGNOSTICS HUD (Toggle with 'P' or Click FPS) -->
+  <aside
     id="gpuPerfHud"
-    class="hidden fixed left-3 z-50 w-72 sm:w-80 rounded-2xl p-3 bg-slate-950/88 border border-sky-400/35 backdrop-blur-md text-[11px] font-mono-clean text-slate-200 shadow-2xl"
-    style="top: calc(14px + var(--safe-top));"
+    class="hidden fixed top-14 left-3 sm:left-5 z-50 w-72 rounded-2xl p-3.5 bg-slate-950/90 border border-sky-400/30 text-[10.5px] font-mono-clean text-slate-200 shadow-2xl"
   >
-    <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/10">
-      <span class="text-sky-300 font-semibold tracking-wider">WEBGPU DIAGNOSTICS</span>
-      <button id="btnClosePerfHud" type="button" class="text-slate-400 hover:text-white px-1">
-        ✕
-      </button>
+    <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+      <span class="text-sky-300 font-semibold tracking-wider">WEBGPU PERF HUD</span>
+      <button id="btnClosePerfHud" type="button" class="bg-transparent border-0 text-slate-400 hover:text-white cursor-pointer">✕</button>
     </div>
-    <div id="gpuPerfHudBody" class="space-y-1 leading-snug">Initializing metrics...</div>
-  </div>
+    <div id="gpuPerfHudBody" class="space-y-1 leading-relaxed"></div>
+  </aside>
 
-  <!-- 16. Toast & Fatal Engine Error Boundary Host -->
+  <!-- 11. STATUS TOAST & FATAL BOOT GUARD -->
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 17. Pre-Boot Runtime Flags, Exact Case-Sensitive Asset Manifest & Live Error Guard -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:12) -->
   <script>
     (function () {
-      var CACHE_VER = '20261229-0955';
+      var CACHE_VER = '20261229-1110';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1284,84 +1034,87 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:10';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:12';
       window.__COERJ_MAIN_BOOTED = false;
-      window.__COERJ_IS_REAL_HOST =
-        window.location.protocol === 'https:' || window.location.protocol === 'http:';
 
-      // Permanent Google Sheets Visitor Counter URL (paste your /exec Web App URL here when ready)
-      window.__COERJ_VISITOR_API = '';
+      var proto = String(window.location.protocol || '');
+      var host = String(window.location.hostname || '');
+      var isIsolatedSandbox =
+        proto === 'about:' ||
+        proto === 'blob:' ||
+        proto === 'data:' ||
+        proto === 'srcdoc:' ||
+        (!host && proto !== 'file:');
+      window.__COERJ_IS_REAL_HOST = !isIsolatedSandbox && (proto === 'https:' || proto === 'http:');
 
-      // Continuous Master IMAX Cinema Score
-      window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
+      // Continuous Cinema MP3 Score Path
       window.__COERJ_AUDIO_ASSETS = {
         bgm: './src/audio/leberch-space-626368.mp3'
       };
+      window.__COERJ_BGM_URL = './src/audio/leberch-space-626368.mp3';
 
-      // Exact Case-Sensitive 3D .GLB Asset Manifest matching /assets/ on GitHub Pages
-      // (ZERO Moon, ZERO Galaxy — 770m Primary Earth Focus + Real NASA Fleet + OGS)
+      // Exact Case-Sensitive NASA & Earth 8K .GLB Asset Paths (URL-Encoded for spaces & parens)
       window.__COERJ_GLB_ASSETS = {
-        earth: './assets/earth_8k.glb?v=' + CACHE_VER,
+        earth: encodeURI('./assets/earth_8k.glb'),
         earthSize: 770.0,
-        ogs: './assets/ogs-observatory.glb?v=' + CACHE_VER,
+        ogs: encodeURI('./assets/ogs-observatory.glb'),
         ogsSize: 13.5,
         ogsRotY: -1.52,
-        gateway: encodeURI('./assets/Tracking and Data Relay Satellites (TDRS) (D).glb') + '?v=' + CACHE_VER,
+        gateway: encodeURI('./assets/Tracking and Data Relay Satellites (TDRS) (D).glb'),
         gatewaySize: 22.0,
         gatewayRotX: 2.55,
         gatewayRotY: 0.0,
-        dataCenter: './assets/gateway-core.glb?v=' + CACHE_VER,
+        dataCenter: encodeURI('./assets/gateway-core.glb'),
         dataCenterSize: 42.0,
-        relay: './assets/GOES-R.glb?v=' + CACHE_VER,
+        relay: encodeURI('./assets/GOES-R.glb'),
         relaySize: 16.5,
         orbiting: [
-          './assets/GOES-R.glb?v=' + CACHE_VER,
-          encodeURI('./assets/Landsat 8.glb') + '?v=' + CACHE_VER
+          encodeURI('./assets/GOES-R.glb'),
+          encodeURI('./assets/Landsat 8.glb')
         ],
         orbitingSize: 11.5
       };
 
-      // Pre-Boot Error Boundary so users NEVER hang silently at 0%
-      window.__COERJ_REPORT_BOOT_ERR = function (reasonText) {
+      // Safe Inline Error Boundary (Never uses alert/confirm)
+      window.__COERJ_REPORT_BOOT_ERR = function (reason) {
         try {
-          var host = document.getElementById('engineFatalNotice');
-          if (!host) return;
-          var esc = String(reasonText || 'Unknown boot error')
+          var hostEl = document.getElementById('engineFatalNotice');
+          if (!hostEl) return;
+          var safeText = String(reason || 'Unknown boot error')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
-          host.classList.remove('hidden');
-          host.style.cssText =
-            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.90);backdrop-filter:blur(12px);';
-          host.innerHTML =
-            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.32);color:#f8fafc;font-family:Anuphan,Inter,sans-serif;">' +
-            '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • PRE-BOOT GUARD</div>' +
-            '<h2 style="margin:0 0 8px;font-size:20px;font-weight:700;">ไม่สามารถโหลดเอนจิน 3 มิติได้</h2>' +
-            '<p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;line-height:1.6;">ตรวจสอบว่าไฟล์ทั้งหมดในโฟลเดอร์ <code>src/</code> และ <code>assets/</code> ถูกอัปโหลดครบถ้วน หรือกดเข้าสู่หน้าเว็บไซต์หลักได้ทันทีค่ะ</p>' +
+          hostEl.classList.remove('hidden');
+          hostEl.style.cssText =
+            'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.92);';
+          hostEl.innerHTML =
+            '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:#0a1428;border:1px solid rgba(125,211,252,0.3);color:#f8fafc;">' +
+            '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • PRE-BOOT GUARD</div>' +
+            '<h2 style="font-size:18px;font-weight:700;margin:0 0 8px 0;">ไม่สามารถโหลดเอนจิน 3 มิติได้</h2>' +
+            '<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 12px 0;">ตรวจสอบว่าไฟล์ทั้งหมดในโฟลเดอร์ src/ และ assets/ ถูกอัปโหลดครบถ้วน หรือกดเข้าสู่หน้าเว็บไซต์หลักได้ทันทีค่ะ</p>' +
             '<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">' +
-            esc +
+            safeText +
             '</div>' +
-            '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">' +
-            '<a href="./website.html" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">เข้าสู่หน้า Website หลัก →</a>' +
-            '<button type="button" onclick="(function(){var u=new URL(location.href);u.searchParams.set(\'_cb\',Date.now());location.replace(u.toString());})()" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">↺ โหลดใหม่</button>' +
+            '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
+            '<a href="./website.html" style="padding:8px 16px;border-radius:9999px;background:#fff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">เข้าสู่หน้า Website หลัก →</a>' +
+            '<button id="btnPrebootReload" type="button" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.1);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">↺ โหลดใหม่</button>' +
             '</div></div>';
+
+          var rb = document.getElementById('btnPrebootReload');
+          if (rb) {
+            rb.addEventListener('click', function () {
+              var u = new URL(window.location.href);
+              u.searchParams.set('_cb', String(Date.now()));
+              window.location.replace(u.toString());
+            });
+          }
         } catch (_) {}
       };
-
-      // Allow instant Skip -> website.html even before main.js finishes downloading
-      var skipBtn = document.getElementById('btnGateSkip');
-      if (skipBtn) {
-        skipBtn.addEventListener('click', function () {
-          if (!window.__COERJ_MAIN_BOOTED) {
-            window.location.href = './website.html';
-          }
-        });
-      }
 
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:10 | pre-boot error] ' +
+            '[BUILD 20:12 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1371,26 +1124,33 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:10 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:12 | pre-boot promise] ' + msg);
         }
       });
 
-      // Dynamically inject main module so Reload (?_cb) & ?v= always bypass mobile Chrome ES module cache
+      if (isIsolatedSandbox) {
+        window.__COERJ_REPORT_BOOT_ERR(
+          '[BUILD 20:12 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+        );
+        return;
+      }
+
+      // Dynamically inject ES Module Entrypoint
       var modScript = document.createElement('script');
       modScript.type = 'module';
       modScript.src = MAIN_URL;
       modScript.onerror = function () {
-        if (window.__COERJ_REPORT_BOOT_ERR) {
-          window.__COERJ_REPORT_BOOT_ERR('[404/Load Error] โหลด ' + MAIN_URL + ' ไม่สำเร็จ');
-        }
+        window.__COERJ_REPORT_BOOT_ERR(
+          '[BUILD 20:12 | script-load] ไม่สามารถโหลด ' + MAIN_URL + ' ได้ กรุณาตรวจสอบโฟลเดอร์ src/'
+        );
       };
       document.body.appendChild(modScript);
 
-      // 8-second watchdog in case module script is blocked or 404 silently
+      // 8-Second Pre-Boot Watchdog Guard
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:10 | watchdog] ' +
+            '[BUILD 20:12 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
