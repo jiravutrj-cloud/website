@@ -904,16 +904,21 @@ function createOrigamiPaperAirplane() {
   group.visible = false;
   group.scale.setScalar(0.0001);
 
-  // Classic 6-facet folded origami dart pointing cleanly along +Z (matches lookAt)
+  // Sleek elongated 2.65m origami dart pointing unmistakably forward along +Z
+  // (matches Object3D.lookAt -> paperLook), with crisp sunlit upper dihedral
+  // wings and a streamlined tucked keel so it never reads backwards from behind!
   const verts = new Float32Array([
-    // Left outer wing
-     0.00,  0.05,  1.25,  -0.96,  0.14, -0.78,  -0.14,  0.04, -0.68,
+    // Left outer wing (swept sharply forward to nose at z = +1.55)
+     0.00,  0.03,  1.55,  -0.98,  0.16, -1.05,  -0.11,  0.01, -0.92,
     // Right outer wing
-     0.00,  0.05,  1.25,   0.14,  0.04, -0.68,   0.96,  0.14, -0.78,
-    // Left inner fold into central keel
-     0.00,  0.05,  1.25,  -0.14,  0.04, -0.68,   0.00, -0.28, -0.64,
-    // Right inner fold into central keel
-     0.00,  0.05,  1.25,   0.00, -0.28, -0.64,   0.14,  0.04, -0.68
+     0.00,  0.03,  1.55,   0.11,  0.01, -0.92,   0.98,  0.16, -1.05,
+    // Left inner fold into streamlined ventral keel
+     0.00,  0.03,  1.55,  -0.11,  0.01, -0.92,   0.00, -0.18, -0.82,
+    // Right inner fold into streamlined ventral keel
+     0.00,  0.03,  1.55,   0.00, -0.18, -0.82,   0.11,  0.01, -0.92,
+    // Subtle raised winglet folds along outer trailing tips for silhouette clarity
+    -0.98,  0.16, -1.05,  -1.06,  0.24, -1.10,  -0.66,  0.12, -0.42,
+     0.98,  0.16, -1.05,   0.66,  0.12, -0.42,   1.06,  0.24, -1.10
   ]);
 
   const geo = new THREE.BufferGeometry();
@@ -921,8 +926,8 @@ function createOrigamiPaperAirplane() {
   geo.computeVertexNormals();
 
   const paperMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fafc,
-    roughness: 0.72,
+    color: 0xffffff,
+    roughness: 0.62,
     metalness: 0.04,
     side: THREE.DoubleSide,
     flatShading: true
@@ -933,9 +938,9 @@ function createOrigamiPaperAirplane() {
   group.add(mesh);
 
   const edgeMat = new THREE.LineBasicMaterial({
-    color: 0xcbd5e1,
+    color: 0x94a3b8,
     transparent: true,
-    opacity: 0.58
+    opacity: 0.52
   });
   const creaseEdges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 8), edgeMat);
   group.add(creaseEdges);
