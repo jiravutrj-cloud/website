@@ -565,6 +565,32 @@ function createImaxEarthMaps(isMobile = false) {
 
   albCtx.putImageData(albImg, 0, 0);
   maskCtx.putImageData(maskImg, 0, 0);
+  cldCtx.putImageData(cldImg, 0, 0);
+
+  const albedoTex = new THREE.CanvasTexture(albCv);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.ClampToEdgeWrapping;
+  albedoTex.anisotropy = 8;
+  albedoTex.needsUpdate = true;
+
+  const maskTex = new THREE.CanvasTexture(maskCv);
+  maskTex.colorSpace = THREE.NoColorSpace;
+  maskTex.wrapS = THREE.RepeatWrapping;
+  maskTex.wrapT = THREE.ClampToEdgeWrapping;
+  maskTex.anisotropy = 8;
+  maskTex.needsUpdate = true;
+
+  const cloudTex = new THREE.CanvasTexture(cldCv);
+  cloudTex.colorSpace = THREE.NoColorSpace;
+  cloudTex.wrapS = THREE.RepeatWrapping;
+  cloudTex.wrapT = THREE.ClampToEdgeWrapping;
+  cloudTex.anisotropy = 8;
+  cloudTex.needsUpdate = true;
+
+  return { albedoTex, maskTex, cloudTex };
+}
+
 async function maybeDownscaleTextureAsync(tex, maxDim = 2048) {
   if (!tex || !tex.image) return tex;
   const img = tex.image;
