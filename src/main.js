@@ -6,15 +6,17 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 10 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:08 (?v=20261229-0915 — Real Everest DEM/Satellite + Zero-Stutter)
+ * Build   : BUILD 20:09 (?v=20261229-0945 — Regent Refractive Liquid Glass UI
+ *           + Preserved Large 3D Brilliant-Cut Diamond Heart Sanctuary)
  * Features: 1. Zero-Allocation requestAnimationFrame Loop (pre-allocated param
  *              structs & cached DOM references — zero per-frame GC spikes)
  *           2. Isolated per-module dynamic import loader with live boot
  *              diagnostics & timeout guards (never hangs silently at 0%)
- *           3. Hollywood IMAX Volumetric Cloud-Breach Sync (BOTH Stage 3 Uplink
- *              AND Phase B Layer 5 Troposphere Downlink + Sonic Boom + Lens CA)
- *           4. Restored Apple VisionOS Liquid-Glass 2-Column Portal Showcase
- *              (#portalIndexCol + #liquidCard2026 + #portalIpModal Credits)
+ *           3. Draggable & Clickable Refractive "SLIDE / TAP TO GO" Optical Orb,
+ *              Sun/Moon Light-Dark Liquid Glass Theme Switch & Tactile Quality
+ *              Glass Slider + Live 24kHz Waveform Controls
+ *           4. Compact Bottom Gliding Refractive Portal Rail (#portalRailWrap)
+ *              + Frosted Card leaving the large 3D Diamond Heart unobstructed
  *           5. Bilingual TH/EN Cinema Subtitles (Anti-Overlap), 5-Layer Audio,
  *              Toggleable WebGPU Diagnostics HUD (P / FPS) & Clean Dispose
  * ============================================================================
@@ -23,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:08';
+const BUILD_TAG = 'BUILD 20:09';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -33,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-0915${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-0945${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -120,6 +122,7 @@ const UNIFIED_SUBTITLE_CUES = {
 // Runtime State Object shared across Renderer, CameraDirector, Worlds & Audio
 const state = {
   lang: 'th',
+  theme: 'dark', // 'dark' | 'light'
   phase: 'pearl_gate', // 'pearl_gate' | 'paper_prologue' | 'orbital_takeoff' | 'cinema' | 'portals'
   qualityTier: 'ultra',
   ultra: true,
@@ -209,6 +212,9 @@ const uiCache = {
 const domCache = {
   stageHost: null,
   pearlGate: null,
+  goHeroTrack: null,
+  goTrackMainText: null,
+  goTrackSubText: null,
   btnGoOrb: null,
   gateProgressPct: null,
   gateOrbSub: null,
@@ -216,6 +222,19 @@ const domCache = {
   gateGpuDot: null,
   gateGpuPill: null,
   btnCycleTierGate: null,
+  gateQualitySlider: null,
+  gateQualityFill: null,
+  gateQualityThumb: null,
+  btnGateQuickPlay: null,
+  btnGateSparkleCC: null,
+  gateCcLabel: null,
+  btnGateAudioWave: null,
+  gateWaveBars: null,
+  gateAudioWaveLabel: null,
+  btnThemeSwitch: null,
+  themeIconSun: null,
+  themeIconMoon: null,
+  btnPortalThemeQuick: null,
   gateVisitorWrap: null,
   gateVisitorCount: null,
   btnLangTh: null,
@@ -242,6 +261,7 @@ const domCache = {
   whiteoutOverlay: null,
   cutFlashOverlay: null,
   portalsOverlay: null,
+  portalRailWrap: null,
   portalIndexCol: null,
   liquidCard2026: null,
   liquidCardBody: null,
@@ -253,6 +273,16 @@ const domCache = {
   gpuPerfHudBody: null,
   btnClosePerfHud: null,
   toastBox: null
+};
+
+// Draggable Refractive "SLIDE / TAP TO GO" Runtime State
+const goSliderState = {
+  ready: false,
+  dragging: false,
+  startX: 0,
+  currentX: 0,
+  maxTravel: 220,
+  movedPx: 0
 };
 
 // ============================================================================
@@ -433,15 +463,93 @@ function cacheDomNodes() {
 
 function setGateProgress(pct, statusText) {
   const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  const isReady = clamped >= 100;
+  goSliderState.ready = isReady;
+
   if (domCache.gateProgressPct) {
-    domCache.gateProgressPct.textContent = clamped >= 100 ? 'GO' : `${clamped}%`;
+    domCache.gateProgressPct.textContent = isReady ? 'GO' : `${clamped}%`;
   }
   if (domCache.gateOrbSub) {
-    domCache.gateOrbSub.textContent =
-      clamped >= 100 ? (state.lang === 'en' ? 'ENTER IMAX' : 'เข้าชม IMAX') : 'LAUNCH';
+    domCache.gateOrbSub.textContent = isReady
+      ? state.lang === 'en'
+        ? 'SLIDE →'
+        : 'ลาก / กด'
+      : 'LOADING';
+  }
+  if (domCache.goTrackMainText) {
+    domCache.goTrackMainText.textContent = isReady
+      ? state.lang === 'en'
+        ? 'SLIDE TO GO'
+        : 'SLIDE TO GO'
+      : 'INITIALIZING';
+  }
+  if (domCache.goTrackSubText) {
+    domCache.goTrackSubText.textContent = isReady
+      ? state.lang === 'en'
+        ? 'ENTER IMAX 3D JOURNEY'
+        : 'เข้าสู่ภาพยนตร์ 3 มิติ IMAX'
+      : 'PREPARING WEBGPU ENGINE';
   }
   if (statusText && domCache.gateStatusText) {
     domCache.gateStatusText.textContent = statusText;
+  }
+}
+
+function measureGoMaxTravel() {
+  if (!domCache.goHeroTrack || !domCache.btnGoOrb) return 220;
+  const trackW = domCache.goHeroTrack.getBoundingClientRect().width || 356;
+  const orbW = domCache.btnGoOrb.getBoundingClientRect().width || 96;
+  return Math.max(76, trackW - orbW + 16);
+}
+
+function setGoKnobPosition(xPx) {
+  const clamped = Math.max(0, Math.min(goSliderState.maxTravel, xPx));
+  goSliderState.currentX = clamped;
+  const pct = clamped / Math.max(1, goSliderState.maxTravel);
+  if (domCache.btnGoOrb) {
+    domCache.btnGoOrb.style.setProperty('--knob-x', `${clamped.toFixed(1)}px`);
+  }
+  if (domCache.goHeroTrack) {
+    domCache.goHeroTrack.style.setProperty('--slide-pct', (0.08 + pct * 0.92).toFixed(3));
+  }
+}
+
+function resetGoSliderKnob() {
+  goSliderState.dragging = false;
+  goSliderState.currentX = 0;
+  goSliderState.movedPx = 0;
+  if (domCache.btnGoOrb) {
+    domCache.btnGoOrb.classList.remove('is-dragging');
+    domCache.btnGoOrb.classList.add('is-snapping');
+    domCache.btnGoOrb.style.setProperty('--knob-x', '0px');
+  }
+  if (domCache.goHeroTrack) {
+    domCache.goHeroTrack.style.setProperty('--slide-pct', '0.08');
+  }
+}
+
+function applyLiquidTheme(themeIn, persist = true) {
+  const next = themeIn === 'light' ? 'light' : 'dark';
+  state.theme = next;
+  document.documentElement.setAttribute('data-theme', next);
+  const isLight = next === 'light';
+
+  if (domCache.themeIconSun) domCache.themeIconSun.classList.toggle('hidden', !isLight);
+  if (domCache.themeIconMoon) domCache.themeIconMoon.classList.toggle('hidden', isLight);
+  if (domCache.btnPortalThemeQuick) {
+    domCache.btnPortalThemeQuick.textContent = isLight
+      ? state.lang === 'en'
+        ? '☾ Dark'
+        : '☾ โหมดมืด'
+      : state.lang === 'en'
+        ? '☀ Light'
+        : '☀ โหมดสว่าง';
+  }
+
+  if (persist) {
+    try {
+      localStorage.setItem('organ_cloud_theme_v2', next);
+    } catch (_) {}
   }
 }
 
@@ -516,11 +624,11 @@ function syncLanguageUi() {
   const isEn = state.lang === 'en';
   if (domCache.btnLangTh && domCache.btnLangEn) {
     domCache.btnLangTh.className = isEn
-      ? 'px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition'
-      : 'px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-sm transition';
+      ? 'px-3 py-1 rounded-full text-[11px] font-semibold opacity-70 hover:opacity-100 transition'
+      : 'px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-500 text-white shadow-sm transition';
     domCache.btnLangEn.className = isEn
-      ? 'px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-sm transition'
-      : 'px-3.5 py-1 rounded-full text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      ? 'px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-500 text-white shadow-sm transition'
+      : 'px-3 py-1 rounded-full text-[11px] font-semibold opacity-70 hover:opacity-100 transition';
   }
   if (domCache.btnGateSkip) domCache.btnGateSkip.textContent = isEn ? 'Skip →' : 'ข้าม →';
   if (domCache.skipIntroLabel) domCache.skipIntroLabel.textContent = isEn ? 'Skip' : 'ข้าม';
@@ -535,6 +643,19 @@ function syncLanguageUi() {
       : 'แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz';
   }
   if (domCache.btnCycleTierGate) domCache.btnCycleTierGate.textContent = isEn ? 'Switch' : 'สลับ';
+  if (goSliderState.ready) {
+    if (domCache.gateOrbSub) domCache.gateOrbSub.textContent = isEn ? 'SLIDE →' : 'ลาก / กด';
+    if (domCache.goTrackSubText) {
+      domCache.goTrackSubText.textContent = isEn
+        ? 'ENTER IMAX 3D JOURNEY'
+        : 'เข้าสู่ภาพยนตร์ 3 มิติ IMAX';
+    }
+    if (domCache.gateStatusText) {
+      domCache.gateStatusText.textContent = isEn
+        ? 'Ready — Slide or tap GO to begin the IMAX 3D journey'
+        : 'พร้อมแล้ว — ลากหยดแก้วหรือกดปุ่ม GO เพื่อเริ่มการเดินทาง 3 มิติ';
+    }
+  }
   if (domCache.portalFooterShort) {
     domCache.portalFooterShort.textContent = isEn
       ? '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved'
@@ -546,6 +667,7 @@ function syncLanguageUi() {
   if (domCache.btnOpenIpModal) {
     domCache.btnOpenIpModal.textContent = isEn ? '© Credits & Licenses' : '© เครดิตและข้อกำหนดการใช้งาน';
   }
+  applyLiquidTheme(state.theme, false);
 
   renderPortalCards();
   if (audio && typeof audio.prewarmAllJourneyVoices === 'function') {
@@ -601,8 +723,8 @@ function renderLiquidPortalDetail(index) {
     .map(
       (chip) => `
       <span
-        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-sky-100/95"
-        style="background:rgba(255,255,255,0.09);border:1px solid rgba(186,230,253,0.22);"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium"
+        style="background:var(--lg-chip-bg);border:1px solid var(--lg-track-border);color:var(--lg-text-primary);"
       >
         <span class="w-1.5 h-1.5 rounded-full" style="background:${item.accentCss};"></span>
         <span>${chip}</span>
@@ -611,46 +733,51 @@ function renderLiquidPortalDetail(index) {
     .join('');
 
   domCache.liquidCardBody.innerHTML = `
-    <div class="space-y-3.5">
+    <div class="space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-mono-clean text-[10px] sm:text-[11px] tracking-[0.22em] text-sky-300 uppercase">
+        <span class="font-mono-clean text-[10px] sm:text-[10.5px] tracking-[0.22em] uppercase font-semibold" style="color:${item.accentCss};">
           ${item.badge}
         </span>
         <span
-          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono-clean text-[10px] tracking-[0.14em] uppercase text-sky-100/90"
-          style="background:rgba(14,165,233,0.16);border:1px solid rgba(125,211,252,0.34);"
+          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono-clean text-[9.5px] tracking-[0.14em] uppercase"
+          style="background:var(--lg-chip-bg);border:1px solid var(--lg-track-border);color:var(--lg-text-primary);"
         >
           <span class="w-1.5 h-1.5 rounded-full" style="background:${item.accentCss};box-shadow:0 0 8px ${item.accentCss};"></span>
           <span>ORGAN CLOUD 2.0</span>
         </span>
       </div>
 
-      <div class="space-y-2">
-        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white m-0">
+      <div class="space-y-1.5">
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight m-0" style="color:var(--lg-text-primary);">
           ${item.title}
         </h2>
-        <p class="text-xs sm:text-sm text-slate-100/88 leading-relaxed m-0 max-w-2xl">
+        <p class="text-xs sm:text-[13.5px] leading-relaxed m-0 max-w-2xl" style="color:var(--lg-text-secondary);">
           ${item.desc}
         </p>
       </div>
 
-      <div class="flex flex-wrap gap-2 pt-0.5">
+      <div class="flex flex-wrap gap-1.5 pt-0.5">
         ${chipsHtml}
       </div>
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/15">
-      <a href="${item.href}" class="liquid-cta-primary">
+      <a href="${item.href}" class="liquid-cta-primary" style="--portal-accent:${item.accentCss};">
+        <span class="lg-lens lg-refract-filter liquid-cta-orb" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </span>
         <span>${item.ctaLabel}</span>
-        <span>→</span>
       </a>
 
-      <div class="flex items-center gap-2 font-mono-clean text-[11px] text-sky-200/80">
+      <div class="flex items-center gap-2 font-mono-clean text-[11px]" style="color:var(--lg-text-secondary);">
         <button
           type="button"
           data-portal-step="-1"
           aria-label="${isEn ? 'Previous Portal' : 'พอร์ทัลก่อนหน้า'}"
-          class="w-8 h-8 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:bg-white/20 text-white transition"
+          class="lg-icon-btn w-8 h-8 rounded-full text-sm"
         >
           ‹
         </button>
@@ -659,7 +786,7 @@ function renderLiquidPortalDetail(index) {
           type="button"
           data-portal-step="1"
           aria-label="${isEn ? 'Next Portal' : 'พอร์ทัลถัดไป'}"
-          class="w-8 h-8 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:bg-white/20 text-white transition"
+          class="lg-icon-btn w-8 h-8 rounded-full text-sm"
         >
           ›
         </button>
@@ -683,7 +810,6 @@ function renderPortalCards() {
   for (let idx = 0; idx < totalCount; idx++) {
     const item = getResolvedPortalItem(idx);
     const activeCls = idx === state.activePortalIndex ? 'is-active' : '';
-    const shortBadgeSub = item.badge.replace(/^0[1-3]\s*•\s*/i, '');
     indexHtml.push(`
       <button
         type="button"
@@ -691,19 +817,11 @@ function renderPortalCards() {
         style="--portal-accent:${item.accentCss};"
         class="portal-idx-btn ${activeCls}"
       >
-        <div class="w-full min-w-0 overflow-hidden">
-          <div class="font-mono-clean text-[9px] sm:text-[10px] tracking-[0.18em] text-sky-300/90 uppercase truncate">
-            <span>0${idx + 1}</span><span class="portal-idx-badge-sub"> • ${shortBadgeSub}</span>
-          </div>
-          <div class="font-display text-xs sm:text-base font-bold text-white truncate mt-0.5">
-            ${item.title}
-          </div>
-        </div>
-        <span
-          class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-full text-xs shrink-0"
-          style="background:rgba(255,255,255,0.10);color:${item.accentCss};"
-        >
-          ›
+        <span class="font-mono-clean text-[8.5px] sm:text-[9px] tracking-[0.18em] opacity-70 uppercase">
+          0${idx + 1}
+        </span>
+        <span class="font-display text-[11.5px] sm:text-[13px] font-bold truncate max-w-full">
+          ${item.title}
         </span>
       </button>
     `);
@@ -718,6 +836,9 @@ function renderPortalCards() {
     });
   });
 
+  if (domCache.portalRailWrap) {
+    domCache.portalRailWrap.style.setProperty('--active-tab', String(state.activePortalIndex));
+  }
   renderLiquidPortalDetail(state.activePortalIndex);
 }
 
@@ -729,6 +850,9 @@ function focusPortalCard(index) {
 
   if (diamondWorld && typeof diamondWorld.setPortalAccent === 'function') {
     diamondWorld.setPortalAccent(portalCatalog[clamped] || DEFAULT_PORTALS[clamped]);
+  }
+  if (domCache.portalRailWrap) {
+    domCache.portalRailWrap.style.setProperty('--active-tab', String(clamped));
   }
   if (domCache.portalIndexCol) {
     const btns = domCache.portalIndexCol.querySelectorAll('.portal-idx-btn');
@@ -893,11 +1017,23 @@ function syncAudioButtons() {
   if (domCache.btnToggleSubtitles) {
     domCache.btnToggleSubtitles.style.opacity = state.subtitlesOn ? '1' : '0.45';
   }
+  if (domCache.gateCcLabel) {
+    domCache.gateCcLabel.textContent = state.subtitlesOn ? 'CC ON' : 'CC OFF';
+  }
+  if (domCache.gateWaveBars) {
+    domCache.gateWaveBars.classList.toggle('wave-muted', !state.audioOn);
+  }
+  if (domCache.gateAudioWaveLabel) {
+    domCache.gateAudioWaveLabel.textContent = state.audioOn ? '24kHz ON' : 'MUTED';
+  }
 }
 
 function syncQualityReadouts() {
   const tier = (engine && engine.getQualityTier()) || state.qualityTier || 'high';
   const tierUp = tier.toUpperCase();
+  const tierIdx = tier === 'eco' ? 0 : tier === 'high' ? 1 : 2;
+  const sliderPct = tierIdx === 0 ? 12 : tierIdx === 1 ? 50 : 92;
+
   if (domCache.btnToggleQuality) {
     domCache.btnToggleQuality.textContent = tierUp;
   }
@@ -908,24 +1044,33 @@ function syncQualityReadouts() {
   if (domCache.gateGpuDot) {
     domCache.gateGpuDot.className =
       tier === 'ultra'
-        ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0'
+        ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0'
         : tier === 'high'
-          ? 'w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0'
-          : 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+          ? 'w-2 h-2 rounded-full bg-sky-400 shrink-0'
+          : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+  }
+  if (domCache.gateQualityFill) {
+    domCache.gateQualityFill.style.width = `${sliderPct}%`;
+  }
+  if (domCache.gateQualityThumb) {
+    domCache.gateQualityThumb.style.left = `${sliderPct}%`;
+  }
+  if (domCache.gateQualitySlider) {
+    domCache.gateQualitySlider.setAttribute('aria-valuenow', String(tierIdx));
   }
 }
 
-function cycleQualityTier() {
+function setQualityTierExplicit(tierName) {
   if (!engine) return;
+  const safeTier = tierName === 'eco' || tierName === 'high' || tierName === 'ultra' ? tierName : 'high';
+  if (engine.getQualityTier() === safeTier) return;
   state.userOverrodeQuality = true;
-  const cur = engine.getQualityTier();
-  const next = cur === 'ultra' ? 'high' : cur === 'high' ? 'eco' : 'ultra';
-  engine.applyQualityProfile(next);
+  engine.applyQualityProfile(safeTier);
   syncQualityReadouts();
   showToast(
     state.lang === 'en'
-      ? `Graphics Quality: ${next.toUpperCase()}`
-      : `ปรับคุณภาพกราฟิกเป็นระดับ ${next.toUpperCase()}`
+      ? `Graphics Quality: ${safeTier.toUpperCase()}`
+      : `ปรับคุณภาพกราฟิกเป็นระดับ ${safeTier.toUpperCase()}`
   );
 }
 
@@ -1090,6 +1235,7 @@ function skipDirectlyToPortals() {
 }
 
 function replayEntireCinema() {
+  resetGoSliderKnob();
   if (audio) {
     audio.stopAllAudio(false);
     state.audioOn = true;
@@ -1688,9 +1834,143 @@ function bindRuntimeEvents() {
       window.location.href = `./website.html?lang=${encodeURIComponent(state.lang)}`;
     });
   }
+
+  // Sun/Moon Liquid Glass Theme Switch (GO Gate + Bottom Portal Quick Toggle)
+  const toggleTheme = () => {
+    const next = state.theme === 'dark' ? 'light' : 'dark';
+    applyLiquidTheme(next, true);
+    showToast(
+      next === 'light'
+        ? state.lang === 'en'
+          ? 'Light Matte Silver Liquid Glass'
+          : 'โหมดสว่าง Matte Silver Glass'
+        : state.lang === 'en'
+          ? 'Dark Obsidian Liquid Glass'
+          : 'โหมดมืด Obsidian Liquid Glass'
+    );
+  };
+  if (domCache.btnThemeSwitch) domCache.btnThemeSwitch.addEventListener('click', toggleTheme);
+  if (domCache.btnPortalThemeQuick) domCache.btnPortalThemeQuick.addEventListener('click', toggleTheme);
+
+  // Draggable & Tappable Refractive "SLIDE / TAP TO GO" Optical Orb
+  const launchFromGoSlider = () => {
+    if (!goSliderState.ready) return;
+    goSliderState.maxTravel = measureGoMaxTravel();
+    if (domCache.btnGoOrb) domCache.btnGoOrb.classList.add('is-snapping');
+    setGoKnobPosition(goSliderState.maxTravel);
+    startExperienceFromGate();
+  };
+
   if (domCache.btnGoOrb) {
-    domCache.btnGoOrb.addEventListener('click', startExperienceFromGate);
+    const onGoDown = (e) => {
+      if (!goSliderState.ready) return;
+      goSliderState.dragging = true;
+      goSliderState.maxTravel = measureGoMaxTravel();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      goSliderState.startX = cx - goSliderState.currentX;
+      goSliderState.movedPx = 0;
+      domCache.btnGoOrb.classList.remove('is-snapping');
+      domCache.btnGoOrb.classList.add('is-dragging');
+    };
+    const onGoMove = (e) => {
+      if (!goSliderState.dragging) return;
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const rawX = cx - goSliderState.startX;
+      goSliderState.movedPx = Math.max(goSliderState.movedPx, Math.abs(rawX - goSliderState.currentX));
+      setGoKnobPosition(rawX);
+    };
+    const onGoUp = () => {
+      if (!goSliderState.dragging) return;
+      goSliderState.dragging = false;
+      domCache.btnGoOrb.classList.remove('is-dragging');
+      domCache.btnGoOrb.classList.add('is-snapping');
+      const pct = goSliderState.currentX / Math.max(1, goSliderState.maxTravel);
+      if (pct >= 0.54 || goSliderState.movedPx < 8) {
+        launchFromGoSlider();
+      } else {
+        resetGoSliderKnob();
+      }
+    };
+
+    domCache.btnGoOrb.addEventListener('mousedown', onGoDown);
+    domCache.btnGoOrb.addEventListener('touchstart', onGoDown, { passive: true });
+    window.addEventListener('mousemove', onGoMove, { passive: true });
+    window.addEventListener('touchmove', onGoMove, { passive: true });
+    window.addEventListener('mouseup', onGoUp);
+    window.addEventListener('touchend', onGoUp);
+    domCache.btnGoOrb.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && goSliderState.ready) {
+        e.preventDefault();
+        launchFromGoSlider();
+      }
+    });
   }
+
+  if (domCache.goHeroTrack) {
+    domCache.goHeroTrack.addEventListener('click', (e) => {
+      if (!goSliderState.ready) return;
+      if (domCache.btnGoOrb && (e.target === domCache.btnGoOrb || domCache.btnGoOrb.contains(e.target))) {
+        return;
+      }
+      launchFromGoSlider();
+    });
+  }
+
+  // Tactile Quality Glass Slider (ECO / HIGH / ULTRA)
+  if (domCache.gateQualitySlider) {
+    let draggingQuality = false;
+    const applySliderPointer = (e) => {
+      const rect = domCache.gateQualitySlider.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const frac = Math.max(0, Math.min(1, (cx - rect.left) / Math.max(1, rect.width)));
+      const tierName = frac < 0.33 ? 'eco' : frac < 0.68 ? 'high' : 'ultra';
+      setQualityTierExplicit(tierName);
+    };
+    domCache.gateQualitySlider.addEventListener('mousedown', (e) => {
+      draggingQuality = true;
+      applySliderPointer(e);
+    });
+    domCache.gateQualitySlider.addEventListener('touchstart', (e) => {
+      draggingQuality = true;
+      applySliderPointer(e);
+    }, { passive: true });
+    window.addEventListener('mousemove', (e) => { if (draggingQuality) applySliderPointer(e); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (draggingQuality) applySliderPointer(e); }, { passive: true });
+    window.addEventListener('mouseup', () => { draggingQuality = false; });
+    window.addEventListener('touchend', () => { draggingQuality = false; });
+    domCache.gateQualitySlider.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        cycleQualityTier();
+      }
+    });
+  }
+
+  // Gate Micro-Control Dock (Quick Play, CC Sparkle, Live Audio Waveform)
+  if (domCache.btnGateQuickPlay) {
+    domCache.btnGateQuickPlay.addEventListener('click', launchFromGoSlider);
+  }
+  if (domCache.btnGateSparkleCC) {
+    domCache.btnGateSparkleCC.addEventListener('click', () => {
+      state.subtitlesOn = !state.subtitlesOn;
+      syncAudioButtons();
+      if (!state.subtitlesOn) setSubtitleDisplay('');
+      showToast(state.subtitlesOn ? 'เปิดคำบรรยาย (CC)' : 'ปิดคำบรรยาย (CC)');
+    });
+  }
+  if (domCache.btnGateAudioWave) {
+    domCache.btnGateAudioWave.addEventListener('click', toggleAudioMute);
+  }
+
+  // Pointer Specular Glare Tracking on Liquid Glass Cards (GO Card + Bottom Portal Card)
+  document.querySelectorAll('.lg-card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(((e.clientX - r.left) / Math.max(1, r.width)) * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(((e.clientY - r.top) / Math.max(1, r.height)) * 100).toFixed(1)}%`);
+    }, { passive: true });
+  });
+
   if (domCache.btnCycleTierGate) {
     domCache.btnCycleTierGate.addEventListener('click', cycleQualityTier);
   }
@@ -1793,6 +2073,14 @@ async function safeImportModule(relPath) {
 async function bootOrganCloudEngine() {
   cacheDomNodes();
   initVisitorCounter();
+
+  // Restore saved Light / Dark Liquid Glass preference (defaults cleanly to Dark Obsidian)
+  try {
+    const savedTheme = localStorage.getItem('organ_cloud_theme_v2');
+    applyLiquidTheme(savedTheme === 'light' ? 'light' : 'dark', false);
+  } catch (_) {
+    applyLiquidTheme('dark', false);
+  }
 
   // Read optional ?lang=en query parameter
   try {
@@ -1989,8 +2277,8 @@ async function bootOrganCloudEngine() {
   setGateProgress(
     100,
     state.lang === 'en'
-      ? 'Ready — Tap GO to begin the IMAX 3D journey'
-      : 'พร้อมแล้ว — กดปุ่ม GO เพื่อเริ่มการเดินทาง 3 มิติระดับ IMAX'
+      ? 'Ready — Slide or tap GO to begin the IMAX 3D journey'
+      : 'พร้อมแล้ว — ลากหยดแก้วหรือกดปุ่ม GO เพื่อเริ่มการเดินทาง 3 มิติ'
   );
   if (domCache.btnGoOrb) {
     domCache.btnGoOrb.disabled = false;
