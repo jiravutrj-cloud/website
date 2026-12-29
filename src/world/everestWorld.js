@@ -867,8 +867,8 @@ function buildContinuousSkyDome() {
   try {
     const dir = normalize(positionLocal);
     const y = dir.y;
-    const upperT = pow(clamp(y, 0.0, 1.0), float(0.62));
-    const lowerT = pow(clamp(y.negate(), 0.0, 1.0), float(0.75));
+    const upperT = pow(smoothstep(-0.08, 0.92, y), float(0.78));
+    const lowerT = pow(smoothstep(-0.04, 0.88, y.negate()), float(0.85));
 
     const skyUpper = mix(uHorizonCol, uZenithCol, upperT);
     const skyFull = mix(skyUpper, uNadirCol, lowerT);
@@ -925,13 +925,21 @@ function createGlassLayerTitleTex(titleStr, subStr, accentCss = '#7dd3fc') {
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, w, h);
 
-  // Subtle dark readable vignette shadow strictly behind letters (keeps clear glass floating!)
-  const bgGlow = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.48, w * 0.46);
-  bgGlow.addColorStop(0.0, 'rgba(3, 10, 26, 0.34)');
-  bgGlow.addColorStop(0.6, 'rgba(3, 10, 26, 0.14)');
-  bgGlow.addColorStop(1.0, 'rgba(3, 10, 26, 0.0)');
+  // Elliptical zero-edge-clip backdrop shadow: reaches strictly 0.0 alpha
+  // well inside top/bottom/side borders so ZERO rectangular seam ever appears in sky!
+  ctx.save();
+  ctx.translate(w * 0.5, h * 0.5);
+  ctx.scale(1.0, (h * 0.44) / (w * 0.44));
+  const bgGlow = ctx.createRadialGradient(0, 0, 12, 0, 0, w * 0.44);
+  bgGlow.addColorStop(0.00, 'rgba(3, 10, 26, 0.24)');
+  bgGlow.addColorStop(0.55, 'rgba(3, 10, 26, 0.08)');
+  bgGlow.addColorStop(0.88, 'rgba(3, 10, 26, 0.00)');
+  bgGlow.addColorStop(1.00, 'rgba(3, 10, 26, 0.00)');
   ctx.fillStyle = bgGlow;
-  ctx.fillRect(0, 0, w, h);
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.44, 0, Math.PI * 2.0);
+  ctx.fill();
+  ctx.restore();
 
   // Crisp luminous display title
   ctx.textAlign = 'center';
