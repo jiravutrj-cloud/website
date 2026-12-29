@@ -71,23 +71,24 @@ function hashDia(a, b) {
 
 // ============================================================================
 // 2. BRILLIANT-CUT FACETED 3D DIAMOND CRYSTAL HEART GEOMETRY BUILDER
-//    Sculpts a crisp gem-cut heart with faceted crown rings, sharp girdle &
-//    pointed diamond pavilion — non-indexed so every facet reflects like glass!
+//    Star-convex heart rings with AUTOMATIC outward-normal CCW verification on
+//    every single triangle — ZERO inside-out culling or twisted cleft creases!
 // ============================================================================
 function createFacetedDiamondHeartGeometry(scale = 1.0) {
-  const segU = 36; // Angular crystal facet divisions around heart contour
+  const segU = 28; // Crisp luxury gem-cut facet divisions around heart contour
   const ringProfiles = [
-    // { radialScale, zDepth } from Front Table -> Crown -> Girdle -> Pavilion -> Back Table
-    { r: 0.00, z:  0.88 },
-    { r: 0.42, z:  0.84 },
-    { r: 0.78, z:  0.56 },
+    // { radialScale, zDepth } from Front Center -> Crown Table -> Crown Bezel -> Sharp Girdle -> Pavilion -> Back Culet
+    { r: 0.00, z:  0.86 },
+    { r: 0.44, z:  0.82 },
+    { r: 0.80, z:  0.52 },
     { r: 1.00, z:  0.00 }, // Sharp Brilliant-Cut Girdle
-    { r: 0.78, z: -0.56 },
-    { r: 0.42, z: -0.84 },
-    { r: 0.00, z: -0.88 }
+    { r: 0.78, z: -0.54 },
+    { r: 0.40, z: -0.82 },
+    { r: 0.00, z: -0.86 }
   ];
 
-  // Sample classic parametric heart contour normalized to ~[-1, 1]
+  // Classic parametric heart contour strictly star-shaped around raw origin (0, 0)
+  // (Top V-cleft is at yRaw=+5, lobes peak at yRaw=+11.9, bottom tip at yRaw=-17)
   const contourX = new Float32Array(segU);
   const contourY = new Float32Array(segU);
   for (let i = 0; i < segU; i++) {
@@ -99,70 +100,73 @@ function createFacetedDiamondHeartGeometry(scale = 1.0) {
       5.0 * Math.cos(2.0 * th) -
       2.0 * Math.cos(3.0 * th) -
       Math.cos(4.0 * th);
-    // Normalize and shift slightly upward so heart optical mass centers at (0,0,0)
     contourX[i] = (xRaw / 16.0) * 1.48 * scale;
-    contourY[i] = ((yRaw + 2.4) / 16.0) * 1.52 * scale;
+    contourY[i] = (yRaw / 16.0) * 1.48 * scale;
   }
 
   const positions = [];
   const uvs = [];
-  const pushVert = (vx, vy, vz, u, v) => {
-    positions.push(vx, vy, vz);
-    uvs.push(u, v);
+  const vA = new THREE.Vector3();
+  const vB = new THREE.Vector3();
+  const vC = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const triN = new THREE.Vector3();
+  const triCent = new THREE.Vector3();
+
+  // Guarantees EVERY triangle winds CCW outward from the star-convex heart interior!
+  const pushOutwardTri = (p0, uv0, p1, uv1, p2, uv2) => {
+    vA.set(p0[0], p0[1], p0[2]);
+    vB.set(p1[0], p1[1], p1[2]);
+    vC.set(p2[0], p2[1], p2[2]);
+    e1.subVectors(vB, vA);
+    e2.subVectors(vC, vA);
+    triN.crossVectors(e1, e2);
+    triCent.copy(vA).add(vB).add(vC).multiplyScalar(1.0 / 3.0);
+
+    if (triN.dot(triCent) >= 0.0) {
+      positions.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
+      uvs.push(uv0[0], uv0[1], uv1[0], uv1[1], uv2[0], uv2[1]);
+    } else {
+      positions.push(p0[0], p0[1], p0[2], p2[0], p2[1], p2[2], p1[0], p1[1], p1[2]);
+      uvs.push(uv0[0], uv0[1], uv2[0], uv2[1], uv1[0], uv1[1]);
+    }
+  };
+
+  const sampleRing = (prof, idx) => {
+    const safeIdx = ((idx % segU) + segU) % segU;
+    const cx = contourX[safeIdx];
+    const cy = contourY[safeIdx];
+    // Taper z-depth gently toward the sharp bottom tip while keeping full diamond volume
+    const tipPinch = clamp01((cy + 1.56 * scale) / (2.45 * scale));
+    const depthMul = 0.42 + 0.58 * Math.pow(tipPinch, 0.52);
+    return [cx * prof.r, cy * prof.r, prof.z * scale * depthMul];
   };
 
   const ringCount = ringProfiles.length;
   for (let rIdx = 0; rIdx < ringCount - 1; rIdx++) {
     const pA = ringProfiles[rIdx];
     const pB = ringProfiles[rIdx + 1];
-    const vA = rIdx / (ringCount - 1);
-    const vB = (rIdx + 1) / (ringCount - 1);
-
-    // Subtle azimuthal facet twist on crown/pavilion for authentic gem star-facets
-    const twistA = rIdx === 1 || rIdx === 5 ? 0.5 : 0.0;
-    const twistB = rIdx + 1 === 1 || rIdx + 1 === 5 ? 0.5 : 0.0;
+    const tA = rIdx / (ringCount - 1);
+    const tB = (rIdx + 1) / (ringCount - 1);
 
     for (let i = 0; i < segU; i++) {
       const iNext = (i + 1) % segU;
       const u0 = i / segU;
       const u1 = (i + 1) / segU;
 
-      const sampleRing = (prof, idxFloat) => {
-        const idx0 = ((Math.floor(idxFloat) % segU) + segU) % segU;
-        const idx1 = (idx0 + 1) % segU;
-        const f = idxFloat - Math.floor(idxFloat);
-        const cx = contourX[idx0] * (1.0 - f) + contourX[idx1] * f;
-        const cy = contourY[idx0] * (1.0 - f) + contourY[idx1] * f;
-        // Taper z-thickness gracefully toward the bottom tip so the heart point is razor-sharp!
-        const tipPinch = clamp01((cy + 1.55 * scale) / (2.5 * scale));
-        const depthMul = 0.34 + 0.66 * Math.pow(tipPinch, 0.58);
-        return [cx * prof.r, cy * prof.r, prof.z * scale * depthMul];
-      };
-
-      const a0 = sampleRing(pA, i + twistA);
-      const a1 = sampleRing(pA, iNext + twistA);
-      const b0 = sampleRing(pB, i + twistB);
-      const b1 = sampleRing(pB, iNext + twistB);
+      const a0 = sampleRing(pA, i);
+      const a1 = sampleRing(pA, iNext);
+      const b0 = sampleRing(pB, i);
+      const b1 = sampleRing(pB, iNext);
 
       if (pA.r === 0.0) {
-        // Front center star-facet fan
-        pushVert(a0[0], a0[1], a0[2], u0, vA);
-        pushVert(b0[0], b0[1], b0[2], u0, vB);
-        pushVert(b1[0], b1[1], b1[2], u1, vB);
+        pushOutwardTri(a0, [u0, tA], b0, [u0, tB], b1, [u1, tB]);
       } else if (pB.r === 0.0) {
-        // Back center pavilion fan
-        pushVert(a0[0], a0[1], a0[2], u0, vA);
-        pushVert(b0[0], b0[1], b0[2], u0, vB);
-        pushVert(a1[0], a1[1], a1[2], u1, vA);
+        pushOutwardTri(a0, [u0, tA], b0, [u0, tB], a1, [u1, tA]);
       } else {
-        // Two crisp triangular gem facets per quad
-        pushVert(a0[0], a0[1], a0[2], u0, vA);
-        pushVert(b0[0], b0[1], b0[2], u0, vB);
-        pushVert(b1[0], b1[1], b1[2], u1, vB);
-
-        pushVert(a0[0], a0[1], a0[2], u0, vA);
-        pushVert(b1[0], b1[1], b1[2], u1, vB);
-        pushVert(a1[0], a1[1], a1[2], u1, vA);
+        pushOutwardTri(a0, [u0, tA], b0, [u0, tB], b1, [u1, tB]);
+        pushOutwardTri(a0, [u0, tA], b1, [u1, tB], a1, [u1, tA]);
       }
     }
   }
@@ -170,6 +174,8 @@ function createFacetedDiamondHeartGeometry(scale = 1.0) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  // Shift visual center cleanly upward AFTER outward-normal verification
+  geo.translate(0.0, 0.24 * scale, 0.0);
   geo.computeVertexNormals();
   return geo;
 }
@@ -404,26 +410,26 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   diamondGroup.add(heartSpinPivot);
 
   const heartGeo = createFacetedDiamondHeartGeometry(1.55);
-
-  // Outer Physical Brilliant-Cut Diamond Crystal (IOR 2.417)
+  // Outer Physical Brilliant-Cut Diamond Crystal (Solid, Radiant IOR 2.417 Jewels!)
   const diamondPhysicalMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe6f6ff,
+    color: 0xdcf4ff,
     emissive: 0x0ea5e9,
-    emissiveIntensity: 0.14,
-    roughness: 0.04,
-    metalness: 0.06,
+    emissiveIntensity: 0.26,
+    roughness: 0.05,
+    metalness: 0.16,
     ior: 2.417,
     reflectivity: 1.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-    transmission: isMobile ? 0.55 : 0.88,
-    thickness: 2.4,
+    clearcoatRoughness: 0.02,
+    transmission: isMobile ? 0.22 : 0.42,
+    thickness: 2.2,
     attenuationColor: new THREE.Color(0x38bdf8),
-    attenuationDistance: 3.4,
+    attenuationDistance: 3.2,
     flatShading: true,
-    envMapIntensity: 2.1,
+    envMapIntensity: 2.4,
     transparent: true,
-    opacity: 0.96
+    opacity: 0.96,
+    side: THREE.FrontSide
   });
   const diamondShellMesh = new THREE.Mesh(heartGeo, diamondPhysicalMat);
   diamondShellMesh.renderOrder = 6;
@@ -437,16 +443,16 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     uReveal
   });
   const innerCoreMesh = new THREE.Mesh(heartGeo, innerCoreBundle.mat);
-  innerCoreMesh.scale.setScalar(0.84);
+  innerCoreMesh.scale.setScalar(0.90);
   innerCoreMesh.renderOrder = 5;
   heartSpinPivot.add(innerCoreMesh);
 
-  // Razor-Crisp Facet Ridge Specular Wireframe
-  const edgeGeo = new THREE.EdgesGeometry(heartGeo, 14);
+  // Subtle Jewel Facet Glint Ridges (delicate crystal edge gleam — NOT heavy wireframe!)
+  const edgeGeo = new THREE.EdgesGeometry(heartGeo, 24);
   const edgeMat = new THREE.LineBasicMaterial({
-    color: 0xe0f6ff,
+    color: 0xf0f9ff,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.14,
     blending: THREE.AdditiveBlending,
     depthWrite: false
   });
@@ -528,9 +534,9 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   scene.add(portal3DGroup);
 
   const ringSpecs = [
-    { rad: 5.4, tube: 0.042, rx: 0.14, ry: 0.00, spd:  0.14, seed: 0.0 },
-    { rad: 7.4, tube: 0.036, rx: -0.22, ry: 0.18, spd: -0.10, seed: 2.1 },
-    { rad: 9.8, tube: 0.028, rx: 1.24, ry: -0.12, spd:  0.08, seed: 4.4 }
+    { rad: 4.5, tube: 0.038, rx: 0.14, ry: 0.00, spd:  0.14, seed: 0.0 },
+    { rad: 6.2, tube: 0.032, rx: -0.22, ry: 0.18, spd: -0.10, seed: 2.1 },
+    { rad: 8.2, tube: 0.026, rx: 1.24, ry: -0.12, spd:  0.08, seed: 4.4 }
   ];
   const portalRings = [];
   for (let i = 0; i < ringSpecs.length; i++) {
@@ -633,15 +639,15 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     uTime.value = t;
     uPulse.value = pulse;
     uReveal.value = heartRevealSmooth;
-
-    // Position Diamond Heart gracefully in the upper-center sanctuary during Portals
-    // (cam at y=11.4, look at y=11.2, z=-182 -> heart at y=13.55, z=-202 sits 100% above bottom Liquid Glass UI!)
+    // Position Diamond Heart gracefully in the open upper-center sky during Portals
+    // (cam at y=11.4, z=-182 looking at y=11.2, z=-204 -> heart at y=15.55 floats
+    //  100% unobstructed above the 01 Website / 02 AI Skill Lab / 03 Program tab rail!)
     const isPortrait = aspect < 0.95;
-    const portalTargetY = isPortrait ? 13.85 : 13.55;
+    const portalTargetY = isPortrait ? 15.95 : 15.55;
     const heartY =
       14.2 * (1.0 - carryEase) +
       portalTargetY * carryEase +
-      Math.sin(t * 1.1) * 0.16;
+      Math.sin(t * 1.1) * 0.15;
 
     diamondGroup.visible = true;
     diamondGroup.position.set(
@@ -650,9 +656,9 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
       safeDiamondZ
     );
 
-    // Large, grand, sculptural Diamond Heart scale (preserves hero presence on Portals!)
+    // Large, grand, sculptural Brilliant-Cut Diamond Heart scale
     const baseHeartSc =
-      (0.86 + ignitionEase * 0.24 - carryEase * 0.04) *
+      (0.88 + ignitionEase * 0.24 - carryEase * 0.06) *
       responsiveHeartScale *
       (1.0 + cardiacPulse * 0.032 + impactPulse * 0.10);
     diamondGroup.scale.setScalar(Math.max(0.0001, baseHeartSc * heartRevealSmooth));
@@ -662,10 +668,10 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     heartSpinPivot.rotation.x = Math.sin(t * 0.55) * 0.08 + smoothMouseY * 0.16;
     heartSpinPivot.rotation.z = Math.cos(t * 0.42) * 0.04;
 
-    diamondPhysicalMat.emissiveIntensity = 0.12 + pulse * 0.34 + ignitionEase * 0.08;
-    edgeMat.opacity = (0.28 + pulse * 0.26) * heartRevealSmooth;
+    diamondPhysicalMat.emissiveIntensity = 0.22 + pulse * 0.38 + ignitionEase * 0.10;
+    edgeMat.opacity = (0.10 + pulse * 0.14) * heartRevealSmooth;
     if (!innerCoreBundle.isTsl) {
-      innerCoreBundle.mat.opacity = (0.36 + pulse * 0.32) * heartRevealSmooth;
+      innerCoreBundle.mat.opacity = (0.42 + pulse * 0.32) * heartRevealSmooth;
       innerCoreBundle.mat.color.copy(curAccentCol);
     }
 
