@@ -6,19 +6,19 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/diamondPortal.js (Module 8A of 10 — 100% Complete Full)
- * Build   : BUILD 20:25 (Photorealistic Heart Brilliant-Cut D-Color Diamond —
- *           GIA Staggered Gem Facets + WebGPU TSL Multi-Bounce Internal
- *           Reflection & Cauchy Prismatic Rainbow Dispersion Matching Ref #2)
+ * Build   : BUILD 20:28 (Fixed Missing Factory Header + Luxury Transparent
+ *           IMAX Crystal Heart Brilliant-Cut Diamond + Laser-Impact 4-Point
+ *           Prismatic Starbursts & 3D Fresnel Portal Rings)
  * Features: 1. True GIA Heart Brilliant-Cut Faceted Diamond (Flat Polygonal
- *              Table, Staggered Star/Bezel/Upper-Girdle/Girdle/Pavilion/Culet
- *              facets with ZERO spiderweb wireframe lines)
- *           2. Custom WebGPU TSL Multi-Bounce Internal Reflection & RGB Cauchy
- *              Dispersion Shader (D-colorless crystal white, razor-sharp
- *              black-and-white contrast facets & authentic blue/violet/gold fire)
- *           3. Living Cardiac Lub-Dub Pulse synchronized to keynoteAudio.js
- *              (1.12 Hz cycle) + Radiant Impact Shockwaves at p = 0.706
- *           4. 3 Concentric 3D TSL Fresnel Portal Rings dynamically tinting to
- *              the active Portal Accent (Website Cyan / AI Lab Teal / Program Gold)
+ *              Table, Staggered Star/Bezel/Girdle/Pavilion/Culet with verified
+ *              outward facet normals and ZERO wireframe spiderweb lines)
+ *           2. Dual-Pass Transparent Crystal Shader on WebGPU TSL (IOR 2.417):
+ *              BackSide interior pavilion reflection + Cauchy dispersion seen
+ *              through clear FrontSide Fresnel crown & table
+ *           3. 24 Facet-Locked Cartier/IMAX 4-Point Starburst Glints + Hero
+ *              Anamorphic Cross-Flare erupting on laser contact (p = 0.706)
+ *           4. Living Cardiac Lub-Dub Pulse (1.12 Hz) + 3 Concentric 3D TSL
+ *              Fresnel Portal Rings synced to active Portal Accent
  *           5. Permanent Scene-Mounted heartLight (visible=true always -> ZERO
  *              mid-flight WebGPU LightsNode recompile stutter!)
  * ============================================================================
@@ -51,6 +51,157 @@ const GRAZING_END = new THREE.Vector3(0.0, 14.2, -148.0);
 
 // WGSL-Safe Descending Smoothstep (strictly enforces edge0 < edge1)
 const tslRevSmooth = (lo, hi, x) => float(1.0).sub(smoothstep(lo, hi, x));
+
+// ============================================================================
+// 1. DETERMINISTIC MATH & CARDIAC LUB-DUB HEARTBEAT HELPERS
+// ============================================================================
+function clamp01(v) {
+  return Math.max(0.0, Math.min(1.0, Number.isFinite(v) ? v : 0.0));
+}
+
+function smoother01(v) {
+  const c = clamp01(v);
+  return c * c * c * (c * (c * 6.0 - 15.0) + 10.0);
+}
+
+function hash2D(x, y) {
+  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+/**
+ * Synchronized 1.12 Hz Cardiac "Lub-Dub" double-beat envelope matching
+ * keynoteAudio.js updateDiamondHeartbeatAudio(t, act).
+ */
+function evalCardiacLubDub(t) {
+  const phase = (((t || 0.0) * 1.12) % 1.0 + 1.0) % 1.0;
+  const lub = Math.exp(-Math.pow((phase - 0.14) / 0.055, 2.0));
+  const dub = Math.exp(-Math.pow((phase - 0.30) / 0.050, 2.0)) * 0.72;
+  return clamp01(lub + dub);
+}
+
+// ============================================================================
+// 2. TRUE GIA HEART BRILLIANT-CUT FACETED DIAMOND GEOMETRY
+//    • Flat front polygonal Table (clear glass window into back pavilion)
+//    • Staggered Star / Bezel / Girdle / Pavilion / Culet facets
+//    • Auto-verified outward normals on every non-indexed facet triangle
+// ============================================================================
+function evalHeartContourXY(theta, scale = 1.0) {
+  const st = Math.sin(theta);
+  const xRaw = 16.0 * st * st * st;
+  const yRaw =
+    13.0 * Math.cos(theta) -
+    5.0 * Math.cos(2.0 * theta) -
+    2.0 * Math.cos(3.0 * theta) -
+    Math.cos(4.0 * theta);
+  const lowerT = clamp01((-yRaw + 2.0) / 19.0);
+  const cheek = 1.0 + Math.sin(lowerT * Math.PI) * 0.08;
+  return {
+    x: (xRaw / 16.0) * 1.62 * cheek * scale,
+    y: (yRaw / 16.0) * 1.48 * scale + 0.22 * scale
+  };
+}
+
+function createFacetedDiamondHeartGeometry(scale = 1.52) {
+  const N = 32; // 32 crisp jewelry facets around the Heart perimeter
+  const positions = [];
+  const uvs = [];
+
+  const refCenter = new THREE.Vector3(0.0, 0.18 * scale, -0.08 * scale);
+  const va = new THREE.Vector3();
+  const vb = new THREE.Vector3();
+  const vc = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const triN = new THREE.Vector3();
+  const triMid = new THREE.Vector3();
+
+  // Guarantees every single facet triangle has outward-pointing CCW winding
+  const pushTriOutward = (p0, p1, p2) => {
+    va.set(p0.x, p0.y, p0.z);
+    vb.set(p1.x, p1.y, p1.z);
+    vc.set(p2.x, p2.y, p2.z);
+
+    ab.subVectors(vb, va);
+    ac.subVectors(vc, va);
+    triN.crossVectors(ab, ac);
+    triMid.addVectors(va, vb).add(vc).multiplyScalar(1.0 / 3.0).sub(refCenter);
+
+    if (triN.dot(triMid) < 0.0) {
+      positions.push(va.x, va.y, va.z, vc.x, vc.y, vc.z, vb.x, vb.y, vb.z);
+      uvs.push(
+        0.5 + va.x / (3.4 * scale), 0.5 + va.y / (3.4 * scale),
+        0.5 + vc.x / (3.4 * scale), 0.5 + vc.y / (3.4 * scale),
+        0.5 + vb.x / (3.4 * scale), 0.5 + vb.y / (3.4 * scale)
+      );
+    } else {
+      positions.push(va.x, va.y, va.z, vb.x, vb.y, vb.z, vc.x, vc.y, vc.z);
+      uvs.push(
+        0.5 + va.x / (3.4 * scale), 0.5 + va.y / (3.4 * scale),
+        0.5 + vb.x / (3.4 * scale), 0.5 + vb.y / (3.4 * scale),
+        0.5 + vc.x / (3.4 * scale), 0.5 + vc.y / (3.4 * scale)
+      );
+    }
+  };
+
+  // Build concentric diamond rings (shifted by half-step between layers for authentic GIA brilliance)
+  const buildRing = (radScale, zVal, phaseShift = 0.0, yBias = 0.0) => {
+    const arr = [];
+    for (let i = 0; i < N; i++) {
+      const th = ((i + phaseShift) / N) * Math.PI * 2.0;
+      const pt = evalHeartContourXY(th, scale);
+      // Pull toward heart visual center (0, 0.22 * scale) so cleft stays sharp on inner rings
+      const cx = 0.0;
+      const cy = 0.22 * scale;
+      arr.push({
+        x: cx + (pt.x - cx) * radScale,
+        y: cy + (pt.y - cy) * radScale + yBias * scale,
+        z: zVal * scale
+      });
+    }
+    return arr;
+  };
+
+  const tableCenter = { x: 0.0, y: 0.20 * scale, z: 0.48 * scale };
+  const ringTable = buildRing(0.54, 0.48, 0.0, -0.02);
+  const ringStar = buildRing(0.78, 0.32, 0.5, -0.01);
+  const ringGirdleF = buildRing(1.00, 0.075, 0.0, 0.0);
+  const ringGirdleB = buildRing(1.00, -0.075, 0.0, 0.0);
+  const ringPavMid = buildRing(0.62, -0.56, 0.5, -0.03);
+  const culetTip = { x: 0.0, y: 0.06 * scale, z: -1.16 * scale };
+
+  for (let i = 0; i < N; i++) {
+    const next = (i + 1) % N;
+
+    // 1. Flat Crown Table (smooth glassy center window)
+    pushTriOutward(tableCenter, ringTable[i], ringTable[next]);
+
+    // 2. Crown Star & Upper Bezel Staggered Facets (alternating diamonds)
+    pushTriOutward(ringTable[i], ringTable[next], ringStar[i]);
+    pushTriOutward(ringTable[next], ringStar[next], ringStar[i]);
+
+    // 3. Crown Lower Bezel -> Front Girdle Facets
+    pushTriOutward(ringStar[i], ringGirdleF[i], ringGirdleF[next]);
+    pushTriOutward(ringStar[i], ringGirdleF[next], ringStar[next]);
+
+    // 4. Crisp Polished Girdle Band
+    pushTriOutward(ringGirdleF[i], ringGirdleB[i], ringGirdleB[next]);
+    pushTriOutward(ringGirdleF[i], ringGirdleB[next], ringGirdleF[next]);
+
+    // 5. Upper Pavilion -> Mid Pavilion Staggered Facets
+    pushTriOutward(ringGirdleB[i], ringPavMid[i], ringGirdleB[next]);
+    pushTriOutward(ringGirdleB[next], ringPavMid[i], ringPavMid[next]);
+
+    // 6. Lower Pavilion -> Sharp Culet Apex
+    pushTriOutward(ringPavMid[i], culetTip, ringPavMid[next]);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.computeVertexNormals(); // Non-indexed triangles -> razor-sharp per-facet flat normals!
+  return geo;
+}
 
 // ============================================================================
 // 3. LUXURY TRANSPARENT IMAX CRYSTAL DIAMOND SHADER (DUAL-PASS IOR 2.417)
@@ -102,10 +253,8 @@ function createDiamondStarburstTex(size = 256) {
     ctx.restore();
   };
 
-  // Primary elongated anamorphic horizontal & vertical star spikes
   drawRay(0, size * 0.49, size * 0.015, 1.0);
   drawRay(Math.PI * 0.5, size * 0.44, size * 0.013, 0.92);
-  // Subtle luxury 45° diagonal diamond glints
   drawRay(Math.PI * 0.25, size * 0.25, size * 0.009, 0.48);
   drawRay(-Math.PI * 0.25, size * 0.25, size * 0.009, 0.48);
 
@@ -143,15 +292,19 @@ function evalLuxuryJewelryEnvTSL(dirIn, uTime) {
   ).mul(1.15);
 
   const deepSpace = vec3(0.025, 0.065, 0.145);
-  const lum = stripA.mul(0.46).add(stripB.mul(0.38)).add(keyLamp).add(rimLamp).add(crownLamp).add(backRim);
+  const lum = stripA
+    .mul(0.46)
+    .add(stripB.mul(0.38))
+    .add(keyLamp)
+    .add(rimLamp)
+    .add(crownLamp)
+    .add(backRim);
   const brightWhite = vec3(0.98, 0.99, 1.04).mul(lum);
   return deepSpace.add(brightWhite);
 }
 
 /**
  * Pass 1 (BackSide Interior Pavilion): Seen *through* the clear crystal front!
- * Uses genuine geometric pavilion normals with refracted RGB Cauchy dispersion
- * for authentic transparent glass depth + luxury jewel fire on laser impact.
  */
 function createTslTransparentDiamondInnerMaterial({ uTime, uPulse, uImpactFlash }) {
   try {
@@ -159,25 +312,23 @@ function createTslTransparentDiamondInnerMaterial({ uTime, uPulse, uImpactFlash 
     const V = normalize(cameraPosition.sub(positionWorld));
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
 
-    // Internal total reflection ray off back pavilion facets
     const R_int = normalize(N.mul(dot(N, V).mul(2.0)).sub(V));
     const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.4)).add(vec3(0.01, 0.02, 0.01)));
     const dispAmt = float(0.062).add(uImpactFlash.mul(0.055));
 
-    // True Cauchy R/G/B angular dispersion (pure crystal fire — NO square tiles!)
     const envR = evalLuxuryJewelryEnvTSL(R_int.sub(dispAxis.mul(dispAmt)), uTime).r;
     const envG = evalLuxuryJewelryEnvTSL(R_int, uTime).g;
     const envB = evalLuxuryJewelryEnvTSL(R_int.add(dispAxis.mul(dispAmt.mul(1.15))), uTime).b;
     const refractedCol = vec3(envR, envG, envB);
 
-    // Crisp pavilion facet catchlights & luxury champagne/sapphire internal brilliance
     const rimFire = pow(max(float(0.0001), float(1.0).sub(ndv)), float(2.6));
-    const impactCaustic = vec3(0.92, 0.98, 1.18).mul(uImpactFlash).mul(float(0.45).add(rimFire.mul(1.35)));
+    const impactCaustic = vec3(0.92, 0.98, 1.18)
+      .mul(uImpactFlash)
+      .mul(float(0.45).add(rimFire.mul(1.35)));
     const finalCol = refractedCol
       .mul(float(0.76).add(uPulse.mul(0.20)).add(uImpactFlash.mul(0.58)))
       .add(impactCaustic);
 
-    // Truly transparent interior (0.20 in calm clear spots -> 0.72 along bright internal facets)
     const brightFactor = clamp(
       dot(refractedCol, vec3(0.299, 0.587, 0.114)).mul(0.42),
       0.0,
@@ -217,9 +368,6 @@ function createTslTransparentDiamondInnerMaterial({ uTime, uPulse, uImpactFlash 
 
 /**
  * Pass 2 (FrontSide Crown & Table): Crystal-clear transparent outer diamond shell!
- * Straight-on Table stays clear glass so you see through into the back pavilion
- * & space beyond; beveled facets catch razor-sharp platinum specular highlights
- * and subtle rainbow diamond fire, surging into HDR luxury brilliance on impact!
  */
 function createTslPhotorealDiamondMaterial({ uTime, uPulse, uImpactFlash }) {
   try {
@@ -233,7 +381,6 @@ function createTslPhotorealDiamondMaterial({ uTime, uPulse, uImpactFlash }) {
       float(0.828).mul(pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.8)))
     );
 
-    // Crisp exterior crown specular reflection + subtle prismatic grazing edge
     const R_ext = normalize(N.mul(dot(N, V).mul(2.0)).sub(V));
     const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.35)).add(vec3(0.01, 0.02, 0.01)));
     const edgeDisp = float(0.045).add(float(1.0).sub(ndv).mul(0.068)).add(uImpactFlash.mul(0.04));
@@ -243,7 +390,6 @@ function createTslPhotorealDiamondMaterial({ uTime, uPulse, uImpactFlash }) {
     const bCol = evalLuxuryJewelryEnvTSL(R_ext.add(dispAxis.mul(edgeDisp.mul(1.16))), uTime).b;
     const specRefl = vec3(rCol, gCol, bCol);
 
-    // Razor-sharp pinpoint scintillation flashes strictly on aligned crown facets
     const glintDirA = normalize(
       vec3(cos(uTime.mul(0.46)), sin(uTime.mul(0.38)).mul(0.45).add(0.45), float(0.76))
     );
@@ -254,7 +400,6 @@ function createTslPhotorealDiamondMaterial({ uTime, uPulse, uImpactFlash }) {
     const sparkB = pow(max(float(0.0001), dot(R_ext, glintDirB)), float(72.0)).mul(1.9);
     const diamondGlint = vec3(1.00, 1.01, 1.08).mul(sparkA.add(sparkB));
 
-    // Radial Laser-Impact Crystal Energy Wave sweeping outward from the heart center!
     const distFromCenter = clamp(P.length().div(1.75), 0.0, 1.0);
     const impactWave = pow(
       max(float(0.0001), float(1.0).sub(abs(distFromCenter.sub(float(1.0).sub(uImpactFlash))).mul(2.6))),
@@ -264,14 +409,11 @@ function createTslPhotorealDiamondMaterial({ uTime, uPulse, uImpactFlash }) {
       .mul(uImpactFlash)
       .mul(float(0.55).add(fresnel.mul(1.65)).add(impactWave.mul(1.35)));
 
-    // Keep resting diamond crisp & transparent (below bloom whiteout),
-    // while specular glints & laser impact flash push cleanly into HDR (> 1.45)!
     const baseCrystal = specRefl
       .mul(float(0.84).add(uPulse.mul(0.18)))
       .add(diamondGlint.mul(float(0.75).add(uImpactFlash.mul(1.45))))
       .add(luxuryImpactFire);
 
-    // Genuinely transparent through flat center Table (0.20–0.36), crisp reflective rims (up to 0.94)
     const specLuma = clamp(dot(specRefl, vec3(0.299, 0.587, 0.114)).mul(0.32), 0.0, 0.52);
     const crystalAlpha = clamp(
       float(0.14)
@@ -312,36 +454,25 @@ function createTslPhotorealDiamondMaterial({ uTime, uPulse, uImpactFlash }) {
   }
 }
 
-/**
- * Builds 24 facet-anchored Cartier/IMAX razor-sharp 4-point diamond starburst glints
- * + hero horizontal anamorphic prismatic cross-flare that erupts with ultra-luxury
- * scintillation the instant the laser strikes the transparent crystal heart!
- */
+// ============================================================================
+// 4. LUXURY STARBURST SPARKLES, 3D FRESNEL PORTAL RINGS & DIAMOND STARDUST
+// ============================================================================
 function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false }) {
   const group = new THREE.Group();
   const count = isMobile ? 14 : 24;
   const sparks = [];
 
-  // Place sparkles accurately on crown bezel, table rim & girdle ridges of the Heart contour
   const paletteHex = [0xffffff, 0xf0f9ff, 0xe0f2fe, 0xfef9c3, 0xe9d5ff];
   for (let i = 0; i < count; i++) {
     const th = (i / count) * Math.PI * 2.0 + hash2D(i, 4.1) * 0.16;
-    const st = Math.sin(th);
-    const xRaw = 16.0 * st * st * st;
-    const yRaw =
-      13.0 * Math.cos(th) -
-      5.0 * Math.cos(2.0 * th) -
-      2.0 * Math.cos(3.0 * th) -
-      Math.cos(4.0 * th);
-    const lowerT = clamp01((-yRaw + 2.0) / 19.0);
-    const cheek = 1.0 + Math.sin(lowerT * Math.PI) * 0.08;
-
-    const ringChoice = i % 3; // 0: Table rim, 1: Crown Bezel, 2: Girdle edge
+    const pt = evalHeartContourXY(th, scale);
+    const ringChoice = i % 3;
     const radFrac = ringChoice === 0 ? 0.56 : ringChoice === 1 ? 0.78 : 0.96;
     const zPos = ringChoice === 0 ? 0.48 : ringChoice === 1 ? 0.34 : 0.08;
 
-    const px = (xRaw / 16.0) * 1.62 * cheek * radFrac * scale;
-    const py = (yRaw / 16.0) * 1.48 * radFrac * scale + 0.22 * scale;
+    const cy = 0.22 * scale;
+    const px = pt.x * radFrac;
+    const py = cy + (pt.y - cy) * radFrac;
     const pz = zPos * scale * (i % 4 === 0 ? -0.65 : 1.0);
 
     const mat = new THREE.SpriteMaterial({
@@ -370,7 +501,7 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
     });
   }
 
-  // Hero IMAX Anamorphic Diamond Impact Cross-Flare (horizontal luxury glint right on strike!)
+  // Hero IMAX Anamorphic Diamond Impact Cross-Flare
   const heroFlareMat = new THREE.SpriteMaterial({
     map: starTex,
     color: 0xf8fcff,
@@ -397,7 +528,6 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
       const shk = clamp01(impactShock);
       const afterGlow = clamp01(postImpact01);
 
-      // Hero razor-sharp anamorphic cross-flare blooms dramatically at laser contact
       const flarePeak = clamp01(imp * 1.15 + Math.sin(shk * Math.PI) * (1.0 - shk) * 0.72);
       if (flarePeak > 0.01) {
         const fw = 5.4 + flarePeak * 8.6;
@@ -411,14 +541,12 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
 
       for (let i = 0; i < sparks.length; i++) {
         const s = sparks[i];
-        // Staggered luxury sparkle cascade triggered right when laser strikes the diamond
         const burstEnv =
           shk > 0.001
             ? Math.sin(clamp01((shk - s.burstDelay * 0.55) / 0.52) * Math.PI) * (1.0 - shk * 0.65)
             : 0.0;
         const impactBoost = Math.max(imp * 0.95, burstEnv * 1.18);
 
-        // Refined living Cartier-style facet twinkle after ignition (sharp intermittent flashes!)
         const rawWave = Math.sin(t * s.freq + s.phase) * 0.5 + 0.5;
         const sharpTwinkle = Math.pow(rawWave, s.isHeroFacet ? 5.5 : 9.0) * afterGlow;
 
@@ -442,6 +570,117 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
     }
   };
 }
+
+function createTslFresnelPortalRingMaterial({ uTime, uRingCol, uOpacity, seed = 1.0 }) {
+  try {
+    const pUv = uv();
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(1.65));
+
+    const sweep = pow(
+      max(float(0.0001), sin(pUv.x.mul(12.5663).sub(uTime.mul(1.85)).add(float(seed))).mul(0.5).add(0.5)),
+      float(3.0)
+    );
+    const col = mix(uRingCol, vec3(0.96, 0.99, 1.05), clamp(rim.mul(0.55).add(sweep.mul(0.45)), 0.0, 1.0));
+    const alpha = clamp(
+      float(0.32).add(rim.mul(0.54)).add(sweep.mul(0.38)).mul(uOpacity),
+      0.0,
+      0.88
+    );
+
+    const mat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      fog: false
+    });
+    mat.colorNode = col.mul(1.22);
+    mat.opacityNode = alpha;
+    return { mat, isTsl: true };
+  } catch (_) {
+    return {
+      mat: new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false
+      }),
+      isTsl: false
+    };
+  }
+}
+
+function buildDiamondDustSystem(glowTex, isMobile = false) {
+  const count = isMobile ? 64 : 128;
+  const geo = new THREE.PlaneGeometry(0.24, 0.24);
+  const mat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xe6f4ff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    fog: false
+  });
+  const inst = new THREE.InstancedMesh(geo, mat, count);
+  inst.frustumCulled = false;
+
+  const seeds = [];
+  for (let i = 0; i < count; i++) {
+    seeds.push({
+      ang: hash2D(i, 1.3) * Math.PI * 2.0,
+      rad: 2.6 + hash2D(i, 3.7) * 7.8,
+      yOff: (hash2D(i, 5.9) - 0.5) * 6.8,
+      spd: 0.08 + hash2D(i, 7.1) * 0.16,
+      sc: 0.45 + hash2D(i, 9.3) * 1.15,
+      phase: hash2D(i, 2.5) * Math.PI * 2.0
+    });
+  }
+
+  const dummy = new THREE.Object3D();
+
+  return {
+    inst,
+    geo,
+    mat,
+    update(t, active = false) {
+      inst.visible = active;
+      if (!active) return;
+      for (let i = 0; i < count; i++) {
+        const s = seeds[i];
+        const a = s.ang + t * s.spd;
+        dummy.position.set(
+          Math.cos(a) * s.rad,
+          s.yOff + Math.sin(t * 0.55 + s.phase) * 0.45,
+          Math.sin(a) * s.rad * 0.65
+        );
+        const tw = 0.62 + 0.38 * Math.sin(t * 2.4 + s.phase);
+        dummy.scale.setScalar(s.sc * tw);
+        dummy.rotation.set(0.0, 0.0, t * 0.3 + s.phase);
+        dummy.updateMatrix();
+        inst.setMatrixAt(i, dummy.matrix);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
+
+// ============================================================================
+// 5. MAIN DIAMOND HEART & SPATIAL PORTALS WORLD FACTORY
+// ============================================================================
+export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
+  void state;
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
+
+  let responsiveScale = 1.0;
+
   // Shared Uniforms for TSL Transparent Diamond, Fresnel Rings & Sanctuary Accents
   const uTime = uniform(0.0);
   const uPulse = uniform(0.0);
@@ -572,6 +811,8 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
   heartLight.visible = true;
   scene.add(heartLight);
 
+  const tmpWhiteCol = new THREE.Color(0xffffff);
+
   // --------------------------------------------------------------------------
   // 5E. PUBLIC API CONTROLLERS (100% COMPATIBLE WITH src/main.js)
   // --------------------------------------------------------------------------
@@ -637,7 +878,6 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
     }
 
     const pC = clamp01(p);
-    // Smoothly materialize the Diamond Heart right as the downlink beam nears p = 0.706
     const heartRevealSmooth = smoother01((pC - 0.678) / 0.044);
     const active = heartRevealSmooth > 0.005;
 
@@ -654,8 +894,18 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
 
     uTime.value = t;
 
-    // Smoothly interpolate active portal accent colors (rings & soft ambient sanctuary glow;
-    // the transparent Diamond Heart stays pure crystal D-color white with prismatic fire!)
+    // Smoothly carry the Diamond Heart back & slightly upward into the upper clear sky
+    // above the bottom Liquid Glass Portal Card as p transitions into Portals (0.805 -> 0.98)
+    const carryEase = smoother01((pC - 0.805) / 0.175);
+    const hoverBobY = Math.sin(t * 0.95) * 0.22;
+    diamondGroup.position.set(
+      smoothMouseX * 0.35 * carryEase,
+      14.2 * (1.0 - carryEase) + 13.05 * carryEase + hoverBobY,
+      Number.isFinite(safeDiamondZ) ? safeDiamondZ : -148.0
+    );
+
+    // Smoothly interpolate active portal accent colors (rings & soft sanctuary glow;
+    // the transparent Diamond Heart itself stays pure crystal D-color white with prismatic fire!)
     curAccentCol.lerp(targetAccentCol, 0.08);
     curRingCol.lerp(targetRingCol, 0.08);
     uAccentCol.value.copy(curAccentCol);
@@ -674,7 +924,7 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
     );
     heartLight.position.copy(diamondGroup.position);
 
-    // Subtle scale breath synced to heartbeat (slightly refined during bottom Portal framing)
+    // Subtle scale breath synced to heartbeat
     const portalScaleTrim = 1.0 - carryEase * 0.14;
     const baseSc =
       heartRevealSmooth *
@@ -720,7 +970,7 @@ function buildLuxuryDiamondSparkles({ starTex, scale = 1.52, isMobile = false })
       if (sActive) {
         const expScale = 1.0 + Math.pow(shock, 0.72) * sr.spec.maxExpand;
         sr.mesh.scale.setScalar(expScale);
-        sr.mat.color.copy(i === 0 ? curAccentCol : curRingCol).lerp(new THREE.Color(0xffffff), 0.45);
+        sr.mat.color.copy(i === 0 ? curAccentCol : curRingCol).lerp(tmpWhiteCol, 0.45);
         sr.mat.opacity = Math.sin(shock * Math.PI) * (1.0 - shock) * (0.85 - i * 0.22);
       } else {
         sr.mat.opacity = 0.0;
