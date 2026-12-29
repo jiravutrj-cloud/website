@@ -1029,14 +1029,16 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   /**
    * Pre-compiles ALL scene pipelines, WGSL shaders, CanvasTextures & GPUBindGroups
-   * during the GO Gate — including all 5 3D Layer Titles, Space Lasers, Aurora,
-   * Cloud-Breach & Diamond Heart — by executing 1 hidden GPU warm-up pass behind
-   * #pearlGate so mid-flight scene/title transitions incur ZERO VRAM upload stutter!
+   * during the GO Gate — including Space Lasers (OISL / Return), 3D Raymarched
+   * volWakeMesh, NASA .glb fleet, 5 Layer Titles & Diamond Heart — at real 1.0
+   * scale AND inside the active HDR PostProcessing render pass so mid-flight
+   * laser ignition triggers ZERO WebGPU pipeline compilation stutter!
    */
   async function precompileSceneAsync(targetScene = scene, targetCamera = camera) {
     if (deviceLostFired) return;
     const savedVis = [];
     const savedCulled = [];
+    const savedScales = [];
     try {
       targetScene.traverse((obj) => {
         if (!obj) return;
@@ -1048,14 +1050,36 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
           savedCulled.push(obj);
           obj.frustumCulled = false;
         }
+        // Temporarily lift microscopic 0.0001 placeholder scales to 1.0 so the GPU
+        // rasterizes real pixels and pre-compiles fragment WGSL shaders for every laser!
+        if (
+          obj.scale &&
+          obj.scale.x < 0.01 &&
+          obj.scale.y < 0.01 &&
+          obj.scale.z < 0.01
+        ) {
+          savedScales.push({ obj, x: obj.scale.x, y: obj.scale.y, z: obj.scale.z });
+          obj.scale.set(1.0, 1.0, 1.0);
+        }
       });
+
       if (typeof renderer.compileAsync === 'function') {
         await renderer.compileAsync(targetScene, targetCamera);
       } else if (typeof renderer.compile === 'function') {
         renderer.compile(targetScene, targetCamera);
       }
-      // Execute 1 real GPU pass behind the opaque GO Gate to upload every CanvasTexture
-      // (all 5 3D Layer Titles, Earth maps, Cloud decks, Flares) & GPUBindGroup into VRAM!
+
+      // Warm up the exact HDR PostProcessing pass (rgba16float target format) if active!
+      if (postProcessing && bloomPass && activeSpec.enableBloom && !isMobileDevice) {
+        try {
+          const ppRes = postProcessing.render();
+          if (ppRes && typeof ppRes.then === 'function') {
+            await ppRes;
+          }
+        } catch (_) {}
+      }
+
+      // Warm up direct swapchain pass as well for fallback/tier switches
       if (typeof renderer.renderAsync === 'function') {
         await renderer.renderAsync(targetScene, targetCamera);
       } else {
@@ -1067,6 +1091,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     } catch (compileErr) {
       console.warn('[renderer] precompileSceneAsync notice:', compileErr);
     } finally {
+      for (let i = 0; i < savedScales.length; i++) {
+        const s = savedScales[i];
+        s.obj.scale.set(s.x, s.y, s.z);
+      }
       for (let i = 0; i < savedVis.length; i++) {
         savedVis[i].visible = false;
       }
