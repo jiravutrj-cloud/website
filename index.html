@@ -48,39 +48,59 @@
     :root {
       --lg-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
       --lg-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --lg-gate-backdrop: linear-gradient(
+        180deg,
+        rgba(142, 152, 166, 0.82) 0%,
+        rgba(164, 173, 186, 0.78) 52%,
+        rgba(136, 147, 162, 0.84) 100%
+      );
       --lg-text-primary: #0f172a;
       --lg-text-secondary: rgba(15, 23, 42, 0.74);
       --lg-chip-bg: rgba(255, 255, 255, 0.56);
-      --lg-track-bg: linear-gradient(180deg, rgba(210, 222, 238, 0.76) 0%, rgba(236, 244, 252, 0.72) 100%);
-      --lg-track-border: rgba(255, 255, 255, 0.82);
-      --lg-track-shadow:
-        inset 0 3px 10px rgba(15, 23, 42, 0.16),
-        inset 0 -1.5px 1px rgba(255, 255, 255, 0.86),
-        0 18px 38px -12px rgba(15, 23, 42, 0.28);
-      --lg-card-bg: linear-gradient(
-        152deg,
-        rgba(248, 252, 255, 0.84) 0%,
-        rgba(229, 239, 250, 0.72) 55%,
-        rgba(210, 224, 240, 0.74) 100%
+      --lg-track-bg: linear-gradient(
+        180deg,
+        rgba(148, 158, 173, 0.74) 0%,
+        rgba(182, 192, 206, 0.68) 100%
       );
-      --lg-glass-border: rgba(255, 255, 255, 0.86);
+      --lg-track-border: rgba(255, 255, 255, 0.78);
+      --lg-track-shadow:
+        inset 0 3px 10px rgba(15, 23, 42, 0.22),
+        inset 0 -1.5px 1px rgba(255, 255, 255, 0.82),
+        0 16px 34px -12px rgba(15, 23, 42, 0.28);
+      --lg-card-bg: linear-gradient(
+        160deg,
+        rgba(232, 239, 248, 0.84) 0%,
+        rgba(208, 218, 232, 0.76) 54%,
+        rgba(190, 202, 218, 0.78) 100%
+      );
+      --lg-glass-border: rgba(255, 255, 255, 0.88);
       --lg-lens-bg: radial-gradient(
         circle at 30% 22%,
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(240, 248, 255, 0.62) 48%,
-        rgba(186, 230, 253, 0.36) 78%,
-        rgba(255, 255, 255, 0.72) 100%
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(238, 246, 255, 0.66) 46%,
+        rgba(186, 230, 253, 0.34) 76%,
+        rgba(255, 255, 255, 0.78) 100%
       );
       --lg-lens-shadow:
         0 20px 42px -10px rgba(15, 23, 42, 0.36),
-        0 8px 16px -4px rgba(15, 23, 42, 0.20),
-        inset 0 2px 4px rgba(255, 255, 255, 0.98),
-        inset 0 -3px 6px rgba(125, 211, 252, 0.42);
-      --lg-pill-btn-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(226, 236, 248, 0.74) 100%);
-      --lg-pill-btn-border: rgba(255, 255, 255, 0.90);
+        0 8px 16px -4px rgba(15, 23, 42, 0.22),
+        inset 0 2.5px 4px rgba(255, 255, 255, 0.98),
+        inset 0 -3px 6px rgba(125, 211, 252, 0.44);
+      --lg-pill-btn-bg: linear-gradient(
+        180deg,
+        rgba(246, 250, 255, 0.86) 0%,
+        rgba(216, 226, 239, 0.78) 100%
+      );
+      --lg-pill-btn-border: rgba(255, 255, 255, 0.92);
     }
 
     html[data-theme="dark"] {
+      --lg-gate-backdrop: linear-gradient(
+        180deg,
+        rgba(8, 13, 24, 0.72) 0%,
+        rgba(12, 20, 36, 0.66) 52%,
+        rgba(6, 10, 20, 0.78) 100%
+      );
       --lg-text-primary: #f8fafc;
       --lg-text-secondary: rgba(226, 232, 240, 0.78);
       --lg-chip-bg: rgba(255, 255, 255, 0.10);
@@ -92,9 +112,9 @@
         0 20px 44px -14px rgba(0, 0, 0, 0.72);
       --lg-card-bg: linear-gradient(
         152deg,
-        rgba(30, 44, 70, 0.68) 0%,
-        rgba(14, 22, 38, 0.78) 54%,
-        rgba(8, 14, 26, 0.86) 100%
+        rgba(30, 44, 70, 0.70) 0%,
+        rgba(14, 22, 38, 0.80) 54%,
+        rgba(8, 14, 26, 0.88) 100%
       );
       --lg-glass-border: rgba(186, 230, 253, 0.26);
       --lg-lens-bg: radial-gradient(
@@ -316,11 +336,99 @@
       transform: scale(0.95);
     }
 
+    /* Pearl Gate Soft Matte-Mist Studio Backdrop (Matches 9643.jpg) */
+    #pearlGate {
+      background: var(--lg-gate-backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Iconic Oversized Sun/Moon Refractive Glass Switch (Matches 9643.jpg) */
+    .theme-switch-pill {
+      position: relative;
+      width: 96px;
+      height: 36px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 11px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+
+    .theme-switch-label {
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--lg-text-primary);
+      position: relative;
+      z-index: 2;
+      transition: opacity 0.28s ease;
+    }
+
+    html[data-theme="light"] .theme-switch-label-dark {
+      opacity: 0;
+    }
+
+    html[data-theme="light"] .theme-switch-label-light {
+      opacity: 0.82;
+    }
+
+    html[data-theme="dark"] .theme-switch-label-dark {
+      opacity: 0.85;
+    }
+
+    html[data-theme="dark"] .theme-switch-label-light {
+      opacity: 0;
+    }
+
+    .theme-switch-lens {
+      position: absolute;
+      top: 50%;
+      left: -5px;
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      transform: translate(0, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      pointer-events: none;
+      transition: transform 0.52s var(--lg-spring), width 0.25s ease;
+    }
+
+    html[data-theme="dark"] .theme-switch-lens {
+      transform: translate(56px, -50%);
+    }
+
+    .theme-switch-pill:active .theme-switch-lens {
+      width: 54px;
+    }
+
+    /* Hardware GPU Status Pill Bar above Title */
+    .gate-gpu-bar {
+      width: 100%;
+      border-radius: 9999px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--lg-chip-bg);
+      border: 1px solid var(--lg-track-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    }
+
     /* Hero Refractive "SLIDE / TAP TO GO" Optical Orb Slider */
     .go-hero-track {
       width: 100%;
       max-width: 372px;
-      height: 74px;
+      height: 76px;
       border-radius: 9999px;
       display: flex;
       align-items: center;
@@ -336,7 +444,7 @@
       inset: 3px;
       border-radius: 9999px;
       pointer-events: none;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.38), rgba(45, 212, 191, 0.28), transparent);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.36), rgba(45, 212, 191, 0.24), transparent);
       transform-origin: left center;
       transform: scaleX(var(--slide-pct, 0.08));
       opacity: calc(0.28 + var(--slide-pct, 0) * 0.72);
@@ -346,8 +454,8 @@
       position: absolute;
       top: 50%;
       left: -6px;
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       border-radius: 9999px;
       transform: translate3d(var(--knob-x, 0px), -50%, 0) scale(var(--knob-scale, 1));
       display: flex;
@@ -389,8 +497,8 @@
       top: 2px;
       bottom: 2px;
       border-radius: 9999px;
-      background: linear-gradient(90deg, #38bdf8, #7dd3fc);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.48);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.90), #38bdf8);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.50);
       pointer-events: none;
       transition: width 0.25s var(--lg-smooth);
     }
@@ -398,8 +506,8 @@
     .lg-slider-thumb {
       position: absolute;
       top: 50%;
-      width: 34px;
-      height: 26px;
+      width: 38px;
+      height: 30px;
       border-radius: 9999px;
       transform: translate(-50%, -50%);
       pointer-events: none;
@@ -689,26 +797,26 @@
     class="fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-6 transition-all duration-700"
     aria-label="Organ Cloud 2.0 Launch Gate"
   >
-    <div class="lg-card pearl-gate-card w-full max-w-[460px] rounded-[34px] p-6 sm:p-7 flex flex-col items-center text-center gap-4 relative overflow-visible">
+    <div class="lg-card pearl-gate-card w-full max-w-[432px] rounded-[36px] p-6 sm:p-7 flex flex-col items-center text-center gap-4 relative overflow-visible">
       <div class="card-glare" aria-hidden="true"></div>
 
-      <!-- Top Row: Language Switcher & Light/Dark Liquid Theme Toggle -->
-      <div class="relative z-10 w-full flex items-center justify-between gap-2">
+      <!-- Top Row: Language Switcher & Oversized Refractive Sun/Moon Switch -->
+      <div class="relative z-10 w-full flex items-center justify-between gap-2 pt-0.5">
         <div
-          class="inline-flex items-center p-0.5 rounded-full"
+          class="inline-flex items-center p-1 rounded-full shadow-sm"
           style="background:var(--lg-chip-bg);border:1px solid var(--lg-track-border);"
         >
           <button
             id="btnLangTh"
             type="button"
-            class="px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-500 text-white shadow-sm transition"
+            class="px-3.5 py-1 rounded-full text-[11.5px] font-semibold bg-sky-500 text-white shadow-sm transition"
           >
             ไทย
           </button>
           <button
             id="btnLangEn"
             type="button"
-            class="px-3 py-1 rounded-full text-[11px] font-semibold opacity-70 hover:opacity-100 transition"
+            class="px-3.5 py-1 rounded-full text-[11.5px] font-semibold opacity-70 hover:opacity-100 transition"
           >
             EN
           </button>
@@ -717,42 +825,60 @@
         <button
           id="btnThemeSwitch"
           type="button"
-          class="lg-icon-btn h-8 px-3 rounded-full gap-1.5 text-xs font-semibold"
+          class="lg-track theme-switch-pill"
           aria-label="Toggle Light and Dark Liquid Glass Theme"
           title="สลับโหมดสว่าง / โหมดมืด"
         >
-          <svg
-            id="themeIconSun"
-            class="w-4 h-4 text-amber-500"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
+          <span class="theme-switch-label theme-switch-label-dark">Dark</span>
+          <span class="theme-switch-label theme-switch-label-light">Light</span>
+          <span class="lg-lens lg-refract-filter theme-switch-lens" aria-hidden="true">
+            <svg
+              id="themeIconSun"
+              class="w-5 h-5 text-slate-900"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.85"></circle>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+            </svg>
+            <svg
+              id="themeIconMoon"
+              class="w-5 h-5 text-white hidden"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- GPU Hardware Tier Pill Bar (Matches 9643.jpg layout above brand title) -->
+      <div class="relative z-10 gate-gpu-bar mt-0.5">
+        <div class="inline-flex items-center gap-2 min-w-0">
+          <span id="gateGpuDot" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+          <span
+            id="gateGpuPill"
+            class="font-mono-clean text-[10px] tracking-[0.14em] uppercase truncate"
+            style="color:var(--lg-text-secondary);"
           >
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
-          </svg>
-          <svg
-            id="themeIconMoon"
-            class="w-4 h-4 text-sky-300 hidden"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
-            <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11z"></path>
-          </svg>
-          <span class="font-mono-clean text-[10px] tracking-wider uppercase">THEME</span>
+            DETECTING WEBGPU...
+          </span>
+        </div>
+        <button
+          id="btnCycleTierGate"
+          type="button"
+          class="font-mono-clean text-[10.5px] font-semibold text-sky-500 hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0"
+        >
+          สลับ
         </button>
       </div>
 
       <!-- Brand Title & Medical Center Subtitle -->
-      <div class="relative z-10 flex flex-col items-center gap-1.5 pt-1">
-        <div
-          id="engineTagSub"
-          class="font-mono-clean text-[9.5px] tracking-[0.22em] uppercase text-sky-500 dark:text-sky-300 font-semibold"
-        >
-          RAJAVITHI HOSPITAL COE • WEBGPU ULTRA ENGINE
-        </div>
+      <div class="relative z-10 flex flex-col items-center gap-1.5">
         <h1
           class="font-display text-3xl sm:text-[36px] font-extrabold tracking-tight leading-none m-0"
           style="color:var(--lg-text-primary);"
@@ -761,7 +887,7 @@
         </h1>
         <p
           id="gateSubtitle"
-          class="text-xs sm:text-[13px] leading-relaxed max-w-sm m-0"
+          class="text-xs sm:text-[13px] leading-relaxed max-w-xs sm:max-w-sm m-0"
           style="color:var(--lg-text-secondary);"
         >
           ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์
@@ -769,12 +895,12 @@
       </div>
 
       <!-- Hero Refractive "SLIDE / TAP TO GO" Optical Orb Slider -->
-      <div class="relative z-10 w-full flex flex-col items-center gap-2 my-1">
+      <div class="relative z-10 w-full flex flex-col items-center gap-2.5 my-1">
         <div id="goHeroTrack" class="lg-track go-hero-track" style="--slide-pct: 0.08;">
           <div class="go-wake-fill" aria-hidden="true"></div>
 
-          <div class="relative z-[2] flex items-center justify-end w-full pr-4 pl-24 pointer-events-none select-none">
-            <div class="flex flex-col items-end">
+          <div class="relative z-[2] flex items-center justify-center w-full pl-24 pr-3 pointer-events-none select-none">
+            <div class="flex flex-col items-center text-center">
               <span
                 id="goTrackMainText"
                 class="font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase"
@@ -784,7 +910,7 @@
               </span>
               <span
                 id="goTrackSubText"
-                class="font-mono-clean text-[9px] tracking-[0.16em] uppercase opacity-70"
+                class="font-mono-clean text-[9px] tracking-[0.16em] uppercase opacity-75 leading-tight mt-0.5"
                 style="color:var(--lg-text-secondary);"
               >
                 PREPARING WEBGPU ENGINE
@@ -818,118 +944,94 @@
 
         <div
           id="gateStatusText"
-          class="text-[11px] leading-snug min-h-[16px]"
+          class="text-xs leading-snug min-h-[18px] px-2"
           style="color:var(--lg-text-secondary);"
         >
           กำลังเริ่มต้นเอนจิน 3 มิติ WebGPU...
         </div>
       </div>
 
-      <!-- Hardware Tier & Tactile Quality Slider + Audio Micro-Controls -->
-      <div class="relative z-10 w-full space-y-3 pt-1">
-        <div class="flex items-center justify-between gap-2 px-1">
-          <div class="inline-flex items-center gap-2 min-w-0">
-            <span id="gateGpuDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span
-              id="gateGpuPill"
-              class="font-mono-clean text-[10px] tracking-wider truncate"
-              style="color:var(--lg-text-secondary);"
-            >
-              Detecting WebGPU...
-            </span>
-          </div>
-          <button
-            id="btnCycleTierGate"
-            type="button"
-            class="font-mono-clean text-[10px] font-semibold text-sky-500 hover:underline bg-transparent border-0 p-0 cursor-pointer shrink-0"
-          >
-            สลับ
-          </button>
+      <!-- Tactile Quality Glass Slider (ECO / HIGH / ULTRA) -->
+      <div class="relative z-10 w-full space-y-2 pt-1 px-1">
+        <div
+          id="gateQualitySlider"
+          class="lg-track lg-slider-track w-full"
+          role="slider"
+          aria-label="Graphics Quality Tier"
+          aria-valuemin="0"
+          aria-valuemax="2"
+          aria-valuenow="2"
+          tabindex="0"
+        >
+          <div id="gateQualityFill" class="lg-slider-fill" style="width: 92%;"></div>
+          <div id="gateQualityThumb" class="lg-lens lg-refract-filter lg-slider-thumb" style="left: 92%;"></div>
         </div>
-
-        <!-- Tactile Quality Glass Slider (ECO / HIGH / ULTRA) -->
-        <div class="w-full space-y-1.5 px-1">
-          <div
-            id="gateQualitySlider"
-            class="lg-track lg-slider-track w-full"
-            role="slider"
-            aria-label="Graphics Quality Tier"
-            aria-valuemin="0"
-            aria-valuemax="2"
-            aria-valuenow="2"
-            tabindex="0"
-          >
-            <div id="gateQualityFill" class="lg-slider-fill" style="width: 92%;"></div>
-            <div id="gateQualityThumb" class="lg-lens lg-refract-filter lg-slider-thumb" style="left: 92%;"></div>
-          </div>
-          <div class="flex items-center justify-between font-mono-clean text-[9px] opacity-65 px-0.5" style="color:var(--lg-text-secondary);">
-            <span>ECO</span>
-            <span>HIGH</span>
-            <span>ULTRA</span>
-          </div>
+        <div class="flex items-center justify-between font-mono-clean text-[9.5px] opacity-75 px-0.5" style="color:var(--lg-text-secondary);">
+          <span>ECO</span>
+          <span>HIGH</span>
+          <span>ULTRA</span>
         </div>
+      </div>
 
-        <!-- Micro-Control Dock: Quick Play, CC Toggle, Live 24kHz Audio Waveform -->
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button
-            id="btnGateQuickPlay"
-            type="button"
-            class="lg-icon-btn w-10 h-10 rounded-full shrink-0"
-            title="เริ่มรับชมทันที"
-            aria-label="Start Cinema Experience"
-          >
-            <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5.5v13l11-6.5-11-6.5z"></path>
-            </svg>
-          </button>
+      <!-- Micro-Control Dock: Quick Play, CC Sparkle, Live 24kHz Audio Waveform -->
+      <div class="relative z-10 w-full flex items-center justify-between gap-2.5 pt-1">
+        <button
+          id="btnGateQuickPlay"
+          type="button"
+          class="lg-icon-btn w-11 h-11 rounded-full shrink-0"
+          title="เริ่มรับชมทันที"
+          aria-label="Start Cinema Experience"
+        >
+          <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.5v13l11-6.5-11-6.5z"></path>
+          </svg>
+        </button>
 
-          <button
-            id="btnGateSparkleCC"
-            type="button"
-            class="lg-icon-btn h-10 px-3.5 rounded-full gap-1.5 text-[11px] font-semibold"
-            title="เปิด/ปิดคำบรรยาย (CC)"
-          >
-            <span class="text-sky-400">✦</span>
-            <span id="gateCcLabel" class="font-mono-clean text-[10.5px]">CC ON</span>
-          </button>
+        <button
+          id="btnGateSparkleCC"
+          type="button"
+          class="lg-icon-btn h-11 px-4 rounded-full gap-1.5 text-[11px] font-semibold"
+          title="เปิด/ปิดคำบรรยาย (CC)"
+        >
+          <span class="text-sky-500">✦</span>
+          <span id="gateCcLabel" class="font-mono-clean text-[10.5px]">CC ON</span>
+        </button>
 
-          <button
-            id="btnGateAudioWave"
-            type="button"
-            class="lg-icon-btn flex-1 h-10 px-3.5 rounded-full gap-2.5 justify-center"
-            title="เปิด/ปิดเสียง IMAX และเสียงพากย์ 24kHz"
-          >
-            <span id="gateWaveBars" class="flex items-center gap-[3px] h-4">
-              <span class="wave-bar" style="height: 7px; animation-delay: 0.00s;"></span>
-              <span class="wave-bar" style="height: 13px; animation-delay: 0.14s;"></span>
-              <span class="wave-bar" style="height: 16px; animation-delay: 0.28s;"></span>
-              <span class="wave-bar" style="height: 10px; animation-delay: 0.42s;"></span>
-              <span class="wave-bar" style="height: 14px; animation-delay: 0.56s;"></span>
-            </span>
-            <span id="gateAudioWaveLabel" class="font-mono-clean text-[10px] tracking-wider uppercase">
-              24kHz ON
-            </span>
-          </button>
-        </div>
+        <button
+          id="btnGateAudioWave"
+          type="button"
+          class="lg-icon-btn flex-1 h-11 px-4 rounded-full gap-2.5 justify-center"
+          title="เปิด/ปิดเสียง IMAX และเสียงพากย์ 24kHz"
+        >
+          <span id="gateWaveBars" class="flex items-center gap-[3px] h-4">
+            <span class="wave-bar" style="height: 7px; animation-delay: 0.00s;"></span>
+            <span class="wave-bar" style="height: 13px; animation-delay: 0.14s;"></span>
+            <span class="wave-bar" style="height: 16px; animation-delay: 0.28s;"></span>
+            <span class="wave-bar" style="height: 10px; animation-delay: 0.42s;"></span>
+            <span class="wave-bar" style="height: 14px; animation-delay: 0.56s;"></span>
+          </span>
+          <span id="gateAudioWaveLabel" class="font-mono-clean text-[10.5px] tracking-wider uppercase">
+            24KHZ ON
+          </span>
+        </button>
       </div>
 
       <!-- Audio Recommendation Hint -->
       <div
         id="gateAudioHint"
-        class="relative z-10 text-[10.5px] leading-relaxed opacity-80"
+        class="relative z-10 text-[11px] leading-relaxed opacity-80 px-2"
         style="color:var(--lg-text-secondary);"
       >
         แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz
       </div>
 
-      <!-- Footer Row: Visitor Counter, Skip to Portals & Build Tag -->
+      <!-- Footer Row: Thai Visitor Counter, Skip to Portals & Build Tag -->
       <div
-        class="relative z-10 w-full flex items-center justify-between gap-2 pt-3 border-t border-white/15 font-mono-clean text-[10px]"
+        class="relative z-10 w-full flex items-center justify-between gap-2 pt-3 border-t border-white/30 font-mono-clean text-[10.5px]"
         style="color:var(--lg-text-secondary);"
       >
         <div id="gateVisitorWrap" class="inline-flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-          <span>VISITS:</span>
+          <span>ผู้เข้าชมสะสม:</span>
           <strong id="gateVisitorCount" style="color:var(--lg-text-primary);">...</strong>
         </div>
 
@@ -937,7 +1039,7 @@
           <button
             id="btnGateSkip"
             type="button"
-            class="text-[11px] font-semibold text-sky-400 hover:underline bg-transparent border-0 p-0 cursor-pointer"
+            class="text-[11px] font-semibold text-sky-500 hover:underline bg-transparent border-0 p-0 cursor-pointer"
           >
             ข้าม →
           </button>
