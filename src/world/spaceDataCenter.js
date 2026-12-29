@@ -1496,16 +1496,17 @@ function buildHighEnergyUplinkLaser({
   }
 
   // 8. Dynamic Laser Impact PointLight (50Hz plasma flicker illuminating clouds/hull!)
+  // 8. Dynamic Laser Impact PointLight (kept visible=true on scene -> ZERO mid-flight shader recompile!)
   let impactLight = null;
   if (impactLightPos) {
     impactLight = new THREE.PointLight(0xaaddff, 0.0, 48.0, 1.8);
     impactLight.position.copy(impactLightPos);
-    impactLight.visible = false;
-    group.add(impactLight);
+    impactLight.visible = true;
   }
 
   return {
     group,
+    impactLight,
     update(t, powVal, surgeVal = 0.0) {
       const p = clamp01(powVal);
       const s = clamp01(surgeVal);
@@ -1514,7 +1515,6 @@ function buildHighEnergyUplinkLaser({
       group.scale.setScalar(active ? 1.0 : 0.0001);
       if (!active) {
         if (impactLight) {
-          impactLight.visible = false;
           impactLight.intensity = 0.0;
         }
         return;
@@ -1575,7 +1575,6 @@ function buildHighEnergyUplinkLaser({
       }
 
       if (impactLight) {
-        impactLight.visible = true;
         impactLight.intensity = p * (14.0 + s * 16.0) * plasmaFlicker;
       }
     }
@@ -2504,7 +2503,7 @@ export function createSpaceDataCenter({
     isMobile
   });
   scene.add(uplinkBeam.group);
-
+  if (uplinkBeam.impactLight) scene.add(uplinkBeam.impactLight);
   // Narrow PAT Acquisition Beacon (OGS -> TDRS — Cold Ice-Blue Hard Sci-Fi Telemetry)
   const beaconMat = new THREE.MeshBasicMaterial({
     color: 0x93c5fd,
@@ -2613,7 +2612,7 @@ export function createSpaceDataCenter({
     isMobile
   });
   spaceGroup.add(returnBeam.group);
-
+  if (returnBeam.impactLight) scene.add(returnBeam.impactLight);
   // --------------------------------------------------------------------------
   // 9E. WAVE-1 / WAVE-2 PARALLEL NASA .GLB LOADER + EARTH GLB INTEGRITY GUARD
   // --------------------------------------------------------------------------
@@ -3125,6 +3124,8 @@ export function createSpaceDataCenter({
       });
       beaconBeam.geometry.dispose();
       beaconMat.dispose();
+      if (uplinkBeam.impactLight) scene.remove(uplinkBeam.impactLight);
+      if (returnBeam.impactLight) scene.remove(returnBeam.impactLight);
     } catch (_) {}
   }
 
