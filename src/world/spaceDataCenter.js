@@ -1628,11 +1628,10 @@ function buildOgsSnowDrifts(snowSkirtMat) {
     outerRz: 9.10,
     maxHeight: 1.05,
     seed: 21.3,
-  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_RX_PORT, lensCyan, 0.20);
-  addBoomAndPod(DATA_CENTER_RX_PORT, DATA_CENTER_TURRET, lensCyan, 0.22);
-  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_DORSAL_PORT, lensIce, 0.18);
-  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_PORT_RELAY1, lensCyan, 0.18);
-
+    mat: snowSkirtMat,
+    yOffset: 0.02
+  });
+  grp.add(skirt);
   return grp;
 }
 
@@ -2129,10 +2128,10 @@ function buildDataCenterOpticalBooms() {
     grp.add(emitter);
   };
 
-  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_RX_PORT, lensCyan, 0.22);
-  addBoomAndPod(DATA_CENTER_RX_PORT, DATA_CENTER_TURRET, lensCyan, 0.26);
-  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_DORSAL_PORT, lensIce, 0.20);
-  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_AFT_PORT, lensCyan, 0.20);
+  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_RX_PORT, lensCyan, 0.20);
+  addBoomAndPod(DATA_CENTER_RX_PORT, DATA_CENTER_TURRET, lensCyan, 0.22);
+  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_DORSAL_PORT, lensIce, 0.18);
+  addBoomAndPod(DATA_CENTER_POS, DATA_CENTER_PORT_RELAY1, lensCyan, 0.18);
 
   return grp;
 }
