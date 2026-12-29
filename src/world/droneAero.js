@@ -837,9 +837,12 @@ export function createAeroDrone({ scene }) {
   }
 
   // Dynamic Light carried by the Photonic Return Beam
+  // Mounted directly on scene with visible=true permanently -> ZERO WebGPU LightsNode
+  // shader recompile stutter on the exact frame the Space Data Center fires its laser!
   const beamPointLight = new THREE.PointLight(0x38bdf8, 0.0, 26.0, 1.8);
-  beamPointLight.position.set(0, 0, 0.6);
-  droneRig.add(beamPointLight);
+  beamPointLight.position.set(16.9, 161.2, 114.0);
+  beamPointLight.visible = true;
+  scene.add(beamPointLight);
 
   // --------------------------------------------------------------------------
   // 3D. Persistent World-Space Sleek Photonic Contrail Pool (WebGPU-Safe)
@@ -1175,6 +1178,8 @@ export function createAeroDrone({ scene }) {
     droneRig.visible = true;
     droneRig.scale.setScalar(0.84 + retPow * 0.24);
     droneRig.position.copy(takeoffData.dronePos);
+    beamPointLight.position.copy(takeoffData.dronePos);
+    beamPointLight.intensity = retPow * 1.8;
 
     if (takeoffData.droneLookTarget) {
       alignDummy.position.copy(takeoffData.dronePos);
@@ -1293,6 +1298,8 @@ export function createAeroDrone({ scene }) {
     smoothPitch += (targetPitch - smoothPitch) * (1.0 - Math.exp(-dt * 5.8));
 
     droneRig.position.copy(smoothPos);
+    beamPointLight.position.copy(smoothPos);
+    beamPointLight.intensity = visFactor * (1.2 + fireMix * 1.4);
     alignDummy.position.copy(smoothPos);
     alignDummy.lookAt(smoothLook);
     alignDummy.rotateZ(smoothBank);
@@ -1346,6 +1353,7 @@ export function createAeroDrone({ scene }) {
 
   function dispose() {
     try {
+      scene.remove(beamPointLight);
       envTex.dispose();
       glowTex.dispose();
       flareTex.dispose();
