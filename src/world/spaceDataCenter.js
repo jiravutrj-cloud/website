@@ -217,16 +217,35 @@ function createAnamorphicFlareTex() {
   cv.width = 256;
   cv.height = 64;
   const ctx = cv.getContext('2d');
-  const hg = ctx.createLinearGradient(0, 32, 256, 32);
-  hg.addColorStop(0.00, 'rgba(56,189,248,0.0)');
-  hg.addColorStop(0.28, 'rgba(125,211,252,0.34)');
-  hg.addColorStop(0.50, 'rgba(255,255,255,1.0)');
-  hg.addColorStop(0.72, 'rgba(125,211,252,0.34)');
-  hg.addColorStop(1.00, 'rgba(56,189,248,0.0)');
-  ctx.fillStyle = hg;
-  ctx.fillRect(0, 26, 256, 12);
+  ctx.clearRect(0, 0, 256, 64);
+
+  // Smooth feathered elliptical anamorphic streak (zero hard top/bottom bar edges)
+  ctx.save();
+  ctx.translate(128, 32);
+  ctx.scale(1.0, 0.14);
+  const streakGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 120);
+  streakGrad.addColorStop(0.00, 'rgba(255, 255, 255, 0.98)');
+  streakGrad.addColorStop(0.24, 'rgba(219, 244, 255, 0.56)');
+  streakGrad.addColorStop(0.58, 'rgba(125, 211, 252, 0.16)');
+  streakGrad.addColorStop(0.88, 'rgba(56, 189, 248, 0.00)');
+  streakGrad.addColorStop(1.00, 'rgba(56, 189, 248, 0.00)');
+  ctx.fillStyle = streakGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 120, 0, Math.PI * 2.0);
+  ctx.fill();
+  ctx.restore();
+
+  const coreGrad = ctx.createRadialGradient(128, 32, 0, 128, 32, 22);
+  coreGrad.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
+  coreGrad.addColorStop(0.36, 'rgba(224, 242, 254, 0.50)');
+  coreGrad.addColorStop(0.86, 'rgba(125, 211, 252, 0.00)');
+  coreGrad.addColorStop(1.00, 'rgba(125, 211, 252, 0.00)');
+  ctx.fillStyle = coreGrad;
+  ctx.fillRect(0, 0, 256, 64);
+
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -2210,17 +2229,17 @@ function buildEvaSafetyTether(segCount = 28) {
       hullCollar.position.copy(anchorPos);
       hullCollar.lookAt(waistPos);
       waistClip.position.copy(waistPos);
-
-      // Graceful zero-G catenary slack descending naturally onto the pressurized hull
-      ctrl1.lerpVectors(anchorPos, waistPos, 0.32);
-      ctrl1.x += Math.sin(t * 0.52) * 0.62 - 0.65;
-      ctrl1.y -= 1.25 + Math.cos(t * 0.46) * 0.32;
-      ctrl1.z += Math.sin(t * 0.39) * 0.48 + 0.95;
+      // Graceful zero-G catenary slack leading cleanly out from front waist D-ring
+      // toward Space Data Center hull (stays clear of astronaut's legs & boots)
+      ctrl1.lerpVectors(anchorPos, waistPos, 0.34);
+      ctrl1.x += Math.sin(t * 0.52) * 0.52 - 0.35;
+      ctrl1.y -= 0.72 + Math.cos(t * 0.46) * 0.24;
+      ctrl1.z += Math.sin(t * 0.39) * 0.42 + 0.55;
 
       ctrl2.lerpVectors(anchorPos, waistPos, 0.68);
-      ctrl2.x += Math.cos(t * 0.49) * 0.54 - 0.38;
-      ctrl2.y -= 1.05 + Math.sin(t * 0.43) * 0.28;
-      ctrl2.z += Math.cos(t * 0.36) * 0.42 + 0.55;
+      ctrl2.x += Math.cos(t * 0.49) * 0.44 - 0.18;
+      ctrl2.y -= 0.48 + Math.sin(t * 0.43) * 0.20;
+      ctrl2.z += Math.cos(t * 0.36) * 0.36 + 0.42;
 
       for (let i = 0; i < segCount; i++) {
         evalCubicBezier(anchorPos, ctrl1, ctrl2, waistPos, i / segCount, ptA);
@@ -2499,7 +2518,8 @@ export function createSpaceDataCenter({
   const evaTether = buildEvaSafetyTether(isMobile ? 20 : 28);
   spaceGroup.add(evaTether.group);
 
-  const astrWaistLocal = new THREE.Vector3(0.0, -0.04 * astronautSize, 0.14 * astronautSize);
+  // Authentic NASA EMU front waist D-ring directly beneath chest DCM control unit
+  const astrWaistLocal = new THREE.Vector3(0.0, 0.055 * astronautSize, 0.088 * astronautSize);
   const astrWaistWorld = new THREE.Vector3();
   const tetherAnchorWorld = ASTRONAUT_TETHER_ANCHOR.clone();
 
