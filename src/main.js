@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:13';
+const BUILD_TAG = 'BUILD 20:14';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-1155${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261229-1230${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
@@ -1681,17 +1681,6 @@ function stepFrameInner(nowMs) {
       domCache.lensReadout.textContent = stageLens;
     }
 
-    const stageLens =
-      takeoffData.takeoffStage === 'fso_uplink_ascent'
-        ? 'IMAX 1,550 nm UPLINK'
-        : takeoffData.takeoffStage === 'oisl_datacenter'
-          ? 'ORBITAL 360° PANORAMA'
-          : takeoffData.takeoffStage === 'orbital_breath_hold'
-            ? 'ZERO-G LOCK • STANDBY'
-            : takeoffData.takeoffStage === 'volumetric_return_plunge'
-              ? '1,550 nm LASER IGNITION'
-              : 'OGS TELECOM';
-
     rtLightParams.dronePos = takeoffData.dronePos;
     rtLightParams.sunsetStr = 0.72 * (1.0 - takeoffData.cameraSpaceMode);
     rtLightParams.auroraEnv = 0.0;
@@ -2475,11 +2464,35 @@ async function bootOrganCloudEngine() {
   everest.syncResponsiveScale(initAspect);
   diamondWorld.syncResponsiveScale(initAspect);
 
-  // 4. Async Pipeline Pre-Compilation (3.5s timeout guard — eliminates frame-1 compile stutter!)
-  setGateProgress(92, 'กำลังพรีคอมไพล์ WGSL Shaders เพื่อเฟรมเรตนิ่ง 60 FPS...');
-  await withTimeout(engine.precompileSceneAsync(engine.scene, engine.camera), 3500, null);
+  // 4. AAA Cutscene Pre-Load Lock: Wait for Everest DEM/Satellite + NASA .GLB Fleet & Earth 8K
+  //    to finish downloading & decoding BEFORE GPU Pre-Compile so ZERO assets pop or stutter mid-flight!
+  setGateProgress(
+    86,
+    state.lang === 'en'
+      ? 'Pre-loading NASA spacecraft, Earth 8K & Mount Everest terrain into VRAM...'
+      : 'กำลังโหลดโมเดล NASA, โลก 8K และเทือกเขาเอเวอเรสต์ขึ้นการ์ดจอ...'
+  );
+  const preloadJobs = [];
+  if (everest && typeof everest.waitForReady === 'function') {
+    preloadJobs.push(everest.waitForReady());
+  }
+  if (spaceDc && typeof spaceDc.waitForReady === 'function') {
+    preloadJobs.push(spaceDc.waitForReady());
+  }
+  if (preloadJobs.length > 0) {
+    await withTimeout(Promise.allSettled(preloadJobs), 7500, null);
+  }
 
-  // 5. Finalize UI & Unlock GO Launch Orb
+  // 5. Async Pipeline Pre-Compilation & 1-Frame Hidden VRAM Warm-Up (3.8s timeout guard)
+  setGateProgress(
+    94,
+    state.lang === 'en'
+      ? 'Warming up WebGPU WGSL shaders & textures for locked 60 FPS...'
+      : 'กำลังพรีคอมไพล์ WGSL Shaders และเท็กซ์เจอร์เพื่อเฟรมเรตนิ่ง 60 FPS...'
+  );
+  await withTimeout(engine.precompileSceneAsync(engine.scene, engine.camera), 3800, null);
+
+  // 6. Finalize UI & Unlock GO Launch Orb
   syncLanguageUi();
   syncAudioButtons();
   syncQualityReadouts();
