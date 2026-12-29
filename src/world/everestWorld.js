@@ -579,6 +579,7 @@ function createEverestMassif(isMobile = false, skyUniforms = null) {
   const uHazeCol = uniform(new THREE.Color(0xdce8f4));
   const uHazeStrength = uniform(0.66);
   const uSatBlend = uniform(0.0);
+  const uTerrainFade = uniform(1.0);
   const uSkyZenith = (skyUniforms && skyUniforms.uZenithCol) || uHazeCol;
   const uSkyHorizon = (skyUniforms && skyUniforms.uHorizonCol) || uHazeCol;
   const uSkyNadir = (skyUniforms && skyUniforms.uNadirCol) || uHazeCol;
@@ -647,15 +648,15 @@ function createEverestMassif(isMobile = false, skyUniforms = null) {
     const skyUpperT = pow(smoothstep(-0.08, 0.92, rayDir.y), float(0.78));
     const skyLowerT = pow(smoothstep(-0.04, 0.88, rayDir.y.negate()), float(0.85));
     const exactSkyCol = mix(mix(uSkyHorizon, uSkyZenith, skyUpperT), uSkyNadir, skyLowerT);
-
-    // Distance atmospheric perspective + smooth circular edge dissolve into exact sky color
+    // Distance atmospheric perspective + smooth circular edge & altitude dissolve into exact sky color
     const camDist = length(cameraPosition.sub(positionWorld));
     const distFog = smoothstep(68.0, 310.0, camDist).mul(uHazeStrength);
     const localRad = length(vec2(positionLocal.x, positionLocal.z));
     const edgeDissolve = smoothstep(165.0, 315.0, localRad);
+    const totalDissolve = clamp(max(edgeDissolve, float(1.0).sub(uTerrainFade)), 0.0, 1.0);
 
     litCol = mix(litCol, uHazeCol, distFog);
-    litCol = mix(litCol, exactSkyCol, edgeDissolve);
+    litCol = mix(litCol, exactSkyCol, totalDissolve);
 
     mat = new THREE.MeshBasicNodeMaterial({ fog: false });
     mat.colorNode = clamp(litCol, vec3(0.0), vec3(1.06));
@@ -679,6 +680,7 @@ function createEverestMassif(isMobile = false, skyUniforms = null) {
     mesh,
     uHazeCol,
     uHazeStrength,
+    uTerrainFade,
     readyPromise,
     dispose() {
       geo.dispose();
@@ -2017,6 +2019,15 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const cHorDay = new THREE.Color(0xdce8f4);
   const cNadDay = new THREE.Color(0x7c9cbe);
 
+  // Intermediate Stratosphere & Mesosphere Ascent Palettes (Slow Multi-Stage Space Dissolve)
+  const cZenStratoAsc = new THREE.Color(0x164482);
+  const cHorStratoAsc = new THREE.Color(0x699fd2);
+  const cNadStratoAsc = new THREE.Color(0x285488);
+
+  const cZenMesoAsc = new THREE.Color(0x061534);
+  const cHorMesoAsc = new THREE.Color(0x193f72);
+  const cNadMesoAsc = new THREE.Color(0x081a38);
+
   const cZenSpace = new THREE.Color(0x020612);
   const cHorSpace = new THREE.Color(0x051026);
   const cNadSpace = new THREE.Color(0x020714);
@@ -2052,9 +2063,26 @@ export function createEverestWorld({ scene, glowTex, state }) {
     syncSkyPosition(cameraPos);
     const rev = clamp01(reveal01);
     const camY = cameraPos ? cameraPos.y : 20.0;
-    const altSpace = smoother01((camY - 46.0) / 56.0);
 
-    terrainGroup.visible = rev > 0.01;
+    // 4-Stage Physical Scale-Height Sky Dissolve (24m -> 156m all the way to TDRS satellite):
+    //   • Zenith deepens earlier than Horizon, keeping a luminous atmospheric glow
+    //     below as the laser pierces up into pitch-black orbital space (ZERO abrupt color cut!)
+    const zenB1 = smoother01((camY - 24.0) / 42.0);
+    const zenB2 = smoother01((camY - 52.0) / 48.0);
+    const zenB3 = smoother01((camY - 86.0) / 62.0);
+
+    const horB1 = smoother01((camY - 30.0) / 48.0);
+    const horB2 = smoother01((camY - 64.0) / 52.0);
+    const horB3 = smoother01((camY - 98.0) / 58.0);
+
+    const nadB1 = smoother01((camY - 28.0) / 46.0);
+    const nadB2 = smoother01((camY - 60.0) / 50.0);
+    const nadB3 = smoother01((camY - 94.0) / 58.0);
+
+    const altSpace = smoother01((camY - 32.0) / 118.0);
+    const sunFade = smoother01((camY - 36.0) / 96.0);
+
+    terrainGroup.visible = rev > 0.008;
     paperAirplane.group.visible = false;
     paperAirplane.group.scale.setScalar(0.0001);
     snowSystem.update(t, cameraPos, null, 0.0, false);
@@ -2064,21 +2092,34 @@ export function createEverestWorld({ scene, glowTex, state }) {
     tropoCloudDeck.group.visible = false;
     downlinkLaserBeam.update(t, 0.0, 0.0, 0.0, cameraPos);
 
-    tmpZen.copy(cZenDay).lerp(cZenSpace, altSpace);
-    tmpHor.copy(cHorDay).lerp(cHorSpace, altSpace);
-    tmpNad.copy(cNadDay).lerp(cNadSpace, altSpace);
+    tmpZen
+      .copy(cZenDay)
+      .lerp(cZenStratoAsc, zenB1)
+      .lerp(cZenMesoAsc, zenB2)
+      .lerp(cZenSpace, zenB3);
+    tmpHor
+      .copy(cHorDay)
+      .lerp(cHorStratoAsc, horB1)
+      .lerp(cHorMesoAsc, horB2)
+      .lerp(cHorSpace, horB3);
+    tmpNad
+      .copy(cNadDay)
+      .lerp(cNadStratoAsc, nadB1)
+      .lerp(cNadMesoAsc, nadB2)
+      .lerp(cNadSpace, nadB3);
 
     skyDome.uZenithCol.value.copy(tmpZen);
     skyDome.uHorizonCol.value.copy(tmpHor);
     skyDome.uNadirCol.value.copy(tmpNad);
-    skyDome.uSunGlowStr.value = 0.65 * (1.0 - altSpace);
+    skyDome.uSunGlowStr.value = 0.65 * (1.0 - sunFade);
     if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
 
     uValleyTime.value = t;
     uValleyOp.value = 0.42 * rev * (1.0 - altSpace);
+    if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = rev;
     if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
     if (everestMassif.uHazeStrength) {
-      everestMassif.uHazeStrength.value = 0.68 * (1.0 - altSpace * 0.55);
+      everestMassif.uHazeStrength.value = 0.68 * (1.0 - altSpace * 0.42);
     }
   }
 
@@ -2100,6 +2141,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
     uValleyTime.value = t;
     uValleyOp.value = 0.48;
+    if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = 1.0;
     if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(cHorDay);
     if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.68;
 
@@ -2191,6 +2233,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
     uValleyTime.value = t;
     uValleyOp.value = trEnv * 0.24;
+    if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = 1.0;
     if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
     if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.56;
 
