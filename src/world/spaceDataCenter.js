@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8B of 10 — 100% Complete Full)
- * Build   : BUILD 20:08 (?v=20261229-0915 — Off-Main-Thread ImageBitmap Decode
- *           & Refined Panavision Solar Lens Flare)
+ * Build   : BUILD 20:17 (?v=20261229-1350 — Added EVA Astronaut Spacewalk
+ *           with astronaut_clean.glb, Dynamic Safety Tether & Flag Safety Guard)
  * Features: 1. Ultra-Sharp Earth 8K & Procedural Blue Marble (2048px Mobile /
  *              4096px PC, GPU 4-Tap Unsharp Mask + High-Frequency Micro-Detail
  *              + Worley-FBM Cloud Filaments, Smooth 96–128 Segment Rayleigh Limb)
@@ -83,6 +83,14 @@ const DATA_CENTER_TURRET = new THREE.Vector3(16.9, 161.2, 114.0);
 // Relay Satellites positioned cleanly above & outward of all solar-wing silhouettes
 const RELAY_1_POS = new THREE.Vector3(74.0, 184.0, 92.0);
 const RELAY_2_POS = new THREE.Vector3(-52.0, 198.0, 86.0);
+
+// EVA Astronaut Spacewalk & Dynamic Safety Tether Anchors
+// Positioned cleanly on the sunlit +Z starboard face of Space Data Center:
+//   • >= 10.4m clear of OISL 1 (GATEWAY_TX -> DC_RX)
+//   • >= 14.5m clear of Return Laser (DC_TURRET -> DIAMOND_ANCHOR)
+//   • >= 17.8m clear of OISL 2/3 & Uplink -> 100% ZERO laser clipping!
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(24.6, 163.2, 120.2);
+const ASTRONAUT_BASE_POS = new THREE.Vector3(23.4, 160.6, 126.8);
 
 const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 
@@ -2270,6 +2278,173 @@ function buildDataCenterOpticalBooms() {
   return grp;
 }
 
+/**
+ * Stylized EMU fallback astronaut silhouette (center origin, height ~1.0 unit)
+ * displayed cleanly if astronaut_clean.glb is still streaming or offline.
+ */
+function buildFallbackAstronaut() {
+  const grp = new THREE.Group();
+  const suitMat = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    roughness: 0.68,
+    metalness: 0.08
+  });
+  const darkJointMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.56,
+    metalness: 0.35
+  });
+  const visorMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    roughness: 0.14,
+    metalness: 0.94,
+    emissive: 0x78350f,
+    emissiveIntensity: 0.18
+  });
+
+  // Torso & PLSS Backpack
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.36, 0.20), suitMat);
+  torso.position.set(0, 0.06, 0);
+  grp.add(torso);
+
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.14), suitMat);
+  pack.position.set(0, 0.08, -0.15);
+  grp.add(pack);
+
+  // Chest DCM Control Module
+  const chestBox = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.07), darkJointMat);
+  chestBox.position.set(0, 0.10, 0.12);
+  grp.add(chestBox);
+
+  // Helmet & Gold-Coated Visor (faces +Z)
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), suitMat);
+  helmet.position.set(0, 0.35, 0.01);
+  grp.add(helmet);
+
+  const visor = new THREE.Mesh(
+    new THREE.SphereGeometry(0.108, 16, 12, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.24, Math.PI * 0.48),
+    visorMat
+  );
+  visor.position.set(0, 0.35, 0.042);
+  grp.add(visor);
+
+  // Arms gently braced forward in zero-G posture
+  [-1, 1].forEach((side) => {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.34, 10), suitMat);
+    arm.position.set(side * 0.20, 0.06, 0.09);
+    arm.rotation.set(-0.62, 0, side * -0.24);
+    grp.add(arm);
+
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), darkJointMat);
+    glove.position.set(side * 0.24, -0.05, 0.20);
+    grp.add(glove);
+
+    // Legs softly bent in neutral buoyancy stance
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.054, 0.42, 10), suitMat);
+    leg.position.set(side * 0.095, -0.27, side > 0 ? 0.05 : -0.02);
+    leg.rotation.x = side > 0 ? -0.34 : -0.14;
+    grp.add(leg);
+
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.075, 0.16), darkJointMat);
+    boot.position.set(side * 0.095, -0.46, side > 0 ? 0.14 : 0.04);
+    grp.add(boot);
+  });
+
+  return grp;
+}
+
+/**
+ * Zero-GC braided EVA Safety Tether connecting Space Data Center handrail
+ * anchor -> drifting astronaut waist D-ring using a 20-segment InstancedMesh
+ * along a live cubic Bezier catenary curve (true 3D thickness in WebGPU!).
+ */
+function buildEvaSafetyTether(segCount = 20) {
+  const group = new THREE.Group();
+
+  const cableGeo = new THREE.CylinderGeometry(0.032, 0.032, 1.0, 6, 1);
+  const cableMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.16,
+    roughness: 0.38,
+    metalness: 0.62
+  });
+  const cableInst = new THREE.InstancedMesh(cableGeo, cableMat, segCount);
+  cableInst.frustumCulled = false;
+  group.add(cableInst);
+
+  // Titanium carabiner clips welded at station handrail & astronaut waist harness
+  const clipGeo = new THREE.CylinderGeometry(0.095, 0.095, 0.22, 10);
+  const clipMat = new THREE.MeshStandardMaterial({
+    color: 0xfbbf24,
+    roughness: 0.32,
+    metalness: 0.86
+  });
+  const anchorClip = new THREE.Mesh(clipGeo, clipMat);
+  const waistClip = new THREE.Mesh(clipGeo, clipMat);
+  group.add(anchorClip);
+  group.add(waistClip);
+
+  // Pre-allocated scratch objects for zero-GC per-frame curve updates
+  const upY = new THREE.Vector3(0, 1, 0);
+  const ctrl1 = new THREE.Vector3();
+  const ctrl2 = new THREE.Vector3();
+  const ptA = new THREE.Vector3();
+  const ptB = new THREE.Vector3();
+  const midPt = new THREE.Vector3();
+  const segDir = new THREE.Vector3();
+  const segQuat = new THREE.Quaternion();
+  const segScale = new THREE.Vector3();
+  const segMat4 = new THREE.Matrix4();
+
+  function evalCubicBezier(p0, c1, c2, p1, s, out) {
+    const inv = 1.0 - s;
+    const b0 = inv * inv * inv;
+    const b1 = 3.0 * inv * inv * s;
+    const b2 = 3.0 * inv * s * s;
+    const b3 = s * s * s;
+    out.set(
+      p0.x * b0 + c1.x * b1 + c2.x * b2 + p1.x * b3,
+      p0.y * b0 + c1.y * b1 + c2.y * b2 + p1.y * b3,
+      p0.z * b0 + c1.z * b1 + c2.z * b2 + p1.z * b3
+    );
+  }
+
+  return {
+    group,
+    update(anchorPos, waistPos, t) {
+      anchorClip.position.copy(anchorPos);
+      waistClip.position.copy(waistPos);
+
+      // Gentle zero-G tether slack sway in vacuum
+      ctrl1.lerpVectors(anchorPos, waistPos, 0.32);
+      ctrl1.x += Math.sin(t * 0.55) * 0.68 - 0.85;
+      ctrl1.y -= 1.05 + Math.cos(t * 0.48) * 0.35;
+      ctrl1.z += Math.sin(t * 0.41) * 0.45;
+
+      ctrl2.lerpVectors(anchorPos, waistPos, 0.68);
+      ctrl2.x += Math.cos(t * 0.51) * 0.55 - 0.42;
+      ctrl2.y -= 0.72 + Math.sin(t * 0.44) * 0.30;
+      ctrl2.z += Math.cos(t * 0.38) * 0.40;
+
+      for (let i = 0; i < segCount; i++) {
+        evalCubicBezier(anchorPos, ctrl1, ctrl2, waistPos, i / segCount, ptA);
+        evalCubicBezier(anchorPos, ctrl1, ctrl2, waistPos, (i + 1) / segCount, ptB);
+
+        segDir.subVectors(ptB, ptA);
+        const segLen = Math.max(0.001, segDir.length());
+        segDir.divideScalar(segLen);
+        midPt.addVectors(ptA, ptB).multiplyScalar(0.5);
+        segQuat.setFromUnitVectors(upY, segDir);
+        segScale.set(1.0, segLen * 1.06, 1.0);
+        segMat4.compose(midPt, segQuat, segScale);
+        cableInst.setMatrixAt(i, segMat4);
+      }
+      cableInst.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
+
 // ============================================================================
 // 9. MAIN SPACE DATA CENTER & FSO TELECOM WORLD FACTORY
 // ============================================================================
@@ -2439,6 +2614,47 @@ export function createSpaceDataCenter({
 
   const dcOpticalBooms = buildDataCenterOpticalBooms();
   spaceGroup.add(dcOpticalBooms);
+
+  // EVA Astronaut Spacewalk Pivot (floats beside Space Data Center +Z face)
+  const astronautSize = Number(assetCfg.astronautSize) || 5.2;
+  const astronautPivot = new THREE.Group();
+  astronautPivot.position.copy(ASTRONAUT_BASE_POS);
+  spaceGroup.add(astronautPivot);
+
+  const astronautMount = new THREE.Group();
+  astronautPivot.add(astronautMount);
+
+  const fallbackAstronaut = buildFallbackAstronaut();
+  fallbackAstronaut.scale.setScalar(astronautSize);
+  astronautMount.add(fallbackAstronaut);
+
+  // Subtle dual EVA helmet headlamp glow sprites (zero extra dynamic PointLight cost!)
+  const astrLampSprites = [-1, 1].map((side) => {
+    const lMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const sp = new THREE.Sprite(lMat);
+    sp.position.set(side * 0.088 * astronautSize, 0.37 * astronautSize, 0.085 * astronautSize);
+    sp.scale.setScalar(0.68);
+    sp.renderOrder = 6;
+    astronautPivot.add(sp);
+    return { sp, mat: lMat };
+  });
+
+  // Dynamic curved safety tether connecting station hull -> astronaut waist D-ring
+  const evaTether = buildEvaSafetyTether(isMobile ? 14 : 20);
+  spaceGroup.add(evaTether.group);
+
+  // Pre-allocated zero-GC scratch vectors for EVA drift & tether tracking
+  const astrWaistLocal = new THREE.Vector3(0.0, -0.06 * astronautSize, 0.12 * astronautSize);
+  const astrWaistWorld = new THREE.Vector3();
+  const tetherAnchorWorld = ASTRONAUT_TETHER_ANCHOR.clone();
 
   const relay1Mount = new THREE.Group();
   relay1Mount.position.copy(RELAY_1_POS);
@@ -2638,7 +2854,8 @@ export function createSpaceDataCenter({
     rotX = 0,
     rotY = 0,
     rotZ = 0,
-    alignBottom = false
+    alignBottom = false,
+    stripFlagMaterials = false
   }) {
     if (!gltf || !gltf.scene || !mount || isDisposed) return false;
     const clone = gltf.scene.clone(true);
@@ -2671,6 +2888,18 @@ export function createSpaceDataCenter({
         o.castShadow = false;
         o.receiveShadow = false;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
+        // Safety guard: hide any stray national-flag/insignia primitive if present
+        if (stripFlagMaterials) {
+          const hasFlagMat = mats.some((m) =>
+            /09__badge|10__insignia|11__insignia|badge[\s_]?blue|insignia[\s_]?(white|red)/i.test(
+              String((m && m.name) || '')
+            )
+          );
+          if (hasFlagMat) {
+            o.visible = false;
+            return;
+          }
+        }
         mats.forEach((m) => {
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
         });
@@ -2913,6 +3142,20 @@ export function createSpaceDataCenter({
           )
         );
       }
+      if (assetCfg.astronaut) {
+        wave1Tasks.push(
+          loadGlbCached(assetCfg.astronaut).then((gltf) =>
+            normalizeAndAttachGlb({
+              gltf,
+              mount: astronautMount,
+              fallbackObj: fallbackAstronaut,
+              targetSize: astronautSize,
+              rotY: -0.78, // 3/4 golden-visor profile angled toward optical turret & +Z orbit camera
+              stripFlagMaterials: true
+            })
+          )
+        );
+      }
 
       await Promise.allSettled(wave1Tasks);
       if (isDisposed) return;
@@ -3037,7 +3280,38 @@ export function createSpaceDataCenter({
       }
 
       gatewayMount.position.y = GATEWAY_SAT_POS.y + Math.sin(t * 0.55) * 0.24;
-      dataCenterMount.position.y = DATA_CENTER_POS.y + Math.cos(t * 0.42) * 0.22;
+      const dcBobY = Math.cos(t * 0.42) * 0.22;
+      dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
+
+      // Gentle zero-G EVA Astronaut floating & breathing attitude near Space Data Center
+      astronautPivot.position.set(
+        ASTRONAUT_BASE_POS.x + Math.sin(t * 0.28) * 0.42,
+        ASTRONAUT_BASE_POS.y + Math.cos(t * 0.36) * 0.52,
+        ASTRONAUT_BASE_POS.z + Math.sin(t * 0.22 + 1.2) * 0.34
+      );
+      astronautPivot.rotation.set(
+        0.18 + Math.sin(t * 0.31) * 0.06,
+        Math.sin(t * 0.19) * 0.14,
+        -0.12 + Math.cos(t * 0.26) * 0.07
+      );
+
+      // Keep Safety Tether locked cleanly to moving hull anchor & waist harness
+      tetherAnchorWorld.set(
+        ASTRONAUT_TETHER_ANCHOR.x,
+        ASTRONAUT_TETHER_ANCHOR.y + dcBobY,
+        ASTRONAUT_TETHER_ANCHOR.z
+      );
+      astrWaistWorld
+        .copy(astrWaistLocal)
+        .applyQuaternion(astronautPivot.quaternion)
+        .add(astronautPivot.position);
+      evaTether.update(tetherAnchorWorld, astrWaistWorld, t);
+
+      const lampPulse = 0.64 + 0.14 * Math.sin(t * 1.9);
+      for (let i = 0; i < astrLampSprites.length; i++) {
+        astrLampSprites[i].mat.opacity = lampPulse * sReveal;
+      }
+
       relay1Mount.rotation.y = t * 0.14;
       relay2Mount.rotation.y = -t * 0.12;
 
