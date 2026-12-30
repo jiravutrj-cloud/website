@@ -6,14 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:40 (?v=20261230-1420 — Fix Portal Rail PointerCapture
- *           Click Swallowing so 01 Main Website, 02 AI Skill Lab
- *           (https://learn.coerj.com/) & 03 Program (./conference.html)
- *           switch & navigate reliably via Click, Tap, Drag & Keyboard)
+ * Build   : BUILD 20:41 (?v=20261230-1430 — Sync Keynote Audio without Legacy
+ *           AO/PAT Glass Mirror Chime & Ground Fiber Hum)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:40';
+const BUILD_TAG = 'BUILD 20:41';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -23,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-1420${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1430${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
