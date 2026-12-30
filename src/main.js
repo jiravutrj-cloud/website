@@ -179,6 +179,7 @@ let rafId = 0;
 let lastFrameMs = 0;
 let smoothedDt = 0.016;
 let isDisposed = false;
+let screenWakeLock = null;
 let toastTimer = 0;
 let unifiedNarrationStarted = false;
 let unifiedStartTimeSec = 0.0;
@@ -1289,6 +1290,48 @@ function updatePerfHudDom(nowMs) {
 // ============================================================================
 // 5. PHASE TRANSITIONS (PEARL GATE -> 1989 PROLOGUE -> ORBITAL -> 5 LAYERS -> PORTALS)
 // ============================================================================
+function isCinemaActivelyPlaying() {
+  return (
+    state.phase === 'paper_prologue' ||
+    state.phase === 'orbital_takeoff' ||
+    (state.phase === 'cinema' && !uiCache.portalsInteractive)
+  );
+}
+
+async function requestScreenWakeLock() {
+  try {
+    if (
+      isDisposed ||
+      typeof navigator === 'undefined' ||
+      !navigator.wakeLock ||
+      typeof navigator.wakeLock.request !== 'function'
+    ) {
+      return;
+    }
+    if (document.visibilityState !== 'visible') return;
+    if (screenWakeLock && !screenWakeLock.released) return;
+
+    const sentinel = await navigator.wakeLock.request('screen');
+    if (isDisposed || !isCinemaActivelyPlaying()) {
+      sentinel.release().catch(() => {});
+      return;
+    }
+    screenWakeLock = sentinel;
+    sentinel.addEventListener('release', () => {
+      if (screenWakeLock === sentinel) screenWakeLock = null;
+    });
+  } catch (_) {}
+}
+
+function releaseScreenWakeLock() {
+  if (!screenWakeLock) return;
+  const sentinel = screenWakeLock;
+  screenWakeLock = null;
+  try {
+    sentinel.release().catch(() => {});
+  } catch (_) {}
+}
+
 function setPortalsInteractive(enabled) {
   if (uiCache.portalsInteractive === enabled) return;
   uiCache.portalsInteractive = enabled;
@@ -1297,7 +1340,9 @@ function setPortalsInteractive(enabled) {
     domCache.portalsOverlay.classList.toggle('interactive', enabled);
     domCache.portalsOverlay.setAttribute('aria-hidden', enabled ? 'false' : 'true');
   }
-  if (!enabled) {
+  if (enabled) {
+    releaseScreenWakeLock();
+  } else {
     closeIpCreditsModal();
   }
 }
@@ -1328,6 +1373,7 @@ function startExperienceFromGate() {
   prologueFadeElapsed = 0.0;
   smoothedDt = 0.016;
   setPortalsInteractive(false);
+  requestScreenWakeLock();
 
   syncLetterbox(true, false);
 
@@ -2257,14 +2303,14 @@ function bindRuntimeEvents() {
   if (domCache.portalIpModal) {
     domCache.portalIpModal.addEventListener('click', (ev) => {
       if (ev.target === domCache.portalIpModal) closeIpCreditsModal();
-    });
-  }
-  if (domCache.fpsReadout) {
-    domCache.fpsReadout.addEventListener('click', () => togglePerfHud());
-  }
-  if (domCache.btnClosePerfHud) {
-    domCache.btnClosePerfHud.addEventListener('click', () => togglePerfHud(false));
-  }
+  // Re-acquire Screen Wake Lock if viewer returns to tab mid-cinema
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isCinemaActivelyPlaying()) {
+      requestScreenWakeLock();
+    } else if (document.visibilityState !== 'visible') {
+      releaseScreenWakeLock();
+    }
+  });
 
   // Clean shutdown on page unload
   window.addEventListener('pagehide', disposeAll, { once: true });
@@ -2297,6 +2343,7 @@ function toggleFullscreenMode() {
 function disposeAll() {
   if (isDisposed) return;
   isDisposed = true;
+  releaseScreenWakeLock();
   if (rafId) {
     cancelAnimationFrame(rafId);
     rafId = 0;
