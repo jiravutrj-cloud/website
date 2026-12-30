@@ -70,7 +70,8 @@ const GATEWAY_TX_PORT = new THREE.Vector3(-7.2, 154.0, 119.4);
 
 const DATA_CENTER_POS = new THREE.Vector3(26.6, 164.4, 116.8);
 // Hull-docked optical ports positioned cleanly on the pressurized modules (zero floating pods)
-const DATA_CENTER_RX_PORT = new THREE.Vector3(21.2, 161.4, 116.2);
+// Lowered slightly (159.4) to open clean dark space beneath the elevated EVA astronaut & safety tether
+const DATA_CENTER_RX_PORT = new THREE.Vector3(21.2, 159.4, 116.2);
 const DATA_CENTER_TURRET = new THREE.Vector3(18.8, 161.6, 114.5);
 const DATA_CENTER_DORSAL_PORT = new THREE.Vector3(28.2, 169.8, 114.6);
 // Port-side transmitter facing RELAY_1_POS (-48, 166, 96) so the beam exits outward without piercing the hull
@@ -81,12 +82,12 @@ const RELAY_2_POS = new THREE.Vector3(45.0, 188.0, 92.0);
 const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 
 // Hero Sunlit Open-Space EVA Astronaut Position (Left-Front Flank):
-//   • Floats off the open front-left sunlit flank of Space Data Center facing the hull
-//   • Clear of the dark right-side solar wings & framed cleanly inside 16:9 viewport
+//   • Elevated cleanly (y=169.0) so hands & safety tether sit well above the lower OISL beam
+//     and boots float comfortably clear of the bottom subtitle bar
 //   • > 15m clear of ALL 5 optical laser beams (all beams sit in z <= 119.4)
-const ASTRONAUT_BASE_POS = new THREE.Vector3(13.2, 167.2, 131.0);
-// Lowered anchor physically docked directly onto Space Data Center's pressurized central hull
-const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(25.2, 162.4, 117.2);
+const ASTRONAUT_BASE_POS = new THREE.Vector3(12.6, 169.0, 131.0);
+// Handrail anchor docked onto Space Data Center's pressurized central hull above the lower OISL port
+const ASTRONAUT_TETHER_ANCHOR = new THREE.Vector3(25.2, 164.0, 117.2);
 // Exact yaw angle (+Z front -> DATA_CENTER_POS) so the astronaut faces Space Data Center
 const ASTRONAUT_FACE_DC_YAW = Math.atan2(
   DATA_CENTER_POS.x - ASTRONAUT_BASE_POS.x,
@@ -2582,10 +2583,10 @@ function buildEvaSafetyTether(segCount = 28) {
 /**
  * NASA SAFER-style Cold-Gas Nitrogen (N2) Micro-RCS Attitude Thrusters mounted
  * at the 4 outer corners of the astronaut's PLSS backpack:
+ *   • Uses WebGPU TSL Fresnel Vapor Shader (pow(|N·V|, 2.4)) so outer edges melt
+ *     completely into vacuum with ZERO hard flashlight/cone silhouettes
  *   • Fires crisp, short ice-white cold-gas bursts (0.76–0.86s) in coupled
- *     stabilization pairs every ~1.35s so plumes are unmistakably visible in
- *     hero shots (zero rocket flames, 100% Hard Sci-Fi realism)
- *   • Dual-layer tapered nitrogen core + outer dispersing vapor cone + 5 billow puffs
+ *     stabilization pairs every ~1.35s (zero rocket flames, 100% Hard Sci-Fi realism)
  *   • Zero per-frame GC allocations; cleanly hidden via scale 0.0001 when idle
  */
 function buildAstronautColdGasRcs({
@@ -2598,54 +2599,100 @@ function buildAstronautColdGasRcs({
   const group = new THREE.Group();
   const s = astronautSize;
   const upY = new THREE.Vector3(0, 1, 0);
+  const uRcsTime = uniform(0.0);
 
-  // Shared tapered open cones (narrow nozzle throat at y=0, flared vacuum dispersion at y=+1)
-  const outerConeGeo = new THREE.CylinderGeometry(0.42, 0.042, 1.0, 12, 1, true);
+  // Sleek NASA SAFER cold-gas dispersion cones (narrow throat at y=0, soft vacuum taper at y=+1)
+  const outerConeGeo = new THREE.CylinderGeometry(0.24, 0.028, 1.0, 16, 1, true);
   outerConeGeo.translate(0.0, 0.5, 0.0);
-  const innerConeGeo = new THREE.CylinderGeometry(0.18, 0.024, 1.0, 10, 1, true);
+  const innerConeGeo = new THREE.CylinderGeometry(0.11, 0.016, 1.0, 12, 1, true);
   innerConeGeo.translate(0.0, 0.5, 0.0);
+
+  const createFresnelVaporMat = ({ uOp, colVec, fresnelPow, isCore = false }) => {
+    try {
+      const pUv = uv();
+      const N = normalize(normalWorld);
+      const V = normalize(cameraPosition.sub(positionWorld));
+      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+      // Dissolves geometric left/right cone silhouette smoothly to 0 at grazing angles
+      const edgeSoft = pow(max(float(0.0001), ndv), float(fresnelPow));
+      const axialFade = smoothstep(0.0, 0.14, pUv.y).mul(tslRevSmooth(isCore ? 0.16 : 0.22, 1.0, pUv.y));
+      const vaporTurb = sin(pUv.y.mul(16.0).sub(uRcsTime.mul(32.0)).add(pUv.x.mul(12.5663)))
+        .mul(0.16)
+        .add(0.84);
+      const texAlpha = texture(plumeTex, pUv).a;
+
+      const mat = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.FrontSide,
+        fog: false
+      });
+      mat.colorNode = colVec.mul(vaporTurb);
+      mat.opacityNode = clamp(
+        edgeSoft.mul(axialFade).mul(texAlpha).mul(vaporTurb).mul(uOp),
+        0.0,
+        isCore ? 0.86 : 0.62
+      );
+      return { mat, isTsl: true };
+    } catch (_) {
+      return {
+        mat: new THREE.MeshBasicMaterial({
+          map: plumeTex,
+          color: isCore ? 0xffffff : 0xdcf2ff,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          fog: false
+        }),
+        isTsl: false
+      };
+    }
+  };
 
   // 4 outer PLSS corner micro-nozzles positioned cleanly outside shoulder/hip silhouette
   // so ice-white cold-gas jets shoot unmistakably into dark space even when facing camera!
   const nozzleSpecs = [
     {
       name: 'upperLeft',
-      pos: new THREE.Vector3(0.178 * s, 0.215 * s, -0.135 * s),
-      dir: new THREE.Vector3(0.92, 0.32, -0.16).normalize(),
-      plumeLen: 0.48 * s,
+      pos: new THREE.Vector3(0.172 * s, 0.205 * s, -0.135 * s),
+      dir: new THREE.Vector3(0.92, 0.30, -0.16).normalize(),
+      plumeLen: 0.44 * s,
       schedule: [
-        { start: 0.15, dur: 0.84 },
-        { start: 2.85, dur: 0.78 }
+        { start: 0.15, dur: 0.82 },
+        { start: 2.85, dur: 0.76 }
       ]
     },
     {
       name: 'upperRight',
-      pos: new THREE.Vector3(-0.178 * s, 0.215 * s, -0.135 * s),
-      dir: new THREE.Vector3(-0.92, 0.32, -0.16).normalize(),
-      plumeLen: 0.48 * s,
+      pos: new THREE.Vector3(-0.172 * s, 0.205 * s, -0.135 * s),
+      dir: new THREE.Vector3(-0.92, 0.30, -0.16).normalize(),
+      plumeLen: 0.44 * s,
       schedule: [
-        { start: 1.50, dur: 0.82 },
-        { start: 4.20, dur: 0.84 }
+        { start: 1.50, dur: 0.80 },
+        { start: 4.20, dur: 0.82 }
       ]
     },
     {
       name: 'lowerLeft',
-      pos: new THREE.Vector3(0.168 * s, -0.025 * s, -0.135 * s),
-      dir: new THREE.Vector3(0.93, -0.28, -0.16).normalize(),
-      plumeLen: 0.44 * s,
+      pos: new THREE.Vector3(0.164 * s, -0.025 * s, -0.135 * s),
+      dir: new THREE.Vector3(0.93, -0.26, -0.16).normalize(),
+      plumeLen: 0.40 * s,
       schedule: [
-        { start: 1.50, dur: 0.82 },
-        { start: 4.20, dur: 0.84 }
+        { start: 1.50, dur: 0.80 },
+        { start: 4.20, dur: 0.82 }
       ]
     },
     {
       name: 'lowerRight',
-      pos: new THREE.Vector3(-0.168 * s, -0.025 * s, -0.135 * s),
-      dir: new THREE.Vector3(-0.93, -0.28, -0.16).normalize(),
-      plumeLen: 0.44 * s,
+      pos: new THREE.Vector3(-0.164 * s, -0.025 * s, -0.135 * s),
+      dir: new THREE.Vector3(-0.93, -0.26, -0.16).normalize(),
+      plumeLen: 0.40 * s,
       schedule: [
-        { start: 0.15, dur: 0.84 },
-        { start: 2.85, dur: 0.78 }
+        { start: 0.15, dur: 0.82 },
+        { start: 2.85, dur: 0.76 }
       ]
     }
   ];
@@ -2657,32 +2704,26 @@ function buildAstronautColdGasRcs({
     pivot.quaternion.setFromUnitVectors(upY, spec.dir);
     group.add(pivot);
 
-    const plumeMat = new THREE.MeshBasicMaterial({
-      map: plumeTex,
-      color: 0xdcf2ff,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      fog: false
+    const uPlumeOp = uniform(0.0);
+    const plumeBundle = createFresnelVaporMat({
+      uOp: uPlumeOp,
+      colVec: vec3(0.84, 0.94, 1.04),
+      fresnelPow: 2.45,
+      isCore: false
     });
-    const plumeMesh = new THREE.Mesh(outerConeGeo, plumeMat);
+    const plumeMesh = new THREE.Mesh(outerConeGeo, plumeBundle.mat);
     plumeMesh.scale.setScalar(0.0001);
     plumeMesh.renderOrder = 6;
     pivot.add(plumeMesh);
 
-    const coreMat = new THREE.MeshBasicMaterial({
-      map: plumeTex,
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.0,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      fog: false
+    const uCoreOp = uniform(0.0);
+    const coreBundle = createFresnelVaporMat({
+      uOp: uCoreOp,
+      colVec: vec3(1.0, 1.0, 1.06),
+      fresnelPow: 3.10,
+      isCore: true
     });
-    const coreMesh = new THREE.Mesh(innerConeGeo, coreMat);
+    const coreMesh = new THREE.Mesh(innerConeGeo, coreBundle.mat);
     coreMesh.scale.setScalar(0.0001);
     coreMesh.renderOrder = 7;
     pivot.add(coreMesh);
@@ -2697,7 +2738,7 @@ function buildAstronautColdGasRcs({
       fog: false
     });
     const glintSp = new THREE.Sprite(glintMat);
-    glintSp.position.set(0, 0.08, 0);
+    glintSp.position.set(0, 0.06, 0);
     glintSp.scale.setScalar(0.0001);
     glintSp.renderOrder = 7;
     pivot.add(glintSp);
@@ -2706,7 +2747,7 @@ function buildAstronautColdGasRcs({
     for (let p = 0; p < puffCount; p++) {
       const pMat = new THREE.SpriteMaterial({
         map: billowTex,
-        color: 0xe6f6ff,
+        color: 0xdff2ff,
         transparent: true,
         opacity: 0.0,
         blending: THREE.AdditiveBlending,
@@ -2721,8 +2762,8 @@ function buildAstronautColdGasRcs({
         sp,
         mat: pMat,
         offsetPhase: p / puffCount,
-        jitterX: (hash2D(idx * 10 + p, 2.3) - 0.5) * 0.28,
-        jitterZ: (hash2D(idx * 10 + p, 5.7) - 0.5) * 0.28
+        jitterX: (hash2D(idx * 10 + p, 2.3) - 0.5) * 0.24,
+        jitterZ: (hash2D(idx * 10 + p, 5.7) - 0.5) * 0.24
       });
     }
 
@@ -2730,9 +2771,13 @@ function buildAstronautColdGasRcs({
       spec,
       pivot,
       plumeMesh,
-      plumeMat,
+      plumeMat: plumeBundle.mat,
+      plumeIsTsl: plumeBundle.isTsl,
+      uPlumeOp,
       coreMesh,
-      coreMat,
+      coreMat: coreBundle.mat,
+      coreIsTsl: coreBundle.isTsl,
+      uCoreOp,
       glintSp,
       glintMat,
       puffs
@@ -2759,8 +2804,9 @@ function buildAstronautColdGasRcs({
       group.visible = activeVis;
       if (!activeVis) return;
 
+      uRcsTime.value = t || 0.0;
       const cycT = ((t || 0.0) % CYCLE_SEC + CYCLE_SEC) % CYCLE_SEC;
-      const boost = 1.0 + clamp01(turnBoost) * 0.32;
+      const boost = 1.0 + clamp01(turnBoost) * 0.28;
 
       for (let i = 0; i < nozzles.length; i++) {
         const nz = nozzles[i];
@@ -2768,9 +2814,11 @@ function buildAstronautColdGasRcs({
 
         if (u < 0.0) {
           nz.plumeMesh.scale.setScalar(0.0001);
-          nz.plumeMat.opacity = 0.0;
+          nz.uPlumeOp.value = 0.0;
+          if (!nz.plumeIsTsl) nz.plumeMat.opacity = 0.0;
           nz.coreMesh.scale.setScalar(0.0001);
-          nz.coreMat.opacity = 0.0;
+          nz.uCoreOp.value = 0.0;
+          if (!nz.coreIsTsl) nz.coreMat.opacity = 0.0;
           nz.glintSp.scale.setScalar(0.0001);
           nz.glintMat.opacity = 0.0;
           for (let p = 0; p < nz.puffs.length; p++) {
@@ -2780,22 +2828,26 @@ function buildAstronautColdGasRcs({
           continue;
         }
 
-        // Crisp solenoid valve-open attack (0->0.14) followed by smooth vacuum fade (0.14->1.0)
+        // Crisp solenoid valve-open attack (0->0.14) followed by feathery vacuum dispersion (0.14->1.0)
         const attack = smoother01(u / 0.14);
-        const decay = Math.pow(1.0 - u, 1.15);
-        const env = clamp01(attack * decay * 1.65);
+        const decay = Math.pow(1.0 - u, 1.25);
+        const env = clamp01(attack * decay * 1.55);
         const shimmer = 0.90 + 0.10 * Math.sin(t * 78.0 + i * 2.1);
 
-        const radSc = (0.62 + env * 0.85) * (0.28 * s) * 0.68;
-        const lenSc = nz.spec.plumeLen * (0.38 + Math.pow(u, 0.48) * 0.86) * boost;
+        const radSc = (0.58 + env * 0.72) * (0.24 * s) * 0.70;
+        const lenSc = nz.spec.plumeLen * (0.36 + Math.pow(u, 0.50) * 0.84) * boost;
         nz.plumeMesh.scale.set(radSc, lenSc, radSc);
-        nz.plumeMat.opacity = clamp01(env * 0.84 * vis * shimmer);
+        const pOp = clamp01(env * 0.68 * vis * shimmer);
+        nz.uPlumeOp.value = pOp;
+        if (!nz.plumeIsTsl) nz.plumeMat.opacity = pOp * 0.65;
 
-        nz.coreMesh.scale.set(radSc * 0.65, lenSc * 0.72, radSc * 0.65);
-        nz.coreMat.opacity = clamp01(env * 0.92 * vis * shimmer);
+        nz.coreMesh.scale.set(radSc * 0.62, lenSc * 0.68, radSc * 0.62);
+        const cOp = clamp01(env * 0.82 * vis * shimmer);
+        nz.uCoreOp.value = cOp;
+        if (!nz.coreIsTsl) nz.coreMat.opacity = cOp * 0.75;
 
-        nz.glintSp.scale.setScalar(0.32 + env * 0.68);
-        nz.glintMat.opacity = clamp01(env * 0.88 * vis * shimmer);
+        nz.glintSp.scale.setScalar(0.22 + env * 0.44);
+        nz.glintMat.opacity = clamp01(env * 0.72 * vis * shimmer);
 
         for (let p = 0; p < nz.puffs.length; p++) {
           const pf = nz.puffs[p];
@@ -2805,16 +2857,16 @@ function buildAstronautColdGasRcs({
             pf.mat.opacity = 0.0;
             continue;
           }
-          const dist = (0.15 + Math.pow(localU, 0.72) * 1.24) * nz.spec.plumeLen * boost;
-          const puffFade = Math.sin(localU * Math.PI) * (1.0 - localU * 0.45);
-          const puffSz = (0.38 + localU * 1.38) * (0.20 * s);
+          const dist = (0.14 + Math.pow(localU, 0.74) * 1.18) * nz.spec.plumeLen * boost;
+          const puffFade = Math.sin(localU * Math.PI) * (1.0 - localU * 0.50);
+          const puffSz = (0.28 + localU * 1.15) * (0.18 * s);
           pf.sp.position.set(
-            pf.jitterX * localU * 1.6,
+            pf.jitterX * localU * 1.4,
             dist,
-            pf.jitterZ * localU * 1.6
+            pf.jitterZ * localU * 1.4
           );
           pf.sp.scale.setScalar(puffSz);
-          pf.mat.opacity = clamp01(puffFade * 0.56 * vis);
+          pf.mat.opacity = clamp01(puffFade * 0.36 * vis);
         }
       }
     }
@@ -3071,20 +3123,20 @@ export function createSpaceDataCenter({
   fallbackAstronaut.scale.setScalar(astronautSize);
   astronautMount.add(fallbackAstronaut);
 
-  // Subtle Photorealistic EVA Helmet Headlamp Glints (no artificial aura halo)
+  // Crisp Micro-LED EVA Helmet Headlamp Glints (restrained so gold visor stays focal hero)
   const astrLampSprites = [-1, 1].map((side) => {
     const lMat = new THREE.SpriteMaterial({
       map: glowTex,
       color: 0xf8fafc,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.34,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false
     });
     const sp = new THREE.Sprite(lMat);
-    sp.position.set(side * 0.095 * astronautSize, 0.37 * astronautSize, 0.11 * astronautSize);
-    sp.scale.setScalar(0.62);
+    sp.position.set(side * 0.088 * astronautSize, 0.355 * astronautSize, 0.095 * astronautSize);
+    sp.scale.setScalar(0.28);
     sp.renderOrder = 6;
     astronautPivot.add(sp);
     return { sp, mat: lMat };
@@ -4159,7 +4211,7 @@ export function createSpaceDataCenter({
         .add(astronautPivot.position);
       evaTether.update(tetherAnchorWorld, astrWaistWorld, t);
 
-      const lampPulse = 0.48 + 0.12 * Math.sin(t * 1.9);
+      const lampPulse = 0.32 + 0.08 * Math.sin(t * 1.9);
       for (let i = 0; i < astrLampSprites.length; i++) {
         astrLampSprites[i].mat.opacity = lampPulse * sReveal;
       }
