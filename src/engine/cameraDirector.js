@@ -922,11 +922,14 @@ export function createCameraDirector({
     // stretched smoothly across the full ascent (34m -> 150m right up to TDRS contact!)
     const camAltitudeSpace = smoother01((currentCamPos.y - 34.0) / 116.0);
     const everestGroundPresence = 1.0 - smoother01((u - 0.24) / 0.13);
-    const atmoPreReveal = smoother01((u - 0.92) / 0.08);
-    const everestReveal = clamp01(Math.max(everestGroundPresence, atmoPreReveal));
+    // Keep Everest mountain terrain hidden through Stage 5 laser ignition & Exosphere entry
+    // (eliminates the brief mountain flash right before ORGAN CLOUD 2.0!)
+    const everestReveal = clamp01(everestGroundPresence);
 
     const spaceFade = 1.0 - smoother01((u - 0.962) / 0.038);
-    const cameraSpaceMode = clamp01(camAltitudeSpace * spaceFade);
+    // Preserve deep-space vacuum lighting & grading through the Exosphere handoff
+    // so daytime alpine lighting never flashes back on at u = 0.96..1.0
+    const cameraSpaceMode = clamp01(camAltitudeSpace);
     const launchGlow =
       clamp01(smoother01((u - 0.852) / 0.035) * (1.0 - smoother01((u - 0.935) / 0.06))) * 0.48;
 
