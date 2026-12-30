@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:21 (Fix Earth 8K RGBA Alpha Cloud Mask + Feathery IMAX
- *           Rayleigh Limb + Soft TSL Uplink Air Cone + Hero EVA Framing +
- *           Complete Vacuum/Atmosphere Laser Sheath)
+ * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only PC Fast Path: 2K Earth,
+ *           Single-Tap Cloud/Surface Shaders, Skip Heavy GLB TSL Snow Shader,
+ *           Reduced Segments/Decks & Optional PointLight Gating; HIGH/ULTRA Untouched)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -222,15 +222,15 @@ async function maybeDownscaleTextureAsync(srcTex, maxDim = 8192) {
 }
 
 /**
- * Forces crisp trilinear mipmapping + maximum Anisotropic Filtering (16x)
- * so grazing-angle LEO orbital shots across the 770m 8K Earth stay razor-sharp!
+ * Forces crisp trilinear mipmapping + maximum Anisotropic Filtering (16x on HIGH/ULTRA,
+ * 2x on ECO to save memory bandwidth on integrated GPUs).
  */
-function configureSharpPlanetaryTexture(tex) {
+function configureSharpPlanetaryTexture(tex, isEco = false) {
   if (!tex) return tex;
   tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
-  tex.anisotropy = 16;
+  tex.anisotropy = isEco ? 2 : 16;
   tex.needsUpdate = true;
   return tex;
 }
@@ -419,9 +419,9 @@ function createSoftGroundShadowTex(size = 256) {
 // ============================================================================
 // 4. PROCEDURAL IMAX 70mm BLUE MARBLE EARTH & TSL ATMOSPHERE RAYLEIGH LIMB
 // ============================================================================
-function createImaxEarthMaps(isMobile = false) {
-  const w = isMobile ? 512 : 1024;
-  const h = isMobile ? 256 : 512;
+function createImaxEarthMaps(isMobile = false, isEco = false) {
+  const w = isEco ? 384 : isMobile ? 512 : 1024;
+  const h = isEco ? 192 : isMobile ? 256 : 512;
 
   const albCv = document.createElement('canvas');
   albCv.width = w;
@@ -513,17 +513,17 @@ function createImaxEarthMaps(isMobile = false) {
   const albedoTex = new THREE.CanvasTexture(albCv);
   albedoTex.colorSpace = THREE.SRGBColorSpace;
   albedoTex.wrapS = THREE.RepeatWrapping;
-  configureSharpPlanetaryTexture(albedoTex, isMobile);
+  configureSharpPlanetaryTexture(albedoTex, isEco);
 
   const maskTex = new THREE.CanvasTexture(mskCv);
   maskTex.colorSpace = THREE.NoColorSpace;
   maskTex.wrapS = THREE.RepeatWrapping;
-  configureSharpPlanetaryTexture(maskTex, isMobile);
+  configureSharpPlanetaryTexture(maskTex, isEco);
 
   const cloudTex = new THREE.CanvasTexture(cldCv);
   cloudTex.colorSpace = THREE.NoColorSpace;
   cloudTex.wrapS = THREE.RepeatWrapping;
-  configureSharpPlanetaryTexture(cloudTex, isMobile);
+  configureSharpPlanetaryTexture(cloudTex, isEco);
 
   return { albedoTex, maskTex, cloudTex };
 }
@@ -589,7 +589,8 @@ function createTslGlbEarthSurfaceMaterial({
   detailTex,
   uSunDir,
   uAtmoVeilCol,
-  uAtmoVeilAmt
+  uAtmoVeilAmt,
+  isEco = false
 }) {
   try {
     const pUv = uv();
@@ -597,22 +598,32 @@ function createTslGlbEarthSurfaceMaterial({
     const L = normalize(uSunDir);
     const V = normalize(cameraPosition.sub(positionWorld));
 
-    // True Native 8K (8192x4096) 5-Tap TSL Optical Unsharp Mask
-    // Sharpens coastlines, islands, mountain ridges & river deltas from LEO orbit!
-    const tx = float(1.0 / 8192.0);
-    const ty = float(1.0 / 4096.0);
-    const albC = texture(mapTex, pUv).rgb;
-    const albAvg = texture(mapTex, pUv.add(vec2(tx, float(0.0))))
-      .rgb.add(texture(mapTex, pUv.sub(vec2(tx, float(0.0)))).rgb)
-      .add(texture(mapTex, pUv.add(vec2(float(0.0), ty))).rgb)
-      .add(texture(mapTex, pUv.sub(vec2(float(0.0), ty))).rgb)
-      .mul(0.25);
-    const albSharp = clamp(albC.add(albC.sub(albAvg).mul(0.95)), vec3(0.0), vec3(1.0));
+    let albSharp;
+    let fineGrain;
+    let microSpec;
 
-    // Dual-octave high-frequency micro-relief grain for crisp sub-pixel clarity in close LEO
-    const microA = texture(detailTex, pUv.mul(64.0)).r;
-    const microB = texture(detailTex, pUv.mul(168.0)).g;
-    const fineGrain = microA.mul(0.55).add(microB.mul(0.45)).sub(0.5).mul(0.13);
+    if (isEco) {
+      // ECO Fast Path: 1 texture tap instead of 5-tap unsharp + 2 detail taps
+      albSharp = texture(mapTex, pUv).rgb;
+      fineGrain = float(0.0);
+      microSpec = float(0.5);
+    } else {
+      // HIGH & ULTRA: True Native 8K (8192x4096) 5-Tap TSL Optical Unsharp Mask
+      const tx = float(1.0 / 8192.0);
+      const ty = float(1.0 / 4096.0);
+      const albC = texture(mapTex, pUv).rgb;
+      const albAvg = texture(mapTex, pUv.add(vec2(tx, float(0.0))))
+        .rgb.add(texture(mapTex, pUv.sub(vec2(tx, float(0.0)))).rgb)
+        .add(texture(mapTex, pUv.add(vec2(float(0.0), ty))).rgb)
+        .add(texture(mapTex, pUv.sub(vec2(float(0.0), ty))).rgb)
+        .mul(0.25);
+      albSharp = clamp(albC.add(albC.sub(albAvg).mul(0.95)), vec3(0.0), vec3(1.0));
+
+      const microA = texture(detailTex, pUv.mul(64.0)).r;
+      const microB = texture(detailTex, pUv.mul(168.0)).g;
+      fineGrain = microA.mul(0.55).add(microB.mul(0.45)).sub(0.5).mul(0.13);
+      microSpec = microB;
+    }
 
     const ndlRaw = dot(N, L);
     const dayLit = smoothstep(-0.14, 0.24, ndlRaw);
@@ -624,9 +635,9 @@ function createTslGlbEarthSurfaceMaterial({
     const H = normalize(L.add(V));
     const oceanSpec = pow(max(float(0.0001), dot(N, H)), float(66.0))
       .mul(oceanBlue)
-      .mul(float(0.48).add(microB.mul(0.24)));
+      .mul(float(0.48).add(microSpec.mul(0.24)));
 
-    // Crisp tight Rayleigh edge (pow 5.4) keeps Earth's 8K surface crystal-clear & contrasty
+    // Crisp tight Rayleigh edge (pow 5.4) keeps Earth's surface crystal-clear & contrasty
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
     const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(5.4));
     const atmoRim = vec3(0.24, 0.66, 1.28).mul(rim).mul(float(0.18).add(dayLit.mul(0.86)));
@@ -654,37 +665,37 @@ function createTslGlbEarthSurfaceMaterial({
     mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.18));
     return { mat, isTsl: true };
   } catch (_) {
-    return {
-      mat: new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.72, metalness: 0.06 }),
-      isTsl: false
-    };
-  }
-}
-
-function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis }) {
+function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis, isEco = false }) {
   try {
     const pUv = uv();
     const N = normalize(normalWorld);
     const L = normalize(uSunDir);
 
-    // Native 8K 5-Tap Unsharp Mask on planetary cloud filaments so cyclones & cumulus pop sharply!
-    const tx = float(1.0 / 8192.0);
-    const ty = float(1.0 / 4096.0);
-    const cSample = texture(cloudTex, pUv);
-    const rawC = cSample.r.mul(cSample.a);
-    const cN = texture(cloudTex, pUv.add(vec2(tx, float(0.0))));
-    const cS = texture(cloudTex, pUv.sub(vec2(tx, float(0.0))));
-    const cE = texture(cloudTex, pUv.add(vec2(float(0.0), ty)));
-    const cW = texture(cloudTex, pUv.sub(vec2(float(0.0), ty)));
-    const rawAvg = cN.r.mul(cN.a)
-      .add(cS.r.mul(cS.a))
-      .add(cE.r.mul(cE.a))
-      .add(cW.r.mul(cW.a))
-      .mul(0.25);
+    let dens;
+    if (isEco) {
+      // ECO Fast Path: single texture read per pixel (cuts cloud shader bandwidth by 83%)
+      const cSample = texture(cloudTex, pUv);
+      dens = clamp(cSample.r.mul(cSample.a), 0.0, 1.0);
+    } else {
+      // HIGH & ULTRA: Native 8K 5-Tap Unsharp Mask on planetary cloud filaments
+      const tx = float(1.0 / 8192.0);
+      const ty = float(1.0 / 4096.0);
+      const cSample = texture(cloudTex, pUv);
+      const rawC = cSample.r.mul(cSample.a);
+      const cN = texture(cloudTex, pUv.add(vec2(tx, float(0.0))));
+      const cS = texture(cloudTex, pUv.sub(vec2(tx, float(0.0))));
+      const cE = texture(cloudTex, pUv.add(vec2(float(0.0), ty)));
+      const cW = texture(cloudTex, pUv.sub(vec2(float(0.0), ty)));
+      const rawAvg = cN.r.mul(cN.a)
+        .add(cS.r.mul(cS.a))
+        .add(cE.r.mul(cE.a))
+        .add(cW.r.mul(cW.a))
+        .mul(0.25);
 
-    const sharpCloud = clamp(rawC.add(rawC.sub(rawAvg).mul(0.95)), 0.0, 1.0);
-    const micro = texture(detailTex, pUv.mul(58.0)).g;
-    const dens = clamp(sharpCloud.mul(float(0.90).add(micro.mul(0.26))), 0.0, 1.0);
+      const sharpCloud = clamp(rawC.add(rawC.sub(rawAvg).mul(0.95)), 0.0, 1.0);
+      const micro = texture(detailTex, pUv.mul(58.0)).g;
+      dens = clamp(sharpCloud.mul(float(0.90).add(micro.mul(0.26))), 0.0, 1.0);
+    }
 
     const ndl = max(float(0.0), dot(N, L));
     const dayLit = smoothstep(-0.16, 0.28, dot(N, L));
@@ -716,10 +727,10 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis }) {
   }
 }
 
-function buildImaxRayleighLimb(earthRadius, uSunDir, uLimbVis, isMobile = false) {
+function buildImaxRayleighLimb(earthRadius, uSunDir, uLimbVis, isMobile = false, isEco = false) {
   const grp = new THREE.Group();
-  const segW = isMobile ? 64 : 96;
-  const segH = isMobile ? 48 : 64;
+  const segW = isEco ? 40 : isMobile ? 64 : 96;
+  const segH = isEco ? 28 : isMobile ? 48 : 64;
 
   // Tightened inner FrontSide scatter (pow 5.6) so Earth's continents stay ultra-sharp
   // while the outer BackSide exosphere limb remains a luminous razor-clean blue curve!
@@ -865,7 +876,7 @@ function buildAstrophysicalSunSystem({ glowTex, flareTex }) {
 // ============================================================================
 // 6. STAGE 3 HOLLYWOOD 360° VOLUMETRIC CLOUD-BREACH ASCENT TUNNEL
 // ============================================================================
-function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMobile = false }) {
+function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMobile = false, isEco = false }) {
   const group = new THREE.Group();
   group.visible = false;
 
@@ -875,7 +886,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
   const uDeckVis = uniform(0.0);
   const uSpaceCool = uniform(0.0);
 
-  const deckHeights = [46.0, 54.0, 62.0, 70.0];
+  const deckHeights = isEco ? [52.0, 64.0] : [46.0, 54.0, 62.0, 70.0];
   const decks = [];
   for (let i = 0; i < deckHeights.length; i++) {
     const yH = deckHeights[i];
@@ -945,7 +956,7 @@ function buildHollywoodCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMob
     decks.push({ mesh, geo, mat, isTsl });
   }
 
-  const billowCount = isMobile ? 10 : 16;
+  const billowCount = isEco ? 6 : isMobile ? 10 : 16;
   const billows = [];
   for (let b = 0; b < billowCount; b++) {
     const ang = (b / billowCount) * Math.PI * 2.0 + hash2D(b, 2.3) * 0.4;
@@ -1049,7 +1060,8 @@ function buildHighEnergyUplinkLaser({
   impactLightDistance = 62.0,
   glowTex,
   flareTex,
-  isMobile = false
+  isMobile = false,
+  isEco = false
 }) {
   const dirVec = new THREE.Vector3().subVectors(endPos, startPos);
   const totalLen = Math.max(0.1, dirVec.length());
@@ -1119,7 +1131,7 @@ function buildHighEnergyUplinkLaser({
     });
   }
   const coreMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(coreRadius, coreRadius, totalLen, 14, 1, true),
+    new THREE.CylinderGeometry(coreRadius, coreRadius, totalLen, isEco ? 8 : 14, 1, true),
     coreMat
   );
   coreMesh.position.copy(midPt);
@@ -1174,7 +1186,7 @@ function buildHighEnergyUplinkLaser({
     });
   }
   const sheathMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(sheathRadius, sheathRadius, totalLen, 14, 1, true),
+    new THREE.CylinderGeometry(sheathRadius, sheathRadius, totalLen, isEco ? 8 : 14, 1, true),
     sheathMat
   );
   sheathMesh.position.copy(midPt);
@@ -1226,7 +1238,7 @@ function buildHighEnergyUplinkLaser({
       });
     }
     airConeMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.4, 0.48, airLen, 16, 1, true),
+      new THREE.CylinderGeometry(2.4, 0.48, airLen, isEco ? 10 : 16, 1, true),
       airConeMat
     );
     airConeMesh.position.copy(airMid);
@@ -1288,7 +1300,7 @@ function buildHighEnergyUplinkLaser({
   }
 
   // 6. Photonic Pulse Packets racing along the beam
-  const pktCount = isMobile ? 2 : 4;
+  const pktCount = isEco || isMobile ? 2 : 4;
   const packets = [];
   for (let i = 0; i < pktCount; i++) {
     const pMat = new THREE.SpriteMaterial({
@@ -1306,13 +1318,13 @@ function buildHighEnergyUplinkLaser({
     group.add(sp);
     packets.push({ sp, mat: pMat, phase: i / pktCount });
   }
-
-  // 7. Permanent visible=true Dynamic Impact Light (mounted on scene by caller)
+  // 7. Permanent visible=true Dynamic Impact Light (ECO skips PointLight shading via ecoOptional)
   let impactLight = null;
   if (impactLightPos) {
     impactLight = new THREE.PointLight(0x93c5fd, 0.0, impactLightDistance, 1.7);
     impactLight.position.copy(impactLightPos);
-    impactLight.visible = true;
+    impactLight.userData.ecoOptional = true;
+    impactLight.visible = !isEco;
   }
 
   return {
@@ -1349,7 +1361,7 @@ function buildHighEnergyUplinkLaser({
         pk.mat.opacity = p * Math.sin(f * Math.PI) * 0.72;
       }
 
-      if (impactLight) {
+      if (impactLight && impactLight.visible) {
         impactLight.intensity = p * (4.0 + s * 18.0) * impactLightScale * flicker;
       }
     }
@@ -1697,7 +1709,7 @@ function buildGlbBuildingSnowCap(wrapper, clone, snowSkirtMat, localGroundY = 0.
   return snowGrp;
 }
 
-function buildOgsSnowDrifts(snowSkirtMat) {
+function buildStationWalkwayToOgs(snowMat, snowSkirtMat, isEco = false) {
   const grp = new THREE.Group();
   grp.userData.noSnow = true;
   const skirt = createSeamlessSnowSkirt({
@@ -1952,13 +1964,15 @@ function buildStationWalkwayToOgs(snowMat, snowSkirtMat) {
     walkwaySnowCap.position.set(0, 1.02, 0);
     bridgeRig.add(walkwaySnowCap);
 
-    applyAlpineSnowToObject(grp, {
-      snowAmount: 0.12,
-      snowBaseY: 14.42,
-      baseDriftHeight: 0.72,
-      baseSnowStrength: 0.36,
-      snowEmissiveScale: 0.20
-    });
+    if (!isEco) {
+      applyAlpineSnowToObject(grp, {
+        snowAmount: 0.12,
+        snowBaseY: 14.42,
+        baseDriftHeight: 0.72,
+        baseSnowStrength: 0.36,
+        snowEmissiveScale: 0.20
+      });
+    }
   }
 
   return grp;
@@ -3087,10 +3101,10 @@ export function createSpaceDataCenter({
   state,
   onModelAttached = null
 }) {
-  void state;
   const isMobile =
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
+  const isEco = Boolean(state && state.qualityTier === 'eco');
 
   let isDisposed = false;
 
@@ -3102,11 +3116,11 @@ export function createSpaceDataCenter({
 
   // Shared Procedural Textures & Alpine Snow Materials
   const flareTex = createAnamorphicFlareTex();
-  const cumulusTex = createVolumetricCumulusTex(isMobile ? 256 : 384);
+  const cumulusTex = createVolumetricCumulusTex(isEco ? 192 : isMobile ? 256 : 384);
   const billowTex = createCloudBillowSpriteTex();
   const coldGasPlumeTex = createColdGasPlumeTex();
-  const alpineSnowTex = createAlpineSnowTexture(isMobile ? 192 : 256);
-  const groundShadowTex = createSoftGroundShadowTex(256);
+  const alpineSnowTex = createAlpineSnowTexture(isEco ? 128 : isMobile ? 192 : 256);
+  const groundShadowTex = createSoftGroundShadowTex(isEco ? 128 : 256);
   const snowMats = createSharedSnowMaterials(alpineSnowTex);
 
   // Root Groups
@@ -3149,7 +3163,8 @@ export function createSpaceDataCenter({
 
   const stationWalkway = buildStationWalkwayToOgs(
     snowMats.snowDriftMat,
-    snowMats.snowSkirtMat
+    snowMats.snowSkirtMat,
+    isEco
   );
   groundGroup.add(stationWalkway);
 
@@ -3170,7 +3185,8 @@ export function createSpaceDataCenter({
 
   const dishLight = new THREE.PointLight(0x7dd3fc, 0.0, 22.0, 1.8);
   dishLight.position.set(AO_PAT_LAB_POS.x, AO_PAT_LAB_POS.y + 6.4, AO_PAT_LAB_POS.z + 1.2);
-  dishLight.visible = true;
+  dishLight.userData.ecoOptional = true;
+  dishLight.visible = false;
   scene.add(dishLight);
 
   const userHubAndFiber = buildUserHubAndFiberBackbone(
@@ -3187,7 +3203,8 @@ export function createSpaceDataCenter({
     cumulusTex,
     billowTex,
     glowTex,
-    isMobile
+    isMobile,
+    isEco
   });
   scene.add(cloudBreachSys.group);
 
@@ -3203,15 +3220,15 @@ export function createSpaceDataCenter({
   const cVeilStrato = new THREE.Color(0x2d5e96);
   const cVeilMeso = new THREE.Color(0x0c244a);
   const cVeilSpace = new THREE.Color(0x030a1a);
-  const procEarthMaps = createImaxEarthMaps(isMobile);
+  const procEarthMaps = createImaxEarthMaps(isMobile, isEco);
 
   const earthSpinGroup = new THREE.Group();
   earthSpinGroup.position.copy(earthCenter);
   earthSpinGroup.rotation.set(0.42, -1.95, 0.14);
   spaceGroup.add(earthSpinGroup);
 
-  const segW = isMobile ? 96 : 128;
-  const segH = isMobile ? 64 : 80;
+  const segW = isEco ? 48 : isMobile ? 96 : 128;
+  const segH = isEco ? 32 : isMobile ? 64 : 80;
 
   const earthSurfBundle = createTslImaxEarthMaterial({
     albedoTex: procEarthMaps.albedoTex,
@@ -3234,7 +3251,8 @@ export function createSpaceDataCenter({
     cloudTex: procEarthMaps.cloudTex,
     detailTex: cumulusTex,
     uSunDir: uEarthSunDir,
-    uVis: uCloudVis
+    uVis: uCloudVis,
+    isEco
   });
   const earthCloudMesh = new THREE.Mesh(
     new THREE.SphereGeometry(earthRadius * 1.0055, segW, segH),
@@ -3244,11 +3262,17 @@ export function createSpaceDataCenter({
   earthCloudMesh.frustumCulled = false;
   earthSpinGroup.add(earthCloudMesh);
 
-  const rayleighLimb = buildImaxRayleighLimb(earthRadius, uEarthSunDir, uRayleighVis, isMobile);
+  const rayleighLimb = buildImaxRayleighLimb(
+    earthRadius,
+    uEarthSunDir,
+    uRayleighVis,
+    isMobile,
+    isEco
+  );
   rayleighLimb.position.copy(earthCenter);
   spaceGroup.add(rayleighLimb);
 
-  const starCount = isMobile ? 220 : 480;
+  const starCount = isEco ? 120 : isMobile ? 220 : 480;
   const starGeo = new THREE.PlaneGeometry(2.6, 2.6);
   const starMat = new THREE.MeshBasicMaterial({
     map: glowTex,
@@ -3298,7 +3322,8 @@ export function createSpaceDataCenter({
     GATEWAY_SAT_POS.y - 9.5,
     GATEWAY_SAT_POS.z + 1.2
   );
-  tdrsEarthshineLight.visible = true;
+  tdrsEarthshineLight.userData.ecoOptional = true;
+  tdrsEarthshineLight.visible = !isEco;
   scene.add(tdrsEarthshineLight);
 
   const dataCenterMount = new THREE.Group();
@@ -3368,11 +3393,11 @@ export function createSpaceDataCenter({
     plumeTex: coldGasPlumeTex,
     billowTex,
     glowTex,
-    isMobile
+    isMobile: isMobile || isEco
   });
   astronautPivot.add(astrColdGasRcs.group);
 
-  const evaTether = buildEvaSafetyTether(isMobile ? 20 : 28);
+  const evaTether = buildEvaSafetyTether(isEco ? 12 : isMobile ? 20 : 28);
   spaceGroup.add(evaTether.group);
 
   // Authentic NASA EMU front-left waist D-ring (directly beneath DCM; stays clear of legs when facing camera)
@@ -3434,7 +3459,8 @@ export function createSpaceDataCenter({
     impactLightPos: uplinkCloudImpactPt,
     glowTex,
     flareTex,
-    isMobile
+    isMobile,
+    isEco
   });
   scene.add(uplinkBeam.group);
   if (uplinkBeam.impactLight) scene.add(uplinkBeam.impactLight);
@@ -3470,7 +3496,8 @@ export function createSpaceDataCenter({
       isVacuumLink: true,
       glowTex,
       flareTex,
-      isMobile
+      isMobile,
+      isEco
     }),
     buildHighEnergyUplinkLaser({
       startPos: DATA_CENTER_DORSAL_PORT,
@@ -3486,7 +3513,8 @@ export function createSpaceDataCenter({
       isVacuumLink: true,
       glowTex,
       flareTex,
-      isMobile
+      isMobile,
+      isEco
     }),
     buildHighEnergyUplinkLaser({
       startPos: DATA_CENTER_PORT_RELAY1,
@@ -3502,7 +3530,8 @@ export function createSpaceDataCenter({
       isVacuumLink: true,
       glowTex,
       flareTex,
-      isMobile
+      isMobile,
+      isEco
     }),
     buildHighEnergyUplinkLaser({
       startPos: GATEWAY_TX_PORT,
@@ -3518,7 +3547,8 @@ export function createSpaceDataCenter({
       isVacuumLink: true,
       glowTex,
       flareTex,
-      isMobile
+      isMobile,
+      isEco
     })
   ];
   oislBeams.forEach((b) => spaceGroup.add(b.group));
@@ -3543,7 +3573,8 @@ export function createSpaceDataCenter({
     impactLightDistance: 24.0,
     glowTex,
     flareTex,
-    isMobile
+    isMobile,
+    isEco
   });
   spaceGroup.add(returnBeam.group);
   if (returnBeam.impactLight) scene.add(returnBeam.impactLight);
@@ -3849,7 +3880,7 @@ export function createSpaceDataCenter({
         o.receiveShadow = false;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach((m) => {
-          if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
+          if (m.map) m.map.anisotropy = isEco ? 1 : Math.max(m.map.anisotropy || 1, 4);
           if (isAstronaut && typeof m.envMapIntensity === 'number') {
             m.envMapIntensity = Math.max(m.envMapIntensity, 1.05);
           }
@@ -3860,7 +3891,8 @@ export function createSpaceDataCenter({
       }
     });
 
-    if (applySnow) {
+    // ECO skips per-mesh TSL snow node conversion on complex GLBs (huge FPS win on Intel UHD!)
+    if (applySnow && !isEco) {
       applyAlpineSnowToObject(clone, {
         snowAmount,
         snowBaseY,
@@ -3955,14 +3987,14 @@ export function createSpaceDataCenter({
     const primary = planetCluster[0] || solidCandidates[0];
     const pCenter = primary.center;
     const pDiam = primary.diam;
-    // Run 100% Native Original 8K (8192px) across Surface, Clouds & Night maps!
-    // Only cap to 4096 if a software/legacy fallback GPU cannot allocate 8K textures.
+    // ECO scales Earth maps to 2K (cuts VRAM/bandwidth by 93% on integrated PCs);
+    // HIGH & ULTRA keep 100% Native Original 8K (8192px) untouched!
     const isSoftwareFallback = Boolean(
       state && state.deviceTierInfo && state.deviceTierInfo.isSoftwareGpu
     );
-    const maxTexDim = isSoftwareFallback ? 4096 : 8192;
-    const maxCloudDim = isSoftwareFallback ? 4096 : 8192;
-    const maxNightDim = isSoftwareFallback ? 4096 : 8192;
+    const maxTexDim = isEco ? 2048 : isSoftwareFallback ? 4096 : 8192;
+    const maxCloudDim = isEco ? 2048 : isSoftwareFallback ? 4096 : 8192;
+    const maxNightDim = isEco ? 1024 : isSoftwareFallback ? 4096 : 8192;
 
     const primStats = primary.mat && primary.mat.map ? probeTextureStats(primary.mat.map) : null;
     if (primStats && primStats.isBlankSolid) {
@@ -4002,13 +4034,15 @@ export function createSpaceDataCenter({
           await yieldNextFrame();
           if (isDisposed) return false;
           const safeCloudTex = configureSharpPlanetaryTexture(
-            await maybeDownscaleTextureAsync(cloudSrc, maxCloudDim)
+            await maybeDownscaleTextureAsync(cloudSrc, maxCloudDim),
+            isEco
           );
           const cldBundle = createTslImaxCloudMaterial({
             cloudTex: safeCloudTex,
             detailTex: cumulusTex,
             uSunDir: uEarthSunDir,
-            uVis: uCloudVis
+            uVis: uCloudVis,
+            isEco
           });
           e.obj.material = cldBundle.mat;
           e.obj.renderOrder = 2;
@@ -4026,13 +4060,15 @@ export function createSpaceDataCenter({
           await yieldNextFrame();
           if (isDisposed) return false;
           const safeAlb = configureSharpPlanetaryTexture(
-            await maybeDownscaleTextureAsync(rawMap, maxTexDim)
+            await maybeDownscaleTextureAsync(rawMap, maxTexDim),
+            isEco
           );
           await yieldNextFrame();
           if (isDisposed) return false;
           const safeNight = rawNight
             ? configureSharpPlanetaryTexture(
-                await maybeDownscaleTextureAsync(rawNight, maxNightDim)
+                await maybeDownscaleTextureAsync(rawNight, maxNightDim),
+                isEco
               )
             : null;
           const surfBundle = createTslGlbEarthSurfaceMaterial({
@@ -4041,7 +4077,8 @@ export function createSpaceDataCenter({
             detailTex: cumulusTex,
             uSunDir: uEarthSunDir,
             uAtmoVeilCol: uEarthAtmoVeilCol,
-            uAtmoVeilAmt: uEarthAtmoVeilAmt
+            uAtmoVeilAmt: uEarthAtmoVeilAmt,
+            isEco
           });
           e.obj.material = surfBundle.mat;
           e.obj.renderOrder = 1;
@@ -4351,7 +4388,9 @@ export function createSpaceDataCenter({
 
       gatewayMount.visible = gatewayReveal > 0.01;
       gatewayMount.position.y = GATEWAY_SAT_POS.y + Math.sin(t * 0.55) * 0.24;
-      tdrsEarthshineLight.intensity = gatewayReveal * 15.0;
+      if (tdrsEarthshineLight.visible) {
+        tdrsEarthshineLight.intensity = gatewayReveal * 15.0;
+      }
 
       const showFleet = fleetReveal > 0.01;
       dataCenterMount.visible = showFleet;
