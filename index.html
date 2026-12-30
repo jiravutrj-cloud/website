@@ -8,8 +8,8 @@
 
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:52 (?v=20261230-2235 — Exact 1989 Prologue Thai wording
-              with Sulafat voice & Original Pearl Gate Liquid Glass GO UI)
+    Build   : BUILD 20:52 (?v=20261230-2235 — Exact 1989 Prologue Sulafat Script,
+              Original Pearl Gate Liquid Glass GO UI & Reliable Skip Across All Pages)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -597,12 +597,23 @@
 
     #cinemaHud {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #cinemaHud:not(.active),
+    #cinemaHud:not(.active) * {
+      pointer-events: none !important;
     }
 
     #cinemaHud.active {
       opacity: 1;
+      visibility: visible;
+      pointer-events: none;
+    }
+
+    #cinemaHud.active > div {
       pointer-events: auto;
     }
 
@@ -1096,7 +1107,7 @@
           <button
             id="btnGateSkip"
             type="button"
-            class="text-[11px] font-semibold text-sky-500 hover:underline bg-transparent border-0 p-0 cursor-pointer"
+            class="text-[11px] font-semibold text-sky-500 hover:underline bg-transparent border-0 px-2.5 py-1.5 -mr-1 cursor-pointer"
           >
             ข้าม →
           </button>
@@ -1109,7 +1120,7 @@
   <!-- 6. IN-CINEMA TELEMETRY & QUICK CONTROLS HUD -->
   <header
     id="cinemaHud"
-    class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 pointer-events-none"
+    class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 pointer-events-none"
   >
     <!-- Left Readouts: FPS (Click for GPU HUD), Active Layer/Lens & Altitude -->
     <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
@@ -1180,7 +1191,7 @@
       <button
         id="btnSkipIntro"
         type="button"
-        class="h-8 px-3.5 rounded-full bg-slate-950/65 border border-white/25 text-white text-xs font-semibold hover:bg-white hover:text-slate-950 transition"
+        class="h-9 px-4 rounded-full bg-slate-950/65 border border-white/25 text-white text-xs font-semibold hover:bg-white hover:text-slate-950 transition cursor-pointer"
       >
         <span id="skipIntroLabel">ข้าม</span>
       </button>
@@ -1260,21 +1271,6 @@
   >
     <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
       <span class="text-sky-300 font-semibold tracking-wider uppercase">WEBGPU PERF HUD</span>
-      <button
-        id="btnClosePerfHud"
-        type="button"
-        class="w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-[10px]"
-      >
-        ✕
-      </button>
-    </div>
-    <div id="gpuPerfHudBody" class="space-y-1 leading-relaxed">Initializing telemetry...</div>
-  </aside>
-
-  <!-- 11. INLINE TOAST & FATAL PRE-BOOT ERROR BOUNDARY -->
-  <div id="toastBox" role="status" aria-live="polite"></div>
-  <div id="engineFatalNotice" class="hidden"></div>
-
   <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:52) -->
   <script>
     (function () {
@@ -1292,8 +1288,23 @@
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERR_SHOWN = false;
+      window.__COERJ_PENDING_SKIP = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
+
+      // Capture early Skip tap on GO page even before main.js finishes initializing
+      try {
+        var earlyGateSkip = document.getElementById('btnGateSkip');
+        if (earlyGateSkip) {
+          earlyGateSkip.addEventListener('click', function () {
+            if (!window.__COERJ_MAIN_BOOTED) {
+              window.__COERJ_PENDING_SKIP = true;
+              var st = document.getElementById('gateStatusText');
+              if (st) st.textContent = 'กำลังข้ามไปยังหน้าหลัก 3 มิติ...';
+            }
+          });
+        }
+      } catch (_) {}
 
       // Cloudflare Worker KV Persistent Visitor Counter Endpoint (ORGAN_CLOUD_VISITORS)
       window.__COERJ_VISITOR_API =
