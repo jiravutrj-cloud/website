@@ -2303,6 +2303,15 @@ function bindRuntimeEvents() {
   if (domCache.portalIpModal) {
     domCache.portalIpModal.addEventListener('click', (ev) => {
       if (ev.target === domCache.portalIpModal) closeIpCreditsModal();
+    });
+  }
+  if (domCache.fpsReadout) {
+    domCache.fpsReadout.addEventListener('click', () => togglePerfHud());
+  }
+  if (domCache.btnClosePerfHud) {
+    domCache.btnClosePerfHud.addEventListener('click', () => togglePerfHud(false));
+  }
+
   // Re-acquire Screen Wake Lock if viewer returns to tab mid-cinema
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && isCinemaActivelyPlaying()) {
