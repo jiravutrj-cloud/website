@@ -665,6 +665,13 @@ function createTslGlbEarthSurfaceMaterial({
     mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.18));
     return { mat, isTsl: true };
   } catch (_) {
+    return {
+      mat: new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.72, metalness: 0.08 }),
+      isTsl: false
+    };
+  }
+}
+
 function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis, isEco = false }) {
   try {
     const pUv = uv();
@@ -1709,7 +1716,7 @@ function buildGlbBuildingSnowCap(wrapper, clone, snowSkirtMat, localGroundY = 0.
   return snowGrp;
 }
 
-function buildStationWalkwayToOgs(snowMat, snowSkirtMat, isEco = false) {
+function buildOgsSnowDrifts(snowSkirtMat) {
   const grp = new THREE.Group();
   grp.userData.noSnow = true;
   const skirt = createSeamlessSnowSkirt({
@@ -1840,7 +1847,7 @@ function buildFallbackStationBuilding(snowMat, snowSkirtMat) {
   return grp;
 }
 
-function buildStationWalkwayToOgs(snowMat, snowSkirtMat) {
+function buildStationWalkwayToOgs(snowMat, snowSkirtMat, isEco = false) {
   const grp = new THREE.Group();
 
   // Bright pearl-white insulated architectural cladding harmonized with the OGS dome
