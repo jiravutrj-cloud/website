@@ -38,21 +38,21 @@ function resolveBgmUrl() {
   return DEFAULT_BGM_URL;
 }
 
-// 1989 Opening Prologue Narration (Paper Airplane over Everest — Silky Poetic Warmth)
+// 1989 Opening Prologue Narration (Paper Airplane over Everest — Clean Single Read)
 const PROLOGUE_VOICE = {
   th: {
-    id: 'prologue_1989_v3_keynote',
+    id: 'prologue_1989_v4_clean',
     file: '',
-    text: 'หลายปีมาแล้ว ตั้งแต่ปี หนึ่งพันเก้าร้อยแปดสิบเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจ และปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
+    text: 'หลายปีมาแล้ว ตั้งแต่ปี หนึ่งพันเก้าร้อยแปดสิบเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันได้เป็นแห่งแรกของประเทศไทย',
     style:
-      'World-class Apple Keynote opening film narrator, silky warm graceful Thai female voice, smooth melodious tone, intimate close-mic studio clarity, unhurried poetic cadence'
+      'Warm clear Thai female documentary narrator, gentle natural cadence, smooth single reading'
   },
   en: {
-    id: 'prologue_1989_v3_keynote',
+    id: 'prologue_1989_v4_clean',
     file: '',
     text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
     style:
-      'World-class Apple Keynote opening film narrator, silky warm graceful female voice, smooth melodious tone, intimate close-mic studio clarity, unhurried poetic cadence'
+      'Warm clear female documentary narrator, gentle natural cadence, smooth single reading'
   }
 };
 
@@ -323,6 +323,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let voiceAudioEl = null;
   let voiceToken = 0;
   let voiceUnlocked = false;
+  let prologueStarting = false;
   let prologuePlaying = false;
   let activeVoicePhase = 'idle'; // 'idle' | 'prologue' | 'unified'
   let activeMixPreset = 'alpine_prologue';
@@ -333,6 +334,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let lastUnifiedMappedFrac = 0.0;
 
   const audioCache = Object.create(null);
+  const inFlightVoice = Object.create(null);
   const crossfadeTimers = [];
 
   // Master Continuous Cinema BGM Audio Element
@@ -346,6 +348,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   try {
     voiceAudioEl = new Audio();
     voiceAudioEl.playsInline = true;
+    voiceAudioEl.loop = false;
   } catch (_) {
     voiceAudioEl = null;
   }
@@ -794,7 +797,9 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     if (!voiceUnlocked && voiceAudioEl) {
       voiceUnlocked = true;
+      const unlockTok = voiceToken;
       try {
+        voiceAudioEl.loop = false;
         voiceAudioEl.muted = true;
         if (ENGINE_CONFIG && ENGINE_CONFIG.SILENT_WAV) {
           voiceAudioEl.src = ENGINE_CONFIG.SILENT_WAV;
@@ -802,13 +807,20 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         const vp = voiceAudioEl.play();
         if (vp && typeof vp.then === 'function') {
           vp.then(() => {
-            try {
-              voiceAudioEl.pause();
-              voiceAudioEl.currentTime = 0;
-            } catch (_) {}
-            voiceAudioEl.muted = false;
+            // Only pause/reset if no real narration has already taken over voiceAudioEl!
+            const stillSilent =
+              voiceToken === unlockTok &&
+              ENGINE_CONFIG &&
+              voiceAudioEl.src === ENGINE_CONFIG.SILENT_WAV;
+            if (stillSilent) {
+              try {
+                voiceAudioEl.pause();
+                voiceAudioEl.currentTime = 0;
+              } catch (_) {}
+              voiceAudioEl.muted = false;
+            }
           }).catch(() => {
-            voiceAudioEl.muted = false;
+            if (voiceToken === unlockTok) voiceAudioEl.muted = false;
           });
         } else {
           voiceAudioEl.muted = false;
@@ -1055,15 +1067,97 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     const spokenText = normalizeTtsPronunciation(seg.text || '', state.lang);
     const key = seg.file || `tts_${state.lang}_${seg.id || spokenText.slice(0, 56)}`;
     if (audioCache[key]) return audioCache[key];
+    if (inFlightVoice[key]) return inFlightVoice[key];
 
-    if (seg.file && window.__COERJ_IS_REAL_HOST) {
-      const localUrl = await tryFetchStaticAudio(
-        `./audio/${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER || '1'}`
-      );
-      if (localUrl) {
-        audioCache[key] = localUrl;
-        return localUrl;
+    const work = (async () => {
+      if (seg.file && window.__COERJ_IS_REAL_HOST) {
+        const localUrl = await tryFetchStaticAudio(
+          `./audio/${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER || '1'}`
+        );
+        if (localUrl) {
+          audioCache[key] = localUrl;
+          return localUrl;
+        }
       }
+
+      if (seg.file && ENGINE_CONFIG && ENGINE_CONFIG.REMOTE_AUDIO_BASE) {
+        const cdnUrl = await tryFetchStaticAudio(
+          `${ENGINE_CONFIG.REMOTE_AUDIO_BASE}${encodeURIComponent(seg.file)}?v=${ENGINE_CONFIG.AUDIO_VER || '1'}`
+        );
+        if (cdnUrl) {
+          audioCache[key] = cdnUrl;
+          return cdnUrl;
+        }
+      }
+
+      if (!spokenText || !ENGINE_CONFIG || !ENGINE_CONFIG.WORKER_URL) return '';
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
+        try {
+          const res = await fetch(ENGINE_CONFIG.WORKER_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'callGeminiTTS',
+              text: spokenText,
+              style: seg.style || '',
+              voiceName: 'Sulafat',
+              bypassCache: false
+            }),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+
+          if (res.ok) {
+            const data = JSON.parse((await res.text()) || '{}');
+            const b64 = (data.inlineData && data.inlineData.data) || data.audioBase64 || '';
+            if (b64) {
+              const mimeStr = String((data.inlineData && data.inlineData.mimeType) || '');
+              const srMatch = mimeStr.match(/rate=(\d+)/i);
+              const sr = srMatch && srMatch[1] ? parseInt(srMatch[1], 10) || 24000 : 24000;
+              const wavUrl = pcmBase64ToWavUrl(b64, sr);
+              if (wavUrl) {
+                audioCache[key] = wavUrl;
+                return wavUrl;
+              }
+            }
+          }
+        } catch (_) {
+        } finally {
+          if (tm) clearTimeout(tm);
+        }
+      }
+
+      return '';
+    })();
+
+    inFlightVoice[key] = work;
+    try {
+      return await work;
+    } finally {
+      delete inFlightVoice[key];
+    }
+  }
+
+  function prewarmWelcomeVoice() {
+    try {
+      const acts = state.lang === 'en' ? UNIFIED_VOICE_ACTS.en : UNIFIED_VOICE_ACTS.th;
+      if (Array.isArray(acts)) {
+        return Promise.allSettled(acts.map((seg) => fetchVoiceUrl(seg)));
+      }
+    } catch (_) {}
+    return Promise.resolve();
+  }
+
+  function prewarmPrologueVoice() {
+    try {
+      const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
+      if (seg) return fetchVoiceUrl(seg).catch(() => '');
+    } catch (_) {}
+    return Promise.resolve('');
+  }
     }
 
     if (seg.file && ENGINE_CONFIG && ENGINE_CONFIG.REMOTE_AUDIO_BASE) {
@@ -1261,15 +1355,20 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       state.audioOn = true;
       startPrologueCinemaBed();
     }
-    // Guard against accidental double-playback of the 1989 opening line
-    if (prologuePlaying && activeVoicePhase === 'prologue' && voiceAudioEl && !voiceAudioEl.paused) {
+    // Strict guard against accidental double-playback or concurrent starts of the 1989 opening line
+    if (
+      prologueStarting ||
+      (prologuePlaying && activeVoicePhase === 'prologue' && voiceAudioEl && !voiceAudioEl.paused)
+    ) {
       return 'playing';
     }
+    prologueStarting = true;
     const myTok = ++voiceToken;
     const seg = state.lang === 'en' ? PROLOGUE_VOICE.en : PROLOGUE_VOICE.th;
 
     if (voiceAudioEl) {
       try {
+        voiceAudioEl.loop = false;
         voiceAudioEl.onended = null;
         voiceAudioEl.onerror = null;
         voiceAudioEl.pause();
@@ -1279,12 +1378,14 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     const url = await fetchVoiceUrl(seg);
     if (voiceToken !== myTok || !url || !voiceAudioEl) {
+      prologueStarting = false;
       return 'unavailable';
     }
 
     try {
       ensureVoiceProcessingGraph();
       applyVoiceActPreset('prologue');
+      voiceAudioEl.loop = false;
       voiceAudioEl.onended = null;
       voiceAudioEl.onerror = null;
       voiceAudioEl.muted = false;
@@ -1297,6 +1398,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
 
       if (voiceToken !== myTok) {
+        prologueStarting = false;
         try {
           voiceAudioEl.pause();
         } catch (_) {}
@@ -1304,6 +1406,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       }
 
       voiceUnlocked = true;
+      prologueStarting = false;
       prologuePlaying = true;
       unifiedSequenceActive = false;
       activeUnifiedAct = null;
@@ -1334,6 +1437,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       };
       return 'playing';
     } catch (_) {
+      prologueStarting = false;
       prologuePlaying = false;
       activeVoicePhase = 'idle';
       if (typeof onBlocked === 'function') onBlocked();
@@ -2000,6 +2104,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   function stopAllAudio(keepDrone = false) {
     clearCrossfadeTimers();
     voiceToken += 1;
+    prologueStarting = false;
     prologuePlaying = false;
     unifiedSequenceActive = false;
     activeUnifiedAct = null;
@@ -2201,12 +2306,22 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   function crossfadePrologueToOrbitalLaunch() {
     clearCrossfadeTimers();
     unlockAllAudioOnGesture();
+    voiceToken += 1;
+    prologueStarting = false;
     prologuePlaying = false;
     unifiedSequenceActive = false;
     activeUnifiedAct = null;
     activeVoicePhase = 'idle';
     state.voicePlaying = false;
     state.audioOn = true;
+    if (voiceAudioEl) {
+      try {
+        voiceAudioEl.onended = null;
+        voiceAudioEl.onerror = null;
+        voiceAudioEl.pause();
+        voiceAudioEl.currentTime = 0;
+      } catch (_) {}
+    }
     notifyChange();
 
     prewarmAllJourneyVoices();
