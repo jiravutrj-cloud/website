@@ -1058,20 +1058,17 @@ async function bootOrganCloudEngine() {
   // --------------------------------------------------------------------------
   // 4F. PHASE TRANSITION CONTROLLERS (GO GATE -> PROLOGUE -> ORBIT -> CINEMA -> PORTALS)
   // --------------------------------------------------------------------------
-  function hideOverlayVeils() {
-    if (dom.dayScrim) dom.dayScrim.style.opacity = '0';
-    if (dom.whiteoutOverlay) dom.whiteoutOverlay.style.opacity = '0';
-    if (dom.cutFlashOverlay) dom.cutFlashOverlay.style.opacity = '0';
-    if (dom.sceneFadeVeil) dom.sceneFadeVeil.style.opacity = '0';
-  }
-
-  function startExperienceFromGate() {
+  function startExperienceFromGate(forceReplay = false) {
     if (!state.assetsLoaded) {
       showToast(
         state.lang === 'en'
           ? 'Preparing WebGPU 3D Engine...'
           : 'กำลังเตรียมฉาก 3 มิติ WebGPU สักครู่นะคะ...'
       );
+      return;
+    }
+    // Prevent accidental double-tap / double-trigger from restarting the 1989 prologue voice twice
+    if (!forceReplay && state.phase !== 'pearl_gate') {
       return;
     }
 
