@@ -337,6 +337,10 @@ async function bootOrganCloudEngine() {
       import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`)
     ]);
   } catch (importErr) {
+    reportFatal('import:modules', importErr);
+    return;
+  }
+
   // Keep authoritative portal hrefs (website.html, https://learn.coerj.com/, conference.html)
   // while optionally inheriting accent colors from config.js
   const cfgPortals = Array.isArray(configMod.PORTALS)
