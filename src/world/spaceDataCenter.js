@@ -1830,42 +1830,102 @@ function buildFallbackStationBuilding(snowMat, snowSkirtMat) {
 
 function buildStationWalkwayToOgs(snowMat, snowSkirtMat) {
   const grp = new THREE.Group();
-  const steelMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.40,
-    metalness: 0.78
+
+  // Bright pearl-white insulated architectural cladding harmonized with the OGS dome
+  const claddingMat = new THREE.MeshStandardMaterial({
+    color: 0xeaf0f6,
+    roughness: 0.42,
+    metalness: 0.16,
+    envMapIntensity: 1.08
   });
-  const trimMat = new THREE.MeshStandardMaterial({
-    color: 0x64748b,
+  // Light anodized silver-grey aluminum frames, mullions & structural piers
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: 0x9fb0c4,
     roughness: 0.36,
-    metalness: 0.84
+    metalness: 0.48,
+    envMapIntensity: 1.15
   });
-  const stripMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+  // Recessed alpine double-glazed window band (named with 'glass' so snow skips it cleanly)
+  const windowGlassMat = new THREE.MeshStandardMaterial({
+    name: 'walkway_alpine_glass',
+    color: 0x203a58,
+    emissive: 0x3b6e9e,
+    emissiveIntensity: 0.24,
+    roughness: 0.12,
+    metalness: 0.68,
+    envMapIntensity: 1.35
+  });
+  const soffitTrimMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
+    roughness: 0.50,
+    metalness: 0.24,
+    envMapIntensity: 1.05
+  });
 
   const startPt = new THREE.Vector3(STATION_BUILDING_POS.x, 16.55, STATION_BUILDING_POS.z);
   const endPt = new THREE.Vector3(OGS_DOME_POS.x, 16.55, OGS_DOME_POS.z);
   const dirVec = new THREE.Vector3().subVectors(endPt, startPt);
   const fullDist = dirVec.length();
   const normDir = dirVec.clone().normalize();
-  const spanLen = Math.max(2.0, fullDist - 7.6);
+  const spanLen = Math.max(2.6, fullDist - 7.0);
   const midPt = new THREE.Vector3()
     .copy(startPt)
-    .addScaledVector(normDir, 3.8 + spanLen * 0.5);
+    .addScaledVector(normDir, 3.5 + spanLen * 0.5);
 
-  const corridor = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.85, spanLen), steelMat);
-  corridor.position.copy(midPt);
-  corridor.lookAt(endPt);
-  grp.add(corridor);
+  // Local-aligned skybridge assembly (+Z runs cleanly from Control Building -> OGS Dome)
+  const bridgeRig = new THREE.Group();
+  bridgeRig.position.copy(midPt);
+  bridgeRig.lookAt(endPt);
+  grp.add(bridgeRig);
 
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.08, spanLen * 0.88), stripMat);
-  strip.position.set(midPt.x, midPt.y + 0.72, midPt.z);
-  strip.lookAt(endPt.x, endPt.y + 0.72, endPt.z);
-  strip.userData.noSnow = true;
-  grp.add(strip);
+  // 1. White insulated lower knee-wall & floor deck
+  const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.72, spanLen), claddingMat);
+  lowerWall.position.set(0, -0.56, 0);
+  bridgeRig.add(lowerWall);
 
-  [0.35, 0.65].forEach((f, idx) => {
+  // 2. Structural light-grey underside beam soffit
+  const soffitBeam = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.18, spanLen * 0.98), soffitTrimMat);
+  soffitBeam.position.set(0, -0.98, 0);
+  bridgeRig.add(soffitBeam);
+
+  // 3. Recessed architectural glass window gallery spanning both flanks
+  const windowBand = new THREE.Mesh(
+    new THREE.BoxGeometry(1.52, 0.80, spanLen - 0.14),
+    windowGlassMat
+  );
+  windowBand.position.set(0, 0.20, 0);
+  windowBand.userData.noSnow = true;
+  bridgeRig.add(windowBand);
+
+  // 4. White insulated upper roof fascia & subtle cornice overhang
+  const upperFascia = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.34, spanLen), claddingMat);
+  upperFascia.position.set(0, 0.77, 0);
+  bridgeRig.add(upperFascia);
+
+  // 5. Crisp silver-grey horizontal window sills (top & bottom of glass ribbon)
+  const lowerSill = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.075, spanLen), frameMat);
+  lowerSill.position.set(0, -0.20, 0);
+  bridgeRig.add(lowerSill);
+
+  const upperSill = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.075, spanLen), frameMat);
+  upperSill.position.set(0, 0.60, 0);
+  bridgeRig.add(upperSill);
+
+  // 6. Vertical structural mullions framing the glass bays (matches OGS vertical panel rhythm)
+  const bayCount = Math.max(4, Math.round(spanLen / 1.35));
+  const mullionGeo = new THREE.BoxGeometry(1.72, 1.88, 0.10);
+  for (let i = 0; i <= bayCount; i++) {
+    const frac = i / bayCount;
+    const zPos = (frac - 0.5) * (spanLen - 0.18);
+    const mullion = new THREE.Mesh(mullionGeo, frameMat);
+    mullion.position.set(0, 0.0, zPos);
+    bridgeRig.add(mullion);
+  }
+
+  // 7. Light-grey paired support piers anchored cleanly into snow collars
+  [0.34, 0.66].forEach((f, idx) => {
     const pierPos = new THREE.Vector3().lerpVectors(startPt, endPt, f);
-    const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 2.25, 8), trimMat);
+    const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.25, 2.25, 10), frameMat);
     pier.position.set(pierPos.x, 15.15, pierPos.z);
     grp.add(pier);
 
@@ -1888,15 +1948,16 @@ function buildStationWalkwayToOgs(snowMat, snowSkirtMat) {
   });
 
   if (snowMat) {
-    const walkwaySnowCap = createSnowSlabBlanket(1.78, 0.36, spanLen * 0.98, 3.4, snowMat);
-    walkwaySnowCap.position.set(midPt.x, midPt.y + 0.96, midPt.z);
-    walkwaySnowCap.lookAt(endPt.x, endPt.y + 0.96, endPt.z);
-    grp.add(walkwaySnowCap);
+    const walkwaySnowCap = createSnowSlabBlanket(1.88, 0.34, spanLen * 0.98, 3.4, snowMat);
+    walkwaySnowCap.position.set(0, 1.02, 0);
+    bridgeRig.add(walkwaySnowCap);
 
     applyAlpineSnowToObject(grp, {
-      snowAmount: 0.16,
+      snowAmount: 0.12,
       snowBaseY: 14.42,
-      baseDriftHeight: 1.4
+      baseDriftHeight: 0.72,
+      baseSnowStrength: 0.36,
+      snowEmissiveScale: 0.20
     });
   }
 
