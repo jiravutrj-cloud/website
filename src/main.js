@@ -317,7 +317,10 @@ async function bootOrganCloud() {
   // Detect GPU performance tier
   let tierInfo = null;
   try {
-    tierInfo = await detectDevicePerformanceTier();
+    tierInfo = await Promise.race([
+      detectDevicePerformanceTier(),
+      new Promise((resolve) => setTimeout(() => resolve(null), 2500))
+    ]);
     state.deviceTierInfo = tierInfo;
     const urlParams = new URLSearchParams(window.location.search || '');
     const qTier = (urlParams.get('tier') || '').toLowerCase();
