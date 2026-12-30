@@ -706,6 +706,8 @@ async function bootOrganCloudEngine() {
     dummyLookObj: engine.dummyLookObj,
     getViewportAspect: engine.getViewportAspect,
     getResponsiveFov: engine.getResponsiveFov,
+    state
+  });
   const aeroDrone = createAeroDrone({ scene: engine.scene, state });
   const everestWorld = createEverestWorld({
     scene: engine.scene,
