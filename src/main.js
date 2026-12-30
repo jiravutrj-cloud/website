@@ -6,9 +6,9 @@
  *
  * Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:32 (?v=20261230-0856 — Cache-Busted for TSL Fresnel
- *           Cold-Gas RCS, Hero EVA Framing & Micro-LED Headlamps + Screen
- *           Wake Lock + Cloudflare KV Visitor Counter + AAA Pre-Load Lock)
+ * Build   : BUILD 20:33 (?v=20261230-0920 — Clean Exosphere Handoff, Hard
+ *           Sci-Fi IMAX Space Contrast, Ground Satellite Pier Shadows &
+ *           Tight Micro-RCS Plumes + Screen Wake Lock + Cloudflare KV)
  * ============================================================================
  */
 
@@ -17,7 +17,7 @@ if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
-const BUILD_TAG = 'BUILD 20:32';
+const BUILD_TAG = 'BUILD 20:33';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -27,7 +27,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-0856${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-0920${_urlModuleBust}`;
 
 // ============================================================================
 // 1. SAFE DOM HELPERS, PORTAL DEFINITIONS & BILINGUAL CINEMA SUBTITLES
