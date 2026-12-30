@@ -6,7 +6,23 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:44 (?v=20261230-1630 — Sequential 3-Hop OISL Laser Routing
+ * Build   : BUILD 20:45 (?v=20261230-2005 — Fresh Cache-Bust for Sequential
+ *           3-Hop OISL Laser Routing & Clean Single MODULE_CACHE_VER)
+ * ============================================================================
+ */
+
+const BUILD_TAG = 'BUILD 20:45';
+const _urlModuleBust = (() => {
+  try {
+    const sp = new URLSearchParams(window.location.search || '');
+    const cb = sp.get('_cb') || sp.get('v') || '';
+    return cb ? `&cb=${encodeURIComponent(cb)}` : '';
+  } catch (_) {
+    return '';
+  }
+})();
+const MODULE_CACHE_VER = `?v=20261230-2005${_urlModuleBust}`;
+
  *           & Decoupled Orbital Voice Trigger for Zero-Stutter TDRS Contact)
  * ============================================================================
  */
