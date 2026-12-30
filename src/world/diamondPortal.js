@@ -279,22 +279,23 @@ function evalImaxJewelryStudioTSL(dirIn, uTime) {
   const rx = d.x.mul(ct).sub(d.z.mul(st));
   const rz = d.x.mul(st).add(d.z.mul(ct));
 
-  // Crisp studio softbox light panels separated by true dark negative-fill flags
-  const panelA = smoothstep(0.68, 0.92, abs(sin(rx.mul(2.9).add(d.y.mul(1.85)))));
-  const panelB = smoothstep(0.74, 0.95, abs(cos(d.y.mul(3.4).sub(rz.mul(2.65)))));
-  const microRibs = smoothstep(0.84, 0.98, abs(sin(rx.mul(7.5).sub(d.y.mul(5.2)))));
+  // Tight razor-sharp studio softboxes separated by deep obsidian negative-fill flags
+  // (Prevents flat white washout when the diamond Table faces straight at camera!)
+  const panelA = smoothstep(0.79, 0.96, abs(sin(rx.mul(3.4).add(d.y.mul(2.2)))));
+  const panelB = smoothstep(0.82, 0.97, abs(cos(d.y.mul(4.1).sub(rz.mul(3.1)))));
+  const microRibs = smoothstep(0.88, 0.99, abs(sin(rx.mul(8.6).sub(d.y.mul(6.4)))));
 
-  // High-intensity macro jewelry key lamps (crisp pure white + subtle cool ice rim)
-  const keyLamp = pow(max(float(0.0001), dot(d, normalize(vec3(0.58, 0.72, 0.38)))), float(28.0)).mul(3.4);
-  const fillLamp = pow(max(float(0.0001), dot(d, normalize(vec3(-0.74, 0.38, 0.55)))), float(34.0)).mul(2.5);
-  const topRim = pow(max(float(0.0001), dot(d, normalize(vec3(0.08, 0.94, 0.33)))), float(24.0)).mul(2.1);
-  const backKick = pow(max(float(0.0001), dot(d, normalize(vec3(0.32, -0.52, -0.79)))), float(22.0)).mul(1.9);
+  // Pinpoint macro jewelry studio lamps (high exponent -> crisp facet fire, zero milky table)
+  const keyLamp = pow(max(float(0.0001), dot(d, normalize(vec3(0.58, 0.72, 0.38)))), float(46.0)).mul(2.4);
+  const fillLamp = pow(max(float(0.0001), dot(d, normalize(vec3(-0.74, 0.38, 0.55)))), float(52.0)).mul(1.8);
+  const topRim = pow(max(float(0.0001), dot(d, normalize(vec3(0.08, 0.94, 0.33)))), float(38.0)).mul(1.5);
+  const backKick = pow(max(float(0.0001), dot(d, normalize(vec3(0.32, -0.52, -0.79)))), float(32.0)).mul(1.4);
 
   // Deep obsidian-sapphire studio base gives authentic dark facet contrast ("Arrows & Hearts")
-  const obsidianBase = vec3(0.012, 0.026, 0.062);
-  const softboxWhite = vec3(0.95, 0.98, 1.04)
-    .mul(panelA.mul(0.82).add(panelB.mul(0.64)).add(microRibs.mul(0.42)));
-  const hotSpecs = vec3(1.02, 1.03, 1.08).mul(keyLamp.add(fillLamp).add(topRim).add(backKick));
+  const obsidianBase = vec3(0.015, 0.032, 0.072);
+  const softboxWhite = vec3(0.92, 0.96, 1.03)
+    .mul(panelA.mul(0.76).add(panelB.mul(0.56)).add(microRibs.mul(0.46)));
+  const hotSpecs = vec3(1.00, 1.02, 1.06).mul(keyLamp.add(fillLamp).add(topRim).add(backKick));
 
   return obsidianBase.add(softboxWhite).add(hotSpecs);
 }
@@ -347,17 +348,17 @@ function createTslImaxDiamondInnerMaterial({ uTime, uImpactFlash, uAwaken, uAcce
       .mul(uImpactFlash)
       .mul(float(0.55).add(depthRim.mul(1.45)));
 
-    const awakenGain = float(0.52).add(uAwaken.mul(0.58));
+    const awakenGain = float(0.48).add(uAwaken.mul(0.44));
     const finalCol = internalCrystal
-      .mul(awakenGain.add(uImpactFlash.mul(0.65)))
-      .add(uAccentCol.mul(depthRim).mul(0.11).mul(uAwaken))
+      .mul(awakenGain.add(uImpactFlash.mul(0.50)))
+      .add(uAccentCol.mul(depthRim).mul(0.10).mul(uAwaken))
       .add(impactCaustic);
 
     const luma = dot(internalCrystal, vec3(0.299, 0.587, 0.114));
-    // Higher clarity transparency in low-luma center -> deep crystal depth!
+    // Deep optical clarity so dark obsidian arrows & bright pavilion facets stand out sharply!
     const alpha = clamp(
-      float(0.24).add(depthRim.mul(0.36)).add(clamp(luma.mul(0.38), 0.0, 0.42)).add(uImpactFlash.mul(0.20)),
-      0.22,
+      float(0.30).add(depthRim.mul(0.34)).add(clamp(luma.mul(0.42), 0.0, 0.44)).add(uImpactFlash.mul(0.18)),
+      0.28,
       0.92
     );
 
@@ -367,7 +368,7 @@ function createTslImaxDiamondInnerMaterial({ uTime, uImpactFlash, uAwaken, uAcce
       side: THREE.BackSide,
       fog: false
     });
-    mat.colorNode = clamp(finalCol, vec3(0.008), vec3(2.90));
+    mat.colorNode = clamp(finalCol, vec3(0.012), vec3(1.58));
     mat.opacityNode = alpha;
     return { mat, isTsl: true };
   } catch (_) {
@@ -419,9 +420,9 @@ function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAcce
     const lampA = normalize(vec3(0.62, 0.66, 0.42));
     const lampB = normalize(vec3(-0.68, 0.44, 0.58));
     const lampC = normalize(vec3(0.12, 0.88, 0.46));
-    const sparkA = pow(max(float(0.0001), dot(R_ext, lampA)), float(88.0)).mul(3.4);
-    const sparkB = pow(max(float(0.0001), dot(R_ext, lampB)), float(96.0)).mul(2.9);
-    const sparkC = pow(max(float(0.0001), dot(R_ext, lampC)), float(72.0)).mul(2.2);
+    const sparkA = pow(max(float(0.0001), dot(R_ext, lampA)), float(110.0)).mul(2.4);
+    const sparkB = pow(max(float(0.0001), dot(R_ext, lampB)), float(120.0)).mul(2.0);
+    const sparkC = pow(max(float(0.0001), dot(R_ext, lampC)), float(90.0)).mul(1.6);
 
     // Physically realistic micro-chromatic fire ONLY on peak grazing specular hits
     const prismShift = dot(N, vec3(4.2, 3.7, 2.9));
@@ -430,7 +431,8 @@ function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAcce
       float(0.96).add(sin(prismShift.add(2.094)).mul(0.12)),
       float(1.04).add(sin(prismShift.add(4.188)).mul(0.18))
     );
-    const diamondFire = microPrismTint.mul(sparkA.add(sparkB).add(sparkC));
+    const sparkTotal = sparkA.add(sparkB).add(sparkC);
+    const diamondFire = microPrismTint.mul(sparkTotal);
 
     // Laser-strike crystallization shimmer wave (cool pure optical white-ice)
     const distFromCenter = clamp(P.length().div(1.75), 0.0, 1.0);
@@ -438,30 +440,31 @@ function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAcce
       max(float(0.0001), float(1.0).sub(abs(distFromCenter.sub(float(1.0).sub(uImpactFlash))).mul(2.4))),
       float(2.2)
     );
-    const impactFire = vec3(0.92, 0.98, 1.24)
+    const impactFire = vec3(0.90, 0.96, 1.16)
       .mul(uImpactFlash)
-      .mul(float(0.58).add(fresnel.mul(1.45)).add(impactWave.mul(1.35)));
+      .mul(float(0.45).add(fresnel.mul(1.15)).add(impactWave.mul(1.10)));
 
     // Subtle D-color cool crystal whisper from active Portal (strictly 10% rim only)
     const accentWhisper = uAccentCol.mul(fresnel).mul(0.10).mul(uAwaken);
 
-    const awakenLift = float(0.62).add(uAwaken.mul(0.48));
+    // Keep front-facing Table reflections crisp & non-milky so internal dark/bright facets show 360°!
+    const tableCalm = float(0.36).add(fresnel.mul(0.84));
+    const awakenLift = float(0.55).add(uAwaken.mul(0.42));
     const baseCrystal = specRefl
+      .mul(tableCalm)
       .mul(awakenLift)
       .add(accentWhisper)
-      .add(diamondFire.mul(float(0.65).add(uAwaken.mul(0.55)).add(uImpactFlash.mul(1.25))))
+      .add(diamondFire.mul(float(0.58).add(uAwaken.mul(0.48)).add(uImpactFlash.mul(0.95))))
       .add(impactFire);
 
-    const specLuma = clamp(dot(specRefl, vec3(0.299, 0.587, 0.114)).mul(0.32), 0.0, 0.48);
-    // Transparent center table reveals the deep dark/bright internal pavilion facets behind it!
+    // Crystal-clear front Table center (0.06) reveals crisp interior pavilion facets when facing straight!
     const crystalAlpha = clamp(
-      float(0.14)
-        .add(fresnel.mul(0.76))
-        .add(specLuma)
-        .add(sparkA.add(sparkB).add(sparkC).mul(0.38))
-        .add(uImpactFlash.mul(0.18)),
-      0.14,
-      0.96
+      float(0.06)
+        .add(fresnel.mul(0.82))
+        .add(sparkTotal.mul(0.34))
+        .add(uImpactFlash.mul(0.16)),
+      0.06,
+      0.95
     );
 
     const mat = new THREE.MeshBasicNodeMaterial({
@@ -470,7 +473,7 @@ function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAcce
       side: THREE.FrontSide,
       fog: false
     });
-    mat.colorNode = clamp(baseCrystal, vec3(0.012), vec3(3.25));
+    mat.colorNode = clamp(baseCrystal, vec3(0.012), vec3(1.68));
     mat.opacityNode = crystalAlpha;
     return { mat, isTsl: true };
   } catch (_) {
@@ -499,9 +502,9 @@ function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAcce
 function buildSanctuaryOrbitalRings(uRingCol) {
   const group = new THREE.Group();
   const specs = [
-    { rad: 3.50, tube: 0.013, rx: 0.24, ry: 0.18, spd: 0.10 },
-    { rad: 4.18, tube: 0.010, rx: -0.32, ry: 0.44, spd: -0.08 },
-    { rad: 4.90, tube: 0.008, rx: 0.46, ry: -0.26, spd: 0.06 }
+    { rad: 2.96, tube: 0.012, rx: 0.24, ry: 0.18, spd: 0.10 },
+    { rad: 3.52, tube: 0.009, rx: -0.32, ry: 0.44, spd: -0.08 },
+    { rad: 4.12, tube: 0.007, rx: 0.46, ry: -0.26, spd: 0.06 }
   ];
 
   const rings = specs.map((sp) => {
@@ -584,22 +587,11 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   const heartRig = new THREE.Group();
   rootGroup.add(heartRig);
 
-  const DIAMOND_SCALE = 1.66;
+  // Sculpted 1.44 scale keeps the Diamond Heart large & regal while clearing the 3-Portal Rail cleanly!
+  const DIAMOND_SCALE = 1.44;
   const diamondGeo = createImaxDiamondHeartGeometry(DIAMOND_SCALE);
 
-  // Pass 0: Inner Micro-Pavilion Optical Core (deepens multi-bounce crystal realism on 360° turn)
-  const innerCoreBundle = createTslImaxDiamondInnerMaterial({
-    uTime,
-    uImpactFlash,
-    uAwaken,
-    uAccentCol
-  });
-  const diamondCoreMesh = new THREE.Mesh(diamondGeo, innerCoreBundle.mat);
-  diamondCoreMesh.scale.setScalar(0.968);
-  diamondCoreMesh.renderOrder = 2;
-  heartRig.add(diamondCoreMesh);
-
-  // Pass 1: BackSide Pavilion Total Internal Reflection Shell
+  // Clean Dual-Pass Optical Architecture (BackSide Pavilion + FrontSide Crown — ZERO triple-layer whiteout!)
   const innerBundle = createTslImaxDiamondInnerMaterial({
     uTime,
     uImpactFlash,
@@ -793,7 +785,8 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     uAwaken.value = awaken;
 
     const isPortrait = aspect < 0.95;
-    const portalLiftY = isPortrait ? 12.65 : 12.45;
+    // Lifted cleanly above the 01/02/03 Portal Rail (bottom tip clears rail with balanced breathing room!)
+    const portalLiftY = isPortrait ? 13.65 : 13.55;
     const curY = 14.2 * (1.0 - portalCarry) + portalLiftY * portalCarry;
     const curZ = Number.isFinite(safeDiamondZ) ? safeDiamondZ : -148.0;
 
@@ -855,7 +848,6 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
       scene.remove(rootGroup);
       scene.remove(heartLight);
       diamondGeo.dispose();
-      innerCoreBundle.mat.dispose();
       innerBundle.mat.dispose();
       outerBundle.mat.dispose();
       edgeGeo.dispose();
