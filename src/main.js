@@ -27,7 +27,6 @@ const _urlModuleBust = (() => {
   }
 })();
 const MODULE_CACHE_VER = `?v=20261230-0935${_urlModuleBust}`;
-const MODULE_CACHE_VER = `?v=20261230-0920${_urlModuleBust}`;
 
 // ============================================================================
 // 1. SAFE DOM HELPERS, PORTAL DEFINITIONS & BILINGUAL CINEMA SUBTITLES
@@ -809,6 +808,8 @@ async function bootOrganCloudEngine() {
         dom.portalIpModal.classList.add('hidden');
       });
     }
+  }
+
   let railSuppressClickUntil = 0;
 
   function renderPortalSelectorAndCard() {
