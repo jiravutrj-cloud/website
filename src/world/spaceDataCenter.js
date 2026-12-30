@@ -714,67 +714,60 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis, isEco 
       dayLit.mul(0.72).add(ndl.mul(0.28))
     );
     const mat = new THREE.MeshBasicNodeMaterial({
-      // Realistic Zero-G EVA Spacewalk float + Intimate Eye-Contact Gaze Lock:
-      //   • As camera glides close for Stage 5 eye-contact, drift calms serenely and
-      //     the astronaut's gold visor locks dead-on into the viewer's lens!
-      const liveCamPos = camera && camera.position ? camera.position : cameraPos;
-      const proxDist = liveCamPos
-        ? Math.hypot(
-            liveCamPos.x - ASTRONAUT_BASE_POS.x,
-            liveCamPos.y - (ASTRONAUT_BASE_POS.y + 2.3),
-            liveCamPos.z - ASTRONAUT_BASE_POS.z
-          )
-        : 40.0;
-      const eyeContactProx = smoother01((24.0 - proxDist) / 14.0);
-      const driftCalm = 1.0 - eyeContactProx * 0.68;
+      transparent: true,
+      depthWrite: false,
+      fog: false
+    });
+    mat.colorNode = cldCol;
+    mat.opacityNode = clamp(dens.mul(0.88).mul(uVis), 0.0, 0.90);
+    return { mat, isTsl: true };
+  } catch (_) {
+    return {
+      mat: new THREE.MeshBasicMaterial({
+        map: cloudTex,
+        color: 0xf1f5f9,
+        transparent: true,
+        opacity: 0.65,
+        depthWrite: false,
+        fog: false
+      }),
+      isTsl: false
+    };
+  }
+}
 
-      const astrX =
-        ASTRONAUT_BASE_POS.x + (Math.sin(t * 0.24) * 0.72 + Math.cos(t * 0.13) * 0.24) * driftCalm;
-      const astrY =
-        ASTRONAUT_BASE_POS.y + (Math.cos(t * 0.31) * 0.68 + Math.sin(t * 0.16) * 0.20) * driftCalm;
-      const astrZ =
-        ASTRONAUT_BASE_POS.z + Math.sin(t * 0.19 + 1.1) * 0.56 * driftCalm;
-      astronautPivot.position.set(astrX, astrY, astrZ);
+function buildImaxRayleighLimb(earthRadius, uSunDir, uVis, isMobile = false, isEco = false) {
+  const grp = new THREE.Group();
+  const segW = isEco ? 36 : isMobile ? 56 : 72;
+  const segH = isEco ? 24 : isMobile ? 36 : 48;
+  const layers = isEco
+    ? [{ scale: 1.024, isBack: true, powExp: 3.6, str: 0.95, col: [0.22, 0.62, 1.24] }]
+    : [
+        { scale: 1.014, isBack: false, powExp: 4.4, str: 0.85, col: [0.30, 0.76, 1.38] },
+        { scale: 1.044, isBack: true, powExp: 3.4, str: 0.92, col: [0.18, 0.56, 1.22] }
+      ];
 
-      let targetAstrYaw = ASTRONAUT_FACE_DC_YAW;
-      let targetAstrPitch = -0.14;
-      if (liveCamPos) {
-        const dxCam = liveCamPos.x - astrX;
-        const dyVisor = liveCamPos.y - (astrY + 2.25);
-        const dzCam = liveCamPos.z - astrZ;
-        const horizCam = Math.max(1.0, Math.hypot(dxCam, dzCam));
-        // Fade side-glance (+0.14 rad) smoothly to 0.00 rad for direct dead-center eye contact!
-        const glanceOffset = 0.14 * (1.0 - eyeContactProx);
-        targetAstrYaw = Math.atan2(dxCam, dzCam) + glanceOffset;
-        // Aim pitch straight from visor eye level into the camera lens
-        targetAstrPitch = Math.max(
-          -0.34,
-          Math.min(0.28, -Math.atan2(dyVisor, horizCam) * (0.72 + eyeContactProx * 0.24))
-        );
-      }
+  for (let i = 0; i < layers.length; i++) {
+    const l = layers[i];
+    let mat;
+    try {
+      const N = normalize(normalWorld);
+      const L = normalize(uSunDir);
+      const V = normalize(cameraPosition.sub(positionWorld));
+      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+      const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(l.powExp));
+      const dayLit = smoothstep(-0.22, 0.32, dot(N, L));
+      const limbCol = vec3(l.col[0], l.col[1], l.col[2]).mul(float(0.18).add(dayLit.mul(1.05)));
 
-      let turnActivity = 0.0;
-      if (!astrYawInit) {
-        astrSmoothYaw = targetAstrYaw;
-        astrSmoothPitch = targetAstrPitch;
-        astrYawInit = true;
-      } else {
-        let yawDelta = targetAstrYaw - astrSmoothYaw;
-        while (yawDelta > Math.PI) yawDelta -= Math.PI * 2.0;
-        while (yawDelta < -Math.PI) yawDelta += Math.PI * 2.0;
-        turnActivity = clamp01(Math.abs(yawDelta) * 1.8);
-        const gazeTrackRate = 3.0 + eyeContactProx * 2.4;
-        astrSmoothYaw += yawDelta * (1.0 - Math.exp(-safeDt * gazeTrackRate));
-        astrSmoothPitch +=
-          (targetAstrPitch - astrSmoothPitch) * (1.0 - Math.exp(-safeDt * (2.6 + eyeContactProx * 2.0)));
-      }
-
-      const poiseScale = 1.0 - eyeContactProx * 0.58;
-      astronautPivot.rotation.set(
-        astrSmoothPitch + Math.sin(t * 0.27) * 0.055 * poiseScale,
-        astrSmoothYaw + Math.sin(t * 0.17) * 0.050 * poiseScale,
-        (0.12 + Math.cos(t * 0.22 + 0.5) * 0.070) * poiseScale
-      );
+      mat = new THREE.MeshBasicNodeMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: l.isBack ? THREE.BackSide : THREE.FrontSide,
+        fog: false
+      });
+      mat.colorNode = limbCol;
+      mat.opacityNode = clamp(rim.mul(l.str).mul(float(0.22).add(dayLit.mul(0.82))).mul(uVis), 0.0, 0.88);
     } catch (_) {
       mat = new THREE.MeshBasicMaterial({
         color: 0x38bdf8,
@@ -4434,29 +4427,43 @@ export function createSpaceDataCenter({
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
       dcOpticalBooms.position.y = dcBobY;
       dcNavBeacons.update(t, fleetReveal);
-      // Realistic Zero-G EVA Spacewalk float:
-      //   • Keeps exact hero position while smoothly turning visor & front torso to face the camera
-      //   • Weighty 0g inertial damping + gentle microgravity roll & pitch float
+
+      // Realistic Zero-G EVA Spacewalk float + Intimate Eye-Contact Gaze Lock:
+      //   • As camera glides close for Stage 5 eye-contact, drift calms serenely and
+      //     the astronaut's gold visor locks dead-on into the viewer's lens!
+      const liveCamPos = camera && camera.position ? camera.position : cameraPos;
+      const proxDist = liveCamPos
+        ? Math.hypot(
+            liveCamPos.x - ASTRONAUT_BASE_POS.x,
+            liveCamPos.y - (ASTRONAUT_BASE_POS.y + 2.3),
+            liveCamPos.z - ASTRONAUT_BASE_POS.z
+          )
+        : 40.0;
+      const eyeContactProx = smoother01((24.0 - proxDist) / 14.0);
+      const driftCalm = 1.0 - eyeContactProx * 0.68;
+
       const astrX =
-        ASTRONAUT_BASE_POS.x + Math.sin(t * 0.24) * 0.72 + Math.cos(t * 0.13) * 0.24;
+        ASTRONAUT_BASE_POS.x + (Math.sin(t * 0.24) * 0.72 + Math.cos(t * 0.13) * 0.24) * driftCalm;
       const astrY =
-        ASTRONAUT_BASE_POS.y + Math.cos(t * 0.31) * 0.68 + Math.sin(t * 0.16) * 0.20;
+        ASTRONAUT_BASE_POS.y + (Math.cos(t * 0.31) * 0.68 + Math.sin(t * 0.16) * 0.20) * driftCalm;
       const astrZ =
-        ASTRONAUT_BASE_POS.z + Math.sin(t * 0.19 + 1.1) * 0.56;
+        ASTRONAUT_BASE_POS.z + Math.sin(t * 0.19 + 1.1) * 0.56 * driftCalm;
       astronautPivot.position.set(astrX, astrY, astrZ);
 
       let targetAstrYaw = ASTRONAUT_FACE_DC_YAW;
       let targetAstrPitch = -0.14;
-      const liveCamPos = camera && camera.position ? camera.position : cameraPos;
       if (liveCamPos) {
         const dxCam = liveCamPos.x - astrX;
-        const dyCam = liveCamPos.y - astrY;
+        const dyVisor = liveCamPos.y - (astrY + 2.25);
         const dzCam = liveCamPos.z - astrZ;
         const horizCam = Math.max(1.0, Math.hypot(dxCam, dzCam));
-        // Face directly into the camera lens with a subtle +0.14 rad (~8°) heroic sunlit-rim poise
-        targetAstrYaw = Math.atan2(dxCam, dzCam) + 0.14;
-        // Gentle upward gaze toward elevated camera lens (clamped for poised EVA silhouette)
-        targetAstrPitch = Math.max(-0.32, Math.min(0.24, -Math.atan2(dyCam, horizCam) * 0.72));
+        // Fade side-glance (+0.14 rad) smoothly to 0.00 rad for direct dead-center eye contact!
+        const glanceOffset = 0.14 * (1.0 - eyeContactProx);
+        targetAstrYaw = Math.atan2(dxCam, dzCam) + glanceOffset;
+        targetAstrPitch = Math.max(
+          -0.34,
+          Math.min(0.28, -Math.atan2(dyVisor, horizCam) * (0.72 + eyeContactProx * 0.24))
+        );
       }
 
       let turnActivity = 0.0;
@@ -4469,14 +4476,17 @@ export function createSpaceDataCenter({
         while (yawDelta > Math.PI) yawDelta -= Math.PI * 2.0;
         while (yawDelta < -Math.PI) yawDelta += Math.PI * 2.0;
         turnActivity = clamp01(Math.abs(yawDelta) * 1.8);
-        astrSmoothYaw += yawDelta * (1.0 - Math.exp(-safeDt * 3.0));
-        astrSmoothPitch += (targetAstrPitch - astrSmoothPitch) * (1.0 - Math.exp(-safeDt * 2.6));
+        const gazeTrackRate = 3.0 + eyeContactProx * 2.4;
+        astrSmoothYaw += yawDelta * (1.0 - Math.exp(-safeDt * gazeTrackRate));
+        astrSmoothPitch +=
+          (targetAstrPitch - astrSmoothPitch) * (1.0 - Math.exp(-safeDt * (2.6 + eyeContactProx * 2.0)));
       }
 
+      const poiseScale = 1.0 - eyeContactProx * 0.58;
       astronautPivot.rotation.set(
-        astrSmoothPitch + Math.sin(t * 0.27) * 0.055,
-        astrSmoothYaw + Math.sin(t * 0.17) * 0.050,
-        0.12 + Math.cos(t * 0.22 + 0.5) * 0.070
+        astrSmoothPitch + Math.sin(t * 0.27) * 0.055 * poiseScale,
+        astrSmoothYaw + Math.sin(t * 0.17) * 0.050 * poiseScale,
+        (0.12 + Math.cos(t * 0.22 + 0.5) * 0.070) * poiseScale
       );
 
       astrColdGasRcs.update(t, fleetReveal, turnActivity);
