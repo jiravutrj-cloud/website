@@ -58,8 +58,8 @@ import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
 // ============================================================================
 const OGS_DOME_POS = new THREE.Vector3(-2.5, 14.42, 121.0);
 const STATION_BUILDING_POS = new THREE.Vector3(-14.6, 14.28, 113.8);
-// Seated slightly deeper into the 14.42m terrace so all 4 concrete piers & ladder anchor solidly in snow
-const AO_PAT_LAB_POS = new THREE.Vector3(9.4, 13.92, 126.2);
+// Seated solidly into the 14.42m snow terrace so all 4 concrete piers & ladder rails anchor firmly
+const AO_PAT_LAB_POS = new THREE.Vector3(9.4, 13.78, 126.2);
 const USER_HUB_POS = new THREE.Vector3(-42.0, 5.42, 166.0);
 const OPT_EMITTER_POS = new THREE.Vector3(-2.5, 22.8, 121.0);
 
@@ -1530,6 +1530,7 @@ function applyAlpineSnowToObject(
     snowAmount = 0.08,
     snowBaseY = 14.42,
     baseDriftHeight = 2.15,
+    baseSnowStrength = 0.92,
     snowEmissiveScale = 0.45,
     intensity = 1.0,
     skipMatRegex = /glass|window|lens|mirror|light|glow|beacon|laser|emit|screen|display|solar/i
@@ -1595,8 +1596,13 @@ function applyAlpineSnowToObject(
         const e1 = Math.max(e0 + 0.16, 0.64 - snowAmount);
         const topSnow = smoothstep(float(e0), float(e1), topMetric);
 
-        const driftTop = float(snowBaseY + baseDriftHeight).add(driftN.mul(0.85));
-        const baseSnow = tslRevSmooth(float(snowBaseY - 0.12), driftTop, pw.y).mul(0.92);
+        const driftTop = float(snowBaseY + baseDriftHeight).add(
+          driftN.mul(baseSnowStrength > 0.01 ? 0.85 : 0.08)
+        );
+        const baseSnow =
+          baseSnowStrength > 0.01
+            ? tslRevSmooth(float(snowBaseY - 0.12), driftTop, pw.y).mul(float(baseSnowStrength))
+            : float(0.0);
 
         const rimeFace = max(float(0.0), dot(N, normalize(vec3(0.58, 0.12, 0.42))));
         const frostRime = smoothstep(
@@ -1901,14 +1907,14 @@ function buildSatelliteDishSnowSkirt(snowSkirtMat) {
   const grp = new THREE.Group();
   grp.userData.noSnow = true;
   const skirt = createSeamlessSnowSkirt({
-    innerRx: 2.05,
-    innerRz: 2.05,
-    outerRx: 6.40,
-    outerRz: 6.40,
-    maxHeight: 0.46,
+    innerRx: 2.35,
+    innerRz: 2.35,
+    outerRx: 5.80,
+    outerRz: 5.80,
+    maxHeight: 0.18,
     seed: 52.4,
     mat: snowSkirtMat,
-    yOffset: 0.50
+    yOffset: 0.64
   });
   grp.add(skirt);
   return grp;
@@ -1933,16 +1939,16 @@ function buildGroundStationSnowShadows(shadowTex) {
   const unitPlaneGeo = new THREE.PlaneGeometry(1.0, 1.0);
   unitPlaneGeo.rotateX(-Math.PI * 0.5);
 
-  // Cool glacial-cobalt alpine shadow palette (matches real sunlit snow shadows)
+  // ACESFilmic-calibrated deep glacial-cobalt alpine shadow palette (clearly legible on bright snow)
   const addShadowPatch = ({
     x,
-    y = 14.455,
+    y = 14.475,
     z,
     len,
     wid,
     offsetDist = 0.0,
-    opacity = 0.34,
-    colorHex = 0x334e73,
+    opacity = 0.48,
+    colorHex = 0x183154,
     rotY = shRotY
   }) => {
     const mat = new THREE.MeshBasicMaterial({
@@ -1952,8 +1958,8 @@ function buildGroundStationSnowShadows(shadowTex) {
       opacity,
       depthWrite: false,
       polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
       fog: false
     });
     const m = new THREE.Mesh(unitPlaneGeo, mat);
@@ -1972,8 +1978,8 @@ function buildGroundStationSnowShadows(shadowTex) {
     len: 12.6,
     wid: 12.6,
     offsetDist: 0.4,
-    opacity: 0.34,
-    colorHex: 0x2c4669
+    opacity: 0.52,
+    colorHex: 0x152b4a
   });
   addShadowPatch({
     x: OGS_DOME_POS.x,
@@ -1981,8 +1987,8 @@ function buildGroundStationSnowShadows(shadowTex) {
     len: 21.5,
     wid: 12.2,
     offsetDist: 6.2,
-    opacity: 0.25,
-    colorHex: 0x3d5c85
+    opacity: 0.36,
+    colorHex: 0x203c63
   });
 
   // 2. Operations Control Building (futuristic_building.glb) — Contact AO + cast shadow
@@ -1992,8 +1998,8 @@ function buildGroundStationSnowShadows(shadowTex) {
     len: 14.8,
     wid: 13.4,
     offsetDist: 0.5,
-    opacity: 0.36,
-    colorHex: 0x2a4366
+    opacity: 0.54,
+    colorHex: 0x142845
   });
   addShadowPatch({
     x: STATION_BUILDING_POS.x,
@@ -2001,8 +2007,8 @@ function buildGroundStationSnowShadows(shadowTex) {
     len: 24.0,
     wid: 13.6,
     offsetDist: 7.4,
-    opacity: 0.25,
-    colorHex: 0x3d5c85
+    opacity: 0.36,
+    colorHex: 0x203c63
   });
 
   // 3. Elevated Connecting Walkway Corridor — Soft ground strip shadow underneath
@@ -2018,70 +2024,80 @@ function buildGroundStationSnowShadows(shadowTex) {
     len: 8.6,
     wid: 3.4,
     offsetDist: 1.4,
-    opacity: 0.26,
-    colorHex: 0x314c70,
+    opacity: 0.42,
+    colorHex: 0x183052,
     rotY: walkAngle
   });
 
-  // 4. Ground Satellite Dish (satellite.glb) — Platform/Pier Contact AO + 4 Pier Anchors + Dish Cast Shadow
+  // 4. Ground Satellite Dish (satellite.glb) — Deep Under-Platform Shade + 4 Pier Footprints + Ladder + Dish Cast Shadow
   addShadowPatch({
     x: AO_PAT_LAB_POS.x,
     z: AO_PAT_LAB_POS.z,
-    len: 7.8,
-    wid: 7.8,
-    offsetDist: 0.45,
-    opacity: 0.38,
-    colorHex: 0x284062
+    len: 8.2,
+    wid: 8.2,
+    offsetDist: 0.65,
+    opacity: 0.58,
+    colorHex: 0x112440
   });
-  // Tight contact AO pools directly around the 4 concrete pier footprints & ladder footing
+  // Tight contact AO pools directly around the 4 concrete pier footprints
   const pierOffsets = [
-    [-1.45, -1.35],
-    [1.45, -1.35],
-    [-1.45, 1.35],
-    [1.45, 1.35]
+    [-1.48, -1.32],
+    [1.48, -1.32],
+    [-1.48, 1.32],
+    [1.48, 1.32]
   ];
   for (let i = 0; i < pierOffsets.length; i++) {
     addShadowPatch({
       x: AO_PAT_LAB_POS.x + pierOffsets[i][0],
       z: AO_PAT_LAB_POS.z + pierOffsets[i][1],
-      len: 2.35,
-      wid: 2.35,
-      offsetDist: 0.28,
-      opacity: 0.34,
-      colorHex: 0x223857
+      len: 2.55,
+      wid: 2.55,
+      offsetDist: 0.34,
+      opacity: 0.62,
+      colorHex: 0x0d1d36
     });
   }
+  // Dedicated contact AO pool anchoring the steel access ladder & side railings to the snow
+  addShadowPatch({
+    x: AO_PAT_LAB_POS.x - 2.35,
+    z: AO_PAT_LAB_POS.z + 1.45,
+    len: 2.40,
+    wid: 2.00,
+    offsetDist: 0.38,
+    opacity: 0.54,
+    colorHex: 0x122644
+  });
   // Directional cast shadow of the circular catwalk & giant parabolic dish on the snow
   addShadowPatch({
     x: AO_PAT_LAB_POS.x,
     z: AO_PAT_LAB_POS.z,
-    len: 17.5,
-    wid: 10.6,
-    offsetDist: 5.8,
-    opacity: 0.24,
-    colorHex: 0x3d5c85
+    len: 18.2,
+    wid: 11.0,
+    offsetDist: 5.9,
+    opacity: 0.40,
+    colorHex: 0x1e395e
   });
 
   // 5. Lower User Hub Dome — Contact AO + cast shadow
   addShadowPatch({
     x: USER_HUB_POS.x,
-    y: USER_HUB_POS.y + 0.04,
+    y: USER_HUB_POS.y + 0.055,
     z: USER_HUB_POS.z,
     len: 8.6,
     wid: 8.6,
     offsetDist: 0.4,
-    opacity: 0.32,
-    colorHex: 0x2c4669
+    opacity: 0.50,
+    colorHex: 0x152b4a
   });
   addShadowPatch({
     x: USER_HUB_POS.x,
-    y: USER_HUB_POS.y + 0.04,
+    y: USER_HUB_POS.y + 0.055,
     z: USER_HUB_POS.z,
     len: 13.8,
     wid: 8.2,
     offsetDist: 4.2,
-    opacity: 0.22,
-    colorHex: 0x3d5c85
+    opacity: 0.34,
+    colorHex: 0x203c63
   });
 
   return grp;
@@ -2602,9 +2618,9 @@ function buildAstronautColdGasRcs({
   const uRcsTime = uniform(0.0);
 
   // Sleek NASA SAFER cold-gas dispersion cones (narrow throat at y=0, soft vacuum taper at y=+1)
-  const outerConeGeo = new THREE.CylinderGeometry(0.24, 0.028, 1.0, 16, 1, true);
+  const outerConeGeo = new THREE.CylinderGeometry(0.16, 0.022, 1.0, 16, 1, true);
   outerConeGeo.translate(0.0, 0.5, 0.0);
-  const innerConeGeo = new THREE.CylinderGeometry(0.11, 0.016, 1.0, 12, 1, true);
+  const innerConeGeo = new THREE.CylinderGeometry(0.085, 0.014, 1.0, 12, 1, true);
   innerConeGeo.translate(0.0, 0.5, 0.0);
 
   const createFresnelVaporMat = ({ uOp, colVec, fresnelPow, isCore = false }) => {
@@ -2659,40 +2675,40 @@ function buildAstronautColdGasRcs({
       name: 'upperLeft',
       pos: new THREE.Vector3(0.172 * s, 0.205 * s, -0.135 * s),
       dir: new THREE.Vector3(0.92, 0.30, -0.16).normalize(),
-      plumeLen: 0.44 * s,
+      plumeLen: 0.28 * s,
       schedule: [
-        { start: 0.15, dur: 0.82 },
-        { start: 2.85, dur: 0.76 }
+        { start: 0.15, dur: 0.68 },
+        { start: 2.85, dur: 0.62 }
       ]
     },
     {
       name: 'upperRight',
       pos: new THREE.Vector3(-0.172 * s, 0.205 * s, -0.135 * s),
       dir: new THREE.Vector3(-0.92, 0.30, -0.16).normalize(),
-      plumeLen: 0.44 * s,
+      plumeLen: 0.28 * s,
       schedule: [
-        { start: 1.50, dur: 0.80 },
-        { start: 4.20, dur: 0.82 }
+        { start: 1.50, dur: 0.66 },
+        { start: 4.20, dur: 0.68 }
       ]
     },
     {
       name: 'lowerLeft',
       pos: new THREE.Vector3(0.164 * s, -0.025 * s, -0.135 * s),
       dir: new THREE.Vector3(0.93, -0.26, -0.16).normalize(),
-      plumeLen: 0.40 * s,
+      plumeLen: 0.25 * s,
       schedule: [
-        { start: 1.50, dur: 0.80 },
-        { start: 4.20, dur: 0.82 }
+        { start: 1.50, dur: 0.66 },
+        { start: 4.20, dur: 0.68 }
       ]
     },
     {
       name: 'lowerRight',
       pos: new THREE.Vector3(-0.164 * s, -0.025 * s, -0.135 * s),
       dir: new THREE.Vector3(-0.93, -0.26, -0.16).normalize(),
-      plumeLen: 0.40 * s,
+      plumeLen: 0.25 * s,
       schedule: [
-        { start: 0.15, dur: 0.82 },
-        { start: 2.85, dur: 0.76 }
+        { start: 0.15, dur: 0.68 },
+        { start: 2.85, dur: 0.62 }
       ]
     }
   ];
@@ -2851,22 +2867,23 @@ function buildAstronautColdGasRcs({
 
         for (let p = 0; p < nz.puffs.length; p++) {
           const pf = nz.puffs[p];
-          const localU = clamp01((u - pf.offsetPhase * 0.30) / 0.70);
+          const localU = clamp01((u - pf.offsetPhase * 0.26) / 0.74);
           if (localU <= 0.005 || localU >= 0.995) {
             pf.sp.scale.setScalar(0.0001);
             pf.mat.opacity = 0.0;
             continue;
           }
-          const dist = (0.14 + Math.pow(localU, 0.74) * 1.18) * nz.spec.plumeLen * boost;
-          const puffFade = Math.sin(localU * Math.PI) * (1.0 - localU * 0.50);
-          const puffSz = (0.28 + localU * 1.15) * (0.18 * s);
+          // Keep micro-vapor wisps tightly inside the expanding nitrogen cone (zero detached cotton balls!)
+          const dist = (0.08 + Math.pow(localU, 0.72) * 0.66) * nz.spec.plumeLen * boost;
+          const puffFade = Math.sin(localU * Math.PI) * (1.0 - localU * 0.62);
+          const puffSz = (0.14 + localU * 0.36) * (0.14 * s);
           pf.sp.position.set(
-            pf.jitterX * localU * 1.4,
+            pf.jitterX * localU * 0.55,
             dist,
-            pf.jitterZ * localU * 1.4
+            pf.jitterZ * localU * 0.55
           );
           pf.sp.scale.setScalar(puffSz);
-          pf.mat.opacity = clamp01(puffFade * 0.36 * vis);
+          pf.mat.opacity = clamp01(puffFade * 0.22 * vis);
         }
       }
     }
@@ -3332,8 +3349,8 @@ export function createSpaceDataCenter({
     isVacuumLink: false,
     entryPoint: returnAtmoEntryPt,
     impactLightPos: DATA_CENTER_TURRET,
-    impactLightScale: 0.34,
-    impactLightDistance: 28.0,
+    impactLightScale: 0.20,
+    impactLightDistance: 24.0,
     glowTex,
     flareTex,
     isMobile
@@ -3392,6 +3409,7 @@ export function createSpaceDataCenter({
     snowAmount = 0.12,
     snowBaseY = 14.42,
     baseDriftHeight = 2.15,
+    baseSnowStrength = 0.92,
     snowEmissiveScale = 0.45,
     addRoofSnowCap = false,
     snowLocalGroundY = 0.14
@@ -3643,7 +3661,7 @@ export function createSpaceDataCenter({
         mats.forEach((m) => {
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
           if (isAstronaut && typeof m.envMapIntensity === 'number') {
-            m.envMapIntensity = Math.max(m.envMapIntensity, 1.20);
+            m.envMapIntensity = Math.max(m.envMapIntensity, 1.05);
           }
           if (minEnvIntensity > 0.0 && typeof m.envMapIntensity === 'number') {
             m.envMapIntensity = Math.max(m.envMapIntensity, minEnvIntensity);
@@ -3657,6 +3675,7 @@ export function createSpaceDataCenter({
         snowAmount,
         snowBaseY,
         baseDriftHeight,
+        baseSnowStrength,
         snowEmissiveScale
       });
     }
@@ -3933,10 +3952,11 @@ export function createSpaceDataCenter({
               stripMergedGroundTris: true,
               minEnvIntensity: 1.28,
               applySnow: true,
-              snowAmount: 0.12,
+              snowAmount: 0.08,
               snowBaseY: 14.42,
-              baseDriftHeight: 0.56,
-              snowEmissiveScale: 0.22
+              baseDriftHeight: 0.0,
+              baseSnowStrength: 0.0,
+              snowEmissiveScale: 0.14
             })
           )
         );
