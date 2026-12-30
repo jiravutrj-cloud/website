@@ -6,20 +6,14 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:39 (?v=20261230-1350 — Complete Full Entrypoint:
- *           1. Dynamic Cache-Busted Module Loader + 2.5s GPU Detection Guard
- *           2. 1:1 Pointer-Captured Liquid Glass Controls (GO Orb, Quality
- *              Slider, Theme Switch, 3-Portal Rail & CTA Orb — Mouse & Touch)
- *           3. Exact 3-Portal Links (./website.html, https://learn.coerj.com/,
- *              ./conference.html [Program]) + Bidirectional ?view=cards Sync
- *           4. Zero-Repeat 1989 Prologue Voice Pre-Buffer & 3-Act Synced
- *              Bilingual Subtitles (TH / EN)
- *           5. Full 5-Phase WebGPU Cinema Loop -> Ultra-Smooth 360° IMAX
- *              High-Jewelry Diamond Heart Showcase)
+ * Build   : BUILD 20:40 (?v=20261230-1420 — Fix Portal Rail PointerCapture
+ *           Click Swallowing so 01 Main Website, 02 AI Skill Lab
+ *           (https://learn.coerj.com/) & 03 Program (./conference.html)
+ *           switch & navigate reliably via Click, Tap, Drag & Keyboard)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:39';
+const BUILD_TAG = 'BUILD 20:40';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -29,7 +23,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-1350${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1420${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -918,9 +912,20 @@ async function bootOrganCloudEngine() {
     let startX = 0;
     let maxTravel = 140;
     let curX = 0;
+    let suppressClickUntil = 0;
 
     ctaEl.setAttribute('draggable', 'false');
     ctaEl.addEventListener('dragstart', (ev) => ev.preventDefault());
+
+    const resetOrb = () => {
+      down = false;
+      dragged = false;
+      pid = null;
+      ctaEl.classList.remove('is-dragging');
+      if (orb) orb.classList.add('is-snapping');
+      ctaEl.style.setProperty('--cta-x', '0px');
+      ctaEl.style.setProperty('--cta-pct', '0.10');
+    };
 
     ctaEl.addEventListener('pointerdown', (ev) => {
       if (ev.button !== undefined && ev.button !== 0) return;
@@ -951,13 +956,16 @@ async function bootOrganCloudEngine() {
 
     const finish = (ev) => {
       if (!down || (ev && ev.pointerId !== pid)) return;
+      const wasDragged = dragged;
       down = false;
+      dragged = false;
       pid = null;
       ctaEl.classList.remove('is-dragging');
       if (orb) orb.classList.add('is-snapping');
 
       const pct = clamp01(curX / maxTravel);
-      if (!dragged || pct >= 0.48) {
+      if (!wasDragged || pct >= 0.45) {
+        suppressClickUntil = performance.now() + 400;
         ctaEl.style.setProperty('--cta-x', `${maxTravel.toFixed(1)}px`);
         ctaEl.style.setProperty('--cta-pct', '1');
         setTimeout(() => navigateToPortal(portal), 140);
@@ -968,10 +976,15 @@ async function bootOrganCloudEngine() {
     };
 
     ctaEl.addEventListener('pointerup', finish);
-    ctaEl.addEventListener('pointercancel', finish);
+    ctaEl.addEventListener('pointercancel', resetOrb);
     ctaEl.addEventListener('click', (ev) => {
-      // Navigation is handled cleanly by pointerup (prevents double-trigger after slide)
+      // Prevent duplicate trigger after pointerup slide/tap, while keeping keyboard Enter working
+      if (performance.now() < suppressClickUntil) {
+        ev.preventDefault();
+        return;
+      }
       ev.preventDefault();
+      navigateToPortal(portal);
     });
   }
 
@@ -994,35 +1007,7 @@ async function bootOrganCloudEngine() {
       </h2>
       <p class="text-xs sm:text-[13.5px] leading-relaxed m-0" style="color:var(--lg-text-secondary);">
         ${escapeHtml(isEn ? p.descEn : p.descTh)}
-      </p>
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <a
-          id="activePortalCtaLink"
-          href="${escapeHtml(href)}"
-          draggable="false"
-          class="liquid-cta-primary"
-          style="--cta-x:0px; --cta-pct:0.10;"
-        >
-          <span class="liquid-cta-wake" aria-hidden="true"></span>
-          <span class="lg-lens lg-refract-filter liquid-cta-orb is-snapping" aria-hidden="true">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14"></path>
-              <path d="m13 6 6 6-6 6"></path>
-            </svg>
-          </span>
-          <span class="relative z-[2]">${escapeHtml(isEn ? p.ctaEn : p.ctaTh)}</span>
-        </a>
-        <span class="text-[11px] opacity-75" style="color:var(--lg-text-secondary);">
-          ${escapeHtml(t.ctaHint)}
-        </span>
-      </div>
-    `;
-
-    const ctaEl = document.getElementById('activePortalCtaLink');
-    bindDraggablePortalCta(ctaEl, p);
-  }
-
-  // 1:1 Pointer-Captured Gliding 3-Tab Portal Rail
+  // 1:1 Pointer-Captured Gliding 3-Tab Portal Rail (Click, Tap & Drag Safe)
   function initDraggablePortalRail() {
     const rail = dom.portalRailWrap;
     if (!rail) return;
@@ -1034,6 +1019,17 @@ async function bootOrganCloudEngine() {
     let tabWidth = 120;
     let previewIdx = 0;
 
+    const getTabIndexFromClientX = (clientX) => {
+      const rect = rail.getBoundingClientRect();
+      const innerW = Math.max(1, rect.width - 8);
+      const relX = clientX - rect.left - 4;
+      const frac = relX / innerW;
+      return Math.max(
+        0,
+        Math.min(PORTALS_CATALOG.length - 1, Math.floor(frac * PORTALS_CATALOG.length))
+      );
+    };
+
     rail.addEventListener('pointerdown', (ev) => {
       if (ev.button !== undefined && ev.button !== 0) return;
       down = true;
@@ -1044,9 +1040,6 @@ async function bootOrganCloudEngine() {
       previewIdx = startIdx;
       const rect = rail.getBoundingClientRect();
       tabWidth = Math.max(40, (rect.width - 8) / PORTALS_CATALOG.length);
-      try {
-        rail.setPointerCapture(pid);
-      } catch (_) {}
     });
 
     rail.addEventListener('pointermove', (ev) => {
@@ -1055,6 +1048,10 @@ async function bootOrganCloudEngine() {
       if (!dragging && Math.abs(dx) > 6) {
         dragging = true;
         rail.classList.add('is-dragging');
+        // Capture pointer ONLY once drag threshold is crossed so normal clicks never get swallowed
+        try {
+          rail.setPointerCapture(pid);
+        } catch (_) {}
       }
       if (!dragging) return;
 
@@ -1084,14 +1081,30 @@ async function bootOrganCloudEngine() {
       pid = null;
       rail.classList.remove('is-dragging');
 
+      railSuppressClickUntil = performance.now() + 300;
       if (wasDragging) {
-        railSuppressClickUntil = performance.now() + 260;
         selectPortal(previewIdx);
+      } else if (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-portal-idx]') : null;
+        const tappedIdx = btn
+          ? parseInt(btn.getAttribute('data-portal-idx'), 10)
+          : getTabIndexFromClientX(ev.clientX);
+        selectPortal(Number.isFinite(tappedIdx) ? tappedIdx : state.activePortalIdx);
       }
     };
 
+    const cancel = () => {
+      if (!down) return;
+      down = false;
+      dragging = false;
+      pid = null;
+      rail.classList.remove('is-dragging');
+      rail.style.setProperty('--rail-drag-x', '0px');
+      selectPortal(state.activePortalIdx, true);
+    };
+
     rail.addEventListener('pointerup', finish);
-    rail.addEventListener('pointercancel', finish);
+    rail.addEventListener('pointercancel', cancel);
   }
 
   // Credits & CC-BY-4.0 Attribution Modal
@@ -1207,10 +1220,21 @@ async function bootOrganCloudEngine() {
       }
     };
 
+    const cancel = () => {
+      if (!down) return;
+      down = false;
+      dragged = false;
+      pid = null;
+      orb.classList.remove('is-dragging');
+      orb.classList.add('is-snapping');
+      orb.style.setProperty('--knob-x', '0px');
+      track.style.setProperty('--slide-pct', '0.08');
+    };
+
     track.addEventListener('pointerdown', begin);
     track.addEventListener('pointermove', move);
     track.addEventListener('pointerup', end);
-    track.addEventListener('pointercancel', end);
+    track.addEventListener('pointercancel', cancel);
   }
 
   function initDraggableQualitySlider() {
@@ -1317,8 +1341,17 @@ async function bootOrganCloudEngine() {
       }
     };
 
+    const cancel = () => {
+      if (!down) return;
+      down = false;
+      dragged = false;
+      pid = null;
+      sw.classList.remove('is-dragging');
+      sw.style.removeProperty('--theme-x');
+    };
+
     sw.addEventListener('pointerup', finish);
-    sw.addEventListener('pointercancel', finish);
+    sw.addEventListener('pointercancel', cancel);
   }
 
   // ============================================================================
