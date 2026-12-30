@@ -732,9 +732,14 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         uWarmGrade.mul(0.65)
       );
       // Cold steel-blue shadow tint strictly in orbital vacuum
-      const coldSpaceTint = vec3(0.93, 0.98, 1.06);
+      const coldSpaceTint = vec3(0.92, 0.97, 1.06);
       const actTint = mix(alpineTint, coldSpaceTint, uSpaceGrade);
       let graded = vibrant.mul(actTint);
+
+      // Hard Sci-Fi IMAX Deep-Black Contrast Toe strictly in orbital space (0% effect on Everest)
+      const spaceShadowToe = smoothstep(0.0, 0.34, luma);
+      const spaceContrastScale = mix(float(0.76), float(1.06), spaceShadowToe);
+      graded = graded.mul(mix(float(1.0), spaceContrastScale, uSpaceGrade));
 
       graded = graded.add(
         vec3(-0.006, 0.014, 0.020).mul(uAuroraGrade).mul(float(1.0).sub(clamp(luma, 0.0, 1.0)))
@@ -891,9 +896,9 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     tmpSunCol.lerp(cSunVacuum, spc * 0.98);
     tmpSunCol.lerp(cSunAurora, aur * 0.65);
     sunLight.color.copy(tmpSunCol);
-    // Hard Sci-Fi Single Hard Light Source in orbital vacuum (high intensity 3.55 vs deep shadows)
+    // Hard Sci-Fi Single Hard Sun in orbital vacuum (crisp sunlit highlights without blowing out white hulls)
     sunLight.intensity =
-      (1.85 + sunS * 0.35 + spc * 1.70) * (1.0 - dark * 0.56) + aur * 0.45;
+      (1.85 + sunS * 0.35 + spc * 1.35) * (1.0 - dark * 0.56) + aur * 0.45;
 
     tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
     tmpHemiSky.lerp(cHemiSkySpace, spc);
@@ -904,25 +909,28 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
     tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
     hemiLight.groundColor.copy(tmpHemiGnd);
-    // Drop ambient light near zero (~0.011) in space vacuum for pitch-black unlit spacecraft faces
+    // Drop ambient light near zero (~0.007) in space vacuum for true obsidian unlit spacecraft faces
     hemiLight.intensity =
-      (0.72 * (1.0 - spc * 0.985) + heat * 0.42) * (1.0 - dark * 0.40);
+      (0.72 * (1.0 - spc * 0.99) + heat * 0.42) * (1.0 - dark * 0.40);
 
     tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
     tmpFillCol.lerp(cFillPlasma, heat * 0.92);
     tmpFillCol.lerp(cFillAurora, aur * 0.75);
     fillLight.color.copy(tmpFillCol);
-    // Subtle directional blue Earthshine bounce strictly from planet below (preserves dark contrast)
+    // Restrained directional blue Earthshine rim strictly from below (keeps shadow sides rich & deep)
     fillLight.intensity =
-      0.52 * (1.0 - spc) + spc * 0.28 + heat * 1.45 + aur * 0.35;
+      0.52 * (1.0 - spc) + spc * 0.16 + heat * 1.45 + aur * 0.35;
 
-    // Dynamically dim IBL environment reflection in orbital vacuum (1.0 on Everest -> 0.24 in Space)
-    // Preserves sunlit alpine snow bounce under ground satellite dish while restoring Hard Sci-Fi
-    // deep metallic shadows on Space Data Center, solar wings & EVA astronaut in orbit
+    // Deeply dim IBL environment reflection in orbital vacuum (1.0 on Everest -> 0.10 in Space)
+    // Preserves bright alpine snow bounce on Mount Everest while restoring IMAX Hard Sci-Fi
+    // metallic depth & crisp terminator shadows on Space Data Center & EVA astronaut
     scene.environmentIntensity = Math.max(
-      0.18,
-      Math.min(1.0, 1.0 - spc * 0.76 - dark * 0.40 + aur * 0.12)
+      0.09,
+      Math.min(1.0, 1.0 - spc * 0.90 - dark * 0.36 + aur * 0.10)
     );
+
+    // Subtle IMAX orbital exposure trim (0.93 in space, 1.0 on Everest) works on ALL tiers including Mobile!
+    renderer.toneMappingExposure = 1.0 - spc * 0.07;
   }
 
   // --------------------------------------------------------------------------
@@ -996,16 +1004,17 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         const spc = Math.max(0.0, Math.min(1.0, spaceMode));
         uSpaceGrade.value = spc;
         const glareBoost = uSunGlare.value * uSunGlare.value;
-        // Selective HDR Bloom Threshold >= 1.20 in space -> strictly blooms HDR laser core & flares!
-        bloomPass.threshold.value = 1.18 + spc * 0.08 - darkFactor * 0.16 - glareBoost * 0.04;
+        // Raised Selective HDR Bloom Threshold (1.50 in space) -> ONLY HDR lasers & flares bloom,
+        // preventing sunlit white Space Data Center modules from blowing out into bright glare!
+        bloomPass.threshold.value = 1.30 + spc * 0.20 - darkFactor * 0.18 - glareBoost * 0.04;
         bloomPass.strength.value = Math.min(
-          0.74,
-          0.38 +
-            spc * 0.20 +
+          0.62,
+          0.34 +
+            spc * 0.14 +
             auroraEnv * 0.14 +
             darkFactor * 0.16 +
             uMacroDof.value * 0.06 +
-            glareBoost * 0.12
+            glareBoost * 0.10
         );
         const postRes = postProcessing.render();
         if (postRes && typeof postRes.catch === 'function') {
