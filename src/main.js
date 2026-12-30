@@ -1007,6 +1007,34 @@ async function bootOrganCloudEngine() {
       </h2>
       <p class="text-xs sm:text-[13.5px] leading-relaxed m-0" style="color:var(--lg-text-secondary);">
         ${escapeHtml(isEn ? p.descEn : p.descTh)}
+      </p>
+      <div class="pt-1.5 flex flex-wrap items-center justify-between gap-3">
+        <a
+          id="portalPrimaryCta"
+          href="${escapeHtml(href)}"
+          draggable="false"
+          class="liquid-cta-primary"
+          style="--cta-x:0px;--cta-pct:0.10;"
+        >
+          <span class="liquid-cta-wake" aria-hidden="true"></span>
+          <span class="lg-lens lg-refract-filter liquid-cta-orb is-snapping" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="M13 6l6 6-6 6"></path>
+            </svg>
+          </span>
+          <span class="relative z-[2]">${escapeHtml(isEn ? p.ctaEn : p.ctaTh)}</span>
+        </a>
+        <span class="font-mono-clean text-[10px] opacity-70" style="color:var(--lg-text-secondary);">
+          ${escapeHtml(t.ctaHint)}
+        </span>
+      </div>
+    `;
+
+    const ctaEl = document.getElementById('portalPrimaryCta');
+    bindDraggablePortalCta(ctaEl, p);
+  }
+
   // 1:1 Pointer-Captured Gliding 3-Tab Portal Rail (Click, Tap & Drag Safe)
   function initDraggablePortalRail() {
     const rail = dom.portalRailWrap;
