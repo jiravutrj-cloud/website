@@ -6,8 +6,8 @@
  *
  * Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:36 (?v=20261230-1025 — Connected Portal Links:
- *           AI Skill Lab -> learn.coerj.com & Card 03 Program -> conference.html)
+ * Build   : BUILD 20:37 (?v=20261230-1055 — Monumental Full-Size 360° Smooth
+ *           Spinning Diamond Heart with Zero Zoom-Out & Zero Heartbeat Pulse)
  * ============================================================================
  */
 
@@ -16,7 +16,7 @@ if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
-const BUILD_TAG = 'BUILD 20:36';
+const BUILD_TAG = 'BUILD 20:37';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -26,7 +26,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-1025${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1055${_urlModuleBust}`;
 
 // ============================================================================
 // 1. SAFE DOM HELPERS, PORTAL DEFINITIONS & BILINGUAL CINEMA SUBTITLES
@@ -337,6 +337,10 @@ async function bootOrganCloudEngine() {
       import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`)
     ]);
   } catch (importErr) {
+    reportFatal('import:modules', importErr);
+    return;
+  }
+
   // Keep authoritative portal hrefs (website.html, https://learn.coerj.com/, conference.html)
   // while optionally inheriting accent colors from config.js
   const cfgPortals = Array.isArray(configMod.PORTALS)
@@ -1991,7 +1995,6 @@ async function bootOrganCloudEngine() {
       if (state.audioOn) {
         audio.setVacuumSilenceFactor(0.0);
         audio.updateDroneFlightAudio(p, 0.03, state.phase === 'cinema' && p < 0.72, 0.0, cinData.snowWindIntensity);
-        audio.updateDiamondHeartbeatAudio(totalSec, smoother01((p - 0.70) / 0.08));
       }
 
       engine.updateActLighting({
