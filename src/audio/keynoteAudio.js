@@ -7,9 +7,8 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/audio/keynoteAudio.js (Module 9 of 10 — 5-Layer Cinema Sound
  *           Architecture + 3-Act Directed 24kHz Studio AI Voice + IMAX Engine)
- * Build   : BUILD 20:51 (?v=20261230-2220 — Fixed missing closing brace in
- *           resolveBgmUrl() + 1989 Airplane Prologue Sulafat fix; all original
- *           Space 2027 scripts 100% unchanged)
+ * Build   : BUILD 20:52 (?v=20261230-2235 — Exact 1989 Prologue Thai wording
+ *           with Sulafat voice & fresh cache ID; all Space 2027 scripts unchanged)
  * ============================================================================
  */
 
@@ -41,7 +40,7 @@ function resolveBgmUrl() {
 // 1989 Opening Prologue Narration (Paper Airplane over Everest — Exact Original Script, Sulafat)
 const PROLOGUE_VOICE = {
   th: {
-    id: 'prologue_1989_v5_sulafat_exact',
+    id: 'prologue_1989_v6_sulafat_exact',
     file: '',
     minDurationSec: 4.0,
     maxDurationSec: 13.5,
