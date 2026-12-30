@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only PC Fast Path: 2K Earth,
- *           Single-Tap Cloud/Surface Shaders, Skip Heavy GLB TSL Snow Shader,
- *           Reduced Segments/Decks & Optional PointLight Gating; HIGH/ULTRA Untouched)
+ * Build   : BUILD 20:44 (?v=20261230-1630 — Sequential 3-Hop OISL Laser Routing:
+ *           TDRS -> Space Data Center -> Relay 1/2 with Live Beam Shoot Extension
+ *           & Staggered GPU Activation for Zero-Stutter Orbit Entry!)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -1334,13 +1334,17 @@ function buildHighEnergyUplinkLaser({
     impactLight.visible = !isEco;
   }
 
+  // Pre-allocated scratch vector for zero-GC live beam extension (startPos -> endPos)
+  const curMidScratch = new THREE.Vector3();
+
   return {
     group,
     impactLight,
-    update(t, powVal, surgeVal = 0.0) {
+    update(t, powVal, surgeVal = 0.0, extend01 = 1.0) {
       const p = clamp01(powVal);
       const s = clamp01(surgeVal);
-      const active = p > 0.008;
+      const ext = clamp01(extend01);
+      const active = p > 0.008 && ext > 0.005;
       group.visible = active;
       group.scale.setScalar(active ? 1.0 : 0.0001);
       if (!active) {
@@ -1352,24 +1356,40 @@ function buildHighEnergyUplinkLaser({
       uPower.value = p;
       uSurge.value = s;
 
+      // Physically shoot the beam outward from startPos toward endPos as ext goes 0 -> 1
+      if (ext < 0.999) {
+        curMidScratch.copy(startPos).addScaledVector(dirVec, 0.5 * ext);
+        coreMesh.position.copy(curMidScratch);
+        coreMesh.scale.set(1.0, Math.max(0.001, ext), 1.0);
+        sheathMesh.position.copy(curMidScratch);
+        sheathMesh.scale.set(1.0, Math.max(0.001, ext), 1.0);
+      } else {
+        coreMesh.position.copy(midPt);
+        coreMesh.scale.set(1.0, 1.0, 1.0);
+        sheathMesh.position.copy(midPt);
+        sheathMesh.scale.set(1.0, 1.0, 1.0);
+      }
+
       const flicker = 0.88 + 0.12 * Math.sin(t * 44.0);
       if (!coreIsTsl) coreMat.opacity = p * 0.92 * flicker;
       if (!sheathIsTsl) sheathMat.opacity = p * 0.34 * flicker;
       if (airConeMat && !airConeIsTsl) airConeMat.opacity = p * (0.10 + s * 0.14) * flicker;
 
+      // Receiver aperture flare ignites ONLY once the shooting laser tip hits endPos!
+      const endHit = smoother01((ext - 0.88) / 0.12);
       startFlareMat.opacity = p * (0.72 + s * 0.24) * flicker;
-      endFlareMat.opacity = p * (0.58 + s * 0.22) * flicker;
-      if (entryMat) entryMat.opacity = p * (0.14 + s * 0.16) * flicker;
+      endFlareMat.opacity = p * endHit * (0.58 + s * 0.22) * flicker;
+      if (entryMat) entryMat.opacity = p * endHit * (0.14 + s * 0.16) * flicker;
 
       for (let i = 0; i < packets.length; i++) {
         const pk = packets[i];
-        const f = (pk.phase + t * 0.95) % 1.0;
+        const f = ((pk.phase + t * 0.95) % 1.0) * ext;
         pk.sp.position.lerpVectors(startPos, endPos, f);
-        pk.mat.opacity = p * Math.sin(f * Math.PI) * 0.72;
+        pk.mat.opacity = p * smoother01((ext - 0.35) / 0.45) * Math.sin((f / Math.max(0.01, ext)) * Math.PI) * 0.72;
       }
 
       if (impactLight && impactLight.visible) {
-        impactLight.intensity = p * (4.0 + s * 18.0) * impactLightScale * flicker;
+        impactLight.intensity = p * endHit * (4.0 + s * 18.0) * impactLightScale * flicker;
       }
     }
   };
@@ -4330,6 +4350,7 @@ export function createSpaceDataCenter({
     beaconPower = 0.0,
     uplinkPower = 0.0,
     oislPower = 0.0,
+    oislHops = null,
     returnBeamPower = 0.0
   }) {
     const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
@@ -4365,9 +4386,10 @@ export function createSpaceDataCenter({
     const starReveal = clamp01(spaceFade) * smoother01((camY - 76.0) / 74.0);
     const sunReveal = clamp01(spaceFade) * smoother01((camY - 68.0) / 76.0);
     // Keep orbital spacecraft hidden during low daytime blue-sky ascent (00:06),
-    // revealing TDRS as sky deepens (camY > 68) and side relay fleet in high LEO (camY > 98)
+    // revealing TDRS as sky deepens (camY > 68) and pre-uploading side relay fleet early
+    // (camY > 78) so zero GPU upload hitch occurs when Stage 4A orbit begins!
     const gatewayReveal = clamp01(spaceFade) * smoother01((camY - 68.0) / 26.0);
-    const fleetReveal = clamp01(spaceFade) * smoother01((camY - 98.0) / 34.0);
+    const fleetReveal = clamp01(spaceFade) * smoother01((camY - 78.0) / 36.0);
 
     const spaceActive = sReveal > 0.008;
     spaceGroup.visible = spaceActive;
@@ -4486,13 +4508,13 @@ export function createSpaceDataCenter({
           DATA_CENTER_POS.x + Math.cos(a) * om.radius,
           om.yBase + Math.sin(a * 1.5) * 3.5,
           DATA_CENTER_POS.z + Math.sin(a) * om.radius
-        );
-        om.mount.rotation.y = -a;
-      }
-
-      const oPow = clamp01(oislPower) * fleetReveal;
+      // Sequential 3-Hop OISL Cascade (TDRS -> Space Data Center -> Relays -> Cross-Mesh)
+      // Staggers GPU activation across frames & shoots each beam physically from TX -> RX!
       for (let i = 0; i < oislBeams.length; i++) {
-        oislBeams[i].update(t, oPow, 0.0);
+        const hop = Array.isArray(oislHops) && oislHops[i] ? oislHops[i] : null;
+        const hopPow = (hop ? clamp01(hop.power) : clamp01(oislPower)) * fleetReveal;
+        const hopExt = hop ? clamp01(hop.extend) : 1.0;
+        oislBeams[i].update(t, hopPow, 0.0, hopExt);
       }
       returnBeam.update(t, clamp01(returnBeamPower) * sReveal, clamp01(returnBeamPower) * 0.35);
 
