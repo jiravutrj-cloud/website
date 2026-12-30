@@ -8,9 +8,9 @@
 
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:42 (?v=20261230-1500 — Master Cinema Polish: High-Alt
-              1989 Paper Flight + Cloud Dissolve + Space Orbit/Solar Avoidance +
-              Soft Terrain Fade + Crisp 360° Non-Whiteout Diamond Heart)
+    Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only PC Fast Path: Lightweight
+              Glass CSS when data-quality="eco", 640k Pixel Cap, 2K Earth,
+              96x96 Everest & No Raymarching/GLB Snow in ECO; HIGH/ULTRA Untouched)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -318,6 +318,24 @@
     .lg-refract-filter {
       backdrop-filter: url(#liquid-refract) blur(3px) saturate(165%);
       -webkit-backdrop-filter: blur(8px) saturate(170%);
+    }
+
+    /* ECO-Only Lightweight Glass: disables heavy SVG feTurbulence/feDisplacementMap
+       refraction on low-spec PCs while keeping HIGH & ULTRA 100% full Liquid Glass */
+    html[data-quality="eco"] .lg-refract-filter {
+      backdrop-filter: blur(4px) saturate(125%);
+      -webkit-backdrop-filter: blur(4px) saturate(125%);
+    }
+
+    html[data-quality="eco"] .lg-card {
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
+    }
+
+    html[data-quality="eco"] .lg-track,
+    html[data-quality="eco"] #pearlGate {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .lg-icon-btn {
@@ -1083,7 +1101,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:42</span>
+          <span>BUILD 20:43</span>
         </div>
       </div>
     </div>
@@ -1258,10 +1276,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:42) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:43) -->
   <script>
     (function () {
-      var CACHE_VER = '20261230-1500';
+      var CACHE_VER = '20261230-1600';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1271,7 +1289,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:42';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:43';
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
@@ -1364,7 +1382,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:42 | pre-boot error] ' +
+            '[BUILD 20:43 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1374,13 +1392,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:42 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:43 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:42 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:43 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1389,7 +1407,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:42 | watchdog] ' +
+            '[BUILD 20:43 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1405,7 +1423,7 @@
       } catch (err) {
         if (!window.__COERJ_MAIN_BOOTED && typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:42 | import:main] ' + ((err && err.message) || String(err))
+            '[BUILD 20:43 | import:main] ' + ((err && err.message) || String(err))
           );
         }
       }
