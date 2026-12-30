@@ -2059,7 +2059,13 @@ async function bootOrganCloudEngine() {
     );
 
     await engine.precompileSceneAsync();
-    audio.prewarmAllJourneyVoices();
+    // Pre-buffer the 1989 opening voice BEFORE unlocking GO so narration plays at 0.00s
+    // in exact sync with the paper airplane launch (capped at 4.5s so slow networks never stall)
+    await Promise.race([
+      audio.prewarmPrologueVoice(),
+      new Promise((resolve) => setTimeout(resolve, 4500))
+    ]);
+    audio.prewarmWelcomeVoice();
   } catch (warmErr) {
     console.warn('[main] Pre-load warmup notice:', warmErr);
   }
