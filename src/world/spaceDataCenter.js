@@ -4567,6 +4567,14 @@ export function createSpaceDataCenter({
     astrColdGasRcs.update(0.0, 0.0, 0.0);
     dcNavBeacons.update(0.0, 0.0);
     cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0, spaceCool: 0 });
+    // Ensure scene-mounted uplink/beacon/OISL/return beams & impact lights shut off cleanly on Skip!
+    uplinkBeam.update(0.0, 0.0, 0.0);
+    beaconBeam.visible = false;
+    beaconMat.opacity = 0.0;
+    returnBeam.update(0.0, 0.0, 0.0);
+    for (let i = 0; i < oislBeams.length; i++) {
+      oislBeams[i].update(0.0, 0.0, 0.0);
+    }
   }
 
   function getSunGlare() {
