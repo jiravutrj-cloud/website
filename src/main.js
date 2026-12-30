@@ -6,9 +6,8 @@
  *
  * Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:33 (?v=20261230-0920 — Clean Exosphere Handoff, Hard
- *           Sci-Fi IMAX Space Contrast, Ground Satellite Pier Shadows &
- *           Tight Micro-RCS Plumes + Screen Wake Lock + Cloudflare KV)
+ * Build   : BUILD 20:34 (?v=20261230-0935 — NASA Space Data Center Nav
+ *           Beacons + True 1:1 Mouse/Touch Draggable Sliders on GO & Portals)
  * ============================================================================
  */
 
@@ -17,7 +16,7 @@ if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
-const BUILD_TAG = 'BUILD 20:33';
+const BUILD_TAG = 'BUILD 20:34';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -27,6 +26,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
+const MODULE_CACHE_VER = `?v=20261230-0935${_urlModuleBust}`;
 const MODULE_CACHE_VER = `?v=20261230-0920${_urlModuleBust}`;
 
 // ============================================================================
@@ -809,7 +809,7 @@ async function bootOrganCloudEngine() {
         dom.portalIpModal.classList.add('hidden');
       });
     }
-  }
+  let railSuppressClickUntil = 0;
 
   function renderPortalSelectorAndCard() {
     if (!dom.portalIndexCol || !dom.liquidCardBody || !dom.liquidCard2026) return;
@@ -838,7 +838,11 @@ async function bootOrganCloudEngine() {
     }).join('');
 
     dom.portalIndexCol.querySelectorAll('[data-portal-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        if (performance.now() < railSuppressClickUntil) {
+          e.preventDefault();
+          return;
+        }
         const idx = parseInt(btn.getAttribute('data-portal-idx'), 10);
         if (Number.isFinite(idx)) selectPortal(idx);
       });
@@ -895,16 +899,29 @@ async function bootOrganCloudEngine() {
 
   function bindDraggablePortalCta(linkEl, orbEl, destHref) {
     if (!linkEl || !orbEl) return;
+    // Prevent native desktop HTML link drag-and-drop so mouse sliding tracks 1:1 smoothly
+    linkEl.setAttribute('draggable', 'false');
+    linkEl.addEventListener('dragstart', (e) => e.preventDefault());
+
     let dragging = false;
+    let activePointerId = null;
     let startX = 0;
     let movedPx = 0;
     let maxTravel = 120;
+    let lastDx = 0;
+    let navigatedByDrag = false;
 
     linkEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
       dragging = true;
+      activePointerId = e.pointerId;
       startX = e.clientX;
       movedPx = 0;
-      maxTravel = Math.max(40, linkEl.clientWidth - orbEl.clientWidth + 4);
+      lastDx = 0;
+      navigatedByDrag = false;
+      maxTravel = Math.max(40, linkEl.clientWidth - orbEl.clientWidth + 8);
+      linkEl.classList.add('is-dragging');
       orbEl.classList.remove('is-snapping');
       try {
         linkEl.setPointerCapture(e.pointerId);
@@ -912,20 +929,30 @@ async function bootOrganCloudEngine() {
     });
 
     linkEl.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
       const dx = Math.max(0, Math.min(maxTravel, e.clientX - startX));
+      lastDx = dx;
       movedPx = Math.max(movedPx, Math.abs(e.clientX - startX));
       linkEl.style.setProperty('--cta-x', `${dx.toFixed(1)}px`);
       linkEl.style.setProperty('--cta-pct', (0.12 + (dx / maxTravel) * 0.88).toFixed(3));
     });
 
     const endDrag = (e) => {
-      if (!dragging) return;
+      if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
       dragging = false;
-      const dx = Math.max(0, Math.min(maxTravel, e.clientX - startX));
-      const ratio = dx / Math.max(1, maxTravel);
+      activePointerId = null;
+      linkEl.classList.remove('is-dragging');
       orbEl.classList.add('is-snapping');
-      if (ratio >= 0.62) {
+      try {
+        if (linkEl.hasPointerCapture && linkEl.hasPointerCapture(e.pointerId)) {
+          linkEl.releasePointerCapture(e.pointerId);
+        }
+      } catch (_) {}
+
+      const dx = Math.max(0, Math.min(maxTravel, e.clientX - startX));
+      const ratio = Math.max(dx, lastDx) / Math.max(1, maxTravel);
+      if (e.type === 'pointerup' && ratio >= 0.54) {
+        navigatedByDrag = true;
         linkEl.style.setProperty('--cta-x', `${maxTravel}px`);
         linkEl.style.setProperty('--cta-pct', '1');
         wakeLock.release();
@@ -939,7 +966,7 @@ async function bootOrganCloudEngine() {
     linkEl.addEventListener('pointerup', endDrag);
     linkEl.addEventListener('pointercancel', endDrag);
     linkEl.addEventListener('click', (e) => {
-      if (movedPx > 14) {
+      if (movedPx > 10 || navigatedByDrag) {
         e.preventDefault();
       } else {
         wakeLock.release();
@@ -1144,13 +1171,79 @@ async function bootOrganCloudEngine() {
   // 4G. BIND INTERACTIVE CONTROLS (SLIDE-TO-GO ORB, QUALITY SLIDER, RAIL, KEYS)
   // --------------------------------------------------------------------------
   function bindRuntimeEvents() {
-    // 1. Language & Theme Switchers
+    // 1. Language & Draggable Refractive Light/Dark Theme Switcher
     if (dom.btnLangTh) dom.btnLangTh.addEventListener('click', () => applyLanguage('th'));
     if (dom.btnLangEn) dom.btnLangEn.addEventListener('click', () => applyLanguage('en'));
     if (dom.btnThemeSwitch) {
-      dom.btnThemeSwitch.addEventListener('click', () =>
-        applyTheme(state.theme === 'dark' ? 'light' : 'dark')
-      );
+      let thDrag = false;
+      let thPointerId = null;
+      let thStartX = 0;
+      let thBaseX = 0;
+      let thCurX = 0;
+      let thMoved = 0;
+      let thSuppressClick = false;
+      const THEME_TRAVEL = 56;
+
+      dom.btnThemeSwitch.addEventListener('dragstart', (e) => e.preventDefault());
+      dom.btnThemeSwitch.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        thDrag = true;
+        thPointerId = e.pointerId;
+        thStartX = e.clientX;
+        thBaseX = state.theme === 'dark' ? THEME_TRAVEL : 0;
+        thCurX = thBaseX;
+        thMoved = 0;
+        thSuppressClick = false;
+        dom.btnThemeSwitch.classList.add('is-dragging');
+        dom.btnThemeSwitch.style.setProperty('--theme-x', `${thBaseX}px`);
+        try {
+          dom.btnThemeSwitch.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      });
+
+      dom.btnThemeSwitch.addEventListener('pointermove', (e) => {
+        if (!thDrag || (thPointerId !== null && e.pointerId !== thPointerId)) return;
+        const delta = e.clientX - thStartX;
+        thMoved = Math.max(thMoved, Math.abs(delta));
+        thCurX = Math.max(0, Math.min(THEME_TRAVEL, thBaseX + delta));
+        dom.btnThemeSwitch.style.setProperty('--theme-x', `${thCurX.toFixed(1)}px`);
+      });
+
+      const endThemeDrag = (e) => {
+        if (!thDrag || (thPointerId !== null && e.pointerId !== thPointerId)) return;
+        thDrag = false;
+        thPointerId = null;
+        dom.btnThemeSwitch.classList.remove('is-dragging');
+        dom.btnThemeSwitch.style.removeProperty('--theme-x');
+        try {
+          if (
+            dom.btnThemeSwitch.hasPointerCapture &&
+            dom.btnThemeSwitch.hasPointerCapture(e.pointerId)
+          ) {
+            dom.btnThemeSwitch.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+
+        if (e.type === 'pointerup') {
+          thSuppressClick = true;
+          if (thMoved <= 8) {
+            applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          } else {
+            applyTheme(thCurX >= THEME_TRAVEL * 0.5 ? 'dark' : 'light');
+          }
+        }
+      };
+
+      dom.btnThemeSwitch.addEventListener('pointerup', endThemeDrag);
+      dom.btnThemeSwitch.addEventListener('pointercancel', endThemeDrag);
+      dom.btnThemeSwitch.addEventListener('click', () => {
+        if (thSuppressClick) {
+          thSuppressClick = false;
+          return;
+        }
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
     }
     if (dom.btnPortalThemeQuick) {
       dom.btnPortalThemeQuick.addEventListener('click', () =>
@@ -1158,49 +1251,101 @@ async function bootOrganCloudEngine() {
       );
     }
 
-    // 2. Quality Tier Switchers (Button + Tactile Glass Slider)
+    // 2. Quality Tier Switchers (Button + True 1:1 Tactile Glass Slider)
     if (dom.btnCycleTierGate) dom.btnCycleTierGate.addEventListener('click', () => cycleQualityTier());
     if (dom.btnToggleQuality) dom.btnToggleQuality.addEventListener('click', () => cycleQualityTier());
 
     if (dom.gateQualitySlider) {
       let qDragging = false;
-      const pickTierFromClientX = (clientX) => {
+      let qPointerId = null;
+      let qLastFrac = 0.92;
+
+      const updateSliderVisualFromClientX = (clientX) => {
         const rect = dom.gateQualitySlider.getBoundingClientRect();
         const frac = clamp01((clientX - rect.left) / Math.max(1, rect.width));
-        const nextTier = frac < 0.33 ? 'eco' : frac < 0.67 ? 'high' : 'ultra';
-        if (nextTier !== engine.getQualityTier()) {
-          cycleQualityTier(nextTier);
-        }
+        qLastFrac = frac;
+        const pct = 8 + frac * 84;
+        if (dom.gateQualityFill) dom.gateQualityFill.style.width = `${pct.toFixed(1)}%`;
+        if (dom.gateQualityThumb) dom.gateQualityThumb.style.left = `${pct.toFixed(1)}%`;
+        const previewTier = frac < 0.33 ? 'eco' : frac < 0.67 ? 'high' : 'ultra';
+        if (dom.btnToggleQuality) dom.btnToggleQuality.textContent = previewTier.toUpperCase();
+        return previewTier;
       };
+
+      dom.gateQualitySlider.addEventListener('dragstart', (e) => e.preventDefault());
       dom.gateQualitySlider.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
         qDragging = true;
-        pickTierFromClientX(e.clientX);
+        qPointerId = e.pointerId;
+        dom.gateQualitySlider.classList.add('is-dragging');
+        updateSliderVisualFromClientX(e.clientX);
         try {
           dom.gateQualitySlider.setPointerCapture(e.pointerId);
         } catch (_) {}
       });
       dom.gateQualitySlider.addEventListener('pointermove', (e) => {
-        if (qDragging) pickTierFromClientX(e.clientX);
+        if (!qDragging || (qPointerId !== null && e.pointerId !== qPointerId)) return;
+        updateSliderVisualFromClientX(e.clientX);
       });
-      const stopQDrag = () => {
+      const stopQDrag = (e) => {
+        if (!qDragging || (qPointerId !== null && e.pointerId !== qPointerId)) return;
         qDragging = false;
+        qPointerId = null;
+        dom.gateQualitySlider.classList.remove('is-dragging');
+        try {
+          if (
+            dom.gateQualitySlider.hasPointerCapture &&
+            dom.gateQualitySlider.hasPointerCapture(e.pointerId)
+          ) {
+            dom.gateQualitySlider.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+        const snappedTier = qLastFrac < 0.33 ? 'eco' : qLastFrac < 0.67 ? 'high' : 'ultra';
+        if (snappedTier !== engine.getQualityTier()) {
+          cycleQualityTier(snappedTier);
+        } else {
+          syncQualityUi();
+        }
       };
       dom.gateQualitySlider.addEventListener('pointerup', stopQDrag);
       dom.gateQualitySlider.addEventListener('pointercancel', stopQDrag);
+      dom.gateQualitySlider.addEventListener('keydown', (e) => {
+        const order = ['eco', 'high', 'ultra'];
+        const curIdx = order.indexOf(engine.getQualityTier());
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          cycleQualityTier(order[Math.min(2, curIdx + 1)]);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          cycleQualityTier(order[Math.max(0, curIdx - 1)]);
+        }
+      });
     }
 
-    // 3. Hero Refractive "SLIDE / TAP TO GO" Optical Orb Slider
+    // 3. Hero Refractive "SLIDE / TAP TO GO" Optical Orb Slider (1:1 Mouse & Touch)
     if (dom.goHeroTrack && dom.btnGoOrb) {
       let orbDragging = false;
+      let orbPointerId = null;
       let startX = 0;
       let maxDrag = 220;
       let moved = 0;
+      let lastDx = 0;
+
+      dom.goHeroTrack.setAttribute('draggable', 'false');
+      dom.btnGoOrb.setAttribute('draggable', 'false');
+      dom.goHeroTrack.addEventListener('dragstart', (e) => e.preventDefault());
+      dom.btnGoOrb.addEventListener('dragstart', (e) => e.preventDefault());
 
       const onOrbDown = (e) => {
         if (!state.assetsLoaded) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
         orbDragging = true;
+        orbPointerId = e.pointerId;
         startX = e.clientX;
         moved = 0;
+        lastDx = 0;
         maxDrag = Math.max(60, dom.goHeroTrack.clientWidth - dom.btnGoOrb.clientWidth + 12);
         dom.btnGoOrb.classList.remove('is-snapping');
         dom.btnGoOrb.classList.add('is-dragging');
@@ -1210,22 +1355,33 @@ async function bootOrganCloudEngine() {
       };
 
       const onOrbMove = (e) => {
-        if (!orbDragging) return;
+        if (!orbDragging || (orbPointerId !== null && e.pointerId !== orbPointerId)) return;
         const dx = Math.max(0, Math.min(maxDrag, e.clientX - startX));
+        lastDx = dx;
         moved = Math.max(moved, Math.abs(e.clientX - startX));
         dom.btnGoOrb.style.setProperty('--knob-x', `${dx.toFixed(1)}px`);
         dom.goHeroTrack.style.setProperty('--slide-pct', (0.10 + (dx / maxDrag) * 0.90).toFixed(3));
       };
 
       const onOrbUp = (e) => {
-        if (!orbDragging) return;
+        if (!orbDragging || (orbPointerId !== null && e.pointerId !== orbPointerId)) return;
         orbDragging = false;
+        orbPointerId = null;
         dom.btnGoOrb.classList.remove('is-dragging');
         dom.btnGoOrb.classList.add('is-snapping');
-        const dx = Math.max(0, Math.min(maxDrag, e.clientX - startX));
-        const ratio = dx / Math.max(1, maxDrag);
+        try {
+          if (
+            dom.goHeroTrack.hasPointerCapture &&
+            dom.goHeroTrack.hasPointerCapture(e.pointerId)
+          ) {
+            dom.goHeroTrack.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
 
-        if (ratio >= 0.52 || moved < 10) {
+        const dx = Math.max(0, Math.min(maxDrag, e.clientX - startX));
+        const ratio = Math.max(dx, lastDx) / Math.max(1, maxDrag);
+
+        if (e.type === 'pointerup' && (ratio >= 0.48 || moved < 10)) {
           dom.btnGoOrb.style.setProperty('--knob-x', `${maxDrag}px`);
           dom.goHeroTrack.style.setProperty('--slide-pct', '1');
           setTimeout(() => {
@@ -1301,27 +1457,93 @@ async function bootOrganCloudEngine() {
 
     if (dom.portalRailWrap) {
       let railDrag = false;
+      let railPointerId = null;
       let railStartX = 0;
+      let railMoved = 0;
+      let railBaseIdx = 0;
+      let railLiveIdx = 0;
+      let railSlotW = 120;
+
+      dom.portalRailWrap.addEventListener('dragstart', (e) => e.preventDefault());
+
+      const highlightRailSlot = (slotIdx) => {
+        if (!dom.portalIndexCol) return;
+        const btns = dom.portalIndexCol.querySelectorAll('[data-portal-idx]');
+        btns.forEach((b, idx) => b.classList.toggle('is-active', idx === slotIdx));
+      };
+
       dom.portalRailWrap.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
         railDrag = true;
+        railPointerId = e.pointerId;
         railStartX = e.clientX;
+        railMoved = 0;
+        railBaseIdx = state.activePortalIndex;
+        railLiveIdx = railBaseIdx;
+        const rect = dom.portalRailWrap.getBoundingClientRect();
+        railSlotW = Math.max(40, (rect.width - 8) / PORTALS.length);
         dom.portalRailWrap.classList.add('is-dragging');
+        try {
+          dom.portalRailWrap.setPointerCapture(e.pointerId);
+        } catch (_) {}
       });
-      window.addEventListener('pointermove', (e) => {
-        if (!railDrag) return;
-        const dx = e.clientX - railStartX;
-        dom.portalRailWrap.style.setProperty('--rail-drag-x', `${Math.max(-90, Math.min(90, dx))}px`);
-      });
-      window.addEventListener('pointerup', (e) => {
-        if (!railDrag) return;
-        railDrag = false;
-        dom.portalRailWrap.classList.remove('is-dragging');
-        dom.portalRailWrap.style.setProperty('--rail-drag-x', '0px');
-        const dx = e.clientX - railStartX;
-        if (Math.abs(dx) > 36) {
-          selectPortal(state.activePortalIndex + (dx > 0 ? 1 : -1));
+
+      dom.portalRailWrap.addEventListener('pointermove', (e) => {
+        if (!railDrag || (railPointerId !== null && e.pointerId !== railPointerId)) return;
+        const delta = e.clientX - railStartX;
+        railMoved = Math.max(railMoved, Math.abs(delta));
+        const maxRailX = railSlotW * (PORTALS.length - 1);
+        const clampedX = Math.max(0, Math.min(maxRailX, railBaseIdx * railSlotW + delta));
+        const offsetPx = clampedX - railBaseIdx * railSlotW;
+        dom.portalRailWrap.style.setProperty('--rail-drag-x', `${offsetPx.toFixed(1)}px`);
+
+        const nextLive = Math.max(
+          0,
+          Math.min(PORTALS.length - 1, Math.round(clampedX / railSlotW))
+        );
+        if (nextLive !== railLiveIdx) {
+          railLiveIdx = nextLive;
+          highlightRailSlot(railLiveIdx);
+          diamondWorld.setPortalAccent(PORTALS[railLiveIdx]);
         }
       });
+
+      const endRailDrag = (e) => {
+        if (!railDrag || (railPointerId !== null && e.pointerId !== railPointerId)) return;
+        railDrag = false;
+        railPointerId = null;
+        dom.portalRailWrap.classList.remove('is-dragging');
+        dom.portalRailWrap.style.setProperty('--rail-drag-x', '0px');
+        try {
+          if (
+            dom.portalRailWrap.hasPointerCapture &&
+            dom.portalRailWrap.hasPointerCapture(e.pointerId)
+          ) {
+            dom.portalRailWrap.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+
+        if (e.type === 'pointerup') {
+          railSuppressClickUntil = performance.now() + 260;
+          if (railMoved <= 8) {
+            const rect = dom.portalRailWrap.getBoundingClientRect();
+            const relX = e.clientX - rect.left - 4;
+            const tappedIdx = Math.max(
+              0,
+              Math.min(PORTALS.length - 1, Math.floor(relX / railSlotW))
+            );
+            selectPortal(tappedIdx);
+          } else {
+            selectPortal(railLiveIdx);
+          }
+        } else {
+          selectPortal(railBaseIdx);
+        }
+      };
+
+      dom.portalRailWrap.addEventListener('pointerup', endRailDrag);
+      dom.portalRailWrap.addEventListener('pointercancel', endRailDrag);
     }
 
     // 6. Credits / CC-BY-4.0 Attribution Modal
