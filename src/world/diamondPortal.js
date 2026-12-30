@@ -6,10 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/diamondPortal.js (Module 8A of 10 — 100% Complete Full)
- * Build   : BUILD 20:39 (IMAX High-Jewelry Photoreal GIA Diamond Heart —
- *           Removed All Multicolored Background Rays, High-Precision 40-Segment
- *           8-Tier Brilliant Cut, True Snell Internal Double-Bounce Dispersion,
- *           High-Contrast Dark/White Scintillation & Micro-Bevel Facet Ridges)
+ * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only Fast Path: 20-Division
+ *           Diamond Cut, Single-Tap Studio Reflection, Trimmed Starbursts &
+ *           Optional heartLight; HIGH & ULTRA Keep Full 40-Segment 3x Cauchy!)
  * Features: 1. Multi-Tier GIA Heart Brilliant-Cut Geometry (40 perimeter facets:
  *              Table, Star, Bezel/Kite, Upper Girdle, Knife-Edge Girdle,
  *              Lower Girdle, Upper/Lower Pavilion & Pinpoint Culet = 560+ crisp
@@ -97,8 +96,8 @@ function evalHeartContourXY(theta, scale = 1.0) {
  *   Crisp Girdle -> Lower Girdle Halves -> Upper Pavilion -> Lower Pavilion -> Culet
  * Every triangle is unshared (flat facet normal) and oriented strictly outward.
  */
-function createImaxDiamondHeartGeometry(scale = 1.66) {
-  const N = 40; // 40 precision brilliant-cut divisions -> 560+ crisp optical facets
+function createImaxDiamondHeartGeometry(scale = 1.66, divisions = 40) {
+  const N = Math.max(16, divisions | 0); // 40 divisions on HIGH/ULTRA (560+ facets), 20 on ECO
   const positions = [];
   const uvs = [];
 
@@ -312,35 +311,35 @@ function evalSnellRefractTSL(I, N, etaFloat) {
 }
 
 /**
- * Pass 1 (BackSide Interior Pavilion): Deep Total Internal Reflection + True
- * Narrow-Band Cauchy Optical Dispersion (R/G/B refractive indices: 2.407 / 2.417 / 2.451)
- */
-function createTslImaxDiamondInnerMaterial({ uTime, uImpactFlash, uAwaken, uAccentCol }) {
+function createTslImaxDiamondInnerMaterial({ uTime, uImpactFlash, uAwaken, uAccentCol, isEco = false }) {
   try {
     const N = normalize(normalWorld).negate();
     const V = normalize(cameraPosition.sub(positionWorld));
     const I = V.negate();
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
 
-    // Internal double-bounce reflection ray + physical Cauchy R/G/B split
+    // Internal double-bounce reflection ray + physical Cauchy R/G/B split (1x on ECO, 3x on HIGH/ULTRA)
     const R_tir = normalize(N.mul(dot(N, V).mul(2.0)).sub(V));
-    const T_r = evalSnellRefractTSL(I, N, 0.416);
-    const T_g = evalSnellRefractTSL(I, N, 0.413);
-    const T_b = evalSnellRefractTSL(I, N, 0.408);
+    let internalCrystal;
+    if (isEco) {
+      internalCrystal = evalImaxJewelryStudioTSL(R_tir, uTime);
+    } else {
+      const T_r = evalSnellRefractTSL(I, N, 0.416);
+      const T_g = evalSnellRefractTSL(I, N, 0.413);
+      const T_b = evalSnellRefractTSL(I, N, 0.408);
 
-    // Combine Total Internal Reflection (pavilion bounce) with deep crystal transmission
-    const rayR = normalize(mix(T_r, R_tir, float(0.68)));
-    const rayG = normalize(mix(T_g, R_tir, float(0.68)));
-    const rayB = normalize(mix(T_b, R_tir, float(0.68)));
+      const rayR = normalize(mix(T_r, R_tir, float(0.68)));
+      const rayG = normalize(mix(T_g, R_tir, float(0.68)));
+      const rayB = normalize(mix(T_b, R_tir, float(0.68)));
 
-    // Genuine microscopic diamond fire (subtle jewel-like prismatic glints, NEVER carnival stripes!)
-    const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.35)).add(vec3(0.01, 0.02, 0.01)));
-    const cauchySplit = float(0.026).add(float(1.0).sub(ndv).mul(0.036)).add(uImpactFlash.mul(0.028));
+      const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.35)).add(vec3(0.01, 0.02, 0.01)));
+      const cauchySplit = float(0.026).add(float(1.0).sub(ndv).mul(0.036)).add(uImpactFlash.mul(0.028));
 
-    const envR = evalImaxJewelryStudioTSL(rayR.sub(dispAxis.mul(cauchySplit)), uTime).r;
-    const envG = evalImaxJewelryStudioTSL(rayG, uTime).g;
-    const envB = evalImaxJewelryStudioTSL(rayB.add(dispAxis.mul(cauchySplit.mul(1.22))), uTime).b;
-    const internalCrystal = vec3(envR, envG, envB);
+      const envR = evalImaxJewelryStudioTSL(rayR.sub(dispAxis.mul(cauchySplit)), uTime).r;
+      const envG = evalImaxJewelryStudioTSL(rayG, uTime).g;
+      const envB = evalImaxJewelryStudioTSL(rayB.add(dispAxis.mul(cauchySplit.mul(1.22))), uTime).b;
+      internalCrystal = vec3(envR, envG, envB);
+    }
 
     // Internal facet depth contrast: dark pavilion pockets vs. bright white flashes
     const depthRim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(2.5));
@@ -387,12 +386,7 @@ function createTslImaxDiamondInnerMaterial({ uTime, uImpactFlash, uAwaken, uAcce
     };
   }
 }
-
-/**
- * Pass 2 (FrontSide Crown & Girdle): Razor-Sharp Mirror Reflection (F0 = 0.172),
- * Pure D-Color Crystal Brilliance, Dark Optical Contrast & Real Cauchy Fire Sparks
- */
-function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAccentCol }) {
+function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAccentCol, isEco = false }) {
   try {
     const N = normalize(normalWorld);
     const V = normalize(cameraPosition.sub(positionWorld));
@@ -404,17 +398,22 @@ function createTslImaxDiamondOuterMaterial({ uTime, uImpactFlash, uAwaken, uAcce
       float(0.828).mul(pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.8)))
     );
 
-    // External mirror reflection + subtle physical Cauchy edge dispersion
+    // External mirror reflection (1x on ECO to cut fragment ALU 66%, 3x Cauchy on HIGH/ULTRA)
     const R_ext = normalize(N.mul(dot(N, V).mul(2.0)).sub(V));
-    const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.32)).add(vec3(0.01, 0.02, 0.01)));
-    const cauchyEdge = float(0.018)
-      .add(float(1.0).sub(ndv).mul(0.048))
-      .add(uImpactFlash.mul(0.026));
+    let specRefl;
+    if (isEco) {
+      specRefl = evalImaxJewelryStudioTSL(R_ext, uTime);
+    } else {
+      const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.32)).add(vec3(0.01, 0.02, 0.01)));
+      const cauchyEdge = float(0.018)
+        .add(float(1.0).sub(ndv).mul(0.048))
+        .add(uImpactFlash.mul(0.026));
 
-    const rCol = evalImaxJewelryStudioTSL(R_ext.sub(dispAxis.mul(cauchyEdge)), uTime).r;
-    const gCol = evalImaxJewelryStudioTSL(R_ext, uTime).g;
-    const bCol = evalImaxJewelryStudioTSL(R_ext.add(dispAxis.mul(cauchyEdge.mul(1.25))), uTime).b;
-    const specRefl = vec3(rCol, gCol, bCol);
+      const rCol = evalImaxJewelryStudioTSL(R_ext.sub(dispAxis.mul(cauchyEdge)), uTime).r;
+      const gCol = evalImaxJewelryStudioTSL(R_ext, uTime).g;
+      const bCol = evalImaxJewelryStudioTSL(R_ext.add(dispAxis.mul(cauchyEdge.mul(1.25))), uTime).b;
+      specRefl = vec3(rCol, gCol, bCol);
+    }
 
     // Pinpoint high-exponent macro specular fire (creates genuine jewelry twinkle on flat facets!)
     const lampA = normalize(vec3(0.62, 0.66, 0.42));
@@ -555,10 +554,10 @@ function buildSanctuaryOrbitalRings(uRingCol) {
 // 5. MAIN IMAX DIAMOND & SPATIAL PORTAL WORLD FACTORY
 // ============================================================================
 export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
-  void state;
   const isMobile =
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
+  const isEco = Boolean(state && state.qualityTier === 'eco');
 
   let responsiveScale = 1.0;
 
@@ -568,10 +567,11 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   rootGroup.scale.setScalar(0.0001);
   scene.add(rootGroup);
 
-  // Permanent scene-mounted light (visible=true always -> ZERO WebGPU recompile stutter)
+  // Permanent scene-mounted light (ecoOptional disables PointLight pass in ECO mode)
   const heartLight = new THREE.PointLight(0xe0f2fe, 0.0, 36.0, 1.6);
   heartLight.position.copy(GRAZING_END);
-  heartLight.visible = true;
+  heartLight.userData.ecoOptional = true;
+  heartLight.visible = !isEco;
   scene.add(heartLight);
 
   // Shared TSL Uniforms
@@ -589,14 +589,15 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
 
   // Sculpted 1.44 scale keeps the Diamond Heart large & regal while clearing the 3-Portal Rail cleanly!
   const DIAMOND_SCALE = 1.44;
-  const diamondGeo = createImaxDiamondHeartGeometry(DIAMOND_SCALE);
+  const diamondGeo = createImaxDiamondHeartGeometry(DIAMOND_SCALE, isEco ? 20 : 40);
 
   // Clean Dual-Pass Optical Architecture (BackSide Pavilion + FrontSide Crown — ZERO triple-layer whiteout!)
   const innerBundle = createTslImaxDiamondInnerMaterial({
     uTime,
     uImpactFlash,
     uAwaken,
-    uAccentCol
+    uAccentCol,
+    isEco
   });
   const diamondInnerMesh = new THREE.Mesh(diamondGeo, innerBundle.mat);
   diamondInnerMesh.renderOrder = 3;
@@ -607,7 +608,8 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     uTime,
     uImpactFlash,
     uAwaken,
-    uAccentCol
+    uAccentCol,
+    isEco
   });
   const diamondOuterMesh = new THREE.Mesh(diamondGeo, outerBundle.mat);
   diamondOuterMesh.renderOrder = 4;
@@ -628,9 +630,9 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   facetBevelLines.renderOrder = 5;
   heartRig.add(facetBevelLines);
 
-  // 24 Pure-White Pinpoint Diamond Optical Starbursts (rotate 360° locked to facet junctions)
-  const starburstTex = createPureDiamondStarburstTex(256);
-  const glintCount = isMobile ? 14 : 24;
+  // Pure-White Pinpoint Diamond Optical Starbursts (rotate 360° locked to facet junctions)
+  const starburstTex = createPureDiamondStarburstTex(isEco ? 128 : 256);
+  const glintCount = isEco ? 10 : isMobile ? 14 : 24;
   const glints = [];
   for (let i = 0; i < glintCount; i++) {
     const th = (i / glintCount) * Math.PI * 2.0 + 0.11;
@@ -697,7 +699,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
   rootGroup.add(orbitalRings.group);
 
   // Subtle Deep-Space Optical Bokeh Starlight Field
-  const starCount = isMobile ? 42 : 76;
+  const starCount = isEco ? 24 : isMobile ? 42 : 76;
   const starPositions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
     const ang = hash2D(i, 1.3) * Math.PI * 2.0;
@@ -839,8 +841,10 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     starMat.opacity = clamp01(vis * (0.44 + awaken * 0.28));
     sanctuaryStars.rotation.y = t * 0.022;
 
-    heartLight.position.copy(rootGroup.position);
-    heartLight.intensity = vis * (2.6 + awaken * 2.2 + imp * 7.5);
+    if (heartLight.visible) {
+      heartLight.position.copy(rootGroup.position);
+      heartLight.intensity = vis * (2.6 + awaken * 2.2 + imp * 7.5);
+    }
   }
 
   function dispose() {
