@@ -6,13 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only Low-Spec PC Fast Path,
- *           Real-Time Timeline Sync Preventing Slow-Motion on Low FPS &
- *           Optional Light Gating; HIGH & ULTRA Remain 100% Untouched!)
+ * Build   : BUILD 20:44 (?v=20261230-1630 — Sequential 3-Hop OISL Laser Routing
+ *           & Decoupled Orbital Voice Trigger for Zero-Stutter TDRS Contact)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:43';
+const BUILD_TAG = 'BUILD 20:44';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -22,6 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
+const MODULE_CACHE_VER = `?v=20261230-1630${_urlModuleBust}`;
 const MODULE_CACHE_VER = `?v=20261230-1600${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
@@ -1872,6 +1872,7 @@ async function bootOrganCloudEngine() {
         beaconPower: takeoffData.beaconPower,
         uplinkPower: takeoffData.uplinkPower,
         oislPower: takeoffData.oislPower,
+        oislHops: takeoffData.oislHops,
         returnBeamPower: takeoffData.returnBeamPower
       });
       aeroDrone.updateTakeoffPose({
@@ -1882,8 +1883,9 @@ async function bootOrganCloudEngine() {
       });
       diamondWorld.updateIdle();
 
-      // Trigger 3-Act Orbital-to-Portal Studio Narration cleanly once entering LEO Space!
-      if (u >= 0.355 && !state.orbitalVoiceTriggered) {
+      // Trigger 3-Act Orbital-to-Portal Studio Narration at u = 0.372 (decoupled ~0.9s
+      // after TDRS contact & Stage 4A handoff so audio decode never collides with frame turn!)
+      if (u >= 0.372 && !state.orbitalVoiceTriggered) {
         state.orbitalVoiceTriggered = true;
         if (state.audioOn) {
           audio.startOrbital2027AndLegacyNarration();
