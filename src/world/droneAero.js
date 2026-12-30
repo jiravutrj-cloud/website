@@ -7,8 +7,9 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/droneAero.js (Module 6 of 10 — Pure 1,550 nm Photonic
  *           Return Beam Comet & 5-Layer Atmospheric TSL Volumetric Physics)
- * Build   : BUILD 19:00 (IMAX Realism Overhaul — Fresnel Energy Lance, Soft
- *           Volumetric Mesosphere Plasma Veil & Zero Bubble/Cone Glare!)
+ * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only Fast Path: Disables 7-Step
+ *           Raymarching in ECO, Trims Sparks/Trails & Marks beamPointLight ecoOptional;
+ *           HIGH & ULTRA PC Remain 100% Untouched!)
  * Purpose : Renders the unbroken 29.25° Grazing 1,550 nm Optical Return Beam
  *           Comet with physically coherent atmospheric reactions at each layer:
  *             • Orbital Stage 5 & Layer 1 — EXOSPHERE (500 km):
@@ -589,10 +590,11 @@ function createLaunchCloudRushPlane(w, h, tintHex, fallbackGlowTex) {
 // 3. PURE 1,550 nm PHOTONIC RETURN BEAM COMET FACTORY (5-LAYER ATMOSPHERE)
 //    Preserves 100% export name `createAeroDrone` & method API for zero breakage
 // ============================================================================
-export function createAeroDrone({ scene }) {
+export function createAeroDrone({ scene, state = null }) {
   const isMobile =
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
     Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
+  const isEco = Boolean(state && state.qualityTier === 'eco');
 
   const envTex = createHimalayanEnvMap();
   scene.environment = envTex;
@@ -720,7 +722,7 @@ export function createAeroDrone({ scene }) {
     uAuroraMix: uCometAuroraMix,
     uOzoneMix: uCometOzoneMix,
     uCamLocal: uCometCamLocal,
-    isMobile
+    isMobile: isMobile || isEco
   });
 
   let volWakeMesh = null;
@@ -788,7 +790,7 @@ export function createAeroDrone({ scene }) {
   }
 
   // Helical Swirling Photon / Plasma Sparks orbiting along the beam shaft
-  const helixCount = isMobile ? 14 : 26;
+  const helixCount = isEco ? 8 : isMobile ? 14 : 26;
   const helixSparks = [];
   for (let h = 0; h < helixCount; h++) {
     const hMat = new THREE.SpriteMaterial({
@@ -814,7 +816,7 @@ export function createAeroDrone({ scene }) {
   }
 
   // Delicate Tropospheric Cloud-Mist Wake (active in Layer 5 Troposphere)
-  const snowMistCount = isMobile ? 8 : 14;
+  const snowMistCount = isEco ? 4 : isMobile ? 8 : 14;
   const snowMistPuffs = [];
   for (let sm = 0; sm < snowMistCount; sm++) {
     const smMat = new THREE.SpriteMaterial({
@@ -840,11 +842,11 @@ export function createAeroDrone({ scene }) {
   }
 
   // Dynamic Light carried by the Photonic Return Beam
-  // Mounted directly on scene with visible=true permanently -> ZERO WebGPU LightsNode
-  // shader recompile stutter on the exact frame the Space Data Center fires its laser!
+  // Marked ecoOptional so ECO mode skips PointLight evaluation across scene meshes
   const beamPointLight = new THREE.PointLight(0x38bdf8, 0.0, 26.0, 1.8);
   beamPointLight.position.set(16.9, 161.2, 114.0);
-  beamPointLight.visible = true;
+  beamPointLight.userData.ecoOptional = true;
+  beamPointLight.visible = !isEco;
   scene.add(beamPointLight);
 
   // --------------------------------------------------------------------------
@@ -854,7 +856,7 @@ export function createAeroDrone({ scene }) {
   trailGroup.visible = true;
   scene.add(trailGroup);
 
-  const TRAIL_POOL_SIZE = isMobile ? 32 : 56;
+  const TRAIL_POOL_SIZE = isEco ? 16 : isMobile ? 32 : 56;
   const trailSprites = [];
   let trailCursor = 0;
   for (let i = 0; i < TRAIL_POOL_SIZE; i++) {
@@ -1181,8 +1183,10 @@ export function createAeroDrone({ scene }) {
     droneRig.visible = true;
     droneRig.scale.setScalar(0.84 + retPow * 0.24);
     droneRig.position.copy(takeoffData.dronePos);
-    beamPointLight.position.copy(takeoffData.dronePos);
-    beamPointLight.intensity = retPow * 1.8;
+    if (beamPointLight.visible) {
+      beamPointLight.position.copy(takeoffData.dronePos);
+      beamPointLight.intensity = retPow * 1.8;
+    }
 
     if (takeoffData.droneLookTarget) {
       alignDummy.position.copy(takeoffData.dronePos);
@@ -1301,8 +1305,10 @@ export function createAeroDrone({ scene }) {
     smoothPitch += (targetPitch - smoothPitch) * (1.0 - Math.exp(-dt * 5.8));
 
     droneRig.position.copy(smoothPos);
-    beamPointLight.position.copy(smoothPos);
-    beamPointLight.intensity = visFactor * (1.2 + fireMix * 1.4);
+    if (beamPointLight.visible) {
+      beamPointLight.position.copy(smoothPos);
+      beamPointLight.intensity = visFactor * (1.2 + fireMix * 1.4);
+    }
     alignDummy.position.copy(smoothPos);
     alignDummy.lookAt(smoothLook);
     alignDummy.rotateZ(smoothBank);
