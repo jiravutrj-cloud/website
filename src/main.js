@@ -1175,7 +1175,7 @@ async function bootOrganCloudEngine() {
     audio.stopAllAudio(false);
     state.audioOn = true;
     syncAudioUi();
-    startExperienceFromGate();
+    startExperienceFromGate(true);
   }
 
   // --------------------------------------------------------------------------
