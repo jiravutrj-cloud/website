@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:47 (?v=20261230-2045 — Stage 5 Astronaut Eye-Contact
- *           Close-Up & Cheek-Graze Flyby + TDRS Hop 1 Origin Polish)
+ * Build   : BUILD 20:48 (?v=20261230-2125 — Restored Full index.html + Fixed
+ *           spaceDataCenter.js Syntax & Stage 5 Astronaut Eye-Contact)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:47';
+const BUILD_TAG = 'BUILD 20:48';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-2045${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-2125${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
