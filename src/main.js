@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:46 (?v=20261230-2030 — Removed Leftover BUILD 20:44 Header
- *           Fragment & Clean Single MODULE_CACHE_VER for Instant Boot!)
+ * Build   : BUILD 20:47 (?v=20261230-2045 — Stage 5 Astronaut Eye-Contact
+ *           Close-Up & Cheek-Graze Flyby + TDRS Hop 1 Origin Polish)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:46';
+const BUILD_TAG = 'BUILD 20:47';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-2030${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-2045${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -1919,6 +1919,9 @@ async function bootOrganCloudEngine() {
           dom.altReadout.textContent = 'LEO 558 KM';
         } else if (takeoffData.takeoffStage === 'orbital_breath_hold') {
           dom.lensReadout.textContent = 'ORBITAL ZERO-G HOLD';
+          dom.altReadout.textContent = 'LEO 558 KM';
+        } else if (takeoffData.takeoffStage === 'astronaut_eye_contact') {
+          dom.lensReadout.textContent = 'EVA EYE CONTACT • ZERO-G';
           dom.altReadout.textContent = 'LEO 558 KM';
         } else {
           dom.lensReadout.textContent = '1,550 NM LASER IGNITION';
