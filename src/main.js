@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:53 (?v=20261230-2250 — Golden-Hour Backlit & Mie Scattering
- *           strictly for 1989 Paper Airplane Prologue; all 2027 scenes unchanged)
+ * Build   : BUILD 20:52 (?v=20261230-2235 — Synced cache bust for exact
+ *           1989 Prologue Thai script in keynoteAudio.js)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:53';
+const BUILD_TAG = 'BUILD 20:52';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-2250${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-2235${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -1801,16 +1801,11 @@ async function bootOrganCloudEngine() {
         dt
       );
 
-      // Smoothly bloom Golden-Hour Backlit atmosphere exclusively for the 1989 Paper Prologue
-      // (resets seamlessly behind the 0.90 cloud whiteout veil when entering 2027 Ground Station!)
-      const goldenMix = smoother01(state.prologueElapsed / 0.65);
-
       everestWorld.updatePaperPrologue({
         dt,
         t,
         prologueData,
-        cameraPos: prologueData.camPos,
-        goldenMix
+        cameraPos: prologueData.camPos
       });
       spaceWorld.updateCinema();
       aeroDrone.updateIdlePose({
@@ -1842,16 +1837,12 @@ async function bootOrganCloudEngine() {
 
       engine.updateActLighting({
         dronePos: prologueData.paperPos,
-        sunsetStr: 0.55,
-        goldenPrologue: goldenMix,
+        sunsetStr: 0.45,
         auroraEnv: 0.0,
         spaceMode: 0.0,
         reentryHeat: 0.0,
         darkFactor: 0.0
       });
-
-      renderOpts.warmGrade = 1.0;
-      renderOpts.sunGlare = goldenMix * 0.56;
 
       // Transition cleanly once 10.6s elapsed AND prologue voice finished (or max +2.6s ceiling)
       const voiceStillTalking = audio.isPrologueVoicePlaying();
