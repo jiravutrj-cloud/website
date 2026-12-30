@@ -274,44 +274,53 @@ function createEverestMassif({ detailTex, skyUniforms, isMobile = false, isEco =
 
   // Deterministic procedural Himalayan relief + sculpted station terraces
   function evalProceduralHeight(wx, wz) {
-    const rMain = ridgedFbm2D(wx * 0.0082 + 2.4, wz * 0.0082 - 1.7, 4);
-    const rSub = ridgedFbm2D(wx * 0.022 - 4.1, wz * 0.022 + 3.2, 3);
+    const rMain = ridgedFbm2D(wx * 0.0086 + 2.4, wz * 0.0086 - 1.7, 4);
+    const rSub = ridgedFbm2D(wx * 0.023 - 4.1, wz * 0.023 + 3.2, 3);
+    const rKnife = Math.pow(clamp01(rMain), 1.32);
     const valley = fbm2D(wx * 0.0052 + 1.1, wz * 0.0052 + 2.3, 3);
 
-    // Sculpted Himalayan peaks flanking the 1989 Prologue corridor & Ground Complex
-    const dEverestWest = Math.hypot((wx + 62.0) * 0.85, (wz - 42.0) * 0.92);
-    const peakWest = Math.exp(-Math.pow(dEverestWest / 68.0, 2.0)) * 34.0;
+    // Towering Razor-Sharp Himalayan Amphitheater Peaks framing the Ground Station & 1989 Pass
+    const dLeftWall = Math.hypot((wx + 48.0) * 0.88, (wz - 86.0) * 0.92);
+    const peakLeftWall = Math.exp(-Math.pow(dLeftWall / 38.0, 2.0)) * (44.0 + rSub * 14.0);
 
-    const dEverestEast = Math.hypot((wx - 74.0) * 0.82, (wz - 26.0) * 0.88);
-    const peakEast = Math.exp(-Math.pow(dEverestEast / 76.0, 2.0)) * 38.0;
+    const dRightWall = Math.hypot((wx - 50.0) * 0.86, (wz - 88.0) * 0.90);
+    const peakRightWall = Math.exp(-Math.pow(dRightWall / 40.0, 2.0)) * (46.0 + rSub * 15.0);
 
-    const dNorthRidge = Math.hypot((wx - 12.0) * 0.65, (wz + 64.0) * 0.85);
-    const peakNorth = Math.exp(-Math.pow(dNorthRidge / 86.0, 2.0)) * 32.0;
+    const dEverestWest = Math.hypot((wx + 74.0) * 0.80, (wz - 32.0) * 0.88);
+    const peakWest = Math.exp(-Math.pow(dEverestWest / 64.0, 2.0)) * (56.0 + rKnife * 18.0);
 
-    const dPrologueLeft = Math.hypot((wx + 34.0) * 0.95, (wz - 58.0) * 0.95);
-    const shoulderLeft = Math.exp(-Math.pow(dPrologueLeft / 34.0, 2.0)) * 18.0;
+    const dEverestEast = Math.hypot((wx - 78.0) * 0.78, (wz - 22.0) * 0.86);
+    const peakEast = Math.exp(-Math.pow(dEverestEast / 68.0, 2.0)) * (60.0 + rKnife * 20.0);
 
-    const dPrologueRight = Math.hypot((wx - 38.0) * 0.92, (wz - 66.0) * 0.92);
-    const shoulderRight = Math.exp(-Math.pow(dPrologueRight / 38.0, 2.0)) * 19.5;
+    const dNorthMassif = Math.hypot((wx - 6.0) * 0.58, (wz + 74.0) * 0.82);
+    const peakNorth = Math.exp(-Math.pow(dNorthMassif / 82.0, 2.0)) * (62.0 + rKnife * 22.0);
+
+    const dPrologueLeft = Math.hypot((wx + 42.0) * 0.90, (wz - 48.0) * 0.90);
+    const shoulderLeft = Math.exp(-Math.pow(dPrologueLeft / 34.0, 2.0)) * (38.0 + rSub * 12.0);
+
+    const dPrologueRight = Math.hypot((wx - 44.0) * 0.90, (wz - 52.0) * 0.90);
+    const shoulderRight = Math.exp(-Math.pow(dPrologueRight / 36.0, 2.0)) * (40.0 + rSub * 12.0);
 
     let h =
-      -10.5 +
-      rMain * 26.5 +
-      rSub * 7.2 +
-      (valley - 0.5) * 8.0 +
+      -12.0 +
+      rKnife * 38.0 +
+      rSub * 12.5 +
+      (valley - 0.5) * 9.0 +
+      peakLeftWall +
+      peakRightWall +
       peakWest +
       peakEast +
       peakNorth +
       shoulderLeft +
       shoulderRight;
 
-    // Carve gentle sunlit alpine pass along the 1989 Paper Airplane corridor (wx ≈ 0, wz = -30..95)
-    // so the origami plane always glides dramatically above the snowy ridges without clipping!
+    // Carve dramatic central Himalayan glacial valley pass along 1989 Paper Airplane flight path
+    // so the origami glider soars cleanly between towering rocky peaks on both left & right!
     const passCorridor =
-      Math.exp(-Math.pow(wx / 26.0, 2.0)) *
-      smoother01((wz + 45.0) / 30.0) *
-      (1.0 - smoother01((wz - 85.0) / 26.0));
-    h = h * (1.0 - passCorridor * 0.28) + Math.min(h, 29.0) * (passCorridor * 0.28);
+      Math.exp(-Math.pow(wx / 22.0, 2.0)) *
+      smoother01((wz + 42.0) / 28.0) *
+      (1.0 - smoother01((wz - 96.0) / 22.0));
+    h = h * (1.0 - passCorridor * 0.62) + Math.min(h, 24.5) * (passCorridor * 0.62);
 
     return h;
   }
@@ -331,7 +340,8 @@ function createEverestMassif({ detailTex, skyUniforms, isMobile = false, isEco =
         const v = clamp01(lz / TERRAIN_SIZE + 0.5);
         const demH = demSampler(u, v);
         if (Number.isFinite(demH)) {
-          h = h * 0.36 + demH * 0.64;
+          // Preserve sharp Himalayan peak silhouettes while blending authentic Mount Everest DEM relief
+          h = h * 0.58 + demH * 0.42;
         }
       }
 
@@ -342,7 +352,7 @@ function createEverestMassif({ detailTex, skyUniforms, isMobile = false, isEco =
       const dBld = Math.hypot(wx - STATION_BUILDING_POS.x, wz - STATION_BUILDING_POS.z);
       const dSat = Math.hypot(wx - AO_PAT_LAB_POS.x, wz - AO_PAT_LAB_POS.z);
       const dComplex = Math.min(dOgs, dBld + 1.5, dSat + 2.5);
-      const terraceBlend = 1.0 - smoother01((dComplex - 13.5) / 22.0);
+      const terraceBlend = 1.0 - smoother01((dComplex - 13.5) / 18.0);
       h = h * (1.0 - terraceBlend) + 14.42 * terraceBlend;
 
       // 2. Lower Alpine Pad for User Hub Dome
@@ -353,7 +363,7 @@ function createEverestMassif({ detailTex, skyUniforms, isMobile = false, isEco =
       // 3. Soft radial dropoff at outer massif perimeter for seamless horizon dissolve
       const rad = Math.hypot(lx, lz);
       const rimDrop = smoother01((rad - 235.0) / 85.0);
-      h -= rimDrop * 26.0;
+      h -= rimDrop * 28.0;
 
       pos.setY(i, h);
     }
@@ -364,61 +374,63 @@ function createEverestMassif({ detailTex, skyUniforms, isMobile = false, isEco =
   // Initial procedural geometry ready synchronously at 0ms
   applyMassifElevations(null);
 
-  // TSL Alpine Snow + Granite + Satellite Shader
+  // TSL Alpine Snow + Exposed Dark Himalayan Granite Cliffs + Satellite Shader
   let mat;
   try {
     const pUv = uv();
     const N = normalize(normalWorld);
     const L = normalize(vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z));
 
-    const dMed = texture(detailTex, pUv.mul(32.0));
+    const dMed = texture(detailTex, pUv.mul(28.0));
     let ridgeTex = dMed.r;
     let grainTex = dMed.g;
     let microAo = dMed.b;
     if (!isEco) {
-      const dFine = texture(detailTex, pUv.mul(92.0));
-      ridgeTex = ridgeTex.mul(0.62).add(dFine.r.mul(0.38));
-      grainTex = grainTex.mul(0.58).add(dFine.g.mul(0.42));
-      microAo = microAo.mul(0.65).add(dFine.b.mul(0.35));
+      const dFine = texture(detailTex, pUv.mul(86.0));
+      ridgeTex = ridgeTex.mul(0.58).add(dFine.r.mul(0.42));
+      grainTex = grainTex.mul(0.56).add(dFine.g.mul(0.44));
+      microAo = microAo.mul(0.60).add(dFine.b.mul(0.40));
     }
 
-    // Slope + Altitude Snow Distribution (crisp exposed dark granite ridges + snowy valleys)
+    // Crisp Steep-Slope Granite Rock Exposure vs. Alpine Snow Fields (Matches 212616.jpg dramatic peaks!)
     const slopeFlat = clamp(N.y, 0.0, 1.0);
-    const altFactor = smoothstep(-6.0, 26.0, positionWorld.y);
-    const snowMetric = slopeFlat.add(ridgeTex.sub(0.48).mul(0.24)).add(altFactor.mul(0.10));
-    const snowMask = smoothstep(0.56, 0.80, snowMetric);
+    const ridgeCrest = smoothstep(0.55, 0.92, ridgeTex).mul(0.10);
+    const snowMetric = slopeFlat.add(ridgeTex.sub(0.52).mul(0.22)).add(ridgeCrest);
+    const snowMask = smoothstep(0.74, 0.90, snowMetric);
 
-    const darkGranite = mix(vec3(0.11, 0.13, 0.16), vec3(0.28, 0.31, 0.36), ridgeTex);
-    const sunlitSnow = mix(vec3(0.84, 0.90, 0.97), vec3(0.97, 0.99, 1.00), grainTex);
+    // Rich Dark Himalayan Charcoal-Slate Granite vs. Crisp Bright Glacial Snow
+    const darkGranite = mix(vec3(0.06, 0.08, 0.12), vec3(0.22, 0.27, 0.34), ridgeTex);
+    const sunlitSnow = mix(vec3(0.84, 0.90, 0.97), vec3(0.98, 0.99, 1.00), grainTex);
     const baseAlbedo = mix(darkGranite, sunlitSnow, snowMask);
 
     const satRgb = texture(satTex, pUv).rgb;
     const satContrasted = mix(
       baseAlbedo,
-      satRgb.mul(float(0.84).add(ridgeTex.mul(0.26))),
-      uSatBlend.mul(0.42)
+      satRgb.mul(float(0.78).add(ridgeTex.mul(0.32))),
+      uSatBlend.mul(0.34)
     );
-    const albedo = mix(satContrasted, sunlitSnow, snowMask.mul(0.36));
+    const albedo = mix(satContrasted, sunlitSnow, snowMask.mul(0.42));
 
     const ndl = max(float(0.0), dot(N, L));
-    const wrapDiff = clamp(dot(N, L).mul(0.65).add(0.35), 0.0, 1.0);
+    const wrapDiff = clamp(dot(N, L).mul(0.60).add(0.40), 0.0, 1.0);
 
-    const sunCol = vec3(1.10, 1.03, 0.95).mul(ndl.mul(0.92));
-    const skyAmb = mix(vec3(0.26, 0.40, 0.62), vec3(0.56, 0.71, 0.88), wrapDiff).mul(
-      float(0.38).add(microAo.mul(0.28))
+    // High-Altitude Crisp Sunlight + Deep Glacial-Cobalt Shadow Contrast
+    const sunCol = vec3(1.16, 1.08, 0.98).mul(ndl.mul(1.04));
+    const skyAmb = mix(vec3(0.16, 0.29, 0.50), vec3(0.48, 0.65, 0.86), wrapDiff).mul(
+      float(0.32).add(microAo.mul(0.32))
     );
 
     const V = normalize(cameraPosition.sub(positionWorld));
     let litCol = albedo.mul(sunCol.add(skyAmb));
     if (!isEco) {
       const H = normalize(L.add(V));
-      const snowSpec = pow(max(float(0.0001), dot(N, H)), float(42.0)).mul(snowMask).mul(0.28);
-      const rockRim = pow(max(float(0.0001), dot(N, H)), float(14.0))
+      const snowSpec = pow(max(float(0.0001), dot(N, H)), float(42.0)).mul(snowMask).mul(0.32);
+      const rockRim = pow(max(float(0.0001), dot(N, H)), float(16.0))
         .mul(float(1.0).sub(snowMask))
-        .mul(0.10);
+        .mul(0.14);
       litCol = litCol
         .add(vec3(1.0, 0.98, 0.95).mul(snowSpec))
-        .add(vec3(0.75, 0.84, 0.95).mul(rockRim));
+        .add(vec3(0.72, 0.82, 0.95).mul(rockRim));
     }
 
     const rayDir = normalize(positionWorld.sub(cameraPosition));
@@ -426,10 +438,11 @@ function createEverestMassif({ detailTex, skyUniforms, isMobile = false, isEco =
     const skyLowerT = pow(smoothstep(-0.04, 0.88, rayDir.y.negate()), float(0.85));
     const exactSkyCol = mix(mix(uSkyHorizon, uSkyZenith, skyUpperT), uSkyNadir, skyLowerT);
 
+    // Clear 8,848m Thin-Air Visibility (keeps towering background Everest peaks sharp & dramatic!)
     const camDist = length(cameraPosition.sub(positionWorld));
-    const distFog = clamp(smoothstep(68.0, 310.0, camDist).mul(uHazeStrength), 0.0, 0.92);
+    const distFog = clamp(smoothstep(115.0, 385.0, camDist).mul(uHazeStrength), 0.0, 0.78);
     const localRad = length(vec2(positionLocal.x, positionLocal.z));
-    const edgeDissolve = smoothstep(165.0, 315.0, localRad);
+    const edgeDissolve = smoothstep(185.0, 318.0, localRad);
     const totalDissolve = clamp(max(edgeDissolve, float(1.0).sub(uTerrainFade)), 0.0, 1.0);
 
     litCol = mix(litCol, uHazeCol, distFog);
@@ -491,7 +504,7 @@ function createEverestMassif({ detailTex, skyUniforms, isMobile = false, isEco =
           const px = Math.min(127, Math.max(0, Math.round(u * 127)));
           const py = Math.min(127, Math.max(0, Math.round(v * 127)));
           const norm = (elevGrid[py * 128 + px] - minE) / span;
-          return -8.0 + norm * 42.0;
+          return -12.0 + norm * 78.0;
         });
       }
 
@@ -610,22 +623,22 @@ function buildOrigamiPaperAirplane(glowTex) {
   geo.computeVertexNormals();
 
   const paperMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fbff,
-    emissive: 0xcbe4f8,
-    emissiveIntensity: 0.16,
-    roughness: 0.62,
-    metalness: 0.02,
+    color: 0xffffff,
+    emissive: 0x1e3a5f,
+    emissiveIntensity: 0.08,
+    roughness: 0.52,
+    metalness: 0.04,
     side: THREE.DoubleSide
   });
   const gliderMesh = new THREE.Mesh(geo, paperMat);
   group.add(gliderMesh);
 
-  // Subtle crease edge lines for unmistakable origami silhouette
+  // Crisp architectural crease lines so the origami silhouette pops cleanly over snow & sky
   const edgeGeo = new THREE.EdgesGeometry(geo, 8);
   const edgeMat = new THREE.LineBasicMaterial({
-    color: 0xdbeafe,
+    color: 0x475569,
     transparent: true,
-    opacity: 0.55
+    opacity: 0.62
   });
   const edges = new THREE.LineSegments(edgeGeo, edgeMat);
   group.add(edges);
@@ -1287,9 +1300,10 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const tmpHor = new THREE.Color();
   const tmpNad = new THREE.Color();
 
-  const cZenDay = new THREE.Color(0x6fa8dc);
-  const cHorDay = new THREE.Color(0xdce8f4);
-  const cNadDay = new THREE.Color(0x7c9cbe);
+  // Authentic High-Altitude 8,848m Himalayan Thin-Air Cobalt Sky (zero milky whiteout!)
+  const cZenDay = new THREE.Color(0x2864ad);
+  const cHorDay = new THREE.Color(0xc4dcf4);
+  const cNadDay = new THREE.Color(0x5d82ab);
 
   const cZenStratoAsc = new THREE.Color(0x164482);
   const cHorStratoAsc = new THREE.Color(0x4c82b8);
@@ -1355,11 +1369,11 @@ export function createEverestWorld({ scene, glowTex, state }) {
     if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
 
     uValleyTime.value = t;
-    uValleyOp.value = 0.42 * rev * (1.0 - altSpace);
+    uValleyOp.value = 0.34 * rev * (1.0 - altSpace);
     if (!valleyIsTsl) valleyCloudMat.opacity = uValleyOp.value * 0.45;
     if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = rev;
     if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
-    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.64;
+    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.42;
   }
 
   // --------------------------------------------------------------------------
@@ -1387,11 +1401,11 @@ export function createEverestWorld({ scene, glowTex, state }) {
     if (!skyDome.isTsl) skyDome.mat.color.copy(cZenDay);
 
     uValleyTime.value = t;
-    uValleyOp.value = 0.48;
+    uValleyOp.value = 0.36;
     if (!valleyIsTsl) valleyCloudMat.opacity = uValleyOp.value * 0.45;
     if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = 1.0;
     if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(cHorDay);
-    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.68;
+    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.44;
 
     if (prologueData && prologueData.paperPos && prologueData.paperLook) {
       paperAirplane.group.visible = true;
