@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:52 (?v=20261230-2235 — Synced cache bust for exact
- *           1989 Prologue Thai script in keynoteAudio.js)
+ * Build   : BUILD 20:52 (?v=20261230-2235 — Exact 1989 Prologue Sulafat Script
+ *           & Bulletproof Instant Skip across GO / Earth / Space / Descent Pages)
  * ============================================================================
  */
 
@@ -1388,6 +1388,15 @@ async function bootOrganCloudEngine() {
   // ============================================================================
   // 7. CINEMA PHASE TRANSITIONS (PEARL GATE -> PROLOGUE -> TAKEOFF -> DESCENT -> PORTALS)
   // ============================================================================
+  let animLoopStarted = false;
+
+  function ensureAnimationLoopStarted() {
+    if (animLoopStarted) return;
+    animLoopStarted = true;
+    lastPerfNow = performance.now();
+    requestAnimationFrame(animate);
+  }
+
   function hidePearlGate() {
     if (dom.pearlGate) dom.pearlGate.classList.add('hidden-gate');
     if (dom.cinemaHud) dom.cinemaHud.classList.add('active');
@@ -1395,9 +1404,12 @@ async function bootOrganCloudEngine() {
   }
 
   function showPortalsInteractive() {
-    if (state.phase === 'portals') return;
+    const alreadyPortals = state.phase === 'portals';
     state.phase = 'portals';
     document.body.classList.add('imax-open', 'portals-active');
+    if (dom.pearlGate) dom.pearlGate.classList.add('hidden-gate');
+    if (dom.cinemaHud) dom.cinemaHud.classList.add('active');
+    if (dom.btnSkipIntro) dom.btnSkipIntro.classList.add('hidden');
     if (dom.openingCreditOverlay) dom.openingCreditOverlay.classList.remove('show');
     if (dom.whiteoutOverlay) dom.whiteoutOverlay.style.opacity = '0';
     if (dom.cutFlashOverlay) dom.cutFlashOverlay.style.opacity = '0';
@@ -1411,8 +1423,10 @@ async function bootOrganCloudEngine() {
     if (dom.lensReadout) dom.lensReadout.textContent = 'ORGAN CLOUD 2.0 • PORTALS';
     if (dom.altReadout) dom.altReadout.textContent = 'SANCTUARY';
 
-    renderPortalRailButtons();
-    renderActivePortalCard();
+    if (!alreadyPortals || !dom.liquidCardBody || !dom.liquidCardBody.innerHTML.trim()) {
+      renderPortalRailButtons();
+      renderActivePortalCard();
+    }
   }
 
   function startExperience() {
@@ -1420,6 +1434,7 @@ async function bootOrganCloudEngine() {
     prologueLaunchLocked = true;
 
     hidePearlGate();
+    if (dom.btnSkipIntro) dom.btnSkipIntro.classList.remove('hidden');
     document.body.classList.remove('imax-open', 'portals-active');
     if (dom.portalsOverlay) {
       dom.portalsOverlay.classList.remove('interactive');
@@ -1427,6 +1442,11 @@ async function bootOrganCloudEngine() {
     }
 
     state.phase = 'paper_prologue';
+    state.autoFly = true;
+    state.progress = 0.0;
+    state.midProgress = 0.0;
+    state.targetProgress = 0.0;
+    state.cinemaElapsed = 0.0;
     state.prologueElapsed = 0.0;
     state.prologueExtraSec = 0.0;
     state.takeoffElapsed = 0.0;
@@ -1438,6 +1458,7 @@ async function bootOrganCloudEngine() {
 
     cameraDirector.captureTakeoffStart(null, true);
     aeroDrone.resetTrail();
+    ensureAnimationLoopStarted();
 
     if (state.audioOn) {
       audio.unlockAllAudioOnGesture();
@@ -1475,19 +1496,82 @@ async function bootOrganCloudEngine() {
   }
 
   function skipToPortalsNow() {
+    try {
+      window.__COERJ_PENDING_SKIP = false;
+    } catch (_) {}
+
     prologueLaunchLocked = false;
+    state.engineReady = true;
+    state.autoFly = false;
+    state.progress = 1.0;
+    state.midProgress = 1.0;
+    state.targetProgress = 1.0;
+    state.orbitalVoiceTriggered = true;
+    state.impactTriggered = true;
+    state.impactPulse = 0.0;
+    state.impactShock = 0.0;
+    state.cutFlash = 0.0;
+
     hidePearlGate();
-    cameraDirector.snapToPortals();
-    aeroDrone.resetTrail();
-    spaceWorld.updateCinema();
-    if (state.audioOn) {
-      audio.unlockAllAudioOnGesture();
-      audio.stopPrologueWindAudio(0.3);
-      audio.stopDroneRotorSfx();
-      audio.setVacuumSilenceFactor(0.0);
-      audio.startKeynoteBgm(0.001, 0.8, 0.36);
+    setSubtitleDisplay('');
+
+    // Wrap each 3D & audio transition step independently so NOTHING can block reaching the final page
+    try {
+      cameraDirector.snapToPortals();
+    } catch (e) {
+      console.warn('[skipToPortalsNow] snapToPortals notice:', e);
     }
+    try {
+      aeroDrone.resetTrail();
+    } catch (_) {}
+    try {
+      spaceWorld.updateCinema();
+    } catch (_) {}
+    try {
+      const nowSec = performance.now() * 0.001;
+      everestWorld.updateCinema({
+        t: nowSec,
+        p: 1.0,
+        cameraPos: engine.camera.position,
+        dronePos: diamondWorld.rootGroup.position,
+        auroraEnv: 1.0,
+        darkFactor: 1.0,
+        thermoAurora: 0.0,
+        mesospherePlasma: 0.0,
+        stratoOzone: 0.0,
+        tropoCloud: 0.0,
+        tropoCloudBreach: 0.0,
+        tropoCloudShock: 0.0
+      });
+      diamondWorld.updateCinema({
+        t: nowSec,
+        p: 1.0,
+        auroraIn: 1.0,
+        auroraEnv: 1.0,
+        darkFactor: 1.0,
+        impactPulse: 0.0,
+        impactShock: 0.0,
+        smoothMouseX: 0.0,
+        smoothMouseY: 0.0,
+        safeDiamondZ: -148.0,
+        aspect: engine.getViewportAspect()
+      });
+    } catch (_) {}
+
+    try {
+      const keepAudioOn = Boolean(state.audioOn);
+      // Stop any active 1989/Space narration, wind & laser SFX cleanly before opening Portals
+      audio.stopAllAudio(false);
+      if (keepAudioOn) {
+        state.audioOn = true;
+        audio.unlockAllAudioOnGesture();
+        audio.startMasterCinemaBgm({ restart: false, ducked: false });
+      }
+      syncAudioAndCcUI();
+    } catch (_) {}
+
     showPortalsInteractive();
+    ensureAnimationLoopStarted();
   }
 
   function replayJourneyFromStart() {
@@ -1535,10 +1619,16 @@ async function bootOrganCloudEngine() {
     dom.btnGateQuickPlay.addEventListener('click', () => startExperience());
   }
   if (dom.btnGateSkip) {
-    dom.btnGateSkip.addEventListener('click', () => skipToPortalsNow());
+    dom.btnGateSkip.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      skipToPortalsNow();
+    });
   }
   if (dom.btnSkipIntro) {
-    dom.btnSkipIntro.addEventListener('click', () => {
+    dom.btnSkipIntro.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
       if (state.phase === 'portals') {
         navigateToPortal(PORTALS_CATALOG[state.activePortalIdx] || PORTALS_CATALOG[0]);
       } else {
@@ -1671,33 +1761,54 @@ async function bootOrganCloudEngine() {
   renderPortalRailButtons();
   renderActivePortalCard();
 
-  // ============================================================================
-  // 9. AAA PRE-LOAD LOCK (DEM + NASA GLBs + WGSL PRECOMPILE + 1989 VOICE BUFFER)
-  // ============================================================================
-  setLoadProgress(60, 'กำลังโหลดแผนที่ดาวเทียม Everest และกองยานอวกาศ NASA...', 'Loading Everest DEM & NASA 3D fleet...');
-  await withTimeout(
-    Promise.allSettled([
-      everestWorld.waitForReady(),
-      spaceWorld.waitForReady()
-    ]),
-    9000
-  );
+  // If user already tapped Skip on GO page during early boot (or came via ?view=cards),
+  // jump straight to the final Portals & Diamond Heart immediately without waiting!
+  const wantsImmediatePortals = () =>
+    Boolean(startDirectlyAtPortals || window.__COERJ_PENDING_SKIP || state.phase === 'portals');
 
-  setLoadProgress(78, 'กำลังคอมไพล์เชดเดอร์ WebGPU และเตรียมเสียงพากย์ 24kHz...', 'Pre-compiling WebGPU pipelines & buffering 24kHz narration...');
-  // Start voice pre-buffer in parallel with WGSL shader precompilation so 1989 voice plays at 0.00s!
-  const prologueVoiceWarm = withTimeout(audio.prewarmPrologueVoice(), 4500, '');
-  audio.prewarmWelcomeVoice();
-  await withTimeout(engine.precompileSceneAsync(), 5500);
-  await prologueVoiceWarm;
+  if (wantsImmediatePortals()) {
+    skipToPortalsNow();
+  } else {
+    // ============================================================================
+    // 9. AAA PRE-LOAD LOCK (DEM + NASA GLBs + WGSL PRECOMPILE + 1989 VOICE BUFFER)
+    // ============================================================================
+    setLoadProgress(
+      60,
+      'กำลังโหลดแผนที่ดาวเทียม Everest และกองยานอวกาศ NASA...',
+      'Loading Everest DEM & NASA 3D fleet...'
+    );
+    await withTimeout(
+      Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForReady()]),
+      9000
+    );
+
+    if (!wantsImmediatePortals()) {
+      setLoadProgress(
+        78,
+        'กำลังคอมไพล์เชดเดอร์ WebGPU และเตรียมเสียงพากย์ 24kHz...',
+        'Pre-compiling WebGPU pipelines & buffering 24kHz narration...'
+      );
+      // Start voice pre-buffer in parallel with WGSL shader precompilation so 1989 voice plays at 0.00s!
+      const prologueVoiceWarm = withTimeout(audio.prewarmPrologueVoice(), 4500, '');
+      audio.prewarmWelcomeVoice();
+      if (!wantsImmediatePortals()) {
+        await withTimeout(engine.precompileSceneAsync(), 5500);
+      }
+      if (!wantsImmediatePortals()) {
+        await prologueVoiceWarm;
+      }
+    }
+  }
 
   // Unlock Launch Gate (100% Ready!)
   state.engineReady = true;
   if (dom.btnGoOrb) dom.btnGoOrb.disabled = false;
-  applyLanguage(state.lang, false);
-  if (dom.goHeroTrack) dom.goHeroTrack.style.setProperty('--slide-pct', '0.08');
+  if (state.phase === 'pearl_gate') {
+    applyLanguage(state.lang, false);
+    if (dom.goHeroTrack) dom.goHeroTrack.style.setProperty('--slide-pct', '0.08');
+  }
 
-  // If returning from conference.html / website.html via ?view=cards, jump straight to Portals!
-  if (startDirectlyAtPortals) {
+  if (wantsImmediatePortals()) {
     skipToPortalsNow();
   }
 
@@ -1837,12 +1948,14 @@ async function bootOrganCloudEngine() {
 
       engine.updateActLighting({
         dronePos: prologueData.paperPos,
-        sunsetStr: 0.45,
+        sunsetStr: 0.55,
         auroraEnv: 0.0,
         spaceMode: 0.0,
         reentryHeat: 0.0,
         darkFactor: 0.0
       });
+
+      renderOpts.warmGrade = 1.0;
 
       // Transition cleanly once 10.6s elapsed AND prologue voice finished (or max +2.6s ceiling)
       const voiceStillTalking = audio.isPrologueVoicePlaying();
@@ -2085,7 +2198,7 @@ async function bootOrganCloudEngine() {
     updateHudAndPerf(nowMs, engine.getPerfStats());
   }
 
-  requestAnimationFrame(animate);
+  ensureAnimationLoopStarted();
 
   // Clean Teardown on Unload
   window.addEventListener('beforeunload', () => {
