@@ -17,7 +17,7 @@ if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
-const BUILD_TAG = 'BUILD 20:30';
+const BUILD_TAG = 'BUILD 20:31';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -27,7 +27,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-0830${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-0842${_urlModuleBust}`;
 
 // ============================================================================
 // 2. BILINGUAL SUBTITLES, PORTAL CATALOG & CC-BY-4.0 CREDITS DATA
