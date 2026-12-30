@@ -3591,7 +3591,7 @@ export function createSpaceDataCenter({
         mats.forEach((m) => {
           if (m.map) m.map.anisotropy = Math.max(m.map.anisotropy || 1, 4);
           if (isAstronaut && typeof m.envMapIntensity === 'number') {
-            m.envMapIntensity = Math.max(m.envMapIntensity, 1.68);
+            m.envMapIntensity = Math.max(m.envMapIntensity, 1.20);
           }
           if (minEnvIntensity > 0.0 && typeof m.envMapIntensity === 'number') {
             m.envMapIntensity = Math.max(m.envMapIntensity, minEnvIntensity);
