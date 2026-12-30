@@ -915,6 +915,14 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     // Subtle directional blue Earthshine bounce strictly from planet below (preserves dark contrast)
     fillLight.intensity =
       0.52 * (1.0 - spc) + spc * 0.28 + heat * 1.45 + aur * 0.35;
+
+    // Dynamically dim IBL environment reflection in orbital vacuum (1.0 on Everest -> 0.24 in Space)
+    // Preserves sunlit alpine snow bounce under ground satellite dish while restoring Hard Sci-Fi
+    // deep metallic shadows on Space Data Center, solar wings & EVA astronaut in orbit
+    scene.environmentIntensity = Math.max(
+      0.18,
+      Math.min(1.0, 1.0 - spc * 0.76 - dark * 0.40 + aur * 0.12)
+    );
   }
 
   // --------------------------------------------------------------------------
