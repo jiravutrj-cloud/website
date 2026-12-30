@@ -873,9 +873,9 @@ function buildSnowAndBlizzardSystem(glowTex, isMobile = false) {
           dummy.scale.set(s.sc * (0.70 + blz * 0.65), s.sc, 1.0);
           dummy.updateMatrix();
           streakInst.setMatrixAt(i, dummy.matrix);
-        }
-        streakInst.instanceMatrix.needsUpdate = true;
-      }
+      // Stratosphere Ozone Ring — disabled flat 2D torus ring around AI SKILL LAB
+      ozoneRing.visible = false;
+      ozoneMat.opacity = 0.0;
     },
     dispose() {
       flakeGeo.dispose();
@@ -1878,9 +1878,9 @@ function buildDownlinkCloudBreachSystem({ cumulusTex, billowTex, glowTex, isMobi
 
       for (let r = 0; r < shockRings.length; r++) {
         const sr = shockRings[r];
-        const expand = 0.85 + breach * 1.35 + shock * (0.75 + r * 0.45);
-        sr.mesh.scale.setScalar(expand);
-        sr.mat.opacity = clamp01(shock * (0.58 - r * 0.16) * vis);
+        // Disabled flat 2D shock rings around PROGRAM so only volumetric 3D clouds frame the title
+        sr.mesh.visible = false;
+        sr.mat.opacity = 0.0;
       }
 
       for (let b = 0; b < billows.length; b++) {
@@ -2205,9 +2205,12 @@ export function createEverestWorld({ scene, glowTex, state }) {
     paperAirplane.group.scale.setScalar(0.0001);
     snowSystem.update(t, cameraPos, null, 0.0, false);
 
-    // Show Mount Everest peaks sweeping underneath once inside lower Stratosphere -> Troposphere
-    // (curved outer perimeter ensures ZERO straight rectangular edge line!)
-    terrainGroup.visible = pC >= 0.44 && pC < 0.72;
+    // Smooth atmospheric dissolve-in (0.435->0.505) & dissolve-out (0.655->0.715)
+    // so Everest mountains NEVER pop in on 1 frame at 01:20 or vanish abruptly at 01:30!
+    const terrainFadeIn = smoother01((pC - 0.435) / 0.070);
+    const terrainFadeOut = 1.0 - smoother01((pC - 0.655) / 0.060);
+    const cinemaTerrainVis = clamp01(terrainFadeIn * terrainFadeOut);
+    terrainGroup.visible = cinemaTerrainVis > 0.005;
 
     // Seamless 5-Layer Atmospheric Sky Gradient Progression
     tmpZen.copy(cZenSpace);
@@ -2232,10 +2235,10 @@ export function createEverestWorld({ scene, glowTex, state }) {
     skyDome.uSunGlowStr.value = clamp01(stEnv * 0.45 + trEnv * 0.25) * (1.0 - dk);
     if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
     uValleyTime.value = t;
-    uValleyOp.value = trEnv * 0.24;
-    if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = 1.0;
+    uValleyOp.value = trEnv * 0.20 * cinemaTerrainVis;
+    if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = cinemaTerrainVis;
     if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
-    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.56;
+    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.72;
 
     // Update 5 Clear-Glass Layer Titles & Phenomena
     layerTitles.update(t, pC, responsiveTitleScale);
