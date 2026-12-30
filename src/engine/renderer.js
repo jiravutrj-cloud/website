@@ -42,8 +42,6 @@ import { QUALITY_PROFILES } from '../config.js';
 
 // Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across Everest & Space scenes
 export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
-// Low Backlit Golden Sun strictly used when goldenPrologue > 0 (1989 Paper Airplane Prologue)
-const GOLDEN_PROLOGUE_SUN_DIR = new THREE.Vector3(0.58, 0.14, -0.80).normalize();
 
 // ============================================================================
 // 1. BUILT-IN ZERO-GC FRAME PACING TRACKER, TIMESTAMP PROFILER & RESIZE GUARD
@@ -709,27 +707,23 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const tmpSunCol = new THREE.Color();
   const cSunAlpineDay = new THREE.Color(0xfff6ea);
   const cSunAlpenglow = new THREE.Color(0xffe1c2);
-  const cSunGoldenBacklit = new THREE.Color(0xffcf82);
   const cSunVacuum = new THREE.Color(0xffffff);
   const cSunAurora = new THREE.Color(0xbef2ff);
 
   const tmpHemiSky = new THREE.Color();
   const cHemiSkyCobalt = new THREE.Color(0x6fa8dc);
   const cHemiSkyEverest = new THREE.Color(0xcde2f5);
-  const cHemiSkyGold = new THREE.Color(0x8ea2b8);
   const cHemiSkySpace = new THREE.Color(0x040b18);
   const cHemiSkyAurora = new THREE.Color(0x34d399);
 
   const tmpHemiGnd = new THREE.Color();
   const cHemiGndSnow = new THREE.Color(0x98b4d0);
-  const cHemiGndGold = new THREE.Color(0x28211c);
   const cHemiGndSpace = new THREE.Color(0x061024);
   const cHemiGndPlasma = new THREE.Color(0xff9438);
   const cHemiGndAurora = new THREE.Color(0x0f3b4c);
 
   const tmpFillCol = new THREE.Color();
   const cFillSnowSky = new THREE.Color(0xb8d4ee);
-  const cFillGoldCool = new THREE.Color(0x6c88a8);
   const cFillEarthshine = new THREE.Color(0x3b82f6);
   const cFillPlasma = new THREE.Color(0xff9b42);
   const cFillAurora = new THREE.Color(0x38bdf8);
@@ -918,20 +912,14 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const spaceMode = opts && typeof opts.spaceMode === 'number' ? opts.spaceMode : 0.0;
     const reentryHeat = opts && typeof opts.reentryHeat === 'number' ? opts.reentryHeat : 0.0;
     const darkFactor = opts && typeof opts.darkFactor === 'number' ? opts.darkFactor : 0.0;
-    const goldenPrologue =
-      opts && typeof opts.goldenPrologue === 'number' ? opts.goldenPrologue : 0.0;
 
     const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
     const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
     const spc = Math.max(0.0, Math.min(1.0, spaceMode));
     const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
     const dark = Math.max(0.0, Math.min(1.0, darkFactor));
-    const gold = Math.max(0.0, Math.min(1.0, goldenPrologue));
 
     activeSunDir.copy(UNIFIED_SUN_DIR);
-    if (gold > 0.001) {
-      activeSunDir.lerp(GOLDEN_PROLOGUE_SUN_DIR, gold).normalize();
-    }
 
     if (dronePos) {
       sunLight.target.position.copy(dronePos);
@@ -949,44 +937,40 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     }
 
     tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
-    tmpSunCol.lerp(cSunGoldenBacklit, gold);
     tmpSunCol.lerp(cSunVacuum, spc * 0.98);
     tmpSunCol.lerp(cSunAurora, aur * 0.65);
     sunLight.color.copy(tmpSunCol);
     // Hard Sci-Fi Single Hard Sun in orbital vacuum (crisp sunlit highlights without blowing out white hulls)
     sunLight.intensity =
-      (1.85 + sunS * 0.35 + gold * 0.82 + spc * 1.35) * (1.0 - dark * 0.56) + aur * 0.45;
+      (1.85 + sunS * 0.35 + spc * 1.35) * (1.0 - dark * 0.56) + aur * 0.45;
 
     tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
-    tmpHemiSky.lerp(cHemiSkyGold, gold);
     tmpHemiSky.lerp(cHemiSkySpace, spc);
     tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.72);
     hemiLight.color.copy(tmpHemiSky);
 
-    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndGold, gold);
-    tmpHemiGnd.lerp(cHemiGndSpace, spc);
+    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
     tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
     tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
     hemiLight.groundColor.copy(tmpHemiGnd);
     // Drop ambient light near zero (~0.007) in space vacuum for true obsidian unlit spacecraft faces
     hemiLight.intensity =
-      (0.72 * (1.0 - gold * 0.44) * (1.0 - spc * 0.99) + heat * 0.42) * (1.0 - dark * 0.40);
+      (0.72 * (1.0 - spc * 0.99) + heat * 0.42) * (1.0 - dark * 0.40);
 
-    tmpFillCol.copy(cFillSnowSky).lerp(cFillGoldCool, gold);
-    tmpFillCol.lerp(cFillEarthshine, spc);
+    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
     tmpFillCol.lerp(cFillPlasma, heat * 0.92);
     tmpFillCol.lerp(cFillAurora, aur * 0.75);
     fillLight.color.copy(tmpFillCol);
     // Restrained directional blue Earthshine rim strictly from below (keeps shadow sides rich & deep)
     fillLight.intensity =
-      0.52 * (1.0 - gold * 0.48) * (1.0 - spc) + spc * 0.16 + heat * 1.45 + aur * 0.35;
+      0.52 * (1.0 - spc) + spc * 0.16 + heat * 1.45 + aur * 0.35;
 
     // Deeply dim IBL environment reflection in orbital vacuum (1.0 on Everest -> 0.10 in Space)
     // Preserves bright alpine snow bounce on Mount Everest while restoring IMAX Hard Sci-Fi
     // metallic depth & crisp terminator shadows on Space Data Center & EVA astronaut
     scene.environmentIntensity = Math.max(
       0.09,
-      Math.min(1.0, 1.0 - gold * 0.30 - spc * 0.90 - dark * 0.36 + aur * 0.10)
+      Math.min(1.0, 1.0 - spc * 0.90 - dark * 0.36 + aur * 0.10)
     );
 
     // Subtle IMAX orbital exposure trim (0.93 in space, 1.0 on Everest) works on ALL tiers including Mobile!
