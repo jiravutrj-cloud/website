@@ -22,7 +22,6 @@ const _urlModuleBust = (() => {
   }
 })();
 const MODULE_CACHE_VER = `?v=20261230-1630${_urlModuleBust}`;
-const MODULE_CACHE_VER = `?v=20261230-1600${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
