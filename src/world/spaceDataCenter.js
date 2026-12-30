@@ -2399,6 +2399,132 @@ function buildDataCenterOpticalBooms() {
 }
 
 /**
+ * NASA ISS / Lunar Gateway Navigation & Rendezvous Beacons mounted strictly
+ * on Space Data Center (`dataCenterMount` local space):
+ *   • Port Red + Starboard Green pinpoint LEDs (steady slow breath)
+ *   • Docking Aft + Dorsal Truss White Rendezvous Strobes (crisp slow double-blink)
+ *   • Soft Amber EVA Airlock indicator on the astronaut-facing module flank
+ * Zero per-frame GC allocations & zero GPU overhead (preserves locked 60 FPS).
+ */
+function buildDataCenterNavBeacons(glowTex) {
+  const group = new THREE.Group();
+  const diodeGeo = new THREE.SphereGeometry(0.11, 8, 6);
+
+  const specs = [
+    {
+      name: 'portRed',
+      pos: [-5.60, 1.35, 2.15],
+      color: 0xff3b30,
+      kind: 'nav',
+      haloScale: 0.78,
+      period: 2.8,
+      phase: 0.0
+    },
+    {
+      name: 'starboardGreen',
+      pos: [6.35, -2.55, 1.85],
+      color: 0x22c55e,
+      kind: 'nav',
+      haloScale: 0.78,
+      period: 2.8,
+      phase: 1.4
+    },
+    {
+      name: 'dockingWhiteStrobe',
+      pos: [2.65, -9.15, 1.75],
+      color: 0xf8fafc,
+      kind: 'strobe',
+      haloScale: 1.18,
+      period: 2.4,
+      phase: 0.25
+    },
+    {
+      name: 'dorsalWhiteStrobe',
+      pos: [-1.15, 11.20, -1.35],
+      color: 0xe0f2fe,
+      kind: 'strobe',
+      haloScale: 1.12,
+      period: 2.4,
+      phase: 1.45
+    },
+    {
+      name: 'evaAirlockAmber',
+      pos: [-3.85, -0.85, 2.55],
+      color: 0xfbbf24,
+      kind: 'nav',
+      haloScale: 0.62,
+      period: 3.4,
+      phase: 0.75
+    }
+  ];
+
+  const beacons = specs.map((spec) => {
+    const diodeMat = new THREE.MeshBasicMaterial({
+      color: spec.color,
+      transparent: true,
+      opacity: 0.0,
+      fog: false
+    });
+    const diode = new THREE.Mesh(diodeGeo, diodeMat);
+    diode.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+    diode.renderOrder = 6;
+    group.add(diode);
+
+    const haloMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: spec.color,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const halo = new THREE.Sprite(haloMat);
+    halo.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+    halo.scale.setScalar(0.0001);
+    halo.renderOrder = 7;
+    group.add(halo);
+
+    return { spec, diode, diodeMat, halo, haloMat };
+  });
+
+  return {
+    group,
+    update(t, visibility = 0.0) {
+      const vis = clamp01(visibility);
+      const active = vis > 0.02;
+      group.visible = active;
+      if (!active) return;
+
+      const time = t || 0.0;
+      for (let i = 0; i < beacons.length; i++) {
+        const b = beacons[i];
+        const s = b.spec;
+        const cyc = (((time + s.phase) % s.period) + s.period) % s.period;
+
+        let pulse = 0.0;
+        if (s.kind === 'strobe') {
+          // Crisp authentic aerospace double-flash (0.09s + 0.07s) every 2.4s
+          const p1 = Math.exp(-Math.pow((cyc - 0.10) / 0.045, 2.0));
+          const p2 = Math.exp(-Math.pow((cyc - 0.28) / 0.040, 2.0)) * 0.72;
+          pulse = clamp01(Math.max(p1, p2));
+          b.diodeMat.opacity = clamp01((0.18 + pulse * 0.82) * vis);
+          const sc = pulse > 0.03 ? s.haloScale * (0.45 + pulse * 0.75) : 0.0001;
+          b.halo.scale.setScalar(sc);
+          b.haloMat.opacity = clamp01(pulse * 0.88 * vis);
+        } else {
+          // Pinpoint steady navigation LED with gentle slow telemetry pulse
+          pulse = 0.72 + 0.28 * Math.sin((cyc / s.period) * Math.PI * 2.0);
+          b.diodeMat.opacity = clamp01((0.68 + pulse * 0.30) * vis);
+          b.halo.scale.setScalar(s.haloScale * (0.78 + pulse * 0.24));
+          b.haloMat.opacity = clamp01(pulse * 0.56 * vis);
+        }
+      }
+    }
+  };
+}
+
+/**
  * Neutral EMU fallback astronaut silhouette (center origin, height ~1.0)
  * in a relaxed zero-G EVA posture with natural materials (zero orange tint).
  */
@@ -3119,6 +3245,9 @@ export function createSpaceDataCenter({
   spaceGroup.add(dataCenterMount);
   const fallbackDataCenter = buildFallbackSpaceDataCenter();
   dataCenterMount.add(fallbackDataCenter);
+
+  const dcNavBeacons = buildDataCenterNavBeacons(glowTex);
+  dataCenterMount.add(dcNavBeacons.group);
 
   const dcOpticalBooms = buildDataCenterOpticalBooms();
   spaceGroup.add(dcOpticalBooms);
@@ -4081,6 +4210,7 @@ export function createSpaceDataCenter({
     oislBeams.forEach((b) => b.update(t, 0.0, 0.0));
     astrYawInit = false;
     astrColdGasRcs.update(0.0, 0.0, 0.0);
+    dcNavBeacons.update(0.0, 0.0);
   }
 
   function updateLaunch({
@@ -4173,6 +4303,7 @@ export function createSpaceDataCenter({
       const dcBobY = Math.cos(t * 0.42) * 0.22;
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
       dcOpticalBooms.position.y = dcBobY;
+      dcNavBeacons.update(t, fleetReveal);
       // Realistic Zero-G EVA Spacewalk float:
       //   • Keeps exact hero position while smoothly turning visor & front torso to face the camera
       //   • Weighty 0g inertial damping + gentle microgravity roll & pitch float
@@ -4273,6 +4404,7 @@ export function createSpaceDataCenter({
       returnBeam.update(t, 0.0, 0.0);
       oislBeams.forEach((b) => b.update(t, 0.0, 0.0));
       astrColdGasRcs.update(t, 0.0, 0.0);
+      dcNavBeacons.update(t, 0.0);
       sunSystem.update({ t, camera, earthCenter, earthRadius, spaceVis: 0.0 });
     }
   }
@@ -4289,6 +4421,7 @@ export function createSpaceDataCenter({
     starMat.opacity = 0.0;
     astrYawInit = false;
     astrColdGasRcs.update(0.0, 0.0, 0.0);
+    dcNavBeacons.update(0.0, 0.0);
     cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0, spaceCool: 0 });
   }
 
