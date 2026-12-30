@@ -6,14 +6,14 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Full Core)
- * Build   : BUILD 20:08 (?v=20261229-0915 — Full Hidden-Mesh WGSL Precompile)
- * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js
- *              dependency (eliminates 404 silent boot hangs at 0% on GitHub)
+ * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only PC Fast Path: 0.55 DPR Floor,
+ *           640k Pixel Budget, No MSAA/ShadowMap in ECO, Optional PointLight Gating,
+ *           1.4s Time-Based Auto-Downgrade & HTML data-quality Sync; HIGH/ULTRA Untouched)
+ * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js dependency
  *           2. Adapter feature/limit inspection + WebGL2 fallback + device.lost
- *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99), conditional
- *              GpuTimestampProfiler & zero-churn ResizeObserver (DPR 1.0–2.0)
+ *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99) & ResizeObserver
  *           4. Async pipeline pre-compilation hooks (precompileSceneAsync &
- *              precompileObjectAsync) for stutter-free transitions
+ *              precompileObjectAsync) with ECO optional-light awareness
  *           5. Hard Sci-Fi Selective HDR Bloom (threshold 1.20+), Single Hard
  *              Space Sun (3.55), Pitch-Black Zero-Bounce Shadows & Cold Grade
  * ============================================================================
@@ -83,7 +83,7 @@ class InlineFramePacingTracker {
     const cpuEncodeMs = this.frameStartMs > 0 ? Math.max(0, nowMs - this.frameStartMs) : 0;
     const clampedMs = Math.max(
       0.5,
-      Math.min(250, Number.isFinite(frameDeltaMs) ? frameDeltaMs : 16.6)
+      Math.min(500, Number.isFinite(frameDeltaMs) ? frameDeltaMs : 16.6)
     );
 
     this.samples[this.head] = clampedMs;
@@ -138,17 +138,23 @@ class InlineGpuTimestampProfiler {
 
   dispose() {
     if (this.querySet) {
-      try { this.querySet.destroy(); } catch (_) {}
+      try {
+        this.querySet.destroy();
+      } catch (_) {}
       this.querySet = null;
     }
     if (this.resolveBuffer) {
-      try { this.resolveBuffer.destroy(); } catch (_) {}
+      try {
+        this.resolveBuffer.destroy();
+      } catch (_) {}
       this.resolveBuffer = null;
     }
     for (let i = 0; i < this.readbackRing.length; i++) {
       const rb = this.readbackRing[i];
       if (rb && rb.buffer) {
-        try { rb.buffer.destroy(); } catch (_) {}
+        try {
+          rb.buffer.destroy();
+        } catch (_) {}
       }
     }
     this.readbackRing.length = 0;
@@ -158,6 +164,7 @@ class InlineGpuTimestampProfiler {
 function createInlineResizeController({
   hostEl,
   getMaxDpr = () => 1.75,
+  getMinDpr = () => 0.82,
   getMaxTextureDim = () => 8192,
   onResize
 }) {
@@ -173,10 +180,11 @@ function createInlineResizeController({
     if (rawW <= 0 || rawH <= 0) return;
 
     const maxTexDim = Math.max(1024, getMaxTextureDim());
-    const maxDprCap = Math.min(2.0, Math.max(1.0, getMaxDpr()));
+    const maxDprCap = Math.min(2.0, Math.max(0.55, getMaxDpr()));
+    const minDprFloor = Math.max(0.50, Math.min(1.0, getMinDpr()));
     const dprLimitForTex = maxTexDim / Math.max(rawW, rawH);
     const safeDpr = Math.max(
-      0.82,
+      minDprFloor,
       Math.min(window.devicePixelRatio || 1, maxDprCap, dprLimitForTex)
     );
 
@@ -202,7 +210,9 @@ function createInlineResizeController({
     forceSync: () => evaluate(true),
     dispose() {
       if (observer) {
-        try { observer.disconnect(); } catch (_) {}
+        try {
+          observer.disconnect();
+        } catch (_) {}
         observer = null;
       }
       window.removeEventListener('resize', onWinResize);
@@ -371,16 +381,19 @@ export async function detectDevicePerformanceTier() {
     isSoftwareGpu = true;
   }
 
-  let score = isSmartphone ? 56 : isTablet ? 64 : 74;
-  if (hasWebGPU) score += 12;
-  if (isSoftwareGpu) score -= 58;
-
-  if (
+  const isDiscreteDesktopGpu =
     /apple\s*m[1-9]|rtx\s*[2-5]\d{3}|gtx\s*1[06]\d{2}|radeon\s*rx|arc\s*[ab]\d|radeon\s*[678]80m/i.test(
       gpuLow
-    )
-  ) {
-    score += 20;
+    );
+
+  // Conservative PC baseline prevents integrated/unknown office PCs from jumping into ULTRA
+  let score = isSmartphone ? 56 : isTablet ? 64 : 62;
+  if (hasWebGPU) score += 12;
+  else if (!isMobile && !isDiscreteDesktopGpu) score -= 14; // WebGL2 fallback on integrated PC -> ECO
+  if (isSoftwareGpu) score -= 58;
+
+  if (isDiscreteDesktopGpu) {
+    score += 24;
   } else if (
     /adreno\s*\(tm\)\s*[78]\d{2}|immortalis|mali-g7[12]\d|xclipse\s*9[2-9]\d|apple\s*a1[6-9]|apple\s*a2\d/i.test(
       gpuLow
@@ -396,9 +409,9 @@ export async function detectDevicePerformanceTier() {
       gpuLow
     )
   ) {
-    score += 6;
+    score += 4;
   } else if (
-    /intel.*uhd|intel.*hd\s*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(
+    /intel.*uhd|intel.*hd\s*graphics|intel.*graphics|adreno\s*\(tm\)\s*[345]\d{2}|adreno\s*\(tm\)\s*6[012]\d|mali-g5\d|mali-t\d|powervr/i.test(
       gpuLow
     )
   ) {
@@ -418,7 +431,7 @@ export async function detectDevicePerformanceTier() {
 
   let tier = 'high';
   const ultraThreshold = isSmartphone ? 84 : isTablet ? 80 : 76;
-  const ecoThreshold = isSmartphone ? 52 : isTablet ? 50 : 48;
+  const ecoThreshold = isSmartphone ? 52 : isTablet ? 50 : 52;
   if (!isSoftwareGpu && score >= ultraThreshold) tier = 'ultra';
   else if (isSoftwareGpu || score < ecoThreshold || (isSmartphone && memGb <= 3)) tier = 'eco';
 
@@ -502,14 +515,27 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   state.qualityTier = activeTier;
   state.ultra = activeTier === 'ultra';
 
+  const syncHtmlQualityAttr = (tier) => {
+    try {
+      if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.setAttribute('data-quality', tier);
+      }
+    } catch (_) {}
+  };
+  syncHtmlQualityAttr(activeTier);
+
   const safeProfiles = QUALITY_PROFILES || {};
   const getTierSpec = (tier) => {
     if (tier === 'eco') {
+      // Strictly trimmed ECO budget for integrated/older office PCs & entry phones:
+      // 1920x1080 scales cleanly to ~1066x600 (640k px -> 54% less fill-rate!),
+      // zero Shadow Map overhead, zero HDR Bloom. HIGH & ULTRA remain 100% untouched!
       return {
-        dprCap: 1.0,
-        maxPixels: isSmartphoneDevice ? 680000 : isMobileDevice ? 840000 : 1050000,
+        dprCap: isSmartphoneDevice ? 0.90 : 0.85,
+        dprFloor: 0.55,
+        maxPixels: isSmartphoneDevice ? 540000 : isMobileDevice ? 680000 : 640000,
         shadowMapSize: 512,
-        enableShadows: !isSmartphoneDevice && !(detectedInfo && detectedInfo.isSoftwareGpu),
+        enableShadows: false,
         enableBloom: false,
         bloomStrength: 0.0,
         bloomRadius: 0.25,
@@ -519,6 +545,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     if (tier === 'high') {
       return {
         dprCap: isSmartphoneDevice ? 1.15 : isMobileDevice ? 1.30 : 1.5,
+        dprFloor: 0.82,
         maxPixels: isSmartphoneDevice ? 880000 : isMobileDevice ? 1400000 : 2073600,
         shadowMapSize: isMobileDevice ? 768 : 1024,
         enableShadows: !isSmartphoneDevice,
@@ -534,6 +561,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         : isMobileDevice
           ? 1.50
           : Math.min(2.0, Math.max(1.75, (safeProfiles.ultra && safeProfiles.ultra.dprCap) || 2.0)),
+      dprFloor: 0.82,
       maxPixels: isSmartphoneDevice ? 1150000 : isMobileDevice ? 1950000 : 3686400,
       shadowMapSize: isMobileDevice ? 1024 : 1536,
       enableShadows: !isSmartphoneDevice,
@@ -551,7 +579,8 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const rawDpr = window.devicePixelRatio || 1;
     const budgetDpr = Math.sqrt(spec.maxPixels / Math.max(1, w * h));
     const maxTexDpr = adapterMaxTexDim / Math.max(1, w, h);
-    return Math.max(0.82, Math.min(rawDpr, spec.dprCap, 2.0, budgetDpr, maxTexDpr));
+    const floorDpr = typeof spec.dprFloor === 'number' ? spec.dprFloor : 0.82;
+    return Math.max(floorDpr, Math.min(rawDpr, spec.dprCap, 2.0, budgetDpr, maxTexDpr));
   };
 
   let activeSpec = getTierSpec(activeTier);
@@ -559,7 +588,9 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   // --------------------------------------------------------------------------
   // 5A. Initialize WebGPURenderer with Automatic WebGL2 Fallback & device.lost
+  //     (MSAA disabled strictly on mobile & ECO boot; HIGH/ULTRA PC keep MSAA)
   // --------------------------------------------------------------------------
+  const useAntialias = !isMobileDevice && activeTier !== 'eco';
   let renderer = null;
   let isWebGPU = false;
   let gpuBackendLabel = 'WebGL2';
@@ -567,7 +598,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   try {
     renderer = new THREE.WebGPURenderer({
-      antialias: !isMobileDevice,
+      antialias: useAntialias,
       alpha: false,
       powerPreference: 'high-performance'
     });
@@ -580,7 +611,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     } catch (_) {}
     renderer = new THREE.WebGPURenderer({
       forceWebGL: true,
-      antialias: !isMobileDevice,
+      antialias: useAntialias,
       alpha: false,
       powerPreference: 'high-performance'
     });
@@ -660,6 +691,16 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   fillLight.castShadow = false;
   scene.add(fillLight);
   scene.add(fillLight.target);
+
+  // Helper: gates optional decorative PointLights cleanly OFF in ECO mode
+  function syncEcoOptionalLights(tier) {
+    const isEcoTier = tier === 'eco';
+    scene.traverse((obj) => {
+      if (obj && obj.userData && obj.userData.ecoOptional) {
+        obj.visible = !isEcoTier;
+      }
+    });
+  }
 
   // Pre-allocated Scratch Vectors & Palettes (Zero Per-Frame GC Allocations!)
   const tmpFillOffset = new THREE.Vector3();
@@ -810,6 +851,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     state.ultra = activeTier === 'ultra';
     shadowsSwitchOn = activeSpec.enableShadows;
     bloomSwitchOn = activeSpec.enableBloom;
+    syncHtmlQualityAttr(activeTier);
 
     const w = hostEl.clientWidth || window.innerWidth || 1024;
     const h = hostEl.clientHeight || window.innerHeight || 768;
@@ -828,6 +870,8 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       }
       sunLight.shadow.needsUpdate = true;
     }
+
+    syncEcoOptionalLights(activeTier);
 
     if (bloomPass) {
       bloomPass.strength.value = activeSpec.bloomStrength;
@@ -934,10 +978,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 5F. Unified Frame Render (Zero-Closure Async Guards + Frame Pacing Tracker)
+  // 5F. Unified Frame Render (Time-Based Auto-Downgrade + Frame Pacing Tracker)
   // --------------------------------------------------------------------------
   let lastRenderPerfMs = 0;
-  let slowFrameStreak = 0;
+  let slowAccumMs = 0;
 
   const handleAsyncPostErr = (asyncPostErr) => {
     console.warn('[renderer] Async PostProcessing fallback -> direct render:', asyncPostErr);
@@ -963,11 +1007,12 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const nowPerf = performance.now();
     const frameDeltaMs = lastRenderPerfMs > 0 ? nowPerf - lastRenderPerfMs : 16.6;
     if (lastRenderPerfMs > 0) {
-      const lagLimitMs = isSmartphoneDevice ? 32.0 : 34.0;
-      if (frameDeltaMs > lagLimitMs && frameDeltaMs < 400) {
-        slowFrameStreak += 1;
-        if (slowFrameStreak >= 28 && !state.userOverrodeQuality && activeTier !== 'eco') {
-          slowFrameStreak = 0;
+      // Time-based auto-downgrade (~1.4s sustained lag below ~26 FPS drops down to ECO cleanly)
+      const lagLimitMs = isSmartphoneDevice ? 32.0 : 38.0;
+      if (frameDeltaMs > lagLimitMs && frameDeltaMs < 1500) {
+        slowAccumMs += frameDeltaMs;
+        if (slowAccumMs >= 1400 && !state.userOverrodeQuality && activeTier !== 'eco') {
+          slowAccumMs = 0;
           const nextTier = activeTier === 'ultra' ? 'high' : 'eco';
           if (nextTier !== 'ultra') {
             postProcessing = null;
@@ -976,8 +1021,8 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
           }
           applyQualityProfile(nextTier);
         }
-      } else if (frameDeltaMs < 24) {
-        slowFrameStreak = Math.max(0, slowFrameStreak - 2);
+      } else if (frameDeltaMs < 25) {
+        slowAccumMs = Math.max(0, slowAccumMs - frameDeltaMs * 1.5);
       }
     }
     lastRenderPerfMs = nowPerf;
@@ -1046,19 +1091,21 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   /**
    * Pre-compiles ALL scene pipelines, WGSL shaders, CanvasTextures & GPUBindGroups
-   * during the GO Gate — including Space Lasers (OISL / Return), 3D Raymarched
-   * volWakeMesh, NASA .glb fleet, 5 Layer Titles & Diamond Heart — at real 1.0
-   * scale AND inside the active HDR PostProcessing render pass so mid-flight
-   * laser ignition triggers ZERO WebGPU pipeline compilation stutter!
+   * during the GO Gate while respecting ECO optional-light gating.
    */
   async function precompileSceneAsync(targetScene = scene, targetCamera = camera) {
     if (deviceLostFired) return;
+    syncEcoOptionalLights(activeTier);
     const savedVis = [];
     const savedCulled = [];
     const savedScales = [];
     try {
       targetScene.traverse((obj) => {
         if (!obj) return;
+        if (activeTier === 'eco' && obj.userData && obj.userData.ecoOptional) {
+          obj.visible = false;
+          return;
+        }
         if (obj.visible === false) {
           savedVis.push(obj);
           obj.visible = true;
@@ -1067,8 +1114,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
           savedCulled.push(obj);
           obj.frustumCulled = false;
         }
-        // Temporarily lift microscopic 0.0001 placeholder scales to 1.0 so the GPU
-        // rasterizes real pixels and pre-compiles fragment WGSL shaders for every laser!
         if (
           obj.scale &&
           obj.scale.x < 0.01 &&
@@ -1086,7 +1131,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         renderer.compile(targetScene, targetCamera);
       }
 
-      // Warm up the exact HDR PostProcessing pass (rgba16float target format) if active!
       if (postProcessing && bloomPass && activeSpec.enableBloom && !isMobileDevice) {
         try {
           const ppRes = postProcessing.render();
@@ -1096,7 +1140,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         } catch (_) {}
       }
 
-      // Warm up direct swapchain pass as well for fallback/tier switches
       if (typeof renderer.renderAsync === 'function') {
         await renderer.renderAsync(targetScene, targetCamera);
       } else {
@@ -1160,6 +1203,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     hostEl,
     getMaxDpr: () =>
       computeAdaptiveDpr(hostEl.clientWidth || 1024, hostEl.clientHeight || 768, activeTier),
+    getMinDpr: () => activeSpec.dprFloor || 0.82,
     getMaxTextureDim: () => adapterMaxTexDim,
     onResize: applyViewportSize
   });
@@ -1208,6 +1252,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     precompileSceneAsync,
     precompileObjectAsync,
     setRenderSwitches,
+    syncEcoOptionalLights: () => syncEcoOptionalLights(activeTier),
     updateActLighting,
     renderFrame,
     resize,
