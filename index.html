@@ -1043,7 +1043,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:31</span>
+          <span>BUILD 20:32</span>
         </div>
       </div>
     </div>
@@ -1218,10 +1218,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:31) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:32) -->
   <script>
     (function () {
-      var CACHE_VER = '20261230-0842';
+      var CACHE_VER = '20261230-0856';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1231,7 +1231,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:31';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:32';
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
@@ -1324,7 +1324,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:31 | pre-boot error] ' +
+            '[BUILD 20:32 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1334,13 +1334,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:31 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:32 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:31 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:32 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1349,7 +1349,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:31 | watchdog] ' +
+            '[BUILD 20:32 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1365,7 +1365,7 @@
       } catch (err) {
         if (!window.__COERJ_MAIN_BOOTED && typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:31 | import:main] ' + ((err && err.message) || String(err))
+            '[BUILD 20:32 | import:main] ' + ((err && err.message) || String(err))
           );
         }
       }
