@@ -66,7 +66,8 @@ const OPT_EMITTER_POS = new THREE.Vector3(-2.5, 22.8, 121.0);
 const GATEWAY_SAT_POS = new THREE.Vector3(-12.0, 152.0, 120.0);
 // Raised to physically kiss TDRS underside optical receiver dish (eliminates dark gap at 00:08-00:11)
 const GATEWAY_RX_PORT = new THREE.Vector3(-12.0, 151.1, 120.0);
-const GATEWAY_TX_PORT = new THREE.Vector3(-7.2, 154.0, 119.4);
+// Seated snugly against TDRS central bus so OISL Hop 1 fires directly from the spacecraft body
+const GATEWAY_TX_PORT = new THREE.Vector3(-10.2, 153.2, 119.6);
 
 const DATA_CENTER_POS = new THREE.Vector3(26.6, 164.4, 116.8);
 // Hull-docked optical ports positioned cleanly on the pressurized modules (zero floating pods)
@@ -713,66 +714,66 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis, isEco 
       dayLit.mul(0.72).add(ndl.mul(0.28))
     );
     const mat = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      fog: false
-    });
-    mat.colorNode = cldCol;
-    mat.opacityNode = clamp(smoothstep(0.18, 0.72, dens).mul(0.84).mul(uVis), 0.0, 0.86);
-    return { mat, isTsl: true };
-  } catch (_) {
-    return {
-      mat: new THREE.MeshBasicMaterial({
-        map: cloudTex,
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false
-      }),
-      isTsl: false
-    };
-  }
-}
+      // Realistic Zero-G EVA Spacewalk float + Intimate Eye-Contact Gaze Lock:
+      //   • As camera glides close for Stage 5 eye-contact, drift calms serenely and
+      //     the astronaut's gold visor locks dead-on into the viewer's lens!
+      const liveCamPos = camera && camera.position ? camera.position : cameraPos;
+      const proxDist = liveCamPos
+        ? Math.hypot(
+            liveCamPos.x - ASTRONAUT_BASE_POS.x,
+            liveCamPos.y - (ASTRONAUT_BASE_POS.y + 2.3),
+            liveCamPos.z - ASTRONAUT_BASE_POS.z
+          )
+        : 40.0;
+      const eyeContactProx = smoother01((24.0 - proxDist) / 14.0);
+      const driftCalm = 1.0 - eyeContactProx * 0.68;
 
-function buildImaxRayleighLimb(earthRadius, uSunDir, uLimbVis, isMobile = false, isEco = false) {
-  const grp = new THREE.Group();
-  const segW = isEco ? 40 : isMobile ? 64 : 96;
-  const segH = isEco ? 28 : isMobile ? 48 : 64;
+      const astrX =
+        ASTRONAUT_BASE_POS.x + (Math.sin(t * 0.24) * 0.72 + Math.cos(t * 0.13) * 0.24) * driftCalm;
+      const astrY =
+        ASTRONAUT_BASE_POS.y + (Math.cos(t * 0.31) * 0.68 + Math.sin(t * 0.16) * 0.20) * driftCalm;
+      const astrZ =
+        ASTRONAUT_BASE_POS.z + Math.sin(t * 0.19 + 1.1) * 0.56 * driftCalm;
+      astronautPivot.position.set(astrX, astrY, astrZ);
 
-  // Tightened inner FrontSide scatter (pow 5.6) so Earth's continents stay ultra-sharp
-  // while the outer BackSide exosphere limb remains a luminous razor-clean blue curve!
-  const layers = [
-    { scale: 1.010, isBack: false, power: 5.6, col: vec3(0.30, 0.76, 1.40), op: 0.42 },
-    { scale: 1.042, isBack: true,  power: 3.6, col: vec3(0.18, 0.56, 1.24), op: 0.48 }
-  ];
+      let targetAstrYaw = ASTRONAUT_FACE_DC_YAW;
+      let targetAstrPitch = -0.14;
+      if (liveCamPos) {
+        const dxCam = liveCamPos.x - astrX;
+        const dyVisor = liveCamPos.y - (astrY + 2.25);
+        const dzCam = liveCamPos.z - astrZ;
+        const horizCam = Math.max(1.0, Math.hypot(dxCam, dzCam));
+        // Fade side-glance (+0.14 rad) smoothly to 0.00 rad for direct dead-center eye contact!
+        const glanceOffset = 0.14 * (1.0 - eyeContactProx);
+        targetAstrYaw = Math.atan2(dxCam, dzCam) + glanceOffset;
+        // Aim pitch straight from visor eye level into the camera lens
+        targetAstrPitch = Math.max(
+          -0.34,
+          Math.min(0.28, -Math.atan2(dyVisor, horizCam) * (0.72 + eyeContactProx * 0.24))
+        );
+      }
 
-  for (let i = 0; i < layers.length; i++) {
-    const l = layers[i];
-    let mat;
-    try {
-      const N = normalize(normalWorld);
-      const V = normalize(cameraPosition.sub(positionWorld));
-      const L = normalize(uSunDir);
-      const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-      const sunSide = smoothstep(-0.24, 0.42, dot(N, L));
+      let turnActivity = 0.0;
+      if (!astrYawInit) {
+        astrSmoothYaw = targetAstrYaw;
+        astrSmoothPitch = targetAstrPitch;
+        astrYawInit = true;
+      } else {
+        let yawDelta = targetAstrYaw - astrSmoothYaw;
+        while (yawDelta > Math.PI) yawDelta -= Math.PI * 2.0;
+        while (yawDelta < -Math.PI) yawDelta += Math.PI * 2.0;
+        turnActivity = clamp01(Math.abs(yawDelta) * 1.8);
+        const gazeTrackRate = 3.0 + eyeContactProx * 2.4;
+        astrSmoothYaw += yawDelta * (1.0 - Math.exp(-safeDt * gazeTrackRate));
+        astrSmoothPitch +=
+          (targetAstrPitch - astrSmoothPitch) * (1.0 - Math.exp(-safeDt * (2.6 + eyeContactProx * 2.0)));
+      }
 
-      // FrontSide peaks at limb (1 - ndv); BackSide fades softly to 0 at outer silhouette edge (ndv)
-      const limbFalloff = l.isBack
-        ? pow(max(float(0.0001), ndv), float(l.power)).mul(smoothstep(0.0, 0.22, ndv))
-        : pow(max(float(0.0001), float(1.0).sub(ndv)), float(l.power));
-
-      mat = new THREE.MeshBasicNodeMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: l.isBack ? THREE.BackSide : THREE.FrontSide,
-        fog: false
-      });
-      mat.colorNode = l.col.mul(float(0.38).add(sunSide.mul(0.86)));
-      mat.opacityNode = clamp(
-        limbFalloff.mul(l.op).mul(float(0.28).add(sunSide.mul(0.72))).mul(uLimbVis),
-        0.0,
-        0.86
+      const poiseScale = 1.0 - eyeContactProx * 0.58;
+      astronautPivot.rotation.set(
+        astrSmoothPitch + Math.sin(t * 0.27) * 0.055 * poiseScale,
+        astrSmoothYaw + Math.sin(t * 0.17) * 0.050 * poiseScale,
+        (0.12 + Math.cos(t * 0.22 + 0.5) * 0.070) * poiseScale
       );
     } catch (_) {
       mat = new THREE.MeshBasicMaterial({
