@@ -7,9 +7,8 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/audio/keynoteAudio.js (Module 9 of 10 — 5-Layer Cinema Sound
  *           Architecture + 3-Act Directed 24kHz Studio AI Voice + IMAX Engine)
- * Build   : BUILD 20:26 (Master Score switched to leberch-cinematic.mp3 +
- *           Apple Keynote World Velvet Vocal Edition + Restored ENGINE_CONFIG
- *           & resolveBgmUrl header)
+ * Build   : BUILD 20:41 (Removed legacy AO/PAT glass-mirror chime & ground
+ *           fiber hum so summit ambience flows cleanly into OGS laser ignition)
  * ============================================================================
  */
 
@@ -1623,39 +1622,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   function playPatOpticalLockSfx() {
-    if (!state.audioOn) return;
-    const ac = ensureAudioCtx();
-    if (!ac) return;
-    try {
-      const now = ac.currentTime;
-      const dest = sfxBus || ac.destination;
-      const pans = [-0.46, 0.0, 0.46];
-
-      playOpticalTransientClick(ac, now, 3100, 0.075, -0.18);
-      playOpticalTransientClick(ac, now + 0.065, 4200, 0.055, 0.18);
-
-      [587.33, 880.0, 1479.98].forEach((hz, idx) => {
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        const st = now + idx * 0.065;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(hz, st);
-        g.gain.setValueAtTime(0.0001, st);
-        g.gain.linearRampToValueAtTime(0.026 / (1 + idx * 0.25), st + 0.018);
-        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.95);
-        osc.connect(g);
-        if (typeof ac.createStereoPanner === 'function') {
-          const p = ac.createStereoPanner();
-          p.pan.setValueAtTime(pans[idx] || 0, st);
-          g.connect(p);
-          p.connect(dest);
-        } else {
-          g.connect(dest);
-        }
-        osc.start(st);
-        osc.stop(st + 1.0);
-      });
-    } catch (_) {}
+    // Removed legacy AO/PAT glass-mirror chime & optical lock clicks
   }
 
   function playImaxGoDropSfx() {
@@ -1829,21 +1796,20 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         0.25
       );
 
-      const groundOptics = Math.max(fPow * 0.72, aoPow);
-      photonicEngine.fiberGain.gain.setTargetAtTime(
-        Math.max(0.0001, groundOptics * 0.022),
-        now,
-        0.18
-      );
+      // Legacy ground fiber & AO/PAT glass-mirror hum disabled permanently
+      void fPow;
+      void aoPow;
+      void bPow;
+      photonicEngine.fiberGain.gain.setTargetAtTime(0.0001, now, 0.18);
 
-      const beamEnergy = Math.max(bPow * 0.45, uPow, oPow * 0.92, retPow * 0.78);
+      const beamEnergy = Math.max(uPow, oPow * 0.92, retPow * 0.78);
       photonicEngine.laserGain.gain.setTargetAtTime(
         Math.max(0.0001, beamEnergy * 0.026),
         now,
         0.20
       );
       photonicEngine.shimmerGain.gain.setTargetAtTime(
-        Math.max(0.0001, (aoPow * 0.35 + beamEnergy * 0.85) * 0.020),
+        Math.max(0.0001, beamEnergy * 0.85 * 0.020),
         now,
         0.18
       );
@@ -1863,12 +1829,8 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         0.20
       );
 
-      if (bPow > 0.35 && !patLockTriggered) {
-        patLockTriggered = true;
-        playPatOpticalLockSfx();
-      } else if (bPow < 0.02 && takeoffData.takeoffStage === 'fiber_backbone') {
-        patLockTriggered = false;
-      }
+      // Keep patLockTriggered reset safely (AO/PAT glass mirror SFX removed)
+      patLockTriggered = false;
 
       if (uPow > 0.20 && !ogsSubTriggered) {
         ogsSubTriggered = true;
