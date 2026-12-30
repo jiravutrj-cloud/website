@@ -7,8 +7,9 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/audio/keynoteAudio.js (Module 9 of 10 — 5-Layer Cinema Sound
  *           Architecture + 3-Act Directed 24kHz Studio AI Voice + IMAX Engine)
- * Build   : BUILD 20:41 (Removed legacy AO/PAT glass-mirror chime & ground
- *           fiber hum so summit ambience flows cleanly into OGS laser ignition)
+ * Build   : BUILD 20:50 (?v=20261230-2210 — Fixed 1989 Airplane Prologue Thai
+ *           pronunciation & off-script TTS drift while keeping Sulafat and all
+ *           original Space 2027 scripts 100% unchanged)
  * ============================================================================
  */
 
@@ -33,25 +34,25 @@ function resolveBgmUrl() {
         return window.__COERJ_AUDIO_ASSETS.bgm.trim();
       }
     }
-  } catch (_) {}
-  return DEFAULT_BGM_URL;
-}
-
-// 1989 Opening Prologue Narration (Paper Airplane over Everest — Clean Single Read)
+// 1989 Opening Prologue Narration (Paper Airplane over Everest — Exact Original Script, Sulafat)
 const PROLOGUE_VOICE = {
   th: {
-    id: 'prologue_1989_v4_clean',
+    id: 'prologue_1989_v5_sulafat_exact',
     file: '',
-    text: 'หลายปีมาแล้ว ตั้งแต่ปี หนึ่งพันเก้าร้อยแปดสิบเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันได้เป็นแห่งแรกของประเทศไทย',
+    minDurationSec: 4.0,
+    maxDurationSec: 13.5,
+    text: 'หลายปีมาแล้ว ตั้งแต่ปีคริสต์ศักราช หนึ่งเก้าแปดเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
     style:
-      'Warm clear Thai female documentary narrator, gentle natural cadence, smooth single reading'
+      'World-class Apple Keynote opening narrator, silky smooth warm Thai female voice, clear natural Thai pronunciation, poised unhurried cadence'
   },
   en: {
-    id: 'prologue_1989_v4_clean',
+    id: 'prologue_1989_v5_sulafat_exact',
     file: '',
+    minDurationSec: 3.5,
+    maxDurationSec: 13.0,
     text: 'Many years ago, since 1989, when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.',
     style:
-      'Warm clear female documentary narrator, gentle natural cadence, smooth single reading'
+      'World-class Apple Keynote opening narrator, silky smooth warm female voice, clear natural pronunciation, poised unhurried cadence'
   }
 };
 
@@ -217,6 +218,25 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   } catch (_) {
     return '';
+  }
+}
+
+/**
+ * Estimates exact playback duration (seconds) of 24kHz 16-bit mono PCM/WAV base64
+ * to detect and automatically retry any off-script or truncated Gemini TTS take.
+ */
+function estimatePcmBase64DurationSec(b64, sampleRate = 24000) {
+  try {
+    let clean = String(b64 || '')
+      .replace(/^data:audio\/[^;]+;base64,/i, '')
+      .replace(/[\r\n\s]+/g, '');
+    if (!clean) return 0;
+    const pad = clean.endsWith('==') ? 2 : clean.endsWith('=') ? 1 : 0;
+    const byteLen = Math.max(0, Math.floor((clean.length * 3) / 4) - pad);
+    const rate = sampleRate || 24000;
+    return byteLen / (rate * 2);
+  } catch (_) {
+    return 0;
   }
 }
 
@@ -1104,7 +1124,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
               text: spokenText,
               style: seg.style || '',
               voiceName: 'Sulafat',
-              bypassCache: false
+              bypassCache: attempt > 0
             }),
             signal: ctrl ? ctrl.signal : undefined
           });
@@ -1116,6 +1136,23 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
               const mimeStr = String((data.inlineData && data.inlineData.mimeType) || '');
               const srMatch = mimeStr.match(/rate=(\d+)/i);
               const sr = srMatch && srMatch[1] ? parseInt(srMatch[1], 10) || 24000 : 24000;
+
+              // Guard against cached off-script/hallucinated or truncated TTS takes on attempt 0
+              const estDur = estimatePcmBase64DurationSec(b64, sr);
+              const outOfBounds =
+                attempt === 0 &&
+                estDur > 0 &&
+                ((typeof seg.minDurationSec === 'number' && estDur < seg.minDurationSec) ||
+                  (typeof seg.maxDurationSec === 'number' && estDur > seg.maxDurationSec));
+              if (outOfBounds) {
+                console.warn(
+                  '[keynoteAudio] Prologue TTS duration out of bounds (' +
+                    estDur.toFixed(1) +
+                    's) -> retrying fresh take...'
+                );
+                continue;
+              }
+
               const wavUrl = pcmBase64ToWavUrl(b64, sr);
               if (wavUrl) {
                 audioCache[key] = wavUrl;
