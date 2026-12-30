@@ -8,9 +8,8 @@
 
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:33 (?v=20261230-0920 — Clean Exosphere Handoff, Hard
-              Sci-Fi IMAX Space Contrast, Ground Satellite Pier Shadows &
-              Tight Micro-RCS Plumes)
+    Build   : BUILD 20:34 (?v=20261230-0935 — NASA Space Data Center Nav
+              Beacons + True 1:1 Mouse/Touch Draggable Sliders on GO & Portals)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -355,7 +354,9 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 11px;
+      touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       flex-shrink: 0;
     }
@@ -394,21 +395,27 @@
       width: 48px;
       height: 48px;
       border-radius: 9999px;
-      transform: translate(0, -50%);
+      transform: translate3d(var(--theme-x, 0px), -50%, 0);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 3;
       pointer-events: none;
+      will-change: transform;
       transition: transform 0.52s var(--lg-spring), width 0.25s ease;
     }
 
     html[data-theme="dark"] .theme-switch-lens {
-      transform: translate(56px, -50%);
+      transform: translate3d(var(--theme-x, 56px), -50%, 0);
     }
 
     .theme-switch-pill:active .theme-switch-lens {
       width: 54px;
+    }
+
+    .theme-switch-pill.is-dragging .theme-switch-lens {
+      transition: none;
+      width: 52px;
     }
 
     /* Hardware GPU Status Pill Bar above Title */
@@ -437,6 +444,8 @@
       padding: 0 22px;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
       cursor: pointer;
     }
 
@@ -465,6 +474,10 @@
       justify-content: center;
       cursor: grab;
       z-index: 5;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
       will-change: transform;
       padding: 0;
     }
@@ -513,7 +526,16 @@
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 3;
-      transition: left 0.25s var(--lg-smooth);
+      transition: left 0.25s var(--lg-smooth), transform 0.22s var(--lg-spring);
+    }
+
+    .lg-slider-track.is-dragging .lg-slider-fill,
+    .lg-slider-track.is-dragging .lg-slider-thumb {
+      transition: none;
+    }
+
+    .lg-slider-track.is-dragging .lg-slider-thumb {
+      transform: translate(-50%, -50%) scale(1.09);
     }
 
     /* Live 24kHz Audio Waveform Bars */
@@ -654,6 +676,9 @@
       justify-content: center;
       gap: 1px;
       min-width: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       transition: color 0.25s ease, transform 0.28s var(--lg-spring);
     }
 
@@ -679,6 +704,8 @@
       font-size: 13.5px;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
       cursor: pointer;
       transition: transform 0.25s var(--lg-spring);
     }
@@ -719,6 +746,10 @@
 
     .liquid-cta-orb.is-snapping {
       transition: transform 0.52s var(--lg-spring);
+    }
+
+    .liquid-cta-primary.is-dragging .liquid-cta-orb {
+      transition: none;
     }
 
     /* Inline Toast Notification */
@@ -1044,7 +1075,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:33</span>
+          <span>BUILD 20:34</span>
         </div>
       </div>
     </div>
@@ -1219,10 +1250,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:33) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:34) -->
   <script>
     (function () {
-      var CACHE_VER = '20261230-0920';
+      var CACHE_VER = '20261230-0935';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1232,7 +1263,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:33';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:34';
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_IS_REAL_HOST =
@@ -1325,7 +1356,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:33 | pre-boot error] ' +
+            '[BUILD 20:34 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1335,13 +1366,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:33 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:34 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:33 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:34 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1350,7 +1381,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:33 | watchdog] ' +
+            '[BUILD 20:34 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1366,7 +1397,7 @@
       } catch (err) {
         if (!window.__COERJ_MAIN_BOOTED && typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:33 | import:main] ' + ((err && err.message) || String(err))
+            '[BUILD 20:34 | import:main] ' + ((err && err.message) || String(err))
           );
         }
       }
