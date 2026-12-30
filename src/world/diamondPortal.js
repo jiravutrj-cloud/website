@@ -311,6 +311,8 @@ function evalSnellRefractTSL(I, N, etaFloat) {
 }
 
 /**
+ * Pass 1 (BackSide): Deep Interior Pavilion Total-Internal-Reflection Shader
+ */
 function createTslImaxDiamondInnerMaterial({ uTime, uImpactFlash, uAwaken, uAccentCol, isEco = false }) {
   try {
     const N = normalize(normalWorld).negate();
