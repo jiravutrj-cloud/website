@@ -4508,6 +4508,10 @@ export function createSpaceDataCenter({
           DATA_CENTER_POS.x + Math.cos(a) * om.radius,
           om.yBase + Math.sin(a * 1.5) * 3.5,
           DATA_CENTER_POS.z + Math.sin(a) * om.radius
+        );
+        om.mount.rotation.y = -a + Math.PI * 0.5;
+      }
+
       // Sequential 3-Hop OISL Cascade (TDRS -> Space Data Center -> Relays -> Cross-Mesh)
       // Staggers GPU activation across frames & shoots each beam physically from TX -> RX!
       for (let i = 0; i < oislBeams.length; i++) {
