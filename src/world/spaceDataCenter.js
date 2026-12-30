@@ -319,6 +319,48 @@ function createCloudBillowSpriteTex() {
   return tex;
 }
 
+/**
+ * Generates a soft feathered ice-white nitrogen plume texture for NASA SAFER
+ * Cold-Gas Micro-RCS attitude thrusters (bottom = nozzle throat, top = vacuum fade).
+ */
+function createColdGasPlumeTex() {
+  const w = 64;
+  const h = 128;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  // Axial vacuum expansion falloff (bright near nozzle throat at bottom, feathering to 0 at top)
+  const vGrad = ctx.createLinearGradient(0, h, 0, 0);
+  vGrad.addColorStop(0.00, 'rgba(235, 248, 255, 0.00)');
+  vGrad.addColorStop(0.07, 'rgba(255, 255, 255, 0.92)');
+  vGrad.addColorStop(0.28, 'rgba(224, 242, 254, 0.56)');
+  vGrad.addColorStop(0.64, 'rgba(186, 230, 253, 0.16)');
+  vGrad.addColorStop(1.00, 'rgba(186, 230, 253, 0.00)');
+  ctx.fillStyle = vGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle translucent vapor streaks along the expanding gas cone
+  ctx.globalCompositeOperation = 'destination-in';
+  const hGrad = ctx.createLinearGradient(0, 0, w, 0);
+  hGrad.addColorStop(0.00, 'rgba(255,255,255,0.68)');
+  hGrad.addColorStop(0.25, 'rgba(255,255,255,1.00)');
+  hGrad.addColorStop(0.50, 'rgba(255,255,255,0.82)');
+  hGrad.addColorStop(0.75, 'rgba(255,255,255,1.00)');
+  hGrad.addColorStop(1.00, 'rgba(255,255,255,0.68)');
+  ctx.fillStyle = hGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function createAlpineSnowTexture(size = 256) {
   const s = Math.max(64, size | 0);
   const cv = document.createElement('canvas');
@@ -2537,6 +2579,222 @@ function buildEvaSafetyTether(segCount = 28) {
   };
 }
 
+/**
+ * NASA SAFER-style Cold-Gas Nitrogen (N2) Micro-RCS Attitude Thrusters mounted
+ * at the 4 corners of the astronaut's PLSS backpack:
+ *   • Fires crisp, short ice-white cold-gas bursts (0.34–0.40s) in coupled
+ *     stabilization pairs (zero rocket flames, 100% Hard Sci-Fi realism)
+ *   • Zero per-frame GC allocations; cleanly hidden via scale 0.0001 when idle
+ */
+function buildAstronautColdGasRcs({
+  astronautSize = 6.6,
+  plumeTex,
+  billowTex,
+  glowTex,
+  isMobile = false
+}) {
+  const group = new THREE.Group();
+  const s = astronautSize;
+  const upY = new THREE.Vector3(0, 1, 0);
+
+  // Shared tapered open cone (narrow throat at y=0, flared vacuum dispersion at y=+1)
+  const coneGeo = new THREE.CylinderGeometry(0.32, 0.032, 1.0, 10, 1, true);
+  coneGeo.translate(0.0, 0.5, 0.0);
+
+  // 4 outer PLSS corner micro-nozzles angled diagonally outward so plumes read
+  // crisply against dark space even while the astronaut faces the camera!
+  const nozzleSpecs = [
+    {
+      name: 'upperLeft',
+      pos: new THREE.Vector3(0.138 * s, 0.222 * s, -0.155 * s),
+      dir: new THREE.Vector3(0.86, 0.34, -0.38).normalize(),
+      plumeLen: 0.34 * s,
+      schedule: [
+        { start: 0.65, dur: 0.38 },
+        { start: 7.45, dur: 0.34 }
+      ]
+    },
+    {
+      name: 'upperRight',
+      pos: new THREE.Vector3(-0.138 * s, 0.222 * s, -0.155 * s),
+      dir: new THREE.Vector3(-0.86, 0.34, -0.38).normalize(),
+      plumeLen: 0.34 * s,
+      schedule: [
+        { start: 2.95, dur: 0.36 },
+        { start: 5.20, dur: 0.38 }
+      ]
+    },
+    {
+      name: 'lowerLeft',
+      pos: new THREE.Vector3(0.132 * s, -0.005 * s, -0.150 * s),
+      dir: new THREE.Vector3(0.88, -0.26, -0.38).normalize(),
+      plumeLen: 0.31 * s,
+      schedule: [
+        { start: 5.20, dur: 0.38 },
+        { start: 7.45, dur: 0.34 }
+      ]
+    },
+    {
+      name: 'lowerRight',
+      pos: new THREE.Vector3(-0.132 * s, -0.005 * s, -0.150 * s),
+      dir: new THREE.Vector3(-0.88, -0.26, -0.38).normalize(),
+      plumeLen: 0.31 * s,
+      schedule: [
+        { start: 0.65, dur: 0.38 },
+        { start: 2.95, dur: 0.36 }
+      ]
+    }
+  ];
+
+  const puffCount = isMobile ? 3 : 4;
+  const nozzles = nozzleSpecs.map((spec, idx) => {
+    const pivot = new THREE.Group();
+    pivot.position.copy(spec.pos);
+    pivot.quaternion.setFromUnitVectors(upY, spec.dir);
+    group.add(pivot);
+
+    const plumeMat = new THREE.MeshBasicMaterial({
+      map: plumeTex,
+      color: 0xeaf6ff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      fog: false
+    });
+    const plumeMesh = new THREE.Mesh(coneGeo, plumeMat);
+    plumeMesh.scale.setScalar(0.0001);
+    plumeMesh.renderOrder = 6;
+    pivot.add(plumeMesh);
+
+    const glintMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xf8fcff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const glintSp = new THREE.Sprite(glintMat);
+    glintSp.position.set(0, 0.06, 0);
+    glintSp.scale.setScalar(0.0001);
+    glintSp.renderOrder = 7;
+    pivot.add(glintSp);
+
+    const puffs = [];
+    for (let p = 0; p < puffCount; p++) {
+      const pMat = new THREE.SpriteMaterial({
+        map: billowTex,
+        color: 0xdcf0ff,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false
+      });
+      const sp = new THREE.Sprite(pMat);
+      sp.scale.setScalar(0.0001);
+      sp.renderOrder = 6;
+      pivot.add(sp);
+      puffs.push({
+        sp,
+        mat: pMat,
+        offsetPhase: p / puffCount,
+        jitterX: (hash2D(idx * 10 + p, 2.3) - 0.5) * 0.22,
+        jitterZ: (hash2D(idx * 10 + p, 5.7) - 0.5) * 0.22
+      });
+    }
+
+    return {
+      spec,
+      pivot,
+      plumeMesh,
+      plumeMat,
+      glintSp,
+      glintMat,
+      puffs
+    };
+  });
+
+  const CYCLE_SEC = 9.4;
+
+  function evalBurstProgress(cycT, schedule) {
+    for (let i = 0; i < schedule.length; i++) {
+      const slot = schedule[i];
+      if (cycT >= slot.start && cycT <= slot.start + slot.dur) {
+        return clamp01((cycT - slot.start) / slot.dur);
+      }
+    }
+    return -1.0;
+  }
+
+  return {
+    group,
+    update(t, visibility = 0.0, turnBoost = 0.0) {
+      const vis = clamp01(visibility);
+      const activeVis = vis > 0.02;
+      group.visible = activeVis;
+      if (!activeVis) return;
+
+      const cycT = ((t || 0.0) % CYCLE_SEC + CYCLE_SEC) % CYCLE_SEC;
+      const boost = 1.0 + clamp01(turnBoost) * 0.28;
+
+      for (let i = 0; i < nozzles.length; i++) {
+        const nz = nozzles[i];
+        const u = evalBurstProgress(cycT, nz.spec.schedule);
+
+        if (u < 0.0) {
+          nz.plumeMesh.scale.setScalar(0.0001);
+          nz.plumeMat.opacity = 0.0;
+          nz.glintSp.scale.setScalar(0.0001);
+          nz.glintMat.opacity = 0.0;
+          for (let p = 0; p < nz.puffs.length; p++) {
+            nz.puffs[p].sp.scale.setScalar(0.0001);
+            nz.puffs[p].mat.opacity = 0.0;
+          }
+          continue;
+        }
+
+        // Fast crisp valve-open attack (0->0.16) followed by rapid vacuum dissipation (0.16->1.0)
+        const attack = smoother01(u / 0.16);
+        const decay = Math.pow(1.0 - u, 1.45);
+        const env = clamp01(attack * decay * 1.42);
+        const shimmer = 0.90 + 0.10 * Math.sin(t * 78.0 + i * 2.1);
+
+        const radSc = (0.48 + env * 0.72) * (0.28 * s) * 0.52;
+        const lenSc = nz.spec.plumeLen * (0.32 + Math.pow(u, 0.52) * 0.85) * boost;
+        nz.plumeMesh.scale.set(radSc, lenSc, radSc);
+        nz.plumeMat.opacity = clamp01(env * 0.68 * vis * shimmer);
+
+        nz.glintSp.scale.setScalar(0.18 + env * 0.44);
+        nz.glintMat.opacity = clamp01(env * 0.64 * vis * shimmer);
+
+        for (let p = 0; p < nz.puffs.length; p++) {
+          const pf = nz.puffs[p];
+          const localU = clamp01((u - pf.offsetPhase * 0.32) / 0.68);
+          if (localU <= 0.005 || localU >= 0.995) {
+            pf.sp.scale.setScalar(0.0001);
+            pf.mat.opacity = 0.0;
+            continue;
+          }
+          const dist = (0.14 + Math.pow(localU, 0.74) * 1.18) * nz.spec.plumeLen * boost;
+          const puffFade = Math.sin(localU * Math.PI) * (1.0 - localU * 0.52);
+          const puffSz = (0.28 + localU * 1.18) * (0.18 * s);
+          pf.sp.position.set(
+            pf.jitterX * localU * 1.4,
+            dist,
+            pf.jitterZ * localU * 1.4
+          );
+          pf.sp.scale.setScalar(puffSz);
+          pf.mat.opacity = clamp01(puffFade * 0.38 * vis);
+        }
+      }
+    }
+  };
+}
+
 // ============================================================================
 // 10. MAIN SPACE DATA CENTER & FSO TELECOM WORLD FACTORY
 // ============================================================================
@@ -2564,6 +2822,7 @@ export function createSpaceDataCenter({
   const flareTex = createAnamorphicFlareTex();
   const cumulusTex = createVolumetricCumulusTex(isMobile ? 256 : 384);
   const billowTex = createCloudBillowSpriteTex();
+  const coldGasPlumeTex = createColdGasPlumeTex();
   const alpineSnowTex = createAlpineSnowTexture(isMobile ? 192 : 256);
   const groundShadowTex = createSoftGroundShadowTex(256);
   const snowMats = createSharedSnowMaterials(alpineSnowTex);
@@ -2818,13 +3077,32 @@ export function createSpaceDataCenter({
   astrRimHalo.visible = false;
   astronautPivot.add(astrRimHalo);
 
+  // NASA SAFER Cold-Gas Micro-RCS Attitude Thruster Puffs mounted on the PLSS backpack
+  const astrColdGasRcs = buildAstronautColdGasRcs({
+    astronautSize,
+    plumeTex: coldGasPlumeTex,
+    billowTex,
+    glowTex,
+    isMobile
+  });
+  astronautPivot.add(astrColdGasRcs.group);
+
   const evaTether = buildEvaSafetyTether(isMobile ? 20 : 28);
   spaceGroup.add(evaTether.group);
 
-  // Authentic NASA EMU front waist D-ring directly beneath chest DCM control unit
-  const astrWaistLocal = new THREE.Vector3(0.0, 0.055 * astronautSize, 0.088 * astronautSize);
+  // Authentic NASA EMU front-left waist D-ring (directly beneath DCM; stays clear of legs when facing camera)
+  const astrWaistLocal = new THREE.Vector3(
+    0.068 * astronautSize,
+    0.048 * astronautSize,
+    0.088 * astronautSize
+  );
   const astrWaistWorld = new THREE.Vector3();
   const tetherAnchorWorld = ASTRONAUT_TETHER_ANCHOR.clone();
+
+  // Weighty Zero-G Inertial Gaze Smoothing State (turns smoothly toward camera)
+  let astrYawInit = false;
+  let astrSmoothYaw = ASTRONAUT_FACE_DC_YAW;
+  let astrSmoothPitch = -0.14;
 
   const relay1Mount = new THREE.Group();
   relay1Mount.position.copy(RELAY_1_POS);
@@ -3703,6 +3981,8 @@ export function createSpaceDataCenter({
     beaconMat.opacity = 0.0;
     returnBeam.update(t, 0.0, 0.0);
     oislBeams.forEach((b) => b.update(t, 0.0, 0.0));
+    astrYawInit = false;
+    astrColdGasRcs.update(0.0, 0.0, 0.0);
   }
 
   function updateLaunch({
@@ -3719,7 +3999,7 @@ export function createSpaceDataCenter({
     oislPower = 0.0,
     returnBeamPower = 0.0
   }) {
-    void dt;
+    const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
     const camY = cameraPos ? cameraPos.y : 20.0;
 
     const gVis = camY < 118.0 && spaceFade > 0.02;
@@ -3796,8 +4076,8 @@ export function createSpaceDataCenter({
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
       dcOpticalBooms.position.y = dcBobY;
       // Realistic Zero-G EVA Spacewalk float:
-      //   • Continuously faces Space Data Center while drifting in 3D microgravity
-      //   • Natural forward EVA pitch (~36°) & weightless side roll (~-18°)
+      //   • Keeps exact hero position while smoothly turning visor & front torso to face the camera
+      //   • Weighty 0g inertial damping + gentle microgravity roll & pitch float
       const astrX =
         ASTRONAUT_BASE_POS.x + Math.sin(t * 0.24) * 0.72 + Math.cos(t * 0.13) * 0.24;
       const astrY =
@@ -3806,15 +4086,39 @@ export function createSpaceDataCenter({
         ASTRONAUT_BASE_POS.z + Math.sin(t * 0.19 + 1.1) * 0.56;
       astronautPivot.position.set(astrX, astrY, astrZ);
 
-      const liveFaceDcYaw = Math.atan2(
-        DATA_CENTER_POS.x - astrX,
-        DATA_CENTER_POS.z - astrZ
-      );
+      let targetAstrYaw = ASTRONAUT_FACE_DC_YAW;
+      let targetAstrPitch = -0.14;
+      if (cameraPos) {
+        const dxCam = cameraPos.x - astrX;
+        const dyCam = cameraPos.y - astrY;
+        const dzCam = cameraPos.z - astrZ;
+        const horizCam = Math.max(1.0, Math.hypot(dxCam, dzCam));
+        targetAstrYaw = Math.atan2(dxCam, dzCam);
+        // Gentle upward gaze toward camera lens (clamped for poised heroic EVA silhouette)
+        targetAstrPitch = Math.max(-0.34, Math.min(0.24, -Math.atan2(dyCam, horizCam) * 0.72));
+      }
+
+      let turnActivity = 0.0;
+      if (!astrYawInit) {
+        astrSmoothYaw = targetAstrYaw;
+        astrSmoothPitch = targetAstrPitch;
+        astrYawInit = true;
+      } else {
+        let yawDelta = targetAstrYaw - astrSmoothYaw;
+        while (yawDelta > Math.PI) yawDelta -= Math.PI * 2.0;
+        while (yawDelta < -Math.PI) yawDelta += Math.PI * 2.0;
+        turnActivity = clamp01(Math.abs(yawDelta) * 1.8);
+        astrSmoothYaw += yawDelta * (1.0 - Math.exp(-safeDt * 2.1));
+        astrSmoothPitch += (targetAstrPitch - astrSmoothPitch) * (1.0 - Math.exp(-safeDt * 1.8));
+      }
+
       astronautPivot.rotation.set(
-        0.62 + Math.sin(t * 0.27) * 0.10,
-        liveFaceDcYaw + Math.sin(t * 0.17) * 0.11,
-        0.26 + Math.cos(t * 0.22 + 0.5) * 0.12
+        astrSmoothPitch + Math.sin(t * 0.27) * 0.065,
+        astrSmoothYaw + Math.sin(t * 0.17) * 0.075,
+        0.14 + Math.cos(t * 0.22 + 0.5) * 0.085
       );
+
+      astrColdGasRcs.update(t, fleetReveal, turnActivity);
 
       tetherAnchorWorld.set(
         ASTRONAUT_TETHER_ANCHOR.x,
@@ -3868,6 +4172,7 @@ export function createSpaceDataCenter({
       tdrsEarthshineLight.intensity = 0.0;
       returnBeam.update(t, 0.0, 0.0);
       oislBeams.forEach((b) => b.update(t, 0.0, 0.0));
+      astrColdGasRcs.update(t, 0.0, 0.0);
       sunSystem.update({ t, camera, earthCenter, earthRadius, spaceVis: 0.0 });
     }
   }
@@ -3882,6 +4187,8 @@ export function createSpaceDataCenter({
     uRayleighVis.value = 0.0;
     uEarthAtmoVeilAmt.value = 0.0;
     starMat.opacity = 0.0;
+    astrYawInit = false;
+    astrColdGasRcs.update(0.0, 0.0, 0.0);
     cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0, spaceCool: 0 });
   }
 
@@ -3895,6 +4202,7 @@ export function createSpaceDataCenter({
       flareTex.dispose();
       cumulusTex.dispose();
       billowTex.dispose();
+      coldGasPlumeTex.dispose();
       alpineSnowTex.dispose();
       groundShadowTex.dispose();
       snowMats.dispose();
