@@ -16,7 +16,7 @@ if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
-const BUILD_TAG = 'BUILD 20:36';
+const BUILD_TAG = 'BUILD 20:38';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -26,7 +26,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-1025${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1105${_urlModuleBust}`;
 
 // ============================================================================
 // 1. SAFE DOM HELPERS, PORTAL DEFINITIONS & BILINGUAL CINEMA SUBTITLES
