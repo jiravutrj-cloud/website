@@ -6,8 +6,8 @@
  *
  * Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Full Orchestrator)
- * Build   : BUILD 20:35 (?v=20261230-0950 — White-Grey Glass Walkway
- *           Harmonized with OGS Observatory Dome)
+ * Build   : BUILD 20:36 (?v=20261230-1025 — Connected Portal Links:
+ *           AI Skill Lab -> learn.coerj.com & Card 03 Program -> conference.html)
  * ============================================================================
  */
 
@@ -16,7 +16,7 @@ if (typeof window !== 'undefined') {
   window.__COERJ_MAIN_BOOTED = true;
 }
 
-const BUILD_TAG = 'BUILD 20:35';
+const BUILD_TAG = 'BUILD 20:36';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -26,7 +26,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-0950${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1025${_urlModuleBust}`;
 
 // ============================================================================
 // 1. SAFE DOM HELPERS, PORTAL DEFINITIONS & BILINGUAL CINEMA SUBTITLES
@@ -79,7 +79,7 @@ const DEFAULT_PORTALS = [
     accentColor: '#2dd4bf',
     accentHex: 0x2dd4bf,
     ringHex: 0x38bdf8,
-    href: './skilllab.html',
+    href: 'https://learn.coerj.com/',
     tabTh: 'AI Skill Lab',
     tabEn: 'AI Skill Lab',
     badgeTh: 'PORTAL 02 • E-LEARNING & AI SIMULATION',
@@ -99,19 +99,19 @@ const DEFAULT_PORTALS = [
     accentColor: '#a78bfa',
     accentHex: 0xa78bfa,
     ringHex: 0x38bdf8,
-    href: './program.html',
-    tabTh: 'กำหนดการประชุม',
+    href: './conference.html',
+    tabTh: 'Program',
     tabEn: 'Program',
-    badgeTh: 'PORTAL 03 • ANNUAL CONFERENCE & TRAINING',
-    badgeEn: 'PORTAL 03 • ANNUAL CONFERENCE & TRAINING',
-    titleTh: 'กำหนดการประชุมวิชาการและโครงการอบรม',
-    titleEn: 'Academic Conference & Training Program',
+    badgeTh: 'PORTAL 03 • PROGRAM • CONFERENCE & TRAINING',
+    badgeEn: 'PORTAL 03 • PROGRAM • CONFERENCE & TRAINING',
+    titleTh: 'Program — โครงการประชุมวิชาการและฝึกอบรม',
+    titleEn: 'Program — Conference & Clinical Training',
     descTh:
-      'ติดตามกำหนดการประชุมวิชาการประจำปี หัวข้อบรรยายจากผู้เชี่ยวชาญ และโครงการฝึกอบรมด้านการบริจาคและปลูกถ่ายอวัยวะที่จัดต่อเนื่องตลอดปี',
+      'ศูนย์รวมโครงการประชุมวิชาการ อบรมเชิงปฏิบัติการ เอกสารหนังสือเชิญและกำหนดการ PDF พร้อมลิงก์ลงทะเบียน Onsite ของโรงพยาบาลราชวิถี',
     descEn:
-      'Follow our annual academic conference schedules, expert keynote sessions, and continuing medical training programs hosted year-round by Rajavithi COE.',
-    ctaTh: 'ดูกำหนดการประชุม',
-    ctaEn: 'View Academic Program'
+      'Central catalog of academic conferences, clinical training workshops, downloadable PDF invitations & schedules, and Onsite registration at Rajavithi Hospital.',
+    ctaTh: 'เข้าสู่หน้า Program',
+    ctaEn: 'Open Program'
   }
 ];
 
@@ -337,11 +337,8 @@ async function bootOrganCloudEngine() {
       import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`)
     ]);
   } catch (importErr) {
-    reportFatal('import:modules', importErr);
-    return;
-  }
-
-  // Merge portal hrefs from config.js if provided, falling back to DEFAULT_PORTALS
+  // Keep authoritative portal hrefs (website.html, https://learn.coerj.com/, conference.html)
+  // while optionally inheriting accent colors from config.js
   const cfgPortals = Array.isArray(configMod.PORTALS)
     ? configMod.PORTALS
     : Array.isArray(configMod.PORTAL_ITEMS)
@@ -353,7 +350,7 @@ async function bootOrganCloudEngine() {
     if (!match) return def;
     return {
       ...def,
-      href: match.href || match.url || def.href,
+      href: def.href,
       accentColor: match.accentColor || def.accentColor,
       accentHex: typeof match.accentHex === 'number' ? match.accentHex : def.accentHex,
       ringHex: typeof match.ringHex === 'number' ? match.ringHex : def.ringHex
@@ -371,9 +368,12 @@ async function bootOrganCloudEngine() {
     }
   })();
 
+  const initialThemeParam = qs.get('theme');
+  const openCardsOnLoad = qs.get('view') === 'cards';
+
   const state = {
     lang: qs.get('lang') === 'en' ? 'en' : 'th',
-    theme: 'light',
+    theme: initialThemeParam === 'dark' ? 'dark' : 'light',
     phase: 'pearl_gate', // 'pearl_gate' | 'paper_prologue' | 'orbital_launch' | 'cinema' | 'portals'
     qualityTier: 'ultra',
     ultra: true,
@@ -605,6 +605,10 @@ async function bootOrganCloudEngine() {
   function applyTheme(nextTheme) {
     state.theme = nextTheme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
+    try {
+      localStorage.setItem('rjcloud_theme_v2', state.theme);
+      localStorage.setItem('rjcloud_theme_v3', state.theme);
+    } catch (_) {}
     if (dom.themeIconSun) dom.themeIconSun.classList.toggle('hidden', state.theme === 'dark');
     if (dom.themeIconMoon) dom.themeIconMoon.classList.toggle('hidden', state.theme !== 'dark');
     if (dom.btnPortalThemeQuick) {
@@ -613,6 +617,9 @@ async function bootOrganCloudEngine() {
       } else {
         dom.btnPortalThemeQuick.textContent = state.theme === 'dark' ? '☀ โหมดสว่าง' : '☾ โหมดมืด';
       }
+    }
+    if (state.phase === 'portals') {
+      renderPortalSelectorAndCard();
     }
   }
 
@@ -850,7 +857,9 @@ async function bootOrganCloudEngine() {
     });
 
     dom.liquidCard2026.style.setProperty('--portal-accent', pObj.accentColor);
-    const destHref = `${pObj.href}${pObj.href.includes('?') ? '&' : '?'}lang=${encodeURIComponent(state.lang)}`;
+    const destHref = `${pObj.href}${pObj.href.includes('?') ? '&' : '?'}lang=${encodeURIComponent(
+      state.lang
+    )}&theme=${encodeURIComponent(state.theme)}`;
 
     dom.liquidCardBody.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2068,6 +2077,12 @@ async function bootOrganCloudEngine() {
   if (dom.gateProgressPct) dom.gateProgressPct.textContent = 'GO';
   if (dom.gateOrbSub) dom.gateOrbSub.textContent = 'READY';
   applyLanguage(state.lang);
+
+  // Seamless round-trip: returning from conference.html / website.html via ?view=cards
+  // jumps straight to the Diamond Heart & 3 Portal Cards screen!
+  if (openCardsOnLoad) {
+    enterEndingPortalsPhase(true);
+  }
 
   // Clean up on page unload
   window.addEventListener('beforeunload', () => {
