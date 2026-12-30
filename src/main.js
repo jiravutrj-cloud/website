@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:48 (?v=20261230-2125 — Restored Full index.html + Fixed
- *           spaceDataCenter.js Syntax & Stage 5 Astronaut Eye-Contact)
+ * Build   : BUILD 20:49 (?v=20261230-2140 — Restored Translucent Liquid Glass
+ *           2026 Pearl Gate UI + Theme Switch Sync & Visitor Counter Guard)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:48';
+const BUILD_TAG = 'BUILD 20:49';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-2125${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-2140${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -606,7 +606,10 @@ async function bootOrganCloudEngine() {
   // 3F. Visitor Counter Hydration (Cloudflare Worker KV)
   async function hydrateVisitorCounter() {
     const apiBase = window.__COERJ_VISITOR_API;
-    if (!apiBase || !dom.gateVisitorCount) return;
+    if (!apiBase || !dom.gateVisitorCount) {
+      if (dom.gateVisitorWrap) dom.gateVisitorWrap.classList.add('hidden');
+      return;
+    }
     try {
       let alreadyHit = false;
       try {
