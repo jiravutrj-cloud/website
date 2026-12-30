@@ -6,12 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:41 (?v=20261230-1430 — Sync Keynote Audio without Legacy
- *           AO/PAT Glass Mirror Chime & Ground Fiber Hum)
+ * Build   : BUILD 20:42 (?v=20261230-1500 — Master Cinema Polish: High-Alt
+ *           1989 Paper Flight + Cloud Dissolve + Space Orbit/Solar Avoidance +
+ *           Soft Terrain Fade + Crisp 360° Non-Whiteout Diamond Heart)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:41';
+const BUILD_TAG = 'BUILD 20:42';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +22,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-1430${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1500${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -1452,7 +1453,6 @@ async function bootOrganCloudEngine() {
     document.body.classList.add('imax-open');
 
     if (dom.openingCreditOverlay) dom.openingCreditOverlay.classList.remove('show');
-    if (dom.whiteoutOverlay) dom.whiteoutOverlay.style.opacity = '0';
 
     cameraDirector.captureTakeoffStart(null, true);
     if (state.audioOn) {
@@ -1891,6 +1891,12 @@ async function bootOrganCloudEngine() {
         audio.setVacuumSilenceFactor(vacFade * 0.55);
       }
 
+      // Gently dissolve the 1989 cloud-whiteout mist to reveal the Everest Ground Complex
+      if (dom.whiteoutOverlay) {
+        const whiteoutExit = (1.0 - smoother01(u / 0.036)) * 0.90;
+        dom.whiteoutOverlay.style.opacity = whiteoutExit > 0.004 ? whiteoutExit.toFixed(3) : '0';
+      }
+
       // HUD Stage Readout
       if (dom.lensReadout && dom.altReadout) {
         if (takeoffData.takeoffStage === 'fiber_backbone') {
@@ -2050,7 +2056,7 @@ async function bootOrganCloudEngine() {
       });
 
       renderOpts.darkFactor = darkFactor;
-      renderOpts.auroraEnv = Math.max(cinemaData.thermoAurora * 0.6, auroraIn * 0.5);
+      renderOpts.auroraEnv = Math.max(cinemaData.thermoAurora * 0.6, auroraIn * 0.28);
       renderOpts.warmGrade = 0.25;
       renderOpts.spaceMode = 0.88;
       renderOpts.aberration = Math.max(cinemaData.tropoCloudShock * 0.45, state.impactPulse * 0.35);
