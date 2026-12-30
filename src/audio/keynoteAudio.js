@@ -45,7 +45,7 @@ const PROLOGUE_VOICE = {
     file: '',
     minDurationSec: 4.0,
     maxDurationSec: 13.5,
-    text: 'หลายปีมาแล้ว ตั้งแต่ปีคริสต์ศักราช หนึ่งเก้าแปดเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันเป็นแห่งแรกของประเทศไทย',
+    text: 'หลายปีมาแล้ว ตั้งแต่ปี หนึ่งพันเก้าร้อยแปดสิบเก้า เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน เป็นแห่งแรกของประเทศไทย',
     style:
       'World-class Apple Keynote opening narrator, silky smooth warm Thai female voice, clear natural Thai pronunciation, poised unhurried cadence'
   },
