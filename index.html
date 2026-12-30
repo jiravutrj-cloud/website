@@ -8,8 +8,8 @@
 
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:45 (?v=20261230-2005 — Fresh Cache-Bust for Sequential
-              3-Hop OISL Laser Routing & Zero-Stutter TDRS-to-Orbit Transition)
+    Build   : BUILD 20:46 (?v=20261230-2030 — Fresh Cache-Bust & Non-Overwriting
+              Pre-Boot Watchdog Guard)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -1100,7 +1100,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:45</span>
+          <span>BUILD 20:46</span>
         </div>
       </div>
     </div>
@@ -1274,11 +1274,10 @@
   <!-- 11. INLINE TOAST & FATAL PRE-BOOT ERROR BOUNDARY -->
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
-
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:45) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:46) -->
   <script>
     (function () {
-      var CACHE_VER = '20261230-2005';
+      var CACHE_VER = '20261230-2030';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1288,9 +1287,10 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:45';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:46';
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
+      window.__COERJ_BOOT_ERR_SHOWN = false;
       window.__COERJ_IS_REAL_HOST =
         window.location.protocol === 'https:' || window.location.protocol === 'http:';
 
@@ -1337,6 +1337,7 @@
       // Safe Pre-Boot Error Boundary Renderer (ZERO alert() / confirm())
       window.__COERJ_REPORT_BOOT_ERR = function (reasonText) {
         try {
+          window.__COERJ_BOOT_ERR_SHOWN = true;
           var host = document.getElementById('engineFatalNotice');
           if (!host) return;
           var esc = function (s) {
@@ -1381,7 +1382,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:45 | pre-boot error] ' +
+            '[BUILD 20:46 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1391,22 +1392,22 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:45 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:46 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:45 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:46 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
 
-      // 8-Second Pre-Boot Watchdog Guard
+      // 8-Second Pre-Boot Watchdog Guard (never overwrites an already-shown real error)
       setTimeout(function () {
-        if (!window.__COERJ_MAIN_BOOTED) {
+        if (!window.__COERJ_MAIN_BOOTED && !window.__COERJ_BOOT_ERR_SHOWN) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:45 | watchdog] ' +
+            '[BUILD 20:46 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1422,7 +1423,7 @@
       } catch (err) {
         if (!window.__COERJ_MAIN_BOOTED && typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:45 | import:main] ' + ((err && err.message) || String(err))
+            '[BUILD 20:46 | import:main] ' + ((err && err.message) || String(err))
           );
         }
       }
