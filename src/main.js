@@ -6,13 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:42 (?v=20261230-1500 — Master Cinema Polish: High-Alt
- *           1989 Paper Flight + Cloud Dissolve + Space Orbit/Solar Avoidance +
- *           Soft Terrain Fade + Crisp 360° Non-Whiteout Diamond Heart)
+ * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only Low-Spec PC Fast Path,
+ *           Real-Time Timeline Sync Preventing Slow-Motion on Low FPS &
+ *           Optional Light Gating; HIGH & ULTRA Remain 100% Untouched!)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:42';
+const BUILD_TAG = 'BUILD 20:43';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -22,7 +22,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-1500${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1600${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -706,10 +706,7 @@ async function bootOrganCloudEngine() {
     dummyLookObj: engine.dummyLookObj,
     getViewportAspect: engine.getViewportAspect,
     getResponsiveFov: engine.getResponsiveFov,
-    state
-  });
-
-  const aeroDrone = createAeroDrone({ scene: engine.scene });
+  const aeroDrone = createAeroDrone({ scene: engine.scene, state });
   const everestWorld = createEverestWorld({
     scene: engine.scene,
     glowTex: aeroDrone.glowTex,
@@ -730,6 +727,9 @@ async function bootOrganCloudEngine() {
     state
   });
   diamondWorld.setPortalAccent(PORTALS_CATALOG[0]);
+  if (typeof engine.syncEcoOptionalLights === 'function') {
+    engine.syncEcoOptionalLights();
+  }
 
   function syncAudioAndCcUI() {
     if (dom.btnToggleAudio) {
@@ -1727,7 +1727,10 @@ async function bootOrganCloudEngine() {
   function animate(nowMs) {
     requestAnimationFrame(animate);
 
-    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastPerfNow) * 0.001));
+    const rawDt = Math.max(0.001, (nowMs - lastPerfNow) * 0.001);
+    const dt = Math.min(0.05, rawDt);
+    // Keep story clocks synced to real time up to 0.25s/frame so low-FPS ECO PCs never play in slow-motion
+    const timelineDt = Math.min(0.25, rawDt);
     lastPerfNow = nowMs;
     const t = nowMs * 0.001;
 
@@ -1781,10 +1784,10 @@ async function bootOrganCloudEngine() {
         darkFactor: 0.0
       });
     } else if (state.phase === 'paper_prologue') {
-      state.prologueElapsed += dt;
+      state.prologueElapsed += timelineDt;
       const u = clamp01(state.prologueElapsed / PAPER_PROLOGUE_DURATION);
       if (state.prologueElapsed > PAPER_PROLOGUE_DURATION) {
-        state.prologueExtraSec += dt;
+        state.prologueExtraSec += timelineDt;
       }
 
       const prologueData = cameraDirector.updatePaperPrologueFrame(
@@ -1846,7 +1849,7 @@ async function bootOrganCloudEngine() {
         transitionToOrbitalTakeoff();
       }
     } else if (state.phase === 'orbital_takeoff') {
-      state.takeoffElapsed += dt;
+      state.takeoffElapsed += timelineDt;
       const u = clamp01(state.takeoffElapsed / ORBITAL_TAKEOFF_DURATION);
       const takeoffData = cameraDirector.updateTakeoffFrame(u, t, dt);
 
@@ -1938,13 +1941,13 @@ async function bootOrganCloudEngine() {
         transitionToCinemaDescent();
       }
     } else if (state.phase === 'cinema_descent' || state.phase === 'portals') {
-      state.cinemaElapsed += dt;
+      state.cinemaElapsed += timelineDt;
 
       if (state.phase === 'cinema_descent' && state.autoFly) {
         // Gentle pacing: steady descent -> slightly slower savoring through diamond reveal
         const paceMul = state.progress > 0.70 ? 0.72 : 1.0;
         state.targetProgress = clamp01(
-          state.targetProgress + (dt / CINEMA_DESCENT_DURATION) * paceMul
+          state.targetProgress + (timelineDt / CINEMA_DESCENT_DURATION) * paceMul
         );
         state.midProgress += (state.targetProgress - state.midProgress) * (1.0 - Math.exp(-dt * 4.5));
         state.progress += (state.midProgress - state.progress) * (1.0 - Math.exp(-dt * 4.0));
