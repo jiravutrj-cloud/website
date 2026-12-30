@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:50 (?v=20261230-2210 — Fresh keynoteAudio.js cache bust
- *           for 1989 Prologue Sulafat fix; all original scripts unchanged)
+ * Build   : BUILD 20:51 (?v=20261230-2220 — Synced cache bust for fixed
+ *           index.html & keynoteAudio.js resolveBgmUrl; original scripts intact)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:50';
+const BUILD_TAG = 'BUILD 20:51';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-2210${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-2220${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
