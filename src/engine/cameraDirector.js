@@ -259,12 +259,13 @@ export function createCameraDirector({
   state
 }) {
   void dummyLookObj;
+  // Elevated cleanly above the real AWS Terrarium Everest DEM & Himalayan peaks (visible from 00:00!)
   const paperEverestSpline = new THREE.CatmullRomCurve3([
-    new THREE.Vector3( 1.2, 28.0,  94.0),
-    new THREE.Vector3( 0.6, 30.8,  72.0),
-    new THREE.Vector3(-0.4, 34.2,  44.0),
-    new THREE.Vector3(-0.9, 37.6,  10.0),
-    new THREE.Vector3(-1.2, 40.2, -22.0)
+    new THREE.Vector3( 1.2, 41.0,  94.0),
+    new THREE.Vector3( 0.6, 43.2,  72.0),
+    new THREE.Vector3(-0.4, 45.8,  44.0),
+    new THREE.Vector3(-0.9, 48.2,  10.0),
+    new THREE.Vector3(-1.2, 50.6, -22.0)
   ]);
 
   const buildCamOffsetPt = (s, extraY = 1.95, backDist = 14.2) => {
@@ -477,7 +478,7 @@ export function createCameraDirector({
     const holdRad = 32.5 + portraitT * 9.5;
     outCam.set(
       ORBIT_HOLD_FOCUS.x + Math.sin(ORBIT_END_ANGLE) * holdRad,
-      ORBIT_HOLD_FOCUS.y + 14.4,
+      ORBIT_HOLD_FOCUS.y + 16.8,
       ORBIT_HOLD_FOCUS.z + Math.cos(ORBIT_END_ANGLE) * holdRad
     );
     outLook.copy(FSO_ANCHORS.DATA_CENTER_TURRET).addScaledVector(diveTangent, 16.0);
@@ -522,7 +523,8 @@ export function createCameraDirector({
 
     const blizzardIn = smoother01((u - 0.50) / 0.24);
     const soarT = smoother01((u - 0.62) / 0.38);
-    const stormWhiteout = smoother01((u - 0.84) / 0.16) * 0.30;
+    // Rich cloud-mist dissolve (0.0 -> 0.90) bridging 1989 Prologue smoothly into Ground Complex!
+    const stormWhiteout = smoother01((u - 0.82) / 0.18) * 0.90;
 
     evalPaperTrajectory(u, portraitT, paperWorldPos, extra);
     const uAhead = u + 0.014;
@@ -560,7 +562,7 @@ export function createCameraDirector({
 
     paperCamPos.set(
       paperWorldPos.x * (0.88 - soarT * 0.08) + sideSweep + state.smoothMouseX * 0.35,
-      Math.max(25.0, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.20),
+      Math.max(36.0, paperWorldPos.y + camElevOffset - state.smoothMouseY * 0.20),
       paperWorldPos.z + trailBack
     );
 
@@ -806,9 +808,11 @@ export function createCameraDirector({
       // Complete 360° rightward revolution ending precisely at ORBIT_END_ANGLE
       const orbitAng = -0.08 + s4 * (Math.PI * 2.0);
       const holdRad = 32.5 + portraitT * 9.5;
-      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) -> ZERO jump at TDRS contact!
+      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) + early hull-clearance arc -> ZERO hull grazing!
       const startRad = 25.0 + portraitT * 6.8;
-      const orbitRad = startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 16.5;
+      const hullClearance = Math.sin(clamp01(rawS4 / 0.65) * Math.PI) * 14.5;
+      const orbitRad =
+        startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 18.5 + hullClearance;
 
       const focusX =
         FSO_ANCHORS.GATEWAY_SAT_POS.x * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.x * arriveDc;
@@ -817,8 +821,8 @@ export function createCameraDirector({
       const focusZ =
         FSO_ANCHORS.GATEWAY_SAT_POS.z * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.z * arriveDc;
 
-      // Exact Stage 3 exit elevation (+2.5m above TDRS) -> smoothly climbs to +14.4m hold vantage!
-      const elev = 2.5 * (1.0 - arriveDc) + 14.4 * arriveDc + wideBell * 4.8;
+      // Exact Stage 3 exit elevation (+2.5m above TDRS) -> smoothly climbs to +16.8m hold vantage!
+      const elev = 2.5 * (1.0 - arriveDc) + 16.8 * arriveDc + wideBell * 5.2;
 
       goalCamPos.set(
         focusX + Math.sin(orbitAng) * orbitRad,
@@ -866,7 +870,22 @@ export function createCameraDirector({
         .addScaledVector(worldUp, 2.0);
 
       const forwardGlide = smoother01((u - returnGlideStartU) / (1.0 - returnGlideStartU));
-      goalCamPos.copy(tmpV1).lerp(tmpV2, forwardGlide);
+      // Smooth Quadratic Bezier arc steering cleanly around Space Data Center solar arrays (ZERO clipping!)
+      const ctrlX = (tmpV1.x + tmpV2.x) * 0.5 - 15.5;
+      const ctrlY = (tmpV1.y + tmpV2.y) * 0.5 - 2.0;
+      const ctrlZ = (tmpV1.z + tmpV2.z) * 0.5 + 8.5;
+      const invG = 1.0 - forwardGlide;
+      goalCamPos.set(
+        invG * invG * tmpV1.x +
+          2.0 * invG * forwardGlide * ctrlX +
+          forwardGlide * forwardGlide * tmpV2.x,
+        invG * invG * tmpV1.y +
+          2.0 * invG * forwardGlide * ctrlY +
+          forwardGlide * forwardGlide * tmpV2.y,
+        invG * invG * tmpV1.z +
+          2.0 * invG * forwardGlide * ctrlZ +
+          forwardGlide * forwardGlide * tmpV2.z
+      );
 
       tmpV3.copy(droneWorldPos).addScaledVector(diveTangent, 18.0 + forwardGlide * 10.0);
       goalLookPos.copy(holdLookScratch).lerp(tmpV3, forwardGlide);
@@ -1014,8 +1033,9 @@ export function createCameraDirector({
     state.lastShot = 'diamond';
     state.fpvBlend = 0.0;
 
-    tmpV1.set(0.0, 11.4, -182.0);
-    tmpV2.set(0.0, 10.6, -196.2);
+    // Locked constant Z (-133.8 -> -148.0 = exact 14.2m monumental separation, ZERO shrink!)
+    tmpV1.set(0.0, 12.1, -133.8);
+    tmpV2.set(0.0, 11.75, -148.0);
     resetGyroDynamics(tmpV1, tmpV2, getResponsiveFov(35.5), 0.0);
   }
 
@@ -1127,21 +1147,22 @@ export function createCameraDirector({
       droneScaleTarget = 0.0;
       const macroEnv =
         sineInOut01((pC - 0.714) / 0.048) * (1.0 - sineInOut01((pC - 0.870) / 0.065));
-      const portalT = smoother01((pC - 0.825) / 0.175);
+      const portalT = smoother01((pC - 0.805) / 0.175);
 
       const diamondOrbitX = Math.sin(t * 0.28) * (0.42 - portraitT * 0.16) * macroEnv;
       const diamondOrbitY = Math.cos(t * 0.22) * 0.16 * macroEnv;
 
-      // Maintain constant monumental distance (~14.2m) & locked 35.5° lens (ZERO zoom-out!)
+      // Locked Z (-133.8 -> -148.0 = constant 14.2m distance) eliminates Gyro shrink-and-grow!
+      // Only Y glides smoothly down so the Monumental Diamond floats cleanly above the 3 Portals.
       tmpV1.set(
         diamondOrbitX + state.smoothMouseX * 0.45,
-        14.6 * (1.0 - portalT) + 11.4 * portalT + diamondOrbitY - state.smoothMouseY * 0.24,
-        -133.8 * (1.0 - portalT) + -182.0 * portalT
+        14.6 * (1.0 - portalT) + 12.1 * portalT + diamondOrbitY - state.smoothMouseY * 0.24,
+        -133.8
       );
       tmpV2.set(
         0.0,
-        14.2 * (1.0 - portalT) + 10.6 * portalT,
-        -148.0 * (1.0 - portalT) + -196.2 * portalT
+        14.2 * (1.0 - portalT) + 11.75 * portalT,
+        -148.0
       );
       baseGoalFov = 35.5;
     }
@@ -1208,8 +1229,9 @@ export function createCameraDirector({
   }
 
   function getSafeDiamondZ(carryEase) {
-    // Locked 14.2m separation from camera (-133.8 -> -182.0) so the diamond NEVER shrinks!
-    return Math.min(currentCamPos.z - 13.8, -148.0 + (-196.2 - -148.0) * carryEase);
+    void carryEase;
+    // Permanently anchored at -148.0 (exact 14.2m from camera at -133.8 -> ZERO zoom-out!)
+    return -148.0;
   }
 
   function cycleCamMode() {
