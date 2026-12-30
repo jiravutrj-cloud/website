@@ -1015,8 +1015,8 @@ export function createCameraDirector({
     state.fpvBlend = 0.0;
 
     tmpV1.set(0.0, 11.4, -182.0);
-    tmpV2.set(0.0, 11.2, -204.0);
-    resetGyroDynamics(tmpV1, tmpV2, getResponsiveFov(42.0), 0.0);
+    tmpV2.set(0.0, 10.6, -196.2);
+    resetGyroDynamics(tmpV1, tmpV2, getResponsiveFov(35.5), 0.0);
   }
 
   function updateCinemaFrame({ dt, t, p, onHeartImpact }) {
@@ -1129,20 +1129,21 @@ export function createCameraDirector({
         sineInOut01((pC - 0.714) / 0.048) * (1.0 - sineInOut01((pC - 0.870) / 0.065));
       const portalT = smoother01((pC - 0.825) / 0.175);
 
-      const diamondOrbitX = Math.sin(t * 0.36) * (0.95 - portraitT * 0.35) * macroEnv;
-      const diamondOrbitY = Math.cos(t * 0.28) * 0.28 * macroEnv;
+      const diamondOrbitX = Math.sin(t * 0.28) * (0.42 - portraitT * 0.16) * macroEnv;
+      const diamondOrbitY = Math.cos(t * 0.22) * 0.16 * macroEnv;
 
+      // Maintain constant monumental distance (~14.2m) & locked 35.5° lens (ZERO zoom-out!)
       tmpV1.set(
-        diamondOrbitX + state.smoothMouseX * 0.55,
-        15.2 * (1.0 - portalT) + 11.4 * portalT + diamondOrbitY - state.smoothMouseY * 0.30,
-        -132.5 * (1.0 - portalT) + -182.0 * portalT
+        diamondOrbitX + state.smoothMouseX * 0.45,
+        14.6 * (1.0 - portalT) + 11.4 * portalT + diamondOrbitY - state.smoothMouseY * 0.24,
+        -133.8 * (1.0 - portalT) + -182.0 * portalT
       );
       tmpV2.set(
         0.0,
-        14.2 * (1.0 - portalT) + 11.2 * portalT,
-        -148.0 * (1.0 - portalT) + -204.0 * portalT
+        14.2 * (1.0 - portalT) + 10.6 * portalT,
+        -148.0 * (1.0 - portalT) + -196.2 * portalT
       );
-      baseGoalFov = 38.0 - macroEnv * 2.5 + portalT * 4.0;
+      baseGoalFov = 35.5;
     }
 
     let impactFovBreath = 0.0;
@@ -1207,7 +1208,8 @@ export function createCameraDirector({
   }
 
   function getSafeDiamondZ(carryEase) {
-    return Math.min(currentCamPos.z - 14.5, -148.0 + (-202.0 - -148.0) * carryEase);
+    // Locked 14.2m separation from camera (-133.8 -> -182.0) so the diamond NEVER shrinks!
+    return Math.min(currentCamPos.z - 13.8, -148.0 + (-196.2 - -148.0) * carryEase);
   }
 
   function cycleCamMode() {
