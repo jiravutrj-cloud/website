@@ -315,6 +315,14 @@ export function createCameraDirector({
   const holdCamScratch = new THREE.Vector3();
   const holdLookScratch = new THREE.Vector3();
 
+  // Pre-allocated 3-Hop OISL cascade state (Zero GC: TDRS -> Data Center -> Relays -> Cross-Mesh)
+  const oislHopsScratch = [
+    { power: 0.0, extend: 0.0 },
+    { power: 0.0, extend: 0.0 },
+    { power: 0.0, extend: 0.0 },
+    { power: 0.0, extend: 0.0 }
+  ];
+
   const droneWorldPos = new THREE.Vector3().copy(GRAZING_BEAM_START);
   const droneLookTarget = new THREE.Vector3().copy(GRAZING_BEAM_END);
   const droneAnchorTarget = new THREE.Vector3();
@@ -681,8 +689,26 @@ export function createCameraDirector({
     const aoPatPower = smoother01((u - 0.082) / 0.052) * (1.0 - smoother01((u - 0.37) / 0.10));
     const beaconPower = smoother01((u - 0.162) / 0.044) * (1.0 - smoother01((u - 0.78) / 0.07));
     const uplinkPower = smoother01((u - 0.206) / 0.038) * (1.0 - smoother01((u - 0.79) / 0.07));
-    // OISL shines majestically throughout the entire 22s 360° orbit showcase
-    const oislPower = smoother01((u - 0.354) / 0.045) * (1.0 - smoother01((u - 0.90) / 0.08));
+
+    // Sequential 3-Hop OISL Optical Routing (matches real NASA hop-by-hop laser relay):
+    //   Hop 1  (u=0.348): TDRS receives Uplink -> shoots primary link to Space Data Center
+    //   Hop 2A (u=0.368): Space Data Center relays outward to Relay 2 (GOES-R)
+    //   Hop 2B (u=0.376): Space Data Center relays outward to Relay 1 (staggered +0.4s -> 0 stutter!)
+    //   Hop 3  (u=0.394): TDRS -> Relay 1 cross-mesh redundant link completes LEO network
+    const oislFadeOut = 1.0 - smoother01((u - 0.90) / 0.08);
+    oislHopsScratch[0].power = smoother01((u - 0.346) / 0.012) * oislFadeOut;
+    oislHopsScratch[0].extend = smoother01((u - 0.348) / 0.016);
+
+    oislHopsScratch[1].power = smoother01((u - 0.366) / 0.012) * oislFadeOut;
+    oislHopsScratch[1].extend = smoother01((u - 0.368) / 0.016);
+
+    oislHopsScratch[2].power = smoother01((u - 0.374) / 0.012) * oislFadeOut;
+    oislHopsScratch[2].extend = smoother01((u - 0.376) / 0.016);
+
+    oislHopsScratch[3].power = smoother01((u - 0.392) / 0.012) * oislFadeOut;
+    oislHopsScratch[3].extend = smoother01((u - 0.394) / 0.016);
+
+    const oislPower = oislHopsScratch[0].power;
 
     // EPIC LASER IGNITION fires right AFTER the 3.6s breath stillness (u = 0.855)!
     const returnIgniteU = 0.855;
@@ -922,6 +948,30 @@ export function createCameraDirector({
       const isUplink = takeoffStage === 'fso_uplink_ascent';
       const isOrbit360 = takeoffStage === 'oisl_datacenter';
       const isBreathHold = takeoffStage === 'orbital_breath_hold';
+      // Smoothly ramp camera damping across the Stage 3 -> Stage 4A handoff (u=0.335..0.425)
+      // so there is ZERO abrupt velocity hitch right when the laser strikes TDRS!
+      const orbitDampBlend = smoother01((u - 0.335) / 0.090);
+      const smoothPosT = isBreathHold
+        ? 1.25
+        : isUplink || isOrbit360
+          ? 0.68 + orbitDampBlend * 0.47
+          : 0.82;
+      const smoothLookT = isBreathHold
+        ? 1.05
+        : isUplink || isOrbit360
+          ? 0.58 + orbitDampBlend * 0.38
+          : 0.72;
+      const smoothRotR = isBreathHold
+        ? 2.0
+        : isUplink || isOrbit360
+          ? 3.5 - orbitDampBlend * 1.3
+          : 3.0;
+      const smoothFovT = isBreathHold
+        ? 1.10
+        : isUplink || isOrbit360
+          ? 0.78 + orbitDampBlend * 0.17
+          : 0.95;
+
       applyGyroCameraRig({
         dt,
         t,
@@ -929,10 +979,10 @@ export function createCameraDirector({
         targetLook: goalLookPos,
         targetFov,
         targetRoll: camRollGoal,
-        posSmoothTime: isBreathHold ? 1.25 : isUplink ? 0.68 : isOrbit360 ? 1.15 : 0.82,
-        lookSmoothTime: isBreathHold ? 1.05 : isUplink ? 0.58 : isOrbit360 ? 0.96 : 0.72,
-        rotDampRate: isBreathHold ? 2.0 : isUplink ? 3.5 : isOrbit360 ? 2.2 : 3.0,
-        fovSmoothTime: isBreathHold ? 1.10 : isUplink ? 0.78 : 0.95,
+        posSmoothTime: smoothPosT,
+        lookSmoothTime: smoothLookT,
+        rotDampRate: smoothRotR,
+        fovSmoothTime: smoothFovT,
         floatAmp: isBreathHold ? 0.020 : isOrbit360 ? 0.045 : 0.040
       });
     }
@@ -990,6 +1040,7 @@ export function createCameraDirector({
       beaconPower,
       uplinkPower,
       oislPower,
+      oislHops: oislHopsScratch,
       returnBeamPower
     };
   }
