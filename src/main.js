@@ -26,7 +26,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-1055${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-1105${_urlModuleBust}`;
 
 // ============================================================================
 // 1. SAFE DOM HELPERS, PORTAL DEFINITIONS & BILINGUAL CINEMA SUBTITLES
