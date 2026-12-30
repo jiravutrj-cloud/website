@@ -25,7 +25,7 @@
 // ============================================================================
 // 1. GLOBAL RUNTIME REFERENCES, SAFE DEFAULTS & BUILD CACHE VERSION
 // ============================================================================
-const BUILD_TAG = 'BUILD 20:27';
+const BUILD_TAG = 'BUILD 20:29';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -35,7 +35,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261229-2210${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261230-0715${_urlModuleBust}`;
 const PAPER_PROLOGUE_DURATION = 10.6;
 const PROLOGUE_CLOUD_FADEOUT_SEC = 0.85;
 const ORBITAL_DOME_FADEIN_SEC = 1.45;
