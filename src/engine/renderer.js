@@ -5,22 +5,105 @@
  * All Rights Reserved.
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
- * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Full Core)
- * Build   : BUILD 20:61 (?v=20261231-1500 — Production SOTA 2026–2027 Core:
+ * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
+ * Build   : BUILD 20:61 (?v=20261231-1515 — Production SOTA 2026–2027 Core:
  *           Native 60–240Hz Frame Pacing, True Extended HDR (rgba16float +
  *           Display-P3 Headroom), Adaptive Thermal Dynamic Resolution Scaler
  *           (DRS) & Live TSL HDR Post-Processing Activation on ULTRA Switch!)
- * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js dependency
+ * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + Extended HDR/P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
  *              Hysteresis Thermal Dynamic Resolution Scaler (prevents mobile dimming)
  *           4. Async pipeline pre-compilation hooks (precompileSceneAsync &
  *              precompileObjectAsync) with ECO optional-light awareness
  *           5. Hard Sci-Fi Selective HDR Bloom (Extended Headroom on OLED/Mini-LED),
- *              Single Hard Space Sun (3.55), Pitch-Black Shadows & Cold Grade
+ *              Single Hard Space Sun (3.55), Dynamic Space/Everest IBL Intensity
+ *              & 1989 Golden-Hour Backlit Split-Toning
  * ============================================================================
  */
-// ... existing code ...
+
+import * as THREE from 'three/webgpu';
+import {
+  uniform,
+  uv,
+  pass,
+  vec2,
+  vec3,
+  vec4,
+  float,
+  mix,
+  dot,
+  sin,
+  fract,
+  smoothstep,
+  clamp,
+  max,
+  length
+} from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+
+// ============================================================================
+// 1. AUTHORITATIVE SHARED SOLAR DIRECTIONS (LOCKED ACROSS ALL MODULES)
+// ============================================================================
+export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
+export const GOLDEN_PROLOGUE_SUN_DIR = new THREE.Vector3(0.74, 0.15, -0.655).normalize();
+
+// ============================================================================
+// 2. SAFE INLINE ERROR BOUNDARY RENDERER (ZERO alert() / confirm())
+// ============================================================================
+export function showEngineErrorBoundary(title, message, lang = 'th', detail = '') {
+  try {
+    const host = document.getElementById('engineFatalNotice');
+    if (!host) return;
+    const isEn = lang === 'en';
+    const esc = (s) =>
+      String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    host.classList.remove('hidden');
+    host.style.cssText =
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,10,24,0.88);backdrop-filter:blur(12px);';
+    host.innerHTML =
+      '<div style="max-width:520px;width:100%;padding:24px;border-radius:20px;background:rgba(10,20,40,0.94);border:1px solid rgba(125,211,252,0.28);color:#f8fafc;font-family:Anuphan,Inter,sans-serif;">' +
+      '<div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#7dd3fc;margin-bottom:8px;">ORGAN CLOUD 2.0 • WEBGPU GUARD</div>' +
+      `<h2 style="font-size:20px;font-weight:700;margin:0 0 8px 0;color:#ffffff;">${esc(title)}</h2>` +
+      `<p style="font-size:13px;color:#cbd5e1;line-height:1.6;margin:0 0 12px 0;">${esc(message)}</p>` +
+      (detail
+        ? `<div style="font-family:monospace;font-size:11px;color:#fde68a;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:10px 12px;word-break:break-word;margin-bottom:14px;">${esc(detail)}</div>`
+        : '') +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;">' +
+      `<a href="./website.html" style="padding:8px 16px;border-radius:9999px;background:#ffffff;color:#0f172a;font-size:12px;font-weight:600;text-decoration:none;">${
+        isEn ? 'Enter Main Website →' : 'เข้าสู่หน้า Website หลัก →'
+      }</a>` +
+      `<button id="btnErrReload3d" type="button" style="padding:8px 14px;border-radius:9999px;background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);font-size:12px;cursor:pointer;">${
+        isEn ? '↺ Reload' : '↺ โหลดใหม่'
+      }</button>` +
+      '</div></div>';
+
+    const btn = document.getElementById('btnErrReload3d');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('_cb', String(Date.now()));
+        window.location.replace(u.toString());
+      });
+    }
+  } catch (_) {}
+}
+
+// ============================================================================
+// 3. ZERO-GC FRAME PACING TRACKER (NATIVE 60–240Hz + p95/p99 + THERMAL DRS)
+// ============================================================================
+class FramePacingTracker {
+  constructor(windowSize = 90) {
+    this.windowSize = Math.max(16, windowSize | 0);
+    this.samples = new Float32Array(this.windowSize);
+    this.sortScratch = new Float32Array(this.windowSize);
+    this.head = 0;
+    this.filled = 0;
     this.frameStartMs = 0;
     this.lastSummaryMs = 0;
     this.pendingDispatches = 0;
@@ -89,7 +172,17 @@
       const rawHz = 1000.0 / Math.max(3.8, Math.min(20.0, p10Ms));
       // Snap detected display refresh rate cleanly to standard hardware tiers (60–240Hz)
       const snappedHz =
-        rawHz >= 215 ? 240 : rawHz >= 152 ? 165 : rawHz >= 132 ? 144 : rawHz >= 105 ? 120 : rawHz >= 82 ? 90 : 60;
+        rawHz >= 215
+          ? 240
+          : rawHz >= 152
+            ? 165
+            : rawHz >= 132
+              ? 144
+              : rawHz >= 105
+                ? 120
+                : rawHz >= 82
+                  ? 90
+                  : 60;
 
       this.stats.avgMs = avg;
       this.stats.fps = Math.min(240, Math.max(1, Math.round(1000.0 / Math.max(1.0, avg))));
@@ -103,7 +196,298 @@
     return this.stats;
   }
 }
-// ... existing code ...
+
+// ============================================================================
+// 4. HARDWARE PERFORMANCE TIER & GPU INSPECTOR (CONSERVATIVE ECO DETECTION)
+// ============================================================================
+function probeWebGLRendererString() {
+  try {
+    const cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl2') || cv.getContext('webgl');
+    if (!gl) return '';
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const raw = dbg
+      ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '')
+      : String(gl.getParameter(gl.RENDERER) || '');
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    return raw;
+  } catch (_) {
+    return '';
+  }
+}
+
+function cleanGpuLabel(rawName) {
+  let s = String(rawName || '').trim();
+  if (!s) return 'GPU';
+  const m = s.match(/ANGLE\s*\([^,]*,\s*([^,)]+)/i);
+  if (m && m[1]) s = m[1].trim();
+  s = s
+    .replace(/Direct3D\d+\s*vs_\d+_\d+\s*ps_\d+_\d+/gi, '')
+    .replace(/\(0x[0-9a-f]+\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s.length > 26 ? `${s.slice(0, 24)}…` : s || 'GPU';
+}
+
+export async function detectDevicePerformanceTier() {
+  const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+  const minScreen = Math.min(window.innerWidth || 1024, window.innerHeight || 768);
+  const maxScreen = Math.max(window.innerWidth || 1024, window.innerHeight || 768);
+
+  const isIPad =
+    /iPad/i.test(ua) ||
+    (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1);
+  const isSmartphone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua) || minScreen < 520;
+  const isTablet = !isSmartphone && (isIPad || /Android|Tablet/i.test(ua) || minScreen < 840);
+  const isMobile = isSmartphone || isTablet;
+
+  let hasWebGPU = false;
+  let gpuNameRaw = '';
+
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.gpu &&
+    typeof navigator.gpu.requestAdapter === 'function'
+  ) {
+    try {
+      const adapter = await navigator.gpu.requestAdapter({
+        powerPreference: 'high-performance'
+      });
+      if (adapter) {
+        hasWebGPU = true;
+        const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+        if (info) {
+          gpuNameRaw = String(info.description || info.device || info.architecture || info.vendor || '');
+        }
+      }
+    } catch (_) {
+      hasWebGPU = false;
+    }
+  }
+
+  if (!gpuNameRaw) {
+    gpuNameRaw = probeWebGLRendererString();
+  }
+
+  const lowerGpu = gpuNameRaw.toLowerCase();
+  const isSoftwareGpu = /swiftshader|llvmpipe|microsoft basic render|software rasterizer|warp/i.test(
+    lowerGpu
+  );
+  const isDiscreteOrAppleSilicon =
+    /rtx|gtx|radeon rx|radeon pro|rx \d{3,4}|arc a\d|apple m[1-9]|apple gpu|rdna|geforce/i.test(
+      lowerGpu
+    );
+  const isWeakIntegrated =
+    /intel.*(uhd|hd graphics|iris|gma)|vega [3678]\b|mali-g5|mali-g7[12]|adreno [345]\d\d|powervr/i.test(
+      lowerGpu
+    );
+
+  const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
+  const memGb = (typeof navigator !== 'undefined' && navigator.deviceMemory) || (isMobile ? 4 : 8);
+
+  let score = isSmartphone ? 52 : isTablet ? 60 : 68;
+  if (hasWebGPU) score += 10;
+  else score -= 14;
+
+  if (isDiscreteOrAppleSilicon) score += 16;
+  if (isWeakIntegrated) score -= 24;
+  if (isSoftwareGpu) score -= 50;
+
+  if (cores >= 8) score += 5;
+  else if (cores <= 4) score -= 6;
+
+  if (memGb >= 8) score += 4;
+  else if (memGb <= 4) score -= 8;
+
+  if (maxScreen >= 2400 && !isDiscreteOrAppleSilicon) score -= 4;
+
+  let tier = 'high';
+  if (isSoftwareGpu) {
+    tier = 'eco';
+  } else if (isSmartphone) {
+    tier = score >= 82 && hasWebGPU ? 'ultra' : score >= 52 ? 'high' : 'eco';
+  } else if (isTablet) {
+    tier = score >= 78 && hasWebGPU ? 'ultra' : score >= 48 ? 'high' : 'eco';
+  } else {
+    // PC / Laptop: reserve ULTRA for true WebGPU discrete / Apple Silicon class GPUs
+    if (hasWebGPU && score >= 78 && !isWeakIntegrated) {
+      tier = 'ultra';
+    } else if (score >= 48 && (!isWeakIntegrated || hasWebGPU)) {
+      tier = 'high';
+    } else {
+      tier = 'eco';
+    }
+  }
+
+  return {
+    tier,
+    hasWebGPU,
+    isMobile,
+    isTablet,
+    isSmartphone,
+    isSoftwareGpu,
+    gpuName: cleanGpuLabel(gpuNameRaw),
+    score
+  };
+}
+
+// ============================================================================
+// 5. WEBGPU ULTRA + EXTENDED HDR + 240Hz ADAPTIVE THERMAL DRS ENGINE FACTORY
+// ============================================================================
+function normalizeTier(tierOrUltra) {
+  if (tierOrUltra === 'eco' || tierOrUltra === 'high' || tierOrUltra === 'ultra') {
+    return tierOrUltra;
+  }
+  return tierOrUltra ? 'ultra' : 'high';
+}
+
+function syncHtmlQualityAttr(tier) {
+  try {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.setAttribute('data-quality', tier);
+    }
+  } catch (_) {}
+}
+
+export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = null }) {
+  if (!hostEl) {
+    throw new Error('stageHost container is missing');
+  }
+
+  const tierInfo = (state && state.deviceTierInfo) || {};
+  const isSmartphoneDevice = Boolean(tierInfo.isSmartphone);
+  const isTabletDevice = Boolean(tierInfo.isTablet);
+  const isMobileDevice =
+    Boolean(tierInfo.isMobile) ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+    Math.min(window.innerWidth || 1024, window.innerHeight || 768) < 768;
+
+  let activeTier = normalizeTier(state ? state.qualityTier : 'high');
+  syncHtmlQualityAttr(activeTier);
+
+  function getTierSpec(tier) {
+    if (isSmartphoneDevice) {
+      if (tier === 'ultra') {
+        return {
+          dprCap: 1.35,
+          minDpr: 0.72,
+          maxPixels: 1150000,
+          enableBloom: false,
+          enableShadows: false,
+          bloomStrength: 0.0,
+          bloomRadius: 0.0,
+          bloomThreshold: 1.35
+        };
+      }
+      if (tier === 'high') {
+        return {
+          dprCap: 1.15,
+          minDpr: 0.68,
+          maxPixels: 880000,
+          enableBloom: false,
+          enableShadows: false,
+          bloomStrength: 0.0,
+          bloomRadius: 0.0,
+          bloomThreshold: 1.35
+        };
+      }
+      return {
+        dprCap: 0.90,
+        minDpr: 0.55,
+        maxPixels: 520000,
+        enableBloom: false,
+        enableShadows: false,
+        bloomStrength: 0.0,
+        bloomRadius: 0.0,
+        bloomThreshold: 1.40
+      };
+    }
+
+    if (isTabletDevice) {
+      if (tier === 'ultra') {
+        return {
+          dprCap: 1.50,
+          minDpr: 0.75,
+          maxPixels: 1950000,
+          enableBloom: false,
+          enableShadows: false,
+          bloomStrength: 0.0,
+          bloomRadius: 0.0,
+          bloomThreshold: 1.35
+        };
+      }
+      if (tier === 'high') {
+        return {
+          dprCap: 1.30,
+          minDpr: 0.70,
+          maxPixels: 1400000,
+          enableBloom: false,
+          enableShadows: false,
+          bloomStrength: 0.0,
+          bloomRadius: 0.0,
+          bloomThreshold: 1.35
+        };
+      }
+      return {
+        dprCap: 0.95,
+        minDpr: 0.55,
+        maxPixels: 680000,
+        enableBloom: false,
+        enableShadows: false,
+        bloomStrength: 0.0,
+        bloomRadius: 0.0,
+        bloomThreshold: 1.40
+      };
+    }
+
+    // Desktop / Laptop PC specs
+    if (tier === 'ultra') {
+      return {
+        dprCap: 2.0,
+        minDpr: 0.85,
+        maxPixels: 3686400, // Up to 2560x1440 native crispness
+        enableBloom: true,
+        enableShadows: false, // Projected alpine snow shadows avoid redundant shadow passes
+        bloomStrength: 0.54,
+        bloomRadius: 0.42,
+        bloomThreshold: 1.30
+      };
+    }
+    if (tier === 'high') {
+      return {
+        dprCap: 1.5,
+        minDpr: 0.75,
+        maxPixels: 2073600, // Up to 1920x1080 crispness
+        enableBloom: false,
+        enableShadows: false,
+        bloomStrength: 0.0,
+        bloomRadius: 0.0,
+        bloomThreshold: 1.35
+      };
+    }
+    return {
+      dprCap: 1.0,
+      minDpr: 0.55,
+      maxPixels: 640000, // Lightweight ~54% pixel reduction on 1080p for weak integrated GPUs
+      enableBloom: false,
+      enableShadows: false,
+      bloomStrength: 0.0,
+      bloomRadius: 0.0,
+      bloomThreshold: 1.40
+    };
+  }
+
+  function computeAdaptiveDpr(w, h, tier) {
+    const spec = getTierSpec(tier);
+    const nativeDpr = Math.min(window.devicePixelRatio || 1, spec.dprCap);
+    const area = Math.max(1, w * h);
+    const pixelBudgetDpr = Math.sqrt(spec.maxPixels / area);
+    return Math.max(spec.minDpr, Math.min(nativeDpr, pixelBudgetDpr));
+  }
+
+  let activeSpec = getTierSpec(activeTier);
+
   // Probe WebGPU adapter features & limits strictly before initializing renderer
   let adapterMaxTexDim = 8192;
   let adapterSupportsF16 = false;
@@ -138,7 +522,48 @@
       window.matchMedia &&
       window.matchMedia('(color-gamut: p3)').matches
   );
-// ... existing code ...
+
+  // --------------------------------------------------------------------------
+  // 5A. Initialize WebGPURenderer with Seamless WebGL2 Auto-Fallback
+  // --------------------------------------------------------------------------
+  const width = hostEl.clientWidth || window.innerWidth || 1024;
+  const height = hostEl.clientHeight || window.innerHeight || 768;
+  let effectiveDpr = computeAdaptiveDpr(width, height, activeTier);
+
+  let renderer = null;
+  let isWebGPU = false;
+  let gpuBackendLabel = 'WebGL2';
+
+  const wantAntialias = activeTier !== 'eco';
+
+  if (typeof navigator !== 'undefined' && navigator.gpu) {
+    try {
+      const candidate = new THREE.WebGPURenderer({
+        antialias: wantAntialias,
+        powerPreference: 'high-performance',
+        alpha: false
+      });
+      await candidate.init();
+      renderer = candidate;
+      isWebGPU = Boolean(renderer.backend && renderer.backend.isWebGPUBackend);
+    } catch (wgpuErr) {
+      console.warn('[renderer] WebGPU init fallback to WebGL2:', wgpuErr);
+      renderer = null;
+    }
+  }
+
+  if (!renderer) {
+    const fallbackRenderer = new THREE.WebGPURenderer({
+      antialias: wantAntialias,
+      forceWebGL: true,
+      powerPreference: 'high-performance',
+      alpha: false
+    });
+    await fallbackRenderer.init();
+    renderer = fallbackRenderer;
+    isWebGPU = false;
+  }
+
   gpuBackendLabel = isWebGPU ? 'WebGPU' : 'WebGL2';
 
   // Attempt True Extended HDR (rgba16float + display-p3 + extended toneMapping) on HDR WebGPU Displays
@@ -165,7 +590,6 @@
         colorSpaceLabel = wideGamutP3 ? 'HDR16F • Display-P3' : 'HDR16F • Extended';
       }
     } catch (_) {
-      // Safe automatic fallback to standard WebGPU swapchain (zero flicker or crash)
       hdrActive = false;
       wideGamutP3 = displaySupportsP3;
       colorSpaceLabel = displaySupportsP3 ? 'Display-P3 SDR' : 'sRGB SDR';
@@ -178,13 +602,100 @@
   // Adaptive Thermal Dynamic Resolution Scaler (DRS) State — Zero per-frame allocation
   let drsScale = 1.0;
   let drsThermalState = 'COOL';
-  let drsLastEvalMs = performance.now() + 2600; // 2.6s boot warmup before evaluating thermal pacing
+  let drsLastEvalMs = performance.now() + 2600;
   let drsHotStreak = 0;
   let drsCoolStreak = 0;
 
-  renderer.setPixelRatio(effectiveDpr * drsScale);
+  renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
   renderer.setSize(width, height);
-// ... existing code ...
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  if (renderer.shadowMap) {
+    renderer.shadowMap.enabled = false;
+  }
+
+  hostEl.innerHTML = '';
+  hostEl.appendChild(renderer.domElement);
+
+  // Hook WebGPU Device Lost listener cleanly
+  if (isWebGPU && renderer.backend && renderer.backend.device && renderer.backend.device.lost) {
+    renderer.backend.device.lost.then((lossInfo) => {
+      if (lossInfo && lossInfo.reason !== 'destroyed' && typeof onDeviceLost === 'function') {
+        onDeviceLost(lossInfo);
+      }
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 5B. Core Scene, Responsive Camera & Multi-Act Physical Lighting Rig
+  // --------------------------------------------------------------------------
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x040914);
+  scene.environmentIntensity = 1.0;
+
+  function getViewportAspect() {
+    const w = hostEl.clientWidth || window.innerWidth || 1024;
+    const h = hostEl.clientHeight || window.innerHeight || 768;
+    return w / Math.max(1, h);
+  }
+
+  function getResponsiveFov(baseFov = 40.0, el = hostEl) {
+    const w = (el && el.clientWidth) || window.innerWidth || 1024;
+    const h = (el && el.clientHeight) || window.innerHeight || 768;
+    const asp = w / Math.max(1, h);
+    if (asp < 1.0) {
+      const portraitT = Math.max(0, Math.min(1, (1.0 - asp) / 0.58));
+      return baseFov + portraitT * 11.5;
+    }
+    return baseFov;
+  }
+
+  const camera = new THREE.PerspectiveCamera(
+    getResponsiveFov(40.0, hostEl),
+    getViewportAspect(),
+    0.25,
+    1800.0
+  );
+  camera.position.set(8.5, 23.1, 146.0);
+
+  const dummyLookObj = new THREE.Object3D();
+
+  // Primary Unified Sun (Everest Daylight / 1989 Golden Backlit / Hard Space Sun)
+  const sunLight = new THREE.DirectionalLight(0xfff4e4, 2.35);
+  sunLight.position.copy(UNIFIED_SUN_DIR).multiplyScalar(180.0);
+  sunLight.castShadow = false;
+  scene.add(sunLight);
+
+  // Cool Sky / Snow-Bounce Hemisphere Light (drops near zero in orbital vacuum!)
+  const hemiLight = new THREE.HemisphereLight(0xd8ecff, 0x6f8eb2, 0.78);
+  scene.add(hemiLight);
+
+  // Subtle Opposite Rim / Earthshine Bounce Fill Light
+  const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.42);
+  fillLight.position.set(-110.0, -55.0, 95.0);
+  scene.add(fillLight);
+
+  // Pre-allocated Color Scratches (Zero GC in updateActLighting)
+  const cSunDay = new THREE.Color(0xfff4e4);
+  const cSunGolden = new THREE.Color(0xffe4b8);
+  const cSunSpace = new THREE.Color(0xffffff);
+  const cSunHeat = new THREE.Color(0xffb46e);
+
+  const cHemiSkyDay = new THREE.Color(0xd8ecff);
+  const cHemiSkyGolden = new THREE.Color(0x9fb8d4);
+  const cHemiSkySpace = new THREE.Color(0x162b4d);
+  const cHemiGndDay = new THREE.Color(0x7c9cbe);
+  const cHemiGndGolden = new THREE.Color(0x3a4858);
+  const cHemiGndSpace = new THREE.Color(0x030812);
+
+  const cFillDay = new THREE.Color(0x8bbce8);
+  const cFillGolden = new THREE.Color(0x8fb4d8);
+  const cFillSpace = new THREE.Color(0x4b92db);
+  const cFillAurora = new THREE.Color(0x34d399);
+
+  const sunDirScratch = new THREE.Vector3();
+
   // --------------------------------------------------------------------------
   // 5C. TSL Post-Processing Graph (PC Desktop Ultra • Hard Sci-Fi Selective HDR)
   //     Supports Extended HDR Headroom (>1.0 peak white on OLED/Mini-LED) and
@@ -212,9 +723,9 @@
 
       bloomPass = bloom(
         sceneColor,
-        activeSpec.bloomStrength,
-        activeSpec.bloomRadius,
-        activeSpec.bloomThreshold
+        activeSpec.bloomStrength || 0.54,
+        activeSpec.bloomRadius || 0.42,
+        activeSpec.bloomThreshold || 1.30
       );
 
       const pUv = uv();
@@ -319,17 +830,29 @@
   // --------------------------------------------------------------------------
   // 5D. Dynamic 3-Tier Quality Profile Switcher ('ultra' <-> 'high' <-> 'eco')
   // --------------------------------------------------------------------------
-  let shadowsSwitchOn = activeSpec.enableShadows;
   let bloomSwitchOn = activeSpec.enableBloom;
+
+  function syncEcoOptionalLights(isEcoMode) {
+    scene.traverse((obj) => {
+      if (obj && obj.userData && obj.userData.ecoOptional) {
+        obj.visible = !isEcoMode;
+        if (isEcoMode && typeof obj.intensity === 'number') {
+          obj.intensity = 0.0;
+        }
+      }
+    });
+  }
 
   function applyQualityProfile(tierOrUltra) {
     activeTier = normalizeTier(tierOrUltra);
     activeSpec = getTierSpec(activeTier);
-    state.qualityTier = activeTier;
-    state.ultra = activeTier === 'ultra';
-    shadowsSwitchOn = activeSpec.enableShadows;
+    if (state) {
+      state.qualityTier = activeTier;
+      state.ultra = activeTier === 'ultra';
+    }
     bloomSwitchOn = activeSpec.enableBloom;
     syncHtmlQualityAttr(activeTier);
+    syncEcoOptionalLights(activeTier === 'eco');
 
     // Reset thermal DRS smoothly to 1.0 whenever user or tier switches profile
     drsScale = 1.0;
@@ -346,9 +869,129 @@
     const h = hostEl.clientHeight || window.innerHeight || 768;
     effectiveDpr = computeAdaptiveDpr(w, h, activeTier);
 
-    renderer.setPixelRatio(effectiveDpr * drsScale);
+    renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
     renderer.setSize(w, h);
-// ... existing code ...
+  }
+
+  // --------------------------------------------------------------------------
+  // 5E. Multi-Act Physical Lighting & Hard Sci-Fi IBL Controller
+  // --------------------------------------------------------------------------
+  function updateActLighting({
+    dronePos = null,
+    sunsetStr = 0.0,
+    auroraEnv = 0.0,
+    spaceMode = 0.0,
+    reentryHeat = 0.0,
+    darkFactor = 0.0,
+    goldenPrologue = 0.0
+  } = {}) {
+    void dronePos;
+    void sunsetStr;
+
+    const sp = Math.max(0, Math.min(1, Number(spaceMode) || 0));
+    const gp = Math.max(0, Math.min(1, Number(goldenPrologue) || 0));
+    const aur = Math.max(0, Math.min(1, Number(auroraEnv) || 0));
+    const heat = Math.max(0, Math.min(1, Number(reentryHeat) || 0));
+    const dk = Math.max(0, Math.min(1, Number(darkFactor) || 0));
+
+    // Blend solar vector cleanly between Everest/Space Sun & 1989 Low Backlit Sun
+    sunDirScratch.copy(UNIFIED_SUN_DIR).lerp(GOLDEN_PROLOGUE_SUN_DIR, gp).normalize();
+    sunLight.position.copy(sunDirScratch).multiplyScalar(180.0);
+
+    sunLight.color
+      .copy(cSunDay)
+      .lerp(cSunGolden, gp)
+      .lerp(cSunSpace, sp)
+      .lerp(cSunHeat, heat * 0.45);
+    // Single hard crisp orbital Sun (3.55) vs Alpine Daylight (2.35) vs 1989 Golden (2.65)
+    const baseSunInt = 2.35 * (1.0 - gp) + 2.65 * gp;
+    sunLight.intensity = (baseSunInt * (1.0 - sp) + 3.55 * sp) * (1.0 - dk * 0.52);
+
+    // Hemisphere bounce drops near pitch-black in orbital vacuum while keeping alpine snow soft
+    hemiLight.color.copy(cHemiSkyDay).lerp(cHemiSkyGolden, gp).lerp(cHemiSkySpace, sp);
+    hemiLight.groundColor.copy(cHemiGndDay).lerp(cHemiGndGolden, gp).lerp(cHemiGndSpace, sp);
+    const baseHemiInt = 0.78 * (1.0 - gp) + 0.44 * gp;
+    hemiLight.intensity = (baseHemiInt * (1.0 - sp) + 0.04 * sp) * (1.0 - dk * 0.65);
+
+    // Fill light preserves cool shadow dimension on 1989 paper & subtle Earthshine in orbit
+    fillLight.color
+      .copy(cFillDay)
+      .lerp(cFillGolden, gp)
+      .lerp(cFillSpace, sp)
+      .lerp(cFillAurora, aur * 0.75);
+    const baseFillInt = 0.36 * (1.0 - gp) + 0.46 * gp;
+    fillLight.intensity = baseFillInt * (1.0 - sp) + 0.16 * sp + aur * 0.42;
+
+    // Critical Hard Sci-Fi IBL Control:
+    //   • Everest mountain (sp=0): 1.00 (satellite undersides glow with natural snow bounce)
+    //   • Orbital vacuum (sp=1): 0.22 (deep crisp metallic contrast on Space Data Center & EVA!)
+    const baseEnvInt = 1.0 * (1.0 - gp) + 0.58 * gp;
+    scene.environmentIntensity = (baseEnvInt * (1.0 - sp) + 0.22 * sp) * (1.0 - dk * 0.35);
+
+    renderer.toneMappingExposure = 1.0 * (1.0 - sp) + 0.93 * sp - gp * 0.03;
+  }
+
+  // --------------------------------------------------------------------------
+  // 5F. Frame Render Loop, Native 60–240Hz Telemetry & Thermal DRS Manager
+  // --------------------------------------------------------------------------
+  const perfTracker = new FramePacingTracker(90);
+  const gpuProfiler = { supported: false };
+  let lastRenderPerfMs = 0;
+  let slowAccumMs = 0;
+  let isDisposed = false;
+
+  function renderFrame({
+    darkFactor = 0.0,
+    auroraEnv = 0.0,
+    warmGrade = 1.0,
+    goldenGrade = 0.0,
+    spaceMode = 0.0,
+    aberration = 0.0,
+    macroDof = 0.0,
+    sunGlare = 0.0,
+    timeSec = 0.0
+  } = {}) {
+    if (isDisposed || !renderer) return;
+
+    perfTracker.beginCpuEncode();
+
+    const sp = Math.max(0, Math.min(1, Number(spaceMode) || 0));
+    uDarkFactor.value = Math.max(0, Math.min(1, Number(darkFactor) || 0));
+    uAuroraGrade.value = Math.max(0, Math.min(1, Number(auroraEnv) || 0));
+    uWarmGrade.value = Math.max(0, Math.min(1, Number(warmGrade) || 0));
+    uGoldenGrade.value = Math.max(0, Math.min(1, Number(goldenGrade) || 0));
+    uSpaceGrade.value = sp;
+    uAberration.value = Math.max(0, Math.min(1, Number(aberration) || 0));
+    uMacroDof.value = Math.max(0, Math.min(1, Number(macroDof) || 0));
+    uSunGlare.value = Math.max(0, Math.min(1, Number(sunGlare) || 0));
+    uPostTime.value = Number(timeSec) || 0;
+
+    if (bloomPass) {
+      if (bloomPass.threshold && typeof bloomPass.threshold.value === 'number') {
+        bloomPass.threshold.value = 1.30 + sp * 0.20;
+      }
+      if (bloomPass.strength && typeof bloomPass.strength.value === 'number') {
+        bloomPass.strength.value = (activeSpec.bloomStrength || 0.54) + sp * 0.08;
+      }
+    }
+
+    try {
+      if (bloomSwitchOn && postProcessing) {
+        postProcessing.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    } catch (renderErr) {
+      if (bloomSwitchOn && postProcessing) {
+        console.warn('[renderer] PostProcessing error -> switching to direct render:', renderErr);
+        bloomSwitchOn = false;
+        postProcessing = null;
+        try {
+          renderer.render(scene, camera);
+        } catch (_) {}
+      }
+    }
+
     const nowPerf = performance.now();
     const frameDeltaMs = lastRenderPerfMs > 0 ? nowPerf - lastRenderPerfMs : 16.6;
     if (lastRenderPerfMs > 0) {
@@ -393,7 +1036,7 @@
       const lagLimitMs = isSmartphoneDevice ? 32.0 : 38.0;
       if (frameDeltaMs > lagLimitMs && frameDeltaMs < 1500) {
         slowAccumMs += frameDeltaMs;
-        if (slowAccumMs >= 1400 && !state.userOverrodeQuality && activeTier !== 'eco') {
+        if (slowAccumMs >= 1400 && state && !state.userOverrodeQuality && activeTier !== 'eco') {
           slowAccumMs = 0;
           const nextTier = activeTier === 'ultra' ? 'high' : 'eco';
           if (nextTier !== 'ultra') {
@@ -406,21 +1049,96 @@
       }
     }
     lastRenderPerfMs = nowPerf;
-// ... existing code ...
+
+    const infoRender = renderer.info && renderer.info.render;
+    const drawCalls = (infoRender && (infoRender.drawCalls || infoRender.calls)) || 0;
+    const triangles = (infoRender && infoRender.triangles) || 0;
+    perfTracker.endFrame(frameDeltaMs, drawCalls, triangles, nowPerf);
+  }
+
   // --------------------------------------------------------------------------
-  // 5G. Zero-Churn ResizeObserver & Clean Resource Teardown
+  // 5G. Async Pipeline Pre-Compilation & Zero-Churn ResizeObserver
   // --------------------------------------------------------------------------
+  async function precompileSceneAsync(targetScene = scene, targetCamera = camera) {
+    try {
+      syncEcoOptionalLights(activeTier === 'eco');
+      if (renderer && typeof renderer.compileAsync === 'function') {
+        await renderer.compileAsync(targetScene, targetCamera);
+      } else if (renderer && typeof renderer.compile === 'function') {
+        renderer.compile(targetScene, targetCamera);
+      }
+    } catch (_) {}
+  }
+
+  async function precompileObjectAsync(obj, targetCamera = camera) {
+    if (!obj || !renderer) return;
+    try {
+      if (typeof renderer.compileAsync === 'function') {
+        await renderer.compileAsync(obj, targetCamera, scene);
+      }
+    } catch (_) {}
+  }
+
   const applyViewportSize = (w, h, nextDpr) => {
     effectiveDpr = nextDpr;
     camera.aspect = w / Math.max(1, h);
-    if (state.phase === 'studio_idle' || state.phase === 'pearl_gate') {
-      camera.fov = getResponsiveFov(40, hostEl);
+    if (state && (state.phase === 'studio_idle' || state.phase === 'pearl_gate')) {
+      camera.fov = getResponsiveFov(40.0, hostEl);
     }
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
     renderer.setSize(w, h);
   };
-// ... existing code ...
+
+  let resizeRaf = 0;
+  const handleResize = () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (isDisposed || !renderer) return;
+      const w = hostEl.clientWidth || window.innerWidth || 1024;
+      const h = hostEl.clientHeight || window.innerHeight || 768;
+      applyViewportSize(w, h, computeAdaptiveDpr(w, h, activeTier));
+    });
+  };
+
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(hostEl);
+  }
+  window.addEventListener('resize', handleResize);
+
+  function dispose() {
+    isDisposed = true;
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    window.removeEventListener('resize', handleResize);
+    if (resizeObserver) {
+      try {
+        resizeObserver.disconnect();
+      } catch (_) {}
+    }
+    try {
+      if (renderer && typeof renderer.dispose === 'function') {
+        renderer.dispose();
+      }
+    } catch (_) {}
+  }
+
+  return {
+    THREE,
+    scene,
+    camera,
+    renderer,
+    dummyLookObj,
+    gpuBackendLabel,
+    getViewportAspect,
+    getResponsiveFov,
+    applyQualityProfile,
+    precompileSceneAsync,
+    precompileObjectAsync,
+    updateActLighting,
+    renderFrame,
     getDeviceCapabilities: () => ({
       isWebGPU,
       maxTextureDimension2D: adapterMaxTexDim,
@@ -435,4 +1153,6 @@
       refreshHz: perfTracker.getStatsRef().refreshHz
     }),
     getPerfStats: () => perfTracker.getStatsRef(),
-// ... existing code ...
+    dispose
+  };
+}
