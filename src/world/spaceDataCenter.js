@@ -5594,30 +5594,30 @@ export function createSpaceDataCenter({
       astrColdGasRcs.update(t, 0.0, 0.0);
       dcNavBeacons.update(t, 0.0);
       sunSystem.update({ t, camera, earthCenter, earthRadius, spaceVis: 0.0 });
+  function setWarmupVisible(enabled = true) {
+    const on = Boolean(enabled);
+    spaceGroup.visible = on;
+    spaceGroup.scale.setScalar(on ? 1.0 : 0.0001);
+    gatewayMount.visible = on;
+    dataCenterMount.visible = on;
+    dcOpticalBooms.visible = on;
+    dcNavBeacons.group.visible = on;
+    astronautPivot.visible = on;
+    astrColdGasRcs.group.visible = on;
+    evaTether.group.visible = on;
+    relay1Mount.visible = on;
+    relay2Mount.visible = on;
+    for (let i = 0; i < orbiterMounts.length; i++) {
+      orbiterMounts[i].mount.visible = on;
     }
-  }
-
-  function updateCinema() {
-    groundGroup.visible = false;
-    groundGroup.scale.setScalar(0.0001);
-    dishLight.intensity = 0.0;
-    tdrsEarthshineLight.intensity = 0.0;
-    spaceGroup.visible = false;
-    spaceGroup.scale.setScalar(0.0001);
-    uRayleighVis.value = 0.0;
-    uEarthAtmoVeilAmt.value = 0.0;
-    starMat.opacity = 0.0;
-    astrYawInit = false;
-    astrColdGasRcs.update(0.0, 0.0, 0.0);
-    dcNavBeacons.update(0.0, 0.0);
-    cloudBreachSys.update({ t: 0, cloudBreach: 0, uplinkPower: 0, deckVis: 0, spaceCool: 0 });
-    // Ensure scene-mounted uplink/beacon/OISL/return beams & impact lights shut off cleanly on Skip!
-    uplinkBeam.update(0.0, 0.0, 0.0);
-    beaconBeam.visible = false;
-    beaconMat.opacity = 0.0;
-    returnBeam.update(0.0, 0.0, 0.0);
+    cloudBreachSys.group.visible = on;
+    uplinkBeam.group.visible = on;
+    uplinkBeam.group.scale.setScalar(on ? 1.0 : 0.0001);
+    returnBeam.group.visible = on;
+    returnBeam.group.scale.setScalar(on ? 1.0 : 0.0001);
     for (let i = 0; i < oislBeams.length; i++) {
-      oislBeams[i].update(0.0, 0.0, 0.0);
+      oislBeams[i].group.visible = on;
+      oislBeams[i].group.scale.setScalar(on ? 1.0 : 0.0001);
     }
   }
 
@@ -5666,6 +5666,7 @@ export function createSpaceDataCenter({
     groundGroup,
     spaceGroup,
     waitForReady: () => assetsReadyPromise,
+    setWarmupVisible,
     updateIdle,
     updateLaunch,
     updateCinema,
