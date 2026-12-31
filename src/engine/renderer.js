@@ -6,9 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:64 (?v=20261231-1555 — Forces Ancestor-Visible WebGPU/Metal
- *           Pipeline Pre-Compilation for Late-Attached Orbital GLBs so Zero
- *           Compile Stutter Occurs on OISL Lasers or Astronaut Close-Up!)
+ * Build   : BUILD 20:65 (?v=20261231-1605 — Verified Clean Standalone with
+ *           Repaired precompileObjectAsync try/catch/finally & Zero Compile Stutter)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + Extended HDR/P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
@@ -1094,8 +1093,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         hiddenAncestors[i].visible = false;
       }
     }
-  }
-    } catch (_) {}
   }
 
   const applyViewportSize = (w, h, nextDpr) => {
