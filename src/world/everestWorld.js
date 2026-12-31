@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Complete Full)
- * Build   : BUILD 20:52 (?v=20261230-2358 — Restored Authoritative Everest
- *           Massif, 2x2 Stitched Bilinear DEM + Esri Satellite, Open South
- *           Station Apron, 1989 Origami Glider, 5-Layer Atmosphere & ECO Fast Path)
+ * Build   : BUILD 20:53 (?v=20261231-0850 — Cinematic Golden-Hour Backlit &
+ *           Directional Mie Scattering strictly for 1989 Paper Airplane Prologue;
+ *           Authoritative Everest DEM & 2027 Scenes Remain 100% Untouched!)
  * ============================================================================
  */
 
@@ -38,6 +38,9 @@ import {
   length
 } from 'three/tsl';
 import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
+
+// Low backlit sun tucked behind the upper-right Himalayan ridge strictly for 1989 Prologue
+const GOLDEN_PROLOGUE_SUN_DIR = new THREE.Vector3(0.46, 0.145, -0.876).normalize();
 
 const GRAZING_START = new THREE.Vector3(16.9, 161.2, 114.0);
 const GRAZING_END = new THREE.Vector3(0.0, 14.2, -148.0);
@@ -541,6 +544,7 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
   const uHazeStrength = uniform(0.66);
   const uSatBlend = uniform(0.0);
   const uTerrainFade = uniform(1.0);
+  const uGoldenMix = (skyUniforms && skyUniforms.uGoldenMix) || uniform(0.0);
   const uSkyZenith = (skyUniforms && skyUniforms.uZenithCol) || uHazeCol;
   const uSkyHorizon = (skyUniforms && skyUniforms.uHorizonCol) || uHazeCol;
   const uSkyNadir = (skyUniforms && skyUniforms.uNadirCol) || uHazeCol;
@@ -549,7 +553,13 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
   try {
     const pUv = uv();
     const N = normalize(normalWorld);
-    const L = normalize(vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z));
+    const sunDayVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
+    const sunGoldVec = vec3(
+      GOLDEN_PROLOGUE_SUN_DIR.x,
+      GOLDEN_PROLOGUE_SUN_DIR.y,
+      GOLDEN_PROLOGUE_SUN_DIR.z
+    );
+    const L = normalize(mix(sunDayVec, sunGoldVec, uGoldenMix));
 
     const dMed = texture(detailTex, pUv.mul(32.0));
     let ridgeTex;
@@ -572,15 +582,26 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
     const altSnowLift = smoothstep(-2.0, 30.0, positionWorld.y).mul(0.07);
 
     const snowMetric = slopeUp.add(ridgeTex.sub(0.5).mul(0.16)).sub(rockGrain.mul(0.06)).add(altSnowLift);
-    const snowMask = clamp(smoothstep(0.73, 0.87, snowMetric), 0.0, 1.0);
+    // In 1989 Golden Backlit mode, expose slightly more dark granite crags while keeping cool snow in valleys
+    const snowLo = mix(float(0.73), float(0.80), uGoldenMix);
+    const snowHi = mix(float(0.87), float(0.93), uGoldenMix);
+    const snowMask = clamp(smoothstep(snowLo, snowHi, snowMetric), 0.0, 1.0);
     const iceMask = clamp(smoothstep(0.64, 0.78, snowMetric).mul(float(1.0).sub(snowMask)), 0.0, 1.0);
 
-    const graniteCharcoal = vec3(0.085, 0.115, 0.165);
-    const graniteSlate = vec3(0.22, 0.26, 0.32);
+    const graniteCharcoal = mix(vec3(0.085, 0.115, 0.165), vec3(0.055, 0.052, 0.058), uGoldenMix);
+    const graniteSlate = mix(vec3(0.22, 0.26, 0.32), vec3(0.18, 0.165, 0.155), uGoldenMix);
     const graniteCol = mix(graniteCharcoal, graniteSlate, clamp(strata.mul(0.55).add(rockGrain.mul(0.45)), 0.0, 1.0))
       .mul(float(0.72).add(microAo.mul(0.46)));
     const glacialIce = vec3(0.44, 0.62, 0.80);
-    const sunlitSnow = vec3(0.96, 0.98, 1.00).mul(float(0.91).add(ridgeTex.mul(0.12)));
+
+    const ndl = max(float(0.0), dot(N, L));
+    const wrapDiff = clamp(dot(N, L).mul(0.65).add(0.35), 0.0, 1.0);
+
+    // Warm-Cool Split Toning on snow during 1989: cool blue-slate in shadow, sunlit cream-gold on lit crests
+    const daySnow = vec3(0.96, 0.98, 1.00).mul(float(0.91).add(ridgeTex.mul(0.12)));
+    const goldSnow = mix(vec3(0.58, 0.70, 0.86), vec3(1.04, 0.95, 0.80), smoothstep(0.06, 0.48, ndl))
+      .mul(float(0.90).add(ridgeTex.mul(0.14)));
+    const sunlitSnow = mix(daySnow, goldSnow, uGoldenMix);
 
     let baseAlbedo = mix(graniteCol, glacialIce, iceMask.mul(0.62));
     baseAlbedo = mix(baseAlbedo, sunlitSnow, snowMask);
@@ -589,41 +610,71 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
     const satContrasted = mix(baseAlbedo, satRgb.mul(float(0.84).add(ridgeTex.mul(0.26))), uSatBlend.mul(0.42));
     const albedo = mix(satContrasted, sunlitSnow, snowMask.mul(0.36));
 
-    const ndl = max(float(0.0), dot(N, L));
-    const wrapDiff = clamp(dot(N, L).mul(0.65).add(0.35), 0.0, 1.0);
-    const sunCol = vec3(1.10, 1.03, 0.95).mul(ndl.mul(0.92));
-    const skyAmb = mix(vec3(0.26, 0.40, 0.62), vec3(0.56, 0.71, 0.88), wrapDiff)
-      .mul(float(0.38).add(microAo.mul(0.28)));
+    // Daylight vs Golden-Hour Backlit Lighting & Foreground Shadow Crush
+    const sunColDay = vec3(1.10, 1.03, 0.95).mul(ndl.mul(0.92));
+    const sunColGold = vec3(1.52, 1.12, 0.64).mul(ndl.mul(1.18));
+    const sunCol = mix(sunColDay, sunColGold, uGoldenMix);
 
-    let litCol = albedo.mul(sunCol.add(skyAmb));
+    const skyAmbDay = mix(vec3(0.26, 0.40, 0.62), vec3(0.56, 0.71, 0.88), wrapDiff)
+      .mul(float(0.38).add(microAo.mul(0.28)));
+    const skyAmbGold = mix(vec3(0.042, 0.062, 0.098), vec3(0.24, 0.28, 0.35), wrapDiff)
+      .mul(float(0.28).add(microAo.mul(0.22)));
+    const skyAmb = mix(skyAmbDay, skyAmbGold, uGoldenMix);
+
+    const rayDir = normalize(positionWorld.sub(cameraPosition));
+    const V = rayDir.negate();
+
+    // Backlit Golden Ridge Rim Light (lights sharp crests & flanks facing the low sun)
+    const rimFres = pow(max(float(0.0001), float(1.0).sub(clamp(abs(dot(N, V)), 0.0, 1.0))), float(3.2));
+    const sunAlign = max(float(0.0), dot(rayDir, L));
+    const backlitBoost = pow(sunAlign, float(2.2));
+    const goldRim = vec3(1.55, 1.08, 0.48)
+      .mul(rimFres)
+      .mul(float(0.24).add(backlitBoost.mul(0.88)))
+      .mul(uGoldenMix);
+
+    let litCol = albedo.mul(sunCol.add(skyAmb)).add(goldRim);
     if (!isEco) {
-      const V = normalize(cameraPosition.sub(positionWorld));
       const H = normalize(L.add(V));
       const snowSpec = pow(max(float(0.0001), dot(N, H)), float(42.0)).mul(snowMask).mul(0.28);
       const rockRim = pow(max(float(0.0001), dot(N, H)), float(14.0))
         .mul(float(1.0).sub(snowMask))
         .mul(0.10);
+      const specCol = mix(vec3(1.0, 0.98, 0.95), vec3(1.12, 0.94, 0.68), uGoldenMix);
       litCol = litCol
-        .add(vec3(1.0, 0.98, 0.95).mul(snowSpec))
+        .add(specCol.mul(snowSpec))
         .add(vec3(0.75, 0.84, 0.95).mul(rockRim));
     }
 
-    const rayDir = normalize(positionWorld.sub(cameraPosition));
     const skyUpperT = pow(smoothstep(-0.08, 0.92, rayDir.y), float(0.78));
     const skyLowerT = pow(smoothstep(-0.04, 0.88, rayDir.y.negate()), float(0.85));
     const exactSkyCol = mix(mix(uSkyHorizon, uSkyZenith, skyUpperT), uSkyNadir, skyLowerT);
 
+    // Directional Mie Scattering Atmospheric Haze in 1989 (Warm Cream-Gold near Sun, Cool Slate away)
     const camDist = length(cameraPosition.sub(positionWorld));
-    const distFog = smoothstep(68.0, 310.0, camDist).mul(uHazeStrength);
+    const miePhase = pow(sunAlign, float(2.8));
+    const goldDirHaze = mix(vec3(0.46, 0.53, 0.62), vec3(1.14, 0.92, 0.58), miePhase);
+    const activeHazeCol = mix(uHazeCol, goldDirHaze, uGoldenMix);
+    const valleyMistLift = tslRevSmoothEverest(float(-4.0), float(32.0), positionWorld.y)
+      .mul(0.24)
+      .mul(uGoldenMix);
+    const fogStart = mix(float(68.0), float(46.0), uGoldenMix);
+    const fogEnd = mix(float(310.0), float(270.0), uGoldenMix);
+    const distFog = clamp(
+      smoothstep(fogStart, fogEnd, camDist).mul(uHazeStrength.add(valleyMistLift)),
+      0.0,
+      0.94
+    );
+
     const localRad = length(vec2(positionLocal.x, positionLocal.z));
     const edgeDissolve = smoothstep(165.0, 315.0, localRad);
     const totalDissolve = clamp(max(edgeDissolve, float(1.0).sub(uTerrainFade)), 0.0, 1.0);
 
-    litCol = mix(litCol, uHazeCol, distFog);
+    litCol = mix(litCol, activeHazeCol, distFog);
     litCol = mix(litCol, exactSkyCol, totalDissolve);
 
     mat = new THREE.MeshBasicNodeMaterial({ fog: false });
-    mat.colorNode = clamp(litCol, vec3(0.0), vec3(1.06));
+    mat.colorNode = clamp(litCol, vec3(0.0), mix(vec3(1.06), vec3(1.24), uGoldenMix));
   } catch (_) {
     mat = new THREE.MeshStandardMaterial({
       color: 0xe6eff8,
@@ -645,6 +696,7 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
     uHazeCol,
     uHazeStrength,
     uTerrainFade,
+    uGoldenMix,
     readyPromise,
     dispose() {
       geo.dispose();
@@ -775,6 +827,8 @@ function buildSnowAndBlizzardSystem(glowTex, isMobile = false, isEco = false) {
 
   return {
     group,
+    flakeMat,
+    streakMat,
     update(t, cameraPos, anchorPos, blizzardIntensity = 0.0, active = false) {
       if (!active || !cameraPos || !anchorPos) {
         group.visible = false;
@@ -833,6 +887,7 @@ function buildContinuousSkyDome(isEco = false) {
   const uHorizonCol = uniform(new THREE.Color(0xdce8f4));
   const uNadirCol = uniform(new THREE.Color(0x88a8c8));
   const uSunGlowStr = uniform(0.65);
+  const uGoldenMix = uniform(0.0);
 
   const geo = new THREE.SphereGeometry(960.0, isEco ? 24 : 48, isEco ? 16 : 32);
   let mat;
@@ -846,10 +901,23 @@ function buildContinuousSkyDome(isEco = false) {
     const skyUpper = mix(uHorizonCol, uZenithCol, upperT);
     const skyFull = mix(skyUpper, uNadirCol, lowerT);
 
-    const sunVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
+    const sunDayVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
+    const sunGoldVec = vec3(
+      GOLDEN_PROLOGUE_SUN_DIR.x,
+      GOLDEN_PROLOGUE_SUN_DIR.y,
+      GOLDEN_PROLOGUE_SUN_DIR.z
+    );
+    const sunVec = normalize(mix(sunDayVec, sunGoldVec, uGoldenMix));
     const sunDot = max(float(0.0), dot(dir, sunVec));
-    const sunHalo = pow(sunDot, float(18.0)).mul(0.28).add(pow(sunDot, float(180.0)).mul(0.55));
-    const finalCol = skyFull.add(vec3(1.0, 0.94, 0.84).mul(sunHalo).mul(uSunGlowStr));
+    const dayHalo = pow(sunDot, float(18.0)).mul(0.28).add(pow(sunDot, float(180.0)).mul(0.55));
+    // Broad golden-hour Mie glow + HDR sun bloom peak behind upper-right mountain ridge
+    const goldHalo = pow(sunDot, float(4.2))
+      .mul(0.42)
+      .add(pow(sunDot, float(22.0)).mul(0.66))
+      .add(pow(sunDot, float(160.0)).mul(1.45));
+    const haloColDay = vec3(1.0, 0.94, 0.84).mul(dayHalo);
+    const haloColGold = vec3(1.18, 0.94, 0.56).mul(goldHalo);
+    const finalCol = skyFull.add(mix(haloColDay, haloColGold, uGoldenMix).mul(uSunGlowStr));
 
     mat = new THREE.MeshBasicNodeMaterial({
       side: THREE.BackSide,
@@ -877,6 +945,7 @@ function buildContinuousSkyDome(isEco = false) {
     uHorizonCol,
     uNadirCol,
     uSunGlowStr,
+    uGoldenMix,
     isTsl,
     mat,
     dispose() {
@@ -1847,7 +1916,8 @@ export function createEverestWorld({ scene, glowTex, state }) {
     {
       uZenithCol: skyDome.uZenithCol,
       uHorizonCol: skyDome.uHorizonCol,
-      uNadirCol: skyDome.uNadirCol
+      uNadirCol: skyDome.uNadirCol,
+      uGoldenMix: skyDome.uGoldenMix
     },
     isEco
   );
@@ -1873,7 +1943,9 @@ export function createEverestWorld({ scene, glowTex, state }) {
       depthWrite: false,
       fog: false
     });
-    valleyCloudMat.colorNode = mix(vec3(0.72, 0.82, 0.92), vec3(0.95, 0.98, 1.0), dens);
+    const valleyDayCol = mix(vec3(0.72, 0.82, 0.92), vec3(0.95, 0.98, 1.0), dens);
+    const valleyGoldCol = mix(vec3(0.36, 0.41, 0.48), vec3(1.06, 0.91, 0.66), dens);
+    valleyCloudMat.colorNode = mix(valleyDayCol, valleyGoldCol, skyDome.uGoldenMix);
     valleyCloudMat.opacityNode = clamp(dens.mul(edgeFade).mul(uValleyOp), 0.0, 0.62);
   } catch (_) {
     valleyCloudMat = new THREE.MeshBasicMaterial({
@@ -1927,6 +1999,15 @@ export function createEverestWorld({ scene, glowTex, state }) {
   const cHorDay = new THREE.Color(0xdce8f4);
   const cNadDay = new THREE.Color(0x7c9cbe);
 
+  // 1989 Prologue Golden-Hour Backlit Palette (Matches Cinematic Reference)
+  const cZenGolden = new THREE.Color(0x465668);
+  const cHorGolden = new THREE.Color(0xf3dfa8);
+  const cNadGolden = new THREE.Color(0x212832);
+  const cPaperDayEmissive = new THREE.Color(0xcbe4f8);
+  const cPaperGoldEmissive = new THREE.Color(0xe6ad60);
+  const cSnowDayTint = new THREE.Color(0xf0f9ff);
+  const cSnowGoldTint = new THREE.Color(0xfff0d2);
+
   const cZenStratoAsc = new THREE.Color(0x164482);
   const cHorStratoAsc = new THREE.Color(0x699fd2);
   const cNadStratoAsc = new THREE.Color(0x285488);
@@ -1970,6 +2051,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     syncSkyPosition(cameraPos);
     const rev = clamp01(reveal01);
     const camY = cameraPos ? cameraPos.y : 20.0;
+    skyDome.uGoldenMix.value = 0.0;
 
     const zenB1 = smoother01((camY - 24.0) / 42.0);
     const zenB2 = smoother01((camY - 52.0) / 48.0);
@@ -2005,31 +2087,17 @@ export function createEverestWorld({ scene, glowTex, state }) {
       .copy(cHorDay)
       .lerp(cHorStratoAsc, horB1)
       .lerp(cHorMesoAsc, horB2)
-      .lerp(cHorSpace, horB3);
-    tmpNad
-      .copy(cNadDay)
-      .lerp(cNadStratoAsc, nadB1)
-      .lerp(cNadMesoAsc, nadB2)
-      .lerp(cNadSpace, nadB3);
-
-    skyDome.uZenithCol.value.copy(tmpZen);
-    skyDome.uHorizonCol.value.copy(tmpHor);
-    skyDome.uNadirCol.value.copy(tmpNad);
-    skyDome.uSunGlowStr.value = 0.65 * (1.0 - sunFade);
-    if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
-
-    uValleyTime.value = t;
-    uValleyOp.value = 0.42 * rev * (1.0 - altSpace);
-    if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = rev;
-    if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
-    if (everestMassif.uHazeStrength) {
-      everestMassif.uHazeStrength.value = 0.68 * (1.0 - altSpace * 0.42);
-    }
-  }
-
-  function updatePaperPrologue({ dt = 0.016, t = 0.0, prologueData = null, cameraPos = null } = {}) {
+  function updatePaperPrologue({
+    dt = 0.016,
+    t = 0.0,
+    prologueData = null,
+    cameraPos = null,
+    goldenMix = 1.0
+  } = {}) {
     void dt;
     syncSkyPosition(cameraPos);
+    const gMix = clamp01(goldenMix);
+    skyDome.uGoldenMix.value = gMix;
 
     terrainGroup.visible = true;
     layerTitles.group.visible = false;
@@ -2037,17 +2105,31 @@ export function createEverestWorld({ scene, glowTex, state }) {
     tropoCloudDeck.group.visible = false;
     downlinkLaserBeam.update(t, 0.0, 0.0, 0.0, cameraPos);
 
-    skyDome.uZenithCol.value.copy(cZenDay);
-    skyDome.uHorizonCol.value.copy(cHorDay);
-    skyDome.uNadirCol.value.copy(cNadDay);
-    skyDome.uSunGlowStr.value = 0.72;
-    if (!skyDome.isTsl) skyDome.mat.color.copy(cZenDay);
+    tmpZen.copy(cZenDay).lerp(cZenGolden, gMix);
+    tmpHor.copy(cHorDay).lerp(cHorGolden, gMix);
+    tmpNad.copy(cNadDay).lerp(cNadGolden, gMix);
+    skyDome.uZenithCol.value.copy(tmpZen);
+    skyDome.uHorizonCol.value.copy(tmpHor);
+    skyDome.uNadirCol.value.copy(tmpNad);
+    skyDome.uSunGlowStr.value = 0.72 + gMix * 0.28;
+    if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
 
     uValleyTime.value = t;
-    uValleyOp.value = 0.48;
+    uValleyOp.value = 0.48 + gMix * 0.12;
     if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = 1.0;
-    if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(cHorDay);
-    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.68;
+    if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
+    if (everestMassif.uHazeStrength) everestMassif.uHazeStrength.value = 0.68 + gMix * 0.12;
+
+    if (paperAirplane.paperMat) {
+      paperAirplane.paperMat.emissive.copy(cPaperDayEmissive).lerp(cPaperGoldEmissive, gMix);
+      paperAirplane.paperMat.emissiveIntensity = 0.16 + gMix * 0.14;
+    }
+    if (snowSystem.flakeMat) {
+      snowSystem.flakeMat.color.copy(cSnowDayTint).lerp(cSnowGoldTint, gMix);
+    }
+    if (snowSystem.streakMat) {
+      snowSystem.streakMat.color.copy(cSnowDayTint).lerp(cSnowGoldTint, gMix);
+    }
 
     if (prologueData && prologueData.paperPos && prologueData.paperLook) {
       paperAirplane.group.visible = true;
@@ -2094,6 +2176,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     void sunsetStr;
     void cobaltStr;
     syncSkyPosition(cameraPos);
+    skyDome.uGoldenMix.value = 0.0;
 
     const pC = clamp01(p);
     const thEnv = clamp01(thermoAurora);
