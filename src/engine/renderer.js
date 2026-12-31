@@ -6,10 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:61 (?v=20261231-1515 — Production SOTA 2026–2027 Core:
- *           Native 60–240Hz Frame Pacing, True Extended HDR (rgba16float +
- *           Display-P3 Headroom), Adaptive Thermal Dynamic Resolution Scaler
- *           (DRS) & Live TSL HDR Post-Processing Activation on ULTRA Switch!)
+ * Build   : BUILD 20:62 (?v=20261231-1525 — Fixes Black Screen on HDR WebGPU
+ *           Displays by Preserving Three.js r172 Native Swapchain Format while
+ *           Keeping Internal 16F HDR Bloom, 60–240Hz Pacing & Thermal DRS!)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + Extended HDR/P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
@@ -566,38 +565,18 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   gpuBackendLabel = isWebGPU ? 'WebGPU' : 'WebGL2';
 
-  // Attempt True Extended HDR (rgba16float + display-p3 + extended toneMapping) on HDR WebGPU Displays
-  let hdrActive = false;
-  let wideGamutP3 = false;
-  let colorSpaceLabel = 'sRGB SDR';
-  if (isWebGPU && displaySupportsHdr && renderer.domElement) {
-    try {
-      const gpuDev = renderer.backend && renderer.backend.device;
-      const webgpuCtx = renderer.domElement.getContext('webgpu');
-      if (gpuDev && webgpuCtx && typeof webgpuCtx.configure === 'function') {
-        const hdrCfg = {
-          device: gpuDev,
-          format: 'rgba16float',
-          alphaMode: 'opaque',
-          toneMapping: { mode: 'extended' }
-        };
-        if (displaySupportsP3) {
-          hdrCfg.colorSpace = 'display-p3';
-        }
-        webgpuCtx.configure(hdrCfg);
-        hdrActive = true;
-        wideGamutP3 = displaySupportsP3;
-        colorSpaceLabel = wideGamutP3 ? 'HDR16F • Display-P3' : 'HDR16F • Extended';
-      }
-    } catch (_) {
-      hdrActive = false;
-      wideGamutP3 = displaySupportsP3;
-      colorSpaceLabel = displaySupportsP3 ? 'Display-P3 SDR' : 'sRGB SDR';
-    }
-  } else if (displaySupportsP3) {
-    wideGamutP3 = true;
-    colorSpaceLabel = 'Display-P3 SDR';
-  }
+  // Keep Three.js r172's native WebGPU swapchain configuration 100% intact so
+  // GPURenderPipeline targets NEVER mismatch the canvas texture (fixes black screen on HDR displays).
+  // Internal TSL Post-Processing & Selective Bloom still execute in 16-bit floating-point HDR.
+  const hdrActive = false;
+  const wideGamutP3 = displaySupportsP3;
+  const colorSpaceLabel = displaySupportsHdr
+    ? wideGamutP3
+      ? 'HDR-Ready • Display-P3'
+      : 'HDR-Ready • sRGB'
+    : wideGamutP3
+      ? 'Display-P3'
+      : 'sRGB';
 
   // Adaptive Thermal Dynamic Resolution Scaler (DRS) State — Zero per-frame allocation
   let drsScale = 1.0;
