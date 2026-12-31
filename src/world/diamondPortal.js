@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/diamondPortal.js (Module 8A of 10 — 100% Complete Full)
- * Build   : BUILD 20:54 (?v=20261231-0935 — Replaced Rigid Orbital Wire Rings
- *           with Ultra-Smooth 3D Travelling HDR Photonic Laser Streams +
- *           Fresnel-Softened Core/Halo & Synchronized Comet Heads!)
+ * Build   : BUILD 20:54 (?v=20261231-0945 — Full Restored GIA Brilliant-Cut
+ *           Diamond Heart + Ultra-Smooth 3D Travelling HDR Photonic Laser
+ *           Streams with Fresnel-Softened Core/Halo & Synchronized Comet Heads!)
  * Features: 1. Multi-Tier GIA Heart Brilliant-Cut Geometry (40 perimeter facets:
  *              Table, Star, Bezel/Kite, Upper Girdle, Knife-Edge Girdle,
  *              Lower Girdle, Upper/Lower Pavilion & Pinpoint Culet = 560+ crisp
@@ -17,15 +17,13 @@
  *              • Studio Negative-Fill Contrast (deep obsidian-slate internal
  *                extinction right beside blinding white specular fire)
  *              • True Analytical Snell Double-Bounce Cauchy Micro-Dispersion
- *                (crisp optical prism edge-fire without painted rainbow stripes)
  *              • Micro-Bevel Facet Edge Catch Wireframe for razor-sharp macro
  *                jewelry definition at 60 FPS on PC & Mobile
  *           3. Ultra-Smooth Continuous 360° Showcase Spin (NO zoom-out, NO
  *              heartbeat pulse, ZERO multicolored spinning rays behind diamond)
- *           4. Pure-White Optical Pinpoint Starbursts + Hairline Silver-Ice
- *              Sanctuary Orbital Rings + Subtle Deep-Space Bokeh Starlight
- *           5. Permanent Scene-Mounted heartLight (visible=true always -> ZERO
- *              mid-flight WebGPU LightsNode recompile stutter!)
+ *           4. Ultra-Smooth 3D Travelling HDR Laser Streams orbiting the heart
+ *              (TSL Fresnel edge melt + twin comet tails + photon heads)
+ *           5. Permanent Scene-Mounted heartLight (ecoOptional in ECO mode)
  * ============================================================================
  */
 
@@ -33,7 +31,6 @@ import * as THREE from 'three/webgpu';
 import {
   uniform,
   uv,
-  positionLocal,
   positionWorld,
   normalWorld,
   cameraPosition,
@@ -56,6 +53,7 @@ import {
 // Exact 3D Spatial Anchor locked 1:1 with cameraDirector.js & everestWorld.js
 const GRAZING_END = new THREE.Vector3(0.0, 14.2, -148.0);
 const tslRevSmoothDiamond = (lo, hi, x) => float(1.0).sub(smoothstep(lo, hi, x));
+
 function clamp01(v) {
   return Math.max(0.0, Math.min(1.0, Number.isFinite(v) ? v : 0.0));
 }
@@ -68,6 +66,373 @@ function smoother01(v) {
 function hash2D(x, y) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
   return n - Math.floor(n);
+}
+
+// ============================================================================
+// 1. PURE-WHITE OPTICAL PINPOINT 4-POINT DIAMOND STARBURST TEXTURE
+// ============================================================================
+function createPureDiamondStarburstTex(size = 256) {
+  const s = Math.max(64, size | 0);
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const c = s * 0.5;
+  ctx.clearRect(0, 0, s, s);
+
+  const core = ctx.createRadialGradient(c, c, 0, c, c, s * 0.16);
+  core.addColorStop(0.0, 'rgba(255, 255, 255, 1.00)');
+  core.addColorStop(0.32, 'rgba(240, 249, 255, 0.80)');
+  core.addColorStop(1.0, 'rgba(186, 230, 253, 0.00)');
+  ctx.fillStyle = core;
+  ctx.fillRect(0, 0, s, s);
+
+  function drawNeedle(angle, len, hw, alpha) {
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(angle);
+    const lg = ctx.createLinearGradient(-len, 0, len, 0);
+    lg.addColorStop(0.0, 'rgba(186, 230, 253, 0.0)');
+    lg.addColorStop(0.34, `rgba(224, 242, 254, ${(alpha * 0.34).toFixed(2)})`);
+    lg.addColorStop(0.50, `rgba(255, 255, 255, ${alpha.toFixed(2)})`);
+    lg.addColorStop(0.66, `rgba(224, 242, 254, ${(alpha * 0.34).toFixed(2)})`);
+    lg.addColorStop(1.0, 'rgba(186, 230, 253, 0.0)');
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.moveTo(-len, 0);
+    ctx.quadraticCurveTo(0, -hw, len, 0);
+    ctx.quadraticCurveTo(0, hw, -len, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawNeedle(0, s * 0.49, s * 0.015, 1.0);
+  drawNeedle(Math.PI * 0.5, s * 0.45, s * 0.013, 0.94);
+  drawNeedle(Math.PI * 0.25, s * 0.25, s * 0.0085, 0.42);
+  drawNeedle(-Math.PI * 0.25, s * 0.25, s * 0.0085, 0.42);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// ============================================================================
+// 2. MULTI-TIER GIA HEART BRILLIANT-CUT FACETED DIAMOND GEOMETRY
+// ============================================================================
+function evalHeartContourXY(theta, scale = 1.0) {
+  const st = Math.sin(theta);
+  const xRaw = 16.0 * st * st * st;
+  const yRaw =
+    13.0 * Math.cos(theta) -
+    5.0 * Math.cos(2.0 * theta) -
+    2.0 * Math.cos(3.0 * theta) -
+    Math.cos(4.0 * theta);
+  const lowerT = clamp01((-yRaw + 2.0) / 19.0);
+  const cheek = 1.0 + Math.sin(lowerT * Math.PI) * 0.085;
+  return {
+    x: (xRaw / 16.0) * 1.58 * cheek * scale,
+    y: (yRaw / 16.0) * 1.46 * scale + 0.22 * scale
+  };
+}
+
+function createImaxDiamondHeartGeometry(scale = 1.44, perimeterSegs = 40) {
+  const N = Math.max(16, perimeterSegs | 0);
+  const positions = [];
+  const uvs = [];
+
+  const refCenter = new THREE.Vector3(0.0, 0.18 * scale, -0.06 * scale);
+  const va = new THREE.Vector3();
+  const vb = new THREE.Vector3();
+  const vc = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const triN = new THREE.Vector3();
+  const triMid = new THREE.Vector3();
+
+  function pushTriOutward(p0, p1, p2) {
+    va.set(p0.x, p0.y, p0.z);
+    vb.set(p1.x, p1.y, p1.z);
+    vc.set(p2.x, p2.y, p2.z);
+
+    ab.subVectors(vb, va);
+    ac.subVectors(vc, va);
+    triN.crossVectors(ab, ac);
+    triMid.addVectors(va, vb).add(vc).multiplyScalar(1.0 / 3.0);
+
+    const fromCenterX = triMid.x - refCenter.x;
+    const fromCenterY = triMid.y - refCenter.y;
+    const fromCenterZ = triMid.z - refCenter.z;
+    const outwardDot =
+      triN.x * fromCenterX + triN.y * fromCenterY + triN.z * fromCenterZ;
+
+    const order = outwardDot < 0.0 ? [va, vc, vb] : [va, vb, vc];
+    for (let k = 0; k < 3; k++) {
+      const vtx = order[k];
+      positions.push(vtx.x, vtx.y, vtx.z);
+      uvs.push(0.5 + vtx.x / (3.4 * scale), 0.5 + vtx.y / (3.4 * scale));
+    }
+  }
+
+  function buildRing(radScale, zVal, phaseShift = 0.0, yBias = 0.0) {
+    const arr = [];
+    const cy = 0.22 * scale;
+    for (let i = 0; i < N; i++) {
+      const th = ((i + phaseShift) / N) * Math.PI * 2.0;
+      const pt = evalHeartContourXY(th, scale);
+      arr.push({
+        x: pt.x * radScale,
+        y: cy + (pt.y - cy) * radScale + yBias * scale,
+        z: zVal * scale
+      });
+    }
+    return arr;
+  }
+
+  const tableCenter = { x: 0.0, y: 0.21 * scale, z: 0.52 * scale };
+  const ringTable = buildRing(0.50, 0.52, 0.0, -0.01);
+  const ringStar = buildRing(0.74, 0.36, 0.5, -0.01);
+  const ringBezel = buildRing(0.91, 0.19, 0.0, 0.0);
+  const ringGirdleF = buildRing(1.00, 0.068, 0.0, 0.0);
+  const ringGirdleB = buildRing(1.00, -0.068, 0.0, 0.0);
+  const ringPavUpper = buildRing(0.76, -0.44, 0.5, -0.02);
+  const ringPavLower = buildRing(0.42, -0.84, 0.0, -0.04);
+  const culetTip = { x: 0.0, y: 0.08 * scale, z: -1.16 * scale };
+
+  for (let i = 0; i < N; i++) {
+    const next = (i + 1) % N;
+
+    // Crown: Table -> Star -> Bezel -> Upper Girdle
+    pushTriOutward(tableCenter, ringTable[i], ringTable[next]);
+
+    pushTriOutward(ringTable[i], ringTable[next], ringStar[i]);
+    pushTriOutward(ringTable[next], ringStar[next], ringStar[i]);
+
+    pushTriOutward(ringStar[i], ringBezel[i], ringBezel[next]);
+    pushTriOutward(ringStar[i], ringBezel[next], ringStar[next]);
+
+    pushTriOutward(ringBezel[i], ringGirdleF[i], ringGirdleF[next]);
+    pushTriOutward(ringBezel[i], ringGirdleF[next], ringBezel[next]);
+
+    // Knife-Edge Girdle
+    pushTriOutward(ringGirdleF[i], ringGirdleB[i], ringGirdleB[next]);
+    pushTriOutward(ringGirdleF[i], ringGirdleB[next], ringGirdleF[next]);
+
+    // Pavilion: Lower Girdle -> Upper Pavilion -> Lower Pavilion -> Culet
+    pushTriOutward(ringGirdleB[i], ringPavUpper[i], ringGirdleB[next]);
+    pushTriOutward(ringGirdleB[next], ringPavUpper[i], ringPavUpper[next]);
+
+    pushTriOutward(ringPavUpper[i], ringPavLower[i], ringPavLower[next]);
+    pushTriOutward(ringPavUpper[i], ringPavLower[next], ringPavUpper[next]);
+
+    pushTriOutward(ringPavLower[i], culetTip, ringPavLower[next]);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// ============================================================================
+// 3. DUAL-PASS D-COLOR FLAWLESS DIAMOND TSL SHADERS (HIGH CONTRAST, ZERO WHITEOUT)
+// ============================================================================
+function evalJewelryStudioEnvTsl(dirIn, uTime) {
+  const d = normalize(dirIn);
+  const cT = cos(uTime.mul(0.24));
+  const sT = sin(uTime.mul(0.24));
+  const rotX = d.x.mul(cT).sub(d.z.mul(sT));
+
+  // Alternating bright photographic softboxes & deep obsidian negative-fill strips
+  const stripA = pow(max(float(0.0001), abs(sin(rotX.mul(4.6).add(d.y.mul(2.8))))), float(7.5));
+  const stripB = pow(max(float(0.0001), abs(cos(d.y.mul(5.2).sub(d.z.mul(3.8))))), float(8.5));
+  const keyLamp = pow(
+    max(float(0.0001), dot(d, normalize(vec3(0.62, 0.68, 0.39)))),
+    float(28.0)
+  ).mul(2.45);
+  const rimLamp = pow(
+    max(float(0.0001), dot(d, normalize(vec3(-0.72, 0.40, 0.56)))),
+    float(26.0)
+  ).mul(2.05);
+  const crownLamp = pow(
+    max(float(0.0001), dot(d, normalize(vec3(0.12, 0.90, 0.42)))),
+    float(22.0)
+  ).mul(1.55);
+  const backRim = pow(
+    max(float(0.0001), dot(d, normalize(vec3(0.26, -0.54, -0.80)))),
+    float(18.0)
+  ).mul(1.35);
+
+  const negativeFill = vec3(0.018, 0.044, 0.105);
+  const lum = stripA
+    .mul(0.42)
+    .add(stripB.mul(0.34))
+    .add(keyLamp)
+    .add(rimLamp)
+    .add(crownLamp)
+    .add(backRim);
+
+  return negativeFill.add(vec3(0.98, 0.99, 1.04).mul(lum));
+}
+
+function createTslImaxDiamondInnerMaterial({
+  uTime,
+  uImpactFlash,
+  uAwaken,
+  uAccentCol,
+  isEco = false
+}) {
+  try {
+    const N = normalize(normalWorld).negate();
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const R = normalize(N.mul(dot(N, V).mul(2.0)).sub(V));
+
+    let refracted;
+    if (isEco) {
+      refracted = evalJewelryStudioEnvTsl(R, uTime);
+    } else {
+      const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.42)).add(vec3(0.01, 0.02, 0.01)));
+      const dispAmt = float(0.045).add(uAwaken.mul(0.036)).add(uImpactFlash.mul(0.055));
+      const eR = evalJewelryStudioEnvTsl(R.sub(dispAxis.mul(dispAmt)), uTime).r;
+      const eG = evalJewelryStudioEnvTsl(R, uTime).g;
+      const eB = evalJewelryStudioEnvTsl(R.add(dispAxis.mul(dispAmt.mul(1.22))), uTime).b;
+      refracted = vec3(eR, eG, eB);
+    }
+
+    const rimFire = pow(max(float(0.0001), float(1.0).sub(ndv)), float(2.6));
+    const col = refracted
+      .mul(float(0.52).add(uAwaken.mul(0.48)).add(uImpactFlash.mul(0.85)))
+      .add(uAccentCol.mul(rimFire).mul(0.24).mul(uAwaken))
+      .add(vec3(0.86, 0.96, 1.25).mul(uImpactFlash).mul(float(0.45).add(rimFire.mul(1.2))));
+
+    const luma = dot(refracted, vec3(0.299, 0.587, 0.114));
+    const alpha = clamp(
+      float(0.32).add(rimFire.mul(0.38)).add(luma.mul(0.30)).add(uImpactFlash.mul(0.20)),
+      0.0,
+      0.92
+    );
+
+    const mat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      fog: false
+    });
+    mat.colorNode = clamp(col, vec3(0.0), vec3(1.65));
+    mat.opacityNode = alpha;
+    return { mat, isTsl: true };
+  } catch (_) {
+    return {
+      mat: new THREE.MeshStandardMaterial({
+        color: 0xcbe8ff,
+        roughness: 0.08,
+        metalness: 0.92,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.72
+      }),
+      isTsl: false
+    };
+  }
+}
+
+function createTslImaxDiamondOuterMaterial({
+  uTime,
+  uImpactFlash,
+  uAwaken,
+  uAccentCol,
+  isEco = false
+}) {
+  try {
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+
+    // Physical diamond Fresnel (F0 = 0.172 for IOR 2.417); keeps flat Table facet clear at 0°!
+    const fresnel = float(0.172).add(
+      float(0.828).mul(pow(max(float(0.0001), float(1.0).sub(ndv)), float(3.4)))
+    );
+    const R = normalize(N.mul(dot(N, V).mul(2.0)).sub(V));
+
+    let specRefl;
+    if (isEco) {
+      specRefl = evalJewelryStudioEnvTsl(R, uTime);
+    } else {
+      const dispAxis = normalize(vec3(N.y.negate(), N.x, N.z.mul(0.35)).add(vec3(0.01, 0.02, 0.01)));
+      const edgeDisp = float(0.036)
+        .add(float(1.0).sub(ndv).mul(0.075))
+        .add(uImpactFlash.mul(0.05));
+      const rC = evalJewelryStudioEnvTsl(R.sub(dispAxis.mul(edgeDisp)), uTime).r;
+      const gC = evalJewelryStudioEnvTsl(R, uTime).g;
+      const bC = evalJewelryStudioEnvTsl(R.add(dispAxis.mul(edgeDisp.mul(1.22))), uTime).b;
+      specRefl = vec3(rC, gC, bC);
+    }
+
+    // Restrained optical edge-fire (only along grazing bevels — never washes out center table)
+    const spPhase = dot(N, vec3(3.2, 3.6, 2.4)).add(uTime.mul(0.85)).add(fresnel.mul(4.8));
+    const prismFire = vec3(
+      sin(spPhase).mul(0.5).add(0.5),
+      sin(spPhase.add(2.094)).mul(0.5).add(0.5),
+      sin(spPhase.add(4.188)).mul(0.5).add(0.5)
+    );
+    const grazingFire = prismFire
+      .mul(pow(max(float(0.0001), fresnel), float(2.2)))
+      .mul(float(0.28).add(uImpactFlash.mul(0.55)))
+      .mul(uAwaken);
+
+    // Pinpoint specular sparkle flashes as facets align with studio lights
+    const glintDirA = normalize(vec3(cos(uTime.mul(0.45)), sin(uTime.mul(0.36)).mul(0.45).add(0.45), 0.78));
+    const glintDirB = normalize(vec3(sin(uTime.mul(0.34)).negate(), cos(uTime.mul(0.42)).mul(0.48).add(0.32), 0.78));
+    const spark = pow(max(float(0.0001), dot(R, glintDirA)), float(54.0))
+      .mul(2.1)
+      .add(pow(max(float(0.0001), dot(R, glintDirB)), float(64.0)).mul(1.8));
+
+    // Table window attenuation ensures center front facet stays crystal-clear rather than flat white
+    const tableClear = mix(float(0.52), float(1.0), pow(max(float(0.0001), float(1.0).sub(ndv)), float(1.35)));
+
+    const col = specRefl
+      .mul(float(0.58).add(uAwaken.mul(0.42)))
+      .mul(tableClear)
+      .add(grazingFire)
+      .add(uAccentCol.mul(fresnel).mul(0.14).mul(uAwaken))
+      .add(vec3(1.02, 1.04, 1.12).mul(spark).mul(float(0.42).add(uAwaken.mul(0.55)).add(uImpactFlash.mul(1.1))))
+      .add(vec3(0.92, 1.04, 1.38).mul(uImpactFlash).mul(float(0.55).add(fresnel.mul(1.2))));
+
+    const luma = dot(specRefl, vec3(0.299, 0.587, 0.114));
+    const alpha = clamp(
+      float(0.10)
+        .add(fresnel.mul(0.76))
+        .add(luma.mul(0.22).mul(tableClear))
+        .add(spark.mul(0.34))
+        .add(uImpactFlash.mul(0.22)),
+      0.0,
+      0.94
+    );
+
+    const mat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: true,
+      side: THREE.FrontSide,
+      fog: false
+    });
+    mat.colorNode = clamp(col, vec3(0.0), vec3(1.95));
+    mat.opacityNode = alpha;
+    return { mat, isTsl: true };
+  } catch (_) {
+    return {
+      mat: new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.05,
+        metalness: 0.96,
+        transparent: true,
+        opacity: 0.78
+      }),
+      isTsl: false
+    };
+  }
 }
 
 // ============================================================================
@@ -466,6 +831,14 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
+    fog: false
+  });
+  const shockRing = new THREE.Mesh(shockGeo, shockMat);
+  shockRing.position.set(0.0, 0.22 * DIAMOND_SCALE, 0.42);
+  shockRing.visible = false;
+  shockRing.renderOrder = 6;
+  rootGroup.add(shockRing);
+
   // Ultra-Smooth 3D Orbiting HDR Laser Streams around the Diamond Heart
   const orbitalRings = buildSanctuaryOrbitalRings({
     uTime,
@@ -613,7 +986,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
       shockMat.opacity = Math.sin(sh * Math.PI) * 0.54 * (1.0 - sh * 0.45);
     }
 
-    // Hairline Sanctuary Rings & Deep-Space Bokeh Starlight
+    // Ultra-Smooth 3D Travelling HDR Laser Streams & Deep-Space Bokeh Starlight
     orbitalRings.update(t, Math.max(auroraIn, awaken * 0.85));
 
     starMat.opacity = clamp01(vis * (0.44 + awaken * 0.28));
