@@ -11,7 +11,7 @@
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:72';
+const BUILD_TAG = 'BUILD 20:73';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2235${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-2250${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
