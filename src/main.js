@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261230-2358${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-0015${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -293,6 +293,194 @@ function buildPortalHref(portal, lang, theme) {
   } catch (_) {
     return `${portal.url}?lang=${encodeURIComponent(lang)}&theme=${encodeURIComponent(theme)}`;
   }
+}
+
+/**
+ * YouTube-Style Dual-Layer Mobile Screen Keep-Awake Controller:
+ *   1) Primary : Native Screen Wake Lock API (`navigator.wakeLock.request('screen')`)
+ *                with automatic re-acquisition on `visibilitychange`, `fullscreenchange`,
+ *                window focus, and next user gesture if OS drops the lock.
+ *   2) Fallback: Silent 1-FPS hidden inline `<video playsinline muted>` activated ONLY
+ *                when native Wake Lock is unsupported/rejected (e.g. older iOS / LINE / FB WebView).
+ */
+function createScreenWakeLockController() {
+  let wakeLockSentinel = null;
+  let wantAwake = false;
+  let fallbackVideo = null;
+  let fallbackTimer = null;
+  let modeLabel = 'OFF'; // 'NATIVE' | 'VIDEO_FALLBACK' | 'OFF'
+  let acquiring = false;
+
+  function stopVideoFallback() {
+    if (fallbackTimer) {
+      clearInterval(fallbackTimer);
+      fallbackTimer = null;
+    }
+    if (fallbackVideo) {
+      try {
+        fallbackVideo.pause();
+        fallbackVideo.srcObject = null;
+        if (fallbackVideo.parentNode) fallbackVideo.parentNode.removeChild(fallbackVideo);
+      } catch (_) {}
+      fallbackVideo = null;
+    }
+  }
+
+  function startVideoFallback() {
+    if (fallbackVideo) {
+      try {
+        if (fallbackVideo.paused) fallbackVideo.play().catch(() => {});
+      } catch (_) {}
+      return true;
+    }
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 2;
+      cv.height = 2;
+      const ctx = cv.getContext('2d');
+      if (!ctx || typeof cv.captureStream !== 'function') return false;
+
+      let toggle = false;
+      const tickPixel = () => {
+        toggle = !toggle;
+        ctx.fillStyle = toggle ? '#010101' : '#020202';
+        ctx.fillRect(0, 0, 2, 2);
+      };
+      tickPixel();
+
+      const stream = cv.captureStream(1);
+      const vid = document.createElement('video');
+      vid.setAttribute('playsinline', '');
+      vid.setAttribute('webkit-playsinline', '');
+      vid.muted = true;
+      vid.autoplay = true;
+      vid.loop = true;
+      vid.srcObject = stream;
+      vid.style.cssText =
+        'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;bottom:0;right:0;z-index:-1;';
+      document.body.appendChild(vid);
+
+      const p = vid.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (wantAwake && !wakeLockSentinel) {
+            modeLabel = 'VIDEO_FALLBACK';
+          }
+        }).catch(() => {
+          stopVideoFallback();
+        });
+      }
+      fallbackVideo = vid;
+      fallbackTimer = setInterval(tickPixel, 4000);
+      modeLabel = 'VIDEO_FALLBACK';
+      return true;
+    } catch (_) {
+      stopVideoFallback();
+      return false;
+    }
+  }
+
+  async function requestNativeWakeLock() {
+    if (!wantAwake || document.visibilityState !== 'visible') return false;
+    if (wakeLockSentinel && !wakeLockSentinel.released) {
+      modeLabel = 'NATIVE';
+      return true;
+    }
+    if (acquiring) return false;
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+      return false;
+    }
+    acquiring = true;
+    try {
+      const sentinel = await navigator.wakeLock.request('screen');
+      if (!wantAwake) {
+        try {
+          await sentinel.release();
+        } catch (_) {}
+        return false;
+      }
+      wakeLockSentinel = sentinel;
+      modeLabel = 'NATIVE';
+      stopVideoFallback();
+      sentinel.addEventListener('release', () => {
+        if (wakeLockSentinel === sentinel) {
+          wakeLockSentinel = null;
+          if (!fallbackVideo) modeLabel = 'OFF';
+        }
+      });
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      acquiring = false;
+    }
+  }
+
+  function enable() {
+    wantAwake = true;
+    // If native Screen Wake Lock API is missing, invoke video fallback synchronously inside user gesture
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+      if (document.visibilityState === 'visible') {
+        startVideoFallback();
+      }
+      return;
+    }
+    requestNativeWakeLock().then((ok) => {
+      if (!ok && wantAwake && document.visibilityState === 'visible') {
+        startVideoFallback();
+      }
+    });
+  }
+
+  function disable() {
+    wantAwake = false;
+    modeLabel = 'OFF';
+    stopVideoFallback();
+    if (wakeLockSentinel) {
+      const s = wakeLockSentinel;
+      wakeLockSentinel = null;
+      try {
+        s.release().catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  function handleVisibilityChange() {
+    if (document.visibilityState === 'visible' && wantAwake) {
+      enable();
+    }
+  }
+
+  function handleUserInteraction() {
+    if (!wantAwake) return;
+    if ((!wakeLockSentinel || wakeLockSentinel.released) && !fallbackVideo) {
+      enable();
+    } else if (fallbackVideo && fallbackVideo.paused) {
+      try {
+        fallbackVideo.play().catch(() => {});
+      } catch (_) {}
+    }
+  }
+
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  document.addEventListener('fullscreenchange', handleVisibilityChange);
+  window.addEventListener('focus', handleVisibilityChange);
+  window.addEventListener('pointerdown', handleUserInteraction, { passive: true });
+  window.addEventListener('touchstart', handleUserInteraction, { passive: true });
+
+  return {
+    enable,
+    disable,
+    getStatus: () => modeLabel,
+    dispose() {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('fullscreenchange', handleVisibilityChange);
+      window.removeEventListener('focus', handleVisibilityChange);
+      window.removeEventListener('pointerdown', handleUserInteraction);
+      window.removeEventListener('touchstart', handleUserInteraction);
+      disable();
+    }
+  };
 }
 
 // ============================================================================
@@ -762,6 +950,11 @@ async function bootOrganCloudEngine() {
   });
   syncAudioAndCcUI();
   applyLanguage(state.lang, false);
+
+  // Initialize YouTube-Style Screen Wake Lock (locks immediately on Android Chrome,
+  // and locks/re-locks inside user gesture on iOS Safari & mobile WebViews)
+  const screenWakeLock = createScreenWakeLockController();
+  screenWakeLock.enable();
 
   // ============================================================================
   // 4. BILINGUAL SUBTITLE ENGINE (ZERO-REFLOW, ZERO-DRIFT)
@@ -1459,6 +1652,7 @@ async function bootOrganCloudEngine() {
     cameraDirector.captureTakeoffStart(null, true);
     aeroDrone.resetTrail();
     ensureAnimationLoopStarted();
+    screenWakeLock.enable();
 
     if (state.audioOn) {
       audio.unlockAllAudioOnGesture();
@@ -1572,6 +1766,7 @@ async function bootOrganCloudEngine() {
 
     showPortalsInteractive();
     ensureAnimationLoopStarted();
+    screenWakeLock.enable();
   }
 
   function replayJourneyFromStart() {
@@ -1834,7 +2029,7 @@ async function bootOrganCloudEngine() {
         <div>TIER: <span class="text-emerald-300">${state.qualityTier.toUpperCase()}</span> | DPR: ${caps.effectiveDpr.toFixed(2)}</div>
         <div>FPS: <strong>${pStats.fps}</strong> | Avg: ${pStats.avgMs.toFixed(1)}ms | p95: ${pStats.p95Ms.toFixed(1)}ms</div>
         <div>Draws: ${pStats.drawCalls} | Tris: ${pStats.triangles.toLocaleString()}</div>
-        <div>Phase: <span class="text-amber-200">${state.phase}</span></div>
+        <div>Phase: <span class="text-amber-200">${state.phase}</span> | Wake: <span class="text-sky-300">${screenWakeLock.getStatus()}</span></div>
       `;
     }
   }
@@ -2203,6 +2398,7 @@ async function bootOrganCloudEngine() {
   // Clean Teardown on Unload
   window.addEventListener('beforeunload', () => {
     try {
+      screenWakeLock.dispose();
       audio.dispose();
       diamondWorld.dispose();
       spaceWorld.dispose();
