@@ -8,8 +8,8 @@
 
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:65 (?v=20261231-1605 — Force Cache Bust After Fixing
-              renderer.js / spaceDataCenter.js / droneAero.js / diamondPortal.js)
+    Build   : BUILD 20:66 (?v=20261231-1615 — Clean Cache Bust to Purge Stale
+              20261231-1605 CDN/Browser Module Cache Immediately)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -1201,7 +1201,7 @@
           >
             ข้าม →
           </button>
-          <span id="gateBuildTag">เวอร์ชัน 20:65</span>
+          <span id="gateBuildTag">เวอร์ชัน 20:66</span>
         </div>
       </div>
     </div>
@@ -1376,10 +1376,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:65) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:66) -->
   <script>
     (function () {
-      var CACHE_VER = '20261231-1605';
+      var CACHE_VER = '20261231-1615';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1389,7 +1389,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:65';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:66';
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERR_SHOWN = false;
@@ -1499,7 +1499,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:65 | pre-boot error] ' +
+            '[BUILD 20:66 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1509,13 +1509,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:65 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:66 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:65 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:66 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1524,7 +1524,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED && !window.__COERJ_BOOT_ERR_SHOWN) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:65 | watchdog] ' +
+            '[BUILD 20:66 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1540,7 +1540,7 @@
       } catch (err) {
         if (!window.__COERJ_MAIN_BOOTED && typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:65 | import:main] ' + ((err && err.message) || String(err))
+            '[BUILD 20:66 | import:main] ' + ((err && err.message) || String(err))
           );
         }
       }
