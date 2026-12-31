@@ -1510,6 +1510,7 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false, isEc
     });
     const m = new THREE.Mesh(collarGeo, cMat);
     m.quaternion.copy(beamQuat);
+    m.visible = false;
     m.renderOrder = 7;
     group.add(m);
     collars.push({ mesh: m, mat: cMat, phase: c / collarCount });
@@ -1616,16 +1617,9 @@ function buildDownlinkHighEnergyBeam({ glowTex, flareTex, isMobile = false, isEc
 
       for (let c = 0; c < collars.length; c++) {
         const col = collars[c];
-        const f = (col.phase + t * 0.90) % 1.0;
-        col.mesh.position.lerpVectors(startPos, endPos, f);
-        const nearCamFade = cameraPos
-          ? smoother01((col.mesh.position.distanceTo(cameraPos) - 8.5) / 14.0)
-          : 1.0;
-        const depthBoost = 0.28 + f * 0.72;
-        const env = Math.sin(f * Math.PI) * depthBoost * nearCamFade;
-        const radSc = 0.52 + f * 0.46 + s * 0.28;
-        col.mesh.scale.set(radSc, 1.0, radSc);
-        col.mat.opacity = p * env * (0.28 + s * 0.26);
+        // Disabled rigid 2D torus collar rings so downlink laser stays pure silky plasma
+        col.mesh.visible = false;
+        col.mat.opacity = 0.0;
       }
 
       for (let i = 0; i < packets.length; i++) {
