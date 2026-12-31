@@ -6,11 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:70 (?v=20261231-2155 — ISS Cupola 8K Earth Photorealism)
+ * Build   : BUILD 20:71 (?v=20261231-2215 — Zero-Hitch Dual-Target PostProcessing
+ *           Warmup & Synchronous Idle Restore Behind Pearl Gate)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:70';
+const BUILD_TAG = 'BUILD 20:71';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -20,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2155${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-2215${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -112,7 +113,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:70',
+    buildLabel: 'เวอร์ชัน 20:71',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
@@ -1437,15 +1438,15 @@ async function bootOrganCloudEngine() {
 
   const assetRace = Promise.race([
     Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForReady()]),
-    new Promise((resolve) => setTimeout(resolve, 3600))
+    new Promise((resolve) => setTimeout(resolve, 5200))
   ]);
   await assetRace;
 
   setBootProgress(88, 'statusCompile');
 
-  // Pre-compile ALL WebGPU/Metal pipelines upfront (OISL 4-beam cascade, Return Laser,
-  // Astronaut + Cold-Gas RCS, 7-Step 3D Volumetric Raymarcher & Diamond Heart) while
-  // behind Pearl Gate so ZERO shader compilation hitch happens mid-flight!
+  // Pre-compile ALL WebGPU/Metal pipelines upfront (including PostProcessing rgba16float
+  // HDR targets for OISL beams, Solar Coverglass, Astronaut & 8K Earth) while hidden
+  // behind Pearl Gate, then synchronously re-render the clean Everest idle frame!
   const initIdlePose = cameraDirector.updateIdleFrame(0.0);
   try {
     if (typeof spaceWorld.setWarmupVisible === 'function') spaceWorld.setWarmupVisible(true);
@@ -1467,6 +1468,8 @@ async function bootOrganCloudEngine() {
       chargeProgress: 0.0,
       camPos: initIdlePose.camPos
     });
+    engine.updateActLighting({ dronePos: initIdlePose.dronePos });
+    engine.renderFrame({ warmGrade: 1.0, timeSec: 0.0 });
   }
 
   // Mark Engine Ready! Unlock Universal "GO" Orb
