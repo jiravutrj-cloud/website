@@ -6,9 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:73 (?v=20261231-2250 — True 3-Wave Progressive Asset
- *           Loading: Instant Ground Complex Boot + Background Orbital & 8K
- *           Earth Streaming for Fast Mobile/4G Startup)
+ * Build   : BUILD 20:71 (?v=20261231-2215 — Shared Uniform OISL Laser Pipeline
+ *           & Complete Pre-Warmup Activation for Zero-Hitch Satellite Linking)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -5556,17 +5555,7 @@ export function createSpaceDataCenter({
     return true;
   }
 
-  // True 3-Wave Progressive Asset Hydration State:
-  //   • Wave 1 (Immediate Boot): Everest Ground Complex (OGS, Operations Building, Dish)
-  //     so Pearl Gate unlocks "GO" rapidly while showing the live 3D summit behind glass
-  //   • Wave 2 (Background / Prologue): Orbital Hero Fleet (TDRS, Space Data Center, Astronaut)
-  //   • Wave 3 (Background / Stage 1–2): Companion Relays (GOES-R, Landsat 8) & Native 8K Earth
-  let wave1Done = false;
-  let wave2Done = false;
-  let wave3Done = false;
-  let orbitalHydrationPromise = null;
-
-  const groundReadyPromise = (async () => {
+  const assetsReadyPromise = (async () => {
     try {
       const wave1Tasks = [];
       if (assetCfg.ogs) {
@@ -5640,143 +5629,108 @@ export function createSpaceDataCenter({
           )
         );
       }
+      if (assetCfg.gateway) {
+        wave1Tasks.push(
+          loadGlbCached(assetCfg.gateway).then((gltf) =>
+            normalizeAndAttachGlb({
+              gltf,
+              mount: gatewayMount,
+              fallbackObj: fallbackGateway,
+              targetSize: Number(assetCfg.gatewaySize) || 22.0,
+              rotX: typeof assetCfg.gatewayRotX === 'number' ? assetCfg.gatewayRotX : 2.55,
+              rotY: typeof assetCfg.gatewayRotY === 'number' ? assetCfg.gatewayRotY : 0.0,
+              minEnvIntensity: 1.15,
+              upgradeTdrsSolar: true
+            })
+          )
+        );
+      }
+      if (assetCfg.dataCenter) {
+        wave1Tasks.push(
+          loadGlbCached(assetCfg.dataCenter).then((gltf) =>
+            normalizeAndAttachGlb({
+              gltf,
+              mount: dataCenterMount,
+              fallbackObj: fallbackDataCenter,
+              targetSize: Number(assetCfg.dataCenterSize) || 42.0,
+              minEnvIntensity: 1.25,
+              enhanceDataCenterSolar: true
+            })
+          )
+        );
+      }
+      const astronautUrl =
+        assetCfg.astronaut || encodeURI('./assets/astronaut_clean.glb');
+      if (astronautUrl) {
+        wave1Tasks.push(
+          loadGlbCached(astronautUrl).then((gltf) =>
+            normalizeAndAttachGlb({
+              gltf,
+              mount: astronautMount,
+              fallbackObj: fallbackAstronaut,
+              targetSize: astronautSize,
+              rotY: typeof assetCfg.astronautRotY === 'number' ? assetCfg.astronautRotY : 0,
+              stripFlagMaterials: true,
+              stripDefaultCube: true,
+              isAstronaut: true
+            })
+          )
+        );
+      }
 
       await Promise.allSettled(wave1Tasks);
+      if (isDisposed) return;
+
+      const wave2Tasks = [];
+      if (assetCfg.relay) {
+        wave2Tasks.push(
+          loadGlbCached(assetCfg.relay).then((gltf) => {
+            normalizeAndAttachGlb({
+              gltf,
+              mount: relay1Mount,
+              fallbackObj: fallbackRelay1,
+              targetSize: Number(assetCfg.relaySize) || 16.5,
+              minEnvIntensity: 1.25,
+              upgradeGoesRDetail: true
+            });
+            normalizeAndAttachGlb({
+              gltf,
+              mount: relay2Mount,
+              fallbackObj: fallbackRelay2,
+              targetSize: Number(assetCfg.relaySize) || 16.5,
+              minEnvIntensity: 1.32,
+              upgradeGoesRDetail: true
+            });
+          })
+        );
+      }
+      if (Array.isArray(assetCfg.orbiting)) {
+        assetCfg.orbiting.forEach((orbUrl, idx) => {
+          const om = orbiterMounts[idx];
+          if (!om || !orbUrl) return;
+          wave2Tasks.push(
+            loadGlbCached(orbUrl).then((gltf) =>
+              normalizeAndAttachGlb({
+                gltf,
+                mount: om.mount,
+                fallbackObj: om.fallback,
+                targetSize: Number(assetCfg.orbitingSize) || 11.5,
+                minEnvIntensity: 1.20,
+                upgradeGoesRDetail: true
+              })
+            )
+          );
+        });
+      }
+      if (assetCfg.earth) {
+        wave2Tasks.push(attachRealEarthGlb(assetCfg.earth));
+      }
+
+      await Promise.allSettled(wave2Tasks);
     } catch (err) {
-      console.warn('[spaceDataCenter] Wave-1 ground hydration notice:', err);
-    } finally {
-      wave1Done = true;
+      console.warn('[spaceDataCenter] Async NASA GLB hydration notice:', err);
     }
   })();
-
-  function beginOrbitalHydration() {
-    if (orbitalHydrationPromise) return orbitalHydrationPromise;
-    orbitalHydrationPromise = (async () => {
-      try {
-        await groundReadyPromise;
-        if (isDisposed) return;
-        await yieldNextFrame();
-
-        // Wave 2: Hero Orbital Fleet (TDRS, Space Data Center, Sunlit EVA Astronaut)
-        const wave2Tasks = [];
-        if (assetCfg.gateway) {
-          wave2Tasks.push(
-            loadGlbCached(assetCfg.gateway).then((gltf) =>
-              normalizeAndAttachGlb({
-                gltf,
-                mount: gatewayMount,
-                fallbackObj: fallbackGateway,
-                targetSize: Number(assetCfg.gatewaySize) || 22.0,
-                rotX: typeof assetCfg.gatewayRotX === 'number' ? assetCfg.gatewayRotX : 2.55,
-                rotY: typeof assetCfg.gatewayRotY === 'number' ? assetCfg.gatewayRotY : 0.0,
-                minEnvIntensity: 1.15,
-                upgradeTdrsSolar: true
-              })
-            )
-          );
-        }
-        if (assetCfg.dataCenter) {
-          wave2Tasks.push(
-            loadGlbCached(assetCfg.dataCenter).then((gltf) =>
-              normalizeAndAttachGlb({
-                gltf,
-                mount: dataCenterMount,
-                fallbackObj: fallbackDataCenter,
-                targetSize: Number(assetCfg.dataCenterSize) || 42.0,
-                minEnvIntensity: 1.25,
-                enhanceDataCenterSolar: true
-              })
-            )
-          );
-        }
-        const astronautUrl =
-          assetCfg.astronaut || encodeURI('./assets/astronaut_clean.glb');
-        if (astronautUrl) {
-          wave2Tasks.push(
-            loadGlbCached(astronautUrl).then((gltf) =>
-              normalizeAndAttachGlb({
-                gltf,
-                mount: astronautMount,
-                fallbackObj: fallbackAstronaut,
-                targetSize: astronautSize,
-                rotY: typeof assetCfg.astronautRotY === 'number' ? assetCfg.astronautRotY : 0,
-                stripFlagMaterials: true,
-                stripDefaultCube: true,
-                isAstronaut: true
-              })
-            )
-          );
-        }
-
-        await Promise.allSettled(wave2Tasks);
-        wave2Done = true;
-        if (isDisposed) return;
-        await yieldNextFrame();
-
-        // Wave 3: Companion Relays (GOES-R, Landsat 8) & Native 8K Earth
-        const wave3Tasks = [];
-        if (assetCfg.relay) {
-          wave3Tasks.push(
-            loadGlbCached(assetCfg.relay).then((gltf) => {
-              normalizeAndAttachGlb({
-                gltf,
-                mount: relay1Mount,
-                fallbackObj: fallbackRelay1,
-                targetSize: Number(assetCfg.relaySize) || 16.5,
-                minEnvIntensity: 1.25,
-                upgradeGoesRDetail: true
-              });
-              normalizeAndAttachGlb({
-                gltf,
-                mount: relay2Mount,
-                fallbackObj: fallbackRelay2,
-                targetSize: Number(assetCfg.relaySize) || 16.5,
-                minEnvIntensity: 1.32,
-                upgradeGoesRDetail: true
-              });
-            })
-          );
-        }
-        if (Array.isArray(assetCfg.orbiting)) {
-          assetCfg.orbiting.forEach((orbUrl, idx) => {
-            const om = orbiterMounts[idx];
-            if (!om || !orbUrl) return;
-            wave3Tasks.push(
-              loadGlbCached(orbUrl).then((gltf) =>
-                normalizeAndAttachGlb({
-                  gltf,
-                  mount: om.mount,
-                  fallbackObj: om.fallback,
-                  targetSize: Number(assetCfg.orbitingSize) || 11.5,
-                  minEnvIntensity: 1.20,
-                  upgradeGoesRDetail: true
-                })
-              )
-            );
-          });
-        }
-        if (assetCfg.earth) {
-          wave3Tasks.push(attachRealEarthGlb(assetCfg.earth));
-        }
-
-        await Promise.allSettled(wave3Tasks);
-      } catch (err) {
-        console.warn('[spaceDataCenter] Progressive orbital hydration notice:', err);
-      } finally {
-        wave3Done = true;
-      }
-    })();
-    return orbitalHydrationPromise;
-  }
-
-  // Gently auto-stream Wave 2 & Wave 3 in the background 220ms after Ground Complex unlocks GO
-  groundReadyPromise.then(() => {
-    if (!isDisposed) {
-      setTimeout(() => {
-        if (!isDisposed) beginOrbitalHydration();
-      }, 220);
-    }
-  });
 
   // --------------------------------------------------------------------------
   // 10F. PUBLIC LIFECYCLE CONTROLLERS (100% API-COMPATIBLE WITH src/main.js)
@@ -6123,11 +6077,7 @@ export function createSpaceDataCenter({
   return {
     groundGroup,
     spaceGroup,
-    waitForReady: () => groundReadyPromise,
-    waitForGroundReady: () => groundReadyPromise,
-    waitForAllReady: () => beginOrbitalHydration(),
-    beginOrbitalHydration,
-    getHydrationProgress: () => ({ wave1Done, wave2Done, wave3Done }),
+    waitForReady: () => assetsReadyPromise,
     setWarmupVisible,
     updateIdle,
     updateLaunch,
