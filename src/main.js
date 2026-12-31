@@ -2019,6 +2019,23 @@ async function bootOrganCloudEngine() {
     enterPortalsImmediate(true);
   }
 
+  // Auto-hide in-cinema HUD after 3s of pointer/touch inactivity for clean IMAX viewing
+  let hudIdleTimer = 0;
+  const markHudActive = () => {
+    if (!dom.cinemaHud) return;
+    dom.cinemaHud.classList.remove('hud-idle');
+    clearTimeout(hudIdleTimer);
+    if (state.phase === 'paper_prologue' || state.phase === 'orbital_takeoff' || state.phase === 'cinema_descent') {
+      hudIdleTimer = setTimeout(() => {
+        if (dom.cinemaHud) dom.cinemaHud.classList.add('hud-idle');
+      }, 3000);
+    }
+  };
+  window.addEventListener('pointermove', markHudActive, { passive: true });
+  window.addEventListener('pointerdown', markHudActive, { passive: true });
+  window.addEventListener('touchstart', markHudActive, { passive: true });
+  markHudActive();
+
   // --------------------------------------------------------------------------
   // 4J. Synchronized Bilingual Cinema Subtitles & Live GPU Telemetry HUD
   // --------------------------------------------------------------------------
