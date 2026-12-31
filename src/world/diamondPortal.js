@@ -885,13 +885,13 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     if (typeof portalObj.accentHex === 'number') targetAccent.setHex(portalObj.accentHex);
     else if (portalObj.accentColor) targetAccent.set(portalObj.accentColor);
 
-    if (typeof portalObj.ringHex === 'number') targetRing.setHex(portalObj.ringHex);
-    else targetRing.copy(targetAccent);
-  }
-
-  function syncResponsiveScale(aspect) {
-    const a = Number(aspect) || 1.6;
-    responsiveScale = a < 0.95 ? Math.max(0.84, Math.min(1.0, a * 1.18)) : 1.0;
+  function setWarmupVisible(enabled = true) {
+    const on = Boolean(enabled);
+    rootGroup.visible = on;
+    rootGroup.scale.setScalar(on ? 1.0 : 0.0001);
+    orbitalRings.group.visible = on;
+    shockRing.visible = on;
+    heroFlare.visible = on;
   }
 
   function updateIdle() {
@@ -1023,6 +1023,7 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     heartRig,
     setPortalAccent,
     syncResponsiveScale,
+    setWarmupVisible,
     updateIdle,
     updateCinema,
     dispose
