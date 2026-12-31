@@ -42,8 +42,8 @@ import { QUALITY_PROFILES } from '../config.js';
 
 // Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across Everest & Space scenes
 export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
-// Low backlit golden sun vector used exclusively during 1989 Paper Airplane Prologue
-export const GOLDEN_PROLOGUE_SUN_DIR = new THREE.Vector3(0.46, 0.145, -0.876).normalize();
+// Low backlit golden sun vector tucked behind upper-right ridge strictly for 1989 Paper Airplane Prologue
+export const GOLDEN_PROLOGUE_SUN_DIR = new THREE.Vector3(0.74, 0.15, -0.655).normalize();
 
 // ============================================================================
 // 1. BUILT-IN ZERO-GC FRAME PACING TRACKER, TIMESTAMP PROFILER & RESIZE GUARD
@@ -709,27 +709,27 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const tmpSunCol = new THREE.Color();
   const cSunAlpineDay = new THREE.Color(0xfff6ea);
   const cSunAlpenglow = new THREE.Color(0xffe1c2);
-  const cSunGoldenPrologue = new THREE.Color(0xffcc7a);
+  const cSunGoldenPrologue = new THREE.Color(0xffe4b8);
   const cSunVacuum = new THREE.Color(0xffffff);
   const cSunAurora = new THREE.Color(0xbef2ff);
 
   const tmpHemiSky = new THREE.Color();
   const cHemiSkyCobalt = new THREE.Color(0x6fa8dc);
   const cHemiSkyEverest = new THREE.Color(0xcde2f5);
-  const cHemiSkyGolden = new THREE.Color(0x8fa1b5);
+  const cHemiSkyGolden = new THREE.Color(0x9ab4cf);
   const cHemiSkySpace = new THREE.Color(0x040b18);
   const cHemiSkyAurora = new THREE.Color(0x34d399);
 
   const tmpHemiGnd = new THREE.Color();
   const cHemiGndSnow = new THREE.Color(0x98b4d0);
-  const cHemiGndGolden = new THREE.Color(0x221b16);
+  const cHemiGndGolden = new THREE.Color(0x334155);
   const cHemiGndSpace = new THREE.Color(0x061024);
   const cHemiGndPlasma = new THREE.Color(0xff9438);
   const cHemiGndAurora = new THREE.Color(0x0f3b4c);
 
   const tmpFillCol = new THREE.Color();
   const cFillSnowSky = new THREE.Color(0xb8d4ee);
-  const cFillGoldenCool = new THREE.Color(0x6d8aa8);
+  const cFillGoldenCool = new THREE.Color(0x9bc0e6);
   const cFillEarthshine = new THREE.Color(0x3b82f6);
   const cFillPlasma = new THREE.Color(0xff9b42);
   const cFillAurora = new THREE.Color(0x38bdf8);
@@ -779,7 +779,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         vec3(1.03, 0.99, 0.96),
         uWarmGrade.mul(0.65)
       );
-      const goldenCinemaTint = vec3(1.06, 0.98, 0.86);
+      const goldenCinemaTint = vec3(1.02, 1.00, 0.96);
       const dayGradedTint = mix(alpineTint, goldenCinemaTint, uGoldenGrade);
       // Cold steel-blue shadow tint strictly in orbital vacuum
       const coldSpaceTint = vec3(0.92, 0.97, 1.06);
@@ -790,7 +790,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       const spaceShadowToe = smoothstep(0.0, 0.34, luma);
       const spaceContrastScale = mix(float(0.76), float(1.06), spaceShadowToe);
       const goldShadowToe = smoothstep(0.0, 0.28, luma);
-      const goldContrastScale = mix(float(0.84), float(1.05), goldShadowToe);
+      const goldContrastScale = mix(float(0.86), float(1.04), goldShadowToe);
       const shadowGradeScale = mix(
         mix(float(1.0), goldContrastScale, uGoldenGrade),
         spaceContrastScale,
@@ -960,9 +960,9 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     tmpSunCol.lerp(cSunVacuum, spc * 0.98);
     tmpSunCol.lerp(cSunAurora, aur * 0.65);
     sunLight.color.copy(tmpSunCol);
-    // Hard Sci-Fi Single Hard Sun in orbital vacuum; warm backlit sun strictly during 1989 Prologue
+    // Hard Sci-Fi Single Hard Sun in orbital vacuum; crisp warm sunlit rim during 1989 Prologue
     sunLight.intensity =
-      (1.85 + sunS * 0.35 + gold * 0.55 + spc * 1.35) * (1.0 - dark * 0.56) + aur * 0.45;
+      (1.85 + sunS * 0.35 + gold * 0.42 + spc * 1.35) * (1.0 - dark * 0.56) + aur * 0.45;
 
     tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
     if (gold > 0.001) tmpHemiSky.lerp(cHemiSkyGolden, gold);
@@ -976,9 +976,9 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
     tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
     hemiLight.groundColor.copy(tmpHemiGnd);
-    // Drop ambient light near zero (~0.007) in space vacuum; crush ambient slightly in 1989 for drama
+    // Drop ambient light near zero (~0.007) in space vacuum; preserve crisp cool white paper shadows in 1989
     hemiLight.intensity =
-      (0.72 * (1.0 - gold * 0.52) * (1.0 - spc * 0.99) + heat * 0.42) * (1.0 - dark * 0.40);
+      (0.72 * (1.0 - gold * 0.28) * (1.0 - spc * 0.99) + heat * 0.42) * (1.0 - dark * 0.40);
 
     tmpFillCol.copy(cFillSnowSky);
     if (gold > 0.001) tmpFillCol.lerp(cFillGoldenCool, gold);
@@ -986,18 +986,18 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     tmpFillCol.lerp(cFillPlasma, heat * 0.92);
     tmpFillCol.lerp(cFillAurora, aur * 0.75);
     fillLight.color.copy(tmpFillCol);
-    // Restrained directional blue Earthshine rim strictly from below (keeps shadow sides rich & deep)
+    // Cool silver-blue shadow fill in 1989 defines crisp white origami folds; restrained Earthshine in Space
     fillLight.intensity =
-      0.52 * (1.0 - gold * 0.44) * (1.0 - spc) + spc * 0.16 + heat * 1.45 + aur * 0.35;
+      0.52 * (1.0 - gold * 0.16) * (1.0 - spc) + spc * 0.16 + heat * 1.45 + aur * 0.35;
 
     // Deeply dim IBL environment reflection in orbital vacuum (1.0 on Everest -> 0.10 in Space)
     scene.environmentIntensity = Math.max(
       0.09,
-      Math.min(1.0, (1.0 - gold * 0.32) * (1.0 - spc * 0.90) - dark * 0.36 + aur * 0.10)
+      Math.min(1.0, (1.0 - gold * 0.18) * (1.0 - spc * 0.90) - dark * 0.36 + aur * 0.10)
     );
 
-    // Subtle IMAX orbital exposure trim (0.93 in space, 1.0 on Everest, 1.03 in 1989 Golden Backlit)
-    renderer.toneMappingExposure = 1.0 + gold * 0.03 - spc * 0.07;
+    // Subtle IMAX orbital exposure trim (0.93 in space, 1.0 on Everest, 1.01 in 1989 Golden Backlit)
+    renderer.toneMappingExposure = 1.0 + gold * 0.01 - spc * 0.07;
   }
 
   // --------------------------------------------------------------------------
