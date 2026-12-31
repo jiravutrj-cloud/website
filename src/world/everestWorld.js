@@ -2087,6 +2087,28 @@ export function createEverestWorld({ scene, glowTex, state }) {
       .copy(cHorDay)
       .lerp(cHorStratoAsc, horB1)
       .lerp(cHorMesoAsc, horB2)
+      .lerp(cHorSpace, horB3);
+    tmpNad
+      .copy(cNadDay)
+      .lerp(cNadStratoAsc, nadB1)
+      .lerp(cNadMesoAsc, nadB2)
+      .lerp(cNadSpace, nadB3);
+
+    skyDome.uZenithCol.value.copy(tmpZen);
+    skyDome.uHorizonCol.value.copy(tmpHor);
+    skyDome.uNadirCol.value.copy(tmpNad);
+    skyDome.uSunGlowStr.value = 0.65 * (1.0 - sunFade);
+    if (!skyDome.isTsl) skyDome.mat.color.copy(tmpZen);
+
+    uValleyTime.value = t;
+    uValleyOp.value = 0.42 * rev * (1.0 - altSpace);
+    if (everestMassif.uTerrainFade) everestMassif.uTerrainFade.value = rev;
+    if (everestMassif.uHazeCol) everestMassif.uHazeCol.value.copy(tmpHor);
+    if (everestMassif.uHazeStrength) {
+      everestMassif.uHazeStrength.value = 0.68 * (1.0 - altSpace * 0.42);
+    }
+  }
+
   function updatePaperPrologue({
     dt = 0.016,
     t = 0.0,
