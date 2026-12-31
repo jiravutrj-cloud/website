@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:56 (?v=20261231-1035 — Thrilling Stage 4A GOES-R Close
- *           Flyby Orbit + Space-Data-Center-Grade HD PBR Detail on GOES-R)
+ * Build   : BUILD 20:57 (?v=20261231-1045 — Ultra-Smooth GPU-Composited
+ *           3-Stop Locked Quality Slider [ECO / HIGH / ULTRA] & Zero-Stutter Switch)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:56';
+const BUILD_TAG = 'BUILD 20:57';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1035${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-1045${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -578,6 +578,7 @@ async function bootOrganCloudEngine() {
     gateQualitySlider: document.getElementById('gateQualitySlider'),
     gateQualityFill: document.getElementById('gateQualityFill'),
     gateQualityThumb: document.getElementById('gateQualityThumb'),
+    gateQualityLabels: Array.from(document.querySelectorAll('[data-quality-step]')),
     btnGateQuickPlay: document.getElementById('btnGateQuickPlay'),
     btnGateSparkleCC: document.getElementById('btnGateSparkleCC'),
     gateCcLabel: document.getElementById('gateCcLabel'),
@@ -851,15 +852,28 @@ async function bootOrganCloudEngine() {
   state.qualityTier = tierInfo.tier || 'high';
   state.ultra = state.qualityTier === 'ultra';
 
-  function syncQualityUI() {
-    const tier = state.qualityTier;
+  let pendingQualityTimer = null;
+  let pendingQualityTarget = null;
+
+  function syncQualityUI(previewTier = null) {
+    const tier = previewTier || state.qualityTier;
     const label = tier.toUpperCase();
-    const pct = tier === 'eco' ? 8 : tier === 'high' ? 50 : 92;
+    const shiftCss = tier === 'eco' ? '0%' : tier === 'high' ? '50%' : '100%';
+    const fillScale = tier === 'eco' ? '0.07' : tier === 'high' ? '0.5' : '1';
     const valNum = tier === 'eco' ? 0 : tier === 'high' ? 1 : 2;
 
-    if (dom.gateQualityFill) dom.gateQualityFill.style.width = `${pct}%`;
-    if (dom.gateQualityThumb) dom.gateQualityThumb.style.left = `${pct}%`;
-    if (dom.gateQualitySlider) dom.gateQualitySlider.setAttribute('aria-valuenow', String(valNum));
+    if (dom.gateQualitySlider) {
+      dom.gateQualitySlider.style.setProperty('--q-shift', shiftCss);
+      dom.gateQualitySlider.style.setProperty('--q-fill', fillScale);
+      dom.gateQualitySlider.setAttribute('aria-valuenow', String(valNum));
+      dom.gateQualitySlider.setAttribute('aria-valuetext', label);
+    }
+    if (dom.gateQualityLabels && dom.gateQualityLabels.length) {
+      for (let i = 0; i < dom.gateQualityLabels.length; i++) {
+        const btn = dom.gateQualityLabels[i];
+        btn.classList.toggle('is-active', btn.getAttribute('data-quality-step') === tier);
+      }
+    }
     if (dom.btnToggleQuality) dom.btnToggleQuality.textContent = label;
     if (dom.gateGpuPill) {
       const backend = engine ? engine.gpuBackendLabel : tierInfo.hasWebGPU ? 'WebGPU' : 'WebGL2';
@@ -872,6 +886,53 @@ async function bootOrganCloudEngine() {
           : tier === 'high'
             ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0'
             : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+    }
+  }
+
+  // Commits heavy WebGPU swapchain resize AFTER the 60/120 FPS spring animation glides into lock
+  function commitQualityTierSmooth(nextTier, immediate = false) {
+    if (nextTier !== 'eco' && nextTier !== 'high' && nextTier !== 'ultra') return;
+    state.userOverrodeQuality = true;
+    state.qualityTier = nextTier;
+    state.ultra = nextTier === 'ultra';
+    syncQualityUI(nextTier);
+
+    if (pendingQualityTimer) {
+      clearTimeout(pendingQualityTimer);
+      pendingQualityTimer = null;
+    }
+    pendingQualityTarget = null;
+
+    if (!engine || engine.getQualityTier() === nextTier) return;
+
+    if (immediate) {
+      engine.applyQualityProfile(nextTier);
+      syncQualityUI(state.qualityTier);
+      return;
+    }
+
+    pendingQualityTarget = nextTier;
+    pendingQualityTimer = setTimeout(() => {
+      const target = pendingQualityTarget;
+      pendingQualityTimer = null;
+      pendingQualityTarget = null;
+      if (!target || !engine || engine.getQualityTier() === target) return;
+      requestAnimationFrame(() => {
+        engine.applyQualityProfile(target);
+        syncQualityUI(state.qualityTier);
+      });
+    }, 190);
+  }
+
+  function flushPendingQualityTier() {
+    if (!pendingQualityTimer) return;
+    clearTimeout(pendingQualityTimer);
+    pendingQualityTimer = null;
+    const target = pendingQualityTarget;
+    pendingQualityTarget = null;
+    if (target && engine && engine.getQualityTier() !== target) {
+      engine.applyQualityProfile(target);
+      syncQualityUI(state.qualityTier);
     }
   }
 
@@ -1474,32 +1535,30 @@ async function bootOrganCloudEngine() {
   function initDraggableQualitySlider() {
     const slider = dom.gateQualitySlider;
     if (!slider) return;
+    const TIERS = ['eco', 'high', 'ultra'];
     let down = false;
     let pid = null;
-    let lastPct = 92;
+    let lockedTier = state.qualityTier || 'ultra';
 
-    const updateFromClientX = (clientX) => {
+    const tierFromClientX = (clientX) => {
       const r = slider.getBoundingClientRect();
       const frac = clamp01((clientX - r.left) / Math.max(1, r.width));
-      lastPct = 8 + frac * 84;
-      if (dom.gateQualityFill) dom.gateQualityFill.style.width = `${lastPct.toFixed(1)}%`;
-      if (dom.gateQualityThumb) dom.gateQualityThumb.style.left = `${lastPct.toFixed(1)}%`;
-      return frac;
+      return frac < 0.333 ? 'eco' : frac < 0.667 ? 'high' : 'ultra';
     };
 
-    const applyTierFromFrac = (frac) => {
-      const nextTier = frac < 0.33 ? 'eco' : frac < 0.67 ? 'high' : 'ultra';
-      state.userOverrodeQuality = true;
-      engine.applyQualityProfile(nextTier);
-      syncQualityUI();
+    const previewLockedStep = (nextTier) => {
+      if (nextTier === lockedTier) return;
+      lockedTier = nextTier;
+      syncQualityUI(nextTier);
     };
 
     slider.addEventListener('pointerdown', (ev) => {
       if (ev.button !== undefined && ev.button !== 0) return;
       down = true;
       pid = ev.pointerId;
+      lockedTier = state.qualityTier || 'ultra';
       slider.classList.add('is-dragging');
-      updateFromClientX(ev.clientX);
+      previewLockedStep(tierFromClientX(ev.clientX));
       try {
         slider.setPointerCapture(pid);
       } catch (_) {}
@@ -1507,7 +1566,7 @@ async function bootOrganCloudEngine() {
 
     slider.addEventListener('pointermove', (ev) => {
       if (!down || ev.pointerId !== pid) return;
-      updateFromClientX(ev.clientX);
+      previewLockedStep(tierFromClientX(ev.clientX));
     });
 
     const finish = (ev) => {
@@ -1515,12 +1574,43 @@ async function bootOrganCloudEngine() {
       down = false;
       pid = null;
       slider.classList.remove('is-dragging');
-      const frac = ev ? updateFromClientX(ev.clientX) : (lastPct - 8) / 84;
-      applyTierFromFrac(frac);
+      const finalTier = ev ? tierFromClientX(ev.clientX) : lockedTier;
+      lockedTier = finalTier;
+      commitQualityTierSmooth(finalTier, false);
+    };
+
+    const cancel = () => {
+      if (!down) return;
+      down = false;
+      pid = null;
+      slider.classList.remove('is-dragging');
+      syncQualityUI(state.qualityTier);
     };
 
     slider.addEventListener('pointerup', finish);
-    slider.addEventListener('pointercancel', finish);
+    slider.addEventListener('pointercancel', cancel);
+
+    // Keyboard Left/Right support locked cleanly to ECO / HIGH / ULTRA
+    slider.addEventListener('keydown', (ev) => {
+      const curIdx = Math.max(0, TIERS.indexOf(state.qualityTier));
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        commitQualityTierSmooth(TIERS[Math.min(2, curIdx + 1)], false);
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        commitQualityTierSmooth(TIERS[Math.max(0, curIdx - 1)], false);
+      }
+    });
+
+    // Direct tap/click on ECO, HIGH, ULTRA labels underneath the locked rail
+    if (dom.gateQualityLabels && dom.gateQualityLabels.length) {
+      dom.gateQualityLabels.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tStep = btn.getAttribute('data-quality-step');
+          if (tStep) commitQualityTierSmooth(tStep, false);
+        });
+      });
+    }
   }
 
   function initDraggableThemeSwitch() {
@@ -1635,6 +1725,7 @@ async function bootOrganCloudEngine() {
   function startExperience() {
     if (!state.engineReady || prologueLaunchLocked || state.phase !== 'pearl_gate') return;
     prologueLaunchLocked = true;
+    flushPendingQualityTier();
 
     hidePearlGate();
     if (dom.btnSkipIntro) dom.btnSkipIntro.classList.remove('hidden');
@@ -1804,9 +1895,7 @@ async function bootOrganCloudEngine() {
     dom.btnCycleTierGate.addEventListener('click', () => {
       const next =
         state.qualityTier === 'ultra' ? 'high' : state.qualityTier === 'high' ? 'eco' : 'ultra';
-      state.userOverrodeQuality = true;
-      engine.applyQualityProfile(next);
-      syncQualityUI();
+      commitQualityTierSmooth(next, false);
       showToast(`Quality: ${next.toUpperCase()}`);
     });
   }
@@ -1814,9 +1903,7 @@ async function bootOrganCloudEngine() {
     dom.btnToggleQuality.addEventListener('click', () => {
       const next =
         state.qualityTier === 'ultra' ? 'high' : state.qualityTier === 'high' ? 'eco' : 'ultra';
-      state.userOverrodeQuality = true;
-      engine.applyQualityProfile(next);
-      syncQualityUI();
+      commitQualityTierSmooth(next, true);
       showToast(`Quality: ${next.toUpperCase()}`);
     });
   }
