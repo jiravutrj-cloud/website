@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:67 (?v=20261231-2055 — Verified Syntax-Clean Standalone
- *           with Restored NASA Photovoltaic Micro-Cell Specular Shimmer across
- *           Space Data Center ROSA/Sapphire Wings, TDRS & GOES-R)
+ * Build   : BUILD 20:68 (?v=20261231-2120 — Realistic NASA Optical Coverglass
+ *           Solar Array Specular Glint: Removes blocky voxel mosaic & restores
+ *           smooth aerospace sun-glint sweep + subtle ROSA fold sheen)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -550,9 +550,9 @@ function createNasaSolarCellMaps(isEco = false) {
 
           // Subtle per-cell crystalline silicon sheen variation (authentic GaAs look)
           const seed = hash2D(bc * 13 + cx + 1.7, br * 19 + cy + 3.1);
-          const rCol = Math.round(11 + seed * 11);
-          const gCol = Math.round(28 + seed * 20);
-          const bCol = Math.round(74 + seed * 36);
+          const rCol = Math.round(7 + seed * 5);
+          const gCol = Math.round(18 + seed * 8);
+          const bCol = Math.round(48 + seed * 14);
 
           const traceWafer = (ctx) => {
             ctx.beginPath();
@@ -672,52 +672,13 @@ function createNasaSolarCellMaps(isEco = false) {
 }
 
 /**
- * Samples average RGB color & luminance from a material's base color / map
- * (4x4 probe — negligible one-time boot cost) to distinguish Copper-Orange ROSA
- * solar wings, Dark Sapphire solar wings, and Bright White thermal radiators.
- */
-function probeMaterialTone(mat) {
-  const col = mat && mat.color ? mat.color : { r: 0.5, g: 0.5, b: 0.5 };
-  let r = Number(col.r) || 0;
-  let g = Number(col.g) || 0;
-  let b = Number(col.b) || 0;
-
-  try {
-    const img = mat && mat.map && mat.map.image;
-    if (img) {
-      const cv = document.createElement('canvas');
-      cv.width = 4;
-      cv.height = 4;
-      const ctx = cv.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0, 4, 4);
-      const d = ctx.getImageData(0, 0, 4, 4).data;
-      let sr = 0;
-      let sg = 0;
-      let sb = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        sr += d[i] / 255.0;
-        sg += d[i + 1] / 255.0;
-        sb += d[i + 2] / 255.0;
-      }
-      r = (sr / 16.0) * Math.max(0.25, r);
-      g = (sg / 16.0) * Math.max(0.25, g);
-      b = (sb / 16.0) * Math.max(0.25, b);
-    }
-  } catch (_) {}
-
-  const luma = r * 0.299 + g * 0.587 + b * 0.114;
-  const sat = Math.max(r, g, b) - Math.min(r, g, b);
-  return { r, g, b, luma, sat };
-}
-
-/**
- * Builds a Physically-Based NASA Photovoltaic Glass Material with WebGPU TSL
- * Micro-Cell Specular Shimmer ("แสงสะท้อนวิบวับแผงโซล่า"):
- *   • Quantizes world space into individual silicon/GaAs wafers with subtle
- *     per-cell micro-normal tilts so sweeping sunlight & Earthshine sparkle
- *     realistically across the panels as the camera orbits in space.
- *   • Preserves original GLB textures (copper ROSA wings stay copper-orange;
- *     sapphire wings stay deep space blue).
+ * Builds a Physically-Based NASA Aerospace Coverglass Solar Array Material
+ * (Authentic ISS / Lunar Gateway ROSA / TDRS orbital photography):
+ *   • Optically flat anti-reflective coverglass with smooth sweeping solar
+ *     specular reflection (ZERO blocky voxel/disco-ball pixel squares!)
+ *   • Gentle macro-panel accordion ripple (~2m hinged bay folds) so sunlight
+ *     glides naturally across real solar blankets during 360° orbital passes
+ *   • Deep sapphire/copper color fidelity with subtle grazing Earthshine Fresnel
  */
 function createSolarGlintNodeMaterial({
   name = 'nasa_solar_glint',
@@ -751,13 +712,11 @@ function createSolarGlintNodeMaterial({
       map: albedoMap,
       roughnessMap: roughMap,
       bumpMap,
-      bumpScale: 0.045,
+      bumpScale: 0.032,
       normalMap,
-      roughness: useProceduralSolarMaps ? 0.45 : 0.24,
-      metalness: 0.66,
-      emissive: isCopperWing ? 0x2a1206 : 0x0a1e42,
-      emissiveIntensity: 0.16,
-      envMapIntensity: 2.35,
+      roughness: useProceduralSolarMaps ? 0.34 : 0.18,
+      metalness: isCopperWing ? 0.48 : 0.58,
+      envMapIntensity: 1.75,
       side: THREE.DoubleSide
     });
   }
@@ -769,11 +728,11 @@ function createSolarGlintNodeMaterial({
       map: albedoMap,
       roughnessMap: roughMap,
       bumpMap,
-      bumpScale: 0.052,
+      bumpScale: 0.035,
       normalMap,
-      roughness: useProceduralSolarMaps ? 0.52 : 0.22,
-      metalness: 0.72,
-      envMapIntensity: 2.65,
+      roughness: useProceduralSolarMaps ? 0.36 : 0.16,
+      metalness: isCopperWing ? 0.50 : 0.62,
+      envMapIntensity: 1.85,
       side: THREE.DoubleSide
     });
 
@@ -782,45 +741,34 @@ function createSolarGlintNodeMaterial({
     const Lsun = normalize(vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z));
     const Learth = normalize(vec3(0.08, -0.92, 0.38));
 
-    // Quantize world position into crisp silicon wafer cells using fract-only floor (zero extra imports)
-    const gridScaled = positionWorld.mul(6.8);
-    const cellId = gridScaled.sub(fract(gridScaled));
-    const h1 = fract(sin(dot(cellId, vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
-    const h2 = fract(sin(dot(cellId, vec3(39.346, 11.135, 83.155))).mul(24634.6345));
+    // Smooth large-scale flexible blanket tension ripple (authentic ROSA / ISS hinged bays — zero pixel blocks!)
+    const foldWaveA = sin(positionLocal.x.mul(1.35).add(positionLocal.y.mul(0.85))).mul(0.028);
+    const foldWaveB = cos(positionLocal.z.mul(1.20).sub(positionLocal.y.mul(0.65))).mul(0.022);
+    const Nglass = normalize(N.add(vec3(foldWaveA, foldWaveB, foldWaveA.negate().mul(0.6))));
 
-    // Subtle wafer-to-wafer micro-tilt produces realistic twinkling solar glints during 360° orbit
-    const tiltVec = vec3(h1.sub(0.5), h2.sub(0.5), h1.add(h2).sub(1.0)).mul(0.24);
-    const Ncell = normalize(N.add(tiltVec));
+    const ndvAbs = clamp(abs(dot(Nglass, V)), 0.0, 1.0);
+    // Physical AR-coated fused-silica glass Fresnel (subtle grazing sheen only)
+    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndvAbs)), float(4.2));
 
-    const ndvAbs = clamp(abs(dot(N, V)), 0.0, 1.0);
-    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndvAbs)), float(3.0));
-
-    // Primary Solar Specular Sheen + Pinpoint HDR Wafer Sparkles (double-sided safe!)
+    // Smooth dual-lobe optical sun reflection gliding continuously across the flat glass array
     const Hsun = normalize(Lsun.add(V));
-    const broadSunSheen = pow(max(float(0.0001), abs(dot(N, Hsun))), float(16.0)).mul(0.46);
-    const cellSunSpark = pow(max(float(0.0001), abs(dot(Ncell, Hsun))), float(68.0)).mul(2.45);
+    const ndhSun = max(float(0.0001), abs(dot(Nglass, Hsun)));
+    const broadGlassSheen = pow(ndhSun, float(22.0)).mul(0.24);
+    const mirrorSunFlash = pow(ndhSun, float(140.0)).mul(1.45);
 
-    // View-dependent camera-sweep shimmer across individual photovoltaic wafers
-    const sweepPhase = dot(cellId, vec3(1.7, 2.3, 1.9)).add(dot(V, vec3(15.0, 12.0, 14.0)));
-    const microTwinkle = pow(max(float(0.0001), sin(sweepPhase).mul(0.5).add(0.5)), float(7.5))
-      .mul(float(0.26).add(fresnel.mul(0.90)))
-      .mul(float(0.42).add(broadSunSheen.mul(1.75)));
-
-    // Sunlit 8K Earthshine reflection rising from below onto solar wing faces
+    // Soft atmospheric blue Earthshine bouncing gently onto the glossy coverglass from 8K Earth below
     const Hearth = normalize(Learth.add(V));
-    const earthGlint = pow(max(float(0.0001), abs(dot(Ncell, Hearth))), float(40.0)).mul(0.96);
-    const earthRim = fresnel.mul(0.28);
+    const ndhEarth = max(float(0.0001), abs(dot(Nglass, Hearth)));
+    const earthSheen = pow(ndhEarth, float(28.0)).mul(0.22);
 
-    const baseGlow = isCopperWing ? vec3(0.045, 0.016, 0.005) : vec3(0.012, 0.032, 0.072);
-    const glintSunCol = isCopperWing ? vec3(1.58, 1.20, 0.76) : vec3(1.18, 1.48, 1.92);
-    const glintEarthCol = isCopperWing ? vec3(0.55, 0.82, 1.25) : vec3(0.42, 0.96, 1.62);
-    const sparkWhite = isCopperWing ? vec3(1.85, 1.72, 1.48) : vec3(1.72, 1.92, 2.25);
+    const sunTint = isCopperWing ? vec3(1.18, 0.82, 0.48) : vec3(0.86, 0.96, 1.12);
+    const flashWhite = isCopperWing ? vec3(1.55, 1.38, 1.12) : vec3(1.42, 1.54, 1.72);
+    const earthBounce = isCopperWing ? vec3(0.24, 0.44, 0.72) : vec3(0.18, 0.52, 0.94);
 
-    nodeMat.emissiveNode = baseGlow
-      .add(glintSunCol.mul(broadSunSheen))
-      .add(sparkWhite.mul(cellSunSpark))
-      .add(sparkWhite.mul(microTwinkle).mul(0.95))
-      .add(glintEarthCol.mul(earthGlint.add(earthRim)));
+    nodeMat.emissiveNode = sunTint
+      .mul(broadGlassSheen)
+      .add(flashWhite.mul(mirrorSunFlash))
+      .add(earthBounce.mul(earthSheen.add(fresnel.mul(0.16))));
 
     return nodeMat;
   } catch (_) {
@@ -830,13 +778,11 @@ function createSolarGlintNodeMaterial({
       map: albedoMap,
       roughnessMap: roughMap,
       bumpMap,
-      bumpScale: 0.045,
+      bumpScale: 0.032,
       normalMap,
-      roughness: 0.24,
-      metalness: 0.68,
-      emissive: isCopperWing ? 0x2a1206 : 0x0a1e42,
-      emissiveIntensity: 0.16,
-      envMapIntensity: 2.35,
+      roughness: 0.18,
+      metalness: isCopperWing ? 0.48 : 0.58,
+      envMapIntensity: 1.75,
       side: THREE.DoubleSide
     });
   }
