@@ -6,16 +6,17 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:67 (?v=20261231-2055 — Restores Crisp Orbital Solar Panel
- *           Specular Sheen & Selective HDR Glint Threshold Balance)
+ * Build   : BUILD 20:67 (?v=20261231-2055 — Verified Syntax-Clean Standalone
+ *           with Restored Canvas Mount, Orbital Solar-Array Specular Sheen &
+ *           Selective HDR Glint Threshold Balance)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
- *           2. Adapter feature/limit inspection + Extended HDR/P3 probe + WebGL2 fallback
+ *           2. Adapter feature/limit inspection + HDR-Ready/Display-P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
- *              Hysteresis Thermal Dynamic Resolution Scaler (prevents mobile dimming)
+ *              VSync-Aware Hysteresis Thermal Dynamic Resolution Scaler
  *           4. Async pipeline pre-compilation hooks (precompileSceneAsync &
  *              precompileObjectAsync) with ECO optional-light awareness
- *           5. Hard Sci-Fi Selective HDR Bloom (Extended Headroom on OLED/Mini-LED),
- *              Single Hard Space Sun (3.55), Dynamic Space/Everest IBL Intensity
+ *           5. Hard Sci-Fi Selective HDR Bloom (Internal 16-bit HDR), Single
+ *              Hard Space Sun (3.55), Balanced Orbital Solar-Array IBL (0.34)
  *              & 1989 Golden-Hour Backlit Split-Toning
  * ============================================================================
  */
@@ -261,9 +262,12 @@ export async function detectDevicePerformanceTier() {
           const maxWgStorage = Number(adapter.limits.maxComputeWorkgroupStorageSize || 0);
           adapterHighLimits = maxStorage >= 1024 * 1024 * 1024 && maxWgStorage >= 32768;
         }
-        const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+        const info =
+          adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
         if (info) {
-          gpuNameRaw = String(info.description || info.device || info.architecture || info.vendor || '');
+          gpuNameRaw = String(
+            info.description || info.device || info.architecture || info.vendor || ''
+          );
           gpuProbeBlob = `${info.vendor || ''} ${info.architecture || ''} ${info.device || ''} ${info.description || ''}`;
         }
       }
@@ -290,7 +294,8 @@ export async function detectDevicePerformanceTier() {
     );
 
   const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
-  const memGb = (typeof navigator !== 'undefined' && navigator.deviceMemory) || (isMobile ? 4 : 8);
+  const memGb =
+    (typeof navigator !== 'undefined' && navigator.deviceMemory) || (isMobile ? 4 : 8);
 
   let score = isSmartphone ? 52 : isTablet ? 60 : 68;
   if (hasWebGPU) score += 10;
@@ -340,7 +345,7 @@ export async function detectDevicePerformanceTier() {
 }
 
 // ============================================================================
-// 5. WEBGPU ULTRA + EXTENDED HDR + 240Hz ADAPTIVE THERMAL DRS ENGINE FACTORY
+// 5. WEBGPU ULTRA + INTERNAL 16-BIT HDR + 240Hz ADAPTIVE THERMAL DRS ENGINE
 // ============================================================================
 function normalizeTier(tierOrUltra) {
   if (tierOrUltra === 'eco' || tierOrUltra === 'high' || tierOrUltra === 'ultra') {
@@ -518,7 +523,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     } catch (_) {}
   }
 
-  // Probe True Extended HDR (OLED / Mini-LED) & Display-P3 Wide Color Gamut Support
+  // Probe Display HDR Capability & Display-P3 Wide Color Gamut Support
   const displaySupportsHdr = Boolean(
     typeof window !== 'undefined' &&
       window.matchMedia &&
@@ -596,23 +601,35 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
   renderer.setSize(width, height);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    // Fill light preserves cool shadow dimension on 1989 paper & crisp Earthshine bounce in orbit
-    fillLight.color
-      .copy(cFillDay)
-      .lerp(cFillGolden, gp)
-      .lerp(cFillSpace, sp)
-      .lerp(cFillAurora, aur * 0.75);
-    const baseFillInt = 0.36 * (1.0 - gp) + 0.46 * gp;
-    fillLight.intensity = baseFillInt * (1.0 - sp) + 0.26 * sp + aur * 0.42;
-
-    // Balanced Hard Sci-Fi IBL Control:
-    //   • Everest mountain (sp=0): 1.00 (satellite undersides glow with natural snow bounce)
-    //   • Orbital vacuum (sp=1): 0.34 (deep crisp contrast + glistening solar-array specular sheen!)
-    const baseEnvInt = 1.0 * (1.0 - gp) + 0.58 * gp;
-    scene.environmentIntensity = (baseEnvInt * (1.0 - sp) + 0.34 * sp) * (1.0 - dk * 0.35);
-
-    renderer.toneMappingExposure = 1.0 * (1.0 - sp) + 0.94 * sp - gp * 0.03;
+  renderer.toneMappingExposure = 1.0;
+  if (renderer.shadowMap) {
+    renderer.shadowMap.enabled = false;
   }
+
+  hostEl.innerHTML = '';
+  hostEl.appendChild(renderer.domElement);
+
+  // Device-loss & WebGL context-loss recovery hooks
+  let isDisposed = false;
+  const onWebGLContextLost = (ev) => {
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    if (!isDisposed && typeof onDeviceLost === 'function') {
+      onDeviceLost({ reason: 'webglcontextlost', message: 'WebGL context lost' });
+    }
+  };
+  if (renderer.domElement) {
+    renderer.domElement.addEventListener('webglcontextlost', onWebGLContextLost, false);
+  }
+  try {
+    const gpuDev = renderer.backend && renderer.backend.device;
+    if (gpuDev && gpuDev.lost && typeof gpuDev.lost.then === 'function') {
+      gpuDev.lost.then((lossInfo) => {
+        if (!isDisposed && lossInfo && lossInfo.reason !== 'destroyed' && typeof onDeviceLost === 'function') {
+          onDeviceLost(lossInfo);
+        }
+      });
+    }
+  } catch (_) {}
 
   // --------------------------------------------------------------------------
   // 5B. Core Scene, Responsive Camera & Multi-Act Physical Lighting Rig
@@ -685,8 +702,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   // --------------------------------------------------------------------------
   // 5C. TSL Post-Processing Graph (PC Desktop Ultra • Hard Sci-Fi Selective HDR)
-  //     Supports Extended HDR Headroom (>1.0 peak white on OLED/Mini-LED) and
-  //     lazy live activation whenever user upgrades tier -> ULTRA mid-session!
+  //     Supports lazy live activation whenever user upgrades tier -> ULTRA mid-session!
   // --------------------------------------------------------------------------
   let postProcessing = null;
   let bloomPass = null;
@@ -779,8 +795,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         .mul(smoothstep(0.85, 1.85, luma));
       graded = graded.add(ocularVeil).add(thermalHighlight);
 
-      // Adaptive SDR vs True Extended HDR Highlight Shoulder:
-      // On HDR displays (uHdrHeadroom = 1.0), lasers & solar flares preserve luminance > 1.0!
+      // Adaptive SDR / HDR Highlight Shoulder Roll-Off
       const safeCol = max(vec3(0.0), graded);
       const kneeStart = mix(float(0.86), float(1.38), uHdrHeadroom);
       const rollSlope = mix(float(0.42), float(0.18), uHdrHeadroom);
@@ -861,7 +876,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   // --------------------------------------------------------------------------
-  // 5E. Multi-Act Physical Lighting & Hard Sci-Fi IBL Controller
+  // 5E. Multi-Act Physical Lighting & Balanced Orbital Solar-Array IBL
   // --------------------------------------------------------------------------
   function updateActLighting({
     dronePos = null,
@@ -900,22 +915,22 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const baseHemiInt = 0.78 * (1.0 - gp) + 0.44 * gp;
     hemiLight.intensity = (baseHemiInt * (1.0 - sp) + 0.04 * sp) * (1.0 - dk * 0.65);
 
-    // Fill light preserves cool shadow dimension on 1989 paper & subtle Earthshine in orbit
+    // Fill light preserves cool shadow dimension on 1989 paper & crisp Earthshine bounce in orbit
     fillLight.color
       .copy(cFillDay)
       .lerp(cFillGolden, gp)
       .lerp(cFillSpace, sp)
       .lerp(cFillAurora, aur * 0.75);
     const baseFillInt = 0.36 * (1.0 - gp) + 0.46 * gp;
-    fillLight.intensity = baseFillInt * (1.0 - sp) + 0.16 * sp + aur * 0.42;
+    fillLight.intensity = baseFillInt * (1.0 - sp) + 0.26 * sp + aur * 0.42;
 
-    // Critical Hard Sci-Fi IBL Control:
+    // Balanced Hard Sci-Fi IBL Control:
     //   • Everest mountain (sp=0): 1.00 (satellite undersides glow with natural snow bounce)
-    //   • Orbital vacuum (sp=1): 0.22 (deep crisp metallic contrast on Space Data Center & EVA!)
+    //   • Orbital vacuum (sp=1): 0.34 (deep crisp contrast + glistening solar-array specular sheen!)
     const baseEnvInt = 1.0 * (1.0 - gp) + 0.58 * gp;
-    scene.environmentIntensity = (baseEnvInt * (1.0 - sp) + 0.22 * sp) * (1.0 - dk * 0.35);
+    scene.environmentIntensity = (baseEnvInt * (1.0 - sp) + 0.34 * sp) * (1.0 - dk * 0.35);
 
-    renderer.toneMappingExposure = 1.0 * (1.0 - sp) + 0.93 * sp - gp * 0.03;
+    renderer.toneMappingExposure = 1.0 * (1.0 - sp) + 0.94 * sp - gp * 0.03;
   }
 
   // --------------------------------------------------------------------------
@@ -925,7 +940,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const gpuProfiler = { supported: false };
   let lastRenderPerfMs = 0;
   let slowAccumMs = 0;
-  let isDisposed = false;
 
   function renderFrame({
     darkFactor = 0.0,
@@ -1129,6 +1143,9 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     isDisposed = true;
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     window.removeEventListener('resize', handleResize);
+    if (renderer && renderer.domElement) {
+      renderer.domElement.removeEventListener('webglcontextlost', onWebGLContextLost, false);
+    }
     if (resizeObserver) {
       try {
         resizeObserver.disconnect();
