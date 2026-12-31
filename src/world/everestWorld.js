@@ -1248,6 +1248,193 @@ function buildContinuousSkyDome(isEco = false) {
 }
 
 // ============================================================================
+// 7B. 1989 ORIGAMI PAPER AIRPLANE & HIMALAYAN BLIZZARD SNOW SYSTEM
+// ============================================================================
+function createOrigamiPaperAirplane() {
+  const group = new THREE.Group();
+  group.visible = false;
+  group.scale.setScalar(0.0001);
+
+  // Classic crisp folded paper dart pointing along local +Z (matches lookAt)
+  const verts = new Float32Array([
+    // Left upper wing
+    0.0, 0.0, 1.05,   -0.74, 0.06, -0.78,   -0.11, 0.04, -0.68,
+    // Right upper wing
+    0.0, 0.0, 1.05,    0.11, 0.04, -0.68,    0.74, 0.06, -0.78,
+    // Left center keel fold
+    0.0, 0.0, 1.05,   -0.11, 0.04, -0.68,    0.0, -0.24, -0.58,
+    // Right center keel fold
+    0.0, 0.0, 1.05,    0.0, -0.24, -0.58,    0.11, 0.04, -0.68
+  ]);
+
+  const paperGeo = new THREE.BufferGeometry();
+  paperGeo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+  paperGeo.computeVertexNormals();
+
+  const paperMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fbff,
+    emissive: 0xdce8f8,
+    emissiveIntensity: 0.14,
+    roughness: 0.54,
+    metalness: 0.04,
+    side: THREE.DoubleSide
+  });
+  const paperMesh = new THREE.Mesh(paperGeo, paperMat);
+  paperMesh.renderOrder = 5;
+  group.add(paperMesh);
+
+  const edgeGeo = new THREE.EdgesGeometry(paperGeo, 12);
+  const edgeMat = new THREE.LineBasicMaterial({
+    color: 0x94a3b8,
+    transparent: true,
+    opacity: 0.42
+  });
+  const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+  edgeLines.renderOrder = 6;
+  group.add(edgeLines);
+
+  return {
+    group,
+    paperMat,
+    dispose() {
+      paperGeo.dispose();
+      paperMat.dispose();
+      edgeGeo.dispose();
+      edgeMat.dispose();
+    }
+  };
+}
+
+function buildSnowAndBlizzardSystem(glowTex, isMobile = false, isEco = false) {
+  const group = new THREE.Group();
+  group.visible = false;
+
+  const flakeCount = isEco ? 84 : isMobile ? 150 : 260;
+  const flakeGeo = new THREE.PlaneGeometry(0.16, 0.16);
+  const flakeMat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xf0f9ff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const flakeInst = new THREE.InstancedMesh(flakeGeo, flakeMat, flakeCount);
+  flakeInst.frustumCulled = false;
+  group.add(flakeInst);
+
+  const flakeSeeds = [];
+  for (let i = 0; i < flakeCount; i++) {
+    flakeSeeds.push({
+      ox: (hash2D(i, 1.3) - 0.5) * 34.0,
+      oy: (hash2D(i, 3.7) - 0.5) * 18.0,
+      oz: (hash2D(i, 6.1) - 0.5) * 34.0,
+      spd: 2.2 + hash2D(i, 8.3) * 3.4,
+      sc: 0.55 + hash2D(i, 9.7) * 1.15,
+      ph: hash2D(i, 4.9) * Math.PI * 2.0
+    });
+  }
+
+  const streakCount = isEco ? 36 : isMobile ? 72 : 130;
+  const streakGeo = new THREE.PlaneGeometry(0.06, 0.95);
+  const streakMat = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: 0xf0f9ff,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const streakInst = new THREE.InstancedMesh(streakGeo, streakMat, streakCount);
+  streakInst.frustumCulled = false;
+  group.add(streakInst);
+
+  const streakSeeds = [];
+  for (let i = 0; i < streakCount; i++) {
+    streakSeeds.push({
+      ox: (hash2D(i + 500, 1.7) - 0.5) * 28.0,
+      oy: (hash2D(i + 500, 4.1) - 0.5) * 14.0,
+      oz: (hash2D(i + 500, 7.3) - 0.5) * 28.0,
+      spd: 12.0 + hash2D(i + 500, 9.1) * 16.0,
+      sc: 0.65 + hash2D(i + 500, 5.5) * 1.25
+    });
+  }
+
+  const dummy = new THREE.Object3D();
+  const upVec = new THREE.Vector3(0, 1, 0);
+  const billMat4 = new THREE.Matrix4();
+  const billQuat = new THREE.Quaternion();
+  const windTiltQuat = new THREE.Quaternion().setFromAxisAngle(
+    new THREE.Vector3(0, 0, 1),
+    0.78
+  );
+  const streakQuat = new THREE.Quaternion();
+
+  return {
+    group,
+    flakeMat,
+    streakMat,
+    update(t, cameraPos, anchorPos, blizzard01 = 0.0, activeFlag = false) {
+      const blz = clamp01(blizzard01);
+      const show = Boolean(activeFlag) && (cameraPos || anchorPos);
+      group.visible = show;
+      if (!show) return;
+
+      const cx = (anchorPos || cameraPos).x;
+      const cy = (anchorPos || cameraPos).y;
+      const cz = (anchorPos || cameraPos).z;
+
+      if (cameraPos) {
+        billMat4.lookAt(cameraPos, anchorPos || cameraPos, upVec);
+        billQuat.setFromRotationMatrix(billMat4);
+      }
+
+      flakeMat.opacity = 0.42 + blz * 0.42;
+      for (let i = 0; i < flakeCount; i++) {
+        const f = flakeSeeds[i];
+        const rx = ((((f.ox - t * (f.spd * (0.45 + blz * 1.8))) % 34.0) + 51.0) % 34.0) - 17.0;
+        const ry = ((((f.oy - t * (f.spd * 0.55)) % 18.0) + 27.0) % 18.0) - 9.0;
+        const rz = ((((f.oz + Math.sin(t + f.ph) * 1.2) % 34.0) + 51.0) % 34.0) - 17.0;
+        dummy.position.set(cx + rx, cy + ry, cz + rz);
+        dummy.quaternion.copy(billQuat);
+        dummy.scale.setScalar(f.sc * (0.85 + blz * 0.45));
+        dummy.updateMatrix();
+        flakeInst.setMatrixAt(i, dummy.matrix);
+      }
+      flakeInst.instanceMatrix.needsUpdate = true;
+
+      streakInst.visible = blz > 0.04;
+      if (streakInst.visible) {
+        streakMat.opacity = blz * 0.56;
+        streakQuat.copy(billQuat).multiply(windTiltQuat);
+        for (let i = 0; i < streakCount; i++) {
+          const st = streakSeeds[i];
+          const rx = ((((st.ox - t * st.spd) % 28.0) + 42.0) % 28.0) - 14.0;
+          const ry = ((((st.oy - t * st.spd * 0.25) % 14.0) + 21.0) % 14.0) - 7.0;
+          const rz = ((((st.oz + t * st.spd * 0.35) % 28.0) + 42.0) % 28.0) - 14.0;
+          dummy.position.set(cx + rx, cy + ry, cz + rz);
+          dummy.quaternion.copy(streakQuat);
+          dummy.scale.set(st.sc * 0.7, st.sc * (0.7 + blz * 1.3), 1.0);
+          dummy.updateMatrix();
+          streakInst.setMatrixAt(i, dummy.matrix);
+        }
+        streakInst.instanceMatrix.needsUpdate = true;
+      }
+    },
+    dispose() {
+      flakeGeo.dispose();
+      flakeMat.dispose();
+      streakGeo.dispose();
+      streakMat.dispose();
+    }
+  };
+}
+
+// ============================================================================
 // 8. 5 CLEAR-GLASS 3D SPATIAL LAYER TYPOGRAPHY PANELS (29.25°-ALIGNED)
 // ============================================================================
 function createGlassLayerTitleTex(titleStr, subStr, accentCss = '#7dd3fc') {
@@ -2213,6 +2400,40 @@ export function createEverestWorld({ scene, glowTex, state }) {
   if (everestMassif.macroMesh) {
     terrainGroup.add(everestMassif.macroMesh);
   }
+
+  const uValleyTime = uniform(0.0);
+  const uValleyOp = uniform(0.42);
+  let valleyCloudMat;
+  try {
+    const pUv = uv();
+    const rCenter = length(pUv.sub(vec2(0.5, 0.5)));
+    const edgeMask = tslRevSmoothEverest(0.20, 0.49, rCenter);
+    const c1 = texture(cumulusTex, pUv.mul(3.4).add(vec2(uValleyTime.mul(0.008), float(0.12))));
+    const c2 = texture(cumulusTex, pUv.mul(7.2).sub(vec2(uValleyTime.mul(0.012), float(0.37))));
+    const cloudDens = clamp(c1.r.mul(0.62).add(c2.g.mul(0.38)), 0.0, 1.0);
+
+    valleyCloudMat = new THREE.MeshBasicNodeMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: false
+    });
+    valleyCloudMat.colorNode = mix(vec3(0.76, 0.85, 0.94), vec3(0.98, 0.99, 1.0), cloudDens);
+    valleyCloudMat.opacityNode = clamp(
+      smoothstep(0.28, 0.82, cloudDens).mul(edgeMask).mul(uValleyOp),
+      0.0,
+      0.64
+    );
+  } catch (_) {
+    valleyCloudMat = new THREE.MeshBasicMaterial({
+      color: 0xdce8f4,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+  }
+
   const valleyCloudGeo = new THREE.PlaneGeometry(460.0, 400.0);
   valleyCloudGeo.rotateX(-Math.PI * 0.5);
   const valleyCloudSea = new THREE.Mesh(valleyCloudGeo, valleyCloudMat);
@@ -2460,6 +2681,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
 
     const pC = clamp01(p);
     skyDome.uCamAltKm.value = 140.0 * (1.0 - smoother01(pC / 0.64)) + 8.8 * smoother01(pC / 0.64);
+    const thEnv = clamp01(thermoAurora);
     const msEnv = clamp01(mesospherePlasma);
     const stEnv = clamp01(stratoOzone);
     const trEnv = clamp01(tropoCloud);
@@ -2528,6 +2750,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
       everestMassif.dispose();
       valleyCloudGeo.dispose();
       valleyCloudMat.dispose();
+      paperAirplane.dispose();
       if (downlinkLaserBeam.impactLight) scene.remove(downlinkLaserBeam.impactLight);
       snowSystem.dispose();
       layerTitles.dispose();
