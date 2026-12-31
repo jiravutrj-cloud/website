@@ -22,8 +22,7 @@ const _urlModuleBust = (() => {
   }
 })();
 const MODULE_CACHE_VER = `?v=20261231-1525${_urlModuleBust}`;
-})();
-const MODULE_CACHE_VER = `?v=20261231-1515${_urlModuleBust}`;
+
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
 // ============================================================================
