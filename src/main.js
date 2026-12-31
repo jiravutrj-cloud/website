@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:53 (?v=20261231-0850 — Cinematic Golden-Hour Backlit Lighting
- *           strictly in 1989 Paper Airplane Prologue + Screen Wake Lock & Skip)
+ * Build   : BUILD 20:54 (?v=20261231-0935 — Ultra-Smooth 3D Travelling HDR Laser
+ *           Streams around Diamond Heart + Pure Fluid Troposphere Laser Beam)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:53';
+const BUILD_TAG = 'BUILD 20:54';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-0920${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-0935${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
