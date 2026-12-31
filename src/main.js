@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:55 (?v=20261231-1005 — HD NASA Photovoltaic Solar Array
- *           Upgrade on TDRS Wings & Grey Middle Bays + All Previous Features)
+ * Build   : BUILD 20:55 (?v=20261231-1012 — Restored spaceDataCenter Texture
+ *           Helpers + HD NASA Photovoltaic Solar Arrays on TDRS Wings)
  * ============================================================================
  */
 
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1005${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-1012${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
