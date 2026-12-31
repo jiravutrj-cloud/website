@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:62 (?v=20261231-1525 — Hardens WGSL/Metal pow() Bases in
- *           Hillaire Physical Sky & Dual-LOD Macro Himalaya 100 km Real DEM!)
+ * Build   : BUILD 20:65 (?v=20261231-1605 — Verified 100% Syntax-Clean Standalone
+ *           with Hillaire Physical Sky & Dual-LOD Macro Himalaya 100 km Real DEM)
  * ============================================================================
  */
 
