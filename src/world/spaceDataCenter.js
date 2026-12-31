@@ -6,9 +6,11 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:68 (?v=20261231-2120 — Realistic NASA Optical Coverglass
- *           Solar Array Specular Glint: Removes blocky voxel mosaic & restores
- *           smooth aerospace sun-glint sweep + subtle ROSA fold sheen)
+ * Build   : BUILD 20:69 (?v=20261231-2140 — True NASA Orbital Realism Overhaul:
+ *           One-sided sunlit coverglass reflection, absorptive midnight-GaAs
+ *           solar cells, missing probeMaterialTone fix, razor-collimated OISL
+ *           laser beams without arcade orbs, thin ISS Rayleigh horizon &
+ *           authentic camera-exposed starfield + subtle SAFER N2 vapor bursts)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -548,11 +550,12 @@ function createNasaSolarCellMaps(isEco = false) {
           const h = ch - cellGap;
           const cut = Math.min(w, h) * 0.14;
 
-          // Subtle per-cell crystalline silicon sheen variation (authentic GaAs look)
+          // Authentic NASA Triple-Junction GaAs cells: deep absorptive midnight-indigo
+          // (absorbs ~97% of visible light; ultra-subtle per-wafer variance, zero checkerboard!)
           const seed = hash2D(bc * 13 + cx + 1.7, br * 19 + cy + 3.1);
-          const rCol = Math.round(7 + seed * 5);
-          const gCol = Math.round(18 + seed * 8);
-          const bCol = Math.round(48 + seed * 14);
+          const rCol = Math.round(5 + seed * 3);
+          const gCol = Math.round(11 + seed * 4);
+          const bCol = Math.round(25 + seed * 8);
 
           const traceWafer = (ctx) => {
             ctx.beginPath();
@@ -587,9 +590,9 @@ function createNasaSolarCellMaps(isEco = false) {
           bCtx.fillStyle = 'rgb(184,184,184)';
           bCtx.fill();
 
-          // Fine horizontal silver collector grid fingers
-          aCtx.strokeStyle = 'rgba(186, 214, 248, 0.28)';
-          aCtx.lineWidth = fineLineW * 0.85;
+          // Fine horizontal silver collector grid fingers (hairline aerospace micro-detail)
+          aCtx.strokeStyle = 'rgba(176, 206, 240, 0.16)';
+          aCtx.lineWidth = fineLineW * 0.78;
           bCtx.strokeStyle = 'rgb(206,206,206)';
           bCtx.lineWidth = fineLineW;
           const fingerCount = 5;
@@ -606,7 +609,7 @@ function createNasaSolarCellMaps(isEco = false) {
           }
 
           // Dual crisp vertical silver busbars running across every silicon cell
-          aCtx.fillStyle = 'rgba(218, 232, 248, 0.72)';
+          aCtx.fillStyle = 'rgba(202, 220, 242, 0.42)';
           rCtx.fillStyle = 'rgb(74,74,74)';
           bCtx.fillStyle = 'rgb(224,224,224)';
           const barW = Math.max(1.0, w * 0.032);
@@ -739,36 +742,44 @@ function createSolarGlintNodeMaterial({
     const N = normalize(normalWorld);
     const V = normalize(cameraPosition.sub(positionWorld));
     const Lsun = normalize(vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z));
-    const Learth = normalize(vec3(0.08, -0.92, 0.38));
+    const Learth = normalize(vec3(0.06, -0.96, 0.27));
 
-    // Smooth large-scale flexible blanket tension ripple (authentic ROSA / ISS hinged bays — zero pixel blocks!)
-    const foldWaveA = sin(positionLocal.x.mul(1.35).add(positionLocal.y.mul(0.85))).mul(0.028);
-    const foldWaveB = cos(positionLocal.z.mul(1.20).sub(positionLocal.y.mul(0.65))).mul(0.022);
-    const Nglass = normalize(N.add(vec3(foldWaveA, foldWaveB, foldWaveA.negate().mul(0.6))));
+    // Smooth large-scale flexible blanket tension ripple (authentic ROSA / ISS hinged bays)
+    const foldWaveA = sin(positionLocal.x.mul(1.25).add(positionLocal.y.mul(0.80))).mul(0.022);
+    const foldWaveB = cos(positionLocal.z.mul(1.10).sub(positionLocal.y.mul(0.60))).mul(0.018);
+    const Nglass = normalize(N.add(vec3(foldWaveA, foldWaveB, foldWaveA.negate().mul(0.5))));
 
-    const ndvAbs = clamp(abs(dot(Nglass, V)), 0.0, 1.0);
-    // Physical AR-coated fused-silica glass Fresnel (subtle grazing sheen only)
-    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndvAbs)), float(4.2));
+    // Flip normal smoothly for DoubleSide geometry so ONLY the face struck by light reflects!
+    // (Prevents fake solar glint from leaking onto the dark shadow back-side of panels)
+    const viewSign = smoothstep(float(-0.001), float(0.001), dot(Nglass, V)).mul(2.0).sub(1.0);
+    const Nf = normalize(Nglass.mul(viewSign));
 
-    // Smooth dual-lobe optical sun reflection gliding continuously across the flat glass array
+    const ndv = clamp(dot(Nf, V), 0.0, 1.0);
+    const sunFacing = smoothstep(float(0.0), float(0.14), dot(Nf, Lsun));
+    const earthFacing = smoothstep(float(-0.08), float(0.24), dot(Nf, Learth));
+
+    // Physical AR-coated fused-silica coverglass Fresnel (subtle grazing reflection only)
+    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndv)), float(4.6));
+
+    // Physically masked dual-lobe optical sun reflection (strictly on sunlit side!)
     const Hsun = normalize(Lsun.add(V));
-    const ndhSun = max(float(0.0001), abs(dot(Nglass, Hsun)));
-    const broadGlassSheen = pow(ndhSun, float(22.0)).mul(0.24);
-    const mirrorSunFlash = pow(ndhSun, float(140.0)).mul(1.45);
+    const ndhSun = max(float(0.0001), dot(Nf, Hsun));
+    const broadGlassSheen = pow(ndhSun, float(28.0)).mul(0.20).mul(sunFacing);
+    const mirrorSunFlash = pow(ndhSun, float(185.0)).mul(1.55).mul(sunFacing);
 
-    // Soft atmospheric blue Earthshine bouncing gently onto the glossy coverglass from 8K Earth below
+    // Subtle cool Earthshine reflection strictly on Earth-facing glass surfaces
     const Hearth = normalize(Learth.add(V));
-    const ndhEarth = max(float(0.0001), abs(dot(Nglass, Hearth)));
-    const earthSheen = pow(ndhEarth, float(28.0)).mul(0.22);
+    const ndhEarth = max(float(0.0001), dot(Nf, Hearth));
+    const earthSheen = pow(ndhEarth, float(32.0)).mul(0.18).mul(earthFacing);
 
-    const sunTint = isCopperWing ? vec3(1.18, 0.82, 0.48) : vec3(0.86, 0.96, 1.12);
-    const flashWhite = isCopperWing ? vec3(1.55, 1.38, 1.12) : vec3(1.42, 1.54, 1.72);
-    const earthBounce = isCopperWing ? vec3(0.24, 0.44, 0.72) : vec3(0.18, 0.52, 0.94);
+    const sunTint = isCopperWing ? vec3(1.12, 0.78, 0.44) : vec3(0.84, 0.94, 1.08);
+    const flashWhite = isCopperWing ? vec3(1.48, 1.32, 1.08) : vec3(1.38, 1.48, 1.64);
+    const earthBounce = isCopperWing ? vec3(0.20, 0.40, 0.68) : vec3(0.16, 0.46, 0.88);
 
     nodeMat.emissiveNode = sunTint
       .mul(broadGlassSheen)
       .add(flashWhite.mul(mirrorSunFlash))
-      .add(earthBounce.mul(earthSheen.add(fresnel.mul(0.16))));
+      .add(earthBounce.mul(earthSheen.add(fresnel.mul(0.12).mul(earthFacing))));
 
     return nodeMat;
   } catch (_) {
@@ -789,10 +800,27 @@ function createSolarGlintNodeMaterial({
 }
 
 /**
+ * Safely inspects an existing PBR material's linear color tone & saturation
+ * so Space Data Center's copper ROSA wings vs dark sapphire wings vs white
+ * thermal radiators are classified accurately without ever throwing.
+ */
+function probeMaterialTone(origMat) {
+  const c = origMat && origMat.color ? origMat.color : new THREE.Color(0x888888);
+  const r = c.r;
+  const g = c.g;
+  const b = c.b;
+  const maxC = Math.max(r, g, b);
+  const minC = Math.min(r, g, b);
+  const luma = r * 0.299 + g * 0.587 + b * 0.114;
+  const sat = maxC > 1e-4 ? (maxC - minC) / maxC : 0.0;
+  return { r, g, b, luma, sat };
+}
+
+/**
  * Enhances ALL Solar Arrays on Space Data Center (`gateway-core.glb`) — both
- * the Copper-Orange ROSA wings AND the Dark Sapphire wings — with crisp TSL
- * Photovoltaic Micro-Cell Shimmer while leaving pressurized white/metallic
- * modules and bright white radiators completely untouched.
+ * the Copper-Orange ROSA wings AND the Dark Sapphire wings — with physically
+ * masked NASA optical coverglass reflection while leaving pressurized modules
+ * and bright white thermal radiators completely untouched.
  */
 function enhanceDataCenterSolarArrays(wrapper, clone, solarMaps, isEco = false) {
   if (!wrapper || !clone) return;
@@ -1912,11 +1940,12 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, uVis, isMobile = false, isE
   const grp = new THREE.Group();
   const segW = isEco ? 36 : isMobile ? 56 : 72;
   const segH = isEco ? 24 : isMobile ? 36 : 48;
+  // Authentic ISS Cupola scale: Earth's atmosphere is a razor-thin cerulean horizon ribbon (~100 km)
   const layers = isEco
-    ? [{ scale: 1.024, isBack: true, powExp: 3.6, str: 0.95, col: [0.22, 0.62, 1.24] }]
+    ? [{ scale: 1.016, isBack: true, powExp: 4.8, str: 0.90, col: [0.22, 0.62, 1.24] }]
     : [
-        { scale: 1.014, isBack: false, powExp: 4.4, str: 0.85, col: [0.30, 0.76, 1.38] },
-        { scale: 1.044, isBack: true, powExp: 3.4, str: 0.92, col: [0.18, 0.56, 1.22] }
+        { scale: 1.008, isBack: false, powExp: 5.4, str: 0.82, col: [0.28, 0.74, 1.34] },
+        { scale: 1.024, isBack: true, powExp: 4.6, str: 0.88, col: [0.16, 0.54, 1.18] }
       ];
 
   for (let i = 0; i < layers.length; i++) {
@@ -2549,9 +2578,10 @@ function buildHighEnergyUplinkLaser({
 
       for (let i = 0; i < packets.length; i++) {
         const pk = packets[i];
-        const f = ((pk.phase + t * 0.95) % 1.0) * ext;
-        pk.sp.position.lerpVectors(startPos, endPos, f);
-        pk.mat.opacity = p * smoother01((ext - 0.35) / 0.45) * Math.sin((f / Math.max(0.01, ext)) * Math.PI) * 0.72;
+        // Disable sci-fi "floating energy balls" on optical laser links: real 1,550 nm
+        // coherent light travels at c (299,792 km/s) as a continuous precision beam!
+        pk.sp.visible = false;
+        pk.mat.opacity = 0.0;
       }
 
       if (impactLight && impactLight.visible) {
@@ -4066,46 +4096,46 @@ function buildAstronautColdGasRcs({
   };
 
   // 4 outer PLSS corner micro-nozzles positioned cleanly outside shoulder/hip silhouette
-  // so ice-white cold-gas jets shoot unmistakably into dark space even when facing camera!
+  // 4 outer PLSS corner micro-nozzles (authentic brief NASA SAFER N2 attitude micro-pulses)
   const nozzleSpecs = [
     {
       name: 'upperLeft',
       pos: new THREE.Vector3(0.172 * s, 0.205 * s, -0.135 * s),
       dir: new THREE.Vector3(0.92, 0.30, -0.16).normalize(),
-      plumeLen: 0.28 * s,
+      plumeLen: 0.22 * s,
       schedule: [
-        { start: 0.15, dur: 0.68 },
-        { start: 2.85, dur: 0.62 }
+        { start: 0.35, dur: 0.42 },
+        { start: 3.95, dur: 0.38 }
       ]
     },
     {
       name: 'upperRight',
       pos: new THREE.Vector3(-0.172 * s, 0.205 * s, -0.135 * s),
       dir: new THREE.Vector3(-0.92, 0.30, -0.16).normalize(),
-      plumeLen: 0.28 * s,
+      plumeLen: 0.22 * s,
       schedule: [
-        { start: 1.50, dur: 0.66 },
-        { start: 4.20, dur: 0.68 }
+        { start: 2.15, dur: 0.40 },
+        { start: 5.75, dur: 0.42 }
       ]
     },
     {
       name: 'lowerLeft',
       pos: new THREE.Vector3(0.164 * s, -0.025 * s, -0.135 * s),
       dir: new THREE.Vector3(0.93, -0.26, -0.16).normalize(),
-      plumeLen: 0.25 * s,
+      plumeLen: 0.20 * s,
       schedule: [
-        { start: 1.50, dur: 0.66 },
-        { start: 4.20, dur: 0.68 }
+        { start: 2.15, dur: 0.40 },
+        { start: 5.75, dur: 0.42 }
       ]
     },
     {
       name: 'lowerRight',
       pos: new THREE.Vector3(-0.164 * s, -0.025 * s, -0.135 * s),
       dir: new THREE.Vector3(-0.93, -0.26, -0.16).normalize(),
-      plumeLen: 0.25 * s,
+      plumeLen: 0.20 * s,
       schedule: [
-        { start: 0.15, dur: 0.68 },
-        { start: 2.85, dur: 0.62 }
+        { start: 0.35, dur: 0.42 },
+        { start: 3.95, dur: 0.38 }
       ]
     }
   ];
@@ -4197,7 +4227,7 @@ function buildAstronautColdGasRcs({
     };
   });
 
-  const CYCLE_SEC = 5.4;
+  const CYCLE_SEC = 7.4;
 
   function evalBurstProgress(cycT, schedule) {
     for (let i = 0; i < schedule.length; i++) {
@@ -4247,20 +4277,20 @@ function buildAstronautColdGasRcs({
         const env = clamp01(attack * decay * 1.55);
         const shimmer = 0.90 + 0.10 * Math.sin(t * 78.0 + i * 2.1);
 
-        const radSc = (0.58 + env * 0.72) * (0.24 * s) * 0.70;
+        const radSc = (0.48 + env * 0.62) * (0.24 * s) * 0.62;
         const lenSc = nz.spec.plumeLen * (0.36 + Math.pow(u, 0.50) * 0.84) * boost;
         nz.plumeMesh.scale.set(radSc, lenSc, radSc);
-        const pOp = clamp01(env * 0.68 * vis * shimmer);
+        const pOp = clamp01(env * 0.36 * vis * shimmer);
         nz.uPlumeOp.value = pOp;
-        if (!nz.plumeIsTsl) nz.plumeMat.opacity = pOp * 0.65;
+        if (!nz.plumeIsTsl) nz.plumeMat.opacity = pOp * 0.55;
 
-        nz.coreMesh.scale.set(radSc * 0.62, lenSc * 0.68, radSc * 0.62);
-        const cOp = clamp01(env * 0.82 * vis * shimmer);
+        nz.coreMesh.scale.set(radSc * 0.58, lenSc * 0.64, radSc * 0.58);
+        const cOp = clamp01(env * 0.44 * vis * shimmer);
         nz.uCoreOp.value = cOp;
-        if (!nz.coreIsTsl) nz.coreMat.opacity = cOp * 0.75;
+        if (!nz.coreIsTsl) nz.coreMat.opacity = cOp * 0.65;
 
-        nz.glintSp.scale.setScalar(0.22 + env * 0.44);
-        nz.glintMat.opacity = clamp01(env * 0.72 * vis * shimmer);
+        nz.glintSp.scale.setScalar(0.16 + env * 0.28);
+        nz.glintMat.opacity = clamp01(env * 0.28 * vis * shimmer);
 
         for (let p = 0; p < nz.puffs.length; p++) {
           const pf = nz.puffs[p];
@@ -4469,15 +4499,15 @@ export function createSpaceDataCenter({
     isEco
   );
   rayleighLimb.position.copy(earthCenter);
-  spaceGroup.add(rayleighLimb);
-
+  // Camera-exposed orbital starfield: pinpoint, subtle magnitude-1 stars matching real
+  // ISS/IMAX exposure when sunlit 8K Earth & spacecraft dominate dynamic range
   const starCount = isEco ? 120 : isMobile ? 220 : 480;
-  const starGeo = new THREE.PlaneGeometry(2.6, 2.6);
+  const starGeo = new THREE.PlaneGeometry(1.15, 1.15);
   const starMat = new THREE.MeshBasicMaterial({
     map: glowTex,
-    color: 0xe2eeff,
+    color: 0xdbeafe,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.28,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
@@ -4680,15 +4710,15 @@ export function createSpaceDataCenter({
   beaconBeam.position.addVectors(OPT_EMITTER_POS, GATEWAY_RX_PORT).multiplyScalar(0.5);
   beaconBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beaconDir.clone().normalize());
   scene.add(beaconBeam);
-
+  // Surgical, razor-collimated 1,550 nm Optical Inter-Satellite Links (NASA LCRD / OISL)
   const oislBeams = [
     buildHighEnergyUplinkLaser({
       startPos: GATEWAY_TX_PORT,
       endPos: DATA_CENTER_RX_PORT,
       coreHex: 0xf4fbff,
       sheathHex: 0x38bdf8,
-      coreRadius: 0.095,
-      sheathRadius: 0.32,
+      coreRadius: 0.054,
+      sheathRadius: 0.17,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -4704,8 +4734,8 @@ export function createSpaceDataCenter({
       endPos: RELAY_2_POS,
       coreHex: 0xeef6ff,
       sheathHex: 0x60a5fa,
-      coreRadius: 0.090,
-      sheathRadius: 0.30,
+      coreRadius: 0.048,
+      sheathRadius: 0.15,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -4721,8 +4751,8 @@ export function createSpaceDataCenter({
       endPos: RELAY_1_POS,
       coreHex: 0xf4fbff,
       sheathHex: 0x38bdf8,
-      coreRadius: 0.088,
-      sheathRadius: 0.28,
+      coreRadius: 0.048,
+      sheathRadius: 0.15,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -4738,8 +4768,8 @@ export function createSpaceDataCenter({
       endPos: RELAY_1_POS,
       coreHex: 0xeef6ff,
       sheathHex: 0x60a5fa,
-      coreRadius: 0.082,
-      sheathRadius: 0.26,
+      coreRadius: 0.044,
+      sheathRadius: 0.14,
       includeAirCone: false,
       planetCenter: earthCenter,
       planetRadius: earthRadius,
@@ -5624,7 +5654,7 @@ export function createSpaceDataCenter({
         .lerp(cVeilStrato, smoother01((camY - 32.0) / 42.0))
         .lerp(cVeilMeso, smoother01((camY - 64.0) / 46.0))
         .lerp(cVeilSpace, smoother01((camY - 98.0) / 52.0));
-      starMat.opacity = 0.72 * starReveal;
+      starMat.opacity = 0.28 * starReveal;
       for (let i = 0; i < glbCloudMeshes.length; i++) {
         glbCloudMeshes[i].mesh.rotation.y = t * 0.0022;
       }
