@@ -797,6 +797,12 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         uSpaceGrade
       );
       graded = graded.mul(shadowGradeScale);
+
+      // Subtle Chromatic Aberration fringe during shock/impact
+      const fringePow = edgeMask.mul(uAberration).mul(0.95);
+      const radialDirX = centeredUv.x;
+      const chromaShift = vec3(
+        radialDirX.mul(0.065),
         float(-0.010),
         radialDirX.negate().mul(0.065)
       )
@@ -992,47 +998,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
     // Subtle IMAX orbital exposure trim (0.93 in space, 1.0 on Everest, 1.03 in 1989 Golden Backlit)
     renderer.toneMappingExposure = 1.0 + gold * 0.03 - spc * 0.07;
-  }
-
-    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
-    tmpSunCol.lerp(cSunVacuum, spc * 0.98);
-    tmpSunCol.lerp(cSunAurora, aur * 0.65);
-    sunLight.color.copy(tmpSunCol);
-    // Hard Sci-Fi Single Hard Sun in orbital vacuum (crisp sunlit highlights without blowing out white hulls)
-    sunLight.intensity =
-      (1.85 + sunS * 0.35 + spc * 1.35) * (1.0 - dark * 0.56) + aur * 0.45;
-
-    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
-    tmpHemiSky.lerp(cHemiSkySpace, spc);
-    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.72);
-    hemiLight.color.copy(tmpHemiSky);
-
-    tmpHemiGnd.copy(cHemiGndSnow).lerp(cHemiGndSpace, spc);
-    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
-    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
-    hemiLight.groundColor.copy(tmpHemiGnd);
-    // Drop ambient light near zero (~0.007) in space vacuum for true obsidian unlit spacecraft faces
-    hemiLight.intensity =
-      (0.72 * (1.0 - spc * 0.99) + heat * 0.42) * (1.0 - dark * 0.40);
-
-    tmpFillCol.copy(cFillSnowSky).lerp(cFillEarthshine, spc);
-    tmpFillCol.lerp(cFillPlasma, heat * 0.92);
-    tmpFillCol.lerp(cFillAurora, aur * 0.75);
-    fillLight.color.copy(tmpFillCol);
-    // Restrained directional blue Earthshine rim strictly from below (keeps shadow sides rich & deep)
-    fillLight.intensity =
-      0.52 * (1.0 - spc) + spc * 0.16 + heat * 1.45 + aur * 0.35;
-
-    // Deeply dim IBL environment reflection in orbital vacuum (1.0 on Everest -> 0.10 in Space)
-    // Preserves bright alpine snow bounce on Mount Everest while restoring IMAX Hard Sci-Fi
-    // metallic depth & crisp terminator shadows on Space Data Center & EVA astronaut
-    scene.environmentIntensity = Math.max(
-      0.09,
-      Math.min(1.0, 1.0 - spc * 0.90 - dark * 0.36 + aur * 0.10)
-    );
-
-    // Subtle IMAX orbital exposure trim (0.93 in space, 1.0 on Everest) works on ALL tiers including Mobile!
-    renderer.toneMappingExposure = 1.0 - spc * 0.07;
   }
 
   // --------------------------------------------------------------------------
