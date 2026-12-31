@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:67 (?v=20261231-2055 — Restores Crisp NASA Photovoltaic
- *           Micro-Cell Specular Shimmer across Space Data Center ROSA/Sapphire
- *           Wings, TDRS & GOES-R via WebGPU TSL Glint Shader)
+ * Build   : BUILD 20:67 (?v=20261231-2055 — Verified Syntax-Clean Standalone
+ *           with Restored NASA Photovoltaic Micro-Cell Specular Shimmer across
+ *           Space Data Center ROSA/Sapphire Wings, TDRS & GOES-R)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -1550,13 +1550,6 @@ function upgradeGoesRSatelliteMaterials(wrapper, clone, { solarMaps, mliMaps, hu
       return glassMat;
     }
 
-    // 2. Solar Wing / Blue Photovoltaic Surfaces -> HD NASA Solar Cell Array
-    const isBlueish = b > r * 1.24 && b > g * 1.06;
-    if (solarMaps && (solarRe.test(nameBlob) || isBlueish || (isFlatWing && b >= r * 1.05))) {
-      const solarMat = new THREE.MeshStandardMaterial({
-        name: 'goesr_nasa_hd_solar',
-        color: 0xffffff,
-        map: solarMaps.albedoTex,
     // 2. Solar Wing / Blue Photovoltaic Surfaces -> HD NASA Solar Cell Array with TSL Micro-Glint
     const isBlueish = b > r * 1.24 && b > g * 1.06;
     if (solarMaps && (solarRe.test(nameBlob) || isBlueish || (isFlatWing && b >= r * 1.05))) {
