@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — 100% Complete Full)
- * Build   : BUILD 20:12 (?v=20261229-1110 — Full Rightward 360° Space Data
- *           Center Orbit -> 3.1s Weightless Breath Stillness -> Epic Forward
- *           Laser Ignition with ZERO Left-Right Reversal!)
+ * Build   : BUILD 20:72 (?v=20261231-2235 — C1/C2 Seamless Stage 3 -> Stage 4A
+ *           Long-Take 360° Orbit Entry with Matched Angular Velocity & Zero
+ *           Radius/FOV Kick During Satellite OISL Link)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
  *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent
@@ -166,8 +166,9 @@ export function easeInGlide(x) {
 function speedRampUplink(tIn) {
   const t = clamp01(tIn);
   const q = smoother01(t);
-  const punch = smoother01((t - 0.14) / 0.72);
-  return clamp01(q * 0.30 + punch * 0.70);
+  // Extended smooth punch (0.10 -> 0.98) removes the brief mid-air stall right before TDRS contact
+  const punch = smoother01((t - 0.10) / 0.88);
+  return clamp01(q * 0.35 + punch * 0.65);
 }
 
 function smoothDampScalar(current, target, velRef, smoothTime, dt, maxSpeed = Infinity) {
@@ -816,7 +817,9 @@ export function createCameraDirector({
       const beamZ =
         FSO_ANCHORS.OPT_EMITTER_POS.z * (1.0 - s3) + FSO_ANCHORS.GATEWAY_SAT_POS.z * s3;
 
-      const spiralAng = 0.34 - s3 * 0.42; // Ends smoothly at -0.08 rad
+      // Seamless C1 directional curve: arcs smoothly rightward at the top of the ascent
+      // through -0.08 rad with EXACT matched angular velocity into Stage 4A's 360° orbit!
+      const spiralAng = 0.34 - s3 * 0.42 - 0.661 * rawU3 * rawU3 * (1.0 - rawU3);
       const orbitRad =
         21.5 - inCloudTransit * 3.0 + (1.0 - surgeBell) * 3.5 + portraitT * 6.8;
 
@@ -837,26 +840,29 @@ export function createCameraDirector({
       cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.11 + inCloudTransit * 0.14);
     } else if (u < 0.785) {
       // STAGE 4A (22.0 FULL SECONDS!): ULTRA-SMOOTH 360° RIGHTWARD SHOWCASE ORBIT
-      // Starts at the EXACT 0.000m exit coordinates of Stage 3 (TDRS laser contact)
-      // and glides seamlessly into the 360° orbit around Space Data Center & 8K Earth!
+      // Starts at the EXACT 0.000m exit coordinates AND matched rightward angular velocity
+      // of Stage 3, with C2-smooth squared-sine radius/elevation/FOV bells (ZERO entry kick!)
       takeoffStage = 'oisl_datacenter';
       const rawS4 = clamp01((u - 0.362) / 0.423);
-      // Gentle cosine ease-in/out blended with steady cruise velocity (zero sudden mid-spin rush!)
-      const s4 = clamp01(rawS4 * 0.42 + sineInOut01(rawS4) * 0.58);
+      const invS4 = 1.0 - rawS4;
+      // Exact C1 entry velocity (0.32 -> matches Stage 3 exit) easing smoothly to 0.0 at Breath Hold
+      const s4 = clamp01(sineInOut01(rawS4) + 0.32 * rawS4 * invS4 * invS4);
 
-      const wideBell = Math.pow(Math.sin(s4 * Math.PI), 0.90);
+      const wideBellSin = Math.sin(s4 * Math.PI);
+      const wideBell = wideBellSin * wideBellSin;
       const arriveDc = smoother01(s4 / 0.58);
       const aimDownrange = smoother01((s4 - 0.78) / 0.22);
 
       // Complete 360° rightward revolution ending precisely at ORBIT_END_ANGLE
       const orbitAng = -0.08 + s4 * (Math.PI * 2.0);
       const holdRad = 32.5 + portraitT * 9.5;
-      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) + wider 360° sweep
+      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) + C2-smooth wide 360° sweep
       // framing GOES-R (RELAY_2_POS) in a thrilling close foreground flyby with ZERO clipping!
       const startRad = 25.0 + portraitT * 6.8;
-      const hullClearance = Math.sin(clamp01(rawS4 / 0.65) * Math.PI) * 14.5;
+      const hullSin = Math.sin(clamp01(rawS4 / 0.68) * Math.PI);
+      const hullClearance = hullSin * hullSin * 15.5;
       const orbitRad =
-        startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 28.0 + hullClearance;
+        startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 30.5 + hullClearance;
 
       const focusX =
         FSO_ANCHORS.GATEWAY_SAT_POS.x * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.x * arriveDc;
@@ -898,7 +904,7 @@ export function createCameraDirector({
         39.0 * aimDownrange +
         wideBell * 3.2 +
         goesFlybyEnv * 2.2;
-      camRollGoal = -Math.sin(s4 * Math.PI) * 0.006 + goesFlybyEnv * 0.014;
+      camRollGoal = -wideBell * 0.006 + goesFlybyEnv * 0.014;
     } else if (u < returnIgniteU) {
       // STAGE 4B (3.0s): CALM ZERO-G BREATH & STILLNESS HOLD ("หยุดพักหายใจ")
       takeoffStage = 'orbital_breath_hold';
@@ -1001,28 +1007,28 @@ export function createCameraDirector({
         takeoffStage === 'volumetric_return_plunge' ||
         takeoffStage === 'exosphere_entry';
       // Smoothly ramp camera damping across Stage 3 -> Stage 4A and Stage 4B -> Stage 5 Eye-Contact
-      const orbitDampBlend = smoother01((u - 0.335) / 0.090);
+      const orbitDampBlend = smoother01((u - 0.320) / 0.110);
       const stage5DampBlend = smoother01((u - returnIgniteU) / 0.040);
       const smoothPosT = isBreathHold
         ? 1.25
         : isStage5Flyby
           ? 1.25 - stage5DampBlend * 0.65
           : isUplink || isOrbit360
-            ? 0.68 + orbitDampBlend * 0.47
+            ? 0.68 + orbitDampBlend * 0.32
             : 0.82;
       const smoothLookT = isBreathHold
         ? 1.05
         : isStage5Flyby
           ? 1.05 - stage5DampBlend * 0.63
           : isUplink || isOrbit360
-            ? 0.58 + orbitDampBlend * 0.38
+            ? 0.58 + orbitDampBlend * 0.30
             : 0.72;
       const smoothRotR = isBreathHold
         ? 2.0
         : isStage5Flyby
           ? 2.0 + stage5DampBlend * 2.2
           : isUplink || isOrbit360
-            ? 3.5 - orbitDampBlend * 1.3
+            ? 3.5 - orbitDampBlend * 1.1
             : 3.0;
       const smoothFovT = isBreathHold
         ? 1.10
