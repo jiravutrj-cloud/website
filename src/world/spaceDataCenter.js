@@ -6,10 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:70 (?v=20261231-2155 — ISS Cupola 8K Earth Photorealism:
- *           Parallax Cloud Shadows on Ocean/Land, 3D Cloud-Top Directional
- *           Relief, Optical Airmass Aerial Perspective, Golden Terminator
- *           Scattering, Continental Relief & Restored 3-Layer Rayleigh Limb)
+ * Build   : BUILD 20:71 (?v=20261231-2215 — Shared Uniform OISL Laser Pipeline
+ *           & Complete Pre-Warmup Activation for Zero-Hitch Satellite Linking)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -2414,9 +2412,14 @@ function buildHighEnergyUplinkLaser({
 
   const cCore = new THREE.Color(coreHex);
   const cSheath = new THREE.Color(sheathHex);
-  const coreHdr = vec3(cCore.r * 6.5, cCore.g * 8.4, cCore.b * 11.4);
-  const sheathHdr = vec3(cSheath.r * 2.2, cSheath.g * 2.8, cSheath.b * 4.4);
-  const pCentVec = vec3(planetCenter.x, planetCenter.y, planetCenter.z);
+  // Use uniform nodes instead of per-beam literal vec3 constants so all 4 OISL links
+  // compile to the exact same WGSL shader graph and share GPU pipeline cache cleanly
+  const uCoreHdr = uniform(new THREE.Vector3(cCore.r * 6.5, cCore.g * 8.4, cCore.b * 11.4));
+  const uSheathHdr = uniform(new THREE.Vector3(cSheath.r * 2.2, cSheath.g * 2.8, cSheath.b * 4.4));
+  const uPlanetCenter = uniform(planetCenter.clone());
+  const uPlanetRadius = uniform(planetRadius);
+  const uAtmoHeight = uniform(atmosphereHeight);
+  const uIsVacuum = uniform(isVacuumLink ? 1.0 : 0.0);
 
   // 1. Core HDR Laser Shaft (Dual-Fresnel + Altitude Masking)
   let coreMat;
@@ -2431,14 +2434,16 @@ function buildHighEnergyUplinkLaser({
     // Tight terminal fade (0.992->1.0) ensures laser physically seats inside TDRS receiver dish
     const endFade = smoothstep(0.0, 0.015, pUv.y).mul(tslRevSmooth(0.992, 1.0, pUv.y));
 
-    const alt = max(float(0.0), length(positionWorld.sub(pCentVec)).sub(float(planetRadius)));
-    const atmoDensity = isVacuumLink
-      ? float(0.22)
-      : float(1.0).sub(smoothstep(float(2.0), float(atmosphereHeight), alt));
-    const visWeight = isVacuumLink ? float(0.86) : mix(float(0.32), float(1.0), atmoDensity);
+    const alt = max(float(0.0), length(positionWorld.sub(uPlanetCenter)).sub(uPlanetRadius));
+    const atmoDensity = mix(
+      float(1.0).sub(smoothstep(float(2.0), uAtmoHeight, alt)),
+      float(0.22),
+      uIsVacuum
+    );
+    const visWeight = mix(mix(float(0.32), float(1.0), atmoDensity), float(0.86), uIsVacuum);
 
     const pulse = sin(pUv.y.mul(48.0).sub(uTime.mul(36.0))).mul(0.14).add(0.86);
-    const col = mix(sheathHdr, coreHdr, coreFalloff)
+    const col = mix(uSheathHdr, uCoreHdr, coreFalloff)
       .mul(float(1.0).add(uSurge.mul(0.65)))
       .mul(pulse);
 
@@ -2489,11 +2494,13 @@ function buildHighEnergyUplinkLaser({
       .mul(0.5)
       .add(0.5);
 
-    const alt = max(float(0.0), length(positionWorld.sub(pCentVec)).sub(float(planetRadius)));
-    const atmoDensity = isVacuumLink
-      ? float(0.18)
-      : float(1.0).sub(smoothstep(float(2.0), float(atmosphereHeight), alt));
-    const sheathMask = isVacuumLink ? float(0.28) : mix(float(0.16), float(0.85), atmoDensity);
+    const alt = max(float(0.0), length(positionWorld.sub(uPlanetCenter)).sub(uPlanetRadius));
+    const atmoDensity = mix(
+      float(1.0).sub(smoothstep(float(2.0), uAtmoHeight, alt)),
+      float(0.18),
+      uIsVacuum
+    );
+    const sheathMask = mix(mix(float(0.16), float(0.85), atmoDensity), float(0.28), uIsVacuum);
 
     sheathMat = new THREE.MeshBasicNodeMaterial({
       transparent: true,
@@ -2501,7 +2508,7 @@ function buildHighEnergyUplinkLaser({
       blending: THREE.AdditiveBlending,
       fog: false
     });
-    sheathMat.colorNode = sheathHdr
+    sheathMat.colorNode = uSheathHdr
       .mul(float(0.72).add(helix.mul(0.58)))
       .mul(float(1.0).add(uSurge.mul(0.60)));
     sheathMat.opacityNode = clamp(
@@ -2552,7 +2559,7 @@ function buildHighEnergyUplinkLaser({
         blending: THREE.AdditiveBlending,
         fog: false
       });
-      airConeMat.colorNode = sheathHdr
+      airConeMat.colorNode = uSheathHdr
         .mul(0.45)
         .mul(airPulse)
         .mul(float(1.0).add(uSurge.mul(0.45)));
@@ -6017,13 +6024,12 @@ export function createSpaceDataCenter({
       orbiterMounts[i].mount.visible = on;
     }
     cloudBreachSys.group.visible = on;
-    uplinkBeam.group.visible = on;
-    uplinkBeam.group.scale.setScalar(on ? 1.0 : 0.0001);
-    returnBeam.group.visible = on;
-    returnBeam.group.scale.setScalar(on ? 1.0 : 0.0001);
+    beaconBeam.visible = on;
+    beaconMat.opacity = on ? 0.2 : 0.0;
+    uplinkBeam.update(0.0, on ? 0.25 : 0.0, 0.0, 1.0);
+    returnBeam.update(0.0, on ? 0.25 : 0.0, 0.0, 1.0);
     for (let i = 0; i < oislBeams.length; i++) {
-      oislBeams[i].group.visible = on;
-      oislBeams[i].group.scale.setScalar(on ? 1.0 : 0.0001);
+      oislBeams[i].update(0.0, on ? 0.25 : 0.0, 0.0, 1.0);
     }
   }
 
