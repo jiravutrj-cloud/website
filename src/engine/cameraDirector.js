@@ -851,11 +851,12 @@ export function createCameraDirector({
       // Complete 360° rightward revolution ending precisely at ORBIT_END_ANGLE
       const orbitAng = -0.08 + s4 * (Math.PI * 2.0);
       const holdRad = 32.5 + portraitT * 9.5;
-      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) + early hull-clearance arc -> ZERO hull grazing!
+      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) + wider 360° sweep
+      // framing GOES-R (RELAY_2_POS) in a thrilling close foreground flyby with ZERO clipping!
       const startRad = 25.0 + portraitT * 6.8;
       const hullClearance = Math.sin(clamp01(rawS4 / 0.65) * Math.PI) * 14.5;
       const orbitRad =
-        startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 18.5 + hullClearance;
+        startRad * (1.0 - arriveDc) + holdRad * arriveDc + wideBell * 28.0 + hullClearance;
 
       const focusX =
         FSO_ANCHORS.GATEWAY_SAT_POS.x * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.x * arriveDc;
@@ -865,7 +866,7 @@ export function createCameraDirector({
         FSO_ANCHORS.GATEWAY_SAT_POS.z * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.z * arriveDc;
 
       // Exact Stage 3 exit elevation (+2.5m above TDRS) -> smoothly climbs to +16.8m hold vantage!
-      const elev = 2.5 * (1.0 - arriveDc) + 16.8 * arriveDc + wideBell * 5.2;
+      const elev = 2.5 * (1.0 - arriveDc) + 16.8 * arriveDc + wideBell * 6.2;
 
       goalCamPos.set(
         focusX + Math.sin(orbitAng) * orbitRad,
@@ -884,9 +885,20 @@ export function createCameraDirector({
       );
       goalLookPos.copy(tmpV1).lerp(holdLookScratch, aimDownrange);
 
+      // Subtle visceral near-miss micro-tremor & IMAX lens breath as GOES-R sweeps past the camera!
+      const goesFlybyEnv =
+        smoother01((rawS4 - 0.34) / 0.06) * (1.0 - smoother01((rawS4 - 0.43) / 0.07));
+      if (goesFlybyEnv > 0.01) {
+        cameraTrauma = Math.max(cameraTrauma, goesFlybyEnv * 0.095);
+      }
+
       // Exact Stage 3 exit FOV (39.7°) -> Exact Stage 4B start FOV (39.0°)
-      goalFov = 39.7 * (1.0 - aimDownrange) + 39.0 * aimDownrange + wideBell * 2.8;
-      camRollGoal = -Math.sin(s4 * Math.PI) * 0.006;
+      goalFov =
+        39.7 * (1.0 - aimDownrange) +
+        39.0 * aimDownrange +
+        wideBell * 3.2 +
+        goesFlybyEnv * 2.2;
+      camRollGoal = -Math.sin(s4 * Math.PI) * 0.006 + goesFlybyEnv * 0.014;
     } else if (u < returnIgniteU) {
       // STAGE 4B (3.0s): CALM ZERO-G BREATH & STILLNESS HOLD ("หยุดพักหายใจ")
       takeoffStage = 'orbital_breath_hold';
