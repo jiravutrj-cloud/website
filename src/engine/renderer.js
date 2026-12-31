@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:67 (?v=20261231-2055 — Verified Syntax-Clean Standalone
- *           with Restored Canvas Mount, Orbital Solar-Array Specular Sheen &
- *           Selective HDR Glint Threshold Balance)
+ * Build   : BUILD 20:69 (?v=20261231-2140 — True NASA Orbital Lighting Rig:
+ *           Unfiltered AM0 Direct Sunlight + Directional Bottom-Up Earthshine
+ *           Albedo Bounce + High-Contrast Space Vacuum Shadow Calibration)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + HDR-Ready/Display-P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
@@ -905,30 +905,36 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       .lerp(cSunGolden, gp)
       .lerp(cSunSpace, sp)
       .lerp(cSunHeat, heat * 0.45);
-    // Single hard crisp orbital Sun (3.55) vs Alpine Daylight (2.35) vs 1989 Golden (2.65)
+    // True unfiltered AM0 Orbital Sunlight (3.75) vs Alpine Daylight (2.35) vs 1989 Golden (2.65)
     const baseSunInt = 2.35 * (1.0 - gp) + 2.65 * gp;
-    sunLight.intensity = (baseSunInt * (1.0 - sp) + 3.55 * sp) * (1.0 - dk * 0.52);
+    sunLight.intensity = (baseSunInt * (1.0 - sp) + 3.75 * sp) * (1.0 - dk * 0.52);
 
-    // Hemisphere bounce drops near pitch-black in orbital vacuum while keeping alpine snow soft
+    // Hemisphere ambient drops near true pitch-black vacuum in orbit (0.025)
     hemiLight.color.copy(cHemiSkyDay).lerp(cHemiSkyGolden, gp).lerp(cHemiSkySpace, sp);
     hemiLight.groundColor.copy(cHemiGndDay).lerp(cHemiGndGolden, gp).lerp(cHemiGndSpace, sp);
     const baseHemiInt = 0.78 * (1.0 - gp) + 0.44 * gp;
-    hemiLight.intensity = (baseHemiInt * (1.0 - sp) + 0.04 * sp) * (1.0 - dk * 0.65);
+    hemiLight.intensity = (baseHemiInt * (1.0 - sp) + 0.025 * sp) * (1.0 - dk * 0.65);
 
-    // Fill light preserves cool shadow dimension on 1989 paper & crisp Earthshine bounce in orbit
+    // Directional Earthshine Bounce shifts strictly BELOW spacecraft in LEO (reflecting
+    // sunlit 8K cloud deck upward onto undersides while keeping top shadow sides crisp dark)
+    fillLight.position.set(
+      -110.0 * (1.0 - sp) + 12.0 * sp,
+      -55.0 * (1.0 - sp) - 185.0 * sp,
+      95.0 * (1.0 - sp) + 28.0 * sp
+    );
     fillLight.color
       .copy(cFillDay)
       .lerp(cFillGolden, gp)
       .lerp(cFillSpace, sp)
       .lerp(cFillAurora, aur * 0.75);
     const baseFillInt = 0.36 * (1.0 - gp) + 0.46 * gp;
-    fillLight.intensity = baseFillInt * (1.0 - sp) + 0.26 * sp + aur * 0.42;
+    fillLight.intensity = baseFillInt * (1.0 - sp) + 0.42 * sp + aur * 0.42;
 
-    // Balanced Hard Sci-Fi IBL Control:
-    //   • Everest mountain (sp=0): 1.00 (satellite undersides glow with natural snow bounce)
-    //   • Orbital vacuum (sp=1): 0.34 (deep crisp contrast + glistening solar-array specular sheen!)
+    // Hard Sci-Fi IBL Control:
+    //   • Everest mountain (sp=0): 1.00 (natural alpine snow bounce)
+    //   • Orbital vacuum (sp=1): 0.24 (true NASA shadow depth; coverglass & MLI still glint cleanly!)
     const baseEnvInt = 1.0 * (1.0 - gp) + 0.58 * gp;
-    scene.environmentIntensity = (baseEnvInt * (1.0 - sp) + 0.34 * sp) * (1.0 - dk * 0.35);
+    scene.environmentIntensity = (baseEnvInt * (1.0 - sp) + 0.24 * sp) * (1.0 - dk * 0.35);
 
     renderer.toneMappingExposure = 1.0 * (1.0 - sp) + 0.94 * sp - gp * 0.03;
   }
