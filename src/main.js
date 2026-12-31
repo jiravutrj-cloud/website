@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-0855${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-0900${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -496,6 +496,16 @@ async function bootOrganCloudEngine() {
   let diamondMod;
   let audioMod;
 
+  const importTagged = async (relPath) => {
+    const fullPath = `${relPath}${MODULE_CACHE_VER}`;
+    try {
+      return await import(fullPath);
+    } catch (e) {
+      const m = (e && (e.message || String(e))) || 'Import failed';
+      throw new Error(`${fullPath} -> ${m}`);
+    }
+  };
+
   try {
     [
       rendererMod,
@@ -506,13 +516,13 @@ async function bootOrganCloudEngine() {
       diamondMod,
       audioMod
     ] = await Promise.all([
-      import(`./engine/renderer.js${MODULE_CACHE_VER}`),
-      import(`./engine/cameraDirector.js${MODULE_CACHE_VER}`),
-      import(`./world/droneAero.js${MODULE_CACHE_VER}`),
-      import(`./world/everestWorld.js${MODULE_CACHE_VER}`),
-      import(`./world/spaceDataCenter.js${MODULE_CACHE_VER}`),
-      import(`./world/diamondPortal.js${MODULE_CACHE_VER}`),
-      import(`./audio/keynoteAudio.js${MODULE_CACHE_VER}`)
+      importTagged('./engine/renderer.js'),
+      importTagged('./engine/cameraDirector.js'),
+      importTagged('./world/droneAero.js'),
+      importTagged('./world/everestWorld.js'),
+      importTagged('./world/spaceDataCenter.js'),
+      importTagged('./world/diamondPortal.js'),
+      importTagged('./audio/keynoteAudio.js')
     ]);
   } catch (importErr) {
     reportFatalToBoundary('import:modules', importErr);
