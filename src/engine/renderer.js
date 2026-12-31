@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:65 (?v=20261231-1605 — Verified Clean Standalone with
- *           Repaired precompileObjectAsync try/catch/finally & Zero Compile Stutter)
+ * Build   : BUILD 20:67 (?v=20261231-2055 — Restores Crisp Orbital Solar Panel
+ *           Specular Sheen & Selective HDR Glint Threshold Balance)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + Extended HDR/P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
@@ -596,22 +596,22 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
   renderer.setSize(width, height);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  if (renderer.shadowMap) {
-    renderer.shadowMap.enabled = false;
-  }
+    // Fill light preserves cool shadow dimension on 1989 paper & crisp Earthshine bounce in orbit
+    fillLight.color
+      .copy(cFillDay)
+      .lerp(cFillGolden, gp)
+      .lerp(cFillSpace, sp)
+      .lerp(cFillAurora, aur * 0.75);
+    const baseFillInt = 0.36 * (1.0 - gp) + 0.46 * gp;
+    fillLight.intensity = baseFillInt * (1.0 - sp) + 0.26 * sp + aur * 0.42;
 
-  hostEl.innerHTML = '';
-  hostEl.appendChild(renderer.domElement);
+    // Balanced Hard Sci-Fi IBL Control:
+    //   • Everest mountain (sp=0): 1.00 (satellite undersides glow with natural snow bounce)
+    //   • Orbital vacuum (sp=1): 0.34 (deep crisp contrast + glistening solar-array specular sheen!)
+    const baseEnvInt = 1.0 * (1.0 - gp) + 0.58 * gp;
+    scene.environmentIntensity = (baseEnvInt * (1.0 - sp) + 0.34 * sp) * (1.0 - dk * 0.35);
 
-  // Hook WebGPU Device Lost listener cleanly
-  if (isWebGPU && renderer.backend && renderer.backend.device && renderer.backend.device.lost) {
-    renderer.backend.device.lost.then((lossInfo) => {
-      if (lossInfo && lossInfo.reason !== 'destroyed' && typeof onDeviceLost === 'function') {
-        onDeviceLost(lossInfo);
-      }
-    });
+    renderer.toneMappingExposure = 1.0 * (1.0 - sp) + 0.94 * sp - gp * 0.03;
   }
 
   // --------------------------------------------------------------------------
@@ -955,7 +955,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
     if (bloomPass) {
       if (bloomPass.threshold && typeof bloomPass.threshold.value === 'number') {
-        bloomPass.threshold.value = 1.30 + sp * 0.20;
+        bloomPass.threshold.value = 1.24 + sp * 0.12;
       }
       if (bloomPass.strength && typeof bloomPass.strength.value === 'number') {
         bloomPass.strength.value = (activeSpec.bloomStrength || 0.54) + sp * 0.08;
