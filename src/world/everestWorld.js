@@ -6,15 +6,18 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Complete Full)
- * Build   : BUILD 20:53 (?v=20261231-0850 — Cinematic Golden-Hour Backlit &
- *           Directional Mie Scattering strictly for 1989 Paper Airplane Prologue;
- *           Authoritative Everest DEM & 2027 Scenes Remain 100% Untouched!)
+ * Build   : BUILD 20:61 (?v=20261231-1500 — Production SOTA 2026–2027 World:
+ *           Physically-Based Hillaire Rayleigh/Mie/Ozone Sky & Aerial
+ *           Perspective, Dual-LOD Macro Himalaya 70–100 km Real DEM Ring
+ *           (z=10 AWS Terrarium + Esri Imagery) & Baked Directional Terrain
+ *           Self-Shadow + Cavity AO with Zero GPU Shadow-Map Overhead!)
  * ============================================================================
  */
 
 import * as THREE from 'three/webgpu';
 import {
   uniform,
+  attribute,
   uv,
   texture,
   positionLocal,
@@ -405,6 +408,133 @@ function loadEverestSatelliteAndDemAsync(targetSatTex, uSatBlend, onDemReady) {
   return Promise.allSettled([satPromise, demPromise]);
 }
 
+/**
+ * Streams Regional Macro-Himalaya (z=10, ~70x70 km centered on Mount Everest,
+ * Lhotse, Nuptse, Changtse & Rongbuk Glacier) from AWS Terrarium DEM + Esri Imagery
+ * asynchronously in the background without ever blocking initial 3-second boot!
+ */
+function loadMacroHimalayaSatelliteAndDemAsync(targetSatTex, uSatBlend, onDemReady) {
+  const z = 10;
+  const x0 = 758;
+  const y0 = 427;
+
+  const satPromise = new Promise((resolve) => {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 512;
+      cv.height = 512;
+      const ctx = cv.getContext('2d');
+      let loaded = 0;
+      let settled = 0;
+      let done = false;
+
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (loaded >= 2) {
+          targetSatTex.image = cv;
+          targetSatTex.needsUpdate = true;
+          uSatBlend.value = 0.58;
+        }
+        resolve(loaded >= 2);
+      };
+
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              ctx.drawImage(img, dx * 256, dy * 256, 256, 256);
+              loaded += 1;
+            } catch (_) {}
+            settled += 1;
+            if (settled === 4) finish();
+          };
+          img.onerror = () => {
+            settled += 1;
+            if (settled === 4) finish();
+          };
+          img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y0 + dy}/${x0 + dx}`;
+        }
+      }
+      setTimeout(finish, 6000);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+
+  const demPromise = new Promise((resolve) => {
+    try {
+      const DEM_SIZE = 128;
+      const cv = document.createElement('canvas');
+      cv.width = DEM_SIZE;
+      cv.height = DEM_SIZE;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      let loaded = 0;
+      let settled = 0;
+      let done = false;
+
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (loaded >= 2) {
+          try {
+            const raw = ctx.getImageData(0, 0, DEM_SIZE, DEM_SIZE).data;
+            const elev = new Float32Array(DEM_SIZE * DEM_SIZE);
+            let minH = Infinity;
+            let maxH = -Infinity;
+            for (let i = 0; i < elev.length; i++) {
+              const idx = i * 4;
+              const h = raw[idx] * 256.0 + raw[idx + 1] + raw[idx + 2] / 256.0 - 32768.0;
+              const safeH = Number.isFinite(h) && h > 1000 && h < 9200 ? h : 5400.0;
+              elev[i] = safeH;
+              if (safeH < minH) minH = safeH;
+              if (safeH > maxH) maxH = safeH;
+            }
+            const span = Math.max(500.0, maxH - minH);
+            const norm = new Float32Array(DEM_SIZE * DEM_SIZE);
+            for (let i = 0; i < elev.length; i++) {
+              norm[i] = clamp01((elev[i] - minH) / span);
+            }
+            if (typeof onDemReady === 'function') {
+              onDemReady(norm, DEM_SIZE);
+            }
+            resolve(true);
+            return;
+          } catch (_) {}
+        }
+        resolve(false);
+      };
+
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              ctx.drawImage(img, dx * 64, dy * 64, 64, 64);
+              loaded += 1;
+            } catch (_) {}
+            settled += 1;
+            if (settled === 4) finish();
+          };
+          img.onerror = () => {
+            settled += 1;
+            if (settled === 4) finish();
+          };
+          img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x0 + dx}/${y0 + dy}.png`;
+        }
+      }
+      setTimeout(finish, 6000);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+
+  return Promise.allSettled([satPromise, demPromise]);
+}
+
 function sampleDemBilinear(demGrid, demSize, uIn, vIn) {
   const u = clamp01(uIn) * (demSize - 1);
   const v = clamp01(vIn) * (demSize - 1);
@@ -426,9 +556,136 @@ function sampleDemBilinear(demGrid, demSize, uIn, vIn) {
 }
 
 /**
- * IMAX 70mm Sculpted Mount Everest Range:
- *   • ECO only: 96x96 desktop / 72x72 mobile + 1-tap detailTex + skipped specular pow
- *   • HIGH & ULTRA: 100% untouched 224x224 desktop / 128x128 mobile + dual-tap detail
+ * Computes fast single-pass Directional Mountain Self-Shadowing & Glacial Cavity AO
+ * across the Everest heightfield (runs once on boot & DEM hydration — ZERO runtime
+ * GPU shadow-map overhead while carving realistic Himalayan ridge shadows!).
+ */
+function computeGridTerrainSelfShadow(posAttr, seg, sizeWorld, sunDir, outAttr) {
+  const cols = seg + 1;
+  const cellSize = sizeWorld / Math.max(1, seg);
+  const horizLen = Math.hypot(sunDir.x, sunDir.z) || 1.0;
+  const stepX = (sunDir.x / horizLen) * 1.45;
+  const stepZ = (sunDir.z / horizLen) * 1.45;
+  const slopePerStep = (sunDir.y / horizLen) * cellSize * 1.45;
+
+  const arr = outAttr.array;
+  for (let iz = 0; iz <= seg; iz++) {
+    for (let ix = 0; ix <= seg; ix++) {
+      const idx = iz * cols + ix;
+      const h0 = posAttr.getY(idx);
+
+      // 1. Directional horizon march along UNIFIED_SUN_DIR (6 steps -> real peak shadows!)
+      let occ = 0.0;
+      for (let st = 1; st <= 6; st++) {
+        const sx = Math.min(seg, Math.max(0, Math.round(ix + stepX * st)));
+        const sz = Math.min(seg, Math.max(0, Math.round(iz + stepZ * st)));
+        const hs = posAttr.getY(sz * cols + sx);
+        const rayH = h0 + slopePerStep * st + 0.55;
+        if (hs > rayH) {
+          occ = Math.max(occ, clamp01((hs - rayH) / 7.5));
+        }
+      }
+      const sunVis = 1.0 - occ * 0.62;
+
+      // 2. Local valley concavity -> glacial crevice Cavity AO (darkens troughs, lifts ridges)
+      const xm = Math.max(0, ix - 1);
+      const xp = Math.min(seg, ix + 1);
+      const zm = Math.max(0, iz - 1);
+      const zp = Math.min(seg, iz + 1);
+      const avgNbr =
+        (posAttr.getY(iz * cols + xm) +
+          posAttr.getY(iz * cols + xp) +
+          posAttr.getY(zm * cols + ix) +
+          posAttr.getY(zp * cols + ix)) *
+        0.25;
+      const cavityAo = clamp01(0.84 + (h0 - avgNbr) * 0.085);
+
+      arr[idx * 2] = sunVis;
+      arr[idx * 2 + 1] = cavityAo;
+    }
+  }
+  outAttr.needsUpdate = true;
+}
+
+/**
+ * Shared Hillaire-Inspired Physically-Based Sky Scattering Evaluator (TSL):
+ *   • Combines wavelength-dependent Rayleigh airmass scattering, Henyey–Greenstein
+ *     Mie forward solar aureole & Stratospheric Chappuis Ozone tinting with the
+ *     scene's authoritative altitude/prologue palette so Terrain Horizon Dissolve
+ *     and Sky Dome match to the exact sub-pixel with ZERO horizon seam!
+ */
+function evalHillairePhysicalSkyTsl({
+  rayDir,
+  uZenithCol,
+  uHorizonCol,
+  uNadirCol,
+  uSunGlowStr,
+  uGoldenMix,
+  uCamAltKm
+}) {
+  const y = rayDir.y;
+  const upperT = pow(smoothstep(-0.08, 0.92, y), float(0.78));
+  const lowerT = pow(smoothstep(-0.04, 0.88, y.negate()), float(0.85));
+  const baseSky = mix(mix(uHorizonCol, uZenithCol, upperT), uNadirCol, lowerT);
+
+  const sunDayVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
+  const sunGoldVec = vec3(
+    GOLDEN_PROLOGUE_SUN_DIR.x,
+    GOLDEN_PROLOGUE_SUN_DIR.y,
+    GOLDEN_PROLOGUE_SUN_DIR.z
+  );
+  const sunVec = normalize(mix(sunDayVec, sunGoldVec, uGoldenMix));
+  const sunDot = max(float(0.0), dot(rayDir, sunVec));
+
+  // Exponential atmospheric density falloff with true altitude (Everest 8.8 km -> Space 140+ km)
+  const altDensity = exp(max(float(0.0), uCamAltKm).negate().div(float(16.5)));
+  const rayleighWeight = clamp(altDensity.mul(uSunGlowStr), 0.0, 1.0);
+
+  // Physical Rayleigh optical airmass along view ray (thin crisp zenith -> luminous alpine limb)
+  const muUp = clamp(y, 0.0, 1.0);
+  const airmass = float(1.0).div(muUp.add(float(0.14)));
+  const rayleighBand = exp(airmass.mul(-0.18)).mul(tslRevSmoothEverest(float(-0.18), float(0.06), y.negate()));
+  const chappuisOzone = smoothstep(float(14.0), float(46.0), uCamAltKm)
+    .mul(tslRevSmoothEverest(float(46.0), float(92.0), uCamAltKm))
+    .mul(pow(max(float(0.0001), muUp), float(0.65)));
+
+  // Henyey–Greenstein Mie forward-scattering solar aureole (crisp silver-blue day / warm gold 1989)
+  const gMie = mix(float(0.76), float(0.83), uGoldenMix);
+  const gSq = gMie.mul(gMie);
+  const hgDenom = max(float(0.035), float(1.0).add(gSq).sub(gMie.mul(2.0).mul(sunDot)));
+  const mieHG = float(1.0).sub(gSq).div(pow(hgDenom, float(1.5)).mul(12.566));
+  const mieSoft = clamp(mieHG.mul(0.095), 0.0, 0.92);
+
+  const dayHalo = pow(sunDot, float(18.0)).mul(0.24).add(pow(sunDot, float(180.0)).mul(0.54)).add(mieSoft.mul(0.32));
+  const goldHalo = pow(sunDot, float(6.5))
+    .mul(0.32)
+    .add(pow(sunDot, float(26.0)).mul(0.58))
+    .add(pow(sunDot, float(180.0)).mul(1.42))
+    .add(mieSoft.mul(0.42));
+
+  const rayleighScatterTint = mix(
+    vec3(0.04, 0.14, 0.30),
+    vec3(0.14, 0.10, 0.05),
+    uGoldenMix
+  ).mul(rayleighBand.mul(rayleighWeight).mul(0.32));
+
+  const ozoneTint = vec3(0.02, 0.08, 0.24).mul(chappuisOzone.mul(0.45));
+  const haloColDay = vec3(1.0, 0.95, 0.87).mul(dayHalo);
+  const haloColGold = vec3(1.14, 0.96, 0.68).mul(goldHalo);
+
+  return baseSky
+    .add(rayleighScatterTint)
+    .add(ozoneTint)
+    .add(mix(haloColDay, haloColGold, uGoldenMix).mul(uSunGlowStr));
+}
+
+/**
+ * Dual-LOD Real DEM Mount Everest & Macro Himalaya 70–100 km Ring:
+ *   • Inner Hero Peak (680m x 680m, z=12 AWS Terrarium + Esri): full summit &
+ *     OGS terrace fidelity + Directional Self-Shadow & Cavity AO
+ *   • Outer Macro Himalaya Ring (r = 248m -> 820m, z=10 AWS Terrarium + Esri):
+ *     sweeping 360° Lhotse / Nuptse / Changtse / Rongbuk peaks dissolving smoothly
+ *     into Hillaire Rayleigh/Mie Aerial Perspective inside the 960m Sky Dome!
  */
 function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false) {
   const seg = isEco ? (isMobile ? 72 : 96) : isMobile ? 128 : 224;
@@ -440,6 +697,11 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
 
   const pos = geo.attributes.position;
   const uvAttr = geo.attributes.uv;
+  const shadowAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+  for (let i = 0; i < pos.count; i++) {
+    shadowAttr.setXY(i, 1.0, 1.0);
+  }
+  geo.setAttribute('aTerrainShadow', shadowAttr);
 
   function applyMassifElevations(demGrid = null, demSize = 0) {
     for (let i = 0; i < pos.count; i++) {
@@ -523,6 +785,9 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
     }
     pos.needsUpdate = true;
     geo.computeVertexNormals();
+    if (!isEco) {
+      computeGridTerrainSelfShadow(pos, seg, SIZE, UNIFIED_SUN_DIR, shadowAttr);
+    }
   }
 
   applyMassifElevations(null, 0);
@@ -548,11 +813,16 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
   const uSkyZenith = (skyUniforms && skyUniforms.uZenithCol) || uHazeCol;
   const uSkyHorizon = (skyUniforms && skyUniforms.uHorizonCol) || uHazeCol;
   const uSkyNadir = (skyUniforms && skyUniforms.uNadirCol) || uHazeCol;
+  const uSkySunGlow = (skyUniforms && skyUniforms.uSunGlowStr) || uniform(0.65);
+  const uCamAltKm = (skyUniforms && skyUniforms.uCamAltKm) || uniform(8.8);
 
   let mat;
   try {
     const pUv = uv();
     const N = normalize(normalWorld);
+    const terrSh = attribute('aTerrainShadow', 'vec2');
+    const selfSunVis = terrSh.x;
+    const cavityAo = terrSh.y;
     const sunDayVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
     const sunGoldVec = vec3(
       GOLDEN_PROLOGUE_SUN_DIR.x,
@@ -610,15 +880,18 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
     const satContrasted = mix(baseAlbedo, satRgb.mul(float(0.84).add(ridgeTex.mul(0.26))), uSatBlend.mul(0.42));
     const albedo = mix(satContrasted, sunlitSnow, snowMask.mul(0.36));
 
-    // Daylight vs Golden-Hour Backlit Lighting & Clean Shadow Chiaroscuro
-    const sunColDay = vec3(1.10, 1.03, 0.95).mul(ndl.mul(0.92));
+    // Daylight vs Golden-Hour Backlit Lighting + Baked Directional Self-Shadow & Cavity AO
+    const effectiveSun = ndl.mul(mix(selfSunVis, float(1.0), uGoldenMix.mul(0.55)));
+    const sunColDay = vec3(1.12, 1.04, 0.96).mul(effectiveSun.mul(0.95));
     const sunColGold = vec3(1.36, 1.16, 0.86).mul(ndl.mul(1.08));
     const sunCol = mix(sunColDay, sunColGold, uGoldenMix);
 
-    const skyAmbDay = mix(vec3(0.26, 0.40, 0.62), vec3(0.56, 0.71, 0.88), wrapDiff)
-      .mul(float(0.38).add(microAo.mul(0.28)));
+    const skyAmbDay = mix(vec3(0.24, 0.39, 0.63), vec3(0.56, 0.72, 0.90), wrapDiff)
+      .mul(float(0.36).add(microAo.mul(0.26)))
+      .mul(mix(float(0.76), float(1.04), cavityAo));
     const skyAmbGold = mix(vec3(0.055, 0.085, 0.135), vec3(0.28, 0.35, 0.46), wrapDiff)
-      .mul(float(0.30).add(microAo.mul(0.24)));
+      .mul(float(0.30).add(microAo.mul(0.24)))
+      .mul(mix(float(0.78), float(1.04), cavityAo));
     const skyAmb = mix(skyAmbDay, skyAmbGold, uGoldenMix);
 
     const rayDir = normalize(positionWorld.sub(cameraPosition));
@@ -646,15 +919,26 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
         .add(vec3(0.75, 0.84, 0.95).mul(rockRim));
     }
 
-    const skyUpperT = pow(smoothstep(-0.08, 0.92, rayDir.y), float(0.78));
-    const skyLowerT = pow(smoothstep(-0.04, 0.88, rayDir.y.negate()), float(0.85));
-    const exactSkyCol = mix(mix(uSkyHorizon, uSkyZenith, skyUpperT), uSkyNadir, skyLowerT);
+    const exactSkyCol = evalHillairePhysicalSkyTsl({
+      rayDir,
+      uZenithCol: uSkyZenith,
+      uHorizonCol: uSkyHorizon,
+      uNadirCol: uSkyNadir,
+      uSunGlowStr: uSkySunGlow,
+      uGoldenMix,
+      uCamAltKm
+    });
 
-    // Directional Mie Scattering Atmospheric Haze in 1989 (Cool Slate-Blue Left -> Warm Cream-Gold Right)
+    // Physically-Based Rayleigh + Mie Aerial Perspective (Cool Azure Shadow Haze -> Warm Alpenglow Sunward)
     const camDist = length(cameraPosition.sub(positionWorld));
     const miePhase = pow(sunAlign, float(4.2));
+    const dayRayleighHaze = mix(
+      uHazeCol.mul(vec3(0.94, 0.98, 1.05)),
+      uHazeCol.mul(vec3(1.06, 1.02, 0.96)),
+      pow(sunAlign, float(2.6))
+    );
     const goldDirHaze = mix(vec3(0.44, 0.54, 0.68), vec3(1.12, 0.96, 0.72), miePhase);
-    const activeHazeCol = mix(uHazeCol, goldDirHaze, uGoldenMix);
+    const activeHazeCol = mix(dayRayleighHaze, goldDirHaze, uGoldenMix);
     const valleyMistLift = tslRevSmoothEverest(float(-4.0), float(24.0), positionWorld.y)
       .mul(0.16)
       .mul(uGoldenMix);
@@ -667,14 +951,14 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
     );
 
     const localRad = length(vec2(positionLocal.x, positionLocal.z));
-    const edgeDissolve = smoothstep(165.0, 315.0, localRad);
+    const edgeDissolve = smoothstep(185.0, 320.0, localRad);
     const totalDissolve = clamp(max(edgeDissolve, float(1.0).sub(uTerrainFade)), 0.0, 1.0);
 
     litCol = mix(litCol, activeHazeCol, distFog);
     litCol = mix(litCol, exactSkyCol, totalDissolve);
 
     mat = new THREE.MeshBasicNodeMaterial({ fog: false });
-    mat.colorNode = clamp(litCol, vec3(0.0), mix(vec3(1.06), vec3(1.24), uGoldenMix));
+    mat.colorNode = clamp(litCol, vec3(0.0), mix(vec3(1.08), vec3(1.24), uGoldenMix));
   } catch (_) {
     mat = new THREE.MeshStandardMaterial({
       color: 0xe6eff8,
@@ -687,12 +971,202 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
   mesh.position.set(0, 0, CENTER_Z);
   mesh.frustumCulled = false;
 
+  // --------------------------------------------------------------------------
+  // DUAL-LOD OUTER MACRO HIMALAYA RING (70–100 km REAL DEM: LHOTSE / NUPTSE /
+  // CHANGTSE / RONGBUK HORIZON — ZERO INTERFERENCE WITH INNER HERO PEAK!)
+  // --------------------------------------------------------------------------
+  let macroMesh = null;
+  let macroGeo = null;
+  let macroMat = null;
+  let macroSatTex = null;
+
+  if (!isEco) {
+    const radSegs = isMobile ? 48 : 72;
+    const ringSegs = isMobile ? 12 : 18;
+    const INNER_R = 248.0;
+    const OUTER_R = 820.0;
+    const colsM = radSegs + 1;
+    const rowsM = ringSegs + 1;
+
+    const mPosArr = new Float32Array(colsM * rowsM * 3);
+    const mUvArr = new Float32Array(colsM * rowsM * 2);
+    const mIdxArr = [];
+
+    for (let ir = 0; ir <= ringSegs; ir++) {
+      const rf = ir / ringSegs;
+      // Non-linear radial distribution puts more rings near the inner horizon for crisp silhouettes
+      const rad = INNER_R + Math.pow(rf, 1.18) * (OUTER_R - INNER_R);
+      for (let ic = 0; ic <= radSegs; ic++) {
+        const af = ic / radSegs;
+        const ang = af * Math.PI * 2.0;
+        const lx = Math.cos(ang) * rad;
+        const lz = Math.sin(ang) * rad;
+        const vIdx = ir * colsM + ic;
+        mPosArr[vIdx * 3] = lx;
+        mPosArr[vIdx * 3 + 1] = -24.0;
+        mPosArr[vIdx * 3 + 2] = lz;
+        // Map [-OUTER_R..+OUTER_R] cleanly onto [0..1] for z=10 AWS DEM & Esri Imagery
+        mUvArr[vIdx * 2] = clamp01(0.5 + lx / (OUTER_R * 2.0));
+        mUvArr[vIdx * 2 + 1] = clamp01(0.5 - lz / (OUTER_R * 2.0));
+      }
+    }
+
+    for (let ir = 0; ir < ringSegs; ir++) {
+      for (let ic = 0; ic < radSegs; ic++) {
+        const a = ir * colsM + ic;
+        const b = (ir + 1) * colsM + ic;
+        const d = (ir + 1) * colsM + (ic + 1);
+        const e = ir * colsM + (ic + 1);
+        mIdxArr.push(a, e, b, b, e, d);
+      }
+    }
+
+    macroGeo = new THREE.BufferGeometry();
+    macroGeo.setAttribute('position', new THREE.BufferAttribute(mPosArr, 3));
+    macroGeo.setAttribute('uv', new THREE.BufferAttribute(mUvArr, 2));
+    macroGeo.setIndex(mIdxArr);
+
+    const macroPosAttr = macroGeo.attributes.position;
+    const macroUvAttr = macroGeo.attributes.uv;
+
+    function applyMacroHimalayaElevations(demGrid = null, demSize = 0) {
+      for (let i = 0; i < macroPosAttr.count; i++) {
+        const lx = macroPosAttr.getX(i);
+        const lz = macroPosAttr.getZ(i);
+        const rad = Math.hypot(lx, lz);
+        const u = macroUvAttr.getX(i);
+        const v = 1.0 - macroUvAttr.getY(i);
+
+        // Smooth rise out from beneath Hero Massif skirt (248..355m) & dissolve toward outer edge (650..820m)
+        const innerRise = smoother01((rad - INNER_R) / 115.0);
+        const outerDrop = 1.0 - smoother01((rad - 640.0) / 180.0);
+        const ringEnv = innerRise * outerDrop;
+
+        const r1 = 1.0 - Math.abs(fbm2D(lx * 0.0055 + 1.8, (lz + CENTER_Z) * 0.0055 - 2.2, 4) * 2.0 - 1.0);
+        const r2 = 1.0 - Math.abs(fbm2D(lx * 0.013 - 3.1, (lz + CENTER_Z) * 0.013 + 4.4, 3) * 2.0 - 1.0);
+        const procPeak = -16.0 + Math.pow(clamp01(r1), 1.95) * 68.0 + Math.pow(clamp01(r2), 2.1) * 26.0;
+
+        let elev = procPeak;
+        if (demGrid && demSize > 0) {
+          const demNorm = sampleDemBilinear(demGrid, demSize, u, v);
+          const demPeak = -18.0 + Math.pow(demNorm, 1.15) * 96.0;
+          elev = demPeak * 0.72 + procPeak * 0.28 + Math.pow(clamp01(r2), 2.0) * 9.0;
+        }
+
+        const y = -26.0 * (1.0 - ringEnv) + elev * ringEnv;
+        macroPosAttr.setY(i, y);
+      }
+      macroPosAttr.needsUpdate = true;
+      macroGeo.computeVertexNormals();
+    }
+
+    applyMacroHimalayaElevations(null, 0);
+
+    const macroSatCv = document.createElement('canvas');
+    macroSatCv.width = 4;
+    macroSatCv.height = 4;
+    const msCtx = macroSatCv.getContext('2d');
+    msCtx.fillStyle = '#c8daee';
+    msCtx.fillRect(0, 0, 4, 4);
+    macroSatTex = new THREE.CanvasTexture(macroSatCv);
+    macroSatTex.colorSpace = THREE.SRGBColorSpace;
+    macroSatTex.wrapS = THREE.ClampToEdgeWrapping;
+    macroSatTex.wrapT = THREE.ClampToEdgeWrapping;
+    macroSatTex.needsUpdate = true;
+    const uMacroSatBlend = uniform(0.0);
+
+    try {
+      const mUv = uv();
+      const N = normalize(normalWorld);
+      const sunDayVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
+      const sunGoldVec = vec3(
+        GOLDEN_PROLOGUE_SUN_DIR.x,
+        GOLDEN_PROLOGUE_SUN_DIR.y,
+        GOLDEN_PROLOGUE_SUN_DIR.z
+      );
+      const L = normalize(mix(sunDayVec, sunGoldVec, uGoldenMix));
+
+      const dMacro = texture(detailTex, mUv.mul(26.0));
+      const snowMetric = clamp(N.y, 0.0, 1.0)
+        .add(dMacro.r.sub(0.5).mul(0.16))
+        .add(smoothstep(10.0, 62.0, positionWorld.y).mul(0.14));
+      const snowMask = clamp(smoothstep(0.70, 0.86, snowMetric), 0.0, 1.0);
+
+      const ndl = max(float(0.0), dot(N, L));
+      const wrapDiff = clamp(dot(N, L).mul(0.65).add(0.35), 0.0, 1.0);
+      const rockBase = mix(vec3(0.09, 0.125, 0.185), vec3(0.24, 0.29, 0.36), dMacro.g);
+      const snowBase = mix(vec3(0.92, 0.96, 1.0), vec3(1.04, 0.96, 0.84), uGoldenMix.mul(ndl));
+      let alb = mix(rockBase, snowBase, snowMask);
+      const mSatRgb = texture(macroSatTex, mUv).rgb;
+      alb = mix(alb, mSatRgb.mul(float(0.88).add(dMacro.r.mul(0.20))), uMacroSatBlend.mul(0.45));
+
+      const sunCol = mix(vec3(1.10, 1.03, 0.95), vec3(1.38, 1.14, 0.82), uGoldenMix).mul(ndl.mul(0.96));
+      const skyAmb = mix(
+        mix(vec3(0.26, 0.42, 0.66), vec3(0.54, 0.70, 0.88), wrapDiff),
+        mix(vec3(0.06, 0.09, 0.15), vec3(0.26, 0.34, 0.46), wrapDiff),
+        uGoldenMix
+      ).mul(0.50);
+
+      const rayDir = normalize(positionWorld.sub(cameraPosition));
+      const sunAlign = max(float(0.0), dot(rayDir, L));
+      const exactSkyCol = evalHillairePhysicalSkyTsl({
+        rayDir,
+        uZenithCol: uSkyZenith,
+        uHorizonCol: uSkyHorizon,
+        uNadirCol: uSkyNadir,
+        uSunGlowStr: uSkySunGlow,
+        uGoldenMix,
+        uCamAltKm
+      });
+
+      // Hillaire Distant Mountain Aerial Perspective (crisp blue-violet depth + Alpenglow horizon)
+      const camDist = length(cameraPosition.sub(positionWorld));
+      const aerialT = clamp(
+        smoothstep(180.0, 740.0, camDist).mul(float(0.62).add(uHazeStrength.mul(0.32))),
+        0.0,
+        0.92
+      );
+      const aerialCol = mix(
+        mix(uHazeCol.mul(vec3(0.86, 0.94, 1.08)), exactSkyCol, float(0.45)),
+        mix(vec3(0.44, 0.54, 0.68), vec3(1.12, 0.95, 0.70), pow(sunAlign, float(3.8))),
+        uGoldenMix
+      );
+
+      let litMacro = alb.mul(sunCol.add(skyAmb));
+      litMacro = mix(litMacro, aerialCol, aerialT);
+
+      const mRad = length(vec2(positionLocal.x, positionLocal.z));
+      const outerDissolve = smoothstep(580.0, 810.0, mRad);
+      const totalMacroFade = clamp(max(outerDissolve, float(1.0).sub(uTerrainFade)), 0.0, 1.0);
+      litMacro = mix(litMacro, exactSkyCol, totalMacroFade);
+
+      macroMat = new THREE.MeshBasicNodeMaterial({ fog: false });
+      macroMat.colorNode = clamp(litMacro, vec3(0.0), mix(vec3(1.08), vec3(1.24), uGoldenMix));
+    } catch (_) {
+      macroMat = new THREE.MeshStandardMaterial({
+        color: 0xcbdcf0,
+        roughness: 0.90,
+        metalness: 0.02
+      });
+    }
+
+    macroMesh = new THREE.Mesh(macroGeo, macroMat);
+    macroMesh.position.set(0, 0, CENTER_Z);
+    macroMesh.frustumCulled = false;
+
+    // Non-blocking regional DEM hydration in background
+    loadMacroHimalayaSatelliteAndDemAsync(macroSatTex, uMacroSatBlend, (demGrid, demSize) => {
+      applyMacroHimalayaElevations(demGrid, demSize);
+    });
+  }
+
   const readyPromise = loadEverestSatelliteAndDemAsync(satTex, uSatBlend, (demGrid, demSize) => {
     applyMassifElevations(demGrid, demSize);
   });
 
   return {
     mesh,
+    macroMesh,
     uHazeCol,
     uHazeStrength,
     uTerrainFade,
@@ -703,184 +1177,15 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
       mat.dispose();
       detailTex.dispose();
       satTex.dispose();
+      if (macroGeo) macroGeo.dispose();
+      if (macroMat) macroMat.dispose();
+      if (macroSatTex) macroSatTex.dispose();
     }
   };
 }
 
 // ============================================================================
-// 5. 1989 ORIGAMI PAPER AIRPLANE BUILDER (MUSEUM-GRADE SUNLIT CLASSIC DART)
-// ============================================================================
-function createOrigamiPaperAirplane() {
-  const group = new THREE.Group();
-  group.visible = false;
-  group.scale.setScalar(0.0001);
-
-  const verts = new Float32Array([
-     0.00,  0.03,  1.86,  -0.11,  0.01, -1.06,  -0.88,  0.17, -1.16,
-     0.00,  0.03,  1.86,   0.88,  0.17, -1.16,   0.11,  0.01, -1.06,
-    -0.52,  0.10,  0.08,  -0.88,  0.17, -1.16,  -0.96,  0.27, -1.18,
-     0.52,  0.10,  0.08,   0.96,  0.27, -1.18,   0.88,  0.17, -1.16,
-     0.00,  0.03,  1.86,   0.00, -0.05, -0.96,  -0.11,  0.01, -1.06,
-     0.00,  0.03,  1.86,   0.11,  0.01, -1.06,   0.00, -0.05, -0.96,
-     0.00,  0.03,  1.86,  -0.01, -0.26, -0.84,  -0.11,  0.01, -1.06,
-     0.00,  0.03,  1.86,   0.11,  0.01, -1.06,   0.01, -0.26, -0.84,
-     0.00,  0.025, 1.85,  -0.46,  0.085, -0.42,  -0.12,  0.005, -0.68,
-     0.00,  0.025, 1.85,   0.12,  0.005, -0.68,   0.46,  0.085, -0.42
-  ]);
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
-  geo.computeVertexNormals();
-
-  const paperMat = new THREE.MeshStandardMaterial({
-    color: 0xfffdf8,
-    emissive: 0xcbe4f8,
-    emissiveIntensity: 0.16,
-    roughness: 0.56,
-    metalness: 0.02,
-    side: THREE.DoubleSide,
-    flatShading: true
-  });
-  const mesh = new THREE.Mesh(geo, paperMat);
-  mesh.castShadow = false;
-  mesh.receiveShadow = false;
-  group.add(mesh);
-
-  const edgeMat = new THREE.LineBasicMaterial({
-    color: 0x64748b,
-    transparent: true,
-    opacity: 0.36
-  });
-  const creaseEdges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 6), edgeMat);
-  group.add(creaseEdges);
-
-  return { group, geo, paperMat, edgeMat };
-}
-
-// ============================================================================
-// 6. ZERO-STUTTER HIMALAYAN SNOWFLAKES & BLIZZARD STREAK SYSTEM
-// ============================================================================
-function buildSnowAndBlizzardSystem(glowTex, isMobile = false, isEco = false) {
-  const group = new THREE.Group();
-  group.visible = false;
-
-  const flakeCount = isEco ? 60 : isMobile ? 110 : 220;
-  const flakeGeo = new THREE.PlaneGeometry(0.32, 0.32);
-  const flakeMat = new THREE.MeshBasicMaterial({
-    map: glowTex,
-    color: 0xf0f9ff,
-    transparent: true,
-    opacity: 0.76,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false
-  });
-  const flakeInst = new THREE.InstancedMesh(flakeGeo, flakeMat, flakeCount);
-  flakeInst.frustumCulled = false;
-  group.add(flakeInst);
-
-  const streakCount = isEco ? 24 : isMobile ? 42 : 84;
-  const streakGeo = new THREE.PlaneGeometry(1.45, 0.055);
-  streakGeo.rotateZ(0.20);
-  const streakMat = new THREE.MeshBasicMaterial({
-    map: glowTex,
-    color: 0xe6f4ff,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    fog: false
-  });
-  const streakInst = new THREE.InstancedMesh(streakGeo, streakMat, streakCount);
-  streakInst.frustumCulled = false;
-  group.add(streakInst);
-
-  const flakeSeeds = [];
-  for (let i = 0; i < flakeCount; i++) {
-    flakeSeeds.push({
-      ox: (hash2D(i, 1.3) - 0.5) * 34.0,
-      oy: (hash2D(i, 2.7) - 0.5) * 18.0,
-      oz: (hash2D(i, 4.1) - 0.5) * 30.0,
-      spdY: 0.9 + hash2D(i, 5.9) * 1.6,
-      driftX: 0.6 + hash2D(i, 7.3) * 1.4,
-      sc: 0.45 + hash2D(i, 8.9) * 1.15,
-      phase: hash2D(i, 9.7) * Math.PI * 2.0
-    });
-  }
-
-  const streakSeeds = [];
-  for (let i = 0; i < streakCount; i++) {
-    streakSeeds.push({
-      ox: (hash2D(i + 500, 1.9) - 0.5) * 30.0,
-      oy: (hash2D(i + 500, 3.3) - 0.5) * 14.0,
-      oz: (hash2D(i + 500, 5.7) - 0.5) * 24.0,
-      spd: 14.0 + hash2D(i + 500, 7.1) * 16.0,
-      sc: 0.65 + hash2D(i + 500, 9.3) * 1.1
-    });
-  }
-
-  const dummy = new THREE.Object3D();
-  const billMat4 = new THREE.Matrix4();
-  const billQuat = new THREE.Quaternion();
-  const upVec = new THREE.Vector3(0, 1, 0);
-
-  return {
-    group,
-    flakeMat,
-    streakMat,
-    update(t, cameraPos, anchorPos, blizzardIntensity = 0.0, active = false) {
-      if (!active || !cameraPos || !anchorPos) {
-        group.visible = false;
-        return;
-      }
-      group.visible = true;
-
-      const blz = clamp01(blizzardIntensity);
-      billMat4.lookAt(cameraPos, anchorPos, upVec);
-      billQuat.setFromRotationMatrix(billMat4);
-
-      flakeMat.opacity = 0.52 + blz * 0.34;
-      for (let i = 0; i < flakeCount; i++) {
-        const f = flakeSeeds[i];
-        const wrapX = ((((f.ox + t * (f.driftX + blz * 6.5)) % 34.0) + 51.0) % 34.0) - 17.0;
-        const wrapY = ((((f.oy - t * (f.spdY + blz * 2.2)) % 18.0) + 27.0) % 18.0) - 9.0;
-        const wrapZ = ((((f.oz + Math.sin(t + f.phase) * 0.8) % 30.0) + 45.0) % 30.0) - 15.0;
-        dummy.position.set(anchorPos.x + wrapX, anchorPos.y + wrapY, anchorPos.z + wrapZ);
-        dummy.quaternion.copy(billQuat);
-        dummy.scale.setScalar(f.sc * (0.85 + blz * 0.35));
-        dummy.updateMatrix();
-        flakeInst.setMatrixAt(i, dummy.matrix);
-      }
-      flakeInst.instanceMatrix.needsUpdate = true;
-
-      streakInst.visible = blz > 0.04;
-      if (streakInst.visible) {
-        streakMat.opacity = blz * 0.28;
-        for (let i = 0; i < streakCount; i++) {
-          const s = streakSeeds[i];
-          const wx = ((((s.ox + t * s.spd) % 30.0) + 45.0) % 30.0) - 15.0;
-          const wy = ((((s.oy - t * (3.2 + blz * 5.2)) % 14.0) + 21.0) % 14.0) - 7.0;
-          dummy.position.set(anchorPos.x + wx, anchorPos.y + wy, anchorPos.z + s.oz);
-          dummy.quaternion.copy(billQuat);
-          dummy.scale.set(s.sc * (0.70 + blz * 0.65), s.sc, 1.0);
-          dummy.updateMatrix();
-          streakInst.setMatrixAt(i, dummy.matrix);
-        }
-        streakInst.instanceMatrix.needsUpdate = true;
-      }
-    },
-    dispose() {
-      flakeGeo.dispose();
-      flakeMat.dispose();
-      streakGeo.dispose();
-      streakMat.dispose();
-    }
-  };
-}
-
-// ============================================================================
-// 7. CONTINUOUS SEAMLESS TSL ATMOSPHERIC SKY DOME (ZERO HORIZON SEAM!)
+// 7. CONTINUOUS SEAMLESS TSL ATMOSPHERIC SKY DOME (HILLAIRE PHYSICAL SKY!)
 // ============================================================================
 function buildContinuousSkyDome(isEco = false) {
   const uZenithCol = uniform(new THREE.Color(0x6fa8dc));
@@ -888,36 +1193,22 @@ function buildContinuousSkyDome(isEco = false) {
   const uNadirCol = uniform(new THREE.Color(0x88a8c8));
   const uSunGlowStr = uniform(0.65);
   const uGoldenMix = uniform(0.0);
+  const uCamAltKm = uniform(8.8);
 
   const geo = new THREE.SphereGeometry(960.0, isEco ? 24 : 48, isEco ? 16 : 32);
   let mat;
   let isTsl = false;
   try {
     const dir = normalize(positionLocal);
-    const y = dir.y;
-    const upperT = pow(smoothstep(-0.08, 0.92, y), float(0.78));
-    const lowerT = pow(smoothstep(-0.04, 0.88, y.negate()), float(0.85));
-
-    const skyUpper = mix(uHorizonCol, uZenithCol, upperT);
-    const skyFull = mix(skyUpper, uNadirCol, lowerT);
-
-    const sunDayVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
-    const sunGoldVec = vec3(
-      GOLDEN_PROLOGUE_SUN_DIR.x,
-      GOLDEN_PROLOGUE_SUN_DIR.y,
-      GOLDEN_PROLOGUE_SUN_DIR.z
-    );
-    const sunVec = normalize(mix(sunDayVec, sunGoldVec, uGoldenMix));
-    const sunDot = max(float(0.0), dot(dir, sunVec));
-    const dayHalo = pow(sunDot, float(18.0)).mul(0.28).add(pow(sunDot, float(180.0)).mul(0.55));
-    // Focused golden-hour Mie glow & HDR bloom strictly around the upper-right sun
-    const goldHalo = pow(sunDot, float(6.5))
-      .mul(0.36)
-      .add(pow(sunDot, float(26.0)).mul(0.62))
-      .add(pow(sunDot, float(180.0)).mul(1.45));
-    const haloColDay = vec3(1.0, 0.94, 0.84).mul(dayHalo);
-    const haloColGold = vec3(1.14, 0.96, 0.68).mul(goldHalo);
-    const finalCol = skyFull.add(mix(haloColDay, haloColGold, uGoldenMix).mul(uSunGlowStr));
+    const finalCol = evalHillairePhysicalSkyTsl({
+      rayDir: dir,
+      uZenithCol,
+      uHorizonCol,
+      uNadirCol,
+      uSunGlowStr,
+      uGoldenMix,
+      uCamAltKm
+    });
 
     mat = new THREE.MeshBasicNodeMaterial({
       side: THREE.BackSide,
@@ -946,6 +1237,7 @@ function buildContinuousSkyDome(isEco = false) {
     uNadirCol,
     uSunGlowStr,
     uGoldenMix,
+    uCamAltKm,
     isTsl,
     mat,
     dispose() {
@@ -1911,43 +2203,15 @@ export function createEverestWorld({ scene, glowTex, state }) {
       uZenithCol: skyDome.uZenithCol,
       uHorizonCol: skyDome.uHorizonCol,
       uNadirCol: skyDome.uNadirCol,
-      uGoldenMix: skyDome.uGoldenMix
+      uSunGlowStr: skyDome.uSunGlowStr,
+      uGoldenMix: skyDome.uGoldenMix,
+      uCamAltKm: skyDome.uCamAltKm
     },
     isEco
   );
   terrainGroup.add(everestMassif.mesh);
-
-  const uValleyTime = uniform(0.0);
-  const uValleyOp = uniform(0.42);
-  let valleyCloudMat;
-  try {
-    const pUv = uv();
-    const centered = pUv.sub(vec2(0.5, 0.5));
-    const rDist = length(centered);
-    const cA = texture(cumulusTex, pUv.mul(4.5).add(vec2(uValleyTime.mul(0.006), float(0.4))));
-    const densRaw = isEco
-      ? cA.r
-      : cA.r.mul(0.62).add(
-          texture(cumulusTex, pUv.mul(9.2).sub(vec2(uValleyTime.mul(0.009), float(1.7)))).g.mul(0.38)
-        );
-    const dens = smoothstep(0.24, 0.80, densRaw);
-    const edgeFade = tslRevSmoothEverest(0.26, 0.49, rDist);
-    valleyCloudMat = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      fog: false
-    });
-    const valleyDayCol = mix(vec3(0.72, 0.82, 0.92), vec3(0.95, 0.98, 1.0), dens);
-    const valleyGoldCol = mix(vec3(0.42, 0.50, 0.62), vec3(0.98, 0.93, 0.84), dens);
-    valleyCloudMat.colorNode = mix(valleyDayCol, valleyGoldCol, skyDome.uGoldenMix);
-    valleyCloudMat.opacityNode = clamp(dens.mul(edgeFade).mul(uValleyOp), 0.0, 0.62);
-  } catch (_) {
-    valleyCloudMat = new THREE.MeshBasicMaterial({
-      color: 0xdce8f4,
-      transparent: true,
-      opacity: 0.25,
-      depthWrite: false
-    });
+  if (everestMassif.macroMesh) {
+    terrainGroup.add(everestMassif.macroMesh);
   }
   const valleyCloudGeo = new THREE.PlaneGeometry(460.0, 400.0);
   valleyCloudGeo.rotateX(-Math.PI * 0.5);
@@ -2046,7 +2310,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     const rev = clamp01(reveal01);
     const camY = cameraPos ? cameraPos.y : 20.0;
     skyDome.uGoldenMix.value = 0.0;
-
+    skyDome.uCamAltKm.value = 8.8 + smoother01((camY - 22.0) / 110.0) * 140.0;
     const zenB1 = smoother01((camY - 24.0) / 42.0);
     const zenB2 = smoother01((camY - 52.0) / 48.0);
     const zenB3 = smoother01((camY - 86.0) / 62.0);
@@ -2114,7 +2378,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     syncSkyPosition(cameraPos);
     const gMix = clamp01(goldenMix);
     skyDome.uGoldenMix.value = gMix;
-
+    skyDome.uCamAltKm.value = 8.85;
     terrainGroup.visible = true;
     layerTitles.group.visible = false;
     atmoPhenomena.group.visible = false;
@@ -2195,7 +2459,7 @@ export function createEverestWorld({ scene, glowTex, state }) {
     skyDome.uGoldenMix.value = 0.0;
 
     const pC = clamp01(p);
-    const thEnv = clamp01(thermoAurora);
+    skyDome.uCamAltKm.value = 140.0 * (1.0 - smoother01(pC / 0.64)) + 8.8 * smoother01(pC / 0.64);
     const msEnv = clamp01(mesospherePlasma);
     const stEnv = clamp01(stratoOzone);
     const trEnv = clamp01(tropoCloud);
