@@ -6,12 +6,14 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:57 (?v=20261231-1045 — Ultra-Smooth GPU-Composited
- *           3-Stop Locked Quality Slider [ECO / HIGH / ULTRA] & Zero-Stutter Switch)
+ * Build   : BUILD 20:58 (?v=20261231-1055 — Full Strict TH/EN Localization
+ *           Keeping Universal GO Button, 3-Stop Locked Smooth Quality Slider,
+ *           Dual-Layer YouTube-Style Screen Wake Lock, 1989 Golden-Hour Backlit
+ *           Prologue, 52s FSO/OISL/GOES-R Flyby & 360° Diamond Heart Portals!)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:57';
+const BUILD_TAG = 'BUILD 20:58';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,23 +23,10 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1045${_urlModuleBust}`;
-
-// Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
-try {
-  window.__COERJ_MAIN_BOOTED = true;
-} catch (_) {}
-
-function reportFatalToBoundary(stageLabel, err) {
-  const msg = (err && (err.message || String(err))) || 'Unknown engine error';
-  console.error(`[main.js | ${BUILD_TAG} | ${stageLabel}]`, err);
-  if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
-    window.__COERJ_REPORT_BOOT_ERR(`[${BUILD_TAG} | ${stageLabel}] ${msg}`);
-  }
-}
+const MODULE_CACHE_VER = `?v=20261231-1055${_urlModuleBust}`;
 
 // ============================================================================
-// 1. AUTHORITATIVE 3-PORTAL DIRECTORY & BILINGUAL UI / SUBTITLE SCRIPTS
+// 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
 // ============================================================================
 const PORTALS_CATALOG = Object.freeze([
   {
@@ -50,7 +39,7 @@ const PORTALS_CATALOG = Object.freeze([
     ringHex: 0x7dd3fc,
     tabTh: 'เว็บไซต์หลัก',
     tabEn: 'Main Website',
-    tagTh: 'PORTAL 01 • 3D ANATOMY & KNOWLEDGE HUB',
+    tagTh: 'ส่วนที่ 01 • กายวิภาค 3 มิติและคลังความรู้',
     tagEn: 'PORTAL 01 • 3D ANATOMY & KNOWLEDGE HUB',
     titleTh: 'ศูนย์รวมความรู้การบริจาคและปลูกถ่ายอวัยวะ',
     titleEn: 'Organ Donation & Transplantation Knowledge Hub',
@@ -69,17 +58,17 @@ const PORTALS_CATALOG = Object.freeze([
     accentColor: '#2dd4bf',
     accentHex: 0x2dd4bf,
     ringHex: 0x5eead4,
-    tabTh: 'AI Skill Lab',
+    tabTh: 'ห้องฝึกทักษะเอไอ',
     tabEn: 'AI Skill Lab',
-    tagTh: 'PORTAL 02 • E-LEARNING & AI SIMULATION',
+    tagTh: 'ส่วนที่ 02 • เรียนรู้ออนไลน์และจำลองสถานการณ์',
     tagEn: 'PORTAL 02 • E-LEARNING & AI SIMULATION',
-    titleTh: 'ห้องปฏิบัติการ AI Skill Lab และระบบ e-Learning',
+    titleTh: 'ห้องปฏิบัติการฝึกทักษะเอไอและระบบเรียนรู้ออนไลน์',
     titleEn: 'AI Skill Lab & Interactive e-Learning Academy',
     descTh:
-      'ฝึกฝนทักษะการสื่อสารกับครอบครัวผู้บริจาคด้วยหลัก SPIKES & Decoupling จำลองสถานการณ์จริงด้วย AI อัจฉริยะ และสะสมชั่วโมงเรียนออนไลน์',
+      'ฝึกฝนทักษะการสื่อสารกับครอบครัวผู้บริจาคอย่างเป็นระบบ จำลองสถานการณ์จริงด้วยปัญญาประดิษฐ์ และสะสมชั่วโมงเรียนรู้ออนไลน์',
     descEn:
       'Practice donor family communication with SPIKES & Decoupling, train through real-world AI simulations, and earn certified e-Learning hours.',
-    ctaTh: 'เข้าสู่ AI Skill Lab',
+    ctaTh: 'เข้าสู่ห้องฝึกทักษะเอไอ',
     ctaEn: 'Open AI Skill Lab'
   },
   {
@@ -90,138 +79,43 @@ const PORTALS_CATALOG = Object.freeze([
     accentColor: '#818cf8',
     accentHex: 0x818cf8,
     ringHex: 0xa5b4fc,
-    tabTh: 'Program',
+    tabTh: 'กำหนดการอบรม',
     tabEn: 'Program',
-    tagTh: 'PORTAL 03 • ACADEMIC CONFERENCE & TRAINING',
+    tagTh: 'ส่วนที่ 03 • ประชุมวิชาการและฝึกอบรมประจำปี',
     tagEn: 'PORTAL 03 • ACADEMIC CONFERENCE & TRAINING',
     titleTh: 'โครงการประชุมวิชาการและฝึกอบรมประจำปี',
     titleEn: 'Annual Academic Conference & Training Programs',
     descTh:
-      'ติดตามกำหนดการประชุมวิชาการ โครงการอบรมเชิงปฏิบัติการ ดาวน์โหลดหนังสือเชิญและเอกสาร PDF พร้อมลิงก์ลงทะเบียน Onsite ได้ทันที',
+      'ติดตามกำหนดการประชุมวิชาการ โครงการอบรมเชิงปฏิบัติการ ดาวน์โหลดหนังสือเชิญและเอกสารประกอบ พร้อมลงทะเบียนเข้าร่วมงานได้ทันที',
     descEn:
       'Follow annual academic conferences and clinical workshops, download official invitation letters and schedules (PDF), and register onsite.',
-    ctaTh: 'เปิดดู Program',
+    ctaTh: 'เปิดดูกำหนดการ',
     ctaEn: 'View Program'
   }
 ]);
 
-// Synchronized Prologue Subtitles (0.00 -> 1.00 of 1989 Paper Airplane Prologue)
-const PROLOGUE_SUBTITLES = {
-  th: [
-    {
-      start: 0.00,
-      end: 0.44,
-      text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989...'
-    },
-    {
-      start: 0.44,
-      end: 1.00,
-      text: 'เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกันเป็นแห่งแรกของประเทศไทย'
-    }
-  ],
-  en: [
-    {
-      start: 0.00,
-      end: 0.36,
-      text: 'Many years ago, since 1989...'
-    },
-    {
-      start: 0.36,
-      end: 1.00,
-      text: 'when Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.'
-    }
-  ]
-};
-
-// Synchronized 3-Act Unified Subtitles (0.00 -> 1.00 aligned 1:1 with keynoteAudio.js acts)
-const UNIFIED_SUBTITLES = {
-  th: [
-    {
-      start: 0.00,
-      end: 0.16,
-      text: 'และในวันนี้ ปี 2027 สืบสานความเป็นที่หนึ่ง แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์'
-    },
-    {
-      start: 0.16,
-      end: 0.31,
-      text: 'ขอต้อนรับทุกท่านเข้าสู่ Organ Cloud 2.0 ศูนย์รวมความรู้ด้านการรับบริจาคอวัยวะและการปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา'
-    },
-    {
-      start: 0.31,
-      end: 0.44,
-      text: 'สำรวจกายวิภาค 3 มิติ ครบทั้ง 8 อวัยวะ และเรียนรู้ความสำคัญของการบริจาคอวัยวะ'
-    },
-    {
-      start: 0.44,
-      end: 0.57,
-      text: 'พร้อมระบบ e-Learning ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริงในห้องปฏิบัติการ AI Skill Lab'
-    },
-    {
-      start: 0.57,
-      end: 0.67,
-      text: 'รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี'
-    },
-    {
-      start: 0.67,
-      end: 0.84,
-      text: 'เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต'
-    },
-    {
-      start: 0.84,
-      end: 1.00,
-      text: 'ท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก AI Skill Lab และ Program ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ'
-    }
-  ],
-  en: [
-    {
-      start: 0.00,
-      end: 0.16,
-      text: 'And today, in 2027, continuing our legacy as Thailand’s first, a light of knowledge connects us all—by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.'
-    },
-    {
-      start: 0.16,
-      end: 0.31,
-      text: 'Welcome to Organ Cloud 2.0, your central hub for organ donation and organ transplantation knowledge, uniting digital technology for access anytime, anywhere.'
-    },
-    {
-      start: 0.31,
-      end: 0.44,
-      text: 'Explore three-dimensional anatomy across all eight vital organs and learn the true significance of organ donation.'
-    },
-    {
-      start: 0.44,
-      end: 0.57,
-      text: 'Advance through our e-Learning system to practice communication skills and real-world simulations in the AI Skill Lab,'
-    },
-    {
-      start: 0.57,
-      end: 0.67,
-      text: 'and follow our annual academic conferences and ongoing training programs.'
-    },
-    {
-      start: 0.67,
-      end: 0.84,
-      text: 'Because organ donation is one of the greatest acts of generosity—one donor can give a new breath of life to up to eight people.'
-    },
-    {
-      start: 0.84,
-      end: 1.00,
-      text: 'You can explore each experience—our Main Website, the AI Skill Lab, and the Program—right here on this screen. Thank you.'
-    }
-  ]
-};
-
 const UI_TEXT = {
   th: {
     gateSubtitle: 'ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    themeDark: 'มืด',
+    themeLight: 'สว่าง',
+    themeSwitchTitle: 'สลับโหมดสว่าง / โหมดมืด',
     cycleTier: 'สลับ',
-    readyMain: 'SLIDE TO GO',
+    initMain: 'กำลังเตรียมระบบ',
+    initSub: 'กำลังเตรียมเอนจิน 3 มิติ',
+    loadingOrbSub: 'กำลังโหลด',
+    readyMain: 'เลื่อนเพื่อเริ่มต้น',
     readySub: 'เลื่อนลูกแก้วหรือแตะเพื่อเริ่มต้น',
     readyOrb: 'GO',
-    readyOrbSub: 'READY',
-    statusReady: 'เอนจิน 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
-    audioHint: 'แนะนำเปิดเสียง / ใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์ IMAX และเสียงบรรยาย 24kHz',
+    readyOrbSub: 'พร้อมเริ่ม',
+    statusInit: 'กำลังเริ่มต้นเอนจิน 3 มิติ...',
+    statusModules: 'กำลังโหลดโมดูลฉาก 3 มิติและระบบเสียง...',
+    statusAssets: 'กำลังเตรียมภูมิประเทศเอเวอเรสต์และกองยานอวกาศ...',
+    statusCompile: 'กำลังคอมไพล์เชดเดอร์ 3 มิติเพื่อความลื่นไหล...',
+    statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
+    audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
+    buildLabel: 'เวอร์ชัน 20:58',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
@@ -231,18 +125,76 @@ const UI_TEXT = {
     ctaHint: 'เลื่อนลูกแก้วหรือแตะเพื่อเข้าสู่หน้าเว็บ →',
     modeDark: '☾ โหมดมืด',
     modeLight: '☀ โหมดสว่าง',
-    creditSup: 'โรงพยาบาลราชวิถี • ผ่าตัดเปลี่ยนหัวใจและปอดแห่งแรกของประเทศไทย'
+    creditSup: 'โรงพยาบาลราชวิถี • ผ่าตัดเปลี่ยนหัวใจและปอดแห่งแรกของประเทศไทย',
+    ccOn: 'บรรยาย เปิด',
+    ccOff: 'บรรยาย ปิด',
+    ccBtnShort: 'บรรยาย',
+    audioOn: 'เสียงเปิด',
+    audioOff: 'ปิดเสียง',
+    tierNames: { eco: 'ประหยัด', high: 'สูง', ultra: 'สูงสุด' },
+    qualityToastPrefix: 'คุณภาพกราฟิก:',
+    audioMutedToast: 'ปิดเสียงแล้ว',
+    audioOnToast: 'เปิดเสียงภาพยนตร์และเสียงบรรยายแล้ว',
+    subOnToast: 'คำบรรยาย: เปิด',
+    subOffToast: 'คำบรรยาย: ปิด',
+    perfHudTitle: 'ข้อมูลประสิทธิภาพกราฟิก',
+    tooltips: {
+      quickPlay: 'เริ่มรับชมทันที',
+      sparkleCc: 'เปิด/ปิดคำบรรยาย',
+      audioWave: 'เปิด/ปิดเสียงภาพยนตร์และเสียงบรรยาย',
+      fps: 'กดเพื่อเปิด/ปิดหน้าต่างข้อมูลประสิทธิภาพ (คีย์ P)',
+      audio: 'เปิด/ปิดเสียง (M)',
+      subtitles: 'เปิด/ปิดคำบรรยาย',
+      quality: 'สลับระดับคุณภาพกราฟิก',
+      fullscreen: 'เต็มจอ (F)',
+      replay: 'เริ่มชมใหม่'
+    },
+    hud: {
+      prologueLens: 'ปฐมบทปี 1989 • จุดเริ่มต้น',
+      prologueAlt: 'ยอดเขาเอเวอเรสต์ 8.8 กม.',
+      fiberLens: 'สถานีภาคพื้นดิน • หอดูดาว',
+      aoPatLens: 'ระบบปรับแสงและติดตามเป้า',
+      uplinkLens: 'ลำแสงเลเซอร์สื่อสารขาขึ้น',
+      oislLens: 'ศูนย์ข้อมูลอวกาศ • เลเซอร์เชื่อมโยง',
+      holdLens: 'วงโคจรไร้แรงโน้มถ่วง',
+      evaLens: 'นักบินอวกาศปฏิบัติการนอกยาน',
+      ignitionLens: 'จุดระเบิดลำแสงเลเซอร์ขาลง',
+      altKm: (km) => `ความสูง ${km} กม.`,
+      leoAlt: 'วงโคจร 558 กม.',
+      exosphereAlt: 'เข้าสู่ชั้นบรรยากาศ',
+      diamondLens: 'ออร์แกน คลาวด์ 2.0 • หัวใจเพชร',
+      portalsLens: 'ออร์แกน คลาวด์ 2.0 • ทางเข้าหลัก',
+      sanctuaryAlt: 'ศูนย์กลางแห่งชีวิต',
+      layerTitles: [
+        'ออร์แกน คลาวด์ 2.0',
+        'เว็บไซต์หลัก',
+        'กายวิภาค 3 มิติ',
+        'ห้องฝึกทักษะเอไอ',
+        'กำหนดการอบรม'
+      ]
+    }
   },
   en: {
     gateSubtitle: 'Center of Excellence in Organ Transplantation, Rajavithi Hospital',
+    themeDark: 'Dark',
+    themeLight: 'Light',
+    themeSwitchTitle: 'Toggle Light / Dark Mode',
     cycleTier: 'Switch',
+    initMain: 'INITIALIZING',
+    initSub: 'PREPARING WEBGPU ENGINE',
+    loadingOrbSub: 'LOADING',
     readyMain: 'SLIDE TO GO',
     readySub: 'DRAG ORB OR TAP TO BEGIN',
     readyOrb: 'GO',
     readyOrbSub: 'READY',
+    statusInit: 'Initializing 3D WebGPU engine...',
+    statusModules: 'Loading 3D scene modules & spatial audio...',
+    statusAssets: 'Hydrating Everest terrain & orbital spacecraft fleet...',
+    statusCompile: 'Pre-compiling WebGPU pipelines for 60 FPS...',
     statusReady: '3D WebGPU engine & 24kHz cinema narration ready.',
     audioHint: 'Sound / headphones recommended for IMAX spatial audio & 24kHz narration.',
     visitorLabel: 'Total Visitors:',
+    buildLabel: BUILD_TAG,
     skip: 'Skip',
     skipGate: 'Skip →',
     replayFlight: '↺ Replay Journey',
@@ -252,304 +204,335 @@ const UI_TEXT = {
     ctaHint: 'Slide orb or tap to enter portal →',
     modeDark: '☾ Dark Mode',
     modeLight: '☀ Light Mode',
-    creditSup: 'RAJAVITHI HOSPITAL • THAILAND’S FIRST HEART-LUNG TRANSPLANT'
+    creditSup: 'RAJAVITHI HOSPITAL • THAILAND’S FIRST HEART-LUNG TRANSPLANT',
+    ccOn: 'CC ON',
+    ccOff: 'CC OFF',
+    ccBtnShort: 'CC',
+    audioOn: '24KHZ ON',
+    audioOff: 'AUDIO OFF',
+    tierNames: { eco: 'ECO', high: 'HIGH', ultra: 'ULTRA' },
+    qualityToastPrefix: 'Quality:',
+    audioMutedToast: 'Audio Muted',
+    audioOnToast: '24kHz Cinema Audio On',
+    subOnToast: 'Subtitles: ON',
+    subOffToast: 'Subtitles: OFF',
+    perfHudTitle: 'WEBGPU PERF HUD',
+    tooltips: {
+      quickPlay: 'Start Cinema Experience',
+      sparkleCc: 'Toggle Subtitles (CC)',
+      audioWave: 'Toggle IMAX Spatial Audio & 24kHz Narration',
+      fps: 'Toggle WebGPU Performance HUD (Key P)',
+      audio: 'Toggle Audio (M)',
+      subtitles: 'Toggle Subtitles (CC)',
+      quality: 'Switch Graphics Quality',
+      fullscreen: 'Fullscreen (F)',
+      replay: 'Replay Experience'
+    },
+    hud: {
+      prologueLens: '1989 PROLOGUE • IMAX 65MM',
+      prologueAlt: 'EVEREST 8.8 KM',
+      fiberLens: 'GROUND COMPLEX • OGS',
+      aoPatLens: 'ADAPTIVE OPTICS • PAT',
+      uplinkLens: '1,550 NM FSO UPLINK',
+      oislLens: 'SPACE DATA CENTER • OISL',
+      holdLens: 'ORBITAL ZERO-G HOLD',
+      evaLens: 'EVA EYE CONTACT • ZERO-G',
+      ignitionLens: '1,550 NM LASER IGNITION',
+      altKm: (km) => `ALT ${km} KM`,
+      leoAlt: 'LEO 558 KM',
+      exosphereAlt: 'EXOSPHERE ENTRY',
+      diamondLens: 'ORGAN CLOUD 2.0 • DIAMOND HEART',
+      portalsLens: 'ORGAN CLOUD 2.0 • PORTALS',
+      sanctuaryAlt: 'SANCTUARY',
+      layerTitles: [
+        'ORGAN CLOUD 2.0',
+        'WEBSITE',
+        'ANATOMY',
+        'AI SKILL LAB',
+        'PROGRAM'
+      ]
+    }
+  }
+};
+
+// Synchronized Bilingual Cinema Subtitle Timelines (Normalized 0.0 -> 1.0 of active narration)
+const SUBTITLE_CUES = {
+  prologue: {
+    th: [
+      { f0: 0.00, f1: 0.34, text: 'หลายปีมาแล้ว ตั้งแต่ปี 1989...' },
+      {
+        f0: 0.34,
+        f1: 1.00,
+        text: 'เมื่อโรงพยาบาลราชวิถี สามารถผ่าตัดเปลี่ยนหัวใจและปอดพร้อมกัน เป็นแห่งแรกของประเทศไทย'
+      }
+    ],
+    en: [
+      { f0: 0.00, f1: 0.32, text: 'Many years ago, since 1989...' },
+      {
+        f0: 0.32,
+        f1: 1.00,
+        text: 'When Rajavithi Hospital achieved Thailand’s first simultaneous heart and lung transplantation.'
+      }
+    ]
+  },
+  unified: {
+    th: [
+      {
+        f0: 0.00,
+        f1: 0.16,
+        text: 'และในวันนี้ ปี 2027 สืบสานความเป็นที่ 1 แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์'
+      },
+      {
+        f0: 0.16,
+        f1: 0.31,
+        text: 'ขอต้อนรับทุกท่านเข้าสู่ Organ Cloud 2.0 ศูนย์รวมความรู้ด้านการรับบริจาคอวัยวะและการปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา'
+      },
+      {
+        f0: 0.31,
+        f1: 0.45,
+        text: 'สำรวจกายวิภาค 3 มิติครบทั้ง 8 อวัยวะ เรียนรู้ความสำคัญของการบริจาคอวัยวะ'
+      },
+      {
+        f0: 0.45,
+        f1: 0.58,
+        text: 'พร้อมระบบ e-Learning ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริงในห้องปฏิบัติการ AI Skill Lab'
+      },
+      {
+        f0: 0.58,
+        f1: 0.67,
+        text: 'รวมถึงติดตามกำหนดการประชุมวิชาการและโครงการอบรมที่จัดต่อเนื่องทุกปี'
+      },
+      {
+        f0: 0.67,
+        f1: 0.84,
+        text: 'เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึง 8 ชีวิต'
+      },
+      {
+        f0: 0.84,
+        f1: 1.00,
+        text: 'ท่านเลือกเข้าสู่ประสบการณ์แต่ละส่วน ทั้งเว็บไซต์หลัก ห้องปฏิบัติการ AI Skill Lab และกำหนดการประชุมวิชาการ ได้ที่หน้าจอนี้เลยค่ะ ขอบคุณค่ะ'
+      }
+    ],
+    en: [
+      {
+        f0: 0.00,
+        f1: 0.16,
+        text: 'And today, in 2027, continuing our legacy as Thailand’s first, a light of knowledge connects us all—by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services.'
+      },
+      {
+        f0: 0.16,
+        f1: 0.31,
+        text: 'Welcome to Organ Cloud 2.0, your central hub for organ donation and organ transplantation knowledge, uniting digital technology for access anytime, anywhere.'
+      },
+      {
+        f0: 0.31,
+        f1: 0.45,
+        text: 'Explore interactive 3D anatomy across all eight vital organs and learn the true significance of organ donation.'
+      },
+      {
+        f0: 0.45,
+        f1: 0.58,
+        text: 'Advance through our e-Learning system to practice communication skills and real-world simulations in the AI Skill Lab.'
+      },
+      {
+        f0: 0.58,
+        f1: 0.67,
+        text: 'And follow our annual academic conferences and ongoing training programs.'
+      },
+      {
+        f0: 0.67,
+        f1: 0.84,
+        text: 'Because organ donation is one of the greatest acts of generosity—one donor can give a new breath of life to up to eight people.'
+      },
+      {
+        f0: 0.84,
+        f1: 1.00,
+        text: 'You can explore each experience—Main Website, AI Skill Lab, and Academic Program—right here on this screen. Thank you.'
+      }
+    ]
   }
 };
 
 // ============================================================================
-// 2. SAFE UTILITY HELPERS
+// 2. DUAL-LAYER YOUTUBE-STYLE SCREEN WAKE LOCK CONTROLLER (ZERO BATTERY DRAIN)
+//    • Layer 1: Native Screen Wake Lock API (Android Chrome / iOS Safari 16.4+)
+//    • Layer 2: Silent 1 FPS Canvas-Stream Video Fallback ONLY when native API
+//               is unavailable (LINE / Facebook In-App Browsers & older phones)
 // ============================================================================
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function withTimeout(promise, ms, fallbackVal = null) {
-  let timer = null;
-  return Promise.race([
-    Promise.resolve(promise).catch(() => fallbackVal),
-    new Promise((resolve) => {
-      timer = setTimeout(() => resolve(fallbackVal), ms);
-    })
-  ]).finally(() => {
-    if (timer) clearTimeout(timer);
-  });
-}
-
-function buildPortalHref(portal, lang, theme) {
-  if (!portal || !portal.url) return './website.html';
-  if (portal.external) {
-    // External AI Skill Lab URL stays exact https://learn.coerj.com/
-    return portal.url;
-  }
-  try {
-    const u = new URL(portal.url, window.location.href);
-    u.searchParams.set('lang', lang);
-    u.searchParams.set('theme', theme);
-    return `${portal.url}${u.search}`;
-  } catch (_) {
-    return `${portal.url}?lang=${encodeURIComponent(lang)}&theme=${encodeURIComponent(theme)}`;
-  }
-}
-
-/**
- * YouTube-Style Dual-Layer Mobile Screen Keep-Awake Controller:
- *   1) Primary : Native Screen Wake Lock API (`navigator.wakeLock.request('screen')`)
- *                with automatic re-acquisition on `visibilitychange`, `fullscreenchange`,
- *                window focus, and next user gesture if OS drops the lock.
- *   2) Fallback: Silent 1-FPS hidden inline `<video playsinline muted>` activated ONLY
- *                when native Wake Lock is unsupported/rejected (e.g. older iOS / LINE / FB WebView).
- */
 function createScreenWakeLockController() {
-  let wakeLockSentinel = null;
-  let wantAwake = false;
+  let activeWanted = false;
+  let sentinel = null;
   let fallbackVideo = null;
-  let fallbackTimer = null;
-  let modeLabel = 'OFF'; // 'NATIVE' | 'VIDEO_FALLBACK' | 'OFF'
-  let acquiring = false;
+  let fallbackCanvas = null;
+  let fallbackInterval = 0;
+  let mode = 'OFF'; // 'OFF' | 'NATIVE' | 'VIDEO_FALLBACK'
+
+  async function startVideoFallback() {
+    if (fallbackVideo && !fallbackVideo.paused) {
+      mode = 'VIDEO_FALLBACK';
+      return true;
+    }
+    try {
+      if (!fallbackCanvas) {
+        fallbackCanvas = document.createElement('canvas');
+        fallbackCanvas.width = 16;
+        fallbackCanvas.height = 16;
+      }
+      const ctx = fallbackCanvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 16, 16);
+      }
+
+      if (typeof fallbackCanvas.captureStream !== 'function') return false;
+      const stream = fallbackCanvas.captureStream(1);
+
+      if (!fallbackVideo) {
+        fallbackVideo = document.createElement('video');
+        fallbackVideo.muted = true;
+        fallbackVideo.playsInline = true;
+        fallbackVideo.loop = true;
+        fallbackVideo.setAttribute('playsinline', '');
+        fallbackVideo.setAttribute('muted', '');
+        fallbackVideo.setAttribute('aria-hidden', 'true');
+        fallbackVideo.style.cssText =
+          'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;left:-10px;top:-10px;';
+        document.body.appendChild(fallbackVideo);
+      }
+      fallbackVideo.srcObject = stream;
+      await fallbackVideo.play();
+
+      if (fallbackInterval) clearInterval(fallbackInterval);
+      let tick = 0;
+      fallbackInterval = setInterval(() => {
+        if (!activeWanted || !ctx) return;
+        tick = (tick + 1) % 2;
+        ctx.fillStyle = tick === 0 ? '#000000' : '#010101';
+        ctx.fillRect(0, 0, 16, 16);
+      }, 1000);
+
+      mode = 'VIDEO_FALLBACK';
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   function stopVideoFallback() {
-    if (fallbackTimer) {
-      clearInterval(fallbackTimer);
-      fallbackTimer = null;
+    if (fallbackInterval) {
+      clearInterval(fallbackInterval);
+      fallbackInterval = 0;
     }
     if (fallbackVideo) {
       try {
         fallbackVideo.pause();
+        const s = fallbackVideo.srcObject;
+        if (s && typeof s.getTracks === 'function') {
+          s.getTracks().forEach((tr) => tr.stop());
+        }
         fallbackVideo.srcObject = null;
-        if (fallbackVideo.parentNode) fallbackVideo.parentNode.removeChild(fallbackVideo);
       } catch (_) {}
-      fallbackVideo = null;
-    }
-  }
-
-  function startVideoFallback() {
-    if (fallbackVideo) {
-      try {
-        if (fallbackVideo.paused) fallbackVideo.play().catch(() => {});
-      } catch (_) {}
-      return true;
-    }
-    try {
-      const cv = document.createElement('canvas');
-      cv.width = 2;
-      cv.height = 2;
-      const ctx = cv.getContext('2d');
-      if (!ctx || typeof cv.captureStream !== 'function') return false;
-
-      let toggle = false;
-      const tickPixel = () => {
-        toggle = !toggle;
-        ctx.fillStyle = toggle ? '#010101' : '#020202';
-        ctx.fillRect(0, 0, 2, 2);
-      };
-      tickPixel();
-
-      const stream = cv.captureStream(1);
-      const vid = document.createElement('video');
-      vid.setAttribute('playsinline', '');
-      vid.setAttribute('webkit-playsinline', '');
-      vid.muted = true;
-      vid.autoplay = true;
-      vid.loop = true;
-      vid.srcObject = stream;
-      vid.style.cssText =
-        'position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;bottom:0;right:0;z-index:-1;';
-      document.body.appendChild(vid);
-
-      const p = vid.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          if (wantAwake && !wakeLockSentinel) {
-            modeLabel = 'VIDEO_FALLBACK';
-          }
-        }).catch(() => {
-          stopVideoFallback();
-        });
-      }
-      fallbackVideo = vid;
-      fallbackTimer = setInterval(tickPixel, 4000);
-      modeLabel = 'VIDEO_FALLBACK';
-      return true;
-    } catch (_) {
-      stopVideoFallback();
-      return false;
     }
   }
 
   async function requestNativeWakeLock() {
-    if (!wantAwake || document.visibilityState !== 'visible') return false;
-    if (wakeLockSentinel && !wakeLockSentinel.released) {
-      modeLabel = 'NATIVE';
-      return true;
-    }
-    if (acquiring) return false;
-    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+    if (typeof navigator === 'undefined' || !navigator.wakeLock || !navigator.wakeLock.request) {
       return false;
     }
-    acquiring = true;
+    if (document.visibilityState !== 'visible') return false;
     try {
-      const sentinel = await navigator.wakeLock.request('screen');
-      if (!wantAwake) {
-        try {
-          await sentinel.release();
-        } catch (_) {}
-        return false;
+      if (sentinel && !sentinel.released) {
+        mode = 'NATIVE';
+        return true;
       }
-      wakeLockSentinel = sentinel;
-      modeLabel = 'NATIVE';
-      stopVideoFallback();
+      sentinel = await navigator.wakeLock.request('screen');
+      mode = 'NATIVE';
       sentinel.addEventListener('release', () => {
-        if (wakeLockSentinel === sentinel) {
-          wakeLockSentinel = null;
-          if (!fallbackVideo) modeLabel = 'OFF';
+        sentinel = null;
+        if (mode === 'NATIVE') mode = 'OFF';
+        if (activeWanted && document.visibilityState === 'visible') {
+          acquire();
         }
       });
       return true;
     } catch (_) {
       return false;
-    } finally {
-      acquiring = false;
     }
   }
 
-  function enable() {
-    wantAwake = true;
-    // If native Screen Wake Lock API is missing, invoke video fallback synchronously inside user gesture
-    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
-      if (document.visibilityState === 'visible') {
-        startVideoFallback();
-      }
-      return;
+  async function acquire() {
+    activeWanted = true;
+    const okNative = await requestNativeWakeLock();
+    if (okNative) {
+      stopVideoFallback();
+      return 'NATIVE';
     }
-    requestNativeWakeLock().then((ok) => {
-      if (!ok && wantAwake && document.visibilityState === 'visible') {
-        startVideoFallback();
-      }
-    });
+    const okFallback = await startVideoFallback();
+    if (okFallback) return 'VIDEO_FALLBACK';
+    mode = 'OFF';
+    return 'OFF';
   }
 
-  function disable() {
-    wantAwake = false;
-    modeLabel = 'OFF';
+  async function release() {
+    activeWanted = false;
     stopVideoFallback();
-    if (wakeLockSentinel) {
-      const s = wakeLockSentinel;
-      wakeLockSentinel = null;
+    if (sentinel) {
       try {
-        s.release().catch(() => {});
+        await sentinel.release();
       } catch (_) {}
+      sentinel = null;
+    }
+    mode = 'OFF';
+  }
+
+  function handleReacquireEvent() {
+    if (activeWanted && document.visibilityState === 'visible') {
+      acquire();
     }
   }
 
-  function handleVisibilityChange() {
-    if (document.visibilityState === 'visible' && wantAwake) {
-      enable();
-    }
-  }
-
-  function handleUserInteraction() {
-    if (!wantAwake) return;
-    if ((!wakeLockSentinel || wakeLockSentinel.released) && !fallbackVideo) {
-      enable();
-    } else if (fallbackVideo && fallbackVideo.paused) {
-      try {
-        fallbackVideo.play().catch(() => {});
-      } catch (_) {}
-    }
-  }
-
-  document.addEventListener('visibilitychange', handleVisibilityChange);
-  document.addEventListener('fullscreenchange', handleVisibilityChange);
-  window.addEventListener('focus', handleVisibilityChange);
-  window.addEventListener('pointerdown', handleUserInteraction, { passive: true });
-  window.addEventListener('touchstart', handleUserInteraction, { passive: true });
+  document.addEventListener('visibilitychange', handleReacquireEvent);
+  document.addEventListener('fullscreenchange', handleReacquireEvent);
+  window.addEventListener('pointerdown', handleReacquireEvent, { passive: true });
+  window.addEventListener('touchstart', handleReacquireEvent, { passive: true });
 
   return {
-    enable,
-    disable,
-    getStatus: () => modeLabel,
+    acquire,
+    release,
+    getStatus: () => mode,
     dispose() {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      document.removeEventListener('fullscreenchange', handleVisibilityChange);
-      window.removeEventListener('focus', handleVisibilityChange);
-      window.removeEventListener('pointerdown', handleUserInteraction);
-      window.removeEventListener('touchstart', handleUserInteraction);
-      disable();
+      document.removeEventListener('visibilitychange', handleReacquireEvent);
+      document.removeEventListener('fullscreenchange', handleReacquireEvent);
+      window.removeEventListener('pointerdown', handleReacquireEvent);
+      window.removeEventListener('touchstart', handleReacquireEvent);
+      release();
     }
   };
 }
 
 // ============================================================================
-// 3. MAIN ASYNC BOOTSTRAPPER
+// 3. SAFE DYNAMIC MODULE LOADER WITH PER-FILE ERROR REPORTING
+// ============================================================================
+async function importEngineModule(relPath) {
+  const fullUrl = `${relPath}${MODULE_CACHE_VER}`;
+  try {
+    return await import(fullUrl);
+  } catch (err) {
+    const msg = (err && err.message) || String(err);
+    throw new Error(`${fullUrl} -> ${msg}`);
+  }
+}
+
+// ============================================================================
+// 4. MAIN APPLICATION ORCHESTRATOR BOOTSTRAP
 // ============================================================================
 async function bootOrganCloudEngine() {
-  // 3A. Load All Modular Engine & World Files with Synchronized Cache-Busting
-  let rendererMod;
-  let camMod;
-  let droneMod;
-  let everestMod;
-  let spaceMod;
-  let diamondMod;
-  let audioMod;
+  // Mark booted immediately so index.html's pre-boot watchdog knows main.js loaded
+  window.__COERJ_MAIN_BOOTED = true;
 
-  const importTagged = async (relPath) => {
-    const fullPath = `${relPath}${MODULE_CACHE_VER}`;
-    try {
-      return await import(fullPath);
-    } catch (e) {
-      const m = (e && (e.message || String(e))) || 'Import failed';
-      throw new Error(`${fullPath} -> ${m}`);
-    }
-  };
-
-  try {
-    [
-      rendererMod,
-      camMod,
-      droneMod,
-      everestMod,
-      spaceMod,
-      diamondMod,
-      audioMod
-    ] = await Promise.all([
-      importTagged('./engine/renderer.js'),
-      importTagged('./engine/cameraDirector.js'),
-      importTagged('./world/droneAero.js'),
-      importTagged('./world/everestWorld.js'),
-      importTagged('./world/spaceDataCenter.js'),
-      importTagged('./world/diamondPortal.js'),
-      importTagged('./audio/keynoteAudio.js')
-    ]);
-  } catch (importErr) {
-    reportFatalToBoundary('import:modules', importErr);
-    return;
-  }
-
-  const {
-    detectDevicePerformanceTier,
-    createWebGPUUltraEngine,
-    showEngineErrorBoundary
-  } = rendererMod;
-  const {
-    createCameraDirector,
-    ORBITAL_TAKEOFF_DURATION,
-    PAPER_PROLOGUE_DURATION,
-    ATMOSPHERE_LAYERS,
-    IMPACT_PROGRESS_P,
-    clamp01,
-    smoother01
-  } = camMod;
-  const { createAeroDrone } = droneMod;
-  const { createEverestWorld } = everestMod;
-  const { createSpaceDataCenter } = spaceMod;
-  const { createDiamondAndPortalWorld } = diamondMod;
-  const { createKeynoteAudioEngine } = audioMod;
-
-  // 3B. DOM References
+  // --------------------------------------------------------------------------
+  // 4A. DOM Element References
+  // --------------------------------------------------------------------------
   const dom = {
     stageHost: document.getElementById('stageHost'),
     dayScrim: document.getElementById('dayScrim'),
@@ -558,16 +541,22 @@ async function bootOrganCloudEngine() {
     sceneFadeVeil: document.getElementById('sceneFadeVeil'),
     openingCreditOverlay: document.getElementById('openingCreditOverlay'),
     creditSup: document.getElementById('creditSup'),
+    creditYear: document.getElementById('creditYear'),
+
     pearlGate: document.getElementById('pearlGate'),
     btnLangTh: document.getElementById('btnLangTh'),
     btnLangEn: document.getElementById('btnLangEn'),
     btnThemeSwitch: document.getElementById('btnThemeSwitch'),
+    themeLabelDark: document.getElementById('themeLabelDark'),
+    themeLabelLight: document.getElementById('themeLabelLight'),
     themeIconSun: document.getElementById('themeIconSun'),
     themeIconMoon: document.getElementById('themeIconMoon'),
+
     gateGpuDot: document.getElementById('gateGpuDot'),
     gateGpuPill: document.getElementById('gateGpuPill'),
     btnCycleTierGate: document.getElementById('btnCycleTierGate'),
     gateSubtitle: document.getElementById('gateSubtitle'),
+
     goHeroTrack: document.getElementById('goHeroTrack'),
     goTrackMainText: document.getElementById('goTrackMainText'),
     goTrackSubText: document.getElementById('goTrackSubText'),
@@ -575,10 +564,12 @@ async function bootOrganCloudEngine() {
     gateProgressPct: document.getElementById('gateProgressPct'),
     gateOrbSub: document.getElementById('gateOrbSub'),
     gateStatusText: document.getElementById('gateStatusText'),
+
     gateQualitySlider: document.getElementById('gateQualitySlider'),
     gateQualityFill: document.getElementById('gateQualityFill'),
     gateQualityThumb: document.getElementById('gateQualityThumb'),
     gateQualityLabels: Array.from(document.querySelectorAll('[data-quality-step]')),
+
     btnGateQuickPlay: document.getElementById('btnGateQuickPlay'),
     btnGateSparkleCC: document.getElementById('btnGateSparkleCC'),
     gateCcLabel: document.getElementById('gateCcLabel'),
@@ -586,9 +577,12 @@ async function bootOrganCloudEngine() {
     gateWaveBars: document.getElementById('gateWaveBars'),
     gateAudioWaveLabel: document.getElementById('gateAudioWaveLabel'),
     gateAudioHint: document.getElementById('gateAudioHint'),
+
     gateVisitorWrap: document.getElementById('gateVisitorWrap'),
     gateVisitorCount: document.getElementById('gateVisitorCount'),
     btnGateSkip: document.getElementById('btnGateSkip'),
+    gateBuildTag: document.getElementById('gateBuildTag'),
+
     cinemaHud: document.getElementById('cinemaHud'),
     fpsReadout: document.getElementById('fpsReadout'),
     lensReadout: document.getElementById('lensReadout'),
@@ -600,7 +594,9 @@ async function bootOrganCloudEngine() {
     btnReplayCinema: document.getElementById('btnReplayCinema'),
     btnSkipIntro: document.getElementById('btnSkipIntro'),
     skipIntroLabel: document.getElementById('skipIntroLabel'),
+
     cinemaSubtitleBar: document.getElementById('cinemaSubtitleBar'),
+
     portalsOverlay: document.getElementById('portalsOverlay'),
     portalRailWrap: document.getElementById('portalRailWrap'),
     portalIndexCol: document.getElementById('portalIndexCol'),
@@ -611,253 +607,177 @@ async function bootOrganCloudEngine() {
     btnReplayFlight: document.getElementById('btnReplayFlight'),
     btnOpenIpModal: document.getElementById('btnOpenIpModal'),
     portalIpModal: document.getElementById('portalIpModal'),
+
     gpuPerfHud: document.getElementById('gpuPerfHud'),
+    gpuPerfHudTitle: document.getElementById('gpuPerfHudTitle'),
     btnClosePerfHud: document.getElementById('btnClosePerfHud'),
     gpuPerfHudBody: document.getElementById('gpuPerfHudBody'),
     toastBox: document.getElementById('toastBox')
   };
 
-  // 3C. Read Initial URL & LocalStorage Preferences (Supports ?view=cards, ?lang=, ?theme=)
-  const urlParams = new URLSearchParams(window.location.search || '');
-  const paramLang = String(urlParams.get('lang') || '').toLowerCase();
+  // --------------------------------------------------------------------------
+  // 4B. Persistent Application State
+  // --------------------------------------------------------------------------
   const savedLang = (() => {
     try {
-      return localStorage.getItem('rjcloud_lang_v2') || 'th';
-    } catch (_) {
-      return 'th';
-    }
+      const qs = new URLSearchParams(window.location.search || '');
+      const urlLang = (qs.get('lang') || '').toLowerCase();
+      if (urlLang === 'en' || urlLang === 'th') return urlLang;
+      const stored = localStorage.getItem('rjcloud_lang_v2');
+      if (stored === 'en' || stored === 'th') return stored;
+    } catch (_) {}
+    return 'th';
   })();
-  const initialLang =
-    paramLang === 'en' || paramLang === 'th' ? paramLang : savedLang === 'en' ? 'en' : 'th';
 
-  const paramTheme = String(urlParams.get('theme') || '').toLowerCase();
   const savedTheme = (() => {
     try {
-      return localStorage.getItem('rjcloud_theme_v2') || localStorage.getItem('rjcloud_theme_v3') || 'light';
-    } catch (_) {
-      return 'light';
-    }
+      const stored = localStorage.getItem('rjcloud_theme_v2');
+      if (stored === 'dark' || stored === 'light') return stored;
+    } catch (_) {}
+    return 'light';
   })();
-  const initialTheme =
-    paramTheme === 'dark' || paramTheme === 'light'
-      ? paramTheme
-      : savedTheme === 'dark'
-        ? 'dark'
-        : 'light';
 
-  const startDirectlyAtPortals =
-    urlParams.get('view') === 'cards' || urlParams.get('skip') === '1';
-
-  // 3D. Authoritative Application State
   const state = {
-    lang: initialLang,
-    theme: initialTheme,
-    phase: 'pearl_gate', // 'pearl_gate' | 'paper_prologue' | 'orbital_takeoff' | 'cinema_descent' | 'portals'
-    engineReady: false,
+    lang: savedLang,
+    theme: savedTheme,
     qualityTier: 'ultra',
     ultra: true,
     userOverrodeQuality: false,
     deviceTierInfo: null,
+
+    engineReady: false,
+    loadPct: 0,
+    phase: 'pearl_gate', // 'pearl_gate' | 'paper_prologue' | 'orbital_takeoff' | 'cinema_descent' | 'portals'
+
     audioOn: true,
+    subtitlesOn: true,
     bgmActive: false,
     voicePlaying: false,
-    subtitlesOn: true,
-    activePortalIdx: 0,
     perfHudOpen: false,
 
-    // Cinema Timeline & Physics State
+    activePortalIdx: 0,
     autoFly: true,
     progress: 0.0,
     midProgress: 0.0,
     targetProgress: 0.0,
     cinemaElapsed: 0.0,
-    prologueElapsed: 0.0,
-    prologueExtraSec: 0.0,
-    takeoffElapsed: 0.0,
     activeShot: 'atmo_descent',
     lastShot: 'atmo_descent',
     fpvBlend: 0.0,
-    camMode: 'auto',
     impactTriggered: false,
     impactPulse: 0.0,
     impactShock: 0.0,
     cutFlash: 0.0,
-    orbitalVoiceTriggered: false,
 
-    // Pointer Parallax
+    prologueElapsed: 0.0,
+    prologueNarrationDoneAt: -1,
+    takeoffElapsed: 0.0,
+    orbitalNarrationStarted: false,
+    takeoffHandoffDone: false,
+
     mouseX: 0.0,
     mouseY: 0.0,
     smoothMouseX: 0.0,
-    smoothMouseY: 0.0
+    smoothMouseY: 0.0,
+    camMode: 'auto'
   };
 
-  let toastTimer = null;
+  let engine = null;
+  let cameraDirector = null;
+  let everestWorld = null;
+  let spaceWorld = null;
+  let aeroDrone = null;
+  let diamondWorld = null;
+  let audio = null;
+  let tierInfo = {
+    tier: 'high',
+    hasWebGPU: false,
+    isMobile: false,
+    isTablet: false,
+    isSmartphone: false,
+    gpuName: 'GPU'
+  };
+
+  const screenWakeLock = createScreenWakeLockController();
+
+  // --------------------------------------------------------------------------
+  // 4C. Toast, Progress, Theme, Language & Visitor Counter Helpers
+  // --------------------------------------------------------------------------
+  let toastTimer = 0;
   function showToast(msg) {
     if (!dom.toastBox) return;
     dom.toastBox.textContent = String(msg || '');
     dom.toastBox.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      dom.toastBox.classList.remove('show');
-    }, 2400);
+      if (dom.toastBox) dom.toastBox.classList.remove('show');
+    }, 2200);
   }
 
-  function setLoadProgress(pct, statusTh, statusEn) {
-    const p = Math.max(0, Math.min(100, Math.round(pct)));
-    if (dom.gateProgressPct && !state.engineReady) {
-      dom.gateProgressPct.textContent = `${p}%`;
+  function setBootProgress(pct, statusKeyOrText) {
+    state.loadPct = Math.max(state.loadPct, Math.min(100, Math.round(pct)));
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
+    if (!state.engineReady && dom.gateProgressPct) {
+      dom.gateProgressPct.textContent = `${state.loadPct}%`;
     }
     if (dom.goHeroTrack && !state.engineReady) {
-      dom.goHeroTrack.style.setProperty('--slide-pct', (0.08 + (p / 100) * 0.22).toFixed(3));
+      dom.goHeroTrack.style.setProperty('--slide-pct', String(Math.max(0.08, state.loadPct / 100)));
     }
-    if (dom.gateStatusText && (statusTh || statusEn)) {
-      dom.gateStatusText.textContent = state.lang === 'en' ? statusEn || statusTh : statusTh;
+    if (dom.gateStatusText && statusKeyOrText) {
+      dom.gateStatusText.textContent = t[statusKeyOrText] || statusKeyOrText;
     }
   }
 
-  // 3E. Theme & Language Synchronization
   function applyTheme(nextTheme, persist = true) {
     state.theme = nextTheme === 'dark' ? 'dark' : 'light';
+    const isDark = state.theme === 'dark';
     document.documentElement.setAttribute('data-theme', state.theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', state.theme === 'dark' ? '#040914' : '#e6ebf0');
-    }
-    if (dom.themeIconSun) dom.themeIconSun.classList.toggle('hidden', state.theme === 'dark');
-    if (dom.themeIconMoon) dom.themeIconMoon.classList.toggle('hidden', state.theme !== 'dark');
+
+    if (dom.themeIconSun) dom.themeIconSun.classList.toggle('hidden', isDark);
+    if (dom.themeIconMoon) dom.themeIconMoon.classList.toggle('hidden', !isDark);
     if (dom.btnThemeSwitch) {
       dom.btnThemeSwitch.style.removeProperty('--theme-x');
-      dom.btnThemeSwitch.setAttribute('aria-pressed', state.theme === 'dark' ? 'true' : 'false');
     }
+
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
     if (dom.btnPortalThemeQuick) {
-      const t = UI_TEXT[state.lang] || UI_TEXT.th;
-      dom.btnPortalThemeQuick.textContent = state.theme === 'dark' ? t.modeLight : t.modeDark;
+      dom.btnPortalThemeQuick.textContent = isDark ? t.modeLight : t.modeDark;
     }
+
     if (persist) {
       try {
         localStorage.setItem('rjcloud_theme_v2', state.theme);
-        localStorage.setItem('rjcloud_theme_v3', state.theme);
       } catch (_) {}
-    }
-    if (state.phase === 'portals') {
-      renderActivePortalCard();
     }
   }
 
-  function applyLanguage(nextLang, persist = true) {
-    state.lang = nextLang === 'en' ? 'en' : 'th';
-    document.documentElement.setAttribute('lang', state.lang);
+  function syncAudioAndCcUI() {
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
-
-    if (dom.btnLangTh && dom.btnLangEn) {
-      const isEn = state.lang === 'en';
-      dom.btnLangTh.className = isEn
-        ? 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold opacity-70 hover:opacity-100 transition'
-        : 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold bg-sky-500 text-white shadow-sm transition';
-      dom.btnLangEn.className = isEn
-        ? 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold bg-sky-500 text-white shadow-sm transition'
-        : 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold opacity-70 hover:opacity-100 transition';
+    if (dom.btnToggleAudio) {
+      dom.btnToggleAudio.textContent = state.audioOn ? '🔊' : '🔇';
     }
-
-    if (dom.gateSubtitle) dom.gateSubtitle.textContent = t.gateSubtitle;
-    if (dom.btnCycleTierGate) dom.btnCycleTierGate.textContent = t.cycleTier;
-    if (dom.gateAudioHint) dom.gateAudioHint.textContent = t.audioHint;
-    if (dom.btnGateSkip) dom.btnGateSkip.textContent = t.skipGate;
-    if (dom.skipIntroLabel) dom.skipIntroLabel.textContent = t.skip;
-    if (dom.btnReplayFlight) dom.btnReplayFlight.textContent = t.replayFlight;
-    if (dom.btnOpenIpModal) dom.btnOpenIpModal.textContent = t.creditsBtn;
-    if (dom.portalFooterShort) dom.portalFooterShort.textContent = t.footerShort;
-    if (dom.creditSup) dom.creditSup.textContent = t.creditSup;
-    if (dom.btnPortalThemeQuick) {
-      dom.btnPortalThemeQuick.textContent = state.theme === 'dark' ? t.modeLight : t.modeDark;
+    if (dom.gateWaveBars) {
+      dom.gateWaveBars.classList.toggle('wave-muted', !state.audioOn);
     }
-
-    if (dom.gateVisitorWrap) {
-      const sp = dom.gateVisitorWrap.querySelector('span');
-      if (sp) sp.textContent = t.visitorLabel;
+    if (dom.gateAudioWaveLabel) {
+      dom.gateAudioWaveLabel.textContent = state.audioOn ? t.audioOn : t.audioOff;
     }
-
-    if (state.engineReady) {
-      if (dom.goTrackMainText) dom.goTrackMainText.textContent = t.readyMain;
-      if (dom.goTrackSubText) dom.goTrackSubText.textContent = t.readySub;
-      if (dom.gateProgressPct) dom.gateProgressPct.textContent = t.readyOrb;
-      if (dom.gateOrbSub) dom.gateOrbSub.textContent = t.readyOrbSub;
-      if (dom.gateStatusText) dom.gateStatusText.textContent = t.statusReady;
+    if (dom.gateCcLabel) {
+      dom.gateCcLabel.textContent = state.subtitlesOn ? t.ccOn : t.ccOff;
     }
-
-    if (persist) {
-      try {
-        localStorage.setItem('rjcloud_lang_v2', state.lang);
-      } catch (_) {}
+    if (dom.btnToggleSubtitles) {
+      dom.btnToggleSubtitles.textContent = t.ccBtnShort;
+      dom.btnToggleSubtitles.style.opacity = state.subtitlesOn ? '1' : '0.45';
     }
-
-    renderPortalRailButtons();
-    renderActivePortalCard();
-    if (audio && state.phase === 'pearl_gate') {
-      audio.prewarmPrologueVoice();
-      audio.prewarmWelcomeVoice();
+    if (!state.subtitlesOn && dom.cinemaSubtitleBar) {
+      dom.cinemaSubtitleBar.classList.remove('visible');
     }
   }
-
-  // Apply initial theme & language right away before heavy GPU work
-  applyTheme(state.theme, false);
-
-  // 3F. Visitor Counter Hydration (Cloudflare Worker KV)
-  async function hydrateVisitorCounter() {
-    const apiBase = window.__COERJ_VISITOR_API;
-    if (!apiBase || !dom.gateVisitorCount) {
-      if (dom.gateVisitorWrap) dom.gateVisitorWrap.classList.add('hidden');
-      return;
-    }
-    try {
-      let alreadyHit = false;
-      try {
-        alreadyHit = sessionStorage.getItem('rjcloud_visited_v2') === '1';
-      } catch (_) {}
-      const action = alreadyHit ? 'get' : 'hit';
-      const res = await withTimeout(fetch(`${apiBase}?action=${action}`), 4000, null);
-      if (res && res.ok) {
-        const data = await res.json();
-        if (data && typeof data.count === 'number') {
-          dom.gateVisitorCount.textContent = data.count.toLocaleString();
-          if (!alreadyHit) {
-            try {
-              sessionStorage.setItem('rjcloud_visited_v2', '1');
-            } catch (_) {}
-          }
-          return;
-        }
-      }
-      dom.gateVisitorCount.textContent = '2,027+';
-    } catch (_) {
-      dom.gateVisitorCount.textContent = '2,027+';
-    }
-  }
-  hydrateVisitorCounter();
-
-  // 3G. Detect Device GPU Performance Tier (Bounded to 2.5s so boot never stalls)
-  setLoadProgress(12, 'กำลังตรวจสอบการ์ดจอ WebGPU...', 'Detecting WebGPU hardware tier...');
-  const fallbackTierInfo = {
-    tier: 'high',
-    score: 68,
-    hasWebGPU: Boolean(navigator.gpu),
-    isSoftwareGpu: false,
-    isMobile: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''),
-    isSmartphone: /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent || ''),
-    gpuName: navigator.gpu ? 'WebGPU GPU' : 'WebGL2 GPU'
-  };
-  const tierInfo =
-    (await withTimeout(detectDevicePerformanceTier(), 2500, fallbackTierInfo)) || fallbackTierInfo;
-  state.deviceTierInfo = tierInfo;
-  state.qualityTier = tierInfo.tier || 'high';
-  state.ultra = state.qualityTier === 'ultra';
-
-  let pendingQualityTimer = null;
-  let pendingQualityTarget = null;
 
   function syncQualityUI(previewTier = null) {
     const tier = previewTier || state.qualityTier;
-    const label = tier.toUpperCase();
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
+    const displayLabel = (t.tierNames && t.tierNames[tier]) || tier.toUpperCase();
     const shiftCss = tier === 'eco' ? '0%' : tier === 'high' ? '50%' : '100%';
     const fillScale = tier === 'eco' ? '0.07' : tier === 'high' ? '0.5' : '1';
     const valNum = tier === 'eco' ? 0 : tier === 'high' ? 1 : 2;
@@ -866,18 +786,31 @@ async function bootOrganCloudEngine() {
       dom.gateQualitySlider.style.setProperty('--q-shift', shiftCss);
       dom.gateQualitySlider.style.setProperty('--q-fill', fillScale);
       dom.gateQualitySlider.setAttribute('aria-valuenow', String(valNum));
-      dom.gateQualitySlider.setAttribute('aria-valuetext', label);
+      dom.gateQualitySlider.setAttribute('aria-valuetext', displayLabel);
     }
     if (dom.gateQualityLabels && dom.gateQualityLabels.length) {
       for (let i = 0; i < dom.gateQualityLabels.length; i++) {
         const btn = dom.gateQualityLabels[i];
-        btn.classList.toggle('is-active', btn.getAttribute('data-quality-step') === tier);
+        const stepKey = btn.getAttribute('data-quality-step');
+        if (stepKey && t.tierNames && t.tierNames[stepKey]) {
+          btn.textContent = t.tierNames[stepKey];
+        }
+        btn.classList.toggle('is-active', stepKey === tier);
       }
     }
-    if (dom.btnToggleQuality) dom.btnToggleQuality.textContent = label;
+    if (dom.btnToggleQuality) dom.btnToggleQuality.textContent = displayLabel;
     if (dom.gateGpuPill) {
       const backend = engine ? engine.gpuBackendLabel : tierInfo.hasWebGPU ? 'WebGPU' : 'WebGL2';
-      dom.gateGpuPill.textContent = `${backend} • ${label} • ${tierInfo.gpuName || 'GPU'}`;
+      if (state.lang === 'th') {
+        const devLabel = tierInfo.isSmartphone
+          ? 'มือถือ'
+          : tierInfo.isTablet
+            ? 'แท็บเล็ต'
+            : 'คอมพิวเตอร์';
+        dom.gateGpuPill.textContent = `กราฟิก ${displayLabel} • ${devLabel}`;
+      } else {
+        dom.gateGpuPill.textContent = `${backend} • ${displayLabel} • ${tierInfo.gpuName || 'GPU'}`;
+      }
     }
     if (dom.gateGpuDot) {
       dom.gateGpuDot.className =
@@ -889,529 +822,229 @@ async function bootOrganCloudEngine() {
     }
   }
 
-  // Commits heavy WebGPU swapchain resize AFTER the 60/120 FPS spring animation glides into lock
+  let qualityCommitTimer = 0;
   function commitQualityTierSmooth(nextTier, immediate = false) {
-    if (nextTier !== 'eco' && nextTier !== 'high' && nextTier !== 'ultra') return;
+    const clean = nextTier === 'eco' || nextTier === 'high' || nextTier === 'ultra' ? nextTier : 'high';
     state.userOverrodeQuality = true;
-    state.qualityTier = nextTier;
-    state.ultra = nextTier === 'ultra';
-    syncQualityUI(nextTier);
+    const changed = state.qualityTier !== clean;
+    state.qualityTier = clean;
+    state.ultra = clean === 'ultra';
+    syncQualityUI(clean);
 
-    if (pendingQualityTimer) {
-      clearTimeout(pendingQualityTimer);
-      pendingQualityTimer = null;
-    }
-    pendingQualityTarget = null;
-
-    if (!engine || engine.getQualityTier() === nextTier) return;
+    clearTimeout(qualityCommitTimer);
+    const applyNow = () => {
+      if (engine && changed) {
+        engine.applyQualityProfile(clean);
+        syncQualityUI(clean);
+      }
+    };
 
     if (immediate) {
-      engine.applyQualityProfile(nextTier);
-      syncQualityUI(state.qualityTier);
-      return;
-    }
-
-    pendingQualityTarget = nextTier;
-    pendingQualityTimer = setTimeout(() => {
-      const target = pendingQualityTarget;
-      pendingQualityTimer = null;
-      pendingQualityTarget = null;
-      if (!target || !engine || engine.getQualityTier() === target) return;
-      requestAnimationFrame(() => {
-        engine.applyQualityProfile(target);
-        syncQualityUI(state.qualityTier);
-      });
-    }, 190);
-  }
-
-  function flushPendingQualityTier() {
-    if (!pendingQualityTimer) return;
-    clearTimeout(pendingQualityTimer);
-    pendingQualityTimer = null;
-    const target = pendingQualityTarget;
-    pendingQualityTarget = null;
-    if (target && engine && engine.getQualityTier() !== target) {
-      engine.applyQualityProfile(target);
-      syncQualityUI(state.qualityTier);
-    }
-  }
-
-  // 3H. Initialize WebGPU Ultra Engine, Worlds & Studio Audio
-  setLoadProgress(28, 'กำลังสร้างเอนจินภาพยนตร์ WebGPU 3 มิติ...', 'Initializing WebGPU 3D Engine...');
-  let engine;
-  try {
-    engine = await createWebGPUUltraEngine({
-      hostEl: dom.stageHost,
-      state,
-      onDeviceLost: (info) => {
-        showEngineErrorBoundary(
-          state.lang === 'en' ? 'Graphics Context Interrupted' : 'การเชื่อมต่อการ์ดจอถูกขัดจังหวะ',
-          state.lang === 'en'
-            ? 'Please reload to restore the 3D WebGPU experience.'
-            : 'กรุณากดโหลดใหม่เพื่อคืนค่าฉาก 3 มิติ WebGPU ค่ะ',
-          state.lang,
-          (info && info.message) || 'WebGPU device lost'
-        );
-      }
-    });
-  } catch (engineErr) {
-    reportFatalToBoundary('init:renderer', engineErr);
-    return;
-  }
-
-  syncQualityUI();
-
-  setLoadProgress(44, 'กำลังสร้างภูมิประเทศยอดเขาเอเวอเรสต์และสถานีอวกาศ...', 'Building Everest & Orbital Space Worlds...');
-  const cameraDirector = createCameraDirector({
-    camera: engine.camera,
-    dummyLookObj: engine.dummyLookObj,
-    getViewportAspect: engine.getViewportAspect,
-    getResponsiveFov: engine.getResponsiveFov,
-    state
-  });
-  const aeroDrone = createAeroDrone({ scene: engine.scene, state });
-  const everestWorld = createEverestWorld({
-    scene: engine.scene,
-    glowTex: aeroDrone.glowTex,
-    state
-  });
-  const spaceWorld = createSpaceDataCenter({
-    scene: engine.scene,
-    camera: engine.camera,
-    glowTex: aeroDrone.glowTex,
-    state,
-    onModelAttached: (wrapper) => {
-      engine.precompileObjectAsync(wrapper);
-    }
-  });
-  const diamondWorld = createDiamondAndPortalWorld({
-    scene: engine.scene,
-    glowTex: aeroDrone.glowTex,
-    state
-  });
-  diamondWorld.setPortalAccent(PORTALS_CATALOG[0]);
-  if (typeof engine.syncEcoOptionalLights === 'function') {
-    engine.syncEcoOptionalLights();
-  }
-
-  function syncAudioAndCcUI() {
-    if (dom.btnToggleAudio) {
-      dom.btnToggleAudio.textContent = state.audioOn ? '🔊' : '🔇';
-    }
-    if (dom.gateWaveBars) {
-      dom.gateWaveBars.classList.toggle('wave-muted', !state.audioOn);
-    }
-    if (dom.gateAudioWaveLabel) {
-      dom.gateAudioWaveLabel.textContent = state.audioOn ? '24KHZ ON' : 'AUDIO OFF';
-    }
-    if (dom.gateCcLabel) {
-      dom.gateCcLabel.textContent = state.subtitlesOn ? 'CC ON' : 'CC OFF';
-    }
-    if (dom.btnToggleSubtitles) {
-      dom.btnToggleSubtitles.style.opacity = state.subtitlesOn ? '1' : '0.45';
-    }
-    if (!state.subtitlesOn && dom.cinemaSubtitleBar) {
-      dom.cinemaSubtitleBar.classList.remove('visible');
-    }
-  }
-
-  const audio = createKeynoteAudioEngine({
-    state,
-    onStateChange: syncAudioAndCcUI
-  });
-  syncAudioAndCcUI();
-  applyLanguage(state.lang, false);
-
-  // Initialize YouTube-Style Screen Wake Lock (locks immediately on Android Chrome,
-  // and locks/re-locks inside user gesture on iOS Safari & mobile WebViews)
-  const screenWakeLock = createScreenWakeLockController();
-  screenWakeLock.enable();
-
-  // ============================================================================
-  // 4. BILINGUAL SUBTITLE ENGINE (ZERO-REFLOW, ZERO-DRIFT)
-  // ============================================================================
-  let lastSubtitleText = '';
-
-  function setSubtitleDisplay(text) {
-    if (!dom.cinemaSubtitleBar) return;
-    const clean = state.subtitlesOn ? String(text || '').trim() : '';
-    if (clean === lastSubtitleText) return;
-    lastSubtitleText = clean;
-    if (clean) {
-      dom.cinemaSubtitleBar.textContent = clean;
-      dom.cinemaSubtitleBar.classList.add('visible');
+      applyNow();
     } else {
-      dom.cinemaSubtitleBar.classList.remove('visible');
+      // Wait for thumb snap animation to settle (~180ms) before resizing WebGPU buffers
+      qualityCommitTimer = setTimeout(applyNow, 180);
     }
   }
 
-  function pickCueText(cues, frac) {
-    if (!Array.isArray(cues)) return '';
-    for (let i = 0; i < cues.length; i++) {
-      const c = cues[i];
-      if (frac >= c.start && frac <= c.end) return c.text;
-    }
-    return '';
-  }
-
-  function updateSubtitlesForFrame() {
-    if (!state.subtitlesOn || state.phase === 'pearl_gate') {
-      setSubtitleDisplay('');
-      return;
-    }
-
-    const nar = audio.getNarrationState();
-    if (nar && nar.active && nar.phase === 'unified' && nar.duration > 0) {
-      const frac = clamp01(nar.currentTime / nar.duration);
-      const list = state.lang === 'en' ? UNIFIED_SUBTITLES.en : UNIFIED_SUBTITLES.th;
-      setSubtitleDisplay(pickCueText(list, frac));
-      return;
-    }
-
-    if (state.phase === 'paper_prologue') {
-      let frac = clamp01(state.prologueElapsed / PAPER_PROLOGUE_DURATION);
-      if (nar && nar.active && nar.phase === 'prologue' && nar.duration > 0.5) {
-        frac = clamp01(nar.currentTime / nar.duration);
-      }
-      const list = state.lang === 'en' ? PROLOGUE_SUBTITLES.en : PROLOGUE_SUBTITLES.th;
-      setSubtitleDisplay(pickCueText(list, frac));
-      return;
-    }
-
-    // Fallback subtitle window when muted during orbital takeoff / descent
-    if (!state.audioOn) {
-      if (state.phase === 'orbital_takeoff') {
-        const u = clamp01(state.takeoffElapsed / ORBITAL_TAKEOFF_DURATION);
-        if (u >= 0.35) {
-          const frac = clamp01((u - 0.35) / 0.65) * 0.44;
-          const list = state.lang === 'en' ? UNIFIED_SUBTITLES.en : UNIFIED_SUBTITLES.th;
-          setSubtitleDisplay(pickCueText(list, frac));
+  // Persistent Cloudflare Worker KV Visitor Counter
+  async function hydrateVisitorCounter() {
+    if (!dom.gateVisitorCount) return;
+    const api =
+      (typeof window !== 'undefined' && window.__COERJ_VISITOR_API) ||
+      'https://raspy-resonance-1eb8.jiravut-rj.workers.dev';
+    if (!api) return;
+    try {
+      const seenKey = 'rjcloud_visited_session_v2';
+      const alreadyCounted = Boolean(sessionStorage.getItem(seenKey));
+      const url = alreadyCounted ? `${api}?mode=get` : api;
+      const res = await fetch(url, { method: alreadyCounted ? 'GET' : 'POST' });
+      if (res.ok) {
+        const data = await res.json();
+        const count = Number(data && (data.count ?? data.visitors ?? data.value));
+        if (Number.isFinite(count) && count > 0) {
+          dom.gateVisitorCount.textContent = count.toLocaleString();
+          sessionStorage.setItem(seenKey, '1');
           return;
         }
-      } else if (state.phase === 'cinema_descent') {
-        const frac = 0.44 + clamp01(state.progress) * 0.56;
-        const list = state.lang === 'en' ? UNIFIED_SUBTITLES.en : UNIFIED_SUBTITLES.th;
-        setSubtitleDisplay(pickCueText(list, frac));
-        return;
       }
-    }
-
-    setSubtitleDisplay('');
+    } catch (_) {}
+    dom.gateVisitorCount.textContent = '1,989+';
   }
 
-  // ============================================================================
-  // 5. ENDING 3-PORTALS RAIL, CARD RENDERER & 1:1 DRAGGABLE LIQUID GLASS UI
-  // ============================================================================
-  let railSuppressClickUntil = 0;
-
-  function selectPortal(idx, silent = false) {
-    const clamped = Math.max(0, Math.min(PORTALS_CATALOG.length - 1, idx | 0));
-    state.activePortalIdx = clamped;
-
-    if (dom.portalRailWrap) {
-      dom.portalRailWrap.style.setProperty('--active-tab', String(clamped));
-      dom.portalRailWrap.style.setProperty('--rail-drag-x', '0px');
-    }
-
-    if (dom.portalIndexCol) {
-      const btns = dom.portalIndexCol.querySelectorAll('.portal-idx-btn');
-      btns.forEach((b, i) => {
-        b.classList.toggle('is-active', i === clamped);
-        b.setAttribute('aria-selected', i === clamped ? 'true' : 'false');
-      });
-    }
-
-    const activePortal = PORTALS_CATALOG[clamped];
-    diamondWorld.setPortalAccent(activePortal);
-    if (!silent) {
-      renderActivePortalCard();
-    }
-  }
-
+  // --------------------------------------------------------------------------
+  // 4D. 3-Portal Rail & Liquid Glass Detail Card Renderer + Draggable CTA
+  // --------------------------------------------------------------------------
   function renderPortalRailButtons() {
     if (!dom.portalIndexCol) return;
     const isEn = state.lang === 'en';
-    dom.portalIndexCol.innerHTML = PORTALS_CATALOG.map((p, i) => {
-      const act = i === state.activePortalIdx;
-      const lbl = isEn ? p.tabEn : p.tabTh;
+    dom.portalIndexCol.innerHTML = PORTALS_CATALOG.map((p, idx) => {
+      const active = idx === state.activePortalIdx;
       return `
         <button
           type="button"
-          class="portal-idx-btn ${act ? 'is-active' : ''}"
-          data-portal-idx="${i}"
-          role="tab"
-          aria-selected="${act ? 'true' : 'false'}"
+          data-portal-idx="${idx}"
+          class="portal-idx-btn ${active ? 'is-active' : ''}"
+          aria-pressed="${active ? 'true' : 'false'}"
         >
-          <span class="font-mono-clean text-[9.5px] opacity-70">${escapeHtml(p.indexLabel)}</span>
-          <span class="text-[11px] sm:text-xs font-semibold truncate max-w-full">${escapeHtml(lbl)}</span>
+          <span class="font-mono-clean text-[9.5px] opacity-75">${p.indexLabel}</span>
+          <span class="text-[11px] sm:text-xs font-semibold truncate max-w-full">
+            ${isEn ? p.tabEn : p.tabTh}
+          </span>
         </button>
       `;
     }).join('');
 
-    dom.portalIndexCol.querySelectorAll('[data-portal-idx]').forEach((btn) => {
-      btn.addEventListener('click', (ev) => {
-        if (performance.now() < railSuppressClickUntil) {
-          ev.preventDefault();
-          return;
-        }
-        const idx = parseInt(btn.getAttribute('data-portal-idx'), 10) || 0;
-        selectPortal(idx);
-      });
-    });
-
     if (dom.portalRailWrap) {
       dom.portalRailWrap.style.setProperty('--active-tab', String(state.activePortalIdx));
     }
+
+    dom.portalIndexCol.querySelectorAll('[data-portal-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-portal-idx') || '0', 10);
+        selectPortalTab(idx);
+      });
+    });
   }
 
-  function navigateToPortal(portal) {
-    if (!portal) return;
-    const href = buildPortalHref(portal, state.lang, state.theme);
-    window.location.href = href;
-  }
-
-  function bindDraggablePortalCta(ctaEl, portal) {
-    if (!ctaEl || !portal) return;
-    const orb = ctaEl.querySelector('.liquid-cta-orb');
-    let down = false;
-    let dragged = false;
-    let pid = null;
+  function wireDraggablePortalCta(ctaEl, portalObj) {
+    if (!ctaEl || !portalObj) return;
+    const orbEl = ctaEl.querySelector('.liquid-cta-orb');
+    let dragging = false;
+    let moved = false;
     let startX = 0;
     let maxTravel = 140;
     let curX = 0;
-    let suppressClickUntil = 0;
 
-    ctaEl.setAttribute('draggable', 'false');
-    ctaEl.addEventListener('dragstart', (ev) => ev.preventDefault());
-
-    const resetOrb = () => {
-      down = false;
-      dragged = false;
-      pid = null;
-      ctaEl.classList.remove('is-dragging');
-      if (orb) orb.classList.add('is-snapping');
-      ctaEl.style.setProperty('--cta-x', '0px');
-      ctaEl.style.setProperty('--cta-pct', '0.10');
+    const navigatePortal = () => {
+      if (portalObj.external) {
+        window.open(portalObj.url, '_blank', 'noopener,noreferrer');
+      } else {
+        const sep = portalObj.url.includes('?') ? '&' : '?';
+        window.location.href = `${portalObj.url}${sep}lang=${encodeURIComponent(state.lang)}`;
+      }
     };
 
-    ctaEl.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== undefined && ev.button !== 0) return;
-      down = true;
-      dragged = false;
-      pid = ev.pointerId;
-      startX = ev.clientX;
-      curX = 0;
-      const rect = ctaEl.getBoundingClientRect();
-      const orbW = orb ? orb.getBoundingClientRect().width : 56;
-      maxTravel = Math.max(48, rect.width - orbW + 8);
+    const setOrb = (px) => {
+      curX = Math.max(0, Math.min(maxTravel, px));
+      ctaEl.style.setProperty('--cta-x', `${curX.toFixed(1)}px`);
+      ctaEl.style.setProperty('--cta-pct', String(Math.max(0.10, curX / Math.max(1, maxTravel))));
+    };
+
+    ctaEl.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      maxTravel = Math.max(70, ctaEl.clientWidth - 52);
       ctaEl.classList.add('is-dragging');
-      if (orb) orb.classList.remove('is-snapping');
+      if (orbEl) orbEl.classList.remove('is-snapping');
       try {
-        ctaEl.setPointerCapture(pid);
+        ctaEl.setPointerCapture(e.pointerId);
       } catch (_) {}
     });
 
-    ctaEl.addEventListener('pointermove', (ev) => {
-      if (!down || ev.pointerId !== pid) return;
-      const dx = ev.clientX - startX;
-      if (Math.abs(dx) > 6) dragged = true;
-      curX = Math.max(0, Math.min(maxTravel, dx));
-      const pct = clamp01(curX / maxTravel);
-      ctaEl.style.setProperty('--cta-x', `${curX.toFixed(1)}px`);
-      ctaEl.style.setProperty('--cta-pct', (0.10 + pct * 0.90).toFixed(3));
+    ctaEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      setOrb(dx);
     });
 
-    const finish = (ev) => {
-      if (!down || (ev && ev.pointerId !== pid)) return;
-      const wasDragged = dragged;
-      down = false;
-      dragged = false;
-      pid = null;
+    const finishDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
       ctaEl.classList.remove('is-dragging');
-      if (orb) orb.classList.add('is-snapping');
+      if (orbEl) orbEl.classList.add('is-snapping');
+      try {
+        ctaEl.releasePointerCapture(e.pointerId);
+      } catch (_) {}
 
-      const pct = clamp01(curX / maxTravel);
-      if (!wasDragged || pct >= 0.45) {
-        suppressClickUntil = performance.now() + 400;
-        ctaEl.style.setProperty('--cta-x', `${maxTravel.toFixed(1)}px`);
-        ctaEl.style.setProperty('--cta-pct', '1');
-        setTimeout(() => navigateToPortal(portal), 140);
+      const ratio = curX / Math.max(1, maxTravel);
+      if (!moved || ratio >= 0.58) {
+        setOrb(maxTravel);
+        setTimeout(() => {
+          navigatePortal();
+          setTimeout(() => setOrb(0), 400);
+        }, 120);
       } else {
-        ctaEl.style.setProperty('--cta-x', '0px');
-        ctaEl.style.setProperty('--cta-pct', '0.10');
+        setOrb(0);
       }
     };
 
-    ctaEl.addEventListener('pointerup', finish);
-    ctaEl.addEventListener('pointercancel', resetOrb);
-    ctaEl.addEventListener('click', (ev) => {
-      // Prevent duplicate trigger after pointerup slide/tap, while keeping keyboard Enter working
-      if (performance.now() < suppressClickUntil) {
-        ev.preventDefault();
-        return;
-      }
-      ev.preventDefault();
-      navigateToPortal(portal);
+    ctaEl.addEventListener('pointerup', finishDrag);
+    ctaEl.addEventListener('pointercancel', finishDrag);
+    ctaEl.addEventListener('click', (e) => {
+      e.preventDefault();
     });
   }
 
   function renderActivePortalCard() {
-    if (!dom.liquidCard2026 || !dom.liquidCardBody) return;
+    if (!dom.liquidCardBody) return;
     const p = PORTALS_CATALOG[state.activePortalIdx] || PORTALS_CATALOG[0];
     const isEn = state.lang === 'en';
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
-    const href = buildPortalHref(p, state.lang, state.theme);
 
-    dom.liquidCard2026.style.setProperty('--portal-accent', p.accentColor);
+    if (dom.liquidCard2026) {
+      dom.liquidCard2026.style.setProperty('--portal-accent', p.accentColor);
+    }
+    if (diamondWorld) {
+      diamondWorld.setPortalAccent(p);
+    }
 
     dom.liquidCardBody.innerHTML = `
-      <div class="flex items-center justify-between gap-2 font-mono-clean text-[10px] tracking-[0.16em] uppercase">
-        <span style="color:${escapeHtml(p.accentColor)};">${escapeHtml(isEn ? p.tagEn : p.tagTh)}</span>
-        <span style="color:var(--lg-text-secondary);">${escapeHtml(p.indexLabel)} / 03</span>
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono-clean text-[10px] sm:text-[10.5px] font-semibold tracking-[0.14em] uppercase" style="color:${p.accentColor};">
+          ${isEn ? p.tagEn : p.tagTh}
+        </span>
+        <span class="font-mono-clean text-[10px] opacity-65" style="color:var(--lg-text-secondary);">
+          ${p.indexLabel} / 03
+        </span>
       </div>
-      <h2 class="font-display text-lg sm:text-2xl font-bold leading-snug m-0" style="color:var(--lg-text-primary);">
-        ${escapeHtml(isEn ? p.titleEn : p.titleTh)}
+      <h2 class="font-display text-lg sm:text-xl font-bold leading-snug m-0" style="color:var(--lg-text-primary);">
+        ${isEn ? p.titleEn : p.titleTh}
       </h2>
-      <p class="text-xs sm:text-[13.5px] leading-relaxed m-0" style="color:var(--lg-text-secondary);">
-        ${escapeHtml(isEn ? p.descEn : p.descTh)}
+      <p class="text-xs sm:text-[13px] leading-relaxed m-0" style="color:var(--lg-text-secondary);">
+        ${isEn ? p.descEn : p.descTh}
       </p>
-      <div class="pt-1.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <a
-          id="portalPrimaryCta"
-          href="${escapeHtml(href)}"
-          draggable="false"
+          id="btnActivePortalCta"
+          href="${p.url}"
           class="liquid-cta-primary"
           style="--cta-x:0px;--cta-pct:0.10;"
         >
           <span class="liquid-cta-wake" aria-hidden="true"></span>
-          <span class="lg-lens lg-refract-filter liquid-cta-orb is-snapping" aria-hidden="true">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14"></path>
-              <path d="M13 6l6 6-6 6"></path>
-            </svg>
-          </span>
-          <span class="relative z-[2]">${escapeHtml(isEn ? p.ctaEn : p.ctaTh)}</span>
+          <span class="lg-lens liquid-cta-orb is-snapping" aria-hidden="true">→</span>
+          <span class="relative z-[2]">${isEn ? p.ctaEn : p.ctaTh}</span>
         </a>
-        <span class="font-mono-clean text-[10px] opacity-70" style="color:var(--lg-text-secondary);">
-          ${escapeHtml(t.ctaHint)}
+        <span class="text-[10.5px] opacity-75" style="color:var(--lg-text-secondary);">
+          ${t.ctaHint}
         </span>
       </div>
     `;
 
-    const ctaEl = document.getElementById('portalPrimaryCta');
-    bindDraggablePortalCta(ctaEl, p);
+    const ctaBtn = document.getElementById('btnActivePortalCta');
+    wireDraggablePortalCta(ctaBtn, p);
   }
 
-  // 1:1 Pointer-Captured Gliding 3-Tab Portal Rail (Click, Tap & Drag Safe)
-  function initDraggablePortalRail() {
-    const rail = dom.portalRailWrap;
-    if (!rail) return;
-    let down = false;
-    let dragging = false;
-    let pid = null;
-    let startX = 0;
-    let startIdx = 0;
-    let tabWidth = 120;
-    let previewIdx = 0;
-
-    const getTabIndexFromClientX = (clientX) => {
-      const rect = rail.getBoundingClientRect();
-      const innerW = Math.max(1, rect.width - 8);
-      const relX = clientX - rect.left - 4;
-      const frac = relX / innerW;
-      return Math.max(
-        0,
-        Math.min(PORTALS_CATALOG.length - 1, Math.floor(frac * PORTALS_CATALOG.length))
-      );
-    };
-
-    rail.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== undefined && ev.button !== 0) return;
-      down = true;
-      dragging = false;
-      pid = ev.pointerId;
-      startX = ev.clientX;
-      startIdx = state.activePortalIdx;
-      previewIdx = startIdx;
-      const rect = rail.getBoundingClientRect();
-      tabWidth = Math.max(40, (rect.width - 8) / PORTALS_CATALOG.length);
-    });
-
-    rail.addEventListener('pointermove', (ev) => {
-      if (!down || ev.pointerId !== pid) return;
-      const dx = ev.clientX - startX;
-      if (!dragging && Math.abs(dx) > 6) {
-        dragging = true;
-        rail.classList.add('is-dragging');
-        // Capture pointer ONLY once drag threshold is crossed so normal clicks never get swallowed
-        try {
-          rail.setPointerCapture(pid);
-        } catch (_) {}
-      }
-      if (!dragging) return;
-
-      const minDrag = -startIdx * tabWidth;
-      const maxDrag = (PORTALS_CATALOG.length - 1 - startIdx) * tabWidth;
-      const clampedDx = Math.max(minDrag, Math.min(maxDrag, dx));
-      rail.style.setProperty('--rail-drag-x', `${clampedDx.toFixed(1)}px`);
-
-      const exactIdx = startIdx + clampedDx / tabWidth;
-      const nearest = Math.max(0, Math.min(PORTALS_CATALOG.length - 1, Math.round(exactIdx)));
-      if (nearest !== previewIdx) {
-        previewIdx = nearest;
-        diamondWorld.setPortalAccent(PORTALS_CATALOG[nearest]);
-        if (dom.portalIndexCol) {
-          dom.portalIndexCol.querySelectorAll('.portal-idx-btn').forEach((b, i) => {
-            b.classList.toggle('is-active', i === nearest);
-          });
-        }
-      }
-    });
-
-    const finish = (ev) => {
-      if (!down || (ev && ev.pointerId !== pid)) return;
-      const wasDragging = dragging;
-      down = false;
-      dragging = false;
-      pid = null;
-      rail.classList.remove('is-dragging');
-
-      railSuppressClickUntil = performance.now() + 300;
-      if (wasDragging) {
-        selectPortal(previewIdx);
-      } else if (ev) {
-        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-portal-idx]') : null;
-        const tappedIdx = btn
-          ? parseInt(btn.getAttribute('data-portal-idx'), 10)
-          : getTabIndexFromClientX(ev.clientX);
-        selectPortal(Number.isFinite(tappedIdx) ? tappedIdx : state.activePortalIdx);
-      }
-    };
-
-    const cancel = () => {
-      if (!down) return;
-      down = false;
-      dragging = false;
-      pid = null;
-      rail.classList.remove('is-dragging');
-      rail.style.setProperty('--rail-drag-x', '0px');
-      selectPortal(state.activePortalIdx, true);
-    };
-
-    rail.addEventListener('pointerup', finish);
-    rail.addEventListener('pointercancel', cancel);
+  function selectPortalTab(idx) {
+    const safeIdx = Math.max(0, Math.min(PORTALS_CATALOG.length - 1, idx | 0));
+    state.activePortalIdx = safeIdx;
+    renderPortalRailButtons();
+    renderActivePortalCard();
   }
 
   // Credits & CC-BY-4.0 Attribution Modal
   function renderIpModalContent() {
     if (!dom.portalIpModal) return;
     const isEn = state.lang === 'en';
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
     dom.portalIpModal.innerHTML = `
       <div class="lg-card w-full max-w-lg rounded-[28px] p-6 space-y-4 text-left relative">
         <div class="flex items-center justify-between gap-2 border-b border-white/20 pb-3">
           <div>
-            <div class="font-mono-clean text-[10px] tracking-[0.18em] uppercase text-sky-400">
-              ORGAN CLOUD 2.0 • ${BUILD_TAG}
+            <div class="font-mono-clean text-[10px] tracking-[0.16em] uppercase text-sky-400">
+              ${isEn ? `ORGAN CLOUD 2.0 • ${BUILD_TAG}` : `ออร์แกน คลาวด์ 2.0 • ${t.buildLabel}`}
             </div>
             <h3 class="font-display text-lg font-bold m-0 mt-0.5" style="color:var(--lg-text-primary);">
               ${isEn ? 'Credits, 3D Assets & Usage Terms' : 'เครดิต ข้อมูลลิขสิทธิ์ และข้อกำหนดการใช้งาน'}
@@ -1430,7 +1063,11 @@ async function bootOrganCloudEngine() {
           </p>
           <p class="m-0">
             <strong style="color:var(--lg-text-primary);">${isEn ? '3D Spacecraft & Scientific Imagery:' : 'โมเดล 3 มิติและข้อมูลวิทยาศาสตร์:'}</strong>
-            NASA 3D Resources (TDRS, GOES-R, Landsat 8, Lunar Gateway Core), Esri World Imagery &amp; AWS Elevation Tiles (Mount Everest 27.9881°N 86.9250°E), Astronaut 3D model (CC-BY-4.0), and WebGPU TSL Procedural Shaders.
+            ${
+              isEn
+                ? 'NASA 3D Resources (TDRS, GOES-R, Landsat 8, Lunar Gateway Core), Esri World Imagery &amp; AWS Elevation Tiles (Mount Everest 27.9881°N 86.9250°E), Astronaut 3D model (CC-BY-4.0), and WebGPU TSL Procedural Shaders.'
+                : 'คลังโมเดลอวกาศองค์การนาซา (ดาวเทียมสื่อสารและสถานีอวกาศ), แผนที่ดาวเทียมและความสูงภูมิประเทศยอดเขาเอเวอเรสต์, โมเดลนักบินอวกาศ 3 มิติ (สัญญาอนุญาตครีเอทีฟคอมมอนส์ 4.0) และระบบประมวลผลภาพ 3 มิติ'
+            }
           </p>
           <p class="m-0">
             <strong style="color:var(--lg-text-primary);">${isEn ? 'Educational Use:' : 'วัตถุประสงค์เพื่อการศึกษา:'}</strong>
@@ -1449,319 +1086,349 @@ async function bootOrganCloudEngine() {
     }
   }
 
-  // ============================================================================
-  // 6. PEARL GATE 1:1 DRAGGABLE CONTROLS (GO ORB, QUALITY SLIDER, THEME SWITCH)
-  // ============================================================================
-  let prologueLaunchLocked = false;
+  function applyLanguage(nextLang, persist = true) {
+    state.lang = nextLang === 'en' ? 'en' : 'th';
+    document.documentElement.setAttribute('lang', state.lang);
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
 
-  function initDraggableGoSlider() {
-    const track = dom.goHeroTrack;
-    const orb = dom.btnGoOrb;
-    if (!track || !orb) return;
+    if (dom.btnLangTh && dom.btnLangEn) {
+      const isEn = state.lang === 'en';
+      dom.btnLangTh.className = isEn
+        ? 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold opacity-70 hover:opacity-100 transition'
+        : 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold bg-sky-500 text-white shadow-sm transition';
+      dom.btnLangEn.className = isEn
+        ? 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold bg-sky-500 text-white shadow-sm transition'
+        : 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold opacity-70 hover:opacity-100 transition';
+    }
 
-    let down = false;
-    let dragged = false;
-    let pid = null;
-    let startX = 0;
-    let maxTravel = 240;
-    let curX = 0;
+    if (dom.themeLabelDark) dom.themeLabelDark.textContent = t.themeDark;
+    if (dom.themeLabelLight) dom.themeLabelLight.textContent = t.themeLight;
+    if (dom.btnThemeSwitch) dom.btnThemeSwitch.title = t.themeSwitchTitle;
+    if (dom.gateSubtitle) dom.gateSubtitle.textContent = t.gateSubtitle;
+    if (dom.btnCycleTierGate) dom.btnCycleTierGate.textContent = t.cycleTier;
+    if (dom.gateAudioHint) dom.gateAudioHint.textContent = t.audioHint;
+    if (dom.btnGateSkip) dom.btnGateSkip.textContent = t.skipGate;
+    if (dom.gateBuildTag) dom.gateBuildTag.textContent = t.buildLabel;
+    if (dom.skipIntroLabel) dom.skipIntroLabel.textContent = t.skip;
+    if (dom.btnToggleSubtitles) dom.btnToggleSubtitles.textContent = t.ccBtnShort;
+    if (dom.btnReplayFlight) dom.btnReplayFlight.textContent = t.replayFlight;
+    if (dom.btnOpenIpModal) dom.btnOpenIpModal.textContent = t.creditsBtn;
+    if (dom.portalFooterShort) dom.portalFooterShort.textContent = t.footerShort;
+    if (dom.creditSup) dom.creditSup.textContent = t.creditSup;
+    if (dom.gpuPerfHudTitle) dom.gpuPerfHudTitle.textContent = t.perfHudTitle;
+    if (dom.btnPortalThemeQuick) {
+      dom.btnPortalThemeQuick.textContent = state.theme === 'dark' ? t.modeLight : t.modeDark;
+    }
 
-    orb.setAttribute('draggable', 'false');
-    track.addEventListener('dragstart', (ev) => ev.preventDefault());
+    if (t.tooltips) {
+      if (dom.btnGateQuickPlay) dom.btnGateQuickPlay.title = t.tooltips.quickPlay;
+      if (dom.btnGateSparkleCC) dom.btnGateSparkleCC.title = t.tooltips.sparkleCc;
+      if (dom.btnGateAudioWave) dom.btnGateAudioWave.title = t.tooltips.audioWave;
+      if (dom.fpsReadout) dom.fpsReadout.title = t.tooltips.fps;
+      if (dom.btnToggleAudio) dom.btnToggleAudio.title = t.tooltips.audio;
+      if (dom.btnToggleSubtitles) dom.btnToggleSubtitles.title = t.tooltips.subtitles;
+      if (dom.btnToggleQuality) dom.btnToggleQuality.title = t.tooltips.quality;
+      if (dom.btnToggleFullscreen) dom.btnToggleFullscreen.title = t.tooltips.fullscreen;
+      if (dom.btnReplayCinema) dom.btnReplayCinema.title = t.tooltips.replay;
+    }
 
-    const begin = (ev) => {
-      if (!state.engineReady || state.phase !== 'pearl_gate' || prologueLaunchLocked) return;
-      if (ev.button !== undefined && ev.button !== 0) return;
-      down = true;
-      dragged = false;
-      pid = ev.pointerId;
-      startX = ev.clientX;
-      curX = 0;
-      const trRect = track.getBoundingClientRect();
-      const orbRect = orb.getBoundingClientRect();
-      maxTravel = Math.max(80, trRect.width - orbRect.width + 12);
-      orb.classList.add('is-dragging');
-      orb.classList.remove('is-snapping');
-      try {
-        track.setPointerCapture(pid);
-      } catch (_) {}
-    };
-
-    const move = (ev) => {
-      if (!down || ev.pointerId !== pid) return;
-      const dx = ev.clientX - startX;
-      if (Math.abs(dx) > 6) dragged = true;
-      curX = Math.max(0, Math.min(maxTravel, dx));
-      const pct = clamp01(curX / maxTravel);
-      orb.style.setProperty('--knob-x', `${curX.toFixed(1)}px`);
-      track.style.setProperty('--slide-pct', (0.08 + pct * 0.92).toFixed(3));
-    };
-
-    const end = (ev) => {
-      if (!down || (ev && ev.pointerId !== pid)) return;
-      down = false;
-      pid = null;
-      orb.classList.remove('is-dragging');
-      orb.classList.add('is-snapping');
-
-      const pct = clamp01(curX / maxTravel);
-      if (!dragged || pct >= 0.45) {
-        orb.style.setProperty('--knob-x', `${maxTravel.toFixed(1)}px`);
-        track.style.setProperty('--slide-pct', '1');
-        startExperience();
-      } else {
-        orb.style.setProperty('--knob-x', '0px');
-        track.style.setProperty('--slide-pct', '0.08');
-      }
-    };
-
-    const cancel = () => {
-      if (!down) return;
-      down = false;
-      dragged = false;
-      pid = null;
-      orb.classList.remove('is-dragging');
-      orb.classList.add('is-snapping');
-      orb.style.setProperty('--knob-x', '0px');
-      track.style.setProperty('--slide-pct', '0.08');
-    };
-
-    track.addEventListener('pointerdown', begin);
-    track.addEventListener('pointermove', move);
-    track.addEventListener('pointerup', end);
-    track.addEventListener('pointercancel', cancel);
-  }
-
-  function initDraggableQualitySlider() {
-    const slider = dom.gateQualitySlider;
-    if (!slider) return;
-    const TIERS = ['eco', 'high', 'ultra'];
-    let down = false;
-    let pid = null;
-    let lockedTier = state.qualityTier || 'ultra';
-
-    const tierFromClientX = (clientX) => {
-      const r = slider.getBoundingClientRect();
-      const frac = clamp01((clientX - r.left) / Math.max(1, r.width));
-      return frac < 0.333 ? 'eco' : frac < 0.667 ? 'high' : 'ultra';
-    };
-
-    const previewLockedStep = (nextTier) => {
-      if (nextTier === lockedTier) return;
-      lockedTier = nextTier;
-      syncQualityUI(nextTier);
-    };
-
-    slider.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== undefined && ev.button !== 0) return;
-      down = true;
-      pid = ev.pointerId;
-      lockedTier = state.qualityTier || 'ultra';
-      slider.classList.add('is-dragging');
-      previewLockedStep(tierFromClientX(ev.clientX));
-      try {
-        slider.setPointerCapture(pid);
-      } catch (_) {}
-    });
-
-    slider.addEventListener('pointermove', (ev) => {
-      if (!down || ev.pointerId !== pid) return;
-      previewLockedStep(tierFromClientX(ev.clientX));
-    });
-
-    const finish = (ev) => {
-      if (!down || (ev && ev.pointerId !== pid)) return;
-      down = false;
-      pid = null;
-      slider.classList.remove('is-dragging');
-      const finalTier = ev ? tierFromClientX(ev.clientX) : lockedTier;
-      lockedTier = finalTier;
-      commitQualityTierSmooth(finalTier, false);
-    };
-
-    const cancel = () => {
-      if (!down) return;
-      down = false;
-      pid = null;
-      slider.classList.remove('is-dragging');
-      syncQualityUI(state.qualityTier);
-    };
-
-    slider.addEventListener('pointerup', finish);
-    slider.addEventListener('pointercancel', cancel);
-
-    // Keyboard Left/Right support locked cleanly to ECO / HIGH / ULTRA
-    slider.addEventListener('keydown', (ev) => {
-      const curIdx = Math.max(0, TIERS.indexOf(state.qualityTier));
-      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') {
-        ev.preventDefault();
-        commitQualityTierSmooth(TIERS[Math.min(2, curIdx + 1)], false);
-      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') {
-        ev.preventDefault();
-        commitQualityTierSmooth(TIERS[Math.max(0, curIdx - 1)], false);
-      }
-    });
-
-    // Direct tap/click on ECO, HIGH, ULTRA labels underneath the locked rail
     if (dom.gateQualityLabels && dom.gateQualityLabels.length) {
-      dom.gateQualityLabels.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tStep = btn.getAttribute('data-quality-step');
-          if (tStep) commitQualityTierSmooth(tStep, false);
-        });
-      });
+      for (let i = 0; i < dom.gateQualityLabels.length; i++) {
+        const btn = dom.gateQualityLabels[i];
+        const stepKey = btn.getAttribute('data-quality-step');
+        if (stepKey && t.tierNames[stepKey]) {
+          btn.textContent = t.tierNames[stepKey];
+        }
+      }
+    }
+
+    if (dom.gateVisitorWrap) {
+      const sp = dom.gateVisitorWrap.querySelector('span');
+      if (sp) sp.textContent = t.visitorLabel;
+    }
+
+    if (state.engineReady) {
+      if (dom.goTrackMainText) dom.goTrackMainText.textContent = t.readyMain;
+      if (dom.goTrackSubText) dom.goTrackSubText.textContent = t.readySub;
+      if (dom.gateProgressPct) dom.gateProgressPct.textContent = t.readyOrb;
+      if (dom.gateOrbSub) dom.gateOrbSub.textContent = t.readyOrbSub;
+      if (dom.gateStatusText) dom.gateStatusText.textContent = t.statusReady;
+    } else {
+      if (dom.goTrackMainText) dom.goTrackMainText.textContent = t.initMain;
+      if (dom.goTrackSubText) dom.goTrackSubText.textContent = t.initSub;
+      if (dom.gateOrbSub) dom.gateOrbSub.textContent = t.loadingOrbSub;
+    }
+
+    if (state.phase === 'portals') {
+      if (dom.lensReadout) dom.lensReadout.textContent = t.hud.portalsLens;
+      if (dom.altReadout) dom.altReadout.textContent = t.hud.sanctuaryAlt;
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem('rjcloud_lang_v2', state.lang);
+      } catch (_) {}
+    }
+
+    syncQualityUI();
+    syncAudioAndCcUI();
+    renderPortalRailButtons();
+    renderActivePortalCard();
+    if (audio && state.phase === 'pearl_gate') {
+      audio.prewarmPrologueVoice();
+      audio.prewarmWelcomeVoice();
     }
   }
 
-  function initDraggableThemeSwitch() {
-    const sw = dom.btnThemeSwitch;
-    if (!sw) return;
-    let down = false;
-    let dragged = false;
-    let pid = null;
-    let startX = 0;
-    let startPos = 0;
-    let curX = 0;
-    const MAX_X = 56;
+  // Apply initial Theme & Language immediately on Pearl Gate before modules finish loading
+  applyTheme(state.theme, false);
+  applyLanguage(state.lang, false);
+  setBootProgress(8, 'statusModules');
+  hydrateVisitorCounter();
 
-    sw.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== undefined && ev.button !== 0) return;
-      down = true;
-      dragged = false;
-      pid = ev.pointerId;
-      startX = ev.clientX;
-      startPos = state.theme === 'dark' ? MAX_X : 0;
-      curX = startPos;
-      try {
-        sw.setPointerCapture(pid);
-      } catch (_) {}
+  // --------------------------------------------------------------------------
+  // 4E. Load All 7 Engine & World Modules Dynamically (Exact Per-File Errors)
+  // --------------------------------------------------------------------------
+  let rendererMod;
+  let cameraMod;
+  let everestMod;
+  let spaceMod;
+  let droneMod;
+  let diamondMod;
+  let audioMod;
+
+  try {
+    [rendererMod, cameraMod, everestMod, spaceMod, droneMod, diamondMod, audioMod] =
+      await Promise.all([
+        importEngineModule('./engine/renderer.js'),
+        importEngineModule('./engine/cameraDirector.js'),
+        importEngineModule('./world/everestWorld.js'),
+        importEngineModule('./world/spaceDataCenter.js'),
+        importEngineModule('./world/droneAero.js'),
+        importEngineModule('./world/diamondPortal.js'),
+        importEngineModule('./audio/keynoteAudio.js')
+      ]);
+  } catch (modErr) {
+    const msg = (modErr && modErr.message) || String(modErr);
+    if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
+      window.__COERJ_REPORT_BOOT_ERR(`[${BUILD_TAG} | import:modules] ${msg}`);
+    }
+    return;
+  }
+
+  const {
+    createWebGPUUltraEngine,
+    detectDevicePerformanceTier,
+    showEngineErrorBoundary,
+    GOLDEN_PROLOGUE_SUN_DIR
+  } = rendererMod;
+  const {
+    createCameraDirector,
+    IMPACT_PROGRESS_P,
+    ORBITAL_TAKEOFF_DURATION,
+    PAPER_PROLOGUE_DURATION,
+    clamp01,
+    smoother01
+  } = cameraMod;
+  const { createEverestWorld } = everestMod;
+  const { createSpaceDataCenter } = spaceMod;
+  const { createAeroDrone } = droneMod;
+  const { createDiamondAndPortalWorld } = diamondMod;
+  const { createKeynoteAudioEngine } = audioMod;
+
+  setBootProgress(24, 'statusInit');
+
+  // --------------------------------------------------------------------------
+  // 4F. Detect Hardware Performance Tier & Initialize WebGPU Ultra Engine
+  // --------------------------------------------------------------------------
+  try {
+    tierInfo = await detectDevicePerformanceTier();
+    state.deviceTierInfo = tierInfo;
+    state.qualityTier = tierInfo.tier || 'high';
+    state.ultra = state.qualityTier === 'ultra';
+    syncQualityUI();
+
+    engine = await createWebGPUUltraEngine({
+      hostEl: dom.stageHost,
+      state,
+      onDeviceLost: (lossInfo) => {
+        showEngineErrorBoundary(
+          state.lang === 'en' ? 'WebGPU Device Interrupted' : 'การเชื่อมต่อการ์ดจอ 3 มิติถูกตัดชั่วคราว',
+          state.lang === 'en'
+            ? 'Please reload to restore the 3D experience or proceed directly to the main website.'
+            : 'กรุณากดโหลดหน้าใหม่เพื่อรีสตาร์ตฉาก 3 มิติ หรือเข้าสู่หน้าเว็บไซต์หลักได้ทันทีค่ะ',
+          state.lang,
+          (lossInfo && lossInfo.message) || 'GPU device lost'
+        );
+      }
+    });
+    syncQualityUI();
+  } catch (initErr) {
+    const msg = (initErr && initErr.message) || String(initErr);
+    if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
+      window.__COERJ_REPORT_BOOT_ERR(`[${BUILD_TAG} | boot] ${msg}`);
+    } else if (typeof showEngineErrorBoundary === 'function') {
+      showEngineErrorBoundary('WebGPU Boot Error', msg, state.lang, msg);
+    }
+    return;
+  }
+
+  setBootProgress(46, 'statusAssets');
+
+  // --------------------------------------------------------------------------
+  // 4G. Construct All 3D Worlds, Camera Director & 5-Layer Keynote Audio
+  // --------------------------------------------------------------------------
+  try {
+    audio = createKeynoteAudioEngine({
+      state,
+      onStateChange: () => syncAudioAndCcUI()
     });
 
-    sw.addEventListener('pointermove', (ev) => {
-      if (!down || ev.pointerId !== pid) return;
-      const dx = ev.clientX - startX;
-      if (!dragged && Math.abs(dx) > 5) {
-        dragged = true;
-        sw.classList.add('is-dragging');
-      }
-      if (!dragged) return;
-      curX = Math.max(0, Math.min(MAX_X, startPos + dx));
-      sw.style.setProperty('--theme-x', `${curX.toFixed(1)}px`);
+    cameraDirector = createCameraDirector({
+      camera: engine.camera,
+      dummyLookObj: engine.dummyLookObj,
+      getViewportAspect: engine.getViewportAspect,
+      getResponsiveFov: engine.getResponsiveFov,
+      state
     });
 
-    const finish = (ev) => {
-      if (!down || (ev && ev.pointerId !== pid)) return;
-      const wasDrag = dragged;
-      down = false;
-      dragged = false;
-      pid = null;
-      sw.classList.remove('is-dragging');
-      sw.style.removeProperty('--theme-x');
+    aeroDrone = createAeroDrone({ scene: engine.scene, state });
+    const glowTex = aeroDrone.glowTex;
 
-      if (wasDrag) {
-        applyTheme(curX >= MAX_X * 0.5 ? 'dark' : 'light');
-      } else {
-        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    everestWorld = createEverestWorld({
+      scene: engine.scene,
+      glowTex,
+      state
+    });
+
+    spaceWorld = createSpaceDataCenter({
+      scene: engine.scene,
+      camera: engine.camera,
+      glowTex,
+      state,
+      onModelAttached: (wrapper) => {
+        if (engine && typeof engine.precompileObjectAsync === 'function') {
+          engine.precompileObjectAsync(wrapper, engine.camera);
+        }
       }
-    };
+    });
 
-    const cancel = () => {
-      if (!down) return;
-      down = false;
-      dragged = false;
-      pid = null;
-      sw.classList.remove('is-dragging');
-      sw.style.removeProperty('--theme-x');
-    };
+    diamondWorld = createDiamondAndPortalWorld({
+      scene: engine.scene,
+      glowTex,
+      state
+    });
 
-    sw.addEventListener('pointerup', finish);
-    sw.addEventListener('pointercancel', cancel);
+    everestWorld.syncResponsiveScale(engine.getViewportAspect());
+    diamondWorld.syncResponsiveScale(engine.getViewportAspect());
+    diamondWorld.setPortalAccent(PORTALS_CATALOG[state.activePortalIdx]);
+  } catch (worldErr) {
+    const msg = (worldErr && worldErr.message) || String(worldErr);
+    if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
+      window.__COERJ_REPORT_BOOT_ERR(`[${BUILD_TAG} | boot] ${msg}`);
+    }
+    return;
   }
 
-  // ============================================================================
-  // 7. CINEMA PHASE TRANSITIONS (PEARL GATE -> PROLOGUE -> TAKEOFF -> DESCENT -> PORTALS)
-  // ============================================================================
-  let animLoopStarted = false;
+  setBootProgress(72, 'statusCompile');
 
-  function ensureAnimationLoopStarted() {
-    if (animLoopStarted) return;
-    animLoopStarted = true;
-    lastPerfNow = performance.now();
-    requestAnimationFrame(animate);
+  // Start prewarming voice tracks + wait briefly for Wave-1 assets & pipeline precompile
+  if (audio) {
+    audio.prewarmPrologueVoice();
+    audio.prewarmWelcomeVoice();
   }
 
-  function hidePearlGate() {
-    if (dom.pearlGate) dom.pearlGate.classList.add('hidden-gate');
-    if (dom.cinemaHud) dom.cinemaHud.classList.add('active');
-    document.body.classList.add('cinema-letterbox');
-  }
+  const assetRace = Promise.race([
+    Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForReady()]),
+    new Promise((resolve) => setTimeout(resolve, 3600))
+  ]);
+  await assetRace;
 
-  function showPortalsInteractive() {
-    const alreadyPortals = state.phase === 'portals';
-    state.phase = 'portals';
-    document.body.classList.add('imax-open', 'portals-active');
-    if (dom.pearlGate) dom.pearlGate.classList.add('hidden-gate');
-    if (dom.cinemaHud) dom.cinemaHud.classList.add('active');
-    if (dom.btnSkipIntro) dom.btnSkipIntro.classList.add('hidden');
-    if (dom.openingCreditOverlay) dom.openingCreditOverlay.classList.remove('show');
+  setBootProgress(88, 'statusCompile');
+
+  // Set idle pose and precompile pipelines while behind Pearl Gate
+  const initIdlePose = cameraDirector.updateIdleFrame(0.0);
+  spaceWorld.updateIdle({ dt: 0.016, t: 0.0, cameraPos: initIdlePose.camPos, chargeProgress: 0.0 });
+  everestWorld.updateOrbitalReveal({ t: 0.0, cameraPos: initIdlePose.camPos, reveal01: 1.0 });
+  diamondWorld.updateIdle();
+  aeroDrone.updateIdlePose({
+    dt: 0.016,
+    t: 0.0,
+    idlePose: initIdlePose,
+    chargeProgress: 0.0,
+    camPos: initIdlePose.camPos
+  });
+
+  try {
+    await engine.precompileSceneAsync(engine.scene, engine.camera);
+  } catch (_) {}
+
+  // Mark Engine Ready! Unlock Universal "GO" Orb
+  state.engineReady = true;
+  setBootProgress(100, 'statusReady');
+  if (dom.btnGoOrb) dom.btnGoOrb.disabled = false;
+  if (dom.goHeroTrack) dom.goHeroTrack.style.setProperty('--slide-pct', '0.08');
+  applyLanguage(state.lang, false);
+
+  // --------------------------------------------------------------------------
+  // 4H. Cinema Phase Transitions (Prologue -> Takeoff -> Descent -> Portals)
+  // --------------------------------------------------------------------------
+  function hideOverlaysForPhase() {
     if (dom.whiteoutOverlay) dom.whiteoutOverlay.style.opacity = '0';
     if (dom.cutFlashOverlay) dom.cutFlashOverlay.style.opacity = '0';
     if (dom.sceneFadeVeil) dom.sceneFadeVeil.style.opacity = '0';
     if (dom.dayScrim) dom.dayScrim.style.opacity = '0';
-
-    if (dom.portalsOverlay) {
-      dom.portalsOverlay.classList.add('interactive');
-      dom.portalsOverlay.setAttribute('aria-hidden', 'false');
-    }
-    if (dom.lensReadout) dom.lensReadout.textContent = 'ORGAN CLOUD 2.0 • PORTALS';
-    if (dom.altReadout) dom.altReadout.textContent = 'SANCTUARY';
-
-    if (!alreadyPortals || !dom.liquidCardBody || !dom.liquidCardBody.innerHTML.trim()) {
-      renderPortalRailButtons();
-      renderActivePortalCard();
-    }
   }
 
-  function startExperience() {
-    if (!state.engineReady || prologueLaunchLocked || state.phase !== 'pearl_gate') return;
-    prologueLaunchLocked = true;
-    flushPendingQualityTier();
+  function enterPaperPrologue(fromGesture = true) {
+    if (!state.engineReady) return;
+    screenWakeLock.acquire();
 
-    hidePearlGate();
+    state.phase = 'paper_prologue';
+    state.prologueElapsed = 0.0;
+    state.prologueNarrationDoneAt = -1;
+    state.takeoffElapsed = 0.0;
+    state.orbitalNarrationStarted = false;
+    state.takeoffHandoffDone = false;
+    state.progress = 0.0;
+    state.midProgress = 0.0;
+    state.targetProgress = 0.0;
+    state.autoFly = true;
+
+    document.body.classList.remove('portals-active');
+    document.body.classList.add('cinema-letterbox');
+    document.body.classList.remove('imax-open');
+
+    if (dom.pearlGate) dom.pearlGate.classList.add('hidden-gate');
+    if (dom.cinemaHud) dom.cinemaHud.classList.add('active');
     if (dom.btnSkipIntro) dom.btnSkipIntro.classList.remove('hidden');
-    document.body.classList.remove('imax-open', 'portals-active');
     if (dom.portalsOverlay) {
       dom.portalsOverlay.classList.remove('interactive');
       dom.portalsOverlay.setAttribute('aria-hidden', 'true');
     }
 
-    state.phase = 'paper_prologue';
-    state.autoFly = true;
-    state.progress = 0.0;
-    state.midProgress = 0.0;
-    state.targetProgress = 0.0;
-    state.cinemaElapsed = 0.0;
-    state.prologueElapsed = 0.0;
-    state.prologueExtraSec = 0.0;
-    state.takeoffElapsed = 0.0;
-    state.orbitalVoiceTriggered = false;
-    state.impactTriggered = false;
-    state.impactPulse = 0.0;
-    state.impactShock = 0.0;
-    state.cutFlash = 0.0;
-
-    cameraDirector.captureTakeoffStart(null, true);
+    hideOverlaysForPhase();
+    diamondWorld.updateIdle();
+    spaceWorld.updateCinema();
     aeroDrone.resetTrail();
-    ensureAnimationLoopStarted();
-    screenWakeLock.enable();
 
-    if (state.audioOn) {
-      audio.unlockAllAudioOnGesture();
-      audio.playImaxGoDropSfx();
-      audio.playPrologueNarration({ fromGesture: true });
-      audio.prewarmWelcomeVoice();
-    } else {
-      audio.stopAllAudio(false);
+    const tUi = UI_TEXT[state.lang] || UI_TEXT.th;
+    if (dom.lensReadout) dom.lensReadout.textContent = tUi.hud.prologueLens;
+    if (dom.altReadout) dom.altReadout.textContent = tUi.hud.prologueAlt;
+
+    if (audio) {
+      if (fromGesture) audio.unlockAllAudioOnGesture();
+      if (state.audioOn) {
+        audio.playImaxGoDropSfx();
+        audio.playPrologueNarration({
+          fromGesture,
+          onEnded: () => {
+            if (state.phase === 'paper_prologue' && state.prologueNarrationDoneAt < 0) {
+              state.prologueNarrationDoneAt = state.prologueElapsed;
+            }
+          }
+        });
+      }
     }
   }
 
@@ -1769,176 +1436,366 @@ async function bootOrganCloudEngine() {
     if (state.phase === 'orbital_takeoff') return;
     state.phase = 'orbital_takeoff';
     state.takeoffElapsed = 0.0;
-    state.orbitalVoiceTriggered = false;
-    document.body.classList.add('imax-open');
+    state.orbitalNarrationStarted = false;
+    state.takeoffHandoffDone = false;
 
     if (dom.openingCreditOverlay) dom.openingCreditOverlay.classList.remove('show');
-
     cameraDirector.captureTakeoffStart(null, true);
-    if (state.audioOn) {
+    diamondWorld.updateIdle();
+
+    if (audio && state.audioOn) {
       audio.crossfadePrologueToOrbitalLaunch();
     }
   }
 
-  function transitionToCinemaDescent() {
+  function transitionToCinemaDescent(nowSec) {
     if (state.phase === 'cinema_descent') return;
     state.phase = 'cinema_descent';
-    const initLook = cameraDirector.snapToCinemaStart(performance.now() * 0.001);
+    document.body.classList.add('imax-open');
+
+    const initLook = cameraDirector.snapToCinemaStart(nowSec);
     aeroDrone.handoffToCinema(initLook);
-    if (state.audioOn) {
+    spaceWorld.updateCinema();
+    if (dom.whiteoutOverlay) dom.whiteoutOverlay.style.opacity = '0';
+
+    if (audio && state.audioOn) {
       audio.startEverestKeynoteBgm();
     }
   }
 
-  function skipToPortalsNow() {
-    try {
-      window.__COERJ_PENDING_SKIP = false;
-    } catch (_) {}
-
-    prologueLaunchLocked = false;
-    state.engineReady = true;
+  function enterPortalsImmediate(fromSkip = false) {
+    const alreadyPortals = state.phase === 'portals';
+    state.phase = 'portals';
     state.autoFly = false;
-    state.progress = 1.0;
-    state.midProgress = 1.0;
-    state.targetProgress = 1.0;
-    state.orbitalVoiceTriggered = true;
-    state.impactTriggered = true;
-    state.impactPulse = 0.0;
-    state.impactShock = 0.0;
-    state.cutFlash = 0.0;
+    screenWakeLock.acquire();
 
-    hidePearlGate();
-    setSubtitleDisplay('');
+    document.body.classList.add('portals-active');
+    document.body.classList.remove('cinema-letterbox');
+    document.body.classList.remove('imax-open');
 
-    // Wrap each 3D & audio transition step independently so NOTHING can block reaching the final page
-    try {
+    if (dom.pearlGate) dom.pearlGate.classList.add('hidden-gate');
+    if (dom.cinemaHud) dom.cinemaHud.classList.add('active');
+    if (dom.btnSkipIntro) dom.btnSkipIntro.classList.add('hidden');
+    if (dom.openingCreditOverlay) dom.openingCreditOverlay.classList.remove('show');
+
+    hideOverlaysForPhase();
+
+    if (fromSkip) {
       cameraDirector.snapToPortals();
-    } catch (e) {
-      console.warn('[skipToPortalsNow] snapToPortals notice:', e);
-    }
-    try {
-      aeroDrone.resetTrail();
-    } catch (_) {}
-    try {
       spaceWorld.updateCinema();
-    } catch (_) {}
-    try {
-      const nowSec = performance.now() * 0.001;
-      everestWorld.updateCinema({
-        t: nowSec,
+      aeroDrone.updateCinemaPose({
+        dt: 0.016,
+        t: 0.0,
         p: 1.0,
-        cameraPos: engine.camera.position,
-        dronePos: diamondWorld.rootGroup.position,
-        auroraEnv: 1.0,
-        darkFactor: 1.0,
-        thermoAurora: 0.0,
-        mesospherePlasma: 0.0,
-        stratoOzone: 0.0,
-        tropoCloud: 0.0,
-        tropoCloudBreach: 0.0,
-        tropoCloudShock: 0.0
+        activeShot: 'diamond',
+        showFlyingDrone: false,
+        droneVisibleFactor: 0.0,
+        droneWorldPos: cameraDirector.currentLookPos,
+        droneLookTarget: cameraDirector.currentLookPos,
+        droneScaleTarget: 0.0,
+        camPos: cameraDirector.currentCamPos,
+        scrollVel: 0.0
       });
-      diamondWorld.updateCinema({
-        t: nowSec,
-        p: 1.0,
-        auroraIn: 1.0,
-        auroraEnv: 1.0,
-        darkFactor: 1.0,
-        impactPulse: 0.0,
-        impactShock: 0.0,
-        smoothMouseX: 0.0,
-        smoothMouseY: 0.0,
-        safeDiamondZ: -148.0,
-        aspect: engine.getViewportAspect()
-      });
-    } catch (_) {}
-
-    try {
-      const keepAudioOn = Boolean(state.audioOn);
-      // Stop any active 1989/Space narration, wind & laser SFX cleanly before opening Portals
-      audio.stopAllAudio(false);
-      if (keepAudioOn) {
-        state.audioOn = true;
-        audio.unlockAllAudioOnGesture();
-        audio.startMasterCinemaBgm({ restart: false, ducked: false });
+      if (audio) {
+        audio.stopPrologueWindAudio(0.25);
+        audio.stopDroneRotorSfx();
+        audio.setVacuumSilenceFactor(0.0);
+        if (state.audioOn) {
+          audio.unlockAllAudioOnGesture();
+          audio.resumeMasterCinemaBgm();
+        }
       }
-      syncAudioAndCcUI();
-    } catch (_) {}
-
-    showPortalsInteractive();
-    ensureAnimationLoopStarted();
-    screenWakeLock.enable();
-  }
-
-  function replayJourneyFromStart() {
-    prologueLaunchLocked = false;
-    if (dom.portalsOverlay) {
-      dom.portalsOverlay.classList.remove('interactive');
-      dom.portalsOverlay.setAttribute('aria-hidden', 'true');
     }
-    document.body.classList.remove('portals-active', 'imax-open');
-    state.phase = 'pearl_gate';
-    if (dom.btnGoOrb) dom.btnGoOrb.style.setProperty('--knob-x', '0px');
-    if (dom.goHeroTrack) dom.goHeroTrack.style.setProperty('--slide-pct', '0.08');
-    audio.stopAllAudio(false);
-    state.audioOn = true;
-    syncAudioAndCcUI();
-    startExperience();
+
+    if (dom.portalsOverlay) {
+      dom.portalsOverlay.classList.add('interactive');
+      dom.portalsOverlay.setAttribute('aria-hidden', 'false');
+    }
+
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
+    if (dom.lensReadout) dom.lensReadout.textContent = t.hud.portalsLens;
+    if (dom.altReadout) dom.altReadout.textContent = t.hud.sanctuaryAlt;
+
+    if (!alreadyPortals || !dom.liquidCardBody || !dom.liquidCardBody.innerHTML.trim()) {
+      renderPortalRailButtons();
+      renderActivePortalCard();
+    }
   }
 
-  // ============================================================================
-  // 8. BUTTONS, POINTER PARALLAX, PERF HUD & KEYBOARD SHORTCUTS
-  // ============================================================================
-  if (dom.btnLangTh) dom.btnLangTh.addEventListener('click', () => applyLanguage('th'));
-  if (dom.btnLangEn) dom.btnLangEn.addEventListener('click', () => applyLanguage('en'));
+  function replayFullExperience() {
+    if (audio) {
+      audio.stopAllAudio(false);
+      state.audioOn = true;
+      syncAudioAndCcUI();
+    }
+    enterPaperPrologue(true);
+  }
+
+  // --------------------------------------------------------------------------
+  // 4I. Interactive Liquid Glass UI Bindings (GO Orb, Quality Slider, Theme, Rail)
+  // --------------------------------------------------------------------------
+
+  // 1. Language Toggle Buttons
+  if (dom.btnLangTh) dom.btnLangTh.addEventListener('click', () => applyLanguage('th', true));
+  if (dom.btnLangEn) dom.btnLangEn.addEventListener('click', () => applyLanguage('en', true));
+
+  // 2. Draggable / Tappable Sun-Moon Theme Switch
+  if (dom.btnThemeSwitch) {
+    let tDragging = false;
+    let tMoved = false;
+    let tStartX = 0;
+    let tStartPos = 0;
+    let tCurX = 0;
+    const THEME_MAX = 56;
+
+    dom.btnThemeSwitch.addEventListener('pointerdown', (e) => {
+      tDragging = true;
+      tMoved = false;
+      tStartX = e.clientX;
+      tStartPos = state.theme === 'dark' ? THEME_MAX : 0;
+      tCurX = tStartPos;
+      dom.btnThemeSwitch.classList.add('is-dragging');
+      try {
+        dom.btnThemeSwitch.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    });
+
+    dom.btnThemeSwitch.addEventListener('pointermove', (e) => {
+      if (!tDragging) return;
+      const dx = e.clientX - tStartX;
+      if (Math.abs(dx) > 4) tMoved = true;
+      tCurX = Math.max(0, Math.min(THEME_MAX, tStartPos + dx));
+      dom.btnThemeSwitch.style.setProperty('--theme-x', `${tCurX.toFixed(1)}px`);
+    });
+
+    const finishTheme = (e) => {
+      if (!tDragging) return;
+      tDragging = false;
+      dom.btnThemeSwitch.classList.remove('is-dragging');
+      try {
+        dom.btnThemeSwitch.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+      const next = tMoved
+        ? tCurX >= THEME_MAX * 0.5
+          ? 'dark'
+          : 'light'
+        : state.theme === 'dark'
+          ? 'light'
+          : 'dark';
+      applyTheme(next, true);
+    };
+
+    dom.btnThemeSwitch.addEventListener('pointerup', finishTheme);
+    dom.btnThemeSwitch.addEventListener('pointercancel', finishTheme);
+  }
+
+  // 3. Hero Refractive "SLIDE / TAP TO GO" Optical Orb Slider
+  if (dom.goHeroTrack && dom.btnGoOrb) {
+    let goDragging = false;
+    let goMoved = false;
+    let goStartX = 0;
+    let goMax = 240;
+    let goCurX = 0;
+
+    const setGoKnob = (px) => {
+      goCurX = Math.max(0, Math.min(goMax, px));
+      dom.btnGoOrb.style.setProperty('--knob-x', `${goCurX.toFixed(1)}px`);
+      dom.goHeroTrack.style.setProperty('--slide-pct', String(Math.max(0.08, goCurX / Math.max(1, goMax))));
+    };
+
+    const launchWithSnap = () => {
+      setGoKnob(goMax);
+      setTimeout(() => {
+        enterPaperPrologue(true);
+        setTimeout(() => setGoKnob(0), 650);
+      }, 110);
+    };
+
+    const onGoDown = (e) => {
+      if (!state.engineReady || state.phase !== 'pearl_gate') return;
+      goDragging = true;
+      goMoved = false;
+      goStartX = e.clientX;
+      goMax = Math.max(120, dom.goHeroTrack.clientWidth - 84);
+      dom.btnGoOrb.classList.add('is-dragging');
+      dom.btnGoOrb.classList.remove('is-snapping');
+      try {
+        dom.goHeroTrack.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    };
+
+    const onGoMove = (e) => {
+      if (!goDragging) return;
+      const dx = e.clientX - goStartX;
+      if (Math.abs(dx) > 6) goMoved = true;
+      setGoKnob(dx);
+    };
+
+    const onGoUp = (e) => {
+      if (!goDragging) return;
+      goDragging = false;
+      dom.btnGoOrb.classList.remove('is-dragging');
+      dom.btnGoOrb.classList.add('is-snapping');
+      try {
+        dom.goHeroTrack.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+
+      const ratio = goCurX / Math.max(1, goMax);
+      if (!goMoved || ratio >= 0.48) {
+        launchWithSnap();
+      } else {
+        setGoKnob(0);
+      }
+    };
+
+    dom.goHeroTrack.addEventListener('pointerdown', onGoDown);
+    dom.goHeroTrack.addEventListener('pointermove', onGoMove);
+    dom.goHeroTrack.addEventListener('pointerup', onGoUp);
+    dom.goHeroTrack.addEventListener('pointercancel', onGoUp);
+  }
+
+  if (dom.btnGateQuickPlay) {
+    dom.btnGateQuickPlay.addEventListener('click', () => {
+      if (state.engineReady) enterPaperPrologue(true);
+    });
+  }
+
+  // 4. Tactile 3-Stop Locked Quality Slider (ECO | HIGH | ULTRA — Zero Stutter!)
+  if (dom.gateQualitySlider) {
+    let qDragging = false;
+    let qPreviewTier = state.qualityTier;
+
+    const pickTierFromClientX = (clientX) => {
+      const rect = dom.gateQualitySlider.getBoundingClientRect();
+      const frac = clamp01((clientX - rect.left) / Math.max(1, rect.width));
+      return frac < 0.333 ? 'eco' : frac < 0.667 ? 'high' : 'ultra';
+    };
+
+    dom.gateQualitySlider.addEventListener('pointerdown', (e) => {
+      qDragging = true;
+      dom.gateQualitySlider.classList.add('is-dragging');
+      qPreviewTier = pickTierFromClientX(e.clientX);
+      syncQualityUI(qPreviewTier);
+      try {
+        dom.gateQualitySlider.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    });
+
+    dom.gateQualitySlider.addEventListener('pointermove', (e) => {
+      if (!qDragging) return;
+      const next = pickTierFromClientX(e.clientX);
+      if (next !== qPreviewTier) {
+        qPreviewTier = next;
+        syncQualityUI(qPreviewTier);
+      }
+    });
+
+    const finishQualityDrag = (e) => {
+      if (!qDragging) return;
+      qDragging = false;
+      dom.gateQualitySlider.classList.remove('is-dragging');
+      try {
+        dom.gateQualitySlider.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+      commitQualityTierSmooth(qPreviewTier, false);
+      const t = UI_TEXT[state.lang] || UI_TEXT.th;
+      showToast(`${t.qualityToastPrefix} ${t.tierNames[qPreviewTier]}`);
+    };
+
+    dom.gateQualitySlider.addEventListener('pointerup', finishQualityDrag);
+    dom.gateQualitySlider.addEventListener('pointercancel', finishQualityDrag);
+
+    dom.gateQualitySlider.addEventListener('keydown', (e) => {
+      const order = ['eco', 'high', 'ultra'];
+      const curIdx = Math.max(0, order.indexOf(state.qualityTier));
+      if (e.key === 'ArrowLeft' && curIdx > 0) {
+        e.preventDefault();
+        commitQualityTierSmooth(order[curIdx - 1], false);
+      } else if (e.key === 'ArrowRight' && curIdx < 2) {
+        e.preventDefault();
+        commitQualityTierSmooth(order[curIdx + 1], false);
+      }
+    });
+  }
+
+  dom.gateQualityLabels.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const stepKey = btn.getAttribute('data-quality-step');
+      if (!stepKey) return;
+      commitQualityTierSmooth(stepKey, false);
+      const t = UI_TEXT[state.lang] || UI_TEXT.th;
+      showToast(`${t.qualityToastPrefix} ${t.tierNames[stepKey]}`);
+    });
+  });
+
   if (dom.btnCycleTierGate) {
     dom.btnCycleTierGate.addEventListener('click', () => {
       const next =
         state.qualityTier === 'ultra' ? 'high' : state.qualityTier === 'high' ? 'eco' : 'ultra';
       commitQualityTierSmooth(next, false);
-      showToast(`Quality: ${next.toUpperCase()}`);
+      const t = UI_TEXT[state.lang] || UI_TEXT.th;
+      showToast(`${t.qualityToastPrefix} ${t.tierNames[next]}`);
     });
   }
+
   if (dom.btnToggleQuality) {
     dom.btnToggleQuality.addEventListener('click', () => {
       const next =
         state.qualityTier === 'ultra' ? 'high' : state.qualityTier === 'high' ? 'eco' : 'ultra';
       commitQualityTierSmooth(next, true);
-      showToast(`Quality: ${next.toUpperCase()}`);
+      const t = UI_TEXT[state.lang] || UI_TEXT.th;
+      showToast(`${t.qualityToastPrefix} ${t.tierNames[next]}`);
     });
   }
-  if (dom.btnGateQuickPlay) {
-    dom.btnGateQuickPlay.addEventListener('click', () => startExperience());
+
+  // 5. Audio Mute & Subtitles Toggles (Gate + In-Cinema HUD)
+  function toggleAudioMute() {
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
+    if (state.audioOn) {
+      if (audio) audio.stopAllAudio(false);
+      state.audioOn = false;
+      showToast(t.audioMutedToast);
+    } else {
+      state.audioOn = true;
+      if (audio) {
+        audio.unlockAllAudioOnGesture();
+        if (state.phase !== 'pearl_gate') {
+          audio.resumeMasterCinemaBgm();
+        }
+      }
+      showToast(t.audioOnToast);
+    }
+    syncAudioAndCcUI();
   }
+
+  function toggleSubtitles() {
+    const t = UI_TEXT[state.lang] || UI_TEXT.th;
+    state.subtitlesOn = !state.subtitlesOn;
+    syncAudioAndCcUI();
+    showToast(state.subtitlesOn ? t.subOnToast : t.subOffToast);
+  }
+
+  if (dom.btnGateAudioWave) dom.btnGateAudioWave.addEventListener('click', toggleAudioMute);
+  if (dom.btnToggleAudio) dom.btnToggleAudio.addEventListener('click', toggleAudioMute);
+  if (dom.btnGateSparkleCC) dom.btnGateSparkleCC.addEventListener('click', toggleSubtitles);
+  if (dom.btnToggleSubtitles) dom.btnToggleSubtitles.addEventListener('click', toggleSubtitles);
+
+  // 6. Skip, Replay, Fullscreen, Perf HUD & Credits Modal Buttons
   if (dom.btnGateSkip) {
-    dom.btnGateSkip.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      skipToPortalsNow();
-    });
+    dom.btnGateSkip.addEventListener('click', () => enterPortalsImmediate(true));
   }
   if (dom.btnSkipIntro) {
-    dom.btnSkipIntro.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (state.phase === 'portals') {
-        navigateToPortal(PORTALS_CATALOG[state.activePortalIdx] || PORTALS_CATALOG[0]);
-      } else {
-        skipToPortalsNow();
-      }
-    });
+    dom.btnSkipIntro.addEventListener('click', () => enterPortalsImmediate(true));
   }
-  if (dom.btnReplayCinema) {
-    dom.btnReplayCinema.addEventListener('click', () => replayJourneyFromStart());
-  }
-  if (dom.btnReplayFlight) {
-    dom.btnReplayFlight.addEventListener('click', () => replayJourneyFromStart());
-  }
+  if (dom.btnReplayCinema) dom.btnReplayCinema.addEventListener('click', replayFullExperience);
+  if (dom.btnReplayFlight) dom.btnReplayFlight.addEventListener('click', replayFullExperience);
+
   if (dom.btnPortalThemeQuick) {
     dom.btnPortalThemeQuick.addEventListener('click', () => {
-      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
     });
   }
+
   if (dom.btnOpenIpModal) {
     dom.btnOpenIpModal.addEventListener('click', () => {
       renderIpModalContent();
@@ -1946,340 +1803,353 @@ async function bootOrganCloudEngine() {
     });
   }
   if (dom.portalIpModal) {
-    dom.portalIpModal.addEventListener('click', (ev) => {
-      if (ev.target === dom.portalIpModal) dom.portalIpModal.classList.add('hidden');
+    dom.portalIpModal.addEventListener('click', (e) => {
+      if (e.target === dom.portalIpModal) dom.portalIpModal.classList.add('hidden');
     });
-  }
-
-  function toggleAudioMute() {
-    if (state.audioOn) {
-      audio.stopAllAudio(false);
-      state.audioOn = false;
-      showToast(state.lang === 'en' ? 'Audio Muted' : 'ปิดเสียงแล้ว');
-    } else {
-      state.audioOn = true;
-      audio.unlockAllAudioOnGesture();
-      if (state.phase !== 'pearl_gate') {
-        audio.resumeMasterCinemaBgm();
-      }
-      showToast(state.lang === 'en' ? '24kHz Cinema Audio On' : 'เปิดเสียงภาพยนตร์ 24kHz แล้ว');
-    }
-    syncAudioAndCcUI();
-  }
-
-  function toggleSubtitles() {
-    state.subtitlesOn = !state.subtitlesOn;
-    syncAudioAndCcUI();
-    showToast(
-      state.subtitlesOn
-        ? state.lang === 'en'
-          ? 'Subtitles: ON'
-          : 'คำบรรยาย: เปิด'
-        : state.lang === 'en'
-          ? 'Subtitles: OFF'
-          : 'คำบรรยาย: ปิด'
-    );
   }
 
   function toggleFullscreen() {
     try {
       if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
+        document.documentElement.requestFullscreen().catch(() => {});
       } else {
-        document.exitFullscreen?.().catch(() => {});
+        document.exitFullscreen().catch(() => {});
       }
     } catch (_) {}
   }
+  if (dom.btnToggleFullscreen) dom.btnToggleFullscreen.addEventListener('click', toggleFullscreen);
 
   function togglePerfHud() {
     state.perfHudOpen = !state.perfHudOpen;
     if (dom.gpuPerfHud) dom.gpuPerfHud.classList.toggle('hidden', !state.perfHudOpen);
   }
-
-  if (dom.btnGateAudioWave) dom.btnGateAudioWave.addEventListener('click', toggleAudioMute);
-  if (dom.btnToggleAudio) dom.btnToggleAudio.addEventListener('click', toggleAudioMute);
-  if (dom.btnGateSparkleCC) dom.btnGateSparkleCC.addEventListener('click', toggleSubtitles);
-  if (dom.btnToggleSubtitles) dom.btnToggleSubtitles.addEventListener('click', toggleSubtitles);
-  if (dom.btnToggleFullscreen) dom.btnToggleFullscreen.addEventListener('click', toggleFullscreen);
   if (dom.fpsReadout) dom.fpsReadout.addEventListener('click', togglePerfHud);
   if (dom.btnClosePerfHud) dom.btnClosePerfHud.addEventListener('click', togglePerfHud);
 
-  // Subtle Mouse/Touch Parallax + Card Glare Tracking
+  // 7. Gliding Drag Gesture on 3-Tab Portal Rail
+  if (dom.portalRailWrap) {
+    let rDragging = false;
+    let rStartX = 0;
+    let rSlotW = 120;
+
+    dom.portalRailWrap.addEventListener('pointerdown', (e) => {
+      rDragging = true;
+      rStartX = e.clientX;
+      rSlotW = Math.max(60, (dom.portalRailWrap.clientWidth - 8) / 3);
+      dom.portalRailWrap.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!rDragging) return;
+      const dx = Math.max(-rSlotW * 2, Math.min(rSlotW * 2, e.clientX - rStartX));
+      dom.portalRailWrap.style.setProperty('--rail-drag-x', `${dx.toFixed(1)}px`);
+    });
+
+    const endRailDrag = (e) => {
+      if (!rDragging) return;
+      rDragging = false;
+      dom.portalRailWrap.classList.remove('is-dragging');
+      dom.portalRailWrap.style.setProperty('--rail-drag-x', '0px');
+      const dx = e.clientX - rStartX;
+      if (Math.abs(dx) > rSlotW * 0.35) {
+        const shift = dx > 0 ? 1 : -1;
+        selectPortalTab(state.activePortalIdx + shift);
+      }
+    };
+    window.addEventListener('pointerup', endRailDrag);
+    window.addEventListener('pointercancel', endRailDrag);
+  }
+
+  // 8. Mouse Parallax & Liquid-Glass Glare Tracking + Keyboard Shortcuts
   window.addEventListener(
     'pointermove',
-    (ev) => {
+    (e) => {
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
-      state.mouseX = (ev.clientX / w - 0.5) * 2.0;
-      state.mouseY = (ev.clientY / h - 0.5) * 2.0;
+      state.mouseX = (e.clientX / w - 0.5) * 2.0;
+      state.mouseY = (e.clientY / h - 0.5) * 2.0;
 
       if (dom.liquidCard2026 && state.phase === 'portals') {
         const r = dom.liquidCard2026.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          dom.liquidCard2026.style.setProperty(
-            '--mx',
-            `${(((ev.clientX - r.left) / r.width) * 100).toFixed(1)}%`
-          );
-          dom.liquidCard2026.style.setProperty(
-            '--my',
-            `${(((ev.clientY - r.top) / r.height) * 100).toFixed(1)}%`
-          );
-        }
+        dom.liquidCard2026.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+        dom.liquidCard2026.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
       }
     },
     { passive: true }
   );
 
-  // Keyboard Shortcuts
-  window.addEventListener('keydown', (ev) => {
-    const k = ev.key;
-    if (k === 'm' || k === 'M') toggleAudioMute();
-    else if (k === 'f' || k === 'F') toggleFullscreen();
-    else if (k === 'p' || k === 'P') togglePerfHud();
-    else if (k === 'Escape' && dom.portalIpModal && !dom.portalIpModal.classList.contains('hidden')) {
-      dom.portalIpModal.classList.add('hidden');
-    } else if (state.phase === 'portals' && k === 'ArrowRight') {
-      selectPortal((state.activePortalIdx + 1) % PORTALS_CATALOG.length);
-    } else if (state.phase === 'portals' && k === 'ArrowLeft') {
-      selectPortal((state.activePortalIdx - 1 + PORTALS_CATALOG.length) % PORTALS_CATALOG.length);
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'p' || e.key === 'P') togglePerfHud();
+    else if (e.key === 'm' || e.key === 'M') toggleAudioMute();
+    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    else if (e.key === 'Escape' && dom.portalIpModal) dom.portalIpModal.classList.add('hidden');
+    else if (state.phase === 'portals') {
+      if (e.key === 'ArrowLeft') selectPortalTab(state.activePortalIdx - 1);
+      else if (e.key === 'ArrowRight') selectPortalTab(state.activePortalIdx + 1);
     }
   });
 
-  // Bind all 1:1 Liquid Glass Draggable Controls
-  initDraggableGoSlider();
-  initDraggableQualitySlider();
-  initDraggableThemeSwitch();
-  initDraggablePortalRail();
-  renderPortalRailButtons();
-  renderActivePortalCard();
+  window.addEventListener(
+    'resize',
+    () => {
+      if (everestWorld && engine) everestWorld.syncResponsiveScale(engine.getViewportAspect());
+      if (diamondWorld && engine) diamondWorld.syncResponsiveScale(engine.getViewportAspect());
+    },
+    { passive: true }
+  );
 
-  // If user already tapped Skip on GO page during early boot (or came via ?view=cards),
-  // jump straight to the final Portals & Diamond Heart immediately without waiting!
-  const wantsImmediatePortals = () =>
-    Boolean(startDirectlyAtPortals || window.__COERJ_PENDING_SKIP || state.phase === 'portals');
+  // Honor early Skip click captured by index.html before main.js finished loading
+  if (window.__COERJ_PENDING_SKIP) {
+    window.__COERJ_PENDING_SKIP = false;
+    enterPortalsImmediate(true);
+  }
 
-  if (wantsImmediatePortals()) {
-    skipToPortalsNow();
-  } else {
-    // ============================================================================
-    // 9. AAA PRE-LOAD LOCK (DEM + NASA GLBs + WGSL PRECOMPILE + 1989 VOICE BUFFER)
-    // ============================================================================
-    setLoadProgress(
-      60,
-      'กำลังโหลดแผนที่ดาวเทียม Everest และกองยานอวกาศ NASA...',
-      'Loading Everest DEM & NASA 3D fleet...'
-    );
-    await withTimeout(
-      Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForReady()]),
-      9000
-    );
-
-    if (!wantsImmediatePortals()) {
-      setLoadProgress(
-        78,
-        'กำลังคอมไพล์เชดเดอร์ WebGPU และเตรียมเสียงพากย์ 24kHz...',
-        'Pre-compiling WebGPU pipelines & buffering 24kHz narration...'
-      );
-      // Start voice pre-buffer in parallel with WGSL shader precompilation so 1989 voice plays at 0.00s!
-      const prologueVoiceWarm = withTimeout(audio.prewarmPrologueVoice(), 4500, '');
-      audio.prewarmWelcomeVoice();
-      if (!wantsImmediatePortals()) {
-        await withTimeout(engine.precompileSceneAsync(), 5500);
+  // --------------------------------------------------------------------------
+  // 4J. Synchronized Cinema Subtitle & Live Perf Telemetry Updaters
+  // --------------------------------------------------------------------------
+  let lastSubText = '';
+  function updateCinemaSubtitles() {
+    if (!dom.cinemaSubtitleBar) return;
+    if (!state.subtitlesOn || state.phase === 'pearl_gate' || !audio) {
+      if (lastSubText !== '') {
+        lastSubText = '';
+        dom.cinemaSubtitleBar.classList.remove('visible');
       }
-      if (!wantsImmediatePortals()) {
-        await prologueVoiceWarm;
+      return;
+    }
+
+    const nar = audio.getNarrationState();
+    if (!nar || !nar.active || !nar.duration || nar.phase === 'idle') {
+      if (lastSubText !== '') {
+        lastSubText = '';
+        dom.cinemaSubtitleBar.classList.remove('visible');
+      }
+      return;
+    }
+
+    const frac = clamp01(nar.currentTime / Math.max(0.01, nar.duration));
+    const list =
+      SUBTITLE_CUES[nar.phase] &&
+      (SUBTITLE_CUES[nar.phase][state.lang] || SUBTITLE_CUES[nar.phase].th);
+    if (!Array.isArray(list)) return;
+
+    let activeText = '';
+    for (let i = 0; i < list.length; i++) {
+      if (frac >= list[i].f0 && frac <= list[i].f1 + 0.01) {
+        activeText = list[i].text;
+        break;
+      }
+    }
+
+    if (activeText !== lastSubText) {
+      lastSubText = activeText;
+      if (activeText) {
+        dom.cinemaSubtitleBar.textContent = activeText;
+        dom.cinemaSubtitleBar.classList.add('visible');
+      } else {
+        dom.cinemaSubtitleBar.classList.remove('visible');
       }
     }
   }
 
-  // Unlock Launch Gate (100% Ready!)
-  state.engineReady = true;
-  if (dom.btnGoOrb) dom.btnGoOrb.disabled = false;
-  if (state.phase === 'pearl_gate') {
-    applyLanguage(state.lang, false);
-    if (dom.goHeroTrack) dom.goHeroTrack.style.setProperty('--slide-pct', '0.08');
-  }
-
-  if (wantsImmediatePortals()) {
-    skipToPortalsNow();
-  }
-
-  // ============================================================================
-  // 10. 60 FPS CINEMA RENDER & ORCHESTRATION LOOP
-  // ============================================================================
-  const CINEMA_DESCENT_DURATION = 34.0;
-  let lastPerfNow = performance.now();
-  let lastHudUpdateMs = 0;
-
-  function updateHudAndPerf(nowMs, pStats) {
-    if (nowMs - lastHudUpdateMs < 240) return;
-    lastHudUpdateMs = nowMs;
-
+  let lastHudSyncMs = 0;
+  function updatePerfTelemetryUI(nowMs) {
+    if (nowMs - lastHudSyncMs < 400 || !engine) return;
+    lastHudSyncMs = nowMs;
+    const pStats = engine.getPerfStats();
     if (dom.fpsReadout && pStats) {
-      dom.fpsReadout.textContent = `${pStats.fps || 60} FPS`;
+      dom.fpsReadout.textContent = `${pStats.fps} FPS`;
     }
-
     if (state.perfHudOpen && dom.gpuPerfHudBody && pStats) {
       const caps = engine.getDeviceCapabilities();
-      dom.gpuPerfHudBody.innerHTML = `
-        <div>BUILD: <span class="text-sky-300">${BUILD_TAG}</span> (${engine.gpuBackendLabel})</div>
-        <div>TIER: <span class="text-emerald-300">${state.qualityTier.toUpperCase()}</span> | DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-        <div>FPS: <strong>${pStats.fps}</strong> | Avg: ${pStats.avgMs.toFixed(1)}ms | p95: ${pStats.p95Ms.toFixed(1)}ms</div>
-        <div>Draws: ${pStats.drawCalls} | Tris: ${pStats.triangles.toLocaleString()}</div>
-        <div>Phase: <span class="text-amber-200">${state.phase}</span> | Wake: <span class="text-sky-300">${screenWakeLock.getStatus()}</span></div>
-      `;
+      const t = UI_TEXT[state.lang] || UI_TEXT.th;
+      const tierTxt =
+        (t.tierNames && t.tierNames[state.qualityTier]) || state.qualityTier.toUpperCase();
+      if (state.lang === 'th') {
+        const wakeTh = screenWakeLock.getStatus() === 'OFF' ? 'ปิด' : 'เปิดกันจอดับ';
+        dom.gpuPerfHudBody.innerHTML = `
+          <div>รุ่นระบบ: <span class="text-sky-300">${t.buildLabel}</span> (${engine.gpuBackendLabel})</div>
+          <div>ระดับภาพ: <span class="text-emerald-300">${tierTxt}</span> | ความคมชัด: ${caps.effectiveDpr.toFixed(2)}</div>
+          <div>เฟรมเรต: <strong>${pStats.fps}</strong> | เฉลี่ย: ${pStats.avgMs.toFixed(1)} มิลลิวินาที</div>
+          <div>จำนวนวาด: ${pStats.drawCalls} | สามเหลี่ยม: ${pStats.triangles.toLocaleString()}</div>
+          <div>สถานะกันหน้าจอดับ: <span class="text-sky-300">${wakeTh}</span></div>
+        `;
+      } else {
+        dom.gpuPerfHudBody.innerHTML = `
+          <div>BUILD: <span class="text-sky-300">${BUILD_TAG}</span> (${engine.gpuBackendLabel})</div>
+          <div>TIER: <span class="text-emerald-300">${tierTxt}</span> | DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+          <div>FPS: <strong>${pStats.fps}</strong> | Avg: ${pStats.avgMs.toFixed(1)}ms | p95: ${pStats.p95Ms.toFixed(1)}ms</div>
+          <div>Draws: ${pStats.drawCalls} | Tris: ${pStats.triangles.toLocaleString()}</div>
+          <div>Phase: <span class="text-amber-200">${state.phase}</span> | Wake: <span class="text-sky-300">${screenWakeLock.getStatus()}</span></div>
+        `;
+      }
     }
   }
 
-  function animate(nowMs) {
-    requestAnimationFrame(animate);
+  // --------------------------------------------------------------------------
+  // 4K. MASTER 60–165 FPS WEBGPU CINEMA ORCHESTRATION LOOP
+  // --------------------------------------------------------------------------
+  const camFwdScratch = new engine.THREE.Vector3();
+  const renderOpts = {
+    darkFactor: 0.0,
+    auroraEnv: 0.0,
+    warmGrade: 1.0,
+    goldenGrade: 0.0,
+    spaceMode: 0.0,
+    aberration: 0.0,
+    macroDof: 0.0,
+    sunGlare: 0.0,
+    timeSec: 0.0
+  };
+  const lightOpts = {
+    dronePos: null,
+    sunsetStr: 1.0,
+    auroraEnv: 0.0,
+    spaceMode: 0.0,
+    reentryHeat: 0.0,
+    darkFactor: 0.0,
+    goldenPrologue: 0.0
+  };
 
-    const rawDt = Math.max(0.001, (nowMs - lastPerfNow) * 0.001);
+  let lastFrameMs = performance.now();
+  let totalSec = 0.0;
+  let animRafId = 0;
+
+  function tick(nowMs) {
+    animRafId = requestAnimationFrame(tick);
+    const rawDt = Math.max(0.001, (nowMs - lastFrameMs) * 0.001);
+    lastFrameMs = nowMs;
+    // Clamp physics/smoothing dt to 0.05s, while allowing scene timeline clockDt up to 0.25s
+    // so low-FPS ECO laptops never drift into slow-motion relative to voice narration!
     const dt = Math.min(0.05, rawDt);
-    // Keep story clocks synced to real time up to 0.25s/frame so low-FPS ECO PCs never play in slow-motion
-    const timelineDt = Math.min(0.25, rawDt);
-    lastPerfNow = nowMs;
-    const t = nowMs * 0.001;
+    const clockDt = Math.min(0.25, rawDt);
+    totalSec += dt;
 
-    // Smooth Pointer Parallax
     const mLerp = 1.0 - Math.exp(-dt * 5.0);
     state.smoothMouseX += (state.mouseX - state.smoothMouseX) * mLerp;
     state.smoothMouseY += (state.mouseY - state.smoothMouseY) * mLerp;
 
-    const aspect = engine.getViewportAspect();
-    everestWorld.syncResponsiveScale(aspect);
+    renderOpts.darkFactor = 0.0;
+    renderOpts.auroraEnv = 0.0;
+    renderOpts.warmGrade = 1.0;
+    renderOpts.goldenGrade = 0.0;
+    renderOpts.spaceMode = 0.0;
+    renderOpts.aberration = 0.0;
+    renderOpts.macroDof = 0.0;
+    renderOpts.sunGlare = 0.0;
+    renderOpts.timeSec = totalSec;
 
-    let renderOpts = {
-      darkFactor: 0.0,
-      auroraEnv: 0.0,
-      warmGrade: 1.0,
-      goldenGrade: 0.0,
-      spaceMode: 0.0,
-      aberration: 0.0,
-      macroDof: 0.0,
-      sunGlare: 0.0,
-      timeSec: t
-    };
+    lightOpts.sunsetStr = 1.0;
+    lightOpts.auroraEnv = 0.0;
+    lightOpts.spaceMode = 0.0;
+    lightOpts.reentryHeat = 0.0;
+    lightOpts.darkFactor = 0.0;
+    lightOpts.goldenPrologue = 0.0;
 
     if (state.phase === 'pearl_gate') {
-      const idlePose = cameraDirector.updateIdleFrame(t);
+      const idlePose = cameraDirector.updateIdleFrame(totalSec);
+      spaceWorld.updateIdle({
+        dt,
+        t: totalSec,
+        cameraPos: idlePose.camPos,
+        chargeProgress: state.loadPct / 100
+      });
       everestWorld.updateOrbitalReveal({
-        t,
+        t: totalSec,
         cameraPos: idlePose.camPos,
         reveal01: 1.0
       });
-      spaceWorld.updateIdle({
-        dt,
-        t,
-        cameraPos: idlePose.camPos,
-        chargeProgress: 0.35
-      });
       aeroDrone.updateIdlePose({
         dt,
-        t,
+        t: totalSec,
         idlePose,
-        chargeProgress: 0.35,
+        chargeProgress: state.loadPct / 100,
         camPos: idlePose.camPos
       });
       diamondWorld.updateIdle();
-
-      engine.updateActLighting({
-        dronePos: idlePose.dronePos,
-        sunsetStr: 0.35,
-        auroraEnv: 0.0,
-        spaceMode: 0.0,
-        reentryHeat: 0.0,
-        darkFactor: 0.0
-      });
+      lightOpts.dronePos = idlePose.dronePos;
     } else if (state.phase === 'paper_prologue') {
-      state.prologueElapsed += timelineDt;
+      state.prologueElapsed += clockDt;
       const u = clamp01(state.prologueElapsed / PAPER_PROLOGUE_DURATION);
-      if (state.prologueElapsed > PAPER_PROLOGUE_DURATION) {
-        state.prologueExtraSec += timelineDt;
+      const extraSec = Math.max(0.0, state.prologueElapsed - PAPER_PROLOGUE_DURATION);
+
+      // Smooth golden-hour fade-in during first 0.55s, melting cleanly into white cloud mist
+      const goldenIn = smoother01(state.prologueElapsed / 0.55);
+      const prologueData = cameraDirector.updatePaperPrologueFrame(u, totalSec, extraSec, dt);
+      const goldenMix = goldenIn * (1.0 - prologueData.stormWhiteout * 0.72);
+
+      // Show 1989 production credit gracefully between 0.8s and 6.2s
+      if (dom.openingCreditOverlay) {
+        const showCred = state.prologueElapsed >= 0.8 && state.prologueElapsed <= 6.2;
+        dom.openingCreditOverlay.classList.toggle('show', showCred);
       }
 
-      const prologueData = cameraDirector.updatePaperPrologueFrame(
-        u,
-        t,
-        state.prologueExtraSec,
-        dt
-      );
-
-      // Smooth golden-hour backlit envelope strictly during 1989 Paper Airplane Prologue
-      const goldenMix =
-        smoother01(state.prologueElapsed / 0.55) *
-        (1.0 - smoother01((u - 0.84) / 0.16) * 0.55);
+      if (dom.whiteoutOverlay) {
+        dom.whiteoutOverlay.style.opacity = String(clamp01(prologueData.stormWhiteout));
+      }
 
       everestWorld.updatePaperPrologue({
         dt,
-        t,
+        t: totalSec,
         prologueData,
         cameraPos: prologueData.camPos,
         goldenMix
       });
       spaceWorld.updateCinema();
-      aeroDrone.updateIdlePose({
-        dt,
-        t,
-        idlePose: null,
-        chargeProgress: 0.0,
-        camPos: prologueData.camPos
-      });
       diamondWorld.updateIdle();
 
-      if (state.audioOn) {
-        audio.updatePrologueWindAudio(prologueData.blizzardIntensity, true);
+      if (audio) {
+        audio.updatePrologueWindAudio(prologueData.blizzardIntensity, state.audioOn);
       }
 
-      // Opening 1989 Credit Overlay (fades in smoothly 0.6s -> 6.4s)
-      if (dom.openingCreditOverlay) {
-        const showCredit = state.prologueElapsed > 0.6 && state.prologueElapsed < 6.4;
-        dom.openingCreditOverlay.classList.toggle('show', showCredit);
-      }
+      // Compute gentle backlit sun glare strictly for 1989 Golden-Hour Prologue
+      engine.camera.getWorldDirection(camFwdScratch);
+      const goldSunAlign = clamp01((camFwdScratch.dot(GOLDEN_PROLOGUE_SUN_DIR) - 0.55) / 0.45);
 
-      // Whiteout Cloud Veil right at the end of 1989 Prologue
-      if (dom.whiteoutOverlay) {
-        dom.whiteoutOverlay.style.opacity = String(clamp01(prologueData.stormWhiteout));
-      }
-
-      if (dom.lensReadout) dom.lensReadout.textContent = '1989 PROLOGUE • IMAX 65MM';
-      if (dom.altReadout) dom.altReadout.textContent = 'EVEREST 8.8 KM';
-
-      engine.updateActLighting({
-        dronePos: prologueData.paperPos,
-        sunsetStr: 0.55,
-        auroraEnv: 0.0,
-        spaceMode: 0.0,
-        reentryHeat: 0.0,
-        darkFactor: 0.0,
-        goldenPrologue: goldenMix
-      });
-
-      renderOpts.warmGrade = 1.0;
+      lightOpts.dronePos = prologueData.paperPos;
+      lightOpts.goldenPrologue = goldenMix;
       renderOpts.goldenGrade = goldenMix;
-      renderOpts.sunGlare = 0.24 * goldenMix;
+      renderOpts.sunGlare = goldSunAlign * goldenMix * 0.24;
 
-      const voiceStillPlaying = state.audioOn && audio.isPrologueVoicePlaying();
-      const readyForDome =
-        state.prologueElapsed >= PAPER_PROLOGUE_DURATION &&
-        (!voiceStillPlaying || state.prologueExtraSec >= 3.2);
-      if (readyForDome) {
+      const tUi = UI_TEXT[state.lang] || UI_TEXT.th;
+      if (dom.lensReadout) dom.lensReadout.textContent = tUi.hud.prologueLens;
+      if (dom.altReadout) dom.altReadout.textContent = tUi.hud.prologueAlt;
+
+      // Cleanly transition into 2027 Ground Complex & Orbital Takeoff once 10.6s completes
+      // and 1989 narration finishes (with +3.2s absolute safety ceiling so it never stalls!)
+      const voiceStillPlaying =
+        state.audioOn && audio && typeof audio.isPrologueVoicePlaying === 'function'
+          ? audio.isPrologueVoicePlaying()
+          : false;
+      const doneWaitingVoice =
+        !voiceStillPlaying || state.prologueElapsed >= PAPER_PROLOGUE_DURATION + 3.2;
+
+      if (state.prologueElapsed >= PAPER_PROLOGUE_DURATION && doneWaitingVoice) {
         transitionToOrbitalTakeoff();
       }
     } else if (state.phase === 'orbital_takeoff') {
-      state.takeoffElapsed += timelineDt;
+      state.takeoffElapsed += clockDt;
       const u = clamp01(state.takeoffElapsed / ORBITAL_TAKEOFF_DURATION);
-      const takeoffData = cameraDirector.updateTakeoffFrame(u, t, dt);
+
+      // Dissolve cloud whiteout smoothly over first 0.9s revealing the sunlit 2027 Everest Complex
+      if (dom.whiteoutOverlay) {
+        const wFade = 1.0 - smoother01(state.takeoffElapsed / 0.92);
+        dom.whiteoutOverlay.style.opacity = String(clamp01(wFade * 0.90));
+      }
+
+      const takeoffData = cameraDirector.updateTakeoffFrame(u, totalSec, dt);
 
       everestWorld.updateOrbitalReveal({
-        t,
-        cameraPos: engine.camera.position,
+        t: totalSec,
+        cameraPos: cameraDirector.currentCamPos,
         reveal01: takeoffData.everestReveal
       });
+
       spaceWorld.updateLaunch({
         dt,
-        t,
-        cameraPos: engine.camera.position,
+        t: totalSec,
+        cameraPos: cameraDirector.currentCamPos,
         cloudBreach: takeoffData.cloudBreach,
         sonicShock: takeoffData.sonicShock,
         spaceFade: takeoffData.spaceFade,
@@ -2291,113 +2161,101 @@ async function bootOrganCloudEngine() {
         oislHops: takeoffData.oislHops,
         returnBeamPower: takeoffData.returnBeamPower
       });
+
       aeroDrone.updateTakeoffPose({
         dt,
-        t,
+        t: totalSec,
         takeoffData,
-        camPos: engine.camera.position
+        camPos: cameraDirector.currentCamPos
       });
+
       diamondWorld.updateIdle();
 
-      // Trigger 3-Act Orbital-to-Portal Studio Narration at u = 0.372 (decoupled ~0.9s
-      // after TDRS contact & Stage 4A handoff so audio decode never collides with frame turn!)
-      if (u >= 0.372 && !state.orbitalVoiceTriggered) {
-        state.orbitalVoiceTriggered = true;
-        if (state.audioOn) {
+      // Trigger 3-Act Space 2027 Narration cleanly right after Hop-1 laser lock (decoupled from Stage 3->4A)
+      if (u >= 0.358 && !state.orbitalNarrationStarted) {
+        state.orbitalNarrationStarted = true;
+        if (audio && state.audioOn) {
           audio.startOrbital2027AndLegacyNarration();
         }
       }
 
-      if (state.audioOn) {
+      if (audio) {
         audio.updateOrbitalLaunchAudio(takeoffData);
-        const vacFade = smoother01((u - 0.34) / 0.14) * (1.0 - smoother01((u - 0.86) / 0.10));
-        audio.setVacuumSilenceFactor(vacFade * 0.55);
+        const vacSilence = smoother01((u - 0.785) / 0.045) * (1.0 - smoother01((u - 0.855) / 0.045));
+        audio.setVacuumSilenceFactor(vacSilence * 0.55);
       }
 
-      // Gently dissolve the 1989 cloud-whiteout mist to reveal the Everest Ground Complex
-      if (dom.whiteoutOverlay) {
-        const whiteoutExit = (1.0 - smoother01(u / 0.036)) * 0.90;
-        dom.whiteoutOverlay.style.opacity = whiteoutExit > 0.004 ? whiteoutExit.toFixed(3) : '0';
-      }
-
-      // HUD Stage Readout
+      // HUD Stage Readout (Localized TH / EN)
       if (dom.lensReadout && dom.altReadout) {
+        const h = (UI_TEXT[state.lang] || UI_TEXT.th).hud;
         if (takeoffData.takeoffStage === 'fiber_backbone') {
-          dom.lensReadout.textContent = 'GROUND COMPLEX • OGS';
-          dom.altReadout.textContent = 'ALT 9 KM';
+          dom.lensReadout.textContent = h.fiberLens;
+          dom.altReadout.textContent = h.altKm(9);
         } else if (takeoffData.takeoffStage === 'adaptive_optics_pat') {
-          dom.lensReadout.textContent = 'ADAPTIVE OPTICS • PAT';
-          dom.altReadout.textContent = 'ALT 9 KM';
+          dom.lensReadout.textContent = h.aoPatLens;
+          dom.altReadout.textContent = h.altKm(9);
         } else if (takeoffData.takeoffStage === 'fso_uplink_ascent') {
-          dom.lensReadout.textContent = '1,550 NM FSO UPLINK';
-          dom.altReadout.textContent = `ALT ${Math.round(9 + takeoffData.cameraSpaceMode * 549)} KM`;
+          dom.lensReadout.textContent = h.uplinkLens;
+          dom.altReadout.textContent = h.altKm(Math.round(9 + takeoffData.cameraSpaceMode * 549));
         } else if (takeoffData.takeoffStage === 'oisl_datacenter') {
-          dom.lensReadout.textContent = 'SPACE DATA CENTER • OISL';
-          dom.altReadout.textContent = 'LEO 558 KM';
+          dom.lensReadout.textContent = h.oislLens;
+          dom.altReadout.textContent = h.leoAlt;
         } else if (takeoffData.takeoffStage === 'orbital_breath_hold') {
-          dom.lensReadout.textContent = 'ORBITAL ZERO-G HOLD';
-          dom.altReadout.textContent = 'LEO 558 KM';
+          dom.lensReadout.textContent = h.holdLens;
+          dom.altReadout.textContent = h.leoAlt;
         } else if (takeoffData.takeoffStage === 'astronaut_eye_contact') {
-          dom.lensReadout.textContent = 'EVA EYE CONTACT • ZERO-G';
-          dom.altReadout.textContent = 'LEO 558 KM';
+          dom.lensReadout.textContent = h.evaLens;
+          dom.altReadout.textContent = h.leoAlt;
         } else {
-          dom.lensReadout.textContent = '1,550 NM LASER IGNITION';
-          dom.altReadout.textContent = 'EXOSPHERE ENTRY';
+          dom.lensReadout.textContent = h.ignitionLens;
+          dom.altReadout.textContent = h.exosphereAlt;
         }
       }
 
-      engine.updateActLighting({
-        dronePos: takeoffData.dronePos,
-        sunsetStr: 0.35 * (1.0 - takeoffData.cameraSpaceMode),
-        auroraEnv: 0.0,
-        spaceMode: takeoffData.cameraSpaceMode,
-        reentryHeat: takeoffData.reentryHeat,
-        darkFactor: 0.0
-      });
-
+      lightOpts.dronePos = takeoffData.dronePos;
+      lightOpts.spaceMode = takeoffData.cameraSpaceMode;
+      lightOpts.reentryHeat = takeoffData.reentryHeat;
       renderOpts.spaceMode = takeoffData.cameraSpaceMode;
-      renderOpts.warmGrade = 1.0 - takeoffData.cameraSpaceMode * 0.75;
-      renderOpts.aberration = takeoffData.sonicShock * 0.55;
+      renderOpts.aberration = takeoffData.sonicShock * 0.45;
       renderOpts.sunGlare = spaceWorld.getSunGlare();
 
-      if (u >= 0.998) {
-        transitionToCinemaDescent();
+      if (u >= 0.998 && !state.takeoffHandoffDone) {
+        state.takeoffHandoffDone = true;
+        transitionToCinemaDescent(totalSec);
       }
     } else if (state.phase === 'cinema_descent' || state.phase === 'portals') {
-      state.cinemaElapsed += timelineDt;
-
+      state.cinemaElapsed += clockDt;
       if (state.phase === 'cinema_descent' && state.autoFly) {
-        // Gentle pacing: steady descent -> slightly slower savoring through diamond reveal
-        const paceMul = state.progress > 0.70 ? 0.72 : 1.0;
-        state.targetProgress = clamp01(
-          state.targetProgress + (timelineDt / CINEMA_DESCENT_DURATION) * paceMul
-        );
-        state.midProgress += (state.targetProgress - state.midProgress) * (1.0 - Math.exp(-dt * 4.5));
-        state.progress += (state.midProgress - state.progress) * (1.0 - Math.exp(-dt * 4.0));
-      } else if (state.phase === 'portals') {
+        // 33.5s continuous 5-Layer Atmospheric Descent -> Diamond Heart -> Spatial Portals
+        const stepP = clockDt / 33.5;
+        state.targetProgress = clamp01(state.targetProgress + stepP);
+        state.midProgress += (state.targetProgress - state.midProgress) * (1.0 - Math.exp(-dt * 8.0));
+        state.progress += (state.midProgress - state.progress) * (1.0 - Math.exp(-dt * 8.0));
+      } else {
         state.progress = 1.0;
+        state.midProgress = 1.0;
+        state.targetProgress = 1.0;
       }
 
-      const p = clamp01(state.progress);
+      const p = state.progress;
       const cinemaData = cameraDirector.updateCinemaFrame({
         dt,
-        t,
+        t: totalSec,
         p,
         onHeartImpact: () => {
-          if (state.audioOn) {
+          if (audio && state.audioOn) {
             audio.playHeartImpactSfx();
           }
         }
       });
 
-      const auroraIn = smoother01((p - 0.68) / 0.14);
-      const darkFactor = smoother01((p - 0.74) / 0.18);
+      const auroraIn = smoother01((p - 0.64) / 0.14);
+      const darkFactor = smoother01((p - 0.62) / 0.14);
       const carryEase = smoother01((p - 0.805) / 0.175);
       const safeDiamondZ = cameraDirector.getSafeDiamondZ(carryEase);
 
-      spaceWorld.updateCinema();
       everestWorld.updateCinema({
-        t,
+        t: totalSec,
         p,
         cameraPos: cinemaData.camPos,
         dronePos: cinemaData.droneWorldPos,
@@ -2413,7 +2271,7 @@ async function bootOrganCloudEngine() {
 
       aeroDrone.updateCinemaPose({
         dt,
-        t,
+        t: totalSec,
         p,
         activeShot: cinemaData.activeShot,
         showFlyingDrone: cinemaData.showFlyingDrone,
@@ -2422,7 +2280,7 @@ async function bootOrganCloudEngine() {
         droneLookTarget: cinemaData.droneLookTarget,
         droneScaleTarget: cinemaData.droneScaleTarget,
         camPos: cinemaData.camPos,
-        scrollVel: 0.04,
+        scrollVel: state.autoFly ? 0.03 : 0.0,
         auroraEnv: auroraIn,
         snowWindIntensity: cinemaData.snowWindIntensity,
         thermoAurora: cinemaData.thermoAurora,
@@ -2432,7 +2290,7 @@ async function bootOrganCloudEngine() {
       });
 
       diamondWorld.updateCinema({
-        t,
+        t: totalSec,
         p,
         auroraIn,
         auroraEnv: auroraIn,
@@ -2442,80 +2300,86 @@ async function bootOrganCloudEngine() {
         smoothMouseX: state.smoothMouseX,
         smoothMouseY: state.smoothMouseY,
         safeDiamondZ,
-        aspect
+        aspect: engine.getViewportAspect()
       });
-
-      // Audio flight dynamics (heartbeat stays disabled for pure ultra-smooth 360° diamond showcase)
-      if (state.audioOn) {
-        audio.setVacuumSilenceFactor(0.0);
-        audio.updateDroneFlightAudio(
-          p,
-          0.035,
-          p < 0.72 && state.phase === 'cinema_descent',
-          0.0,
-          cinemaData.snowWindIntensity
-        );
-        audio.updateDiamondHeartbeatAudio(t, 0.0);
-      }
 
       if (dom.cutFlashOverlay) {
         dom.cutFlashOverlay.style.opacity = String(clamp01(state.cutFlash));
       }
 
+      if (audio) {
+        audio.updateDroneFlightAudio(
+          p,
+          state.autoFly ? 0.03 : 0.0,
+          state.phase === 'cinema_descent' && p < 0.72,
+          0.0,
+          cinemaData.snowWindIntensity
+        );
+      }
+
       if (state.phase === 'cinema_descent' && dom.lensReadout && dom.altReadout) {
+        const h = (UI_TEXT[state.lang] || UI_TEXT.th).hud;
         if (p < IMPACT_PROGRESS_P && cinemaData.atmoLayer) {
-          dom.lensReadout.textContent = `${cinemaData.atmoLayer.nameEn} • ${cinemaData.atmoLayer.title}`;
-          dom.altReadout.textContent = `ALT ${Math.max(1, Math.round(cinemaData.atmoAltKm))} KM`;
+          const layerName =
+            state.lang === 'en' ? cinemaData.atmoLayer.nameEn : cinemaData.atmoLayer.nameTh;
+          const layerTitle =
+            (h.layerTitles && h.layerTitles[cinemaData.atmoLayer.index]) ||
+            cinemaData.atmoLayer.title;
+          dom.lensReadout.textContent = `${layerName} • ${layerTitle}`;
+          dom.altReadout.textContent = h.altKm(Math.max(1, Math.round(cinemaData.atmoAltKm)));
         } else {
-          dom.lensReadout.textContent = 'ORGAN CLOUD 2.0 • DIAMOND HEART';
-          dom.altReadout.textContent = 'SANCTUARY';
+          dom.lensReadout.textContent = h.diamondLens;
+          dom.altReadout.textContent = h.sanctuaryAlt;
         }
       }
 
-      engine.updateActLighting({
-        dronePos: p < IMPACT_PROGRESS_P ? cinemaData.droneWorldPos : diamondWorld.rootGroup.position,
-        sunsetStr: 0.0,
-        auroraEnv: Math.max(cinemaData.thermoAurora * 0.75, auroraIn),
-        spaceMode: 1.0 - smoother01((p - 0.45) / 0.25) * 0.25,
-        reentryHeat: cinemaData.mesospherePlasma * 0.85,
-        darkFactor
-      });
+      const spaceRemain = 1.0 - smoother01((p - 0.10) / 0.36);
+      lightOpts.dronePos = cinemaData.droneWorldPos;
+      lightOpts.sunsetStr = 0.0;
+      lightOpts.auroraEnv = Math.max(cinemaData.thermoAurora * 0.7, auroraIn * 0.6);
+      lightOpts.spaceMode = spaceRemain;
+      lightOpts.reentryHeat = cinemaData.mesospherePlasma;
+      lightOpts.darkFactor = darkFactor;
 
       renderOpts.darkFactor = darkFactor;
-      renderOpts.auroraEnv = Math.max(cinemaData.thermoAurora * 0.6, auroraIn * 0.28);
-      renderOpts.warmGrade = 0.25;
-      renderOpts.spaceMode = 0.88;
-      renderOpts.aberration = Math.max(cinemaData.tropoCloudShock * 0.45, state.impactPulse * 0.35);
-      renderOpts.macroDof = auroraIn * 0.25;
+      renderOpts.auroraEnv = lightOpts.auroraEnv;
+      renderOpts.warmGrade = 0.0;
+      renderOpts.spaceMode = spaceRemain;
+      renderOpts.aberration = Math.max(
+        state.impactPulse * 0.65,
+        cinemaData.tropoCloudShock * 0.35
+      );
+      renderOpts.macroDof = smoother01((p - 0.72) / 0.16);
 
-      // Unlock Interactive 3-Portal Glass Cards smoothly once Monumental Diamond Heart settles
-      if (state.phase === 'cinema_descent' && p >= 0.92) {
-        showPortalsInteractive();
+      if (state.phase === 'cinema_descent' && p >= 0.965) {
+        enterPortalsImmediate(false);
       }
     }
 
-    updateSubtitlesForFrame();
+    engine.updateActLighting(lightOpts);
     engine.renderFrame(renderOpts);
-    updateHudAndPerf(nowMs, engine.getPerfStats());
+    updateCinemaSubtitles();
+    updatePerfTelemetryUI(nowMs);
   }
 
-  ensureAnimationLoopStarted();
+  animRafId = requestAnimationFrame(tick);
 
-  // Clean Teardown on Unload
+  // Clean shutdown on page unload
   window.addEventListener('beforeunload', () => {
-    try {
-      screenWakeLock.dispose();
-      audio.dispose();
-      diamondWorld.dispose();
-      spaceWorld.dispose();
-      everestWorld.dispose();
-      aeroDrone.dispose();
-      engine.dispose();
-    } catch (_) {}
+    cancelAnimationFrame(animRafId);
+    screenWakeLock.dispose();
+    if (audio) audio.dispose();
+    if (diamondWorld) diamondWorld.dispose();
+    if (spaceWorld) spaceWorld.dispose();
+    if (everestWorld) everestWorld.dispose();
+    if (aeroDrone) aeroDrone.dispose();
+    if (engine) engine.dispose();
   });
 }
 
-// Launch Main Engine with Safe Top-Level Catch
-bootOrganCloudEngine().catch((err) => {
-  reportFatalToBoundary('boot', err);
+bootOrganCloudEngine().catch((fatalErr) => {
+  const msg = (fatalErr && fatalErr.message) || String(fatalErr);
+  if (typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
+    window.__COERJ_REPORT_BOOT_ERR(`[${BUILD_TAG} | fatal] ${msg}`);
+  }
 });
