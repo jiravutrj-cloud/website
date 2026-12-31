@@ -6,8 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:65 (?v=20261231-1605 — Verified Complete Standalone with
- *           Pre-Compile setWarmupVisible, 3-Hop OISL Cascade & Full updateCinema)
+ * Build   : BUILD 20:65 (?v=20261231-1605 — Verified 100% Syntax-Clean Standalone
+ *           with Pre-Compile setWarmupVisible, 3-Hop OISL Cascade & Full updateCinema)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
