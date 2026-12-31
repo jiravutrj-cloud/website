@@ -79,7 +79,9 @@ const DATA_CENTER_DORSAL_PORT = new THREE.Vector3(28.2, 169.8, 114.6);
 const DATA_CENTER_PORT_RELAY1 = new THREE.Vector3(21.4, 165.4, 114.2);
 
 const RELAY_1_POS = new THREE.Vector3(-48.0, 166.0, 96.0);
-const RELAY_2_POS = new THREE.Vector3(45.0, 188.0, 92.0);
+// Positioned along the inner chord of Stage 4A's wider 360° orbit so GOES-R sweeps
+// dramatically across the lens (~12m safe skin-to-camera clearance, ZERO clipping!)
+const RELAY_2_POS = new THREE.Vector3(48.0, 176.5, 79.0);
 const DIAMOND_ANCHOR = new THREE.Vector3(0.0, 14.2, -148.0);
 
 // Hero Sunlit Open-Space EVA Astronaut Position (Left-Front Flank):
@@ -941,6 +943,484 @@ function upgradeTdrsSolarPanels(wrapper, clone, solarMaps) {
       wrapper.add(ovMesh);
     }
   }
+}
+
+/**
+ * Generates High-Definition NASA Crinkled Gold Kapton MLI Thermal Blanket Maps
+ * (1024px HIGH/ULTRA, 512px ECO) so GOES-R matches Space Data Center detail even
+ * during an ultra-close foreground flyby past the camera lens.
+ */
+function createNasaMliFoilMaps(isEco = false) {
+  const size = isEco ? 512 : 1024;
+
+  const albCv = document.createElement('canvas');
+  albCv.width = size;
+  albCv.height = size;
+  const aCtx = albCv.getContext('2d');
+  const aImg = aCtx.createImageData(size, size);
+  const ad = aImg.data;
+
+  const rghCv = document.createElement('canvas');
+  rghCv.width = size;
+  rghCv.height = size;
+  const rCtx = rghCv.getContext('2d');
+  const rImg = rCtx.createImageData(size, size);
+  const rd = rImg.data;
+
+  const bmpCv = document.createElement('canvas');
+  bmpCv.width = size;
+  bmpCv.height = size;
+  const bCtx = bmpCv.getContext('2d');
+  const bImg = bCtx.createImageData(size, size);
+  const bd = bImg.data;
+
+  const quiltCells = 6.0;
+
+  for (let py = 0; py < size; py++) {
+    const v = py / size;
+    const qv = (v * quiltCells) % 1.0;
+    const seamV = Math.min(qv, 1.0 - qv);
+    for (let px = 0; px < size; px++) {
+      const u = px / size;
+      const qu = (u * quiltCells) % 1.0;
+      const seamU = Math.min(qu, 1.0 - qu);
+
+      // Multi-frequency crinkled foil creases (sharp angular Kapton folds)
+      const c1 = 1.0 - Math.abs(fbm2D(u * 14.0 + 1.3, v * 14.0 - 2.1, 3) * 2.0 - 1.0);
+      const c2 = 1.0 - Math.abs(fbm2D(u * 34.0 - 4.2, v * 34.0 + 3.7, 3) * 2.0 - 1.0);
+      const c3 = noise2D(u * 76.0 + 2.4, v * 76.0 - 5.1);
+      const crinkle = clamp01(Math.pow(c1, 1.35) * 0.50 + Math.pow(c2, 1.25) * 0.35 + c3 * 0.15);
+
+      // Thermal blanket stitched quilt pillowing + recessed fold seams
+      const seamDist = Math.min(seamU, seamV);
+      const seamMask = smoother01((0.048 - seamDist) / 0.048);
+      const pillow = Math.sin(qu * Math.PI) * Math.sin(qv * Math.PI);
+
+      // Rich NASA Kapton gold-amber tone with subtle crease darkening
+      const shade = (0.76 + crinkle * 0.34 + pillow * 0.10) * (1.0 - seamMask * 0.48);
+      const r = Math.min(255, Math.max(0, Math.round(218 * shade)));
+      const g = Math.min(255, Math.max(0, Math.round(166 * shade)));
+      const b = Math.min(255, Math.max(0, Math.round(74 * shade)));
+
+      const roughVal = clamp01(0.20 + (1.0 - crinkle) * 0.24 + seamMask * 0.42);
+      const rByte = Math.round(roughVal * 255);
+
+      const bumpVal = clamp01(
+        (0.24 + crinkle * 0.54 + pillow * 0.22) * (1.0 - seamMask * 0.72)
+      );
+      const bByte = Math.round(bumpVal * 255);
+
+      const idx = (py * size + px) * 4;
+      ad[idx] = r;
+      ad[idx + 1] = g;
+      ad[idx + 2] = b;
+      ad[idx + 3] = 255;
+
+      rd[idx] = rByte;
+      rd[idx + 1] = rByte;
+      rd[idx + 2] = rByte;
+      rd[idx + 3] = 255;
+
+      bd[idx] = bByte;
+      bd[idx + 1] = bByte;
+      bd[idx + 2] = bByte;
+      bd[idx + 3] = 255;
+    }
+  }
+
+  aCtx.putImageData(aImg, 0, 0);
+  rCtx.putImageData(rImg, 0, 0);
+  bCtx.putImageData(bImg, 0, 0);
+
+  // Add subtle Kapton tape strips, stitch ticks & titanium thermal grounding grommets
+  const cellPx = size / quiltCells;
+  aCtx.strokeStyle = 'rgba(255, 220, 138, 0.42)';
+  aCtx.lineWidth = Math.max(2, Math.round(size * 0.004));
+  for (let i = 0; i <= quiltCells; i++) {
+    const pos = Math.round(i * cellPx);
+    aCtx.beginPath();
+    aCtx.moveTo(pos, 0);
+    aCtx.lineTo(pos, size);
+    aCtx.stroke();
+    aCtx.beginPath();
+    aCtx.moveTo(0, pos);
+    aCtx.lineTo(size, pos);
+    aCtx.stroke();
+  }
+
+  const gromRad = Math.max(2.2, size * 0.0052);
+  for (let gy = 0; gy < quiltCells; gy++) {
+    for (let gx = 0; gx < quiltCells; gx++) {
+      const cx = (gx + 0.5) * cellPx;
+      const cy = (gy + 0.5) * cellPx;
+      aCtx.fillStyle = '#8b96a6';
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, gromRad, 0, Math.PI * 2.0);
+      aCtx.fill();
+      aCtx.fillStyle = '#262d38';
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, gromRad * 0.48, 0, Math.PI * 2.0);
+      aCtx.fill();
+
+      bCtx.fillStyle = 'rgb(245,245,245)';
+      bCtx.beginPath();
+      bCtx.arc(cx, cy, gromRad, 0, Math.PI * 2.0);
+      bCtx.fill();
+    }
+  }
+
+  const albedoTex = new THREE.CanvasTexture(albCv);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(albedoTex, isEco);
+
+  const roughnessTex = new THREE.CanvasTexture(rghCv);
+  roughnessTex.colorSpace = THREE.NoColorSpace;
+  roughnessTex.wrapS = THREE.RepeatWrapping;
+  roughnessTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(roughnessTex, isEco);
+
+  const bumpTex = new THREE.CanvasTexture(bmpCv);
+  bumpTex.colorSpace = THREE.NoColorSpace;
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(bumpTex, isEco);
+
+  return {
+    albedoTex,
+    roughnessTex,
+    bumpTex,
+    dispose() {
+      albedoTex.dispose();
+      roughnessTex.dispose();
+      bumpTex.dispose();
+    }
+  };
+}
+
+/**
+ * Generates High-Definition NASA Machined Titanium, Panel-Seam & Radiator Louver Maps
+ * (1024px HIGH/ULTRA, 512px ECO) to replace flat untextured grey/white surfaces on GOES-R.
+ */
+function createNasaAerospaceHullMaps(isEco = false) {
+  const size = isEco ? 512 : 1024;
+
+  const albCv = document.createElement('canvas');
+  albCv.width = size;
+  albCv.height = size;
+  const aCtx = albCv.getContext('2d');
+
+  const rghCv = document.createElement('canvas');
+  rghCv.width = size;
+  rghCv.height = size;
+  const rCtx = rghCv.getContext('2d');
+
+  const bmpCv = document.createElement('canvas');
+  bmpCv.width = size;
+  bmpCv.height = size;
+  const bCtx = bmpCv.getContext('2d');
+
+  // Satin aerospace alloy base (white-neutral so each mesh's original material color tints it cleanly)
+  aCtx.fillStyle = '#dde4ec';
+  aCtx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = 'rgb(118,118,118)';
+  rCtx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = 'rgb(168,168,168)';
+  bCtx.fillRect(0, 0, size, size);
+
+  const cols = 4;
+  const rows = 4;
+  const pw = size / cols;
+  const ph = size / rows;
+  const seamW = Math.max(2, Math.round(size * 0.0045));
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x0 = c * pw;
+      const y0 = r * ph;
+      const seed = hash2D(c * 7.3 + 1.1, r * 11.7 + 2.9);
+
+      // Subtle per-panel anodized tone & brushed-metal roughness variance
+      const shade = Math.round(212 + (seed - 0.5) * 32);
+      aCtx.fillStyle = `rgb(${shade},${shade + 3},${shade + 7})`;
+      aCtx.fillRect(x0 + seamW, y0 + seamW, pw - seamW * 2, ph - seamW * 2);
+
+      const rByte = Math.round(88 + seed * 56);
+      rCtx.fillStyle = `rgb(${rByte},${rByte},${rByte})`;
+      rCtx.fillRect(x0 + seamW, y0 + seamW, pw - seamW * 2, ph - seamW * 2);
+
+      // Fine directional machined grain lines across each aerospace hull plate
+      aCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+      aCtx.lineWidth = 1;
+      for (let ly = y0 + 8; ly < y0 + ph - 6; ly += 6) {
+        aCtx.beginPath();
+        aCtx.moveTo(x0 + seamW + 2, ly);
+        aCtx.lineTo(x0 + pw - seamW - 2, ly);
+        aCtx.stroke();
+      }
+
+      // Thermal radiator louver slats on select bays (authentic GOES-R / Gateway detail)
+      if ((c + r) % 3 === 0) {
+        const pad = pw * 0.16;
+        const lCount = 10;
+        const lStep = (ph - pad * 2) / lCount;
+        for (let l = 0; l < lCount; l++) {
+          const ly = y0 + pad + l * lStep;
+          aCtx.fillStyle = 'rgba(42, 54, 72, 0.42)';
+          aCtx.fillRect(x0 + pad, ly, pw - pad * 2, Math.max(2, lStep * 0.42));
+          bCtx.fillStyle = 'rgb(64,64,64)';
+          bCtx.fillRect(x0 + pad, ly, pw - pad * 2, Math.max(2, lStep * 0.42));
+          rCtx.fillStyle = 'rgb(185,185,185)';
+          rCtx.fillRect(x0 + pad, ly, pw - pad * 2, Math.max(2, lStep * 0.42));
+        }
+      }
+
+      // Precision recessed panel groove & subtle highlight bevel
+      aCtx.strokeStyle = 'rgba(30, 41, 59, 0.58)';
+      aCtx.lineWidth = seamW;
+      aCtx.strokeRect(x0 + seamW * 0.5, y0 + seamW * 0.5, pw - seamW, ph - seamW);
+
+      bCtx.strokeStyle = 'rgb(34,34,34)';
+      bCtx.lineWidth = seamW + 1;
+      bCtx.strokeRect(x0 + seamW * 0.5, y0 + seamW * 0.5, pw - seamW, ph - seamW);
+
+      // Corner titanium micro-rivets
+      const rOff = Math.max(8, pw * 0.085);
+      const rivR = Math.max(1.5, size * 0.0032);
+      const corners = [
+        [x0 + rOff, y0 + rOff],
+        [x0 + pw - rOff, y0 + rOff],
+        [x0 + rOff, y0 + ph - rOff],
+        [x0 + pw - rOff, y0 + ph - rOff]
+      ];
+      for (let k = 0; k < corners.length; k++) {
+        aCtx.fillStyle = 'rgba(51, 65, 85, 0.65)';
+        aCtx.beginPath();
+        aCtx.arc(corners[k][0], corners[k][1], rivR, 0, Math.PI * 2.0);
+        aCtx.fill();
+
+        bCtx.fillStyle = 'rgb(235,235,235)';
+        bCtx.beginPath();
+        bCtx.arc(corners[k][0], corners[k][1], rivR, 0, Math.PI * 2.0);
+        bCtx.fill();
+      }
+    }
+  }
+
+  const albedoTex = new THREE.CanvasTexture(albCv);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(albedoTex, isEco);
+
+  const roughnessTex = new THREE.CanvasTexture(rghCv);
+  roughnessTex.colorSpace = THREE.NoColorSpace;
+  roughnessTex.wrapS = THREE.RepeatWrapping;
+  roughnessTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(roughnessTex, isEco);
+
+  const bumpTex = new THREE.CanvasTexture(bmpCv);
+  bumpTex.colorSpace = THREE.NoColorSpace;
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(bumpTex, isEco);
+
+  return {
+    albedoTex,
+    roughnessTex,
+    bumpTex,
+    dispose() {
+      albedoTex.dispose();
+      roughnessTex.dispose();
+      bumpTex.dispose();
+    }
+  };
+}
+
+/**
+ * Upgrades GOES-R (and companion NASA relay spacecraft) to match Space Data Center's
+ * ultra-crisp micro-detail via dominant-axis box-projected world UVs & 3-tier PBR maps:
+ *   • Gold/tan/cream bus blankets -> Quilted crinkled Kapton MLI foil (Albedo + Roughness + Bump)
+ *   • Solar arrays                -> HD Triple-Junction photovoltaic cells (matching TDRS)
+ *   • White/grey dishes & hull    -> Machined aerospace panel seams, rivets & radiator louvers
+ */
+function upgradeGoesRSatelliteMaterials(wrapper, clone, { solarMaps, mliMaps, hullMaps }) {
+  if (!wrapper || !clone || !mliMaps || !hullMaps) return;
+  wrapper.updateMatrixWorld(true);
+
+  const invWrapper = new THREE.Matrix4().copy(wrapper.matrixWorld).invert();
+  const toWrapMat = new THREE.Matrix4();
+  const normalToWrap = new THREE.Matrix3();
+  const vPos = new THREE.Vector3();
+  const vNorm = new THREE.Vector3();
+
+  const solarRe = /solar|panel|array|pv|cell|wing|blanket_blue/i;
+  const mliRe = /gold|foil|mli|kapton|thermal|yellow|tan|beige|cream|amber|insul|blanket/i;
+  const glassRe = /lens|optic|glass|mirror|sensor_eye|aperture/i;
+
+  const matCache = new Map();
+
+  function buildBoxProjectedGeometry(srcGeo, meshToWrap) {
+    // Non-indexed copy guarantees crisp per-face dominant-axis UVs with zero stretching on corners!
+    const geo = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
+    const pos = geo.attributes && geo.attributes.position;
+    if (!pos || pos.count < 3) return geo;
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    const norm = geo.attributes.normal;
+
+    const uvArr = new Float32Array(pos.count * 2);
+    normalToWrap.getNormalMatrix(meshToWrap);
+
+    const uvDensity = 0.42; // Crisp macro/micro scale tuned for ~16.5m GOES-R close-up flyby
+    for (let i = 0; i < pos.count; i++) {
+      vPos.fromBufferAttribute(pos, i).applyMatrix4(meshToWrap);
+      vNorm.fromBufferAttribute(norm, i).applyMatrix3(normalToWrap).normalize();
+
+      const ax = Math.abs(vNorm.x);
+      const ay = Math.abs(vNorm.y);
+      const az = Math.abs(vNorm.z);
+
+      let uCoord;
+      let vCoord;
+      if (ax >= ay && ax >= az) {
+        uCoord = vPos.z * uvDensity;
+        vCoord = vPos.y * uvDensity;
+      } else if (ay >= ax && ay >= az) {
+        uCoord = vPos.x * uvDensity;
+        vCoord = vPos.z * uvDensity;
+      } else {
+        uCoord = vPos.x * uvDensity;
+        vCoord = vPos.y * uvDensity;
+      }
+      uvArr[i * 2] = uCoord;
+      uvArr[i * 2 + 1] = vCoord;
+    }
+
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+    return geo;
+  }
+
+  function classifyAndUpgradeMaterial(origMat, meshName, isFlatWing) {
+    if (!origMat) return origMat;
+    const cacheKey = `${origMat.uuid}_${isFlatWing ? 'W' : 'B'}`;
+    if (matCache.has(cacheKey)) return matCache.get(cacheKey);
+
+    const nameBlob = `${meshName || ''} ${origMat.name || ''}`;
+    const col = origMat.color ? origMat.color.clone() : new THREE.Color(0xcbd5e1);
+    const r = col.r;
+    const g = col.g;
+    const b = col.b;
+    const hasExistingDetailMap = Boolean(origMat.map);
+
+    // 1. Optical Telescope Lenses / Dark Glass Apertures -> Ultra-Glossy Sapphire Coating
+    if (glassRe.test(nameBlob)) {
+      const glassMat = origMat.clone();
+      glassMat.roughness = 0.08;
+      glassMat.metalness = 0.90;
+      glassMat.envMapIntensity = 2.0;
+      matCache.set(cacheKey, glassMat);
+      return glassMat;
+    }
+
+    // 2. Solar Wing / Blue Photovoltaic Surfaces -> HD NASA Solar Cell Array
+    const isBlueish = b > r * 1.24 && b > g * 1.06;
+    if (solarMaps && (solarRe.test(nameBlob) || isBlueish || (isFlatWing && b >= r * 1.05))) {
+      const solarMat = new THREE.MeshStandardMaterial({
+        name: 'goesr_nasa_hd_solar',
+        color: 0xffffff,
+        map: solarMaps.albedoTex,
+        roughnessMap: solarMaps.roughnessTex,
+        bumpMap: solarMaps.bumpTex,
+        bumpScale: 0.048,
+        roughness: 0.86,
+        metalness: 0.56,
+        emissive: 0x0a1c3f,
+        emissiveIntensity: 0.12,
+        envMapIntensity: 1.85,
+        side: THREE.DoubleSide
+      });
+      matCache.set(cacheKey, solarMat);
+      return solarMat;
+    }
+
+    // 3. Cream / Tan / Yellow / Gold MLI Thermal Blankets -> HD Crinkled Quilted Kapton Gold Foil!
+    const isWarmTanGold = r > b * 1.16 && g > b * 1.06 && r > 0.30;
+    if (!hasExistingDetailMap && (mliRe.test(nameBlob) || isWarmTanGold)) {
+      const mliMat = new THREE.MeshStandardMaterial({
+        name: 'goesr_nasa_hd_mli_foil',
+        color: 0xffefd0,
+        map: mliMaps.albedoTex,
+        roughnessMap: mliMaps.roughnessTex,
+        bumpMap: mliMaps.bumpTex,
+        bumpScale: 0.095,
+        roughness: 0.88,
+        metalness: 0.78,
+        envMapIntensity: 1.65,
+        side: origMat.side !== undefined ? origMat.side : THREE.FrontSide
+      });
+      matCache.set(cacheKey, mliMat);
+      return mliMat;
+    }
+
+    // 4. Flat Grey / White Dishes, Bus Frames, Instruments & Radiators -> Machined Aerospace Hull
+    if (!hasExistingDetailMap) {
+      const luma = r * 0.299 + g * 0.587 + b * 0.114;
+      const isDarkCarbon = luma < 0.24;
+      const hullMat = new THREE.MeshStandardMaterial({
+        name: 'goesr_nasa_hd_hull',
+        color: col,
+        map: hullMaps.albedoTex,
+        roughnessMap: hullMaps.roughnessTex,
+        bumpMap: hullMaps.bumpTex,
+        bumpScale: isDarkCarbon ? 0.040 : 0.062,
+        roughness: isDarkCarbon ? 0.78 : 0.86,
+        metalness: isDarkCarbon ? 0.76 : 0.54,
+        envMapIntensity: 1.48,
+        side: origMat.side !== undefined ? origMat.side : THREE.FrontSide
+      });
+      matCache.set(cacheKey, hullMat);
+      return hullMat;
+    }
+
+    // 5. Already-textured NASA decals/meshes -> boost bump micro-relief & metallic sheen
+    const enhanced = origMat.clone();
+    if (!enhanced.bumpMap) {
+      enhanced.bumpMap = hullMaps.bumpTex;
+      enhanced.bumpScale = 0.032;
+    }
+    if (typeof enhanced.envMapIntensity === 'number') {
+      enhanced.envMapIntensity = Math.max(enhanced.envMapIntensity, 1.35);
+    }
+    matCache.set(cacheKey, enhanced);
+    return enhanced;
+  }
+
+  const meshBox = new THREE.Box3();
+  const meshSize = new THREE.Vector3();
+
+  clone.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.material) return;
+    toWrapMat.multiplyMatrices(invWrapper, o.matrixWorld);
+
+    meshBox.setFromObject(o);
+    meshBox.getSize(meshSize);
+    const dims = [meshSize.x, meshSize.y, meshSize.z].sort((a, b) => a - b);
+    const isFlatWing = dims[2] > 2.2 && dims[1] > 0.7 && dims[0] <= dims[2] * 0.12;
+
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const needsBoxUv = mats.some((m) => m && !m.map);
+
+    if (needsBoxUv) {
+      o.geometry = buildBoxProjectedGeometry(o.geometry, toWrapMat);
+    }
+
+    if (Array.isArray(o.material)) {
+      o.material = o.material.map((m) => classifyAndUpgradeMaterial(m, o.name, isFlatWing));
+    } else {
+      o.material = classifyAndUpgradeMaterial(o.material, o.name, isFlatWing);
+    }
+  });
 }
 
 // ============================================================================
@@ -3672,6 +4152,8 @@ export function createSpaceDataCenter({
   const alpineSnowTex = createAlpineSnowTexture(isEco ? 128 : isMobile ? 192 : 256);
   const groundShadowTex = createSoftGroundShadowTex(isEco ? 128 : 256);
   const tdrsSolarMaps = createNasaSolarCellMaps(isEco);
+  const nasaMliMaps = createNasaMliFoilMaps(isEco);
+  const nasaHullMaps = createNasaAerospaceHullMaps(isEco);
   const snowMats = createSharedSnowMaterials(alpineSnowTex);
 
   // Root Groups
@@ -3977,9 +4459,10 @@ export function createSpaceDataCenter({
   const fallbackRelay2 = buildFallbackRelaySat();
   relay2Mount.add(fallbackRelay2);
 
+  // Orbiting companion fleet placed safely outside Stage 4A's wider 72m camera ring (ZERO random collisions!)
   const orbiterMounts = [
-    { angle: 0.85, speed: 0.085, radius: 58.0, yBase: 174.0 },
-    { angle: 3.95, speed: -0.072, radius: 66.0, yBase: 168.0 }
+    { angle: 0.85, speed: 0.085, radius: 96.0, yBase: 186.0 },
+    { angle: 3.95, speed: -0.072, radius: 108.0, yBase: 158.0 }
   ].map((cfg) => {
     const mount = new THREE.Group();
     const fallback = buildFallbackRelaySat();
@@ -4177,6 +4660,7 @@ export function createSpaceDataCenter({
     stripMergedGroundTris = false,
     isAstronaut = false,
     upgradeTdrsSolar = false,
+    upgradeGoesRDetail = false,
     minEnvIntensity = 0.0,
     applySnow = false,
     snowAmount = 0.12,
@@ -4424,6 +4908,18 @@ export function createSpaceDataCenter({
         upgradeTdrsSolarPanels(wrapper, clone, tdrsSolarMaps);
       } catch (err) {
         console.warn('[spaceDataCenter] TDRS HD solar upgrade notice:', err);
+      }
+    }
+
+    if (upgradeGoesRDetail) {
+      try {
+        upgradeGoesRSatelliteMaterials(wrapper, clone, {
+          solarMaps: tdrsSolarMaps,
+          mliMaps: nasaMliMaps,
+          hullMaps: nasaHullMaps
+        });
+      } catch (err) {
+        console.warn('[spaceDataCenter] GOES-R HD PBR upgrade notice:', err);
       }
     }
 
@@ -4806,13 +5302,17 @@ export function createSpaceDataCenter({
               gltf,
               mount: relay1Mount,
               fallbackObj: fallbackRelay1,
-              targetSize: Number(assetCfg.relaySize) || 16.5
+              targetSize: Number(assetCfg.relaySize) || 16.5,
+              minEnvIntensity: 1.25,
+              upgradeGoesRDetail: true
             });
             normalizeAndAttachGlb({
               gltf,
               mount: relay2Mount,
               fallbackObj: fallbackRelay2,
-              targetSize: Number(assetCfg.relaySize) || 16.5
+              targetSize: Number(assetCfg.relaySize) || 16.5,
+              minEnvIntensity: 1.32,
+              upgradeGoesRDetail: true
             });
           })
         );
@@ -4827,7 +5327,9 @@ export function createSpaceDataCenter({
                 gltf,
                 mount: om.mount,
                 fallbackObj: om.fallback,
-                targetSize: Number(assetCfg.orbitingSize) || 11.5
+                targetSize: Number(assetCfg.orbitingSize) || 11.5,
+                minEnvIntensity: 1.20,
+                upgradeGoesRDetail: true
               })
             )
           );
@@ -5049,7 +5551,9 @@ export function createSpaceDataCenter({
       astrRimHaloMat.opacity = 0.08 * sReveal;
 
       relay1Mount.rotation.y = t * 0.14;
-      relay2Mount.rotation.y = -t * 0.12;
+      // Heroic 3/4 dynamic orientation on GOES-R (RELAY_2) so quilted gold MLI bus,
+      // optical instruments & HD solar wing slice cleanly past the camera lens!
+      relay2Mount.rotation.set(0.20, -0.78 - t * 0.045, -0.14);
 
       for (let i = 0; i < orbiterMounts.length; i++) {
         const om = orbiterMounts[i];
@@ -5131,6 +5635,8 @@ export function createSpaceDataCenter({
       alpineSnowTex.dispose();
       groundShadowTex.dispose();
       tdrsSolarMaps.dispose();
+      nasaMliMaps.dispose();
+      nasaHullMaps.dispose();
       snowMats.dispose();
       procEarthMaps.albedoTex.dispose();
       procEarthMaps.maskTex.dispose();
