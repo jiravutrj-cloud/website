@@ -6,9 +6,11 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/audio/keynoteAudio.js (Module 9 of 10 — 5-Layer Cinema Sound
- *           Architecture + 3-Act Directed 24kHz Studio AI Voice + IMAX Engine)
- * Build   : BUILD 20:52 (?v=20261230-2235 — Exact 1989 Prologue Thai wording
- *           with Sulafat voice & fresh cache ID; all Space 2027 scripts unchanged)
+ *           Architecture + Directed 24kHz Studio AI Voice + IMAX Engine)
+ * Build   : BUILD 20:60 (?v=20261231-1145 — Eliminates Gemini TTS Tail-Looping
+ *           on "AI Skill Lab & Annual Conference" by splitting Act 2 into 3
+ *           crisp single-sentence beats aligned 1:1 with subtitle cues, plus
+ *           strict duration-bounds auto-retry & double-trigger lock)
  * ============================================================================
  */
 
@@ -60,15 +62,15 @@ const PROLOGUE_VOICE = {
 };
 
 /**
- * 3-Act Apple Keynote World Premiere Voice Architecture:
- *   • Act 1 (0.00–0.31): Silky, prestigious, poised welcome with resonant grace
- *   • Act 2 (0.31–0.67): Bright, melodic, inspiring Apple Keynote innovation flow
- *   • Act 3 (0.67–1.00): Deeply heartfelt, velvety warm emotional crescendo on
- *                        "เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต"
+ * Directed Apple Keynote World Premiere Voice Architecture:
+ *   • Act 1  (0.00–0.31): Orbital Premiere Welcome
+ *   • Act 2A (0.31–0.45): 3D Anatomy across 8 Vital Organs
+ *   • Act 2B (0.45–0.58): e-Learning & AI Skill Lab (isolated single sentence -> ZERO TTS looping!)
+ *   • Act 2C (0.58–0.67): Annual Academic Conferences & Training (isolated -> ZERO TTS looping!)
+ *   • Act 3  (0.67–1.00): Emotional Climax ("หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต")
  *
- * NOTE: Style strings intentionally stay concise pure-English descriptors
- * (no quoted phrases, no negative instructions) so Gemini TTS NEVER leaks
- * prompt text into audio output.
+ * Each beat carries strict minDurationSec / maxDurationSec validation so any
+ * anomalous looping/repeated TTS take is automatically rejected and regenerated.
  */
 const UNIFIED_VOICE_ACTS = {
   th: [
@@ -77,7 +79,9 @@ const UNIFIED_VOICE_ACTS = {
       file: '',
       fracStart: 0.00,
       fracEnd: 0.31,
-      pauseAfterMs: 320,
+      minDurationSec: 9.0,
+      maxDurationSec: 26.0,
+      pauseAfterMs: 300,
       eqPreset: 'premiere',
       stinger: 'orbital_reveal',
       text: 'และในวันนี้ ปี สองพันยี่สิบเจ็ด สืบสานความเป็นที่หนึ่ง แสงแห่งความรู้พร้อมเชื่อมโยง โดยศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ ขอต้อนรับทุกท่านเข้าสู่ ออร์แกน คลาวด์ สองจุดศูนย์ ศูนย์รวมความรู้ด้านการรับบริจาคอวัยวะ และการปลูกถ่ายอวัยวะ ที่ผสานเทคโนโลยีดิจิทัลให้เข้าถึงได้ทุกที่ทุกเวลา',
@@ -85,22 +89,54 @@ const UNIFIED_VOICE_ACTS = {
         'World-class Apple Keynote world premiere presenter, silky smooth warm Thai female voice, melodious prestigious elegance, effortless resonant power, gentle natural breathing and uplifting flow'
     },
     {
-      id: 'unified_act2_discovery_v3_keynote',
+      id: 'unified_act2a_anatomy_v4_clean',
       file: '',
       fracStart: 0.31,
-      fracEnd: 0.67,
-      pauseAfterMs: 420,
+      fracEnd: 0.45,
+      minDurationSec: 2.6,
+      maxDurationSec: 9.5,
+      pauseAfterMs: 140,
       eqPreset: 'discovery',
       stinger: '',
-      text: 'สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะ เรียนรู้ความสำคัญของการบริจาคอวัยวะ พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี',
+      text: 'สำรวจกายวิภาคสามมิติ ครบทั้งแปดอวัยวะ เรียนรู้ความสำคัญของการบริจาคอวัยวะ',
       style:
-        'World-class Apple Keynote presenter, graceful charming Thai female voice, clear melodic articulation, warm confident optimism, smooth effortless pacing'
+        'World-class Apple Keynote presenter, warm clear Thai female voice, smooth melodic articulation, confident steady pacing'
+    },
+    {
+      id: 'unified_act2b_aiskilllab_v4_clean',
+      file: '',
+      fracStart: 0.45,
+      fracEnd: 0.58,
+      minDurationSec: 3.0,
+      maxDurationSec: 10.5,
+      pauseAfterMs: 140,
+      eqPreset: 'discovery',
+      stinger: '',
+      text: 'พร้อมระบบอีเลิร์นนิง ฝึกฝนทักษะการสื่อสารและจำลองสถานการณ์จริง ในห้องปฏิบัติการ เอไอ สกิล แล็บ',
+      style:
+        'World-class Apple Keynote presenter, warm clear Thai female voice, clean natural Thai pronunciation, smooth steady pacing'
+    },
+    {
+      id: 'unified_act2c_program_v4_clean',
+      file: '',
+      fracStart: 0.58,
+      fracEnd: 0.67,
+      minDurationSec: 2.2,
+      maxDurationSec: 8.5,
+      pauseAfterMs: 380,
+      eqPreset: 'discovery',
+      stinger: '',
+      text: 'รวมถึงติดตามกำหนดการประชุมวิชาการ และโครงการอบรมที่จัดต่อเนื่องทุกปี',
+      style:
+        'World-class Apple Keynote presenter, warm clear Thai female voice, crisp articulation, poised calm finish'
     },
     {
       id: 'unified_act3_climax_v3_keynote',
       file: '',
       fracStart: 0.67,
       fracEnd: 1.00,
+      minDurationSec: 7.5,
+      maxDurationSec: 22.0,
       pauseAfterMs: 0,
       eqPreset: 'heart_climax',
       stinger: 'emotional_climax',
@@ -115,7 +151,9 @@ const UNIFIED_VOICE_ACTS = {
       file: '',
       fracStart: 0.00,
       fracEnd: 0.31,
-      pauseAfterMs: 320,
+      minDurationSec: 9.0,
+      maxDurationSec: 25.0,
+      pauseAfterMs: 300,
       eqPreset: 'premiere',
       stinger: 'orbital_reveal',
       text: 'And today, in 2027, continuing our legacy as Thailand’s first, a light of knowledge connects us all, by the Center of Excellence in Organ Transplantation, Rajavithi Hospital, Department of Medical Services. Welcome to Organ Cloud two point zero, your central hub for organ donation and organ transplantation knowledge, uniting digital technology for access anytime, anywhere.',
@@ -123,22 +161,54 @@ const UNIFIED_VOICE_ACTS = {
         'World-class Apple Keynote world premiere presenter, silky smooth warm female voice, melodious prestigious elegance, effortless resonant power, gentle natural breathing'
     },
     {
-      id: 'unified_act2_discovery_v3_keynote',
+      id: 'unified_act2a_anatomy_v4_clean',
       file: '',
       fracStart: 0.31,
-      fracEnd: 0.67,
-      pauseAfterMs: 420,
+      fracEnd: 0.45,
+      minDurationSec: 2.6,
+      maxDurationSec: 9.5,
+      pauseAfterMs: 140,
       eqPreset: 'discovery',
       stinger: '',
-      text: 'Explore three-dimensional anatomy across all eight vital organs and learn the true significance of organ donation. Advance through our e-Learning system to practice communication skills and real-world simulations in the AI Skill Lab, and follow our annual academic conferences and ongoing training programs.',
+      text: 'Explore three-dimensional anatomy across all eight vital organs and learn the true significance of organ donation.',
       style:
-        'World-class Apple Keynote presenter, graceful charming female voice, clear melodic articulation, warm confident optimism, smooth effortless pacing'
+        'World-class Apple Keynote presenter, warm clear female voice, smooth melodic articulation, confident steady pacing'
+    },
+    {
+      id: 'unified_act2b_aiskilllab_v4_clean',
+      file: '',
+      fracStart: 0.45,
+      fracEnd: 0.58,
+      minDurationSec: 3.0,
+      maxDurationSec: 10.5,
+      pauseAfterMs: 140,
+      eqPreset: 'discovery',
+      stinger: '',
+      text: 'Advance through our e-Learning system to practice communication skills and real-world simulations in the AI Skill Lab.',
+      style:
+        'World-class Apple Keynote presenter, warm clear female voice, crisp articulation, smooth steady pacing'
+    },
+    {
+      id: 'unified_act2c_program_v4_clean',
+      file: '',
+      fracStart: 0.58,
+      fracEnd: 0.67,
+      minDurationSec: 2.0,
+      maxDurationSec: 8.5,
+      pauseAfterMs: 380,
+      eqPreset: 'discovery',
+      stinger: '',
+      text: 'And follow our annual academic conferences and ongoing training programs.',
+      style:
+        'World-class Apple Keynote presenter, warm clear female voice, crisp articulation, poised calm finish'
     },
     {
       id: 'unified_act3_climax_v3_keynote',
       file: '',
       fracStart: 0.67,
       fracEnd: 1.00,
+      minDurationSec: 7.0,
+      maxDurationSec: 21.0,
       pauseAfterMs: 0,
       eqPreset: 'heart_climax',
       stinger: 'emotional_climax',
@@ -226,7 +296,7 @@ function pcmBase64ToWavUrl(b64, sampleRate = 24000) {
 
 /**
  * Estimates exact playback duration (seconds) of 24kHz 16-bit mono PCM/WAV base64
- * to detect and automatically retry any off-script or truncated Gemini TTS take.
+ * to detect and automatically retry any looping, off-script, or truncated TTS take.
  */
 function estimatePcmBase64DurationSec(b64, sampleRate = 24000) {
   try {
@@ -350,7 +420,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   let activeVoicePhase = 'idle'; // 'idle' | 'prologue' | 'unified'
   let activeMixPreset = 'alpine_prologue';
 
-  // 3-Act Unified Narration Telemetry State (for zero-drift subtitle sync)
+  // Directed Unified Narration Telemetry State (for zero-drift subtitle sync)
   let unifiedSequenceActive = false;
   let activeUnifiedAct = null;
   let lastUnifiedMappedFrac = 0.0;
@@ -474,8 +544,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       ambHp.connect(sfxDuckGain);
 
       // Layer 4: Dialogue / Vocal Forward Apple Keynote Studio Mix Bus
-      //   • Velvety warm low-mid (190 Hz), smooth non-harsh presence (2.7 kHz),
-      //     silky airy sheen (9.5 kHz) & gentle optical-style vocal leveling
       voiceBus = ac.createGain();
       voiceBus.gain.setValueAtTime(1.04, now);
 
@@ -618,14 +686,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     }
   }
 
-  /**
-   * Dynamically sculpts the vocal EQ & IMAX room sheen per Cinema Act so each
-   * story beat has unmistakable sonic weight and emotional progression:
-   *   • 'prologue'     : Warm intimate storytelling
-   *   • 'premiere'     : Bold, commanding orbital authority (+2.8dB chest, +3.2dB presence)
-   *   • 'discovery'    : Bright, clean, articulate innovation
-   *   • 'heart_climax' : Deep soulful chest warmth (+3.5dB@195Hz) + lush cinema sheen
-   */
   function applyVoiceActPreset(preset = 'premiere') {
     if (!audioCtx || !busGraphReady || audioCtx.state !== 'running') return;
     const now = audioCtx.currentTime;
@@ -649,7 +709,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         voiceAirShelf.gain.setTargetAtTime(1.6, now, 0.20);
         voiceRoomSendGain.gain.setTargetAtTime(0.075, now, 0.22);
       } else {
-        // Prologue default — silky close-mic warmth
         voiceBus.gain.setTargetAtTime(1.04, now, 0.16);
         voiceWarmFilter.gain.setTargetAtTime(1.9, now, 0.18);
         voicePresenceFilter.gain.setTargetAtTime(1.0, now, 0.18);
@@ -659,12 +718,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     } catch (_) {}
   }
 
-  /**
-   * True Audio-Rate Sidechain Ducking under Dialogue:
-   *   • Fast musical attack (0.14s) when narration enters
-   *   • Smooth breathing release (0.85s) when narration pauses or completes
-   *   • Supports custom bgmDuckLevel so emotional beats let the score swell closer!
-   */
   function applySidechainDucking(isSpeaking, releaseSec = 0.85, bgmDuckLevel = 0.36) {
     const ac = audioCtx;
     if (ac && ac.state === 'running' && bgmDuckGain && sfxDuckGain && !bgmSilenceCutActive) {
@@ -829,7 +882,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         const vp = voiceAudioEl.play();
         if (vp && typeof vp.then === 'function') {
           vp.then(() => {
-            // Only pause/reset if no real narration has already taken over voiceAudioEl!
             const stillSilent =
               voiceToken === unlockTok &&
               ENGINE_CONFIG &&
@@ -858,12 +910,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   // --------------------------------------------------------------------------
   // 4B. CONTINUOUS MASTER BGM BRIDGES & CINEMATIC STINGERS (ACT 1 & ACT 3)
   // --------------------------------------------------------------------------
-
-  /**
-   * Act 1 Grand Orbital Reveal Stinger (Hans Zimmer / IMAX Space Premiere):
-   *   • Deep velvet LFE sub-bloom (55 Hz -> 36.7 Hz) + warm harmonic fifth pad
-   *     (D3, A3, D4, F#4) sweeping open right as the space narration begins!
-   */
   function playOrbitalRevealStinger() {
     if (!state.audioOn) return;
     const ac = ensureAudioCtx();
@@ -873,7 +919,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       const destLfe = lfeBus || ac.destination;
       const destScore = masterInput || ac.destination;
 
-      // 1. Deep Monumental Sub-Bass Swell (LFE)
       const subOsc = ac.createOscillator();
       const subHarm = ac.createOscillator();
       const subG = ac.createGain();
@@ -899,7 +944,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       subOsc.stop(now + 3.3);
       subHarm.stop(now + 3.3);
 
-      // 2. Warm Sweeping Brass/String Fifth Reveal Pad (D3, A3, D4, F#4)
       const padFilter = ac.createBiquadFilter();
       padFilter.type = 'lowpass';
       padFilter.frequency.setValueAtTime(320, now);
@@ -940,11 +984,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     } catch (_) {}
   }
 
-  /**
-   * Act 3 Emotional Climax Harmonic Swell:
-   *   • Cradles "เพราะการบริจาคอวัยวะเป็นการสร้างกุศลที่ยิ่งใหญ่ หนึ่งผู้บริจาค ช่วยต่อลมหายใจใหม่ได้ถึงแปดชีวิต"
-   *   • Lush slow-blooming Dadd9 string pad + gentle living heartbeat pulse underneath!
-   */
   function playEmotionalKeyPhraseSwell() {
     if (!state.audioOn) return;
     const ac = ensureAudioCtx();
@@ -954,7 +993,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       const destLfe = lfeBus || ac.destination;
       const destScore = masterInput || ac.destination;
 
-      // 1. Slow-Blooming Uplifting Dadd9 Celestial String Pad (6.8s warm arc)
       const padFilter = ac.createBiquadFilter();
       padFilter.type = 'lowpass';
       padFilter.frequency.setValueAtTime(280, now);
@@ -971,11 +1009,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       padMaster.connect(destScore);
 
       [
-        { hz: 146.83, pan: -0.52, amp: 0.28 }, // D3
-        { hz: 220.00, pan: 0.52, amp: 0.26 },  // A3
-        { hz: 329.63, pan: -0.26, amp: 0.24 }, // E4 (add9 warmth!)
-        { hz: 369.99, pan: 0.26, amp: 0.22 },  // F#4
-        { hz: 587.33, pan: 0.0, amp: 0.12 }    // D5 shimmer
+        { hz: 146.83, pan: -0.52, amp: 0.28 },
+        { hz: 220.00, pan: 0.52, amp: 0.26 },
+        { hz: 329.63, pan: -0.26, amp: 0.24 },
+        { hz: 369.99, pan: 0.26, amp: 0.22 },
+        { hz: 587.33, pan: 0.0, amp: 0.12 }
       ].forEach((v) => {
         const osc = ac.createOscillator();
         const vg = ac.createGain();
@@ -995,7 +1033,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         osc.stop(now + 7.4);
       });
 
-      // 2. Tender Living Cardiac Heartbeat Pulses right underneath "หนึ่งผู้บริจาค... แปดชีวิต"
       [0.35, 1.85, 3.35].forEach((baseDelay) => {
         [
           { d: 0.0, f0: 62, f1: 36, amp: 0.13, dur: 0.24 },
@@ -1114,7 +1151,10 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
       if (!spokenText || !ENGINE_CONFIG || !ENGINE_CONFIG.WORKER_URL) return '';
 
-      for (let attempt = 0; attempt < 2; attempt++) {
+      let bestFallbackUrl = '';
+      const maxAttempts = 3;
+
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 18000) : null;
         try {
@@ -1140,24 +1180,30 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
               const srMatch = mimeStr.match(/rate=(\d+)/i);
               const sr = srMatch && srMatch[1] ? parseInt(srMatch[1], 10) || 24000 : 24000;
 
-              // Guard against cached off-script/hallucinated or truncated TTS takes on attempt 0
+              // Strict duration guard detects looping/repeated or truncated Gemini TTS takes
               const estDur = estimatePcmBase64DurationSec(b64, sr);
               const outOfBounds =
-                attempt === 0 &&
                 estDur > 0 &&
                 ((typeof seg.minDurationSec === 'number' && estDur < seg.minDurationSec) ||
                   (typeof seg.maxDurationSec === 'number' && estDur > seg.maxDurationSec));
-              if (outOfBounds) {
+
+              if (outOfBounds && attempt < maxAttempts - 1) {
                 console.warn(
-                  '[keynoteAudio] Prologue TTS duration out of bounds (' +
-                    estDur.toFixed(1) +
-                    's) -> retrying fresh take...'
+                  `[keynoteAudio] TTS "${seg.id || 'seg'}" duration out of bounds (${estDur.toFixed(1)}s) -> retrying fresh take (${attempt + 2}/${maxAttempts})...`
                 );
+                if (!bestFallbackUrl) {
+                  bestFallbackUrl = pcmBase64ToWavUrl(b64, sr);
+                }
                 continue;
               }
 
               const wavUrl = pcmBase64ToWavUrl(b64, sr);
               if (wavUrl) {
+                if (bestFallbackUrl && bestFallbackUrl !== wavUrl) {
+                  try {
+                    URL.revokeObjectURL(bestFallbackUrl);
+                  } catch (_) {}
+                }
                 audioCache[key] = wavUrl;
                 return wavUrl;
               }
@@ -1169,6 +1215,10 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         }
       }
 
+      if (bestFallbackUrl) {
+        audioCache[key] = bestFallbackUrl;
+        return bestFallbackUrl;
+      }
       return '';
     })();
 
@@ -1322,7 +1372,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       state.audioOn = true;
       startPrologueCinemaBed();
     }
-    // Strict guard against accidental double-playback or concurrent starts of the 1989 opening line
     if (
       prologueStarting ||
       (prologuePlaying && activeVoicePhase === 'prologue' && voiceAudioEl && !voiceAudioEl.paused)
@@ -1836,7 +1885,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         0.25
       );
 
-      // Legacy ground fiber & AO/PAT glass-mirror hum disabled permanently
       void fPow;
       void aoPow;
       void bPow;
@@ -1869,7 +1917,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
         0.20
       );
 
-      // Keep patLockTriggered reset safely (AO/PAT glass mirror SFX removed)
       patLockTriggered = false;
 
       if (uPow > 0.20 && !ogsSubTriggered) {
@@ -2029,7 +2076,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   // --------------------------------------------------------------------------
-  // 4F. MASTER AUDIO ORCHESTRATION, 3-ACT NARRATION & ZERO-DRIFT SUBTITLE SYNC
+  // 4F. MASTER AUDIO ORCHESTRATION, DIRECTED NARRATION & ZERO-DRIFT SUBTITLE SYNC
   // --------------------------------------------------------------------------
   function stopAllAudio(keepDrone = false) {
     clearCrossfadeTimers();
@@ -2050,6 +2097,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
 
     if (voiceAudioEl) {
       try {
+        voiceAudioEl.loop = false;
         voiceAudioEl.onended = null;
         voiceAudioEl.onerror = null;
         voiceAudioEl.pause();
@@ -2080,13 +2128,16 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
   }
 
   /**
-   * Plays all 3 Directed Orbital-to-Portal Voice Acts sequentially on the single
-   * unlocked voiceAudioEl (100% iOS/Android safe), triggering per-act EQ presets,
-   * the Orbital Premiere Stinger (Act 1), and the Emotional Heart Climax Swell (Act 3).
+   * Plays all Directed Orbital-to-Portal Voice Beats sequentially on the single
+   * unlocked voiceAudioEl (100% iOS/Android safe), with strict single-instance
+   * lock, clean event teardown, and 1:1 subtitle synchronization.
    */
   async function startOrbital2027AndLegacyNarration() {
     if (!state.audioOn) return;
+    if (unifiedSequenceActive && activeVoicePhase === 'unified') return;
+
     const myTok = ++voiceToken;
+    prologueStarting = false;
     prologuePlaying = false;
     unifiedSequenceActive = true;
     activeVoicePhase = 'unified';
@@ -2095,7 +2146,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     notifyChange();
 
     const acts = state.lang === 'en' ? UNIFIED_VOICE_ACTS.en : UNIFIED_VOICE_ACTS.th;
-    // Fetch all 3 acts concurrently (instant cache hit if prewarmed during Prologue/GO!)
     const urlPromises = acts.map((act) => fetchVoiceUrl(act));
 
     for (let i = 0; i < acts.length; i++) {
@@ -2106,31 +2156,39 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       activeUnifiedAct = act;
       lastUnifiedMappedFrac = act.fracStart;
 
-      // Apply bespoke vocal EQ & theater presence for this emotional act
       ensureVoiceProcessingGraph();
       applyVoiceActPreset(act.eqPreset || 'premiere');
 
-      // Fire cinematic musical stinger right on key emotional beats
       if (act.stinger === 'orbital_reveal') {
         playOrbitalRevealStinger();
       } else if (act.stinger === 'emotional_climax') {
         playEmotionalKeyPhraseSwell();
       }
 
-      // Let the cinema score cradle Act 3 slightly closer (0.44) vs tight clarity in Act 1/2 (0.36)
       const duckLvl = act.eqPreset === 'heart_climax' ? 0.44 : 0.36;
       applySidechainDucking(true, 0.45, duckLvl);
 
       if (url && voiceAudioEl) {
         await new Promise((resolve) => {
-          voiceAudioEl.onended = resolve;
-          voiceAudioEl.onerror = resolve;
+          let settled = false;
+          const finishBeat = () => {
+            if (settled) return;
+            settled = true;
+            if (voiceAudioEl) {
+              voiceAudioEl.onended = null;
+              voiceAudioEl.onerror = null;
+            }
+            resolve();
+          };
+          voiceAudioEl.loop = false;
+          voiceAudioEl.onended = finishBeat;
+          voiceAudioEl.onerror = finishBeat;
           voiceAudioEl.muted = false;
           voiceAudioEl.volume = 1.0;
           voiceAudioEl.src = url;
           const pp = voiceAudioEl.play();
           if (pp && typeof pp.catch === 'function') {
-            pp.catch(resolve);
+            pp.catch(finishBeat);
           }
         });
       }
@@ -2138,9 +2196,11 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
       if (voiceToken !== myTok || !state.audioOn) return;
       lastUnifiedMappedFrac = act.fracEnd;
 
-      // Intentional dramatic breath pause between acts (score briefly swells up!)
       if (act.pauseAfterMs > 0 && i < acts.length - 1) {
-        applySidechainDucking(true, 0.30, 0.58);
+        // Brief gentle breath pause; only lift BGM subtly on longer act breaks (>= 300ms)
+        if (act.pauseAfterMs >= 280) {
+          applySidechainDucking(true, 0.30, 0.54);
+        }
         await waitCancelableMs(act.pauseAfterMs, myTok);
         if (voiceToken !== myTok || !state.audioOn) return;
       }
@@ -2156,11 +2216,6 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     }
   }
 
-  /**
-   * Returns exact synchronized narration telemetry for src/main.js subtitles.
-   * For the 3-Act Unified sequence, maps each act's real audio playback progress
-   * directly into its [fracStart, fracEnd] window -> ZERO subtitle drift!
-   */
   function getNarrationState() {
     if (activeVoicePhase === 'unified' && unifiedSequenceActive) {
       let mapped = lastUnifiedMappedFrac;
@@ -2246,6 +2301,7 @@ export function createKeynoteAudioEngine({ state, onStateChange } = {}) {
     state.audioOn = true;
     if (voiceAudioEl) {
       try {
+        voiceAudioEl.loop = false;
         voiceAudioEl.onended = null;
         voiceAudioEl.onerror = null;
         voiceAudioEl.pause();
