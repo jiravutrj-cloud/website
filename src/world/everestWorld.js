@@ -6,11 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:61 (?v=20261231-1515 — Production SOTA 2026–2027 World:
- *           Physically-Based Hillaire Rayleigh/Mie/Ozone Sky & Aerial
- *           Perspective, Dual-LOD Macro Himalaya 70–100 km Real DEM Ring
- *           (z=10 AWS Terrarium + Esri Imagery) & Baked Directional Terrain
- *           Self-Shadow + Cavity AO with Zero GPU Shadow-Map Overhead!)
+ * Build   : BUILD 20:62 (?v=20261231-1525 — Hardens WGSL/Metal pow() Bases in
+ *           Hillaire Physical Sky & Dual-LOD Macro Himalaya 100 km Real DEM!)
  * ============================================================================
  */
 
@@ -624,8 +621,8 @@ function evalHillairePhysicalSkyTsl({
   uCamAltKm
 }) {
   const y = rayDir.y;
-  const upperT = pow(smoothstep(-0.08, 0.92, y), float(0.78));
-  const lowerT = pow(smoothstep(-0.04, 0.88, y.negate()), float(0.85));
+  const upperT = pow(max(float(0.0001), smoothstep(-0.08, 0.92, y)), float(0.78));
+  const lowerT = pow(max(float(0.0001), smoothstep(-0.04, 0.88, y.negate())), float(0.85));
   const baseSky = mix(mix(uHorizonCol, uZenithCol, upperT), uNadirCol, lowerT);
 
   const sunDayVec = vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z);
@@ -635,7 +632,7 @@ function evalHillairePhysicalSkyTsl({
     GOLDEN_PROLOGUE_SUN_DIR.z
   );
   const sunVec = normalize(mix(sunDayVec, sunGoldVec, uGoldenMix));
-  const sunDot = max(float(0.0), dot(rayDir, sunVec));
+  const sunDot = max(float(0.0001), dot(rayDir, sunVec));
 
   // Exponential atmospheric density falloff with true altitude (Everest 8.8 km -> Space 140+ km)
   const altDensity = exp(max(float(0.0), uCamAltKm).negate().div(float(16.5)));
@@ -904,7 +901,7 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
       max(float(0.0001), float(1.0).sub(clamp(abs(dot(N, V)), 0.0, 1.0))),
       float(3.4)
     );
-    const sunAlign = max(float(0.0), dot(rayDir, L));
+    const sunAlign = max(float(0.0001), dot(rayDir, L));
     const backlitBoost = pow(sunAlign, float(2.8));
     const goldRim = vec3(1.42, 1.10, 0.66)
       .mul(rimFres)
@@ -1106,7 +1103,7 @@ function createEverestMassif(isMobile = false, skyUniforms = null, isEco = false
       ).mul(0.50);
 
       const rayDir = normalize(positionWorld.sub(cameraPosition));
-      const sunAlign = max(float(0.0), dot(rayDir, L));
+      const sunAlign = max(float(0.0001), dot(rayDir, L));
       const exactSkyCol = evalHillairePhysicalSkyTsl({
         rayDir,
         uZenithCol: uSkyZenith,
