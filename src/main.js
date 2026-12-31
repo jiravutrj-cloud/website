@@ -1438,8 +1438,8 @@ async function bootOrganCloudEngine() {
   }
 
   const assetRace = Promise.race([
-    Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForReady()]),
-    new Promise((resolve) => setTimeout(resolve, 5200))
+    Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForGroundReady()]),
+    new Promise((resolve) => setTimeout(resolve, 2600))
   ]);
   await assetRace;
 
