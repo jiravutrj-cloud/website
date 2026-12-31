@@ -6,14 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:61 (?v=20261231-1500 — Production SOTA 2026–2027 Sync:
- *           True Extended HDR / Display-P3, Native 60–240Hz Refresh & Adaptive
- *           Thermal DRS Telemetry in GPU Perf HUD + Hillaire Physical Sky &
- *           Dual-LOD Macro Himalaya 100 km Real DEM Cache Sync!)
+ * Build   : BUILD 20:62 (?v=20261231-1525 — Fixes HDR WebGPU Black Screen &
+ *           WGSL/Metal pow() Safety across Physical Sky & Dual-LOD Himalaya!)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:61';
+const BUILD_TAG = 'BUILD 20:62';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -22,6 +20,8 @@ const _urlModuleBust = (() => {
   } catch (_) {
     return '';
   }
+})();
+const MODULE_CACHE_VER = `?v=20261231-1525${_urlModuleBust}`;
 })();
 const MODULE_CACHE_VER = `?v=20261231-1515${_urlModuleBust}`;
 // ============================================================================
@@ -114,7 +114,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:61',
+    buildLabel: 'เวอร์ชัน 20:62',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
