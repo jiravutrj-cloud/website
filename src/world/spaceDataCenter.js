@@ -6,11 +6,10 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:69 (?v=20261231-2140 — True NASA Orbital Realism Overhaul:
- *           One-sided sunlit coverglass reflection, absorptive midnight-GaAs
- *           solar cells, missing probeMaterialTone fix, razor-collimated OISL
- *           laser beams without arcade orbs, thin ISS Rayleigh horizon &
- *           authentic camera-exposed starfield + subtle SAFER N2 vapor bursts)
+ * Build   : BUILD 20:70 (?v=20261231-2155 — ISS Cupola 8K Earth Photorealism:
+ *           Parallax Cloud Shadows on Ocean/Land, 3D Cloud-Top Directional
+ *           Relief, Optical Airmass Aerial Perspective, Golden Terminator
+ *           Scattering, Continental Relief & Restored 3-Layer Rayleigh Limb)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -1746,35 +1745,72 @@ function createTslImaxEarthMaterial({
 
     const alb = texture(albedoTex, pUv).rgb;
     const msk = texture(maskTex, pUv);
-    const cldShadow = texture(cloudTex, pUv).r;
+    // Parallax offset casts soft elevated cloud shadows across oceans & continents
+    const cldShadow = texture(cloudTex, pUv.add(vec2(-0.0022, 0.0010))).r;
     const micro = texture(detailTex, pUv.mul(36.0)).r;
 
     const ndlRaw = dot(N, L);
-    const dayLit = smoothstep(-0.14, 0.24, ndlRaw);
+    const dayLit = smoothstep(-0.12, 0.24, ndlRaw);
     const diff = max(float(0.0), ndlRaw);
-    const nightMask = tslRevSmooth(-0.12, 0.14, ndlRaw);
+    const nightMask = tslRevSmooth(-0.14, 0.12, ndlRaw);
 
+    // Golden-amber Rayleigh sunset band directly along Earth's day-night terminator
+    const termArg = ndlRaw.sub(0.015).div(0.155);
+    const termGlow = exp(termArg.mul(termArg).negate());
+
+    // Ocean sun glint physically blocked beneath dense cloud cover
     const H = normalize(L.add(V));
-    const oceanSpec = pow(max(float(0.0001), dot(N, H)), float(64.0)).mul(msk.r).mul(0.62);
+    const ndh = max(float(0.0001), dot(N, H));
+    const oceanSpec = pow(ndh, float(26.0))
+      .mul(0.16)
+      .add(pow(ndh, float(96.0)).mul(0.68))
+      .mul(msk.r)
+      .mul(dayLit)
+      .mul(float(1.0).sub(cldShadow.mul(0.88)));
 
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    // Tight horizon Fresnel (pow 5.4) prevents milky blue haze from blurring mid-disc continents!
-    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(5.4));
-    const atmoRimCol = vec3(0.24, 0.64, 1.24).mul(rim).mul(float(0.20).add(dayLit.mul(0.88)));
+    // Physical optical airmass: nadir stays crystal-clear while distant limbs haze softly
+    const airmass = clamp(
+      float(1.0).div(ndv.add(0.15)).sub(0.87).mul(0.175),
+      0.0,
+      0.74
+    );
+    const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(5.2));
+    const horizonHazeCol = mix(
+      vec3(0.18, 0.50, 0.96),
+      vec3(0.70, 0.86, 1.04),
+      pow(max(float(0.0001), airmass), float(1.35))
+    );
+    const atmoRimCol = vec3(0.24, 0.66, 1.28)
+      .mul(rim)
+      .mul(float(0.05).add(dayLit.mul(0.92)));
+    const twilightRim = vec3(0.78, 0.36, 0.14).mul(termGlow).mul(rim).mul(0.55);
 
+    const sunTint = mix(
+      vec3(1.05, 1.03, 1.00),
+      vec3(1.24, 0.78, 0.42),
+      termGlow.mul(0.68)
+    );
     const dayRgb = alb
       .mul(float(0.92).add(micro.mul(0.14)))
-      .mul(float(1.0).sub(cldShadow.mul(0.28)))
-      .mul(vec3(1.06, 1.03, 1.0).mul(diff.mul(1.16)).add(vec3(0.02, 0.045, 0.095)));
+      .mul(float(1.0).sub(cldShadow.mul(0.38).mul(dayLit)))
+      .mul(sunTint.mul(diff.mul(1.22)).add(vec3(0.005, 0.011, 0.026)));
 
-    const cityLights = vec3(1.05, 0.78, 0.42).mul(msk.g).mul(nightMask).mul(0.85);
-    let finalRgb = dayRgb.add(vec3(0.95, 0.98, 1.05).mul(oceanSpec)).add(atmoRimCol).add(cityLights);
+    let surfaceRgb = dayRgb.add(vec3(0.98, 0.98, 1.04).mul(oceanSpec));
+    surfaceRgb = mix(surfaceRgb, horizonHazeCol, airmass.mul(dayLit).mul(0.56));
+
+    const cityLights = vec3(1.08, 0.78, 0.40)
+      .mul(msk.g)
+      .mul(nightMask)
+      .mul(float(1.0).sub(cldShadow.mul(0.55)))
+      .mul(0.95);
+    let finalRgb = surfaceRgb.add(atmoRimCol).add(twilightRim).add(cityLights);
     if (uAtmoVeilCol && uAtmoVeilAmt) {
       finalRgb = mix(finalRgb, uAtmoVeilCol, clamp(uAtmoVeilAmt, 0.0, 1.0));
     }
 
     const mat = new THREE.MeshBasicNodeMaterial({ fog: false });
-    mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.15));
+    mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.18));
     return { mat, isTsl: true };
   } catch (_) {
     return {
@@ -1787,6 +1823,7 @@ function createTslImaxEarthMaterial({
 function createTslGlbEarthSurfaceMaterial({
   mapTex,
   nightTex,
+  cloudTex = null,
   detailTex,
   uSunDir,
   uAtmoVeilCol,
@@ -1802,68 +1839,129 @@ function createTslGlbEarthSurfaceMaterial({
     let albSharp;
     let fineGrain;
     let microSpec;
+    let landRelief;
 
     if (isEco) {
-      // ECO Fast Path: 1 texture tap instead of 5-tap unsharp + 2 detail taps
+      // ECO Fast Path: 1 texture tap instead of 5-tap unsharp + detail taps
       albSharp = texture(mapTex, pUv).rgb;
       fineGrain = float(0.0);
       microSpec = float(0.5);
+      landRelief = float(0.0);
     } else {
-      // HIGH & ULTRA: True Native 8K (8192x4096) 5-Tap TSL Optical Unsharp Mask
+      // HIGH & ULTRA: Native 8K (8192x4096) 5-Tap Optical Unsharp Mask + Zero-Cost
+      // Directional Continental Relief derived from the exact same 4 neighbor taps!
       const tx = float(1.0 / 8192.0);
       const ty = float(1.0 / 4096.0);
       const albC = texture(mapTex, pUv).rgb;
-      const albAvg = texture(mapTex, pUv.add(vec2(tx, float(0.0))))
-        .rgb.add(texture(mapTex, pUv.sub(vec2(tx, float(0.0)))).rgb)
-        .add(texture(mapTex, pUv.add(vec2(float(0.0), ty))).rgb)
-        .add(texture(mapTex, pUv.sub(vec2(float(0.0), ty))).rgb)
-        .mul(0.25);
-      albSharp = clamp(albC.add(albC.sub(albAvg).mul(0.95)), vec3(0.0), vec3(1.0));
+      const albE = texture(mapTex, pUv.add(vec2(tx, float(0.0)))).rgb;
+      const albW = texture(mapTex, pUv.sub(vec2(tx, float(0.0)))).rgb;
+      const albN = texture(mapTex, pUv.add(vec2(float(0.0), ty))).rgb;
+      const albS = texture(mapTex, pUv.sub(vec2(float(0.0), ty))).rgb;
+      const albAvg = albE.add(albW).add(albN).add(albS).mul(0.25);
+      albSharp = clamp(albC.add(albC.sub(albAvg).mul(0.92)), vec3(0.0), vec3(1.0));
+
+      const lumaW = vec3(0.299, 0.587, 0.114);
+      const dLumX = dot(albE.sub(albW), lumaW);
+      const dLumY = dot(albN.sub(albS), lumaW);
+      landRelief = clamp(dLumX.mul(2.4).sub(dLumY.mul(1.2)), -0.16, 0.20);
 
       const microA = texture(detailTex, pUv.mul(64.0)).r;
       const microB = texture(detailTex, pUv.mul(168.0)).g;
-      fineGrain = microA.mul(0.55).add(microB.mul(0.45)).sub(0.5).mul(0.13);
+      fineGrain = microA.mul(0.55).add(microB.mul(0.45)).sub(0.5).mul(0.11);
       microSpec = microB;
     }
 
+    // Parallax Cloud Shadows cast from 12 km-high 8K cloud deck onto oceans & continents
+    let cloudShadow = float(0.0);
+    if (cloudTex) {
+      const shUv = pUv.add(vec2(-0.0014, 0.0007));
+      const shSample = texture(cloudTex, shUv);
+      cloudShadow = clamp(shSample.r.mul(shSample.a), 0.0, 1.0);
+    }
+
     const ndlRaw = dot(N, L);
-    const dayLit = smoothstep(-0.14, 0.24, ndlRaw);
+    const dayLit = smoothstep(-0.12, 0.24, ndlRaw);
     const diff = max(float(0.0), ndlRaw);
-    const nightMask = tslRevSmooth(-0.10, 0.14, ndlRaw);
+    const nightMask = tslRevSmooth(-0.14, 0.12, ndlRaw);
 
-    const oceanBlue = clamp(albSharp.b.sub(albSharp.r.mul(0.92)).mul(2.8), 0.0, 1.0);
+    // Authentic ISS Rayleigh sunset transition right across the day-night terminator
+    const termArg = ndlRaw.sub(0.015).div(0.155);
+    const termGlow = exp(termArg.mul(termArg).negate());
+
+    const oceanBlue = clamp(albSharp.b.sub(albSharp.r.mul(0.88)).mul(2.9), 0.0, 1.0);
     const landMask = float(1.0).sub(oceanBlue);
+
+    // Two-lobe orbital Ocean Sun Glint (broad sunlit shimmer + crisp mirror core),
+    // realistically occluded where clouds cast shadows over the water
     const H = normalize(L.add(V));
-    const oceanSpec = pow(max(float(0.0001), dot(N, H)), float(66.0))
+    const ndh = max(float(0.0001), dot(N, H));
+    const glintOcc = float(1.0).sub(cloudShadow.mul(0.88));
+    const oceanSpec = pow(ndh, float(26.0))
+      .mul(0.16)
+      .add(pow(ndh, float(108.0)).mul(0.68))
       .mul(oceanBlue)
-      .mul(float(0.48).add(microSpec.mul(0.24)));
+      .mul(dayLit)
+      .mul(glintOcc)
+      .mul(float(0.76).add(microSpec.mul(0.28)));
 
-    // Crisp tight Rayleigh edge (pow 5.4) keeps Earth's surface crystal-clear & contrasty
+    // Physical Optical Airmass Aerial Perspective (crystal-clear nadir -> azure horizon)
     const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const airmass = clamp(
+      float(1.0).div(ndv.add(0.15)).sub(0.87).mul(0.165),
+      0.0,
+      0.74
+    );
     const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(5.4));
-    const atmoRim = vec3(0.24, 0.66, 1.28).mul(rim).mul(float(0.18).add(dayLit.mul(0.86)));
+    const horizonHazeCol = mix(
+      vec3(0.16, 0.48, 0.96),
+      vec3(0.70, 0.86, 1.04),
+      pow(max(float(0.0001), airmass), float(1.38))
+    );
+    const atmoRim = vec3(0.24, 0.68, 1.32)
+      .mul(rim)
+      .mul(float(0.04).add(dayLit.mul(0.92)));
+    const twilightRim = vec3(0.80, 0.36, 0.14).mul(termGlow).mul(rim).mul(0.58);
 
-    // Subtle photographic micro-contrast curve on continents & oceans
+    // Subtle continental topographic micro-relief catching oblique orbital sunlight
+    const reliefShade = float(1.0).add(landRelief.mul(landMask).mul(float(0.35).add(termGlow.mul(0.65))));
     const crispedAlb = clamp(
-      albSharp.mul(float(1.0).add(fineGrain.mul(landMask))).sub(vec3(0.014)).mul(1.045),
+      albSharp
+        .mul(float(1.0).add(fineGrain.mul(landMask)))
+        .mul(reliefShade)
+        .sub(vec3(0.014))
+        .mul(1.045),
       vec3(0.0),
       vec3(1.0)
     );
 
-    const dayRgb = crispedAlb.mul(
-      vec3(1.08, 1.04, 1.00).mul(diff.mul(1.22)).add(vec3(0.018, 0.040, 0.088))
+    const sunTint = mix(
+      vec3(1.06, 1.03, 1.00),
+      vec3(1.24, 0.78, 0.42),
+      termGlow.mul(0.68)
     );
+    const cloudShadowFactor = float(1.0).sub(cloudShadow.mul(0.38).mul(dayLit));
+    const dayRgb = crispedAlb
+      .mul(cloudShadowFactor)
+      .mul(sunTint.mul(diff.mul(1.24)).add(vec3(0.005, 0.011, 0.026)));
 
-    let finalRgb = dayRgb.add(vec3(0.95, 0.98, 1.05).mul(oceanSpec)).add(atmoRim);
+    let surfaceRgb = dayRgb.add(vec3(0.98, 0.98, 1.04).mul(oceanSpec));
+    surfaceRgb = mix(surfaceRgb, horizonHazeCol, airmass.mul(dayLit).mul(0.56));
+
+    let finalRgb = surfaceRgb.add(atmoRim).add(twilightRim);
     if (nightTex) {
-      finalRgb = finalRgb.add(texture(nightTex, pUv).rgb.mul(nightMask).mul(0.98));
+      // Golden 8K city lights shine brightly on the dark side, softly dimmed by dense storms
+      const nightCities = texture(nightTex, pUv)
+        .rgb.mul(nightMask)
+        .mul(float(1.0).sub(cloudShadow.mul(0.55)))
+        .mul(1.18);
+      finalRgb = finalRgb.add(nightCities);
     }
     if (uAtmoVeilCol && uAtmoVeilAmt) {
       finalRgb = mix(finalRgb, uAtmoVeilCol, clamp(uAtmoVeilAmt, 0.0, 1.0));
     }
 
     const mat = new THREE.MeshBasicNodeMaterial({ fog: false });
-    mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.18));
+    mat.colorNode = clamp(finalRgb, vec3(0.0), vec3(1.20));
     return { mat, isTsl: true };
   } catch (_) {
     return {
@@ -1880,12 +1978,14 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis, isEco 
     const L = normalize(uSunDir);
 
     let dens;
+    let cloudRelief = float(0.0);
+
     if (isEco) {
       // ECO Fast Path: single texture read per pixel (cuts cloud shader bandwidth by 83%)
       const cSample = texture(cloudTex, pUv);
       dens = clamp(cSample.r.mul(cSample.a), 0.0, 1.0);
     } else {
-      // HIGH & ULTRA: Native 8K 5-Tap Unsharp Mask on planetary cloud filaments
+      // HIGH & ULTRA: Native 8K 5-Tap Unsharp Mask + Sun-Stepped 3D Storm-Wall Relief
       const tx = float(1.0 / 8192.0);
       const ty = float(1.0 / 4096.0);
       const cSample = texture(cloudTex, pUv);
@@ -1900,26 +2000,43 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis, isEco 
         .add(cW.r.mul(cW.a))
         .mul(0.25);
 
+      // Sample slightly sunward to sculpt bright sunlit cloud crests & cool leeward self-shadows
+      const cSun = texture(cloudTex, pUv.add(vec2(0.0008, -0.0004)));
+      const cSunVal = cSun.r.mul(cSun.a);
+      cloudRelief = clamp(rawC.sub(cSunVal).mul(3.4), -0.34, 0.42);
+
       const sharpCloud = clamp(rawC.add(rawC.sub(rawAvg).mul(0.95)), 0.0, 1.0);
       const micro = texture(detailTex, pUv.mul(58.0)).g;
-      dens = clamp(sharpCloud.mul(float(0.90).add(micro.mul(0.26))), 0.0, 1.0);
+      dens = clamp(sharpCloud.mul(float(0.90).add(micro.mul(0.24))), 0.0, 1.0);
     }
 
-    const ndl = max(float(0.0), dot(N, L));
-    const dayLit = smoothstep(-0.16, 0.28, dot(N, L));
+    const ndlRaw = dot(N, L);
+    const ndl = max(float(0.0), ndlRaw);
+    const dayLit = smoothstep(-0.14, 0.24, ndlRaw);
 
-    const cldCol = mix(
-      vec3(0.05, 0.12, 0.26),
-      vec3(0.99, 1.00, 1.03),
-      dayLit.mul(0.72).add(ndl.mul(0.28))
-    );
+    // Warm sunset glow on high-altitude clouds crossing Earth's terminator
+    const termArg = ndlRaw.sub(0.02).div(0.15);
+    const termGlow = exp(termArg.mul(termArg).negate());
+
+    const reliefFactor = clamp(float(0.84).add(cloudRelief.mul(0.48)), 0.56, 1.06);
+    const sunlitCloud = mix(
+      vec3(0.68, 0.78, 0.92),
+      vec3(1.02, 1.02, 1.04),
+      clamp(ndl.mul(0.55).add(0.45), 0.0, 1.0)
+    ).mul(reliefFactor);
+    const twilightCloud = vec3(1.06, 0.68, 0.40).mul(reliefFactor);
+    const litCloud = mix(sunlitCloud, twilightCloud, termGlow.mul(0.64));
+
+    // Night-side clouds stay deeply shadowed (never glow bright grey over dark cities)
+    const cldCol = mix(vec3(0.010, 0.022, 0.048), litCloud, dayLit);
+
     const mat = new THREE.MeshBasicNodeMaterial({
       transparent: true,
       depthWrite: false,
       fog: false
     });
-    mat.colorNode = cldCol;
-    mat.opacityNode = clamp(dens.mul(0.88).mul(uVis), 0.0, 0.90);
+    mat.colorNode = clamp(cldCol, vec3(0.0), vec3(1.12));
+    mat.opacityNode = clamp(dens.mul(0.90).mul(uVis), 0.0, 0.92);
     return { mat, isTsl: true };
   } catch (_) {
     return {
@@ -1938,14 +2055,18 @@ function createTslImaxCloudMaterial({ cloudTex, detailTex, uSunDir, uVis, isEco 
 
 function buildImaxRayleighLimb(earthRadius, uSunDir, uVis, isMobile = false, isEco = false) {
   const grp = new THREE.Group();
-  const segW = isEco ? 36 : isMobile ? 56 : 72;
-  const segH = isEco ? 24 : isMobile ? 36 : 48;
-  // Authentic ISS Cupola scale: Earth's atmosphere is a razor-thin cerulean horizon ribbon (~100 km)
+  const segW = isEco ? 36 : isMobile ? 56 : 80;
+  const segH = isEco ? 24 : isMobile ? 36 : 52;
+  // Authentic 3-Tier Exponential ISS Cupola Atmosphere:
+  //   1) Troposphere mist hugging surface (luminous pale-white cerulean)
+  //   2) Stratosphere Rayleigh core (vivid ISS cobalt-cerulean band)
+  //   3) Mesosphere/Exosphere outer edge (deep royal-indigo fading sharply into vacuum)
   const layers = isEco
-    ? [{ scale: 1.016, isBack: true, powExp: 4.8, str: 0.90, col: [0.22, 0.62, 1.24] }]
+    ? [{ scale: 1.016, isBack: true, powExp: 4.8, str: 0.92, col: [0.22, 0.62, 1.28], twilight: 0.45 }]
     : [
-        { scale: 1.008, isBack: false, powExp: 5.4, str: 0.82, col: [0.28, 0.74, 1.34] },
-        { scale: 1.024, isBack: true, powExp: 4.6, str: 0.88, col: [0.16, 0.54, 1.18] }
+        { scale: 1.006, isBack: false, powExp: 5.8, str: 0.92, col: [0.58, 0.84, 1.22], twilight: 0.55 },
+        { scale: 1.016, isBack: true, powExp: 4.8, str: 1.02, col: [0.16, 0.58, 1.38], twilight: 0.65 },
+        { scale: 1.031, isBack: true, powExp: 6.4, str: 0.68, col: [0.06, 0.24, 0.96], twilight: 0.35 }
       ];
 
   for (let i = 0; i < layers.length; i++) {
@@ -1957,8 +2078,16 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, uVis, isMobile = false, isE
       const V = normalize(cameraPosition.sub(positionWorld));
       const ndv = clamp(abs(dot(N, V)), 0.0, 1.0);
       const rim = pow(max(float(0.0001), float(1.0).sub(ndv)), float(l.powExp));
-      const dayLit = smoothstep(-0.22, 0.32, dot(N, L));
-      const limbCol = vec3(l.col[0], l.col[1], l.col[2]).mul(float(0.18).add(dayLit.mul(1.05)));
+      const ndlRaw = dot(N, L);
+      const dayLit = smoothstep(-0.20, 0.28, ndlRaw);
+
+      // Authentic golden-orange Rayleigh sunrise/sunset arc along Earth's limb terminator
+      const termArg = ndlRaw.sub(0.01).div(0.22);
+      const termGlow = exp(termArg.mul(termArg).negate());
+      const baseLimb = vec3(l.col[0], l.col[1], l.col[2]);
+      const sunsetLimb = vec3(1.12, 0.46, 0.14);
+      const limbCol = mix(baseLimb, sunsetLimb, termGlow.mul(float(l.twilight)))
+        .mul(float(0.04).add(dayLit.mul(1.06)));
 
       mat = new THREE.MeshBasicNodeMaterial({
         transparent: true,
@@ -1968,7 +2097,11 @@ function buildImaxRayleighLimb(earthRadius, uSunDir, uVis, isMobile = false, isE
         fog: false
       });
       mat.colorNode = limbCol;
-      mat.opacityNode = clamp(rim.mul(l.str).mul(float(0.22).add(dayLit.mul(0.82))).mul(uVis), 0.0, 0.88);
+      mat.opacityNode = clamp(
+        rim.mul(l.str).mul(float(0.05).add(dayLit.mul(0.95)).add(termGlow.mul(0.25))).mul(uVis),
+        0.0,
+        0.92
+      );
     } catch (_) {
       mat = new THREE.MeshBasicMaterial({
         color: 0x38bdf8,
@@ -4499,6 +4632,8 @@ export function createSpaceDataCenter({
     isEco
   );
   rayleighLimb.position.copy(earthCenter);
+  spaceGroup.add(rayleighLimb);
+
   // Camera-exposed orbital starfield: pinpoint, subtle magnitude-1 stars matching real
   // ISS/IMAX exposure when sunlit 8K Earth & spacecraft dominate dynamic range
   const starCount = isEco ? 120 : isMobile ? 220 : 480;
@@ -5267,6 +5402,39 @@ export function createSpaceDataCenter({
     let attachedSurface = false;
     let attachedCloudCount = 0;
 
+    // Pre-hydrate primary 8K cloud texture first so Earth's surface shader can cast
+    // pixel-locked parallax cloud shadows onto oceans & continents below!
+    let sharedSafeCloudTex = null;
+    let sharedCloudSrcRef = null;
+    for (let i = 0; i < meshEntries.length; i++) {
+      const e = meshEntries[i];
+      const isOffCenter = e.center.distanceTo(pCenter) > pDiam * 0.22;
+      const isOuterShell =
+        e.obj !== primary.obj && e.diam > pDiam * 1.001 && e.diam < pDiam * 1.08;
+      const isValidCloud =
+        e.obj !== primary.obj &&
+        !e.isMoon &&
+        !e.isAtmo &&
+        !isOffCenter &&
+        e.vertCount >= 120 &&
+        e.aspect <= 1.26 &&
+        e.hasColorTex &&
+        (e.isCloud || e.isTransparentMat || isOuterShell);
+      if (!isValidCloud) continue;
+      const cSrc = (e.mat && e.mat.alphaMap) || (e.mat && e.mat.map) || null;
+      const cSt = cSrc ? probeTextureStats(cSrc) : null;
+      if (cSrc && !(cSt && cSt.isBlankSolid)) {
+        await yieldNextFrame();
+        if (isDisposed) return false;
+        sharedCloudSrcRef = cSrc;
+        sharedSafeCloudTex = configureSharpPlanetaryTexture(
+          await maybeDownscaleTextureAsync(cSrc, maxCloudDim),
+          isEco
+        );
+        break;
+      }
+    }
+
     for (let i = 0; i < meshEntries.length; i++) {
       const e = meshEntries[i];
       const dist = e.center.distanceTo(pCenter);
@@ -5293,12 +5461,15 @@ export function createSpaceDataCenter({
         const cloudSrc = (e.mat && e.mat.alphaMap) || (e.mat && e.mat.map) || null;
         const cStats = cloudSrc ? probeTextureStats(cloudSrc) : null;
         if (cloudSrc && !(cStats && cStats.isBlankSolid)) {
-          await yieldNextFrame();
-          if (isDisposed) return false;
-          const safeCloudTex = configureSharpPlanetaryTexture(
-            await maybeDownscaleTextureAsync(cloudSrc, maxCloudDim),
-            isEco
-          );
+          let safeCloudTex = sharedSafeCloudTex;
+          if (!safeCloudTex || cloudSrc !== sharedCloudSrcRef) {
+            await yieldNextFrame();
+            if (isDisposed) return false;
+            safeCloudTex = configureSharpPlanetaryTexture(
+              await maybeDownscaleTextureAsync(cloudSrc, maxCloudDim),
+              isEco
+            );
+          }
           const cldBundle = createTslImaxCloudMaterial({
             cloudTex: safeCloudTex,
             detailTex: cumulusTex,
@@ -5336,6 +5507,7 @@ export function createSpaceDataCenter({
           const surfBundle = createTslGlbEarthSurfaceMaterial({
             mapTex: safeAlb,
             nightTex: safeNight,
+            cloudTex: sharedSafeCloudTex,
             detailTex: cumulusTex,
             uSunDir: uEarthSunDir,
             uAtmoVeilCol: uEarthAtmoVeilCol,
@@ -5645,7 +5817,9 @@ export function createSpaceDataCenter({
 
     if (spaceActive) {
       earthSpinGroup.rotation.y = -1.95 + t * 0.0048;
-      earthCloudMesh.rotation.y = t * 0.0068;
+      // Lock clouds 1:1 with Earth rotation during the 52s LEO pass so parallax cloud shadows
+      // stay pixel-locked directly beneath every cyclone & cloud formation!
+      earthCloudMesh.rotation.y = 0.0;
       uCloudVis.value = earthReveal;
       uRayleighVis.value = limbReveal;
       uEarthAtmoVeilAmt.value = 1.0 - earthReveal;
@@ -5656,7 +5830,7 @@ export function createSpaceDataCenter({
         .lerp(cVeilSpace, smoother01((camY - 98.0) / 52.0));
       starMat.opacity = 0.28 * starReveal;
       for (let i = 0; i < glbCloudMeshes.length; i++) {
-        glbCloudMeshes[i].mesh.rotation.y = t * 0.0022;
+        glbCloudMeshes[i].mesh.rotation.y = 0.0;
       }
 
       gatewayMount.visible = gatewayReveal > 0.01;
