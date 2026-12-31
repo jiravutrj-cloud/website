@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:52 (?v=20261230-2235 — Exact 1989 Prologue Sulafat Script
- *           & Bulletproof Instant Skip across GO / Earth / Space / Descent Pages)
+ * Build   : BUILD 20:53 (?v=20261231-0850 — Cinematic Golden-Hour Backlit Lighting
+ *           strictly in 1989 Paper Airplane Prologue + Screen Wake Lock & Skip)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:52';
+const BUILD_TAG = 'BUILD 20:53';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-0015${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-0850${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -2056,6 +2056,7 @@ async function bootOrganCloudEngine() {
       darkFactor: 0.0,
       auroraEnv: 0.0,
       warmGrade: 1.0,
+      goldenGrade: 0.0,
       spaceMode: 0.0,
       aberration: 0.0,
       macroDof: 0.0,
@@ -2107,11 +2108,17 @@ async function bootOrganCloudEngine() {
         dt
       );
 
+      // Smooth golden-hour backlit envelope strictly during 1989 Paper Airplane Prologue
+      const goldenMix =
+        smoother01(state.prologueElapsed / 0.55) *
+        (1.0 - smoother01((u - 0.84) / 0.16) * 0.55);
+
       everestWorld.updatePaperPrologue({
         dt,
         t,
         prologueData,
-        cameraPos: prologueData.camPos
+        cameraPos: prologueData.camPos,
+        goldenMix
       });
       spaceWorld.updateCinema();
       aeroDrone.updateIdlePose({
@@ -2147,19 +2154,13 @@ async function bootOrganCloudEngine() {
         auroraEnv: 0.0,
         spaceMode: 0.0,
         reentryHeat: 0.0,
-        darkFactor: 0.0
+        darkFactor: 0.0,
+        goldenPrologue: goldenMix
       });
 
       renderOpts.warmGrade = 1.0;
-
-      // Transition cleanly once 10.6s elapsed AND prologue voice finished (or max +2.6s ceiling)
-      const voiceStillTalking = audio.isPrologueVoicePlaying();
-      if (
-        state.prologueElapsed >= PAPER_PROLOGUE_DURATION &&
-        (!voiceStillTalking || state.prologueExtraSec >= 2.6)
-      ) {
-        transitionToOrbitalTakeoff();
-      }
+      renderOpts.goldenGrade = goldenMix;
+      renderOpts.sunGlare = 0.44 * goldenMix;
     } else if (state.phase === 'orbital_takeoff') {
       state.takeoffElapsed += timelineDt;
       const u = clamp01(state.takeoffElapsed / ORBITAL_TAKEOFF_DURATION);
