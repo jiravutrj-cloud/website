@@ -6,8 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:65 (?v=20261231-1605 — Verified 100% Syntax-Clean Standalone
- *           with Pre-Compile setWarmupVisible, 3-Hop OISL Cascade & Full updateCinema)
+ * Build   : BUILD 20:67 (?v=20261231-2055 — Restores Crisp NASA Photovoltaic
+ *           Micro-Cell Specular Shimmer across Space Data Center ROSA/Sapphire
+ *           Wings, TDRS & GOES-R via WebGPU TSL Glint Shader)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -39,6 +40,7 @@ import {
   abs,
   sin,
   cos,
+  fract,
   normalize,
   smoothstep,
   clamp,
@@ -670,11 +672,244 @@ function createNasaSolarCellMaps(isEco = false) {
 }
 
 /**
+ * Samples average RGB color & luminance from a material's base color / map
+ * (4x4 probe — negligible one-time boot cost) to distinguish Copper-Orange ROSA
+ * solar wings, Dark Sapphire solar wings, and Bright White thermal radiators.
+ */
+function probeMaterialTone(mat) {
+  const col = mat && mat.color ? mat.color : { r: 0.5, g: 0.5, b: 0.5 };
+  let r = Number(col.r) || 0;
+  let g = Number(col.g) || 0;
+  let b = Number(col.b) || 0;
+
+  try {
+    const img = mat && mat.map && mat.map.image;
+    if (img) {
+      const cv = document.createElement('canvas');
+      cv.width = 4;
+      cv.height = 4;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, 4, 4);
+      const d = ctx.getImageData(0, 0, 4, 4).data;
+      let sr = 0;
+      let sg = 0;
+      let sb = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        sr += d[i] / 255.0;
+        sg += d[i + 1] / 255.0;
+        sb += d[i + 2] / 255.0;
+      }
+      r = (sr / 16.0) * Math.max(0.25, r);
+      g = (sg / 16.0) * Math.max(0.25, g);
+      b = (sb / 16.0) * Math.max(0.25, b);
+    }
+  } catch (_) {}
+
+  const luma = r * 0.299 + g * 0.587 + b * 0.114;
+  const sat = Math.max(r, g, b) - Math.min(r, g, b);
+  return { r, g, b, luma, sat };
+}
+
+/**
+ * Builds a Physically-Based NASA Photovoltaic Glass Material with WebGPU TSL
+ * Micro-Cell Specular Shimmer ("แสงสะท้อนวิบวับแผงโซล่า"):
+ *   • Quantizes world space into individual silicon/GaAs wafers with subtle
+ *     per-cell micro-normal tilts so sweeping sunlight & Earthshine sparkle
+ *     realistically across the panels as the camera orbits in space.
+ *   • Preserves original GLB textures (copper ROSA wings stay copper-orange;
+ *     sapphire wings stay deep space blue).
+ */
+function createSolarGlintNodeMaterial({
+  name = 'nasa_solar_glint',
+  origMat = null,
+  solarMaps = null,
+  useProceduralSolarMaps = false,
+  isCopperWing = false,
+  isEco = false
+} = {}) {
+  const baseColor = useProceduralSolarMaps
+    ? new THREE.Color(0xffffff)
+    : origMat && origMat.color
+      ? origMat.color.clone()
+      : new THREE.Color(0xdbeafe);
+
+  const albedoMap = useProceduralSolarMaps
+    ? solarMaps && solarMaps.albedoTex
+    : (origMat && origMat.map) || (solarMaps && solarMaps.albedoTex) || null;
+  const roughMap = useProceduralSolarMaps
+    ? solarMaps && solarMaps.roughnessTex
+    : (origMat && origMat.roughnessMap) || (solarMaps && solarMaps.roughnessTex) || null;
+  const bumpMap = useProceduralSolarMaps
+    ? solarMaps && solarMaps.bumpTex
+    : (origMat && origMat.bumpMap) || (solarMaps && solarMaps.bumpTex) || null;
+  const normalMap = !useProceduralSolarMaps && origMat && origMat.normalMap ? origMat.normalMap : null;
+
+  if (isEco || typeof THREE.MeshStandardNodeMaterial !== 'function') {
+    return new THREE.MeshStandardMaterial({
+      name,
+      color: baseColor,
+      map: albedoMap,
+      roughnessMap: roughMap,
+      bumpMap,
+      bumpScale: 0.045,
+      normalMap,
+      roughness: useProceduralSolarMaps ? 0.45 : 0.24,
+      metalness: 0.66,
+      emissive: isCopperWing ? 0x2a1206 : 0x0a1e42,
+      emissiveIntensity: 0.16,
+      envMapIntensity: 2.35,
+      side: THREE.DoubleSide
+    });
+  }
+
+  try {
+    const nodeMat = new THREE.MeshStandardNodeMaterial({
+      name,
+      color: baseColor,
+      map: albedoMap,
+      roughnessMap: roughMap,
+      bumpMap,
+      bumpScale: 0.052,
+      normalMap,
+      roughness: useProceduralSolarMaps ? 0.52 : 0.22,
+      metalness: 0.72,
+      envMapIntensity: 2.65,
+      side: THREE.DoubleSide
+    });
+
+    const N = normalize(normalWorld);
+    const V = normalize(cameraPosition.sub(positionWorld));
+    const Lsun = normalize(vec3(UNIFIED_SUN_DIR.x, UNIFIED_SUN_DIR.y, UNIFIED_SUN_DIR.z));
+    const Learth = normalize(vec3(0.08, -0.92, 0.38));
+
+    // Quantize world position into crisp silicon wafer cells using fract-only floor (zero extra imports)
+    const gridScaled = positionWorld.mul(6.8);
+    const cellId = gridScaled.sub(fract(gridScaled));
+    const h1 = fract(sin(dot(cellId, vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
+    const h2 = fract(sin(dot(cellId, vec3(39.346, 11.135, 83.155))).mul(24634.6345));
+
+    // Subtle wafer-to-wafer micro-tilt produces realistic twinkling solar glints during 360° orbit
+    const tiltVec = vec3(h1.sub(0.5), h2.sub(0.5), h1.add(h2).sub(1.0)).mul(0.24);
+    const Ncell = normalize(N.add(tiltVec));
+
+    const ndvAbs = clamp(abs(dot(N, V)), 0.0, 1.0);
+    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndvAbs)), float(3.0));
+
+    // Primary Solar Specular Sheen + Pinpoint HDR Wafer Sparkles (double-sided safe!)
+    const Hsun = normalize(Lsun.add(V));
+    const broadSunSheen = pow(max(float(0.0001), abs(dot(N, Hsun))), float(16.0)).mul(0.46);
+    const cellSunSpark = pow(max(float(0.0001), abs(dot(Ncell, Hsun))), float(68.0)).mul(2.45);
+
+    // View-dependent camera-sweep shimmer across individual photovoltaic wafers
+    const sweepPhase = dot(cellId, vec3(1.7, 2.3, 1.9)).add(dot(V, vec3(15.0, 12.0, 14.0)));
+    const microTwinkle = pow(max(float(0.0001), sin(sweepPhase).mul(0.5).add(0.5)), float(7.5))
+      .mul(float(0.26).add(fresnel.mul(0.90)))
+      .mul(float(0.42).add(broadSunSheen.mul(1.75)));
+
+    // Sunlit 8K Earthshine reflection rising from below onto solar wing faces
+    const Hearth = normalize(Learth.add(V));
+    const earthGlint = pow(max(float(0.0001), abs(dot(Ncell, Hearth))), float(40.0)).mul(0.96);
+    const earthRim = fresnel.mul(0.28);
+
+    const baseGlow = isCopperWing ? vec3(0.045, 0.016, 0.005) : vec3(0.012, 0.032, 0.072);
+    const glintSunCol = isCopperWing ? vec3(1.58, 1.20, 0.76) : vec3(1.18, 1.48, 1.92);
+    const glintEarthCol = isCopperWing ? vec3(0.55, 0.82, 1.25) : vec3(0.42, 0.96, 1.62);
+    const sparkWhite = isCopperWing ? vec3(1.85, 1.72, 1.48) : vec3(1.72, 1.92, 2.25);
+
+    nodeMat.emissiveNode = baseGlow
+      .add(glintSunCol.mul(broadSunSheen))
+      .add(sparkWhite.mul(cellSunSpark))
+      .add(sparkWhite.mul(microTwinkle).mul(0.95))
+      .add(glintEarthCol.mul(earthGlint.add(earthRim)));
+
+    return nodeMat;
+  } catch (_) {
+    return new THREE.MeshStandardMaterial({
+      name,
+      color: baseColor,
+      map: albedoMap,
+      roughnessMap: roughMap,
+      bumpMap,
+      bumpScale: 0.045,
+      normalMap,
+      roughness: 0.24,
+      metalness: 0.68,
+      emissive: isCopperWing ? 0x2a1206 : 0x0a1e42,
+      emissiveIntensity: 0.16,
+      envMapIntensity: 2.35,
+      side: THREE.DoubleSide
+    });
+  }
+}
+
+/**
+ * Enhances ALL Solar Arrays on Space Data Center (`gateway-core.glb`) — both
+ * the Copper-Orange ROSA wings AND the Dark Sapphire wings — with crisp TSL
+ * Photovoltaic Micro-Cell Shimmer while leaving pressurized white/metallic
+ * modules and bright white radiators completely untouched.
+ */
+function enhanceDataCenterSolarArrays(wrapper, clone, solarMaps, isEco = false) {
+  if (!wrapper || !clone) return;
+  wrapper.updateMatrixWorld(true);
+
+  const solarNameRe = /solar|array|panel|wing|rosa|pv|cell|blanket|kapton|orange|copper|blue/i;
+  const excludeNameRe = /hull|module|hab|node|truss|dock|cyl|dome|pipe|tank|radiator|antenna|dish/i;
+
+  const meshBox = new THREE.Box3();
+  const meshSize = new THREE.Vector3();
+  const matCache = new Map();
+
+  clone.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.material) return;
+    meshBox.setFromObject(o);
+    meshBox.getSize(meshSize);
+    const dims = [meshSize.x, meshSize.y, meshSize.z].sort((a, b) => a - b);
+    const isFlatWingGeom =
+      dims[2] >= 2.0 && dims[1] >= 0.75 && dims[0] <= dims[2] * 0.15 && dims[0] <= 0.72;
+
+    const upgradeSingle = (origMat) => {
+      if (!origMat) return origMat;
+      const nameBlob = `${o.name || ''} ${origMat.name || ''}`;
+      if (excludeNameRe.test(nameBlob)) return origMat;
+
+      const isNamedSolar = solarNameRe.test(nameBlob);
+      if (!isNamedSolar && !isFlatWingGeom) return origMat;
+
+      const tone = probeMaterialTone(origMat);
+      // Skip bright neutral white thermal radiators unless explicitly named solar
+      const isWhiteRadiator = tone.luma > 0.68 && tone.sat < 0.14;
+      if (isWhiteRadiator && !isNamedSolar) return origMat;
+
+      const isCopperWing = tone.r > tone.b * 1.28 && tone.r > 0.24;
+      const cacheKey = `${origMat.uuid}_${isCopperWing ? 'CU' : 'SI'}`;
+      if (matCache.has(cacheKey)) return matCache.get(cacheKey);
+
+      const glintMat = createSolarGlintNodeMaterial({
+        name: `dc_solar_glint_${isCopperWing ? 'rosa' : 'sapphire'}`,
+        origMat,
+        solarMaps,
+        useProceduralSolarMaps: false,
+        isCopperWing,
+        isEco
+      });
+      matCache.set(cacheKey, glintMat);
+      return glintMat;
+    };
+
+    if (Array.isArray(o.material)) {
+      o.material = o.material.map(upgradeSingle);
+    } else {
+      o.material = upgradeSingle(o.material);
+    }
+  });
+}
+
+/**
  * Upgrades BOTH the outer blue solar panels AND the flat grey middle panels of
  * NASA's TDRS (D) GLB into razor-sharp, Space Data Center-grade photovoltaic arrays
  * with clean planar world-scaled UVs while leaving dishes & central bus untouched.
  */
-function upgradeTdrsSolarPanels(wrapper, clone, solarMaps) {
+function upgradeTdrsSolarPanels(wrapper, clone, solarMaps, isEco = false) {
   if (!wrapper || !clone || !solarMaps) return;
   wrapper.updateMatrixWorld(true);
 
@@ -693,19 +928,12 @@ function upgradeTdrsSolarPanels(wrapper, clone, solarMaps) {
   const otherB = (wingAxis + 2) % 3;
   const halfSpan = Math.max(1.0, fullSize.getComponent(wingAxis) * 0.5);
 
-  const solarMat = new THREE.MeshStandardMaterial({
+  const solarMat = createSolarGlintNodeMaterial({
     name: 'tdrs_nasa_hd_solar_array',
-    color: 0xffffff,
-    map: solarMaps.albedoTex,
-    roughnessMap: solarMaps.roughnessTex,
-    bumpMap: solarMaps.bumpTex,
-    bumpScale: 0.045,
-    roughness: 0.86,
-    metalness: 0.56,
-    emissive: 0x0a1c3f,
-    emissiveIntensity: 0.14,
-    envMapIntensity: 1.85,
-    side: THREE.DoubleSide
+    solarMaps,
+    useProceduralSolarMaps: true,
+    isCopperWing: false,
+    isEco
   });
 
   const solarNameRe = /solar|panel|array|pv|cell|wing|blanket/i;
@@ -1244,7 +1472,7 @@ function createNasaAerospaceHullMaps(isEco = false) {
  *   • Solar arrays                -> HD Triple-Junction photovoltaic cells (matching TDRS)
  *   • White/grey dishes & hull    -> Machined aerospace panel seams, rivets & radiator louvers
  */
-function upgradeGoesRSatelliteMaterials(wrapper, clone, { solarMaps, mliMaps, hullMaps }) {
+function upgradeGoesRSatelliteMaterials(wrapper, clone, { solarMaps, mliMaps, hullMaps, isEco = false }) {
   if (!wrapper || !clone || !mliMaps || !hullMaps) return;
   wrapper.updateMatrixWorld(true);
 
@@ -1329,15 +1557,15 @@ function upgradeGoesRSatelliteMaterials(wrapper, clone, { solarMaps, mliMaps, hu
         name: 'goesr_nasa_hd_solar',
         color: 0xffffff,
         map: solarMaps.albedoTex,
-        roughnessMap: solarMaps.roughnessTex,
-        bumpMap: solarMaps.bumpTex,
-        bumpScale: 0.048,
-        roughness: 0.86,
-        metalness: 0.56,
-        emissive: 0x0a1c3f,
-        emissiveIntensity: 0.12,
-        envMapIntensity: 1.85,
-        side: THREE.DoubleSide
+    // 2. Solar Wing / Blue Photovoltaic Surfaces -> HD NASA Solar Cell Array with TSL Micro-Glint
+    const isBlueish = b > r * 1.24 && b > g * 1.06;
+    if (solarMaps && (solarRe.test(nameBlob) || isBlueish || (isFlatWing && b >= r * 1.05))) {
+      const solarMat = createSolarGlintNodeMaterial({
+        name: 'goesr_nasa_hd_solar',
+        solarMaps,
+        useProceduralSolarMaps: true,
+        isCopperWing: false,
+        isEco
       });
       matCache.set(cacheKey, solarMat);
       return solarMat;
@@ -4660,6 +4888,7 @@ export function createSpaceDataCenter({
     isAstronaut = false,
     upgradeTdrsSolar = false,
     upgradeGoesRDetail = false,
+    enhanceDataCenterSolar = false,
     minEnvIntensity = 0.0,
     applySnow = false,
     snowAmount = 0.12,
@@ -4904,7 +5133,7 @@ export function createSpaceDataCenter({
 
     if (upgradeTdrsSolar) {
       try {
-        upgradeTdrsSolarPanels(wrapper, clone, tdrsSolarMaps);
+        upgradeTdrsSolarPanels(wrapper, clone, tdrsSolarMaps, isEco);
       } catch (err) {
         console.warn('[spaceDataCenter] TDRS HD solar upgrade notice:', err);
       }
@@ -4915,10 +5144,19 @@ export function createSpaceDataCenter({
         upgradeGoesRSatelliteMaterials(wrapper, clone, {
           solarMaps: tdrsSolarMaps,
           mliMaps: nasaMliMaps,
-          hullMaps: nasaHullMaps
+          hullMaps: nasaHullMaps,
+          isEco
         });
       } catch (err) {
         console.warn('[spaceDataCenter] GOES-R HD PBR upgrade notice:', err);
+      }
+    }
+
+    if (enhanceDataCenterSolar) {
+      try {
+        enhanceDataCenterSolarArrays(wrapper, clone, tdrsSolarMaps, isEco);
+      } catch (err) {
+        console.warn('[spaceDataCenter] Space Data Center solar glint notice:', err);
       }
     }
 
@@ -5266,7 +5504,9 @@ export function createSpaceDataCenter({
               gltf,
               mount: dataCenterMount,
               fallbackObj: fallbackDataCenter,
-              targetSize: Number(assetCfg.dataCenterSize) || 42.0
+              targetSize: Number(assetCfg.dataCenterSize) || 42.0,
+              minEnvIntensity: 1.25,
+              enhanceDataCenterSolar: true
             })
           )
         );
