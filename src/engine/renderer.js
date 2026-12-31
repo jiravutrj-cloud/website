@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:63 (?v=20261231-1540 — Fixes VSync-Aware Thermal DRS
- *           Recovery to 100% on 60–165Hz Displays & Upgrades WebGPU Adapter
- *           Limits / Apple Silicon Detection!)
+ * Build   : BUILD 20:64 (?v=20261231-1555 — Forces Ancestor-Visible WebGPU/Metal
+ *           Pipeline Pre-Compilation for Late-Attached Orbital GLBs so Zero
+ *           Compile Stutter Occurs on OISL Lasers or Astronaut Close-Up!)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + Extended HDR/P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
@@ -1073,10 +1073,28 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   async function precompileObjectAsync(obj, targetCamera = camera) {
     if (!obj || !renderer) return;
+    // Temporarily unhide ancestor groups (e.g., spaceGroup / astronautMount) during
+    // WebGPU compileAsync so late-loading GLBs never defer shader compilation to mid-flight!
+    const hiddenAncestors = [];
+    let cur = obj;
+    while (cur) {
+      if (cur.visible === false) {
+        hiddenAncestors.push(cur);
+        cur.visible = true;
+      }
+      cur = cur.parent;
+    }
     try {
       if (typeof renderer.compileAsync === 'function') {
         await renderer.compileAsync(obj, targetCamera, scene);
       }
+    } catch (_) {
+    } finally {
+      for (let i = 0; i < hiddenAncestors.length; i++) {
+        hiddenAncestors[i].visible = false;
+      }
+    }
+  }
     } catch (_) {}
   }
 
