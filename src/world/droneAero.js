@@ -1337,11 +1337,11 @@ export function createAeroDrone({ scene, state = null }) {
       dt,
       spawnActive: visFactor > 0.25,
       spawnInterval: 0.22,
-      camPos,
-      fireMix,
-      auroraMix: combinedAurora,
-      ozoneMix: ozMix
-    });
+  function setWarmupVisible(enabled = true) {
+    const on = Boolean(enabled);
+    droneRig.visible = on;
+    droneRig.scale.setScalar(on ? 1.0 : 0.0001);
+    bowShockCup.scale.setScalar(on ? 1.0 : 0.0001);
   }
 
   function getTelemetryState(outObj = null) {
@@ -1378,6 +1378,7 @@ export function createAeroDrone({ scene, state = null }) {
     studioGroup,
     envTex,
     glowTex,
+    setWarmupVisible,
     setSkidsRetract,
     setPropulsionState,
     resetTrail,
