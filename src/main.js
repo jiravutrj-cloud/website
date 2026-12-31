@@ -13,7 +13,7 @@
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:58';
+const BUILD_TAG = 'BUILD 20:59';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -23,7 +23,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1055${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-1105${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -115,7 +115,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:58',
+    buildLabel: 'เวอร์ชัน 20:59',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
@@ -1868,122 +1868,122 @@ async function bootOrganCloudEngine() {
       const h = Math.max(1, window.innerHeight);
       state.mouseX = (e.clientX / w - 0.5) * 2.0;
       state.mouseY = (e.clientY / h - 0.5) * 2.0;
+  // Persistent Cloudflare Worker KV Visitor Counter (Real ORGAN_CLOUD_VISITORS)
+  async function hydrateVisitorCounter() {
+    if (!dom.gateVisitorCount) return;
+    const rawApi =
+      (typeof window !== 'undefined' && window.__COERJ_VISITOR_API) ||
+      'https://raspy-resonance-1eb8.jiravut-rj.workers.dev';
+    const baseUrl = String(rawApi || '').trim().replace(/\/+$/, '');
+    if (!baseUrl) return;
 
-      if (dom.liquidCard2026 && state.phase === 'portals') {
-        const r = dom.liquidCard2026.getBoundingClientRect();
-        dom.liquidCard2026.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
-        dom.liquidCard2026.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+    const seenKey = 'rjcloud_visited_session_v2';
+    const lastRealKey = 'rjcloud_visitor_last_real_v2';
+
+    // Show last cached real count immediately while fetching fresh live KV count (never fake 1,989+)
+    let cachedReal = 0;
+    try {
+      const saved = Number(localStorage.getItem(lastRealKey) || 0);
+      if (Number.isFinite(saved) && saved > 0) {
+        cachedReal = Math.floor(saved);
+        dom.gateVisitorCount.textContent = cachedReal.toLocaleString('en-US');
       }
-    },
-    { passive: true }
-  );
+    } catch (_) {}
 
-  window.addEventListener('keydown', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    if (e.key === 'p' || e.key === 'P') togglePerfHud();
-    else if (e.key === 'm' || e.key === 'M') toggleAudioMute();
-    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-    else if (e.key === 'Escape' && dom.portalIpModal) dom.portalIpModal.classList.add('hidden');
-    else if (state.phase === 'portals') {
-      if (e.key === 'ArrowLeft') selectPortalTab(state.activePortalIdx - 1);
-      else if (e.key === 'ArrowRight') selectPortalTab(state.activePortalIdx + 1);
-    }
-  });
+    const extractCount = (rawText) => {
+      const txt = String(rawText || '').trim();
+      if (!txt) return NaN;
+      if (/^\d+$/.test(txt)) return Number(txt);
+      try {
+        const parsed = JSON.parse(txt);
+        if (typeof parsed === 'number') return parsed;
+        if (parsed && typeof parsed === 'object') {
+          const nested = parsed.data && typeof parsed.data === 'object' ? parsed.data : null;
+          const candidates = [
+            parsed.total,
+            parsed.count,
+            parsed.visits,
+            parsed.visitors,
+            parsed.totalVisitors,
+            parsed.total_visitors,
+            parsed.value,
+            parsed.hits,
+            parsed.n,
+            nested && nested.total,
+            nested && nested.count,
+            nested && nested.visits,
+            nested && nested.visitors,
+            nested && nested.value
+          ];
+          for (let i = 0; i < candidates.length; i++) {
+            const num = Number(candidates[i]);
+            if (Number.isFinite(num) && num >= 0) return num;
+          }
+        }
+      } catch (_) {}
+      return NaN;
+    };
 
-  window.addEventListener(
-    'resize',
-    () => {
-      if (everestWorld && engine) everestWorld.syncResponsiveScale(engine.getViewportAspect());
-      if (diamondWorld && engine) diamondWorld.syncResponsiveScale(engine.getViewportAspect());
-    },
-    { passive: true }
-  );
-
-  // Honor early Skip click captured by index.html before main.js finished loading
-  if (window.__COERJ_PENDING_SKIP) {
-    window.__COERJ_PENDING_SKIP = false;
-    enterPortalsImmediate(true);
-  }
-
-  // --------------------------------------------------------------------------
-  // 4J. Synchronized Cinema Subtitle & Live Perf Telemetry Updaters
-  // --------------------------------------------------------------------------
-  let lastSubText = '';
-  function updateCinemaSubtitles() {
-    if (!dom.cinemaSubtitleBar) return;
-    if (!state.subtitlesOn || state.phase === 'pearl_gate' || !audio) {
-      if (lastSubText !== '') {
-        lastSubText = '';
-        dom.cinemaSubtitleBar.classList.remove('visible');
+    const queryWorker = async (url, initOpts) => {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
+      try {
+        const res = await fetch(url, {
+          cache: 'no-store',
+          ...initOpts,
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) return NaN;
+        return extractCount(await res.text());
+      } catch (_) {
+        return NaN;
+      } finally {
+        if (tm) clearTimeout(tm);
       }
-      return;
-    }
+    };
 
-    const nar = audio.getNarrationState();
-    if (!nar || !nar.active || !nar.duration || nar.phase === 'idle') {
-      if (lastSubText !== '') {
-        lastSubText = '';
-        dom.cinemaSubtitleBar.classList.remove('visible');
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = Boolean(sessionStorage.getItem(seenKey));
+    } catch (_) {}
+
+    // Probe Worker cleanly without double-counting: stops immediately on the first valid count
+    const attempts = alreadyCounted
+      ? [
+          { url: `${baseUrl}?action=get&mode=get`, init: { method: 'GET' } },
+          { url: `${baseUrl}/count`, init: { method: 'GET' } },
+          { url: `${baseUrl}/get`, init: { method: 'GET' } },
+          { url: baseUrl, init: { method: 'GET' } }
+        ]
+      : [
+          {
+            url: baseUrl,
+            init: {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'hit' })
+            }
+          },
+          { url: `${baseUrl}?action=hit&hit=1`, init: { method: 'GET' } },
+          { url: `${baseUrl}/hit`, init: { method: 'GET' } },
+          { url: baseUrl, init: { method: 'GET' } }
+        ];
+
+    for (let i = 0; i < attempts.length; i++) {
+      const liveCount = await queryWorker(attempts[i].url, attempts[i].init);
+      if (Number.isFinite(liveCount) && liveCount > 0) {
+        const cleanCount = Math.floor(liveCount);
+        dom.gateVisitorCount.textContent = cleanCount.toLocaleString('en-US');
+        try {
+          sessionStorage.setItem(seenKey, '1');
+          localStorage.setItem(lastRealKey, String(cleanCount));
+        } catch (_) {}
+        return;
       }
-      return;
     }
 
-    const frac = clamp01(nar.currentTime / Math.max(0.01, nar.duration));
-    const list =
-      SUBTITLE_CUES[nar.phase] &&
-      (SUBTITLE_CUES[nar.phase][state.lang] || SUBTITLE_CUES[nar.phase].th);
-    if (!Array.isArray(list)) return;
-
-    let activeText = '';
-    for (let i = 0; i < list.length; i++) {
-      if (frac >= list[i].f0 && frac <= list[i].f1 + 0.01) {
-        activeText = list[i].text;
-        break;
-      }
-    }
-
-    if (activeText !== lastSubText) {
-      lastSubText = activeText;
-      if (activeText) {
-        dom.cinemaSubtitleBar.textContent = activeText;
-        dom.cinemaSubtitleBar.classList.add('visible');
-      } else {
-        dom.cinemaSubtitleBar.classList.remove('visible');
-      }
-    }
-  }
-
-  let lastHudSyncMs = 0;
-  function updatePerfTelemetryUI(nowMs) {
-    if (nowMs - lastHudSyncMs < 400 || !engine) return;
-    lastHudSyncMs = nowMs;
-    const pStats = engine.getPerfStats();
-    if (dom.fpsReadout && pStats) {
-      dom.fpsReadout.textContent = `${pStats.fps} FPS`;
-    }
-    if (state.perfHudOpen && dom.gpuPerfHudBody && pStats) {
-      const caps = engine.getDeviceCapabilities();
-      const t = UI_TEXT[state.lang] || UI_TEXT.th;
-      const tierTxt =
-        (t.tierNames && t.tierNames[state.qualityTier]) || state.qualityTier.toUpperCase();
-      if (state.lang === 'th') {
-        const wakeTh = screenWakeLock.getStatus() === 'OFF' ? 'ปิด' : 'เปิดกันจอดับ';
-        dom.gpuPerfHudBody.innerHTML = `
-          <div>รุ่นระบบ: <span class="text-sky-300">${t.buildLabel}</span> (${engine.gpuBackendLabel})</div>
-          <div>ระดับภาพ: <span class="text-emerald-300">${tierTxt}</span> | ความคมชัด: ${caps.effectiveDpr.toFixed(2)}</div>
-          <div>เฟรมเรต: <strong>${pStats.fps}</strong> | เฉลี่ย: ${pStats.avgMs.toFixed(1)} มิลลิวินาที</div>
-          <div>จำนวนวาด: ${pStats.drawCalls} | สามเหลี่ยม: ${pStats.triangles.toLocaleString()}</div>
-          <div>สถานะกันหน้าจอดับ: <span class="text-sky-300">${wakeTh}</span></div>
-        `;
-      } else {
-        dom.gpuPerfHudBody.innerHTML = `
-          <div>BUILD: <span class="text-sky-300">${BUILD_TAG}</span> (${engine.gpuBackendLabel})</div>
-          <div>TIER: <span class="text-emerald-300">${tierTxt}</span> | DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-          <div>FPS: <strong>${pStats.fps}</strong> | Avg: ${pStats.avgMs.toFixed(1)}ms | p95: ${pStats.p95Ms.toFixed(1)}ms</div>
-          <div>Draws: ${pStats.drawCalls} | Tris: ${pStats.triangles.toLocaleString()}</div>
-          <div>Phase: <span class="text-amber-200">${state.phase}</span> | Wake: <span class="text-sky-300">${screenWakeLock.getStatus()}</span></div>
-        `;
-      }
+    if (cachedReal <= 0) {
+      dom.gateVisitorCount.textContent = '—';
     }
   }
 
