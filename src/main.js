@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:64 (?v=20261231-1555 — Zero-Stutter Full WebGPU/Metal
- *           Pipeline Warm-Up for OISL Lasers, Astronaut & 3D Raymarching Comet!)
+ * Build   : BUILD 20:65 (?v=20261231-1605 — Force Cache Bust After Fixing
+ *           renderer.js / spaceDataCenter.js / droneAero.js / diamondPortal.js)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:64';
+const BUILD_TAG = 'BUILD 20:65';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1555${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-1605${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -113,7 +113,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:64',
+    buildLabel: 'เวอร์ชัน 20:65',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
