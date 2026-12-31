@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:62 (?v=20261231-1525 — Fixes Black Screen on HDR WebGPU
- *           Displays by Preserving Three.js r172 Native Swapchain Format while
- *           Keeping Internal 16F HDR Bloom, 60–240Hz Pacing & Thermal DRS!)
+ * Build   : BUILD 20:63 (?v=20261231-1540 — Fixes VSync-Aware Thermal DRS
+ *           Recovery to 100% on 60–165Hz Displays & Upgrades WebGPU Adapter
+ *           Limits / Apple Silicon Detection!)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + Extended HDR/P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
@@ -243,6 +243,8 @@ export async function detectDevicePerformanceTier() {
 
   let hasWebGPU = false;
   let gpuNameRaw = '';
+  let gpuProbeBlob = '';
+  let adapterHighLimits = false;
 
   if (
     typeof navigator !== 'undefined' &&
@@ -255,9 +257,15 @@ export async function detectDevicePerformanceTier() {
       });
       if (adapter) {
         hasWebGPU = true;
+        if (adapter.limits) {
+          const maxStorage = Number(adapter.limits.maxStorageBufferBindingSize || 0);
+          const maxWgStorage = Number(adapter.limits.maxComputeWorkgroupStorageSize || 0);
+          adapterHighLimits = maxStorage >= 1024 * 1024 * 1024 && maxWgStorage >= 32768;
+        }
         const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
         if (info) {
           gpuNameRaw = String(info.description || info.device || info.architecture || info.vendor || '');
+          gpuProbeBlob = `${info.vendor || ''} ${info.architecture || ''} ${info.device || ''} ${info.description || ''}`;
         }
       }
     } catch (_) {
@@ -269,14 +277,14 @@ export async function detectDevicePerformanceTier() {
     gpuNameRaw = probeWebGLRendererString();
   }
 
-  const lowerGpu = gpuNameRaw.toLowerCase();
+  const lowerGpu = `${gpuNameRaw} ${gpuProbeBlob}`.toLowerCase();
   const isSoftwareGpu = /swiftshader|llvmpipe|microsoft basic render|software rasterizer|warp/i.test(
     lowerGpu
   );
   const isDiscreteOrAppleSilicon =
-    /rtx|gtx|radeon rx|radeon pro|rx \d{3,4}|arc a\d|apple m[1-9]|apple gpu|rdna|geforce/i.test(
+    /rtx|gtx|radeon rx|radeon pro|rx \d{3,4}|arc a\d|apple m[1-9]|apple gpu|metal-3|common-3|rdna|geforce/i.test(
       lowerGpu
-    );
+    ) || (!isMobile && /\bapple\b/i.test(lowerGpu));
   const isWeakIntegrated =
     /intel.*(uhd|hd graphics|iris|gma)|vega [3678]\b|mali-g5|mali-g7[12]|adreno [345]\d\d|powervr/i.test(
       lowerGpu
@@ -290,6 +298,7 @@ export async function detectDevicePerformanceTier() {
   else score -= 14;
 
   if (isDiscreteOrAppleSilicon) score += 16;
+  if (adapterHighLimits && !isWeakIntegrated) score += 6;
   if (isWeakIntegrated) score -= 24;
   if (isSoftwareGpu) score -= 50;
 
@@ -975,17 +984,26 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const frameDeltaMs = lastRenderPerfMs > 0 ? nowPerf - lastRenderPerfMs : 16.6;
     if (lastRenderPerfMs > 0) {
       // 1) Adaptive Thermal & Dynamic Resolution Scaler (DRS):
-      //    Gently trims resolution scale before thermal throttling or mobile screen dimming hits!
+      //    VSync-Aware hysteresis: trims resolution ONLY on sustained GPU load
+      //    (both avgMs & p95Ms exceeding VSync budget) and smoothly restores 100%
+      //    once frame pacing returns to VSync (fixes 60Hz VSync 94% lock bug!).
       if (nowPerf - drsLastEvalMs >= 1200) {
         drsLastEvalMs = nowPerf;
         const pStats = perfTracker.getStatsRef();
-        const hzCap = Math.min(120, Math.max(60, pStats.refreshHz || 60));
+        const hzCap = Math.min(165, Math.max(60, pStats.refreshHz || 60));
         const idealMs = 1000.0 / hzCap;
-        const hotThreshold = isMobileDevice ? idealMs * 1.18 : idealMs * 1.24;
-        const coolThreshold = idealMs * 0.78;
+        const hotP95Threshold = isMobileDevice ? idealMs * 1.24 : idealMs * 1.30;
+        const hotAvgThreshold = isMobileDevice ? idealMs * 1.10 : idealMs * 1.14;
+        const coolP95Threshold = idealMs * 1.14;
+        const coolAvgThreshold = idealMs * 1.05;
+        const cpuHeadroomOk = pStats.cpuEncodeMs < idealMs * 0.65;
         const minDrs = activeTier === 'eco' ? 0.72 : isMobileDevice ? 0.76 : 0.80;
 
-        if (pStats.p95Ms > hotThreshold && pStats.p95Ms < 400) {
+        if (
+          pStats.p95Ms > hotP95Threshold &&
+          pStats.avgMs > hotAvgThreshold &&
+          pStats.p95Ms < 400
+        ) {
           drsHotStreak += 1;
           drsCoolStreak = 0;
           if (drsHotStreak >= 2 && drsScale > minDrs + 0.005) {
@@ -994,10 +1012,14 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
             drsThermalState = drsScale <= minDrs + 0.01 ? 'ECO_GUARD' : 'ADAPTIVE';
             renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
           }
-        } else if (pStats.p95Ms < coolThreshold) {
+        } else if (
+          pStats.p95Ms <= coolP95Threshold &&
+          pStats.avgMs <= coolAvgThreshold &&
+          cpuHeadroomOk
+        ) {
           drsCoolStreak += 1;
           drsHotStreak = 0;
-          if (drsCoolStreak >= 3 && drsScale < 0.995) {
+          if (drsCoolStreak >= 2 && drsScale < 0.995) {
             drsCoolStreak = 0;
             drsScale = Math.min(1.0, Math.round((drsScale + 0.06) * 100) / 100);
             drsThermalState = drsScale >= 0.995 ? 'COOL' : 'ADAPTIVE';
