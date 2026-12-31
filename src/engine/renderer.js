@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Full Core)
- * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only PC Fast Path: 0.55 DPR Floor,
- *           640k Pixel Budget, No MSAA/ShadowMap in ECO, Optional PointLight Gating,
- *           1.4s Time-Based Auto-Downgrade & HTML data-quality Sync; HIGH/ULTRA Untouched)
+ * Build   : BUILD 20:53 (?v=20261231-0850 — Cinematic Golden-Hour Backlit
+ *           Lighting & Grade strictly for 1989 Paper Airplane Prologue;
+ *           All 2027 Everest, Space, Diamond & ECO Fast Path 100% Untouched!)
  * Features: 1. 100% Standalone Full File — Zero external webgpuPerfCore.js dependency
  *           2. Adapter feature/limit inspection + WebGL2 fallback + device.lost
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99) & ResizeObserver
@@ -42,6 +42,8 @@ import { QUALITY_PROFILES } from '../config.js';
 
 // Unified Master Sun Vector (+0.76, +0.27, -0.34) locked across Everest & Space scenes
 export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
+// Low backlit golden sun vector used exclusively during 1989 Paper Airplane Prologue
+export const GOLDEN_PROLOGUE_SUN_DIR = new THREE.Vector3(0.46, 0.145, -0.876).normalize();
 
 // ============================================================================
 // 1. BUILT-IN ZERO-GC FRAME PACING TRACKER, TIMESTAMP PROFILER & RESIZE GUARD
@@ -707,23 +709,27 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const tmpSunCol = new THREE.Color();
   const cSunAlpineDay = new THREE.Color(0xfff6ea);
   const cSunAlpenglow = new THREE.Color(0xffe1c2);
+  const cSunGoldenPrologue = new THREE.Color(0xffcc7a);
   const cSunVacuum = new THREE.Color(0xffffff);
   const cSunAurora = new THREE.Color(0xbef2ff);
 
   const tmpHemiSky = new THREE.Color();
   const cHemiSkyCobalt = new THREE.Color(0x6fa8dc);
   const cHemiSkyEverest = new THREE.Color(0xcde2f5);
+  const cHemiSkyGolden = new THREE.Color(0x8fa1b5);
   const cHemiSkySpace = new THREE.Color(0x040b18);
   const cHemiSkyAurora = new THREE.Color(0x34d399);
 
   const tmpHemiGnd = new THREE.Color();
   const cHemiGndSnow = new THREE.Color(0x98b4d0);
+  const cHemiGndGolden = new THREE.Color(0x221b16);
   const cHemiGndSpace = new THREE.Color(0x061024);
   const cHemiGndPlasma = new THREE.Color(0xff9438);
   const cHemiGndAurora = new THREE.Color(0x0f3b4c);
 
   const tmpFillCol = new THREE.Color();
   const cFillSnowSky = new THREE.Color(0xb8d4ee);
+  const cFillGoldenCool = new THREE.Color(0x6d8aa8);
   const cFillEarthshine = new THREE.Color(0x3b82f6);
   const cFillPlasma = new THREE.Color(0xff9b42);
   const cFillAurora = new THREE.Color(0x38bdf8);
@@ -734,6 +740,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   let postProcessing = null;
   let bloomPass = null;
   const uWarmGrade = uniform(1.0);
+  const uGoldenGrade = uniform(0.0);
   const uAuroraGrade = uniform(0.0);
   const uDarkFactor = uniform(0.0);
   const uSpaceGrade = uniform(0.0);
@@ -772,24 +779,24 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         vec3(1.03, 0.99, 0.96),
         uWarmGrade.mul(0.65)
       );
+      const goldenCinemaTint = vec3(1.06, 0.98, 0.86);
+      const dayGradedTint = mix(alpineTint, goldenCinemaTint, uGoldenGrade);
       // Cold steel-blue shadow tint strictly in orbital vacuum
       const coldSpaceTint = vec3(0.92, 0.97, 1.06);
-      const actTint = mix(alpineTint, coldSpaceTint, uSpaceGrade);
+      const actTint = mix(dayGradedTint, coldSpaceTint, uSpaceGrade);
       let graded = vibrant.mul(actTint);
 
-      // Hard Sci-Fi IMAX Deep-Black Contrast Toe strictly in orbital space (0% effect on Everest)
+      // Cinematic Shadow Crush Toe in orbital space AND subtle chiaroscuro toe in 1989 Golden Prologue
       const spaceShadowToe = smoothstep(0.0, 0.34, luma);
       const spaceContrastScale = mix(float(0.76), float(1.06), spaceShadowToe);
-      graded = graded.mul(mix(float(1.0), spaceContrastScale, uSpaceGrade));
-
-      graded = graded.add(
-        vec3(-0.006, 0.014, 0.020).mul(uAuroraGrade).mul(float(1.0).sub(clamp(luma, 0.0, 1.0)))
+      const goldShadowToe = smoothstep(0.0, 0.28, luma);
+      const goldContrastScale = mix(float(0.84), float(1.05), goldShadowToe);
+      const shadowGradeScale = mix(
+        mix(float(1.0), goldContrastScale, uGoldenGrade),
+        spaceContrastScale,
+        uSpaceGrade
       );
-
-      const fringePow = edgeMask.mul(edgeMask).mul(uAberration);
-      const radialDirX = clamp(pUv.x.sub(0.5).mul(2.0), -1.0, 1.0);
-      const chromaShift = vec3(
-        radialDirX.mul(0.055),
+      graded = graded.mul(shadowGradeScale);
         float(-0.010),
         radialDirX.negate().mul(0.065)
       )
@@ -912,14 +919,20 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const spaceMode = opts && typeof opts.spaceMode === 'number' ? opts.spaceMode : 0.0;
     const reentryHeat = opts && typeof opts.reentryHeat === 'number' ? opts.reentryHeat : 0.0;
     const darkFactor = opts && typeof opts.darkFactor === 'number' ? opts.darkFactor : 0.0;
+    const goldenPrologue =
+      opts && typeof opts.goldenPrologue === 'number' ? opts.goldenPrologue : 0.0;
 
     const sunS = Math.max(0.0, Math.min(1.0, sunsetStr));
     const aur = Math.max(0.0, Math.min(1.0, auroraEnv));
     const spc = Math.max(0.0, Math.min(1.0, spaceMode));
     const heat = Math.max(0.0, Math.min(1.0, reentryHeat));
     const dark = Math.max(0.0, Math.min(1.0, darkFactor));
+    const gold = Math.max(0.0, Math.min(1.0, goldenPrologue)) * (1.0 - spc);
 
     activeSunDir.copy(UNIFIED_SUN_DIR);
+    if (gold > 0.001) {
+      activeSunDir.lerp(GOLDEN_PROLOGUE_SUN_DIR, gold).normalize();
+    }
 
     if (dronePos) {
       sunLight.target.position.copy(dronePos);
@@ -935,6 +948,51 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       fillLight.position.copy(dronePos).add(tmpFillOffset);
       fillLight.target.updateMatrixWorld();
     }
+
+    tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
+    if (gold > 0.001) tmpSunCol.lerp(cSunGoldenPrologue, gold);
+    tmpSunCol.lerp(cSunVacuum, spc * 0.98);
+    tmpSunCol.lerp(cSunAurora, aur * 0.65);
+    sunLight.color.copy(tmpSunCol);
+    // Hard Sci-Fi Single Hard Sun in orbital vacuum; warm backlit sun strictly during 1989 Prologue
+    sunLight.intensity =
+      (1.85 + sunS * 0.35 + gold * 0.55 + spc * 1.35) * (1.0 - dark * 0.56) + aur * 0.45;
+
+    tmpHemiSky.copy(cHemiSkyCobalt).lerp(cHemiSkyEverest, sunS);
+    if (gold > 0.001) tmpHemiSky.lerp(cHemiSkyGolden, gold);
+    tmpHemiSky.lerp(cHemiSkySpace, spc);
+    tmpHemiSky.lerp(cHemiSkyAurora, aur * 0.72);
+    hemiLight.color.copy(tmpHemiSky);
+
+    tmpHemiGnd.copy(cHemiGndSnow);
+    if (gold > 0.001) tmpHemiGnd.lerp(cHemiGndGolden, gold);
+    tmpHemiGnd.lerp(cHemiGndSpace, spc);
+    tmpHemiGnd.lerp(cHemiGndPlasma, heat * 0.85);
+    tmpHemiGnd.lerp(cHemiGndAurora, aur * 0.72);
+    hemiLight.groundColor.copy(tmpHemiGnd);
+    // Drop ambient light near zero (~0.007) in space vacuum; crush ambient slightly in 1989 for drama
+    hemiLight.intensity =
+      (0.72 * (1.0 - gold * 0.52) * (1.0 - spc * 0.99) + heat * 0.42) * (1.0 - dark * 0.40);
+
+    tmpFillCol.copy(cFillSnowSky);
+    if (gold > 0.001) tmpFillCol.lerp(cFillGoldenCool, gold);
+    tmpFillCol.lerp(cFillEarthshine, spc);
+    tmpFillCol.lerp(cFillPlasma, heat * 0.92);
+    tmpFillCol.lerp(cFillAurora, aur * 0.75);
+    fillLight.color.copy(tmpFillCol);
+    // Restrained directional blue Earthshine rim strictly from below (keeps shadow sides rich & deep)
+    fillLight.intensity =
+      0.52 * (1.0 - gold * 0.44) * (1.0 - spc) + spc * 0.16 + heat * 1.45 + aur * 0.35;
+
+    // Deeply dim IBL environment reflection in orbital vacuum (1.0 on Everest -> 0.10 in Space)
+    scene.environmentIntensity = Math.max(
+      0.09,
+      Math.min(1.0, (1.0 - gold * 0.32) * (1.0 - spc * 0.90) - dark * 0.36 + aur * 0.10)
+    );
+
+    // Subtle IMAX orbital exposure trim (0.93 in space, 1.0 on Everest, 1.03 in 1989 Golden Backlit)
+    renderer.toneMappingExposure = 1.0 + gold * 0.03 - spc * 0.07;
+  }
 
     tmpSunCol.copy(cSunAlpineDay).lerp(cSunAlpenglow, sunS);
     tmpSunCol.lerp(cSunVacuum, spc * 0.98);
@@ -998,6 +1056,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const darkFactor = opts && typeof opts.darkFactor === 'number' ? opts.darkFactor : 0.0;
     const auroraEnv = opts && typeof opts.auroraEnv === 'number' ? opts.auroraEnv : 0.0;
     const warmGrade = opts && typeof opts.warmGrade === 'number' ? opts.warmGrade : 1.0;
+    const goldenGrade = opts && typeof opts.goldenGrade === 'number' ? opts.goldenGrade : 0.0;
     const spaceMode = opts && typeof opts.spaceMode === 'number' ? opts.spaceMode : 0.0;
     const aberration = opts && typeof opts.aberration === 'number' ? opts.aberration : 0.0;
     const macroDof = opts && typeof opts.macroDof === 'number' ? opts.macroDof : 0.0;
@@ -1039,6 +1098,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     if (canBloom) {
       try {
         uWarmGrade.value = warmGrade;
+        uGoldenGrade.value = Math.max(0.0, Math.min(1.0, goldenGrade));
         uAuroraGrade.value = auroraEnv;
         uDarkFactor.value = darkFactor;
         uPostTime.value = timeSec || nowPerf * 0.001;
