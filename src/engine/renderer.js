@@ -6,9 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:69 (?v=20261231-2140 — True NASA Orbital Lighting Rig:
- *           Unfiltered AM0 Direct Sunlight + Directional Bottom-Up Earthshine
- *           Albedo Bounce + High-Contrast Space Vacuum Shadow Calibration)
+ * Build   : BUILD 20:71 (?v=20261231-2215 — Zero-Hitch Dual-Target WebGPU
+ *           PostProcessing rgba16float Pipeline & VRAM Warmup)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection + HDR-Ready/Display-P3 probe + WebGL2 fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
@@ -1086,6 +1085,32 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         await renderer.compileAsync(targetScene, targetCamera);
       } else if (renderer && typeof renderer.compile === 'function') {
         renderer.compile(targetScene, targetCamera);
+      }
+      // Execute a single off-frustum-cull PostProcessing (rgba16float) warmup render
+      // while hidden behind Pearl Gate so Apple Metal / Dawn compiles ALL HDR-pass
+      // pipelines (OISL lasers, solar coverglass, astronaut, 8K Earth) and uploads
+      // VRAM textures upfront — eliminating the one-time hitch at satellite OISL link!
+      if (bloomSwitchOn && postProcessing && targetScene) {
+        const culledObjs = [];
+        targetScene.traverse((obj) => {
+          if (
+            obj &&
+            obj.visible &&
+            (obj.isMesh || obj.isSprite || obj.isPoints || obj.isLine) &&
+            obj.frustumCulled
+          ) {
+            culledObjs.push(obj);
+            obj.frustumCulled = false;
+          }
+        });
+        try {
+          postProcessing.render();
+        } catch (_) {
+        } finally {
+          for (let i = 0; i < culledObjs.length; i++) {
+            culledObjs[i].frustumCulled = true;
+          }
+        }
       }
     } catch (_) {}
   }
