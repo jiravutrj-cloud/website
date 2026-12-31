@@ -6,9 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:44 (?v=20261230-1630 — Sequential 3-Hop OISL Laser Routing:
- *           TDRS -> Space Data Center -> Relay 1/2 with Live Beam Shoot Extension
- *           & Staggered GPU Activation for Zero-Stutter Orbit Entry!)
+ * Build   : BUILD 20:65 (?v=20261231-1605 — Verified Complete Standalone with
+ *           Pre-Compile setWarmupVisible, 3-Hop OISL Cascade & Full updateCinema)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -5594,6 +5593,30 @@ export function createSpaceDataCenter({
       astrColdGasRcs.update(t, 0.0, 0.0);
       dcNavBeacons.update(t, 0.0);
       sunSystem.update({ t, camera, earthCenter, earthRadius, spaceVis: 0.0 });
+    }
+  }
+
+  function updateCinema() {
+    groundGroup.visible = false;
+    groundGroup.scale.setScalar(0.0001);
+    spaceGroup.visible = false;
+    spaceGroup.scale.setScalar(0.0001);
+    dishLight.intensity = 0.0;
+    tdrsEarthshineLight.intensity = 0.0;
+    cloudBreachSys.update({ t: 0.0, cloudBreach: 0.0, uplinkPower: 0.0, deckVis: 0.0, spaceCool: 0.0 });
+    uRayleighVis.value = 0.0;
+    uEarthAtmoVeilAmt.value = 1.0;
+    starMat.opacity = 0.0;
+    uplinkBeam.update(0.0, 0.0, 0.0);
+    beaconBeam.visible = false;
+    beaconMat.opacity = 0.0;
+    returnBeam.update(0.0, 0.0, 0.0);
+    oislBeams.forEach((b) => b.update(0.0, 0.0, 0.0));
+    astrColdGasRcs.update(0.0, 0.0, 0.0);
+    dcNavBeacons.update(0.0, 0.0);
+    sunSystem.update({ t: 0.0, camera, earthCenter, earthRadius, spaceVis: 0.0 });
+  }
+
   function setWarmupVisible(enabled = true) {
     const on = Boolean(enabled);
     spaceGroup.visible = on;
