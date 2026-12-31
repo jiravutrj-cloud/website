@@ -8,8 +8,8 @@
 
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:57 (?v=20261231-1045 — Ultra-Smooth GPU-Composited
-              3-Stop Locked Quality Slider [ECO / HIGH / ULTRA] & Zero-Stutter Switch)
+    Build   : BUILD 20:58 (?v=20261231-1055 — Restored Pearl Gate Layout Closing
+              Tags + Strict 100% TH/EN Localization Keeping Universal GO Button)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -617,10 +617,10 @@
       padding: 4px 8px;
       margin: -4px -8px;
       border-radius: 9999px;
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-size: 9.5px;
+      font-family: 'Anuphan', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
       font-weight: 500;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
       color: var(--lg-text-secondary);
       opacity: 0.65;
       cursor: pointer;
@@ -976,8 +976,8 @@
           aria-label="Toggle Light and Dark Liquid Glass Theme"
           title="สลับโหมดสว่าง / โหมดมืด"
         >
-          <span class="theme-switch-label theme-switch-label-dark">Dark</span>
-          <span class="theme-switch-label theme-switch-label-light">Light</span>
+          <span id="themeLabelDark" class="theme-switch-label theme-switch-label-dark">มืด</span>
+          <span id="themeLabelLight" class="theme-switch-label theme-switch-label-light">สว่าง</span>
           <span class="lg-lens lg-refract-filter theme-switch-lens" aria-hidden="true">
             <svg
               id="themeIconSun"
@@ -1009,10 +1009,10 @@
           <span id="gateGpuDot" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
           <span
             id="gateGpuPill"
-            class="font-mono-clean text-[10px] tracking-[0.14em] uppercase truncate"
+            class="font-mono-clean text-[10px] tracking-[0.10em] truncate"
             style="color:var(--lg-text-secondary);"
           >
-            DETECTING WEBGPU...
+            กำลังตรวจสอบการ์ดจอ...
           </span>
         </div>
         <button
@@ -1050,17 +1050,17 @@
             <div class="flex flex-col items-center text-center">
               <span
                 id="goTrackMainText"
-                class="font-display text-lg sm:text-xl font-bold tracking-[0.14em] uppercase"
+                class="font-display text-lg sm:text-xl font-bold tracking-[0.08em]"
                 style="color:var(--lg-text-primary);"
               >
-                INITIALIZING
+                กำลังเตรียมระบบ
               </span>
               <span
                 id="goTrackSubText"
-                class="font-mono-clean text-[9px] tracking-[0.16em] uppercase opacity-75 leading-tight mt-0.5"
+                class="font-mono-clean text-[9.5px] tracking-[0.08em] opacity-75 leading-tight mt-0.5"
                 style="color:var(--lg-text-secondary);"
               >
-                PREPARING WEBGPU ENGINE
+                กำลังเตรียมเอนจิน 3 มิติ
               </span>
             </div>
           </div>
@@ -1081,12 +1081,187 @@
             </span>
             <span
               id="gateOrbSub"
-              class="font-mono-clean text-[8.5px] tracking-[0.16em] uppercase mt-1 opacity-75"
+              class="font-mono-clean text-[8.5px] tracking-[0.10em] mt-1 opacity-75"
               style="color:var(--lg-text-secondary);"
             >
-              LOADING
+              กำลังโหลด
             </span>
           </button>
+        </div>
+
+        <div
+          id="gateStatusText"
+          class="text-xs leading-snug min-h-[18px] px-2"
+          style="color:var(--lg-text-secondary);"
+        >
+          กำลังเริ่มต้นเอนจิน 3 มิติ...
+        </div>
+      </div>
+
+      <!-- Tactile 3-Stop Locked Quality Glass Slider (ECO / HIGH / ULTRA) -->
+      <div class="relative z-10 w-full space-y-2 pt-1 px-1">
+        <div
+          id="gateQualitySlider"
+          class="lg-track lg-slider-track w-full"
+          style="--q-shift: 100%; --q-fill: 1;"
+          role="slider"
+          aria-label="Graphics Quality Tier"
+          aria-valuemin="0"
+          aria-valuemax="2"
+          aria-valuenow="2"
+          aria-valuetext="สูงสุด"
+          tabindex="0"
+        >
+          <div id="gateQualityFill" class="lg-slider-fill"></div>
+          <div class="lg-slider-detents" aria-hidden="true">
+            <span class="lg-slider-pip"></span>
+            <span class="lg-slider-pip"></span>
+            <span class="lg-slider-pip"></span>
+          </div>
+          <div class="lg-slider-thumb-track" aria-hidden="true">
+            <div class="lg-slider-thumb-carrier">
+              <div id="gateQualityThumb" class="lg-lens lg-slider-thumb"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <button type="button" class="lg-q-label" data-quality-step="eco">ประหยัด</button>
+          <button type="button" class="lg-q-label" data-quality-step="high">สูง</button>
+          <button type="button" class="lg-q-label is-active" data-quality-step="ultra">สูงสุด</button>
+        </div>
+      </div>
+
+      <!-- Micro-Control Dock: Quick Play, Subtitles, Live Audio Waveform -->
+      <div class="relative z-10 w-full flex items-center justify-between gap-2.5 pt-1">
+        <button
+          id="btnGateQuickPlay"
+          type="button"
+          class="lg-icon-btn w-11 h-11 rounded-full shrink-0"
+          title="เริ่มรับชมทันที"
+          aria-label="Start Cinema Experience"
+        >
+          <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.5v13l11-6.5-11-6.5z"></path>
+          </svg>
+        </button>
+
+        <button
+          id="btnGateSparkleCC"
+          type="button"
+          class="lg-icon-btn h-11 px-3.5 rounded-full gap-1.5 text-[11px] font-semibold shrink-0"
+          title="เปิด/ปิดคำบรรยาย"
+        >
+          <span class="text-sky-500">✦</span>
+          <span id="gateCcLabel" class="text-[11px] font-semibold">บรรยาย เปิด</span>
+        </button>
+
+        <button
+          id="btnGateAudioWave"
+          type="button"
+          class="lg-icon-btn flex-1 h-11 px-3.5 rounded-full gap-2 justify-center"
+          title="เปิด/ปิดเสียงภาพยนตร์และเสียงบรรยาย"
+        >
+          <span id="gateWaveBars" class="flex items-center gap-[3px] h-4">
+            <span class="wave-bar" style="height: 7px; animation-delay: 0.00s;"></span>
+            <span class="wave-bar" style="height: 13px; animation-delay: 0.14s;"></span>
+            <span class="wave-bar" style="height: 16px; animation-delay: 0.28s;"></span>
+            <span class="wave-bar" style="height: 10px; animation-delay: 0.42s;"></span>
+            <span class="wave-bar" style="height: 14px; animation-delay: 0.56s;"></span>
+          </span>
+          <span id="gateAudioWaveLabel" class="text-[11px] font-semibold">
+            เสียงเปิด
+          </span>
+        </button>
+      </div>
+
+      <!-- Audio Recommendation Hint -->
+      <div
+        id="gateAudioHint"
+        class="relative z-10 text-[11px] leading-relaxed opacity-80 px-2"
+        style="color:var(--lg-text-secondary);"
+      >
+        แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด
+      </div>
+
+      <!-- Footer Row: Visitor Counter, Skip to Portals & Build Tag -->
+      <div
+        class="relative z-10 w-full flex items-center justify-between gap-2 pt-3 border-t border-white/30 font-mono-clean text-[10.5px]"
+        style="color:var(--lg-text-secondary);"
+      >
+        <div id="gateVisitorWrap" class="inline-flex items-center gap-1.5">
+          <span>ผู้เข้าชมสะสม:</span>
+          <strong id="gateVisitorCount" style="color:var(--lg-text-primary);">...</strong>
+        </div>
+
+        <div class="inline-flex items-center gap-3">
+          <button
+            id="btnGateSkip"
+            type="button"
+            class="text-[11px] font-semibold text-sky-500 hover:underline bg-transparent border-0 px-2.5 py-1.5 -mr-1 cursor-pointer"
+          >
+            ข้าม →
+          </button>
+          <span id="gateBuildTag">เวอร์ชัน 20:58</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. IN-CINEMA TELEMETRY & QUICK CONTROLS HUD -->
+  <header
+    id="cinemaHud"
+    class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 pointer-events-none"
+  >
+    <!-- Left Readouts: FPS (Click for GPU HUD), Active Layer/Lens & Altitude -->
+    <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+      <button
+        id="fpsReadout"
+        type="button"
+        class="px-2.5 py-1 rounded-full bg-slate-950/55 border border-white/15 text-emerald-300 font-mono-clean text-[10px] tracking-wider hover:bg-slate-900/80 transition cursor-pointer"
+        title="กดเพื่อเปิด/ปิดหน้าต่างข้อมูลประสิทธิภาพ (คีย์ P)"
+      >
+        60 FPS
+      </button>
+      <span
+        id="lensReadout"
+        class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-slate-950/50 border border-white/15 text-sky-200 text-[10.5px] tracking-wide"
+      >
+        ปฐมบทปี 1989
+      </span>
+      <span
+        id="altReadout"
+        class="hidden md:inline-flex px-2.5 py-1 rounded-full bg-slate-950/50 border border-white/15 text-slate-200 text-[10.5px] tracking-wide"
+      >
+        ยอดเขาเอเวอเรสต์ 8.8 กม.
+      </span>
+    </div>
+
+    <!-- Right Controls: Audio, CC, Quality, Fullscreen, Replay & Skip -->
+    <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <button
+        id="btnToggleAudio"
+        type="button"
+        class="w-8 h-8 rounded-full bg-slate-950/55 border border-white/15 text-white text-xs flex items-center justify-center hover:bg-slate-900/80 transition"
+        title="เปิด/ปิดเสียง (M)"
+      >
+        🔊
+      </button>
+      <button
+        id="btnToggleSubtitles"
+        type="button"
+        class="h-8 px-2.5 rounded-full bg-slate-950/55 border border-white/15 text-white text-[10.5px] font-semibold hover:bg-slate-900/80 transition"
+        title="เปิด/ปิดคำบรรยาย"
+      >
+        บรรยาย
+      </button>
+      <button
+        id="btnToggleQuality"
+        type="button"
+        class="hidden sm:inline-flex items-center h-8 px-2.5 rounded-full bg-slate-950/55 border border-white/15 text-sky-300 text-[10.5px] font-semibold hover:bg-slate-900/80 transition"
+        title="สลับระดับคุณภาพกราฟิก"
+      >
+        สูงสุด
+      </button>
       <!-- Tactile 3-Stop Locked Quality Glass Slider (ECO / HIGH / ULTRA) -->
       <div class="relative z-10 w-full space-y-2 pt-1 px-1">
         <div
@@ -1349,7 +1524,7 @@
     class="hidden fixed bottom-4 left-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-3.5 bg-slate-950/85 border border-sky-400/30 text-slate-100 font-mono-clean text-[10.5px] space-y-1.5 shadow-2xl"
   >
     <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-      <span class="text-sky-300 font-semibold tracking-wider uppercase">WEBGPU PERF HUD</span>
+      <span id="gpuPerfHudTitle" class="text-sky-300 font-semibold tracking-wider">ข้อมูลประสิทธิภาพกราฟิก</span>
       <button
         id="btnClosePerfHud"
         type="button"
@@ -1358,17 +1533,17 @@
         ✕
       </button>
     </div>
-    <div id="gpuPerfHudBody" class="space-y-1 leading-relaxed">Initializing telemetry...</div>
+    <div id="gpuPerfHudBody" class="space-y-1 leading-relaxed">กำลังโหลดข้อมูลระบบ...</div>
   </aside>
 
   <!-- 11. INLINE TOAST & FATAL PRE-BOOT ERROR BOUNDARY -->
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:57) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:58) -->
   <script>
     (function () {
-      var CACHE_VER = '20261231-1045';
+      var CACHE_VER = '20261231-1055';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1378,7 +1553,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:57';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:58';
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERR_SHOWN = false;
@@ -1488,7 +1663,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:57 | pre-boot error] ' +
+            '[BUILD 20:58 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1498,13 +1673,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:57 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:58 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:57 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:58 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1513,7 +1688,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED && !window.__COERJ_BOOT_ERR_SHOWN) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:57 | watchdog] ' +
+            '[BUILD 20:58 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1529,7 +1704,7 @@
       } catch (err) {
         if (!window.__COERJ_MAIN_BOOTED && typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:57 | import:main] ' + ((err && err.message) || String(err))
+            '[BUILD 20:58 | import:main] ' + ((err && err.message) || String(err))
           );
         }
       }
