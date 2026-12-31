@@ -6,12 +6,11 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:68 (?v=20261231-2120 — Realistic NASA Optical Coverglass
- *           Solar Array Specular Reflection)
+ * Build   : BUILD 20:69 (?v=20261231-2140 — True NASA Orbital Realism Overhaul)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:68';
+const BUILD_TAG = 'BUILD 20:69';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +20,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2120${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-2140${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -113,7 +112,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:68',
+    buildLabel: 'เวอร์ชัน 20:69',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
