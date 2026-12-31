@@ -261,11 +261,11 @@ function createTurbulentVaporWispTex(seedVal = 1.7) {
       const dens =
         Math.max(0.0, Math.min(1.0, (baseMask * (0.45 + fbm1 * 0.72) - 0.20) / 0.72)) * edgeSafe;
 
-    // Rigid torus phase rings disabled so the 1,550 nm photonic head stays pure silky plasma
-    for (let r = 0; r < phaseRings.length; r++) {
-      const pr = phaseRings[r];
-      pr.mesh.visible = false;
-      pr.mat.opacity = 0.0;
+      const idx = (py * size + px) * 4;
+      d[idx] = 242;
+      d[idx + 1] = 248;
+      d[idx + 2] = 255;
+      d[idx + 3] = Math.round(dens * 255);
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -784,6 +784,7 @@ export function createAeroDrone({ scene, state = null }) {
       depthWrite: false
     });
     const rMesh = new THREE.Mesh(ringGeo, rMat);
+    rMesh.visible = false;
     rMesh.renderOrder = 4;
     droneRig.add(rMesh);
     phaseRings.push({ mesh: rMesh, mat: rMat, phase: r / 5 });
@@ -1001,16 +1002,11 @@ export function createAeroDrone({ scene, state = null }) {
     noseHaloMat.opacity = p * (0.38 + fm * 0.24) * pulse;
     noseHalo.scale.setScalar((0.86 + fm * 0.85 + am * 0.24) * pulse);
 
-    // Precision Compact Optical Phase Rings (never obscure Clear Glass Layer Titles!)
+    // Rigid torus phase rings disabled so the 1,550 nm photonic head stays pure silky plasma
     for (let r = 0; r < phaseRings.length; r++) {
       const pr = phaseRings[r];
-      const u = (pr.phase + t * 1.85) % 1.0;
-      pr.mesh.position.set(0, 0, 0.30 - u * 6.4);
-      pr.mesh.rotation.z = t * (r % 2 === 0 ? 3.5 : -3.5) + r;
-      const sc = 0.26 + u * (0.64 + fm * 0.50);
-      pr.mesh.scale.setScalar(sc);
-      pr.mat.color.copy(tmpPrimaryCol);
-      pr.mat.opacity = p * Math.sin(u * Math.PI) * (0.28 + fm * 0.18);
+      pr.mesh.visible = false;
+      pr.mat.opacity = 0.0;
     }
 
     // Tight Helical Photon Sparks (ignite into hot amber embers during Mesosphere!)
