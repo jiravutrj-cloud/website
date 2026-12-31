@@ -276,145 +276,506 @@ function createAnamorphicFlareTex() {
   return tex;
 }
 
-function createVolumetricCumulusTex(size = 256) {
-  const cv = document.createElement('canvas');
-  cv.width = size;
-  cv.height = size;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(size, size);
-  const d = img.data;
-  for (let y = 0; y < size; y++) {
-    const v = y / size;
-    for (let x = 0; x < size; x++) {
-      const u = x / size;
-      const n1 = fbm2D(u * 8.0, v * 8.0, 4);
-      const n2 = fbm2D(u * 18.0 + 4.2, v * 18.0 - 2.7, 3);
-      const idx = (y * size + x) * 4;
-      d[idx] = Math.round(clamp01(n1) * 255);
-      d[idx + 1] = Math.round(clamp01(n2) * 255);
-      d[idx + 2] = Math.round(clamp01(n1 * 0.62 + n2 * 0.38) * 255);
-      d[idx + 3] = 255;
+/**
+ * Generates High-Definition NASA Triple-Junction Aerospace Photovoltaic Maps
+ * (1024px HIGH/ULTRA, 512px ECO) matching Space Data Center's micro-detail:
+ *   • Albedo    : Deep sapphire-indigo silicon wafers with chamfered corners,
+ *                 fine silver collector grids, dual busbars, gold Kapton tabs &
+ *                 anodized aluminum sub-panel hinge ribs
+ *   • Roughness : Glossy AR-coated coverglass cells vs matte composite seams
+ *   • Bump      : Recessed cell channels, raised frame rails & micro-busbars
+ */
+function createNasaSolarCellMaps(isEco = false) {
+  const size = isEco ? 512 : 1024;
+
+  const albCv = document.createElement('canvas');
+  albCv.width = size;
+  albCv.height = size;
+  const aCtx = albCv.getContext('2d');
+
+  const rghCv = document.createElement('canvas');
+  rghCv.width = size;
+  rghCv.height = size;
+  const rCtx = rghCv.getContext('2d');
+
+  const bmpCv = document.createElement('canvas');
+  bmpCv.width = size;
+  bmpCv.height = size;
+  const bCtx = bmpCv.getContext('2d');
+
+  // 1. Dark aerospace carbon-composite backing substrate
+  aCtx.fillStyle = '#070d1c';
+  aCtx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = 'rgb(196,196,196)';
+  rCtx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = 'rgb(36,36,36)';
+  bCtx.fillRect(0, 0, size, size);
+
+  // 2. Sub-panel modular array layout (2 columns x 4 rows of hinged banks)
+  const bankCols = 2;
+  const bankRows = 4;
+  const framePad = Math.max(4, Math.round(size * 0.012));
+  const bankW = size / bankCols;
+  const bankH = size / bankRows;
+
+  // Draw crisp brushed-titanium / anodized structural ribs separating sub-panels
+  aCtx.strokeStyle = '#475975';
+  aCtx.lineWidth = Math.max(3, Math.round(size * 0.008));
+  rCtx.strokeStyle = 'rgb(112,112,112)';
+  rCtx.lineWidth = aCtx.lineWidth;
+  bCtx.strokeStyle = 'rgb(240,240,240)';
+  bCtx.lineWidth = aCtx.lineWidth;
+
+  for (let c = 0; c <= bankCols; c++) {
+    const x = Math.round(c * bankW);
+    aCtx.beginPath();
+    aCtx.moveTo(x, 0);
+    aCtx.lineTo(x, size);
+    aCtx.stroke();
+    rCtx.beginPath();
+    rCtx.moveTo(x, 0);
+    rCtx.lineTo(x, size);
+    rCtx.stroke();
+    bCtx.beginPath();
+    bCtx.moveTo(x, 0);
+    bCtx.lineTo(x, size);
+    bCtx.stroke();
+  }
+  for (let r = 0; r <= bankRows; r++) {
+    const y = Math.round(r * bankH);
+    aCtx.beginPath();
+    aCtx.moveTo(0, y);
+    aCtx.lineTo(size, y);
+    aCtx.stroke();
+    rCtx.beginPath();
+    rCtx.moveTo(0, y);
+    rCtx.lineTo(size, y);
+    rCtx.stroke();
+    bCtx.beginPath();
+    bCtx.moveTo(0, y);
+    bCtx.lineTo(size, y);
+    bCtx.stroke();
+  }
+
+  // 3. Populate each sub-panel with crisp space-grade photovoltaic cells
+  const cellsPerBankX = 6;
+  const cellsPerBankY = 4;
+  const cellGap = Math.max(1.5, size * 0.0032);
+  const fineLineW = Math.max(0.7, size / 1024);
+
+  for (let br = 0; br < bankRows; br++) {
+    for (let bc = 0; bc < bankCols; bc++) {
+      const bx = bc * bankW + framePad;
+      const by = br * bankH + framePad;
+      const bw = bankW - framePad * 2;
+      const bh = bankH - framePad * 2;
+      const cw = bw / cellsPerBankX;
+      const ch = bh / cellsPerBankY;
+
+      for (let cy = 0; cy < cellsPerBankY; cy++) {
+        for (let cx = 0; cx < cellsPerBankX; cx++) {
+          const x0 = bx + cx * cw + cellGap * 0.5;
+          const y0 = by + cy * ch + cellGap * 0.5;
+          const w = cw - cellGap;
+          const h = ch - cellGap;
+          const cut = Math.min(w, h) * 0.14;
+
+          // Subtle per-cell crystalline silicon sheen variation (authentic GaAs look)
+          const seed = hash2D(bc * 13 + cx + 1.7, br * 19 + cy + 3.1);
+          const rCol = Math.round(11 + seed * 11);
+          const gCol = Math.round(28 + seed * 20);
+          const bCol = Math.round(74 + seed * 36);
+
+          const traceWafer = (ctx) => {
+            ctx.beginPath();
+            ctx.moveTo(x0 + cut, y0);
+            ctx.lineTo(x0 + w - cut, y0);
+            ctx.lineTo(x0 + w, y0 + cut);
+            ctx.lineTo(x0 + w, y0 + h - cut);
+            ctx.lineTo(x0 + w - cut, y0 + h);
+            ctx.lineTo(x0 + cut, y0 + h);
+            ctx.lineTo(x0, y0 + h - cut);
+            ctx.lineTo(x0, y0 + cut);
+            ctx.closePath();
+          };
+
+          // Wafer Albedo with slight diagonal AR-coating gradient
+          const grad = aCtx.createLinearGradient(x0, y0, x0 + w, y0 + h);
+          grad.addColorStop(0.0, `rgb(${rCol + 5},${gCol + 12},${bCol + 22})`);
+          grad.addColorStop(0.5, `rgb(${rCol},${gCol},${bCol})`);
+          grad.addColorStop(1.0, `rgb(${Math.max(4, rCol - 4)},${Math.max(12, gCol - 6)},${Math.max(36, bCol - 14)})`);
+          traceWafer(aCtx);
+          aCtx.fillStyle = grad;
+          aCtx.fill();
+
+          // Glossy AR-glass roughness (low value -> crisp sunlight & Earthshine glints)
+          const rByte = Math.round(34 + seed * 18);
+          traceWafer(rCtx);
+          rCtx.fillStyle = `rgb(${rByte},${rByte},${rByte})`;
+          rCtx.fill();
+
+          // Elevated glass wafer in bump map
+          traceWafer(bCtx);
+          bCtx.fillStyle = 'rgb(184,184,184)';
+          bCtx.fill();
+
+          // Fine horizontal silver collector grid fingers
+          aCtx.strokeStyle = 'rgba(186, 214, 248, 0.28)';
+          aCtx.lineWidth = fineLineW * 0.85;
+          bCtx.strokeStyle = 'rgb(206,206,206)';
+          bCtx.lineWidth = fineLineW;
+          const fingerCount = 5;
+          for (let f = 1; f <= fingerCount; f++) {
+            const fy = y0 + (h * f) / (fingerCount + 1);
+            aCtx.beginPath();
+            aCtx.moveTo(x0 + 1.5, fy);
+            aCtx.lineTo(x0 + w - 1.5, fy);
+            aCtx.stroke();
+            bCtx.beginPath();
+            bCtx.moveTo(x0 + 1.5, fy);
+            bCtx.lineTo(x0 + w - 1.5, fy);
+            bCtx.stroke();
+          }
+
+          // Dual crisp vertical silver busbars running across every silicon cell
+          aCtx.fillStyle = 'rgba(218, 232, 248, 0.72)';
+          rCtx.fillStyle = 'rgb(74,74,74)';
+          bCtx.fillStyle = 'rgb(224,224,224)';
+          const barW = Math.max(1.0, w * 0.032);
+          [0.27, 0.73].forEach((fx) => {
+            const bxLine = x0 + w * fx - barW * 0.5;
+            aCtx.fillRect(bxLine, y0, barW, h);
+            rCtx.fillRect(bxLine, y0, barW, h);
+            bCtx.fillRect(bxLine, y0, barW, h);
+          });
+
+          // Tiny silver-gold corner interconnect tabs (signature space-grade GaAs cell detail)
+          const tabSz = Math.max(1.4, cut * 0.52);
+          aCtx.fillStyle = seed > 0.55 ? '#d8b46c' : '#cbd8e8';
+          aCtx.fillRect(x0 + w - tabSz * 0.9, y0 + 0.5, tabSz * 0.85, tabSz * 0.85);
+          aCtx.fillRect(x0 + 0.5, y0 + h - tabSz * 0.9, tabSz * 0.85, tabSz * 0.85);
+        }
+      }
+
+      // Gold Kapton mechanical hinge clips along the sub-panel rail
+      const clipW = Math.max(4, Math.round(size * 0.011));
+      const clipH = Math.max(3, Math.round(size * 0.006));
+      aCtx.fillStyle = '#d4a34f';
+      rCtx.fillStyle = 'rgb(66,66,66)';
+      bCtx.fillStyle = 'rgb(252,252,252)';
+      [0.25, 0.75].forEach((frac) => {
+        const cxPos = Math.round(bc * bankW + bankW * frac - clipW * 0.5);
+        const cyPos = Math.round(br * bankH - clipH * 0.5);
+        aCtx.fillRect(cxPos, Math.max(0, cyPos), clipW, clipH);
+        rCtx.fillRect(cxPos, Math.max(0, cyPos), clipW, clipH);
+        bCtx.fillRect(cxPos, Math.max(0, cyPos), clipW, clipH);
+      });
     }
   }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.NoColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
 
-function createCloudBillowSpriteTex() {
-  const s = 128;
-  const cv = document.createElement('canvas');
-  cv.width = s;
-  cv.height = s;
-  const ctx = cv.getContext('2d');
-  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-  g.addColorStop(0.0, 'rgba(255,255,255,0.92)');
-  g.addColorStop(0.52, 'rgba(218,236,255,0.48)');
-  g.addColorStop(1.0, 'rgba(218,236,255,0.0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, s, s);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  const albedoTex = new THREE.CanvasTexture(albCv);
+  albedoTex.colorSpace = THREE.SRGBColorSpace;
+  albedoTex.wrapS = THREE.RepeatWrapping;
+  albedoTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(albedoTex, isEco);
+
+  const roughnessTex = new THREE.CanvasTexture(rghCv);
+  roughnessTex.colorSpace = THREE.NoColorSpace;
+  roughnessTex.wrapS = THREE.RepeatWrapping;
+  roughnessTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(roughnessTex, isEco);
+
+  const bumpTex = new THREE.CanvasTexture(bmpCv);
+  bumpTex.colorSpace = THREE.NoColorSpace;
+  bumpTex.wrapS = THREE.RepeatWrapping;
+  bumpTex.wrapT = THREE.RepeatWrapping;
+  configureSharpPlanetaryTexture(bumpTex, isEco);
+
+  return {
+    albedoTex,
+    roughnessTex,
+    bumpTex,
+    dispose() {
+      albedoTex.dispose();
+      roughnessTex.dispose();
+      bumpTex.dispose();
+    }
+  };
 }
 
 /**
- * Generates a soft feathered ice-white nitrogen plume texture for NASA SAFER
- * Cold-Gas Micro-RCS attitude thrusters (bottom = nozzle throat, top = vacuum fade).
+ * Upgrades BOTH the outer blue solar panels AND the flat grey middle panels of
+ * NASA's TDRS (D) GLB into razor-sharp, Space Data Center-grade photovoltaic arrays
+ * with clean planar world-scaled UVs while leaving dishes & central bus untouched.
  */
-function createColdGasPlumeTex() {
-  const w = 64;
-  const h = 128;
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, w, h);
+function upgradeTdrsSolarPanels(wrapper, clone, solarMaps) {
+  if (!wrapper || !clone || !solarMaps) return;
+  wrapper.updateMatrixWorld(true);
 
-  // Axial vacuum expansion falloff (bright near nozzle throat at bottom, feathering to 0 at top)
-  const vGrad = ctx.createLinearGradient(0, h, 0, 0);
-  vGrad.addColorStop(0.00, 'rgba(235, 248, 255, 0.00)');
-  vGrad.addColorStop(0.07, 'rgba(255, 255, 255, 0.92)');
-  vGrad.addColorStop(0.28, 'rgba(224, 242, 254, 0.56)');
-  vGrad.addColorStop(0.64, 'rgba(186, 230, 253, 0.16)');
-  vGrad.addColorStop(1.00, 'rgba(186, 230, 253, 0.00)');
-  ctx.fillStyle = vGrad;
-  ctx.fillRect(0, 0, w, h);
+  const fullBox = new THREE.Box3().setFromObject(clone);
+  const fullSize = new THREE.Vector3();
+  fullBox.getSize(fullSize);
 
-  // Subtle translucent vapor streaks along the expanding gas cone
-  ctx.globalCompositeOperation = 'destination-in';
-  const hGrad = ctx.createLinearGradient(0, 0, w, 0);
-  hGrad.addColorStop(0.00, 'rgba(255,255,255,0.68)');
-  hGrad.addColorStop(0.25, 'rgba(255,255,255,1.00)');
-  hGrad.addColorStop(0.50, 'rgba(255,255,255,0.82)');
-  hGrad.addColorStop(0.75, 'rgba(255,255,255,1.00)');
-  hGrad.addColorStop(1.00, 'rgba(255,255,255,0.68)');
-  ctx.fillStyle = hGrad;
-  ctx.fillRect(0, 0, w, h);
+  // Longest axis of normalized TDRS (~22m) is the deployed solar wingspan
+  const wingAxis =
+    fullSize.x >= fullSize.y && fullSize.x >= fullSize.z
+      ? 0
+      : fullSize.y >= fullSize.z
+        ? 1
+        : 2;
+  const otherA = (wingAxis + 1) % 3;
+  const otherB = (wingAxis + 2) % 3;
+  const halfSpan = Math.max(1.0, fullSize.getComponent(wingAxis) * 0.5);
 
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.needsUpdate = true;
-  return tex;
-}
+  const solarMat = new THREE.MeshStandardMaterial({
+    name: 'tdrs_nasa_hd_solar_array',
+    color: 0xffffff,
+    map: solarMaps.albedoTex,
+    roughnessMap: solarMaps.roughnessTex,
+    bumpMap: solarMaps.bumpTex,
+    bumpScale: 0.045,
+    roughness: 0.86,
+    metalness: 0.56,
+    emissive: 0x0a1c3f,
+    emissiveIntensity: 0.14,
+    envMapIntensity: 1.85,
+    side: THREE.DoubleSide
+  });
 
-function createAlpineSnowTexture(size = 256) {
-  const s = Math.max(64, size | 0);
-  const cv = document.createElement('canvas');
-  cv.width = s;
-  cv.height = s;
-  const ctx = cv.getContext('2d');
-  const img = ctx.createImageData(s, s);
-  const d = img.data;
-  for (let y = 0; y < s; y++) {
-    const v = y / s;
-    for (let x = 0; x < s; x++) {
-      const u = x / s;
-      const n1 = fbm2D(u * 10.0, v * 10.0, 3);
-      const n2 = noise2D(u * 28.0 + 3.1, v * 28.0 - 1.9);
-      const gVal = clamp01(0.86 + n1 * 0.10 + (n2 - 0.5) * 0.08);
-      const idx = (y * s + x) * 4;
-      d[idx] = Math.round(gVal * 246);
-      d[idx + 1] = Math.round(gVal * 250);
-      d[idx + 2] = Math.round(Math.min(255, gVal * 258));
-      d[idx + 3] = 255;
+  const solarNameRe = /solar|panel|array|pv|cell|wing|blanket/i;
+  const excludeNameRe = /dish|antenna|reflector|horn|gimbal|foil|bus|cylinder|cone|sphere/i;
+
+  const invWrapper = new THREE.Matrix4().copy(wrapper.matrixWorld).invert();
+  const toWrapMat = new THREE.Matrix4();
+  const vScratch = new THREE.Vector3();
+
+  function projectWingPlanarUvs(geo, meshToWrapMat, indexSubset = null) {
+    const pos = geo.attributes && geo.attributes.position;
+    if (!pos || pos.count < 3) return;
+
+    let uvAttr = geo.attributes.uv;
+    if (!uvAttr || uvAttr.count !== pos.count) {
+      uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+      geo.setAttribute('uv', uvAttr);
+    }
+
+    let minA = Infinity;
+    let maxA = -Infinity;
+    let minB = Infinity;
+    let maxB = -Infinity;
+    const visit = (vi) => {
+      vScratch.fromBufferAttribute(pos, vi).applyMatrix4(meshToWrapMat);
+      const ca = vScratch.getComponent(otherA);
+      const cb = vScratch.getComponent(otherB);
+      if (ca < minA) minA = ca;
+      if (ca > maxA) maxA = ca;
+      if (cb < minB) minB = cb;
+      if (cb > maxB) maxB = cb;
+    };
+
+    if (indexSubset) {
+      for (let i = 0; i < indexSubset.length; i++) visit(indexSubset[i]);
+    } else {
+      for (let i = 0; i < pos.count; i++) visit(i);
+    }
+
+    const chordAxis = maxA - minA >= maxB - minB ? otherA : otherB;
+    const uvScale = 0.48; // Crisp high-density module scale along wing & chord
+
+    const writeUv = (vi) => {
+      vScratch.fromBufferAttribute(pos, vi).applyMatrix4(meshToWrapMat);
+      uvAttr.setXY(
+        vi,
+        vScratch.getComponent(wingAxis) * uvScale,
+        vScratch.getComponent(chordAxis) * uvScale
+      );
+    };
+
+    if (indexSubset) {
+      for (let i = 0; i < indexSubset.length; i++) writeUv(indexSubset[i]);
+    } else {
+      for (let i = 0; i < pos.count; i++) writeUv(i);
+    }
+    uvAttr.needsUpdate = true;
+  }
+
+  function isFlatWingBounds(box, nameBlob) {
+    const sz = new THREE.Vector3();
+    const ctr = new THREE.Vector3();
+    box.getSize(sz);
+    box.getCenter(ctr);
+
+    const dims = [sz.x, sz.y, sz.z].sort((a, b) => a - b);
+    const dMin = dims[0];
+    const dMid = dims[1];
+    const dMax = dims[2];
+
+    if (dMax < 0.65 || dMid < 0.36) return false;
+    if (excludeNameRe.test(nameBlob)) return false;
+
+    const wMin = box.min.getComponent(wingAxis);
+    const wMax = box.max.getComponent(wingAxis);
+    const wingCenterAbs = Math.abs(ctr.getComponent(wingAxis));
+    const wingExtentAbs = Math.max(Math.abs(wMin), Math.abs(wMax));
+    const perpCenter = Math.hypot(ctr.getComponent(otherA), ctr.getComponent(otherB));
+
+    const isFlatPanel = dMin <= 0.72 && dMin <= dMax * 0.22;
+    const isInWingCorridor =
+      perpCenter <= 2.45 &&
+      dMid <= 3.8 &&
+      (wingCenterAbs >= halfSpan * 0.20 || wingExtentAbs >= halfSpan * 0.46);
+
+    if (!isFlatPanel || !isInWingCorridor) return false;
+    return solarNameRe.test(nameBlob) || isInWingCorridor;
+  }
+
+  let upgradedCount = 0;
+  const meshBox = new THREE.Box3();
+  const groupBox = new THREE.Box3();
+
+  clone.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.material) return;
+    toWrapMat.multiplyMatrices(invWrapper, o.matrixWorld);
+
+    const pos = o.geometry.attributes && o.geometry.attributes.position;
+    if (!pos || pos.count < 3) return;
+
+    if (
+      Array.isArray(o.material) &&
+      Array.isArray(o.geometry.groups) &&
+      o.geometry.groups.length > 0
+    ) {
+      let clonedGeo = null;
+      const newMats = o.material.slice();
+      let meshModified = false;
+      const idxAttr = o.geometry.index;
+
+      for (let gIdx = 0; gIdx < o.geometry.groups.length; gIdx++) {
+        const grp = o.geometry.groups[gIdx];
+        const mIdx = grp.materialIndex;
+        const m = newMats[mIdx];
+        if (!m) continue;
+
+        groupBox.makeEmpty();
+        const usedIndices = [];
+        const start = grp.start;
+        const end = start + grp.count;
+        for (let k = start; k < end; k++) {
+          const vi = idxAttr ? idxAttr.getX(k) : k;
+          usedIndices.push(vi);
+          vScratch.fromBufferAttribute(pos, vi).applyMatrix4(toWrapMat);
+          groupBox.expandByPoint(vScratch);
+        }
+
+        const nameBlob = `${o.name || ''} ${m.name || ''}`;
+        if (isFlatWingBounds(groupBox, nameBlob)) {
+          if (!clonedGeo) clonedGeo = o.geometry.clone();
+          projectWingPlanarUvs(clonedGeo, toWrapMat, usedIndices);
+          newMats[mIdx] = solarMat;
+          meshModified = true;
+          upgradedCount++;
+        }
+      }
+
+      if (meshModified) {
+        o.geometry = clonedGeo;
+        o.material = newMats;
+      }
+    } else {
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      meshBox.makeEmpty();
+      for (let i = 0; i < pos.count; i++) {
+        vScratch.fromBufferAttribute(pos, i).applyMatrix4(toWrapMat);
+        meshBox.expandByPoint(vScratch);
+      }
+      const nameBlob = `${o.name || ''} ${(m && m.name) || ''}`;
+      if (isFlatWingBounds(meshBox, nameBlob)) {
+        const clonedGeo = o.geometry.clone();
+        projectWingPlanarUvs(clonedGeo, toWrapMat, null);
+        o.geometry = clonedGeo;
+        o.material = solarMat;
+        upgradedCount++;
+      }
+    }
+  });
+
+  // Fallback for single-mesh/single-material merged TDRS GLB:
+  // Extracts flat solar-wing triangles (both outer & grey middle bays) onto a crisp HD overlay
+  if (upgradedCount === 0) {
+    const ovPositions = [];
+    const ovNormals = [];
+    const ovUvs = [];
+    const tv0 = new THREE.Vector3();
+    const tv1 = new THREE.Vector3();
+    const tv2 = new THREE.Vector3();
+    const e1 = new THREE.Vector3();
+    const e2 = new THREE.Vector3();
+    const fNorm = new THREE.Vector3();
+
+    clone.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      const pos = o.geometry.attributes && o.geometry.attributes.position;
+      if (!pos || pos.count < 3) return;
+      toWrapMat.multiplyMatrices(invWrapper, o.matrixWorld);
+      const idxAttr = o.geometry.index;
+      const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(pos.count / 3);
+
+      for (let t = 0; t < triCount; t++) {
+        const i0 = idxAttr ? idxAttr.getX(t * 3) : t * 3;
+        const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : t * 3 + 2;
+
+        tv0.fromBufferAttribute(pos, i0).applyMatrix4(toWrapMat);
+        tv1.fromBufferAttribute(pos, i1).applyMatrix4(toWrapMat);
+        tv2.fromBufferAttribute(pos, i2).applyMatrix4(toWrapMat);
+
+        vScratch.set(
+          (tv0.x + tv1.x + tv2.x) / 3.0,
+          (tv0.y + tv1.y + tv2.y) / 3.0,
+          (tv0.z + tv1.z + tv2.z) / 3.0
+        );
+
+        const wAbs = Math.abs(vScratch.getComponent(wingAxis));
+        const perp = Math.hypot(vScratch.getComponent(otherA), vScratch.getComponent(otherB));
+        if (wAbs < halfSpan * 0.24 || perp > 2.2) continue;
+
+        e1.subVectors(tv1, tv0);
+        e2.subVectors(tv2, tv0);
+        fNorm.crossVectors(e1, e2);
+        const area2 = fNorm.length();
+        if (area2 < 0.002) continue;
+        fNorm.divideScalar(area2);
+
+        if (Math.abs(fNorm.getComponent(wingAxis)) > 0.35) continue;
+
+        const chordAxis =
+          Math.abs(fNorm.getComponent(otherA)) < Math.abs(fNorm.getComponent(otherB))
+            ? otherA
+            : otherB;
+
+        const verts = [tv0, tv1, tv2];
+        for (let k = 0; k < 3; k++) {
+          const vt = verts[k];
+          ovPositions.push(
+            vt.x + fNorm.x * 0.014,
+            vt.y + fNorm.y * 0.014,
+            vt.z + fNorm.z * 0.014
+          );
+          ovNormals.push(fNorm.x, fNorm.y, fNorm.z);
+          ovUvs.push(vt.getComponent(wingAxis) * 0.48, vt.getComponent(chordAxis) * 0.48);
+        }
+      }
+    });
+
+    if (ovPositions.length >= 9) {
+      const ovGeo = new THREE.BufferGeometry();
+      ovGeo.setAttribute('position', new THREE.Float32BufferAttribute(ovPositions, 3));
+      ovGeo.setAttribute('normal', new THREE.Float32BufferAttribute(ovNormals, 3));
+      ovGeo.setAttribute('uv', new THREE.Float32BufferAttribute(ovUvs, 2));
+      const ovMesh = new THREE.Mesh(ovGeo, solarMat);
+      wrapper.add(ovMesh);
     }
   }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
-
-/**
- * Generates a soft radial alpha mask for zero-cost projected alpine snow shadows
- * and contact ambient occlusion (preserves locked 60 FPS on mobile smartphones).
- */
-function createSoftGroundShadowTex(size = 256) {
-  const cv = document.createElement('canvas');
-  cv.width = size;
-  cv.height = size;
-  const ctx = cv.getContext('2d');
-  const c = size * 0.5;
-  const g = ctx.createRadialGradient(c, c, size * 0.04, c, c, size * 0.48);
-  g.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
-  g.addColorStop(0.36, 'rgba(255, 255, 255, 0.72)');
-  g.addColorStop(0.70, 'rgba(255, 255, 255, 0.24)');
-  g.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
 }
 
 // ============================================================================
@@ -3142,6 +3503,7 @@ export function createSpaceDataCenter({
   const coldGasPlumeTex = createColdGasPlumeTex();
   const alpineSnowTex = createAlpineSnowTexture(isEco ? 128 : isMobile ? 192 : 256);
   const groundShadowTex = createSoftGroundShadowTex(isEco ? 128 : 256);
+  const tdrsSolarMaps = createNasaSolarCellMaps(isEco);
   const snowMats = createSharedSnowMaterials(alpineSnowTex);
 
   // Root Groups
@@ -3646,6 +4008,7 @@ export function createSpaceDataCenter({
     stripGroundPlane = false,
     stripMergedGroundTris = false,
     isAstronaut = false,
+    upgradeTdrsSolar = false,
     minEnvIntensity = 0.0,
     applySnow = false,
     snowAmount = 0.12,
@@ -3885,6 +4248,14 @@ export function createSpaceDataCenter({
         wrapper.add(glbSnowCap);
       } catch (err) {
         console.warn('[spaceDataCenter] GLB snow skirt notice:', err);
+      }
+    }
+
+    if (upgradeTdrsSolar) {
+      try {
+        upgradeTdrsSolarPanels(wrapper, clone, tdrsSolarMaps);
+      } catch (err) {
+        console.warn('[spaceDataCenter] TDRS HD solar upgrade notice:', err);
       }
     }
 
@@ -4219,7 +4590,8 @@ export function createSpaceDataCenter({
               targetSize: Number(assetCfg.gatewaySize) || 22.0,
               rotX: typeof assetCfg.gatewayRotX === 'number' ? assetCfg.gatewayRotX : 2.55,
               rotY: typeof assetCfg.gatewayRotY === 'number' ? assetCfg.gatewayRotY : 0.0,
-              minEnvIntensity: 1.15
+              minEnvIntensity: 1.15,
+              upgradeTdrsSolar: true
             })
           )
         );
@@ -4590,6 +4962,7 @@ export function createSpaceDataCenter({
       coldGasPlumeTex.dispose();
       alpineSnowTex.dispose();
       groundShadowTex.dispose();
+      tdrsSolarMaps.dispose();
       snowMats.dispose();
       procEarthMaps.albedoTex.dispose();
       procEarthMaps.maskTex.dispose();
