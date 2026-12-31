@@ -6,14 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:58 (?v=20261231-1055 — Full Strict TH/EN Localization
- *           Keeping Universal GO Button, 3-Stop Locked Smooth Quality Slider,
- *           Dual-Layer YouTube-Style Screen Wake Lock, 1989 Golden-Hour Backlit
- *           Prologue, 52s FSO/OISL/GOES-R Flyby & 360° Diamond Heart Portals!)
+ * Build   : BUILD 20:60 (?v=20261231-1145 — Syncs Cache Buster for Fixed
+ *           Act 2A/2B/2C Single-Sentence Narration Preventing Gemini TTS
+ *           Tail-Looping on AI Skill Lab & Annual Conference!)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:59';
+const BUILD_TAG = 'BUILD 20:60';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -23,6 +22,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
+const MODULE_CACHE_VER = `?v=20261231-1145${_urlModuleBust}`;
 const MODULE_CACHE_VER = `?v=20261231-1115${_urlModuleBust}`;
 
 // ============================================================================
@@ -115,7 +115,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:59',
+    buildLabel: 'เวอร์ชัน 20:60',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
