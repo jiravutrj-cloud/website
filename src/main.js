@@ -752,7 +752,8 @@ async function bootOrganCloudEngine() {
   function syncAudioAndCcUI() {
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
     if (dom.btnToggleAudio) {
-      dom.btnToggleAudio.textContent = state.audioOn ? '🔊' : '🔇';
+      if (dom.iconAudioOn) dom.iconAudioOn.classList.toggle('hidden', !state.audioOn);
+      if (dom.iconAudioOff) dom.iconAudioOff.classList.toggle('hidden', state.audioOn);
     }
     if (dom.gateWaveBars) {
       dom.gateWaveBars.classList.toggle('wave-muted', !state.audioOn);
