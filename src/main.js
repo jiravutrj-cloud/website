@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:63 (?v=20261231-1540 — VSync-Aware Thermal DRS Recovery &
- *           Upgraded WebGPU Adapter Limits / Apple Silicon Detection!)
+ * Build   : BUILD 20:64 (?v=20261231-1555 — Zero-Stutter Full WebGPU/Metal
+ *           Pipeline Warm-Up for OISL Lasers, Astronaut & 3D Raymarching Comet!)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:63';
+const BUILD_TAG = 'BUILD 20:64';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1540${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-1555${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -113,7 +113,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:63',
+    buildLabel: 'เวอร์ชัน 20:64',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
@@ -1444,22 +1444,31 @@ async function bootOrganCloudEngine() {
 
   setBootProgress(88, 'statusCompile');
 
-  // Set idle pose and precompile pipelines while behind Pearl Gate
+  // Pre-compile ALL WebGPU/Metal pipelines upfront (OISL 4-beam cascade, Return Laser,
+  // Astronaut + Cold-Gas RCS, 7-Step 3D Volumetric Raymarcher & Diamond Heart) while
+  // behind Pearl Gate so ZERO shader compilation hitch happens mid-flight!
   const initIdlePose = cameraDirector.updateIdleFrame(0.0);
-  spaceWorld.updateIdle({ dt: 0.016, t: 0.0, cameraPos: initIdlePose.camPos, chargeProgress: 0.0 });
-  everestWorld.updateOrbitalReveal({ t: 0.0, cameraPos: initIdlePose.camPos, reveal01: 1.0 });
-  diamondWorld.updateIdle();
-  aeroDrone.updateIdlePose({
-    dt: 0.016,
-    t: 0.0,
-    idlePose: initIdlePose,
-    chargeProgress: 0.0,
-    camPos: initIdlePose.camPos
-  });
-
   try {
+    if (typeof spaceWorld.setWarmupVisible === 'function') spaceWorld.setWarmupVisible(true);
+    if (typeof aeroDrone.setWarmupVisible === 'function') aeroDrone.setWarmupVisible(true);
+    if (typeof diamondWorld.setWarmupVisible === 'function') diamondWorld.setWarmupVisible(true);
     await engine.precompileSceneAsync(engine.scene, engine.camera);
-  } catch (_) {}
+  } catch (_) {
+  } finally {
+    if (typeof spaceWorld.setWarmupVisible === 'function') spaceWorld.setWarmupVisible(false);
+    if (typeof aeroDrone.setWarmupVisible === 'function') aeroDrone.setWarmupVisible(false);
+    if (typeof diamondWorld.setWarmupVisible === 'function') diamondWorld.setWarmupVisible(false);
+    spaceWorld.updateIdle({ dt: 0.016, t: 0.0, cameraPos: initIdlePose.camPos, chargeProgress: 0.0 });
+    everestWorld.updateOrbitalReveal({ t: 0.0, cameraPos: initIdlePose.camPos, reveal01: 1.0 });
+    diamondWorld.updateIdle();
+    aeroDrone.updateIdlePose({
+      dt: 0.016,
+      t: 0.0,
+      idlePose: initIdlePose,
+      chargeProgress: 0.0,
+      camPos: initIdlePose.camPos
+    });
+  }
 
   // Mark Engine Ready! Unlock Universal "GO" Orb
   state.engineReady = true;
@@ -2281,8 +2290,9 @@ async function bootOrganCloudEngine() {
 
       diamondWorld.updateIdle();
 
-      // Trigger 3-Act Space 2027 Narration cleanly right after Hop-1 laser lock (decoupled from Stage 3->4A)
-      if (u >= 0.358 && !state.orbitalNarrationStarted) {
+      // Trigger Space 2027 Narration cleanly right after all 3 OISL laser hops finish extending (u = 0.394)
+      // so audio decoding & WebAudio setup never collide with the OISL cascade frames!
+      if (u >= 0.402 && !state.orbitalNarrationStarted) {
         state.orbitalNarrationStarted = true;
         if (audio && state.audioOn) {
           audio.startOrbital2027AndLegacyNarration();
