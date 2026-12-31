@@ -23,7 +23,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1105${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-1115${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -847,29 +847,129 @@ async function bootOrganCloudEngine() {
     }
   }
 
-  // Persistent Cloudflare Worker KV Visitor Counter
+  // Persistent Cloudflare Worker KV Visitor Counter (Real ORGAN_CLOUD_VISITORS)
   async function hydrateVisitorCounter() {
     if (!dom.gateVisitorCount) return;
-    const api =
+    const rawApi =
       (typeof window !== 'undefined' && window.__COERJ_VISITOR_API) ||
       'https://raspy-resonance-1eb8.jiravut-rj.workers.dev';
-    if (!api) return;
+    const baseUrl = String(rawApi || '').trim().replace(/\/+$/, '');
+    if (!baseUrl) return;
+
+    const seenKey = 'rjcloud_visited_session_v2';
+    const lastRealKey = 'rjcloud_visitor_last_real_v2';
+
+    // Show last cached real count immediately while fetching live KV count (never fake 1,989+)
+    let cachedReal = 0;
     try {
-      const seenKey = 'rjcloud_visited_session_v2';
-      const alreadyCounted = Boolean(sessionStorage.getItem(seenKey));
-      const url = alreadyCounted ? `${api}?mode=get` : api;
-      const res = await fetch(url, { method: alreadyCounted ? 'GET' : 'POST' });
-      if (res.ok) {
-        const data = await res.json();
-        const count = Number(data && (data.count ?? data.visitors ?? data.value));
-        if (Number.isFinite(count) && count > 0) {
-          dom.gateVisitorCount.textContent = count.toLocaleString();
-          sessionStorage.setItem(seenKey, '1');
-          return;
-        }
+      const saved = Number(localStorage.getItem(lastRealKey) || 0);
+      if (Number.isFinite(saved) && saved > 0) {
+        cachedReal = Math.floor(saved);
+        dom.gateVisitorCount.textContent = cachedReal.toLocaleString('en-US');
       }
     } catch (_) {}
-    dom.gateVisitorCount.textContent = '1,989+';
+
+    const extractCount = (rawText) => {
+      const txt = String(rawText || '').trim();
+      if (!txt) return NaN;
+      if (/^\d+$/.test(txt)) return Number(txt);
+      try {
+        const parsed = JSON.parse(txt);
+        if (typeof parsed === 'number') return parsed;
+        if (parsed && typeof parsed === 'object') {
+          const nested = parsed.data && typeof parsed.data === 'object' ? parsed.data : null;
+          const candidates = [
+            parsed.total,
+            parsed.count,
+            parsed.visits,
+            parsed.visitors,
+            parsed.totalVisitors,
+            parsed.total_visitors,
+            parsed.value,
+            parsed.hits,
+            parsed.n,
+            nested && nested.total,
+            nested && nested.count,
+            nested && nested.visits,
+            nested && nested.visitors,
+            nested && nested.value
+          ];
+          for (let i = 0; i < candidates.length; i++) {
+            const num = Number(candidates[i]);
+            if (Number.isFinite(num) && num >= 0) return num;
+          }
+        }
+      } catch (_) {}
+      return NaN;
+    };
+
+    const queryWorker = async (url, initOpts) => {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tm = ctrl
+        ? setTimeout(() => {
+            try {
+              ctrl.abort();
+            } catch (_) {}
+          }, 6000)
+        : null;
+      try {
+        const res = await fetch(url, {
+          cache: 'no-store',
+          ...initOpts,
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) return NaN;
+        return extractCount(await res.text());
+      } catch (_) {
+        return NaN;
+      } finally {
+        if (tm) clearTimeout(tm);
+      }
+    };
+
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = Boolean(sessionStorage.getItem(seenKey));
+    } catch (_) {}
+
+    // Probe Worker cleanly without double-counting: stops immediately on first valid real count
+    const attempts = alreadyCounted
+      ? [
+          { url: `${baseUrl}?action=get&mode=get`, init: { method: 'GET' } },
+          { url: `${baseUrl}/count`, init: { method: 'GET' } },
+          { url: `${baseUrl}/get`, init: { method: 'GET' } },
+          { url: baseUrl, init: { method: 'GET' } }
+        ]
+      : [
+          {
+            url: baseUrl,
+            init: {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'hit' })
+            }
+          },
+          { url: `${baseUrl}?action=hit&hit=1`, init: { method: 'GET' } },
+          { url: `${baseUrl}/hit`, init: { method: 'GET' } },
+          { url: baseUrl, init: { method: 'GET' } }
+        ];
+
+    for (let i = 0; i < attempts.length; i++) {
+      const liveCount = await queryWorker(attempts[i].url, attempts[i].init);
+      if (Number.isFinite(liveCount) && liveCount > 0) {
+        const cleanCount = Math.floor(liveCount);
+        dom.gateVisitorCount.textContent = cleanCount.toLocaleString('en-US');
+        try {
+          sessionStorage.setItem(seenKey, '1');
+          localStorage.setItem(lastRealKey, String(cleanCount));
+        } catch (_) {}
+        return;
+      }
+    }
+
+    if (cachedReal <= 0) {
+      dom.gateVisitorCount.textContent = '—';
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -1861,6 +1961,7 @@ async function bootOrganCloudEngine() {
   }
 
   // 8. Mouse Parallax & Liquid-Glass Glare Tracking + Keyboard Shortcuts
+  const glareCards = Array.from(document.querySelectorAll('.lg-card'));
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -1868,122 +1969,124 @@ async function bootOrganCloudEngine() {
       const h = Math.max(1, window.innerHeight);
       state.mouseX = (e.clientX / w - 0.5) * 2.0;
       state.mouseY = (e.clientY / h - 0.5) * 2.0;
-  // Persistent Cloudflare Worker KV Visitor Counter (Real ORGAN_CLOUD_VISITORS)
-  async function hydrateVisitorCounter() {
-    if (!dom.gateVisitorCount) return;
-    const rawApi =
-      (typeof window !== 'undefined' && window.__COERJ_VISITOR_API) ||
-      'https://raspy-resonance-1eb8.jiravut-rj.workers.dev';
-    const baseUrl = String(rawApi || '').trim().replace(/\/+$/, '');
-    if (!baseUrl) return;
 
-    const seenKey = 'rjcloud_visited_session_v2';
-    const lastRealKey = 'rjcloud_visitor_last_real_v2';
-
-    // Show last cached real count immediately while fetching fresh live KV count (never fake 1,989+)
-    let cachedReal = 0;
-    try {
-      const saved = Number(localStorage.getItem(lastRealKey) || 0);
-      if (Number.isFinite(saved) && saved > 0) {
-        cachedReal = Math.floor(saved);
-        dom.gateVisitorCount.textContent = cachedReal.toLocaleString('en-US');
+      for (let i = 0; i < glareCards.length; i++) {
+        const card = glareCards[i];
+        const rect = card.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+        const mx = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
+        const my = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
+        card.style.setProperty('--mx', `${mx}%`);
+        card.style.setProperty('--my', `${my}%`);
       }
-    } catch (_) {}
+    },
+    { passive: true }
+  );
 
-    const extractCount = (rawText) => {
-      const txt = String(rawText || '').trim();
-      if (!txt) return NaN;
-      if (/^\d+$/.test(txt)) return Number(txt);
-      try {
-        const parsed = JSON.parse(txt);
-        if (typeof parsed === 'number') return parsed;
-        if (parsed && typeof parsed === 'object') {
-          const nested = parsed.data && typeof parsed.data === 'object' ? parsed.data : null;
-          const candidates = [
-            parsed.total,
-            parsed.count,
-            parsed.visits,
-            parsed.visitors,
-            parsed.totalVisitors,
-            parsed.total_visitors,
-            parsed.value,
-            parsed.hits,
-            parsed.n,
-            nested && nested.total,
-            nested && nested.count,
-            nested && nested.visits,
-            nested && nested.visitors,
-            nested && nested.value
-          ];
-          for (let i = 0; i < candidates.length; i++) {
-            const num = Number(candidates[i]);
-            if (Number.isFinite(num) && num >= 0) return num;
-          }
-        }
-      } catch (_) {}
-      return NaN;
-    };
-
-    const queryWorker = async (url, initOpts) => {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 6000) : null;
-      try {
-        const res = await fetch(url, {
-          cache: 'no-store',
-          ...initOpts,
-          signal: ctrl ? ctrl.signal : undefined
-        });
-        if (!res.ok) return NaN;
-        return extractCount(await res.text());
-      } catch (_) {
-        return NaN;
-      } finally {
-        if (tm) clearTimeout(tm);
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const key = (e.key || '').toLowerCase();
+    if (key === 'm') {
+      toggleAudioMute();
+    } else if (key === 'f') {
+      toggleFullscreen();
+    } else if (key === 'p') {
+      togglePerfHud();
+    } else if (key === 'escape') {
+      if (dom.portalIpModal && !dom.portalIpModal.classList.contains('hidden')) {
+        dom.portalIpModal.classList.add('hidden');
       }
-    };
+    } else if (state.phase === 'portals') {
+      if (e.key === 'ArrowLeft') selectPortalTab(state.activePortalIdx - 1);
+      else if (e.key === 'ArrowRight') selectPortalTab(state.activePortalIdx + 1);
+    }
+  });
 
-    let alreadyCounted = false;
-    try {
-      alreadyCounted = Boolean(sessionStorage.getItem(seenKey));
-    } catch (_) {}
+  // Honor early Skip click captured on GO screen before engine finished booting
+  if (window.__COERJ_PENDING_SKIP) {
+    window.__COERJ_PENDING_SKIP = false;
+    enterPortalsImmediate(true);
+  }
 
-    // Probe Worker cleanly without double-counting: stops immediately on the first valid count
-    const attempts = alreadyCounted
-      ? [
-          { url: `${baseUrl}?action=get&mode=get`, init: { method: 'GET' } },
-          { url: `${baseUrl}/count`, init: { method: 'GET' } },
-          { url: `${baseUrl}/get`, init: { method: 'GET' } },
-          { url: baseUrl, init: { method: 'GET' } }
-        ]
-      : [
-          {
-            url: baseUrl,
-            init: {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'hit' })
-            }
-          },
-          { url: `${baseUrl}?action=hit&hit=1`, init: { method: 'GET' } },
-          { url: `${baseUrl}/hit`, init: { method: 'GET' } },
-          { url: baseUrl, init: { method: 'GET' } }
-        ];
+  // --------------------------------------------------------------------------
+  // 4J. Synchronized Bilingual Cinema Subtitles & Live GPU Telemetry HUD
+  // --------------------------------------------------------------------------
+  let lastSubText = '';
+  let lastSubVisible = false;
 
-    for (let i = 0; i < attempts.length; i++) {
-      const liveCount = await queryWorker(attempts[i].url, attempts[i].init);
-      if (Number.isFinite(liveCount) && liveCount > 0) {
-        const cleanCount = Math.floor(liveCount);
-        dom.gateVisitorCount.textContent = cleanCount.toLocaleString('en-US');
-        try {
-          sessionStorage.setItem(seenKey, '1');
-          localStorage.setItem(lastRealKey, String(cleanCount));
-        } catch (_) {}
-        return;
+  function updateCinemaSubtitles() {
+    if (!dom.cinemaSubtitleBar) return;
+    if (!state.subtitlesOn || state.phase === 'pearl_gate' || !audio) {
+      if (lastSubVisible) {
+        lastSubVisible = false;
+        dom.cinemaSubtitleBar.classList.remove('visible');
+      }
+      return;
+    }
+
+    const nar = audio.getNarrationState();
+    if (!nar || !nar.active || !nar.duration || nar.phase === 'idle') {
+      if (lastSubVisible) {
+        lastSubVisible = false;
+        dom.cinemaSubtitleBar.classList.remove('visible');
+      }
+      return;
+    }
+
+    const frac = clamp01(nar.currentTime / Math.max(0.01, nar.duration));
+    const phaseBank = SUBTITLE_CUES[nar.phase];
+    const cueList = phaseBank ? phaseBank[nar.lang] || phaseBank.th : null;
+    if (!Array.isArray(cueList)) return;
+
+    let activeText = '';
+    for (let i = 0; i < cueList.length; i++) {
+      const c = cueList[i];
+      if (frac >= c.f0 && frac <= c.f1 + 0.005) {
+        activeText = c.text;
+        break;
       }
     }
 
-    if (cachedReal <= 0) {
-      dom.gateVisitorCount.textContent = '—';
+    if (activeText) {
+      if (activeText !== lastSubText) {
+        lastSubText = activeText;
+        dom.cinemaSubtitleBar.textContent = activeText;
+      }
+      if (!lastSubVisible) {
+        lastSubVisible = true;
+        dom.cinemaSubtitleBar.classList.add('visible');
+      }
+    } else if (lastSubVisible) {
+      lastSubVisible = false;
+      dom.cinemaSubtitleBar.classList.remove('visible');
+    }
+  }
+
+  let lastHudUpdateMs = 0;
+  function updatePerfTelemetryUI(nowMs) {
+    if (!engine || nowMs - lastHudUpdateMs < 350) return;
+    lastHudUpdateMs = nowMs;
+
+    const stats = engine.getPerfStats();
+    const caps = engine.getDeviceCapabilities();
+    if (dom.fpsReadout) {
+      dom.fpsReadout.textContent = `${stats.fps} FPS`;
+    }
+
+    if (state.perfHudOpen && dom.gpuPerfHudBody) {
+      const t = UI_TEXT[state.lang] || UI_TEXT.th;
+      const tierLabel = (t.tierNames && t.tierNames[state.qualityTier]) || state.qualityTier;
+      const isEn = state.lang === 'en';
+      dom.gpuPerfHudBody.innerHTML = isEn
+        ? `<div>Backend: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> • Tier: <span class="text-emerald-300">${tierLabel}</span></div>
+           <div>FPS: <span class="text-white">${stats.fps}</span> • Avg: ${stats.avgMs.toFixed(1)}ms • p95: ${stats.p95Ms.toFixed(1)}ms</div>
+           <div>Draws: ${stats.drawCalls} • Tris: ${stats.triangles.toLocaleString()} • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>Wake Lock: <span class="text-amber-300">${screenWakeLock.getStatus()}</span> • Phase: ${state.phase}</div>`
+        : `<div>ระบบประมวลผล: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> • ระดับ: <span class="text-emerald-300">${tierLabel}</span></div>
+           <div>เฟรมเรต: <span class="text-white">${stats.fps} FPS</span> • เฉลี่ย: ${stats.avgMs.toFixed(1)} ms • p95: ${stats.p95Ms.toFixed(1)} ms</div>
+           <div>คำสั่งวาด: ${stats.drawCalls} • สามเหลี่ยม: ${stats.triangles.toLocaleString()} • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>ป้องกันจอดับ: <span class="text-amber-300">${screenWakeLock.getStatus()}</span> • ฉาก: ${state.phase}</div>`;
     }
   }
 
