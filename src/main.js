@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-0910${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-0920${_urlModuleBust}`;
 
 // Mark main module parsed immediately so Pre-Boot Watchdog tracks real init errors
 try {
@@ -2170,7 +2170,7 @@ async function bootOrganCloudEngine() {
 
       renderOpts.warmGrade = 1.0;
       renderOpts.goldenGrade = goldenMix;
-      renderOpts.sunGlare = 0.44 * goldenMix;
+      renderOpts.sunGlare = 0.24 * goldenMix;
 
       const voiceStillPlaying = state.audioOn && audio.isPrologueVoicePlaying();
       const readyForDome =
