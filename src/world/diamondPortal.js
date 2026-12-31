@@ -6,9 +6,8 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/diamondPortal.js (Module 8A of 10 — 100% Complete Full)
- * Build   : BUILD 20:54 (?v=20261231-0945 — Full Restored GIA Brilliant-Cut
- *           Diamond Heart + Ultra-Smooth 3D Travelling HDR Photonic Laser
- *           Streams with Fresnel-Softened Core/Halo & Synchronized Comet Heads!)
+ * Build   : BUILD 20:65 (?v=20261231-1605 — Verified Complete Standalone with
+ *           Pre-Compile setWarmupVisible, setPortalAccent & syncResponsiveScale)
  * Features: 1. Multi-Tier GIA Heart Brilliant-Cut Geometry (40 perimeter facets:
  *              Table, Star, Bezel/Kite, Upper Girdle, Knife-Edge Girdle,
  *              Lower Girdle, Upper/Lower Pavilion & Pinpoint Culet = 560+ crisp
@@ -884,6 +883,14 @@ export function createDiamondAndPortalWorld({ scene, glowTex, state }) {
     if (!portalObj) return;
     if (typeof portalObj.accentHex === 'number') targetAccent.setHex(portalObj.accentHex);
     else if (portalObj.accentColor) targetAccent.set(portalObj.accentColor);
+    if (typeof portalObj.ringHex === 'number') targetRing.setHex(portalObj.ringHex);
+    else if (portalObj.accentColor) targetRing.set(portalObj.accentColor);
+  }
+
+  function syncResponsiveScale(aspect) {
+    const a = Number(aspect) || 1.6;
+    responsiveScale = a < 0.95 ? Math.max(0.72, Math.min(0.92, a * 1.18)) : 1.0;
+  }
 
   function setWarmupVisible(enabled = true) {
     const on = Boolean(enabled);
