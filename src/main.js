@@ -11,7 +11,7 @@
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:73';
+const BUILD_TAG = 'BUILD 20:72';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2250${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-2235${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -113,7 +113,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:73',
+    buildLabel: 'เวอร์ชัน 20:72',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
@@ -752,8 +752,7 @@ async function bootOrganCloudEngine() {
   function syncAudioAndCcUI() {
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
     if (dom.btnToggleAudio) {
-      if (dom.iconAudioOn) dom.iconAudioOn.classList.toggle('hidden', !state.audioOn);
-      if (dom.iconAudioOff) dom.iconAudioOff.classList.toggle('hidden', state.audioOn);
+      dom.btnToggleAudio.textContent = state.audioOn ? '🔊' : '🔇';
     }
     if (dom.gateWaveBars) {
       dom.gateWaveBars.classList.toggle('wave-muted', !state.audioOn);
@@ -1438,8 +1437,8 @@ async function bootOrganCloudEngine() {
   }
 
   const assetRace = Promise.race([
-    Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForGroundReady()]),
-    new Promise((resolve) => setTimeout(resolve, 2600))
+    Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForReady()]),
+    new Promise((resolve) => setTimeout(resolve, 5200))
   ]);
   await assetRace;
 
@@ -2018,23 +2017,6 @@ async function bootOrganCloudEngine() {
     window.__COERJ_PENDING_SKIP = false;
     enterPortalsImmediate(true);
   }
-
-  // Auto-hide in-cinema HUD after 3s of pointer/touch inactivity for clean IMAX viewing
-  let hudIdleTimer = 0;
-  const markHudActive = () => {
-    if (!dom.cinemaHud) return;
-    dom.cinemaHud.classList.remove('hud-idle');
-    clearTimeout(hudIdleTimer);
-    if (state.phase === 'paper_prologue' || state.phase === 'orbital_takeoff' || state.phase === 'cinema_descent') {
-      hudIdleTimer = setTimeout(() => {
-        if (dom.cinemaHud) dom.cinemaHud.classList.add('hud-idle');
-      }, 3000);
-    }
-  };
-  window.addEventListener('pointermove', markHudActive, { passive: true });
-  window.addEventListener('pointerdown', markHudActive, { passive: true });
-  window.addEventListener('touchstart', markHudActive, { passive: true });
-  markHudActive();
 
   // --------------------------------------------------------------------------
   // 4J. Synchronized Bilingual Cinema Subtitles & Live GPU Telemetry HUD
