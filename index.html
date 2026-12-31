@@ -8,8 +8,8 @@
 
     Project : ORGAN CLOUD 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
     File    : index.html (100% Full Complete Standalone Entrypoint)
-    Build   : BUILD 20:56 (?v=20261231-1035 — Thrilling Stage 4A GOES-R Close
-              Flyby Orbit, HD PBR GOES-R Detail & Original Pearl Gate GO UI)
+    Build   : BUILD 20:57 (?v=20261231-1045 — Ultra-Smooth GPU-Composited
+              3-Stop Locked Quality Slider [ECO / HIGH / ULTRA] & Zero-Stutter Switch)
   ======================================================================== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -521,46 +521,125 @@
       transition: transform 0.58s var(--lg-spring), box-shadow 0.32s ease;
     }
 
-    /* Tactile Quality Glass Slider */
+    /* Tactile 3-Stop Locked Quality Glass Slider (100% GPU-Composited Transform) */
     .lg-slider-track {
       position: relative;
-      height: 14px;
+      height: 16px;
       border-radius: 9999px;
       cursor: pointer;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Expanded invisible touch hit area for effortless mobile & mouse sliding */
+    .lg-slider-track::after {
+      content: '';
+      position: absolute;
+      inset: -12px -4px;
+      border-radius: 9999px;
     }
 
     .lg-slider-fill {
       position: absolute;
       left: 2px;
+      right: 2px;
       top: 2px;
       bottom: 2px;
       border-radius: 9999px;
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.90), #38bdf8);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.50);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
       pointer-events: none;
-      transition: width 0.25s var(--lg-smooth);
+      transform-origin: left center;
+      transform: scaleX(var(--q-fill, 1));
+      will-change: transform;
+      transition: transform 0.34s var(--lg-smooth);
+    }
+
+    .lg-slider-detents {
+      position: absolute;
+      inset: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .lg-slider-pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.28);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    html[data-theme="dark"] .lg-slider-pip {
+      background: rgba(255, 255, 255, 0.32);
+      box-shadow: none;
+    }
+
+    .lg-slider-thumb-track {
+      position: absolute;
+      inset: 0 20px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .lg-slider-thumb-carrier {
+      position: absolute;
+      inset: 0;
+      transform: translate3d(var(--q-shift, 100%), 0, 0);
+      will-change: transform;
+      transition: transform 0.36s var(--lg-spring);
     }
 
     .lg-slider-thumb {
       position: absolute;
+      left: 0;
       top: 50%;
-      width: 38px;
+      width: 40px;
       height: 30px;
       border-radius: 9999px;
-      transform: translate(-50%, -50%);
+      transform: translate3d(-50%, -50%, 0) scale(1);
       pointer-events: none;
-      z-index: 3;
-      transition: left 0.25s var(--lg-smooth), transform 0.22s var(--lg-spring);
-    }
-
-    .lg-slider-track.is-dragging .lg-slider-fill,
-    .lg-slider-track.is-dragging .lg-slider-thumb {
-      transition: none;
+      will-change: transform;
+      transition: transform 0.22s var(--lg-spring);
     }
 
     .lg-slider-track.is-dragging .lg-slider-thumb {
-      transform: translate(-50%, -50%) scale(1.09);
+      transform: translate3d(-50%, -50%, 0) scale(1.08);
+    }
+
+    .lg-q-label {
+      background: transparent;
+      border: 0;
+      padding: 4px 8px;
+      margin: -4px -8px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--lg-text-secondary);
+      opacity: 0.65;
+      cursor: pointer;
+      transition: opacity 0.22s ease, color 0.22s ease, transform 0.22s var(--lg-spring);
+    }
+
+    .lg-q-label:hover {
+      opacity: 0.95;
+    }
+
+    .lg-q-label.is-active {
+      color: #0284c7;
+      opacity: 1;
+      font-weight: 700;
+      transform: scale(1.06);
+    }
+
+    html[data-theme="dark"] .lg-q-label.is-active {
+      color: #38bdf8;
     }
 
     /* Live 24kHz Audio Waveform Bars */
@@ -1008,36 +1087,36 @@
               LOADING
             </span>
           </button>
-        </div>
-
-        <div
-          id="gateStatusText"
-          class="text-xs leading-snug min-h-[18px] px-2"
-          style="color:var(--lg-text-secondary);"
-        >
-          กำลังเริ่มต้นเอนจิน 3 มิติ WebGPU...
-        </div>
-      </div>
-
-      <!-- Tactile Quality Glass Slider (ECO / HIGH / ULTRA) -->
+      <!-- Tactile 3-Stop Locked Quality Glass Slider (ECO / HIGH / ULTRA) -->
       <div class="relative z-10 w-full space-y-2 pt-1 px-1">
         <div
           id="gateQualitySlider"
           class="lg-track lg-slider-track w-full"
+          style="--q-shift: 100%; --q-fill: 1;"
           role="slider"
           aria-label="Graphics Quality Tier"
           aria-valuemin="0"
           aria-valuemax="2"
           aria-valuenow="2"
+          aria-valuetext="ULTRA"
           tabindex="0"
         >
-          <div id="gateQualityFill" class="lg-slider-fill" style="width: 92%;"></div>
-          <div id="gateQualityThumb" class="lg-lens lg-refract-filter lg-slider-thumb" style="left: 92%;"></div>
+          <div id="gateQualityFill" class="lg-slider-fill"></div>
+          <div class="lg-slider-detents" aria-hidden="true">
+            <span class="lg-slider-pip"></span>
+            <span class="lg-slider-pip"></span>
+            <span class="lg-slider-pip"></span>
+          </div>
+          <div class="lg-slider-thumb-track" aria-hidden="true">
+            <div class="lg-slider-thumb-carrier">
+              <div id="gateQualityThumb" class="lg-lens lg-slider-thumb"></div>
+            </div>
+          </div>
         </div>
-        <div class="flex items-center justify-between font-mono-clean text-[9.5px] opacity-75 px-0.5" style="color:var(--lg-text-secondary);">
-          <span>ECO</span>
-          <span>HIGH</span>
-          <span>ULTRA</span>
+        <div class="flex items-center justify-between px-1">
+          <button type="button" class="lg-q-label" data-quality-step="eco">ECO</button>
+          <button type="button" class="lg-q-label" data-quality-step="high">HIGH</button>
+          <button type="button" class="lg-q-label is-active" data-quality-step="ultra">ULTRA</button>
         </div>
       </div>
 
@@ -1111,7 +1190,7 @@
           >
             ข้าม →
           </button>
-          <span>BUILD 20:56</span>
+          <span>BUILD 20:57</span>
         </div>
       </div>
     </div>
@@ -1286,10 +1365,10 @@
   <div id="toastBox" role="status" aria-live="polite"></div>
   <div id="engineFatalNotice" class="hidden"></div>
 
-  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:56) -->
+  <!-- 12. PRE-BOOT CONFIG, EXACT NASA .GLB ASSET MAP & WATCHDOG GUARD (BUILD 20:57) -->
   <script>
     (function () {
-      var CACHE_VER = '20261231-1035';
+      var CACHE_VER = '20261231-1045';
       var urlBust = '';
       try {
         var qs = new URLSearchParams(window.location.search || '');
@@ -1299,7 +1378,7 @@
       var MAIN_URL = './src/main.js?v=' + CACHE_VER + urlBust;
 
       window.__COERJ_ENGINE_VER = '2.0.0-webgpu-fso-hard-scifi-imax';
-      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:56';
+      window.__COERJ_EXPECTED_BUILD = 'BUILD 20:57';
       window.__COERJ_MAIN_URL = MAIN_URL;
       window.__COERJ_MAIN_BOOTED = false;
       window.__COERJ_BOOT_ERR_SHOWN = false;
@@ -1409,7 +1488,7 @@
       window.addEventListener('error', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.message) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:56 | pre-boot error] ' +
+            '[BUILD 20:57 | pre-boot error] ' +
               ev.message +
               (ev.filename ? ' (' + ev.filename + ')' : '')
           );
@@ -1419,13 +1498,13 @@
       window.addEventListener('unhandledrejection', function (ev) {
         if (!window.__COERJ_MAIN_BOOTED && ev && ev.reason) {
           var msg = (ev.reason && ev.reason.message) || String(ev.reason);
-          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:56 | pre-boot promise] ' + msg);
+          window.__COERJ_REPORT_BOOT_ERR('[BUILD 20:57 | pre-boot promise] ' + msg);
         }
       });
 
       if (isIsolatedSandbox) {
         window.__COERJ_REPORT_BOOT_ERR(
-          '[BUILD 20:56 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
+          '[BUILD 20:57 | sandbox] index.html พร้อมใช้งาน 100% — กรุณาอัปโหลดขึ้น GitHub Pages หรือรันผ่าน Local Server คู่กับโฟลเดอร์ src/ และ assets/ เพื่อเปิดฉาก 3 มิติ WebGPU'
         );
         return;
       }
@@ -1434,7 +1513,7 @@
       setTimeout(function () {
         if (!window.__COERJ_MAIN_BOOTED && !window.__COERJ_BOOT_ERR_SHOWN) {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:56 | watchdog] ' +
+            '[BUILD 20:57 | watchdog] ' +
               MAIN_URL +
               ' ไม่ตอบสนอง (หากเปิดในหน้า Preview เดี่ยวๆ ต้องรันคู่กับโฟลเดอร์ src/ บน GitHub Pages หรือ Local Server)'
           );
@@ -1450,7 +1529,7 @@
       } catch (err) {
         if (!window.__COERJ_MAIN_BOOTED && typeof window.__COERJ_REPORT_BOOT_ERR === 'function') {
           window.__COERJ_REPORT_BOOT_ERR(
-            '[BUILD 20:56 | import:main] ' + ((err && err.message) || String(err))
+            '[BUILD 20:57 | import:main] ' + ((err && err.message) || String(err))
           );
         }
       }
