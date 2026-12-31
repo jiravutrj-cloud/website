@@ -277,6 +277,171 @@ function createAnamorphicFlareTex() {
 }
 
 /**
+ * Generates tileable volumetric cumulus & surface micro-detail noise texture
+ * (R: low-freq billows, G: fine turbulent wisps, B: combined optical depth).
+ */
+function createVolumetricCumulusTex(size = 256) {
+  const s = Math.max(64, size | 0);
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(s, s);
+  const d = img.data;
+
+  for (let y = 0; y < s; y++) {
+    const v = y / s;
+    for (let x = 0; x < s; x++) {
+      const u = x / s;
+      const n1 = fbm2D(u * 8.0, v * 8.0, 4);
+      const n2 = fbm2D(u * 18.0 + 4.2, v * 18.0 - 2.7, 3);
+      const idx = (y * s + x) * 4;
+      d[idx] = Math.round(clamp01(n1) * 255);
+      d[idx + 1] = Math.round(clamp01(n2) * 255);
+      d[idx + 2] = Math.round(clamp01(n1 * 0.62 + n2 * 0.38) * 255);
+      d[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates soft radial cloud-billow & micro-RCS nitrogen vapor puff sprite.
+ */
+function createCloudBillowSpriteTex() {
+  const s = 128;
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  g.addColorStop(0.00, 'rgba(255, 255, 255, 0.94)');
+  g.addColorStop(0.42, 'rgba(232, 244, 255, 0.56)');
+  g.addColorStop(0.76, 'rgba(204, 228, 252, 0.16)');
+  g.addColorStop(1.00, 'rgba(204, 228, 252, 0.00)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates feathery cold-gas nitrogen (N2) plume texture for NASA SAFER
+ * astronaut attitude thrusters (smooth wispy alpha with zero hard edges).
+ */
+function createColdGasPlumeTex() {
+  const w = 128;
+  const h = 256;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+
+  for (let py = 0; py < h; py++) {
+    // Canvas top (py=0) maps to uv.y=1 (far dispersion tip), bottom maps to nozzle throat
+    const vFromNozzle = 1.0 - py / (h - 1);
+    const axial =
+      smoother01(vFromNozzle / 0.16) * (1.0 - smoother01((vFromNozzle - 0.18) / 0.82));
+    for (let px = 0; px < w; px++) {
+      const u = px / w;
+      const streak =
+        0.64 +
+        0.24 * Math.sin(u * Math.PI * 6.0 + vFromNozzle * 5.0) +
+        0.12 * noise2D(u * 12.0 + 1.3, vFromNozzle * 14.0);
+      const alpha = clamp01(axial * streak);
+      const idx = (py * w + px) * 4;
+      d[idx] = 240;
+      d[idx + 1] = 249;
+      d[idx + 2] = 255;
+      d[idx + 3] = Math.round(alpha * 255);
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates crisp wind-sculpted Himalayan snow surface texture for station
+ * roof blankets and seamless concave perimeter snow skirts.
+ */
+function createAlpineSnowTexture(size = 256) {
+  const s = Math.max(64, size | 0);
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(s, s);
+  const d = img.data;
+
+  for (let py = 0; py < s; py++) {
+    const v = py / s;
+    for (let px = 0; px < s; px++) {
+      const u = px / s;
+      const drift = fbm2D(u * 6.0 + 1.7, v * 6.0 - 2.3, 4);
+      const sparkle = noise2D(u * 38.0, v * 38.0);
+      const lum = clamp01(0.84 + drift * 0.13 + (sparkle - 0.5) * 0.05);
+      const idx = (py * s + px) * 4;
+      d[idx] = Math.round(clamp01(lum * 0.96) * 255);
+      d[idx + 1] = Math.round(clamp01(lum * 0.985) * 255);
+      d[idx + 2] = Math.round(clamp01(lum * 1.02) * 255);
+      d[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates feathered radial contact-AO & directional ground shadow mask
+ * (white RGB + smooth Gaussian alpha so material color tints shadows cleanly).
+ */
+function createSoftGroundShadowTex(size = 256) {
+  const s = Math.max(64, size | 0);
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const c = s * 0.5;
+  ctx.clearRect(0, 0, s, s);
+
+  const g = ctx.createRadialGradient(c, c, s * 0.04, c, c, s * 0.49);
+  g.addColorStop(0.00, 'rgba(255, 255, 255, 1.00)');
+  g.addColorStop(0.38, 'rgba(255, 255, 255, 0.72)');
+  g.addColorStop(0.72, 'rgba(255, 255, 255, 0.22)');
+  g.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Generates High-Definition NASA Triple-Junction Aerospace Photovoltaic Maps
  * (1024px HIGH/ULTRA, 512px ECO) matching Space Data Center's micro-detail:
  *   • Albedo    : Deep sapphire-indigo silicon wafers with chamfered corners,
