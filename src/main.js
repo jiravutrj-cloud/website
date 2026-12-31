@@ -6,13 +6,14 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:60 (?v=20261231-1145 — Syncs Cache Buster for Fixed
- *           Act 2A/2B/2C Single-Sentence Narration Preventing Gemini TTS
- *           Tail-Looping on AI Skill Lab & Annual Conference!)
+ * Build   : BUILD 20:61 (?v=20261231-1500 — Production SOTA 2026–2027 Sync:
+ *           True Extended HDR / Display-P3, Native 60–240Hz Refresh & Adaptive
+ *           Thermal DRS Telemetry in GPU Perf HUD + Hillaire Physical Sky &
+ *           Dual-LOD Macro Himalaya 100 km Real DEM Cache Sync!)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:60';
+const BUILD_TAG = 'BUILD 20:61';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -22,8 +23,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1145${_urlModuleBust}`;
-
+const MODULE_CACHE_VER = `?v=20261231-1500${_urlModuleBust}`;
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
 // ============================================================================
@@ -114,7 +114,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:60',
+    buildLabel: 'เวอร์ชัน 20:61',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
@@ -2077,15 +2077,24 @@ async function bootOrganCloudEngine() {
       const t = UI_TEXT[state.lang] || UI_TEXT.th;
       const tierLabel = (t.tierNames && t.tierNames[state.qualityTier]) || state.qualityTier;
       const isEn = state.lang === 'en';
+      const hdrLabel = caps.colorSpaceLabel || (caps.hdrActive ? 'HDR16F' : 'sRGB SDR');
+      const hzVal = stats.refreshHz || caps.refreshHz || 60;
+      const drsPct = Math.round((stats.drsScale || caps.drsScale || 1.0) * 100);
+      const thermLabel = stats.thermalState || 'COOL';
+      const thermTh =
+        thermLabel === 'COOL' ? 'ปกติ' : thermLabel === 'ADAPTIVE' ? 'ปรับสมดุล' : 'โหมดกันร้อน';
+
       dom.gpuPerfHudBody.innerHTML = isEn
         ? `<div>Backend: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> • Tier: <span class="text-emerald-300">${tierLabel}</span></div>
+           <div>Display: <span class="text-amber-300">${hdrLabel}</span> • ${hzVal}Hz</div>
            <div>FPS: <span class="text-white">${stats.fps}</span> • Avg: ${stats.avgMs.toFixed(1)}ms • p95: ${stats.p95Ms.toFixed(1)}ms</div>
-           <div>Draws: ${stats.drawCalls} • Tris: ${stats.triangles.toLocaleString()} • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-           <div>Wake Lock: <span class="text-amber-300">${screenWakeLock.getStatus()}</span> • Phase: ${state.phase}</div>`
+           <div>DRS: <span class="text-cyan-300">${drsPct}% (${thermLabel})</span> • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>Draws: ${stats.drawCalls} • Tris: ${stats.triangles.toLocaleString()} • Wake: ${screenWakeLock.getStatus()}</div>`
         : `<div>ระบบประมวลผล: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> • ระดับ: <span class="text-emerald-300">${tierLabel}</span></div>
+           <div>จอภาพ: <span class="text-amber-300">${hdrLabel}</span> • ${hzVal}Hz</div>
            <div>เฟรมเรต: <span class="text-white">${stats.fps} FPS</span> • เฉลี่ย: ${stats.avgMs.toFixed(1)} ms • p95: ${stats.p95Ms.toFixed(1)} ms</div>
-           <div>คำสั่งวาด: ${stats.drawCalls} • สามเหลี่ยม: ${stats.triangles.toLocaleString()} • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-           <div>ป้องกันจอดับ: <span class="text-amber-300">${screenWakeLock.getStatus()}</span> • ฉาก: ${state.phase}</div>`;
+           <div>ปรับความละเอียดอัตโนมัติ: <span class="text-cyan-300">${drsPct}% (${thermTh})</span> • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>คำสั่งวาด: ${stats.drawCalls} • สามเหลี่ยม: ${stats.triangles.toLocaleString()} • กันจอดับ: ${screenWakeLock.getStatus()}</div>`;
     }
   }
 
