@@ -261,11 +261,11 @@ function createTurbulentVaporWispTex(seedVal = 1.7) {
       const dens =
         Math.max(0.0, Math.min(1.0, (baseMask * (0.45 + fbm1 * 0.72) - 0.20) / 0.72)) * edgeSafe;
 
-      const idx = (py * size + px) * 4;
-      d[idx] = 234;
-      d[idx + 1] = 245;
-      d[idx + 2] = 255;
-      d[idx + 3] = Math.round(Math.pow(dens, 1.1) * 200);
+    // Rigid torus phase rings disabled so the 1,550 nm photonic head stays pure silky plasma
+    for (let r = 0; r < phaseRings.length; r++) {
+      const pr = phaseRings[r];
+      pr.mesh.visible = false;
+      pr.mat.opacity = 0.0;
     }
   }
   ctx.putImageData(img, 0, 0);
