@@ -3030,7 +3030,7 @@ function buildDataCenterOpticalBooms() {
  */
 function buildDataCenterNavBeacons(glowTex) {
   const group = new THREE.Group();
-  const diodeGeo = new THREE.SphereGeometry(0.11, 8, 6);
+  const diodeGeo = new THREE.SphereGeometry(0.08, 8, 6);
 
   const specs = [
     {
@@ -3061,11 +3061,12 @@ function buildDataCenterNavBeacons(glowTex) {
       phase: 0.25
     },
     {
+      // Seated directly onto the upper metallic cylindrical hull below the red ROSA solar array yoke
       name: 'dorsalWhiteStrobe',
-      pos: [-1.15, 11.20, -1.35],
+      pos: [0.85, 4.35, -1.55],
       color: 0xe0f2fe,
       kind: 'strobe',
-      haloScale: 1.12,
+      haloScale: 1.05,
       period: 2.4,
       phase: 1.45
     },
@@ -3126,11 +3127,13 @@ function buildDataCenterNavBeacons(glowTex) {
 
         let pulse = 0.0;
         if (s.kind === 'strobe') {
-          // Crisp authentic aerospace double-flash (0.09s + 0.07s) every 2.4s
+          // Crisp authentic aerospace double-flash (0.09s + 0.07s) every 2.4s;
+          // stays invisible between flashes so no grey sphere lingers on the hull
           const p1 = Math.exp(-Math.pow((cyc - 0.10) / 0.045, 2.0));
           const p2 = Math.exp(-Math.pow((cyc - 0.28) / 0.040, 2.0)) * 0.72;
           pulse = clamp01(Math.max(p1, p2));
-          b.diodeMat.opacity = clamp01((0.18 + pulse * 0.82) * vis);
+          b.diode.visible = pulse > 0.03;
+          b.diodeMat.opacity = clamp01(pulse * 0.96 * vis);
           const sc = pulse > 0.03 ? s.haloScale * (0.45 + pulse * 0.75) : 0.0001;
           b.halo.scale.setScalar(sc);
           b.haloMat.opacity = clamp01(pulse * 0.88 * vis);
