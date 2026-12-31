@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:62 (?v=20261231-1525 — Fixes HDR WebGPU Black Screen &
- *           WGSL/Metal pow() Safety across Physical Sky & Dual-LOD Himalaya!)
+ * Build   : BUILD 20:63 (?v=20261231-1540 — VSync-Aware Thermal DRS Recovery &
+ *           Upgraded WebGPU Adapter Limits / Apple Silicon Detection!)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:62';
+const BUILD_TAG = 'BUILD 20:63';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-1525${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-1540${_urlModuleBust}`;
 
 // ============================================================================
 // 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
@@ -113,7 +113,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:62',
+    buildLabel: 'เวอร์ชัน 20:63',
     skip: 'ข้าม',
     skipGate: 'ข้าม →',
     replayFlight: '↺ ชมการเดินทางอีกครั้ง',
