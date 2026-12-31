@@ -7,9 +7,8 @@
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/droneAero.js (Module 6 of 10 — Pure 1,550 nm Photonic
  *           Return Beam Comet & 5-Layer Atmospheric TSL Volumetric Physics)
- * Build   : BUILD 20:43 (?v=20261230-1600 — ECO-Only Fast Path: Disables 7-Step
- *           Raymarching in ECO, Trims Sparks/Trails & Marks beamPointLight ecoOptional;
- *           HIGH & ULTRA PC Remain 100% Untouched!)
+ * Build   : BUILD 20:65 (?v=20261231-1605 — Verified Complete Standalone with
+ *           Pre-Compile setWarmupVisible & Closed updateTrailPool/updateCinemaPose)
  * Purpose : Renders the unbroken 29.25° Grazing 1,550 nm Optical Return Beam
  *           Comet with physically coherent atmospheric reactions at each layer:
  *             • Orbital Stage 5 & Layer 1 — EXOSPHERE (500 km):
@@ -1337,6 +1336,13 @@ export function createAeroDrone({ scene, state = null }) {
       dt,
       spawnActive: visFactor > 0.25,
       spawnInterval: 0.22,
+      camPos,
+      fireMix,
+      auroraMix: combinedAurora,
+      ozoneMix: ozMix
+    });
+  }
+
   function setWarmupVisible(enabled = true) {
     const on = Boolean(enabled);
     droneRig.visible = on;
