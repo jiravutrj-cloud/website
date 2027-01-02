@@ -6,12 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:72 (?v=20261231-2235 — C1/C2 Seamless 360° Orbit Long-Take
- *           Transition + Dual-Target PostProcessing Warmup)
+ * Build   : BUILD 20:73 (?v=20261231-2250 — Progressive Asset Loading Boot,
+ *           Cinema Minimal UI, Unified Thin-Stroke SVG Icons, Auto-Hide HUD
+ *           & Clean Thai/English Typography)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:72';
+const BUILD_TAG = 'BUILD 20:73';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,10 +22,36 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2235${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-2250${_urlModuleBust}`;
 
 // ============================================================================
-// 1. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
+// 1. UNIFIED THIN-STROKE SVG ICON SET (CONSISTENT ACROSS MAC / WIN / iOS / ANDROID)
+// ============================================================================
+const ICONS = Object.freeze({
+  volumeOn:
+    '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
+  volumeOff:
+    '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line></svg>',
+  fullscreen:
+    '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>',
+  exitFullscreen:
+    '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path></svg>',
+  replay:
+    '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>',
+  moon:
+    '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+  sun:
+    '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>',
+  info:
+    '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+  arrowRight:
+    '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
+  close:
+    '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+});
+
+// ============================================================================
+// 2. PORTAL CATALOG & STRICT TH/EN LOCALIZATION DICTIONARY (UNIVERSAL "GO")
 // ============================================================================
 const PORTALS_CATALOG = Object.freeze([
   {
@@ -108,24 +135,24 @@ const UI_TEXT = {
     readyOrbSub: 'พร้อมเริ่ม',
     statusInit: 'กำลังเริ่มต้นเอนจิน 3 มิติ...',
     statusModules: 'กำลังโหลดโมดูลฉาก 3 มิติและระบบเสียง...',
-    statusAssets: 'กำลังเตรียมภูมิประเทศเอเวอเรสต์และกองยานอวกาศ...',
-    statusCompile: 'กำลังคอมไพล์เชดเดอร์ 3 มิติเพื่อความลื่นไหล...',
-    statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงาน 100% แล้วค่ะ',
+    statusAssets: 'กำลังเตรียมยอดเขาเอเวอเรสต์และสถานีภาคพื้นดิน...',
+    statusCompile: 'กำลังเตรียมเชดเดอร์ 3 มิติเพื่อความลื่นไหล...',
+    statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงานแล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:72',
+    buildLabel: 'เวอร์ชัน 20:73',
     skip: 'ข้าม',
-    skipGate: 'ข้าม →',
-    replayFlight: '↺ ชมการเดินทางอีกครั้ง',
-    creditsBtn: '© เครดิตและข้อกำหนดการใช้งาน',
+    skipGate: 'ข้ามไปหน้าหลัก',
+    replayFlight: 'ชมการเดินทางอีกครั้ง',
+    creditsBtn: 'เครดิตและลิขสิทธิ์',
     footerShort:
-      '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์ • สงวนลิขสิทธิ์',
-    ctaHint: 'เลื่อนลูกแก้วหรือแตะเพื่อเข้าสู่หน้าเว็บ →',
-    modeDark: '☾ โหมดมืด',
-    modeLight: '☀ โหมดสว่าง',
+      '© 2026–2027 ศูนย์ความเป็นเลิศทางการแพทย์ด้านปลูกถ่ายอวัยวะ โรงพยาบาลราชวิถี กรมการแพทย์',
+    ctaHint: 'เลื่อนลูกแก้วหรือแตะเพื่อเข้าสู่หน้าเว็บ',
+    modeDark: 'โหมดมืด',
+    modeLight: 'โหมดสว่าง',
     creditSup: 'โรงพยาบาลราชวิถี • ผ่าตัดเปลี่ยนหัวใจและปอดแห่งแรกของประเทศไทย',
-    ccOn: 'บรรยาย เปิด',
-    ccOff: 'บรรยาย ปิด',
+    ccOn: 'คำบรรยาย เปิด',
+    ccOff: 'คำบรรยาย ปิด',
     ccBtnShort: 'บรรยาย',
     audioOn: 'เสียงเปิด',
     audioOff: 'ปิดเสียง',
@@ -187,27 +214,27 @@ const UI_TEXT = {
     readyOrbSub: 'READY',
     statusInit: 'Initializing 3D WebGPU engine...',
     statusModules: 'Loading 3D scene modules & spatial audio...',
-    statusAssets: 'Hydrating Everest terrain & orbital spacecraft fleet...',
+    statusAssets: 'Hydrating Everest terrain & ground station...',
     statusCompile: 'Pre-compiling WebGPU pipelines for 60 FPS...',
     statusReady: '3D WebGPU engine & 24kHz cinema narration ready.',
     audioHint: 'Sound / headphones recommended for IMAX spatial audio & 24kHz narration.',
     visitorLabel: 'Total Visitors:',
     buildLabel: BUILD_TAG,
     skip: 'Skip',
-    skipGate: 'Skip →',
-    replayFlight: '↺ Replay Journey',
-    creditsBtn: '© Credits & Licensing',
+    skipGate: 'Skip to Portals',
+    replayFlight: 'Replay Journey',
+    creditsBtn: 'Credits & Licensing',
     footerShort:
-      '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital • All Rights Reserved',
-    ctaHint: 'Slide orb or tap to enter portal →',
-    modeDark: '☾ Dark Mode',
-    modeLight: '☀ Light Mode',
+      '© 2026–2027 Center of Excellence in Organ Transplantation, Rajavithi Hospital',
+    ctaHint: 'Slide orb or tap to enter portal',
+    modeDark: 'Dark Mode',
+    modeLight: 'Light Mode',
     creditSup: 'RAJAVITHI HOSPITAL • THAILAND’S FIRST HEART-LUNG TRANSPLANT',
     ccOn: 'CC ON',
     ccOff: 'CC OFF',
     ccBtnShort: 'CC',
-    audioOn: '24KHZ ON',
-    audioOff: 'AUDIO OFF',
+    audioOn: 'AUDIO ON',
+    audioOff: 'MUTED',
     tierNames: { eco: 'ECO', high: 'HIGH', ultra: 'ULTRA' },
     qualityToastPrefix: 'Quality:',
     audioMutedToast: 'Audio Muted',
@@ -352,7 +379,39 @@ const SUBTITLE_CUES = {
 };
 
 // ============================================================================
-// 2. DUAL-LAYER YOUTUBE-STYLE SCREEN WAKE LOCK CONTROLLER (ZERO BATTERY DRAIN)
+// 3. RUNTIME CINEMA MINIMAL & THAI TYPOGRAPHY GUARD STYLESHEET
+//    Ensures Auto-Hide HUD & Thai letter-spacing work cleanly on any index.html
+// ============================================================================
+function ensureCinemaPolishStyles() {
+  try {
+    if (document.getElementById('coerjCinemaPolishCss')) return;
+    const styleEl = document.createElement('style');
+    styleEl.id = 'coerjCinemaPolishCss';
+    styleEl.textContent = `
+      html[lang="th"] .font-mono-clean {
+        font-family: 'Anuphan', 'JetBrains Mono', ui-monospace, sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      html[lang="th"] #creditSup {
+        letter-spacing: 0.03em !important;
+        text-transform: none !important;
+      }
+      #cinemaHud.active.hud-idle {
+        opacity: 0.22;
+      }
+      #cinemaHud.active.hud-idle:hover {
+        opacity: 1;
+      }
+      #cinemaSubtitleBar {
+        text-wrap: balance;
+      }
+    `;
+    document.head.appendChild(styleEl);
+  } catch (_) {}
+}
+
+// ============================================================================
+// 4. DUAL-LAYER YOUTUBE-STYLE SCREEN WAKE LOCK CONTROLLER (ZERO BATTERY DRAIN)
 //    • Layer 1: Native Screen Wake Lock API (Android Chrome / iOS Safari 16.4+)
 //    • Layer 2: Silent 1 FPS Canvas-Stream Video Fallback ONLY when native API
 //               is unavailable (LINE / Facebook In-App Browsers & older phones)
@@ -509,7 +568,7 @@ function createScreenWakeLockController() {
 }
 
 // ============================================================================
-// 3. SAFE DYNAMIC MODULE LOADER WITH PER-FILE ERROR REPORTING
+// 5. SAFE DYNAMIC MODULE LOADER WITH PER-FILE ERROR REPORTING
 // ============================================================================
 async function importEngineModule(relPath) {
   const fullUrl = `${relPath}${MODULE_CACHE_VER}`;
@@ -522,14 +581,15 @@ async function importEngineModule(relPath) {
 }
 
 // ============================================================================
-// 4. MAIN APPLICATION ORCHESTRATOR BOOTSTRAP
+// 6. MAIN APPLICATION ORCHESTRATOR BOOTSTRAP
 // ============================================================================
 async function bootOrganCloudEngine() {
   // Mark booted immediately so index.html's pre-boot watchdog knows main.js loaded
   window.__COERJ_MAIN_BOOTED = true;
+  ensureCinemaPolishStyles();
 
   // --------------------------------------------------------------------------
-  // 4A. DOM Element References
+  // 6A. DOM Element References (Null-Safe Across Classic & Cinema Minimal HTML)
   // --------------------------------------------------------------------------
   const dom = {
     stageHost: document.getElementById('stageHost'),
@@ -614,7 +674,7 @@ async function bootOrganCloudEngine() {
   };
 
   // --------------------------------------------------------------------------
-  // 4B. Persistent Application State
+  // 6B. Persistent Application State
   // --------------------------------------------------------------------------
   const savedLang = (() => {
     try {
@@ -699,7 +759,33 @@ async function bootOrganCloudEngine() {
   const screenWakeLock = createScreenWakeLockController();
 
   // --------------------------------------------------------------------------
-  // 4C. Toast, Progress, Theme, Language & Visitor Counter Helpers
+  // 6C. Auto-Hide Cinema HUD Activity Manager (Cinema Minimal Experience)
+  // --------------------------------------------------------------------------
+  let hudIdleTimer = 0;
+
+  function wakeCinemaHud() {
+    if (!dom.cinemaHud) return;
+    dom.cinemaHud.classList.remove('hud-idle');
+    clearTimeout(hudIdleTimer);
+    const inCinemaFlow =
+      state.phase === 'paper_prologue' ||
+      state.phase === 'orbital_takeoff' ||
+      state.phase === 'cinema_descent';
+    if (inCinemaFlow && !state.perfHudOpen) {
+      hudIdleTimer = setTimeout(() => {
+        const stillInCinema =
+          state.phase === 'paper_prologue' ||
+          state.phase === 'orbital_takeoff' ||
+          state.phase === 'cinema_descent';
+        if (stillInCinema && !state.perfHudOpen && dom.cinemaHud) {
+          dom.cinemaHud.classList.add('hud-idle');
+        }
+      }, 3200);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 6D. Toast, Progress, Theme, Language, SVG Icons & Visitor Counter Helpers
   // --------------------------------------------------------------------------
   let toastTimer = 0;
   function showToast(msg) {
@@ -739,7 +825,9 @@ async function bootOrganCloudEngine() {
 
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
     if (dom.btnPortalThemeQuick) {
-      dom.btnPortalThemeQuick.textContent = isDark ? t.modeLight : t.modeDark;
+      dom.btnPortalThemeQuick.innerHTML = `<span class="inline-flex items-center gap-1.5">${
+        isDark ? ICONS.sun : ICONS.moon
+      }<span>${isDark ? t.modeLight : t.modeDark}</span></span>`;
     }
 
     if (persist) {
@@ -749,11 +837,24 @@ async function bootOrganCloudEngine() {
     }
   }
 
+  function syncFullscreenIcon() {
+    if (!dom.btnToggleFullscreen) return;
+    dom.btnToggleFullscreen.innerHTML = document.fullscreenElement
+      ? ICONS.exitFullscreen
+      : ICONS.fullscreen;
+  }
+
   function syncAudioAndCcUI() {
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
     if (dom.btnToggleAudio) {
-      dom.btnToggleAudio.textContent = state.audioOn ? '🔊' : '🔇';
+      dom.btnToggleAudio.innerHTML = state.audioOn ? ICONS.volumeOn : ICONS.volumeOff;
+      dom.btnToggleAudio.setAttribute('aria-pressed', state.audioOn ? 'true' : 'false');
     }
+    if (dom.btnReplayCinema) {
+      dom.btnReplayCinema.innerHTML = ICONS.replay;
+    }
+    syncFullscreenIcon();
+
     if (dom.gateWaveBars) {
       dom.gateWaveBars.classList.toggle('wave-muted', !state.audioOn);
     }
@@ -766,6 +867,7 @@ async function bootOrganCloudEngine() {
     if (dom.btnToggleSubtitles) {
       dom.btnToggleSubtitles.textContent = t.ccBtnShort;
       dom.btnToggleSubtitles.style.opacity = state.subtitlesOn ? '1' : '0.45';
+      dom.btnToggleSubtitles.setAttribute('aria-pressed', state.subtitlesOn ? 'true' : 'false');
     }
     if (!state.subtitlesOn && dom.cinemaSubtitleBar) {
       dom.cinemaSubtitleBar.classList.remove('visible');
@@ -822,7 +924,8 @@ async function bootOrganCloudEngine() {
 
   let qualityCommitTimer = 0;
   function commitQualityTierSmooth(nextTier, immediate = false) {
-    const clean = nextTier === 'eco' || nextTier === 'high' || nextTier === 'ultra' ? nextTier : 'high';
+    const clean =
+      nextTier === 'eco' || nextTier === 'high' || nextTier === 'ultra' ? nextTier : 'high';
     state.userOverrodeQuality = true;
     const changed = state.qualityTier !== clean;
     state.qualityTier = clean;
@@ -840,7 +943,6 @@ async function bootOrganCloudEngine() {
     if (immediate) {
       applyNow();
     } else {
-      // Wait for thumb snap animation to settle (~180ms) before resizing WebGPU buffers
       qualityCommitTimer = setTimeout(applyNow, 180);
     }
   }
@@ -857,7 +959,6 @@ async function bootOrganCloudEngine() {
     const seenKey = 'rjcloud_visited_session_v2';
     const lastRealKey = 'rjcloud_visitor_last_real_v2';
 
-    // Show last cached real count immediately while fetching live KV count (never fake 1,989+)
     let cachedReal = 0;
     try {
       const saved = Number(localStorage.getItem(lastRealKey) || 0);
@@ -930,7 +1031,6 @@ async function bootOrganCloudEngine() {
       alreadyCounted = Boolean(sessionStorage.getItem(seenKey));
     } catch (_) {}
 
-    // Probe Worker cleanly without double-counting: stops immediately on first valid real count
     const attempts = alreadyCounted
       ? [
           { url: `${baseUrl}?action=get&mode=get`, init: { method: 'GET' } },
@@ -971,7 +1071,7 @@ async function bootOrganCloudEngine() {
   }
 
   // --------------------------------------------------------------------------
-  // 4D. 3-Portal Rail & Liquid Glass Detail Card Renderer + Draggable CTA
+  // 6E. 3-Portal Rail & Liquid Glass Detail Card Renderer + Draggable CTA
   // --------------------------------------------------------------------------
   function renderPortalRailButtons() {
     if (!dom.portalIndexCol) return;
@@ -985,8 +1085,8 @@ async function bootOrganCloudEngine() {
           class="portal-idx-btn ${active ? 'is-active' : ''}"
           aria-pressed="${active ? 'true' : 'false'}"
         >
-          <span class="font-mono-clean text-[9.5px] opacity-75">${p.indexLabel}</span>
-          <span class="text-[11px] sm:text-xs font-semibold truncate max-w-full">
+          <span class="font-mono-clean text-[10.5px] opacity-75 leading-none">${p.indexLabel}</span>
+          <span class="text-xs sm:text-[13px] font-semibold truncate max-w-full py-0.5 leading-snug">
             ${isEn ? p.tabEn : p.tabTh}
           </span>
         </button>
@@ -1089,19 +1189,23 @@ async function bootOrganCloudEngine() {
       diamondWorld.setPortalAccent(p);
     }
 
+    const tagClass = isEn
+      ? 'font-mono-clean text-[11px] font-semibold tracking-[0.14em] uppercase'
+      : 'text-xs font-semibold tracking-[0.02em]';
+
     dom.liquidCardBody.innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        <span class="font-mono-clean text-[10px] sm:text-[10.5px] font-semibold tracking-[0.14em] uppercase" style="color:${p.accentColor};">
+        <span class="${tagClass}" style="color:${p.accentColor};">
           ${isEn ? p.tagEn : p.tagTh}
         </span>
-        <span class="font-mono-clean text-[10px] opacity-65" style="color:var(--lg-text-secondary);">
+        <span class="font-mono-clean text-[11px] opacity-70" style="color:var(--lg-text-secondary);">
           ${p.indexLabel} / 03
         </span>
       </div>
-      <h2 class="font-display text-lg sm:text-xl font-bold leading-snug m-0" style="color:var(--lg-text-primary);">
+      <h2 class="font-display text-lg sm:text-xl font-bold leading-snug m-0" style="color:var(--lg-text-primary);text-wrap:balance;">
         ${isEn ? p.titleEn : p.titleTh}
       </h2>
-      <p class="text-xs sm:text-[13px] leading-relaxed m-0" style="color:var(--lg-text-secondary);">
+      <p class="text-[13px] sm:text-sm leading-relaxed m-0" style="color:var(--lg-text-secondary);">
         ${isEn ? p.descEn : p.descTh}
       </p>
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -1112,11 +1216,11 @@ async function bootOrganCloudEngine() {
           style="--cta-x:0px;--cta-pct:0.10;"
         >
           <span class="liquid-cta-wake" aria-hidden="true"></span>
-          <span class="lg-lens liquid-cta-orb is-snapping" aria-hidden="true">→</span>
+          <span class="lg-lens liquid-cta-orb is-snapping" aria-hidden="true">${ICONS.arrowRight}</span>
           <span class="relative z-[2]">${isEn ? p.ctaEn : p.ctaTh}</span>
         </a>
-        <span class="text-[10.5px] opacity-75" style="color:var(--lg-text-secondary);">
-          ${t.ctaHint}
+        <span class="text-xs opacity-75 inline-flex items-center gap-1" style="color:var(--lg-text-secondary);">
+          <span>${t.ctaHint}</span>
         </span>
       </div>
     `;
@@ -1132,25 +1236,33 @@ async function bootOrganCloudEngine() {
     renderActivePortalCard();
   }
 
-  // Credits & CC-BY-4.0 Attribution Modal
+  // Credits, Engine Build Info & CC-BY-4.0 Attribution Modal
   function renderIpModalContent() {
     if (!dom.portalIpModal) return;
     const isEn = state.lang === 'en';
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
+    const backendLabel = engine ? engine.gpuBackendLabel : tierInfo.hasWebGPU ? 'WebGPU' : 'WebGL2';
+    const tierLabel = (t.tierNames && t.tierNames[state.qualityTier]) || state.qualityTier;
+    const badgeClass = isEn
+      ? 'font-mono-clean text-[10.5px] tracking-[0.16em] uppercase text-sky-400'
+      : 'text-xs font-semibold tracking-[0.02em] text-sky-400';
+
     dom.portalIpModal.innerHTML = `
       <div class="lg-card w-full max-w-lg rounded-[28px] p-6 space-y-4 text-left relative">
         <div class="flex items-center justify-between gap-2 border-b border-white/20 pb-3">
           <div>
-            <div class="font-mono-clean text-[10px] tracking-[0.16em] uppercase text-sky-400">
+            <div class="${badgeClass}">
               ${isEn ? `ORGAN CLOUD 2.0 • ${BUILD_TAG}` : `ออร์แกน คลาวด์ 2.0 • ${t.buildLabel}`}
             </div>
             <h3 class="font-display text-lg font-bold m-0 mt-0.5" style="color:var(--lg-text-primary);">
               ${isEn ? 'Credits, 3D Assets & Usage Terms' : 'เครดิต ข้อมูลลิขสิทธิ์ และข้อกำหนดการใช้งาน'}
             </h3>
           </div>
-          <button id="btnCloseIpModal" type="button" class="lg-icon-btn w-8 h-8 rounded-full text-xs">✕</button>
+          <button id="btnCloseIpModal" type="button" class="lg-icon-btn w-8 h-8 rounded-full" aria-label="Close">
+            ${ICONS.close}
+          </button>
         </div>
-        <div class="text-xs leading-relaxed space-y-2.5 max-h-[60vh] overflow-y-auto pr-1" style="color:var(--lg-text-secondary);">
+        <div class="text-[13px] leading-relaxed space-y-2.5 max-h-[60vh] overflow-y-auto pr-1" style="color:var(--lg-text-secondary);">
           <p class="m-0">
             <strong style="color:var(--lg-text-primary);">${isEn ? 'Owner:' : 'เจ้าของโครงการ:'}</strong>
             ${
@@ -1166,6 +1278,10 @@ async function bootOrganCloudEngine() {
                 ? 'NASA 3D Resources (TDRS, GOES-R, Landsat 8, Lunar Gateway Core), Esri World Imagery &amp; AWS Elevation Tiles (Mount Everest 27.9881°N 86.9250°E), Astronaut 3D model (CC-BY-4.0), and WebGPU TSL Procedural Shaders.'
                 : 'คลังโมเดลอวกาศองค์การนาซา (ดาวเทียมสื่อสารและสถานีอวกาศ), แผนที่ดาวเทียมและความสูงภูมิประเทศยอดเขาเอเวอเรสต์, โมเดลนักบินอวกาศ 3 มิติ (สัญญาอนุญาตครีเอทีฟคอมมอนส์ 4.0) และระบบประมวลผลภาพ 3 มิติ'
             }
+          </p>
+          <p class="m-0">
+            <strong style="color:var(--lg-text-primary);">${isEn ? 'Rendering Engine:' : 'ระบบประมวลผลกราฟิก:'}</strong>
+            ${backendLabel} • ${tierLabel} • ${isEn ? BUILD_TAG : t.buildLabel}
           </p>
           <p class="m-0">
             <strong style="color:var(--lg-text-primary);">${isEn ? 'Educational Use:' : 'วัตถุประสงค์เพื่อการศึกษา:'}</strong>
@@ -1188,15 +1304,15 @@ async function bootOrganCloudEngine() {
     state.lang = nextLang === 'en' ? 'en' : 'th';
     document.documentElement.setAttribute('lang', state.lang);
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
+    const isEn = state.lang === 'en';
 
     if (dom.btnLangTh && dom.btnLangEn) {
-      const isEn = state.lang === 'en';
       dom.btnLangTh.className = isEn
-        ? 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold opacity-70 hover:opacity-100 transition'
-        : 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold bg-sky-500 text-white shadow-sm transition';
+        ? 'px-3.5 py-1 rounded-full text-xs font-semibold opacity-70 hover:opacity-100 transition'
+        : 'px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-sm transition';
       dom.btnLangEn.className = isEn
-        ? 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold bg-sky-500 text-white shadow-sm transition'
-        : 'px-3.5 py-1 rounded-full text-[11.5px] font-semibold opacity-70 hover:opacity-100 transition';
+        ? 'px-3.5 py-1 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-sm transition'
+        : 'px-3.5 py-1 rounded-full text-xs font-semibold opacity-70 hover:opacity-100 transition';
     }
 
     if (dom.themeLabelDark) dom.themeLabelDark.textContent = t.themeDark;
@@ -1205,17 +1321,26 @@ async function bootOrganCloudEngine() {
     if (dom.gateSubtitle) dom.gateSubtitle.textContent = t.gateSubtitle;
     if (dom.btnCycleTierGate) dom.btnCycleTierGate.textContent = t.cycleTier;
     if (dom.gateAudioHint) dom.gateAudioHint.textContent = t.audioHint;
-    if (dom.btnGateSkip) dom.btnGateSkip.textContent = t.skipGate;
+    if (dom.btnGateSkip) {
+      dom.btnGateSkip.innerHTML = `<span class="inline-flex items-center gap-1"><span>${t.skipGate}</span>${ICONS.arrowRight}</span>`;
+    }
     if (dom.gateBuildTag) dom.gateBuildTag.textContent = t.buildLabel;
     if (dom.skipIntroLabel) dom.skipIntroLabel.textContent = t.skip;
     if (dom.btnToggleSubtitles) dom.btnToggleSubtitles.textContent = t.ccBtnShort;
-    if (dom.btnReplayFlight) dom.btnReplayFlight.textContent = t.replayFlight;
-    if (dom.btnOpenIpModal) dom.btnOpenIpModal.textContent = t.creditsBtn;
+    if (dom.btnReplayFlight) {
+      dom.btnReplayFlight.innerHTML = `<span class="inline-flex items-center gap-1.5">${ICONS.replay}<span>${t.replayFlight}</span></span>`;
+    }
+    if (dom.btnOpenIpModal) {
+      dom.btnOpenIpModal.innerHTML = `<span class="inline-flex items-center gap-1.5">${ICONS.info}<span>${t.creditsBtn}</span></span>`;
+    }
     if (dom.portalFooterShort) dom.portalFooterShort.textContent = t.footerShort;
     if (dom.creditSup) dom.creditSup.textContent = t.creditSup;
     if (dom.gpuPerfHudTitle) dom.gpuPerfHudTitle.textContent = t.perfHudTitle;
     if (dom.btnPortalThemeQuick) {
-      dom.btnPortalThemeQuick.textContent = state.theme === 'dark' ? t.modeLight : t.modeDark;
+      const isDark = state.theme === 'dark';
+      dom.btnPortalThemeQuick.innerHTML = `<span class="inline-flex items-center gap-1.5">${
+        isDark ? ICONS.sun : ICONS.moon
+      }<span>${isDark ? t.modeLight : t.modeDark}</span></span>`;
     }
 
     if (t.tooltips) {
@@ -1285,7 +1410,7 @@ async function bootOrganCloudEngine() {
   hydrateVisitorCounter();
 
   // --------------------------------------------------------------------------
-  // 4E. Load All 7 Engine & World Modules Dynamically (Exact Per-File Errors)
+  // 6F. Load All 7 Engine & World Modules Dynamically (Exact Per-File Errors)
   // --------------------------------------------------------------------------
   let rendererMod;
   let cameraMod;
@@ -1337,7 +1462,7 @@ async function bootOrganCloudEngine() {
   setBootProgress(24, 'statusInit');
 
   // --------------------------------------------------------------------------
-  // 4F. Detect Hardware Performance Tier & Initialize WebGPU Ultra Engine
+  // 6G. Detect Hardware Performance Tier & Initialize WebGPU Ultra Engine
   // --------------------------------------------------------------------------
   try {
     tierInfo = await detectDevicePerformanceTier();
@@ -1373,8 +1498,17 @@ async function bootOrganCloudEngine() {
 
   setBootProgress(46, 'statusAssets');
 
+  // Wait briefly for web fonts (Anuphan / Montserrat) before creating 3D canvas titles
+  // so 3D layer headings render with crisp typography instead of system fallback fonts
+  if (document.fonts && document.fonts.ready) {
+    await Promise.race([
+      document.fonts.ready.catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 850))
+    ]);
+  }
+
   // --------------------------------------------------------------------------
-  // 4G. Construct All 3D Worlds, Camera Director & 5-Layer Keynote Audio
+  // 6H. Construct All 3D Worlds, Camera Director & 5-Layer Keynote Audio
   // --------------------------------------------------------------------------
   try {
     audio = createKeynoteAudioEngine({
@@ -1405,6 +1539,8 @@ async function bootOrganCloudEngine() {
       glowTex,
       state,
       onModelAttached: (wrapper) => {
+        // Every progressively streamed GLB (Wave 2 & Wave 3) pre-compiles asynchronously
+        // in the background so it never stalls the frame rate when entering camera view!
         if (engine && typeof engine.precompileObjectAsync === 'function') {
           engine.precompileObjectAsync(wrapper, engine.camera);
         }
@@ -1430,23 +1566,42 @@ async function bootOrganCloudEngine() {
 
   setBootProgress(72, 'statusCompile');
 
-  // Start prewarming voice tracks + wait briefly for Wave-1 assets & pipeline precompile
+  // Prewarm voice narration tracks asynchronously in parallel
   if (audio) {
     audio.prewarmPrologueVoice();
     audio.prewarmWelcomeVoice();
   }
 
-  const assetRace = Promise.race([
-    Promise.allSettled([everestWorld.waitForReady(), spaceWorld.waitForReady()]),
-    new Promise((resolve) => setTimeout(resolve, 5200))
+  // --------------------------------------------------------------------------
+  // 6I. TRUE PROGRESSIVE BOOT GATE (FAST WAVE-1 UNLOCK + BACKGROUND STREAMING)
+  //     Waits only for Wave-1 (Everest DEM + Ground Station) up to 2.6s so mobile
+  //     4G unlocks GO swiftly, while Wave-2 & Wave-3 orbital GLBs + 8K Earth
+  //     continue streaming seamlessly in the background!
+  // --------------------------------------------------------------------------
+  const spaceWave1Promise =
+    typeof spaceWorld.waitForWave1Ready === 'function'
+      ? spaceWorld.waitForWave1Ready()
+      : typeof spaceWorld.waitForGroundReady === 'function'
+        ? spaceWorld.waitForGroundReady()
+        : spaceWorld.waitForReady();
+
+  await Promise.race([
+    Promise.allSettled([everestWorld.waitForReady(), spaceWave1Promise]),
+    new Promise((resolve) => setTimeout(resolve, 2600))
   ]);
-  await assetRace;
+
+  // Kick off background orbital waves if exposed by progressive spaceDataCenter
+  if (typeof spaceWorld.startBackgroundWaves === 'function') {
+    try {
+      spaceWorld.startBackgroundWaves();
+    } catch (_) {}
+  }
 
   setBootProgress(88, 'statusCompile');
 
-  // Pre-compile ALL WebGPU/Metal pipelines upfront (including PostProcessing rgba16float
-  // HDR targets for OISL beams, Solar Coverglass, Astronaut & 8K Earth) while hidden
-  // behind Pearl Gate, then synchronously re-render the clean Everest idle frame!
+  // Pre-compile WebGPU/Metal pipelines upfront (including PostProcessing rgba16float
+  // HDR targets for OISL beams, Solar Coverglass, Astronaut & 8K Earth) while behind
+  // Pearl Gate, then synchronously render the clean Everest idle frame!
   const initIdlePose = cameraDirector.updateIdleFrame(0.0);
   try {
     if (typeof spaceWorld.setWarmupVisible === 'function') spaceWorld.setWarmupVisible(true);
@@ -1480,7 +1635,7 @@ async function bootOrganCloudEngine() {
   applyLanguage(state.lang, false);
 
   // --------------------------------------------------------------------------
-  // 4H. Cinema Phase Transitions (Prologue -> Takeoff -> Descent -> Portals)
+  // 6J. Cinema Phase Transitions (Prologue -> Takeoff -> Descent -> Portals)
   // --------------------------------------------------------------------------
   function hideOverlaysForPhase() {
     if (dom.whiteoutOverlay) dom.whiteoutOverlay.style.opacity = '0';
@@ -1520,6 +1675,7 @@ async function bootOrganCloudEngine() {
     diamondWorld.updateIdle();
     spaceWorld.updateCinema();
     aeroDrone.resetTrail();
+    wakeCinemaHud();
 
     const tUi = UI_TEXT[state.lang] || UI_TEXT.th;
     if (dom.lensReadout) dom.lensReadout.textContent = tUi.hud.prologueLens;
@@ -1583,7 +1739,11 @@ async function bootOrganCloudEngine() {
     document.body.classList.remove('imax-open');
 
     if (dom.pearlGate) dom.pearlGate.classList.add('hidden-gate');
-    if (dom.cinemaHud) dom.cinemaHud.classList.add('active');
+    if (dom.cinemaHud) {
+      dom.cinemaHud.classList.add('active');
+      dom.cinemaHud.classList.remove('hud-idle');
+      clearTimeout(hudIdleTimer);
+    }
     if (dom.btnSkipIntro) dom.btnSkipIntro.classList.add('hidden');
     if (dom.openingCreditOverlay) dom.openingCreditOverlay.classList.remove('show');
 
@@ -1641,7 +1801,7 @@ async function bootOrganCloudEngine() {
   }
 
   // --------------------------------------------------------------------------
-  // 4I. Interactive Liquid Glass UI Bindings (GO Orb, Quality Slider, Theme, Rail)
+  // 6K. Interactive Liquid Glass UI Bindings (GO Orb, Quality Slider, Theme, Rail)
   // --------------------------------------------------------------------------
 
   // 1. Language Toggle Buttons
@@ -1769,7 +1929,7 @@ async function bootOrganCloudEngine() {
     });
   }
 
-  // 4. Tactile 3-Stop Locked Quality Slider (ECO | HIGH | ULTRA — Zero Stutter!)
+  // 4. Tactile 3-Stop Locked Quality Slider (ECO | HIGH | ULTRA)
   if (dom.gateQualitySlider) {
     let qDragging = false;
     let qPreviewTier = state.qualityTier;
@@ -1849,6 +2009,7 @@ async function bootOrganCloudEngine() {
 
   if (dom.btnToggleQuality) {
     dom.btnToggleQuality.addEventListener('click', () => {
+      wakeCinemaHud();
       const next =
         state.qualityTier === 'ultra' ? 'high' : state.qualityTier === 'high' ? 'eco' : 'ultra';
       commitQualityTierSmooth(next, true);
@@ -1859,6 +2020,7 @@ async function bootOrganCloudEngine() {
 
   // 5. Audio Mute & Subtitles Toggles (Gate + In-Cinema HUD)
   function toggleAudioMute() {
+    wakeCinemaHud();
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
     if (state.audioOn) {
       if (audio) audio.stopAllAudio(false);
@@ -1878,6 +2040,7 @@ async function bootOrganCloudEngine() {
   }
 
   function toggleSubtitles() {
+    wakeCinemaHud();
     const t = UI_TEXT[state.lang] || UI_TEXT.th;
     state.subtitlesOn = !state.subtitlesOn;
     syncAudioAndCcUI();
@@ -1918,6 +2081,7 @@ async function bootOrganCloudEngine() {
   }
 
   function toggleFullscreen() {
+    wakeCinemaHud();
     try {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -1927,10 +2091,12 @@ async function bootOrganCloudEngine() {
     } catch (_) {}
   }
   if (dom.btnToggleFullscreen) dom.btnToggleFullscreen.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', syncFullscreenIcon);
 
   function togglePerfHud() {
     state.perfHudOpen = !state.perfHudOpen;
     if (dom.gpuPerfHud) dom.gpuPerfHud.classList.toggle('hidden', !state.perfHudOpen);
+    wakeCinemaHud();
   }
   if (dom.fpsReadout) dom.fpsReadout.addEventListener('click', togglePerfHud);
   if (dom.btnClosePerfHud) dom.btnClosePerfHud.addEventListener('click', togglePerfHud);
@@ -1969,7 +2135,7 @@ async function bootOrganCloudEngine() {
     window.addEventListener('pointercancel', endRailDrag);
   }
 
-  // 8. Mouse Parallax & Liquid-Glass Glare Tracking + Keyboard Shortcuts
+  // 8. Mouse Parallax, Auto-Hide HUD Wake & Liquid-Glass Glare Tracking
   const glareCards = Array.from(document.querySelectorAll('.lg-card'));
   window.addEventListener(
     'pointermove',
@@ -1978,6 +2144,7 @@ async function bootOrganCloudEngine() {
       const h = Math.max(1, window.innerHeight);
       state.mouseX = (e.clientX / w - 0.5) * 2.0;
       state.mouseY = (e.clientY / h - 0.5) * 2.0;
+      wakeCinemaHud();
 
       for (let i = 0; i < glareCards.length; i++) {
         const card = glareCards[i];
@@ -1992,9 +2159,12 @@ async function bootOrganCloudEngine() {
     { passive: true }
   );
 
+  window.addEventListener('touchstart', wakeCinemaHud, { passive: true });
+
   window.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    wakeCinemaHud();
     const key = (e.key || '').toLowerCase();
     if (key === 'm') {
       toggleAudioMute();
@@ -2019,7 +2189,7 @@ async function bootOrganCloudEngine() {
   }
 
   // --------------------------------------------------------------------------
-  // 4J. Synchronized Bilingual Cinema Subtitles & Live GPU Telemetry HUD
+  // 6L. Synchronized Bilingual Cinema Subtitles & Live GPU Telemetry HUD
   // --------------------------------------------------------------------------
   let lastSubText = '';
   let lastSubVisible = false;
@@ -2109,7 +2279,7 @@ async function bootOrganCloudEngine() {
   }
 
   // --------------------------------------------------------------------------
-  // 4K. MASTER 60–165 FPS WEBGPU CINEMA ORCHESTRATION LOOP
+  // 6M. MASTER 60–240 FPS WEBGPU CINEMA ORCHESTRATION LOOP
   // --------------------------------------------------------------------------
   const camFwdScratch = new engine.THREE.Vector3();
   const renderOpts = {
@@ -2141,8 +2311,6 @@ async function bootOrganCloudEngine() {
     animRafId = requestAnimationFrame(tick);
     const rawDt = Math.max(0.001, (nowMs - lastFrameMs) * 0.001);
     lastFrameMs = nowMs;
-    // Clamp physics/smoothing dt to 0.05s, while allowing scene timeline clockDt up to 0.25s
-    // so low-FPS ECO laptops never drift into slow-motion relative to voice narration!
     const dt = Math.min(0.05, rawDt);
     const clockDt = Math.min(0.25, rawDt);
     totalSec += dt;
@@ -2195,12 +2363,10 @@ async function bootOrganCloudEngine() {
       const u = clamp01(state.prologueElapsed / PAPER_PROLOGUE_DURATION);
       const extraSec = Math.max(0.0, state.prologueElapsed - PAPER_PROLOGUE_DURATION);
 
-      // Smooth golden-hour fade-in during first 0.55s, melting cleanly into white cloud mist
       const goldenIn = smoother01(state.prologueElapsed / 0.55);
       const prologueData = cameraDirector.updatePaperPrologueFrame(u, totalSec, extraSec, dt);
       const goldenMix = goldenIn * (1.0 - prologueData.stormWhiteout * 0.72);
 
-      // Show 1989 production credit gracefully between 0.8s and 6.2s
       if (dom.openingCreditOverlay) {
         const showCred = state.prologueElapsed >= 0.8 && state.prologueElapsed <= 6.2;
         dom.openingCreditOverlay.classList.toggle('show', showCred);
@@ -2224,7 +2390,6 @@ async function bootOrganCloudEngine() {
         audio.updatePrologueWindAudio(prologueData.blizzardIntensity, state.audioOn);
       }
 
-      // Compute gentle backlit sun glare strictly for 1989 Golden-Hour Prologue
       engine.camera.getWorldDirection(camFwdScratch);
       const goldSunAlign = clamp01((camFwdScratch.dot(GOLDEN_PROLOGUE_SUN_DIR) - 0.55) / 0.45);
 
@@ -2237,8 +2402,6 @@ async function bootOrganCloudEngine() {
       if (dom.lensReadout) dom.lensReadout.textContent = tUi.hud.prologueLens;
       if (dom.altReadout) dom.altReadout.textContent = tUi.hud.prologueAlt;
 
-      // Cleanly transition into 2027 Ground Complex & Orbital Takeoff once 10.6s completes
-      // and 1989 narration finishes (with +3.2s absolute safety ceiling so it never stalls!)
       const voiceStillPlaying =
         state.audioOn && audio && typeof audio.isPrologueVoicePlaying === 'function'
           ? audio.isPrologueVoicePlaying()
@@ -2253,7 +2416,6 @@ async function bootOrganCloudEngine() {
       state.takeoffElapsed += clockDt;
       const u = clamp01(state.takeoffElapsed / ORBITAL_TAKEOFF_DURATION);
 
-      // Dissolve cloud whiteout smoothly over first 0.9s revealing the sunlit 2027 Everest Complex
       if (dom.whiteoutOverlay) {
         const wFade = 1.0 - smoother01(state.takeoffElapsed / 0.92);
         dom.whiteoutOverlay.style.opacity = String(clamp01(wFade * 0.90));
@@ -2292,8 +2454,6 @@ async function bootOrganCloudEngine() {
 
       diamondWorld.updateIdle();
 
-      // Trigger Space 2027 Narration cleanly right after all 3 OISL laser hops finish extending (u = 0.394)
-      // so audio decoding & WebAudio setup never collide with the OISL cascade frames!
       if (u >= 0.402 && !state.orbitalNarrationStarted) {
         state.orbitalNarrationStarted = true;
         if (audio && state.audioOn) {
@@ -2307,7 +2467,6 @@ async function bootOrganCloudEngine() {
         audio.setVacuumSilenceFactor(vacSilence * 0.55);
       }
 
-      // HUD Stage Readout (Localized TH / EN)
       if (dom.lensReadout && dom.altReadout) {
         const h = (UI_TEXT[state.lang] || UI_TEXT.th).hud;
         if (takeoffData.takeoffStage === 'fiber_backbone') {
@@ -2348,7 +2507,6 @@ async function bootOrganCloudEngine() {
     } else if (state.phase === 'cinema_descent' || state.phase === 'portals') {
       state.cinemaElapsed += clockDt;
       if (state.phase === 'cinema_descent' && state.autoFly) {
-        // 33.5s continuous 5-Layer Atmospheric Descent -> Diamond Heart -> Spatial Portals
         const stepP = clockDt / 33.5;
         state.targetProgress = clamp01(state.targetProgress + stepP);
         state.midProgress += (state.targetProgress - state.midProgress) * (1.0 - Math.exp(-dt * 8.0));
@@ -2488,6 +2646,7 @@ async function bootOrganCloudEngine() {
 
   // Clean shutdown on page unload
   window.addEventListener('beforeunload', () => {
+    clearTimeout(hudIdleTimer);
     cancelAnimationFrame(animRafId);
     screenWakeLock.dispose();
     if (audio) audio.dispose();
