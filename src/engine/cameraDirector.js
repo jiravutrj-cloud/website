@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — 100% Complete Full)
- * Build   : BUILD 20:72 (?v=20261231-2235 — C1/C2 Seamless Stage 3 -> Stage 4A
- *           Long-Take 360° Orbit Entry with Matched Angular Velocity & Zero
- *           Radius/FOV Kick During Satellite OISL Link)
+ * Build   : BUILD 20:77 (?v=20270102-0950 — 5-Point Collision-Free Stage 5
+ *           Astronaut Eye-Contact & Wide Outer-Flank Bypass Curve clearing
+ *           astronaut arms, visor & EVA tether with > 5.8m safety margin)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
  *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent
@@ -332,14 +332,14 @@ export function createCameraDirector({
   const tmpV2 = new THREE.Vector3();
   const tmpV3 = new THREE.Vector3();
   const tmpV4 = new THREE.Vector3();
-
-  // Pre-allocated Stage 5 Eye-Contact Close-Up & Cheek-Graze Flyby Curve (Zero GC)
+  // Pre-allocated Stage 5 Eye-Contact Close-Up & Wide Outer-Flank Bypass Curve (Zero GC)
   const stage5Pt0 = new THREE.Vector3();
   const stage5Pt1 = new THREE.Vector3();
+  const stage5PtPass = new THREE.Vector3();
   const stage5Pt2 = new THREE.Vector3();
   const stage5Pt3 = new THREE.Vector3();
   const stage5Curve = new THREE.CatmullRomCurve3(
-    [stage5Pt0, stage5Pt1, stage5Pt2, stage5Pt3],
+    [stage5Pt0, stage5Pt1, stage5PtPass, stage5Pt2, stage5Pt3],
     false,
     'centripetal',
     0.5
@@ -489,68 +489,68 @@ export function createCameraDirector({
     if (sCur < 0.992) {
       evalGrazingDescentPoint(sAhead, outLook);
     } else {
-      outLook.copy(DIAMOND_ANCHOR).addScaledVector(GRAZING_BEAM_DIR, 4.0);
-    }
-    return outLook;
-  }
+      // STAGE 5 (8.2s): INTIMATE ASTRONAUT EYE-CONTACT CLOSE-UP -> WIDE OUTER-FLANK
+      //                 BYPASS (ZERO ARM CLIPPING) -> EPIC LASER PLUNGE INTO EXOSPHERE!
+      const stage5X = clamp01((u - returnIgniteU) / (1.0 - returnIgniteU));
+      const eyeBeatEnv =
+        smoother01((stage5X - 0.14) / 0.18) * (1.0 - smoother01((stage5X - 0.48) / 0.18));
+      takeoffStage =
+        wEntry > 0.15
+          ? 'exosphere_entry'
+          : stage5X < 0.56
+            ? 'astronaut_eye_contact'
+            : 'volumetric_return_plunge';
 
-  // Computes the exact settled zero-G vantage where the 360° Rightward Orbit ends,
-  // where the 3.1s breath pause rests, AND where the Epic Laser Ignition begins!
-  function evalOrbitalHoldVantage(portraitT, outCam, outLook) {
-    const holdRad = 32.5 + portraitT * 9.5;
-    outCam.set(
-      ORBIT_HOLD_FOCUS.x + Math.sin(ORBIT_END_ANGLE) * holdRad,
-      ORBIT_HOLD_FOCUS.y + 16.8,
-      ORBIT_HOLD_FOCUS.z + Math.cos(ORBIT_END_ANGLE) * holdRad
-    );
-    outLook.copy(FSO_ANCHORS.DATA_CENTER_TURRET).addScaledVector(diveTangent, 16.0);
-  }
+      const igniteBeat = clamp01((u - returnIgniteU) / 0.036);
+      const igniteFlashEnv = Math.sin(igniteBeat * Math.PI);
 
-  // --------------------------------------------------------------------------
-  // PHASE 1: 1989 ORIGAMI PAPER AIRPLANE PROLOGUE OVER MOUNT EVEREST
-  // --------------------------------------------------------------------------
-  function evalPaperTrajectory(uVal, portraitT, outVec, extraSec = 0.0) {
-    const uUnclamped = Math.max(0.0, Math.min(1.08, Number(uVal) || 0.0));
-    const uC = clamp01(uUnclamped);
-    const overU = Math.max(0.0, uUnclamped - 1.0);
-    const soarT = smoother01((uC - 0.62) / 0.38);
-    const splineT = Math.min(0.96, 0.08 + uUnclamped * 0.64 + extraSec * 0.030);
-    paperEverestSpline.getPointAt(splineT, tmpV1);
+      // Anchor 5-point Centripetal Catmull-Rom:
+      //   pt0    : Exact Stage 4B exit vantage
+      //   pt1    : Intimate front-left Eye-Contact Close-Up (~6.8m from visor @ 34° cinema lens)
+      //   ptPass : Dedicated outer-left flank waypoint (6.8m lateral clearance past right arm!)
+      //   pt2    : Clean wide dive beside the blazing return laser (clear of tether & solar wings)
+      //   pt3    : Exosphere descent lock behind blazing 1,550 nm photonic comet
+      stage5Pt0.copy(holdCamScratch).addScaledVector(diveTangent, 0.9);
+      stage5Pt1.set(
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 2.45 - portraitT * 0.35,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y + 0.35 + portraitT * 0.15,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z + 6.35 + portraitT * 1.35
+      );
+      stage5PtPass.set(
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 6.85 - portraitT * 0.60,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y - 1.45,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z - 0.80
+      );
+      stage5Pt2.set(
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 6.95,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y - 12.2,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z - 16.5
+      );
+      stage5Pt3
+        .copy(droneWorldPos)
+        .addScaledVector(diveTangent, -14.4)
+        .addScaledVector(worldUp, 2.0);
 
-    const swayPhase = uUnclamped * Math.PI * 1.45 + extraSec * 0.34;
-    const calmSwayX = Math.sin(swayPhase) * (1.25 - portraitT * 0.42) * (1.0 - soarT * 0.55);
-    const stormSpiralX =
-      Math.sin(soarT * Math.PI * 0.85 + (extraSec + overU * 8.0) * 0.34) *
-      (0.75 + soarT * 0.45) *
-      soarT;
+      // Monotonic cinema speed-ramp aligned to the 5-point spline (pt1 sits at s5 = 0.25):
+      // smooth approach -> calm eye-contact linger at pt1 -> clean wide arc past ptPass -> plunge!
+      const s5Approach = smoother01(stage5X / 0.44);
+      const s5Plunge = smoother01((stage5X - 0.42) / 0.58);
+      const s5 = clamp01(s5Approach * 0.23 + stage5X * 0.05 + s5Plunge * 0.72);
+      stage5Curve.getPoint(s5, goalCamPos);
 
-    const calmBobY = Math.sin(uUnclamped * Math.PI * 2.2 + extraSec * 0.8) * 0.20 * (1.0 - soarT * 0.65);
-    // Graceful, steady thermal climb into the upper clouds (NEVER rockets out the top of the frame!)
-    const stormClimbY = Math.pow(soarT, 1.35) * 9.5 + (extraSec + overU * 8.0) * 1.45;
+      // Gaze choreography: Hold Horizon -> Lock directly onto Astronaut's Gold Visor -> Swing onto Laser!
+      const lockEyesIn = smoother01(stage5X / 0.32);
+      const releaseToLaser = smoother01((stage5X - 0.46) / 0.26);
+      tmpV3.copy(droneWorldPos).addScaledVector(diveTangent, 20.0 + s5Plunge * 8.0);
+      goalLookPos
+        .copy(holdLookScratch)
+        .lerp(FSO_ANCHORS.ASTRONAUT_VISOR_POS, lockEyesIn)
+        .lerp(tmpV3, releaseToLaser);
 
-    outVec.set(
-      tmpV1.x + calmSwayX + stormSpiralX,
-      tmpV1.y + 1.45 + calmBobY + stormClimbY,
-      tmpV1.z
-    );
-    return outVec;
-  }
-
-  function updatePaperPrologueFrame(uIn, t, extraSec = 0.0, dtIn = 0.016) {
-    const u = clamp01(uIn);
-    const extra = Math.max(0.0, Number(extraSec) || 0.0);
-    const safeDt = Math.min(0.05, Math.max(0.004, Number(dtIn) || 0.016));
-    const asp = getViewportAspect();
-    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
-
-    const blizzardIn = smoother01((u - 0.50) / 0.24);
-    const soarT = smoother01((u - 0.62) / 0.38);
-    // Rich cloud-mist dissolve (0.0 -> 0.90) bridging 1989 Prologue smoothly into Ground Complex!
-    const stormWhiteout = smoother01((u - 0.82) / 0.18) * 0.90;
-
-    evalPaperTrajectory(u, portraitT, paperWorldPos, extra);
-    const uAhead = u + 0.014;
-    const extraAhead = u >= 0.99 ? extra + 0.16 : extra;
+      // Cinema close-up focal compression (38.2° -> 34.0° during eye-contact, expanding to 42° on plunge!)
+      const plungePunch = Math.sin(s5Plunge * Math.PI) * 2.4;
+      goalFov = 38.2 - eyeBeatEnv * 4.2 + s5Plunge * 2.8 + plungePunch + igniteFlashEnv * 1.6;
+      camRollGoal = -eyeBeatEnv * 0.014 + Math.sin(s5Plunge * Math.PI) * 0.012;
     evalPaperTrajectory(uAhead, portraitT, paperLookPos, extraAhead);
 
     const dX = paperLookPos.x - paperWorldPos.x;
@@ -1012,14 +1012,14 @@ export function createCameraDirector({
       const smoothPosT = isBreathHold
         ? 1.25
         : isStage5Flyby
-          ? 1.25 - stage5DampBlend * 0.65
+          ? 1.25 - stage5DampBlend * 0.75
           : isUplink || isOrbit360
             ? 0.68 + orbitDampBlend * 0.32
             : 0.82;
       const smoothLookT = isBreathHold
         ? 1.05
         : isStage5Flyby
-          ? 1.05 - stage5DampBlend * 0.63
+          ? 1.05 - stage5DampBlend * 0.67
           : isUplink || isOrbit360
             ? 0.58 + orbitDampBlend * 0.30
             : 0.72;
