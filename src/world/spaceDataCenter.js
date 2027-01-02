@@ -6,10 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:75 (?v=20261231-2355 — Fix WebGPU 4-Byte Aligned Float32
- *           Dequantization for Meshopt GLBs after toNonIndexed(), Await
- *           KTX2Loader.detectSupportAsync() on WebGPURenderer r172 & Sampler
- *           Anisotropy Guard for CompressedTextures)
+ * Build   : BUILD 20:76 (?v=20261231-2359 — Staggered 1-by-1 In-Frame rgba16float
+ *           GPU Warmup Staging for Wave-2/3 KTX2 GLBs, Frame-Yielded GOES-R
+ *           Hydration & Staggered Orbital Fleet Reveal for Zero Stage-3 Stutter)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -4615,6 +4614,115 @@ export function createSpaceDataCenter({
   spaceGroup.scale.setScalar(0.0001);
   scene.add(spaceGroup);
 
+  // Zero-Stutter Staggered 1-by-1 In-Frame GPU Warmup Staging Group:
+  // Renders each newly hydrated Wave-2/3 KTX2 GLB for 2 frames at invisible sub-pixel
+  // scale (0.000001) inside the real PostProcessing (rgba16float) pass, spaced 3 frames
+  // apart — pre-compiling all WGSL pipelines & uploading KTX2 VRAM textures silently
+  // during Pearl Gate / 1989 Prologue so Stage 3 satellite OISL & 360° orbit stay 60+ FPS!
+  const warmupStagingGroup = new THREE.Group();
+  warmupStagingGroup.visible = false;
+  warmupStagingGroup.scale.setScalar(0.000001);
+  scene.add(warmupStagingGroup);
+
+  const warmupQueue = [];
+  let activeWarmup = null;
+  let warmupCooldownFrames = 0;
+  const warmupFwdScratch = new THREE.Vector3();
+
+  function commitWarmupEntry(entry) {
+    if (!entry || isDisposed) return;
+    if (entry.wrapper && entry.wrapper.parent === warmupStagingGroup) {
+      warmupStagingGroup.remove(entry.wrapper);
+    }
+    if (Array.isArray(entry.savedCull)) {
+      for (let i = 0; i < entry.savedCull.length; i++) {
+        entry.savedCull[i].mesh.frustumCulled = entry.savedCull[i].orig;
+      }
+    }
+    if (typeof entry.onCommit === 'function') {
+      try {
+        entry.onCommit();
+      } catch (_) {}
+    } else {
+      if (entry.fallbackObj) entry.fallbackObj.visible = false;
+      if (entry.mount && entry.wrapper) entry.mount.add(entry.wrapper);
+    }
+    if (typeof onModelAttached === 'function' && entry.wrapper) {
+      try {
+        onModelAttached(entry.wrapper);
+      } catch (_) {}
+    }
+  }
+
+  function enqueueGpuWarmup({ wrapper, mount, fallbackObj = null, onCommit = null }) {
+    if (!wrapper || isDisposed) return;
+    warmupQueue.push({
+      wrapper,
+      mount,
+      fallbackObj,
+      onCommit,
+      framesLeft: 2,
+      savedCull: []
+    });
+  }
+
+  function flushWarmupQueueImmediate() {
+    if (activeWarmup) {
+      const cur = activeWarmup;
+      activeWarmup = null;
+      commitWarmupEntry(cur);
+    }
+    while (warmupQueue.length > 0) {
+      commitWarmupEntry(warmupQueue.shift());
+    }
+    warmupStagingGroup.visible = false;
+    warmupCooldownFrames = 0;
+  }
+
+  function tickWarmup(cam = camera) {
+    if (isDisposed) return;
+
+    if (activeWarmup) {
+      activeWarmup.framesLeft -= 1;
+      if (activeWarmup.framesLeft <= 0) {
+        const finished = activeWarmup;
+        activeWarmup = null;
+        commitWarmupEntry(finished);
+        warmupCooldownFrames = 3;
+      }
+    }
+
+    if (!activeWarmup) {
+      if (warmupCooldownFrames > 0) {
+        warmupCooldownFrames -= 1;
+        warmupStagingGroup.visible = false;
+        return;
+      }
+      if (warmupQueue.length === 0) {
+        warmupStagingGroup.visible = false;
+        return;
+      }
+      activeWarmup = warmupQueue.shift();
+      activeWarmup.savedCull = [];
+      activeWarmup.wrapper.traverse((o) => {
+        if (o && (o.isMesh || o.isSprite || o.isPoints || o.isLine)) {
+          activeWarmup.savedCull.push({ mesh: o, orig: o.frustumCulled });
+          o.frustumCulled = false;
+        }
+      });
+      warmupStagingGroup.add(activeWarmup.wrapper);
+    }
+
+    if (activeWarmup && cam && cam.position && typeof cam.getWorldDirection === 'function') {
+      cam.getWorldDirection(warmupFwdScratch);
+      warmupStagingGroup.position.copy(cam.position).addScaledVector(warmupFwdScratch, 12.0);
+      warmupStagingGroup.scale.setScalar(0.000001);
+      warmupStagingGroup.visible = true;
+    } else {
+      warmupStagingGroup.visible = false;
+    }
+  }
+
   // --------------------------------------------------------------------------
   // 10A. EVEREST GROUND STATION COMPLEX (OGS DOME, BUILDING, DISH & USER HUB)
   // --------------------------------------------------------------------------
@@ -5118,7 +5226,8 @@ export function createSpaceDataCenter({
     baseSnowStrength = 0.92,
     snowEmissiveScale = 0.45,
     addRoofSnowCap = false,
-    snowLocalGroundY = 0.14
+    snowLocalGroundY = 0.14,
+    deferGpuWarmup = false
   }) {
     if (!gltf || !gltf.scene || !mount || isDisposed) return false;
     const clone = gltf.scene.clone(true);
@@ -5433,6 +5542,11 @@ export function createSpaceDataCenter({
       });
     }
 
+    if (deferGpuWarmup) {
+      enqueueGpuWarmup({ wrapper, mount, fallbackObj });
+      return true;
+    }
+
     if (fallbackObj) fallbackObj.visible = false;
     mount.add(wrapper);
     if (typeof onModelAttached === 'function') {
@@ -5670,17 +5784,17 @@ export function createSpaceDataCenter({
     root.position.set(-pCenter.x * sc, -pCenter.y * sc, -pCenter.z * sc);
     earthWrapper.add(root);
 
-    earthMesh.visible = false;
-    if (attachedCloudCount > 0) {
-      earthCloudMesh.visible = false;
-    }
-
-    earthSpinGroup.add(earthWrapper);
-    if (typeof onModelAttached === 'function') {
-      try {
-        onModelAttached(earthWrapper);
-      } catch (_) {}
-    }
+    enqueueGpuWarmup({
+      wrapper: earthWrapper,
+      mount: earthSpinGroup,
+      onCommit: () => {
+        earthMesh.visible = false;
+        if (attachedCloudCount > 0) {
+          earthCloudMesh.visible = false;
+        }
+        earthSpinGroup.add(earthWrapper);
+      }
+    });
     return true;
   }
 
@@ -5792,8 +5906,9 @@ export function createSpaceDataCenter({
         const wave2Tasks = [];
         if (assetCfg.gateway) {
           wave2Tasks.push(
-            loadGlbCached(assetCfg.gateway).then((gltf) =>
-              normalizeAndAttachGlb({
+            loadGlbCached(assetCfg.gateway).then(async (gltf) => {
+              await yieldNextFrame();
+              return normalizeAndAttachGlb({
                 gltf,
                 mount: gatewayMount,
                 fallbackObj: fallbackGateway,
@@ -5801,31 +5916,35 @@ export function createSpaceDataCenter({
                 rotX: typeof assetCfg.gatewayRotX === 'number' ? assetCfg.gatewayRotX : 2.55,
                 rotY: typeof assetCfg.gatewayRotY === 'number' ? assetCfg.gatewayRotY : 0.0,
                 minEnvIntensity: 1.15,
-                upgradeTdrsSolar: true
-              })
-            )
+                upgradeTdrsSolar: true,
+                deferGpuWarmup: true
+              });
+            })
           );
         }
         if (assetCfg.dataCenter) {
           wave2Tasks.push(
-            loadGlbCached(assetCfg.dataCenter).then((gltf) =>
-              normalizeAndAttachGlb({
+            loadGlbCached(assetCfg.dataCenter).then(async (gltf) => {
+              await yieldNextFrame();
+              return normalizeAndAttachGlb({
                 gltf,
                 mount: dataCenterMount,
                 fallbackObj: fallbackDataCenter,
                 targetSize: Number(assetCfg.dataCenterSize) || 42.0,
                 minEnvIntensity: 1.25,
-                enhanceDataCenterSolar: true
-              })
-            )
+                enhanceDataCenterSolar: true,
+                deferGpuWarmup: true
+              });
+            })
           );
         }
         const astronautUrl =
           assetCfg.astronaut || encodeURI('./assets/astronaut_clean.glb');
         if (astronautUrl) {
           wave2Tasks.push(
-            loadGlbCached(astronautUrl).then((gltf) =>
-              normalizeAndAttachGlb({
+            loadGlbCached(astronautUrl).then(async (gltf) => {
+              await yieldNextFrame();
+              return normalizeAndAttachGlb({
                 gltf,
                 mount: astronautMount,
                 fallbackObj: fallbackAstronaut,
@@ -5833,9 +5952,10 @@ export function createSpaceDataCenter({
                 rotY: typeof assetCfg.astronautRotY === 'number' ? assetCfg.astronautRotY : 0,
                 stripFlagMaterials: true,
                 stripDefaultCube: true,
-                isAstronaut: true
-              })
-            )
+                isAstronaut: true,
+                deferGpuWarmup: true
+              });
+            })
           );
         }
 
@@ -5848,22 +5968,27 @@ export function createSpaceDataCenter({
         const wave3Tasks = [];
         if (assetCfg.relay) {
           wave3Tasks.push(
-            loadGlbCached(assetCfg.relay).then((gltf) => {
+            loadGlbCached(assetCfg.relay).then(async (gltf) => {
+              await yieldNextFrame();
               normalizeAndAttachGlb({
                 gltf,
                 mount: relay1Mount,
                 fallbackObj: fallbackRelay1,
                 targetSize: Number(assetCfg.relaySize) || 16.5,
                 minEnvIntensity: 1.25,
-                upgradeGoesRDetail: true
+                upgradeGoesRDetail: true,
+                deferGpuWarmup: true
               });
+              await yieldNextFrame();
+              if (isDisposed) return;
               normalizeAndAttachGlb({
                 gltf,
                 mount: relay2Mount,
                 fallbackObj: fallbackRelay2,
                 targetSize: Number(assetCfg.relaySize) || 16.5,
                 minEnvIntensity: 1.32,
-                upgradeGoesRDetail: true
+                upgradeGoesRDetail: true,
+                deferGpuWarmup: true
               });
             })
           );
@@ -5873,16 +5998,18 @@ export function createSpaceDataCenter({
             const om = orbiterMounts[idx];
             if (!om || !orbUrl) return;
             wave3Tasks.push(
-              loadGlbCached(orbUrl).then((gltf) =>
-                normalizeAndAttachGlb({
+              loadGlbCached(orbUrl).then(async (gltf) => {
+                await yieldNextFrame();
+                return normalizeAndAttachGlb({
                   gltf,
                   mount: om.mount,
                   fallbackObj: om.fallback,
                   targetSize: Number(assetCfg.orbitingSize) || 11.5,
                   minEnvIntensity: 1.20,
-                  upgradeGoesRDetail: true
-                })
-              )
+                  upgradeGoesRDetail: true,
+                  deferGpuWarmup: true
+                });
+              })
             );
           });
         }
@@ -5956,6 +6083,11 @@ export function createSpaceDataCenter({
     const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
     const camY = cameraPos ? cameraPos.y : 20.0;
 
+    // Guarantee all loaded orbital GLBs are attached into their real mounts before ascent reveal
+    if (camY > 56.0 && (activeWarmup || warmupQueue.length > 0)) {
+      flushWarmupQueueImmediate();
+    }
+
     const gVis = camY < 118.0 && spaceFade > 0.02;
     groundGroup.visible = gVis;
     groundGroup.scale.setScalar(gVis ? 1.0 : 0.0001);
@@ -5986,10 +6118,15 @@ export function createSpaceDataCenter({
     const starReveal = clamp01(spaceFade) * smoother01((camY - 76.0) / 74.0);
     const sunReveal = clamp01(spaceFade) * smoother01((camY - 68.0) / 76.0);
     // Keep orbital spacecraft hidden during low daytime blue-sky ascent (00:06),
-    // revealing TDRS as sky deepens (camY > 68) and pre-uploading side relay fleet early
-    // (camY > 78) so zero GPU upload hitch occurs when Stage 4A orbit begins!
-    const gatewayReveal = clamp01(spaceFade) * smoother01((camY - 68.0) / 26.0);
-    const fleetReveal = clamp01(spaceFade) * smoother01((camY - 78.0) / 36.0);
+    // revealing TDRS first and staggering each fleet vessel across ascent altitudes
+    // so zero single-frame draw-call burst occurs at the TDRS -> 360° orbit handoff!
+    const gatewayReveal = clamp01(spaceFade) * smoother01((camY - 66.0) / 24.0);
+    const dcReveal = clamp01(spaceFade) * smoother01((camY - 72.0) / 30.0);
+    const astrReveal = clamp01(spaceFade) * smoother01((camY - 78.0) / 32.0);
+    const relay1Reveal = clamp01(spaceFade) * smoother01((camY - 82.0) / 34.0);
+    const relay2Reveal = clamp01(spaceFade) * smoother01((camY - 86.0) / 34.0);
+    const orbiterReveal = clamp01(spaceFade) * smoother01((camY - 90.0) / 34.0);
+    const fleetReveal = dcReveal;
 
     const spaceActive = sReveal > 0.008;
     spaceGroup.visible = spaceActive;
@@ -6023,17 +6160,17 @@ export function createSpaceDataCenter({
         tdrsEarthshineLight.intensity = gatewayReveal * 15.0;
       }
 
-      const showFleet = fleetReveal > 0.01;
-      dataCenterMount.visible = showFleet;
-      dcOpticalBooms.visible = showFleet;
-      astronautPivot.visible = showFleet;
-      evaTether.group.visible = showFleet;
-      relay1Mount.visible = showFleet;
-      relay2Mount.visible = showFleet;
+      dataCenterMount.visible = dcReveal > 0.01;
+      dcOpticalBooms.visible = dcReveal > 0.01;
+      astronautPivot.visible = astrReveal > 0.01;
+      evaTether.group.visible = astrReveal > 0.01;
+      relay1Mount.visible = relay1Reveal > 0.01;
+      relay2Mount.visible = relay2Reveal > 0.01;
 
       const dcBobY = Math.cos(t * 0.42) * 0.22;
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
       dcOpticalBooms.position.y = dcBobY;
+      dcNavBeacons.update(t, dcReveal);
       dcNavBeacons.update(t, fleetReveal);
 
       // Realistic Zero-G EVA Spacewalk float + Intimate Eye-Contact Gaze Lock:
@@ -6097,7 +6234,7 @@ export function createSpaceDataCenter({
         (0.12 + Math.cos(t * 0.22 + 0.5) * 0.070) * poiseScale
       );
 
-      astrColdGasRcs.update(t, fleetReveal, turnActivity);
+      astrColdGasRcs.update(t, astrReveal, turnActivity);
 
       tetherAnchorWorld.set(
         ASTRONAUT_TETHER_ANCHOR.x,
@@ -6123,7 +6260,7 @@ export function createSpaceDataCenter({
 
       for (let i = 0; i < orbiterMounts.length; i++) {
         const om = orbiterMounts[i];
-        om.mount.visible = showFleet;
+        om.mount.visible = orbiterReveal > 0.01;
         const a = om.angle + t * om.speed;
         om.mount.position.set(
           DATA_CENTER_POS.x + Math.cos(a) * om.radius,
@@ -6216,6 +6353,8 @@ export function createSpaceDataCenter({
 
   function dispose() {
     isDisposed = true;
+    warmupQueue.length = 0;
+    activeWarmup = null;
     try {
       flareTex.dispose();
       cumulusTex.dispose();
@@ -6234,8 +6373,7 @@ export function createSpaceDataCenter({
       procEarthMaps.cloudTex.dispose();
       cloudBreachSys.dispose();
       sunSystem.dispose();
-      astrRimHaloMat.dispose();
-      [groundGroup, spaceGroup, uplinkBeam.group].forEach((grp) => {
+      [groundGroup, spaceGroup, warmupStagingGroup, uplinkBeam.group].forEach((grp) => {
         grp.traverse((o) => {
           if (o.geometry) o.geometry.dispose();
           if (o.material) {
@@ -6248,6 +6386,7 @@ export function createSpaceDataCenter({
       beaconMat.dispose();
       scene.remove(groundGroup);
       scene.remove(spaceGroup);
+      scene.remove(warmupStagingGroup);
       scene.remove(cloudBreachSys.group);
       scene.remove(uplinkBeam.group);
       scene.remove(beaconBeam);
@@ -6270,6 +6409,7 @@ export function createSpaceDataCenter({
     isKtx2Ready: () => ktx2Ready,
     getHydrationProgress: () => ({ wave1Done, wave2Done, wave3Done }),
     setWarmupVisible,
+    tickWarmup,
     updateIdle,
     updateLaunch,
     updateCinema,
