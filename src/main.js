@@ -6,13 +6,13 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:73 (?v=20261231-2250 — Progressive Asset Loading Boot,
- *           Cinema Minimal UI, Unified Thin-Stroke SVG Icons, Auto-Hide HUD
- *           & Clean Thai/English Typography)
+ * Build   : BUILD 20:74 (?v=20261231-2320 — GPU-Native KTX2 Renderer Wiring,
+ *           CAS Sharpening & 3-Wave Hydration Telemetry HUD, Cinema Minimal
+ *           SVG Guard & Clean Thai/English Typography)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:73';
+const BUILD_TAG = 'BUILD 20:74';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -22,7 +22,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2250${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-2320${_urlModuleBust}`;
 
 // ============================================================================
 // 1. UNIFIED THIN-STROKE SVG ICON SET (CONSISTENT ACROSS MAC / WIN / iOS / ANDROID)
@@ -140,7 +140,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงานแล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:73',
+    buildLabel: 'เวอร์ชัน 20:74',
     skip: 'ข้าม',
     skipGate: 'ข้ามไปหน้าหลัก',
     replayFlight: 'ชมการเดินทางอีกครั้ง',
@@ -647,6 +647,7 @@ async function bootOrganCloudEngine() {
     altReadout: document.getElementById('altReadout'),
     btnToggleAudio: document.getElementById('btnToggleAudio'),
     btnToggleSubtitles: document.getElementById('btnToggleSubtitles'),
+    hudCcText: document.getElementById('hudCcText'),
     btnToggleQuality: document.getElementById('btnToggleQuality'),
     btnToggleFullscreen: document.getElementById('btnToggleFullscreen'),
     btnReplayCinema: document.getElementById('btnReplayCinema'),
@@ -865,7 +866,11 @@ async function bootOrganCloudEngine() {
       dom.gateCcLabel.textContent = state.subtitlesOn ? t.ccOn : t.ccOff;
     }
     if (dom.btnToggleSubtitles) {
-      dom.btnToggleSubtitles.textContent = t.ccBtnShort;
+      if (dom.hudCcText) {
+        dom.hudCcText.textContent = t.ccBtnShort;
+      } else {
+        dom.btnToggleSubtitles.textContent = t.ccBtnShort;
+      }
       dom.btnToggleSubtitles.style.opacity = state.subtitlesOn ? '1' : '0.45';
       dom.btnToggleSubtitles.setAttribute('aria-pressed', state.subtitlesOn ? 'true' : 'false');
     }
@@ -1326,7 +1331,11 @@ async function bootOrganCloudEngine() {
     }
     if (dom.gateBuildTag) dom.gateBuildTag.textContent = t.buildLabel;
     if (dom.skipIntroLabel) dom.skipIntroLabel.textContent = t.skip;
-    if (dom.btnToggleSubtitles) dom.btnToggleSubtitles.textContent = t.ccBtnShort;
+    if (dom.hudCcText) {
+      dom.hudCcText.textContent = t.ccBtnShort;
+    } else if (dom.btnToggleSubtitles) {
+      dom.btnToggleSubtitles.textContent = t.ccBtnShort;
+    }
     if (dom.btnReplayFlight) {
       dom.btnReplayFlight.innerHTML = `<span class="inline-flex items-center gap-1.5">${ICONS.replay}<span>${t.replayFlight}</span></span>`;
     }
@@ -1536,6 +1545,7 @@ async function bootOrganCloudEngine() {
     spaceWorld = createSpaceDataCenter({
       scene: engine.scene,
       camera: engine.camera,
+      renderer: engine.renderer,
       glowTex,
       state,
       onModelAttached: (wrapper) => {
@@ -2250,7 +2260,15 @@ async function bootOrganCloudEngine() {
     const stats = engine.getPerfStats();
     const caps = engine.getDeviceCapabilities();
     if (dom.fpsReadout) {
-      dom.fpsReadout.textContent = `${stats.fps} FPS`;
+      // Preserve minimal SVG telemetry button in Cinema Minimal index.html (avoid overwriting icon)
+      if (dom.fpsReadout.querySelector('svg')) {
+        const baseTip =
+          (UI_TEXT[state.lang] && UI_TEXT[state.lang].tooltips && UI_TEXT[state.lang].tooltips.fps) ||
+          'Perf HUD (P)';
+        dom.fpsReadout.title = `${stats.fps} FPS • ${baseTip}`;
+      } else {
+        dom.fpsReadout.textContent = `${stats.fps} FPS`;
+      }
     }
 
     if (state.perfHudOpen && dom.gpuPerfHudBody) {
@@ -2260,21 +2278,34 @@ async function bootOrganCloudEngine() {
       const hdrLabel = caps.colorSpaceLabel || (caps.hdrActive ? 'HDR16F' : 'sRGB SDR');
       const hzVal = stats.refreshHz || caps.refreshHz || 60;
       const drsPct = Math.round((stats.drsScale || caps.drsScale || 1.0) * 100);
+      const casPct = Math.round((stats.casStrength || caps.casStrength || 0.0) * 100);
       const thermLabel = stats.thermalState || 'COOL';
       const thermTh =
         thermLabel === 'COOL' ? 'ปกติ' : thermLabel === 'ADAPTIVE' ? 'ปรับสมดุล' : 'โหมดกันร้อน';
 
+      const ktx2On = Boolean(spaceWorld && typeof spaceWorld.isKtx2Ready === 'function' && spaceWorld.isKtx2Ready());
+      const prog =
+        spaceWorld && typeof spaceWorld.getHydrationProgress === 'function'
+          ? spaceWorld.getHydrationProgress()
+          : { wave1Done: true, wave2Done: true, wave3Done: true };
+      const waveCount = (prog.wave1Done ? 1 : 0) + (prog.wave2Done ? 1 : 0) + (prog.wave3Done ? 1 : 0);
+      const hwFlags = [caps.shaderF16 ? 'F16' : '', caps.timestampQuery ? 'TS' : '']
+        .filter(Boolean)
+        .join('/') || 'STD';
+
       dom.gpuPerfHudBody.innerHTML = isEn
-        ? `<div>Backend: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> • Tier: <span class="text-emerald-300">${tierLabel}</span></div>
+        ? `<div>Backend: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> (${hwFlags}) • Tier: <span class="text-emerald-300">${tierLabel}</span></div>
            <div>Display: <span class="text-amber-300">${hdrLabel}</span> • ${hzVal}Hz</div>
            <div>FPS: <span class="text-white">${stats.fps}</span> • Avg: ${stats.avgMs.toFixed(1)}ms • p95: ${stats.p95Ms.toFixed(1)}ms</div>
-           <div>DRS: <span class="text-cyan-300">${drsPct}% (${thermLabel})</span> • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-           <div>Draws: ${stats.drawCalls} • Tris: ${stats.triangles.toLocaleString()} • Wake: ${screenWakeLock.getStatus()}</div>`
-        : `<div>ระบบประมวลผล: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> • ระดับ: <span class="text-emerald-300">${tierLabel}</span></div>
+           <div>DRS: <span class="text-cyan-300">${drsPct}% (${thermLabel})</span> • CAS: ${casPct}% • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>Stream: <span class="text-emerald-300">KTX2 ${ktx2On ? 'READY' : 'OFF'}</span> • Waves: ${waveCount}/3 • Wake: ${screenWakeLock.getStatus()}</div>
+           <div>Draws: ${stats.drawCalls} • Tris: ${stats.triangles.toLocaleString()}</div>`
+        : `<div>ระบบประมวลผล: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> (${hwFlags}) • ระดับ: <span class="text-emerald-300">${tierLabel}</span></div>
            <div>จอภาพ: <span class="text-amber-300">${hdrLabel}</span> • ${hzVal}Hz</div>
            <div>เฟรมเรต: <span class="text-white">${stats.fps} FPS</span> • เฉลี่ย: ${stats.avgMs.toFixed(1)} ms • p95: ${stats.p95Ms.toFixed(1)} ms</div>
-           <div>ปรับความละเอียดอัตโนมัติ: <span class="text-cyan-300">${drsPct}% (${thermTh})</span> • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-           <div>คำสั่งวาด: ${stats.drawCalls} • สามเหลี่ยม: ${stats.triangles.toLocaleString()} • กันจอดับ: ${screenWakeLock.getStatus()}</div>`;
+           <div>ปรับความละเอียดอัตโนมัติ: <span class="text-cyan-300">${drsPct}% (${thermTh})</span> • CAS: ${casPct}% • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>สตรีมมิ่ง: <span class="text-emerald-300">KTX2 ${ktx2On ? 'พร้อม' : 'ปิด'}</span> • โหลดฉาก: ${waveCount}/3 • กันจอดับ: ${screenWakeLock.getStatus()}</div>
+           <div>คำสั่งวาด: ${stats.drawCalls} • สามเหลี่ยม: ${stats.triangles.toLocaleString()}</div>`;
     }
   }
 
