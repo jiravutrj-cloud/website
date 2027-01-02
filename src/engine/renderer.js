@@ -6,17 +6,18 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:71 (?v=20261231-2215 — Zero-Hitch Dual-Target WebGPU
- *           PostProcessing rgba16float Pipeline & VRAM Warmup)
+ * Build   : BUILD 20:74 (?v=20261231-2320 — KTX2 GPU-Native Streaming Ready,
+ *           Lightweight 4-Tap Contrast-Adaptive Sharpening (CAS) for DRS,
+ *           Dual-Target PostProcessing rgba16float Warmup & Timestamp Probe)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
- *           2. Adapter feature/limit inspection + HDR-Ready/Display-P3 probe + WebGL2 fallback
+ *           2. Adapter feature/limit inspection (shader-f16, timestamp-query,
+ *              HDR-Ready/Display-P3 probe) + WebGL2 Auto-Fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
- *              VSync-Aware Hysteresis Thermal Dynamic Resolution Scaler
- *           4. Async pipeline pre-compilation hooks (precompileSceneAsync &
- *              precompileObjectAsync) with ECO optional-light awareness
- *           5. Hard Sci-Fi Selective HDR Bloom (Internal 16-bit HDR), Single
- *              Hard Space Sun (3.55), Balanced Orbital Solar-Array IBL (0.34)
- *              & 1989 Golden-Hour Backlit Split-Toning
+ *              VSync-Aware Hysteresis Thermal Dynamic Resolution Scaler (DRS)
+ *           4. Contrast-Adaptive Sharpening (CAS) in TSL PostProcessing — keeps
+ *              72%–94% DRS frames razor-sharp with zero HDR laser halo ringing
+ *           5. Async pipeline pre-compilation hooks (precompileSceneAsync &
+ *              precompileObjectAsync) with Dual-Target rgba16float Warmup
  * ============================================================================
  */
 
@@ -115,6 +116,7 @@ class FramePacingTracker {
       fps: 60,
       refreshHz: 60,
       drsScale: 1.0,
+      casStrength: 0.0,
       thermalState: 'COOL',
       drawCalls: 0,
       triangles: 0,
@@ -344,7 +346,7 @@ export async function detectDevicePerformanceTier() {
 }
 
 // ============================================================================
-// 5. WEBGPU ULTRA + INTERNAL 16-BIT HDR + 240Hz ADAPTIVE THERMAL DRS ENGINE
+// 5. WEBGPU ULTRA + INTERNAL 16-BIT HDR + CAS-SHARPENED THERMAL DRS ENGINE
 // ============================================================================
 function normalizeTier(tierOrUltra) {
   if (tierOrUltra === 'eco' || tierOrUltra === 'high' || tierOrUltra === 'ultra') {
@@ -502,6 +504,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   // Probe WebGPU adapter features & limits strictly before initializing renderer
   let adapterMaxTexDim = 8192;
   let adapterSupportsF16 = false;
+  let adapterSupportsTimestamp = false;
   if (
     typeof navigator !== 'undefined' &&
     navigator.gpu &&
@@ -517,6 +520,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         }
         if (probedAdapter.features) {
           adapterSupportsF16 = probedAdapter.features.has('shader-f16');
+          adapterSupportsTimestamp = probedAdapter.features.has('timestamp-query');
         }
       }
     } catch (_) {}
@@ -537,9 +541,9 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   // --------------------------------------------------------------------------
   // 5A. Initialize WebGPURenderer with Seamless WebGL2 Auto-Fallback
   // --------------------------------------------------------------------------
-  const width = hostEl.clientWidth || window.innerWidth || 1024;
-  const height = hostEl.clientHeight || window.innerHeight || 768;
-  let effectiveDpr = computeAdaptiveDpr(width, height, activeTier);
+  let viewportW = hostEl.clientWidth || window.innerWidth || 1024;
+  let viewportH = hostEl.clientHeight || window.innerHeight || 768;
+  let effectiveDpr = computeAdaptiveDpr(viewportW, viewportH, activeTier);
 
   let renderer = null;
   let isWebGPU = false;
@@ -597,8 +601,33 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   let drsHotStreak = 0;
   let drsCoolStreak = 0;
 
-  renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
-  renderer.setSize(width, height);
+  const uCasAmount = uniform(0.0);
+  const uInvRes = uniform(
+    new THREE.Vector2(
+      1.0 / Math.max(1, viewportW * effectiveDpr),
+      1.0 / Math.max(1, viewportH * effectiveDpr)
+    )
+  );
+
+  function syncRenderTargetResolution() {
+    const curDpr = Math.max(0.50, effectiveDpr * drsScale);
+    renderer.setPixelRatio(curDpr);
+    renderer.setSize(viewportW, viewportH);
+    uInvRes.value.set(
+      1.0 / Math.max(1, Math.round(viewportW * curDpr)),
+      1.0 / Math.max(1, Math.round(viewportH * curDpr))
+    );
+    // Activate lightweight Contrast-Adaptive Sharpening smoothly only when DRS < 99%
+    const casStrength = drsScale < 0.99 ? Math.min(0.62, (1.0 - drsScale) * 2.15) : 0.0;
+    uCasAmount.value = casStrength;
+    perfTracker.getStatsRef().casStrength = casStrength;
+  }
+
+  const perfTracker = new FramePacingTracker(90);
+  perfTracker.getStatsRef().timestampSupported = Boolean(isWebGPU && adapterSupportsTimestamp);
+  const gpuProfiler = { supported: Boolean(isWebGPU && adapterSupportsTimestamp) };
+
+  syncRenderTargetResolution();
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   if (renderer.shadowMap) {
@@ -623,7 +652,12 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const gpuDev = renderer.backend && renderer.backend.device;
     if (gpuDev && gpuDev.lost && typeof gpuDev.lost.then === 'function') {
       gpuDev.lost.then((lossInfo) => {
-        if (!isDisposed && lossInfo && lossInfo.reason !== 'destroyed' && typeof onDeviceLost === 'function') {
+        if (
+          !isDisposed &&
+          lossInfo &&
+          lossInfo.reason !== 'destroyed' &&
+          typeof onDeviceLost === 'function'
+        ) {
           onDeviceLost(lossInfo);
         }
       });
@@ -700,8 +734,8 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   const sunDirScratch = new THREE.Vector3();
 
   // --------------------------------------------------------------------------
-  // 5C. TSL Post-Processing Graph (PC Desktop Ultra • Hard Sci-Fi Selective HDR)
-  //     Supports lazy live activation whenever user upgrades tier -> ULTRA mid-session!
+  // 5C. TSL Post-Processing Graph (PC Desktop Ultra • Hard Sci-Fi Selective HDR
+  //     + Zero-Ringing 4-Tap Contrast-Adaptive Sharpening when DRS < 100%)
   // --------------------------------------------------------------------------
   let postProcessing = null;
   let bloomPass = null;
@@ -735,8 +769,22 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       const edgeDist = length(centeredUv);
       const edgeMask = smoothstep(0.28, 0.92, edgeDist);
 
+      // Lightweight 4-Tap Contrast-Adaptive Sharpening (CAS) — restores crisp micro-detail
+      // automatically whenever Thermal DRS trims resolution below 100%, with clamped detail
+      // so high-energy HDR lasers & stars never exhibit dark halo ringing!
+      let sharpSceneRgb = sceneColor.rgb;
+      if (typeof sceneColor.sample === 'function') {
+        const cN = sceneColor.sample(pUv.add(vec2(float(0.0), uInvRes.y))).rgb;
+        const cS = sceneColor.sample(pUv.sub(vec2(float(0.0), uInvRes.y))).rgb;
+        const cE = sceneColor.sample(pUv.add(vec2(uInvRes.x, float(0.0)))).rgb;
+        const cW = sceneColor.sample(pUv.sub(vec2(uInvRes.x, float(0.0)))).rgb;
+        const avgNbr = cN.add(cS).add(cE).add(cW).mul(0.25);
+        const casDetail = clamp(sceneColor.rgb.sub(avgNbr), vec3(-0.22), vec3(0.22));
+        sharpSceneRgb = max(vec3(0.0), sceneColor.rgb.add(casDetail.mul(uCasAmount)));
+      }
+
       const dofOuterGlow = bloomPass.rgb.mul(edgeMask.mul(uMacroDof).mul(0.55));
-      const combined = sceneColor.rgb.add(bloomPass.rgb).add(dofOuterGlow);
+      const combined = sharpSceneRgb.add(bloomPass.rgb).add(dofOuterGlow);
       const luma = dot(combined, vec3(0.2126, 0.7152, 0.0722));
       // Desaturate slightly in deep space (0.90) for Hard Sci-Fi Cold Realism (Interstellar / Ad Astra)
       const satTarget = mix(float(1.10), float(0.90), uSpaceGrade);
@@ -866,12 +914,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       ensurePostProcessingGraph();
     }
 
-    const w = hostEl.clientWidth || window.innerWidth || 1024;
-    const h = hostEl.clientHeight || window.innerHeight || 768;
-    effectiveDpr = computeAdaptiveDpr(w, h, activeTier);
-
-    renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
-    renderer.setSize(w, h);
+    viewportW = hostEl.clientWidth || window.innerWidth || 1024;
+    viewportH = hostEl.clientHeight || window.innerHeight || 768;
+    effectiveDpr = computeAdaptiveDpr(viewportW, viewportH, activeTier);
+    syncRenderTargetResolution();
   }
 
   // --------------------------------------------------------------------------
@@ -941,8 +987,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   // --------------------------------------------------------------------------
   // 5F. Frame Render Loop, Native 60–240Hz Telemetry & Thermal DRS Manager
   // --------------------------------------------------------------------------
-  const perfTracker = new FramePacingTracker(90);
-  const gpuProfiler = { supported: false };
   let lastRenderPerfMs = 0;
   let slowAccumMs = 0;
 
@@ -1001,10 +1045,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     const nowPerf = performance.now();
     const frameDeltaMs = lastRenderPerfMs > 0 ? nowPerf - lastRenderPerfMs : 16.6;
     if (lastRenderPerfMs > 0) {
-      // 1) Adaptive Thermal & Dynamic Resolution Scaler (DRS):
+      // 1) Adaptive Thermal & Dynamic Resolution Scaler (DRS) + CAS Sharpening Sync:
       //    VSync-Aware hysteresis: trims resolution ONLY on sustained GPU load
       //    (both avgMs & p95Ms exceeding VSync budget) and smoothly restores 100%
-      //    once frame pacing returns to VSync (fixes 60Hz VSync 94% lock bug!).
+      //    once frame pacing returns to VSync.
       if (nowPerf - drsLastEvalMs >= 1200) {
         drsLastEvalMs = nowPerf;
         const pStats = perfTracker.getStatsRef();
@@ -1028,7 +1072,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
             drsHotStreak = 0;
             drsScale = Math.max(minDrs, Math.round((drsScale - 0.06) * 100) / 100);
             drsThermalState = drsScale <= minDrs + 0.01 ? 'ECO_GUARD' : 'ADAPTIVE';
-            renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
+            syncRenderTargetResolution();
           }
         } else if (
           pStats.p95Ms <= coolP95Threshold &&
@@ -1041,7 +1085,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
             drsCoolStreak = 0;
             drsScale = Math.min(1.0, Math.round((drsScale + 0.06) * 100) / 100);
             drsThermalState = drsScale >= 0.995 ? 'COOL' : 'ADAPTIVE';
-            renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
+            syncRenderTargetResolution();
           }
         } else {
           drsHotStreak = 0;
@@ -1141,14 +1185,15 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
   }
 
   const applyViewportSize = (w, h, nextDpr) => {
+    viewportW = w;
+    viewportH = h;
     effectiveDpr = nextDpr;
     camera.aspect = w / Math.max(1, h);
     if (state && (state.phase === 'studio_idle' || state.phase === 'pearl_gate')) {
       camera.fov = getResponsiveFov(40.0, hostEl);
     }
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.max(0.50, effectiveDpr * drsScale));
-    renderer.setSize(w, h);
+    syncRenderTargetResolution();
   };
 
   let resizeRaf = 0;
@@ -1211,6 +1256,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       effectiveDpr: effectiveDpr * drsScale,
       baseDpr: effectiveDpr,
       drsScale,
+      casStrength: uCasAmount.value,
       hdrActive,
       wideGamutP3,
       colorSpaceLabel,
