@@ -6,8 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/everestWorld.js (Module 7 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:65 (?v=20261231-1605 — Verified 100% Syntax-Clean Standalone
- *           with Hillaire Physical Sky & Dual-LOD Macro Himalaya 100 km Real DEM)
+ * Build   : BUILD 20:78 (?v=20270102-1430 — Silk Smoothness Pass: Triangular-PDF
+ *           Sky Micro-Dithering to Eliminate 8-Bit OLED Color Banding on Mobile
+ *           & HIGH/ECO Tiers + Hillaire Physical Sky & Dual-LOD Macro Himalaya)
  * ============================================================================
  */
 
@@ -29,6 +30,7 @@ import {
   abs,
   sin,
   cos,
+  fract,
   normalize,
   smoothstep,
   clamp,
@@ -1203,12 +1205,22 @@ function buildContinuousSkyDome(isEco = false) {
       uCamAltKm
     });
 
+    // Precision-safe Triangular-PDF Micro-Dithering (±0.75/255):
+    // Breaks up 8-bit OLED quantization bands across twilight & deep-space gradients
+    // on Mobile / HIGH / ECO tiers (where PostProcessing is off) with zero shimmer
+    const dUv = fract(uv().mul(vec2(43.0, 23.0))).mul(100.0);
+    const dA = fract(sin(dot(dUv, vec2(12.9898, 78.233))).mul(43758.5453));
+    const dB = fract(
+      sin(dot(dUv.add(vec2(17.13, 31.77)), vec2(39.346, 11.135))).mul(43758.5453)
+    );
+    const skyDither = dA.sub(dB).mul(float(0.75 / 255.0));
+
     mat = new THREE.MeshBasicNodeMaterial({
       side: THREE.BackSide,
       depthWrite: false,
       fog: false
     });
-    mat.colorNode = finalCol;
+    mat.colorNode = max(vec3(0.0), finalCol.add(vec3(skyDither)));
     isTsl = true;
   } catch (_) {
     mat = new THREE.MeshBasicMaterial({
