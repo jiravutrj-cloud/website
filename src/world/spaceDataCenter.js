@@ -6,9 +6,10 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:74 (?v=20261231-2320 — GPU-Native KTX2 + Basis Universal
- *           Web Worker Transcoding, CompressedTexture Safety Guards, Deferred
- *           Zero-Jank Orbital PBR Map Hydration & True 3-Wave Progressive Boot)
+ * Build   : BUILD 20:75 (?v=20261231-2355 — Fix WebGPU 4-Byte Aligned Float32
+ *           Dequantization for Meshopt GLBs after toNonIndexed(), Await
+ *           KTX2Loader.detectSupportAsync() on WebGPURenderer r172 & Sampler
+ *           Anisotropy Guard for CompressedTextures)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -238,14 +239,13 @@ async function maybeDownscaleTextureAsync(srcTex, maxDim = 8192) {
 function configureSharpPlanetaryTexture(tex, isEco = false) {
   if (!tex) return tex;
   if (tex.isCompressedTexture) {
-    // KTX2 CompressedTextures ship with pre-baked mipmaps; never request runtime GPU mipmap generation
+    // KTX2 CompressedTextures ship with pre-baked mipmaps; WebGPU strictly requires
+    // maxAnisotropy === 1 unless minFilter, magFilter & mipmapFilter are ALL linear!
+    const hasMips = Array.isArray(tex.mipmaps) && tex.mipmaps.length > 1;
     tex.generateMipmaps = false;
-    tex.minFilter =
-      Array.isArray(tex.mipmaps) && tex.mipmaps.length > 1
-        ? THREE.LinearMipmapLinearFilter
-        : THREE.LinearFilter;
+    tex.minFilter = hasMips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
-    tex.anisotropy = isEco ? 2 : 16;
+    tex.anisotropy = hasMips ? (isEco ? 2 : 8) : 1;
     tex.needsUpdate = true;
     return tex;
   }
@@ -255,6 +255,51 @@ function configureSharpPlanetaryTexture(tex, isEco = false) {
   tex.anisotropy = isEco ? 2 : 16;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * WebGPU strictly mandates that every vertex buffer's arrayStride is a multiple of 4 bytes.
+ * Meshopt quantization (KHR_mesh_quantization) stores POSITION/NORMAL as Int16/Int8; calling
+ * toNonIndexed() or binding non-interleaved 3-component Int16 (6-byte) / Int8 (3-byte) buffers
+ * fails WebGPU pipeline validation (frozen black screen!). Promoting unaligned or quantized
+ * attributes into Float32Array preserves exact decoded geometry with 100% WebGPU compliance.
+ */
+function ensureWebGpuAlignedGeometry(geo, forceAllFloat32 = false) {
+  if (!geo || !geo.attributes) return geo;
+  const attrNames = Object.keys(geo.attributes);
+  for (let i = 0; i < attrNames.length; i++) {
+    const name = attrNames[i];
+    if (name === 'skinIndex') continue;
+    const attr = geo.attributes[name];
+    if (!attr || !attr.array || !attr.count || !attr.itemSize) continue;
+
+    const bpe = attr.array.BYTES_PER_ELEMENT || 4;
+    const isInterleaved = Boolean(attr.isInterleavedBufferAttribute);
+    const byteStride = isInterleaved
+      ? attr.data && attr.data.stride
+        ? attr.data.stride * bpe
+        : 4
+      : attr.itemSize * bpe;
+    const needsFloat32 =
+      forceAllFloat32 ||
+      byteStride % 4 !== 0 ||
+      (!isInterleaved && !(attr.array instanceof Float32Array));
+
+    if (!needsFloat32) continue;
+
+    const count = attr.count;
+    const itemSize = attr.itemSize;
+    const out = new Float32Array(count * itemSize);
+    for (let v = 0; v < count; v++) {
+      const base = v * itemSize;
+      out[base] = attr.getX(v);
+      if (itemSize > 1) out[base + 1] = attr.getY(v);
+      if (itemSize > 2) out[base + 2] = attr.getZ(v);
+      if (itemSize > 3) out[base + 3] = attr.getW(v);
+    }
+    geo.setAttribute(name, new THREE.BufferAttribute(out, itemSize, false));
+  }
+  return geo;
 }
 
 // ============================================================================
@@ -934,12 +979,27 @@ function upgradeTdrsSolarPanels(wrapper, clone, solarMaps, isEco = false) {
   const vScratch = new THREE.Vector3();
 
   function projectWingPlanarUvs(geo, meshToWrapMat, indexSubset = null) {
+    ensureWebGpuAlignedGeometry(geo, false);
     const pos = geo.attributes && geo.attributes.position;
     if (!pos || pos.count < 3) return;
 
+    // Always allocate a clean Float32Array UV buffer so we NEVER mutate a Meshopt-quantized
+    // Uint16Array/Int16Array interleaved attribute in-place!
     let uvAttr = geo.attributes.uv;
-    if (!uvAttr || uvAttr.count !== pos.count) {
-      uvAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2);
+    if (
+      !uvAttr ||
+      uvAttr.count !== pos.count ||
+      uvAttr.isInterleavedBufferAttribute ||
+      !(uvAttr.array instanceof Float32Array)
+    ) {
+      const freshUv = new Float32Array(pos.count * 2);
+      if (uvAttr && uvAttr.count === pos.count) {
+        for (let i = 0; i < pos.count; i++) {
+          freshUv[i * 2] = uvAttr.getX(i);
+          freshUv[i * 2 + 1] = uvAttr.getY(i);
+        }
+      }
+      uvAttr = new THREE.BufferAttribute(freshUv, 2);
       geo.setAttribute('uv', uvAttr);
     }
 
@@ -1479,8 +1539,10 @@ function upgradeGoesRSatelliteMaterials(wrapper, clone, { solarMaps, mliMaps, hu
   const matCache = new Map();
 
   function buildBoxProjectedGeometry(srcGeo, meshToWrap) {
-    // Non-indexed copy guarantees crisp per-face dominant-axis UVs with zero stretching on corners!
+    // Non-indexed copy guarantees crisp per-face dominant-axis UVs; immediately promote
+    // Meshopt-quantized Int16/Int8 attributes to 4-byte aligned Float32Array for WebGPU!
     const geo = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
+    ensureWebGpuAlignedGeometry(geo, true);
     const pos = geo.attributes && geo.attributes.position;
     if (!pos || pos.count < 3) return geo;
     if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -4974,23 +5036,38 @@ export function createSpaceDataCenter({
     if (typeof ktx2Loader.setWorkerLimit === 'function') {
       ktx2Loader.setWorkerLimit(isMobile ? 2 : 4);
     }
-    if (renderer) {
-      if (typeof ktx2Loader.detectSupport === 'function') {
-        ktx2Loader.detectSupport(renderer);
-        ktx2Ready = true;
-      } else if (typeof ktx2Loader.detectSupportAsync === 'function') {
-        ktx2Loader
-          .detectSupportAsync(renderer)
-          .then(() => {
-            ktx2Ready = true;
-          })
-          .catch(() => {});
-      }
-    }
     gltfLoader.setKTX2Loader(ktx2Loader);
   } catch (ktxErr) {
     console.warn('[spaceDataCenter] KTX2Loader init notice:', ktxErr);
   }
+
+  // On Three.js r172 WebGPURenderer, detectSupportAsync() must finish BEFORE the first
+  // KTX2-compressed GLB begins transcoding so workerConfig holds valid GPU formats!
+  const ktx2InitPromise = (async () => {
+    if (!ktx2Loader || !renderer) return false;
+    try {
+      if (renderer.isWebGPURenderer && typeof ktx2Loader.detectSupportAsync === 'function') {
+        await ktx2Loader.detectSupportAsync(renderer);
+        ktx2Ready = true;
+        return true;
+      }
+      if (typeof ktx2Loader.detectSupport === 'function') {
+        ktx2Loader.detectSupport(renderer);
+        ktx2Ready = true;
+        return true;
+      }
+    } catch (detectErr) {
+      console.warn('[spaceDataCenter] KTX2 detectSupport notice:', detectErr);
+      try {
+        if (typeof ktx2Loader.detectSupportAsync === 'function') {
+          await ktx2Loader.detectSupportAsync(renderer);
+          ktx2Ready = true;
+          return true;
+        }
+      } catch (_) {}
+    }
+    return false;
+  })();
 
   const glbCache = Object.create(null);
   const glbCloudMeshes = [];
@@ -4998,17 +5075,20 @@ export function createSpaceDataCenter({
   function loadGlbCached(url) {
     if (!url) return Promise.resolve(null);
     if (!glbCache[url]) {
-      glbCache[url] = new Promise((resolve) => {
-        gltfLoader.load(
-          url,
-          (gltf) => resolve(gltf),
-          undefined,
-          (err) => {
-            console.warn('[spaceDataCenter] GLB load fallback:', url, err);
-            resolve(null);
-          }
-        );
-      });
+      glbCache[url] = ktx2InitPromise.then(
+        () =>
+          new Promise((resolve) => {
+            gltfLoader.load(
+              url,
+              (gltf) => resolve(gltf),
+              undefined,
+              (err) => {
+                console.warn('[spaceDataCenter] GLB load fallback:', url, err);
+                resolve(null);
+              }
+            );
+          })
+      );
     }
     return glbCache[url];
   }
@@ -5314,12 +5394,24 @@ export function createSpaceDataCenter({
     }
 
     clone.traverse((o) => {
+      if (o.isMesh && o.geometry) {
+        ensureWebGpuAlignedGeometry(o.geometry, false);
+      }
       if (o.isMesh && o.material) {
         o.castShadow = false;
         o.receiveShadow = false;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach((m) => {
-          if (m.map) m.map.anisotropy = isEco ? 1 : Math.max(m.map.anisotropy || 1, 4);
+          if (m.map) {
+            if (m.map.isCompressedTexture) {
+              const hasMips = Array.isArray(m.map.mipmaps) && m.map.mipmaps.length > 1;
+              m.map.generateMipmaps = false;
+              m.map.minFilter = hasMips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+              m.map.anisotropy = hasMips && !isEco ? 4 : 1;
+            } else {
+              m.map.anisotropy = isEco ? 1 : Math.max(m.map.anisotropy || 1, 4);
+            }
+          }
           if (isAstronaut && typeof m.envMapIntensity === 'number') {
             m.envMapIntensity = Math.max(m.envMapIntensity, 1.05);
           }
@@ -5519,6 +5611,7 @@ export function createSpaceDataCenter({
             uVis: uCloudVis,
             isEco
           });
+          ensureWebGpuAlignedGeometry(e.obj.geometry, false);
           e.obj.material = cldBundle.mat;
           e.obj.renderOrder = 2;
           e.obj.frustumCulled = false;
@@ -5556,6 +5649,7 @@ export function createSpaceDataCenter({
             uAtmoVeilAmt: uEarthAtmoVeilAmt,
             isEco
           });
+          ensureWebGpuAlignedGeometry(e.obj.geometry, false);
           e.obj.material = surfBundle.mat;
           e.obj.renderOrder = 1;
           e.obj.frustumCulled = false;
