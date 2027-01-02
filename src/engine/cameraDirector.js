@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — 100% Complete Full)
- * Build   : BUILD 20:78 (?v=20270102-1430 — Silk Smoothness Pass: Constant-Speed
- *           Arc-Length Stage 5 Astronaut Bypass via getPointAt() + Native 60–240Hz
- *           Real-Delta Pearl Gate Idle Camera Damping)
+ * Build   : BUILD 20:77 (?v=20270102-0950 — Verified Syntax-Clean Full File
+ *           with 5-Point Collision-Free Stage 5 Astronaut Eye-Contact & Wide
+ *           Outer-Flank Bypass Curve clearing arms, visor & EVA tether > 5.8m)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
  *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent
@@ -346,8 +346,6 @@ export function createCameraDirector({
     'centripetal',
     0.5
   );
-  // Lightweight arc-length LUT (64 divisions) enables constant-speed getPointAt() at 60–240Hz
-  stage5Curve.arcLengthDivisions = 64;
 
   const worldUp = new THREE.Vector3(0, 1, 0);
   const diveTangent = GRAZING_BEAM_DIR.clone();
@@ -621,8 +619,7 @@ export function createCameraDirector({
   // --------------------------------------------------------------------------
   // PHASE 0: PEARL GATE IDLE PREVIEW & SEAMLESS TAKEOFF HANDOFF
   // --------------------------------------------------------------------------
-  function updateIdleFrame(t, dtIn = 0.016) {
-    const safeDt = Math.min(0.05, Math.max(0.001, Number(dtIn) || 0.016));
+  function updateIdleFrame(t) {
     const idleZ = getIdleCamZ();
     goalCamPos.set(
       FSO_ANCHORS.TELEPORT_BASE.x + 8.5 + Math.sin(t * 0.22) * 2.2 + state.smoothMouseX * 1.1,
@@ -635,7 +632,7 @@ export function createCameraDirector({
       FSO_ANCHORS.OGS_DOME_POS.z + 1.5
     );
     applyGyroCameraRig({
-      dt: safeDt,
+      dt: 0.016,
       t,
       targetPos: goalCamPos,
       targetLook: goalLookPos,
@@ -940,13 +937,13 @@ export function createCameraDirector({
         .copy(droneWorldPos)
         .addScaledVector(diveTangent, -14.4)
         .addScaledVector(worldUp, 2.0);
-      // Monotonic cinema speed-ramp aligned to the 5-point spline (pt1 sits at s5 ≈ 0.23):
-      // smooth approach -> calm eye-contact linger at pt1 -> constant-speed arc past ptPass -> plunge!
+
+      // Monotonic cinema speed-ramp aligned to the 5-point spline (pt1 sits at s5 = 0.25):
+      // smooth approach -> calm eye-contact linger at pt1 -> clean wide arc past ptPass -> plunge!
       const s5Approach = smoother01(stage5X / 0.44);
       const s5Plunge = smoother01((stage5X - 0.42) / 0.58);
       const s5 = clamp01(s5Approach * 0.23 + stage5X * 0.05 + s5Plunge * 0.72);
-      stage5Curve.updateArcLengths();
-      stage5Curve.getPointAt(s5, goalCamPos);
+      stage5Curve.getPoint(s5, goalCamPos);
 
       // Gaze choreography: Hold Horizon -> Lock directly onto Astronaut's Gold Visor -> Swing onto Laser!
       const lockEyesIn = smoother01(stage5X / 0.32);
