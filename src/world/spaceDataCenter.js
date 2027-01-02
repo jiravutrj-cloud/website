@@ -4640,6 +4640,10 @@ export function createSpaceDataCenter({
   // Shared Procedural Textures & Alpine Snow Materials
   const flareTex = createAnamorphicFlareTex();
   const cumulusTex = createVolumetricCumulusTex(isEco ? 192 : isMobile ? 256 : 384);
+  const billowTex = createCloudBillowSpriteTex();
+  const coldGasPlumeTex = createColdGasPlumeTex();
+  const alpineSnowTex = createAlpineSnowTexture(isEco ? 128 : 256);
+  const groundShadowTex = createSoftGroundShadowTex(isEco ? 128 : 256);
   // Defer heavy orbital PBR map synthesis (9 canvases) out of Wave-1 boot
   // using 512px on Mobile/ECO + Time-Sliced Async MLI Foil rows so Pearl Gate
   // and the 1989 Prologue NEVER experience a hidden Main-Thread CPU spike!
