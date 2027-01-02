@@ -6,13 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:78 (?v=20270102-1430 — Silk Smoothness Pass: Frame-Delta
- *           EMA Filter for Zero Micro-Judder on 60–240Hz Displays, Real-dt
- *           Pearl Gate Idle Camera & FXAA Telemetry HUD Readout)
+ * Build   : BUILD 20:79 (?v=20270102-1510 — Restored HDR Solar Bloom + Native
+ *           WebGPU MSAA Telemetry Readout & Cache Bust Sync)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:78';
+const BUILD_TAG = 'BUILD 20:79';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -22,6 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
+const MODULE_CACHE_VER = `?v=20270102-1510${_urlModuleBust}`;
 const MODULE_CACHE_VER = `?v=20270102-1430${_urlModuleBust}`;
 // ============================================================================
 // 1. UNIFIED THIN-STROKE SVG ICON SET (CONSISTENT ACROSS MAC / WIN / iOS / ANDROID)
@@ -139,7 +139,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงานแล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:78',
+    buildLabel: 'เวอร์ชัน 20:79',
     skip: 'ข้าม',
     skipGate: 'ข้ามไปหน้าหลัก',
     replayFlight: 'ชมการเดินทางอีกครั้ง',
@@ -2271,7 +2271,8 @@ async function bootOrganCloudEngine() {
       const hzVal = stats.refreshHz || caps.refreshHz || 60;
       const drsPct = Math.round((stats.drsScale || caps.drsScale || 1.0) * 100);
       const casPct = Math.round((stats.casStrength || caps.casStrength || 0.0) * 100);
-      const fxaaOn = Boolean(caps.fxaaActive);
+      const bloomOn = Boolean(caps.bloomActive);
+      const msaaOn = Boolean(caps.msaaActive);
       const thermLabel = stats.thermalState || 'COOL';
       const thermTh =
         thermLabel === 'COOL' ? 'ปกติ' : thermLabel === 'ADAPTIVE' ? 'ปรับสมดุล' : 'โหมดกันร้อน';
@@ -2290,15 +2291,15 @@ async function bootOrganCloudEngine() {
         ? `<div>Backend: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> (${hwFlags}) • Tier: <span class="text-emerald-300">${tierLabel}</span></div>
            <div>Display: <span class="text-amber-300">${hdrLabel}</span> • ${hzVal}Hz</div>
            <div>FPS: <span class="text-white">${stats.fps}</span> • Avg: ${stats.avgMs.toFixed(1)}ms • p95: ${stats.p95Ms.toFixed(1)}ms</div>
-           <div>DRS: <span class="text-cyan-300">${drsPct}% (${thermLabel})</span> • CAS: ${casPct}% • FXAA: ${fxaaOn ? 'ON' : 'OFF'} • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-           <div>Stream: <span class="text-emerald-300">KTX2 ${ktx2On ? 'READY' : 'OFF'}</span> • Waves: ${waveCount}/3 • Wake: ${screenWakeLock.getStatus()}</div>
-           <div>Draws: ${stats.drawCalls} • Tris: ${stats.triangles.toLocaleString()}</div>`
+           <div>DRS: <span class="text-cyan-300">${drsPct}% (${thermLabel})</span> • CAS: ${casPct}% • Bloom: ${bloomOn ? 'ON' : 'OFF'} • MSAA: ${msaaOn ? 'ON' : 'OFF'}</div>
+           <div>Stream: <span class="text-emerald-300">KTX2 ${ktx2On ? 'READY' : 'OFF'}</span> • Waves: ${waveCount}/3 • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>Draws: ${stats.drawCalls} • Tris: ${stats.triangles.toLocaleString()} • Wake: ${screenWakeLock.getStatus()}</div>`
         : `<div>ระบบประมวลผล: <span class="text-sky-300">${caps.isWebGPU ? 'WebGPU' : 'WebGL2'}</span> (${hwFlags}) • ระดับ: <span class="text-emerald-300">${tierLabel}</span></div>
            <div>จอภาพ: <span class="text-amber-300">${hdrLabel}</span> • ${hzVal}Hz</div>
            <div>เฟรมเรต: <span class="text-white">${stats.fps} FPS</span> • เฉลี่ย: ${stats.avgMs.toFixed(1)} ms • p95: ${stats.p95Ms.toFixed(1)} ms</div>
-           <div>ปรับความละเอียดอัตโนมัติ: <span class="text-cyan-300">${drsPct}% (${thermTh})</span> • CAS: ${casPct}% • FXAA: ${fxaaOn ? 'เปิด' : 'ปิด'} • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
-           <div>สตรีมมิ่ง: <span class="text-emerald-300">KTX2 ${ktx2On ? 'พร้อม' : 'ปิด'}</span> • โหลดฉาก: ${waveCount}/3 • กันจอดับ: ${screenWakeLock.getStatus()}</div>
-           <div>คำสั่งวาด: ${stats.drawCalls} • สามเหลี่ยม: ${stats.triangles.toLocaleString()}</div>`;
+           <div>ปรับความละเอียด: <span class="text-cyan-300">${drsPct}% (${thermTh})</span> • CAS: ${casPct}% • Bloom: ${bloomOn ? 'เปิด' : 'ปิด'} • MSAA: ${msaaOn ? 'เปิด' : 'ปิด'}</div>
+           <div>สตรีมมิ่ง: <span class="text-emerald-300">KTX2 ${ktx2On ? 'พร้อม' : 'ปิด'}</span> • โหลดฉาก: ${waveCount}/3 • DPR: ${caps.effectiveDpr.toFixed(2)}</div>
+           <div>คำสั่งวาด: ${stats.drawCalls} • สามเหลี่ยม: ${stats.triangles.toLocaleString()} • กันจอดับ: ${screenWakeLock.getStatus()}</div>`;
     }
   }
 
