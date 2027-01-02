@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:74 (?v=20261231-2320 — KTX2 GPU-Native Streaming Ready,
- *           Lightweight 4-Tap Contrast-Adaptive Sharpening (CAS) for DRS,
- *           Dual-Target PostProcessing rgba16float Warmup & Timestamp Probe)
+ * Build   : BUILD 20:75 (?v=20261231-2355 — Serialized Pre-Compile Guard Against
+ *           r172 Concurrent Render-Loop Race Conditions, Edge-Safe CAS UV Clamp
+ *           & KTX2 WebGPU Compatibility)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection (shader-f16, timestamp-query,
  *              HDR-Ready/Display-P3 probe) + WebGL2 Auto-Fallback
@@ -774,10 +774,12 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       // so high-energy HDR lasers & stars never exhibit dark halo ringing!
       let sharpSceneRgb = sceneColor.rgb;
       if (typeof sceneColor.sample === 'function') {
-        const cN = sceneColor.sample(pUv.add(vec2(float(0.0), uInvRes.y))).rgb;
-        const cS = sceneColor.sample(pUv.sub(vec2(float(0.0), uInvRes.y))).rgb;
-        const cE = sceneColor.sample(pUv.add(vec2(uInvRes.x, float(0.0)))).rgb;
-        const cW = sceneColor.sample(pUv.sub(vec2(uInvRes.x, float(0.0)))).rgb;
+        const uvMin = vec2(0.001, 0.001);
+        const uvMax = vec2(0.999, 0.999);
+        const cN = sceneColor.sample(clamp(pUv.add(vec2(float(0.0), uInvRes.y)), uvMin, uvMax)).rgb;
+        const cS = sceneColor.sample(clamp(pUv.sub(vec2(float(0.0), uInvRes.y)), uvMin, uvMax)).rgb;
+        const cE = sceneColor.sample(clamp(pUv.add(vec2(uInvRes.x, float(0.0))), uvMin, uvMax)).rgb;
+        const cW = sceneColor.sample(clamp(pUv.sub(vec2(uInvRes.x, float(0.0))), uvMin, uvMax)).rgb;
         const avgNbr = cN.add(cS).add(cE).add(cW).mul(0.25);
         const casDetail = clamp(sceneColor.rgb.sub(avgNbr), vec3(-0.22), vec3(0.22));
         sharpSceneRgb = max(vec3(0.0), sceneColor.rgb.add(casDetail.mul(uCasAmount)));
@@ -828,48 +830,49 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
       // Kodak Vision3 500T Halation on HDR peaks
       const bloomLuma = dot(bloomPass.rgb, vec3(0.2126, 0.7152, 0.0722));
-      const halationMask = smoothstep(0.18, 0.95, bloomLuma);
-      const kodakHalation = vec3(0.22, 0.075, 0.020).mul(halationMask).mul(bloomLuma);
-      graded = graded.add(kodakHalation);
+  let compileQueue = Promise.resolve();
 
-      // Restrained Astrophysical Solar Ocular Radiance
-      const glareSq = uSunGlare.mul(uSunGlare);
-      const ocularVeil = vec3(0.11, 0.085, 0.045)
-        .mul(glareSq)
-        .mul(float(0.30).add(edgeMask.mul(0.70)));
-      const thermalHighlight = vec3(0.18, 0.14, 0.08)
-        .mul(glareSq)
-        .mul(smoothstep(0.85, 1.85, luma));
-      graded = graded.add(ocularVeil).add(thermalHighlight);
-
-      // Adaptive SDR / HDR Highlight Shoulder Roll-Off
-      const safeCol = max(vec3(0.0), graded);
-      const kneeStart = mix(float(0.86), float(1.38), uHdrHeadroom);
-      const rollSlope = mix(float(0.42), float(0.18), uHdrHeadroom);
-      const softRoll = safeCol.div(
-        vec3(1.0).add(max(safeCol.sub(vec3(kneeStart)), vec3(0.0)).mul(rollSlope))
-      );
-
-      const vig = float(1.0).sub(smoothstep(0.56, 1.28, edgeDist));
-      let finalRgb = softRoll.mul(mix(float(0.84), float(1.0), vig));
-
-      // IMAX 70mm Fine Micro Film Grain
-      const grainSeed = dot(
-        pUv.add(vec2(fract(uPostTime.mul(0.73)), fract(uPostTime.mul(1.17)))),
-        vec2(12.9898, 78.233)
-      );
-      const filmGrain = fract(sin(grainSeed).mul(43758.5453)).sub(0.5);
-      const grainWeight = mix(float(0.018), float(0.011), clamp(luma, 0.0, 1.0));
-      finalRgb = max(vec3(0.0), finalRgb.add(vec3(filmGrain.mul(grainWeight))));
-
-      postProcessing.outputNode = vec4(finalRgb, float(1.0));
-      return true;
-    } catch (postErr) {
-      console.warn('[renderer] TSL PostProcessing unavailable, using direct render:', postErr);
-      postProcessing = null;
-      bloomPass = null;
-      return false;
+  async function precompileObjectAsync(obj, targetCamera = camera) {
+    if (!obj || !renderer || isDisposed) return;
+    // In Three.js r172 WebGPURenderer, calling compileAsync() mid-flight concurrently with
+    // active orbital/descent rendering or overlapping multiple compileAsync() calls can race
+    // internal render state. Serialize safely and only precompile before orbital takeoff!
+    if (state && state.phase !== 'pearl_gate' && state.phase !== 'paper_prologue') {
+      return;
     }
+    compileQueue = compileQueue
+      .then(async () => {
+        if (isDisposed || !obj || !renderer) return;
+        if (state && state.phase !== 'pearl_gate' && state.phase !== 'paper_prologue') return;
+
+        const hiddenAncestors = [];
+        let cur = obj;
+        while (cur) {
+          if (cur.visible === false) {
+            hiddenAncestors.push(cur);
+            cur.visible = true;
+          }
+          cur = cur.parent;
+        }
+        try {
+          if (typeof renderer.compileAsync === 'function') {
+            await renderer.compileAsync(obj, targetCamera, scene);
+          }
+        } catch (_) {
+        } finally {
+          // Only re-hide ancestors if we are still in Pearl Gate / Prologue (never hide mid-takeoff!)
+          const stillSafeToHide =
+            !state || state.phase === 'pearl_gate' || state.phase === 'paper_prologue';
+          if (stillSafeToHide) {
+            for (let i = 0; i < hiddenAncestors.length; i++) {
+              hiddenAncestors[i].visible = false;
+            }
+          }
+        }
+      })
+      .catch(() => {});
+    return compileQueue;
+  }
   }
 
   if (activeSpec.enableBloom) {
