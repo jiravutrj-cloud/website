@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:75 (?v=20261231-2355 — Fix Stage 3 Black Screen with
- *           Meshopt WebGPU Alignment, Async KTX2 Detection & Safe Precompile)
+ * Build   : BUILD 20:76 (?v=20261231-2359 — Staggered 1-by-1 In-Frame rgba16float
+ *           GPU Warmup Tick for Zero Stage-3 Satellite OISL & 360° Orbit Stutter)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:75';
+const BUILD_TAG = 'BUILD 20:76';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2355${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20261231-2359${_urlModuleBust}`;
 
 // ============================================================================
 // 1. UNIFIED THIN-STROKE SVG ICON SET (CONSISTENT ACROSS MAC / WIN / iOS / ANDROID)
@@ -139,7 +139,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงานแล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:75',
+    buildLabel: 'เวอร์ชัน 20:76',
     skip: 'ข้าม',
     skipGate: 'ข้ามไปหน้าหลัก',
     replayFlight: 'ชมการเดินทางอีกครั้ง',
@@ -1546,18 +1546,7 @@ async function bootOrganCloudEngine() {
       camera: engine.camera,
       renderer: engine.renderer,
       glowTex,
-      state,
-      onModelAttached: (wrapper) => {
-        // Safely precompile late-streaming GLBs ONLY while still in Pearl Gate / 1989 Prologue
-        // (avoids r172 WebGPURenderer compileAsync/render race during orbital ascent!)
-        if (
-          engine &&
-          typeof engine.precompileObjectAsync === 'function' &&
-          (state.phase === 'pearl_gate' || state.phase === 'paper_prologue')
-        ) {
-          engine.precompileObjectAsync(wrapper, engine.camera);
-        }
-      }
+      state
     });
 
     diamondWorld = createDiamondAndPortalWorld({
@@ -2671,6 +2660,9 @@ async function bootOrganCloudEngine() {
     }
 
     engine.updateActLighting(lightOpts);
+    if (spaceWorld && typeof spaceWorld.tickWarmup === 'function') {
+      spaceWorld.tickWarmup(engine.camera);
+    }
     engine.renderFrame(renderOpts);
     updateCinemaSubtitles();
     updatePerfTelemetryUI(nowMs);
