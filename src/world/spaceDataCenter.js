@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:78 (?v=20270102-1430 — Silk Smoothness Pass: Time-Sliced
- *           Async NASA MLI Foil Synthesis, 512px Mobile PBR Maps to Eliminate
- *           Main-Thread Spikes, Geometric Specular AA & Beacon Update Cleanup)
+ * Build   : BUILD 20:79 (?v=20270102-1510 — Restored HDR Solar Coverglass
+ *           Sun-Glint above Bloom Threshold + Enhanced Earthshine Bounce on
+ *           Space Data Center ROSA, TDRS & GOES-R Solar Arrays)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -819,28 +819,29 @@ function createSolarGlintNodeMaterial({
     const earthFacing = smoothstep(float(-0.08), float(0.24), dot(Nf, Learth));
 
     // Physical AR-coated fused-silica coverglass Fresnel (subtle grazing reflection only)
-    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndv)), float(4.6));
+    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndv)), float(4.2));
 
     // Physically masked dual-lobe optical sun reflection (strictly on sunlit side!)
+    // Calibrated so direct AM0 coverglass sweeps cleanly trigger Selective HDR Bloom (> 1.32)
+    // while keeping smooth anti-aliased lobes with ZERO blocky pixel fireflies
     const Hsun = normalize(Lsun.add(V));
     const ndhSun = max(float(0.0001), dot(Nf, Hsun));
-    const broadGlassSheen = pow(ndhSun, float(28.0)).mul(0.20).mul(sunFacing);
-    // Geometric Specular AA: slightly softer mirror lobe reduces distant pixel fireflies
-    const mirrorSunFlash = pow(ndhSun, float(142.0)).mul(1.42).mul(sunFacing);
+    const broadGlassSheen = pow(ndhSun, float(22.0)).mul(0.30).mul(sunFacing);
+    const mirrorSunFlash = pow(ndhSun, float(130.0)).mul(1.98).mul(sunFacing);
 
-    // Subtle cool Earthshine reflection strictly on Earth-facing glass surfaces
+    // Realistic orbital Earthshine coverglass sheen across Earth-facing & shaded solar wings
     const Hearth = normalize(Learth.add(V));
     const ndhEarth = max(float(0.0001), dot(Nf, Hearth));
-    const earthSheen = pow(ndhEarth, float(32.0)).mul(0.18).mul(earthFacing);
+    const earthSheen = pow(ndhEarth, float(20.0)).mul(0.34).mul(earthFacing);
 
-    const sunTint = isCopperWing ? vec3(1.12, 0.78, 0.44) : vec3(0.84, 0.94, 1.08);
-    const flashWhite = isCopperWing ? vec3(1.48, 1.32, 1.08) : vec3(1.38, 1.48, 1.64);
-    const earthBounce = isCopperWing ? vec3(0.20, 0.40, 0.68) : vec3(0.16, 0.46, 0.88);
+    const sunTint = isCopperWing ? vec3(1.18, 0.82, 0.46) : vec3(0.86, 0.95, 1.12);
+    const flashWhite = isCopperWing ? vec3(1.62, 1.42, 1.14) : vec3(1.54, 1.66, 1.86);
+    const earthBounce = isCopperWing ? vec3(0.28, 0.50, 0.78) : vec3(0.22, 0.56, 1.02);
 
     nodeMat.emissiveNode = sunTint
       .mul(broadGlassSheen)
       .add(flashWhite.mul(mirrorSunFlash))
-      .add(earthBounce.mul(earthSheen.add(fresnel.mul(0.12).mul(earthFacing))));
+      .add(earthBounce.mul(earthSheen.add(fresnel.mul(0.22).mul(earthFacing))));
 
     return nodeMat;
   } catch (_) {
