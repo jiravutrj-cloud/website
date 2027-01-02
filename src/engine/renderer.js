@@ -6,18 +6,16 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/renderer.js (Module 4 of 10 — 100% Complete Standalone)
- * Build   : BUILD 20:79 (?v=20270102-1510 — Restores Full WebGPU PostProcessing
- *           HDR Selective Bloom, Space Contrast Toe, Optical Halation & Solar
- *           Veiling Glare by replacing r172-incompatible FXAANode with Native
- *           WebGPU MSAA + Zero-Ringing 4-Tap CAS Sharpening)
+ * Build   : BUILD 20:75 (?v=20261231-2355 — Serialized Pre-Compile Guard Against
+ *           r172 Concurrent Render-Loop Race Conditions, Edge-Safe CAS UV Clamp
+ *           & KTX2 WebGPU Compatibility)
  * Features: 1. 100% Standalone Full File — Zero diff placeholders or missing braces
  *           2. Adapter feature/limit inspection (shader-f16, timestamp-query,
  *              HDR-Ready/Display-P3 probe) + WebGL2 Auto-Fallback
  *           3. Built-in Zero-GC FramePacingTracker (Avg/p95/p99 + Native Hz) &
  *              VSync-Aware Hysteresis Thermal Dynamic Resolution Scaler (DRS)
- *           4. Native WebGPU MSAA + Contrast-Adaptive Sharpening (CAS) in TSL
- *              PostProcessing — keeps HDR solar reflections & lasers glowing
- *              while preserving razor-sharp edges with zero pipeline fallback
+ *           4. Contrast-Adaptive Sharpening (CAS) in TSL PostProcessing — keeps
+ *              72%–94% DRS frames razor-sharp with zero HDR laser halo ringing
  *           5. Async pipeline pre-compilation hooks (precompileSceneAsync &
  *              precompileObjectAsync) with Dual-Target rgba16float Warmup
  * ============================================================================
@@ -42,6 +40,9 @@ import {
   length
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+
+// ============================================================================
+// 1. AUTHORITATIVE SHARED SOLAR DIRECTIONS (LOCKED ACROSS ALL MODULES)
 // ============================================================================
 export const UNIFIED_SUN_DIR = new THREE.Vector3(0.76, 0.27, -0.34).normalize();
 export const GOLDEN_PROLOGUE_SUN_DIR = new THREE.Vector3(0.74, 0.15, -0.655).normalize();
@@ -734,11 +735,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
   // --------------------------------------------------------------------------
   // 5C. TSL Post-Processing Graph (PC Desktop Ultra • Hard Sci-Fi Selective HDR
-  //     Bloom + Native WebGPU MSAA + Zero-Ringing 4-Tap CAS + Optical Halation)
+  //     + Zero-Ringing 4-Tap Contrast-Adaptive Sharpening when DRS < 100%)
   // --------------------------------------------------------------------------
   let postProcessing = null;
   let bloomPass = null;
-  let msaaActive = false;
   const uWarmGrade = uniform(1.0);
   const uGoldenGrade = uniform(0.0);
   const uAuroraGrade = uniform(0.0);
@@ -761,7 +761,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
         sceneColor,
         activeSpec.bloomStrength || 0.54,
         activeSpec.bloomRadius || 0.42,
-        activeSpec.bloomThreshold || 1.28
+        activeSpec.bloomThreshold || 1.30
       );
 
       const pUv = uv();
@@ -771,7 +771,7 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
       // Lightweight 4-Tap Contrast-Adaptive Sharpening (CAS) — restores crisp micro-detail
       // automatically whenever Thermal DRS trims resolution below 100%, with clamped detail
-      // so high-energy HDR lasers & solar glints never exhibit dark halo ringing!
+      // so high-energy HDR lasers & stars never exhibit dark halo ringing!
       let sharpSceneRgb = sceneColor.rgb;
       if (typeof sceneColor.sample === 'function') {
         const uvMin = vec2(0.001, 0.001);
@@ -806,44 +806,59 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
       // Cinematic Shadow Crush Toe in orbital space AND subtle chiaroscuro toe in 1989 Golden Prologue
       const spaceShadowToe = smoothstep(0.0, 0.34, luma);
-      const spaceContrastScale = mix(float(0.78), float(1.06), spaceShadowToe);
+      const spaceContrastScale = mix(float(0.76), float(1.06), spaceShadowToe);
       const goldShadowToe = smoothstep(0.0, 0.28, luma);
       const goldContrastScale = mix(float(0.86), float(1.04), goldShadowToe);
-      graded = graded.mul(mix(float(1.0), spaceContrastScale, uSpaceGrade));
-      graded = graded.mul(mix(float(1.0), goldContrastScale, uGoldenGrade));
+      const shadowGradeScale = mix(
+        mix(float(1.0), goldContrastScale, uGoldenGrade),
+        spaceContrastScale,
+        uSpaceGrade
+      );
+      graded = graded.mul(shadowGradeScale);
 
-      // Subtle IMAX 65mm Optical Halation around intense specular solar glints & laser cores
-      const halationTint = mix(vec3(0.96, 0.84, 0.78), vec3(0.76, 0.90, 1.12), uSpaceGrade);
-      const halationGlow = bloomPass.rgb.mul(halationTint).mul(0.14);
-      const solarVeil = vec3(0.10, 0.14, 0.20).mul(uSunGlare).mul(0.32);
-      graded = graded.add(halationGlow).add(solarVeil);
+      // Subtle Chromatic Aberration fringe during shock/impact
+      const fringePow = edgeMask.mul(uAberration).mul(0.95);
+      const radialDirX = centeredUv.x;
+      const chromaShift = vec3(
+        radialDirX.mul(0.065),
+        float(-0.010),
+        radialDirX.negate().mul(0.065)
+      )
+        .mul(fringePow)
+        .mul(float(0.35).add(clamp(luma, 0.0, 1.4)));
+      graded = graded.add(chromaShift);
 
-      // Cinema 65mm optical vignette
+      // Kodak Vision3 500T Halation on HDR peaks
+      const bloomLuma = dot(bloomPass.rgb, vec3(0.2126, 0.7152, 0.0722));
+      const halationMask = smoothstep(0.32, 1.35, bloomLuma);
+      const halationTint = mix(vec3(0.26, 0.09, 0.04), vec3(0.10, 0.16, 0.28), uSpaceGrade);
+      graded = graded.add(halationTint.mul(halationMask).mul(0.24));
+
+      // Subtle Ocular Veiling Glare when facing astrophysical Sun / Golden Prologue Sun
+      const glareTint = mix(vec3(0.95, 0.78, 0.52), vec3(0.68, 0.86, 1.08), uSpaceGrade);
+      const ocularVeil = glareTint.mul(uSunGlare).mul(float(0.16).add(edgeMask.mul(0.18)));
+      graded = graded.add(ocularVeil);
+
+      // Thermosphere & Sanctuary Aurora emerald-cyan atmospheric accent
+      const auroraLift = vec3(0.03, 0.12, 0.16).mul(uAuroraGrade).mul(float(0.35).add(edgeMask.mul(0.65)));
+      graded = graded.add(auroraLift);
+
+      // Cinema 65mm optical vignette + ultra-fine micro film grain
       const vigStrength = mix(float(0.18), float(0.30), max(uSpaceGrade, uDarkFactor));
       const vignette = float(1.0).sub(edgeMask.mul(vigStrength));
       graded = graded.mul(vignette);
 
-      const grainSeed = dot(
-        pUv.mul(vec2(1280.0, 720.0)).add(vec2(uPostTime.mul(17.3), uPostTime.mul(9.7))),
-        vec2(12.9898, 78.233)
-      );
-      const filmGrain = fract(sin(grainSeed).mul(43758.5453)).sub(0.5).mul(0.011);
+      const grainSeed = dot(pUv.mul(vec2(1280.0, 720.0)).add(vec2(uPostTime.mul(17.3), uPostTime.mul(9.7))), vec2(12.9898, 78.233));
+      const filmGrain = fract(sin(grainSeed).mul(43758.5453)).sub(0.5).mul(0.012);
+      graded = graded.add(vec3(filmGrain));
 
-      const maxHeadroom = mix(float(1.08), float(1.45), uHdrHeadroom);
-      // Proven Three.js r172 WebGPU PostProcessing output path:
-      // Native renderer MSAA + ACESFilmicToneMapping + sRGB outputColorTransform = true
-      postProcessing.outputColorTransform = true;
-      postProcessing.outputNode = vec4(
-        clamp(graded.add(vec3(filmGrain)), vec3(0.0), vec3(maxHeadroom)),
-        float(1.0)
-      );
-      msaaActive = Boolean(wantAntialias);
+      const maxHeadroom = mix(float(1.04), float(1.45), uHdrHeadroom);
+      postProcessing.outputNode = vec4(clamp(graded, vec3(0.0), vec3(maxHeadroom)), float(1.0));
       return true;
     } catch (postErr) {
       console.warn('[renderer] PostProcessing init fallback:', postErr);
       postProcessing = null;
       bloomPass = null;
-      msaaActive = false;
       return false;
     }
   }
@@ -994,10 +1009,10 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
     if (bloomPass) {
       if (bloomPass.threshold && typeof bloomPass.threshold.value === 'number') {
-        bloomPass.threshold.value = 1.20 + sp * 0.12;
+        bloomPass.threshold.value = 1.24 + sp * 0.12;
       }
       if (bloomPass.strength && typeof bloomPass.strength.value === 'number') {
-        bloomPass.strength.value = (activeSpec.bloomStrength || 0.54) + sp * 0.10;
+        bloomPass.strength.value = (activeSpec.bloomStrength || 0.54) + sp * 0.08;
       }
     }
 
@@ -1252,8 +1267,6 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
       baseDpr: effectiveDpr,
       drsScale,
       casStrength: uCasAmount.value,
-      bloomActive: Boolean(bloomSwitchOn && postProcessing),
-      msaaActive: Boolean(bloomSwitchOn && postProcessing && msaaActive),
       hdrActive,
       wideGamutP3,
       colorSpaceLabel,
