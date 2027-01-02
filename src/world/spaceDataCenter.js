@@ -4554,6 +4554,405 @@ export function createSpaceDataCenter({
   scene.add(spaceGroup);
 
   // --------------------------------------------------------------------------
+  // 10A. EVEREST GROUND STATION COMPLEX (OGS DOME, BUILDING, DISH & USER HUB)
+  // --------------------------------------------------------------------------
+  const ogsMount = new THREE.Group();
+  ogsMount.position.copy(OGS_DOME_POS);
+  groundGroup.add(ogsMount);
+
+  const fallbackOgs = buildFallbackOgsObservatory(snowMats.snowDriftMat);
+  ogsMount.add(fallbackOgs);
+  ogsMount.add(buildOgsSnowDrifts(snowMats.snowSkirtMat));
+
+  const stationBuildingMount = new THREE.Group();
+  stationBuildingMount.position.copy(STATION_BUILDING_POS);
+  groundGroup.add(stationBuildingMount);
+
+  const fallbackStationBuilding = buildFallbackStationBuilding(
+    snowMats.snowDriftMat,
+    snowMats.snowSkirtMat
+  );
+  stationBuildingMount.add(fallbackStationBuilding);
+
+  const stationWalkway = buildStationWalkwayToOgs(
+    snowMats.snowDriftMat,
+    snowMats.snowSkirtMat,
+    isEco
+  );
+  groundGroup.add(stationWalkway);
+
+  const satelliteDishMount = new THREE.Group();
+  satelliteDishMount.position.copy(AO_PAT_LAB_POS);
+  groundGroup.add(satelliteDishMount);
+
+  const fallbackSatelliteDish = buildFallbackSatelliteDish(
+    snowMats.snowDriftMat,
+    snowMats.snowSkirtMat
+  );
+  satelliteDishMount.add(fallbackSatelliteDish);
+  satelliteDishMount.add(buildSatelliteDishSnowSkirt(snowMats.snowSkirtMat));
+
+  const userHubAndFiber = buildUserHubAndFiberBackbone(
+    glowTex,
+    snowMats.snowDriftMat,
+    snowMats.snowSkirtMat
+  );
+  groundGroup.add(userHubAndFiber.group);
+
+  const dishLight = new THREE.PointLight(0x38bdf8, 0.0, 28.0, 1.8);
+  dishLight.position.copy(OPT_EMITTER_POS);
+  dishLight.userData.ecoOptional = true;
+  dishLight.visible = !isEco;
+  scene.add(dishLight);
+
+  // --------------------------------------------------------------------------
+  // 10B. STAGE 3 HOLLYWOOD 360° VOLUMETRIC CLOUD-BREACH ASCENT TUNNEL
+  // --------------------------------------------------------------------------
+  const cloudBreachSys = buildHollywoodCloudBreachSystem({
+    cumulusTex,
+    billowTex,
+    glowTex,
+    isMobile,
+    isEco
+  });
+  scene.add(cloudBreachSys.group);
+
+  // --------------------------------------------------------------------------
+  // 10C. ORBITAL EARTH 8K, 3-TIER RAYLEIGH LIMB, STARS & ASTROPHYSICAL SUN
+  // --------------------------------------------------------------------------
+  const uEarthSunDir = uniform(ORBITAL_EARTH_SUN_DIR.clone());
+  const uCloudVis = uniform(0.0);
+  const uRayleighVis = uniform(0.0);
+
+  const cVeilDay = new THREE.Color(0x9bc4e8);
+  const cVeilStrato = new THREE.Color(0x28568f);
+  const cVeilMeso = new THREE.Color(0x0a1c3f);
+  const cVeilSpace = new THREE.Color(0x020612);
+  const uEarthAtmoVeilCol = uniform(cVeilDay.clone());
+  const uEarthAtmoVeilAmt = uniform(1.0);
+
+  const procEarthMaps = createImaxEarthMaps(isMobile, isEco);
+
+  const earthSpinGroup = new THREE.Group();
+  earthSpinGroup.position.copy(earthCenter);
+  spaceGroup.add(earthSpinGroup);
+
+  const earthSegW = isEco ? 36 : isMobile ? 56 : 80;
+  const earthSegH = isEco ? 24 : isMobile ? 36 : 52;
+  const earthSurfBundle = createTslImaxEarthMaterial({
+    albedoTex: procEarthMaps.albedoTex,
+    maskTex: procEarthMaps.maskTex,
+    cloudTex: procEarthMaps.cloudTex,
+    detailTex: cumulusTex,
+    uSunDir: uEarthSunDir,
+    uAtmoVeilCol: uEarthAtmoVeilCol,
+    uAtmoVeilAmt: uEarthAtmoVeilAmt
+  });
+  const earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius, earthSegW, earthSegH),
+    earthSurfBundle.mat
+  );
+  earthMesh.renderOrder = 1;
+  earthMesh.frustumCulled = false;
+  earthSpinGroup.add(earthMesh);
+
+  const earthCloudBundle = createTslImaxCloudMaterial({
+    cloudTex: procEarthMaps.cloudTex,
+    detailTex: cumulusTex,
+    uSunDir: uEarthSunDir,
+    uVis: uCloudVis,
+    isEco
+  });
+  const earthCloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(earthRadius * 1.0035, earthSegW, earthSegH),
+    earthCloudBundle.mat
+  );
+  earthCloudMesh.renderOrder = 2;
+  earthCloudMesh.frustumCulled = false;
+  earthSpinGroup.add(earthCloudMesh);
+
+  // 3-Tier Exponential ISS Cupola Rayleigh Atmosphere Limb
+  const rayleighLimb = buildImaxRayleighLimb(
+    earthRadius,
+    uEarthSunDir,
+    uRayleighVis,
+    isMobile,
+    isEco
+  );
+  rayleighLimb.position.copy(earthCenter);
+  spaceGroup.add(rayleighLimb);
+
+  // Deep-Space Starfield (Restrained pinpoint exposure matching sunlit orbital photography)
+  const starCount = isEco ? 260 : isMobile ? 480 : 900;
+  const starPositions = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const u = hash2D(i, 1.37);
+    const v = hash2D(i, 4.91);
+    const theta = u * Math.PI * 2.0;
+    const phi = Math.acos(2.0 * v - 1.0);
+    const rad = 420.0 + hash2D(i, 8.23) * 220.0;
+    starPositions[i * 3] = DATA_CENTER_POS.x + rad * Math.sin(phi) * Math.cos(theta);
+    starPositions[i * 3 + 1] = DATA_CENTER_POS.y + rad * Math.cos(phi);
+    starPositions[i * 3 + 2] = DATA_CENTER_POS.z + rad * Math.sin(phi) * Math.sin(theta);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+  const starMat = new THREE.PointsMaterial({
+    map: glowTex,
+    color: 0xe6f0ff,
+    size: 1.15,
+    sizeAttenuation: false,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const spaceStars = new THREE.Points(starGeo, starMat);
+  spaceStars.frustumCulled = false;
+  spaceGroup.add(spaceStars);
+
+  const sunSystem = buildAstrophysicalSunSystem({ glowTex, flareTex });
+  spaceGroup.add(sunSystem.group);
+
+  // --------------------------------------------------------------------------
+  // 10D. NASA SPACECRAFT FLEET, SUNLIT EVA ASTRONAUT & HDR OPTICAL LASERS
+  // --------------------------------------------------------------------------
+  const gatewayMount = new THREE.Group();
+  gatewayMount.position.copy(GATEWAY_SAT_POS);
+  gatewayMount.visible = false;
+  spaceGroup.add(gatewayMount);
+
+  const fallbackGateway = buildFallbackTdrsGateway();
+  gatewayMount.add(fallbackGateway);
+
+  const tdrsEarthshineLight = new THREE.PointLight(0x7dd3fc, 0.0, 56.0, 1.6);
+  tdrsEarthshineLight.position.set(
+    GATEWAY_SAT_POS.x,
+    GATEWAY_SAT_POS.y - 16.0,
+    GATEWAY_SAT_POS.z + 8.0
+  );
+  tdrsEarthshineLight.userData.ecoOptional = true;
+  tdrsEarthshineLight.visible = !isEco;
+  scene.add(tdrsEarthshineLight);
+
+  const dataCenterMount = new THREE.Group();
+  dataCenterMount.position.copy(DATA_CENTER_POS);
+  dataCenterMount.visible = false;
+  spaceGroup.add(dataCenterMount);
+
+  const fallbackDataCenter = buildFallbackSpaceDataCenter();
+  dataCenterMount.add(fallbackDataCenter);
+
+  const dcNavBeacons = buildDataCenterNavBeacons(glowTex);
+  dataCenterMount.add(dcNavBeacons.group);
+
+  const dcOpticalBooms = buildDataCenterOpticalBooms();
+  dcOpticalBooms.visible = false;
+  spaceGroup.add(dcOpticalBooms);
+
+  // Hero Sunlit EVA Astronaut, SAFER Cold-Gas RCS & Curved Safety Tether
+  const astronautSize = Number(assetCfg.astronautSize) || 6.6;
+  const astronautPivot = new THREE.Group();
+  astronautPivot.position.copy(ASTRONAUT_BASE_POS);
+  astronautPivot.visible = false;
+  spaceGroup.add(astronautPivot);
+
+  const astronautMount = new THREE.Group();
+  astronautPivot.add(astronautMount);
+
+  const fallbackAstronaut = buildFallbackAstronaut();
+  fallbackAstronaut.scale.setScalar(astronautSize);
+  astronautMount.add(fallbackAstronaut);
+
+  const astrColdGasRcs = buildAstronautColdGasRcs({
+    astronautSize,
+    plumeTex: coldGasPlumeTex,
+    billowTex,
+    glowTex,
+    isMobile
+  });
+  astronautPivot.add(astrColdGasRcs.group);
+
+  const astrLampSprites = [];
+  [-1, 1].forEach((side) => {
+    const lMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xf8fafc,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+    const lSp = new THREE.Sprite(lMat);
+    lSp.position.set(side * 0.085 * astronautSize, 0.365 * astronautSize, 0.085 * astronautSize);
+    lSp.scale.setScalar(0.36);
+    lSp.renderOrder = 6;
+    astronautPivot.add(lSp);
+    astrLampSprites.push({ sp: lSp, mat: lMat });
+  });
+
+  const astrRimHaloMat = new THREE.SpriteMaterial({
+    map: glowTex,
+    color: 0xbae6fd,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const astrRimHalo = new THREE.Sprite(astrRimHaloMat);
+  astrRimHalo.scale.setScalar(astronautSize * 1.15);
+  astrRimHalo.renderOrder = 4;
+  astronautPivot.add(astrRimHalo);
+
+  const astrWaistLocal = new THREE.Vector3(0.0, -0.04 * astronautSize, 0.14 * astronautSize);
+  const astrWaistWorld = new THREE.Vector3();
+  const tetherAnchorWorld = new THREE.Vector3().copy(ASTRONAUT_TETHER_ANCHOR);
+  let astrYawInit = false;
+  let astrSmoothYaw = ASTRONAUT_FACE_DC_YAW;
+  let astrSmoothPitch = -0.14;
+
+  const evaTether = buildEvaSafetyTether(isEco ? 16 : 28);
+  evaTether.group.visible = false;
+  spaceGroup.add(evaTether.group);
+
+  // GOES-R Relay Satellites & Companion Orbiters
+  const relay1Mount = new THREE.Group();
+  relay1Mount.position.copy(RELAY_1_POS);
+  relay1Mount.visible = false;
+  spaceGroup.add(relay1Mount);
+
+  const fallbackRelay1 = buildFallbackRelaySat();
+  relay1Mount.add(fallbackRelay1);
+
+  const relay2Mount = new THREE.Group();
+  relay2Mount.position.copy(RELAY_2_POS);
+  relay2Mount.visible = false;
+  spaceGroup.add(relay2Mount);
+
+  const fallbackRelay2 = buildFallbackRelaySat();
+  relay2Mount.add(fallbackRelay2);
+
+  const orbiterSpecs = [
+    { angle: 0.65, radius: 66.0, yBase: 176.0, speed: 0.055 },
+    { angle: 3.75, radius: 74.0, yBase: 168.0, speed: -0.045 }
+  ];
+  const orbiterMounts = orbiterSpecs.map((spec) => {
+    const mount = new THREE.Group();
+    mount.visible = false;
+    const fallback = buildFallbackRelaySat();
+    fallback.scale.setScalar(0.75);
+    mount.add(fallback);
+    spaceGroup.add(mount);
+    return { ...spec, mount, fallback };
+  });
+
+  // High-Energy 1,550 nm Ground-to-TDRS Uplink Laser & AO/PAT Guide Beacon
+  const uplinkBeam = buildHighEnergyUplinkLaser({
+    startPos: OPT_EMITTER_POS,
+    endPos: GATEWAY_RX_PORT,
+    coreHex: 0xf4fbff,
+    sheathHex: 0x38bdf8,
+    coreRadius: 0.22,
+    sheathRadius: 0.72,
+    includeAirCone: true,
+    planetCenter: earthCenter,
+    planetRadius: earthRadius,
+    atmosphereHeight: 34.0,
+    isVacuumLink: false,
+    entryPoint: new THREE.Vector3(-6.2, 62.0, 120.6),
+    impactLightPos: GATEWAY_RX_PORT,
+    impactLightScale: 1.0,
+    impactLightDistance: 54.0,
+    glowTex,
+    flareTex,
+    isMobile,
+    isEco
+  });
+  scene.add(uplinkBeam.group);
+  if (uplinkBeam.impactLight) scene.add(uplinkBeam.impactLight);
+
+  const beaconDir = new THREE.Vector3().subVectors(GATEWAY_RX_PORT, OPT_EMITTER_POS);
+  const beaconLen = Math.max(0.1, beaconDir.length());
+  const beaconMid = new THREE.Vector3().addVectors(OPT_EMITTER_POS, GATEWAY_RX_PORT).multiplyScalar(0.5);
+  const beaconMat = new THREE.MeshBasicMaterial({
+    color: 0x34d399,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+  const beaconBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.06, beaconLen, 8, 1, true),
+    beaconMat
+  );
+  beaconBeam.position.copy(beaconMid);
+  beaconBeam.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    beaconDir.clone().normalize()
+  );
+  beaconBeam.visible = false;
+  beaconBeam.renderOrder = 5;
+  beaconBeam.frustumCulled = false;
+  scene.add(beaconBeam);
+
+  // 4 Vacuum Optical Inter-Satellite Links (OISL 3-Hop Cascade — Shared WGSL Pipeline!)
+  const oislSpecs = [
+    { startPos: GATEWAY_TX_PORT, endPos: DATA_CENTER_RX_PORT, coreRadius: 0.11, sheathRadius: 0.30 },
+    { startPos: DATA_CENTER_DORSAL_PORT, endPos: RELAY_2_POS, coreRadius: 0.10, sheathRadius: 0.28 },
+    { startPos: DATA_CENTER_PORT_RELAY1, endPos: RELAY_1_POS, coreRadius: 0.10, sheathRadius: 0.28 },
+    { startPos: GATEWAY_TX_PORT, endPos: RELAY_1_POS, coreRadius: 0.095, sheathRadius: 0.26 }
+  ];
+  const oislBeams = oislSpecs.map((sp) => {
+    const beam = buildHighEnergyUplinkLaser({
+      startPos: sp.startPos,
+      endPos: sp.endPos,
+      coreHex: 0xf4fbff,
+      sheathHex: 0x38bdf8,
+      coreRadius: sp.coreRadius,
+      sheathRadius: sp.sheathRadius,
+      includeAirCone: false,
+      planetCenter: earthCenter,
+      planetRadius: earthRadius,
+      atmosphereHeight: 26.0,
+      isVacuumLink: true,
+      glowTex,
+      flareTex,
+      isMobile,
+      isEco
+    });
+    spaceGroup.add(beam.group);
+    return beam;
+  });
+
+  // Stage 5 Return Laser Link (Space Data Center Turret -> Diamond Heart Anchor)
+  const returnBeam = buildHighEnergyUplinkLaser({
+    startPos: DATA_CENTER_TURRET,
+    endPos: DIAMOND_ANCHOR,
+    coreHex: 0xf4fbff,
+    sheathHex: 0x38bdf8,
+    coreRadius: 0.18,
+    sheathRadius: 0.52,
+    includeAirCone: false,
+    planetCenter: earthCenter,
+    planetRadius: earthRadius,
+    atmosphereHeight: 28.0,
+    isVacuumLink: true,
+    impactLightPos: DATA_CENTER_TURRET,
+    impactLightScale: 0.75,
+    impactLightDistance: 44.0,
+    glowTex,
+    flareTex,
+    isMobile,
+    isEco
+  });
+  spaceGroup.add(returnBeam.group);
+  if (returnBeam.impactLight) scene.add(returnBeam.impactLight);
+
+  // --------------------------------------------------------------------------
   // 10E. WAVE-1 / WAVE-2 / WAVE-3 GPU-NATIVE .GLB LOADER (KTX2 + DRACO + MESHOPT)
   // --------------------------------------------------------------------------
   const gltfLoader = new GLTFLoader();
@@ -5753,6 +6152,11 @@ export function createSpaceDataCenter({
       });
       beaconBeam.geometry.dispose();
       beaconMat.dispose();
+      scene.remove(groundGroup);
+      scene.remove(spaceGroup);
+      scene.remove(cloudBreachSys.group);
+      scene.remove(uplinkBeam.group);
+      scene.remove(beaconBeam);
       scene.remove(dishLight);
       scene.remove(tdrsEarthshineLight);
       if (uplinkBeam.impactLight) scene.remove(uplinkBeam.impactLight);
