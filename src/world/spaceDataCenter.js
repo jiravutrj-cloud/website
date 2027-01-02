@@ -6,15 +6,15 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:73 (?v=20261231-2250 — True 3-Wave Progressive Asset
- *           Loading: Instant Ground Complex Boot + Background Orbital & 8K
- *           Earth Streaming for Fast Mobile/4G Startup)
+ * Build   : BUILD 20:74 (?v=20261231-2320 — GPU-Native KTX2 + Basis Universal
+ *           Web Worker Transcoding, CompressedTexture Safety Guards, Deferred
+ *           Zero-Jank Orbital PBR Map Hydration & True 3-Wave Progressive Boot)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
  *           2. Stage 3 Hollywood 360° Volumetric Cloud-Breach Ascent Tunnel
- *           3. Orbital 8K Earth (with Blender Cube/Moon Integrity Guard), 2-Layer
- *              Rayleigh Limb, Astrophysical Sun + 7-Element Anamorphic Flare
+ *           3. Orbital 8K Earth (with KTX2 CompressedTexture Guard & Blender
+ *              Cube/Moon Integrity Guard), 3-Tier Rayleigh Limb, Astrophysical Sun
  *           4. NASA Fleet (TDRS Gateway, Gateway-Core Space Data Center, GOES-R,
  *              Landsat 8) + Hero Sunlit EVA Astronaut Spacewalk (`astronaut_clean.glb`)
  *              floating clearly in open sunlit space with curved EVA Safety Tether
@@ -51,6 +51,7 @@ import {
 } from 'three/tsl';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { UNIFIED_SUN_DIR } from '../engine/renderer.js';
 
@@ -162,7 +163,10 @@ function yieldNextFrame() {
 
 function probeTextureStats(tex) {
   try {
-    const img = tex && tex.image;
+    // GPU-native KTX2 CompressedTextures hold pre-compressed blocks (BC7/ASTC/ETC2)
+    // rather than an HTMLImageElement — skip 2D canvas probing so zero CPU overhead occurs
+    if (!tex || tex.isCompressedTexture) return null;
+    const img = tex.image;
     if (!img) return null;
     const cv = document.createElement('canvas');
     cv.width = 16;
@@ -197,7 +201,9 @@ function probeTextureStats(tex) {
 
 async function maybeDownscaleTextureAsync(srcTex, maxDim = 8192) {
   try {
-    const img = srcTex && srcTex.image;
+    // Preserve GPU-native KTX2 CompressedTextures directly in VRAM (4x-8x smaller than RGBA)
+    if (!srcTex || srcTex.isCompressedTexture) return srcTex;
+    const img = srcTex.image;
     if (!img) return srcTex;
     const w = img.width || img.naturalWidth || 0;
     const h = img.height || img.naturalHeight || 0;
@@ -231,6 +237,18 @@ async function maybeDownscaleTextureAsync(srcTex, maxDim = 8192) {
  */
 function configureSharpPlanetaryTexture(tex, isEco = false) {
   if (!tex) return tex;
+  if (tex.isCompressedTexture) {
+    // KTX2 CompressedTextures ship with pre-baked mipmaps; never request runtime GPU mipmap generation
+    tex.generateMipmaps = false;
+    tex.minFilter =
+      Array.isArray(tex.mipmaps) && tex.mipmaps.length > 1
+        ? THREE.LinearMipmapLinearFilter
+        : THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = isEco ? 2 : 16;
+    tex.needsUpdate = true;
+    return tex;
+  }
   tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
@@ -4464,6 +4482,7 @@ function buildAstronautColdGasRcs({
 export function createSpaceDataCenter({
   scene,
   camera,
+  renderer = null,
   glowTex,
   state,
   onModelAttached = null
@@ -4488,9 +4507,36 @@ export function createSpaceDataCenter({
   const coldGasPlumeTex = createColdGasPlumeTex();
   const alpineSnowTex = createAlpineSnowTexture(isEco ? 128 : isMobile ? 192 : 256);
   const groundShadowTex = createSoftGroundShadowTex(isEco ? 128 : 256);
-  const tdrsSolarMaps = createNasaSolarCellMaps(isEco);
-  const nasaMliMaps = createNasaMliFoilMaps(isEco);
-  const nasaHullMaps = createNasaAerospaceHullMaps(isEco);
+
+  // Defer heavy 1024px orbital PBR map synthesis (9 canvases) out of Wave-1 boot
+  // so Pearl Gate unlocks "GO" immediately without blocking the Main Thread!
+  let tdrsSolarMaps = null;
+  let nasaMliMaps = null;
+  let nasaHullMaps = null;
+  let orbitalMapsPromise = null;
+
+  function ensureOrbitalPbrMapsAsync() {
+    if (orbitalMapsPromise) return orbitalMapsPromise;
+    orbitalMapsPromise = (async () => {
+      if (isDisposed) return;
+      if (!tdrsSolarMaps) {
+        tdrsSolarMaps = createNasaSolarCellMaps(isEco);
+        await yieldNextFrame();
+      }
+      if (isDisposed) return;
+      if (!nasaMliMaps) {
+        nasaMliMaps = createNasaMliFoilMaps(isEco);
+        await yieldNextFrame();
+      }
+      if (isDisposed) return;
+      if (!nasaHullMaps) {
+        nasaHullMaps = createNasaAerospaceHullMaps(isEco);
+        await yieldNextFrame();
+      }
+    })();
+    return orbitalMapsPromise;
+  }
+
   const snowMats = createSharedSnowMaterials(alpineSnowTex);
 
   // Root Groups
@@ -4508,460 +4554,44 @@ export function createSpaceDataCenter({
   scene.add(spaceGroup);
 
   // --------------------------------------------------------------------------
-  // 10A. EVEREST GROUND STATION COMPLEX (OGS + BUILDING + WALKWAY + AO/PAT + HUB)
-  // --------------------------------------------------------------------------
-  const ogsMount = new THREE.Group();
-  ogsMount.position.copy(OGS_DOME_POS);
-  groundGroup.add(ogsMount);
-
-  const fallbackOgs = buildFallbackOgsObservatory(snowMats.snowDriftMat);
-  ogsMount.add(fallbackOgs);
-
-  const ogsSnowDrifts = buildOgsSnowDrifts(snowMats.snowSkirtMat);
-  ogsSnowDrifts.position.copy(OGS_DOME_POS);
-  groundGroup.add(ogsSnowDrifts);
-
-  const stationBuildingMount = new THREE.Group();
-  stationBuildingMount.position.copy(STATION_BUILDING_POS);
-  groundGroup.add(stationBuildingMount);
-
-  const fallbackStationBuilding = buildFallbackStationBuilding(
-    snowMats.snowDriftMat,
-    snowMats.snowSkirtMat
-  );
-  stationBuildingMount.add(fallbackStationBuilding);
-
-  const stationWalkway = buildStationWalkwayToOgs(
-    snowMats.snowDriftMat,
-    snowMats.snowSkirtMat,
-    isEco
-  );
-  groundGroup.add(stationWalkway);
-
-  // Ground Station Satellite Dish (Replaces Glass Mirror Pavilion at AO_PAT_LAB_POS)
-  const satelliteDishMount = new THREE.Group();
-  satelliteDishMount.position.copy(AO_PAT_LAB_POS);
-  groundGroup.add(satelliteDishMount);
-
-  const fallbackSatelliteDish = buildFallbackSatelliteDish(
-    snowMats.snowDriftMat,
-    snowMats.snowSkirtMat
-  );
-  satelliteDishMount.add(fallbackSatelliteDish);
-
-  const satelliteDishSnowSkirt = buildSatelliteDishSnowSkirt(snowMats.snowSkirtMat);
-  satelliteDishSnowSkirt.position.copy(AO_PAT_LAB_POS);
-  groundGroup.add(satelliteDishSnowSkirt);
-
-  const dishLight = new THREE.PointLight(0x7dd3fc, 0.0, 22.0, 1.8);
-  dishLight.position.set(AO_PAT_LAB_POS.x, AO_PAT_LAB_POS.y + 6.4, AO_PAT_LAB_POS.z + 1.2);
-  dishLight.userData.ecoOptional = true;
-  dishLight.visible = false;
-  scene.add(dishLight);
-
-  const userHubAndFiber = buildUserHubAndFiberBackbone(
-    glowTex,
-    snowMats.snowDriftMat,
-    snowMats.snowSkirtMat
-  );
-  groundGroup.add(userHubAndFiber.group);
-
-  // --------------------------------------------------------------------------
-  // 10B. STAGE 3 HOLLYWOOD VOLUMETRIC CLOUD-BREACH TUNNEL (ASCENT 360°)
-  // --------------------------------------------------------------------------
-  const cloudBreachSys = buildHollywoodCloudBreachSystem({
-    cumulusTex,
-    billowTex,
-    glowTex,
-    isMobile,
-    isEco
-  });
-  scene.add(cloudBreachSys.group);
-
-  // --------------------------------------------------------------------------
-  // 10C. ORBITAL EARTH 8K, 2-LAYER RAYLEIGH LIMB, DEEP STARS, SUN & NASA FLEET
-  // --------------------------------------------------------------------------
-  const uEarthSunDir = uniform(ORBITAL_EARTH_SUN_DIR.clone());
-  const uCloudVis = uniform(0.0);
-  const uRayleighVis = uniform(0.0);
-  const uEarthAtmoVeilCol = uniform(new THREE.Color(0x699fd2));
-  const uEarthAtmoVeilAmt = uniform(1.0);
-  const cVeilDay = new THREE.Color(0xa6c8e8);
-  const cVeilStrato = new THREE.Color(0x2d5e96);
-  const cVeilMeso = new THREE.Color(0x0c244a);
-  const cVeilSpace = new THREE.Color(0x030a1a);
-  const procEarthMaps = createImaxEarthMaps(isMobile, isEco);
-
-  const earthSpinGroup = new THREE.Group();
-  earthSpinGroup.position.copy(earthCenter);
-  earthSpinGroup.rotation.set(0.42, -1.95, 0.14);
-  spaceGroup.add(earthSpinGroup);
-
-  const segW = isEco ? 48 : isMobile ? 96 : 128;
-  const segH = isEco ? 32 : isMobile ? 64 : 80;
-
-  const earthSurfBundle = createTslImaxEarthMaterial({
-    albedoTex: procEarthMaps.albedoTex,
-    maskTex: procEarthMaps.maskTex,
-    cloudTex: procEarthMaps.cloudTex,
-    detailTex: cumulusTex,
-    uSunDir: uEarthSunDir,
-    uAtmoVeilCol: uEarthAtmoVeilCol,
-    uAtmoVeilAmt: uEarthAtmoVeilAmt
-  });
-  const earthMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius, segW, segH),
-    earthSurfBundle.mat
-  );
-  earthMesh.renderOrder = 1;
-  earthMesh.frustumCulled = false;
-  earthSpinGroup.add(earthMesh);
-
-  const earthCloudBundle = createTslImaxCloudMaterial({
-    cloudTex: procEarthMaps.cloudTex,
-    detailTex: cumulusTex,
-    uSunDir: uEarthSunDir,
-    uVis: uCloudVis,
-    isEco
-  });
-  const earthCloudMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(earthRadius * 1.0055, segW, segH),
-    earthCloudBundle.mat
-  );
-  earthCloudMesh.renderOrder = 2;
-  earthCloudMesh.frustumCulled = false;
-  earthSpinGroup.add(earthCloudMesh);
-
-  const rayleighLimb = buildImaxRayleighLimb(
-    earthRadius,
-    uEarthSunDir,
-    uRayleighVis,
-    isMobile,
-    isEco
-  );
-  rayleighLimb.position.copy(earthCenter);
-  spaceGroup.add(rayleighLimb);
-
-  // Camera-exposed orbital starfield: pinpoint, subtle magnitude-1 stars matching real
-  // ISS/IMAX exposure when sunlit 8K Earth & spacecraft dominate dynamic range
-  const starCount = isEco ? 120 : isMobile ? 220 : 480;
-  const starGeo = new THREE.PlaneGeometry(1.15, 1.15);
-  const starMat = new THREE.MeshBasicMaterial({
-    map: glowTex,
-    color: 0xdbeafe,
-    transparent: true,
-    opacity: 0.28,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    fog: false
-  });
-  const spaceStars = new THREE.InstancedMesh(starGeo, starMat, starCount);
-  spaceStars.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-  spaceStars.frustumCulled = false;
-  const starDummy = new THREE.Object3D();
-  for (let i = 0; i < starCount; i++) {
-    const th = hash2D(i, 1.9) * Math.PI * 2.0;
-    const ph = Math.acos(2.0 * hash2D(i, 4.3) - 1.0);
-    const rad = 640.0 + hash2D(i, 7.1) * 280.0;
-    starDummy.position.set(
-      DATA_CENTER_POS.x + Math.sin(ph) * Math.cos(th) * rad,
-      DATA_CENTER_POS.y + Math.abs(Math.cos(ph)) * rad * 0.78 - 80.0,
-      DATA_CENTER_POS.z + Math.sin(ph) * Math.sin(th) * rad
-    );
-    starDummy.lookAt(DATA_CENTER_POS);
-    starDummy.scale.setScalar(0.35 + Math.pow(hash2D(i, 9.7), 1.8) * 1.55);
-    starDummy.updateMatrix();
-    spaceStars.setMatrixAt(i, starDummy.matrix);
-  }
-  spaceStars.instanceMatrix.needsUpdate = true;
-  spaceGroup.add(spaceStars);
-
-  const sunSystem = buildAstrophysicalSunSystem({ glowTex, flareTex });
-  spaceGroup.add(sunSystem.group);
-
-  const gatewayMount = new THREE.Group();
-  gatewayMount.position.copy(GATEWAY_SAT_POS);
-  spaceGroup.add(gatewayMount);
-  const fallbackGateway = buildFallbackTdrsGateway();
-  gatewayMount.add(fallbackGateway);
-
-  // Permanent Orbital Earthshine Bounce Light positioned strictly underneath TDRS
-  // toward sunlit 8K Earth (preserves hard upper-right sunlight contrast without flattening front face)
-  const tdrsEarthshineLight = new THREE.PointLight(0x60a5fa, 0.0, 36.0, 1.45);
-  tdrsEarthshineLight.position.set(
-    GATEWAY_SAT_POS.x,
-    GATEWAY_SAT_POS.y - 9.5,
-    GATEWAY_SAT_POS.z + 1.2
-  );
-  tdrsEarthshineLight.userData.ecoOptional = true;
-  tdrsEarthshineLight.visible = !isEco;
-  scene.add(tdrsEarthshineLight);
-
-  const dataCenterMount = new THREE.Group();
-  dataCenterMount.position.copy(DATA_CENTER_POS);
-  spaceGroup.add(dataCenterMount);
-  const fallbackDataCenter = buildFallbackSpaceDataCenter();
-  dataCenterMount.add(fallbackDataCenter);
-
-  const dcNavBeacons = buildDataCenterNavBeacons(glowTex);
-  dataCenterMount.add(dcNavBeacons.group);
-
-  const dcOpticalBooms = buildDataCenterOpticalBooms();
-  spaceGroup.add(dcOpticalBooms);
-
-  // --------------------------------------------------------------------------
-  // HERO SUNLIT EVA ASTRONAUT SPACEWALK (CLEAR OPEN SPACE + CURVED SAFETY TETHER)
-  // --------------------------------------------------------------------------
-  const astronautSize = Math.max(6.6, Number(assetCfg.astronautSize) || 6.6);
-  const astronautPivot = new THREE.Group();
-  astronautPivot.position.copy(ASTRONAUT_BASE_POS);
-  // Apply Yaw (face Data Center) -> Pitch (zero-G forward float tilt) -> Roll (weightless sway)
-  astronautPivot.rotation.order = 'YXZ';
-  spaceGroup.add(astronautPivot);
-
-  const astronautMount = new THREE.Group();
-  astronautPivot.add(astronautMount);
-
-  const fallbackAstronaut = buildFallbackAstronaut();
-  fallbackAstronaut.scale.setScalar(astronautSize);
-  astronautMount.add(fallbackAstronaut);
-
-  // Crisp Micro-LED EVA Helmet Headlamp Glints (restrained so gold visor stays focal hero)
-  const astrLampSprites = [-1, 1].map((side) => {
-    const lMat = new THREE.SpriteMaterial({
-      map: glowTex,
-      color: 0xf8fafc,
-      transparent: true,
-      opacity: 0.34,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false
-    });
-    const sp = new THREE.Sprite(lMat);
-    sp.position.set(side * 0.088 * astronautSize, 0.355 * astronautSize, 0.095 * astronautSize);
-    sp.scale.setScalar(0.28);
-    sp.renderOrder = 6;
-    astronautPivot.add(sp);
-    return { sp, mat: lMat };
-  });
-
-  const astrRimHaloMat = new THREE.SpriteMaterial({
-    map: glowTex,
-    color: 0xbae6fd,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fog: false
-  });
-  const astrRimHalo = new THREE.Sprite(astrRimHaloMat);
-  astrRimHalo.visible = false;
-  astronautPivot.add(astrRimHalo);
-
-  // NASA SAFER Cold-Gas Micro-RCS Attitude Thruster Puffs mounted on the PLSS backpack
-  const astrColdGasRcs = buildAstronautColdGasRcs({
-    astronautSize,
-    plumeTex: coldGasPlumeTex,
-    billowTex,
-    glowTex,
-    isMobile: isMobile || isEco
-  });
-  astronautPivot.add(astrColdGasRcs.group);
-
-  const evaTether = buildEvaSafetyTether(isEco ? 12 : isMobile ? 20 : 28);
-  spaceGroup.add(evaTether.group);
-
-  // Authentic NASA EMU front-left waist D-ring (directly beneath DCM; stays clear of legs when facing camera)
-  const astrWaistLocal = new THREE.Vector3(
-    0.068 * astronautSize,
-    0.048 * astronautSize,
-    0.088 * astronautSize
-  );
-  const astrWaistWorld = new THREE.Vector3();
-  const tetherAnchorWorld = ASTRONAUT_TETHER_ANCHOR.clone();
-
-  // Weighty Zero-G Inertial Gaze Smoothing State (turns smoothly toward camera)
-  let astrYawInit = false;
-  let astrSmoothYaw = ASTRONAUT_FACE_DC_YAW;
-  let astrSmoothPitch = -0.14;
-
-  const relay1Mount = new THREE.Group();
-  relay1Mount.position.copy(RELAY_1_POS);
-  spaceGroup.add(relay1Mount);
-  const fallbackRelay1 = buildFallbackRelaySat();
-  relay1Mount.add(fallbackRelay1);
-
-  const relay2Mount = new THREE.Group();
-  relay2Mount.position.copy(RELAY_2_POS);
-  spaceGroup.add(relay2Mount);
-  const fallbackRelay2 = buildFallbackRelaySat();
-  relay2Mount.add(fallbackRelay2);
-
-  // Orbiting companion fleet placed safely outside Stage 4A's wider 72m camera ring (ZERO random collisions!)
-  const orbiterMounts = [
-    { angle: 0.85, speed: 0.085, radius: 96.0, yBase: 186.0 },
-    { angle: 3.95, speed: -0.072, radius: 108.0, yBase: 158.0 }
-  ].map((cfg) => {
-    const mount = new THREE.Group();
-    const fallback = buildFallbackRelaySat();
-    fallback.scale.setScalar(0.68);
-    mount.add(fallback);
-    spaceGroup.add(mount);
-    return { ...cfg, mount, fallback };
-  });
-
-  // --------------------------------------------------------------------------
-  // 10D. HARD SCI-FI ALTITUDE-MASKED HDR LASERS (UPLINK, BEACON, OISL & RETURN)
-  // --------------------------------------------------------------------------
-  const uplinkAtmoExitPt = new THREE.Vector3().lerpVectors(OPT_EMITTER_POS, GATEWAY_RX_PORT, 0.74);
-  const uplinkCloudImpactPt = new THREE.Vector3().lerpVectors(OPT_EMITTER_POS, GATEWAY_RX_PORT, 0.25);
-  const uplinkBeam = buildHighEnergyUplinkLaser({
-    startPos: OPT_EMITTER_POS,
-    endPos: GATEWAY_RX_PORT,
-    coreHex: 0xf4fbff,
-    sheathHex: 0x38bdf8,
-    coreRadius: 0.20,
-    sheathRadius: 0.80,
-    includeAirCone: true,
-    planetCenter: earthCenter,
-    planetRadius: earthRadius,
-    atmosphereHeight: 26.0,
-    isVacuumLink: false,
-    entryPoint: uplinkAtmoExitPt,
-    impactLightPos: uplinkCloudImpactPt,
-    glowTex,
-    flareTex,
-    isMobile,
-    isEco
-  });
-  scene.add(uplinkBeam.group);
-  if (uplinkBeam.impactLight) scene.add(uplinkBeam.impactLight);
-
-  const beaconMat = new THREE.MeshBasicMaterial({
-    color: 0x93c5fd,
-    transparent: true,
-    opacity: 0.0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  const beaconDir = new THREE.Vector3().subVectors(GATEWAY_RX_PORT, OPT_EMITTER_POS);
-  const beaconBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.050, 0.050, beaconDir.length(), 8, 1, true),
-    beaconMat
-  );
-  beaconBeam.position.addVectors(OPT_EMITTER_POS, GATEWAY_RX_PORT).multiplyScalar(0.5);
-  beaconBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beaconDir.clone().normalize());
-  scene.add(beaconBeam);
-  // Surgical, razor-collimated 1,550 nm Optical Inter-Satellite Links (NASA LCRD / OISL)
-  const oislBeams = [
-    buildHighEnergyUplinkLaser({
-      startPos: GATEWAY_TX_PORT,
-      endPos: DATA_CENTER_RX_PORT,
-      coreHex: 0xf4fbff,
-      sheathHex: 0x38bdf8,
-      coreRadius: 0.054,
-      sheathRadius: 0.17,
-      includeAirCone: false,
-      planetCenter: earthCenter,
-      planetRadius: earthRadius,
-      atmosphereHeight: 26.0,
-      isVacuumLink: true,
-      glowTex,
-      flareTex,
-      isMobile,
-      isEco
-    }),
-    buildHighEnergyUplinkLaser({
-      startPos: DATA_CENTER_DORSAL_PORT,
-      endPos: RELAY_2_POS,
-      coreHex: 0xeef6ff,
-      sheathHex: 0x60a5fa,
-      coreRadius: 0.048,
-      sheathRadius: 0.15,
-      includeAirCone: false,
-      planetCenter: earthCenter,
-      planetRadius: earthRadius,
-      atmosphereHeight: 26.0,
-      isVacuumLink: true,
-      glowTex,
-      flareTex,
-      isMobile,
-      isEco
-    }),
-    buildHighEnergyUplinkLaser({
-      startPos: DATA_CENTER_PORT_RELAY1,
-      endPos: RELAY_1_POS,
-      coreHex: 0xf4fbff,
-      sheathHex: 0x38bdf8,
-      coreRadius: 0.048,
-      sheathRadius: 0.15,
-      includeAirCone: false,
-      planetCenter: earthCenter,
-      planetRadius: earthRadius,
-      atmosphereHeight: 26.0,
-      isVacuumLink: true,
-      glowTex,
-      flareTex,
-      isMobile,
-      isEco
-    }),
-    buildHighEnergyUplinkLaser({
-      startPos: GATEWAY_TX_PORT,
-      endPos: RELAY_1_POS,
-      coreHex: 0xeef6ff,
-      sheathHex: 0x60a5fa,
-      coreRadius: 0.044,
-      sheathRadius: 0.14,
-      includeAirCone: false,
-      planetCenter: earthCenter,
-      planetRadius: earthRadius,
-      atmosphereHeight: 26.0,
-      isVacuumLink: true,
-      glowTex,
-      flareTex,
-      isMobile,
-      isEco
-    })
-  ];
-  oislBeams.forEach((b) => spaceGroup.add(b.group));
-
-  const returnEndPt = new THREE.Vector3().lerpVectors(DATA_CENTER_TURRET, DIAMOND_ANCHOR, 0.36);
-  const returnAtmoEntryPt = new THREE.Vector3().lerpVectors(DATA_CENTER_TURRET, DIAMOND_ANCHOR, 0.145);
-  const returnBeam = buildHighEnergyUplinkLaser({
-    startPos: DATA_CENTER_TURRET,
-    endPos: returnEndPt,
-    coreHex: 0xf4fbff,
-    sheathHex: 0x38bdf8,
-    coreRadius: 0.20,
-    sheathRadius: 0.82,
-    includeAirCone: false,
-    planetCenter: earthCenter,
-    planetRadius: earthRadius,
-    atmosphereHeight: 26.0,
-    isVacuumLink: false,
-    entryPoint: returnAtmoEntryPt,
-    impactLightPos: DATA_CENTER_TURRET,
-    impactLightScale: 0.20,
-    impactLightDistance: 24.0,
-    glowTex,
-    flareTex,
-    isMobile,
-    isEco
-  });
-  spaceGroup.add(returnBeam.group);
-  if (returnBeam.impactLight) scene.add(returnBeam.impactLight);
-
-  // --------------------------------------------------------------------------
-  // 10E. WAVE-1 / WAVE-2 PARALLEL .GLB LOADER + EARTH & ASTRONAUT GUARDS
+  // 10E. WAVE-1 / WAVE-2 / WAVE-3 GPU-NATIVE .GLB LOADER (KTX2 + DRACO + MESHOPT)
   // --------------------------------------------------------------------------
   const gltfLoader = new GLTFLoader();
+  let dracoLoader = null;
+  let ktx2Loader = null;
+  let ktx2Ready = false;
   try {
-    const draco = new DRACOLoader();
-    draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-    gltfLoader.setDRACOLoader(draco);
+    dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    gltfLoader.setDRACOLoader(dracoLoader);
     if (MeshoptDecoder) gltfLoader.setMeshoptDecoder(MeshoptDecoder);
   } catch (_) {}
+
+  try {
+    ktx2Loader = new KTX2Loader();
+    ktx2Loader.setTranscoderPath(
+      'https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/libs/basis/'
+    );
+    if (typeof ktx2Loader.setWorkerLimit === 'function') {
+      ktx2Loader.setWorkerLimit(isMobile ? 2 : 4);
+    }
+    if (renderer) {
+      if (typeof ktx2Loader.detectSupport === 'function') {
+        ktx2Loader.detectSupport(renderer);
+        ktx2Ready = true;
+      } else if (typeof ktx2Loader.detectSupportAsync === 'function') {
+        ktx2Loader
+          .detectSupportAsync(renderer)
+          .then(() => {
+            ktx2Ready = true;
+          })
+          .catch(() => {});
+      }
+    }
+    gltfLoader.setKTX2Loader(ktx2Loader);
+  } catch (ktxErr) {
+    console.warn('[spaceDataCenter] KTX2Loader init notice:', ktxErr);
+  }
 
   const glbCache = Object.create(null);
   const glbCloudMeshes = [];
@@ -5245,6 +4875,7 @@ export function createSpaceDataCenter({
 
     if (upgradeTdrsSolar) {
       try {
+        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(isEco);
         upgradeTdrsSolarPanels(wrapper, clone, tdrsSolarMaps, isEco);
       } catch (err) {
         console.warn('[spaceDataCenter] TDRS HD solar upgrade notice:', err);
@@ -5253,6 +4884,9 @@ export function createSpaceDataCenter({
 
     if (upgradeGoesRDetail) {
       try {
+        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(isEco);
+        if (!nasaMliMaps) nasaMliMaps = createNasaMliFoilMaps(isEco);
+        if (!nasaHullMaps) nasaHullMaps = createNasaAerospaceHullMaps(isEco);
         upgradeGoesRSatelliteMaterials(wrapper, clone, {
           solarMaps: tdrsSolarMaps,
           mliMaps: nasaMliMaps,
@@ -5266,6 +4900,7 @@ export function createSpaceDataCenter({
 
     if (enhanceDataCenterSolar) {
       try {
+        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(isEco);
         enhanceDataCenterSolarArrays(wrapper, clone, tdrsSolarMaps, isEco);
       } catch (err) {
         console.warn('[spaceDataCenter] Space Data Center solar glint notice:', err);
@@ -5656,6 +5291,9 @@ export function createSpaceDataCenter({
         await groundReadyPromise;
         if (isDisposed) return;
         await yieldNextFrame();
+        // Hydrate procedural orbital PBR maps across staggered frames before attaching Wave 2 & 3
+        await ensureOrbitalPbrMapsAsync();
+        if (isDisposed) return;
 
         // Wave 2: Hero Orbital Fleet (TDRS, Space Data Center, Sunlit EVA Astronaut)
         const wave2Tasks = [];
@@ -6092,9 +5730,11 @@ export function createSpaceDataCenter({
       coldGasPlumeTex.dispose();
       alpineSnowTex.dispose();
       groundShadowTex.dispose();
-      tdrsSolarMaps.dispose();
-      nasaMliMaps.dispose();
-      nasaHullMaps.dispose();
+      if (tdrsSolarMaps) tdrsSolarMaps.dispose();
+      if (nasaMliMaps) nasaMliMaps.dispose();
+      if (nasaHullMaps) nasaHullMaps.dispose();
+      if (dracoLoader && typeof dracoLoader.dispose === 'function') dracoLoader.dispose();
+      if (ktx2Loader && typeof ktx2Loader.dispose === 'function') ktx2Loader.dispose();
       snowMats.dispose();
       procEarthMaps.albedoTex.dispose();
       procEarthMaps.maskTex.dispose();
@@ -6124,9 +5764,12 @@ export function createSpaceDataCenter({
     groundGroup,
     spaceGroup,
     waitForReady: () => groundReadyPromise,
+    waitForWave1Ready: () => groundReadyPromise,
     waitForGroundReady: () => groundReadyPromise,
     waitForAllReady: () => beginOrbitalHydration(),
+    startBackgroundWaves: () => beginOrbitalHydration(),
     beginOrbitalHydration,
+    isKtx2Ready: () => ktx2Ready,
     getHydrationProgress: () => ({ wave1Done, wave2Done, wave3Done }),
     setWarmupVisible,
     updateIdle,
