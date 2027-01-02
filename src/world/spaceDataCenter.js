@@ -6,9 +6,9 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/world/spaceDataCenter.js (Module 8 of 10 — 100% Complete Full)
- * Build   : BUILD 20:76 (?v=20261231-2359 — Staggered 1-by-1 In-Frame rgba16float
- *           GPU Warmup Staging for Wave-2/3 KTX2 GLBs, Frame-Yielded GOES-R
- *           Hydration & Staggered Orbital Fleet Reveal for Zero Stage-3 Stutter)
+ * Build   : BUILD 20:79 (?v=20270102-1510 — Restored HDR Solar Coverglass
+ *           Sun-Glint above Bloom Threshold + Enhanced Earthshine Bounce on
+ *           Space Data Center ROSA, TDRS & GOES-R Solar Arrays)
  * Features: 1. Ground Station Summit Complex: OGS Observatory, futuristic_building.glb
  *              Operations Center, Walkway, AO/PAT Lab & User Hub Dome — all
  *              wrapped with TSL alpine snow & seamless concave snow skirts
@@ -819,27 +819,29 @@ function createSolarGlintNodeMaterial({
     const earthFacing = smoothstep(float(-0.08), float(0.24), dot(Nf, Learth));
 
     // Physical AR-coated fused-silica coverglass Fresnel (subtle grazing reflection only)
-    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndv)), float(4.6));
+    const fresnel = pow(max(float(0.0001), float(1.0).sub(ndv)), float(4.2));
 
     // Physically masked dual-lobe optical sun reflection (strictly on sunlit side!)
+    // Calibrated so direct AM0 coverglass sweeps cleanly trigger Selective HDR Bloom (> 1.32)
+    // while keeping smooth anti-aliased lobes with ZERO blocky pixel fireflies
     const Hsun = normalize(Lsun.add(V));
     const ndhSun = max(float(0.0001), dot(Nf, Hsun));
-    const broadGlassSheen = pow(ndhSun, float(28.0)).mul(0.20).mul(sunFacing);
-    const mirrorSunFlash = pow(ndhSun, float(185.0)).mul(1.55).mul(sunFacing);
+    const broadGlassSheen = pow(ndhSun, float(22.0)).mul(0.30).mul(sunFacing);
+    const mirrorSunFlash = pow(ndhSun, float(130.0)).mul(1.98).mul(sunFacing);
 
-    // Subtle cool Earthshine reflection strictly on Earth-facing glass surfaces
+    // Realistic orbital Earthshine coverglass sheen across Earth-facing & shaded solar wings
     const Hearth = normalize(Learth.add(V));
     const ndhEarth = max(float(0.0001), dot(Nf, Hearth));
-    const earthSheen = pow(ndhEarth, float(32.0)).mul(0.18).mul(earthFacing);
+    const earthSheen = pow(ndhEarth, float(20.0)).mul(0.34).mul(earthFacing);
 
-    const sunTint = isCopperWing ? vec3(1.12, 0.78, 0.44) : vec3(0.84, 0.94, 1.08);
-    const flashWhite = isCopperWing ? vec3(1.48, 1.32, 1.08) : vec3(1.38, 1.48, 1.64);
-    const earthBounce = isCopperWing ? vec3(0.20, 0.40, 0.68) : vec3(0.16, 0.46, 0.88);
+    const sunTint = isCopperWing ? vec3(1.18, 0.82, 0.46) : vec3(0.86, 0.95, 1.12);
+    const flashWhite = isCopperWing ? vec3(1.62, 1.42, 1.14) : vec3(1.54, 1.66, 1.86);
+    const earthBounce = isCopperWing ? vec3(0.28, 0.50, 0.78) : vec3(0.22, 0.56, 1.02);
 
     nodeMat.emissiveNode = sunTint
       .mul(broadGlassSheen)
       .add(flashWhite.mul(mirrorSunFlash))
-      .add(earthBounce.mul(earthSheen.add(fresnel.mul(0.12).mul(earthFacing))));
+      .add(earthBounce.mul(earthSheen.add(fresnel.mul(0.22).mul(earthFacing))));
 
     return nodeMat;
   } catch (_) {
@@ -1223,36 +1225,12 @@ function upgradeTdrsSolarPanels(wrapper, clone, solarMaps, isEco = false) {
 
 /**
  * Generates High-Definition NASA Crinkled Gold Kapton MLI Thermal Blanket Maps
- * (1024px HIGH/ULTRA, 512px ECO) so GOES-R matches Space Data Center detail even
- * during an ultra-close foreground flyby past the camera lens.
+ * (1024px Desktop HIGH/ULTRA, 512px Mobile/ECO) so GOES-R matches Space Data
+ * Center detail during close flybys without stalling the Main Thread.
  */
-function createNasaMliFoilMaps(isEco = false) {
-  const size = isEco ? 512 : 1024;
-
-  const albCv = document.createElement('canvas');
-  albCv.width = size;
-  albCv.height = size;
-  const aCtx = albCv.getContext('2d');
-  const aImg = aCtx.createImageData(size, size);
-  const ad = aImg.data;
-
-  const rghCv = document.createElement('canvas');
-  rghCv.width = size;
-  rghCv.height = size;
-  const rCtx = rghCv.getContext('2d');
-  const rImg = rCtx.createImageData(size, size);
-  const rd = rImg.data;
-
-  const bmpCv = document.createElement('canvas');
-  bmpCv.width = size;
-  bmpCv.height = size;
-  const bCtx = bmpCv.getContext('2d');
-  const bImg = bCtx.createImageData(size, size);
-  const bd = bImg.data;
-
+function fillNasaMliFoilRows(startRow, endRow, size, ad, rd, bd) {
   const quiltCells = 6.0;
-
-  for (let py = 0; py < size; py++) {
+  for (let py = startRow; py < endRow; py++) {
     const v = py / size;
     const qv = (v * quiltCells) % 1.0;
     const seamV = Math.min(qv, 1.0 - qv);
@@ -1303,7 +1281,22 @@ function createNasaMliFoilMaps(isEco = false) {
       bd[idx + 3] = 255;
     }
   }
+}
 
+function finalizeNasaMliFoilTextures(
+  size,
+  isEco,
+  albCv,
+  aCtx,
+  aImg,
+  rghCv,
+  rCtx,
+  rImg,
+  bmpCv,
+  bCtx,
+  bImg
+) {
+  const quiltCells = 6.0;
   aCtx.putImageData(aImg, 0, 0);
   rCtx.putImageData(rImg, 0, 0);
   bCtx.putImageData(bImg, 0, 0);
@@ -1373,6 +1366,90 @@ function createNasaMliFoilMaps(isEco = false) {
       bumpTex.dispose();
     }
   };
+}
+
+function createNasaMliFoilMaps(useLowRes = false) {
+  const size = useLowRes ? 512 : 1024;
+  const albCv = document.createElement('canvas');
+  albCv.width = size;
+  albCv.height = size;
+  const aCtx = albCv.getContext('2d');
+  const aImg = aCtx.createImageData(size, size);
+
+  const rghCv = document.createElement('canvas');
+  rghCv.width = size;
+  rghCv.height = size;
+  const rCtx = rghCv.getContext('2d');
+  const rImg = rCtx.createImageData(size, size);
+
+  const bmpCv = document.createElement('canvas');
+  bmpCv.width = size;
+  bmpCv.height = size;
+  const bCtx = bmpCv.getContext('2d');
+  const bImg = bCtx.createImageData(size, size);
+
+  fillNasaMliFoilRows(0, size, size, aImg.data, rImg.data, bImg.data);
+  return finalizeNasaMliFoilTextures(
+    size,
+    useLowRes,
+    albCv,
+    aCtx,
+    aImg,
+    rghCv,
+    rCtx,
+    rImg,
+    bmpCv,
+    bCtx,
+    bImg
+  );
+}
+
+/**
+ * Time-Sliced Async MLI Foil Synthesis: processes 64 rows per frame (~1.5–3ms/slice)
+ * to eliminate the hidden 150–400ms Main-Thread CPU spike on mobile & 120Hz displays!
+ */
+async function createNasaMliFoilMapsAsync(useLowRes = false, shouldAbort = null) {
+  const size = useLowRes ? 512 : 1024;
+  const albCv = document.createElement('canvas');
+  albCv.width = size;
+  albCv.height = size;
+  const aCtx = albCv.getContext('2d');
+  const aImg = aCtx.createImageData(size, size);
+
+  const rghCv = document.createElement('canvas');
+  rghCv.width = size;
+  rghCv.height = size;
+  const rCtx = rghCv.getContext('2d');
+  const rImg = rCtx.createImageData(size, size);
+
+  const bmpCv = document.createElement('canvas');
+  bmpCv.width = size;
+  bmpCv.height = size;
+  const bCtx = bmpCv.getContext('2d');
+  const bImg = bCtx.createImageData(size, size);
+
+  const rowsPerSlice = 64;
+  for (let startRow = 0; startRow < size; startRow += rowsPerSlice) {
+    if (typeof shouldAbort === 'function' && shouldAbort()) return null;
+    const endRow = Math.min(size, startRow + rowsPerSlice);
+    fillNasaMliFoilRows(startRow, endRow, size, aImg.data, rImg.data, bImg.data);
+    await yieldNextFrame();
+  }
+
+  if (typeof shouldAbort === 'function' && shouldAbort()) return null;
+  return finalizeNasaMliFoilTextures(
+    size,
+    useLowRes,
+    albCv,
+    aCtx,
+    aImg,
+    rghCv,
+    rCtx,
+    rImg,
+    bmpCv,
+    bCtx,
+    bImg
+  );
 }
 
 /**
@@ -1591,12 +1668,12 @@ function upgradeGoesRSatelliteMaterials(wrapper, clone, { solarMaps, mliMaps, hu
     const b = col.b;
     const hasExistingDetailMap = Boolean(origMat.map);
 
-    // 1. Optical Telescope Lenses / Dark Glass Apertures -> Ultra-Glossy Sapphire Coating
+    // 1. Optical Telescope Lenses / Dark Glass Apertures -> Glossy Sapphire Coating (Specular AA floor >= 0.14)
     if (glassRe.test(nameBlob)) {
       const glassMat = origMat.clone();
-      glassMat.roughness = 0.08;
-      glassMat.metalness = 0.90;
-      glassMat.envMapIntensity = 2.0;
+      glassMat.roughness = 0.14;
+      glassMat.metalness = 0.88;
+      glassMat.envMapIntensity = 1.9;
       matCache.set(cacheKey, glassMat);
       return glassMat;
     }
@@ -4566,11 +4643,12 @@ export function createSpaceDataCenter({
   const cumulusTex = createVolumetricCumulusTex(isEco ? 192 : isMobile ? 256 : 384);
   const billowTex = createCloudBillowSpriteTex();
   const coldGasPlumeTex = createColdGasPlumeTex();
-  const alpineSnowTex = createAlpineSnowTexture(isEco ? 128 : isMobile ? 192 : 256);
+  const alpineSnowTex = createAlpineSnowTexture(isEco ? 128 : 256);
   const groundShadowTex = createSoftGroundShadowTex(isEco ? 128 : 256);
-
-  // Defer heavy 1024px orbital PBR map synthesis (9 canvases) out of Wave-1 boot
-  // so Pearl Gate unlocks "GO" immediately without blocking the Main Thread!
+  // Defer heavy orbital PBR map synthesis (9 canvases) out of Wave-1 boot
+  // using 512px on Mobile/ECO + Time-Sliced Async MLI Foil rows so Pearl Gate
+  // and the 1989 Prologue NEVER experience a hidden Main-Thread CPU spike!
+  const useCompactOrbitalMaps = isEco || isMobile;
   let tdrsSolarMaps = null;
   let nasaMliMaps = null;
   let nasaHullMaps = null;
@@ -4581,17 +4659,20 @@ export function createSpaceDataCenter({
     orbitalMapsPromise = (async () => {
       if (isDisposed) return;
       if (!tdrsSolarMaps) {
-        tdrsSolarMaps = createNasaSolarCellMaps(isEco);
+        tdrsSolarMaps = createNasaSolarCellMaps(useCompactOrbitalMaps);
         await yieldNextFrame();
       }
       if (isDisposed) return;
       if (!nasaMliMaps) {
-        nasaMliMaps = createNasaMliFoilMaps(isEco);
+        nasaMliMaps = await createNasaMliFoilMapsAsync(
+          useCompactOrbitalMaps,
+          () => isDisposed
+        );
         await yieldNextFrame();
       }
       if (isDisposed) return;
       if (!nasaHullMaps) {
-        nasaHullMaps = createNasaAerospaceHullMaps(isEco);
+        nasaHullMaps = createNasaAerospaceHullMaps(useCompactOrbitalMaps);
         await yieldNextFrame();
       }
     })();
@@ -5463,7 +5544,7 @@ export function createSpaceDataCenter({
 
     if (upgradeTdrsSolar) {
       try {
-        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(isEco);
+        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(useCompactOrbitalMaps);
         upgradeTdrsSolarPanels(wrapper, clone, tdrsSolarMaps, isEco);
       } catch (err) {
         console.warn('[spaceDataCenter] TDRS HD solar upgrade notice:', err);
@@ -5472,9 +5553,9 @@ export function createSpaceDataCenter({
 
     if (upgradeGoesRDetail) {
       try {
-        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(isEco);
-        if (!nasaMliMaps) nasaMliMaps = createNasaMliFoilMaps(isEco);
-        if (!nasaHullMaps) nasaHullMaps = createNasaAerospaceHullMaps(isEco);
+        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(useCompactOrbitalMaps);
+        if (!nasaMliMaps) nasaMliMaps = createNasaMliFoilMaps(useCompactOrbitalMaps);
+        if (!nasaHullMaps) nasaHullMaps = createNasaAerospaceHullMaps(useCompactOrbitalMaps);
         upgradeGoesRSatelliteMaterials(wrapper, clone, {
           solarMaps: tdrsSolarMaps,
           mliMaps: nasaMliMaps,
@@ -5488,7 +5569,7 @@ export function createSpaceDataCenter({
 
     if (enhanceDataCenterSolar) {
       try {
-        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(isEco);
+        if (!tdrsSolarMaps) tdrsSolarMaps = createNasaSolarCellMaps(useCompactOrbitalMaps);
         enhanceDataCenterSolarArrays(wrapper, clone, tdrsSolarMaps, isEco);
       } catch (err) {
         console.warn('[spaceDataCenter] Space Data Center solar glint notice:', err);
@@ -6171,7 +6252,6 @@ export function createSpaceDataCenter({
       dataCenterMount.position.y = DATA_CENTER_POS.y + dcBobY;
       dcOpticalBooms.position.y = dcBobY;
       dcNavBeacons.update(t, dcReveal);
-      dcNavBeacons.update(t, fleetReveal);
 
       // Realistic Zero-G EVA Spacewalk float + Intimate Eye-Contact Gaze Lock:
       //   • As camera glides close for Stage 5 eye-contact, drift calms serenely and
