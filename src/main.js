@@ -6,13 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:74 (?v=20261231-2320 — GPU-Native KTX2 Renderer Wiring,
- *           CAS Sharpening & 3-Wave Hydration Telemetry HUD, Cinema Minimal
- *           SVG Guard & Clean Thai/English Typography)
+ * Build   : BUILD 20:75 (?v=20261231-2355 — Fix Stage 3 Black Screen with
+ *           Meshopt WebGPU Alignment, Async KTX2 Detection & Safe Precompile)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:74';
+const BUILD_TAG = 'BUILD 20:75';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -22,6 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
+const MODULE_CACHE_VER = `?v=20261231-2355${_urlModuleBust}`;
 const MODULE_CACHE_VER = `?v=20261231-2320${_urlModuleBust}`;
 
 // ============================================================================
@@ -140,7 +140,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงานแล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:74',
+    buildLabel: 'เวอร์ชัน 20:75',
     skip: 'ข้าม',
     skipGate: 'ข้ามไปหน้าหลัก',
     replayFlight: 'ชมการเดินทางอีกครั้ง',
@@ -1549,9 +1549,13 @@ async function bootOrganCloudEngine() {
       glowTex,
       state,
       onModelAttached: (wrapper) => {
-        // Every progressively streamed GLB (Wave 2 & Wave 3) pre-compiles asynchronously
-        // in the background so it never stalls the frame rate when entering camera view!
-        if (engine && typeof engine.precompileObjectAsync === 'function') {
+        // Safely precompile late-streaming GLBs ONLY while still in Pearl Gate / 1989 Prologue
+        // (avoids r172 WebGPURenderer compileAsync/render race during orbital ascent!)
+        if (
+          engine &&
+          typeof engine.precompileObjectAsync === 'function' &&
+          (state.phase === 'pearl_gate' || state.phase === 'paper_prologue')
+        ) {
           engine.precompileObjectAsync(wrapper, engine.camera);
         }
       }
