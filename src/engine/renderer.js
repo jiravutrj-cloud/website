@@ -830,49 +830,37 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
 
       // Kodak Vision3 500T Halation on HDR peaks
       const bloomLuma = dot(bloomPass.rgb, vec3(0.2126, 0.7152, 0.0722));
-  let compileQueue = Promise.resolve();
+      const halationMask = smoothstep(0.32, 1.35, bloomLuma);
+      const halationTint = mix(vec3(0.26, 0.09, 0.04), vec3(0.10, 0.16, 0.28), uSpaceGrade);
+      graded = graded.add(halationTint.mul(halationMask).mul(0.24));
 
-  async function precompileObjectAsync(obj, targetCamera = camera) {
-    if (!obj || !renderer || isDisposed) return;
-    // In Three.js r172 WebGPURenderer, calling compileAsync() mid-flight concurrently with
-    // active orbital/descent rendering or overlapping multiple compileAsync() calls can race
-    // internal render state. Serialize safely and only precompile before orbital takeoff!
-    if (state && state.phase !== 'pearl_gate' && state.phase !== 'paper_prologue') {
-      return;
+      // Subtle Ocular Veiling Glare when facing astrophysical Sun / Golden Prologue Sun
+      const glareTint = mix(vec3(0.95, 0.78, 0.52), vec3(0.68, 0.86, 1.08), uSpaceGrade);
+      const ocularVeil = glareTint.mul(uSunGlare).mul(float(0.16).add(edgeMask.mul(0.18)));
+      graded = graded.add(ocularVeil);
+
+      // Thermosphere & Sanctuary Aurora emerald-cyan atmospheric accent
+      const auroraLift = vec3(0.03, 0.12, 0.16).mul(uAuroraGrade).mul(float(0.35).add(edgeMask.mul(0.65)));
+      graded = graded.add(auroraLift);
+
+      // Cinema 65mm optical vignette + ultra-fine micro film grain
+      const vigStrength = mix(float(0.18), float(0.30), max(uSpaceGrade, uDarkFactor));
+      const vignette = float(1.0).sub(edgeMask.mul(vigStrength));
+      graded = graded.mul(vignette);
+
+      const grainSeed = dot(pUv.mul(vec2(1280.0, 720.0)).add(vec2(uPostTime.mul(17.3), uPostTime.mul(9.7))), vec2(12.9898, 78.233));
+      const filmGrain = fract(sin(grainSeed).mul(43758.5453)).sub(0.5).mul(0.012);
+      graded = graded.add(vec3(filmGrain));
+
+      const maxHeadroom = mix(float(1.04), float(1.45), uHdrHeadroom);
+      postProcessing.outputNode = vec4(clamp(graded, vec3(0.0), vec3(maxHeadroom)), float(1.0));
+      return true;
+    } catch (postErr) {
+      console.warn('[renderer] PostProcessing init fallback:', postErr);
+      postProcessing = null;
+      bloomPass = null;
+      return false;
     }
-    compileQueue = compileQueue
-      .then(async () => {
-        if (isDisposed || !obj || !renderer) return;
-        if (state && state.phase !== 'pearl_gate' && state.phase !== 'paper_prologue') return;
-
-        const hiddenAncestors = [];
-        let cur = obj;
-        while (cur) {
-          if (cur.visible === false) {
-            hiddenAncestors.push(cur);
-            cur.visible = true;
-          }
-          cur = cur.parent;
-        }
-        try {
-          if (typeof renderer.compileAsync === 'function') {
-            await renderer.compileAsync(obj, targetCamera, scene);
-          }
-        } catch (_) {
-        } finally {
-          // Only re-hide ancestors if we are still in Pearl Gate / Prologue (never hide mid-takeoff!)
-          const stillSafeToHide =
-            !state || state.phase === 'pearl_gate' || state.phase === 'paper_prologue';
-          if (stillSafeToHide) {
-            for (let i = 0; i < hiddenAncestors.length; i++) {
-              hiddenAncestors[i].visible = false;
-            }
-          }
-        }
-      })
-      .catch(() => {});
-    return compileQueue;
-  }
   }
 
   if (activeSpec.enableBloom) {
@@ -1162,29 +1150,48 @@ export async function createWebGPUUltraEngine({ hostEl, state, onDeviceLost = nu
     } catch (_) {}
   }
 
+  let compileQueue = Promise.resolve();
+
   async function precompileObjectAsync(obj, targetCamera = camera) {
-    if (!obj || !renderer) return;
-    // Temporarily unhide ancestor groups (e.g., spaceGroup / astronautMount) during
-    // WebGPU compileAsync so late-loading GLBs never defer shader compilation to mid-flight!
-    const hiddenAncestors = [];
-    let cur = obj;
-    while (cur) {
-      if (cur.visible === false) {
-        hiddenAncestors.push(cur);
-        cur.visible = true;
-      }
-      cur = cur.parent;
+    if (!obj || !renderer || isDisposed) return;
+    // In Three.js r172 WebGPURenderer, calling compileAsync() mid-flight concurrently with
+    // active orbital/descent rendering or overlapping multiple compileAsync() calls can race
+    // internal render state. Serialize safely and only precompile before orbital takeoff!
+    if (state && state.phase !== 'pearl_gate' && state.phase !== 'paper_prologue') {
+      return;
     }
-    try {
-      if (typeof renderer.compileAsync === 'function') {
-        await renderer.compileAsync(obj, targetCamera, scene);
-      }
-    } catch (_) {
-    } finally {
-      for (let i = 0; i < hiddenAncestors.length; i++) {
-        hiddenAncestors[i].visible = false;
-      }
-    }
+    compileQueue = compileQueue
+      .then(async () => {
+        if (isDisposed || !obj || !renderer) return;
+        if (state && state.phase !== 'pearl_gate' && state.phase !== 'paper_prologue') return;
+
+        const hiddenAncestors = [];
+        let cur = obj;
+        while (cur) {
+          if (cur.visible === false) {
+            hiddenAncestors.push(cur);
+            cur.visible = true;
+          }
+          cur = cur.parent;
+        }
+        try {
+          if (typeof renderer.compileAsync === 'function') {
+            await renderer.compileAsync(obj, targetCamera, scene);
+          }
+        } catch (_) {
+        } finally {
+          // Only re-hide ancestors if we are still in Pearl Gate / Prologue (never hide mid-takeoff!)
+          const stillSafeToHide =
+            !state || state.phase === 'pearl_gate' || state.phase === 'paper_prologue';
+          if (stillSafeToHide) {
+            for (let i = 0; i < hiddenAncestors.length; i++) {
+              hiddenAncestors[i].visible = false;
+            }
+          }
+        }
+      })
+      .catch(() => {});
+    return compileQueue;
   }
 
   const applyViewportSize = (w, h, nextDpr) => {
