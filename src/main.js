@@ -6,12 +6,12 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/main.js (Module 1 of 10 — 100% Complete Standalone Orchestrator)
- * Build   : BUILD 20:76 (?v=20261231-2359 — Staggered 1-by-1 In-Frame rgba16float
- *           GPU Warmup Tick for Zero Stage-3 Satellite OISL & 360° Orbit Stutter)
+ * Build   : BUILD 20:77 (?v=20270102-0950 — Syncs Collision-Free Stage 5
+ *           Astronaut Bypass Curve in cameraDirector.js)
  * ============================================================================
  */
 
-const BUILD_TAG = 'BUILD 20:76';
+const BUILD_TAG = 'BUILD 20:77';
 const _urlModuleBust = (() => {
   try {
     const sp = new URLSearchParams(window.location.search || '');
@@ -21,7 +21,7 @@ const _urlModuleBust = (() => {
     return '';
   }
 })();
-const MODULE_CACHE_VER = `?v=20261231-2359${_urlModuleBust}`;
+const MODULE_CACHE_VER = `?v=20270102-0950${_urlModuleBust}`;
 
 // ============================================================================
 // 1. UNIFIED THIN-STROKE SVG ICON SET (CONSISTENT ACROSS MAC / WIN / iOS / ANDROID)
@@ -139,7 +139,7 @@ const UI_TEXT = {
     statusReady: 'ระบบ 3 มิติและเสียงบรรยายพร้อมทำงานแล้วค่ะ',
     audioHint: 'แนะนำเปิดเสียง หรือใส่หูฟัง เพื่อประสบการณ์ภาพยนตร์และเสียงบรรยายคมชัด',
     visitorLabel: 'ผู้เข้าชมสะสม:',
-    buildLabel: 'เวอร์ชัน 20:76',
+    buildLabel: 'เวอร์ชัน 20:77',
     skip: 'ข้าม',
     skipGate: 'ข้ามไปหน้าหลัก',
     replayFlight: 'ชมการเดินทางอีกครั้ง',
