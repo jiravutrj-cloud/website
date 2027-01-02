@@ -6,20 +6,20 @@
  *
  * Project : organ cloud 2.0 — WebGPU Ultra Modular Portal Engine (v2.0)
  * File    : src/engine/cameraDirector.js (Module 5 of 10 — 100% Complete Full)
- * Build   : BUILD 20:77 (?v=20270102-0950 — 5-Point Collision-Free Stage 5
- *           Astronaut Eye-Contact & Wide Outer-Flank Bypass Curve clearing
- *           astronaut arms, visor & EVA tether with > 5.8m safety margin)
+ * Build   : BUILD 20:77 (?v=20270102-0950 — Verified Syntax-Clean Full File
+ *           with 5-Point Collision-Free Stage 5 Astronaut Eye-Contact & Wide
+ *           Outer-Flank Bypass Curve clearing arms, visor & EVA tether > 5.8m)
  * Purpose : Orchestrates physically coherent IMAX 65mm cinematography:
  *             1. 1989 Origami Paper Airplane Prologue over Mount Everest
  *             2. Stage 3 Hollywood Volumetric Cloud-Breach Ascent
  *             3. Stage 4A: Complete 360° Rightward Orbit around Space Data
  *                Center & 770m Curved Earth 8K (single smooth direction!)
- *             4. Stage 4B: 3.1s Calm Zero-G Stillness ("หยุดพักหายใจ") perched
+ *             4. Stage 4B: 3.0s Calm Zero-G Stillness ("หยุดพักหายใจ") perched
  *                cleanly behind the Data Center looking past the optical turret
  *                toward Earth's horizon
- *             5. Stage 5: Epic Forward Laser Ignition straight out from the
- *                settled vantage -> unbroken 29.25° Grazing Descent through 5
- *                Atmospheric Layers -> Brilliant-Cut Diamond Heart -> Portals
+ *             5. Stage 5: Intimate Astronaut Eye-Contact -> Wide Outer-Flank
+ *                Bypass (zero arm clipping) -> Unbroken 29.25° Grazing Descent
+ *                through 5 Atmospheric Layers -> Diamond Heart -> Portals
  * ============================================================================
  */
 
@@ -132,7 +132,7 @@ export const ATMOSPHERE_LAYERS = Object.freeze([
   }
 ]);
 
-// Extended to 52.0s so the full 360° rightward orbit lasts a silky 22.0s (+ 3.6s breath hold!)
+// Extended to 52.0s so the full 360° rightward orbit lasts a silky 22.0s (+ 3.0s breath hold!)
 export const ORBITAL_TAKEOFF_DURATION = 52.0;
 export const PAPER_PROLOGUE_DURATION = 10.6;
 
@@ -261,6 +261,7 @@ export function createCameraDirector({
   state
 }) {
   void dummyLookObj;
+
   // Elevated cleanly above the real AWS Terrarium Everest DEM & Himalayan peaks (visible from 00:00!)
   const paperEverestSpline = new THREE.CatmullRomCurve3([
     new THREE.Vector3( 1.2, 41.0,  94.0),
@@ -332,7 +333,8 @@ export function createCameraDirector({
   const tmpV2 = new THREE.Vector3();
   const tmpV3 = new THREE.Vector3();
   const tmpV4 = new THREE.Vector3();
-  // Pre-allocated Stage 5 Eye-Contact Close-Up & Wide Outer-Flank Bypass Curve (Zero GC)
+
+  // Pre-allocated 5-Point Centripetal Stage 5 Eye-Contact & Wide Outer-Flank Bypass Curve (Zero GC)
   const stage5Pt0 = new THREE.Vector3();
   const stage5Pt1 = new THREE.Vector3();
   const stage5PtPass = new THREE.Vector3();
@@ -372,7 +374,10 @@ export function createCameraDirector({
   let cameraTrauma = 0.0;
 
   function addCameraTrauma(amount = 0.12) {
-    cameraTrauma = Math.min(0.45, Math.max(cameraTrauma, cameraTrauma + Math.max(0.0, Number(amount) || 0.0)));
+    cameraTrauma = Math.min(
+      0.45,
+      Math.max(cameraTrauma, cameraTrauma + Math.max(0.0, Number(amount) || 0.0))
+    );
   }
 
   function resetGyroDynamics(posVec, lookVec, fovVal, rollVal = 0.0) {
@@ -489,68 +494,50 @@ export function createCameraDirector({
     if (sCur < 0.992) {
       evalGrazingDescentPoint(sAhead, outLook);
     } else {
-      // STAGE 5 (8.2s): INTIMATE ASTRONAUT EYE-CONTACT CLOSE-UP -> WIDE OUTER-FLANK
-      //                 BYPASS (ZERO ARM CLIPPING) -> EPIC LASER PLUNGE INTO EXOSPHERE!
-      const stage5X = clamp01((u - returnIgniteU) / (1.0 - returnIgniteU));
-      const eyeBeatEnv =
-        smoother01((stage5X - 0.14) / 0.18) * (1.0 - smoother01((stage5X - 0.48) / 0.18));
-      takeoffStage =
-        wEntry > 0.15
-          ? 'exosphere_entry'
-          : stage5X < 0.56
-            ? 'astronaut_eye_contact'
-            : 'volumetric_return_plunge';
+      outLook.copy(GRAZING_BEAM_END).addScaledVector(GRAZING_BEAM_DIR, 14.0);
+    }
+  }
 
-      const igniteBeat = clamp01((u - returnIgniteU) / 0.036);
-      const igniteFlashEnv = Math.sin(igniteBeat * Math.PI);
+  function evalOrbitalHoldVantage(portraitT, outCam, outLook) {
+    const holdRad = 32.5 + portraitT * 9.5;
+    outCam.set(
+      ORBIT_HOLD_FOCUS.x + Math.sin(ORBIT_END_ANGLE) * holdRad,
+      ORBIT_HOLD_FOCUS.y + 16.8,
+      ORBIT_HOLD_FOCUS.z + Math.cos(ORBIT_END_ANGLE) * holdRad
+    );
+    outLook.copy(GRAZING_BEAM_START).addScaledVector(GRAZING_BEAM_DIR, 26.0);
+  }
 
-      // Anchor 5-point Centripetal Catmull-Rom:
-      //   pt0    : Exact Stage 4B exit vantage
-      //   pt1    : Intimate front-left Eye-Contact Close-Up (~6.8m from visor @ 34° cinema lens)
-      //   ptPass : Dedicated outer-left flank waypoint (6.8m lateral clearance past right arm!)
-      //   pt2    : Clean wide dive beside the blazing return laser (clear of tether & solar wings)
-      //   pt3    : Exosphere descent lock behind blazing 1,550 nm photonic comet
-      stage5Pt0.copy(holdCamScratch).addScaledVector(diveTangent, 0.9);
-      stage5Pt1.set(
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 2.45 - portraitT * 0.35,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y + 0.35 + portraitT * 0.15,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z + 6.35 + portraitT * 1.35
-      );
-      stage5PtPass.set(
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 6.85 - portraitT * 0.60,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y - 1.45,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z - 0.80
-      );
-      stage5Pt2.set(
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 6.95,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y - 12.2,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z - 16.5
-      );
-      stage5Pt3
-        .copy(droneWorldPos)
-        .addScaledVector(diveTangent, -14.4)
-        .addScaledVector(worldUp, 2.0);
+  // --------------------------------------------------------------------------
+  // PHASE A1: 1989 ORIGAMI PAPER AIRPLANE PROLOGUE OVER MOUNT EVEREST
+  // --------------------------------------------------------------------------
+  function evalPaperTrajectory(uIn, portraitT, outVec, extraSec = 0.0) {
+    const u = clamp01(uIn);
+    const ex = Math.max(0.0, Number(extraSec) || 0.0);
+    paperEverestSpline.getPoint(u, outVec);
 
-      // Monotonic cinema speed-ramp aligned to the 5-point spline (pt1 sits at s5 = 0.25):
-      // smooth approach -> calm eye-contact linger at pt1 -> clean wide arc past ptPass -> plunge!
-      const s5Approach = smoother01(stage5X / 0.44);
-      const s5Plunge = smoother01((stage5X - 0.42) / 0.58);
-      const s5 = clamp01(s5Approach * 0.23 + stage5X * 0.05 + s5Plunge * 0.72);
-      stage5Curve.getPoint(s5, goalCamPos);
+    const soarT = smoother01((u - 0.60) / 0.38);
+    const gentleS = Math.sin(u * Math.PI * 1.65) * (2.6 - portraitT * 1.05) * (1.0 - soarT * 0.55);
+    outVec.x += gentleS;
+    outVec.y += Math.sin(u * Math.PI * 1.15) * 0.85 + soarT * 5.2 + ex * 1.25;
+    outVec.z -= ex * 4.4;
+    return outVec;
+  }
 
-      // Gaze choreography: Hold Horizon -> Lock directly onto Astronaut's Gold Visor -> Swing onto Laser!
-      const lockEyesIn = smoother01(stage5X / 0.32);
-      const releaseToLaser = smoother01((stage5X - 0.46) / 0.26);
-      tmpV3.copy(droneWorldPos).addScaledVector(diveTangent, 20.0 + s5Plunge * 8.0);
-      goalLookPos
-        .copy(holdLookScratch)
-        .lerp(FSO_ANCHORS.ASTRONAUT_VISOR_POS, lockEyesIn)
-        .lerp(tmpV3, releaseToLaser);
+  function updatePaperPrologueFrame(uIn, t, extraSec = 0.0, dtIn = 0.016) {
+    const u = clamp01(uIn);
+    const extra = Math.max(0.0, Number(extraSec) || 0.0);
+    const safeDt = Math.min(0.05, Math.max(0.004, Number(dtIn) || 0.016));
+    const asp = getViewportAspect();
+    const portraitT = asp < 1.0 ? clamp01((1.0 - asp) / 0.58) : 0.0;
 
-      // Cinema close-up focal compression (38.2° -> 34.0° during eye-contact, expanding to 42° on plunge!)
-      const plungePunch = Math.sin(s5Plunge * Math.PI) * 2.4;
-      goalFov = 38.2 - eyeBeatEnv * 4.2 + s5Plunge * 2.8 + plungePunch + igniteFlashEnv * 1.6;
-      camRollGoal = -eyeBeatEnv * 0.014 + Math.sin(s5Plunge * Math.PI) * 0.012;
+    const soarT = smoother01((u - 0.60) / 0.38);
+    const blizzardIn = smoother01((u - 0.56) / 0.36);
+    const stormWhiteout = clamp01(smoother01((u - 0.78) / 0.22) + extra * 0.35);
+
+    evalPaperTrajectory(u, portraitT, paperWorldPos, extra);
+    const uAhead = Math.min(1.0, u + 0.035);
+    const extraAhead = u >= 0.965 ? extra + 0.35 : extra;
     evalPaperTrajectory(uAhead, portraitT, paperLookPos, extraAhead);
 
     const dX = paperLookPos.x - paperWorldPos.x;
@@ -679,7 +666,7 @@ export function createCameraDirector({
 
   // --------------------------------------------------------------------------
   // PHASE A2: 52.0s PURE 1,550 nm FSO SPACE TELECOM, 22s ULTRA-SMOOTH 360°
-  //           RIGHTWARD ORBIT, 3.6s ZERO-G BREATH & EPIC FORWARD LASER IGNITION!
+  //           RIGHTWARD ORBIT, 3.0s ZERO-G BREATH & COLLISION-FREE STAGE 5!
   // --------------------------------------------------------------------------
   function updateTakeoffFrame(uIn, t, dtIn = 0.016) {
     const u = clamp01(uIn);
@@ -697,8 +684,8 @@ export function createCameraDirector({
     //   Stage 1 Fiber: 0.000->0.108 (5.6s) | Stage 2 AO/OGS: 0.108->0.223 (6.0s)
     //   Stage 3 Cloud-Breach Ascent: 0.223->0.362 (7.2s)
     //   Stage 4A Ultra-Smooth 360° Rightward Data Center Orbit: 0.362->0.785 (22.0s!)
-    //   Stage 4B Zero-G Breath Stillness Hold: 0.785->0.855 (3.6s)
-    //   Stage 5 Epic Forward Laser Ignition & Plunge: 0.855->1.000 (7.5s)
+    //   Stage 4B Zero-G Breath Stillness Hold: 0.785->0.842 (3.0s)
+    //   Stage 5 Astronaut Eye-Contact + Wide Bypass + Laser Plunge: 0.842->1.000 (8.2s)
     const fiberPower = smoother01(u / 0.042) * (1.0 - smoother01((u - 0.33) / 0.10));
     const aoPatPower = smoother01((u - 0.082) / 0.052) * (1.0 - smoother01((u - 0.37) / 0.10));
     const beaconPower = smoother01((u - 0.162) / 0.044) * (1.0 - smoother01((u - 0.78) / 0.07));
@@ -724,11 +711,11 @@ export function createCameraDirector({
 
     const oislPower = oislHopsScratch[0].power;
 
-    // EPIC LASER IGNITION & ASTRONAUT EYE-CONTACT FLYBY:
+    // EPIC LASER IGNITION & COLLISION-FREE ASTRONAUT EYE-CONTACT FLYBY:
     //   • u = 0.842: 1,550 nm laser ignites behind Space Data Center as camera glides
-    //     straight up to lock eyes with the EVA astronaut's gold visor
-    //   • u = 0.905: Photonic comet launches downrange as camera grazes past the
-    //     astronaut's cheek/helmet and plunges into Earth's Exosphere!
+    //     to lock eyes with the EVA astronaut's gold visor at a cinematic 6.8m telephoto distance
+    //   • u = 0.905: Photonic comet launches downrange as camera sweeps around the wide
+    //     outer-left flank waypoint (6.85m clearance past arm!) and plunges into Exosphere!
     const returnIgniteU = 0.842;
     const returnGlideStartU = 0.905;
     const returnBeamPower = smoother01((u - returnIgniteU) / 0.024);
@@ -751,7 +738,6 @@ export function createCameraDirector({
 
     if (u < 0.108) {
       // STAGE 1 (~5.6s): High Sunlit Alpine Ridge Approach -> AO/PAT Lab & OGS Complex
-      // Sweeps cleanly above the sunlit ridge looking down onto the snow-free terrace (NEVER underground!)
       takeoffStage = 'fiber_backbone';
       const s1 = smoother01(u / 0.108);
 
@@ -840,8 +826,6 @@ export function createCameraDirector({
       cameraTrauma = Math.max(cameraTrauma, surgeBell * 0.11 + inCloudTransit * 0.14);
     } else if (u < 0.785) {
       // STAGE 4A (22.0 FULL SECONDS!): ULTRA-SMOOTH 360° RIGHTWARD SHOWCASE ORBIT
-      // Starts at the EXACT 0.000m exit coordinates AND matched rightward angular velocity
-      // of Stage 3, with C2-smooth squared-sine radius/elevation/FOV bells (ZERO entry kick!)
       takeoffStage = 'oisl_datacenter';
       const rawS4 = clamp01((u - 0.362) / 0.423);
       const invS4 = 1.0 - rawS4;
@@ -856,8 +840,6 @@ export function createCameraDirector({
       // Complete 360° rightward revolution ending precisely at ORBIT_END_ANGLE
       const orbitAng = -0.08 + s4 * (Math.PI * 2.0);
       const holdRad = 32.5 + portraitT * 9.5;
-      // Exact Stage 3 exit radius (25.0 + portraitT * 6.8) + C2-smooth wide 360° sweep
-      // framing GOES-R (RELAY_2_POS) in a thrilling close foreground flyby with ZERO clipping!
       const startRad = 25.0 + portraitT * 6.8;
       const hullSin = Math.sin(clamp01(rawS4 / 0.68) * Math.PI);
       const hullClearance = hullSin * hullSin * 15.5;
@@ -871,7 +853,6 @@ export function createCameraDirector({
       const focusZ =
         FSO_ANCHORS.GATEWAY_SAT_POS.z * (1.0 - arriveDc) + ORBIT_HOLD_FOCUS.z * arriveDc;
 
-      // Exact Stage 3 exit elevation (+2.5m above TDRS) -> smoothly climbs to +16.8m hold vantage!
       const elev = 2.5 * (1.0 - arriveDc) + 16.8 * arriveDc + wideBell * 6.2;
 
       goalCamPos.set(
@@ -880,7 +861,6 @@ export function createCameraDirector({
         focusZ + Math.cos(orbitAng) * orbitRad
       );
 
-      // Exact Stage 3 exit look (-13.2, 152.0, 120.0) -> Space Data Center -> Downrange Horizon!
       const lookStartX = FSO_ANCHORS.GATEWAY_SAT_POS.x - 1.2;
       tmpV1.set(
         lookStartX * (1.0 - arriveDc) + (ORBIT_HOLD_FOCUS.x - wideBell * 1.8) * arriveDc,
@@ -891,14 +871,12 @@ export function createCameraDirector({
       );
       goalLookPos.copy(tmpV1).lerp(holdLookScratch, aimDownrange);
 
-      // Subtle visceral near-miss micro-tremor & IMAX lens breath as GOES-R sweeps past the camera!
       const goesFlybyEnv =
         smoother01((rawS4 - 0.34) / 0.06) * (1.0 - smoother01((rawS4 - 0.43) / 0.07));
       if (goesFlybyEnv > 0.01) {
         cameraTrauma = Math.max(cameraTrauma, goesFlybyEnv * 0.095);
       }
 
-      // Exact Stage 3 exit FOV (39.7°) -> Exact Stage 4B start FOV (39.0°)
       goalFov =
         39.7 * (1.0 - aimDownrange) +
         39.0 * aimDownrange +
@@ -918,61 +896,68 @@ export function createCameraDirector({
       goalFov = 39.0 - anticipate * 0.8;
       camRollGoal = 0.0;
     } else {
-      // STAGE 5 (8.2s): INTIMATE ASTRONAUT EYE-CONTACT CLOSE-UP -> CHEEK-GRAZE
-      //                 FLYBY -> EPIC LASER PLUNGE INTO EARTH'S EXOSPHERE!
+      // STAGE 5 (8.2s): INTIMATE ASTRONAUT EYE-CONTACT CLOSE-UP -> WIDE OUTER-FLANK
+      //                 BYPASS (ZERO ARM CLIPPING) -> EPIC LASER PLUNGE INTO EXOSPHERE!
       const stage5X = clamp01((u - returnIgniteU) / (1.0 - returnIgniteU));
       const eyeBeatEnv =
-        smoother01((stage5X - 0.14) / 0.20) * (1.0 - smoother01((stage5X - 0.56) / 0.20));
+        smoother01((stage5X - 0.14) / 0.18) * (1.0 - smoother01((stage5X - 0.48) / 0.18));
       takeoffStage =
         wEntry > 0.15
           ? 'exosphere_entry'
-          : stage5X < 0.62
+          : stage5X < 0.56
             ? 'astronaut_eye_contact'
             : 'volumetric_return_plunge';
 
       const igniteBeat = clamp01((u - returnIgniteU) / 0.036);
       const igniteFlashEnv = Math.sin(igniteBeat * Math.PI);
 
-      // Anchor 4-point Centripetal Catmull-Rom:
-      //   pt0: Exact Stage 4B exit vantage
-      //   pt1: Intimate front-left Eye-Contact Close-Up (~5.4m desktop / ~6.7m mobile from gold visor)
-      //   pt2: Close Cheek-Graze pass clearing astronaut's left shoulder (~4.2m safe buffer) & solar arrays
-      //   pt3: Exosphere descent lock behind blazing 1,550 nm photonic comet
+      // Anchor 5-point Centripetal Catmull-Rom:
+      //   pt0    : Exact Stage 4B exit vantage
+      //   pt1    : Intimate front-left Eye-Contact Close-Up (~6.8m from visor @ 34° cinema lens)
+      //   ptPass : Dedicated outer-left flank waypoint (6.85m lateral clearance past right arm!)
+      //   pt2    : Clean wide dive beside the blazing return laser (clear of tether & solar wings)
+      //   pt3    : Exosphere descent lock behind blazing 1,550 nm photonic comet
       stage5Pt0.copy(holdCamScratch).addScaledVector(diveTangent, 0.9);
       stage5Pt1.set(
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 1.25 - portraitT * 0.25,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y + 0.38 + portraitT * 0.18,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z + 5.35 + portraitT * 1.35
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 2.45 - portraitT * 0.35,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y + 0.35 + portraitT * 0.15,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z + 6.35 + portraitT * 1.35
+      );
+      stage5PtPass.set(
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 6.85 - portraitT * 0.60,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y - 1.45,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z - 0.80
       );
       stage5Pt2.set(
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 5.05,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y - 6.8,
-        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z - 9.8
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.x - 6.95,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.y - 12.2,
+        FSO_ANCHORS.ASTRONAUT_VISOR_POS.z - 16.5
       );
       stage5Pt3
         .copy(droneWorldPos)
         .addScaledVector(diveTangent, -14.4)
         .addScaledVector(worldUp, 2.0);
 
-      // Monotonic cinema speed-ramp: smooth approach -> dreamy slow-mo eye-contact linger -> whip-chase!
-      const s5Approach = smoother01(stage5X / 0.48);
-      const s5Plunge = smoother01((stage5X - 0.44) / 0.56);
-      const s5 = clamp01(s5Approach * 0.36 + stage5X * 0.06 + s5Plunge * 0.58);
+      // Monotonic cinema speed-ramp aligned to the 5-point spline (pt1 sits at s5 = 0.25):
+      // smooth approach -> calm eye-contact linger at pt1 -> clean wide arc past ptPass -> plunge!
+      const s5Approach = smoother01(stage5X / 0.44);
+      const s5Plunge = smoother01((stage5X - 0.42) / 0.58);
+      const s5 = clamp01(s5Approach * 0.23 + stage5X * 0.05 + s5Plunge * 0.72);
       stage5Curve.getPoint(s5, goalCamPos);
 
       // Gaze choreography: Hold Horizon -> Lock directly onto Astronaut's Gold Visor -> Swing onto Laser!
-      const lockEyesIn = smoother01(stage5X / 0.34);
-      const releaseToLaser = smoother01((stage5X - 0.52) / 0.28);
+      const lockEyesIn = smoother01(stage5X / 0.32);
+      const releaseToLaser = smoother01((stage5X - 0.46) / 0.26);
       tmpV3.copy(droneWorldPos).addScaledVector(diveTangent, 20.0 + s5Plunge * 8.0);
       goalLookPos
         .copy(holdLookScratch)
         .lerp(FSO_ANCHORS.ASTRONAUT_VISOR_POS, lockEyesIn)
         .lerp(tmpV3, releaseToLaser);
 
-      // Cinema close-up focal compression (38.2° -> 34.4° during eye-contact, expanding to 42° on plunge!)
+      // Cinema close-up focal compression (38.2° -> 34.0° during eye-contact, expanding to 42° on plunge!)
       const plungePunch = Math.sin(s5Plunge * Math.PI) * 2.4;
-      goalFov = 38.2 - eyeBeatEnv * 3.8 + s5Plunge * 2.8 + plungePunch + igniteFlashEnv * 1.6;
-      camRollGoal = -eyeBeatEnv * 0.016 + Math.sin(s5Plunge * Math.PI) * 0.012;
+      goalFov = 38.2 - eyeBeatEnv * 4.2 + s5Plunge * 2.8 + plungePunch + igniteFlashEnv * 1.6;
+      camRollGoal = -eyeBeatEnv * 0.014 + Math.sin(s5Plunge * Math.PI) * 0.012;
 
       if (igniteBeat > 0.02 && igniteBeat < 0.85) {
         cameraTrauma = Math.max(cameraTrauma, igniteFlashEnv * 0.14);
@@ -1006,27 +991,29 @@ export function createCameraDirector({
         takeoffStage === 'astronaut_eye_contact' ||
         takeoffStage === 'volumetric_return_plunge' ||
         takeoffStage === 'exosphere_entry';
+
       // Smoothly ramp camera damping across Stage 3 -> Stage 4A and Stage 4B -> Stage 5 Eye-Contact
+      // Tighter tracking in Stage 5 (0.38s) prevents gyro lag from cutting the corner near the astronaut!
       const orbitDampBlend = smoother01((u - 0.320) / 0.110);
       const stage5DampBlend = smoother01((u - returnIgniteU) / 0.040);
       const smoothPosT = isBreathHold
         ? 1.25
         : isStage5Flyby
-          ? 1.25 - stage5DampBlend * 0.75
+          ? 1.25 - stage5DampBlend * 0.87
           : isUplink || isOrbit360
             ? 0.68 + orbitDampBlend * 0.32
             : 0.82;
       const smoothLookT = isBreathHold
         ? 1.05
         : isStage5Flyby
-          ? 1.05 - stage5DampBlend * 0.67
+          ? 1.05 - stage5DampBlend * 0.69
           : isUplink || isOrbit360
             ? 0.58 + orbitDampBlend * 0.30
             : 0.72;
       const smoothRotR = isBreathHold
         ? 2.0
         : isStage5Flyby
-          ? 2.0 + stage5DampBlend * 2.2
+          ? 2.0 + stage5DampBlend * 2.5
           : isUplink || isOrbit360
             ? 3.5 - orbitDampBlend * 1.1
             : 3.0;
@@ -1049,21 +1036,16 @@ export function createCameraDirector({
         lookSmoothTime: smoothLookT,
         rotDampRate: smoothRotR,
         fovSmoothTime: smoothFovT,
-        floatAmp: isBreathHold ? 0.020 : isStage5Flyby ? 0.018 : isOrbit360 ? 0.045 : 0.040
+        floatAmp: isBreathHold ? 0.020 : isStage5Flyby ? 0.016 : isOrbit360 ? 0.045 : 0.040
       });
     }
 
     // Smooth quintic atmosphere -> orbital lighting & color-grading dissolve
-    // stretched smoothly across the full ascent (34m -> 150m right up to TDRS contact!)
     const camAltitudeSpace = smoother01((currentCamPos.y - 34.0) / 116.0);
     const everestGroundPresence = 1.0 - smoother01((u - 0.24) / 0.13);
-    // Keep Everest mountain terrain hidden through Stage 5 laser ignition & Exosphere entry
-    // (eliminates the brief mountain flash right before ORGAN CLOUD 2.0!)
     const everestReveal = clamp01(everestGroundPresence);
 
     const spaceFade = 1.0 - smoother01((u - 0.962) / 0.038);
-    // Preserve deep-space vacuum lighting & grading through the Exosphere handoff
-    // so daytime alpine lighting never flashes back on at u = 0.96..1.0
     const cameraSpaceMode = clamp01(camAltitudeSpace);
     const launchGlow =
       clamp01(smoother01((u - 0.852) / 0.035) * (1.0 - smoother01((u - 0.935) / 0.06))) * 0.48;
@@ -1113,7 +1095,7 @@ export function createCameraDirector({
 
   // --------------------------------------------------------------------------
   // PHASE B: CONTINUOUS 29.25° GRAZING DESCENT THROUGH 5 ATMOSPHERIC LAYERS
-  //          -> BRILLIANT-CUT DIAMOND CRYSTAL HEART -> 05 SPATIAL PORTALS
+  //          -> BRILLIANT-CUT DIAMOND CRYSTAL HEART -> 03 SPATIAL PORTALS
   // --------------------------------------------------------------------------
   function snapToCinemaStart(t) {
     state.progress = 0.0;
@@ -1270,7 +1252,6 @@ export function createCameraDirector({
       const diamondOrbitY = Math.cos(t * 0.22) * 0.16 * macroEnv;
 
       // Locked Z (-133.8 -> -148.0 = constant 14.2m distance) eliminates Gyro shrink-and-grow!
-      // Only Y glides smoothly down so the Monumental Diamond floats cleanly above the 3 Portals.
       tmpV1.set(
         diamondOrbitX + state.smoothMouseX * 0.45,
         14.6 * (1.0 - portalT) + 12.1 * portalT + diamondOrbitY - state.smoothMouseY * 0.24,
